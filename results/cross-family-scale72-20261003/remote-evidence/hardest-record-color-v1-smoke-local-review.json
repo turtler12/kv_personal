@@ -1,0 +1,14 @@
+{
+  "all_scalars_finite": true,
+  "done_sha256": "8de1db3f829be6c35e7cb0a8cc9c4419be69a80fd54a414c68e9d4906925970c",
+  "fresh_training_parent_required": true,
+  "frozen_mapper_state_identical": true,
+  "objective_arithmetic_verified": true,
+  "placement_verified": true,
+  "private_arrays_or_tensors_transferred": false,
+  "result_sha256": "136abf8c3c8b60fb2e26ad715854db484cb73dab62bf0596afba0d80ad0f4b0f",
+  "reviewed_at": "2026-10-06T00:22:19.328354+00:00",
+  "schema_version": "scale72-hardest-record-color-smoke-local-review/v1",
+  "smoke_quality_claim": false,
+  "trainable_residual_changed": true
+}

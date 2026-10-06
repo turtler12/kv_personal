@@ -1,0 +1,9 @@
+{
+  "protocol_valid": true,
+  "smoke_exit_sha256": "2f0edab116a236979791a12b83f31d86ef944403fa8ade41ab12df3e89c14d22",
+  "smoke_done_sha256": "7c4e9f5e4fa825161d664048e3dbe8fbef4f47a89fd32652b3ceedba371d7a45",
+  "smoke_result_sha256": "4eb8595fe3aca716a179c23277b7f58e99bea950c8dfcd6bd99bce3d3eab622b",
+  "finite_frozen_placement_checks": true,
+  "maximum_reserved_gib": 69.66796875,
+  "training_or_evaluation_complete": false
+}

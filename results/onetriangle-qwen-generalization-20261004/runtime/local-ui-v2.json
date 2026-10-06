@@ -1,0 +1,51 @@
+{
+  "schema": "onetriangle.local-ui.v2",
+  "pid": 12128,
+  "started": 1791161412.757913,
+  "command": [
+    "/Library/Frameworks/Python.framework/Versions/3.11/bin/python3",
+    "demos/onetriangle-transfer/server.py",
+    "--backend",
+    "http://127.0.0.1:8776",
+    "--port",
+    "8765"
+  ],
+  "listen": "http://127.0.0.1:8765",
+  "backend": "http://127.0.0.1:8776",
+  "health": {
+    "status": "ready",
+    "ready": true,
+    "error": null,
+    "loaded_models": [
+      "qwen3-32b",
+      "qwen3-8b"
+    ],
+    "sessions": 0,
+    "cache_bytes": 0,
+    "loaded_mappers": [
+      "qwen3-8b->qwen3-32b"
+    ],
+    "telemetry": {
+      "qwen3-8b": {
+        "prefill_tokens": 11,
+        "transfer_native_tokens": 0,
+        "transfer_refresh_tokens": 0,
+        "decode_forward_tokens": 0
+      },
+      "qwen3-32b": {
+        "prefill_tokens": 0,
+        "transfer_native_tokens": 0,
+        "transfer_refresh_tokens": 0,
+        "decode_forward_tokens": 28
+      }
+    }
+  },
+  "live_route_verified": true,
+  "preserved_v1": {
+    "receipt": "results/onetriangle-qwen-studio-20261003/local-ui/launched.json",
+    "receipt_sha256": "17879b07899d4911ef0db818be72a8a8bade1f824506140b6e75e9d3c5813d43",
+    "log": "results/onetriangle-qwen-studio-20261003/local-ui/server.log",
+    "log_sha256": "fe0ab3bef394410b94378e6e8cd960a5ba4deef449f074039f2a8f3611a71023"
+  },
+  "results_note": "The UI still exposes preserved prior study artifacts; those synthetic benchmark results are not evidence for the pending real-data generalization evaluation."
+}

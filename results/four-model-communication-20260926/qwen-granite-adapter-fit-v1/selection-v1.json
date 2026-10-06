@@ -1,0 +1,1069 @@
+{
+  "cases": [
+    {
+      "article_sha256": "2a32d18e9ded9bfa65b356f543647322d193f92e870103b0b3d5803fff2232cf",
+      "id": "wikitext-train-2a32d18e9ded9bfa65b356f5",
+      "prefix_bucket": "approximately-256",
+      "render_checks": {
+        "granite": {
+          "continuation_ids": {
+            "count": 65,
+            "sha256": "915c10957d0e4e73764f47b9ae87ddfe0f5efbb40e0693b0553465ea9ccc8e0c"
+          },
+          "continuation_sha256": "1f2ec7299e3dacaf568f2947f82a0f1e511438088cadbbe3fb60321762cb2501",
+          "prefix_ids": {
+            "count": 301,
+            "sha256": "ecfa0b332c7e47e783958201b499a43350414ae2f053afbccc05ae7dec5418e8"
+          },
+          "prefix_sha256": "91dac7de7d5c9a4eb16b7d93c451aab8bd741bf5c392af2f465f4b5c1a0e8f3d",
+          "prefix_tokens": 301,
+          "split_character": 1199,
+          "target_ids": {
+            "count": 64,
+            "sha256": "c4e3c78b2288b0eec3deda27cc004e14f7ad3ea0af2cecb30e2d6acfa2b07476"
+          },
+          "total_tokens_through_targets": 366
+        },
+        "qwen3": {
+          "continuation_ids": {
+            "count": 65,
+            "sha256": "6943d0ea330637a51b2c905147cfd47814c0d71c9275611899c1113a020b02c6"
+          },
+          "continuation_sha256": "1f2ec7299e3dacaf568f2947f82a0f1e511438088cadbbe3fb60321762cb2501",
+          "prefix_ids": {
+            "count": 270,
+            "sha256": "a9822437ecca7d0f1700c7e08d6bab0c1769201992c8bc1380014ff274bcfc18"
+          },
+          "prefix_sha256": "91dac7de7d5c9a4eb16b7d93c451aab8bd741bf5c392af2f465f4b5c1a0e8f3d",
+          "prefix_tokens": 270,
+          "split_character": 1199,
+          "target_ids": {
+            "count": 64,
+            "sha256": "304fb4b1e14508a0b2e103ce2da07774a02dc149435a64dff730d815f7eb3b8a"
+          },
+          "total_tokens_through_targets": 335
+        }
+      },
+      "split": "train",
+      "study_split": "training"
+    },
+    {
+      "article_sha256": "8975b9f03c3d5c3fd2cfc1c1ea6993f3a6bd8f64a90661814a42a8b023d61c73",
+      "id": "wikitext-train-8975b9f03c3d5c3fd2cfc1c1",
+      "prefix_bucket": "approximately-256",
+      "render_checks": {
+        "granite": {
+          "continuation_ids": {
+            "count": 65,
+            "sha256": "9b08675d98f7c613cf692ca88160383359215b04e3ce97951b68514c35dd3696"
+          },
+          "continuation_sha256": "65eada6ba9c802103acce61a03ef43304f62097594f998e7949f14ffc1b84390",
+          "prefix_ids": {
+            "count": 283,
+            "sha256": "24bfc1cf73736696b33a54424dbd998df6aac05f61ee6d42abb6de5978db0ca9"
+          },
+          "prefix_sha256": "c1345cefc1abdbc2188105fe926b227c09dcf67b93eb93372fb23d960c60df7f",
+          "prefix_tokens": 283,
+          "split_character": 1197,
+          "target_ids": {
+            "count": 64,
+            "sha256": "b6d3ee77c3029adc58762d572eafcebec9c6846c57067330d662e5e740935ef1"
+          },
+          "total_tokens_through_targets": 348
+        },
+        "qwen3": {
+          "continuation_ids": {
+            "count": 65,
+            "sha256": "50b2284f36c3521fb354122cc94468676b2a4571d3e372cc1e229bf199cde8b1"
+          },
+          "continuation_sha256": "65eada6ba9c802103acce61a03ef43304f62097594f998e7949f14ffc1b84390",
+          "prefix_ids": {
+            "count": 238,
+            "sha256": "322825efaf3fed78a41c44f49bef24585c18a3a8492214c3ceaa9d68e46555c4"
+          },
+          "prefix_sha256": "c1345cefc1abdbc2188105fe926b227c09dcf67b93eb93372fb23d960c60df7f",
+          "prefix_tokens": 238,
+          "split_character": 1197,
+          "target_ids": {
+            "count": 64,
+            "sha256": "8d7c970143155cb7a40dc69aac68d4388c87f52d34750b6ad12fbf2b90fdb162"
+          },
+          "total_tokens_through_targets": 303
+        }
+      },
+      "split": "train",
+      "study_split": "training"
+    },
+    {
+      "article_sha256": "16451d8d281100414fe73ce236988320f451459367c53c5c245c6d97115218a1",
+      "id": "wikitext-train-16451d8d281100414fe73ce2",
+      "prefix_bucket": "approximately-256",
+      "render_checks": {
+        "granite": {
+          "continuation_ids": {
+            "count": 65,
+            "sha256": "2f160c0e748cedb414b1d4ac64f397ca188d118dbc48f1d8aaab1cb7b86da48b"
+          },
+          "continuation_sha256": "ea9ccc2a04c3cf5dc730dfc5a958f303da7c0eabce0f50354c0ca4430c8e0939",
+          "prefix_ids": {
+            "count": 319,
+            "sha256": "8aefa85be426017ba1c2205afd987a8da601962906482a90b32bc1fcdafadc68"
+          },
+          "prefix_sha256": "49f84ce2fefe257f9b6c8c7d6ef31aede161e7ce98b1d79ea7c92351e4f4a0e7",
+          "prefix_tokens": 319,
+          "split_character": 1195,
+          "target_ids": {
+            "count": 64,
+            "sha256": "afae3e29c15c20fce6d9694812ba3b6d6317a00cc7d31aa5883f977ff46d8d43"
+          },
+          "total_tokens_through_targets": 384
+        },
+        "qwen3": {
+          "continuation_ids": {
+            "count": 65,
+            "sha256": "75a9e640c2388a15ba102012785ecd1b99ec05a9db7a1b02b8d30994f7a35d46"
+          },
+          "continuation_sha256": "ea9ccc2a04c3cf5dc730dfc5a958f303da7c0eabce0f50354c0ca4430c8e0939",
+          "prefix_ids": {
+            "count": 270,
+            "sha256": "6de37714fbcc0e468c3c64425d79c38fe7bc3b670f87a370beee91d1a9a08691"
+          },
+          "prefix_sha256": "49f84ce2fefe257f9b6c8c7d6ef31aede161e7ce98b1d79ea7c92351e4f4a0e7",
+          "prefix_tokens": 270,
+          "split_character": 1195,
+          "target_ids": {
+            "count": 64,
+            "sha256": "7ab4669a349fa105070fb8274b5b7006d89a840a7f2135b8c569794e85f9ed6d"
+          },
+          "total_tokens_through_targets": 335
+        }
+      },
+      "split": "train",
+      "study_split": "training"
+    },
+    {
+      "article_sha256": "9f3b5013c0302f4665ebbab7f91b0f172193b62a563c17ec1d8608cb394e3c11",
+      "id": "wikitext-train-9f3b5013c0302f4665ebbab7",
+      "prefix_bucket": "approximately-256",
+      "render_checks": {
+        "granite": {
+          "continuation_ids": {
+            "count": 65,
+            "sha256": "68ca288f9063170e5b150c7147d2f8491d0133b749c8b89cc3962c9c792918d7"
+          },
+          "continuation_sha256": "b9424d394a72802804e414d8bafbb206279d78c803e36a73554573590549db93",
+          "prefix_ids": {
+            "count": 311,
+            "sha256": "e019917d6a1b603835c14e647a5a22e6965aef14fc80fdbcae269776545c7666"
+          },
+          "prefix_sha256": "83ad1e1b7668fb758a29581e58dcb7a8135de7829b3871a9f39ffc87198c51c7",
+          "prefix_tokens": 311,
+          "split_character": 1198,
+          "target_ids": {
+            "count": 64,
+            "sha256": "e4cf02cf03f9cde70e809174af53db2413cf9f1a2bba4e8a532d2c9550b11105"
+          },
+          "total_tokens_through_targets": 376
+        },
+        "qwen3": {
+          "continuation_ids": {
+            "count": 65,
+            "sha256": "3a2b58f3a0f5820d36c619bb2d90da3f0f4824ecca0c473db41c32598c177cdf"
+          },
+          "continuation_sha256": "b9424d394a72802804e414d8bafbb206279d78c803e36a73554573590549db93",
+          "prefix_ids": {
+            "count": 271,
+            "sha256": "cd302652ef7587a458c062d6885c01101f1b833bbda52d4c1331d42651c1bfd8"
+          },
+          "prefix_sha256": "83ad1e1b7668fb758a29581e58dcb7a8135de7829b3871a9f39ffc87198c51c7",
+          "prefix_tokens": 271,
+          "split_character": 1198,
+          "target_ids": {
+            "count": 64,
+            "sha256": "714ea99d2774c3c20497b3b9d20e03242e50717b2b96e2856d435ae4b533b7db"
+          },
+          "total_tokens_through_targets": 336
+        }
+      },
+      "split": "train",
+      "study_split": "training"
+    },
+    {
+      "article_sha256": "2873381208227f198f7b3ff8c9ebe507519af14c2b3b4e97e3b0c245efb0e13d",
+      "id": "wikitext-train-2873381208227f198f7b3ff8",
+      "prefix_bucket": "approximately-256",
+      "render_checks": {
+        "granite": {
+          "continuation_ids": {
+            "count": 65,
+            "sha256": "f8105014fef38ce052f0b7e75087a98f6d9f774b6ba0b0a51f096516fdc0d8a5"
+          },
+          "continuation_sha256": "d27f8e00010520724211ada72ef30c4fb5b7cf29f65871047b7b0904b389e373",
+          "prefix_ids": {
+            "count": 340,
+            "sha256": "c3a43ba9c12cd703ab1a90d3e5d9ce92f0494a5e4b41394e09e16b6266903e45"
+          },
+          "prefix_sha256": "3df0ad56934f3c33382255581cb69f922c367ec13261b01bb00ad0407cd1bf2a",
+          "prefix_tokens": 340,
+          "split_character": 1196,
+          "target_ids": {
+            "count": 64,
+            "sha256": "66052b067b804ba3971898c24a87ae914c97b505e91f43b68d41e90b6d03088e"
+          },
+          "total_tokens_through_targets": 405
+        },
+        "qwen3": {
+          "continuation_ids": {
+            "count": 65,
+            "sha256": "e65ba7c4ab94f003853e4d9f803879e5eb4f9454c9bbf93dd0e6e183c12b6759"
+          },
+          "continuation_sha256": "d27f8e00010520724211ada72ef30c4fb5b7cf29f65871047b7b0904b389e373",
+          "prefix_ids": {
+            "count": 290,
+            "sha256": "e72574026b058a157ee086595f736176e65b5e4afed99d4feb9582ad13038584"
+          },
+          "prefix_sha256": "3df0ad56934f3c33382255581cb69f922c367ec13261b01bb00ad0407cd1bf2a",
+          "prefix_tokens": 290,
+          "split_character": 1196,
+          "target_ids": {
+            "count": 64,
+            "sha256": "ae89375914143d254cd21b30c0a26a31e03f4ad498c69e31059bb3c863fef7ec"
+          },
+          "total_tokens_through_targets": 355
+        }
+      },
+      "split": "train",
+      "study_split": "training"
+    },
+    {
+      "article_sha256": "21205296123793479023a773c334336f413037d305db929e1dea4f4b3251105b",
+      "id": "wikitext-train-21205296123793479023a773",
+      "prefix_bucket": "approximately-256",
+      "render_checks": {
+        "granite": {
+          "continuation_ids": {
+            "count": 65,
+            "sha256": "6b0634282524cf097bd273cb4c036b108edce11432d98bc1efbbe64a27c87feb"
+          },
+          "continuation_sha256": "cc8ef01f724b08d3545f1d128e100c20843a4ce0006846472a319ca2c446d3bb",
+          "prefix_ids": {
+            "count": 335,
+            "sha256": "5e0b7ac8f53a4aa16b8a769c878a0cd2c6da1d8c290bf0e311130689a862ea81"
+          },
+          "prefix_sha256": "002074508b933a862d23920bd5ce47daadc02224b79dd43a146f1b9a9eedd4e2",
+          "prefix_tokens": 335,
+          "split_character": 1200,
+          "target_ids": {
+            "count": 64,
+            "sha256": "13838bc58311cbd632e24a738ed609c150944c772ff865bf37d19c67226f1f0a"
+          },
+          "total_tokens_through_targets": 400
+        },
+        "qwen3": {
+          "continuation_ids": {
+            "count": 65,
+            "sha256": "880a69ffd11feb406aabd46b3a451303969f69a1ef903a2cadbae56c1130dee2"
+          },
+          "continuation_sha256": "cc8ef01f724b08d3545f1d128e100c20843a4ce0006846472a319ca2c446d3bb",
+          "prefix_ids": {
+            "count": 285,
+            "sha256": "ad4354f9410383e6e2a3f1570126b9b5f8f756af4e174f870d87ac4abe23ca17"
+          },
+          "prefix_sha256": "002074508b933a862d23920bd5ce47daadc02224b79dd43a146f1b9a9eedd4e2",
+          "prefix_tokens": 285,
+          "split_character": 1200,
+          "target_ids": {
+            "count": 64,
+            "sha256": "66247ba1988aecf450a5f13ff44feff10c724e63d88853c6d420faf18f5e1d77"
+          },
+          "total_tokens_through_targets": 350
+        }
+      },
+      "split": "train",
+      "study_split": "training"
+    },
+    {
+      "article_sha256": "be97543ca16b601ea6946f7f827426ce8dc7f01d2d2f8732d951caf7b7df350b",
+      "id": "wikitext-train-be97543ca16b601ea6946f7f",
+      "prefix_bucket": "approximately-256",
+      "render_checks": {
+        "granite": {
+          "continuation_ids": {
+            "count": 65,
+            "sha256": "bd2007105f4c32b48c5492368d1d0dff5aaa103239e2ac9dd696a0f34ad00a99"
+          },
+          "continuation_sha256": "104f6945bf7ee9c5554bc6e89dc0be5c5ebe0f8e25d16b98929ee73ea61d281a",
+          "prefix_ids": {
+            "count": 352,
+            "sha256": "820e300f457ccec2dfa26544f26b4fcd9bee365066ec748ce6668af5c19edf2f"
+          },
+          "prefix_sha256": "2d922270fed6064b76cfbb4d06e23059d9a26ac16fe8b3e64166d1aacbbd69ee",
+          "prefix_tokens": 352,
+          "split_character": 1198,
+          "target_ids": {
+            "count": 64,
+            "sha256": "d2290e11a48642f378a6cb6422ad91c389dcbec33b552643d9b2ab8a71b78784"
+          },
+          "total_tokens_through_targets": 417
+        },
+        "qwen3": {
+          "continuation_ids": {
+            "count": 65,
+            "sha256": "f816c2a5eba30b28672c3cddf690cd5348d7cbcfe6b2cc17d85c71951a98235d"
+          },
+          "continuation_sha256": "104f6945bf7ee9c5554bc6e89dc0be5c5ebe0f8e25d16b98929ee73ea61d281a",
+          "prefix_ids": {
+            "count": 280,
+            "sha256": "b2621dcbe96e425e5eb48616a23b08061f75fc984bf0dbb09ca7ea8b3558f0f2"
+          },
+          "prefix_sha256": "2d922270fed6064b76cfbb4d06e23059d9a26ac16fe8b3e64166d1aacbbd69ee",
+          "prefix_tokens": 280,
+          "split_character": 1198,
+          "target_ids": {
+            "count": 64,
+            "sha256": "da7e674af32599bbfdbef038a60e6fd802136bd8706d1d72cbe36be6380b717d"
+          },
+          "total_tokens_through_targets": 345
+        }
+      },
+      "split": "train",
+      "study_split": "training"
+    },
+    {
+      "article_sha256": "268b1a57527f81e766a10f4af06d44f3bf9181c93ac70f472c9a87fe805647fb",
+      "id": "wikitext-train-268b1a57527f81e766a10f4a",
+      "prefix_bucket": "approximately-256",
+      "render_checks": {
+        "granite": {
+          "continuation_ids": {
+            "count": 65,
+            "sha256": "3aabc89eb89a1c714a18996234471d59450d9a25bbc631580728f56c7310429d"
+          },
+          "continuation_sha256": "d7b38196ed5965fb75fab7960581aacd4740bb6b2c4841162404b4445ef6b03d",
+          "prefix_ids": {
+            "count": 347,
+            "sha256": "e1c6f935c1c0d19d98a5a4fa0d6761e831bba486cc36a72910630b459e3bf38a"
+          },
+          "prefix_sha256": "23ebba71c49a574364fb9825a2be12ae65167d8b6dfe6225c60696420608f37b",
+          "prefix_tokens": 347,
+          "split_character": 1200,
+          "target_ids": {
+            "count": 64,
+            "sha256": "03735b31159572d310b92f6579903397bf5d80232384328116145f543382d4e7"
+          },
+          "total_tokens_through_targets": 412
+        },
+        "qwen3": {
+          "continuation_ids": {
+            "count": 65,
+            "sha256": "755b14af56c7af098ad5ef80c832ef3505049b54f8b260f06772cdecd5dcb48a"
+          },
+          "continuation_sha256": "d7b38196ed5965fb75fab7960581aacd4740bb6b2c4841162404b4445ef6b03d",
+          "prefix_ids": {
+            "count": 268,
+            "sha256": "e175b70509ae7c8abfe31e59a0fc4e33e27acce0ec3484cf439ef799195f663b"
+          },
+          "prefix_sha256": "23ebba71c49a574364fb9825a2be12ae65167d8b6dfe6225c60696420608f37b",
+          "prefix_tokens": 268,
+          "split_character": 1200,
+          "target_ids": {
+            "count": 64,
+            "sha256": "f978dd3fdcfad45f7a068f34b8afbb2136e49b7d2a3c76976fd723369329512c"
+          },
+          "total_tokens_through_targets": 333
+        }
+      },
+      "split": "train",
+      "study_split": "training"
+    },
+    {
+      "article_sha256": "3a23da8cd2547c2c14d3322f530b7638233d58fb434b134d0db51c278e0a92bf",
+      "id": "wikitext-train-3a23da8cd2547c2c14d3322f",
+      "prefix_bucket": "approximately-512",
+      "render_checks": {
+        "granite": {
+          "continuation_ids": {
+            "count": 65,
+            "sha256": "29330c8166853c20718213ccf9dc165be918019147e410ead8e66747d3c6b9d8"
+          },
+          "continuation_sha256": "c6685b67001b2393ea0b311311241f33d976e350207726f069bf9b0418b659a7",
+          "prefix_ids": {
+            "count": 617,
+            "sha256": "6d2b6b3d4214d2c597b43fcdfd25648b9953b1abe2f9ffb3dedebc9e585408f4"
+          },
+          "prefix_sha256": "de544ee279da26cc93346d5edc9fff84d5d8c5ae96e033aa9a0d3b60e4f5cb94",
+          "prefix_tokens": 617,
+          "split_character": 2395,
+          "target_ids": {
+            "count": 64,
+            "sha256": "5b2c1d24b279e64445768edd32db447afb82d7e75e83ccdc443de71cc1eab244"
+          },
+          "total_tokens_through_targets": 682
+        },
+        "qwen3": {
+          "continuation_ids": {
+            "count": 65,
+            "sha256": "ff80111d4fd95decd9712a5420153b9374801d2e8f6268fbe453574d4a613713"
+          },
+          "continuation_sha256": "c6685b67001b2393ea0b311311241f33d976e350207726f069bf9b0418b659a7",
+          "prefix_ids": {
+            "count": 538,
+            "sha256": "b136b704f04399b07c894bef42aa0a8ba3c44054b134ed172bed74e33f066363"
+          },
+          "prefix_sha256": "de544ee279da26cc93346d5edc9fff84d5d8c5ae96e033aa9a0d3b60e4f5cb94",
+          "prefix_tokens": 538,
+          "split_character": 2395,
+          "target_ids": {
+            "count": 64,
+            "sha256": "884bd8c1cce028639f143a94bfd1c777ba49a65e904763f99ecc706e3cd06fd8"
+          },
+          "total_tokens_through_targets": 603
+        }
+      },
+      "split": "train",
+      "study_split": "training"
+    },
+    {
+      "article_sha256": "e551ef4aed207f4f69387cca0d33a2d4e09048b6b7167c039a9d32a456a8c4ca",
+      "id": "wikitext-train-e551ef4aed207f4f69387cca",
+      "prefix_bucket": "approximately-512",
+      "render_checks": {
+        "granite": {
+          "continuation_ids": {
+            "count": 65,
+            "sha256": "8266772d9faf34a509144f4eea6ce5938b03a7b0fe8437e74580cab8cb7f0faf"
+          },
+          "continuation_sha256": "df5365738d4100a1856dde4b55f8ebf3722948d5511aecbe93ed89e69c4c8ec7",
+          "prefix_ids": {
+            "count": 535,
+            "sha256": "82de1fc7401d9dc657624d32c93211b3fe492a7b6489c0daaca0cd4031f94739"
+          },
+          "prefix_sha256": "01d85672d76ce96da5c7d30fdb2c6bae7c59dd7eb726ca02a1084ecf427af0d9",
+          "prefix_tokens": 535,
+          "split_character": 2400,
+          "target_ids": {
+            "count": 64,
+            "sha256": "92e12d320896e47add20e19bf58c6df22a0668cffc607d24d8702af6e2ca1941"
+          },
+          "total_tokens_through_targets": 600
+        },
+        "qwen3": {
+          "continuation_ids": {
+            "count": 65,
+            "sha256": "19c8602d5e76ff6aa97d99df152263876623ed72b1ddb65cf3debe6fd3837d40"
+          },
+          "continuation_sha256": "df5365738d4100a1856dde4b55f8ebf3722948d5511aecbe93ed89e69c4c8ec7",
+          "prefix_ids": {
+            "count": 482,
+            "sha256": "0950517bd337366cab0e9145abbdaaf6b9449ff33df20c5ffd4bb2fa3c41cefd"
+          },
+          "prefix_sha256": "01d85672d76ce96da5c7d30fdb2c6bae7c59dd7eb726ca02a1084ecf427af0d9",
+          "prefix_tokens": 482,
+          "split_character": 2400,
+          "target_ids": {
+            "count": 64,
+            "sha256": "76d8d16f67a96dc3ce6f212e30642efd05ae575a7a07b24db82d3556a124d43f"
+          },
+          "total_tokens_through_targets": 547
+        }
+      },
+      "split": "train",
+      "study_split": "training"
+    },
+    {
+      "article_sha256": "8f1465ba13b1b607e87c0f747415fda151223ee18f19d0c77245470d6ca5a22d",
+      "id": "wikitext-train-8f1465ba13b1b607e87c0f74",
+      "prefix_bucket": "approximately-512",
+      "render_checks": {
+        "granite": {
+          "continuation_ids": {
+            "count": 65,
+            "sha256": "63880e134b4d2e69afa4a3314f22f6e509a35a11eee72495e4436c773e8cb347"
+          },
+          "continuation_sha256": "ba9ce52183b1539652aadac32dffecace8407410393f6004123088badd5878a6",
+          "prefix_ids": {
+            "count": 621,
+            "sha256": "f00d3b98e50f42b0af66ec61b626299a6d730d666bc81896cc133d7157dc7d6f"
+          },
+          "prefix_sha256": "a072ec0707c5f4a1366b26e6f57cf5ac070b48bfdaff64e029445418d5324d8c",
+          "prefix_tokens": 621,
+          "split_character": 2396,
+          "target_ids": {
+            "count": 64,
+            "sha256": "5f3b1b2b4e64630f49f43fcb9828a7f055d39dc308b0235a1149342f84ba74d0"
+          },
+          "total_tokens_through_targets": 686
+        },
+        "qwen3": {
+          "continuation_ids": {
+            "count": 65,
+            "sha256": "b26cf6b8deb625883eeadde9af2de8a8aca4337b78213984a2bf67ea110381e5"
+          },
+          "continuation_sha256": "ba9ce52183b1539652aadac32dffecace8407410393f6004123088badd5878a6",
+          "prefix_ids": {
+            "count": 506,
+            "sha256": "06522b4ef0baf5a8d5b94694b01ad068c6ba509120dfefe47052b44da12d4cf9"
+          },
+          "prefix_sha256": "a072ec0707c5f4a1366b26e6f57cf5ac070b48bfdaff64e029445418d5324d8c",
+          "prefix_tokens": 506,
+          "split_character": 2396,
+          "target_ids": {
+            "count": 64,
+            "sha256": "c4c11150b4f65031e834da0670a61d3e208a1bd60d0343e364d2e2274872eb52"
+          },
+          "total_tokens_through_targets": 571
+        }
+      },
+      "split": "train",
+      "study_split": "training"
+    },
+    {
+      "article_sha256": "b4b77cfe14b9361875eaeba14d37eb07bf64ae9222d9c817a9f3ce6548c5b7c1",
+      "id": "wikitext-train-b4b77cfe14b9361875eaeba1",
+      "prefix_bucket": "approximately-512",
+      "render_checks": {
+        "granite": {
+          "continuation_ids": {
+            "count": 65,
+            "sha256": "f7dfeddc66843052783fcf612b0c88d1c6d73cf518d5bd55785b21b1b958fadf"
+          },
+          "continuation_sha256": "60f450c2e543aeb1c79ce0612eab939f910b26632e5c137eaa3ad800922de971",
+          "prefix_ids": {
+            "count": 652,
+            "sha256": "75f430bed18edd49b6fd5797d94a38a4fd429726740dc2f45de7e309da9bcc89"
+          },
+          "prefix_sha256": "39a4c419b28ada0062b72ab35036cf4e1630563f659884331101e4f88142002b",
+          "prefix_tokens": 652,
+          "split_character": 2396,
+          "target_ids": {
+            "count": 64,
+            "sha256": "b07f4a1973a480d4dc97f07e9ee14e406b5a51c3d0a50385522e042dcba1c564"
+          },
+          "total_tokens_through_targets": 717
+        },
+        "qwen3": {
+          "continuation_ids": {
+            "count": 65,
+            "sha256": "022fa91c8fe5b08dd4fb4949a98e55a79c2e49d529b0669f84694396f5ebc8f6"
+          },
+          "continuation_sha256": "60f450c2e543aeb1c79ce0612eab939f910b26632e5c137eaa3ad800922de971",
+          "prefix_ids": {
+            "count": 546,
+            "sha256": "ea368b0f80a0616bd01c219ccfaded4e05dc368fdd9c8d13d0a7a64eea6dbc51"
+          },
+          "prefix_sha256": "39a4c419b28ada0062b72ab35036cf4e1630563f659884331101e4f88142002b",
+          "prefix_tokens": 546,
+          "split_character": 2396,
+          "target_ids": {
+            "count": 64,
+            "sha256": "ba07da5b0c7c1b847ba74bd746c3c2d8f1834b2d7d89eafb46ae3e424e5e11d2"
+          },
+          "total_tokens_through_targets": 611
+        }
+      },
+      "split": "train",
+      "study_split": "training"
+    },
+    {
+      "article_sha256": "efdaa331bf1786df95af4f52b9b9294cf8f95a8b91d81d3ac1df950029e91790",
+      "id": "wikitext-train-efdaa331bf1786df95af4f52",
+      "prefix_bucket": "approximately-512",
+      "render_checks": {
+        "granite": {
+          "continuation_ids": {
+            "count": 65,
+            "sha256": "70213a9686b141c74ddf09f07ad8066b7b0c04402a32d3e663d6d28f305f5162"
+          },
+          "continuation_sha256": "111e2a41fed27279afdae4163b7d4dacb8b00541ab3c77befd45125c080e5e63",
+          "prefix_ids": {
+            "count": 657,
+            "sha256": "67f8e393cf9c55405c0d840ebd849e605ad51f0a62bd1d118bc908f85e15e5e4"
+          },
+          "prefix_sha256": "5e057017c759184a4db890e2ebfdeaccb2ddfd5cd3bb60c8bde984a01b4161b3",
+          "prefix_tokens": 657,
+          "split_character": 2400,
+          "target_ids": {
+            "count": 64,
+            "sha256": "15676be446656f5b957bcbfa2b7f44179a624d961929c2ee615a8061d3fa28eb"
+          },
+          "total_tokens_through_targets": 722
+        },
+        "qwen3": {
+          "continuation_ids": {
+            "count": 65,
+            "sha256": "5be8f82aaf9a05ad50924609c03b2a9ab168abf429fd3d39fa892ab518d05935"
+          },
+          "continuation_sha256": "111e2a41fed27279afdae4163b7d4dacb8b00541ab3c77befd45125c080e5e63",
+          "prefix_ids": {
+            "count": 540,
+            "sha256": "3968547da391b591b667e4efbe605073a74262f95670470ac94ed292dcf5a26c"
+          },
+          "prefix_sha256": "5e057017c759184a4db890e2ebfdeaccb2ddfd5cd3bb60c8bde984a01b4161b3",
+          "prefix_tokens": 540,
+          "split_character": 2400,
+          "target_ids": {
+            "count": 64,
+            "sha256": "fc8b71341d581eee0f9faf87785f5debb1d3794d4245ce4481f0404c01fa9b17"
+          },
+          "total_tokens_through_targets": 605
+        }
+      },
+      "split": "train",
+      "study_split": "training"
+    },
+    {
+      "article_sha256": "df8e08e6f90e57afa88c1c56f535100aac1902871945fc23e3b95917a14a4ed9",
+      "id": "wikitext-train-df8e08e6f90e57afa88c1c56",
+      "prefix_bucket": "approximately-512",
+      "render_checks": {
+        "granite": {
+          "continuation_ids": {
+            "count": 65,
+            "sha256": "61b87a91933e6f853e40419045f2c782e6334fb0bb1a0ddebbeb9280f886551d"
+          },
+          "continuation_sha256": "4eb7b833243d30b4c3ee5eeec57874c23b894b01b2db4db7404853f3c404f3b6",
+          "prefix_ids": {
+            "count": 656,
+            "sha256": "592a7894707a47b825d2841fbe3ede05ab01eb3ac2abc5fcd6fd76f149420ac1"
+          },
+          "prefix_sha256": "c5060a591d934167159888fdddebfb5f00a9ad8a96e84b65b35093607e374657",
+          "prefix_tokens": 656,
+          "split_character": 2399,
+          "target_ids": {
+            "count": 64,
+            "sha256": "610b6345102e9ffa1602dbc46acb5f1035fd51059748c255ded46d0b3a130507"
+          },
+          "total_tokens_through_targets": 721
+        },
+        "qwen3": {
+          "continuation_ids": {
+            "count": 65,
+            "sha256": "8dbf325150cf73644792653f0c7c24161dc77847d1a6504fcbc35ad59dd20019"
+          },
+          "continuation_sha256": "4eb7b833243d30b4c3ee5eeec57874c23b894b01b2db4db7404853f3c404f3b6",
+          "prefix_ids": {
+            "count": 520,
+            "sha256": "b8fb105a154f499e38f6f259cd501e65af1ccb6d8985c845f42b1726a19c0607"
+          },
+          "prefix_sha256": "c5060a591d934167159888fdddebfb5f00a9ad8a96e84b65b35093607e374657",
+          "prefix_tokens": 520,
+          "split_character": 2399,
+          "target_ids": {
+            "count": 64,
+            "sha256": "fd27d4e1245ca3d9ec7bdf8630c8689a7cafa132070daa793c3a0cd99e660b4f"
+          },
+          "total_tokens_through_targets": 585
+        }
+      },
+      "split": "train",
+      "study_split": "training"
+    },
+    {
+      "article_sha256": "2d2f7aa0df6063cfc188239e6e87e0d0f25c1019d504cb964dc7b88b4e36cec8",
+      "id": "wikitext-train-2d2f7aa0df6063cfc188239e",
+      "prefix_bucket": "approximately-512",
+      "render_checks": {
+        "granite": {
+          "continuation_ids": {
+            "count": 65,
+            "sha256": "d8a1984d063f5dc3343ca1ab7592e900a500867c05d922130f76157aece4f04c"
+          },
+          "continuation_sha256": "b1ddfd0bc00b868649c0210e5d144865ffb53ad599b5e6282e7c74e1be8e2b56",
+          "prefix_ids": {
+            "count": 687,
+            "sha256": "d622048b6134b4b253247d5ecdb895c87b12b2717fa61fc369be2129b1fa05ff"
+          },
+          "prefix_sha256": "427d0ab6fd7bfae743928d7101cba4dbfa03cf1263673dffd764fcf4c9b868b3",
+          "prefix_tokens": 687,
+          "split_character": 2396,
+          "target_ids": {
+            "count": 64,
+            "sha256": "abd9451b3bf833506afa2a2168ec917094204b48d9324a7693016bb79b494442"
+          },
+          "total_tokens_through_targets": 752
+        },
+        "qwen3": {
+          "continuation_ids": {
+            "count": 65,
+            "sha256": "ffbb578fdece9676aca36c587fbc59f7c5d892e99b79a75135b5b8d577569256"
+          },
+          "continuation_sha256": "b1ddfd0bc00b868649c0210e5d144865ffb53ad599b5e6282e7c74e1be8e2b56",
+          "prefix_ids": {
+            "count": 578,
+            "sha256": "75dc77275556fed20d150e9b80ab626bbe728c98f59372b40a1b2c3fef23680e"
+          },
+          "prefix_sha256": "427d0ab6fd7bfae743928d7101cba4dbfa03cf1263673dffd764fcf4c9b868b3",
+          "prefix_tokens": 578,
+          "split_character": 2396,
+          "target_ids": {
+            "count": 64,
+            "sha256": "108ddc88f5ea894f305295d25c6f36919d4aec0d9cb754fe7340933467b8b0cc"
+          },
+          "total_tokens_through_targets": 643
+        }
+      },
+      "split": "train",
+      "study_split": "training"
+    },
+    {
+      "article_sha256": "b3095decba124f812bd228b7bc4db309dd8a687b875323d76fd38a3617d1aa5f",
+      "id": "wikitext-train-b3095decba124f812bd228b7",
+      "prefix_bucket": "approximately-512",
+      "render_checks": {
+        "granite": {
+          "continuation_ids": {
+            "count": 65,
+            "sha256": "d0c6120c7e1bac0a53a5f0b9bc4eefb72eef685ec6cc35a8feedb83bb5701fcf"
+          },
+          "continuation_sha256": "0e2d8fce7a2e69619a4f2edb9e7a87039b7a4991a4f2ff0b86adda6e738ad5cd",
+          "prefix_ids": {
+            "count": 702,
+            "sha256": "6dfe0b78cfdbdb626552966fa37aba374967bc81daafe9fa8feeb0a73b5be248"
+          },
+          "prefix_sha256": "021cf2e69173f169fa9273d369cb44dcc46e76d967643ddbe2b0d8b58b07138f",
+          "prefix_tokens": 702,
+          "split_character": 2399,
+          "target_ids": {
+            "count": 64,
+            "sha256": "2417b15532986b1aa10ddeef0d2de4ae701a2bba911e2c504c3bf4435d71215b"
+          },
+          "total_tokens_through_targets": 767
+        },
+        "qwen3": {
+          "continuation_ids": {
+            "count": 65,
+            "sha256": "428232533be31c6777cdaa2ba46266553e4675ab75c30e0049669c811c550a48"
+          },
+          "continuation_sha256": "0e2d8fce7a2e69619a4f2edb9e7a87039b7a4991a4f2ff0b86adda6e738ad5cd",
+          "prefix_ids": {
+            "count": 563,
+            "sha256": "96da03f07843bf09569f4a7574e312c46a1ef188b594db7897629ada0be8b2f3"
+          },
+          "prefix_sha256": "021cf2e69173f169fa9273d369cb44dcc46e76d967643ddbe2b0d8b58b07138f",
+          "prefix_tokens": 563,
+          "split_character": 2399,
+          "target_ids": {
+            "count": 64,
+            "sha256": "d094d009f9eebbfd7a909514f8ae8dda669161478d67b3244e8d7b6f9cc794eb"
+          },
+          "total_tokens_through_targets": 628
+        }
+      },
+      "split": "train",
+      "study_split": "training"
+    },
+    {
+      "article_sha256": "ca21834163d182b21a43a66dfea8cb9f67e249c5171db6ca9058ce82b0260225",
+      "id": "wikitext-train-ca21834163d182b21a43a66d",
+      "prefix_bucket": "approximately-256",
+      "render_checks": {
+        "granite": {
+          "continuation_ids": {
+            "count": 65,
+            "sha256": "22f4374e6dc8adf95c5a8f6b35b536946b7160bb3f96df92949a51b9a9fb73ad"
+          },
+          "continuation_sha256": "520cdff4985d96f0997cdd14e22baa5af5f08d2507be0c49cdb18e70fb21a490",
+          "prefix_ids": {
+            "count": 249,
+            "sha256": "285968765e1622f1bbeb7cc8202d5eaec4eae8426934e9c0e394d2edfe1b97e0"
+          },
+          "prefix_sha256": "b438eb98475fb192fbc6298e9fa04b12aa4d44e5fa13c001b21c1a208e7c2508",
+          "prefix_tokens": 249,
+          "split_character": 1197,
+          "target_ids": {
+            "count": 64,
+            "sha256": "648b4fa84153483a1f07f3ae799fb6b8efb4d6f12180f59aa1a6d311562dc08d"
+          },
+          "total_tokens_through_targets": 314
+        },
+        "qwen3": {
+          "continuation_ids": {
+            "count": 65,
+            "sha256": "ccf8ef148fa003e6457088e0d6ebf2abd88a1ddf6c77cb817ec70cfb5f23b2f9"
+          },
+          "continuation_sha256": "520cdff4985d96f0997cdd14e22baa5af5f08d2507be0c49cdb18e70fb21a490",
+          "prefix_ids": {
+            "count": 199,
+            "sha256": "502c0802e6b794f7de994aeab89b48a907cbe0732487b001359494f145aec403"
+          },
+          "prefix_sha256": "b438eb98475fb192fbc6298e9fa04b12aa4d44e5fa13c001b21c1a208e7c2508",
+          "prefix_tokens": 199,
+          "split_character": 1197,
+          "target_ids": {
+            "count": 64,
+            "sha256": "d536da68d52be14a97d8570634f5a187abe73f7d05897fb0fdf88a166310f84d"
+          },
+          "total_tokens_through_targets": 264
+        }
+      },
+      "split": "train",
+      "study_split": "training"
+    },
+    {
+      "article_sha256": "2c8cf2deedf40d22dc7c5a5d5cd7ceee33aae0a358886ea46631e8b33e87dfe8",
+      "id": "wikitext-train-2c8cf2deedf40d22dc7c5a5d",
+      "prefix_bucket": "approximately-256",
+      "render_checks": {
+        "granite": {
+          "continuation_ids": {
+            "count": 65,
+            "sha256": "1e2ee41b71dcc973e35a71f926475327d3438d9c42b4b5aac9d41171875665fa"
+          },
+          "continuation_sha256": "61dd8e1c258cfc992cf6520965460c563f87b611cc70e7c0c04a1f2f28358fbf",
+          "prefix_ids": {
+            "count": 324,
+            "sha256": "0a7c8b80ef822e7e8a2c7ba0400983bad6e2153b29c26de3c7d7d21dfafc40a4"
+          },
+          "prefix_sha256": "a9122d568404f513bae81fe353f1c3773dd5d60ececb655f70016bbf086db3d1",
+          "prefix_tokens": 324,
+          "split_character": 1200,
+          "target_ids": {
+            "count": 64,
+            "sha256": "9c4e1b9d89c71a435c8624a7db42e36e0f817182d75c92ba766badf5c52ee3d3"
+          },
+          "total_tokens_through_targets": 389
+        },
+        "qwen3": {
+          "continuation_ids": {
+            "count": 65,
+            "sha256": "3b90a800bbadbed31c8a245a6a00f310bf8d49853681b76f1ad5125b31e8f6ff"
+          },
+          "continuation_sha256": "61dd8e1c258cfc992cf6520965460c563f87b611cc70e7c0c04a1f2f28358fbf",
+          "prefix_ids": {
+            "count": 315,
+            "sha256": "2df55f28084106c004e7e9dc967af79042e8e849b570179bb946687fa684b25d"
+          },
+          "prefix_sha256": "a9122d568404f513bae81fe353f1c3773dd5d60ececb655f70016bbf086db3d1",
+          "prefix_tokens": 315,
+          "split_character": 1200,
+          "target_ids": {
+            "count": 64,
+            "sha256": "43f374472baee8b5ee3a73179d4c0e21694e245b8af1f0692e09799447fb015c"
+          },
+          "total_tokens_through_targets": 380
+        }
+      },
+      "split": "train",
+      "study_split": "training"
+    },
+    {
+      "article_sha256": "437b778c7b709b81713b9918a156eb535b6117897c99a31260989d1519914d7a",
+      "id": "wikitext-train-437b778c7b709b81713b9918",
+      "prefix_bucket": "approximately-512",
+      "render_checks": {
+        "granite": {
+          "continuation_ids": {
+            "count": 65,
+            "sha256": "6c968200e7f8ecaabcde71a5adbb77e41bdf701680ccd1f6403aabb169d95fc6"
+          },
+          "continuation_sha256": "0020b9f458384702bf51b4192cd06f3d2accc4405daa136020f66925bf007d38",
+          "prefix_ids": {
+            "count": 543,
+            "sha256": "b834903a40b1c83d054db67825e82d29ed39d60a8cb260df6e7cf6bfa17500cf"
+          },
+          "prefix_sha256": "e4d9b6d5066644b644a21f6c98b0c60f5413f3264d6858fdde768c9ae07bbaf4",
+          "prefix_tokens": 543,
+          "split_character": 2398,
+          "target_ids": {
+            "count": 64,
+            "sha256": "cb90a28aa30412ac09188110e2b5487ef98b86c2791a42a603e3d9814ba44b81"
+          },
+          "total_tokens_through_targets": 608
+        },
+        "qwen3": {
+          "continuation_ids": {
+            "count": 65,
+            "sha256": "8d7401546d38f61b3dc024df212b9961ba9991936ccdd3a1693be247f4d7e65a"
+          },
+          "continuation_sha256": "0020b9f458384702bf51b4192cd06f3d2accc4405daa136020f66925bf007d38",
+          "prefix_ids": {
+            "count": 402,
+            "sha256": "ed75c9ff3e26744e8ab518cfb37cdd94c906601e09a1c543fd08f5b0473af422"
+          },
+          "prefix_sha256": "e4d9b6d5066644b644a21f6c98b0c60f5413f3264d6858fdde768c9ae07bbaf4",
+          "prefix_tokens": 402,
+          "split_character": 2398,
+          "target_ids": {
+            "count": 64,
+            "sha256": "ae7e5062bc20df8057ce81d011ba5d596c31c760a88a872f266f5cf1bd82d515"
+          },
+          "total_tokens_through_targets": 467
+        }
+      },
+      "split": "train",
+      "study_split": "training"
+    },
+    {
+      "article_sha256": "c0ab49320a3fd6cb02adf2516d99f25ffc05109ccfb2f27805298079704ce9b6",
+      "id": "wikitext-train-c0ab49320a3fd6cb02adf251",
+      "prefix_bucket": "approximately-512",
+      "render_checks": {
+        "granite": {
+          "continuation_ids": {
+            "count": 65,
+            "sha256": "5ae3bba56ffa44d7914e8c71324cbc50e45f303ed2d0f0c668a412589e34a54f"
+          },
+          "continuation_sha256": "2c240881c106fe913914c3c46f3db70bb0c17078479318f52f67f41290c395fb",
+          "prefix_ids": {
+            "count": 708,
+            "sha256": "19ab2dc8b0c7bcf35de22e2e1efb799221bbdb1659672b3c129696d363f048f4"
+          },
+          "prefix_sha256": "6f186119f0faabfafd87e2b45ccd6c9104475115b31d2959885bf5ea48b91e24",
+          "prefix_tokens": 708,
+          "split_character": 2398,
+          "target_ids": {
+            "count": 64,
+            "sha256": "e07e0a00d6ab0f484365ff943316dc6a6d1bc8a3e13e617493d315f8e290b0dd"
+          },
+          "total_tokens_through_targets": 773
+        },
+        "qwen3": {
+          "continuation_ids": {
+            "count": 65,
+            "sha256": "90e0f822d663d257fd5d34bf35e7c9310a6c6035660aa653eedfa60608a983c7"
+          },
+          "continuation_sha256": "2c240881c106fe913914c3c46f3db70bb0c17078479318f52f67f41290c395fb",
+          "prefix_ids": {
+            "count": 655,
+            "sha256": "a2cefe6f0334053d4e594d6d01c69d89d2ab5508db71eb4cc44ada2cf52b1d6f"
+          },
+          "prefix_sha256": "6f186119f0faabfafd87e2b45ccd6c9104475115b31d2959885bf5ea48b91e24",
+          "prefix_tokens": 655,
+          "split_character": 2398,
+          "target_ids": {
+            "count": 64,
+            "sha256": "9a60a61113940e0775208b0ae83fa1e866db0cfafc2749060924e04b2aab4a02"
+          },
+          "total_tokens_through_targets": 720
+        }
+      },
+      "split": "train",
+      "study_split": "training"
+    }
+  ],
+  "dataset": {
+    "bytes": 174573,
+    "path": "cases-v1.json",
+    "sha256": "0f8f8aaa071c02669b6f3166fee99df049a187567e7dc7a8d592c27eb0663d7b"
+  },
+  "fit_ids": [
+    "wikitext-train-ca21834163d182b21a43a66d",
+    "wikitext-train-2c8cf2deedf40d22dc7c5a5d",
+    "wikitext-train-437b778c7b709b81713b9918",
+    "wikitext-train-c0ab49320a3fd6cb02adf251"
+  ],
+  "initialization_ids": [
+    "wikitext-train-2a32d18e9ded9bfa65b356f5",
+    "wikitext-train-8975b9f03c3d5c3fd2cfc1c1",
+    "wikitext-train-16451d8d281100414fe73ce2",
+    "wikitext-train-9f3b5013c0302f4665ebbab7",
+    "wikitext-train-2873381208227f198f7b3ff8",
+    "wikitext-train-21205296123793479023a773",
+    "wikitext-train-be97543ca16b601ea6946f7f",
+    "wikitext-train-268b1a57527f81e766a10f4a",
+    "wikitext-train-3a23da8cd2547c2c14d3322f",
+    "wikitext-train-e551ef4aed207f4f69387cca",
+    "wikitext-train-8f1465ba13b1b607e87c0f74",
+    "wikitext-train-b4b77cfe14b9361875eaeba1",
+    "wikitext-train-efdaa331bf1786df95af4f52",
+    "wikitext-train-df8e08e6f90e57afa88c1c56",
+    "wikitext-train-2d2f7aa0df6063cfc188239e",
+    "wikitext-train-b3095decba124f812bd228b7"
+  ],
+  "ordered_union_ids": [
+    "wikitext-train-2a32d18e9ded9bfa65b356f5",
+    "wikitext-train-8975b9f03c3d5c3fd2cfc1c1",
+    "wikitext-train-16451d8d281100414fe73ce2",
+    "wikitext-train-9f3b5013c0302f4665ebbab7",
+    "wikitext-train-2873381208227f198f7b3ff8",
+    "wikitext-train-21205296123793479023a773",
+    "wikitext-train-be97543ca16b601ea6946f7f",
+    "wikitext-train-268b1a57527f81e766a10f4a",
+    "wikitext-train-3a23da8cd2547c2c14d3322f",
+    "wikitext-train-e551ef4aed207f4f69387cca",
+    "wikitext-train-8f1465ba13b1b607e87c0f74",
+    "wikitext-train-b4b77cfe14b9361875eaeba1",
+    "wikitext-train-efdaa331bf1786df95af4f52",
+    "wikitext-train-df8e08e6f90e57afa88c1c56",
+    "wikitext-train-2d2f7aa0df6063cfc188239e",
+    "wikitext-train-b3095decba124f812bd228b7",
+    "wikitext-train-ca21834163d182b21a43a66d",
+    "wikitext-train-2c8cf2deedf40d22dc7c5a5d",
+    "wikitext-train-437b778c7b709b81713b9918",
+    "wikitext-train-c0ab49320a3fd6cb02adf251"
+  ],
+  "overlap_ids": [],
+  "schedule": [
+    "wikitext-train-ca21834163d182b21a43a66d",
+    "wikitext-train-2c8cf2deedf40d22dc7c5a5d",
+    "wikitext-train-437b778c7b709b81713b9918",
+    "wikitext-train-c0ab49320a3fd6cb02adf251",
+    "wikitext-train-ca21834163d182b21a43a66d",
+    "wikitext-train-2c8cf2deedf40d22dc7c5a5d",
+    "wikitext-train-437b778c7b709b81713b9918",
+    "wikitext-train-c0ab49320a3fd6cb02adf251",
+    "wikitext-train-ca21834163d182b21a43a66d",
+    "wikitext-train-2c8cf2deedf40d22dc7c5a5d",
+    "wikitext-train-437b778c7b709b81713b9918",
+    "wikitext-train-c0ab49320a3fd6cb02adf251",
+    "wikitext-train-ca21834163d182b21a43a66d",
+    "wikitext-train-2c8cf2deedf40d22dc7c5a5d",
+    "wikitext-train-437b778c7b709b81713b9918",
+    "wikitext-train-c0ab49320a3fd6cb02adf251",
+    "wikitext-train-ca21834163d182b21a43a66d",
+    "wikitext-train-2c8cf2deedf40d22dc7c5a5d",
+    "wikitext-train-437b778c7b709b81713b9918",
+    "wikitext-train-c0ab49320a3fd6cb02adf251",
+    "wikitext-train-ca21834163d182b21a43a66d",
+    "wikitext-train-2c8cf2deedf40d22dc7c5a5d",
+    "wikitext-train-437b778c7b709b81713b9918",
+    "wikitext-train-c0ab49320a3fd6cb02adf251",
+    "wikitext-train-ca21834163d182b21a43a66d",
+    "wikitext-train-2c8cf2deedf40d22dc7c5a5d",
+    "wikitext-train-437b778c7b709b81713b9918",
+    "wikitext-train-c0ab49320a3fd6cb02adf251",
+    "wikitext-train-ca21834163d182b21a43a66d",
+    "wikitext-train-2c8cf2deedf40d22dc7c5a5d",
+    "wikitext-train-437b778c7b709b81713b9918",
+    "wikitext-train-c0ab49320a3fd6cb02adf251",
+    "wikitext-train-ca21834163d182b21a43a66d",
+    "wikitext-train-2c8cf2deedf40d22dc7c5a5d",
+    "wikitext-train-437b778c7b709b81713b9918",
+    "wikitext-train-c0ab49320a3fd6cb02adf251",
+    "wikitext-train-ca21834163d182b21a43a66d",
+    "wikitext-train-2c8cf2deedf40d22dc7c5a5d",
+    "wikitext-train-437b778c7b709b81713b9918",
+    "wikitext-train-c0ab49320a3fd6cb02adf251",
+    "wikitext-train-ca21834163d182b21a43a66d",
+    "wikitext-train-2c8cf2deedf40d22dc7c5a5d",
+    "wikitext-train-437b778c7b709b81713b9918",
+    "wikitext-train-c0ab49320a3fd6cb02adf251",
+    "wikitext-train-ca21834163d182b21a43a66d",
+    "wikitext-train-2c8cf2deedf40d22dc7c5a5d",
+    "wikitext-train-437b778c7b709b81713b9918",
+    "wikitext-train-c0ab49320a3fd6cb02adf251",
+    "wikitext-train-ca21834163d182b21a43a66d",
+    "wikitext-train-2c8cf2deedf40d22dc7c5a5d",
+    "wikitext-train-437b778c7b709b81713b9918",
+    "wikitext-train-c0ab49320a3fd6cb02adf251",
+    "wikitext-train-ca21834163d182b21a43a66d",
+    "wikitext-train-2c8cf2deedf40d22dc7c5a5d",
+    "wikitext-train-437b778c7b709b81713b9918",
+    "wikitext-train-c0ab49320a3fd6cb02adf251",
+    "wikitext-train-ca21834163d182b21a43a66d",
+    "wikitext-train-2c8cf2deedf40d22dc7c5a5d",
+    "wikitext-train-437b778c7b709b81713b9918",
+    "wikitext-train-c0ab49320a3fd6cb02adf251",
+    "wikitext-train-ca21834163d182b21a43a66d",
+    "wikitext-train-2c8cf2deedf40d22dc7c5a5d",
+    "wikitext-train-437b778c7b709b81713b9918",
+    "wikitext-train-c0ab49320a3fd6cb02adf251"
+  ],
+  "schema": "qwen-granite-adapter-fit-selection/v1",
+  "source_selection": {
+    "article_selection_unchanged": true,
+    "path": "results/four-model-communication-20260926/olmo-granite-adapter-fit-v1/selection-v1.json",
+    "sha256": "b1f0ad5f4fa7c76da26bf05522f7173dfb07b1a126dab1028fc761445780337d",
+    "source_rendering_replaced": "qwen3"
+  }
+}

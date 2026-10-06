@@ -1,0 +1,20 @@
+{
+  "config_sha256": "dfae9637b71fc060076aeb2ba13b4953d3544e95df43e3aa766d0566c17fb5a0",
+  "cpu_tokenizer_audit_sha256": "2a838399fc3d248be55dfd2e83b7d7fc630d4e828a05da3e3d9b46edc10ea69b",
+  "derived_cases_sha256": "7ad4859da6636530ceef3ef6ed1c5751e1692999a9c0bc33e4ed5a5caf60b513",
+  "frozen_identity_count": 424,
+  "historical_exclusion_count": 1004,
+  "iteration_sha256": "316b65afa2f5d0a1a1f5f533818f601c8c7c7c75574001a49c77d6aa2942b1aa",
+  "prepare_done_sha256": "185d41d981becd35162a1e5405b6b7af5a48fe2ee90e2aa9e98caa21d63441f3",
+  "ridge_diagnostic_audit_sha256": "1d9e237d279854936b15bf4d3fe4f4631c5cfd79dc026ab3ebaa2b7d2a189f21",
+  "rows_per_split": {
+    "dev": 64,
+    "final": 256,
+    "test": 256,
+    "train": 512,
+    "warmup": 16
+  },
+  "scope": "Independent lineage, unchanged data, completed CPU tokenization and numerical-evidence bindings; no GPU quality claim.",
+  "source_manifest_sha256": "4a67964fbf616542deff3d4a41a387240368ba03df3cd776cba03dba76c93da5",
+  "validation_passed": true
+}

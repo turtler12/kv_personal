@@ -1,0 +1,126 @@
+from copy import deepcopy
+import importlib.util
+from pathlib import Path
+
+import pytest
+
+
+HERE = Path(__file__).resolve().parent
+CAMPAIGN = HERE.parents[1]
+
+
+def load(name, path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    assert spec and spec.loader
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+subject = load(
+    "cache_supervision_comparison_test", HERE / "compare_cache_supervision.py"
+)
+fixtures = load(
+    "cache_supervision_comparison_synthetic_fixtures",
+    CAMPAIGN
+    / "qwen-granite-matched-fresh-coverage-v1/evaluation-v1/test_compare_matched_fresh.py",
+)
+
+
+def measured():
+    previous, dev, train = fixtures.measured()
+    return (
+        {
+            current: previous[old]
+            for current, old in zip(
+                subject.CANDIDATES, fixtures.subject.CANDIDATES, strict=True
+            )
+        },
+        dev,
+        train,
+    )
+
+
+def test_exact_historical_gates_replay_with_new_candidate_labels():
+    rows, dev, train = measured()
+    before = deepcopy((rows, dev, train))
+    result = subject.summarize(rows, dev, train)
+    old = fixtures.subject.summarize(
+        {
+            previous: rows[current]
+            for previous, current in zip(
+                fixtures.subject.CANDIDATES, subject.CANDIDATES, strict=True
+            )
+        },
+        dev,
+        train,
+    )
+    assert result["classification"] == "CACHE_SUPERVISION_RELATIVE_EVIDENCE_SUPPORTED"
+    assert result["relative_gates"] == old["relative_gates"]
+    for bucket, observed in result["buckets"].items():
+        for key in (
+            "relative_gates",
+            "all_relative_gates_passed",
+            "paired_kl_gains",
+            "paired_nll_degradations",
+        ):
+            assert observed[key] == old["buckets"][bucket][key]
+    assert result["shared_starting_updates"] == 2496
+    assert result["baseline_cumulative_updates"] == 3456
+    assert result["candidate_cumulative_updates"] == 3456
+    assert result["added_optimizer_steps_each"] == 960
+    assert result["evaluation_rows"] == 128
+    assert result["added_trainable_parameters"] == 0
+    assert result["architecture_changed"] is False
+    assert result["normalized_prefix_cache_mse_weight_control"] == 0.0
+    assert result["normalized_prefix_cache_mse_weight_treatment"] == 0.02
+    assert result["intervention_includes_independent_encoding_and_alignment"] is False
+    assert not any(result[key] for key in fixtures.subject.FLAGS)
+    assert result["mechanism_identified"] is False
+    assert result["speedup_demonstrated"] is False
+    assert result["intervention_includes_training_composition_and_order"] is False
+    assert before == (rows, dev, train)
+
+
+def test_one_failed_bucket_cannot_be_overridden_by_other_bucket():
+    rows, dev, train = measured()
+    for row in rows[subject.CANDIDATES[1]][32:]:
+        row["arms"]["mapped_correct_source"]["kl"] = 0.85
+    assert (
+        subject.summarize(rows, dev, train)["classification"]
+        == "CACHE_SUPERVISION_NOT_SUPPORTED"
+    )
+
+
+@pytest.mark.parametrize(
+    "tamper", ["order", "native", "zero", "nan", "overlap", "flags"]
+)
+def test_invalid_paired_or_control_evidence_cannot_be_summarized(tamper):
+    rows, dev, train = measured()
+    row = rows[subject.CANDIDATES[1]][0]
+    if tamper == "order":
+        rows[subject.CANDIDATES[1]].reverse()
+    elif tamper == "native":
+        row["arms"]["native_cached"]["evidence"]["frozen_native_reference"][
+            "sha256"
+        ] = "f" * 64
+    elif tamper == "zero":
+        row["arms"]["physical_source_zero"]["evidence"]["suffix_proof"][
+            "target_ids"
+        ] = [0] * 64
+    elif tamper == "nan":
+        row["arms"]["mapped_correct_source"]["kl"] = float("nan")
+    elif tamper == "overlap":
+        train[0]["article_sha256"] = dev[0]["article_sha256"]
+    else:
+        row["quality_certified"] = True
+    with pytest.raises(ValueError):
+        subject.summarize(rows, dev, train)
+
+
+def test_changed_reference_fails_before_any_outcome_processing(tmp_path, monkeypatch):
+    reference = tmp_path / "reference.py"
+    reference.write_text("raise RuntimeError('must not execute')\n")
+    monkeypatch.setattr(subject, "REFERENCE_PATH", reference)
+    with pytest.raises(subject.ComparisonError, match="reference changed"):
+        subject.summarize({}, [], [])

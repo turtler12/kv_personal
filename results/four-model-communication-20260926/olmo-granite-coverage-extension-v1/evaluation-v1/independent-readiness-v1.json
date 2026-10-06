@@ -1,0 +1,15 @@
+{
+  "approved": true,
+  "archive_sha256": "48d516cdaa4e3cf07befbdfb31a76fac18d28a59cc6df73cd0c18db843e48bd7",
+  "config_sha256": "565ffd49eab8b8e4ac37b3445863f2a7b61a079885723a284e701859bdd146b7",
+  "driver_sha256": "e840264af8d3245830588e78b1c5bf9a99615a2b8981c778562586b309dcef8c",
+  "launcher_sha256": "d94aa4e5b587f017db7c5233a2bc392613c5f7d963567cbc063f2d72fd590a19",
+  "manifest_sha256": "51f530723345aed655f007b63f4d3cfac6e52f19a1f62b58a228c287c3c854de",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "olmo-granite-coverage-extension-evaluation-independent-readiness/v1",
+  "verdict": "APPROVE_FROZEN_EVALUATION_RUN",
+  "winner_selected": false
+}

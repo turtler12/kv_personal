@@ -1,0 +1,7 @@
+{
+  "config_sha256": "2cd34a3b72b18af8f80ad8a5221057d76f0649f5b61cbb4af2da26015b1a7d96",
+  "pid": 500477,
+  "schema": "olmo-granite-selected-layer-comparison-evaluation-run/v1",
+  "started_unix": 1791029984.9679227,
+  "worker_id": "h100"
+}

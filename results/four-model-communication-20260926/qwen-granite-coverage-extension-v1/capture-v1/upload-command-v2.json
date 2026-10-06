@@ -1,0 +1,7 @@
+{
+  "action": "upload_after_empty_parent_creation",
+  "at": 1791016602.389468,
+  "exit_code": 0,
+  "stderr": "",
+  "stdout": "{\"install\": {\"archive_sha256\": \"4a286c2883c8957edda4956b493f5a6f86d2ba40f7848103c8d966dad539131c\", \"files\": 15, \"installed\": true, \"manifest_sha256\": \"7521f0b798b984cf47a3ee46a7ac931ccff421e2e4c4acca7c75e8be385ffd79\"}, \"manifest_files\": 15, \"protocol_sha256\": \"bbcefc08186cfc7606d0e4d1e863917afff594d8bec2a0fccb701851e5494d37\", \"verification\": {\"files\": 15, \"manifest_sha256\": \"7521f0b798b984cf47a3ee46a7ac931ccff421e2e4c4acca7c75e8be385ffd79\", \"verified\": true}, \"worker\": \"gh200\"}\n"
+}

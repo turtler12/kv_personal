@@ -1,0 +1,50 @@
+{
+  "approved": true,
+  "gpu_execution_approved": false,
+  "inputs": {
+    "audit": {
+      "bytes": 5143919,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-extension-v1/data-audit-v1/candidate-selection-audit-v1.json",
+      "sha256": "d39911ecad7db2c94eaa1e1e1babd5d0f4fdbae375ad0652facc801f94a322b2"
+    },
+    "dependencies": {
+      "bytes": 8605,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-extension-v1/data-audit-v1/dependency-bindings-v1.json",
+      "sha256": "71b944496e3f46aedd9b020a70cb994f959c4436d60a64c107e494da6dc68b5d"
+    },
+    "exposure_closure": {
+      "bytes": 3257,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-extension-v1/data-audit-v1/exposure-closure-v1.json",
+      "sha256": "73a5b6a2ad098ec0c598c62318e2bb75bf7cc55f6dd37cfda938b080a2ab9ced"
+    },
+    "plan": {
+      "bytes": 9846,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-extension-v1/PLAN.md",
+      "sha256": "041c34bf7a683e1d14cecbd7b8eb6c7c5b1424706a6642cff2bb630f24ea36d5"
+    },
+    "registry": {
+      "bytes": 1384454,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-extension-v1/data-audit-v1/exclusion-registry-v1.json",
+      "sha256": "45c607ae81022fe3baec4e1ca2a57fcab6964e98c02fb55d80f09fad83862be3"
+    },
+    "selector": {
+      "bytes": 22692,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-extension-v1/data-audit-v1/select_data.py",
+      "sha256": "611068021b5e7e4f30060af092e275b183ad1a3077bb80f34405aa2b79061353"
+    }
+  },
+  "promotion_allowed": false,
+  "pyright_errors": 0,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "remote_storage_admission_pending": true,
+  "required_free_disk_bytes": 110677767316,
+  "reviewer": "local_probe_review",
+  "route_qualified": false,
+  "ruff": "passed",
+  "schema": "qwen-granite-coverage-extension-prospective-plan-review/v1",
+  "scope": "prospective_plan_and_data_only",
+  "tests_passed": 12,
+  "verdict": "APPROVE_FIXED_COVERAGE_EXTENSION_PLAN_AND_DATA",
+  "winner_selected": false
+}

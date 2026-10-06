@@ -1,0 +1,83 @@
+{
+  "all_80_layers_present_and_ordered": true,
+  "artifact_sha256": {
+    "capture_manifest": "3b2d420c0cac14470112728557321c47f98dee392915f3b3df4ef7ca01bbe3f8",
+    "config": "8c019b5b08df65c6c30a2a72570b9610ccf8cc4f74910490d30a7ba4ea253c7f",
+    "iteration": "00a258e3fded8fdbe42a39f5eb00910db4d1805d872b8a721cfd8943f8ece58d",
+    "models": "8d72dc8088c6ef4dd368458118ebce30f7a5163fb27c6d49ad769cedfccfd604",
+    "paired_capture_contexts": "992842169fdd84b8c83b211b752561a5a12f3f04a40af3763efa91eae44b9585",
+    "ridge_fit": "44a224b68a17e9409aa386ccc3d0d6b1bc129f96c7c701a94ee6354a5dd68726",
+    "smoke_done": "330da83f6995b590a7717045a6bdf1a06d9b5a66e80be3630840189487e58798",
+    "train_done": "baa385689e75aab4874bbcc07fb2a39bd61ec52df05836aed0d61bcc7f0f16fd",
+    "v7_independent_ridge_validation": "0813740b4473d8c398cb0c40a18854b414e78b63f730f3693324b42f4fbb9032",
+    "v7_ridge_fit": "3ca0c592325d747142ff1391455756299cb0201c6e4ffd69de15a1850601a5a2"
+  },
+  "config_source_and_policy": {
+    "all_non_rank_non_exclusion_path_config_fields_identical_to_v7": true,
+    "changed_source_modules": [],
+    "excluded_identity_sha256_identical_to_v7": true,
+    "learning_rate_unchanged": 7.5e-06,
+    "new_rank": 128,
+    "old_rank": 64,
+    "ridge_fit_policy": {
+      "accumulation": "fp64",
+      "chunk_rows": 8192,
+      "normalization": "fp32",
+      "regularization_objective_unchanged": true,
+      "solve": "fp64_cholesky",
+      "state_dtype": "fp32",
+      "statistics": "normalized_by_rows"
+    },
+    "source_code_sha256_identical_to_v7": true
+  },
+  "execution_policy": {
+    "cuda_matmul_allow_tf32": false,
+    "float32_matmul_precision": "highest"
+  },
+  "layer_checks": {
+    "all_bound_satisfied": true,
+    "all_cholesky_info_zero": true,
+    "all_coefficient_column_norms_within_spd_bound": true,
+    "all_finite_weight": true,
+    "all_relative_residual_at_most_1e_8": true
+  },
+  "layer_count": 80,
+  "layer_summary": {
+    "maximum_absolute_weight": 0.24156709015369415,
+    "maximum_output_column_l2_norm": 2.000032508034053,
+    "maximum_relative_residual": 4.254109942956749e-15,
+    "maximum_spd_ridge_bound": 5.000001691576387,
+    "minimum_relative_residual": 2.5916263949708553e-15,
+    "minimum_spd_ridge_bound": 4.999995644616823
+  },
+  "limitations": [
+    "Private capture tensors and checkpoint payloads remain on the original host and were not loaded or rehashed in this audit.",
+    "The audit validates the recorded FP64 solve diagnostics and exact equality to V7 records; it does not recompute the ridge solve.",
+    "Answer quality, long-context behavior, latency, checkpoint selection, and final acceptance are outside this audit."
+  ],
+  "regularization": 0.01,
+  "report_bindings": {
+    "capture_manifest_sha256_matches": true,
+    "config_sha256_matches": true,
+    "paired_capture_contexts_sha256_matches": true,
+    "policy_matches_config_and_iteration": true,
+    "train_done_ridge_fit_sha256_matches": true,
+    "train_done_smoke_sha256_matches": true
+  },
+  "row_count_per_layer": 494272,
+  "schema_version": "independent-scale72-v9-ridge-fit-validation/v1",
+  "scope": "Completed training-stage FP64 ridge numerical records and metadata bindings only; no tensor, answer-quality, latency, checkpoint-selection, or final-acceptance claim.",
+  "training_completion": {
+    "checkpoint_manifest_entries": 5,
+    "development_or_final_evaluated": false,
+    "train_done_present": true,
+    "train_done_ridge_bound": true
+  },
+  "v7_comparison": {
+    "all_80_layer_numerical_records_exactly_equal": true,
+    "ridge_report_equal_after_substituting_config_sha256": true,
+    "validated_v7_reference_passed": true,
+    "validated_v7_reference_sha256": "0813740b4473d8c398cb0c40a18854b414e78b63f730f3693324b42f4fbb9032"
+  },
+  "validation_passed": true
+}

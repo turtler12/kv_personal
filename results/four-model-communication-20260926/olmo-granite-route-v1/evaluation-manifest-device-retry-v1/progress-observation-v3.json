@@ -1,0 +1,100 @@
+{
+  "FAILED.json": null,
+  "cleanup.json": null,
+  "dispatch.json": {
+    "config_sha256": "1b5a5ee905303a45a867ce5fbdb700604f9adfc10a138dce2deac9f648d4b150",
+    "monitor_pid": 456372,
+    "output": "/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/evaluation-manifest-device-retry-v1/attempt-v1/run-v1",
+    "promotion_allowed": false,
+    "qualification_allowed": false,
+    "quality_certified": false,
+    "route_qualified": false,
+    "schema": "olmo-granite-route-evaluation-dispatch/v1",
+    "unix": 1791001348.9622822,
+    "winner_selected": false
+  },
+  "evaluation_rows_complete": {
+    "endpoint": 53,
+    "initialized_start": 64
+  },
+  "exit.json": null,
+  "gpu_owners": [
+    "GPU-159d274b-cc96-19b1-783a-9d5685f24c76, 68068, 40636 MiB",
+    "GPU-884d201e-f9b6-7c1f-7dce-0fed92e25b2e, 68068, 18472 MiB",
+    "GPU-884d201e-f9b6-7c1f-7dce-0fed92e25b2e, 456373, 37890 MiB"
+  ],
+  "launch.json": {
+    "config_sha256": "1b5a5ee905303a45a867ce5fbdb700604f9adfc10a138dce2deac9f648d4b150",
+    "cublas_workspace_config": ":4096:8",
+    "monitor_pid": 456372,
+    "pid": 456373,
+    "promotion_allowed": false,
+    "qualification_allowed": false,
+    "quality_certified": false,
+    "route_qualified": false,
+    "started_unix": 1791001348.9960256,
+    "timeout_seconds": 1800.0,
+    "winner_selected": false
+  },
+  "monitor-launch.json": {
+    "arguments": [
+      "/home/ubuntu/model-mesh-20260926/runtime/bin/python",
+      "/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/evaluation-manifest-device-retry-v1/code-v1/launch_evaluation.py",
+      "--config",
+      "/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/evaluation-manifest-device-retry-v1/code-v1/protocol-h100-v1.json",
+      "--config-sha256",
+      "1b5a5ee905303a45a867ce5fbdb700604f9adfc10a138dce2deac9f648d4b150",
+      "--monitor"
+    ],
+    "config_sha256": "1b5a5ee905303a45a867ce5fbdb700604f9adfc10a138dce2deac9f648d4b150",
+    "monitor_pid": 456372,
+    "output": "/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/evaluation-manifest-device-retry-v1/attempt-v1/run-v1",
+    "promotion_allowed": false,
+    "qualification_allowed": false,
+    "quality_certified": false,
+    "route_qualified": false,
+    "schema": "olmo-granite-route-evaluation-monitor-launch/v1",
+    "unix": 1791001348.9622822,
+    "winner_selected": false
+  },
+  "native_references_frozen": true,
+  "observed_unix": 1791001732.414206,
+  "phase_progress": {
+    "last_resource": {
+      "allocated_bytes": 34288076288,
+      "free_disk_bytes": 3536333221888,
+      "gpu": {
+        "free_bytes": 24439160832,
+        "total_bytes": 85520809984,
+        "uuid": "GPU-884d201e-f9b6-7c1f-7dce-0fed92e25b2e"
+      },
+      "host_memory": {
+        "available_bytes": 459026948096,
+        "process_rss_bytes": 5543874560
+      },
+      "own_bytes": 41194356736,
+      "peak_allocated_bytes": 38333820416,
+      "peak_reserved_bytes": 40990932992,
+      "processes": [
+        {
+          "pid": 68068,
+          "used_bytes": 19369295872
+        },
+        {
+          "pid": 456373,
+          "used_bytes": 41194356736
+        }
+      ],
+      "reserved_bytes": 40514879488,
+      "stage": "case-endpoint-54",
+      "unix": 1791001732.1576955
+    },
+    "native_reference_bytes": 805715392,
+    "native_reference_files": 64,
+    "task_processes_alive": {
+      "monitor_pid": true,
+      "pid": true
+    },
+    "unix": 1791001732.4188173
+  }
+}

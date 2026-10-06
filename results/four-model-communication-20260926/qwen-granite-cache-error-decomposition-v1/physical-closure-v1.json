@@ -1,0 +1,978 @@
+{
+  "accepted_data": {
+    "bytes": 600244,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/code-v1/data.json",
+    "sha256": "27e09c16c59ebe45b5c342fe08df9ee90cbbfc8a40dfde15a815f2bc818e7012"
+  },
+  "accepted_endpoint_metadata": {
+    "direct_map_endpoint_03456": {
+      "bytes": 7403,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/code-v1/direct-map-metadata.json",
+      "sha256": "2e753461cdbe011a1502d70eabfe556eda4f0f87ddc170499592c26ce67ea3ac"
+    },
+    "pure_kl_control_endpoint_03456": {
+      "bytes": 5432,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/code-v1/pure-kl-control-metadata.json",
+      "sha256": "11d52d48e30217146641272d9d7138812d8e913f654abb57792386f1bae383d5"
+    }
+  },
+  "accepted_evaluation_config": {
+    "bytes": 11798,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/code-v1/protocol-gh200-v1.json",
+    "sha256": "a13b1feeefe404136c70011f5438624a05c29ce1fa66831f3e9cd9c37a631393"
+  },
+  "accepted_physical_closure": {
+    "bytes": 63497,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-error-decomposition-v1/code-v1/evaluation-physical-closure.json",
+    "sha256": "43de5c37bf03ef8bfd9eb81734603492cfcd21de78f59863b3c0a5cb572f6808"
+  },
+  "checkpoint_stat_identities": [
+    {
+      "bytes": 278287801,
+      "device": 64769,
+      "inode": 29046607,
+      "mtime_ns": 1791239064005980841,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/training-v1/attempt-v1/run-v1/pure_kl_control/adapter-endpoint-pure_kl_control-03456.pt"
+    },
+    {
+      "bytes": 278289465,
+      "device": 64769,
+      "inode": 29047096,
+      "mtime_ns": 1791255767460651435,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/training-v1/attempt-v1/run-v1/direct_primary_monotone/adapter-endpoint-direct_primary_monotone-03456.pt"
+    },
+    {
+      "bytes": 278287609,
+      "device": 64769,
+      "inode": 28024586,
+      "mtime_ns": 1791007404477189683,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-adapter-fit-map-retry-v1/attempt-v1/run-v1/training/adapter-seeded-untrained.pt"
+    }
+  ],
+  "config": {
+    "bytes": 4598,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-error-decomposition-v1/code-v1/protocol-gh200-v1.json",
+    "sha256": "8e495085cdb9746e707694c1da4f6118cd13fb7b958b03b2517bfa83f93e1059"
+  },
+  "contains_tensors": false,
+  "external_owner_baseline_preserved": true,
+  "historical_tensor_files_hashed": 0,
+  "historical_tensor_files_statted": 131,
+  "native_reference_stat_identities": [
+    {
+      "bytes": 12588777,
+      "device": 64769,
+      "inode": 29047158,
+      "mtime_ns": 1791257195677717764,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/00.pt"
+    },
+    {
+      "bytes": 12588777,
+      "device": 64769,
+      "inode": 29047159,
+      "mtime_ns": 1791257196052721570,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/01.pt"
+    },
+    {
+      "bytes": 12588777,
+      "device": 64769,
+      "inode": 29047160,
+      "mtime_ns": 1791257196414725245,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/02.pt"
+    },
+    {
+      "bytes": 12588777,
+      "device": 64769,
+      "inode": 29047161,
+      "mtime_ns": 1791257196780728961,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/03.pt"
+    },
+    {
+      "bytes": 12588841,
+      "device": 64769,
+      "inode": 29047162,
+      "mtime_ns": 1791257197145732665,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/04.pt"
+    },
+    {
+      "bytes": 12588777,
+      "device": 64769,
+      "inode": 29047163,
+      "mtime_ns": 1791257197508736349,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/05.pt"
+    },
+    {
+      "bytes": 12588777,
+      "device": 64769,
+      "inode": 29047164,
+      "mtime_ns": 1791257197871740033,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/06.pt"
+    },
+    {
+      "bytes": 12588777,
+      "device": 64769,
+      "inode": 29047165,
+      "mtime_ns": 1791257198234743718,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/07.pt"
+    },
+    {
+      "bytes": 12588841,
+      "device": 64769,
+      "inode": 29047166,
+      "mtime_ns": 1791257198601747443,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/08.pt"
+    },
+    {
+      "bytes": 12588841,
+      "device": 64769,
+      "inode": 29047167,
+      "mtime_ns": 1791257198966751148,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/09.pt"
+    },
+    {
+      "bytes": 12588841,
+      "device": 64769,
+      "inode": 29047168,
+      "mtime_ns": 1791257199329754832,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/10.pt"
+    },
+    {
+      "bytes": 12588841,
+      "device": 64769,
+      "inode": 29047169,
+      "mtime_ns": 1791257199695758547,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/11.pt"
+    },
+    {
+      "bytes": 12588841,
+      "device": 64769,
+      "inode": 29047170,
+      "mtime_ns": 1791257200060762252,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/12.pt"
+    },
+    {
+      "bytes": 12588841,
+      "device": 64769,
+      "inode": 29047171,
+      "mtime_ns": 1791257200427765977,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/13.pt"
+    },
+    {
+      "bytes": 12588841,
+      "device": 64769,
+      "inode": 29047172,
+      "mtime_ns": 1791257200803769793,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/14.pt"
+    },
+    {
+      "bytes": 12588841,
+      "device": 64769,
+      "inode": 29047173,
+      "mtime_ns": 1791257201242774249,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/15.pt"
+    },
+    {
+      "bytes": 12588905,
+      "device": 64769,
+      "inode": 29047174,
+      "mtime_ns": 1791257201642778309,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/16.pt"
+    },
+    {
+      "bytes": 12588905,
+      "device": 64769,
+      "inode": 29047175,
+      "mtime_ns": 1791257202042782369,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/17.pt"
+    },
+    {
+      "bytes": 12588905,
+      "device": 64769,
+      "inode": 29047176,
+      "mtime_ns": 1791257202441786418,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/18.pt"
+    },
+    {
+      "bytes": 12588841,
+      "device": 64769,
+      "inode": 29047177,
+      "mtime_ns": 1791257202842790489,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/19.pt"
+    },
+    {
+      "bytes": 12588905,
+      "device": 64769,
+      "inode": 29047178,
+      "mtime_ns": 1791257203243794559,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/20.pt"
+    },
+    {
+      "bytes": 12588905,
+      "device": 64769,
+      "inode": 29047179,
+      "mtime_ns": 1791257203643798619,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/21.pt"
+    },
+    {
+      "bytes": 12588841,
+      "device": 64769,
+      "inode": 29047180,
+      "mtime_ns": 1791257204046802709,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/22.pt"
+    },
+    {
+      "bytes": 12588905,
+      "device": 64769,
+      "inode": 29047181,
+      "mtime_ns": 1791257204446806769,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/23.pt"
+    },
+    {
+      "bytes": 12588969,
+      "device": 64769,
+      "inode": 29047182,
+      "mtime_ns": 1791257204846810829,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/24.pt"
+    },
+    {
+      "bytes": 12588969,
+      "device": 64769,
+      "inode": 29047183,
+      "mtime_ns": 1791257205247814899,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/25.pt"
+    },
+    {
+      "bytes": 12588905,
+      "device": 64769,
+      "inode": 29047184,
+      "mtime_ns": 1791257205646818949,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/26.pt"
+    },
+    {
+      "bytes": 12588905,
+      "device": 64769,
+      "inode": 29047185,
+      "mtime_ns": 1791257206045822999,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/27.pt"
+    },
+    {
+      "bytes": 12588905,
+      "device": 64769,
+      "inode": 29047186,
+      "mtime_ns": 1791257206445827059,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/28.pt"
+    },
+    {
+      "bytes": 12588905,
+      "device": 64769,
+      "inode": 29047187,
+      "mtime_ns": 1791257206844831109,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/29.pt"
+    },
+    {
+      "bytes": 12588905,
+      "device": 64769,
+      "inode": 29047188,
+      "mtime_ns": 1791257207245835179,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/30.pt"
+    },
+    {
+      "bytes": 12588969,
+      "device": 64769,
+      "inode": 29047189,
+      "mtime_ns": 1791257207647839259,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/31.pt"
+    },
+    {
+      "bytes": 12589673,
+      "device": 64769,
+      "inode": 29047190,
+      "mtime_ns": 1791257208167844537,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/32.pt"
+    },
+    {
+      "bytes": 12589737,
+      "device": 64769,
+      "inode": 29047191,
+      "mtime_ns": 1791257208707850018,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/33.pt"
+    },
+    {
+      "bytes": 12589609,
+      "device": 64769,
+      "inode": 29047192,
+      "mtime_ns": 1791257209238855408,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/34.pt"
+    },
+    {
+      "bytes": 12589737,
+      "device": 64769,
+      "inode": 29047193,
+      "mtime_ns": 1791257209760860706,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/35.pt"
+    },
+    {
+      "bytes": 12589737,
+      "device": 64769,
+      "inode": 29047194,
+      "mtime_ns": 1791257210286866045,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/36.pt"
+    },
+    {
+      "bytes": 12589673,
+      "device": 64769,
+      "inode": 29047195,
+      "mtime_ns": 1791257210810871363,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/37.pt"
+    },
+    {
+      "bytes": 12589737,
+      "device": 64769,
+      "inode": 29047196,
+      "mtime_ns": 1791257211331876651,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/38.pt"
+    },
+    {
+      "bytes": 12589737,
+      "device": 64769,
+      "inode": 29047197,
+      "mtime_ns": 1791257211853881950,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/39.pt"
+    },
+    {
+      "bytes": 12589737,
+      "device": 64769,
+      "inode": 29047198,
+      "mtime_ns": 1791257212384887339,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/40.pt"
+    },
+    {
+      "bytes": 12589801,
+      "device": 64769,
+      "inode": 29047199,
+      "mtime_ns": 1791257212918892759,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/41.pt"
+    },
+    {
+      "bytes": 12589801,
+      "device": 64769,
+      "inode": 29047200,
+      "mtime_ns": 1791257213438898037,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/42.pt"
+    },
+    {
+      "bytes": 12589801,
+      "device": 64769,
+      "inode": 29047201,
+      "mtime_ns": 1791257213961903346,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/43.pt"
+    },
+    {
+      "bytes": 12589737,
+      "device": 64769,
+      "inode": 29047202,
+      "mtime_ns": 1791257214484908654,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/44.pt"
+    },
+    {
+      "bytes": 12589737,
+      "device": 64769,
+      "inode": 29047203,
+      "mtime_ns": 1791257215007913962,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/45.pt"
+    },
+    {
+      "bytes": 12589801,
+      "device": 64769,
+      "inode": 29047204,
+      "mtime_ns": 1791257215538919352,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/46.pt"
+    },
+    {
+      "bytes": 12589801,
+      "device": 64769,
+      "inode": 29047205,
+      "mtime_ns": 1791257216068924732,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/47.pt"
+    },
+    {
+      "bytes": 12589865,
+      "device": 64769,
+      "inode": 29047206,
+      "mtime_ns": 1791257216602930152,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/48.pt"
+    },
+    {
+      "bytes": 12589801,
+      "device": 64769,
+      "inode": 29047207,
+      "mtime_ns": 1791257217140935612,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/49.pt"
+    },
+    {
+      "bytes": 12589865,
+      "device": 64769,
+      "inode": 29047208,
+      "mtime_ns": 1791257217676941052,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/50.pt"
+    },
+    {
+      "bytes": 12589865,
+      "device": 64769,
+      "inode": 29047209,
+      "mtime_ns": 1791257218211946483,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/51.pt"
+    },
+    {
+      "bytes": 12589929,
+      "device": 64769,
+      "inode": 29047210,
+      "mtime_ns": 1791257218746951913,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/52.pt"
+    },
+    {
+      "bytes": 12589865,
+      "device": 64769,
+      "inode": 29047211,
+      "mtime_ns": 1791257219284957373,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/53.pt"
+    },
+    {
+      "bytes": 12589865,
+      "device": 64769,
+      "inode": 29047212,
+      "mtime_ns": 1791257219818962794,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/54.pt"
+    },
+    {
+      "bytes": 12589929,
+      "device": 64769,
+      "inode": 29047213,
+      "mtime_ns": 1791257220353968224,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/55.pt"
+    },
+    {
+      "bytes": 12589865,
+      "device": 64769,
+      "inode": 29047214,
+      "mtime_ns": 1791257220908973857,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/56.pt"
+    },
+    {
+      "bytes": 12589929,
+      "device": 64769,
+      "inode": 29047215,
+      "mtime_ns": 1791257221443979287,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/57.pt"
+    },
+    {
+      "bytes": 12589865,
+      "device": 64769,
+      "inode": 29047216,
+      "mtime_ns": 1791257221983984768,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/58.pt"
+    },
+    {
+      "bytes": 12589993,
+      "device": 64769,
+      "inode": 29047217,
+      "mtime_ns": 1791257222538990401,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/59.pt"
+    },
+    {
+      "bytes": 12589929,
+      "device": 64769,
+      "inode": 29047218,
+      "mtime_ns": 1791257223093996034,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/60.pt"
+    },
+    {
+      "bytes": 12589929,
+      "device": 64769,
+      "inode": 29047219,
+      "mtime_ns": 1791257223649001668,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/61.pt"
+    },
+    {
+      "bytes": 12589929,
+      "device": 64769,
+      "inode": 29047220,
+      "mtime_ns": 1791257224186007118,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/62.pt"
+    },
+    {
+      "bytes": 12589929,
+      "device": 64769,
+      "inode": 29047221,
+      "mtime_ns": 1791257224723012569,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/63.pt"
+    }
+  ],
+  "new_tensor_files_written": 0,
+  "original_lock_released": true,
+  "projection_limits": {
+    "metadata_bytes_maximum": 10485760,
+    "metric_row_projected_bytes_maximum": 1024
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-cache-error-decomposition-physical-closure/v1",
+  "source_stat_identities": [
+    {
+      "bytes": 77866409,
+      "device": 64769,
+      "inode": 29046973,
+      "mtime_ns": 1791252331423718920,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/capture-v1/attempt-v1/run-v1/source/new/0000.pt"
+    },
+    {
+      "bytes": 79930985,
+      "device": 64769,
+      "inode": 29046975,
+      "mtime_ns": 1791252331811722637,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/capture-v1/attempt-v1/run-v1/source/new/0001.pt"
+    },
+    {
+      "bytes": 74916969,
+      "device": 64769,
+      "inode": 29046976,
+      "mtime_ns": 1791252332198726347,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/capture-v1/attempt-v1/run-v1/source/new/0002.pt"
+    },
+    {
+      "bytes": 75801769,
+      "device": 64769,
+      "inode": 29046977,
+      "mtime_ns": 1791252332583730036,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/capture-v1/attempt-v1/run-v1/source/new/0003.pt"
+    },
+    {
+      "bytes": 74032233,
+      "device": 64769,
+      "inode": 29046978,
+      "mtime_ns": 1791252332966733706,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/capture-v1/attempt-v1/run-v1/source/new/0004.pt"
+    },
+    {
+      "bytes": 76096745,
+      "device": 64769,
+      "inode": 29046979,
+      "mtime_ns": 1791252333344737327,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/capture-v1/attempt-v1/run-v1/source/new/0005.pt"
+    },
+    {
+      "bytes": 77866409,
+      "device": 64769,
+      "inode": 29046980,
+      "mtime_ns": 1791252333743741150,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/capture-v1/attempt-v1/run-v1/source/new/0006.pt"
+    },
+    {
+      "bytes": 69018217,
+      "device": 64769,
+      "inode": 29046981,
+      "mtime_ns": 1791252334122744780,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/capture-v1/attempt-v1/run-v1/source/new/0007.pt"
+    },
+    {
+      "bytes": 75801769,
+      "device": 64769,
+      "inode": 29046982,
+      "mtime_ns": 1791252334495748353,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/capture-v1/attempt-v1/run-v1/source/new/0008.pt"
+    },
+    {
+      "bytes": 78161385,
+      "device": 64769,
+      "inode": 29046983,
+      "mtime_ns": 1791252334882752060,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/capture-v1/attempt-v1/run-v1/source/new/0009.pt"
+    },
+    {
+      "bytes": 77571433,
+      "device": 64769,
+      "inode": 29046984,
+      "mtime_ns": 1791252335261755690,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/capture-v1/attempt-v1/run-v1/source/new/0010.pt"
+    },
+    {
+      "bytes": 80815785,
+      "device": 64769,
+      "inode": 29046985,
+      "mtime_ns": 1791252335641759330,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/capture-v1/attempt-v1/run-v1/source/new/0011.pt"
+    },
+    {
+      "bytes": 79930985,
+      "device": 64769,
+      "inode": 29046986,
+      "mtime_ns": 1791252336025763008,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/capture-v1/attempt-v1/run-v1/source/new/0012.pt"
+    },
+    {
+      "bytes": 76686569,
+      "device": 64769,
+      "inode": 29046987,
+      "mtime_ns": 1791252336408766677,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/capture-v1/attempt-v1/run-v1/source/new/0013.pt"
+    },
+    {
+      "bytes": 77571433,
+      "device": 64769,
+      "inode": 29046988,
+      "mtime_ns": 1791252336783770269,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/capture-v1/attempt-v1/run-v1/source/new/0014.pt"
+    },
+    {
+      "bytes": 77866345,
+      "device": 64769,
+      "inode": 29046989,
+      "mtime_ns": 1791252337160773881,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/capture-v1/attempt-v1/run-v1/source/new/0015.pt"
+    },
+    {
+      "bytes": 80520809,
+      "device": 64769,
+      "inode": 29046990,
+      "mtime_ns": 1791252337538777502,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/capture-v1/attempt-v1/run-v1/source/new/0016.pt"
+    },
+    {
+      "bytes": 78751209,
+      "device": 64769,
+      "inode": 29046991,
+      "mtime_ns": 1791252337924781199,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/capture-v1/attempt-v1/run-v1/source/new/0017.pt"
+    },
+    {
+      "bytes": 81700649,
+      "device": 64769,
+      "inode": 29046992,
+      "mtime_ns": 1791252338313784925,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/capture-v1/attempt-v1/run-v1/source/new/0018.pt"
+    },
+    {
+      "bytes": 79930985,
+      "device": 64769,
+      "inode": 29046993,
+      "mtime_ns": 1791252338702788652,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/capture-v1/attempt-v1/run-v1/source/new/0019.pt"
+    },
+    {
+      "bytes": 76096745,
+      "device": 64769,
+      "inode": 29046994,
+      "mtime_ns": 1791252339088792349,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/capture-v1/attempt-v1/run-v1/source/new/0020.pt"
+    },
+    {
+      "bytes": 82880361,
+      "device": 64769,
+      "inode": 29046995,
+      "mtime_ns": 1791252339470796008,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/capture-v1/attempt-v1/run-v1/source/new/0021.pt"
+    },
+    {
+      "bytes": 83470121,
+      "device": 64769,
+      "inode": 29046996,
+      "mtime_ns": 1791252339859799734,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/capture-v1/attempt-v1/run-v1/source/new/0022.pt"
+    },
+    {
+      "bytes": 79636073,
+      "device": 64769,
+      "inode": 29046997,
+      "mtime_ns": 1791252340246803441,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/capture-v1/attempt-v1/run-v1/source/new/0023.pt"
+    },
+    {
+      "bytes": 88484201,
+      "device": 64769,
+      "inode": 29046998,
+      "mtime_ns": 1791252340633807149,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/capture-v1/attempt-v1/run-v1/source/new/0024.pt"
+    },
+    {
+      "bytes": 85829737,
+      "device": 64769,
+      "inode": 29046999,
+      "mtime_ns": 1791252341025810904,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/capture-v1/attempt-v1/run-v1/source/new/0025.pt"
+    },
+    {
+      "bytes": 85829737,
+      "device": 64769,
+      "inode": 29047000,
+      "mtime_ns": 1791252341419814678,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/capture-v1/attempt-v1/run-v1/source/new/0026.pt"
+    },
+    {
+      "bytes": 83470249,
+      "device": 64769,
+      "inode": 29047001,
+      "mtime_ns": 1791252341810818423,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/capture-v1/attempt-v1/run-v1/source/new/0027.pt"
+    },
+    {
+      "bytes": 83765161,
+      "device": 64769,
+      "inode": 29047002,
+      "mtime_ns": 1791252342199822149,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/capture-v1/attempt-v1/run-v1/source/new/0028.pt"
+    },
+    {
+      "bytes": 88779177,
+      "device": 64769,
+      "inode": 29047003,
+      "mtime_ns": 1791252342593825923,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/capture-v1/attempt-v1/run-v1/source/new/0029.pt"
+    },
+    {
+      "bytes": 86124649,
+      "device": 64769,
+      "inode": 29047004,
+      "mtime_ns": 1791252342994829764,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/capture-v1/attempt-v1/run-v1/source/new/0030.pt"
+    },
+    {
+      "bytes": 91138729,
+      "device": 64769,
+      "inode": 29047005,
+      "mtime_ns": 1791252343394833596,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/capture-v1/attempt-v1/run-v1/source/new/0031.pt"
+    },
+    {
+      "bytes": 152191529,
+      "device": 64769,
+      "inode": 29047006,
+      "mtime_ns": 1791252343868838136,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/capture-v1/attempt-v1/run-v1/source/new/0032.pt"
+    },
+    {
+      "bytes": 156025769,
+      "device": 64769,
+      "inode": 29047007,
+      "mtime_ns": 1791252344406843290,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/capture-v1/attempt-v1/run-v1/source/new/0033.pt"
+    },
+    {
+      "bytes": 147177513,
+      "device": 64769,
+      "inode": 29047008,
+      "mtime_ns": 1791252344932848329,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/capture-v1/attempt-v1/run-v1/source/new/0034.pt"
+    },
+    {
+      "bytes": 156615593,
+      "device": 64769,
+      "inode": 29047009,
+      "mtime_ns": 1791252345468853463,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/capture-v1/attempt-v1/run-v1/source/new/0035.pt"
+    },
+    {
+      "bytes": 138919209,
+      "device": 64769,
+      "inode": 29047010,
+      "mtime_ns": 1791252345992858483,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/capture-v1/attempt-v1/run-v1/source/new/0036.pt"
+    },
+    {
+      "bytes": 149242089,
+      "device": 64769,
+      "inode": 29047011,
+      "mtime_ns": 1791252346520863540,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/capture-v1/attempt-v1/run-v1/source/new/0037.pt"
+    },
+    {
+      "bytes": 156615593,
+      "device": 64769,
+      "inode": 29047012,
+      "mtime_ns": 1791252347055868665,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/capture-v1/attempt-v1/run-v1/source/new/0038.pt"
+    },
+    {
+      "bytes": 149832041,
+      "device": 64769,
+      "inode": 29047013,
+      "mtime_ns": 1791252347583873723,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/capture-v1/attempt-v1/run-v1/source/new/0039.pt"
+    },
+    {
+      "bytes": 161629545,
+      "device": 64769,
+      "inode": 29047014,
+      "mtime_ns": 1791252348123878895,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/capture-v1/attempt-v1/run-v1/source/new/0040.pt"
+    },
+    {
+      "bytes": 160154857,
+      "device": 64769,
+      "inode": 29047015,
+      "mtime_ns": 1791252348676884192,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/capture-v1/attempt-v1/run-v1/source/new/0041.pt"
+    },
+    {
+      "bytes": 154551081,
+      "device": 64769,
+      "inode": 29047016,
+      "mtime_ns": 1791252349226889461,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/capture-v1/attempt-v1/run-v1/source/new/0042.pt"
+    },
+    {
+      "bytes": 151306665,
+      "device": 64769,
+      "inode": 29047017,
+      "mtime_ns": 1791252349780894768,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/capture-v1/attempt-v1/run-v1/source/new/0043.pt"
+    },
+    {
+      "bytes": 153961129,
+      "device": 64769,
+      "inode": 29047018,
+      "mtime_ns": 1791252350316899902,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/capture-v1/attempt-v1/run-v1/source/new/0044.pt"
+    },
+    {
+      "bytes": 158090345,
+      "device": 64769,
+      "inode": 29047019,
+      "mtime_ns": 1791252350857905084,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/capture-v1/attempt-v1/run-v1/source/new/0045.pt"
+    },
+    {
+      "bytes": 153371241,
+      "device": 64769,
+      "inode": 29047020,
+      "mtime_ns": 1791252351401910295,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/capture-v1/attempt-v1/run-v1/source/new/0046.pt"
+    },
+    {
+      "bytes": 160744745,
+      "device": 64769,
+      "inode": 29047021,
+      "mtime_ns": 1791252351944915497,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/capture-v1/attempt-v1/run-v1/source/new/0047.pt"
+    },
+    {
+      "bytes": 176671465,
+      "device": 64769,
+      "inode": 29047022,
+      "mtime_ns": 1791252352508920899,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/capture-v1/attempt-v1/run-v1/source/new/0048.pt"
+    },
+    {
+      "bytes": 160154857,
+      "device": 64769,
+      "inode": 29047023,
+      "mtime_ns": 1791252353092926493,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/capture-v1/attempt-v1/run-v1/source/new/0049.pt"
+    },
+    {
+      "bytes": 157500457,
+      "device": 64769,
+      "inode": 29047024,
+      "mtime_ns": 1791252353638931724,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/capture-v1/attempt-v1/run-v1/source/new/0050.pt"
+    },
+    {
+      "bytes": 163694249,
+      "device": 64769,
+      "inode": 29047025,
+      "mtime_ns": 1791252354185936963,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/capture-v1/attempt-v1/run-v1/source/new/0051.pt"
+    },
+    {
+      "bytes": 164284137,
+      "device": 64769,
+      "inode": 29047026,
+      "mtime_ns": 1791252354741942289,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/capture-v1/attempt-v1/run-v1/source/new/0052.pt"
+    },
+    {
+      "bytes": 161924521,
+      "device": 64769,
+      "inode": 29047027,
+      "mtime_ns": 1791252355298947625,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/capture-v1/attempt-v1/run-v1/source/new/0053.pt"
+    },
+    {
+      "bytes": 148357161,
+      "device": 64769,
+      "inode": 29047028,
+      "mtime_ns": 1791252355834952759,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/capture-v1/attempt-v1/run-v1/source/new/0054.pt"
+    },
+    {
+      "bytes": 172542313,
+      "device": 64769,
+      "inode": 29047029,
+      "mtime_ns": 1791252356395958133,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/capture-v1/attempt-v1/run-v1/source/new/0055.pt"
+    },
+    {
+      "bytes": 183454953,
+      "device": 64769,
+      "inode": 29047030,
+      "mtime_ns": 1791252356972963660,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/capture-v1/attempt-v1/run-v1/source/new/0056.pt"
+    },
+    {
+      "bytes": 161924585,
+      "device": 64769,
+      "inode": 29047031,
+      "mtime_ns": 1791252357545969149,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/capture-v1/attempt-v1/run-v1/source/new/0057.pt"
+    },
+    {
+      "bytes": 160744617,
+      "device": 64769,
+      "inode": 29047032,
+      "mtime_ns": 1791252358111974570,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/capture-v1/attempt-v1/run-v1/source/new/0058.pt"
+    },
+    {
+      "bytes": 189649001,
+      "device": 64769,
+      "inode": 29047033,
+      "mtime_ns": 1791252358702980232,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/capture-v1/attempt-v1/run-v1/source/new/0059.pt"
+    },
+    {
+      "bytes": 162514409,
+      "device": 64769,
+      "inode": 29047034,
+      "mtime_ns": 1791252359298985941,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/capture-v1/attempt-v1/run-v1/source/new/0060.pt"
+    },
+    {
+      "bytes": 176376489,
+      "device": 64769,
+      "inode": 29047035,
+      "mtime_ns": 1791252359861991334,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/capture-v1/attempt-v1/run-v1/source/new/0061.pt"
+    },
+    {
+      "bytes": 173132329,
+      "device": 64769,
+      "inode": 29047036,
+      "mtime_ns": 1791252360438996861,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/capture-v1/attempt-v1/run-v1/source/new/0062.pt"
+    },
+    {
+      "bytes": 166348585,
+      "device": 64769,
+      "inode": 29047037,
+      "mtime_ns": 1791252361006002292,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/capture-v1/attempt-v1/run-v1/source/new/0063.pt"
+    }
+  ],
+  "task_pids_absent": [
+    575893,
+    575894
+  ],
+  "verdict": "PASS_CACHE_ERROR_DECOMPOSITION_PHYSICAL_CLOSURE",
+  "winner_selected": false
+}

@@ -1,0 +1,18 @@
+{
+  "cause": "Producer-normalized rows omit top-level candidate, granite_prefix_quantile_stratum and native_reference required by the frozen reference comparator. Candidate and quartile are determined by accepted result/cohort; native reference already exists in validated nested evidence.",
+  "collector_rerun": false,
+  "comparator_sha256": "f45082922076001ebe73767d24fd727fda9f1d9a30e1a440c29545f0af9f44fc",
+  "comparison_created": false,
+  "error": "ComparisonError: measurement metadata or arm inventory changed",
+  "gpu_rerun": false,
+  "metrics_changed": false,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "recorded_utc": "2026-10-05T19:18:04.074161+00:00",
+  "reference_sha256": "08219ee6d2c24a4875b34b0b3ec03bdd92339af0d2c500b469e221b63d6fc731",
+  "route_qualified": false,
+  "schema": "olmo-granite-primary-capacity-comparison-input-contract-failure/v1",
+  "stage": "pre-gate measurement metadata validation",
+  "winner_selected": false
+}

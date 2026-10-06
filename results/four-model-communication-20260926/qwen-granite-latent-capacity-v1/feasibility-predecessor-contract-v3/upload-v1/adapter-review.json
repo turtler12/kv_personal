@@ -1,0 +1,44 @@
+{
+  "approved": true,
+  "availability_acceptance": {
+    "bytes": 6396,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/availability-identity-contract-v1/availability-audit-independent-acceptance-v1.json",
+    "sha256": "bd7f0a755207b5935f629e43cac38fe651c5e1d075dc37e76eff85d373b7261f"
+  },
+  "files": {
+    "capacity_adapter.py": {
+      "bytes": 9783,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/adapter-v1/capacity_adapter.py",
+      "sha256": "2e1786f4d3fc3a1bd50ea4e6938b3e5240fb60a4cabfedff99838be963204a91"
+    },
+    "test_capacity_adapter.py": {
+      "bytes": 12324,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/adapter-v1/test_capacity_adapter.py",
+      "sha256": "f95b7ebbd341dcc672c2727f58e2cf297128dd2b4252f2d859bd968439dc1f6b"
+    }
+  },
+  "gpu_execution_approved": false,
+  "historical_tensor_access_performed": false,
+  "local_implementation_authorization": {
+    "bytes": 1595,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/adapter-v1/local-implementation-authorization-v1.json",
+    "sha256": "d3da44a961e81b1dbbdc4bf713aaf12cd225bd9ef882a9a917a1603e08c2a2b7"
+  },
+  "payload_construction_approved": true,
+  "promotion_allowed": false,
+  "proposal": {
+    "bytes": 15984,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/PROPOSAL.md",
+    "sha256": "ae6f8369c08fc357b8ef2da19bf04709b1e6b69cef510d0efdf16633e3e72ec2"
+  },
+  "pyright_errors": 0,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reviewed_by": "independent_local_probe_review",
+  "route_qualified": false,
+  "ruff": "PASS",
+  "schema": "qwen-granite-latent-capacity-adapter-code-review/v1",
+  "synthetic_cpu_tests_passed": 13,
+  "verdict": "APPROVE_LOCAL_CAPACITY_ADAPTER_FOR_FEASIBILITY_PAYLOAD_PREPARATION",
+  "winner_selected": false
+}

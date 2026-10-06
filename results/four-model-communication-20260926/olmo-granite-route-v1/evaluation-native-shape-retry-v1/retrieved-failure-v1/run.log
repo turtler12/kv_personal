@@ -1,0 +1,22 @@
+2026-10-03 04:13:53.481556: I tensorflow/core/util/port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+2026-10-03 04:13:53.494063: E external/local_xla/xla/stream_executor/cuda/cuda_fft.cc:467] Unable to register cuFFT factory: Attempting to register factory for plugin cuFFT when one has already been registered
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+E0000 00:00:1791000833.508469  454888 cuda_dnn.cc:8579] Unable to register cuDNN factory: Attempting to register factory for plugin cuDNN when one has already been registered
+E0000 00:00:1791000833.512918  454888 cuda_blas.cc:1407] Unable to register cuBLAS factory: Attempting to register factory for plugin cuBLAS when one has already been registered
+W0000 00:00:1791000833.525781  454888 computation_placer.cc:177] computation placer already registered. Please check linkage and avoid linking the same target more than once.
+W0000 00:00:1791000833.525803  454888 computation_placer.cc:177] computation placer already registered. Please check linkage and avoid linking the same target more than once.
+W0000 00:00:1791000833.525806  454888 computation_placer.cc:177] computation placer already registered. Please check linkage and avoid linking the same target more than once.
+W0000 00:00:1791000833.525807  454888 computation_placer.cc:177] computation placer already registered. Please check linkage and avoid linking the same target more than once.
+2026-10-03 04:13:53.529607: I tensorflow/core/platform/cpu_feature_guard.cc:210] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: AVX512F AVX512_VNNI AVX512_BF16 AVX512_FP16 AVX_VNNI, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+Loading checkpoint shards:   0%|          | 0/4 [00:00<?, ?it/s]Loading checkpoint shards:  25%|██▌       | 1/4 [00:00<00:01,  2.83it/s]Loading checkpoint shards:  50%|█████     | 2/4 [00:00<00:00,  2.82it/s]Loading checkpoint shards:  75%|███████▌  | 3/4 [00:01<00:00,  2.80it/s]Loading checkpoint shards: 100%|██████████| 4/4 [00:01<00:00,  3.42it/s]
+Traceback (most recent call last):
+  File "/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/evaluation-native-shape-retry-v1/code-v1/eval_phase.py", line 1347, in <module>
+    main()
+  File "/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/evaluation-native-shape-retry-v1/code-v1/eval_phase.py", line 1324, in main
+    execute(a.config, a.config_sha256, a.output)
+  File "/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/evaluation-native-shape-retry-v1/code-v1/eval_phase.py", line 1101, in execute
+    untrained = load_adapter(config, "seeded_untrained", mods, torch, roster)
+  File "/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/evaluation-native-shape-retry-v1/code-v1/eval_phase.py", line 751, in load_adapter
+    raise EvaluationPhaseError(f"{label} adapter manifest changed")
+__main__.EvaluationPhaseError: seeded_untrained adapter manifest changed

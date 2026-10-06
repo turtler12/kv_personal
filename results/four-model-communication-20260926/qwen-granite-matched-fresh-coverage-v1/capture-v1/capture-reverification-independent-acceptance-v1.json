@@ -1,0 +1,48 @@
+{
+  "amendment": {
+    "bytes": 3030,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/capture-v1/COLLECTION-TRANSPORT-RECOVERY-AMENDMENT.md",
+    "sha256": "f94b287cc52a9821983d6cfca5414fbc12fb0bcfa99018c92ff9e74e0ad34217"
+  },
+  "approved": true,
+  "collector": {
+    "bytes": 59668,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/capture-v1/collect_capture_transport_v2.py",
+    "sha256": "eb4eb265ebe19807252a388554c054605954ef3d6de482e682cd1e5ddef44441"
+  },
+  "cumulative_collector_hashes": 2048,
+  "failed_additive_collector": {
+    "bytes": 55734,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/capture-v1/collect_capture_device_totals_v1.py",
+    "sha256": "7279b03483ca83f532e7deb251f1eeaab36a893fa1f31ca78ae6b431a8f81231"
+  },
+  "failed_collector_hashes_unaccepted": 1024,
+  "gpu_rerun": false,
+  "historical_tensors_hashed": 0,
+  "local_decode_failure": {
+    "bytes": 1566,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/capture-v1/device-total-collector-local-decode-failure-v1.json",
+    "sha256": "0604354d3dcac1a03992e8056168630052704f800630aa50a1afb9ef4bbef0a6"
+  },
+  "physical_closure": {
+    "bytes": 276261,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/capture-v1/capture-physical-closure-v1.json",
+    "sha256": "ff1da08a461dbd085259f8efe9cb1427367ebbb5a8f3e335a67d0e19d451cf6c"
+  },
+  "producer_hashes": 1024,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "recovery_collector_hashes_accepted": 1024,
+  "route_qualified": false,
+  "schema": "qwen-granite-matched-fresh-coverage-source-capture-reverification-independent-acceptance/v1",
+  "tensor_values_read_by_this_acceptance": false,
+  "total_hash_observations": 3072,
+  "transport_response": {
+    "bytes": 113960452,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/capture-v1/capture-collector-transport-v2-response.json",
+    "sha256": "bbf51916626e3ebda02482c2ca1ab951d68fc9e6329af54f158e4bc13dbbc4c0"
+  },
+  "verdict": "ACCEPT_EXPLICITLY_ACCOUNTED_PHYSICAL_REVERIFICATION",
+  "winner_selected": false
+}

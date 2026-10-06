@@ -1,0 +1,15 @@
+{
+  "approved": true,
+  "archive_sha256": "34f651e6222ea049edf1068e37a20ba1cbdc44ef8e7b0113ad347b84c42181a3",
+  "config_sha256": "e0d0140fd9676b287cab1e8266dd6248e88709b00944c657428a535d6cea4f90",
+  "driver_sha256": "0a2d3c352d1730ef11c32b7c2c94ec2a325e30c2e91a9789373cbc258bfe9b1a",
+  "launcher_sha256": "7836bf2b286b8410db0c874e3949eb3dcdf94d60c6ee43c0857ee0b3303a4955",
+  "manifest_sha256": "adf3e0907cd92df37972e5328aab28e07fe2f6cc1b95108f10ed5be263765014",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "olmo-granite-cache-supervision-training-independent-readiness/v1",
+  "verdict": "APPROVE_FROZEN_CACHE_SUPERVISION_TRAINING",
+  "winner_selected": false
+}

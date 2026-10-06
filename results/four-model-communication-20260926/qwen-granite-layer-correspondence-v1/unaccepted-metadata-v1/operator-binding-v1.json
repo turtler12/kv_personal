@@ -1,0 +1,24 @@
+{
+  "accepted": false,
+  "exec_session": 39387,
+  "exit_code": 0,
+  "observation": {
+    "bytes": 689,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-layer-correspondence-v1/unaccepted-metadata-v1/observation.json",
+    "sha256": "6c46e3abb9d08bde017fe8fae2a5a6b5a81dd1ac64df077f53533664c01c9d2a"
+  },
+  "operator": {
+    "bytes": 3579,
+    "path": "/private/tmp/qg_layer_unaccepted_metadata_20261006.py",
+    "sha256": "db2fd8542ddf2fd04f083c5170a52ad0ee4b8121f1d0af8e99ed3e6e41dcb65f"
+  },
+  "physical_closure": {
+    "bytes": 112583,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-layer-correspondence-v1/unaccepted-metadata-v1/physical-closure-unaccepted.json",
+    "sha256": "25a3ec2a6e836304d628f9b6c408f65f2668e200d76c4573ee123a7e97997359"
+  },
+  "purpose": "Preserve actual metadata and validation error for local compatibility repair; no GPU execution, research-tensor reads or hashes.",
+  "quality_certified": false,
+  "schema": "direct-layer-unaccepted-metadata-operator-binding/v1",
+  "utc": "2026-10-06T00:17:16.366717+00:00"
+}

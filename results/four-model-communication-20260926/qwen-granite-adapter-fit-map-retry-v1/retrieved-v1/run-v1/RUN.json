@@ -1,0 +1,7 @@
+{
+  "config_sha256": "4c3cf66090d899f67e61c91c8684e431ed0191a7c9eb88aafc499419b92c31ae",
+  "pid": 487552,
+  "schema": "qwen-granite-adapter-fit-run/v1",
+  "started_unix": 1791007321.8244197,
+  "worker_id": "gh200"
+}

@@ -1,0 +1,23 @@
+{
+  "approved": true,
+  "files": {
+    "objective_switch.py": {
+      "bytes": 797,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/feasibility-v1/objective_switch.py",
+      "sha256": "7bc3d70fc931c012ed026534d721a6909e6757890f74bf32c0455cff972dc2b5"
+    },
+    "test_objective_switch.py": {
+      "bytes": 2660,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/feasibility-v1/test_objective_switch.py",
+      "sha256": "9aa8bdc7f0df219ce32836e5074fcdc9abd9382dd238344e121c616d901a424e"
+    }
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reviewed_by": "/root/local_probe_review",
+  "route_qualified": false,
+  "schema": "qwen-granite-cache-supervision-objective-code-review/v1",
+  "verdict": "APPROVE_FIXED_KL_CACHE_0P02_OBJECTIVE",
+  "winner_selected": false
+}

@@ -1,0 +1,35 @@
+{
+  "complete": false,
+  "hardware": {
+    "compute": "2649418, GPU-f8302f61-3a57-df07-2e7b-f7b6b28a89d7, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n2649418, GPU-01546b89-6962-883d-f7ba-1f9cf415857f, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n2649418, GPU-b4b39a16-29bd-a4b2-319f-2972dbf09d01, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n2649418, GPU-6256d5d8-157e-8e41-85e2-8b2ff6dcd06b, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n2509666, GPU-ea009b3e-2d3e-9919-80ab-32f9d9c9643f, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n2509666, GPU-1eb2f5ea-1cb6-f9c0-dd7e-623b52618563, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n2509666, GPU-780a85bb-fa82-8b95-d13c-f974ec48477b, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n2518292, GPU-1376d956-093f-18f2-7bed-cdb5f616ad61, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n",
+    "gpus": "0, 20093, 0\n1, 50213, 0\n2, 47333, 14\n3, 48033, 25\n4, 17965, 0\n5, 33545, 0\n6, 33563, 0\n7, 64149, 0\n"
+  },
+  "kind": "development",
+  "logs": {
+    "early-layer-paired-v1-launcher.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "early-layer-paired-v1-worker.log": {
+      "bytes": 3889,
+      "sha256": "74080699f08fc400596e3a1082297224e6d7175036710681f38db9ccfb01e988"
+    }
+  },
+  "progress": {
+    "bytes": 3588677,
+    "completed_requests": 1699,
+    "sha256": "b91c3f9d04f4d59d0ffbb34c28e3d05e9a96999d764a8747dd3d5249cc3239df",
+    "total_requests": 2816
+  },
+  "remote_root": "/home/ubuntu/cross-family-scale72-20261003",
+  "retrieved_sha256": {},
+  "supervisor": {
+    "campaign": "early-layer-paired-v1",
+    "has_error": false,
+    "pid": 2649322,
+    "sha256": "626137aa51a37b67ac5f135a572c9f584bab4a8ae72525d1f7b65afa3588be4f",
+    "status": "running",
+    "worker_pid": 2649418
+  },
+  "time": 1791256449.358176
+}

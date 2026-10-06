@@ -1,0 +1,12 @@
+{
+  "evaluation_launched": false,
+  "files": {
+    "evaluate_neighbor_margin_v1.py": "767f1b014faedc3457885cc0b03f9d45ca0f647872a35581756aca70f2d46531",
+    "supervise_neighbor_margin_evaluation_v1.py": "cd8518e61f82e44acf827671687e1dd68449d0e98df67bfd16befbe0abb5289a"
+  },
+  "lock_inode": 26062851,
+  "manifest_sha256": "312c58ff407d93bf57694b8cff8cbfa6c3a3ff23fe62535aecd57d80653539d9",
+  "remote_time": 1791199844.8288076,
+  "training_done_sha256": "2f007a97faa7d0eb26b76388b5635a8a702027a8e660988ea37f53157cb57e81",
+  "version": "neighbor-margin-evaluation-src-v1"
+}

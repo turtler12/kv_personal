@@ -1,0 +1,130 @@
+{
+  "comparisons": {
+    "attention-response-evaluation-v1": {
+      "audit_sha256": "265f577b8abe9b749af3d4b6e2f50083d0993d012c0fbe9497685a4cb56b0aa4",
+      "correct": 246,
+      "paired_latency_difference_claim": false,
+      "persistent_error_cases": [
+        [
+          4096,
+          "dev-202610030-0003-t128-extrapolation-t4096-q7"
+        ],
+        [
+          4096,
+          "dev-202610030-0004-t128-extrapolation-t4096-q5"
+        ],
+        [
+          8192,
+          "dev-202610030-0003-t128-extrapolation-t8192-q7"
+        ],
+        [
+          8192,
+          "dev-202610030-0004-t128-extrapolation-t8192-q5"
+        ],
+        [
+          8192,
+          "dev-202610030-0007-t128-extrapolation-t8192-q5"
+        ]
+      ],
+      "regressed_cases": [
+        [
+          1024,
+          "dev-202610030-0006-t128-extrapolation-t1024-q4"
+        ],
+        [
+          4096,
+          "dev-202610030-0007-t128-extrapolation-t4096-q5"
+        ],
+        [
+          8192,
+          "dev-202610030-0004-t128-extrapolation-t8192-q2"
+        ]
+      ],
+      "rescued_cases": [
+        [
+          1024,
+          "dev-202610030-0003-t128-extrapolation-t1024-q7"
+        ],
+        [
+          2048,
+          "dev-202610030-0003-t128-extrapolation-t2048-q7"
+        ],
+        [
+          2048,
+          "dev-202610030-0004-t128-extrapolation-t2048-q5"
+        ],
+        [
+          8192,
+          "dev-202610030-0000-t128-extrapolation-t8192-q5"
+        ],
+        [
+          8192,
+          "dev-202610030-0006-t128-extrapolation-t8192-q6"
+        ]
+      ]
+    },
+    "neighbor-margin-evaluation-v1": {
+      "audit_sha256": "790cb6fea51e93659af0c2a06940b5ab8692ca725f982f4804a876cd516c45e7",
+      "correct": 246,
+      "paired_latency_difference_claim": false,
+      "persistent_error_cases": [
+        [
+          4096,
+          "dev-202610030-0003-t128-extrapolation-t4096-q7"
+        ],
+        [
+          4096,
+          "dev-202610030-0004-t128-extrapolation-t4096-q5"
+        ],
+        [
+          8192,
+          "dev-202610030-0003-t128-extrapolation-t8192-q7"
+        ],
+        [
+          8192,
+          "dev-202610030-0004-t128-extrapolation-t8192-q2"
+        ],
+        [
+          8192,
+          "dev-202610030-0004-t128-extrapolation-t8192-q5"
+        ],
+        [
+          8192,
+          "dev-202610030-0007-t128-extrapolation-t8192-q5"
+        ]
+      ],
+      "regressed_cases": [
+        [
+          1024,
+          "dev-202610030-0006-t128-extrapolation-t1024-q4"
+        ],
+        [
+          4096,
+          "dev-202610030-0007-t128-extrapolation-t4096-q5"
+        ]
+      ],
+      "rescued_cases": [
+        [
+          1024,
+          "dev-202610030-0003-t128-extrapolation-t1024-q7"
+        ],
+        [
+          2048,
+          "dev-202610030-0003-t128-extrapolation-t2048-q7"
+        ],
+        [
+          8192,
+          "dev-202610030-0000-t128-extrapolation-t8192-q5"
+        ],
+        [
+          8192,
+          "dev-202610030-0001-t128-extrapolation-t8192-q2"
+        ]
+      ]
+    }
+  },
+  "current_audit_sha256": "1ef88650fffb6849da27e15b02c78a8de4386e4be36278ada97f6cb1035e3f88",
+  "current_correct": 248,
+  "schema_version": "record-order-development-descriptive-comparison/v1",
+  "scientific_scope": "adaptive synthetic development; no causal attribution to permutation alone, no final results"
+}

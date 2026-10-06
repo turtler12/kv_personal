@@ -1,0 +1,16 @@
+{
+  "completed_unix": 1791252371.968449,
+  "config_sha256": "bc73b52972744becd985024ea316db9892e02b2edb9a4034d371b614ed95e7fd",
+  "pid": 568744,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "result": {
+    "bytes": 6000,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/capture-v1/attempt-v1/run-v1/result.json",
+    "sha256": "61f70654ae090c5531b3f96eeb65e11617b3fcd52c337995c8e96eadc726cc59"
+  },
+  "route_qualified": false,
+  "schema": "qwen-granite-direct-map-quality-source-capture-work-complete/v1",
+  "winner_selected": false
+}

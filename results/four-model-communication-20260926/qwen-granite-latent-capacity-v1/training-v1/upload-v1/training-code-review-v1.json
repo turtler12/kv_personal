@@ -1,0 +1,69 @@
+{
+  "approved": true,
+  "files": {
+    "build_training_bundle.py": {
+      "bytes": 14171,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/training-v1/build_training_bundle.py",
+      "sha256": "77a49cc01a3caf15ad2fd8e07c66bcb8a7c2adf8c04f7988e7e03559610be374"
+    },
+    "collect_training.py": {
+      "bytes": 79473,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/training-v1/collect_training.py",
+      "sha256": "4ece1fa69c3bac3e7a9d48b9e37404c88ec529aa129b5d8f9e5474f498c3957b"
+    },
+    "launch_training.py": {
+      "bytes": 14325,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/training-v1/launch_training.py",
+      "sha256": "273d8c693a294ab806ae949ac6e5cbce0b015a738f5cb99c6b4a1ffcb14ac29b"
+    },
+    "operate_training.py": {
+      "bytes": 9906,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/training-v1/operate_training.py",
+      "sha256": "f97bcec1554490bf8f4e8d71078ff7012933724e663701e614e6d05ff005c127"
+    },
+    "test_build_training_bundle.py": {
+      "bytes": 6691,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/training-v1/test_build_training_bundle.py",
+      "sha256": "9049e5a33c6b439395763453e39130097a0e10285c42250a31887411f66c649b"
+    },
+    "test_collect_training.py": {
+      "bytes": 33154,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/training-v1/test_collect_training.py",
+      "sha256": "8298f0dd64508c9699211bb4d2cf220dc7a8f5ee2fe7c7d602fd6c00b1fbab54"
+    },
+    "test_launch_training.py": {
+      "bytes": 5753,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/training-v1/test_launch_training.py",
+      "sha256": "5c8d66d8f8241104afba7c9fe12ca26205b4beb0b47d2ed6b6bf125c2fb9ed4a"
+    },
+    "test_operate_training.py": {
+      "bytes": 6230,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/training-v1/test_operate_training.py",
+      "sha256": "8f77611cd464572f8ef5486e9ac8a1c3aff75f77553a4b541021af0756cbf957"
+    },
+    "test_training_phase.py": {
+      "bytes": 11616,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/training-v1/test_training_phase.py",
+      "sha256": "29e9f90990e9dfd46028d4261d4ca6e9ebd38620ac52b04da98297193a51dfe0"
+    },
+    "training_phase.py": {
+      "bytes": 88605,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/training-v1/training_phase.py",
+      "sha256": "5c1a5cbb1b471fd107eb12ed861c217d318b72722ab21ff8e0e081f879778599"
+    }
+  },
+  "independent_reviewers": {
+    "builder_operator_launcher": "/root/local_probe_review",
+    "collector": "/root/cache_eval_infra",
+    "producer": "/root/local_probe_review"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "recorded_utc": "2026-10-05T11:13:12.798878+00:00",
+  "route_qualified": false,
+  "schema": "qwen-granite-latent-capacity-paired-training-code-review/v1",
+  "scope": "Two sequential arms with the same accepted 2496-update start, fresh matched AdamW, fixed TRAIN960 order, exactly960 updates each and one final endpoint each. Accepted64 DEV source captures are metadata-only during training. Historical sources/checkpoints are stat-bracketed, never hashed or transported. Collector hashes each new endpoint exactly once. All scientific gates remain unqualified. Actual bundle, remote CPU preflight and capacity/readiness required before dispatch.",
+  "verdict": "APPROVE_FIXED_PAIRED_LATENT_CAPACITY_TRAINING_CODE",
+  "winner_selected": false
+}

@@ -1,0 +1,176 @@
+{
+  "finite": true,
+  "manifest_sha256": "3b5854d98e0b12bfb0ba2a944b71416600679d2e1f45876d2dc75789a552c50c",
+  "tensor_count": 13,
+  "tensors": [
+    {
+      "count": 81920,
+      "device": "cpu",
+      "dtype": "torch.float32",
+      "finite": true,
+      "name": "bias",
+      "native_sha256": "fbb0737c4c43e1165f2ba994a035e6df4f5261b110e9a8466c5f09b179a86dff",
+      "shape": [
+        40,
+        1,
+        2048
+      ]
+    },
+    {
+      "count": 20971520,
+      "device": "cpu",
+      "dtype": "torch.float32",
+      "finite": true,
+      "name": "decoder",
+      "native_sha256": "6a539e630e6c5b6cca9a2fb83ed677b107ef4787bb3889f60498bedf19c663c4",
+      "shape": [
+        40,
+        256,
+        2048
+      ]
+    },
+    {
+      "count": 41943040,
+      "device": "cpu",
+      "dtype": "torch.float32",
+      "finite": true,
+      "name": "encoder",
+      "native_sha256": "9e7404140d92f89e45c5091eb5f6c1dc0c39cb5964746b5ec69fa1980cce59c6",
+      "shape": [
+        40,
+        4096,
+        256
+      ]
+    },
+    {
+      "count": 10240,
+      "device": "cpu",
+      "dtype": "torch.float32",
+      "finite": true,
+      "name": "film_scale_bias",
+      "native_sha256": "cedebd92fee8acd4ff5854d5dc5850b237eea362ea257c6720106759e526f635",
+      "shape": [
+        40,
+        1,
+        256
+      ]
+    },
+    {
+      "count": 81920,
+      "device": "cpu",
+      "dtype": "torch.float32",
+      "finite": true,
+      "name": "film_scale_weight",
+      "native_sha256": "f0d4cd9cd964e27ae8452c6c36e3bfd00dd6cbd9caa9c61a46fe4a6703b6e17e",
+      "shape": [
+        40,
+        8,
+        256
+      ]
+    },
+    {
+      "count": 10240,
+      "device": "cpu",
+      "dtype": "torch.float32",
+      "finite": true,
+      "name": "film_shift_bias",
+      "native_sha256": "cedebd92fee8acd4ff5854d5dc5850b237eea362ea257c6720106759e526f635",
+      "shape": [
+        40,
+        1,
+        256
+      ]
+    },
+    {
+      "count": 81920,
+      "device": "cpu",
+      "dtype": "torch.float32",
+      "finite": true,
+      "name": "film_shift_weight",
+      "native_sha256": "f0d4cd9cd964e27ae8452c6c36e3bfd00dd6cbd9caa9c61a46fe4a6703b6e17e",
+      "shape": [
+        40,
+        8,
+        256
+      ]
+    },
+    {
+      "count": 655360,
+      "device": "cpu",
+      "dtype": "torch.float32",
+      "finite": true,
+      "name": "residual_down",
+      "native_sha256": "3721cebfc5bc71f99d1a71f134c89385aa197448bb3d9d421b3dc673f6e2cff1",
+      "shape": [
+        40,
+        256,
+        64
+      ]
+    },
+    {
+      "count": 5242880,
+      "device": "cpu",
+      "dtype": "torch.float32",
+      "finite": true,
+      "name": "residual_up",
+      "native_sha256": "9d7853984e07c087b2de7a114c151a2ebf715c88ab5669cb988fb4c6cc11bf54",
+      "shape": [
+        40,
+        64,
+        2048
+      ]
+    },
+    {
+      "count": 163840,
+      "device": "cpu",
+      "dtype": "torch.float32",
+      "finite": true,
+      "name": "x_mean",
+      "native_sha256": "dc0e17acad2bd9013b9e33615b56664ffe39aee013822e3ab29805c10eb20c8a",
+      "shape": [
+        40,
+        1,
+        4096
+      ]
+    },
+    {
+      "count": 163840,
+      "device": "cpu",
+      "dtype": "torch.float32",
+      "finite": true,
+      "name": "x_scale",
+      "native_sha256": "d9a5ee34e64cb5ad0a0fe363533a68bd71ca886b03810d85e69d883d2430b8c2",
+      "shape": [
+        40,
+        1,
+        4096
+      ]
+    },
+    {
+      "count": 81920,
+      "device": "cpu",
+      "dtype": "torch.float32",
+      "finite": true,
+      "name": "y_mean",
+      "native_sha256": "fbb0737c4c43e1165f2ba994a035e6df4f5261b110e9a8466c5f09b179a86dff",
+      "shape": [
+        40,
+        1,
+        2048
+      ]
+    },
+    {
+      "count": 81920,
+      "device": "cpu",
+      "dtype": "torch.float32",
+      "finite": true,
+      "name": "y_scale",
+      "native_sha256": "dc8a7c30b5da5661ae26d523a27acc2f671b813349750c347a471118695bc697",
+      "shape": [
+        40,
+        1,
+        2048
+      ]
+    }
+  ]
+}

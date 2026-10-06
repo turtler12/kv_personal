@@ -1,0 +1,27 @@
+{
+  "cases_sha256": "5795b45f5b675f4322bde1a11ce0d42c2e0873590d53308661be807e04635aed",
+  "construction_sha256": "ad7477b9e85cd42604907c7ef9eb7723daa516a0d043d05de818471f2e409d59",
+  "data_audit": {
+    "bytes": 18523010,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-coverage-extension-v1/data-audit-v1/candidate-selection-audit-v1.json",
+    "sha256": "5dac9292be025497a0e157c858374e45ddb14bbfaaea2b208d119842b5e498c7"
+  },
+  "exclusions_sha256": "19322608f21079812706a6f0347a225dd999a744775dad346b2cc25c96411e3d",
+  "exposure_closure": {
+    "bytes": 3004,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-coverage-extension-v1/exposure-closure-v1.json",
+    "sha256": "697bdea969f83b90f2bb8cd32903f18efcb456e26ba381a979d5de66dd99e6ff"
+  },
+  "launch_approved": false,
+  "projected_source_capture_raw_bytes": 870674595840,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "olmo-granite-coverage-extension-data-readiness/v1",
+  "source_prefix_tokens_total": 830340,
+  "training_cases": 2048,
+  "validation_cases": 64,
+  "verdict": "PASS_FROZEN_COVERAGE_EXTENSION_DATA",
+  "winner_selected": false
+}

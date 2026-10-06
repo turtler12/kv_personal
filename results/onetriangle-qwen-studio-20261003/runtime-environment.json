@@ -1,0 +1,14 @@
+{
+  "python": "3.12.3",
+  "torch": "2.8.0+cu128",
+  "transformers": "4.57.1",
+  "accelerate": "1.10.1",
+  "gpu": [
+    "NVIDIA H100 80GB HBM3, 81559 MiB, 570.211.01",
+    "NVIDIA H100 80GB HBM3, 81559 MiB, 570.211.01",
+    "NVIDIA H100 80GB HBM3, 81559 MiB, 570.211.01",
+    "NVIDIA H100 80GB HBM3, 81559 MiB, 570.211.01",
+    "NVIDIA H100 80GB HBM3, 81559 MiB, 570.211.01",
+    "NVIDIA H100 80GB HBM3, 81559 MiB, 570.211.01"
+  ]
+}

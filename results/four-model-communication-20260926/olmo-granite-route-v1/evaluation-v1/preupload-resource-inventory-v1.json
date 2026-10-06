@@ -1,0 +1,52 @@
+{
+  "gh200": {
+    "disk_free": 2707532017664,
+    "dispatch.json": null,
+    "evaluation_attempt_exists": false,
+    "exit.json": null,
+    "gpu": [
+      "GPU-6921986c-762e-7cca-b03f-abc354e13109, 52707 MiB, 0 %"
+    ],
+    "host_available": [
+      "MemAvailable:   473740800 kB"
+    ],
+    "launch.json": null,
+    "lock": {
+      "dev": 64769,
+      "held": false,
+      "ino": 19190451
+    },
+    "owners": [
+      "GPU-6921986c-762e-7cca-b03f-abc354e13109, 25085, 25260 MiB"
+    ],
+    "task_processes": [],
+    "unix": 1790998523.585434
+  },
+  "h100": {
+    "disk_free": 3537952276480,
+    "dispatch.json": null,
+    "evaluation_attempt_exists": false,
+    "exit.json": null,
+    "gpu": [
+      "GPU-159d274b-cc96-19b1-783a-9d5685f24c76, 40435 MiB, 0 %",
+      "GPU-884d201e-f9b6-7c1f-7dce-0fed92e25b2e, 62599 MiB, 0 %"
+    ],
+    "host_available": [
+      "MemAvailable:   453580484 kB"
+    ],
+    "launch.json": null,
+    "lock": {
+      "dev": 64769,
+      "held": false,
+      "ino": 30718008
+    },
+    "owners": [
+      "GPU-159d274b-cc96-19b1-783a-9d5685f24c76, 68068, 40636 MiB",
+      "GPU-884d201e-f9b6-7c1f-7dce-0fed92e25b2e, 68068, 18472 MiB"
+    ],
+    "task_processes": [],
+    "unix": 1790998523.2570796
+  },
+  "local_research_processes": [],
+  "utc": "2026-10-03T03:35:23.705301+00:00"
+}

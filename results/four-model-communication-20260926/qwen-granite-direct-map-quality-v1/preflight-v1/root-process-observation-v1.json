@@ -1,0 +1,30 @@
+{
+  "schema": "four-model-readonly-process-observation/v1",
+  "utc": "2026-10-06 00:31:39 UTC",
+  "gh200": {
+    "chunk_id": "b1614b",
+    "wall_time_seconds": 1.067935167,
+    "exit_code": 1,
+    "original_token_count": 22,
+    "output": "GPU-6921986c-762e-7cca-b03f-abc354e13109, NVIDIA GH200 480GB, 97871 MiB, 60565 MiB, 0 %\n"
+  },
+  "h100": {
+    "chunk_id": "c51a01",
+    "wall_time_seconds": 0.843744333,
+    "exit_code": 1,
+    "original_token_count": 68,
+    "output": "GPU-159d274b-cc96-19b1-783a-9d5685f24c76, NVIDIA H100 80GB HBM3, 81559 MiB, 40435 MiB, 0 %\nGPU-884d201e-f9b6-7c1f-7dce-0fed92e25b2e, NVIDIA H100 80GB HBM3, 81559 MiB, 62599 MiB, 0 %\n68068, 40636 MiB\n68068, 18472 MiB\n    PID     ELAPSED COMMAND\n  68068 27-06:02:58 python\n"
+  },
+  "local": {
+    "chunk_id": "3ee29a",
+    "wall_time_seconds": 0.000012083,
+    "exit_code": 0,
+    "original_token_count": 162,
+    "output": "  814       00:00 /Library/Frameworks/Python.framework/Versions/3.11/Resources/Python.app/Contents/MacOS/Python -m pytest -q results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/audit-v1/test_prepare_availability.py\n  984 17-02:40:00 /Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/Resources/Python.app/Contents/MacOS/Python /Users/medha/.jcode/phone-web/server.py --host 0.0.0.0 --port 7644\n 6027    15:10:45 /Library/Frameworks/Python.framework/Versions/3.11/Resources/Python.app/Contents/MacOS/Python demos/onetriangle-transfer/server.py --backend http://127.0.0.1:8776 --port 8765\n"
+  },
+  "notes": [
+    "Remote shell exit 1 means task-process grep had no matches after successful nvidia-smi.",
+    "H100 PID68068 existing service preserved.",
+    "No new jobs, GPU work, or tensor reads were performed."
+  ]
+}

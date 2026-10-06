@@ -1,0 +1,14 @@
+{
+  "free_bytes": 2617624596480,
+  "minimum_free_bytes": 170683652858,
+  "passed": true,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reserve_bytes": 32212254720,
+  "route_qualified": false,
+  "schema": "qwen-granite-coverage-960-source-capture-storage-admission/v1",
+  "source_serialized_bytes_maximum": 137143009280,
+  "study_serialized_bytes_maximum": 138471398138,
+  "winner_selected": false
+}

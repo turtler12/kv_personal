@@ -1,0 +1,26 @@
+{
+  "dev_continuation_or_target_forward_performed": false,
+  "frozen_unix": 1791196226.8835337,
+  "manifest": {
+    "bytes": 3757666,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/capture-v1/attempt-v1/run-v1/source/combined-manifest.json",
+    "sha256": "5d5d8cc9f690e353e746ec5b823065468e18e469328099b9af78bbbac247369a"
+  },
+  "new_bytes": 7653547584,
+  "new_files": 64,
+  "new_manifest": {
+    "bytes": 1423955,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/capture-v1/attempt-v1/run-v1/source/new-captures.jsonl",
+    "sha256": "ef05455c808569323d0d3f19ec9b6b8f12318c8a60b38f3adb3cd2d977c679b7"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "recipient_forward_performed": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-latent-capacity-source-captures-frozen/v1",
+  "source_only": true,
+  "target_model_loaded": false,
+  "training_performed": false,
+  "winner_selected": false
+}

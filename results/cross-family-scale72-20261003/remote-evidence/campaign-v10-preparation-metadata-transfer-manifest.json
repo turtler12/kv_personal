@@ -1,0 +1,44 @@
+{
+  "status": "complete",
+  "time": 1791088238.181908,
+  "files": {
+    "prepare-v10-exit.json": {
+      "sha256": "430ff7e22135390ff4af4c55d177e29ca3af0ee12213eb4c7c52faae5190df2b"
+    },
+    "prepare-v10-supervisor.json": {
+      "sha256": "1ecbf271f48483326b4193da35ff1d4ec5ab0c6667029ca5991c71ffc51f299a"
+    },
+    "prepare-v10.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "prepare-v10-stage0.log": {
+      "sha256": "a6efbdf2c1a7898f960eb0ebc1fdab2eccd302d3cc6305e56504f9c56b3abe05"
+    },
+    "prepare-v10-stage1.log": {
+      "sha256": "2d053c4e02bdeef1309b004a73b7a92d2e0f1e6395e7243dd8910274863d501d"
+    },
+    "campaign-v10/config.json": {
+      "sha256": "a922615518cfe66e3a5dc36a6b71eda60514b68daa5b7651a18f23a7cb73305e"
+    },
+    "campaign-v10/iteration.json": {
+      "sha256": "a6efbdf2c1a7898f960eb0ebc1fdab2eccd302d3cc6305e56504f9c56b3abe05"
+    },
+    "campaign-v10/prepare/DONE.json": {
+      "sha256": "ab747b98d44992bdf032702c6ea5f5853669fa9375d4a2c7193da0d4535b2d3e"
+    },
+    "campaign-v10/prepare/independent-tokenizer-audit.json": {
+      "sha256": "ad9a20efdc4c947edeb333469912531b5fee828778fb6fe625fa43d6e779c5ec"
+    },
+    "campaign-v10/data/hashes.json": {
+      "sha256": "daee76ef45f1bc1b1232f35165afd1d85fcc7d7edb2967d413fc3eee5ffe8f06"
+    }
+  },
+  "frozen_data_hashes_only": {
+    "data/train.json": "81895b15a43d7ab86b35f4481ab68c0ef997263927502900dbbd586d8e994856",
+    "data/dev.json": "0c806a4250870c3581b17b45514d98fc4c0d87b704102d7759349e90063cdd91",
+    "data/test.json": "f6a463750e86d046ef26911a99892f30de88e7a5d40ab57062d95101424fbe4a",
+    "data/warmup.json": "97d26a6349050249e01a41f795f8f1cbc2fbb4cd379d55faec43919da54de832",
+    "data/final.json": "97f8b615d45791e67a40ee88943d4314c6b2feedd3b017c7f502f7fcb5ab57eb",
+    "prepare/derived-counterfactual-cases.json": "7ad4859da6636530ceef3ef6ed1c5751e1692999a9c0bc33e4ed5a5caf60b513"
+  }
+}

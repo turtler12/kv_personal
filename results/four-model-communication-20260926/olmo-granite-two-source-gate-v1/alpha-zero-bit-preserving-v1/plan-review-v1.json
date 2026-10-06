@@ -1,0 +1,21 @@
+{
+  "approved": true,
+  "identity_failure_evidence": {
+    "bytes": 45267,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/feasibility-receipt-contract-v1/identity-failure-evidence-v1.json",
+    "sha256": "4221f689edd71d3c7504433ac36c5b78cc548bab4ce9e95f43b4de289083c0d3"
+  },
+  "plan": {
+    "bytes": 6998,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/alpha-zero-diagnostic-v1/PLAN.md",
+    "sha256": "5d401fceb0ff0655a8653dae9751d88edd83f34d60c9a7a988d2129cc73a234f"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "olmo-granite-two-source-gate-alpha-zero-diagnostic-plan-review/v1",
+  "scope": "prospective fixed diagnostic only; independent local_probe_review approval; no GPU launch or code acceptance",
+  "verdict": "APPROVE_FIXED_ALPHA_ZERO_DIAGNOSTIC_PLAN",
+  "winner_selected": false
+}

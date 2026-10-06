@@ -1,0 +1,26 @@
+{
+  "approved": true,
+  "data_selected": false,
+  "evidence_bindings_verified": 26,
+  "gpu_run_performed": false,
+  "implementation_frozen": false,
+  "plan": {
+    "bytes": 9055,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-repeat-pass-v1/PLAN.md",
+    "sha256": "701cb2d744bfe91d447b77858596edc03e960ff06e920971b0eed9698871a1f0"
+  },
+  "promotion_allowed": false,
+  "prospective_inputs": {
+    "bytes": 11708,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-repeat-pass-v1/prospective-inputs-v1.json",
+    "sha256": "ec9284227dc713d200c4bd518fd0c52f0da91beb5653283e46d1a9bc2dbdcf7e"
+  },
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "recorded_by": "root",
+  "reviewer": "local_probe_review",
+  "route_qualified": false,
+  "schema": "qwen-granite-repeat-pass-plan-review/v1",
+  "verdict": "APPROVE_FIXED_REPEAT_PASS_PLAN",
+  "winner_selected": false
+}

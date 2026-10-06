@@ -1,0 +1,12 @@
+{
+  "files": {
+    "evaluate_record_order_v1.py": "6101640453fb897e8b175cc03af2d76f8f799e791c0f5ab6e08eb0c66a943ec5",
+    "supervise_record_order_evaluation_v1.py": "afb158977f424cbaf5f8c77f6d712e67bdfa52e4e647927e54728dc8d1bcd81f"
+  },
+  "frozen_datasets_transferred": false,
+  "private_tensors_transferred": false,
+  "source": "/home/ubuntu/cross-family-scale72-20261003/record-order-evaluation-src-v1",
+  "source_manifest_sha256": "5b70c9697b8556ff4fcf876e84a8b6d20cb96f84debd2e6d05b8557ff02d9fbc",
+  "status": "deployed",
+  "time": 1791239708.9851058
+}

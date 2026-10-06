@@ -1,0 +1,34 @@
+{
+  "author": "/root/cache_eval_infra",
+  "files": {
+    "audit_driver.py": {
+      "bytes": 45495,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-layer-correspondence-v1/audit_driver.py",
+      "sha256": "732c43d2a65c6708de4404fd91a31d368f3af99019b2b587c389ded3d3eaecf3"
+    },
+    "test_audit_driver.py": {
+      "bytes": 17734,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-layer-correspondence-v1/test_audit_driver.py",
+      "sha256": "fdf21b3776d91367742f5410ea3ff25e9d82bf9de14b4536a58cb5424bd3f833"
+    }
+  },
+  "pyright_errors": 0,
+  "quality_certified": false,
+  "reviewer": "/root/local_probe_review",
+  "ruff": "pass",
+  "schema": "direct-layer-driver-independent-review/v1",
+  "tests_passed": 13,
+  "utc": "2026-10-05T23:55:51.995503+00:00",
+  "verdict": "APPROVE_DIRECT_LAYER_DIAGNOSTIC_DRIVER",
+  "verified": [
+    "exact_v2_math_AST",
+    "actual128case_metadata_replay",
+    "same_fd_stat_only_source_load",
+    "BF16_Granite_to_FP32",
+    "zero_tensor_persistence",
+    "original_inherited_readonly_lock",
+    "freeze_before_outer",
+    "resource_caps",
+    "strict_zero_cleanup"
+  ]
+}

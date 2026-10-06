@@ -1,0 +1,7 @@
+{
+  "config_sha256": "565ffd49eab8b8e4ac37b3445863f2a7b61a079885723a284e701859bdd146b7",
+  "pid": 480315,
+  "schema": "olmo-granite-coverage-extension-evaluation-run/v1",
+  "started_unix": 1791013750.277882,
+  "worker_id": "h100"
+}

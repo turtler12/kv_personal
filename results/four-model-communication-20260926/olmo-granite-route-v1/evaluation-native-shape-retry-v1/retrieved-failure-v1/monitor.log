@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/evaluation-native-shape-retry-v1/code-v1/launch_evaluation.py", line 369, in <module>
+    main()
+  File "/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/evaluation-native-shape-retry-v1/code-v1/launch_evaluation.py", line 352, in main
+    result = execute(
+  File "/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/evaluation-native-shape-retry-v1/code-v1/launch_evaluation.py", line 195, in execute
+    raise ChildProcessError(f"probe child exited {returncode}")
+ChildProcessError: probe child exited 1

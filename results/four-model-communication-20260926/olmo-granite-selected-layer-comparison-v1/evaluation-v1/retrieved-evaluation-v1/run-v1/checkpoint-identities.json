@@ -1,0 +1,69 @@
+{
+  "after": {
+    "normalized_depth_checkpoint": {
+      "bytes": 785536249,
+      "device": 64769,
+      "inode": 168510348,
+      "mtime_ns": 1790997538065716312,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/training-admission-retry-v1/attempt-v1/run-v1/training/adapter-endpoint-02048.pt"
+    },
+    "normalized_depth_seeded_checkpoint": {
+      "bytes": 785536249,
+      "device": 64769,
+      "inode": 168507946,
+      "mtime_ns": 1790982614026903378,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-adapter-fit-v1/attempt-v1/run-v1/training/adapter-seeded-untrained.pt"
+    },
+    "primary_monotone_checkpoint": {
+      "bytes": 785536249,
+      "device": 64769,
+      "inode": 168513277,
+      "mtime_ns": 1791027700054537582,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/training-resource-contract-v1/attempt-v1/run-v1/training/adapter-endpoint-primary-monotone-02048.pt"
+    },
+    "primary_monotone_seeded_checkpoint": {
+      "bytes": 785536313,
+      "device": 64769,
+      "inode": 168513224,
+      "mtime_ns": 1791023901239377859,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/initialization-trace-retry-v1/attempt-v1/run-v1/initialization/adapter-seeded-untrained.pt"
+    }
+  },
+  "before": {
+    "normalized_depth_checkpoint": {
+      "bytes": 785536249,
+      "device": 64769,
+      "inode": 168510348,
+      "mtime_ns": 1790997538065716312,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/training-admission-retry-v1/attempt-v1/run-v1/training/adapter-endpoint-02048.pt"
+    },
+    "normalized_depth_seeded_checkpoint": {
+      "bytes": 785536249,
+      "device": 64769,
+      "inode": 168507946,
+      "mtime_ns": 1790982614026903378,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-adapter-fit-v1/attempt-v1/run-v1/training/adapter-seeded-untrained.pt"
+    },
+    "primary_monotone_checkpoint": {
+      "bytes": 785536249,
+      "device": 64769,
+      "inode": 168513277,
+      "mtime_ns": 1791027700054537582,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/training-resource-contract-v1/attempt-v1/run-v1/training/adapter-endpoint-primary-monotone-02048.pt"
+    },
+    "primary_monotone_seeded_checkpoint": {
+      "bytes": 785536313,
+      "device": 64769,
+      "inode": 168513224,
+      "mtime_ns": 1791023901239377859,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/initialization-trace-retry-v1/attempt-v1/run-v1/initialization/adapter-seeded-untrained.pt"
+    }
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "olmo-granite-selected-layer-comparison-evaluation-checkpoint-identities/v1",
+  "unchanged": true,
+  "winner_selected": false
+}

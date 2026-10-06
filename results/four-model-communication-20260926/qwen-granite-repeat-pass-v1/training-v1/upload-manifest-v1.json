@@ -1,0 +1,137 @@
+{
+  "contains_tensors": false,
+  "files": {
+    "PLAN.md": {
+      "bytes": 9055,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-repeat-pass-v1/training-v1/code-v1/PLAN.md",
+      "sha256": "701cb2d744bfe91d447b77858596edc03e960ff06e920971b0eed9698871a1f0"
+    },
+    "accepted-target-model-manifest.json": {
+      "bytes": 113135,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-repeat-pass-v1/training-v1/code-v1/accepted-target-model-manifest.json",
+      "sha256": "0129e6f9d75761bc2b893310238ce43d06aa8e346608b517a15ade6b7a6ebcb3"
+    },
+    "capture-independent-acceptance-v1.json": {
+      "bytes": 1556,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-repeat-pass-v1/training-v1/code-v1/capture-independent-acceptance-v1.json",
+      "sha256": "8964ee2c0a788a4d7cbd59fb34e90e9ef42c121933be067f29fc5461e9cf6a28"
+    },
+    "capture-physical-closure-v1.json": {
+      "bytes": 263695,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-repeat-pass-v1/training-v1/code-v1/capture-physical-closure-v1.json",
+      "sha256": "f9ecb0a40634bb0b43aa5d939ec7e46d3bbf2eeef6f748305a5fc45ceed3683f"
+    },
+    "capture-result.json": {
+      "bytes": 7541,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-repeat-pass-v1/training-v1/code-v1/capture-result.json",
+      "sha256": "95589ba70fe4ba909915bdfa68327881227c96cdeb230f70625456169eb614c4"
+    },
+    "cases-v1.json": {
+      "bytes": 9170208,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-repeat-pass-v1/training-v1/code-v1/cases-v1.json",
+      "sha256": "cc39767390ea57e4c7c77fd7faa6765220418821b19bc9cbb818e3361ea19db8"
+    },
+    "collect_training.py": {
+      "bytes": 65663,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-repeat-pass-v1/training-v1/code-v1/collect_training.py",
+      "sha256": "4c928624de3da729c44211f4db46af46798cfe5774c30ee67a8b7bb978f6be74"
+    },
+    "data-readiness-v1.json": {
+      "bytes": 7897,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-repeat-pass-v1/training-v1/code-v1/data-readiness-v1.json",
+      "sha256": "f5ffaed39304d9d94a4d52c14c56ea86a0ff1c3675d2b4099149e4da6f3e4637"
+    },
+    "fresh-dev-cases-v1.json": {
+      "bytes": 1450356,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-repeat-pass-v1/training-v1/code-v1/fresh-dev-cases-v1.json",
+      "sha256": "5e979b0bf273822d916051f1f696e9fe08e00e00bc8961e411f33d4bd492a52b"
+    },
+    "fresh-dev-independent-acceptance-v1.json": {
+      "bytes": 747,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-repeat-pass-v1/training-v1/code-v1/fresh-dev-independent-acceptance-v1.json",
+      "sha256": "8f24be85aee964ab485ccb2ad47665a7766fe3e5d2d13e045e55ea49fcf9c44b"
+    },
+    "launch_training.py": {
+      "bytes": 12997,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-repeat-pass-v1/training-v1/code-v1/launch_training.py",
+      "sha256": "341de7a71908b181867a7a70c6dfb3305ed5b3791713e14b091fa73b0dd0034f"
+    },
+    "prior-training-acceptance-v1.json": {
+      "bytes": 893,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-repeat-pass-v1/training-v1/code-v1/prior-training-acceptance-v1.json",
+      "sha256": "64cd0a2a71ee3a5f031f8749b5e1261a1b4aeaa1d897937b449f886905adec85"
+    },
+    "prior-training-physical-closure-v1.json": {
+      "bytes": 253784,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-repeat-pass-v1/training-v1/code-v1/prior-training-physical-closure-v1.json",
+      "sha256": "3a9cae8cf327c3cc876e64ba16e2fa6c7638883da3b4ee6f6d3e2fcb4298e6c5"
+    },
+    "prior-training-result.json": {
+      "bytes": 6821,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-repeat-pass-v1/training-v1/code-v1/prior-training-result.json",
+      "sha256": "c72d9b74f382ef78107f57fa262d896e4abc92a6428f663e13e27b5a9641ba2b"
+    },
+    "prospective-inputs-v1.json": {
+      "bytes": 11708,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-repeat-pass-v1/training-v1/code-v1/prospective-inputs-v1.json",
+      "sha256": "ec9284227dc713d200c4bd518fd0c52f0da91beb5653283e46d1a9bc2dbdcf7e"
+    },
+    "prospective-plan-review-v1.json": {
+      "bytes": 982,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-repeat-pass-v1/training-v1/code-v1/prospective-plan-review-v1.json",
+      "sha256": "fa9b29d39c3f6fd410c9936af940f2a173df52d977da825d4ef0e2240bfeee3a"
+    },
+    "protocol-gh200-v1.json": {
+      "bytes": 12073,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-repeat-pass-v1/training-v1/code-v1/protocol-gh200-v1.json",
+      "sha256": "4bfe74f6f410aea5a204a4e4d321ea11cd7517c5054b4d61a30530cbdab8666a"
+    },
+    "quartile-clarification-v1.json": {
+      "bytes": 4698,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-repeat-pass-v1/training-v1/code-v1/quartile-clarification-v1.json",
+      "sha256": "e389c860a70d5b3be1cf3181b12e9d3446b5299c4cd409a565cfd05a31ed3509"
+    },
+    "seeded-control-manifest.json": {
+      "bytes": 3961,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-repeat-pass-v1/training-v1/code-v1/seeded-control-manifest.json",
+      "sha256": "6873c13c30a7aa42df3e4bd15b480e28d4a06c887610f624524c8d40a5ea1784"
+    },
+    "seeded-control-metadata.json": {
+      "bytes": 5101,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-repeat-pass-v1/training-v1/code-v1/seeded-control-metadata.json",
+      "sha256": "5b76c8c6434aaffbbacd60bfcf9200a94bb1acade752f29ea8e4c14b956afd7e"
+    },
+    "source-combined-manifest.json": {
+      "bytes": 60211265,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-repeat-pass-v1/training-v1/code-v1/source-combined-manifest.json",
+      "sha256": "b0117193f53c2c08789416e6f15075ab4c791cfd0f5eddc34b8a3f30a33d3de6"
+    },
+    "starting-adapter-manifest.json": {
+      "bytes": 3974,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-repeat-pass-v1/training-v1/code-v1/starting-adapter-manifest.json",
+      "sha256": "245c295b1ed2260b2ce8aed041cb71dcae773ba21d93e4a9d8dfcf4817085aa0"
+    },
+    "starting-checkpoint-metadata.json": {
+      "bytes": 5293,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-repeat-pass-v1/training-v1/code-v1/starting-checkpoint-metadata.json",
+      "sha256": "b12ea092ab0fcf08b6a2e3a7bd0c60d8e4eaf459f465ea78586a0911fd1960cf"
+    },
+    "training-code-review-v1.json": {
+      "bytes": 3694,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-repeat-pass-v1/training-v1/code-v1/training-code-review-v1.json",
+      "sha256": "4c755135656d31cdef4b9cf25014167c9b4c18e0b5db70b4744acbf966192e70"
+    },
+    "training-source-manifest-v1.json": {
+      "bytes": 56496872,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-repeat-pass-v1/training-v1/code-v1/training-source-manifest-v1.json",
+      "sha256": "034f98007335a297c592a8fcc3beca8ae0bae95438fb69b167328076dcbf5ba7"
+    },
+    "training_phase.py": {
+      "bytes": 59174,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-repeat-pass-v1/training-v1/code-v1/training_phase.py",
+      "sha256": "2e90e537566b0da6ec3bba7ae61bf8acebb784b59a4aa62f79236023e93d86b3"
+    }
+  },
+  "remote_directory": "/home/ubuntu/model-mesh-20260926/qwen-granite-repeat-pass-v1/training-v1/code-v1",
+  "schema": "selected-layer-upload/v1"
+}

@@ -1,0 +1,67 @@
+{
+  "all_native_parity_passed": true,
+  "approved": true,
+  "candidate_order": [
+    "pure_kl_control_endpoint_03456",
+    "kl_cache_0p02_treatment_endpoint_03456"
+  ],
+  "checkpoint_files_statted": 3,
+  "child_exit_code": 0,
+  "child_reaped": true,
+  "collector_code_review": {
+    "bytes": 4956,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/evaluation-v1/evaluation-code-review-v1.json",
+    "sha256": "0001746528a2a97a70129d29b17a7498510df55d14719224c35e6e491adeb98b"
+  },
+  "collector_response": {
+    "bytes": 3601131,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/evaluation-v1/evaluation-collector-response-v1.json",
+    "sha256": "532de3d9f6244197f3ab43ee320c0b4c39d4457fc7d1c5f86fad27931ec74b69"
+  },
+  "config": {
+    "bytes": 11522,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/evaluation-v1/protocol-gh200-v1.json",
+    "sha256": "c1b8427c0e643782df8bfe7594dfb87eee95e363bc264e70c31487c412d297f6"
+  },
+  "config_sha256": "c1b8427c0e643782df8bfe7594dfb87eee95e363bc264e70c31487c412d297f6",
+  "elapsed_seconds": 275.5294289588928,
+  "evaluation_rows": 128,
+  "external_owner_baseline_preserved": true,
+  "five_arms_verified": true,
+  "historical_tensor_files_rehashed": 0,
+  "independent_replay_remote_calls": 0,
+  "independent_replay_tensor_hashes": 0,
+  "metadata_files": 27,
+  "native_references_frozen_before_candidates": true,
+  "new_native_reference_bytes_rehashed": 805716480,
+  "new_native_reference_files_rehashed": 64,
+  "original_lock_released": true,
+  "physical_closure": {
+    "bytes": 62116,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/evaluation-v1/evaluation-physical-closure-v1.json",
+    "sha256": "7ac9aba8103559b28e4b2a6edd2d022b3737d7e1c01022e24320d2afffdfd225"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "recorded_utc": "2026-10-05T23:03:07.928669+00:00",
+  "resource_rows": 199,
+  "result": {
+    "bytes": 12354,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/evaluation-v1/retrieved-evaluation-v1/run-v1/result.json",
+    "sha256": "63ad9d4b9e7c0a038903719136e43e2b82bd27357e355066a1e3254de4fcfb57"
+  },
+  "reviewer": "/root/local_probe_review",
+  "route_qualified": false,
+  "schema": "qwen-granite-cache-supervision-evaluation-independent-acceptance/v1",
+  "scope": "Accepted actual held-out evaluation execution, physical controls, metadata lineage and one-time native-reference integrity. All 64 native references are now historical; no repeat hashing, collection, GPU evaluation or transport. Quality is determined separately by the frozen comparator, not this execution acceptance.",
+  "source_files_statted": 64,
+  "strict_zero_cleanup": true,
+  "supplemental_exact_monitor_arguments_verified": true,
+  "task_pids_absent": [
+    565747,
+    565748
+  ],
+  "verdict": "ACCEPT_VALID_CACHE_SUPERVISION_EVALUATION_PHASE",
+  "winner_selected": false
+}

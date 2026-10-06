@@ -1,0 +1,40 @@
+{
+  "collector": {
+    "bytes": 49445,
+    "path": "results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/capture-v1/collect_capture.py",
+    "sha256": "82b6f4648c5098278da575ae3a17762eac58c5055683d83d36ea8bc57d1e2c46"
+  },
+  "collector_equality_would_fail": true,
+  "config_sha256": "91e87fbe5ca58940401c066da680a8f1b54e27e14286dccd0d4f91663029e25d",
+  "domains": {
+    "resource_gpu_total_bytes": "nvidia-smi physical GPU total-memory observation",
+    "runtime_controls_device_total_memory": "torch.cuda device total-memory property"
+  },
+  "first_resource_row": {
+    "base64": "eyJhbGxvY2F0ZWRfYnl0ZXMiOiAxNjIwMzM4MTI0OCwgImZyZWVfZGlza19ieXRlcyI6IDI0ODM4NDA5MDUyMTYsICJncHUiOiB7ImZyZWVfYnl0ZXMiOiA2MzQwNjM0MjE0NCwgInRvdGFsX2J5dGVzIjogMTAyNjI1MTgxNjk2LCAidXVpZCI6ICJHUFUtNjkyMTk4NmMtNzYyZS03Y2NhLWIwM2YtYWJjMzU0ZTEzMTA5In0sICJob3N0X21lbW9yeSI6IHsiYXZhaWxhYmxlX2J5dGVzIjogNDk1ODc3MDk1NDI0LCAicHJvY2Vzc19yc3NfYnl0ZXMiOiA0NTAwODE1ODcyfSwgIm93bl9ieXRlcyI6IDE2OTE3NzI1MTg0LCAicGVha19hbGxvY2F0ZWRfYnl0ZXMiOiAxNjIzMjc0MTM3NiwgInBlYWtfcmVzZXJ2ZWRfYnl0ZXMiOiAxNjI0NjYzNjU0NCwgInByb2Nlc3NlcyI6IFt7InBpZCI6IDUyNDcyOSwgInVzZWRfYnl0ZXMiOiAxNjkxNzcyNTE4NH1dLCAicmVzZXJ2ZWRfYnl0ZXMiOiAxNjI0NjYzNjU0NCwgInN0YWdlIjogInNvdXJjZS1tb2RlbC1sb2FkZWQiLCAidW5peCI6IDE3OTEwODgzMDMuNTMwODQ0fQo=",
+    "bytes": 515,
+    "path": "attempt-v1/run-v1/resources.jsonl:first-complete-row",
+    "sha256": "3f7012e79b304543c714d4b12c3f7cb9f3e16460e6ac1f00abc9a7418f18d663"
+  },
+  "observed_unix": 1791088776.52136,
+  "original_collector_invoked": false,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "resource_gpu_total_bytes": 102625181696,
+  "resource_stage": "source-model-loaded",
+  "route_qualified": false,
+  "runtime_controls": {
+    "base64": "ewogICJhbGxvY2F0b3JfbGltaXRfYnl0ZXMiOiA0NzI0NDY0MDI1NiwKICAiY3VibGFzX3dvcmtzcGFjZV9jb25maWciOiAiOjQwOTY6OCIsCiAgImN1ZGFfc2VlZGVkIjogdHJ1ZSwKICAiY3VkYV92aXNpYmxlX2RldmljZXMiOiAiR1BVLTY5MjE5ODZjLTc2MmUtN2NjYS1iMDNmLWFiYzM1NGUxMzEwOSIsCiAgImN1ZG5uX2FsbG93X3RmMzIiOiBmYWxzZSwKICAiZGV0ZXJtaW5pc3RpY19hbGdvcml0aG1zIjogdHJ1ZSwKICAiZGV2aWNlX3RvdGFsX21lbW9yeSI6IDEwMTQ2ODYwMjM2OCwKICAibWF0bXVsX2FsbG93X3RmMzIiOiBmYWxzZSwKICAicHJvbW90aW9uX2FsbG93ZWQiOiBmYWxzZSwKICAicXVhbGlmaWNhdGlvbl9hbGxvd2VkIjogZmFsc2UsCiAgInF1YWxpdHlfY2VydGlmaWVkIjogZmFsc2UsCiAgInJvdXRlX3F1YWxpZmllZCI6IGZhbHNlLAogICJzY2hlbWEiOiAicXdlbi1ncmFuaXRlLW1hdGNoZWQtZnJlc2gtY292ZXJhZ2Utc291cmNlLXJ1bnRpbWUtY29udHJvbHMvdjEiLAogICJzZWVkIjogMjAyNjEwMDIyMiwKICAid2lubmVyX3NlbGVjdGVkIjogZmFsc2UKfQo=",
+    "bytes": 560,
+    "path": "attempt-v1/run-v1/runtime-controls.json",
+    "sha256": "587e676aafcb167d64e260dd51194e0eadcdf431611bd3ea4cb3d8fe69227c3c"
+  },
+  "runtime_controls_device_total_memory": 101468602368,
+  "schema": "qwen-granite-matched-fresh-coverage-source-capture-device-total-mismatch-evidence/v1",
+  "tensor_files_copied": 0,
+  "tensor_files_hashed": 0,
+  "tensor_values_read": false,
+  "values_equal": false,
+  "winner_selected": false
+}

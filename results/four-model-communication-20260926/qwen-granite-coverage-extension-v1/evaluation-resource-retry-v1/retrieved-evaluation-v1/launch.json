@@ -1,0 +1,13 @@
+{
+  "config_sha256": "70d514b60c954a112c4dbd88a576edbc632758076da7ccde287945ce383fe397",
+  "cublas_workspace_config": ":4096:8",
+  "monitor_pid": 497741,
+  "pid": 497742,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "started_unix": 1791018791.0689569,
+  "timeout_seconds": 1800.0,
+  "winner_selected": false
+}

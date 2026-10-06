@@ -1,0 +1,96 @@
+{
+  "schema": "onetriangle.nemotron-continuation-prep-launch.v1",
+  "status": "complete",
+  "started_utc": "2026-10-05T07:07:06.468776+00:00",
+  "host": "209.20.157.40",
+  "pid": 2540629,
+  "execution": {
+    "cpu_only": true,
+    "cuda_visible_devices": "",
+    "gpu_calls_authorized": false,
+    "python": "/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python",
+    "command": [
+      "/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python",
+      "demos/onetriangle-transfer/nemotron_continuation_data.py",
+      "--reasoning-on",
+      "/home/ubuntu/onetriangle-qwen-generalization-20261004/data/nemotron/reasoning_on.jsonl",
+      "--reasoning-off",
+      "/home/ubuntu/onetriangle-qwen-generalization-20261004/data/nemotron/reasoning_off.jsonl",
+      "--eval-overlap-json",
+      "results/onetriangle-qwen-generalization-20261004/data/nemotron/eval-overlap-questions.json",
+      "--eval-overlap-sha256",
+      "e1e1ea394be691da9e727976e7d7bd56827c5287e8710cbc993c68f0c6a44668",
+      "--tokenizer",
+      "/dev/shm/onetriangle-qwen-cache/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218",
+      "--output",
+      "results/onetriangle-qwen-generalization-20261004/data/nemotron-continuation-selection.json",
+      "--receipt",
+      "results/onetriangle-qwen-generalization-20261004/data/nemotron-continuation-receipt.json"
+    ],
+    "detached_script_sha256": "2123dd460b3e41f816530c25b117dad0d77af8f126899838e4dadd43f9eba2fc",
+    "completed_attempt": "initial detached invocation; PID-file capture raced completion",
+    "duplicate_retry": {
+      "pid": 2540629,
+      "status": "terminated by owner after completed artifacts were detected",
+      "artifact_mutation": false
+    }
+  },
+  "inputs": {
+    "preparer": {
+      "path": "demos/onetriangle-transfer/nemotron_continuation_data.py",
+      "bytes": 25807,
+      "sha256": "b0d000c12abb32c1dc7fc38f41f0d2bdee9a99a94489d6a83d1653864d390575"
+    },
+    "tests": {
+      "path": "demos/onetriangle-transfer/tests/test_nemotron_continuation_data.py",
+      "bytes": 10179,
+      "sha256": "cbe2cbfc97ad986ae7c324ee54a176e7bc1a3ec873e1167e2542fa2bceeacd0c"
+    },
+    "eval_overlap": {
+      "path": "results/onetriangle-qwen-generalization-20261004/data/nemotron/eval-overlap-questions.json",
+      "bytes": 315565,
+      "sha256": "e1e1ea394be691da9e727976e7d7bd56827c5287e8710cbc993c68f0c6a44668"
+    },
+    "reasoning_on": {
+      "bytes": 10059294013,
+      "sha256": "b0c09df222dafe1fdcec988e374993d03034e6ef0bcc9b08f44f153951f3943c"
+    },
+    "reasoning_off": {
+      "bytes": 5950367329,
+      "sha256": "1be27a012f6064bbefc47fc111e33ad87d8f98f0f5a055f496b81dd15dba1e81"
+    },
+    "tokenizer_revision": "b968826d9c46dd6066d109eabc6255188de91218",
+    "tokenizer_vocab_sha256": "6e949d8fec10c504f4207a43cdeac7d7961f7fd9894d256f14a8153bb5479b63",
+    "chat_template_sha256": "a55ee1b1660128b7098723e0abcd92caa0788061051c62d51cbe87d9cf1974d8"
+  },
+  "completed_utc": "2026-10-05T07:07:56.887704+00:00",
+  "artifacts": {
+    "selection": {
+      "path": "results/onetriangle-qwen-generalization-20261004/data/nemotron-continuation-selection.json",
+      "bytes": 9178544,
+      "sha256": "cb1645d9a06e2f1468e37be1f935c882a6d82001d53d3800743c9588926683ab"
+    },
+    "receipt": {
+      "path": "results/onetriangle-qwen-generalization-20261004/data/nemotron-continuation-receipt.json",
+      "bytes": 729,
+      "sha256": "5994ca149f4e1b36093ac369eaffae8802f1339f1c629e2c96b3bb38d62eed51"
+    },
+    "selection_semantic_sha256": "0a86923a0de558dd78d24d6b4d590d089a012a4091ecc47aa0cc978343e0d64b"
+  },
+  "validation": {
+    "train_records": 128,
+    "dev_records": 32,
+    "train_mode_counts": {
+      "reasoning_off": 64,
+      "reasoning_on": 64
+    },
+    "dev_mode_counts": {
+      "reasoning_off": 16,
+      "reasoning_on": 16
+    },
+    "admission_total": 8192,
+    "admission_eligible": 2428,
+    "model_calls": 0,
+    "gpu_calls": 0
+  }
+}

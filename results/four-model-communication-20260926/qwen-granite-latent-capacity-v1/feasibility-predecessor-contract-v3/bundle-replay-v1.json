@@ -1,0 +1,32 @@
+{
+  "archive": {
+    "bytes": 150217,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/feasibility-predecessor-contract-v3/code-config-data-v1.tar.gz",
+    "sha256": "2d09b37141c04d496f293b4f04e58a6cd84257d2944f303d34542b7bd6e671f3"
+  },
+  "code_review": {
+    "bytes": 4119,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/feasibility-predecessor-contract-v3/code-review-v1.json",
+    "sha256": "f37c1e1fbd162dc4669585f2c3826beb3adbe823bfbabcc2dd23773b8b85337f"
+  },
+  "config": {
+    "bytes": 12379,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/feasibility-predecessor-contract-v3/protocol-gh200-v1.json",
+    "sha256": "c3f6ab2cf3533d33572630d271f995247b2ce2ae56e4d3aad54f98d5ed8942b4"
+  },
+  "files": 34,
+  "gpu_started": false,
+  "manifest": {
+    "bytes": 10451,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/feasibility-predecessor-contract-v3/upload-manifest-v1.json",
+    "sha256": "f364ec0c9cea51614a6c56450ef43c2944fc5c017e7d277f0a7a6c54bc570dc4"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-latent-capacity-feasibility-bundle-replay/v1",
+  "tensor_files_opened": 0,
+  "verdict": "PASS_EXACT_METADATA_BUNDLE_REPLAY",
+  "winner_selected": false
+}

@@ -1,0 +1,114 @@
+{
+  "artifact_sha256": {
+    "capture_audit": "3b1c03717542f9fcfc79305e38d1878edbbec31f74a5b15d1562857ded3db420",
+    "capture_manifest": "3b2d420c0cac14470112728557321c47f98dee392915f3b3df4ef7ca01bbe3f8",
+    "config": "a922615518cfe66e3a5dc36a6b71eda60514b68daa5b7651a18f23a7cb73305e",
+    "coverage": "6d65e83c53924f396ce5287ea31f632e58e52b72d2b5586bf531d5f7fd8efd00",
+    "events": "86d6fe15b2663b7180988cf7f2ce97158bf13fc1fc3ba7a305e5c7e26bccbd7b",
+    "iteration": "a6efbdf2c1a7898f960eb0ebc1fdab2eccd302d3cc6305e56504f9c56b3abe05",
+    "models": "e3a42d4be8f1cd4f53eb6558de462c092418355b1c905218407dcb5cb1ac604b",
+    "paired_capture_contexts": "992842169fdd84b8c83b211b752561a5a12f3f04a40af3763efa91eae44b9585",
+    "prelaunch_audit": "6fc72c3f6a0ea8b97cce3543426cdb137ff579b1f155df04bbfeb694e39705b4",
+    "prepare_done": "ab747b98d44992bdf032702c6ea5f5853669fa9375d4a2c7193da0d4535b2d3e",
+    "residual_only_checkpoint_proof": "1c7105016c4331b3cb5bf4f43474df05c35af0834df3da62d0148bc6c08b457a",
+    "ridge_audit": "a5875f35f00ed3c4a6b0409bd8269e280634aafff6a100e47e1b52408b96726c",
+    "ridge_fit": "2387d7e30fe73bcd98ec1b176d0ffb74dd7a83cf7fac4ed315383164c644ba24",
+    "smoke_audit": "6475e0b1511941cc2d31782e63435e080580cfa008b099d185db4aecef8de8a9",
+    "smoke_done": "916435769c822f9ede3aa70a266880fbfa024a1f9d0ad2abaf424dd3d868a9b1",
+    "smoke_training_policy": "4a3c190b50a4d1e66da45e85c4b0c982829a80eb325b7807780ff7d3c6ae977a",
+    "supervisor_snapshot": "3acabc87d6133de0a6acf1a07cf3489e1847a7b7212f3f740ed05af027854100",
+    "train_done": "1de7039bb8107878c5544d639ef6d1c50e0f74038e078c20dc19f2f4aa496a71",
+    "train_exit": "740ae0a24044a8c304a19d19b4549e3a1bb05cccded5b5e920e6a3c69101d0ce",
+    "train_training_policy": "415004370d94c302cb4268a3897c94db373e6599a5f9bf8401d3713fd8f48df3"
+  },
+  "bindings": {
+    "prelaunch_capture_ridge_smoke_audits_match_current_artifacts": true,
+    "supervisor_completed_receipts_match_exit_receipts": true,
+    "supervisor_to_iteration_and_source_manifest": true,
+    "train_done_to_ridge_fit": true,
+    "train_done_to_smoke_done": true
+  },
+  "campaign": "campaign-v10",
+  "captures": {
+    "contexts": 1024,
+    "events": 1024,
+    "strict_metadata_contract_passed": true
+  },
+  "checkpoints": {
+    "expected_schedule": [
+      0,
+      128,
+      256,
+      384,
+      512
+    ],
+    "manifest": {
+      "step-00000.pt": "3bdd0fd9b4381efb5ab9cbdd817f50f8c0861daac0490037bb16cf79c60f3fc1",
+      "step-00128.pt": "74356d16e47fb15ce4de50dde2dfbfd52e8ee747a16967b1a9f7e662475ba266",
+      "step-00256.pt": "432889c2903dbfa42cac8fffe8286d3e2e0602c282142ede3f54867219d985b9",
+      "step-00384.pt": "ee1b9ad4277aa636eb90fcdab0175531808859583cdb3016116a75896abb039a",
+      "step-00512.pt": "2a56276243304a757e024b9cf711f36227776c84bcab05b24f3075b9b61f29f9"
+    },
+    "manifest_shape_and_digest_format_valid": true,
+    "payload_digests_independently_rehashed": true
+  },
+  "coverage": {
+    "counterfactual_questions_per_update": 8,
+    "original_questions_per_update": 8,
+    "questions_per_update": 16,
+    "rows": 512,
+    "supervised_tokens_per_update": 32,
+    "unique_case_ids": 512
+  },
+  "limitations": [
+    "Development was running in the immutable supervisor snapshot; checkpoint selection, paired quality, controls, latency, and acceptance are outside this audit.",
+    "Final evaluation is outside this audit; no quality, speed, selection, or final claim is made."
+  ],
+  "quality_speed_selection_status": {
+    "claims_permitted": false,
+    "development_audited": false,
+    "final_audited": false,
+    "latency_audited": false,
+    "selection_audited": false
+  },
+  "schema_version": "independent-scale72-completed-training-validation/v1",
+  "scope": "Completed paired training protocol, frozen source/model/placement provenance, numerical training records, checkpoint manifest, and stage receipts only.",
+  "strict_validate_results_component_checks": {
+    "five_checkpoint_manifest": true,
+    "fp64_ridge_done_binding": true,
+    "iteration_lineage": true,
+    "paired_capture_and_training_context": true,
+    "residual_only_checkpoint_proof": true
+  },
+  "training": {
+    "all_metrics_finite": true,
+    "execution": "new",
+    "exit_code": 0,
+    "metric_summary": {
+      "ce": {
+        "max": 1.3896062206432873,
+        "mean": 0.10402510833436308,
+        "min": 1.7993126490978284e-06
+      },
+      "gradient_norm": {
+        "max": 27.01740837097168,
+        "mean": 3.331986790870829,
+        "min": 4.841132613364607e-05
+      },
+      "loss": {
+        "max": 1.3946862390220816,
+        "mean": 0.10852594628967421,
+        "min": 0.0030967286464630207
+      },
+      "mse": {
+        "max": 0.12264937162399292,
+        "mean": 0.09001675910621998,
+        "min": 0.05828483775258064
+      }
+    },
+    "ordered_steps": true,
+    "steps": 512,
+    "worker_pid": 2392105
+  },
+  "validation_passed": true
+}

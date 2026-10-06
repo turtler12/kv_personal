@@ -1,0 +1,23 @@
+{
+  "time": 1791161030.887216,
+  "status": "running",
+  "stage": "train",
+  "supervisor_pid": 2498997,
+  "worker_pid": 2499198,
+  "completed_updates": 37,
+  "all_recorded_metrics_finite": true,
+  "completed_length_counts": {
+    "1024": 8,
+    "2048": 11,
+    "4096": 11,
+    "8192": 7
+  },
+  "last_step": 37,
+  "saved_checkpoint_steps": [
+    "step-00000.pt",
+    "step-00032.pt"
+  ],
+  "train_done_exists": false,
+  "train_exit_exists": false,
+  "gpus": "0, 73223 MiB, 5 %\n1, 61567 MiB, 49 %\n2, 59529 MiB, 42 %\n3, 59635 MiB, 52 %\n4, 16353 MiB, 0 %\n5, 38221 MiB, 0 %\n6, 31979 MiB, 0 %\n7, 0 MiB, 0 %\n"
+}

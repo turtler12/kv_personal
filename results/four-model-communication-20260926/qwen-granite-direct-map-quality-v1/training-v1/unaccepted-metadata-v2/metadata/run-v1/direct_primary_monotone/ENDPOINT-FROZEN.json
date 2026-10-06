@@ -1,0 +1,32 @@
+{
+  "arm": "direct_primary_monotone",
+  "cumulative_updates": 3456,
+  "endpoint": {
+    "bytes": 7403,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/training-v1/attempt-v1/run-v1/direct_primary_monotone/adapter-endpoint-direct_primary_monotone-03456.json",
+    "sha256": "2e753461cdbe011a1502d70eabfe556eda4f0f87ddc170499592c26ce67ea3ac"
+  },
+  "endpoint_change_proof": {
+    "bytes": 693,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/training-v1/attempt-v1/run-v1/direct_primary_monotone/endpoint-change-proof.json",
+    "sha256": "aa1d6177f24f09f12623371aa205e9db86a95fd80d8a45beeac68034d1dc9dc0"
+  },
+  "evaluation_observed": false,
+  "final_optimizer_state": {
+    "bytes": 1562,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/training-v1/attempt-v1/run-v1/direct_primary_monotone/optimizer-state-final.json",
+    "sha256": "e85683de8458245165d7a7f6d98be13f11826402b8ea934a2b0f7261a4441dfe"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-direct-map-quality-training-endpoint-frozen/v1",
+  "summary": {
+    "bytes": 680,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/training-v1/attempt-v1/run-v1/direct_primary_monotone/summary.json",
+    "sha256": "fd2627f351a0fd8ca475a4490ef02a92027570896dc47c53eac4e80017d7512a"
+  },
+  "updates": 960,
+  "winner_selected": false
+}

@@ -1,0 +1,61 @@
+{
+  "bundle": {
+    "bytes": 1084,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-error-decomposition-v1/bundle-v1.json",
+    "sha256": "932ff4c0a005a24798f8bf6e98272f86f41a01e70baa0960b7f65bc2348c7785"
+  },
+  "code_review": {
+    "bytes": 1872,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-error-decomposition-v1/code-independent-review-v1.json",
+    "sha256": "04811df5e519f881c2513ed5f771148d83b6165d0f96dc669a505e0cd37b7d28"
+  },
+  "config": {
+    "bytes": 4598,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-error-decomposition-v1/protocol-gh200-v1.json",
+    "sha256": "8e495085cdb9746e707694c1da4f6118cd13fb7b958b03b2517bfa83f93e1059"
+  },
+  "config_sha256": "8e495085cdb9746e707694c1da4f6118cd13fb7b958b03b2517bfa83f93e1059",
+  "error": null,
+  "error_type": null,
+  "evidence": [
+    {
+      "action": "capacity",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-error-decomposition-v1/capacity-v1.capacity.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 375,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-error-decomposition-v1/capacity-v1.capacity.stdout",
+        "sha256": "a7cd911c4f181c1cca3483bc0e102629692dbb8644d29de26a33ddce1afc55ed"
+      }
+    }
+  ],
+  "finished_unix": 1791260004.198663,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "result": {
+    "attempt_absent": true,
+    "disk_free_bytes": 2330636951552,
+    "free_bytes": 63507005440,
+    "gpu_owners": "",
+    "gpu_uuid": "GPU-6921986c-762e-7cca-b03f-abc354e13109",
+    "host_available_bytes": 517031067648,
+    "lock": {
+      "device": 64769,
+      "inode": 19190451,
+      "path": "/home/ubuntu/model-mesh-20260926/.counterfactual-cuda-fp32.lock"
+    },
+    "lock_free": true,
+    "observed_unix": 1791260004.3592787
+  },
+  "route_qualified": false,
+  "schema": "qwen-granite-cache-error-decomposition-operator-receipt/v1",
+  "stage": "capacity",
+  "started_unix": 1791260002.855233,
+  "success": true,
+  "winner_selected": false
+}

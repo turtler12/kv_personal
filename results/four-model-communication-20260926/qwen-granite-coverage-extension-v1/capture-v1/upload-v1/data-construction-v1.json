@@ -1,0 +1,45 @@
+{
+  "audit_dependencies": {
+    "bytes": 8605,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-extension-v1/data-audit-v1/dependency-bindings-v1.json",
+    "sha256": "71b944496e3f46aedd9b020a70cb994f959c4436d60a64c107e494da6dc68b5d"
+  },
+  "audit_exclusion_registry": {
+    "bytes": 1384454,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-extension-v1/data-audit-v1/exclusion-registry-v1.json",
+    "sha256": "45c607ae81022fe3baec4e1ca2a57fcab6964e98c02fb55d80f09fad83862be3"
+  },
+  "availability_only_input": true,
+  "data_audit": {
+    "bytes": 5143919,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-extension-v1/data-audit-v1/candidate-selection-audit-v1.json",
+    "sha256": "d39911ecad7db2c94eaa1e1e1babd5d0f4fdbae375ad0652facc801f94a322b2"
+  },
+  "dev_source_value_access_before_training_acceptance": false,
+  "dev_wrong_source_algorithm": "cyclic_next_within_bucket_in_frozen_candidate_order",
+  "exposure_closure": {
+    "bytes": 3257,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-extension-v1/data-audit-v1/exposure-closure-v1.json",
+    "sha256": "73a5b6a2ad098ec0c598c62318e2bb75bf7cc55f6dd37cfda938b080a2ab9ced"
+  },
+  "new_tensor_files_projected": 641,
+  "new_tensor_raw_bytes_projected": 70110216512,
+  "operative_training_cases": 512,
+  "projected_source_capture_raw_bytes": 69026512896,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "runtime_seed": 2026100222,
+  "schema": "qwen-granite-coverage-extension-data-construction/v1",
+  "selection_reperformed": false,
+  "selection_seed": 2026100303,
+  "serialized_tensor_bytes_upper_bound": 78465512596,
+  "source_prefix_tokens_total": 234058,
+  "training_cases": 512,
+  "training_order_algorithm": "sha256('2026100303:training-order:'+case_id), then case_id",
+  "training_per_bucket_quartile": 64,
+  "validation_cases": 64,
+  "validation_per_bucket_quartile": 8,
+  "winner_selected": false
+}

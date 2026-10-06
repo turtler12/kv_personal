@@ -1,0 +1,7 @@
+{
+  "config_sha256": "2e08b038bb1a3268f6cf389fe749fea09ba17ef6df6a60aac483a425fce24a3d",
+  "pid": 489472,
+  "schema": "olmo-granite-selected-layer-training-run/v1",
+  "started_unix": 1791024558.2274306,
+  "worker_id": "h100"
+}

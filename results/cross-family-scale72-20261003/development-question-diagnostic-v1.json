@@ -1,0 +1,49 @@
+{
+  "scope": "Development only; deterministic question enumeration index, not yet interpreted as absolute source token position",
+  "selected_checkpoint_step": 512,
+  "overall_correct": 455,
+  "overall_count": 512,
+  "question_enumeration": {
+    "0": {
+      "correct": 64,
+      "count": 64,
+      "nontermination": 0
+    },
+    "1": {
+      "correct": 64,
+      "count": 64,
+      "nontermination": 0
+    },
+    "2": {
+      "correct": 57,
+      "count": 64,
+      "nontermination": 0
+    },
+    "3": {
+      "correct": 59,
+      "count": 64,
+      "nontermination": 0
+    },
+    "4": {
+      "correct": 60,
+      "count": 64,
+      "nontermination": 0
+    },
+    "5": {
+      "correct": 53,
+      "count": 64,
+      "nontermination": 0
+    },
+    "6": {
+      "correct": 47,
+      "count": 64,
+      "nontermination": 0
+    },
+    "7": {
+      "correct": 51,
+      "count": 64,
+      "nontermination": 0
+    }
+  },
+  "note": "Errors concentrate in later enumerated factual questions; finish long-context controls before choosing a training change. Do not use final outcomes for tuning."
+}

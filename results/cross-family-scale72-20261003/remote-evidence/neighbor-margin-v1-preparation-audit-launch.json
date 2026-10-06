@@ -1,0 +1,11 @@
+{
+  "command": [
+    "/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python",
+    "-u",
+    "-c",
+    "import subprocess,json,pathlib,time,hashlib,sys,os\nr=pathlib.Path('/home/ubuntu/cross-family-scale72-20261003')\ncmd=[str(r/'runtime-v2/bin/python'),'-u',str(r/'neighbor-margin-src-v1/audit_neighbor_margin_preparation_v1.py'),'--root',str(r)]\nstarted=time.time()\nchild=subprocess.run(cmd,check=False)\nout=r/'neighbor-margin-v1/prepare/independent-audit.json'\nresult={'started':started,'finished':time.time(),'exit_code':child.returncode,'runner_pid':os.getpid(),'command':cmd}\nif out.is_file():result['audit_sha256']=hashlib.sha256(out.read_bytes()).hexdigest()\nwith (r/'neighbor-margin-v1-preparation-audit-exit.json').open('x') as f:json.dump(result,f,indent=2,sort_keys=True);f.write('\\n')\nsys.exit(child.returncode)\n"
+  ],
+  "pid": 2560686,
+  "started": 1791197327.724357,
+  "cpu_only": true
+}

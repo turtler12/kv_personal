@@ -1,0 +1,26 @@
+{
+  "code_changes_required": false,
+  "findings": [
+    "Wrapper overrides sole TRAIN root before reading inputs/building.",
+    "Remote result/endpoint paths derive from retry training config output_root.",
+    "Evaluation producer and collector crosslink training hashes dynamically, without original config or root pins.",
+    "Postprocessor consumes only accepted evaluation evidence."
+  ],
+  "quality_certified": false,
+  "remote_actions": false,
+  "reviewer": "local_probe_review",
+  "route_qualified": false,
+  "schema": "olmo-granite-route-retry-evaluation-wiring-check/v1",
+  "tensor_reads": false,
+  "underlying_builder": {
+    "bytes": 12326,
+    "path": "results/four-model-communication-20260926/olmo-granite-route-v1/build_evaluation_bundle.py",
+    "sha256": "4fb58ce38357932820106aabd6f900527151d7bc52c7335182f0db11c1024bdf"
+  },
+  "verdict": "CLEAR_NO_STALE_TRAINING_ROOT",
+  "wrapper": {
+    "bytes": 945,
+    "path": "results/four-model-communication-20260926/olmo-granite-route-v1/build_evaluation_after_training_retry.py",
+    "sha256": "fa8ae50d5d8a89e4533585cbe14606dbe9bd1566f1d15d67d7f1138561390169"
+  }
+}

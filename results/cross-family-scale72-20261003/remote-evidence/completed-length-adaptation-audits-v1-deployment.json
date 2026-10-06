@@ -1,0 +1,15 @@
+{
+  "compiled": true,
+  "launched": false,
+  "manifest": {
+    "files": {
+      "run_completed_length_adaptation_audits_v1.py": "a3388054275acbcbcfd582671c07ee46e586d88895cdab173ca93d5ada519037",
+      "run_completed_length_adaptation_decode_audit_v1.py": "4f08367d6022024a9a8e3732579ddbe46146abe7878b382cb9b915025f8f6eff"
+    },
+    "version": "completed-length-adaptation-audit-src-v1"
+  },
+  "manifest_sha256": "047f6f1260c1a5d5857c6d5fe5fcace626ce84cdce3e432f0ea2343924a9b240",
+  "run_only_after_terminal_gpu_timing": true,
+  "source": "/home/ubuntu/cross-family-scale72-20261003/completed-length-adaptation-audit-src-v1",
+  "time": 1791165709.9988046
+}

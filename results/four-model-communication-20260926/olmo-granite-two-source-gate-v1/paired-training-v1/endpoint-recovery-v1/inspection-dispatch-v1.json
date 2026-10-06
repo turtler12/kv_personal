@@ -1,0 +1,56 @@
+{
+  "archive": {
+    "bytes": 57496,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/paired-training-v1/endpoint-recovery-v1/code-payload-v1.tar.gz",
+    "sha256": "730cc8f95511646ec30a4d228a02a951a031870ac2222b2c14abf3b24bb0a10c"
+  },
+  "files": {
+    "RECOVERY-PLAN.md": {
+      "bytes": 6285,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/paired-training-v1/endpoint-recovery-v1/code-v1/RECOVERY-PLAN.md",
+      "sha256": "238af854078361de5faa125cbaba0991cdab99a5922ee8c3cad6cb26c5e59f25"
+    },
+    "failure-evidence-v1.json": {
+      "bytes": 9909,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/paired-training-v1/endpoint-recovery-v1/code-v1/failure-evidence-v1.json",
+      "sha256": "6f407222e3b775d5a82afbb00791341f2a920de8d5c828c01cf28897afe79b5a"
+    },
+    "inspect_endpoints_cpu.py": {
+      "bytes": 27292,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/paired-training-v1/endpoint-recovery-v1/code-v1/inspect_endpoints_cpu.py",
+      "sha256": "829e99906fd4bc238c3f82b9f33d4e60f59faa64d861b3c2bdecb71479b824e9"
+    },
+    "inspection-code-review-v1.json": {
+      "bytes": 1043,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/paired-training-v1/endpoint-recovery-v1/code-v1/inspection-code-review-v1.json",
+      "sha256": "5a8f701c96b47ab9d611cc5231c6c3e75e563cc0834b6e37010b5cf399bf9380"
+    },
+    "metadata-validation-result-v1.json": {
+      "bytes": 533144,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/paired-training-v1/endpoint-recovery-v1/code-v1/metadata-validation-result-v1.json",
+      "sha256": "977cb7da6a140ad03b6768525c948da67be9f7db51cb4a9c1a89cd45be93d888"
+    },
+    "metadata-validator-review-v1.json": {
+      "bytes": 1700,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/paired-training-v1/endpoint-recovery-v1/code-v1/metadata-validator-review-v1.json",
+      "sha256": "40e17064956282f7136257f2d8dc247d554d22a46b88a71f9c24c461aa370722"
+    },
+    "recovery-plan-review-v1.json": {
+      "bytes": 653,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/paired-training-v1/endpoint-recovery-v1/code-v1/recovery-plan-review-v1.json",
+      "sha256": "190b79ff5e39e576df0a12c0b2fc640bfeeeed5064128fdbae3fb0487feb31b0"
+    },
+    "request-v1.json": {
+      "bytes": 13126,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/paired-training-v1/endpoint-recovery-v1/code-v1/request-v1.json",
+      "sha256": "b6e728510e0bc748c5f2a563ccd5913a6427af0bb208da9855684fb47ba8f7cf"
+    }
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "retry_allowed": false,
+  "route_qualified": false,
+  "schema": "endpoint-inspection-dispatch/v1",
+  "winner_selected": false
+}

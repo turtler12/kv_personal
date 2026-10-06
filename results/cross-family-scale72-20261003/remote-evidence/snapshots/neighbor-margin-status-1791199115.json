@@ -1,0 +1,125 @@
+{
+  "remote_time": 1791199115.781443,
+  "neighbor-margin-v1-supervisor.json": {
+    "sha256": "dba26e5c83f635e5bc05272490e119ba15839c1512fe84a68ec6e05cf8558430",
+    "value": {
+      "admission": {
+        "compute_processes": "2509666, GPU-ea009b3e-2d3e-9919-80ab-32f9d9c9643f, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n2509666, GPU-1eb2f5ea-1cb6-f9c0-dd7e-623b52618563, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n2509666, GPU-780a85bb-fa82-8b95-d13c-f974ec48477b, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n2518292, GPU-1376d956-093f-18f2-7bed-cdb5f616ad61, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n",
+        "gpus": [
+          [
+            "0",
+            "GPU-f8302f61-3a57-df07-2e7b-f7b6b28a89d7",
+            "81080"
+          ],
+          [
+            "1",
+            "GPU-01546b89-6962-883d-f7ba-1f9cf415857f",
+            "81080"
+          ],
+          [
+            "2",
+            "GPU-b4b39a16-29bd-a4b2-319f-2972dbf09d01",
+            "81080"
+          ],
+          [
+            "3",
+            "GPU-6256d5d8-157e-8e41-85e2-8b2ff6dcd06b",
+            "81080"
+          ],
+          [
+            "4",
+            "GPU-ea009b3e-2d3e-9919-80ab-32f9d9c9643f",
+            "63115"
+          ],
+          [
+            "5",
+            "GPU-1eb2f5ea-1cb6-f9c0-dd7e-623b52618563",
+            "47535"
+          ],
+          [
+            "6",
+            "GPU-780a85bb-fa82-8b95-d13c-f974ec48477b",
+            "47517"
+          ],
+          [
+            "7",
+            "GPU-1376d956-093f-18f2-7bed-cdb5f616ad61",
+            "16931"
+          ]
+        ],
+        "time": 1791197411.6698647
+      },
+      "candidate": "neighbor-margin-v1",
+      "command": [
+        "/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python",
+        "-u",
+        "/home/ubuntu/cross-family-scale72-20261003/neighbor-margin-src-v1/train_neighbor_margin_v1.py",
+        "--root",
+        "/home/ubuntu/cross-family-scale72-20261003",
+        "--output",
+        "/home/ubuntu/cross-family-scale72-20261003/neighbor-margin-v1",
+        "--policy",
+        "/home/ubuntu/cross-family-scale72-20261003/neighbor-margin-src-v1/policy.json",
+        "--stage",
+        "train"
+      ],
+      "completed": [
+        {
+          "done_sha256": "6737ec12b0588d2e94dbba6385d2315cf4885bbdbb15285f341246426b02ed59",
+          "exit_code": 0,
+          "finished": 1791197500.6608238,
+          "stage": "smoke",
+          "started": 1791197411.6716816,
+          "worker_pid": 2560859
+        }
+      ],
+      "development_or_final_evaluated": false,
+      "lock_inode": 26062851,
+      "phase": "gpu",
+      "pid": 2560854,
+      "policy_sha256": "59aea4eed1491fbc00757dbde352e051ade5c869c8a3d1d77779df0845c02ff6",
+      "predecessor_rejection_sha256": {
+        "lower_lr_audit_sha256": "57c78ff73758d073280deb74dca7a30a157018ea0bcbfea50ca37b5df77db805",
+        "lower_lr_prepare_done_sha256": "fd7cdcbb6870354200a6c1864e52e860475c1a8e19e46e1f1c575e47033b8315",
+        "lower_lr_rows_sha256": "3ee8a9964b8b499f6d4d0df2fa439f64e9642949b0299e1da445779b52b10d3a",
+        "lower_lr_schedule_sha256": "6ff8a0d44ef26c7d5c3c03e7607948c5fee641d2bd1487bb02786af48baca4fb",
+        "lower_lr_selection_sha256": "c1f05eb9f8fea550b43d57a485debce930a18b6ea9ff2c37b31e256ef6b019ca",
+        "lower_lr_train_done_sha256": "6848c74984ec7d82129719b269e35d80899f21957e92fe1d935cf0eb4d3a9a49"
+      },
+      "production_manifest_sha256": "58a3d5c807d21be5fff3a0a279b2fb6935fda5df1f11e59f19dd7d5463e951f6",
+      "production_source_version": "src-v10",
+      "source_manifest_sha256": "7a0ac78ae0c8d2fda5c2007892e32f47cd52de58ef9262d0cdeabe2d104a0f31",
+      "source_version": "neighbor-margin-src-v1",
+      "stage": "train",
+      "started": 1791197411.6698751,
+      "status": "running",
+      "worker_pid": 2561031
+    }
+  },
+  "training": {
+    "updates": 106,
+    "last_step": 106,
+    "events_mtime": 1791199109.5179207,
+    "finite_metrics": true,
+    "hinge_active_updates": 19,
+    "latest_metrics": {
+      "active_pairs": 0,
+      "ce": 2.3952044799102623e-05,
+      "eligible_pairs": 13,
+      "equal_context_weight": 0.5,
+      "gradient_norm": 0.0054091038182377815,
+      "hinge": 0.0,
+      "loss": 0.006655594624831451,
+      "mean_margin": 19.84672619047619,
+      "minimum_margin": 10.25,
+      "mse": 0.13263285160064697,
+      "mse_weight": 0.05,
+      "neighbor_margin": 1.0,
+      "neighbor_margin_weight": 0.1,
+      "questions": 16,
+      "supervised_tokens": 32
+    }
+  },
+  "processes": "2509666 2509659    09:14:43 Sl   /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python demos/onetriangle-transfer/server.py --engine --port 8776 --results /home/ubuntu/onetriangle-qwen-generalization-20261004/results\n2518292 2518288    07:45:26 Sl   /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python demos/onetriangle-transfer/server.py --engine --port 8777 --results /home/ubuntu/onetriangle-qwen-generalization-20261004/no-context-results\n2560854       1       28:25 Ss   /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python -u /home/ubuntu/cross-family-scale72-20261003/neighbor-margin-src-v1/supervise_neighbor_margin_v1.py --phase gpu\n2561031 2560854       26:55 Rl   /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python -u /home/ubuntu/cross-family-scale72-20261003/neighbor-margin-src-v1/train_neighbor_margin_v1.py --root /home/ubuntu/cross-family-scale72-20261003 --output /home/ubuntu/cross-family-scale72-20261003/neighbor-margin-v1 --policy /home/ubuntu/cross-family-scale72-20261003/neighbor-margin-src-v1/policy.json --stage train",
+  "gpus": "0, 68741 MiB, 12339 MiB, 7 %\n1, 57513 MiB, 23567 MiB, 0 %\n2, 55171 MiB, 25909 MiB, 0 %\n3, 55565 MiB, 25515 MiB, 0 %\n4, 17965 MiB, 63115 MiB, 0 %\n5, 33545 MiB, 47535 MiB, 0 %\n6, 33563 MiB, 47517 MiB, 0 %\n7, 64149 MiB, 16931 MiB, 0 %\n"
+}

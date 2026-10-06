@@ -1,0 +1,40 @@
+{
+  "schema": "onetriangle.musique-native-launch.v1",
+  "prepared": 1791166511.662126,
+  "command": [
+    "research/kv-transfer/.venv/bin/python",
+    "demos/onetriangle-transfer/musique_probe.py",
+    "--phase",
+    "native",
+    "--base-url",
+    "http://127.0.0.1:8776",
+    "--selection",
+    "results/onetriangle-qwen-generalization-20261004/data/musique-selection.json",
+    "--selection-receipt",
+    "results/onetriangle-qwen-generalization-20261004/data/musique-selection-receipt.json",
+    "--output",
+    "results/onetriangle-qwen-generalization-20261004/musique-native-baseline.json"
+  ],
+  "expected_cases": 64,
+  "expected_rows": 128,
+  "input_hashes": {
+    "probe_sha256": "7d11b46f4f447356d09e872cca8a9e2cffa9ebd4014ca5ef5f92d632f336b256",
+    "selection_sha256": "a93271cfc58e4b83ed354c84b9535fb4f1f4b11f528f617f51f5c8a488702dfa",
+    "selection_semantic_sha256": "bcfa22ab6042fcf2f2a313e5aa6f4ef1249f792c9e3af20960c8a2e8162b441d",
+    "selection_receipt_sha256": "be97df96a571e49234a8314f4e338e6990c89842e9a494ebc091cb6184724e3c"
+  },
+  "source_snapshot": {
+    "musique-selection-receipt.json": "be97df96a571e49234a8314f4e338e6990c89842e9a494ebc091cb6184724e3c",
+    "musique_probe.py": "7d11b46f4f447356d09e872cca8a9e2cffa9ebd4014ca5ef5f92d632f336b256",
+    "musique-selection.json": "a93271cfc58e4b83ed354c84b9535fb4f1f4b11f528f617f51f5c8a488702dfa"
+  },
+  "pre_health": "musique-native-pre-health.json",
+  "run_script": "musique-native-run.sh",
+  "retry_policy": "single frozen attempt; no outcome-based changes or quiet retry",
+  "pid": 46321,
+  "launched": 1791166534.180188,
+  "stdout": "musique-native.stdout.log",
+  "stderr": "musique-native.stderr.log",
+  "exit_code": "musique-native.exit-code",
+  "output": "../musique-native-baseline.json"
+}

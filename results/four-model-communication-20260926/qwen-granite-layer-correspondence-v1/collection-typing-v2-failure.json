@@ -1,0 +1,31 @@
+{
+  "exec_session": 70169,
+  "exit_code": 1,
+  "failed_before_stdout": true,
+  "failure": "Frozen validator ordinary sum disagrees with exact producer math.fsum in informative per-source mean deltas (line699).",
+  "preserved": {
+    "collector-claim-v1.json": {
+      "bytes": 3068,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-layer-correspondence-v1/collection-typing-v2/collector-claim-v1.json",
+      "sha256": "ae21b2800f615b16a7129c2b8d889970dada5dddfe421f832db338b921277030"
+    },
+    "raw.stderr": {
+      "bytes": 671,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-layer-correspondence-v1/collection-typing-v2/raw.stderr",
+      "sha256": "b62dce58f9d06f1698e26c3d79483ab0bcdb12f4ffb9caa50a1aa96cacba423c"
+    },
+    "raw.stdout": {
+      "bytes": 0,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-layer-correspondence-v1/collection-typing-v2/raw.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "remote-result-v1.json": {
+      "bytes": 771,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-layer-correspondence-v1/collection-typing-v2/remote-result-v1.json",
+      "sha256": "ae0f135446e2b226083b6bb9ab7d56b668799a1cfdeb26ad46ab49bd2567c776"
+    }
+  },
+  "quality_certified": false,
+  "schema": "direct-layer-typing-v2-collection-failure/v1",
+  "utc": "2026-10-06T00:17:35.425258+00:00"
+}

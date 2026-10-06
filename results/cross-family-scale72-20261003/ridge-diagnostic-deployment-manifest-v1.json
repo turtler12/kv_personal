@@ -1,0 +1,11 @@
+{
+  "campaign": "ridge-diagnostic-v1",
+  "files": {
+    "diagnose_ridge_v1.py": "f4d63ae3352e63ee64597fa92608eedc50cfe502f2935aca8ab98ffcbaabcc5f",
+    "supervise_ridge_diagnostic_v1.py": "552b2f7020af244731c8dc47992b785d8ed91f0848364fe0a7437a6c1dfc47f6"
+  },
+  "purpose": "Training-capture numerical diagnosis; no model quality or serving timing claim",
+  "source_manifest_sha256": "6063a8eab51beb6a4513edc797087cd2bded156e60defb47738262fb2d01c338",
+  "source_version": "src-v4",
+  "version": "ridge-diagnostics-v1"
+}

@@ -1,0 +1,24 @@
+{
+  "schema": "onetriangle.musique-v4-command-held.v1",
+  "status": "held-native-gate-failed",
+  "launch_authorized": false,
+  "reason": "Frozen plan requires native Qwen3-32B minus native Qwen3-8B F1 >= 0.05. Observed difference is -0.2145143201822245.",
+  "command_snapshot": [
+    "HF_HOME=/dev/shm/onetriangle-qwen-cache",
+    "/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python",
+    "demos/onetriangle-transfer/musique_probe.py",
+    "--phase",
+    "mapped",
+    "--base-url",
+    "http://127.0.0.1:8776",
+    "--selection",
+    "results/onetriangle-qwen-generalization-20261004/data/musique-selection.json",
+    "--selection-receipt",
+    "results/onetriangle-qwen-generalization-20261004/data/musique-selection-receipt.json",
+    "--native-artifact",
+    "results/onetriangle-qwen-generalization-20261004/musique-native-baseline-remote-v1.json",
+    "--output",
+    "results/onetriangle-qwen-generalization-20261004/musique-v4-baseline.json"
+  ],
+  "note": "Command snapshot only. It was not executed and must remain held under the frozen protocol."
+}

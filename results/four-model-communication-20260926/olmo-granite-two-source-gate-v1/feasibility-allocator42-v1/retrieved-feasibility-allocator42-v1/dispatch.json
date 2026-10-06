@@ -1,0 +1,12 @@
+{
+  "config_sha256": "16217c7c50a61d63c9888fa9abefb7424d491cc0c3a4bd7ac4eb28182a96440e",
+  "monitor_pid": 527348,
+  "output": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-allocator42-v1/attempt-v1/run-v1",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "olmo-granite-two-source-gate-feasibility-dispatch/v1",
+  "unix": 1791090426.1632602,
+  "winner_selected": false
+}

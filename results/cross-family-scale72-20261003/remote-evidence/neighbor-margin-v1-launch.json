@@ -1,0 +1,65 @@
+{
+  "command": [
+    "/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python",
+    "-u",
+    "/home/ubuntu/cross-family-scale72-20261003/neighbor-margin-src-v1/supervise_neighbor_margin_v1.py",
+    "--phase",
+    "gpu"
+  ],
+  "pid": 2560854,
+  "started": 1791197411.1793826,
+  "source_manifest_sha256": "7a0ac78ae0c8d2fda5c2007892e32f47cd52de58ef9262d0cdeabe2d104a0f31",
+  "production_manifest_sha256": "58a3d5c807d21be5fff3a0a279b2fb6935fda5df1f11e59f19dd7d5463e951f6",
+  "independent_preparation_audit_sha256": "318bfdb86c928869ca5066ba261672ce9a402b179424f9ef147465916dccad0f",
+  "admission": {
+    "time": 1791197411.173832,
+    "gpus": [
+      [
+        "0",
+        "GPU-f8302f61-3a57-df07-2e7b-f7b6b28a89d7",
+        "81080"
+      ],
+      [
+        "1",
+        "GPU-01546b89-6962-883d-f7ba-1f9cf415857f",
+        "81080"
+      ],
+      [
+        "2",
+        "GPU-b4b39a16-29bd-a4b2-319f-2972dbf09d01",
+        "81080"
+      ],
+      [
+        "3",
+        "GPU-6256d5d8-157e-8e41-85e2-8b2ff6dcd06b",
+        "81080"
+      ],
+      [
+        "4",
+        "GPU-ea009b3e-2d3e-9919-80ab-32f9d9c9643f",
+        "63115"
+      ],
+      [
+        "5",
+        "GPU-1eb2f5ea-1cb6-f9c0-dd7e-623b52618563",
+        "47535"
+      ],
+      [
+        "6",
+        "GPU-780a85bb-fa82-8b95-d13c-f974ec48477b",
+        "47517"
+      ],
+      [
+        "7",
+        "GPU-1376d956-093f-18f2-7bed-cdb5f616ad61",
+        "16931"
+      ]
+    ],
+    "compute_processes": "2509666, GPU-ea009b3e-2d3e-9919-80ab-32f9d9c9643f, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n2509666, GPU-1eb2f5ea-1cb6-f9c0-dd7e-623b52618563, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n2509666, GPU-780a85bb-fa82-8b95-d13c-f974ec48477b, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n2518292, GPU-1376d956-093f-18f2-7bed-cdb5f616ad61, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n"
+  },
+  "phases": [
+    "smoke",
+    "train"
+  ],
+  "development_or_final_started": false
+}

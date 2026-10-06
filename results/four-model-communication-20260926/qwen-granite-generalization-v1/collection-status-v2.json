@@ -1,0 +1,48 @@
+{
+  "checkpoint_files_statted": 3,
+  "collector_sha256": "71326473b9216380500aa6d0862a27078a97eeb96b020111fcb4415f28c22932",
+  "contains_tensors": false,
+  "external_gpu_owners_after": [],
+  "historical_checkpoint_files_rehashed": 0,
+  "lifecycle": {
+    "child_reaped": true,
+    "finished_unix": 1791014501.717359,
+    "monitor_pid": 489284,
+    "pid": 489285,
+    "returncode": 0,
+    "signals_received": [],
+    "signals_sent": [],
+    "started_unix": 1791014185.4018178,
+    "timed_out": false
+  },
+  "metadata_files_retrieved": 33,
+  "new_tensor_bytes_rehashed": 8569271104,
+  "new_tensor_files_rehashed": 128,
+  "original_lock_released": true,
+  "physical_closure": {
+    "bytes": 44325,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-generalization-v1/physical-closure-v1.json",
+    "sha256": "408881e4c8f09e07b97b95ddc7db69dd0028a848301f4392aef1d4b96391cbe4"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "result": {
+    "bytes": 12252,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-generalization-v1/retrieved-evaluation-v1/run-v1/result.json",
+    "sha256": "23860edaf4ab6ff399e5f35759d1e8e29b3afdc774e07cbc6f93d3b1f811ec00"
+  },
+  "route_qualified": false,
+  "schema": "qwen-granite-generalization-collection-status/v2",
+  "seeded_untrained_adapter_frozen": true,
+  "source_model_unchanged": true,
+  "source_strict_zero_cleanup": true,
+  "strict_zero_cleanup": true,
+  "task_pids_absent": [
+    489284,
+    489285
+  ],
+  "unix": 1791014568.107436,
+  "verdict": "COLLECTED_VALID_PHYSICAL_CLOSURE",
+  "winner_selected": false
+}

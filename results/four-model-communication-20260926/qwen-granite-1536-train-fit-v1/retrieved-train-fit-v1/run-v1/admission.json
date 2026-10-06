@@ -1,0 +1,16 @@
+{
+  "free_disk_bytes": 2493550534656,
+  "gpu": {
+    "free_bytes": 80333504512,
+    "total_bytes": 102625181696,
+    "uuid": "GPU-6921986c-762e-7cca-b03f-abc354e13109"
+  },
+  "host_memory": {
+    "available_bytes": 515327197184,
+    "process_rss_bytes": 494403584
+  },
+  "own_bytes": 0,
+  "processes": [],
+  "schema": "qwen-granite-1536-train-fit-admission/v1",
+  "unix": 1791030932.1048129
+}

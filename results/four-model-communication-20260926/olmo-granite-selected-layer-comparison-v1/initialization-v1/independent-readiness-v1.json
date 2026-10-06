@@ -1,0 +1,15 @@
+{
+  "approved": true,
+  "archive_sha256": "5b85db7b8c50efcff802ab46da9d69379032d8a67387a5585323b78307b9bb1e",
+  "config_sha256": "38bc472478adf92612c3e02b29ce672b271c2b38440ba789b8332a686d18fba7",
+  "driver_sha256": "89ebfb8414b8582b2a73884d74ce03ec1fe3601f0dc7705cadfb2d8128585e8d",
+  "launcher_sha256": "4e4b2c5170d252fab5a5c2599cff47ea95b6093e770a91ff0e80d82dd928438c",
+  "manifest_sha256": "a3c30ab59ffd67d3b20143daad43606fc8028abf063db83624be7a89a94e8bf9",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "olmo-granite-selected-layer-initialization-independent-readiness/v1",
+  "verdict": "APPROVE_FROZEN_MAP_SPECIFIC_INITIALIZATION",
+  "winner_selected": false
+}

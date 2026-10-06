@@ -1,0 +1,53 @@
+{
+  "deployed": false,
+  "file_sha256": {
+    "CHECKPOINT-VALIDATION-READINESS-expanded-facts-v1.md": "233fce482957167729a9eb9136551cc8e0b1297d1e7443be42eff00ef65eb35b",
+    "EVALUATION-READINESS-expanded-facts-v1.md": "78243ce21445400b27474294f3cceadbd1a2be690c9bfe9ac07562cb788872a8",
+    "evaluate_expanded_facts_v1.py": "15265716d09ebd225d52579ebb157ca3d19b5dabac425fca5ff4e6e598ce8a01",
+    "retrieve_expanded_facts_training_v1.py": "8942c4065d21c164b28e16b5f17dde1ef18bedd9dcbe0b36391cb3a2a6341e8d",
+    "test_evaluate_expanded_facts_v1.py": "ccf90491eee840c97fd5252ffbad5b2255af9b54c4d744062c7a54766a9b9908",
+    "test_retrieve_expanded_facts_training_v1.py": "14a3e77b7c010cc5cf780662472c7b38cc78662af7c7156f6911c91442a8198f"
+  },
+  "final_data_accessed": false,
+  "gpu_evaluation_run": false,
+  "private_checkpoint_or_input_transfer": false,
+  "recorded_at_utc": "2026-10-06T04:14:28.336913+00:00",
+  "remaining": [
+    "Observe existing original-host preparation/audit/smoke/training; do not duplicate.",
+    "Retrieve and validate completed metadata, bind actual terminal hashes.",
+    "Review and freeze separate evaluation supervisor and operations under the same campaign lock.",
+    "Run fixed development once, then original-host CPU proofs and independent local 79-gate audit.",
+    "Final admission stays closed until independently accepted development."
+  ],
+  "schema_version": "scale72-expanded-facts-downstream-local-review/v1",
+  "scope": "local draft admission and aggregate retrieval; no expanded training completion or scientific outcome claim",
+  "unresolved_evaluation_pins": [
+    "checkpoint:step-00000.pt",
+    "checkpoint:step-00128.pt",
+    "checkpoint:step-00256.pt",
+    "checkpoint:step-00384.pt",
+    "checkpoint:step-00512.pt",
+    "expanded-facts-v1-audit-exit.json",
+    "expanded-facts-v1-prepare-exit.json",
+    "expanded-facts-v1-registry-exit.json",
+    "expanded-facts-v1-smoke-exit.json",
+    "expanded-facts-v1-supervisor.json",
+    "expanded-facts-v1-train-exit.json",
+    "expanded-facts-v1/prepare/DONE.json",
+    "expanded-facts-v1/prepare/independent-audit.json",
+    "expanded-facts-v1/smoke/DONE.json",
+    "training-identity-registry-v1/DONE.json",
+    "training_config",
+    "training_done"
+  ],
+  "verification": {
+    "evaluator_tests": 61,
+    "frozen_nine_file_training_source_still_matches_manifest": true,
+    "independent_schema_review": "No blocking incompatibility found",
+    "pyright_errors": 0,
+    "pyright_warnings": 0,
+    "pytest_passed": 93,
+    "retriever_tests": 32,
+    "ruff": "All checks passed"
+  }
+}

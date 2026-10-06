@@ -1,0 +1,31 @@
+{
+  "files": {
+    "length-adaptation-v2-preparation-audit-exit.json": {
+      "bytes": 87,
+      "sha256": "793ccd41e2006b376eafc357f8c5218fe819b19bf07f57ac6a56cfc5c89be352"
+    },
+    "length-adaptation-v2-prepare-exit.json": {
+      "bytes": 220,
+      "sha256": "d0c7ad73d704e7d613323c1af22056cf1c0eda0433019074230489a617a2955a"
+    },
+    "length-adaptation-v2/config.json": {
+      "bytes": 2045,
+      "sha256": "6ff89fadd94c0de4a1a045342803f65372f42b2d06bdc0d6df361b6e05802257"
+    },
+    "length-adaptation-v2/prepare/DONE.json": {
+      "bytes": 1296,
+      "sha256": "fd7cdcbb6870354200a6c1864e52e860475c1a8e19e46e1f1c575e47033b8315"
+    },
+    "length-adaptation-v2/prepare/independent-audit.json": {
+      "bytes": 4195,
+      "sha256": "fd5d22cd05ce0f6cc29c82e2d1d25de713aa2b1bf7a8a0dc32fc12c44c8ba3f6"
+    },
+    "prepare-length-adaptation-v2-supervisor.json": {
+      "bytes": 1469,
+      "sha256": "bdeb93f9c84fde3dd87b6587dd0ef0d282f944966d3cd57c4f38ab399830a6da"
+    }
+  },
+  "frozen_dataset_or_schedule_text_transferred": false,
+  "tensor_payloads_transferred": false,
+  "time": 1791179126.176021
+}

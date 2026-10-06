@@ -1,0 +1,15 @@
+{
+  "command": [
+    "/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python",
+    "-u",
+    "/home/ubuntu/cross-family-scale72-20261003/reproducibility-diagnostic-src-v1/diagnose_two_pass_repro_v1.py",
+    "--root",
+    "/home/ubuntu/cross-family-scale72-20261003",
+    "--output",
+    "/home/ubuntu/cross-family-scale72-20261003/reproducibility-diagnostic-v1/result.json"
+  ],
+  "cpu_only": true,
+  "exit_code": 0,
+  "finished": 1791103277.5981545,
+  "started": 1791103241.0853133
+}

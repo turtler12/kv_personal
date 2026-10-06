@@ -1,0 +1,12 @@
+{
+  "changed_tensors": 9,
+  "endpoint_manifest_sha256": "0678c3222d61e75237e369df6ab9a8a3b4fc4f73f09e3568ab2843342ea4bf0d",
+  "initialized_manifest_sha256": "6e6e73287ace2d6c0363513d933296ccd236d862efa70608298a98f9bdbb993a",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "olmo-granite-route-training-endpoint-change-proof/v1",
+  "tensor_count": 13,
+  "winner_selected": false
+}

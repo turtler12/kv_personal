@@ -1,0 +1,64 @@
+{
+  "pid": 2343431,
+  "time": 1791055612.8435957,
+  "status": "complete",
+  "purpose": "development-only diagnosis; no final or fair timing claim",
+  "script_sha256": "752dcf920abe1b57b1faffb332812ee641a1b22134fbd9d4654bf1572194a82d",
+  "source_manifest_sha256": "56d292f005b91eee1df18e64633368fe6caf26e199726a87d8ff13d33cbcda33",
+  "admission": {
+    "gpus": [
+      [
+        "0",
+        "GPU-f8302f61-3a57-df07-2e7b-f7b6b28a89d7",
+        "81080"
+      ],
+      [
+        "1",
+        "GPU-01546b89-6962-883d-f7ba-1f9cf415857f",
+        "81080"
+      ],
+      [
+        "2",
+        "GPU-b4b39a16-29bd-a4b2-319f-2972dbf09d01",
+        "81080"
+      ],
+      [
+        "3",
+        "GPU-6256d5d8-157e-8e41-85e2-8b2ff6dcd06b",
+        "81080"
+      ],
+      [
+        "4",
+        "GPU-ea009b3e-2d3e-9919-80ab-32f9d9c9643f",
+        "81080"
+      ],
+      [
+        "5",
+        "GPU-1eb2f5ea-1cb6-f9c0-dd7e-623b52618563",
+        "81080"
+      ],
+      [
+        "6",
+        "GPU-780a85bb-fa82-8b95-d13c-f974ec48477b",
+        "81080"
+      ],
+      [
+        "7",
+        "GPU-1376d956-093f-18f2-7bed-cdb5f616ad61",
+        "81080"
+      ]
+    ],
+    "gpu_processes": ""
+  },
+  "worker_pid": 2343436,
+  "command": [
+    "/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python",
+    "-u",
+    "/home/ubuntu/cross-family-scale72-20261003/diagnostics-v2/diagnose_v7_precision_v1.py",
+    "--root",
+    "/home/ubuntu/cross-family-scale72-20261003",
+    "--output",
+    "/home/ubuntu/cross-family-scale72-20261003/precision-diagnostic-v2"
+  ],
+  "exit_code": 0
+}

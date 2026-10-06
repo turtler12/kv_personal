@@ -1,0 +1,19 @@
+{
+  "epochs": 16,
+  "fit_cases": 4,
+  "objective": "pure_kl",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schedule_sha256": "5278fd84535ff0475ea846566c11b609df4e664c5313c48c8a1f34d61fb126e2",
+  "schema": "qwen-granite-adapter-fit-training-summary/v1",
+  "training_seconds": 56.69949814863503,
+  "updates": 64,
+  "updates_file": {
+    "bytes": 372021,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-adapter-fit-map-retry-v1/attempt-v1/run-v1/training/updates.jsonl",
+    "sha256": "2d89469754bc3fb419f142f70c0a1d71386ff0654b33170253fe224149707768"
+  },
+  "winner_selected": false
+}

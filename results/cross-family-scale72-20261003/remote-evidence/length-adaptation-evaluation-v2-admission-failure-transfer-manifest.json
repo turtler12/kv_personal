@@ -1,0 +1,31 @@
+{
+  "timestamp": 1791189121.3015,
+  "files": [
+    {
+      "path": "length-adaptation-evaluation-v2-development-launch.json",
+      "bytes": 1499,
+      "sha256": "5e9d688e1209aee86e86274113fe6afa60bee2fc5b8343085f7be0209b9111b5",
+      "previous_local_receipt_semantically_equal": true,
+      "previous_local_receipt_sha256": "032764f8c391b0cc4119e37ceaa9f4fd7e9a28f312b49ce9a720c17fd41f0609"
+    },
+    {
+      "path": "length-adaptation-evaluation-v2-development-supervisor.log",
+      "bytes": 741,
+      "sha256": "2146ea87c22fd28ed9fc21e69ec746472aa0ce36aa5f6b944777d1c61664d232"
+    },
+    {
+      "path": "length-adaptation-evaluation-src-v2/deployment-manifest.json",
+      "bytes": 300,
+      "sha256": "477c9e86305af19f618b41a1121e7f14649602acc1da282ab3d0f478eade5173"
+    }
+  ],
+  "absent": [
+    "length-adaptation-evaluation-v2",
+    "length-adaptation-evaluation-v2-development-supervisor.json",
+    "length-adaptation-evaluation-v2-development.log",
+    "length-adaptation-evaluation-v2-development-exit.json",
+    "length-adaptation-evaluation-v2-final.log",
+    "length-adaptation-evaluation-v2-final-supervisor.json"
+  ],
+  "pid2536292_exists": false
+}

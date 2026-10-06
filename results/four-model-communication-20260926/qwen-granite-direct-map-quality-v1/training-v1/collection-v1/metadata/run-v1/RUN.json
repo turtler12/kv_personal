@@ -1,0 +1,8 @@
+{
+  "arm": "direct_primary_monotone",
+  "config_sha256": "b6fa3ad061eb326f506a4ad391c65d3a8d37d8228bc686a3ca85c2db00cc9d95",
+  "pid": 569505,
+  "schema": "qwen-granite-direct-map-quality-training-run/v1",
+  "started_unix": 1791254799.0055654,
+  "worker_id": "gh200"
+}

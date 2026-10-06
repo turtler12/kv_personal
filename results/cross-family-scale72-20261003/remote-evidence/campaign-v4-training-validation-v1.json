@@ -1,0 +1,52 @@
+{
+  "all_training_metrics_finite": true,
+  "artifact_sha256": {
+    "capture_manifest": "09881f6afbc32c3b7b774ccf5948c115b3ae23ecbc638291dd91c92af5b37f5f",
+    "config": "2a489fab38bfe312fa7d1a137a2f967f12862fc0e211f48fd0cd0c757d87f399",
+    "coverage": "66c3588e17f4491fbe07c6c8511b8b3feb1fa3d3063649209c063104dc68a0bc",
+    "events": "6f0d4b76ae2a28095ab2efa5aa0e74b85513472fe998d6a34159ed282eba6388",
+    "iteration": "80fdc5d05f2b7eb8f0eebbdb494d03950191c8c814e9a94de9c5793fa94dd251",
+    "models": "e3a42d4be8f1cd4f53eb6558de462c092418355b1c905218407dcb5cb1ac604b",
+    "placement": "efd8857806c59e3253c231e619788439afc8a2b0927330dd25dd2c4a2674945a",
+    "smoke_done": "a909f8a6e1cecc000b00109fca5021d974ec94a7945ccd74980e0fc13fc13197",
+    "smoke_exit": "97e929214bd6a601ec101245785d431435cf980bdb2ad1322f85259888d70094",
+    "supervisor": "da2b836765a3d604b97de3692e77c66209e8c177005f387fe6c85a71565914bd",
+    "train_done": "e60b30ed87f1cef2d121fcf55a747e5e86c299d9be1e979a8e4250f22b179bca",
+    "train_exit": "25936ea8a61984cdada06c90cf226f76fd8275b1292ecdbef752087e9d728f26"
+  },
+  "campaign": "campaign-v4",
+  "capture_manifest_entries": 512,
+  "capture_manifest_total_bytes": 113375058432,
+  "capture_payloads_retrieved": false,
+  "checkpoint_manifest_entries": 5,
+  "checkpoint_steps": [
+    0,
+    128,
+    256,
+    384,
+    512
+  ],
+  "coverage_cases": 512,
+  "fresh_completed_stages": [
+    "smoke",
+    "train"
+  ],
+  "limitations": [
+    "Checkpoint and capture tensor payloads were intentionally not retrieved; this validates their recorded SHA-256 manifests and metadata only.",
+    "Development and final evaluation evidence was not assessed by this training-stage audit."
+  ],
+  "next_supervisor_stage": "development",
+  "questions_per_update": 8,
+  "schema_version": "independent-scale72-training-validation/v1",
+  "smoke_binding_verified": true,
+  "source_version": "src-v3",
+  "supervised_tokens_per_update": 16,
+  "training_bases": 128,
+  "training_cases": 512,
+  "training_event_steps": [
+    1,
+    512
+  ],
+  "training_updates": 512,
+  "validation_passed": true
+}

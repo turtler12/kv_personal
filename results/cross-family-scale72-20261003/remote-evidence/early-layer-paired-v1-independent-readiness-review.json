@@ -1,0 +1,151 @@
+{
+  "GPU_jobs_launched_by_reviewer": false,
+  "blocking_findings": [],
+  "campaign": "early-layer-paired-v1",
+  "control_semantics": {
+    "early20": "Native active-context K/V at layers0\u201319 plus mapped active-context K/V at layers20\u201379.",
+    "early20_only": "Native active-context K/V at layers0\u201319; literal zero target K and V at layers20\u201379.",
+    "early20_source_zero": "Native active-context K/V at layers0\u201319; upper mapped cache comes from literal zero source features through the frozen mapper and builder, with source_zero=True passed to both. Mapper biases and the native context path remain present.",
+    "full_native_prefill": true,
+    "mapped": "Frozen sparse folded-BF16 chunk8 mapped active-context K/V at all80 layers.",
+    "native": "Native active-context K/V at all80 layers.",
+    "native_original_mapped_swapped": "Original-context native K/V at layers0\u201319 plus swapped-source mapped K/V at layers20\u201379, scored against both original and swapped answers.",
+    "partial_native_prefill": false,
+    "serving_speed_claim_permitted": false
+  },
+  "created_at_utc": "2026-10-06T02:57:58.378173+00:00",
+  "decision": "ready_for_once_only_original_host_admission",
+  "geometry_and_output_checks": {
+    "actual_terminal_eos_id_recorded": true,
+    "all80_KV_shape_dtype_device_finiteness_checked": true,
+    "baseline_drift_saved_before_refusal": true,
+    "cases": 256,
+    "cases_per_length": 64,
+    "complete_unique_product_required": true,
+    "cross_context_geometry_mismatch_refused": true,
+    "first_logit_finiteness_and_both_answer_likelihoods_recorded": true,
+    "fresh_independent_clone_for_every_arm": true,
+    "lengths": [
+      1024,
+      2048,
+      4096,
+      8192
+    ],
+    "reference_repeat_and_native_split_parity_required": true,
+    "reference_saved_rows_checked": 3840,
+    "regular_arms": 5,
+    "regular_contexts": 2,
+    "requests": 2816,
+    "source_only_swap_requests_per_case": 1,
+    "unmixed_reference_anchors": 1024
+  },
+  "memory_lifetime_review": {
+    "mapped_prediction_scope_ends_after_cache_build": true,
+    "one_independent_decoding_cache_at_a_time": true,
+    "original_full_native_mapped_and_zero_source_caches_released_before_swapped_context": true,
+    "original_native_layers_retained_between_contexts": 20,
+    "peak_memory_measured": false,
+    "scope": "Static lifetime review. The early-only arm briefly holds a60-layer zero tuple while its clone is built; full-model8K peak allocation has not been measured.",
+    "source_capture_released_after_both_mapped_caches": true,
+    "temporary_early_only_upper_zero_tuple_present_during_clone": true
+  },
+  "operations_checks": {
+    "bytecode_disabled_across_all_deployer_dynamic_guard_and_admission_imports": true,
+    "canonical_audit_staged_exclusively_or_verified_unchanged": true,
+    "complete_error_or_failure_receipts_rejected": true,
+    "completed_retrieval_allowlist_artifacts": 9,
+    "duplicate_or_failed_attempt_reuse_refused": true,
+    "empty_GPUs_0_3_rechecked_after_supervisor_lock": true,
+    "exact5file_metadata_source_bundle": true,
+    "exclusive_client_remote_attempt_reservations": true,
+    "final_artifact_firewall": true,
+    "fixed_host": "ubuntu@209.20.157.40",
+    "inherited_lock_fd_verified_and_held_for_worker_lifetime": true,
+    "machine_id_hashes_raw_bytes_including_newline": true,
+    "minimum_free_mib_per_selected_GPU": 74000,
+    "other_GPU_jobs_untouched": true,
+    "partial_progress_exposes_hashes_counts_and_safe_status_only": true,
+    "private_dataset_checkpoint_or_training_array_transfer": false,
+    "retrieval_kind_development_compatible_with_install_bundle": true,
+    "shared_nonblocking_campaign_lock": true
+  },
+  "postrun_requirements": [
+    "Complete all2816rows and1024unmixed reference anchors without drift.",
+    "Independently verify exact pairing, correctness, decoding/observed EOS and controls before drawing conclusions.",
+    "Preserve partial evidence and terminal failure on baseline drift, geometry errors, nonfinite outputs or runtime failure."
+  ],
+  "prior_error_count_reconciliation": {
+    "both_neighbors_same_returned_color": 2,
+    "either_neighbor_color": 6,
+    "following_record_color": 3,
+    "non_neighbor_color": 2,
+    "note": "Five preceding-color errors and six either-neighbor errors are consistent; no wrapped predecessor convention.",
+    "preceding_record_color": 5,
+    "sparse_errors": 8
+  },
+  "remote_actions_performed_by_reviewer": false,
+  "resolved_findings": [
+    {
+      "finding": "Inspector omitted required transfer kind.",
+      "resolution": "kind=development plus collect-to-install regression."
+    },
+    {
+      "finding": "Supervisor and completed collector lacked full explicit final-artifact refusal.",
+      "resolution": "Admission/retrieval guards added; error-bearing complete receipts refused."
+    },
+    {
+      "finding": "Canonical rejection audit may be absent on the original host.",
+      "resolution": "Only exact reviewed aggregate audit staged by exclusive creation under lock; existing differing bytes refused."
+    },
+    {
+      "finding": "Root identified bytecode suppression ending before downstream dynamic imports.",
+      "resolution": "No-bytecode scope now encloses supervisor/evaluation/evaluator/training guards and GPU admission, with callback assertions in tests."
+    }
+  ],
+  "reviewed_file_sha256": {
+    "deploy_early_layer_paired_v1.py": "cf1e61bcccb102679270496587105300fbe99fca2ce4af31b80c6f77e3e10f57",
+    "dev-next-iteration-analysis-v14.md": "d37b92f8bff988fa1451528881d5a8e766dc76d802c6a7e70084df36def5f255",
+    "diagnostic_early_layer_paired_v1.py": "ded11f2cbb4bf9cd1e184c4f29addc1f54aee1992afcc579c62e5d99c038b588",
+    "early-layer-paired-policy-v1.json": "8a480c0423e3a7f244f47a9cbb08f36fa9a15f5c7ca6285801198d772c1a62d0",
+    "inspect_early_layer_paired_v1.py": "6a9f16dc7b072a015be149223e3169437f573d51d0cef8b129e79ce1e03f1065",
+    "remote-evidence/hardest-record-color-evaluation-v1/independent-development-validation.json": "47626d45e6eabca058f2c4ceeb00d4b234bd7cb6bb462483ed1bee6b0bd4c9da",
+    "supervise_early_layer_paired_v1.py": "0a81d0f7eb9c54026ebc1d1314ad7babefb4cca1653f51a1b0165cd0a5fff314",
+    "test_diagnostic_early_layer_paired_v1.py": "8d3eadafcc56425a677021b61424667fe200d3f4d4fcf77ae575aec554d3b8d0",
+    "test_early_layer_paired_operations_v1.py": "9d6d74e35be3b8c579c6664809a913cc4cdda34c754314b8116fbf7356718c08"
+  },
+  "schema_version": "independent-scale72-early-layer-paired-readiness-review/v1",
+  "scientific_scope": "Prospective full-native-prefill hybrid dependency diagnostic on adaptive synthetic development cases; not an accepted pure-transfer candidate or serving-speed experiment.",
+  "source_manifest": {
+    "files": {
+      "dev-next-iteration-analysis-v14.md": "d37b92f8bff988fa1451528881d5a8e766dc76d802c6a7e70084df36def5f255",
+      "diagnostic_early_layer_paired_v1.py": "ded11f2cbb4bf9cd1e184c4f29addc1f54aee1992afcc579c62e5d99c038b588",
+      "independent-development-validation.json": "47626d45e6eabca058f2c4ceeb00d4b234bd7cb6bb462483ed1bee6b0bd4c9da",
+      "policy.json": "8a480c0423e3a7f244f47a9cbb08f36fa9a15f5c7ca6285801198d772c1a62d0",
+      "supervise_early_layer_paired_v1.py": "0a81d0f7eb9c54026ebc1d1314ad7babefb4cca1653f51a1b0165cd0a5fff314"
+    },
+    "version": "early-layer-paired-src-v1"
+  },
+  "source_manifest_sha256": "4544867dbd4a48e381c89ceb6c9ed2521f90e373daa6b7a81ea61b828e957b42",
+  "source_version": "early-layer-paired-src-v1",
+  "sources_or_existing_evidence_modified_by_reviewer": false,
+  "validation_evidence": {
+    "final_owner_reported_tests": {
+      "combined": 55,
+      "diff_check": "passed",
+      "engine": 37,
+      "operations": 18,
+      "py_compile": "passed",
+      "pyright": "passed",
+      "ruff": "passed"
+    },
+    "full_model_or_GPU_integration_performed": false,
+    "independent_reviewer_combined_test_run": {
+      "passed": 54,
+      "scope": "Before final manifest-pin substitutions and final resolved-bundle regression."
+    },
+    "reviewer_final_bundle_all5hashes_verified": true,
+    "reviewer_final_generated_scripts_compile": true,
+    "reviewer_final_hashes_recomputed": true,
+    "root_final_integrated_check_pending": true
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "amendment": {
+    "bytes": 5056,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/training-v1/runtime-serialization-amendment-v1.json",
+    "sha256": "bb47cdf9437628cac05494b3a37c96d9112fd3b4a8dc48d365bc6b75732bce26"
+  },
+  "approved": true,
+  "control_endpoint_maximum": 311836992,
+  "evaluation_inner_timeout_seconds": 1680,
+  "evaluation_outer_timeout_seconds": 1800,
+  "inner_timeout_seconds": 3480,
+  "markdown": {
+    "bytes": 4808,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/training-v1/RUNTIME-SERIALIZATION-AMENDMENT.md",
+    "sha256": "66bf013b63e2e77f4e27d65c872e75f8a968aaa729639575723e8d9af4f935d5"
+  },
+  "observed_utc": "2026-10-05T21:18:34.215866+00:00",
+  "outer_timeout_seconds": 3600,
+  "pair_endpoint_maximum": 623673984,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "recorded_by": "/root",
+  "reviewed_by": "/root/local_probe_review",
+  "route_qualified": false,
+  "schema": "qwen-granite-cache-supervision-runtime-serialization-independent-review/v1",
+  "scope": "Prospective fixed bounds only; independently reviewed seven evidence bindings, accepted physical execution provenance, serialization source pins, arithmetic and unchanged resource caps. No launch or quality certification.",
+  "treatment_endpoint_maximum": 311836992,
+  "verdict": "APPROVE_FIXED_CACHE_SUPERVISION_RUNTIME_AND_SERIALIZATION_BOUNDS",
+  "winner_selected": false
+}

@@ -1,4 +1,11 @@
-# Current status: v2 FRESH FINAL RUNNING; development independently validated
+# Current status: COMPLETE; results independently validated; follow-up PAUSED
+
+Authoritative closeout: comparison-v2 completed successfully at
+2026-10-03 02:09:51 UTC, exit 0. Final artifacts and research figures are local;
+see RESULTS.md. Validation passed, but the frozen quality acceptance failed at
+2K and 4K. This is a valid negative quality result, not a runtime failure to
+repair. Do not rerun, retrain, or tune on these final outcomes. Earlier entries
+below are historical. No further GPU experiment is queued.
 
 User authorized larger cross-model KV-transfer GPU scaling experiments on
 2026-10-02. Start with Llama3.1-8B → Qwen3-32B, extending the successful14B
@@ -182,3 +189,49 @@ worker441787 remainactive, noDONE/noFAILED. GPUcompute PIDs exactly441787
 andprotected68068. No finaloutcomes inspected, nointerventionornewjob.
 Completeddevelopmentalreadyvalidated; awaitDONEbeforeretrievingfinalrows.
 Follow-upremainsACTIVE, no usernotificationforunchangedhealthyprogress.
+
+## Final completion and delivery (2026-10-03)
+
+Retrieved all final JSON/JSONL metadata and raw rows; 14 remote file sizes and
+SHA256 hashes match their local copies. The private checkpoint stayed on its
+original host. DONE and exit 0 are recorded; no v2 FAILED artifact exists.
+The failed v1 source/output and successful immutable v2 source/output remain
+preserved. No checkpoint, precision, placement, or frozen evaluation change.
+
+Independent audit passed 3,840 final rows and 576 development rows, including
+complete pairing/order, exact tokens/EOS, controls, hashes, exclusions, placement,
+and raw-summary reconciliation. A separate raw-row calculation reproduced the
+quality and paired latency results. Evidence: independent-final-validation.json,
+independent-secondary-check.json, and remote-evidence/remote-final-receipt.json.
+Final raw-row SHA256:
+1eb4c7efe2ceab6ba49cc67a8e13c0a71ff82620c4f41a2c0025020d5f9fc13c.
+
+Native quality is 64/64 at every length. Dense and sparse quality is 64/64,
+59/64, 60/64, and 61/64 at 1K/2K/4K/8K respectively. Dense/sparse generated
+tokens and EOS match in all 768 paired trials. All six control gates pass;
+the allowed five-percentage-point sparse/native quality gap fails at 2K and 4K.
+Overall transfer quality is 244/256, but overall aggregation does not override
+the failed per-length quality criterion.
+
+Median native/dense/sparse first-logit latency in ms:
+- 1K: 146.90 / 129.45 / 127.29; paired sparse/native savings 13.34%.
+- 2K: 278.37 / 177.91 / 167.82; paired sparse/native savings 39.72%.
+- 4K: 550.81 / 299.78 / 257.52; paired sparse/native savings 53.26%.
+- 8K: 1216.53 / 633.06 / 471.05; paired sparse/native savings 61.26%.
+
+Fresh source prefill and cold metadata are counted. Quality and timing use the
+same frozen step-512 checkpoint/configuration. These are synthetic box-color
+recall results; training was through 1K and 2K–8K is length extrapolation.
+They do not establish general-language quality or generation throughput.
+
+RESULTS.md and both sparse-alignment-quality and sparse-alignment-results
+PNG/PDF figures were generated from the independently audited metrics and
+visually checked. Final process inspection confirms supervisor 441782 and
+worker 441787 exited; only protected service 68068 uses either GPU, with its
+40,636/18,472 MiB allocation preserved. No other job was stopped.
+
+The existing finish-llama-to-qwen-scaling-runs heartbeat was updated through the
+app tool to PAUSED, preserving its prompt, name, schedule and target task.
+Deliver the local results and graphs in this task. Any still larger pair needs
+a new concrete selection; no additional pair was launched from the unanswered
+optional preference question.

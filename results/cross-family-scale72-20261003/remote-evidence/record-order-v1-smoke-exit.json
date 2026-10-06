@@ -1,0 +1,8 @@
+{
+  "done_sha256": "7c71157fa680ee4753afbc4a8e7419cfc17ab506c770153484181b965a7724be",
+  "exit_code": 0,
+  "finished": 1791234676.3631136,
+  "stage": "smoke",
+  "started": 1791234549.145001,
+  "worker_pid": 2616285
+}

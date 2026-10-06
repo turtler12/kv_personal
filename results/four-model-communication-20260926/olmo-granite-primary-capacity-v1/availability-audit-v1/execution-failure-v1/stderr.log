@@ -1,0 +1,22 @@
+Traceback (most recent call last):
+  File "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/availability-audit-v1/prepare_availability.py", line 732, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/availability-audit-v1/prepare_availability.py", line 727, in main
+    run()
+  File "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/availability-audit-v1/prepare_availability.py", line 691, in run
+    dependency_before = snapshot_runtime_dependencies(raws["h_dependencies"])
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/availability-audit-v1/prepare_availability.py", line 528, in snapshot_runtime_dependencies
+    **snapshot_dependency_path(
+      ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/availability-audit-v1/prepare_availability.py", line 476, in snapshot_dependency_path
+    lexical = path.lstat()
+              ^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.11/lib/python3.11/pathlib.py", line 1163, in lstat
+    return self.stat(follow_symlinks=False)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.11/lib/python3.11/pathlib.py", line 1013, in stat
+    return os.stat(self, follow_symlinks=follow_symlinks)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/private/tmp/native-roster-tokenizers/granite/added_tokens.json'

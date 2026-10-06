@@ -1,0 +1,13 @@
+{
+  "command": [
+    "/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python",
+    "-u",
+    "/home/ubuntu/cross-family-scale72-20261003/neighbor-margin-src-v1/supervise_neighbor_margin_v1.py",
+    "--phase",
+    "prepare"
+  ],
+  "pid": 2560508,
+  "started": 1791197234.5217254,
+  "source_manifest_sha256": "7a0ac78ae0c8d2fda5c2007892e32f47cd52de58ef9262d0cdeabe2d104a0f31",
+  "cpu_only": true
+}

@@ -1,0 +1,46 @@
+{
+  "approved": true,
+  "files": {
+    "build_bundle.py": {
+      "bytes": 9568,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/training-resource-contract-v1/build_bundle.py",
+      "sha256": "d4139b40c35d307fca0c43be337c36c32a4457f832e6b169b0e115affd19a618"
+    },
+    "collect_training.py": {
+      "bytes": 49535,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/training-resource-contract-v1/collect_training.py",
+      "sha256": "dc93e93724ad220971eee341a7ca369e0ed445fa6d811a5df22be27b4fa2db69"
+    },
+    "launch_training.py": {
+      "bytes": 12946,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/training-resource-contract-v1/launch_training.py",
+      "sha256": "e59e4859cbfaf1ac726471daa1f2e24d9a832077a46447758d24784e8682652e"
+    },
+    "operate.py": {
+      "bytes": 6379,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/training-resource-contract-v1/operate.py",
+      "sha256": "165ac567835f53be3bf9d8fff0fce9bad947560ee96e82e53117eedbdc23c9db"
+    },
+    "training_phase.py": {
+      "bytes": 50373,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/training-resource-contract-v1/training_phase.py",
+      "sha256": "b230b1ff110101a7ea82f9955d3714435dfe816d6a26cc341bc9ab9f8f82a0a4"
+    }
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reviewed_by": {
+    "independent_reviewer": "local_probe_review"
+  },
+  "route_qualified": false,
+  "schema": "olmo-granite-selected-layer-training-code-review/v1",
+  "scope": "additive resource-contract repair only; exact 3600/3480 prospective training timeouts, isolated output root, unchanged science/data/control contracts",
+  "validation": {
+    "pyright_errors": 0,
+    "pytest_passed": 38,
+    "ruff": "passed"
+  },
+  "verdict": "APPROVE_FIXED_SELECTED_LAYER_TRAINING_CODE",
+  "winner_selected": false
+}

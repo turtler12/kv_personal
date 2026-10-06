@@ -1,0 +1,32 @@
+{
+  "archive": {
+    "bytes": 314719,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/feasibility-v1/code-config-data-v1.tar.gz",
+    "sha256": "02c312315e0aa888890ff3a07030e289f48f8f8efdc9c55006448fafa24d82b1"
+  },
+  "code_review": {
+    "bytes": 3967,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/feasibility-v1/code-review-v1.json",
+    "sha256": "56e92868a8fe46e2d60cd9e8af03b24a9b995cb65ff25a022cb73f9693eb5095"
+  },
+  "config": {
+    "bytes": 11054,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/feasibility-v1/protocol-gh200-v1.json",
+    "sha256": "70c23ab1e78a60d0cf022b682c291a0f0cd4cc7fa2a35a01e587e6fcd341411c"
+  },
+  "files": 33,
+  "gpu_started": false,
+  "manifest": {
+    "bytes": 9510,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/feasibility-v1/upload-manifest-v1.json",
+    "sha256": "74ba2b37ad9bcbb11acb6735d4f1c985d7b7d7f3bac7774035d38ed60b56fd15"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-cache-supervision-feasibility-bundle-replay/v1",
+  "tensor_files_opened": 0,
+  "verdict": "PASS_EXACT_METADATA_BUNDLE_REPLAY",
+  "winner_selected": false
+}

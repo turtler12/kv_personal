@@ -1,0 +1,487 @@
+{
+  "schema": "onetriangle.sampling-smoke.no-context-singleton.v3",
+  "context": "Synthetic runtime check. The fixed category is mineral.",
+  "query": "Invent one short codename for the fixed category. Return only the codename.",
+  "model": "qwen3-32b",
+  "physical_gpu": 7,
+  "prefill": {
+    "id": "70928590-d5f9-45b4-b1bc-5c42f782a27e",
+    "model": "qwen3-32b",
+    "context_tokens": 14,
+    "cache_bytes": 3670016,
+    "prefill_ms": 66.00784789770842,
+    "forward_lengths": [
+      14
+    ],
+    "forward_audit": "model_forward_pre_hook",
+    "context_sha256": "ddf43c8f57306a51f0553f1cd64c8f3e99c0ef956d9e349af1565ff4dccf81fd",
+    "token_sha256": "4cb95f1cfbda42733de3d6d71c468984994e0aad2d661dea3581d9755ac0c801"
+  },
+  "decodes": {
+    "seed17_first": {
+      "id": "70928590-d5f9-45b4-b1bc-5c42f782a27e",
+      "model": "qwen3-32b",
+      "text": "Minerite",
+      "generated_tokens": 3,
+      "generation_token_ids": [
+        6217,
+        261,
+        632,
+        151645
+      ],
+      "decode_ms": 619.4110717624426,
+      "first_token_ms": 419.75558968260884,
+      "prepare_ms": 3.289544954895973,
+      "tokens_per_second": 6.457747015432888,
+      "finish_reason": "eos",
+      "query_tokens": 17,
+      "suffix_token_ids": [
+        271,
+        641,
+        684,
+        825,
+        2805,
+        20329,
+        1840,
+        369,
+        279,
+        8356,
+        5582,
+        13,
+        3411,
+        1172,
+        279,
+        20329,
+        1840,
+        13,
+        151645,
+        198,
+        151644,
+        77091,
+        198,
+        151667,
+        271,
+        151668,
+        271
+      ],
+      "suffix_token_sha256": "fccc37d7f43959991ba4d0fe82bf68c702aa739cce9430eca72a830634aa5db7",
+      "cache_tokens": 14,
+      "target_prefill_tokens": 0,
+      "target_forward_tokens": 30,
+      "target_forward_lengths": [
+        27,
+        1,
+        1,
+        1
+      ],
+      "forward_audit": "model_forward_pre_hook",
+      "approximate": false,
+      "thinking": false,
+      "sampling_policy": {
+        "mode": "sample",
+        "temperature": 0.6,
+        "top_p": 0.95,
+        "top_k": 20,
+        "seed": 17
+      }
+    },
+    "seed91_intervening": {
+      "id": "70928590-d5f9-45b4-b1bc-5c42f782a27e",
+      "model": "qwen3-32b",
+      "text": "Minerack",
+      "generated_tokens": 3,
+      "generation_token_ids": [
+        6217,
+        261,
+        473,
+        151645
+      ],
+      "decode_ms": 251.86510290950537,
+      "first_token_ms": 71.38947118073702,
+      "prepare_ms": 1.722864806652069,
+      "tokens_per_second": 15.881517343183475,
+      "finish_reason": "eos",
+      "query_tokens": 17,
+      "suffix_token_ids": [
+        271,
+        641,
+        684,
+        825,
+        2805,
+        20329,
+        1840,
+        369,
+        279,
+        8356,
+        5582,
+        13,
+        3411,
+        1172,
+        279,
+        20329,
+        1840,
+        13,
+        151645,
+        198,
+        151644,
+        77091,
+        198,
+        151667,
+        271,
+        151668,
+        271
+      ],
+      "suffix_token_sha256": "fccc37d7f43959991ba4d0fe82bf68c702aa739cce9430eca72a830634aa5db7",
+      "cache_tokens": 14,
+      "target_prefill_tokens": 0,
+      "target_forward_tokens": 30,
+      "target_forward_lengths": [
+        27,
+        1,
+        1,
+        1
+      ],
+      "forward_audit": "model_forward_pre_hook",
+      "approximate": false,
+      "thinking": false,
+      "sampling_policy": {
+        "mode": "sample",
+        "temperature": 0.6,
+        "top_p": 0.95,
+        "top_k": 20,
+        "seed": 91
+      }
+    },
+    "seed17_repeated": {
+      "id": "70928590-d5f9-45b4-b1bc-5c42f782a27e",
+      "model": "qwen3-32b",
+      "text": "Minerite",
+      "generated_tokens": 3,
+      "generation_token_ids": [
+        6217,
+        261,
+        632,
+        151645
+      ],
+      "decode_ms": 243.2547966018319,
+      "first_token_ms": 71.40177488327026,
+      "prepare_ms": 1.6505098901689053,
+      "tokens_per_second": 16.44366341744678,
+      "finish_reason": "eos",
+      "query_tokens": 17,
+      "suffix_token_ids": [
+        271,
+        641,
+        684,
+        825,
+        2805,
+        20329,
+        1840,
+        369,
+        279,
+        8356,
+        5582,
+        13,
+        3411,
+        1172,
+        279,
+        20329,
+        1840,
+        13,
+        151645,
+        198,
+        151644,
+        77091,
+        198,
+        151667,
+        271,
+        151668,
+        271
+      ],
+      "suffix_token_sha256": "fccc37d7f43959991ba4d0fe82bf68c702aa739cce9430eca72a830634aa5db7",
+      "cache_tokens": 14,
+      "target_prefill_tokens": 0,
+      "target_forward_tokens": 30,
+      "target_forward_lengths": [
+        27,
+        1,
+        1,
+        1
+      ],
+      "forward_audit": "model_forward_pre_hook",
+      "approximate": false,
+      "thinking": false,
+      "sampling_policy": {
+        "mode": "sample",
+        "temperature": 0.6,
+        "top_p": 0.95,
+        "top_k": 20,
+        "seed": 17
+      }
+    },
+    "greedy": {
+      "id": "70928590-d5f9-45b4-b1bc-5c42f782a27e",
+      "model": "qwen3-32b",
+      "text": "RockSolid",
+      "generated_tokens": 2,
+      "generation_token_ids": [
+        35052,
+        45941,
+        151645
+      ],
+      "decode_ms": 121.41042714938521,
+      "first_token_ms": 44.351456221193075,
+      "prepare_ms": 1.1755810119211674,
+      "tokens_per_second": 24.70957454345132,
+      "finish_reason": "eos",
+      "query_tokens": 17,
+      "suffix_token_ids": [
+        271,
+        641,
+        684,
+        825,
+        2805,
+        20329,
+        1840,
+        369,
+        279,
+        8356,
+        5582,
+        13,
+        3411,
+        1172,
+        279,
+        20329,
+        1840,
+        13,
+        151645,
+        198,
+        151644,
+        77091,
+        198,
+        151667,
+        271,
+        151668,
+        271
+      ],
+      "suffix_token_sha256": "fccc37d7f43959991ba4d0fe82bf68c702aa739cce9430eca72a830634aa5db7",
+      "cache_tokens": 14,
+      "target_prefill_tokens": 0,
+      "target_forward_tokens": 29,
+      "target_forward_lengths": [
+        27,
+        1,
+        1
+      ],
+      "forward_audit": "model_forward_pre_hook",
+      "approximate": false,
+      "thinking": false,
+      "sampling_policy": {
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_p": 1.0,
+        "top_k": 0,
+        "seed": null
+      }
+    },
+    "top_k_one": {
+      "id": "70928590-d5f9-45b4-b1bc-5c42f782a27e",
+      "model": "qwen3-32b",
+      "text": "RockSolid",
+      "generated_tokens": 2,
+      "generation_token_ids": [
+        35052,
+        45941,
+        151645
+      ],
+      "decode_ms": 118.62670909613371,
+      "first_token_ms": 44.162553269416094,
+      "prepare_ms": 1.0894271545112133,
+      "tokens_per_second": 25.289414355824665,
+      "finish_reason": "eos",
+      "query_tokens": 17,
+      "suffix_token_ids": [
+        271,
+        641,
+        684,
+        825,
+        2805,
+        20329,
+        1840,
+        369,
+        279,
+        8356,
+        5582,
+        13,
+        3411,
+        1172,
+        279,
+        20329,
+        1840,
+        13,
+        151645,
+        198,
+        151644,
+        77091,
+        198,
+        151667,
+        271,
+        151668,
+        271
+      ],
+      "suffix_token_sha256": "fccc37d7f43959991ba4d0fe82bf68c702aa739cce9430eca72a830634aa5db7",
+      "cache_tokens": 14,
+      "target_prefill_tokens": 0,
+      "target_forward_tokens": 29,
+      "target_forward_lengths": [
+        27,
+        1,
+        1
+      ],
+      "forward_audit": "model_forward_pre_hook",
+      "approximate": false,
+      "thinking": false,
+      "sampling_policy": {
+        "mode": "sample",
+        "temperature": 0.6,
+        "top_p": 0.95,
+        "top_k": 1,
+        "seed": 123
+      }
+    }
+  },
+  "observed_generation_token_ids": {
+    "seed17_first": [
+      6217,
+      261,
+      632,
+      151645
+    ],
+    "seed91_intervening": [
+      6217,
+      261,
+      473,
+      151645
+    ],
+    "seed17_repeated": [
+      6217,
+      261,
+      632,
+      151645
+    ],
+    "greedy": [
+      35052,
+      45941,
+      151645
+    ],
+    "top_k_one": [
+      35052,
+      45941,
+      151645
+    ]
+  },
+  "sharded_reference_generation_token_ids": {
+    "seed17_first": [
+      6217,
+      261,
+      632,
+      151645
+    ],
+    "seed91_intervening": [
+      6217,
+      261,
+      473,
+      151645
+    ],
+    "seed17_repeated": [
+      6217,
+      261,
+      632,
+      151645
+    ],
+    "greedy": [
+      35052,
+      45941,
+      151645
+    ],
+    "top_k_one": [
+      35052,
+      45941,
+      151645
+    ]
+  },
+  "comparisons": {
+    "same_seed_after_intervening_equal": true,
+    "different_seed_differs": true,
+    "top_k_one_equals_greedy": true,
+    "singleton_equals_sharded_all_arms": true,
+    "singleton_equals_sharded_by_arm": {
+      "seed17_first": true,
+      "seed91_intervening": true,
+      "seed17_repeated": true,
+      "greedy": true,
+      "top_k_one": true
+    }
+  },
+  "health_before": {
+    "status": "ready",
+    "ready": true,
+    "error": null,
+    "loaded_models": [
+      "qwen3-32b",
+      "qwen3-8b"
+    ],
+    "sessions": 0,
+    "cache_bytes": 0,
+    "loaded_mappers": [],
+    "telemetry": {
+      "qwen3-8b": {
+        "prefill_tokens": 0,
+        "transfer_native_tokens": 0,
+        "transfer_refresh_tokens": 0,
+        "decode_forward_tokens": 0
+      },
+      "qwen3-32b": {
+        "prefill_tokens": 14,
+        "transfer_native_tokens": 0,
+        "transfer_refresh_tokens": 0,
+        "decode_forward_tokens": 0
+      }
+    }
+  },
+  "health_after": {
+    "status": "ready",
+    "ready": true,
+    "error": null,
+    "loaded_models": [
+      "qwen3-32b",
+      "qwen3-8b"
+    ],
+    "sessions": 0,
+    "cache_bytes": 0,
+    "loaded_mappers": [],
+    "telemetry": {
+      "qwen3-8b": {
+        "prefill_tokens": 0,
+        "transfer_native_tokens": 0,
+        "transfer_refresh_tokens": 0,
+        "decode_forward_tokens": 0
+      },
+      "qwen3-32b": {
+        "prefill_tokens": 28,
+        "transfer_native_tokens": 0,
+        "transfer_refresh_tokens": 0,
+        "decode_forward_tokens": 148
+      }
+    }
+  },
+  "source_telemetry_delta": {
+    "prefill_tokens": 0,
+    "transfer_native_tokens": 0,
+    "transfer_refresh_tokens": 0,
+    "decode_forward_tokens": 0
+  },
+  "sessions_clean": true,
+  "probability_telemetry_available": false,
+  "probability_telemetry_note": "The deployed decode API does not expose logits or token probabilities; raw generated token IDs and exact sampling policies are preserved."
+}

@@ -1,0 +1,11 @@
+{
+  "schema": "onetriangle.qasper-selection-supersession.v1",
+  "status": "superseded-before-inference",
+  "path": "qasper-selection-v1-superseded.json",
+  "file_sha256": "035e9d76d54dab182a02f8ed6ceaa6d4950f6c7e3059ea2d4a103092eb65f896",
+  "selection_sha256": "c96429216330d3601feccfdcf4d3c626b796dbd900414a95fb8cb2a62e53af25",
+  "model_outcomes_accessed": false,
+  "test_split_accessed": false,
+  "superseded_by": "qasper-selection.json",
+  "reason": "Protocol repair required complete-paper rendering, reference validation before ranking, exact token pins, and an independently pinned immutable receipt."
+}

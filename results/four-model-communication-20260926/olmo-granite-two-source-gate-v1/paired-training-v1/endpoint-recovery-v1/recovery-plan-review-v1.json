@@ -1,0 +1,16 @@
+{
+  "approved": true,
+  "plan": {
+    "bytes": 6285,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/paired-training-v1/endpoint-recovery-v1/RECOVERY-PLAN.md",
+    "sha256": "238af854078361de5faa125cbaba0991cdab99a5922ee8c3cad6cb26c5e59f25"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reviewed_by": "independent_local_probe_review",
+  "route_qualified": false,
+  "schema": "olmo-granite-two-source-gate-endpoint-recovery-plan-review/v1",
+  "verdict": "APPROVE_CPU_ONLY_ENDPOINT_RECOVERY_PLAN",
+  "winner_selected": false
+}

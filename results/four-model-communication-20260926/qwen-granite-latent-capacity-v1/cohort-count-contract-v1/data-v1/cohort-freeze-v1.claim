@@ -1,0 +1,20 @@
+{
+  "argv": [
+    "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/cohort-count-contract-v1/freeze_cohort_count_contract.py"
+  ],
+  "claim_acquired_before_phase_checks": true,
+  "failure_output": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/cohort-count-contract-v1/data-v1/cohort-freeze-failure-v1.json",
+  "output": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/cohort-count-contract-v1/data-v1/cases-v1.json",
+  "pid": 52312,
+  "producer": {
+    "bytes": 9265,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/cohort-count-contract-v1/freeze_cohort_count_contract.py",
+    "sha256": "c569cdbae71458917c6461e31721fe74b940f9162a918709a7d46ad6dd7d5d2d"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-latent-capacity-count-contract-freeze-claim/v1",
+  "winner_selected": false
+}

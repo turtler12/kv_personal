@@ -1,0 +1,57 @@
+{
+  "contains_tensors": false,
+  "files": {
+    "PLAN.md": {
+      "bytes": 6998,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/alpha-zero-diagnostic-v1/code-v1/PLAN.md",
+      "sha256": "5d401fceb0ff0655a8653dae9751d88edd83f34d60c9a7a988d2129cc73a234f"
+    },
+    "build_bundle.py": {
+      "bytes": 9528,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/alpha-zero-diagnostic-v1/code-v1/build_bundle.py",
+      "sha256": "5be3671e248f34890f2951e77af6d9af298d6aea101d8ba24d70d803db5b5cde"
+    },
+    "code-review-v1.json": {
+      "bytes": 4364,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/alpha-zero-diagnostic-v1/code-v1/code-review-v1.json",
+      "sha256": "3db9b018c56966fa3f8e9852eb82650f46f44c0a977f287a0d137266bfec3d39"
+    },
+    "collect_diagnostic.py": {
+      "bytes": 37146,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/alpha-zero-diagnostic-v1/code-v1/collect_diagnostic.py",
+      "sha256": "b7121e104c743bca280f97b42d343b5f008ea9dbe28c8203b5840ed08e005c7b"
+    },
+    "diagnostic_phase.py": {
+      "bytes": 41926,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/alpha-zero-diagnostic-v1/code-v1/diagnostic_phase.py",
+      "sha256": "396b396d5009afb7786153f83b4f6c75c2b22ab9b9c20c9c504bddb9646374c3"
+    },
+    "identity-failure-evidence-v1.json": {
+      "bytes": 45267,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/alpha-zero-diagnostic-v1/code-v1/identity-failure-evidence-v1.json",
+      "sha256": "4221f689edd71d3c7504433ac36c5b78cc548bab4ce9e95f43b4de289083c0d3"
+    },
+    "launch_diagnostic.py": {
+      "bytes": 14457,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/alpha-zero-diagnostic-v1/code-v1/launch_diagnostic.py",
+      "sha256": "974993a8afb97e0ce0f5966d6a8fed5a9e7887adecfaa3fafa22fe64d483e512"
+    },
+    "operate.py": {
+      "bytes": 7809,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/alpha-zero-diagnostic-v1/code-v1/operate.py",
+      "sha256": "8d04ff2f370d8f528e08e357028772ef128513050feff5bf7c383980d72871e4"
+    },
+    "plan-review-v1.json": {
+      "bytes": 1033,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/alpha-zero-diagnostic-v1/code-v1/plan-review-v1.json",
+      "sha256": "bd6d09b1fe335453cb0e0e3b9368f0d386e8d14f2215c74b0fb61d11d4353403"
+    },
+    "protocol-h100-v1.json": {
+      "bytes": 3174,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/alpha-zero-diagnostic-v1/code-v1/protocol-h100-v1.json",
+      "sha256": "2063f0b009d901a8e17f6756d2586248b398da878997612cb175173e538f99b5"
+    }
+  },
+  "remote_directory": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/alpha-zero-diagnostic-v1/code-v1",
+  "schema": "selected-layer-upload/v1"
+}

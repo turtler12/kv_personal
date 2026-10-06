@@ -1,0 +1,62 @@
+{
+  "code": {
+    "build_bundle.py": {
+      "bytes": 11023,
+      "sha256": "f7b61866f428350059773f7b9dcc8cc71ce75b227e2b3fbc40c4a397e963743a"
+    },
+    "collector.py": {
+      "bytes": 30831,
+      "sha256": "51da2dc8651d8769ea9d20bfcea87d879224ea79812fa493ede2ede3f550bfdd"
+    },
+    "evaluate_replay.py": {
+      "bytes": 13132,
+      "sha256": "d1dfeaae4d98073c082a60f9c4ac2952ad586cbe14385c87e8ffdfa855ec55bd"
+    },
+    "launch_replay.py": {
+      "bytes": 12899,
+      "sha256": "f6d69642c407be7d7113495232f2d63afd83c11392581205f9c1d8a9f5bc295a"
+    },
+    "operate.py": {
+      "bytes": 6406,
+      "sha256": "9ac603bc9a2da30abf2a2cf77dd804161d5359427cb1f5aff8d7b2dac219319c"
+    },
+    "replay_phase.py": {
+      "bytes": 25655,
+      "sha256": "841549243e495f84f7d89b9909e0056ca4ab30b40d39069e1fda52db20c77155"
+    },
+    "test_build_bundle.py": {
+      "bytes": 2334,
+      "sha256": "b85b89621d06a4b033727157fc24be1c5c86eaa1a22d4aedcca2d99d08fa2e93"
+    },
+    "test_collector.py": {
+      "bytes": 7745,
+      "sha256": "ca69137bfa060623a96163c9b2cdd602e96dfdba9cfc7756ec58c253db80714a"
+    },
+    "test_evaluate_replay.py": {
+      "bytes": 4609,
+      "sha256": "872bf976d2bfd8be9539b29456bf3fc3e0aa88b3f3100fbfa9f2c196ae52b18f"
+    },
+    "test_launch_replay.py": {
+      "bytes": 1757,
+      "sha256": "57a9d8a7ca6368911603c49b8a31397dea739ec63851b7e75a85181c175129f1"
+    },
+    "test_operate.py": {
+      "bytes": 1542,
+      "sha256": "f6c3459765a6cdf1b1059e8cd73508ec9dbd10d727ac36508e875663b97cfe4c"
+    },
+    "test_replay_phase.py": {
+      "bytes": 3077,
+      "sha256": "dc6285d14c98cebfbaae8e3a46bbc049bddebc0f44839c58abae4b93f073bd9d"
+    }
+  },
+  "compiled_python_files": 12,
+  "gpu_launched": false,
+  "independent_code_review_pending": true,
+  "pyright_errors": 0,
+  "pyright_warnings": 0,
+  "remote_cpu_validation_pending": true,
+  "ruff": "passed",
+  "schema": "olmo-granite-extension-train-replay-local-verification/v1",
+  "tests_passed": 33,
+  "unix": 1791014987.641275
+}

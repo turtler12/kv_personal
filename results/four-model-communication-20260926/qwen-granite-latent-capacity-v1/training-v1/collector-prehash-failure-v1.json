@@ -1,0 +1,25 @@
+{
+  "additional_static_mismatch": "Original collector requires42GiB allocator while pinned producer and frozen config require44GiB. The repair must match44GiB without changing the run or any gate.",
+  "endpoint_files_hashed": 0,
+  "endpoint_hash_loop_line": 161,
+  "error": {
+    "bytes": 576,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/training-v1/paired-training-collector-error-v1.json",
+    "sha256": "641e80705bebe763abe15029d7c0598a4917694446f16f7cf18bed6f2a480674"
+  },
+  "historical_tensor_files_hashed": 0,
+  "original_collector": {
+    "bytes": 79473,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/training-v1/collect_training.py",
+    "sha256": "4ece1fa69c3bac3e7a9d48b9e37404c88ec529aa129b5d8f9e5474f498c3957b"
+  },
+  "original_run_success_preserved": true,
+  "quality_certified": false,
+  "reason": "The Python argument-count error at validate_config occurs before validator execution and before the endpoint hash loop. Installed payload verification before this point includes only code/config/metadata. Original local and remote claims remain preserved.",
+  "recorded_utc": "2026-10-05T14:19:46.266094+00:00",
+  "remote_failure_line": 69,
+  "returncode": 1,
+  "schema": "qwen-granite-paired-training-collector-prehash-failure/v1",
+  "session_reaped": true,
+  "tool_session": 45217
+}

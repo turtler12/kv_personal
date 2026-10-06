@@ -1,0 +1,17 @@
+{
+  "archive": {
+    "bytes": 5577135,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-generalization-v1/code-config-data-v1.tar.gz",
+    "sha256": "0e66a648d257f10a23190faebe62fd079c093a6e3a6930b1ef6c1cfd93e97c8d"
+  },
+  "config": {
+    "bytes": 9533,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-generalization-v1/code-v1/protocol-gh200-v1.json",
+    "sha256": "c6ed167fda76e6f5bbd06b5f9c146bf742c2df5fd94c25212948a687f09ea16d"
+  },
+  "manifest": {
+    "bytes": 7299,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-generalization-v1/upload-manifest-v1.json",
+    "sha256": "e6adb6c9e43b4e286da57772dc276a2c9400a191569568b9cc0424011145ed04"
+  }
+}

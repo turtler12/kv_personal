@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/cohort-v1/freeze_cohort.py"
+  ],
+  "claim_acquired_before_phase_checks": true,
+  "failure_output": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/cohort-v1/data-v1/cohort-freeze-failure-v1.json",
+  "gpu_used": false,
+  "model_forward_performed": false,
+  "network_used": false,
+  "output": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/cohort-v1/data-v1/cases-v1.json",
+  "pid": 46368,
+  "producer": {
+    "bytes": 30960,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/cohort-v1/freeze_cohort.py",
+    "sha256": "ac61f3cdcf3ee1a40ee61b18fb65305faf8c8854d1210aa7f0035d0762317978"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-latent-capacity-cohort-freeze-claim/v1",
+  "tensor_values_read": false,
+  "winner_selected": false
+}

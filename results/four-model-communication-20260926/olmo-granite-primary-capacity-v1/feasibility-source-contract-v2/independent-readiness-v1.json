@@ -1,0 +1,20 @@
+{
+  "adapter_review_sha256": "eba6e292124c76d9320854e193a27ff6cd51f1742fe07af05b8675e61416a6ac",
+  "approved": true,
+  "archive_sha256": "0d7ac1c2860fd53113f5fdded560e59a044dc0fa27dc565cb4386c9656497dad",
+  "code_review_sha256": "57033892c229c5cf5bc8fca004d4acc2fad0a79d3edf1e0767386426072b9081",
+  "collector_sha256": "e16390d0f41c662c8e93ab77ceca92bef3870ed5c29c9f1b9a274e6742e7eee8",
+  "config_sha256": "939b6321099eca1e7d80f3b462934c1bbd44e928eeb545fda5600b8492685b39",
+  "driver_sha256": "cbf3c4b9f957b60cac852e3813790149a0e1fb7f5506672f107c55edb074d188",
+  "launcher_sha256": "df1e0c1c105b7797f291160c6e919650088d05aac80fc60925e16f53e604f613",
+  "manifest_sha256": "59401618ef2c7ff86d54cebb23e8ece32dfed4d48e62b2bd831f8aae7b1e35f3",
+  "promotion_allowed": false,
+  "proposal_review_sha256": "80c7b838fc50711186ef5782c58b90444be9bbaaf372aff365150e36ed43e012",
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "olmo-granite-primary-capacity-feasibility-independent-readiness/v1",
+  "serialization_bound_review_sha256": "d88c791e983fc79acaa62703f9eb0113b9087c5c189bf606c4e02c06c2799b5d",
+  "verdict": "APPROVE_FIXED_PRIMARY_CAPACITY_FEASIBILITY_RUN",
+  "winner_selected": false
+}

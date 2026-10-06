@@ -1,0 +1,11 @@
+{
+  "claim_created": false,
+  "gpu_started": false,
+  "observed_utc": "2026-10-05T22:50:01.037392+00:00",
+  "returncode": 0,
+  "script_sha256": "c0e8db35ba736c75174172112583880f9b2a415d93cd8f79f23550a08ea4b4e4",
+  "stderr": "{\"phase\": \"prehash-metadata-validated\"}\n",
+  "stdout": "{\"endpoint_files_hashed\": 0, \"phase\": \"prehash-metadata-validated\", \"source_files_statted\": 960}\n",
+  "tensor_files_hashed": 0,
+  "tensor_values_loaded": 0
+}

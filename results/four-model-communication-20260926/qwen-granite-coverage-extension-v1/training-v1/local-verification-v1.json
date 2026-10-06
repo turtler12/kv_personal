@@ -1,0 +1,70 @@
+{
+  "actual_metadata_integration": "passed with local helper bindings and checkpoint stat calls substituted; real remote CPU preflight required",
+  "checked_at_unix": 1791017370.6949708,
+  "files": {
+    "build_training_bundle.py": {
+      "bytes": 15944,
+      "sha256": "3542a96790e416ee60e3863a1d2e3b67e3b9e536fef3a181518d7fb54684997c"
+    },
+    "collect_training.py": {
+      "bytes": 60941,
+      "sha256": "1393bbdd92c3a9e7a8062ab327ceb389e5bbe5a86f4cd949c735c03cb833fc40"
+    },
+    "launch_training.py": {
+      "bytes": 13025,
+      "sha256": "d75c6a1f4a31024072b6c032de1cbb5f99d9b7f49f131dd18c073aa9e89bcd75"
+    },
+    "operate_training.py": {
+      "bytes": 7434,
+      "sha256": "d8bf5606f269952ff75a7bf10e3f96efbb389bb2a8158145432026b57769aa60"
+    },
+    "prepare_training_sources.py": {
+      "bytes": 10101,
+      "sha256": "742257b78feff027708365908f7eafdb658f43e58e64f300f7bd5318d10325e8"
+    },
+    "test_build_training_bundle.py": {
+      "bytes": 3679,
+      "sha256": "eb2d6665de3fc6b48807783688e87d50b45bad86be36ebfaa20ade603f51805c"
+    },
+    "test_collect_training.py": {
+      "bytes": 13339,
+      "sha256": "1037aac6de1a01eeda7b3cef79feb8c77daba784037df355beb9fe1be9b72f8f"
+    },
+    "test_launch_training.py": {
+      "bytes": 11507,
+      "sha256": "ef566bf3b7110b122b27ade1b6613364f78a7ed37680f3c0dab442c9b4e456ad"
+    },
+    "test_operate_training.py": {
+      "bytes": 3262,
+      "sha256": "47523ec6cedaa47565480a449098c18be65b4a11d12dfe1998a30810da3d8088"
+    },
+    "test_prepare_training_sources.py": {
+      "bytes": 7706,
+      "sha256": "bb7b1ca82bacada393a6b7fefc65cea56381ef1cc856711c505d54c570b8f574"
+    },
+    "test_training_integration.py": {
+      "bytes": 8396,
+      "sha256": "f29c89d62fefdcacc5e0b28a046a9fd026298859ea583cf7fdefa56f186777fb"
+    },
+    "test_training_phase.py": {
+      "bytes": 16738,
+      "sha256": "41b24840964e480bdf14a270899cd6297823e48765cbdc809ea2e7fed5ebfd6e"
+    },
+    "training_phase.py": {
+      "bytes": 51806,
+      "sha256": "0e0208493a5db73eceb89dce246c2fa7839afc8bea8c445fd5adcc00caec9eab"
+    }
+  },
+  "promotion_allowed": false,
+  "pyright": "0 errors, 0 warnings for all6 production files",
+  "pytest": {
+    "command": "research/kv-transfer/.venv/bin/python -m pytest -q --tb=short results/four-model-communication-20260926/qwen-granite-coverage-extension-v1/training-v1",
+    "passed": 59,
+    "seconds": 2.62
+  },
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "ruff": "clean full training-v1 folder",
+  "winner_selected": false
+}

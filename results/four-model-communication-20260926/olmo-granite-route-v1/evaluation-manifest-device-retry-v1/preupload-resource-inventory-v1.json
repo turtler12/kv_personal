@@ -1,0 +1,53 @@
+{
+  "gh200": {
+    "disk_free": 2707531935744,
+    "gpu": [
+      "GPU-6921986c-762e-7cca-b03f-abc354e13109, 52707 MiB, 0 %"
+    ],
+    "host_available": [
+      "MemAvailable:   473545344 kB"
+    ],
+    "lock": {
+      "dev": 64769,
+      "held": false,
+      "ino": 19190451
+    },
+    "new_attempt_exists": false,
+    "owners": [
+      "GPU-6921986c-762e-7cca-b03f-abc354e13109, 25085, 25260 MiB"
+    ],
+    "task_processes": [],
+    "unix": 1791001173.3969765
+  },
+  "h100": {
+    "disk_free": 3537142259712,
+    "gpu": [
+      "GPU-159d274b-cc96-19b1-783a-9d5685f24c76, 40435 MiB, 0 %",
+      "GPU-884d201e-f9b6-7c1f-7dce-0fed92e25b2e, 62599 MiB, 0 %"
+    ],
+    "host_available": [
+      "MemAvailable:   453616956 kB"
+    ],
+    "lock": {
+      "dev": 64769,
+      "held": false,
+      "ino": 30718008
+    },
+    "new_attempt_exists": false,
+    "owners": [
+      "GPU-159d274b-cc96-19b1-783a-9d5685f24c76, 68068, 40636 MiB",
+      "GPU-884d201e-f9b6-7c1f-7dce-0fed92e25b2e, 68068, 18472 MiB"
+    ],
+    "task_processes": [],
+    "unix": 1791001173.1375704
+  },
+  "local_research_processes": [
+    "12292 50224       00:11 /bin/zsh -c research/kv-transfer/.venv/bin/python -m pytest -q results/four-model-communication-20260926/olmo-granite-route-v1/test_eval_phase_native_shape_retry.py results/four-model-communication-20260926/olmo-granite-route-v1/test_eval_phase_manifest_device_retry.py && research/kv-transfer/.venv/bin/ruff check results/four-model-communication-20260926/olmo-granite-route-v1/eval_phase_manifest_device_retry.py results/four-model-communication-20260926/olmo-granite-route-v1/test_eval_phase_manifest_device_retry.py && research/kv-transfer/.venv/bin/pyright --pythonpath research/kv-transfer/.venv/bin/python results/four-model-communication-20260926/olmo-granite-route-v1/eval_phase_manifest_device_retry.py results/four-model-communication-20260926/olmo-granite-route-v1/test_eval_phase_manifest_device_retry.py && research/kv-transfer/.venv/bin/python -m py_compile results/four-model-communication-20260926/olmo-granite-route-v1/eval_phase_manifest_device_retry.py results/four-model-communication-20260926/olmo-granite-route-v1/test_eval_phase_manifest_device_retry.py",
+    "12405 12292       00:05 /Library/Frameworks/Python.framework/Versions/3.11/Resources/Python.app/Contents/MacOS/Python research/kv-transfer/.venv/bin/pyright --pythonpath research/kv-transfer/.venv/bin/python results/four-model-communication-20260926/olmo-granite-route-v1/eval_phase_manifest_device_retry.py results/four-model-communication-20260926/olmo-granite-route-v1/test_eval_phase_manifest_device_retry.py",
+    "12411 12405       00:05 /usr/local/bin/node /Users/medha/Desktop/yc/kv_cache/research/kv-transfer/.venv/lib/python3.11/site-packages/pyright/dist/index.js --pythonpath research/kv-transfer/.venv/bin/python results/four-model-communication-20260926/olmo-granite-route-v1/eval_phase_manifest_device_retry.py results/four-model-communication-20260926/olmo-granite-route-v1/test_eval_phase_manifest_device_retry.py",
+    "12482 50224       00:00 /Library/Frameworks/Python.framework/Versions/3.11/Resources/Python.app/Contents/MacOS/Python research/kv-transfer/.venv/bin/pytest -q results/four-model-communication-20260926/olmo-granite-route-v1/test_evaluation_native_shape_retry_support.py results/four-model-communication-20260926/olmo-granite-route-v1/test_evaluation_manifest_device_retry_support.py results/four-model-communication-20260926/olmo-granite-route-v1/test_collect_evaluation_v2.py",
+    "12485 50224       00:00 /Library/Frameworks/Python.framework/Versions/3.11/Resources/Python.app/Contents/MacOS/Python research/kv-transfer/.venv/bin/pyright --pythonpath research/kv-transfer/.venv/bin/python results/four-model-communication-20260926/olmo-granite-route-v1/launch_evaluation_manifest_device_retry.py results/four-model-communication-20260926/olmo-granite-route-v1/operate_evaluation_manifest_device_retry.py results/four-model-communication-20260926/olmo-granite-route-v1/collect_evaluation_manifest_device_retry.py results/four-model-communication-20260926/olmo-granite-route-v1/test_evaluation_manifest_device_retry_support.py",
+    "12487 12485       00:00 /usr/local/bin/node /Users/medha/Desktop/yc/kv_cache/research/kv-transfer/.venv/lib/python3.11/site-packages/pyright/dist/index.js --pythonpath research/kv-transfer/.venv/bin/python results/four-model-communication-20260926/olmo-granite-route-v1/launch_evaluation_manifest_device_retry.py results/four-model-communication-20260926/olmo-granite-route-v1/operate_evaluation_manifest_device_retry.py results/four-model-communication-20260926/olmo-granite-route-v1/collect_evaluation_manifest_device_retry.py results/four-model-communication-20260926/olmo-granite-route-v1/test_evaluation_manifest_device_retry_support.py"
+  ],
+  "utc": "2026-10-03T04:19:33.509165+00:00"
+}

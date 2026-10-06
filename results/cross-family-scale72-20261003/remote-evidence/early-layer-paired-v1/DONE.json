@@ -1,0 +1,751 @@
+{
+  "diagnostic_only": true,
+  "final_data_used": false,
+  "general_language_claim": false,
+  "numerical_policy": {
+    "cuda_matmul_allow_tf32": false,
+    "cuda_visible_devices": "0,1,2,3",
+    "float32_matmul_precision": "highest",
+    "grad_enabled": false,
+    "inference_mode": true,
+    "seed": 202610041,
+    "torch_num_threads": 8
+  },
+  "partial_native_prefill": false,
+  "placement": {
+    "cuda_devices": [
+      {
+        "free_bytes": 65584562176,
+        "index": 0,
+        "name": "NVIDIA H100 80GB HBM3",
+        "total_bytes": 85017624576,
+        "uuid": "f8302f61-3a57-df07-2e7b-f7b6b28a89d7"
+      },
+      {
+        "free_bytes": 34569781248,
+        "index": 1,
+        "name": "NVIDIA H100 80GB HBM3",
+        "total_bytes": 85017624576,
+        "uuid": "01546b89-6962-883d-f7ba-1f9cf415857f"
+      },
+      {
+        "free_bytes": 37065392128,
+        "index": 2,
+        "name": "NVIDIA H100 80GB HBM3",
+        "total_bytes": 85017624576,
+        "uuid": "b4b39a16-29bd-a4b2-319f-2972dbf09d01"
+      },
+      {
+        "free_bytes": 36331388928,
+        "index": 3,
+        "name": "NVIDIA H100 80GB HBM3",
+        "total_bytes": 85017624576,
+        "uuid": "6256d5d8-157e-8e41-85e2-8b2ff6dcd06b"
+      }
+    ],
+    "hf_device_map": {
+      "lm_head": 3,
+      "model.embed_tokens": 1,
+      "model.layers.0": 1,
+      "model.layers.1": 1,
+      "model.layers.10": 1,
+      "model.layers.11": 1,
+      "model.layers.12": 1,
+      "model.layers.13": 1,
+      "model.layers.14": 1,
+      "model.layers.15": 1,
+      "model.layers.16": 1,
+      "model.layers.17": 1,
+      "model.layers.18": 1,
+      "model.layers.19": 1,
+      "model.layers.2": 1,
+      "model.layers.20": 1,
+      "model.layers.21": 1,
+      "model.layers.22": 1,
+      "model.layers.23": 1,
+      "model.layers.24": 1,
+      "model.layers.25": 1,
+      "model.layers.26": 1,
+      "model.layers.27": 2,
+      "model.layers.28": 2,
+      "model.layers.29": 2,
+      "model.layers.3": 1,
+      "model.layers.30": 2,
+      "model.layers.31": 2,
+      "model.layers.32": 2,
+      "model.layers.33": 2,
+      "model.layers.34": 2,
+      "model.layers.35": 2,
+      "model.layers.36": 2,
+      "model.layers.37": 2,
+      "model.layers.38": 2,
+      "model.layers.39": 2,
+      "model.layers.4": 1,
+      "model.layers.40": 2,
+      "model.layers.41": 2,
+      "model.layers.42": 2,
+      "model.layers.43": 2,
+      "model.layers.44": 2,
+      "model.layers.45": 2,
+      "model.layers.46": 2,
+      "model.layers.47": 2,
+      "model.layers.48": 2,
+      "model.layers.49": 2,
+      "model.layers.5": 1,
+      "model.layers.50": 2,
+      "model.layers.51": 2,
+      "model.layers.52": 2,
+      "model.layers.53": 2,
+      "model.layers.54": 3,
+      "model.layers.55": 3,
+      "model.layers.56": 3,
+      "model.layers.57": 3,
+      "model.layers.58": 3,
+      "model.layers.59": 3,
+      "model.layers.6": 1,
+      "model.layers.60": 3,
+      "model.layers.61": 3,
+      "model.layers.62": 3,
+      "model.layers.63": 3,
+      "model.layers.64": 3,
+      "model.layers.65": 3,
+      "model.layers.66": 3,
+      "model.layers.67": 3,
+      "model.layers.68": 3,
+      "model.layers.69": 3,
+      "model.layers.7": 1,
+      "model.layers.70": 3,
+      "model.layers.71": 3,
+      "model.layers.72": 3,
+      "model.layers.73": 3,
+      "model.layers.74": 3,
+      "model.layers.75": 3,
+      "model.layers.76": 3,
+      "model.layers.77": 3,
+      "model.layers.78": 3,
+      "model.layers.79": 3,
+      "model.layers.8": 1,
+      "model.layers.9": 1,
+      "model.norm": 3,
+      "model.rotary_emb": 1
+    },
+    "mapper_devices": [
+      "cuda:0"
+    ],
+    "participating_cuda_devices": [
+      "cuda:0",
+      "cuda:1",
+      "cuda:2",
+      "cuda:3"
+    ],
+    "source_input_device": "cuda:0",
+    "target_embedding_device": "cuda:1",
+    "target_input_device": "cuda:1",
+    "target_layer_devices": [
+      "cuda:1",
+      "cuda:1",
+      "cuda:1",
+      "cuda:1",
+      "cuda:1",
+      "cuda:1",
+      "cuda:1",
+      "cuda:1",
+      "cuda:1",
+      "cuda:1",
+      "cuda:1",
+      "cuda:1",
+      "cuda:1",
+      "cuda:1",
+      "cuda:1",
+      "cuda:1",
+      "cuda:1",
+      "cuda:1",
+      "cuda:1",
+      "cuda:1",
+      "cuda:1",
+      "cuda:1",
+      "cuda:1",
+      "cuda:1",
+      "cuda:1",
+      "cuda:1",
+      "cuda:1",
+      "cuda:2",
+      "cuda:2",
+      "cuda:2",
+      "cuda:2",
+      "cuda:2",
+      "cuda:2",
+      "cuda:2",
+      "cuda:2",
+      "cuda:2",
+      "cuda:2",
+      "cuda:2",
+      "cuda:2",
+      "cuda:2",
+      "cuda:2",
+      "cuda:2",
+      "cuda:2",
+      "cuda:2",
+      "cuda:2",
+      "cuda:2",
+      "cuda:2",
+      "cuda:2",
+      "cuda:2",
+      "cuda:2",
+      "cuda:2",
+      "cuda:2",
+      "cuda:2",
+      "cuda:2",
+      "cuda:3",
+      "cuda:3",
+      "cuda:3",
+      "cuda:3",
+      "cuda:3",
+      "cuda:3",
+      "cuda:3",
+      "cuda:3",
+      "cuda:3",
+      "cuda:3",
+      "cuda:3",
+      "cuda:3",
+      "cuda:3",
+      "cuda:3",
+      "cuda:3",
+      "cuda:3",
+      "cuda:3",
+      "cuda:3",
+      "cuda:3",
+      "cuda:3",
+      "cuda:3",
+      "cuda:3",
+      "cuda:3",
+      "cuda:3",
+      "cuda:3",
+      "cuda:3"
+    ],
+    "target_lm_head_device": "cuda:3",
+    "target_norm_device": "cuda:3",
+    "target_rotary_devices": [
+      "cuda:1"
+    ]
+  },
+  "provenance_sha256": "3d612f7beff544acf3b566b12e055edcb995feeb6bcff93397584e51762e4e08",
+  "requests": 2816,
+  "rows_sha256": "c68bd005502a8426f98d844399fa4a144c093b5c979964476fe5bbc0a757ca33",
+  "schema_version": "scale72-early-layer-paired-diagnostic/v1",
+  "script_sha256": "ded11f2cbb4bf9cd1e184c4f29addc1f54aee1992afcc579c62e5d99c038b588",
+  "serving_speed_claim": false,
+  "status": "complete",
+  "summary": {
+    "complete_unique_product": true,
+    "groups": {
+      "1024/original/early20": {
+        "correct": 62,
+        "original_correct": 62,
+        "requests": 64,
+        "swapped_correct": 47
+      },
+      "1024/original/early20_only": {
+        "correct": 0,
+        "original_correct": 0,
+        "requests": 64,
+        "swapped_correct": 0
+      },
+      "1024/original/early20_source_zero": {
+        "correct": 0,
+        "original_correct": 0,
+        "requests": 64,
+        "swapped_correct": 0
+      },
+      "1024/original/mapped": {
+        "correct": 63,
+        "original_correct": 63,
+        "requests": 64,
+        "swapped_correct": 47
+      },
+      "1024/original/native": {
+        "correct": 63,
+        "original_correct": 63,
+        "requests": 64,
+        "swapped_correct": 47
+      },
+      "1024/source_only_swap/native_original_mapped_swapped": {
+        "correct": 46,
+        "original_correct": 46,
+        "requests": 64,
+        "swapped_correct": 60
+      },
+      "1024/swapped/early20": {
+        "correct": 61,
+        "original_correct": 47,
+        "requests": 64,
+        "swapped_correct": 61
+      },
+      "1024/swapped/early20_only": {
+        "correct": 0,
+        "original_correct": 0,
+        "requests": 64,
+        "swapped_correct": 0
+      },
+      "1024/swapped/early20_source_zero": {
+        "correct": 0,
+        "original_correct": 0,
+        "requests": 64,
+        "swapped_correct": 0
+      },
+      "1024/swapped/mapped": {
+        "correct": 62,
+        "original_correct": 47,
+        "requests": 64,
+        "swapped_correct": 62
+      },
+      "1024/swapped/native": {
+        "correct": 63,
+        "original_correct": 47,
+        "requests": 64,
+        "swapped_correct": 63
+      },
+      "2048/original/early20": {
+        "correct": 60,
+        "original_correct": 60,
+        "requests": 64,
+        "swapped_correct": 45
+      },
+      "2048/original/early20_only": {
+        "correct": 0,
+        "original_correct": 0,
+        "requests": 64,
+        "swapped_correct": 0
+      },
+      "2048/original/early20_source_zero": {
+        "correct": 0,
+        "original_correct": 0,
+        "requests": 64,
+        "swapped_correct": 0
+      },
+      "2048/original/mapped": {
+        "correct": 64,
+        "original_correct": 64,
+        "requests": 64,
+        "swapped_correct": 48
+      },
+      "2048/original/native": {
+        "correct": 63,
+        "original_correct": 63,
+        "requests": 64,
+        "swapped_correct": 47
+      },
+      "2048/source_only_swap/native_original_mapped_swapped": {
+        "correct": 46,
+        "original_correct": 46,
+        "requests": 64,
+        "swapped_correct": 60
+      },
+      "2048/swapped/early20": {
+        "correct": 60,
+        "original_correct": 46,
+        "requests": 64,
+        "swapped_correct": 60
+      },
+      "2048/swapped/early20_only": {
+        "correct": 0,
+        "original_correct": 0,
+        "requests": 64,
+        "swapped_correct": 0
+      },
+      "2048/swapped/early20_source_zero": {
+        "correct": 0,
+        "original_correct": 0,
+        "requests": 64,
+        "swapped_correct": 0
+      },
+      "2048/swapped/mapped": {
+        "correct": 61,
+        "original_correct": 46,
+        "requests": 64,
+        "swapped_correct": 61
+      },
+      "2048/swapped/native": {
+        "correct": 63,
+        "original_correct": 47,
+        "requests": 64,
+        "swapped_correct": 63
+      },
+      "4096/original/early20": {
+        "correct": 60,
+        "original_correct": 60,
+        "requests": 64,
+        "swapped_correct": 45
+      },
+      "4096/original/early20_only": {
+        "correct": 0,
+        "original_correct": 0,
+        "requests": 64,
+        "swapped_correct": 0
+      },
+      "4096/original/early20_source_zero": {
+        "correct": 0,
+        "original_correct": 0,
+        "requests": 64,
+        "swapped_correct": 0
+      },
+      "4096/original/mapped": {
+        "correct": 61,
+        "original_correct": 61,
+        "requests": 64,
+        "swapped_correct": 46
+      },
+      "4096/original/native": {
+        "correct": 64,
+        "original_correct": 64,
+        "requests": 64,
+        "swapped_correct": 48
+      },
+      "4096/source_only_swap/native_original_mapped_swapped": {
+        "correct": 46,
+        "original_correct": 46,
+        "requests": 64,
+        "swapped_correct": 60
+      },
+      "4096/swapped/early20": {
+        "correct": 60,
+        "original_correct": 46,
+        "requests": 64,
+        "swapped_correct": 60
+      },
+      "4096/swapped/early20_only": {
+        "correct": 0,
+        "original_correct": 0,
+        "requests": 64,
+        "swapped_correct": 0
+      },
+      "4096/swapped/early20_source_zero": {
+        "correct": 0,
+        "original_correct": 0,
+        "requests": 64,
+        "swapped_correct": 0
+      },
+      "4096/swapped/mapped": {
+        "correct": 61,
+        "original_correct": 47,
+        "requests": 64,
+        "swapped_correct": 61
+      },
+      "4096/swapped/native": {
+        "correct": 63,
+        "original_correct": 47,
+        "requests": 64,
+        "swapped_correct": 63
+      },
+      "8192/original/early20": {
+        "correct": 59,
+        "original_correct": 59,
+        "requests": 64,
+        "swapped_correct": 44
+      },
+      "8192/original/early20_only": {
+        "correct": 0,
+        "original_correct": 0,
+        "requests": 64,
+        "swapped_correct": 0
+      },
+      "8192/original/early20_source_zero": {
+        "correct": 0,
+        "original_correct": 0,
+        "requests": 64,
+        "swapped_correct": 0
+      },
+      "8192/original/mapped": {
+        "correct": 60,
+        "original_correct": 60,
+        "requests": 64,
+        "swapped_correct": 47
+      },
+      "8192/original/native": {
+        "correct": 64,
+        "original_correct": 64,
+        "requests": 64,
+        "swapped_correct": 48
+      },
+      "8192/source_only_swap/native_original_mapped_swapped": {
+        "correct": 45,
+        "original_correct": 45,
+        "requests": 64,
+        "swapped_correct": 60
+      },
+      "8192/swapped/early20": {
+        "correct": 60,
+        "original_correct": 45,
+        "requests": 64,
+        "swapped_correct": 60
+      },
+      "8192/swapped/early20_only": {
+        "correct": 0,
+        "original_correct": 0,
+        "requests": 64,
+        "swapped_correct": 0
+      },
+      "8192/swapped/early20_source_zero": {
+        "correct": 0,
+        "original_correct": 0,
+        "requests": 64,
+        "swapped_correct": 0
+      },
+      "8192/swapped/mapped": {
+        "correct": 61,
+        "original_correct": 46,
+        "requests": 64,
+        "swapped_correct": 61
+      },
+      "8192/swapped/native": {
+        "correct": 63,
+        "original_correct": 47,
+        "requests": 64,
+        "swapped_correct": 63
+      }
+    },
+    "mapped_baseline_outcomes": {
+      "1024/original/early20": {
+        "mapped_failures": 1,
+        "mapped_successes": 63,
+        "native_correct_mapped_failures": 1,
+        "native_correct_rescues": 0,
+        "native_incorrect_requests": 1,
+        "regressions": 1,
+        "requests": 64,
+        "rescues": 0
+      },
+      "1024/original/early20_only": {
+        "mapped_failures": 1,
+        "mapped_successes": 63,
+        "native_correct_mapped_failures": 1,
+        "native_correct_rescues": 0,
+        "native_incorrect_requests": 1,
+        "regressions": 63,
+        "requests": 64,
+        "rescues": 0
+      },
+      "1024/original/early20_source_zero": {
+        "mapped_failures": 1,
+        "mapped_successes": 63,
+        "native_correct_mapped_failures": 1,
+        "native_correct_rescues": 0,
+        "native_incorrect_requests": 1,
+        "regressions": 63,
+        "requests": 64,
+        "rescues": 0
+      },
+      "1024/swapped/early20": {
+        "mapped_failures": 2,
+        "mapped_successes": 62,
+        "native_correct_mapped_failures": 2,
+        "native_correct_rescues": 0,
+        "native_incorrect_requests": 1,
+        "regressions": 1,
+        "requests": 64,
+        "rescues": 0
+      },
+      "1024/swapped/early20_only": {
+        "mapped_failures": 2,
+        "mapped_successes": 62,
+        "native_correct_mapped_failures": 2,
+        "native_correct_rescues": 0,
+        "native_incorrect_requests": 1,
+        "regressions": 62,
+        "requests": 64,
+        "rescues": 0
+      },
+      "1024/swapped/early20_source_zero": {
+        "mapped_failures": 2,
+        "mapped_successes": 62,
+        "native_correct_mapped_failures": 2,
+        "native_correct_rescues": 0,
+        "native_incorrect_requests": 1,
+        "regressions": 62,
+        "requests": 64,
+        "rescues": 0
+      },
+      "2048/original/early20": {
+        "mapped_failures": 0,
+        "mapped_successes": 64,
+        "native_correct_mapped_failures": 0,
+        "native_correct_rescues": 0,
+        "native_incorrect_requests": 1,
+        "regressions": 4,
+        "requests": 64,
+        "rescues": 0
+      },
+      "2048/original/early20_only": {
+        "mapped_failures": 0,
+        "mapped_successes": 64,
+        "native_correct_mapped_failures": 0,
+        "native_correct_rescues": 0,
+        "native_incorrect_requests": 1,
+        "regressions": 64,
+        "requests": 64,
+        "rescues": 0
+      },
+      "2048/original/early20_source_zero": {
+        "mapped_failures": 0,
+        "mapped_successes": 64,
+        "native_correct_mapped_failures": 0,
+        "native_correct_rescues": 0,
+        "native_incorrect_requests": 1,
+        "regressions": 64,
+        "requests": 64,
+        "rescues": 0
+      },
+      "2048/swapped/early20": {
+        "mapped_failures": 3,
+        "mapped_successes": 61,
+        "native_correct_mapped_failures": 3,
+        "native_correct_rescues": 0,
+        "native_incorrect_requests": 1,
+        "regressions": 1,
+        "requests": 64,
+        "rescues": 0
+      },
+      "2048/swapped/early20_only": {
+        "mapped_failures": 3,
+        "mapped_successes": 61,
+        "native_correct_mapped_failures": 3,
+        "native_correct_rescues": 0,
+        "native_incorrect_requests": 1,
+        "regressions": 61,
+        "requests": 64,
+        "rescues": 0
+      },
+      "2048/swapped/early20_source_zero": {
+        "mapped_failures": 3,
+        "mapped_successes": 61,
+        "native_correct_mapped_failures": 3,
+        "native_correct_rescues": 0,
+        "native_incorrect_requests": 1,
+        "regressions": 61,
+        "requests": 64,
+        "rescues": 0
+      },
+      "4096/original/early20": {
+        "mapped_failures": 3,
+        "mapped_successes": 61,
+        "native_correct_mapped_failures": 3,
+        "native_correct_rescues": 0,
+        "native_incorrect_requests": 0,
+        "regressions": 1,
+        "requests": 64,
+        "rescues": 0
+      },
+      "4096/original/early20_only": {
+        "mapped_failures": 3,
+        "mapped_successes": 61,
+        "native_correct_mapped_failures": 3,
+        "native_correct_rescues": 0,
+        "native_incorrect_requests": 0,
+        "regressions": 61,
+        "requests": 64,
+        "rescues": 0
+      },
+      "4096/original/early20_source_zero": {
+        "mapped_failures": 3,
+        "mapped_successes": 61,
+        "native_correct_mapped_failures": 3,
+        "native_correct_rescues": 0,
+        "native_incorrect_requests": 0,
+        "regressions": 61,
+        "requests": 64,
+        "rescues": 0
+      },
+      "4096/swapped/early20": {
+        "mapped_failures": 3,
+        "mapped_successes": 61,
+        "native_correct_mapped_failures": 3,
+        "native_correct_rescues": 0,
+        "native_incorrect_requests": 1,
+        "regressions": 1,
+        "requests": 64,
+        "rescues": 0
+      },
+      "4096/swapped/early20_only": {
+        "mapped_failures": 3,
+        "mapped_successes": 61,
+        "native_correct_mapped_failures": 3,
+        "native_correct_rescues": 0,
+        "native_incorrect_requests": 1,
+        "regressions": 61,
+        "requests": 64,
+        "rescues": 0
+      },
+      "4096/swapped/early20_source_zero": {
+        "mapped_failures": 3,
+        "mapped_successes": 61,
+        "native_correct_mapped_failures": 3,
+        "native_correct_rescues": 0,
+        "native_incorrect_requests": 1,
+        "regressions": 61,
+        "requests": 64,
+        "rescues": 0
+      },
+      "8192/original/early20": {
+        "mapped_failures": 4,
+        "mapped_successes": 60,
+        "native_correct_mapped_failures": 4,
+        "native_correct_rescues": 1,
+        "native_incorrect_requests": 0,
+        "regressions": 2,
+        "requests": 64,
+        "rescues": 1
+      },
+      "8192/original/early20_only": {
+        "mapped_failures": 4,
+        "mapped_successes": 60,
+        "native_correct_mapped_failures": 4,
+        "native_correct_rescues": 0,
+        "native_incorrect_requests": 0,
+        "regressions": 60,
+        "requests": 64,
+        "rescues": 0
+      },
+      "8192/original/early20_source_zero": {
+        "mapped_failures": 4,
+        "mapped_successes": 60,
+        "native_correct_mapped_failures": 4,
+        "native_correct_rescues": 0,
+        "native_incorrect_requests": 0,
+        "regressions": 60,
+        "requests": 64,
+        "rescues": 0
+      },
+      "8192/swapped/early20": {
+        "mapped_failures": 3,
+        "mapped_successes": 61,
+        "native_correct_mapped_failures": 3,
+        "native_correct_rescues": 0,
+        "native_incorrect_requests": 1,
+        "regressions": 1,
+        "requests": 64,
+        "rescues": 0
+      },
+      "8192/swapped/early20_only": {
+        "mapped_failures": 3,
+        "mapped_successes": 61,
+        "native_correct_mapped_failures": 3,
+        "native_correct_rescues": 0,
+        "native_incorrect_requests": 1,
+        "regressions": 61,
+        "requests": 64,
+        "rescues": 0
+      },
+      "8192/swapped/early20_source_zero": {
+        "mapped_failures": 3,
+        "mapped_successes": 61,
+        "native_correct_mapped_failures": 3,
+        "native_correct_rescues": 0,
+        "native_incorrect_requests": 1,
+        "regressions": 61,
+        "requests": 64,
+        "rescues": 0
+      }
+    }
+  },
+  "unmixed_reference_parity_required": true
+}

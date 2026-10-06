@@ -1,0 +1,12 @@
+{
+  "config_sha256": "149378072c6c9101eef01c1f86a961f692b62902a5e633f3f1f224054f35bdf9",
+  "monitor_pid": 553085,
+  "output": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/evaluation-v1/attempt-v1/run-v1",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-latent-capacity-evaluation-dispatch/v1",
+  "unix": 1791225429.9998536,
+  "winner_selected": false
+}

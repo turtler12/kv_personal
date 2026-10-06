@@ -1,0 +1,28 @@
+{
+  "amendment": {
+    "bytes": 2993,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/SELECTOR-SEED-AMENDMENT.md",
+    "sha256": "9693144a0e2ea2d5b774e4a31c0f2bc6e373262bf5194b969a7cfccf7d1db8b0"
+  },
+  "approved": true,
+  "audit_not_started_at_review": true,
+  "checks": [
+    "seed fixed before availability output exists",
+    "global ordered augmenting-path matching agrees with accepted GH kernel",
+    "64 globally unique cases/articles and eight per eight strata",
+    "same-bucket cyclic distinct-article donors",
+    "no outcome-based ranking, seed changes or alternative pool"
+  ],
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "recorded_utc": "2026-10-05T06:52:17.672504+00:00",
+  "reviewer": "root-independent-of-author-cache_eval_infra",
+  "route_qualified": false,
+  "runtime_seed": 2026100222,
+  "schema": "olmo-granite-primary-capacity-selector-seed-independent-review/v1",
+  "selection_execution_approved": false,
+  "selection_seed": 2026100501,
+  "verdict": "APPROVE_PROSPECTIVE_SELECTOR_SEED_AND_MATCHING_CONTRACT",
+  "winner_selected": false
+}

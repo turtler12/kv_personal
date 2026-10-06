@@ -1,0 +1,12 @@
+{
+  "pid": 2498997,
+  "started": 1791160290.268381,
+  "phase": "gpu",
+  "source": "length-adaptation-src-v1",
+  "output": "length-adaptation-v1",
+  "stages": [
+    "smoke",
+    "train"
+  ],
+  "evaluation_automatically_launched": false
+}

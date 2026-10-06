@@ -1,0 +1,14 @@
+{
+  "config_sha256": "a844aabb492f3249000cb5a508c6cd2ddc0d2aacb6f031a0470325ece87a1c4a",
+  "finished_unix": 1791245021.9144351,
+  "operator": {
+    "bytes": 6036,
+    "path": "/private/tmp/qg_layer_stage_20261005.py",
+    "sha256": "7c70debfef13d922b7b934cca3b44e4d9bf70f76ca3018fa4742d5cf3b43263d"
+  },
+  "returncode": 0,
+  "stage": "capacity",
+  "started_unix": 1791245020.638955,
+  "stderr": "",
+  "stdout": "{\"utc_unix\": 1791245021.8534305, \"gpu\": \"GPU-6921986c-762e-7cca-b03f-abc354e13109, 60565, 97871\\n\", \"owners\": \"\", \"free_bytes\": 63507005440, \"host_available_bytes\": 517633409024, \"disk_free_bytes\": 2339601620992, \"lock_free\": true, \"lock\": {\"device\": 64769, \"inode\": 19190451, \"path\": \"/home/ubuntu/model-mesh-20260926/.counterfactual-cuda-fp32.lock\"}, \"attempt_absent\": true}\n"
+}

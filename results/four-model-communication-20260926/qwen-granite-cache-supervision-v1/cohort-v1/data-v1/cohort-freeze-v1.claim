@@ -1,0 +1,28 @@
+{
+  "argv": [
+    "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/cohort-v1/freeze_cohort.py",
+    "--output",
+    "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/cohort-v1/data-v1/cases-v1.json",
+    "--failure-output",
+    "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/cohort-v1/data-v1/cohort-freeze-failure-v1.json"
+  ],
+  "claim_acquired_before_phase_checks": true,
+  "failure_output": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/cohort-v1/data-v1/cohort-freeze-failure-v1.json",
+  "gpu_used": false,
+  "model_forward_performed": false,
+  "network_used": false,
+  "output": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/cohort-v1/data-v1/cases-v1.json",
+  "pid": 71186,
+  "producer": {
+    "bytes": 32355,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/cohort-v1/freeze_cohort.py",
+    "sha256": "9b5756973f67c66cddd3bad51266ea1b48dd3f6e773579b000e31a0eb5525212"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-cache-supervision-cohort-freeze-claim/v1",
+  "tensor_values_read": false,
+  "winner_selected": false
+}

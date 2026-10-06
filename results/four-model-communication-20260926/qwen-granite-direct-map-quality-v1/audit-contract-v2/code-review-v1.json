@@ -1,0 +1,33 @@
+{
+  "schema": "qwen-granite-direct-map-quality-audit-contract-v2-code-review/v1",
+  "verdict": "APPROVE_EXACT_PRIMARY_CAPACITY_AUDIT_ONLY_COMPATIBILITY",
+  "approved": true,
+  "files": {
+    "prepare_availability.py": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/audit-contract-v2/prepare_availability.py",
+      "bytes": 23227,
+      "sha256": "3330f743401c77573b756df5650f425487cf2fc4701bcb9f142810c29c5d0083"
+    },
+    "test_prepare_availability.py": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/audit-contract-v2/test_prepare_availability.py",
+      "bytes": 10997,
+      "sha256": "3590aee3f4f257bf07e1bdcc9364cc7cef4e496e89747bd05b176184f86a8735"
+    }
+  },
+  "original_failure": {
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/audit-v1/availability-audit-failure-v1.json",
+    "bytes": 520,
+    "sha256": "5873a43f36ba3cc8d034fe27439b244518c8f19915dc4f752817e618936ce289"
+  },
+  "root_failure": {
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/audit-v1/root-execution-failure-v1.json",
+    "bytes": 1976,
+    "sha256": "ae3c68798855c69aa6fcbb02da4f8b0f9c2644f518a9ae28da2e4b6ddf07542f"
+  },
+  "scope": "Independent /root/local_probe_review approved exact H audit-only and four L identity-preserving schema repairs; original failure and reviewed code lineage bound, all other gates unchanged.14tests,Ruff including format clean,Pyright0. One new CPU-only audit allowed.",
+  "quality_certified": false,
+  "qualification_allowed": false,
+  "route_qualified": false,
+  "promotion_allowed": false,
+  "winner_selected": false
+}

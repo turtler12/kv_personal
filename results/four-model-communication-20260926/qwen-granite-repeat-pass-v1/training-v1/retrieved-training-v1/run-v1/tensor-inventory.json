@@ -1,0 +1,17 @@
+{
+  "historical_tensor_files_hashed": 0,
+  "new_tensor_files": 1,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "records": [
+    {
+      "bytes": 278287737,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-repeat-pass-v1/training-v1/attempt-v1/run-v1/training/adapter-endpoint-02496.pt",
+      "sha256": "0ef6a3641d91d73a0996b6332ab809af9b7fd07f4a580ad3fc67c1f4a7d6eb2f"
+    }
+  ],
+  "route_qualified": false,
+  "schema": "qwen-granite-repeat-pass-training-tensor-inventory/v1",
+  "winner_selected": false
+}

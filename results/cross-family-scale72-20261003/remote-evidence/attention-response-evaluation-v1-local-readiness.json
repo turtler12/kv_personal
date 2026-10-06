@@ -1,0 +1,18 @@
+{
+  "checked_at": 1791227106.3060338,
+  "completed_training_cpu_admission_required": true,
+  "files": {
+    "evaluate_attention_response_v1.py": "e693e41a2c67ee932f6edba345550167dd531fadb3f54497bb3134315078f4af",
+    "supervise_attention_response_evaluation_v1.py": "6c051ad163cee1b1ce441e42b20d365fe8de1094db970700a84172d5535239f2",
+    "test_evaluate_attention_response_v1.py": "3c3a7784a646872f3480ee215d1002c50cbda3171be0ae56687f6aa0c5eed0d7",
+    "test_supervise_attention_response_evaluation_v1.py": "c82fcd217fe63d91db87d0929fa17f14ac0beed1891b99af7963032f643e9945"
+  },
+  "final_unused": true,
+  "independent_critic": "v7_training_dynamics: OKAY, no blocker; fresh152tests",
+  "pyright": "0 errors or warnings, both owning agents",
+  "remote_deployed": false,
+  "ruff": "passed by both owning agents",
+  "schema": "scale72-attention-evaluation-local-readiness/v1",
+  "scientific_protocol": "5checkpoints x512selectorrows;3840paired/controlrows;exact79booleanacceptancegatesunchanged",
+  "targeted_tests_passed": 152
+}

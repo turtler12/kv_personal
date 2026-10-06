@@ -1,0 +1,58 @@
+{
+  "approved": true,
+  "bindings": {
+    "PLAN.md": {
+      "bytes": 6005,
+      "sha256": "26831675f297f28495e0573f1910ccafc870b98141bad1b9173ba553f4b08d93"
+    },
+    "cases-v1.json": {
+      "bytes": 174573,
+      "sha256": "0f8f8aaa071c02669b6f3166fee99df049a187567e7dc7a8d592c27eb0663d7b"
+    },
+    "precision-acceptance-v1.json": {
+      "bytes": 5045,
+      "sha256": "19bbac907dd1cf504e2b14325efa0ba080e487a2776b5c80b31e65e2ee83ed94"
+    },
+    "selection-v1.json": {
+      "bytes": 43627,
+      "sha256": "bec3afd6d961012573e90f004c3f6ddad3e99b15a3c9865b7089ce5938be9559"
+    },
+    "source-feasibility-acceptance-v1.json": {
+      "bytes": 1159,
+      "sha256": "3fdeb055265768069e837196af37414b4a41c1b676c79547b45f7a9ba71ac769"
+    },
+    "storage-plan-v1.json": {
+      "bytes": 1044,
+      "sha256": "6173e93e5e9c450331baff2fae379ad5c79ea4230efd190f25d3af27a6453502"
+    }
+  },
+  "checks": {
+    "all20TRAINarticles_and_hashes_match_priorselection": true,
+    "determinism_first_update_admission_required": true,
+    "exact16initializer4fit64update_schedule": true,
+    "fit_and_parity_gates_unchanged": true,
+    "newroute_fresh_captures_required": true,
+    "no_DEV_or_OUTER_forwards": true,
+    "resource_and_storage_limits_bound": true,
+    "source_prior_evidence_native_execution_only": true,
+    "target_bf16_fp32_precision_accepted": true
+  },
+  "conditions": [
+    "Independent exact code/bundle readiness and actual CPU preflight before GPU launch.",
+    "Fresh source/target traces, gradients, parity, model immutability, strict cleanup and lineage must pass; no route-quality inference."
+  ],
+  "data_sha256": "0f8f8aaa071c02669b6f3166fee99df049a187567e7dc7a8d592c27eb0663d7b",
+  "launch_approved": false,
+  "plan_sha256": "26831675f297f28495e0573f1910ccafc870b98141bad1b9173ba553f4b08d93",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "recorded_by": "/root from reviewer verdict",
+  "reviewer": "/root/parallel_fit_review",
+  "route_qualified": false,
+  "schema": "qwen-granite-adapter-fit-plan-approval/v1",
+  "selection_sha256": "bec3afd6d961012573e90f004c3f6ddad3e99b15a3c9865b7089ce5938be9559",
+  "storage_sha256": "6173e93e5e9c450331baff2fae379ad5c79ea4230efd190f25d3af27a6453502",
+  "verdict": "APPROVE_BOUNDED_TRAIN_FIT_PREREQUISITE",
+  "winner_selected": false
+}

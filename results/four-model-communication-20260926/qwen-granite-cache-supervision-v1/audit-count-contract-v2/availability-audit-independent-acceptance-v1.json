@@ -1,0 +1,132 @@
+{
+  "accepted_source_inventory": {
+    "bytes": 33482703,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/availability-dependency-recovery-v2/availability-audit-v1.json",
+    "sha256": "22751c36a9d40df4b69b1dc94170277e71b7e3c75c95148ae4cac972071d4207"
+  },
+  "approved": true,
+  "audit": {
+    "bytes": 32458421,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/audit-count-contract-v2/availability-audit-count-contract-v2.json",
+    "sha256": "a4dc4793dbcab866fd58f383fb97ecfdb2ca3cee22dde1e2e2a99e97899e1bc0"
+  },
+  "audit_only_inputs_replayed": 3,
+  "code_review": {
+    "bytes": 1858,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/audit-count-contract-v2/code-review-v1.json",
+    "sha256": "3db0c247a4d9cc5917f28dfa04576004ce68d73133efb761aeb9ba267642b69d"
+  },
+  "counts": {
+    "approximately-256": {
+      "by_quartile": {
+        "q1": 260,
+        "q2": 397,
+        "q3": 662,
+        "q4": 450
+      },
+      "eligible": 1769
+    },
+    "approximately-512": {
+      "by_quartile": {
+        "q1": 328,
+        "q2": 573,
+        "q3": 532,
+        "q4": 311
+      },
+      "eligible": 1744
+    }
+  },
+  "data_selected": false,
+  "eligible_rows": 3513,
+  "execution": {
+    "claim": {
+      "bytes": 72,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/audit-count-contract-v2/availability-audit-count-contract-v2.claim",
+      "sha256": "63ea3c0eed8c3dd31fea1c519ea2bd8d4c5891c6f0a52e9b6b18733c70f478de"
+    },
+    "exit": {
+      "bytes": 157,
+      "path": "/private/tmp/gh-cache-availability-count-v2-20261005-exit.json",
+      "sha256": "ff9984e9c90d432eb6e3abc9904b7c5800c9fd5ce0b686abadeeb9a62e1689bb"
+    },
+    "live": {
+      "bytes": 965,
+      "path": "/private/tmp/gh-cache-availability-count-v2-20261005-live.json",
+      "sha256": "a1404f3eac1b67fa8e883b2167dc3dd29bec9032d309cec0038fde45e9b0512f"
+    },
+    "log": {
+      "bytes": 0,
+      "path": "/private/tmp/gh-cache-availability-count-v2-20261005.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "exposed_article_count": 18260,
+  "exposed_case_count": 19556,
+  "exposure_bindings_replayed": 2462,
+  "exposure_inputs_sha256": "d0c7844bb404e8ae06360f8d123674c8ef422b6889d08e29be9852a00e0fb14d",
+  "feasibility": {
+    "assignment_article_ids_persisted": false,
+    "assignment_case_ids_persisted": false,
+    "globally_article_disjoint_assignment_exists": true,
+    "required_cases": 64,
+    "required_per_bucket": 32,
+    "required_per_bucket_quartile": 8,
+    "selection_performed": false
+  },
+  "gpu_used": false,
+  "model_forward_performed": false,
+  "network_used": false,
+  "original_failure": {
+    "bytes": 531,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/audit-v1/availability-audit-failure-v1.json",
+    "sha256": "f042c825bd01472ff5ce974c707fa1acdeb1e023ddc6474c936852cedc29430f"
+  },
+  "original_failure_evidence": {
+    "bytes": 2734,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/audit-v1/execution-failure-v1/evidence.json",
+    "sha256": "670c42fbd252bd5fbbe0514b721e10e463b0897a104eec407d45091bbd24dfd8"
+  },
+  "outcome_values_used": false,
+  "payload_sha256": "a54d595f70d6649f6eb8289f7f710c6d73787349085215ee56e35e60c8e3cfcf",
+  "producer": {
+    "bytes": 13736,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/audit-count-contract-v2/prepare_availability_count_contract_v2.py",
+    "sha256": "0f77030c0bec2ed72c91adea40b7d1e8c9a20176f74d0311de26fad5b64bf556"
+  },
+  "promotion_allowed": false,
+  "proposal": {
+    "bytes": 13142,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/PROPOSAL.md",
+    "sha256": "95ed51b56cd9c33267a1c9fbfefff1e268e9fe35cea6f48739d20192944e5093"
+  },
+  "proposal_review": {
+    "bytes": 1648,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/proposal-independent-review-v1.json",
+    "sha256": "f7cf1dc264afa8a4ba966effbd11a463d98cc8199e03135238dad4ac8dd629ec"
+  },
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "recorded_utc": "2026-10-05T20:18:44.893075+00:00",
+  "reviewer": "/root/local_probe_review",
+  "route_qualified": false,
+  "runtime_dependency_closure_sha256": "e96fe1e554cf20b3107706762df7e23936e7acdbc562534b541ad877dd65ac52",
+  "schema": "qwen-granite-cache-supervision-availability-audit-independent-acceptance/v1",
+  "scope": "Accepts sufficient outcome-blind availability only. Exact persisted exposure binding hashes and identity extraction were independently replayed; eligible inventory has no intersection with the exposure union. No cohort selected; no quality claim.",
+  "selection_contract_review": {
+    "bytes": 2506,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/selection-contract-independent-review-v1.json",
+    "sha256": "01c88b96fef8cc4f2e11c1b3fc345d720fbb12909139db38bccbf0b64f7ad172"
+  },
+  "selection_performed": false,
+  "selector_execution_permitted_only_under_separately_reviewed_frozen_contract": true,
+  "tensor_values_read": false,
+  "tests": {
+    "bytes": 9757,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/audit-count-contract-v2/test_prepare_availability_count_contract_v2.py",
+    "sha256": "174055a76e6694ece95f4d484b75dc895bb870bd26c4e5bf8522f865251c7abb"
+  },
+  "unique_article_count": 1892,
+  "unique_case_count": 1892,
+  "verdict": "ACCEPT_FROZEN_CACHE_SUPERVISION_ELIGIBILITY_INVENTORY",
+  "winner_selected": false
+}

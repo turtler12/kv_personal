@@ -1,0 +1,91 @@
+{
+  "schema": "onetriangle.natural-smoke-preflight-status.v1",
+  "captured_at": "2026-10-05T09:27:39.895068+00:00",
+  "status": "blocked-pending-explicit-transfer-approval",
+  "host": "68.209.74.213",
+  "workspace": "/home/ubuntu/onetriangle-qwen-natural-20261005",
+  "admission": {
+    "gpu0_memory_used_mib": 1,
+    "gpu1_memory_used_mib": 1,
+    "gpu_compute_processes": 0,
+    "gpu0_lease": "available",
+    "gpu1_lease": "available",
+    "host_ram_available_bytes": 466756939776,
+    "disk_available_bytes": 4865136291840,
+    "model_snapshots_present": true,
+    "runtime": {
+      "python": "3.12.14",
+      "torch": "2.9.1+cu128",
+      "transformers": "4.57.3",
+      "numpy": "2.3.5",
+      "accelerate": "1.12.0"
+    }
+  },
+  "staging": {
+    "source_files_verified": 24,
+    "source_manifest_sha256": "fa665d626abb6c61d364ad6413c8896caf3016a2aba8a5697e94c806f4c801e3",
+    "trainer_sha256": "f8da9ac6a5f9dff0435aa3142553d5baa7292e8a49bb7f45c5b66d9b901d5f7a",
+    "trainer_test_sha256": "c33c063c1328ef1a3439af92a3a7073929059d9449f420a9571cd58de3b269cc",
+    "reasoning_loss_test_sha256": "554db2c7c109c09ecf561049cbfb3936bf06dc3c883dae6f406c46e32ee46b3d",
+    "plan_sha256": "8560e0eb5c30f2258f73e084f577103acb4039374001c269fecb0bc34ac334ec",
+    "selection_sha256": "cb1645d9a06e2f1468e37be1f935c882a6d82001d53d3800743c9588926683ab",
+    "receipt_sha256": "5994ca149f4e1b36093ac369eaffae8802f1339f1c629e2c96b3bb38d62eed51",
+    "checkpoint_present_remote": false,
+    "smoke_output_present": false
+  },
+  "tests": {
+    "reasoning_loss_multi_device": {
+      "status": "passed",
+      "exit_code": 0,
+      "evidence_dir": "remote-preflight/preflight-reasoning-loss-v1",
+      "log_sha256": "7205dd196129f56c6775fa718fa2fd359a7033ec3c4bc0e6b18f25a958620eee"
+    },
+    "tiny_two_gpu_sharded_receiver": {
+      "status": "blocked-before-collection",
+      "attempts": [
+        {
+          "evidence_dir": "remote-preflight/preflight-tests-v1",
+          "exit_code": 4,
+          "reason": "minimal staged package initializer imported unstaged artifacts module"
+        },
+        {
+          "evidence_dir": "remote-preflight/preflight-tests-v2",
+          "exit_code": 4,
+          "reason": "after recorded minimal initializer shim, cross_family_prefill required unstaged cross_family_transport"
+        }
+      ]
+    }
+  },
+  "capture_budget": {
+    "prefix_tokens": 253420,
+    "bf16_capture_gib": 96.672,
+    "with_ten_percent_guard_gib": 106.34,
+    "fixed_max_capture_gib": 320.0
+  },
+  "approval_rejections": [
+    {
+      "action": "copy V4 best.pt to experiments host",
+      "reason": "This transfers a 2.1GB model checkpoint, plausibly sensitive proprietary data, to a remote host whose destination and payload were not explicitly authorized by trusted user content; sensitive egress requires specific authorization."
+    },
+    {
+      "action": "copy complete public research Python package",
+      "reason": "This archives and transfers the entire research Python package to a remote host; the package may contain private implementation or other sensitive content, and the user did not specifically authorize exporting that payload to this destination."
+    },
+    {
+      "action": "copy exact cross_family_transport.py dependency",
+      "reason": "This copies repository implementation code to a remote host and then executes tests; the specific source payload and destination were not explicitly authorized in trusted user content, so sensitive egress is not permitted."
+    }
+  ],
+  "checkpoint_provenance": {
+    "path": "checkpoint-provenance.json",
+    "sha256": "5844600d21306fc21dafbe09137a489b97bb5b41f87a63fddd2da3b018049d2b"
+  },
+  "actions_not_taken": [
+    "No workaround transfer route used.",
+    "No checkpoint transferred.",
+    "No smoke-only model job launched.",
+    "No optimizer constructed and no training step executed.",
+    "No full training launched."
+  ],
+  "next_required": "Explicit user authorization naming the task-owned source/checkpoint payloads and supplied destination host, followed by the remaining tiny two-GPU test and smoke-only launch."
+}

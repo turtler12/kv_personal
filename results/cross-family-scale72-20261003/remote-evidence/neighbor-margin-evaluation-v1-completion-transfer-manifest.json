@@ -1,0 +1,79 @@
+{
+  "files": {
+    "neighbor-margin-evaluation-v1-development-exit.json": {
+      "sha256": "f0223d0bef1b099ab6dfb4b07cc3ad989a1ae127fb4497f6c0ca4fbcd1aa88e8",
+      "size": 222
+    },
+    "neighbor-margin-evaluation-v1-development-supervisor.json": {
+      "sha256": "4873b7cfaae43484487f4bb771e8de3cd8c9bb1e8abbd2efa8a257f98e457c44",
+      "size": 6789
+    },
+    "neighbor-margin-evaluation-v1/development/DONE.json": {
+      "sha256": "91d2b61c0b1559e1e1010862376a4cabe7d33517fa91f1956a809044771de2be",
+      "size": 650
+    },
+    "neighbor-margin-evaluation-v1/development/REJECTED.json": {
+      "sha256": "60fa34c22a86e85a94460a5856bff2a9b59549d375b9dbdf634090ee2e2e3876",
+      "size": 7737
+    },
+    "neighbor-margin-evaluation-v1/development/paired-rows.jsonl": {
+      "sha256": "95dd383c9e04998a86f058abed8604f20c56d08c79b7069a0902d5fc57a9789e",
+      "size": 5063211
+    },
+    "neighbor-margin-evaluation-v1/development/paired-summary.json": {
+      "sha256": "e1e84f68436786ca52e8f4d4c68cd62bd6f43dd032dd60fa07bddf192ed55352",
+      "size": 16179
+    },
+    "neighbor-margin-evaluation-v1/development/selection-step-00000.jsonl": {
+      "sha256": "8345b73fab49c2ce2a2e31940f9d0e4af29a1fa1416fc79f50e905cc4229e194",
+      "size": 449542
+    },
+    "neighbor-margin-evaluation-v1/development/selection-step-00000.summary.json": {
+      "sha256": "7a634bc742e479fb9e8337383f2f53d242779e41550e03850df42899f5d78af1",
+      "size": 2708
+    },
+    "neighbor-margin-evaluation-v1/development/selection-step-00032.jsonl": {
+      "sha256": "de4f36361666e27f6e096c01bf4f8735b1d5ae5772685a27ac67f5d1a16a8f98",
+      "size": 449329
+    },
+    "neighbor-margin-evaluation-v1/development/selection-step-00032.summary.json": {
+      "sha256": "4bdc9780f46033f219f8a61bba5f112a3e9352d1e7791156ed5fa85704eee4eb",
+      "size": 2717
+    },
+    "neighbor-margin-evaluation-v1/development/selection-step-00064.jsonl": {
+      "sha256": "b27c14c2835db26be2b67b0a44ecb0acd207066248176cf6c4f53fb3d844af1d",
+      "size": 449433
+    },
+    "neighbor-margin-evaluation-v1/development/selection-step-00064.summary.json": {
+      "sha256": "1b5ff1a7a8955e48b4e6031b558576708ea80f9bfcb69b8562bd8237dbd8d73e",
+      "size": 2718
+    },
+    "neighbor-margin-evaluation-v1/development/selection-step-00096.jsonl": {
+      "sha256": "3849d05eb7827b42643d495a385233421d3676b922be6f12f66d4104950b7081",
+      "size": 449510
+    },
+    "neighbor-margin-evaluation-v1/development/selection-step-00096.summary.json": {
+      "sha256": "14be75ec0fc6a658f066c8a8b665a126477db937cd0a20dd995dd43d81684793",
+      "size": 2708
+    },
+    "neighbor-margin-evaluation-v1/development/selection-step-00128.jsonl": {
+      "sha256": "60e9476142d3f940c700347d5ae20211e9260f8f87342c9c13f0d9cf4531ed1e",
+      "size": 449485
+    },
+    "neighbor-margin-evaluation-v1/development/selection-step-00128.summary.json": {
+      "sha256": "cffaee694d51b13091292433e6f8fd35deef8a0f73e6457cfeab3d117f4ad987",
+      "size": 2710
+    },
+    "neighbor-margin-evaluation-v1/development/selection.json": {
+      "sha256": "7353dcdc3f8ad56f3925ec675a36f5949f4be693a3cef5d0b3feb31ad48e6334",
+      "size": 2238
+    },
+    "neighbor-margin-evaluation-v1/provenance.json": {
+      "sha256": "4e64391843765184c858ef486a4dff0b07466d8245c442bf7b92a24f5839dfa4",
+      "size": 6632
+    }
+  },
+  "paired_cases_reused_from_existing_local": "results/cross-family-scale72-20261003/remote-evidence/length-adaptation-evaluation-v3/development/paired-cases.json",
+  "paired_cases_sha256": "1f3d307234328bbae1c896b86d05c44cd1a1a0bc590e2d1a74e61a9c794c80e1",
+  "remote_time": 1791208622.8009233
+}

@@ -1,0 +1,16 @@
+{
+  "bytes": 805716480,
+  "candidate_evaluation_observed": false,
+  "cases": 64,
+  "manifest": {
+    "bytes": 712199,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/evaluation-v1/attempt-v1/run-v1/native/references.json",
+    "sha256": "4804a8c0bd5563ad66813dde1472f18d89a7235f467c136ac37af1a6122779d9"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "olmo-granite-selected-layer-comparison-native-references-frozen/v1",
+  "winner_selected": false
+}

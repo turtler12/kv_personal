@@ -1,0 +1,47 @@
+{
+  "GPU_started": false,
+  "actual_layer_mapping_checked_in_CPU_preflight_and_execute": true,
+  "collector_exact_physical43pt_set_regression": true,
+  "files": {
+    "build_bundle.py": {
+      "bytes": 5927,
+      "sha256": "542a5a1957a6e06015f3300fb5e16e7654f40e01ed39a132902378f32fbd4cd5"
+    },
+    "collect_probe.py": {
+      "bytes": 61417,
+      "sha256": "2a2046c097ead7e8b4d667713382af86c8e88a7bf640cf00490cd295639ac983"
+    },
+    "fit_probe.py": {
+      "bytes": 66093,
+      "sha256": "89c3931f156ffc59ef063d3988f000ab20ffd460b830ce3606944ac576c8e0b2"
+    },
+    "launch_probe.py": {
+      "bytes": 12782,
+      "sha256": "b5f5c1e474c3ec3b93279b85d6ff7cdb1ac01414d20643284b62656f483df85f"
+    },
+    "operate.py": {
+      "bytes": 6491,
+      "sha256": "32fa9bcf1a75f20731ccc629c384c487e84f7a8cb3696399874ae5c8b44c1312"
+    },
+    "render_preflight.py": {
+      "bytes": 2785,
+      "sha256": "44eaa99bfa87d09e688b0659292cfdf5d8f4c4f20aed0b8959ace68ab127bdc9"
+    },
+    "selected_layer_training.py": {
+      "bytes": 18722,
+      "sha256": "a93dc942903284e0bd0f36b02ee236f57ecaa68d7e8408d653d55f2edb2d55aa"
+    },
+    "test_collect_probe.py": {
+      "bytes": 21239,
+      "sha256": "a76bf1af97d1a78a68ec63d41502a5b5b86f949ce67fbf01f7e44c4f0c95ee62"
+    },
+    "test_fit_probe.py": {
+      "bytes": 19570,
+      "sha256": "9e4419028679c279beb7ba6ce18987a60329c3b2b5d64721577fc1a37e0486dd"
+    }
+  },
+  "pyright_errors": 0,
+  "ruff": "passed",
+  "tests_passed": 38,
+  "uploaded_helper_regression_exercises_all36layers": true
+}

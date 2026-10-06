@@ -1,0 +1,12 @@
+{
+  "free_bytes": 3535473938432,
+  "new_bytes_maximum": 1099511627776,
+  "passed": true,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reserve_bytes": 32212254720,
+  "route_qualified": false,
+  "schema": "olmo-granite-coverage-extension-source-capture-storage-admission/v1",
+  "winner_selected": false
+}

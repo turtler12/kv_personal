@@ -1,0 +1,11 @@
+{
+  "admission": {
+    "cpu_only": true
+  },
+  "done_sha256": "40763ca1d2342ed6f2687ebca9ca4d35261f46424cda55d3badd9935d48bac7b",
+  "exit_code": 0,
+  "finished": 1791245611.6957808,
+  "stage": "prepare",
+  "started": 1791245394.5434575,
+  "worker_pid": 2633618
+}

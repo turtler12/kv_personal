@@ -1,0 +1,12 @@
+{
+  "audit_sha256": "01503a36264fdfbabe48b7d3630ab78455783298a3712f93604fe3a1ce02780b",
+  "files": {
+    "development-length-adaptation-v1-latency.pdf": "8b71942ad3f5c925e45f4d50ef9d9840eaa97b205f2d4811828f59a7e7b3ba12",
+    "development-length-adaptation-v1-latency.png": "81f37a2276c0ea8399ea2cc142ad899d344d14b27aee450f8766fdac4174e10e",
+    "development-length-adaptation-v1-quality.pdf": "987e4b29bb783b4d8e28fd7094fb9b96be4e67065db27377ce6d99133f3e3133",
+    "development-length-adaptation-v1-quality.png": "dafa50ff1451cb78796f2b9275222db7272e86188cb348e19637f3f220befa93"
+  },
+  "plotter_sha256": "453bdfbed6721226cbb6aa5a229c62848cd32edf57622178a3b631cc828edd7d",
+  "scientific_acceptance_passed": false,
+  "visual_review_pending": true
+}

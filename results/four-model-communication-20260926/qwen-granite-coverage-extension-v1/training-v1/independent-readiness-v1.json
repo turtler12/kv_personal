@@ -1,0 +1,15 @@
+{
+  "approved": true,
+  "archive_sha256": "19d3ff14199bf3c021efa4d5e0463b7e35162ec645751178136987d4d7722e72",
+  "config_sha256": "19c1a6cdc875366285037d77e746bc83e3e3aad531b1a3d98ad49071a577b067",
+  "driver_sha256": "0e0208493a5db73eceb89dce246c2fa7839afc8bea8c445fd5adcc00caec9eab",
+  "launcher_sha256": "d75c6a1f4a31024072b6c032de1cbb5f99d9b7f49f131dd18c073aa9e89bcd75",
+  "manifest_sha256": "1bec1848029f2fbfe841a5d2090a31e0d6a1ac6bbd63c99f6f1acd0d873973e9",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-coverage-extension-training-independent-readiness/v1",
+  "verdict": "APPROVE_FIXED_TRAINING_RUN",
+  "winner_selected": false
+}

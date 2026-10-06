@@ -1,0 +1,155 @@
+{
+  "admission": {
+    "compute_processes": "GPU-ea009b3e-2d3e-9919-80ab-32f9d9c9643f, 2509666, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\nGPU-1eb2f5ea-1cb6-f9c0-dd7e-623b52618563, 2509666, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\nGPU-780a85bb-fa82-8b95-d13c-f974ec48477b, 2509666, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\nGPU-1376d956-093f-18f2-7bed-cdb5f616ad61, 2518292, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n",
+    "gpus": [
+      [
+        "0",
+        "GPU-f8302f61-3a57-df07-2e7b-f7b6b28a89d7",
+        "81080"
+      ],
+      [
+        "1",
+        "GPU-01546b89-6962-883d-f7ba-1f9cf415857f",
+        "81080"
+      ],
+      [
+        "2",
+        "GPU-b4b39a16-29bd-a4b2-319f-2972dbf09d01",
+        "81080"
+      ],
+      [
+        "3",
+        "GPU-6256d5d8-157e-8e41-85e2-8b2ff6dcd06b",
+        "81080"
+      ],
+      [
+        "4",
+        "GPU-ea009b3e-2d3e-9919-80ab-32f9d9c9643f",
+        "63115"
+      ],
+      [
+        "5",
+        "GPU-1eb2f5ea-1cb6-f9c0-dd7e-623b52618563",
+        "47535"
+      ],
+      [
+        "6",
+        "GPU-780a85bb-fa82-8b95-d13c-f974ec48477b",
+        "47517"
+      ],
+      [
+        "7",
+        "GPU-1376d956-093f-18f2-7bed-cdb5f616ad61",
+        "16931"
+      ]
+    ],
+    "time": 1791191918.7173145
+  },
+  "campaign": "length-adaptation-evaluation-v3",
+  "command": [
+    "/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python",
+    "-u",
+    "/home/ubuntu/cross-family-scale72-20261003/length-adaptation-evaluation-src-v3/evaluate_length_adaptation_v3.py",
+    "--root",
+    "/home/ubuntu/cross-family-scale72-20261003",
+    "--output",
+    "/home/ubuntu/cross-family-scale72-20261003/length-adaptation-evaluation-v3",
+    "--stage",
+    "development"
+  ],
+  "completed": [
+    {
+      "done_sha256": "4a6f5010f60f149c807bec4598e516f1a84578559d11f0102294a44365f57b56",
+      "exit_code": 2,
+      "finished": 1791195028.523738,
+      "stage": "development",
+      "started": 1791191918.7195523,
+      "worker_pid": 2552557
+    }
+  ],
+  "development_rejection": {
+    "done_sha256": "4a6f5010f60f149c807bec4598e516f1a84578559d11f0102294a44365f57b56",
+    "failed_gates": [
+      "length_1024_changed_wrong_source_accuracy_at_least_90pct",
+      "length_4096_changed_wrong_source_accuracy_at_least_90pct",
+      "length_8192_native_sparse_gap_at_most_5pp",
+      "length_8192_sparse_accuracy_at_least_95pct"
+    ],
+    "paired_rows_sha256": "3ee8a9964b8b499f6d4d0df2fa439f64e9642949b0299e1da445779b52b10d3a",
+    "selection_products_sha256": {
+      "0": {
+        "rows": "9aadcc2f57387300debff55c4f23a3c6670c9223857bb0c2b6018f1c50b3151a",
+        "summary": "dd163eee7812db3f62818e2a2653c32eaa1d867d08104b4a27075ee163cfe50a"
+      },
+      "128": {
+        "rows": "845a0b4ff44e81002bb9b486a042d97c5bd2546ecc4d293a36580a511d433992",
+        "summary": "4db22bd920d571fbaad925776773e3c75b777e407122db9745d867831d2f8ff6"
+      },
+      "32": {
+        "rows": "6bf7dc2c81d927b504eb9c400981b013af4759acb40a99ecdbf7e522a656fe70",
+        "summary": "2583d3aa7072ebf2f67c4e44de7b978ca5c2d678ff9763707abd1248c42c245c"
+      },
+      "64": {
+        "rows": "83cf07ca1da901c405f5ef8ecc1d7334c00e2747b98e453fc427cd681da04ba4",
+        "summary": "add53c8dd9503d030241f67ca1928ae6a08c2b04e282ab74f26451b2c88dc392"
+      },
+      "96": {
+        "rows": "0c3155ad483e9f29b54fc5fad5d5f212efdea909e107e1bd2ee8ef76a70d2cc9",
+        "summary": "0a1b921b3ad5002242a98d553f0812798de99ee9d51d3bec481a41d0ec645d05"
+      }
+    },
+    "selection_sha256": "c1f05eb9f8fea550b43d57a485debce930a18b6ea9ff2c37b31e256ef6b019ca",
+    "verdict_sha256": "896339df9a9700f07d80eddc0ebcc6542ce76ef3af5c2757cbf8b5f551e6cddb"
+  },
+  "evaluation_source_manifest_sha256": "971bc83d13ebeeb0c3700f21b0542cdd84a67caa11764c20e51c43da8289330d",
+  "evaluator_sha256": "c34ffe9d530147135e5dfc22adfa8ba814bf784c3d4f8fcd2ccb9af47712c3d5",
+  "failed_v2_admission": {
+    "failed_before_gpu_admission": true,
+    "launch_sha256": "5e9d688e1209aee86e86274113fe6afa60bee2fc5b8343085f7be0209b9111b5",
+    "output_and_gpu_worker_artifacts_absent": true,
+    "source_manifest_sha256": "477c9e86305af19f618b41a1121e7f14649602acc1da282ab3d0f478eade5173",
+    "supervisor_log_sha256": "2146ea87c22fd28ed9fc21e69ec746472aa0ce36aa5f6b944777d1c61664d232"
+  },
+  "finished": 1791195041.825264,
+  "lock_inode": 26062851,
+  "phase": "development",
+  "pid": 2552433,
+  "production_source_manifest_sha256": "58a3d5c807d21be5fff3a0a279b2fb6935fda5df1f11e59f19dd7d5463e951f6",
+  "source_version": "length-adaptation-evaluation-src-v3",
+  "stage": "development",
+  "started": 1791191869.6405435,
+  "status": "development_rejected",
+  "training_campaign": "length-adaptation-v2",
+  "training_source_manifest_sha256": "c0046c7fec7eb6b7a4d4c538539958acd09197abc69a93cb19f51e492c75a9a8",
+  "verified_training": {
+    "candidate": "length-adaptation-v2",
+    "checkpoint_sha256": {
+      "step-00000.pt": "29f955b595d482678523fab52e48aa38868043df591fe751fc04c19b08339a70",
+      "step-00032.pt": "70bc3295c3c570c1fdc01a2d0331a4deb8f77eff0e381dae8cd7798be35bba3b",
+      "step-00064.pt": "baac4dc5aaf4e5df99f44b7055361e83f0336888358830777eb5c1d97005f2d3",
+      "step-00096.pt": "6e97bfe668c078c9a0e6e51e9c49fc84131b4b732c5b1cb4ddca4d255188f949",
+      "step-00128.pt": "7e443336c26788702065f777cb208949ff4e03b60cf51ccffe853de85f1ea7b5"
+    },
+    "config_sha256": "6ff89fadd94c0de4a1a045342803f65372f42b2d06bdc0d6df361b6e05802257",
+    "evaluator_training_provenance": {
+      "config_sha256": "6ff89fadd94c0de4a1a045342803f65372f42b2d06bdc0d6df361b6e05802257",
+      "cpu_tensor_proof_threads": 8,
+      "parent_adoption_sha256": "adad7bbcca63216757445dc7fce0a3cfbc5a9cc1551616aa0c03d04edebc68dc",
+      "parent_audit_sha256": "949881f84ff73fffa3dd0528d69c556fbcbf6f12cc57875ed6c5a533ad22486a",
+      "predecessor_rejection_sha256": "01503a36264fdfbabe48b7d3630ab78455783298a3712f93604fe3a1ce02780b",
+      "predecessor_schedule_sha256": "6ff8a0d44ef26c7d5c3c03e7607948c5fee641d2bd1487bb02786af48baca4fb",
+      "public_model_manifest_sha256": "3afe5d99b403a36af77a8e0c7e5709091bc4543a9f30d329a2b38109020b20ea",
+      "smoke_done_sha256": "fdba0627002e1ba7bf60ec5ffed7ae20e25824a4793dd54ac999653d90192440",
+      "staging_done_sha256": "d7e7cbd5164617e0c8c3f565408e124fd4e6625a74e729f55b334289fd73b83f",
+      "state_proof_sha256": "a1670b1b73820e67c79828b232d47981118c886ffc2ba91e8ac85915515b7771",
+      "train_done_sha256": "6848c74984ec7d82129719b269e35d80899f21957e92fe1d935cf0eb4d3a9a49"
+    },
+    "preparation_audit_sha256": "fd5d22cd05ce0f6cc29c82e2d1d25de713aa2b1bf7a8a0dc32fc12c44c8ba3f6",
+    "prepare_done_sha256": "fd7cdcbb6870354200a6c1864e52e860475c1a8e19e46e1f1c575e47033b8315",
+    "prepare_supervisor_sha256": "bdeb93f9c84fde3dd87b6587dd0ef0d282f944966d3cd57c4f38ab399830a6da",
+    "smoke_done_sha256": "fdba0627002e1ba7bf60ec5ffed7ae20e25824a4793dd54ac999653d90192440",
+    "train_done_sha256": "6848c74984ec7d82129719b269e35d80899f21957e92fe1d935cf0eb4d3a9a49",
+    "training_supervisor_sha256": "1efc8915b67745d0dc79d800b1b87b7f1b17eaf02c090aacef1f750ee70ed3f1"
+  },
+  "worker_pid": 2552557
+}

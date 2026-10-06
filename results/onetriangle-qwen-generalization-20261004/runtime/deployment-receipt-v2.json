@@ -1,0 +1,185 @@
+{
+  "schema": "onetriangle.runtime-deployment.v2",
+  "observed_at_utc": "2026-10-05T00:49:04.214048+00:00",
+  "host": "209.20.157.40",
+  "listen": "127.0.0.1:8776",
+  "base_receipt": "deployment-receipt-v1.json",
+  "engine_sha256": "11b7d62c1bb98b6e30541abdf79fd4b3936863477ebdd9bc15f5b06b5253d361",
+  "launch": {
+    "pid": 2502095,
+    "supervisor_pid": 2502087,
+    "gpus": "4,5,6",
+    "command": [
+      "env",
+      "ONETRIANGLE_LOCAL_FILES_ONLY=true",
+      "ONETRIANGLE_MAX_CONTEXT_TOKENS=16384",
+      "ONETRIANGLE_MAX_SESSIONS=8",
+      "ONETRIANGLE_MAX_CACHE_BYTES=17179869184",
+      "ONETRIANGLE_MAPPER_PATHS={\"qwen3-8b->qwen3-32b\":\"/home/ubuntu/onetriangle-qwen-generalization-20261004/weights/best.pt\"}",
+      "/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python",
+      "demos/onetriangle-transfer/server.py",
+      "--engine",
+      "--port",
+      "8776",
+      "--results",
+      "/home/ubuntu/onetriangle-qwen-generalization-20261004/results"
+    ],
+    "started": 1791161259.5559745
+  },
+  "health": {
+    "status": "ready",
+    "ready": true,
+    "error": null,
+    "loaded_models": [
+      "qwen3-32b",
+      "qwen3-8b"
+    ],
+    "sessions": 0,
+    "cache_bytes": 0,
+    "loaded_mappers": [
+      "qwen3-8b->qwen3-32b"
+    ],
+    "telemetry": {
+      "qwen3-8b": {
+        "prefill_tokens": 11,
+        "transfer_native_tokens": 0,
+        "transfer_refresh_tokens": 0,
+        "decode_forward_tokens": 0
+      },
+      "qwen3-32b": {
+        "prefill_tokens": 0,
+        "transfer_native_tokens": 0,
+        "transfer_refresh_tokens": 0,
+        "decode_forward_tokens": 28
+      }
+    }
+  },
+  "models": {
+    "models": [
+      {
+        "id": "qwen3-8b",
+        "alias": "qwen3-8b",
+        "label": "Qwen3 8B \u00b7 prefill",
+        "model_id": "Qwen/Qwen3-8B",
+        "revision": "b968826d9c46dd6066d109eabc6255188de91218",
+        "device": "cuda:0",
+        "device_map": null,
+        "loaded": true
+      },
+      {
+        "id": "qwen3-32b",
+        "alias": "qwen3-32b",
+        "label": "Qwen3 32B \u00b7 decode",
+        "model_id": "Qwen/Qwen3-32B",
+        "revision": "9216db5781bf21249d130ec9da846c4624c16137",
+        "device": "cuda:1",
+        "device_map": {
+          "model.embed_tokens": 1,
+          "model.rotary_emb": 1,
+          "model.layers.0": 1,
+          "model.layers.1": 1,
+          "model.layers.2": 1,
+          "model.layers.3": 1,
+          "model.layers.4": 1,
+          "model.layers.5": 1,
+          "model.layers.6": 1,
+          "model.layers.7": 1,
+          "model.layers.8": 1,
+          "model.layers.9": 1,
+          "model.layers.10": 1,
+          "model.layers.11": 1,
+          "model.layers.12": 1,
+          "model.layers.13": 1,
+          "model.layers.14": 1,
+          "model.layers.15": 1,
+          "model.layers.16": 1,
+          "model.layers.17": 1,
+          "model.layers.18": 1,
+          "model.layers.19": 1,
+          "model.layers.20": 1,
+          "model.layers.21": 1,
+          "model.layers.22": 1,
+          "model.layers.23": 1,
+          "model.layers.24": 1,
+          "model.layers.25": 1,
+          "model.layers.26": 1,
+          "model.layers.27": 1,
+          "model.layers.28": 1,
+          "model.layers.29": 1,
+          "model.layers.30": 1,
+          "model.layers.31": 1,
+          "model.layers.32": 2,
+          "model.layers.33": 2,
+          "model.layers.34": 2,
+          "model.layers.35": 2,
+          "model.layers.36": 2,
+          "model.layers.37": 2,
+          "model.layers.38": 2,
+          "model.layers.39": 2,
+          "model.layers.40": 2,
+          "model.layers.41": 2,
+          "model.layers.42": 2,
+          "model.layers.43": 2,
+          "model.layers.44": 2,
+          "model.layers.45": 2,
+          "model.layers.46": 2,
+          "model.layers.47": 2,
+          "model.layers.48": 2,
+          "model.layers.49": 2,
+          "model.layers.50": 2,
+          "model.layers.51": 2,
+          "model.layers.52": 2,
+          "model.layers.53": 2,
+          "model.layers.54": 2,
+          "model.layers.55": 2,
+          "model.layers.56": 2,
+          "model.layers.57": 2,
+          "model.layers.58": 2,
+          "model.layers.59": 2,
+          "model.layers.60": 2,
+          "model.layers.61": 2,
+          "model.layers.62": 2,
+          "model.layers.63": 2,
+          "model.norm": 2,
+          "lm_head": 2
+        },
+        "loaded": true
+      }
+    ],
+    "transfer_modes": [
+      "direct",
+      "refresh",
+      "mapped",
+      "native"
+    ],
+    "mapped_edges": [
+      {
+        "source": "qwen3-8b",
+        "target": "qwen3-32b",
+        "loaded": true
+      }
+    ],
+    "thinking_default": "closed_think_short_answer"
+  },
+  "gpu_leases": {
+    "4": "held",
+    "5": "held",
+    "6": "held"
+  },
+  "gpu_inventory": [
+    "0, GPU-f8302f61-3a57-df07-2e7b-f7b6b28a89d7, 73223, 81559",
+    "1, GPU-01546b89-6962-883d-f7ba-1f9cf415857f, 61567, 81559",
+    "2, GPU-b4b39a16-29bd-a4b2-319f-2972dbf09d01, 59529, 81559",
+    "3, GPU-6256d5d8-157e-8e41-85e2-8b2ff6dcd06b, 59635, 81559",
+    "4, GPU-ea009b3e-2d3e-9919-80ab-32f9d9c9643f, 16353, 81559",
+    "5, GPU-1eb2f5ea-1cb6-f9c0-dd7e-623b52618563, 38221, 81559",
+    "6, GPU-780a85bb-fa82-8b95-d13c-f974ec48477b, 31979, 81559",
+    "7, GPU-1376d956-093f-18f2-7bed-cdb5f616ad61, 0, 81559"
+  ],
+  "service_processes": [
+    "PID    PPID STAT     ELAPSED CMD",
+    "2502087       1 S          01:26 /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python demos/onetriangle-transfer/gpu_job.py --run-dir runtime/server-run-v2 --gpus 4,5,6 -- env ONETRIANGLE_LOCAL_FILES_ONLY=true ONETRIANGLE_MAX_CONTEXT_TOKENS=16384 ONETRIANGLE_MAX_SESSIONS=8 ONETRIANGLE_MAX_CACHE_BYTES=17179869184 ONETRIANGLE_MAPPER_PATHS={\"qwen3-8b->qwen3-32b\":\"/home/ubuntu/onetriangle-qwen-generalization-20261004/weights/best.pt\"} /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python demos/onetriangle-transfer/server.py --engine --port 8776 --results /home/ubuntu/onetriangle-qwen-generalization-20261004/results",
+    "2502095 2502087 Sl         01:25 /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python demos/onetriangle-transfer/server.py --engine --port 8776 --results /home/ubuntu/onetriangle-qwen-generalization-20261004/results"
+  ],
+  "measurement_note": "Co-running activity uses physical GPUs 0-3. This receipt proves functional deployment on independently admitted GPUs 4-6; it is not a host-isolated or production-comparative latency result."
+}

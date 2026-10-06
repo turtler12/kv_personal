@@ -1,0 +1,107 @@
+{
+  "control_endpoint_maximum": 311836992,
+  "evaluation": {
+    "candidate_rows": 128,
+    "cases": 64,
+    "inner_timeout_seconds": 1680,
+    "outer_timeout_seconds": 1800
+  },
+  "evaluation_inner_timeout_seconds": 1680,
+  "evaluation_outer_timeout_seconds": 1800,
+  "evidence": {
+    "cache_supervision_feasibility_acceptance": {
+      "bytes": 3190,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/feasibility-objective-contract-v2/feasibility-independent-acceptance-v1.json",
+      "sha256": "98a4ac657488c7b6a7f52dc4ab56d5d3c2a2fef835a882613d4739ae036261d5"
+    },
+    "latent_capacity_evaluation_acceptance": {
+      "bytes": 2653,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/evaluation-v1/evaluation-independent-acceptance-v1.json",
+      "sha256": "fae6396849d035188641b8f54f3d1fc264b76da009cacb24e8489d314747ec7c"
+    },
+    "latent_capacity_feasibility_acceptance": {
+      "bytes": 3183,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/feasibility-predecessor-contract-v3/feasibility-independent-acceptance-v1.json",
+      "sha256": "de2f51639ff50adb299e28687e4d85285cfe3a4dd8c68d4e77f9c53a827223fd"
+    },
+    "latent_capacity_training_acceptance": {
+      "bytes": 2789,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/training-v1/training-independent-acceptance-v1.json",
+      "sha256": "b5e9076e13bca840eeb751b95628dc0845dd353da7e76008f7ec2b1d1f9713e0"
+    },
+    "latent_capacity_training_metadata_review": {
+      "bytes": 2674,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/training-v1/actual-metadata-independent-review-v1.json",
+      "sha256": "181662035cc438f03664241169d07540c4c2698d4fa55f2794b1bb60e1a65192"
+    },
+    "serialization_bound_amendment": {
+      "bytes": 10691,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/adapter-v1/SERIALIZATION-BOUND-AMENDMENT.md",
+      "sha256": "93f4baac85f28af06ed57f75ebf5e0c0855a52fa0041d3aac89319846fb810ea"
+    },
+    "serialization_bound_review": {
+      "bytes": 1105,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/adapter-v1/serialization-bound-independent-review-v1.json",
+      "sha256": "da8641e89da23906f9d2120174410b396171c48add64e1cbc5ae16026dfe9bd5"
+    }
+  },
+  "inner_timeout_seconds": 3480,
+  "no_model_execution_performed": true,
+  "no_tensor_values_read": true,
+  "observed_seconds": {
+    "cache_supervision_two_probe_feasibility": 113.3683543,
+    "latent_capacity_dev64_evaluation": 287.542,
+    "latent_capacity_four_probe_feasibility": 218.224834,
+    "latent_capacity_two_arm_training": 1939.9333766
+  },
+  "outer_timeout_seconds": 3600,
+  "pair_endpoint_maximum": 623673984,
+  "promotion_allowed": false,
+  "prospective_only": true,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "resource_caps_unchanged": {
+    "allocator_limit_bytes": 47244640256,
+    "disk_reserve_bytes": 32212254720,
+    "minimum_free_bytes": 53687091200,
+    "minimum_host_available_bytes": 68719476736,
+    "process_ceiling_bytes": 46170898432,
+    "process_rss_ceiling_bytes": 68719476736
+  },
+  "route_qualified": false,
+  "schema": "qwen-granite-cache-supervision-runtime-serialization-amendment/v1",
+  "scope": "Prospective fixed runtime and endpoint-serialization bounds for one predeclared two-arm cache-supervision training phase and its later fixed DEV64 evaluation; no run or quality authorization.",
+  "serialization": {
+    "control_endpoint_maximum": 311836992,
+    "disk_reserve_bytes": 32212254720,
+    "endpoint_files": 2,
+    "new_zipfile_serialization": true,
+    "overhead_bytes_per_endpoint": 33554432,
+    "pair_endpoint_maximum": 623673984,
+    "pair_plus_reserve_minimum_free": 32835928704,
+    "per_endpoint_absolute_ceiling": 1073741824,
+    "pickle_protocol": 2,
+    "pytorch_version": "2.7.0",
+    "raw_bytes_per_endpoint": 278282560,
+    "source_sha256": {
+      "inline_container": "98bc69fea832dc5718ba77e1fd6200adc0e8eabdf0587c538b9ccd6aad356a87",
+      "serialization": "8263ad671446bb287b1d343309dfa7dcd4aa12ec37e89498b2522bf840e905e0",
+      "serialization_config": "62aaaf398db79fc47f52a1da340035c712a775e87814b7fb0deaa95b5913d0ed",
+      "tensor": "e4ee029526fbfe0b91d814722e572d1c8a4d181d4a3643dafaf4f7bf266324b0"
+    },
+    "state_storages_per_endpoint": 14,
+    "treatment_endpoint_maximum": 311836992
+  },
+  "training": {
+    "arms": [
+      "pure_kl_control",
+      "kl_cache_0p02_treatment"
+    ],
+    "inner_timeout_seconds": 3480,
+    "outer_timeout_seconds": 3600,
+    "total_updates": 1920,
+    "updates_per_arm": 960
+  },
+  "treatment_endpoint_maximum": 311836992,
+  "winner_selected": false
+}

@@ -1,0 +1,28 @@
+{
+  "approved": true,
+  "files": {
+    "run_audit.py": {
+      "bytes": 2863,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/availability-dependency-recovery-v2/run_audit.py",
+      "sha256": "6877f740fbb49e6fe6f9c94c0e66057593573aadbae956fea50e37b81191caf6"
+    },
+    "test_run_audit.py": {
+      "bytes": 1672,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/availability-dependency-recovery-v2/test_run_audit.py",
+      "sha256": "d6cb30b3f7cb5227c2ba2aad8622a04e8c0be7fdee44bb8060a1ff0c74e40280"
+    }
+  },
+  "promotion_allowed": false,
+  "pyright_errors": 0,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "recorded_utc": "2026-10-05T09:19:16.895162+00:00",
+  "reviewer": "rank4_comparator-independent-of-author-root",
+  "route_qualified": false,
+  "ruff_check_passed": true,
+  "schema": "olmo-granite-primary-capacity-dependency-recovery-code-review/v1",
+  "scope": "Unchanged accepted auditor after exact public dependency restoration; only new output, failure, and exclusive-claim paths. Original failure preserved. Full before/after exposure closure and dependency checks retained. No selection, tensor/model/GPU or network during audit.",
+  "tests_passed": 3,
+  "verdict": "APPROVE_ONE_ADDITIVE_CPU_AVAILABILITY_RETRY",
+  "winner_selected": false
+}

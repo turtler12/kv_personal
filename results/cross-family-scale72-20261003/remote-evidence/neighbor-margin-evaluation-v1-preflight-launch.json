@@ -1,0 +1,8 @@
+{
+  "cpu_only": true,
+  "evaluation_source_manifest_sha256": "312c58ff407d93bf57694b8cff8cbfa6c3a3ff23fe62535aecd57d80653539d9",
+  "gpu_evaluation_launched": false,
+  "pid": 2564569,
+  "remote_time": 1791199872.1176803,
+  "runner_sha256": "ce346b2220319b6f37d8efc96c8b2f8859e8f83ae765c73da86789d71761ebca"
+}

@@ -1,0 +1,12 @@
+{
+  "pid": 2305348,
+  "time": 1791029835.6157694,
+  "command": [
+    "python3",
+    "-u",
+    "/home/ubuntu/cross-family-scale72-20261003/diagnostics-v1/supervise_precision_diagnostic_v1.py",
+    "--script-sha256",
+    "a2ae48dbabccf199423906b9463439b472537b3b9c77e6226a7e7e3b0a8c0f7f"
+  ],
+  "diagnostic_manifest_sha256": "954c935ec8f0825ddf9c21dede837bf2a3921cd38e50f918d52cb4ab3fdc0d6a"
+}

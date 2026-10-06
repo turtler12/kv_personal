@@ -1,0 +1,2306 @@
+[
+  {
+    "base_id_sha256": "a5be95e20aede991fc850c03d56ae5aa1b42ab693e6797c848c660db8c20a777",
+    "context": "original",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "a06318288cb50bed8a7a7917e0d430d75793459fd1e44e059c15ee24e46c61c8",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 1
+  },
+  {
+    "base_id_sha256": "a5be95e20aede991fc850c03d56ae5aa1b42ab693e6797c848c660db8c20a777",
+    "context": "counterfactual",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "56bf12480bc5b36a60c4300df2100c942a8b6ddf713199277de3e8bd02ebc8d6",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 1
+  },
+  {
+    "base_id_sha256": "6f654d56b5d37f765e2087fd3db0513f4c01caadc1d7bb0f3d507461d9f05cd1",
+    "context": "original",
+    "eligible_count": 6,
+    "ordered_pairs_sha256": "cce3ff1ce2f6243fdf1b94f910baa2bf65323a9ba1a321eda41bce8ca7718f95",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 1,
+    "update": 2
+  },
+  {
+    "base_id_sha256": "6f654d56b5d37f765e2087fd3db0513f4c01caadc1d7bb0f3d507461d9f05cd1",
+    "context": "counterfactual",
+    "eligible_count": 5,
+    "ordered_pairs_sha256": "ed959d04f97b59dc72078fa43af08487ba472dfff5e26caa7ceea25a1c3e3671",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 2,
+    "update": 2
+  },
+  {
+    "base_id_sha256": "9366f2426dcbbba92b1e4c74e3bdfbff9d06da2a2c1fa102b94c36a574ee575d",
+    "context": "original",
+    "eligible_count": 6,
+    "ordered_pairs_sha256": "9c6abbdd9f1c311b1ea0547990da16943c8e38c5003e0c381469f0838a233a1e",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 1,
+    "update": 3
+  },
+  {
+    "base_id_sha256": "9366f2426dcbbba92b1e4c74e3bdfbff9d06da2a2c1fa102b94c36a574ee575d",
+    "context": "counterfactual",
+    "eligible_count": 6,
+    "ordered_pairs_sha256": "35403bf024b580d4144a72161bc4e9cb2b3e3febc8ab2d490573732117c865d2",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 1,
+    "update": 3
+  },
+  {
+    "base_id_sha256": "e57db34799c115b37a17275ac1952e4db897507a44fbc3ecb728764aea274160",
+    "context": "original",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "e33fb2e704cad92488df01fc9a5abbb629d5002b74914002afb617999738f358",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 4
+  },
+  {
+    "base_id_sha256": "e57db34799c115b37a17275ac1952e4db897507a44fbc3ecb728764aea274160",
+    "context": "counterfactual",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "8503ee76f2c13eb27262e9953dadee87363c8c75825d752a9a0c0036753adcfa",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 4
+  },
+  {
+    "base_id_sha256": "2ec99107e84ad0e0fc918179ca3351326208a73418b33e296a55081e3ad5bd30",
+    "context": "original",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "b69ee50fabc9fa6523ff27c63d2b772b1f7b98696b9bf375633251e87a2a244f",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 5
+  },
+  {
+    "base_id_sha256": "2ec99107e84ad0e0fc918179ca3351326208a73418b33e296a55081e3ad5bd30",
+    "context": "counterfactual",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "d3b9fb40db2c8aac9275ede14ca23b75b2344e6e0224596c43eac1081627badf",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 5
+  },
+  {
+    "base_id_sha256": "5097fef61c9403ab4f47193e1cab249bf145fa8193530c6935bb8347ad127bcb",
+    "context": "original",
+    "eligible_count": 6,
+    "ordered_pairs_sha256": "dd9640b43268c605fa614ddf3e268a5f337aa889503bad57ca0da1bd125ce01e",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 1,
+    "update": 6
+  },
+  {
+    "base_id_sha256": "5097fef61c9403ab4f47193e1cab249bf145fa8193530c6935bb8347ad127bcb",
+    "context": "counterfactual",
+    "eligible_count": 5,
+    "ordered_pairs_sha256": "82d788cae8da8c089296f4b2f35d39f95d1095de9d4921ffc7f1ab5d0faba620",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 2,
+    "update": 6
+  },
+  {
+    "base_id_sha256": "9705bbe7cc7229c804d2b19d36a7418ec3d1b7b007717f730669e5c2c44ab1be",
+    "context": "original",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "d10d850b05f336bf5fcee4c042c958bc422a0c777ffd0bc4ff1d08db84d6b4ff",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 7
+  },
+  {
+    "base_id_sha256": "9705bbe7cc7229c804d2b19d36a7418ec3d1b7b007717f730669e5c2c44ab1be",
+    "context": "counterfactual",
+    "eligible_count": 6,
+    "ordered_pairs_sha256": "06f33bd078942ac8a689f54d024b2fec0a93cd0e51ee91637f889070b6d3fa52",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 1,
+    "update": 7
+  },
+  {
+    "base_id_sha256": "ca15bc663a476e8e099d1e3d66a80551e65ac6b2d357a1debcfcf6b7b2f83e88",
+    "context": "original",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "21758d080703c3f81a91e6d524547077843160df0a4399b3473dcd677b651428",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 8
+  },
+  {
+    "base_id_sha256": "ca15bc663a476e8e099d1e3d66a80551e65ac6b2d357a1debcfcf6b7b2f83e88",
+    "context": "counterfactual",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "250cec6a68e745079a0c733d443d8cd2f9747e6847c014f7ecda2c0542dc7443",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 8
+  },
+  {
+    "base_id_sha256": "3fea0dd6b31ac29b8069d2932d11839d92a3a1ed5facff156de104887672c3d7",
+    "context": "original",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "e9720a9f3c30de2b103be3c78718dc98723107ac589eb8467037b26dbb86a991",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 9
+  },
+  {
+    "base_id_sha256": "3fea0dd6b31ac29b8069d2932d11839d92a3a1ed5facff156de104887672c3d7",
+    "context": "counterfactual",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "af55b7e53a6191e01e4ff9b924c962836e8a8733e256b0e48734bb35d4c01bc4",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 9
+  },
+  {
+    "base_id_sha256": "19ce9be70b4811af3721c38985d09a51705ba6fc0bad563115ceaf58c4005056",
+    "context": "original",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "e7d279fd39cd1ba89e657ec89f11e743c96fb32d8267c80c072255244cdd7ab2",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 10
+  },
+  {
+    "base_id_sha256": "19ce9be70b4811af3721c38985d09a51705ba6fc0bad563115ceaf58c4005056",
+    "context": "counterfactual",
+    "eligible_count": 6,
+    "ordered_pairs_sha256": "a7ea1402d6406f7ddc2cc5820b787d122e521ca2f27a02a4dcc3ec7ee9419151",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 1,
+    "update": 10
+  },
+  {
+    "base_id_sha256": "7f5613300bfa07b15b5170b6f44a886945e0d64ca3fc83c4f49f885bb3de5e8f",
+    "context": "original",
+    "eligible_count": 6,
+    "ordered_pairs_sha256": "3f5f5c54498ac173e0c9c959b8e3166f086034ac17214e86c33bc1a159d18ae0",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 1,
+    "update": 11
+  },
+  {
+    "base_id_sha256": "7f5613300bfa07b15b5170b6f44a886945e0d64ca3fc83c4f49f885bb3de5e8f",
+    "context": "counterfactual",
+    "eligible_count": 5,
+    "ordered_pairs_sha256": "706dfa41d79c7b44b6aa77ab18f382a2fd0829dc353dbc2772ccc8d4c41db39c",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 2,
+    "update": 11
+  },
+  {
+    "base_id_sha256": "47bf9fdbf64273ecbe7faf1c6ca9fa48c37b4eaf32a103ce6c12d142183b8403",
+    "context": "original",
+    "eligible_count": 6,
+    "ordered_pairs_sha256": "43016a6996a5f08b87fa024caab60ec0b1b328e56dc503612c147d2238cccf36",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 1,
+    "update": 12
+  },
+  {
+    "base_id_sha256": "47bf9fdbf64273ecbe7faf1c6ca9fa48c37b4eaf32a103ce6c12d142183b8403",
+    "context": "counterfactual",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "a87b4fb49d1c8d39a04b04dbae2d415eaf3c7e5135a590d6280fddf8a8b89758",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 12
+  },
+  {
+    "base_id_sha256": "5a56f8dbc2a588d992385ba1378d6ff11a61925404b9cfdc49fccce6c166cf4b",
+    "context": "original",
+    "eligible_count": 6,
+    "ordered_pairs_sha256": "7ec57f02f081e442c29d2972b5138e65a4ae370ad13cad699aafa522fcb1409c",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 1,
+    "update": 13
+  },
+  {
+    "base_id_sha256": "5a56f8dbc2a588d992385ba1378d6ff11a61925404b9cfdc49fccce6c166cf4b",
+    "context": "counterfactual",
+    "eligible_count": 6,
+    "ordered_pairs_sha256": "9c80f359ab76ffa3fbfb8921fde860a194137b4a59fec31ac41d2ff6997a95ac",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 1,
+    "update": 13
+  },
+  {
+    "base_id_sha256": "be39c1654110278083e78bb6dcc898a5556f735e1e0459f510536ea6233158c7",
+    "context": "original",
+    "eligible_count": 4,
+    "ordered_pairs_sha256": "88211f36e25a1f37aa6e40c32e6a7bd9c8f82e653d344316f33e22af1cdaa2c8",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 3,
+    "update": 14
+  },
+  {
+    "base_id_sha256": "be39c1654110278083e78bb6dcc898a5556f735e1e0459f510536ea6233158c7",
+    "context": "counterfactual",
+    "eligible_count": 4,
+    "ordered_pairs_sha256": "175e189ace573d4faa72c51b42814599b8b9632e677c50029e73af4bbd56848d",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 3,
+    "update": 14
+  },
+  {
+    "base_id_sha256": "ce7d0c9ee8a665d1191a284a1510c5981d8bfcd8050b2e4cb96708378a29a837",
+    "context": "original",
+    "eligible_count": 5,
+    "ordered_pairs_sha256": "21d7d65d2e771531d1c3acc79586b69cdefb5743c533086614598c263dd6bbe9",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 2,
+    "update": 15
+  },
+  {
+    "base_id_sha256": "ce7d0c9ee8a665d1191a284a1510c5981d8bfcd8050b2e4cb96708378a29a837",
+    "context": "counterfactual",
+    "eligible_count": 6,
+    "ordered_pairs_sha256": "e0b71c2c26d561cdd3aa4187b9dd3ccf57bc4656bbfd1109c3576338823ceb69",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 1,
+    "update": 15
+  },
+  {
+    "base_id_sha256": "8216be3b958965c40a6871e83c03c1d4f488f6f3e6fa31c3a110e9470e6cc90e",
+    "context": "original",
+    "eligible_count": 6,
+    "ordered_pairs_sha256": "563c777bbc02d6e11f1c6e68625ccadc7ae78dd5b8e909a583bc76c460dab961",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 1,
+    "update": 16
+  },
+  {
+    "base_id_sha256": "8216be3b958965c40a6871e83c03c1d4f488f6f3e6fa31c3a110e9470e6cc90e",
+    "context": "counterfactual",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "a311c4f0cd2d74dd09aab365235e1c7f6a424ba7b65613e62b138952f3b2c690",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 16
+  },
+  {
+    "base_id_sha256": "8c6938e2123eafddd3a21ab765e2ed2436f0a848710126ad02c738200b9db961",
+    "context": "original",
+    "eligible_count": 5,
+    "ordered_pairs_sha256": "da51a995653dec590e2d89ab91aaee8604905f4cbb1ae3e37407d462007e1a98",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 2,
+    "update": 17
+  },
+  {
+    "base_id_sha256": "8c6938e2123eafddd3a21ab765e2ed2436f0a848710126ad02c738200b9db961",
+    "context": "counterfactual",
+    "eligible_count": 6,
+    "ordered_pairs_sha256": "795c6084690da936b1e966d00ff1ba9c574ec686cd181ece1966874f56055a7b",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 1,
+    "update": 17
+  },
+  {
+    "base_id_sha256": "de4be65eed5f2da231df34c9a87a8f6b49989c73aa2f5ca15e07b35926c33cd2",
+    "context": "original",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "f9655a35f8a7cbe2caf697e4e9272580573ff16ca25351db9c945634e98b7dd3",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 18
+  },
+  {
+    "base_id_sha256": "de4be65eed5f2da231df34c9a87a8f6b49989c73aa2f5ca15e07b35926c33cd2",
+    "context": "counterfactual",
+    "eligible_count": 6,
+    "ordered_pairs_sha256": "faa359c69f7a5a44d6f51f808ef549a82a86726a9af2afe385adaf3b2be146c5",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 1,
+    "update": 18
+  },
+  {
+    "base_id_sha256": "aee643c144512c4f916fa6650be640c1732e6bbc76eafe9059c9d757b1bf1052",
+    "context": "original",
+    "eligible_count": 5,
+    "ordered_pairs_sha256": "e62f2a8d652b7f8295ae62531c61eda71a4d54f299efc54b2a767fb66a69d162",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 2,
+    "update": 19
+  },
+  {
+    "base_id_sha256": "aee643c144512c4f916fa6650be640c1732e6bbc76eafe9059c9d757b1bf1052",
+    "context": "counterfactual",
+    "eligible_count": 4,
+    "ordered_pairs_sha256": "64c14dafd48e60e1a72d724c6ee8cf30eed08a132ac7fe3a0bfa26d9a46f82af",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 3,
+    "update": 19
+  },
+  {
+    "base_id_sha256": "d1acde0c6b3dae815831c59e237050ccb95e1defb365341f8967d531dfb54721",
+    "context": "original",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "b3ba6839432f3c2f65eb057be055d035b0a72f143f583b91c5a98e56e60c4065",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 20
+  },
+  {
+    "base_id_sha256": "d1acde0c6b3dae815831c59e237050ccb95e1defb365341f8967d531dfb54721",
+    "context": "counterfactual",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "545fd1bcd73ede754be3eeea9f1fc3f3e27c8fd39697b2ae0a6ef3e1febb3c30",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 20
+  },
+  {
+    "base_id_sha256": "0303df6a4dde965564d248a5e1966aa55472ae33fdebef40b66b56c278077b13",
+    "context": "original",
+    "eligible_count": 6,
+    "ordered_pairs_sha256": "f52df79a323fcc8378874fd5aeea47eacc34adf19c1113e9bd83dfd1570fbe64",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 1,
+    "update": 21
+  },
+  {
+    "base_id_sha256": "0303df6a4dde965564d248a5e1966aa55472ae33fdebef40b66b56c278077b13",
+    "context": "counterfactual",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "040a348a50083d6d9accb7872b0ed3e05ba20aceb08d63d6ff952971caba385f",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 21
+  },
+  {
+    "base_id_sha256": "c9b4269bb5335862d19d6196878eb8e7041cbb3d7ee2b5308b4c0cc4768131de",
+    "context": "original",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "c05fe1eafa39bda913753385244773c70e6fd25fdf0611b229930bf9a10025d1",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 22
+  },
+  {
+    "base_id_sha256": "c9b4269bb5335862d19d6196878eb8e7041cbb3d7ee2b5308b4c0cc4768131de",
+    "context": "counterfactual",
+    "eligible_count": 6,
+    "ordered_pairs_sha256": "25e4ec22c85adbdc501673acf3dd7482bc70229a677ccddccea76dbcebdfe579",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 1,
+    "update": 22
+  },
+  {
+    "base_id_sha256": "3e9aa7bec511ff75afe3a9961f5dcad31f32fea689589b5d4cf698839b5b0e05",
+    "context": "original",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "68724ed378e2805feabb3f0ab0b3227f5cb99782bfbf63539c6c8a36f96bfff4",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 23
+  },
+  {
+    "base_id_sha256": "3e9aa7bec511ff75afe3a9961f5dcad31f32fea689589b5d4cf698839b5b0e05",
+    "context": "counterfactual",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "00a8049b074e81efcc20228defbc9b5dbaa03cc4bf42b7e94450cb0ebd7f2f26",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 23
+  },
+  {
+    "base_id_sha256": "0e8793059c73afe6b23bd44a3e52e0cb22ff5a2780d45580ce4815fecf534733",
+    "context": "original",
+    "eligible_count": 6,
+    "ordered_pairs_sha256": "1aa328754728bf06b34909807c36b3ec6aae5384853b41c02703bcbdade908bc",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 1,
+    "update": 24
+  },
+  {
+    "base_id_sha256": "0e8793059c73afe6b23bd44a3e52e0cb22ff5a2780d45580ce4815fecf534733",
+    "context": "counterfactual",
+    "eligible_count": 6,
+    "ordered_pairs_sha256": "799dedaf4e8ff10d1dc3417e80bde12272fa552195ae38143cfd569e868cfe8f",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 1,
+    "update": 24
+  },
+  {
+    "base_id_sha256": "19bb4d9bdcb1f22f7d7bb4c1dd07fb0f059fce13dab9438e5b4ce0ba5749f6e0",
+    "context": "original",
+    "eligible_count": 6,
+    "ordered_pairs_sha256": "715e6757947e9f0c32053e7c5e14632e5bfb5e8124fc459ccc76b6e109fb4671",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 1,
+    "update": 25
+  },
+  {
+    "base_id_sha256": "19bb4d9bdcb1f22f7d7bb4c1dd07fb0f059fce13dab9438e5b4ce0ba5749f6e0",
+    "context": "counterfactual",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "69751bd04b5947bc4c93d1be3e12f65d47c9b0523b6b72b1b57aa1110970cbd9",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 25
+  },
+  {
+    "base_id_sha256": "c0cfb673141e22997e2169131786853b0a97659c0b9be589b7d6a9dbaec555d6",
+    "context": "original",
+    "eligible_count": 6,
+    "ordered_pairs_sha256": "594dd21621bee7360d3b453c85a41f77d30b7e4d663001d98dfad0a6ba4a8b72",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 1,
+    "update": 26
+  },
+  {
+    "base_id_sha256": "c0cfb673141e22997e2169131786853b0a97659c0b9be589b7d6a9dbaec555d6",
+    "context": "counterfactual",
+    "eligible_count": 5,
+    "ordered_pairs_sha256": "7d1b0b8d7aa18fd22b55bc3cf2dfc56aedfbf32352b4fbe3c5455042355d185f",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 2,
+    "update": 26
+  },
+  {
+    "base_id_sha256": "18d45b155b86448084b7bb045ec99904e5a061d2e103b8c9f87887566afe683d",
+    "context": "original",
+    "eligible_count": 4,
+    "ordered_pairs_sha256": "00ce3f626cc482b86d8f58a269a5a923f48b5e6cba4d3aff26308c61b6c23ec7",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 3,
+    "update": 27
+  },
+  {
+    "base_id_sha256": "18d45b155b86448084b7bb045ec99904e5a061d2e103b8c9f87887566afe683d",
+    "context": "counterfactual",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "851363b486619fd3f0c0313efb6fe31a82252d1c5a6d348c79e38ae0188082b0",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 27
+  },
+  {
+    "base_id_sha256": "2b144025863af049bfa6fb78343b38a43c21ae309ad862666ffd8aac56c3d306",
+    "context": "original",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "7c205dada8110b3c58552aa3661c8262c057822b1e599c4e68bdade5315f4308",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 28
+  },
+  {
+    "base_id_sha256": "2b144025863af049bfa6fb78343b38a43c21ae309ad862666ffd8aac56c3d306",
+    "context": "counterfactual",
+    "eligible_count": 6,
+    "ordered_pairs_sha256": "b6a652ee810a7e8631018d41f5abf5e3c1645d86056b139145878e4e2ae87601",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 1,
+    "update": 28
+  },
+  {
+    "base_id_sha256": "ae2f7f4898c7ae7361ce37d51fcf0e9378c033fb635ef2aaff13548bc129993c",
+    "context": "original",
+    "eligible_count": 6,
+    "ordered_pairs_sha256": "5402b3ebfb5b4cea020ace80c2835f398f5d6aab8d3c40a972d5c2b3ce4304dc",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 1,
+    "update": 29
+  },
+  {
+    "base_id_sha256": "ae2f7f4898c7ae7361ce37d51fcf0e9378c033fb635ef2aaff13548bc129993c",
+    "context": "counterfactual",
+    "eligible_count": 6,
+    "ordered_pairs_sha256": "4de7138d8509277d68c9d99bc92b1c95349f937ee739d42004df575125697199",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 1,
+    "update": 29
+  },
+  {
+    "base_id_sha256": "a1d7f36daa67ac83140a5e9cef8f8ad878336ea5fa36211825ed59d95ccad81c",
+    "context": "original",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "204bdc92c588905408538a85243af435d0a6132c438d86452f57e019ef16d801",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 30
+  },
+  {
+    "base_id_sha256": "a1d7f36daa67ac83140a5e9cef8f8ad878336ea5fa36211825ed59d95ccad81c",
+    "context": "counterfactual",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "7349da692a1f3e1b0deb51f3f079cb432dc40b7c60fe5c9833367186df85e263",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 30
+  },
+  {
+    "base_id_sha256": "1e8d0aa47781c2d99984dc993f38fb1df6fd24cebf2aedd6fa2ba65e28054bc8",
+    "context": "original",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "f283058f1809dff8672fc1434d6b724bfbaccc6880f412a07345dac1184564bc",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 31
+  },
+  {
+    "base_id_sha256": "1e8d0aa47781c2d99984dc993f38fb1df6fd24cebf2aedd6fa2ba65e28054bc8",
+    "context": "counterfactual",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "72e7a8509f32ef6b232462635f254a5616e927d36c925543aa0363e74db14502",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 31
+  },
+  {
+    "base_id_sha256": "a4735b4f940d3703820969ec78c0ea96ff3b45b73850975b544511e81f9fc3a5",
+    "context": "original",
+    "eligible_count": 6,
+    "ordered_pairs_sha256": "75096e46332ffab3b2168165708df583f2937323ece6fdc16951c1f968db4b15",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 1,
+    "update": 32
+  },
+  {
+    "base_id_sha256": "a4735b4f940d3703820969ec78c0ea96ff3b45b73850975b544511e81f9fc3a5",
+    "context": "counterfactual",
+    "eligible_count": 6,
+    "ordered_pairs_sha256": "4455c763a9a598dae3f580ddb1a4a65fbd3ed2bded0523a64abdcce02a5b6a03",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 1,
+    "update": 32
+  },
+  {
+    "base_id_sha256": "295fb338aceef174084fdd8d51c1ceef9e5de4272f313ee7088d6447567c23e9",
+    "context": "original",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "6c267238fb654475a7b88b34575c6a13bfd61cacce1437d73ce374f0b61c50be",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 33
+  },
+  {
+    "base_id_sha256": "295fb338aceef174084fdd8d51c1ceef9e5de4272f313ee7088d6447567c23e9",
+    "context": "counterfactual",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "bfcfe9e0170011a105b3537f69ce2c921724b0689e0c73da69164dcc9f8c73dc",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 33
+  },
+  {
+    "base_id_sha256": "bac381759fb1a06bd8269e52dc14d1cc23a2acc2aa2a61f66d9862849e52f18f",
+    "context": "original",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "cff2d756b6037720eea2f5aeeec6ab09f7c82ba705437edd06bcd875004a1e6e",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 34
+  },
+  {
+    "base_id_sha256": "bac381759fb1a06bd8269e52dc14d1cc23a2acc2aa2a61f66d9862849e52f18f",
+    "context": "counterfactual",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "97830d330a9ccd1945b47fdbf38e2d7ecbe962b39277d15702cca64c450d9466",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 34
+  },
+  {
+    "base_id_sha256": "fa836f45e29b6dce38657f2c852d4c753e0d231476286dddf4b5fafbebc29938",
+    "context": "original",
+    "eligible_count": 5,
+    "ordered_pairs_sha256": "ae066036a83ec20537a088781092587a9945ce1447224c9dba841063046bd0a5",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 2,
+    "update": 35
+  },
+  {
+    "base_id_sha256": "fa836f45e29b6dce38657f2c852d4c753e0d231476286dddf4b5fafbebc29938",
+    "context": "counterfactual",
+    "eligible_count": 5,
+    "ordered_pairs_sha256": "cbe9454d984066c584716a18d05e87ead97e4f0b1afedb5d4d0a97d5c28a366f",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 2,
+    "update": 35
+  },
+  {
+    "base_id_sha256": "a55983c2e74a116bfbec3853433bec79d0f1d6217670a0107b1d1aee485af781",
+    "context": "original",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "9bf20d226a3c752a2d004f8e48c0e3fe1934bc55954fe3fb5a3d48242a634ab1",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 36
+  },
+  {
+    "base_id_sha256": "a55983c2e74a116bfbec3853433bec79d0f1d6217670a0107b1d1aee485af781",
+    "context": "counterfactual",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "3b1e74f325ee56d03f541fbde781dbd1854df152480390a8d7bb61661432d262",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 36
+  },
+  {
+    "base_id_sha256": "6f97704bed2997dc94cf14f48befbf89b9a073395a92db80194a5b3be2a70b72",
+    "context": "original",
+    "eligible_count": 6,
+    "ordered_pairs_sha256": "8d09c0f8acc244e2c2e634297a97cd26558dbb96a8a8f502042a2a06bb9e57db",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 1,
+    "update": 37
+  },
+  {
+    "base_id_sha256": "6f97704bed2997dc94cf14f48befbf89b9a073395a92db80194a5b3be2a70b72",
+    "context": "counterfactual",
+    "eligible_count": 5,
+    "ordered_pairs_sha256": "b117be3563001d6ebdfde620e1b368a9169c43962d269648c05794469c077ee7",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 2,
+    "update": 37
+  },
+  {
+    "base_id_sha256": "2eb2aa2894db08300d34482e7e73c5f98a26cf27c91af396d8b4d6d4b0b2883c",
+    "context": "original",
+    "eligible_count": 6,
+    "ordered_pairs_sha256": "2df78573aae38b41fca009235e02a20b97e22320ac4f574ed720453c430c8928",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 1,
+    "update": 38
+  },
+  {
+    "base_id_sha256": "2eb2aa2894db08300d34482e7e73c5f98a26cf27c91af396d8b4d6d4b0b2883c",
+    "context": "counterfactual",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "b604956a4e6cde2319fe7c9acc4458a9218d4dec2d54a8ea8c7811a99b7ea98d",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 38
+  },
+  {
+    "base_id_sha256": "3ec479dd76971b417efbc7dc8daf26eb42873b15db64982cd36ef699938cd22f",
+    "context": "original",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "0b30099186b7012dd8d252960095ea4759ec9aea8a287bf54b9e99b86cb225ca",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 39
+  },
+  {
+    "base_id_sha256": "3ec479dd76971b417efbc7dc8daf26eb42873b15db64982cd36ef699938cd22f",
+    "context": "counterfactual",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "c76f895ada7e7ea1918019a56e3b507ace808f9d9423abdad4056e249099dab2",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 39
+  },
+  {
+    "base_id_sha256": "6f8f091ee76b327678222db2d784a2222e18ea6c427ae4c2c4e39cc6fa1319bd",
+    "context": "original",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "15d15c21ccdd331416ff0ef8c7049564fba240b11771572ae22e2a6362353357",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 40
+  },
+  {
+    "base_id_sha256": "6f8f091ee76b327678222db2d784a2222e18ea6c427ae4c2c4e39cc6fa1319bd",
+    "context": "counterfactual",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "55f9f35c31171334078efdebff8b53c6bddc159783f4aebfbbf11adf1dba4b92",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 40
+  },
+  {
+    "base_id_sha256": "3ff96a23bbffe9b5814f9372d4b0260eae38ff05a3715397d023a0fc897abe44",
+    "context": "original",
+    "eligible_count": 6,
+    "ordered_pairs_sha256": "adf549615f526dc7409e0dbf940056fa9af9d771e2b07770ec82768c12f5ea5a",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 1,
+    "update": 41
+  },
+  {
+    "base_id_sha256": "3ff96a23bbffe9b5814f9372d4b0260eae38ff05a3715397d023a0fc897abe44",
+    "context": "counterfactual",
+    "eligible_count": 5,
+    "ordered_pairs_sha256": "6d6e2ee8e53d4f1d950cbcddc4c0511691c9991362b3151ae38f299f5f9800af",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 2,
+    "update": 41
+  },
+  {
+    "base_id_sha256": "59118c3c5f47f33c0f74a00b3cbc76b66e4405351c113db9851a62f360288275",
+    "context": "original",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "6cb137eb802d30264f34e76fda2da5345e18e1654bb781c0e6ffdd8efe73b07b",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 42
+  },
+  {
+    "base_id_sha256": "59118c3c5f47f33c0f74a00b3cbc76b66e4405351c113db9851a62f360288275",
+    "context": "counterfactual",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "91d905873fc9615e5c82a3561bff8d1104b15cb84044b2c29b26ae5ec5254ae7",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 42
+  },
+  {
+    "base_id_sha256": "757bb5e8c2b304a2de5ef437eb132958dbfbb536b10c50f673d0768fed073e5c",
+    "context": "original",
+    "eligible_count": 5,
+    "ordered_pairs_sha256": "2ff5709b121e5bb77a3a1a989c6750967123ed71970688cb21d27efcaa9d62bc",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 2,
+    "update": 43
+  },
+  {
+    "base_id_sha256": "757bb5e8c2b304a2de5ef437eb132958dbfbb536b10c50f673d0768fed073e5c",
+    "context": "counterfactual",
+    "eligible_count": 4,
+    "ordered_pairs_sha256": "05e14a914d346cae7bc72054813796b6774a783810464fb321a4d7c3f21d99a3",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 3,
+    "update": 43
+  },
+  {
+    "base_id_sha256": "1b4b5271e6dc74f8562b8205f3eb65cd190f6262dfdb801d583d8811097f981d",
+    "context": "original",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "09fbe4c47f397385590b26aad114ce4624d6488163d1853b4e86bc15b64f1403",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 44
+  },
+  {
+    "base_id_sha256": "1b4b5271e6dc74f8562b8205f3eb65cd190f6262dfdb801d583d8811097f981d",
+    "context": "counterfactual",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "4428584d4fda22382d94f052956ab996865f6ac3c0ebc1b70287e7605eb9fb5e",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 44
+  },
+  {
+    "base_id_sha256": "a69bd620d14c1ce6dac53cd7f5daf9a96ad67af360f0f9dda83858aa72b4a023",
+    "context": "original",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "930f6bde6b3f55122bbd099697c4144f4847b15da46f89b6e14c06d96968b044",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 45
+  },
+  {
+    "base_id_sha256": "a69bd620d14c1ce6dac53cd7f5daf9a96ad67af360f0f9dda83858aa72b4a023",
+    "context": "counterfactual",
+    "eligible_count": 6,
+    "ordered_pairs_sha256": "fa0f95d01ea462cb593f47c76aae05071d6d73128530ab7502c86f7479bb3088",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 1,
+    "update": 45
+  },
+  {
+    "base_id_sha256": "ef7d359d8d169ad226b88def5bd86d920ac9990843f12a305e2c854a71485449",
+    "context": "original",
+    "eligible_count": 6,
+    "ordered_pairs_sha256": "7af968e27a54eafdf0b82a5766b472b2f2cf4a2f4425bd3ce1496025aca728e6",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 1,
+    "update": 46
+  },
+  {
+    "base_id_sha256": "ef7d359d8d169ad226b88def5bd86d920ac9990843f12a305e2c854a71485449",
+    "context": "counterfactual",
+    "eligible_count": 6,
+    "ordered_pairs_sha256": "8b256d0fca15d8e81eaf6c64bf896ab0ccca8e319ca188f265e9e1552c69925c",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 1,
+    "update": 46
+  },
+  {
+    "base_id_sha256": "d211de179acee2973a8ab413497d165eb531827a1fcb9a05315d262c292cbd48",
+    "context": "original",
+    "eligible_count": 6,
+    "ordered_pairs_sha256": "b703c9c87a8fa2227d2e2532bffbac98bf11e1e28306a4425a2e080128de8eaf",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 1,
+    "update": 47
+  },
+  {
+    "base_id_sha256": "d211de179acee2973a8ab413497d165eb531827a1fcb9a05315d262c292cbd48",
+    "context": "counterfactual",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "92515e2d5f75d110e15db92e90a4a01b1c09cae26da8487effb5e0316439745f",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 47
+  },
+  {
+    "base_id_sha256": "38e88c5d4ca279e28b879cbe623f0d2a9019793b368ed7eb0f80cb14b7a3f95a",
+    "context": "original",
+    "eligible_count": 5,
+    "ordered_pairs_sha256": "333a9a73e931f0c04baa5d5121e64080e188f9a7a6504b1b63c802c19cecb55f",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 2,
+    "update": 48
+  },
+  {
+    "base_id_sha256": "38e88c5d4ca279e28b879cbe623f0d2a9019793b368ed7eb0f80cb14b7a3f95a",
+    "context": "counterfactual",
+    "eligible_count": 6,
+    "ordered_pairs_sha256": "ccf9193c65695a2909c7c9722aa50cf5a33c6a2268ff61858e25e6baf35bc18d",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 1,
+    "update": 48
+  },
+  {
+    "base_id_sha256": "d8ac28dc33503030e2a34991ad9f2f686d6462e763b32da27ca776d6ba0eea0c",
+    "context": "original",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "f4999696831a53e4e77e8b0ef99acc1cea361d0551f47b7ab9a03d47aef2d5d2",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 49
+  },
+  {
+    "base_id_sha256": "d8ac28dc33503030e2a34991ad9f2f686d6462e763b32da27ca776d6ba0eea0c",
+    "context": "counterfactual",
+    "eligible_count": 6,
+    "ordered_pairs_sha256": "7f54c808b5abddf102e5e405cda872fe80f669700f4d848cf0a4c7a9414a8daf",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 1,
+    "update": 49
+  },
+  {
+    "base_id_sha256": "1c3fdce1c9e0bb4dc88ccd4f2f850f172edbd70ddabba5c2d1b84e3803fb4bc8",
+    "context": "original",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "9792cb57fcae31fe462a363a702e84767669c6187e2fd13db59182ab99e817c9",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 50
+  },
+  {
+    "base_id_sha256": "1c3fdce1c9e0bb4dc88ccd4f2f850f172edbd70ddabba5c2d1b84e3803fb4bc8",
+    "context": "counterfactual",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "f1b80547886d63d58a8f2caa318c416f46d7345b121f5337e13fcca0fb9a2bb4",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 50
+  },
+  {
+    "base_id_sha256": "fafed19c82db8ff5470e8eeb023b6e7728f3d24799fa614975ddb22623e8cb7e",
+    "context": "original",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "0a288af2f4a39e83b606935040d194028f816735d47b0ac2280c6ddb72cc7cff",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 51
+  },
+  {
+    "base_id_sha256": "fafed19c82db8ff5470e8eeb023b6e7728f3d24799fa614975ddb22623e8cb7e",
+    "context": "counterfactual",
+    "eligible_count": 6,
+    "ordered_pairs_sha256": "39a964db0bc7e1a39ef3206c5620011c59eaaaa29a78dc0b87ea61c38180c50c",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 1,
+    "update": 51
+  },
+  {
+    "base_id_sha256": "068b76d49622e897dc716e1bce59272fa53d1439f2329b1f1419341b4811c64e",
+    "context": "original",
+    "eligible_count": 6,
+    "ordered_pairs_sha256": "49b6b71b867a02463a80e5ea6a7a51b7a108735fa8617c6335b580b47285ea07",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 1,
+    "update": 52
+  },
+  {
+    "base_id_sha256": "068b76d49622e897dc716e1bce59272fa53d1439f2329b1f1419341b4811c64e",
+    "context": "counterfactual",
+    "eligible_count": 5,
+    "ordered_pairs_sha256": "5869e0f9d5c22bd35709588e18a33bb09bb936edf750d52db386be17a14d04e5",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 2,
+    "update": 52
+  },
+  {
+    "base_id_sha256": "fc8a5c0844b852e787ae292412df4bae8faeba1aae8feace1e9f2116cc180b65",
+    "context": "original",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "0591c630da6c70c3b6d78090c65a548cec7e93a4bc0d3dcb586cc98b9ec35f19",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 53
+  },
+  {
+    "base_id_sha256": "fc8a5c0844b852e787ae292412df4bae8faeba1aae8feace1e9f2116cc180b65",
+    "context": "counterfactual",
+    "eligible_count": 6,
+    "ordered_pairs_sha256": "5899566d8f76d02c325a8aade849b687d03d9de5bce6b8109baaac4dc6a5453c",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 1,
+    "update": 53
+  },
+  {
+    "base_id_sha256": "eb00069ced1d025d74fdddc13d5e682767bb7a8e80e1cfd808c07fafd7017f4b",
+    "context": "original",
+    "eligible_count": 6,
+    "ordered_pairs_sha256": "8ae6a7777e23e1ab40770a82c7b0c27ae19f32fb19395a06ab722d345ff05376",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 1,
+    "update": 54
+  },
+  {
+    "base_id_sha256": "eb00069ced1d025d74fdddc13d5e682767bb7a8e80e1cfd808c07fafd7017f4b",
+    "context": "counterfactual",
+    "eligible_count": 6,
+    "ordered_pairs_sha256": "192ca0d4e7542e675d14129eae7519a04a8d965fc3a902563816874bf7cb7f76",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 1,
+    "update": 54
+  },
+  {
+    "base_id_sha256": "3fcfd445b4d9ebebdfc10832a5872a6c289dfcbb838fd8167cfe8ff5290d0503",
+    "context": "original",
+    "eligible_count": 5,
+    "ordered_pairs_sha256": "226a467d6d83357833c8450485c5ece10dd4d52f7cc2768c5a1e12c8d19dfc6b",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 2,
+    "update": 55
+  },
+  {
+    "base_id_sha256": "3fcfd445b4d9ebebdfc10832a5872a6c289dfcbb838fd8167cfe8ff5290d0503",
+    "context": "counterfactual",
+    "eligible_count": 6,
+    "ordered_pairs_sha256": "6aab29519612c341a5fa7002f94dede9b9bc75e4f0712ba81745fb3926f036c3",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 1,
+    "update": 55
+  },
+  {
+    "base_id_sha256": "ddb73098e119e37e79d444e812af8db58f61053b6fe758058160296b7964a982",
+    "context": "original",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "245e7e1ed602bc80c7603d63bac441e4804b3dfe6a3969d0e0b1edcc2d9476e4",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 56
+  },
+  {
+    "base_id_sha256": "ddb73098e119e37e79d444e812af8db58f61053b6fe758058160296b7964a982",
+    "context": "counterfactual",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "a54346853aca81dc3089746db7b3f3312bccfbedde45bda586185d6fa4e3f43e",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 56
+  },
+  {
+    "base_id_sha256": "747127e71a40639838c10f4f25b7ec6176193ed46d705be6f3f4b714590cdd01",
+    "context": "original",
+    "eligible_count": 5,
+    "ordered_pairs_sha256": "7780829b26c5fbddda341f09c136500568714dab3f1b62ed7a55c3879aaee6d5",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 2,
+    "update": 57
+  },
+  {
+    "base_id_sha256": "747127e71a40639838c10f4f25b7ec6176193ed46d705be6f3f4b714590cdd01",
+    "context": "counterfactual",
+    "eligible_count": 6,
+    "ordered_pairs_sha256": "bd896e226155f1fb145aa4174efc94d7dfd4e1fbad71a394b68c6005b278b8ba",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 1,
+    "update": 57
+  },
+  {
+    "base_id_sha256": "2d5a66f79b385d6145d4ea30cae2332bf783a8ef86ba04d8ffa3bff6be5f15f8",
+    "context": "original",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "870464d8ed1a8c3f346bd9bf161b969c21602314ab9eb91a1ed87e3f78918b49",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 58
+  },
+  {
+    "base_id_sha256": "2d5a66f79b385d6145d4ea30cae2332bf783a8ef86ba04d8ffa3bff6be5f15f8",
+    "context": "counterfactual",
+    "eligible_count": 5,
+    "ordered_pairs_sha256": "20bda0d4979bf6399e570bc8ff5d40464bad0abf818bade05fe183f5c4dfbfa5",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 2,
+    "update": 58
+  },
+  {
+    "base_id_sha256": "a5f7dfcce02ed77840cc73183f65842fda4456453d7912f773da50b2e1f2eb74",
+    "context": "original",
+    "eligible_count": 5,
+    "ordered_pairs_sha256": "64413bae2bebe9d9c03e6695e96e47f26d93d1d6e3bbfb1af97f66da9b1de0cf",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 2,
+    "update": 59
+  },
+  {
+    "base_id_sha256": "a5f7dfcce02ed77840cc73183f65842fda4456453d7912f773da50b2e1f2eb74",
+    "context": "counterfactual",
+    "eligible_count": 5,
+    "ordered_pairs_sha256": "4816fc5eb4d4d67205632b2ab5b2da29b92717563f776f29b9dad0d32d357351",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 2,
+    "update": 59
+  },
+  {
+    "base_id_sha256": "7a3e8b33d2a2ec67212b6441def1d42c72ef414c83938d92ee15c22aebaa7f8b",
+    "context": "original",
+    "eligible_count": 5,
+    "ordered_pairs_sha256": "11386c56eebf3fbef7ce04b0f2113a6c88448d89f470fe6bf39303c7e1e6a05f",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 2,
+    "update": 60
+  },
+  {
+    "base_id_sha256": "7a3e8b33d2a2ec67212b6441def1d42c72ef414c83938d92ee15c22aebaa7f8b",
+    "context": "counterfactual",
+    "eligible_count": 6,
+    "ordered_pairs_sha256": "32d2ea9f3eaf570b16d726df71beb04aea4c342c581b1ef7f4a970bd27373a78",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 1,
+    "update": 60
+  },
+  {
+    "base_id_sha256": "f6829013c6fb3581b81fe052d8f00e19e87417605249382514af8481eeef4dde",
+    "context": "original",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "2a0762d13ee596592868bb3a575a52160e394835510c8bb5e17f107ba8e50de4",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 61
+  },
+  {
+    "base_id_sha256": "f6829013c6fb3581b81fe052d8f00e19e87417605249382514af8481eeef4dde",
+    "context": "counterfactual",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "bfd64c7e79e0e8eef0e35d3d4bb10096987724742a952a0a3131ad6c2ca4e6b0",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 61
+  },
+  {
+    "base_id_sha256": "f3074d8a84d8f16ecf487b23842cfc615689c5874aff5e7b916e002ca09dbb14",
+    "context": "original",
+    "eligible_count": 6,
+    "ordered_pairs_sha256": "f81d6582e3a903abf72c297783e3f2a087f41c2b7b05ee9e1946164ece0aeffa",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 1,
+    "update": 62
+  },
+  {
+    "base_id_sha256": "f3074d8a84d8f16ecf487b23842cfc615689c5874aff5e7b916e002ca09dbb14",
+    "context": "counterfactual",
+    "eligible_count": 5,
+    "ordered_pairs_sha256": "c806f233e8e72538eae8512dd4dd69ef86219392410b6622192770293ce99beb",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 2,
+    "update": 62
+  },
+  {
+    "base_id_sha256": "856111be3a6e8555864a9710581dc4fa02a340be1c1f6bf2bc97fad9a40876d1",
+    "context": "original",
+    "eligible_count": 6,
+    "ordered_pairs_sha256": "d4794c2755fcbdcb968aa63c7097690aa903e771e609ccd16773812b9d766f79",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 1,
+    "update": 63
+  },
+  {
+    "base_id_sha256": "856111be3a6e8555864a9710581dc4fa02a340be1c1f6bf2bc97fad9a40876d1",
+    "context": "counterfactual",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "2b1b6bec7224d5a7892c76daa4dcfab278486db78bab237af78cadac6ff0ae13",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 63
+  },
+  {
+    "base_id_sha256": "d4e08b2a5a5c573ff5b92ec31ac21e80cf15e977d82c0e332a6bcb51be1b0979",
+    "context": "original",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "a0d031c8d3e3e888278f475ecd6f98f761cf992acffc8e892f8b04c40375db72",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 64
+  },
+  {
+    "base_id_sha256": "d4e08b2a5a5c573ff5b92ec31ac21e80cf15e977d82c0e332a6bcb51be1b0979",
+    "context": "counterfactual",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "c8b78d7c115f8b2896f6e4cb38e0ec2fdfbda3c0be00dc95d2ca6a75f8221083",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 64
+  },
+  {
+    "base_id_sha256": "31bbfe86c89f88822a295764f918693e81099fbe97341d96aa00fdffe3533288",
+    "context": "original",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "604ad209b7d02a81c2a1117a40aea86fce87cb2bcc451601ee622ab0f6c4be13",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 65
+  },
+  {
+    "base_id_sha256": "31bbfe86c89f88822a295764f918693e81099fbe97341d96aa00fdffe3533288",
+    "context": "counterfactual",
+    "eligible_count": 5,
+    "ordered_pairs_sha256": "dabd6d497387e507c3b05f09bac70294209c4508ee89d733a299ba22a81429b1",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 2,
+    "update": 65
+  },
+  {
+    "base_id_sha256": "d970be9a1b77180182f351c9e5296d56977ef0b0c697ff22dada9492646afad6",
+    "context": "original",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "7644eb633866dbbccd070c8f05e96646cdf163ef9c739035d86a4a97fb6bdf2c",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 66
+  },
+  {
+    "base_id_sha256": "d970be9a1b77180182f351c9e5296d56977ef0b0c697ff22dada9492646afad6",
+    "context": "counterfactual",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "7dbcd6283c4477aacc34851994c9a59c8d6fb38df09b2fd7f4cb4ad91a6b82da",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 66
+  },
+  {
+    "base_id_sha256": "65bcf2db21ef1de515dcb4a758009558937cd381e83b268dae95f7022739fd4f",
+    "context": "original",
+    "eligible_count": 5,
+    "ordered_pairs_sha256": "0801d3347f5e08a0f8d1ee071a70a3f9e8f8b79f6f63a00233fc27ce93aae7c5",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 2,
+    "update": 67
+  },
+  {
+    "base_id_sha256": "65bcf2db21ef1de515dcb4a758009558937cd381e83b268dae95f7022739fd4f",
+    "context": "counterfactual",
+    "eligible_count": 5,
+    "ordered_pairs_sha256": "a52a72ef30ef9d633ae12150e74b05c0d933a06f0e19a32b955167ef6494de1f",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 2,
+    "update": 67
+  },
+  {
+    "base_id_sha256": "4d72688a84ebcfffb3a3172ff69221f1cff9cc9592aa1916c8ecb4bf2e461e57",
+    "context": "original",
+    "eligible_count": 5,
+    "ordered_pairs_sha256": "c556485a83e5dd19a3726188a5b5349b72878069649aa5577f133d0d78b6dc88",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 2,
+    "update": 68
+  },
+  {
+    "base_id_sha256": "4d72688a84ebcfffb3a3172ff69221f1cff9cc9592aa1916c8ecb4bf2e461e57",
+    "context": "counterfactual",
+    "eligible_count": 5,
+    "ordered_pairs_sha256": "3fcd3a51f6378310b3f658abeda197ae18e47168f1f3c06bbe65ffb64d287c12",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 2,
+    "update": 68
+  },
+  {
+    "base_id_sha256": "f2c49b6841545435c5b94ac5e88e5a23dc6d52d2e8c9c3b99ad850f32af58244",
+    "context": "original",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "a514015ab051625702bd46a8e7c5c27ab8b4fffdce3d21287b16b7329913d3c0",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 69
+  },
+  {
+    "base_id_sha256": "f2c49b6841545435c5b94ac5e88e5a23dc6d52d2e8c9c3b99ad850f32af58244",
+    "context": "counterfactual",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "6358246e53785c78cebf81e880cad0865c3e1be35b521e7b1912e7e2ac820843",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 69
+  },
+  {
+    "base_id_sha256": "89e9eddfafeee015ea206b154b36be6bf17f364259f4f67e64656b0df365400b",
+    "context": "original",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "627ea436f28f6a0f531183ffa64e289a73c3eaa0f026d40fa6613b450ae48da2",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 70
+  },
+  {
+    "base_id_sha256": "89e9eddfafeee015ea206b154b36be6bf17f364259f4f67e64656b0df365400b",
+    "context": "counterfactual",
+    "eligible_count": 5,
+    "ordered_pairs_sha256": "b21f1f7c202c97be49d9b8adaf90d251f6a25ec66921fe6c579f044b8caa3676",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 2,
+    "update": 70
+  },
+  {
+    "base_id_sha256": "76fb6613275e7d600e57f6a9eb9393353e43e2678980b0e5efe56e074a702d2b",
+    "context": "original",
+    "eligible_count": 6,
+    "ordered_pairs_sha256": "00f88262f95af2143a27e66784f9849b1416ad8bc6330d0fbbd35c32b749a358",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 1,
+    "update": 71
+  },
+  {
+    "base_id_sha256": "76fb6613275e7d600e57f6a9eb9393353e43e2678980b0e5efe56e074a702d2b",
+    "context": "counterfactual",
+    "eligible_count": 5,
+    "ordered_pairs_sha256": "ed13783380f38384d4038cfcf53fc4fd2a1c3f5559153b647a0e664f0afe69ca",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 2,
+    "update": 71
+  },
+  {
+    "base_id_sha256": "173ca2bcaccfcf74c944dca03878652ba8f70bd8be1b518017e952bfb1d931a9",
+    "context": "original",
+    "eligible_count": 6,
+    "ordered_pairs_sha256": "8f88f5f026defdbb180eda6bd6f394b39e8b1d6b537b1b8c4c4b27f01669b5ba",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 1,
+    "update": 72
+  },
+  {
+    "base_id_sha256": "173ca2bcaccfcf74c944dca03878652ba8f70bd8be1b518017e952bfb1d931a9",
+    "context": "counterfactual",
+    "eligible_count": 5,
+    "ordered_pairs_sha256": "e0c3e75d9291b65917dbe025287bd187eb78fd52fd2102127e16a14d4f00b5a8",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 2,
+    "update": 72
+  },
+  {
+    "base_id_sha256": "14199d26c3b5d6666574381a39e22f0aa9b8b69ee89f7927e6bab6015639f04f",
+    "context": "original",
+    "eligible_count": 6,
+    "ordered_pairs_sha256": "2eb48bc5c90f953bea1c5f848a7a095c30ff5989f0afecf7168446201a2becf6",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 1,
+    "update": 73
+  },
+  {
+    "base_id_sha256": "14199d26c3b5d6666574381a39e22f0aa9b8b69ee89f7927e6bab6015639f04f",
+    "context": "counterfactual",
+    "eligible_count": 6,
+    "ordered_pairs_sha256": "ffc14acebef5d01dc48d665f714646120299abeb3ac0e1306e5cc8d1cfa969ea",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 1,
+    "update": 73
+  },
+  {
+    "base_id_sha256": "a76909d6acb677df8466cb25d063ace85072ca1dc8a3ff1dbca07ab7aae52c9c",
+    "context": "original",
+    "eligible_count": 5,
+    "ordered_pairs_sha256": "d84e67a55bd9b83f2b41658db060390ffe3454756a4039d80fe1fe7ed0ed2267",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 2,
+    "update": 74
+  },
+  {
+    "base_id_sha256": "a76909d6acb677df8466cb25d063ace85072ca1dc8a3ff1dbca07ab7aae52c9c",
+    "context": "counterfactual",
+    "eligible_count": 5,
+    "ordered_pairs_sha256": "4c2e6a2c69ba1a1aff4a12735620e7a08486bc30a9f7c88e27b0471d9cef0ecc",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 2,
+    "update": 74
+  },
+  {
+    "base_id_sha256": "d0aeedcac929b743d7cee88b6451470a0c93c550da05cfd1c9c307d5bb7d2b9d",
+    "context": "original",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "6771cf2cc4837798ab035a421839cacc8eac3550541ccafe3dc1c71f94805481",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 75
+  },
+  {
+    "base_id_sha256": "d0aeedcac929b743d7cee88b6451470a0c93c550da05cfd1c9c307d5bb7d2b9d",
+    "context": "counterfactual",
+    "eligible_count": 6,
+    "ordered_pairs_sha256": "61e5057b4c54cd6be4ea8bb9bf10ebd5a769ba12910362fad3dde983b915426e",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 1,
+    "update": 75
+  },
+  {
+    "base_id_sha256": "5fa06288a6f9bfc6f0740db84fe7de47052811c6745f65a6b45239fc4f4ba384",
+    "context": "original",
+    "eligible_count": 6,
+    "ordered_pairs_sha256": "8d47998d1f6c7a18c6a6d2f5d04ca91219583639549a1b2311da50eeb16c9399",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 1,
+    "update": 76
+  },
+  {
+    "base_id_sha256": "5fa06288a6f9bfc6f0740db84fe7de47052811c6745f65a6b45239fc4f4ba384",
+    "context": "counterfactual",
+    "eligible_count": 6,
+    "ordered_pairs_sha256": "84e5319b96e7633de669172e137b5cbbbd5c77660e29b70e88074845c746b2f7",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 1,
+    "update": 76
+  },
+  {
+    "base_id_sha256": "b2af657677c820bf42d95d10ef007c728cf3347d6906b411ccf542347935a9b7",
+    "context": "original",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "b75d0c57c8e4db8b2874ff1fa5017a5b6d885dc4b9eb416c5b9522c88902516a",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 77
+  },
+  {
+    "base_id_sha256": "b2af657677c820bf42d95d10ef007c728cf3347d6906b411ccf542347935a9b7",
+    "context": "counterfactual",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "fdc49670d0f1e79c6c1015318cb0fac99227a4af660e964f38761083ced0efd4",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 77
+  },
+  {
+    "base_id_sha256": "5afae7562c77f2b86fb27a1086897c8e9266e8bd8e8670c94c454e0ac1f3fdda",
+    "context": "original",
+    "eligible_count": 6,
+    "ordered_pairs_sha256": "48b94bb5334a4cdd87f7adb5f627108df6b4b36a189c89f59546210f28d0d842",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 1,
+    "update": 78
+  },
+  {
+    "base_id_sha256": "5afae7562c77f2b86fb27a1086897c8e9266e8bd8e8670c94c454e0ac1f3fdda",
+    "context": "counterfactual",
+    "eligible_count": 5,
+    "ordered_pairs_sha256": "8319d325d175e17f8fb915717f3bb3458d9ab6b061c02671462d4cc3510c3e46",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 2,
+    "update": 78
+  },
+  {
+    "base_id_sha256": "11691598affb5cee86957e8777ce2a8a4ded0e2b3d43068e2d78f56c79517c8e",
+    "context": "original",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "14e61e94840c867885135d22d0e142f3700b359191b1e66abf298d1bbbbf4eef",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 79
+  },
+  {
+    "base_id_sha256": "11691598affb5cee86957e8777ce2a8a4ded0e2b3d43068e2d78f56c79517c8e",
+    "context": "counterfactual",
+    "eligible_count": 6,
+    "ordered_pairs_sha256": "48503cc78ed02cd7a9a057d9cbd2238ef0a41bfa5d27155cfd6313674a8693c1",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 1,
+    "update": 79
+  },
+  {
+    "base_id_sha256": "ac628d0c38112aa2b5ad25432c69ff20c7ecc9a1c19c7b32dddd8685888bb85d",
+    "context": "original",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "b76594ca07836fc5c17a7afc909c17a8c04152f7acdad8a7261bfb9a068d388d",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 80
+  },
+  {
+    "base_id_sha256": "ac628d0c38112aa2b5ad25432c69ff20c7ecc9a1c19c7b32dddd8685888bb85d",
+    "context": "counterfactual",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "705cebba7489a0683a970f69026103337e2bdc2cdc4c1d6e689c65e9fd76af45",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 80
+  },
+  {
+    "base_id_sha256": "b833a50f35d403983c326b5791ef192354dade0ba3386b58db79919b466b0c66",
+    "context": "original",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "a0fe3db2ee039f35f01d014c11d3cca804882136dff1e4c28069c65f14ca76ef",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 81
+  },
+  {
+    "base_id_sha256": "b833a50f35d403983c326b5791ef192354dade0ba3386b58db79919b466b0c66",
+    "context": "counterfactual",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "912dc01cd5733431566a0f63675bc8d7dc43853e6ab7a65a35c91dccd5659455",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 81
+  },
+  {
+    "base_id_sha256": "981a82fddc1bb2c8ef3ad8ecfdc2d5cc35ed1daf5058b5445872bdf7b00cbdf6",
+    "context": "original",
+    "eligible_count": 6,
+    "ordered_pairs_sha256": "9338eb03612128f64731791ada88e8ac6409ecee1ac6e8b194e7a247dd02da90",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 1,
+    "update": 82
+  },
+  {
+    "base_id_sha256": "981a82fddc1bb2c8ef3ad8ecfdc2d5cc35ed1daf5058b5445872bdf7b00cbdf6",
+    "context": "counterfactual",
+    "eligible_count": 6,
+    "ordered_pairs_sha256": "db4d1959fad0ce9c53c998b23cb06f4d59b9362e00e2f607e6e439bdbc94ffce",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 1,
+    "update": 82
+  },
+  {
+    "base_id_sha256": "3d2bf79a5448f70d790faf8b53f15703d0a9e68a1dec2ec0b0f0cba6a684b531",
+    "context": "original",
+    "eligible_count": 6,
+    "ordered_pairs_sha256": "40360a901c8303a655ae6375eb10faf65104152e754d18a4166b0733388ea1e1",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 1,
+    "update": 83
+  },
+  {
+    "base_id_sha256": "3d2bf79a5448f70d790faf8b53f15703d0a9e68a1dec2ec0b0f0cba6a684b531",
+    "context": "counterfactual",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "80df81bb2395d8ee76338ad22aa3d6c0daa19db4639736804725dc3b9da55288",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 83
+  },
+  {
+    "base_id_sha256": "68b805ec855a4158a549730a19eb222a9b3d6c21a08080c232bd92e7396bd34c",
+    "context": "original",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "4ba58496ffba152b9b37ca603e8afe915bec31781f961b3054a32cb0895d7122",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 84
+  },
+  {
+    "base_id_sha256": "68b805ec855a4158a549730a19eb222a9b3d6c21a08080c232bd92e7396bd34c",
+    "context": "counterfactual",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "e5dfb0c1bc68e28e5570dd6a8b1663be71f360a24119cd3fdb3d1a5166eb4a0b",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 84
+  },
+  {
+    "base_id_sha256": "bfc2de0dd3887e150cdecd320f6e5e992e864ba77f745d9e481ec65ab2629942",
+    "context": "original",
+    "eligible_count": 6,
+    "ordered_pairs_sha256": "11d36c42fe9ea73a8731b4bd25b52d7d9f90ac3657ecd5673b2acfde2d141e79",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 1,
+    "update": 85
+  },
+  {
+    "base_id_sha256": "bfc2de0dd3887e150cdecd320f6e5e992e864ba77f745d9e481ec65ab2629942",
+    "context": "counterfactual",
+    "eligible_count": 6,
+    "ordered_pairs_sha256": "0fe35a2a4b127ba18eeeff961301012d6fccc532d7e4b79c0b54bd6c1ad3cc9d",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 1,
+    "update": 85
+  },
+  {
+    "base_id_sha256": "77919c17e6e5952421a33245e7e935940ac284116c13773ba711c32a4373c882",
+    "context": "original",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "2ccb06e0d5bf0c2203e4d85da5c8482ac6c1accccc2ea0588f7d93dab9ed8d2d",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 86
+  },
+  {
+    "base_id_sha256": "77919c17e6e5952421a33245e7e935940ac284116c13773ba711c32a4373c882",
+    "context": "counterfactual",
+    "eligible_count": 6,
+    "ordered_pairs_sha256": "ee0423f4bb8eefed4ff8c1b2adf7e67551ae2c297b8486266e911a47dc7187af",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 1,
+    "update": 86
+  },
+  {
+    "base_id_sha256": "f8563c0e026c86b7d6c9201bb8c6c93627b271bc4ccf31416147b98cf115e026",
+    "context": "original",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "9205905ec2f9fd45e99cf8c2c63b5186aec75e25872f4a71b0126b0722d8fa44",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 87
+  },
+  {
+    "base_id_sha256": "f8563c0e026c86b7d6c9201bb8c6c93627b271bc4ccf31416147b98cf115e026",
+    "context": "counterfactual",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "9f1b868d64b3e000632507be6a54579a52a139bf03cd319742be94d2f48d1fc0",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 87
+  },
+  {
+    "base_id_sha256": "68fd570f9d6ea47b708b9dd607426663bd8997bb1c6410a549d05099b880c915",
+    "context": "original",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "6902e7df6f8fddad6f688a9af7d5518fde6c64b69d9c2f4ac3d6f91df90f1283",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 88
+  },
+  {
+    "base_id_sha256": "68fd570f9d6ea47b708b9dd607426663bd8997bb1c6410a549d05099b880c915",
+    "context": "counterfactual",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "9afcfe935b7ba57fb664485203eca47d547ddcc25c7de6af35c45ad77707e726",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 88
+  },
+  {
+    "base_id_sha256": "0aee49069e0a53ab9a90d9861f74d3cd93c2189890c984bbede1f88afa36fd01",
+    "context": "original",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "091b9273cb58304e95eac449008ad60a5d130e1b7df2d85584fa007c2b2f39e7",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 89
+  },
+  {
+    "base_id_sha256": "0aee49069e0a53ab9a90d9861f74d3cd93c2189890c984bbede1f88afa36fd01",
+    "context": "counterfactual",
+    "eligible_count": 6,
+    "ordered_pairs_sha256": "c5dd39856e60734a8240130be73d27c0cfbf59086db5862dacf1a6e5fd2566e2",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 1,
+    "update": 89
+  },
+  {
+    "base_id_sha256": "1a819d2d214a0fc416bb36c29d022fec2bb5e8b1d9d18e2b5b2dd54d9b0334fe",
+    "context": "original",
+    "eligible_count": 4,
+    "ordered_pairs_sha256": "086f0adc4b5869885a80670b7c0fe3f2dbae710a2ed3ef2fe58f485db5a97c34",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 3,
+    "update": 90
+  },
+  {
+    "base_id_sha256": "1a819d2d214a0fc416bb36c29d022fec2bb5e8b1d9d18e2b5b2dd54d9b0334fe",
+    "context": "counterfactual",
+    "eligible_count": 4,
+    "ordered_pairs_sha256": "981a971b3d18f295f7a5022452945142db9776b6782825b4b439ef026dcdc294",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 3,
+    "update": 90
+  },
+  {
+    "base_id_sha256": "fed0ff612f8291cf94f020299dd6f0e7f631011bc3e1510bb0e4f9ef8197cf08",
+    "context": "original",
+    "eligible_count": 4,
+    "ordered_pairs_sha256": "334cbbf5b3f37b7fb0e4c5f594e66b4defbb45fd72798e26552f7d40dbfaa622",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 3,
+    "update": 91
+  },
+  {
+    "base_id_sha256": "fed0ff612f8291cf94f020299dd6f0e7f631011bc3e1510bb0e4f9ef8197cf08",
+    "context": "counterfactual",
+    "eligible_count": 4,
+    "ordered_pairs_sha256": "f96f1ee5c2fff46c3a925ad7080b36379609ee588004f4259916ca1e85c40221",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 3,
+    "update": 91
+  },
+  {
+    "base_id_sha256": "189cc1cc10b9ab8f129570e7f6890aca2bd47079de0492f36ed9ec563755e2dd",
+    "context": "original",
+    "eligible_count": 6,
+    "ordered_pairs_sha256": "40fdaa7108992d5ee296df9bd5500169ff3d2606733361ea2a931647b6aee257",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 1,
+    "update": 92
+  },
+  {
+    "base_id_sha256": "189cc1cc10b9ab8f129570e7f6890aca2bd47079de0492f36ed9ec563755e2dd",
+    "context": "counterfactual",
+    "eligible_count": 6,
+    "ordered_pairs_sha256": "3e72854efe6445cb5c65e5c0ef71c602776475ccd9e841498976f2b8464019fb",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 1,
+    "update": 92
+  },
+  {
+    "base_id_sha256": "e43ff91dab5175dbf7731f60d1a5a3bed5c8c07a962f09e0c66a075f339a4394",
+    "context": "original",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "3ff74286e3e8e882af2342277bbf52a47badb571fbf7f667fb3d62155f96f9f9",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 93
+  },
+  {
+    "base_id_sha256": "e43ff91dab5175dbf7731f60d1a5a3bed5c8c07a962f09e0c66a075f339a4394",
+    "context": "counterfactual",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "41b600a2343e53038e45e7b98da9a25341f434582019ffb649ac724faae02f72",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 93
+  },
+  {
+    "base_id_sha256": "d6302d55ad57dacd3ab7b44547ceeea9306c4151dcbba56ffbcfb895dd6bfea0",
+    "context": "original",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "f0800bef6a3cf30f7a5870928b037bca5c3097a17480ebab5214516aa5296999",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 94
+  },
+  {
+    "base_id_sha256": "d6302d55ad57dacd3ab7b44547ceeea9306c4151dcbba56ffbcfb895dd6bfea0",
+    "context": "counterfactual",
+    "eligible_count": 6,
+    "ordered_pairs_sha256": "ab8d0722af2ce0c8e1de50147194a0668045044938b7a94142f283fdafaf29c9",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 1,
+    "update": 94
+  },
+  {
+    "base_id_sha256": "3cd7401b5e8d4205f53381a55104e84bf3610f3d9fa5d3c69cd797b561aa468c",
+    "context": "original",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "8bef811f3307c5e8d58f6a6b751a8af2dc4b28d6db5b9c1c642802effab2cf3b",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 95
+  },
+  {
+    "base_id_sha256": "3cd7401b5e8d4205f53381a55104e84bf3610f3d9fa5d3c69cd797b561aa468c",
+    "context": "counterfactual",
+    "eligible_count": 6,
+    "ordered_pairs_sha256": "282477b4de6689462ab863ac93b2e7ef216af47812ea60d8c2ba5ce90d1443ac",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 1,
+    "update": 95
+  },
+  {
+    "base_id_sha256": "dc67923ae2659787409a6df3276ffc7182bedd3a2a5a88008172c8a5dcb36208",
+    "context": "original",
+    "eligible_count": 6,
+    "ordered_pairs_sha256": "3b4bd9a7ce05d52c1eb96cf7643ef23cd43f958f4f12da121c8374539c147da0",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 1,
+    "update": 96
+  },
+  {
+    "base_id_sha256": "dc67923ae2659787409a6df3276ffc7182bedd3a2a5a88008172c8a5dcb36208",
+    "context": "counterfactual",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "527f1d1d317a7957b96451a32ba43a05e38e5c4b6e52620ec0e1dc738faaf042",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 96
+  },
+  {
+    "base_id_sha256": "2265c89edca88904ecf5eb23fcc11ca642b2f05c9f0545a1e026b24e692966d2",
+    "context": "original",
+    "eligible_count": 6,
+    "ordered_pairs_sha256": "7eea5a25464d79dd2f98a71ade3e18c025503d7fd54ccbdce6abdc1d0c68b0a7",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 1,
+    "update": 97
+  },
+  {
+    "base_id_sha256": "2265c89edca88904ecf5eb23fcc11ca642b2f05c9f0545a1e026b24e692966d2",
+    "context": "counterfactual",
+    "eligible_count": 5,
+    "ordered_pairs_sha256": "cd66d96287807bcf4a3511494ef5f1acba0f3b75a1648c083e52a376eeae6b6d",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 2,
+    "update": 97
+  },
+  {
+    "base_id_sha256": "7c9af4cf43124d1e1db2bc7a9b59965f9be16b7b42eafa95abde99b8044d2318",
+    "context": "original",
+    "eligible_count": 5,
+    "ordered_pairs_sha256": "40e000854e5231beb9a089905fd0c07e38eab5b721c3b4956927456a3edf8a46",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 2,
+    "update": 98
+  },
+  {
+    "base_id_sha256": "7c9af4cf43124d1e1db2bc7a9b59965f9be16b7b42eafa95abde99b8044d2318",
+    "context": "counterfactual",
+    "eligible_count": 5,
+    "ordered_pairs_sha256": "f3de281a851e3f3cdf582dc1d1c7bb3dd1c40ed5cd31864253883b43f39bc947",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 2,
+    "update": 98
+  },
+  {
+    "base_id_sha256": "f6da00b9f47f2f9ad7fb7c3f986481eb85eb33b3f2a46230fb23563fc0c47555",
+    "context": "original",
+    "eligible_count": 5,
+    "ordered_pairs_sha256": "cc13a0c7d04544181a31ea46e265f30660940164515fe675a669e755e5a5357b",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 2,
+    "update": 99
+  },
+  {
+    "base_id_sha256": "f6da00b9f47f2f9ad7fb7c3f986481eb85eb33b3f2a46230fb23563fc0c47555",
+    "context": "counterfactual",
+    "eligible_count": 6,
+    "ordered_pairs_sha256": "cfd2e415212f1dfd43667feeb0abff0a7bd403c5f2e853a55ddeaddb2e06f183",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 1,
+    "update": 99
+  },
+  {
+    "base_id_sha256": "fe1abe9235a226dd553ee6a187314af5af7cc663c65cea0c97518d92b4e4e3a7",
+    "context": "original",
+    "eligible_count": 5,
+    "ordered_pairs_sha256": "dfc697e70bd8caea1a115fbd864e05fee2925e06cfcdc4dd00f001a58de68506",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 2,
+    "update": 100
+  },
+  {
+    "base_id_sha256": "fe1abe9235a226dd553ee6a187314af5af7cc663c65cea0c97518d92b4e4e3a7",
+    "context": "counterfactual",
+    "eligible_count": 5,
+    "ordered_pairs_sha256": "c575224e29e49409f68039ae343dee4473285cd53efe44d656a6685b12458766",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 2,
+    "update": 100
+  },
+  {
+    "base_id_sha256": "033cf2dd25b954e81949063160998644576711538676a5fa754f928170a15ffd",
+    "context": "original",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "f9b64c5654ef53cb6d0a400f22d12a2b4ed3fb4fbc58141fd2666de2727e7279",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 101
+  },
+  {
+    "base_id_sha256": "033cf2dd25b954e81949063160998644576711538676a5fa754f928170a15ffd",
+    "context": "counterfactual",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "af57de794c41f0b3a1e2fce9988e21e4e0daa94c3db53088dc8c0b68f65d2e3e",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 101
+  },
+  {
+    "base_id_sha256": "6834c2a1d8fa2d19b46228cdb0781c06d2ac682ca6d81434eded159901e07809",
+    "context": "original",
+    "eligible_count": 6,
+    "ordered_pairs_sha256": "e92adc2d496f90ab75a5ea4be9f95a9518fd54ee84733184f6d2e349cb1e8858",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 1,
+    "update": 102
+  },
+  {
+    "base_id_sha256": "6834c2a1d8fa2d19b46228cdb0781c06d2ac682ca6d81434eded159901e07809",
+    "context": "counterfactual",
+    "eligible_count": 6,
+    "ordered_pairs_sha256": "5ec91c34d5a8008d87abb219bc2103a0fc11881bb3f28e68be3aa3173fb99fd1",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 1,
+    "update": 102
+  },
+  {
+    "base_id_sha256": "d269c78231136647d1279e35c174be0ac162907366f9d3fa49cee5a096975487",
+    "context": "original",
+    "eligible_count": 6,
+    "ordered_pairs_sha256": "9f589e7b21ed9615ac71bfe7f108114bd1d84193aa5aea211dbe1e5ebd3d32ee",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 1,
+    "update": 103
+  },
+  {
+    "base_id_sha256": "d269c78231136647d1279e35c174be0ac162907366f9d3fa49cee5a096975487",
+    "context": "counterfactual",
+    "eligible_count": 6,
+    "ordered_pairs_sha256": "4fd54b96e70c8065c884181ec50adbe536cda937841b1c601a4ba05139446f7a",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 1,
+    "update": 103
+  },
+  {
+    "base_id_sha256": "1a776310f47358cd57a9f722c5275a91cf5ca0c74a05d600ddf5a0550be3c638",
+    "context": "original",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "aa535f77e9344bb6920d4a6decaac1a90808e417b0af95b825c65a50574b8067",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 104
+  },
+  {
+    "base_id_sha256": "1a776310f47358cd57a9f722c5275a91cf5ca0c74a05d600ddf5a0550be3c638",
+    "context": "counterfactual",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "e29ac03cbd711f3440ee3d537cbd1aedae08a59dbc76227017f56f85a8c9e4a4",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 104
+  },
+  {
+    "base_id_sha256": "bf7f5200d2c8b40df0b5a97e2ead44bc9833ccfe293bea97b648a85b8131e34e",
+    "context": "original",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "88a4c1440d68b96e21d0b4c54d07751c8ef5057b9fdf2beba6bcb6ae4f5d945d",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 105
+  },
+  {
+    "base_id_sha256": "bf7f5200d2c8b40df0b5a97e2ead44bc9833ccfe293bea97b648a85b8131e34e",
+    "context": "counterfactual",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "ceb157829f2318a566955be9452245969a1c522142727814e65cba0a6cfa6633",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 105
+  },
+  {
+    "base_id_sha256": "c2de5a8c0ee8ee2772d47bf1c94b6b82f5f7897daf53d6214f11274d88ccc98e",
+    "context": "original",
+    "eligible_count": 6,
+    "ordered_pairs_sha256": "ee5732b47c473a9a332e7aa3240408f9356ba1e2e38a4ccab016ce066219da77",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 1,
+    "update": 106
+  },
+  {
+    "base_id_sha256": "c2de5a8c0ee8ee2772d47bf1c94b6b82f5f7897daf53d6214f11274d88ccc98e",
+    "context": "counterfactual",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "d933a097edfae38d210b209491002eb41f47dba8843f7d679828cd96db27f09f",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 106
+  },
+  {
+    "base_id_sha256": "a0b62ebb7da333b0cee6dfa05d1c4f92b3dc14d53185c915480fee8caa221b66",
+    "context": "original",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "ac480d3ea04dce77ea6aa597a0612e4caa7df5361bfc68c9064d7d3e75be0d3b",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 107
+  },
+  {
+    "base_id_sha256": "a0b62ebb7da333b0cee6dfa05d1c4f92b3dc14d53185c915480fee8caa221b66",
+    "context": "counterfactual",
+    "eligible_count": 5,
+    "ordered_pairs_sha256": "4a853f6e3f2754f5137a3dec9f3382406e7e38db00eeb9180c9e447495c44ecc",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 2,
+    "update": 107
+  },
+  {
+    "base_id_sha256": "af070c2a19e941e6a5f51b583d433d99bf0e4e3e6f6116dc2ff91a7096235200",
+    "context": "original",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "40fa92a1e846a1b38843500b6eb138a5aa3e714883bdfc5b6be334fa2d7fc38a",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 108
+  },
+  {
+    "base_id_sha256": "af070c2a19e941e6a5f51b583d433d99bf0e4e3e6f6116dc2ff91a7096235200",
+    "context": "counterfactual",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "0d2d8c66244fbd15fb5093b6b943ed321523c77259d9b90fcc3f954880f82ad8",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 108
+  },
+  {
+    "base_id_sha256": "265d38d7d7f767eeeb835250e92ed8b6c797b899254467c821c56667801c2fb3",
+    "context": "original",
+    "eligible_count": 6,
+    "ordered_pairs_sha256": "ad4a38e6bbbc9ac99f5281bd41305f67c0540b0bc11e578d7a040ca9d0235501",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 1,
+    "update": 109
+  },
+  {
+    "base_id_sha256": "265d38d7d7f767eeeb835250e92ed8b6c797b899254467c821c56667801c2fb3",
+    "context": "counterfactual",
+    "eligible_count": 6,
+    "ordered_pairs_sha256": "681ca735383657bdf45022307c9566a413b39357cbcff206b42655b6a511f067",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 1,
+    "update": 109
+  },
+  {
+    "base_id_sha256": "ad14c93a62db23b94b4900927a3b6e7439c63b452eb6fe09e0ee8aba54b3471e",
+    "context": "original",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "a13d89a7b26dc8330d5100bf329f0ae4aba313b13526014e3e0d9cbd723b6400",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 110
+  },
+  {
+    "base_id_sha256": "ad14c93a62db23b94b4900927a3b6e7439c63b452eb6fe09e0ee8aba54b3471e",
+    "context": "counterfactual",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "af137838d94778521f3a0147c0cda47abf16e06bf4289cd6ae9fe3d6208d159e",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 110
+  },
+  {
+    "base_id_sha256": "4a5fa1ee302f2361ec41e24ff2fab25b56d8af09e119604cc8096bbe17ed2a5c",
+    "context": "original",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "c6fcf6e43983bb3bfffcde50eb94bf852e6979bacc82d995ad2080141d2d921c",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 111
+  },
+  {
+    "base_id_sha256": "4a5fa1ee302f2361ec41e24ff2fab25b56d8af09e119604cc8096bbe17ed2a5c",
+    "context": "counterfactual",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "a92ef60fc73f9a296cd5d99211d8dc1bdf21f6a384d1f5b644f5c5b8c990f304",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 111
+  },
+  {
+    "base_id_sha256": "9a5ac6515eae0791c2dfe47c62f2f666706c11b957d8ae6e36739a4c3476fc7c",
+    "context": "original",
+    "eligible_count": 6,
+    "ordered_pairs_sha256": "a6021cdfa2eb0504e494e2d6b53143c2ec23df5a4c702ced65fca45a6d5b45d9",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 1,
+    "update": 112
+  },
+  {
+    "base_id_sha256": "9a5ac6515eae0791c2dfe47c62f2f666706c11b957d8ae6e36739a4c3476fc7c",
+    "context": "counterfactual",
+    "eligible_count": 6,
+    "ordered_pairs_sha256": "026db6b413c0f374ffe31b0b98abc1ac837e76d5a866efe0018797bdde166a1e",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 1,
+    "update": 112
+  },
+  {
+    "base_id_sha256": "8446fef7772a72ff8e2980b9524bf3373bce90d990e37a0c7688461aa0cc0ac4",
+    "context": "original",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "a092e614075cdafbf6177ae60334fdb97d34c63cc5969e1b4c3d345498f66608",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 113
+  },
+  {
+    "base_id_sha256": "8446fef7772a72ff8e2980b9524bf3373bce90d990e37a0c7688461aa0cc0ac4",
+    "context": "counterfactual",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "ad3cdbfa42e8b2eccdadf92fd5df9d3bbdb5fc76e440135eaf72b22d4f2fa837",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 113
+  },
+  {
+    "base_id_sha256": "680160c24035cc72898b2e591b78af92e91d7d29d751fec265ae70a6e4686863",
+    "context": "original",
+    "eligible_count": 4,
+    "ordered_pairs_sha256": "17f891e4d3428b0a312b76d40b99559dd5ee78ff4b55467f9fc95a63a24a29cd",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 3,
+    "update": 114
+  },
+  {
+    "base_id_sha256": "680160c24035cc72898b2e591b78af92e91d7d29d751fec265ae70a6e4686863",
+    "context": "counterfactual",
+    "eligible_count": 5,
+    "ordered_pairs_sha256": "22c9babc3b655f6952dfbea2f0f8f190298681b1d2f3e4793c13749069b54fd9",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 2,
+    "update": 114
+  },
+  {
+    "base_id_sha256": "980fba6b2ce8988c2fa70f2dc10c17e3128a2977c0aae646b08adc4cdb62047f",
+    "context": "original",
+    "eligible_count": 5,
+    "ordered_pairs_sha256": "9de034ce5ed0e987a8efd14e580e150c00eb5bd270c81865a570905bec432c4f",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 2,
+    "update": 115
+  },
+  {
+    "base_id_sha256": "980fba6b2ce8988c2fa70f2dc10c17e3128a2977c0aae646b08adc4cdb62047f",
+    "context": "counterfactual",
+    "eligible_count": 5,
+    "ordered_pairs_sha256": "6028b67609803c398ac8d10abbe1c4e3564ecb477eb18fe4e39238f6d52db4d7",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 2,
+    "update": 115
+  },
+  {
+    "base_id_sha256": "eb768f190032c75185eb0ac04c04f6753a4b8fee5dbc85d76d2661220a84d15c",
+    "context": "original",
+    "eligible_count": 5,
+    "ordered_pairs_sha256": "dfe0d18f1f9d41c1855a93b757b0cbab15ba1c4d1a48400427b9862d558fa2ae",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 2,
+    "update": 116
+  },
+  {
+    "base_id_sha256": "eb768f190032c75185eb0ac04c04f6753a4b8fee5dbc85d76d2661220a84d15c",
+    "context": "counterfactual",
+    "eligible_count": 5,
+    "ordered_pairs_sha256": "361bfd3bade8c0b76d575cdb3e7e4ca0e013957c226d9f144e65619f8bcb0bd8",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 2,
+    "update": 116
+  },
+  {
+    "base_id_sha256": "b63f6733f4ba4101ee2eb5731aaf7d9608d3e37fcc0b18671a7d6283b5035e2a",
+    "context": "original",
+    "eligible_count": 6,
+    "ordered_pairs_sha256": "79ce837b9e4b117502757fe7d410f9fb5a690def1c4cc3574c2d8d38d77c54b6",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 1,
+    "update": 117
+  },
+  {
+    "base_id_sha256": "b63f6733f4ba4101ee2eb5731aaf7d9608d3e37fcc0b18671a7d6283b5035e2a",
+    "context": "counterfactual",
+    "eligible_count": 5,
+    "ordered_pairs_sha256": "2924cdb2d6284645ed9d7838bfc0990b0e1bf5aab16f4e9380ece29e1f5874a5",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 2,
+    "update": 117
+  },
+  {
+    "base_id_sha256": "f63f7895b744113df7d4212766fa8760b275d347915eeb49b8a8246a72bdd55b",
+    "context": "original",
+    "eligible_count": 5,
+    "ordered_pairs_sha256": "af8d9d80db056878de6a153ad4419d5faf8fcb810910cc3b4b2e7db0e7332120",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 2,
+    "update": 118
+  },
+  {
+    "base_id_sha256": "f63f7895b744113df7d4212766fa8760b275d347915eeb49b8a8246a72bdd55b",
+    "context": "counterfactual",
+    "eligible_count": 6,
+    "ordered_pairs_sha256": "33e1cf8a6c933e936768cdddc35be0d6216d5fcbfbf1782822126c8f1fdf7c6e",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 1,
+    "update": 118
+  },
+  {
+    "base_id_sha256": "ea242779344d889b32e555db06b3fee1888844292e009fe557295f8461017f49",
+    "context": "original",
+    "eligible_count": 6,
+    "ordered_pairs_sha256": "827b44ca1d2f42b48da72b1980a5dc38eb6d2aa07c7bd3af559ff19c2eab8ed7",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 1,
+    "update": 119
+  },
+  {
+    "base_id_sha256": "ea242779344d889b32e555db06b3fee1888844292e009fe557295f8461017f49",
+    "context": "counterfactual",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "64c9a6c5699b98a2d2afe54efc9fdd106fb68ab06a08e89794772ca476e34ef6",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 119
+  },
+  {
+    "base_id_sha256": "31462b89eef1accce62c8af405a4a1c82754d984a2c30d882266da5de8ce52e6",
+    "context": "original",
+    "eligible_count": 6,
+    "ordered_pairs_sha256": "818cba843faee8a1921df9c96df09791f241d2cf9b2d23f0268a5968bae2855c",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 1,
+    "update": 120
+  },
+  {
+    "base_id_sha256": "31462b89eef1accce62c8af405a4a1c82754d984a2c30d882266da5de8ce52e6",
+    "context": "counterfactual",
+    "eligible_count": 6,
+    "ordered_pairs_sha256": "682a33615774f4cd706c5c138a06b1eff0eee92c05a0521eecd136c990700b0e",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 1,
+    "update": 120
+  },
+  {
+    "base_id_sha256": "5f8c23b34de3495615a983605ab5c1f6756f8776521a094857e2f511cfe269c5",
+    "context": "original",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "46d142069d73a1a326325becaf45eb17b8e8de23e4d046f149695a57dbb8b0ea",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 121
+  },
+  {
+    "base_id_sha256": "5f8c23b34de3495615a983605ab5c1f6756f8776521a094857e2f511cfe269c5",
+    "context": "counterfactual",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "386054d73d07829c0de8e2e7862f8e627c80847575d49f09bee0e6a7ee1d90f3",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 121
+  },
+  {
+    "base_id_sha256": "8044d33a74422c76ad7b6ea4b1af244516b913f6fbbc3199c2769986f5631e08",
+    "context": "original",
+    "eligible_count": 6,
+    "ordered_pairs_sha256": "6d60a5fabaaab1fb20cf62a394af01adb645bfbe3914faad07061fe4759c6dea",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 1,
+    "update": 122
+  },
+  {
+    "base_id_sha256": "8044d33a74422c76ad7b6ea4b1af244516b913f6fbbc3199c2769986f5631e08",
+    "context": "counterfactual",
+    "eligible_count": 6,
+    "ordered_pairs_sha256": "5bf55eabacfecfc8609a7dc1156e2b95222905806b7a668329ae8e4ab5ffacec",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 1,
+    "update": 122
+  },
+  {
+    "base_id_sha256": "725a486f6a8da7e52c95d7af454c3c2aba023bf25cb68aeab9ce6d71dc5fb6c8",
+    "context": "original",
+    "eligible_count": 6,
+    "ordered_pairs_sha256": "b1d7c0ff06312da8e0622cff014ccf18733d87544852b210b4deff57ea46443a",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 1,
+    "update": 123
+  },
+  {
+    "base_id_sha256": "725a486f6a8da7e52c95d7af454c3c2aba023bf25cb68aeab9ce6d71dc5fb6c8",
+    "context": "counterfactual",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "01fed31fdae8faf701d1e2f123180a15adda281b95001729fd876348f029dca1",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 123
+  },
+  {
+    "base_id_sha256": "30fd837a90ee34ee033e7144fbc6579a09f3cd8a4e368f70e6dd6b60bbfc5818",
+    "context": "original",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "b65451185307d50840c7e9e638b4d8cf50cf7a0397ec6f5b531d671e1db61ef0",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 124
+  },
+  {
+    "base_id_sha256": "30fd837a90ee34ee033e7144fbc6579a09f3cd8a4e368f70e6dd6b60bbfc5818",
+    "context": "counterfactual",
+    "eligible_count": 5,
+    "ordered_pairs_sha256": "e94f818e805681e77c85b96a5551cdfa8513d9f68e691646a05632e3d1670ad2",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 2,
+    "update": 124
+  },
+  {
+    "base_id_sha256": "ae73bd72b402194579cc21b31bfdeda12c995acb1e06d8be538225439dcff9eb",
+    "context": "original",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "c3b985d4d44bad02cecd3b2998056d912c691429dab3e27e5c90f628041db427",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 125
+  },
+  {
+    "base_id_sha256": "ae73bd72b402194579cc21b31bfdeda12c995acb1e06d8be538225439dcff9eb",
+    "context": "counterfactual",
+    "eligible_count": 7,
+    "ordered_pairs_sha256": "b6908f634377a3987e307ed8f8ebf3e1e3c8ffd28925e1a30800b237c7596369",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 0,
+    "update": 125
+  },
+  {
+    "base_id_sha256": "7916d9428c5e0957d7e1e0e5ee6856ee5c3df873e5b098c09842d1e7f2cd8226",
+    "context": "original",
+    "eligible_count": 5,
+    "ordered_pairs_sha256": "0ec0c8fb3b2ea25672704c0fb484faa76f21706a51341bce79e42c23bb3c6342",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 2,
+    "update": 126
+  },
+  {
+    "base_id_sha256": "7916d9428c5e0957d7e1e0e5ee6856ee5c3df873e5b098c09842d1e7f2cd8226",
+    "context": "counterfactual",
+    "eligible_count": 6,
+    "ordered_pairs_sha256": "f2789bb91f120b4e264b55f972bc4502faf83853ba099090151e52b9fa4f2746",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 1,
+    "update": 126
+  },
+  {
+    "base_id_sha256": "8c95453bc7657ea93d556096085407dff9a0906727a0bead7454cb32d6339d7c",
+    "context": "original",
+    "eligible_count": 6,
+    "ordered_pairs_sha256": "6adc8b77a0209a103eac37dd80f76a3febcbb7e36c71237478ece9dff322b031",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 1,
+    "update": 127
+  },
+  {
+    "base_id_sha256": "8c95453bc7657ea93d556096085407dff9a0906727a0bead7454cb32d6339d7c",
+    "context": "counterfactual",
+    "eligible_count": 6,
+    "ordered_pairs_sha256": "33c24346b8f6fb035b4a3e60a1a753880d82320680249f6c9938c98decdb1213",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 1,
+    "update": 127
+  },
+  {
+    "base_id_sha256": "f6509218e0e231b928ffcf79d37ee2b352921fb029be00f2989e2f8dfa3f2250",
+    "context": "original",
+    "eligible_count": 6,
+    "ordered_pairs_sha256": "31efb50c17b1cd47098cfe933014366ad7b3eba6cf264bc5281b8a508639ab74",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 1,
+    "update": 128
+  },
+  {
+    "base_id_sha256": "f6509218e0e231b928ffcf79d37ee2b352921fb029be00f2989e2f8dfa3f2250",
+    "context": "counterfactual",
+    "eligible_count": 5,
+    "ordered_pairs_sha256": "ae1080dce2b47b43eb56fb978c04b76cf571ca70f864f66597fd2dbeebaa957e",
+    "skipped_first_count": 1,
+    "skipped_same_color_count": 2,
+    "update": 128
+  }
+]

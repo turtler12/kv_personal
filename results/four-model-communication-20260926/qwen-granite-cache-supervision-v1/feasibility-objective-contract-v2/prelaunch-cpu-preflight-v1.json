@@ -1,0 +1,47 @@
+{
+  "driver": {
+    "config_sha256": "d076b5458ab3405bc9a359aa62257442dcce85c325df8bf6887a64328a081c28",
+    "cpu_validation_passed": true,
+    "cuda_initialized": false,
+    "gpu_started": false,
+    "imported_helpers": [
+      "continuation_scoring",
+      "fit_probe",
+      "mesh_adapter",
+      "mesh_architectures",
+      "mesh_rendering",
+      "objective_switch",
+      "resource_guard",
+      "roster_runtime",
+      "selected_layer_training",
+      "train_core",
+      "training_phase",
+      "transfer_runtime"
+    ],
+    "predecessor_validation_passed": true,
+    "probe_cases_verified": 2,
+    "probe_checkpoint_files_statted": 2,
+    "probe_source_files_statted": 2,
+    "probes_verified": 2,
+    "promotion_allowed": false,
+    "qualification_allowed": false,
+    "quality_certified": false,
+    "route_qualified": false,
+    "runtime_versions": {
+      "MarkupSafe": "2.0.1",
+      "jinja2": "3.1.6",
+      "tokenizers": "0.22.2",
+      "torch": "2.7.0",
+      "transformers": "4.57.3"
+    },
+    "schema": "qwen-granite-cache-supervision-feasibility-cpu-validation/v1",
+    "tensor_values_loaded": 0,
+    "torch_imported": true,
+    "winner_selected": false
+  },
+  "installed": {
+    "files": 33,
+    "manifest_sha256": "e1acc01f731701bd5b828d535fa6b329510d9ca6773344f3d181b30a4b0c1618",
+    "verified": true
+  }
+}

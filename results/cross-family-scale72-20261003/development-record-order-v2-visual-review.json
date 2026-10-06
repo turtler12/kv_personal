@@ -1,0 +1,16 @@
+{
+  "audit_sha256": "1ef88650fffb6849da27e15b02c78a8de4386e4be36278ada97f6cb1035e3f88",
+  "created_utc": "2026-10-05T23:45:09.122702+00:00",
+  "figure_manifest_sha256": "2715c1daa0124f988c789adce96e249e2dcd75792187a9d9fe555910eea83dfd",
+  "files_sha256": {
+    "development-record-order-v2-latency.pdf": "efbefd20e786c5be296a5a289cee32907a0b4403d9e397b2eec7d0e71d4eb4a4",
+    "development-record-order-v2-latency.png": "785628b9b5a3d69c8fdc23910b6dcfd0f09ff325e0870d562718d16bb64a8ce1",
+    "development-record-order-v2-quality.pdf": "32f564d263c00594ce3b5ee44e25aeb92243e161e55ba3c52a5c1b0e798afb01",
+    "development-record-order-v2-quality.png": "691df892051968a127ca1a3f974863104ad536f3ee9d75c49afbdf6c322229a7"
+  },
+  "final_unused": true,
+  "passed": true,
+  "pdf_visual_review": "Both PDFs rendered by Poppler at 120dpi and inspected; readable, complete labels and caveats.",
+  "png_visual_review": "Both original PNGs inspected; readable, no clipping or overlapping labels. Values match independently validated metrics.",
+  "scientific_acceptance_passed": false
+}

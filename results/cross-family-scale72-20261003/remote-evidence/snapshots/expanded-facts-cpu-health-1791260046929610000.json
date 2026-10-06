@@ -1,0 +1,10 @@
+{
+  "time": 1791260047.1062655,
+  "stage": "prepare",
+  "status": "running",
+  "processes": "    PID     ELAPSED     TIME %CPU   RSS STAT\n2655757       13:58 00:00:00  0.0 23172 Ss\n2655759       13:57 00:13:58  100 718464 Rl\n",
+  "ps_exit": 0,
+  "prepare_complete": false,
+  "audit_complete": false,
+  "train_complete": false
+}

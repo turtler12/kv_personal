@@ -1,0 +1,28 @@
+{
+  "observation": {
+    "FAILED.json": null,
+    "arms": {
+      "fixed_capacity_control": {
+        "last_update": {
+          "arm": "fixed_capacity_control",
+          "step": 462
+        },
+        "modified_unix": 1791199878.1448553,
+        "updates_complete": 462
+      },
+      "independent_rank64_treatment": {
+        "last_update": {},
+        "modified_unix": null,
+        "updates_complete": 0
+      }
+    },
+    "cleanup.json": null,
+    "observed_unix": 1791199878.174523,
+    "result.json": null,
+    "total_updates_complete": 462
+  },
+  "quality_certified": false,
+  "schema": "qwen-granite-paired-training-live-progress-observation/v1",
+  "session_reaped": true,
+  "status_counter_defect": "Frozen operator reads run-v1/training/updates.jsonl; producer writes run-v1/<arm>/updates.jsonl. Use per-arm paths for progress. No experiment code changed."
+}

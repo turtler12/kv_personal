@@ -1,0 +1,47 @@
+{
+  "observed_time": 1791089848.7255452,
+  "progress": {
+    "case_id": "train-202610030-0011-t1024",
+    "ce": 0.0004178095633449175,
+    "gradient_norm": 0.01959529146552086,
+    "loss": 0.006230835060245,
+    "mse": 0.11626050993800163,
+    "questions": 16,
+    "stage": "training",
+    "step": 123,
+    "supervised_tokens": 32,
+    "time": 1791089847.1925492,
+    "total": 512
+  },
+  "files": {
+    "train/ridge-fit.json": {
+      "sha256": "2387d7e30fe73bcd98ec1b176d0ffb74dd7a83cf7fac4ed315383164c644ba24"
+    },
+    "train/training-policy.json": {
+      "sha256": "415004370d94c302cb4268a3897c94db373e6599a5f9bf8401d3713fd8f48df3"
+    },
+    "train/capture-events-extract.json": {
+      "sha256": "e0dded16ef218ddaff79b16f00ad62d07ffbf9bce9ba585cfa7cbdf5a6f04b58"
+    }
+  },
+  "hash_only": {
+    "train/capture-manifest.json": {
+      "sha256": "3b2d420c0cac14470112728557321c47f98dee392915f3b3df4ef7ca01bbe3f8",
+      "contents_transferred": false
+    },
+    "train/paired-capture-contexts.json": {
+      "sha256": "992842169fdd84b8c83b211b752561a5a12f3f04a40af3763efa91eae44b9585",
+      "contents_transferred": false
+    }
+  },
+  "capture_event_fields": [
+    "stage",
+    "time",
+    "completed",
+    "total",
+    "case_id",
+    "context",
+    "file"
+  ],
+  "capture_events_source": "first1025 completed JSONL events; all1024 capture events, no source-text fields"
+}

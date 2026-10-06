@@ -1,0 +1,68 @@
+{
+  "approved": true,
+  "checks": {
+    "prior_unchanged_infra_pytest_passed": 8,
+    "pyright_errors": 0,
+    "repaired_builder_pytest_passed": 7,
+    "ruff_check": "passed",
+    "ruff_format_check": "passed"
+  },
+  "evidence": [
+    "Fixed 64-case DEV source-only configuration: 25,043 source tokens, 26,259,488,768 raw bytes, 29,019,655,373 serialized upper bound; no recipient/native forward.",
+    "Requires independently accepted paired-training evidence before building the 13-file tensor-free payload.",
+    "Original H100 GPU1 lock identity; exclusive output and bounded 600-second monitor, 480-second producer; owned child-group cleanup.",
+    "Frozen transport, exact runtime/CPU preflight, exact bundle readiness and verified code bytes.",
+    "Actual frozen DEV metadata arithmetic and archive/launcher integration tests passed.",
+    "Regression extracts receipt_path from the immutable accepted paired collector, binding the local source basename to paired-training-physical-closure-v1.json."
+  ],
+  "files": {
+    "build_capture_bundle.py": {
+      "bytes": 16924,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/capture-v1/build_capture_bundle.py",
+      "sha256": "fd021401645ef4ea4fc3a938c2bb1d8796a130eb4da76492163dfef9651a5396"
+    },
+    "launch_capture.py": {
+      "bytes": 14323,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/capture-v1/launch_capture.py",
+      "sha256": "31b60bbc707859e0b617869f797b448dcfee9c7bb8ecd6b20c297a51615d4df5"
+    },
+    "operate_capture.py": {
+      "bytes": 7877,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/capture-v1/operate_capture.py",
+      "sha256": "f6f7971ba62693dd85c5afac13e0a2388b4dcf0a10898154a175c44cdc6eb58f"
+    },
+    "test_build_capture_bundle.py": {
+      "bytes": 8870,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/capture-v1/test_build_capture_bundle.py",
+      "sha256": "593adeaeba050a4e8b1e70ac4eff868f8711d8f313663683191127562eb614bb"
+    },
+    "test_launch_capture.py": {
+      "bytes": 5721,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/capture-v1/test_launch_capture.py",
+      "sha256": "885f8f7f5c563eeda717b414a9b0cc9571f69e8589c7567d513cf24c9675be1c"
+    },
+    "test_operate_capture.py": {
+      "bytes": 4821,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/capture-v1/test_operate_capture.py",
+      "sha256": "0b3921ad321dd3cd2c2801ef7423a4cc119a3fe382d6a6cb7a94e3fc7028509f"
+    }
+  },
+  "limitations": [
+    "Producer and collector reviews remain separate and pending; this receipt does not authorize a bundle or GPU launch.",
+    "Actual paired-training evidence does not yet exist; integration replay required after both endpoints are independently accepted."
+  ],
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reason": "Corrected local paired collector output basename in file_sources and inputs; staged destination unchanged. Original scoped receipt preserved.",
+  "reviewer": "root independent of rank4_comparator author",
+  "route_qualified": false,
+  "schema": "olmo-granite-two-source-gate-source-capture-infrastructure-review/v1",
+  "supersedes": {
+    "bytes": 3243,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/capture-v1/infrastructure-review-v1.json",
+    "sha256": "6bdeba42f5cba73dfc60b83f9e62abb6ff090e912c6e318bd6619b66c75e41f8"
+  },
+  "verdict": "APPROVE_SIX_FILE_CAPTURE_INFRASTRUCTURE",
+  "winner_selected": false
+}

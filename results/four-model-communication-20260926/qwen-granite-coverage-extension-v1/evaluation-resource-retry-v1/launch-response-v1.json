@@ -1,0 +1,12 @@
+{
+  "config_sha256": "70d514b60c954a112c4dbd88a576edbc632758076da7ccde287945ce383fe397",
+  "monitor_pid": 497741,
+  "output": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-coverage-extension-evaluation-dispatch/v1",
+  "unix": 1791018791.0449765,
+  "winner_selected": false
+}

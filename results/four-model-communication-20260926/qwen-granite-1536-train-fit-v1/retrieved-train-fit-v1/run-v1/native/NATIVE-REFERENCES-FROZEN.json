@@ -1,0 +1,16 @@
+{
+  "bytes": 805716992,
+  "candidate_evaluation_observed": false,
+  "cases": 64,
+  "manifest": {
+    "bytes": 713857,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-1536-train-fit-v1/attempt-v1/run-v1/native/references.json",
+    "sha256": "183b789fb2a24f4217032ff3c6b04b513c837dd76c755cddfbd414e240839c8e"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-1536-train-fit-native-references-frozen/v1",
+  "winner_selected": false
+}

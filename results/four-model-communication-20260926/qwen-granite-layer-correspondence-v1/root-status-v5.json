@@ -1,0 +1,14 @@
+{
+  "config_sha256": "a844aabb492f3249000cb5a508c6cd2ddc0d2aacb6f031a0470325ece87a1c4a",
+  "finished_unix": 1791245196.3956742,
+  "operator": {
+    "bytes": 6036,
+    "path": "/private/tmp/qg_layer_stage_20261005.py",
+    "sha256": "7c70debfef13d922b7b934cca3b44e4d9bf70f76ca3018fa4742d5cf3b43263d"
+  },
+  "returncode": 0,
+  "stage": "status",
+  "started_unix": 1791245194.904181,
+  "stderr": "",
+  "stdout": "{\"observed_unix\": 1791245196.3353493, \"files\": {\"dispatch.json\": {\"config_sha256\": \"a844aabb492f3249000cb5a508c6cd2ddc0d2aacb6f031a0470325ece87a1c4a\", \"monitor_pid\": 567098, \"output\": \"/home/ubuntu/model-mesh-20260926/qwen-granite-layer-correspondence-v1/attempt-v1/run-v1\", \"promotion_allowed\": false, \"qualification_allowed\": false, \"quality_certified\": false, \"route_qualified\": false, \"schema\": \"qwen-granite-layer-diagnostic-dispatch/v1\", \"unix\": 1791245040.402975, \"winner_selected\": false}, \"launch.json\": {\"config_sha256\": \"a844aabb492f3249000cb5a508c6cd2ddc0d2aacb6f031a0470325ece87a1c4a\", \"cublas_workspace_config\": \":4096:8\", \"monitor_pid\": 567098, \"pid\": 567099, \"promotion_allowed\": false, \"qualification_allowed\": false, \"quality_certified\": false, \"route_qualified\": false, \"started_unix\": 1791245040.4278238, \"timeout_seconds\": 900.0, \"winner_selected\": false}, \"exit.json\": {\"child_reaped\": true, \"config_sha256\": \"a844aabb492f3249000cb5a508c6cd2ddc0d2aacb6f031a0470325ece87a1c4a\", \"cublas_workspace_config\": \":4096:8\", \"finished_unix\": 1791245177.5666611, \"monitor_pid\": 567098, \"pid\": 567099, \"promotion_allowed\": false, \"qualification_allowed\": false, \"quality_certified\": false, \"returncode\": 0, \"route_qualified\": false, \"signals_received\": [], \"signals_sent\": [], \"started_unix\": 1791245040.4278238, \"timed_out\": false, \"timeout_seconds\": 900.0, \"winner_selected\": false}, \"run-v1/DONE.json\": {\"promotion_allowed\": false, \"qualification_allowed\": false, \"quality_certified\": false, \"result_sha256\": \"ff6b457005e7f84a3e0bdb6796de714b6deab40e978e9c15692e5d2cfb0fc2d1\", \"route_qualified\": false, \"unix\": 1791245176.5831404, \"winner_selected\": false}}, \"progress_rows\": 131, \"latest_progress\": {\"stage\": \"outer_layer_probe_refit\", \"unix\": 1791245173.7598872}, \"gpu_owners\": \"\"}\n"
+}

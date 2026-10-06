@@ -1,0 +1,11 @@
+{
+  "at": 1791016585.9081156,
+  "before": {
+    "capture_exists": false,
+    "capture_symlink": false,
+    "parent_exists": false,
+    "parent_symlink": false
+  },
+  "capture_directory_still_absent": true,
+  "created_empty_study_parent": true
+}

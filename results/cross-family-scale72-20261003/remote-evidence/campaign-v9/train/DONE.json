@@ -1,0 +1,13 @@
+{
+  "checkpoint_sha256": {
+    "step-00000.pt": "0b4fa182dbee59a1e6ca6226a1b09d98c7fd150c780bff6e18f7574c2b4716d0",
+    "step-00128.pt": "96722daed0f4f35955ea3c18c0a41562b78b5703751b2fb98e0961ecef057fc6",
+    "step-00256.pt": "6f7127e93f49afae6625d21306a4f9b22c466ab031a0e21a2814ccf59460c95b",
+    "step-00384.pt": "197abd365013750e7591204e208e117bfa99c4c33d74cd7774dea311cce2ceb7",
+    "step-00512.pt": "f6f68c6b1f51c3953e724dd10cd33ac90f1025ede7d1ce904829aaddf2c638cf"
+  },
+  "development_or_final_evaluated": false,
+  "ridge_fit_sha256": "44a224b68a17e9409aa386ccc3d0d6b1bc129f96c7c701a94ee6354a5dd68726",
+  "smoke_done_sha256": "330da83f6995b590a7717045a6bdf1a06d9b5a66e80be3630840189487e58798",
+  "time": 1791059843.0622923
+}

@@ -1,0 +1,16 @@
+{
+  "code_sha256": "647ec7b97bd049a758b54424db384dcf074a22b4112f746c1db34557a060134a",
+  "command": "research/kv-transfer/.venv/bin/python -u /Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/training-v1/actual_metadata_preflight.py",
+  "error_type": "FileNotFoundError",
+  "gpu_started": false,
+  "interpretation": "local metadata remapping incomplete; actual remote producer not executed",
+  "location": "training_phase.validate_config metadata_names read via Snapshots.get",
+  "missing_local_metadata_mapping": "/home/ubuntu/model-mesh-20260926/qwen-granite-adapter-fit-map-retry-v1/code-v1/roster-manifest-v1.json",
+  "observed_at": "2026-10-06T02:33:58.786488+00:00",
+  "original_code_preserved": true,
+  "returncode": 1,
+  "schema": "qwen-granite-direct-map-quality-local-preflight-failure/v1",
+  "session_id": 5109,
+  "tensor_files_hashed": 0,
+  "tensor_values_loaded": 0
+}

@@ -1,0 +1,77 @@
+{
+  "cohort_changed": false,
+  "created_at": "2026-10-03T11:31:36.693043+00:00",
+  "files": {
+    "capture-v1/build_capture_bundle.py": {
+      "bytes": 7903,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/capture-v1/build_capture_bundle.py",
+      "sha256": "3a1cb8eb0d96670d0c976595da7e0bed2b7d4b2744c1c997a608838f9097ab4c"
+    },
+    "capture-v1/test_operate_capture.py": {
+      "bytes": 3450,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/capture-v1/test_operate_capture.py",
+      "sha256": "51d0cd6328f6985910b41cbc19eb8450893af70c8e1d58372d82b44f8252e17a"
+    },
+    "evaluation-v1/build_bundle.py": {
+      "bytes": 14903,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/evaluation-v1/build_bundle.py",
+      "sha256": "cc1ef1279ea528dfbc9e80290f31087b3b76585012281ec963cb3727c66eb697"
+    },
+    "evaluation-v1/collect_evaluation.py": {
+      "bytes": 50924,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/evaluation-v1/collect_evaluation.py",
+      "sha256": "ba7ebf72097f543515ef5dd2773c08789aaaff8f67e8f83ca69577622fdd8c57"
+    },
+    "evaluation-v1/eval_phase.py": {
+      "bytes": 59905,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/evaluation-v1/eval_phase.py",
+      "sha256": "c19d7ac289225039ec162514f10e29a71a5a8ec61ed9bec896d4201e4cce5609"
+    },
+    "evaluation-v1/test_actual_prerequisites.py": {
+      "bytes": 9240,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/evaluation-v1/test_actual_prerequisites.py",
+      "sha256": "9afbf34a8369fc9ba5b63f81c83a10f76c4f1359ee53ee4e5adfeafd6b1095af"
+    },
+    "evaluation-v1/test_collect_evaluation.py": {
+      "bytes": 14400,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/evaluation-v1/test_collect_evaluation.py",
+      "sha256": "b719cb98c32e15c1346f77607b9b15cb0d696a216f27867c2ea6e619ab3ae65d"
+    },
+    "evaluation-v1/test_infrastructure.py": {
+      "bytes": 7807,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/evaluation-v1/test_infrastructure.py",
+      "sha256": "7a1c3afe14fa52197b56020c3eb3db92639c75c410873074233e5740ffdb3563"
+    }
+  },
+  "gates_changed": false,
+  "gpu_launched": false,
+  "historical_tensor_hashes": 0,
+  "originals": {
+    "bytes": 1785,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/prelaunch-training-path-repair-v1/original-files.json",
+    "sha256": "ec2b702320704e6b338a854916731e770996b8cea5b855aba9c1bbefc97ddefa"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "repairs": [
+    "Use actual training-resource-contract collector retrieval paths.",
+    "Match historical_source_files_rehashed field emitted by accepted collector.",
+    "Keep immutable availability candidate final_dev_frozen false and acceptance final_dev_frozen true.",
+    "Match immutable cyclic_next_within_bucket_in_frozen_dev_order donor method.",
+    "Crosslink baseline evaluation config SHA to accepted result.",
+    "Derive four checkpoint stat anchors from accepted physical receipts; bind receipt hashes and reject replacement."
+  ],
+  "route_qualified": false,
+  "schema": "selected-layer-prelaunch-metadata-compatibility-repair/v1",
+  "status": "IMPLEMENTED_TESTED_PENDING_INDEPENDENT_REVIEW",
+  "validation": {
+    "actual_metadata_integration_passed": 9,
+    "actual_predecessor_metadata_used": true,
+    "future_training_and_capture_fixture_only": true,
+    "pyright_errors": 0,
+    "pytest_passed": 71,
+    "ruff": "passed"
+  },
+  "winner_selected": false
+}

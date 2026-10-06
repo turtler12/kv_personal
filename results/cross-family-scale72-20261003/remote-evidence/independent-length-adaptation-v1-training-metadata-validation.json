@@ -1,0 +1,22 @@
+{
+  "actual_checkpoint_proof_required_before_gpu_evaluation": true,
+  "balanced_length_counts": {
+    "1024": 32,
+    "2048": 32,
+    "4096": 32,
+    "8192": 32
+  },
+  "checkpoint_sha256": {
+    "step-00000.pt": "eb871f704599c73e32722ee2f9dc0b246c7a1c2641d0d9a3789874a5815b3330",
+    "step-00032.pt": "62dac27787ff9cae1597fc09fd8523cbd28dfbdfc901c3d8b0f2c7fd7f95724f",
+    "step-00064.pt": "7516199cf277d73854baf32d8c7f8dc1ca771cd3684f65726a517b17249d3174",
+    "step-00096.pt": "8ac0af9668900f5e27fae4d38ba9c0611eec8c43ed572bf1ffb61069ffeb67bd",
+    "step-00128.pt": "e5728d2747e68c200a674e0f402f469afff409c2463847b67f4f41c3ae03e562"
+  },
+  "completed_time": 1791162411.3465817,
+  "metadata_validated": true,
+  "state_proof_sha256": "d8fc23dea7b70e0da35457b0ee8997c8594d1fd674bd7d1f74e44b9078c354c1",
+  "train_done_sha256": "a62df9a8959853754719e0c97a2c1e6bc0caa2170d63361fe8934d666e87b834",
+  "training_supervisor_sha256": "119536fe7df054012a89bd5823d57205ec0a71faed78fd7862fc16615a7a2fec",
+  "updates": 128
+}

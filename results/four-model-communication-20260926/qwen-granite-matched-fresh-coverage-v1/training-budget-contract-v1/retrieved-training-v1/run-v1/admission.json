@@ -1,0 +1,16 @@
+{
+  "free_disk_bytes": 2358977994752,
+  "gpu": {
+    "free_bytes": 63507005440,
+    "total_bytes": 102625181696,
+    "uuid": "GPU-6921986c-762e-7cca-b03f-abc354e13109"
+  },
+  "host_memory": {
+    "available_bytes": 516523032576,
+    "process_rss_bytes": 622788608
+  },
+  "own_bytes": 0,
+  "processes": [],
+  "schema": "qwen-granite-matched-fresh-coverage-training-admission/v1",
+  "unix": 1791090777.803418
+}

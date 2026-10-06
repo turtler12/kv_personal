@@ -1,0 +1,55 @@
+{
+  "schema": "onetriangle.runtime-capacity-plan.v1",
+  "observed_at_utc": "2026-10-05T00:34:50Z",
+  "host": "209.20.157.40",
+  "deployment_root": "/home/ubuntu/onetriangle-qwen-generalization-20261004",
+  "listen": "127.0.0.1:8776",
+  "selected_physical_gpus": [4, 5, 6],
+  "selected_gpu_uuids": [
+    "GPU-ea009b3e-2d3e-9919-80ab-32f9d9c9643f",
+    "GPU-1eb2f5ea-1cb6-f9c0-dd7e-623b52618563",
+    "GPU-780a85bb-fa82-8b95-d13c-f974ec48477b"
+  ],
+  "selected_memory_mib": {
+    "4": {"used": 0, "total": 81559},
+    "5": {"used": 0, "total": 81559},
+    "6": {"used": 0, "total": 81559}
+  },
+  "foreign_activity": {
+    "project": "/home/ubuntu/cross-family-scale72-20261003",
+    "process": "train_length_adaptation_v1.py",
+    "cuda_visible_devices": "0,1,2,3",
+    "supervisor_policy": "source inspection confirms admission and launches are limited to physical GPUs 0-3",
+    "physical_gpu_memory_mib_at_audit": {
+      "0": 68057,
+      "1": 60171,
+      "2": 58135,
+      "3": 58241
+    }
+  },
+  "admission": {
+    "decision": "approved-for-physical-gpus-4-6",
+    "checks": [
+      "selected GPUs reported 0 MiB used",
+      "active campaign environment is CUDA_VISIBLE_DEVICES=0,1,2,3",
+      "active campaign supervisor source enumerates only physical GPUs 0-3",
+      "127.0.0.1:8776 had no listener",
+      "target deployment directory did not exist"
+    ],
+    "runtime_guard": "gpu_job.py takes nonblocking /tmp/onetriangle-gpu-{4,5,6}.lock leases and rechecks memory before launch"
+  },
+  "limits": {
+    "max_context_tokens": 16384,
+    "max_sessions": 8,
+    "max_total_cache_bytes": 17179869184,
+    "serialized_inference": true,
+    "local_files_only_at_serve": true
+  },
+  "artifacts": {
+    "mapper": "results/onetriangle-qwen-studio-20261003/training-v4/best.pt",
+    "mapper_sha256": "f57dc3d14946fa30189ff340c080fd22fc450d874479af4e6e04417a56f57e8c",
+    "source_model": "Qwen/Qwen3-8B@b968826d9c46dd6066d109eabc6255188de91218",
+    "target_model": "Qwen/Qwen3-32B@9216db5781bf21249d130ec9da846c4624c16137"
+  },
+  "measurement_note": "The service co-runs with an unrelated GPU 0-3 campaign. Functional results are valid on independently admitted GPUs 4-6, but latency is not labeled host-isolated or production-comparative."
+}

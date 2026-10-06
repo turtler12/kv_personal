@@ -1,0 +1,50 @@
+{
+  "approved": true,
+  "collector_recovery": {
+    "bytes": 61829,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-1536-train-fit-v1/collect_train_fit_recovery_v1.py",
+    "sha256": "bd294ed5ccb16546c411a4353622166be12244e13e1e37c32974c44fa9406d51"
+  },
+  "diagnostic": {
+    "bytes": 8412,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-1536-train-fit-v1/collector-purpose-diagnostic-v1.json",
+    "sha256": "20ae8980c4c2d3c3a62c67301219e54be600eea8d24a6113e7dde0810e956b27"
+  },
+  "original_collector": {
+    "bytes": 60169,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-1536-train-fit-v1/collect_train_fit.py",
+    "sha256": "9e2ae978948547a8f5fb9847a4beb0ea03fff995be792be2804024d66b7f75ab"
+  },
+  "original_failure": {
+    "bytes": 534,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-1536-train-fit-v1/train-fit-collector-error-v1.json",
+    "sha256": "0c8a0332b350ca46be132f8beb38e54bbeed93a6cf7104ca98cb4119ca794aec"
+  },
+  "original_failure_preceded_new_tensor_hashing": true,
+  "producer": {
+    "bytes": 36167,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-1536-train-fit-v1/train_fit_phase.py",
+    "sha256": "697d2071e9cc79ca44632197951e65b8275d0a1ca31d82e2900dcc47e24d1d9c"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "repair": "bind the native full-reference purpose to the producer-declared frozen_train_native_full literal while preserving every other remote physical-closure check and the original prehash failure evidence",
+  "reviewed_by": "local_probe_review",
+  "route_qualified": false,
+  "schema": "qwen-granite-1536-train-fit-collector-recovery-code-review/v1",
+  "tests": {
+    "bytes": 3498,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-1536-train-fit-v1/test_collect_train_fit_recovery_v1.py",
+    "sha256": "f6afed0621e69b388eba108492fecfb14457fdf46c46bf883452c768e79883ce"
+  },
+  "validation": {
+    "pyright_errors": 0,
+    "pytest_passed": 5,
+    "pytest_skipped": 0,
+    "remote_check_compile": "passed",
+    "ruff": "passed"
+  },
+  "verdict": "APPROVE_NATIVE_FULL_PURPOSE_RECOVERY",
+  "winner_selected": false
+}

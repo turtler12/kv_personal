@@ -1,0 +1,12 @@
+{
+  "changed_tensors": 9,
+  "endpoint_manifest_sha256": "d2645886393c0cbcf679ca9206c9338476b5fa859b8237eb426a7d0f5af2aed5",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "olmo-granite-coverage-extension-training-endpoint-change-proof/v1",
+  "starting_manifest_sha256": "0678c3222d61e75237e369df6ab9a8a3b4fc4f73f09e3568ab2843342ea4bf0d",
+  "tensor_count": 13,
+  "winner_selected": false
+}

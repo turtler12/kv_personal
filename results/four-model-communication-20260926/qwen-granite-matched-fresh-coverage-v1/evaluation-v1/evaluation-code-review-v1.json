@@ -1,0 +1,86 @@
+{
+  "approved": true,
+  "builder_repair": {
+    "approved": true,
+    "prior_failure": "build-input-failure-v1/failure.json",
+    "reviewer": "local_probe_review",
+    "scope": "Exact accepted seed-fit lineage supplied by pinned coverage-960 evaluation protocol; actual frozen input protocol and metadata prerequisites replay passed. No evaluation science change."
+  },
+  "files": {
+    "build_evaluation_bundle.py": {
+      "bytes": 16960,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/evaluation-v1/build_evaluation_bundle.py",
+      "sha256": "e3eec8767a6a7fc15cb0c8cd1241d5d8041d1f6cb0ad7db980c65c335e503289"
+    },
+    "collect_evaluation.py": {
+      "bytes": 58633,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/evaluation-v1/collect_evaluation.py",
+      "sha256": "ce2d8f4852dca61063a762971fc2a65a77d4710e87fa55d02c77e813e5e4d134"
+    },
+    "compare_matched_fresh.py": {
+      "bytes": 10049,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/evaluation-v1/compare_matched_fresh.py",
+      "sha256": "7f865dc6cd0c7e0513f524c2798c5349d768c95a4dc243660dc5dedaead85b15"
+    },
+    "evaluate_phase.py": {
+      "bytes": 61655,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/evaluation-v1/evaluate_phase.py",
+      "sha256": "27ea22094ebf05d6cc2568a896eb00e5a1354e8404b3a62f0bc96e164cfc6759"
+    },
+    "launch_evaluation.py": {
+      "bytes": 13978,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/evaluation-v1/launch_evaluation.py",
+      "sha256": "9633c7d27be6962f8bfa30dee5d139c998be03f074e8175a5bce3e49f0a50ae6"
+    },
+    "operate_evaluation.py": {
+      "bytes": 8215,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/evaluation-v1/operate_evaluation.py",
+      "sha256": "1ee74fc918d654c4b13764a480e616a877157a492305fa154773f189516d9493"
+    },
+    "test_build_evaluation_bundle.py": {
+      "bytes": 8106,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/evaluation-v1/test_build_evaluation_bundle.py",
+      "sha256": "59a213f4f76d530db46e7b99d3b9b7e7259a2689baac8379aab7c6b479b501c0"
+    },
+    "test_collect_evaluation.py": {
+      "bytes": 28041,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/evaluation-v1/test_collect_evaluation.py",
+      "sha256": "07f28048a487bc2552479a6e9627b30c79cd67f260eb873a570936ac2cf4897b"
+    },
+    "test_compare_matched_fresh.py": {
+      "bytes": 5594,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/evaluation-v1/test_compare_matched_fresh.py",
+      "sha256": "62e2916eeeda241a9f3f583f0738741ff79f30e0829c3805bf2100bf94f08b62"
+    },
+    "test_evaluate_phase.py": {
+      "bytes": 13864,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/evaluation-v1/test_evaluate_phase.py",
+      "sha256": "872867623e2d62eb494f5f8ccfb93380a271c5e965278647a4733225f1c2f786"
+    },
+    "test_launch_evaluation.py": {
+      "bytes": 2563,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/evaluation-v1/test_launch_evaluation.py",
+      "sha256": "adb63b35e1e3103d9232ad54345e8c52af57ae14082e796a7b20c4c5bd6ade54"
+    },
+    "test_operate_evaluation.py": {
+      "bytes": 2675,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/evaluation-v1/test_operate_evaluation.py",
+      "sha256": "670c56084ef2f3fdc206b907382b47f0de9e2e5ff59ff88233affca622b9a629"
+    }
+  },
+  "independent_reviewers": {
+    "collector": "rank4_comparator",
+    "producer_infrastructure_comparator": "local_probe_review"
+  },
+  "promotion_allowed": false,
+  "pyright_errors": 0,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "ruff": "PASS",
+  "schema": "qwen-granite-matched-fresh-coverage-evaluation-code-review/v1",
+  "tests_passed": 75,
+  "unix": 1791094488.5452428,
+  "verdict": "APPROVE_MATCHED_FRESH_EVALUATION_IMPLEMENTATION",
+  "winner_selected": false
+}

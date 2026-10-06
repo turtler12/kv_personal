@@ -1,0 +1,18 @@
+{
+  "completed_unix": 1791011186.4034998,
+  "config_sha256": "c1ef7c4d1da4a4ea94f9181efa559157cb67525b04aed3c6bdb53aed4a293bc1",
+  "flags": {
+    "promotion_allowed": false,
+    "qualification_allowed": false,
+    "quality_certified": false,
+    "route_qualified": false,
+    "winner_selected": false
+  },
+  "pid": 470910,
+  "result": {
+    "bytes": 4256,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-coverage-extension-v1/training-v1/attempt-v1/run-v1/result.json",
+    "sha256": "5ea2716e27b17208864e4dcee20750ced6388ad5b7fc56a55194c0725da4cd35"
+  },
+  "schema": "olmo-granite-coverage-extension-training-work-complete/v1"
+}

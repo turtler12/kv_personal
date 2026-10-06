@@ -1,0 +1,12 @@
+{
+  "checkpoint_sha256": {
+    "step-00000.pt": "419428cfd3e8c77a5be41163d0ae4bef57423bce5d26c5a492f86b947f2e40ab",
+    "step-00128.pt": "6b61139eb31d1b27778d940dfd06673bcd48b2e42cf074e277bc33d0c6352b72",
+    "step-00256.pt": "aeaa9cee72214dd5b860229431a7be60157189a04bce83837a53508365e95fe7",
+    "step-00384.pt": "1c5251b00aaaea14b31e348fa5929395d1d5d894a49e1d229716918cd932ecc6",
+    "step-00512.pt": "bcec52930ed36fd99a1a503b5dce37c2e1109ca6828bb36b7dc1b6c606743857"
+  },
+  "development_or_final_evaluated": false,
+  "smoke_done_sha256": "d62d65271922d94c196f8564cc00fd8a66777b922da66cfaf69c0fb09ccad606",
+  "time": 1791025709.5775995
+}

@@ -1,0 +1,8 @@
+{
+  "failed_tool": "retrieve_completed_attention_response_audits_v1.py",
+  "failure": "KeyError: kind in existing install_bundle metadata contract",
+  "repair": "v2 supplies completed_cpu_audits kind; same remote allowlist and audit evidence; no remote rerun",
+  "source_sha256": "dce65e1447584791a2e499dca0c43fe63bdd3b2b0bc6995d260fba81b1f3bf94",
+  "successor_sha256": "c32610c27cc67ac7390688e68a65f73c3fcf80416947602e9864ed1856ef3674",
+  "time": 1791231916.6781068
+}

@@ -1,0 +1,8 @@
+{
+  "completed_evaluation_supervisor_sha256": "a76feae4fa02f86b916fd95b3932f8d5a1111db7bb440d3fb7f470db836ca9e9",
+  "cpu_only": true,
+  "phase": "post-development-cpu-audits",
+  "runner_sha256": "3779dc91763ba8bf5136a36815f769d40afa3c4fe1a446a6ffa229a2b3a1d06d",
+  "source_manifest_sha256": "3c8838fb48ad7ac4060b31f51003bc8b67d4f3e175a88814053cc7786f561848",
+  "started": 1791254395.944457
+}

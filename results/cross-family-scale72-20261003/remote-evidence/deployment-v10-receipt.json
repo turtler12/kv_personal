@@ -1,0 +1,10 @@
+{
+  "archive_sha256": "5099d99fc2b41d6304feb09d46bdd6f4f9e7f88faaa66d68057551c1c67b96fa",
+  "entries": 161,
+  "manifest_sha256": "58a3d5c807d21be5fff3a0a279b2fb6935fda5df1f11e59f19dd7d5463e951f6",
+  "parent_v10_audit_sha256": "25c55a7d76d1f96684fb019798fe6964a61db1e2df8edc68641da0f3a0cda51d",
+  "scope": "Source scripts and completed result audit metadata only; no frozen datasets or private tensors",
+  "source_root": "/home/ubuntu/cross-family-scale72-20261003/src-v10",
+  "source_version": "src-v10",
+  "staged_at": 1791095534.2037964
+}

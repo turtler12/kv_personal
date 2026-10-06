@@ -1,0 +1,24 @@
+{
+  "audit_sha256": "a86be4c7551b1fc1720ddeea10394ebecf304bbfc063af542ba6560915acfc11",
+  "checkpoint_sha256": "e765e262ef457144df08233bb3392078d1f0aaf87f2a568b7f940ccd3bac4425",
+  "diagnostic_only": true,
+  "files": {
+    "DIAGNOSTIC-early-layer-paired-v1-RESULTS.md": "770b5f3a5224b971c15aa379dc1b2efb2b66d207c97a7eef320b80e89e34f259",
+    "diagnostic-early-layer-paired-v1-quality.pdf": "88e3c94eaae6ee65957438fe670f6064d4346022b2e0bb420e2015c9a59aa910",
+    "diagnostic-early-layer-paired-v1-quality.png": "6c680e066727f3be4cc1213b166644d8d192ee35b5bf43e6bdc2fcf16e237387",
+    "diagnostic-early-layer-paired-v1-source-dependence.pdf": "c4059576f69cf4e84681b885dd3d0b84fcdb1c05dd768403078d4b29213136b6",
+    "diagnostic-early-layer-paired-v1-source-dependence.png": "16d9c7a986f27f5165bc723d31bb1064d36135b333284d42327b758c361bd89c"
+  },
+  "final_data_used": false,
+  "plotter_sha256": "e7576218d0eaf32fd5f1236639a83973726f2ac295ce0e923759836f4109e803",
+  "rows_sha256": "c68bd005502a8426f98d844399fa4a144c093b5c979964476fe5bbc0a757ca33",
+  "serving_speed_claim": false,
+  "visual_review": {
+    "data_counts_and_hashes_verified": true,
+    "independent_png_and_rendered_pdf_inspection": true,
+    "layout": "passed",
+    "reviewer": "hardest_evaluation_operations",
+    "root_png_inspection": true
+  },
+  "visual_review_pending": false
+}

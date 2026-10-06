@@ -1,0 +1,21 @@
+{
+  "approved": true,
+  "config_sha256": "60a64927e79cdf8810fce2d8ec89d1736d944917f46ff2e49f41ad850e6cd5bd",
+  "physical_closure": {
+    "bytes": 13267,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/initialization-trace-retry-v1/initialization-physical-closure-v1.json",
+    "sha256": "1722d61b160edbfadaa3054d76191289184b30dcc5a53abc18c5995771203d41"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "result": {
+    "bytes": 4363,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/initialization-trace-retry-v1/retrieved-initialization-v1/run-v1/result.json",
+    "sha256": "f9c7a72fbcb7c7fa7261f6ff67e65776254e1d05c11b68b352808e477ac564b9"
+  },
+  "route_qualified": false,
+  "schema": "olmo-granite-selected-layer-initialization-independent-acceptance/v1",
+  "verdict": "ACCEPT_VALID_MAP_SPECIFIC_INITIALIZATION",
+  "winner_selected": false
+}

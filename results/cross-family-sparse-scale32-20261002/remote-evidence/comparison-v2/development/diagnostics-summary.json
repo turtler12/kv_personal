@@ -1,0 +1,25 @@
+{
+  "case_count": 4,
+  "median_stage_ms": {
+    "dense": {
+      "inverse_rope_pool": 36.5835998672992,
+      "learned_translation": 19.25073587335646,
+      "learned_translation_and_target_cache": 33.732817973941565,
+      "metadata_and_source_prefill": 115.65755307674408,
+      "qwen_suffix": 73.45797610469162,
+      "source_to_mapper": 0.7498490158468485,
+      "target_cache_construction": 14.482082100585103
+    },
+    "sparse": {
+      "inverse_rope_pool": 9.818583726882935,
+      "learned_translation": 14.239531476050615,
+      "learned_translation_and_target_cache": 28.79358595237136,
+      "metadata_and_source_prefill": 104.37948326580226,
+      "qwen_suffix": 74.55885247327387,
+      "source_to_mapper": 0.7421306800097227,
+      "target_cache_construction": 14.554054476320744
+    }
+  },
+  "row_count": 8,
+  "timing_warning": "Synchronized stage diagnostics are excluded from paired benchmark rows."
+}

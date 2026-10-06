@@ -1,0 +1,7 @@
+{
+  "config_sha256": "5ecbe23c3b5033be20d7e6c5319d0feb8d1e3f4a4b3afaa7e5f305c152c8cf95",
+  "pid": 504407,
+  "schema": "qwen-granite-coverage-960-training-run/v1",
+  "started_unix": 1791026576.1391692,
+  "worker_id": "gh200"
+}

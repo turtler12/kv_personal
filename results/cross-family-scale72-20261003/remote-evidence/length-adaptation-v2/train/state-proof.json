@@ -1,0 +1,114 @@
+{
+  "all_floating_state_finite": true,
+  "checkpoint_steps": [
+    0,
+    32,
+    64,
+    96,
+    128
+  ],
+  "cross_run_bit_identity_required": false,
+  "frozen_fields": [
+    "weight",
+    "bias",
+    "selected",
+    "x_mean",
+    "x_scale",
+    "y_mean",
+    "y_scale"
+  ],
+  "frozen_state_bit_identical_all_checkpoints": true,
+  "reports": [
+    {
+      "all_floating_state_finite": true,
+      "frozen_state_bit_identical": true,
+      "frozen_state_sha256": {
+        "bias": "ff6335069b6e140eb47149d847aea80bf7e2b06bd80ae9708aa382efb3ae21ee",
+        "selected": "b1aa1b64bef74f7900cc413b172aa75bfe4bb6dcc855721a0c44fdd005c2d3de",
+        "weight": "e9e001aeac1708decbe65b33bd6156dd40e25361e8b63542998655888d41f60e",
+        "x_mean": "7eee2fa0843a6549861ca13bf3912f4c98181ab540bac46e06a64f2c32a0a7a6",
+        "x_scale": "3dfd50bedb8248274ef37e27be7686352344643f15ecf67e420a40c679780394",
+        "y_mean": "1b610a1a700a5a7408d17b0f5b4d192b5aef56ebd4dcf341f99f2f9336dac8a1",
+        "y_scale": "0ac3208af9a882e10bf709d5db58954d9fe42e4860ab2602e3042003dfdfe04f"
+      },
+      "step": 0,
+      "trainable_state_sha256": {
+        "down": "2da1393bbc851e458c19f1c97754deaf9b0bc30eb4834b4d03a5cab845e3bb50",
+        "up": "332b929b05ef94eb77d699a779e968d8619b6a88a6b3916cd8225ba1d98d1544"
+      }
+    },
+    {
+      "all_floating_state_finite": true,
+      "frozen_state_bit_identical": true,
+      "frozen_state_sha256": {
+        "bias": "ff6335069b6e140eb47149d847aea80bf7e2b06bd80ae9708aa382efb3ae21ee",
+        "selected": "b1aa1b64bef74f7900cc413b172aa75bfe4bb6dcc855721a0c44fdd005c2d3de",
+        "weight": "e9e001aeac1708decbe65b33bd6156dd40e25361e8b63542998655888d41f60e",
+        "x_mean": "7eee2fa0843a6549861ca13bf3912f4c98181ab540bac46e06a64f2c32a0a7a6",
+        "x_scale": "3dfd50bedb8248274ef37e27be7686352344643f15ecf67e420a40c679780394",
+        "y_mean": "1b610a1a700a5a7408d17b0f5b4d192b5aef56ebd4dcf341f99f2f9336dac8a1",
+        "y_scale": "0ac3208af9a882e10bf709d5db58954d9fe42e4860ab2602e3042003dfdfe04f"
+      },
+      "step": 32,
+      "trainable_state_sha256": {
+        "down": "ad213f7f4ca9da3a2f63b2423e5e9caefdfeb0dd6ca77d11b0f445c3cc43f7df",
+        "up": "abd41421bfba518ea09ee9d792e455f24070e5ac4169bbb4ce0641c1360172c9"
+      }
+    },
+    {
+      "all_floating_state_finite": true,
+      "frozen_state_bit_identical": true,
+      "frozen_state_sha256": {
+        "bias": "ff6335069b6e140eb47149d847aea80bf7e2b06bd80ae9708aa382efb3ae21ee",
+        "selected": "b1aa1b64bef74f7900cc413b172aa75bfe4bb6dcc855721a0c44fdd005c2d3de",
+        "weight": "e9e001aeac1708decbe65b33bd6156dd40e25361e8b63542998655888d41f60e",
+        "x_mean": "7eee2fa0843a6549861ca13bf3912f4c98181ab540bac46e06a64f2c32a0a7a6",
+        "x_scale": "3dfd50bedb8248274ef37e27be7686352344643f15ecf67e420a40c679780394",
+        "y_mean": "1b610a1a700a5a7408d17b0f5b4d192b5aef56ebd4dcf341f99f2f9336dac8a1",
+        "y_scale": "0ac3208af9a882e10bf709d5db58954d9fe42e4860ab2602e3042003dfdfe04f"
+      },
+      "step": 64,
+      "trainable_state_sha256": {
+        "down": "91d3ae8371d6c489a13435fcb5ce669336352a707f9d5cd6d353c8e0122bb81f",
+        "up": "8f592dc705df72b14fb0443df39a7bb8d12f117765b4972101014386a4089e95"
+      }
+    },
+    {
+      "all_floating_state_finite": true,
+      "frozen_state_bit_identical": true,
+      "frozen_state_sha256": {
+        "bias": "ff6335069b6e140eb47149d847aea80bf7e2b06bd80ae9708aa382efb3ae21ee",
+        "selected": "b1aa1b64bef74f7900cc413b172aa75bfe4bb6dcc855721a0c44fdd005c2d3de",
+        "weight": "e9e001aeac1708decbe65b33bd6156dd40e25361e8b63542998655888d41f60e",
+        "x_mean": "7eee2fa0843a6549861ca13bf3912f4c98181ab540bac46e06a64f2c32a0a7a6",
+        "x_scale": "3dfd50bedb8248274ef37e27be7686352344643f15ecf67e420a40c679780394",
+        "y_mean": "1b610a1a700a5a7408d17b0f5b4d192b5aef56ebd4dcf341f99f2f9336dac8a1",
+        "y_scale": "0ac3208af9a882e10bf709d5db58954d9fe42e4860ab2602e3042003dfdfe04f"
+      },
+      "step": 96,
+      "trainable_state_sha256": {
+        "down": "6d971c514462ab1d8fd95a0339e1eb3b90e0f43ea4221333433095aa78f81822",
+        "up": "5b3f1e88cd635713dd9f74f3c17fca304acaaa1189c3f3d2e22dbab78de4aeb1"
+      }
+    },
+    {
+      "all_floating_state_finite": true,
+      "frozen_state_bit_identical": true,
+      "frozen_state_sha256": {
+        "bias": "ff6335069b6e140eb47149d847aea80bf7e2b06bd80ae9708aa382efb3ae21ee",
+        "selected": "b1aa1b64bef74f7900cc413b172aa75bfe4bb6dcc855721a0c44fdd005c2d3de",
+        "weight": "e9e001aeac1708decbe65b33bd6156dd40e25361e8b63542998655888d41f60e",
+        "x_mean": "7eee2fa0843a6549861ca13bf3912f4c98181ab540bac46e06a64f2c32a0a7a6",
+        "x_scale": "3dfd50bedb8248274ef37e27be7686352344643f15ecf67e420a40c679780394",
+        "y_mean": "1b610a1a700a5a7408d17b0f5b4d192b5aef56ebd4dcf341f99f2f9336dac8a1",
+        "y_scale": "0ac3208af9a882e10bf709d5db58954d9fe42e4860ab2602e3042003dfdfe04f"
+      },
+      "step": 128,
+      "trainable_state_sha256": {
+        "down": "6397119a196c04222504b73f90d277c47b8f3ec4e341db932653235e194e06ab",
+        "up": "43ed93544af4a0cc6dc4309d449d3ac236177148e9379990a015334166effd36"
+      }
+    }
+  ],
+  "schema_version": "scale72-length-adaptation-lower-lr/v1"
+}

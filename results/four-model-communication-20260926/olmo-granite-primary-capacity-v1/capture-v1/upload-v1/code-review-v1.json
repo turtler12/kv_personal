@@ -1,0 +1,75 @@
+{
+  "approved": true,
+  "files": {
+    "build_capture_bundle.py": {
+      "bytes": 14510,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/capture-v1/build_capture_bundle.py",
+      "sha256": "0884c3c8091ef047d704baa6532bf7de49b4236dc942152d784abbca69d16584"
+    },
+    "capture_phase.py": {
+      "bytes": 44375,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/capture-v1/capture_phase.py",
+      "sha256": "63fdee95849c18c0b7720686541725079f86568b78b9bc447e43941541437e44"
+    },
+    "collect_capture.py": {
+      "bytes": 72415,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/capture-v1/collect_capture.py",
+      "sha256": "8588f3483cbafe1d76a6de7f5a00f0052c5fe3e37d0e01bc408a25aa87fd915a"
+    },
+    "launch_capture.py": {
+      "bytes": 16666,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/capture-v1/launch_capture.py",
+      "sha256": "1e3f7848510226c192401a51c4955a0a0d03b44d208446b84e6e896842026a5b"
+    },
+    "operate_capture.py": {
+      "bytes": 7882,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/capture-v1/operate_capture.py",
+      "sha256": "74d556616e53340b39633f45af947ae73edfc8aa70960aff5aaf7bd657038c6a"
+    },
+    "test_build_capture_bundle.py": {
+      "bytes": 8270,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/capture-v1/test_build_capture_bundle.py",
+      "sha256": "1682a41a2a577d9b7a6b3bf89d7dfc8eb1e9605f748ad88e508d38b3b2e085e7"
+    },
+    "test_capture_phase.py": {
+      "bytes": 17860,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/capture-v1/test_capture_phase.py",
+      "sha256": "4adeaf947685d1bde594aa4cc2e85ab7c6e05add4c990b39353814bdf44cc8ad"
+    },
+    "test_collect_capture.py": {
+      "bytes": 57075,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/capture-v1/test_collect_capture.py",
+      "sha256": "ad24b9b4b06fcbb8cd4619d7ac440764b3faa3bddbe1b28c5281450312ef5bf7"
+    },
+    "test_launch_capture.py": {
+      "bytes": 8872,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/capture-v1/test_launch_capture.py",
+      "sha256": "2f45c6643996ae2fa603869c7271be3bbe32ea48cf53fd449e46d7753a42abf8"
+    },
+    "test_operate_capture.py": {
+      "bytes": 4823,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/capture-v1/test_operate_capture.py",
+      "sha256": "5f9999e348a4e4f413f0ba90b115e6c2ecd9072d61f1dc511cd80a6782904a19"
+    }
+  },
+  "independent_reviewer": "/root/local_probe_review",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "recorded_utc": "2026-10-05T18:57:27.819779+00:00",
+  "route_qualified": false,
+  "schema": "olmo-granite-primary-capacity-source-capture-code-review/v1",
+  "scope": "Exact13-member metadata payload. Source-only DEV64 capture; no target forward, training, or continuation. Durable local and remote collection claims precede one hash pass over64 new tensors; historical endpoints stat-only. Protected service68068 preserved.",
+  "verdict": "APPROVE_SOURCE_CAPTURE_IMPLEMENTATION",
+  "verification": {
+    "actual_builder_producer_roundtrip": "PASS",
+    "coherent_resource_tamper_rejected": true,
+    "collector_full21_semantic_replay": "PASS",
+    "format": "PASS",
+    "full_cpu_tests_independent": 41,
+    "full_cpu_tests_root": 41,
+    "pyright_errors": 0,
+    "ruff": "PASS"
+  },
+  "winner_selected": false
+}

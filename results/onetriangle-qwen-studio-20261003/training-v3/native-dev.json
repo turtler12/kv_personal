@@ -1,0 +1,521 @@
+{
+  "accuracy": 0.9375,
+  "correct": 60,
+  "documents": 16,
+  "nll": 0.02985438257755458,
+  "questions": 64,
+  "rows": [
+    {
+      "answer": "rev-0242.049",
+      "category": "exact_identifier_copy",
+      "correct": true,
+      "document_id": "dev-document-00023-5903df8fc7",
+      "eos": true,
+      "gold": "rev-0242.049"
+    },
+    {
+      "answer": "Lena Stone",
+      "category": "service_owner_lookup",
+      "correct": true,
+      "document_id": "dev-document-00023-5903df8fc7",
+      "eos": true,
+      "gold": "Lena Stone"
+    },
+    {
+      "answer": "RB-626049-6291",
+      "category": "two_hop_route_to_runbook",
+      "correct": true,
+      "document_id": "dev-document-00023-5903df8fc7",
+      "eos": true,
+      "gold": "RB-626049-6291"
+    },
+    {
+      "answer": "15",
+      "category": "grounded_capacity_arithmetic",
+      "correct": true,
+      "document_id": "dev-document-00023-5903df8fc7",
+      "eos": true,
+      "gold": "15"
+    },
+    {
+      "answer": "rev-0033.861",
+      "category": "exact_identifier_copy",
+      "correct": true,
+      "document_id": "dev-document-00004-163c1e032f",
+      "eos": true,
+      "gold": "rev-0033.861"
+    },
+    {
+      "answer": "Nora Reed",
+      "category": "service_owner_lookup",
+      "correct": true,
+      "document_id": "dev-document-00004-163c1e032f",
+      "eos": true,
+      "gold": "Nora Reed"
+    },
+    {
+      "answer": "RB-292861-2894",
+      "category": "two_hop_route_to_runbook",
+      "correct": true,
+      "document_id": "dev-document-00004-163c1e032f",
+      "eos": true,
+      "gold": "RB-292861-2894"
+    },
+    {
+      "answer": "20",
+      "category": "grounded_capacity_arithmetic",
+      "correct": true,
+      "document_id": "dev-document-00004-163c1e032f",
+      "eos": true,
+      "gold": "20"
+    },
+    {
+      "answer": "rev-0528.235",
+      "category": "exact_identifier_copy",
+      "correct": true,
+      "document_id": "dev-document-00049-5de8d9db81",
+      "eos": true,
+      "gold": "rev-0528.235"
+    },
+    {
+      "answer": "Ari Ives",
+      "category": "service_owner_lookup",
+      "correct": true,
+      "document_id": "dev-document-00049-5de8d9db81",
+      "eos": true,
+      "gold": "Ari Ives"
+    },
+    {
+      "answer": "RB-191235-1763",
+      "category": "two_hop_route_to_runbook",
+      "correct": true,
+      "document_id": "dev-document-00049-5de8d9db81",
+      "eos": true,
+      "gold": "RB-191235-1763"
+    },
+    {
+      "answer": "3",
+      "category": "grounded_capacity_arithmetic",
+      "correct": true,
+      "document_id": "dev-document-00049-5de8d9db81",
+      "eos": true,
+      "gold": "3"
+    },
+    {
+      "answer": "rev-0209.647",
+      "category": "exact_identifier_copy",
+      "correct": true,
+      "document_id": "dev-document-00020-2a6c023265",
+      "eos": true,
+      "gold": "rev-0209.647"
+    },
+    {
+      "answer": "Nora Bell",
+      "category": "service_owner_lookup",
+      "correct": true,
+      "document_id": "dev-document-00020-2a6c023265",
+      "eos": true,
+      "gold": "Nora Bell"
+    },
+    {
+      "answer": "RB-710647-0856",
+      "category": "two_hop_route_to_runbook",
+      "correct": true,
+      "document_id": "dev-document-00020-2a6c023265",
+      "eos": true,
+      "gold": "RB-710647-0856"
+    },
+    {
+      "answer": "17",
+      "category": "grounded_capacity_arithmetic",
+      "correct": true,
+      "document_id": "dev-document-00020-2a6c023265",
+      "eos": true,
+      "gold": "17"
+    },
+    {
+      "answer": "rev-0275.315",
+      "category": "exact_identifier_copy",
+      "correct": true,
+      "document_id": "dev-document-00026-acabfb13ee",
+      "eos": true,
+      "gold": "rev-0275.315"
+    },
+    {
+      "answer": "Gabe Cho",
+      "category": "service_owner_lookup",
+      "correct": true,
+      "document_id": "dev-document-00026-acabfb13ee",
+      "eos": true,
+      "gold": "Gabe Cho"
+    },
+    {
+      "answer": "RB-983315-3590",
+      "category": "two_hop_route_to_runbook",
+      "correct": true,
+      "document_id": "dev-document-00026-acabfb13ee",
+      "eos": true,
+      "gold": "RB-983315-3590"
+    },
+    {
+      "answer": "5",
+      "category": "grounded_capacity_arithmetic",
+      "correct": true,
+      "document_id": "dev-document-00026-acabfb13ee",
+      "eos": true,
+      "gold": "5"
+    },
+    {
+      "answer": "rev-0187.537",
+      "category": "exact_identifier_copy",
+      "correct": true,
+      "document_id": "dev-document-00018-e015713561",
+      "eos": true,
+      "gold": "rev-0187.537"
+    },
+    {
+      "answer": "Mina Stone",
+      "category": "service_owner_lookup",
+      "correct": true,
+      "document_id": "dev-document-00018-e015713561",
+      "eos": true,
+      "gold": "Mina Stone"
+    },
+    {
+      "answer": "RB-489537-9724",
+      "category": "two_hop_route_to_runbook",
+      "correct": true,
+      "document_id": "dev-document-00018-e015713561",
+      "eos": true,
+      "gold": "RB-489537-9724"
+    },
+    {
+      "answer": "20",
+      "category": "grounded_capacity_arithmetic",
+      "correct": true,
+      "document_id": "dev-document-00018-e015713561",
+      "eos": true,
+      "gold": "20"
+    },
+    {
+      "answer": "rev-0363.512",
+      "category": "exact_identifier_copy",
+      "correct": true,
+      "document_id": "dev-document-00034-35f2eff952",
+      "eos": true,
+      "gold": "rev-0363.512"
+    },
+    {
+      "answer": "Mina Frost",
+      "category": "service_owner_lookup",
+      "correct": true,
+      "document_id": "dev-document-00034-35f2eff952",
+      "eos": true,
+      "gold": "Mina Frost"
+    },
+    {
+      "answer": "RB-378512-8875",
+      "category": "two_hop_route_to_runbook",
+      "correct": true,
+      "document_id": "dev-document-00034-35f2eff952",
+      "eos": true,
+      "gold": "RB-378512-8875"
+    },
+    {
+      "answer": "27",
+      "category": "grounded_capacity_arithmetic",
+      "correct": false,
+      "document_id": "dev-document-00034-35f2eff952",
+      "eos": true,
+      "gold": "17"
+    },
+    {
+      "answer": "rev-0132.727",
+      "category": "exact_identifier_copy",
+      "correct": true,
+      "document_id": "dev-document-00013-8f4d8a69b3",
+      "eos": true,
+      "gold": "rev-0132.727"
+    },
+    {
+      "answer": "June Frost",
+      "category": "service_owner_lookup",
+      "correct": true,
+      "document_id": "dev-document-00013-8f4d8a69b3",
+      "eos": true,
+      "gold": "June Frost"
+    },
+    {
+      "answer": "RB-269727-9859",
+      "category": "two_hop_route_to_runbook",
+      "correct": true,
+      "document_id": "dev-document-00013-8f4d8a69b3",
+      "eos": true,
+      "gold": "RB-269727-9859"
+    },
+    {
+      "answer": "18",
+      "category": "grounded_capacity_arithmetic",
+      "correct": true,
+      "document_id": "dev-document-00013-8f4d8a69b3",
+      "eos": true,
+      "gold": "18"
+    },
+    {
+      "answer": "rev-0572.114",
+      "category": "exact_identifier_copy",
+      "correct": true,
+      "document_id": "dev-document-00053-edc2e9c2fa",
+      "eos": true,
+      "gold": "rev-0572.114"
+    },
+    {
+      "answer": "Pia Lane",
+      "category": "service_owner_lookup",
+      "correct": true,
+      "document_id": "dev-document-00053-edc2e9c2fa",
+      "eos": true,
+      "gold": "Pia Lane"
+    },
+    {
+      "answer": "RB-844114-4686",
+      "category": "two_hop_route_to_runbook",
+      "correct": true,
+      "document_id": "dev-document-00053-edc2e9c2fa",
+      "eos": true,
+      "gold": "RB-844114-4686"
+    },
+    {
+      "answer": "6",
+      "category": "grounded_capacity_arithmetic",
+      "correct": false,
+      "document_id": "dev-document-00053-edc2e9c2fa",
+      "eos": true,
+      "gold": "12"
+    },
+    {
+      "answer": "rev-0517.396",
+      "category": "exact_identifier_copy",
+      "correct": true,
+      "document_id": "dev-document-00048-11d44e8e90",
+      "eos": true,
+      "gold": "rev-0517.396"
+    },
+    {
+      "answer": "Theo Lane",
+      "category": "service_owner_lookup",
+      "correct": true,
+      "document_id": "dev-document-00048-11d44e8e90",
+      "eos": true,
+      "gold": "Theo Lane"
+    },
+    {
+      "answer": "RB-429396-9913",
+      "category": "two_hop_route_to_runbook",
+      "correct": true,
+      "document_id": "dev-document-00048-11d44e8e90",
+      "eos": true,
+      "gold": "RB-429396-9913"
+    },
+    {
+      "answer": "25",
+      "category": "grounded_capacity_arithmetic",
+      "correct": true,
+      "document_id": "dev-document-00048-11d44e8e90",
+      "eos": true,
+      "gold": "25"
+    },
+    {
+      "answer": "rev-0495.906",
+      "category": "exact_identifier_copy",
+      "correct": true,
+      "document_id": "dev-document-00046-9d88c2ccc0",
+      "eos": true,
+      "gold": "rev-0495.906"
+    },
+    {
+      "answer": "Cal Costa",
+      "category": "service_owner_lookup",
+      "correct": true,
+      "document_id": "dev-document-00046-9d88c2ccc0",
+      "eos": true,
+      "gold": "Cal Costa"
+    },
+    {
+      "answer": "RB-994906-5401",
+      "category": "two_hop_route_to_runbook",
+      "correct": true,
+      "document_id": "dev-document-00046-9d88c2ccc0",
+      "eos": true,
+      "gold": "RB-994906-5401"
+    },
+    {
+      "answer": "20",
+      "category": "grounded_capacity_arithmetic",
+      "correct": true,
+      "document_id": "dev-document-00046-9d88c2ccc0",
+      "eos": true,
+      "gold": "20"
+    },
+    {
+      "answer": "rev-0462.634",
+      "category": "exact_identifier_copy",
+      "correct": true,
+      "document_id": "dev-document-00043-2eb0be6fc4",
+      "eos": true,
+      "gold": "rev-0462.634"
+    },
+    {
+      "answer": "Rhea North",
+      "category": "service_owner_lookup",
+      "correct": true,
+      "document_id": "dev-document-00043-2eb0be6fc4",
+      "eos": true,
+      "gold": "Rhea North"
+    },
+    {
+      "answer": "RB-836634-7096",
+      "category": "two_hop_route_to_runbook",
+      "correct": true,
+      "document_id": "dev-document-00043-2eb0be6fc4",
+      "eos": true,
+      "gold": "RB-836634-7096"
+    },
+    {
+      "answer": "24",
+      "category": "grounded_capacity_arithmetic",
+      "correct": false,
+      "document_id": "dev-document-00043-2eb0be6fc4",
+      "eos": true,
+      "gold": "16"
+    },
+    {
+      "answer": "rev-0088.963",
+      "category": "exact_identifier_copy",
+      "correct": true,
+      "document_id": "dev-document-00009-290a2abb82",
+      "eos": true,
+      "gold": "rev-0088.963"
+    },
+    {
+      "answer": "Iris Bell",
+      "category": "service_owner_lookup",
+      "correct": true,
+      "document_id": "dev-document-00009-290a2abb82",
+      "eos": true,
+      "gold": "Iris Bell"
+    },
+    {
+      "answer": "RB-361963-2051",
+      "category": "two_hop_route_to_runbook",
+      "correct": true,
+      "document_id": "dev-document-00009-290a2abb82",
+      "eos": true,
+      "gold": "RB-361963-2051"
+    },
+    {
+      "answer": "18",
+      "category": "grounded_capacity_arithmetic",
+      "correct": true,
+      "document_id": "dev-document-00009-290a2abb82",
+      "eos": true,
+      "gold": "18"
+    },
+    {
+      "answer": "rev-0330.119",
+      "category": "exact_identifier_copy",
+      "correct": true,
+      "document_id": "dev-document-00031-5d3fc5150a",
+      "eos": true,
+      "gold": "rev-0330.119"
+    },
+    {
+      "answer": "Maya Bell",
+      "category": "service_owner_lookup",
+      "correct": true,
+      "document_id": "dev-document-00031-5d3fc5150a",
+      "eos": true,
+      "gold": "Maya Bell"
+    },
+    {
+      "answer": "RB-255119-5449",
+      "category": "two_hop_route_to_runbook",
+      "correct": true,
+      "document_id": "dev-document-00031-5d3fc5150a",
+      "eos": true,
+      "gold": "RB-255119-5449"
+    },
+    {
+      "answer": "18",
+      "category": "grounded_capacity_arithmetic",
+      "correct": false,
+      "document_id": "dev-document-00031-5d3fc5150a",
+      "eos": true,
+      "gold": "9"
+    },
+    {
+      "answer": "rev-0099.191",
+      "category": "exact_identifier_copy",
+      "correct": true,
+      "document_id": "dev-document-00010-63864ffdf2",
+      "eos": true,
+      "gold": "rev-0099.191"
+    },
+    {
+      "answer": "Gabe Park",
+      "category": "service_owner_lookup",
+      "correct": true,
+      "document_id": "dev-document-00010-63864ffdf2",
+      "eos": true,
+      "gold": "Gabe Park"
+    },
+    {
+      "answer": "RB-311191-1290",
+      "category": "two_hop_route_to_runbook",
+      "correct": true,
+      "document_id": "dev-document-00010-63864ffdf2",
+      "eos": true,
+      "gold": "RB-311191-1290"
+    },
+    {
+      "answer": "13",
+      "category": "grounded_capacity_arithmetic",
+      "correct": true,
+      "document_id": "dev-document-00010-63864ffdf2",
+      "eos": true,
+      "gold": "13"
+    },
+    {
+      "answer": "rev-0649.778",
+      "category": "exact_identifier_copy",
+      "correct": true,
+      "document_id": "dev-document-00060-cf1b336c9f",
+      "eos": true,
+      "gold": "rev-0649.778"
+    },
+    {
+      "answer": "Seth Reed",
+      "category": "service_owner_lookup",
+      "correct": true,
+      "document_id": "dev-document-00060-cf1b336c9f",
+      "eos": true,
+      "gold": "Seth Reed"
+    },
+    {
+      "answer": "RB-187778-8427",
+      "category": "two_hop_route_to_runbook",
+      "correct": true,
+      "document_id": "dev-document-00060-cf1b336c9f",
+      "eos": true,
+      "gold": "RB-187778-8427"
+    },
+    {
+      "answer": "16",
+      "category": "grounded_capacity_arithmetic",
+      "correct": true,
+      "document_id": "dev-document-00060-cf1b336c9f",
+      "eos": true,
+      "gold": "16"
+    }
+  ]
+}

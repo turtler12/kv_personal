@@ -1,0 +1,21 @@
+{
+  "candidate_arms": 2,
+  "capture_acceptance_sha256": "b29a5e4c4ef88cd9aee43a703661b550ddcf06cba3fe1fb8169c506476b94c87",
+  "checkpoint_stat_stubs": 3,
+  "dev_cases": 64,
+  "execution_chunk": "aa34a5",
+  "existing_helpers_verified": 10,
+  "gpu_started": false,
+  "harness": {
+    "bytes": 12459,
+    "path": "/private/tmp/n_cache_evaluation_actual_preflight_20261005.py",
+    "sha256": "de4cad8e49a9131de8ef3c4ee43bd82b0264dc77224e8930ee66bb4a39f22440"
+  },
+  "local_remapped_config_sha256": "0271f0e14b4b26bc24c9a232e2148aff4e9d1b6e79829429d78c8b46ebe9dbe3",
+  "observed_utc": "2026-10-05T22:54:02.562692+00:00",
+  "returncode": 0,
+  "source_records": 64,
+  "tensor_values_loaded": 0,
+  "training_acceptance_sha256": "a567b8c07d16e6409de5265c5605762393438e36873d478f37c8f4f8d82b4e4c",
+  "verdict": "PASS_ACTUAL_CAPTURE_TRAINING_TO_EVALUATION_CPU_PREFLIGHT"
+}

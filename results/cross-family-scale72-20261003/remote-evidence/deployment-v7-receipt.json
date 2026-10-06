@@ -1,0 +1,12 @@
+{
+  "archive_sha256": "f8d6e75f9f02755af34bf9ef5bbfdcb50ced5c608f9535372e16f61e64bc4759",
+  "audits": {
+    "independent-development-validation-v7.json": "be4d1a504667c37b197861a5d3b5d0e4d8d2aa7e42365c2b7260607a60ae54f9",
+    "precision-diagnostic-v2-independent-validation-v1.json": "043ee147b28961badc23077f273c26d157fe03bac9e0bf486c31bef9c14024fc",
+    "precision-diagnostic-v2-token-audit-v1.json": "ded665ff91615a9bac9025c20e189e05e22aa01204757799a7266f4e553e6a3e"
+  },
+  "changed_production_modules": [],
+  "manifest_sha256": "65349c96d77ed5eae9e20d9a4a9e396b4bc2641d00a6528bd9476a0e45444e19",
+  "source": "src-v7",
+  "verified_files": 97
+}

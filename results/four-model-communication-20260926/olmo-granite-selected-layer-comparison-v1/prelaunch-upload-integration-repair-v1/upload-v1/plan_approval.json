@@ -1,0 +1,22 @@
+{
+  "approved": true,
+  "gpu_execution_approved": false,
+  "plan": {
+    "bytes": 16205,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/PLAN.md",
+    "sha256": "fba546d39679ced6915100f21d7037bdb4ff262ed8a7a6da7fea135c689442dc"
+  },
+  "promotion_allowed": false,
+  "prospective_inputs": {
+    "bytes": 14959,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/prospective-inputs-v1.json",
+    "sha256": "9759f83abf7d94e725261ec952a1c1cb3c889092138f02110573f44478028ec2"
+  },
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "olmo-granite-selected-layer-prospective-plan-review/v1",
+  "scope": "prospective_plan_only",
+  "verdict": "APPROVE_FIXED_SELECTED_LAYER_STUDY_PLAN",
+  "winner_selected": false
+}

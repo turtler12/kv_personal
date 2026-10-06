@@ -1,0 +1,8 @@
+{
+  "done_sha256": "12037c29ff0bab0354bf57c5f1df2bf4957b9ac48f19c02da23767930ad0729a",
+  "exit_code": 0,
+  "finished": 1791234217.2717593,
+  "stage": "prepare",
+  "started": 1791234010.192327,
+  "worker_pid": 2615247
+}

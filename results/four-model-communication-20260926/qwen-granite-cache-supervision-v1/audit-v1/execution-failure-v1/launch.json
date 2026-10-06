@@ -1,0 +1,15 @@
+{
+  "pid": 45621,
+  "started_unix": 1791228356.347681,
+  "command": [
+    "/Users/medha/Desktop/yc/kv_cache/research/kv-transfer/.venv/bin/python",
+    "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/audit-v1/prepare_availability.py",
+    "--output",
+    "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/audit-v1/availability-audit-v1.json",
+    "--failure-output",
+    "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/audit-v1/availability-audit-failure-v1.json",
+    "--claim",
+    "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/audit-v1/availability-audit-v1.claim"
+  ],
+  "gpu_used": false
+}

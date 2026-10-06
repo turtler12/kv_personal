@@ -1,0 +1,17 @@
+{
+  "bytes": 805715712,
+  "cases": 64,
+  "dev_or_validation_observed": false,
+  "manifest": {
+    "bytes": 707972,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-train-replay-v1/attempt-v1/run-v1/native/references.json",
+    "sha256": "a078937b4a297eb593c02d6b4ca53345d1b19356edc442078408fd9930158b61"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "olmo-granite-train-replay-native-references-frozen/v1",
+  "train_replay_observed": false,
+  "winner_selected": false
+}

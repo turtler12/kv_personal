@@ -1,0 +1,14 @@
+{
+  "audit_sha256": "318bfdb86c928869ca5066ba261672ce9a402b179424f9ef147465916dccad0f",
+  "command": [
+    "/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python",
+    "-u",
+    "/home/ubuntu/cross-family-scale72-20261003/neighbor-margin-src-v1/audit_neighbor_margin_preparation_v1.py",
+    "--root",
+    "/home/ubuntu/cross-family-scale72-20261003"
+  ],
+  "exit_code": 0,
+  "finished": 1791197354.3263876,
+  "runner_pid": 2560686,
+  "started": 1791197327.764219
+}

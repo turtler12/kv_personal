@@ -1,0 +1,11 @@
+{
+  "builder_sha256": "3d6e920bb203bc06515a179476098afc5525e80a93056214a10ec56b7186a16e",
+  "config_written": false,
+  "error": "KeyError fit_physical_closure: repeat-pass protocol has train_fit_* diagnostic lineage, not adapter-fit seed lineage",
+  "gpu_started": false,
+  "payload_created": false,
+  "remote_calls": 0,
+  "schema": "matched-fresh-evaluation-build-input-failure/v1",
+  "tensor_values_read": 0,
+  "unix": 1791094283.640173
+}

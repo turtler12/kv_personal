@@ -1,0 +1,17 @@
+{
+  "error_message": "ambiguous case identity list: unique_case_ids",
+  "error_type": "AuditError",
+  "gpu_used": false,
+  "model_forward_performed": false,
+  "network_used": false,
+  "outcome_values_used": false,
+  "output_created": false,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-cache-supervision-availability-audit-failure/v1",
+  "selection_performed": false,
+  "tensor_values_read": false,
+  "winner_selected": false
+}

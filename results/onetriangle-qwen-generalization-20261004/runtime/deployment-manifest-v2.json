@@ -1,0 +1,9 @@
+{
+  "schema": "onetriangle.deployment-manifest.v2",
+  "base_manifest": "deployment-manifest-v1.json",
+  "changed_files": {
+    "demos/onetriangle-transfer/engine.py": "11b7d62c1bb98b6e30541abdf79fd4b3936863477ebdd9bc15f5b06b5253d361"
+  },
+  "validated_by": "research/kv-transfer/.venv/bin/python -m pytest demos/onetriangle-transfer/tests/test_engine.py -q",
+  "validation_result": "9 passed in 3.40s"
+}

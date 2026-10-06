@@ -1,0 +1,50 @@
+{
+  "time_utc": "2026-10-03T06:10:17.689754+00:00",
+  "approval": "downtime-approval.json",
+  "209.20.157.40": {
+    "units": [
+      "deepseek-v4.service"
+    ],
+    "stop_returncode": 0,
+    "states": [
+      "inactive"
+    ],
+    "gpu_count": 8,
+    "free_mib_each_before_launch": 81080,
+    "gpu_processes_after_stop": []
+  },
+  "68.209.74.213": {
+    "units": [
+      "llama-70b-speculative.service",
+      "qwen-safety-8b.service",
+      "qwen-safety-32b.service",
+      "kv-audio-bridge.service"
+    ],
+    "stop_returncode": 0,
+    "states": [
+      "inactive",
+      "inactive",
+      "inactive",
+      "inactive"
+    ],
+    "gpu_count": 2,
+    "free_mib_each": 81079,
+    "gpu_processes_after_stop": []
+  },
+  "192.222.58.253": {
+    "units": [
+      "lingbot-libero.service"
+    ],
+    "stop_returncode": 0,
+    "states": [
+      "failed"
+    ],
+    "main_pid": 0,
+    "gpu_count": 1,
+    "free_mib": 77600,
+    "gpu_processes_after_stop": [],
+    "note": "Read-only verification: service remains stopped with MainPID/ControlPID0,Resultexit-code,ExecMainStatus1; zeroCUDAprocesses/0%utilization. Residual19GiB appears unified-memory/driver accounting, not live workload."
+  },
+  "192.222.52.111": "Untouched; active OLMo-Granite host preserved",
+  "disk_files": "No deletions"
+}

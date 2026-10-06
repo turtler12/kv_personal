@@ -1,0 +1,45 @@
+{
+  "approved": true,
+  "plan": {
+    "bytes": 9055,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-repeat-pass-v1/PLAN.md",
+    "sha256": "701cb2d744bfe91d447b77858596edc03e960ff06e920971b0eed9698871a1f0"
+  },
+  "preparer": {
+    "bytes": 28888,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-repeat-pass-v1/prepare_fresh_dev.py",
+    "sha256": "c09c1c9540a09463cb94b53939c3ab8caa339bc6ad039bd8aa6ac18ac05e3bab"
+  },
+  "promotion_allowed": false,
+  "prospective_inputs": {
+    "bytes": 11708,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-repeat-pass-v1/prospective-inputs-v1.json",
+    "sha256": "ec9284227dc713d200c4bd518fd0c52f0da91beb5653283e46d1a9bc2dbdcf7e"
+  },
+  "prospective_plan_review": {
+    "bytes": 982,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-repeat-pass-v1/prospective-plan-review-v1.json",
+    "sha256": "fa9b29d39c3f6fd410c9936af940f2a173df52d977da825d4ef0e2240bfeee3a"
+  },
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "qwen_preparer": {
+    "bytes": 62542,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-960-v1/prepare_data.py",
+    "sha256": "0b20903b5d98301e0018ce48473ff9c4a177c32a51984aa33cf40084f8f93b1e"
+  },
+  "qwen_tests": {
+    "bytes": 24665,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-960-v1/test_prepare_data.py",
+    "sha256": "5ad0bd76d90ba6de56455da39ae9e1380760273a9659e1981c5e271a18aea668"
+  },
+  "route_qualified": false,
+  "schema": "qwen-granite-repeat-pass-fresh-dev-preparer-review/v1",
+  "tests": {
+    "bytes": 11200,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-repeat-pass-v1/test_prepare_fresh_dev.py",
+    "sha256": "df2f837eee32af58cdc2f14d0046ce52e6b356bcef75a890251dc9ba06bf5a51"
+  },
+  "verdict": "APPROVE_METADATA_ONLY_REPEAT_PASS_FRESH_DEV_PREPARER",
+  "winner_selected": false
+}

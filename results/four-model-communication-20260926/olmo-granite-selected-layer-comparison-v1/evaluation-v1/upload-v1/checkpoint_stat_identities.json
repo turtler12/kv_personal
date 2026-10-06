@@ -1,0 +1,48 @@
+{
+  "files": [
+    {
+      "bytes": 785536249,
+      "device": 64769,
+      "inode": 168510348,
+      "mtime_ns": 1790997538065716312,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/training-admission-retry-v1/attempt-v1/run-v1/training/adapter-endpoint-02048.pt"
+    },
+    {
+      "bytes": 785536249,
+      "device": 64769,
+      "inode": 168513277,
+      "mtime_ns": 1791027700054537582,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/training-resource-contract-v1/attempt-v1/run-v1/training/adapter-endpoint-primary-monotone-02048.pt"
+    },
+    {
+      "bytes": 785536249,
+      "device": 64769,
+      "inode": 168507946,
+      "mtime_ns": 1790982614026903378,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-adapter-fit-v1/attempt-v1/run-v1/training/adapter-seeded-untrained.pt"
+    },
+    {
+      "bytes": 785536313,
+      "device": 64769,
+      "inode": 168513224,
+      "mtime_ns": 1791023901239377859,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/initialization-trace-retry-v1/attempt-v1/run-v1/initialization/adapter-seeded-untrained.pt"
+    }
+  ],
+  "historical_files_hashed": 0,
+  "physical_closures": {
+    "baseline_evaluation": {
+      "bytes": 44729,
+      "sha256": "3dfec086a7524ab2609d5d1fc10476cfd391b0a2f2cbba8cd6da5e6ada6f6c7a"
+    },
+    "initialization": {
+      "bytes": 13267,
+      "sha256": "1722d61b160edbfadaa3054d76191289184b30dcc5a53abc18c5995771203d41"
+    },
+    "training": {
+      "bytes": 541210,
+      "sha256": "5c8c5e9abbb334ce6d6327eac0e5794b9b053e5d69d3ccbc4fe6c78db007665d"
+    }
+  },
+  "schema": "olmo-granite-selected-layer-comparison-evaluation-checkpoint-stat-anchors/v1"
+}

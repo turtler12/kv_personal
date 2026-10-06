@@ -1,0 +1,17 @@
+{
+  "approved": true,
+  "archive_sha256": "7c2031ef1627900c8f7003757995bbcfec05a43c87ecdb508c62794b32b69709",
+  "config_sha256": "c1ef7c4d1da4a4ea94f9181efa559157cb67525b04aed3c6bdb53aed4a293bc1",
+  "driver_sha256": "e7de109663a1cc08b6e9eaa0ba055358e40d61889a1fc67f197371be163de17e",
+  "fresh_capacity_admission_required": true,
+  "launcher_sha256": "56153edd10ca6f0e885f1920e84d638a16c878c83ac5a36d9b6de91a3e295c53",
+  "manifest_sha256": "d948f85baeb0f0c3ff5251c2680672a7b29a1cf17eda256f0c61afb03ca9aca6",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "remote_cpu_preflight_required": true,
+  "route_qualified": false,
+  "schema": "olmo-granite-coverage-extension-training-independent-readiness/v1",
+  "verdict": "APPROVE_FIXED_TRAINING_RUN",
+  "winner_selected": false
+}

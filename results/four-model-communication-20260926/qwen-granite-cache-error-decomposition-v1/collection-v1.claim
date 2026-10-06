@@ -1,0 +1,25 @@
+{
+  "claimed_unix": 1791260327.5415308,
+  "collector": {
+    "bytes": 66434,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-error-decomposition-v1/collect_decomposition.py",
+    "sha256": "147320845d584e7142e57d0dc4613671d27fe58bfc707c2e175fdae85096983a"
+  },
+  "config": {
+    "bytes": 4598,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-error-decomposition-v1/protocol-gh200-v1.json",
+    "sha256": "8e495085cdb9746e707694c1da4f6118cd13fb7b958b03b2517bfa83f93e1059"
+  },
+  "historical_tensor_hashing_allowed": false,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-cache-error-decomposition-collection-claim/v1",
+  "status": {
+    "bytes": 2586,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-error-decomposition-v1/root-status-v4.json",
+    "sha256": "3ab0081ef60046544ce41b48a5373ef2d40c2127a0402ee147d47ea324a3155c"
+  },
+  "winner_selected": false
+}

@@ -1,0 +1,17 @@
+{
+  "cause": "Prior replay wrapper config lacks helpers; validate_only and execute require the accepted underlying evaluation module/base_config.",
+  "created_at": 1791015586.446264,
+  "failed_before_gpu": true,
+  "gpu_launched": false,
+  "original_artifacts_preserved": true,
+  "original_remote_attempt_created": false,
+  "original_study": "olmo-granite-extension-train-replay-v1",
+  "py_compile": "passed",
+  "pyright_errors": 0,
+  "repair": "Use the underlying module and config returned by the prior validator across preflight import and execution helper/admission/manifest/resource/evaluation seams.",
+  "retry_study": "olmo-granite-extension-train-replay-import-retry-v1",
+  "ruff": "passed",
+  "schema": "extension-train-replay-import-recovery/v1",
+  "science_changed": false,
+  "tests_passed": 35
+}

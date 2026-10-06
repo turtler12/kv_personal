@@ -1,0 +1,15 @@
+{
+  "figures_created": false,
+  "owner_pyright_errors": 0,
+  "owner_ruff_passed": true,
+  "plotter_sha256": "7d4b547ddab513936a9fb067996a77a137af59a12f204e780f4ff4b1c5c588b8",
+  "root_focused_tests_passed": 26,
+  "root_missing_real_audit_refusal_verified": true,
+  "root_source_review": "approved pending real data and rendered visual review",
+  "schema_version": "scale72-attention-response-plot-local-readiness/v1",
+  "scientific_results_validated": false,
+  "test_sha256": "772de0f3314a8007f0d3704866f4b2e06849ce606d9579c79ff282b2f1060edf",
+  "time": 1791229330.2634182,
+  "validator_sha256": "dd4b651f1b898ce1c3d15458238fa2d507cbf9e1a0bb7bf2a8c3b2f69ec99bbf",
+  "visual_review_pending": true
+}

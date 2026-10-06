@@ -1,0 +1,32 @@
+{
+  "changes_since_prospective_review": "Only completed terminal hashes filled; refusal tests inject unresolved pins explicitly. Scientific evaluation functions unchanged.",
+  "checkpoint_sha256": {
+    "step-00000.pt": "00c606e5e845bc4a0260da5638284516e1fcea3f8d97881db5019c84cf0f3db8",
+    "step-00032.pt": "5bd31666f1cbcbb6ca0f635ed164ea1a0a27e95a08c29e866b543c1fbd12097c",
+    "step-00064.pt": "2a1f949badf237775434b429f11fc62b1799dd7f5e3c5e77737ad8b89d1669d7",
+    "step-00096.pt": "e765e262ef457144df08233bb3392078d1f0aaf87f2a568b7f940ccd3bac4425",
+    "step-00128.pt": "5495bc4eacd2028bc75fca568210846bc7c0490305d29308bdd2b123b582f266"
+  },
+  "evaluation_manifest_sha256": "2b2f9ef460d4079dba3d3e00022e81bbab71ee4ba6c2f453e19c7e9c199ed06f",
+  "parent_readiness_sha256": "36595e0a5855ff7853cf639e93a0c9792a526c8dda4f52accc9b137a3073addf",
+  "payload_verification": "original-host CPU preflight required before GPU",
+  "source_test_sha256": {
+    "deploy_hardest_record_color_evaluation_v1.py": "e78205e0fe384164d986fd92fdde1a8aaf97cf85f41ff49c7227aa066203adc8",
+    "evaluate_hardest_record_color_v1.py": "0922941fc74e9e4af4b0099189bdfe4f567e53ec9c50971bdefeacca8d4ad608",
+    "inspect_hardest_record_color_evaluation_v1.py": "0de328122fa7355f93dddf971c0ae071be5f3ee75e5ade649ae8f1acaa358201",
+    "supervise_hardest_record_color_evaluation_v1.py": "045ee57cc83ef03a39fcf37701ccb1cd2c80b99c6e3bfc657e5965c9c890eaf3",
+    "test_evaluate_hardest_record_color_v1.py": "26d7570e1882ef3402b1eb21e119106a59726d095639101675a9f4e560cc5581",
+    "test_hardest_record_color_evaluation_operations_v1.py": "30ae4c53ed2ff61e67a5242d4c714ce321f1d46b4a8e388f76c6bf4518e7f6ee",
+    "test_supervise_hardest_record_color_evaluation_v1.py": "b4c7caee4dcea0a7f458fd84785135efb51c0aaf2e187e969211d30655406e2c"
+  },
+  "time_utc": "2026-10-06T01:41:10.663353+00:00",
+  "train_done_sha256": "aa1aac1c521f9eb0143d35d2b21115c95ce3c202b9dcd8faaa729408297b0c3c",
+  "validation": {
+    "bundle_source_only": "passed",
+    "evaluator_supervisor_tests_passed": 223,
+    "operations_tests_passed": 21,
+    "pyright": "0 errors, 0 warnings",
+    "remote_script_ast": "passed",
+    "ruff": "passed"
+  }
+}

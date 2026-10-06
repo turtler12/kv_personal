@@ -1,0 +1,1 @@
+{"monitor_pid": 486471, "signal_sent": "SIGTERM", "reason": "Detected wrong source-layer mapping: helperhardcoded32source layers for36layerQwen. Abortinvalidattempt; preserve allartifacts.", "unix": 1791006879.7178595}

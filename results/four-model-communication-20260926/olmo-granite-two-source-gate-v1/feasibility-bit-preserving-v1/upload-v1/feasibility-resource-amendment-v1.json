@@ -1,0 +1,158 @@
+{
+  "authorization": {
+    "gpu_execution_authorized": false,
+    "implementation_authorized_by_amendment_alone": false,
+    "implementation_requires_independent_amendment_approval": true,
+    "metadata_only_amendment": true,
+    "new_data_selection_authorized": false,
+    "remote_operation_authorized": false
+  },
+  "fresh_dev_cases": {
+    "bytes": 2373945,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/data-v1/fresh-dev-cases-v1.json",
+    "sha256": "4b9b20161691856cf2d738ff3df2d5cdd37e80d89be8f93b77e1d62bccfcbd5d"
+  },
+  "fresh_dev_independent_acceptance": {
+    "bytes": 719,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/data-v1/fresh-dev-independent-acceptance-v1.json",
+    "sha256": "bd76599870bccc1c7b3573723e71c36850b215200f323f13225090924a790b60"
+  },
+  "fresh_dev_prerequisite": {
+    "approved": true,
+    "cases": 64,
+    "frozen_before_feasibility": true,
+    "ordered_case_ids_sha256": "30d92a6b63cebad487d19a428a795ff59bd14806eac5c0afd4eccec682aa56b0",
+    "schema": "olmo-granite-two-source-gate-fresh-dev-independent-acceptance/v1",
+    "verdict": "ACCEPT_FROZEN_FRESH_DEV_COHORT"
+  },
+  "original_plan": {
+    "bytes": 16546,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/PLAN.md",
+    "sha256": "658ac801300392103fcc6450eb878397c0bf692919ff73f557957867e8613368"
+  },
+  "original_prospective_inputs": {
+    "bytes": 33080,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/prospective-inputs-v1.json",
+    "sha256": "04903ac0fecb4d0c79d4310a8768465e662bdf6784c52e596f2e2c1b1162b8c1"
+  },
+  "per_probe_contract": {
+    "endpoint_written": false,
+    "first_pass": {
+      "adamw_state_fields": [
+        "step",
+        "exp_avg",
+        "exp_avg_sq"
+      ],
+      "adamw_step_after_update": 1,
+      "alpha_zero_identity_proved_before_step": true,
+      "finite_positive_alpha_gradient_required_for_treatment": true,
+      "forward_backward_passes": 1,
+      "frozen_model_gradients": 0,
+      "fully_initialized_adamw_state_required": true,
+      "normal_parameter_gradient_identity_proved_before_step": true,
+      "optimizer_steps": 1,
+      "purpose": "pre-step identity and gradient proof followed by the sole real optimizer update"
+    },
+    "forward_backward_passes": 2,
+    "fresh_accepted_initializer": true,
+    "fresh_empty_adamw": true,
+    "independent_strict_zero_cleanup": true,
+    "moments_resident_resource_pass": {
+      "adamw_moments_resident": true,
+      "adamw_step_remains": 1,
+      "extra_gpu_tensor_clones_allowed": false,
+      "finite_loss_and_gradients_required": true,
+      "forward_backward_passes": 1,
+      "identity_or_quality_claim": false,
+      "optimizer_steps": 0,
+      "parameter_versions_unchanged": true,
+      "reset_cuda_peak_memory_stats_before_pass": true,
+      "same_extreme_case": true,
+      "same_source_only_pure_kl_path": true
+    },
+    "optimizer_steps": 1,
+    "probe_weights_persisted": false,
+    "probe_weights_reused": false
+  },
+  "phase_totals": {
+    "endpoints_written": 0,
+    "forward_backward_passes": 8,
+    "isolated_probes": 4,
+    "optimizer_steps": 4
+  },
+  "preserved_scientific_contract": {
+    "cache_mse_weight": 0.0,
+    "cross_entropy_weight": 0.0,
+    "historical_tensor_content_hashed": false,
+    "historical_tensor_values_loaded_for_metadata_validation": false,
+    "layer_zero_anchor_unchanged": true,
+    "native_controls_unchanged": true,
+    "objective": "pure_kl",
+    "primary_mapping_unchanged": true,
+    "secondary_mapping_unchanged": true,
+    "seeded_controls_unchanged": true,
+    "source_only": true,
+    "zero_controls_unchanged": true
+  },
+  "probe_sequence": [
+    {
+      "arm": "contemporaneous_primary_pure_kl",
+      "case_id": "wikitext-train-c0ab49320a3fd6cb02adf251",
+      "extreme": "maximum_source",
+      "granite_prefix_tokens": 708,
+      "olmo2_prefix_tokens": 639,
+      "probe": 1,
+      "training_step": 1692
+    },
+    {
+      "arm": "two_source_scalar_gate_pure_kl",
+      "case_id": "wikitext-train-c0ab49320a3fd6cb02adf251",
+      "extreme": "maximum_source",
+      "granite_prefix_tokens": 708,
+      "olmo2_prefix_tokens": 639,
+      "probe": 2,
+      "training_step": 1692
+    },
+    {
+      "arm": "contemporaneous_primary_pure_kl",
+      "case_id": "wikitext-train-bd12b2c0f8b23d2eef92e248",
+      "extreme": "maximum_target",
+      "granite_prefix_tokens": 720,
+      "olmo2_prefix_tokens": 579,
+      "probe": 3,
+      "training_step": 30
+    },
+    {
+      "arm": "two_source_scalar_gate_pure_kl",
+      "case_id": "wikitext-train-bd12b2c0f8b23d2eef92e248",
+      "extreme": "maximum_target",
+      "granite_prefix_tokens": 720,
+      "olmo2_prefix_tokens": 579,
+      "probe": 4,
+      "training_step": 30
+    }
+  ],
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reason": "A first forward/backward followed by the first AdamW step materializes exp_avg and exp_avg_sq only after the first activation peak. A second same-case backward-only pass is required to measure the future-training activation peak while full AdamW moment state is resident.",
+  "resource_contract": {
+    "allocator_limit_bytes": 47244640256,
+    "cap_relaxation_allowed": false,
+    "disk_reserve_bytes": 32212254720,
+    "gpu_uuid": "GPU-884d201e-f9b6-7c1f-7dce-0fed92e25b2e",
+    "inner_timeout_seconds": 780,
+    "minimum_free_gpu_bytes": 53687091200,
+    "minimum_host_available_bytes": 68719476736,
+    "precision_change_allowed": false,
+    "process_ceiling_bytes": 46170898432,
+    "process_rss_ceiling_bytes": 68719476736,
+    "protected_pid": 68068,
+    "rank_change_allowed": false,
+    "sequence_shortening_allowed": false,
+    "timeout_seconds": 900
+  },
+  "route_qualified": false,
+  "schema": "olmo-granite-two-source-gate-feasibility-resource-amendment/v1",
+  "winner_selected": false
+}

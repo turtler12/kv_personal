@@ -1,0 +1,17 @@
+{
+  "approved": true,
+  "archive_sha256": "60be0e5055dd1741fef7dfdc17077d3575e8fa46ea7af7a14b4c207440aae0e6",
+  "code_review_sha256": "160610df478a90c8b44733c7eb39d85c6b3e36a87e3032d3a0854be197471d8b",
+  "collector_sha256": "4ece1fa69c3bac3e7a9d48b9e37404c88ec529aa129b5d8f9e5474f498c3957b",
+  "config_sha256": "0f4ff22e99a62654a324952686c8cb5ad1eaf4746e19b1d92aa04bdd2189ebf5",
+  "driver_sha256": "5c1a5cbb1b471fd107eb12ed861c217d318b72722ab21ff8e0e081f879778599",
+  "launcher_sha256": "273d8c693a294ab806ae949ac6e5cbce0b015a738f5cb99c6b4a1ffcb14ac29b",
+  "manifest_sha256": "77f9915e2c6f49cc1541fcc1015c7eca40f3646a067692aa57162a7eb3a2f6be",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-latent-capacity-paired-training-independent-readiness/v1",
+  "verdict": "APPROVE_FIXED_PAIRED_LATENT_CAPACITY_TRAINING_RUN",
+  "winner_selected": false
+}

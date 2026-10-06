@@ -1,0 +1,19 @@
+{
+  "checkpoint_payloads_stay_on_original_host": true,
+  "command": [
+    "/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python",
+    "-u",
+    "/home/ubuntu/cross-family-scale72-20261003/length-adaptation-evaluation-src-v1/supervise_length_adaptation_evaluation_v1.py",
+    "--phase",
+    "development"
+  ],
+  "phase": "development",
+  "pid": 2508965,
+  "source_sha256": {
+    "deployment-manifest.json": "af4169b96faba65fc112aec1c69b85608d5736fc72b0cb616e8a64d1e75a4fb0",
+    "evaluate_length_adaptation_v1.py": "26e85d5f820302b26682c61a32c0a8c916550496eb1670366df22b4ed38e3598",
+    "supervise_length_adaptation_evaluation_v1.py": "66949443bb24cbea37d271ee9fb6a094dc2130c8212674ba629eec50e6fc3a0b"
+  },
+  "started": 1791165610.6956139,
+  "training_done_sha256": "a62df9a8959853754719e0c97a2c1e6bc0caa2170d63361fe8934d666e87b834"
+}

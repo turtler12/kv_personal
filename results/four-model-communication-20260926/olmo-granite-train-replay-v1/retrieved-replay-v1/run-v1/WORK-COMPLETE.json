@@ -1,0 +1,18 @@
+{
+  "completed_unix": 1791003302.0569143,
+  "config_sha256": "1376520122613a86ef6377f1f121db852235a4e136258e49342d1e68d36e1dc0",
+  "flags": {
+    "promotion_allowed": false,
+    "qualification_allowed": false,
+    "quality_certified": false,
+    "route_qualified": false,
+    "winner_selected": false
+  },
+  "pid": 458438,
+  "result": {
+    "bytes": 13334,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-train-replay-v1/attempt-v1/run-v1/result.json",
+    "sha256": "87e721c623f6f7e0955b92933b56792f6a8e30fa3726dd477e70d8ecdabab8f6"
+  },
+  "schema": "olmo-granite-train-replay-work-complete/v1"
+}

@@ -1,0 +1,32 @@
+{
+  "cause": "Readiness cases_sha256 is canonical parsed JSON hash, but evaluation-v1 compared the serialized file hash. No underlying data change.",
+  "data_changed": false,
+  "failed_cpu_preflight": {
+    "bytes": 853,
+    "path": "results/four-model-communication-20260926/olmo-granite-route-v1/evaluation-v1/remote-cpu-preflight-failure-v1.json",
+    "sha256": "aa8b62665828fce119306f3ba33f82a6a300840d3fcb998e1d74fc6ad1fc2e34"
+  },
+  "gpu_evaluation_started": false,
+  "new_directory": "results/four-model-communication-20260926/olmo-granite-route-v1/evaluation-readiness-retry-v1",
+  "new_remote_root": "/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/evaluation-readiness-retry-v1",
+  "new_tests_passed": 12,
+  "original_artifacts_preserved": true,
+  "original_config": {
+    "bytes": 11668,
+    "path": "results/four-model-communication-20260926/olmo-granite-route-v1/evaluation-v1/protocol-h100-v1.json",
+    "sha256": "5ddfd0845ddb9fde1f8bf521f841ccb24d1c59bb39fe4a72e29cf0dbc97e1dba"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "olmo-granite-route-evaluation-readiness-recovery/v1",
+  "scientific_protocol_changed": false,
+  "static_checks": "Ruff clean; task-venv Pyright 0",
+  "superseded_readiness": {
+    "bytes": 729,
+    "path": "results/four-model-communication-20260926/olmo-granite-route-v1/evaluation-v1/independent-readiness-v1.json",
+    "sha256": "39ca9ff4224692a44ba4225764ac0c914a3e69f01d10fdd026ad99a5d7fe61a6"
+  },
+  "winner_selected": false
+}

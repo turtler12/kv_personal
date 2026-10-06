@@ -1,0 +1,119 @@
+{
+  "bundle": {
+    "bytes": 1084,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-error-decomposition-v1/bundle-v1.json",
+    "sha256": "932ff4c0a005a24798f8bf6e98272f86f41a01e70baa0960b7f65bc2348c7785"
+  },
+  "code_review": {
+    "bytes": 1872,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-error-decomposition-v1/code-independent-review-v1.json",
+    "sha256": "04811df5e519f881c2513ed5f771148d83b6165d0f96dc669a505e0cd37b7d28"
+  },
+  "config": {
+    "bytes": 4598,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-error-decomposition-v1/protocol-gh200-v1.json",
+    "sha256": "8e495085cdb9746e707694c1da4f6118cd13fb7b958b03b2517bfa83f93e1059"
+  },
+  "config_sha256": "8e495085cdb9746e707694c1da4f6118cd13fb7b958b03b2517bfa83f93e1059",
+  "error": null,
+  "error_type": null,
+  "evidence": [
+    {
+      "action": "run",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-error-decomposition-v1/run-v1.run.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 447,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-error-decomposition-v1/run-v1.run.stdout",
+        "sha256": "c983566510acb443bbade02781e0dd2a53f2debc2dc75f4d237fc67e921af18c"
+      }
+    },
+    {
+      "action": "monitor-proof",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-error-decomposition-v1/run-v1.monitor-proof.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 1672,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-error-decomposition-v1/run-v1.monitor-proof.stdout",
+        "sha256": "529233e758399b4b7e70d9c24496df12860bfaaf4a86383e1ef032d22993ebfe"
+      }
+    }
+  ],
+  "finished_unix": 1791260023.6398962,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "result": {
+    "dispatch": {
+      "config_sha256": "8e495085cdb9746e707694c1da4f6118cd13fb7b958b03b2517bfa83f93e1059",
+      "monitor_pid": 575893,
+      "output": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-error-decomposition-v1/attempt-v1/run-v1",
+      "promotion_allowed": false,
+      "qualification_allowed": false,
+      "quality_certified": false,
+      "route_qualified": false,
+      "schema": "qwen-granite-cache-error-decomposition-dispatch/v1",
+      "unix": 1791260022.5641162,
+      "winner_selected": false
+    },
+    "proof": {
+      "dispatch": {
+        "config_sha256": "8e495085cdb9746e707694c1da4f6118cd13fb7b958b03b2517bfa83f93e1059",
+        "monitor_pid": 575893,
+        "output": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-error-decomposition-v1/attempt-v1/run-v1",
+        "promotion_allowed": false,
+        "qualification_allowed": false,
+        "quality_certified": false,
+        "route_qualified": false,
+        "schema": "qwen-granite-cache-error-decomposition-dispatch/v1",
+        "unix": 1791260022.5641162,
+        "winner_selected": false
+      },
+      "monitor_alive": true,
+      "monitor_launch": {
+        "arguments": [
+          "/home/ubuntu/model-mesh-20260926/runtime/bin/python",
+          "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-error-decomposition-v1/code-v1/launch_evaluation.py",
+          "--config",
+          "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-error-decomposition-v1/code-v1/protocol-gh200-v1.json",
+          "--config-sha256",
+          "8e495085cdb9746e707694c1da4f6118cd13fb7b958b03b2517bfa83f93e1059",
+          "--monitor"
+        ],
+        "config_sha256": "8e495085cdb9746e707694c1da4f6118cd13fb7b958b03b2517bfa83f93e1059",
+        "monitor_pid": 575893,
+        "output": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-error-decomposition-v1/attempt-v1/run-v1",
+        "promotion_allowed": false,
+        "qualification_allowed": false,
+        "quality_certified": false,
+        "route_qualified": false,
+        "schema": "qwen-granite-cache-error-decomposition-monitor-launch/v1",
+        "unix": 1791260022.5641162,
+        "winner_selected": false
+      },
+      "process_arguments": [
+        "/home/ubuntu/model-mesh-20260926/runtime/bin/python",
+        "/proc/self/fd/4",
+        "--config",
+        "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-error-decomposition-v1/code-v1/protocol-gh200-v1.json",
+        "--config-sha256",
+        "8e495085cdb9746e707694c1da4f6118cd13fb7b958b03b2517bfa83f93e1059",
+        "--monitor"
+      ]
+    }
+  },
+  "route_qualified": false,
+  "schema": "qwen-granite-cache-error-decomposition-operator-receipt/v1",
+  "stage": "run",
+  "started_unix": 1791260021.177058,
+  "success": true,
+  "winner_selected": false
+}

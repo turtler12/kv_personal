@@ -1,0 +1,48 @@
+{
+  "approved": true,
+  "archive": {
+    "bytes": 15007753,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/training-v1/code-config-data-v1.tar.gz",
+    "sha256": "60be0e5055dd1741fef7dfdc17077d3575e8fa46ea7af7a14b4c207440aae0e6"
+  },
+  "config": {
+    "bytes": 17065,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/training-v1/protocol-gh200-v1.json",
+    "sha256": "0f4ff22e99a62654a324952686c8cb5ad1eaf4746e19b1d92aa04bdd2189ebf5"
+  },
+  "files": {
+    "operate_training_manifest52.py": {
+      "bytes": 4584,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/training-v1/operate_training_manifest52.py",
+      "sha256": "2782062e4d1dedcb8afc7862872eb4102565a14394644d002449dea596de8794"
+    },
+    "test_operate_training_manifest52.py": {
+      "bytes": 4884,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/training-v1/test_operate_training_manifest52.py",
+      "sha256": "0a8375c5c63ca2691bd2996883c40b1afde7e10189c85668b2b352f125ebdf79"
+    }
+  },
+  "manifest": {
+    "bytes": 14574,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/training-v1/upload-manifest-v1.json",
+    "sha256": "77f9915e2c6f49cc1541fcc1015c7eca40f3646a067692aa57162a7eb3a2f6be"
+  },
+  "preserved_failure": {
+    "bytes": 1890,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/training-v1/preupload-manifest-count-failure-v1.json",
+    "sha256": "e701f8119222d5b555b181106aa4cbd0da6c82e96bd9e6e9744fbdbd40163312"
+  },
+  "promotion_allowed": false,
+  "pyright_errors": 0,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "recorded_utc": "2026-10-05T11:19:21.441814+00:00",
+  "reviewer": "/root/local_probe_review",
+  "route_qualified": false,
+  "ruff": "passed",
+  "schema": "qwen-granite-latent-capacity-manifest52-operator-review/v1",
+  "scope": "Exactly3 frozen transport file-count predicates replaced to require52; original operator/transport/artifacts are hardpinned; no other code/scientific behavior changes.",
+  "tests_passed": 21,
+  "verdict": "APPROVE_EXACT52_COMPATIBILITY_OPERATOR",
+  "winner_selected": false
+}

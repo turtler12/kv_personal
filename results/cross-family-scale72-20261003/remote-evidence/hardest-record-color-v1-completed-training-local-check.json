@@ -1,0 +1,26 @@
+{
+  "bases_per_length": {
+    "1024": 32,
+    "2048": 32,
+    "4096": 32,
+    "8192": 32
+  },
+  "checkpoint_sha256": {
+    "step-00000.pt": "00c606e5e845bc4a0260da5638284516e1fcea3f8d97881db5019c84cf0f3db8",
+    "step-00032.pt": "5bd31666f1cbcbb6ca0f635ed164ea1a0a27e95a08c29e866b543c1fbd12097c",
+    "step-00064.pt": "2a1f949badf237775434b429f11fc62b1799dd7f5e3c5e77737ad8b89d1669d7",
+    "step-00096.pt": "e765e262ef457144df08233bb3392078d1f0aaf87f2a568b7f940ccd3bac4425",
+    "step-00128.pt": "5495bc4eacd2028bc75fca568210846bc7c0490305d29308bdd2b123b582f266"
+  },
+  "development_quality_not_yet_known": true,
+  "frozen_state_metadata_identical": true,
+  "hashes_verified": true,
+  "objective_arithmetic_and_finite_metrics": true,
+  "original_host_payload_preflight_pending": true,
+  "passed": true,
+  "residual_only_parameters": 31457280,
+  "successful_terminal_receipts": true,
+  "time_utc": "2026-10-06T01:40:01.149730+00:00",
+  "train_done_sha256": "aa1aac1c521f9eb0143d35d2b21115c95ce3c202b9dcd8faaa729408297b0c3c",
+  "updates": 128
+}

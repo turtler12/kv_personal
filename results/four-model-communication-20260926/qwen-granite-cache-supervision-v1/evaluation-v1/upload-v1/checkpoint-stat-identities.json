@@ -1,0 +1,28 @@
+{
+  "files": [
+    {
+      "bytes": 278287801,
+      "device": 64769,
+      "inode": 29046607,
+      "mtime_ns": 1791239064005980841,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/training-v1/attempt-v1/run-v1/pure_kl_control/adapter-endpoint-pure_kl_control-03456.pt"
+    },
+    {
+      "bytes": 278287801,
+      "device": 64769,
+      "inode": 29046620,
+      "mtime_ns": 1791240017070270760,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/training-v1/attempt-v1/run-v1/kl_cache_0p02_treatment/adapter-endpoint-kl_cache_0p02_treatment-03456.pt"
+    },
+    {
+      "bytes": 278287609,
+      "device": 64769,
+      "inode": 28024586,
+      "mtime_ns": 1791007404477189683,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-adapter-fit-map-retry-v1/attempt-v1/run-v1/training/adapter-seeded-untrained.pt"
+    }
+  ],
+  "historical_files_hashed": 0,
+  "schema": "qwen-granite-cache-supervision-evaluation-checkpoint-stat-anchors/v1",
+  "training_physical_closure_sha256": "d213cb70e7e1fd443abcbcf1d6677796f32c83fcfb094482f17f067183c8cce8"
+}

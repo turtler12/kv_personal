@@ -1,0 +1,14 @@
+{
+  "checkpoint_sha256": {
+    "step-00000.pt": "3bdd0fd9b4381efb5ab9cbdd817f50f8c0861daac0490037bb16cf79c60f3fc1",
+    "step-00128.pt": "74356d16e47fb15ce4de50dde2dfbfd52e8ee747a16967b1a9f7e662475ba266",
+    "step-00256.pt": "432889c2903dbfa42cac8fffe8286d3e2e0602c282142ede3f54867219d985b9",
+    "step-00384.pt": "ee1b9ad4277aa636eb90fcdab0175531808859583cdb3016116a75896abb039a",
+    "step-00512.pt": "2a56276243304a757e024b9cf711f36227776c84bcab05b24f3075b9b61f29f9"
+  },
+  "development_or_final_evaluated": false,
+  "ridge_fit_sha256": "2387d7e30fe73bcd98ec1b176d0ffb74dd7a83cf7fac4ed315383164c644ba24",
+  "smoke_done_sha256": "916435769c822f9ede3aa70a266880fbfa024a1f9d0ad2abaf424dd3d868a9b1",
+  "time": 1791091359.7800517,
+  "training_policy_sha256": "415004370d94c302cb4268a3897c94db373e6599a5f9bf8401d3713fd8f48df3"
+}

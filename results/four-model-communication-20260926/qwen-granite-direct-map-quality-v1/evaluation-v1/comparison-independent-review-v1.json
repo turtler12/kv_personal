@@ -1,0 +1,45 @@
+{
+  "absolute_references_passed": false,
+  "approved": true,
+  "classification": "DIRECT_MAP_NOT_SUPPORTED",
+  "comparator": {
+    "bytes": 4025,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/compare_direct_map.py",
+    "sha256": "e7512afc8045e6ed778b5a8f3a55451af647f0cbcef23f5f31b652512bd90544"
+  },
+  "comparison": {
+    "bytes": 22816,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/comparison-v1.json",
+    "sha256": "84e3097f87afee12425726c0d0d367fb4b81697bcacd0ddb626211cebd5baa4e"
+  },
+  "dev_data": {
+    "bytes": 600244,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/upload-v1/data.json",
+    "sha256": "27e09c16c59ebe45b5c342fe08df9ee90cbbfc8a40dfde15a815f2bc818e7012"
+  },
+  "direct_cases_beating_all_controls": 0,
+  "direct_paired_kl_wins": 0,
+  "evaluation_acceptance": {
+    "bytes": 3529,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/evaluation-independent-acceptance-v1.json",
+    "sha256": "cf15aafed5e8600c45c33c490f2cfcbe51ab87517590956d9b16f19f763c83c4"
+  },
+  "evaluation_rows": 128,
+  "exact_recomputation_matched": true,
+  "native_parity_passes": 128,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "recorded_utc": "2026-10-06T03:37:16.350993+00:00",
+  "relative_gates_passed": false,
+  "reviewed_by": "/root/local_probe_review",
+  "route_qualified": false,
+  "schema": "qwen-granite-direct-map-quality-comparison-independent-review/v1",
+  "scope": "Valid negative result for the fixed map-only warm-start contrast. No global map, cold-start, mechanism, speedup, or route-qualification conclusion.",
+  "train_data": {
+    "bytes": 9169267,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/training-v1/upload-v1/data.json",
+    "sha256": "9860b6072800e92749486fbeffe310ac86405844724991e60cee229eed7ea1db"
+  },
+  "winner_selected": false
+}

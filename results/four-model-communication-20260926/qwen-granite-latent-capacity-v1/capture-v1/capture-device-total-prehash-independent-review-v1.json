@@ -1,0 +1,66 @@
+{
+  "amendment": {
+    "bytes": 3233,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/capture-v1/DEVICE-TOTAL-CONTRACT-AMENDMENT.md",
+    "sha256": "29ff3031a29d0afcf09e9732eb889aed7dbad51cbd1101d374e1031b576cccc7"
+  },
+  "approved": true,
+  "collector": {
+    "bytes": 76848,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/capture-v1/collect_capture_device_total_contract.py",
+    "sha256": "ca1508696b0a5fc01701512933f643881ba7ee2c8f28e698bcac99403cab48ad"
+  },
+  "failure": {
+    "bytes": 533,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/capture-v1/capture-collector-error-v1.json",
+    "sha256": "527e65dc5ff925e17dcec2349b38cf30343e88a0adbf3d63676692fd75726f89"
+  },
+  "original_collector": {
+    "bytes": 66607,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/capture-v1/collect_capture.py",
+    "sha256": "7dd42778ae1a5a0e8eddd577bc7b0fb68305b36917a436bf8fd2b25f6aff161e"
+  },
+  "original_test": {
+    "bytes": 46857,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/capture-v1/test_collect_capture.py",
+    "sha256": "b1f83ce5c546b3878d671dbca9617d29ebb201ccef0389a2a2023770de9f8475"
+  },
+  "path_contract_collector": {
+    "bytes": 66651,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/capture-v1/collect_capture_path_contract.py",
+    "sha256": "fcb8cacbe047d3f73ba550f597998b48d8525e25f45ab265788a69dd3b8fa600"
+  },
+  "path_contract_test": {
+    "bytes": 48067,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/capture-v1/test_collect_capture_path_contract.py",
+    "sha256": "ee19adfe739a16e1503b716fc452e497d6651ad0e93556c1a02747551691a268"
+  },
+  "prehash_claim": {
+    "bytes": 213,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/capture-v1/capture-device-total-prehash-once.claim",
+    "sha256": "cf281b48647d653dd98aa3fd89fbe4efbb43b3ff30347e13fd3b79171a9347fc"
+  },
+  "prehash_receipt": {
+    "bytes": 7840,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/capture-v1/capture-device-total-prehash-receipt-v1.json",
+    "sha256": "98f8cef6f2cb8d4ef54f6e21f7a98f34e0fb2d485812ec9fa46f1d824037aeef"
+  },
+  "prehash_response": {
+    "bytes": 7151,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/capture-v1/capture-device-total-prehash-response-v1.json",
+    "sha256": "33270fbc6a07a3fa1be5075290536dcaf1cf65dfea1b1514292acfa5e3ae0b4e"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reviewed_by": "independent_local_probe_review",
+  "route_qualified": false,
+  "schema": "qwen-granite-latent-capacity-source-capture-prehash-independent-review/v1",
+  "test": {
+    "bytes": 58517,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/capture-v1/test_collect_capture_device_total_contract.py",
+    "sha256": "fc1d7681b18d7ce0e1c2cdf65884e805a330450cd6039683a9099cbf90cde055"
+  },
+  "verdict": "APPROVE_METADATA_ONLY_PREHASH_FOR_SINGLE_PHYSICAL_VERIFICATION",
+  "winner_selected": false
+}

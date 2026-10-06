@@ -1,0 +1,12 @@
+{
+  "files": {
+    "evaluate_attention_response_v1.py": "e693e41a2c67ee932f6edba345550167dd531fadb3f54497bb3134315078f4af",
+    "supervise_attention_response_evaluation_v1.py": "6c051ad163cee1b1ce441e42b20d365fe8de1094db970700a84172d5535239f2"
+  },
+  "frozen_datasets_transferred": false,
+  "private_tensors_transferred": false,
+  "source": "/home/ubuntu/cross-family-scale72-20261003/attention-response-evaluation-src-v1",
+  "source_manifest_sha256": "c578e0bce786551ffcbbda65a7367c4802402b8345806a10dd9cbf4ac6d6137f",
+  "status": "deployed",
+  "time": 1791228153.7358458
+}

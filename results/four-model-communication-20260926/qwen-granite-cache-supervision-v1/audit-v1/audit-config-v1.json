@@ -1,0 +1,61 @@
+{
+  "schema": "qwen-granite-cache-supervision-availability-audit-config/v1",
+  "proposal": {
+    "bytes": 13142,
+    "path": "../PROPOSAL.md",
+    "sha256": "95ed51b56cd9c33267a1c9fbfefff1e268e9fe35cea6f48739d20192944e5093"
+  },
+  "proposal_review": {
+    "bytes": 1648,
+    "path": "../proposal-independent-review-v1.json",
+    "sha256": "f7cf1dc264afa8a4ba966effbd11a463d98cc8199e03135238dad4ac8dd629ec"
+  },
+  "accepted_inventory": {
+    "bytes": 33482703,
+    "path": "../../olmo-granite-primary-capacity-v1/availability-dependency-recovery-v2/availability-audit-v1.json",
+    "sha256": "22751c36a9d40df4b69b1dc94170277e71b7e3c75c95148ae4cac972071d4207"
+  },
+  "accepted_inventory_acceptance": {
+    "bytes": 6782,
+    "path": "../../olmo-granite-primary-capacity-v1/availability-dependency-recovery-v2/availability-audit-independent-acceptance-v1.json",
+    "sha256": "b30a934eaedd71044371a631073fa5f4f7c38b49fc832ff097e77c8a9fa1a986"
+  },
+  "reviewed_identity_auditor": {
+    "bytes": 34968,
+    "path": "../../qwen-granite-latent-capacity-v1/availability-identity-contract-v1/prepare_availability.py",
+    "sha256": "dc07c388055ce3462a20ccc9f3d486147ca16397239b5219a478b69983754d3c"
+  },
+  "reviewed_inventory_validator": {
+    "bytes": 25330,
+    "path": "../../olmo-granite-primary-capacity-v1/availability-audit-v1/prepare_availability.py",
+    "sha256": "a63d6a68c185eb4506696a9a071857574da60d4172fa4e59d87b87fc953be666"
+  },
+  "exact_count_compatibility": {
+    "bytes": 9265,
+    "path": "../../qwen-granite-latent-capacity-v1/cohort-count-contract-v1/freeze_cohort_count_contract.py",
+    "sha256": "c569cdbae71458917c6461e31721fe74b940f9162a918709a7d46ad6dd7d5d2d"
+  },
+  "runtime_dependency_manifest": {
+    "bytes": 2317927,
+    "path": "../../olmo-granite-cache-supervision-v1/data-v1/fresh-dev-cases-v1.json",
+    "sha256": "9fc8c6912cf8edf1d826ed16b8139f58198237a5c349feeeacd967677f2f122d"
+  },
+  "runtime_dependency_manifest_acceptance": {
+    "bytes": 723,
+    "path": "../../olmo-granite-cache-supervision-v1/data-v1/fresh-dev-independent-acceptance-v1.json",
+    "sha256": "23cacc18222bb5d7cab2c0d07f610b7726c20e2952192ce284cd9b2d77f1b7d9"
+  },
+  "required_cases": 64,
+  "required_per_bucket": 32,
+  "required_per_bucket_quartile": 8,
+  "selection_performed": false,
+  "tensor_values_read": false,
+  "model_forward_performed": false,
+  "gpu_used": false,
+  "network_used": false,
+  "quality_certified": false,
+  "qualification_allowed": false,
+  "route_qualified": false,
+  "promotion_allowed": false,
+  "winner_selected": false
+}

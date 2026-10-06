@@ -1,0 +1,27 @@
+Traceback (most recent call last):
+  File "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/cohort-v1/freeze_cohort.py", line 768, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/cohort-v1/freeze_cohort.py", line 763, in main
+    run(output=args.output, failure=args.failure_output)
+  File "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/cohort-v1/freeze_cohort.py", line 734, in run
+    validated = validate_prerequisites()
+                ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/cohort-v1/freeze_cohort.py", line 488, in validate_prerequisites
+    else auditor.exposure_inventory()
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/availability-identity-contract-v1/prepare_availability.py", line 464, in exposure_inventory
+    found_articles, found_cases, audit_only = identities_from_raw(path, raw)
+                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/availability-identity-contract-v1/prepare_availability.py", line 429, in identities_from_raw
+    return REVIEWED.identities_from_raw(path, raw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/prepare_availability_count_contract.py", line 245, in identities_from_raw
+    found_articles, found_cases = identities(value)
+                                  ^^^^^^^^^^^^^^^^^
+  File "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/prepare_availability_count_contract.py", line 226, in identities
+    return _identities(value, None)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/prepare_availability_count_contract.py", line 210, in _identities
+    raise BASE.AuditError("ambiguous case identity list: " + key)
+matched_fresh_count_contract_base.AuditError: ambiguous case identity list: unique_underlying_case_ids

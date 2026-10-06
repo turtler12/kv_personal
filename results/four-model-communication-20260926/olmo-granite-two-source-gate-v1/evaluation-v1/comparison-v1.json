@@ -1,0 +1,147 @@
+{
+  "absolute_evidence_conjunction_passed": false,
+  "absolute_targets": {
+    "maximum_mean_mapped_native_kl": 0.02,
+    "maximum_mean_mapped_nll_delta": 0.02
+  },
+  "all_relative_gates_passed": false,
+  "baseline": "contemporaneous_primary_pure_kl",
+  "buckets": {
+    "approximately-256": {
+      "absolute_targets": {
+        "mean_mapped_native_kl": false,
+        "mean_mapped_nll_delta": false
+      },
+      "absolute_targets_passed": false,
+      "candidates": {
+        "contemporaneous_primary_pure_kl": {
+          "mean_mapped_native_kl": 0.5930379778146744,
+          "mean_mapped_nll_delta": 0.20462393574416637,
+          "native_parity_passes": 32
+        },
+        "two_source_scalar_gate_pure_kl": {
+          "mean_mapped_native_kl": 0.7689213249832392,
+          "mean_mapped_nll_delta": 0.37189491279423237,
+          "native_parity_passes": 32
+        }
+      },
+      "cases_beating_all_controls": 32,
+      "large_nll_degradations": 22,
+      "mean_nll_gain": -0.167270977050066,
+      "paired_nll_wins": 2,
+      "relative_gates": {
+        "beats_all_source_controls": true,
+        "large_nll_degradations": false,
+        "mean_kl_preservation": false,
+        "native_parity": true,
+        "paired_nll_wins": false,
+        "relative_mean_nll_gain": false,
+        "treatment_mean_mapped_nll_delta": false
+      },
+      "relative_gates_passed": false,
+      "relative_mean_nll_gain_denominator": 0.20462393574416637
+    },
+    "approximately-512": {
+      "absolute_targets": {
+        "mean_mapped_native_kl": false,
+        "mean_mapped_nll_delta": false
+      },
+      "absolute_targets_passed": false,
+      "candidates": {
+        "contemporaneous_primary_pure_kl": {
+          "mean_mapped_native_kl": 0.7061234591528773,
+          "mean_mapped_nll_delta": 0.31617994233965874,
+          "native_parity_passes": 32
+        },
+        "two_source_scalar_gate_pure_kl": {
+          "mean_mapped_native_kl": 0.9339266773313284,
+          "mean_mapped_nll_delta": 0.513317558914423,
+          "native_parity_passes": 32
+        }
+      },
+      "cases_beating_all_controls": 32,
+      "large_nll_degradations": 21,
+      "mean_nll_gain": -0.19713761657476425,
+      "paired_nll_wins": 3,
+      "relative_gates": {
+        "beats_all_source_controls": true,
+        "large_nll_degradations": false,
+        "mean_kl_preservation": false,
+        "native_parity": true,
+        "paired_nll_wins": false,
+        "relative_mean_nll_gain": false,
+        "treatment_mean_mapped_nll_delta": false
+      },
+      "relative_gates_passed": false,
+      "relative_mean_nll_gain_denominator": 0.31617994233965874
+    }
+  },
+  "candidate": "two_source_scalar_gate_pure_kl",
+  "cases": 64,
+  "causal_mediation_claim_allowed": false,
+  "classification": "TWO_SOURCE_GATE_INTERVENTION_NOT_SUPPORTED",
+  "execution_evidence_valid": true,
+  "input_bindings": {
+    "acceptance": {
+      "bytes": 1004,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/evaluation-v1/evaluation-independent-acceptance-v1.json",
+      "sha256": "0c128e03e8db353aa1119cf5bfa66662eec168004887ec8b8a9faed793ac590d"
+    },
+    "cohort": {
+      "bytes": 2373945,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/evaluation-v1/upload-v1/fresh-dev-cases-v1.json",
+      "sha256": "4b9b20161691856cf2d738ff3df2d5cdd37e80d89be8f93b77e1d62bccfcbd5d"
+    },
+    "comparator": {
+      "bytes": 13112,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/evaluation-v1/compare_two_source_gate.py",
+      "sha256": "08219ee6d2c24a4875b34b0b3ec03bdd92339af0d2c500b469e221b63d6fc731"
+    },
+    "config": {
+      "bytes": 12708,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/evaluation-v1/protocol-h100-v1.json",
+      "sha256": "fe44602aa8bf24e75c2cb6981a4ab5e0391d6133e5491183d9c255d33dd16dce"
+    },
+    "measurements": {
+      "contemporaneous_primary_pure_kl": {
+        "bytes": 819640,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/evaluation-v1/retrieved-evaluation-v1/run-v1/evaluation/contemporaneous_primary_pure_kl-measurements.jsonl",
+        "sha256": "cd3f78041ca5f9d31e44511878d4d6aa0e1472ef1f60c989395ea2b5e1d65e26"
+      },
+      "two_source_scalar_gate_pure_kl": {
+        "bytes": 820670,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/evaluation-v1/retrieved-evaluation-v1/run-v1/evaluation/two_source_scalar_gate_pure_kl-measurements.jsonl",
+        "sha256": "96d80e45ebdea3e9698d8294d299025f657b38c5e104242b2a2ced97a1245a97"
+      }
+    },
+    "physical_closure": {
+      "bytes": 62335,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/evaluation-v1/evaluation-physical-closure-v1.json",
+      "sha256": "4551bd74e4f5d543181a2ecb9ca5ddc31fb6f145a65b65122a5b8097f006b17c"
+    },
+    "result": {
+      "bytes": 12635,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/evaluation-v1/retrieved-evaluation-v1/run-v1/result.json",
+      "sha256": "2cde192c87adb682712603163bb6298b751a42aa286276c5242995d2df8cdd66"
+    }
+  },
+  "plan_sha256": "658ac801300392103fcc6450eb878397c0bf692919ff73f557957867e8613368",
+  "promotion_allowed": false,
+  "prospective_inputs_sha256": "04903ac0fecb4d0c79d4310a8768465e662bdf6784c52e596f2e2c1b1162b8c1",
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "relative_gates": {
+    "large_nll_degradation_threshold": 0.1,
+    "maximum_large_nll_degradations": 3,
+    "maximum_treatment_mean_mapped_nll_delta": 0.1,
+    "maximum_treatment_to_reference_mean_kl_ratio": 1.05,
+    "minimum_cases_beating_all_controls": 31,
+    "minimum_paired_nll_wins": 24,
+    "minimum_relative_mean_nll_gain": 0.2,
+    "required_native_parity_passes": 32
+  },
+  "route_qualified": false,
+  "schema": "olmo-granite-two-source-gate-comparison/v1",
+  "sequential_arm_order_confounding_retained": true,
+  "winner_selected": false
+}

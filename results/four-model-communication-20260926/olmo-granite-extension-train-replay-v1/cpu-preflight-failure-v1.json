@@ -1,0 +1,8 @@
+{
+  "gpu_launched": false,
+  "returncode": 1,
+  "schema": "cpu-preflight-failure/v1",
+  "stderr": "Traceback (most recent call last):\n  File \"/home/ubuntu/model-mesh-20260926/olmo-granite-extension-train-replay-v1/code-v1/replay_phase.py\", line 727, in <module>\n    main()\n  File \"/home/ubuntu/model-mesh-20260926/olmo-granite-extension-train-replay-v1/code-v1/replay_phase.py\", line 684, in main\n    print(json.dumps(validate_only(a.config, a.config_sha256), sort_keys=True))\n  File \"/home/ubuntu/model-mesh-20260926/olmo-granite-extension-train-replay-v1/code-v1/replay_phase.py\", line 657, in validate_only\n    load(\"prior_for_imports\", check(c[\"prior_replay_driver\"])).load_helpers(\n  File \"/home/ubuntu/model-mesh-20260926/olmo-granite-train-replay-v1/code-v1/replay_phase.py\", line 195, in load_helpers\n    paths = {name: check(config[\"helpers\"][name]) for name in HELPER_IMPORT_ORDER}\n  File \"/home/ubuntu/model-mesh-20260926/olmo-granite-train-replay-v1/code-v1/replay_phase.py\", line 195, in <dictcomp>\n    paths = {name: check(config[\"helpers\"][name]) for name in HELPER_IMPORT_ORDER}\nKeyError: 'helpers'\n",
+  "stdout": "",
+  "time": 1791015325.531457
+}

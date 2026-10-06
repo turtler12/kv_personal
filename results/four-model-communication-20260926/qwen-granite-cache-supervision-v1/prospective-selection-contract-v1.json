@@ -1,0 +1,123 @@
+{
+  "schema": "qwen-granite-cache-supervision-prospective-selection-contract/v1",
+  "state": "ALGORITHM_FROZEN_BEFORE_AVAILABILITY_RESULT_READ",
+  "proposal": {
+    "bytes": 13142,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/PROPOSAL.md",
+    "sha256": "95ed51b56cd9c33267a1c9fbfefff1e268e9fe35cea6f48739d20192944e5093"
+  },
+  "proposal_review": {
+    "bytes": 1648,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/proposal-independent-review-v1.json",
+    "sha256": "f7cf1dc264afa8a4ba966effbd11a463d98cc8199e03135238dad4ac8dd629ec"
+  },
+  "accepted_selector_kernel": {
+    "schema": "qwen-granite-latent-capacity-selected-cohort/v1",
+    "source": {
+      "bytes": 9172,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/cohort-v1/select_frozen_cohort.py",
+      "sha256": "be3f54a9f255ca6889630f4133e248ff423493e190d46c64dd2f618926b8d5df"
+    },
+    "tests": {
+      "bytes": 10023,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/cohort-v1/test_select_frozen_cohort.py",
+      "sha256": "64688cc314061bb76cc21b09ed5de57e7d51615acca24230d6582fee4aa1dd09"
+    },
+    "independent_review": {
+      "bytes": 977,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/cohort-v1/selector-code-review-v1.json",
+      "sha256": "f62975c35188f4bb4d05b7cdaa7f769ec95531e940a73c610dc16c7184036c77"
+    },
+    "review_verdict": "APPROVE_OUTCOME_BLIND_DEV64_SELECTOR"
+  },
+  "selection_seed": 2026100308,
+  "runtime_seed": 2026100222,
+  "seed_rationale": "Reuse the already reviewed GH outcome-blind DEV selector seed and kernel unchanged. The seed is frozen before this study's availability result is read and is not chosen from any candidate identity, count, model output, or prior DEV outcome.",
+  "input_contract": {
+    "accepted_audit_required": true,
+    "split": "dev",
+    "study_split": "candidate_validation",
+    "neutral_inventory_required": true,
+    "current_exposed_cases_required": true,
+    "current_exposed_articles_required": true,
+    "outcome_fields_forbidden": true,
+    "tensor_fields_forbidden": true,
+    "audit_result_read_before_this_contract": false
+  },
+  "matching_contract": {
+    "buckets_in_order": [
+      "approximately-256",
+      "approximately-512"
+    ],
+    "quartile_strata_in_order": [
+      "q1",
+      "q2",
+      "q3",
+      "q4"
+    ],
+    "slots_per_bucket_quartile": 8,
+    "slots_total": 64,
+    "slot_order": "bucket_then_quartile_then_slot_0_through_7",
+    "candidate_order": "ascending_sha256('2026100308:dev:' + case_id)_then_case_id",
+    "assignment": "deterministic_augmenting_path_global_article_matching",
+    "case_ids_globally_unique": true,
+    "article_ids_globally_unique": true,
+    "case_article_corpus_identity_coherence_required": true,
+    "greedy_first_fallback": false,
+    "alternate_matching_fallback": false
+  },
+  "final_order_contract": {
+    "group_order": "fixed_bucket_then_quartile",
+    "within_group_order": "ascending_sha256('2026100308:dev:' + case_id)_then_case_id",
+    "validation_order_digest_required": true
+  },
+  "wrong_source_contract": {
+    "scope": "within_same_prefix_bucket",
+    "method": "cyclic_next_in_final_frozen_bucket_order",
+    "different_case_required": true,
+    "different_article_required": true,
+    "recipient_geometry_resampling": "unchanged_accepted_qwen_granite_rule",
+    "donor_evidence_required_per_case": true
+  },
+  "output_contract": {
+    "future_schema": "qwen-granite-cache-supervision-selected-cohort/v1",
+    "validation_cases": 64,
+    "validation_cases_per_bucket": 32,
+    "validation_cases_per_bucket_quartile": 8,
+    "validation_ids_required": true,
+    "validation_order_sha256_required": true,
+    "wrong_source_ids_required": true,
+    "wrong_source_evidence_required": true,
+    "train_cases": 0
+  },
+  "stop_contract": {
+    "insufficient_any_slot": "STOP",
+    "changed_accepted_audit": "STOP",
+    "changed_current_exposure_union": "STOP",
+    "duplicate_or_incoherent_identity": "STOP",
+    "outcome_or_tensor_field_present": "STOP",
+    "fallback_allowed": false,
+    "resized_cohort_allowed": false,
+    "merged_strata_allowed": false,
+    "replacement_corpus_allowed": false,
+    "outcome_conditioned_retry_allowed": false
+  },
+  "phase_order": {
+    "algorithm_contract_frozen_now": true,
+    "availability_audit_result_read": false,
+    "selector_implementation_allowed_only_after_accepted_sufficient_audit": true,
+    "selector_code_review_required_before_execution": true,
+    "actual_selection_allowed": false
+  },
+  "data_selected": false,
+  "selection_performed": false,
+  "tensor_values_read": false,
+  "model_forward_performed": false,
+  "gpu_used": false,
+  "network_used": false,
+  "quality_certified": false,
+  "qualification_allowed": false,
+  "route_qualified": false,
+  "promotion_allowed": false,
+  "winner_selected": false
+}

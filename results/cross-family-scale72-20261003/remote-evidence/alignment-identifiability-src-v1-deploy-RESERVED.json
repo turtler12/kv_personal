@@ -1,0 +1,9 @@
+{
+  "lock_inode": 26062851,
+  "phase": "deploy",
+  "record_order_cpu_done_sha256": "314a69f6c539c87ba7ef17343570b2448fbab95727c6d69d7c8f7ffd06aeb676",
+  "record_order_strict_audit_sha256": "1ef88650fffb6849da27e15b02c78a8de4386e4be36278ada97f6cb1035e3f88",
+  "record_order_supervisor_sha256": "53e86dfddb750858e64b082d52e0e0d5ee37a729d67442553fb3630aa3e54cf5",
+  "source_manifest_sha256": "6d927b86f7e86afdd12080d6f6bec604e965cb49fa878b6694fe0848f419aeac",
+  "started": 1791244545.3700807
+}

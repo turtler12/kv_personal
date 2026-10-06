@@ -1,0 +1,97 @@
+{
+  "contains_tensors": false,
+  "files": {
+    "PLAN.md": {
+      "bytes": 16546,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-receipt-contract-v1/code-v1/PLAN.md",
+      "sha256": "658ac801300392103fcc6450eb878397c0bf692919ff73f557957867e8613368"
+    },
+    "build_bundle.py": {
+      "bytes": 14933,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-receipt-contract-v1/code-v1/build_bundle.py",
+      "sha256": "b751b16377038169500d0cad377cca251aeb7eb5c4c621e6b163b61851e442bf"
+    },
+    "calibration-result.json": {
+      "bytes": 5715500,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-receipt-contract-v1/code-v1/calibration-result.json",
+      "sha256": "a0b0a81325e14aaa76288fa7966cce82115de761fd1d96020b5130b7d339ca0e"
+    },
+    "code-review-v1.json": {
+      "bytes": 4134,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-receipt-contract-v1/code-v1/code-review-v1.json",
+      "sha256": "70947d3f7d7b55088a0ceb70ecca18e7fc25390221f68b4ad3713a5a952927b4"
+    },
+    "collect_feasibility.py": {
+      "bytes": 45635,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-receipt-contract-v1/code-v1/collect_feasibility.py",
+      "sha256": "7374ca1f814ca301bf8f1fc2b2183529825ecc786894bf9b3caa821411fbe246"
+    },
+    "feasibility-resource-amendment-review-v1.json": {
+      "bytes": 1544,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-receipt-contract-v1/code-v1/feasibility-resource-amendment-review-v1.json",
+      "sha256": "af1894836582177c5cc9a750f85bfcbae4e29e5147e64f3fd6c818184cfe0d38"
+    },
+    "feasibility-resource-amendment-v1.json": {
+      "bytes": 6077,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-receipt-contract-v1/code-v1/feasibility-resource-amendment-v1.json",
+      "sha256": "9e2d7f0e0cfa836ce85cb71a1942be2e45ca924dc4d19bc841008a5fdca63b13"
+    },
+    "feasibility_phase.py": {
+      "bytes": 71464,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-receipt-contract-v1/code-v1/feasibility_phase.py",
+      "sha256": "c93ef0a7108ef8472c5f13eadc454a30e0a32186ead387aaf9c17bad49c20f4d"
+    },
+    "fresh-dev-cases-v1.json": {
+      "bytes": 2373945,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-receipt-contract-v1/code-v1/fresh-dev-cases-v1.json",
+      "sha256": "4b9b20161691856cf2d738ff3df2d5cdd37e80d89be8f93b77e1d62bccfcbd5d"
+    },
+    "fresh-dev-independent-acceptance-v1.json": {
+      "bytes": 719,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-receipt-contract-v1/code-v1/fresh-dev-independent-acceptance-v1.json",
+      "sha256": "bd76599870bccc1c7b3573723e71c36850b215200f323f13225090924a790b60"
+    },
+    "launch_feasibility.py": {
+      "bytes": 14330,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-receipt-contract-v1/code-v1/launch_feasibility.py",
+      "sha256": "167c856ae65ab17f7ec656087755223c2a743488630fab643d7411ede6ef9375"
+    },
+    "operate.py": {
+      "bytes": 8513,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-receipt-contract-v1/code-v1/operate.py",
+      "sha256": "f0338c25af2ca14dcf48bb07625df7ccbdad7592ab4503921b4be3046d6b9593"
+    },
+    "predecessor-config.json": {
+      "bytes": 11898,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-receipt-contract-v1/code-v1/predecessor-config.json",
+      "sha256": "2e08b038bb1a3268f6cf389fe749fea09ba17ef6df6a60aac483a425fce24a3d"
+    },
+    "previous-failure-evidence-v1.json": {
+      "bytes": 15046,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-receipt-contract-v1/code-v1/previous-failure-evidence-v1.json",
+      "sha256": "2ba6f508270cad3d90978c9e16c33a8a4b54f5fc07ba9bf824117f5583199c85"
+    },
+    "prospective-inputs-v1.json": {
+      "bytes": 33080,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-receipt-contract-v1/code-v1/prospective-inputs-v1.json",
+      "sha256": "04903ac0fecb4d0c79d4310a8768465e662bdf6784c52e596f2e2c1b1162b8c1"
+    },
+    "prospective-plan-review-v1.json": {
+      "bytes": 1375,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-receipt-contract-v1/code-v1/prospective-plan-review-v1.json",
+      "sha256": "53b8c762eed7ea4f523d30b1916ead1289d3acb2a29e5e69c8c156a77d478de0"
+    },
+    "protocol-h100-v1.json": {
+      "bytes": 14728,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-receipt-contract-v1/code-v1/protocol-h100-v1.json",
+      "sha256": "0d43a74f31b86eeb3205cff0a521feb765d862764c618a24dbf1804c836d2af4"
+    },
+    "retry-amendment-v1.json": {
+      "bytes": 6693,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-receipt-contract-v1/code-v1/retry-amendment-v1.json",
+      "sha256": "71b106822fc8b3df27ba9245f18589ff7f50c26a02fba455d49dcf25f8356abf"
+    }
+  },
+  "remote_directory": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-receipt-contract-v1/code-v1",
+  "schema": "selected-layer-upload/v1"
+}

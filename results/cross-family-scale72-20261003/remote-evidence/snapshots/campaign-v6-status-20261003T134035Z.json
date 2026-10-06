@@ -1,0 +1,159 @@
+{
+  "observed_at": 1791034834.5945325,
+  "campaign-v6-supervisor.json": {
+    "admission": {
+      "disk_free_bytes": 26868100227072,
+      "gpu_processes": "",
+      "gpus": [
+        [
+          "0",
+          "GPU-f8302f61-3a57-df07-2e7b-f7b6b28a89d7",
+          "81080"
+        ],
+        [
+          "1",
+          "GPU-01546b89-6962-883d-f7ba-1f9cf415857f",
+          "81080"
+        ],
+        [
+          "2",
+          "GPU-b4b39a16-29bd-a4b2-319f-2972dbf09d01",
+          "81080"
+        ],
+        [
+          "3",
+          "GPU-6256d5d8-157e-8e41-85e2-8b2ff6dcd06b",
+          "81080"
+        ],
+        [
+          "4",
+          "GPU-ea009b3e-2d3e-9919-80ab-32f9d9c9643f",
+          "81080"
+        ],
+        [
+          "5",
+          "GPU-1eb2f5ea-1cb6-f9c0-dd7e-623b52618563",
+          "81080"
+        ],
+        [
+          "6",
+          "GPU-780a85bb-fa82-8b95-d13c-f974ec48477b",
+          "81080"
+        ],
+        [
+          "7",
+          "GPU-1376d956-093f-18f2-7bed-cdb5f616ad61",
+          "81080"
+        ]
+      ],
+      "host_memory_available_bytes": 1871279120384
+    },
+    "campaign": "campaign-v6",
+    "command": [
+      "/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python",
+      "-u",
+      "-m",
+      "router.research.real_kv_transfer.cross_family_scale72",
+      "--source",
+      "/home/ubuntu/cross-family-scale72-20261003/models/models--NousResearch--Meta-Llama-3.1-8B-Instruct/snapshots/d10aef7999a2b5ba950ab3974312feeedbfe0b77",
+      "--target",
+      "/home/ubuntu/cross-family-scale72-20261003/models/models--Qwen--Qwen2.5-72B-Instruct/snapshots/1793d8dc84ca3da170f80213bdb82b082f9a65c0",
+      "--output",
+      "/home/ubuntu/cross-family-scale72-20261003/campaign-v6",
+      "--excluded-identities",
+      "/home/ubuntu/cross-family-scale72-20261003/src-v5/historical-excluded-identities.json",
+      "--train-count",
+      "128",
+      "--paired-counterfactual-training",
+      "--ridge-accumulation",
+      "fp64",
+      "--stage",
+      "development"
+    ],
+    "completed": [
+      {
+        "execution": "new",
+        "exit_code": 0,
+        "finished": 1791031461.8343716,
+        "stage": "smoke",
+        "worker_pid": 2308140
+      },
+      {
+        "execution": "new",
+        "exit_code": 0,
+        "finished": 1791034490.8866065,
+        "stage": "train",
+        "worker_pid": 2308300
+      }
+    ],
+    "iteration_sha256": "316b65afa2f5d0a1a1f5f533818f601c8c7c7c75574001a49c77d6aa2942b1aa",
+    "pid": 2308134,
+    "prepare_audit_sha256": "2a838399fc3d248be55dfd2e83b7d7fc630d4e828a05da3e3d9b46edc10ea69b",
+    "ridge_diagnostic_done_sha256": "b9929ff59ad4591f18ce85d3cfe0086cc40daa98fc30494e46d57c78fb6b1341",
+    "ridge_diagnostic_exit_sha256": "d8e4f7fb859085fae952927f2bd91fe268767ea14c1dabb1fc6f7dec0d587aa6",
+    "ridge_diagnostic_independent_audit_sha256": "1d9e237d279854936b15bf4d3fe4f4631c5cfd79dc026ab3ebaa2b7d2a189f21",
+    "ridge_diagnostic_result_sha256": "39bb14e56aa7f8a2e3d985fa51d53bbaa7a6baba615c117aafdac64726ee752a",
+    "ridge_diagnostic_supervisor_sha256": "b76b7c5f1408e370deb91b312093e443c347eabed9dea1e0b4df3c2c9f0b3101",
+    "source_manifest_sha256": "4a67964fbf616542deff3d4a41a387240368ba03df3cd776cba03dba76c93da5",
+    "source_version": "src-v5",
+    "stage": "development",
+    "status": "running",
+    "time": 1791034490.8897042,
+    "worker_pid": 2312908
+  },
+  "campaign-v6/progress.json": {
+    "case_id": "train-202620030-0008-t256",
+    "ce": 1.2196357701554916e-05,
+    "gradient_norm": 0.0010495863389223814,
+    "loss": 0.005182815659199491,
+    "mse": 0.10341238602995872,
+    "questions": 16,
+    "stage": "training",
+    "step": 512,
+    "supervised_tokens": 32,
+    "time": 1791034467.040021,
+    "total": 512
+  },
+  "campaign-v6-train-exit.json": {
+    "execution": "new",
+    "exit_code": 0,
+    "finished": 1791034490.8866065,
+    "stage": "train",
+    "worker_pid": 2308300
+  },
+  "campaign-v6/train/DONE.json": {
+    "checkpoint_sha256": {
+      "step-00000.pt": "17396b3f33b9c5507654edc14d47d790280421dd1a1f3596fc3c3c5f06a4b97e",
+      "step-00128.pt": "b08f691a7b1042f0b453d78957aba552ed3350e33e0096772f51ffc083b2d232",
+      "step-00256.pt": "f267f32f9fb7cf25cb35ee9292d85b8bf8f56a9a7a31d6adb402f06f513f3245",
+      "step-00384.pt": "7ebcaab363ef0011c232d3dff411589c22ef2a92a4856ae6ba336eb54e0ab15b",
+      "step-00512.pt": "49060b844583b704b313a913c136ede39b021fbc2ce57a4488e5ba013f5f47d2"
+    },
+    "development_or_final_evaluated": false,
+    "ridge_fit_sha256": "b1f87f2cac506614166173a7be79180fcd74c5567423b082e06c12f6e02c1a19",
+    "smoke_done_sha256": "b0a1ac8ec1eeeab81e147c8b7f2bec443a5e5b6764898524b819176f61d3b112",
+    "time": 1791034471.2635758
+  },
+  "campaign-v6-train.log": {
+    "bytes": 334933,
+    "tail": "-05, \"gradient_norm\": 0.0480831041932106, \"loss\": 0.004313232975312076, \"mse\": 0.08500371873378754, \"questions\": 16, \"stage\": \"training\", \"step\": 505, \"supervised_tokens\": 32, \"time\": 1791034441.1396883, \"total\": 512}\n{\"case_id\": \"train-202620030-0016-t1024\", \"ce\": 0.016383381438416222, \"gradient_norm\": 47.47168731689453, \"loss\": 0.02232216789291499, \"mse\": 0.11877572908997536, \"questions\": 16, \"stage\": \"training\", \"step\": 506, \"supervised_tokens\": 32, \"time\": 1791034445.3997731, \"total\": 512}\n{\"case_id\": \"train-202610030-0058-t1024\", \"ce\": 0.2666084894433425, \"gradient_norm\": 47.483699798583984, \"loss\": 0.2727312104299472, \"mse\": 0.12245441973209381, \"questions\": 16, \"stage\": \"training\", \"step\": 507, \"supervised_tokens\": 32, \"time\": 1791034449.6210601, \"total\": 512}\n{\"case_id\": \"train-202610030-0051-t128\", \"ce\": 0.003225670800958369, \"gradient_norm\": 3.575209140777588, \"loss\": 0.0075464237941844205, \"mse\": 0.08641505986452103, \"questions\": 16, \"stage\": \"training\", \"step\": 508, \"supervised_tokens\": 32, \"time\": 1791034452.9648337, \"total\": 512}\n{\"case_id\": \"train-202620030-0013-t512\", \"ce\": 1.9370661519246823e-05, \"gradient_norm\": 0.005162847228348255, \"loss\": 0.0059301505698186934, \"mse\": 0.11821559816598892, \"questions\": 16, \"stage\": \"training\", \"step\": 509, \"supervised_tokens\": 32, \"time\": 1791034456.4596572, \"total\": 512}\n{\"case_id\": \"train-202620030-0008-t1024\", \"ce\": 1.2568871966323059e-05, \"gradient_norm\": 0.0010986943962052464, \"loss\": 0.005775843861988506, \"mse\": 0.11526549980044365, \"questions\": 16, \"stage\": \"training\", \"step\": 510, \"supervised_tokens\": 32, \"time\": 1791034460.531665, \"total\": 512}\n{\"case_id\": \"train-202620030-0039-t256\", \"ce\": 0.025859019660686045, \"gradient_norm\": 19.39607810974121, \"loss\": 0.02939479680482009, \"mse\": 0.07071554288268089, \"questions\": 16, \"stage\": \"training\", \"step\": 511, \"supervised_tokens\": 32, \"time\": 1791034463.8009188, \"total\": 512}\n{\"case_id\": \"train-202620030-0008-t256\", \"ce\": 1.2196357701554916e-05, \"gradient_norm\": 0.0010495863389223814, \"loss\": 0.005182815659199491, \"mse\": 0.10341238602995872, \"questions\": 16, \"stage\": \"training\", \"step\": 512, \"supervised_tokens\": 32, \"time\": 1791034467.040021, \"total\": 512}\n"
+  },
+  "campaign-v6-development.log": {
+    "bytes": 3889,
+    "tail": "[00:05<00:18,  1.48it/s]\nLoading checkpoint shards:  27%|\u2588\u2588\u258b       | 10/37 [00:06<00:18,  1.46it/s]\nLoading checkpoint shards:  30%|\u2588\u2588\u2589       | 11/37 [00:07<00:16,  1.55it/s]\nLoading checkpoint shards:  32%|\u2588\u2588\u2588\u258f      | 12/37 [00:07<00:15,  1.59it/s]\nLoading checkpoint shards:  35%|\u2588\u2588\u2588\u258c      | 13/37 [00:08<00:14,  1.62it/s]\nLoading checkpoint shards:  38%|\u2588\u2588\u2588\u258a      | 14/37 [00:09<00:14,  1.60it/s]\nLoading checkpoint shards:  41%|\u2588\u2588\u2588\u2588      | 15/37 [00:09<00:13,  1.65it/s]\nLoading checkpoint shards:  43%|\u2588\u2588\u2588\u2588\u258e     | 16/37 [00:10<00:12,  1.67it/s]\nLoading checkpoint shards:  46%|\u2588\u2588\u2588\u2588\u258c     | 17/37 [00:10<00:12,  1.64it/s]\nLoading checkpoint shards:  49%|\u2588\u2588\u2588\u2588\u258a     | 18/37 [00:11<00:12,  1.54it/s]\nLoading checkpoint shards:  51%|\u2588\u2588\u2588\u2588\u2588\u258f    | 19/37 [00:12<00:11,  1.55it/s]\nLoading checkpoint shards:  54%|\u2588\u2588\u2588\u2588\u2588\u258d    | 20/37 [00:12<00:10,  1.59it/s]\nLoading checkpoint shards:  57%|\u2588\u2588\u2588\u2588\u2588\u258b    | 21/37 [00:13<00:09,  1.63it/s]\nLoading checkpoint shards:  59%|\u2588\u2588\u2588\u2588\u2588\u2589    | 22/37 [00:14<00:09,  1.55it/s]\nLoading checkpoint shards:  62%|\u2588\u2588\u2588\u2588\u2588\u2588\u258f   | 23/37 [00:14<00:09,  1.55it/s]\nLoading checkpoint shards:  65%|\u2588\u2588\u2588\u2588\u2588\u2588\u258d   | 24/37 [00:15<00:08,  1.61it/s]\nLoading checkpoint shards:  68%|\u2588\u2588\u2588\u2588\u2588\u2588\u258a   | 25/37 [00:15<00:07,  1.59it/s]\nLoading checkpoint shards:  70%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588   | 26/37 [00:16<00:06,  1.63it/s]\nLoading checkpoint shards:  73%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e  | 27/37 [00:17<00:05,  1.69it/s]\nLoading checkpoint shards:  76%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c  | 28/37 [00:17<00:05,  1.71it/s]\nLoading checkpoint shards:  78%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a  | 29/37 [00:18<00:04,  1.72it/s]\nLoading checkpoint shards:  81%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588  | 30/37 [00:19<00:04,  1.55it/s]\nLoading checkpoint shards:  84%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258d | 31/37 [00:19<00:03,  1.54it/s]\nLoading checkpoint shards:  86%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b | 32/37 [00:20<00:03,  1.59it/s]\nLoading checkpoint shards:  89%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589 | 33/37 [00:20<00:02,  1.59it/s]\nLoading checkpoint shards:  92%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258f| 34/37 [00:21<00:01,  1.50it/s]\nLoading checkpoint shards:  95%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258d| 35/37 [00:22<00:01,  1.52it/s]\nLoading checkpoint shards:  97%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 36/37 [00:23<00:00,  1.47it/s]\nLoading checkpoint shards: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 37/37 [00:23<00:00,  1.50it/s]\nLoading checkpoint shards: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 37/37 [00:23<00:00,  1.56it/s]\n"
+  },
+  "campaign-v6-supervisor.log": {
+    "bytes": 0,
+    "tail": ""
+  },
+  "gpus": {
+    "rc": 0,
+    "stdout": "0, GPU-f8302f61-3a57-df07-2e7b-f7b6b28a89d7, 22411 MiB, 58669 MiB, 6 %\n1, GPU-01546b89-6962-883d-f7ba-1f9cf415857f, 48643 MiB, 32437 MiB, 22 %\n2, GPU-b4b39a16-29bd-a4b2-319f-2972dbf09d01, 46261 MiB, 34819 MiB, 34 %\n3, GPU-6256d5d8-157e-8e41-85e2-8b2ff6dcd06b, 46957 MiB, 34123 MiB, 32 %\n4, GPU-ea009b3e-2d3e-9919-80ab-32f9d9c9643f, 0 MiB, 81080 MiB, 0 %\n5, GPU-1eb2f5ea-1cb6-f9c0-dd7e-623b52618563, 0 MiB, 81080 MiB, 0 %\n6, GPU-780a85bb-fa82-8b95-d13c-f974ec48477b, 0 MiB, 81080 MiB, 0 %\n7, GPU-1376d956-093f-18f2-7bed-cdb5f616ad61, 0 MiB, 81080 MiB, 0 %\n",
+    "stderr": ""
+  },
+  "gpu_processes": {
+    "rc": 0,
+    "stdout": "2312908, GPU-f8302f61-3a57-df07-2e7b-f7b6b28a89d7, 22402 MiB, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n2312908, GPU-01546b89-6962-883d-f7ba-1f9cf415857f, 48634 MiB, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n2312908, GPU-b4b39a16-29bd-a4b2-319f-2972dbf09d01, 46252 MiB, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n2312908, GPU-6256d5d8-157e-8e41-85e2-8b2ff6dcd06b, 46948 MiB, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n",
+    "stderr": ""
+  }
+}

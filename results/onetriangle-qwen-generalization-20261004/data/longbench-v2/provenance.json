@@ -1,0 +1,27 @@
+{
+  "schema": "onetriangle.longbench-v2-provenance.v1",
+  "dataset_id": "THUDM/LongBench-v2",
+  "dataset_revision": "2b48e494f2c7a2f0af81aae178e05c7e1dde0fe9",
+  "source_url": "https://huggingface.co/datasets/THUDM/LongBench-v2/resolve/2b48e494f2c7a2f0af81aae178e05c7e1dde0fe9/data.json",
+  "raw": {
+    "path": "results/onetriangle-qwen-generalization-20261004/data/longbench-v2/raw/data-2b48e494.json",
+    "bytes": 465490535,
+    "sha256": "15d61c22d92c96900b3c4948b6aeea218d3214b676a65df48e7b8555604c7fe2"
+  },
+  "rows": 503,
+  "raw_field_contract": [
+    "context",
+    "question",
+    "choice_A",
+    "choice_B",
+    "choice_C",
+    "choice_D",
+    "answer"
+  ],
+  "tokenizer_id": "Qwen/Qwen3-8B",
+  "tokenizer_revision": "b968826d9c46dd6066d109eabc6255188de91218",
+  "tokenizer_class": "Qwen2TokenizerFast",
+  "tokenizer_vocab_sha256": "6e949d8fec10c504f4207a43cdeac7d7961f7fd9894d256f14a8153bb5479b63",
+  "answer_used_for_admission": false,
+  "test_or_model_outcomes_used_for_admission": false
+}

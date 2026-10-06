@@ -1,0 +1,717 @@
+{
+  "adapter_manifest": {
+    "finite": true,
+    "manifest_sha256": "86fe8980ec8e02ddea0d4c8e3dba82e239e2364bbd51dbd5486ea79d2e6aae40",
+    "tensor_count": 13,
+    "tensors": [
+      {
+        "count": 81920,
+        "device": "cuda",
+        "dtype": "torch.float32",
+        "finite": true,
+        "name": "bias",
+        "native_sha256": "fbb0737c4c43e1165f2ba994a035e6df4f5261b110e9a8466c5f09b179a86dff",
+        "shape": [
+          40,
+          1,
+          2048
+        ]
+      },
+      {
+        "count": 20971520,
+        "device": "cuda",
+        "dtype": "torch.float32",
+        "finite": true,
+        "name": "decoder",
+        "native_sha256": "566f417b3b661c66b2f04e93cc1410b91a82b2d1eaf06fa0c7c85bfa73f579c9",
+        "shape": [
+          40,
+          256,
+          2048
+        ]
+      },
+      {
+        "count": 41943040,
+        "device": "cuda",
+        "dtype": "torch.float32",
+        "finite": true,
+        "name": "encoder",
+        "native_sha256": "9e7404140d92f89e45c5091eb5f6c1dc0c39cb5964746b5ec69fa1980cce59c6",
+        "shape": [
+          40,
+          4096,
+          256
+        ]
+      },
+      {
+        "count": 10240,
+        "device": "cuda",
+        "dtype": "torch.float32",
+        "finite": true,
+        "name": "film_scale_bias",
+        "native_sha256": "cedebd92fee8acd4ff5854d5dc5850b237eea362ea257c6720106759e526f635",
+        "shape": [
+          40,
+          1,
+          256
+        ]
+      },
+      {
+        "count": 81920,
+        "device": "cuda",
+        "dtype": "torch.float32",
+        "finite": true,
+        "name": "film_scale_weight",
+        "native_sha256": "f0d4cd9cd964e27ae8452c6c36e3bfd00dd6cbd9caa9c61a46fe4a6703b6e17e",
+        "shape": [
+          40,
+          8,
+          256
+        ]
+      },
+      {
+        "count": 10240,
+        "device": "cuda",
+        "dtype": "torch.float32",
+        "finite": true,
+        "name": "film_shift_bias",
+        "native_sha256": "cedebd92fee8acd4ff5854d5dc5850b237eea362ea257c6720106759e526f635",
+        "shape": [
+          40,
+          1,
+          256
+        ]
+      },
+      {
+        "count": 81920,
+        "device": "cuda",
+        "dtype": "torch.float32",
+        "finite": true,
+        "name": "film_shift_weight",
+        "native_sha256": "f0d4cd9cd964e27ae8452c6c36e3bfd00dd6cbd9caa9c61a46fe4a6703b6e17e",
+        "shape": [
+          40,
+          8,
+          256
+        ]
+      },
+      {
+        "count": 655360,
+        "device": "cuda",
+        "dtype": "torch.float32",
+        "finite": true,
+        "name": "residual_down",
+        "native_sha256": "3721cebfc5bc71f99d1a71f134c89385aa197448bb3d9d421b3dc673f6e2cff1",
+        "shape": [
+          40,
+          256,
+          64
+        ]
+      },
+      {
+        "count": 5242880,
+        "device": "cuda",
+        "dtype": "torch.float32",
+        "finite": true,
+        "name": "residual_up",
+        "native_sha256": "9d7853984e07c087b2de7a114c151a2ebf715c88ab5669cb988fb4c6cc11bf54",
+        "shape": [
+          40,
+          64,
+          2048
+        ]
+      },
+      {
+        "count": 163840,
+        "device": "cuda",
+        "dtype": "torch.float32",
+        "finite": true,
+        "name": "x_mean",
+        "native_sha256": "4defe3d2e496af7227c8a414b5d6b2411832a854182e96590276aeaf3f8634d7",
+        "shape": [
+          40,
+          1,
+          4096
+        ]
+      },
+      {
+        "count": 163840,
+        "device": "cuda",
+        "dtype": "torch.float32",
+        "finite": true,
+        "name": "x_scale",
+        "native_sha256": "6e4b00f769b0b3b26d36dec8d1e058607b1f27cc3062d806a41e834c561ca844",
+        "shape": [
+          40,
+          1,
+          4096
+        ]
+      },
+      {
+        "count": 81920,
+        "device": "cuda",
+        "dtype": "torch.float32",
+        "finite": true,
+        "name": "y_mean",
+        "native_sha256": "b24509677f986a0a5d34c3bcef65982fbb0e4f0b5dff1968ef85e050c2c365a1",
+        "shape": [
+          40,
+          1,
+          2048
+        ]
+      },
+      {
+        "count": 81920,
+        "device": "cuda",
+        "dtype": "torch.float32",
+        "finite": true,
+        "name": "y_scale",
+        "native_sha256": "deab94e6d60266ecfca5b51a20ea9a58026ee80189548338d879c2a9aca64f30",
+        "shape": [
+          40,
+          1,
+          2048
+        ]
+      }
+    ]
+  },
+  "case_ids": [
+    "wikitext-train-2a32d18e9ded9bfa65b356f5",
+    "wikitext-train-8975b9f03c3d5c3fd2cfc1c1",
+    "wikitext-train-16451d8d281100414fe73ce2",
+    "wikitext-train-9f3b5013c0302f4665ebbab7",
+    "wikitext-train-2873381208227f198f7b3ff8",
+    "wikitext-train-21205296123793479023a773",
+    "wikitext-train-be97543ca16b601ea6946f7f",
+    "wikitext-train-268b1a57527f81e766a10f4a",
+    "wikitext-train-3a23da8cd2547c2c14d3322f",
+    "wikitext-train-e551ef4aed207f4f69387cca",
+    "wikitext-train-8f1465ba13b1b607e87c0f74",
+    "wikitext-train-b4b77cfe14b9361875eaeba1",
+    "wikitext-train-efdaa331bf1786df95af4f52",
+    "wikitext-train-df8e08e6f90e57afa88c1c56",
+    "wikitext-train-2d2f7aa0df6063cfc188239e",
+    "wikitext-train-b3095decba124f812bd228b7"
+  ],
+  "declarations": [
+    {
+      "alignment_edges": 301,
+      "article_sha256": "2a32d18e9ded9bfa65b356f543647322d193f92e870103b0b3d5803fff2232cf",
+      "case_id": "wikitext-train-2a32d18e9ded9bfa65b356f5",
+      "source_tokens": 270,
+      "target_tokens": 301
+    },
+    {
+      "alignment_edges": 285,
+      "article_sha256": "8975b9f03c3d5c3fd2cfc1c1ea6993f3a6bd8f64a90661814a42a8b023d61c73",
+      "case_id": "wikitext-train-8975b9f03c3d5c3fd2cfc1c1",
+      "source_tokens": 238,
+      "target_tokens": 283
+    },
+    {
+      "alignment_edges": 322,
+      "article_sha256": "16451d8d281100414fe73ce236988320f451459367c53c5c245c6d97115218a1",
+      "case_id": "wikitext-train-16451d8d281100414fe73ce2",
+      "source_tokens": 270,
+      "target_tokens": 319
+    },
+    {
+      "alignment_edges": 311,
+      "article_sha256": "9f3b5013c0302f4665ebbab7f91b0f172193b62a563c17ec1d8608cb394e3c11",
+      "case_id": "wikitext-train-9f3b5013c0302f4665ebbab7",
+      "source_tokens": 271,
+      "target_tokens": 311
+    },
+    {
+      "alignment_edges": 340,
+      "article_sha256": "2873381208227f198f7b3ff8c9ebe507519af14c2b3b4e97e3b0c245efb0e13d",
+      "case_id": "wikitext-train-2873381208227f198f7b3ff8",
+      "source_tokens": 290,
+      "target_tokens": 340
+    },
+    {
+      "alignment_edges": 340,
+      "article_sha256": "21205296123793479023a773c334336f413037d305db929e1dea4f4b3251105b",
+      "case_id": "wikitext-train-21205296123793479023a773",
+      "source_tokens": 285,
+      "target_tokens": 335
+    },
+    {
+      "alignment_edges": 353,
+      "article_sha256": "be97543ca16b601ea6946f7f827426ce8dc7f01d2d2f8732d951caf7b7df350b",
+      "case_id": "wikitext-train-be97543ca16b601ea6946f7f",
+      "source_tokens": 280,
+      "target_tokens": 352
+    },
+    {
+      "alignment_edges": 351,
+      "article_sha256": "268b1a57527f81e766a10f4af06d44f3bf9181c93ac70f472c9a87fe805647fb",
+      "case_id": "wikitext-train-268b1a57527f81e766a10f4a",
+      "source_tokens": 268,
+      "target_tokens": 347
+    },
+    {
+      "alignment_edges": 620,
+      "article_sha256": "3a23da8cd2547c2c14d3322f530b7638233d58fb434b134d0db51c278e0a92bf",
+      "case_id": "wikitext-train-3a23da8cd2547c2c14d3322f",
+      "source_tokens": 538,
+      "target_tokens": 617
+    },
+    {
+      "alignment_edges": 539,
+      "article_sha256": "e551ef4aed207f4f69387cca0d33a2d4e09048b6b7167c039a9d32a456a8c4ca",
+      "case_id": "wikitext-train-e551ef4aed207f4f69387cca",
+      "source_tokens": 482,
+      "target_tokens": 535
+    },
+    {
+      "alignment_edges": 626,
+      "article_sha256": "8f1465ba13b1b607e87c0f747415fda151223ee18f19d0c77245470d6ca5a22d",
+      "case_id": "wikitext-train-8f1465ba13b1b607e87c0f74",
+      "source_tokens": 506,
+      "target_tokens": 621
+    },
+    {
+      "alignment_edges": 657,
+      "article_sha256": "b4b77cfe14b9361875eaeba14d37eb07bf64ae9222d9c817a9f3ce6548c5b7c1",
+      "case_id": "wikitext-train-b4b77cfe14b9361875eaeba1",
+      "source_tokens": 546,
+      "target_tokens": 652
+    },
+    {
+      "alignment_edges": 670,
+      "article_sha256": "efdaa331bf1786df95af4f52b9b9294cf8f95a8b91d81d3ac1df950029e91790",
+      "case_id": "wikitext-train-efdaa331bf1786df95af4f52",
+      "source_tokens": 540,
+      "target_tokens": 657
+    },
+    {
+      "alignment_edges": 659,
+      "article_sha256": "df8e08e6f90e57afa88c1c56f535100aac1902871945fc23e3b95917a14a4ed9",
+      "case_id": "wikitext-train-df8e08e6f90e57afa88c1c56",
+      "source_tokens": 520,
+      "target_tokens": 656
+    },
+    {
+      "alignment_edges": 692,
+      "article_sha256": "2d2f7aa0df6063cfc188239e6e87e0d0f25c1019d504cb964dc7b88b4e36cec8",
+      "case_id": "wikitext-train-2d2f7aa0df6063cfc188239e",
+      "source_tokens": 578,
+      "target_tokens": 687
+    },
+    {
+      "alignment_edges": 713,
+      "article_sha256": "b3095decba124f812bd228b7bc4db309dd8a687b875323d76fd38a3617d1aa5f",
+      "case_id": "wikitext-train-b3095decba124f812bd228b7",
+      "source_tokens": 563,
+      "target_tokens": 702
+    }
+  ],
+  "layers": 40,
+  "load_precision_evidence": {
+    "all_implicated_values_preserved_exactly": true,
+    "execution_dtype": "torch.float32",
+    "implicated_coefficients": [
+      {
+        "channel": "q",
+        "exact_load_value_preservation": true,
+        "execution_dtype": "torch.float32",
+        "execution_nonzero": 16777216,
+        "layer": 20,
+        "load_dtype": "torch.bfloat16",
+        "load_nonzero": 16777216,
+        "load_sha256": "b788367e3c46f94a472152092d280c8225cfd36d193498a5d7447013f3c0979e",
+        "roundtrip_sha256": "b788367e3c46f94a472152092d280c8225cfd36d193498a5d7447013f3c0979e"
+      },
+      {
+        "channel": "k",
+        "exact_load_value_preservation": true,
+        "execution_dtype": "torch.float32",
+        "execution_nonzero": 4194304,
+        "layer": 20,
+        "load_dtype": "torch.bfloat16",
+        "load_nonzero": 4194304,
+        "load_sha256": "892b235eefa59c77473372c3090837de0e8aff94b1c294ea765aaa6a849be40d",
+        "roundtrip_sha256": "892b235eefa59c77473372c3090837de0e8aff94b1c294ea765aaa6a849be40d"
+      },
+      {
+        "channel": "q",
+        "exact_load_value_preservation": true,
+        "execution_dtype": "torch.float32",
+        "execution_nonzero": 16777216,
+        "layer": 23,
+        "load_dtype": "torch.bfloat16",
+        "load_nonzero": 16777216,
+        "load_sha256": "85e8f0104d891a6bd86ebe752741445ed0cf8b3d2d18aa10d1b1a94c8d7751c6",
+        "roundtrip_sha256": "85e8f0104d891a6bd86ebe752741445ed0cf8b3d2d18aa10d1b1a94c8d7751c6"
+      },
+      {
+        "channel": "k",
+        "exact_load_value_preservation": true,
+        "execution_dtype": "torch.float32",
+        "execution_nonzero": 4194304,
+        "layer": 23,
+        "load_dtype": "torch.bfloat16",
+        "load_nonzero": 4194304,
+        "load_sha256": "3eac1c8ff49074b7bbf376b1d52eaf5c741a84b300a864e19091a548b274fb9c",
+        "roundtrip_sha256": "3eac1c8ff49074b7bbf376b1d52eaf5c741a84b300a864e19091a548b274fb9c"
+      },
+      {
+        "channel": "q",
+        "exact_load_value_preservation": true,
+        "execution_dtype": "torch.float32",
+        "execution_nonzero": 16777216,
+        "layer": 24,
+        "load_dtype": "torch.bfloat16",
+        "load_nonzero": 16777216,
+        "load_sha256": "eb79d2152512c9e33358c497e580a5bc6dc624c9a0c0ceabb56231cc51027505",
+        "roundtrip_sha256": "eb79d2152512c9e33358c497e580a5bc6dc624c9a0c0ceabb56231cc51027505"
+      },
+      {
+        "channel": "k",
+        "exact_load_value_preservation": true,
+        "execution_dtype": "torch.float32",
+        "execution_nonzero": 4194304,
+        "layer": 24,
+        "load_dtype": "torch.bfloat16",
+        "load_nonzero": 4194304,
+        "load_sha256": "464bb9c237ab080f6c66a84f06eb4d6995185c1ef84e2b42f8fd594fbdb969ce",
+        "roundtrip_sha256": "464bb9c237ab080f6c66a84f06eb4d6995185c1ef84e2b42f8fd594fbdb969ce"
+      },
+      {
+        "channel": "q",
+        "exact_load_value_preservation": true,
+        "execution_dtype": "torch.float32",
+        "execution_nonzero": 16777216,
+        "layer": 26,
+        "load_dtype": "torch.bfloat16",
+        "load_nonzero": 16777216,
+        "load_sha256": "fcd85ecf2dcafd7cfc803fad34eedc9bdc3834dd23021acc8202a87e48fb1862",
+        "roundtrip_sha256": "fcd85ecf2dcafd7cfc803fad34eedc9bdc3834dd23021acc8202a87e48fb1862"
+      },
+      {
+        "channel": "k",
+        "exact_load_value_preservation": true,
+        "execution_dtype": "torch.float32",
+        "execution_nonzero": 4194304,
+        "layer": 26,
+        "load_dtype": "torch.bfloat16",
+        "load_nonzero": 4194304,
+        "load_sha256": "ce0d41234e7ac557c59df221cdedc5c1f93677e2d82984987b33cb218f602be2",
+        "roundtrip_sha256": "ce0d41234e7ac557c59df221cdedc5c1f93677e2d82984987b33cb218f602be2"
+      },
+      {
+        "channel": "q",
+        "exact_load_value_preservation": true,
+        "execution_dtype": "torch.float32",
+        "execution_nonzero": 16777216,
+        "layer": 27,
+        "load_dtype": "torch.bfloat16",
+        "load_nonzero": 16777216,
+        "load_sha256": "082335c9d410913dddb89a334d1ce36ad201e34751c52fba766d6886adacef78",
+        "roundtrip_sha256": "082335c9d410913dddb89a334d1ce36ad201e34751c52fba766d6886adacef78"
+      },
+      {
+        "channel": "k",
+        "exact_load_value_preservation": true,
+        "execution_dtype": "torch.float32",
+        "execution_nonzero": 4194304,
+        "layer": 27,
+        "load_dtype": "torch.bfloat16",
+        "load_nonzero": 4194304,
+        "load_sha256": "9e6bb5747839298ab8a20a3c43d73ae20839a6e60e94aba17d435658f0d15603",
+        "roundtrip_sha256": "9e6bb5747839298ab8a20a3c43d73ae20839a6e60e94aba17d435658f0d15603"
+      },
+      {
+        "channel": "q",
+        "exact_load_value_preservation": true,
+        "execution_dtype": "torch.float32",
+        "execution_nonzero": 16777216,
+        "layer": 29,
+        "load_dtype": "torch.bfloat16",
+        "load_nonzero": 16777216,
+        "load_sha256": "20519454e8a5f21103c8ea02c7467b7b281256782fe8c2c067da3c376adaa050",
+        "roundtrip_sha256": "20519454e8a5f21103c8ea02c7467b7b281256782fe8c2c067da3c376adaa050"
+      },
+      {
+        "channel": "k",
+        "exact_load_value_preservation": true,
+        "execution_dtype": "torch.float32",
+        "execution_nonzero": 4194304,
+        "layer": 29,
+        "load_dtype": "torch.bfloat16",
+        "load_nonzero": 4194304,
+        "load_sha256": "7f9100732a04c9dbdd41086e46a0f1539e74e00fdef3ef91d645308c59f461fc",
+        "roundtrip_sha256": "7f9100732a04c9dbdd41086e46a0f1539e74e00fdef3ef91d645308c59f461fc"
+      }
+    ],
+    "parameter_tensors": 362,
+    "requested_load_dtype": "torch.bfloat16"
+  },
+  "mapping": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    31,
+    32,
+    33,
+    34,
+    35
+  ],
+  "pre_initialization_adapter": {
+    "bytes": 3961,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-adapter-fit-map-retry-v1/attempt-v1/run-v1/initialization/pre-initialization-adapter.json",
+    "sha256": "6873c13c30a7aa42df3e4bd15b480e28d4a06c887610f624524c8d40a5ea1784"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reports": [
+    {
+      "layer": 0,
+      "normalized_mse": 0.5027677416801453,
+      "rows": 7715
+    },
+    {
+      "layer": 1,
+      "normalized_mse": 0.5701411366462708,
+      "rows": 7715
+    },
+    {
+      "layer": 2,
+      "normalized_mse": 0.5788994431495667,
+      "rows": 7715
+    },
+    {
+      "layer": 3,
+      "normalized_mse": 0.6126600503921509,
+      "rows": 7715
+    },
+    {
+      "layer": 4,
+      "normalized_mse": 0.6266541481018066,
+      "rows": 7715
+    },
+    {
+      "layer": 5,
+      "normalized_mse": 0.6252819299697876,
+      "rows": 7715
+    },
+    {
+      "layer": 6,
+      "normalized_mse": 0.6556621193885803,
+      "rows": 7715
+    },
+    {
+      "layer": 7,
+      "normalized_mse": 0.6433445811271667,
+      "rows": 7715
+    },
+    {
+      "layer": 8,
+      "normalized_mse": 0.6267197728157043,
+      "rows": 7715
+    },
+    {
+      "layer": 9,
+      "normalized_mse": 0.6308907866477966,
+      "rows": 7715
+    },
+    {
+      "layer": 10,
+      "normalized_mse": 0.6345250010490417,
+      "rows": 7715
+    },
+    {
+      "layer": 11,
+      "normalized_mse": 0.6514679193496704,
+      "rows": 7715
+    },
+    {
+      "layer": 12,
+      "normalized_mse": 0.6610251665115356,
+      "rows": 7715
+    },
+    {
+      "layer": 13,
+      "normalized_mse": 0.6583468914031982,
+      "rows": 7715
+    },
+    {
+      "layer": 14,
+      "normalized_mse": 0.673550009727478,
+      "rows": 7715
+    },
+    {
+      "layer": 15,
+      "normalized_mse": 0.6729482412338257,
+      "rows": 7715
+    },
+    {
+      "layer": 16,
+      "normalized_mse": 0.6774802207946777,
+      "rows": 7715
+    },
+    {
+      "layer": 17,
+      "normalized_mse": 0.6578874588012695,
+      "rows": 7715
+    },
+    {
+      "layer": 18,
+      "normalized_mse": 0.6768266558647156,
+      "rows": 7715
+    },
+    {
+      "layer": 19,
+      "normalized_mse": 0.6802767515182495,
+      "rows": 7715
+    },
+    {
+      "layer": 20,
+      "normalized_mse": 0.4150308072566986,
+      "rows": 7715
+    },
+    {
+      "layer": 21,
+      "normalized_mse": 0.6824350357055664,
+      "rows": 7715
+    },
+    {
+      "layer": 22,
+      "normalized_mse": 0.6815600991249084,
+      "rows": 7715
+    },
+    {
+      "layer": 23,
+      "normalized_mse": 0.4163207709789276,
+      "rows": 7715
+    },
+    {
+      "layer": 24,
+      "normalized_mse": 0.4182843863964081,
+      "rows": 7715
+    },
+    {
+      "layer": 25,
+      "normalized_mse": 0.7313015460968018,
+      "rows": 7715
+    },
+    {
+      "layer": 26,
+      "normalized_mse": 0.41241925954818726,
+      "rows": 7715
+    },
+    {
+      "layer": 27,
+      "normalized_mse": 0.40772417187690735,
+      "rows": 7715
+    },
+    {
+      "layer": 28,
+      "normalized_mse": 0.693316638469696,
+      "rows": 7715
+    },
+    {
+      "layer": 29,
+      "normalized_mse": 0.409801721572876,
+      "rows": 7715
+    },
+    {
+      "layer": 30,
+      "normalized_mse": 0.7020278573036194,
+      "rows": 7715
+    },
+    {
+      "layer": 31,
+      "normalized_mse": 0.6993887424468994,
+      "rows": 7715
+    },
+    {
+      "layer": 32,
+      "normalized_mse": 0.7112968564033508,
+      "rows": 7715
+    },
+    {
+      "layer": 33,
+      "normalized_mse": 0.6907072067260742,
+      "rows": 7715
+    },
+    {
+      "layer": 34,
+      "normalized_mse": 0.6964489817619324,
+      "rows": 7715
+    },
+    {
+      "layer": 35,
+      "normalized_mse": 0.6903567910194397,
+      "rows": 7715
+    },
+    {
+      "layer": 36,
+      "normalized_mse": 0.6708369851112366,
+      "rows": 7715
+    },
+    {
+      "layer": 37,
+      "normalized_mse": 0.6732794046401978,
+      "rows": 7715
+    },
+    {
+      "layer": 38,
+      "normalized_mse": 0.6847684383392334,
+      "rows": 7715
+    },
+    {
+      "layer": 39,
+      "normalized_mse": 0.7426244020462036,
+      "rows": 7715
+    }
+  ],
+  "route_qualified": false,
+  "schema": "qwen-granite-adapter-fit-initialization/v1",
+  "seeded_control_proof": {
+    "bytes": 630,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-adapter-fit-map-retry-v1/attempt-v1/run-v1/initialization/seeded-control-proof.json",
+    "sha256": "c2b6760dad9ed1543f7986421f3fb1eaf5a499c7833243ad345cac260c98a1d7"
+  },
+  "timings": {
+    "initialization_seconds": 8.696780274622142,
+    "native_logits_seconds": 1.6118350829929113,
+    "target_capture_seconds": 12.65950842667371,
+    "target_model_load_seconds": 11.532977029215544
+  },
+  "winner_selected": false
+}

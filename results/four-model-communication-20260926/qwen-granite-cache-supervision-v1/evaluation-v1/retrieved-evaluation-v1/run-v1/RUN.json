@@ -1,0 +1,7 @@
+{
+  "config_sha256": "c1b8427c0e643782df8bfe7594dfb87eee95e363bc264e70c31487c412d297f6",
+  "pid": 565748,
+  "schema": "qwen-granite-cache-supervision-evaluation-run/v1",
+  "started_unix": 1791240923.1782825,
+  "worker_id": "gh200"
+}

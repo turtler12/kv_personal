@@ -1,0 +1,24 @@
+{
+  "amendment": {
+    "bytes": 4518,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/paired-training-v1/RESOURCE-AMENDMENT.md",
+    "sha256": "b767fb38b9642a8bb41f9701b08fc3813ef1d00fdcbeafbf457015bf21797dd5"
+  },
+  "approved": true,
+  "feasibility_acceptance": {
+    "bytes": 1674,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/feasibility-allocator42-v1/feasibility-independent-acceptance-v1.json",
+    "sha256": "dfeeaca34b82c5735c93ff1d05648614ca737dfb2ebf299fa105f351ffb555d2"
+  },
+  "findings": [],
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reviewer": "cache_eval_infra",
+  "route_qualified": false,
+  "schema": "olmo-granite-two-source-gate-paired-resource-review/v1",
+  "scope": "same42GiB allocator for both prospective2048-updatearms, unchangedscience/allothercaps; exactcode/config/readinessrequired",
+  "unix": 1791093725.0854678,
+  "verdict": "APPROVE_PAIRED_ALLOCATOR42_RESOURCE_CONTRACT",
+  "winner_selected": false
+}

@@ -1,0 +1,13 @@
+{
+  "command": [
+    "/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python",
+    "-u",
+    "/home/ubuntu/cross-family-scale72-20261003/length-adaptation-src-v2/supervise_length_adaptation_v2.py",
+    "--phase",
+    "prepare"
+  ],
+  "cpu_only": true,
+  "pid": 2529445,
+  "source_manifest_sha256": "c0046c7fec7eb6b7a4d4c538539958acd09197abc69a93cb19f51e492c75a9a8",
+  "started": 1791177481.448563
+}

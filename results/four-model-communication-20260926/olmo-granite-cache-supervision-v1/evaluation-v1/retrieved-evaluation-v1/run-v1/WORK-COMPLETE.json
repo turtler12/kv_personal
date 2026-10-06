@@ -1,0 +1,18 @@
+{
+  "completed_unix": 1791037666.686904,
+  "config_sha256": "fccb7615fe8cc58345e03d6a32d1d84b0759ab0faf5f337e097462097843747e",
+  "flags": {
+    "promotion_allowed": false,
+    "qualification_allowed": false,
+    "quality_certified": false,
+    "route_qualified": false,
+    "winner_selected": false
+  },
+  "pid": 513372,
+  "result": {
+    "bytes": 12609,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-cache-supervision-v1/evaluation-v1/attempt-v1/run-v1/result.json",
+    "sha256": "289139a6853284a72077cc3923a6f5a413bf6604ad0edc559cc16e2fe6c44814"
+  },
+  "schema": "olmo-granite-cache-supervision-evaluation-work-complete/v1"
+}

@@ -1,0 +1,64 @@
+{
+  "added_source_hash_keys": [
+    "cross_family_prefill.py"
+  ],
+  "changed_source_modules": [
+    "cross_family_prefill.py",
+    "cross_family_scale72.py"
+  ],
+  "evaluation_data_byte_identical": [
+    "train.json",
+    "dev.json",
+    "test.json",
+    "warmup.json",
+    "final.json"
+  ],
+  "final_has_not_run": true,
+  "inherited_stages": [],
+  "new_config_sha256": "dfae9637b71fc060076aeb2ba13b4953d3544e95df43e3aa766d0566c17fb5a0",
+  "new_data_hashes": {
+    "dev.json": "0c806a4250870c3581b17b45514d98fc4c0d87b704102d7759349e90063cdd91",
+    "final.json": "97f8b615d45791e67a40ee88943d4314c6b2feedd3b017c7f502f7fcb5ab57eb",
+    "test.json": "f6a463750e86d046ef26911a99892f30de88e7a5d40ab57062d95101424fbe4a",
+    "train.json": "81895b15a43d7ab86b35f4481ab68c0ef997263927502900dbbd586d8e994856",
+    "warmup.json": "97d26a6349050249e01a41f795f8f1cbc2fbb4cd379d55faec43919da54de832"
+  },
+  "new_prepare_done_sha256": "185d41d981becd35162a1e5405b6b7af5a48fe2ee90e2aa9e98caa21d63441f3",
+  "new_stages": [
+    "smoke",
+    "train",
+    "development",
+    "final"
+  ],
+  "parent_campaign": "campaign-v5",
+  "parent_config_sha256": "5bf843cecfec6c13f3755f652e95b8b742d06d39d849ca7291a0a343f8bd9dd6",
+  "parent_data_hashes": {
+    "dev.json": "0c806a4250870c3581b17b45514d98fc4c0d87b704102d7759349e90063cdd91",
+    "final.json": "97f8b615d45791e67a40ee88943d4314c6b2feedd3b017c7f502f7fcb5ab57eb",
+    "test.json": "f6a463750e86d046ef26911a99892f30de88e7a5d40ab57062d95101424fbe4a",
+    "train.json": "81895b15a43d7ab86b35f4481ab68c0ef997263927502900dbbd586d8e994856",
+    "warmup.json": "97d26a6349050249e01a41f795f8f1cbc2fbb4cd379d55faec43919da54de832"
+  },
+  "parent_independent_audit_sha256": "38ebdab6e92188c5455542de44178d3acfdd2ada90d089052a00c2932aa54d86",
+  "parent_prefill_source_sha256": "542ba2ee0813eac1f519889013205e83db3e19f28d3ab3f5c18e0919fda2f399",
+  "parent_supervisor_sha256": "196eaab9dee05d50082ccca48b62ef9c4b70347f73975d0203bbdcd55bb36f4c",
+  "parent_verdict_sha256": "e36e164d44e5e261266ab9d66753c3ef34356507872de0b46768978cdd90bd15",
+  "ridge_diagnostic_done_sha256": "b9929ff59ad4591f18ce85d3cfe0086cc40daa98fc30494e46d57c78fb6b1341",
+  "ridge_diagnostic_exit_sha256": "d8e4f7fb859085fae952927f2bd91fe268767ea14c1dabb1fc6f7dec0d587aa6",
+  "ridge_diagnostic_independent_audit_sha256": "1d9e237d279854936b15bf4d3fe4f4631c5cfd79dc026ab3ebaa2b7d2a189f21",
+  "ridge_diagnostic_result_sha256": "39bb14e56aa7f8a2e3d985fa51d53bbaa7a6baba615c117aafdac64726ee752a",
+  "ridge_diagnostic_supervisor_sha256": "b76b7c5f1408e370deb91b312093e443c347eabed9dea1e0b4df3c2c9f0b3101",
+  "ridge_fit_policy": {
+    "accumulation": "fp64",
+    "chunk_rows": 8192,
+    "normalization": "fp32",
+    "regularization_objective_unchanged": true,
+    "solve": "fp64_cholesky",
+    "state_dtype": "fp32",
+    "statistics": "normalized_by_rows"
+  },
+  "schema_version": "scale72-fp64-ridge/v1",
+  "scientific_change": "FP64 ridge accumulation and solve; same objective and paired training",
+  "time": 1791031298.09165,
+  "training_initialization": "fresh ridge fit and fresh AdamW; no checkpoint warm-start"
+}

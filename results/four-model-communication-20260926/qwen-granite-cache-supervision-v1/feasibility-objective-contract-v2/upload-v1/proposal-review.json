@@ -1,0 +1,27 @@
+{
+  "approved": true,
+  "constraints": [
+    "No historical tensor read/hash/copy/transport for audit.",
+    "Complete current campaign exposure union and all four tokenizers; fail closed if insufficient.",
+    "Unchanged relative and absolute references; fresh DEV only; stop after one contrast.",
+    "Reuse existing reviewed infrastructure; only new bindings and targeted regression checks when interfaces permit."
+  ],
+  "independent_reviewer": "/root/local_probe_review",
+  "negative_prior": "Equivalent OLMo-to-Granite objective contrast failed; route-specific replication low confidence and nonredundant.",
+  "promotion_allowed": false,
+  "proposal": {
+    "bytes": 13142,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/PROPOSAL.md",
+    "sha256": "95ed51b56cd9c33267a1c9fbfefff1e268e9fe35cea6f48739d20192944e5093"
+  },
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "recorded_by": "/root",
+  "recorded_utc": "2026-10-05T19:10:59.204818+00:00",
+  "route_qualified": false,
+  "schema": "qwen-granite-cache-supervision-proposal-independent-review/v1",
+  "scientific_delta": "Same fresh2496 adapter and TRAIN960 schedule, pure KL versus KL+0.02 normalized prefix cache MSE, final endpoints only.",
+  "scope": "CPU-only availability auditor implementation/review, reusing unchanged accepted audit/exposure/selector contracts where possible. New outcome-blind DEV64 availability remains unresolved. No current GPU/capture/training/evaluation readiness.",
+  "verdict": "APPROVE_PROSPECTIVE_CACHE_SUPERVISION_PROPOSAL_ONLY",
+  "winner_selected": false
+}

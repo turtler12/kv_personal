@@ -1,0 +1,37 @@
+{
+  "bindings": {
+    "PROPOSAL.md": {
+      "bytes": 10333,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-layer-correspondence-v1/PROPOSAL.md",
+      "sha256": "7736ad5820f7d619714e1c9a43ba44806deac81d1f92811c130f2fb29c422212"
+    },
+    "source-availability-plan-v1.json": {
+      "bytes": 330538,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-layer-correspondence-v1/source-availability-plan-v1.json",
+      "sha256": "0543b9973bf6917bdbc66a4f834e6c8efa2d0cb3ecf0c93dc87f3ec6bd1fa3ac"
+    }
+  },
+  "gpu_ready": false,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reviewer": "/root/local_probe_review",
+  "root_recorded_utc": "2026-10-05T23:37:21.959883+00:00",
+  "route_qualified": false,
+  "schema": "qwen-granite-layer-proposal-independent-review/v1",
+  "verdict": "APPROVE_PROSPECTIVE_DIAGNOSTIC_PLAN",
+  "verified": {
+    "current_content_reverified": false,
+    "exact_cases": 128,
+    "metadata_only_availability_before_implementation": true,
+    "previously_exposed_train": true,
+    "prior_provenance_issue_closed": true,
+    "scientific_v2_policy_unchanged": true,
+    "split_counts": [
+      32,
+      32,
+      64
+    ]
+  },
+  "winner_selected": false
+}

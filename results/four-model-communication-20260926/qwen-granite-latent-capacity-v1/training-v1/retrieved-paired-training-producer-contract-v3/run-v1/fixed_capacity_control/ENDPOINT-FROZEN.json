@@ -1,0 +1,32 @@
+{
+  "arm": "fixed_capacity_control",
+  "cumulative_updates": 3456,
+  "endpoint": {
+    "bytes": 5441,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/training-v1/attempt-v1/run-v1/fixed_capacity_control/adapter-endpoint-fixed_capacity_control-03456.json",
+    "sha256": "56e645964571dbd453369f6c98c807a5cc09d50a2b7b964ec1a0e0705e029722"
+  },
+  "endpoint_change_proof": {
+    "bytes": 542,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/training-v1/attempt-v1/run-v1/fixed_capacity_control/endpoint-change-proof.json",
+    "sha256": "7b02dd9be4b5c291cb350208cb6b8202e40f0d704cd5b47c722eeff138bd3230"
+  },
+  "evaluation_observed": false,
+  "final_optimizer_state": {
+    "bytes": 1560,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/training-v1/attempt-v1/run-v1/fixed_capacity_control/optimizer-state-final.json",
+    "sha256": "982a200420d53f7f1a98ccdbabd6e33ee8c3b7bffd40b1a0674e753848d98cd9"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-latent-capacity-paired-training-endpoint-frozen/v1",
+  "summary": {
+    "bytes": 555,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/training-v1/attempt-v1/run-v1/fixed_capacity_control/summary.json",
+    "sha256": "cacd82720b0244bdb2a490b523a58bed10cb89d3db7d624625a555ddcaa042eb"
+  },
+  "updates": 960,
+  "winner_selected": false
+}

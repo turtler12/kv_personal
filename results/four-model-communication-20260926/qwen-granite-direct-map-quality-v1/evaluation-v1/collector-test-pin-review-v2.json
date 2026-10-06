@@ -1,0 +1,37 @@
+{
+  "approved": true,
+  "collector": {
+    "bytes": 83236,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/collect_evaluation.py",
+    "sha256": "53cb520381df0b48725cd874b318a32241dd2331c0fdbec09db7dd5465e85048"
+  },
+  "current_test": {
+    "bytes": 48990,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/test_collect_evaluation.py",
+    "sha256": "7dbccfaa843e3f6826d9d849960e2239f6e6825da796022e3ba966fd9a0157c7"
+  },
+  "old_test": {
+    "bytes": 48990,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/test_collect_evaluation_pre_producer_repair.py",
+    "sha256": "d595862ab4782e878241c9e4f9820168fb142c1bd68a3d9b5d5f8f5f69daec94"
+  },
+  "producer": {
+    "bytes": 71133,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/evaluate_phase.py",
+    "sha256": "44b9729ff8246d1ebdf72d7b366fc75c396aefa5aa3350a8cdc433f6f19396e6"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "recorded_utc": "2026-10-06T03:25:26.276616+00:00",
+  "reported_validation": {
+    "pyright_errors": 0,
+    "ruff": "passed",
+    "tests_passed": 51
+  },
+  "reviewed_by": "/root",
+  "route_qualified": false,
+  "schema": "direct-map-collector-test-pin-review/v2",
+  "scope": "Exact single producer-SHA replacement; collector production and deployed payload bytes unchanged. Prior reviewed test bytes preserved.",
+  "winner_selected": false
+}

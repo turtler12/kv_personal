@@ -1,0 +1,19 @@
+{
+  "observed_utc": "2026-10-05T19:07:19.388253+00:00",
+  "payload": {
+    "config_sha256": "7d9c15d0cc2adc34001e73eee1c0b124564c6dc852769e30578e217e23dd779d",
+    "monitor_pid": 582176,
+    "output": "/home/ubuntu/model-mesh-20260926/olmo-granite-primary-capacity-v1/evaluation-v1/attempt-v1/run-v1",
+    "promotion_allowed": false,
+    "qualification_allowed": false,
+    "quality_certified": false,
+    "route_qualified": false,
+    "schema": "olmo-granite-primary-capacity-evaluation-dispatch/v1",
+    "unix": 1791227239.2874937,
+    "winner_selected": false
+  },
+  "returncode": 0,
+  "stage": "run",
+  "stderr": "",
+  "stdout": "{\"config_sha256\": \"7d9c15d0cc2adc34001e73eee1c0b124564c6dc852769e30578e217e23dd779d\", \"monitor_pid\": 582176, \"output\": \"/home/ubuntu/model-mesh-20260926/olmo-granite-primary-capacity-v1/evaluation-v1/attempt-v1/run-v1\", \"promotion_allowed\": false, \"qualification_allowed\": false, \"quality_certified\": false, \"route_qualified\": false, \"schema\": \"olmo-granite-primary-capacity-evaluation-dispatch/v1\", \"unix\": 1791227239.2874937, \"winner_selected\": false}\n"
+}

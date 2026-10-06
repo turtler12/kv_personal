@@ -1,0 +1,45 @@
+{
+  "remote_time": 1791197659.1446412,
+  "files": {
+    "neighbor-margin-v1/smoke/result.json": {
+      "size": 8512,
+      "sha256": "c4af7007efccde58e207ec9976d87a7e8900422a2ff1c6134624073914539923"
+    },
+    "neighbor-margin-v1/smoke/DONE.json": {
+      "size": 170,
+      "sha256": "6737ec12b0588d2e94dbba6385d2315cf4885bbdbb15285f341246426b02ed59"
+    },
+    "neighbor-margin-v1-smoke-exit.json": {
+      "size": 218,
+      "sha256": "72d96a138a58fe2e1dbe3710aa0bb105c6ae63d99600b04d51d3fbcf4a8a7bfe"
+    }
+  },
+  "progress": {
+    "updates": 7,
+    "latest_step": 7,
+    "last_metrics": {
+      "active_pairs": 0,
+      "ce": 0.030462013453018244,
+      "eligible_pairs": 13,
+      "equal_context_weight": 0.5,
+      "gradient_norm": 23.558433532714844,
+      "hinge": 0.0,
+      "loss": 0.04052744460083204,
+      "mean_margin": 16.395833333333332,
+      "minimum_margin": 10.625,
+      "mse": 0.20130862295627594,
+      "mse_weight": 0.05,
+      "neighbor_margin": 1.0,
+      "neighbor_margin_weight": 0.1,
+      "questions": 16,
+      "supervised_tokens": 32
+    },
+    "all_numeric_metrics_finite": true,
+    "by_length": {
+      "1024": 1,
+      "2048": 3,
+      "4096": 1,
+      "8192": 2
+    }
+  }
+}

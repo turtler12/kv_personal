@@ -1,0 +1,8 @@
+{
+  "capture_manifest_sha256": "3b2d420c0cac14470112728557321c47f98dee392915f3b3df4ef7ca01bbe3f8",
+  "checkpoint_sha256": "419428cfd3e8c77a5be41163d0ae4bef57423bce5d26c5a492f86b947f2e40ab",
+  "final_or_development_data_read": false,
+  "result_sha256": "39bb14e56aa7f8a2e3d985fa51d53bbaa7a6baba615c117aafdac64726ee752a",
+  "schema_version": "cross-family-scale72-ridge-diagnostic/v1",
+  "tensor_exported": false
+}

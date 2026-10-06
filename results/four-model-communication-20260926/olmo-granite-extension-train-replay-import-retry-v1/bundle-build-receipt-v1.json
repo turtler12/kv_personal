@@ -1,0 +1,17 @@
+{
+  "archive": {
+    "bytes": 83221,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-extension-train-replay-import-retry-v1/code-config-data-v1.tar.gz",
+    "sha256": "fa51aa3996374d665b933e216cf095fce0275262447e5613a93c97cadd40bc9b"
+  },
+  "config": {
+    "bytes": 6477,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-extension-train-replay-import-retry-v1/code-v1/protocol-h100-v1.json",
+    "sha256": "6cf001cce9f272b783a14b3005f61b498da74b8a39dc3a5b08878a440992b3c1"
+  },
+  "manifest": {
+    "bytes": 4924,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-extension-train-replay-import-retry-v1/upload-manifest-v1.json",
+    "sha256": "fe7426081f6295fef86cfcf61e412109b17a938ec88111ccb52571a44e6f1ddb"
+  }
+}

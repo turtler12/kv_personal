@@ -1,0 +1,124 @@
+{
+  "admission": {
+    "bytes": 474,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/capture-v1/attempt-v1/run-v1/admission.json",
+    "sha256": "2af7e7f16efd34dc6825094b0d4fd8b4fe783bef166f9bfe6756a9b1416cf1e1"
+  },
+  "captures_frozen": {
+    "bytes": 1035,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/capture-v1/attempt-v1/run-v1/source/SOURCE-CAPTURES-FROZEN.json",
+    "sha256": "1129fdabd91dca3317903a4eeac8b3221e844f39829872e0ed9b4faa61239004"
+  },
+  "cleanup": {
+    "bytes": 73,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/capture-v1/attempt-v1/run-v1/source-cleanup.json",
+    "sha256": "645830e964e745608c2db7efb061196358d562ccdee4c29b4fc630aa0c607e4b"
+  },
+  "combined_manifest": {
+    "bytes": 3651895,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/capture-v1/attempt-v1/run-v1/source/combined-manifest.json",
+    "sha256": "6b994d8a055796a63840cc4a2f2a491cfbca28811fc7f3c3ad0cc3347b6fe7bd"
+  },
+  "config_sha256": "7ae4f0d12ca294382f78fc828455a4201833b496254adf98735ebf1437d8c9f2",
+  "dev_cases": 64,
+  "dev_continuation_or_target_forward_performed": false,
+  "fresh_dev_acceptance": {
+    "bytes": 730,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/capture-v1/code-v1/fresh-dev-independent-acceptance-v1.json",
+    "sha256": "776079277aba6691318cc461c82617f77d5695b664b11f4f2afc7601f7fbe966"
+  },
+  "fresh_dev_cases": {
+    "bytes": 924345,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/capture-v1/code-v1/fresh-dev-candidate-repair-v1.json",
+    "sha256": "3725a03352df79184659cd400150652a9b7d19f89f7c9ba8d4db5ee0298fdb0b"
+  },
+  "model_frozen": true,
+  "new_bytes": 26369396032,
+  "new_captures": {
+    "bytes": 1388756,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/capture-v1/attempt-v1/run-v1/source/new-captures.jsonl",
+    "sha256": "ef3ece1863c5e1bca3d2a15f6c1b15182846b91050882dcf9353e017095911c2"
+  },
+  "new_cases": 64,
+  "parameter_after": {
+    "bytes": 110165,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/capture-v1/attempt-v1/run-v1/parameter-after.json",
+    "sha256": "1b976bb25216adf03c93a98f3597f20bb05090d57415b43b242272b12d393773"
+  },
+  "parameter_before": {
+    "bytes": 110165,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/capture-v1/attempt-v1/run-v1/parameter-before.json",
+    "sha256": "1b976bb25216adf03c93a98f3597f20bb05090d57415b43b242272b12d393773"
+  },
+  "plan": {
+    "bytes": 16205,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/capture-v1/code-v1/PLAN.md",
+    "sha256": "fba546d39679ced6915100f21d7037bdb4ff262ed8a7a6da7fea135c689442dc"
+  },
+  "plan_approval": {
+    "bytes": 919,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/capture-v1/code-v1/prospective-plan-review-v1.json",
+    "sha256": "bd1be6b5efce46f799766aee081f6b4ea888ddad011a9942dc75de7155a06682"
+  },
+  "promotion_allowed": false,
+  "prospective_inputs": {
+    "bytes": 14959,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/capture-v1/code-v1/prospective-inputs-v1.json",
+    "sha256": "9759f83abf7d94e725261ec952a1c1cb3c889092138f02110573f44478028ec2"
+  },
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "recipient_forward_performed": false,
+  "resources": {
+    "bytes": 37000,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/capture-v1/attempt-v1/run-v1/resources.jsonl",
+    "sha256": "14d429292abb2ff1fba146bad357f1d3c48ab11b0dc17676f930de550d548c95"
+  },
+  "reused_cases": 0,
+  "route_qualified": false,
+  "runtime_controls": {
+    "bytes": 551,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/capture-v1/attempt-v1/run-v1/runtime-controls.json",
+    "sha256": "9b5244c92ba6510d2037bff6540929b23d7ed06df70c4fb2c10ef03955e5436d"
+  },
+  "runtime_seconds": 169.42323303595185,
+  "schema": "olmo-granite-selected-layer-source-capture-result/v1",
+  "source_model_loaded_then_cleaned": true,
+  "source_only": true,
+  "storage_admission": {
+    "bytes": 349,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/capture-v1/attempt-v1/run-v1/storage-admission.json",
+    "sha256": "573e04e80bcc2d93a5f5bb5b1b9145a4ea4594a7a28dcabd92e1f73d0e3f7b0d"
+  },
+  "strict_zero": true,
+  "target_model_loaded": false,
+  "tensor_inventory": {
+    "bytes": 22781,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/capture-v1/attempt-v1/run-v1/tensor-inventory.json",
+    "sha256": "1f61999e871ee333c474aab4e2bbe6a2dda0db29d0f41af637cedc1199d00379"
+  },
+  "timings": {
+    "bytes": 460,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/capture-v1/attempt-v1/run-v1/source/timings.json",
+    "sha256": "98b7004d61e4f77aef385f60e9c7772562bc2d5d27c14264e28e8d53cbbc3fa0"
+  },
+  "total_cases": 64,
+  "training_acceptance": {
+    "bytes": 1064,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/capture-v1/code-v1/training-independent-acceptance-v1.json",
+    "sha256": "dcca60449567d81f735739e76d73571db65375d5e8cae8d092a04d34f2ee85cd"
+  },
+  "training_cases": 0,
+  "training_performed": false,
+  "training_physical_closure": {
+    "bytes": 541210,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/capture-v1/code-v1/training-physical-closure-v1.json",
+    "sha256": "5c8c5e9abbb334ce6d6327eac0e5794b9b053e5d69d3ccbc4fe6c78db007665d"
+  },
+  "training_result": {
+    "bytes": 4369,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/capture-v1/code-v1/result.json",
+    "sha256": "aece41a1046ffadff0fc74d6115590b22162bb32f4d7d278f85d57014bb7f17b"
+  },
+  "winner_selected": false
+}

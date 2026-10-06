@@ -1,0 +1,13 @@
+{
+  "archive_sha256": "e653812d0f96e303f1db596939d23f8017bfb507e51f22526ed2e323c3076b16",
+  "corrective_action": "Create missing empty authorized study parent only; retry identical frozen upload",
+  "destination_existed": false,
+  "gpu_launched": false,
+  "observed_missing_study_parent": true,
+  "payload_transferred": false,
+  "quality_certified": false,
+  "returncode": 1,
+  "schema": "matched-fresh-capture-upload-parent-failure/v1",
+  "stage": "exclusive_destination_prepare",
+  "upload_session": 89774
+}

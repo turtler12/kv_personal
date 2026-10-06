@@ -1,0 +1,32 @@
+{
+  "canonical_metadata_published": false,
+  "collector": {
+    "bytes": 55734,
+    "path": "results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/capture-v1/collect_capture_device_totals_v1.py",
+    "sha256": "7279b03483ca83f532e7deb251f1eeaab36a893fa1f31ca78ae6b431a8f81231"
+  },
+  "config_sha256": "91e87fbe5ca58940401c066da680a8f1b54e27e14286dccd0d4f91663029e25d",
+  "failure_location": "collect_capture_device_totals_v1.py:334 decode_remote_payload",
+  "failure_message": "metadata transport inventory changed",
+  "failure_type": "ValueError",
+  "gpu_rerun_performed": false,
+  "observed_unix": 1791089072.954398,
+  "original_collector_invoked": false,
+  "physical_closure_published": false,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "remote_check_returned_success_response": true,
+  "remote_new_tensor_hash_phase_completed_before_response": true,
+  "remote_response_persisted": false,
+  "root_cause": {
+    "binding_path_effect": "local decoder also joined remote_root directly instead of remote_root/attempt-v1",
+    "local_expected_names_domain": "prefixed with attempt-v1/: attempt-v1/dispatch.json and attempt-v1/run-v1/...",
+    "remote_names_domain": "relative to remote attempt-v1 directory: dispatch.json and run-v1/..."
+  },
+  "route_qualified": false,
+  "schema": "qwen-granite-matched-fresh-coverage-source-capture-device-total-collector-local-decode-failure/v1",
+  "tensor_files_hashed_locally": 0,
+  "tensor_values_read_locally": false,
+  "winner_selected": false
+}

@@ -1,0 +1,6 @@
+retrieved_at_utc	2026-10-05T02:34:31Z
+repository	https://huggingface.co/datasets/nvidia/Nemotron-SFT-Instruction-Following-Chat-v2
+revision	df5d0311e86d1471d413f3aec4fdee338e6de51c
+b65ea5e616771282978fc9c8e1bbb7a87984800d5c9c044d7a469a912bbb5bf6  /home/ubuntu/onetriangle-qwen-generalization-20261004/data/nemotron/README.df5d0311e86d1471d413f3aec4fdee338e6de51c.md
+1be27a012f6064bbefc47fc111e33ad87d8f98f0f5a055f496b81dd15dba1e81  /home/ubuntu/onetriangle-qwen-generalization-20261004/data/nemotron/reasoning_off.jsonl
+b0c09df222dafe1fdcec988e374993d03034e6ef0bcc9b08f44f153951f3943c  /home/ubuntu/onetriangle-qwen-generalization-20261004/data/nemotron/reasoning_on.jsonl

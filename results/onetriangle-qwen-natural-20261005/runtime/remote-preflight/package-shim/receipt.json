@@ -1,0 +1,1 @@
+{"schema":"onetriangle.natural-smoke-package-shim.v1","reason":"Avoid importing unrelated unstaged research modules from the package initializer; functional frozen modules are unchanged.","pinned_initializer_sha256":"145c977ab0b336b9034637bb809789f7a66e2382b82cb3028a579b529c749a33","functional_module_mutations":0}

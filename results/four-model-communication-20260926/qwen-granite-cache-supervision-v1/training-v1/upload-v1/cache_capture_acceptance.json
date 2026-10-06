@@ -1,0 +1,73 @@
+{
+  "approved": true,
+  "cases": 64,
+  "child_exit_code": 0,
+  "child_reaped": true,
+  "collector_response": {
+    "bytes": 7301460,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/capture-v1/capture-cohort-contract-v3-collector-response-v1.json",
+    "sha256": "5b185687bec6f2549ef30cd29ba48440f5c19408ea8bbe30798f4ec3215d79d8"
+  },
+  "config": {
+    "bytes": 6293,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/capture-v1/protocol-gh200-v1.json",
+    "sha256": "465f0471fe1ff91b04507dc44ceb2adf9bd55f42bdadc381b9064b77835ea1ac"
+  },
+  "config_sha256": "465f0471fe1ff91b04507dc44ceb2adf9bd55f42bdadc381b9064b77835ea1ac",
+  "dev_cases": 64,
+  "dev_continuation_or_target_forward_performed": false,
+  "external_owner_baseline_preserved": true,
+  "historical_files_rehashed": 0,
+  "independent_replay_new_hashes": 0,
+  "independent_replay_remote_calls": 0,
+  "local_recovery_claim": {
+    "bytes": 716,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/capture-v1/capture-local-helper-contract-v4-once.claim",
+    "sha256": "e2263cc24df90d7a2882734509cafa22f8fae84055497a3cfc6b30f7c32c0a28"
+  },
+  "local_recovery_code": {
+    "bytes": 18281,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/capture-v1/recover_capture_local_helper_contract_v4.py",
+    "sha256": "f0d2e8ea83d92e2215da444b59810d0319833e444e30f26777511e6891bf9851"
+  },
+  "local_recovery_review": {
+    "bytes": 5041,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/capture-v1/capture-local-helper-contract-v4-independent-review-v1.json",
+    "sha256": "4db5e8877be8a00080b24945386015ef0e5feb3c4046028b17c681be60593a17"
+  },
+  "metadata_files": 21,
+  "new_tensor_bytes_rehashed": 7590430336,
+  "new_tensor_files_rehashed": 64,
+  "original_lock_released": true,
+  "physical_closure": {
+    "bytes": 26338,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/capture-v1/capture-physical-closure-v1.json",
+    "sha256": "191dcc0360482d236ec1cbc711f482304df4362aee408f9f0f75cfd3673dd5cc"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "recipient_forward_performed": false,
+  "recorded_utc": "2026-10-05T22:05:18.915688+00:00",
+  "resource_rows": 66,
+  "result": {
+    "bytes": 5978,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/capture-v1/retrieved-capture-v1/run-v1/result.json",
+    "sha256": "a9635868a8b7808f22f92cddb31c1bfd4f9e7c6192a25438c5d084b4b9b1e469"
+  },
+  "reviewer": "/root/local_probe_review",
+  "route_qualified": false,
+  "schema": "qwen-granite-cache-supervision-source-capture-independent-acceptance/v1",
+  "scope": "Independently accepted source-only capture and one-time physical integrity proof after preserved prehash failures and pure-local decoder recovery. All 64 tensors are historical now; no repeated hashing, GPU run, or transport. This is not quality or latency certification.",
+  "source_only": true,
+  "strict_zero_cleanup": true,
+  "target_model_loaded": false,
+  "task_pids_absent": [
+    556118,
+    556119
+  ],
+  "training_cases": 0,
+  "training_performed": false,
+  "verdict": "ACCEPT_VALID_CACHE_SUPERVISION_SOURCE_CAPTURE",
+  "winner_selected": false
+}

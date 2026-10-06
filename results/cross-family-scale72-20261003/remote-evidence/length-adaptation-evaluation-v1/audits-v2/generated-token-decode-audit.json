@@ -1,0 +1,87 @@
+{
+  "artifact_sha256": {
+    "checkpoint_hash_audit": "474723f871797b806bbb1cdae8e9148b30fc16eb0695ba6b1673b0d8e6b1935b",
+    "completed_cpu_audits": "d1556db5043e6b0fea308c905bc4030bcb3ecd1c4cc0501056d750b7983e8cdf",
+    "config": "417deef024e844a67fbf74e918b6219d68ebb4095c798d00d698c8de161f96fd",
+    "development_cases": "1f3d307234328bbae1c896b86d05c44cd1a1a0bc590e2d1a74e61a9c794c80e1",
+    "development_done": "c44f586188359d4b2e3249611fa1c8c5c68323d6ed8df69b1ab3940354b0ecf0",
+    "development_exit": "1f1d7c5b9a27c6e7a241b3311cfee534ec410d6e1b10daddfa09d56381bd412b",
+    "development_rows": "1c9a44efe995c247eac0df42169443761a0076cf07c99e83bfed9aaaa0cb4be2",
+    "development_supervisor": "b4fd701caa0142a6ba393412fde6cda5ffa2118d61819532f04bc704e301dd16",
+    "development_tokenizer_audit": "4c870b78d14d659ae3ef6b3d78f8374be29ff2f35e301181983f1f56b271f70f",
+    "development_verdict": "60509144913959bf442e5a7e39a6636175e0265e7d8e7b11f95507ab28d2d846",
+    "selected_checkpoint": "7516199cf277d73854baf32d8c7f8dc1ca771cd3684f65726a517b17249d3174",
+    "selection": "09778164a850588d5e7bbaf36bbaa6884b0d055e27fbd4943c092cef93fe6974",
+    "train_done": "a62df9a8959853754719e0c97a2c1e6bc0caa2170d63361fe8934d666e87b834"
+  },
+  "audit_repair": {
+    "frozen_evaluation_outputs_changed": false,
+    "predecessor_source_version": "completed-length-adaptation-audit-src-v1",
+    "schema_version": "scale72-length-adaptation-token-audit-repair/v2"
+  },
+  "campaign": "length-adaptation-evaluation-v1",
+  "checkpoint_sha256": "7516199cf277d73854baf32d8c7f8dc1ca771cd3684f65726a517b17249d3174",
+  "cpu_only": true,
+  "eos_caveat": "The producer omits the terminal EOS ID from generated_ids. This audit verifies the recorded termination flag and exact forward/cache trace geometry; it cannot recover the omitted terminal ID from stored rows.",
+  "generated_ids_or_tensor_payloads_transferred": false,
+  "schema_version": "scale72-length-adaptation-generated-token-decode-audit/v2",
+  "script_sha256": "4205268b28458aad9cda23f2e47d759bad8b162ebc71599fdf2ccc5871e45835",
+  "selection_products": {
+    "all_answers_redecoded_exactly": true,
+    "all_correctness_recomputed": true,
+    "artifact_sha256": {
+      "selection-step-00000.jsonl": "79679c5c0fb557e7c4617176d3cba695acf2c37008bd8f15337e9d2343889fe0",
+      "selection-step-00000.summary.json": "6f7b25ab4c9f413af640782971e100d933c1fa253381b3d071b0416a9751714e",
+      "selection-step-00032.jsonl": "c1059867ae7fe7f217cdc1bb9d801c3afeb684789f282317b8cf5ab36f3c6475",
+      "selection-step-00032.summary.json": "c4c7b5b3b5239cf41645345d6286d27badee45b39fd0b8fbb8a328ae7ed8614f",
+      "selection-step-00064.jsonl": "d092e0f4c427df804943f66a876a402a178e7e84554f4147d27d11bf3c233caf",
+      "selection-step-00064.summary.json": "f03272e6326b73af2d79dac7b7f3900b257d63260cf29ffc408aa475ee77d06d",
+      "selection-step-00096.jsonl": "4f85965275537d4ece98485f97737c3ecb4caabc82dfceceb64fbfb4fd965964",
+      "selection-step-00096.summary.json": "54ca43ffcc22a0bfeca70d0ee10ee1bce325df66df47c5c42013dc78a81dba2d",
+      "selection-step-00128.jsonl": "dda944c547d2799537db273dfd52639bb80eb137185a52acc44151f9eec78d9a",
+      "selection-step-00128.summary.json": "37ad564c2ff1b53fef9eb6a2456e7dafe9f30bc851a7f242f3a8a8b7adfe22bb"
+    },
+    "checkpoints": 5,
+    "decoded_row_sequence_sha256": "53b0ec43f0880b5c8eaa709a940ce063713d2f8d57708fac4cd70e6c6a533531",
+    "no_terminal_eos_ids_retained": true,
+    "rows_per_checkpoint": 512,
+    "termination_trace_geometry_valid": true,
+    "total_rows": 2560
+  },
+  "stages": {
+    "development": {
+      "all_answers_redecoded_exactly": true,
+      "all_correctness_recomputed": true,
+      "cases": 256,
+      "cases_sha256": "1f3d307234328bbae1c896b86d05c44cd1a1a0bc590e2d1a74e61a9c794c80e1",
+      "correct_rows": 2875,
+      "counterfactual_correct_rows": 2393,
+      "decoded_row_sequence_sha256": "e55baa6bb5e5797d021e410de32c4cfbb587c829c9d179caae4938f11bd371af",
+      "no_terminal_eos_ids_retained": true,
+      "rows": 3840,
+      "rows_per_case": 15,
+      "rows_sha256": "1c9a44efe995c247eac0df42169443761a0076cf07c99e83bfed9aaaa0cb4be2",
+      "terminated_rows": 3330,
+      "termination_trace_geometry_valid": true
+    }
+  },
+  "supervisor_status": "development_rejected",
+  "target_path": "/home/ubuntu/cross-family-scale72-20261003/models/models--Qwen--Qwen2.5-72B-Instruct/snapshots/1793d8dc84ca3da170f80213bdb82b082f9a65c0",
+  "target_tokenizer_loaded_local_files_only": true,
+  "terminal_eos_ids": [
+    151643,
+    151645
+  ],
+  "tokenizer": {
+    "public_model_manifest_sha256": "3afe5d99b403a36af77a8e0c7e5709091bc4543a9f30d329a2b38109020b20ea",
+    "staging_done_sha256": "d7e7cbd5164617e0c8c3f565408e124fd4e6625a74e729f55b334289fd73b83f",
+    "target_files_sha256": {
+      "config.json": "14ca217334fe0fd10148413592d68c99eeb33431ed89c1afa130fee560be2a29",
+      "generation_config.json": "ea35dfb6fc5051b01114f9b995820d55dab01ed33ee490f6378b442af82c09f9",
+      "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+      "tokenizer_config.json": "5b5d4f65d0acd3b2d56a35b56d374a36cbc1c8fa5cf3b3febbbfabf22f359583"
+    },
+    "target_path": "/home/ubuntu/cross-family-scale72-20261003/models/models--Qwen--Qwen2.5-72B-Instruct/snapshots/1793d8dc84ca3da170f80213bdb82b082f9a65c0"
+  },
+  "validation_passed": true
+}

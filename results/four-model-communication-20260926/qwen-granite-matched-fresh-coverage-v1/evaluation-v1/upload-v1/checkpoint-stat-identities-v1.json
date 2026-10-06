@@ -1,0 +1,30 @@
+{
+  "files": [
+    {
+      "bytes": 278287737,
+      "device": 64769,
+      "inode": 28027050,
+      "mtime_ns": 1791038605532262384,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-repeat-pass-v1/training-v1/attempt-v1/run-v1/training/adapter-endpoint-02496.pt"
+    },
+    {
+      "bytes": 278287737,
+      "device": 64769,
+      "inode": 29304139,
+      "mtime_ns": 1791091738260437991,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-matched-fresh-coverage-v1/training-budget-contract-v1/attempt-v1/run-v1/training/adapter-endpoint-02496.pt"
+    },
+    {
+      "bytes": 278287609,
+      "device": 64769,
+      "inode": 28024586,
+      "mtime_ns": 1791007404477189683,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-adapter-fit-map-retry-v1/attempt-v1/run-v1/training/adapter-seeded-untrained.pt"
+    }
+  ],
+  "fit_physical_closure_sha256": "00d1da66511d4747a4bd7d1ed0dcd041040759d83aa24f2483b81ea41dbd2a49",
+  "fresh_training_physical_closure_sha256": "8729a54aa86f97f3f6aa61c7e823ac0f8e121ab0d0a7350cf11c1df31fb69d3c",
+  "historical_files_hashed": 0,
+  "repeat_training_physical_closure_sha256": "f010f74d9fcc878335926d39eb923579f82173331eb33f79028c690a6c8fab38",
+  "schema": "qwen-granite-matched-fresh-coverage-evaluation-checkpoint-stat-anchors/v1"
+}

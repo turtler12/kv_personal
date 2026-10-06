@@ -1,0 +1,28 @@
+{
+  "archive_sha256": "46d6188b36cd6fdc28ad591849ad0c1af3a7d781fa5b68af86f9adde253fff3f",
+  "bundle_schema": "onetriangle.natural-continuation-runtime-bundle.v2",
+  "collection": {
+    "status": "passed",
+    "tests_collected": 11
+  },
+  "focused_cpu_test": {
+    "deselected": 10,
+    "passed": 1,
+    "status": "passed"
+  },
+  "full_cpu_test_file": {
+    "passed": 10,
+    "skipped_cuda": 1,
+    "status": "passed"
+  },
+  "gpu_actions": false,
+  "isolation": "fresh /private/tmp extraction; cwd and PYTHONPATH contained only extracted bundle paths; PYTHONNOUSERSITE=1",
+  "network_or_remote_actions": false,
+  "schema": "onetriangle.natural-continuation-runtime-bundle-validation.v1",
+  "selection_receipt": {
+    "dev": 32,
+    "semantic_sha256": "0a86923a0de558dd78d24d6b4d590d089a012a4091ecc47aa0cc978343e0d64b",
+    "status": "passed",
+    "train": 128
+  }
+}

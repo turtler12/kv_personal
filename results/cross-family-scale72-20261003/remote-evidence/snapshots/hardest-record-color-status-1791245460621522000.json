@@ -1,0 +1,38 @@
+{
+  "logs": {
+    "hardest-record-color-v1-prepare.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "prepare-hardest-record-color-v1-supervisor.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "retrieved_sha256": {
+    "hardest-record-color-src-v1/deployment-manifest.json": "06565608728663d20a3c27aa3e07f6a679faa989eeee91b79dfa0d8e5b761184",
+    "prepare-hardest-record-color-v1-launch.json": "d88eafb638dffc20629a2881562f04fcc032ae3afb096d0a280c7d47c0d1ee9f"
+  },
+  "states": {
+    "prepare-hardest-record-color-v1-launch.json": {
+      "has_error": false,
+      "phase": "prepare",
+      "pid": 2633605,
+      "sha256": "d88eafb638dffc20629a2881562f04fcc032ae3afb096d0a280c7d47c0d1ee9f",
+      "stage": null,
+      "status": "launched",
+      "worker_pid": 2633616
+    },
+    "prepare-hardest-record-color-v1-supervisor.json": {
+      "has_error": false,
+      "phase": "prepare",
+      "pid": 2633616,
+      "sha256": "a33816fa5f8af3da5c32c3e6284dbace92b68ac46fa3978aa4445eacba645b71",
+      "stage": "prepare",
+      "status": "running",
+      "worker_pid": 2633618
+    }
+  },
+  "time": 1791245460.6122546,
+  "train_progress": []
+}

@@ -1,0 +1,11 @@
+{
+  "claim_created": false,
+  "gpu_started": false,
+  "observed_utc": "2026-10-05T22:47:35.350574+00:00",
+  "returncode": 1,
+  "script_sha256": "856ccea9c20bcff7ea7cb5d0277c43052dd1776bfcdf2bb1430fb8a19c1b1e8a",
+  "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 114, in <module>\n  File \"/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/training-v1/code-v1/collect_training.py\", line 506, in validate_admission\n    *FLAGS,\nValueError: admission fields changed\n",
+  "stdout": "",
+  "tensor_files_hashed": 0,
+  "tensor_values_loaded": 0
+}

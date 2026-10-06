@@ -1,0 +1,20 @@
+{
+  "context_counts": {
+    "counterfactual": 128,
+    "original": 128
+  },
+  "contexts_without_eligible_pairs": 0,
+  "cpu_only": true,
+  "development_or_final_text_used": false,
+  "distinct_string_token_collisions": 0,
+  "eligible_pairs": 1576,
+  "max_eligible_per_context": 7,
+  "min_eligible_per_context": 4,
+  "negative_records_sha256": "dc45d07aa78e257b4131c7a30196bf016ac05b6a8787910c5d93019c228f5103",
+  "neighbor_negatives_sha256": "0fb79d75652b2eeff77315008f1ccbd8876872191f1484f3aa922da64bcf8a48",
+  "schema_version": "scale72-neighbor-margin-negative-audit/v1",
+  "skipped_first": 256,
+  "skipped_same_color": 216,
+  "total_contexts": 256,
+  "updates": 128
+}

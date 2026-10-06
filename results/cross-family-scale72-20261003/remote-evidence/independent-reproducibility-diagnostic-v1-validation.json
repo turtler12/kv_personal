@@ -1,0 +1,34 @@
+{
+  "all_frozen_fields_exact": true,
+  "artifact_sha256": {
+    "candidate_config_sha256": "2ee9c2627fbe5cca0e8795e5e1d6b3dc71160161e1fbd3551dabd590e4227b36",
+    "candidate_done_sha256": "4209b6e59013295d3bc395b86f12419ca2a63d88f39a606241b450de1f465ca5",
+    "failure_log_sha256": "3be9c03245a1ff7afaed44b6284401753cc6e776ed36d18371ad78f4e82f526e",
+    "parent_config_sha256": "a922615518cfe66e3a5dc36a6b71eda60514b68daa5b7651a18f23a7cb73305e",
+    "parent_done_sha256": "1de7039bb8107878c5544d639ef6d1c50e0f74038e078c20dc19f2f4aa496a71",
+    "script_sha256": "2a76b8db3e2c42e6b6486a5ed4f44c49d6296bf3696a0ad2b219c65c37bf5363",
+    "supervisor_sha256": "cca8174365cb5fd4bb59a164cf253fd4b8327e4d183c24ab4c28f9f83a55dbb6"
+  },
+  "common_checkpoint_steps": [
+    0,
+    128,
+    256,
+    384,
+    512
+  ],
+  "event_prefix_bindings_sha256": "1e2107e129e3d362736a9cc48469df03e8921f1b27b9af92e830ece0c4e02e51",
+  "exit_sha256": "1d6e808f8b7a9f25171ed376f98922231d6e3691cd3ca512d3480a59f5b950e3",
+  "failed_exact_reproduction_proof_remains_failed": true,
+  "finite_residual_drift_confirmed": true,
+  "launch_sha256": "ed13c474354a162a1abf22ebca83b216d9a89b03d316bbebc9210978772649b3",
+  "limitations": [
+    "No tensor payloads transferred; in-place computation provenance and aggregate arithmetic checked.",
+    "Backward nondeterminism remains a hypothesis pending a controlled GPU gradient replay."
+  ],
+  "quality_or_speed_claim": false,
+  "result_sha256": "0814c4d4278ecfea5bffa2077a5a278856d0975ff24bdbde7681ad3afbb8f122",
+  "schema_version": "independent-scale72-reproducibility-diagnostic-validation/v1",
+  "step0_all_state_exact": true,
+  "validation_passed": true,
+  "validator_sha256": "bc41af6aefe3d5ce4f2f86bac1bd895b8274ac37c94d6eafe74dfa4a10214f98"
+}

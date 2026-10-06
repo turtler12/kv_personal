@@ -1,0 +1,12 @@
+{
+  "config_sha256": "49fe33b8314f3b9f5eea1878af8ed9587f415f7ac3c39363e7d591c2ec25a2eb",
+  "monitor_pid": 529411,
+  "output": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/paired-training-v1/attempt-v1/run-v1",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "olmo-granite-two-source-gate-paired-training-dispatch/v1",
+  "unix": 1791095009.8940308,
+  "winner_selected": false
+}

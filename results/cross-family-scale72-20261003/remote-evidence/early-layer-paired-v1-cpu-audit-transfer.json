@@ -1,0 +1,36 @@
+{
+  "artifact_bytes": {
+    "early-layer-paired-audit-src-v1-deployment.json": 1406,
+    "early-layer-paired-audit-src-v1/deployment-manifest.json": 181,
+    "early-layer-paired-cpu-audit-run-v1-launch-RESERVED.json": 1215,
+    "early-layer-paired-cpu-audit-run-v1-launch.json": 1383,
+    "early-layer-paired-cpu-audit-run-v1/DONE.json": 252,
+    "early-layer-paired-cpu-audit-run-v1/auditor-exit.json": 507,
+    "early-layer-paired-cpu-audit-run-v1/auditor-launch.json": 455,
+    "early-layer-paired-v1/audits-v1/DONE.json": 639,
+    "early-layer-paired-v1/audits-v1/RESERVED.json": 1679,
+    "early-layer-paired-v1/audits-v1/cpu-decode-audit.json": 4285
+  },
+  "artifact_sha256": {
+    "early-layer-paired-audit-src-v1-deployment.json": "7e76ebdc30cfffdbc4a43705cab4a8ad0c9562c28668a49e2505ee1d605e074a",
+    "early-layer-paired-audit-src-v1/deployment-manifest.json": "8477324edae891ebafeb2ec51f61b0b12a3e190a2d9892483f59dd5c88e6db42",
+    "early-layer-paired-cpu-audit-run-v1-launch-RESERVED.json": "37b1cce89e622d669ec04705b5ae11cdf7a19adb181b2b4ff6b4bffdb0fed3d9",
+    "early-layer-paired-cpu-audit-run-v1-launch.json": "40436e87a4e520ea08241ff021149145b0fe91c72bfcfcdb1850e527e4510dd4",
+    "early-layer-paired-cpu-audit-run-v1/DONE.json": "a2ab7acc370595a8051fea0f5e107872d02f9d7a9114d0215a7ee2facdb484d3",
+    "early-layer-paired-cpu-audit-run-v1/auditor-exit.json": "af6e226f623cda715d529c1c278955ff28e9f3fbc89b287a52fdde42d8832c53",
+    "early-layer-paired-cpu-audit-run-v1/auditor-launch.json": "96f5ef5c885cfd11ec0965ad6cb374e7a13ac440dab25ca23eb4e12015955395",
+    "early-layer-paired-v1/audits-v1/DONE.json": "199fe7f4f661447a3acd472e84ef27bfa511c849bec2d9a5bf47c8412e7d3002",
+    "early-layer-paired-v1/audits-v1/RESERVED.json": "116e3446625b9fb2bd5a2e2b58473bc0013a57292bc28b1b4d90e461cdd119df",
+    "early-layer-paired-v1/audits-v1/cpu-decode-audit.json": "f9ef0d536ea953c3563d19a12393a48684b06567b15e0ee4b7dcb922c1e9cb9b"
+  },
+  "checkpoint_or_tensor_payloads_transferred": false,
+  "collector_sha256": "4ebb68f669b59b90b0eff199a7715a15e187a908c77b86b968903dd1ea6c1c80",
+  "final_artifacts_transferred": false,
+  "frozen_dataset_contents_transferred": false,
+  "host": "ubuntu@209.20.157.40",
+  "kind": "completed_cpu_audits",
+  "private_training_arrays_transferred": false,
+  "remote_root": "/home/ubuntu/cross-family-scale72-20261003",
+  "schema_version": "scale72-record-order-transfer-receipt/v1",
+  "transfer_utility_sha256": "ffe1a9b87ba7025d1f6f320b62ca7883952027a8a1d89e85441cc123faf6a567"
+}

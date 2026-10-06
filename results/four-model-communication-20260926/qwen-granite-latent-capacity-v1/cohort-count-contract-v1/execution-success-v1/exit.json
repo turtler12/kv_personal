@@ -1,0 +1,17 @@
+{
+  "schema": "local-cohort-count-repair-execution/v1",
+  "pid": 52312,
+  "parent_pid": 52311,
+  "argv": [
+    "/Users/medha/Desktop/yc/kv_cache/research/kv-transfer/.venv/bin/python",
+    "-u",
+    "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/cohort-count-contract-v1/freeze_cohort_count_contract.py"
+  ],
+  "start_unix": 1791166947.154855,
+  "producer_sha256": "c569cdbae71458917c6461e31721fe74b940f9162a918709a7d46ad6dd7d5d2d",
+  "review_sha256": "3ec81f094ac144c04d0ea129d91c8f4f48ca4256270e943d2ddfd5b63e02f7b2",
+  "gpu_used": false,
+  "network_used": false,
+  "finish_unix": 1791167379.767495,
+  "exit_code": 0
+}

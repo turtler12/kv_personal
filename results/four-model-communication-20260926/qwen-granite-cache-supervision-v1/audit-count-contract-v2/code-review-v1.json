@@ -1,0 +1,28 @@
+{
+  "approved": true,
+  "files": {
+    "prepare_availability_count_contract_v2.py": {
+      "bytes": 13736,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/audit-count-contract-v2/prepare_availability_count_contract_v2.py",
+      "sha256": "0f77030c0bec2ed72c91adea40b7d1e8c9a20176f74d0311de26fad5b64bf556"
+    },
+    "test_prepare_availability_count_contract_v2.py": {
+      "bytes": 9757,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/audit-count-contract-v2/test_prepare_availability_count_contract_v2.py",
+      "sha256": "174055a76e6694ece95f4d484b75dc895bb870bd26c4e5bf8522f865251c7abb"
+    }
+  },
+  "original_failure": {
+    "bytes": 531,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/audit-v1/availability-audit-failure-v1.json",
+    "sha256": "f042c825bd01472ff5ce974c707fa1acdeb1e023ddc6474c936852cedc29430f"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-cache-supervision-availability-count-contract-v2-code-review/v1",
+  "scope": "Independently reviewed by /root/local_probe_review: 17 tests passed, Ruff clean, Pyright zero errors. One additive CPU audit retry after a metadata parser failure, with exact path/hash/schema/count interpretation for three copies of one verified receipt. Original exposure, current dependency, publication, no-selection, and no-tensor contracts unchanged. Cached wrapper/test/review identities are validated before dispatch and before publication; atomic replacement is rejected.",
+  "verdict": "APPROVE_EXACT_LATENT_CAPTURE_COUNT_CONTRACT_REPAIR",
+  "winner_selected": false
+}

@@ -1,0 +1,21 @@
+{
+  "free_disk_bytes": 2633072263168,
+  "gpu": {
+    "free_bytes": 65639809024,
+    "total_bytes": 85520809984,
+    "uuid": "GPU-884d201e-f9b6-7c1f-7dce-0fed92e25b2e"
+  },
+  "host_memory": {
+    "available_bytes": 463383023616,
+    "process_rss_bytes": 788037632
+  },
+  "own_bytes": 0,
+  "processes": [
+    {
+      "pid": 68068,
+      "used_bytes": 19369295872
+    }
+  ],
+  "schema": "olmo-granite-cache-supervision-training-admission/v1",
+  "unix": 1791033214.697024
+}

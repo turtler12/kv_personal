@@ -1,0 +1,22 @@
+{
+  "complete": true,
+  "files": {
+    "audits-v10.log": {
+      "bytes": 1453,
+      "sha256": "d2694cc2e492e21a45dcf74aaedca044d20cf825be07a3ae7281360fa6bfb50a"
+    },
+    "campaign-v10-checkpoint-hash-validation-v1.json": {
+      "bytes": 1449,
+      "sha256": "56cf53f092c18755b7baa3e7f190bd0317d8a3c0e300eb3608ac3767f0d146a6"
+    },
+    "campaign-v10-completed-cpu-audits.json": {
+      "bytes": 1453,
+      "sha256": "d3a84ecebcd01ea3626794e25bb4a23d4db16258acb5aa8c5f35ca1ce2266b9d"
+    },
+    "campaign-v10-development-tokenizer-audit.json": {
+      "bytes": 197380,
+      "sha256": "f89968ce93406a3796af3e28c075522fa288545a61dab3d7c0c324b781c6f12d"
+    }
+  },
+  "observed_at": 1791094998.8712192
+}

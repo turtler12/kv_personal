@@ -1,0 +1,82 @@
+{
+  "adapter_implementation_approved": false,
+  "approved": true,
+  "author_final_pins_confirmed": true,
+  "deselection_reason": "Heavy full-current-tree scan intentionally reserved for the one actual retry; hostile identity, exclusion, matching and envelope tests passed.",
+  "files": {
+    "prepare_availability.py": {
+      "bytes": 34968,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/availability-identity-contract-v1/prepare_availability.py",
+      "sha256": "dc07c388055ce3462a20ccc9f3d486147ca16397239b5219a478b69983754d3c"
+    },
+    "test_prepare_availability.py": {
+      "bytes": 15203,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/availability-identity-contract-v1/test_prepare_availability.py",
+      "sha256": "fd6946cf3e51715ba27d75cc5a41b0a02b7ec2852deb74e4781db2e4530b60d4"
+    }
+  },
+  "findings": [],
+  "gpu_execution_approved": false,
+  "lineage": {
+    "accepted_precedent_acceptance": {
+      "bytes": 1940,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/data-audit-count-contract-v1/availability-audit-independent-acceptance-v1.json",
+      "sha256": "d73e4f9a7637f624f743cba349d5884938b306b9de27b6ee3abfa35f6c3e6229"
+    },
+    "accepted_precedent_audit": {
+      "bytes": 70970556,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/data-audit-count-contract-v1/availability-audit-v1.json",
+      "sha256": "7c73eaaa80b0d549c479b3798d8fc0b1da61f2ac42b46a8713f307178ffab48c"
+    },
+    "identity_contract_amendment": {
+      "bytes": 5836,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/availability-identity-contract-v1/IDENTITY-CONTRACT-AMENDMENT.md",
+      "sha256": "024e74f57aa6d43590382afe3850fdfb2ee55226bba91da0726ca10c731b9d27"
+    },
+    "identity_contract_review": {
+      "bytes": 966,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/availability-identity-contract-v1/amendment-independent-review-v1.json",
+      "sha256": "1f40310dc03af0928c0a29bfddcc4a20247332fffa179785d229f2f54050aeb1"
+    },
+    "original_auditor": {
+      "bytes": 27859,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/availability-audit-v1/prepare_availability.py",
+      "sha256": "eb6a1177c1d092022df6769287de10c5807ab7b0d1f0476cf34f6a364147407c"
+    },
+    "original_auditor_tests": {
+      "bytes": 11426,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/availability-audit-v1/test_prepare_availability.py",
+      "sha256": "de0de55ad21861ba1cbb62a713708fbaa22f8bcaae0dfb13f1b7d5928348bed2"
+    },
+    "original_code_review": {
+      "bytes": 1439,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/availability-audit-v1/code-review-v1.json",
+      "sha256": "b04a46c2d61cc060ae900db81f14e25604258086a11ef8411c4a9ca6376fa78c"
+    },
+    "original_failure": {
+      "bytes": 523,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/availability-audit-v1/availability-audit-failure-v1.json",
+      "sha256": "4dc84456b1fbc04a989bf56fa0be7f8c312493a187ae31ba9a55a481eda235b4"
+    },
+    "original_failure_evidence": {
+      "bytes": 2251,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/availability-audit-v1/execution-failure-v1/evidence.json",
+      "sha256": "fad8f8bdb3c36c1c490752fffdc520f477dace5d5ba4a02b387118492c20af99"
+    }
+  },
+  "max_retry_executions": 1,
+  "promotion_allowed": false,
+  "pyright": "0 errors",
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "retry_execution_approved": true,
+  "reviewed_by": "independent_local_probe_review",
+  "route_qualified": false,
+  "ruff": "PASS",
+  "schema": "qwen-granite-latent-capacity-availability-identity-auditor-code-review/v1",
+  "selection_approved": false,
+  "tests_deselected": 1,
+  "tests_passed": 25,
+  "verdict": "APPROVE_ONE_OUTCOME_BLIND_CPU_AVAILABILITY_RETRY_ONLY",
+  "winner_selected": false
+}

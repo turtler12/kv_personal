@@ -1,0 +1,23 @@
+{
+  "archive_sha256": "5f72f4752047278c8bf360a18e3734cf4b93bbdd00c684c778425a327cb57179",
+  "local_artifacts": {
+    "precision-diagnostic-v2-exit.json": "precision-diagnostic-v2-exit.json",
+    "precision-diagnostic-v2-launch.json": "precision-diagnostic-v2-launch-remote-exact.json",
+    "precision-diagnostic-v2-supervisor.json": "precision-diagnostic-v2-supervisor.json",
+    "precision-diagnostic-v2/DONE.json": "precision-diagnostic-v2/DONE.json",
+    "precision-diagnostic-v2/progress.json": "precision-diagnostic-v2/progress.json",
+    "precision-diagnostic-v2/result.json": "precision-diagnostic-v2/result.json",
+    "precision-diagnostic-v2/rows.jsonl": "precision-diagnostic-v2/rows.jsonl"
+  },
+  "manifest": {
+    "precision-diagnostic-v2-exit.json": "358a2974a6921db7d02e5f32b9a9bd12aec05080e6aa2725cb33586bf95df083",
+    "precision-diagnostic-v2-launch.json": "d4c324be6cd51d96771f052fd823a15de2e04f6178e9197f8bfe4fae052d4ca3",
+    "precision-diagnostic-v2-supervisor.json": "f7c08946fe756877118e68322f71259b98cc5248d1d9691ec957873137f6bd9b",
+    "precision-diagnostic-v2/DONE.json": "b3679336d24bc964eb95ce7df3eadd99bfe7bf95cacf8f93af382f86481d67ee",
+    "precision-diagnostic-v2/progress.json": "6357416ba772f686471b0b1621fe3ffeddd6910f95fa0448bee748776966fe90",
+    "precision-diagnostic-v2/result.json": "f98197791a5212092e6248447fae34b2b557fff6e0dbb48e03125440c09ef60b",
+    "precision-diagnostic-v2/rows.jsonl": "e62ab7d2856a16fb7c9bb3743b076ac9a31dc9f22dfb97805e20a434e8ba47df"
+  },
+  "note": "Local launch receipt used different JSON whitespace but is semantically identical; exact remote bytes preserved separately.",
+  "ready": true
+}

@@ -1,0 +1,23 @@
+{
+  "pid": 7534,
+  "command": [
+    "/workspace/onetriangle-transfer/.venv/bin/python",
+    "demos/onetriangle-transfer/benchmark.py",
+    "--dataset",
+    "results/onetriangle-qwen-studio-20261003/datasets-v4.json",
+    "--output",
+    "/dev/shm/onetriangle-runs/benchmark-v4",
+    "--base-url",
+    "http://127.0.0.1:8766",
+    "--documents",
+    "128",
+    "--latency-documents",
+    "4",
+    "--repetitions",
+    "3",
+    "--lengths",
+    "512",
+    "2048",
+    "8192"
+  ]
+}

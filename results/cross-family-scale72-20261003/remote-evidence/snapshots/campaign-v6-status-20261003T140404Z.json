@@ -1,0 +1,128 @@
+{
+  "observed_at": 1791036244.047985,
+  "campaign-v6-supervisor.json": {
+    "admission": {
+      "disk_free_bytes": 26868100227072,
+      "gpu_processes": "",
+      "gpus": [
+        [
+          "0",
+          "GPU-f8302f61-3a57-df07-2e7b-f7b6b28a89d7",
+          "81080"
+        ],
+        [
+          "1",
+          "GPU-01546b89-6962-883d-f7ba-1f9cf415857f",
+          "81080"
+        ],
+        [
+          "2",
+          "GPU-b4b39a16-29bd-a4b2-319f-2972dbf09d01",
+          "81080"
+        ],
+        [
+          "3",
+          "GPU-6256d5d8-157e-8e41-85e2-8b2ff6dcd06b",
+          "81080"
+        ],
+        [
+          "4",
+          "GPU-ea009b3e-2d3e-9919-80ab-32f9d9c9643f",
+          "81080"
+        ],
+        [
+          "5",
+          "GPU-1eb2f5ea-1cb6-f9c0-dd7e-623b52618563",
+          "81080"
+        ],
+        [
+          "6",
+          "GPU-780a85bb-fa82-8b95-d13c-f974ec48477b",
+          "81080"
+        ],
+        [
+          "7",
+          "GPU-1376d956-093f-18f2-7bed-cdb5f616ad61",
+          "81080"
+        ]
+      ],
+      "host_memory_available_bytes": 1871279120384
+    },
+    "campaign": "campaign-v6",
+    "command": [
+      "/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python",
+      "-u",
+      "-m",
+      "router.research.real_kv_transfer.cross_family_scale72",
+      "--source",
+      "/home/ubuntu/cross-family-scale72-20261003/models/models--NousResearch--Meta-Llama-3.1-8B-Instruct/snapshots/d10aef7999a2b5ba950ab3974312feeedbfe0b77",
+      "--target",
+      "/home/ubuntu/cross-family-scale72-20261003/models/models--Qwen--Qwen2.5-72B-Instruct/snapshots/1793d8dc84ca3da170f80213bdb82b082f9a65c0",
+      "--output",
+      "/home/ubuntu/cross-family-scale72-20261003/campaign-v6",
+      "--excluded-identities",
+      "/home/ubuntu/cross-family-scale72-20261003/src-v5/historical-excluded-identities.json",
+      "--train-count",
+      "128",
+      "--paired-counterfactual-training",
+      "--ridge-accumulation",
+      "fp64",
+      "--stage",
+      "development"
+    ],
+    "completed": [
+      {
+        "execution": "new",
+        "exit_code": 0,
+        "finished": 1791031461.8343716,
+        "stage": "smoke",
+        "worker_pid": 2308140
+      },
+      {
+        "execution": "new",
+        "exit_code": 0,
+        "finished": 1791034490.8866065,
+        "stage": "train",
+        "worker_pid": 2308300
+      }
+    ],
+    "iteration_sha256": "316b65afa2f5d0a1a1f5f533818f601c8c7c7c75574001a49c77d6aa2942b1aa",
+    "pid": 2308134,
+    "prepare_audit_sha256": "2a838399fc3d248be55dfd2e83b7d7fc630d4e828a05da3e3d9b46edc10ea69b",
+    "ridge_diagnostic_done_sha256": "b9929ff59ad4591f18ce85d3cfe0086cc40daa98fc30494e46d57c78fb6b1341",
+    "ridge_diagnostic_exit_sha256": "d8e4f7fb859085fae952927f2bd91fe268767ea14c1dabb1fc6f7dec0d587aa6",
+    "ridge_diagnostic_independent_audit_sha256": "1d9e237d279854936b15bf4d3fe4f4631c5cfd79dc026ab3ebaa2b7d2a189f21",
+    "ridge_diagnostic_result_sha256": "39bb14e56aa7f8a2e3d985fa51d53bbaa7a6baba615c117aafdac64726ee752a",
+    "ridge_diagnostic_supervisor_sha256": "b76b7c5f1408e370deb91b312093e443c347eabed9dea1e0b4df3c2c9f0b3101",
+    "source_manifest_sha256": "4a67964fbf616542deff3d4a41a387240368ba03df3cd776cba03dba76c93da5",
+    "source_version": "src-v5",
+    "stage": "development",
+    "status": "running",
+    "time": 1791034490.8897042,
+    "worker_pid": 2312908
+  },
+  "campaign-v6/progress.json": {
+    "completed": 177,
+    "stage": "development_paired",
+    "time": 1791036237.479237,
+    "total": 256
+  },
+  "campaign-v6-development.log": {
+    "bytes": 20023,
+    "tail": "ment_paired\", \"time\": 1791036044.0778177, \"total\": 256}\n{\"completed\": 159, \"stage\": \"development_paired\", \"time\": 1791036054.2345035, \"total\": 256}\n{\"completed\": 160, \"stage\": \"development_paired\", \"time\": 1791036064.3928475, \"total\": 256}\n{\"completed\": 161, \"stage\": \"development_paired\", \"time\": 1791036074.5989099, \"total\": 256}\n{\"completed\": 162, \"stage\": \"development_paired\", \"time\": 1791036084.7448194, \"total\": 256}\n{\"completed\": 163, \"stage\": \"development_paired\", \"time\": 1791036094.9478524, \"total\": 256}\n{\"completed\": 164, \"stage\": \"development_paired\", \"time\": 1791036105.0948706, \"total\": 256}\n{\"completed\": 165, \"stage\": \"development_paired\", \"time\": 1791036115.2364147, \"total\": 256}\n{\"completed\": 166, \"stage\": \"development_paired\", \"time\": 1791036125.394042, \"total\": 256}\n{\"completed\": 167, \"stage\": \"development_paired\", \"time\": 1791036135.6172502, \"total\": 256}\n{\"completed\": 168, \"stage\": \"development_paired\", \"time\": 1791036145.766058, \"total\": 256}\n{\"completed\": 169, \"stage\": \"development_paired\", \"time\": 1791036155.9771125, \"total\": 256}\n{\"completed\": 170, \"stage\": \"development_paired\", \"time\": 1791036166.141786, \"total\": 256}\n{\"completed\": 171, \"stage\": \"development_paired\", \"time\": 1791036176.3982518, \"total\": 256}\n{\"completed\": 172, \"stage\": \"development_paired\", \"time\": 1791036186.5573924, \"total\": 256}\n{\"completed\": 173, \"stage\": \"development_paired\", \"time\": 1791036196.7055666, \"total\": 256}\n{\"completed\": 174, \"stage\": \"development_paired\", \"time\": 1791036206.9140694, \"total\": 256}\n{\"completed\": 175, \"stage\": \"development_paired\", \"time\": 1791036217.0861413, \"total\": 256}\n{\"completed\": 176, \"stage\": \"development_paired\", \"time\": 1791036227.3152251, \"total\": 256}\n{\"completed\": 177, \"stage\": \"development_paired\", \"time\": 1791036237.479237, \"total\": 256}\n"
+  },
+  "campaign-v6-supervisor.log": {
+    "bytes": 0,
+    "tail": ""
+  },
+  "gpus": {
+    "rc": 0,
+    "stdout": "0, GPU-f8302f61-3a57-df07-2e7b-f7b6b28a89d7, 30653 MiB, 50427 MiB, 0 %\n1, GPU-01546b89-6962-883d-f7ba-1f9cf415857f, 51443 MiB, 29637 MiB, 0 %\n2, GPU-b4b39a16-29bd-a4b2-319f-2972dbf09d01, 48821 MiB, 32259 MiB, 0 %\n3, GPU-6256d5d8-157e-8e41-85e2-8b2ff6dcd06b, 49537 MiB, 31543 MiB, 100 %\n4, GPU-ea009b3e-2d3e-9919-80ab-32f9d9c9643f, 0 MiB, 81080 MiB, 0 %\n5, GPU-1eb2f5ea-1cb6-f9c0-dd7e-623b52618563, 0 MiB, 81080 MiB, 0 %\n6, GPU-780a85bb-fa82-8b95-d13c-f974ec48477b, 0 MiB, 81080 MiB, 0 %\n7, GPU-1376d956-093f-18f2-7bed-cdb5f616ad61, 0 MiB, 81080 MiB, 0 %\n",
+    "stderr": ""
+  },
+  "gpu_processes": {
+    "rc": 0,
+    "stdout": "2312908, GPU-f8302f61-3a57-df07-2e7b-f7b6b28a89d7, 30644 MiB, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n2312908, GPU-01546b89-6962-883d-f7ba-1f9cf415857f, 51434 MiB, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n2312908, GPU-b4b39a16-29bd-a4b2-319f-2972dbf09d01, 48812 MiB, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n2312908, GPU-6256d5d8-157e-8e41-85e2-8b2ff6dcd06b, 49528 MiB, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n",
+    "stderr": ""
+  }
+}

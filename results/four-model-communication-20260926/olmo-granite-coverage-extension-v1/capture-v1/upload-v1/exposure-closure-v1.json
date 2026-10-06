@@ -1,0 +1,64 @@
+{
+  "audit_implementation": {
+    "bytes": 15136,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-coverage-extension-v1/data-audit-v1/audit.py",
+    "sha256": "08ef34ecb139ea7f534c0d56878b064822693deb41ef7f3470f278152e030aee"
+  },
+  "availability_only": true,
+  "candidate_article_count": 2112,
+  "candidate_historical_overlap_count": 0,
+  "candidate_splits_article_disjoint": true,
+  "candidate_training_count": 2048,
+  "candidate_validation_count": 64,
+  "complete_historical_exposure_closure": true,
+  "completeness_limit": "Complete for explicit SHA-256 article identities present under the supported singular and plural identity keys in the 800 bound regular, non-symlink JSON and JSONL metadata files under results/four-model-communication-20260926 at audit time. This closure cannot establish exposure for identities omitted from metadata, stored outside that tree, stored under unrecognized keys, or stored only in non-JSON formats.",
+  "data_audit": {
+    "bytes": 18523010,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-coverage-extension-v1/data-audit-v1/candidate-selection-audit-v1.json",
+    "sha256": "5dac9292be025497a0e157c858374e45ddb14bbfaaea2b208d119842b5e498c7"
+  },
+  "dependency_bindings": {
+    "bytes": 8003,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-coverage-extension-v1/data-audit-v1/dependency-bindings-v1.json",
+    "sha256": "38c22ac887ae029d3801d3d40dfba12763f19770beb1664dea7b85c0185ee1b1"
+  },
+  "dev_evaluation_performed": false,
+  "exclusion_registry": {
+    "bytes": 1219020,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-coverage-extension-v1/data-audit-v1/exclusion-registry-v1.json",
+    "sha256": "e92813a646d85eb33f100c344041af2d7c525e186e69dae23c8d0dd579441b31"
+  },
+  "gpu_used": false,
+  "historical_article_count": 13140,
+  "identity_input_file_count": 800,
+  "model_forward_performed": false,
+  "network_used": false,
+  "original_route_article_count": 2112,
+  "original_route_articles_present_in_registry": 2112,
+  "original_route_candidate_overlap_count": 0,
+  "outcome_fields_read_for_selection": false,
+  "plural_identity_keys": [
+    "article_identities",
+    "article_sha256s",
+    "candidate_article_sha256s",
+    "exposed_article_sha256s",
+    "historical_article_sha256s"
+  ],
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "olmo-granite-coverage-extension-exposure-closure/v1",
+  "selection_outcome_blind": true,
+  "selection_reperformed": false,
+  "singular_identity_keys": [
+    "article_sha256",
+    "case_article_sha256",
+    "donor_article_sha256",
+    "source_article_sha256",
+    "wrong_source_article_sha256"
+  ],
+  "tensor_cache_read": false,
+  "verdict": "PASS_COMPLETE_HISTORICAL_EXPOSURE_CLOSURE",
+  "winner_selected": false
+}

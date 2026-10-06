@@ -1,0 +1,12 @@
+{
+  "changed_tensors": 9,
+  "endpoint_manifest_sha256": "e1e642a23ff96f56f14745d686f8934280cf7e76ed38c20de33438afa3c3afd5",
+  "initialized_manifest_sha256": "fd3ed157fcbde7e2ed94cd68ccccc73b899176928a81b38318181694f859d6c0",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "olmo-granite-cache-supervision-training-endpoint-change-proof/v1",
+  "tensor_count": 13,
+  "winner_selected": false
+}

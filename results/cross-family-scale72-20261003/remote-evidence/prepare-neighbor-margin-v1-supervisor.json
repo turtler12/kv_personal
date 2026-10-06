@@ -1,0 +1,51 @@
+{
+  "admission": {
+    "cpu_only": true
+  },
+  "candidate": "neighbor-margin-v1",
+  "command": [
+    "/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python",
+    "-u",
+    "/home/ubuntu/cross-family-scale72-20261003/neighbor-margin-src-v1/train_neighbor_margin_v1.py",
+    "--root",
+    "/home/ubuntu/cross-family-scale72-20261003",
+    "--output",
+    "/home/ubuntu/cross-family-scale72-20261003/neighbor-margin-v1",
+    "--policy",
+    "/home/ubuntu/cross-family-scale72-20261003/neighbor-margin-src-v1/policy.json",
+    "--stage",
+    "prepare"
+  ],
+  "completed": [
+    {
+      "done_sha256": "df4b576e4b1c737d327ddcb97b172a77720521c526407797987b0962c954c98e",
+      "exit_code": 0,
+      "finished": 1791197289.3466907,
+      "stage": "prepare",
+      "started": 1791197234.632962,
+      "worker_pid": 2560509
+    }
+  ],
+  "development_or_final_evaluated": false,
+  "finished": 1791197289.3952303,
+  "lock_inode": 26062851,
+  "phase": "prepare",
+  "pid": 2560508,
+  "policy_sha256": "59aea4eed1491fbc00757dbde352e051ade5c869c8a3d1d77779df0845c02ff6",
+  "predecessor_rejection_sha256": {
+    "lower_lr_audit_sha256": "57c78ff73758d073280deb74dca7a30a157018ea0bcbfea50ca37b5df77db805",
+    "lower_lr_prepare_done_sha256": "fd7cdcbb6870354200a6c1864e52e860475c1a8e19e46e1f1c575e47033b8315",
+    "lower_lr_rows_sha256": "3ee8a9964b8b499f6d4d0df2fa439f64e9642949b0299e1da445779b52b10d3a",
+    "lower_lr_schedule_sha256": "6ff8a0d44ef26c7d5c3c03e7607948c5fee641d2bd1487bb02786af48baca4fb",
+    "lower_lr_selection_sha256": "c1f05eb9f8fea550b43d57a485debce930a18b6ea9ff2c37b31e256ef6b019ca",
+    "lower_lr_train_done_sha256": "6848c74984ec7d82129719b269e35d80899f21957e92fe1d935cf0eb4d3a9a49"
+  },
+  "production_manifest_sha256": "58a3d5c807d21be5fff3a0a279b2fb6935fda5df1f11e59f19dd7d5463e951f6",
+  "production_source_version": "src-v10",
+  "source_manifest_sha256": "7a0ac78ae0c8d2fda5c2007892e32f47cd52de58ef9262d0cdeabe2d104a0f31",
+  "source_version": "neighbor-margin-src-v1",
+  "stage": "prepare",
+  "started": 1791197234.6322107,
+  "status": "complete",
+  "worker_pid": 2560509
+}

@@ -1,0 +1,29 @@
+{
+  "files": {
+    "kv-hybrid-src-v1/deployment-manifest.json": {
+      "bytes": 588,
+      "sha256": "5c7161e4a752aeda9b67023da65b9785d624496cfe45e42a37d79c84eee6339e"
+    },
+    "neighbor-kv-hybrid-v1-exit.json": {
+      "bytes": 164,
+      "sha256": "c624af8e3a167740e262256a7f517c1218fe3673ecba4f882d94ac21ab1c547c"
+    },
+    "neighbor-kv-hybrid-v1-supervisor.json": {
+      "bytes": 2801,
+      "sha256": "5672fbb6c8f4eeb2e9195c33d6a2434d6f1358d49cc7a8e21e4c352f2f20a119"
+    },
+    "neighbor-kv-hybrid-v1/DONE.json": {
+      "bytes": 10016,
+      "sha256": "94ff0507bdc0fdd35e92001dd54259f669208b7d48180031c43d68b450eb2a91"
+    },
+    "neighbor-kv-hybrid-v1/provenance.json": {
+      "bytes": 3512,
+      "sha256": "3d18e50fdcf2f39fd03b4499bb6ca5792e367c155a619f9f65b6e60f997a7938"
+    },
+    "neighbor-kv-hybrid-v1/rows.jsonl": {
+      "bytes": 1366512,
+      "sha256": "af55052b36b10b85c0329053a5eb3071dc74638bd773e1ae7e9e81cfa109bc70"
+    }
+  },
+  "time": 1791217975.2815638
+}

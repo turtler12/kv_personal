@@ -1,0 +1,10 @@
+{
+  "time": 1791162171.011754,
+  "status": "running",
+  "supervisor_pid": 2498997,
+  "worker_pid": 2499198,
+  "completed_updates": 112,
+  "last_step": 112,
+  "train_done_exists": false,
+  "train_exit_exists": false
+}

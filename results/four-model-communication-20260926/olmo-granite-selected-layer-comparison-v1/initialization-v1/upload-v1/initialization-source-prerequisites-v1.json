@@ -1,0 +1,560 @@
+{
+  "checks": {
+    "all_16_accepted_fit_reuse": true,
+    "all_16_capture_stat_identities_match_route_capture_physical_closure": true,
+    "all_16_historical_file_bindings_match_fit_physical_closure": true,
+    "all_16_in_accepted_original_training_order": true,
+    "all_16_present_in_fit_capture_metadata": true,
+    "all_16_present_in_route_combined_manifest": true,
+    "all_16_schema_less_payload_contract": true,
+    "all_16_shapes_are_fp32_derope_32_by_s_by_8192": true,
+    "all_16_source_only_prefix_captures": true,
+    "all_16_training_stat_identities_match_route_training_physical_closure": true,
+    "historical_tensor_content_hashes_computed": 0,
+    "network_operations_performed": 0,
+    "new_source_capture_performed": false,
+    "new_source_capture_required": false,
+    "ordered_paths_are_fit_source_00_through_15": true,
+    "source_tensor_values_loaded": 0
+  },
+  "future_gpu_phase_requirements": {
+    "current_lstat_must_equal_accepted_stat": true,
+    "current_lstat_required_before_load": true,
+    "granite_target_responses_must_be_generated_online_prefix_only": true,
+    "historical_content_rehash_forbidden": true,
+    "new_source_capture_forbidden": true,
+    "payload_domain_and_shape_validation_required_after_authorized_load": true
+  },
+  "gpu_execution_approved": false,
+  "initialization_case_ids": [
+    "wikitext-train-2a32d18e9ded9bfa65b356f5",
+    "wikitext-train-8975b9f03c3d5c3fd2cfc1c1",
+    "wikitext-train-16451d8d281100414fe73ce2",
+    "wikitext-train-9f3b5013c0302f4665ebbab7",
+    "wikitext-train-2873381208227f198f7b3ff8",
+    "wikitext-train-21205296123793479023a773",
+    "wikitext-train-be97543ca16b601ea6946f7f",
+    "wikitext-train-268b1a57527f81e766a10f4a",
+    "wikitext-train-3a23da8cd2547c2c14d3322f",
+    "wikitext-train-e551ef4aed207f4f69387cca",
+    "wikitext-train-8f1465ba13b1b607e87c0f74",
+    "wikitext-train-b4b77cfe14b9361875eaeba1",
+    "wikitext-train-efdaa331bf1786df95af4f52",
+    "wikitext-train-df8e08e6f90e57afa88c1c56",
+    "wikitext-train-2d2f7aa0df6063cfc188239e",
+    "wikitext-train-b3095decba124f812bd228b7"
+  ],
+  "initialization_case_ids_sha256": "5ee5681611b3b5058a1c50acd8d6b5a6217dc0446776948017bd0866a6dc9b74",
+  "initialization_cases": 16,
+  "metadata_inputs": {
+    "fit_initialization_report": {
+      "bytes": 19928,
+      "path": "results/four-model-communication-20260926/olmo-granite-adapter-fit-v1/retrieved-v4/run-v1/initialization/report.json",
+      "sha256": "23ce6e79721146cd38bf1b2b3adc49ee854ffd170940d0d63d187c33b641c47f"
+    },
+    "fit_physical_closure": {
+      "bytes": 28653,
+      "path": "results/four-model-communication-20260926/olmo-granite-adapter-fit-v1/physical-closure-v4.json",
+      "sha256": "5feb2f1c4981f07be83797ff791ea99a8a54ab0cc75f5a43c1638d538f11a184"
+    },
+    "fit_source_captures": {
+      "bytes": 1012592,
+      "path": "results/four-model-communication-20260926/olmo-granite-adapter-fit-v1/retrieved-v4/run-v1/source/captures.json",
+      "sha256": "55cc87c751f163238cf46d37ff99ed7e1f89bf79543a3e8b65f0bb2c42523aaa"
+    },
+    "route_capture_physical_closure": {
+      "bytes": 546994,
+      "path": "results/four-model-communication-20260926/olmo-granite-route-v1/capture-physical-closure-v1.json",
+      "sha256": "3fa66b3957c2a09870b808a855bb312f15d4724ae87fc73379616201f96acc61"
+    },
+    "route_cases": {
+      "bytes": 18739210,
+      "path": "results/four-model-communication-20260926/olmo-granite-route-v1/data-v1/cases-v1.json",
+      "sha256": "97720edec35e67686046342f0264d2e29244472987a051b7edceec32c9d10266"
+    },
+    "route_combined_source_manifest": {
+      "bytes": 120530038,
+      "path": "results/four-model-communication-20260926/olmo-granite-route-v1/retrieved-capture-v1/run-v1/source/combined-manifest.json",
+      "sha256": "bb1b92f94e9eade597dae715ae1cefd4ed3bcf9d13e31008e24647e7e62c01df"
+    },
+    "route_training_physical_closure": {
+      "bytes": 539617,
+      "path": "results/four-model-communication-20260926/olmo-granite-route-v1/training-admission-retry-v1/training-physical-closure-v1.json",
+      "sha256": "27d522d552e7ced806b271e4a57bd76bc9ac40e1015ba376b56e71b5c7c65956"
+    }
+  },
+  "metadata_prerequisites_verified": true,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "olmo-granite-selected-layer-initialization-source-prerequisites/v1",
+  "source_only": true,
+  "sources": [
+    {
+      "accepted_stat": {
+        "bytes": 278930793,
+        "device": 64769,
+        "inode": 168507896,
+        "mtime_ns": 1790982482086199927,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-adapter-fit-v1/attempt-v1/run-v1/source/00.pt"
+      },
+      "bytes": 278930793,
+      "case_id": "wikitext-train-2a32d18e9ded9bfa65b356f5",
+      "domain": "OLMo native prefix-only FP32 de-RoPE K/V content",
+      "dtype": "torch.float32",
+      "historical_sha256": "931fcf9d1358e1ccdfae4bc75afae15ccd190859bfbcc79a64b327ead9aeb352",
+      "initialization_order": 0,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-adapter-fit-v1/attempt-v1/run-v1/source/00.pt",
+      "payload_schema": null,
+      "payload_schema_contract": "schema-less accepted fit reuse; not olmo-granite-route-source-capture/v1",
+      "prefix_ids_sha256": "152bf724b180cba86fb389c8d66d59c7e4fe8f01dcef4258f52205248a74a948",
+      "provenance": "accepted_fit_reuse",
+      "route_training_order": 13,
+      "shape": [
+        32,
+        266,
+        8192
+      ],
+      "source_artifact_manifest_sha256": "450cd11eddc2eaf4285a0b89c58f5588bd348bef68ea0c53aef4c8f69e023400",
+      "source_model_identity": "allenai/OLMo-2-1124-7B-Instruct@470b1fba1ae01581f270116362ee4aa1b97f4c84",
+      "source_only": true
+    },
+    {
+      "accepted_stat": {
+        "bytes": 236986665,
+        "device": 64769,
+        "inode": 168507897,
+        "mtime_ns": 1790982482698193913,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-adapter-fit-v1/attempt-v1/run-v1/source/01.pt"
+      },
+      "bytes": 236986665,
+      "case_id": "wikitext-train-8975b9f03c3d5c3fd2cfc1c1",
+      "domain": "OLMo native prefix-only FP32 de-RoPE K/V content",
+      "dtype": "torch.float32",
+      "historical_sha256": "2f53d3f3a11d7416887de0f9f488c4f7ba4f1a77160ff6617e45002e5f17f94a",
+      "initialization_order": 1,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-adapter-fit-v1/attempt-v1/run-v1/source/01.pt",
+      "payload_schema": null,
+      "payload_schema_contract": "schema-less accepted fit reuse; not olmo-granite-route-source-capture/v1",
+      "prefix_ids_sha256": "cb53099e83294280919ba439e76854c7c217f3515e1fe7f5df12987dfd17622c",
+      "provenance": "accepted_fit_reuse",
+      "route_training_order": 26,
+      "shape": [
+        32,
+        226,
+        8192
+      ],
+      "source_artifact_manifest_sha256": "450cd11eddc2eaf4285a0b89c58f5588bd348bef68ea0c53aef4c8f69e023400",
+      "source_model_identity": "allenai/OLMo-2-1124-7B-Instruct@470b1fba1ae01581f270116362ee4aa1b97f4c84",
+      "source_only": true
+    },
+    {
+      "accepted_stat": {
+        "bytes": 277882281,
+        "device": 64769,
+        "inode": 168507898,
+        "mtime_ns": 1790982483327187732,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-adapter-fit-v1/attempt-v1/run-v1/source/02.pt"
+      },
+      "bytes": 277882281,
+      "case_id": "wikitext-train-16451d8d281100414fe73ce2",
+      "domain": "OLMo native prefix-only FP32 de-RoPE K/V content",
+      "dtype": "torch.float32",
+      "historical_sha256": "af264ec57bae565b3851094db11190316dc96672ce5eaa9ef40355d2c81cf1c1",
+      "initialization_order": 2,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-adapter-fit-v1/attempt-v1/run-v1/source/02.pt",
+      "payload_schema": null,
+      "payload_schema_contract": "schema-less accepted fit reuse; not olmo-granite-route-source-capture/v1",
+      "prefix_ids_sha256": "e2197ce7a09fa83bbed049b222ee0994b5b725b746c1544b94fd9351e0939641",
+      "provenance": "accepted_fit_reuse",
+      "route_training_order": 71,
+      "shape": [
+        32,
+        265,
+        8192
+      ],
+      "source_artifact_manifest_sha256": "450cd11eddc2eaf4285a0b89c58f5588bd348bef68ea0c53aef4c8f69e023400",
+      "source_model_identity": "allenai/OLMo-2-1124-7B-Instruct@470b1fba1ae01581f270116362ee4aa1b97f4c84",
+      "source_only": true
+    },
+    {
+      "accepted_stat": {
+        "bytes": 279979433,
+        "device": 64769,
+        "inode": 168507899,
+        "mtime_ns": 1790982483993181187,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-adapter-fit-v1/attempt-v1/run-v1/source/03.pt"
+      },
+      "bytes": 279979433,
+      "case_id": "wikitext-train-9f3b5013c0302f4665ebbab7",
+      "domain": "OLMo native prefix-only FP32 de-RoPE K/V content",
+      "dtype": "torch.float32",
+      "historical_sha256": "06a953de4333cff5661715d0f8b4c6cace537dc74ae417ce75860011e8f53b69",
+      "initialization_order": 3,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-adapter-fit-v1/attempt-v1/run-v1/source/03.pt",
+      "payload_schema": null,
+      "payload_schema_contract": "schema-less accepted fit reuse; not olmo-granite-route-source-capture/v1",
+      "prefix_ids_sha256": "979b521afa8005307e19d6ca981244d86552bfb541529cdec3d6919ec395c9ff",
+      "provenance": "accepted_fit_reuse",
+      "route_training_order": 107,
+      "shape": [
+        32,
+        267,
+        8192
+      ],
+      "source_artifact_manifest_sha256": "450cd11eddc2eaf4285a0b89c58f5588bd348bef68ea0c53aef4c8f69e023400",
+      "source_model_identity": "allenai/OLMo-2-1124-7B-Instruct@470b1fba1ae01581f270116362ee4aa1b97f4c84",
+      "source_only": true
+    },
+    {
+      "accepted_stat": {
+        "bytes": 286271081,
+        "device": 64769,
+        "inode": 168507900,
+        "mtime_ns": 1790982484651174721,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-adapter-fit-v1/attempt-v1/run-v1/source/04.pt"
+      },
+      "bytes": 286271081,
+      "case_id": "wikitext-train-2873381208227f198f7b3ff8",
+      "domain": "OLMo native prefix-only FP32 de-RoPE K/V content",
+      "dtype": "torch.float32",
+      "historical_sha256": "ee4b7e28ed824dc76551aeb06c8f8a9eb54be838ac2ce2964655e3c948144312",
+      "initialization_order": 4,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-adapter-fit-v1/attempt-v1/run-v1/source/04.pt",
+      "payload_schema": null,
+      "payload_schema_contract": "schema-less accepted fit reuse; not olmo-granite-route-source-capture/v1",
+      "prefix_ids_sha256": "29773645cde91b1d82eba71dc0d4bc62067e0b7f7bb9272df7e4d178e3b66f3e",
+      "provenance": "accepted_fit_reuse",
+      "route_training_order": 0,
+      "shape": [
+        32,
+        273,
+        8192
+      ],
+      "source_artifact_manifest_sha256": "450cd11eddc2eaf4285a0b89c58f5588bd348bef68ea0c53aef4c8f69e023400",
+      "source_model_identity": "allenai/OLMo-2-1124-7B-Instruct@470b1fba1ae01581f270116362ee4aa1b97f4c84",
+      "source_only": true
+    },
+    {
+      "accepted_stat": {
+        "bytes": 283125225,
+        "device": 64769,
+        "inode": 168507901,
+        "mtime_ns": 1790982485336167990,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-adapter-fit-v1/attempt-v1/run-v1/source/05.pt"
+      },
+      "bytes": 283125225,
+      "case_id": "wikitext-train-21205296123793479023a773",
+      "domain": "OLMo native prefix-only FP32 de-RoPE K/V content",
+      "dtype": "torch.float32",
+      "historical_sha256": "efc0f18b1517eac28b1d0c1452e248aa35cd5c8f141cef2a8437c7fe5d497ddc",
+      "initialization_order": 5,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-adapter-fit-v1/attempt-v1/run-v1/source/05.pt",
+      "payload_schema": null,
+      "payload_schema_contract": "schema-less accepted fit reuse; not olmo-granite-route-source-capture/v1",
+      "prefix_ids_sha256": "0b5423a4da96e96cd5980ea52cfaf7927e4de686b677a2531fc5a3e7dd34ba9d",
+      "provenance": "accepted_fit_reuse",
+      "route_training_order": 34,
+      "shape": [
+        32,
+        270,
+        8192
+      ],
+      "source_artifact_manifest_sha256": "450cd11eddc2eaf4285a0b89c58f5588bd348bef68ea0c53aef4c8f69e023400",
+      "source_model_identity": "allenai/OLMo-2-1124-7B-Instruct@470b1fba1ae01581f270116362ee4aa1b97f4c84",
+      "source_only": true
+    },
+    {
+      "accepted_stat": {
+        "bytes": 274736425,
+        "device": 64769,
+        "inode": 168507902,
+        "mtime_ns": 1790982485998161485,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-adapter-fit-v1/attempt-v1/run-v1/source/06.pt"
+      },
+      "bytes": 274736425,
+      "case_id": "wikitext-train-be97543ca16b601ea6946f7f",
+      "domain": "OLMo native prefix-only FP32 de-RoPE K/V content",
+      "dtype": "torch.float32",
+      "historical_sha256": "e9e31dcc902a8defcb05402502440ce6c73731f642ebfb69d4a00a94b32265d6",
+      "initialization_order": 6,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-adapter-fit-v1/attempt-v1/run-v1/source/06.pt",
+      "payload_schema": null,
+      "payload_schema_contract": "schema-less accepted fit reuse; not olmo-granite-route-source-capture/v1",
+      "prefix_ids_sha256": "3229a52433303d87237a0390107e1f992916eb5b4f0fb319b9df12b9f7a3d527",
+      "provenance": "accepted_fit_reuse",
+      "route_training_order": 79,
+      "shape": [
+        32,
+        262,
+        8192
+      ],
+      "source_artifact_manifest_sha256": "450cd11eddc2eaf4285a0b89c58f5588bd348bef68ea0c53aef4c8f69e023400",
+      "source_model_identity": "allenai/OLMo-2-1124-7B-Instruct@470b1fba1ae01581f270116362ee4aa1b97f4c84",
+      "source_only": true
+    },
+    {
+      "accepted_stat": {
+        "bytes": 277882281,
+        "device": 64769,
+        "inode": 168507903,
+        "mtime_ns": 1790982486645155127,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-adapter-fit-v1/attempt-v1/run-v1/source/07.pt"
+      },
+      "bytes": 277882281,
+      "case_id": "wikitext-train-268b1a57527f81e766a10f4a",
+      "domain": "OLMo native prefix-only FP32 de-RoPE K/V content",
+      "dtype": "torch.float32",
+      "historical_sha256": "3957d8fe4cf71cfece624dc2b7b6aee78d3406fa301de9b464575386fde4ea8e",
+      "initialization_order": 7,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-adapter-fit-v1/attempt-v1/run-v1/source/07.pt",
+      "payload_schema": null,
+      "payload_schema_contract": "schema-less accepted fit reuse; not olmo-granite-route-source-capture/v1",
+      "prefix_ids_sha256": "062fb14b93970dc0350e4e8b4b0ae20f74b10b6e42fc667eb4e3137bf8868baa",
+      "provenance": "accepted_fit_reuse",
+      "route_training_order": 121,
+      "shape": [
+        32,
+        265,
+        8192
+      ],
+      "source_artifact_manifest_sha256": "450cd11eddc2eaf4285a0b89c58f5588bd348bef68ea0c53aef4c8f69e023400",
+      "source_model_identity": "allenai/OLMo-2-1124-7B-Instruct@470b1fba1ae01581f270116362ee4aa1b97f4c84",
+      "source_only": true
+    },
+    {
+      "accepted_stat": {
+        "bytes": 557859817,
+        "device": 64769,
+        "inode": 168507904,
+        "mtime_ns": 1790982487661145143,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-adapter-fit-v1/attempt-v1/run-v1/source/08.pt"
+      },
+      "bytes": 557859817,
+      "case_id": "wikitext-train-3a23da8cd2547c2c14d3322f",
+      "domain": "OLMo native prefix-only FP32 de-RoPE K/V content",
+      "dtype": "torch.float32",
+      "historical_sha256": "dc6388ad16dda7fb25a86ff6c9cb6ea6abc0343544531c15992339467e572c81",
+      "initialization_order": 8,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-adapter-fit-v1/attempt-v1/run-v1/source/08.pt",
+      "payload_schema": null,
+      "payload_schema_contract": "schema-less accepted fit reuse; not olmo-granite-route-source-capture/v1",
+      "prefix_ids_sha256": "2de5b1a0222d0a25da4e4b98348cbc5c46a12e2a52b8d66f384a2225e3755405",
+      "provenance": "accepted_fit_reuse",
+      "route_training_order": 4,
+      "shape": [
+        32,
+        532,
+        8192
+      ],
+      "source_artifact_manifest_sha256": "450cd11eddc2eaf4285a0b89c58f5588bd348bef68ea0c53aef4c8f69e023400",
+      "source_model_identity": "allenai/OLMo-2-1124-7B-Instruct@470b1fba1ae01581f270116362ee4aa1b97f4c84",
+      "source_only": true
+    },
+    {
+      "accepted_stat": {
+        "bytes": 505429545,
+        "device": 64769,
+        "inode": 168507905,
+        "mtime_ns": 1790982488812133832,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-adapter-fit-v1/attempt-v1/run-v1/source/09.pt"
+      },
+      "bytes": 505429545,
+      "case_id": "wikitext-train-e551ef4aed207f4f69387cca",
+      "domain": "OLMo native prefix-only FP32 de-RoPE K/V content",
+      "dtype": "torch.float32",
+      "historical_sha256": "03d27701b383afdc223c2f09ae73714155ba2dcd0932428360261508592a3543",
+      "initialization_order": 9,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-adapter-fit-v1/attempt-v1/run-v1/source/09.pt",
+      "payload_schema": null,
+      "payload_schema_contract": "schema-less accepted fit reuse; not olmo-granite-route-source-capture/v1",
+      "prefix_ids_sha256": "02972db7a64dc802beba6e9524aa5e5b8b95ab2710c548043f5e4dbc3da6c4f2",
+      "provenance": "accepted_fit_reuse",
+      "route_training_order": 90,
+      "shape": [
+        32,
+        482,
+        8192
+      ],
+      "source_artifact_manifest_sha256": "450cd11eddc2eaf4285a0b89c58f5588bd348bef68ea0c53aef4c8f69e023400",
+      "source_model_identity": "allenai/OLMo-2-1124-7B-Instruct@470b1fba1ae01581f270116362ee4aa1b97f4c84",
+      "source_only": true
+    },
+    {
+      "accepted_stat": {
+        "bytes": 511721193,
+        "device": 64769,
+        "inode": 168507906,
+        "mtime_ns": 1790982489923122915,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-adapter-fit-v1/attempt-v1/run-v1/source/10.pt"
+      },
+      "bytes": 511721193,
+      "case_id": "wikitext-train-8f1465ba13b1b607e87c0f74",
+      "domain": "OLMo native prefix-only FP32 de-RoPE K/V content",
+      "dtype": "torch.float32",
+      "historical_sha256": "f59fa623585b44dce3a9f3c435e6f0022e2237b4051417ef79b96315d3a792c9",
+      "initialization_order": 10,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-adapter-fit-v1/attempt-v1/run-v1/source/10.pt",
+      "payload_schema": null,
+      "payload_schema_contract": "schema-less accepted fit reuse; not olmo-granite-route-source-capture/v1",
+      "prefix_ids_sha256": "257ff61dbd48468b71a175130777b4058aaa66c9fc11674d694105d9bf2c4c3d",
+      "provenance": "accepted_fit_reuse",
+      "route_training_order": 103,
+      "shape": [
+        32,
+        488,
+        8192
+      ],
+      "source_artifact_manifest_sha256": "450cd11eddc2eaf4285a0b89c58f5588bd348bef68ea0c53aef4c8f69e023400",
+      "source_model_identity": "allenai/OLMo-2-1124-7B-Instruct@470b1fba1ae01581f270116362ee4aa1b97f4c84",
+      "source_only": true
+    },
+    {
+      "accepted_stat": {
+        "bytes": 564151465,
+        "device": 64769,
+        "inode": 168507907,
+        "mtime_ns": 1790982491119111162,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-adapter-fit-v1/attempt-v1/run-v1/source/11.pt"
+      },
+      "bytes": 564151465,
+      "case_id": "wikitext-train-b4b77cfe14b9361875eaeba1",
+      "domain": "OLMo native prefix-only FP32 de-RoPE K/V content",
+      "dtype": "torch.float32",
+      "historical_sha256": "2b341d95c40e43a9adb676e8bacefc97210fe113f0ce1155d1bc16ab2f94d853",
+      "initialization_order": 11,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-adapter-fit-v1/attempt-v1/run-v1/source/11.pt",
+      "payload_schema": null,
+      "payload_schema_contract": "schema-less accepted fit reuse; not olmo-granite-route-source-capture/v1",
+      "prefix_ids_sha256": "8c8c166388aff13968e06882a123bcce34a33b1d19aba624a4003af01f85a388",
+      "provenance": "accepted_fit_reuse",
+      "route_training_order": 125,
+      "shape": [
+        32,
+        538,
+        8192
+      ],
+      "source_artifact_manifest_sha256": "450cd11eddc2eaf4285a0b89c58f5588bd348bef68ea0c53aef4c8f69e023400",
+      "source_model_identity": "allenai/OLMo-2-1124-7B-Instruct@470b1fba1ae01581f270116362ee4aa1b97f4c84",
+      "source_only": true
+    },
+    {
+      "accepted_stat": {
+        "bytes": 549470889,
+        "device": 64769,
+        "inode": 168507908,
+        "mtime_ns": 1790982492357098997,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-adapter-fit-v1/attempt-v1/run-v1/source/12.pt"
+      },
+      "bytes": 549470889,
+      "case_id": "wikitext-train-efdaa331bf1786df95af4f52",
+      "domain": "OLMo native prefix-only FP32 de-RoPE K/V content",
+      "dtype": "torch.float32",
+      "historical_sha256": "b5c3cb09b45627433c3b5e9e0c98447ffcce62abb29d0bdaf9ca630f630d8d37",
+      "initialization_order": 12,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-adapter-fit-v1/attempt-v1/run-v1/source/12.pt",
+      "payload_schema": null,
+      "payload_schema_contract": "schema-less accepted fit reuse; not olmo-granite-route-source-capture/v1",
+      "prefix_ids_sha256": "277d448f577d929d5c870e2d1fa5d2956f097f7c53d30e9fff2c0224ffd6418c",
+      "provenance": "accepted_fit_reuse",
+      "route_training_order": 64,
+      "shape": [
+        32,
+        524,
+        8192
+      ],
+      "source_artifact_manifest_sha256": "450cd11eddc2eaf4285a0b89c58f5588bd348bef68ea0c53aef4c8f69e023400",
+      "source_model_identity": "allenai/OLMo-2-1124-7B-Instruct@470b1fba1ae01581f270116362ee4aa1b97f4c84",
+      "source_only": true
+    },
+    {
+      "accepted_stat": {
+        "bytes": 538984937,
+        "device": 64769,
+        "inode": 168507909,
+        "mtime_ns": 1790982493551087264,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-adapter-fit-v1/attempt-v1/run-v1/source/13.pt"
+      },
+      "bytes": 538984937,
+      "case_id": "wikitext-train-df8e08e6f90e57afa88c1c56",
+      "domain": "OLMo native prefix-only FP32 de-RoPE K/V content",
+      "dtype": "torch.float32",
+      "historical_sha256": "9030212128907ebf370de576b744c3bdb71e60ca6f3c900a6556100a2e41bc28",
+      "initialization_order": 13,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-adapter-fit-v1/attempt-v1/run-v1/source/13.pt",
+      "payload_schema": null,
+      "payload_schema_contract": "schema-less accepted fit reuse; not olmo-granite-route-source-capture/v1",
+      "prefix_ids_sha256": "1c896655e391962848d7906dab9288303904520eb4bcb356674ed8660485c2c9",
+      "provenance": "accepted_fit_reuse",
+      "route_training_order": 62,
+      "shape": [
+        32,
+        514,
+        8192
+      ],
+      "source_artifact_manifest_sha256": "450cd11eddc2eaf4285a0b89c58f5588bd348bef68ea0c53aef4c8f69e023400",
+      "source_model_identity": "allenai/OLMo-2-1124-7B-Instruct@470b1fba1ae01581f270116362ee4aa1b97f4c84",
+      "source_only": true
+    },
+    {
+      "accepted_stat": {
+        "bytes": 580929065,
+        "device": 64769,
+        "inode": 168507910,
+        "mtime_ns": 1790982494776075226,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-adapter-fit-v1/attempt-v1/run-v1/source/14.pt"
+      },
+      "bytes": 580929065,
+      "case_id": "wikitext-train-2d2f7aa0df6063cfc188239e",
+      "domain": "OLMo native prefix-only FP32 de-RoPE K/V content",
+      "dtype": "torch.float32",
+      "historical_sha256": "168524e93a5221a8d485e65c19753494c32b24e877f605cd2c5d777d6f742652",
+      "initialization_order": 14,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-adapter-fit-v1/attempt-v1/run-v1/source/14.pt",
+      "payload_schema": null,
+      "payload_schema_contract": "schema-less accepted fit reuse; not olmo-granite-route-source-capture/v1",
+      "prefix_ids_sha256": "1d1912096d3f74a52831e245f9ab92d9b1e050a765b3bbad9c3a2d87d7f30e75",
+      "provenance": "accepted_fit_reuse",
+      "route_training_order": 112,
+      "shape": [
+        32,
+        554,
+        8192
+      ],
+      "source_artifact_manifest_sha256": "450cd11eddc2eaf4285a0b89c58f5588bd348bef68ea0c53aef4c8f69e023400",
+      "source_model_identity": "allenai/OLMo-2-1124-7B-Instruct@470b1fba1ae01581f270116362ee4aa1b97f4c84",
+      "source_only": true
+    },
+    {
+      "accepted_stat": {
+        "bytes": 578831721,
+        "device": 64769,
+        "inode": 168507911,
+        "mtime_ns": 1790982496036062845,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-adapter-fit-v1/attempt-v1/run-v1/source/15.pt"
+      },
+      "bytes": 578831721,
+      "case_id": "wikitext-train-b3095decba124f812bd228b7",
+      "domain": "OLMo native prefix-only FP32 de-RoPE K/V content",
+      "dtype": "torch.float32",
+      "historical_sha256": "b443aca5b4c902ce15e500a51feb370d36935cb769ca661097199414835ee2cf",
+      "initialization_order": 15,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-adapter-fit-v1/attempt-v1/run-v1/source/15.pt",
+      "payload_schema": null,
+      "payload_schema_contract": "schema-less accepted fit reuse; not olmo-granite-route-source-capture/v1",
+      "prefix_ids_sha256": "e4e51b543fb5ca74e496d96311597f73703341449daaa9aaa5057f3170fac97b",
+      "provenance": "accepted_fit_reuse",
+      "route_training_order": 17,
+      "shape": [
+        32,
+        552,
+        8192
+      ],
+      "source_artifact_manifest_sha256": "450cd11eddc2eaf4285a0b89c58f5588bd348bef68ea0c53aef4c8f69e023400",
+      "source_model_identity": "allenai/OLMo-2-1124-7B-Instruct@470b1fba1ae01581f270116362ee4aa1b97f4c84",
+      "source_only": true
+    }
+  ],
+  "winner_selected": false
+}

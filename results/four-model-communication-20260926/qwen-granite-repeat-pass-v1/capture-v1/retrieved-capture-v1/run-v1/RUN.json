@@ -1,0 +1,11 @@
+{
+  "config_sha256": "973426f0f8dc12026930b7c0b7bfc54d998d681ee61367e066d40fa867519396",
+  "pid": 516771,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-repeat-pass-source-capture-run/v1",
+  "started_unix": 1791038938.9904313,
+  "winner_selected": false
+}

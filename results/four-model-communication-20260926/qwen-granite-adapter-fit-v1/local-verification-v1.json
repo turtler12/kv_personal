@@ -1,0 +1,41 @@
+{
+  "files": {
+    "build_bundle.py": {
+      "bytes": 5702,
+      "sha256": "308478a1824eb3ae8b40c97e9fb914169d6d0202864ebf6b4819058c0b762ed5"
+    },
+    "fit_probe.py": {
+      "bytes": 65399,
+      "sha256": "9990de33976b108c691055ce0623786b5fd41c48b57add922fc37f401fa98197"
+    },
+    "launch_probe.py": {
+      "bytes": 12772,
+      "sha256": "a120220afc6aa14bc372c4a6a720f8ceeba07d266601c592ada5d48eeb72ef62"
+    },
+    "operate.py": {
+      "bytes": 6481,
+      "sha256": "4e1ee2ba7bea8ce0337349d55856f92e9a4438b587f1f7a5615f9ee44aaf758a"
+    },
+    "render_preflight.py": {
+      "bytes": 2785,
+      "sha256": "44eaa99bfa87d09e688b0659292cfdf5d8f4c4f20aed0b8959ace68ab127bdc9"
+    },
+    "test_fit_probe.py": {
+      "bytes": 17950,
+      "sha256": "360fb42553969d74b48092efa140a351bbcd931d52c0f6a6a131609ff18d7217"
+    },
+    "test_launch_probe.py": {
+      "bytes": 8064,
+      "sha256": "db2a6b0c286c9c9e49c285684c99d210f5ade1ee8b37d661c23d7993919553fb"
+    },
+    "test_operate.py": {
+      "bytes": 2213,
+      "sha256": "cdc5624bbdea0abec7ea274c4fd6969db894084a023b8242dccce58ae05f8ae4"
+    }
+  },
+  "gpu_started": false,
+  "local_tokenizer_replay": "Unavailable: historical local Granite snapshot absent or mismatched; actual remote CPU tokenization+alignment replay mandatory before launch",
+  "pyright_errors": 0,
+  "ruff": "passed",
+  "tests_passed": 21
+}

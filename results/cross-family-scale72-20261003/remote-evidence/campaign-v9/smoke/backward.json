@@ -1,0 +1,22 @@
+[
+  {
+    "bucket": 128,
+    "case_id": "train-202610030-0000-t128",
+    "ce": 10.547507345676422,
+    "gradient_norm": 88481.75,
+    "loss": 10.639353880286217,
+    "mse": 1.8369306921958923,
+    "questions": 16,
+    "supervised_tokens": 32
+  },
+  {
+    "bucket": 1024,
+    "case_id": "train-202610030-0000-t1024",
+    "ce": 11.719876408576965,
+    "gradient_norm": 12806.3330078125,
+    "loss": 11.8397316634655,
+    "mse": 2.397105097770691,
+    "questions": 16,
+    "supervised_tokens": 32
+  }
+]

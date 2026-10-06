@@ -1,0 +1,28 @@
+{
+  "actual_tensor_proof_completed_on_original_host": true,
+  "checkpoint_sha256": {
+    "step-00000.pt": "eb871f704599c73e32722ee2f9dc0b246c7a1c2641d0d9a3789874a5815b3330",
+    "step-00032.pt": "62dac27787ff9cae1597fc09fd8523cbd28dfbdfc901c3d8b0f2c7fd7f95724f",
+    "step-00064.pt": "7516199cf277d73854baf32d8c7f8dc1ca771cd3684f65726a517b17249d3174",
+    "step-00096.pt": "8ac0af9668900f5e27fae4d38ba9c0611eec8c43ed572bf1ffb61069ffeb67bd",
+    "step-00128.pt": "e5728d2747e68c200a674e0f402f469afff409c2463847b67f4f41c3ae03e562"
+  },
+  "private_payloads_transferred": false,
+  "scope": "pre-evaluation training proof and GPU admission only; no quality result",
+  "selected_gpus": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "snapshot_sha256": "a1607e23de1cd840ce5b97d947a0a049a073b84261b1876a0176325bc0aa4b5a",
+  "supervisor_pid": 2508965,
+  "train_done_sha256": "a62df9a8959853754719e0c97a2c1e6bc0caa2170d63361fe8934d666e87b834",
+  "unrelated_gpus_preserved": [
+    4,
+    5,
+    6
+  ],
+  "validation_passed": true,
+  "worker_pid": 2509094
+}

@@ -1,0 +1,15 @@
+{
+  "approved": true,
+  "archive_sha256": "af71081f68463be7b37ce102f5bf70f2e8b263f4b2fcdfbc50a408fa844dcbd1",
+  "config_sha256": "a3386a61b9bffd7d87daffdaf46dd8858069d2d1e3d9083fc178160b710f035a",
+  "driver_sha256": "862b9e41fd56de5c5f256f6e89d9733cf313a0597c68006bfff63890fa58fc72",
+  "launcher_sha256": "ab8134d42159590b02eaec975d21a883f3c86ed69f965b2aef2066678c5fc493",
+  "manifest_sha256": "dc07d82431f0b4a362fcfff4c0ed05bd0ed1005840c077a0f5685a06f33e3c7a",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "olmo-granite-selected-layer-calibration-independent-readiness/v1",
+  "verdict": "APPROVE_FROZEN_TRAIN_ONLY_LAYER_CALIBRATION",
+  "winner_selected": false
+}

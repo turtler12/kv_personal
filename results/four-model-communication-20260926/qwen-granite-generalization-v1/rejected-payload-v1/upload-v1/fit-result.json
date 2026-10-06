@@ -1,0 +1,143 @@
+{
+  "admission": {
+    "bytes": 457,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-adapter-fit-map-retry-v1/attempt-v1/run-v1/admission.json",
+    "sha256": "0a3e22b9734e935e659ec0d657c202619414718c3cb63d5daf99047ac1b07f81"
+  },
+  "captures_frozen": {
+    "bytes": 1140,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-adapter-fit-map-retry-v1/attempt-v1/run-v1/initialization/CAPTURES-FROZEN.json",
+    "sha256": "25254e5d209849d93c10e616a26da0a0027336c1983e78268ede5ea8577c713f"
+  },
+  "checkpoint_inventory": {
+    "bytes": 17837,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-adapter-fit-map-retry-v1/attempt-v1/run-v1/training/checkpoint-inventory.json",
+    "sha256": "46586ebf8c5ba7fe73ab925d35ed4733f98511ab1a8c86b4d7b5b685b8c8657a"
+  },
+  "cleanup": {
+    "bytes": 73,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-adapter-fit-map-retry-v1/attempt-v1/run-v1/cleanup.json",
+    "sha256": "645830e964e745608c2db7efb061196358d562ccdee4c29b4fc630aa0c607e4b"
+  },
+  "config_sha256": "4c3cf66090d899f67e61c91c8684e431ed0191a7c9eb88aafc499419b92c31ae",
+  "dev_evaluation_performed": false,
+  "endpoints_frozen": {
+    "bytes": 564,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-adapter-fit-map-retry-v1/attempt-v1/run-v1/training/ENDPOINTS-FROZEN.json",
+    "sha256": "e35d328937f6de76dc9ff01eb03d9c17892ff4efd40bf7de9d62448f868413b4"
+  },
+  "evaluations": {
+    "end": {
+      "evaluation_seconds": 4.524534478317946,
+      "label": "end",
+      "mapped_kl": [
+        0.270296186208725,
+        0.4765409827232361,
+        0.19496789574623108,
+        0.41889488697052
+      ],
+      "measurements": {
+        "bytes": 52418,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-adapter-fit-map-retry-v1/attempt-v1/run-v1/evaluation/end-measurements.jsonl",
+        "sha256": "be82b9977ad6ad81d20faabdc56900574161c166edf3506155d312e52642373d"
+      },
+      "rows": 4
+    },
+    "start": {
+      "evaluation_seconds": 4.5950291231274605,
+      "label": "start",
+      "mapped_kl": [
+        5.64778995513916,
+        6.851019859313965,
+        5.0678253173828125,
+        5.4855852127075195
+      ],
+      "measurements": {
+        "bytes": 52395,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-adapter-fit-map-retry-v1/attempt-v1/run-v1/evaluation/start-measurements.jsonl",
+        "sha256": "ccbd9126d73b21bed1e9e7fdbd23aa6a9a2602f9acab8e58f3345f657b00dba7"
+      },
+      "rows": 4
+    }
+  },
+  "fit_gate": {
+    "baseline_assessable": true,
+    "classification": "FIT_IMPROVED",
+    "endpoint_to_start_ratio": 0.05902684996548693,
+    "mean_kl_end": 0.34017498791217804,
+    "mean_kl_reduction": 5.422880098223686,
+    "mean_kl_start": 5.763055086135864,
+    "passed": true,
+    "positive_cases": 4
+  },
+  "initialization": {
+    "bytes": 19947,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-adapter-fit-map-retry-v1/attempt-v1/run-v1/initialization/report.json",
+    "sha256": "d53bc82550d08a93e0bc54ec580095f7576ead1b5c8080bbf82c9d6fd76805a1"
+  },
+  "model_after": {
+    "bytes": 113135,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-adapter-fit-map-retry-v1/attempt-v1/run-v1/model-after.json",
+    "sha256": "0129e6f9d75761bc2b893310238ce43d06aa8e346608b517a15ade6b7a6ebcb3"
+  },
+  "model_before": {
+    "bytes": 113135,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-adapter-fit-map-retry-v1/attempt-v1/run-v1/model-before.json",
+    "sha256": "0129e6f9d75761bc2b893310238ce43d06aa8e346608b517a15ade6b7a6ebcb3"
+  },
+  "model_frozen": true,
+  "native_logits": {
+    "bytes": 37796,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-adapter-fit-map-retry-v1/attempt-v1/run-v1/initialization/native-logits.json",
+    "sha256": "8fc698904137eb91a04ded56add118ab03c4148803af7beb91ae7677d5efbefc"
+  },
+  "optimizer_state_after_first_update": {
+    "bytes": 449,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-adapter-fit-map-retry-v1/attempt-v1/run-v1/training/optimizer-state-after-first-update.json",
+    "sha256": "b06bc7dee30542e08688cbf05f4474c17a0d8c7cc2cd356828d84e9d141b91bd"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "resources": {
+    "bytes": 47267,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-adapter-fit-map-retry-v1/attempt-v1/run-v1/resources.jsonl",
+    "sha256": "722454076c8e2daf9792d67e52bf9eda99ad484893f1dc3bf7236c1f08837f55"
+  },
+  "route_qualified": false,
+  "runtime_controls": {
+    "bytes": 392,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-adapter-fit-map-retry-v1/attempt-v1/run-v1/runtime-controls.json",
+    "sha256": "a36fddf9e268367c39b92dbec7f57dde1db46c9d5c676e6bd7302b143a3dbfb7"
+  },
+  "schema": "qwen-granite-adapter-fit-result/v1",
+  "source_captures": {
+    "bytes": 1034921,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-adapter-fit-map-retry-v1/attempt-v1/run-v1/source/captures.json",
+    "sha256": "77876b76c75ebc8ba0667323b539c20ed89263383135c65d54699d2e5c9d26ac"
+  },
+  "source_model_loaded_then_cleaned": true,
+  "storage_admission": {
+    "bytes": 575,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-adapter-fit-map-retry-v1/attempt-v1/run-v1/storage-admission.json",
+    "sha256": "0881685c9bf7caf22668fbc7d1f523e829da9f0933807a6425bac62849340fe4"
+  },
+  "strict_zero": true,
+  "target_captures": {
+    "bytes": 985692,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-adapter-fit-map-retry-v1/attempt-v1/run-v1/initialization/target-captures.json",
+    "sha256": "b4d679a79e44fd5cc3308b1f9acc491a77824e2050532f56c6fbb4f75064636f"
+  },
+  "tensor_inventory": {
+    "bytes": 16246,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-adapter-fit-map-retry-v1/attempt-v1/run-v1/tensor-inventory.json",
+    "sha256": "dbcf53451e7ef455840d9b667ac66b75498b51e722c2e5565910640a7ca71e3e"
+  },
+  "training_performed": true,
+  "training_summary": {
+    "bytes": 674,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-adapter-fit-map-retry-v1/attempt-v1/run-v1/training/summary.json",
+    "sha256": "4229bce0ef57b977345e887bc63a8cf924e25a97010e2b5368a52e29b0ef558e"
+  },
+  "winner_selected": false
+}

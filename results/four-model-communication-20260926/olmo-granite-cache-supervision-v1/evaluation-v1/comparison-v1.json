@@ -1,0 +1,152 @@
+{
+  "absolute_evidence_conjunction_passed": false,
+  "absolute_targets": {
+    "maximum_mean_mapped_native_kl": 0.02,
+    "maximum_mean_mapped_nll_delta": 0.02
+  },
+  "all_relative_gates_passed": false,
+  "baseline": "pure_kl_primary_monotone",
+  "buckets": {
+    "approximately-256": {
+      "absolute_targets": {
+        "mean_mapped_native_kl": false,
+        "mean_mapped_nll_delta": false
+      },
+      "absolute_targets_passed": false,
+      "candidates": {
+        "kl_cache_primary_monotone": {
+          "mean_mapped_native_kl": 0.7453351952135563,
+          "mean_mapped_nll_delta": 0.246056342497468,
+          "native_parity_passes": 32
+        },
+        "pure_kl_primary_monotone": {
+          "mean_mapped_native_kl": 0.7460185075178742,
+          "mean_mapped_nll_delta": 0.256433866918087,
+          "native_parity_passes": 32
+        }
+      },
+      "cases_beating_all_controls": 32,
+      "large_nll_degradations": 1,
+      "mean_nll_gain": 0.010377524420619011,
+      "paired_nll_wins": 19,
+      "relative_gates": {
+        "beats_all_source_controls": true,
+        "large_nll_degradations": true,
+        "mean_kl_preservation": true,
+        "native_parity": true,
+        "paired_nll_wins": false,
+        "relative_mean_nll_gain": false,
+        "treatment_mean_mapped_nll_delta": false
+      },
+      "relative_gates_passed": false,
+      "relative_mean_nll_gain_denominator": 0.256433866918087
+    },
+    "approximately-512": {
+      "absolute_targets": {
+        "mean_mapped_native_kl": false,
+        "mean_mapped_nll_delta": false
+      },
+      "absolute_targets_passed": false,
+      "candidates": {
+        "kl_cache_primary_monotone": {
+          "mean_mapped_native_kl": 0.6620318666100502,
+          "mean_mapped_nll_delta": 0.22652067616581917,
+          "native_parity_passes": 32
+        },
+        "pure_kl_primary_monotone": {
+          "mean_mapped_native_kl": 0.667322501540184,
+          "mean_mapped_nll_delta": 0.241964403539896,
+          "native_parity_passes": 32
+        }
+      },
+      "cases_beating_all_controls": 32,
+      "large_nll_degradations": 0,
+      "mean_nll_gain": 0.015443727374076843,
+      "paired_nll_wins": 17,
+      "relative_gates": {
+        "beats_all_source_controls": true,
+        "large_nll_degradations": true,
+        "mean_kl_preservation": true,
+        "native_parity": true,
+        "paired_nll_wins": false,
+        "relative_mean_nll_gain": false,
+        "treatment_mean_mapped_nll_delta": false
+      },
+      "relative_gates_passed": false,
+      "relative_mean_nll_gain_denominator": 0.241964403539896
+    }
+  },
+  "candidate": "kl_cache_primary_monotone",
+  "cases": 64,
+  "causal_mediation_claim_allowed": false,
+  "classification": "CACHE_SUPERVISION_INTERVENTION_NOT_SUPPORTED",
+  "execution_evidence_valid": true,
+  "inputs": {
+    "acceptance": {
+      "bytes": 1006,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-cache-supervision-v1/evaluation-v1/evaluation-independent-acceptance-v1.json",
+      "sha256": "bffa1973985f74685db9fa153859e0d25fded47fa5a9cd410f35799da5eee9b6"
+    },
+    "comparator": {
+      "bytes": 13113,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-cache-supervision-v1/evaluation-v1/compare_cache_supervision.py",
+      "sha256": "fb94b8ce9e7c985b674eade826f44181d445d5092f4e0e59e4a6bd3be3962641"
+    },
+    "config": {
+      "bytes": 15837,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-cache-supervision-v1/evaluation-v1/protocol-h100-v1.json",
+      "sha256": "fccb7615fe8cc58345e03d6a32d1d84b0759ab0faf5f337e097462097843747e"
+    },
+    "fresh_dev_cases": {
+      "bytes": 2317927,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-cache-supervision-v1/evaluation-v1/upload-v1/fresh-dev-cases-v1.json",
+      "sha256": "9fc8c6912cf8edf1d826ed16b8139f58198237a5c349feeeacd967677f2f122d"
+    },
+    "measurements": {
+      "kl_cache_primary_monotone": {
+        "bytes": 821785,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-cache-supervision-v1/evaluation-v1/retrieved-evaluation-v1/run-v1/evaluation/kl_cache_primary_monotone-measurements.jsonl",
+        "sha256": "76d72c7b2d317bafee4215f18462807790fba37bd372ac5eace35a8c544f5ee6"
+      },
+      "pure_kl_primary_monotone": {
+        "bytes": 821700,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-cache-supervision-v1/evaluation-v1/retrieved-evaluation-v1/run-v1/evaluation/pure_kl_primary_monotone-measurements.jsonl",
+        "sha256": "a1615ced1078bff55bb2e20c96282926ca6a779fc203073964c355c6850b4cf8"
+      }
+    },
+    "physical_closure": {
+      "bytes": 62779,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-cache-supervision-v1/evaluation-v1/evaluation-physical-closure-v1.json",
+      "sha256": "ec71257bc21eebb2f031868c2119c5029cea74caef936244f7ab18d756e10352"
+    },
+    "postprocessor": {
+      "bytes": 10511,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-cache-supervision-v1/evaluation-v1/summarize_accepted_evaluation.py",
+      "sha256": "7084907abd5df60c52162e467df36f6feebd07ef7fe2b264ab21525ee93a42a2"
+    },
+    "result": {
+      "bytes": 12609,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-cache-supervision-v1/evaluation-v1/retrieved-evaluation-v1/run-v1/result.json",
+      "sha256": "289139a6853284a72077cc3923a6f5a413bf6604ad0edc559cc16e2fe6c44814"
+    }
+  },
+  "plan_sha256": "0560a5355c063b13c3c45dc10a826420a4b0194880a8cd61ae7c5350691ff3af",
+  "promotion_allowed": false,
+  "prospective_inputs_sha256": "54a6957505ccc23093ba69b5ee269908bb2b7db22045eac9db96b1c81ab92e6a",
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "relative_gates": {
+    "large_nll_degradation_threshold": 0.1,
+    "maximum_large_nll_degradations": 3,
+    "maximum_treatment_mean_mapped_nll_delta": 0.1,
+    "maximum_treatment_to_reference_mean_kl_ratio": 1.05,
+    "minimum_cases_beating_all_controls": 31,
+    "minimum_paired_nll_wins": 24,
+    "minimum_relative_mean_nll_gain": 0.2,
+    "required_native_parity_passes": 32
+  },
+  "route_qualified": false,
+  "run_era_confounding_retained": true,
+  "schema": "olmo-granite-cache-supervision-comparison/v1",
+  "winner_selected": false
+}

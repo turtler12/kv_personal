@@ -1,0 +1,16 @@
+{
+  "coverage_extension_dev_outcomes_observed": false,
+  "findings": [
+    "Missing resource evidence must reject rather than default to zero.",
+    "Accepted fit prerequisite schemas and all qualification flags must be revalidated."
+  ],
+  "gpu_launched": false,
+  "rejected_config_sha256": "c6ed167fda76e6f5bbd06b5f9c146bf742c2df5fd94c25212948a687f09ea16d",
+  "rejected_payload": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-generalization-v1/rejected-payload-v1",
+  "reviewer": "local_probe_review",
+  "schema": "qwen-granite-generalization-payload-review-failure/v1",
+  "scientific_protocol_changed": false,
+  "unix": 1791013790.738606,
+  "uploaded": false,
+  "verdict": "REQUEST_CHANGES"
+}

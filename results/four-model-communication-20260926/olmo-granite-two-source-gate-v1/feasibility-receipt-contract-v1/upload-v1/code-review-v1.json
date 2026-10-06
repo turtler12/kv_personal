@@ -1,0 +1,72 @@
+{
+  "approved": true,
+  "files": {
+    "build_bundle.py": {
+      "bytes": 14933,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/feasibility-receipt-contract-v1/build_bundle.py",
+      "sha256": "b751b16377038169500d0cad377cca251aeb7eb5c4c621e6b163b61851e442bf"
+    },
+    "collect_feasibility.py": {
+      "bytes": 45635,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/feasibility-receipt-contract-v1/collect_feasibility.py",
+      "sha256": "7374ca1f814ca301bf8f1fc2b2183529825ecc786894bf9b3caa821411fbe246"
+    },
+    "feasibility_phase.py": {
+      "bytes": 71464,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/feasibility-receipt-contract-v1/feasibility_phase.py",
+      "sha256": "c93ef0a7108ef8472c5f13eadc454a30e0a32186ead387aaf9c17bad49c20f4d"
+    },
+    "launch_feasibility.py": {
+      "bytes": 14330,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/feasibility-receipt-contract-v1/launch_feasibility.py",
+      "sha256": "167c856ae65ab17f7ec656087755223c2a743488630fab643d7411ede6ef9375"
+    },
+    "operate.py": {
+      "bytes": 8513,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/feasibility-receipt-contract-v1/operate.py",
+      "sha256": "f0338c25af2ca14dcf48bb07625df7ccbdad7592ab4503921b4be3046d6b9593"
+    },
+    "test_build_bundle.py": {
+      "bytes": 6330,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/feasibility-receipt-contract-v1/test_build_bundle.py",
+      "sha256": "0de920f529f824ba9469133ccfe8d3d2d8b0c6e513a9647807693694c9fb672b"
+    },
+    "test_collect_feasibility.py": {
+      "bytes": 25884,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/feasibility-receipt-contract-v1/test_collect_feasibility.py",
+      "sha256": "c1cb0c8696b67d9663ccb7cfd591fa800886e97ef9504e2ad9000e531c6f3b47"
+    },
+    "test_feasibility_phase.py": {
+      "bytes": 37343,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/feasibility-receipt-contract-v1/test_feasibility_phase.py",
+      "sha256": "a5b51e92a5178bdafa0ac4aac259a5f936db6b2aba30d6b3793e5a47d99f3f9d"
+    },
+    "test_launch_feasibility.py": {
+      "bytes": 3563,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/feasibility-receipt-contract-v1/test_launch_feasibility.py",
+      "sha256": "32e035c7c1a6b7338e0d760f234e4dd8de5eeae93e207fe45ea7521ce80d6cd6"
+    },
+    "test_operate.py": {
+      "bytes": 3455,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/feasibility-receipt-contract-v1/test_operate.py",
+      "sha256": "2dedd6330ad5b4da06fcf53d9a7b245b33e443638cc4e140e0a6860b916270cd"
+    }
+  },
+  "previous_failure": {
+    "bytes": 15046,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/feasibility-device-contract-v1/receipt-failure-evidence-v1.json",
+    "sha256": "2ba6f508270cad3d90978c9e16c33a8a4b54f5fc07ba9bf824117f5583199c85"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "retry_amendment": {
+    "bytes": 6693,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/feasibility-receipt-contract-v1/retry-amendment-v1.json",
+    "sha256": "71b106822fc8b3df27ba9245f18589ff7f50c26a02fba455d49dcf25f8356abf"
+  },
+  "route_qualified": false,
+  "schema": "olmo-granite-two-source-gate-feasibility-code-review/v1",
+  "verdict": "APPROVE_FIXED_TWO_SOURCE_GATE_FEASIBILITY_CODE",
+  "winner_selected": false
+}

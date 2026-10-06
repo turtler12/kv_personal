@@ -1,0 +1,20 @@
+{
+  "campaign": "campaign-v11",
+  "command": [
+    "python3",
+    "-u",
+    "/home/ubuntu/cross-family-scale72-20261003/src-v10/supervise_v11.py",
+    "--phase",
+    "gpu"
+  ],
+  "expected_hashes": {
+    "campaign-v11/config.json": "2ee9c2627fbe5cca0e8795e5e1d6b3dc71160161e1fbd3551dabd590e4227b36",
+    "campaign-v11/iteration.json": "ff8572998ea9125529c56b44185a686600661c48cd91cc88afd2b96c6bd7e838",
+    "src-v10/deployment-manifest.json": "58a3d5c807d21be5fff3a0a279b2fb6935fda5df1f11e59f19dd7d5463e951f6",
+    "src-v10/supervise_v11.py": "f3562f287d84eae23389e4ba16f45e0af35806cb10e68ed25d0e22f53e78758c"
+  },
+  "pid": 2403982,
+  "prelaunch_validation_sha256": "044efa7a07c3af988a3ea71bf70303f3e928b682840f870d9396c8287ac8d3c3",
+  "source_version": "src-v10",
+  "started": 1791095727.8755553
+}

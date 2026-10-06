@@ -1,0 +1,7 @@
+{
+  "config_sha256": "a13b1feeefe404136c70011f5438624a05c29ce1fa66831f3e9cd9c37a631393",
+  "pid": 573919,
+  "schema": "qwen-granite-direct-map-quality-evaluation-run/v1",
+  "started_unix": 1791257159.6437461,
+  "worker_id": "gh200"
+}

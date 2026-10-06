@@ -1,0 +1,48 @@
+{
+  "added_train_bases": 64,
+  "added_train_rows": 256,
+  "added_train_seed": 202620030,
+  "changed_source_modules": [
+    "cross_family_scale72.py"
+  ],
+  "evaluation_data_byte_identical": [
+    "dev.json",
+    "test.json",
+    "warmup.json",
+    "final.json"
+  ],
+  "final_has_not_run": true,
+  "inherited_stages": [],
+  "new_config_sha256": "2a489fab38bfe312fa7d1a137a2f967f12862fc0e211f48fd0cd0c757d87f399",
+  "new_data_hashes": {
+    "dev.json": "0c806a4250870c3581b17b45514d98fc4c0d87b704102d7759349e90063cdd91",
+    "final.json": "97f8b615d45791e67a40ee88943d4314c6b2feedd3b017c7f502f7fcb5ab57eb",
+    "test.json": "f6a463750e86d046ef26911a99892f30de88e7a5d40ab57062d95101424fbe4a",
+    "train.json": "81895b15a43d7ab86b35f4481ab68c0ef997263927502900dbbd586d8e994856",
+    "warmup.json": "97d26a6349050249e01a41f795f8f1cbc2fbb4cd379d55faec43919da54de832"
+  },
+  "new_prepare_done_sha256": "470f517e3dd5f050ee40a969e5112803a1aaf7f680ce2af0200bdf8848841da3",
+  "new_stages": [
+    "smoke",
+    "train",
+    "development",
+    "final"
+  ],
+  "original_train_rows_retained": 256,
+  "parent_campaign": "campaign-v3",
+  "parent_config_sha256": "52e568c0f1db8c577fee32558ea8f68d5b2d4cefe487f6126cef467dba9963e3",
+  "parent_data_hashes": {
+    "dev.json": "0c806a4250870c3581b17b45514d98fc4c0d87b704102d7759349e90063cdd91",
+    "final.json": "97f8b615d45791e67a40ee88943d4314c6b2feedd3b017c7f502f7fcb5ab57eb",
+    "test.json": "f6a463750e86d046ef26911a99892f30de88e7a5d40ab57062d95101424fbe4a",
+    "train.json": "aa6c270a648a9d348a3e0e6c29acf07fa47bf2959017088ad5eefa0ea4463b22",
+    "warmup.json": "97d26a6349050249e01a41f795f8f1cbc2fbb4cd379d55faec43919da54de832"
+  },
+  "parent_independent_audit_sha256": "1daec8809dfb6d2f3a6aa682f859851cb6607afc3061ea08109fbbd91bb17967",
+  "parent_supervisor_sha256": "bf8e4b17fe90ad34d9e3b7187780e58686371583e1e6ebe40cd0ab49bb498da1",
+  "parent_verdict_sha256": "067cbe43fee717f9743b06dc0032a00a16b5529f2dcc14c2056aee63b20b4ef9",
+  "schema_version": "scale72-broader-training/v1",
+  "scientific_change": "64 to 128 training identities; same 512-update budget",
+  "time": 1791016908.8900604,
+  "training_initialization": "fresh ridge fit and fresh AdamW; no checkpoint warm-start"
+}

@@ -1,0 +1,31 @@
+{
+  "time": 1791100957.556541,
+  "status": "running",
+  "stage": "train",
+  "worker_pid": 2404153,
+  "completed": [
+    {
+      "execution": "new",
+      "exit_code": 0,
+      "finished": 1791095794.312423,
+      "stage": "smoke",
+      "worker_pid": 2403987
+    }
+  ],
+  "progress": {
+    "case_id": "train-202610030-0048-t1024",
+    "ce": 0.0023736997440408913,
+    "gradient_norm": 0.9324548840522766,
+    "loss": 0.006867326323683187,
+    "mse": 0.08987253159284592,
+    "questions": 16,
+    "stage": "training",
+    "step": 1015,
+    "supervised_tokens": 32,
+    "time": 1791100956.1501987,
+    "total": 1024
+  },
+  "proof_receipt": null,
+  "proof_exists": false,
+  "train_done_exists": false
+}

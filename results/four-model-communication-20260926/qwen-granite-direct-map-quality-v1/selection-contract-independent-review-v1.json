@@ -1,0 +1,24 @@
+{
+  "schema": "qwen-granite-direct-map-quality-selection-contract-independent-review/v1",
+  "verdict": "APPROVE_REUSED_OUTCOME_BLIND_DEV64_SELECTION_CONTRACT",
+  "approved": true,
+  "utc": "2026-10-06T01:37:38.974545+00:00",
+  "reviewer": "/root/local_probe_review",
+  "contract": {
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/prospective-selection-contract-v1.json",
+    "bytes": 5716,
+    "sha256": "cf2a938ae612cfc494ad50b1f31cb9b03c470a2d87f03d763928dfcd33932458"
+  },
+  "seed_decision": {
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/selection-seeds-v1.json",
+    "bytes": 1260,
+    "sha256": "7a947d7be5cb7d40d9863fc87addda18b9998d38217ddaea6ca2ae0720c28467"
+  },
+  "scope": "Exact accepted N selector/kernel/seed/quotas/augmenting-path matching/order/wrong-source cycle and stop rules unchanged. Seed decision preceded audit result. New full contract truthfully records the availability result has been read. Implementation must bind current accepted audit and its acceptance; selection awaits reviewed wrapper.",
+  "selection_performed": false,
+  "quality_certified": false,
+  "qualification_allowed": false,
+  "route_qualified": false,
+  "winner_selected": false,
+  "promotion_allowed": false
+}

@@ -1,0 +1,149 @@
+{
+  "absolute_references_descriptive_only": true,
+  "baseline": "initialized_start",
+  "baseline_updates": 0,
+  "buckets": {
+    "approximately-256": {
+      "absolute_fit_endpoint_references": {
+        "mean_kl_at_most_0_02": false,
+        "mean_nll_delta_at_most_0_02": false
+      },
+      "absolute_references_by_candidate": {
+        "fit_endpoint": {
+          "mean_kl_at_most_0_02": false,
+          "mean_nll_delta_at_most_0_02": false
+        },
+        "initialized_start": {
+          "mean_kl_at_most_0_02": false,
+          "mean_nll_delta_at_most_0_02": false
+        }
+      },
+      "all_gates_passed": true,
+      "candidates": {
+        "fit_endpoint": {
+          "mean_mapped_native_kl": 1.962218303233385,
+          "mean_mapped_nll_delta": 1.493268370628357,
+          "native_parity_passes": 32
+        },
+        "initialized_start": {
+          "mean_mapped_native_kl": 5.740063548088074,
+          "mean_mapped_nll_delta": 5.155362650752068,
+          "native_parity_passes": 32
+        }
+      },
+      "cases_beating_all_controls": 22,
+      "gates": {
+        "beats_all_source_controls": true,
+        "large_nll_degradations": true,
+        "mean_kl_gain": true,
+        "mean_nll_preservation": true,
+        "native_parity": true,
+        "paired_kl_improvements": true
+      },
+      "large_nll_degradations": 0,
+      "mean_kl_gain": 3.7778452448546886,
+      "mean_nll_degradation": -3.6620942801237106,
+      "paired_kl_improvements": 32
+    },
+    "approximately-512": {
+      "absolute_fit_endpoint_references": {
+        "mean_kl_at_most_0_02": false,
+        "mean_nll_delta_at_most_0_02": false
+      },
+      "absolute_references_by_candidate": {
+        "fit_endpoint": {
+          "mean_kl_at_most_0_02": false,
+          "mean_nll_delta_at_most_0_02": false
+        },
+        "initialized_start": {
+          "mean_kl_at_most_0_02": false,
+          "mean_nll_delta_at_most_0_02": false
+        }
+      },
+      "all_gates_passed": true,
+      "candidates": {
+        "fit_endpoint": {
+          "mean_mapped_native_kl": 1.9123515747487545,
+          "mean_mapped_nll_delta": 1.453484620898962,
+          "native_parity_passes": 32
+        },
+        "initialized_start": {
+          "mean_mapped_native_kl": 5.381072103977203,
+          "mean_mapped_nll_delta": 4.86236484348774,
+          "native_parity_passes": 32
+        }
+      },
+      "cases_beating_all_controls": 23,
+      "gates": {
+        "beats_all_source_controls": true,
+        "large_nll_degradations": true,
+        "mean_kl_gain": true,
+        "mean_nll_preservation": true,
+        "native_parity": true,
+        "paired_kl_improvements": true
+      },
+      "large_nll_degradations": 0,
+      "mean_kl_gain": 3.468720529228449,
+      "mean_nll_degradation": -3.4088802225887775,
+      "paired_kl_improvements": 32
+    }
+  },
+  "candidate": "fit_endpoint",
+  "candidate_updates": 64,
+  "classification": "QWEN_GRANITE_GENERALIZATION_SUPPORTED",
+  "config": {
+    "bytes": 9533,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-generalization-v1/protocol-gh200-v1.json",
+    "sha256": "b4fdc2dbc898dd73f3b434c4d4c35764ef68ca442cb6d7229008b9bfe7e5418e"
+  },
+  "data": {
+    "bytes": 18779153,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-generalization-v1/code-v1/cases-v1.json",
+    "sha256": "349df740d1fea4ca2a0bfb42afc34ccc9801e7e306efe051664fe8c62347d5fb"
+  },
+  "execution_acceptance": {
+    "bytes": 944,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-generalization-v1/independent-acceptance-v1.json",
+    "sha256": "39e8f64a399e2a8069d50a95cc875552df851e921abaa03b796bb93a7657c629"
+  },
+  "execution_acceptance_required": true,
+  "measurements": {
+    "fit_endpoint": {
+      "bytes": 775298,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-generalization-v1/retrieved-evaluation-v1/run-v1/evaluation/fit_endpoint-measurements.jsonl",
+      "sha256": "c2ebc6b9f00076a8d2968ac7d07966ea3e03d8389346582025325c39faf78fac"
+    },
+    "initialized_start": {
+      "bytes": 775091,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-generalization-v1/retrieved-evaluation-v1/run-v1/evaluation/initialized_start-measurements.jsonl",
+      "sha256": "79883d3cafcb813ab018e520eb9bcd269df162f427aeb2c10961a91bd00645ff"
+    }
+  },
+  "physical_closure": {
+    "bytes": 44325,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-generalization-v1/physical-closure-v1.json",
+    "sha256": "408881e4c8f09e07b97b95ddc7db69dd0028a848301f4392aef1d4b96391cbe4"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reference_comparator_sha256": "248f9f70f8ecc699d7f8875124ea862a67d60855d5da1d1aff4710df33cdc85c",
+  "relative_gates": {
+    "large_nll_degradation_threshold": 0.1,
+    "maximum_large_nll_degradations": 8,
+    "maximum_mean_nll_degradation": 0.05,
+    "minimum_cases_beating_all_controls": 20,
+    "minimum_mean_kl_gain": 0.1,
+    "minimum_paired_kl_improvements": 20,
+    "required_native_parity_passes": 32
+  },
+  "result": {
+    "bytes": 12252,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-generalization-v1/retrieved-evaluation-v1/run-v1/result.json",
+    "sha256": "23860edaf4ab6ff399e5f35759d1e8e29b3afdc774e07cbc6f93d3b1f811ec00"
+  },
+  "route_qualified": false,
+  "schema": "qwen-granite-generalization-gate-summary/v1",
+  "scope": "Fixed evaluation-only Qwen3-to-Granite held-out diagnostic; no route qualification.",
+  "winner_selected": false
+}

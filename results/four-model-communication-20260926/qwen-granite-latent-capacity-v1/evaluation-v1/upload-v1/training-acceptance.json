@@ -1,0 +1,59 @@
+{
+  "approved": true,
+  "collector": {
+    "bytes": 88676,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/training-v1/collect_training_producer_contract_v3.py",
+    "sha256": "b51b70d4f8c29604bfcf1beead720f1b9aa254daa5054a0bd51991d76cefd974"
+  },
+  "config_sha256": "0f4ff22e99a62654a324952686c8cb5ad1eaf4746e19b1d92aa04bdd2189ebf5",
+  "cumulative_updates": 3456,
+  "historical_tensor_files_hashed": 0,
+  "new_endpoint_files_rehashed": 2,
+  "optimizer_steps": 1920,
+  "physical_closure": {
+    "bytes": 272048,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/training-v1/paired-training-producer-contract-v3-physical-closure.json",
+    "sha256": "0b79d47c6c6050d3e0faa8cdc8c639afc325202f40112c3cdd59b8c9c186fb71"
+  },
+  "prehash": {
+    "bytes": 1962,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/training-v1/prehash-producer-contract-v3-validation.json",
+    "sha256": "9a40dd092ce005359bb3289af81e198393123f91fd86a3f08557319aad1aafe8"
+  },
+  "prior_updates": 2496,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "recorded_by": "/root",
+  "recorded_utc": "2026-10-05T17:12:23.989335+00:00",
+  "response": {
+    "bytes": 20086411,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/training-v1/paired-training-producer-contract-v3-collector-response.json",
+    "sha256": "93a4e90d31c4dfcd0f0b8c50958577d9f742842fabcff9e19036213d83677b94"
+  },
+  "result": {
+    "bytes": 8653,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/training-v1/retrieved-paired-training-producer-contract-v3/run-v1/result.json",
+    "sha256": "b705d65a31b15c1c4977bde20369c817623291046cb38b3422cf397045f83281"
+  },
+  "reviewer": "/root/local_probe_review",
+  "route_qualified": false,
+  "schema": "qwen-granite-latent-capacity-paired-training-independent-acceptance/v1",
+  "source_files_statted": 960,
+  "strict_zero_cleanups": 2,
+  "task_pids_absent": [
+    543695,
+    543696
+  ],
+  "updates_per_arm": 960,
+  "validation": [
+    "Frozen decoder and decoded-metadata validator replay passed",
+    "35 published metadata files exactly match decoded response",
+    "960 source stats exactly match accepted operative manifest order",
+    "Starting and seeded checkpoints verified by stat only",
+    "Two new endpoint hashes match producer bindings",
+    "1923 resource rows and complete lifecycle passed"
+  ],
+  "verdict": "ACCEPT_VALID_LATENT_CAPACITY_PAIRED_TRAINING_PHASE",
+  "winner_selected": false
+}

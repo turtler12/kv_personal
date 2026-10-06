@@ -1,0 +1,129 @@
+{
+  "qwen3": {
+    "root": "/home/ubuntu/model-mesh-20260926/models/models--Qwen--Qwen3-4B-Instruct-2507/snapshots/cdbee75f17c01a7cc42f958dc650907174af0554",
+    "all_present": true,
+    "files": [
+      {
+        "name": "config.json",
+        "exists": true,
+        "bytes_match": true
+      },
+      {
+        "name": "generation_config.json",
+        "exists": true,
+        "bytes_match": true
+      },
+      {
+        "name": "merges.txt",
+        "exists": true,
+        "bytes_match": true
+      },
+      {
+        "name": "model-00001-of-00003.safetensors",
+        "exists": true,
+        "bytes_match": true
+      },
+      {
+        "name": "model-00002-of-00003.safetensors",
+        "exists": true,
+        "bytes_match": true
+      },
+      {
+        "name": "model-00003-of-00003.safetensors",
+        "exists": true,
+        "bytes_match": true
+      },
+      {
+        "name": "model.safetensors.index.json",
+        "exists": true,
+        "bytes_match": true
+      },
+      {
+        "name": "tokenizer.json",
+        "exists": true,
+        "bytes_match": true
+      },
+      {
+        "name": "tokenizer_config.json",
+        "exists": true,
+        "bytes_match": true
+      },
+      {
+        "name": "vocab.json",
+        "exists": true,
+        "bytes_match": true
+      }
+    ]
+  },
+  "granite": {
+    "root": "/home/ubuntu/model-mesh-20260926/models/models--ibm-granite--granite-3.3-8b-instruct/snapshots/51dd4bc2ade4059a6bd87649d68aa11e4fb2529b",
+    "all_present": true,
+    "files": [
+      {
+        "name": "added_tokens.json",
+        "exists": true,
+        "bytes_match": true
+      },
+      {
+        "name": "config.json",
+        "exists": true,
+        "bytes_match": true
+      },
+      {
+        "name": "generation_config.json",
+        "exists": true,
+        "bytes_match": true
+      },
+      {
+        "name": "merges.txt",
+        "exists": true,
+        "bytes_match": true
+      },
+      {
+        "name": "model-00001-of-00004.safetensors",
+        "exists": true,
+        "bytes_match": true
+      },
+      {
+        "name": "model-00002-of-00004.safetensors",
+        "exists": true,
+        "bytes_match": true
+      },
+      {
+        "name": "model-00003-of-00004.safetensors",
+        "exists": true,
+        "bytes_match": true
+      },
+      {
+        "name": "model-00004-of-00004.safetensors",
+        "exists": true,
+        "bytes_match": true
+      },
+      {
+        "name": "model.safetensors.index.json",
+        "exists": true,
+        "bytes_match": true
+      },
+      {
+        "name": "special_tokens_map.json",
+        "exists": true,
+        "bytes_match": true
+      },
+      {
+        "name": "tokenizer.json",
+        "exists": true,
+        "bytes_match": true
+      },
+      {
+        "name": "tokenizer_config.json",
+        "exists": true,
+        "bytes_match": true
+      },
+      {
+        "name": "vocab.json",
+        "exists": true,
+        "bytes_match": true
+      }
+    ]
+  }
+}

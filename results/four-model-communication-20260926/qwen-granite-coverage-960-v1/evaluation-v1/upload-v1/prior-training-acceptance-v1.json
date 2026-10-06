@@ -1,0 +1,21 @@
+{
+  "approved": true,
+  "config_sha256": "19c1a6cdc875366285037d77e746bc83e3e3aad531b1a3d98ad49071a577b067",
+  "physical_closure": {
+    "bytes": 144341,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-extension-v1/training-v1/training-physical-closure-v1.json",
+    "sha256": "6fc0116ff4ab796c62e05fa1cd3f05deda3259a8e0535774e5a93ee1fca22620"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "result": {
+    "bytes": 6659,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-extension-v1/training-v1/retrieved-training-v1/run-v1/result.json",
+    "sha256": "792e1198845bf94b140f6528f077481baf1f093dca8e895bed946e1dadbbc432"
+  },
+  "route_qualified": false,
+  "schema": "qwen-granite-coverage-extension-training-independent-acceptance/v1",
+  "verdict": "ACCEPT_VALID_COVERAGE_EXTENSION_TRAINING_PHASE",
+  "winner_selected": false
+}

@@ -1,0 +1,6 @@
+{
+  "checked_at_unix": 1791017440.741981,
+  "returncode": 0,
+  "stdout": "{\"install\": {\"archive_sha256\": \"19d3ff14199bf3c021efa4d5e0463b7e35162ec645751178136987d4d7722e72\", \"files\": 23, \"installed\": true, \"manifest_sha256\": \"1bec1848029f2fbfe841a5d2090a31e0d6a1ac6bbd63c99f6f1acd0d873973e9\"}, \"manifest_files\": 23, \"protocol_sha256\": \"19c1a6cdc875366285037d77e746bc83e3e3aad531b1a3d98ad49071a577b067\", \"verification\": {\"files\": 23, \"manifest_sha256\": \"1bec1848029f2fbfe841a5d2090a31e0d6a1ac6bbd63c99f6f1acd0d873973e9\", \"verified\": true}, \"worker\": \"gh200\"}\n",
+  "stderr": ""
+}

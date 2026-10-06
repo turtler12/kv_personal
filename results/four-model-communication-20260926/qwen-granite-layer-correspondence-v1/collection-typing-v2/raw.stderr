@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "<string>", line 794, in <module>
+  File "<string>", line 491, in remote_main
+  File "<string>", line 791, in remote_collect
+  File "<string>", line 348, in remote_collect
+  File "/home/ubuntu/model-mesh-20260926/qwen-granite-layer-correspondence-v1/code-v1/validate_diagnostic.py", line 699, in validate_diagnostic
+    _fail("v2 selection score summary changed")
+  File "/home/ubuntu/model-mesh-20260926/qwen-granite-layer-correspondence-v1/code-v1/validate_diagnostic.py", line 42, in _fail
+    raise DiagnosticValidationError(message)
+verified_validate_diagnostic.DiagnosticValidationError: v2 selection score summary changed

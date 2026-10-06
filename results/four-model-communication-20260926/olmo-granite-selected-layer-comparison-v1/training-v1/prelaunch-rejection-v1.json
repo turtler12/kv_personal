@@ -1,0 +1,31 @@
+{
+  "config": {
+    "bytes": 11790,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/training-v1/protocol-h100-v1.json",
+    "sha256": "fe00db00fdc292df6c3e3a25b3f347838f2dd2dfab300c35d0d066c74a27d470"
+  },
+  "gpu_launched": false,
+  "manifest": {
+    "bytes": 2508,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/training-v1/upload-manifest-v1.json",
+    "sha256": "fb0f45d818f9892aee3ee30e49b06c66e4f5e27ed17e9f81712d39af9dad5ccc"
+  },
+  "plan": {
+    "bytes": 16205,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/PLAN.md",
+    "sha256": "fba546d39679ced6915100f21d7037bdb4ff262ed8a7a6da7fea135c689442dc"
+  },
+  "promotion_allowed": false,
+  "prospective_inputs": {
+    "bytes": 14959,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/prospective-inputs-v1.json",
+    "sha256": "9759f83abf7d94e725261ec952a1c1cb3c889092138f02110573f44478028ec2"
+  },
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reason": "Frozen plan requires 3600/3480 seconds; unexecuted payload used 5400/5280. No accepted amendment.",
+  "route_qualified": false,
+  "schema": "olmo-granite-selected-layer-training-prelaunch-rejection/v1",
+  "state": "SUPERSEDED_UNEXECUTED_RESOURCE_BOUND_MISMATCH",
+  "winner_selected": false
+}

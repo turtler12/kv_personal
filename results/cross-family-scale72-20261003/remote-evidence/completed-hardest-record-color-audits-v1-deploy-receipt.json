@@ -1,0 +1,12 @@
+{
+  "audits_launched": false,
+  "completed_evaluation_supervisor_sha256": "a76feae4fa02f86b916fd95b3932f8d5a1111db7bb440d3fb7f470db836ca9e9",
+  "files": {
+    "run_completed_hardest_record_color_audits_v1.py": "283c9e98348a5b91a04b3d068e692c93f84c858bf25b9b0cac44e8db3f8f5716",
+    "run_completed_hardest_record_color_decode_audit_v1.py": "7b7592c70cf2538ed63ec208d15201cd0423c889554117a0710e8dbf4fc6b9a9"
+  },
+  "lock_inode": 26062851,
+  "manifest_sha256": "3c8838fb48ad7ac4060b31f51003bc8b67d4f3e175a88814053cc7786f561848",
+  "remote_time": 1791254388.0635073,
+  "version": "completed-hardest-record-color-audit-src-v1"
+}

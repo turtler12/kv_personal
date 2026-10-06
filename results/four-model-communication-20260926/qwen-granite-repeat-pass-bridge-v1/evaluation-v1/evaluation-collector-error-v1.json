@@ -1,0 +1,13 @@
+{
+  "collector_sha256": "144aac742e400ef143dac71d708c4b5f9505676e2866b273e3d8278a0c0d42cf",
+  "error_type": "ValueError",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "returncode": null,
+  "route_qualified": false,
+  "schema": "qwen-granite-repeat-pass-bridge-evaluation-collector-error/v1",
+  "stderr_tail": null,
+  "stdout_tail": null,
+  "winner_selected": false
+}

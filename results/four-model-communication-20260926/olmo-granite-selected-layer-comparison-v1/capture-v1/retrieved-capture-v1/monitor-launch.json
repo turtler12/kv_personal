@@ -1,0 +1,21 @@
+{
+  "arguments": [
+    "/home/ubuntu/model-mesh-20260926/runtime/bin/python",
+    "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/capture-v1/code-v1/launch_capture.py",
+    "--config",
+    "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/capture-v1/code-v1/protocol-h100-v1.json",
+    "--config-sha256",
+    "7ae4f0d12ca294382f78fc828455a4201833b496254adf98735ebf1437d8c9f2",
+    "--monitor"
+  ],
+  "config_sha256": "7ae4f0d12ca294382f78fc828455a4201833b496254adf98735ebf1437d8c9f2",
+  "monitor_pid": 499327,
+  "output": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/capture-v1/attempt-v1/run-v1",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "olmo-granite-selected-layer-source-capture-monitor-launch/v1",
+  "unix": 1791029080.3889172,
+  "winner_selected": false
+}

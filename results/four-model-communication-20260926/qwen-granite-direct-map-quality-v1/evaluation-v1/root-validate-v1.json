@@ -1,0 +1,47 @@
+{
+  "bundle": {
+    "bytes": 1072,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/bundle-receipt-v1.json",
+    "sha256": "729b2bf27ad5ee06a4346b200c30f09a240cb711407cc12a6eb7ed573c74748d"
+  },
+  "config": {
+    "bytes": 11798,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/protocol-gh200-v1.json",
+    "sha256": "a13b1feeefe404136c70011f5438624a05c29ce1fa66831f3e9cd9c37a631393"
+  },
+  "config_sha256": "a13b1feeefe404136c70011f5438624a05c29ce1fa66831f3e9cd9c37a631393",
+  "dispatch_review": {
+    "bytes": 1000,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/dispatch-code-review-v1.json",
+    "sha256": "69489d0115649b7637cecb31f00c569436887c2a159562bd70d5d13c3cb7aff0"
+  },
+  "error": null,
+  "error_type": null,
+  "finished_unix": 1791256939.271399,
+  "operator": {
+    "bytes": 29054,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/operate_evaluation.py",
+    "sha256": "e951bdaebe49b7c3201a8641be9abfbaf04283e8b28057a5ee7c0a8c1996df87"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "raw_stderr": {
+    "bytes": 0,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/root-validate-v1.json.raw.stderr",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "raw_stdout": {
+    "bytes": 742,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/root-validate-v1.json.raw.stdout",
+    "sha256": "cbe0be6f00e56c26ffcbae6c959178726fd053b6428d6ad5f66a9d3be46a87d5"
+  },
+  "returncode": 0,
+  "route_qualified": false,
+  "schema": "qwen-granite-direct-map-quality-evaluation-validate-observation/v1",
+  "stage": "validate",
+  "started_unix": 1791256936.906029,
+  "stderr": "",
+  "stdout": "{\"checkpoint_files_statted\": 3, \"config_sha256\": \"a13b1feeefe404136c70011f5438624a05c29ce1fa66831f3e9cd9c37a631393\", \"cpu_validation_passed\": true, \"cuda_initialized\": false, \"evaluation_cases_verified\": 64, \"gpu_started\": false, \"imported_helpers\": [\"continuation_scoring\", \"fit_probe\", \"mesh_adapter\", \"mesh_architectures\", \"mesh_rendering\", \"resource_guard\", \"roster_runtime\", \"selected_layer_training\", \"transfer_controls\", \"transfer_runtime\"], \"promotion_allowed\": false, \"qualification_allowed\": false, \"quality_certified\": false, \"route_qualified\": false, \"schema\": \"qwen-granite-direct-map-quality-evaluation-cpu-validation/v1\", \"source_files_statted\": 64, \"tensor_values_loaded\": 0, \"torch_imported\": true, \"winner_selected\": false}\n",
+  "winner_selected": false
+}

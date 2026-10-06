@@ -1,0 +1,18 @@
+{
+  "status": "frozen-before-training",
+  "schema": "onetriangle.nemotron-continuation-receipt.v1",
+  "selection": {
+    "path": "results/onetriangle-qwen-generalization-20261004/data/nemotron-continuation-selection.json",
+    "bytes": 9178544,
+    "sha256": "cb1645d9a06e2f1468e37be1f935c882a6d82001d53d3800743c9588926683ab"
+  },
+  "selection_semantic_sha256": "0a86923a0de558dd78d24d6b4d590d089a012a4091ecc47aa0cc978343e0d64b",
+  "code": {
+    "preparer_sha256": "b0d000c12abb32c1dc7fc38f41f0d2bdee9a99a94489d6a83d1653864d390575",
+    "tests_sha256": "cbe2cbfc97ad986ae7c324ee54a176e7bc1a3ec873e1167e2542fa2bceeacd0c"
+  },
+  "train_records": 128,
+  "dev_records": 32,
+  "model_outcomes_accessed": false,
+  "gpu_calls": false
+}

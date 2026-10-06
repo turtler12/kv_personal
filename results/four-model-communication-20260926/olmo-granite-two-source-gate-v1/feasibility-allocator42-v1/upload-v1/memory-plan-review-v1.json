@@ -1,0 +1,32 @@
+{
+  "amendment": {
+    "bytes": 1830,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/alpha-zero-recompute-v1/MEMORY-AMENDMENT.md",
+    "sha256": "8246ed6e775a377445657842986265862405037f45e212ed88f019c678b2eff7"
+  },
+  "approved": true,
+  "exact_zero_gate": {
+    "bytes": 5172,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/alpha-zero-recompute-v1/exact_zero_gate.py",
+    "sha256": "7322d6018f5facea94661a66e1637123956d659f9114581e121548d094b7be65"
+  },
+  "failure": {
+    "bytes": 64251,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/feasibility-bit-preserving-v1/memory-failure-evidence-v1.json",
+    "sha256": "005c4ca9e66ec2548388da04935e78722d09a93c9f57ecc2f6d79285a292934c"
+  },
+  "original_exact_zero_gate": {
+    "bytes": 4126,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/alpha-zero-bit-preserving-v1/exact_zero_gate.py",
+    "sha256": "6854c269bffb1f08de8633734f907903520f0f8d8e7f24c7c0a8bbb39e8a417b"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reviewed_by": "root_independent_helper_review_and_11_cpu_regressions",
+  "route_qualified": false,
+  "schema": "olmo-granite-two-source-gate-feasibility-recompute-plan-review/v1",
+  "scope": "Original four isolated feasibility probes only, eight forward/backward passes and four disposable updates; no paired training or qualification.",
+  "verdict": "APPROVE_FIXED_FOUR_PROBE_RECOMPUTE_FEASIBILITY",
+  "winner_selected": false
+}

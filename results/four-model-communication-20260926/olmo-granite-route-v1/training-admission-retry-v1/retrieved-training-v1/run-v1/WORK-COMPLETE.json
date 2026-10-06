@@ -1,0 +1,18 @@
+{
+  "completed_unix": 1790997572.2640555,
+  "config_sha256": "ef04831ace906c11afde85d05db67a4b8974e2e581f8b94b48bbc442b8647656",
+  "flags": {
+    "promotion_allowed": false,
+    "qualification_allowed": false,
+    "quality_certified": false,
+    "route_qualified": false,
+    "winner_selected": false
+  },
+  "pid": 443295,
+  "result": {
+    "bytes": 3485,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/training-admission-retry-v1/attempt-v1/run-v1/result.json",
+    "sha256": "87d8c9451b72dbae2941805688f20fa039dd22b1127646100d29948767797d9b"
+  },
+  "schema": "olmo-granite-route-training-work-complete/v1"
+}

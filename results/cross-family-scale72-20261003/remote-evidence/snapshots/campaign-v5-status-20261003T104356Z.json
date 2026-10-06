@@ -1,0 +1,168 @@
+{
+  "time": 1791024236.3249853,
+  "supervisor": {
+    "pid": 2294732,
+    "time": 1791022838.8373501,
+    "status": "running",
+    "source_version": "src-v4",
+    "campaign": "campaign-v5",
+    "source_manifest_sha256": "6063a8eab51beb6a4513edc797087cd2bded156e60defb47738262fb2d01c338",
+    "iteration_sha256": "cf7e503037dad9bdefdf3b510678ea5fa14b8aaf3a3c9faeb35a4dea057e661a",
+    "prepare_audit_sha256": "3ca89801ef15ec9b3f9988d960e525ceb1b78caf1e20cfa58896ced9cc099366",
+    "completed": [
+      {
+        "stage": "smoke",
+        "worker_pid": 2294738,
+        "execution": "new",
+        "exit_code": 0,
+        "finished": 1791022838.8316553
+      }
+    ],
+    "admission": {
+      "gpus": [
+        [
+          "0",
+          "GPU-f8302f61-3a57-df07-2e7b-f7b6b28a89d7",
+          "81080"
+        ],
+        [
+          "1",
+          "GPU-01546b89-6962-883d-f7ba-1f9cf415857f",
+          "81080"
+        ],
+        [
+          "2",
+          "GPU-b4b39a16-29bd-a4b2-319f-2972dbf09d01",
+          "81080"
+        ],
+        [
+          "3",
+          "GPU-6256d5d8-157e-8e41-85e2-8b2ff6dcd06b",
+          "81080"
+        ],
+        [
+          "4",
+          "GPU-ea009b3e-2d3e-9919-80ab-32f9d9c9643f",
+          "81080"
+        ],
+        [
+          "5",
+          "GPU-1eb2f5ea-1cb6-f9c0-dd7e-623b52618563",
+          "81080"
+        ],
+        [
+          "6",
+          "GPU-780a85bb-fa82-8b95-d13c-f974ec48477b",
+          "81080"
+        ],
+        [
+          "7",
+          "GPU-1376d956-093f-18f2-7bed-cdb5f616ad61",
+          "81080"
+        ]
+      ],
+      "gpu_processes": "",
+      "host_memory_available_bytes": 1872879669248,
+      "disk_free_bytes": 27108977135616
+    },
+    "stage": "train",
+    "worker_pid": 2294918,
+    "command": [
+      "/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python",
+      "-u",
+      "-m",
+      "router.research.real_kv_transfer.cross_family_scale72",
+      "--source",
+      "/home/ubuntu/cross-family-scale72-20261003/models/models--NousResearch--Meta-Llama-3.1-8B-Instruct/snapshots/d10aef7999a2b5ba950ab3974312feeedbfe0b77",
+      "--target",
+      "/home/ubuntu/cross-family-scale72-20261003/models/models--Qwen--Qwen2.5-72B-Instruct/snapshots/1793d8dc84ca3da170f80213bdb82b082f9a65c0",
+      "--output",
+      "/home/ubuntu/cross-family-scale72-20261003/campaign-v5",
+      "--excluded-identities",
+      "/home/ubuntu/cross-family-scale72-20261003/src-v4/historical-excluded-identities.json",
+      "--train-count",
+      "128",
+      "--paired-counterfactual-training",
+      "--stage",
+      "train"
+    ]
+  },
+  "supervisor_alive": true,
+  "worker_alive": true,
+  "latest_events": [
+    {
+      "case_id": "train-202610030-0031-t128",
+      "ce": 0.030745520947675686,
+      "gradient_norm": 2.1352670192718506,
+      "loss": 0.039680469168524725,
+      "mse": 0.17869896441698074,
+      "questions": 16,
+      "stage": "training",
+      "step": 117,
+      "supervised_tokens": 32,
+      "time": 1791024218.9513412,
+      "total": 512
+    },
+    {
+      "case_id": "train-202620030-0048-t1024",
+      "ce": 0.02524542168703192,
+      "gradient_norm": 2.3297760486602783,
+      "loss": 0.033605724507833654,
+      "mse": 0.1672060564160347,
+      "questions": 16,
+      "stage": "training",
+      "step": 118,
+      "supervised_tokens": 32,
+      "time": 1791024222.9875855,
+      "total": 512
+    },
+    {
+      "case_id": "train-202620030-0002-t1024",
+      "ce": 0.0032133481513483275,
+      "gradient_norm": 0.3617251217365265,
+      "loss": 0.013012059689663147,
+      "mse": 0.1959742307662964,
+      "questions": 16,
+      "stage": "training",
+      "step": 119,
+      "supervised_tokens": 32,
+      "time": 1791024226.9975357,
+      "total": 512
+    },
+    {
+      "case_id": "train-202620030-0025-t512",
+      "ce": 0.008576667236411595,
+      "gradient_norm": 0.7794696092605591,
+      "loss": 0.01818259537431004,
+      "mse": 0.1921185627579689,
+      "questions": 16,
+      "stage": "training",
+      "step": 120,
+      "supervised_tokens": 32,
+      "time": 1791024230.4521718,
+      "total": 512
+    },
+    {
+      "case_id": "train-202620030-0022-t256",
+      "ce": 0.2155030600297323,
+      "gradient_norm": 26.137523651123047,
+      "loss": 0.22449881392894894,
+      "mse": 0.17991507798433304,
+      "questions": 16,
+      "stage": "training",
+      "step": 121,
+      "supervised_tokens": 32,
+      "time": 1791024233.72889,
+      "total": 512
+    }
+  ],
+  "event_counts": {
+    "load_models": 1,
+    "capture": 1024,
+    "training": 121
+  },
+  "failures": {},
+  "completed_records": {},
+  "gpu_processes": "2294918, GPU-f8302f61-3a57-df07-2e7b-f7b6b28a89d7, 54102 MiB\n2294918, GPU-01546b89-6962-883d-f7ba-1f9cf415857f, 49732 MiB\n2294918, GPU-b4b39a16-29bd-a4b2-319f-2972dbf09d01, 47352 MiB\n2294918, GPU-6256d5d8-157e-8e41-85e2-8b2ff6dcd06b, 48006 MiB\n",
+  "gpu_state": "0, 0 %, 54111 MiB, 26969 MiB\n1, 30 %, 49741 MiB, 31339 MiB\n2, 28 %, 47361 MiB, 33719 MiB\n3, 35 %, 48015 MiB, 33065 MiB\n4, 0 %, 0 MiB, 81080 MiB\n5, 0 %, 0 MiB, 81080 MiB\n6, 0 %, 0 MiB, 81080 MiB\n7, 0 %, 0 MiB, 81080 MiB\n"
+}

@@ -1,0 +1,17 @@
+{
+  "schema": "local-cohort-freeze-execution/v1",
+  "pid": 46368,
+  "parent_pid": 46367,
+  "argv": [
+    "/Users/medha/Desktop/yc/kv_cache/research/kv-transfer/.venv/bin/python",
+    "-u",
+    "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/cohort-v1/freeze_cohort.py"
+  ],
+  "start_unix": 1791166541.151552,
+  "producer_sha256": "ac61f3cdcf3ee1a40ee61b18fb65305faf8c8854d1210aa7f0035d0762317978",
+  "review_sha256": "710f26ac71f0084a3b1b92383bcbedd6e4abdff14ce08f36621c874000cef021",
+  "gpu_used": false,
+  "network_used": false,
+  "finish_unix": 1791166685.9909499,
+  "exit_code": 1
+}

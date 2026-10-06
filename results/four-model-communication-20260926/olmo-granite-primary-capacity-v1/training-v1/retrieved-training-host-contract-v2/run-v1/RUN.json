@@ -1,0 +1,11 @@
+{
+  "arm_order": [
+    "fixed_primary_control",
+    "independent_rank64_treatment"
+  ],
+  "config_sha256": "130c639c45a235cfbeaa8875a9ebccdbefc1f1454888f60f09adc9117dc27f82",
+  "pid": 562572,
+  "schema": "olmo-granite-primary-capacity-paired-training-run/v1",
+  "started_unix": 1791217886.2892313,
+  "worker_id": "h100"
+}

@@ -1,0 +1,473 @@
+{
+  "accepted_evidence_bindings": {
+    "bridge_comparison": {
+      "bytes": 68183,
+      "path": "results/four-model-communication-20260926/qwen-granite-repeat-pass-bridge-v1/evaluation-v1/comparison-v1.json",
+      "sha256": "a7d29dd005b2e5c4aed0d39a097a1349bf5724ad22e68543a7b618d95d4b4e6e"
+    },
+    "bridge_evaluation_acceptance": {
+      "bytes": 1017,
+      "path": "results/four-model-communication-20260926/qwen-granite-repeat-pass-bridge-v1/evaluation-v1/evaluation-independent-acceptance-v1.json",
+      "sha256": "6d31be05e0c0189feaefbe8b772582c8bb91151bfac63c5cdb12dfdebc40e1b3"
+    },
+    "bridge_evaluation_config": {
+      "bytes": 12983,
+      "path": "results/four-model-communication-20260926/qwen-granite-repeat-pass-bridge-v1/evaluation-v1/protocol-gh200-v1.json",
+      "sha256": "b9b7f760f8ee662fc6ad9e6b89f4a285a2cd0809b781e5df0c653dbe5f54cc66"
+    },
+    "bridge_evaluation_physical_closure": {
+      "bytes": 40683,
+      "path": "results/four-model-communication-20260926/qwen-granite-repeat-pass-bridge-v1/evaluation-v1/evaluation-physical-closure-v1.json",
+      "sha256": "8fd1969bdafb756f80ee73c8ff3ddb0708844764eb3e2c1c4b37a9ad64a65085"
+    },
+    "bridge_evaluation_result": {
+      "bytes": 578429,
+      "path": "results/four-model-communication-20260926/qwen-granite-repeat-pass-bridge-v1/evaluation-v1/retrieved-evaluation-v1/run-v1/result.json",
+      "sha256": "33edbe38280e13923cd61e0e3f416922efbec1f993a21ea7e2d54eba6cdc7bbe"
+    },
+    "bridge_plan": {
+      "bytes": 11479,
+      "path": "results/four-model-communication-20260926/qwen-granite-repeat-pass-bridge-v1/PLAN.md",
+      "sha256": "3e2957b13cefafd1b3d20364e0784512da1d7e6db4302e7b7f1e19b0eb99b0ed"
+    },
+    "bridge_plan_review": {
+      "bytes": 1015,
+      "path": "results/four-model-communication-20260926/qwen-granite-repeat-pass-bridge-v1/prospective-plan-review-v1.json",
+      "sha256": "cd5f47b70261d32a84da06df5821021993834aeb08f4dbaa40f34cf54deaf12b"
+    },
+    "bridge_prospective_inputs": {
+      "bytes": 18364,
+      "path": "results/four-model-communication-20260926/qwen-granite-repeat-pass-bridge-v1/prospective-inputs-v1.json",
+      "sha256": "c4a91f0464d4d71d00dd88baed318c389b5354f2b6b7c0a8935a2f7d2f24b7d3"
+    },
+    "coverage_1920_availability_failure": {
+      "bytes": 2003,
+      "path": "results/four-model-communication-20260926/qwen-granite-coverage-1920-v1/data-availability-failure-v1.json",
+      "sha256": "ddedbf6a8e0d161e0d6bba9b7e0f470bc00d91704c363b709b551a1253311dee"
+    },
+    "coverage_1920_reservation_retry_failure": {
+      "bytes": 2639,
+      "path": "results/four-model-communication-20260926/qwen-granite-coverage-1920-v1/data-availability-reservation-retry-failure-v1.json",
+      "sha256": "83b0b1cc66805e7b2ae5262d85ec064f7f0cb356a14fdd9821c0da3c1481693f"
+    },
+    "coverage_2048_availability_failure": {
+      "bytes": 1633,
+      "path": "results/four-model-communication-20260926/qwen-granite-coverage-2048-v1/data-availability-failure-v1.json",
+      "sha256": "29c016ed025dc60119291145a3922b8d4e694221603d1b7fc965fbe8a4f0dbfd"
+    },
+    "coverage_2048_availability_retry_failure": {
+      "bytes": 1861,
+      "path": "results/four-model-communication-20260926/qwen-granite-coverage-2048-v1/data-availability-retry-failure-v1.json",
+      "sha256": "007e5b3956f690f337ab70511ddc3cb019f018f9b2d825bfc27c7cb9c8c064aa"
+    },
+    "coverage_960_capture_acceptance": {
+      "bytes": 1556,
+      "path": "results/four-model-communication-20260926/qwen-granite-coverage-960-v1/capture-v1/capture-independent-acceptance-v1.json",
+      "sha256": "8964ee2c0a788a4d7cbd59fb34e90e9ef42c121933be067f29fc5461e9cf6a28"
+    },
+    "coverage_960_capture_physical_closure": {
+      "bytes": 263695,
+      "path": "results/four-model-communication-20260926/qwen-granite-coverage-960-v1/capture-v1/capture-physical-closure-v1.json",
+      "sha256": "f9ecb0a40634bb0b43aa5d939ec7e46d3bbf2eeef6f748305a5fc45ceed3683f"
+    },
+    "coverage_960_cases": {
+      "bytes": 9170208,
+      "path": "results/four-model-communication-20260926/qwen-granite-coverage-960-v1/data-v1/cases-v1.json",
+      "sha256": "cc39767390ea57e4c7c77fd7faa6765220418821b19bc9cbb818e3361ea19db8"
+    },
+    "coverage_960_data_audit_acceptance": {
+      "bytes": 3384,
+      "path": "results/four-model-communication-20260926/qwen-granite-coverage-960-v1/data-audit-independent-acceptance-v1.json",
+      "sha256": "1bd8a75ec6a26528eb95eae16346ae92a09ecfa60d1a402c0470aba0adf8964d"
+    },
+    "coverage_960_dependency_bindings": {
+      "bytes": 20719,
+      "path": "results/four-model-communication-20260926/qwen-granite-coverage-960-v1/data-audit-v1/dependency-bindings-v1.json",
+      "sha256": "f935dfff9036292557341164d447077491362c1b04c65b87578868a3c7f160cc"
+    },
+    "coverage_960_endpoint_frozen": {
+      "bytes": 2087,
+      "path": "results/four-model-communication-20260926/qwen-granite-coverage-960-v1/training-v1/retrieved-training-v1/run-v1/training/ENDPOINT-FROZEN.json",
+      "sha256": "ed722e0513bc31f42583eaab6b33f36affe8de8c26ae4c376c7a629e25f7a9c9"
+    },
+    "coverage_960_endpoint_metadata": {
+      "bytes": 5293,
+      "path": "results/four-model-communication-20260926/qwen-granite-coverage-960-v1/training-v1/retrieved-training-v1/run-v1/training/adapter-endpoint-01536.json",
+      "sha256": "b12ea092ab0fcf08b6a2e3a7bd0c60d8e4eaf459f465ea78586a0911fd1960cf"
+    },
+    "coverage_960_plan": {
+      "bytes": 11787,
+      "path": "results/four-model-communication-20260926/qwen-granite-coverage-960-v1/PLAN.md",
+      "sha256": "1c7ddbc28a42d4bab1a2b18b7e9552c88b9cbe9f3a79328986c516a8f203c6a4"
+    },
+    "coverage_960_prospective_inputs": {
+      "bytes": 11645,
+      "path": "results/four-model-communication-20260926/qwen-granite-coverage-960-v1/prospective-inputs-v1.json",
+      "sha256": "ea61f39c9f9c5aeb5e76fbfbebddbeb66b789294c98327df4ca1353b600f6410"
+    },
+    "coverage_960_quartile_clarification": {
+      "bytes": 4698,
+      "path": "results/four-model-communication-20260926/qwen-granite-coverage-960-v1/quartile-clarification-v1.json",
+      "sha256": "e389c860a70d5b3be1cf3181b12e9d3446b5299c4cd409a565cfd05a31ed3509"
+    },
+    "coverage_960_selector": {
+      "bytes": 62542,
+      "path": "results/four-model-communication-20260926/qwen-granite-coverage-960-v1/prepare_data.py",
+      "sha256": "0b20903b5d98301e0018ce48473ff9c4a177c32a51984aa33cf40084f8f93b1e"
+    },
+    "coverage_960_selector_review": {
+      "bytes": 13617,
+      "path": "results/four-model-communication-20260926/qwen-granite-coverage-960-v1/data-preparer-review-v1.json",
+      "sha256": "8e0b52daa165ebd0b2c9ef8ddc554afb8db6ccdef9cb6c9c6792d4473ca0a2cb"
+    },
+    "coverage_960_source_combined_manifest": {
+      "bytes": 60211265,
+      "path": "results/four-model-communication-20260926/qwen-granite-coverage-960-v1/capture-v1/retrieved-capture-v1/run-v1/source/combined-manifest.json",
+      "sha256": "b0117193f53c2c08789416e6f15075ab4c791cfd0f5eddc34b8a3f30a33d3de6"
+    },
+    "coverage_960_storage_admission": {
+      "bytes": 450,
+      "path": "results/four-model-communication-20260926/qwen-granite-coverage-960-v1/capture-v1/retrieved-capture-v1/run-v1/storage-admission.json",
+      "sha256": "c4ea5c0b03a0e87e834a4463cf50809e5e33d7840852b4926319e43a9bfc739c"
+    },
+    "coverage_960_training_acceptance": {
+      "bytes": 893,
+      "path": "results/four-model-communication-20260926/qwen-granite-coverage-960-v1/training-v1/training-independent-acceptance-v1.json",
+      "sha256": "64cd0a2a71ee3a5f031f8749b5e1261a1b4aeaa1d897937b449f886905adec85"
+    },
+    "coverage_960_training_physical_closure": {
+      "bytes": 253784,
+      "path": "results/four-model-communication-20260926/qwen-granite-coverage-960-v1/training-v1/training-physical-closure-v1.json",
+      "sha256": "3a9cae8cf327c3cc876e64ba16e2fa6c7638883da3b4ee6f6d3e2fcb4298e6c5"
+    },
+    "coverage_960_training_result": {
+      "bytes": 6821,
+      "path": "results/four-model-communication-20260926/qwen-granite-coverage-960-v1/training-v1/retrieved-training-v1/run-v1/result.json",
+      "sha256": "c72d9b74f382ef78107f57fa262d896e4abc92a6428f663e13e27b5a9641ba2b"
+    },
+    "repeat_comparison": {
+      "bytes": 52998,
+      "path": "results/four-model-communication-20260926/qwen-granite-repeat-pass-v1/evaluation-resource-contract-v1/comparison-v1.json",
+      "sha256": "80b3978c5aa089e2ecfdd507c9a0b96ecbc6495962a9e7891b56951b34f48d10"
+    },
+    "repeat_endpoint_frozen": {
+      "bytes": 2081,
+      "path": "results/four-model-communication-20260926/qwen-granite-repeat-pass-v1/training-v1/retrieved-training-v1/run-v1/training/ENDPOINT-FROZEN.json",
+      "sha256": "161bf4278c6d1c7bb1ad8ac21ef2d3ce12b320c6bdf947c61d6bafbb0cb162cf"
+    },
+    "repeat_endpoint_metadata": {
+      "bytes": 5292,
+      "path": "results/four-model-communication-20260926/qwen-granite-repeat-pass-v1/training-v1/retrieved-training-v1/run-v1/training/adapter-endpoint-02496.json",
+      "sha256": "4be9b9676e7401e79d3f5797305ebdca68b7ca2d51039a99b1af31dbc9c2a224"
+    },
+    "repeat_evaluation_acceptance": {
+      "bytes": 1026,
+      "path": "results/four-model-communication-20260926/qwen-granite-repeat-pass-v1/evaluation-resource-contract-v1/evaluation-independent-acceptance-v1.json",
+      "sha256": "38d10976220f875ba5e0bb2520115948abc018c7342516d694fc7a09c97c19f2"
+    },
+    "repeat_evaluation_config": {
+      "bytes": 14540,
+      "path": "results/four-model-communication-20260926/qwen-granite-repeat-pass-v1/evaluation-resource-contract-v1/protocol-gh200-v1.json",
+      "sha256": "dbd4d3c553173bfcc9b24769dbdefd95b500cc174505ec38ae8be997e6929b55"
+    },
+    "repeat_evaluation_physical_closure": {
+      "bytes": 99078,
+      "path": "results/four-model-communication-20260926/qwen-granite-repeat-pass-v1/evaluation-resource-contract-v1/evaluation-physical-closure-v1.json",
+      "sha256": "29ddc679884d033f7bca0f4887b1c51827604aafbd0550643a569246220e0f3b"
+    },
+    "repeat_evaluation_result": {
+      "bytes": 1163780,
+      "path": "results/four-model-communication-20260926/qwen-granite-repeat-pass-v1/evaluation-resource-contract-v1/retrieved-evaluation-v1/run-v1/result.json",
+      "sha256": "f0aabca3633a9f7a83de255cad5ba0f6b1ef321097b8dfc966c435eb4ed12a90"
+    },
+    "repeat_fresh_dev_acceptance": {
+      "bytes": 747,
+      "path": "results/four-model-communication-20260926/qwen-granite-repeat-pass-v1/data-v1/fresh-dev-independent-acceptance-v1.json",
+      "sha256": "8f24be85aee964ab485ccb2ad47665a7766fe3e5d2d13e045e55ea49fcf9c44b"
+    },
+    "repeat_fresh_dev_cases": {
+      "bytes": 1450356,
+      "path": "results/four-model-communication-20260926/qwen-granite-repeat-pass-v1/data-v1/fresh-dev-cases-v1.json",
+      "sha256": "5e979b0bf273822d916051f1f696e9fe08e00e00bc8961e411f33d4bd492a52b"
+    },
+    "repeat_plan": {
+      "bytes": 9055,
+      "path": "results/four-model-communication-20260926/qwen-granite-repeat-pass-v1/PLAN.md",
+      "sha256": "701cb2d744bfe91d447b77858596edc03e960ff06e920971b0eed9698871a1f0"
+    },
+    "repeat_plan_review": {
+      "bytes": 982,
+      "path": "results/four-model-communication-20260926/qwen-granite-repeat-pass-v1/prospective-plan-review-v1.json",
+      "sha256": "fa9b29d39c3f6fd410c9936af940f2a173df52d977da825d4ef0e2240bfeee3a"
+    },
+    "repeat_prospective_inputs": {
+      "bytes": 11708,
+      "path": "results/four-model-communication-20260926/qwen-granite-repeat-pass-v1/prospective-inputs-v1.json",
+      "sha256": "ec9284227dc713d200c4bd518fd0c52f0da91beb5653283e46d1a9bc2dbdcf7e"
+    },
+    "repeat_training_acceptance": {
+      "bytes": 1012,
+      "path": "results/four-model-communication-20260926/qwen-granite-repeat-pass-v1/training-v1/training-independent-acceptance-v1.json",
+      "sha256": "007373f01c89d189b90296ecc232ac92d8efab0f440df0e183b2772b257f9e46"
+    },
+    "repeat_training_physical_closure": {
+      "bytes": 254062,
+      "path": "results/four-model-communication-20260926/qwen-granite-repeat-pass-v1/training-v1/training-physical-closure-v1.json",
+      "sha256": "f010f74d9fcc878335926d39eb923579f82173331eb33f79028c690a6c8fab38"
+    },
+    "repeat_training_result": {
+      "bytes": 7572,
+      "path": "results/four-model-communication-20260926/qwen-granite-repeat-pass-v1/training-v1/retrieved-training-v1/run-v1/result.json",
+      "sha256": "132c6ead14537287c9282f6915fa5ce7386005cc823550127e82234e8c750a2e"
+    },
+    "upload_authorization": {
+      "bytes": 764,
+      "path": "results/four-model-communication-20260926/user-upload-authorization-20260928.json",
+      "sha256": "b6ae7d414ead12c94cfbe2a4ab91124357e6bedba421bd4345eb63e05bdf27d1"
+    }
+  },
+  "accepted_motivation": {
+    "bridge_step_576_to_1536_mean_kl_gain": {
+      "approximately-256": 0.10415197908878326,
+      "approximately-512": 0.15000426955521107
+    },
+    "repeat_dev_relative_mean_kl_gate_passed": false,
+    "repeat_step_1536_to_2496_dev_mean_kl_gain": {
+      "approximately-256": 0.030564050190150738,
+      "approximately-512": 0.029041755944490433
+    },
+    "repeat_step_1536_to_2496_train_mean_kl_gain": {
+      "approximately-256": 0.11542844260111451,
+      "approximately-512": 0.11701509496197104
+    },
+    "repeat_train_all_cases_improved": true
+  },
+  "availability_audit": {
+    "accepted_coverage_960_long_q1_consumed": 120,
+    "audit_selects_cases": false,
+    "dev_balanced_feasibility_pending_audit": true,
+    "dev_cases_per_bucket_quartile_required": 8,
+    "complete_current_exposure_closure_required": true,
+    "empty_or_ambiguous_exposure_action": "STOP",
+    "fixed_policy": "BALANCED_DEV_NATURAL_QUARTILE_TRAIN",
+    "historical_long_q1_before_coverage_960_train": 125,
+    "historical_long_quartiles_before_coverage_960_train": {
+      "q1": 125,
+      "q2": 603,
+      "q3": 642,
+      "q4": 415
+    },
+    "historical_short_quartiles_before_coverage_960_train": {
+      "q1": 251,
+      "q2": 638,
+      "q3": 1195,
+      "q4": 827
+    },
+    "historical_scarcity_scope": "WIKITEXT_TRAIN_ONLY",
+    "insufficient_bucket_action": "STOP_WITHOUT_FALLBACK",
+    "metadata_only": true,
+    "outcomes_read": false,
+    "required_before_selection": true,
+    "selection_requires_independently_accepted_audit": true,
+    "selection_uses_exact_audited_dependency_exposure_and_eligibility_snapshot": true,
+    "separate_split_inventories_required": {
+      "dev": {
+        "split": "dev",
+        "study_split": "candidate_validation"
+      },
+      "train": {
+        "split": "train",
+        "study_split": "training"
+      }
+    },
+    "single_shot": true,
+    "symlink_action": "STOP",
+    "upper_bound_before_later_exclusions": 5
+  },
+  "data_selected": false,
+  "evaluation": {
+    "absolute_targets_descriptive_only": {
+      "maximum_mean_mapped_native_kl": 0.02,
+      "maximum_mean_mapped_nll_delta": 0.02
+    },
+    "aggregate_cannot_override_bucket_or_physical_failure": true,
+    "arms": [
+      "native_cached",
+      "mapped_correct_source",
+      "physical_source_zero",
+      "within_bucket_wrong_source",
+      "seeded_untrained"
+    ],
+    "candidate_order": [
+      "repeat_pass_endpoint_02496",
+      "fresh_coverage_endpoint_02496"
+    ],
+    "cases": 64,
+    "new_dev_only": true,
+    "parity": {
+      "argmax_matches_per_case": 64,
+      "maximum_abs_nll_delta": 0.0001,
+      "maximum_kl": 1e-05
+    },
+    "per_bucket": 32,
+    "per_bucket_gates": {
+      "cases": 32,
+      "large_nll_degradation_threshold": 0.1,
+      "maximum_large_nll_degradations": 8,
+      "maximum_mean_nll_degradation": 0.05,
+      "minimum_cases_beating_all_controls": 20,
+      "minimum_mean_kl_gain": 0.1,
+      "minimum_paired_kl_improvements": 20,
+      "required_native_parity_passes": 32
+    },
+    "quartiles_descriptive_only": true,
+    "rows": 128
+  },
+  "fixed_training": {
+    "cases": 960,
+    "epochs": 1,
+    "fresh_optimizer": true,
+    "mapping": "normalized_depth",
+    "objective": "pure_kl",
+    "optimizer": {
+      "betas": [
+        0.9,
+        0.999
+      ],
+      "clip_norm": 1.0,
+      "eps": 1e-06,
+      "foreach": false,
+      "lr": 1e-05,
+      "name": "AdamW",
+      "weight_decay": 0.01
+    },
+    "optimizer_state_resumed": false,
+    "runtime_seed": 2026100222,
+    "save_only_final_endpoint": true,
+    "scored_tokens": 64,
+    "updates": 960
+  },
+  "gpu_used": false,
+  "historical_tensor_policy": {
+    "content_hashes_computed": 0,
+    "copies": 0,
+    "transport_allowed": false,
+    "validation": "accepted_metadata_crosslink_plus_O_NOFOLLOW_same_fd_before_after_stat"
+  },
+  "interpretation_limits": {
+    "causal_coverage_claim_allowed": false,
+    "dev_can_select_or_tune": false,
+    "isolates_article_novelty": false,
+    "mechanism_identified": false,
+    "natural_quartile_mix_is_part_of_intervention": true,
+    "passing_qualifies_route": false,
+    "quartile_gate_allowed": false,
+    "repeat_control_retraining_allowed": false
+  },
+  "matched_design": {
+    "accepted_repeat_control": {
+      "bytes": 278287737,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-repeat-pass-v1/training-v1/attempt-v1/run-v1/training/adapter-endpoint-02496.pt",
+      "retrained": false,
+      "sha256": "0ef6a3641d91d73a0996b6332ab809af9b7fd07f4a580ad3fc67c1f4a7d6eb2f"
+    },
+    "added_updates": 960,
+    "candidate_label": "fresh_coverage_endpoint_02496",
+    "control_label": "repeat_pass_endpoint_02496",
+    "cumulative_updates": 2496,
+    "prior_updates": 1536,
+    "same_architecture_mapping_precision_objective": true,
+    "same_optimizer": true,
+    "same_runtime_seed": true,
+    "same_start": true,
+    "same_updates": true,
+    "starting_checkpoint": {
+      "bytes": 278287737,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-960-v1/training-v1/attempt-v1/run-v1/training/adapter-endpoint-01536.pt",
+      "sha256": "c93b2718ce7fe98ff2cfaaccff768fb31ab316e6dd058bd376b1e128f6c4e27f"
+    }
+  },
+  "model_forward_performed": false,
+  "network_used": false,
+  "precision_evidence": {
+    "adapter_dtype": "torch.float32",
+    "endpoint_metadata_bindings": [
+      "coverage_960_endpoint_metadata",
+      "repeat_endpoint_metadata"
+    ],
+    "source_content_dtype": "float32",
+    "source_execution_dtype": "float32",
+    "source_manifest_binding": "coverage_960_source_combined_manifest"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "question": "Does one fixed 960-update pass over 960 newly exposed article-disjoint TRAIN cases outperform the accepted matched 960-update repeat-pass endpoint when both start at accepted step 1,536 and are evaluated once on a wholly fresh DEV64?",
+  "resource_bounds": {
+    "capture_inner_timeout_seconds": 3480,
+    "capture_timeout_seconds": 3600,
+    "evaluation_inner_timeout_seconds": 1680,
+    "evaluation_timeout_seconds": 1800,
+    "free_disk_reserve_bytes": 32212254720,
+    "larger_geometry_bound_action": "USE_LARGER_BOUND_PLUS_RESERVE_OR_STOP",
+    "minimum_free_bytes": 170683652858,
+    "new_endpoint_tensors": 1,
+    "new_native_tensors": 64,
+    "new_source_tensors": 1024,
+    "serialized_tensor_bytes_upper_bound": 138471398138,
+    "training_inner_timeout_seconds": 3480,
+    "training_timeout_seconds": 3600
+  },
+  "route_qualified": false,
+  "schema": "qwen-granite-matched-fresh-coverage-prospective-inputs/v1",
+  "selection": {
+    "bucket_order": [
+      "approximately-256",
+      "approximately-512"
+    ],
+    "dev": {
+      "cases": 64,
+      "order_key": "(sha256('2026100307:dev:' + case_id), case_id)",
+      "per_bucket": 32,
+      "per_bucket_quartile": 8,
+      "quartile_order": [
+        "q1",
+        "q2",
+        "q3",
+        "q4"
+      ],
+      "quartile_policy": "EXACT_BALANCED",
+      "split": "dev",
+      "study_split": "candidate_validation"
+    },
+    "dev_first": true,
+    "exclude_all_recorded_exposures_through_freeze": true,
+    "prior_dev_reused": false,
+    "retry_or_resample_allowed": false,
+    "selection_seed": 2026100307,
+    "train": {
+      "candidate_order_key": "(sha256('2026100307:train:' + case_id), case_id)",
+      "cases": 960,
+      "execution_order_key": "(sha256('2026100307:training-order:' + case_id), case_id)",
+      "per_bucket": 480,
+      "quartile_policy": "NATURAL_COUNTS_FROZEN_AND_DESCRIBED",
+      "split": "train",
+      "study_split": "training"
+    },
+    "unique_cases_and_articles_across_splits": true,
+    "wrong_source_donor": "CYCLIC_NEXT_CASE_WITHIN_FROZEN_BUCKET_ORDER"
+  },
+  "state": "PROSPECTIVE_PLAN_ONLY_EXECUTION_BLOCKED",
+  "tensor_values_read": false,
+  "upload_authorization": {
+    "approved_hosts": [
+      "ubuntu@192.222.58.253",
+      "ubuntu@192.222.52.111"
+    ],
+    "approved_remote_root": "/home/ubuntu/model-mesh-20260926/",
+    "binding": "upload_authorization",
+    "exercised_by_this_plan": false,
+    "preserve_existing_services": true
+  },
+  "winner_selected": false
+}

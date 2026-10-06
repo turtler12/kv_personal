@@ -1,0 +1,16 @@
+{
+  "bytes": 805716160,
+  "candidate_evaluation_observed": false,
+  "cases": 64,
+  "manifest": {
+    "bytes": 711928,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-generalization-v1/attempt-v1/run-v1/native/references.json",
+    "sha256": "24f4f45dd55298256dd2e9de3d2feabf8709130c249ce2d88a4960cdf9dc36f6"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-generalization-native-references-frozen/v1",
+  "winner_selected": false
+}

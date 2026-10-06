@@ -1,0 +1,46 @@
+{
+  "approved": true,
+  "endpoint_collector_hashes_so_far": 0,
+  "files": {
+    "collect_training.py": {
+      "bytes": 86929,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/training-budget-contract-v1/collect_training.py",
+      "sha256": "26bf60a520976e99b26a01b9ceb0b25456ce309cdb2a3ad33e060fff37df6cd7"
+    },
+    "collect_training_optimizer_contract_v1.py": {
+      "bytes": 11234,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/training-budget-contract-v1/collect_training_optimizer_contract_v1.py",
+      "sha256": "18c5e627e2a448fec03f43f2f007db6a30c236773ec5ea3c0af7eb9ff0d36711"
+    },
+    "collector-local-preflight-failure-v1.json": {
+      "bytes": 561,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/training-budget-contract-v1/collector-local-preflight-failure-v1.json",
+      "sha256": "1d911fba8f6af353a1553fe292fd70f2d31472293769df60f84e4949f72bb62c"
+    },
+    "optimizer-contract-diagnostic-v1.json": {
+      "bytes": 2555,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/training-budget-contract-v1/optimizer-contract-diagnostic-v1.json",
+      "sha256": "e7a09330d98f3ad950b8701758d3753c7c822cf3f4bd5cb4b55b29c807a16ba4"
+    },
+    "test_collect_training_optimizer_contract_v1.py": {
+      "bytes": 10879,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/training-budget-contract-v1/test_collect_training_optimizer_contract_v1.py",
+      "sha256": "22f04f484ac55ed79c5a54adecdfe69702092cb621d3226fc61e159e38adeffb"
+    },
+    "training-collector-error-v1.json": {
+      "bytes": 540,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/training-budget-contract-v1/training-collector-error-v1.json",
+      "sha256": "fcbc4f36ba4f5953b3c85855f384ee83bb2b547a2f5e80727cfd1e1cabdada11"
+    }
+  },
+  "gpu_rerun_allowed": false,
+  "previous_remote_prehasher_attempts": 1,
+  "pyright_errors": 0,
+  "remote_delta": "Exactly ordered9trainable parameters; exact13state tensors with4fixed buffers; allotherchecks unchanged",
+  "reviewer": "local_probe_review",
+  "ruff": "PASS",
+  "schema": "matched-fresh-training-optimizer-contract-review/v1",
+  "tests_passed": 31,
+  "unix": 1791093921.21881,
+  "verdict": "APPROVE_FIRST_ENDPOINT_PHYSICAL_COLLECTION"
+}

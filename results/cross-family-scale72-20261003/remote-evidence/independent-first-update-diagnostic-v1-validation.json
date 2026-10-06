@@ -1,0 +1,73 @@
+{
+  "aggregate_done_sha256": "e8db4c2ae135ee01782fd038e1ddb60cbed372c8a820f869306a145fb0ae6542",
+  "aggregate_sha256": "3599d9d43eac00531d4f0ecccdbea75c45bdfce97c3fe9c8e6beb8b015e81882",
+  "bounded_interpretation": "At least one within-arm raw-gradient or post-update tensor differs across two fresh processes. With n=2 per arm, this diagnostic does not estimate either arm distribution, prove a cause, or justify any quality, latency, acceptance, final-evaluation, or deployment claim.",
+  "diagnostic_only": true,
+  "diagnostic_script_sha256": "922c2bc6ee6b647ab513d044f55918a35ccb04529b32b56fa241537c54c0fed1",
+  "exit_sha256": "4e0076cc6aaabb35ecd3db8949ff5161ec53de99861c937c2bb6f9bd8ac27027",
+  "private_tensor_payloads_accessed": false,
+  "schema_version": "independent-scale72-first-update-diagnostic-validation/v1",
+  "scientific_acceptance_or_promotion": false,
+  "supervisor_sha256": "e65391e9740db438a31492e30c8663f11ffc47de8dd706f23949bc6a15a07c12",
+  "transfer_manifest_sha256": "5405c4b367d62d3812f680526198f82a625eef6898336e1fcde07b78c8fc00e7",
+  "transferred_file_sha256": {
+    "first-update-diagnostic-v1-exit.json": "4e0076cc6aaabb35ecd3db8949ff5161ec53de99861c937c2bb6f9bd8ac27027",
+    "first-update-diagnostic-v1-supervisor.json": "e65391e9740db438a31492e30c8663f11ffc47de8dd706f23949bc6a15a07c12",
+    "first-update-diagnostic-v1/A1/DONE.json": "e978baba4b79a647ae847802db1f9afd2074cdcce7f89d9759b91afab066bc67",
+    "first-update-diagnostic-v1/A1/result.json": "c5d8f7ad2923579e48b16b5963188bbbca2c34cee856caf7aee9a6aee0d0d921",
+    "first-update-diagnostic-v1/A2/DONE.json": "dbdd4abea5eae03a325709c09c99db5114606d3ca5f6fd54f34e56bb0ad13035",
+    "first-update-diagnostic-v1/A2/result.json": "35306fded1c3b14b0ceaaeff5fbb4123a9857eebcb5592377b36397af30ec7cc",
+    "first-update-diagnostic-v1/B1/DONE.json": "596542bf8bbd8bc4dd406d257cc31d98fce8fab4de74e1453da16c4f158601ec",
+    "first-update-diagnostic-v1/B1/result.json": "db530ea873eec2a0ad369a0a837d6799ef2cd5202096a76832233a5d22854aa1",
+    "first-update-diagnostic-v1/B2/DONE.json": "873913146c23458063160d09d703a5f4d1adb732b55c4f6415e84abc6f377335",
+    "first-update-diagnostic-v1/B2/result.json": "4f39dd387e260fbf92be115d3405a1684ba8ec104a4a6599526f6792cc7abb2d",
+    "first-update-diagnostic-v1/DONE.json": "e8db4c2ae135ee01782fd038e1ddb60cbed372c8a820f869306a145fb0ae6542",
+    "first-update-diagnostic-v1/aggregate.json": "3599d9d43eac00531d4f0ecccdbea75c45bdfce97c3fe9c8e6beb8b015e81882"
+  },
+  "trials": {
+    "A1": {
+      "done_sha256": "e978baba4b79a647ae847802db1f9afd2074cdcce7f89d9759b91afab066bc67",
+      "pid": 2474952,
+      "result_sha256": "c5d8f7ad2923579e48b16b5963188bbbca2c34cee856caf7aee9a6aee0d0d921"
+    },
+    "A2": {
+      "done_sha256": "dbdd4abea5eae03a325709c09c99db5114606d3ca5f6fd54f34e56bb0ad13035",
+      "pid": 2475090,
+      "result_sha256": "35306fded1c3b14b0ceaaeff5fbb4123a9857eebcb5592377b36397af30ec7cc"
+    },
+    "B1": {
+      "done_sha256": "596542bf8bbd8bc4dd406d257cc31d98fce8fab4de74e1453da16c4f158601ec",
+      "pid": 2475215,
+      "result_sha256": "db530ea873eec2a0ad369a0a837d6799ef2cd5202096a76832233a5d22854aa1"
+    },
+    "B2": {
+      "done_sha256": "873913146c23458063160d09d703a5f4d1adb732b55c4f6415e84abc6f377335",
+      "pid": 2475353,
+      "result_sha256": "4f39dd387e260fbf92be115d3405a1684ba8ec104a4a6599526f6792cc7abb2d"
+    }
+  },
+  "validation_passed": true,
+  "validator_sha256": "7bf210f41fe89727b4b61f6aa414ae33ffc568591558e12f259a48f2cc50e8e0",
+  "within_arm_exactness": {
+    "within_A": {
+      "post_update": {
+        "down": true,
+        "up": false
+      },
+      "raw_gradient": {
+        "down": true,
+        "up": false
+      }
+    },
+    "within_B": {
+      "post_update": {
+        "down": true,
+        "up": false
+      },
+      "raw_gradient": {
+        "down": true,
+        "up": false
+      }
+    }
+  }
+}

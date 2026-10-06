@@ -1,0 +1,42 @@
+{
+  "arm": "independent_rank64_treatment",
+  "historical_tensor_files_hashed": 0,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "olmo-granite-primary-capacity-paired-historical-identities/v1",
+  "seeded": {
+    "after": {
+      "bytes": 785536313,
+      "device": 64769,
+      "inode": 168513224,
+      "mtime_ns": 1791023901239377859,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/initialization-trace-retry-v1/attempt-v1/run-v1/initialization/adapter-seeded-untrained.pt"
+    },
+    "before": {
+      "bytes": 785536313,
+      "device": 64769,
+      "inode": 168513224,
+      "mtime_ns": 1791023901239377859,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/initialization-trace-retry-v1/attempt-v1/run-v1/initialization/adapter-seeded-untrained.pt"
+    }
+  },
+  "starting": {
+    "after": {
+      "bytes": 785536313,
+      "device": 64769,
+      "inode": 168513227,
+      "mtime_ns": 1791023934787029905,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/initialization-trace-retry-v1/attempt-v1/run-v1/initialization/adapter-initialized-primary-monotone.pt"
+    },
+    "before": {
+      "bytes": 785536313,
+      "device": 64769,
+      "inode": 168513227,
+      "mtime_ns": 1791023934787029905,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/initialization-trace-retry-v1/attempt-v1/run-v1/initialization/adapter-initialized-primary-monotone.pt"
+    }
+  },
+  "winner_selected": false
+}

@@ -1,0 +1,132 @@
+{
+  "contains_tensors": false,
+  "files": {
+    "PLAN.md": {
+      "bytes": 13688,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-matched-fresh-coverage-v1/evaluation-v1/code-v1/PLAN.md",
+      "sha256": "a55bd4d7e502d457cc3c2c7d5a01cfad3ca1a4b9d0969af37204ac95f7228901"
+    },
+    "capture_acceptance.json": {
+      "bytes": 1620,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-matched-fresh-coverage-v1/evaluation-v1/code-v1/capture_acceptance.json",
+      "sha256": "44b3075f56fb757b5f2e735247978accb6c5f0f7f9e36f2a4ff8e213acb28736"
+    },
+    "capture_physical_closure.json": {
+      "bytes": 276261,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-matched-fresh-coverage-v1/evaluation-v1/code-v1/capture_physical_closure.json",
+      "sha256": "ff1da08a461dbd085259f8efe9cb1427367ebbb5a8f3e335a67d0e19d451cf6c"
+    },
+    "capture_result.json": {
+      "bytes": 5717,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-matched-fresh-coverage-v1/evaluation-v1/code-v1/capture_result.json",
+      "sha256": "d40490276442028b226abf45e0a7312567c30532aeef9df41c62ed8a79f22fc2"
+    },
+    "checkpoint-stat-identities-v1.json": {
+      "bytes": 1298,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-matched-fresh-coverage-v1/evaluation-v1/code-v1/checkpoint-stat-identities-v1.json",
+      "sha256": "b3ccdf3f5c5f0436ac46dc5aa8e7ce363d57ad36d31fa94542cd26563c2aa531"
+    },
+    "collect_evaluation.py": {
+      "bytes": 58633,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-matched-fresh-coverage-v1/evaluation-v1/code-v1/collect_evaluation.py",
+      "sha256": "ce2d8f4852dca61063a762971fc2a65a77d4710e87fa55d02c77e813e5e4d134"
+    },
+    "compare_matched_fresh.py": {
+      "bytes": 10049,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-matched-fresh-coverage-v1/evaluation-v1/code-v1/compare_matched_fresh.py",
+      "sha256": "7f865dc6cd0c7e0513f524c2798c5349d768c95a4dc243660dc5dedaead85b15"
+    },
+    "data.json": {
+      "bytes": 9169267,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-matched-fresh-coverage-v1/evaluation-v1/code-v1/data.json",
+      "sha256": "9860b6072800e92749486fbeffe310ac86405844724991e60cee229eed7ea1db"
+    },
+    "data_acceptance.json": {
+      "bytes": 893,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-matched-fresh-coverage-v1/evaluation-v1/code-v1/data_acceptance.json",
+      "sha256": "fd42635ae23611d5799395fd7bfcb2e5e26de6744165537393c2e1c64258b13f"
+    },
+    "endpoint_frozen.json": {
+      "bytes": 2254,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-matched-fresh-coverage-v1/evaluation-v1/code-v1/endpoint_frozen.json",
+      "sha256": "d37024f6d259de63e31ed701614e49252af6a2fb962c91a4c8bed20ce06cc842"
+    },
+    "evaluate_phase.py": {
+      "bytes": 61655,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-matched-fresh-coverage-v1/evaluation-v1/code-v1/evaluate_phase.py",
+      "sha256": "27ea22094ebf05d6cc2568a896eb00e5a1354e8404b3a62f0bc96e164cfc6759"
+    },
+    "evaluation-code-review-v1.json": {
+      "bytes": 4693,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-matched-fresh-coverage-v1/evaluation-v1/code-v1/evaluation-code-review-v1.json",
+      "sha256": "a7c348077ce5a5ae7680d6c6487513feb3b4f0da19cf86c2fdccb7702814adae"
+    },
+    "fresh_coverage_endpoint_02496_metadata.json": {
+      "bytes": 5345,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-matched-fresh-coverage-v1/evaluation-v1/code-v1/fresh_coverage_endpoint_02496_metadata.json",
+      "sha256": "0ffda2680101e8287bb5101194a1d0b470191a7c933def13e52766c6c8db6010"
+    },
+    "fresh_training_acceptance.json": {
+      "bytes": 965,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-matched-fresh-coverage-v1/evaluation-v1/code-v1/fresh_training_acceptance.json",
+      "sha256": "abd0128afe7da1fefb4223c5dfeba1679d6fa63045d31a91e83e428457cf162d"
+    },
+    "fresh_training_physical_closure.json": {
+      "bytes": 266323,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-matched-fresh-coverage-v1/evaluation-v1/code-v1/fresh_training_physical_closure.json",
+      "sha256": "8729a54aa86f97f3f6aa61c7e823ac0f8e121ab0d0a7350cf11c1df31fb69d3c"
+    },
+    "fresh_training_result.json": {
+      "bytes": 7965,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-matched-fresh-coverage-v1/evaluation-v1/code-v1/fresh_training_result.json",
+      "sha256": "bfcff342f435726f102723e00e4f2094bda5bd42e6e57a1108984885cb6dda6e"
+    },
+    "launch_evaluation.py": {
+      "bytes": 13978,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-matched-fresh-coverage-v1/evaluation-v1/code-v1/launch_evaluation.py",
+      "sha256": "9633c7d27be6962f8bfa30dee5d139c998be03f074e8175a5bce3e49f0a50ae6"
+    },
+    "plan_approval.json": {
+      "bytes": 1117,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-matched-fresh-coverage-v1/evaluation-v1/code-v1/plan_approval.json",
+      "sha256": "b0a8ad66008107dd45c708120fc50418a084ead25434a77f185990e3cb3154d5"
+    },
+    "prospective_inputs.json": {
+      "bytes": 20919,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-matched-fresh-coverage-v1/evaluation-v1/code-v1/prospective_inputs.json",
+      "sha256": "00db67450e8f04b9fadca7de6d0b1774afa29ff2a1eefa76353a8852d40cdb5e"
+    },
+    "protocol-gh200-v1.json": {
+      "bytes": 13156,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-matched-fresh-coverage-v1/evaluation-v1/code-v1/protocol-gh200-v1.json",
+      "sha256": "6bc42f23db78a0abb252dff5680b56f3d89763e3cf6b299008e079d1c40d774f"
+    },
+    "repeat_pass_endpoint_02496_metadata.json": {
+      "bytes": 5292,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-matched-fresh-coverage-v1/evaluation-v1/code-v1/repeat_pass_endpoint_02496_metadata.json",
+      "sha256": "4be9b9676e7401e79d3f5797305ebdca68b7ca2d51039a99b1af31dbc9c2a224"
+    },
+    "repeat_training_acceptance.json": {
+      "bytes": 1012,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-matched-fresh-coverage-v1/evaluation-v1/code-v1/repeat_training_acceptance.json",
+      "sha256": "007373f01c89d189b90296ecc232ac92d8efab0f440df0e183b2772b257f9e46"
+    },
+    "repeat_training_physical_closure.json": {
+      "bytes": 254062,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-matched-fresh-coverage-v1/evaluation-v1/code-v1/repeat_training_physical_closure.json",
+      "sha256": "f010f74d9fcc878335926d39eb923579f82173331eb33f79028c690a6c8fab38"
+    },
+    "repeat_training_result.json": {
+      "bytes": 7572,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-matched-fresh-coverage-v1/evaluation-v1/code-v1/repeat_training_result.json",
+      "sha256": "132c6ead14537287c9282f6915fa5ce7386005cc823550127e82234e8c750a2e"
+    },
+    "source_manifest.json": {
+      "bytes": 61033189,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-matched-fresh-coverage-v1/evaluation-v1/code-v1/source_manifest.json",
+      "sha256": "cbe5a9fe8f11f3be298d7e60db591259ab9402a80b14597ee415b4a37f3b827f"
+    }
+  },
+  "remote_directory": "/home/ubuntu/model-mesh-20260926/qwen-granite-matched-fresh-coverage-v1/evaluation-v1/code-v1",
+  "schema": "selected-layer-upload/v1"
+}

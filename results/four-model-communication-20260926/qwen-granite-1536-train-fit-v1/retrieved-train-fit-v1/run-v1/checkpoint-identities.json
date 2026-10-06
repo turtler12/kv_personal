@@ -1,0 +1,55 @@
+{
+  "after": {
+    "current_endpoint_00576_checkpoint": {
+      "bytes": 278287737,
+      "device": 64769,
+      "inode": 28025483,
+      "mtime_ns": 1791018019415201870,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/training-v1/attempt-v1/run-v1/training/adapter-endpoint-00576.pt"
+    },
+    "extended_endpoint_01536_checkpoint": {
+      "bytes": 278287737,
+      "device": 64769,
+      "inode": 28026755,
+      "mtime_ns": 1791027514399260315,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-960-v1/training-v1/attempt-v1/run-v1/training/adapter-endpoint-01536.pt"
+    },
+    "seeded_untrained_checkpoint": {
+      "bytes": 278287609,
+      "device": 64769,
+      "inode": 28024586,
+      "mtime_ns": 1791007404477189683,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-adapter-fit-map-retry-v1/attempt-v1/run-v1/training/adapter-seeded-untrained.pt"
+    }
+  },
+  "before": {
+    "current_endpoint_00576_checkpoint": {
+      "bytes": 278287737,
+      "device": 64769,
+      "inode": 28025483,
+      "mtime_ns": 1791018019415201870,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/training-v1/attempt-v1/run-v1/training/adapter-endpoint-00576.pt"
+    },
+    "extended_endpoint_01536_checkpoint": {
+      "bytes": 278287737,
+      "device": 64769,
+      "inode": 28026755,
+      "mtime_ns": 1791027514399260315,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-960-v1/training-v1/attempt-v1/run-v1/training/adapter-endpoint-01536.pt"
+    },
+    "seeded_untrained_checkpoint": {
+      "bytes": 278287609,
+      "device": 64769,
+      "inode": 28024586,
+      "mtime_ns": 1791007404477189683,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-adapter-fit-map-retry-v1/attempt-v1/run-v1/training/adapter-seeded-untrained.pt"
+    }
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-1536-train-fit-checkpoint-identities/v1",
+  "unchanged": true,
+  "winner_selected": false
+}

@@ -1,0 +1,6 @@
+{
+  "checked_at_unix": 1791017119.595392,
+  "returncode": 0,
+  "stdout": "{\"files\": 21, \"verdict\": \"PASS_SOURCE_CAPTURE_PHYSICAL_CLOSURE\"}\n",
+  "stderr": ""
+}

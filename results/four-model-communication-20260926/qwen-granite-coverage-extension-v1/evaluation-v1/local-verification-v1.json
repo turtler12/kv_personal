@@ -1,0 +1,15 @@
+{
+  "actual_training_metadata_integration": "PASS",
+  "code_review_sha256": "5ffc434a3f71aed146f45a87bc0a1b5479577204d455136e16da4740d2f82bf4",
+  "promotion_allowed": false,
+  "pyright_errors": 0,
+  "pyright_warnings": 0,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "ruff": "PASS",
+  "schema": "qwen-granite-coverage-extension-evaluation-local-verification/v1",
+  "tests_passed": 59,
+  "tests_skipped": 0,
+  "winner_selected": false
+}

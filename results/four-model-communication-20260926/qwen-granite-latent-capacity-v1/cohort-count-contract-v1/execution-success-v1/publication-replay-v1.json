@@ -1,0 +1,36 @@
+{
+  "verdict": "PASS_READ_ONLY_COHORT_PUBLICATION_REPLAY",
+  "data": {
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/cohort-count-contract-v1/data-v1/cases-v1.json",
+    "bytes": 601643,
+    "sha256": "d6d93e30288ad2cd2bc86824ad3de86203b15a9cbd97f929de346b646203f25a"
+  },
+  "claim": {
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/cohort-count-contract-v1/data-v1/cohort-freeze-v1.claim",
+    "bytes": 1139,
+    "sha256": "2194f7d6137397415e8bf148f97e4c1439c725e782e6ccd76e0c094e717cfe4a"
+  },
+  "exit": {
+    "path": "/private/tmp/latent-capacity-cohort-count-repair-20261005-exit.json",
+    "bytes": 682,
+    "sha256": "835098f41cb34db70e26d5ddb1194e1f8fa59fa0fd977a8a36f3019189d14bb8"
+  },
+  "validated_cases": 64,
+  "validated_articles": 64,
+  "strata": 8,
+  "cases_per_stratum": 8,
+  "validated_donors": 64,
+  "validated_lineage_files": 27,
+  "order_sha256": "2bf09f61fd4f01396cdd93a65e6096e7d6e73ea4237b9af75dbab7b009ca3050",
+  "source_tokens": 25949,
+  "source_raw_bytes": 7652671488,
+  "source_serialized_maximum": 8552156365,
+  "exposure_closure_evidence": "approved producer before/after scan; this verification did not re-enumerate exposure or reselect",
+  "tensor_values_read": false,
+  "selection_reperformed": false,
+  "quality_certified": false,
+  "qualification_allowed": false,
+  "route_qualified": false,
+  "promotion_allowed": false,
+  "winner_selected": false
+}

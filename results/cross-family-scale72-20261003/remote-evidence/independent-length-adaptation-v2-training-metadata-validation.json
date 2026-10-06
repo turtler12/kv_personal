@@ -1,0 +1,21 @@
+{
+  "actual_tensor_verification_required_before_gpu_evaluation": true,
+  "both_residual_parameters_changed": true,
+  "checkpoint_sha256": {
+    "step-00000.pt": "29f955b595d482678523fab52e48aa38868043df591fe751fc04c19b08339a70",
+    "step-00032.pt": "70bc3295c3c570c1fdc01a2d0331a4deb8f77eff0e381dae8cd7798be35bba3b",
+    "step-00064.pt": "baac4dc5aaf4e5df99f44b7055361e83f0336888358830777eb5c1d97005f2d3",
+    "step-00096.pt": "6e97bfe668c078c9a0e6e51e9c49fc84131b4b732c5b1cb4ddca4d255188f949",
+    "step-00128.pt": "7e443336c26788702065f777cb208949ff4e03b60cf51ccffe853de85f1ea7b5"
+  },
+  "exact_frozen_state_hashes_all_five_checkpoints": true,
+  "finite_recorded_events_and_states": true,
+  "placement": "source and mapper GPU0; receiver layers27/27/26 on GPUs1/2/3",
+  "same_initial_state_hashes_as_v1": true,
+  "smoke_done_sha256": "fdba0627002e1ba7bf60ec5ffed7ae20e25824a4793dd54ac999653d90192440",
+  "smoke_validated": true,
+  "state_proof_sha256": "a1670b1b73820e67c79828b232d47981118c886ffc2ba91e8ac85915515b7771",
+  "train_done_sha256": "6848c74984ec7d82129719b269e35d80899f21957e92fe1d935cf0eb4d3a9a49",
+  "training_metadata_and_events_validated": true,
+  "validation_passed": true
+}

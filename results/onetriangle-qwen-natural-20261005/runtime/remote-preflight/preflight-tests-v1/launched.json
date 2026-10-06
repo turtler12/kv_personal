@@ -1,0 +1,14 @@
+{
+  "pid": 1828864,
+  "supervisor_pid": 1828855,
+  "gpus": "0,1",
+  "command": [
+    "/home/ubuntu/kv_cache/research/kv-transfer/.venv/bin/python",
+    "-m",
+    "pytest",
+    "demos/onetriangle-transfer/tests/test_train_nemotron_continuation.py::test_tiny_two_gpu_sharded_receiver_backpropagates_to_mapper",
+    "demos/onetriangle-transfer/tests/test_reasoning_loss.py::test_supervised_indices_follow_each_hidden_device",
+    "-q"
+  ],
+  "started": 1791192177.407361
+}

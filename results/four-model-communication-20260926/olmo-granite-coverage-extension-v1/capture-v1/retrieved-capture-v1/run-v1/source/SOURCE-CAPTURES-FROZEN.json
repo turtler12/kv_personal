@@ -1,0 +1,26 @@
+{
+  "dev_continuation_or_target_forward_performed": false,
+  "frozen_unix": 1791007261.740937,
+  "manifest": {
+    "bytes": 120504301,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-coverage-extension-v1/capture-v1/attempt-v1/run-v1/source/combined-manifest.json",
+    "sha256": "fdab8ef979c926402068a60ef5394a44528e4de6f3f952df97646a8ed97cbada"
+  },
+  "new_bytes": 870702854080,
+  "new_files": 2112,
+  "new_manifest": {
+    "bytes": 45809252,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-coverage-extension-v1/capture-v1/attempt-v1/run-v1/source/new-captures.jsonl",
+    "sha256": "f8ad9c67753f582bb25705db6c40682bfd17830880cc7d1249919ea9c8a9ab09"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "recipient_forward_performed": false,
+  "route_qualified": false,
+  "schema": "olmo-granite-coverage-extension-source-captures-frozen/v1",
+  "source_only": true,
+  "target_model_loaded": false,
+  "training_performed": false,
+  "winner_selected": false
+}

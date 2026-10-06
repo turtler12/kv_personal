@@ -1,0 +1,22 @@
+{
+  "finite": true,
+  "hyperparameters": {
+    "betas": [
+      0.9,
+      0.999
+    ],
+    "eps": 1e-06,
+    "foreach": false,
+    "lr": 1e-05,
+    "weight_decay": 0.01
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-adapter-fit-optimizer-state/v1",
+  "state_entries": 9,
+  "step": 1,
+  "trainable_parameters": 9,
+  "winner_selected": false
+}

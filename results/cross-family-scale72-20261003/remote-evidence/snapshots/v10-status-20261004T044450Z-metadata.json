@@ -1,0 +1,85 @@
+{
+  "status": {
+    "pid": 2391934,
+    "status": "running",
+    "stage": "train",
+    "worker_pid": 2392105,
+    "time": 1791088336.3284094,
+    "completed": [
+      {
+        "execution": "new",
+        "exit_code": 0,
+        "finished": 1791088336.3188798,
+        "stage": "smoke",
+        "worker_pid": 2391940
+      }
+    ],
+    "error": null,
+    "residual_only_validation": null
+  },
+  "observed_time": 1791089090.262806,
+  "progress": {
+    "case_id": "train-202620030-0063-t1024-counterfactual",
+    "completed": 1024,
+    "context": "counterfactual",
+    "file": "0511-counterfactual.pt",
+    "stage": "capture",
+    "time": 1791089027.8463705,
+    "total": 1024
+  },
+  "gpus": "0, 20373, 0\n1, 48749, 0\n2, 46349, 0\n3, 47047, 0\n4, 0, 0\n5, 0, 0\n6, 0, 0\n7, 0, 0\n",
+  "gpu_processes": "GPU-f8302f61-3a57-df07-2e7b-f7b6b28a89d7, 2392105, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\nGPU-01546b89-6962-883d-f7ba-1f9cf415857f, 2392105, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\nGPU-b4b39a16-29bd-a4b2-319f-2972dbf09d01, 2392105, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\nGPU-6256d5d8-157e-8e41-85e2-8b2ff6dcd06b, 2392105, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n",
+  "supervisor_log_tail": "",
+  "files": {
+    "campaign-v10-supervisor.json": {
+      "sha256": "00496dac9fd15d7b1c2af3a4776c9d9c3ea3b8611fd8b632448e263189b4b049"
+    },
+    "campaign-v10-smoke-exit.json": {
+      "sha256": "a6b23e64de59a083b6b468e88b6696c38b4896f108417f4b7b85f349fbe21b04"
+    },
+    "campaign-v10/train/models.json": {
+      "sha256": "e3a42d4be8f1cd4f53eb6558de462c092418355b1c905218407dcb5cb1ac604b"
+    },
+    "campaign-v10/smoke/DONE.json": {
+      "sha256": "916435769c822f9ede3aa70a266880fbfa024a1f9d0ad2abaf424dd3d868a9b1"
+    },
+    "campaign-v10/smoke/placement.json": {
+      "sha256": "efd8857806c59e3253c231e619788439afc8a2b0927330dd25dd2c4a2674945a"
+    },
+    "campaign-v10/smoke/rope-roundtrip.json": {
+      "sha256": "d19b3d3a57381084f13ceba23631e91fde4b1e22deaf96cf3f1f99212a91389d"
+    },
+    "campaign-v10/smoke/native-preflight-summary.json": {
+      "sha256": "84640cc3c97e644ccbf31025b1f59789f59fdd4f0bd522d41f6e8d6f9a1840f0"
+    },
+    "campaign-v10/smoke/native-preflight.jsonl": {
+      "sha256": "7e1dbefbab6bfa6db9467d1a6eb0fdfb48339a917116b43dbbf59215b4c307f8"
+    },
+    "campaign-v10/smoke/backward.json": {
+      "sha256": "a97971cb1b3382d3ed62fcc008b0638e28f490ab168a4348fb6996429ffdb9fb"
+    },
+    "campaign-v10/smoke/optimized-8k.json": {
+      "sha256": "4fccbd4969272823873f599a8bcae611f11e35df1c9da2c41a637e4f051998d6"
+    },
+    "campaign-v10/smoke/training-policy.json": {
+      "sha256": "4a3c190b50a4d1e66da45e85c4b0c982829a80eb325b7807780ff7d3c6ae977a"
+    }
+  },
+  "paired_contexts_hash_only": {
+    "sha256": "992842169fdd84b8c83b211b752561a5a12f3f04a40af3763efa91eae44b9585",
+    "rows": 1024,
+    "key_sets": [
+      [
+        "case_id",
+        "context",
+        "file",
+        "identity",
+        "source_token_hash",
+        "target_token_hash",
+        "training_case_id"
+      ]
+    ],
+    "contents_transferred": false
+  },
+  "transport_note": "Initial retrieval rejected before execution; excluded paired-context contents, reused existing local bytes after remote hash equality."
+}

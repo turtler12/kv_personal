@@ -1,0 +1,64 @@
+{
+  "gh200": {
+    "disk_free": 2707532017664,
+    "evaluation-readiness-retry-v1_attempt_exists": false,
+    "evaluation-readiness-retry-v1_dispatch.json": null,
+    "evaluation-readiness-retry-v1_exit.json": null,
+    "evaluation-readiness-retry-v1_launch.json": null,
+    "evaluation-v1_attempt_exists": false,
+    "evaluation-v1_dispatch.json": null,
+    "evaluation-v1_exit.json": null,
+    "evaluation-v1_launch.json": null,
+    "gpu": [
+      "GPU-6921986c-762e-7cca-b03f-abc354e13109, 52707 MiB, 0 %"
+    ],
+    "host_available": [
+      "MemAvailable:   473721792 kB"
+    ],
+    "lock": {
+      "dev": 64769,
+      "held": false,
+      "ino": 19190451
+    },
+    "owners": [
+      "GPU-6921986c-762e-7cca-b03f-abc354e13109, 25085, 25260 MiB"
+    ],
+    "task_processes": [],
+    "unix": 1790998847.0728166
+  },
+  "h100": {
+    "disk_free": 3537950801920,
+    "evaluation-readiness-retry-v1_attempt_exists": false,
+    "evaluation-readiness-retry-v1_dispatch.json": null,
+    "evaluation-readiness-retry-v1_exit.json": null,
+    "evaluation-readiness-retry-v1_launch.json": null,
+    "evaluation-v1_attempt_exists": false,
+    "evaluation-v1_dispatch.json": null,
+    "evaluation-v1_exit.json": null,
+    "evaluation-v1_launch.json": null,
+    "gpu": [
+      "GPU-159d274b-cc96-19b1-783a-9d5685f24c76, 40435 MiB, 0 %",
+      "GPU-884d201e-f9b6-7c1f-7dce-0fed92e25b2e, 62599 MiB, 0 %"
+    ],
+    "host_available": [
+      "MemAvailable:   453087492 kB"
+    ],
+    "lock": {
+      "dev": 64769,
+      "held": false,
+      "ino": 30718008
+    },
+    "owners": [
+      "GPU-159d274b-cc96-19b1-783a-9d5685f24c76, 68068, 40636 MiB",
+      "GPU-884d201e-f9b6-7c1f-7dce-0fed92e25b2e, 68068, 18472 MiB"
+    ],
+    "task_processes": [],
+    "unix": 1790998846.728845
+  },
+  "local_research_processes": [
+    "98249 50224       00:06 /bin/zsh -c research/kv-transfer/.venv/bin/pyright --pythonpath research/kv-transfer/.venv/bin/python results/four-model-communication-20260926/olmo-granite-route-v1/evaluation-readiness-retry-v1/upload-v1/eval_phase.py results/four-model-communication-20260926/olmo-granite-route-v1/evaluation-readiness-retry-v1/upload-v1/launch_evaluation.py && python3 - <<'PY'\\012from pathlib import Path\\012import ast\\012root=Path('results/four-model-communication-20260926/olmo-granite-route-v1/evaluation-readiness-retry-v1/upload-v1')\\012for p in [root/'eval_phase.py',root/'launch_evaluation.py']:\\012 t=ast.parse(p.read_text())\\012 broad=[]\\012 for n in ast.walk(t):\\012  if isinstance(n,ast.ExceptHandler) and (n.type is None or (isinstance(n.type,ast.Name) and n.type.id in {'Exception','BaseException'})):\\012   if not n.body or all(isinstance(x,ast.Pass) for x in n.body): broad.append(n.lineno)\\012 print(p.name,'empty/broad-swallow handlers',broad)\\012PY",
+    "98250 98249       00:06 /Library/Frameworks/Python.framework/Versions/3.11/Resources/Python.app/Contents/MacOS/Python research/kv-transfer/.venv/bin/pyright --pythonpath research/kv-transfer/.venv/bin/python results/four-model-communication-20260926/olmo-granite-route-v1/evaluation-readiness-retry-v1/upload-v1/eval_phase.py results/four-model-communication-20260926/olmo-granite-route-v1/evaluation-readiness-retry-v1/upload-v1/launch_evaluation.py",
+    "98251 98250       00:06 /usr/local/bin/node /Users/medha/Desktop/yc/kv_cache/research/kv-transfer/.venv/lib/python3.11/site-packages/pyright/dist/index.js --pythonpath research/kv-transfer/.venv/bin/python results/four-model-communication-20260926/olmo-granite-route-v1/evaluation-readiness-retry-v1/upload-v1/eval_phase.py results/four-model-communication-20260926/olmo-granite-route-v1/evaluation-readiness-retry-v1/upload-v1/launch_evaluation.py"
+  ],
+  "utc": "2026-10-03T03:40:47.175826+00:00"
+}

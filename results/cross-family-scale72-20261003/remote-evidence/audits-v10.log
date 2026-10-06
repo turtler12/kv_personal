@@ -1,0 +1,26 @@
+{
+  "campaign": "campaign-v10",
+  "validation_passed": true,
+  "cpu_only": true,
+  "supervisor_status_at_start": "development_rejected",
+  "time": 1791094986.3811855,
+  "token_audit_command": [
+    "/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python",
+    "/home/ubuntu/cross-family-scale72-20261003/audits-v10/audit_development_tokens_v1.py",
+    "/home/ubuntu/cross-family-scale72-20261003/campaign-v10",
+    "03ebd15dab388a3a215f4477b0c310c592f95c5feaafc80b51136c04bc39914f"
+  ],
+  "token_audit_exit_code": 0,
+  "token_audit_sha256": "f89968ce93406a3796af3e28c075522fa288545a61dab3d7c0c324b781c6f12d",
+  "checkpoint_hash_audit_sha256": "56cf53f092c18755b7baa3e7f190bd0317d8a3c0e300eb3608ac3767f0d146a6",
+  "supervisor_sha256": "a8d0982606dee77a0b856a65ce31af191657efa472bb43f3a3b22361cbe53c53",
+  "residual_only_checkpoint_proof_sha256": "1c7105016c4331b3cb5bf4f43474df05c35af0834df3da62d0148bc6c08b457a",
+  "selection_sha256": "a4b4e9a15e8c6842c524c390afdcf8eceae58630e98724f9230edfd6441b0623",
+  "selected_step": 512,
+  "selected_checkpoint_file": "step-00512.pt",
+  "selected_checkpoint_sha256": "2a56276243304a757e024b9cf711f36227776c84bcab05b24f3075b9b61f29f9",
+  "script_sha256": "a7ea670e372cb1a8321ddf5b42ff7d367c5f528563e92302df35a62dc30bb477",
+  "token_script_sha256": "03ebd15dab388a3a215f4477b0c310c592f95c5feaafc80b51136c04bc39914f",
+  "frozen_dataset_contents_transferred": false,
+  "tensor_payloads_transferred": false
+}

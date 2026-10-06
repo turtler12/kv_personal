@@ -1,0 +1,48 @@
+2026-10-05T02:04:53Z
+LAUNCH
+{
+  "pid": 2509666,
+  "supervisor_pid": 2509659,
+  "gpus": "4,5,6",
+  "command": [
+    "env",
+    "ONETRIANGLE_LOCAL_FILES_ONLY=true",
+    "ONETRIANGLE_MAX_CONTEXT_TOKENS=16384",
+    "ONETRIANGLE_MAX_SESSIONS=8",
+    "ONETRIANGLE_MAX_CACHE_BYTES=17179869184",
+    "ONETRIANGLE_MAPPER_PATHS={\"qwen3-8b->qwen3-32b\":\"/home/ubuntu/onetriangle-qwen-generalization-20261004/weights/best.pt\"}",
+    "/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python",
+    "demos/onetriangle-transfer/server.py",
+    "--engine",
+    "--port",
+    "8776",
+    "--results",
+    "/home/ubuntu/onetriangle-qwen-generalization-20261004/results"
+  ],
+  "started": 1791165832.8043447
+}HASHES
+962952889ae7d4a83773021a13a5bbe6a6fe13a3793677f1c873a437f64b20e2  demos/onetriangle-transfer/engine.py
+71375ff1794cc80d8de9047841f14ca65e5ee8fed1cb7c54042da1f8ca1f6e1d  demos/onetriangle-transfer/onetriangle.py
+9ea0684546f88f82fb1bfc7ee8781ba90ff135695b4d2cc5cb35d8a5c54c6fd5  demos/onetriangle-transfer/server.py
+f72d5c2f7cbeb26ac69cce88d13c640419dd14155ae37ab435ddabfd389eb9b2  demos/onetriangle-transfer/index.html
+GPU
+0, GPU-f8302f61-3a57-df07-2e7b-f7b6b28a89d7, 22411, 81559
+1, GPU-01546b89-6962-883d-f7ba-1f9cf415857f, 48643, 81559
+2, GPU-b4b39a16-29bd-a4b2-319f-2972dbf09d01, 46261, 81559
+3, GPU-6256d5d8-157e-8e41-85e2-8b2ff6dcd06b, 46957, 81559
+4, GPU-ea009b3e-2d3e-9919-80ab-32f9d9c9643f, 16363, 81559
+5, GPU-1eb2f5ea-1cb6-f9c0-dd7e-623b52618563, 31791, 81559
+6, GPU-780a85bb-fa82-8b95-d13c-f974ec48477b, 31791, 81559
+7, GPU-1376d956-093f-18f2-7bed-cdb5f616ad61, 0, 81559
+LEASES
+gpu4 lease=held
+gpu5 lease=held
+gpu6 lease=held
+PROCESSES
+2509094, GPU-f8302f61-3a57-df07-2e7b-f7b6b28a89d7, 22402
+2509094, GPU-01546b89-6962-883d-f7ba-1f9cf415857f, 48634
+2509094, GPU-b4b39a16-29bd-a4b2-319f-2972dbf09d01, 46252
+2509094, GPU-6256d5d8-157e-8e41-85e2-8b2ff6dcd06b, 46948
+2509666, GPU-ea009b3e-2d3e-9919-80ab-32f9d9c9643f, 16354
+2509666, GPU-1eb2f5ea-1cb6-f9c0-dd7e-623b52618563, 31782
+2509666, GPU-780a85bb-fa82-8b95-d13c-f974ec48477b, 31782

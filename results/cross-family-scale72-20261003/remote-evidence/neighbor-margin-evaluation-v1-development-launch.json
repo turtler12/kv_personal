@@ -1,0 +1,62 @@
+{
+  "admission": {
+    "compute_processes": "GPU-ea009b3e-2d3e-9919-80ab-32f9d9c9643f, 2509666, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\nGPU-1eb2f5ea-1cb6-f9c0-dd7e-623b52618563, 2509666, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\nGPU-780a85bb-fa82-8b95-d13c-f974ec48477b, 2509666, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\nGPU-1376d956-093f-18f2-7bed-cdb5f616ad61, 2518292, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n",
+    "gpus": [
+      [
+        "0",
+        "GPU-f8302f61-3a57-df07-2e7b-f7b6b28a89d7",
+        "81080"
+      ],
+      [
+        "1",
+        "GPU-01546b89-6962-883d-f7ba-1f9cf415857f",
+        "81080"
+      ],
+      [
+        "2",
+        "GPU-b4b39a16-29bd-a4b2-319f-2972dbf09d01",
+        "81080"
+      ],
+      [
+        "3",
+        "GPU-6256d5d8-157e-8e41-85e2-8b2ff6dcd06b",
+        "81080"
+      ],
+      [
+        "4",
+        "GPU-ea009b3e-2d3e-9919-80ab-32f9d9c9643f",
+        "63115"
+      ],
+      [
+        "5",
+        "GPU-1eb2f5ea-1cb6-f9c0-dd7e-623b52618563",
+        "47535"
+      ],
+      [
+        "6",
+        "GPU-780a85bb-fa82-8b95-d13c-f974ec48477b",
+        "47517"
+      ],
+      [
+        "7",
+        "GPU-1376d956-093f-18f2-7bed-cdb5f616ad61",
+        "16931"
+      ]
+    ],
+    "time": 1791199971.1708827
+  },
+  "command": [
+    "/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python",
+    "-u",
+    "/home/ubuntu/cross-family-scale72-20261003/neighbor-margin-evaluation-src-v1/supervise_neighbor_margin_evaluation_v1.py",
+    "--phase",
+    "development"
+  ],
+  "evaluation_source_manifest_sha256": "312c58ff407d93bf57694b8cff8cbfa6c3a3ff23fe62535aecd57d80653539d9",
+  "final_authorized_by_this_launch": false,
+  "phase": "development",
+  "pid": 2564797,
+  "preflight_sha256": "73fd5a853753c631fbfeb6c04c106c3f31137bade0a6d835cda57778beff4d90",
+  "remote_time": 1791199971.176377,
+  "train_done_sha256": "2f007a97faa7d0eb26b76388b5635a8a702027a8e660988ea37f53157cb57e81"
+}

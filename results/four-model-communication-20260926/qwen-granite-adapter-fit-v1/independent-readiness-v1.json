@@ -1,0 +1,20 @@
+{
+  "approved": true,
+  "archive_sha256": "9ccbd346e759421b3ff3643cfb2797f0d0bdfe490de09cb2c1671dfab60c06b5",
+  "config_sha256": "94d91a45ee4d55c218dc89331d8d54ba226980b6dd1850812b26fa32fc16f672",
+  "driver_sha256": "9990de33976b108c691055ce0623786b5fd41c48b57add922fc37f401fa98197",
+  "launcher_sha256": "a120220afc6aa14bc372c4a6a720f8ceeba07d266601c592ada5d48eeb72ef62",
+  "manifest_sha256": "9cd7cbfbb6d1e7f06c5909dd940e314605bb4122e2a74db7a9a09b4dffc5c13f",
+  "operator_sha256": "4e1ee2ba7bea8ce0337349d55856f92e9a4438b587f1f7a5615f9ee44aaf758a",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "recorded_by": "/root from independent reviewer message",
+  "remote_cpu_render_preflight_required": true,
+  "render_preflight_sha256": "44eaa99bfa87d09e688b0659292cfdf5d8f4c4f20aed0b8959ace68ab127bdc9",
+  "reviewer": "/root/parallel_fit_review",
+  "route_qualified": false,
+  "schema": "qwen-granite-adapter-fit-independent-readiness/v1",
+  "verdict": "APPROVE_BOUNDED_TRAIN_FIT_RUN",
+  "winner_selected": false
+}

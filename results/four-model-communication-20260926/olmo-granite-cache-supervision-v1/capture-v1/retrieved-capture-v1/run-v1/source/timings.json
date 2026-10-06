@@ -1,0 +1,13 @@
+{
+  "capture_seconds": 12.132423645816743,
+  "model_load_seconds": 35.81470103096217,
+  "parameter_manifest_after_seconds": 28.879926902242005,
+  "parameter_manifest_before_seconds": 28.182047095149755,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "olmo-granite-cache-supervision-source-capture-timings/v1",
+  "total_seconds": 166.91470440011472,
+  "winner_selected": false
+}

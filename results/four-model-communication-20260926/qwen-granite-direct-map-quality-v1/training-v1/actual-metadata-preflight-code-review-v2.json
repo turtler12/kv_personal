@@ -1,0 +1,23 @@
+{
+  "approved": true,
+  "files": {
+    "actual_metadata_preflight_v2.py": {
+      "bytes": 5582,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/training-v1/actual_metadata_preflight_v2.py",
+      "sha256": "d21e647e511538e21f91a4e901456504264cc3ebb61dcba2b2cf26449c69a1be"
+    },
+    "test_actual_metadata_preflight_v2.py": {
+      "bytes": 3201,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/training-v1/test_actual_metadata_preflight_v2.py",
+      "sha256": "bba330b77818dd69213c548c55f1ce0141db7a866cab7df123d51fa8a78b21b1"
+    }
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reviewed_by": "/root/local_probe_review",
+  "route_qualified": false,
+  "schema": "qwen-granite-direct-map-quality-training-component-code-review/v1",
+  "verdict": "APPROVE_EXACT_ROSTER_METADATA_LOCAL_MAPPING",
+  "winner_selected": false
+}

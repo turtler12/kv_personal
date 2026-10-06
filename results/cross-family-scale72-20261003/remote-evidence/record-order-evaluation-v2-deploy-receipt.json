@@ -1,0 +1,27 @@
+{
+  "files": {
+    "evaluate_record_order_v2.py": "52108f4d03a4517bc5db70018aa2ccffd8c6d38aec1498bb5510b71583160b28",
+    "supervise_record_order_evaluation_v2.py": "e5504965f37dffe2265a08f5699f83fb88eea20d4e7695d309da82eb6c680efe"
+  },
+  "frozen_datasets_transferred": false,
+  "private_tensors_transferred": false,
+  "runtime_recovery": {
+    "artifact_sha256": {
+      "record-order-evaluation-v1-deployment.json": "98b46c0a793c4cdbba52dcc9e3bbb3907adb48f45b5b99ffcb39b39387c0b7a3",
+      "record-order-evaluation-v1-preflight-FAILED.json": "99474c6139a03efed53d1914ff7de65cf5110c28753206737f616c2dc763cf08",
+      "record-order-evaluation-v1-preflight-reserved.json": "53e8465f2c54cde0387d5a6afa2ab59e95a110d2be678cc52ed2a73b842cd8bf"
+    },
+    "failure_error": "ModuleNotFoundError(\"No module named 'record_order_objective_v1'\")",
+    "failure_stage": "cpu_preflight",
+    "predecessor_campaign": "record-order-evaluation-v1",
+    "predecessor_gpu_evaluation_started": false,
+    "predecessor_source_manifest_sha256": "5b70c9697b8556ff4fcf876e84a8b6d20cb96f84debd2e6d05b8557ff02d9fbc",
+    "schema_version": "scale72-record-order-runtime-recovery/v1",
+    "training_reused_without_modification": true,
+    "validation_passed": true
+  },
+  "source": "/home/ubuntu/cross-family-scale72-20261003/record-order-evaluation-src-v2",
+  "source_manifest_sha256": "4455c86b3fd167582504d88b555eb682eeca9ec3175399d3155586c4938944e9",
+  "status": "deployed",
+  "time": 1791240197.2213244
+}

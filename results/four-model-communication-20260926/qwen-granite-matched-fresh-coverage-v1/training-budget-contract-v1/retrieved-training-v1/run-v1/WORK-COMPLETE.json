@@ -1,0 +1,18 @@
+{
+  "completed_unix": 1791091758.439189,
+  "config_sha256": "c3a43bfc6810a4d3db35d58ebc003e2470cc29a46026511ad9f9b5f0ae56d2a0",
+  "flags": {
+    "promotion_allowed": false,
+    "qualification_allowed": false,
+    "quality_certified": false,
+    "route_qualified": false,
+    "winner_selected": false
+  },
+  "pid": 529959,
+  "result": {
+    "bytes": 7965,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-matched-fresh-coverage-v1/training-budget-contract-v1/attempt-v1/run-v1/result.json",
+    "sha256": "bfcff342f435726f102723e00e4f2094bda5bd42e6e57a1108984885cb6dda6e"
+  },
+  "schema": "qwen-granite-matched-fresh-coverage-training-work-complete/v1"
+}

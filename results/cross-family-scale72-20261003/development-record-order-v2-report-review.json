@@ -1,0 +1,12 @@
+{
+  "audit_sha256": "1ef88650fffb6849da27e15b02c78a8de4386e4be36278ada97f6cb1035e3f88",
+  "created_utc": "2026-10-05T23:47:21.740051+00:00",
+  "report_sha256": {
+    "DEVELOPMENT-record-order-v2-RESULTS.md": "775577c75a4f08e9d56976fb26242fe381bd3281625b7a3fb67d77d4ef3df421",
+    "RESULTS.md": "775577c75a4f08e9d56976fb26242fe381bd3281625b7a3fb67d77d4ef3df421"
+  },
+  "reviewer": "v7_training_dynamics",
+  "scope": "Reports and figure manifest compared to canonical independent audit and prior raw evidence; separate visual-review receipt is successor to immutable manifest pending flag.",
+  "substantive_issues": [],
+  "verdict": "OKAY"
+}

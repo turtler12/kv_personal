@@ -1,0 +1,289 @@
+{
+  "checkpoint_identities": {
+    "bytes": 2905,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/evaluation-v1/attempt-v1/run-v1/checkpoint-identities.json",
+    "sha256": "7b7584b7e5fbdaf4dbc069721cca1e055676f9287717f1f32e4e68033c270bb9"
+  },
+  "cleanup": {
+    "bytes": 73,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/evaluation-v1/attempt-v1/run-v1/cleanup.json",
+    "sha256": "645830e964e745608c2db7efb061196358d562ccdee4c29b4fc630aa0c607e4b"
+  },
+  "config_sha256": "2cd34a3b72b18af8f80ad8a5221057d76f0649f5b61cbb4af2da26015b1a7d96",
+  "dev_evaluation_performed": true,
+  "evaluation_rows": 128,
+  "evaluations": {
+    "normalized_depth": {
+      "adapter_after": {
+        "bytes": 3978,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/evaluation-v1/attempt-v1/run-v1/evaluation/normalized_depth-adapter-after.json",
+        "sha256": "656d106c051d1309db5d7178cf86eb0a0dd77545dc78ad981af21a122c43b3e9"
+      },
+      "adapter_before": {
+        "bytes": 3978,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/evaluation-v1/attempt-v1/run-v1/evaluation/normalized_depth-adapter-before.json",
+        "sha256": "656d106c051d1309db5d7178cf86eb0a0dd77545dc78ad981af21a122c43b3e9"
+      },
+      "adapter_frozen": true,
+      "case_ids": [
+        "wikitext-dev-fe28689792070a74902490e5",
+        "wikitext-dev-9af58788c549f2e9e6e96678",
+        "wikitext-dev-dc6224db8a881c1f9e5df9d7",
+        "wikitext-dev-5099e3b062cf3c518b905fa3",
+        "wikitext-dev-f837e3d27eef4451c60d0f70",
+        "wikitext-dev-8c091e239338a78f8f28decf",
+        "wikitext-dev-70983fb577de42ec6c9056be",
+        "wikitext-dev-d7156e7c9ae7c204903f4c19",
+        "wikitext-dev-8341bc0c9f1a58f48d97358b",
+        "wikitext-dev-0393c124ba8c61efd7ba0cc4",
+        "wikitext-dev-e1b99937f1b67abe431fd26a",
+        "wikitext-dev-14468a6b0d950a8466108a34",
+        "wikitext-dev-06c2f22adbaae5a3d369f003",
+        "wikitext-dev-3c7cde19c01087c843eeee65",
+        "wikitext-dev-edf55378b50647d2cfc4d894",
+        "wikitext-dev-b5c8bdc2a06f3a4997fe2dee",
+        "wikitext-dev-30d55ac5207f920e6e45fabd",
+        "wikitext-dev-f8906033d4194053371dcfa4",
+        "wikitext-dev-55b31d364ba6067e5ab6cc89",
+        "wikitext-dev-6cd1460a5f7263be8c9409de",
+        "wikitext-dev-04b8696d330c241de48077c7",
+        "wikitext-dev-ba166466d09dbc9543f23565",
+        "wikitext-dev-8591e4419dd35f4a1b71e40d",
+        "wikitext-dev-bc15fa082fedd2f856a25fce",
+        "wikitext-dev-c4eb677161e3f14fe0ffe6f0",
+        "wikitext-dev-59fcff65c36db14007bfb9f3",
+        "wikitext-dev-9d9af30b160f881d9c2f08fd",
+        "wikitext-dev-0d19f340abddb193ba7ca66c",
+        "wikitext-dev-df0d1610fef5408634634cf9",
+        "wikitext-dev-3230f06d5185f2bf7bf413e3",
+        "wikitext-dev-7b38e3b330e13b0579018a58",
+        "wikitext-dev-1ea11649e5a25ad636ebee0c",
+        "wikitext-dev-5d78964404bf119755d3333d",
+        "wikitext-dev-9ebe5cfdb71ce2fa1bf857be",
+        "wikitext-dev-aed1a0d139fd0b98b869e704",
+        "wikitext-dev-d6755109f29d9142b36a396b",
+        "wikitext-dev-a8bdeab2ec1c95de7468da36",
+        "wikitext-dev-c7c519c7145df24062b832cd",
+        "wikitext-dev-4071625d6033cd7c257dfa7e",
+        "wikitext-dev-16f63b413ee688c6273c4088",
+        "wikitext-dev-8e5ed6ee76dd01e230f09515",
+        "wikitext-dev-12d049d3e09538ba3c8fb36f",
+        "wikitext-dev-33b56b96d70e3acc0c64a292",
+        "wikitext-dev-9987f664904b49db7634e473",
+        "wikitext-dev-f3804e0ec421be886230b132",
+        "wikitext-dev-fb8c9549361a65fbc6a9037b",
+        "wikitext-dev-16f9be16c8724db3bdf4f92c",
+        "wikitext-dev-407d905ef9b51a3fd5b393ab",
+        "wikitext-dev-1a4e99533925dd643cd171c3",
+        "wikitext-dev-2daeb53971d771936efc1f54",
+        "wikitext-dev-5b682d3952e4d3177575cbba",
+        "wikitext-dev-cce742c7acb20f24940a2602",
+        "wikitext-dev-f3ec73927fef902a1666e276",
+        "wikitext-dev-3a41f557f26680f950cdc9e4",
+        "wikitext-dev-eb39f461181173a77488e3ac",
+        "wikitext-dev-236a546790144d7a0f4c0cb7",
+        "wikitext-dev-b7fc2d9c2ac064bbd49d4ead",
+        "wikitext-dev-5a9a21f82e39744c4003961b",
+        "wikitext-dev-282826abf375632e0cc498d0",
+        "wikitext-dev-6e3ff7787addf50611b8030a",
+        "wikitext-dev-9135dce6580b6a3add3107bb",
+        "wikitext-dev-7e3718267887ce9a746eec64",
+        "wikitext-dev-f067179279ddc838bc66d2ad",
+        "wikitext-dev-a82a476543c4f920e86fc612"
+      ],
+      "evaluation_seconds": 155.1337583689019,
+      "label": "normalized_depth",
+      "measurements": {
+        "bytes": 797853,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/evaluation-v1/attempt-v1/run-v1/evaluation/normalized_depth-measurements.jsonl",
+        "sha256": "b70ecd845fe1a42bc49ce8ae67fd99d779f90ee9a3f9e6293c511138080c770c"
+      },
+      "promotion_allowed": false,
+      "qualification_allowed": false,
+      "quality_certified": false,
+      "route_qualified": false,
+      "rows": 64,
+      "winner_selected": false
+    },
+    "primary_monotone": {
+      "adapter_after": {
+        "bytes": 3978,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/evaluation-v1/attempt-v1/run-v1/evaluation/primary_monotone-adapter-after.json",
+        "sha256": "1c3f70d086ae3a07cdf79f3befda547464bfc2ccc87d7b20514cdbb60ffa010a"
+      },
+      "adapter_before": {
+        "bytes": 3978,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/evaluation-v1/attempt-v1/run-v1/evaluation/primary_monotone-adapter-before.json",
+        "sha256": "1c3f70d086ae3a07cdf79f3befda547464bfc2ccc87d7b20514cdbb60ffa010a"
+      },
+      "adapter_frozen": true,
+      "case_ids": [
+        "wikitext-dev-fe28689792070a74902490e5",
+        "wikitext-dev-9af58788c549f2e9e6e96678",
+        "wikitext-dev-dc6224db8a881c1f9e5df9d7",
+        "wikitext-dev-5099e3b062cf3c518b905fa3",
+        "wikitext-dev-f837e3d27eef4451c60d0f70",
+        "wikitext-dev-8c091e239338a78f8f28decf",
+        "wikitext-dev-70983fb577de42ec6c9056be",
+        "wikitext-dev-d7156e7c9ae7c204903f4c19",
+        "wikitext-dev-8341bc0c9f1a58f48d97358b",
+        "wikitext-dev-0393c124ba8c61efd7ba0cc4",
+        "wikitext-dev-e1b99937f1b67abe431fd26a",
+        "wikitext-dev-14468a6b0d950a8466108a34",
+        "wikitext-dev-06c2f22adbaae5a3d369f003",
+        "wikitext-dev-3c7cde19c01087c843eeee65",
+        "wikitext-dev-edf55378b50647d2cfc4d894",
+        "wikitext-dev-b5c8bdc2a06f3a4997fe2dee",
+        "wikitext-dev-30d55ac5207f920e6e45fabd",
+        "wikitext-dev-f8906033d4194053371dcfa4",
+        "wikitext-dev-55b31d364ba6067e5ab6cc89",
+        "wikitext-dev-6cd1460a5f7263be8c9409de",
+        "wikitext-dev-04b8696d330c241de48077c7",
+        "wikitext-dev-ba166466d09dbc9543f23565",
+        "wikitext-dev-8591e4419dd35f4a1b71e40d",
+        "wikitext-dev-bc15fa082fedd2f856a25fce",
+        "wikitext-dev-c4eb677161e3f14fe0ffe6f0",
+        "wikitext-dev-59fcff65c36db14007bfb9f3",
+        "wikitext-dev-9d9af30b160f881d9c2f08fd",
+        "wikitext-dev-0d19f340abddb193ba7ca66c",
+        "wikitext-dev-df0d1610fef5408634634cf9",
+        "wikitext-dev-3230f06d5185f2bf7bf413e3",
+        "wikitext-dev-7b38e3b330e13b0579018a58",
+        "wikitext-dev-1ea11649e5a25ad636ebee0c",
+        "wikitext-dev-5d78964404bf119755d3333d",
+        "wikitext-dev-9ebe5cfdb71ce2fa1bf857be",
+        "wikitext-dev-aed1a0d139fd0b98b869e704",
+        "wikitext-dev-d6755109f29d9142b36a396b",
+        "wikitext-dev-a8bdeab2ec1c95de7468da36",
+        "wikitext-dev-c7c519c7145df24062b832cd",
+        "wikitext-dev-4071625d6033cd7c257dfa7e",
+        "wikitext-dev-16f63b413ee688c6273c4088",
+        "wikitext-dev-8e5ed6ee76dd01e230f09515",
+        "wikitext-dev-12d049d3e09538ba3c8fb36f",
+        "wikitext-dev-33b56b96d70e3acc0c64a292",
+        "wikitext-dev-9987f664904b49db7634e473",
+        "wikitext-dev-f3804e0ec421be886230b132",
+        "wikitext-dev-fb8c9549361a65fbc6a9037b",
+        "wikitext-dev-16f9be16c8724db3bdf4f92c",
+        "wikitext-dev-407d905ef9b51a3fd5b393ab",
+        "wikitext-dev-1a4e99533925dd643cd171c3",
+        "wikitext-dev-2daeb53971d771936efc1f54",
+        "wikitext-dev-5b682d3952e4d3177575cbba",
+        "wikitext-dev-cce742c7acb20f24940a2602",
+        "wikitext-dev-f3ec73927fef902a1666e276",
+        "wikitext-dev-3a41f557f26680f950cdc9e4",
+        "wikitext-dev-eb39f461181173a77488e3ac",
+        "wikitext-dev-236a546790144d7a0f4c0cb7",
+        "wikitext-dev-b7fc2d9c2ac064bbd49d4ead",
+        "wikitext-dev-5a9a21f82e39744c4003961b",
+        "wikitext-dev-282826abf375632e0cc498d0",
+        "wikitext-dev-6e3ff7787addf50611b8030a",
+        "wikitext-dev-9135dce6580b6a3add3107bb",
+        "wikitext-dev-7e3718267887ce9a746eec64",
+        "wikitext-dev-f067179279ddc838bc66d2ad",
+        "wikitext-dev-a82a476543c4f920e86fc612"
+      ],
+      "evaluation_seconds": 147.41894222423434,
+      "label": "primary_monotone",
+      "measurements": {
+        "bytes": 801020,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/evaluation-v1/attempt-v1/run-v1/evaluation/primary_monotone-measurements.jsonl",
+        "sha256": "fdfbda22e3e397c712d48d20bc49a82e83d06d1290d4d86f171d38706e7d9e49"
+      },
+      "promotion_allowed": false,
+      "qualification_allowed": false,
+      "quality_certified": false,
+      "route_qualified": false,
+      "rows": 64,
+      "winner_selected": false
+    }
+  },
+  "model_after": {
+    "bytes": 113135,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/evaluation-v1/attempt-v1/run-v1/model-after.json",
+    "sha256": "0129e6f9d75761bc2b893310238ce43d06aa8e346608b517a15ade6b7a6ebcb3"
+  },
+  "model_before": {
+    "bytes": 113135,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/evaluation-v1/attempt-v1/run-v1/model-before.json",
+    "sha256": "0129e6f9d75761bc2b893310238ce43d06aa8e346608b517a15ade6b7a6ebcb3"
+  },
+  "native_references": {
+    "bytes": 712199,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/evaluation-v1/attempt-v1/run-v1/native/references.json",
+    "sha256": "4804a8c0bd5563ad66813dde1472f18d89a7235f467c136ac37af1a6122779d9"
+  },
+  "native_references_frozen": {
+    "bytes": 582,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/evaluation-v1/attempt-v1/run-v1/native/NATIVE-REFERENCES-FROZEN.json",
+    "sha256": "620389001be0ed09b3bbbc675d99d699af17262ba7fb58fb4935f4235e701663"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "resources": {
+    "bytes": 104486,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/evaluation-v1/attempt-v1/run-v1/resources.jsonl",
+    "sha256": "f3ad5d6e9ee275394309d22de5982c5e4251ea92397d12b00f821e5fd9374d2f"
+  },
+  "route_qualified": false,
+  "schema": "olmo-granite-selected-layer-comparison-evaluation-result/v1",
+  "seeded_controls": {
+    "normalized_depth": {
+      "after": {
+        "bytes": 3978,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/evaluation-v1/attempt-v1/run-v1/evaluation/normalized_depth-seeded-untrained-after.json",
+        "sha256": "1a9a144244fb4db57c7146032c8627da73b45312de33bc5c5beec187bcef459c"
+      },
+      "before": {
+        "bytes": 3978,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/evaluation-v1/attempt-v1/run-v1/evaluation/normalized_depth-seeded-untrained-before.json",
+        "sha256": "1a9a144244fb4db57c7146032c8627da73b45312de33bc5c5beec187bcef459c"
+      },
+      "checkpoint": {
+        "bytes": 785536249,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-adapter-fit-v1/attempt-v1/run-v1/training/adapter-seeded-untrained.pt",
+        "sha256": "4ddcc30a33b31063588fc4495770958ccea8ff5c3017e39a494a42942433214e"
+      },
+      "frozen": true,
+      "mapping": "normalized_depth",
+      "promotion_allowed": false,
+      "qualification_allowed": false,
+      "quality_certified": false,
+      "route_qualified": false,
+      "winner_selected": false
+    },
+    "primary_monotone": {
+      "after": {
+        "bytes": 3978,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/evaluation-v1/attempt-v1/run-v1/evaluation/primary_monotone-seeded-untrained-after.json",
+        "sha256": "1a9a144244fb4db57c7146032c8627da73b45312de33bc5c5beec187bcef459c"
+      },
+      "before": {
+        "bytes": 3978,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/evaluation-v1/attempt-v1/run-v1/evaluation/primary_monotone-seeded-untrained-before.json",
+        "sha256": "1a9a144244fb4db57c7146032c8627da73b45312de33bc5c5beec187bcef459c"
+      },
+      "checkpoint": {
+        "bytes": 785536313,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/initialization-trace-retry-v1/attempt-v1/run-v1/initialization/adapter-seeded-untrained.pt",
+        "sha256": "bcb750e060f67b7fdf8474f9d04fe2a13038f439196b84574fc6a7dcd0f930b4"
+      },
+      "frozen": true,
+      "mapping": "primary_monotone",
+      "promotion_allowed": false,
+      "qualification_allowed": false,
+      "quality_certified": false,
+      "route_qualified": false,
+      "winner_selected": false
+    }
+  },
+  "strict_zero": true,
+  "tensor_inventory": {
+    "bytes": 22438,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/evaluation-v1/attempt-v1/run-v1/tensor-inventory.json",
+    "sha256": "1a5dd96b1641a89a35b0a9671c8a0e5e64621ef2d3c4d5c49969e371f26c3d99"
+  },
+  "training_performed": false,
+  "winner_selected": false
+}

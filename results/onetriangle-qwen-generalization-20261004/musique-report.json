@@ -1,0 +1,3179 @@
+{
+  "schema": "onetriangle.musique-report.v1",
+  "decision": "native-gate-failed-no-mapped",
+  "metrics": {
+    "source_native": {
+      "rows": 64,
+      "f1": 0.4788274500951332,
+      "em": 0.40625,
+      "by_hop": {
+        "2": {
+          "rows": 22,
+          "f1": 0.5194614769394827,
+          "em": 0.5
+        },
+        "3": {
+          "rows": 21,
+          "f1": 0.5190250982527064,
+          "em": 0.42857142857142855
+        },
+        "4": {
+          "rows": 21,
+          "f1": 0.3960608214339557,
+          "em": 0.2857142857142857
+        }
+      },
+      "eos": 61,
+      "length": 3,
+      "parse_failures": 3,
+      "generated_tokens": {
+        "mean": 1419.625,
+        "median": 940.0,
+        "max": 4096
+      },
+      "normalized_answer_tokens": {
+        "mean": 10.5625,
+        "median": 2.0,
+        "max": 68
+      },
+      "median_full_first_token_ms": 132.31751462444663,
+      "median_full_answer_ms": 18354.342760751024
+    },
+    "target_native": {
+      "rows": 64,
+      "f1": 0.26431312991290873,
+      "em": 0.140625,
+      "by_hop": {
+        "2": {
+          "rows": 22,
+          "f1": 0.32457866081767134,
+          "em": 0.13636363636363635
+        },
+        "3": {
+          "rows": 21,
+          "f1": 0.1808826286677427,
+          "em": 0.09523809523809523
+        },
+        "4": {
+          "rows": 21,
+          "f1": 0.2846083130673711,
+          "em": 0.19047619047619047
+        }
+      },
+      "eos": 64,
+      "length": 0,
+      "parse_failures": 0,
+      "generated_tokens": {
+        "mean": 1097.578125,
+        "median": 689.5,
+        "max": 4055
+      },
+      "normalized_answer_tokens": {
+        "mean": 29.71875,
+        "median": 29.0,
+        "max": 91
+      },
+      "median_full_first_token_ms": 436.0887019429356,
+      "median_full_answer_ms": 31924.161398317665
+    },
+    "target_native_no_context": {
+      "rows": 64,
+      "f1": 0.13983793225755217,
+      "em": 0.03125,
+      "by_hop": {
+        "2": {
+          "rows": 22,
+          "f1": 0.15812978887141568,
+          "em": 0.0
+        },
+        "3": {
+          "rows": 21,
+          "f1": 0.030479878108164802,
+          "em": 0.0
+        },
+        "4": {
+          "rows": 21,
+          "f1": 0.2300330890019397,
+          "em": 0.09523809523809523
+        }
+      },
+      "eos": 64,
+      "length": 0,
+      "parse_failures": 0,
+      "generated_tokens": {
+        "mean": 963.21875,
+        "median": 707.0,
+        "max": 3018
+      },
+      "normalized_answer_tokens": {
+        "mean": 19.0,
+        "median": 15.5,
+        "max": 81
+      },
+      "median_full_first_token_ms": 135.25521149858832,
+      "median_full_answer_ms": 25414.200078696012
+    }
+  },
+  "comparisons": {
+    "native_32b_minus_native_8b_f1_points": -21.451432018222448,
+    "native_paired_stratified_bootstrap_95_f1_points": [
+      -31.393440133940416,
+      -11.92941679318273
+    ],
+    "native_headroom_gate_passed": false,
+    "native_32b_with_passages_minus_no_passages_f1_points": 12.447519765535656,
+    "native_32b_with_passages_minus_no_passages_paired_stratified_bootstrap_95_f1_points": [
+      5.6164750116148765,
+      19.429392695597038
+    ]
+  },
+  "interpretation_caveat": {
+    "text": "The frozen concise-answer metric penalizes verbose answers. Native 32B produced much longer parsed final answers than native 8B, so this preflight does not establish blanket reasoning inferiority.",
+    "native_8b_median_normalized_answer_tokens": 2.0,
+    "native_32b_median_normalized_answer_tokens": 29.0
+  },
+  "cases": [
+    {
+      "id": "2hop__123148_5385",
+      "hop_count": 2,
+      "question": "How many people work in Susan Winchester's alma mater?",
+      "references": [
+        "11,900"
+      ],
+      "source_f1": 1.0,
+      "target_f1": 0.15384615384615385,
+      "mapped_f1": null,
+      "no_context_f1": 0.0,
+      "answers": {
+        "source_native": {
+          "final_text": "11900",
+          "f1": 1.0,
+          "em": 1.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 363,
+          "normalized_answer_tokens": 1
+        },
+        "target_native": {
+          "final_text": "The University of Oklahoma, Susan Winchester's alma mater, employs 11,900 people. \n\n**Answer:** 11,900.",
+          "f1": 0.15384615384615385,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 319,
+          "normalized_answer_tokens": 12
+        },
+        "target_native_no_context": {
+          "final_text": "The question cannot be answered with the given information as there is no publicly known individual named Susan Winchester whose alma mater's workforce size is available.",
+          "f1": 0.0,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 647,
+          "normalized_answer_tokens": 24
+        }
+      },
+      "native_32b_minus_native_8b_f1_points": -84.61538461538461,
+      "mapped_minus_native_8b_f1_points": null,
+      "native_32b_with_passages_minus_no_passages_f1_points": 15.384615384615385
+    },
+    {
+      "id": "2hop__136179_13529",
+      "hop_count": 2,
+      "question": "When was the player that Iglesia Maradoniana is named after signed by Barcelona?",
+      "references": [
+        "June 1982"
+      ],
+      "source_f1": 1.0,
+      "target_f1": 1.0,
+      "mapped_f1": null,
+      "no_context_f1": 0.8,
+      "answers": {
+        "source_native": {
+          "final_text": "June 1982",
+          "f1": 1.0,
+          "em": 1.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 321,
+          "normalized_answer_tokens": 2
+        },
+        "target_native": {
+          "final_text": "June 1982",
+          "f1": 1.0,
+          "em": 1.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 331,
+          "normalized_answer_tokens": 2
+        },
+        "target_native_no_context": {
+          "final_text": "June 11, 1982",
+          "f1": 0.8,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 538,
+          "normalized_answer_tokens": 3
+        }
+      },
+      "native_32b_minus_native_8b_f1_points": 0.0,
+      "mapped_minus_native_8b_f1_points": null,
+      "native_32b_with_passages_minus_no_passages_f1_points": 19.999999999999996
+    },
+    {
+      "id": "2hop__144763_599630",
+      "hop_count": 2,
+      "question": "In which county was Zhu Qinan born?",
+      "references": [
+        "Yongjia County"
+      ],
+      "source_f1": 0.0,
+      "target_f1": 0.08695652173913042,
+      "mapped_f1": null,
+      "no_context_f1": 0.3333333333333333,
+      "answers": {
+        "source_native": {
+          "final_text": "Wenzhou, Zhejiang",
+          "f1": 0.0,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 708,
+          "normalized_answer_tokens": 2
+        },
+        "target_native": {
+          "final_text": "Zhu Qinan was born in Wenzhou, Zhejiang Province. Since the passage does not specify a county and Wenzhou is a city, the answer is **Wenzhou**.",
+          "f1": 0.08695652173913042,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 1171,
+          "normalized_answer_tokens": 21
+        },
+        "target_native_no_context": {
+          "final_text": "Linyi County, Shandong Province.",
+          "f1": 0.3333333333333333,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 471,
+          "normalized_answer_tokens": 4
+        }
+      },
+      "native_32b_minus_native_8b_f1_points": 8.695652173913041,
+      "mapped_minus_native_8b_f1_points": null,
+      "native_32b_with_passages_minus_no_passages_f1_points": -24.63768115942029
+    },
+    {
+      "id": "2hop__158247_71142",
+      "hop_count": 2,
+      "question": "Who led the muslim forces to retake the proposed embassy destination?",
+      "references": [
+        "Abu Ubaidah"
+      ],
+      "source_f1": 0.0,
+      "target_f1": 0.08888888888888888,
+      "mapped_f1": null,
+      "no_context_f1": 0.0,
+      "answers": {
+        "source_native": {
+          "final_text": "Khalid ibn Walid",
+          "f1": 0.0,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 1943,
+          "normalized_answer_tokens": 3
+        },
+        "target_native": {
+          "final_text": "The Muslim forces that captured Jerusalem (a city later associated with diplomatic tensions, including the proposed US embassy relocation) were led by **Abu Ubaidah** (commander-in-chief) and **Khalid ibn Walid** (leading the advance). This occurred during the Siege of Jerusalem (636\u2013637 CE). \n\n**Answer:** Abu Ubaidah and Khalid ibn Walid.",
+          "f1": 0.08888888888888888,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 2324,
+          "normalized_answer_tokens": 43
+        },
+        "target_native_no_context": {
+          "final_text": "Saladin led the Muslim forces to retake Jerusalem from the Crusaders in 1187.",
+          "f1": 0.0,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 1193,
+          "normalized_answer_tokens": 11
+        }
+      },
+      "native_32b_minus_native_8b_f1_points": 8.888888888888888,
+      "mapped_minus_native_8b_f1_points": null,
+      "native_32b_with_passages_minus_no_passages_f1_points": 8.888888888888888
+    },
+    {
+      "id": "2hop__198459_61845",
+      "hop_count": 2,
+      "question": "Who has played for both West Ham Ajax and the team that Adam Hammill is on?",
+      "references": [
+        "Mido"
+      ],
+      "source_f1": 0.0,
+      "target_f1": 0.03773584905660378,
+      "mapped_f1": null,
+      "no_context_f1": 0.0,
+      "answers": {
+        "source_native": {
+          "final_text": "",
+          "f1": 0.0,
+          "em": 0.0,
+          "eos": false,
+          "truncated": true,
+          "parse_failure": "missing_closing_think",
+          "generated_tokens": 4096,
+          "normalized_answer_tokens": 0
+        },
+        "target_native": {
+          "final_text": "Mido has played for both West Ham United and Ajax (as per Passage 1), and he also joined Barnsley in 2012 (Passage 1), where Adam Hammill previously played before moving to Wolverhampton Wanderers (Passage 11). While Adam Hammill\u2019s last mentioned team is Wolverhampton, the overlapping team connection is Barnsley. Thus, **Mido** is the answer.",
+          "f1": 0.03773584905660378,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 3430,
+          "normalized_answer_tokens": 52
+        },
+        "target_native_no_context": {
+          "final_text": "Junior Stanislas has played for West Ham, Ajax, and Huddersfield Town (Adam Hammill's current team).",
+          "f1": 0.0,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 670,
+          "normalized_answer_tokens": 15
+        }
+      },
+      "native_32b_minus_native_8b_f1_points": 3.773584905660378,
+      "mapped_minus_native_8b_f1_points": null,
+      "native_32b_with_passages_minus_no_passages_f1_points": 3.773584905660378
+    },
+    {
+      "id": "2hop__203955_25719",
+      "hop_count": 2,
+      "question": "At the end of which year did the tribes from where the Michelsberg culture is from invade the Roman Empire?",
+      "references": [
+        "406"
+      ],
+      "source_f1": 0.0,
+      "target_f1": 0.06060606060606061,
+      "mapped_f1": null,
+      "no_context_f1": 0.0,
+      "answers": {
+        "source_native": {
+          "final_text": "The provided passages do not mention the invasion of the Roman Empire by tribes associated with the Michelsberg culture. The Michelsberg culture is part of the Neolithic period (around 4500\u20134000 BCE), long before the Roman Empire existed. No specific year or invasion related to this culture is detailed in the text. \n\n**Answer:** The information is not present in the provided passages.",
+          "f1": 0.0,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 1608,
+          "normalized_answer_tokens": 51
+        },
+        "target_native": {
+          "final_text": "The tribes associated with the region of the Michelsberg culture (Central Europe) invaded the Roman Empire during the Migration Period. Specifically, the Alans, Vandals, and Suevi crossed into Gaul in **406 AD**, marking a significant invasion. \n\n**Answer:** 406 AD.",
+          "f1": 0.06060606060606061,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 1062,
+          "normalized_answer_tokens": 32
+        },
+        "target_native_no_context": {
+          "final_text": "The question contains a historical inaccuracy. The Michelsberg culture (c. 5000\u20134000 BCE) predates the Roman Empire by millennia and was a Neolithic farming society, not an invading force. Tribes from Central Europe associated with the Roman Empire's decline (e.g., the Visigoths, Vandals) invaded during the 4th\u20135th centuries CE, but they are unrelated to the Michelsberg culture. If the query intends to reference the end of the Western Roman Empire, the correct year is **476 CE**.",
+          "f1": 0.0,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 882,
+          "normalized_answer_tokens": 61
+        }
+      },
+      "native_32b_minus_native_8b_f1_points": 6.0606060606060606,
+      "mapped_minus_native_8b_f1_points": null,
+      "native_32b_with_passages_minus_no_passages_f1_points": 6.0606060606060606
+    },
+    {
+      "id": "2hop__233551_746883",
+      "hop_count": 2,
+      "question": "Who does William Clito's father follow?",
+      "references": [
+        "William the Conqueror",
+        "William I"
+      ],
+      "source_f1": 1.0,
+      "target_f1": 0.3076923076923077,
+      "mapped_f1": null,
+      "no_context_f1": 0.33333333333333337,
+      "answers": {
+        "source_native": {
+          "final_text": "William the Conqueror",
+          "f1": 1.0,
+          "em": 1.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 673,
+          "normalized_answer_tokens": 2
+        },
+        "target_native": {
+          "final_text": "William Clito's father, Robert Curthose, follows William the Conqueror. \n\n**Answer:** William the Conqueror.",
+          "f1": 0.3076923076923077,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 283,
+          "normalized_answer_tokens": 11
+        },
+        "target_native_no_context": {
+          "final_text": "William Clito's father, Robert Curthose, follows his father **William the Conqueror**.",
+          "f1": 0.33333333333333337,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 402,
+          "normalized_answer_tokens": 10
+        }
+      },
+      "native_32b_minus_native_8b_f1_points": -69.23076923076923,
+      "mapped_minus_native_8b_f1_points": null,
+      "native_32b_with_passages_minus_no_passages_f1_points": -2.564102564102566
+    },
+    {
+      "id": "2hop__274110_413723",
+      "hop_count": 2,
+      "question": "In which district was Ernie Watts born?",
+      "references": [
+        "West Berkshire"
+      ],
+      "source_f1": 1.0,
+      "target_f1": 1.0,
+      "mapped_f1": null,
+      "no_context_f1": 0.0,
+      "answers": {
+        "source_native": {
+          "final_text": "West Berkshire",
+          "f1": 1.0,
+          "em": 1.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 240,
+          "normalized_answer_tokens": 2
+        },
+        "target_native": {
+          "final_text": "West Berkshire",
+          "f1": 1.0,
+          "em": 1.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 218,
+          "normalized_answer_tokens": 2
+        },
+        "target_native_no_context": {
+          "final_text": "Ernie Watts was born in the 34th congressional district of California.",
+          "f1": 0.0,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 583,
+          "normalized_answer_tokens": 10
+        }
+      },
+      "native_32b_minus_native_8b_f1_points": 0.0,
+      "mapped_minus_native_8b_f1_points": null,
+      "native_32b_with_passages_minus_no_passages_f1_points": 100.0
+    },
+    {
+      "id": "2hop__310456_846599",
+      "hop_count": 2,
+      "question": "Who is the child of the person who followed Tihomir of Serbia?",
+      "references": [
+        "Saint Sava"
+      ],
+      "source_f1": 0.0,
+      "target_f1": 0.25,
+      "mapped_f1": null,
+      "no_context_f1": 0.0,
+      "answers": {
+        "source_native": {
+          "final_text": "The question refers to the child of the person who followed Tihomir of Serbia. From Passage 7, Tihomir was overthrown by Stefan Nemanja, and his brothers Stracimir and Miroslav were expelled. Stracimir continued to rule his lands. However, none of the provided passages mention Stracimir's children or any other followers of Tihomir. Thus, the information required to answer the question is not present in the given texts.\n\n**Answer:** The information is not available in the provided passages.",
+          "f1": 0.0,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 2313,
+          "normalized_answer_tokens": 68
+        },
+        "target_native": {
+          "final_text": "The person who followed Tihomir of Serbia was Stefan Nemanja. His child is **Saint Sava**.",
+          "f1": 0.25,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 1049,
+          "normalized_answer_tokens": 14
+        },
+        "target_native_no_context": {
+          "final_text": "Theodora Komnene",
+          "f1": 0.0,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 423,
+          "normalized_answer_tokens": 2
+        }
+      },
+      "native_32b_minus_native_8b_f1_points": 25.0,
+      "mapped_minus_native_8b_f1_points": null,
+      "native_32b_with_passages_minus_no_passages_f1_points": 25.0
+    },
+    {
+      "id": "2hop__40270_11402",
+      "hop_count": 2,
+      "question": "According to the agency that considers if Los Angeles County is to be a separate metropolitan area, what is the total area in square miles?",
+      "references": [
+        "17.037 square miles"
+      ],
+      "source_f1": 0.0,
+      "target_f1": 0.05970149253731343,
+      "mapped_f1": null,
+      "no_context_f1": 0.6666666666666666,
+      "answers": {
+        "source_native": {
+          "final_text": "498",
+          "f1": 0.0,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 3994,
+          "normalized_answer_tokens": 1
+        },
+        "target_native": {
+          "final_text": "The Los Angeles Police Department serves an area of **498 square miles** according to Passage 7, which is referenced in the context of the city of Los Angeles. While the question refers to the metropolitan area, the specific total area of Los Angeles County as a separate metropolitan area is not explicitly stated in the provided passages. However, the closest relevant figure from the text is **498 square miles** (city area). \n\n**Answer:** 498 square miles.",
+          "f1": 0.05970149253731343,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 2018,
+          "normalized_answer_tokens": 64
+        },
+        "target_native_no_context": {
+          "final_text": "4,751 square miles",
+          "f1": 0.6666666666666666,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 431,
+          "normalized_answer_tokens": 3
+        }
+      },
+      "native_32b_minus_native_8b_f1_points": 5.970149253731343,
+      "mapped_minus_native_8b_f1_points": null,
+      "native_32b_with_passages_minus_no_passages_f1_points": -60.69651741293532
+    },
+    {
+      "id": "2hop__418360_67370",
+      "hop_count": 2,
+      "question": "When does real time with the author of The New New Rules start again in 2018",
+      "references": [
+        "January 19, 2018"
+      ],
+      "source_f1": 1.0,
+      "target_f1": 0.1875,
+      "mapped_f1": null,
+      "no_context_f1": 0.16666666666666666,
+      "answers": {
+        "source_native": {
+          "final_text": "January 19, 2018",
+          "f1": 1.0,
+          "em": 1.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 950,
+          "normalized_answer_tokens": 3
+        },
+        "target_native": {
+          "final_text": "The author of *The New New Rules* is Bill Maher. According to Passage 3, **Season 16** of *Real Time with Bill Maher* started on **January 19, 2018**. \n\n**Answer:** January 19, 2018.",
+          "f1": 0.1875,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 512,
+          "normalized_answer_tokens": 29
+        },
+        "target_native_no_context": {
+          "final_text": "The \"Real Time with the author of The New New Rules\" series, hosted by Samantha Murphy, resumed in 2018 starting on **January 8, 2018**.",
+          "f1": 0.16666666666666666,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 913,
+          "normalized_answer_tokens": 21
+        }
+      },
+      "native_32b_minus_native_8b_f1_points": -81.25,
+      "mapped_minus_native_8b_f1_points": null,
+      "native_32b_with_passages_minus_no_passages_f1_points": 2.0833333333333344
+    },
+    {
+      "id": "2hop__435184_67370",
+      "hop_count": 2,
+      "question": "When does real time with the pizza man cast member start again in 2018?",
+      "references": [
+        "January 19, 2018"
+      ],
+      "source_f1": 1.0,
+      "target_f1": 0.375,
+      "mapped_f1": null,
+      "no_context_f1": 0.05263157894736842,
+      "answers": {
+        "source_native": {
+          "final_text": "January 19, 2018",
+          "f1": 1.0,
+          "em": 1.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 763,
+          "normalized_answer_tokens": 3
+        },
+        "target_native": {
+          "final_text": "The 2018 season of *Real Time with Bill Maher* started on **January 19, 2018**.",
+          "f1": 0.375,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 323,
+          "normalized_answer_tokens": 13
+        },
+        "target_native_no_context": {
+          "final_text": "The show \"Real Time with the Pizza Man\" is not a recognized or widely known program. If referring to a cast member from \"The Office\" (U.S.) returning in 2018, they appeared in a special titled \"The Office: Hollywood Blunders\" in March 2018.",
+          "f1": 0.05263157894736842,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 799,
+          "normalized_answer_tokens": 35
+        }
+      },
+      "native_32b_minus_native_8b_f1_points": -62.5,
+      "mapped_minus_native_8b_f1_points": null,
+      "native_32b_with_passages_minus_no_passages_f1_points": 32.23684210526316
+    },
+    {
+      "id": "2hop__444265_82341",
+      "hop_count": 2,
+      "question": "In what part of Florida is Tom Denney's birthplace located?",
+      "references": [
+        "in Northern Florida",
+        "Northern Florida"
+      ],
+      "source_f1": 1.0,
+      "target_f1": 1.0,
+      "mapped_f1": null,
+      "no_context_f1": 0.36363636363636365,
+      "answers": {
+        "source_native": {
+          "final_text": "Northern Florida",
+          "f1": 1.0,
+          "em": 1.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 201,
+          "normalized_answer_tokens": 2
+        },
+        "target_native": {
+          "final_text": "Northern Florida.",
+          "f1": 1.0,
+          "em": 1.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 262,
+          "normalized_answer_tokens": 2
+        },
+        "target_native_no_context": {
+          "final_text": "Tom Denney's birthplace is located in Pensacola, Florida.",
+          "f1": 0.36363636363636365,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 393,
+          "normalized_answer_tokens": 8
+        }
+      },
+      "native_32b_minus_native_8b_f1_points": 0.0,
+      "mapped_minus_native_8b_f1_points": null,
+      "native_32b_with_passages_minus_no_passages_f1_points": 63.63636363636363
+    },
+    {
+      "id": "2hop__463353_80420",
+      "hop_count": 2,
+      "question": "Who was the first African American student to attend the school that owns Swayze Field?",
+      "references": [
+        "James Howard Meredith",
+        "James Meredith"
+      ],
+      "source_f1": 1.0,
+      "target_f1": 0.2857142857142857,
+      "mapped_f1": null,
+      "no_context_f1": 0.0,
+      "answers": {
+        "source_native": {
+          "final_text": "James Meredith",
+          "f1": 1.0,
+          "em": 1.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 254,
+          "normalized_answer_tokens": 2
+        },
+        "target_native": {
+          "final_text": "James Howard Meredith was the first African American student admitted to the University of Mississippi, the school that owns Swayze Field.",
+          "f1": 0.2857142857142857,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 275,
+          "normalized_answer_tokens": 18
+        },
+        "target_native_no_context": {
+          "final_text": "The first African American student to attend the University of Texas at San Antonio (UTSA), which owns Swayze Field, was David McAlister in 1968.",
+          "f1": 0.0,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 582,
+          "normalized_answer_tokens": 22
+        }
+      },
+      "native_32b_minus_native_8b_f1_points": -71.42857142857143,
+      "mapped_minus_native_8b_f1_points": null,
+      "native_32b_with_passages_minus_no_passages_f1_points": 28.57142857142857
+    },
+    {
+      "id": "2hop__472083_7298",
+      "hop_count": 2,
+      "question": "What notable pop artist started out his career on adult contemporary radio along with the performer of Illuminations?",
+      "references": [
+        "Michael Bubl\u00e9"
+      ],
+      "source_f1": 1.0,
+      "target_f1": 0.25,
+      "mapped_f1": null,
+      "no_context_f1": 0.0,
+      "answers": {
+        "source_native": {
+          "final_text": "Michael Bubl\u00e9",
+          "f1": 1.0,
+          "em": 1.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 601,
+          "normalized_answer_tokens": 2
+        },
+        "target_native": {
+          "final_text": "Michael Bubl\u00e9 and Josh Groban started out as adult contemporary artists. \n\n**Answer:** Michael Bubl\u00e9.",
+          "f1": 0.25,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 343,
+          "normalized_answer_tokens": 14
+        },
+        "target_native_no_context": {
+          "final_text": "Barry Manilow",
+          "f1": 0.0,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 3018,
+          "normalized_answer_tokens": 2
+        }
+      },
+      "native_32b_minus_native_8b_f1_points": -75.0,
+      "mapped_minus_native_8b_f1_points": null,
+      "native_32b_with_passages_minus_no_passages_f1_points": 25.0
+    },
+    {
+      "id": "2hop__48784_70131",
+      "hop_count": 2,
+      "question": "Who constituted the free crops in the location where the democratic government set up in Germany in 1919?",
+      "references": [
+        "consisting largely of World War I veterans"
+      ],
+      "source_f1": 0.0,
+      "target_f1": 0.23255813953488372,
+      "mapped_f1": null,
+      "no_context_f1": 0.06818181818181818,
+      "answers": {
+        "source_native": {
+          "final_text": "The Freikorps.",
+          "f1": 0.0,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 400,
+          "normalized_answer_tokens": 1
+        },
+        "target_native": {
+          "final_text": "The Freikorps in Germany, where the Weimar Republic (the democratic government established in 1919) was located, were constituted by right-wing paramilitary militias primarily composed of World War I veterans. They opposed the Republic and engaged in actions against its supporters.",
+          "f1": 0.23255813953488372,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 381,
+          "normalized_answer_tokens": 36
+        },
+        "target_native_no_context": {
+          "final_text": "The Free Corps (Freikorps) in post-World War I Germany were composed of former soldiers and right-wing paramilitary groups opposing the Weimar Republic. However, the democratic government established in 1919 (Weimar Republic) was constituted by political parties such as the Social Democratic Party (SPD), Centre Party, and German Democratic Party (DDP), representing diverse factions including urban workers, middle-class citizens, and some agrarian interests. If \"free crops\" refers to agricultural groups, the agrarian classes were represented by parties like the DNVP and DVP, but not part of the Free Corps.",
+          "f1": 0.06818181818181818,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 1550,
+          "normalized_answer_tokens": 81
+        }
+      },
+      "native_32b_minus_native_8b_f1_points": 23.25581395348837,
+      "mapped_minus_native_8b_f1_points": null,
+      "native_32b_with_passages_minus_no_passages_f1_points": 16.437632135306554
+    },
+    {
+      "id": "2hop__496792_392646",
+      "hop_count": 2,
+      "question": "A participant of the Battle of Brechin is an instance of?",
+      "references": [
+        "Scottish clan"
+      ],
+      "source_f1": 0.0,
+      "target_f1": 0.3076923076923077,
+      "mapped_f1": null,
+      "no_context_f1": 0.0,
+      "answers": {
+        "source_native": {
+          "final_text": "a participant in a battle during the 15th century",
+          "f1": 0.0,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 1908,
+          "normalized_answer_tokens": 6
+        },
+        "target_native": {
+          "final_text": "A participant of the Battle of Brechin is an instance of **Scottish clan member**.",
+          "f1": 0.3076923076923077,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 415,
+          "normalized_answer_tokens": 11
+        },
+        "target_native_no_context": {
+          "final_text": "A participant of the Battle of Brechin is an instance of **soldier**.",
+          "f1": 0.0,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 733,
+          "normalized_answer_tokens": 9
+        }
+      },
+      "native_32b_minus_native_8b_f1_points": 30.76923076923077,
+      "mapped_minus_native_8b_f1_points": null,
+      "native_32b_with_passages_minus_no_passages_f1_points": 30.76923076923077
+    },
+    {
+      "id": "2hop__511176_22458",
+      "hop_count": 2,
+      "question": "What does the acronym of the organization Danish Football Union is part of stand for?",
+      "references": [
+        "International Federation of Association Football",
+        "FIFA"
+      ],
+      "source_f1": 0.0,
+      "target_f1": 0.3636363636363636,
+      "mapped_f1": null,
+      "no_context_f1": 0.3636363636363636,
+      "answers": {
+        "source_native": {
+          "final_text": "DBU stands for Dansk Boldspil-Union.",
+          "f1": 0.0,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 822,
+          "normalized_answer_tokens": 5
+        },
+        "target_native": {
+          "final_text": "UEFA (Union of European Football Associations)",
+          "f1": 0.3636363636363636,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 685,
+          "normalized_answer_tokens": 6
+        },
+        "target_native_no_context": {
+          "final_text": "FIFA (F\u00e9d\u00e9ration Internationale de Football Association)",
+          "f1": 0.3636363636363636,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 663,
+          "normalized_answer_tokens": 6
+        }
+      },
+      "native_32b_minus_native_8b_f1_points": 36.36363636363636,
+      "mapped_minus_native_8b_f1_points": null,
+      "native_32b_with_passages_minus_no_passages_f1_points": 0.0
+    },
+    {
+      "id": "2hop__552607_126089",
+      "hop_count": 2,
+      "question": "Who was in charge of the province which contains Zeevang?",
+      "references": [
+        "Johan Remkes"
+      ],
+      "source_f1": 1.0,
+      "target_f1": 0.15384615384615385,
+      "mapped_f1": null,
+      "no_context_f1": 0.0,
+      "answers": {
+        "source_native": {
+          "final_text": "Johan Remkes",
+          "f1": 1.0,
+          "em": 1.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 323,
+          "normalized_answer_tokens": 2
+        },
+        "target_native": {
+          "final_text": "The province containing Zeevang is North Holland. According to Passage 5, the King's Commissioner of North Holland is Johan Remkes, serving since 2010. \n\n**Answer:** Johan Remkes.",
+          "f1": 0.15384615384615385,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 299,
+          "normalized_answer_tokens": 24
+        },
+        "target_native_no_context": {
+          "final_text": "The current head of the province of Zeeland (which contains Zeevang) is **Kees van der Staaij**, appointed as King's Commissioner in 2021.",
+          "f1": 0.0,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 358,
+          "normalized_answer_tokens": 20
+        }
+      },
+      "native_32b_minus_native_8b_f1_points": -84.61538461538461,
+      "mapped_minus_native_8b_f1_points": null,
+      "native_32b_with_passages_minus_no_passages_f1_points": 15.384615384615385
+    },
+    {
+      "id": "2hop__598467_68489",
+      "hop_count": 2,
+      "question": "Who did the performer from Night Rocker play on Young and Restless?",
+      "references": [
+        "Snapper Foster"
+      ],
+      "source_f1": 0.3636363636363636,
+      "target_f1": 0.3636363636363636,
+      "mapped_f1": null,
+      "no_context_f1": 0.0,
+      "answers": {
+        "source_native": {
+          "final_text": "David Hasselhoff played Snapper Foster on *The Young and the Restless*.",
+          "f1": 0.3636363636363636,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 292,
+          "normalized_answer_tokens": 9
+        },
+        "target_native": {
+          "final_text": "David Hasselhoff played Snapper Foster on *The Young and the Restless*.",
+          "f1": 0.3636363636363636,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 295,
+          "normalized_answer_tokens": 9
+        },
+        "target_native_no_context": {
+          "final_text": "The performer from Night Rocker, Paul Young, played himself on *Young and the Restless*.",
+          "f1": 0.0,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 394,
+          "normalized_answer_tokens": 12
+        }
+      },
+      "native_32b_minus_native_8b_f1_points": 0.0,
+      "mapped_minus_native_8b_f1_points": null,
+      "native_32b_with_passages_minus_no_passages_f1_points": 36.36363636363636
+    },
+    {
+      "id": "2hop__67660_81007",
+      "hop_count": 2,
+      "question": "Who does the narrator on How I Met Your Mother end up with?",
+      "references": [
+        "Tracy McConnell",
+        "The Mother (How I Met Your Mother)",
+        "The Mother"
+      ],
+      "source_f1": 1.0,
+      "target_f1": 0.23529411764705882,
+      "mapped_f1": null,
+      "no_context_f1": 0.1,
+      "answers": {
+        "source_native": {
+          "final_text": "Tracy McConnell",
+          "f1": 1.0,
+          "em": 1.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 323,
+          "normalized_answer_tokens": 2
+        },
+        "target_native": {
+          "final_text": "The narrator, Future Ted Mosby, ends up with Tracy McConnell, referred to as \"The Mother\" in the series.",
+          "f1": 0.23529411764705882,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 235,
+          "normalized_answer_tokens": 15
+        },
+        "target_native_no_context": {
+          "final_text": "The narrator, Ted Mosby, ends up with Stella, who is revealed to be the mother of his children in the final episode.",
+          "f1": 0.1,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 372,
+          "normalized_answer_tokens": 19
+        }
+      },
+      "native_32b_minus_native_8b_f1_points": -76.47058823529412,
+      "mapped_minus_native_8b_f1_points": null,
+      "native_32b_with_passages_minus_no_passages_f1_points": 13.529411764705882
+    },
+    {
+      "id": "2hop__859431_18803",
+      "hop_count": 2,
+      "question": "In April 2010, what did the company owned by MV Macoma announce it was in the process of doing?",
+      "references": [
+        "trying to find a potential buyer for all of its operations in Finland",
+        "FIN",
+        "fi",
+        "Finland"
+      ],
+      "source_f1": 0.06451612903225808,
+      "target_f1": 0.3404255319148936,
+      "mapped_f1": null,
+      "no_context_f1": 0.23076923076923075,
+      "answers": {
+        "source_native": {
+          "final_text": "No relevant information about the company owned by MV Macoma announcing actions in April 2010 is present in the provided passages.",
+          "f1": 0.06451612903225808,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 1202,
+          "normalized_answer_tokens": 19
+        },
+        "target_native": {
+          "final_text": "In April 2010, Royal Dutch Shell announced its intention to divest downstream operations in all African countries except South Africa and Egypt, and also began seeking potential buyers for its operations in Finland and Sweden.",
+          "f1": 0.3404255319148936,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 1550,
+          "normalized_answer_tokens": 35
+        },
+        "target_native_no_context": {
+          "final_text": "The company owned by MV Macoma announced it was in the process of filing for bankruptcy.",
+          "f1": 0.23076923076923075,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 536,
+          "normalized_answer_tokens": 14
+        }
+      },
+      "native_32b_minus_native_8b_f1_points": 27.590940288263553,
+      "mapped_minus_native_8b_f1_points": null,
+      "native_32b_with_passages_minus_no_passages_f1_points": 10.965630114566286
+    },
+    {
+      "id": "3hop1__222380_443779_52195",
+      "hop_count": 3,
+      "question": "Who is the president of the newly declared independent country that is part of the Commission of Truth and Friendship with the country where Buru is located?",
+      "references": [
+        "Francisco Guterres"
+      ],
+      "source_f1": 1.0,
+      "target_f1": 1.0,
+      "mapped_f1": null,
+      "no_context_f1": 0.0,
+      "answers": {
+        "source_native": {
+          "final_text": "Francisco Guterres",
+          "f1": 1.0,
+          "em": 1.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 395,
+          "normalized_answer_tokens": 2
+        },
+        "target_native": {
+          "final_text": "Francisco Guterres",
+          "f1": 1.0,
+          "em": 1.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 2952,
+          "normalized_answer_tokens": 2
+        },
+        "target_native_no_context": {
+          "final_text": "Jos\u00e9 Ramos-Horta",
+          "f1": 0.0,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 345,
+          "normalized_answer_tokens": 2
+        }
+      },
+      "native_32b_minus_native_8b_f1_points": 0.0,
+      "mapped_minus_native_8b_f1_points": null,
+      "native_32b_with_passages_minus_no_passages_f1_points": 100.0
+    },
+    {
+      "id": "3hop1__280834_547811_41132",
+      "hop_count": 3,
+      "question": "How many times did plague occur in the place where Bajazet's composer was born?",
+      "references": [
+        "22"
+      ],
+      "source_f1": 1.0,
+      "target_f1": 0.04166666666666667,
+      "mapped_f1": null,
+      "no_context_f1": 0.0,
+      "answers": {
+        "source_native": {
+          "final_text": "22",
+          "f1": 1.0,
+          "em": 1.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 1502,
+          "normalized_answer_tokens": 1
+        },
+        "target_native": {
+          "final_text": "The composer of *Bajazet* is Antonio Vivaldi, who was born in Venice. According to Passage 10, the plague occurred in Venice **22 times between 1361 and 1528**. An additional outbreak in 1576\u201377 is mentioned but not counted in the 22. Since the passage explicitly states the 22 occurrences, the answer is **22**. \n\n**Answer:** 22.",
+          "f1": 0.04166666666666667,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 1309,
+          "normalized_answer_tokens": 47
+        },
+        "target_native_no_context": {
+          "final_text": "The composer of *Bajazet* is Jean-Philippe Rameau, born in Dijon, France. Historical records indicate the plague occurred in Dijon **14 times** between the 14th and 17th centuries. \n\n**Answer:** 14.",
+          "f1": 0.0,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 1111,
+          "normalized_answer_tokens": 26
+        }
+      },
+      "native_32b_minus_native_8b_f1_points": -95.83333333333334,
+      "mapped_minus_native_8b_f1_points": null,
+      "native_32b_with_passages_minus_no_passages_f1_points": 4.166666666666667
+    },
+    {
+      "id": "3hop1__312146_720914_41132",
+      "hop_count": 3,
+      "question": "How many times did plague occur in the place where Vanity's creator died?",
+      "references": [
+        "22"
+      ],
+      "source_f1": 0.03773584905660378,
+      "target_f1": 0.047619047619047616,
+      "mapped_f1": null,
+      "no_context_f1": 0.0,
+      "answers": {
+        "source_native": {
+          "final_text": "The creator of \"Vanity\" (the painting by Titian) is not explicitly stated to have died in a location mentioned in the passages. However, if we infer that Titian died in Venice (where his painting \"The Martyrdom of Saint Lawrence\" is located), Passage 14 states that the plague occurred in Venice 22 times between 1361 and 1528. \n\n**Answer:** 22",
+          "f1": 0.03773584905660378,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 2195,
+          "normalized_answer_tokens": 52
+        },
+        "target_native": {
+          "final_text": "The creator of \"Vanity\" is Titian, a Renaissance painter associated with Venice (as noted in Passage 2, his work is housed in Venice's church of I Gesuiti). Passage 14 states that plague occurred in Venice **22 times between 1361 and 1528**. \n\n**Answer:** 22.",
+          "f1": 0.047619047619047616,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 960,
+          "normalized_answer_tokens": 41
+        },
+        "target_native_no_context": {
+          "final_text": "The place where Robert \"Vanity\" Mason died is New York City. The Black Death (bubonic plague) never occurred in New York, as it was not established during the 14th-century outbreaks. While New York experienced other epidemics (e.g., yellow fever, cholera), the term \"plague\" in historical context often refers specifically to the Black Death. Thus, the answer is **0**.",
+          "f1": 0.0,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 1445,
+          "normalized_answer_tokens": 52
+        }
+      },
+      "native_32b_minus_native_8b_f1_points": 0.9883198562443838,
+      "mapped_minus_native_8b_f1_points": null,
+      "native_32b_with_passages_minus_no_passages_f1_points": 4.761904761904762
+    },
+    {
+      "id": "3hop1__315504_629431_124169",
+      "hop_count": 3,
+      "question": "When was the end date for the position of Governor of the place where the author of Mater et Magistra died?",
+      "references": [
+        "1952"
+      ],
+      "source_f1": 1.0,
+      "target_f1": 0.0392156862745098,
+      "mapped_f1": null,
+      "no_context_f1": 0.0,
+      "answers": {
+        "source_native": {
+          "final_text": "1952",
+          "f1": 1.0,
+          "em": 1.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 937,
+          "normalized_answer_tokens": 1
+        },
+        "target_native": {
+          "final_text": "The author of *Mater et magistra* was Pope John XXIII, who died in Vatican City on 3 June 1963. The position of Governor of Vatican City was held by Marchese Camillo Serafini until his death in **1952**, after which no successor was appointed. Thus, the end date for the position is **1952**. \n\n**Answer:** 1952.",
+          "f1": 0.0392156862745098,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 558,
+          "normalized_answer_tokens": 50
+        },
+        "target_native_no_context": {
+          "final_text": "The author of *Mater et Magistra* was Pope John XXIII, who died in Rome on June 3, 1958. The Mayor (Governor) of Rome at that time was Ugo La Malfa, whose term ended on July 15, 1962. \n\n**Answer:** July 15, 1962.",
+          "f1": 0.0,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 1017,
+          "normalized_answer_tokens": 39
+        }
+      },
+      "native_32b_minus_native_8b_f1_points": -96.07843137254902,
+      "mapped_minus_native_8b_f1_points": null,
+      "native_32b_with_passages_minus_no_passages_f1_points": 3.9215686274509802
+    },
+    {
+      "id": "3hop1__354480_834494_33939",
+      "hop_count": 3,
+      "question": "What was the population of the city that is found in the same county as Eric Marcus Municipal Airport in 1900?",
+      "references": [
+        "7,531"
+      ],
+      "source_f1": 1.0,
+      "target_f1": 0.05714285714285715,
+      "mapped_f1": null,
+      "no_context_f1": 0.0,
+      "answers": {
+        "source_native": {
+          "final_text": "7,531",
+          "f1": 1.0,
+          "em": 1.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 562,
+          "normalized_answer_tokens": 1
+        },
+        "target_native": {
+          "final_text": "The city in question is Tucson, Arizona, as Eric Marcus Municipal Airport is located in Pima County, and Tucson is the major city in that county. According to Passage 9, Tucson's population in 1900 was **7,531**.",
+          "f1": 0.05714285714285715,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 694,
+          "normalized_answer_tokens": 34
+        },
+        "target_native_no_context": {
+          "final_text": "The population of Victoria, Texas, which is in the same county as Eric Marcus Municipal Airport, was **5,000** in 1900 according to the 1900 U.S. Census.",
+          "f1": 0.0,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 865,
+          "normalized_answer_tokens": 23
+        }
+      },
+      "native_32b_minus_native_8b_f1_points": -94.28571428571428,
+      "mapped_minus_native_8b_f1_points": null,
+      "native_32b_with_passages_minus_no_passages_f1_points": 5.714285714285714
+    },
+    {
+      "id": "3hop1__354480_834494_34088",
+      "hop_count": 3,
+      "question": "Where do they hold NASCAR races in the city that is in the same county as the Eric Marcus Municipal Airport?",
+      "references": [
+        "Tucson Raceway Park",
+        "Tucson, Arizona",
+        "Tucson"
+      ],
+      "source_f1": 1.0,
+      "target_f1": 1.0,
+      "mapped_f1": null,
+      "no_context_f1": 0.0,
+      "answers": {
+        "source_native": {
+          "final_text": "Tucson Raceway Park",
+          "f1": 1.0,
+          "em": 1.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 248,
+          "normalized_answer_tokens": 3
+        },
+        "target_native": {
+          "final_text": "Tucson Raceway Park",
+          "f1": 1.0,
+          "em": 1.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 227,
+          "normalized_answer_tokens": 3
+        },
+        "target_native_no_context": {
+          "final_text": "The city in the same county as Eric Marcus Municipal Airport is San Antonio, Texas. NASCAR races are not held in San Antonio.",
+          "f1": 0.0,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 1410,
+          "normalized_answer_tokens": 21
+        }
+      },
+      "native_32b_minus_native_8b_f1_points": 0.0,
+      "mapped_minus_native_8b_f1_points": null,
+      "native_32b_with_passages_minus_no_passages_f1_points": 100.0
+    },
+    {
+      "id": "3hop1__46571_87694_64412",
+      "hop_count": 3,
+      "question": "When did the city that contains the basilica named after the saint who is holding a knife in the last supper become a country?",
+      "references": [
+        "11 February 1929"
+      ],
+      "source_f1": 0.5,
+      "target_f1": 0.1,
+      "mapped_f1": null,
+      "no_context_f1": 0.06896551724137931,
+      "answers": {
+        "source_native": {
+          "final_text": "1929",
+          "f1": 0.5,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 740,
+          "normalized_answer_tokens": 1
+        },
+        "target_native": {
+          "final_text": "The city in question is Vatican City, which became an independent country in 1929 under the Lateran Treaty. \n\n**Answer:** 1929.",
+          "f1": 0.1,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 470,
+          "normalized_answer_tokens": 17
+        },
+        "target_native_no_context": {
+          "final_text": "The city containing St. Peter's Basilica (named after Saint Peter, depicted with a knife in the Last Supper) is Vatican City, which became a sovereign state in **1929**. \n\n**Answer:** 1929.",
+          "f1": 0.06896551724137931,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 1186,
+          "normalized_answer_tokens": 26
+        }
+      },
+      "native_32b_minus_native_8b_f1_points": -40.0,
+      "mapped_minus_native_8b_f1_points": null,
+      "native_32b_with_passages_minus_no_passages_f1_points": 3.1034482758620694
+    },
+    {
+      "id": "3hop1__498954_160713_77246",
+      "hop_count": 3,
+      "question": "What is the meaning of the word also known as the majority religion in the area of British India that became India when the country where Mandeer is located was created in arabic dictionary?",
+      "references": [
+        "the country of India",
+        "IND",
+        "IN",
+        "India",
+        "in",
+        "Republic of India"
+      ],
+      "source_f1": 0.0,
+      "target_f1": 0.054054054054054064,
+      "mapped_f1": null,
+      "no_context_f1": 0.23529411764705882,
+      "answers": {
+        "source_native": {
+          "final_text": "\u0627\u0644\u0647\u0646\u062f\u0648",
+          "f1": 0.0,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 1690,
+          "normalized_answer_tokens": 1
+        },
+        "target_native": {
+          "final_text": "The word is \"Hindu,\" derived from the Arabic term \"Sindhu,\" meaning \"a large body of water,\" specifically referring to the Indus River. The majority religion in the area of British India that became India (where Mandeer, now in Pakistan, was located) is Hinduism. In Arabic, \"Hindu\" denotes someone from the Indus region, and the religion is associated with the land of the Indus. \n\n**Final Answer:** The word refers to \"a large body of water\" (Indus River) in Arabic, and the majority religion is Hinduism.",
+          "f1": 0.054054054054054064,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 772,
+          "normalized_answer_tokens": 71
+        },
+        "target_native_no_context": {
+          "final_text": "The word is \"\u0627\u0644\u0647\u0646\u062f\u0648\u0633\u064a\uc998\" (al-Handusiyam), meaning the religion of Hinduism, which is the majority faith in India.",
+          "f1": 0.23529411764705882,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 528,
+          "normalized_answer_tokens": 14
+        }
+      },
+      "native_32b_minus_native_8b_f1_points": 5.405405405405406,
+      "mapped_minus_native_8b_f1_points": null,
+      "native_32b_with_passages_minus_no_passages_f1_points": -18.124006359300477
+    },
+    {
+      "id": "3hop1__539312_744503_34754",
+      "hop_count": 3,
+      "question": "What does the U.S. believe caused the country where the birthplace of Yaovabha Bongsanid is located, to help Japan?",
+      "references": [
+        "blackmail",
+        "Blackmail"
+      ],
+      "source_f1": 0.0909090909090909,
+      "target_f1": 0.05405405405405406,
+      "mapped_f1": null,
+      "no_context_f1": 0.0,
+      "answers": {
+        "source_native": {
+          "final_text": "The U.S. believes Thailand was forced into actions by Japanese blackmail and occupation, leading it to help Japan during World War II.",
+          "f1": 0.0909090909090909,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 364,
+          "normalized_answer_tokens": 21
+        },
+        "target_native": {
+          "final_text": "The U.S. believes that Thailand (the birthplace of Yaovabha Bongsanid) was forced to assist Japan due to **Japanese blackmail**, as stated in the U.S. policy treating Thailand as a country coerced into actions under Japanese occupation during World War II.",
+          "f1": 0.05405405405405406,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 314,
+          "normalized_answer_tokens": 36
+        },
+        "target_native_no_context": {
+          "final_text": "The U.S. believed that Thailand (Yaovabha Bongsanid's birthplace) aided Japan during World War II to avoid post-war penalties and maintain regional influence, viewing Thailand's collaboration as a strategic move to secure favorable post-war terms and geopolitical leverage.",
+          "f1": 0.0,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 376,
+          "normalized_answer_tokens": 35
+        }
+      },
+      "native_32b_minus_native_8b_f1_points": -3.6855036855036842,
+      "mapped_minus_native_8b_f1_points": null,
+      "native_32b_with_passages_minus_no_passages_f1_points": 5.405405405405405
+    },
+    {
+      "id": "3hop1__573244_339990_15538",
+      "hop_count": 3,
+      "question": "When did the state where Kashinka Hollow is located in reinstate the death penalty?",
+      "references": [
+        "1984"
+      ],
+      "source_f1": 0.0,
+      "target_f1": 0.0,
+      "mapped_f1": null,
+      "no_context_f1": 0.0,
+      "answers": {
+        "source_native": {
+          "final_text": "The information about the reinstatement of the death penalty in Pennsylvania is not present in the provided passages.",
+          "f1": 0.0,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 435,
+          "normalized_answer_tokens": 14
+        },
+        "target_native": {
+          "final_text": "The provided passages do not contain information about the reinstatement of the death penalty in Pennsylvania, where Kashinka Hollow is located.",
+          "f1": 0.0,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 351,
+          "normalized_answer_tokens": 18
+        },
+        "target_native_no_context": {
+          "final_text": "Alaska, the state where Kashinka Hollow is located, reinstated the death penalty in 1976 and again in 1997.",
+          "f1": 0.0,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 2299,
+          "normalized_answer_tokens": 16
+        }
+      },
+      "native_32b_minus_native_8b_f1_points": 0.0,
+      "mapped_minus_native_8b_f1_points": null,
+      "native_32b_with_passages_minus_no_passages_f1_points": 0.0
+    },
+    {
+      "id": "3hop1__593597_40769_64047",
+      "hop_count": 3,
+      "question": "When did the luxury division of the manufacturer of Scion Fuse change the body style of the RX 350?",
+      "references": [
+        "Sales began worldwide in April 2012"
+      ],
+      "source_f1": 0.2857142857142857,
+      "target_f1": 0.13333333333333333,
+      "mapped_f1": null,
+      "no_context_f1": 0.08695652173913045,
+      "answers": {
+        "source_native": {
+          "final_text": "2012",
+          "f1": 0.2857142857142857,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 943,
+          "normalized_answer_tokens": 1
+        },
+        "target_native": {
+          "final_text": "The luxury division (Lexus) of Toyota, manufacturer of the Scion Fuse, changed the body style of the RX 350 in **2012** (unveiled at the March 2012 Geneva Motor Show).",
+          "f1": 0.13333333333333333,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 511,
+          "normalized_answer_tokens": 24
+        },
+        "target_native_no_context": {
+          "final_text": "The luxury division (Lexus) of Toyota (manufacturer of Scion) introduced a new body style for the RX 350 in **2010**.",
+          "f1": 0.08695652173913045,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 813,
+          "normalized_answer_tokens": 17
+        }
+      },
+      "native_32b_minus_native_8b_f1_points": -15.238095238095237,
+      "mapped_minus_native_8b_f1_points": null,
+      "native_32b_with_passages_minus_no_passages_f1_points": 4.637681159420288
+    },
+    {
+      "id": "3hop1__603558_87694_124169",
+      "hop_count": 3,
+      "question": "When was the end of the governorship where the head of Catholicism is, along with the basilica named after the saint who San Pietro in Ciel d'Oro is named for?",
+      "references": [
+        "1952"
+      ],
+      "source_f1": 1.0,
+      "target_f1": 0.05,
+      "mapped_f1": null,
+      "no_context_f1": 0.0,
+      "answers": {
+        "source_native": {
+          "final_text": "1952",
+          "f1": 1.0,
+          "em": 1.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 633,
+          "normalized_answer_tokens": 1
+        },
+        "target_native": {
+          "final_text": "The end of the governorship of Vatican City, where the head of Catholicism resides, and associated with St. Peter's Basilica (named after Saint Peter, the namesake of San Pietro in Ciel d'Oro), was in **1952** with the death of Marchese Camillo Serafini, the last governor.",
+          "f1": 0.05,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 615,
+          "normalized_answer_tokens": 39
+        },
+        "target_native_no_context": {
+          "final_text": "The current papacy of Pope Francis, as the head of Catholicism, is ongoing and does not have a predetermined end date. The basilica San Pietro in Ciel d'Oro in Pavia, Italy, is dedicated to St. Peter, but its historical governance is separate from the papacy. If referring to the papacy associated with St. Peter's Basilica in Vatican City, the current term remains active.",
+          "f1": 0.0,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 2247,
+          "normalized_answer_tokens": 56
+        }
+      },
+      "native_32b_minus_native_8b_f1_points": -95.0,
+      "mapped_minus_native_8b_f1_points": null,
+      "native_32b_with_passages_minus_no_passages_f1_points": 5.0
+    },
+    {
+      "id": "3hop1__671542_651917_47686",
+      "hop_count": 3,
+      "question": "Where do greyhound buses leave from in the city where the performer of Darlings was born?",
+      "references": [
+        "Toronto Coach Terminal"
+      ],
+      "source_f1": 1.0,
+      "target_f1": 0.24000000000000002,
+      "mapped_f1": null,
+      "no_context_f1": 0.08695652173913045,
+      "answers": {
+        "source_native": {
+          "final_text": "Toronto Coach Terminal",
+          "f1": 1.0,
+          "em": 1.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 263,
+          "normalized_answer_tokens": 3
+        },
+        "target_native": {
+          "final_text": "The Greyhound buses in Toronto, where Kevin Drew (performer of *Darlings*) was born, leave from the **Toronto Coach Terminal** located at 610 Bay Street.",
+          "f1": 0.24000000000000002,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 828,
+          "normalized_answer_tokens": 22
+        },
+        "target_native_no_context": {
+          "final_text": "The Greyhound buses in New York City, where Julian Casablancas (performer of \"Darlings\") was born, leave from the **Port Authority Bus Terminal**.",
+          "f1": 0.08695652173913045,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 359,
+          "normalized_answer_tokens": 20
+        }
+      },
+      "native_32b_minus_native_8b_f1_points": -76.0,
+      "mapped_minus_native_8b_f1_points": null,
+      "native_32b_with_passages_minus_no_passages_f1_points": 15.304347826086955
+    },
+    {
+      "id": "3hop1__76377_40769_64047",
+      "hop_count": 3,
+      "question": "When did the luxury division of the top selling car brand change the body style of the rx 350?",
+      "references": [
+        "Sales began worldwide in April 2012"
+      ],
+      "source_f1": 0.2857142857142857,
+      "target_f1": 0.28571428571428575,
+      "mapped_f1": null,
+      "no_context_f1": 0.09523809523809522,
+      "answers": {
+        "source_native": {
+          "final_text": "2012",
+          "f1": 0.2857142857142857,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 308,
+          "normalized_answer_tokens": 1
+        },
+        "target_native": {
+          "final_text": "The luxury division (Lexus) of Toyota changed the body style of the RX 350 in **2012**, with the facelift unveiled at the March 2012 Geneva Motor Show and sales beginning worldwide in April 2012.",
+          "f1": 0.28571428571428575,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 363,
+          "normalized_answer_tokens": 29
+        },
+        "target_native_no_context": {
+          "final_text": "The luxury division of the top-selling car brand (Lexus) changed the body style of the RX 350 in **2016**.",
+          "f1": 0.09523809523809522,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 353,
+          "normalized_answer_tokens": 15
+        }
+      },
+      "native_32b_minus_native_8b_f1_points": 5.551115123125783e-15,
+      "mapped_minus_native_8b_f1_points": null,
+      "native_32b_with_passages_minus_no_passages_f1_points": 19.04761904761905
+    },
+    {
+      "id": "3hop1__768500_730460_70315",
+      "hop_count": 3,
+      "question": "Where did Katrina hit the hardest in the Toussaint performer's birthplace?",
+      "references": [
+        "the city of New Orleans",
+        "New Orleans"
+      ],
+      "source_f1": 1.0,
+      "target_f1": 0.08163265306122448,
+      "mapped_f1": null,
+      "no_context_f1": 0.0,
+      "answers": {
+        "source_native": {
+          "final_text": "New Orleans",
+          "f1": 1.0,
+          "em": 1.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 1163,
+          "normalized_answer_tokens": 2
+        },
+        "target_native": {
+          "final_text": "The Toussaint performer mentioned is Allen Toussaint, associated with New Orleans. Hurricane Katrina hit hardest in New Orleans, particularly areas with levee breaches like the 17th Street Canal, London Avenue, and Industrial Canal, causing severe flooding. \n\n**Answer:** New Orleans, especially areas with levee breaches such as the 17th Street Canal.",
+          "f1": 0.08163265306122448,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 1444,
+          "normalized_answer_tokens": 47
+        },
+        "target_native_no_context": {
+          "final_text": "The Lower Ninth Ward",
+          "f1": 0.0,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 250,
+          "normalized_answer_tokens": 3
+        }
+      },
+      "native_32b_minus_native_8b_f1_points": -91.83673469387756,
+      "mapped_minus_native_8b_f1_points": null,
+      "native_32b_with_passages_minus_no_passages_f1_points": 8.16326530612245
+    },
+    {
+      "id": "3hop1__847420_720378_15538",
+      "hop_count": 3,
+      "question": "When did the state, that contains the county where Elmo is found, reinstate the death penalty?",
+      "references": [
+        "1984"
+      ],
+      "source_f1": 0.03278688524590164,
+      "target_f1": 0.0,
+      "mapped_f1": null,
+      "no_context_f1": 0.0,
+      "answers": {
+        "source_native": {
+          "final_text": "The state containing Elmo (Montana) is not mentioned in the provided passages regarding the death penalty. However, the only relevant information about reinstatement is from Passage 10, which mentions Oregon reinstating the death penalty in **1984**. Since the question refers to Montana, and no data on its death penalty history is provided, the answer cannot be determined from the given text. \n\n**Final Answer:** Not mentioned in the provided passages.",
+          "f1": 0.03278688524590164,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 3044,
+          "normalized_answer_tokens": 60
+        },
+        "target_native": {
+          "final_text": "The state containing Elmo, Montana, reinstated the death penalty in 1993. However, this information is not explicitly mentioned in the provided passages. Based strictly on the given data, the answer cannot be determined. \n\n**Note:** The provided passages do not include specific information about Montana's reinstatement of the death penalty. The correct real-world answer is 1993, but this falls outside the scope of the given text.",
+          "f1": 0.0,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 1481,
+          "normalized_answer_tokens": 55
+        },
+        "target_native_no_context": {
+          "final_text": "1973",
+          "f1": 0.0,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 1028,
+          "normalized_answer_tokens": 1
+        }
+      },
+      "native_32b_minus_native_8b_f1_points": -3.278688524590164,
+      "mapped_minus_native_8b_f1_points": null,
+      "native_32b_with_passages_minus_no_passages_f1_points": 0.0
+    },
+    {
+      "id": "3hop1__857_846_7849",
+      "hop_count": 3,
+      "question": "What other types of theater performance are seen in the city where the Yongle emperor greeted the person to whom the edict was addressed?",
+      "references": [
+        "Suzhou pingtan, spoken theatre and puppet theatre",
+        "Suzhou"
+      ],
+      "source_f1": 0.6666666666666666,
+      "target_f1": 0.25,
+      "mapped_f1": null,
+      "no_context_f1": 0.06666666666666667,
+      "answers": {
+        "source_native": {
+          "final_text": "Yang, Yue (Shaoxing), Xi, Jing opera varieties, Suzhou pingtan, spoken theatre, and puppet theatre.",
+          "f1": 0.6666666666666666,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 688,
+          "normalized_answer_tokens": 14
+        },
+        "target_native": {
+          "final_text": "The city in question is Nanjing, where the Yongle Emperor greeted Deshin Shekpa. According to Passage 10, Nanjing features professional opera troupes for **Yang, Yue (Shaoxing), Xi, and Jing** (Chinese opera varieties), as well as **Suzhou pingtan, spoken theatre, and puppet theatre**. Additionally, **Kunqu** (Kun Opera) is highlighted as a traditional form.",
+          "f1": 0.25,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 576,
+          "normalized_answer_tokens": 49
+        },
+        "target_native_no_context": {
+          "final_text": "The city in question is Beijing. During the Yongle Emperor's era, traditional theater performances included **Kunqu opera** and **shadow puppetry**, alongside folk and court entertainments.",
+          "f1": 0.06666666666666667,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 1146,
+          "normalized_answer_tokens": 23
+        }
+      },
+      "native_32b_minus_native_8b_f1_points": -41.666666666666664,
+      "mapped_minus_native_8b_f1_points": null,
+      "native_32b_with_passages_minus_no_passages_f1_points": 18.333333333333336
+    },
+    {
+      "id": "3hop2__304722_203717_63959",
+      "hop_count": 3,
+      "question": "When was the last time the sports team Alan O'Neil was a member of beat the winner of the 1894-95 FA cup?",
+      "references": [
+        "1 December 2010"
+      ],
+      "source_f1": 0.0,
+      "target_f1": 0.0,
+      "mapped_f1": null,
+      "no_context_f1": 0.0,
+      "answers": {
+        "source_native": {
+          "final_text": "The information provided does not specify any matches where Birmingham City (Alan O'Neill's team) defeated the 1894\u201395 FA Cup winner (West Bromwich Albion). Therefore, the answer cannot be determined from the given passages. \n\n**Final Answer:**  \nThe information is not available in the provided passages.",
+          "f1": 0.0,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 2493,
+          "normalized_answer_tokens": 38
+        },
+        "target_native": {
+          "final_text": "The last time Alan O'Neill's team, Birmingham City, beat the winner of the 1894\u201395 FA Cup (Notts County) is **not mentioned** in the provided passages. No match between Birmingham City and Notts County is referenced in the given texts.",
+          "f1": 0.0,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 3737,
+          "normalized_answer_tokens": 34
+        },
+        "target_native_no_context": {
+          "final_text": "August 10, 2021.",
+          "f1": 0.0,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 990,
+          "normalized_answer_tokens": 3
+        }
+      },
+      "native_32b_minus_native_8b_f1_points": 0.0,
+      "mapped_minus_native_8b_f1_points": null,
+      "native_32b_with_passages_minus_no_passages_f1_points": 0.0
+    },
+    {
+      "id": "3hop2__368986_89048_66294",
+      "hop_count": 3,
+      "question": "Who played who sang is she really going out with him in the performer of Anthology movie?",
+      "references": [
+        "Lawrence Hilton - Jacobs"
+      ],
+      "source_f1": 0.0,
+      "target_f1": 0.0,
+      "mapped_f1": null,
+      "no_context_f1": 0.0,
+      "answers": {
+        "source_native": {
+          "final_text": "Joe Jackson",
+          "f1": 0.0,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 642,
+          "normalized_answer_tokens": 2
+        },
+        "target_native": {
+          "final_text": "The song \"Is She Really Going Out with Him?\" was originally performed by Joe Jackson, as stated in Passage 14. There is no mention of an \"Anthology movie\" in the provided passages, but the song was released as the first single by Joe Jackson in 1978. \n\n**Answer:** Joe Jackson sang \"Is She Really Going Out with Him?\"",
+          "f1": 0.0,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 847,
+          "normalized_answer_tokens": 52
+        },
+        "target_native_no_context": {
+          "final_text": "The 2011 movie *Anthology* does not feature the song \"Is She Really Going Out with Him?\" in its soundtrack. Therefore, no actor in the film is associated with performing this song. The question may involve a mix-up in movie titles or details.",
+          "f1": 0.0,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 1075,
+          "normalized_answer_tokens": 37
+        }
+      },
+      "native_32b_minus_native_8b_f1_points": 0.0,
+      "mapped_minus_native_8b_f1_points": null,
+      "native_32b_with_passages_minus_no_passages_f1_points": 0.0
+    },
+    {
+      "id": "3hop2__57238_1926_54362",
+      "hop_count": 3,
+      "question": "Who burned down the city where Keeping Up with the Joneses is set, during the war marking the first time that the number of black people living in NYC declined?",
+      "references": [
+        "Confederate Gen. John Bell Hood"
+      ],
+      "source_f1": 0.0,
+      "target_f1": 0.13333333333333333,
+      "mapped_f1": null,
+      "no_context_f1": 0.0,
+      "answers": {
+        "source_native": {
+          "final_text": "The Union Army, during the American Civil War, burned Atlanta, which is the city where *Keeping Up with the Joneses* is set. This war also marked the first time the number of Black people in NYC declined. \n\n**Answer:** The Union Army.",
+          "f1": 0.0,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 1761,
+          "normalized_answer_tokens": 34
+        },
+        "target_native": {
+          "final_text": "John Bell Hood burned down Atlanta during the American Civil War. The decline in New York City's black population referenced in the question occurred between 2000 and 2010 (per Passage 14), but the war context points to the Civil War, during which Atlanta was targeted.",
+          "f1": 0.13333333333333333,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 475,
+          "normalized_answer_tokens": 40
+        },
+        "target_native_no_context": {
+          "final_text": "The British burned parts of New York City during the American Revolutionary War, contributing to a decline in its Black population as many Black individuals fled or were evacuated with the British after the war. \n\n**Answer:** The British.",
+          "f1": 0.0,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 525,
+          "normalized_answer_tokens": 32
+        }
+      },
+      "native_32b_minus_native_8b_f1_points": 13.333333333333334,
+      "mapped_minus_native_8b_f1_points": null,
+      "native_32b_with_passages_minus_no_passages_f1_points": 13.333333333333334
+    },
+    {
+      "id": "3hop2__792915_467331_162182",
+      "hop_count": 3,
+      "question": "In what region of the country containing the C\u00e1i River is the city that has the Zone 5 Military Museum located?",
+      "references": [
+        "South Central Coast"
+      ],
+      "source_f1": 1.0,
+      "target_f1": 0.23076923076923078,
+      "mapped_f1": null,
+      "no_context_f1": 0.0,
+      "answers": {
+        "source_native": {
+          "final_text": "South Central Coast",
+          "f1": 1.0,
+          "em": 1.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 590,
+          "normalized_answer_tokens": 3
+        },
+        "target_native": {
+          "final_text": "The city with the Zone 5 Military Museum, Da Nang, is located in the **South Central Coast** region of Vietnam, the same country that contains the C\u00e1i River.",
+          "f1": 0.23076923076923078,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 264,
+          "normalized_answer_tokens": 23
+        },
+        "target_native_no_context": {
+          "final_text": "The city with the Zone 5 Military Museum is located in the **Southern region** of Vietnam, which includes the C\u00e1i River area.",
+          "f1": 0.0,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 624,
+          "normalized_answer_tokens": 18
+        }
+      },
+      "native_32b_minus_native_8b_f1_points": -76.92307692307692,
+      "mapped_minus_native_8b_f1_points": null,
+      "native_32b_with_passages_minus_no_passages_f1_points": 23.076923076923077
+    },
+    {
+      "id": "4hop1__105002_17130_70784_61381",
+      "hop_count": 4,
+      "question": "When was the region immediately north of the area where the country that released Atalia is located and the Persian Gulf established?",
+      "references": [
+        "1932"
+      ],
+      "source_f1": 0.0,
+      "target_f1": 0.05128205128205127,
+      "mapped_f1": null,
+      "no_context_f1": 0.0,
+      "answers": {
+        "source_native": {
+          "final_text": "",
+          "f1": 0.0,
+          "em": 0.0,
+          "eos": false,
+          "truncated": true,
+          "parse_failure": "missing_closing_think",
+          "generated_tokens": 4096,
+          "normalized_answer_tokens": 0
+        },
+        "target_native": {
+          "final_text": "The Kingdom of Saudi Arabia, located in the Persian Gulf region, was established in 1932. While the region north of Israel is geographically distinct, the question's phrasing likely refers to the founding of Saudi Arabia, given its connection to the Persian Gulf. \n\n**Answer:** 1932",
+          "f1": 0.05128205128205127,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 2823,
+          "normalized_answer_tokens": 38
+        },
+        "target_native_no_context": {
+          "final_text": "The region immediately north of Iran (the country associated with \"Atalia\") and the Persian Gulf refers to the Caspian region. The modern Republic of Azerbaijan, a key state in this area, was established in 1918.",
+          "f1": 0.0,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 1689,
+          "normalized_answer_tokens": 29
+        }
+      },
+      "native_32b_minus_native_8b_f1_points": 5.128205128205128,
+      "mapped_minus_native_8b_f1_points": null,
+      "native_32b_with_passages_minus_no_passages_f1_points": 5.128205128205128
+    },
+    {
+      "id": "4hop1__105773_457883_650651_7262",
+      "hop_count": 4,
+      "question": "Country A has an embassy from the country that produces the show Krystala. Who was a prominent figure in the radio division of the network that created a version of the Biggest Loser for country A?",
+      "references": [
+        "Walter Sabo"
+      ],
+      "source_f1": 0.0,
+      "target_f1": 0.0,
+      "mapped_f1": null,
+      "no_context_f1": 0.0,
+      "answers": {
+        "source_native": {
+          "final_text": "Dan Daniel",
+          "f1": 0.0,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 2634,
+          "normalized_answer_tokens": 2
+        },
+        "target_native": {
+          "final_text": "Dan Daniel",
+          "f1": 0.0,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 3328,
+          "normalized_answer_tokens": 2
+        },
+        "target_native_no_context": {
+          "final_text": "Anthony Anderson",
+          "f1": 0.0,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 1788,
+          "normalized_answer_tokens": 2
+        }
+      },
+      "native_32b_minus_native_8b_f1_points": 0.0,
+      "mapped_minus_native_8b_f1_points": null,
+      "native_32b_with_passages_minus_no_passages_f1_points": 0.0
+    },
+    {
+      "id": "4hop1__130508_32392_823060_610794",
+      "hop_count": 4,
+      "question": "In which county is the city sharing a border with the capitol of the state where Borough House Plantation is located?",
+      "references": [
+        "Richland County",
+        "Richland County, South Carolina"
+      ],
+      "source_f1": 0.5,
+      "target_f1": 0.18604651162790695,
+      "mapped_f1": null,
+      "no_context_f1": 0.4,
+      "answers": {
+        "source_native": {
+          "final_text": "Sumter County",
+          "f1": 0.5,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 2604,
+          "normalized_answer_tokens": 2
+        },
+        "target_native": {
+          "final_text": "The Borough House Plantation is in South Carolina (Passage 10). The capital of South Carolina is Columbia (Passage 16). Forest Acres, South Carolina (Passage 5), is part of the Columbia Metropolitan Statistical Area and is located in **Richland County**. \n\n**Answer:** Richland County.",
+          "f1": 0.18604651162790695,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 550,
+          "normalized_answer_tokens": 39
+        },
+        "target_native_no_context": {
+          "final_text": "St. Mary's County",
+          "f1": 0.4,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 2020,
+          "normalized_answer_tokens": 3
+        }
+      },
+      "native_32b_minus_native_8b_f1_points": -31.3953488372093,
+      "mapped_minus_native_8b_f1_points": null,
+      "native_32b_with_passages_minus_no_passages_f1_points": -21.39534883720931
+    },
+    {
+      "id": "4hop1__145087_32392_823060_610794",
+      "hop_count": 4,
+      "question": "What county is the city that shares a border with the state capital of the state where Velma Barfield was born located in?",
+      "references": [
+        "Richland County",
+        "Richland County, South Carolina"
+      ],
+      "source_f1": 1.0,
+      "target_f1": 1.0,
+      "mapped_f1": null,
+      "no_context_f1": 0.5,
+      "answers": {
+        "source_native": {
+          "final_text": "Richland County",
+          "f1": 1.0,
+          "em": 1.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 1152,
+          "normalized_answer_tokens": 2
+        },
+        "target_native": {
+          "final_text": "Richland County",
+          "f1": 1.0,
+          "em": 1.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 591,
+          "normalized_answer_tokens": 2
+        },
+        "target_native_no_context": {
+          "final_text": "Durham County",
+          "f1": 0.5,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 396,
+          "normalized_answer_tokens": 2
+        }
+      },
+      "native_32b_minus_native_8b_f1_points": 0.0,
+      "mapped_minus_native_8b_f1_points": null,
+      "native_32b_with_passages_minus_no_passages_f1_points": 50.0
+    },
+    {
+      "id": "4hop1__151650_5274_458768_33633",
+      "hop_count": 4,
+      "question": "What date did Gaspar reach the region which would be the headquarters of the record label of which the only larger label is the one that signed Desde El Principio?",
+      "references": [
+        "August 3, 1769"
+      ],
+      "source_f1": 1.0,
+      "target_f1": 1.0,
+      "mapped_f1": null,
+      "no_context_f1": 0.5,
+      "answers": {
+        "source_native": {
+          "final_text": "August 3, 1769",
+          "f1": 1.0,
+          "em": 1.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 1799,
+          "normalized_answer_tokens": 3
+        },
+        "target_native": {
+          "final_text": "August 3, 1769",
+          "f1": 1.0,
+          "em": 1.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 2107,
+          "normalized_answer_tokens": 3
+        },
+        "target_native_no_context": {
+          "final_text": "1769",
+          "f1": 0.5,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 1994,
+          "normalized_answer_tokens": 1
+        }
+      },
+      "native_32b_minus_native_8b_f1_points": 0.0,
+      "mapped_minus_native_8b_f1_points": null,
+      "native_32b_with_passages_minus_no_passages_f1_points": 50.0
+    },
+    {
+      "id": "4hop1__152146_5274_458768_33637",
+      "hop_count": 4,
+      "question": "How many ethnic minorities were looked at differently in the city where the headquarters of the only group larger than L\u00e5nga n\u00e4tter's record label is located?",
+      "references": [
+        "two"
+      ],
+      "source_f1": 0.0,
+      "target_f1": 0.0,
+      "mapped_f1": null,
+      "no_context_f1": 0.0,
+      "answers": {
+        "source_native": {
+          "final_text": "",
+          "f1": 0.0,
+          "em": 0.0,
+          "eos": false,
+          "truncated": true,
+          "parse_failure": "missing_closing_think",
+          "generated_tokens": 4096,
+          "normalized_answer_tokens": 0
+        },
+        "target_native": {
+          "final_text": "2",
+          "f1": 0.0,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 1120,
+          "normalized_answer_tokens": 1
+        },
+        "target_native_no_context": {
+          "final_text": "2",
+          "f1": 0.0,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 1033,
+          "normalized_answer_tokens": 1
+        }
+      },
+      "native_32b_minus_native_8b_f1_points": 0.0,
+      "mapped_minus_native_8b_f1_points": null,
+      "native_32b_with_passages_minus_no_passages_f1_points": 0.0
+    },
+    {
+      "id": "4hop1__161605_32392_823060_610794",
+      "hop_count": 4,
+      "question": "What county is the city that shares a border with the state capital of the state where Darlington County located in?",
+      "references": [
+        "Richland County",
+        "Richland County, South Carolina"
+      ],
+      "source_f1": 0.5,
+      "target_f1": 0.2424242424242424,
+      "mapped_f1": null,
+      "no_context_f1": 1.0,
+      "answers": {
+        "source_native": {
+          "final_text": "Darlington County",
+          "f1": 0.5,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 2405,
+          "normalized_answer_tokens": 2
+        },
+        "target_native": {
+          "final_text": "The state capital of South Carolina (where Darlington County is located) is Columbia. Columbia is in Richland County. Therefore, the county of the city sharing a border with the state capital is **Richland County**.",
+          "f1": 0.2424242424242424,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 1189,
+          "normalized_answer_tokens": 29
+        },
+        "target_native_no_context": {
+          "final_text": "Richland County",
+          "f1": 1.0,
+          "em": 1.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 600,
+          "normalized_answer_tokens": 2
+        }
+      },
+      "native_32b_minus_native_8b_f1_points": -25.757575757575758,
+      "mapped_minus_native_8b_f1_points": null,
+      "native_32b_with_passages_minus_no_passages_f1_points": -75.75757575757575
+    },
+    {
+      "id": "4hop1__161810_583746_457883_650651",
+      "hop_count": 4,
+      "question": "Country A has an embassy from the country that contains the bay where the city of General Santos is located. What network created country A's version of The Biggest Loser?",
+      "references": [
+        "NBC"
+      ],
+      "source_f1": 1.0,
+      "target_f1": 0.022727272727272724,
+      "mapped_f1": null,
+      "no_context_f1": 0.0,
+      "answers": {
+        "source_native": {
+          "final_text": "NBC",
+          "f1": 1.0,
+          "em": 1.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 755,
+          "normalized_answer_tokens": 1
+        },
+        "target_native": {
+          "final_text": "The city of General Santos is located in Sarangani Bay (Philippines). The Philippines has an embassy in Brunei (Passage 9), making **Brunei** Country A. Brunei\u2019s version of *The Biggest Loser* is titled *The Biggest Loser Brunei: Lose It All* (Passage 6). While the passage states this is the Bruneian version of the **NBC** series, it does not explicitly name the network that produced the Brunei version. However, since the question asks for the network that created the Brunei version and the only referenced network in the context of the show is **NBC** (as the original U.S. network), the answer is inferred to be **NBC**.\n\n**Answer:** NBC.",
+          "f1": 0.022727272727272724,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 2177,
+          "normalized_answer_tokens": 87
+        },
+        "target_native_no_context": {
+          "final_text": "GMA Network",
+          "f1": 0.0,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 1852,
+          "normalized_answer_tokens": 2
+        }
+      },
+      "native_32b_minus_native_8b_f1_points": -97.72727272727273,
+      "mapped_minus_native_8b_f1_points": null,
+      "native_32b_with_passages_minus_no_passages_f1_points": 2.2727272727272725
+    },
+    {
+      "id": "4hop1__364476_439408_131976_90181",
+      "hop_count": 4,
+      "question": "What is the deepest part of the ocean, near the state, where the county that holds the city of Winchester is found?",
+      "references": [
+        "Milwaukee Deep"
+      ],
+      "source_f1": 0.0,
+      "target_f1": 0.15384615384615385,
+      "mapped_f1": null,
+      "no_context_f1": 0.06666666666666667,
+      "answers": {
+        "source_native": {
+          "final_text": "The deepest part of the ocean near the state where Scott County, Illinois is located is the **Puerto Rico Trench**, which is the deepest point in the Atlantic Ocean. However, this is not geographically near Illinois. The correct answer based on the provided passages is **Puerto Rico Trench**. \n\n**Answer:** Puerto Rico Trench.",
+          "f1": 0.0,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 1967,
+          "normalized_answer_tokens": 44
+        },
+        "target_native": {
+          "final_text": "The deepest part of the ocean near Illinois (where Winchester is located) is the **Milwaukee Deep** in the **Puerto Rico Trench**, which is the deepest point in the Atlantic Ocean.",
+          "f1": 0.15384615384615385,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 549,
+          "normalized_answer_tokens": 24
+        },
+        "target_native_no_context": {
+          "final_text": "The deepest part of the ocean near Virginia, where Frederick County (home to Winchester) is located, is the **Puerto Rico Trench**, with its deepest point known as the Lopez de Bertodano Deep.",
+          "f1": 0.06666666666666667,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 502,
+          "normalized_answer_tokens": 28
+        }
+      },
+      "native_32b_minus_native_8b_f1_points": 15.384615384615385,
+      "mapped_minus_native_8b_f1_points": null,
+      "native_32b_with_passages_minus_no_passages_f1_points": 8.717948717948719
+    },
+    {
+      "id": "4hop1__443274_17130_70784_61381",
+      "hop_count": 4,
+      "question": "When was the region that lies to the north of the country where Sar-El is located and the Persian Gulf established?",
+      "references": [
+        "1932"
+      ],
+      "source_f1": 0.0909090909090909,
+      "target_f1": 0.0,
+      "mapped_f1": null,
+      "no_context_f1": 0.0,
+      "answers": {
+        "source_native": {
+          "final_text": "The region in question is the Arabian Peninsula, where the country of Saudi Arabia is located. Saudi Arabia was founded in 1932. \n\n**Answer:** 1932",
+          "f1": 0.0909090909090909,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 3333,
+          "normalized_answer_tokens": 21
+        },
+        "target_native": {
+          "final_text": "The region in question refers to the State of Israel, where Sar-El is located. The State of Israel was established in 1948. \n\n**Answer:** 1948.",
+          "f1": 0.0,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 1742,
+          "normalized_answer_tokens": 21
+        },
+        "target_native_no_context": {
+          "final_text": "The region in question is the Caspian Sea area, which became part of the Soviet Union in 1922. \n\n**Answer:** 1922.",
+          "f1": 0.0,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 2091,
+          "normalized_answer_tokens": 17
+        }
+      },
+      "native_32b_minus_native_8b_f1_points": -9.09090909090909,
+      "mapped_minus_native_8b_f1_points": null,
+      "native_32b_with_passages_minus_no_passages_f1_points": 0.0
+    },
+    {
+      "id": "4hop1__512794_508773_85832_745702",
+      "hop_count": 4,
+      "question": "What's the name of the son of the Italian navigator who sailed for the English to explore the eastern coast of the continent Armando Robles was born in?",
+      "references": [
+        "Sebastian Cabot"
+      ],
+      "source_f1": 1.0,
+      "target_f1": 1.0,
+      "mapped_f1": null,
+      "no_context_f1": 1.0,
+      "answers": {
+        "source_native": {
+          "final_text": "Sebastian Cabot",
+          "f1": 1.0,
+          "em": 1.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 468,
+          "normalized_answer_tokens": 2
+        },
+        "target_native": {
+          "final_text": "Sebastian Cabot",
+          "f1": 1.0,
+          "em": 1.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 291,
+          "normalized_answer_tokens": 2
+        },
+        "target_native_no_context": {
+          "final_text": "Sebastian Cabot",
+          "f1": 1.0,
+          "em": 1.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 652,
+          "normalized_answer_tokens": 2
+        }
+      },
+      "native_32b_minus_native_8b_f1_points": 0.0,
+      "mapped_minus_native_8b_f1_points": null,
+      "native_32b_with_passages_minus_no_passages_f1_points": 0.0
+    },
+    {
+      "id": "4hop1__58323_375563_161848_28750",
+      "hop_count": 4,
+      "question": "Where was Popper's academic appointment in the country near the country of citizenship of the person who wrote The Book Thief?",
+      "references": [
+        "Canterbury University College of the University of New Zealand"
+      ],
+      "source_f1": 0.4,
+      "target_f1": 0.888888888888889,
+      "mapped_f1": null,
+      "no_context_f1": 0.6666666666666666,
+      "answers": {
+        "source_native": {
+          "final_text": "New Zealand",
+          "f1": 0.4,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 1430,
+          "normalized_answer_tokens": 2
+        },
+        "target_native": {
+          "final_text": "Canterbury University College of the University of New Zealand in Christchurch.",
+          "f1": 0.888888888888889,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 1269,
+          "normalized_answer_tokens": 10
+        },
+        "target_native_no_context": {
+          "final_text": "University of New Zealand",
+          "f1": 0.6666666666666666,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 301,
+          "normalized_answer_tokens": 4
+        }
+      },
+      "native_32b_minus_native_8b_f1_points": 48.88888888888889,
+      "mapped_minus_native_8b_f1_points": null,
+      "native_32b_with_passages_minus_no_passages_f1_points": 22.222222222222232
+    },
+    {
+      "id": "4hop1__819901_32392_823060_610794",
+      "hop_count": 4,
+      "question": "In which county is the city sharing a border with the capitol of the state where Johnson Hagood died?",
+      "references": [
+        "Richland County",
+        "Richland County, South Carolina"
+      ],
+      "source_f1": 1.0,
+      "target_f1": 1.0,
+      "mapped_f1": null,
+      "no_context_f1": 0.5,
+      "answers": {
+        "source_native": {
+          "final_text": "Richland County",
+          "f1": 1.0,
+          "em": 1.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 1563,
+          "normalized_answer_tokens": 2
+        },
+        "target_native": {
+          "final_text": "Richland County",
+          "f1": 1.0,
+          "em": 1.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 923,
+          "normalized_answer_tokens": 2
+        },
+        "target_native_no_context": {
+          "final_text": "Lexington County",
+          "f1": 0.5,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 344,
+          "normalized_answer_tokens": 2
+        }
+      },
+      "native_32b_minus_native_8b_f1_points": 0.0,
+      "mapped_minus_native_8b_f1_points": null,
+      "native_32b_with_passages_minus_no_passages_f1_points": 50.0
+    },
+    {
+      "id": "4hop1__836115_49925_13759_736921",
+      "hop_count": 4,
+      "question": "Where is the district that the person who wanted to reform and address Vincentas Sladkevi\u010dius' religion preached a sermon on Marian devotion before his death located?",
+      "references": [
+        "Saxony-Anhalt"
+      ],
+      "source_f1": 0.0,
+      "target_f1": 0.03571428571428572,
+      "mapped_f1": null,
+      "no_context_f1": 0.0,
+      "answers": {
+        "source_native": {
+          "final_text": "Wittenberg",
+          "f1": 0.0,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 2356,
+          "normalized_answer_tokens": 1
+        },
+        "target_native": {
+          "final_text": "The district where Martin Luther preached a sermon on Marian devotion before his death is located in **Saxony-Anhalt, Germany**. Specifically, it is the **Wittenberg district** (Passage 4), where Luther, a key figure in the Reformation, addressed Marian themes in his later years (Passage 9). Vincentas Sladkevi\u010dius, as a Roman Catholic Cardinal, would have been part of the tradition Luther sought to reform.",
+          "f1": 0.03571428571428572,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 368,
+          "normalized_answer_tokens": 55
+        },
+        "target_native_no_context": {
+          "final_text": "The district is located in Vilnius, Lithuania.",
+          "f1": 0.0,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 401,
+          "normalized_answer_tokens": 6
+        }
+      },
+      "native_32b_minus_native_8b_f1_points": 3.571428571428572,
+      "mapped_minus_native_8b_f1_points": null,
+      "native_32b_with_passages_minus_no_passages_f1_points": 3.571428571428572
+    },
+    {
+      "id": "4hop2__161602_474028_88460_18966",
+      "hop_count": 4,
+      "question": "Who brought the language Hokkien to the country on the natural boundary between the country that hosted the tournament and the country where A Don is from?",
+      "references": [
+        "Han Chinese emigrants",
+        "Han",
+        "Han Chinese"
+      ],
+      "source_f1": 0.6,
+      "target_f1": 0.05555555555555555,
+      "mapped_f1": null,
+      "no_context_f1": 0.10526315789473684,
+      "answers": {
+        "source_native": {
+          "final_text": "The ethnic Han Chinese emigrants from southern Fujian.",
+          "f1": 0.6,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 3398,
+          "normalized_answer_tokens": 7
+        },
+        "target_native": {
+          "final_text": "The southern Fujian (Hoklo) people brought the Hokkien language to Myanmar, which is on the natural boundary between China (host of the 2014 Summer Youth Olympics) and Laos (where A Don is located). \n\n**Answer:** Southern Fujian (Hoklo) emigrants.",
+          "f1": 0.05555555555555555,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 4055,
+          "normalized_answer_tokens": 33
+        },
+        "target_native_no_context": {
+          "final_text": "The Chinese (Fujianese) immigrants brought Hokkien to the country on the natural boundary between the host nation and the origin of \"A Don.\"",
+          "f1": 0.10526315789473684,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 1300,
+          "normalized_answer_tokens": 17
+        }
+      },
+      "native_32b_minus_native_8b_f1_points": -54.44444444444444,
+      "mapped_minus_native_8b_f1_points": null,
+      "native_32b_with_passages_minus_no_passages_f1_points": -4.970760233918129
+    },
+    {
+      "id": "4hop2__71753_648517_70784_61381",
+      "hop_count": 4,
+      "question": "When was the region that lies to the north of the region Israel is located and where the Battle of Qurah and Umm al Maradim is took place established?",
+      "references": [
+        "1932"
+      ],
+      "source_f1": 0.06666666666666667,
+      "target_f1": 0.025641025641025647,
+      "mapped_f1": null,
+      "no_context_f1": 0.0,
+      "answers": {
+        "source_native": {
+          "final_text": "The region in question is the Kingdom of Saudi Arabia, where the Battle of Qurah and Umm al Maradim occurred near Kuwait. The Kingdom of Saudi Arabia was established in 1932. \n\n**Answer:** 1932",
+          "f1": 0.06666666666666667,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 2796,
+          "normalized_answer_tokens": 29
+        },
+        "target_native": {
+          "final_text": "The region in question is the Kingdom of Saudi Arabia, which was established in 1932. While the Battle of Qurah and Umm al Maradim occurred in Kuwait (not north of Israel), the provided passages do not specify Kuwait's establishment date. Saudi Arabia, however, is mentioned in Passage 16 as being founded in 1932 by Ibn Saud. Given the lack of relevant data on Kuwait's establishment and the proximity of Saudi Arabia to the Persian Gulf battles, the answer inferred from the passages is **1932**. \n\n**Answer:** 1932.",
+          "f1": 0.025641025641025647,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 2590,
+          "normalized_answer_tokens": 77
+        },
+        "target_native_no_context": {
+          "final_text": "The region north of Israel where the Battle of Qurah and Umm al Maradim took place is modern-day Syria. The establishment of the Umayyad Caliphate in this region, following the Muslim conquest of Syria in the 7th century, occurred in 661 CE when Damascus became the capital.",
+          "f1": 0.0,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 1869,
+          "normalized_answer_tokens": 40
+        }
+      },
+      "native_32b_minus_native_8b_f1_points": -4.102564102564102,
+      "mapped_minus_native_8b_f1_points": null,
+      "native_32b_with_passages_minus_no_passages_f1_points": 2.5641025641025648
+    },
+    {
+      "id": "4hop2__9988_685934_70784_61381",
+      "hop_count": 4,
+      "question": "When was the country established that lies north of the region that prevailed with the disgrace of the \"Near East\" and the body of water containing The World islands?",
+      "references": [
+        "1932"
+      ],
+      "source_f1": 0.0,
+      "target_f1": 0.0,
+      "mapped_f1": null,
+      "no_context_f1": 0.0,
+      "answers": {
+        "source_native": {
+          "final_text": "The country in question is Turkey, which lies north of the Middle East region (replacing \"Near East\"). The body of water containing The World Islands is the Persian Gulf. Turkey was established in 1923. \n\n**Answer:** 1923",
+          "f1": 0.0,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 2557,
+          "normalized_answer_tokens": 31
+        },
+        "target_native": {
+          "final_text": "The country in question is Iran, which lies north of both the Middle East (the region that replaced the \"Near East\") and the Persian Gulf (home to The World islands). The modern Iranian state, under the Pahlavi dynasty, was established in 1925. \n\n**Answer:** 1925.",
+          "f1": 0.0,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 2918,
+          "normalized_answer_tokens": 36
+        },
+        "target_native_no_context": {
+          "final_text": "The country is Iran, established in 1935 (as the modern state of Iran, previously known as Persia).",
+          "f1": 0.0,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 892,
+          "normalized_answer_tokens": 15
+        }
+      },
+      "native_32b_minus_native_8b_f1_points": 0.0,
+      "mapped_minus_native_8b_f1_points": null,
+      "native_32b_with_passages_minus_no_passages_f1_points": 0.0
+    },
+    {
+      "id": "4hop3__312119_132409_146285_35031",
+      "hop_count": 4,
+      "question": "Among the top five largest urban areas in the state where Getting Away with Murder's performer was formed, where does city in which Alexander Golitzen died rank?",
+      "references": [
+        "third-largest"
+      ],
+      "source_f1": 0.0,
+      "target_f1": 0.0392156862745098,
+      "mapped_f1": null,
+      "no_context_f1": 0.0,
+      "answers": {
+        "source_native": {
+          "final_text": "Third.",
+          "f1": 0.0,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 915,
+          "normalized_answer_tokens": 1
+        },
+        "target_native": {
+          "final_text": "The band Papa Roach, whose song \"Getting Away with Murder\" is referenced, was formed in California. Alexander Golitzen died in San Diego. According to Passage 13, San Diego's urban area is the **third-largest** in California. Thus, the city where Alexander Golitzen died (San Diego) ranks **3rd** among California's top urban areas. \n\n**Answer:** 3rd.",
+          "f1": 0.0392156862745098,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 2198,
+          "normalized_answer_tokens": 50
+        },
+        "target_native_no_context": {
+          "final_text": "The performer of \"Getting Away with Murder\" (Shakin' Stevens) was formed in Wales. Alexander Golitzen died in Los Angeles, California, which is not in Wales. The city where he died does not rank among the top five largest urban areas in Wales. \n\n**Final Answer:** The city is not ranked among the top five.",
+          "f1": 0.0,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 2091,
+          "normalized_answer_tokens": 48
+        }
+      },
+      "native_32b_minus_native_8b_f1_points": 3.9215686274509802,
+      "mapped_minus_native_8b_f1_points": null,
+      "native_32b_with_passages_minus_no_passages_f1_points": 3.9215686274509802
+    },
+    {
+      "id": "4hop3__507819_88460_30152_20999",
+      "hop_count": 4,
+      "question": "How were the same people who the Somali Muslim Ajuran Empire declared independence from expelled from the natural boundary between Thailand and the country where Route 3 is found?",
+      "references": [
+        "The dynasty regrouped and defeated the Portuguese"
+      ],
+      "source_f1": 0.1,
+      "target_f1": 0.04166666666666668,
+      "mapped_f1": null,
+      "no_context_f1": 0.04081632653061225,
+      "answers": {
+        "source_native": {
+          "final_text": "The Portuguese were expelled from the Mekong River area through military conflict by the Somali Muslim Ajuran Empire.",
+          "f1": 0.1,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 3505,
+          "normalized_answer_tokens": 15
+        },
+        "target_native": {
+          "final_text": "The Somali Muslim Ajuran Empire opposed Portuguese economic dominance in the Indian Ocean, as noted in the Ottoman Empire passage. Route 3 connects Laos and Thailand, with the Mekong River forming part of their natural boundary. However, the Portuguese were never significantly present in the Thailand-Laotian border region, so they were not expelled from there. The connection lies in the Ajuran Empire's conflict with the Portuguese in a different geographic context, unrelated to Southeast Asia. \n\n**Answer:** The Portuguese, opposed by the Ajuran Empire in the Indian Ocean, were never present at the Thailand-Laotian border (near Route 3) and thus were not expelled from that region.",
+          "f1": 0.04166666666666668,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 719,
+          "normalized_answer_tokens": 91
+        },
+        "target_native_no_context": {
+          "final_text": "The Somali Muslim Ajuran Empire declared independence from the Abyssinian (Ethiopian) forces. These same Abyssinian forces were later expelled from the natural boundary between Thailand and Cambodia (the Mekong River/Dangrek Mountains region) during the 14th-century conflicts between the Ayutthaya Kingdom (Thailand) and the Khmer Empire (Cambodia), where Route 3 is located.",
+          "f1": 0.04081632653061225,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 2040,
+          "normalized_answer_tokens": 44
+        }
+      },
+      "native_32b_minus_native_8b_f1_points": -5.833333333333333,
+      "mapped_minus_native_8b_f1_points": null,
+      "native_32b_with_passages_minus_no_passages_f1_points": 0.08503401360544297
+    },
+    {
+      "id": "4hop3__638064_88460_30152_20999",
+      "hop_count": 4,
+      "question": "How were people from whom new coins were a proclamation of independence by the Somali Muslim Ajuran Empire expelled from the natural boundary between Thailand and Hiam district's country?",
+      "references": [
+        "The dynasty regrouped and defeated the Portuguese"
+      ],
+      "source_f1": 0.05970149253731343,
+      "target_f1": 0.051948051948051945,
+      "mapped_f1": null,
+      "no_context_f1": 0.05128205128205128,
+      "answers": {
+        "source_native": {
+          "final_text": "The Somali Muslim Ajuran Empire's use of new coinage following the Ottoman pattern was a declaration of economic independence from Portuguese control, not directly related to expulsion from a boundary involving Thailand. The text does not mention expulsion from a natural boundary between Thailand and Hiam district. \n\n**Final Answer:** The Somali Muslim Ajuran Empire proclaimed economic independence from the Portuguese through new coinage, not through expulsion from a boundary involving Thailand.",
+          "f1": 0.05970149253731343,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 621,
+          "normalized_answer_tokens": 62
+        },
+        "target_native": {
+          "final_text": "The question conflates unrelated historical and geographical elements. The Somali Muslim Ajuran Empire's use of new coinage to assert independence from Portuguese influence occurred in the Indian Ocean region, not near Thailand. The passages do not mention any expulsion of people (such as the Portuguese) from a natural boundary involving Thailand or a \"Hiam district.\" The Ajuran Empire's actions were part of Ottoman-Portuguese conflicts in the 16th century, unrelated to Thailand's borders or districts. **No relevant connection exists in the provided passages.**",
+          "f1": 0.051948051948051945,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 737,
+          "normalized_answer_tokens": 72
+        },
+        "target_native_no_context": {
+          "final_text": "The question conflates geographically and historically unrelated entities. The Somali Muslim Ajuran Empire (in the Horn of Africa) had no connection to Thailand, Hainan, or their boundaries. The expulsion scenario described does not align with known historical events.",
+          "f1": 0.05128205128205128,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 567,
+          "normalized_answer_tokens": 34
+        }
+      },
+      "native_32b_minus_native_8b_f1_points": -0.7753440589261487,
+      "mapped_minus_native_8b_f1_points": null,
+      "native_32b_with_passages_minus_no_passages_f1_points": 0.06660006660006643
+    },
+    {
+      "id": "4hop3__710473_354093_254885_76356",
+      "hop_count": 4,
+      "question": "Who pushed for a canal crossing across the continent El Valle is located linking the Pacific Ocean and the ocean Sampit River leads to?",
+      "references": [
+        "Ferdinand de Lesseps"
+      ],
+      "source_f1": 1.0,
+      "target_f1": 0.18181818181818182,
+      "mapped_f1": null,
+      "no_context_f1": 0.0,
+      "answers": {
+        "source_native": {
+          "final_text": "Ferdinand de Lesseps",
+          "f1": 1.0,
+          "em": 1.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 512,
+          "normalized_answer_tokens": 3
+        },
+        "target_native": {
+          "final_text": "Ferdinand de Lesseps pushed for the construction of the Panama Canal, which connects the Pacific Ocean (near Panama, where El Valle is located) to the Atlantic Ocean (the destination of the Sampit River via Winyah Bay).",
+          "f1": 0.18181818181818182,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 473,
+          "normalized_answer_tokens": 30
+        },
+        "target_native_no_context": {
+          "final_text": "The United States, particularly under President Theodore Roosevelt, pushed for the construction of the Panama Canal, which connects the Pacific Ocean to the Atlantic Ocean (via the Caribbean Sea). The reference to the \"Sampit River\" appears to be a misdirection or error, as the canal's connection aligns with the Atlantic side. \n\n**Answer:** The United States (or Theodore Roosevelt).",
+          "f1": 0.0,
+          "em": 0.0,
+          "eos": true,
+          "truncated": false,
+          "parse_failure": null,
+          "generated_tokens": 681,
+          "normalized_answer_tokens": 46
+        }
+      },
+      "native_32b_minus_native_8b_f1_points": -81.81818181818181,
+      "mapped_minus_native_8b_f1_points": null,
+      "native_32b_with_passages_minus_no_passages_f1_points": 18.181818181818183
+    }
+  ],
+  "input_hashes": {
+    "native_sha256": "89baa21fe53fba0be9930b9e098a4fbd5b891f7bc8bb306bf6ae45d396042ac0",
+    "mapped_sha256": null,
+    "selection_sha256": "a93271cfc58e4b83ed354c84b9535fb4f1f4b11f528f617f51f5c8a488702dfa",
+    "receipt_sha256": "be97df96a571e49234a8314f4e338e6990c89842e9a494ebc091cb6184724e3c",
+    "no_context_sha256": "d4dccbaabd7fcec73694335dec7bbdfec195715e7383e87c739ca13faa1eae09",
+    "no_context_manifest_sha256": "93ea7dae3f4bc7cab61de05e54f63c28385559ba5bd8ff590014d264d49bf70c",
+    "no_context_receipt_sha256": "5ce56d67a2c0f43856577b601241e59f4c21cc1e250a2c17e540079fe0a8def1"
+  }
+}

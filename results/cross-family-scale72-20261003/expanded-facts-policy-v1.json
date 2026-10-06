@@ -1,0 +1,160 @@
+{
+  "adaptive_candidate": true,
+  "candidate": "expanded-facts-v1",
+  "checkpoint_steps": [
+    0,
+    128,
+    256,
+    384,
+    512
+  ],
+  "counts": {
+    "added_bases": 384,
+    "assigned_length_counts": {
+      "1024": 128,
+      "2048": 128,
+      "4096": 128,
+      "8192": 128
+    },
+    "contexts_per_update": 4,
+    "questions_per_update": 32,
+    "retained_bases": 128,
+    "schedule_rows": 512,
+    "supervised_tokens_per_update": 64,
+    "total_contexts": 2048,
+    "total_questions": 16384,
+    "total_supervised_tokens": 32768,
+    "unique_base_ids": 512,
+    "unique_factual_identities": 1024
+  },
+  "final_evaluation_authorized": false,
+  "generation": {
+    "assignment_seed": 202610062,
+    "buckets": [
+      128
+    ],
+    "dev_count": 0,
+    "maximum_attempts": 38500,
+    "order_seed": 202610063,
+    "post_assignment_geometry_failure": "refuse without replacement",
+    "retained_schedule_is_exact_prefix": true,
+    "retained_schedule_rows": 128,
+    "seed": 202610061,
+    "test_count": 0,
+    "train_count": 384,
+    "warmup_count": 0
+  },
+  "input_sha256": {
+    "early-layer-paired-v1-exit.json": "dfa08888aaf7ea5837de59f794e46f6e6bdbd0c4b30ba963931aeebe030cf346",
+    "early-layer-paired-v1-supervisor.json": "a486b4b1de3618bdc0fcf09e1c0056f37b4872dbacb68f86ddfce6da5c5ca88b",
+    "early-layer-paired-v1/DONE.json": "4c4c1050e07f2e74bcb55984597b179298a0335ebbf0654091b0a4a75e223829",
+    "early-layer-paired-v1/provenance.json": "3d612f7beff544acf3b566b12e055edcb995feeb6bcff93397584e51762e4e08",
+    "early-layer-paired-v1/rows.jsonl": "c68bd005502a8426f98d844399fa4a144c093b5c979964476fe5bbc0a757ca33",
+    "expanded-facts-src-v1/independent-early-layer-validation.json": "a86be4c7551b1fc1720ddeea10394ebecf304bbfc063af542ba6560915acfc11",
+    "hardest-record-color-evaluation-v1/independent-development-validation.json": "47626d45e6eabca058f2c4ceeb00d4b234bd7cb6bb462483ed1bee6b0bd4c9da",
+    "hardest-record-color-src-v1/deployment-manifest.json": "06565608728663d20a3c27aa3e07f6a679faa989eeee91b79dfa0d8e5b761184",
+    "hardest-record-color-src-v1/policy.json": "427e252b2e1d77527b44b1e056800de646cada4a5066ced80ae1cfb943542bb8",
+    "hardest-record-color-v1/config.json": "b9e3a6afe77b6700e1ba3627502c22f1368e0c53cf67ee748c14f2205efae2e3",
+    "hardest-record-color-v1/prepare/DONE.json": "40763ca1d2342ed6f2687ebca9ca4d35261f46424cda55d3badd9935d48bac7b",
+    "hardest-record-color-v1/prepare/hardest-color-negative-audit.json": "80ae93674148f48fdbd64cf3074382561254b5e67dede20d32c9322abcd3f2a9",
+    "hardest-record-color-v1/prepare/hardest-color-negatives.json": "f16674dfe4489bb7a9131aaee959cf536a4747f3f311e565a9a24d3ff30ef8c4",
+    "hardest-record-color-v1/prepare/independent-audit.json": "41922cc90501adc34a6ed42b385867c69479d94b72ff4ae1fdd177fb1817eee1",
+    "hardest-record-color-v1/prepare/record-order-augmentation-audit.json": "e49954852dc45d2242f9dae4fd0af61c3d7fd65fe9ff3803ec0d6d527db744f9",
+    "hardest-record-color-v1/prepare/record-order-augmentations.json": "a9959ae7f7c1184fd45390baaff61b8157bfe27485369048671954cd0496dc9c",
+    "hardest-record-color-v1/prepare/schedule.json": "6ff8a0d44ef26c7d5c3c03e7607948c5fee641d2bd1487bb02786af48baca4fb",
+    "hardest-record-color-v1/train/DONE.json": "aa1aac1c521f9eb0143d35d2b21115c95ce3c202b9dcd8faaa729408297b0c3c",
+    "src-v10/deployment-manifest.json": "58a3d5c807d21be5fff3a0a279b2fb6935fda5df1f11e59f19dd7d5463e951f6"
+  },
+  "matched_compute_control": false,
+  "plan_sha256": "f0ed226167b5effac6bc6849b0e72dbc137c9528842f58f9a7b29f1a645eaa29",
+  "private_payload_transfer": false,
+  "schema_version": "scale72-expanded-facts-policy/v1",
+  "scientific_change": "128 retained plus 384 new unique training bases; 512 single-visit updates",
+  "source_files_sha256": {
+    "audit_expanded_facts_preparation_v1.py": "f17508eeb65d3d6c99a9c55afcae1e5c8a0e16758dc08ff8bd227d8fdea79b2c",
+    "build_expanded_facts_policy_v1.py": "ae46f1ca7ebb67e0b6bcb658eda34a116c6873251551c7ca0f909645bdf84aba",
+    "build_training_identity_registry_v1.py": "a468f072cf4a66bbf6c7a4ef5c06bf4c41af64a22c9586ef3cc7fd926483200e",
+    "dev-next-iteration-analysis-v15.md": "f0ed226167b5effac6bc6849b0e72dbc137c9528842f58f9a7b29f1a645eaa29",
+    "independent-early-layer-validation.json": "a86be4c7551b1fc1720ddeea10394ebecf304bbfc063af542ba6560915acfc11",
+    "prepare_expanded_facts_v1.py": "526936d386d01ef6175d7aa78d07c9fb34d55e08208dc56070e7703f8ad32c7d",
+    "supervise_expanded_facts_v1.py": "deff61712ad04869cf8521129c1de25ae8a849c4ffa21708e241290c270ea41f",
+    "train_expanded_facts_v1.py": "68e960ad8b5b2772d8b161fc5d2373c7846142f22bf4f352ea1145a3fd70de35"
+  },
+  "source_version": "expanded-facts-src-v1",
+  "training": {
+    "augmentation": {
+      "context_order": [
+        "original",
+        "counterfactual",
+        "permuted",
+        "permuted_counterfactual"
+      ],
+      "equal_context_weight": 0.25,
+      "fixed_positions_allowed": 0,
+      "generator": "random.Random; fresh range(8) shuffled per draw; first valid draw",
+      "identity_key": "original_identity",
+      "maximum_draws": 100000,
+      "original_directed_adjacent_pairs_allowed": 0,
+      "permutations_per_base": 1,
+      "permuted_content": "FACT spans only; all other bytes unchanged",
+      "records_per_context": 8,
+      "same_permutation_for_counterfactual": true,
+      "seed": 202610052,
+      "seed_derivation": "int.from_bytes(sha256(f'record-order-v1:{seed}:{original_identity}'.encode('ascii')).digest(), 'big')",
+      "token_geometry_failure": "refuse; no resampling or repadding",
+      "token_or_outcome_based_retries": false
+    },
+    "lr": 3.75e-06,
+    "mapper_training_policy": {
+      "frozen_parameters": [
+        "weight",
+        "bias"
+      ],
+      "immutable_buffers_after_ridge": [
+        "selected",
+        "x_mean",
+        "x_scale",
+        "y_mean",
+        "y_scale"
+      ],
+      "mode": "residual-only",
+      "trainable_parameters": [
+        "down",
+        "up"
+      ]
+    },
+    "mse_weight": 0.05,
+    "objective_policy": {
+      "ce_questions_per_update": 32,
+      "contexts_per_update": 4,
+      "eligible_questions_per_context": 8,
+      "equal_context_weight": 0.25,
+      "function": "hardest_record_color_objective_v1.train_update",
+      "gradient_clip_norm": 1.0,
+      "hardest_color_margin": 1.0,
+      "hardest_color_margin_weight": 0.1,
+      "mse_weight": 0.05,
+      "negative_candidates": "all distinct nongold active-record colors",
+      "negative_reduction": "maximum current first-answer logit; sorted-token-ID tie break",
+      "optimizer_steps_per_update": 1,
+      "sequential_capture_backward": true,
+      "supervised_tokens_per_update": 64,
+      "target_forwards_per_update": 32
+    },
+    "optimizer_policy": {
+      "eps": 1e-06,
+      "foreach": false,
+      "lr": 3.75e-06,
+      "name": "AdamW",
+      "weight_decay": 0.001
+    },
+    "parent_campaign": "campaign-v13",
+    "parent_checkpoint_sha256": "3129108a3321e101227efcaa7806a0ce9b7090ba60d7c34edb483ecb51a73fa5",
+    "rank": 64,
+    "ridge": 0.01,
+    "seed": 202610041,
+    "source": "/home/ubuntu/cross-family-scale72-20261003/models/models--NousResearch--Meta-Llama-3.1-8B-Instruct/snapshots/d10aef7999a2b5ba950ab3974312feeedbfe0b77",
+    "target": "/home/ubuntu/cross-family-scale72-20261003/models/models--Qwen--Qwen2.5-72B-Instruct/snapshots/1793d8dc84ca3da170f80213bdb82b082f9a65c0"
+  },
+  "updates": 512
+}

@@ -1,0 +1,38 @@
+{
+  "approved": true,
+  "comparison_review": {
+    "bytes": 2248,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/comparison-independent-review-v1.json",
+    "sha256": "4965aad872f18d9b3fe77c4d17fdccaf057900eadd0cf7ecd99a3b67bafc1cd9"
+  },
+  "evaluation_acceptance": {
+    "bytes": 3529,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/evaluation-independent-acceptance-v1.json",
+    "sha256": "cf15aafed5e8600c45c33c490f2cfcbe51ab87517590956d9b16f19f763c83c4"
+  },
+  "promotion_allowed": false,
+  "proposal": {
+    "bytes": 5699,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-error-decomposition-v1/PROPOSAL.md",
+    "sha256": "60af45dcd1d2615cfee0300c0c51759ebd93ee1e6b9c169d346cf10a7ead5a06"
+  },
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "recorded_utc": "2026-10-06T03:42:00.123503+00:00",
+  "reviewed_by": "/root/local_probe_review",
+  "route_qualified": false,
+  "schema": "qwen-granite-cache-error-decomposition-proposal-review/v1",
+  "scope": "Prospective CPU resource projection and scientific-kernel implementation approved. Root requires exact reviewed payload, successful real metadata preflight, fresh capacity and readiness before GPU dispatch. Fixed exposed E64, both3456 endpoints, no training/data selection/tensor persistence; endpoint weights and map are confounded.",
+  "semantics_inspection": {
+    "bytes": 2489,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/training-evaluation-semantics-review-v1.json",
+    "sha256": "abe8ff2f3601ab053ff4098a1632e147fb752935acfbda877d48d139c5ad9553"
+  },
+  "trigger_comparison": {
+    "bytes": 22816,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/comparison-v1.json",
+    "sha256": "84e3097f87afee12425726c0d0d367fb4b81697bcacd0ddb626211cebd5baa4e"
+  },
+  "verdict": "APPROVE_FIXED_EXPOSED_CASE_ENDPOINT_ERROR_DECOMPOSITION",
+  "winner_selected": false
+}

@@ -1,0 +1,174 @@
+{
+  "checkpoint_files_statted": 2,
+  "checkpoint_stat_identities": [
+    {
+      "bytes": 785536313,
+      "device": 64769,
+      "inode": 168513227,
+      "mtime_ns": 1791023934787029905,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/initialization-trace-retry-v1/attempt-v1/run-v1/initialization/adapter-initialized-primary-monotone.pt"
+    },
+    {
+      "bytes": 785536313,
+      "device": 64769,
+      "inode": 168513224,
+      "mtime_ns": 1791023901239377859,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/initialization-trace-retry-v1/attempt-v1/run-v1/initialization/adapter-seeded-untrained.pt"
+    }
+  ],
+  "config_sha256": "939b6321099eca1e7d80f3b462934c1bbd44e928eeb545fda5600b8492685b39",
+  "contains_tensors": false,
+  "delegated_predecessor_validation_passed": true,
+  "exit": {
+    "bytes": 540,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/feasibility-source-contract-v2/retrieved-feasibility-v1/exit.json",
+    "sha256": "f780100e8c21fe6d2eb810c772f7d27fb94a5b09bc5746a9de0604804ac2e155"
+  },
+  "external_owner_baseline_preserved": true,
+  "files": {
+    "dispatch.json": {
+      "bytes": 494,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/feasibility-source-contract-v2/retrieved-feasibility-v1/dispatch.json",
+      "sha256": "e15fdf30050cbeff8455ac54bb7b1bfe9b4582d216168025059556acca30da83"
+    },
+    "exit.json": {
+      "bytes": 540,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/feasibility-source-contract-v2/retrieved-feasibility-v1/exit.json",
+      "sha256": "f780100e8c21fe6d2eb810c772f7d27fb94a5b09bc5746a9de0604804ac2e155"
+    },
+    "launch.json": {
+      "bytes": 388,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/feasibility-source-contract-v2/retrieved-feasibility-v1/launch.json",
+      "sha256": "2a715f96644d06c87e686778a012157865fcf65fb559534b4c87be62502bb044"
+    },
+    "monitor-launch.json": {
+      "bytes": 976,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/feasibility-source-contract-v2/retrieved-feasibility-v1/monitor-launch.json",
+      "sha256": "0ab7a361bd2296d3a14d77c336ca71e79d29ecc7d79ebffede02d46f61cd1fda"
+    },
+    "monitor.log": {
+      "bytes": 504,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/feasibility-source-contract-v2/retrieved-feasibility-v1/monitor.log",
+      "sha256": "e8828b689c8b44532f4f5b562102d5b32cf28a3c647f10e4cf4382c1c6cec985"
+    },
+    "run-v1/RUN.json": {
+      "bytes": 192,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/feasibility-source-contract-v2/retrieved-feasibility-v1/run-v1/RUN.json",
+      "sha256": "45100963991ef8683c183516e5b8c520c49990f004189863d6b55abc3369a5a5"
+    },
+    "run-v1/WORK-COMPLETE.json": {
+      "bytes": 579,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/feasibility-source-contract-v2/retrieved-feasibility-v1/run-v1/WORK-COMPLETE.json",
+      "sha256": "ac5a765ea990c62fbe4288780a3994d0ee523da85d38ac14d909131a0e5ca2be"
+    },
+    "run-v1/admission.json": {
+      "bytes": 379,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/feasibility-source-contract-v2/retrieved-feasibility-v1/run-v1/admission.json",
+      "sha256": "07523ee7a94b1a47c371fb10af2bdbb521f6076c70f5dcd3418d6bffc11b0292"
+    },
+    "run-v1/probes/probe-01-cleanup.json": {
+      "bytes": 73,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/feasibility-source-contract-v2/retrieved-feasibility-v1/run-v1/probes/probe-01-cleanup.json",
+      "sha256": "645830e964e745608c2db7efb061196358d562ccdee4c29b4fc630aa0c607e4b"
+    },
+    "run-v1/probes/probe-01.json": {
+      "bytes": 23957,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/feasibility-source-contract-v2/retrieved-feasibility-v1/run-v1/probes/probe-01.json",
+      "sha256": "01097c2d1491bdb4e32762f21d36b3a4356db250ac8d5bf9658850ef65f52dd3"
+    },
+    "run-v1/probes/probe-02-cleanup.json": {
+      "bytes": 73,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/feasibility-source-contract-v2/retrieved-feasibility-v1/run-v1/probes/probe-02-cleanup.json",
+      "sha256": "645830e964e745608c2db7efb061196358d562ccdee4c29b4fc630aa0c607e4b"
+    },
+    "run-v1/probes/probe-02.json": {
+      "bytes": 26231,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/feasibility-source-contract-v2/retrieved-feasibility-v1/run-v1/probes/probe-02.json",
+      "sha256": "6f191f6ee64459d8a4490ec9cb90c77ff913c96b7dc93586e57f55b761f3a152"
+    },
+    "run-v1/probes/probe-03-cleanup.json": {
+      "bytes": 73,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/feasibility-source-contract-v2/retrieved-feasibility-v1/run-v1/probes/probe-03-cleanup.json",
+      "sha256": "645830e964e745608c2db7efb061196358d562ccdee4c29b4fc630aa0c607e4b"
+    },
+    "run-v1/probes/probe-03.json": {
+      "bytes": 23918,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/feasibility-source-contract-v2/retrieved-feasibility-v1/run-v1/probes/probe-03.json",
+      "sha256": "0e2d6f418134d4491786280ed1d4d8bae95854685e4b41d9aa7ff751f2647c64"
+    },
+    "run-v1/probes/probe-04-cleanup.json": {
+      "bytes": 73,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/feasibility-source-contract-v2/retrieved-feasibility-v1/run-v1/probes/probe-04-cleanup.json",
+      "sha256": "645830e964e745608c2db7efb061196358d562ccdee4c29b4fc630aa0c607e4b"
+    },
+    "run-v1/probes/probe-04.json": {
+      "bytes": 26198,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/feasibility-source-contract-v2/retrieved-feasibility-v1/run-v1/probes/probe-04.json",
+      "sha256": "6a5d1b5cf1d0de1bc62e4f6b55b3942e64dc4e7ad8b52c48351001e093e2b253"
+    },
+    "run-v1/resources.jsonl": {
+      "bytes": 8569,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/feasibility-source-contract-v2/retrieved-feasibility-v1/run-v1/resources.jsonl",
+      "sha256": "aaac158870839d7cd48846d5a2c5b0cfe598468cb43ac532f130e8667116bc22"
+    },
+    "run-v1/result.json": {
+      "bytes": 3821,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/feasibility-source-contract-v2/retrieved-feasibility-v1/run-v1/result.json",
+      "sha256": "8e57e2c9e2f06418972bb75a0a14098653dff884080708b83d2c05125fb6255e"
+    },
+    "run-v1/runtime-controls.json": {
+      "bytes": 975,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/feasibility-source-contract-v2/retrieved-feasibility-v1/run-v1/runtime-controls.json",
+      "sha256": "48a371f203fae05e0cb969a666dfbbfb1c73a7dcdb73ec9449f3bc8ab120bd78"
+    },
+    "run.log": {
+      "bytes": 3826,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/feasibility-source-contract-v2/retrieved-feasibility-v1/run.log",
+      "sha256": "4343584e9cc591007f4f0510b27f68f40bfb8136019d5e0ce48d2caae8c6e798"
+    }
+  },
+  "historical_tensor_files_rehashed": 0,
+  "original_lock_released": true,
+  "prehash_metadata_validated": true,
+  "probe_source_files_statted": 2,
+  "probe_source_stat_identities": [
+    {
+      "bytes": 670060393,
+      "device": 64769,
+      "inode": 168507915,
+      "mtime_ns": 1790982499580028019,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-adapter-fit-v1/attempt-v1/run-v1/source/19.pt"
+    },
+    {
+      "bytes": 636505065,
+      "device": 64769,
+      "inode": 168508654,
+      "mtime_ns": 1790986775607390864,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/capture-import-retry-v1/attempt-v1/run-v1/source/new/0635.pt"
+    }
+  ],
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "result": {
+    "bytes": 3821,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/feasibility-source-contract-v2/retrieved-feasibility-v1/run-v1/result.json",
+    "sha256": "8e57e2c9e2f06418972bb75a0a14098653dff884080708b83d2c05125fb6255e"
+  },
+  "route_qualified": false,
+  "schema": "olmo-granite-primary-capacity-feasibility-physical-closure/v1",
+  "strict_zero_cleanup": true,
+  "task_pids_absent": [
+    559805,
+    559806
+  ],
+  "tensor_values_loaded": 0,
+  "unix": 1791199008.359755,
+  "verdict": "PASS_PRIMARY_CAPACITY_FEASIBILITY_PHYSICAL_CLOSURE",
+  "winner_selected": false,
+  "work": {
+    "bytes": 579,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/feasibility-source-contract-v2/retrieved-feasibility-v1/run-v1/WORK-COMPLETE.json",
+    "sha256": "ac5a765ea990c62fbe4288780a3994d0ee523da85d38ac14d909131a0e5ca2be"
+  }
+}

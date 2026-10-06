@@ -1,0 +1,14 @@
+{
+  "command": [
+    "/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python",
+    "-u",
+    "/home/ubuntu/cross-family-scale72-20261003/attention-response-src-v1/supervise_attention_response_v1.py",
+    "--phase",
+    "gpu"
+  ],
+  "phase": "gpu",
+  "pid": 2602839,
+  "source_manifest_sha256": "59e1fb519f746b2e9493b3434fda293a1b10250f124377d024a6495d17ab6702",
+  "status": "launched",
+  "time": 1791225731.7785726
+}

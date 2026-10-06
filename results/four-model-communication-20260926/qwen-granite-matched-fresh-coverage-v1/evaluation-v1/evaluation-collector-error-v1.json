@@ -1,0 +1,13 @@
+{
+  "collector_sha256": "ce2d8f4852dca61063a762971fc2a65a77d4710e87fa55d02c77e813e5e4d134",
+  "error_type": "CalledProcessError",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "returncode": 1,
+  "route_qualified": false,
+  "schema": "qwen-granite-matched-fresh-coverage-evaluation-collector-error/v1",
+  "stderr_tail": "Traceback (most recent call last):\n  File \"<string>\", line 92, in <module>\n  File \"/home/ubuntu/model-mesh-20260926/qwen-granite-matched-fresh-coverage-v1/evaluation-v1/code-v1/collect_evaluation.py\", line 544, in validate_runtime_evidence\n    raise ValueError(\"resource stages changed\")\nValueError: resource stages changed\n",
+  "stdout_tail": "",
+  "winner_selected": false
+}

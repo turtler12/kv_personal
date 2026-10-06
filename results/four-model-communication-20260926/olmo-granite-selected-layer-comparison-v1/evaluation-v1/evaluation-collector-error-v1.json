@@ -1,0 +1,13 @@
+{
+  "collector_sha256": "ba7ebf72097f543515ef5dd2773c08789aaaff8f67e8f83ca69577622fdd8c57",
+  "error_type": "CalledProcessError",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "returncode": 1,
+  "route_qualified": false,
+  "schema": "olmo-granite-selected-layer-comparison-evaluation-collector-error/v1",
+  "stderr_tail": "Traceback (most recent call last):\n  File \"<string>\", line 114, in <module>\nRuntimeError: checkpoint identities changed\n",
+  "stdout_tail": "",
+  "winner_selected": false
+}

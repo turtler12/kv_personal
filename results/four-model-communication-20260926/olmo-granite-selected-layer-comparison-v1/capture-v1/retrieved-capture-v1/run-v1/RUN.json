@@ -1,0 +1,11 @@
+{
+  "config_sha256": "7ae4f0d12ca294382f78fc828455a4201833b496254adf98735ebf1437d8c9f2",
+  "pid": 499328,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "olmo-granite-selected-layer-source-capture-run/v1",
+  "started_unix": 1791029081.9962764,
+  "winner_selected": false
+}

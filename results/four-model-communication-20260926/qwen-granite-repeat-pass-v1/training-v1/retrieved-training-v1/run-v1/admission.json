@@ -1,0 +1,16 @@
+{
+  "free_disk_bytes": 2492598136832,
+  "gpu": {
+    "free_bytes": 80333504512,
+    "total_bytes": 102625181696,
+    "uuid": "GPU-6921986c-762e-7cca-b03f-abc354e13109"
+  },
+  "host_memory": {
+    "available_bytes": 515023699968,
+    "process_rss_bytes": 623443968
+  },
+  "own_bytes": 0,
+  "processes": [],
+  "schema": "qwen-granite-repeat-pass-training-admission/v1",
+  "unix": 1791037660.7238836
+}

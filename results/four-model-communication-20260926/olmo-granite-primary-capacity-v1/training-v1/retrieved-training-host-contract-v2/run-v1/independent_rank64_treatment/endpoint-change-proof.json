@@ -1,0 +1,14 @@
+{
+  "added_capacity_tensors": 2,
+  "arm": "independent_rank64_treatment",
+  "base_tensors": 13,
+  "changed_base_tensors": 9,
+  "endpoint_manifest_sha256": "1249983c23ee3b7d1855fc8d5ae8a7cdc597027029047b35730806ea0058aa4f",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "olmo-granite-primary-capacity-paired-endpoint-change-proof/v1",
+  "starting_manifest_sha256": "fd3ed157fcbde7e2ed94cd68ccccc73b899176928a81b38318181694f859d6c0",
+  "winner_selected": false
+}

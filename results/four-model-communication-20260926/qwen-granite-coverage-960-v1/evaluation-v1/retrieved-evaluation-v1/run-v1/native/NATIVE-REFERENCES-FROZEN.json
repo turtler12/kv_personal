@@ -1,0 +1,16 @@
+{
+  "bytes": 805716288,
+  "candidate_evaluation_observed": false,
+  "cases": 64,
+  "manifest": {
+    "bytes": 713828,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-960-v1/evaluation-v1/attempt-v1/run-v1/native/references.json",
+    "sha256": "7ce95afa016d5771d69dd807e3c4a68267b1d6f235931f9ad018b0461f544564"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-coverage-960-native-references-frozen/v1",
+  "winner_selected": false
+}

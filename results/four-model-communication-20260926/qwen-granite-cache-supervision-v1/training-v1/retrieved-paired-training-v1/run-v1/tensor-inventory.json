@@ -1,0 +1,22 @@
+{
+  "historical_tensor_files_hashed": 0,
+  "new_tensor_files": 2,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "records": [
+    {
+      "bytes": 5432,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/training-v1/attempt-v1/run-v1/pure_kl_control/adapter-endpoint-pure_kl_control-03456.json",
+      "sha256": "11d52d48e30217146641272d9d7138812d8e913f654abb57792386f1bae383d5"
+    },
+    {
+      "bytes": 5464,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/training-v1/attempt-v1/run-v1/kl_cache_0p02_treatment/adapter-endpoint-kl_cache_0p02_treatment-03456.json",
+      "sha256": "bb45c1a1fcc59f6174d159eacf43d551cfb0ce7696b01b8ed9b5a02cee7db8da"
+    }
+  ],
+  "route_qualified": false,
+  "schema": "qwen-granite-cache-supervision-paired-training-tensor-inventory/v1",
+  "winner_selected": false
+}

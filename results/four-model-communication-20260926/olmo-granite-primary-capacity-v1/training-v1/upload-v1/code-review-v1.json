@@ -1,0 +1,89 @@
+{
+  "approved": true,
+  "feasibility_acceptance": {
+    "bytes": 2714,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/feasibility-source-contract-v2/feasibility-independent-acceptance-v1.json",
+    "sha256": "ca4aa3054c1c9f154c0d399419dbd73a2897000f1720c8da8314cf0bb88bc9e9"
+  },
+  "feasibility_physical_closure": {
+    "bytes": 9934,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/feasibility-source-contract-v2/feasibility-v1-physical-closure-v1.json",
+    "sha256": "14f69071d13fefff737ec0218670042ed930a99b9debb8cfd5bd224908add4c2"
+  },
+  "feasibility_result": {
+    "bytes": 3821,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/feasibility-source-contract-v2/retrieved-feasibility-v1/run-v1/result.json",
+    "sha256": "8e57e2c9e2f06418972bb75a0a14098653dff884080708b83d2c05125fb6255e"
+  },
+  "files": {
+    "build_training_bundle.py": {
+      "bytes": 16870,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/training-v1/build_training_bundle.py",
+      "sha256": "52dd2db66343241b5cf02d84768a5831638bd5d26cfecd3b337d985ce2f0c7be"
+    },
+    "collect_training.py": {
+      "bytes": 91598,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/training-v1/collect_training.py",
+      "sha256": "04b8e3e4dbffb5f080d76677ee6ba50303312769220faa1b4cc0205d2f3f8c8d"
+    },
+    "launch_training.py": {
+      "bytes": 14856,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/training-v1/launch_training.py",
+      "sha256": "11ef4103556cf7370b83dda14313b6f77bd18647502206bfeb8611e7046a826c"
+    },
+    "operate_training.py": {
+      "bytes": 11242,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/training-v1/operate_training.py",
+      "sha256": "834b57ca11167392e2de2dc280075551d3d63671f021f9c68534cf12f9158089"
+    },
+    "test_build_training_bundle.py": {
+      "bytes": 10772,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/training-v1/test_build_training_bundle.py",
+      "sha256": "073fc134417c523792f0c6d92a85e1488a006e98b22643a492ece3f1edf96ddb"
+    },
+    "test_collect_training.py": {
+      "bytes": 36028,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/training-v1/test_collect_training.py",
+      "sha256": "9e1e0047cc1978b3b121593e8790239dafbe2d836c8cfe81a7456f9d26aa2781"
+    },
+    "test_launch_training.py": {
+      "bytes": 6322,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/training-v1/test_launch_training.py",
+      "sha256": "0976d0d7b04c252902117d215a477cc1f8dd785e2b200c1573997c8941077014"
+    },
+    "test_operate_training.py": {
+      "bytes": 9717,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/training-v1/test_operate_training.py",
+      "sha256": "becab91805f4d0bcf53539cfb511612166bdcfdd0c6bde6d6d4c2fa4e092f138"
+    },
+    "test_training_phase.py": {
+      "bytes": 18755,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/training-v1/test_training_phase.py",
+      "sha256": "29dbf0c63a390487c1a7fcfe7cd7d0ca3ddcb77ad06f31c6ab5402c57cffdf47"
+    },
+    "training_phase.py": {
+      "bytes": 74524,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/training-v1/training_phase.py",
+      "sha256": "afafbf8184d37a2b0de39770aa43e753a979d1c3127604c75e4e8d343ae02c80"
+    }
+  },
+  "independent_reviewers": {
+    "builder_operator_launcher": "/root",
+    "collector": "/root",
+    "producer": "/root"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "recorded_utc": "2026-10-05T16:13:27.154595+00:00",
+  "route_qualified": false,
+  "runtime_bound_rationale": {
+    "bytes": 4900,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/training-v1/runtime-bound-rationale-v1.json",
+    "sha256": "52e92dba2c22e301f87dc353e6cfc673ab9242a10d330d653163ca03fe29ae39"
+  },
+  "schema": "olmo-granite-primary-capacity-paired-training-code-review/v1",
+  "scope": "Two sequential matched2048-update arms from the same accepted initialized checkpoint, fresh matched AdamW and exact TRAIN2048 order, one final endpoint each. Accepted H2 memory/control/serializer contracts remain intact; same-FD historical loads only and no historical hashes or transport. Sole future collector hashes each new endpoint once. Actual bundle and remote CPU/capacity/readiness checks required before GPU dispatch. No DEV outcome access or qualification.",
+  "verdict": "APPROVE_FIXED_PRIMARY_CAPACITY_PAIRED_TRAINING_CODE",
+  "winner_selected": false
+}

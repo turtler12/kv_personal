@@ -1,0 +1,1 @@
+{"torch": "2.7.0", "transformers": "4.57.3", "accelerate": "1.14.0", "huggingface-hub": "0.36.2", "safetensors": "0.8.0", "tokenizers": "0.22.2", "Pillow": "12.3.0", "Jinja2": "3.1.6"}

@@ -1,0 +1,30 @@
+{
+  "candidate": "record-order-v1",
+  "checks": {
+    "completed_cpu_independent_critic_tests": 73,
+    "completed_cpu_owner_tests": 73,
+    "evaluator_independent_critic_tests": 56,
+    "evaluator_owner_focused_tests": 189,
+    "independent_critic": "OKAY on final integration",
+    "production_development_validation_executed": false,
+    "pyright": "passed",
+    "ruff": "passed",
+    "strict_validator_tests": 89
+  },
+  "completed_cpu_remotely_deployed": false,
+  "created_utc": "2026-10-05T21:11:47.423925+00:00",
+  "evaluation_remotely_deployed": false,
+  "files_sha256": {
+    "deployment-manifest-completed-record-order-audits-v1.json": "b99cd03330e73e01c8886f268425cd64cc114d8614d8400cc3c723f9f0f0f669",
+    "deployment-manifest-record-order-evaluation-v1.json": "5b70c9697b8556ff4fcf876e84a8b6d20cb96f84debd2e6d05b8557ff02d9fbc",
+    "evaluate_record_order_v1.py": "6101640453fb897e8b175cc03af2d76f8f799e791c0f5ab6e08eb0c66a943ec5",
+    "run_completed_record_order_audits_v1.py": "494a546f43bf4b40187f5e0f6b335eeae0d522edccd16ce4abcd2f74397c8638",
+    "run_completed_record_order_decode_audit_v1.py": "423b7d85c80a45df8fd6d44341a1c90a076a600b0c0909dc00103b9ad32b3ee2",
+    "supervise_record_order_evaluation_v1.py": "afb158977f424cbaf5f8c77f6d712e67bdfa52e4e647927e54728dc8d1bcd81f",
+    "test_validate_record_order_development_v1.py": "ff228e78f4b47d8962cd95a46a6b12c1ce6f5141efe6b2d5db39fb08a2c877e5",
+    "validate_record_order_development_v1.py": "eedea8b51d0d73d101ed30896b5be38e74eff4b9feb04d540bd0f0b6add370ea"
+  },
+  "final_evaluation_started": false,
+  "private_data_transferred": false,
+  "status": "local_sources_reviewed_future_remote_phases_not_launched"
+}

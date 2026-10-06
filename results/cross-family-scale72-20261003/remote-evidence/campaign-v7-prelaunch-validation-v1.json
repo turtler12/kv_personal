@@ -1,0 +1,20 @@
+{
+  "artifact_sha256": {
+    "config": "cbadd87905ab34d49e576884b681926e223b4a924c096e688f48cc54c6db3ce5",
+    "cpu_audit": "c35780fbed5a1ddbbe735336805c92c7c8155606e4a22ed0435cf20b203d45e5",
+    "derived_cases": "7ad4859da6636530ceef3ef6ed1c5751e1692999a9c0bc33e4ed5a5caf60b513",
+    "iteration": "4c3e812efb499cab304cd93b27081d1388562513120108239c7722d8908be77a",
+    "manifest": "56d292f005b91eee1df18e64633368fe6caf26e199726a87d8ff13d33cbcda33",
+    "parent_recheck": "78c0e39150677f8105b151b7ea7132d27cdb04cef9f6aeda3231d9faeb7e1fbb",
+    "prepare_done": "91e47b7b33c70d20e73f7214356aff3b981c7bf2f46bb6873614f2c906d1ef89",
+    "prepare_exit": "db89067065fed8b483174e2c90da5dfffcc1574ca3d3f2dc471af335c17d2fcc",
+    "prepare_supervisor": "29be4190d6fba9f9b3edd8a00452a74b0569d0f6d55ec15693f201ff928f253e",
+    "validator": "52a993b85f0f3f839f7e1b112be694d64067e661c3041977f0df6b93fdb6a0b3"
+  },
+  "data_bytes_unchanged": true,
+  "derived_counterfactual_cases": 512,
+  "production_source_unchanged": true,
+  "schema_version": "independent-scale72-v7-prelaunch-validation/v1",
+  "scientific_change": "lr 1e-5 to 7.5e-6 only",
+  "validation_passed": true
+}

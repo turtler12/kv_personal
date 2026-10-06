@@ -1,0 +1,66 @@
+{
+  "accepted_inventory": {
+    "bytes": 32458421,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/audit-count-contract-v2/availability-audit-count-contract-v2.json",
+    "sha256": "a4dc4793dbcab866fd58f383fb97ecfdb2ca3cee22dde1e2e2a99e97899e1bc0"
+  },
+  "accepted_inventory_acceptance": {
+    "bytes": 6097,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/audit-count-contract-v2/availability-audit-independent-acceptance-v1.json",
+    "sha256": "e22a5668d15d79ea1976a19feda3808a9e48f8a430a4703d0c87688a85f33909"
+  },
+  "exact_count_compatibility": {
+    "bytes": 9265,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/cohort-count-contract-v1/freeze_cohort_count_contract.py",
+    "sha256": "c569cdbae71458917c6461e31721fe74b940f9162a918709a7d46ad6dd7d5d2d"
+  },
+  "gpu_used": false,
+  "legacy_count_contract": {
+    "bytes": 13736,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/audit-count-contract-v2/prepare_availability_count_contract_v2.py",
+    "sha256": "0f77030c0bec2ed72c91adea40b7d1e8c9a20176f74d0311de26fad5b64bf556"
+  },
+  "model_forward_performed": false,
+  "network_used": false,
+  "promotion_allowed": false,
+  "proposal": {
+    "bytes": 15355,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/PROPOSAL.md",
+    "sha256": "4da9de447b331cc6326f4a5bc9d9ae9434b41fdc735f781ba018f7f4776b4797"
+  },
+  "proposal_review": {
+    "bytes": 1264,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/proposal-independent-review-v1.json",
+    "sha256": "9e258a0f7855bdb81d3f04dd5cc1d9a399ec5104237291d6c9f42310ced60a06"
+  },
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "required_cases": 64,
+  "required_per_bucket": 32,
+  "required_per_bucket_quartile": 8,
+  "reviewed_identity_auditor": {
+    "bytes": 34968,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/availability-identity-contract-v1/prepare_availability.py",
+    "sha256": "dc07c388055ce3462a20ccc9f3d486147ca16397239b5219a478b69983754d3c"
+  },
+  "reviewed_inventory_validator": {
+    "bytes": 25330,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/availability-audit-v1/prepare_availability.py",
+    "sha256": "a63d6a68c185eb4506696a9a071857574da60d4172fa4e59d87b87fc953be666"
+  },
+  "route_qualified": false,
+  "runtime_dependency_manifest": {
+    "bytes": 2317927,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-cache-supervision-v1/data-v1/fresh-dev-cases-v1.json",
+    "sha256": "9fc8c6912cf8edf1d826ed16b8139f58198237a5c349feeeacd967677f2f122d"
+  },
+  "runtime_dependency_manifest_acceptance": {
+    "bytes": 723,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-cache-supervision-v1/data-v1/fresh-dev-independent-acceptance-v1.json",
+    "sha256": "23cacc18222bb5d7cab2c0d07f610b7726c20e2952192ce284cd9b2d77f1b7d9"
+  },
+  "schema": "qwen-granite-direct-map-quality-availability-audit-config/v1",
+  "selection_performed": false,
+  "tensor_values_read": false,
+  "winner_selected": false
+}

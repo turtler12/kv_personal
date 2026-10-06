@@ -1,0 +1,10 @@
+{
+  "execution_started": false,
+  "files": {
+    "diagnose_first_update_v1.py": "922c2bc6ee6b647ab513d044f55918a35ccb04529b32b56fa241537c54c0fed1",
+    "supervise_first_update_v1.py": "671a8012db4eb88cb991b4b2dab29e52a0594ec7126ab40bca35e2de00554141"
+  },
+  "manifest_sha256": "5b436e30de5ab8d6e7aa33605b8bc2e1a0ffc7d12bc88587defd594ac7bf719d",
+  "schema_version": "first-update-diagnostic-deployment/v1",
+  "time": 1791144349.7236013
+}

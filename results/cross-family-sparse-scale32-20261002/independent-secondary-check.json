@@ -1,0 +1,42 @@
+{
+  "raw_rows": 3840,
+  "unique_keys": 3840,
+  "checkpoint_identities": [
+    "b54d4d31709c269c5e4c6b2c03ff05a6acbf4cadf50b3c7bbb84311dcaf65174"
+  ],
+  "raw_sha256": "1eb4c7efe2ceab6ba49cc67a8e13c0a71ff82620c4f41a2c0025020d5f9fc13c",
+  "metrics": {
+    "1024": {
+      "native": 64,
+      "dense": 64,
+      "sparse": 64,
+      "savings_native": 13.343324936506757,
+      "savings_dense": 1.7426040694142775,
+      "output_mismatches": 0
+    },
+    "2048": {
+      "native": 64,
+      "dense": 59,
+      "sparse": 59,
+      "savings_native": 39.71647191788129,
+      "savings_dense": 5.583598365256359,
+      "output_mismatches": 0
+    },
+    "4096": {
+      "native": 64,
+      "dense": 60,
+      "sparse": 60,
+      "savings_native": 53.25676582154268,
+      "savings_dense": 14.011193746520096,
+      "output_mismatches": 0
+    },
+    "8192": {
+      "native": 64,
+      "dense": 61,
+      "sparse": 61,
+      "savings_native": 61.259696018731546,
+      "savings_dense": 25.611719377096975,
+      "output_mismatches": 0
+    }
+  }
+}

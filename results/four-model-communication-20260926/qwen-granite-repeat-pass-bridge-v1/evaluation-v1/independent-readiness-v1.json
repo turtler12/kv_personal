@@ -1,0 +1,17 @@
+{
+  "approved": true,
+  "archive_sha256": "4c2ecf64cc56d6d7dc3a322f6a65d5a5e01a1c51011cb58c207155154b750a86",
+  "code_review_sha256": "61c8c2a2e60a1008a741aed0640c02fb6910ffb2da5f8898799d14bc3f130042",
+  "collector_sha256": "144aac742e400ef143dac71d708c4b5f9505676e2866b273e3d8278a0c0d42cf",
+  "config_sha256": "b9b7f760f8ee662fc6ad9e6b89f4a285a2cd0809b781e5df0c653dbe5f54cc66",
+  "driver_sha256": "2cdbb89605af1ccf76228bce2d376913536a578807b1bfd16aa806e6339541d3",
+  "launcher_sha256": "786632108a4daf7cc99171b37ce5b87990e926d77146e005144d85f91ec461dc",
+  "manifest_sha256": "46ad3d2faa6faf2dd92b5d3f3e51599eac5950049b39278a125bb8566d698062",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-repeat-pass-bridge-evaluation-independent-readiness/v1",
+  "verdict": "APPROVE_FIXED_REPEAT_PASS_BRIDGE_EVALUATION_RUN",
+  "winner_selected": false
+}

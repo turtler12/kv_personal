@@ -1,0 +1,161 @@
+{
+  "absolute_references_descriptive_only": true,
+  "added_optimizer_steps": 2048,
+  "baseline": "current_endpoint",
+  "baseline_cumulative_updates": 2048,
+  "buckets": {
+    "approximately-256": {
+      "absolute_extended_endpoint_references": {
+        "mean_kl_at_most_0_02": false,
+        "mean_nll_delta_at_most_0_02": false
+      },
+      "absolute_references_by_candidate": {
+        "current_endpoint": {
+          "mean_kl_at_most_0_02": false,
+          "mean_nll_delta_at_most_0_02": false
+        },
+        "extended_endpoint": {
+          "mean_kl_at_most_0_02": false,
+          "mean_nll_delta_at_most_0_02": false
+        }
+      },
+      "all_gates_passed": false,
+      "candidates": {
+        "current_endpoint": {
+          "mean_mapped_native_kl": 0.9749376093968749,
+          "mean_mapped_nll_delta": 0.5456817895174026,
+          "native_parity_passes": 32
+        },
+        "extended_endpoint": {
+          "mean_mapped_native_kl": 0.8769179377704859,
+          "mean_mapped_nll_delta": 0.4425134565681219,
+          "native_parity_passes": 32
+        }
+      },
+      "cases_beating_all_controls": 31,
+      "gates": {
+        "beats_all_source_controls": true,
+        "large_nll_degradations": true,
+        "mean_kl_gain": false,
+        "mean_nll_preservation": true,
+        "native_parity": true,
+        "paired_kl_improvements": true
+      },
+      "large_nll_degradations": 1,
+      "mean_kl_gain": 0.09801967162638903,
+      "mean_nll_degradation": -0.10316833294928074,
+      "paired_kl_improvements": 26
+    },
+    "approximately-512": {
+      "absolute_extended_endpoint_references": {
+        "mean_kl_at_most_0_02": false,
+        "mean_nll_delta_at_most_0_02": false
+      },
+      "absolute_references_by_candidate": {
+        "current_endpoint": {
+          "mean_kl_at_most_0_02": false,
+          "mean_nll_delta_at_most_0_02": false
+        },
+        "extended_endpoint": {
+          "mean_kl_at_most_0_02": false,
+          "mean_nll_delta_at_most_0_02": false
+        }
+      },
+      "all_gates_passed": true,
+      "candidates": {
+        "current_endpoint": {
+          "mean_mapped_native_kl": 1.174282168969512,
+          "mean_mapped_nll_delta": 0.7780502177774906,
+          "native_parity_passes": 32
+        },
+        "extended_endpoint": {
+          "mean_mapped_native_kl": 0.6796367159113288,
+          "mean_mapped_nll_delta": 0.27101533114910126,
+          "native_parity_passes": 32
+        }
+      },
+      "cases_beating_all_controls": 31,
+      "gates": {
+        "beats_all_source_controls": true,
+        "large_nll_degradations": true,
+        "mean_kl_gain": true,
+        "mean_nll_preservation": true,
+        "native_parity": true,
+        "paired_kl_improvements": true
+      },
+      "large_nll_degradations": 3,
+      "mean_kl_gain": 0.4946454530581832,
+      "mean_nll_degradation": -0.5070348866283894,
+      "paired_kl_improvements": 27
+    }
+  },
+  "candidate": "extended_endpoint",
+  "candidate_cumulative_updates": 4096,
+  "classification": "OLMO_GRANITE_COVERAGE_EXTENSION_NOT_SUPPORTED",
+  "comparator": {
+    "bytes": 3151,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-coverage-extension-v1/compare_extension.py",
+    "sha256": "8cbfcc0dd06ffccc9584bd123c877efcf807a95e911b46240cb8b3f6340f9e19"
+  },
+  "config": {
+    "bytes": 13973,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-coverage-extension-v1/evaluation-v1/protocol-h100-v1.json",
+    "sha256": "565ffd49eab8b8e4ac37b3445863f2a7b61a079885723a284e701859bdd146b7"
+  },
+  "data": {
+    "bytes": 18779153,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-coverage-extension-v1/data-v1/cases-v1.json",
+    "sha256": "349df740d1fea4ca2a0bfb42afc34ccc9801e7e306efe051664fe8c62347d5fb"
+  },
+  "execution_acceptance": {
+    "bytes": 1016,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-coverage-extension-v1/evaluation-v1/evaluation-independent-acceptance-v1.json",
+    "sha256": "8804433bdd99e0fba3b696a0dedfbc9123bfef68cd12c7d08cc51982505034a0"
+  },
+  "execution_acceptance_required": true,
+  "fresh_optimizer": true,
+  "measurements": {
+    "current_endpoint": {
+      "bytes": 776443,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-coverage-extension-v1/evaluation-v1/retrieved-evaluation-v1/run-v1/evaluation/current_endpoint-measurements.jsonl",
+      "sha256": "46cc5fe55e4ff3ca1c4e9ccdf9b2d16db5a54559c51f6ffb6673409bc7e6d36a"
+    },
+    "extended_endpoint": {
+      "bytes": 776402,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-coverage-extension-v1/evaluation-v1/retrieved-evaluation-v1/run-v1/evaluation/extended_endpoint-measurements.jsonl",
+      "sha256": "b43e3312f097d5acf9a8d706356cd34dd8e3d9ce350d6b5af7cf201363758cd2"
+    }
+  },
+  "optimizer_state_resumed": false,
+  "physical_closure": {
+    "bytes": 44378,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-coverage-extension-v1/evaluation-v1/evaluation-physical-closure-v1.json",
+    "sha256": "6708a12e01415ba64478f725592bd3a26e37b73ddcb7207ad54df005dbdc058d"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reference_argument_aliases": {
+    "endpoint": "extended_endpoint",
+    "initialized_start": "current_endpoint"
+  },
+  "reference_comparator_sha256": "248f9f70f8ecc699d7f8875124ea862a67d60855d5da1d1aff4710df33cdc85c",
+  "relative_gates": {
+    "large_nll_degradation_threshold": 0.1,
+    "maximum_large_nll_degradations": 8,
+    "maximum_mean_nll_degradation": 0.05,
+    "minimum_cases_beating_all_controls": 20,
+    "minimum_mean_kl_gain": 0.1,
+    "minimum_paired_kl_improvements": 20,
+    "required_native_parity_passes": 32
+  },
+  "result": {
+    "bytes": 12033,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-coverage-extension-v1/evaluation-v1/retrieved-evaluation-v1/run-v1/result.json",
+    "sha256": "3d4c003cf9b912b64c94754d5dad78962c87c12005437e3ca0903c4e417c7f25"
+  },
+  "route_qualified": false,
+  "schema": "olmo-granite-coverage-extension-gate-summary/v1",
+  "scope": "Fixed optimizer-reset coverage extension on 64 fresh frozen DEV cases; not four-model route qualification.",
+  "winner_selected": false
+}

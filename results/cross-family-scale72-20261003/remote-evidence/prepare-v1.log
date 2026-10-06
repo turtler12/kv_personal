@@ -1,0 +1,24 @@
+Traceback (most recent call last):
+  File "/usr/lib/python3.10/runpy.py", line 196, in _run_module_as_main
+    return _run_code(code, main_globals, None,
+  File "/usr/lib/python3.10/runpy.py", line 86, in _run_code
+    exec(code, run_globals)
+  File "/home/ubuntu/cross-family-scale72-20261003/src-v1/research/router/research/real_kv_transfer/cross_family_scale72.py", line 1117, in <module>
+    raise SystemExit(main())
+  File "/home/ubuntu/cross-family-scale72-20261003/src-v1/research/router/research/real_kv_transfer/cross_family_scale72.py", line 1095, in main
+    return _prepare(args)
+  File "/home/ubuntu/cross-family-scale72-20261003/src-v1/research/router/research/real_kv_transfer/cross_family_scale72.py", line 608, in _prepare
+    splits, actual_seed = _generate_excluded_splits(
+  File "/home/ubuntu/cross-family-scale72-20261003/src-v1/research/router/research/real_kv_transfer/cross_family_scale72.py", line 302, in _generate_excluded_splits
+    splits = generate_splits(
+  File "/home/ubuntu/cross-family-scale72-20261003/src-v1/research/router/research/real_kv_transfer/cross_family_scale_data.py", line 72, in generate_splits
+    base = make_cases(target_tokenizer, candidate_seed, 1, 8,
+  File "/home/ubuntu/cross-family-scale72-20261003/src-v1/research/router/research/real_kv_transfer/cross_family_prefill.py", line 155, in make_cases
+    prefix = tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=False, enable_thinking=False)
+  File "/home/ubuntu/cross-family-scale72-20261003/runtime/lib/python3.10/site-packages/transformers/tokenization_utils_base.py", line 1667, in apply_chat_template
+    rendered_chat, generation_indices = render_jinja_template(
+  File "/home/ubuntu/cross-family-scale72-20261003/runtime/lib/python3.10/site-packages/transformers/utils/chat_template_utils.py", line 482, in render_jinja_template
+    compiled_template = _compile_jinja_template(chat_template)
+  File "/home/ubuntu/cross-family-scale72-20261003/runtime/lib/python3.10/site-packages/transformers/utils/chat_template_utils.py", line 442, in _compile_jinja_template
+    raise ImportError(
+ImportError: apply_chat_template requires jinja2>=3.1.0 to be installed. Your version is 3.0.3.

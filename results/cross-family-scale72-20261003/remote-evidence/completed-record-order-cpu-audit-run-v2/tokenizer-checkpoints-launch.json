@@ -1,0 +1,9 @@
+{
+  "command": [
+    "/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python",
+    "-u",
+    "/home/ubuntu/cross-family-scale72-20261003/completed-record-order-audit-src-v2/run_completed_record_order_audits_v2.py"
+  ],
+  "pid": 2630710,
+  "started": 1791243586.2950974
+}

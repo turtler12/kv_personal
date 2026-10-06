@@ -1,0 +1,44 @@
+{
+  "approved": true,
+  "files": {
+    "collect_diagnostic.py": {
+      "bytes": 37170,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/alpha-zero-cleanup-contract-v1/collect_diagnostic.py",
+      "sha256": "8d8a441a500f22dc443eac16391c66fa4aa9534840af7a1f028c425087ddd318"
+    },
+    "collector-recovery-v1/collect_diagnostic_recovery.py": {
+      "bytes": 8839,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/alpha-zero-cleanup-contract-v1/collector-recovery-v1/collect_diagnostic_recovery.py",
+      "sha256": "2a0fda84a752bc111344148d676f101afe04f74da74d5c88584484f03644897e"
+    },
+    "collector-recovery-v1/collector-error-v1.json": {
+      "bytes": 1978,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/alpha-zero-cleanup-contract-v1/collector-recovery-v1/collector-error-v1.json",
+      "sha256": "f7f52df4c9e9339bc62ce459f59e32e1594d13c390348550c674e6f58a798a70"
+    },
+    "collector-recovery-v1/test_collect_diagnostic_recovery.py": {
+      "bytes": 5473,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/alpha-zero-cleanup-contract-v1/collector-recovery-v1/test_collect_diagnostic_recovery.py",
+      "sha256": "b9488438ff13ad37df070c9f57463047cb9301644e736b08f7bd706ca397300a"
+    },
+    "operate.py": {
+      "bytes": 7979,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/alpha-zero-cleanup-contract-v1/operate.py",
+      "sha256": "28588790605affbe0dbc441799ef7e56a7b198e5189b3dcc33c0e097022e7622"
+    }
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reviewed_by": "local_probe_review",
+  "route_qualified": false,
+  "schema": "olmo-granite-alpha-zero-collector-recovery-code-review/v1",
+  "scope": "One metadata-only recovery; exactly one runtime-alias correction; all other physical, numerical-diagnostic and provenance validations unchanged; no GPU rerun or tensor hash.",
+  "validation": {
+    "pyright_errors": 0,
+    "pytest_passed": 45,
+    "ruff": "PASS"
+  },
+  "verdict": "APPROVE_BYTE_EXACT_ALPHA_ZERO_COLLECTION_RECOVERY",
+  "winner_selected": false
+}

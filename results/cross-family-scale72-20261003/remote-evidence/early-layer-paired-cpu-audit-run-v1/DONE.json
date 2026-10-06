@@ -1,0 +1,7 @@
+{
+  "audit_done_sha256": "199fe7f4f661447a3acd472e84ef27bfa511c849bec2d9a5bf47c8412e7d3002",
+  "exit_code": 0,
+  "finished": 1791257690.0040371,
+  "proof_sha256": "f9ef0d536ea953c3563d19a12393a48684b06567b15e0ee4b7dcb922c1e9cb9b",
+  "task": "decode"
+}

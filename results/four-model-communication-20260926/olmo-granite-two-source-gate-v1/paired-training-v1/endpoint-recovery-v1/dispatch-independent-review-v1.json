@@ -1,0 +1,24 @@
+{
+  "approved": true,
+  "dispatcher": {
+    "bytes": 14900,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/paired-training-v1/endpoint-recovery-v1/dispatch_inspection.py",
+    "sha256": "ec5e853b2ac25faa78ca67f8b0396f98462582c8179d020cd4e681efb7191b49"
+  },
+  "promotion_allowed": false,
+  "pyright_errors": 0,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reviewed_by": "independent_local_probe_review",
+  "route_qualified": false,
+  "ruff_clean": true,
+  "schema": "endpoint-inspection-dispatch-independent-review/v1",
+  "test": {
+    "bytes": 6400,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/paired-training-v1/endpoint-recovery-v1/test_dispatch_inspection.py",
+    "sha256": "e950c17feea5c92d08a8d15940b753921d2982967b13254772c5a952043452ad"
+  },
+  "tests_passed": 10,
+  "verdict": "APPROVE_ONE_SHOT_CPU_INSPECTION_DISPATCH",
+  "winner_selected": false
+}

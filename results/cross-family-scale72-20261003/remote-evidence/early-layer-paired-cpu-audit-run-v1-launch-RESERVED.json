@@ -1,0 +1,21 @@
+{
+  "cpu_only": true,
+  "cuda_visible_devices": "",
+  "lock_inode": 26062851,
+  "phase": "launch",
+  "runner_sha256": "c11f79febda5d2546eebc01cc98582a4ad4a5f6021f525d273ccf520809fefe2",
+  "source_files_sha256": {
+    "audit_early_layer_paired_decode_v1.py": "94919dabae8ec3690dc03948d8259d97016e6bfffce4912498e747d28c630e6e"
+  },
+  "source_manifest_sha256": "8477324edae891ebafeb2ec51f61b0b12a3e190a2d9892483f59dd5c88e6db42",
+  "source_version": "early-layer-paired-audit-src-v1",
+  "started": 1791257467.387743,
+  "terminal_sha256": {
+    "early-layer-paired-src-v1/deployment-manifest.json": "4544867dbd4a48e381c89ceb6c9ed2521f90e373daa6b7a81ea61b828e957b42",
+    "early-layer-paired-v1-exit.json": "dfa08888aaf7ea5837de59f794e46f6e6bdbd0c4b30ba963931aeebe030cf346",
+    "early-layer-paired-v1-supervisor.json": "a486b4b1de3618bdc0fcf09e1c0056f37b4872dbacb68f86ddfce6da5c5ca88b",
+    "early-layer-paired-v1/DONE.json": "4c4c1050e07f2e74bcb55984597b179298a0335ebbf0654091b0a4a75e223829",
+    "early-layer-paired-v1/provenance.json": "3d612f7beff544acf3b566b12e055edcb995feeb6bcff93397584e51762e4e08",
+    "early-layer-paired-v1/rows.jsonl": "c68bd005502a8426f98d844399fa4a144c093b5c979964476fe5bbc0a757ca33"
+  }
+}

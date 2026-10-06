@@ -1,0 +1,8 @@
+{
+  "cpu_only": true,
+  "development_supervisor_sha256": "4873b7cfaae43484487f4bb771e8de3cd8c9bb1e8abbd2efa8a257f98e457c44",
+  "pid": 2576449,
+  "remote_time": 1791207656.3736553,
+  "runner_sha256": "e2e2ef27423633bd229f92ca0ab034eafd2e2fd368d3f6d1da2ccf073a9ff7a9",
+  "source_manifest_sha256": "b500409d7cf07370bdc54b0fe27176221dc27ad691a10df742d5e86749779ecc"
+}

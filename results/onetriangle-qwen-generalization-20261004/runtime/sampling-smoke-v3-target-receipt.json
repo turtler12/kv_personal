@@ -1,0 +1,189 @@
+{
+  "schema": "onetriangle.sampling-smoke.target-receipt.v3",
+  "completed": 1791165999.742666,
+  "model": "qwen3-32b",
+  "placement": "receiver spans logical cuda:1 and cuda:2 (physical GPUs 5 and 6)",
+  "raw_path": "results/onetriangle-qwen-generalization-20261004/runtime/sampling-smoke-v3-target-raw.json",
+  "raw_sha256": "5faa7d46d384556d0ef470379c3a668230c8036d808e56afa75cfe9115835161",
+  "preserved_source_smoke": {
+    "path": "results/onetriangle-qwen-generalization-20261004/runtime/sampling-smoke-v3-raw.json",
+    "sha256": "8bd9466f811ec41deaf221bf6d54ca4e2a2f6ed61fd505ecc9b62fe3ade5a510"
+  },
+  "prefill": {
+    "id": "c0a36412-018d-4db2-be52-e920d3e43c64",
+    "model": "qwen3-32b",
+    "context_tokens": 14,
+    "cache_bytes": 3670016,
+    "prefill_ms": 422.5718742236495,
+    "forward_lengths": [
+      14
+    ],
+    "forward_audit": "model_forward_pre_hook",
+    "context_sha256": "ddf43c8f57306a51f0553f1cd64c8f3e99c0ef956d9e349af1565ff4dccf81fd",
+    "token_sha256": "4cb95f1cfbda42733de3d6d71c468984994e0aad2d661dea3581d9755ac0c801"
+  },
+  "comparisons": {
+    "same_seed_after_intervening_equal": true,
+    "different_seed_differs": true,
+    "top_k_one_equals_greedy": true
+  },
+  "decodes": {
+    "seed17_first": {
+      "text": "Minerite",
+      "generation_token_ids": [
+        6217,
+        261,
+        632,
+        151645
+      ],
+      "sampling_policy": {
+        "mode": "sample",
+        "temperature": 0.6,
+        "top_p": 0.95,
+        "top_k": 20,
+        "seed": 17
+      },
+      "first_token_ms": 155.79692693427205,
+      "decode_ms": 406.2668480910361,
+      "forward_audit": "model_forward_pre_hook",
+      "target_forward_lengths": [
+        27,
+        1,
+        1,
+        1
+      ],
+      "finish_reason": "eos"
+    },
+    "seed91_intervening": {
+      "text": "Minerack",
+      "generation_token_ids": [
+        6217,
+        261,
+        473,
+        151645
+      ],
+      "sampling_policy": {
+        "mode": "sample",
+        "temperature": 0.6,
+        "top_p": 0.95,
+        "top_k": 20,
+        "seed": 91
+      },
+      "first_token_ms": 93.94037211313844,
+      "decode_ms": 318.8253310509026,
+      "forward_audit": "model_forward_pre_hook",
+      "target_forward_lengths": [
+        27,
+        1,
+        1,
+        1
+      ],
+      "finish_reason": "eos"
+    },
+    "seed17_repeated": {
+      "text": "Minerite",
+      "generation_token_ids": [
+        6217,
+        261,
+        632,
+        151645
+      ],
+      "sampling_policy": {
+        "mode": "sample",
+        "temperature": 0.6,
+        "top_p": 0.95,
+        "top_k": 20,
+        "seed": 17
+      },
+      "first_token_ms": 57.72888008505106,
+      "decode_ms": 193.37157905101776,
+      "forward_audit": "model_forward_pre_hook",
+      "target_forward_lengths": [
+        27,
+        1,
+        1,
+        1
+      ],
+      "finish_reason": "eos"
+    },
+    "greedy": {
+      "text": "RockSolid",
+      "generation_token_ids": [
+        35052,
+        45941,
+        151645
+      ],
+      "sampling_policy": {
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_p": 1.0,
+        "top_k": 0,
+        "seed": null
+      },
+      "first_token_ms": 55.17215188592672,
+      "decode_ms": 146.54241781681776,
+      "forward_audit": "model_forward_pre_hook",
+      "target_forward_lengths": [
+        27,
+        1,
+        1
+      ],
+      "finish_reason": "eos"
+    },
+    "top_k_one": {
+      "text": "RockSolid",
+      "generation_token_ids": [
+        35052,
+        45941,
+        151645
+      ],
+      "sampling_policy": {
+        "mode": "sample",
+        "temperature": 0.6,
+        "top_p": 0.95,
+        "top_k": 1,
+        "seed": 123
+      },
+      "first_token_ms": 56.230835150927305,
+      "decode_ms": 146.80322911590338,
+      "forward_audit": "model_forward_pre_hook",
+      "target_forward_lengths": [
+        27,
+        1,
+        1
+      ],
+      "finish_reason": "eos"
+    }
+  },
+  "post_health": {
+    "status": "ready",
+    "ready": true,
+    "error": null,
+    "loaded_models": [
+      "qwen3-32b",
+      "qwen3-8b"
+    ],
+    "sessions": 0,
+    "cache_bytes": 0,
+    "loaded_mappers": [],
+    "telemetry": {
+      "qwen3-8b": {
+        "prefill_tokens": 14,
+        "transfer_native_tokens": 0,
+        "transfer_refresh_tokens": 0,
+        "decode_forward_tokens": 150
+      },
+      "qwen3-32b": {
+        "prefill_tokens": 14,
+        "transfer_native_tokens": 0,
+        "transfer_refresh_tokens": 0,
+        "decode_forward_tokens": 148
+      }
+    }
+  },
+  "worker": {
+    "supervisor_pid": 2509659,
+    "server_pid": 2509666
+  },
+  "scope": "synthetic runtime smoke only; no MuSiQue or LongBench calls"
+}

@@ -1,0 +1,40 @@
+{
+  "observed_at": 1791034875.1623037,
+  "inventory": [
+    {
+      "file": "selection-step-00000.jsonl",
+      "bytes": 450478,
+      "mtime": 1791034634.1267192
+    },
+    {
+      "file": "selection-step-00000.summary.json",
+      "bytes": 2693,
+      "mtime": 1791034634.131719
+    },
+    {
+      "file": "selection-step-00128.jsonl",
+      "bytes": 451040,
+      "mtime": 1791034734.5978599
+    },
+    {
+      "file": "selection-step-00128.summary.json",
+      "bytes": 2694,
+      "mtime": 1791034734.6028597
+    },
+    {
+      "file": "selection-step-00256.jsonl",
+      "bytes": 450990,
+      "mtime": 1791034835.3309956
+    },
+    {
+      "file": "selection-step-00256.summary.json",
+      "bytes": 2684,
+      "mtime": 1791034835.3359954
+    },
+    {
+      "file": "selection-step-00384.jsonl",
+      "bytes": 166598,
+      "mtime": 1791034874.9402626
+    }
+  ]
+}

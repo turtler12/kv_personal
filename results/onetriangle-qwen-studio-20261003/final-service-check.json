@@ -1,0 +1,133 @@
+{
+  "checked_at": 1791016469.163899,
+  "status": "passed",
+  "url": "http://127.0.0.1:8765",
+  "health": {
+    "status": "ready",
+    "ready": true,
+    "error": null,
+    "loaded_models": [
+      "qwen3-32b",
+      "qwen3-8b"
+    ],
+    "sessions": 2,
+    "cache_bytes": 44646400,
+    "loaded_mappers": [
+      "qwen3-8b->qwen3-32b"
+    ],
+    "telemetry": {
+      "qwen3-8b": {
+        "prefill_tokens": 618198,
+        "transfer_native_tokens": 0,
+        "transfer_refresh_tokens": 0,
+        "decode_forward_tokens": 43074
+      },
+      "qwen3-32b": {
+        "prefill_tokens": 436625,
+        "transfer_native_tokens": 109,
+        "transfer_refresh_tokens": 0,
+        "decode_forward_tokens": 109034
+      }
+    }
+  },
+  "checks": [
+    {
+      "path": "/api/health",
+      "status": 200,
+      "bytes": 457,
+      "sha256": "122750d453ba8894df7ae52a2e1df0af35bdf3d4177befe7a66148f1d1d5d28f"
+    },
+    {
+      "path": "/api/results",
+      "status": 200,
+      "bytes": 4275303,
+      "sha256": "23724b7b0f0894bc489e56451cfac20b0d909ada2172a70a565837e92fe1bd35"
+    },
+    {
+      "path": "/artifacts/quality.png",
+      "status": 200,
+      "bytes": 81025,
+      "sha256": "4f073a04a5981f41e48fd8a1004af9753b3510eb01647706d9f89515fb9fa7f2"
+    },
+    {
+      "path": "/artifacts/category-quality.png",
+      "status": 200,
+      "bytes": 91219,
+      "sha256": "224614adfe6c9703410873d698c73a4fe178f3f1b2564b2cc5dc8bdbdde68ebb"
+    },
+    {
+      "path": "/artifacts/latency.png",
+      "status": 200,
+      "bytes": 126681,
+      "sha256": "e853a6e4912d610a2686f68e75abc2d1e7bf037696c30d81f3ba3ce1a50bc8f4"
+    },
+    {
+      "path": "/artifacts/fanout.png",
+      "status": 200,
+      "bytes": 112113,
+      "sha256": "da106f60e3ac4ba599ed19e88d14c3ac425b5b096d66ce279e2384d6736396af"
+    },
+    {
+      "path": "/artifacts/compositional.png",
+      "status": 200,
+      "bytes": 88266,
+      "sha256": "84019bc5adf8f31fee82cabab8f80ccebf2489d373559184a24f121d58db74e9"
+    },
+    {
+      "path": "/artifacts/thinking-comparison.png",
+      "status": 200,
+      "bytes": 170129,
+      "sha256": "73e6d44516b2ca1beabbe7e174987a4c0bdba1542b5331b5747123de6ec9803e"
+    },
+    {
+      "path": "/artifacts/development.png",
+      "status": 200,
+      "bytes": 168751,
+      "sha256": "654d4b914ec003dddbbc52f51c7f20840a290100807bc04a6ce267d62918f428"
+    },
+    {
+      "path": "/artifacts/hybrid.png",
+      "status": 200,
+      "bytes": 83326,
+      "sha256": "a5b164a9419c2b5dfe1279c9fb3e9efbf62c8c344b4abd5c71de382bc4759561"
+    },
+    {
+      "path": "/artifacts/precision.png",
+      "status": 200,
+      "bytes": 82523,
+      "sha256": "129a2d02d12df571a93fc99afc2ecf840974cb1f2107bc996858c34fe1b99d9e"
+    },
+    {
+      "path": "/artifacts/RESULTS.md",
+      "status": 200,
+      "bytes": 10649,
+      "sha256": "7d32d090d0aabd5d3f0127e4cc38f9e2dea40fc47949530446cf4eb078cba7dd"
+    },
+    {
+      "path": "/artifacts/independent-verification.json",
+      "status": 200,
+      "bytes": 21213,
+      "sha256": "bb7d312dd4e28a71bf55b0b75b2e8bd6c32f6f5f10ee412a052dacd971fb1130"
+    },
+    {
+      "path": "/artifacts/thinking-v4.json",
+      "status": 200,
+      "bytes": 348192,
+      "sha256": "9888accbb0965e19fe7da848a043a9e1bf184d1daa2abcb96d57764651da8545"
+    }
+  ],
+  "local_ui_launch": {
+    "pid": 60424,
+    "started": 1791016460.123521,
+    "command": [
+      "/Library/Frameworks/Python.framework/Versions/3.11/bin/python3",
+      "demos/onetriangle-transfer/server.py",
+      "--backend",
+      "http://127.0.0.1:8766",
+      "--port",
+      "8765"
+    ],
+    "url": "http://127.0.0.1:8765",
+    "reason": "Serve JSON artifact downloads as original bytes"
+  }
+}

@@ -1,0 +1,178 @@
+{
+  "adopted_parent": "campaign-v11",
+  "adoption_required_fields": {
+    "campaign": "campaign-v13",
+    "evaluation_outcomes_unseen_at_freeze": true,
+    "new_policy": "execution-lineage-without-cross-run-bit-identity",
+    "no_training_rerun": true,
+    "parent_campaign": "campaign-v11",
+    "protocol_amended": true,
+    "scientific_evaluation_gates_unchanged": true,
+    "step512_original_reproduction_requirement": "failed"
+  },
+  "all_floating_state_finite": true,
+  "bindings": {
+    "adoption_sha256": "adad7bbcca63216757445dc7fce0a3cfbc5a9cc1551616aa0c03d04edebc68dc",
+    "cpu_reproducibility_audit_sha256": "aba3fb6fc5dd45838528dd284d44d348c05cf743ab9731925183a0de9be1ce93",
+    "cpu_reproducibility_result_sha256": "0814c4d4278ecfea5bffa2077a5a278856d0975ff24bdbde7681ad3afbb8f122",
+    "first_update_aggregate_sha256": "3599d9d43eac00531d4f0ecccdbea75c45bdfce97c3fe9c8e6beb8b015e81882",
+    "first_update_audit_sha256": "e3377c4259b806f983115b15fb82360fae56ed380761ad1f7f30cc72364e9ab2",
+    "helper_sha256": "49832ffc4f0581eeacfbcf3052b2d942995a1c66a8b853c5762903ede238dbd5",
+    "script_sha256": "4ecf995cdc07c5d7c62e547ff41ff561a9af63b75c27201baf686aece8245e35",
+    "v10_config_sha256": "a922615518cfe66e3a5dc36a6b71eda60514b68daa5b7651a18f23a7cb73305e",
+    "v10_step0_sha256": "3bdd0fd9b4381efb5ab9cbdd817f50f8c0861daac0490037bb16cf79c60f3fc1",
+    "v10_train_done_sha256": "1de7039bb8107878c5544d639ef6d1c50e0f74038e078c20dc19f2f4aa496a71",
+    "v11_config_sha256": "2ee9c2627fbe5cca0e8795e5e1d6b3dc71160161e1fbd3551dabd590e4227b36",
+    "v11_supervisor_sha256": "cca8174365cb5fd4bb59a164cf253fd4b8327e4d183c24ab4c28f9f83a55dbb6",
+    "v11_train_done_sha256": "4209b6e59013295d3bc395b86f12419ca2a63d88f39a606241b450de1f465ca5"
+  },
+  "campaign": "campaign-v13",
+  "checkpoint_payloads_remain_in_place": true,
+  "checkpoint_sha256": {
+    "step-00000.pt": "e9549c9fb874e19ea38f6a797e12290f7a144e7935c9139f40fbdb2d6da49dea",
+    "step-00128.pt": "488f48a85975961320e93b76c29cc67a2bd5174193da014a9f60f4c0bc10ae47",
+    "step-00256.pt": "fe471a1f256e1131bb8af565d5c0824be373058ef014be2e39ca4cd516fadb0e",
+    "step-00384.pt": "f3344570becab37359f31fd7e2092d89a07ecb3c767fdf40977409f3c5f2000a",
+    "step-00512.pt": "0f12b00db9a9180dc6c7bc5bcecfa92dfca66b14145a59943c8273448b2d60c3",
+    "step-00640.pt": "a555dd6678e84ecda60b9ff87079feb5532d8116cd6f471d0ec9304fa2dac593",
+    "step-00768.pt": "1ed5cd55807af283566ad4d619735c8b80db8e3b0f6b8b4f1d69ba506e47a33e",
+    "step-00896.pt": "a877ff9640b1c88300edf8faacf67f477d41b5c42c925ba16bc85f29ac0831cc",
+    "step-01024.pt": "3129108a3321e101227efcaa7806a0ce9b7090ba60d7c34edb483ecb51a73fa5"
+  },
+  "checkpoint_steps": [
+    0,
+    128,
+    256,
+    384,
+    512,
+    640,
+    768,
+    896,
+    1024
+  ],
+  "checkpoints": [
+    {
+      "all_floating_state_finite": true,
+      "changed_residual_parameters": [],
+      "frozen_state_bit_identical": true,
+      "step": 0
+    },
+    {
+      "all_floating_state_finite": true,
+      "changed_residual_parameters": [
+        "down",
+        "up"
+      ],
+      "frozen_state_bit_identical": true,
+      "step": 128
+    },
+    {
+      "all_floating_state_finite": true,
+      "changed_residual_parameters": [
+        "down",
+        "up"
+      ],
+      "frozen_state_bit_identical": true,
+      "step": 256
+    },
+    {
+      "all_floating_state_finite": true,
+      "changed_residual_parameters": [
+        "down",
+        "up"
+      ],
+      "frozen_state_bit_identical": true,
+      "step": 384
+    },
+    {
+      "all_floating_state_finite": true,
+      "changed_residual_parameters": [
+        "down",
+        "up"
+      ],
+      "frozen_state_bit_identical": true,
+      "step": 512
+    },
+    {
+      "all_floating_state_finite": true,
+      "changed_residual_parameters": [
+        "down",
+        "up"
+      ],
+      "frozen_state_bit_identical": true,
+      "step": 640
+    },
+    {
+      "all_floating_state_finite": true,
+      "changed_residual_parameters": [
+        "down",
+        "up"
+      ],
+      "frozen_state_bit_identical": true,
+      "step": 768
+    },
+    {
+      "all_floating_state_finite": true,
+      "changed_residual_parameters": [
+        "down",
+        "up"
+      ],
+      "frozen_state_bit_identical": true,
+      "step": 896
+    },
+    {
+      "all_floating_state_finite": true,
+      "changed_residual_parameters": [
+        "down",
+        "up"
+      ],
+      "frozen_state_bit_identical": true,
+      "step": 1024
+    }
+  ],
+  "cpu_only": true,
+  "evaluation_outcomes_unseen_at_freeze": true,
+  "failed_cross_run_step512_exact_requirement_recorded": true,
+  "finished": 1791148153.9180763,
+  "first_update_evidence": {
+    "within_A": {
+      "forward_loss_ce_mse_exact": true,
+      "post_update_up_nonexact": true,
+      "pre_update_down_up_exact": true,
+      "raw_up_gradient_nonexact": true
+    },
+    "within_B": {
+      "forward_loss_ce_mse_exact": true,
+      "post_update_up_nonexact": true,
+      "pre_update_down_up_exact": true,
+      "raw_up_gradient_nonexact": true
+    }
+  },
+  "frozen_state_bit_identical_all_v11_checkpoints": true,
+  "models_captures_or_evaluation_loaded": false,
+  "no_training_rerun": true,
+  "numeric_tolerance_substituted_for_exactness": false,
+  "protocol_amended": true,
+  "quality_or_speed_claim": false,
+  "residual_changed_after_step0": true,
+  "schema_version": "scale72-adopted-training-proof/v1",
+  "started": 1791148121.7835183,
+  "step0_matches_v10_all_state": true,
+  "training_order": {
+    "all_training_metrics_finite": true,
+    "candidate_training_events": 1024,
+    "deterministic_two_pass_order_matches_config_seed": true,
+    "distinct_training_cases": 512,
+    "first_pass_case_order_sha256": "4eb5569545d9dc41ac74a6f993786d8fe2300bb7f9f3c11f8f19d8771cb25663",
+    "first_pass_matches_v10": true,
+    "full_case_order_sha256": "21694ed495ca4446939a03acb3d45dfe5e49c09d2593e7befb73d6080943053f",
+    "parent_training_events": 512,
+    "second_pass_case_order_sha256": "c600bc373978ec086e83b1a93cefa476cff7881a95200916403d6b55ddd98562",
+    "visits_per_case": 2
+  },
+  "training_policy_sha256": {
+    "smoke": "bcecdb02f4b0f7f8cba1b80b4f5f0b3d637644faeae6675e2f9dc163d5af4b12",
+    "train": "2419524419ec17c79708212fa6f148c5ea7d8f4f91804121ef68193a66281afc"
+  },
+  "validation_passed": true
+}

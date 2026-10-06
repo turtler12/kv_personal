@@ -1,0 +1,106 @@
+{
+  "schema": "onetriangle.natural-smoke-source-manifest.v1",
+  "files": {
+    "demos/onetriangle-transfer/train_nemotron_continuation.py": {
+      "bytes": 36952,
+      "sha256": "f8da9ac6a5f9dff0435aa3142553d5baa7292e8a49bb7f45c5b66d9b901d5f7a"
+    },
+    "demos/onetriangle-transfer/nemotron_continuation_data.py": {
+      "bytes": 25807,
+      "sha256": "b0d000c12abb32c1dc7fc38f41f0d2bdee9a99a94489d6a83d1653864d390575"
+    },
+    "demos/onetriangle-transfer/learned_mapper.py": {
+      "bytes": 8835,
+      "sha256": "6f1ad76a81bedeeadb2a9528af859636708b680c4a41a47a5e389d3b345747cc"
+    },
+    "demos/onetriangle-transfer/train_mapper.py": {
+      "bytes": 37728,
+      "sha256": "199614557b1ed43de62bb53f3d06bad97599f21da3d9d47cb3fdca224567782f"
+    },
+    "demos/onetriangle-transfer/reasoning_distillation.py": {
+      "bytes": 3658,
+      "sha256": "67cfddad5e5db262504359074703751b8efb94faae6f451032ef92a32ddf32fb"
+    },
+    "demos/onetriangle-transfer/reasoning_loss.py": {
+      "bytes": 4299,
+      "sha256": "81152415215a2a3699fc6ece3570dd7c985c30a5e560e3d09317a20a161ac693"
+    },
+    "demos/onetriangle-transfer/dataset.py": {
+      "bytes": 13098,
+      "sha256": "a034803720d8749a71c0d4c676b9b40b9eaf24483dd6f3e92b1248614ebdb182"
+    },
+    "demos/onetriangle-transfer/engine.py": {
+      "bytes": 50672,
+      "sha256": "962952889ae7d4a83773021a13a5bbe6a6fe13a3793677f1c873a437f64b20e2"
+    },
+    "demos/onetriangle-transfer/gpu_job.py": {
+      "bytes": 2430,
+      "sha256": "9277f798bf6a91619db62b20bc9a542f7fb5ab9c510ad40005947d7136d34357"
+    },
+    "demos/onetriangle-transfer/tests/test_train_nemotron_continuation.py": {
+      "bytes": 15466,
+      "sha256": "c33c063c1328ef1a3439af92a3a7073929059d9449f420a9571cd58de3b269cc"
+    },
+    "demos/onetriangle-transfer/tests/test_reasoning_loss.py": {
+      "bytes": 5684,
+      "sha256": "554db2c7c109c09ecf561049cbfb3936bf06dc3c883dae6f406c46e32ee46b3d"
+    },
+    "research/router/__init__.py": {
+      "bytes": 33,
+      "sha256": "48194831d3d5270e7c49054fad2560ceaf51d9d0749ca20eb933d986120e595a"
+    },
+    "research/router/research/__init__.py": {
+      "bytes": 37,
+      "sha256": "457b7e12d0a12bb8f8447b9351945831c98dd357a947fb705dc9576837c96593"
+    },
+    "research/router/research/real_kv_transfer/__init__.py": {
+      "bytes": 1643,
+      "sha256": "145c977ab0b336b9034637bb809789f7a66e2382b82cb3028a579b529c749a33"
+    },
+    "research/router/research/real_kv_transfer/cross_family_alignment.py": {
+      "bytes": 9372,
+      "sha256": "bad4875b73f36da606e8fc2e037740bf1d9e918fe1b7d1cd016649cfa7bc900e"
+    },
+    "research/router/research/real_kv_transfer/cross_family_alignment_fast.py": {
+      "bytes": 16790,
+      "sha256": "112e25621400919c1a8bbd1d37f13d37ff84c8191d3c7385f413e03c3e8f8bf2"
+    },
+    "research/router/research/real_kv_transfer/cross_family_prefill.py": {
+      "bytes": 48738,
+      "sha256": "7d806b59b98a90b94541538e634229170243e12e37adcd428eba36df53b1d32c"
+    },
+    "research/router/research/real_kv_transfer/cross_family_training.py": {
+      "bytes": 5047,
+      "sha256": "1930673d7430f5f818bdf00a8a88591aa31265b2373e0bb9907e8e36a9c6ed29"
+    },
+    "research/router/research/real_kv_transfer/cross_family_multigpu.py": {
+      "bytes": 20279,
+      "sha256": "0b8b851da77f2a998543ebca55f967644cf02cd5f64e72e743db9f1b003186d6"
+    },
+    "research/router/research/real_kv_transfer/cross_family_optimized.py": {
+      "bytes": 21363,
+      "sha256": "e8569000e0697d73706a160a71a287d121f3e8a14a8b8a190a4b4a8c3e03630d"
+    },
+    "research/router/research/real_kv_transfer/cross_family_preprocessing.py": {
+      "bytes": 9273,
+      "sha256": "8d2c3cda88936532a31da7cb2b50f605ba1498fef2339559c477f52cba6a78aa"
+    },
+    "results/onetriangle-qwen-generalization-20261004/NATURAL-CONTINUATION-PLAN.md": {
+      "bytes": 8530,
+      "sha256": "8560e0eb5c30f2258f73e084f577103acb4039374001c269fecb0bc34ac334ec"
+    },
+    "results/onetriangle-qwen-generalization-20261004/data/nemotron-continuation-selection.json": {
+      "bytes": 9178544,
+      "sha256": "cb1645d9a06e2f1468e37be1f935c882a6d82001d53d3800743c9588926683ab"
+    },
+    "results/onetriangle-qwen-generalization-20261004/data/nemotron-continuation-receipt.json": {
+      "bytes": 729,
+      "sha256": "5994ca149f4e1b36093ac369eaffae8802f1339f1c629e2c96b3bb38d62eed51"
+    }
+  },
+  "checkpoint": {
+    "path": "results/onetriangle-qwen-studio-20261003/training-v4/best.pt",
+    "bytes": 2251823395,
+    "sha256": "f57dc3d14946fa30189ff340c080fd22fc450d874479af4e6e04417a56f57e8c"
+  }
+}

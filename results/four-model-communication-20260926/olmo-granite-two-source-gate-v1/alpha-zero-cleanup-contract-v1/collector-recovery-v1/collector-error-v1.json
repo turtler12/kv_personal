@@ -1,0 +1,33 @@
+{
+  "accepted_model_artifacts_sha256": "696ec44a0e05f3f599c9157a9daa70e5d08fa2a5723a5bf69e08020f9b121e0a",
+  "accepted_model_identity": "ibm-granite/granite-3.3-8b-instruct@51dd4bc2ade4059a6bd87649d68aa11e4fb2529b",
+  "config": {
+    "bytes": 3776,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/alpha-zero-cleanup-contract-v1/protocol-h100-v1.json",
+    "sha256": "eed72e5e04e0e54a04c2bcc21a20dbabc80f820bfaa383835b33d1da4762f57d"
+  },
+  "exception": "ValueError: execution token proof changed",
+  "expected_runtime_alias": "granite",
+  "failure_stage": "metadata_only_remote_checker_before_local_retrieval",
+  "gpu_phase_rerun": false,
+  "local_physical_closure_written": false,
+  "local_retrieved_files": 0,
+  "normal_collector_runs": 1,
+  "observed_model_id": "granite",
+  "original_collector": {
+    "bytes": 37170,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/alpha-zero-cleanup-contract-v1/collect_diagnostic.py",
+    "sha256": "8d8a441a500f22dc443eac16391c66fa4aa9534840af7a1f028c425087ddd318"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "returncode": 1,
+  "root_cause": "collector compared trace model_id alias granite to the accepted full model identity instead of the frozen runtime alias",
+  "route_qualified": false,
+  "schema": "olmo-granite-two-source-gate-alpha-zero-cleanup-collector-error/v1",
+  "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 24, in <module>\n  File \"/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/alpha-zero-cleanup-contract-v1/code-v1/collect_diagnostic.py\", line 539, in validate_execution_proofs\n    raise ValueError(\"execution token proof changed\")\nValueError: execution token proof changed\n",
+  "tensor_files_hashed": 0,
+  "tensor_values_read": false,
+  "winner_selected": false
+}

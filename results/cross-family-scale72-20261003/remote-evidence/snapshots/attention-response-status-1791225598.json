@@ -1,0 +1,109 @@
+{
+  "compute": "2509666, GPU-ea009b3e-2d3e-9919-80ab-32f9d9c9643f, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n2509666, GPU-1eb2f5ea-1cb6-f9c0-dd7e-623b52618563, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n2509666, GPU-780a85bb-fa82-8b95-d13c-f974ec48477b, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n2518292, GPU-1376d956-093f-18f2-7bed-cdb5f616ad61, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n",
+  "gpus": "0, 0, 0\n1, 0, 0\n2, 0, 0\n3, 0, 0\n4, 17965, 0\n5, 33545, 0\n6, 33563, 0\n7, 64149, 0\n",
+  "logs": {
+    "attention-response-v1-prepare.log": "",
+    "prepare-attention-response-v1-supervisor.log": ""
+  },
+  "receipts": {
+    "prepare-attention-response-v1-launch.json": {
+      "command": [
+        "/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python",
+        "-u",
+        "/home/ubuntu/cross-family-scale72-20261003/attention-response-src-v1/supervise_attention_response_v1.py",
+        "--phase",
+        "prepare"
+      ],
+      "phase": "prepare",
+      "pid": 2602395,
+      "source_manifest_sha256": "59e1fb519f746b2e9493b3434fda293a1b10250f124377d024a6495d17ab6702",
+      "status": "launched",
+      "time": 1791225504.9325163
+    },
+    "prepare-attention-response-v1-supervisor.json": {
+      "admission": {
+        "cpu_only": true
+      },
+      "candidate": "attention-response-v1",
+      "command": [
+        "/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python",
+        "-u",
+        "/home/ubuntu/cross-family-scale72-20261003/attention-response-src-v1/train_attention_response_v1.py",
+        "--root",
+        "/home/ubuntu/cross-family-scale72-20261003",
+        "--output",
+        "/home/ubuntu/cross-family-scale72-20261003/attention-response-v1",
+        "--policy",
+        "/home/ubuntu/cross-family-scale72-20261003/attention-response-src-v1/policy.json",
+        "--stage",
+        "prepare"
+      ],
+      "completed": [
+        {
+          "done_sha256": "7d08fd07159e18dd3e87ad8488982d47e5b1a561b2244ffe538066f96353c920",
+          "exit_code": 0,
+          "finished": 1791225557.760802,
+          "stage": "prepare",
+          "started": 1791225505.3285177,
+          "worker_pid": 2602397
+        }
+      ],
+      "development_or_final_evaluated": false,
+      "finished": 1791225557.9846256,
+      "lock_inode": 26062851,
+      "phase": "prepare",
+      "pid": 2602395,
+      "policy_sha256": "a5ddd0b9e9ccc15b65e060b278cefb48872859dbe5b55d7bc08c66f45b005b07",
+      "predecessor_rejection_sha256": {
+        "hybrid_audit_sha256": "2700a4c730e037079c3405f6b99e354b7f12ff56d9f57b658fcfa63b95d2d185",
+        "hybrid_cpu_audit_sha256": "127b0a46e45ac4f813a37b46759b91260b8a63deff6a9e20ca7886d09af12064",
+        "hybrid_cpu_exit_sha256": "4ce2419afac038f0403a24e4ba20ccc8e30accde0f45fa6c655c9d2fac8716a3",
+        "hybrid_cpu_source_manifest_sha256": "b5751e7882bbc77944871ad6559c7e221a4447c7feeef878f36728dab939d060",
+        "hybrid_done_sha256": "94ff0507bdc0fdd35e92001dd54259f669208b7d48180031c43d68b450eb2a91",
+        "hybrid_exit_sha256": "c624af8e3a167740e262256a7f517c1218fe3673ecba4f882d94ac21ab1c547c",
+        "hybrid_provenance_sha256": "3d18e50fdcf2f39fd03b4499bb6ca5792e367c155a619f9f65b6e60f997a7938",
+        "hybrid_rows_sha256": "af55052b36b10b85c0329053a5eb3071dc74638bd773e1ae7e9e81cfa109bc70",
+        "hybrid_source_manifest_sha256": "5c7161e4a752aeda9b67023da65b9785d624496cfe45e42a37d79c84eee6339e",
+        "hybrid_supervisor_sha256": "5672fbb6c8f4eeb2e9195c33d6a2434d6f1358d49cc7a8e21e4c352f2f20a119",
+        "lower_lr_audit_sha256": "57c78ff73758d073280deb74dca7a30a157018ea0bcbfea50ca37b5df77db805",
+        "lower_lr_prepare_done_sha256": "fd7cdcbb6870354200a6c1864e52e860475c1a8e19e46e1f1c575e47033b8315",
+        "lower_lr_rows_sha256": "3ee8a9964b8b499f6d4d0df2fa439f64e9642949b0299e1da445779b52b10d3a",
+        "lower_lr_schedule_sha256": "6ff8a0d44ef26c7d5c3c03e7607948c5fee641d2bd1487bb02786af48baca4fb",
+        "lower_lr_selection_sha256": "c1f05eb9f8fea550b43d57a485debce930a18b6ea9ff2c37b31e256ef6b019ca",
+        "lower_lr_train_done_sha256": "6848c74984ec7d82129719b269e35d80899f21957e92fe1d935cf0eb4d3a9a49",
+        "neighbor_margin_audit_sha256": "790cb6fea51e93659af0c2a06940b5ab8692ca725f982f4804a876cd516c45e7",
+        "neighbor_margin_development_done_sha256": "91d2b61c0b1559e1e1010862376a4cabe7d33517fa91f1956a809044771de2be",
+        "neighbor_margin_exit_sha256": "f0223d0bef1b099ab6dfb4b07cc3ad989a1ae127fb4497f6c0ca4fbcd1aa88e8",
+        "neighbor_margin_negative_audit_sha256": "25ec3275a10bc4301da48117e97f7ef5a49d6f4e4297bbecc7deb0c824862eff",
+        "neighbor_margin_negatives_sha256": "0fb79d75652b2eeff77315008f1ccbd8876872191f1484f3aa922da64bcf8a48",
+        "neighbor_margin_prepare_audit_sha256": "318bfdb86c928869ca5066ba261672ce9a402b179424f9ef147465916dccad0f",
+        "neighbor_margin_prepare_done_sha256": "df4b576e4b1c737d327ddcb97b172a77720521c526407797987b0962c954c98e",
+        "neighbor_margin_rows_sha256": "95dd383c9e04998a86f058abed8604f20c56d08c79b7069a0902d5fc57a9789e",
+        "neighbor_margin_schedule_sha256": "6ff8a0d44ef26c7d5c3c03e7607948c5fee641d2bd1487bb02786af48baca4fb",
+        "neighbor_margin_selection_sha256": "7353dcdc3f8ad56f3925ec675a36f5949f4be693a3cef5d0b3feb31ad48e6334",
+        "neighbor_margin_supervisor_sha256": "4873b7cfaae43484487f4bb771e8de3cd8c9bb1e8abbd2efa8a257f98e457c44",
+        "neighbor_margin_train_done_sha256": "2f007a97faa7d0eb26b76388b5635a8a702027a8e660988ea37f53157cb57e81",
+        "neighbor_margin_training_exit_sha256": "5bb71d53c66c8640561de29f50bb3a71fcde3de4721b8ef55ce2403bd1c23a03",
+        "neighbor_margin_training_supervisor_sha256": "526557472278bb2ec244c84022cda00fe5ec9a0d33eed12e7da98ab4f81a4196"
+      },
+      "production_manifest_sha256": "58a3d5c807d21be5fff3a0a279b2fb6935fda5df1f11e59f19dd7d5463e951f6",
+      "production_source_version": "src-v10",
+      "source_manifest_sha256": "59e1fb519f746b2e9493b3434fda293a1b10250f124377d024a6495d17ab6702",
+      "source_version": "attention-response-src-v1",
+      "stage": "prepare",
+      "started": 1791225505.3276014,
+      "status": "complete",
+      "worker_pid": 2602397
+    }
+  },
+  "retrieved_sha256": {
+    "attention-response-src-v1/deployment-manifest.json": "59e1fb519f746b2e9493b3434fda293a1b10250f124377d024a6495d17ab6702",
+    "attention-response-v1-prepare-exit.json": "b34fafe2b160195421a9125618f7845a5d0dca6ae625791b9cefc93108bf403f",
+    "attention-response-v1/config.json": "e5ee536c596628c7d2f77cb8351bf68d9d7dd33ba45af5db1335266e974bd425",
+    "attention-response-v1/prepare/DONE.json": "7d08fd07159e18dd3e87ad8488982d47e5b1a561b2244ffe538066f96353c920",
+    "prepare-attention-response-v1-launch.json": "fe8024e5ccf06f0b75307abd6cdab9cd10999fed28deb57220f8e468b86f0f69",
+    "prepare-attention-response-v1-supervisor.json": "06f4753c4faad0ec9bf4a0e5bd3249d04d813866bda5f7d209e67cf3a893df8d"
+  },
+  "time": 1791225598.1932647,
+  "train_progress": []
+}

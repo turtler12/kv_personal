@@ -1,0 +1,12 @@
+{
+  "pid": 12213,
+  "started": 1791015686.677124,
+  "command": [
+    "/workspace/onetriangle-transfer/.venv/bin/python",
+    "demos/onetriangle-transfer/thinking_probe.py",
+    "--base-url",
+    "http://127.0.0.1:8766",
+    "--output",
+    "/dev/shm/onetriangle-runs/thinking-v4/thinking.json"
+  ]
+}

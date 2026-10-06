@@ -1,0 +1,149 @@
+{
+  "schema": "onetriangle.runtime-smoke.v1",
+  "observed_at_utc": "2026-10-05T00:41:06.145202+00:00",
+  "request": {
+    "source_model": "qwen3-8b",
+    "target_model": "qwen3-32b",
+    "transfer_call": "transfer(prefill_result, 'qwen3-32b')",
+    "context": "The deployment codeword is granite.",
+    "query": "What is the deployment codeword? Reply with only the codeword.",
+    "max_new_tokens": 12
+  },
+  "results": {
+    "prefill": {
+      "id": "11e785ee-0894-49d1-b350-ac586dbd26cc",
+      "model": "qwen3-8b",
+      "context_tokens": 11,
+      "cache_bytes": 1622016,
+      "prefill_ms": 330.08569991216063,
+      "forward_lengths": [
+        11
+      ],
+      "forward_audit": "model_forward_pre_hook",
+      "context_sha256": "ed6e49ea85295f2b221fa6dce8c09a10e2a5041dba82e7209292d5f1e2af2db8",
+      "token_sha256": "25ae00a394d983ef33c14c47e0b2967a0f798f246d62c5a7068e69c8e7caac2a"
+    },
+    "transfer": {
+      "id": "80211b69-9f04-4b64-8437-2e9bcd7c9901",
+      "source_id": "11e785ee-0894-49d1-b350-ac586dbd26cc",
+      "source_model": "qwen3-8b",
+      "model": "qwen3-32b",
+      "mode": "mapped",
+      "transfer_ms": 3730.235727969557,
+      "transfer_core_ms": 3730.235727969557,
+      "refresh_ms": 0.0,
+      "refreshed_tokens": 0,
+      "saved_prefill_tokens": 11,
+      "context_tokens": 11,
+      "cache_bytes": 2883584,
+      "token_sha256": "25ae00a394d983ef33c14c47e0b2967a0f798f246d62c5a7068e69c8e7caac2a",
+      "approximate": true,
+      "target_prefill_tokens": 0,
+      "target_forward_lengths": [],
+      "forward_audit": "model_forward_pre_hook",
+      "mapper": {
+        "path": "/home/ubuntu/onetriangle-qwen-generalization-20261004/weights/best.pt",
+        "sha256": "f57dc3d14946fa30189ff340c080fd22fc450d874479af4e6e04417a56f57e8c",
+        "format": "learned-cache-translator-v1",
+        "metadata": {
+          "schema": "onetriangle.qwen-cache-translator.v1",
+          "source_model_id": "Qwen/Qwen3-8B",
+          "source_revision": "b968826d9c46dd6066d109eabc6255188de91218",
+          "target_model_id": "Qwen/Qwen3-32B",
+          "target_revision": "9216db5781bf21249d130ec9da846c4624c16137",
+          "source_layers": 36,
+          "source_width": 2048,
+          "target_layers": 64,
+          "target_width": 2048,
+          "rank": 64,
+          "prompt_format": "engine._canonical_context_ids + engine._decode_suffix_ids(thinking=True, close_thinking=True)",
+          "dataset": {
+            "train_sha256": "208a7f8a6b207579a70d34dcbf48724cfcedb01977f094d67c7458179c9dfbeb",
+            "dev_sha256": "3771fc2c7887fb1e3c407e8b464831392178e16b849d8f854871b60dfef1d3dc",
+            "test_accessed": false
+          },
+          "objective": {
+            "answer_eos_ce": 1.0,
+            "teacher_kl": 2.0,
+            "normalized_cache_mse": 0.1,
+            "learning_rate": 3e-06,
+            "ridge_documents": 64,
+            "ridge_tokens_per_document": 256,
+            "ridge_total_documents": 0,
+            "calibration_mse_weight": 0.1
+          },
+          "training_dtype": "float32",
+          "inference_dtype": "bfloat16",
+          "geometry": {
+            "source_content_width": 2048,
+            "mapper_feature_width": 4096,
+            "target_content_width": 2048,
+            "target_device_split_layer": 32
+          },
+          "normalize_keys": false,
+          "data": {
+            "training_documents": 256,
+            "effective_train_sha256": "40f22ac9f6e65e6316627a98e10520e2be49cc7a95494dae24dc897d14bf603f",
+            "calibration_documents": 64,
+            "calibration_sha256": "57158c91757ff7f1c26b0a72e542d4e45493b59c609267a626904a9764eacc7c",
+            "calibration_file_sha256": "a6cc6e4111055e84165b08412590ccbae8d7dd7cafab729cbda66093588c41b5",
+            "calibration_provenance_sha256": "1b7d4f739a705512d87764720455d741ba9842f9d7ac29fac0798cdbd079d426",
+            "calibration_token_limit": 512,
+            "estimated_capture_bytes": 162655846400,
+            "initial_checkpoint": "/dev/shm/onetriangle-runs/train-v3/weights/best.pt"
+          },
+          "native_dev_metrics": {
+            "accuracy": 0.9375,
+            "nll": 0.03907321793441652,
+            "correct": 60,
+            "questions": 64,
+            "documents": 16
+          },
+          "step": 512,
+          "dev_metrics": {
+            "accuracy": 1.0,
+            "nll": 0.002620698867662131,
+            "correct": 64,
+            "questions": 64,
+            "documents": 16
+          }
+        }
+      }
+    },
+    "decode": {
+      "id": "80211b69-9f04-4b64-8437-2e9bcd7c9901",
+      "model": "qwen3-32b",
+      "text": "granite",
+      "generated_tokens": 2,
+      "generation_token_ids": [
+        67063,
+        632,
+        151645
+      ],
+      "decode_ms": 347.6533773355186,
+      "first_token_ms": 240.00169802457094,
+      "prepare_ms": 1.1983932927250862,
+      "tokens_per_second": 8.629284786451864,
+      "finish_reason": "eos",
+      "query_tokens": 16,
+      "cache_tokens": 11,
+      "target_prefill_tokens": 0,
+      "target_forward_tokens": 28,
+      "target_forward_lengths": [
+        26,
+        1,
+        1
+      ],
+      "forward_audit": "model_forward_pre_hook",
+      "approximate": true,
+      "thinking": false
+    }
+  },
+  "assertions": {
+    "two_argument_transfer_defaulted_to_mapped": true,
+    "mapped_receiver_prefill_tokens_zero": true,
+    "mapper_sha256_matches_frozen_v4": true,
+    "decoded_expected_answer": true,
+    "decode_finished_with_eos": true
+  }
+}

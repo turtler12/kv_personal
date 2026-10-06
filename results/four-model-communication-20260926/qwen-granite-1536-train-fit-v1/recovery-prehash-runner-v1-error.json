@@ -1,0 +1,8 @@
+{
+  "collector_invoked": false,
+  "exec_session": 43857,
+  "exit_code": 1,
+  "new_tensor_hash_boundary_reached": false,
+  "runner_defect": "Runner cut before source/checkpoint stats declarations but its added output referenced those variables. Raw tool error retained in task history; stderr was not captured. Corrected v2 cuts before native_bindings after stat declarations.",
+  "scientific_validator_changed": false
+}

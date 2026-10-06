@@ -1,0 +1,21 @@
+{
+  "allocator": {
+    "allocated_bytes": 0,
+    "max_allocated_bytes": 0,
+    "max_reserved_bytes": 0,
+    "reserved_bytes": 0
+  },
+  "free_disk_bytes": 2339601592320,
+  "gpu": {
+    "free_bytes": 63507005440,
+    "total_bytes": 102625181696,
+    "uuid": "GPU-6921986c-762e-7cca-b03f-abc354e13109"
+  },
+  "host_memory": {
+    "available_bytes": 517544542208,
+    "process_rss_bytes": 93782016
+  },
+  "own_bytes": 0,
+  "processes": [],
+  "unix": 1791245040.6379151
+}

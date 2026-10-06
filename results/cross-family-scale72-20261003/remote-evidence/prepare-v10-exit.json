@@ -1,0 +1,33 @@
+{
+  "completed": [
+    {
+      "command": [
+        "/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python",
+        "-u",
+        "/home/ubuntu/cross-family-scale72-20261003/src-v9/prepare_residual_only_v1.py"
+      ],
+      "exit_code": 0,
+      "finished": 1791088208.9276376,
+      "pid": 2391779
+    },
+    {
+      "command": [
+        "/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python",
+        "-u",
+        "/home/ubuntu/cross-family-scale72-20261003/src-v9/validate_prepared_v8.py",
+        "/home/ubuntu/cross-family-scale72-20261003/campaign-v10",
+        "--excluded",
+        "/home/ubuntu/cross-family-scale72-20261003/src-v9/historical-excluded-identities.json",
+        "--output",
+        "/home/ubuntu/cross-family-scale72-20261003/campaign-v10/prepare/independent-tokenizer-audit.json"
+      ],
+      "exit_code": 0,
+      "finished": 1791088232.1061246,
+      "pid": 2391791
+    }
+  ],
+  "exit_code": 0,
+  "finished": 1791088232.2337847,
+  "gpu_used": false,
+  "manifest_sha256": "1d36e5c8b4902213ce48499c7dd96ead8ac412a5070c43a6161a9ba9c276428e"
+}

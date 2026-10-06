@@ -1,0 +1,25 @@
+{
+  "files": {
+    "campaign-v12-adoption-proof-exit.json": {
+      "bytes": 131,
+      "sha256": "a19473ba36b8b23bd19fd9c12aa905e8349e08709746239b44e17d22f189233d"
+    },
+    "campaign-v12/adoption-preparation-DONE.json": {
+      "bytes": 1447,
+      "sha256": "7ccadb1c7e2fea1e658784c98038848b0f8a1871621d945634b590b73ef9d1e0"
+    },
+    "campaign-v12/adoption-proof.json": {
+      "bytes": 6297,
+      "sha256": "c774281d822f5fb17822dd5b5d9ba64c3b8ec59cfc89780a20f906987990634e"
+    },
+    "campaign-v12/adoption.json": {
+      "bytes": 6717,
+      "sha256": "bea80ff488696fe09b5b15f19485b203f9e9e0937c2c7816a312deb83cf4dbe8"
+    },
+    "prepare-v12-supervisor.json": {
+      "bytes": 1447,
+      "sha256": "7ccadb1c7e2fea1e658784c98038848b0f8a1871621d945634b590b73ef9d1e0"
+    }
+  },
+  "time": 1791148003.19513
+}

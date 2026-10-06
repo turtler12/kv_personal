@@ -141,15 +141,23 @@ def evaluate_one(
     max_new_tokens: int = 8,
     instrument: bool = True,
     native_reference: torch.Tensor | None = None,
+    allow_unchanged_counterfactual: bool = False,
 ) -> dict[str, Any]:
     """Evaluate one fresh-cache arm and return its auditable result row."""
 
     _validate_case(case)
     if arm not in ARMS:
         raise ValueError(f"unknown arm {arm!r}")
-    if arm in {"wrong_source", "wrong_native"} and _normalized_answer(
-        case["answer"]
-    ) == _normalized_answer(case["wrong_answer"]):
+    counterfactual_answer_changed = (
+        _normalized_answer(case["answer"]) != _normalized_answer(case["wrong_answer"])
+    )
+    if not isinstance(allow_unchanged_counterfactual, bool):
+        raise ValueError("allow_unchanged_counterfactual must be a boolean")
+    if (
+        arm in {"wrong_source", "wrong_native"}
+        and not counterfactual_answer_changed
+        and not allow_unchanged_counterfactual
+    ):
         raise ValueError(
             "original and counterfactual answers must differ for wrong-prefix arms"
         )
@@ -339,6 +347,8 @@ def evaluate_one(
         "answer": answer,
         "gold": case["answer"],
         "counterfactual_gold": case["wrong_answer"],
+        "counterfactual_answer_changed": counterfactual_answer_changed,
+        "unchanged_counterfactual_allowed": allow_unchanged_counterfactual,
         "correct": terminated
         and _normalized_answer(answer) == _normalized_answer(case["answer"]),
         "counterfactual_correct": terminated

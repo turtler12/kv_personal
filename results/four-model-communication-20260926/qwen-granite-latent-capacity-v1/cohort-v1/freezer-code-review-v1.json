@@ -1,0 +1,108 @@
+{
+  "approved": true,
+  "files": {
+    "IDENTITY-CONTRACT-AMENDMENT.md": {
+      "bytes": 5836,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/availability-identity-contract-v1/IDENTITY-CONTRACT-AMENDMENT.md",
+      "sha256": "024e74f57aa6d43590382afe3850fdfb2ee55226bba91da0726ca10c731b9d27"
+    },
+    "PROPOSAL.md": {
+      "bytes": 15984,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/PROPOSAL.md",
+      "sha256": "ae6f8369c08fc357b8ef2da19bf04709b1e6b69cef510d0efdf16633e3e72ec2"
+    },
+    "amendment-independent-review-v1.json": {
+      "bytes": 966,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/availability-identity-contract-v1/amendment-independent-review-v1.json",
+      "sha256": "1f40310dc03af0928c0a29bfddcc4a20247332fffa179785d229f2f54050aeb1"
+    },
+    "availability-audit-failure-v1.json": {
+      "bytes": 523,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/availability-audit-v1/availability-audit-failure-v1.json",
+      "sha256": "4dc84456b1fbc04a989bf56fa0be7f8c312493a187ae31ba9a55a481eda235b4"
+    },
+    "availability-audit-independent-acceptance-v1.json": {
+      "bytes": 6396,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/availability-identity-contract-v1/availability-audit-independent-acceptance-v1.json",
+      "sha256": "bd7f0a755207b5935f629e43cac38fe651c5e1d075dc37e76eff85d373b7261f"
+    },
+    "availability-audit-v1.json": {
+      "bytes": 34562516,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/availability-identity-contract-v1/availability-audit-v1.json",
+      "sha256": "c9d01cc284d3006dfe4bd1ac804d1cb752d9b3645b8be3d7cdd6a2288da65fec"
+    },
+    "code-review-v1.json": {
+      "bytes": 1439,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/availability-audit-v1/code-review-v1.json",
+      "sha256": "b04a46c2d61cc060ae900db81f14e25604258086a11ef8411c4a9ca6376fa78c"
+    },
+    "freeze_cohort.py": {
+      "bytes": 30960,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/cohort-v1/freeze_cohort.py",
+      "sha256": "ac61f3cdcf3ee1a40ee61b18fb65305faf8c8854d1210aa7f0035d0762317978"
+    },
+    "identity-contract-code-review-v1.json": {
+      "bytes": 4525,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/availability-identity-contract-v1/code-review-v1.json",
+      "sha256": "e8997c5e4160e74fde63118014ff4b3f740b4f4d8d46580e0ece3038c3d4bb38"
+    },
+    "original-failure-evidence-v1.json": {
+      "bytes": 2251,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/availability-audit-v1/execution-failure-v1/evidence.json",
+      "sha256": "fad8f8bdb3c36c1c490752fffdc520f477dace5d5ba4a02b387118492c20af99"
+    },
+    "prepare_availability.py": {
+      "bytes": 27859,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/availability-audit-v1/prepare_availability.py",
+      "sha256": "eb6a1177c1d092022df6769287de10c5807ab7b0d1f0476cf34f6a364147407c"
+    },
+    "prepare_availability_identity_contract.py": {
+      "bytes": 34968,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/availability-identity-contract-v1/prepare_availability.py",
+      "sha256": "dc07c388055ce3462a20ccc9f3d486147ca16397239b5219a478b69983754d3c"
+    },
+    "proposal-independent-review-v1.json": {
+      "bytes": 800,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/proposal-independent-review-v1.json",
+      "sha256": "e3ae21d715b1a0cf2e52af7bc5a9bd0d7666c598e5042527f22df9aa8ed83816"
+    },
+    "select_frozen_cohort.py": {
+      "bytes": 9172,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/cohort-v1/select_frozen_cohort.py",
+      "sha256": "be3f54a9f255ca6889630f4133e248ff423493e190d46c64dd2f618926b8d5df"
+    },
+    "selector-code-review-v1.json": {
+      "bytes": 977,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/cohort-v1/selector-code-review-v1.json",
+      "sha256": "f62975c35188f4bb4d05b7cdaa7f769ec95531e940a73c610dc16c7184036c77"
+    },
+    "test_freeze_cohort.py": {
+      "bytes": 17937,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/cohort-v1/test_freeze_cohort.py",
+      "sha256": "d615954e8d853afc1904fc154f0997f2eeecc341265d0b2f1923e3ded421afb9"
+    },
+    "test_prepare_availability.py": {
+      "bytes": 11426,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/availability-audit-v1/test_prepare_availability.py",
+      "sha256": "de0de55ad21861ba1cbb62a713708fbaa22f8bcaae0dfb13f1b7d5928348bed2"
+    },
+    "test_prepare_availability_identity_contract.py": {
+      "bytes": 15203,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/availability-identity-contract-v1/test_prepare_availability.py",
+      "sha256": "fd6946cf3e51715ba27d75cc5a41b0a02b7ec2852deb74e4781db2e4530b60d4"
+    },
+    "test_select_frozen_cohort.py": {
+      "bytes": 10023,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/cohort-v1/test_select_frozen_cohort.py",
+      "sha256": "64688cc314061bb76cc21b09ed5de57e7d51615acca24230d6582fee4aa1dd09"
+    }
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reviewed_by": "independent_local_probe_review",
+  "route_qualified": false,
+  "schema": "qwen-granite-latent-capacity-cohort-freezer-code-review/v1",
+  "verdict": "APPROVE_ONE_SHOT_DEV64_COHORT_FREEZER",
+  "winner_selected": false
+}

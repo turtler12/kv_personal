@@ -1,0 +1,21 @@
+{
+  "compiled_on_original_host": true,
+  "evaluation_targeted_tests": 18,
+  "files": {
+    "audit_length_adaptation_preparation_v2.py": "36c2b66de9fa7ae05fe08ae49e9b911d2dbbcb5ae3e4a828d2d206eccb1e955d",
+    "evaluate_length_adaptation_v2.py": "c65b04a8f7f302f80915700291615ba653a27a01aa27b78bcc3a34b47cf8f83d",
+    "independent-development-validation-v13.json": "949881f84ff73fffa3dd0528d69c556fbcbf6f12cc57875ed6c5a533ad22486a",
+    "policy.json": "5736e781b23f7d6abb18005f3c9f610b1213fa8bdf8d6bce5befcc4dfd730acd",
+    "supervise_length_adaptation_evaluation_v2.py": "a06e8844f47d0a246fb2109367079e320c350ee6b58abdf1ee240d9ab0c8bae4",
+    "supervise_length_adaptation_v2.py": "74bc0f3a963097d81f998cee1fc0cfb614992a662f1c4c3422831e49ee75e375",
+    "train_length_adaptation_v2.py": "1cae0338ba10ef12a20cbbc289e14a6242c20519e1254638577b92a09ced5403"
+  },
+  "independent_critic_training_and_final_evaluator_passed": true,
+  "plan_sha256": "8c8dfbf71948102856c3cad0294ae83fae2b14408d9a5397355cdf542ce013f6",
+  "policy_sha256": "5736e781b23f7d6abb18005f3c9f610b1213fa8bdf8d6bce5befcc4dfd730acd",
+  "pyright_passed": true,
+  "review_passed": true,
+  "ruff_passed": true,
+  "strict_predecessor_audit_sha256": "01503a36264fdfbabe48b7d3630ab78455783298a3712f93604fe3a1ce02780b",
+  "training_targeted_tests": 24
+}

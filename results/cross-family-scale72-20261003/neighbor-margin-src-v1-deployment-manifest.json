@@ -1,0 +1,13 @@
+{
+  "files": {
+    "audit_neighbor_margin_preparation_v1.py": "8d778477505ab81f4ac1add3b11d6641cdc97fef4996b6166c87af4954d8d588",
+    "dev-next-iteration-analysis-v9.md": "5b261f27a190191d7e62152619e98c91150f62e9d51a2b15d3ff521010de48b0",
+    "independent-development-validation-lower-lr-v2.json": "57c78ff73758d073280deb74dca7a30a157018ea0bcbfea50ca37b5df77db805",
+    "neighbor-margin-development-rationale-v1.json": "e00925323d7b5cab5d17118fe74e59c1a5f5b050a3d9454071f81949cd272252",
+    "neighbor_margin_objective_v1.py": "e815c6b5019f15ca57060c47394d8a1ba81f3bfb2e57e8f78717f811d56b27a6",
+    "policy.json": "59aea4eed1491fbc00757dbde352e051ade5c869c8a3d1d77779df0845c02ff6",
+    "supervise_neighbor_margin_v1.py": "7b0a7f29c1e3003a7f5e5da03c51ba2738973820bc17c99341f85306e5506157",
+    "train_neighbor_margin_v1.py": "4e5e84cb77aee2c8c5ddf16375669ec3134ebaf9c645ae31d94398d5e66a1885"
+  },
+  "version": "neighbor-margin-src-v1"
+}

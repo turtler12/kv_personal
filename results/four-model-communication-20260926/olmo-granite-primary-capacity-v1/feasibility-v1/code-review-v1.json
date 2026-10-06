@@ -1,0 +1,69 @@
+{
+  "approved": true,
+  "files": {
+    "build_bundle.py": {
+      "bytes": 13039,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/feasibility-v1/build_bundle.py",
+      "sha256": "fcbfd1fc746d9331c7ab45ef29955f6d0f3664fd912df6edf305dfe908c9aea4"
+    },
+    "collect_feasibility.py": {
+      "bytes": 59635,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/feasibility-v1/collect_feasibility.py",
+      "sha256": "a00ebab3083edd30607b407bb00448298a6c66daaa97d281b591c8bd5261fab0"
+    },
+    "launch_feasibility.py": {
+      "bytes": 14375,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/feasibility-v1/launch_feasibility.py",
+      "sha256": "132102f1679ca9986f01e79ed6d5e574a7faf0cdc08ac9e9871f52b9cb110d12"
+    },
+    "operate.py": {
+      "bytes": 10618,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/feasibility-v1/operate.py",
+      "sha256": "4cb5af2f008e6ee04b21056f5275a5fa55701d03e0a166d91428a29f4f216d7f"
+    },
+    "probe_phase.py": {
+      "bytes": 54298,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/feasibility-v1/probe_phase.py",
+      "sha256": "29c50ad39c89e97b99ad96e1e7a67048f730d46ca44b1b432a6002398195fad5"
+    },
+    "test_build_bundle.py": {
+      "bytes": 4901,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/feasibility-v1/test_build_bundle.py",
+      "sha256": "93c809c2f8bad9aa36591942ec31a3879ada5834563cf98229b731c70ac80718"
+    },
+    "test_collect_feasibility.py": {
+      "bytes": 43857,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/feasibility-v1/test_collect_feasibility.py",
+      "sha256": "f78439e4421ad40f0c6f0ac9abfc0774c7fa341d0bf7378f5eb8f69b626aba12"
+    },
+    "test_launch_feasibility.py": {
+      "bytes": 5996,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/feasibility-v1/test_launch_feasibility.py",
+      "sha256": "a13716c687d07e8e52a404a2b14d9cfea12986ec95a204b7fd0384550c192151"
+    },
+    "test_operate.py": {
+      "bytes": 5231,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/feasibility-v1/test_operate.py",
+      "sha256": "6e9048909614058c4cacc72a29800cf79987a623a3f6b07718248f34e0b30a5c"
+    },
+    "test_probe_phase.py": {
+      "bytes": 21866,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/feasibility-v1/test_probe_phase.py",
+      "sha256": "1f20b9afe78b86328adf9d1141ab20ceec87d57ab5fa9b13d3ddb5a688e43705"
+    }
+  },
+  "independent_reviewers": {
+    "collector": "/root/local_probe_review",
+    "producer": "/root/local_probe_review",
+    "six_infrastructure_files": "/root/local_probe_review"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "recorded_utc": "2026-10-05T10:53:25.406981+00:00",
+  "route_qualified": false,
+  "schema": "olmo-granite-primary-capacity-feasibility-code-review/v1",
+  "scope": "One fixed four-probe run after immutable bundle replay, actual remote CPU preflight, capacity check, and independent readiness. Full accepted forward/backward lifetimes, real AdamW step and resident moments, no reusable endpoints. Metadata collection once after successful bounded lifecycle and strict cleanup. No historical tensor hashing or transport.",
+  "verdict": "APPROVE_FIXED_PRIMARY_CAPACITY_FEASIBILITY_CODE",
+  "winner_selected": false
+}

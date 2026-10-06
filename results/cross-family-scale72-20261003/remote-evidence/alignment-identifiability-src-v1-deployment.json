@@ -1,0 +1,21 @@
+{
+  "diagnostic_launched": false,
+  "finished": 1791244545.3718674,
+  "frozen_datasets_transferred": false,
+  "lock_inode": 26062851,
+  "phase": "deploy",
+  "private_tensors_transferred": false,
+  "private_training_arrays_transferred": false,
+  "record_order_cpu_done_sha256": "314a69f6c539c87ba7ef17343570b2448fbab95727c6d69d7c8f7ffd06aeb676",
+  "record_order_strict_audit_sha256": "1ef88650fffb6849da27e15b02c78a8de4386e4be36278ada97f6cb1035e3f88",
+  "record_order_supervisor_sha256": "53e86dfddb750858e64b082d52e0e0d5ee37a729d67442553fb3630aa3e54cf5",
+  "reservation_sha256": "fc03f748798353f5f1034e080e574157d2068334f02ae8e6a92c26bb35fe97c8",
+  "source_files_sha256": {
+    "ALIGNMENT-IDENTIFIABILITY-v1-PLAN.md": "846d00abc3d7ce4a5f1641e0c411ccea4c14f06e6fe3836928abf4b3ef87cb98",
+    "audit_alignment_identifiability_v1.py": "ed6cc040bc63fb0cbdf7ff692f4f030934c67e02a33805ec8ec48f7402d2f1d5"
+  },
+  "source_manifest_sha256": "6d927b86f7e86afdd12080d6f6bec604e965cb49fa878b6694fe0848f419aeac",
+  "source_version": "alignment-identifiability-src-v1",
+  "started": 1791244545.3700807,
+  "status": "deployed"
+}

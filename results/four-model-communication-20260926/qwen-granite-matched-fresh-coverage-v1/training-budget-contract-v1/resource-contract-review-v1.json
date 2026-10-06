@@ -1,0 +1,36 @@
+{
+  "approved": true,
+  "endpoint_collector_hashes_so_far": 0,
+  "files": {
+    "collect_training_resource_contract_v1.py": {
+      "bytes": 13498,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/training-budget-contract-v1/collect_training_resource_contract_v1.py",
+      "sha256": "d2be16a9efdbc7908ec4c3649333169df2f7168b86c403df25d16d5e52b35b75"
+    },
+    "resource-contract-diagnostic-v1.json": {
+      "bytes": 503719,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/training-budget-contract-v1/resource-contract-diagnostic-v1.json",
+      "sha256": "e58020f78856ac27219d710ab58a75637b2e53aee9506019f7bdc31ab72db28d"
+    },
+    "test_collect_training_resource_contract_v1.py": {
+      "bytes": 13738,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/training-budget-contract-v1/test_collect_training_resource_contract_v1.py",
+      "sha256": "bf6648d59f8486e349ad46ba8bc8d5efbf07387d982f0c9b8059babdf98c7d10"
+    },
+    "training-collector-optimizer-contract-error-v1.json": {
+      "bytes": 590,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/training-budget-contract-v1/training-collector-optimizer-contract-error-v1.json",
+      "sha256": "9085f216f48538496e341a376d216af6ebf07e979b68fcc2256da23381025dce"
+    }
+  },
+  "gpu_rerun_allowed": false,
+  "previous_remote_prehasher_attempts": 2,
+  "pyright_errors": 0,
+  "remote_verifier_sha256": "1fe8db61a94e1110207885468164df8cc94fca1de03b47364d7ebf861891d4f4",
+  "reviewer": "local_probe_review",
+  "ruff": "PASS",
+  "schema": "matched-fresh-training-resource-contract-review/v1",
+  "tests_passed": 62,
+  "unix": 1791094098.9664829,
+  "verdict": "APPROVE_FIRST_ENDPOINT_PHYSICAL_COLLECTION"
+}

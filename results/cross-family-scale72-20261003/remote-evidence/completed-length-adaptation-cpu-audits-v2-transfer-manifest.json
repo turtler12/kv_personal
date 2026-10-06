@@ -1,0 +1,64 @@
+{
+  "checkpoint_payloads_transferred": false,
+  "files": {
+    "completed-length-adaptation-cpu-audit-run-v2/DONE.json": {
+      "bytes": 112,
+      "sha256": "dcf03b046764e7510db1087699f7d7032a79c00296c2a0831ba8d992c627f8d4"
+    },
+    "completed-length-adaptation-cpu-audit-run-v2/decode-exit.json": {
+      "bytes": 104,
+      "sha256": "d54dcb0f8ef3de5d1fe3f7cbd542a6b38041107b9b5a8bcf9fad6f7c42f0317a"
+    },
+    "completed-length-adaptation-cpu-audit-run-v2/decode-launch.json": {
+      "bytes": 295,
+      "sha256": "2bd06b3bba3feb881fb2245ff1c41c01d1d1b40111f6f74a7aca873fd7a883ac"
+    },
+    "completed-length-adaptation-cpu-audit-run-v2/decode.log": {
+      "bytes": 106,
+      "sha256": "1b56c87ac6e3a9f0631cdbc0068cf00f647659c147a38aeef2b4e8d18a4ae7a4"
+    },
+    "completed-length-adaptation-cpu-audit-run-v2/launch.json": {
+      "bytes": 458,
+      "sha256": "377e1041436705c2539f2b09de90b214f1d741b8cf366a1e21404cc8ca2b634f"
+    },
+    "completed-length-adaptation-cpu-audit-run-v2/runner.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "completed-length-adaptation-cpu-audit-run-v2/runner.py": {
+      "bytes": 1339,
+      "sha256": "f7bb2e4c7a5b0db585687124e1970aa21d786f16084b9a90fcc8cd7d5620ccb8"
+    },
+    "completed-length-adaptation-cpu-audit-run-v2/tokenizer-checkpoints-exit.json": {
+      "bytes": 105,
+      "sha256": "b578352caa0bee2b11764253639e294c32674d56e48f572700425acc60ad4a51"
+    },
+    "completed-length-adaptation-cpu-audit-run-v2/tokenizer-checkpoints-launch.json": {
+      "bytes": 290,
+      "sha256": "d7fe7ef573eaff364684256ac14dbd87564b470b2e4d1e90029187e4d5292dec"
+    },
+    "completed-length-adaptation-cpu-audit-run-v2/tokenizer-checkpoints.log": {
+      "bytes": 106,
+      "sha256": "009c6237cc8a3180ea36104ed7d6c2f0c1a0d238474dcc2cdfa2987fb3e06e74"
+    },
+    "length-adaptation-evaluation-v1/audits-v2/checkpoint-hash-validation.json": {
+      "bytes": 4241,
+      "sha256": "474723f871797b806bbb1cdae8e9148b30fc16eb0695ba6b1673b0d8e6b1935b"
+    },
+    "length-adaptation-evaluation-v1/audits-v2/completed-cpu-audits.json": {
+      "bytes": 4147,
+      "sha256": "d1556db5043e6b0fea308c905bc4030bcb3ecd1c4cc0501056d750b7983e8cdf"
+    },
+    "length-adaptation-evaluation-v1/audits-v2/development-tokenizer-audit.json": {
+      "bytes": 4967,
+      "sha256": "4c870b78d14d659ae3ef6b3d78f8374be29ff2f35e301181983f1f56b271f70f"
+    },
+    "length-adaptation-evaluation-v1/audits-v2/generated-token-decode-audit.json": {
+      "bytes": 5366,
+      "sha256": "3360c6743f2145a8142987525798265111f45ba57471a127261337d659376ef2"
+    }
+  },
+  "frozen_dataset_text_transferred": false,
+  "metadata_only": true,
+  "time": 1791177180.962302
+}

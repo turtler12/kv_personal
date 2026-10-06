@@ -1,0 +1,11 @@
+{
+  "archive_sha256": "5f65ede34e753c5ccbe6cb422d6f43364e65983acb29880345ab36192f11cfa2",
+  "production_source_unchanged": "src-v6",
+  "time": 1791054753.8776326,
+  "verified_files": {
+    "diagnose_v7_precision_v1.py": "752dcf920abe1b57b1faffb332812ee641a1b22134fbd9d4654bf1572194a82d",
+    "mapper-drift-diagnostic-v1.py": "114848497c9d8341222b261b600ec8cc06b519f0525866dac42fb8971eb5b014",
+    "supervise_v7_precision_diagnostic_v1.py": "cf1486483df4c6f93be049204ec6ada47072cfa572c3291275c65a8e52dcb52c"
+  },
+  "version": "diagnostics-v2"
+}

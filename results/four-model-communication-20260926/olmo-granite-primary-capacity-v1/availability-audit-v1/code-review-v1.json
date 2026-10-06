@@ -1,0 +1,50 @@
+{
+  "adapter_implementation_approved": false,
+  "approved": true,
+  "data_selection_approved": false,
+  "files": {
+    "INVENTORY-REUSE-AMENDMENT.md": {
+      "bytes": 3202,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/availability-audit-v1/INVENTORY-REUSE-AMENDMENT.md",
+      "sha256": "417b2469ae891051d8848364fd5fdbecb451e5114641c45d63d7256ca03f8cf8"
+    },
+    "amendment-independent-review-v1.json": {
+      "bytes": 920,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/availability-audit-v1/amendment-independent-review-v1.json",
+      "sha256": "714ed48e464f9f56d5840432fca91b1b1a446789d84cc563b06fc96300230c3a"
+    },
+    "prepare_availability.py": {
+      "bytes": 25330,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/availability-audit-v1/prepare_availability.py",
+      "sha256": "a63d6a68c185eb4506696a9a071857574da60d4172fa4e59d87b87fc953be666"
+    },
+    "test_prepare_availability.py": {
+      "bytes": 10494,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/availability-audit-v1/test_prepare_availability.py",
+      "sha256": "4496f9010e9b217b992662cdada6bb4fca35474a0c21872ec4e1167fbcd71179"
+    }
+  },
+  "gpu_execution_approved": false,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reviewed_by": "/root",
+  "route_qualified": false,
+  "schema": "olmo-granite-primary-capacity-availability-code-review/v1",
+  "scope": "One CPU-only audit after local exposure metadata becomes stable. Exact fixed accepted pool and GH64 prerequisite; current dependency and full exposure scans bracket eligibility; no selection or alternate pool. Previously caught unpublished render-count and runtime-bracket/publication defects are repaired.",
+  "validation": {
+    "actual_metadata_prerequisites_passed": true,
+    "audit_executed": false,
+    "bound_candidate_rows": 3753,
+    "corpus_reenumerated": false,
+    "current_dependency_files_verified": 35,
+    "current_dependency_sha256": "053f9e046c1447ec53a9a8ca76ae391a11fbc18683d2de6ca381a342c1922ef2",
+    "exposure_scan_performed_during_review": false,
+    "model_or_tensor_access": false,
+    "pyright_errors": 0,
+    "ruff_check_and_format_passed": true,
+    "targeted_tests_passed": 13
+  },
+  "verdict": "APPROVE_ONE_CONSERVATIVE_CPU_AVAILABILITY_AUDIT",
+  "winner_selected": false
+}

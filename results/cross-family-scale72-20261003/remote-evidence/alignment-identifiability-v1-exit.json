@@ -1,0 +1,19 @@
+{
+  "artifact_sha256": {
+    "DONE.json": "b71f290c62260421e837e573f17201b12da4c773b660efc0ce0368c4afb694bf",
+    "RESERVED.json": "f534a7a345c7cf75b9a8324cf6e8021102319e417b9058b5f5e03ac3b97bfe1d",
+    "RESULT.json": "97c2d22d1da8d0b40ac7b974ab5e25ecca18a9cf8c4a2c445a361a60fc5025ec"
+  },
+  "command": [
+    "/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python",
+    "-u",
+    "/home/ubuntu/cross-family-scale72-20261003/alignment-identifiability-src-v1/audit_alignment_identifiability_v1.py"
+  ],
+  "cpu_only": true,
+  "exit_code": 0,
+  "finished": 1791244587.5834517,
+  "pid": 2632229,
+  "schema_version": "scale72-alignment-identifiability-process/v1",
+  "source_manifest_sha256": "6d927b86f7e86afdd12080d6f6bec604e965cb49fa878b6694fe0848f419aeac",
+  "started": 1791244552.8660097
+}

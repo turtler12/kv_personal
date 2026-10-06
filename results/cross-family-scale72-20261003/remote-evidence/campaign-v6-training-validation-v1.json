@@ -1,0 +1,117 @@
+{
+  "artifact_sha256": {
+    "capture_manifest": "3b2d420c0cac14470112728557321c47f98dee392915f3b3df4ef7ca01bbe3f8",
+    "config": "dfae9637b71fc060076aeb2ba13b4953d3544e95df43e3aa766d0566c17fb5a0",
+    "coverage": "6d65e83c53924f396ce5287ea31f632e58e52b72d2b5586bf531d5f7fd8efd00",
+    "events": "2d43f390ddf5045100e3fdd03480344c3404e86652c3336d34c5eb0e07bed038",
+    "iteration": "316b65afa2f5d0a1a1f5f533818f601c8c7c7c75574001a49c77d6aa2942b1aa",
+    "paired_capture_contexts": "992842169fdd84b8c83b211b752561a5a12f3f04a40af3763efa91eae44b9585",
+    "prepare_audit": "2a838399fc3d248be55dfd2e83b7d7fc630d4e828a05da3e3d9b46edc10ea69b",
+    "ridge_fit": "b1f87f2cac506614166173a7be79180fcd74c5567423b082e06c12f6e02c1a19",
+    "smoke_done": "b0a1ac8ec1eeeab81e147c8b7f2bec443a5e5b6764898524b819176f61d3b112",
+    "strict_validator_source": "cd5434df02433a45b2ee43dac584bf84534077b42817806ebe80eb4842d9a3b2",
+    "supervisor_snapshot": "6a8e9548c8060cf3fa10650382df471a7cebeff1b4074a7f60041d4e581c62da",
+    "train_done": "ed3fd433afc968b18127188990a64e5da87b39d2426c564e60e24fc4bdd365e1",
+    "train_exit": "6aaa1135e3a722ef64ba378f88d664755b53be568c21531b6e8bbd402e48eeea"
+  },
+  "bindings": {
+    "smoke_done_to_all_artifacts": true,
+    "supervisor_completed_train_receipt_matches_exit_receipt": true,
+    "supervisor_to_iteration_and_prepare_audit": true,
+    "train_done_to_ridge_fit": true,
+    "train_done_to_smoke_done": true
+  },
+  "captures": {
+    "event_rows": 1024,
+    "manifest_rows": 1024,
+    "paired_context_rows": 1024,
+    "strict_order_and_metadata_check_passed": true
+  },
+  "checkpoints": {
+    "expected_schedule": [
+      0,
+      128,
+      256,
+      384,
+      512
+    ],
+    "manifest": {
+      "step-00000.pt": "17396b3f33b9c5507654edc14d47d790280421dd1a1f3596fc3c3c5f06a4b97e",
+      "step-00128.pt": "b08f691a7b1042f0b453d78957aba552ed3350e33e0096772f51ffc083b2d232",
+      "step-00256.pt": "f267f32f9fb7cf25cb35ee9292d85b8bf8f56a9a7a31d6adb402f06f513f3245",
+      "step-00384.pt": "7ebcaab363ef0011c232d3dff411589c22ef2a92a4856ae6ba336eb54e0ab15b",
+      "step-00512.pt": "49060b844583b704b313a913c136ede39b021fbc2ce57a4488e5ba013f5f47d2"
+    },
+    "manifest_shape_and_digest_format_valid": true,
+    "payload_digests_independently_rehashed": false
+  },
+  "coverage": {
+    "counterfactual_questions_per_case": 8,
+    "original_questions_per_case": 8,
+    "questions_per_case": 16,
+    "rows": 512,
+    "unique_case_ids": 512
+  },
+  "limitations": [
+    "Checkpoint tensor payloads were not retrieved, so the five checkpoint digests are validated only as the training manifest and are not independently rehashed.",
+    "The supervisor had already started development when the snapshot was captured; development selection, quality, controls, paired latency, and acceptance are outside this audit.",
+    "Final evaluation remains unaudited and no final or speed conclusion is made."
+  ],
+  "quality_speed_final_status": {
+    "answer_quality_audited": false,
+    "claims_permitted": false,
+    "development_audited": false,
+    "final_audited": false,
+    "latency_audited": false
+  },
+  "schema_version": "independent-scale72-v6-completed-training-validation/v1",
+  "scope": "Completed v6 training protocol, numerical records, manifests, and receipts only.",
+  "strict_validate_results_component_checks": {
+    "fp64_iteration": true,
+    "fp64_ridge_evidence": true,
+    "paired_training_context": true,
+    "training_checkpoint_manifest": true
+  },
+  "supervisor_snapshot": {
+    "development_worker_pid": 2312908,
+    "observed_at": 1791034834.5945325,
+    "source_version": "src-v5",
+    "stage": "development",
+    "status": "running",
+    "supervisor_pid": 2308134
+  },
+  "training": {
+    "all_metrics_finite": true,
+    "execution": "new",
+    "exit_code": 0,
+    "finished": 1791034490.8866065,
+    "metric_summary": {
+      "ce": {
+        "max": 4.195387612363675,
+        "mean": 0.12412672867214727,
+        "min": 3.460782885156277e-06
+      },
+      "gradient_norm": {
+        "max": 355.9416809082031,
+        "mean": 18.38186419405804,
+        "min": 0.0004982237005606294
+      },
+      "loss": {
+        "max": 4.200522629810848,
+        "mean": 0.12888212124200668,
+        "min": 0.0033699112516160316
+      },
+      "mse": {
+        "max": 0.12674594670534134,
+        "mean": 0.09510785139718791,
+        "min": 0.060697635635733604
+      }
+    },
+    "ordered_steps": true,
+    "questions_per_update": 16,
+    "steps": 512,
+    "supervised_tokens_per_update": 32,
+    "worker_pid": 2308300
+  },
+  "validation_passed": true
+}

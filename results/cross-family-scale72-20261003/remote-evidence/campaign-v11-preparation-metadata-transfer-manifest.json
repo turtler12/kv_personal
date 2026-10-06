@@ -1,0 +1,93 @@
+{
+  "data_hashes": {
+    "data/dev.json": "0c806a4250870c3581b17b45514d98fc4c0d87b704102d7759349e90063cdd91",
+    "data/final.json": "97f8b615d45791e67a40ee88943d4314c6b2feedd3b017c7f502f7fcb5ab57eb",
+    "data/test.json": "f6a463750e86d046ef26911a99892f30de88e7a5d40ab57062d95101424fbe4a",
+    "data/train.json": "81895b15a43d7ab86b35f4481ab68c0ef997263927502900dbbd586d8e994856",
+    "data/warmup.json": "97d26a6349050249e01a41f795f8f1cbc2fbb4cd379d55faec43919da54de832",
+    "prepare/derived-counterfactual-cases.json": "7ad4859da6636530ceef3ef6ed1c5751e1692999a9c0bc33e4ed5a5caf60b513"
+  },
+  "datasets_or_tensor_payloads_downloaded": false,
+  "files": {
+    "campaign-v11/config.json": {
+      "bytes": 6061,
+      "sha256": "2ee9c2627fbe5cca0e8795e5e1d6b3dc71160161e1fbd3551dabd590e4227b36"
+    },
+    "campaign-v11/data/hashes.json": {
+      "bytes": 421,
+      "sha256": "daee76ef45f1bc1b1232f35165afd1d85fcc7d7edb2967d413fc3eee5ffe8f06"
+    },
+    "campaign-v11/iteration.json": {
+      "bytes": 6078,
+      "sha256": "ff8572998ea9125529c56b44185a686600661c48cd91cc88afd2b96c6bd7e838"
+    },
+    "campaign-v11/prepare/DONE.json": {
+      "bytes": 3791,
+      "sha256": "4484edb6d242ab4aa3b5fa9a4905ff99439b96d068d5ee6543d121fd6180dff2"
+    },
+    "campaign-v11/prepare/independent-tokenizer-audit.json": {
+      "bytes": 7950,
+      "sha256": "d8be53cb3850969f78f62a4c6e19bf52c969352b6f6a8fec0c38c0cef7651f6f"
+    },
+    "prepare-v11-exit.json": {
+      "bytes": 1102,
+      "sha256": "21d6bdf60df61f77c7fdb2909b9a8686c7241275ac7a5db7de0df9e609fda295"
+    },
+    "prepare-v11-supervisor.json": {
+      "bytes": 1838,
+      "sha256": "28211bf6ecdecc0cc52d11f875c5e3a7d820f84c830c651ec8bcfb3a8e89cd3a"
+    }
+  },
+  "frozen_data_reused_from": "existing local campaign-v10 after exact remote SHA matching",
+  "observed_at": 1791095593.6148744,
+  "state": {
+    "campaign": "campaign-v11",
+    "command": [
+      "/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python",
+      "-u",
+      "/home/ubuntu/cross-family-scale72-20261003/src-v10/validate_prepared_v9.py",
+      "/home/ubuntu/cross-family-scale72-20261003/campaign-v11",
+      "--excluded",
+      "/home/ubuntu/cross-family-scale72-20261003/src-v10/historical-excluded-identities.json",
+      "--output",
+      "/home/ubuntu/cross-family-scale72-20261003/campaign-v11/prepare/independent-tokenizer-audit.json"
+    ],
+    "completed": [
+      {
+        "command": [
+          "/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python",
+          "-u",
+          "/home/ubuntu/cross-family-scale72-20261003/src-v10/prepare_residual_two_pass_v1.py"
+        ],
+        "exit_code": 0,
+        "finished": 1791095560.5592954,
+        "pid": 2403665
+      },
+      {
+        "command": [
+          "/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python",
+          "-u",
+          "/home/ubuntu/cross-family-scale72-20261003/src-v10/validate_prepared_v9.py",
+          "/home/ubuntu/cross-family-scale72-20261003/campaign-v11",
+          "--excluded",
+          "/home/ubuntu/cross-family-scale72-20261003/src-v10/historical-excluded-identities.json",
+          "--output",
+          "/home/ubuntu/cross-family-scale72-20261003/campaign-v11/prepare/independent-tokenizer-audit.json"
+        ],
+        "exit_code": 0,
+        "finished": 1791095583.765048,
+        "pid": 2403677
+      }
+    ],
+    "exit_receipt_sha256": "21d6bdf60df61f77c7fdb2909b9a8686c7241275ac7a5db7de0df9e609fda295",
+    "finished": 1791095583.876538,
+    "gpu_used": false,
+    "last_exit_code": 0,
+    "manifest_sha256": "58a3d5c807d21be5fff3a0a279b2fb6935fda5df1f11e59f19dd7d5463e951f6",
+    "pid": 2403664,
+    "source_version": "src-v10",
+    "started": 1791095557.0560305,
+    "status": "complete",
+    "worker_pid": 2403677
+  }
+}

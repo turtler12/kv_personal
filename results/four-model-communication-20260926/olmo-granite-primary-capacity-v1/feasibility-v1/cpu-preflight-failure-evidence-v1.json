@@ -1,0 +1,27 @@
+{
+  "archive": {
+    "bytes": 134040,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/feasibility-v1/code-config-data-v1.tar.gz",
+    "sha256": "5cac598db72d48d9fc1d9aa15f8cb72e8ade40dcf4dbe045ca2c0e0d9cfa14b8"
+  },
+  "config": {
+    "bytes": 9366,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/feasibility-v1/protocol-h100-v1.json",
+    "sha256": "8b3cbdf0fc3e396eb02d78ec47b021c90cae92e2741a48a940d1642d952e5bc4"
+  },
+  "explanation": "Accepted predecessor validator returns only its own old extrema; primary capacity study has different predeclared extrema in the same accepted full 2112-source manifest. No four-probe GPU run began.",
+  "failure": "ProbePhaseError: probe sources absent from accepted source manifest",
+  "gpu_started": false,
+  "historical_tensor_files_rehashed": 0,
+  "observed_session": 3443,
+  "phase": "remote CPU preflight validate_config",
+  "producer": {
+    "bytes": 54298,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/feasibility-v1/probe_phase.py",
+    "sha256": "29c50ad39c89e97b99ad96e1e7a67048f730d46ca44b1b432a6002398195fad5"
+  },
+  "recorded_utc": "2026-10-05T11:01:04.635415+00:00",
+  "returncode": 1,
+  "schema": "olmo-granite-primary-capacity-feasibility-preflight-failure/v1",
+  "tensor_values_loaded": false
+}

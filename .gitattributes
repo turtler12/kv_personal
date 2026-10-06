@@ -1,2 +1,4 @@
 # Experiment outputs are immutable artifacts. Preserve bytes and avoid text normalization.
 results/** binary
+# Preserve pinned upstream model-metadata bytes and their recorded hashes.
+data/public-four-model-dependencies-20261005/** binary

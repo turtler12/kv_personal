@@ -1,0 +1,22 @@
+{
+  "config": {
+    "bytes": 12379,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/feasibility-predecessor-contract-v3/protocol-gh200-v1.json",
+    "sha256": "c3f6ab2cf3533d33572630d271f995247b2ce2ae56e4d3aad54f98d5ed8942b4"
+  },
+  "duplicate_allowed": false,
+  "host": "192.222.58.253",
+  "kind": "four_fixed_latent_capacity_feasibility_probes",
+  "monitor_pid": 540897,
+  "output": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/feasibility-predecessor-contract-v3/attempt-v1/run-v1",
+  "pid": 540898,
+  "quality_certified": false,
+  "readiness": {
+    "bytes": 938,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/feasibility-predecessor-contract-v3/independent-readiness-v1.json",
+    "sha256": "8f6d62ad38fe63d2ead13b0a7b1234bd11cb0b299f888e99c5326c99ea50c95e"
+  },
+  "started_unix": 1791191859.392527,
+  "state": "RUNNING_GPU_OWNER_CONFIRMED",
+  "timeout_seconds": 900
+}

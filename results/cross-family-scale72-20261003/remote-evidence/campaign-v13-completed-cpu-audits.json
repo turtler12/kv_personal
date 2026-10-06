@@ -1,0 +1,32 @@
+{
+  "additional_post_final_tokenizer_audit_performed": false,
+  "adoption_proof_sha256": "68971c98dab3ff55d4823495f04a9dda86e03a96d49834a9f5e7a0ea3dce5eb4",
+  "adoption_sha256": "adad7bbcca63216757445dc7fce0a3cfbc5a9cc1551616aa0c03d04edebc68dc",
+  "campaign": "campaign-v13",
+  "checkpoint_hash_audit_sha256": "20d0ad05cb5d21e0a8cb489656f913e9ed6d76011d593d1b294116745b2be6c1",
+  "cpu_only": true,
+  "development_tokenizer_audit_performed": true,
+  "final_completed": false,
+  "final_tokenization_covered_by_preparation_audit": true,
+  "frozen_dataset_contents_transferred": false,
+  "preparation_token_audit_sha256": "d8be53cb3850969f78f62a4c6e19bf52c969352b6f6a8fec0c38c0cef7651f6f",
+  "script_sha256": "72ebac35b35f7d395ef00be77473988d88f2d947614a05689403b12bf2dc3143",
+  "selected_checkpoint_file": "step-01024.pt",
+  "selected_checkpoint_sha256": "3129108a3321e101227efcaa7806a0ce9b7090ba60d7c34edb483ecb51a73fa5",
+  "selected_step": 1024,
+  "selection_sha256": "cf8570599a6865bbb274c86208d2f400d711ca3f461d7a7c7b64be3250071d94",
+  "supervisor_sha256": "d708dff916c6fd694c254bfabd0f30466810c38dc88998034119283d1c122ff4",
+  "supervisor_status_at_start": "development_rejected",
+  "tensor_payloads_transferred": false,
+  "time": 1791159595.4215446,
+  "token_audit_command": [
+    "/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python",
+    "/home/ubuntu/cross-family-scale72-20261003/completed-v13-audit-src-v1/audit_development_tokens_v1.py",
+    "/home/ubuntu/cross-family-scale72-20261003/campaign-v13",
+    "03ebd15dab388a3a215f4477b0c310c592f95c5feaafc80b51136c04bc39914f"
+  ],
+  "token_audit_exit_code": 0,
+  "token_audit_sha256": "f0fa2b82a124e5703d67bdbd211f2181a052f7b3b578821ffa6096108328a4d4",
+  "token_script_sha256": "03ebd15dab388a3a215f4477b0c310c592f95c5feaafc80b51136c04bc39914f",
+  "validation_passed": true
+}

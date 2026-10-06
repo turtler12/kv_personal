@@ -1,0 +1,127 @@
+{
+  "approved": true,
+  "bit_preservation_amendment": {
+    "bytes": 3971,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/feasibility-bit-preserving-v1/BIT-PRESERVATION-AMENDMENT.md",
+    "sha256": "cc9f00ea1aab9a714ff68928d3232b3cadef5b4c4510ea2771140427b8cd7380"
+  },
+  "bit_preservation_approval": {
+    "bytes": 2095,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/feasibility-bit-preserving-v1/bit-preservation-plan-review-v1.json",
+    "sha256": "3c3f7b05d74ce86ba923c8d6b79d396c059317714da5d12515db5d64c851dd7f"
+  },
+  "bit_preservation_diagnostic_acceptance": {
+    "bytes": 1611,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/alpha-zero-bit-preserving-v1/diagnostic-independent-acceptance-v1.json",
+    "sha256": "f95476ce2fa8674753fa144385377c00e62b7699dea6aef92c2c1e6da4fc02bc"
+  },
+  "bit_preservation_diagnostic_physical_closure": {
+    "bytes": 4776,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/alpha-zero-bit-preserving-v1/diagnostic-physical-closure-v1.json",
+    "sha256": "9bdf2e3f30c7e78ba8fe2cbbbf1faa4a8346cbe8b25ed49eee6556829c8b2b20"
+  },
+  "bit_preservation_diagnostic_result": {
+    "bytes": 2285,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/alpha-zero-bit-preserving-v1/retrieved-diagnostic-v1/run-v1/result.json",
+    "sha256": "789970ea37eb4f8d4b9bd73636d41be6f40e01e73d829706b6cd722bf5c7e6dc"
+  },
+  "exact_zero_gate": {
+    "bytes": 5172,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/alpha-zero-recompute-v1/exact_zero_gate.py",
+    "sha256": "7322d6018f5facea94661a66e1637123956d659f9114581e121548d094b7be65"
+  },
+  "files": {
+    "build_bundle.py": {
+      "bytes": 28176,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/feasibility-recompute-v1/build_bundle.py",
+      "sha256": "cf5e4f7f22f3398f75a27e304e0dfe89d3266d7c96aae03061fe35e7d9bf789c"
+    },
+    "collect_feasibility.py": {
+      "bytes": 64480,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/feasibility-recompute-v1/collect_feasibility.py",
+      "sha256": "3d967073a0fdb30b1c929265f0043a8654e7bf8a3392bcbf1543182d4337d4cd"
+    },
+    "exact_zero_gate.py": {
+      "bytes": 5172,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/feasibility-recompute-v1/exact_zero_gate.py",
+      "sha256": "7322d6018f5facea94661a66e1637123956d659f9114581e121548d094b7be65"
+    },
+    "feasibility_phase.py": {
+      "bytes": 86415,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/feasibility-recompute-v1/feasibility_phase.py",
+      "sha256": "2f818429f2f817b773746c2377d47385aa232043aa8160f230af7ac6ae385540"
+    },
+    "launch_feasibility.py": {
+      "bytes": 14436,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/feasibility-recompute-v1/launch_feasibility.py",
+      "sha256": "a84418f450c2d53522187cc00add8d2e1972b20af9b61d1ecf1c8df820ef27f5"
+    },
+    "operate.py": {
+      "bytes": 9671,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/feasibility-recompute-v1/operate.py",
+      "sha256": "4f46f45a66b8d19b3d647c5eac80374b388d12bbc807d755c2c904eabf8621ce"
+    },
+    "test_build_bundle.py": {
+      "bytes": 10721,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/feasibility-recompute-v1/test_build_bundle.py",
+      "sha256": "eba74244eb2e8388323d8263ba074a40e54aa47ffa7af0f83429ac567a8d4db4"
+    },
+    "test_collect_feasibility.py": {
+      "bytes": 42731,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/feasibility-recompute-v1/test_collect_feasibility.py",
+      "sha256": "dbeb2e28e46774093073c9e5b7b3ff02af1e37bf14f56c66a35867671d632f15"
+    },
+    "test_feasibility_phase.py": {
+      "bytes": 47734,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/feasibility-recompute-v1/test_feasibility_phase.py",
+      "sha256": "d82a23da75fbae349c83bb7a0fdd1fc89a49f08d19aef3eef2125a2515f8e2cf"
+    },
+    "test_launch_feasibility.py": {
+      "bytes": 7301,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/feasibility-recompute-v1/test_launch_feasibility.py",
+      "sha256": "a9fe60a563a7ffc04fb53e2f61ba9bf61b12739c975f908aadaaaf11eff47c72"
+    },
+    "test_operate.py": {
+      "bytes": 4953,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/feasibility-recompute-v1/test_operate.py",
+      "sha256": "4e24d616ac9925e865bd74764f17bbb0f21a76f919fdb3fe0881889b5d1bf1bd"
+    }
+  },
+  "memory_amendment": {
+    "bytes": 1830,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/alpha-zero-recompute-v1/MEMORY-AMENDMENT.md",
+    "sha256": "8246ed6e775a377445657842986265862405037f45e212ed88f019c678b2eff7"
+  },
+  "memory_approval": {
+    "bytes": 1742,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/feasibility-recompute-v1/memory-plan-review-v1.json",
+    "sha256": "29443712e3527650aa1810b340c7e0b0787c2aff1385541fcf4592d030a1d180"
+  },
+  "memory_failure": {
+    "bytes": 64251,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/feasibility-bit-preserving-v1/memory-failure-evidence-v1.json",
+    "sha256": "005c4ca9e66ec2548388da04935e78722d09a93c9f57ecc2f6d79285a292934c"
+  },
+  "original_exact_zero_gate": {
+    "bytes": 4126,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/alpha-zero-bit-preserving-v1/exact_zero_gate.py",
+    "sha256": "6854c269bffb1f08de8633734f907903520f0f8d8e7f24c7c0a8bbb39e8a417b"
+  },
+  "previous_failure": {
+    "bytes": 15046,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/feasibility-device-contract-v1/receipt-failure-evidence-v1.json",
+    "sha256": "2ba6f508270cad3d90978c9e16c33a8a4b54f5fc07ba9bf824117f5583199c85"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "retry_amendment": {
+    "bytes": 6693,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/feasibility-receipt-contract-v1/retry-amendment-v1.json",
+    "sha256": "71b106822fc8b3df27ba9245f18589ff7f50c26a02fba455d49dcf25f8356abf"
+  },
+  "route_qualified": false,
+  "schema": "olmo-granite-two-source-gate-feasibility-recompute-code-review/v1",
+  "verdict": "APPROVE_FIXED_RECOMPUTE_FEASIBILITY_CODE",
+  "winner_selected": false
+}

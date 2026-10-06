@@ -1,0 +1,17 @@
+{
+  "gpu": {
+    "free_bytes": 81369497600,
+    "total_bytes": 102625181696,
+    "uuid": "GPU-6921986c-762e-7cca-b03f-abc354e13109"
+  },
+  "lock": {
+    "device": 64769,
+    "free": true,
+    "inode": 19190451
+  },
+  "old_protected_pid_present": false,
+  "owners": [],
+  "schema": "qwen-granite-generalization-fresh-capacity/v1",
+  "task_processes": [],
+  "unix": 1791014099.4070332
+}

@@ -1,0 +1,22 @@
+{
+  "acceptance_gates_passed": 75,
+  "acceptance_gates_total": 79,
+  "cpu_audits_passed": true,
+  "figure_manifest_sha256": "9bb6a7ae777e4869c4e607d7d71c4b4cf227f74f4ec8484f2451f1224541ebcb",
+  "figures": {
+    "development-attention-response-v1-latency.pdf": "12c592569b8183e9a04e88719404a2a07b5276f673f0de98c3e78b228ff79683",
+    "development-attention-response-v1-latency.png": "158e63fae644345c3f591ca5850fa88b264cc6a0c0f5e946809121fe4d9d2872",
+    "development-attention-response-v1-quality.pdf": "6a20384d5bad30dd3c656a0a6515acd4f4fabe9e609b241a5cd16b3f22248a99",
+    "development-attention-response-v1-quality.png": "b6b3f756f4e7226ddc13b0f0562325bc137c620793ebd5c8b99d205a4f7b7ec1"
+  },
+  "final_used": false,
+  "independent_audit_sha256": "265f577b8abe9b749af3d4b6e2f50083d0993d012c0fbe9497685a4cb56b0aa4",
+  "next_candidate_launched": false,
+  "protocol_valid": true,
+  "report_sha256": "596410531e6afcecafcc15871ec35d78d4403f738785a8d99b716c2b3a0a4a50",
+  "root_pdf_render_visual_review": "passed: both complete pages, legible labels, no clipping or overlap",
+  "schema_version": "scale72-attention-response-development-delivery/v1",
+  "scientific_acceptance_passed": false,
+  "time": 1791233125.892267,
+  "validator_sha256": "dd4b651f1b898ce1c3d15458238fa2d507cbf9e1a0bb7bf2a8c3b2f69ec99bbf"
+}

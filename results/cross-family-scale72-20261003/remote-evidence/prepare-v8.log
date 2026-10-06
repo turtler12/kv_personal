@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/home/ubuntu/cross-family-scale72-20261003/src-v7/prepare_rank128_training_v1.py", line 269, in <module>
+    main()
+  File "/home/ubuntu/cross-family-scale72-20261003/src-v7/prepare_rank128_training_v1.py", line 164, in main
+    parent_audit, parent_validator_sha = require_rejected_parent()
+  File "/home/ubuntu/cross-family-scale72-20261003/src-v7/prepare_rank128_training_v1.py", line 95, in require_rejected_parent
+    assert path.is_file(), f'missing parent evidence: {path}'
+AssertionError: missing parent evidence: /home/ubuntu/cross-family-scale72-20261003/campaign-v7-development-tokenizer-audit.json

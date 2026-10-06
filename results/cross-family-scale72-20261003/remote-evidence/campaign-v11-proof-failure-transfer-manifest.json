@@ -1,0 +1,34 @@
+{
+  "files": {
+    "campaign-v11-checkpoint-proof.log": {
+      "bytes": 597,
+      "sha256": "3be9c03245a1ff7afaed44b6284401753cc6e776ed36d18371ad78f4e82f526e"
+    },
+    "campaign-v11-supervisor.json": {
+      "bytes": 3666,
+      "sha256": "cca8174365cb5fd4bb59a164cf253fd4b8327e4d183c24ab4c28f9f83a55dbb6"
+    },
+    "campaign-v11-train-exit.json": {
+      "bytes": 122,
+      "sha256": "0ed749c760ff456897aadb1e94076e349d7747aa05b1eafbba994a479cc6385b"
+    },
+    "campaign-v11.log": {
+      "bytes": 462,
+      "sha256": "7575824070eae515a9da358d4c16f1ef38fdcf9af60a5006a752ffd4dcdd8f2e"
+    },
+    "campaign-v11/events.jsonl": {
+      "bytes": 476487,
+      "sha256": "6aba394d6dc33d30bf91c46deb79bca3322c45c99cbe02ba79eb263923ec7aa8"
+    },
+    "campaign-v11/train/DONE.json": {
+      "bytes": 1183,
+      "sha256": "4209b6e59013295d3bc395b86f12419ca2a63d88f39a606241b450de1f465ca5"
+    },
+    "campaign-v11/train/coverage.json": {
+      "bytes": 71299,
+      "sha256": "93264284ae160c61773bcfb1e201e05a25f95dd5afcf05c3384893aeb856980a"
+    }
+  },
+  "gpu": [],
+  "time": 1791102418.6211805
+}

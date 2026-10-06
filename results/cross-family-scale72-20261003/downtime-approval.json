@@ -1,0 +1,25 @@
+{
+  "time_utc": "2026-10-03T06:07:55.735563+00:00",
+  "user_message": "start it bro",
+  "context": "User responded immediately after being told GPU training had not started because automatic approval review blocked stopping live inference services and the pending downtime approval was the blocker. This is affirmative approval to proceed with the previously disclosed service shutdown and experiment.",
+  "scope": {
+    "209.20.157.40": [
+      "deepseek-v4.service"
+    ],
+    "68.209.74.213": [
+      "llama-70b-speculative.service",
+      "qwen-safety-8b.service",
+      "qwen-safety-32b.service",
+      "kv-audio-bridge.service"
+    ],
+    "192.222.58.253": [
+      "lingbot-libero.service"
+    ]
+  },
+  "constraints": [
+    "Recheck for new active experiments first",
+    "Preserve all files",
+    "Preserve entire192.222.52.111 host",
+    "Graceful service-manager stops only"
+  ]
+}

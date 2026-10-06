@@ -1,0 +1,12 @@
+{
+  "config_sha256": "0506594ed6ad980c8e76586099fde6a920920fa444a9fc32ae072bfb6fe31bbe",
+  "monitor_pid": 454887,
+  "output": "/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/evaluation-native-shape-retry-v1/attempt-v1/run-v1",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "olmo-granite-route-evaluation-dispatch/v1",
+  "unix": 1791000814.9495974,
+  "winner_selected": false
+}

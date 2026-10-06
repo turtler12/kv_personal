@@ -1,0 +1,147 @@
+{
+  "accepted_endpoint_checkpoint": {
+    "bytes": 278287737,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/training-v1/attempt-v1/run-v1/training/adapter-endpoint-00576.pt",
+    "sha256": "3bf235b5d37c0d5229b823ae642696b791ad1f4e577f5f10e692fc1650bc6f98"
+  },
+  "accepted_evidence_bindings": {
+    "accepted_extension_plan": {
+      "bytes": 9846,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-extension-v1/PLAN.md",
+      "sha256": "041c34bf7a683e1d14cecbd7b8eb6c7c5b1424706a6642cff2bb630f24ea36d5"
+    },
+    "comparison": {
+      "bytes": 6943,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/comparison-v1.json",
+      "sha256": "fa800ca71b7023dbef0f45126decadc48056822e6ecd8f0b70d9889a16faed4a"
+    },
+    "endpoint_freeze": {
+      "bytes": 2127,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-extension-v1/training-v1/retrieved-training-v1/run-v1/training/ENDPOINT-FROZEN.json",
+      "sha256": "cac84b9abdda6400a393019cb088d486de3a8177291f22b34a1814b6bba86686"
+    },
+    "endpoint_metadata": {
+      "bytes": 5302,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-extension-v1/training-v1/retrieved-training-v1/run-v1/training/adapter-endpoint-00576.json",
+      "sha256": "ffd1e0ec157ba41c79acd5a356e962ca6f69edd79b6112306a7ee438a3e0f22c"
+    },
+    "evaluation_acceptance": {
+      "bytes": 1046,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/evaluation-independent-acceptance-v1.json",
+      "sha256": "4e61f67c434490f9d5c2e8e02f727ec051dd2f8f515839f42fef691ad2b539ef"
+    },
+    "evaluation_physical_closure": {
+      "bytes": 64779,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/evaluation-physical-closure-v1.json",
+      "sha256": "4faaca3da347e9739800e1cece095df844b5b0daa000aee1085be6e7fe3cdfba"
+    },
+    "evaluation_result": {
+      "bytes": 12271,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/retrieved-evaluation-v1/run-v1/result.json",
+      "sha256": "d4b103d50fe8c68f8f5f8fd5cdbb877e39cbf1143e3770c20ce0f512400d717d"
+    },
+    "exact_pool_availability_failure": {
+      "bytes": 1861,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-2048-v1/data-availability-retry-failure-v1.json",
+      "sha256": "007e5b3956f690f337ab70511ddc3cb019f018f9b2d825bfc27c7cb9c8c064aa"
+    },
+    "initial_availability_failure": {
+      "bytes": 1633,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-2048-v1/data-availability-failure-v1.json",
+      "sha256": "29c016ed025dc60119291145a3922b8d4e694221603d1b7fc965fbe8a4f0dbfd"
+    },
+    "stopped_2048_plan": {
+      "bytes": 9471,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-2048-v1/PLAN.md",
+      "sha256": "5961903ccf61d6bb4b59ecb3054b319137fdfd329aa61589fefa33f51f799915"
+    },
+    "training_acceptance": {
+      "bytes": 1004,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-extension-v1/training-v1/training-independent-acceptance-v1.json",
+      "sha256": "20db90a63ea11531ee9168ef28c38fc8ef21b24d214e528e1648759f75682668"
+    },
+    "training_physical_closure": {
+      "bytes": 144341,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-extension-v1/training-v1/training-physical-closure-v1.json",
+      "sha256": "6fc0116ff4ab796c62e05fa1cd3f05deda3259a8e0535774e5a93ee1fca22620"
+    },
+    "training_result": {
+      "bytes": 6659,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-extension-v1/training-v1/retrieved-training-v1/run-v1/result.json",
+      "sha256": "792e1198845bf94b140f6528f077481baf1f093dca8e895bed946e1dadbbc432"
+    }
+  },
+  "accepted_result_summary": {
+    "approximately-256": {
+      "absolute_kl_0_02_passed": false,
+      "absolute_nll_0_02_passed": false,
+      "controls_passed": 32,
+      "current_mean_kl": 1.7620254531502724,
+      "extended_mean_kl": 0.7744449209421873,
+      "paired_improvements": 32,
+      "relative_gates_passed": true
+    },
+    "approximately-512": {
+      "absolute_kl_0_02_passed": false,
+      "absolute_nll_0_02_passed": false,
+      "controls_passed": 32,
+      "current_mean_kl": 2.0504703372716904,
+      "extended_mean_kl": 0.8279565246775746,
+      "paired_improvements": 32,
+      "relative_gates_passed": true
+    }
+  },
+  "availability_evidence": {
+    "approximately_256_quartiles": {
+      "q1": 251,
+      "q2": 638,
+      "q3": 1195,
+      "q4": 827
+    },
+    "complete_balanced_cohort_proven": false,
+    "exhaustive_train_articles": 19436,
+    "previous_required_per_quartile": 256,
+    "proposed_required_per_quartile": 240
+  },
+  "data_selected": false,
+  "fixed_counts": {
+    "added_updates": 1920,
+    "cumulative_updates": 2496,
+    "epochs": 1,
+    "prior_updates": 576,
+    "scored_tokens": 64,
+    "training_cases": 1920,
+    "training_per_bucket": 960,
+    "training_per_bucket_quartile": 240,
+    "validation_cases": 64,
+    "validation_per_bucket_quartile": 8
+  },
+  "gpu_used": false,
+  "interpretation_limits": {
+    "availability_proves_complete_cohort": false,
+    "held_out_examples_available_for_training_or_tuning": false,
+    "intervention": "fresh article-disjoint coverage plus 1,920 fixed additional updates",
+    "isolates_dataset_size": false,
+    "isolates_update_count": false,
+    "source_family_causal_claim": false
+  },
+  "model_forward_performed": false,
+  "network_used": false,
+  "pending_exclusion_prerequisite": {
+    "currently_frozen": false,
+    "role": "exclude independently frozen fresh H-study cohort before any selection",
+    "selection_or_execution_allowed_before_freeze": false,
+    "study": "olmo-granite-selected-layer-comparison-v1"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "question": "One fixed fresh-AdamW 1,920-case extension from accepted step 576 to step 2,496, evaluated on a separately frozen fresh DEV64 after the H-study cohort is added to exclusions.",
+  "route_qualified": false,
+  "runtime_seed": 2026100222,
+  "schema": "qwen-granite-coverage-1920-prospective-inputs/v1",
+  "selection_seed": 2026100301,
+  "state": "PROSPECTIVE_PLAN_ONLY_EXECUTION_BLOCKED",
+  "tensor_values_read": false,
+  "winner_selected": false
+}

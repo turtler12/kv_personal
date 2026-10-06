@@ -1,0 +1,20 @@
+{
+  "approved": true,
+  "archive_sha256": "c67136a40ccfd71be4097726550abf59cbb1252fb16d7be1de02e1f80956c22d",
+  "code_review_sha256": "3db9b018c56966fa3f8e9852eb82650f46f44c0a977f287a0d137266bfec3d39",
+  "collector_sha256": "b7121e104c743bca280f97b42d343b5f008ea9dbe28c8203b5840ed08e005c7b",
+  "config_sha256": "2063f0b009d901a8e17f6756d2586248b398da878997612cb175173e538f99b5",
+  "driver_sha256": "396b396d5009afb7786153f83b4f6c75c2b22ab9b9c20c9c504bddb9646374c3",
+  "identity_failure_sha256": "4221f689edd71d3c7504433ac36c5b78cc548bab4ce9e95f43b4de289083c0d3",
+  "launcher_sha256": "974993a8afb97e0ce0f5966d6a8fed5a9e7887adecfaa3fafa22fe64d483e512",
+  "manifest_sha256": "a0b6b3ff5bf7d610c10d6e637b7102d95bcfe6327ec06359b70ac2a7b2b1472d",
+  "plan_approval_sha256": "bd6d09b1fe335453cb0e0e3b9368f0d386e8d14f2215c74b0fb61d11d4353403",
+  "plan_sha256": "5d401fceb0ff0655a8653dae9751d88edd83f34d60c9a7a988d2129cc73a234f",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "olmo-granite-two-source-gate-alpha-zero-diagnostic-independent-readiness/v1",
+  "verdict": "APPROVE_FIXED_ALPHA_ZERO_DIAGNOSTIC_RUN",
+  "winner_selected": false
+}

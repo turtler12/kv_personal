@@ -1,0 +1,15 @@
+{
+  "allocator_limit_bytes": 47244640256,
+  "cublas_workspace_config": ":4096:8",
+  "cuda_visible_devices": "GPU-884d201e-f9b6-7c1f-7dce-0fed92e25b2e",
+  "cudnn_allow_tf32": false,
+  "deterministic_algorithms": true,
+  "matmul_allow_tf32": false,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "olmo-granite-selected-layer-training-runtime-controls/v1",
+  "seed": 2026100222,
+  "winner_selected": false
+}

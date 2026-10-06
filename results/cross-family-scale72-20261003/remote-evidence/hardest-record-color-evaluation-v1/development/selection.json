@@ -1,0 +1,51 @@
+{
+  "accuracy": 0.96875,
+  "candidates": [
+    {
+      "accuracy": 0.962890625,
+      "checkpoint": "/home/ubuntu/cross-family-scale72-20261003/hardest-record-color-v1/train/checkpoints/step-00000.pt",
+      "checkpoint_sha256": "00c606e5e845bc4a0260da5638284516e1fcea3f8d97881db5019c84cf0f3db8",
+      "mean_gold_first_token_nll": 0.22185129282684435,
+      "step": 0,
+      "validation_errors": []
+    },
+    {
+      "accuracy": 0.962890625,
+      "checkpoint": "/home/ubuntu/cross-family-scale72-20261003/hardest-record-color-v1/train/checkpoints/step-00032.pt",
+      "checkpoint_sha256": "5bd31666f1cbcbb6ca0f635ed164ea1a0a27e95a08c29e866b543c1fbd12097c",
+      "mean_gold_first_token_nll": 0.16242462731479013,
+      "step": 32,
+      "validation_errors": []
+    },
+    {
+      "accuracy": 0.96484375,
+      "checkpoint": "/home/ubuntu/cross-family-scale72-20261003/hardest-record-color-v1/train/checkpoints/step-00064.pt",
+      "checkpoint_sha256": "2a1f949badf237775434b429f11fc62b1799dd7f5e3c5e77737ad8b89d1669d7",
+      "mean_gold_first_token_nll": 0.12251198552225315,
+      "step": 64,
+      "validation_errors": []
+    },
+    {
+      "accuracy": 0.96875,
+      "checkpoint": "/home/ubuntu/cross-family-scale72-20261003/hardest-record-color-v1/train/checkpoints/step-00096.pt",
+      "checkpoint_sha256": "e765e262ef457144df08233bb3392078d1f0aaf87f2a568b7f940ccd3bac4425",
+      "mean_gold_first_token_nll": 0.1168660931553371,
+      "step": 96,
+      "validation_errors": []
+    },
+    {
+      "accuracy": 0.96484375,
+      "checkpoint": "/home/ubuntu/cross-family-scale72-20261003/hardest-record-color-v1/train/checkpoints/step-00128.pt",
+      "checkpoint_sha256": "5495bc4eacd2028bc75fca568210846bc7c0490305d29308bdd2b123b582f266",
+      "mean_gold_first_token_nll": 0.11537252564945003,
+      "step": 128,
+      "validation_errors": []
+    }
+  ],
+  "checkpoint": "/home/ubuntu/cross-family-scale72-20261003/hardest-record-color-v1/train/checkpoints/step-00096.pt",
+  "checkpoint_sha256": "e765e262ef457144df08233bb3392078d1f0aaf87f2a568b7f940ccd3bac4425",
+  "mean_gold_first_token_nll": 0.1168660931553371,
+  "rule": "highest development exact-answer accuracy, then lower first-token NLL, then earliest step",
+  "step": 96,
+  "validation_errors": []
+}

@@ -1,0 +1,23 @@
+{
+  "campaign": "neighbor-kv-hybrid-v1",
+  "checkpoint_sha256": "430e54a5990af6fefc442e055ff4df9edb6cd4f5a3e66e4151dda93fc2c58ec2",
+  "cuda_visible_devices": "0,1,2,3",
+  "development_only": true,
+  "final_data_access": false,
+  "independent_audit_sha256": "790cb6fea51e93659af0c2a06940b5ab8692ca725f982f4804a876cd516c45e7",
+  "input_sha256": {
+    "neighbor-margin-evaluation-v1/development/DONE.json": "91d2b61c0b1559e1e1010862376a4cabe7d33517fa91f1956a809044771de2be",
+    "neighbor-margin-evaluation-v1/development/REJECTED.json": "60fa34c22a86e85a94460a5856bff2a9b59549d375b9dbdf634090ee2e2e3876",
+    "neighbor-margin-evaluation-v1/development/paired-cases.json": "1f3d307234328bbae1c896b86d05c44cd1a1a0bc590e2d1a74e61a9c794c80e1",
+    "neighbor-margin-evaluation-v1/development/paired-rows.jsonl": "95dd383c9e04998a86f058abed8604f20c56d08c79b7069a0902d5fc57a9789e",
+    "neighbor-margin-evaluation-v1/development/selection.json": "7353dcdc3f8ad56f3925ec675a36f5949f4be693a3cef5d0b3feb31ad48e6334",
+    "neighbor-margin-v1/config.json": "de2504a07a3994c8f21dd34ad24cbc168b867df849bb32a933a1e0a8a9884342",
+    "neighbor-margin-v1/train/DONE.json": "2f007a97faa7d0eb26b76388b5635a8a702027a8e660988ea37f53157cb57e81"
+  },
+  "plan_sha256": "4b2c54985f665fa221cc73c8a3b981f1de3b2c8338cedb993165c0f23de0e06a",
+  "requests": 2048,
+  "schema_version": "scale72-neighbor-kv-hybrid-policy/v1",
+  "serving_speed_claim": false,
+  "source_version": "kv-hybrid-src-v1",
+  "training": false
+}

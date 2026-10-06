@@ -1,0 +1,7 @@
+{
+  "config_sha256": "fe44602aa8bf24e75c2cb6981a4ab5e0391d6133e5491183d9c255d33dd16dce",
+  "pid": 552564,
+  "schema": "olmo-granite-two-source-gate-evaluation-run/v1",
+  "started_unix": 1791148736.462152,
+  "worker_id": "h100"
+}

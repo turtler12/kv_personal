@@ -1,0 +1,18 @@
+{
+  "accepted": false,
+  "quality_certified": false,
+  "summary": {
+    "cases": 128,
+    "edge": "qwen3_to_granite",
+    "fit": 32,
+    "historical_tensor_hashes": 0,
+    "metadata_files": 147,
+    "outer": 64,
+    "selection": 32,
+    "source_layers": 36,
+    "target_layers": 40,
+    "tensor_outputs": 0,
+    "validated": true
+  },
+  "validator_sha256": "1dae323f3d584e6eb9c954d64edb569aa75c00e779d61e3cb8ab886c5cf1cef7"
+}

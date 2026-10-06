@@ -1,0 +1,13 @@
+{
+  "pid": 56783,
+  "started": 1791016096.461026,
+  "command": [
+    "/Library/Frameworks/Python.framework/Versions/3.11/bin/python3",
+    "demos/onetriangle-transfer/server.py",
+    "--backend",
+    "http://127.0.0.1:8766",
+    "--port",
+    "8765"
+  ],
+  "url": "http://127.0.0.1:8765"
+}

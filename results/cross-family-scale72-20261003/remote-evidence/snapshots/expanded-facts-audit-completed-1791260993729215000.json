@@ -1,0 +1,122 @@
+{
+  "audit": {
+    "added_bases": 384,
+    "additions_independently_regenerated": true,
+    "additions_sha256": "fd17a4a13fd50b584ff7fb0bdfd18616b97e7ef29fdc03e21caa0cdfadddb7d9",
+    "all_context_boundaries_checked": true,
+    "auditor_sha256": "f17508eeb65d3d6c99a9c55afcae1e5c8a0e16758dc08ff8bd227d8fdea79b2c",
+    "base_to_length_assignment_sha256": "a43877d75046834b32ffd33e1584758c33c155b9371900dd094fcc54030ed32d",
+    "candidate": "expanded-facts-v1",
+    "checkpoint_payloads_loaded": false,
+    "config_sha256": "8500fad33f853f4480bc009a8cc34079d3a4e6c0e16cd2e21f9bb7d9abfcf1dd",
+    "cpu_only": true,
+    "cuda_initialized": false,
+    "distinct_string_token_collisions": 0,
+    "eligible_questions": 16384,
+    "final_data_bytes_read": false,
+    "final_file_bytes_read": 0,
+    "final_identities_covered_by_test_superset": true,
+    "finished_at": 1791260860.9018915,
+    "hardest_color_negative_audit_sha256": "80a5739cdca10df50acc3c6ee32362860e64c6fe1fba355a280033999955ac16",
+    "hardest_color_negatives_sha256": "608e0d60f938343d058c6bd0e76ca0e5ea167e598095c206e938a99fefc6810d",
+    "held_out_development_file_bytes_read_for_exclusion": 940966,
+    "held_out_identities_used_only_for_exclusion": true,
+    "held_out_test_file_bytes_read_for_exclusion": 3757134,
+    "held_out_text_fields_inspected": false,
+    "held_out_text_materialized_by_json_parser": true,
+    "immutable_geometry_auditor_sha256": "323d7c75e05366813bbf58b4d63bb72e476fde12516a0e16808ebd2f85de9253",
+    "maximum_negatives": 6,
+    "minimum_negatives": 2,
+    "model_inference_performed": false,
+    "model_outcomes_accessed": false,
+    "model_parameters_loaded": false,
+    "nongold_candidate_sets_independently_reconstructed": true,
+    "normalized_config_comparison_passed": true,
+    "policy_sha256": "88a831a77866a538a1b5e6a242cf7ad0016e8c0984e44669773478a23a99ff03",
+    "prepare_done_sha256": "74b0b54341003c9663d697bbd6b5e2526aa9edf6b7baef784f49873557c89581",
+    "production_answer_eos_packing_checked": true,
+    "record_order_augmentation_audit_sha256": "7c0de074769b17ff13d0d93ccace846484abae07e538f16ac8bd25faff5f82a4",
+    "record_order_augmentations_sha256": "40b28d1422515bbd834d7bca9d6592c4ad4dd5abbca8e661280910dabef5b271",
+    "registry_done_sha256": "8be4c834cb8673314864dc25d866c0c4dfb070545639c28b2825ce2d158318bf",
+    "registry_identities": 1428,
+    "registry_projection_independently_reconstructed": true,
+    "registry_sha256": "b2b7cb031e4647e5e821153d5bb7a8895bfc690acc438c75d352cda6c02fcf62",
+    "reservation_sha256": "eb75e9272ee9760dc339b989341f16ad56a435c338964b102553c16ed0a46d90",
+    "retained_bases": 128,
+    "retained_prefix_unchanged": true,
+    "schedule_independently_reconstructed": true,
+    "schedule_sha256": "c48180ceb42ca0897108281f06419e07a8cdf5e8c2ed3902d31119faedaf8f6f",
+    "schema_version": "scale72-expanded-facts-preparation-audit/v1",
+    "source_manifest_sha256": "2e81e7de48f46cd1b499b685cb3e27645bcde69fe276d73ac3e2c4b18409740d",
+    "total_contexts": 2048,
+    "total_negatives": 68960,
+    "training_on_held_out_examples": false,
+    "unique_base_ids": 512,
+    "update_order_sha256": "ac85855afcb5b6138760de99313564c9ce9272b48a94b980276c985ea4af0f81",
+    "validation_passed": true
+  },
+  "audit_exit": {
+    "admission": {
+      "cpu_only": true
+    },
+    "exit_code": 0,
+    "finished": 1791260861.470932,
+    "stage": "audit",
+    "started": 1791260050.1842916,
+    "terminal_sha256": "732dc13731405c1d97351c24e56ca963d6c430505f8f3c70be9ea4b526d26195",
+    "worker_pid": 2657073
+  },
+  "audit_exit_sha256": "07df5f42d0bd12bc01aec9106caf6f2359a1a6fed8b23e706a5dc33e81f48589",
+  "audit_sha256": "732dc13731405c1d97351c24e56ca963d6c430505f8f3c70be9ea4b526d26195",
+  "current_stage_admission": {
+    "compute_processes": "2509666, GPU-ea009b3e-2d3e-9919-80ab-32f9d9c9643f, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n2509666, GPU-1eb2f5ea-1cb6-f9c0-dd7e-623b52618563, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n2509666, GPU-780a85bb-fa82-8b95-d13c-f974ec48477b, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n2518292, GPU-1376d956-093f-18f2-7bed-cdb5f616ad61, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n",
+    "gpus": [
+      [
+        "0",
+        "GPU-f8302f61-3a57-df07-2e7b-f7b6b28a89d7",
+        "81080"
+      ],
+      [
+        "1",
+        "GPU-01546b89-6962-883d-f7ba-1f9cf415857f",
+        "81080"
+      ],
+      [
+        "2",
+        "GPU-b4b39a16-29bd-a4b2-319f-2972dbf09d01",
+        "81080"
+      ],
+      [
+        "3",
+        "GPU-6256d5d8-157e-8e41-85e2-8b2ff6dcd06b",
+        "81080"
+      ],
+      [
+        "4",
+        "GPU-ea009b3e-2d3e-9919-80ab-32f9d9c9643f",
+        "63115"
+      ],
+      [
+        "5",
+        "GPU-1eb2f5ea-1cb6-f9c0-dd7e-623b52618563",
+        "47535"
+      ],
+      [
+        "6",
+        "GPU-780a85bb-fa82-8b95-d13c-f974ec48477b",
+        "47517"
+      ],
+      [
+        "7",
+        "GPU-1376d956-093f-18f2-7bed-cdb5f616ad61",
+        "16931"
+      ]
+    ],
+    "time": 1791260989.9313123
+  },
+  "stage": "train",
+  "status": "running",
+  "supervisor_pid": 2655757,
+  "time": 1791260993.7423077,
+  "worker_pid": 2658519
+}

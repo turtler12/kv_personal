@@ -1,0 +1,51 @@
+{
+  "inputs": {
+    "extension_evaluation_acceptance": {
+      "bytes": 1016,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-coverage-extension-v1/evaluation-v1/evaluation-independent-acceptance-v1.json",
+      "sha256": "8804433bdd99e0fba3b696a0dedfbc9123bfef68cd12c7d08cc51982505034a0"
+    },
+    "extension_evaluation_comparison": {
+      "bytes": 6534,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-coverage-extension-v1/evaluation-v1/comparison-v1.json",
+      "sha256": "b65a342a5cbe6e715ddffd70e5b214f9b27d41027f168f20f572ca511a2d6bb8"
+    },
+    "extension_training_acceptance": {
+      "bytes": 1004,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-coverage-extension-v1/training-v1/training-independent-acceptance-v1.json",
+      "sha256": "1be51de6d783c8f297f09d8ef4bb0ca03b47614dbb3ba9dcc747bd7505d0116c"
+    },
+    "extension_training_physical": {
+      "bytes": 541801,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-coverage-extension-v1/training-v1/training-physical-closure-v1.json",
+      "sha256": "810b96b3dc57650a9edecdbb48ec0241ab017a7bbf9c02bddecd1b307b452bb4"
+    },
+    "prior_acceptance": {
+      "bytes": 928,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-train-replay-v1/replay-independent-acceptance-v1.json",
+      "sha256": "cf774a2010c235796ec0eacc2777dd34ff95cb9c93db2742d413324f8d7b3e91"
+    },
+    "prior_comparison": {
+      "bytes": 57825,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-train-replay-v1/comparison-v1.json",
+      "sha256": "25224857c183d431300ff6265b182589b3644dd08f1453ca7a4da1febf4ab2c5"
+    },
+    "prior_physical": {
+      "bytes": 42178,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-train-replay-v1/replay-physical-closure-v1.json",
+      "sha256": "bf3739a193da68a32f949860f4a0ce557d62249a2b76ed860453c306896c28f6"
+    },
+    "prior_result": {
+      "bytes": 13334,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-train-replay-v1/retrieved-replay-v1/run-v1/result.json",
+      "sha256": "87e721c623f6f7e0955b92933b56792f6a8e30fa3726dd477e70d8ecdabab8f6"
+    },
+    "prior_selection": {
+      "bytes": 39071,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-train-replay-v1/data-freeze-v1/selection-v1.json",
+      "sha256": "68dc05fb5361a63025b3361d9590ce7dd8064a3fd84f94af9de88f93e4049c15"
+    }
+  },
+  "schema": "olmo-granite-extension-train-replay-prospective-inputs/v1",
+  "unix": 1791014485.398011
+}

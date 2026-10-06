@@ -1,0 +1,82 @@
+{
+  "approved": true,
+  "bundle_built": false,
+  "concrete_config_review_required": true,
+  "files": {
+    "build_bundle.py": {
+      "bytes": 14903,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/evaluation-v1/build_bundle.py",
+      "sha256": "cc1ef1279ea528dfbc9e80290f31087b3b76585012281ec963cb3727c66eb697"
+    },
+    "collect_evaluation.py": {
+      "bytes": 50924,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/evaluation-v1/collect_evaluation.py",
+      "sha256": "ba7ebf72097f543515ef5dd2773c08789aaaff8f67e8f83ca69577622fdd8c57"
+    },
+    "compare_selected_layers.py": {
+      "bytes": 7020,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/evaluation-v1/compare_selected_layers.py",
+      "sha256": "8acb401e35c1d2cfa16770a72a232abdb8ecc908ef0c8adcc134e4160aeb9854"
+    },
+    "eval_phase.py": {
+      "bytes": 59905,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/evaluation-v1/eval_phase.py",
+      "sha256": "c19d7ac289225039ec162514f10e29a71a5a8ec61ed9bec896d4201e4cce5609"
+    },
+    "launch_evaluation.py": {
+      "bytes": 12960,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/evaluation-v1/launch_evaluation.py",
+      "sha256": "6ed44f48f0c1b80e7e26f37f1042f03c1dc13da2f86e0b0768b22c8406fadb70"
+    },
+    "operate_evaluation.py": {
+      "bytes": 6507,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/evaluation-v1/operate_evaluation.py",
+      "sha256": "40e6e947d7a4307276a5fac66f08a9b1ef0739488f8295ed13a8b83380020af0"
+    },
+    "test_actual_prerequisites.py": {
+      "bytes": 9240,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/evaluation-v1/test_actual_prerequisites.py",
+      "sha256": "9afbf34a8369fc9ba5b63f81c83a10f76c4f1359ee53ee4e5adfeafd6b1095af"
+    },
+    "test_collect_evaluation.py": {
+      "bytes": 14400,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/evaluation-v1/test_collect_evaluation.py",
+      "sha256": "b719cb98c32e15c1346f77607b9b15cb0d696a216f27867c2ea6e619ab3ae65d"
+    },
+    "test_compare_selected_layers.py": {
+      "bytes": 3519,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/evaluation-v1/test_compare_selected_layers.py",
+      "sha256": "721a08a66f4d249363525ab82124a1f626b73bbaecdaa7883b468568c2ec22a5"
+    },
+    "test_eval_phase.py": {
+      "bytes": 12363,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/evaluation-v1/test_eval_phase.py",
+      "sha256": "86ba308c0ce26c1843bdf6f870b381d22aea84dd4c1e82120b527e93bc740199"
+    },
+    "test_infrastructure.py": {
+      "bytes": 7807,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/evaluation-v1/test_infrastructure.py",
+      "sha256": "7a1c3afe14fa52197b56020c3eb3db92639c75c410873074233e5740ffdb3563"
+    }
+  },
+  "gpu_launched": false,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "repair_evidence": {
+    "bytes": 4171,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/prelaunch-training-path-repair-v1/repair-evidence-v1.json",
+    "sha256": "3dbd0c47915f5c1110e1ca7dfda3dde558d511a4842d27141cd065a971d048e5"
+  },
+  "reviewed_by": "local_probe_review",
+  "route_qualified": false,
+  "schema": "olmo-granite-selected-layer-evaluation-implementation-review/v1",
+  "validation": {
+    "actual_metadata_integration_passed": 9,
+    "pyright_errors": 0,
+    "pytest_passed": 42,
+    "ruff": "passed"
+  },
+  "verdict": "APPROVE_CODE_STAGE_PENDING_ACTUAL_INPUTS_AND_CONCRETE_CONFIG",
+  "winner_selected": false
+}

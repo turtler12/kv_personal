@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "/home/ubuntu/cross-family-scale72-20261003/src-v10/supervise_v11.py", line 218, in <module>
+    (prepare if args.phase == 'prepare' else gpu)()
+  File "/home/ubuntu/cross-family-scale72-20261003/src-v10/supervise_v11.py", line 203, in gpu
+    raise RuntimeError('residual two-pass checkpoint invariants failed; no evaluation allowed')
+RuntimeError: residual two-pass checkpoint invariants failed; no evaluation allowed

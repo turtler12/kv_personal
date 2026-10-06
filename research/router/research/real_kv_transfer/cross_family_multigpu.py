@@ -242,6 +242,46 @@ def _reject_offload(model: Any, name: str) -> None:
         )
 
 
+def _validate_target_cache_layout(model: Any) -> None:
+    """Accept only full-attention Qwen caches with full-head rotary keys."""
+
+    config = model.config
+    model_type = getattr(config, "model_type", None)
+    if model_type not in {"qwen2", "qwen3"}:
+        raise ValueError("receiver must use the Qwen2 or Qwen3 architecture")
+
+    if bool(getattr(config, "use_sliding_window", False)):
+        raise ValueError("receiver sliding-window attention is not supported")
+
+    layer_types = getattr(config, "layer_types", None)
+    if layer_types is not None:
+        expected_layers = int(config.num_hidden_layers)
+        if len(layer_types) != expected_layers:
+            raise ValueError("receiver layer_types length does not match layer count")
+        if any(layer_type != "full_attention" for layer_type in layer_types):
+            raise ValueError("receiver hybrid attention cache layouts are not supported")
+
+    sliding_layers = [
+        index
+        for index, layer in enumerate(model.model.layers)
+        if getattr(layer.self_attn, "sliding_window", None) not in {None, 0}
+    ]
+    if sliding_layers:
+        raise ValueError(
+            "receiver sliding-window attention is not supported: "
+            f"layers {sliding_layers}"
+        )
+
+    partial_rotary_factor = getattr(config, "partial_rotary_factor", 1.0)
+    if partial_rotary_factor is not None and float(partial_rotary_factor) != 1.0:
+        raise ValueError("receiver partial rotary embeddings are not supported")
+
+    rotary = model.model.rotary_emb
+    inv_freq = getattr(rotary, "inv_freq", None)
+    if inv_freq is not None and 2 * int(inv_freq.numel()) != _head_dim(config):
+        raise ValueError("receiver partial rotary embeddings are not supported")
+
+
 class CrossFamilyMultiGpuRuntime:
     """Frozen Llama sender, trainable cache mapper, and sharded Qwen receiver."""
 
@@ -276,8 +316,7 @@ class CrossFamilyMultiGpuRuntime:
 
         if getattr(source.config, "model_type", None) != "llama":
             raise ValueError("source must use the Llama architecture")
-        if getattr(target.config, "model_type", None) != "qwen3":
-            raise ValueError("receiver must use the Qwen3 architecture")
+        _validate_target_cache_layout(target)
 
         source_width = 2 * int(source.config.num_key_value_heads) * _head_dim(
             source.config
@@ -509,7 +548,7 @@ class CrossFamilyMultiGpuRuntime:
 def load_cross_family_runtime(
     source_path: str, target_path: str, **kwargs: Any
 ) -> CrossFamilyMultiGpuRuntime:
-    """Small campaign-facing loader for either Qwen3-14B or Qwen3-32B."""
+    """Small campaign-facing loader for supported Qwen2/Qwen3 receivers."""
 
     return CrossFamilyMultiGpuRuntime.from_pretrained(
         source_path, target_path, **kwargs

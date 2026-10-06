@@ -1,0 +1,36 @@
+{
+  "driver": {
+    "cases_verified": 64,
+    "config_sha256": "46385e6e91a2b8d1b39557af52ae90a474366ee5ea8b8fef737fea3822fc9b5b",
+    "cpu_validation_passed": true,
+    "cuda_initialized": false,
+    "imported_helpers": [
+      "continuation_scoring",
+      "mesh_architectures",
+      "mesh_rendering",
+      "resource_guard",
+      "roster_runtime",
+      "transfer_runtime"
+    ],
+    "promotion_allowed": false,
+    "qualification_allowed": false,
+    "quality_certified": false,
+    "reused_source_files_verified": 0,
+    "route_qualified": false,
+    "runtime_versions": {
+      "MarkupSafe": "2.0.1",
+      "jinja2": "3.1.6",
+      "tokenizers": "0.22.2",
+      "torch": "2.7.0",
+      "transformers": "4.57.3"
+    },
+    "schema": "olmo-granite-primary-capacity-source-capture-cpu-validation/v1",
+    "torch_imported": true,
+    "winner_selected": false
+  },
+  "installed": {
+    "files": 13,
+    "manifest_sha256": "bd5235075e0acdd1b67da6616e81e4ab5ad3341f1c8ff2b846f621c22fcba660",
+    "verified": true
+  }
+}

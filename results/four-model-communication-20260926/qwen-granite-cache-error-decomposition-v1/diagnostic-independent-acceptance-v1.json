@@ -1,0 +1,68 @@
+{
+  "accepted": true,
+  "accepted_context_records": 5,
+  "case_executions": 128,
+  "cases": 64,
+  "child_reaped": true,
+  "collector": {
+    "bytes": 66434,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-error-decomposition-v1/collect_decomposition.py",
+    "sha256": "147320845d584e7142e57d0dc4613671d27fe58bfc707c2e175fdae85096983a"
+  },
+  "config": {
+    "bytes": 4598,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-error-decomposition-v1/protocol-gh200-v1.json",
+    "sha256": "8e495085cdb9746e707694c1da4f6118cd13fb7b958b03b2517bfa83f93e1059"
+  },
+  "elapsed_seconds": 264.5890429019928,
+  "exit_returncode": 0,
+  "external_owner_baseline_preserved": true,
+  "historical_tensor_files_hashed": 0,
+  "historical_tensor_files_statted": 131,
+  "independent_cached_replay_passed": true,
+  "metadata_files": 23,
+  "new_tensor_files_written": 0,
+  "original_lock_released": true,
+  "physical_closure": {
+    "bytes": 36038,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-error-decomposition-v1/physical-closure-v1.json",
+    "sha256": "bec0214cc33999dc6df3745d2182fd2f245bbcf66397c059ebd44c0b3ca32388"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "raw_collection": {
+    "bytes": 4625402,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-error-decomposition-v1/collection-v1.stdout",
+    "sha256": "647107313accbffcaa634d1c1ea928eb50443299f3d1a3f3410bf5b9a7957187"
+  },
+  "recorded_at_utc": "2026-10-06T04:20:40.975209+00:00",
+  "recorded_by": "/root",
+  "resource_records": 134,
+  "result": {
+    "bytes": 3340,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-error-decomposition-v1/result-v1.json",
+    "sha256": "28c12174394ba9799e669befb176d54138761468ca6d3ed46ebf2e3fc7246ace"
+  },
+  "reviewed_by": "/root/local_probe_review",
+  "root_replay": {
+    "bytes": 1383,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-error-decomposition-v1/root-collection-replay-v1.json",
+    "sha256": "c1f6ea16fa6d7aafb8b20f8f43b9b6049dacd12f693c009f79ac64efc1699f98"
+  },
+  "route_qualified": false,
+  "scalar_metric_rows": 10240,
+  "schema": "qwen-granite-cache-error-decomposition-independent-acceptance/v1",
+  "scientific_scope": "Fixed exposed E64 cache-error diagnostic; both endpoint weights and source-layer maps differ. No new efficacy comparison, causal map attribution, ranking, winner, or route qualification. All 160 fixed layer/component/bucket summaries independently replayed from raw metric rows.",
+  "summary": {
+    "bytes": 117267,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-error-decomposition-v1/summary-v1.json",
+    "sha256": "50dce2b44aaf169bd534839eaf5aeb3162fe23f846b748f5e5e791aa9b33f50e"
+  },
+  "task_pids_absent": [
+    575893,
+    575894
+  ],
+  "verdict": "ACCEPT_COMPLETE_FIXED_CACHE_ERROR_DIAGNOSTIC",
+  "winner_selected": false
+}

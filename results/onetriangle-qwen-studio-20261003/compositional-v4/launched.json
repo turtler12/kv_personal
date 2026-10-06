@@ -1,0 +1,18 @@
+{
+  "pid": 11706,
+  "started": 1791015568.5100079,
+  "command": [
+    "/workspace/onetriangle-transfer/.venv/bin/python",
+    "demos/onetriangle-transfer/compositional_probe.py",
+    "--base-url",
+    "http://127.0.0.1:8766",
+    "--output",
+    "/dev/shm/onetriangle-runs/compositional-v4/compositional.json",
+    "--documents",
+    "32",
+    "--seed",
+    "20261004",
+    "--max-new-tokens",
+    "48"
+  ]
+}

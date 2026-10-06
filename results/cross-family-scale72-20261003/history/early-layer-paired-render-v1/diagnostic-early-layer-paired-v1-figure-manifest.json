@@ -1,0 +1,17 @@
+{
+  "audit_sha256": "a86be4c7551b1fc1720ddeea10394ebecf304bbfc063af542ba6560915acfc11",
+  "checkpoint_sha256": "e765e262ef457144df08233bb3392078d1f0aaf87f2a568b7f940ccd3bac4425",
+  "diagnostic_only": true,
+  "files": {
+    "DIAGNOSTIC-early-layer-paired-v1-RESULTS.md": "770b5f3a5224b971c15aa379dc1b2efb2b66d207c97a7eef320b80e89e34f259",
+    "diagnostic-early-layer-paired-v1-quality.pdf": "d2efb82225af378ecc970a132d19a742ab89dce20045d8d69dc26e7c1cf0b1a8",
+    "diagnostic-early-layer-paired-v1-quality.png": "631a299c96e6d77359bce96c36f84e662756f3d97b98e8a8fa8f73dcb26e7cda",
+    "diagnostic-early-layer-paired-v1-source-dependence.pdf": "b55409e59985c08a3492812f8e4f568c3e835ac8f3b9a0bfddd3f8cd470a08b4",
+    "diagnostic-early-layer-paired-v1-source-dependence.png": "8b86c5b4accff45b3f92c8266523a30bb51e8da5459d41e5cbb9db6248ad5ac6"
+  },
+  "final_data_used": false,
+  "plotter_sha256": "9fe1590f4dea82ec98194af94cb8ebfc3d9633d262fdc63138af3b77c9d2abe9",
+  "rows_sha256": "c68bd005502a8426f98d844399fa4a144c093b5c979964476fe5bbc0a757ca33",
+  "serving_speed_claim": false,
+  "visual_review_pending": true
+}

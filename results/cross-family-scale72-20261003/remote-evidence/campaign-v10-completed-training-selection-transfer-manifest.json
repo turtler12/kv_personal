@@ -1,0 +1,75 @@
+{
+  "files": {
+    "campaign-v10-supervisor.json": {
+      "bytes": 3264,
+      "sha256": "3acabc87d6133de0a6acf1a07cf3489e1847a7b7212f3f740ed05af027854100"
+    },
+    "campaign-v10-train-exit.json": {
+      "bytes": 121,
+      "sha256": "740ae0a24044a8c304a19d19b4549e3a1bb05cccded5b5e920e6a3c69101d0ce"
+    },
+    "campaign-v10/development/selection-step-00000.jsonl": {
+      "bytes": 450531,
+      "sha256": "5bde465956a26e1485a9ccc393996beddb17e1d72cc77836ba26e0486ea1674b"
+    },
+    "campaign-v10/development/selection-step-00000.summary.json": {
+      "bytes": 2694,
+      "sha256": "8ae5f0809d48699fcc8040d6ddc0ecb9d272d634bbee4ba506a8b7d4eab3fe3f"
+    },
+    "campaign-v10/development/selection-step-00128.jsonl": {
+      "bytes": 450680,
+      "sha256": "19787f776fbe20b28cf89b26f76474bc58acbf1f411cdcb09357842cfc550425"
+    },
+    "campaign-v10/development/selection-step-00128.summary.json": {
+      "bytes": 2687,
+      "sha256": "1674bed047ca7359d98c8b593b529685101d83246b375815fd94f0b8fccb4a56"
+    },
+    "campaign-v10/development/selection-step-00256.jsonl": {
+      "bytes": 450676,
+      "sha256": "cf1c2c3d9885a8c09bc2fcaa0b1cadc86155c8d65ea38f1d2a526b2fe870f10f"
+    },
+    "campaign-v10/development/selection-step-00256.summary.json": {
+      "bytes": 2693,
+      "sha256": "69d134fb5aeff476e374d91c23cab0fbc9ace09e0422df6647a7d82d8349fa95"
+    },
+    "campaign-v10/development/selection-step-00384.jsonl": {
+      "bytes": 450692,
+      "sha256": "1dabc1eb3fb2b36b56c893f5fb8a921a36ff7316a8df59674948bbe3095b718a"
+    },
+    "campaign-v10/development/selection-step-00384.summary.json": {
+      "bytes": 2695,
+      "sha256": "402ce3e293a821e7457b4d578b089928f01fc8159063c33b5d62c04419321d3d"
+    },
+    "campaign-v10/development/selection-step-00512.jsonl": {
+      "bytes": 450568,
+      "sha256": "48c2ede8a9a2b72ad85384886fe4e1eaf6766cf33ae743a715fe3bf4d1d77753"
+    },
+    "campaign-v10/development/selection-step-00512.summary.json": {
+      "bytes": 2683,
+      "sha256": "854c53d3dc5a7b4743a18691aac6086f95e1cffcee0e9f14dae6b74ca16c1e4f"
+    },
+    "campaign-v10/development/selection.json": {
+      "bytes": 2181,
+      "sha256": "a4b4e9a15e8c6842c524c390afdcf8eceae58630e98724f9230edfd6441b0623"
+    },
+    "campaign-v10/events.jsonl": {
+      "bytes": 330072,
+      "extraction": "exact first 1537 complete event lines through training DONE; no development events",
+      "sha256": "86d6fe15b2663b7180988cf7f2ce97158bf13fc1fc3ba7a305e5c7e26bccbd7b"
+    },
+    "campaign-v10/train/DONE.json": {
+      "bytes": 827,
+      "sha256": "1de7039bb8107878c5544d639ef6d1c50e0f74038e078c20dc19f2f4aa496a71"
+    },
+    "campaign-v10/train/coverage.json": {
+      "bytes": 70275,
+      "sha256": "6d65e83c53924f396ce5287ea31f632e58e52b72d2b5586bf531d5f7fd8efd00"
+    },
+    "campaign-v10/train/residual-only-checkpoint-proof.json": {
+      "bytes": 2428,
+      "sha256": "1c7105016c4331b3cb5bf4f43474df05c35af0834df3da62d0148bc6c08b457a"
+    }
+  },
+  "observed_at": 1791093435.293807,
+  "scope": "Completed training and short checkpoint-selection results and raw output measurements only; no frozen input datasets or private tensors. Training events are a stable 1537-line prefix."
+}

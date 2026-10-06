@@ -1,0 +1,30 @@
+{
+  "schema": "onetriangle.qasper-baseline-source.v1",
+  "purpose": "Exact source snapshot for the completed frozen QASPER baseline before optional sampling support was added.",
+  "evaluation": {
+    "path": "../../qasper-v4-baseline.json",
+    "sha256": "c55c69e1491ff8ca8dc956979f0d38201c879090616bb914f379151551a9d320",
+    "status": "complete",
+    "evaluable": true,
+    "rows": 96
+  },
+  "frozen_inputs": {
+    "selection_sha256": "05a6fe4d96d69721cff9ddb3d2c808e309374abed854b8eec535633700b84d92",
+    "selection_receipt_sha256": "c1a85ff46aa0d53e80bc228cefd0fb8e3d4ba2b35e8085e15899bdde14012ec0",
+    "mapper_sha256": "f57dc3d14946fa30189ff340c080fd22fc450d874479af4e6e04417a56f57e8c"
+  },
+  "files": {
+    "benchmark.py": "8b37348034b8418b50324f55e8cbc18600b6af9a623fe960f4e2cfb56374a20c",
+    "engine.py": "11b7d62c1bb98b6e30541abdf79fd4b3936863477ebdd9bc15f5b06b5253d361",
+    "learned_mapper.py": "6f1ad76a81bedeeadb2a9528af859636708b680c4a41a47a5e389d3b345747cc",
+    "onetriangle.py": "2001c2f3e2fc5fb0c9cc81bac5ae37c94ea046b77dad109fb1dbd5fd63c13da8",
+    "qasper_data.py": "6ce8bd97a0166bf72a20510ae2a25180b05d923cc29d34710c19a7a08440d4f3",
+    "qasper_probe.py": "728b43bb90cfa8fec2626568b44e03cbbf22ce2d012d289ac83ca4a1d386ccdc",
+    "server.py": "ebbd26db2548636696fcb6031a1d856dc8273c28d3d42d89f21af26458d3f702"
+  },
+  "source_notes": {
+    "server.py": "Copied read-only from /home/ubuntu/onetriangle-qwen-generalization-20261004 on 209.20.157.40; hash matches deployment-manifest-v1.json.",
+    "engine.py": "Hash matches deployment-manifest-v2.json and baseline-launch.json.",
+    "qasper_probe.py": "Hash matches baseline-launch.json."
+  }
+}

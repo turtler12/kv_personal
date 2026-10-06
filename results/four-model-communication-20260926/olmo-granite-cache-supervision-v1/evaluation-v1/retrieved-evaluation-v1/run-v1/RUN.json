@@ -1,0 +1,7 @@
+{
+  "config_sha256": "fccb7615fe8cc58345e03d6a32d1d84b0759ab0faf5f337e097462097843747e",
+  "pid": 513372,
+  "schema": "olmo-granite-cache-supervision-evaluation-run/v1",
+  "started_unix": 1791037235.27807,
+  "worker_id": "h100"
+}

@@ -1,0 +1,49 @@
+{
+  "absent_after_failure": [
+    "capture-collector-response-v1.json",
+    "capture-physical-closure-v1.json",
+    "retrieved-capture-v1"
+  ],
+  "captures": 64,
+  "claim": {
+    "bytes": 215,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/capture-v1/capture-collector-once.claim",
+    "sha256": "61ac95106922005b7b2aeda2b8571d618be506cf672b96120f8561b3181423ed"
+  },
+  "collector": {
+    "bytes": 66651,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/capture-v1/collect_capture_path_contract.py",
+    "sha256": "fcb8cacbe047d3f73ba550f597998b48d8525e25f45ab265788a69dd3b8fa600"
+  },
+  "config": {
+    "bytes": 6269,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/capture-v1/protocol-gh200-v1.json",
+    "sha256": "03df38cd71866128ed94a2d58c154145ea0419eef5f185931c63cb5eb9ca2fcd"
+  },
+  "error": {
+    "bytes": 533,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/capture-v1/capture-collector-error-v1.json",
+    "sha256": "527e65dc5ff925e17dcec2349b38cf30343e88a0adbf3d63676692fd75726f89"
+  },
+  "exec_session": 27539,
+  "exec_session_reaped": true,
+  "historical_tensor_files_rehashed": 0,
+  "manifest": {
+    "bytes": 3494,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/capture-v1/upload-manifest-v1.json",
+    "sha256": "aa2cf08ae2dafe6e4e637f912ba80b469cabde7752455302cd39f9da65cde0a6"
+  },
+  "new_tensor_collector_hashes": 0,
+  "observed_utc": "2026-10-05T10:43:05.973914+00:00",
+  "preserved_capture_pid": 542041,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reason": "NVML admission total102625181696 was incorrectly compared with CUDA total101468602368; failure at embedded REMOTE line190 precedes new tensor hashing starting line238.",
+  "remote_collector_invocations": 1,
+  "rerun_gpu": false,
+  "returncode": 1,
+  "route_qualified": false,
+  "schema": "qwen-granite-latent-capacity-source-capture-prehash-device-total-failure/v1",
+  "winner_selected": false
+}

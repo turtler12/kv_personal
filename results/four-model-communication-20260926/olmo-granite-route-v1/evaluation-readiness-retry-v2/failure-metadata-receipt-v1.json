@@ -1,0 +1,93 @@
+{
+  "excluded_nonmetadata": [],
+  "files": {
+    "dispatch.json": {
+      "bytes": 470,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/evaluation-readiness-retry-v2/attempt-v1/dispatch.json",
+      "sha256": "646eafbc896b4f3b07e30dd6d9c468b7a3cc31b4dcd3b81185f99901663f3c1c"
+    },
+    "error.json": {
+      "bytes": 434,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/evaluation-readiness-retry-v2/attempt-v1/error.json",
+      "sha256": "cda70d2fd8ae443d5e0317e5e9451027b682f6ba90a98940cb4fdfd6e8c646ad"
+    },
+    "exit.json": {
+      "bytes": 539,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/evaluation-readiness-retry-v2/attempt-v1/exit.json",
+      "sha256": "3fd82e7ad50dbe51fb587631abb21e9e7d8a10666fc90011f2afc7eeb9e62122"
+    },
+    "launch.json": {
+      "bytes": 388,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/evaluation-readiness-retry-v2/attempt-v1/launch.json",
+      "sha256": "9abf881c57c6058f67a3ac74739adbbfa954430314aad4aaef7a07f0c615ade4"
+    },
+    "monitor-launch.json": {
+      "bytes": 927,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/evaluation-readiness-retry-v2/attempt-v1/monitor-launch.json",
+      "sha256": "c307e4681e3dffb706102fa1794bf721668af8bde4afd20014fa7236b242b2f9"
+    },
+    "monitor.log": {
+      "bytes": 605,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/evaluation-readiness-retry-v2/attempt-v1/monitor.log",
+      "sha256": "b6b17b7b25c9e85b6184a12dfc6e8462b99456b2f306780a86bfa52a8c845034"
+    },
+    "run-v1/FAILED.json": {
+      "bytes": 1083,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/evaluation-readiness-retry-v2/attempt-v1/run-v1/FAILED.json",
+      "sha256": "3c889525cbda80be94ace080e5d9df0bf02ce0a378042cda7cc06e2ddf9f0748"
+    },
+    "run-v1/RUN.json": {
+      "bytes": 220,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/evaluation-readiness-retry-v2/attempt-v1/run-v1/RUN.json",
+      "sha256": "7235f2c898d654022846790130e45647059dc6f224e458d4272b96ce02abf7ce"
+    },
+    "run-v1/admission.json": {
+      "bytes": 461,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/evaluation-readiness-retry-v2/attempt-v1/run-v1/admission.json",
+      "sha256": "5b60545bb94fe176b187bc7a4edf01164e1655adffe38f8689b114e36d743e3f"
+    },
+    "run-v1/cleanup-error-state.json": {
+      "bytes": 73,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/evaluation-readiness-retry-v2/attempt-v1/run-v1/cleanup-error-state.json",
+      "sha256": "645830e964e745608c2db7efb061196358d562ccdee4c29b4fc630aa0c607e4b"
+    },
+    "run-v1/model-before.json": {
+      "bytes": 113135,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/evaluation-readiness-retry-v2/attempt-v1/run-v1/model-before.json",
+      "sha256": "0129e6f9d75761bc2b893310238ce43d06aa8e346608b517a15ade6b7a6ebcb3"
+    },
+    "run-v1/primary-error.json": {
+      "bytes": 752,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/evaluation-readiness-retry-v2/attempt-v1/run-v1/primary-error.json",
+      "sha256": "de39f4bbd055a506ac35a6af1eb833982e3837eebe1a4712a4a907c8aba9caa3"
+    },
+    "run-v1/resources.jsonl": {
+      "bytes": 520,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/evaluation-readiness-retry-v2/attempt-v1/run-v1/resources.jsonl",
+      "sha256": "98d0c6df23173dd77f9088c8838e6ccea899aa4b92235dfce861dcb745186c1b"
+    },
+    "run-v1/runtime-controls.json": {
+      "bytes": 445,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/evaluation-readiness-retry-v2/attempt-v1/run-v1/runtime-controls.json",
+      "sha256": "53f59bcd949993d29168fd84cd85d0f7872c05b70f994b2dfd52f8697d46d454"
+    },
+    "run.log": {
+      "bytes": 3229,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/evaluation-readiness-retry-v2/attempt-v1/run.log",
+      "sha256": "57383f79592a769e2063c79dc48ae2f5d9db697ec2de433ffa65d2aba7220131"
+    }
+  },
+  "gpu_owners": [
+    "GPU-159d274b-cc96-19b1-783a-9d5685f24c76, 68068, 40636 MiB",
+    "GPU-884d201e-f9b6-7c1f-7dce-0fed92e25b2e, 68068, 18472 MiB"
+  ],
+  "original_lock_released": true,
+  "schema": "olmo-granite-route-evaluation-failure-metadata/v1",
+  "task_pids_absent": [
+    453794,
+    453795
+  ],
+  "tensor_contents_read": false,
+  "tensor_files_rehashed": 0,
+  "unix": 1791000526.7088146
+}

@@ -1,0 +1,11 @@
+{
+  "files": {
+    "campaign-v7-development-exit.json": "1a812c6fa3e66c8194604664cae7f2ec074b528e5cd817d31c67a08e279b6cb9",
+    "campaign-v7-supervisor.json": "e1ef34068668cd176633a8c31fe67b411437fbbb45701be5af7186cdc538a517",
+    "campaign-v7/development/REJECTED.json": "93b84a561e3625bdeb67e025c2086e806837de1bd59bd02cad9714f992dfbc10",
+    "campaign-v7/development/paired-cases.json": "1f3d307234328bbae1c896b86d05c44cd1a1a0bc590e2d1a74e61a9c794c80e1",
+    "campaign-v7/development/paired-rows.jsonl": "a1d9064c9af04594cdf87db9ccb3682ba781493e9531048768074d32fb7dc154",
+    "campaign-v7/development/paired-summary.json": "79371b6e0c246f91e3da874f2bded6a101ce71b375856b54f38ab96979700718",
+    "campaign-v7/development/warmup-8k.json": "4a21e849fa9d66771faf8ee22ef5df5019711e369c02f3e7feea0fe98cd147a1"
+  }
+}

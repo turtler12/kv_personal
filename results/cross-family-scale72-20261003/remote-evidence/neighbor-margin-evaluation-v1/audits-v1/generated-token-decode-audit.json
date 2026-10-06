@@ -1,0 +1,207 @@
+{
+  "artifact_sha256": {
+    "checkpoint_hash_audit": "50fec36ee47bc35839db35fad51be4c7918f4d89a81ab45e16c3bb0675f96ba4",
+    "completed_cpu_audits": "af99904a5e26a76488728b291a818f032d716daad0b245ef7b7371414488a926",
+    "config": "de2504a07a3994c8f21dd34ad24cbc168b867df849bb32a933a1e0a8a9884342",
+    "development_cases": "1f3d307234328bbae1c896b86d05c44cd1a1a0bc590e2d1a74e61a9c794c80e1",
+    "development_done": "91d2b61c0b1559e1e1010862376a4cabe7d33517fa91f1956a809044771de2be",
+    "development_exit": "f0223d0bef1b099ab6dfb4b07cc3ad989a1ae127fb4497f6c0ca4fbcd1aa88e8",
+    "development_rows": "95dd383c9e04998a86f058abed8604f20c56d08c79b7069a0902d5fc57a9789e",
+    "development_supervisor": "4873b7cfaae43484487f4bb771e8de3cd8c9bb1e8abbd2efa8a257f98e457c44",
+    "development_tokenizer_audit": "93db0c2bddf20678adb57845f094c58930e1f02792715e9c53f7e6769297974e",
+    "development_verdict": "60fa34c22a86e85a94460a5856bff2a9b59549d375b9dbdf634090ee2e2e3876",
+    "neighbor_negative_audit": "25ec3275a10bc4301da48117e97f7ef5a49d6f4e4297bbecc7deb0c824862eff",
+    "neighbor_negatives": "0fb79d75652b2eeff77315008f1ccbd8876872191f1484f3aa922da64bcf8a48",
+    "selected_checkpoint": "430e54a5990af6fefc442e055ff4df9edb6cd4f5a3e66e4151dda93fc2c58ec2",
+    "selection": "7353dcdc3f8ad56f3925ec675a36f5949f4be693a3cef5d0b3feb31ad48e6334",
+    "train_done": "2f007a97faa7d0eb26b76388b5635a8a702027a8e660988ea37f53157cb57e81"
+  },
+  "campaign": "neighbor-margin-evaluation-v1",
+  "checkpoint_sha256": "430e54a5990af6fefc442e055ff4df9edb6cd4f5a3e66e4151dda93fc2c58ec2",
+  "cpu_only": true,
+  "eos_caveat": "The producer omits the terminal EOS ID from generated_ids. This audit verifies the recorded termination flag and exact forward/cache trace geometry; it cannot recover the omitted terminal ID from stored rows.",
+  "generated_ids_or_tensor_payloads_transferred": false,
+  "inherited_token_geometry_policy": {
+    "frozen_evaluation_outputs_changed": false,
+    "schema_version": "scale72-neighbor-margin-token-geometry-policy/v1",
+    "source_version": "completed-neighbor-margin-audit-src-v1"
+  },
+  "neighbor_margin_training_preparation": {
+    "assignment_seed": 202610041,
+    "base_to_length_assignment_sha256": "55c8ae1979ce724af7decf318a45fe0d3f85061832bfaa80d38cce1552989bf4",
+    "candidate": "neighbor-margin-v1",
+    "captures_or_tensors_written": false,
+    "config_sha256": "de2504a07a3994c8f21dd34ad24cbc168b867df849bb32a933a1e0a8a9884342",
+    "contexts_without_eligible_pairs": 0,
+    "cpu_only": true,
+    "cuda_initialized": false,
+    "development_or_final_text_used": false,
+    "distinct_string_token_collisions": 0,
+    "eligible_pairs": 1576,
+    "eos_token_id_sha256": "b4778fde720738498ace5dd4aa258dcfc1f4cdafbbb666da52e5ae2f5c95d7f8",
+    "frozen_train_sha256": "81895b15a43d7ab86b35f4481ab68c0ef997263927502900dbbd586d8e994856",
+    "generation_config_sha256": "ea35dfb6fc5051b01114f9b995820d55dab01ed33ee490f6378b442af82c09f9",
+    "identity_pairs_sha256": "41b03b859ad5f36f4e8d167b21c409ecb5899ae2e8b5054da7d721ceff9e7407",
+    "length_counts": {
+      "1024": 32,
+      "2048": 32,
+      "4096": 32,
+      "8192": 32
+    },
+    "maximum_eligible_per_context": 7,
+    "minimum_eligible_per_context": 4,
+    "negative_records_sha256": "dc45d07aa78e257b4131c7a30196bf016ac05b6a8787910c5d93019c228f5103",
+    "neighbor_negative_audit_sha256": "25ec3275a10bc4301da48117e97f7ef5a49d6f4e4297bbecc7deb0c824862eff",
+    "neighbor_negatives_sha256": "0fb79d75652b2eeff77315008f1ccbd8876872191f1484f3aa922da64bcf8a48",
+    "objective_sha256": "e815c6b5019f15ca57060c47394d8a1ba81f3bfb2e57e8f78717f811d56b27a6",
+    "order_seed": 202610042,
+    "plan_sha256": "5b261f27a190191d7e62152619e98c91150f62e9d51a2b15d3ff521010de48b0",
+    "policy_sha256": "59aea4eed1491fbc00757dbde352e051ade5c869c8a3d1d77779df0845c02ff6",
+    "predecessor_rejection_sha256": {
+      "lower_lr_audit_sha256": "57c78ff73758d073280deb74dca7a30a157018ea0bcbfea50ca37b5df77db805",
+      "lower_lr_prepare_done_sha256": "fd7cdcbb6870354200a6c1864e52e860475c1a8e19e46e1f1c575e47033b8315",
+      "lower_lr_rows_sha256": "3ee8a9964b8b499f6d4d0df2fa439f64e9642949b0299e1da445779b52b10d3a",
+      "lower_lr_selection_sha256": "c1f05eb9f8fea550b43d57a485debce930a18b6ea9ff2c37b31e256ef6b019ca",
+      "lower_lr_train_done_sha256": "6848c74984ec7d82129719b269e35d80899f21957e92fe1d935cf0eb4d3a9a49"
+    },
+    "predecessor_schedule_sha256": "6ff8a0d44ef26c7d5c3c03e7607948c5fee641d2bd1487bb02786af48baca4fb",
+    "prepare_done_sha256": "df4b576e4b1c737d327ddcb97b172a77720521c526407797987b0962c954c98e",
+    "production_manifest_sha256": "58a3d5c807d21be5fff3a0a279b2fb6935fda5df1f11e59f19dd7d5463e951f6",
+    "production_source_sha256": {
+      "cross_family_multigpu.py": "0b8b851da77f2a998543ebca55f967644cf02cd5f64e72e743db9f1b003186d6",
+      "cross_family_scale.py": "00b18dd978ab337c4365fb31886a74eadeac4f483451934ca3744bffe64e83a2",
+      "cross_family_scale72.py": "6db95e58e5124d66756d5ba93ebaab81566b38efb1332b92412fc3cf0f8f1130",
+      "cross_family_speed_experiments.py": "81887e2e7e807995012123fba9f712e0cc4f2257e972a6632a9c7f03601ea15d"
+    },
+    "questions_per_update": 16,
+    "rationale_sha256": "e00925323d7b5cab5d17118fe74e59c1a5f5b050a3d9454071f81949cd272252",
+    "schedule_rows": 128,
+    "schedule_sha256": "6ff8a0d44ef26c7d5c3c03e7607948c5fee641d2bd1487bb02786af48baca4fb",
+    "schema_version": "scale72-neighbor-margin-preparation-audit/v1",
+    "script_sha256": "8d778477505ab81f4ac1add3b11d6641cdc97fef4996b6166c87af4954d8d588",
+    "skipped_first": 256,
+    "skipped_same_color": 216,
+    "source_token_ranges": {
+      "1024": [
+        1048,
+        1056
+      ],
+      "2048": [
+        2072,
+        2080
+      ],
+      "4096": [
+        4120,
+        4127
+      ],
+      "8192": [
+        8216,
+        8224
+      ]
+    },
+    "source_version": "neighbor-margin-src-v1",
+    "supervised_tokens_per_update": 32,
+    "supervision_sha256": "2205770fe2f402aa758834dea716b801b84cfbb4792e40af6d61ac4648bde85f",
+    "target_token_ranges": {
+      "1024": [
+        1024,
+        1031
+      ],
+      "2048": [
+        2048,
+        2055
+      ],
+      "4096": [
+        4096,
+        4103
+      ],
+      "8192": [
+        8192,
+        8199
+      ]
+    },
+    "tokenizer_files_sha256": {
+      "source": {
+        "config.json": "29e4c210b0d6ac178b16b2a255a568bdb23b581e50ca1ef6a6d071dd85704e6e",
+        "special_tokens_map.json": "6f38c73729248f6c127296386e3cdde96e254636cc58b4169d3fd32328d9a8ec",
+        "tokenizer.json": "79e3e522635f3171300913bb421464a87de6222182a0570b9b2ccba2a964b2b4",
+        "tokenizer_config.json": "24e8a6dc2547164b7002e3125f10b415105644fcf02bf9ad8b674c87b1eaaed6"
+      },
+      "target": {
+        "config.json": "14ca217334fe0fd10148413592d68c99eeb33431ed89c1afa130fee560be2a29",
+        "merges.txt": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3",
+        "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+        "tokenizer_config.json": "5b5d4f65d0acd3b2d56a35b56d374a36cbc1c8fa5cf3b3febbbfabf22f359583",
+        "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+      }
+    },
+    "total_contexts": 256,
+    "total_questions": 2048,
+    "total_supervised_tokens": 4096,
+    "trainer_sha256": "4e5e84cb77aee2c8c5ddf16375669ec3134ebaf9c645ae31d94398d5e66a1885",
+    "unique_base_ids": 128,
+    "unique_factual_identities": 256,
+    "update_order_sha256": "9d1c4de89dbf99cfc73dd561876f0f96334a76180388a6c5158aa159c0ad6eaf",
+    "validation_passed": true
+  },
+  "schema_version": "scale72-neighbor-margin-generated-token-decode-audit/v1",
+  "script_sha256": "a56b89f60b6bafe117b88e9d6eb188b4bd81b36304f8b3cc9d5a9e32c51538c2",
+  "selection_products": {
+    "all_answers_redecoded_exactly": true,
+    "all_correctness_recomputed": true,
+    "artifact_sha256": {
+      "selection-step-00000.jsonl": "8345b73fab49c2ce2a2e31940f9d0e4af29a1fa1416fc79f50e905cc4229e194",
+      "selection-step-00000.summary.json": "7a634bc742e479fb9e8337383f2f53d242779e41550e03850df42899f5d78af1",
+      "selection-step-00032.jsonl": "de4f36361666e27f6e096c01bf4f8735b1d5ae5772685a27ac67f5d1a16a8f98",
+      "selection-step-00032.summary.json": "4bdc9780f46033f219f8a61bba5f112a3e9352d1e7791156ed5fa85704eee4eb",
+      "selection-step-00064.jsonl": "b27c14c2835db26be2b67b0a44ecb0acd207066248176cf6c4f53fb3d844af1d",
+      "selection-step-00064.summary.json": "1b5ff1a7a8955e48b4e6031b558576708ea80f9bfcb69b8562bd8237dbd8d73e",
+      "selection-step-00096.jsonl": "3849d05eb7827b42643d495a385233421d3676b922be6f12f66d4104950b7081",
+      "selection-step-00096.summary.json": "14be75ec0fc6a658f066c8a8b665a126477db937cd0a20dd995dd43d81684793",
+      "selection-step-00128.jsonl": "60e9476142d3f940c700347d5ae20211e9260f8f87342c9c13f0d9cf4531ed1e",
+      "selection-step-00128.summary.json": "cffaee694d51b13091292433e6f8fd35deef8a0f73e6457cfeab3d117f4ad987"
+    },
+    "checkpoints": 5,
+    "decoded_row_sequence_sha256": "9229c51c38d0018ca14541c7d296f8f21b1c13bb5988da2749c9deb375e3eab1",
+    "no_terminal_eos_ids_retained": true,
+    "rows_per_checkpoint": 512,
+    "termination_trace_geometry_valid": true,
+    "total_rows": 2560
+  },
+  "stages": {
+    "development": {
+      "all_answers_redecoded_exactly": true,
+      "all_correctness_recomputed": true,
+      "cases": 256,
+      "cases_sha256": "1f3d307234328bbae1c896b86d05c44cd1a1a0bc590e2d1a74e61a9c794c80e1",
+      "correct_rows": 2873,
+      "counterfactual_correct_rows": 2392,
+      "decoded_row_sequence_sha256": "5c07b6c58c79a5d42c52a286658ae161ddedb0ef311a92971372aba98e2d8ef8",
+      "no_terminal_eos_ids_retained": true,
+      "rows": 3840,
+      "rows_per_case": 15,
+      "rows_sha256": "95dd383c9e04998a86f058abed8604f20c56d08c79b7069a0902d5fc57a9789e",
+      "terminated_rows": 3330,
+      "termination_trace_geometry_valid": true
+    }
+  },
+  "supervisor_status": "development_rejected",
+  "target_path": "/home/ubuntu/cross-family-scale72-20261003/models/models--Qwen--Qwen2.5-72B-Instruct/snapshots/1793d8dc84ca3da170f80213bdb82b082f9a65c0",
+  "target_tokenizer_loaded_local_files_only": true,
+  "terminal_eos_ids": [
+    151643,
+    151645
+  ],
+  "tokenizer": {
+    "public_model_manifest_sha256": "3afe5d99b403a36af77a8e0c7e5709091bc4543a9f30d329a2b38109020b20ea",
+    "staging_done_sha256": "d7e7cbd5164617e0c8c3f565408e124fd4e6625a74e729f55b334289fd73b83f",
+    "target_files_sha256": {
+      "config.json": "14ca217334fe0fd10148413592d68c99eeb33431ed89c1afa130fee560be2a29",
+      "generation_config.json": "ea35dfb6fc5051b01114f9b995820d55dab01ed33ee490f6378b442af82c09f9",
+      "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+      "tokenizer_config.json": "5b5d4f65d0acd3b2d56a35b56d374a36cbc1c8fa5cf3b3febbbfabf22f359583"
+    },
+    "target_path": "/home/ubuntu/cross-family-scale72-20261003/models/models--Qwen--Qwen2.5-72B-Instruct/snapshots/1793d8dc84ca3da170f80213bdb82b082f9a65c0"
+  },
+  "validation_passed": true
+}

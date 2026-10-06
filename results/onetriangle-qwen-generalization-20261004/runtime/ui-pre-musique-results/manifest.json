@@ -1,0 +1,7 @@
+{
+  "schema": "onetriangle.ui-source-snapshot.v1",
+  "reason": "Preserve the exact localhost UI source before adding completed MuSiQue results.",
+  "source": "demos/onetriangle-transfer/index.html",
+  "snapshot": "index.html",
+  "sha256": "f72d5c2f7cbeb26ac69cce88d13c640419dd14155ae37ab435ddabfd389eb9b2"
+}

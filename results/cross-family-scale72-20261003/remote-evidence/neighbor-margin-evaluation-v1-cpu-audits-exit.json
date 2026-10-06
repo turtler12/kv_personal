@@ -1,0 +1,25 @@
+{
+  "completed": [
+    {
+      "exit_code": 0,
+      "finished": 1791207777.2893426,
+      "pid": 2576450,
+      "stage": "checkpoint-tokenizer",
+      "started": 1791207656.4130013
+    },
+    {
+      "exit_code": 0,
+      "finished": 1791207792.6867752,
+      "pid": 2576645,
+      "stage": "decode",
+      "started": 1791207777.2899456
+    }
+  ],
+  "cpu_only": true,
+  "exit_code": 0,
+  "finished": 1791207792.687312,
+  "pid": 2576449,
+  "schema": "scale72-neighbor-margin-cpu-audits-runner/v1",
+  "started": 1791207656.412999,
+  "status": "complete"
+}

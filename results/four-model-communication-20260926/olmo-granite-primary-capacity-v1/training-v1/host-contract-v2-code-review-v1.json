@@ -1,0 +1,43 @@
+{
+  "approved": true,
+  "files": {
+    "collect_training.py": {
+      "bytes": 91598,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/training-v1/collect_training.py",
+      "sha256": "04b8e3e4dbffb5f080d76677ee6ba50303312769220faa1b4cc0205d2f3f8c8d"
+    },
+    "collect_training_host_contract_v2.py": {
+      "bytes": 7745,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/training-v1/collect_training_host_contract_v2.py",
+      "sha256": "e5bcbca4219d7b573d6ff270bda8d539692576018cbdceec0eb14caaeafa4b27"
+    },
+    "test_collect_training_host_contract_v2.py": {
+      "bytes": 7814,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/training-v1/test_collect_training_host_contract_v2.py",
+      "sha256": "dfcf5ef5b87219c6b33a2480ed164277cd629d94fe936fccb5c79d148627b8fa"
+    },
+    "training-collector-error-v1.json": {
+      "bytes": 415,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/training-v1/training-collector-error-v1.json",
+      "sha256": "9a888d5236408a77519f480ee35f59b577b516c2dc0f5defabd3dd9dd088934d"
+    }
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "recorded_by": "/root",
+  "recorded_utc": "2026-10-05T18:36:06.814708+00:00",
+  "reviewer": "/root/local_probe_review",
+  "route_qualified": false,
+  "schema": "olmo-granite-primary-capacity-paired-training-host-contract-v2-code-review/v1",
+  "scope": "Local h100 transport key repair only. Original collector REMOTE_CHECK, decoder, scientific and resource contracts unchanged. New local durable claim/error/response/publication paths; verified original/failure bytes cached and same-fd identities checked directly before transport. Prior local KeyError occurred before SSH/new endpoint hash. Root is sole collector; two newly produced endpoints hash once;2050 historical tensor stats only; no tensor transport.",
+  "validation": {
+    "format": "PASS",
+    "py_compile": "PASS",
+    "pyright_errors": 0,
+    "pytest_passed": 5,
+    "ruff": "PASS"
+  },
+  "verdict": "APPROVE_ADDITIVE_COLLECTOR_HOST_CONTRACT_REPAIR",
+  "winner_selected": false
+}

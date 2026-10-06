@@ -1,0 +1,25 @@
+{
+  "approved": true,
+  "files": {
+    "actual_metadata_preflight.py": {
+      "bytes": 17849,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/training-v1/actual_metadata_preflight.py",
+      "sha256": "647ec7b97bd049a758b54424db384dcf074a22b4112f746c1db34557a060134a"
+    },
+    "actual_metadata_preflight_regressions.py": {
+      "bytes": 3455,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/training-v1/actual_metadata_preflight_regressions.py",
+      "sha256": "669763401bb91029752eac0e569322a8c90d5853029e6f1b52c24d640a1930fa"
+    }
+  },
+  "original_private_test_subject": "/private/tmp/p_direct_map_training_actual_preflight_20261006.py",
+  "positive_execution_pending": true,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reviewed_by": "/root/local_probe_review",
+  "route_qualified": false,
+  "schema": "qwen-granite-direct-map-quality-training-preflight-code-review/v1",
+  "verdict": "APPROVE_ACTUAL_METADATA_PREFLIGHT",
+  "winner_selected": false
+}

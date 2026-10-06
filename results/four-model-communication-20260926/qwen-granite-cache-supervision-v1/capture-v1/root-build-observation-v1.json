@@ -1,0 +1,38 @@
+{
+  "built": {
+    "archive": {
+      "bytes": 222238,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/capture-v1/code-config-data-v1.tar.gz",
+      "sha256": "e67a357d7b5618a46327aadc864702a11be6cbc42f5997e13ba19883f42834bc"
+    },
+    "config": {
+      "bytes": 6293,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/capture-v1/code-v1/protocol-gh200-v1.json",
+      "sha256": "465f0471fe1ff91b04507dc44ceb2adf9bd55f42bdadc381b9064b77835ea1ac"
+    },
+    "files": 13,
+    "manifest": {
+      "bytes": 3782,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/capture-v1/upload-manifest-v1.json",
+      "sha256": "458be03920fc50c9818ce7889bcb3058c3af9993309e85cbf67234d5436be4e1"
+    },
+    "promotion_allowed": false,
+    "qualification_allowed": false,
+    "quality_certified": false,
+    "route_qualified": false,
+    "winner_selected": false
+  },
+  "files": 13,
+  "local_transport_and_archive_verified": true,
+  "observed_utc": "2026-10-05T21:29:19.308323+00:00",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "review": {
+    "bytes": 3617,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/capture-v1/code-review-v1.json",
+    "sha256": "5189aa9b179230e0160caf7fa7a811cf02508313df48ee570ec5c0b2eeb46bb1"
+  },
+  "route_qualified": false,
+  "winner_selected": false
+}

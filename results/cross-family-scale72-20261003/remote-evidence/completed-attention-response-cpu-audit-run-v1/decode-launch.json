@@ -1,0 +1,9 @@
+{
+  "command": [
+    "/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python",
+    "-u",
+    "/home/ubuntu/cross-family-scale72-20261003/completed-attention-response-audit-src-v1/run_completed_attention_response_decode_audit_v1.py"
+  ],
+  "pid": 2612065,
+  "started": 1791231819.8194063
+}

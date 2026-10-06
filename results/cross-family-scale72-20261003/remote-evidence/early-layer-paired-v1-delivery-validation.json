@@ -1,0 +1,33 @@
+{
+  "campaign_accepted": false,
+  "canonical_validation_sha256": "a86be4c7551b1fc1720ddeea10394ebecf304bbfc063af542ba6560915acfc11",
+  "cpu_audit_complete": true,
+  "diagnostic_only": true,
+  "figure_manifest_sha256": "5a8fe2238537e7a6461b77fa527d17e4bd80f850133cf763a9e6295531d6d187",
+  "final_data_used": false,
+  "followup_remains_active": true,
+  "gpu_diagnostic_complete": true,
+  "independent_counts": {
+    "changed_source_only_swap": {
+      "neither": 7,
+      "original": 0,
+      "requests": 64,
+      "swapped": 57
+    },
+    "early20_correct": 482,
+    "early_only_correct": 0,
+    "hybrid_regressions": 12,
+    "hybrid_rescues": 1,
+    "mapped_correct": 493,
+    "native_correct": 506,
+    "requests_per_arm": 512,
+    "source_zero_correct": 0
+  },
+  "independent_png_and_pdf_review_passed": true,
+  "main_report_sha256": "322338d8b637de0bee2be448ef34bad060c9259f7e106cd99860276b46797419",
+  "protocol_valid": true,
+  "raw_rows_sha256": "c68bd005502a8426f98d844399fa4a144c093b5c979964476fe5bbc0a757ca33",
+  "root_png_review_passed": true,
+  "schema_version": "scale72-early-layer-paired-delivery/v1",
+  "serving_speed_claim": false
+}

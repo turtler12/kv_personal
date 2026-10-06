@@ -1,0 +1,17 @@
+{
+  "historical_tensor_files_hashed": 0,
+  "new_tensor_files": 1,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "records": [
+    {
+      "bytes": 7403,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/training-v1/attempt-v1/run-v1/direct_primary_monotone/adapter-endpoint-direct_primary_monotone-03456.json",
+      "sha256": "2e753461cdbe011a1502d70eabfe556eda4f0f87ddc170499592c26ce67ea3ac"
+    }
+  ],
+  "route_qualified": false,
+  "schema": "qwen-granite-direct-map-quality-training-tensor-inventory/v1",
+  "winner_selected": false
+}

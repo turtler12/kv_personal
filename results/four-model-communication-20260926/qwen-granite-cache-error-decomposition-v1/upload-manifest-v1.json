@@ -1,0 +1,82 @@
+{
+  "contains_tensors": false,
+  "files": {
+    "cache_error_metrics.py": {
+      "bytes": 10700,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-error-decomposition-v1/code-v1/cache_error_metrics.py",
+      "sha256": "927114cdba9d407e70b21de80f9a76252570519f69a229be4533f68a862d48b1"
+    },
+    "code-independent-review-v1.json": {
+      "bytes": 1872,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-error-decomposition-v1/code-v1/code-independent-review-v1.json",
+      "sha256": "04811df5e519f881c2513ed5f771148d83b6165d0f96dc669a505e0cd37b7d28"
+    },
+    "collect_decomposition.py": {
+      "bytes": 66434,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-error-decomposition-v1/code-v1/collect_decomposition.py",
+      "sha256": "147320845d584e7142e57d0dc4613671d27fe58bfc707c2e175fdae85096983a"
+    },
+    "comparison-review.json": {
+      "bytes": 2248,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-error-decomposition-v1/code-v1/comparison-review.json",
+      "sha256": "4965aad872f18d9b3fe77c4d17fdccaf057900eadd0cf7ecd99a3b67bafc1cd9"
+    },
+    "comparison.json": {
+      "bytes": 22816,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-error-decomposition-v1/code-v1/comparison.json",
+      "sha256": "84e3097f87afee12425726c0d0d367fb4b81697bcacd0ddb626211cebd5baa4e"
+    },
+    "evaluate_phase.py": {
+      "bytes": 49173,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-error-decomposition-v1/code-v1/evaluate_phase.py",
+      "sha256": "541205fe82602d26cc4252dc6167d15cfa09d7826faf8fcc4f27b1d35569b01f"
+    },
+    "evaluation-acceptance.json": {
+      "bytes": 3529,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-error-decomposition-v1/code-v1/evaluation-acceptance.json",
+      "sha256": "cf15aafed5e8600c45c33c490f2cfcbe51ab87517590956d9b16f19f763c83c4"
+    },
+    "evaluation-physical-closure.json": {
+      "bytes": 63497,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-error-decomposition-v1/code-v1/evaluation-physical-closure.json",
+      "sha256": "43de5c37bf03ef8bfd9eb81734603492cfcd21de78f59863b3c0a5cb572f6808"
+    },
+    "launch_evaluation.py": {
+      "bytes": 2752,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-error-decomposition-v1/code-v1/launch_evaluation.py",
+      "sha256": "4228f50a3654e2bc01d6cd4bc0a7d094aae5e3befec52dbb0bab4e39231428da"
+    },
+    "proposal-review.json": {
+      "bytes": 2259,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-error-decomposition-v1/code-v1/proposal-review.json",
+      "sha256": "890926c1da9f076741f5179edfa54f23bc91edb33a90bf457b123e6143361920"
+    },
+    "proposal.md": {
+      "bytes": 5699,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-error-decomposition-v1/code-v1/proposal.md",
+      "sha256": "60af45dcd1d2615cfee0300c0c51759ebd93ee1e6b9c169d346cf10a7ead5a06"
+    },
+    "protocol-gh200-v1.json": {
+      "bytes": 4598,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-error-decomposition-v1/code-v1/protocol-gh200-v1.json",
+      "sha256": "8e495085cdb9746e707694c1da4f6118cd13fb7b958b03b2517bfa83f93e1059"
+    },
+    "resource-projection-review.json": {
+      "bytes": 1956,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-error-decomposition-v1/code-v1/resource-projection-review.json",
+      "sha256": "21ed33494388e637b48daf8f6de1edcb7c4ed52a9eec3b3b5fd5919d16c5ed46"
+    },
+    "resource-projection.json": {
+      "bytes": 3184,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-error-decomposition-v1/code-v1/resource-projection.json",
+      "sha256": "66f1ff0f2665376ee5a3753e510041c16a891c2b5d63f8127f0fb74a318e08a6"
+    }
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "remote_directory": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-error-decomposition-v1/code-v1",
+  "route_qualified": false,
+  "schema": "selected-layer-upload/v1",
+  "winner_selected": false
+}

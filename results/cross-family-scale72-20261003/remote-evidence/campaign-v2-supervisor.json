@@ -1,0 +1,93 @@
+{
+  "pid": 2270918,
+  "time": 1791009787.3548439,
+  "status": "failed",
+  "source_version": "src-v1",
+  "campaign": "campaign-v2",
+  "source_manifest_sha256": "f111b226afe8c7f65e5548715e76a30c38f7c1abfbc70f9e880bb69e5dfe0ec3",
+  "completed": [
+    {
+      "stage": "smoke",
+      "worker_pid": 2270923,
+      "exit_code": 0,
+      "finished": 1791007802.0394635
+    },
+    {
+      "stage": "train",
+      "worker_pid": 2271101,
+      "exit_code": 0,
+      "finished": 1791009220.7661164
+    },
+    {
+      "stage": "development",
+      "worker_pid": 2273366,
+      "exit_code": 1,
+      "finished": 1791009787.3540869
+    }
+  ],
+  "admission": {
+    "gpus": [
+      [
+        "0",
+        "GPU-f8302f61-3a57-df07-2e7b-f7b6b28a89d7",
+        "81080"
+      ],
+      [
+        "1",
+        "GPU-01546b89-6962-883d-f7ba-1f9cf415857f",
+        "81080"
+      ],
+      [
+        "2",
+        "GPU-b4b39a16-29bd-a4b2-319f-2972dbf09d01",
+        "81080"
+      ],
+      [
+        "3",
+        "GPU-6256d5d8-157e-8e41-85e2-8b2ff6dcd06b",
+        "81080"
+      ],
+      [
+        "4",
+        "GPU-ea009b3e-2d3e-9919-80ab-32f9d9c9643f",
+        "81080"
+      ],
+      [
+        "5",
+        "GPU-1eb2f5ea-1cb6-f9c0-dd7e-623b52618563",
+        "81080"
+      ],
+      [
+        "6",
+        "GPU-780a85bb-fa82-8b95-d13c-f974ec48477b",
+        "81080"
+      ],
+      [
+        "7",
+        "GPU-1376d956-093f-18f2-7bed-cdb5f616ad61",
+        "81080"
+      ]
+    ],
+    "gpu_processes": ""
+  },
+  "stage": "development",
+  "worker_pid": 2273366,
+  "command": [
+    "/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python",
+    "-u",
+    "-m",
+    "router.research.real_kv_transfer.cross_family_scale72",
+    "--source",
+    "/home/ubuntu/cross-family-scale72-20261003/models/models--NousResearch--Meta-Llama-3.1-8B-Instruct/snapshots/d10aef7999a2b5ba950ab3974312feeedbfe0b77",
+    "--target",
+    "/home/ubuntu/cross-family-scale72-20261003/models/models--Qwen--Qwen2.5-72B-Instruct/snapshots/1793d8dc84ca3da170f80213bdb82b082f9a65c0",
+    "--output",
+    "/home/ubuntu/cross-family-scale72-20261003/campaign-v2",
+    "--excluded-identities",
+    "/home/ubuntu/cross-family-scale72-20261003/src-v1/historical-excluded-identities.json",
+    "--stage",
+    "development"
+  ],
+  "error": "RuntimeError('development exited 1; preserve evidence')",
+  "traceback": "Traceback (most recent call last):\n  File \"/home/ubuntu/cross-family-scale72-20261003/supervise_v2.py\", line 114, in main\n    raise RuntimeError(f'{stage} exited {code}; preserve evidence')\nRuntimeError: development exited 1; preserve evidence\n"
+}

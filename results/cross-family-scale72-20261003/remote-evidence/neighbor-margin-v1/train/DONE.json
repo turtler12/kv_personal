@@ -1,0 +1,22 @@
+{
+  "adaptive_candidate": true,
+  "captures_persisted": false,
+  "causal_length_claim": false,
+  "checkpoint_sha256": {
+    "step-00000.pt": "a70127ff45fb8e417092936b66501e28c3e790bfad76eb156721ff9c413fcdd5",
+    "step-00032.pt": "67812701f5f59db5e07b5ee0cedd2ccd3144bae8c9f91fe3cab0a6c8cdbc0e50",
+    "step-00064.pt": "430e54a5990af6fefc442e055ff4df9edb6cd4f5a3e66e4151dda93fc2c58ec2",
+    "step-00096.pt": "b99a585ef54d0c8edc934633388697276d8c15f4061160f4d66ee7456e1caa79",
+    "step-00128.pt": "5a0664d48ccf9c9837dc85c18d45bf3c5e8e99e5fe9e61895877b3194d93d538"
+  },
+  "coverage_sha256": "3719cf50847d1ca61f863eadc7df1a71113d183d21ec507afbee15e7ce061f40",
+  "development_or_final_evaluated": false,
+  "events_sha256": "e4e4070392a258cf9518b45192fb6ddfb52d258bad0a3e5d97436d00a5c36d93",
+  "fresh_parent_checkpoint_loaded_after_smoke": true,
+  "models_sha256": "63319f0f4b356afc064641e95722c515614a60796c54de9ea774eace43adf995",
+  "schema_version": "scale72-neighbor-margin/v1",
+  "smoke_done_sha256": "6737ec12b0588d2e94dbba6385d2315cf4885bbdbb15285f341246426b02ed59",
+  "state_proof_sha256": "27bbfbbc602789d36401b487902a76cd1bc0878b195a79c2b2dd72a9787f6097",
+  "training_policy_sha256": "dc1bc212cb0cf800e4d25645a0dfd52d37176cc0532bec81df927c99510ffe87",
+  "updates": 128
+}

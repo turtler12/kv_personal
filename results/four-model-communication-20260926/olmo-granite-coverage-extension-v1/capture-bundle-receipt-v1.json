@@ -1,0 +1,17 @@
+{
+  "archive": {
+    "bytes": 11351301,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-coverage-extension-v1/capture-v1/code-config-data-v1.tar.gz",
+    "sha256": "0b444f5efbc2c0453bab839e134d75ddff45d6f54199651198354aac3a6d5518"
+  },
+  "config": {
+    "bytes": 6372,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-coverage-extension-v1/capture-v1/code-v1/protocol-h100-v1.json",
+    "sha256": "87f65e07f14294dd8fa1b40b63b8dfbd95f192e4bf9e95f86c8a78a8a4ac0e42"
+  },
+  "manifest": {
+    "bytes": 3158,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-coverage-extension-v1/capture-v1/upload-manifest-v1.json",
+    "sha256": "4e489656765bae7a0814ab4310bc99b82fe36ba2b41430b495e3a688ffb35df2"
+  }
+}

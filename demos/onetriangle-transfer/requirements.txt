@@ -1,0 +1,5 @@
+# GPU image supplies torch==2.8.0+cu128. Install in a --system-site-packages venv.
+transformers==4.57.1
+safetensors==0.6.2
+accelerate==1.10.1
+# For local plots only: matplotlib (the repository research venv already has it).

@@ -1,0 +1,21 @@
+{
+  "arguments": [
+    "/home/ubuntu/model-mesh-20260926/runtime/bin/python",
+    "/home/ubuntu/model-mesh-20260926/olmo-granite-primary-capacity-v1/training-v1/code-v1/launch_training.py",
+    "--config",
+    "/home/ubuntu/model-mesh-20260926/olmo-granite-primary-capacity-v1/training-v1/code-v1/protocol-h100-v1.json",
+    "--config-sha256",
+    "130c639c45a235cfbeaa8875a9ebccdbefc1f1454888f60f09adc9117dc27f82",
+    "--monitor"
+  ],
+  "config_sha256": "130c639c45a235cfbeaa8875a9ebccdbefc1f1454888f60f09adc9117dc27f82",
+  "monitor_pid": 562571,
+  "output": "/home/ubuntu/model-mesh-20260926/olmo-granite-primary-capacity-v1/training-v1/attempt-v1/run-v1",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "olmo-granite-primary-capacity-paired-training-monitor-launch/v1",
+  "unix": 1791217881.9406404,
+  "winner_selected": false
+}

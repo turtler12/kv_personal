@@ -1,0 +1,18 @@
+{
+  "campaign": "hardest-record-color-evaluation-v1",
+  "files": {
+    "DEVELOPMENT-hardest-record-color-v1-RESULTS.md": "0e7822acfc90cc1da5ba4136a442e1f26fa3ec2a6c5b103a980648b72d4ae4ec",
+    "RESULTS.md": "0e7822acfc90cc1da5ba4136a442e1f26fa3ec2a6c5b103a980648b72d4ae4ec",
+    "development-hardest-record-color-v1-figure-manifest.json": "af45776d2175a8310bf79ccb1efd95a64843afedcab416bc421367235db7577b",
+    "development-hardest-record-color-v1-latency.pdf": "88a2813129cd23223bdadc6f0fcf4698ba4839817f8d493e1db45f917b9cb4e3",
+    "development-hardest-record-color-v1-latency.png": "53e235ac59214a19a64c6ab4e0d14f2a903838f12097d88f7c06500ba41fb0da",
+    "development-hardest-record-color-v1-quality.pdf": "0ad7a7166dbb5619206da273a7305f71618307ccd42ce3b3bac8e58fc94d3512",
+    "development-hardest-record-color-v1-quality.png": "9d98b828d58fdfa23e79a1ff7b81d19884196b7ebb39ef49047442cf1ce427c5"
+  },
+  "final_used": false,
+  "new_diagnostic": "early-layer-paired-v1",
+  "new_diagnostic_status": "running",
+  "protocol_valid": true,
+  "scientific_acceptance_passed": false,
+  "snapshot_sha256": "a18f22f7978d52e560be4f28a20a3a57fd770a65a232bacbed5568dbdff3690c"
+}

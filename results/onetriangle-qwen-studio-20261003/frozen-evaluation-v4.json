@@ -1,0 +1,30 @@
+{
+  "created_utc_epoch": 1791014657.4078298,
+  "dataset": "datasets-v4.json",
+  "dataset_sha256": "2165c19a3ec9dc76b0a10c13b963e6e5b4e58c45dc68bdf08799eff58c900ac7",
+  "test_split_sha256": "43a797c2d142ddf9ae8fa9d6bbe7f4dcdafedc2c859bb413b6f29a12eec89294",
+  "checkpoint_remote": "/dev/shm/onetriangle-runs/train-v4/weights/best.pt",
+  "selection": "development whitespace-normalized exact answers with EOS, then NLL",
+  "selected_step": 512,
+  "dev_correct": 64,
+  "dev_questions": 64,
+  "native_dev_correct": 60,
+  "test_documents": 128,
+  "test_questions": 512,
+  "arms": [
+    "source_native",
+    "target_native",
+    "mapped"
+  ],
+  "acceptance": "ACCEPTANCE.md",
+  "length_probe_nominal_tokens": [
+    512,
+    2048,
+    8192
+  ],
+  "length_probe_docs": 4,
+  "repetitions": 3,
+  "mapper_frozen": true,
+  "test_used_for_selection": false,
+  "mapper_sha256": "f57dc3d14946fa30189ff340c080fd22fc450d874479af4e6e04417a56f57e8c"
+}

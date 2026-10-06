@@ -1,0 +1,10 @@
+{
+  "config_sha256": "38bc472478adf92612c3e02b29ce672b271c2b38440ba789b8332a686d18fba7",
+  "process_id": 487335,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "olmo-granite-selected-layer-initialization-run/v1",
+  "winner_selected": false
+}

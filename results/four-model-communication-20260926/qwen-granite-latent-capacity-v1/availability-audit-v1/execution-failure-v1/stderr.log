@@ -1,0 +1,15 @@
+Traceback (most recent call last):
+  File "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/availability-audit-v1/prepare_availability.py", line 738, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/availability-audit-v1/prepare_availability.py", line 733, in main
+    run(output=args.output, failure=args.failure_output)
+  File "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/availability-audit-v1/prepare_availability.py", line 699, in run
+    payload = build_payload(
+              ^^^^^^^^^^^^^^
+  File "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/availability-audit-v1/prepare_availability.py", line 617, in build_payload
+    inventory, counts, feasibility = freeze_dev_inventory(
+                                     ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/availability-audit-v1/prepare_availability.py", line 530, in freeze_dev_inventory
+    raise AuditError("duplicate case/article in DEV inventory")
+AuditError: duplicate case/article in DEV inventory

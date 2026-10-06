@@ -1,0 +1,5 @@
+{
+  "returncode": 0,
+  "stderr": "",
+  "stdout": "{\"files\": 28, \"verdict\": \"PASS_TRAIN_REPLAY_PHYSICAL_CLOSURE\"}\n"
+}

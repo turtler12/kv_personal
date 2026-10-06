@@ -1,0 +1,135 @@
+{
+  "accepted_evidence_bindings": {
+    "bounded_fit_acceptance": {
+      "bytes": 4226,
+      "path": "results/four-model-communication-20260926/qwen-granite-adapter-fit-map-retry-v1/independent-acceptance-v1.json",
+      "sha256": "e7f594f835cc76899f6f5612c03d61a76e6ac9a479f6e80e2c53bbd0997bc28c"
+    },
+    "bounded_fit_physical_closure": {
+      "bytes": 31280,
+      "path": "results/four-model-communication-20260926/qwen-granite-adapter-fit-map-retry-v1/physical-closure-v1.json",
+      "sha256": "00d1da66511d4747a4bd7d1ed0dcd041040759d83aa24f2483b81ea41dbd2a49"
+    },
+    "bounded_fit_result": {
+      "bytes": 6232,
+      "path": "results/four-model-communication-20260926/qwen-granite-adapter-fit-map-retry-v1/retrieved-v1/run-v1/result.json",
+      "sha256": "2f90b5cfdeeafe36da49139c3a5d4756eda7c5625e2505441df3ce2b206cb827"
+    },
+    "coverage_capture_acceptance": {
+      "bytes": 1556,
+      "path": "results/four-model-communication-20260926/qwen-granite-coverage-960-v1/capture-v1/capture-independent-acceptance-v1.json",
+      "sha256": "8964ee2c0a788a4d7cbd59fb34e90e9ef42c121933be067f29fc5461e9cf6a28"
+    },
+    "coverage_capture_physical_closure": {
+      "bytes": 263695,
+      "path": "results/four-model-communication-20260926/qwen-granite-coverage-960-v1/capture-v1/capture-physical-closure-v1.json",
+      "sha256": "f9ecb0a40634bb0b43aa5d939ec7e46d3bbf2eeef6f748305a5fc45ceed3683f"
+    },
+    "coverage_capture_result": {
+      "bytes": 7541,
+      "path": "results/four-model-communication-20260926/qwen-granite-coverage-960-v1/capture-v1/retrieved-capture-v1/run-v1/result.json",
+      "sha256": "95589ba70fe4ba909915bdfa68327881227c96cdeb230f70625456169eb614c4"
+    },
+    "coverage_cases": {
+      "bytes": 9170208,
+      "path": "results/four-model-communication-20260926/qwen-granite-coverage-960-v1/data-v1/cases-v1.json",
+      "sha256": "cc39767390ea57e4c7c77fd7faa6765220418821b19bc9cbb818e3361ea19db8"
+    },
+    "coverage_evaluation_acceptance": {
+      "bytes": 904,
+      "path": "results/four-model-communication-20260926/qwen-granite-coverage-960-v1/evaluation-v1/evaluation-independent-acceptance-v1.json",
+      "sha256": "fcf23808f51ae81c348ac97bbc48efc03ce40800fd28bf7941785ac940b0cdc3"
+    },
+    "coverage_evaluation_comparison": {
+      "bytes": 6871,
+      "path": "results/four-model-communication-20260926/qwen-granite-coverage-960-v1/evaluation-v1/comparison-v1.json",
+      "sha256": "a56f58ef98b56406a2d15d5fd539eccb613583a34d899bfa4751f0de9b8071e3"
+    },
+    "coverage_evaluation_physical_closure": {
+      "bytes": 60464,
+      "path": "results/four-model-communication-20260926/qwen-granite-coverage-960-v1/evaluation-v1/evaluation-physical-closure-v1.json",
+      "sha256": "b63ad22d81de1ff6bff960028d099dc0f5d6c3ff80ed070054a16c31e4f679f6"
+    },
+    "coverage_evaluation_result": {
+      "bytes": 11990,
+      "path": "results/four-model-communication-20260926/qwen-granite-coverage-960-v1/evaluation-v1/retrieved-evaluation-v1/run-v1/result.json",
+      "sha256": "6422c4ca5eb18ec11f85068b762acd411b06c7c3a021d5e63d0e09dd119c7c68"
+    },
+    "coverage_plan": {
+      "bytes": 11787,
+      "path": "results/four-model-communication-20260926/qwen-granite-coverage-960-v1/PLAN.md",
+      "sha256": "1c7ddbc28a42d4bab1a2b18b7e9552c88b9cbe9f3a79328986c516a8f203c6a4"
+    },
+    "coverage_training_acceptance": {
+      "bytes": 893,
+      "path": "results/four-model-communication-20260926/qwen-granite-coverage-960-v1/training-v1/training-independent-acceptance-v1.json",
+      "sha256": "64cd0a2a71ee3a5f031f8749b5e1261a1b4aeaa1d897937b449f886905adec85"
+    },
+    "coverage_training_physical_closure": {
+      "bytes": 253784,
+      "path": "results/four-model-communication-20260926/qwen-granite-coverage-960-v1/training-v1/training-physical-closure-v1.json",
+      "sha256": "3a9cae8cf327c3cc876e64ba16e2fa6c7638883da3b4ee6f6d3e2fcb4298e6c5"
+    },
+    "coverage_training_result": {
+      "bytes": 6821,
+      "path": "results/four-model-communication-20260926/qwen-granite-coverage-960-v1/training-v1/retrieved-training-v1/run-v1/result.json",
+      "sha256": "c72d9b74f382ef78107f57fa262d896e4abc92a6428f663e13e27b5a9641ba2b"
+    }
+  },
+  "dev_rows_read_for_selection": false,
+  "operative_source_manifest": {
+    "bytes": 3747421,
+    "path": "operative-source-manifest-v1.json",
+    "sha256": "bc4ff8fc8eaa1fdd0d4fb591053baca9bb65b2ca11b6ebe7e346b5faa777cc26"
+  },
+  "operative_source_manifest_sha256": "b5ec0571e2762d0d1a50278e3c6fe696433e0df427577fe1131a97607d7e3065",
+  "plan": {
+    "bytes": 8023,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-1536-train-fit-v1/PLAN.md",
+    "sha256": "44696433ab13294836812f6b3f85e3f3b989270b0c6af848c73d1f322735f2bf"
+  },
+  "preparer": {
+    "bytes": 21192,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-1536-train-fit-v1/prepare_data.py",
+    "sha256": "1d0fc7347c35d7078c2a617e09b8e15b2d90b141dd0b095f09c5cc5e110149a1"
+  },
+  "preparer_review": {
+    "bytes": 1622,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-1536-train-fit-v1/data-preparer-review-v1.json",
+    "sha256": "ca2f343f7d1e2d4771b35836d34ade49f6f4ae32dde1bfd2527889204cc713e2"
+  },
+  "promotion_allowed": false,
+  "prospective_inputs": {
+    "bytes": 6288,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-1536-train-fit-v1/prospective-inputs-v1.json",
+    "sha256": "e7cb45cea8552c09c6d65baffafa3c93240236fa27f4ee8eebdc19c2df9bc29b"
+  },
+  "prospective_plan_review": {
+    "bytes": 1153,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-1536-train-fit-v1/prospective-plan-review-v1.json",
+    "sha256": "80d81b441d75c4c2e8b6e2ee284df668e33ad84e98b3f7f95d11de89c74c7908"
+  },
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-1536-train-fit-dependencies/v1",
+  "selection": {
+    "bytes": 848309,
+    "path": "selection-v1.json",
+    "sha256": "39a3f3f245276827876334b1a5cecb91265e79fd37c4dbb1f38ea2e7aaa0a156"
+  },
+  "selection_performed_before_any_outcome_or_tensor_value_read": true,
+  "selection_sha256": "25cd287a0cb35203698c68c1d46f360e05be1a5fe0e6981f333ee759eb5609db",
+  "source_manifest": {
+    "bytes": 60211265,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-960-v1/capture-v1/retrieved-capture-v1/run-v1/source/combined-manifest.json",
+    "sha256": "b0117193f53c2c08789416e6f15075ab4c791cfd0f5eddc34b8a3f30a33d3de6"
+  },
+  "source_tensor_values_read": false,
+  "tests": {
+    "bytes": 9867,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-1536-train-fit-v1/test_prepare_data.py",
+    "sha256": "1f314ab7279c1bb7e15547897047da4b1ec65a56fcb853aaecf893b415c8acbb"
+  },
+  "winner_selected": false
+}

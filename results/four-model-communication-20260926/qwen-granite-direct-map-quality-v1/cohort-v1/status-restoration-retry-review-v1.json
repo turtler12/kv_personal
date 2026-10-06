@@ -1,0 +1,20 @@
+{
+  "approved": true,
+  "created_at": "2026-10-06T01:53:23.832629+00:00",
+  "freezer_sha256": "72ac95c88c57670eb7d1f326dfea6d5cf5cb64459250555335a1f4d95790a86b",
+  "new_claim": "data-v1/cohort-freeze-v2.claim",
+  "new_failure": "data-v1/cohort-freeze-failure-v2.json",
+  "old_exit_code": 1,
+  "old_session": 24696,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "restored_status_sha256": "c8e9204c9b8df411f187f3c35fc546eddd026d45a3066d188087bdf511d25b47",
+  "reviewed_by": "/root/local_probe_review",
+  "route_qualified": false,
+  "schema": "qwen-granite-direct-map-quality-cohort-freeze-retry-review/v1",
+  "selection_performed_in_failed_attempt": false,
+  "unchanged_algorithm_and_seed": true,
+  "verdict": "APPROVE_RETRY_WITH_DISTINCT_CLAIM_AND_FAILURE",
+  "winner_selected": false
+}

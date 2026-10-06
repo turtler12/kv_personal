@@ -1,0 +1,315 @@
+{
+  "allocator_amendment": {
+    "bytes": 3395,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-allocator42-v1/code-v1/ALLOCATOR-AMENDMENT.md",
+    "sha256": "e55e3d833266451d52fb68690a2b9f7b454cf6a7ef22889d7bb04198a82d1c8d"
+  },
+  "allocator_approval": {
+    "bytes": 1465,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-allocator42-v1/code-v1/allocator-plan-review-v1.json",
+    "sha256": "7a3a8586ebac906d5bdf8f8b2d3ecd2cde04a9c421ec1e567287b3e5a6a93a2b"
+  },
+  "allocator_failure": {
+    "bytes": 20750,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-allocator42-v1/code-v1/allocator-failure-evidence-v1.json",
+    "sha256": "87ff44f6afc9e1d112999ee0334195d7aa51c6725def921f2d521abc0df1e01e"
+  },
+  "allocator_raw_failure": {
+    "bytes": 85424,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-allocator42-v1/code-v1/allocator-raw-failure-response-v1.json",
+    "sha256": "b40c771bf0d552d6beb631091ccd1de42efffadffc12daddb1e3f78da68e5805"
+  },
+  "bit_preservation_amendment": {
+    "bytes": 3971,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-allocator42-v1/code-v1/BIT-PRESERVATION-AMENDMENT.md",
+    "sha256": "cc9f00ea1aab9a714ff68928d3232b3cadef5b4c4510ea2771140427b8cd7380"
+  },
+  "bit_preservation_approval": {
+    "bytes": 2095,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-allocator42-v1/code-v1/bit-preservation-plan-review-v1.json",
+    "sha256": "3c3f7b05d74ce86ba923c8d6b79d396c059317714da5d12515db5d64c851dd7f"
+  },
+  "bit_preservation_diagnostic_acceptance": {
+    "bytes": 1611,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-allocator42-v1/code-v1/bit-preservation-diagnostic-acceptance.json",
+    "sha256": "f95476ce2fa8674753fa144385377c00e62b7699dea6aef92c2c1e6da4fc02bc"
+  },
+  "bit_preservation_diagnostic_physical_closure": {
+    "bytes": 4776,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-allocator42-v1/code-v1/bit-preservation-diagnostic-closure.json",
+    "sha256": "9bdf2e3f30c7e78ba8fe2cbbbf1faa4a8346cbe8b25ed49eee6556829c8b2b20"
+  },
+  "bit_preservation_diagnostic_result": {
+    "bytes": 2285,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-allocator42-v1/code-v1/bit-preservation-diagnostic-result.json",
+    "sha256": "789970ea37eb4f8d4b9bd73636d41be6f40e01e73d829706b6cd722bf5c7e6dc"
+  },
+  "config": {
+    "bytes": 18651,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-allocator42-v1/code-v1/protocol-h100-v1.json",
+    "sha256": "16217c7c50a61d63c9888fa9abefb7424d491cc0c3a4bd7ac4eb28182a96440e"
+  },
+  "contains_tensors": false,
+  "exact_zero_gate": {
+    "bytes": 5172,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-allocator42-v1/code-v1/exact_zero_gate.py",
+    "sha256": "7322d6018f5facea94661a66e1637123956d659f9114581e121548d094b7be65"
+  },
+  "exit": {
+    "bytes": 540,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-allocator42-v1/attempt-v1/exit.json",
+    "sha256": "20af2c5f6ca8ff0f4ea088e80f7179936e77b14e8b9e40ce33837b2ebc53a4ea"
+  },
+  "files": {
+    "dispatch.json": {
+      "bytes": 488,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-allocator42-v1/attempt-v1/dispatch.json",
+      "sha256": "cfc0aa1f2a9daeb08a61fd683974151bed70452fa8d76673e52ec1743ced53ef"
+    },
+    "exit.json": {
+      "bytes": 540,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-allocator42-v1/attempt-v1/exit.json",
+      "sha256": "20af2c5f6ca8ff0f4ea088e80f7179936e77b14e8b9e40ce33837b2ebc53a4ea"
+    },
+    "launch.json": {
+      "bytes": 388,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-allocator42-v1/attempt-v1/launch.json",
+      "sha256": "c41332181532d9d4f83757cd37b5514e787a2667cccbbbe557b273425c87a353"
+    },
+    "monitor-launch.json": {
+      "bytes": 960,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-allocator42-v1/attempt-v1/monitor-launch.json",
+      "sha256": "39a3c42fa48e1facd465760e1cf152114ccbc482be8265f1cabf15090f4f1f30"
+    },
+    "monitor.log": {
+      "bytes": 504,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-allocator42-v1/attempt-v1/monitor.log",
+      "sha256": "e28a944bc7221c2506e7ddced5736e6b6309057b718a95eaeb7b8bf2ae241987"
+    },
+    "run-v1/RUN.json": {
+      "bytes": 381,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-allocator42-v1/attempt-v1/run-v1/RUN.json",
+      "sha256": "544805d118341d7653acf0e62d6d07259f8124b15dfa48c54b8b326786f9fbe8"
+    },
+    "run-v1/WORK-COMPLETE.json": {
+      "bytes": 626,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-allocator42-v1/attempt-v1/run-v1/WORK-COMPLETE.json",
+      "sha256": "263aea759662eb828150410e157e0d1fecf60a928f5cb85efae7751bba2f34e4"
+    },
+    "run-v1/admission.json": {
+      "bytes": 621,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-allocator42-v1/attempt-v1/run-v1/admission.json",
+      "sha256": "8f24dd97f9e6d0d60ca77c367845776fc6e3bc38117fb75b2d9bc8a31a42a684"
+    },
+    "run-v1/cleanups/probe-01.json": {
+      "bytes": 73,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-allocator42-v1/attempt-v1/run-v1/cleanups/probe-01.json",
+      "sha256": "645830e964e745608c2db7efb061196358d562ccdee4c29b4fc630aa0c607e4b"
+    },
+    "run-v1/cleanups/probe-02.json": {
+      "bytes": 73,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-allocator42-v1/attempt-v1/run-v1/cleanups/probe-02.json",
+      "sha256": "645830e964e745608c2db7efb061196358d562ccdee4c29b4fc630aa0c607e4b"
+    },
+    "run-v1/cleanups/probe-03.json": {
+      "bytes": 73,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-allocator42-v1/attempt-v1/run-v1/cleanups/probe-03.json",
+      "sha256": "645830e964e745608c2db7efb061196358d562ccdee4c29b4fc630aa0c607e4b"
+    },
+    "run-v1/cleanups/probe-04.json": {
+      "bytes": 73,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-allocator42-v1/attempt-v1/run-v1/cleanups/probe-04.json",
+      "sha256": "645830e964e745608c2db7efb061196358d562ccdee4c29b4fc630aa0c607e4b"
+    },
+    "run-v1/pre-cap-observations/probe-01.json": {
+      "bytes": 7227,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-allocator42-v1/attempt-v1/run-v1/pre-cap-observations/probe-01.json",
+      "sha256": "153f0de3d2682fb455b9ed600e3b74a3e858a90361be56f59e8321cf570fe1c7"
+    },
+    "run-v1/pre-cap-observations/probe-02.json": {
+      "bytes": 7854,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-allocator42-v1/attempt-v1/run-v1/pre-cap-observations/probe-02.json",
+      "sha256": "c885da4476eaae35aaf2001d39516bab512abb498079ad8893e95f8dc2109faa"
+    },
+    "run-v1/pre-cap-observations/probe-03.json": {
+      "bytes": 7227,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-allocator42-v1/attempt-v1/run-v1/pre-cap-observations/probe-03.json",
+      "sha256": "0f1cb5b97d78707694701c8015bd9c2c236c50c4c85139503bd18258967f8606"
+    },
+    "run-v1/pre-cap-observations/probe-04.json": {
+      "bytes": 7855,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-allocator42-v1/attempt-v1/run-v1/pre-cap-observations/probe-04.json",
+      "sha256": "7618e01c2a1beff3753b5dc687b063b5f338712e285d902f78e7665383730bb0"
+    },
+    "run-v1/probes/probe-01.json": {
+      "bytes": 25636,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-allocator42-v1/attempt-v1/run-v1/probes/probe-01.json",
+      "sha256": "d0639e765c0f9748d50a33fcef072f71749b358ee4ccf4983b06b810c1a74503"
+    },
+    "run-v1/probes/probe-02.json": {
+      "bytes": 26247,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-allocator42-v1/attempt-v1/run-v1/probes/probe-02.json",
+      "sha256": "6fb346199576ef6e628ebb1af0d038de5c7704f404352fd2a8807a7af0828761"
+    },
+    "run-v1/probes/probe-03.json": {
+      "bytes": 25670,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-allocator42-v1/attempt-v1/run-v1/probes/probe-03.json",
+      "sha256": "4cd48b4fd5cec4f9ae783afd0d12f7e5edd2c79897938a6c2f0d77dcb7ca8f47"
+    },
+    "run-v1/probes/probe-04.json": {
+      "bytes": 26283,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-allocator42-v1/attempt-v1/run-v1/probes/probe-04.json",
+      "sha256": "61503c8ad98700defa5b88ef29b255c6588c76e6deb0291da43f974fe9e4173d"
+    },
+    "run-v1/resources.jsonl": {
+      "bytes": 8518,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-allocator42-v1/attempt-v1/run-v1/resources.jsonl",
+      "sha256": "5ef922c898ce6f7679d5c4abdde13d00bf1aaa606e5b3d0a9c2b11eb49f42744"
+    },
+    "run-v1/result.json": {
+      "bytes": 4627,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-allocator42-v1/attempt-v1/run-v1/result.json",
+      "sha256": "f18eae9872353ff79b1883d8ef127d2a8db1460f1a8f6b18827fb99e9b0bb9bb"
+    },
+    "run-v1/runtime-controls.json": {
+      "bytes": 496,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-allocator42-v1/attempt-v1/run-v1/runtime-controls.json",
+      "sha256": "c7328b483ebbb23aebac54faf1706e0d84c443aa5dc22feb94b1b849a1e5c8f6"
+    },
+    "run.log": {
+      "bytes": 4012,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-allocator42-v1/attempt-v1/run.log",
+      "sha256": "949c330f1d9f4a6821883af8e09a2a0ffeef3bf6af305dd1064943dc6d2fbf68"
+    }
+  },
+  "forward_backward_passes_verified": 8,
+  "historical_tensor_files_rehashed": 0,
+  "initialized_checkpoint_stat": {
+    "bytes": 785536313,
+    "device": 64769,
+    "inode": 168513227,
+    "mtime_ns": 1791023934787029905,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/initialization-trace-retry-v1/attempt-v1/run-v1/initialization/adapter-initialized-primary-monotone.pt"
+  },
+  "initialized_checkpoint_statted": true,
+  "installed": {
+    "ALLOCATOR-AMENDMENT.md": "e55e3d833266451d52fb68690a2b9f7b454cf6a7ef22889d7bb04198a82d1c8d",
+    "BIT-PRESERVATION-AMENDMENT.md": "cc9f00ea1aab9a714ff68928d3232b3cadef5b4c4510ea2771140427b8cd7380",
+    "MEMORY-AMENDMENT.md": "8246ed6e775a377445657842986265862405037f45e212ed88f019c678b2eff7",
+    "PLAN.md": "658ac801300392103fcc6450eb878397c0bf692919ff73f557957867e8613368",
+    "allocator-failure-evidence-v1.json": "87ff44f6afc9e1d112999ee0334195d7aa51c6725def921f2d521abc0df1e01e",
+    "allocator-plan-review-v1.json": "7a3a8586ebac906d5bdf8f8b2d3ecd2cde04a9c421ec1e567287b3e5a6a93a2b",
+    "allocator-raw-failure-response-v1.json": "b40c771bf0d552d6beb631091ccd1de42efffadffc12daddb1e3f78da68e5805",
+    "bit-preservation-diagnostic-acceptance.json": "f95476ce2fa8674753fa144385377c00e62b7699dea6aef92c2c1e6da4fc02bc",
+    "bit-preservation-diagnostic-closure.json": "9bdf2e3f30c7e78ba8fe2cbbbf1faa4a8346cbe8b25ed49eee6556829c8b2b20",
+    "bit-preservation-diagnostic-result.json": "789970ea37eb4f8d4b9bd73636d41be6f40e01e73d829706b6cd722bf5c7e6dc",
+    "bit-preservation-plan-review-v1.json": "3c3f7b05d74ce86ba923c8d6b79d396c059317714da5d12515db5d64c851dd7f",
+    "build_bundle.py": "c39de348b602641c3681646116438ae9c55d0c12b45290761185a37f628b2263",
+    "calibration-result.json": "a0b0a81325e14aaa76288fa7966cce82115de761fd1d96020b5130b7d339ca0e",
+    "code-review-v1.json": "69413ee91b47488e532a9cdeb411ef2d800a2747974bc15fd21f743b5ad3a564",
+    "collect_feasibility.py": "c68386a4ff03c498f0bc6370df1a75caf57c41e9d10f7e13911f2823662cbf7b",
+    "exact_zero_gate.py": "7322d6018f5facea94661a66e1637123956d659f9114581e121548d094b7be65",
+    "feasibility-resource-amendment-review-v1.json": "af1894836582177c5cc9a750f85bfcbae4e29e5147e64f3fd6c818184cfe0d38",
+    "feasibility-resource-amendment-v1.json": "9e2d7f0e0cfa836ce85cb71a1942be2e45ca924dc4d19bc841008a5fdca63b13",
+    "feasibility_phase.py": "29d573d30559669585ed0bc299a1d2f3e149c274bf46ead871859fb481dc10ec",
+    "fresh-dev-cases-v1.json": "4b9b20161691856cf2d738ff3df2d5cdd37e80d89be8f93b77e1d62bccfcbd5d",
+    "fresh-dev-independent-acceptance-v1.json": "bd76599870bccc1c7b3573723e71c36850b215200f323f13225090924a790b60",
+    "launch_feasibility.py": "08f0256ffad992eab6bcf9a52a30e939d859892ff8875f4482603c4af1628fd2",
+    "memory-failure-evidence-v1.json": "005c4ca9e66ec2548388da04935e78722d09a93c9f57ecc2f6d79285a292934c",
+    "memory-plan-review-v1.json": "29443712e3527650aa1810b340c7e0b0787c2aff1385541fcf4592d030a1d180",
+    "operate.py": "57f6e9c48090306653fef58579d0075eb3b23881177f9aed4433e20f767eb961",
+    "original_exact_zero_gate.py": "6854c269bffb1f08de8633734f907903520f0f8d8e7f24c7c0a8bbb39e8a417b",
+    "predecessor-config.json": "2e08b038bb1a3268f6cf389fe749fea09ba17ef6df6a60aac483a425fce24a3d",
+    "previous-failure-evidence-v1.json": "2ba6f508270cad3d90978c9e16c33a8a4b54f5fc07ba9bf824117f5583199c85",
+    "prospective-inputs-v1.json": "04903ac0fecb4d0c79d4310a8768465e662bdf6784c52e596f2e2c1b1162b8c1",
+    "prospective-plan-review-v1.json": "53b8c762eed7ea4f523d30b1916ead1289d3acb2a29e5e69c8c156a77d478de0",
+    "protocol-h100-v1.json": "16217c7c50a61d63c9888fa9abefb7424d491cc0c3a4bd7ac4eb28182a96440e",
+    "retry-amendment-v1.json": "71b106822fc8b3df27ba9245f18589ff7f50c26a02fba455d49dcf25f8356abf"
+  },
+  "memory_amendment": {
+    "bytes": 1830,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-allocator42-v1/code-v1/MEMORY-AMENDMENT.md",
+    "sha256": "8246ed6e775a377445657842986265862405037f45e212ed88f019c678b2eff7"
+  },
+  "memory_approval": {
+    "bytes": 1742,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-allocator42-v1/code-v1/memory-plan-review-v1.json",
+    "sha256": "29443712e3527650aa1810b340c7e0b0787c2aff1385541fcf4592d030a1d180"
+  },
+  "memory_failure": {
+    "bytes": 64251,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-allocator42-v1/code-v1/memory-failure-evidence-v1.json",
+    "sha256": "005c4ca9e66ec2548388da04935e78722d09a93c9f57ecc2f6d79285a292934c"
+  },
+  "new_tensor_files_rehashed": 0,
+  "optimizer_steps_verified": 4,
+  "original_exact_zero_gate": {
+    "bytes": 4126,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-allocator42-v1/code-v1/original_exact_zero_gate.py",
+    "sha256": "6854c269bffb1f08de8633734f907903520f0f8d8e7f24c7c0a8bbb39e8a417b"
+  },
+  "original_lock_released": true,
+  "pre_cap_observations_verified": 4,
+  "prehash_metadata_validated": true,
+  "previous_failure": {
+    "bytes": 15046,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-allocator42-v1/code-v1/previous-failure-evidence-v1.json",
+    "sha256": "2ba6f508270cad3d90978c9e16c33a8a4b54f5fc07ba9bf824117f5583199c85"
+  },
+  "probe_receipts_verified": 4,
+  "promotion_allowed": false,
+  "protected_pid_preserved": 68068,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "result": {
+    "bytes": 4627,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-allocator42-v1/attempt-v1/run-v1/result.json",
+    "sha256": "f18eae9872353ff79b1883d8ef127d2a8db1460f1a8f6b18827fb99e9b0bb9bb"
+  },
+  "retry_amendment": {
+    "bytes": 6693,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-allocator42-v1/code-v1/retry-amendment-v1.json",
+    "sha256": "71b106822fc8b3df27ba9245f18589ff7f50c26a02fba455d49dcf25f8356abf"
+  },
+  "route_qualified": false,
+  "schema": "olmo-granite-two-source-gate-feasibility-allocator42-physical-closure/v1",
+  "seeded_control_checkpoint_stat": {
+    "bytes": 785536313,
+    "device": 64769,
+    "inode": 168513224,
+    "mtime_ns": 1791023901239377859,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/initialization-trace-retry-v1/attempt-v1/run-v1/initialization/adapter-seeded-untrained.pt"
+  },
+  "seeded_control_checkpoint_statted": true,
+  "source_files_statted": 2,
+  "source_stat_identities": [
+    {
+      "bytes": 670060393,
+      "device": 64769,
+      "inode": 168507915,
+      "mtime_ns": 1790982499580028019,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-adapter-fit-v1/attempt-v1/run-v1/source/19.pt"
+    },
+    {
+      "bytes": 607144169,
+      "device": 64769,
+      "inode": 168508043,
+      "mtime_ns": 1790986036272935748,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/capture-import-retry-v1/attempt-v1/run-v1/source/new/0024.pt"
+    }
+  ],
+  "strict_zero_each_probe": true,
+  "task_pids_absent": [
+    527348,
+    527349
+  ],
+  "tensor_files_created": 0,
+  "unix": 1791090931.8133073,
+  "verdict": "PASS_ALLOCATOR42_FEASIBILITY_PHYSICAL_CLOSURE",
+  "winner_selected": false,
+  "work": {
+    "bytes": 626,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-allocator42-v1/attempt-v1/run-v1/WORK-COMPLETE.json",
+    "sha256": "263aea759662eb828150410e157e0d1fecf60a928f5cb85efae7751bba2f34e4"
+  }
+}

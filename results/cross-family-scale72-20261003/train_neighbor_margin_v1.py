@@ -1,0 +1,862 @@
+"""Neighbor-margin successor using the frozen lower-LR schedule and identities.
+
+The three phases are separate processes. Prepare is CPU-only, smoke mutates only a
+scratch runtime, and train reloads the selected parent checkpoint before applying
+exactly 128 live-capture updates. This module does not evaluate development/final data.
+"""
+from __future__ import annotations
+
+import argparse
+import gc
+import hashlib
+import importlib
+import json
+import math
+import os
+import random
+import sys
+from collections import Counter
+from pathlib import Path
+from typing import Any, Sequence
+
+
+SCHEMA = "scale72-neighbor-margin/v1"
+NEGATIVE_AUDIT_SCHEMA = "scale72-neighbor-margin-negative-audit/v1"
+POLICY_SCHEMA = "scale72-neighbor-margin-policy/v1"
+PARENT_CHECKPOINT_SHA256 = "3129108a3321e101227efcaa7806a0ce9b7090ba60d7c34edb483ecb51a73fa5"
+LENGTHS = (1024, 2048, 4096, 8192)
+CASES_PER_LENGTH = 32
+UPDATES = 128
+CHECKPOINT_STEPS = (0, 32, 64, 96, 128)
+PRODUCTION_MODULES = (
+    "cross_family_scale72.py", "cross_family_scale.py",
+    "cross_family_speed_experiments.py", "cross_family_multigpu.py",
+)
+PRODUCTION_PACKAGE = Path("research/router/research/real_kv_transfer")
+TRAINING_POLICY = {
+    "mode": "residual-only",
+    "trainable_parameters": ["down", "up"],
+    "frozen_parameters": ["weight", "bias"],
+    "immutable_buffers_after_ridge": ["selected", "x_mean", "x_scale", "y_mean", "y_scale"],
+}
+OPTIMIZER_POLICY = {
+    "name": "AdamW", "lr": 3.75e-6, "eps": 1e-6,
+    "weight_decay": 0.001, "foreach": False,
+}
+OBJECTIVE_POLICY = {
+    "function": "neighbor_margin_objective_v1.train_update", "ce_questions_per_update": 16,
+    "supervised_tokens_per_update": 32, "mse_weight": 0.05,
+    "neighbor_margin_weight": 0.1, "neighbor_margin": 1.0,
+    "equal_context_weight": 0.5, "gradient_clip_norm": 1.0,
+}
+REQUIRED_POLICY_KEYS = {
+    "schema_version", "candidate", "scientific_change", "adaptive_candidate",
+    "causal_length_claim", "parent_campaign", "parent_audit_sha256",
+    "parent_selection_sha256", "parent_config_sha256", "parent_adoption_sha256",
+    "parent_adoption_proof_sha256", "selected_step", "selected_checkpoint_sha256",
+    "source_version", "candidate_script_sha256", "production_source_version",
+    "production_source_sha256",
+    "seed", "lengths", "cases_per_length", "updates", "checkpoint_steps",
+    "training_policy", "optimizer", "objective", "training_data_policy",
+    "parent_length_adaptation_audit_sha256",
+    "parent_length_adaptation_selection_sha256",
+    "parent_length_adaptation_rows_sha256",
+    "parent_length_adaptation_train_done_sha256",
+    "parent_length_adaptation_prepare_done_sha256",
+    "parent_length_adaptation_schedule_sha256",
+    "lower_lr_audit_sha256", "lower_lr_selection_sha256",
+    "lower_lr_rows_sha256", "lower_lr_train_done_sha256",
+    "lower_lr_prepare_done_sha256", "lower_lr_schedule_sha256",
+    "objective_script_sha256", "plan_sha256", "rationale_sha256",
+}
+
+
+def sha(path: Path) -> str:
+    value = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(8 * 1024 * 1024), b""):
+            value.update(chunk)
+    return value.hexdigest()
+
+
+def read(path: Path) -> Any:
+    return json.loads(path.read_text())
+
+
+def write_exclusive(path: Path, value: Any) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("x") as stream:
+        json.dump(value, stream, indent=2, sort_keys=True, default=str)
+        stream.write("\n")
+
+
+def append_event(path: Path, value: dict[str, Any]) -> None:
+    with path.open("a") as stream:
+        stream.write(json.dumps(value, sort_keys=True, default=str) + "\n")
+
+
+def hash_json(value: Any) -> str:
+    return hashlib.sha256(json.dumps(
+        value, sort_keys=True, separators=(",", ":"), ensure_ascii=False,
+    ).encode()).hexdigest()
+
+
+def _paths(root: Path) -> dict[str, Path]:
+    campaign = root / "campaign-v13"
+    return {
+        "audit": root / "independent-development-validation-v13.json",
+        "config": campaign / "config.json",
+        "selection": campaign / "development/selection.json",
+        "rejected": campaign / "development/REJECTED.json",
+        "adoption": campaign / "adoption.json",
+        "adoption_proof": campaign / "adoption-proof.json",
+        "train": root / "campaign-v10/data/train.json",
+        "parent_train": campaign / "data/train.json",
+        "adaptation_audit": root / "length-adaptation-evaluation-v1/independent-development-validation.json",
+        "adaptation_selection": root / "length-adaptation-evaluation-v1/development/selection.json",
+        "adaptation_rows": root / "length-adaptation-evaluation-v1/development/paired-rows.jsonl",
+        "adaptation_train_done": root / "length-adaptation-v1/train/DONE.json",
+        "adaptation_prepare_done": root / "length-adaptation-v1/prepare/DONE.json",
+        "adaptation_schedule": root / "length-adaptation-v1/prepare/schedule.json",
+        "adaptation_supervisor": root / "length-adaptation-evaluation-v1-development-supervisor.json",
+        "adaptation_exit": root / "length-adaptation-evaluation-v1-development-exit.json",
+        "lower_lr_audit": root / "length-adaptation-evaluation-v3/independent-development-validation.json",
+        "lower_lr_selection": root / "length-adaptation-evaluation-v3/development/selection.json",
+        "lower_lr_rows": root / "length-adaptation-evaluation-v3/development/paired-rows.jsonl",
+        "lower_lr_train_done": root / "length-adaptation-v2/train/DONE.json",
+        "lower_lr_prepare_done": root / "length-adaptation-v2/prepare/DONE.json",
+        "lower_lr_schedule": root / "length-adaptation-v2/prepare/schedule.json",
+        "lower_lr_supervisor": root / "length-adaptation-evaluation-v3-development-supervisor.json",
+        "lower_lr_exit": root / "length-adaptation-evaluation-v3-development-exit.json",
+        "lower_lr_training_supervisor": root / "length-adaptation-v2-supervisor.json",
+        "production_manifest": root / "src-v10/deployment-manifest.json",
+    }
+
+
+def validate_policy(root: Path, policy_path: Path) -> tuple[dict[str, Any], dict[str, Any]]:
+    policy = read(policy_path)
+    if set(policy) != REQUIRED_POLICY_KEYS:
+        raise ValueError("neighbor-margin policy fields differ")
+    expected = {
+        "schema_version": POLICY_SCHEMA, "candidate": "neighbor-margin-v1",
+        "scientific_change": "add fixed train-only preceding-record answer margin; all other protocol fields unchanged",
+        "adaptive_candidate": True, "causal_length_claim": False,
+        "parent_campaign": "campaign-v13", "selected_step": 1024,
+        "selected_checkpoint_sha256": PARENT_CHECKPOINT_SHA256,
+        "source_version": "neighbor-margin-src-v1", "production_source_version": "src-v10",
+        "candidate_script_sha256": sha(Path(__file__)),
+        "lengths": list(LENGTHS), "cases_per_length": CASES_PER_LENGTH,
+        "updates": UPDATES, "checkpoint_steps": list(CHECKPOINT_STEPS),
+        "training_policy": TRAINING_POLICY, "optimizer": OPTIMIZER_POLICY,
+        "objective": OBJECTIVE_POLICY,
+        "training_data_policy": {
+            "identity_source": "campaign-v10/data/train.json",
+            "unique_frozen_train_identities": 128,
+            "one_original_and_derived_counterfactual_per_update": True,
+            "length_builder": "cross_family_speed_experiments.build_length_diagnostics",
+            "counterfactual_builder": "cross_family_scale72._counterfactual_training_case",
+            "development_or_final_text_used": False,
+            "captures_persisted": False,
+        },
+    }
+    for name, value in expected.items():
+        if policy.get(name) != value:
+            raise ValueError(f"neighbor-margin policy differs: {name}")
+    if type(policy.get("seed")) is not int:
+        raise ValueError("neighbor-margin seed must be an integer")
+    paths = _paths(root)
+    for field, name in (
+        ("parent_audit_sha256", "audit"), ("parent_selection_sha256", "selection"),
+        ("parent_config_sha256", "config"), ("parent_adoption_sha256", "adoption"),
+        ("parent_adoption_proof_sha256", "adoption_proof"),
+    ):
+        if policy[field] != sha(paths[name]):
+            raise ValueError(f"parent binding differs: {field}")
+    for field, name in (
+        ("parent_length_adaptation_audit_sha256", "adaptation_audit"),
+        ("parent_length_adaptation_selection_sha256", "adaptation_selection"),
+        ("parent_length_adaptation_rows_sha256", "adaptation_rows"),
+        ("parent_length_adaptation_train_done_sha256", "adaptation_train_done"),
+        ("parent_length_adaptation_prepare_done_sha256", "adaptation_prepare_done"),
+        ("parent_length_adaptation_schedule_sha256", "adaptation_schedule"),
+    ):
+        if policy[field] != sha(paths[name]):
+            raise ValueError(f"rejected length-adaptation binding differs: {field}")
+    for field, name in (
+        ("lower_lr_audit_sha256", "lower_lr_audit"),
+        ("lower_lr_selection_sha256", "lower_lr_selection"),
+        ("lower_lr_rows_sha256", "lower_lr_rows"),
+        ("lower_lr_train_done_sha256", "lower_lr_train_done"),
+        ("lower_lr_prepare_done_sha256", "lower_lr_prepare_done"),
+        ("lower_lr_schedule_sha256", "lower_lr_schedule"),
+    ):
+        if policy[field] != sha(paths[name]):
+            raise ValueError(f"rejected lower-LR binding differs: {field}")
+    audit, selection, rejected = read(paths["audit"]), read(paths["selection"]), read(paths["rejected"])
+    adoption = read(paths["adoption"])
+    adaptation_audit = read(paths["adaptation_audit"])
+    adaptation_selection = read(paths["adaptation_selection"])
+    adaptation_train_done = read(paths["adaptation_train_done"])
+    adaptation_prepare_done = read(paths["adaptation_prepare_done"])
+    adaptation_supervisor = read(paths["adaptation_supervisor"])
+    lower_lr_audit = read(paths["lower_lr_audit"])
+    lower_lr_selection = read(paths["lower_lr_selection"])
+    lower_lr_train_done = read(paths["lower_lr_train_done"])
+    lower_lr_prepare_done = read(paths["lower_lr_prepare_done"])
+    lower_lr_supervisor = read(paths["lower_lr_supervisor"])
+    lower_lr_training_supervisor = read(paths["lower_lr_training_supervisor"])
+    if lower_lr_training_supervisor.get("production_manifest_sha256") != sha(
+            paths["production_manifest"]):
+        raise ValueError("lower-LR receipt does not bind immutable production manifest")
+    if (audit.get("protocol_valid") is not True
+            or audit.get("scientific_acceptance_passed") is not False
+            or audit.get("verdict") != "REJECTED.json"
+            or rejected.get("accepted") is not False
+            or rejected.get("final_has_not_run") is not True
+            or selection.get("step") != 1024
+            or selection.get("checkpoint_sha256") != PARENT_CHECKPOINT_SHA256
+            or audit.get("checkpoint_sha256") != PARENT_CHECKPOINT_SHA256
+            or adoption.get("inherited_artifacts", {}).get("data/train.json") != sha(paths["train"])
+            or sha(paths["parent_train"]) != sha(paths["train"])):
+        raise ValueError("parent V13 rejection/selection differs")
+    if (
+        adaptation_audit.get("protocol_valid") is not True
+        or adaptation_audit.get("scientific_acceptance_passed") is not False
+        or adaptation_audit.get("verdict") != "REJECTED.json"
+        or adaptation_audit.get("raw_rows") != 3840
+        or adaptation_audit.get("selected_adaptation_step") != 64
+        or adaptation_audit.get("paired_rows_sha256") != sha(paths["adaptation_rows"])
+        or adaptation_audit.get("selection_sha256") != sha(paths["adaptation_selection"])
+        or adaptation_audit.get("candidate_train_done_sha256")
+        != sha(paths["adaptation_train_done"])
+        or adaptation_selection.get("step") != 64
+        or adaptation_train_done.get("updates") != 128
+        or adaptation_prepare_done.get("schedule_sha256") != sha(paths["adaptation_schedule"])
+        or adaptation_supervisor.get("status") != "development_rejected"
+        or read(paths["adaptation_exit"]).get("exit_code") != 2
+        or (root / "length-adaptation-evaluation-v1/final").exists()
+    ):
+        raise ValueError("completed length-adaptation rejection evidence differs")
+    if (
+        lower_lr_audit.get("protocol_valid") is not True
+        or lower_lr_audit.get("scientific_acceptance_passed") is not False
+        or lower_lr_audit.get("verdict") != "REJECTED.json"
+        or lower_lr_audit.get("raw_rows") != 3840
+        or lower_lr_audit.get("selected_adaptation_step") != 64
+        or lower_lr_audit.get("paired_rows_sha256") != sha(paths["lower_lr_rows"])
+        or lower_lr_audit.get("selection_sha256") != sha(paths["lower_lr_selection"])
+        or lower_lr_audit.get("candidate_train_done_sha256")
+        != sha(paths["lower_lr_train_done"])
+        or lower_lr_selection.get("step") != 64
+        or lower_lr_train_done.get("updates") != 128
+        or lower_lr_prepare_done.get("schedule_sha256") != sha(paths["lower_lr_schedule"])
+        or lower_lr_supervisor.get("status") != "development_rejected"
+        or read(paths["lower_lr_exit"]).get("exit_code") != 2
+        or (root / "length-adaptation-evaluation-v3/final").exists()
+    ):
+        raise ValueError("completed lower-LR rejection evidence differs")
+    objective_path = Path(__file__).with_name("neighbor_margin_objective_v1.py")
+    plan_path = Path(__file__).with_name("dev-next-iteration-analysis-v9.md")
+    if (policy["objective_script_sha256"] != sha(objective_path)
+            or policy["plan_sha256"] != sha(plan_path)
+            or policy["rationale_sha256"] != sha(Path(__file__).with_name(
+                "neighbor-margin-development-rationale-v1.json"))):
+        raise ValueError("neighbor-margin objective/plan/rationale binding differs")
+    source = root / "src-v10" / PRODUCTION_PACKAGE
+    source_hashes = policy.get("production_source_sha256")
+    if (not isinstance(source_hashes, dict) or set(source_hashes) != set(PRODUCTION_MODULES)
+            or any(source_hashes[name] != sha(source / name) for name in PRODUCTION_MODULES)):
+        raise ValueError("immutable production source binding differs")
+    return policy, read(paths["config"])
+
+
+def production(root: Path) -> tuple[Any, Any, Any]:
+    source_root = (root / "src-v10/research").resolve()
+    source = (root / "src-v10" / PRODUCTION_PACKAGE).resolve()
+    if str(source_root) not in sys.path:
+        sys.path.insert(0, str(source_root))
+    prefix = "router.research.real_kv_transfer"
+    scale72 = importlib.import_module(f"{prefix}.cross_family_scale72")
+    scale = importlib.import_module(f"{prefix}.cross_family_scale")
+    speed = importlib.import_module(f"{prefix}.cross_family_speed_experiments")
+    scale72_file = getattr(scale72, "__file__", None)
+    if scale72_file is None or Path(scale72_file).resolve() != source / "cross_family_scale72.py":
+        raise ValueError("imported production driver is not immutable src-v10")
+    return scale72, scale, speed
+
+
+def objective_module() -> Any:
+    module = importlib.import_module("neighbor_margin_objective_v1")
+    source = Path(getattr(module, "__file__", "")).resolve()
+    if source != Path(__file__).with_name("neighbor_margin_objective_v1.py").resolve():
+        raise ValueError("imported neighbor-margin objective is not the deployed source")
+    return module
+
+
+def _negative_context_record(
+    *, update: int, base_id: str, context_name: str, context: dict[str, Any],
+    tokenizer: Any, eos: int, objective: Any, expand_questions: Any,
+) -> dict[str, Any]:
+    questions = expand_questions([context])
+    pairs, audit = objective.neighbor_pairs(context, questions, tokenizer, eos)
+    ordered = []
+    for index, (gold_token, negative_token) in sorted(pairs.items()):
+        suffix_ids = tokenizer.encode(questions[index]["suffix"], add_special_tokens=False)
+        ordered.append([
+            update, base_id, context_name, index, gold_token, negative_token,
+            hash_json(suffix_ids),
+        ])
+    return {
+        "update": update,
+        "base_id_sha256": hashlib.sha256(base_id.encode()).hexdigest(),
+        "context": context_name,
+        "eligible_count": audit["eligible_count"],
+        "skipped_first_count": audit["skipped_first_count"],
+        "skipped_same_color_count": audit["skipped_same_color_count"],
+        "ordered_pairs_sha256": hash_json(ordered),
+    }
+
+
+def _base_cases(cases: list[dict[str, Any]], tokenizer: Any) -> list[dict[str, Any]]:
+    shortest: dict[str, dict[str, Any]] = {}
+    for case in cases:
+        base = str(case.get("base_id", case["id"]))
+        current = shortest.get(base)
+        if current is None or len(tokenizer.encode(case["prefix"], add_special_tokens=False)) < len(
+                tokenizer.encode(current["prefix"], add_special_tokens=False)):
+            shortest[base] = case
+    if len(shortest) != UPDATES:
+        raise ValueError(f"expected 128 frozen training identities, found {len(shortest)}")
+    return [shortest[name] for name in sorted(shortest)]
+
+
+def build_schedule(cases: list[dict[str, Any]], tokenizer: Any, seed: int,
+                   build_length_diagnostics: Any, *, order_seed: int | None = None
+                   ) -> list[dict[str, Any]]:
+    bases = _base_cases(cases, tokenizer)
+    assignment_rng = random.Random(seed)
+    assignment_rng.shuffle(bases)
+    assignments = [length for length in LENGTHS for _ in range(CASES_PER_LENGTH)]
+    assignment_rng.shuffle(assignments)
+    fixed_pairs = list(zip(bases, assignments, strict=True))
+    random.Random(seed + 1 if order_seed is None else order_seed).shuffle(fixed_pairs)
+    schedule = []
+    for update, (base, length) in enumerate(fixed_pairs, start=1):
+        derived = build_length_diagnostics(
+            [base], tokenizer, lengths=(length,), count_per_length=1,
+        )
+        if len(derived) != 1:
+            raise ValueError("length builder did not produce exactly one training case")
+        case = derived[0]
+        schedule.append({"update": update, "assigned_length": length, "base_id": str(
+            base.get("base_id", base["id"])), "case": case})
+    if Counter(item["assigned_length"] for item in schedule) != Counter({length: 32 for length in LENGTHS}):
+        raise ValueError("length assignment is not balanced")
+    if len({item["base_id"] for item in schedule}) != UPDATES:
+        raise ValueError("schedule reuses a frozen training identity")
+    return schedule
+
+
+def _schedule_bindings(schedule: list[dict[str, Any]], seed: int) -> dict[str, Any]:
+    assignment = sorted(
+        ([item["base_id"], item["assigned_length"]] for item in schedule),
+        key=lambda item: item[0],
+    )
+    order = [[item["base_id"], item["assigned_length"]] for item in schedule]
+    return {
+        "assignment_seed": seed, "order_seed": seed + 1,
+        "base_to_length_assignment_sha256": hash_json(assignment),
+        "update_order_sha256": hash_json(order),
+    }
+
+
+def _require_predecessor_schedule(
+    schedule: list[dict[str, Any]], predecessor_path: Path, expected_sha256: str,
+) -> None:
+    if sha(predecessor_path) != expected_sha256:
+        raise ValueError("rejected predecessor schedule hash differs")
+    if hash_json(schedule) != hash_json(read(predecessor_path)):
+        raise ValueError("length-adaptation schedule differs from rejected predecessor")
+
+
+def _config(policy: dict[str, Any], parent: dict[str, Any], policy_path: Path,
+            schedule: list[dict[str, Any]], *, neighbor_negatives_sha256: str,
+            neighbor_negative_audit_sha256: str) -> dict[str, Any]:
+    return {
+        "schema_version": SCHEMA, "candidate": policy["candidate"],
+        "source": parent["source"], "target": parent["target"], "rank": parent["rank"],
+        "ridge": parent["ridge"], "lr": OPTIMIZER_POLICY["lr"],
+        "mse_weight": OBJECTIVE_POLICY["mse_weight"], "seed": policy["seed"],
+        **_schedule_bindings(schedule, policy["seed"]),
+        "updates": UPDATES, "checkpoint_steps": list(CHECKPOINT_STEPS),
+        "mapper_training_policy": TRAINING_POLICY, "optimizer_policy": OPTIMIZER_POLICY,
+        "objective_policy": OBJECTIVE_POLICY, "parent_campaign": "campaign-v13",
+        "parent_checkpoint_sha256": PARENT_CHECKPOINT_SHA256,
+        "policy_path": str(policy_path), "policy_sha256": sha(policy_path),
+        "predecessor_schedule_sha256": policy["parent_length_adaptation_schedule_sha256"],
+        "lower_lr_schedule_sha256": policy["lower_lr_schedule_sha256"],
+        "neighbor_negatives_sha256": neighbor_negatives_sha256,
+        "neighbor_negative_audit_sha256": neighbor_negative_audit_sha256,
+        "adaptive_candidate": True, "causal_length_claim": False,
+        "development_or_final_evaluated": False,
+    }
+
+
+def prepare(root: Path, output: Path, policy_path: Path) -> None:
+    if os.environ.get("CUDA_VISIBLE_DEVICES") != "":
+        raise ValueError("prepare must run with CUDA_VISIBLE_DEVICES empty")
+    if output.exists():
+        raise FileExistsError("neighbor-margin output already exists")
+    policy, parent = validate_policy(root, policy_path)
+    scale72, scale, speed = production(root)
+    objective = objective_module()
+    from transformers import AutoTokenizer  # pyright: ignore[reportMissingImports]
+    import torch
+    if torch.cuda.is_initialized():
+        raise RuntimeError("prepare initialized CUDA")
+    source_tokenizer = AutoTokenizer.from_pretrained(
+        parent["source"], use_fast=True, local_files_only=True)
+    tokenizer = AutoTokenizer.from_pretrained(parent["target"], use_fast=True, local_files_only=True)
+    cases = read(_paths(root)["train"])
+    scale72._validate_frozen_train_cases(cases, 128)
+    identities: dict[str, tuple[str, str]] = {}
+    for case in cases:
+        pair = (scale72.identity(case["prefix"]), scale72.identity(case["wrong_prefix"]))
+        if (pair != (case["original_identity"], case["wrong_identity"])
+                or (case["base_id"] in identities and identities[case["base_id"]] != pair)):
+            raise ValueError("frozen training identity binding differs")
+        identities[case["base_id"]] = pair
+    schedule = build_schedule(
+        cases, tokenizer, policy["seed"], speed.build_length_diagnostics,
+        order_seed=policy["seed"] + 1,
+    )
+    total_supervised = 0
+    negative_contexts: list[dict[str, Any]] = []
+    eos = tokenizer.eos_token_id
+    eos = eos[0] if isinstance(eos, list) else eos
+    if isinstance(eos, bool) or not isinstance(eos, int) or eos < 0:
+        raise ValueError("target tokenizer EOS ID differs")
+    for item in schedule:
+        scale72._refresh_length_case_metadata([item["case"]], source_tokenizer, tokenizer)
+        frozen_pair = identities[item["base_id"]]
+        if (scale72.identity(item["case"]["prefix"]),
+                scale72.identity(item["case"]["wrong_prefix"])) != frozen_pair:
+            raise ValueError("expanded training identities differ from frozen base")
+        swapped = scale72._counterfactual_training_case(
+            item["case"], source_tokenizer, tokenizer,
+        )
+        if (scale72.identity(swapped["prefix"]),
+                scale72.identity(swapped["wrong_prefix"])) != frozen_pair[::-1]:
+            raise ValueError("expanded counterfactual identities differ from frozen base")
+        for context in (item["case"], swapped):
+            questions = scale72.expand_questions([context])
+            if len(questions) != 8:
+                raise ValueError("training context does not contain eight questions")
+            for question in questions:
+                batch = scale.pack_teacher_forcing(tokenizer, [question], "cpu", eos)
+                labels = batch["labels"][batch["labels"] != -100]
+                if labels.numel() < 2 or int(labels[-1].item()) != eos:
+                    raise ValueError("teacher-forcing labels do not terminate in EOS")
+                total_supervised += int(labels.numel())
+        item["counterfactual"] = swapped
+        item["actual_target_tokens"] = item["case"]["target_prefix_tokens"]
+        item["counterfactual_target_tokens"] = swapped["target_prefix_tokens"]
+        negative_contexts.extend((
+            _negative_context_record(
+                update=item["update"], base_id=item["base_id"], context_name="original",
+                context=item["case"], tokenizer=tokenizer, eos=eos, objective=objective,
+                expand_questions=scale72.expand_questions,
+            ),
+            _negative_context_record(
+                update=item["update"], base_id=item["base_id"],
+                context_name="counterfactual", context=swapped, tokenizer=tokenizer,
+                eos=eos, objective=objective, expand_questions=scale72.expand_questions,
+            ),
+        ))
+    if total_supervised != UPDATES * 32:
+        raise ValueError("prepared supervision geometry differs")
+    _require_predecessor_schedule(
+        schedule, _paths(root)["adaptation_schedule"],
+        policy["parent_length_adaptation_schedule_sha256"],
+    )
+    _require_predecessor_schedule(
+        schedule, _paths(root)["lower_lr_schedule"], policy["lower_lr_schedule_sha256"],
+    )
+    output.mkdir(parents=True)
+    write_exclusive(output / "prepare/schedule.json", schedule)
+    write_exclusive(output / "prepare/neighbor-negatives.json", negative_contexts)
+    negative_audit = {
+        "schema_version": NEGATIVE_AUDIT_SCHEMA, "cpu_only": True,
+        "total_contexts": len(negative_contexts),
+        "updates": len({row["update"] for row in negative_contexts}),
+        "context_counts": dict(sorted(Counter(
+            row["context"] for row in negative_contexts).items())),
+        "eligible_pairs": sum(row["eligible_count"] for row in negative_contexts),
+        "skipped_first": sum(row["skipped_first_count"] for row in negative_contexts),
+        "skipped_same_color": sum(
+            row["skipped_same_color_count"] for row in negative_contexts),
+        "min_eligible_per_context": min(
+            row["eligible_count"] for row in negative_contexts),
+        "max_eligible_per_context": max(
+            row["eligible_count"] for row in negative_contexts),
+        "contexts_without_eligible_pairs": sum(
+            row["eligible_count"] == 0 for row in negative_contexts),
+        "distinct_string_token_collisions": 0,
+        "negative_records_sha256": hash_json(negative_contexts),
+        "neighbor_negatives_sha256": sha(output / "prepare/neighbor-negatives.json"),
+        "development_or_final_text_used": False,
+    }
+    write_exclusive(output / "prepare/neighbor-negative-audit.json", negative_audit)
+    config = _config(
+        policy, parent, policy_path, schedule,
+        neighbor_negatives_sha256=sha(output / "prepare/neighbor-negatives.json"),
+        neighbor_negative_audit_sha256=sha(
+            output / "prepare/neighbor-negative-audit.json"),
+    )
+    write_exclusive(output / "config.json", config)
+    bindings = _schedule_bindings(schedule, policy["seed"])
+    summary = {
+        "schema_version": SCHEMA, "phase": "prepare", "cpu_only": True,
+        "cuda_initialized": torch.cuda.is_initialized(), "schedule_rows": len(schedule),
+        "unique_base_ids": len({item["base_id"] for item in schedule}),
+        "assigned_length_counts": dict(sorted(Counter(
+            str(item["assigned_length"]) for item in schedule).items())),
+        "actual_target_token_ranges": {
+            str(length): [min(item["actual_target_tokens"] for item in schedule
+                              if item["assigned_length"] == length),
+                          max(item["actual_target_tokens"] for item in schedule
+                              if item["assigned_length"] == length)]
+            for length in LENGTHS
+        },
+        "schedule_sha256": sha(output / "prepare/schedule.json"),
+        "predecessor_schedule_sha256": policy["parent_length_adaptation_schedule_sha256"],
+        "lower_lr_schedule_sha256": policy["lower_lr_schedule_sha256"],
+        "neighbor_negatives_sha256": sha(output / "prepare/neighbor-negatives.json"),
+        "neighbor_negative_audit_sha256": sha(
+            output / "prepare/neighbor-negative-audit.json"),
+        **bindings,
+        "config_sha256": sha(output / "config.json"), "policy_sha256": sha(policy_path),
+        "development_or_final_text_used": False, "captures_persisted": False,
+        "questions_per_update": 16, "supervised_tokens_per_update": 32,
+        "total_supervised_tokens": total_supervised,
+    }
+    write_exclusive(output / "prepare/DONE.json", summary)
+
+
+def _load_bound(root: Path, output: Path, policy_path: Path) -> tuple[dict[str, Any], dict[str, Any]]:
+    policy, parent = validate_policy(root, policy_path)
+    config = read(output / "config.json")
+    schedule = read(output / "prepare/schedule.json")
+    if config != _config(
+        policy, parent, policy_path, schedule,
+        neighbor_negatives_sha256=sha(output / "prepare/neighbor-negatives.json"),
+        neighbor_negative_audit_sha256=sha(
+            output / "prepare/neighbor-negative-audit.json"),
+    ):
+        raise ValueError("candidate config differs from frozen policy")
+    done = read(output / "prepare/DONE.json")
+    bindings = _schedule_bindings(schedule, policy["seed"])
+    if (done.get("schedule_sha256") != sha(output / "prepare/schedule.json")
+            or done.get("config_sha256") != sha(output / "config.json")
+            or done.get("development_or_final_text_used") is not False
+            or done.get("captures_persisted") is not False
+            or done.get("questions_per_update") != 16
+            or done.get("supervised_tokens_per_update") != 32
+            or done.get("total_supervised_tokens") != UPDATES * 32
+            or done.get("predecessor_schedule_sha256")
+            != policy["parent_length_adaptation_schedule_sha256"]
+            or done.get("lower_lr_schedule_sha256") != policy["lower_lr_schedule_sha256"]
+            or done.get("neighbor_negatives_sha256")
+            != sha(output / "prepare/neighbor-negatives.json")
+            or done.get("neighbor_negative_audit_sha256")
+            != sha(output / "prepare/neighbor-negative-audit.json")
+            or any(done.get(name) != expected for name, expected in bindings.items())):
+        raise ValueError("prepare receipt differs")
+    return config, parent
+
+
+def _checkpoint(root: Path, selection: dict[str, Any]) -> dict[str, Any]:
+    import torch
+    path = Path(selection["checkpoint"])
+    if (sha(path) != PARENT_CHECKPOINT_SHA256
+            or selection.get("checkpoint_sha256") != PARENT_CHECKPOINT_SHA256):
+        raise ValueError("selected parent checkpoint payload differs")
+    return torch.load(path, map_location="cpu", weights_only=True, mmap=True)
+
+
+def _args(config: dict[str, Any]) -> argparse.Namespace:
+    return argparse.Namespace(
+        source=Path(config["source"]), target=Path(config["target"]), rank=int(config["rank"]),
+    )
+
+
+def _finite_metrics(metrics: dict[str, Any]) -> None:
+    if (metrics.get("questions") != 16 or metrics.get("supervised_tokens") != 32
+            or not isinstance(metrics.get("eligible_pairs"), int)
+            or metrics["eligible_pairs"] < 2
+            or not isinstance(metrics.get("active_pairs"), int)
+            or not 0 <= metrics["active_pairs"] <= metrics["eligible_pairs"]
+            or any(not math.isfinite(float(metrics[name]))
+                   for name in ("loss", "ce", "mse", "hinge", "mean_margin",
+                                "minimum_margin", "gradient_norm"))
+            or not math.isclose(
+                float(metrics["loss"]),
+                float(metrics["ce"]) + 0.05 * float(metrics["mse"])
+                + 0.1 * float(metrics["hinge"]),
+                rel_tol=1e-6, abs_tol=1e-6,
+            )):
+        raise ValueError("training update metrics differ")
+
+
+def _cuda_peaks(torch: Any) -> dict[str, dict[str, int]]:
+    return {
+        str(index): {
+            "allocated_bytes": int(torch.cuda.max_memory_allocated(index)),
+            "reserved_bytes": int(torch.cuda.max_memory_reserved(index)),
+        }
+        for index in range(4)
+    }
+
+
+def _configure_gpu_numerics(torch: Any, seed: int) -> dict[str, Any]:
+    if os.environ.get("CUDA_VISIBLE_DEVICES") != "0,1,2,3":
+        raise ValueError("GPU phases require exactly CUDA devices 0,1,2,3")
+    torch.set_num_threads(8)
+    torch.manual_seed(seed)
+    random.seed(seed)
+    torch.set_float32_matmul_precision("highest")
+    torch.backends.cuda.matmul.allow_tf32 = False
+    record = {
+        "torch_num_threads": torch.get_num_threads(), "torch_seed": seed,
+        "python_random_seed": seed,
+        "float32_matmul_precision": torch.get_float32_matmul_precision(),
+        "cuda_matmul_allow_tf32": torch.backends.cuda.matmul.allow_tf32,
+        "cuda_visible_devices": os.environ.get("CUDA_VISIBLE_DEVICES"),
+    }
+    if record != {
+            "torch_num_threads": 8, "torch_seed": seed, "python_random_seed": seed,
+            "float32_matmul_precision": "highest", "cuda_matmul_allow_tf32": False,
+            "cuda_visible_devices": "0,1,2,3"}:
+        raise RuntimeError("GPU numerical policy differs")
+    return record
+
+
+def smoke(root: Path, output: Path, policy_path: Path) -> None:
+    stage = output / "smoke"
+    if stage.exists():
+        raise FileExistsError("smoke output already exists")
+    config, _ = _load_bound(root, output, policy_path)
+    scale72, _, _ = production(root)
+    objective = objective_module()
+    import torch
+    stage.mkdir()
+    numerics = _configure_gpu_numerics(torch, int(config["seed"]))
+    checkpoint = _checkpoint(root, read(_paths(root)["selection"]))
+    runtime = scale72._load_runtime(_args(config), checkpoint)
+    del checkpoint
+    parameters = scale72._mapper_optimizer_parameters(runtime.mapper, "residual-only")
+    optimizer = torch.optim.AdamW(parameters, **{
+        key: OPTIMIZER_POLICY[key]
+        for key in ("lr", "eps", "weight_decay", "foreach")
+    })
+    state = runtime.mapper.state_dict()
+    frozen_names = ("weight", "bias", "selected", "x_mean", "x_scale", "y_mean", "y_scale")
+    frozen = {name: _tensor_hash(state[name]) for name in frozen_names}
+    before = _state_report(runtime.mapper, frozen)
+    item = next(item for item in read(output / "prepare/schedule.json")
+                if item["assigned_length"] == 8192)
+    for index in range(4):
+        torch.cuda.reset_peak_memory_stats(index)
+    original = scale72._capture_training_case(runtime, item["case"])
+    swapped = scale72._capture_training_case(runtime, item["counterfactual"])
+    metrics = objective.train_update(
+        runtime, item["case"], original, optimizer, 0.05,
+        counterfactual=(item["counterfactual"], swapped),
+        margin_weight=0.1, margin=1.0,
+    )
+    scale72._assert_mapper_training_gradients(runtime.mapper, "residual-only")
+    _finite_metrics(metrics)
+    after = _state_report(runtime.mapper, frozen)
+    residual_changed = after["trainable_state_sha256"] != before["trainable_state_sha256"]
+    if (not before["all_floating_state_finite"]
+            or not before["frozen_state_bit_identical"]
+            or not after["all_floating_state_finite"]
+            or not after["frozen_state_bit_identical"]
+            or not residual_changed):
+        raise RuntimeError("8K smoke mapper finite/frozen/residual hard gate failed")
+    peaks = _cuda_peaks(torch)
+    if any(value["allocated_bytes"] <= 0 or value["reserved_bytes"] <= 0
+           for value in peaks.values()):
+        raise RuntimeError("8K smoke did not record CUDA memory on all four devices")
+    result = {
+        "schema_version": SCHEMA, "phase": "smoke", "hard_gate_passed": True,
+        "scratch_runtime_only": True, "state_reused_by_train": False,
+        "case_id": item["case"]["id"], "counterfactual_case_id": item["counterfactual"]["id"],
+        "assigned_length": 8192, "actual_target_tokens": original["target_tokens"],
+        "counterfactual_target_tokens": swapped["target_tokens"], "metrics": metrics,
+        "placement": scale72._runtime_placement(runtime), "cuda_peak_memory": peaks,
+        "numerical_policy": numerics, "state_before": before, "state_after": after,
+        "residual_state_changed": residual_changed,
+        "parent_checkpoint_sha256": PARENT_CHECKPOINT_SHA256,
+        "no_capture_files_written": True, "development_or_final_evaluated": False,
+    }
+    write_exclusive(stage / "result.json", result)
+    write_exclusive(stage / "DONE.json", {
+        "hard_gate_passed": True, "result_sha256": sha(stage / "result.json"),
+        "fresh_checkpoint_load_required_for_train": True,
+    })
+    del original, swapped, runtime, optimizer
+    gc.collect()
+    torch.cuda.empty_cache()
+
+
+def _tensor_hash(tensor: Any) -> str:
+    raw = tensor.detach().cpu().contiguous().view(__import__("torch").uint8).numpy().tobytes()
+    return hashlib.sha256(raw).hexdigest()
+
+
+def _state_report(mapper: Any, frozen: dict[str, str]) -> dict[str, Any]:
+    state = mapper.state_dict()
+    current_frozen = {name: _tensor_hash(state[name]) for name in frozen}
+    finite = all(bool(__import__("torch").isfinite(tensor).all().item())
+                 for tensor in state.values() if tensor.is_floating_point())
+    return {
+        "all_floating_state_finite": finite,
+        "frozen_state_bit_identical": current_frozen == frozen,
+        "frozen_state_sha256": current_frozen,
+        "trainable_state_sha256": {name: _tensor_hash(state[name]) for name in ("down", "up")},
+    }
+
+
+def _save_checkpoint(path: Path, mapper: Any, step: int, config: dict[str, Any]) -> None:
+    import torch
+    temporary = path.with_suffix(".partial")
+    torch.save({
+        "state_dict": {name: tensor.detach().cpu() for name, tensor in mapper.state_dict().items()},
+        "step": step, "source": config["source"], "target": config["target"],
+        "rank": config["rank"], "alignment": "overlap", "config": config,
+    }, temporary)
+    os.replace(temporary, path)
+
+
+def train(root: Path, output: Path, policy_path: Path) -> None:
+    stage = output / "train"
+    if stage.exists():
+        raise FileExistsError("train output already exists")
+    smoke_done = read(output / "smoke/DONE.json")
+    if (smoke_done.get("hard_gate_passed") is not True
+            or smoke_done.get("result_sha256") != sha(output / "smoke/result.json")):
+        raise ValueError("8K backward smoke hard gate did not pass")
+    config, _ = _load_bound(root, output, policy_path)
+    scale72, _, _ = production(root)
+    objective = objective_module()
+    import torch
+    stage.mkdir()
+    numerics = _configure_gpu_numerics(torch, int(config["seed"]))
+    checkpoints = stage / "checkpoints"
+    checkpoints.mkdir()
+    checkpoint = _checkpoint(root, read(_paths(root)["selection"]))
+    runtime = scale72._load_runtime(_args(config), checkpoint)
+    del checkpoint
+    placement = scale72._runtime_placement(runtime)
+    write_exclusive(stage / "models.json", {
+        "source": runtime.source.config.to_dict(), "target": runtime.target.config.to_dict(),
+        "source_frozen": all(not item.requires_grad for item in runtime.source.parameters()),
+        "target_frozen": all(not item.requires_grad for item in runtime.target.parameters()),
+        "placement": placement, "numerical_policy": numerics,
+    })
+    parameters = scale72._mapper_optimizer_parameters(runtime.mapper, "residual-only")
+    write_exclusive(stage / "training-policy.json", scale72._mapper_training_policy_record(
+        runtime.mapper, "residual-only", stage="train", config_sha256=sha(output / "config.json")))
+    optimizer = torch.optim.AdamW(parameters, **{
+        key: OPTIMIZER_POLICY[key]
+        for key in ("lr", "eps", "weight_decay", "foreach")
+    })
+    state = runtime.mapper.state_dict()
+    frozen_names = ("weight", "bias", "selected", "x_mean", "x_scale", "y_mean", "y_scale")
+    frozen = {name: _tensor_hash(state[name]) for name in frozen_names}
+    reports: list[dict[str, Any]] = []
+    _save_checkpoint(checkpoints / "step-00000.pt", runtime.mapper, 0, config)
+    reports.append({"step": 0, **_state_report(runtime.mapper, frozen)})
+    schedule = read(output / "prepare/schedule.json")
+    events_path = stage / "events.jsonl"
+    coverage = []
+    for item in schedule:
+        for index in range(4):
+            torch.cuda.reset_peak_memory_stats(index)
+        original = scale72._capture_training_case(runtime, item["case"])
+        swapped = scale72._capture_training_case(runtime, item["counterfactual"])
+        metrics = objective.train_update(
+            runtime, item["case"], original, optimizer, 0.05,
+            counterfactual=(item["counterfactual"], swapped),
+            margin_weight=0.1, margin=1.0,
+        )
+        scale72._assert_mapper_training_gradients(runtime.mapper, "residual-only")
+        _finite_metrics(metrics)
+        step = int(item["update"])
+        row = {
+            "step": step, "case_id": item["case"]["id"], "base_id": item["base_id"],
+            "assigned_length": item["assigned_length"],
+            "source_tokens": original["source_tokens"], "target_tokens": original["target_tokens"],
+            "counterfactual_source_tokens": swapped["source_tokens"],
+            "counterfactual_target_tokens": swapped["target_tokens"],
+            "metrics": metrics, "cuda_peak_memory": _cuda_peaks(torch),
+        }
+        append_event(events_path, row)
+        coverage.append({"step": step, "base_id": item["base_id"],
+                         "assigned_length": item["assigned_length"], "questions": 16,
+                         "supervised_tokens": 32})
+        del original, swapped
+        if step in CHECKPOINT_STEPS[1:]:
+            report = {"step": step, **_state_report(runtime.mapper, frozen)}
+            if not report["all_floating_state_finite"] or not report["frozen_state_bit_identical"]:
+                raise RuntimeError("mapper state violated finite/frozen invariant")
+            _save_checkpoint(checkpoints / f"step-{step:05d}.pt", runtime.mapper, step, config)
+            reports.append(report)
+    write_exclusive(stage / "coverage.json", coverage)
+    write_exclusive(stage / "state-proof.json", {
+        "schema_version": SCHEMA, "checkpoint_steps": list(CHECKPOINT_STEPS),
+        "frozen_fields": list(frozen_names), "reports": reports,
+        "all_floating_state_finite": all(row["all_floating_state_finite"] for row in reports),
+        "frozen_state_bit_identical_all_checkpoints": all(
+            row["frozen_state_bit_identical"] for row in reports),
+        "cross_run_bit_identity_required": False,
+    })
+    checkpoint_hashes = {path.name: sha(path) for path in sorted(checkpoints.glob("*.pt"))}
+    write_exclusive(stage / "DONE.json", {
+        "schema_version": SCHEMA, "updates": UPDATES, "checkpoint_sha256": checkpoint_hashes,
+        "events_sha256": sha(events_path), "coverage_sha256": sha(stage / "coverage.json"),
+        "state_proof_sha256": sha(stage / "state-proof.json"),
+        "models_sha256": sha(stage / "models.json"),
+        "training_policy_sha256": sha(stage / "training-policy.json"),
+        "smoke_done_sha256": sha(output / "smoke/DONE.json"),
+        "fresh_parent_checkpoint_loaded_after_smoke": True,
+        "development_or_final_evaluated": False, "captures_persisted": False,
+        "adaptive_candidate": True, "causal_length_claim": False,
+    })
+    gc.collect()
+    torch.cuda.empty_cache()
+
+
+def parser() -> argparse.ArgumentParser:
+    value = argparse.ArgumentParser(description=__doc__)
+    value.add_argument("--root", type=Path, required=True)
+    value.add_argument("--output", type=Path, required=True)
+    value.add_argument("--policy", type=Path, required=True)
+    value.add_argument("--stage", choices=("prepare", "smoke", "train"), required=True)
+    return value
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    args = parser().parse_args(argv)
+    root, output, policy = args.root.resolve(), args.output.resolve(), args.policy.resolve()
+    expected_output = root / "neighbor-margin-v1"
+    expected_policy = root / "neighbor-margin-src-v1/policy.json"
+    if output != expected_output or policy != expected_policy:
+        raise ValueError("unexpected neighbor-margin output/policy path")
+    {"prepare": prepare, "smoke": smoke, "train": train}[args.stage](root, output, policy)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

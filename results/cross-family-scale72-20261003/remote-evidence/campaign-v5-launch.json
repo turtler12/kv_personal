@@ -1,0 +1,12 @@
+{
+  "pid": 2294732,
+  "time": 1791022772.2830584,
+  "command": [
+    "python3",
+    "-u",
+    "/home/ubuntu/cross-family-scale72-20261003/src-v4/supervise_v5.py"
+  ],
+  "source_version": "src-v4",
+  "campaign": "campaign-v5",
+  "original_host_only": true
+}

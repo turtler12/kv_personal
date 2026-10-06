@@ -1,0 +1,14 @@
+{
+  "free_bytes": 2483841064960,
+  "minimum_free_bytes": 172609310253,
+  "passed": true,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reserve_bytes": 32212254720,
+  "route_qualified": false,
+  "schema": "qwen-granite-matched-fresh-coverage-source-capture-storage-admission/v1",
+  "source_serialized_bytes_maximum": 139068666676,
+  "study_serialized_bytes_maximum": 140397055533,
+  "winner_selected": false
+}

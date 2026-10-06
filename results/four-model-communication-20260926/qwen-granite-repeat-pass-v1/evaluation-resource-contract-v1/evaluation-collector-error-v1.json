@@ -1,0 +1,13 @@
+{
+  "collector_sha256": "0671bb1b7bf20cd62e62cf6a93a28b3c1b34346287b9af08a6a0ff1971afb936",
+  "error_type": "CalledProcessError",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "returncode": 1,
+  "route_qualified": false,
+  "schema": "qwen-granite-repeat-pass-evaluation-collector-error/v1",
+  "stderr_tail": "Traceback (most recent call last):\n  File \"<string>\", line 95, in <module>\n  File \"/home/ubuntu/model-mesh-20260926/qwen-granite-repeat-pass-v1/evaluation-resource-contract-v1/code-v1/collect_evaluation.py\", line 309, in validate_token_proofs\n    raise ValueError(\"native token proof changed\")\nValueError: native token proof changed\n",
+  "stdout_tail": "",
+  "winner_selected": false
+}

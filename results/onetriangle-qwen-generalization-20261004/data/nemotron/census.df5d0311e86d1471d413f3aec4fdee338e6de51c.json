@@ -1,0 +1,157 @@
+{
+  "definitions": {
+    "length_bucket_boundary": "Buckets use a strict less-than upper boundary, with the final bucket greater than or equal to its label boundary.",
+    "prior_history_chars": "Character count of content plus reasoning_content in all messages before the terminal user message, including any system message.",
+    "prior_user_to_assistant_exchange": "At least one adjacent user, assistant pair occurs before the terminal user, assistant pair.",
+    "valid_final_user_to_assistant": "The last two messages are a user message followed immediately by an assistant message."
+  },
+  "files": {
+    "reasoning_off.jsonl": {
+      "all_valid_length_histograms": {
+        "final_content_chars": {
+          "<128": 82077,
+          "<16384": 49189,
+          "<2048": 278095,
+          "<32768": 2507,
+          "<512": 107704,
+          "<8192": 549554
+        },
+        "final_reasoning_content_chars": {
+          "<128": 1069126
+        },
+        "last_user_query_chars": {
+          "<128": 405703,
+          "<16384": 11696,
+          "<2048": 123467,
+          "<32768": 1685,
+          "<512": 428361,
+          "<65536": 684,
+          "<8192": 97175,
+          ">=65536": 355
+        },
+        "prior_history_chars": {
+          "<128": 730925,
+          "<16384": 25430,
+          "<2048": 96223,
+          "<32768": 3838,
+          "<512": 35833,
+          "<65536": 499,
+          "<8192": 176187,
+          ">=65536": 191
+        }
+      },
+      "invalid_json": 0,
+      "licenses": {
+        "\"cc-by-4.0\"": 1069126
+      },
+      "multiturn_prior_history_chars": {
+        "<16384": 25430,
+        "<2048": 138229,
+        "<32768": 3838,
+        "<8192": 176094,
+        ">=32768": 690
+      },
+      "non_list_messages": 0,
+      "reasoning_values": {
+        "\"off\"": 1069126
+      },
+      "records": 1069126,
+      "role_patterns": {
+        "system > user > assistant": 724845,
+        "system > user > assistant > user > assistant": 344281
+      },
+      "used_in_list_patterns": {
+        "[\"super_v3\"]": 12850,
+        "[]": 1056276
+      },
+      "used_in_values": {
+        "\"super_v3\"": 12850
+      },
+      "valid_final_user_to_assistant": 1069126,
+      "valid_final_with_nonempty_reasoning": 0,
+      "with_prior_user_to_assistant": 344281
+    },
+    "reasoning_on.jsonl": {
+      "all_valid_length_histograms": {
+        "final_content_chars": {
+          "<128": 70874,
+          "<16384": 56546,
+          "<2048": 247604,
+          "<32768": 5267,
+          "<512": 90077,
+          "<65536": 45,
+          "<8192": 459020,
+          ">=65536": 9
+        },
+        "final_reasoning_content_chars": {
+          "<128": 2035,
+          "<16384": 51834,
+          "<2048": 264909,
+          "<32768": 7027,
+          "<512": 76625,
+          "<65536": 48,
+          "<8192": 526963,
+          ">=65536": 1
+        },
+        "last_user_query_chars": {
+          "<128": 299375,
+          "<16384": 8688,
+          "<2048": 182436,
+          "<32768": 901,
+          "<512": 376067,
+          "<65536": 387,
+          "<8192": 61408,
+          ">=65536": 180
+        },
+        "prior_history_chars": {
+          "<128": 679978,
+          "<16384": 91244,
+          "<2048": 21562,
+          "<32768": 19260,
+          "<512": 2310,
+          "<65536": 2992,
+          "<8192": 111025,
+          ">=65536": 1071
+        }
+      },
+      "invalid_json": 0,
+      "licenses": {
+        "\"cc-by-4.0\"": 929442
+      },
+      "multiturn_prior_history_chars": {
+        "<16384": 91244,
+        "<2048": 22524,
+        "<32768": 19260,
+        "<8192": 110935,
+        ">=32768": 4063
+      },
+      "non_list_messages": 0,
+      "reasoning_values": {
+        "\"on\"": 929442
+      },
+      "records": 929442,
+      "role_patterns": {
+        "system > user > assistant": 681416,
+        "system > user > assistant > user > assistant": 236364,
+        "system > user > assistant > user > assistant > user > assistant": 6049,
+        "system > user > assistant > user > assistant > user > assistant > user > assistant": 2830,
+        "system > user > assistant > user > assistant > user > assistant > user > assistant > user > assistant": 1435,
+        "system > user > assistant > user > assistant > user > assistant > user > assistant > user > assistant > user > assistant": 633,
+        "system > user > assistant > user > assistant > user > assistant > user > assistant > user > assistant > user > assistant > user > assistant": 330,
+        "system > user > assistant > user > assistant > user > assistant > user > assistant > user > assistant > user > assistant > user > assistant > user > assistant": 228,
+        "system > user > assistant > user > assistant > user > assistant > user > assistant > user > assistant > user > assistant > user > assistant > user > assistant > user > assistant": 107,
+        "system > user > assistant > user > assistant > user > assistant > user > assistant > user > assistant > user > assistant > user > assistant > user > assistant > user > assistant > user > assistant": 50
+      },
+      "used_in_list_patterns": {
+        "[\"super_v3\"]": 12664,
+        "[]": 916778
+      },
+      "used_in_values": {
+        "\"super_v3\"": 12664
+      },
+      "valid_final_user_to_assistant": 929442,
+      "valid_final_with_nonempty_reasoning": 929442,
+      "with_prior_user_to_assistant": 248026
+    }
+  }
+}

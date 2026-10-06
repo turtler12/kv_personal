@@ -1,0 +1,9 @@
+{
+  "config_sha256": "dfae9637b71fc060076aeb2ba13b4953d3544e95df43e3aa766d0566c17fb5a0",
+  "data_hash_manifest_sha256": "daee76ef45f1bc1b1232f35165afd1d85fcc7d7edb2967d413fc3eee5ffe8f06",
+  "excluded_identities_sha256": "405afc5dfd4b4fd265725df1b7787c3d6a08bc77ad082e38af2e622255c85f5b",
+  "excluded_identity_count": 1004,
+  "frozen_identity_count": 424,
+  "gpu_used": false,
+  "time": 1791031298.0914576
+}

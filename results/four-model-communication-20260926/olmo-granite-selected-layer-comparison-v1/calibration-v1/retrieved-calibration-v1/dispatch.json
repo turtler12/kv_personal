@@ -1,0 +1,12 @@
+{
+  "config_sha256": "a3386a61b9bffd7d87daffdaf46dd8858069d2d1e3d9083fc178160b710f035a",
+  "monitor_pid": 485752,
+  "output": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/calibration-v1/attempt-v1/run-v1",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "olmo-granite-selected-layer-calibration-dispatch/v1",
+  "unix": 1791020582.3651586,
+  "winner_selected": false
+}

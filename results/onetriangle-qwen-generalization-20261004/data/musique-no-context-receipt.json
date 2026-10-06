@@ -1,0 +1,42 @@
+{
+  "schema": "onetriangle.musique-no-context-receipt.v1",
+  "status": "frozen-before-control-inference",
+  "manifest": {
+    "path": "results/onetriangle-qwen-generalization-20261004/data/musique-no-context-manifest.json",
+    "bytes": 145366,
+    "sha256": "93ea7dae3f4bc7cab61de05e54f63c28385559ba5bd8ff590014d264d49bf70c"
+  },
+  "manifest_semantic_sha256": "ae82c2a2c810bf692fcf4456e52fa618c13b507a3319b56176c07b57f52ed785",
+  "parent_selection_sha256": "a93271cfc58e4b83ed354c84b9535fb4f1f4b11f528f617f51f5c8a488702dfa",
+  "parent_selection_receipt_sha256": "be97df96a571e49234a8314f4e338e6990c89842e9a494ebc091cb6184724e3c",
+  "code": {
+    "musique_no_context_normalized": {
+      "path": "demos/onetriangle-transfer/musique_no_context.py",
+      "algorithm": "replace three EXPECTED_* SHA-256 string assignments with <PIN>",
+      "substitutions": 3,
+      "normalized_bytes": 19584,
+      "normalized_sha256": "49f79daa2abd68ee8a129d0372bac87dd3d826b8f4c3d19135b66c4334fe2b95"
+    },
+    "test_musique_no_context": {
+      "path": "demos/onetriangle-transfer/tests/test_musique_no_context.py",
+      "bytes": 7444,
+      "sha256": "372c64455c3a467c71ac481c684300a67ead0058fb1521e2be3f1e21f3f5f490"
+    },
+    "engine_sha256": "962952889ae7d4a83773021a13a5bbe6a6fe13a3793677f1c873a437f64b20e2",
+    "sdk_sha256": "71375ff1794cc80d8de9047841f14ca65e5ee8fed1cb7c54042da1f8ca1f6e1d",
+    "server_sha256": "9ea0684546f88f82fb1bfc7ee8781ba90ff135695b4d2cc5cb35d8a5c54c6fd5"
+  },
+  "runtime": {
+    "deployment_receipt_v3_sha256": "b3d1882177eb1ce83fbc975e468b855c2aa33db4aa6e28f446dccc37288c9b8f",
+    "required_base_url": "http://127.0.0.1:8777",
+    "source_forward_delta_required": 0
+  },
+  "superseded_pre_inference": {
+    "path": "results/onetriangle-qwen-generalization-20261004/data/musique-no-context-receipt-v1-superseded-pre-inference.json",
+    "receipt_sha256": "607eece3b5ab913bf791a0ce08b7f398375211851a912d08ae42dbdd10cd2e59",
+    "runner_sha256": "161700a6e09a143982433e0360479f86aa120d6f170faa95c1fb9ed2ef87e48f",
+    "normalized_runner_sha256": "30c4f0d69557fc8ee1b615e990c4e8230997e36e208462179a0f69322c543f90",
+    "reason": "Pre-inference protocol repair added fail-closed normalized self-source validation; no control model request had run."
+  },
+  "model_outcomes_accessed": false
+}

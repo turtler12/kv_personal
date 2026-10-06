@@ -1,0 +1,23 @@
+{
+  "completed": [
+    {
+      "command": [
+        "/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python",
+        "-u",
+        "/home/ubuntu/cross-family-scale72-20261003/src-v7/prepare_rank128_training_v1.py"
+      ],
+      "exit_code": 1,
+      "finished": 1791056187.6716135,
+      "pid": 2345724
+    }
+  ],
+  "exit_receipt_sha256": "e555bbdc0b35470ff0f68ad98722c8596382ced0cb8c320388ec890552acbbaf",
+  "finished": 1791056187.6730578,
+  "gpu_used": false,
+  "last_exit_code": 1,
+  "manifest_sha256": "65349c96d77ed5eae9e20d9a4a9e396b4bc2641d00a6528bd9476a0e45444e19",
+  "pid": 2345723,
+  "started": 1791056187.572208,
+  "status": "failed",
+  "time": 1791056187.6716204
+}

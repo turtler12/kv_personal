@@ -1,0 +1,898 @@
+[
+  {
+    "assigned_length": 4096,
+    "base_id": "train-202620030-0020",
+    "questions": 16,
+    "step": 1,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 2048,
+    "base_id": "train-202610030-0063",
+    "questions": 16,
+    "step": 2,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 8192,
+    "base_id": "train-202610030-0009",
+    "questions": 16,
+    "step": 3,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 2048,
+    "base_id": "train-202610030-0004",
+    "questions": 16,
+    "step": 4,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 2048,
+    "base_id": "train-202610030-0032",
+    "questions": 16,
+    "step": 5,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 1024,
+    "base_id": "train-202620030-0052",
+    "questions": 16,
+    "step": 6,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 8192,
+    "base_id": "train-202620030-0032",
+    "questions": 16,
+    "step": 7,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 1024,
+    "base_id": "train-202620030-0043",
+    "questions": 16,
+    "step": 8,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 4096,
+    "base_id": "train-202620030-0058",
+    "questions": 16,
+    "step": 9,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 2048,
+    "base_id": "train-202620030-0035",
+    "questions": 16,
+    "step": 10,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 8192,
+    "base_id": "train-202620030-0033",
+    "questions": 16,
+    "step": 11,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 4096,
+    "base_id": "train-202610030-0049",
+    "questions": 16,
+    "step": 12,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 1024,
+    "base_id": "train-202610030-0028",
+    "questions": 16,
+    "step": 13,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 4096,
+    "base_id": "train-202620030-0046",
+    "questions": 16,
+    "step": 14,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 1024,
+    "base_id": "train-202610030-0041",
+    "questions": 16,
+    "step": 15,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 1024,
+    "base_id": "train-202610030-0050",
+    "questions": 16,
+    "step": 16,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 2048,
+    "base_id": "train-202620030-0056",
+    "questions": 16,
+    "step": 17,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 8192,
+    "base_id": "train-202610030-0024",
+    "questions": 16,
+    "step": 18,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 2048,
+    "base_id": "train-202610030-0001",
+    "questions": 16,
+    "step": 19,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 8192,
+    "base_id": "train-202620030-0057",
+    "questions": 16,
+    "step": 20,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 4096,
+    "base_id": "train-202610030-0040",
+    "questions": 16,
+    "step": 21,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 4096,
+    "base_id": "train-202610030-0060",
+    "questions": 16,
+    "step": 22,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 4096,
+    "base_id": "train-202610030-0030",
+    "questions": 16,
+    "step": 23,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 1024,
+    "base_id": "train-202620030-0047",
+    "questions": 16,
+    "step": 24,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 2048,
+    "base_id": "train-202620030-0031",
+    "questions": 16,
+    "step": 25,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 4096,
+    "base_id": "train-202610030-0008",
+    "questions": 16,
+    "step": 26,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 1024,
+    "base_id": "train-202620030-0017",
+    "questions": 16,
+    "step": 27,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 1024,
+    "base_id": "train-202610030-0048",
+    "questions": 16,
+    "step": 28,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 8192,
+    "base_id": "train-202620030-0001",
+    "questions": 16,
+    "step": 29,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 2048,
+    "base_id": "train-202620030-0041",
+    "questions": 16,
+    "step": 30,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 4096,
+    "base_id": "train-202610030-0044",
+    "questions": 16,
+    "step": 31,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 4096,
+    "base_id": "train-202620030-0011",
+    "questions": 16,
+    "step": 32,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 4096,
+    "base_id": "train-202620030-0061",
+    "questions": 16,
+    "step": 33,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 2048,
+    "base_id": "train-202610030-0020",
+    "questions": 16,
+    "step": 34,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 2048,
+    "base_id": "train-202620030-0024",
+    "questions": 16,
+    "step": 35,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 8192,
+    "base_id": "train-202620030-0027",
+    "questions": 16,
+    "step": 36,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 2048,
+    "base_id": "train-202620030-0034",
+    "questions": 16,
+    "step": 37,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 2048,
+    "base_id": "train-202610030-0029",
+    "questions": 16,
+    "step": 38,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 8192,
+    "base_id": "train-202620030-0040",
+    "questions": 16,
+    "step": 39,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 2048,
+    "base_id": "train-202610030-0018",
+    "questions": 16,
+    "step": 40,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 2048,
+    "base_id": "train-202620030-0037",
+    "questions": 16,
+    "step": 41,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 4096,
+    "base_id": "train-202610030-0010",
+    "questions": 16,
+    "step": 42,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 4096,
+    "base_id": "train-202610030-0017",
+    "questions": 16,
+    "step": 43,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 8192,
+    "base_id": "train-202610030-0038",
+    "questions": 16,
+    "step": 44,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 2048,
+    "base_id": "train-202620030-0021",
+    "questions": 16,
+    "step": 45,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 8192,
+    "base_id": "train-202610030-0005",
+    "questions": 16,
+    "step": 46,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 1024,
+    "base_id": "train-202620030-0022",
+    "questions": 16,
+    "step": 47,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 1024,
+    "base_id": "train-202620030-0008",
+    "questions": 16,
+    "step": 48,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 4096,
+    "base_id": "train-202610030-0051",
+    "questions": 16,
+    "step": 49,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 4096,
+    "base_id": "train-202610030-0045",
+    "questions": 16,
+    "step": 50,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 2048,
+    "base_id": "train-202620030-0044",
+    "questions": 16,
+    "step": 51,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 4096,
+    "base_id": "train-202620030-0029",
+    "questions": 16,
+    "step": 52,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 8192,
+    "base_id": "train-202610030-0037",
+    "questions": 16,
+    "step": 53,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 1024,
+    "base_id": "train-202620030-0049",
+    "questions": 16,
+    "step": 54,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 8192,
+    "base_id": "train-202610030-0014",
+    "questions": 16,
+    "step": 55,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 2048,
+    "base_id": "train-202620030-0015",
+    "questions": 16,
+    "step": 56,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 8192,
+    "base_id": "train-202620030-0013",
+    "questions": 16,
+    "step": 57,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 8192,
+    "base_id": "train-202620030-0000",
+    "questions": 16,
+    "step": 58,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 4096,
+    "base_id": "train-202620030-0002",
+    "questions": 16,
+    "step": 59,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 1024,
+    "base_id": "train-202610030-0061",
+    "questions": 16,
+    "step": 60,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 4096,
+    "base_id": "train-202610030-0000",
+    "questions": 16,
+    "step": 61,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 1024,
+    "base_id": "train-202620030-0045",
+    "questions": 16,
+    "step": 62,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 1024,
+    "base_id": "train-202620030-0054",
+    "questions": 16,
+    "step": 63,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 1024,
+    "base_id": "train-202620030-0016",
+    "questions": 16,
+    "step": 64,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 4096,
+    "base_id": "train-202620030-0005",
+    "questions": 16,
+    "step": 65,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 4096,
+    "base_id": "train-202610030-0006",
+    "questions": 16,
+    "step": 66,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 2048,
+    "base_id": "train-202610030-0059",
+    "questions": 16,
+    "step": 67,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 8192,
+    "base_id": "train-202620030-0007",
+    "questions": 16,
+    "step": 68,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 8192,
+    "base_id": "train-202610030-0056",
+    "questions": 16,
+    "step": 69,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 8192,
+    "base_id": "train-202610030-0043",
+    "questions": 16,
+    "step": 70,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 8192,
+    "base_id": "train-202620030-0038",
+    "questions": 16,
+    "step": 71,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 1024,
+    "base_id": "train-202610030-0031",
+    "questions": 16,
+    "step": 72,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 8192,
+    "base_id": "train-202620030-0036",
+    "questions": 16,
+    "step": 73,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 4096,
+    "base_id": "train-202610030-0034",
+    "questions": 16,
+    "step": 74,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 2048,
+    "base_id": "train-202610030-0019",
+    "questions": 16,
+    "step": 75,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 4096,
+    "base_id": "train-202620030-0048",
+    "questions": 16,
+    "step": 76,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 2048,
+    "base_id": "train-202610030-0046",
+    "questions": 16,
+    "step": 77,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 1024,
+    "base_id": "train-202610030-0025",
+    "questions": 16,
+    "step": 78,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 1024,
+    "base_id": "train-202620030-0051",
+    "questions": 16,
+    "step": 79,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 8192,
+    "base_id": "train-202610030-0039",
+    "questions": 16,
+    "step": 80,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 8192,
+    "base_id": "train-202610030-0057",
+    "questions": 16,
+    "step": 81,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 2048,
+    "base_id": "train-202610030-0011",
+    "questions": 16,
+    "step": 82,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 8192,
+    "base_id": "train-202610030-0047",
+    "questions": 16,
+    "step": 83,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 1024,
+    "base_id": "train-202610030-0036",
+    "questions": 16,
+    "step": 84,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 2048,
+    "base_id": "train-202610030-0003",
+    "questions": 16,
+    "step": 85,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 2048,
+    "base_id": "train-202620030-0039",
+    "questions": 16,
+    "step": 86,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 8192,
+    "base_id": "train-202620030-0019",
+    "questions": 16,
+    "step": 87,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 8192,
+    "base_id": "train-202610030-0002",
+    "questions": 16,
+    "step": 88,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 1024,
+    "base_id": "train-202620030-0050",
+    "questions": 16,
+    "step": 89,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 2048,
+    "base_id": "train-202620030-0004",
+    "questions": 16,
+    "step": 90,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 4096,
+    "base_id": "train-202610030-0062",
+    "questions": 16,
+    "step": 91,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 1024,
+    "base_id": "train-202610030-0013",
+    "questions": 16,
+    "step": 92,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 1024,
+    "base_id": "train-202620030-0009",
+    "questions": 16,
+    "step": 93,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 8192,
+    "base_id": "train-202610030-0012",
+    "questions": 16,
+    "step": 94,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 2048,
+    "base_id": "train-202610030-0053",
+    "questions": 16,
+    "step": 95,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 8192,
+    "base_id": "train-202610030-0022",
+    "questions": 16,
+    "step": 96,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 2048,
+    "base_id": "train-202610030-0055",
+    "questions": 16,
+    "step": 97,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 2048,
+    "base_id": "train-202610030-0042",
+    "questions": 16,
+    "step": 98,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 8192,
+    "base_id": "train-202620030-0014",
+    "questions": 16,
+    "step": 99,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 8192,
+    "base_id": "train-202620030-0060",
+    "questions": 16,
+    "step": 100,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 1024,
+    "base_id": "train-202610030-0023",
+    "questions": 16,
+    "step": 101,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 1024,
+    "base_id": "train-202610030-0016",
+    "questions": 16,
+    "step": 102,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 1024,
+    "base_id": "train-202620030-0023",
+    "questions": 16,
+    "step": 103,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 4096,
+    "base_id": "train-202610030-0058",
+    "questions": 16,
+    "step": 104,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 1024,
+    "base_id": "train-202610030-0007",
+    "questions": 16,
+    "step": 105,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 2048,
+    "base_id": "train-202620030-0062",
+    "questions": 16,
+    "step": 106,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 4096,
+    "base_id": "train-202620030-0003",
+    "questions": 16,
+    "step": 107,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 8192,
+    "base_id": "train-202610030-0052",
+    "questions": 16,
+    "step": 108,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 2048,
+    "base_id": "train-202610030-0035",
+    "questions": 16,
+    "step": 109,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 4096,
+    "base_id": "train-202610030-0026",
+    "questions": 16,
+    "step": 110,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 1024,
+    "base_id": "train-202620030-0026",
+    "questions": 16,
+    "step": 111,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 1024,
+    "base_id": "train-202620030-0042",
+    "questions": 16,
+    "step": 112,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 4096,
+    "base_id": "train-202610030-0021",
+    "questions": 16,
+    "step": 113,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 1024,
+    "base_id": "train-202620030-0053",
+    "questions": 16,
+    "step": 114,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 1024,
+    "base_id": "train-202620030-0006",
+    "questions": 16,
+    "step": 115,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 4096,
+    "base_id": "train-202620030-0028",
+    "questions": 16,
+    "step": 116,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 2048,
+    "base_id": "train-202620030-0018",
+    "questions": 16,
+    "step": 117,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 8192,
+    "base_id": "train-202620030-0059",
+    "questions": 16,
+    "step": 118,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 2048,
+    "base_id": "train-202620030-0025",
+    "questions": 16,
+    "step": 119,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 4096,
+    "base_id": "train-202620030-0012",
+    "questions": 16,
+    "step": 120,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 1024,
+    "base_id": "train-202610030-0027",
+    "questions": 16,
+    "step": 121,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 2048,
+    "base_id": "train-202620030-0063",
+    "questions": 16,
+    "step": 122,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 4096,
+    "base_id": "train-202610030-0015",
+    "questions": 16,
+    "step": 123,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 8192,
+    "base_id": "train-202610030-0054",
+    "questions": 16,
+    "step": 124,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 8192,
+    "base_id": "train-202620030-0010",
+    "questions": 16,
+    "step": 125,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 4096,
+    "base_id": "train-202620030-0055",
+    "questions": 16,
+    "step": 126,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 4096,
+    "base_id": "train-202620030-0030",
+    "questions": 16,
+    "step": 127,
+    "supervised_tokens": 32
+  },
+  {
+    "assigned_length": 1024,
+    "base_id": "train-202610030-0033",
+    "questions": 16,
+    "step": 128,
+    "supervised_tokens": 32
+  }
+]

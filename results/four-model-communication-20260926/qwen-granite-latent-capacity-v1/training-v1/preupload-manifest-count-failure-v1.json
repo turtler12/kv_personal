@@ -1,0 +1,36 @@
+{
+  "archive": {
+    "bytes": 15007753,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/training-v1/code-config-data-v1.tar.gz",
+    "sha256": "60be0e5055dd1741fef7dfdc17077d3575e8fa46ea7af7a14b4c207440aae0e6"
+  },
+  "cause": "Frozen reference transport requires 3 <= len(files) <= 40; approved current bundle contains exactly52 metadata/code files.",
+  "config": {
+    "bytes": 17065,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/training-v1/protocol-gh200-v1.json",
+    "sha256": "0f4ff22e99a62654a324952686c8cb5ad1eaf4746e19b1d92aa04bdd2189ebf5"
+  },
+  "error": "ValueError: invalid local upload manifest",
+  "frozen_transport": {
+    "bytes": 16269,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-phi-pre-keynorm-cuda-reference-v1/operate.py",
+    "sha256": "7061634776d878b06844d0ec4942543f7d04341b9dd7c25fb54ef287d5e7a4ab"
+  },
+  "gpu_started": false,
+  "historical_tensor_files_opened": 0,
+  "manifest": {
+    "bytes": 14574,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/training-v1/upload-manifest-v1.json",
+    "sha256": "77f9915e2c6f49cc1541fcc1015c7eca40f3646a067692aa57162a7eb3a2f6be"
+  },
+  "operator": {
+    "bytes": 9906,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/training-v1/operate_training.py",
+    "sha256": "f97bcec1554490bf8f4e8d71078ff7012933724e663701e614e6d05ff005c127"
+  },
+  "phase": "local _local_bundle before SSH, scp, remote mkdir or GPU",
+  "recorded_utc": "2026-10-05T11:16:19.512264+00:00",
+  "remote_called": false,
+  "returncode": 1,
+  "schema": "qwen-granite-latent-capacity-training-preupload-failure/v1"
+}

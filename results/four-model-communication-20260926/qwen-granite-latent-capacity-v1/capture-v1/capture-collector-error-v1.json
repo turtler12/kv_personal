@@ -1,0 +1,13 @@
+{
+  "collector_sha256": "fcb8cacbe047d3f73ba550f597998b48d8525e25f45ab265788a69dd3b8fa600",
+  "error_type": "CalledProcessError",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "returncode": 1,
+  "route_qualified": false,
+  "schema": "qwen-granite-latent-capacity-source-capture-collector-error/v1",
+  "stderr_tail": "Traceback (most recent call last):\n  File \"<string>\", line 190, in <module>\nRuntimeError: admission changed\n",
+  "stdout_tail": "",
+  "winner_selected": false
+}

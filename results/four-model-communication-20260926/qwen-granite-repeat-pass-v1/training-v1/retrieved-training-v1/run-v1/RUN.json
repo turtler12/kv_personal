@@ -1,0 +1,7 @@
+{
+  "config_sha256": "4bfe74f6f410aea5a204a4e4d321ea11cd7517c5054b4d61a30530cbdab8666a",
+  "pid": 512327,
+  "schema": "qwen-granite-repeat-pass-training-run/v1",
+  "started_unix": 1791037659.815006,
+  "worker_id": "gh200"
+}

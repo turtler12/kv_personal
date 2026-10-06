@@ -1,0 +1,32 @@
+{
+  "driver": {
+    "case_id": "wikitext-train-c0ab49320a3fd6cb02adf251",
+    "config_sha256": "2063f0b009d901a8e17f6756d2586248b398da878997612cb175173e538f99b5",
+    "cpu_validation_passed": true,
+    "cuda_initialized": false,
+    "forward_backward_passes": 2,
+    "gpu_started": false,
+    "optimizer_steps": 0,
+    "promotion_allowed": false,
+    "qualification_allowed": false,
+    "quality_certified": false,
+    "route_qualified": false,
+    "runtime_versions": {
+      "MarkupSafe": "2.0.1",
+      "jinja2": "3.1.6",
+      "tokenizers": "0.22.2",
+      "torch": "2.7.0",
+      "transformers": "4.57.3"
+    },
+    "schema": "olmo-granite-two-source-gate-alpha-zero-diagnostic-cpu-validation/v1",
+    "source_dtype": "torch.float32",
+    "tensor_values_loaded": 0,
+    "torch_imported": true,
+    "winner_selected": false
+  },
+  "installed": {
+    "files": 10,
+    "manifest_sha256": "a0b6b3ff5bf7d610c10d6e637b7102d95bcfe6327ec06359b70ac2a7b2b1472d",
+    "verified": true
+  }
+}

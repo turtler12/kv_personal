@@ -1,0 +1,33 @@
+{
+  "approved": true,
+  "files": {
+    "DEVICE-TOTAL-CONTRACT-AMENDMENT.md": {
+      "bytes": 3233,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/capture-v1/DEVICE-TOTAL-CONTRACT-AMENDMENT.md",
+      "sha256": "29ff3031a29d0afcf09e9732eb889aed7dbad51cbd1101d374e1031b576cccc7"
+    },
+    "collect_capture_device_total_contract.py": {
+      "bytes": 76848,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/capture-v1/collect_capture_device_total_contract.py",
+      "sha256": "ca1508696b0a5fc01701512933f643881ba7ee2c8f28e698bcac99403cab48ad"
+    },
+    "test_collect_capture_device_total_contract.py": {
+      "bytes": 58517,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/capture-v1/test_collect_capture_device_total_contract.py",
+      "sha256": "fc1d7681b18d7ce0e1c2cdf65884e805a330450cd6039683a9099cbf90cde055"
+    }
+  },
+  "promotion_allowed": false,
+  "pyright_errors": 0,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "recorded_utc": "2026-10-05T10:48:29.659291+00:00",
+  "reviewer": "/root/local_probe_review",
+  "route_qualified": false,
+  "ruff": "passed",
+  "schema": "qwen-granite-latent-capacity-source-capture-device-total-code-review/v1",
+  "scope": "One metadata-only prehash call; no tensor hash. Physical pass requires separate independent review of actual persisted prehash evidence. All caps and scientific controls unchanged.",
+  "tests_passed": 25,
+  "verdict": "APPROVE_METADATA_ONLY_PREHASH_STAGE",
+  "winner_selected": false
+}

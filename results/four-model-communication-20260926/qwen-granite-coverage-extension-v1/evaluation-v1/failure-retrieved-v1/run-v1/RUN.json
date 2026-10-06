@@ -1,0 +1,7 @@
+{
+  "config_sha256": "80b1cafdc1e1740f71628ec4123a5f4b66f6fe218251bf08c11a38334ce188c0",
+  "pid": 497153,
+  "schema": "qwen-granite-coverage-extension-evaluation-run/v1",
+  "started_unix": 1791018258.1396036,
+  "worker_id": "gh200"
+}

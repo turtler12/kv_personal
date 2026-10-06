@@ -1,0 +1,33 @@
+{
+  "collector_sha256": "b51b70d4f8c29604bfcf1beead720f1b9aa254daa5054a0bd51991d76cefd974",
+  "config_sha256": "0f4ff22e99a62654a324952686c8cb5ad1eaf4746e19b1d92aa04bdd2189ebf5",
+  "endpoint_files_hashed": 0,
+  "historical_tensor_files_hashed": 0,
+  "metadata_files": 35,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "recovery": {
+    "collector_sha256": "b51b70d4f8c29604bfcf1beead720f1b9aa254daa5054a0bd51991d76cefd974",
+    "failure_evidence_sha256": "c65a85dde70d12a8637d6377ae2055f5087a91e9def5647cae0d067f98061e8a",
+    "original_collector_sha256": "4ece1fa69c3bac3e7a9d48b9e37404c88ec529aa129b5d8f9e5474f498c3957b",
+    "remote_script_sha256": "f7c1d41df086b9d380065a94523bf81903a2297f0a3574e328170ffb1e71adea",
+    "review_sha256": "9fa77699994cb5fa14ded6dbff73ad8636929fdba3136d4deae89040a06029e7",
+    "v2_collector_sha256": "a3fb36fc12f74247d327e7f4cfb25350bea8f8f024820be9c7373a282d2ad000",
+    "v2_failure_sha256": "3a784682370b139725e4037de156b4d604ee56fa81d37b8e9429ddce6aa7b0f8",
+    "v2_metadata_checker_sha256": "c7cab3443688aaecfa4d2ddf407d099f4493743c5034137d11ec27c52ab3a3b9",
+    "v2_review_sha256": "939cce08b52087b5f0dcd03d8c6eeffed52b13dfbb090cd1b649669d04fa9b06",
+    "v2_test_sha256": "eaa65911aa0aecbc3aea7a5ce64e94fd29fcd7cb1b65de8504b3a4fffb262fe9"
+  },
+  "remote_script_sha256": "f7c1d41df086b9d380065a94523bf81903a2297f0a3574e328170ffb1e71adea",
+  "response": {
+    "bytes": 20083639,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/training-v1/prehash-producer-contract-v3-response.json",
+    "sha256": "79978fc1cc80003ed16ce1c82d6cb8486e4ab37f945b8390f0885463c105f307"
+  },
+  "route_qualified": false,
+  "schema": "qwen-granite-paired-training-producer-contract-v3-prehash/v1",
+  "source_files_statted": 960,
+  "verdict": "PASS_ACTUAL_METADATA_REPLAY_BEFORE_ENDPOINT_HASHES",
+  "winner_selected": false
+}

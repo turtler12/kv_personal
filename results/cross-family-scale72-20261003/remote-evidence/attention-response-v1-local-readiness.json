@@ -1,0 +1,19 @@
+{
+  "files": {
+    "attention_response_objective_v1.py": "827d56f5af480240347b3211c66ea62f475098798398bd02cf1556544389c937",
+    "audit_attention_response_preparation_v1.py": "2f200ad952b050f48c44aa63df8070502a10d8beaa155d8a812b421879085693",
+    "dev-next-iteration-analysis-v11.md": "d75ae3bae6ae6f6fe7e7bdaa02dd55238649623f1f466c85cb38f8b3e6dc93e5",
+    "independent-development-validation-lower-lr-v2.json": "57c78ff73758d073280deb74dca7a30a157018ea0bcbfea50ca37b5df77db805",
+    "neighbor_margin_objective_v1.py": "e815c6b5019f15ca57060c47394d8a1ba81f3bfb2e57e8f78717f811d56b27a6",
+    "policy.json": "a5ddd0b9e9ccc15b65e060b278cefb48872859dbe5b55d7bc08c66f45b005b07",
+    "supervise_attention_response_v1.py": "f4fa7f4eb4d6ad155f539ce181989159192cdc8ee745978cb48751e346452d6e",
+    "train_attention_response_v1.py": "78bb5c84f1023f0cb7d539b8d4899fbfc8d8c1ec73cf7b474dd27e123e2b8c72"
+  },
+  "independent_plan_and_implementation_review": "approved",
+  "private_data_transferred": false,
+  "pyright_errors": 0,
+  "real_gpu_integration_pending": true,
+  "recorded_at": "2026-10-05T18:38:14.698692+00:00",
+  "ruff": "passed",
+  "tests_passed": 115
+}

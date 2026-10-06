@@ -1,0 +1,683 @@
+{
+  "actual_source_target_suffix_geometry_matches": true,
+  "artifact_sha256": {
+    "cases": "1f3d307234328bbae1c896b86d05c44cd1a1a0bc590e2d1a74e61a9c794c80e1",
+    "done": "b3679336d24bc964eb95ce7df3eadd99bfe7bf95cacf8f93af382f86481d67ee",
+    "public_model_manifest": "3afe5d99b403a36af77a8e0c7e5709091bc4543a9f30d329a2b38109020b20ea",
+    "result": "f98197791a5212092e6248447fae34b2b557fff6e0dbb48e03125440c09ef60b",
+    "rows": "e62ab7d2856a16fb7c9bb3743b076ac9a31dc9f22dfb97805e20a434e8ba47df"
+  },
+  "case_token_geometry": {
+    "dev-202610030-0000-t128-extrapolation-t1024-q0": {
+      "source_tokens": 1055,
+      "suffix_tokens": 15,
+      "target_prefix_tokens": 1031
+    },
+    "dev-202610030-0000-t128-extrapolation-t1024-q1": {
+      "source_tokens": 1055,
+      "suffix_tokens": 15,
+      "target_prefix_tokens": 1031
+    },
+    "dev-202610030-0000-t128-extrapolation-t1024-q2": {
+      "source_tokens": 1055,
+      "suffix_tokens": 15,
+      "target_prefix_tokens": 1031
+    },
+    "dev-202610030-0000-t128-extrapolation-t1024-q3": {
+      "source_tokens": 1055,
+      "suffix_tokens": 16,
+      "target_prefix_tokens": 1031
+    },
+    "dev-202610030-0000-t128-extrapolation-t1024-q4": {
+      "source_tokens": 1055,
+      "suffix_tokens": 15,
+      "target_prefix_tokens": 1031
+    },
+    "dev-202610030-0000-t128-extrapolation-t1024-q5": {
+      "source_tokens": 1055,
+      "suffix_tokens": 16,
+      "target_prefix_tokens": 1031
+    },
+    "dev-202610030-0000-t128-extrapolation-t1024-q6": {
+      "source_tokens": 1055,
+      "suffix_tokens": 15,
+      "target_prefix_tokens": 1031
+    },
+    "dev-202610030-0000-t128-extrapolation-t1024-q7": {
+      "source_tokens": 1055,
+      "suffix_tokens": 15,
+      "target_prefix_tokens": 1031
+    },
+    "dev-202610030-0000-t128-extrapolation-t8192-q0": {
+      "source_tokens": 8223,
+      "suffix_tokens": 15,
+      "target_prefix_tokens": 8199
+    },
+    "dev-202610030-0000-t128-extrapolation-t8192-q1": {
+      "source_tokens": 8223,
+      "suffix_tokens": 15,
+      "target_prefix_tokens": 8199
+    },
+    "dev-202610030-0000-t128-extrapolation-t8192-q2": {
+      "source_tokens": 8223,
+      "suffix_tokens": 15,
+      "target_prefix_tokens": 8199
+    },
+    "dev-202610030-0000-t128-extrapolation-t8192-q3": {
+      "source_tokens": 8223,
+      "suffix_tokens": 16,
+      "target_prefix_tokens": 8199
+    },
+    "dev-202610030-0000-t128-extrapolation-t8192-q4": {
+      "source_tokens": 8223,
+      "suffix_tokens": 15,
+      "target_prefix_tokens": 8199
+    },
+    "dev-202610030-0000-t128-extrapolation-t8192-q5": {
+      "source_tokens": 8223,
+      "suffix_tokens": 16,
+      "target_prefix_tokens": 8199
+    },
+    "dev-202610030-0000-t128-extrapolation-t8192-q6": {
+      "source_tokens": 8223,
+      "suffix_tokens": 15,
+      "target_prefix_tokens": 8199
+    },
+    "dev-202610030-0000-t128-extrapolation-t8192-q7": {
+      "source_tokens": 8223,
+      "suffix_tokens": 15,
+      "target_prefix_tokens": 8199
+    },
+    "dev-202610030-0001-t128-extrapolation-t1024-q0": {
+      "source_tokens": 1056,
+      "suffix_tokens": 15,
+      "target_prefix_tokens": 1031
+    },
+    "dev-202610030-0001-t128-extrapolation-t1024-q1": {
+      "source_tokens": 1056,
+      "suffix_tokens": 15,
+      "target_prefix_tokens": 1031
+    },
+    "dev-202610030-0001-t128-extrapolation-t1024-q2": {
+      "source_tokens": 1056,
+      "suffix_tokens": 15,
+      "target_prefix_tokens": 1031
+    },
+    "dev-202610030-0001-t128-extrapolation-t1024-q3": {
+      "source_tokens": 1056,
+      "suffix_tokens": 15,
+      "target_prefix_tokens": 1031
+    },
+    "dev-202610030-0001-t128-extrapolation-t1024-q4": {
+      "source_tokens": 1056,
+      "suffix_tokens": 16,
+      "target_prefix_tokens": 1031
+    },
+    "dev-202610030-0001-t128-extrapolation-t1024-q5": {
+      "source_tokens": 1056,
+      "suffix_tokens": 15,
+      "target_prefix_tokens": 1031
+    },
+    "dev-202610030-0001-t128-extrapolation-t1024-q6": {
+      "source_tokens": 1056,
+      "suffix_tokens": 15,
+      "target_prefix_tokens": 1031
+    },
+    "dev-202610030-0001-t128-extrapolation-t1024-q7": {
+      "source_tokens": 1056,
+      "suffix_tokens": 16,
+      "target_prefix_tokens": 1031
+    },
+    "dev-202610030-0001-t128-extrapolation-t8192-q0": {
+      "source_tokens": 8224,
+      "suffix_tokens": 15,
+      "target_prefix_tokens": 8199
+    },
+    "dev-202610030-0001-t128-extrapolation-t8192-q1": {
+      "source_tokens": 8224,
+      "suffix_tokens": 15,
+      "target_prefix_tokens": 8199
+    },
+    "dev-202610030-0001-t128-extrapolation-t8192-q2": {
+      "source_tokens": 8224,
+      "suffix_tokens": 15,
+      "target_prefix_tokens": 8199
+    },
+    "dev-202610030-0001-t128-extrapolation-t8192-q3": {
+      "source_tokens": 8224,
+      "suffix_tokens": 15,
+      "target_prefix_tokens": 8199
+    },
+    "dev-202610030-0001-t128-extrapolation-t8192-q4": {
+      "source_tokens": 8224,
+      "suffix_tokens": 16,
+      "target_prefix_tokens": 8199
+    },
+    "dev-202610030-0001-t128-extrapolation-t8192-q5": {
+      "source_tokens": 8224,
+      "suffix_tokens": 15,
+      "target_prefix_tokens": 8199
+    },
+    "dev-202610030-0001-t128-extrapolation-t8192-q6": {
+      "source_tokens": 8224,
+      "suffix_tokens": 15,
+      "target_prefix_tokens": 8199
+    },
+    "dev-202610030-0001-t128-extrapolation-t8192-q7": {
+      "source_tokens": 8224,
+      "suffix_tokens": 16,
+      "target_prefix_tokens": 8199
+    },
+    "dev-202610030-0002-t128-extrapolation-t1024-q0": {
+      "source_tokens": 1049,
+      "suffix_tokens": 15,
+      "target_prefix_tokens": 1025
+    },
+    "dev-202610030-0002-t128-extrapolation-t1024-q1": {
+      "source_tokens": 1049,
+      "suffix_tokens": 15,
+      "target_prefix_tokens": 1025
+    },
+    "dev-202610030-0002-t128-extrapolation-t1024-q2": {
+      "source_tokens": 1049,
+      "suffix_tokens": 16,
+      "target_prefix_tokens": 1025
+    },
+    "dev-202610030-0002-t128-extrapolation-t1024-q3": {
+      "source_tokens": 1049,
+      "suffix_tokens": 15,
+      "target_prefix_tokens": 1025
+    },
+    "dev-202610030-0002-t128-extrapolation-t1024-q4": {
+      "source_tokens": 1049,
+      "suffix_tokens": 16,
+      "target_prefix_tokens": 1025
+    },
+    "dev-202610030-0002-t128-extrapolation-t1024-q5": {
+      "source_tokens": 1049,
+      "suffix_tokens": 16,
+      "target_prefix_tokens": 1025
+    },
+    "dev-202610030-0002-t128-extrapolation-t1024-q6": {
+      "source_tokens": 1049,
+      "suffix_tokens": 16,
+      "target_prefix_tokens": 1025
+    },
+    "dev-202610030-0002-t128-extrapolation-t1024-q7": {
+      "source_tokens": 1049,
+      "suffix_tokens": 15,
+      "target_prefix_tokens": 1025
+    },
+    "dev-202610030-0002-t128-extrapolation-t8192-q0": {
+      "source_tokens": 8217,
+      "suffix_tokens": 15,
+      "target_prefix_tokens": 8193
+    },
+    "dev-202610030-0002-t128-extrapolation-t8192-q1": {
+      "source_tokens": 8217,
+      "suffix_tokens": 15,
+      "target_prefix_tokens": 8193
+    },
+    "dev-202610030-0002-t128-extrapolation-t8192-q2": {
+      "source_tokens": 8217,
+      "suffix_tokens": 16,
+      "target_prefix_tokens": 8193
+    },
+    "dev-202610030-0002-t128-extrapolation-t8192-q3": {
+      "source_tokens": 8217,
+      "suffix_tokens": 15,
+      "target_prefix_tokens": 8193
+    },
+    "dev-202610030-0002-t128-extrapolation-t8192-q4": {
+      "source_tokens": 8217,
+      "suffix_tokens": 16,
+      "target_prefix_tokens": 8193
+    },
+    "dev-202610030-0002-t128-extrapolation-t8192-q5": {
+      "source_tokens": 8217,
+      "suffix_tokens": 16,
+      "target_prefix_tokens": 8193
+    },
+    "dev-202610030-0002-t128-extrapolation-t8192-q6": {
+      "source_tokens": 8217,
+      "suffix_tokens": 16,
+      "target_prefix_tokens": 8193
+    },
+    "dev-202610030-0002-t128-extrapolation-t8192-q7": {
+      "source_tokens": 8217,
+      "suffix_tokens": 15,
+      "target_prefix_tokens": 8193
+    },
+    "dev-202610030-0003-t128-extrapolation-t1024-q0": {
+      "source_tokens": 1049,
+      "suffix_tokens": 15,
+      "target_prefix_tokens": 1025
+    },
+    "dev-202610030-0003-t128-extrapolation-t1024-q1": {
+      "source_tokens": 1049,
+      "suffix_tokens": 16,
+      "target_prefix_tokens": 1025
+    },
+    "dev-202610030-0003-t128-extrapolation-t1024-q2": {
+      "source_tokens": 1049,
+      "suffix_tokens": 16,
+      "target_prefix_tokens": 1025
+    },
+    "dev-202610030-0003-t128-extrapolation-t1024-q3": {
+      "source_tokens": 1049,
+      "suffix_tokens": 15,
+      "target_prefix_tokens": 1025
+    },
+    "dev-202610030-0003-t128-extrapolation-t1024-q4": {
+      "source_tokens": 1049,
+      "suffix_tokens": 15,
+      "target_prefix_tokens": 1025
+    },
+    "dev-202610030-0003-t128-extrapolation-t1024-q5": {
+      "source_tokens": 1049,
+      "suffix_tokens": 15,
+      "target_prefix_tokens": 1025
+    },
+    "dev-202610030-0003-t128-extrapolation-t1024-q6": {
+      "source_tokens": 1049,
+      "suffix_tokens": 16,
+      "target_prefix_tokens": 1025
+    },
+    "dev-202610030-0003-t128-extrapolation-t1024-q7": {
+      "source_tokens": 1049,
+      "suffix_tokens": 16,
+      "target_prefix_tokens": 1025
+    },
+    "dev-202610030-0003-t128-extrapolation-t8192-q0": {
+      "source_tokens": 8217,
+      "suffix_tokens": 15,
+      "target_prefix_tokens": 8193
+    },
+    "dev-202610030-0003-t128-extrapolation-t8192-q1": {
+      "source_tokens": 8217,
+      "suffix_tokens": 16,
+      "target_prefix_tokens": 8193
+    },
+    "dev-202610030-0003-t128-extrapolation-t8192-q2": {
+      "source_tokens": 8217,
+      "suffix_tokens": 16,
+      "target_prefix_tokens": 8193
+    },
+    "dev-202610030-0003-t128-extrapolation-t8192-q3": {
+      "source_tokens": 8217,
+      "suffix_tokens": 15,
+      "target_prefix_tokens": 8193
+    },
+    "dev-202610030-0003-t128-extrapolation-t8192-q4": {
+      "source_tokens": 8217,
+      "suffix_tokens": 15,
+      "target_prefix_tokens": 8193
+    },
+    "dev-202610030-0003-t128-extrapolation-t8192-q5": {
+      "source_tokens": 8217,
+      "suffix_tokens": 15,
+      "target_prefix_tokens": 8193
+    },
+    "dev-202610030-0003-t128-extrapolation-t8192-q6": {
+      "source_tokens": 8217,
+      "suffix_tokens": 16,
+      "target_prefix_tokens": 8193
+    },
+    "dev-202610030-0003-t128-extrapolation-t8192-q7": {
+      "source_tokens": 8217,
+      "suffix_tokens": 16,
+      "target_prefix_tokens": 8193
+    },
+    "dev-202610030-0004-t128-extrapolation-t1024-q0": {
+      "source_tokens": 1051,
+      "suffix_tokens": 16,
+      "target_prefix_tokens": 1026
+    },
+    "dev-202610030-0004-t128-extrapolation-t1024-q1": {
+      "source_tokens": 1051,
+      "suffix_tokens": 16,
+      "target_prefix_tokens": 1026
+    },
+    "dev-202610030-0004-t128-extrapolation-t1024-q2": {
+      "source_tokens": 1051,
+      "suffix_tokens": 15,
+      "target_prefix_tokens": 1026
+    },
+    "dev-202610030-0004-t128-extrapolation-t1024-q3": {
+      "source_tokens": 1051,
+      "suffix_tokens": 16,
+      "target_prefix_tokens": 1026
+    },
+    "dev-202610030-0004-t128-extrapolation-t1024-q4": {
+      "source_tokens": 1051,
+      "suffix_tokens": 15,
+      "target_prefix_tokens": 1026
+    },
+    "dev-202610030-0004-t128-extrapolation-t1024-q5": {
+      "source_tokens": 1051,
+      "suffix_tokens": 16,
+      "target_prefix_tokens": 1026
+    },
+    "dev-202610030-0004-t128-extrapolation-t1024-q6": {
+      "source_tokens": 1051,
+      "suffix_tokens": 16,
+      "target_prefix_tokens": 1026
+    },
+    "dev-202610030-0004-t128-extrapolation-t1024-q7": {
+      "source_tokens": 1051,
+      "suffix_tokens": 15,
+      "target_prefix_tokens": 1026
+    },
+    "dev-202610030-0004-t128-extrapolation-t8192-q0": {
+      "source_tokens": 8219,
+      "suffix_tokens": 16,
+      "target_prefix_tokens": 8194
+    },
+    "dev-202610030-0004-t128-extrapolation-t8192-q1": {
+      "source_tokens": 8219,
+      "suffix_tokens": 16,
+      "target_prefix_tokens": 8194
+    },
+    "dev-202610030-0004-t128-extrapolation-t8192-q2": {
+      "source_tokens": 8219,
+      "suffix_tokens": 15,
+      "target_prefix_tokens": 8194
+    },
+    "dev-202610030-0004-t128-extrapolation-t8192-q3": {
+      "source_tokens": 8219,
+      "suffix_tokens": 16,
+      "target_prefix_tokens": 8194
+    },
+    "dev-202610030-0004-t128-extrapolation-t8192-q4": {
+      "source_tokens": 8219,
+      "suffix_tokens": 15,
+      "target_prefix_tokens": 8194
+    },
+    "dev-202610030-0004-t128-extrapolation-t8192-q5": {
+      "source_tokens": 8219,
+      "suffix_tokens": 16,
+      "target_prefix_tokens": 8194
+    },
+    "dev-202610030-0004-t128-extrapolation-t8192-q6": {
+      "source_tokens": 8219,
+      "suffix_tokens": 16,
+      "target_prefix_tokens": 8194
+    },
+    "dev-202610030-0004-t128-extrapolation-t8192-q7": {
+      "source_tokens": 8219,
+      "suffix_tokens": 15,
+      "target_prefix_tokens": 8194
+    },
+    "dev-202610030-0005-t128-extrapolation-t1024-q0": {
+      "source_tokens": 1055,
+      "suffix_tokens": 15,
+      "target_prefix_tokens": 1031
+    },
+    "dev-202610030-0005-t128-extrapolation-t1024-q1": {
+      "source_tokens": 1055,
+      "suffix_tokens": 16,
+      "target_prefix_tokens": 1031
+    },
+    "dev-202610030-0005-t128-extrapolation-t1024-q2": {
+      "source_tokens": 1055,
+      "suffix_tokens": 15,
+      "target_prefix_tokens": 1031
+    },
+    "dev-202610030-0005-t128-extrapolation-t1024-q3": {
+      "source_tokens": 1055,
+      "suffix_tokens": 15,
+      "target_prefix_tokens": 1031
+    },
+    "dev-202610030-0005-t128-extrapolation-t1024-q4": {
+      "source_tokens": 1055,
+      "suffix_tokens": 15,
+      "target_prefix_tokens": 1031
+    },
+    "dev-202610030-0005-t128-extrapolation-t1024-q5": {
+      "source_tokens": 1055,
+      "suffix_tokens": 16,
+      "target_prefix_tokens": 1031
+    },
+    "dev-202610030-0005-t128-extrapolation-t1024-q6": {
+      "source_tokens": 1055,
+      "suffix_tokens": 15,
+      "target_prefix_tokens": 1031
+    },
+    "dev-202610030-0005-t128-extrapolation-t1024-q7": {
+      "source_tokens": 1055,
+      "suffix_tokens": 15,
+      "target_prefix_tokens": 1031
+    },
+    "dev-202610030-0005-t128-extrapolation-t8192-q0": {
+      "source_tokens": 8223,
+      "suffix_tokens": 15,
+      "target_prefix_tokens": 8199
+    },
+    "dev-202610030-0005-t128-extrapolation-t8192-q1": {
+      "source_tokens": 8223,
+      "suffix_tokens": 16,
+      "target_prefix_tokens": 8199
+    },
+    "dev-202610030-0005-t128-extrapolation-t8192-q2": {
+      "source_tokens": 8223,
+      "suffix_tokens": 15,
+      "target_prefix_tokens": 8199
+    },
+    "dev-202610030-0005-t128-extrapolation-t8192-q3": {
+      "source_tokens": 8223,
+      "suffix_tokens": 15,
+      "target_prefix_tokens": 8199
+    },
+    "dev-202610030-0005-t128-extrapolation-t8192-q4": {
+      "source_tokens": 8223,
+      "suffix_tokens": 15,
+      "target_prefix_tokens": 8199
+    },
+    "dev-202610030-0005-t128-extrapolation-t8192-q5": {
+      "source_tokens": 8223,
+      "suffix_tokens": 16,
+      "target_prefix_tokens": 8199
+    },
+    "dev-202610030-0005-t128-extrapolation-t8192-q6": {
+      "source_tokens": 8223,
+      "suffix_tokens": 15,
+      "target_prefix_tokens": 8199
+    },
+    "dev-202610030-0005-t128-extrapolation-t8192-q7": {
+      "source_tokens": 8223,
+      "suffix_tokens": 15,
+      "target_prefix_tokens": 8199
+    },
+    "dev-202610030-0006-t128-extrapolation-t1024-q0": {
+      "source_tokens": 1055,
+      "suffix_tokens": 16,
+      "target_prefix_tokens": 1031
+    },
+    "dev-202610030-0006-t128-extrapolation-t1024-q1": {
+      "source_tokens": 1055,
+      "suffix_tokens": 15,
+      "target_prefix_tokens": 1031
+    },
+    "dev-202610030-0006-t128-extrapolation-t1024-q2": {
+      "source_tokens": 1055,
+      "suffix_tokens": 15,
+      "target_prefix_tokens": 1031
+    },
+    "dev-202610030-0006-t128-extrapolation-t1024-q3": {
+      "source_tokens": 1055,
+      "suffix_tokens": 15,
+      "target_prefix_tokens": 1031
+    },
+    "dev-202610030-0006-t128-extrapolation-t1024-q4": {
+      "source_tokens": 1055,
+      "suffix_tokens": 15,
+      "target_prefix_tokens": 1031
+    },
+    "dev-202610030-0006-t128-extrapolation-t1024-q5": {
+      "source_tokens": 1055,
+      "suffix_tokens": 16,
+      "target_prefix_tokens": 1031
+    },
+    "dev-202610030-0006-t128-extrapolation-t1024-q6": {
+      "source_tokens": 1055,
+      "suffix_tokens": 15,
+      "target_prefix_tokens": 1031
+    },
+    "dev-202610030-0006-t128-extrapolation-t1024-q7": {
+      "source_tokens": 1055,
+      "suffix_tokens": 15,
+      "target_prefix_tokens": 1031
+    },
+    "dev-202610030-0006-t128-extrapolation-t8192-q0": {
+      "source_tokens": 8223,
+      "suffix_tokens": 16,
+      "target_prefix_tokens": 8199
+    },
+    "dev-202610030-0006-t128-extrapolation-t8192-q1": {
+      "source_tokens": 8223,
+      "suffix_tokens": 15,
+      "target_prefix_tokens": 8199
+    },
+    "dev-202610030-0006-t128-extrapolation-t8192-q2": {
+      "source_tokens": 8223,
+      "suffix_tokens": 15,
+      "target_prefix_tokens": 8199
+    },
+    "dev-202610030-0006-t128-extrapolation-t8192-q3": {
+      "source_tokens": 8223,
+      "suffix_tokens": 15,
+      "target_prefix_tokens": 8199
+    },
+    "dev-202610030-0006-t128-extrapolation-t8192-q4": {
+      "source_tokens": 8223,
+      "suffix_tokens": 15,
+      "target_prefix_tokens": 8199
+    },
+    "dev-202610030-0006-t128-extrapolation-t8192-q5": {
+      "source_tokens": 8223,
+      "suffix_tokens": 16,
+      "target_prefix_tokens": 8199
+    },
+    "dev-202610030-0006-t128-extrapolation-t8192-q6": {
+      "source_tokens": 8223,
+      "suffix_tokens": 15,
+      "target_prefix_tokens": 8199
+    },
+    "dev-202610030-0006-t128-extrapolation-t8192-q7": {
+      "source_tokens": 8223,
+      "suffix_tokens": 15,
+      "target_prefix_tokens": 8199
+    },
+    "dev-202610030-0007-t128-extrapolation-t1024-q0": {
+      "source_tokens": 1049,
+      "suffix_tokens": 16,
+      "target_prefix_tokens": 1024
+    },
+    "dev-202610030-0007-t128-extrapolation-t1024-q1": {
+      "source_tokens": 1049,
+      "suffix_tokens": 16,
+      "target_prefix_tokens": 1024
+    },
+    "dev-202610030-0007-t128-extrapolation-t1024-q2": {
+      "source_tokens": 1049,
+      "suffix_tokens": 15,
+      "target_prefix_tokens": 1024
+    },
+    "dev-202610030-0007-t128-extrapolation-t1024-q3": {
+      "source_tokens": 1049,
+      "suffix_tokens": 15,
+      "target_prefix_tokens": 1024
+    },
+    "dev-202610030-0007-t128-extrapolation-t1024-q4": {
+      "source_tokens": 1049,
+      "suffix_tokens": 15,
+      "target_prefix_tokens": 1024
+    },
+    "dev-202610030-0007-t128-extrapolation-t1024-q5": {
+      "source_tokens": 1049,
+      "suffix_tokens": 16,
+      "target_prefix_tokens": 1024
+    },
+    "dev-202610030-0007-t128-extrapolation-t1024-q6": {
+      "source_tokens": 1049,
+      "suffix_tokens": 15,
+      "target_prefix_tokens": 1024
+    },
+    "dev-202610030-0007-t128-extrapolation-t1024-q7": {
+      "source_tokens": 1049,
+      "suffix_tokens": 15,
+      "target_prefix_tokens": 1024
+    },
+    "dev-202610030-0007-t128-extrapolation-t8192-q0": {
+      "source_tokens": 8217,
+      "suffix_tokens": 16,
+      "target_prefix_tokens": 8192
+    },
+    "dev-202610030-0007-t128-extrapolation-t8192-q1": {
+      "source_tokens": 8217,
+      "suffix_tokens": 16,
+      "target_prefix_tokens": 8192
+    },
+    "dev-202610030-0007-t128-extrapolation-t8192-q2": {
+      "source_tokens": 8217,
+      "suffix_tokens": 15,
+      "target_prefix_tokens": 8192
+    },
+    "dev-202610030-0007-t128-extrapolation-t8192-q3": {
+      "source_tokens": 8217,
+      "suffix_tokens": 15,
+      "target_prefix_tokens": 8192
+    },
+    "dev-202610030-0007-t128-extrapolation-t8192-q4": {
+      "source_tokens": 8217,
+      "suffix_tokens": 15,
+      "target_prefix_tokens": 8192
+    },
+    "dev-202610030-0007-t128-extrapolation-t8192-q5": {
+      "source_tokens": 8217,
+      "suffix_tokens": 16,
+      "target_prefix_tokens": 8192
+    },
+    "dev-202610030-0007-t128-extrapolation-t8192-q6": {
+      "source_tokens": 8217,
+      "suffix_tokens": 15,
+      "target_prefix_tokens": 8192
+    },
+    "dev-202610030-0007-t128-extrapolation-t8192-q7": {
+      "source_tokens": 8217,
+      "suffix_tokens": 15,
+      "target_prefix_tokens": 8192
+    }
+  },
+  "cases": 128,
+  "correctness_recomputed_from_decoded_ids": true,
+  "cuda_initialized": false,
+  "decoded_answers_equal_recorded": true,
+  "final_data_read": false,
+  "generated_ids_exclude_eos": true,
+  "limitation": "The generator records the EOS stop flag but omits the terminal EOS ID; termination is checked by the separate raw-row cache/forward geometry audit and reviewed producer code.",
+  "models_or_checkpoints_loaded": false,
+  "rows": 1280,
+  "schema_version": "scale72-precision-token-audit/v1",
+  "script_sha256": "63f8e05d1deadf72f67353c68bb1a1964d3108d9d99ca842df536445ffe3b987",
+  "target_eos_ids": [
+    151645,
+    151643
+  ],
+  "tokenizer_file_sha256": {
+    "source": {
+      "config.json": "29e4c210b0d6ac178b16b2a255a568bdb23b581e50ca1ef6a6d071dd85704e6e",
+      "generation_config.json": "189fb0c0d7fd8a527db217c0a60a0e013f0394cd8800f9697a666a9e75e5f7fd",
+      "special_tokens_map.json": "6f38c73729248f6c127296386e3cdde96e254636cc58b4169d3fd32328d9a8ec",
+      "tokenizer.json": "79e3e522635f3171300913bb421464a87de6222182a0570b9b2ccba2a964b2b4",
+      "tokenizer_config.json": "24e8a6dc2547164b7002e3125f10b415105644fcf02bf9ad8b674c87b1eaaed6"
+    },
+    "target": {
+      "config.json": "14ca217334fe0fd10148413592d68c99eeb33431ed89c1afa130fee560be2a29",
+      "generation_config.json": "ea35dfb6fc5051b01114f9b995820d55dab01ed33ee490f6378b442af82c09f9",
+      "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+      "tokenizer_config.json": "5b5d4f65d0acd3b2d56a35b56d374a36cbc1c8fa5cf3b3febbbfabf22f359583"
+    }
+  },
+  "valid": true
+}

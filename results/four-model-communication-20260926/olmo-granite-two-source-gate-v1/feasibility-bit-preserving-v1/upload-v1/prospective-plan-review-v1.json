@@ -1,0 +1,31 @@
+{
+  "approved": true,
+  "plan": {
+    "bytes": 16546,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/PLAN.md",
+    "sha256": "658ac801300392103fcc6450eb878397c0bf692919ff73f557957867e8613368"
+  },
+  "promotion_allowed": false,
+  "prospective_inputs": {
+    "bytes": 33080,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/prospective-inputs-v1.json",
+    "sha256": "04903ac0fecb4d0c79d4310a8768465e662bdf6784c52e596f2e2c1b1162b8c1"
+  },
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reviewer": "local_probe_review",
+  "route_qualified": false,
+  "schema": "olmo-granite-two-source-gate-plan-review/v1",
+  "scope": "Prospective plan only; reviewed metadata-only fresh DEV64 preparation precedes separately reviewed and accepted feasibility; full training remains contingent on accepted feasibility.",
+  "validation": {
+    "accepted_evidence_bindings": 51,
+    "four_disposable_real_adamw_steps": true,
+    "fresh_dev_before_feasibility": true,
+    "probe_weights_persisted_or_reused": false,
+    "real_target_geometry_before_torch": true,
+    "secondary_map_recomputed": true,
+    "source_and_target_extremes_replayed": true
+  },
+  "verdict": "APPROVE_FIXED_TWO_SOURCE_GATE_PLAN",
+  "winner_selected": false
+}

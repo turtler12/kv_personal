@@ -1,0 +1,15 @@
+{
+  "cpu_only": true,
+  "cuda_visible_devices": "",
+  "diagnostic_done_sha256": "94ff0507bdc0fdd35e92001dd54259f669208b7d48180031c43d68b450eb2a91",
+  "pid": 2592686,
+  "source_manifest": {
+    "files": {
+      "audit_neighbor_kv_hybrids_decode_v1.py": "6d29568d786032fd2d3c7e1daa6c757c23b4b558777bf1f240a4b93bd5f80de4",
+      "runner.py": "a2852784f4190cbb0594e73c15a159255ebbd6ad2e708310073016737891e370"
+    },
+    "version": "kv-hybrid-cpu-audit-src-v1"
+  },
+  "source_manifest_sha256": "bdbf7240a60fa1d4e0d67a8243e4f1ec3318c39099de42b83f0360344f7d1fd7",
+  "time": 1791218849.115616
+}

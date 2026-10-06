@@ -1,0 +1,1026 @@
+[
+  {
+    "assigned_length": 4096,
+    "base_id_sha256": "a5be95e20aede991fc850c03d56ae5aa1b42ab693e6797c848c660db8c20a777",
+    "contexts": 4,
+    "questions": 32,
+    "step": 1,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 2048,
+    "base_id_sha256": "6f654d56b5d37f765e2087fd3db0513f4c01caadc1d7bb0f3d507461d9f05cd1",
+    "contexts": 4,
+    "questions": 32,
+    "step": 2,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 8192,
+    "base_id_sha256": "9366f2426dcbbba92b1e4c74e3bdfbff9d06da2a2c1fa102b94c36a574ee575d",
+    "contexts": 4,
+    "questions": 32,
+    "step": 3,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 2048,
+    "base_id_sha256": "e57db34799c115b37a17275ac1952e4db897507a44fbc3ecb728764aea274160",
+    "contexts": 4,
+    "questions": 32,
+    "step": 4,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 2048,
+    "base_id_sha256": "2ec99107e84ad0e0fc918179ca3351326208a73418b33e296a55081e3ad5bd30",
+    "contexts": 4,
+    "questions": 32,
+    "step": 5,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 1024,
+    "base_id_sha256": "5097fef61c9403ab4f47193e1cab249bf145fa8193530c6935bb8347ad127bcb",
+    "contexts": 4,
+    "questions": 32,
+    "step": 6,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 8192,
+    "base_id_sha256": "9705bbe7cc7229c804d2b19d36a7418ec3d1b7b007717f730669e5c2c44ab1be",
+    "contexts": 4,
+    "questions": 32,
+    "step": 7,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 1024,
+    "base_id_sha256": "ca15bc663a476e8e099d1e3d66a80551e65ac6b2d357a1debcfcf6b7b2f83e88",
+    "contexts": 4,
+    "questions": 32,
+    "step": 8,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 4096,
+    "base_id_sha256": "3fea0dd6b31ac29b8069d2932d11839d92a3a1ed5facff156de104887672c3d7",
+    "contexts": 4,
+    "questions": 32,
+    "step": 9,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 2048,
+    "base_id_sha256": "19ce9be70b4811af3721c38985d09a51705ba6fc0bad563115ceaf58c4005056",
+    "contexts": 4,
+    "questions": 32,
+    "step": 10,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 8192,
+    "base_id_sha256": "7f5613300bfa07b15b5170b6f44a886945e0d64ca3fc83c4f49f885bb3de5e8f",
+    "contexts": 4,
+    "questions": 32,
+    "step": 11,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 4096,
+    "base_id_sha256": "47bf9fdbf64273ecbe7faf1c6ca9fa48c37b4eaf32a103ce6c12d142183b8403",
+    "contexts": 4,
+    "questions": 32,
+    "step": 12,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 1024,
+    "base_id_sha256": "5a56f8dbc2a588d992385ba1378d6ff11a61925404b9cfdc49fccce6c166cf4b",
+    "contexts": 4,
+    "questions": 32,
+    "step": 13,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 4096,
+    "base_id_sha256": "be39c1654110278083e78bb6dcc898a5556f735e1e0459f510536ea6233158c7",
+    "contexts": 4,
+    "questions": 32,
+    "step": 14,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 1024,
+    "base_id_sha256": "ce7d0c9ee8a665d1191a284a1510c5981d8bfcd8050b2e4cb96708378a29a837",
+    "contexts": 4,
+    "questions": 32,
+    "step": 15,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 1024,
+    "base_id_sha256": "8216be3b958965c40a6871e83c03c1d4f488f6f3e6fa31c3a110e9470e6cc90e",
+    "contexts": 4,
+    "questions": 32,
+    "step": 16,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 2048,
+    "base_id_sha256": "8c6938e2123eafddd3a21ab765e2ed2436f0a848710126ad02c738200b9db961",
+    "contexts": 4,
+    "questions": 32,
+    "step": 17,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 8192,
+    "base_id_sha256": "de4be65eed5f2da231df34c9a87a8f6b49989c73aa2f5ca15e07b35926c33cd2",
+    "contexts": 4,
+    "questions": 32,
+    "step": 18,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 2048,
+    "base_id_sha256": "aee643c144512c4f916fa6650be640c1732e6bbc76eafe9059c9d757b1bf1052",
+    "contexts": 4,
+    "questions": 32,
+    "step": 19,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 8192,
+    "base_id_sha256": "d1acde0c6b3dae815831c59e237050ccb95e1defb365341f8967d531dfb54721",
+    "contexts": 4,
+    "questions": 32,
+    "step": 20,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 4096,
+    "base_id_sha256": "0303df6a4dde965564d248a5e1966aa55472ae33fdebef40b66b56c278077b13",
+    "contexts": 4,
+    "questions": 32,
+    "step": 21,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 4096,
+    "base_id_sha256": "c9b4269bb5335862d19d6196878eb8e7041cbb3d7ee2b5308b4c0cc4768131de",
+    "contexts": 4,
+    "questions": 32,
+    "step": 22,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 4096,
+    "base_id_sha256": "3e9aa7bec511ff75afe3a9961f5dcad31f32fea689589b5d4cf698839b5b0e05",
+    "contexts": 4,
+    "questions": 32,
+    "step": 23,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 1024,
+    "base_id_sha256": "0e8793059c73afe6b23bd44a3e52e0cb22ff5a2780d45580ce4815fecf534733",
+    "contexts": 4,
+    "questions": 32,
+    "step": 24,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 2048,
+    "base_id_sha256": "19bb4d9bdcb1f22f7d7bb4c1dd07fb0f059fce13dab9438e5b4ce0ba5749f6e0",
+    "contexts": 4,
+    "questions": 32,
+    "step": 25,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 4096,
+    "base_id_sha256": "c0cfb673141e22997e2169131786853b0a97659c0b9be589b7d6a9dbaec555d6",
+    "contexts": 4,
+    "questions": 32,
+    "step": 26,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 1024,
+    "base_id_sha256": "18d45b155b86448084b7bb045ec99904e5a061d2e103b8c9f87887566afe683d",
+    "contexts": 4,
+    "questions": 32,
+    "step": 27,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 1024,
+    "base_id_sha256": "2b144025863af049bfa6fb78343b38a43c21ae309ad862666ffd8aac56c3d306",
+    "contexts": 4,
+    "questions": 32,
+    "step": 28,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 8192,
+    "base_id_sha256": "ae2f7f4898c7ae7361ce37d51fcf0e9378c033fb635ef2aaff13548bc129993c",
+    "contexts": 4,
+    "questions": 32,
+    "step": 29,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 2048,
+    "base_id_sha256": "a1d7f36daa67ac83140a5e9cef8f8ad878336ea5fa36211825ed59d95ccad81c",
+    "contexts": 4,
+    "questions": 32,
+    "step": 30,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 4096,
+    "base_id_sha256": "1e8d0aa47781c2d99984dc993f38fb1df6fd24cebf2aedd6fa2ba65e28054bc8",
+    "contexts": 4,
+    "questions": 32,
+    "step": 31,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 4096,
+    "base_id_sha256": "a4735b4f940d3703820969ec78c0ea96ff3b45b73850975b544511e81f9fc3a5",
+    "contexts": 4,
+    "questions": 32,
+    "step": 32,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 4096,
+    "base_id_sha256": "295fb338aceef174084fdd8d51c1ceef9e5de4272f313ee7088d6447567c23e9",
+    "contexts": 4,
+    "questions": 32,
+    "step": 33,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 2048,
+    "base_id_sha256": "bac381759fb1a06bd8269e52dc14d1cc23a2acc2aa2a61f66d9862849e52f18f",
+    "contexts": 4,
+    "questions": 32,
+    "step": 34,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 2048,
+    "base_id_sha256": "fa836f45e29b6dce38657f2c852d4c753e0d231476286dddf4b5fafbebc29938",
+    "contexts": 4,
+    "questions": 32,
+    "step": 35,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 8192,
+    "base_id_sha256": "a55983c2e74a116bfbec3853433bec79d0f1d6217670a0107b1d1aee485af781",
+    "contexts": 4,
+    "questions": 32,
+    "step": 36,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 2048,
+    "base_id_sha256": "6f97704bed2997dc94cf14f48befbf89b9a073395a92db80194a5b3be2a70b72",
+    "contexts": 4,
+    "questions": 32,
+    "step": 37,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 2048,
+    "base_id_sha256": "2eb2aa2894db08300d34482e7e73c5f98a26cf27c91af396d8b4d6d4b0b2883c",
+    "contexts": 4,
+    "questions": 32,
+    "step": 38,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 8192,
+    "base_id_sha256": "3ec479dd76971b417efbc7dc8daf26eb42873b15db64982cd36ef699938cd22f",
+    "contexts": 4,
+    "questions": 32,
+    "step": 39,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 2048,
+    "base_id_sha256": "6f8f091ee76b327678222db2d784a2222e18ea6c427ae4c2c4e39cc6fa1319bd",
+    "contexts": 4,
+    "questions": 32,
+    "step": 40,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 2048,
+    "base_id_sha256": "3ff96a23bbffe9b5814f9372d4b0260eae38ff05a3715397d023a0fc897abe44",
+    "contexts": 4,
+    "questions": 32,
+    "step": 41,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 4096,
+    "base_id_sha256": "59118c3c5f47f33c0f74a00b3cbc76b66e4405351c113db9851a62f360288275",
+    "contexts": 4,
+    "questions": 32,
+    "step": 42,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 4096,
+    "base_id_sha256": "757bb5e8c2b304a2de5ef437eb132958dbfbb536b10c50f673d0768fed073e5c",
+    "contexts": 4,
+    "questions": 32,
+    "step": 43,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 8192,
+    "base_id_sha256": "1b4b5271e6dc74f8562b8205f3eb65cd190f6262dfdb801d583d8811097f981d",
+    "contexts": 4,
+    "questions": 32,
+    "step": 44,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 2048,
+    "base_id_sha256": "a69bd620d14c1ce6dac53cd7f5daf9a96ad67af360f0f9dda83858aa72b4a023",
+    "contexts": 4,
+    "questions": 32,
+    "step": 45,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 8192,
+    "base_id_sha256": "ef7d359d8d169ad226b88def5bd86d920ac9990843f12a305e2c854a71485449",
+    "contexts": 4,
+    "questions": 32,
+    "step": 46,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 1024,
+    "base_id_sha256": "d211de179acee2973a8ab413497d165eb531827a1fcb9a05315d262c292cbd48",
+    "contexts": 4,
+    "questions": 32,
+    "step": 47,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 1024,
+    "base_id_sha256": "38e88c5d4ca279e28b879cbe623f0d2a9019793b368ed7eb0f80cb14b7a3f95a",
+    "contexts": 4,
+    "questions": 32,
+    "step": 48,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 4096,
+    "base_id_sha256": "d8ac28dc33503030e2a34991ad9f2f686d6462e763b32da27ca776d6ba0eea0c",
+    "contexts": 4,
+    "questions": 32,
+    "step": 49,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 4096,
+    "base_id_sha256": "1c3fdce1c9e0bb4dc88ccd4f2f850f172edbd70ddabba5c2d1b84e3803fb4bc8",
+    "contexts": 4,
+    "questions": 32,
+    "step": 50,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 2048,
+    "base_id_sha256": "fafed19c82db8ff5470e8eeb023b6e7728f3d24799fa614975ddb22623e8cb7e",
+    "contexts": 4,
+    "questions": 32,
+    "step": 51,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 4096,
+    "base_id_sha256": "068b76d49622e897dc716e1bce59272fa53d1439f2329b1f1419341b4811c64e",
+    "contexts": 4,
+    "questions": 32,
+    "step": 52,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 8192,
+    "base_id_sha256": "fc8a5c0844b852e787ae292412df4bae8faeba1aae8feace1e9f2116cc180b65",
+    "contexts": 4,
+    "questions": 32,
+    "step": 53,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 1024,
+    "base_id_sha256": "eb00069ced1d025d74fdddc13d5e682767bb7a8e80e1cfd808c07fafd7017f4b",
+    "contexts": 4,
+    "questions": 32,
+    "step": 54,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 8192,
+    "base_id_sha256": "3fcfd445b4d9ebebdfc10832a5872a6c289dfcbb838fd8167cfe8ff5290d0503",
+    "contexts": 4,
+    "questions": 32,
+    "step": 55,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 2048,
+    "base_id_sha256": "ddb73098e119e37e79d444e812af8db58f61053b6fe758058160296b7964a982",
+    "contexts": 4,
+    "questions": 32,
+    "step": 56,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 8192,
+    "base_id_sha256": "747127e71a40639838c10f4f25b7ec6176193ed46d705be6f3f4b714590cdd01",
+    "contexts": 4,
+    "questions": 32,
+    "step": 57,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 8192,
+    "base_id_sha256": "2d5a66f79b385d6145d4ea30cae2332bf783a8ef86ba04d8ffa3bff6be5f15f8",
+    "contexts": 4,
+    "questions": 32,
+    "step": 58,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 4096,
+    "base_id_sha256": "a5f7dfcce02ed77840cc73183f65842fda4456453d7912f773da50b2e1f2eb74",
+    "contexts": 4,
+    "questions": 32,
+    "step": 59,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 1024,
+    "base_id_sha256": "7a3e8b33d2a2ec67212b6441def1d42c72ef414c83938d92ee15c22aebaa7f8b",
+    "contexts": 4,
+    "questions": 32,
+    "step": 60,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 4096,
+    "base_id_sha256": "f6829013c6fb3581b81fe052d8f00e19e87417605249382514af8481eeef4dde",
+    "contexts": 4,
+    "questions": 32,
+    "step": 61,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 1024,
+    "base_id_sha256": "f3074d8a84d8f16ecf487b23842cfc615689c5874aff5e7b916e002ca09dbb14",
+    "contexts": 4,
+    "questions": 32,
+    "step": 62,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 1024,
+    "base_id_sha256": "856111be3a6e8555864a9710581dc4fa02a340be1c1f6bf2bc97fad9a40876d1",
+    "contexts": 4,
+    "questions": 32,
+    "step": 63,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 1024,
+    "base_id_sha256": "d4e08b2a5a5c573ff5b92ec31ac21e80cf15e977d82c0e332a6bcb51be1b0979",
+    "contexts": 4,
+    "questions": 32,
+    "step": 64,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 4096,
+    "base_id_sha256": "31bbfe86c89f88822a295764f918693e81099fbe97341d96aa00fdffe3533288",
+    "contexts": 4,
+    "questions": 32,
+    "step": 65,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 4096,
+    "base_id_sha256": "d970be9a1b77180182f351c9e5296d56977ef0b0c697ff22dada9492646afad6",
+    "contexts": 4,
+    "questions": 32,
+    "step": 66,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 2048,
+    "base_id_sha256": "65bcf2db21ef1de515dcb4a758009558937cd381e83b268dae95f7022739fd4f",
+    "contexts": 4,
+    "questions": 32,
+    "step": 67,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 8192,
+    "base_id_sha256": "4d72688a84ebcfffb3a3172ff69221f1cff9cc9592aa1916c8ecb4bf2e461e57",
+    "contexts": 4,
+    "questions": 32,
+    "step": 68,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 8192,
+    "base_id_sha256": "f2c49b6841545435c5b94ac5e88e5a23dc6d52d2e8c9c3b99ad850f32af58244",
+    "contexts": 4,
+    "questions": 32,
+    "step": 69,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 8192,
+    "base_id_sha256": "89e9eddfafeee015ea206b154b36be6bf17f364259f4f67e64656b0df365400b",
+    "contexts": 4,
+    "questions": 32,
+    "step": 70,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 8192,
+    "base_id_sha256": "76fb6613275e7d600e57f6a9eb9393353e43e2678980b0e5efe56e074a702d2b",
+    "contexts": 4,
+    "questions": 32,
+    "step": 71,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 1024,
+    "base_id_sha256": "173ca2bcaccfcf74c944dca03878652ba8f70bd8be1b518017e952bfb1d931a9",
+    "contexts": 4,
+    "questions": 32,
+    "step": 72,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 8192,
+    "base_id_sha256": "14199d26c3b5d6666574381a39e22f0aa9b8b69ee89f7927e6bab6015639f04f",
+    "contexts": 4,
+    "questions": 32,
+    "step": 73,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 4096,
+    "base_id_sha256": "a76909d6acb677df8466cb25d063ace85072ca1dc8a3ff1dbca07ab7aae52c9c",
+    "contexts": 4,
+    "questions": 32,
+    "step": 74,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 2048,
+    "base_id_sha256": "d0aeedcac929b743d7cee88b6451470a0c93c550da05cfd1c9c307d5bb7d2b9d",
+    "contexts": 4,
+    "questions": 32,
+    "step": 75,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 4096,
+    "base_id_sha256": "5fa06288a6f9bfc6f0740db84fe7de47052811c6745f65a6b45239fc4f4ba384",
+    "contexts": 4,
+    "questions": 32,
+    "step": 76,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 2048,
+    "base_id_sha256": "b2af657677c820bf42d95d10ef007c728cf3347d6906b411ccf542347935a9b7",
+    "contexts": 4,
+    "questions": 32,
+    "step": 77,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 1024,
+    "base_id_sha256": "5afae7562c77f2b86fb27a1086897c8e9266e8bd8e8670c94c454e0ac1f3fdda",
+    "contexts": 4,
+    "questions": 32,
+    "step": 78,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 1024,
+    "base_id_sha256": "11691598affb5cee86957e8777ce2a8a4ded0e2b3d43068e2d78f56c79517c8e",
+    "contexts": 4,
+    "questions": 32,
+    "step": 79,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 8192,
+    "base_id_sha256": "ac628d0c38112aa2b5ad25432c69ff20c7ecc9a1c19c7b32dddd8685888bb85d",
+    "contexts": 4,
+    "questions": 32,
+    "step": 80,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 8192,
+    "base_id_sha256": "b833a50f35d403983c326b5791ef192354dade0ba3386b58db79919b466b0c66",
+    "contexts": 4,
+    "questions": 32,
+    "step": 81,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 2048,
+    "base_id_sha256": "981a82fddc1bb2c8ef3ad8ecfdc2d5cc35ed1daf5058b5445872bdf7b00cbdf6",
+    "contexts": 4,
+    "questions": 32,
+    "step": 82,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 8192,
+    "base_id_sha256": "3d2bf79a5448f70d790faf8b53f15703d0a9e68a1dec2ec0b0f0cba6a684b531",
+    "contexts": 4,
+    "questions": 32,
+    "step": 83,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 1024,
+    "base_id_sha256": "68b805ec855a4158a549730a19eb222a9b3d6c21a08080c232bd92e7396bd34c",
+    "contexts": 4,
+    "questions": 32,
+    "step": 84,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 2048,
+    "base_id_sha256": "bfc2de0dd3887e150cdecd320f6e5e992e864ba77f745d9e481ec65ab2629942",
+    "contexts": 4,
+    "questions": 32,
+    "step": 85,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 2048,
+    "base_id_sha256": "77919c17e6e5952421a33245e7e935940ac284116c13773ba711c32a4373c882",
+    "contexts": 4,
+    "questions": 32,
+    "step": 86,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 8192,
+    "base_id_sha256": "f8563c0e026c86b7d6c9201bb8c6c93627b271bc4ccf31416147b98cf115e026",
+    "contexts": 4,
+    "questions": 32,
+    "step": 87,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 8192,
+    "base_id_sha256": "68fd570f9d6ea47b708b9dd607426663bd8997bb1c6410a549d05099b880c915",
+    "contexts": 4,
+    "questions": 32,
+    "step": 88,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 1024,
+    "base_id_sha256": "0aee49069e0a53ab9a90d9861f74d3cd93c2189890c984bbede1f88afa36fd01",
+    "contexts": 4,
+    "questions": 32,
+    "step": 89,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 2048,
+    "base_id_sha256": "1a819d2d214a0fc416bb36c29d022fec2bb5e8b1d9d18e2b5b2dd54d9b0334fe",
+    "contexts": 4,
+    "questions": 32,
+    "step": 90,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 4096,
+    "base_id_sha256": "fed0ff612f8291cf94f020299dd6f0e7f631011bc3e1510bb0e4f9ef8197cf08",
+    "contexts": 4,
+    "questions": 32,
+    "step": 91,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 1024,
+    "base_id_sha256": "189cc1cc10b9ab8f129570e7f6890aca2bd47079de0492f36ed9ec563755e2dd",
+    "contexts": 4,
+    "questions": 32,
+    "step": 92,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 1024,
+    "base_id_sha256": "e43ff91dab5175dbf7731f60d1a5a3bed5c8c07a962f09e0c66a075f339a4394",
+    "contexts": 4,
+    "questions": 32,
+    "step": 93,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 8192,
+    "base_id_sha256": "d6302d55ad57dacd3ab7b44547ceeea9306c4151dcbba56ffbcfb895dd6bfea0",
+    "contexts": 4,
+    "questions": 32,
+    "step": 94,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 2048,
+    "base_id_sha256": "3cd7401b5e8d4205f53381a55104e84bf3610f3d9fa5d3c69cd797b561aa468c",
+    "contexts": 4,
+    "questions": 32,
+    "step": 95,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 8192,
+    "base_id_sha256": "dc67923ae2659787409a6df3276ffc7182bedd3a2a5a88008172c8a5dcb36208",
+    "contexts": 4,
+    "questions": 32,
+    "step": 96,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 2048,
+    "base_id_sha256": "2265c89edca88904ecf5eb23fcc11ca642b2f05c9f0545a1e026b24e692966d2",
+    "contexts": 4,
+    "questions": 32,
+    "step": 97,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 2048,
+    "base_id_sha256": "7c9af4cf43124d1e1db2bc7a9b59965f9be16b7b42eafa95abde99b8044d2318",
+    "contexts": 4,
+    "questions": 32,
+    "step": 98,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 8192,
+    "base_id_sha256": "f6da00b9f47f2f9ad7fb7c3f986481eb85eb33b3f2a46230fb23563fc0c47555",
+    "contexts": 4,
+    "questions": 32,
+    "step": 99,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 8192,
+    "base_id_sha256": "fe1abe9235a226dd553ee6a187314af5af7cc663c65cea0c97518d92b4e4e3a7",
+    "contexts": 4,
+    "questions": 32,
+    "step": 100,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 1024,
+    "base_id_sha256": "033cf2dd25b954e81949063160998644576711538676a5fa754f928170a15ffd",
+    "contexts": 4,
+    "questions": 32,
+    "step": 101,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 1024,
+    "base_id_sha256": "6834c2a1d8fa2d19b46228cdb0781c06d2ac682ca6d81434eded159901e07809",
+    "contexts": 4,
+    "questions": 32,
+    "step": 102,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 1024,
+    "base_id_sha256": "d269c78231136647d1279e35c174be0ac162907366f9d3fa49cee5a096975487",
+    "contexts": 4,
+    "questions": 32,
+    "step": 103,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 4096,
+    "base_id_sha256": "1a776310f47358cd57a9f722c5275a91cf5ca0c74a05d600ddf5a0550be3c638",
+    "contexts": 4,
+    "questions": 32,
+    "step": 104,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 1024,
+    "base_id_sha256": "bf7f5200d2c8b40df0b5a97e2ead44bc9833ccfe293bea97b648a85b8131e34e",
+    "contexts": 4,
+    "questions": 32,
+    "step": 105,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 2048,
+    "base_id_sha256": "c2de5a8c0ee8ee2772d47bf1c94b6b82f5f7897daf53d6214f11274d88ccc98e",
+    "contexts": 4,
+    "questions": 32,
+    "step": 106,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 4096,
+    "base_id_sha256": "a0b62ebb7da333b0cee6dfa05d1c4f92b3dc14d53185c915480fee8caa221b66",
+    "contexts": 4,
+    "questions": 32,
+    "step": 107,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 8192,
+    "base_id_sha256": "af070c2a19e941e6a5f51b583d433d99bf0e4e3e6f6116dc2ff91a7096235200",
+    "contexts": 4,
+    "questions": 32,
+    "step": 108,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 2048,
+    "base_id_sha256": "265d38d7d7f767eeeb835250e92ed8b6c797b899254467c821c56667801c2fb3",
+    "contexts": 4,
+    "questions": 32,
+    "step": 109,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 4096,
+    "base_id_sha256": "ad14c93a62db23b94b4900927a3b6e7439c63b452eb6fe09e0ee8aba54b3471e",
+    "contexts": 4,
+    "questions": 32,
+    "step": 110,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 1024,
+    "base_id_sha256": "4a5fa1ee302f2361ec41e24ff2fab25b56d8af09e119604cc8096bbe17ed2a5c",
+    "contexts": 4,
+    "questions": 32,
+    "step": 111,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 1024,
+    "base_id_sha256": "9a5ac6515eae0791c2dfe47c62f2f666706c11b957d8ae6e36739a4c3476fc7c",
+    "contexts": 4,
+    "questions": 32,
+    "step": 112,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 4096,
+    "base_id_sha256": "8446fef7772a72ff8e2980b9524bf3373bce90d990e37a0c7688461aa0cc0ac4",
+    "contexts": 4,
+    "questions": 32,
+    "step": 113,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 1024,
+    "base_id_sha256": "680160c24035cc72898b2e591b78af92e91d7d29d751fec265ae70a6e4686863",
+    "contexts": 4,
+    "questions": 32,
+    "step": 114,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 1024,
+    "base_id_sha256": "980fba6b2ce8988c2fa70f2dc10c17e3128a2977c0aae646b08adc4cdb62047f",
+    "contexts": 4,
+    "questions": 32,
+    "step": 115,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 4096,
+    "base_id_sha256": "eb768f190032c75185eb0ac04c04f6753a4b8fee5dbc85d76d2661220a84d15c",
+    "contexts": 4,
+    "questions": 32,
+    "step": 116,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 2048,
+    "base_id_sha256": "b63f6733f4ba4101ee2eb5731aaf7d9608d3e37fcc0b18671a7d6283b5035e2a",
+    "contexts": 4,
+    "questions": 32,
+    "step": 117,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 8192,
+    "base_id_sha256": "f63f7895b744113df7d4212766fa8760b275d347915eeb49b8a8246a72bdd55b",
+    "contexts": 4,
+    "questions": 32,
+    "step": 118,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 2048,
+    "base_id_sha256": "ea242779344d889b32e555db06b3fee1888844292e009fe557295f8461017f49",
+    "contexts": 4,
+    "questions": 32,
+    "step": 119,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 4096,
+    "base_id_sha256": "31462b89eef1accce62c8af405a4a1c82754d984a2c30d882266da5de8ce52e6",
+    "contexts": 4,
+    "questions": 32,
+    "step": 120,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 1024,
+    "base_id_sha256": "5f8c23b34de3495615a983605ab5c1f6756f8776521a094857e2f511cfe269c5",
+    "contexts": 4,
+    "questions": 32,
+    "step": 121,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 2048,
+    "base_id_sha256": "8044d33a74422c76ad7b6ea4b1af244516b913f6fbbc3199c2769986f5631e08",
+    "contexts": 4,
+    "questions": 32,
+    "step": 122,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 4096,
+    "base_id_sha256": "725a486f6a8da7e52c95d7af454c3c2aba023bf25cb68aeab9ce6d71dc5fb6c8",
+    "contexts": 4,
+    "questions": 32,
+    "step": 123,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 8192,
+    "base_id_sha256": "30fd837a90ee34ee033e7144fbc6579a09f3cd8a4e368f70e6dd6b60bbfc5818",
+    "contexts": 4,
+    "questions": 32,
+    "step": 124,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 8192,
+    "base_id_sha256": "ae73bd72b402194579cc21b31bfdeda12c995acb1e06d8be538225439dcff9eb",
+    "contexts": 4,
+    "questions": 32,
+    "step": 125,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 4096,
+    "base_id_sha256": "7916d9428c5e0957d7e1e0e5ee6856ee5c3df873e5b098c09842d1e7f2cd8226",
+    "contexts": 4,
+    "questions": 32,
+    "step": 126,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 4096,
+    "base_id_sha256": "8c95453bc7657ea93d556096085407dff9a0906727a0bead7454cb32d6339d7c",
+    "contexts": 4,
+    "questions": 32,
+    "step": 127,
+    "supervised_tokens": 64
+  },
+  {
+    "assigned_length": 1024,
+    "base_id_sha256": "f6509218e0e231b928ffcf79d37ee2b352921fb029be00f2989e2f8dfa3f2250",
+    "contexts": 4,
+    "questions": 32,
+    "step": 128,
+    "supervised_tokens": 64
+  }
+]

@@ -1,0 +1,10 @@
+{
+  "claim_created": false,
+  "gpu_started": false,
+  "observed_utc": "2026-10-05T23:00:35.252398+00:00",
+  "returncode": 0,
+  "script_sha256": "f4da76a8aef1c2a173cf7de81892fb4142b28d508d244ded2e9f502b6c3098a6",
+  "stderr": "",
+  "stdout": "{\"checkpoint_files_statted\": 3, \"metadata_files\": 27, \"native_reference_files_hashed\": 0, \"native_reference_files_statted\": 64, \"phase\": \"prehash-metadata-validated\", \"source_files_statted\": 64}\n",
+  "tensor_files_hashed": 0
+}

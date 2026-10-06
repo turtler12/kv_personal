@@ -1,0 +1,18 @@
+{
+  "collector_sha256": "1bdd0745bc608b9b1fd014f72f45b05899b347d2792e778bd82e0f35b4970b79",
+  "error_type": "CalledProcessError",
+  "original_collector_error": {
+    "bytes": 542,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/evaluation-collector-error-v1.json",
+    "sha256": "97c299c2350dd9bfc8853446c21083d8cb359f6e494b206f7dc741d0fdd0ecad"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "returncode": 1,
+  "route_qualified": false,
+  "schema": "qwen-granite-coverage-extension-evaluation-collector-repair-error/v1",
+  "stderr_tail": "Traceback (most recent call last):\n  File \"<string>\", line 139, in <module>\n  File \"<string>\", line 24, in flags\nRuntimeError: checkpoint stat anchor flags changed\n",
+  "stdout_tail": "",
+  "winner_selected": false
+}

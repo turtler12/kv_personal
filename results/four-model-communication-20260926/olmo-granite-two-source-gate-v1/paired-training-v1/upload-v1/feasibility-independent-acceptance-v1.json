@@ -1,0 +1,36 @@
+{
+  "approved": true,
+  "config_sha256": "16217c7c50a61d63c9888fa9abefb7424d491cc0c3a4bd7ac4eb28182a96440e",
+  "forward_backward_passes_verified": 8,
+  "historical_tensor_hashes": 0,
+  "independent_review": "local_probe_review replayed deployed validators across all24metadata, lifecycle/resources/identity/stat/optimizer/proof/closure/lineage; no findings",
+  "new_tensor_files": 0,
+  "optimizer_steps_verified": 4,
+  "peak_allocated_bytes": 40805952512,
+  "peak_own_bytes": 45623541760,
+  "peak_reserved_bytes": 44910510080,
+  "physical_closure": {
+    "bytes": 17954,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/feasibility-allocator42-v1/feasibility-allocator42-physical-closure-v1.json",
+    "sha256": "96b8f4249a828bbd6860041ab93cb3f08f7934bbdaa6ed8850ce76c9bbf23ea1"
+  },
+  "probes_verified": 4,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "result": {
+    "bytes": 4627,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/feasibility-allocator42-v1/retrieved-feasibility-allocator42-v1/run-v1/result.json",
+    "sha256": "f18eae9872353ff79b1883d8ef127d2a8db1460f1a8f6b18827fb99e9b0bb9bb"
+  },
+  "route_qualified": false,
+  "schema": "olmo-granite-two-source-gate-feasibility-allocator42-independent-acceptance/v1",
+  "strict_zero_cleanups_verified": 4,
+  "treatment_alpha_gradient_norms": [
+    7.302493572235107,
+    41.78174591064453
+  ],
+  "unix": 1791093602.094843,
+  "verdict": "ACCEPT_VALID_ALLOCATOR42_FEASIBILITY_PHYSICAL_EVIDENCE",
+  "winner_selected": false
+}

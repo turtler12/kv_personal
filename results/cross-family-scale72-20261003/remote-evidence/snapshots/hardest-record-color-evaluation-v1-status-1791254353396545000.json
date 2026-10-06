@@ -1,0 +1,73 @@
+{
+  "complete": true,
+  "hardware": {
+    "compute": "2509666, GPU-ea009b3e-2d3e-9919-80ab-32f9d9c9643f, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n2509666, GPU-1eb2f5ea-1cb6-f9c0-dd7e-623b52618563, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n2509666, GPU-780a85bb-fa82-8b95-d13c-f974ec48477b, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n2518292, GPU-1376d956-093f-18f2-7bed-cdb5f616ad61, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n",
+    "gpus": "0, 0, 0\n1, 0, 0\n2, 0, 0\n3, 0, 0\n4, 17965, 0\n5, 33545, 0\n6, 33563, 0\n7, 64149, 0\n"
+  },
+  "kind": "development",
+  "logs": {
+    "hardest-record-color-evaluation-v1-development-supervisor.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hardest-record-color-evaluation-v1-development.log": {
+      "bytes": 27714,
+      "sha256": "87fd9f4b2d42a7ef9246fecde75198e3de35c3634ea8f469ccf5cbb34a7ae789"
+    }
+  },
+  "progress": [
+    {
+      "completed": 254,
+      "sha256": "93fc0abdc0dc86e3a2b3828763087225afe0024754a431d5755bd45956ac2901",
+      "stage": "development_paired",
+      "total": 256
+    },
+    {
+      "completed": 255,
+      "sha256": "fcd561955294fe4bf3dc4aacb39f768bfe35a6d11783decf4adbc8549736da5f",
+      "stage": "development_paired",
+      "total": 256
+    },
+    {
+      "completed": 256,
+      "sha256": "c706f9ca1d3e96d4342149453ab5f2f8686ca91b632590abfb7f84febdb5beab",
+      "stage": "development_paired",
+      "total": 256
+    }
+  ],
+  "remote_root": "/home/ubuntu/cross-family-scale72-20261003",
+  "retrieved_sha256": {
+    "hardest-record-color-evaluation-src-v1/deployment-manifest.json": "2b2f9ef460d4079dba3d3e00022e81bbab71ee4ba6c2f453e19c7e9c199ed06f",
+    "hardest-record-color-evaluation-v1-development-exit.json": "14a43c48248df4ba77f4c2984fc94b5fa7c67d556d02b63658285b621f8a4a47",
+    "hardest-record-color-evaluation-v1-development-supervisor.json": "a76feae4fa02f86b916fd95b3932f8d5a1111db7bb440d3fb7f470db836ca9e9",
+    "hardest-record-color-evaluation-v1/development/DONE.json": "5f7127b7d0d53baf55bc2d3a77f0e307f2300d18d874018d395e7b0b5b6849fe",
+    "hardest-record-color-evaluation-v1/development/REJECTED.json": "faae3f9b47424d74ec71434e3ca9881ee1f8fdc7e1fea411047cca215c7ecc53",
+    "hardest-record-color-evaluation-v1/development/paired-rows.jsonl": "e7da08088a69c4f67f2fff9182f250603c0d0f2cfe3b20999ce4a2a2e64f4bda",
+    "hardest-record-color-evaluation-v1/development/paired-summary.json": "db46bc190b561c6e08d8e4a3a3ce61bd5dbe3c0a4bfe20ee91ffb125f8791996",
+    "hardest-record-color-evaluation-v1/development/selection-step-00000.jsonl": "0a356f109d59c7426767d58c1b59cce52f250c11f5b8854ff783c9031289faf5",
+    "hardest-record-color-evaluation-v1/development/selection-step-00000.summary.json": "d56619f5294f19af65b30e57a1e9f5d81df7394b1fef4c0aab0ce38a91edf49f",
+    "hardest-record-color-evaluation-v1/development/selection-step-00032.jsonl": "bfb38d2604f0b557e7a5391e33be17a03738db3de4b7ca657d9a41cfcc12e112",
+    "hardest-record-color-evaluation-v1/development/selection-step-00032.summary.json": "d854d66378559e143a6f606b7fcb09a60f7bfb91dc8105bb980ec6f081c16a03",
+    "hardest-record-color-evaluation-v1/development/selection-step-00064.jsonl": "ec561d6c4a9d273691d0c71964b1add8b06f821af9e61e0fbbf68ca65bbd608d",
+    "hardest-record-color-evaluation-v1/development/selection-step-00064.summary.json": "6f86487154c17354517b1dfde017d3d962d88cf98d45c842091b7516b2737ed1",
+    "hardest-record-color-evaluation-v1/development/selection-step-00096.jsonl": "69e499e55ec0a1d54203d7abad2bfb606a2bf4a465de5d32a457b46dc74660c1",
+    "hardest-record-color-evaluation-v1/development/selection-step-00096.summary.json": "e8e25582e81cfe301e8ba3aa17a67398f8ae7f00ce3eef5001ab15bbe2db7ffb",
+    "hardest-record-color-evaluation-v1/development/selection-step-00128.jsonl": "d478f9a825a183c1abab1a0f1d11e54f8e0dfc998a95e25d5bf69719a7f778cf",
+    "hardest-record-color-evaluation-v1/development/selection-step-00128.summary.json": "e922ecb66203f65f310085910ff2f06caccb1f3de37705be1f3ad27a6ec686d3",
+    "hardest-record-color-evaluation-v1/development/selection.json": "7be7c3120407fbdb03b58611eba662d0f37dcee5842649ad942bb20626d64de6",
+    "hardest-record-color-evaluation-v1/development/warmup-8k.json": "1dfde7df3a895dc0c16d7bcf7f172b1881a6e7ff67ea573e3be35b799ffff0ae",
+    "hardest-record-color-evaluation-v1/provenance.json": "15d60954681a6510a7d41ad91170c9c92fabd1e97f1bfe8971e947d563315fdc"
+  },
+  "supervisor": {
+    "has_error": false,
+    "phase": "development",
+    "pid": 2642116,
+    "sha256": "a76feae4fa02f86b916fd95b3932f8d5a1111db7bb440d3fb7f470db836ca9e9",
+    "stage": "development",
+    "status": "development_rejected",
+    "worker_pid": 2642236
+  },
+  "time": 1791254352.3383994,
+  "transfer_manifest": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-scale72-20261003/remote-evidence/hardest-record-color-evaluation-v1-completed-transfer.json",
+  "verdict": "REJECTED.json"
+}

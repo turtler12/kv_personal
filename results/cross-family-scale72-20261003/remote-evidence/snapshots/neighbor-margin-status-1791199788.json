@@ -1,0 +1,153 @@
+{
+  "remote_time": 1791199788.7210119,
+  "neighbor-margin-v1-supervisor.json": {
+    "sha256": "526557472278bb2ec244c84022cda00fe5ec9a0d33eed12e7da98ab4f81a4196",
+    "value": {
+      "admission": {
+        "compute_processes": "2509666, GPU-ea009b3e-2d3e-9919-80ab-32f9d9c9643f, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n2509666, GPU-1eb2f5ea-1cb6-f9c0-dd7e-623b52618563, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n2509666, GPU-780a85bb-fa82-8b95-d13c-f974ec48477b, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n2518292, GPU-1376d956-093f-18f2-7bed-cdb5f616ad61, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n",
+        "gpus": [
+          [
+            "0",
+            "GPU-f8302f61-3a57-df07-2e7b-f7b6b28a89d7",
+            "81080"
+          ],
+          [
+            "1",
+            "GPU-01546b89-6962-883d-f7ba-1f9cf415857f",
+            "81080"
+          ],
+          [
+            "2",
+            "GPU-b4b39a16-29bd-a4b2-319f-2972dbf09d01",
+            "81080"
+          ],
+          [
+            "3",
+            "GPU-6256d5d8-157e-8e41-85e2-8b2ff6dcd06b",
+            "81080"
+          ],
+          [
+            "4",
+            "GPU-ea009b3e-2d3e-9919-80ab-32f9d9c9643f",
+            "63115"
+          ],
+          [
+            "5",
+            "GPU-1eb2f5ea-1cb6-f9c0-dd7e-623b52618563",
+            "47535"
+          ],
+          [
+            "6",
+            "GPU-780a85bb-fa82-8b95-d13c-f974ec48477b",
+            "47517"
+          ],
+          [
+            "7",
+            "GPU-1376d956-093f-18f2-7bed-cdb5f616ad61",
+            "16931"
+          ]
+        ],
+        "time": 1791197411.6698647
+      },
+      "candidate": "neighbor-margin-v1",
+      "command": [
+        "/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python",
+        "-u",
+        "/home/ubuntu/cross-family-scale72-20261003/neighbor-margin-src-v1/train_neighbor_margin_v1.py",
+        "--root",
+        "/home/ubuntu/cross-family-scale72-20261003",
+        "--output",
+        "/home/ubuntu/cross-family-scale72-20261003/neighbor-margin-v1",
+        "--policy",
+        "/home/ubuntu/cross-family-scale72-20261003/neighbor-margin-src-v1/policy.json",
+        "--stage",
+        "train"
+      ],
+      "completed": [
+        {
+          "done_sha256": "6737ec12b0588d2e94dbba6385d2315cf4885bbdbb15285f341246426b02ed59",
+          "exit_code": 0,
+          "finished": 1791197500.6608238,
+          "stage": "smoke",
+          "started": 1791197411.6716816,
+          "worker_pid": 2560859
+        },
+        {
+          "done_sha256": "2f007a97faa7d0eb26b76388b5635a8a702027a8e660988ea37f53157cb57e81",
+          "exit_code": 0,
+          "finished": 1791199427.3208838,
+          "stage": "train",
+          "started": 1791197500.6640224,
+          "worker_pid": 2561031
+        }
+      ],
+      "development_or_final_evaluated": false,
+      "finished": 1791199427.3689923,
+      "lock_inode": 26062851,
+      "phase": "gpu",
+      "pid": 2560854,
+      "policy_sha256": "59aea4eed1491fbc00757dbde352e051ade5c869c8a3d1d77779df0845c02ff6",
+      "predecessor_rejection_sha256": {
+        "lower_lr_audit_sha256": "57c78ff73758d073280deb74dca7a30a157018ea0bcbfea50ca37b5df77db805",
+        "lower_lr_prepare_done_sha256": "fd7cdcbb6870354200a6c1864e52e860475c1a8e19e46e1f1c575e47033b8315",
+        "lower_lr_rows_sha256": "3ee8a9964b8b499f6d4d0df2fa439f64e9642949b0299e1da445779b52b10d3a",
+        "lower_lr_schedule_sha256": "6ff8a0d44ef26c7d5c3c03e7607948c5fee641d2bd1487bb02786af48baca4fb",
+        "lower_lr_selection_sha256": "c1f05eb9f8fea550b43d57a485debce930a18b6ea9ff2c37b31e256ef6b019ca",
+        "lower_lr_train_done_sha256": "6848c74984ec7d82129719b269e35d80899f21957e92fe1d935cf0eb4d3a9a49"
+      },
+      "production_manifest_sha256": "58a3d5c807d21be5fff3a0a279b2fb6935fda5df1f11e59f19dd7d5463e951f6",
+      "production_source_version": "src-v10",
+      "source_manifest_sha256": "7a0ac78ae0c8d2fda5c2007892e32f47cd52de58ef9262d0cdeabe2d104a0f31",
+      "source_version": "neighbor-margin-src-v1",
+      "stage": "train",
+      "started": 1791197411.6698751,
+      "status": "training_complete_evaluation_pending",
+      "worker_pid": 2561031
+    }
+  },
+  "neighbor-margin-v1-train-exit.json": {
+    "sha256": "5bb71d53c66c8640561de29f50bb3a71fcde3de4721b8ef55ce2403bd1c23a03",
+    "value": {
+      "done_sha256": "2f007a97faa7d0eb26b76388b5635a8a702027a8e660988ea37f53157cb57e81",
+      "exit_code": 0,
+      "finished": 1791199427.3208838,
+      "stage": "train",
+      "started": 1791197500.6640224,
+      "worker_pid": 2561031
+    }
+  },
+  "neighbor-margin-v1/train/DONE.json": {
+    "sha256": "2f007a97faa7d0eb26b76388b5635a8a702027a8e660988ea37f53157cb57e81",
+    "value": {
+      "adaptive_candidate": true,
+      "captures_persisted": false,
+      "causal_length_claim": false,
+      "checkpoint_sha256": {
+        "step-00000.pt": "a70127ff45fb8e417092936b66501e28c3e790bfad76eb156721ff9c413fcdd5",
+        "step-00032.pt": "67812701f5f59db5e07b5ee0cedd2ccd3144bae8c9f91fe3cab0a6c8cdbc0e50",
+        "step-00064.pt": "430e54a5990af6fefc442e055ff4df9edb6cd4f5a3e66e4151dda93fc2c58ec2",
+        "step-00096.pt": "b99a585ef54d0c8edc934633388697276d8c15f4061160f4d66ee7456e1caa79",
+        "step-00128.pt": "5a0664d48ccf9c9837dc85c18d45bf3c5e8e99e5fe9e61895877b3194d93d538"
+      },
+      "coverage_sha256": "3719cf50847d1ca61f863eadc7df1a71113d183d21ec507afbee15e7ce061f40",
+      "development_or_final_evaluated": false,
+      "events_sha256": "e4e4070392a258cf9518b45192fb6ddfb52d258bad0a3e5d97436d00a5c36d93",
+      "fresh_parent_checkpoint_loaded_after_smoke": true,
+      "models_sha256": "63319f0f4b356afc064641e95722c515614a60796c54de9ea774eace43adf995",
+      "schema_version": "scale72-neighbor-margin/v1",
+      "smoke_done_sha256": "6737ec12b0588d2e94dbba6385d2315cf4885bbdbb15285f341246426b02ed59",
+      "state_proof_sha256": "27bbfbbc602789d36401b487902a76cd1bc0878b195a79c2b2dd72a9787f6097",
+      "training_policy_sha256": "dc1bc212cb0cf800e4d25645a0dfd52d37176cc0532bec81df927c99510ffe87",
+      "updates": 128
+    }
+  },
+  "training": {
+    "updates": 128,
+    "last_step": 128,
+    "events_mtime": 1791199406.5532835,
+    "finite_metrics": true,
+    "hinge_active_updates": 22
+  },
+  "processes": "2509666 2509659    09:25:56 Sl   /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python demos/onetriangle-transfer/server.py --engine --port 8776 --results /home/ubuntu/onetriangle-qwen-generalization-20261004/results\n2518292 2518288    07:56:39 Sl   /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python demos/onetriangle-transfer/server.py --engine --port 8777 --results /home/ubuntu/onetriangle-qwen-generalization-20261004/no-context-results",
+  "gpus": "0, 0 MiB, 81080 MiB, 0 %\n1, 0 MiB, 81080 MiB, 0 %\n2, 0 MiB, 81080 MiB, 0 %\n3, 0 MiB, 81080 MiB, 0 %\n4, 17965 MiB, 63115 MiB, 0 %\n5, 33545 MiB, 47535 MiB, 0 %\n6, 33563 MiB, 47517 MiB, 0 %\n7, 64149 MiB, 16931 MiB, 0 %\n"
+}

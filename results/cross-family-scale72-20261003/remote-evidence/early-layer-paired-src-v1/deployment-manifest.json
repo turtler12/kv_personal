@@ -1,0 +1,10 @@
+{
+  "files": {
+    "dev-next-iteration-analysis-v14.md": "d37b92f8bff988fa1451528881d5a8e766dc76d802c6a7e70084df36def5f255",
+    "diagnostic_early_layer_paired_v1.py": "ded11f2cbb4bf9cd1e184c4f29addc1f54aee1992afcc579c62e5d99c038b588",
+    "independent-development-validation.json": "47626d45e6eabca058f2c4ceeb00d4b234bd7cb6bb462483ed1bee6b0bd4c9da",
+    "policy.json": "8a480c0423e3a7f244f47a9cbb08f36fa9a15f5c7ca6285801198d772c1a62d0",
+    "supervise_early_layer_paired_v1.py": "0a81d0f7eb9c54026ebc1d1314ad7babefb4cca1653f51a1b0165cd0a5fff314"
+  },
+  "version": "early-layer-paired-src-v1"
+}

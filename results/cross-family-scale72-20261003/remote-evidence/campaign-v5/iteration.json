@@ -1,0 +1,46 @@
+{
+  "changed_source_modules": [
+    "cross_family_scale.py",
+    "cross_family_scale72.py"
+  ],
+  "evaluation_data_byte_identical": [
+    "train.json",
+    "dev.json",
+    "test.json",
+    "warmup.json",
+    "final.json"
+  ],
+  "final_has_not_run": true,
+  "inherited_stages": [],
+  "new_config_sha256": "5bf843cecfec6c13f3755f652e95b8b742d06d39d849ca7291a0a343f8bd9dd6",
+  "new_data_hashes": {
+    "dev.json": "0c806a4250870c3581b17b45514d98fc4c0d87b704102d7759349e90063cdd91",
+    "final.json": "97f8b615d45791e67a40ee88943d4314c6b2feedd3b017c7f502f7fcb5ab57eb",
+    "test.json": "f6a463750e86d046ef26911a99892f30de88e7a5d40ab57062d95101424fbe4a",
+    "train.json": "81895b15a43d7ab86b35f4481ab68c0ef997263927502900dbbd586d8e994856",
+    "warmup.json": "97d26a6349050249e01a41f795f8f1cbc2fbb4cd379d55faec43919da54de832"
+  },
+  "new_prepare_done_sha256": "b8aa69f1d984e4d71687af275d8c2635b710b77aa41b445d44d7fe9d8e8d712c",
+  "new_stages": [
+    "smoke",
+    "train",
+    "development",
+    "final"
+  ],
+  "parent_campaign": "campaign-v4",
+  "parent_config_sha256": "2a489fab38bfe312fa7d1a137a2f967f12862fc0e211f48fd0cd0c757d87f399",
+  "parent_data_hashes": {
+    "dev.json": "0c806a4250870c3581b17b45514d98fc4c0d87b704102d7759349e90063cdd91",
+    "final.json": "97f8b615d45791e67a40ee88943d4314c6b2feedd3b017c7f502f7fcb5ab57eb",
+    "test.json": "f6a463750e86d046ef26911a99892f30de88e7a5d40ab57062d95101424fbe4a",
+    "train.json": "81895b15a43d7ab86b35f4481ab68c0ef997263927502900dbbd586d8e994856",
+    "warmup.json": "97d26a6349050249e01a41f795f8f1cbc2fbb4cd379d55faec43919da54de832"
+  },
+  "parent_independent_audit_sha256": "10582f592659d868910695e8233af6573a860b0e7fe4c2b082678783eabf1ca3",
+  "parent_supervisor_sha256": "ea1cfce93418b26337e7968a9929b93097b14170ab580832ccc7f9d7c082867c",
+  "parent_verdict_sha256": "88a40cb7a302e9bdd66db50785d5a3b31a30c35660050f14c816211306abc09f",
+  "schema_version": "scale72-paired-training/v1",
+  "scientific_change": "paired original and counterfactual training; same 512-update budget",
+  "time": 1791022642.0876336,
+  "training_initialization": "fresh ridge fit and fresh AdamW; no checkpoint warm-start"
+}

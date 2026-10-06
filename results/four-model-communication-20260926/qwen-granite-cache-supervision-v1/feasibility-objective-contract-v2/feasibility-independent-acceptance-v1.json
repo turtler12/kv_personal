@@ -1,0 +1,72 @@
+{
+  "all_parameter_versions_advanced": true,
+  "approved": true,
+  "checkpoint_files_statted": 2,
+  "collector_response": {
+    "bytes": 88975,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/feasibility-objective-contract-v2/collector-response-v1.json",
+    "sha256": "f9462b0433126002e8f0bfdc0a11c33dbe3a271e904b94a61c156fdd7343ee4e"
+  },
+  "config": {
+    "bytes": 11625,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/feasibility-objective-contract-v2/protocol-gh200-v1.json",
+    "sha256": "d076b5458ab3405bc9a359aa62257442dcce85c325df8bf6887a64328a081c28"
+  },
+  "config_sha256": "d076b5458ab3405bc9a359aa62257442dcce85c325df8bf6887a64328a081c28",
+  "elapsed_seconds": 113.3683543,
+  "endpoints_written": 0,
+  "external_owner_baseline_preserved": true,
+  "fixed_probe_order_verified": true,
+  "forward_backward_passes": 4,
+  "historical_tensor_files_rehashed": 0,
+  "independent_review_completed": true,
+  "objective_arithmetic_verified": true,
+  "optimizer_moments_step_one_retained_through_second_backward": true,
+  "optimizer_steps": 2,
+  "original_lock_released": true,
+  "physical_closure": {
+    "bytes": 8922,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/feasibility-objective-contract-v2/feasibility-objective-contract-v2-physical-closure-v1.json",
+    "sha256": "a4a2c7a08fe85509207bc38789a02a25e39db890e9f06e72001f9fc55d48ec9f"
+  },
+  "positive_gradient_proofs_verified": true,
+  "probe_source_files_statted": 2,
+  "probes": 2,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "recorded_utc": "2026-10-05T21:10:37.826614+00:00",
+  "resource_maxima_bytes": {
+    "allocated": 35290039808,
+    "own_gpu": 38759563264,
+    "peak_allocated": 37181196288,
+    "peak_reserved": 38015074304,
+    "reserved": 38015074304,
+    "rss": 4251254784
+  },
+  "resource_minima_bytes": {
+    "disk_free": 2348755156992,
+    "gpu_free": 24739053568,
+    "host_available": 475611987968
+  },
+  "resource_rows": 8,
+  "result": {
+    "bytes": 2538,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/feasibility-objective-contract-v2/retrieved-feasibility-objective-contract-v2/run-v1/result.json",
+    "sha256": "da83f5b5cafd9183e03eef967b0d3677cbb24951aab5cc33af8b4af550c3ed05"
+  },
+  "reviewer": "/root/local_probe_review",
+  "route_qualified": false,
+  "schema": "qwen-granite-cache-supervision-feasibility-independent-acceptance/v1",
+  "scope": "Independent replay of the cached metadata response, claim, installed/published bytes, full execution and scientific/resource proofs. Two fixed disposable feasibility probes only; no endpoint, quality, promotion or latency certification.",
+  "source_recipient_frozen": true,
+  "strict_zero_cleanups": 2,
+  "task_pids_absent": [
+    555368,
+    555369
+  ],
+  "tensor_values_loaded": 0,
+  "tensor_values_written": 0,
+  "verdict": "ACCEPT_VALID_CACHE_SUPERVISION_FEASIBILITY",
+  "winner_selected": false
+}

@@ -1,0 +1,70 @@
+{
+  "approved": true,
+  "base_tensors": 13,
+  "changed_base_tensors": [
+    9,
+    9
+  ],
+  "collector_endpoint_files_hashed": 0,
+  "config": {
+    "bytes": 17065,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/training-v1/protocol-gh200-v1.json",
+    "sha256": "0f4ff22e99a62654a324952686c8cb5ad1eaf4746e19b1d92aa04bdd2189ebf5"
+  },
+  "dev_evaluation_performed": false,
+  "dev_source_values_loaded": false,
+  "diagnostic": {
+    "bytes": 19863109,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/training-v1/actual-metadata-diagnostic-v1.json",
+    "sha256": "43183f7234d0eebaef5769db07409305e6dd1bc5349d840e7b053976531b03dc"
+  },
+  "floating_state_rows": [
+    13,
+    15
+  ],
+  "historical_tensor_files_hashed": 0,
+  "lifecycle": {
+    "child_pid": 543696,
+    "child_reaped": true,
+    "elapsed_seconds": 1939.9333766,
+    "monitor_pid": 543695,
+    "returncode": 0
+  },
+  "metadata_files": 35,
+  "preserved_v2_failure": {
+    "bytes": 580,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/training-v1/prehash-producer-contract-v2-error.json",
+    "sha256": "3a784682370b139725e4037de156b4d604ee56fa81d37b8e9429ddce6aa7b0f8"
+  },
+  "preserved_v2_review": {
+    "bytes": 2473,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/training-v1/producer-contract-v2-independent-review.json",
+    "sha256": "939cce08b52087b5f0dcd03d8c6eeffed52b13dfbb090cd1b649669d04fa9b06"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "recorded_utc": "2026-10-05T16:10:54.186782+00:00",
+  "remaining_checks": [
+    "Reviewed repaired collector required",
+    "960 historical source stat identities and2checkpoint identities",
+    "Current PID absence/lock/owner closure",
+    "Exactlyone2newendpointphysicalhashpass;0historicalhashes"
+  ],
+  "resources": {
+    "caps_passed": true,
+    "max_own_bytes": 38858129408,
+    "peak_allocated_bytes": 37379840000,
+    "peak_reserved_bytes": 38113640448,
+    "stages": 1923
+  },
+  "reviewer": "/root/local_probe_review",
+  "route_qualified": false,
+  "schedule_sha256": "c9c899cd0872f565dcf19badf05bf237f10f325ad7550ddb5584741501c77a32",
+  "schema": "qwen-granite-latent-capacity-paired-training-metadata-independent-review/v1",
+  "strict_zero_cleanups": 2,
+  "updates": 1920,
+  "updates_per_arm": 960,
+  "verdict": "ACCEPT_METADATA_ONLY_CONDITIONAL_ON_REVIEWED_PHYSICAL_CLOSURE",
+  "winner_selected": false
+}

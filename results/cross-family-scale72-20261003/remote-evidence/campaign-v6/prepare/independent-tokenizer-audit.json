@@ -1,0 +1,120 @@
+{
+  "validation_passed": true,
+  "gpu_used": false,
+  "rows_per_split": {
+    "train": 512,
+    "dev": 64,
+    "test": 256,
+    "warmup": 16,
+    "final": 256
+  },
+  "frozen_identities": 424,
+  "historical_exclusions": 1004,
+  "target_token_ranges": {
+    "train": {
+      "128": [
+        128,
+        135
+      ],
+      "256": [
+        256,
+        263
+      ],
+      "512": [
+        512,
+        519
+      ],
+      "1024": [
+        1024,
+        1031
+      ]
+    },
+    "dev": {
+      "128": [
+        128,
+        135
+      ],
+      "256": [
+        256,
+        263
+      ],
+      "512": [
+        512,
+        519
+      ],
+      "1024": [
+        1024,
+        1031
+      ]
+    },
+    "test": {
+      "128": [
+        128,
+        135
+      ],
+      "256": [
+        256,
+        263
+      ],
+      "512": [
+        512,
+        519
+      ],
+      "1024": [
+        1024,
+        1031
+      ]
+    },
+    "warmup": {
+      "128": [
+        129,
+        135
+      ],
+      "256": [
+        257,
+        263
+      ],
+      "512": [
+        513,
+        519
+      ],
+      "1024": [
+        1025,
+        1031
+      ]
+    },
+    "final": {
+      "1024": [
+        1024,
+        1031
+      ],
+      "2048": [
+        2048,
+        2055
+      ],
+      "4096": [
+        4096,
+        4103
+      ],
+      "8192": [
+        8192,
+        8199
+      ]
+    }
+  },
+  "config_sha256": "dfae9637b71fc060076aeb2ba13b4953d3544e95df43e3aa766d0566c17fb5a0",
+  "iteration_sha256": "316b65afa2f5d0a1a1f5f533818f601c8c7c7c75574001a49c77d6aa2942b1aa",
+  "evaluation_data_byte_identical": true,
+  "original_training_rows_retained": 512,
+  "derived_counterfactual_cases": 512,
+  "total_training_contexts": 1024,
+  "questions_per_update": 16,
+  "supervised_tokens_per_update": 32,
+  "derived_counterfactual_sha256": "7ad4859da6636530ceef3ef6ed1c5751e1692999a9c0bc33e4ed5a5caf60b513",
+  "ridge_diagnostic_independent_audit_sha256": "1d9e237d279854936b15bf4d3fe4f4631c5cfd79dc026ab3ebaa2b7d2a189f21",
+  "ridge_diagnostic_result_sha256": "39bb14e56aa7f8a2e3d985fa51d53bbaa7a6baba615c117aafdac64726ee752a",
+  "ridge_diagnostic_done_sha256": "b9929ff59ad4591f18ce85d3cfe0086cc40daa98fc30494e46d57c78fb6b1341",
+  "ridge_diagnostic_supervisor_sha256": "b76b7c5f1408e370deb91b312093e443c347eabed9dea1e0b4df3c2c9f0b3101",
+  "ridge_diagnostic_exit_sha256": "d8e4f7fb859085fae952927f2bd91fe268767ea14c1dabb1fc6f7dec0d587aa6",
+  "audit_script_sha256": "0131176292ac56c4f21d1f7c9be9faf4c6114c23d8771bdce85582ab73bb5c5f"
+}

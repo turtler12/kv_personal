@@ -1,0 +1,37 @@
+{
+  "files": {
+    "neighbor-margin-v1-supervisor.json": {
+      "sha256": "526557472278bb2ec244c84022cda00fe5ec9a0d33eed12e7da98ab4f81a4196",
+      "size": 3677
+    },
+    "neighbor-margin-v1-train-exit.json": {
+      "sha256": "5bb71d53c66c8640561de29f50bb3a71fcde3de4721b8ef55ce2403bd1c23a03",
+      "size": 218
+    },
+    "neighbor-margin-v1/train/DONE.json": {
+      "sha256": "2f007a97faa7d0eb26b76388b5635a8a702027a8e660988ea37f53157cb57e81",
+      "size": 1277
+    },
+    "neighbor-margin-v1/train/coverage.json": {
+      "sha256": "3719cf50847d1ca61f863eadc7df1a71113d183d21ec507afbee15e7ce061f40",
+      "size": 18199
+    },
+    "neighbor-margin-v1/train/events.jsonl": {
+      "sha256": "e4e4070392a258cf9518b45192fb6ddfb52d258bad0a3e5d97436d00a5c36d93",
+      "size": 121831
+    },
+    "neighbor-margin-v1/train/models.json": {
+      "sha256": "63319f0f4b356afc064641e95722c515614a60796c54de9ea774eace43adf995",
+      "size": 12164
+    },
+    "neighbor-margin-v1/train/state-proof.json": {
+      "sha256": "27bbfbbc602789d36401b487902a76cd1bc0878b195a79c2b2dd72a9787f6097",
+      "size": 5220
+    },
+    "neighbor-margin-v1/train/training-policy.json": {
+      "sha256": "dc1bc212cb0cf800e4d25645a0dfd52d37176cc0532bec81df927c99510ffe87",
+      "size": 687
+    }
+  },
+  "remote_time": 1791199808.4526856
+}

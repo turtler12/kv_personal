@@ -1,0 +1,15 @@
+{
+  "checked_at": 1791227415.7924411,
+  "files": {
+    "inspect_attention_response_evaluation_v1.py": "1f9a0357570d2a41871ec6bed4ab5b9e79caa5fe3a4645544fc691777e7ecae0",
+    "retrieve_attention_response_training_v1.py": "fa95076d6901309f38d99b96667fba13769f59d82a1260dfb1b7c0452e9f8795",
+    "test_attention_response_retrieval_v1.py": "9468e924559e5c7d18b488b522aacbac5f7fccc22789c31fbb09a16194b062cd"
+  },
+  "frozen_datasets_or_checkpoints_transferred": false,
+  "pyright": "0 errors or warnings",
+  "remote_calls_made": false,
+  "root_review": "Rendered collection scope and artifact names reviewed; targeted tests rerun successfully. Generated remote scripts executed against synthetic local fixtures.",
+  "ruff": "passed",
+  "schema": "scale72-attention-evaluation-retrieval-readiness/v1",
+  "tests_passed": 38
+}

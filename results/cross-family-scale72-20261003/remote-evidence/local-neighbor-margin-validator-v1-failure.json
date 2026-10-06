@@ -1,0 +1,27 @@
+{
+  "experiment_rerun": false,
+  "failures": [
+    {
+      "artifact": "neighbor-margin-v1/prepare/neighbor-negatives.json",
+      "resolution": "Retrieved verified counts-and-hashes-only audit metadata; no data text/token IDs/tensors.",
+      "type": "missing-local-audit-metadata"
+    },
+    {
+      "actual_producer_fields": [
+        "minimum_eligible_per_context",
+        "maximum_eligible_per_context"
+      ],
+      "message": "neighbor-margin independent preparation audit differs",
+      "resolution": "New v2 validator under development, preserving v1 and all original evidence/gates.",
+      "type": "schema-adapter-mismatch",
+      "validator_expected_fields": [
+        "min_eligible_per_context",
+        "max_eligible_per_context"
+      ]
+    }
+  ],
+  "output_written": false,
+  "schema": "scale72-local-result-validator-failure/v1",
+  "time": 1791210157.3317592,
+  "validator_sha256": "1e0e742cbea242a5118597d43e80dfc014f788ed5764f6f824ee565dd7dd8e8d"
+}

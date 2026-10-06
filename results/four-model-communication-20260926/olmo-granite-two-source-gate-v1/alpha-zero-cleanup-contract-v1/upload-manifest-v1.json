@@ -1,0 +1,67 @@
+{
+  "contains_tensors": false,
+  "files": {
+    "CLEANUP-AMENDMENT.md": {
+      "bytes": 4021,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/alpha-zero-cleanup-contract-v1/code-v1/CLEANUP-AMENDMENT.md",
+      "sha256": "cca0f4f33e1782d776c27da85ddd7a9d7608253f5bcbfb6f13f64ddedf2e778e"
+    },
+    "PLAN.md": {
+      "bytes": 6998,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/alpha-zero-cleanup-contract-v1/code-v1/PLAN.md",
+      "sha256": "5d401fceb0ff0655a8653dae9751d88edd83f34d60c9a7a988d2129cc73a234f"
+    },
+    "build_bundle.py": {
+      "bytes": 12280,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/alpha-zero-cleanup-contract-v1/code-v1/build_bundle.py",
+      "sha256": "1cc67ce3424ac9d931d0a81f38840a8557a8e50b9b4144cb23b72859fc135fef"
+    },
+    "cleanup-failure-evidence-v1.json": {
+      "bytes": 87355,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/alpha-zero-cleanup-contract-v1/code-v1/cleanup-failure-evidence-v1.json",
+      "sha256": "bdc68cfcf819e6ebb5503a081444bcfa97ef9d0dc0471b86e2ad3596a689dcac"
+    },
+    "code-review-v1.json": {
+      "bytes": 5065,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/alpha-zero-cleanup-contract-v1/code-v1/code-review-v1.json",
+      "sha256": "9f373319b3140d33a822fb31b3067eed419521e9ab677df9b1ef6ec040a1e4ee"
+    },
+    "collect_diagnostic.py": {
+      "bytes": 37170,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/alpha-zero-cleanup-contract-v1/code-v1/collect_diagnostic.py",
+      "sha256": "8d8a441a500f22dc443eac16391c66fa4aa9534840af7a1f028c425087ddd318"
+    },
+    "diagnostic_phase.py": {
+      "bytes": 43543,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/alpha-zero-cleanup-contract-v1/code-v1/diagnostic_phase.py",
+      "sha256": "d3b84ea820ea14c81b33e00ab27a64bbc75962a554227c7ec9ec7d5483f72ac2"
+    },
+    "identity-failure-evidence-v1.json": {
+      "bytes": 45267,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/alpha-zero-cleanup-contract-v1/code-v1/identity-failure-evidence-v1.json",
+      "sha256": "4221f689edd71d3c7504433ac36c5b78cc548bab4ce9e95f43b4de289083c0d3"
+    },
+    "launch_diagnostic.py": {
+      "bytes": 14463,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/alpha-zero-cleanup-contract-v1/code-v1/launch_diagnostic.py",
+      "sha256": "5825ab5fdc45837de2e3150c0f0d1202417158a952cf85d5aa3937798799aa54"
+    },
+    "operate.py": {
+      "bytes": 7979,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/alpha-zero-cleanup-contract-v1/code-v1/operate.py",
+      "sha256": "28588790605affbe0dbc441799ef7e56a7b198e5189b3dcc33c0e097022e7622"
+    },
+    "plan-review-v1.json": {
+      "bytes": 1033,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/alpha-zero-cleanup-contract-v1/code-v1/plan-review-v1.json",
+      "sha256": "bd6d09b1fe335453cb0e0e3b9368f0d386e8d14f2215c74b0fb61d11d4353403"
+    },
+    "protocol-h100-v1.json": {
+      "bytes": 3776,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/alpha-zero-cleanup-contract-v1/code-v1/protocol-h100-v1.json",
+      "sha256": "eed72e5e04e0e54a04c2bcc21a20dbabc80f820bfaa383835b33d1da4762f57d"
+    }
+  },
+  "remote_directory": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/alpha-zero-cleanup-contract-v1/code-v1",
+  "schema": "selected-layer-upload/v1"
+}

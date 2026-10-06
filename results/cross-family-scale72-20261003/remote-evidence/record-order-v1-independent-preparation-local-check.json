@@ -1,0 +1,9 @@
+{
+  "claims_checked": 20,
+  "finished": 1791234433.5981355,
+  "independent_audit_sha256": "bcb12687ac8028bbd2bf0ab3802949d2181e3313d375ecb5a0af7052d410e453",
+  "local_check_correction": "Config names its schedule digest predecessor_schedule_sha256; original read-only ad hoc check expected schedule_sha256 and raised KeyError before writing anything.",
+  "private_arrays_retrieved": false,
+  "status": "complete",
+  "terminal_sha256": "8a3e8df11aa4ed77b538b31e33581f917f7ca7e4705cb85653b7d5734549f5a5"
+}

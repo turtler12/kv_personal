@@ -1,0 +1,11 @@
+{
+  "precision-diagnostic-v2-token-audit-v1-launch.json": {
+    "sha256": "c0f02d04cfafee55ee7364d5d123e0d892bc4fbeeb16484657e3cd6b71493003"
+  },
+  "precision-diagnostic-v2-token-audit-v1-run.json": {
+    "sha256": "78b6969364dd443923791ed82443f2708690c74e6ba7e4cb1dce7509c46bd451"
+  },
+  "precision-diagnostic-v2-token-audit-v1.json": {
+    "sha256": "ded665ff91615a9bac9025c20e189e05e22aa01204757799a7266f4e553e6a3e"
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "complete": true,
+  "kind": "alignment_identifiability",
+  "remote_root": "/home/ubuntu/cross-family-scale72-20261003",
+  "retrieved_files": [
+    "alignment-identifiability-src-v1-deploy-RESERVED.json",
+    "alignment-identifiability-src-v1-deployment.json",
+    "alignment-identifiability-src-v1/deployment-manifest.json",
+    "alignment-identifiability-v1-exit.json",
+    "alignment-identifiability-v1-launch-RESERVED.json",
+    "alignment-identifiability-v1-launch.json",
+    "alignment-identifiability-v1/DONE.json",
+    "alignment-identifiability-v1/RESERVED.json",
+    "alignment-identifiability-v1/RESULT.json"
+  ],
+  "status": "complete",
+  "summary": {
+    "done_sha256": "b71f290c62260421e837e573f17201b12da4c773b660efc0ce0368c4afb694bf",
+    "prefix_counts": {
+      "development": 64,
+      "train": 512
+    },
+    "query_counts": {
+      "development": 512,
+      "train": 4096
+    },
+    "result_sha256": "97c2d22d1da8d0b40ac7b974ab5e25ecca18a9cf8c4a2c445a361a60fc5025ec",
+    "source_manifest_sha256": "6d927b86f7e86afdd12080d6f6bec604e965cb49fa878b6694fe0848f419aeac",
+    "status": "complete",
+    "validation_passed": true
+  },
+  "terminal": true,
+  "time": 1791244596.5871603
+}

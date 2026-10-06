@@ -1,0 +1,175 @@
+{
+  "existing_files_overwritten": false,
+  "finished_unix": 1791191575.651789,
+  "historical_tensor_files_opened": 0,
+  "model_weights_downloaded": false,
+  "quality_certified": false,
+  "restored_bytes": 330307979,
+  "restored_count": 23,
+  "restored_files": [
+    {
+      "bytes": 207,
+      "durable_copy": "/Users/medha/Desktop/yc/kv_cache/data/public-four-model-dependencies-20261005/granite/added_tokens.json",
+      "restored_path": "/private/tmp/native-roster-tokenizers/granite/added_tokens.json",
+      "sha256": "bb33d55934aa82d29cc62f3d19cdbc60f315763f6ccee21bdfd8b3bde2f33d3b",
+      "url": "https://huggingface.co/ibm-granite/granite-3.3-8b-instruct/resolve/51dd4bc2ade4059a6bd87649d68aa11e4fb2529b/added_tokens.json"
+    },
+    {
+      "bytes": 790,
+      "durable_copy": "/Users/medha/Desktop/yc/kv_cache/data/public-four-model-dependencies-20261005/granite/config.json",
+      "restored_path": "/private/tmp/native-roster-tokenizers/granite/config.json",
+      "sha256": "1313edf0d39dcf7ed35a072d341ec11b516c12acc4267cfb6d248c6bdcdddcb7",
+      "url": "https://huggingface.co/ibm-granite/granite-3.3-8b-instruct/resolve/51dd4bc2ade4059a6bd87649d68aa11e4fb2529b/config.json"
+    },
+    {
+      "bytes": 132,
+      "durable_copy": "/Users/medha/Desktop/yc/kv_cache/data/public-four-model-dependencies-20261005/granite/generation_config.json",
+      "restored_path": "/private/tmp/native-roster-tokenizers/granite/generation_config.json",
+      "sha256": "9c95e80167f08fbeb1feba239e0749507c25d18ffab43ffa10887821eed21c38",
+      "url": "https://huggingface.co/ibm-granite/granite-3.3-8b-instruct/resolve/51dd4bc2ade4059a6bd87649d68aa11e4fb2529b/generation_config.json"
+    },
+    {
+      "bytes": 441810,
+      "durable_copy": "/Users/medha/Desktop/yc/kv_cache/data/public-four-model-dependencies-20261005/granite/merges.txt",
+      "restored_path": "/private/tmp/native-roster-tokenizers/granite/merges.txt",
+      "sha256": "303127a244b0078878156c17229f36d11b7a3a3f8e47b7cfdbb304ff46be5030",
+      "url": "https://huggingface.co/ibm-granite/granite-3.3-8b-instruct/resolve/51dd4bc2ade4059a6bd87649d68aa11e4fb2529b/merges.txt"
+    },
+    {
+      "bytes": 801,
+      "durable_copy": "/Users/medha/Desktop/yc/kv_cache/data/public-four-model-dependencies-20261005/granite/special_tokens_map.json",
+      "restored_path": "/private/tmp/native-roster-tokenizers/granite/special_tokens_map.json",
+      "sha256": "21ce694081bb9ae1bd4bc64549e72e0799ebb74705e6b650e3585d85b71ebdc1",
+      "url": "https://huggingface.co/ibm-granite/granite-3.3-8b-instruct/resolve/51dd4bc2ade4059a6bd87649d68aa11e4fb2529b/special_tokens_map.json"
+    },
+    {
+      "bytes": 3476578,
+      "durable_copy": "/Users/medha/Desktop/yc/kv_cache/data/public-four-model-dependencies-20261005/granite/tokenizer.json",
+      "restored_path": "/private/tmp/native-roster-tokenizers/granite/tokenizer.json",
+      "sha256": "91168e938f05796aa6dcca7e485e4b30ab52785320c7a6391ecef86e6c84681e",
+      "url": "https://huggingface.co/ibm-granite/granite-3.3-8b-instruct/resolve/51dd4bc2ade4059a6bd87649d68aa11e4fb2529b/tokenizer.json"
+    },
+    {
+      "bytes": 9930,
+      "durable_copy": "/Users/medha/Desktop/yc/kv_cache/data/public-four-model-dependencies-20261005/granite/tokenizer_config.json",
+      "restored_path": "/private/tmp/native-roster-tokenizers/granite/tokenizer_config.json",
+      "sha256": "f65a6a5a911424c85f157c40cfbdf06e025814c755480ba2e998d7fba1178664",
+      "url": "https://huggingface.co/ibm-granite/granite-3.3-8b-instruct/resolve/51dd4bc2ade4059a6bd87649d68aa11e4fb2529b/tokenizer_config.json"
+    },
+    {
+      "bytes": 776995,
+      "durable_copy": "/Users/medha/Desktop/yc/kv_cache/data/public-four-model-dependencies-20261005/granite/vocab.json",
+      "restored_path": "/private/tmp/native-roster-tokenizers/granite/vocab.json",
+      "sha256": "80ab859339a2525fdfbda14bc39df02dffb824aefdaf86426217bbb146d17e01",
+      "url": "https://huggingface.co/ibm-granite/granite-3.3-8b-instruct/resolve/51dd4bc2ade4059a6bd87649d68aa11e4fb2529b/vocab.json"
+    },
+    {
+      "bytes": 679,
+      "durable_copy": "/Users/medha/Desktop/yc/kv_cache/data/public-four-model-dependencies-20261005/olmo2/config.json",
+      "restored_path": "/private/tmp/native-roster-tokenizers/olmo2/config.json",
+      "sha256": "ff8cc8709a229515676797ab6f343a09391041c9a8fbbc78bfec5be4c2e3664e",
+      "url": "https://huggingface.co/allenai/OLMo-2-1124-7B-Instruct/resolve/470b1fba1ae01581f270116362ee4aa1b97f4c84/config.json"
+    },
+    {
+      "bytes": 126,
+      "durable_copy": "/Users/medha/Desktop/yc/kv_cache/data/public-four-model-dependencies-20261005/olmo2/generation_config.json",
+      "restored_path": "/private/tmp/native-roster-tokenizers/olmo2/generation_config.json",
+      "sha256": "73e7f06e4ea172c6edeb1a44cab4a603e76962a85ea7ef3245769ba46ca23a30",
+      "url": "https://huggingface.co/allenai/OLMo-2-1124-7B-Instruct/resolve/470b1fba1ae01581f270116362ee4aa1b97f4c84/generation_config.json"
+    },
+    {
+      "bytes": 916646,
+      "durable_copy": "/Users/medha/Desktop/yc/kv_cache/data/public-four-model-dependencies-20261005/olmo2/merges.txt",
+      "restored_path": "/private/tmp/native-roster-tokenizers/olmo2/merges.txt",
+      "sha256": "b6fe424e334903f7fb84d3a106d9730455f4744b9fe3c21ee136d97a00e72502",
+      "url": "https://huggingface.co/allenai/OLMo-2-1124-7B-Instruct/resolve/470b1fba1ae01581f270116362ee4aa1b97f4c84/merges.txt"
+    },
+    {
+      "bytes": 581,
+      "durable_copy": "/Users/medha/Desktop/yc/kv_cache/data/public-four-model-dependencies-20261005/olmo2/special_tokens_map.json",
+      "restored_path": "/private/tmp/native-roster-tokenizers/olmo2/special_tokens_map.json",
+      "sha256": "78afb564e81264029b25f9caf24bda2521d5bdaeff5cd3fdbc01d3da2e8ce2f2",
+      "url": "https://huggingface.co/allenai/OLMo-2-1124-7B-Instruct/resolve/470b1fba1ae01581f270116362ee4aa1b97f4c84/special_tokens_map.json"
+    },
+    {
+      "bytes": 7137177,
+      "durable_copy": "/Users/medha/Desktop/yc/kv_cache/data/public-four-model-dependencies-20261005/olmo2/tokenizer.json",
+      "restored_path": "/private/tmp/native-roster-tokenizers/olmo2/tokenizer.json",
+      "sha256": "73fd5254624f39a88e3faac6a8e11300fc3c735ed37880d4f4f08db898eaecca",
+      "url": "https://huggingface.co/allenai/OLMo-2-1124-7B-Instruct/resolve/470b1fba1ae01581f270116362ee4aa1b97f4c84/tokenizer.json"
+    },
+    {
+      "bytes": 4884,
+      "durable_copy": "/Users/medha/Desktop/yc/kv_cache/data/public-four-model-dependencies-20261005/olmo2/tokenizer_config.json",
+      "restored_path": "/private/tmp/native-roster-tokenizers/olmo2/tokenizer_config.json",
+      "sha256": "50c412c57d832057a3d5db42064c741f751e570f7c8788f037bfb0d2dd6e5f49",
+      "url": "https://huggingface.co/allenai/OLMo-2-1124-7B-Instruct/resolve/470b1fba1ae01581f270116362ee4aa1b97f4c84/tokenizer_config.json"
+    },
+    {
+      "bytes": 1611056,
+      "durable_copy": "/Users/medha/Desktop/yc/kv_cache/data/public-four-model-dependencies-20261005/olmo2/vocab.json",
+      "restored_path": "/private/tmp/native-roster-tokenizers/olmo2/vocab.json",
+      "sha256": "9e14712c91b37c7aab74b1306baa46ac342d620637a4b44523cdc3aec7d24195",
+      "url": "https://huggingface.co/allenai/OLMo-2-1124-7B-Instruct/resolve/470b1fba1ae01581f270116362ee4aa1b97f4c84/vocab.json"
+    },
+    {
+      "bytes": 306,
+      "durable_copy": "/Users/medha/Desktop/yc/kv_cache/data/public-four-model-dependencies-20261005/phi3/added_tokens.json",
+      "restored_path": "/private/tmp/native-roster-tokenizers/phi3/added_tokens.json",
+      "sha256": "f8e5a880c6c563a126d9efacb654e105fc4b66f21e5a540f04436e9487a955fb",
+      "url": "https://huggingface.co/microsoft/Phi-3.5-mini-instruct/resolve/2fe192450127e6a83f7441aef6e3ca586c338b77/added_tokens.json"
+    },
+    {
+      "bytes": 3451,
+      "durable_copy": "/Users/medha/Desktop/yc/kv_cache/data/public-four-model-dependencies-20261005/phi3/config.json",
+      "restored_path": "/private/tmp/native-roster-tokenizers/phi3/config.json",
+      "sha256": "224de4f6a15b9d2a89695ec04b7f7ab2dd93a008a506979925e5a88cb5804974",
+      "url": "https://huggingface.co/microsoft/Phi-3.5-mini-instruct/resolve/2fe192450127e6a83f7441aef6e3ca586c338b77/config.json"
+    },
+    {
+      "bytes": 195,
+      "durable_copy": "/Users/medha/Desktop/yc/kv_cache/data/public-four-model-dependencies-20261005/phi3/generation_config.json",
+      "restored_path": "/private/tmp/native-roster-tokenizers/phi3/generation_config.json",
+      "sha256": "71ff75d883319b53e16cbb8c7b61363a5138e3d342fc79dd96c2b1cb208d8ff8",
+      "url": "https://huggingface.co/microsoft/Phi-3.5-mini-instruct/resolve/2fe192450127e6a83f7441aef6e3ca586c338b77/generation_config.json"
+    },
+    {
+      "bytes": 665,
+      "durable_copy": "/Users/medha/Desktop/yc/kv_cache/data/public-four-model-dependencies-20261005/phi3/special_tokens_map.json",
+      "restored_path": "/private/tmp/native-roster-tokenizers/phi3/special_tokens_map.json",
+      "sha256": "4e87d5e13d218af26da10a072490ebc08ccadddaef10ab0ec52b33204a49e918",
+      "url": "https://huggingface.co/microsoft/Phi-3.5-mini-instruct/resolve/2fe192450127e6a83f7441aef6e3ca586c338b77/special_tokens_map.json"
+    },
+    {
+      "bytes": 1844408,
+      "durable_copy": "/Users/medha/Desktop/yc/kv_cache/data/public-four-model-dependencies-20261005/phi3/tokenizer.json",
+      "restored_path": "/private/tmp/native-roster-tokenizers/phi3/tokenizer.json",
+      "sha256": "9e2ae3d66819f163cdcfedba5078f3a3af8118c2712491ed60912f77886bda6f",
+      "url": "https://huggingface.co/microsoft/Phi-3.5-mini-instruct/resolve/2fe192450127e6a83f7441aef6e3ca586c338b77/tokenizer.json"
+    },
+    {
+      "bytes": 3984,
+      "durable_copy": "/Users/medha/Desktop/yc/kv_cache/data/public-four-model-dependencies-20261005/phi3/tokenizer_config.json",
+      "restored_path": "/private/tmp/native-roster-tokenizers/phi3/tokenizer_config.json",
+      "sha256": "92a6e3f894075fda19f47d8755c6ce65b2a974716307d13ae5d79196011ebb44",
+      "url": "https://huggingface.co/microsoft/Phi-3.5-mini-instruct/resolve/2fe192450127e6a83f7441aef6e3ca586c338b77/tokenizer_config.json"
+    },
+    {
+      "bytes": 156987808,
+      "durable_copy": "/Users/medha/Desktop/yc/kv_cache/data/public-four-model-dependencies-20261005/corpus/74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212",
+      "restored_path": "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/blobs/74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212",
+      "sha256": "74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212",
+      "url": "https://huggingface.co/datasets/Salesforce/wikitext/resolve/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00000-of-00002.parquet"
+    },
+    {
+      "bytes": 157088770,
+      "durable_copy": "/Users/medha/Desktop/yc/kv_cache/data/public-four-model-dependencies-20261005/corpus/ba090ac30dbf5461e8dcbdd1a1b8e6f3cf9c2c756d64f0c1220450acd514f720",
+      "restored_path": "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/blobs/ba090ac30dbf5461e8dcbdd1a1b8e6f3cf9c2c756d64f0c1220450acd514f720",
+      "sha256": "ba090ac30dbf5461e8dcbdd1a1b8e6f3cf9c2c756d64f0c1220450acd514f720",
+      "url": "https://huggingface.co/datasets/Salesforce/wikitext/resolve/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00001-of-00002.parquet"
+    }
+  ],
+  "schema": "four-model-public-dependency-restoration/v1",
+  "source_metadata_sha256": "9fc8c6912cf8edf1d826ed16b8139f58198237a5c349feeeacd967677f2f122d",
+  "started_unix": 1791191569.713392
+}

@@ -1,0 +1,11 @@
+{
+  "archive_sha256": "e3d024339b67505577d5c43e7f40e5b92f36257a0dd0dc8970202e824790798f",
+  "manifest_sha256": "43d3262ea8302766d69f09e9aa0a1791109c187b429c42ea1aeeb2be3735a755",
+  "private_tensor_transferred": false,
+  "production_changed": [],
+  "staged_tokenizer_audit_sha256": "4222837597732da7fdb7ba08ea0afa37347d44776f29e9e48e9806f7ea2e46f7",
+  "time": 1791056536.180597,
+  "verified_entries": 118,
+  "verified_manifest_files": 117,
+  "version": "src-v8"
+}

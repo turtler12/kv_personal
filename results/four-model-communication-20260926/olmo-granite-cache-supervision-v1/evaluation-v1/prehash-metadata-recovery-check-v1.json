@@ -1,0 +1,11 @@
+{
+  "checker_sha256": "3b33d7c1554a06bd6d01dc62acc559451232679e598ba1d04032a8d752e5864d",
+  "checkpoint_files_statted": 3,
+  "historical_tensor_hashes": 0,
+  "measurement_rows": 128,
+  "new_tensor_hashes": 0,
+  "passed": true,
+  "phase": "prehash-metadata-validated",
+  "recovery_collector_sha256": "c9cc38e30f8e8ac91c1e46cb29b059acaa4635ce94a545cf4c1cb2653b4896d3",
+  "source_files_statted": 64
+}

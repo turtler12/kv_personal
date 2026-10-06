@@ -1,0 +1,20 @@
+{
+  "diagnostic_result_sha256": "0814c4d4278ecfea5bffa2077a5a278856d0975ff24bdbde7681ad3afbb8f122",
+  "files": {
+    "campaign-v10": {
+      "completed_training_prefix_sha256": "86d6fe15b2663b7180988cf7f2ce97158bf13fc1fc3ba7a305e5c7e26bccbd7b",
+      "full_lines": 1793,
+      "full_sha256": "8cf9b799e0f39aca63ac1006f7635c93d42410541c4c7db7e6b5363fff0ae5e1",
+      "prefix_lines": 1537,
+      "training_rows": 512
+    },
+    "campaign-v11": {
+      "completed_training_prefix_sha256": "6aba394d6dc33d30bf91c46deb79bca3322c45c99cbe02ba79eb263923ec7aa8",
+      "full_lines": 2049,
+      "full_sha256": "6aba394d6dc33d30bf91c46deb79bca3322c45c99cbe02ba79eb263923ec7aa8",
+      "prefix_lines": 2049,
+      "training_rows": 1024
+    }
+  },
+  "time": 1791103781.7923326
+}

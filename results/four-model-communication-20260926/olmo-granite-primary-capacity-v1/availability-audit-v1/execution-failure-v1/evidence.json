@@ -1,0 +1,49 @@
+{
+  "child_reaped": true,
+  "claim": {
+    "bytes": 71,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/availability-audit-v1/availability-audit-v1.claim",
+    "sha256": "4dc88c60ba87407673b781c48d33f2176dcffa4f614bdd17e28300e94283f82e"
+  },
+  "exec_session": 14327,
+  "exposure_scan_started": false,
+  "failure": {
+    "bytes": 390,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/availability-audit-v1/availability-audit-failure-v1.json",
+    "sha256": "22ac4ba5a32de40965b6eff58abdd1a21deb676a0345180a4012679d13271fe7"
+  },
+  "files": {
+    "exit.json": {
+      "bytes": 395,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/availability-audit-v1/execution-failure-v1/exit.json",
+      "sha256": "ac87ecbf9f7d7197fef562d75300146ef7ebebb05c30f5798c60e401aff891c3"
+    },
+    "launch.json": {
+      "bytes": 320,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/availability-audit-v1/execution-failure-v1/launch.json",
+      "sha256": "7ac84fcdc490335672b7745929c477d2f88440ac91ad5724d72f530ad80d0d28"
+    },
+    "stderr.log": {
+      "bytes": 1873,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/availability-audit-v1/execution-failure-v1/stderr.log",
+      "sha256": "1b8fc4a0cc2a08821db552f6f72a5ed42ffd4dac5dee5b3b8d1548606a08bf6c"
+    }
+  },
+  "gpu_used": false,
+  "model_or_tensor_used": false,
+  "producer": {
+    "bytes": 25330,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/availability-audit-v1/prepare_availability.py",
+    "sha256": "a63d6a68c185eb4506696a9a071857574da60d4172fa4e59d87b87fc953be666"
+  },
+  "quality_certified": false,
+  "recorded_utc": "2026-10-05T09:13:23.344118+00:00",
+  "returncode": 1,
+  "review": {
+    "bytes": 2600,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/availability-audit-v1/code-review-v1.json",
+    "sha256": "8a788a187541619475a8406ae657aad47866f7a6d99dd7df903eae82e08160b1"
+  },
+  "schema": "olmo-granite-primary-capacity-audit-failure-evidence/v1",
+  "selection_performed": false
+}

@@ -1,0 +1,25 @@
+{
+  "archive": {
+    "bytes": 15024290,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-repeat-pass-v1/training-v1/code-config-data-v1.tar.gz",
+    "sha256": "8c352406678ef22a46d47ef0b629a6edd0a6294e3bb706dab113cb1ccb91fd49"
+  },
+  "config": {
+    "bytes": 12073,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-repeat-pass-v1/training-v1/protocol-gh200-v1.json",
+    "sha256": "4bfe74f6f410aea5a204a4e4d321ea11cd7517c5054b4d61a30530cbdab8666a"
+  },
+  "contains_tensors": false,
+  "files": 26,
+  "manifest": {
+    "bytes": 7333,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-repeat-pass-v1/training-v1/upload-manifest-v1.json",
+    "sha256": "834e290cc25910947c1b3147781a56089175c3e00b3f989449691dc87ad7995e"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-repeat-pass-training-bundle/v1",
+  "winner_selected": false
+}

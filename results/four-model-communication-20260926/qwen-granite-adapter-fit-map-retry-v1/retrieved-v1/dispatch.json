@@ -1,0 +1,12 @@
+{
+  "config_sha256": "4c3cf66090d899f67e61c91c8684e431ed0191a7c9eb88aafc499419b92c31ae",
+  "monitor_pid": 487551,
+  "output": "/home/ubuntu/model-mesh-20260926/qwen-granite-adapter-fit-map-retry-v1/attempt-v1/run-v1",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-adapter-fit-dispatch/v1",
+  "unix": 1791007321.7663002,
+  "winner_selected": false
+}

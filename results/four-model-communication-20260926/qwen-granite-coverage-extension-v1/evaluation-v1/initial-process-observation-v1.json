@@ -1,0 +1,60 @@
+{
+  "observed_unix": 1791018268.55381,
+  "status": {
+    "FAILED.json": null,
+    "cleanup.json": null,
+    "current_endpoint_rows": 0,
+    "dispatch.json": {
+      "config_sha256": "80b1cafdc1e1740f71628ec4123a5f4b66f6fe218251bf08c11a38334ce188c0",
+      "monitor_pid": 497152,
+      "output": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-v1/attempt-v1/run-v1",
+      "promotion_allowed": false,
+      "qualification_allowed": false,
+      "quality_certified": false,
+      "route_qualified": false,
+      "schema": "qwen-granite-coverage-extension-evaluation-dispatch/v1",
+      "unix": 1791018257.8871498,
+      "winner_selected": false
+    },
+    "exit.json": null,
+    "extended_endpoint_rows": 0,
+    "gpu_owners": [
+      "GPU-6921986c-762e-7cca-b03f-abc354e13109, 497153, 548 MiB"
+    ],
+    "launch.json": {
+      "config_sha256": "80b1cafdc1e1740f71628ec4123a5f4b66f6fe218251bf08c11a38334ce188c0",
+      "cublas_workspace_config": ":4096:8",
+      "monitor_pid": 497152,
+      "pid": 497153,
+      "promotion_allowed": false,
+      "qualification_allowed": false,
+      "quality_certified": false,
+      "route_qualified": false,
+      "started_unix": 1791018257.9110372,
+      "timeout_seconds": 1800.0,
+      "winner_selected": false
+    },
+    "monitor-launch.json": {
+      "arguments": [
+        "/home/ubuntu/model-mesh-20260926/runtime/bin/python",
+        "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-v1/code-v1/launch_evaluation.py",
+        "--config",
+        "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-v1/code-v1/protocol-gh200-v1.json",
+        "--config-sha256",
+        "80b1cafdc1e1740f71628ec4123a5f4b66f6fe218251bf08c11a38334ce188c0",
+        "--monitor"
+      ],
+      "config_sha256": "80b1cafdc1e1740f71628ec4123a5f4b66f6fe218251bf08c11a38334ce188c0",
+      "monitor_pid": 497152,
+      "output": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-v1/attempt-v1/run-v1",
+      "promotion_allowed": false,
+      "qualification_allowed": false,
+      "quality_certified": false,
+      "route_qualified": false,
+      "schema": "qwen-granite-coverage-extension-evaluation-monitor-launch/v1",
+      "unix": 1791018257.8871498,
+      "winner_selected": false
+    },
+    "native_references_complete": 0
+  }
+}

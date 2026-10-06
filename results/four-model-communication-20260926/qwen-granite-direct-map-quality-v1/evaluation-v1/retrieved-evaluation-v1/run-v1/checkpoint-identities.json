@@ -1,0 +1,55 @@
+{
+  "after": {
+    "direct_map_endpoint_03456_checkpoint": {
+      "bytes": 278289465,
+      "device": 64769,
+      "inode": 29047096,
+      "mtime_ns": 1791255767460651435,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/training-v1/attempt-v1/run-v1/direct_primary_monotone/adapter-endpoint-direct_primary_monotone-03456.pt"
+    },
+    "pure_kl_control_endpoint_03456_checkpoint": {
+      "bytes": 278287801,
+      "device": 64769,
+      "inode": 29046607,
+      "mtime_ns": 1791239064005980841,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/training-v1/attempt-v1/run-v1/pure_kl_control/adapter-endpoint-pure_kl_control-03456.pt"
+    },
+    "seeded_untrained_checkpoint": {
+      "bytes": 278287609,
+      "device": 64769,
+      "inode": 28024586,
+      "mtime_ns": 1791007404477189683,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-adapter-fit-map-retry-v1/attempt-v1/run-v1/training/adapter-seeded-untrained.pt"
+    }
+  },
+  "before": {
+    "direct_map_endpoint_03456_checkpoint": {
+      "bytes": 278289465,
+      "device": 64769,
+      "inode": 29047096,
+      "mtime_ns": 1791255767460651435,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/training-v1/attempt-v1/run-v1/direct_primary_monotone/adapter-endpoint-direct_primary_monotone-03456.pt"
+    },
+    "pure_kl_control_endpoint_03456_checkpoint": {
+      "bytes": 278287801,
+      "device": 64769,
+      "inode": 29046607,
+      "mtime_ns": 1791239064005980841,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/training-v1/attempt-v1/run-v1/pure_kl_control/adapter-endpoint-pure_kl_control-03456.pt"
+    },
+    "seeded_untrained_checkpoint": {
+      "bytes": 278287609,
+      "device": 64769,
+      "inode": 28024586,
+      "mtime_ns": 1791007404477189683,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-adapter-fit-map-retry-v1/attempt-v1/run-v1/training/adapter-seeded-untrained.pt"
+    }
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-direct-map-quality-evaluation-checkpoint-identities/v1",
+  "unchanged": true,
+  "winner_selected": false
+}

@@ -1,0 +1,326 @@
+{
+  "accepted_evidence_bindings": {
+    "accepted_cache_fresh_dev_preparer": {
+      "bytes": 21382,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-cache-supervision-v1/prepare_fresh_dev.py",
+      "sha256": "0a337302502b9c8b364c9df7dc51574bba10b9f44936fae8632ee2cac883ca72"
+    },
+    "accepted_cache_fresh_dev_review": {
+      "bytes": 3635,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-cache-supervision-v1/fresh-dev-preparer-review-v1.json",
+      "sha256": "ffc47e34778629fc5683652e42b55ff12d2b15491ea84cf0402d9bfd39bb4169"
+    },
+    "accepted_cache_fresh_dev_tests": {
+      "bytes": 9576,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-cache-supervision-v1/test_prepare_fresh_dev.py",
+      "sha256": "2ebcce3572912020029929a62eeedf9967fedd5220ed5ddcc6f2866baf2d2e20"
+    },
+    "accepted_cache_mse_evaluation_acceptance": {
+      "bytes": 1006,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-cache-supervision-v1/evaluation-v1/evaluation-independent-acceptance-v1.json",
+      "sha256": "bffa1973985f74685db9fa153859e0d25fded47fa5a9cd410f35799da5eee9b6"
+    },
+    "accepted_cache_mse_evaluation_physical_closure": {
+      "bytes": 62779,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-cache-supervision-v1/evaluation-v1/evaluation-physical-closure-v1.json",
+      "sha256": "ec71257bc21eebb2f031868c2119c5029cea74caef936244f7ab18d756e10352"
+    },
+    "accepted_cache_mse_evaluation_result": {
+      "bytes": 12609,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-cache-supervision-v1/evaluation-v1/retrieved-evaluation-v1/run-v1/result.json",
+      "sha256": "289139a6853284a72077cc3923a6f5a413bf6604ad0edc559cc16e2fe6c44814"
+    },
+    "accepted_cache_mse_failure_comparison": {
+      "bytes": 6598,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-cache-supervision-v1/evaluation-v1/comparison-v1.json",
+      "sha256": "bb029cf4a438b52ec9c56942e3605f122adbcc7238f1bcdd462e205e146e3b2c"
+    },
+    "accepted_cache_supervision_dev_acceptance": {
+      "bytes": 723,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-cache-supervision-v1/data-v1/fresh-dev-independent-acceptance-v1.json",
+      "sha256": "23cacc18222bb5d7cab2c0d07f610b7726c20e2952192ce284cd9b2d77f1b7d9"
+    },
+    "accepted_cache_supervision_dev_cases": {
+      "bytes": 2317927,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-cache-supervision-v1/data-v1/fresh-dev-cases-v1.json",
+      "sha256": "9fc8c6912cf8edf1d826ed16b8139f58198237a5c349feeeacd967677f2f122d"
+    },
+    "accepted_calibration_acceptance": {
+      "bytes": 1026,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/calibration-v1/calibration-independent-acceptance-v1.json",
+      "sha256": "809c708cf54df0b94f9047b4ea8ec8f9bd79a93a4086f26100e9c9d2fcc011f1"
+    },
+    "accepted_calibration_physical_closure": {
+      "bytes": 40759,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/calibration-v1/calibration-physical-closure-v1.json",
+      "sha256": "eb0cb7e20592aa247a9fc41825caac1624e46f08f22a198be145d3aa054fa96c"
+    },
+    "accepted_calibration_result": {
+      "bytes": 5715500,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/calibration-v1/retrieved-calibration-v1/run-v1/result.json",
+      "sha256": "a0b0a81325e14aaa76288fa7966cce82115de761fd1d96020b5130b7d339ca0e"
+    },
+    "accepted_corpus_pin": {
+      "bytes": 1033,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/data-scale-v1/corpus-pin.json",
+      "sha256": "08dadaa3bd40a62da2b2a559fda0de089f2b29a3d3bee536d2306417b93080b4"
+    },
+    "accepted_frozen_mapping": {
+      "bytes": 2866125,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/calibration-v1/retrieved-calibration-v1/run-v1/FROZEN-MAPPING.json",
+      "sha256": "da8ad9c4f61c7734bc3c014fb38a6dd58a60da936f6a8434012a3c75baaf7319"
+    },
+    "accepted_frozen_mesh_adapter_copy": {
+      "bytes": 13518,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/evaluation-v1/upload-v1/mesh_adapter.py",
+      "sha256": "9ecff4481e3e849f7f1992339661f79386681f6d22b87dddf78e727b96182840"
+    },
+    "accepted_initialization_acceptance": {
+      "bytes": 1061,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/initialization-trace-retry-v1/initialization-independent-acceptance-v1.json",
+      "sha256": "28ac61512986c0b224b174c31a1c5e472a86fecffbadbc5588b4b5efef240012"
+    },
+    "accepted_initialization_physical_closure": {
+      "bytes": 13267,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/initialization-trace-retry-v1/initialization-physical-closure-v1.json",
+      "sha256": "1722d61b160edbfadaa3054d76191289184b30dcc5a53abc18c5995771203d41"
+    },
+    "accepted_initialization_result": {
+      "bytes": 4363,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/initialization-trace-retry-v1/retrieved-initialization-v1/run-v1/result.json",
+      "sha256": "f9c7a72fbcb7c7fa7261f6ff67e65776254e1d05c11b68b352808e477ac564b9"
+    },
+    "accepted_initialized_adapter_manifest": {
+      "bytes": 3978,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/training-resource-contract-v1/initialized-adapter-manifest.json",
+      "sha256": "e5aaebf65cd055dfcf406cef1dbe89eeefd5b5a9e6d79050a0cbe130d7167a83"
+    },
+    "accepted_initialized_checkpoint_metadata": {
+      "bytes": 5510,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/initialization-trace-retry-v1/retrieved-initialization-v1/run-v1/initialization/adapter-initialized-primary-monotone.json",
+      "sha256": "30ef2c29b00ebebb0f57f5d26f8b011ea7c87643fb6d1eb73e6fe8de8e39bec6"
+    },
+    "accepted_mesh_data": {
+      "bytes": 18997,
+      "path": "/Users/medha/Desktop/yc/kv_cache/research/router/research/real_kv_transfer/mesh_data.py",
+      "sha256": "3894321461ef97b6febf3d3046a5c0beb3d5563f5bfbbf5a57dbec3c5cbb5c40"
+    },
+    "accepted_original_cases": {
+      "bytes": 1486247,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-natural-pilot-v1/cases-v1.json",
+      "sha256": "cbc28bfdf20d7b6b39c4de42dec348c81ed1cb11a2d60d65b66a327eb81c8a3f"
+    },
+    "accepted_original_prepare": {
+      "bytes": 19964,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-natural-pilot-v1/prepare_data.py",
+      "sha256": "f349d948d0446856be096b4f1aab774c5933efbe75d62ad6b9832cfc7e13ec42"
+    },
+    "accepted_primary_evaluation_acceptance": {
+      "bytes": 1038,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/evaluation-v1/evaluation-independent-acceptance-v1.json",
+      "sha256": "5223a1727ad1b2256ff8aa33e9ad196a313ae12d3e31f6175da2d4d6e7d9e890"
+    },
+    "accepted_primary_evaluation_physical_closure": {
+      "bytes": 68016,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/evaluation-v1/evaluation-physical-closure-v1.json",
+      "sha256": "a7098c883297427804484fd7ffd316c1a2529e30317b0af44448bdf122997791"
+    },
+    "accepted_primary_evaluation_result": {
+      "bytes": 13944,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/evaluation-v1/retrieved-evaluation-v1/run-v1/result.json",
+      "sha256": "a3e5e8ecc4316e9bb56814e074b7895ef945a0952b2b5407f6bb62537818ce64"
+    },
+    "accepted_primary_mapping_comparison": {
+      "bytes": 6054,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/evaluation-v1/comparison-v1.json",
+      "sha256": "f57c4605565f3935b10298a7aec06ad0302d79ec50bb23153ddf012f0a220735"
+    },
+    "accepted_primary_training_acceptance": {
+      "bytes": 1064,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/training-resource-contract-v1/training-independent-acceptance-v1.json",
+      "sha256": "dcca60449567d81f735739e76d73571db65375d5e8cae8d092a04d34f2ee85cd"
+    },
+    "accepted_primary_training_config": {
+      "bytes": 11898,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/training-resource-contract-v1/protocol-h100-v1.json",
+      "sha256": "2e08b038bb1a3268f6cf389fe749fea09ba17ef6df6a60aac483a425fce24a3d"
+    },
+    "accepted_primary_training_driver": {
+      "bytes": 50373,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/training-resource-contract-v1/training_phase.py",
+      "sha256": "b230b1ff110101a7ea82f9955d3714435dfe816d6a26cc341bc9ab9f8f82a0a4"
+    },
+    "accepted_primary_training_physical_closure": {
+      "bytes": 541210,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/training-resource-contract-v1/training-physical-closure-v1.json",
+      "sha256": "5c8c5e9abbb334ce6d6327eac0e5794b9b053e5d69d3ccbc4fe6c78db007665d"
+    },
+    "accepted_primary_training_resources": {
+      "bytes": 1082775,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/training-resource-contract-v1/retrieved-training-resource-contract-v1/run-v1/resources.jsonl",
+      "sha256": "a2d94001261a4532ef66403a519bcdc11c941d4d0bd6ac10ec50719ef645ac5d"
+    },
+    "accepted_primary_training_result": {
+      "bytes": 4369,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/training-resource-contract-v1/retrieved-training-resource-contract-v1/run-v1/result.json",
+      "sha256": "aece41a1046ffadff0fc74d6115590b22162bb32f4d7d278f85d57014bb7f17b"
+    },
+    "accepted_primary_training_summary": {
+      "bytes": 1070,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/training-resource-contract-v1/retrieved-training-resource-contract-v1/run-v1/training/summary.json",
+      "sha256": "4d38bcdbaa841c357b3c35358c5fc34ed42f2187eb63cf20da07b77c66433934"
+    },
+    "accepted_rendering": {
+      "bytes": 34984,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-natural-pilot-v1/mesh_rendering.py",
+      "sha256": "267cdde5f3754e62c9f2f409ea8293b53c838ae9d8011cf1e89cf5d7a3e5fded"
+    },
+    "accepted_selected_layer_training_helper": {
+      "bytes": 18733,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/selected_layer_training.py",
+      "sha256": "e686dd2f531bbdc7cd2e0507de7fa5181d6d8053fc7dd349c4a7bdcc60b8b311"
+    },
+    "accepted_selector": {
+      "bytes": 18993,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-pure-kl-coverage-v1/prepare_data.py",
+      "sha256": "dc75205258feade1dbaa38da88d297ab616c83a7f06cd65d89ac2feae4dc3a8e"
+    },
+    "accepted_selector_candidate_dependency_inventory": {
+      "bytes": 924345,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/fresh-dev-candidate-repair-v1.json",
+      "sha256": "3725a03352df79184659cd400150652a9b7d19f89f7c9ba8d4db5ee0298fdb0b"
+    },
+    "accepted_selector_repair_kernel": {
+      "bytes": 43730,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/prepare_fresh_dev_repair.py",
+      "sha256": "0e08b931359df5d55ffc590ecc95e9870efe9e6d6e900a41ac2cf60680cebc3c"
+    },
+    "accepted_selector_repair_review": {
+      "bytes": 9659,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/fresh-dev-preparer-repair-review-v1.json",
+      "sha256": "82e39fb21926b8f561d3776ef4552226354a4c54a9e569745bcb1c945a54be94"
+    },
+    "accepted_selector_repair_tests": {
+      "bytes": 23736,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/test_prepare_fresh_dev_repair.py",
+      "sha256": "92c7f0fda8560da0cf3df77dc1409292c4ae3907acf43cc6d53a43c632eb7690"
+    },
+    "accepted_source_capture_acceptance": {
+      "bytes": 932,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-route-v1/capture-independent-acceptance-v1.json",
+      "sha256": "937392a4a705f9cac4ca063afab3472a767c4a743948c20b200f55c6b414764a"
+    },
+    "accepted_source_capture_physical_closure": {
+      "bytes": 546994,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-route-v1/capture-physical-closure-v1.json",
+      "sha256": "3fa66b3957c2a09870b808a855bb312f15d4724ae87fc73379616201f96acc61"
+    },
+    "accepted_source_capture_result": {
+      "bytes": 6206,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-route-v1/retrieved-capture-v1/run-v1/result.json",
+      "sha256": "b4e8d811f38d4f08c035f32a3193c4a32906a55ac84daa9843d69d39efb744e7"
+    },
+    "accepted_train_replay_acceptance": {
+      "bytes": 928,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-train-replay-v1/replay-independent-acceptance-v1.json",
+      "sha256": "cf774a2010c235796ec0eacc2777dd34ff95cb9c93db2742d413324f8d7b3e91"
+    },
+    "accepted_train_replay_physical_closure": {
+      "bytes": 42178,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-train-replay-v1/replay-physical-closure-v1.json",
+      "sha256": "bf3739a193da68a32f949860f4a0ce557d62249a2b76ed860453c306896c28f6"
+    },
+    "accepted_train_replay_plan": {
+      "bytes": 7295,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-train-replay-v1/PLAN.md",
+      "sha256": "1938ab041537e51a6ddc215f5770e03a24ce52acedb4a74dda980597820b4030"
+    },
+    "accepted_train_replay_result": {
+      "bytes": 13334,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-train-replay-v1/retrieved-replay-v1/run-v1/result.json",
+      "sha256": "87e721c623f6f7e0955b92933b56792f6a8e30fa3726dd477e70d8ecdabab8f6"
+    },
+    "accepted_train_replay_selection": {
+      "bytes": 39071,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-train-replay-v1/data-freeze-v1/selection-v1.json",
+      "sha256": "68dc05fb5361a63025b3361d9590ce7dd8064a3fd84f94af9de88f93e4049c15"
+    },
+    "accepted_training_cases": {
+      "bytes": 18739210,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-route-v1/data-v1/cases-v1.json",
+      "sha256": "97720edec35e67686046342f0264d2e29244472987a051b7edceec32c9d10266"
+    },
+    "accepted_training_source_manifest": {
+      "bytes": 120530038,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-route-v1/retrieved-capture-v1/run-v1/source/combined-manifest.json",
+      "sha256": "bb1b92f94e9eade597dae715ae1cefd4ed3bcf9d13e31008e24647e7e62c01df"
+    }
+  },
+  "additional_quarantined_empty_metadata": [
+    {
+      "bytes": 0,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/native-roster-preflight-v1/failed-parity-gh200-v1/parity-v1/resource-observations.jsonl",
+      "reason": "historical_empty_resource_observation_log_no_rows",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/native-roster-preflight-v1/failed-parity-h100-v1/parity-v1/resource-observations.jsonl",
+      "reason": "historical_empty_resource_observation_log_no_rows",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "approved": true,
+  "plan": {
+    "bytes": 16546,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/PLAN.md",
+    "sha256": "658ac801300392103fcc6450eb878397c0bf692919ff73f557957867e8613368"
+  },
+  "predecessor_candidate": {
+    "bytes": 924345,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/fresh-dev-candidate-repair-v1.json",
+    "sha256": "3725a03352df79184659cd400150652a9b7d19f89f7c9ba8d4db5ee0298fdb0b"
+  },
+  "predecessor_preparer": {
+    "bytes": 43730,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/prepare_fresh_dev_repair.py",
+    "sha256": "0e08b931359df5d55ffc590ecc95e9870efe9e6d6e900a41ac2cf60680cebc3c"
+  },
+  "predecessor_review": {
+    "bytes": 9659,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/fresh-dev-preparer-repair-review-v1.json",
+    "sha256": "82e39fb21926b8f561d3776ef4552226354a4c54a9e569745bcb1c945a54be94"
+  },
+  "predecessor_tests": {
+    "bytes": 23736,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/test_prepare_fresh_dev_repair.py",
+    "sha256": "92c7f0fda8560da0cf3df77dc1409292c4ae3907acf43cc6d53a43c632eb7690"
+  },
+  "preparer": {
+    "bytes": 25257,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/prepare_fresh_dev.py",
+    "sha256": "55a2afa4e24b8298be9b17641b6c34eea777c287c8b76a5e24eac97113870121"
+  },
+  "promotion_allowed": false,
+  "prospective_inputs": {
+    "bytes": 33080,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/prospective-inputs-v1.json",
+    "sha256": "04903ac0fecb4d0c79d4310a8768465e662bdf6784c52e596f2e2c1b1162b8c1"
+  },
+  "prospective_plan_review": {
+    "bytes": 1375,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/prospective-plan-review-v1.json",
+    "sha256": "53b8c762eed7ea4f523d30b1916ead1289d3acb2a29e5e69c8c156a77d478de0"
+  },
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "olmo-granite-two-source-gate-fresh-dev-preparer-review/v1",
+  "tests": {
+    "bytes": 12947,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/test_prepare_fresh_dev.py",
+    "sha256": "bc4fbd5ac48c2c562d8efd8dc6f62b3b669ab7d07d81ee857eb886a7c8f90f64"
+  },
+  "verdict": "APPROVE_METADATA_ONLY_FRESH_DEV_PREPARER",
+  "winner_selected": false
+}

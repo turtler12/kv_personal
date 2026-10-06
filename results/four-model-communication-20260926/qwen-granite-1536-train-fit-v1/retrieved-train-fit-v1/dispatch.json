@@ -1,0 +1,12 @@
+{
+  "config_sha256": "5274bbd3cd8da5297975d06124b0dadf362c9c62e3b257ab4bd25eb869301fb5",
+  "monitor_pid": 510696,
+  "output": "/home/ubuntu/model-mesh-20260926/qwen-granite-1536-train-fit-v1/attempt-v1/run-v1",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-1536-train-fit-dispatch/v1",
+  "unix": 1791030930.8138344,
+  "winner_selected": false
+}

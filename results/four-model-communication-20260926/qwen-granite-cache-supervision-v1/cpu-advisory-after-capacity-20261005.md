@@ -1,0 +1,9 @@
+# CPU advisory; not an approved or queued experiment
+
+Recorded before the fixed cache-supervision contrast completed. This recommendation is conditional on its result and grants no GPU or data selection authority by itself.
+
+Evidence: Qwen pure-KL576→1536 improved mean KL by0.10415/0.15000 and NLL by0.06045/0.12495 (qwen-granite-repeat-pass-bridge-v1/evaluation-v1/comparison-v1.json). Another1536→2496 repeat shrank to KL gains0.03056/0.02904. Matched fresh coverage added only0.03473/0.03101 KL and0.05067/0.01971 NLL against repeat (qwen-granite-matched-fresh-coverage-v1/evaluation-v1/comparison-v1.json). All remain above absolute0.02 targets. Qwen latent capacity was essentially null: KLgain−0.00076/+0.00116. OLMo primary capacity gave NLLgains0.02179/0.01873 with22/19 wins whileKLremained0.694/0.699; its previouscache supervision gave only0.01038/0.01544 NLLgain. These are accepted diagnostic comparisons, not mechanism identification or route certification.
+
+Independent advisory from /root/cache_eval_infra: if current N objective contrast is null, consider one prospectively fixed adjacent source-layer mixer per target layer within a matched compute/parameter envelope; this tests fixed depth correspondence directly. If N materially helps but still misses absolute gates, consider one-step recipient-state consistency after advancing the mapped cache. Neither is implemented, approved, queued, or allowed to reuse exposed DEV. Any next study requires its own prospective hypothesis, fixed comparator, fresh outcomes-blind cohort, and unchanged relevant quality/causal gates. Do not interpret this as evidence that either mechanism works.
+
+Do not continue generic repeats, generic capacity, or another generic coverage pass absent new evidence. Stop the current fixedNcontrast regardless of outcome; no weight/rank/seed/checkpoint/gate sweep.

@@ -1,0 +1,39 @@
+{
+  "comparison": {
+    "bytes": 22816,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/comparison-v1.json",
+    "sha256": "84e3097f87afee12425726c0d0d367fb4b81697bcacd0ddb626211cebd5baa4e"
+  },
+  "evaluation_config": {
+    "bytes": 11798,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/protocol-gh200-v1.json",
+    "sha256": "a13b1feeefe404136c70011f5438624a05c29ce1fa66831f3e9cd9c37a631393"
+  },
+  "finding": "No training/evaluation forward-map mismatch found in inspected frozen paths.",
+  "findings": [
+    "Training and evaluation bind identical adapter/rendering/fit-probe/selected-layer helpers.",
+    "Both mapping forwards read self.selected; strict checkpoint loading overwrites constructor selected buffer, then evaluation verifies exact direct map.",
+    "Direct training KL mean first64=7.376731902360916 and last64=6.111890964210033; held-out KL mean6.052833661437035.",
+    "Degradation is present during training and held-out evaluation. The fixed960-update map-only warm start failed to recover baseline fidelity."
+  ],
+  "inference": "Changing source-layer selection while retaining transforms learned under normalized depth likely disrupted their fit. This does not establish a deeper mechanism or reject cold-start map-specific training.",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "recorded_utc": "2026-10-06T03:37:16.358555+00:00",
+  "reviewed_by": "/root/cache_eval_infra",
+  "route_qualified": false,
+  "schema": "qwen-granite-direct-map-training-evaluation-semantics-inspection/v1",
+  "scope": "Read-only code/metadata inspection; zero network calls or tensor reads/hashes.",
+  "training_config": {
+    "bytes": 15065,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/training-v1/protocol-gh200-v1.json",
+    "sha256": "b6fa3ad061eb326f506a4ad391c65d3a8d37d8228bc686a3ca85c2db00cc9d95"
+  },
+  "training_updates": {
+    "bytes": 6837810,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/training-v1/collection-v1/metadata/run-v1/direct_primary_monotone/updates.jsonl",
+    "sha256": "cca2624e8f0659bb4616cc7308b34ec724b4720e3bcbd382310b36d05bab6e48"
+  },
+  "winner_selected": false
+}

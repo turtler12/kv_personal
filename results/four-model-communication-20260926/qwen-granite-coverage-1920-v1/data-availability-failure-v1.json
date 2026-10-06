@@ -1,0 +1,51 @@
+{
+  "available_per_quartile": {
+    "q1": 19,
+    "q2": 20,
+    "q3": 37,
+    "q4": 119
+  },
+  "cohort_frozen": false,
+  "error_message": "insufficient training candidates in approximately-512: {'q1': 19, 'q2': 20, 'q3': 37, 'q4': 119}",
+  "error_type": "AuditError",
+  "exec_session": 34220,
+  "exit_code": 1,
+  "failed_bucket": "approximately-512",
+  "fixed_training_cases": 1920,
+  "fixed_validation_cases": 64,
+  "gpu_used": false,
+  "model_forward_performed": false,
+  "network_used": false,
+  "output_directory_exists": false,
+  "pid": 30591,
+  "plan_review": {
+    "bytes": 1032,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-1920-v1/prospective-plan-review-v1.json",
+    "sha256": "5e9830731c2a7e5aa9f740d01d0d16cbe5970b8702dea53d58b684a710a30d58"
+  },
+  "preparer": {
+    "bytes": 52992,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-1920-v1/prepare_data.py",
+    "sha256": "0a1883f0aba8cae2fe073e962b0c68c6eab4572e62c3d0d50166495e3cef1b3d"
+  },
+  "preparer_review": {
+    "bytes": 11886,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-1920-v1/data-preparer-review-v1.json",
+    "sha256": "33a051b0ba6625ebd50ca950fed4d5ebfe20cd76ff8f8b155113adfe796543bc"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "required_per_quartile": 240,
+  "route_qualified": false,
+  "schema": "qwen-granite-coverage-1920-data-availability-failure/v1",
+  "state": "STOPPED_FIXED_COHORT_UNAVAILABLE_IN_DECLARED_SELECTOR",
+  "tensor_values_read": false,
+  "tests": {
+    "bytes": 16595,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-1920-v1/test_prepare_data.py",
+    "sha256": "333e17020f12e4e35dee9b94d4cb784b3f58018a1bae4432fd85e07bf5022551"
+  },
+  "unix": 1791023843.114309,
+  "winner_selected": false
+}

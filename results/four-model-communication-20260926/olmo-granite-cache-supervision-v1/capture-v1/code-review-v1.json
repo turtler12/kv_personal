@@ -1,0 +1,72 @@
+{
+  "approved": true,
+  "files": {
+    "build_capture_bundle.py": {
+      "bytes": 15618,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-cache-supervision-v1/capture-v1/build_capture_bundle.py",
+      "sha256": "65052b4dd44c2ddb1780706faea0118b93b018a70c003d62734c67c573af1e22"
+    },
+    "capture_phase.py": {
+      "bytes": 39943,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-cache-supervision-v1/capture-v1/capture_phase.py",
+      "sha256": "2aa48122ca5e81e1aa9cb6351819953c01e995da8d31e7a8e5f166aabcbf06bd"
+    },
+    "collect_capture.py": {
+      "bytes": 43285,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-cache-supervision-v1/capture-v1/collect_capture.py",
+      "sha256": "bd7851a75f658260e4fe9ec7d82bfda8acda02ed1d92e00ea5c8ad370bd3d24a"
+    },
+    "launch_capture.py": {
+      "bytes": 14262,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-cache-supervision-v1/capture-v1/launch_capture.py",
+      "sha256": "97d573783300354c3fae8797ca456b8436ff24f0db5a855f9cef447bdc98fe22"
+    },
+    "operate_capture.py": {
+      "bytes": 6740,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-cache-supervision-v1/capture-v1/operate_capture.py",
+      "sha256": "07ded91cd253dce837fabe4b1f563031b06da98b59cb4725f2b14666124ca0b7"
+    },
+    "test_build_capture_bundle.py": {
+      "bytes": 5714,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-cache-supervision-v1/capture-v1/test_build_capture_bundle.py",
+      "sha256": "41458f14be00d12a14b7fba9d7d408958479c9a71d2b91f660f85a091c41ab57"
+    },
+    "test_capture_phase.py": {
+      "bytes": 12243,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-cache-supervision-v1/capture-v1/test_capture_phase.py",
+      "sha256": "036a57469f9c7f25befa40b3302f2d09f7414953beb79b798bf68cdf12b0363e"
+    },
+    "test_collect_capture.py": {
+      "bytes": 10371,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-cache-supervision-v1/capture-v1/test_collect_capture.py",
+      "sha256": "15bdd7111d44c11ecf238fa7ec8d649526000cfd034334638bad54d0f5a02455"
+    },
+    "test_launch_capture.py": {
+      "bytes": 5678,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-cache-supervision-v1/capture-v1/test_launch_capture.py",
+      "sha256": "62a9a9fe494edd768d0d2f982b07497a4d550e03dea6910f3896f70148a13012"
+    },
+    "test_operate_capture.py": {
+      "bytes": 4397,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-cache-supervision-v1/capture-v1/test_operate_capture.py",
+      "sha256": "53f2679e31771fc639c9729bd2a09d391105880abd9c5fb072c44e3cc67378ca"
+    }
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reviewer": "root",
+  "route_qualified": false,
+  "schema": "olmo-granite-cache-supervision-source-capture-code-review/v1",
+  "validation": {
+    "actual_archive_transport_roundtrip": true,
+    "actual_nested_prospective_flags_regression": true,
+    "actual_training_acceptance_required": true,
+    "no_actual_build_or_gpu_run": true,
+    "pyright_errors": 0,
+    "ruff": "PASS",
+    "tests_passed": 29
+  },
+  "verdict": "APPROVE_SOURCE_CAPTURE_IMPLEMENTATION",
+  "winner_selected": false
+}

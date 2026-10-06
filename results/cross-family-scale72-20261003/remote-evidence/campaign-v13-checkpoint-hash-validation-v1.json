@@ -1,0 +1,61 @@
+{
+  "adoption_proof_sha256": "68971c98dab3ff55d4823495f04a9dda86e03a96d49834a9f5e7a0ea3dce5eb4",
+  "adoption_sha256": "adad7bbcca63216757445dc7fce0a3cfbc5a9cc1551616aa0c03d04edebc68dc",
+  "campaign": "campaign-v13",
+  "checkpoint_payloads_rehashed_on_original_host": true,
+  "checkpoint_payloads_transferred": false,
+  "checkpoints": [
+    {
+      "bytes": 2814781686,
+      "file": "step-00000.pt",
+      "sha256": "e9549c9fb874e19ea38f6a797e12290f7a144e7935c9139f40fbdb2d6da49dea"
+    },
+    {
+      "bytes": 2814781686,
+      "file": "step-00128.pt",
+      "sha256": "488f48a85975961320e93b76c29cc67a2bd5174193da014a9f60f4c0bc10ae47"
+    },
+    {
+      "bytes": 2814781686,
+      "file": "step-00256.pt",
+      "sha256": "fe471a1f256e1131bb8af565d5c0824be373058ef014be2e39ca4cd516fadb0e"
+    },
+    {
+      "bytes": 2814781686,
+      "file": "step-00384.pt",
+      "sha256": "f3344570becab37359f31fd7e2092d89a07ecb3c767fdf40977409f3c5f2000a"
+    },
+    {
+      "bytes": 2814781686,
+      "file": "step-00512.pt",
+      "sha256": "0f12b00db9a9180dc6c7bc5bcecfa92dfca66b14145a59943c8273448b2d60c3"
+    },
+    {
+      "bytes": 2814781686,
+      "file": "step-00640.pt",
+      "sha256": "a555dd6678e84ecda60b9ff87079feb5532d8116cd6f471d0ec9304fa2dac593"
+    },
+    {
+      "bytes": 2814781686,
+      "file": "step-00768.pt",
+      "sha256": "1ed5cd55807af283566ad4d619735c8b80db8e3b0f6b8b4f1d69ba506e47a33e"
+    },
+    {
+      "bytes": 2814781686,
+      "file": "step-00896.pt",
+      "sha256": "a877ff9640b1c88300edf8faacf67f477d41b5c42c925ba16bc85f29ac0831cc"
+    },
+    {
+      "bytes": 2814781686,
+      "file": "step-01024.pt",
+      "sha256": "3129108a3321e101227efcaa7806a0ce9b7090ba60d7c34edb483ecb51a73fa5"
+    }
+  ],
+  "selected_checkpoint_file": "step-01024.pt",
+  "selected_checkpoint_sha256": "3129108a3321e101227efcaa7806a0ce9b7090ba60d7c34edb483ecb51a73fa5",
+  "selected_step": 1024,
+  "selection_sha256": "cf8570599a6865bbb274c86208d2f400d711ca3f461d7a7c7b64be3250071d94",
+  "time": 1791159595.4212358,
+  "train_done_sha256": "4209b6e59013295d3bc395b86f12419ca2a63d88f39a606241b450de1f465ca5",
+  "validation_passed": true
+}

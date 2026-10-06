@@ -1,0 +1,43 @@
+{
+  "gh200": {
+    "available_host_memory": [
+      "MemAvailable:   473540736 kB"
+    ],
+    "disk_free_bytes": 2707531902976,
+    "gpu": [
+      "GPU-6921986c-762e-7cca-b03f-abc354e13109, 52707 MiB, 0 %"
+    ],
+    "lock": {
+      "device": 64769,
+      "free": true,
+      "inode": 19190451
+    },
+    "observed_unix": 1791002658.5386846,
+    "owners": [
+      "GPU-6921986c-762e-7cca-b03f-abc354e13109, 25085, 25260 MiB"
+    ],
+    "task_processes": []
+  },
+  "h100": {
+    "available_host_memory": [
+      "MemAvailable:   453549292 kB"
+    ],
+    "disk_free_bytes": 3536332873728,
+    "gpu": [
+      "GPU-159d274b-cc96-19b1-783a-9d5685f24c76, 40435 MiB, 0 %",
+      "GPU-884d201e-f9b6-7c1f-7dce-0fed92e25b2e, 62599 MiB, 0 %"
+    ],
+    "lock": {
+      "device": 64769,
+      "free": true,
+      "inode": 30718008
+    },
+    "observed_unix": 1791002658.207495,
+    "owners": [
+      "GPU-159d274b-cc96-19b1-783a-9d5685f24c76, 68068, 40636 MiB",
+      "GPU-884d201e-f9b6-7c1f-7dce-0fed92e25b2e, 68068, 18472 MiB"
+    ],
+    "task_processes": []
+  },
+  "local_task_processes": []
+}

@@ -1,0 +1,12 @@
+{
+  "files": {
+    "adoption-v13-template.json": "6a1f4d4caaaafd23cf942eb2fc630d64e7791d0d6dfbefc96824100eb4024015",
+    "independent-first-update-diagnostic-v1-validation.json": "e3377c4259b806f983115b15fb82360fae56ed380761ad1f7f30cc72364e9ab2",
+    "independent-reproducibility-diagnostic-v1-validation.json": "aba3fb6fc5dd45838528dd284d44d348c05cf743ab9731925183a0de9be1ce93",
+    "supervise_v13.py": "e3109f2fd99bb7d28911049e11f75e54c35c516e7824bb539e35e0946b74cfe8",
+    "verify_adopted_training_v13.py": "4ecf995cdc07c5d7c62e547ff41ff561a9af63b75c27201baf686aece8245e35"
+  },
+  "production_source_version": "src-v10",
+  "purpose": "guard-repaired adaptive evaluation-only V13 adoption",
+  "version": "src-v12"
+}

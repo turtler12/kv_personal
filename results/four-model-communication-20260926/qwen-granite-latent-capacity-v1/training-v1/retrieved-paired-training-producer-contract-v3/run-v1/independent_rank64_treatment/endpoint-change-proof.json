@@ -1,0 +1,14 @@
+{
+  "added_capacity_tensors": 2,
+  "arm": "independent_rank64_treatment",
+  "base_tensors": 13,
+  "changed_base_tensors": 9,
+  "endpoint_manifest_sha256": "5d9b0367ddc0cdf7086d25eba25236c32a4d6dcf21d578e5d9bc246ac60e8182",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-latent-capacity-paired-endpoint-change-proof/v1",
+  "starting_manifest_sha256": "b6577fda905ad7cafe635f01004fb709d53d2eb89e7670fa609c0277caaa376e",
+  "winner_selected": false
+}

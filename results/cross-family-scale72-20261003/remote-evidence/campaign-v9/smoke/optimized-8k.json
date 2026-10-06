@@ -1,0 +1,59 @@
+{
+  "answer": "set ( and ( and",
+  "arm": "mapped",
+  "bucket": 8192,
+  "case": "warmup-202610030-0000-t128-extrapolation-t8192",
+  "correct": false,
+  "counterfactual_answer_changed": true,
+  "counterfactual_correct": false,
+  "counterfactual_gold": "orange",
+  "decode_ms": 346.993088722229,
+  "final_cache_tokens": 8219,
+  "finite_logits": true,
+  "first_result_cache_tokens": 8214,
+  "generated_ids": [
+    738,
+    320,
+    323,
+    320,
+    323
+  ],
+  "generated_tokens": [
+    738,
+    320,
+    323,
+    320,
+    323
+  ],
+  "gold": "blue",
+  "gold_first_token_nll": 12.028648376464844,
+  "kl_native": null,
+  "prefix_cache_tokens": 8199,
+  "schema_version": "cross-family-scale-eval/v1",
+  "source_tokens": 8223,
+  "stage_ms": {
+    "inverse_rope_pool": 44.54756993800402,
+    "learned_translation": 62.17521941289306,
+    "learned_translation_and_target_cache": 109.55215338617563,
+    "metadata_and_source_prefill": 292.85319009795785,
+    "qwen_suffix": 125.44444296509027,
+    "source_to_mapper": 0.855546910315752,
+    "target_cache_construction": 47.376933973282576
+  },
+  "suffix_tokens": 15,
+  "target_context_prefilled": false,
+  "target_forward_lengths": [
+    15,
+    1,
+    1,
+    1,
+    1,
+    1
+  ],
+  "target_input_tokens": 15,
+  "target_prefix_tokens": 8199,
+  "terminated": true,
+  "timing_mode": "instrumented_breakdown",
+  "total_first_logit_ms": 577.8019377030432,
+  "unchanged_counterfactual_allowed": false
+}

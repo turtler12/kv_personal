@@ -1,0 +1,39 @@
+{
+  "active_pairs": 32,
+  "cases_per_length": {
+    "1024": 32,
+    "2048": 32,
+    "4096": 32,
+    "8192": 32
+  },
+  "checked_at": 1791228245.314201,
+  "checks": [
+    "all12allowlistedtransferhashes",
+    "source/policy/config/production lineage",
+    "prepare/audit/smoke/train terminal receipts",
+    "complete events and coverage,32identitiesperlength",
+    "finite objective and teacher-response invariants",
+    "frozen models and exactGPUplacement metadata",
+    "frozen and trainable state hash progression metadata"
+  ],
+  "eligible_pairs": 1576,
+  "files": {
+    "train/DONE.json": "a7cf6b8383c24425509e49988b10ca90aec771c73da9ddd7fee2afba56f43ad6",
+    "train/coverage.json": "3719cf50847d1ca61f863eadc7df1a71113d183d21ec507afbee15e7ce061f40",
+    "train/events.jsonl": "e3eb3f17fd52f2fc36d20df19d2d006111b69d3c2444d541ba6a7f299867e0e7",
+    "train/models.json": "63319f0f4b356afc064641e95722c515614a60796c54de9ea774eace43adf995",
+    "train/state-proof.json": "54eff986f97ebdff820f9f3d975b815edb2142026a5dd35ded99a5e82c4a6da4",
+    "train/training-policy.json": "1a54030e7407fa728d3a4cd99e61c542fdc047a40e9543d520e7d58f3164199c"
+  },
+  "independent_reviewer": "v7_training_dynamics",
+  "limitation": "Metadata-only review: private checkpoints and frozen datasets remain original-host; independent tensor rehash/finite/parent equality verification is the separately running CPU preflight. Final unused.",
+  "objective": "CE + 0.05*MSE + 0.1*hinge + 0.05*attention cosine distance",
+  "passed": true,
+  "questions": 2048,
+  "root_validation": "Recomputed 128-event ordering, unique bases, equal length counts, coverage, finite objective arithmetic, teacher invariants and DONE hash bindings",
+  "schema": "scale72-attention-response-local-training-metadata-review/v1",
+  "supervised_tokens": 4096,
+  "unique_bases": 128,
+  "updates": 128,
+  "updates_with_active_margin": 23
+}

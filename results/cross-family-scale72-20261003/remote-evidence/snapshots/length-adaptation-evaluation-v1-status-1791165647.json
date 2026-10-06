@@ -1,0 +1,10 @@
+{
+  "time": 1791165647.7288015,
+  "length-adaptation-evaluation-v1-development-supervisor.json": null,
+  "length-adaptation-evaluation-v1-development-exit.json": null,
+  "length-adaptation-evaluation-v1-development-FAILED.json": null,
+  "length-adaptation-evaluation-v1-development-supervisor.log": "",
+  "length-adaptation-evaluation-v1-development.log": null,
+  "gpus": "0, 0, 0\n1, 0, 0\n2, 0, 0\n3, 0, 0\n4, 19117, 0\n5, 42123, 0\n6, 36179, 0\n7, 0, 0\n",
+  "processes": "    PID    PPID STAT     ELAPSED COMMAND\n2508965       1 Rsl        00:37 /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python -u /home/ubuntu/cross-family-scale72-20261003/length-adaptation-evaluation-src-v1/supervise_length_adaptation_evaluation_v1.py --phase development\n"
+}

@@ -1,0 +1,17 @@
+{
+  "approved": true,
+  "archive_sha256": "d37fd3a1e173e7c7fecdd14df4b478df7db2661e4104c2a60b6e24f4e806851a",
+  "code_review_sha256": "7f421cf92851c91d102d20aeca35c386e30958913be33b0df7af2dad1ad4bf7f",
+  "collector_sha256": "87efb6c7c875e1c302d050e93cafb49ec2bd94aa699e05ef898a6bd33168faac",
+  "config_sha256": "d71406ad1ac8099de5fc335d4852149ef26c3552d85dfbe178f4113a6fae5d61",
+  "driver_sha256": "c041ee5b699e117536edbf6c7277b6ba9fd307a47aa601f7a214f57fd7d05172",
+  "launcher_sha256": "518221c12a0ec96e275322eb5252c44e411452b7a19cf1648692ecbb9cc24b06",
+  "manifest_sha256": "70ad699a18657096c2efdbd782e2c839b5ca9698abb6d9d13df22193dd3ae725",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-cache-supervision-paired-training-independent-readiness/v1",
+  "verdict": "APPROVE_FIXED_PAIRED_CACHE_SUPERVISION_TRAINING_RUN",
+  "winner_selected": false
+}

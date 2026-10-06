@@ -1,0 +1,124 @@
+{
+  "campaign-v9-smoke-exit.json": null,
+  "campaign-v9-smoke.log": "s:  50%|\u2588\u2588\u2588\u2588\u2588     | 2/4 [00:02<00:01,  1.01it/s]\nLoading checkpoint shards:  75%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c  | 3/4 [00:02<00:00,  1.06it/s]\nLoading checkpoint shards: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 4/4 [00:03<00:00,  1.48it/s]\nLoading checkpoint shards: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 4/4 [00:03<00:00,  1.26it/s]\n\nLoading checkpoint shards:   0%|          | 0/37 [00:00<?, ?it/s]\nLoading checkpoint shards:   3%|\u258e         | 1/37 [00:00<00:24,  1.46it/s]\nLoading checkpoint shards:   5%|\u258c         | 2/37 [00:01<00:24,  1.41it/s]\nLoading checkpoint shards:   8%|\u258a         | 3/37 [00:02<00:22,  1.48it/s]\nLoading checkpoint shards:  11%|\u2588         | 4/37 [00:02<00:22,  1.47it/s]\nLoading checkpoint shards:  14%|\u2588\u258e        | 5/37 [00:03<00:23,  1.39it/s]\nLoading checkpoint shards:  16%|\u2588\u258c        | 6/37 [00:04<00:22,  1.37it/s]\nLoading checkpoint shards:  19%|\u2588\u2589        | 7/37 [00:04<00:21,  1.38it/s]\nLoading checkpoint shards:  22%|\u2588\u2588\u258f       | 8/37 [00:05<00:21,  1.36it/s]\nLoading checkpoint shards:  24%|\u2588\u2588\u258d       | 9/37 [00:06<00:20,  1.38it/s]\nLoading checkpoint shards:  27%|\u2588\u2588\u258b       | 10/37 [00:07<00:19,  1.36it/s]\nLoading checkpoint shards:  30%|\u2588\u2588\u2589       | 11/37 [00:07<00:18,  1.42it/s]\nLoading checkpoint shards:  32%|\u2588\u2588\u2588\u258f      | 12/37 [00:08<00:17,  1.44it/s]\nLoading checkpoint shards:  35%|\u2588\u2588\u2588\u258c      | 13/37 [00:09<00:16,  1.45it/s]",
+  "campaign-v9-supervisor.json": {
+    "admission": {
+      "disk_free_bytes": 26386340646912,
+      "gpu_processes": "",
+      "gpus": [
+        [
+          "0",
+          "GPU-f8302f61-3a57-df07-2e7b-f7b6b28a89d7",
+          "81080"
+        ],
+        [
+          "1",
+          "GPU-01546b89-6962-883d-f7ba-1f9cf415857f",
+          "81080"
+        ],
+        [
+          "2",
+          "GPU-b4b39a16-29bd-a4b2-319f-2972dbf09d01",
+          "81080"
+        ],
+        [
+          "3",
+          "GPU-6256d5d8-157e-8e41-85e2-8b2ff6dcd06b",
+          "81080"
+        ],
+        [
+          "4",
+          "GPU-ea009b3e-2d3e-9919-80ab-32f9d9c9643f",
+          "81080"
+        ],
+        [
+          "5",
+          "GPU-1eb2f5ea-1cb6-f9c0-dd7e-623b52618563",
+          "81080"
+        ],
+        [
+          "6",
+          "GPU-780a85bb-fa82-8b95-d13c-f974ec48477b",
+          "81080"
+        ],
+        [
+          "7",
+          "GPU-1376d956-093f-18f2-7bed-cdb5f616ad61",
+          "81080"
+        ]
+      ],
+      "host_memory_available_bytes": 1863061860352
+    },
+    "campaign": "campaign-v9",
+    "command": [
+      "/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python",
+      "-u",
+      "-m",
+      "router.research.real_kv_transfer.cross_family_scale72",
+      "--source",
+      "/home/ubuntu/cross-family-scale72-20261003/models/models--NousResearch--Meta-Llama-3.1-8B-Instruct/snapshots/d10aef7999a2b5ba950ab3974312feeedbfe0b77",
+      "--target",
+      "/home/ubuntu/cross-family-scale72-20261003/models/models--Qwen--Qwen2.5-72B-Instruct/snapshots/1793d8dc84ca3da170f80213bdb82b082f9a65c0",
+      "--output",
+      "/home/ubuntu/cross-family-scale72-20261003/campaign-v9",
+      "--excluded-identities",
+      "/home/ubuntu/cross-family-scale72-20261003/src-v8/historical-excluded-identities.json",
+      "--train-count",
+      "128",
+      "--paired-counterfactual-training",
+      "--ridge-accumulation",
+      "fp64",
+      "--rank",
+      "128",
+      "--lr",
+      "7.5e-06",
+      "--stage",
+      "smoke"
+    ],
+    "completed": [],
+    "iteration_sha256": "00a258e3fded8fdbe42a39f5eb00910db4d1805d872b8a721cfd8943f8ece58d",
+    "lr_unchanged": 7.5e-06,
+    "new_rank": 128,
+    "old_rank": 64,
+    "parent_precision_diagnostic_sha256": {
+      "done": "b3679336d24bc964eb95ce7df3eadd99bfe7bf95cacf8f93af382f86481d67ee",
+      "exit": "358a2974a6921db7d02e5f32b9a9bd12aec05080e6aa2725cb33586bf95df083",
+      "independent_audit": "043ee147b28961badc23077f273c26d157fe03bac9e0bf486c31bef9c14024fc",
+      "result": "f98197791a5212092e6248447fae34b2b557fff6e0dbb48e03125440c09ef60b",
+      "rows": "e62ab7d2856a16fb7c9bb3743b076ac9a31dc9f22dfb97805e20a434e8ba47df",
+      "supervisor": "f7c08946fe756877118e68322f71259b98cc5248d1d9691ec957873137f6bd9b",
+      "token_audit": "ded665ff91615a9bac9025c20e189e05e22aa01204757799a7266f4e553e6a3e"
+    },
+    "parent_ridge_diagnostic_done_sha256": "b9929ff59ad4591f18ce85d3cfe0086cc40daa98fc30494e46d57c78fb6b1341",
+    "parent_ridge_diagnostic_exit_sha256": "d8e4f7fb859085fae952927f2bd91fe268767ea14c1dabb1fc6f7dec0d587aa6",
+    "parent_ridge_diagnostic_independent_audit_sha256": "1d9e237d279854936b15bf4d3fe4f4631c5cfd79dc026ab3ebaa2b7d2a189f21",
+    "parent_ridge_diagnostic_result_sha256": "39bb14e56aa7f8a2e3d985fa51d53bbaa7a6baba615c117aafdac64726ee752a",
+    "parent_ridge_diagnostic_supervisor_sha256": "b76b7c5f1408e370deb91b312093e443c347eabed9dea1e0b4df3c2c9f0b3101",
+    "pid": 2346675,
+    "prepare_audit_sha256": "2996d8e3f83e56660999fffc68cfdcd4c57db9b4907d2418b625f665b5d14a34",
+    "runtime_repair": {
+      "failed_exit_code": 1,
+      "failed_prepare_exit_sha256": "e555bbdc0b35470ff0f68ad98722c8596382ced0cb8c320388ec890552acbbaf",
+      "failed_prepare_launch_sha256": "d3dbaaa8415f06429975b692ffe54fab2405881da46454c18fed48b0d393b13b",
+      "failed_prepare_log_sha256": "d5ca97eb7530f5e479759ec36700c8bf81cc1d9376595247c8d6c655afafe8c2",
+      "failed_prepare_supervisor_sha256": "2cd41fa3c3f9cbd9733621e3958dbacc1b5353dd8cd32213928b0ce4e6cfc035",
+      "failed_stage": "prepare",
+      "gpu_used": false,
+      "predecessor_campaign": "campaign-v8",
+      "predecessor_output_absent": true,
+      "predecessor_source_version": "src-v7",
+      "repair": "stage the omitted parent tokenizer-audit evidence; scientific protocol unchanged",
+      "schema_version": "scale72-rank128-runtime-repair/v1"
+    },
+    "source_manifest_sha256": "43d3262ea8302766d69f09e9aa0a1791109c187b429c42ea1aeeb2be3735a755",
+    "source_version": "src-v8",
+    "stage": "smoke",
+    "status": "running",
+    "time": 1791056653.4720168,
+    "worker_pid": 2346680
+  },
+  "campaign-v9-supervisor.log": "",
+  "campaign-v9/progress.json": null,
+  "gpu_processes": "2346680, GPU-f8302f61-3a57-df07-2e7b-f7b6b28a89d7, 15842 MiB\n2346680, GPU-01546b89-6962-883d-f7ba-1f9cf415857f, 48102 MiB\n2346680, GPU-b4b39a16-29bd-a4b2-319f-2972dbf09d01, 45722 MiB\n2346680, GPU-6256d5d8-157e-8e41-85e2-8b2ff6dcd06b, 44060 MiB\n",
+  "time": 1791056672.5779333
+}

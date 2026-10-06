@@ -1,0 +1,27 @@
+{
+  "candidate": "record-order-v1",
+  "checkpoint_payloads_locally_inspected": false,
+  "checkpoint_sha256": {
+    "step-00000.pt": "123f9ef12ad9d7b122bc9e5feac21b0a0fe2d48cb50e9e69b4098f028b4051bd",
+    "step-00032.pt": "721eb303d95cb5de73ee746b2ea0105ab688e0eaf7f3cafb37ff07f76753a11c",
+    "step-00064.pt": "887f17140ba7449f0b6f1ed13fb9c6b8dcdabd387970f501d36bd1333e9fba2e",
+    "step-00096.pt": "2e16f0065f202ba82d1e156daa96f7f8fb7047d2922de39681c1507bace73200",
+    "step-00128.pt": "cb88706a68c23aa818ac2c361d6dba9774f9bc1cb297285a45e72e95292da607"
+  },
+  "created_utc": "2026-10-05T22:44:54.931379+00:00",
+  "independent_reviewer": "v7_training_dynamics: admission OKAY for metadata only",
+  "length_counts": {
+    "1024": 32,
+    "2048": 32,
+    "4096": 32,
+    "8192": 32
+  },
+  "metadata_validation_passed": true,
+  "original_host_cpu_preflight_required_before_evaluation": true,
+  "private_arrays_locally_read": false,
+  "train_done_sha256": "c7565c88272ff4d7e42eb9cf6bc52ab3da3b16226ffd0e5b65764ed304d9466a",
+  "training_supervisor_sha256": "ba94d6d44b0249acbb746613f1f036548669a1c275c47ca29cb1864b06dab470",
+  "transfer_manifest_sha256": "f9a26bfcaed5b744483020d30a5f4d83519afbdda339398743a67749e7d5908b",
+  "unique_bases": 128,
+  "updates": 128
+}

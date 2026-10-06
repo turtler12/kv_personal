@@ -1,0 +1,956 @@
+{
+  "config": {
+    "bytes": 6934,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/code-v1/protocol-h100-v1.json",
+    "sha256": "db8b9f115dc4d79dcd2df1e79addaa803725bbbbeb8b86edccc31660de770a9e"
+  },
+  "contains_tensors": false,
+  "exit": {
+    "bytes": 540,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/exit.json",
+    "sha256": "f147e546c5574f4dd17b65bbbef07cb9b9d532ea0eb0df59abdfb89b146a3d60"
+  },
+  "files": {
+    "dispatch.json": {
+      "bytes": 494,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/dispatch.json",
+      "sha256": "7b3e97fea79d338ba1f9665ee2f75dde355378e2dad2b1f93b5774eab90996da"
+    },
+    "exit.json": {
+      "bytes": 540,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/exit.json",
+      "sha256": "f147e546c5574f4dd17b65bbbef07cb9b9d532ea0eb0df59abdfb89b146a3d60"
+    },
+    "launch.json": {
+      "bytes": 388,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/launch.json",
+      "sha256": "ac803d76dd97216a94cab2d8c5218790f2e7c341f0e50e8333d00b282dba04fa"
+    },
+    "monitor-launch.json": {
+      "bytes": 970,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/monitor-launch.json",
+      "sha256": "81458e07dd09c519ee6914804fce4109148235e21240cdbe13c0e8802acc99c4"
+    },
+    "monitor.log": {
+      "bytes": 504,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/monitor.log",
+      "sha256": "c9aaf7df2a7b2c11d5a9c120446a2fba2b162d725e15ad3fc1e1ff51002f08a0"
+    },
+    "run-v1/RUN.json": {
+      "bytes": 361,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/RUN.json",
+      "sha256": "64009af44ca990d3a0d7969a2694c0c20cd2f37c86d516321b0c12d16ac0dbd7"
+    },
+    "run-v1/WORK-COMPLETE.json": {
+      "bytes": 633,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/WORK-COMPLETE.json",
+      "sha256": "a1d24805f746a7c85ae57956355c65cc7ce9729391348c172695dfb8bc4ab932"
+    },
+    "run-v1/admission.json": {
+      "bytes": 475,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/admission.json",
+      "sha256": "aae083fad7809672f5ed92420055f5805a0f4efd50701b5aa14e9d9c6029a13f"
+    },
+    "run-v1/parameter-after.json": {
+      "bytes": 110165,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/parameter-after.json",
+      "sha256": "1b976bb25216adf03c93a98f3597f20bb05090d57415b43b242272b12d393773"
+    },
+    "run-v1/parameter-before.json": {
+      "bytes": 110165,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/parameter-before.json",
+      "sha256": "1b976bb25216adf03c93a98f3597f20bb05090d57415b43b242272b12d393773"
+    },
+    "run-v1/resources.jsonl": {
+      "bytes": 36998,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/resources.jsonl",
+      "sha256": "9afe67c3580ecb30f0f1f89d8fa6bc681068845b80889c2ba5bd962b896d8f5f"
+    },
+    "run-v1/result.json": {
+      "bytes": 6580,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/result.json",
+      "sha256": "fb0947c7cb7e5ef1d66a3b2f4af2f3d9af9fdefe8a231379b00358c6f489b93e"
+    },
+    "run-v1/runtime-controls.json": {
+      "bytes": 552,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/runtime-controls.json",
+      "sha256": "58355f555fe1e38c00fce2b14ae4974be4a564f736cad0bdde4550cc2d227cd6"
+    },
+    "run-v1/source-cleanup.json": {
+      "bytes": 73,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source-cleanup.json",
+      "sha256": "645830e964e745608c2db7efb061196358d562ccdee4c29b4fc630aa0c607e4b"
+    },
+    "run-v1/source/SOURCE-CAPTURES-FROZEN.json": {
+      "bytes": 1056,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/SOURCE-CAPTURES-FROZEN.json",
+      "sha256": "a87f9d317753b6c86e065f6499a10bfe4999058fafa10d8f551492c81d2a536a"
+    },
+    "run-v1/source/combined-manifest.json": {
+      "bytes": 3639126,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/combined-manifest.json",
+      "sha256": "5a5493a09e1b268f90df2bbbe4c78450a9502f58635f8e8842eb051170cae7f6"
+    },
+    "run-v1/source/new-captures.jsonl": {
+      "bytes": 1385138,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new-captures.jsonl",
+      "sha256": "a8d8befcfcd2b105709d72326d8dbbb268aa56231c58f3ff23429e190c2a7e17"
+    },
+    "run-v1/source/timings.json": {
+      "bytes": 462,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/timings.json",
+      "sha256": "7cd5cd245df62c52f54275ad3ba8dda7a003652b1ef4024974fd27030c850ee0"
+    },
+    "run-v1/storage-admission.json": {
+      "bytes": 350,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/storage-admission.json",
+      "sha256": "78d7c6e4aafd1b6a61bf63c3269efc830460a7f440888ea9394e7764a75f4f80"
+    },
+    "run-v1/tensor-inventory.json": {
+      "bytes": 23422,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/tensor-inventory.json",
+      "sha256": "2606b6bee61e68b0c5406a3d39364412148f87f3184741b233d1256f2e61b3e4"
+    },
+    "run.log": {
+      "bytes": 2420,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run.log",
+      "sha256": "3ca3c0178e8b74dae42dce45a651ddf703b287b9f903dc94747c129278d32d7a"
+    }
+  },
+  "historical_files_copied": 0,
+  "historical_files_rehashed": 0,
+  "historical_files_transported": 0,
+  "installed": {
+    "PLAN.md": "658ac801300392103fcc6450eb878397c0bf692919ff73f557957867e8613368",
+    "capture_phase.py": "2cd0175a937e86b26ba9dd67036bfeaf60a33cd50526188364fc1e897b05a166",
+    "code-review-v1.json": "808ea6542c5b240cb036dcea128fb7f3f2e09879e06b1c9b009ea8d04654c18b",
+    "fresh-dev-cases-v1.json": "4b9b20161691856cf2d738ff3df2d5cdd37e80d89be8f93b77e1d62bccfcbd5d",
+    "fresh-dev-independent-acceptance-v1.json": "bd76599870bccc1c7b3573723e71c36850b215200f323f13225090924a790b60",
+    "launch_capture.py": "8151530b32bb233f1285328267ba69769f22852db37994a016e9f84b7822c1d9",
+    "prospective-inputs-v1.json": "04903ac0fecb4d0c79d4310a8768465e662bdf6784c52e596f2e2c1b1162b8c1",
+    "prospective-plan-review-v1.json": "53b8c762eed7ea4f523d30b1916ead1289d3acb2a29e5e69c8c156a77d478de0",
+    "protocol-h100-v1.json": "db8b9f115dc4d79dcd2df1e79addaa803725bbbbeb8b86edccc31660de770a9e",
+    "recovery-independent-acceptance-v1.json": "21f055a37d96f8208592c07f6cd7a8a88acdfcf0d122ce99a5b4b26b1a905ca9",
+    "recovery-physical-closure-v1.json": "142a3db99d4605bfbe8d600a0dd3090a71ffd2a303ea542b5ff90708d47d510b",
+    "recovery-result-v1.json": "b428f6052b848c06018901c801cdcb3d5bb4814dedf2b669c93ab13d0a8f6976",
+    "training-config.json": "49fe33b8314f3b9f5eea1878af8ed9587f415f7ac3c39363e7d591c2ec25a2eb"
+  },
+  "new_tensor_bindings": [
+    {
+      "bytes": 516964265,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0000.pt",
+      "sha256": "aa449e1aa79dc8515ae5b9ae17e5f70e6adf5d8cc2652cb62e76ee20a141e9f7"
+    },
+    {
+      "bytes": 559956969,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0001.pt",
+      "sha256": "cdd58b1f3f9bdf6b3001d4ca6a58a654fa6598d4c7cf941b215f9a4e7c3c88c0"
+    },
+    {
+      "bytes": 211820265,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0002.pt",
+      "sha256": "8bdf18de42078f1be602f6fb58e157e3df8e8b112f138f124872e10216d9e8a5"
+    },
+    {
+      "bytes": 268444841,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0003.pt",
+      "sha256": "d104ed7888bfdf7e80411b11cbf984af8a97e1c4a2a0f5b25512207fe44853db"
+    },
+    {
+      "bytes": 272639273,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0004.pt",
+      "sha256": "1fb35876b596c270e67e94fd534504474c1ddfe24c914134537589ea86271d70"
+    },
+    {
+      "bytes": 568345897,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0005.pt",
+      "sha256": "8a532ed5476c8e10adec3bbd68dedd05a20b5c511c9492be952656c959e30a60"
+    },
+    {
+      "bytes": 568345833,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0006.pt",
+      "sha256": "5055408f68e070aafc0a46720f9963690844f370bad734d24e1c39c24d4f9e2b"
+    },
+    {
+      "bytes": 292562793,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0007.pt",
+      "sha256": "e9e91db65dc3899b1cc913c4c84fa51d824163b211221e4f0795a8dcd60463af"
+    },
+    {
+      "bytes": 629164841,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0008.pt",
+      "sha256": "a198b2183fea369da9afe4103d07a6758414088f7af9ffc4d24c2447074ad814"
+    },
+    {
+      "bytes": 254813033,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0009.pt",
+      "sha256": "bbe9155a40658af19eb8a896f35248813378a61a56bcae47b8fce791c7fdcbbf"
+    },
+    {
+      "bytes": 553665385,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0010.pt",
+      "sha256": "2ae6693af9c82d97b2cee1aa4b3692885ea492cbe95498387464be37a86d23ed"
+    },
+    {
+      "bytes": 283125353,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0011.pt",
+      "sha256": "dbdc3e2c2f0e8b17551863857efef9473735a5b8fb17eb0a7d12a84fe203095a"
+    },
+    {
+      "bytes": 261104617,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0012.pt",
+      "sha256": "8253a0239fb388d96aa552b356492d224e62ec6c3df37689fa5d6fdbe851afbd"
+    },
+    {
+      "bytes": 535839145,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0013.pt",
+      "sha256": "b9a8e882f6b291a8d77e5e538d2465f3befb765147ed1b71ca833992b2f60e6a"
+    },
+    {
+      "bytes": 271590633,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0014.pt",
+      "sha256": "dc3c55f2c983f72bf1a8b240f2275923cb7c26ec8d35fff0f3b34d34e9f07116"
+    },
+    {
+      "bytes": 544228009,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0015.pt",
+      "sha256": "40a91972f46e4da35fab5295b63674078bbfe591373cfaafabce0d1c0ab3f51e"
+    },
+    {
+      "bytes": 569394409,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0016.pt",
+      "sha256": "105601cd08871685f9098c237339db836c97db4ac5565ff5d431a7bf3c692f27"
+    },
+    {
+      "bytes": 550519593,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0017.pt",
+      "sha256": "a62bbc8ddc42807ab3809699b7b46c142f4c68ab535e08b3433e398720ae70dc"
+    },
+    {
+      "bytes": 514866985,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0018.pt",
+      "sha256": "5728d0dc1372f36bd54cfe4bfbd7421526b7b02328cf2da82920be7237bf4fda"
+    },
+    {
+      "bytes": 251667241,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0019.pt",
+      "sha256": "f28b6999d6e869e63e41c912ae2b3cadd51c8b0b8ea41779ef1ce349ee6aa997"
+    },
+    {
+      "bytes": 309340457,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0020.pt",
+      "sha256": "7765e140d7eb27ec1bd4f00918ac090e2830d9c1b4268daefb874752a32feb48"
+    },
+    {
+      "bytes": 533741993,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0021.pt",
+      "sha256": "ba8eb51ee8dd68edd69b91c9cdf0494702928de3f6288794f91446c656add8ce"
+    },
+    {
+      "bytes": 306194537,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0022.pt",
+      "sha256": "80ea0d04d60b20b0f69c07a8954f229d35bbf64e46730c508a8664bcc4318de4"
+    },
+    {
+      "bytes": 482360297,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0023.pt",
+      "sha256": "052ff70c0567882ea7d6544c2efd481f1a65e4e2a33ac955e9632b2f3c5c4663"
+    },
+    {
+      "bytes": 270541993,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0024.pt",
+      "sha256": "860b9796ca8c7cc1ee2827ee76c8a28d570e30658502b246b98cb34b669691ba"
+    },
+    {
+      "bytes": 287319721,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0025.pt",
+      "sha256": "1000d65bb2e78b8d6b98c8cb99254e6d0e3600bdccaee47f420ec546baf2e76e"
+    },
+    {
+      "bytes": 243278377,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0026.pt",
+      "sha256": "bd3de74f06d3f226b112d4d2c6b5878e59ddd6c1f66e62325b1b59f2ca0bc02a"
+    },
+    {
+      "bytes": 266347625,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0027.pt",
+      "sha256": "67b992f2fd4dc065703e6918d098de6d2779bf78653b4e1edc7e3d74ad68906d"
+    },
+    {
+      "bytes": 278930921,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0028.pt",
+      "sha256": "d1df2902f8df90c4c48bc3b78a932d68e7cf04bc1e46078f7cacffd7164e9dff"
+    },
+    {
+      "bytes": 255861609,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0029.pt",
+      "sha256": "46b7b21513b1998c4aa597c737d8a0386b7ff90606dffc5b9bbab78ec2fe5986"
+    },
+    {
+      "bytes": 549471017,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0030.pt",
+      "sha256": "7ba8e9c11cecfa29224ce1300edb524240755e8e2b0aee76bdfb2638265f8a13"
+    },
+    {
+      "bytes": 239083945,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0031.pt",
+      "sha256": "fe47e097ccf8fb288b64e7df99b023ea7193c7c26a1977ecef9c066047175d69"
+    },
+    {
+      "bytes": 588269289,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0032.pt",
+      "sha256": "472ce70181758170d3bcfbfc9337bb3968da5537ac5f3aec26223d57e03f24d8"
+    },
+    {
+      "bytes": 545276585,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0033.pt",
+      "sha256": "777d3fe2eb2e3ddc4af7d5b2a730dd3003d9e1aeac9e1426a25ba2f2a1ecb3d6"
+    },
+    {
+      "bytes": 591415145,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0034.pt",
+      "sha256": "5b6433739554a67d8a6da49c8b66652df652a14c42359504ac6e1331136b6e8f"
+    },
+    {
+      "bytes": 285222505,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0035.pt",
+      "sha256": "e7b8f10c3bf7fbf022a014b56e380382ee1f9d1af2287f4f36613cf8a1d420f3"
+    },
+    {
+      "bytes": 297805801,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0036.pt",
+      "sha256": "8484454983eb22eea51425ebdc26dfbf73e66c99e0f013e2fd5afb04e342a6fc"
+    },
+    {
+      "bytes": 260056041,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0037.pt",
+      "sha256": "2d2894e6e211e24ba25beeb2ea080d38868b03162396226b86cdaca57f38f4ff"
+    },
+    {
+      "bytes": 487603369,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0038.pt",
+      "sha256": "832bae56d5f588ca5b8bf8515671f2df939b0e710005637c69573e49c6d77de1"
+    },
+    {
+      "bytes": 579880489,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0039.pt",
+      "sha256": "6bc92fde92d64c84fda95ecc4390811593c3b7fa4d2c4625458294055b1f26ea"
+    },
+    {
+      "bytes": 513818409,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0040.pt",
+      "sha256": "b4035499d8d37101cd2bec11f74e31fd8c1819e839058d3fe5f3bdcffe9acb1c"
+    },
+    {
+      "bytes": 289417001,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0041.pt",
+      "sha256": "13b212e8b8ef782f8f375cf1421460c7f5085fece092fd03998570ea9c78b4db"
+    },
+    {
+      "bytes": 509624041,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0042.pt",
+      "sha256": "3f58f2414e9aee5e1b76de2056d3ef08b7a00ed83ffc61fa4a9ed677ff2fff27"
+    },
+    {
+      "bytes": 544227945,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0043.pt",
+      "sha256": "5ebbba0135ca10b9b60298ac0b4ef03eb95dfeb0834640188638f85fc080b909"
+    },
+    {
+      "bytes": 606095593,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0044.pt",
+      "sha256": "afbfbb6a75c16070a597452d822a74f9055d830cc443d25dd7e6a9b5dce786b7"
+    },
+    {
+      "bytes": 546325225,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0045.pt",
+      "sha256": "bd7c42c65e19500bd3c22e56265b8351cfda0ac92fb694b08f98b224712fdb5b"
+    },
+    {
+      "bytes": 529547497,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0046.pt",
+      "sha256": "3d7f57d2538249748593eb83639a472fbf21a19b18363a04062b08adc86329d0"
+    },
+    {
+      "bytes": 559957033,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0047.pt",
+      "sha256": "2c1b325852250fc1df4d0c0961c107e507e3fefd8e375e83de269ed198259eab"
+    },
+    {
+      "bytes": 556811177,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0048.pt",
+      "sha256": "efa30c1051f277a116f2aa45d43b8e5535559fe9c6f7fe673e8cfc0d4272bd12"
+    },
+    {
+      "bytes": 288368297,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0049.pt",
+      "sha256": "24c47a75426507a3b425e022547f2484dd994b6528c9451d99f6fe0873d0cad7"
+    },
+    {
+      "bytes": 562054249,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0050.pt",
+      "sha256": "3c485e081fb45de72ce3af8e6ca3a021ec69491b2468f56ea482af1db5d22f67"
+    },
+    {
+      "bytes": 329263913,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0051.pt",
+      "sha256": "fc0624828e74a37ceba429eb65225b6e1064f73350c924b48f3d32d73a152223"
+    },
+    {
+      "bytes": 503332393,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0052.pt",
+      "sha256": "297d86c8e7ad42acc4072a84a5ecd623bb2bba659f436ae20fd2c3c73e6a5543"
+    },
+    {
+      "bytes": 505429609,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0053.pt",
+      "sha256": "fc88b57cf4659d0fb959395a57713e052ca648fea5fab664a7ed23ee182c4a30"
+    },
+    {
+      "bytes": 561005609,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0054.pt",
+      "sha256": "4351926d87fd96178c201e86277ad15349ca8f499aa4e01f8fccb2b8d110b9c1"
+    },
+    {
+      "bytes": 271590697,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0055.pt",
+      "sha256": "efaf24be512339ef472b95672414c78bfd72cb8b28c3431c659a7fb34f43f863"
+    },
+    {
+      "bytes": 276833705,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0056.pt",
+      "sha256": "430c656661db42030a779d32b0004bd63b4780eb4da201b38a2c84e047b334df"
+    },
+    {
+      "bytes": 319826409,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0057.pt",
+      "sha256": "9b4d05630a0f2afd53ca4f9a8db7c062753d84f53a7371dddbb4aebad211834d"
+    },
+    {
+      "bytes": 257958825,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0058.pt",
+      "sha256": "c1e9e3d1f51a72ddb9c93cfe8dd1dc1810986ac2e16ee3ec508e10e71b526e65"
+    },
+    {
+      "bytes": 281028137,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0059.pt",
+      "sha256": "c225f02e7921271d1ffabe0cdc7564400cbd0b58c924dab01528baceaf430465"
+    },
+    {
+      "bytes": 527450281,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0060.pt",
+      "sha256": "5fb6fb5806154d58c4d634913ff548b9e77592078de44531fc0e2f114f0d16b0"
+    },
+    {
+      "bytes": 255861609,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0061.pt",
+      "sha256": "b7b1de2614b8c0c3537958efbfa365829d55f472d0e3788394287878eb2b34af"
+    },
+    {
+      "bytes": 261104681,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0062.pt",
+      "sha256": "eda1a5f6510a1d0f331e5017c71fd214d03fba606a2575b0b0ea3698b700900b"
+    },
+    {
+      "bytes": 266347625,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0063.pt",
+      "sha256": "5ecb6f0be972f42bde77a726c5ed4579552ecce153de533a2c640c020bed6d30"
+    }
+  ],
+  "new_tensor_bytes_rehashed": 26260341056,
+  "new_tensor_files_rehashed": 64,
+  "new_tensor_stat_identities": [
+    {
+      "bytes": 516964265,
+      "device": 64769,
+      "inode": 168514333,
+      "mtime_ns": 1791148237378481614,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0000.pt"
+    },
+    {
+      "bytes": 559956969,
+      "device": 64769,
+      "inode": 168514335,
+      "mtime_ns": 1791148238780467225,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0001.pt"
+    },
+    {
+      "bytes": 211820265,
+      "device": 64769,
+      "inode": 168514336,
+      "mtime_ns": 1791148239799456766,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0002.pt"
+    },
+    {
+      "bytes": 268444841,
+      "device": 64769,
+      "inode": 168514337,
+      "mtime_ns": 1791148240562448935,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0003.pt"
+    },
+    {
+      "bytes": 272639273,
+      "device": 64769,
+      "inode": 168514338,
+      "mtime_ns": 1791148241404440293,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0004.pt"
+    },
+    {
+      "bytes": 568345897,
+      "device": 64769,
+      "inode": 168514339,
+      "mtime_ns": 1791148242620427812,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0005.pt"
+    },
+    {
+      "bytes": 568345833,
+      "device": 64769,
+      "inode": 168514340,
+      "mtime_ns": 1791148244062413012,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0006.pt"
+    },
+    {
+      "bytes": 292562793,
+      "device": 64769,
+      "inode": 168514341,
+      "mtime_ns": 1791148245184401496,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0007.pt"
+    },
+    {
+      "bytes": 629164841,
+      "device": 64769,
+      "inode": 168514342,
+      "mtime_ns": 1791148246446388544,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0008.pt"
+    },
+    {
+      "bytes": 254813033,
+      "device": 64769,
+      "inode": 168514343,
+      "mtime_ns": 1791148247903373590,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0009.pt"
+    },
+    {
+      "bytes": 553665385,
+      "device": 64769,
+      "inode": 168514344,
+      "mtime_ns": 1791148249065361663,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0010.pt"
+    },
+    {
+      "bytes": 283125353,
+      "device": 64769,
+      "inode": 168514345,
+      "mtime_ns": 1791148250156350466,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0011.pt"
+    },
+    {
+      "bytes": 261104617,
+      "device": 64769,
+      "inode": 168514346,
+      "mtime_ns": 1791148250971342101,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0012.pt"
+    },
+    {
+      "bytes": 535839145,
+      "device": 64769,
+      "inode": 168514347,
+      "mtime_ns": 1791148252076330760,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0013.pt"
+    },
+    {
+      "bytes": 271590633,
+      "device": 64769,
+      "inode": 168514348,
+      "mtime_ns": 1791148253145319788,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0014.pt"
+    },
+    {
+      "bytes": 544228009,
+      "device": 64769,
+      "inode": 168514349,
+      "mtime_ns": 1791148254299307944,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0015.pt"
+    },
+    {
+      "bytes": 569394409,
+      "device": 64769,
+      "inode": 168514350,
+      "mtime_ns": 1791148255714293421,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0016.pt"
+    },
+    {
+      "bytes": 550519593,
+      "device": 64769,
+      "inode": 168514351,
+      "mtime_ns": 1791148257131278877,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0017.pt"
+    },
+    {
+      "bytes": 514866985,
+      "device": 64769,
+      "inode": 168514352,
+      "mtime_ns": 1791148258467265165,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0018.pt"
+    },
+    {
+      "bytes": 251667241,
+      "device": 64769,
+      "inode": 168514353,
+      "mtime_ns": 1791148259470254871,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0019.pt"
+    },
+    {
+      "bytes": 309340457,
+      "device": 64769,
+      "inode": 168514354,
+      "mtime_ns": 1791148260324246106,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0020.pt"
+    },
+    {
+      "bytes": 533741993,
+      "device": 64769,
+      "inode": 168514355,
+      "mtime_ns": 1791148261473234313,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0021.pt"
+    },
+    {
+      "bytes": 306194537,
+      "device": 64769,
+      "inode": 168514356,
+      "mtime_ns": 1791148262567223085,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0022.pt"
+    },
+    {
+      "bytes": 482360297,
+      "device": 64769,
+      "inode": 168514357,
+      "mtime_ns": 1791148263669211774,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0023.pt"
+    },
+    {
+      "bytes": 270541993,
+      "device": 64769,
+      "inode": 168514358,
+      "mtime_ns": 1791148264688201316,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0024.pt"
+    },
+    {
+      "bytes": 287319721,
+      "device": 64769,
+      "inode": 168514359,
+      "mtime_ns": 1791148265553192438,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0025.pt"
+    },
+    {
+      "bytes": 243278377,
+      "device": 64769,
+      "inode": 168514360,
+      "mtime_ns": 1791148266349184268,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0026.pt"
+    },
+    {
+      "bytes": 266347625,
+      "device": 64769,
+      "inode": 168514361,
+      "mtime_ns": 1791148267130176252,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0027.pt"
+    },
+    {
+      "bytes": 278930921,
+      "device": 64769,
+      "inode": 168514362,
+      "mtime_ns": 1791148267968167651,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0028.pt"
+    },
+    {
+      "bytes": 255861609,
+      "device": 64769,
+      "inode": 168514363,
+      "mtime_ns": 1791148268772159399,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0029.pt"
+    },
+    {
+      "bytes": 549471017,
+      "device": 64769,
+      "inode": 168514364,
+      "mtime_ns": 1791148269918147637,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0030.pt"
+    },
+    {
+      "bytes": 239083945,
+      "device": 64769,
+      "inode": 168514365,
+      "mtime_ns": 1791148270938137169,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0031.pt"
+    },
+    {
+      "bytes": 588269289,
+      "device": 64769,
+      "inode": 168514366,
+      "mtime_ns": 1791148272105125191,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0032.pt"
+    },
+    {
+      "bytes": 545276585,
+      "device": 64769,
+      "inode": 168514367,
+      "mtime_ns": 1791148273639109447,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0033.pt"
+    },
+    {
+      "bytes": 591415145,
+      "device": 64769,
+      "inode": 168514368,
+      "mtime_ns": 1791148275078094678,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0034.pt"
+    },
+    {
+      "bytes": 285222505,
+      "device": 64769,
+      "inode": 168514369,
+      "mtime_ns": 1791148276207083090,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0035.pt"
+    },
+    {
+      "bytes": 297805801,
+      "device": 64769,
+      "inode": 168514370,
+      "mtime_ns": 1791148277078074150,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0036.pt"
+    },
+    {
+      "bytes": 260056041,
+      "device": 64769,
+      "inode": 168514371,
+      "mtime_ns": 1791148277902065693,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0037.pt"
+    },
+    {
+      "bytes": 487603369,
+      "device": 64769,
+      "inode": 168514372,
+      "mtime_ns": 1791148279063053777,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0038.pt"
+    },
+    {
+      "bytes": 579880489,
+      "device": 64769,
+      "inode": 168514373,
+      "mtime_ns": 1791148280458039460,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0039.pt"
+    },
+    {
+      "bytes": 513818409,
+      "device": 64769,
+      "inode": 168514374,
+      "mtime_ns": 1791148281842025255,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0040.pt"
+    },
+    {
+      "bytes": 289417001,
+      "device": 64769,
+      "inode": 168514375,
+      "mtime_ns": 1791148282923014160,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0041.pt"
+    },
+    {
+      "bytes": 509624041,
+      "device": 64769,
+      "inode": 168514376,
+      "mtime_ns": 1791148284070002388,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0042.pt"
+    },
+    {
+      "bytes": 544227945,
+      "device": 64769,
+      "inode": 168514377,
+      "mtime_ns": 1791148285473987978,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0043.pt"
+    },
+    {
+      "bytes": 606095593,
+      "device": 64769,
+      "inode": 168514378,
+      "mtime_ns": 1791148286955972767,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0044.pt"
+    },
+    {
+      "bytes": 546325225,
+      "device": 64769,
+      "inode": 168514379,
+      "mtime_ns": 1791148288427957659,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0045.pt"
+    },
+    {
+      "bytes": 529547497,
+      "device": 64769,
+      "inode": 168514380,
+      "mtime_ns": 1791148289954941987,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0046.pt"
+    },
+    {
+      "bytes": 559957033,
+      "device": 64769,
+      "inode": 168514381,
+      "mtime_ns": 1791148291386927289,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0047.pt"
+    },
+    {
+      "bytes": 556811177,
+      "device": 64769,
+      "inode": 168514382,
+      "mtime_ns": 1791148292833912438,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0048.pt"
+    },
+    {
+      "bytes": 288368297,
+      "device": 64769,
+      "inode": 168514383,
+      "mtime_ns": 1791148293950900973,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0049.pt"
+    },
+    {
+      "bytes": 562054249,
+      "device": 64769,
+      "inode": 168514384,
+      "mtime_ns": 1791148295171888442,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0050.pt"
+    },
+    {
+      "bytes": 329263913,
+      "device": 64769,
+      "inode": 168514385,
+      "mtime_ns": 1791148296345876392,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0051.pt"
+    },
+    {
+      "bytes": 503332393,
+      "device": 64769,
+      "inode": 168514386,
+      "mtime_ns": 1791148297499864548,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0052.pt"
+    },
+    {
+      "bytes": 505429609,
+      "device": 64769,
+      "inode": 168514387,
+      "mtime_ns": 1791148298810851093,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0053.pt"
+    },
+    {
+      "bytes": 561005609,
+      "device": 64769,
+      "inode": 168514388,
+      "mtime_ns": 1791148300203836795,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0054.pt"
+    },
+    {
+      "bytes": 271590697,
+      "device": 64769,
+      "inode": 168514389,
+      "mtime_ns": 1791148301538823093,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0055.pt"
+    },
+    {
+      "bytes": 276833705,
+      "device": 64769,
+      "inode": 168514390,
+      "mtime_ns": 1791148302397814277,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0056.pt"
+    },
+    {
+      "bytes": 319826409,
+      "device": 64769,
+      "inode": 168514391,
+      "mtime_ns": 1791148303293805081,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0057.pt"
+    },
+    {
+      "bytes": 257958825,
+      "device": 64769,
+      "inode": 168514392,
+      "mtime_ns": 1791148304154796244,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0058.pt"
+    },
+    {
+      "bytes": 281028137,
+      "device": 64769,
+      "inode": 168514393,
+      "mtime_ns": 1791148305004787520,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0059.pt"
+    },
+    {
+      "bytes": 527450281,
+      "device": 64769,
+      "inode": 168514394,
+      "mtime_ns": 1791148306155775706,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0060.pt"
+    },
+    {
+      "bytes": 255861609,
+      "device": 64769,
+      "inode": 168514395,
+      "mtime_ns": 1791148307321763739,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0061.pt"
+    },
+    {
+      "bytes": 261104681,
+      "device": 64769,
+      "inode": 168514396,
+      "mtime_ns": 1791148308134755395,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0062.pt"
+    },
+    {
+      "bytes": 266347625,
+      "device": 64769,
+      "inode": 168514397,
+      "mtime_ns": 1791148308945747071,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/source/new/0063.pt"
+    }
+  ],
+  "original_lock_released": true,
+  "prehash_metadata_validated": true,
+  "promotion_allowed": false,
+  "protected_pid_present": 68068,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "recovery_endpoint_stats": {
+    "contemporaneous_primary_pure_kl": {
+      "bytes": 785536313,
+      "device": 64769,
+      "inode": 168514270,
+      "mtime_ns": 1791098177547022552,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/paired-training-v1/attempt-v1/run-v1/training/contemporaneous_primary_pure_kl/adapter-endpoint-contemporaneous_primary_pure_kl-02048.pt"
+    },
+    "two_source_scalar_gate_pure_kl": {
+      "bytes": 785537267,
+      "device": 64769,
+      "inode": 168514280,
+      "mtime_ns": 1791101392599760650,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/paired-training-v1/attempt-v1/run-v1/training/two_source_scalar_gate_pure_kl/adapter-endpoint-two_source_scalar_gate_pure_kl-02048.pt"
+    }
+  },
+  "recovery_endpoints_rehashed": 0,
+  "recovery_endpoints_statted": 2,
+  "result": {
+    "bytes": 6580,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/result.json",
+    "sha256": "fb0947c7cb7e5ef1d66a3b2f4af2f3d9af9fdefe8a231379b00358c6f489b93e"
+  },
+  "route_qualified": false,
+  "schema": "olmo-granite-two-source-gate-source-capture-physical-closure/v1",
+  "strict_zero_cleanup": true,
+  "task_pids_absent": [
+    551290,
+    551291
+  ],
+  "unix": 1791148385.262222,
+  "verdict": "PASS_TWO_SOURCE_GATE_SOURCE_CAPTURE_PHYSICAL_CLOSURE",
+  "winner_selected": false,
+  "work": {
+    "bytes": 633,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1/WORK-COMPLETE.json",
+    "sha256": "a1d24805f746a7c85ae57956355c65cc7ce9729391348c172695dfb8bc4ab932"
+  }
+}

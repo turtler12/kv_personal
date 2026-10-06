@@ -1,0 +1,92 @@
+{
+  "schema": "onetriangle.qasper-public-data.v2",
+  "dataset": {
+    "id": "allenai/qasper",
+    "revision": "35ded0cc92de9bcb308bf5aa504d05a4c00e0c24",
+    "repository": "https://huggingface.co/datasets/allenai/qasper/tree/35ded0cc92de9bcb308bf5aa504d05a4c00e0c24",
+    "test_split_accessed": false,
+    "files": [
+      {
+        "split": "train",
+        "path": "qasper-train-35ded0c.parquet",
+        "source": "https://huggingface.co/datasets/allenai/qasper/resolve/35ded0cc92de9bcb308bf5aa504d05a4c00e0c24/qasper/train-00000-of-00001.parquet",
+        "rows": 888,
+        "bytes": 14374787,
+        "sha256": "6530eb46c6768883502c6c379469e2529589a5c19e0c6dc01e8a0b632b906007"
+      },
+      {
+        "split": "validation",
+        "path": "qasper-validation-35ded0c.parquet",
+        "source": "https://huggingface.co/datasets/allenai/qasper/resolve/35ded0cc92de9bcb308bf5aa504d05a4c00e0c24/qasper/validation-00000-of-00001.parquet",
+        "rows": 281,
+        "bytes": 4749368,
+        "sha256": "079fa59f523d1b4c7d441496e00fb4d40eed1103f691d2f7c5b548b3e71719e2"
+      }
+    ]
+  },
+  "official_answer_f1": {
+    "repository": "https://github.com/allenai/qasper-led-baseline",
+    "revision": "afd0fb96bf78ce8cd8157639c6f6a6995e4f9089",
+    "source": "https://github.com/allenai/qasper-led-baseline/blob/afd0fb96bf78ce8cd8157639c6f6a6995e4f9089/scripts/evaluator.py",
+    "path": "official-qasper-evaluator-afd0fb9.py",
+    "bytes": 6345,
+    "sha256": "781aba7cd8e524bef4f0a1b4bf3504e5b02cb1d8d5bf32a8f0a89dfa83e86bfe",
+    "semantics": "lowercase, remove ASCII punctuation and articles, normalize whitespace, token multiset F1, maximum over human references; yes/no and Unanswerable follow evaluator precedence"
+  },
+  "frozen_selection": {
+    "path": "qasper-selection.json",
+    "bytes": 1819854,
+    "sha256": "05a6fe4d96d69721cff9ddb3d2c808e309374abed854b8eec535633700b84d92",
+    "selection_semantic_sha256": "88909b717f58e2652a3ec9a811c00ea9cadd0d1e0b0010ec802cbb6441ae875a",
+    "receipt_path": "qasper-selection-receipt.json",
+    "receipt_sha256": "c1a85ff46aa0d53e80bc228cefd0fb8e3d4ba2b35e8085e15899bdde14012ec0",
+    "validation_population": 281,
+    "validation_papers": 16,
+    "questions": 32,
+    "paper_selection": "sha256(namespace NUL 'paper' NUL paper_id), after scoreable-question and token admission",
+    "question_selection": "sha256(namespace NUL 'question' NUL question_id), after official reference validation",
+    "outcome_filter": false,
+    "context_source_fields": [
+      "title",
+      "abstract",
+      "full_text.section_name",
+      "full_text.paragraphs",
+      "figures_and_tables.file",
+      "figures_and_tables.caption"
+    ],
+    "context_renderer": "complete-paper-v2",
+    "context_truncation": false,
+    "prefix_token_range": [
+      1198,
+      9040
+    ],
+    "query_token_range": [
+      43,
+      64
+    ],
+    "closed_suffix_token_range": [
+      53,
+      74
+    ],
+    "full_session_token_range": [
+      2275,
+      10122
+    ],
+    "runtime_token_cap": 16384,
+    "response_budget": 1024,
+    "missingness": {
+      "validation_papers_with_missing_fields": 0,
+      "selected_papers_with_missing_fields": 0,
+      "selected_papers_without_figure_table_records": 0,
+      "selected_missing_field_counts": {}
+    }
+  },
+  "superseded_selection": {
+    "path": "qasper-selection-v1-superseded.json",
+    "sha256": "035e9d76d54dab182a02f8ed6ceaa6d4950f6c7e3059ea2d4a103092eb65f896",
+    "selection_sha256": "c96429216330d3601feccfdcf4d3c626b796dbd900414a95fb8cb2a62e53af25",
+    "receipt_path": "qasper-selection-v1-superseded-receipt.json",
+    "receipt_sha256": "17a967bfc59d218d3e3dd204e81a3abc5b4375319aa8065cd3804ac56383e36f",
+    "reason": "Protocol repair before inference."
+  }
+}

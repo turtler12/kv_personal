@@ -1,0 +1,16 @@
+{
+  "free_disk_bytes": 2492311048192,
+  "gpu": {
+    "free_bytes": 80333504512,
+    "total_bytes": 102625181696,
+    "uuid": "GPU-6921986c-762e-7cca-b03f-abc354e13109"
+  },
+  "host_memory": {
+    "available_bytes": 515892314112,
+    "process_rss_bytes": 491716608
+  },
+  "own_bytes": 0,
+  "processes": [],
+  "schema": "qwen-granite-repeat-pass-source-capture-admission/v1",
+  "unix": 1791038939.0236216
+}

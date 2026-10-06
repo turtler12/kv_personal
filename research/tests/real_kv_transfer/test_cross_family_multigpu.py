@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 from types import SimpleNamespace
+from typing import Any
 
 import pytest
 
@@ -13,6 +14,8 @@ pytest.importorskip("transformers")
 from transformers import (  # noqa: E402
     LlamaConfig,
     LlamaForCausalLM,
+    Qwen2Config,
+    Qwen2ForCausalLM,
     Qwen3Config,
     Qwen3ForCausalLM,
 )
@@ -22,6 +25,7 @@ from research.router.research.real_kv_transfer.cross_family_multigpu import (  #
     _capture_content_to_device,
     _content_layer,
     _reject_offload,
+    _validate_target_cache_layout,
     build_cache_from_content,
 )
 from research.router.research.real_kv_transfer import (  # noqa: E402
@@ -105,6 +109,24 @@ def _tiny_qwen() -> Qwen3ForCausalLM:
     ).eval()
 
 
+def _tiny_qwen2(**overrides: object) -> Qwen2ForCausalLM:
+    config = {
+        "vocab_size": 64,
+        "hidden_size": 32,
+        "intermediate_size": 64,
+        "num_hidden_layers": 3,
+        "num_attention_heads": 4,
+        "num_key_value_heads": 2,
+        "max_position_embeddings": 64,
+        "rope_theta": 1_000_000.0,
+        "bos_token_id": 1,
+        "eos_token_id": 2,
+        "pad_token_id": 0,
+    }
+    config.update(overrides)
+    return Qwen2ForCausalLM(Qwen2Config(**config)).eval()
+
+
 def _runtime() -> CrossFamilyMultiGpuRuntime:
     return CrossFamilyMultiGpuRuntime(
         _tiny_llama(),
@@ -167,6 +189,46 @@ def test_sharded_cache_constructor_round_trips_each_models_rotary_content() -> N
     torch.testing.assert_close(recovered, expected, rtol=1e-5, atol=3e-7)
 
 
+def test_qwen2_full_attention_cache_is_supported_and_round_trips() -> None:
+    torch.manual_seed(104)
+    target = _tiny_qwen2()
+    runtime = CrossFamilyMultiGpuRuntime(
+        _tiny_llama(),
+        target,
+        _SpanTokenizer(2),
+        _SpanTokenizer(3),
+        source_device="cpu",
+        mapper_device="cpu",
+        rank=4,
+    )
+    expected = runtime.capture_target("abcdef")
+    recovered = _capture_content_to_device(
+        build_cache_from_content(expected, target), target, torch.device("cpu")
+    )
+    torch.testing.assert_close(recovered, expected, rtol=1e-5, atol=3e-7)
+
+
+def test_qwen2_sliding_window_cache_layout_is_rejected() -> None:
+    target = _tiny_qwen2(use_sliding_window=True, max_window_layers=1)
+    with pytest.raises(ValueError, match="sliding-window"):
+        _validate_target_cache_layout(target)
+
+
+def test_qwen2_hybrid_cache_layout_is_rejected() -> None:
+    target = _tiny_qwen2(
+        layer_types=["full_attention", "sliding_attention", "full_attention"]
+    )
+    with pytest.raises(ValueError, match="hybrid attention"):
+        _validate_target_cache_layout(target)
+
+
+def test_qwen2_partial_rotary_cache_layout_is_rejected() -> None:
+    target = _tiny_qwen2()
+    target.config.partial_rotary_factor = 0.5
+    with pytest.raises(ValueError, match="partial rotary"):
+        _validate_target_cache_layout(target)
+
+
 def test_rotary_is_evaluated_once_per_device_and_length_within_each_operation(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -174,7 +236,7 @@ def test_rotary_is_evaluated_once_per_device_and_length_within_each_operation(
     target = _tiny_qwen()
     prediction = torch.randn(3, 4, 32)
     original = cross_family_multigpu._rotary_cos_sin
-    calls: list[tuple[torch.device, int]] = []
+    calls: list[tuple[Any, int]] = []
 
     def counted(model, length, *, output_device):
         calls.append((output_device, length))
@@ -261,8 +323,13 @@ def test_cache_layers_follow_receiver_layer_sharding_on_two_gpus() -> None:
     cache = build_cache_from_content(prediction, target)
     devices = [key.device for key, _ in pairs(cache)]
     assert devices == [torch.device("cuda:0"), torch.device("cuda:1"), torch.device("cuda:1")]
-    sum((key.float().sum() + value.float().sum()).to("cuda:0")
-        for key, value in pairs(cache)).backward()
+    total = torch.stack(
+        [
+            (key.float().sum() + value.float().sum()).to("cuda:0")
+            for key, value in pairs(cache)
+        ]
+    ).sum()
+    total.backward()
     assert prediction.grad is not None
     assert torch.isfinite(prediction.grad).all()
 

@@ -1,0 +1,62 @@
+{
+  "files": {
+    "neighbor-margin-evaluation-v1-cpu-audits-exit.json": {
+      "sha256": "2eb2949604f65d1629a3fb3c8dd969a7fa604cd088e182b47e04883908280f96",
+      "size": 555
+    },
+    "neighbor-margin-evaluation-v1-cpu-checkpoint-tokenizer-exit.json": {
+      "sha256": "e78252a51d0429b4d84c5263235ebdc894461108676bee604493aba95cacf005",
+      "size": 141
+    },
+    "neighbor-margin-evaluation-v1-cpu-decode-exit.json": {
+      "sha256": "129f9a22424654b5ccdf997a2efd43047b4deeda1e2c64760de7141a9a964149",
+      "size": 127
+    },
+    "neighbor-margin-evaluation-v1/audits-v1/checkpoint-hash-validation.json": {
+      "sha256": "50fec36ee47bc35839db35fad51be4c7918f4d89a81ab45e16c3bb0675f96ba4",
+      "size": 12621
+    },
+    "neighbor-margin-evaluation-v1/audits-v1/completed-cpu-audits.json": {
+      "sha256": "af99904a5e26a76488728b291a818f032d716daad0b245ef7b7371414488a926",
+      "size": 10268
+    },
+    "neighbor-margin-evaluation-v1/audits-v1/development-tokenizer-audit.json": {
+      "sha256": "93db0c2bddf20678adb57845f094c58930e1f02792715e9c53f7e6769297974e",
+      "size": 10470
+    },
+    "neighbor-margin-evaluation-v1/audits-v1/generated-token-decode-audit.json": {
+      "sha256": "83d01e3a0622c1d9625974feadedc636b62ce4e2e08f645c1046e3c1bacc68a0",
+      "size": 11053
+    }
+  },
+  "neighbor-margin-evaluation-v1-cpu-audits.log": "{\"schema\": \"scale72-neighbor-margin-cpu-audits-runner/v1\", \"pid\": 2576449, \"started\": 1791207656.412999, \"completed\": [{\"stage\": \"checkpoint-tokenizer\", \"pid\": 2576450, \"exit_code\": 0, \"started\": 1791207656.4130013, \"finished\": 1791207777.2893426}, {\"stage\": \"decode\", \"pid\": 2576645, \"exit_code\": 0, \"started\": 1791207777.2899456, \"finished\": 1791207792.6867752}], \"cpu_only\": true, \"exit_code\": 0, \"finished\": 1791207792.687312, \"status\": \"complete\"}\n",
+  "neighbor-margin-evaluation-v1-cpu-checkpoint-tokenizer.log": "{\"validation_passed\": true, \"sha256\": \"af99904a5e26a76488728b291a818f032d716daad0b245ef7b7371414488a926\"}\n",
+  "neighbor-margin-evaluation-v1-cpu-decode.log": "{\"validation_passed\": true, \"sha256\": \"83d01e3a0622c1d9625974feadedc636b62ce4e2e08f645c1046e3c1bacc68a0\"}\n",
+  "processes": "",
+  "remote_time": 1791209384.7885597,
+  "runner_exit": {
+    "completed": [
+      {
+        "exit_code": 0,
+        "finished": 1791207777.2893426,
+        "pid": 2576450,
+        "stage": "checkpoint-tokenizer",
+        "started": 1791207656.4130013
+      },
+      {
+        "exit_code": 0,
+        "finished": 1791207792.6867752,
+        "pid": 2576645,
+        "stage": "decode",
+        "started": 1791207777.2899456
+      }
+    ],
+    "cpu_only": true,
+    "exit_code": 0,
+    "finished": 1791207792.687312,
+    "pid": 2576449,
+    "schema": "scale72-neighbor-margin-cpu-audits-runner/v1",
+    "started": 1791207656.412999,
+    "status": "complete"
+  }
+}

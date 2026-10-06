@@ -1,0 +1,368 @@
+{
+  "accepted_target_model_manifest": {
+    "bytes": 113135,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/training-v1/code-v1/accepted_target_model_manifest.json",
+    "sha256": "0129e6f9d75761bc2b893310238ce43d06aa8e346608b517a15ade6b7a6ebcb3"
+  },
+  "adapter_review": {
+    "bytes": 2113,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/training-v1/code-v1/adapter_review.json",
+    "sha256": "71cde217c6a227862a6b35ffefc81d73b2e6007323c3e355647ff590055f3da8"
+  },
+  "arithmetic_amendment": {
+    "bytes": 5223,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/training-v1/code-v1/arithmetic_amendment.md",
+    "sha256": "d63c9b8f05073d19f0e74002ecff2b215f86f9eeff3c12e63f6335946e912150"
+  },
+  "arithmetic_review": {
+    "bytes": 1102,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/training-v1/code-v1/arithmetic_review.json",
+    "sha256": "def7b83b9577be025871798f326d8af9865812655b469baa9f3356fb360f1442"
+  },
+  "capacity_adapter": {
+    "bytes": 9783,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/training-v1/code-v1/capacity_adapter.py",
+    "sha256": "2e1786f4d3fc3a1bd50ea4e6938b3e5240fb60a4cabfedff99838be963204a91"
+  },
+  "capture_acceptance": {
+    "bytes": 1620,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/training-v1/code-v1/capture_acceptance.json",
+    "sha256": "44b3075f56fb757b5f2e735247978accb6c5f0f7f9e36f2a4ff8e213acb28736"
+  },
+  "capture_physical_closure": {
+    "bytes": 276261,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/training-v1/code-v1/capture_physical_closure.json",
+    "sha256": "ff1da08a461dbd085259f8efe9cb1427367ebbb5a8f3e335a67d0e19d451cf6c"
+  },
+  "capture_result": {
+    "bytes": 5717,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/training-v1/code-v1/capture_result.json",
+    "sha256": "d40490276442028b226abf45e0a7312567c30532aeef9df41c62ed8a79f22fc2"
+  },
+  "code": {
+    "collector": {
+      "bytes": 79473,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/training-v1/code-v1/collect_training.py",
+      "sha256": "4ece1fa69c3bac3e7a9d48b9e37404c88ec529aa129b5d8f9e5474f498c3957b"
+    },
+    "driver": {
+      "bytes": 88605,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/training-v1/code-v1/training_phase.py",
+      "sha256": "5c1a5cbb1b471fd107eb12ed861c217d318b72722ab21ff8e0e081f879778599"
+    },
+    "launcher": {
+      "bytes": 14325,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/training-v1/code-v1/launch_training.py",
+      "sha256": "273d8c693a294ab806ae949ac6e5cbce0b015a738f5cb99c6b4a1ffcb14ac29b"
+    }
+  },
+  "cuda": {
+    "allocator_limit_bytes": 47244640256,
+    "device": "cuda:0",
+    "disk_reserve_bytes": 32212254720,
+    "external_owner_baseline": [],
+    "gpu_uuid": "GPU-6921986c-762e-7cca-b03f-abc354e13109",
+    "minimum_free_bytes": 53687091200,
+    "minimum_host_available_bytes": 68719476736,
+    "process_ceiling_bytes": 46170898432,
+    "process_rss_ceiling_bytes": 68719476736
+  },
+  "data": {
+    "bytes": 9169267,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/training-v1/code-v1/data.json",
+    "sha256": "9860b6072800e92749486fbeffe310ac86405844724991e60cee229eed7ea1db"
+  },
+  "data_acceptance": {
+    "bytes": 893,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/training-v1/code-v1/data_acceptance.json",
+    "sha256": "fd42635ae23611d5799395fd7bfcb2e5e26de6744165537393c2e1c64258b13f"
+  },
+  "dimensions": {
+    "rank": 256,
+    "residual_rank": 64,
+    "source_layers": 36,
+    "source_width": 2048,
+    "target_layers": 40,
+    "target_width": 2048
+  },
+  "feasibility_acceptance": {
+    "bytes": 3183,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/training-v1/code-v1/feasibility_acceptance.json",
+    "sha256": "de2f51639ff50adb299e28687e4d85285cfe3a4dd8c68d4e77f9c53a827223fd"
+  },
+  "feasibility_physical_closure": {
+    "bytes": 10471,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/training-v1/code-v1/feasibility_physical_closure.json",
+    "sha256": "fa68f7afe0d85ffcc46ca37633bc914f49f4c24a22bddc9545cd98a141354e13"
+  },
+  "feasibility_result": {
+    "bytes": 3864,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/training-v1/code-v1/feasibility_result.json",
+    "sha256": "0d76322d41819fabd195f47066f1f06549e7636371880f529c51ebf9fb00efec"
+  },
+  "flags": {
+    "promotion_allowed": false,
+    "qualification_allowed": false,
+    "quality_certified": false,
+    "route_qualified": false,
+    "winner_selected": false
+  },
+  "helpers": {
+    "capacity_adapter": {
+      "bytes": 9783,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/training-v1/code-v1/helper-capacity_adapter.py",
+      "sha256": "2e1786f4d3fc3a1bd50ea4e6938b3e5240fb60a4cabfedff99838be963204a91"
+    },
+    "continuation_scoring": {
+      "bytes": 10666,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/training-v1/code-v1/helper-continuation_scoring.py",
+      "sha256": "f3de16243bf61fec81465c0919f27c0eabbe0eba0c705a4c0f1c4671533936cb"
+    },
+    "feasibility_phase": {
+      "bytes": 56717,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/training-v1/code-v1/helper-feasibility_phase.py",
+      "sha256": "299a90ad8bad29e5293fc567c2e461a4716eb18ce4255507e877ceb8b4b2720d"
+    },
+    "fit_probe": {
+      "bytes": 66093,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/training-v1/code-v1/helper-fit_probe.py",
+      "sha256": "89c3931f156ffc59ef063d3988f000ab20ffd460b830ce3606944ac576c8e0b2"
+    },
+    "mesh_adapter": {
+      "bytes": 13518,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/training-v1/code-v1/helper-mesh_adapter.py",
+      "sha256": "9ecff4481e3e849f7f1992339661f79386681f6d22b87dddf78e727b96182840"
+    },
+    "mesh_architectures": {
+      "bytes": 10357,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/training-v1/code-v1/helper-mesh_architectures.py",
+      "sha256": "21422064c47aa9c8616365ada997199973da93a4d8c915b353bcb75359ce7ed6"
+    },
+    "mesh_rendering": {
+      "bytes": 34984,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/training-v1/code-v1/helper-mesh_rendering.py",
+      "sha256": "267cdde5f3754e62c9f2f409ea8293b53c838ae9d8011cf1e89cf5d7a3e5fded"
+    },
+    "objective_switch": {
+      "bytes": 674,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/training-v1/code-v1/helper-objective_switch.py",
+      "sha256": "49f536697651785bd1eb0d2576c483acd7f3350ac0f240b344161e13ee2fb58c"
+    },
+    "resource_guard": {
+      "bytes": 17088,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/training-v1/code-v1/helper-resource_guard.py",
+      "sha256": "87ecf028e85006b4462868a558b6a65fbaa4a7280e6fc6dd019c236afb8d2079"
+    },
+    "roster_runtime": {
+      "bytes": 30766,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/training-v1/code-v1/helper-roster_runtime.py",
+      "sha256": "37f493adfbc76700ff21bf97f85d616b02f108a6782869cb0923b7a18ff1f96b"
+    },
+    "selected_layer_training": {
+      "bytes": 18722,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/training-v1/code-v1/helper-selected_layer_training.py",
+      "sha256": "a93dc942903284e0bd0f36b02ee236f57ecaa68d7e8408d653d55f2edb2d55aa"
+    },
+    "train_core": {
+      "bytes": 19042,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/training-v1/code-v1/helper-train_core.py",
+      "sha256": "5ada9e9ed4572b8655744e6e355ad74b2806ebc7129631ea638e4a9c6a264e3a"
+    },
+    "transfer_runtime": {
+      "bytes": 10847,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/training-v1/code-v1/helper-transfer_runtime.py",
+      "sha256": "050f4420748e76afcf77503c95a4bab7731e8293df906ca79d1149295754072e"
+    }
+  },
+  "inner_timeout_seconds": 3480,
+  "latent_capture_acceptance": {
+    "bytes": 2741,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/training-v1/code-v1/latent_capture_acceptance.json",
+    "sha256": "de92885b0e15f9a5ebb3ed8d600223479a664253f5facbf2e26ccb7961755f1a"
+  },
+  "latent_capture_physical_closure": {
+    "bytes": 26061,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/training-v1/code-v1/latent_capture_physical_closure.json",
+    "sha256": "c30bbffb3c47c1390537c35a371219e95b0576d4fc4a259aeebbea8245d30686"
+  },
+  "latent_capture_result": {
+    "bytes": 5936,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/training-v1/code-v1/latent_capture_result.json",
+    "sha256": "4e9658fa4abfc7628e42a83cc6d02bb090848ab8665b41fbfafddd33b4724958"
+  },
+  "lock": {
+    "device": 64769,
+    "inode": 19190451,
+    "path": "/home/ubuntu/model-mesh-20260926/.counterfactual-cuda-fp32.lock"
+  },
+  "manifest": {
+    "bytes": 11981,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-adapter-fit-map-retry-v1/code-v1/roster-manifest-v1.json",
+    "sha256": "a7c43d9e492ab035dc117283650b34b4b742a9a843de06c2d1f3418b7d7006a3"
+  },
+  "models": {
+    "source": {
+      "alias": "qwen3",
+      "artifact_manifest_sha256": "52d0a66a307d90bb89140cf33f967debafade77164c925e0b3bf69ddc8f9d553",
+      "execution_dtype": "float32",
+      "identity": "Qwen/Qwen3-4B-Instruct-2507@cdbee75f17c01a7cc42f958dc650907174af0554",
+      "load_dtype": "float16"
+    },
+    "target": {
+      "alias": "granite",
+      "artifact_manifest_sha256": "696ec44a0e05f3f599c9157a9daa70e5d08fa2a5723a5bf69e08020f9b121e0a",
+      "execution_dtype": "float32",
+      "identity": "ibm-granite/granite-3.3-8b-instruct@51dd4bc2ade4059a6bd87649d68aa11e4fb2529b",
+      "load_dtype": "bfloat16"
+    }
+  },
+  "output_root": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/training-v1/attempt-v1",
+  "plan": {
+    "bytes": 13688,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/training-v1/code-v1/plan.md",
+    "sha256": "a55bd4d7e502d457cc3c2c7d5a01cfad3ca1a4b9d0969af37204ac95f7228901"
+  },
+  "plan_approval": {
+    "bytes": 1117,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/training-v1/code-v1/plan_approval.json",
+    "sha256": "b0a8ad66008107dd45c708120fc50418a084ead25434a77f185990e3cb3154d5"
+  },
+  "prior_training_acceptance": {
+    "bytes": 965,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/training-v1/code-v1/prior_training_acceptance.json",
+    "sha256": "abd0128afe7da1fefb4223c5dfeba1679d6fa63045d31a91e83e428457cf162d"
+  },
+  "prior_training_physical_closure": {
+    "bytes": 266323,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/training-v1/code-v1/prior_training_physical_closure.json",
+    "sha256": "8729a54aa86f97f3f6aa61c7e823ac0f8e121ab0d0a7350cf11c1df31fb69d3c"
+  },
+  "prior_training_result": {
+    "bytes": 7965,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/training-v1/code-v1/prior_training_result.json",
+    "sha256": "bfcff342f435726f102723e00e4f2094bda5bd42e6e57a1108984885cb6dda6e"
+  },
+  "proposal": {
+    "bytes": 15984,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/training-v1/code-v1/proposal.md",
+    "sha256": "ae6f8369c08fc357b8ef2da19bf04709b1e6b69cef510d0efdf16633e3e72ec2"
+  },
+  "proposal_review": {
+    "bytes": 800,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/training-v1/code-v1/proposal_review.json",
+    "sha256": "e3ae21d715b1a0cf2e52af7bc5a9bd0d7666c598e5042527f22df9aa8ed83816"
+  },
+  "prospective_inputs": {
+    "bytes": 20919,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/training-v1/code-v1/prospective_inputs.json",
+    "sha256": "00db67450e8f04b9fadca7de6d0b1774afa29ff2a1eefa76353a8852d40cdb5e"
+  },
+  "schema": "qwen-granite-latent-capacity-paired-training-config/v1",
+  "seed": 2026100222,
+  "seeded_control_checkpoint": {
+    "bytes": 278287609,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-adapter-fit-map-retry-v1/attempt-v1/run-v1/training/adapter-seeded-untrained.pt",
+    "sha256": "097cb1f6192fc6755de3f675b61df60aa356815f6bca258c513fe1c5c3a61cf3"
+  },
+  "seeded_control_manifest": {
+    "bytes": 3961,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/training-v1/code-v1/seeded_control_manifest.json",
+    "sha256": "6873c13c30a7aa42df3e4bd15b480e28d4a06c887610f624524c8d40a5ea1784"
+  },
+  "seeded_control_metadata": {
+    "bytes": 5101,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/training-v1/code-v1/seeded_control_metadata.json",
+    "sha256": "5b76c8c6434aaffbbacd60bfcf9200a94bb1acade752f29ea8e4c14b956afd7e"
+  },
+  "serialization_bound_amendment": {
+    "bytes": 10691,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/training-v1/code-v1/serialization_bound_amendment.md",
+    "sha256": "93f4baac85f28af06ed57f75ebf5e0c0855a52fa0041d3aac89319846fb810ea"
+  },
+  "serialization_bound_review": {
+    "bytes": 1105,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/training-v1/code-v1/serialization_bound_review.json",
+    "sha256": "da8641e89da23906f9d2120174410b396171c48add64e1cbc5ae16026dfe9bd5"
+  },
+  "serialization_sources": {
+    "inline_container": {
+      "bytes": 10350,
+      "path": "/usr/lib/python3/dist-packages/torch/include/caffe2/serialize/inline_container.h",
+      "sha256": "98bc69fea832dc5718ba77e1fd6200adc0e8eabdf0587c538b9ccd6aad356a87"
+    },
+    "serialization": {
+      "bytes": 84598,
+      "path": "/usr/lib/python3/dist-packages/torch/serialization.py",
+      "sha256": "8263ad671446bb287b1d343309dfa7dcd4aa12ec37e89498b2522bf840e905e0"
+    },
+    "serialization_config": {
+      "bytes": 658,
+      "path": "/usr/lib/python3/dist-packages/torch/utils/serialization/config.py",
+      "sha256": "62aaaf398db79fc47f52a1da340035c712a775e87814b7fb0deaa95b5913d0ed"
+    },
+    "tensor": {
+      "bytes": 72403,
+      "path": "/usr/lib/python3/dist-packages/torch/_tensor.py",
+      "sha256": "e4ee029526fbfe0b91d814722e572d1c8a4d181d4a3643dafaf4f7bf266324b0"
+    }
+  },
+  "source_manifest": {
+    "bytes": 61033189,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/training-v1/code-v1/source_manifest.json",
+    "sha256": "cbe5a9fe8f11f3be298d7e60db591259ab9402a80b14597ee415b4a37f3b827f"
+  },
+  "starting_adapter_manifest": {
+    "bytes": 3974,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/training-v1/code-v1/starting_adapter_manifest.json",
+    "sha256": "e693affda9e0800e390365628a2844e57f0df3a01da83267d937193cad1a1477"
+  },
+  "starting_checkpoint": {
+    "bytes": 278287737,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-matched-fresh-coverage-v1/training-budget-contract-v1/attempt-v1/run-v1/training/adapter-endpoint-02496.pt",
+    "sha256": "b682a83ec6e989abffc7a028f1930fb979fb75b367ce7814894275ff3d04530b"
+  },
+  "starting_checkpoint_metadata": {
+    "bytes": 5345,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/training-v1/code-v1/starting_checkpoint_metadata.json",
+    "sha256": "0ffda2680101e8287bb5101194a1d0b470191a7c933def13e52766c6c8db6010"
+  },
+  "tensor_budget": {
+    "control_endpoint_serialized_bytes_maximum": 311836992,
+    "disk_reserve_bytes": 32212254720,
+    "endpoint_bytes_maximum": 1073741824,
+    "minimum_free_bytes": 172609310253,
+    "pair_endpoint_serialized_bytes_maximum": 686588544,
+    "source_serialized_bytes_maximum": 140397055533,
+    "study_serialized_bytes_maximum": 172609310253,
+    "treatment_endpoint_serialized_bytes_maximum": 374751552
+  },
+  "timeout_seconds": 3600,
+  "training": {
+    "added_updates": 960,
+    "arm_order": [
+      "fixed_capacity_control",
+      "independent_rank64_treatment"
+    ],
+    "cases": 960,
+    "cumulative_updates": 3456,
+    "endpoint_labels": [
+      "fixed_capacity_control_endpoint_03456",
+      "independent_rank64_treatment_endpoint_03456"
+    ],
+    "epochs": 1,
+    "fresh_optimizer": true,
+    "objective": "pure_kl",
+    "optimizer_state_resumed": false,
+    "optimizer_steps": 960,
+    "prior_updates": 2496,
+    "scored_tokens": 64,
+    "total_optimizer_steps": 1920,
+    "updates": 960
+  },
+  "training_source_manifest": {
+    "bytes": 57322940,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/training-v1/code-v1/training_source_manifest.json",
+    "sha256": "08da5e54b4064bfe08dd8ea9b2eec5a47874ec9d077b516759a60cb546bb8d9c"
+  },
+  "worker_id": "gh200"
+}

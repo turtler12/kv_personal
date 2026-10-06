@@ -1,0 +1,19 @@
+{
+  "capacity": {
+    "bytes": 570,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/evaluation-v1/root-capacity-observation-v1.json",
+    "sha256": "e29c4f96c06e74074c3e953901dab6cec248e79bc8f311894b2dc1faa1b92667"
+  },
+  "cpu": {
+    "bytes": 2552,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/evaluation-v1/root-validate-observation-v1.json",
+    "sha256": "1ffcae7165a677c2387d227ebc427755ff90cc8a5b0676cf50a8d3efce62aa39"
+  },
+  "gpu_started": false,
+  "readiness": {
+    "bytes": 1031,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/evaluation-v1/independent-readiness-v1.json",
+    "sha256": "89fcab4ec33b4d93929df162e598190e8ffe7c54ed17f2d978109962c92f472f"
+  },
+  "reviewer": "/root"
+}

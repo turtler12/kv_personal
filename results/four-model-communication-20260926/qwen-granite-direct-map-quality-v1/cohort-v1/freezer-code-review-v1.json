@@ -1,0 +1,118 @@
+{
+  "approved": true,
+  "files": {
+    "PROPOSAL.md": {
+      "bytes": 15355,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/PROPOSAL.md",
+      "sha256": "4da9de447b331cc6326f4a5bc9d9ae9434b41fdc735f781ba018f7f4776b4797"
+    },
+    "audit-code-review-v1.json": {
+      "bytes": 1847,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/audit-contract-v2/code-review-v1.json",
+      "sha256": "fc59a01bb5c72212e592e9b09aedc415b9228e955e1335d3ad7107358ab338fb"
+    },
+    "availability-audit-v2.json": {
+      "bytes": 31477060,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/audit-contract-v2/availability-audit-v2.json",
+      "sha256": "4cf78975e49ce80c9547a9682f00b979d8e37eff27bb9d7c79bb17310144a582"
+    },
+    "availability-independent-acceptance-v1.json": {
+      "bytes": 2668,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/audit-contract-v2/availability-independent-acceptance-v1.json",
+      "sha256": "6c1953db489acde58bea9205c25fc12c74e7900daa1f4d8b21bdb4211f8d7e56"
+    },
+    "base-freeze_cohort.py": {
+      "bytes": 32355,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/cohort-v1/freeze_cohort.py",
+      "sha256": "9b5756973f67c66cddd3bad51266ea1b48dd3f6e773579b000e31a0eb5525212"
+    },
+    "base-freezer-code-review-v1.json": {
+      "bytes": 7470,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/cohort-v1/freezer-code-review-v1.json",
+      "sha256": "a173bd2b39a9055a59fa934304402e25737ea8db1a43e68ae6d980b7a9a5504d"
+    },
+    "base-select_frozen_cohort.py": {
+      "bytes": 7591,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/cohort-v1/select_frozen_cohort.py",
+      "sha256": "7b3baf21e4568dc6f33667352257d34f17e3994fd73b06f671a78c9c20af716c"
+    },
+    "base-selector-code-review-v1.json": {
+      "bytes": 1035,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/cohort-v1/selector-code-review-v1.json",
+      "sha256": "6d7cdb19281d635535feb7da340a39193323d703bc8e14ceeb39158b2fe297af"
+    },
+    "base-test_freeze_cohort.py": {
+      "bytes": 20868,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/cohort-v1/test_freeze_cohort.py",
+      "sha256": "70fbc248b1c6a71edebdbb658faac966daf5352038afd455775d12ba654161d1"
+    },
+    "base-test_select_frozen_cohort.py": {
+      "bytes": 5646,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/cohort-v1/test_select_frozen_cohort.py",
+      "sha256": "92f01a4b590b6ab72f71c9ab421a43209f31add976e785b3c5b88dee994503cf"
+    },
+    "freeze_cohort.py": {
+      "bytes": 26552,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/cohort-v1/freeze_cohort.py",
+      "sha256": "72ac95c88c57670eb7d1f326dfea6d5cf5cb64459250555335a1f4d95790a86b"
+    },
+    "prepare_availability.py": {
+      "bytes": 23227,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/audit-contract-v2/prepare_availability.py",
+      "sha256": "3330f743401c77573b756df5650f425487cf2fc4701bcb9f142810c29c5d0083"
+    },
+    "proposal-independent-review-v1.json": {
+      "bytes": 1264,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/proposal-independent-review-v1.json",
+      "sha256": "9e258a0f7855bdb81d3f04dd5cc1d9a399ec5104237291d6c9f42310ced60a06"
+    },
+    "prospective-selection-contract-v1.json": {
+      "bytes": 5716,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/prospective-selection-contract-v1.json",
+      "sha256": "cf2a938ae612cfc494ad50b1f31cb9b03c470a2d87f03d763928dfcd33932458"
+    },
+    "select_frozen_cohort.py": {
+      "bytes": 8400,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/cohort-v1/select_frozen_cohort.py",
+      "sha256": "e0aed7a015ef762998bc2295db3405650045896cabf4aafe06ff30760d89fd18"
+    },
+    "selection-contract-independent-review-v1.json": {
+      "bytes": 1361,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/selection-contract-independent-review-v1.json",
+      "sha256": "c802715df48b3b9cd510ee9e824030b75c366d6982520d1218e832c66cc6abf1"
+    },
+    "selection-seeds-v1.json": {
+      "bytes": 1260,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/selection-seeds-v1.json",
+      "sha256": "7a947d7be5cb7d40d9863fc87addda18b9998d38217ddaea6ca2ae0720c28467"
+    },
+    "selector-code-review-v1.json": {
+      "bytes": 994,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/cohort-v1/selector-code-review-v1.json",
+      "sha256": "383d88a522b6efb59cc739c8d284af10c93b981e3844c76a2041da92cf781b55"
+    },
+    "test_freeze_cohort.py": {
+      "bytes": 9683,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/cohort-v1/test_freeze_cohort.py",
+      "sha256": "5153c00eb926fe5cee5bd574de8db3e90baff52c9e296e1a174c6ff00b6f7ca4"
+    },
+    "test_prepare_availability.py": {
+      "bytes": 10997,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/audit-contract-v2/test_prepare_availability.py",
+      "sha256": "3590aee3f4f257bf07e1bdcc9364cc7cef4e496e89747bd05b176184f86a8735"
+    },
+    "test_select_frozen_cohort.py": {
+      "bytes": 3620,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/cohort-v1/test_select_frozen_cohort.py",
+      "sha256": "e0699c1b7fde825911f8096a14deb91b1c8fc9fa9ebacd298d4521e0fa9a8167"
+    }
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reviewed_by": "/root/local_probe_review",
+  "route_qualified": false,
+  "schema": "qwen-granite-direct-map-quality-cohort-freezer-code-review/v1",
+  "verdict": "APPROVE_ONE_SHOT_DIRECT_MAP_DEV64_COHORT_FREEZER",
+  "winner_selected": false
+}

@@ -1,0 +1,25 @@
+{
+  "archive": {
+    "bytes": 49441,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-error-decomposition-v1/code-config-data-v1.tar.gz",
+    "sha256": "f9e059d048ec3852894c41a15278009eb7342e20ae06269ccfd3824a73b7f642"
+  },
+  "config": {
+    "bytes": 4598,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-error-decomposition-v1/protocol-gh200-v1.json",
+    "sha256": "8e495085cdb9746e707694c1da4f6118cd13fb7b958b03b2517bfa83f93e1059"
+  },
+  "files": 14,
+  "manifest": {
+    "bytes": 4094,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-error-decomposition-v1/upload-manifest-v1.json",
+    "sha256": "6e0d87bdc3110dc95adda9780998d100027fbc107297f0928c7114f9099e0892"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-cache-error-decomposition-bundle/v1",
+  "tensor_files": 0,
+  "winner_selected": false
+}

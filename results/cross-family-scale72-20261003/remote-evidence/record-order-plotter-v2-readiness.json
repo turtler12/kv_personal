@@ -1,0 +1,14 @@
+{
+  "bound_validator_sha256": "1a25bd2159017bdb538c9139171a3a6d683a4fcd11207b0d5840fe43af6bfb65",
+  "created_utc": "2026-10-05T23:37:07.511378+00:00",
+  "figure_generation_requires": "completed strict independent development audit; protocol valid regardless of scientific acceptance",
+  "files_sha256": {
+    "plot_record_order_development_v2.py": "d87de9fa79058e472d5759f5947fe6e34f3f0ec0618feb3b6fa4ea1f2265c5ab",
+    "test_plot_record_order_development_v2.py": "082075aa78566145338b1c0f283cf1d9a9c33de1a8d64ef90968471a11f8b8db"
+  },
+  "owner_ruff_pyright": "passed",
+  "owner_tests_passed": 30,
+  "root_review": "Compared against prior reviewed plotter; strict audit reproduced before rendering; all gates and research caveats preserved.",
+  "root_tests_passed": 30,
+  "status": "local_plotter_ready_no_figures_generated"
+}

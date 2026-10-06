@@ -1,0 +1,35 @@
+{
+  "active_pairs": 29,
+  "cases_per_length": {
+    "1024": 32,
+    "2048": 32,
+    "4096": 32,
+    "8192": 32
+  },
+  "checked_at": 1791199926.1156428,
+  "checks": [
+    "receipt and DONE/hash consistency",
+    "events and coverage complete and equal",
+    "finite objective arithmetic CE + 0.05*MSE + 0.1*hinge and margin invariants",
+    "frozen models and expected four-GPU placement metadata",
+    "frozen and residual state digest progression metadata"
+  ],
+  "eligible_pairs": 1576,
+  "files": {
+    "train/DONE.json": "2f007a97faa7d0eb26b76388b5635a8a702027a8e660988ea37f53157cb57e81",
+    "train/coverage.json": "3719cf50847d1ca61f863eadc7df1a71113d183d21ec507afbee15e7ce061f40",
+    "train/events.jsonl": "e4e4070392a258cf9518b45192fb6ddfb52d258bad0a3e5d97436d00a5c36d93",
+    "train/models.json": "63319f0f4b356afc064641e95722c515614a60796c54de9ea774eace43adf995",
+    "train/state-proof.json": "27bbfbbc602789d36401b487902a76cd1bc0878b195a79c2b2dd72a9787f6097",
+    "train/training-policy.json": "dc1bc212cb0cf800e4d25645a0dfd52d37176cc0532bec81df927c99510ffe87"
+  },
+  "independent_reviewer": "v7_training_dynamics",
+  "limitation": "Private checkpoints/schedule/negative records remain on original host; tensor and checkpoint verification awaits original-host CPU admission. No final data read.",
+  "passed": true,
+  "questions": 2048,
+  "schema": "scale72-neighbor-margin-local-training-metadata-review/v1",
+  "supervised_tokens": 4096,
+  "unique_bases": 128,
+  "updates": 128,
+  "updates_with_active_margin": 22
+}

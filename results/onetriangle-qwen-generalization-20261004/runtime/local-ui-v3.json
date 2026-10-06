@@ -1,0 +1,150 @@
+{
+  "schema": "onetriangle.local-ui.v3",
+  "pid": 21306,
+  "started": 1791161934.3970308,
+  "command": [
+    "/Library/Frameworks/Python.framework/Versions/3.11/bin/python3",
+    "demos/onetriangle-transfer/server.py",
+    "--backend",
+    "http://127.0.0.1:8776",
+    "--port",
+    "8765"
+  ],
+  "listen": "http://127.0.0.1:8765",
+  "backend": "http://127.0.0.1:8776",
+  "server_sha256": "9ea0684546f88f82fb1bfc7ee8781ba90ff135695b4d2cc5cb35d8a5c54c6fd5",
+  "preserved_v2": {
+    "receipt": "results/onetriangle-qwen-generalization-20261004/runtime/local-ui-v2.json",
+    "receipt_sha256": "2d446f377c132a9cb6eec64cd951bbddfe6afcebf4c27d813d2c143ab93e1b69",
+    "log": "results/onetriangle-qwen-generalization-20261004/runtime/local-ui-v2.log",
+    "log_sha256": "36c3534a55a667cd2dfc5351718376d1e09591fe562b7535e64a6116caec8bb5"
+  },
+  "health": {
+    "status": "ready",
+    "ready": true,
+    "error": null,
+    "loaded_models": [
+      "qwen3-32b",
+      "qwen3-8b"
+    ],
+    "sessions": 0,
+    "cache_bytes": 0,
+    "loaded_mappers": [
+      "qwen3-8b->qwen3-32b"
+    ],
+    "telemetry": {
+      "qwen3-8b": {
+        "prefill_tokens": 70956,
+        "transfer_native_tokens": 0,
+        "transfer_refresh_tokens": 0,
+        "decode_forward_tokens": 2535
+      },
+      "qwen3-32b": {
+        "prefill_tokens": 70945,
+        "transfer_native_tokens": 0,
+        "transfer_refresh_tokens": 0,
+        "decode_forward_tokens": 5017
+      }
+    }
+  },
+  "qasper": {
+    "status": "complete",
+    "evaluable": true,
+    "coverage": {
+      "expected_case_arms": 96,
+      "observed_case_arms": 96,
+      "unique_observed_case_arms": 96,
+      "missing_case_arms": [],
+      "extra_case_arms": [],
+      "duplicate_case_arms": 0,
+      "expected_preparations": 16,
+      "observed_preparations": 16,
+      "missing_preparation_papers": [],
+      "duplicate_preparations": 0,
+      "complete": true
+    },
+    "answer_f1": {
+      "source_native": 0.4200994048387191,
+      "mapped": 0.2357240768838167,
+      "target_native": 0.4256873727245925
+    },
+    "json_type": "object",
+    "report_json_type": "object",
+    "rows": 96
+  },
+  "artifact_checks": {
+    "qasper-v4-baseline.json": {
+      "status": 200,
+      "content_type": "application/json",
+      "bytes": 726928,
+      "sha256": "c55c69e1491ff8ca8dc956979f0d38201c879090616bb914f379151551a9d320",
+      "json_type": "object"
+    },
+    "qasper-report.json": {
+      "status": 200,
+      "content_type": "application/json",
+      "bytes": 2162,
+      "sha256": "395347cc2270b8e0d4ec1d547b365eecbd366fbf5d4bab74eddb3c33565f5d07",
+      "json_type": "object"
+    }
+  },
+  "figure_checks": [
+    {
+      "name": "qasper-answer-f1.png",
+      "status": 200,
+      "content_type": "image/png",
+      "bytes": 43914,
+      "sha256": "67d1394866c782d4306b50869d4b81ef5043f0a6825a84e09c0e4f69bd05f347"
+    },
+    {
+      "name": "qasper-answer-f1.svg",
+      "status": 200,
+      "content_type": "image/svg+xml",
+      "bytes": 38329,
+      "sha256": "f85cfc77948de9dcc81d70d8fe35bbff5a7d21b081a369cb72424b75f87764e0"
+    },
+    {
+      "name": "qasper-paired-quality.png",
+      "status": 200,
+      "content_type": "image/png",
+      "bytes": 114463,
+      "sha256": "2701bf37638dbe636ffca7d77bef3438370617cc7c7779fddcff5ebe520eb669"
+    },
+    {
+      "name": "qasper-paired-quality.svg",
+      "status": 200,
+      "content_type": "image/svg+xml",
+      "bytes": 67600,
+      "sha256": "7f56760c7e96d2e0a672a1ea0aa872630efdf6343827a4182881193802ebc0f7"
+    },
+    {
+      "name": "qasper-completion.png",
+      "status": 200,
+      "content_type": "image/png",
+      "bytes": 45399,
+      "sha256": "2d8e033290c08b8344fc2925d8373bfe2ae3fa3b2c5b0c12d04333b8ddd2339a"
+    },
+    {
+      "name": "qasper-completion.svg",
+      "status": 200,
+      "content_type": "image/svg+xml",
+      "bytes": 39079,
+      "sha256": "34722d97b80971f2dc402bdfa3798c0781815f59a0b39dd243574cb773d4356c"
+    },
+    {
+      "name": "qasper-first-token-timing.png",
+      "status": 200,
+      "content_type": "image/png",
+      "bytes": 55487,
+      "sha256": "5520822f2d969fbbef1037cd775b2f5910e6d4165c4a39cc6b8175cf55159239"
+    },
+    {
+      "name": "qasper-first-token-timing.svg",
+      "status": 200,
+      "content_type": "image/svg+xml",
+      "bytes": 42648,
+      "sha256": "4cb1059db35308b9600cf833f3157409c8469b36a663ab6c1a25dfa597ccc618"
+    }
+  ],
+  "interpretation": "Mapped quality failed to match either native arm on this frozen QASPER selection. Timing is diagnostic lower prefill latency only and is not labeled useful speedup."
+}

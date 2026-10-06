@@ -1,0 +1,85 @@
+{
+  "stored_state_elements": 562954304,
+  "stored_tensor_bytes": 2251817472,
+  "tensors": {
+    "weight": {
+      "shape": [
+        64,
+        4096,
+        2048
+      ],
+      "dtype": "torch.float32",
+      "elements": 536870912
+    },
+    "bias": {
+      "shape": [
+        64,
+        1,
+        2048
+      ],
+      "dtype": "torch.float32",
+      "elements": 131072
+    },
+    "down": {
+      "shape": [
+        64,
+        4096,
+        64
+      ],
+      "dtype": "torch.float32",
+      "elements": 16777216
+    },
+    "up": {
+      "shape": [
+        64,
+        64,
+        2048
+      ],
+      "dtype": "torch.float32",
+      "elements": 8388608
+    },
+    "selected": {
+      "shape": [
+        64
+      ],
+      "dtype": "torch.int64",
+      "elements": 64
+    },
+    "x_mean": {
+      "shape": [
+        64,
+        1,
+        4096
+      ],
+      "dtype": "torch.float32",
+      "elements": 262144
+    },
+    "x_scale": {
+      "shape": [
+        64,
+        1,
+        4096
+      ],
+      "dtype": "torch.float32",
+      "elements": 262144
+    },
+    "y_mean": {
+      "shape": [
+        64,
+        1,
+        2048
+      ],
+      "dtype": "torch.float32",
+      "elements": 131072
+    },
+    "y_scale": {
+      "shape": [
+        64,
+        1,
+        2048
+      ],
+      "dtype": "torch.float32",
+      "elements": 131072
+    }
+  }
+}

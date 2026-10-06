@@ -1,0 +1,18 @@
+{
+  "completed_unix": 1791027734.1313844,
+  "config_sha256": "2e08b038bb1a3268f6cf389fe749fea09ba17ef6df6a60aac483a425fce24a3d",
+  "flags": {
+    "promotion_allowed": false,
+    "qualification_allowed": false,
+    "quality_certified": false,
+    "route_qualified": false,
+    "winner_selected": false
+  },
+  "pid": 489472,
+  "result": {
+    "bytes": 4369,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/training-resource-contract-v1/attempt-v1/run-v1/result.json",
+    "sha256": "aece41a1046ffadff0fc74d6115590b22162bb32f4d7d278f85d57014bb7f17b"
+  },
+  "schema": "olmo-granite-selected-layer-training-work-complete/v1"
+}

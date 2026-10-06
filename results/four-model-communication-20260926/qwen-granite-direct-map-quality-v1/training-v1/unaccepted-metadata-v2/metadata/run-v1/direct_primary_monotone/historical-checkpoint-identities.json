@@ -1,0 +1,31 @@
+{
+  "arm": "direct_primary_monotone",
+  "historical_control": {
+    "bytes": 278287801,
+    "device": 64769,
+    "inode": 29046607,
+    "mtime_ns": 1791239064005980841,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/training-v1/attempt-v1/run-v1/pure_kl_control/adapter-endpoint-pure_kl_control-03456.pt"
+  },
+  "historical_tensor_files_hashed": 0,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-direct-map-quality-historical-identities/v1",
+  "seeded": {
+    "bytes": 278287609,
+    "device": 64769,
+    "inode": 28024586,
+    "mtime_ns": 1791007404477189683,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-adapter-fit-map-retry-v1/attempt-v1/run-v1/training/adapter-seeded-untrained.pt"
+  },
+  "starting": {
+    "bytes": 278287737,
+    "device": 64769,
+    "inode": 29304139,
+    "mtime_ns": 1791091738260437991,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-matched-fresh-coverage-v1/training-budget-contract-v1/attempt-v1/run-v1/training/adapter-endpoint-02496.pt"
+  },
+  "winner_selected": false
+}

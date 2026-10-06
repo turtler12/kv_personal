@@ -1,0 +1,22 @@
+{
+  "approved": true,
+  "config_sha256": "e0d0140fd9676b287cab1e8266dd6248e88709b00944c657428a535d6cea4f90",
+  "physical_closure": {
+    "bytes": 540853,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-cache-supervision-v1/training-v1/training-physical-closure-v1.json",
+    "sha256": "bdc3f1231be532bed3eace7f69968b324c83b2357a1e2984328bc69d3b6158eb"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "result": {
+    "bytes": 4069,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-cache-supervision-v1/training-v1/retrieved-training-v1/run-v1/result.json",
+    "sha256": "1a0a0a076682bae5032c979c80ef03074b34b86ec6619cdd4d87b5ebb003f836"
+  },
+  "reviewer": "cache_eval_infra",
+  "route_qualified": false,
+  "schema": "olmo-granite-cache-supervision-training-independent-acceptance/v1",
+  "verdict": "ACCEPT_VALID_CACHE_SUPERVISION_TRAINING_PHASE",
+  "winner_selected": false
+}

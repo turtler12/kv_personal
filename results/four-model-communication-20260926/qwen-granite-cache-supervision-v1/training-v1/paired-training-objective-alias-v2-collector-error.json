@@ -1,0 +1,23 @@
+{
+  "derived_validator_sha256": "5260b68ed8093e380db7a570f13b1cbe5d4cb45c45d5bcdc78336a4d013da719",
+  "error_type": "CalledProcessError",
+  "original_collector": {
+    "bytes": 99208,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/training-v1/collect_training.py",
+    "sha256": "87efb6c7c875e1c302d050e93cafb49ec2bd94aa699e05ef898a6bd33168faac"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "returncode": 1,
+  "route_qualified": false,
+  "schema": "qwen-granite-cache-supervision-paired-training-objective-alias-collector-error/v2",
+  "stderr_tail": "Traceback (most recent call last):\n  File \"<string>\", line 69, in <module>\nTypeError: validate_config() takes 3 positional arguments but 4 were given\n",
+  "stdout_tail": "",
+  "winner_selected": false,
+  "wrapper": {
+    "bytes": 19183,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/training-v1/collect_training_objective_alias_v2.py",
+    "sha256": "c0986ec488b35725a3b141f0e3e227a481760ea9307754b19d5693aab74f7d00"
+  }
+}

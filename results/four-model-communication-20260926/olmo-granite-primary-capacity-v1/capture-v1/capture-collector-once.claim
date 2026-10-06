@@ -1,0 +1,1 @@
+{"collector_sha256": "8588f3483cbafe1d76a6de7f5a00f0052c5fe3e37d0e01bc408a25aa87fd915a", "pid": 28194, "promotion_allowed": false, "qualification_allowed": false, "quality_certified": false, "route_qualified": false, "schema": "olmo-granite-primary-capacity-source-capture-collector-claim/v1", "started_unix": 1791226926.082564, "winner_selected": false}

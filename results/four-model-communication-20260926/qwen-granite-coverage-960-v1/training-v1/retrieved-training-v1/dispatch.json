@@ -1,0 +1,12 @@
+{
+  "config_sha256": "5ecbe23c3b5033be20d7e6c5319d0feb8d1e3f4a4b3afaa7e5f305c152c8cf95",
+  "monitor_pid": 504406,
+  "output": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-960-v1/training-v1/attempt-v1/run-v1",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-coverage-960-training-dispatch/v1",
+  "unix": 1791026575.3690605,
+  "winner_selected": false
+}

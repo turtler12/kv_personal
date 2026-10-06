@@ -1,0 +1,17 @@
+{
+  "adoption_proof_sha256": "68971c98dab3ff55d4823495f04a9dda86e03a96d49834a9f5e7a0ea3dce5eb4",
+  "adoption_sha256": "adad7bbcca63216757445dc7fce0a3cfbc5a9cc1551616aa0c03d04edebc68dc",
+  "all_nine_checkpoint_hashes_bound": true,
+  "campaign": "campaign-v13",
+  "checkpoint_payloads_independently_recomputed_locally": false,
+  "checkpoint_proof_source_reviewed": true,
+  "frozen_data_reused_from_existing_local_bytes": true,
+  "no_quality_or_speed_acceptance_claim": true,
+  "prepare_done_sha256": "e2bc300325445f8be481ba045e77fa2b6ec275a3a55ebd494dd7ae3293390246",
+  "protocol_amended": true,
+  "schema_version": "independent-scale72-adoption-prelaunch/v1",
+  "source_manifest_sha256": "6dc0a9a28ca4cd3ce1eee332bcd49992617676a3b2f4e155c7e34a9f6bb519ad",
+  "training_order_independently_recomputed": true,
+  "transfer_manifest_sha256": "df7dac9313075f26a79e68e462a3d7c1e588cbc8a096c0fc0578cee0b62679ef",
+  "validation_passed": true
+}

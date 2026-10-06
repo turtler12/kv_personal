@@ -1,0 +1,31 @@
+{
+  "config_sha256": "b9e3a6afe77b6700e1ba3627502c22f1368e0c53cf67ee748c14f2205efae2e3",
+  "frozen_parameter_count": 671252480,
+  "frozen_parameters": [
+    "weight",
+    "bias"
+  ],
+  "immutable_buffers_after_ridge": [
+    "selected",
+    "x_mean",
+    "x_scale",
+    "y_mean",
+    "y_scale"
+  ],
+  "mode": "residual-only",
+  "optimizer_parameter_count": 31457280,
+  "parameter_counts": {
+    "bias": 163840,
+    "down": 20971520,
+    "up": 10485760,
+    "weight": 671088640
+  },
+  "schema_version": "scale72-mapper-training-policy/v1",
+  "stage": "train",
+  "total_parameters": 702709760,
+  "trainable_parameter_count": 31457280,
+  "trainable_parameters": [
+    "down",
+    "up"
+  ]
+}

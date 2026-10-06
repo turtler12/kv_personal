@@ -1,0 +1,21 @@
+{
+  "arguments": [
+    "/home/ubuntu/model-mesh-20260926/runtime/bin/python",
+    "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/code-v1/launch_capture.py",
+    "--config",
+    "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/code-v1/protocol-h100-v1.json",
+    "--config-sha256",
+    "db8b9f115dc4d79dcd2df1e79addaa803725bbbbeb8b86edccc31660de770a9e",
+    "--monitor"
+  ],
+  "config_sha256": "db8b9f115dc4d79dcd2df1e79addaa803725bbbbeb8b86edccc31660de770a9e",
+  "monitor_pid": 551290,
+  "output": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/attempt-v1/run-v1",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "olmo-granite-two-source-gate-source-capture-monitor-launch/v1",
+  "unix": 1791148170.662341,
+  "winner_selected": false
+}

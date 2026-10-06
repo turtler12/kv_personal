@@ -1,0 +1,42 @@
+{
+  "approved": true,
+  "files": {
+    "build_training_bundle.py": {
+      "bytes": 15944,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-extension-v1/training-v1/build_training_bundle.py",
+      "sha256": "3542a96790e416ee60e3863a1d2e3b67e3b9e536fef3a181518d7fb54684997c"
+    },
+    "collect_training.py": {
+      "bytes": 60941,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-extension-v1/training-v1/collect_training.py",
+      "sha256": "1393bbdd92c3a9e7a8062ab327ceb389e5bbe5a86f4cd949c735c03cb833fc40"
+    },
+    "launch_training.py": {
+      "bytes": 13025,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-extension-v1/training-v1/launch_training.py",
+      "sha256": "d75c6a1f4a31024072b6c032de1cbb5f99d9b7f49f131dd18c073aa9e89bcd75"
+    },
+    "operate_training.py": {
+      "bytes": 7434,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-extension-v1/training-v1/operate_training.py",
+      "sha256": "d8bf5606f269952ff75a7bf10e3f96efbb389bb2a8158145432026b57769aa60"
+    },
+    "prepare_training_sources.py": {
+      "bytes": 10101,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-extension-v1/training-v1/prepare_training_sources.py",
+      "sha256": "742257b78feff027708365908f7eafdb658f43e58e64f300f7bd5318d10325e8"
+    },
+    "training_phase.py": {
+      "bytes": 51806,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-extension-v1/training-v1/training_phase.py",
+      "sha256": "0e0208493a5db73eceb89dce246c2fa7839afc8bea8c445fd5adcc00caec9eab"
+    }
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-coverage-extension-training-code-review/v1",
+  "verdict": "APPROVE_COVERAGE_EXTENSION_TRAINING_IMPLEMENTATION",
+  "winner_selected": false
+}

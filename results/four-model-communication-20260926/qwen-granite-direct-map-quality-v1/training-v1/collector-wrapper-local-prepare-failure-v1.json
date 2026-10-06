@@ -1,0 +1,23 @@
+{
+  "component": {
+    "bytes": 10194,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/training-v1/collect_training_once.py",
+    "sha256": "59185f4e8c67e949a4b21db2771794538f0d2bcf11eac05fd6048785e97ddb21"
+  },
+  "error": "Local collector.validate_protocol attempted remote code-v1/collect_training.py path absent on local Mac",
+  "evidence_source": "Root observed original local prepare() failure before collection; retrospective record after context compaction, not a captured traceback",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "remote_collection_started": false,
+  "repair_review": {
+    "bytes": 1027,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/training-v1/collector-wrapper-code-review-v2.json",
+    "sha256": "c9809e890215f71ece8b3387e2ecbc261a3ebac0b1b9c58df24e596df64cdfd5"
+  },
+  "route_qualified": false,
+  "schema": "qwen-granite-direct-map-quality-local-prepare-failure/v1",
+  "tensor_hashes": 0,
+  "tensor_loads": 0,
+  "winner_selected": false
+}

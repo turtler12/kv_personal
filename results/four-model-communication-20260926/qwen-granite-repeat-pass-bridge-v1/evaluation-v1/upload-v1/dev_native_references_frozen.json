@@ -1,0 +1,16 @@
+{
+  "bytes": 805716032,
+  "candidate_evaluation_observed": false,
+  "cases": 64,
+  "manifest": {
+    "bytes": 715036,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-repeat-pass-v1/evaluation-resource-contract-v1/attempt-v1/run-v1/native/references.json",
+    "sha256": "3941081e4adb66b89cb9d44d0906f2653ba83a29bdd6b59153564f29690a8fa7"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-repeat-pass-native-references-frozen/v1",
+  "winner_selected": false
+}

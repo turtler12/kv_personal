@@ -1,0 +1,15 @@
+{
+  "approved": true,
+  "archive_sha256": "404240b22e65ff002b3cc0f73e23f338d9b126825c522c1e77941401221cdc38",
+  "config_sha256": "407bd1e3f6dc8a552a1317d9eaaa30355ea6d8f5602195241673b001ee4f4716",
+  "driver_sha256": "78300a84370b40868d31bdd3ffd2a2fa8867d37b9380e0d37f79087946b5f34d",
+  "launcher_sha256": "f6d69642c407be7d7113495232f2d63afd83c11392581205f9c1d8a9f5bc295a",
+  "manifest_sha256": "b66b2b19d7b1342dd6975350240a1661863ec99fa8ef3db0ed9f53650e91cb5c",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "olmo-granite-extension-train-replay-independent-readiness/v1",
+  "verdict": "APPROVE_FROZEN_EXTENSION_TRAIN_REPLAY_RUN",
+  "winner_selected": false
+}

@@ -1,0 +1,23 @@
+{
+  "observed_utc": "2026-10-05T16:13:41.197183+00:00",
+  "payload": {
+    "install": {
+      "archive_sha256": "1cc2c941a2f8915a690a19c4c89e0cc920418d8dac68fd49fc5f73aefd943ae0",
+      "files": 11,
+      "installed": true,
+      "manifest_sha256": "b16a1408d5c977200ec92341833e96fee8bfb3a1de7d22cefd75d89d0d2d9452"
+    },
+    "manifest_files": 11,
+    "protocol_sha256": "130c639c45a235cfbeaa8875a9ebccdbefc1f1454888f60f09adc9117dc27f82",
+    "verification": {
+      "files": 11,
+      "manifest_sha256": "b16a1408d5c977200ec92341833e96fee8bfb3a1de7d22cefd75d89d0d2d9452",
+      "verified": true
+    },
+    "worker": "h100"
+  },
+  "returncode": 0,
+  "stage": "upload",
+  "stderr": "",
+  "stdout": "{\"install\": {\"archive_sha256\": \"1cc2c941a2f8915a690a19c4c89e0cc920418d8dac68fd49fc5f73aefd943ae0\", \"files\": 11, \"installed\": true, \"manifest_sha256\": \"b16a1408d5c977200ec92341833e96fee8bfb3a1de7d22cefd75d89d0d2d9452\"}, \"manifest_files\": 11, \"protocol_sha256\": \"130c639c45a235cfbeaa8875a9ebccdbefc1f1454888f60f09adc9117dc27f82\", \"verification\": {\"files\": 11, \"manifest_sha256\": \"b16a1408d5c977200ec92341833e96fee8bfb3a1de7d22cefd75d89d0d2d9452\", \"verified\": true}, \"worker\": \"h100\"}\n"
+}

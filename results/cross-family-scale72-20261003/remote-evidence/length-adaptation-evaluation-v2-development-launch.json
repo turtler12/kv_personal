@@ -1,0 +1,15 @@
+{
+  "command": [
+    "/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python",
+    "-u",
+    "/home/ubuntu/cross-family-scale72-20261003/length-adaptation-evaluation-src-v2/supervise_length_adaptation_evaluation_v2.py",
+    "--phase",
+    "development"
+  ],
+  "evaluation_source_manifest_sha256": "477c9e86305af19f618b41a1121e7f14649602acc1da282ab3d0f478eade5173",
+  "pid": 2536292,
+  "prelaunch_compute_processes": "GPU-ea009b3e-2d3e-9919-80ab-32f9d9c9643f, 2509666, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python, 17956\nGPU-1eb2f5ea-1cb6-f9c0-dd7e-623b52618563, 2509666, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python, 33536\nGPU-780a85bb-fa82-8b95-d13c-f974ec48477b, 2509666, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python, 33552\nGPU-1376d956-093f-18f2-7bed-cdb5f616ad61, 2518292, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python, 64140\n",
+  "prelaunch_gpu_inventory": "0, GPU-f8302f61-3a57-df07-2e7b-f7b6b28a89d7, 81080\n1, GPU-01546b89-6962-883d-f7ba-1f9cf415857f, 81080\n2, GPU-b4b39a16-29bd-a4b2-319f-2972dbf09d01, 81080\n3, GPU-6256d5d8-157e-8e41-85e2-8b2ff6dcd06b, 81080\n4, GPU-ea009b3e-2d3e-9919-80ab-32f9d9c9643f, 63115\n5, GPU-1eb2f5ea-1cb6-f9c0-dd7e-623b52618563, 47535\n6, GPU-780a85bb-fa82-8b95-d13c-f974ec48477b, 47519\n7, GPU-1376d956-093f-18f2-7bed-cdb5f616ad61, 16931\n",
+  "started": 1791181307.5681527,
+  "train_done_sha256": "6848c74984ec7d82129719b269e35d80899f21957e92fe1d935cf0eb4d3a9a49"
+}

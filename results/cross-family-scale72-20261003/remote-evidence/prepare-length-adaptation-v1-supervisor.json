@@ -1,0 +1,43 @@
+{
+  "admission": {
+    "cpu_only": true
+  },
+  "candidate": "length-adaptation-v1",
+  "command": [
+    "/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python",
+    "-u",
+    "/home/ubuntu/cross-family-scale72-20261003/length-adaptation-src-v1/train_length_adaptation_v1.py",
+    "--root",
+    "/home/ubuntu/cross-family-scale72-20261003",
+    "--output",
+    "/home/ubuntu/cross-family-scale72-20261003/length-adaptation-v1",
+    "--policy",
+    "/home/ubuntu/cross-family-scale72-20261003/length-adaptation-src-v1/policy.json",
+    "--stage",
+    "prepare"
+  ],
+  "completed": [
+    {
+      "done_sha256": "f28479d6dc7eea7d80df3fd05152b4316719857f4da174991e9ab69deed1cba2",
+      "exit_code": 0,
+      "finished": 1791160181.6226192,
+      "stage": "prepare",
+      "started": 1791160132.9185853,
+      "worker_pid": 2498660
+    }
+  ],
+  "development_or_final_evaluated": false,
+  "finished": 1791160181.6321306,
+  "lock_inode": 26062851,
+  "phase": "prepare",
+  "pid": 2498659,
+  "policy_sha256": "076c6fc7b7ff1b176879779f3e42cc62f893c5f1297fcf6c6c973a4f86ef4520",
+  "production_manifest_sha256": "58a3d5c807d21be5fff3a0a279b2fb6935fda5df1f11e59f19dd7d5463e951f6",
+  "production_source_version": "src-v10",
+  "source_manifest_sha256": "14dfb3a61bbe3dddb2035f82005aacaa122181ac4def3756f094eb69cf6ffe23",
+  "source_version": "length-adaptation-src-v1",
+  "stage": "prepare",
+  "started": 1791160132.9179106,
+  "status": "complete",
+  "worker_pid": 2498660
+}

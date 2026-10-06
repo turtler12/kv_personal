@@ -1,0 +1,13 @@
+{
+  "config_sha256": "cbadd87905ab34d49e576884b681926e223b4a924c096e688f48cc54c6db3ce5",
+  "data_hash_manifest_sha256": "daee76ef45f1bc1b1232f35165afd1d85fcc7d7edb2967d413fc3eee5ffe8f06",
+  "excluded_identities_sha256": "405afc5dfd4b4fd265725df1b7787c3d6a08bc77ad082e38af2e622255c85f5b",
+  "excluded_identity_count": 1004,
+  "frozen_identity_count": 424,
+  "gpu_used": false,
+  "new_lr": 7.5e-06,
+  "old_lr": 1e-05,
+  "parent_config_sha256": "dfae9637b71fc060076aeb2ba13b4953d3544e95df43e3aa766d0566c17fb5a0",
+  "parent_independent_audit_sha256": "148dd6d167a9be8cb98b029266a6f1ffec778919366d8dbdae83bce9285c8b64",
+  "time": 1791038392.2865982
+}

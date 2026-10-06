@@ -1,0 +1,70 @@
+{
+  "schema": "onetriangle.no-context-sampling-smoke-remote-receipt.v1",
+  "status": "passed",
+  "scope": "synthetic-only; no benchmark question used",
+  "physical_gpu": 7,
+  "base_url": "remote loopback http://127.0.0.1:8777",
+  "script": {
+    "path": "no-context-sampling-smoke-v3-remote-v1.py",
+    "sha256": "c74498b7e1027978c61e93d39bb21625d73b510f808776ac7dac7ad53d964c15"
+  },
+  "raw": {
+    "path": "no-context-sampling-smoke-v3-remote-v1.json",
+    "sha256": "64657074638cf5cf73ecf374b00a9b5d11f4e81d891ec1ca65085cabfc3791ef"
+  },
+  "reference": {
+    "path": "sampling-smoke-v3-target-raw.json",
+    "sha256": "5faa7d46d384556d0ef470379c3a668230c8036d808e56afa75cfe9115835161"
+  },
+  "comparisons": {
+    "same_seed_after_intervening_equal": true,
+    "different_seed_differs": true,
+    "top_k_one_equals_greedy": true,
+    "singleton_equals_sharded_all_arms": true,
+    "singleton_equals_sharded_by_arm": {
+      "seed17_first": true,
+      "seed91_intervening": true,
+      "seed17_repeated": true,
+      "greedy": true,
+      "top_k_one": true
+    }
+  },
+  "source_telemetry_delta": {
+    "prefill_tokens": 0,
+    "transfer_native_tokens": 0,
+    "transfer_refresh_tokens": 0,
+    "decode_forward_tokens": 0
+  },
+  "sessions_clean": true,
+  "probability_telemetry_available": false,
+  "observed_generation_token_ids": {
+    "seed17_first": [
+      6217,
+      261,
+      632,
+      151645
+    ],
+    "seed91_intervening": [
+      6217,
+      261,
+      473,
+      151645
+    ],
+    "seed17_repeated": [
+      6217,
+      261,
+      632,
+      151645
+    ],
+    "greedy": [
+      35052,
+      45941,
+      151645
+    ],
+    "top_k_one": [
+      35052,
+      45941,
+      151645
+    ]
+  }
+}

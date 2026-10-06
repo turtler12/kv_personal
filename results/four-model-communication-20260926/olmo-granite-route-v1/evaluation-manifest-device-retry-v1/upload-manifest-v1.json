@@ -1,0 +1,37 @@
+{
+  "contains_tensors": false,
+  "files": {
+    "eval_phase.py": {
+      "bytes": 52669,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/evaluation-manifest-device-retry-v1/code-v1/eval_phase.py",
+      "sha256": "85002457ad66e2eeb11470d6a94e6a9395d00e535cfdc9bf3a2bfd97c8888703"
+    },
+    "evaluation-code-review-v6.json": {
+      "bytes": 1381,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/evaluation-manifest-device-retry-v1/code-v1/evaluation-code-review-v6.json",
+      "sha256": "f65bc71b4d3a4619f174c36e6521ae1cc9c5a5f34192a2cc083b17b68fa8dee7"
+    },
+    "launch_evaluation.py": {
+      "bytes": 12902,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/evaluation-manifest-device-retry-v1/code-v1/launch_evaluation.py",
+      "sha256": "4238d022541b3d874c7b776f5ea07fbb6ddb3329c1c5442060b2c252e076e7fc"
+    },
+    "protocol-h100-v1.json": {
+      "bytes": 11778,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/evaluation-manifest-device-retry-v1/code-v1/protocol-h100-v1.json",
+      "sha256": "1b5a5ee905303a45a867ce5fbdb700604f9adfc10a138dce2deac9f648d4b150"
+    },
+    "training-independent-acceptance-v1.json": {
+      "bytes": 984,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/evaluation-manifest-device-retry-v1/code-v1/training-independent-acceptance-v1.json",
+      "sha256": "62f4392161d9ffe4d69ede6bbe437abfcb76cd8a4e37834c5a81fe71eccaa8c8"
+    },
+    "training-physical-closure-v1.json": {
+      "bytes": 539617,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/evaluation-manifest-device-retry-v1/code-v1/training-physical-closure-v1.json",
+      "sha256": "27d522d552e7ced806b271e4a57bd76bc9ac40e1015ba376b56e71b5c7c65956"
+    }
+  },
+  "remote_directory": "/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/evaluation-manifest-device-retry-v1/code-v1",
+  "schema": "selected-layer-upload/v1"
+}

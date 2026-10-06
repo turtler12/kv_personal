@@ -1,0 +1,103 @@
+{
+  "logs": {
+    "audit-hardest-record-color-v1-supervisor.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hardest-record-color-v1-prepare.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hardest-record-color-v1-smoke.log": {
+      "bytes": 3889,
+      "sha256": "6d7b81256f9f356d9f5631fd0ad93a9cdd56e829bbdb10773494838161fa060e"
+    },
+    "hardest-record-color-v1-supervisor.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hardest-record-color-v1-train.log": {
+      "bytes": 3603,
+      "sha256": "c17cee3afc28aee6d6fc4c7e7dc7425118026253b7055b47548e7b8ffb79881b"
+    },
+    "prepare-hardest-record-color-v1-supervisor.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "retrieved_sha256": {
+    "audit-hardest-record-color-v1-launch.json": "72592a76048cda1f76ceec5e0faccdb4b135f4c7c9ac2d53fe6c18995132c2b0",
+    "audit-hardest-record-color-v1-supervisor.json": "e1703499f5cae1bdc97cc46ff78e3d12bb48720ab7953721f0192ca83293edbe",
+    "hardest-record-color-src-v1/deployment-manifest.json": "06565608728663d20a3c27aa3e07f6a679faa989eeee91b79dfa0d8e5b761184",
+    "hardest-record-color-v1-launch.json": "e2dbaf941aa7e60e2f2cb42851c01c79fe998b3fa2f225c72bcfc6135285fec0",
+    "hardest-record-color-v1-prepare-exit.json": "7601b929eadbb0b9634737fbc4094cee5f09e3e80cc3446667e00e1eafc9dfc9",
+    "hardest-record-color-v1-smoke-exit.json": "3d4db0743d0003f2c43a9f70ab688d9855a8955c0b48fa29b38d5dff78364762",
+    "hardest-record-color-v1/config.json": "b9e3a6afe77b6700e1ba3627502c22f1368e0c53cf67ee748c14f2205efae2e3",
+    "hardest-record-color-v1/prepare/DONE.json": "40763ca1d2342ed6f2687ebca9ca4d35261f46424cda55d3badd9935d48bac7b",
+    "hardest-record-color-v1/prepare/hardest-color-negative-audit.json": "80ae93674148f48fdbd64cf3074382561254b5e67dede20d32c9322abcd3f2a9",
+    "hardest-record-color-v1/prepare/independent-audit.json": "41922cc90501adc34a6ed42b385867c69479d94b72ff4ae1fdd177fb1817eee1",
+    "hardest-record-color-v1/prepare/record-order-augmentation-audit.json": "e49954852dc45d2242f9dae4fd0af61c3d7fd65fe9ff3803ec0d6d527db744f9",
+    "hardest-record-color-v1/smoke/DONE.json": "8de1db3f829be6c35e7cb0a8cc9c4419be69a80fd54a414c68e9d4906925970c",
+    "hardest-record-color-v1/smoke/result.json": "136abf8c3c8b60fb2e26ad715854db484cb73dab62bf0596afba0d80ad0f4b0f",
+    "prepare-hardest-record-color-v1-launch.json": "d88eafb638dffc20629a2881562f04fcc032ae3afb096d0a280c7d47c0d1ee9f",
+    "prepare-hardest-record-color-v1-supervisor.json": "943cbc9a97b6b892aaf18242fbfb0cdcf5d26e22940e7f1a3adf232552b21fe4"
+  },
+  "states": {
+    "audit-hardest-record-color-v1-launch.json": {
+      "has_error": false,
+      "phase": "audit",
+      "pid": 2634114,
+      "sha256": "72592a76048cda1f76ceec5e0faccdb4b135f4c7c9ac2d53fe6c18995132c2b0",
+      "stage": null,
+      "status": "launched",
+      "worker_pid": 2634126
+    },
+    "audit-hardest-record-color-v1-supervisor.json": {
+      "has_error": false,
+      "phase": "audit",
+      "pid": 2634126,
+      "sha256": "e1703499f5cae1bdc97cc46ff78e3d12bb48720ab7953721f0192ca83293edbe",
+      "stage": null,
+      "status": "complete",
+      "worker_pid": null
+    },
+    "hardest-record-color-v1-launch.json": {
+      "has_error": false,
+      "phase": "gpu",
+      "pid": 2634580,
+      "sha256": "e2dbaf941aa7e60e2f2cb42851c01c79fe998b3fa2f225c72bcfc6135285fec0",
+      "stage": null,
+      "status": "launched",
+      "worker_pid": 2634597
+    },
+    "hardest-record-color-v1-supervisor.json": {
+      "has_error": false,
+      "phase": "gpu",
+      "pid": 2634597,
+      "sha256": "a41631f8fac5438031057defe40a2232e92f0808b3ef033cd4fcf1036173fe26",
+      "stage": "train",
+      "status": "running",
+      "worker_pid": 2634878
+    },
+    "prepare-hardest-record-color-v1-launch.json": {
+      "has_error": false,
+      "phase": "prepare",
+      "pid": 2633605,
+      "sha256": "d88eafb638dffc20629a2881562f04fcc032ae3afb096d0a280c7d47c0d1ee9f",
+      "stage": null,
+      "status": "launched",
+      "worker_pid": 2633616
+    },
+    "prepare-hardest-record-color-v1-supervisor.json": {
+      "has_error": false,
+      "phase": "prepare",
+      "pid": 2633616,
+      "sha256": "943cbc9a97b6b892aaf18242fbfb0cdcf5d26e22940e7f1a3adf232552b21fe4",
+      "stage": "prepare",
+      "status": "complete",
+      "worker_pid": 2633618
+    }
+  },
+  "time": 1791246138.775524,
+  "train_progress": []
+}

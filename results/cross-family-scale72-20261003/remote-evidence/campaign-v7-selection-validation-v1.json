@@ -1,0 +1,102 @@
+{
+  "artifact_sha256": {
+    "config": "cbadd87905ab34d49e576884b681926e223b4a924c096e688f48cc54c6db3ce5",
+    "deployment_manifest_src-v6": "56d292f005b91eee1df18e64633368fe6caf26e199726a87d8ff13d33cbcda33",
+    "dev_data": "0c806a4250870c3581b17b45514d98fc4c0d87b704102d7759349e90063cdd91",
+    "iteration": "4c3e812efb499cab304cd93b27081d1388562513120108239c7722d8908be77a",
+    "selection": "963772c33af3e714d57ce761341a72607f4032db2f229a4fc3872dc22e67fbfc",
+    "selection-step-00000.jsonl": "ec5574f0238cd8bb70962963eaa380e4d72db348d5f9cb3e62342b55e3ed02d3",
+    "selection-step-00000.summary.json": "c5aa1152298f718d445ff0252a4d8effd169ae58e6e4245f43239a63d3de94c9",
+    "selection-step-00128.jsonl": "7e37bcba48db33a5f4dbdf24cdae551c0a8d2db78f2af219db7d782e44580a3f",
+    "selection-step-00128.summary.json": "736ac2c870955ab72c8adcd10669c1c018a26e9ec82a36b5b4e324084ffd30a3",
+    "selection-step-00256.jsonl": "fb75cf18393d8d5850b7edf7a5370193874120513966ffe4261807ca59897c87",
+    "selection-step-00256.summary.json": "aee965e4157948f290e885f864fac7117b6280794bdc42ea0ac6264aa3dffe39",
+    "selection-step-00384.jsonl": "105d2dad4e6d2a97c161be5efae679d6b8f053c39b9791a28ccd37a0590a2491",
+    "selection-step-00384.summary.json": "ad82bba2ddd5cbfa4e57fc6bb8f87ebfa49f927f8bf48d76ab53087167573595",
+    "selection-step-00512.jsonl": "a9da4191da189a9223261f4897959be7dfbaea65ed0db8c130c931b7cef637e3",
+    "selection-step-00512.summary.json": "c058a96d3b74e550ad91debc537fbf981cba1e1b95e2b7f141fd4e6fdb0c5679",
+    "train_done": "3e362502edc38549f5d60ad931cc9abaa4d57ceae17c38f5e9321ac69237a446"
+  },
+  "campaign": "campaign-v7",
+  "candidates": [
+    {
+      "accuracy": 0.818359375,
+      "checkpoint_sha256": "2543dae24db658c7ad9835ebe7ac9d6720ba707142d54f165719a1eecd85bd41",
+      "correct": 419,
+      "count": 512,
+      "mean_gold_first_token_nll": 0.6994597229195263,
+      "step": 0
+    },
+    {
+      "accuracy": 0.912109375,
+      "checkpoint_sha256": "6996ccf290ddca44a23d3f6839449d9b3278f7f32de18fef9b9ebaa97d34ca4f",
+      "correct": 467,
+      "count": 512,
+      "mean_gold_first_token_nll": 0.3962688529934346,
+      "step": 128
+    },
+    {
+      "accuracy": 0.888671875,
+      "checkpoint_sha256": "b39133e7947eed60d4d79382a49ee33b93ceecb89edae6be55e28bf1b6530151",
+      "correct": 455,
+      "count": 512,
+      "mean_gold_first_token_nll": 0.5930739296218368,
+      "step": 256
+    },
+    {
+      "accuracy": 0.93359375,
+      "checkpoint_sha256": "4d19a9c67ff1c055a02c0f2e6a67dfce9c0606f5f26ee430eb9ed588a783e3b2",
+      "correct": 478,
+      "count": 512,
+      "mean_gold_first_token_nll": 0.25151649036613266,
+      "step": 384
+    },
+    {
+      "accuracy": 0.931640625,
+      "checkpoint_sha256": "73a3c86f4d7748f050878caa6fd79342168bb48447845ec17ebdc2429da69dee",
+      "correct": 477,
+      "count": 512,
+      "mean_gold_first_token_nll": 0.4510698719404731,
+      "step": 512
+    }
+  ],
+  "checks": {
+    "all_candidate_raw_rows_complete_and_finite": true,
+    "candidate_summaries_recomputed": true,
+    "deployment_manifest_source_hashes_bound": true,
+    "dev_train_identity_disjoint": true,
+    "expanded_dev_questions": 512,
+    "frozen_dev_cases": 64,
+    "historical_exclusion_clear": true,
+    "raw_rows_per_candidate": 512,
+    "selected_against_train_done_checkpoint_manifest": true,
+    "selection_rule": "highest development exact-answer accuracy, then lower first-token NLL, then earliest step",
+    "selection_steps": [
+      0,
+      128,
+      256,
+      384,
+      512
+    ]
+  },
+  "limitations": [
+    "This is short 128\u20131024 reference FP32 selection evidence only; it does not establish long-context optimized BF16 mapped quality.",
+    "This does not evaluate paired-development acceptance gates, control arms, dense/sparse parity, final quality, latency, or throughput.",
+    "Checkpoint payloads were not loaded or rehashed; checkpoint digests are bound to train/DONE only."
+  ],
+  "schema_version": "independent-scale72-selection-validation/v1",
+  "scope": "five completed short-context checkpoint-selection raw products, frozen development question and identity provenance, candidate summaries, train-manifest, and deployment-source bindings only.",
+  "selected": {
+    "accuracy": 0.93359375,
+    "checkpoint_sha256": "4d19a9c67ff1c055a02c0f2e6a67dfce9c0606f5f26ee430eb9ed588a783e3b2",
+    "correct": 478,
+    "count": 512,
+    "mean_gold_first_token_nll": 0.25151649036613266,
+    "step": 384
+  },
+  "validation_passed": true,
+  "verifier_sha256": {
+    "strict_validate_results": "52a993b85f0f3f839f7e1b112be694d64067e661c3041977f0df6b93fdb6a0b3",
+    "validate_selection_v1": "a8f5cba1fd35aa39cbc88c8adcae95a54ee2101ef676df69e2dd367544d39612"
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "approved": true,
+  "cpu_receipt": {
+    "bytes": 3037,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/root-validate-v1.json",
+    "sha256": "cbb616403b79680aa7e1221089097ffdc4cec4edaf6e75e30fac47baec672499"
+  },
+  "cpu_stdout": {
+    "bytes": 742,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/root-validate-v1.json.raw.stdout",
+    "sha256": "cbe0be6f00e56c26ffcbae6c959178726fd053b6428d6ad5f66a9d3be46a87d5"
+  },
+  "files": {
+    "operate_evaluation_compat_v2.py": {
+      "bytes": 10702,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/operate_evaluation_compat_v2.py",
+      "sha256": "16610fe1bb81acf7c27eb5d8a09738794151b2d685c80169ceb88deb66a2f395"
+    },
+    "test_operate_evaluation_compat_v2.py": {
+      "bytes": 5108,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/test_operate_evaluation_compat_v2.py",
+      "sha256": "5cfaf1eb9388688517eb1b0297ac7945a742bc2ca2963d5864e8cafbe531148a"
+    }
+  },
+  "original_operator": {
+    "bytes": 29054,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/operate_evaluation.py",
+    "sha256": "e951bdaebe49b7c3201a8641be9abfbaf04283e8b28057a5ee7c0a8c1996df87"
+  },
+  "original_review": {
+    "bytes": 1000,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/dispatch-code-review-v1.json",
+    "sha256": "69489d0115649b7637cecb31f00c569436887c2a159562bd70d5d13c3cb7aff0"
+  },
+  "original_test": {
+    "bytes": 18439,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/test_operate_evaluation.py",
+    "sha256": "7aed8c44212c1dd06f74791e9ee24c41846b026172b2a30bccdbd6a777b0de1f"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reviewed_by": "/root/local_probe_review",
+  "route_qualified": false,
+  "schema": "qwen-granite-direct-map-quality-evaluation-operator-compatibility-review/v2",
+  "verdict": "APPROVE_SORTED_CPU_HELPER_ORDER_COMPATIBILITY",
+  "winner_selected": false
+}

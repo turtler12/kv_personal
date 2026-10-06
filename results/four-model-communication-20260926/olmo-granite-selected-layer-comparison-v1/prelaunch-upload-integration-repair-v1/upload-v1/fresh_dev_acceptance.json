@@ -1,0 +1,18 @@
+{
+  "approved": true,
+  "candidate": {
+    "bytes": 924345,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/fresh-dev-candidate-repair-v1.json",
+    "sha256": "3725a03352df79184659cd400150652a9b7d19f89f7c9ba8d4db5ee0298fdb0b"
+  },
+  "cases": 64,
+  "final_dev_frozen": true,
+  "ordered_case_ids_sha256": "68e6aef0370f3187e590998588d2f6f1b5ae64ae499a79f1b287f00259b129ef",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "olmo-granite-selected-layer-fresh-dev-independent-acceptance/v1",
+  "verdict": "ACCEPT_FROZEN_FRESH_DEV_COHORT",
+  "winner_selected": false
+}

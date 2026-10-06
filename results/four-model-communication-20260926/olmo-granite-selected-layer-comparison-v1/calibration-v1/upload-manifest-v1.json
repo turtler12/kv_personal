@@ -1,0 +1,77 @@
+{
+  "contains_tensors": false,
+  "files": {
+    "PLAN.md": {
+      "bytes": 16205,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/calibration-v1/code-v1/PLAN.md",
+      "sha256": "fba546d39679ced6915100f21d7037bdb4ff262ed8a7a6da7fea135c689442dc"
+    },
+    "calibrate_layers.py": {
+      "bytes": 33884,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/calibration-v1/code-v1/calibrate_layers.py",
+      "sha256": "862b9e41fd56de5c5f256f6e89d9733cf313a0597c68006bfff63890fa58fc72"
+    },
+    "calibration-data-review-v1.json": {
+      "bytes": 1112,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/calibration-v1/code-v1/calibration-data-review-v1.json",
+      "sha256": "11d3966dc901ef6d3b72d4d053516a7ba271e9f00830509f7e58a3fbbe9673cb"
+    },
+    "calibration-data-v1.json": {
+      "bytes": 263776,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/calibration-v1/code-v1/calibration-data-v1.json",
+      "sha256": "b4d1b21f7662c32f5f5b7742d238c143e4fceffb2bc427a598b0f5abcfec70de"
+    },
+    "code-review-v1.json": {
+      "bytes": 1851,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/calibration-v1/code-v1/code-review-v1.json",
+      "sha256": "faf76f3f9ea1466d6748c1e0ab19ab1d0ba71bf0ad1dad5e38410d4c0505c719"
+    },
+    "collect_calibration.py": {
+      "bytes": 46333,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/calibration-v1/code-v1/collect_calibration.py",
+      "sha256": "3a1037750ee1d79e52ea381e8d47ff1bf0336434bc842feed0ba06363a772f18"
+    },
+    "launch_calibration.py": {
+      "bytes": 12943,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/calibration-v1/code-v1/launch_calibration.py",
+      "sha256": "ab8134d42159590b02eaec975d21a883f3c86ed69f965b2aef2066678c5fc493"
+    },
+    "layer_metrics.py": {
+      "bytes": 48566,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/calibration-v1/code-v1/layer_metrics.py",
+      "sha256": "d7523c1aaa72b676fc5881a3ee486c81cd7555484064c3d5e0b495233e99b972"
+    },
+    "prepare_audit.py": {
+      "bytes": 15312,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/calibration-v1/code-v1/prepare_audit.py",
+      "sha256": "d47a677057113609967ed7ac9f3a38a72722ccdf883d4316ecf63810da5dbd05"
+    },
+    "prepare_calibration.py": {
+      "bytes": 19611,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/calibration-v1/code-v1/prepare_calibration.py",
+      "sha256": "40d786a17cc8bac3dcd9b43c77f172184137b1f9bcab4ef635062c0084b9d4ff"
+    },
+    "prospective-inputs-v1.json": {
+      "bytes": 14959,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/calibration-v1/code-v1/prospective-inputs-v1.json",
+      "sha256": "9759f83abf7d94e725261ec952a1c1cb3c889092138f02110573f44478028ec2"
+    },
+    "prospective-plan-review-v1.json": {
+      "bytes": 919,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/calibration-v1/code-v1/prospective-plan-review-v1.json",
+      "sha256": "bd1be6b5efce46f799766aee081f6b4ea888ddad011a9942dc75de7155a06682"
+    },
+    "protocol-h100-v1.json": {
+      "bytes": 7726,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/calibration-v1/code-v1/protocol-h100-v1.json",
+      "sha256": "a3386a61b9bffd7d87daffdaf46dd8858069d2d1e3d9083fc178160b710f035a"
+    },
+    "training-physical-closure-v1.json": {
+      "bytes": 539617,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/calibration-v1/code-v1/training-physical-closure-v1.json",
+      "sha256": "27d522d552e7ced806b271e4a57bd76bc9ac40e1015ba376b56e71b5c7c65956"
+    }
+  },
+  "remote_directory": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/calibration-v1/code-v1",
+  "schema": "selected-layer-upload/v1"
+}

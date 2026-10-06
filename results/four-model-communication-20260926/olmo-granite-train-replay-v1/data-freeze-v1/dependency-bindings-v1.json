@@ -1,0 +1,57 @@
+{
+  "bindings": {
+    "data": {
+      "bytes": 18739210,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-route-v1/data-v1/cases-v1.json",
+      "sha256": "97720edec35e67686046342f0264d2e29244472987a051b7edceec32c9d10266"
+    },
+    "evaluation_acceptance": {
+      "bytes": 1008,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-route-v1/evaluation-manifest-device-retry-v1/evaluation-independent-acceptance-v1.json",
+      "sha256": "f7d43779d54aeb687619ee9c2cd94326f444323cfdbfe55f5da6c58160550d6c"
+    },
+    "evaluation_comparison": {
+      "bytes": 5959,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-route-v1/evaluation-manifest-device-retry-v1/comparison-v1.json",
+      "sha256": "087f59b54424a1f7ada7a2718d615a29595a2c0358b642596d8e9e36903aba56"
+    },
+    "source_physical": {
+      "bytes": 546994,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-route-v1/capture-physical-closure-v1.json",
+      "sha256": "3fa66b3957c2a09870b808a855bb312f15d4724ae87fc73379616201f96acc61"
+    },
+    "training_acceptance": {
+      "bytes": 984,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-route-v1/training-admission-retry-v1/training-independent-acceptance-v1.json",
+      "sha256": "62f4392161d9ffe4d69ede6bbe437abfcb76cd8a4e37834c5a81fe71eccaa8c8"
+    },
+    "training_config": {
+      "bytes": 9814,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-route-v1/training-admission-retry-v1/protocol-h100-v1.json",
+      "sha256": "ef04831ace906c11afde85d05db67a4b8974e2e581f8b94b48bbc442b8647656"
+    },
+    "updates": {
+      "bytes": 12133469,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-route-v1/training-admission-retry-v1/retrieved-training-v1/run-v1/training/updates.jsonl",
+      "sha256": "2ba5ff1f07c01c74b31b017848bc840da324997062cea0239627088c1592cfb9"
+    }
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "olmo-granite-train-replay-dependencies/v1",
+  "selection": {
+    "bytes": 39071,
+    "path": "selection-v1.json",
+    "sha256": "68dc05fb5361a63025b3361d9590ce7dd8064a3fd84f94af9de88f93e4049c15"
+  },
+  "selection_sha256": "b665b1d03d3ad7706d9fd8a4d9c2bbbc74f1079f8d5b63a57818b285b9d0cc98",
+  "updates_crosslink": {
+    "outcome_fields_copied": false,
+    "rows": 2048,
+    "selected_rows_crosslinked": 64,
+    "selection_performed_before_updates_loaded": true
+  },
+  "winner_selected": false
+}

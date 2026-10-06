@@ -1,0 +1,50 @@
+{
+  "bindings": {
+    "check_source_availability.py": {
+      "bytes": 9697,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-layer-correspondence-v1/check_source_availability.py",
+      "sha256": "3f1b415407708436e8be57ea94f34ba9edbc7fb3b4a15d4dc001ea82ba3c2ad4"
+    },
+    "proposal-independent-review-v1.json": {
+      "bytes": 1334,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-layer-correspondence-v1/proposal-independent-review-v1.json",
+      "sha256": "fe1ddef3261e557e22fc42ae92c4da85d65bf2401fc68420f90884a7f9fdf073"
+    },
+    "source-availability-plan-v1.json": {
+      "bytes": 330538,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-layer-correspondence-v1/source-availability-plan-v1.json",
+      "sha256": "0543b9973bf6917bdbc66a4f834e6c8efa2d0cb3ecf0c93dc87f3ec6bd1fa3ac"
+    },
+    "source-availability-v1.json": {
+      "bytes": 87421,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-layer-correspondence-v1/source-availability-v1.json",
+      "sha256": "014a26f92edc338e5a8ab007a0db1ff5f3c5f337bb3b15eb11b24bdad24d8909"
+    },
+    "source-availability-v1.raw.json": {
+      "bytes": 79438,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-layer-correspondence-v1/source-availability-v1.raw.json",
+      "sha256": "6bdaea6e16428bb59f7bfc4857b1afa1798ecad7831164daa647a96d4da688a9"
+    }
+  },
+  "current_sha256_verified": false,
+  "exec_session": 53677,
+  "exit_code": 0,
+  "file_size_sum": 15433369664,
+  "historical_content_reverified": false,
+  "historical_hashes_computed": 0,
+  "limitation": "Current path, size, regular nonsymlink and stable-stat availability only; same-size earlier replacement undetectable.",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reaped": true,
+  "records": 128,
+  "reviewer": "/root/local_probe_review",
+  "root_recorded_utc": "2026-10-05T23:42:22.396472+00:00",
+  "route_qualified": false,
+  "schema": "qwen-granite-layer-source-availability-independent-acceptance/v1",
+  "tensor_bytes_read": 0,
+  "tensor_deserializations": 0,
+  "unique_current_inodes": 128,
+  "verdict": "ACCEPT_VALID_CURRENT_SOURCE_STAT_AVAILABILITY",
+  "winner_selected": false
+}

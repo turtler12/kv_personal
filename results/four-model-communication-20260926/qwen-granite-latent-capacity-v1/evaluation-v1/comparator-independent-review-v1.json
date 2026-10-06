@@ -1,0 +1,31 @@
+{
+  "approved": true,
+  "author": "/root",
+  "files": {
+    "compare_capacity.py": {
+      "bytes": 3444,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/evaluation-v1/compare_capacity.py",
+      "sha256": "9b8a7746bc1efdfc4eee4462e00cd75e9d0418ae18cc4746e166f364ed2c9bb0"
+    },
+    "test_compare_capacity.py": {
+      "bytes": 4073,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/evaluation-v1/test_compare_capacity.py",
+      "sha256": "f42d920b5fa851931597756b423d742b19b684ebe5555232a5059654223cd5df"
+    }
+  },
+  "mechanism_certified": false,
+  "promotion_allowed": false,
+  "pyright_errors": 0,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "recorded_utc": "2026-10-05T16:01:19.929835+00:00",
+  "reviewer": "/root/local_probe_review",
+  "route_qualified": false,
+  "ruff": "PASS",
+  "schema": "qwen-granite-latent-capacity-comparator-independent-review/v1",
+  "scope": "Pure metadata comparison only. Exact128candidate rows overfrozenDEV64, shared64nativereferences, unchanged perbucket gates and5sourcecontrols. Endpoint/lifecycle/physical/branch contribution acceptance remains required before interpreting comparison.",
+  "speedup_certified": false,
+  "tests_passed": 9,
+  "verdict": "APPROVE_FROZEN_RELATIVE_GATE_COMPARATOR",
+  "winner_selected": false
+}

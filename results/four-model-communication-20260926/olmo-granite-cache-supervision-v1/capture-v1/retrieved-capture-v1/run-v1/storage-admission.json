@@ -1,0 +1,12 @@
+{
+  "free_bytes": 2632269545472,
+  "new_bytes_maximum": 29190363546,
+  "passed": true,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reserve_bytes": 32212254720,
+  "route_qualified": false,
+  "schema": "olmo-granite-cache-supervision-source-capture-storage-admission/v1",
+  "winner_selected": false
+}

@@ -1,0 +1,30 @@
+{
+  "added_updates": 960,
+  "cases": 960,
+  "cumulative_updates": 2496,
+  "epochs": 1,
+  "fresh_optimizer": true,
+  "objective": "pure_kl",
+  "optimizer_state_resumed": false,
+  "optimizer_steps": 960,
+  "prior_updates": 1536,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schedule_sha256": "c9c899cd0872f565dcf19badf05bf237f10f325ad7550ddb5584741501c77a32",
+  "schema": "qwen-granite-matched-fresh-coverage-training-summary/v1",
+  "starting_checkpoint": {
+    "bytes": 278287737,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-960-v1/training-v1/attempt-v1/run-v1/training/adapter-endpoint-01536.pt",
+    "sha256": "c93b2718ce7fe98ff2cfaaccff768fb31ab316e6dd058bd376b1e128f6c4e27f"
+  },
+  "training_seconds": 924.8927810029127,
+  "updates": 960,
+  "updates_file": {
+    "bytes": 5779452,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-matched-fresh-coverage-v1/training-budget-contract-v1/attempt-v1/run-v1/training/updates.jsonl",
+    "sha256": "b19b9ee513a519e5e231d888150c1d4ee250eae3ca33704d0d257ad7ab7e9cf3"
+  },
+  "winner_selected": false
+}

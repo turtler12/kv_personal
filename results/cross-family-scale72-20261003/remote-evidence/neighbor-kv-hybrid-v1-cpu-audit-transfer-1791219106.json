@@ -1,0 +1,5 @@
+{
+  "files": {},
+  "log_tail": "  File \"/home/ubuntu/cross-family-scale72-20261003/kv-hybrid-cpu-audit-src-v1/runner.py\", line 9\n    with (r/'neighbor-kv-hybrid-v1-cpu-audit-exit.json').open('x') as f:json.dump(out,f,indent=2,sort_keys=True);f.write('\n                                                                                                                         ^\nSyntaxError: unterminated string literal (detected at line 9)\n",
+  "time": 1791219106.9265206
+}

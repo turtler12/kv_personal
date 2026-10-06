@@ -1,0 +1,72 @@
+{
+  "campaign": "campaign-v3",
+  "frozen_data_hashes": {
+    "dev.json": "0c806a4250870c3581b17b45514d98fc4c0d87b704102d7759349e90063cdd91",
+    "final.json": "97f8b615d45791e67a40ee88943d4314c6b2feedd3b017c7f502f7fcb5ab57eb",
+    "test.json": "f6a463750e86d046ef26911a99892f30de88e7a5d40ab57062d95101424fbe4a",
+    "train.json": "aa6c270a648a9d348a3e0e6c29acf07fa47bf2959017088ad5eefa0ea4463b22",
+    "warmup.json": "97d26a6349050249e01a41f795f8f1cbc2fbb4cd379d55faec43919da54de832"
+  },
+  "inherited_local_json_only_links": {
+    "smoke": "../campaign-v2/smoke",
+    "train": "../campaign-v2/train"
+  },
+  "limitations": [
+    "This validates retrieved CPU metadata and inherited JSON evidence only.",
+    "campaign-v3 development and final raw rows, summaries, ACCEPTED, final DONE, and supervisor completion receipt are not yet available and were not audited.",
+    "No checkpoint weights or tensors are present through the local inheritance links, and none were copied or inspected.",
+    "Inherited smoke/train are bound to campaign-v2 evidence; this does not claim they executed again for campaign-v3."
+  ],
+  "recovery_bindings": {
+    "allowed_source_changes": [
+      "cross_family_scale72.py",
+      "cross_family_scale_eval.py",
+      "cross_family_sparse_experiment.py"
+    ],
+    "changed_source_modules": [
+      "cross_family_scale72.py",
+      "cross_family_scale_eval.py",
+      "cross_family_sparse_experiment.py"
+    ],
+    "inherited_stages": [
+      "smoke",
+      "train"
+    ],
+    "new_config_sha256": "52e568c0f1db8c577fee32558ea8f68d5b2d4cefe487f6126cef467dba9963e3",
+    "new_prepare_done_sha256": "a2c94ace55178a305f7a99d92cb9410a35ef91b1b912a40ab61a5496052781e0",
+    "new_stages": [
+      "development",
+      "final"
+    ],
+    "parent_campaign": "campaign-v2",
+    "parent_config_sha256": "5fdfab174b188e1135eb48090853ee23f8fd158261164b01209d2ed25967ad18",
+    "parent_paired_cases_sha256": "1f3d307234328bbae1c896b86d05c44cd1a1a0bc590e2d1a74e61a9c794c80e1",
+    "parent_prepare_done_sha256": "4f55e8745ae79d5a8bc13ecec524adac1db30a7f5608b7ca44ea7838fd7c60ef",
+    "parent_selected_checkpoint_sha256": "35013d2a831027cb0ec41e800d0f5323c01b2d5fe018ec462fe52104bd7100da",
+    "parent_smoke_done_sha256": "8b02ac1ddc3fd522eb042df5d0f2b8954c769c165b5747dfc7d9cf03d0a976e2",
+    "parent_supervisor_sha256": "8cb1cf06d5b7659291082cd66611fef63884e581527f65c61dd4cd324811d97f",
+    "parent_train_done_sha256": "3dbaa3d7908d4fbee7757dbbf7cb9ab4f7ac57b8dc84b0b6e028b21f82615b14"
+  },
+  "recovery_sha256": "f515a71461ab6c3f807a05d54320c9d0b8b5ccd30c79e60f9eea5fa736bfcf4c",
+  "schema_version": "independent-scale72-recovery-validation/v1",
+  "selected_checkpoint_linkage": {
+    "parent_paired_cases_sha256": "1f3d307234328bbae1c896b86d05c44cd1a1a0bc590e2d1a74e61a9c794c80e1",
+    "parent_selection_rule": "highest development exact-answer accuracy, then lower first-token NLL, then earliest step",
+    "sha256": "35013d2a831027cb0ec41e800d0f5323c01b2d5fe018ec462fe52104bd7100da"
+  },
+  "validated_artifact_sha256": {
+    "campaign_v2_config": "5fdfab174b188e1135eb48090853ee23f8fd158261164b01209d2ed25967ad18",
+    "campaign_v2_paired_cases": "1f3d307234328bbae1c896b86d05c44cd1a1a0bc590e2d1a74e61a9c794c80e1",
+    "campaign_v2_prepare_done": "4f55e8745ae79d5a8bc13ecec524adac1db30a7f5608b7ca44ea7838fd7c60ef",
+    "campaign_v2_selection": "1e1315d84fd01517670faa62876fddd58d6f5b2f397a9661bca7a88aa8ccdf77",
+    "campaign_v2_smoke_done": "8b02ac1ddc3fd522eb042df5d0f2b8954c769c165b5747dfc7d9cf03d0a976e2",
+    "campaign_v2_supervisor": "8cb1cf06d5b7659291082cd66611fef63884e581527f65c61dd4cd324811d97f",
+    "campaign_v2_train_done": "3dbaa3d7908d4fbee7757dbbf7cb9ab4f7ac57b8dc84b0b6e028b21f82615b14",
+    "campaign_v3_config": "52e568c0f1db8c577fee32558ea8f68d5b2d4cefe487f6126cef467dba9963e3",
+    "campaign_v3_data_hashes": "cdf0ff54329718c3c7876c37a1ca6c9535c9d23bf06b652b0f03e46f5a7862b1",
+    "campaign_v3_prepare_done": "a2c94ace55178a305f7a99d92cb9410a35ef91b1b912a40ab61a5496052781e0",
+    "deployment_manifest_v2": "f8d085b5d20c168eada409d3eae85b901e6531aa2cc02816ab330ed70f6e8fbe",
+    "validator": "99044ea99b9f0da21682a778d06e7022014b0c571cf6fe3de4095829ad582b98"
+  },
+  "validation_passed": true
+}

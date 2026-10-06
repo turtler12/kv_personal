@@ -1,0 +1,24 @@
+{
+  "attention": "eager",
+  "checkpoint_load_dtype": "float16",
+  "execution_dtype": "float32",
+  "fresh_capture_acceptance_pending": true,
+  "main_acceptance": {
+    "bytes": 11856,
+    "path": "results/four-model-communication-20260926/native-roster-preflight-v1/main-independent-acceptance-v2.json",
+    "sha256": "baa5f3e7e7bacd3d13d02b8f6dca9a1155bd1f65c4332b4b59be0c3b02439cc9"
+  },
+  "model_identity": "Qwen/Qwen3-4B-Instruct-2507@cdbee75f17c01a7cc42f958dc650907174af0554",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "qwen_result": {
+    "bytes": 1781,
+    "path": "results/four-model-communication-20260926/native-roster-preflight-v1/retrieved-main-v2/gh200/evaluation-v1/qwen3/result.json",
+    "sha256": "d6a438acfef8002f68180228de91466f5050f373675fdee4b56da907db07e9f4"
+  },
+  "route_qualified": false,
+  "schema": "qwen-granite-prior-native-execution-evidence/v1",
+  "scope": "Prior Qwen native execution only; fresh source capture must pass geometry, source-only trace, model identity, resource and strict cleanup checks in this new run. No route quality claim.",
+  "winner_selected": false
+}

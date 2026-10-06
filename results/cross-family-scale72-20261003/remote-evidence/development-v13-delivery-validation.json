@@ -1,0 +1,16 @@
+{
+  "validation_passed": true,
+  "visual_layout_verified": true,
+  "independent_audit_sha256": "949881f84ff73fffa3dd0528d69c556fbcbf6f12cc57875ed6c5a533ad22486a",
+  "files": {
+    "development-v13-quality.png": "de5651892c1d2fbe288e659ad2b1501d6d58fc9e90418371e7977916614e3ce9",
+    "development-v13-quality.pdf": "fbaf18e324aa9ca3d2555c49aad6325e18a3a1155c61f96820f3c57276600ec8",
+    "development-v13-latency.png": "4ab9fd673e704fcdf7d199f0374bac1efb6cc4991837a0e19b599d3a30a39dfd",
+    "development-v13-latency.pdf": "d3ceeea72942ed75a1c9d2f792c0cc853b1dcd272606620958aff9e813d0b024",
+    "DEVELOPMENT-v13-RESULTS.md": "8132e36fef031446bb07f3142b696e417b79df7901084fa7db5d15518561249b",
+    "RESULTS.md": "41228a943154d47d950b539e3845d2ee75393546f33109f7b5d110ee2275ffde",
+    "plot_development_v13.py": "f747592c03ae4801b281d66839418cc49bc0549837fbb55b280b444043b1fc63",
+    "validate_development_v13.py": "9c668424df99648e889469b71f6f9830413455ad8dc2d4d38cb0ab9ac2a85999",
+    "validate_results_v13.py": "4fd3dad65ef8f2a39b292da3f17a8993c53e3aa7b2a28a8736484daab20cedff"
+  }
+}

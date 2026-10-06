@@ -1,0 +1,107 @@
+{
+  "FAILED.json": {
+    "config_sha256": "0506594ed6ad980c8e76586099fde6a920920fa444a9fc32ae072bfb6fe31bbe",
+    "error_message": "seeded_untrained adapter manifest changed",
+    "error_type": "EvaluationPhaseError",
+    "promotion_allowed": false,
+    "qualification_allowed": false,
+    "quality_certified": false,
+    "route_qualified": false,
+    "schema": "olmo-granite-route-evaluation-failed/v1",
+    "traceback": "Traceback (most recent call last):\n  File \"/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/evaluation-native-shape-retry-v1/code-v1/eval_phase.py\", line 1324, in main\n    execute(a.config, a.config_sha256, a.output)\n  File \"/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/evaluation-native-shape-retry-v1/code-v1/eval_phase.py\", line 1101, in execute\n    untrained = load_adapter(config, \"seeded_untrained\", mods, torch, roster)\n  File \"/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/evaluation-native-shape-retry-v1/code-v1/eval_phase.py\", line 751, in load_adapter\n    raise EvaluationPhaseError(f\"{label} adapter manifest changed\")\nEvaluationPhaseError: seeded_untrained adapter manifest changed\n",
+    "winner_selected": false
+  },
+  "cleanup.json": null,
+  "dispatch.json": {
+    "config_sha256": "0506594ed6ad980c8e76586099fde6a920920fa444a9fc32ae072bfb6fe31bbe",
+    "monitor_pid": 454887,
+    "output": "/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/evaluation-native-shape-retry-v1/attempt-v1/run-v1",
+    "promotion_allowed": false,
+    "qualification_allowed": false,
+    "quality_certified": false,
+    "route_qualified": false,
+    "schema": "olmo-granite-route-evaluation-dispatch/v1",
+    "unix": 1791000814.9495974,
+    "winner_selected": false
+  },
+  "evaluation_rows_complete": {
+    "endpoint": 0,
+    "initialized_start": 0
+  },
+  "exit.json": null,
+  "gpu_owners": [
+    "GPU-159d274b-cc96-19b1-783a-9d5685f24c76, 68068, 40636 MiB",
+    "GPU-884d201e-f9b6-7c1f-7dce-0fed92e25b2e, 68068, 18472 MiB",
+    "GPU-884d201e-f9b6-7c1f-7dce-0fed92e25b2e, 454888, 646 MiB"
+  ],
+  "launch.json": {
+    "config_sha256": "0506594ed6ad980c8e76586099fde6a920920fa444a9fc32ae072bfb6fe31bbe",
+    "cublas_workspace_config": ":4096:8",
+    "monitor_pid": 454887,
+    "pid": 454888,
+    "promotion_allowed": false,
+    "qualification_allowed": false,
+    "quality_certified": false,
+    "route_qualified": false,
+    "started_unix": 1791000814.983591,
+    "timeout_seconds": 1800.0,
+    "winner_selected": false
+  },
+  "monitor-launch.json": {
+    "arguments": [
+      "/home/ubuntu/model-mesh-20260926/runtime/bin/python",
+      "/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/evaluation-native-shape-retry-v1/code-v1/launch_evaluation.py",
+      "--config",
+      "/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/evaluation-native-shape-retry-v1/code-v1/protocol-h100-v1.json",
+      "--config-sha256",
+      "0506594ed6ad980c8e76586099fde6a920920fa444a9fc32ae072bfb6fe31bbe",
+      "--monitor"
+    ],
+    "config_sha256": "0506594ed6ad980c8e76586099fde6a920920fa444a9fc32ae072bfb6fe31bbe",
+    "monitor_pid": 454887,
+    "output": "/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/evaluation-native-shape-retry-v1/attempt-v1/run-v1",
+    "promotion_allowed": false,
+    "qualification_allowed": false,
+    "quality_certified": false,
+    "route_qualified": false,
+    "schema": "olmo-granite-route-evaluation-monitor-launch/v1",
+    "unix": 1791000814.9495974,
+    "winner_selected": false
+  },
+  "native_references_frozen": true,
+  "observed_unix": 1791000916.284402,
+  "phase_progress": {
+    "last_resource": {
+      "allocated_bytes": 32717013504,
+      "free_disk_bytes": 3537142300672,
+      "gpu": {
+        "free_bytes": 32236371968,
+        "total_bytes": 85520809984,
+        "uuid": "GPU-884d201e-f9b6-7c1f-7dce-0fed92e25b2e"
+      },
+      "host_memory": {
+        "available_bytes": 460651036672,
+        "process_rss_bytes": 4280754176
+      },
+      "own_bytes": 33397145600,
+      "peak_allocated_bytes": 32968634880,
+      "peak_reserved_bytes": 33074184192,
+      "processes": [
+        {
+          "pid": 68068,
+          "used_bytes": 19369295872
+        },
+        {
+          "pid": 454888,
+          "used_bytes": 33397145600
+        }
+      ],
+      "reserved_bytes": 32719765504,
+      "stage": "native-references-frozen",
+      "unix": 1791000912.5864062
+    },
+    "native_reference_bytes": 805715392,
+    "native_reference_files": 64,
+    "unix": 1791000916.2709172
+  }
+}

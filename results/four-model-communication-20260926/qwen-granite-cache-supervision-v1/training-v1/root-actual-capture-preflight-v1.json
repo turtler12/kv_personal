@@ -1,0 +1,24 @@
+{
+  "capture_acceptance_sha256": "b29a5e4c4ef88cd9aee43a703661b550ddcf06cba3fe1fb8169c506476b94c87",
+  "capture_physical_closure_sha256": "191dcc0360482d236ec1cbc711f482304df4362aee408f9f0f75cfd3673dd5cc",
+  "capture_result_sha256": "a9635868a8b7808f22f92cddb31c1bfd4f9e7c6192a25438c5d084b4b9b1e469",
+  "execution_session": 46514,
+  "exit_code": 0,
+  "gpu_started": false,
+  "observed_utc": "2026-10-05T22:05:48.466534+00:00",
+  "reaped": true,
+  "schedule_records": 960,
+  "schema": "root-actual-capture-to-training-preflight-observation/v1",
+  "scope": "Exact actual accepted C metadata into frozen T builder/producer CPU validation. Remote tensor/serializer physical checks stubbed locally; actual remote CPU preflight still required.",
+  "script": {
+    "bytes": 8985,
+    "path": "/private/tmp/n_cache_training_actual_preflight_20261005.py",
+    "sha256": "31a0ea61cbe0136c221ef15739f10c5af2f06802a25d1a9e0266bc160278b327"
+  },
+  "source_records": 960,
+  "temporary_remapped_config_sha256": "8c5e18d6077e202635c80cebea3a608bff53d8922bd3420306f44d70f7817335",
+  "tensor_path_stubs": 2,
+  "tensor_values_loaded": 0,
+  "validation_cases": 64,
+  "verdict": "PASS_ACTUAL_CAPTURE_TO_TRAINING_CPU_PREFLIGHT"
+}

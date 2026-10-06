@@ -1,0 +1,26 @@
+{
+  "acceptance": {
+    "bytes": 2931,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/capture-v1/capture-independent-acceptance-v1.json",
+    "sha256": "8e7f1999b15b8b4af86c70aa383759af87f1830040ee37d1dc58818b07926b24"
+  },
+  "actual_capture": true,
+  "approved": true,
+  "physical_closure": {
+    "bytes": 27093,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/capture-v1/capture-physical-closure-v1.json",
+    "sha256": "a37baaedaa9cfdd80ca6c17942976f950eb8ba7e159859587de097e569da248b"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "result": {
+    "bytes": 6000,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/capture-v1/retrieved-capture-v1/run-v1/result.json",
+    "sha256": "61f70654ae090c5531b3f96eeb65e11617b3fcd52c337995c8e96eadc726cc59"
+  },
+  "route_qualified": false,
+  "schema": "qwen-granite-direct-map-quality-capture-gate/v1",
+  "verdict": "ACCEPT_ACTUAL_CAPTURE_FOR_TRAINING_PREREQUISITE",
+  "winner_selected": false
+}

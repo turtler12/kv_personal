@@ -1,0 +1,41 @@
+{
+  "driver": {
+    "config_sha256": "5ecbe23c3b5033be20d7e6c5319d0feb8d1e3f4a4b3afaa7e5f305c152c8cf95",
+    "cpu_validation_passed": true,
+    "cuda_initialized": false,
+    "dev_source_tensors_loaded": 0,
+    "imported_helpers": [
+      "continuation_scoring",
+      "fit_probe",
+      "mesh_adapter",
+      "mesh_architectures",
+      "mesh_rendering",
+      "objective_switch",
+      "resource_guard",
+      "roster_runtime",
+      "selected_layer_training",
+      "train_core",
+      "transfer_runtime"
+    ],
+    "promotion_allowed": false,
+    "qualification_allowed": false,
+    "quality_certified": false,
+    "route_qualified": false,
+    "runtime_versions": {
+      "MarkupSafe": "2.0.1",
+      "jinja2": "3.1.6",
+      "tokenizers": "0.22.2",
+      "torch": "2.7.0",
+      "transformers": "4.57.3"
+    },
+    "schema": "qwen-granite-coverage-960-training-cpu-validation/v1",
+    "torch_imported": true,
+    "training_cases_verified": 960,
+    "winner_selected": false
+  },
+  "installed": {
+    "files": 23,
+    "manifest_sha256": "7ff8b6f3cfae7c70283e7cef0eb6658b33988ee4eb7daf407b27166f612632df",
+    "verified": true
+  }
+}

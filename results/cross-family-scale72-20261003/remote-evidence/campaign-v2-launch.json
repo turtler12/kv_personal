@@ -1,0 +1,1 @@
+{"pid": 2270918, "time": 1791007739.5610032, "argv": ["python3", "-u", "/home/ubuntu/cross-family-scale72-20261003/supervise_v2.py"], "supervisor_sha256": "f357cf51d5441d4d717fd0186496aebc4e0270855ef54082f8d07f779a98c055", "user_approval": "start it bro, after explicit downtime disclosure", "gpu_placement": [0, 1, 2, 3]}

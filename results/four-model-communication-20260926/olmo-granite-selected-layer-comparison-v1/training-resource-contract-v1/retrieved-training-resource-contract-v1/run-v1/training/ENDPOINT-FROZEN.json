@@ -1,0 +1,35 @@
+{
+  "endpoint": {
+    "bytes": 5197,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/training-resource-contract-v1/attempt-v1/run-v1/training/adapter-endpoint-primary-monotone-02048.json",
+    "sha256": "bfe2dffcaf4441bbe9a5aea7b47e77a0c899395146f7adacb017df114a6d0050"
+  },
+  "endpoint_change_proof": {
+    "bytes": 475,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/training-resource-contract-v1/attempt-v1/run-v1/training/endpoint-change-proof.json",
+    "sha256": "4ee8efb29be274e12e60b8e9dc6c9bf0d482629d8a6cd755f32c9f9724b0698c"
+  },
+  "evaluation_observed": false,
+  "final_optimizer_state": {
+    "bytes": 1400,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/training-resource-contract-v1/attempt-v1/run-v1/training/optimizer-state-final.json",
+    "sha256": "18be274ed96e222757cf8ec9d111f873f9dc6b5efae006244193c4cc65e6d40a"
+  },
+  "initialized_checkpoint_identity": {
+    "bytes": 2154,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/training-resource-contract-v1/attempt-v1/run-v1/training/initialized-checkpoint-identity.json",
+    "sha256": "8c072320615f089baf6b0f52fa710382973332c8d863130c2a82aeb91425d715"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "olmo-granite-selected-layer-training-endpoint-frozen/v1",
+  "training_summary": {
+    "bytes": 1070,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/training-resource-contract-v1/attempt-v1/run-v1/training/summary.json",
+    "sha256": "4d38bcdbaa841c357b3c35358c5fc34ed42f2187eb63cf20da07b77c66433934"
+  },
+  "updates": 2048,
+  "winner_selected": false
+}

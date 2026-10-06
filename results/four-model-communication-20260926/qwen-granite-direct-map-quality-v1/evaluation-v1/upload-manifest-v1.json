@@ -1,0 +1,147 @@
+{
+  "contains_tensors": false,
+  "files": {
+    "accepted-target-model-manifest.json": {
+      "bytes": 113135,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/code-v1/accepted-target-model-manifest.json",
+      "sha256": "0129e6f9d75761bc2b893310238ce43d06aa8e346608b517a15ade6b7a6ebcb3"
+    },
+    "capture-acceptance.json": {
+      "bytes": 2931,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/code-v1/capture-acceptance.json",
+      "sha256": "8e7f1999b15b8b4af86c70aa383759af87f1830040ee37d1dc58818b07926b24"
+    },
+    "capture-physical-closure.json": {
+      "bytes": 27093,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/code-v1/capture-physical-closure.json",
+      "sha256": "a37baaedaa9cfdd80ca6c17942976f950eb8ba7e159859587de097e569da248b"
+    },
+    "capture-result.json": {
+      "bytes": 6000,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/code-v1/capture-result.json",
+      "sha256": "61f70654ae090c5531b3f96eeb65e11617b3fcd52c337995c8e96eadc726cc59"
+    },
+    "checkpoint-stat-identities.json": {
+      "bytes": 1389,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/code-v1/checkpoint-stat-identities.json",
+      "sha256": "811214a57faa3b8fc9861eedcc17d8fafd44b6cbf0a903e156ac462daba36f7e"
+    },
+    "collect_evaluation.py": {
+      "bytes": 83236,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/code-v1/collect_evaluation.py",
+      "sha256": "53cb520381df0b48725cd874b318a32241dd2331c0fdbec09db7dd5465e85048"
+    },
+    "comparator.py": {
+      "bytes": 4025,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/code-v1/comparator.py",
+      "sha256": "e7512afc8045e6ed778b5a8f3a55451af647f0cbcef23f5f31b652512bd90544"
+    },
+    "data-acceptance.json": {
+      "bytes": 1383,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/code-v1/data-acceptance.json",
+      "sha256": "4c423d39fdd236342c1f2f7a37c7998dbcea55cd313d250d92d22a89df662db0"
+    },
+    "data.json": {
+      "bytes": 600244,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/code-v1/data.json",
+      "sha256": "27e09c16c59ebe45b5c342fe08df9ee90cbbfc8a40dfde15a815f2bc818e7012"
+    },
+    "direct-map-metadata.json": {
+      "bytes": 7403,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/code-v1/direct-map-metadata.json",
+      "sha256": "2e753461cdbe011a1502d70eabfe556eda4f0f87ddc170499592c26ce67ea3ac"
+    },
+    "evaluate_phase.py": {
+      "bytes": 71133,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/code-v1/evaluate_phase.py",
+      "sha256": "44b9729ff8246d1ebdf72d7b366fc75c396aefa5aa3350a8cdc433f6f19396e6"
+    },
+    "evaluation-code-review-v1.json": {
+      "bytes": 1883,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/code-v1/evaluation-code-review-v1.json",
+      "sha256": "739cc6f5bc5fdf75f2f8de7640224304a6a7683876c9a36f90ff270ceef4ac3b"
+    },
+    "historical-training-acceptance.json": {
+      "bytes": 4156,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/code-v1/historical-training-acceptance.json",
+      "sha256": "a567b8c07d16e6409de5265c5605762393438e36873d478f37c8f4f8d82b4e4c"
+    },
+    "historical-training-physical-closure.json": {
+      "bytes": 270517,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/code-v1/historical-training-physical-closure.json",
+      "sha256": "d213cb70e7e1fd443abcbcf1d6677796f32c83fcfb094482f17f067183c8cce8"
+    },
+    "historical-training-result.json": {
+      "bytes": 9097,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/code-v1/historical-training-result.json",
+      "sha256": "0e7d47aa1abd24feef48999f3e4f610d50ab08b017d1c9f15bb043fabe7b750e"
+    },
+    "historical_evaluation_config.json": {
+      "bytes": 11522,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/code-v1/historical_evaluation_config.json",
+      "sha256": "c1b8427c0e643782df8bfe7594dfb87eee95e363bc264e70c31487c412d297f6"
+    },
+    "launch_evaluation.py": {
+      "bytes": 16662,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/code-v1/launch_evaluation.py",
+      "sha256": "f4ceaa563fa57632077b8bdb52e2d5f4746b09fd5fad82e59edf8a957fcfd118"
+    },
+    "operate_evaluation.py": {
+      "bytes": 29054,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/code-v1/operate_evaluation.py",
+      "sha256": "e951bdaebe49b7c3201a8641be9abfbaf04283e8b28057a5ee7c0a8c1996df87"
+    },
+    "proposal-review.json": {
+      "bytes": 1264,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/code-v1/proposal-review.json",
+      "sha256": "9e258a0f7855bdb81d3f04dd5cc1d9a399ec5104237291d6c9f42310ced60a06"
+    },
+    "proposal.md": {
+      "bytes": 15355,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/code-v1/proposal.md",
+      "sha256": "4da9de447b331cc6326f4a5bc9d9ae9434b41fdc735f781ba018f7f4776b4797"
+    },
+    "protocol-gh200-v1.json": {
+      "bytes": 11798,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/code-v1/protocol-gh200-v1.json",
+      "sha256": "a13b1feeefe404136c70011f5438624a05c29ce1fa66831f3e9cd9c37a631393"
+    },
+    "pure-kl-control-metadata.json": {
+      "bytes": 5432,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/code-v1/pure-kl-control-metadata.json",
+      "sha256": "11d52d48e30217146641272d9d7138812d8e913f654abb57792386f1bae383d5"
+    },
+    "seeded-untrained-metadata.json": {
+      "bytes": 5101,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/code-v1/seeded-untrained-metadata.json",
+      "sha256": "5b76c8c6434aaffbbacd60bfcf9200a94bb1acade752f29ea8e4c14b956afd7e"
+    },
+    "source-manifest.json": {
+      "bytes": 3782664,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/code-v1/source-manifest.json",
+      "sha256": "bfed8cdc7765832c19b5fe6d30da16fb6e9ba6c466017bafcc900d170d62f0a8"
+    },
+    "training-acceptance.json": {
+      "bytes": 3393,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/code-v1/training-acceptance.json",
+      "sha256": "539bc9e22dedbb97ce79b1ae849be69735aa88387e1b7ec714a6c49e09bea252"
+    },
+    "training-physical-closure.json": {
+      "bytes": 263714,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/code-v1/training-physical-closure.json",
+      "sha256": "5d6987d6efe76b82783c51c1e0dc5e60d9a36ff1bcb986b19cd51167b91dcfc3"
+    },
+    "training-result.json": {
+      "bytes": 5630,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/code-v1/training-result.json",
+      "sha256": "25de7f5729373255ae0a07c9b84e92fecaef3b73feaeda97f656b588f4fdb3d9"
+    }
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "remote_directory": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/code-v1",
+  "route_qualified": false,
+  "schema": "selected-layer-upload/v1",
+  "winner_selected": false
+}

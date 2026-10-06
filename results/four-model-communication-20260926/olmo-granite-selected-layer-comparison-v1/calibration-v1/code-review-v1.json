@@ -1,0 +1,37 @@
+{
+  "approved": true,
+  "files": {
+    "build_bundle.py": {
+      "bytes": 10069,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/calibration-v1/build_bundle.py",
+      "sha256": "696dcb1c804478f7c8710a624b6ce17ed6bc48ed22582107a7be944b1c27eff2"
+    },
+    "calibrate_layers.py": {
+      "bytes": 33884,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/calibration-v1/calibrate_layers.py",
+      "sha256": "862b9e41fd56de5c5f256f6e89d9733cf313a0597c68006bfff63890fa58fc72"
+    },
+    "collect_calibration.py": {
+      "bytes": 46333,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/calibration-v1/collect_calibration.py",
+      "sha256": "3a1037750ee1d79e52ea381e8d47ff1bf0336434bc842feed0ba06363a772f18"
+    },
+    "launch_calibration.py": {
+      "bytes": 12943,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/calibration-v1/launch_calibration.py",
+      "sha256": "ab8134d42159590b02eaec975d21a883f3c86ed69f965b2aef2066678c5fc493"
+    },
+    "operate.py": {
+      "bytes": 6206,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/calibration-v1/operate.py",
+      "sha256": "ddd1f41df540453998fc712ecb95d96ea50f1237144708758a89594e21064f63"
+    }
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "olmo-granite-selected-layer-calibration-code-review/v1",
+  "verdict": "APPROVE_TRAIN_ONLY_LAYER_CALIBRATION_CODE",
+  "winner_selected": false
+}

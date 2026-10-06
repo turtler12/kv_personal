@@ -84,46 +84,70 @@ def rope_preflight(runtime: Any, cases: list[dict[str, Any]]) -> list[dict[str, 
 
 
 def train_update(runtime: CrossFamilyMultiGpuRuntime, case: dict[str, Any], capture: dict[str, Any],
-                 optimizer: Any, mse_weight: float = .05) -> dict[str, float]:
-    """All eight questions, sequentially accumulated under one optimizer update."""
+                 optimizer: Any, mse_weight: float = .05, *,
+                 counterfactual: tuple[dict[str, Any], dict[str, Any]] | None = None
+                 ) -> dict[str, float]:
+    """Accumulate every context's questions under exactly one optimizer update."""
     mapper = runtime.mapper
-    x = capture['source'].to(device=runtime.mapper_device, dtype=torch.float32)
-    y = capture['target'].to(device=runtime.mapper_device, dtype=torch.float32)
-    prediction = mapper(x)
-    mse = ((prediction - y) / mapper.y_scale).square().mean()
-    questions = expand_questions([case])
     eos = runtime.target.generation_config.eos_token_id
     eos = eos[0] if isinstance(eos, list) else eos
-    batches = [pack_teacher_forcing(runtime.target_tokenizer, [q], runtime.target_input_device, eos)
-               for q in questions]
-    supervised = sum(int((b['labels'] != -100).sum()) for b in batches)
+    contexts = [(case, capture)]
+    if counterfactual is not None:
+        contexts.append(counterfactual)
+    context_weight = 1.0 / len(contexts)
     optimizer.zero_grad(set_to_none=True)
-    ce_sum = 0.0
-    for index, batch in enumerate(batches):
-        cache = build_cache_from_content(prediction, runtime.target, normalize_keys=False)
-        prefix_mask = batch['attention_mask'].new_ones((1, prediction.shape[1]))
-        mask = torch.cat((prefix_mask, batch['attention_mask']), dim=-1)
-        first = int(torch.nonzero((batch['labels'] != -100).any(dim=0))[0])
-        keep = batch['input_ids'].shape[1] - first
-        output = runtime.target(input_ids=batch['input_ids'], attention_mask=mask,
-                                past_key_values=cache, use_cache=True, logits_to_keep=keep)
-        labels = batch['labels'][:, first:].to(output.logits.device)
-        ce = F.cross_entropy(output.logits.float().reshape(-1, output.logits.shape[-1]),
-                             labels.reshape(-1), reduction='sum') / supervised
-        loss = ce.to(runtime.mapper_device) + (mse_weight * mse if index == 0 else 0)
-        if not torch.isfinite(loss):
-            raise FloatingPointError('nonfinite answer/cache objective')
-        ce_sum += float(ce.detach())
-        loss.backward(retain_graph=index + 1 < len(batches))
-        del output, cache, loss, ce
+    ce_mean = 0.0
+    mse_mean = 0.0
+    question_count = 0
+    supervised_count = 0
+    for context_case, context_capture in contexts:
+        x = context_capture['source'].to(device=runtime.mapper_device, dtype=torch.float32)
+        y = context_capture['target'].to(device=runtime.mapper_device, dtype=torch.float32)
+        prediction = mapper(x)
+        mse = ((prediction - y) / mapper.y_scale).square().mean()
+        questions = expand_questions([context_case])
+        batches = [
+            pack_teacher_forcing(
+                runtime.target_tokenizer, [question], runtime.target_input_device, eos
+            )
+            for question in questions
+        ]
+        supervised = sum(int((batch['labels'] != -100).sum()) for batch in batches)
+        context_ce = 0.0
+        for index, batch in enumerate(batches):
+            cache = build_cache_from_content(prediction, runtime.target, normalize_keys=False)
+            prefix_mask = batch['attention_mask'].new_ones((1, prediction.shape[1]))
+            mask = torch.cat((prefix_mask, batch['attention_mask']), dim=-1)
+            first = int(torch.nonzero((batch['labels'] != -100).any(dim=0))[0])
+            keep = batch['input_ids'].shape[1] - first
+            output = runtime.target(input_ids=batch['input_ids'], attention_mask=mask,
+                                    past_key_values=cache, use_cache=True, logits_to_keep=keep)
+            labels = batch['labels'][:, first:].to(output.logits.device)
+            ce = F.cross_entropy(output.logits.float().reshape(-1, output.logits.shape[-1]),
+                                 labels.reshape(-1), reduction='sum') / supervised
+            objective = ce.to(runtime.mapper_device)
+            if index == 0:
+                objective = objective + mse_weight * mse
+            loss = context_weight * objective
+            if not torch.isfinite(loss):
+                raise FloatingPointError('nonfinite answer/cache objective')
+            context_ce += float(ce.detach())
+            loss.backward(retain_graph=index + 1 < len(batches))
+            del output, cache, objective, loss, ce, labels, mask, prefix_mask
+        ce_mean += context_weight * context_ce
+        mse_mean += context_weight * float(mse.detach())
+        question_count += len(questions)
+        supervised_count += supervised
+        del prediction, x, y, mse, questions, batches
     norm = torch.nn.utils.clip_grad_norm_(mapper.parameters(), 1.0, error_if_nonfinite=True)
     if not math.isfinite(float(norm)) or float(norm) <= 0:
         raise FloatingPointError('missing or nonfinite mapper gradient')
     optimizer.step()
     if any(p.grad is not None for p in runtime.source.parameters()) or any(p.grad is not None for p in runtime.target.parameters()):
         raise AssertionError('frozen language model accumulated gradients')
-    return {'ce': ce_sum, 'mse': float(mse.detach()), 'loss': ce_sum + mse_weight * float(mse.detach()),
-            'gradient_norm': float(norm), 'questions': len(questions), 'supervised_tokens': supervised}
+    return {'ce': ce_mean, 'mse': mse_mean, 'loss': ce_mean + mse_weight * mse_mean,
+            'gradient_norm': float(norm), 'questions': question_count,
+            'supervised_tokens': supervised_count}
 
 
 def metric(summary: dict[str, Any], field: str) -> float:

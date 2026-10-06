@@ -1,0 +1,11 @@
+{
+  "config_sha256": "91e87fbe5ca58940401c066da680a8f1b54e27e14286dccd0d4f91663029e25d",
+  "pid": 524729,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-matched-fresh-coverage-source-capture-run/v1",
+  "started_unix": 1791088283.0605028,
+  "winner_selected": false
+}

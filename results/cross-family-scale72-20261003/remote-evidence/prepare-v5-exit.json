@@ -1,0 +1,28 @@
+{
+  "completed": [
+    {
+      "command": [
+        "/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python",
+        "-u",
+        "/home/ubuntu/cross-family-scale72-20261003/src-v4/prepare_paired_training_v1.py"
+      ],
+      "exit_code": 0,
+      "time": 1791022642.5455987
+    },
+    {
+      "command": [
+        "/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python",
+        "-u",
+        "/home/ubuntu/cross-family-scale72-20261003/src-v4/validate_prepared_v3.py",
+        "/home/ubuntu/cross-family-scale72-20261003/campaign-v5",
+        "--excluded",
+        "/home/ubuntu/cross-family-scale72-20261003/src-v4/historical-excluded-identities.json",
+        "--output",
+        "/home/ubuntu/cross-family-scale72-20261003/campaign-v5/prepare/independent-tokenizer-audit.json"
+      ],
+      "exit_code": 0,
+      "time": 1791022665.3550375
+    }
+  ],
+  "success": true
+}

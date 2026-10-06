@@ -1,0 +1,90 @@
+{
+  "arms": {
+    "dense": {
+      "changed": 5,
+      "current_correct": 245,
+      "losses": 3,
+      "previous_correct": 246,
+      "rescues": 2,
+      "unique_cases": 256
+    },
+    "native": {
+      "changed": 0,
+      "current_correct": 254,
+      "losses": 0,
+      "previous_correct": 254,
+      "rescues": 0,
+      "unique_cases": 256
+    },
+    "no_context": {
+      "changed": 0,
+      "current_correct": 8,
+      "losses": 0,
+      "previous_correct": 8,
+      "rescues": 0,
+      "unique_cases": 256
+    },
+    "source_zero": {
+      "changed": 95,
+      "current_correct": 0,
+      "losses": 0,
+      "previous_correct": 0,
+      "rescues": 0,
+      "unique_cases": 256
+    },
+    "sparse": {
+      "changed": 4,
+      "current_correct": 246,
+      "losses": 2,
+      "previous_correct": 246,
+      "rescues": 2,
+      "unique_cases": 256
+    },
+    "split_native": {
+      "changed": 0,
+      "current_correct": 254,
+      "losses": 0,
+      "previous_correct": 254,
+      "rescues": 0,
+      "unique_cases": 256
+    },
+    "target_zero": {
+      "changed": 0,
+      "current_correct": 0,
+      "losses": 0,
+      "previous_correct": 0,
+      "rescues": 0,
+      "unique_cases": 256
+    },
+    "wrong_native": {
+      "changed": 0,
+      "current_correct": 252,
+      "losses": 0,
+      "previous_correct": 252,
+      "rescues": 0,
+      "unique_cases": 256
+    },
+    "wrong_source": {
+      "changed": 3,
+      "current_correct": 245,
+      "losses": 1,
+      "previous_correct": 244,
+      "rescues": 2,
+      "unique_cases": 256
+    }
+  },
+  "dense_sparse_mismatches": [
+    {
+      "bucket": 8192,
+      "case": "dev-202610030-0003-t128-extrapolation-t8192-q4",
+      "dense": "purple",
+      "gold": "black",
+      "sparse": "black"
+    }
+  ],
+  "scope": "Descriptive comparison of two adaptive development candidates; no causal timing claim",
+  "source_sha256": {
+    "current": "766859af42e54eaf9c8157bf3e38aa4d409f1e06a2e7fbd0e1506432dd700f5f",
+    "previous": "95dd383c9e04998a86f058abed8604f20c56d08c79b7069a0902d5fc57a9789e"
+  }
+}

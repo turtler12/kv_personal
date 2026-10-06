@@ -1,0 +1,57 @@
+{
+  "all_80_layers_present_and_ordered": true,
+  "all_layers_finite_spd_bound_and_residual_checks_passed": true,
+  "artifact_sha256": {
+    "capture_manifest": "3b2d420c0cac14470112728557321c47f98dee392915f3b3df4ef7ca01bbe3f8",
+    "config": "dfae9637b71fc060076aeb2ba13b4953d3544e95df43e3aa766d0566c17fb5a0",
+    "paired_capture_contexts": "992842169fdd84b8c83b211b752561a5a12f3f04a40af3763efa91eae44b9585",
+    "prior_ridge_diagnostic_result": "39bb14e56aa7f8a2e3d985fa51d53bbaa7a6baba615c117aafdac64726ee752a",
+    "prior_ridge_diagnostic_validation": "1d9e237d279854936b15bf4d3fe4f4631c5cfd79dc026ab3ebaa2b7d2a189f21",
+    "ridge_fit": "b1f87f2cac506614166173a7be79180fcd74c5567423b082e06c12f6e02c1a19"
+  },
+  "config_and_capture_hash_bindings_passed": true,
+  "execution_policy": {
+    "cuda_matmul_allow_tf32": false,
+    "float32_matmul_precision": "highest"
+  },
+  "layer0_correction_comparison": {
+    "absolute_difference_v6_vs_reference_column_norm": 3.141988336174961e-09,
+    "absolute_difference_v6_vs_reference_max_abs_weight": 6.184317447033294e-09,
+    "fresh_v6_layer0_bound": 5.000001691576387,
+    "fresh_v6_layer0_max_abs_weight": 0.2346438318490982,
+    "fresh_v6_layer0_max_output_column_l2_norm": 0.691224529600875,
+    "fresh_v6_layer0_relative_residual": 2.5916263949708553e-15,
+    "prior_defective_saved_max_abs_weight": 76.86800384521484,
+    "prior_defective_saved_max_output_column_l2_norm": 1340.315055218784,
+    "prior_fp32_system_minimum_eigenvalue": -0.020981401056989247,
+    "prior_fp64_reference_bound": 5.000001691576387,
+    "prior_fp64_reference_max_abs_weight": 0.23464382566478076,
+    "prior_fp64_reference_max_output_column_l2_norm": 0.6912245264588867,
+    "prior_fp64_reference_relative_residual": 2.5916263949708553e-15
+  },
+  "layer_count": 80,
+  "layer_summary": {
+    "all_bound_satisfied": true,
+    "all_cholesky_info_zero": true,
+    "all_finite_weight": true,
+    "maximum_absolute_weight": 0.24156709015369415,
+    "maximum_output_column_l2_norm": 2.000032508034053,
+    "maximum_relative_residual": 4.254109942956749e-15,
+    "maximum_spd_ridge_bound": 5.000001691576387,
+    "minimum_relative_residual": 2.5916263949708553e-15,
+    "minimum_spd_ridge_bound": 4.999995644616823
+  },
+  "limitations": [
+    "Training was still running when artifacts were retrieved; train/DONE.json and checkpoint hashes are intentionally not validated here.",
+    "Capture semantic/content validation is outside this bounded numerical-record audit.",
+    "Private capture tensors were not retrieved or recomputed; this audit checks the reviewed per-layer records and their frozen provenance bindings."
+  ],
+  "ridge_fit_expected_sha256": "b1f87f2cac506614166173a7be79180fcd74c5567423b082e06c12f6e02c1a19",
+  "ridge_policy_matches_config": true,
+  "row_count_per_layer": 494272,
+  "schema_version": "independent-scale72-v6-ridge-fit-validation/v1",
+  "scope": "Training-stage ridge numerical records only; no answer quality, long-context generalization, latency, checkpoint selection, or final acceptance claim.",
+  "train_done_binding_deferred": true,
+  "train_done_present": false,
+  "validation_passed": true
+}

@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "<string>", line 27, in <module>
+  File "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/training-v1/code-v1/collect_training.py", line 1639, in remote_collect
+    validate_decoded_metadata(decoded, config, config_raw, staged_payloads)
+  File "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/training-v1/code-v1/collect_training.py", line 827, in validate_decoded_metadata
+    _flags(row, "lifecycle")
+  File "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/training-v1/code-v1/collect_training.py", line 321, in _flags
+    raise TrainingCollectionError(label + " flags changed")
+reviewed_direct_map_collector_remote.TrainingCollectionError: lifecycle flags changed

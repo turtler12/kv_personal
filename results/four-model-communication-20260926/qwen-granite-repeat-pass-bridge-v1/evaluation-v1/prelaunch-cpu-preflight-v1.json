@@ -1,0 +1,48 @@
+{
+  "driver": {
+    "cases_verified": 64,
+    "checkpoint_files_statted": 2,
+    "config_sha256": "b9b7f760f8ee662fc6ad9e6b89f4a285a2cd0809b781e5df0c653dbe5f54cc66",
+    "cpu_validation_passed": true,
+    "cuda_initialized": false,
+    "data_selection_performed": false,
+    "gpu_started": false,
+    "imported_helpers": [
+      "continuation_scoring",
+      "fit_probe",
+      "mesh_adapter",
+      "mesh_architectures",
+      "mesh_rendering",
+      "resource_guard",
+      "roster_runtime",
+      "selected_layer_training",
+      "transfer_controls",
+      "transfer_runtime"
+    ],
+    "native_files_statted": 64,
+    "native_reference_creation_performed": false,
+    "promotion_allowed": false,
+    "qualification_allowed": false,
+    "quality_certified": false,
+    "route_qualified": false,
+    "runtime_versions": {
+      "MarkupSafe": "2.0.1",
+      "jinja2": "3.1.6",
+      "tokenizers": "0.22.2",
+      "torch": "2.7.0",
+      "transformers": "4.57.3"
+    },
+    "schema": "qwen-granite-repeat-pass-bridge-evaluation-cpu-validation/v1",
+    "source_capture_performed": false,
+    "source_files_statted": 64,
+    "tensor_values_loaded": 0,
+    "torch_imported": true,
+    "training_performed": false,
+    "winner_selected": false
+  },
+  "installed": {
+    "files": 38,
+    "manifest_sha256": "46ad3d2faa6faf2dd92b5d3f3e51599eac5950049b39278a125bb8566d698062",
+    "verified": true
+  }
+}

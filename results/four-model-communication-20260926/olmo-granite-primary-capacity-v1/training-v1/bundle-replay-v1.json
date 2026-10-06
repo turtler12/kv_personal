@@ -1,0 +1,32 @@
+{
+  "archive": {
+    "bytes": 55087,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/training-v1/code-config-data-v1.tar.gz",
+    "sha256": "1cc2c941a2f8915a690a19c4c89e0cc920418d8dac68fd49fc5f73aefd943ae0"
+  },
+  "code_review": {
+    "bytes": 5331,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/training-v1/code-review-v1.json",
+    "sha256": "1f0691fd9a3d1577b2433ed8b96d352eef5e230ca971bd5b055d9e7ed47d26cd"
+  },
+  "config": {
+    "bytes": 11025,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/training-v1/protocol-h100-v1.json",
+    "sha256": "130c639c45a235cfbeaa8875a9ebccdbefc1f1454888f60f09adc9117dc27f82"
+  },
+  "files": 11,
+  "gpu_started": false,
+  "historical_tensor_files_opened": 0,
+  "manifest": {
+    "bytes": 3317,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/training-v1/upload-manifest-v1.json",
+    "sha256": "b16a1408d5c977200ec92341833e96fee8bfb3a1de7d22cefd75d89d0d2d9452"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "olmo-granite-primary-capacity-paired-training-bundle-replay/v1",
+  "verdict": "PASS_EXACT_METADATA_BUNDLE_REPLAY",
+  "winner_selected": false
+}

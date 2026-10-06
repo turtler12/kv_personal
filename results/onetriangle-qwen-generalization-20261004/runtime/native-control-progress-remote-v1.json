@@ -1,0 +1,21 @@
+{
+  "schema": "onetriangle.concurrent-progress.v1",
+  "captured_at": "2026-10-05T05:18:26.696025+00:00",
+  "native": {
+    "client_pid": 2527819,
+    "completed_cases": 8,
+    "total_cases": 64,
+    "exit_file_present": false,
+    "active_sessions": 2
+  },
+  "no_context": {
+    "client_pid": 2528880,
+    "completed_cases": 4,
+    "total_cases": 64,
+    "exit_file_present": false,
+    "active_sessions": 1,
+    "source_telemetry_all_zero": true
+  },
+  "ui_health_http_status": 200,
+  "workers_ready": true
+}

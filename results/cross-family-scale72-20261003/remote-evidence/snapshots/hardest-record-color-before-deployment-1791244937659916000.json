@@ -1,0 +1,6 @@
+{
+  "time": 1791244937.2781062,
+  "gpus": "0, 81080, 0\n1, 81080, 0\n2, 81080, 0\n3, 81080, 0\n4, 63115, 0\n5, 47535, 0\n6, 47517, 0\n7, 16931, 0\n",
+  "compute": "2509666, GPU-ea009b3e-2d3e-9919-80ab-32f9d9c9643f, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n2509666, GPU-1eb2f5ea-1cb6-f9c0-dd7e-623b52618563, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n2509666, GPU-780a85bb-fa82-8b95-d13c-f974ec48477b, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n2518292, GPU-1376d956-093f-18f2-7bed-cdb5f616ad61, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n",
+  "existing_successor_attempts": []
+}

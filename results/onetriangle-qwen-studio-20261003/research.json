@@ -1,0 +1,529 @@
+{
+  "cards": [
+    {
+      "detail": "15.6% at step 64 \u00b7 8 documents",
+      "id": "development-v2",
+      "sample_type": "development",
+      "title": "V2 best development exact + EOS",
+      "value": "5/32"
+    },
+    {
+      "detail": "96.9% at step 320 \u00b7 16 documents",
+      "id": "development-v3",
+      "sample_type": "development",
+      "title": "V3 best development exact + EOS",
+      "value": "62/64"
+    },
+    {
+      "detail": "100.0% at step 512 \u00b7 16 documents",
+      "id": "development-v4",
+      "sample_type": "development",
+      "title": "V4 best development exact + EOS",
+      "value": "64/64"
+    },
+    {
+      "detail": "Original short-v2 prompts; native comparison is format-confounded",
+      "id": "precision-bf16",
+      "sample_type": "development",
+      "title": "BF16 serving-map development exact + EOS",
+      "value": "2/16"
+    },
+    {
+      "detail": "0 target prefix layers \u00b7 median full TTFT 155.3 ms",
+      "id": "hybrid-best",
+      "sample_type": "development",
+      "title": "Best hybrid development quality",
+      "value": "16/16"
+    }
+  ],
+  "experiments": {
+    "development": [
+      {
+        "best": {
+          "accuracy": 0.15625,
+          "correct": 5,
+          "documents": 8,
+          "eos_count": 11,
+          "eos_rate": 0.34375,
+          "mapper_precision": "folded_bfloat16_chunk8",
+          "nll": 1.666788455525877,
+          "questions": 32,
+          "step": 64
+        },
+        "dataset": "original short synthetic operational corpus v2",
+        "id": "development-v2",
+        "native_ceiling": null,
+        "points": [
+          {
+            "accuracy": 0.03125,
+            "correct": 1,
+            "documents": 8,
+            "eos_count": 28,
+            "eos_rate": 0.875,
+            "mapper_precision": "folded_bfloat16_chunk8",
+            "nll": 2.325497864734514,
+            "questions": 32,
+            "step": 0
+          },
+          {
+            "accuracy": 0.125,
+            "correct": 4,
+            "documents": 8,
+            "eos_count": 10,
+            "eos_rate": 0.3125,
+            "mapper_precision": "folded_bfloat16_chunk8",
+            "nll": 1.7984512238634434,
+            "questions": 32,
+            "step": 32
+          },
+          {
+            "accuracy": 0.15625,
+            "correct": 5,
+            "documents": 8,
+            "eos_count": 11,
+            "eos_rate": 0.34375,
+            "mapper_precision": "folded_bfloat16_chunk8",
+            "nll": 1.666788455525877,
+            "questions": 32,
+            "step": 64
+          },
+          {
+            "accuracy": 0.15625,
+            "correct": 5,
+            "documents": 8,
+            "eos_count": 11,
+            "eos_rate": 0.34375,
+            "mapper_precision": "folded_bfloat16_chunk8",
+            "nll": 1.7635312287703804,
+            "questions": 32,
+            "step": 96
+          },
+          {
+            "accuracy": 0.15625,
+            "correct": 5,
+            "documents": 8,
+            "eos_count": 11,
+            "eos_rate": 0.34375,
+            "mapper_precision": "folded_bfloat16_chunk8",
+            "nll": 1.770407454298419,
+            "questions": 32,
+            "step": 128
+          },
+          {
+            "accuracy": 0.15625,
+            "correct": 5,
+            "documents": 8,
+            "eos_count": 11,
+            "eos_rate": 0.34375,
+            "mapper_precision": "folded_bfloat16_chunk8",
+            "nll": 1.7880061605702275,
+            "questions": 32,
+            "step": 160
+          },
+          {
+            "accuracy": 0.15625,
+            "correct": 5,
+            "documents": 8,
+            "eos_count": 9,
+            "eos_rate": 0.28125,
+            "mapper_precision": "folded_bfloat16_chunk8",
+            "nll": 1.791591282418594,
+            "questions": 32,
+            "step": 192
+          },
+          {
+            "accuracy": 0.15625,
+            "correct": 5,
+            "documents": 8,
+            "eos_count": 9,
+            "eos_rate": 0.28125,
+            "mapper_precision": "folded_bfloat16_chunk8",
+            "nll": 1.8243339146549993,
+            "questions": 32,
+            "step": 224
+          },
+          {
+            "accuracy": 0.15625,
+            "correct": 5,
+            "documents": 8,
+            "eos_count": 11,
+            "eos_rate": 0.34375,
+            "mapper_precision": "folded_bfloat16_chunk8",
+            "nll": 1.8044582261398376,
+            "questions": 32,
+            "step": 256
+          }
+        ],
+        "sample_type": "development",
+        "source": "training-v2/dev-evaluations.json",
+        "version": "v2",
+        "warm_start": null
+      },
+      {
+        "best": {
+          "accuracy": 0.96875,
+          "correct": 62,
+          "documents": 16,
+          "eos_count": 64,
+          "eos_rate": 1.0,
+          "mapper_precision": "folded_bfloat16_chunk8",
+          "nll": 0.026241313893435977,
+          "questions": 64,
+          "step": 320
+        },
+        "dataset": "broader shared-distribution operational corpus v3",
+        "id": "development-v3",
+        "native_ceiling": {
+          "accuracy": 0.9375,
+          "correct": 60,
+          "documents": 16,
+          "nll": 0.02985438257755458,
+          "questions": 64,
+          "sample_type": "development",
+          "source": "training-v3/native-dev.json"
+        },
+        "native_smoke": {
+          "accuracy": 1.0,
+          "correct": 8,
+          "documents": 2,
+          "questions": 8,
+          "sample_type": "development smoke",
+          "source": "native-v3-api-smoke.json"
+        },
+        "points": [
+          {
+            "accuracy": 0.53125,
+            "correct": 34,
+            "documents": 16,
+            "eos_count": 63,
+            "eos_rate": 0.984375,
+            "mapper_precision": "folded_bfloat16_chunk8",
+            "nll": 0.5880970879802554,
+            "questions": 64,
+            "step": 0
+          },
+          {
+            "accuracy": 0.890625,
+            "correct": 57,
+            "documents": 16,
+            "eos_count": 64,
+            "eos_rate": 1.0,
+            "mapper_precision": "folded_bfloat16_chunk8",
+            "nll": 0.10689160392956999,
+            "questions": 64,
+            "step": 64
+          },
+          {
+            "accuracy": 0.96875,
+            "correct": 62,
+            "documents": 16,
+            "eos_count": 64,
+            "eos_rate": 1.0,
+            "mapper_precision": "folded_bfloat16_chunk8",
+            "nll": 0.03224000787384456,
+            "questions": 64,
+            "step": 128
+          },
+          {
+            "accuracy": 0.9375,
+            "correct": 60,
+            "documents": 16,
+            "eos_count": 64,
+            "eos_rate": 1.0,
+            "mapper_precision": "folded_bfloat16_chunk8",
+            "nll": 0.04757222162163633,
+            "questions": 64,
+            "step": 192
+          },
+          {
+            "accuracy": 0.9375,
+            "correct": 60,
+            "documents": 16,
+            "eos_count": 64,
+            "eos_rate": 1.0,
+            "mapper_precision": "folded_bfloat16_chunk8",
+            "nll": 0.03732601336870841,
+            "questions": 64,
+            "step": 256
+          },
+          {
+            "accuracy": 0.96875,
+            "correct": 62,
+            "documents": 16,
+            "eos_count": 64,
+            "eos_rate": 1.0,
+            "mapper_precision": "folded_bfloat16_chunk8",
+            "nll": 0.026241313893435977,
+            "questions": 64,
+            "step": 320
+          },
+          {
+            "accuracy": 0.953125,
+            "correct": 61,
+            "documents": 16,
+            "eos_count": 64,
+            "eos_rate": 1.0,
+            "mapper_precision": "folded_bfloat16_chunk8",
+            "nll": 0.04755542885079452,
+            "questions": 64,
+            "step": 384
+          },
+          {
+            "accuracy": 0.953125,
+            "correct": 61,
+            "documents": 16,
+            "eos_count": 64,
+            "eos_rate": 1.0,
+            "mapper_precision": "folded_bfloat16_chunk8",
+            "nll": 0.04546147567682027,
+            "questions": 64,
+            "step": 448
+          },
+          {
+            "accuracy": 0.96875,
+            "correct": 62,
+            "documents": 16,
+            "eos_count": 64,
+            "eos_rate": 1.0,
+            "mapper_precision": "folded_bfloat16_chunk8",
+            "nll": 0.03744142196016518,
+            "questions": 64,
+            "step": 512
+          }
+        ],
+        "sample_type": "development",
+        "source": "training-v3/dev-evaluations.json",
+        "version": "v3",
+        "warm_start": null
+      },
+      {
+        "best": {
+          "accuracy": 1.0,
+          "correct": 64,
+          "documents": 16,
+          "eos_count": 64,
+          "eos_rate": 1.0,
+          "mapper_precision": "folded_bfloat16_chunk8",
+          "nll": 0.002620698867662131,
+          "questions": 64,
+          "step": 512
+        },
+        "dataset": "independent-revision operational corpus v4",
+        "id": "development-v4",
+        "native_ceiling": {
+          "accuracy": 0.9375,
+          "correct": 60,
+          "documents": 16,
+          "nll": 0.03907321793441652,
+          "questions": 64,
+          "sample_type": "development",
+          "source": "training-v4/native-dev.json"
+        },
+        "points": [
+          {
+            "accuracy": 0.984375,
+            "correct": 63,
+            "documents": 16,
+            "eos_count": 64,
+            "eos_rate": 1.0,
+            "mapper_precision": "folded_bfloat16_chunk8",
+            "nll": 0.016506421713667147,
+            "questions": 64,
+            "step": 320
+          },
+          {
+            "accuracy": 0.984375,
+            "correct": 63,
+            "documents": 16,
+            "eos_count": 64,
+            "eos_rate": 1.0,
+            "mapper_precision": "folded_bfloat16_chunk8",
+            "nll": 0.009709470733370786,
+            "questions": 64,
+            "step": 384
+          },
+          {
+            "accuracy": 1.0,
+            "correct": 64,
+            "documents": 16,
+            "eos_count": 64,
+            "eos_rate": 1.0,
+            "mapper_precision": "folded_bfloat16_chunk8",
+            "nll": 0.003919480911918965,
+            "questions": 64,
+            "step": 448
+          },
+          {
+            "accuracy": 1.0,
+            "correct": 64,
+            "documents": 16,
+            "eos_count": 64,
+            "eos_rate": 1.0,
+            "mapper_precision": "folded_bfloat16_chunk8",
+            "nll": 0.002620698867662131,
+            "questions": 64,
+            "step": 512
+          },
+          {
+            "accuracy": 0.984375,
+            "correct": 63,
+            "documents": 16,
+            "eos_count": 64,
+            "eos_rate": 1.0,
+            "mapper_precision": "folded_bfloat16_chunk8",
+            "nll": 0.008054244074026353,
+            "questions": 64,
+            "step": 576
+          }
+        ],
+        "sample_type": "development",
+        "source": "training-v4/dev-evaluations.json",
+        "version": "v4",
+        "warm_start": {
+          "annotation": "Warm-started from the development-selected v3 step-320 mapper",
+          "checkpoint_step": 320,
+          "from_version": "v3"
+        }
+      }
+    ],
+    "hybrid": {
+      "annotation": "N>0 arms perform measured target-prefix work in N decoder layers. The chart has no error bars because this diagnostic has inadequate repeats.",
+      "arms": [
+        {
+          "accuracy": 1.0,
+          "arm": "hybrid_native_prefix_0",
+          "correct": 16,
+          "median_full_first_token_ms": 155.3225191310048,
+          "median_target_prefix_ms": 0.06442982703447342,
+          "questions": 16,
+          "target_prefix_layers": 0
+        },
+        {
+          "accuracy": 1.0,
+          "arm": "hybrid_native_prefix_1",
+          "correct": 16,
+          "median_full_first_token_ms": 164.52927235513926,
+          "median_target_prefix_ms": 11.397442780435085,
+          "questions": 16,
+          "target_prefix_layers": 1
+        },
+        {
+          "accuracy": 1.0,
+          "arm": "hybrid_native_prefix_4",
+          "correct": 16,
+          "median_full_first_token_ms": 168.25741901993752,
+          "median_target_prefix_ms": 12.719076126813889,
+          "questions": 16,
+          "target_prefix_layers": 4
+        },
+        {
+          "accuracy": 1.0,
+          "arm": "hybrid_native_prefix_8",
+          "correct": 16,
+          "median_full_first_token_ms": 183.37293807417154,
+          "median_target_prefix_ms": 24.646630510687828,
+          "questions": 16,
+          "target_prefix_layers": 8
+        },
+        {
+          "accuracy": 1.0,
+          "arm": "hybrid_native_prefix_16",
+          "correct": 16,
+          "median_full_first_token_ms": 212.36748807132244,
+          "median_target_prefix_ms": 49.332248978316784,
+          "questions": 16,
+          "target_prefix_layers": 16
+        },
+        {
+          "accuracy": 1.0,
+          "arm": "native_64",
+          "correct": 16,
+          "median_full_first_token_ms": 284.92466919124126,
+          "median_target_prefix_ms": 230.94415571540594,
+          "questions": 16,
+          "target_prefix_layers": 64
+        }
+      ],
+      "dataset": "broader shared-distribution operational corpus v3",
+      "documents": 4,
+      "id": "hybrid-v3",
+      "sample_type": "development",
+      "source": "hybrid-v3.json"
+    },
+    "native_v3_smoke": {
+      "accuracy": 1.0,
+      "correct": 8,
+      "documents": 2,
+      "questions": 8,
+      "sample_type": "development smoke",
+      "source": "native-v3-api-smoke.json"
+    },
+    "precision": {
+      "annotation": "The 16-question native exact score is format-confounded: the original short-v2 prompts often elicited correct facts inside sentences or Markdown. FP32 and BF16 mapped accuracy equality therefore does not establish quality parity.",
+      "arms": [
+        {
+          "accuracy": 0.375,
+          "arm": "native",
+          "correct": 6,
+          "eos_rate": 1.0,
+          "label": "Native 32B",
+          "questions": 16
+        },
+        {
+          "accuracy": 0.125,
+          "arm": "mapped_fp32",
+          "correct": 2,
+          "eos_rate": 0.4375,
+          "label": "Mapped FP32",
+          "questions": 16
+        },
+        {
+          "accuracy": 0.125,
+          "arm": "mapped_bf16",
+          "correct": 2,
+          "eos_rate": 0.4375,
+          "label": "Mapped BF16",
+          "questions": 16
+        }
+      ],
+      "dataset": "original short v2 corpus",
+      "documents": 4,
+      "id": "precision-v2",
+      "mean_fp32_bf16_content_relative_l2": 0.003245338681153953,
+      "sample_type": "development",
+      "source": "diagnostic-v2.json"
+    }
+  },
+  "figures": [
+    {
+      "id": "development",
+      "png": "development.png",
+      "svg": "development.svg",
+      "title": "Development exact + EOS learning curves"
+    },
+    {
+      "id": "precision",
+      "png": "precision.png",
+      "svg": "precision.svg",
+      "title": "Serving precision diagnostic"
+    },
+    {
+      "id": "hybrid",
+      "png": "hybrid.png",
+      "svg": "hybrid.svg",
+      "title": "Hybrid quality and full first-token latency"
+    }
+  ],
+  "heldout": false,
+  "missing_optional_inputs": [],
+  "notes": [
+    "All results on this page are development evidence, not held-out benchmark claims.",
+    "V2, V3, and V4 use distinct development datasets; their curves are shown side by side and are not like-for-like or paired comparisons.",
+    "V4 warm-starts the development-selected V3 step-320 mapper; its recorded steps are global continuation steps rather than a fresh initialization.",
+    "Quality is whitespace-normalized exact response plus EOS. NLL is retained in JSON but is not the headline selection metric.",
+    "Speed points are shown only with their measured quality; hybrid N>0 includes explicit target-prefix computation.",
+    "No error bars are shown for diagnostics with inadequate independent repeats."
+  ],
+  "sample_type": "development",
+  "schema": "onetriangle.research-summary.v1"
+}

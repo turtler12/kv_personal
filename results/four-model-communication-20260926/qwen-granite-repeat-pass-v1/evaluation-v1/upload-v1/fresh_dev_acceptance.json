@@ -1,0 +1,19 @@
+{
+  "approved": true,
+  "candidate": {
+    "bytes": 1450356,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-repeat-pass-v1/data-v1/fresh-dev-cases-v1.json",
+    "sha256": "5e979b0bf273822d916051f1f696e9fe08e00e00bc8961e411f33d4bd492a52b"
+  },
+  "cases": 64,
+  "final_dev_frozen": true,
+  "ordered_case_ids_sha256": "27b99a70bbb03154cef24e8a9d70d5bd0fdc3aad5eb5be063ec4639f6b765705",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reviewer": "local_probe_review",
+  "route_qualified": false,
+  "schema": "qwen-granite-repeat-pass-fresh-dev-independent-acceptance/v1",
+  "verdict": "ACCEPT_FROZEN_FRESH_DEV_COHORT",
+  "winner_selected": false
+}

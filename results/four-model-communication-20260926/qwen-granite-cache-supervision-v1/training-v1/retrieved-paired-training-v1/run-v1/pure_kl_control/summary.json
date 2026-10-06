@@ -1,0 +1,17 @@
+{
+  "arm": "pure_kl_control",
+  "cumulative_updates": 3456,
+  "fresh_optimizer": true,
+  "objective": "pure_kl_control",
+  "optimizer_state_resumed": false,
+  "prior_updates": 2496,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schedule_sha256": "c9c899cd0872f565dcf19badf05bf237f10f325ad7550ddb5584741501c77a32",
+  "schema": "qwen-granite-cache-supervision-paired-training-arm-summary/v1",
+  "training_seconds": 906.2923738602549,
+  "updates": 960,
+  "winner_selected": false
+}

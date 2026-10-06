@@ -1,0 +1,12 @@
+{
+  "config_sha256": "939b6321099eca1e7d80f3b462934c1bbd44e928eeb545fda5600b8492685b39",
+  "monitor_pid": 559805,
+  "output": "/home/ubuntu/model-mesh-20260926/olmo-granite-primary-capacity-v1/feasibility-source-contract-v2/attempt-v1/run-v1",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "olmo-granite-primary-capacity-feasibility-dispatch/v1",
+  "unix": 1791198489.8198402,
+  "winner_selected": false
+}

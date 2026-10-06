@@ -1,0 +1,12 @@
+{
+  "pid": 2285398,
+  "time": 1791016900.0029378,
+  "argv": [
+    "/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python",
+    "-u",
+    "/home/ubuntu/cross-family-scale72-20261003/src-v3/prepare_training_v2.py"
+  ],
+  "cpu_only": true,
+  "source_version": "src-v3",
+  "campaign": "campaign-v4"
+}

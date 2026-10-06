@@ -1,0 +1,42 @@
+{
+  "approved": true,
+  "atomic_publication_identity_verified": true,
+  "current_dependency_bracketing_verified": true,
+  "files": {
+    "audit-config-v1.json": {
+      "bytes": 2555,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/audit-v1/audit-config-v1.json",
+      "sha256": "b0c52488fc4d097a43205e79c7adaa2c7049d9e24ab5e7992182e532f90494cf"
+    },
+    "prepare_availability.py": {
+      "bytes": 19503,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/audit-v1/prepare_availability.py",
+      "sha256": "48468514afa735465f6b41b89447cc10571ac53a73bd9dad1d1da1565131d2b4"
+    },
+    "test_prepare_availability.py": {
+      "bytes": 8289,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/audit-v1/test_prepare_availability.py",
+      "sha256": "90d4c4693ad7a10a9dac3511260ae5272eca9b45ebdd247d26475bc94582a56e"
+    }
+  },
+  "promotion_allowed": false,
+  "prospective_contract_exposure_parse_empty": true,
+  "pyright_errors": 0,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "recorded_utc": "2026-10-05T19:25:55.918382+00:00",
+  "reviewer": "/root/local_probe_review",
+  "route_qualified": false,
+  "ruff_check_passed": true,
+  "runtime_dependency_files": 35,
+  "schema": "qwen-granite-cache-supervision-availability-code-review/v1",
+  "scope": "One conservative metadata-only refilter of accepted 3632-row pool against the complete current exposure closure. No actual selection or GPU work.",
+  "selection_contract_review": {
+    "bytes": 2506,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/selection-contract-independent-review-v1.json",
+    "sha256": "01c88b96fef8cc4f2e11c1b3fc345d720fbb12909139db38bccbf0b64f7ad172"
+  },
+  "tests_passed": 9,
+  "verdict": "APPROVE_ONE_CPU_AVAILABILITY_AUDIT",
+  "winner_selected": false
+}

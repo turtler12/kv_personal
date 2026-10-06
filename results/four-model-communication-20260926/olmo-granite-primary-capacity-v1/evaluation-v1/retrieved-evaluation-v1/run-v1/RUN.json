@@ -1,0 +1,7 @@
+{
+  "config_sha256": "7d9c15d0cc2adc34001e73eee1c0b124564c6dc852769e30578e217e23dd779d",
+  "pid": 582177,
+  "schema": "olmo-granite-primary-capacity-evaluation-run/v1",
+  "started_unix": 1791227239.4572694,
+  "worker_id": "h100"
+}

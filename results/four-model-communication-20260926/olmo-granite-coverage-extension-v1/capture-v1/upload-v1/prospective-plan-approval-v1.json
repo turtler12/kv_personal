@@ -1,0 +1,20 @@
+{
+  "approved": true,
+  "data_sha256": "349df740d1fea4ca2a0bfb42afc34ccc9801e7e306efe051664fe8c62347d5fb",
+  "evaluation_approved": false,
+  "future_phase_requirements": [
+    "Before training, independently verify that the operative source-tensor manifest contains exactly the 2048 frozen TRAIN cache paths and cannot load any of the 64 DEV cache values, then review and bind the optimizer-reset implementation and payload.",
+    "Before evaluation, independently accept endpoint-04096, review and bind the exact 64-case DEV evaluation package and comparator wrapper, and verify that both endpoints use the same frozen native references, case order, donors, controls, and predeclared gates."
+  ],
+  "plan_sha256": "a13af3172333e1a469842fc01dcb515f12bb01c21a9e26586fd9f67ee8a8ccbf",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "readiness_sha256": "797100d4b016145d1bb2bef6c9c68b4421d5c88645aee41e81c11968dab95464",
+  "route_qualified": false,
+  "schema": "olmo-granite-coverage-extension-capture-plan-approval/v1",
+  "scope": "source_capture_only",
+  "training_approved": false,
+  "verdict": "APPROVE_FROZEN_SOURCE_CAPTURE",
+  "winner_selected": false
+}

@@ -1,0 +1,76 @@
+{
+  "approved": true,
+  "files": {
+    "build_capture_bundle.py": {
+      "bytes": 16786,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/capture-v1/build_capture_bundle.py",
+      "sha256": "325ba9bcfbf2c99687b73df30b984c18a8f8836b886d31d0014f01f6dd2d0fca"
+    },
+    "capture_phase.py": {
+      "bytes": 45563,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/capture-v1/capture_phase.py",
+      "sha256": "315b614d7c80b70a27d184a0902e24358b5b20b27c21a1c3e66cf87bd434367e"
+    },
+    "collect_capture.py": {
+      "bytes": 66607,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/capture-v1/collect_capture.py",
+      "sha256": "7dd42778ae1a5a0e8eddd577bc7b0fb68305b36917a436bf8fd2b25f6aff161e"
+    },
+    "launch_capture.py": {
+      "bytes": 14325,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/capture-v1/launch_capture.py",
+      "sha256": "ea99891877ab4fca0721fc9da6d779adaff82cc51413882a54be44fc65e6537f"
+    },
+    "operate_capture.py": {
+      "bytes": 6852,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/capture-v1/operate_capture.py",
+      "sha256": "d7acff97d807548a93c551769b740ce32fbea1372f21331ec969c2773fc36583"
+    },
+    "test_build_capture_bundle.py": {
+      "bytes": 6435,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/capture-v1/test_build_capture_bundle.py",
+      "sha256": "dd8cb767e8320c17c7e794f00a5c3ed4417d5b729058e7377977243f35941a82"
+    },
+    "test_capture_phase.py": {
+      "bytes": 17355,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/capture-v1/test_capture_phase.py",
+      "sha256": "a91a8164b3ee49efedd919c768a047d8b47e0861f2ee3a4a42945a287f34c70a"
+    },
+    "test_collect_capture.py": {
+      "bytes": 46857,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/capture-v1/test_collect_capture.py",
+      "sha256": "b1f83ce5c546b3878d671dbca9617d29ebb201ccef0389a2a2023770de9f8475"
+    },
+    "test_launch_capture.py": {
+      "bytes": 5722,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/capture-v1/test_launch_capture.py",
+      "sha256": "038cb936a41385233708920bb6f933dbef5fd98c62fcb4a9e9a45113ae8dba30"
+    },
+    "test_operate_capture.py": {
+      "bytes": 4651,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/capture-v1/test_operate_capture.py",
+      "sha256": "80f3c85eddd92c490676024fb818df1c8380c063c6aefc824d95fdbc89e2f118"
+    }
+  },
+  "independent_reviewers": {
+    "final_collector_and_tests": "/root/local_probe_review",
+    "producer_and_tests": "/root/rank4_comparator",
+    "six_infrastructure_files": "/root/cache_eval_infra"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "recorded_utc": "2026-10-05T10:22:51.453417+00:00",
+  "route_qualified": false,
+  "schema": "qwen-granite-latent-capacity-source-capture-code-review/v1",
+  "scope": "New64 source-prefix captures only; no recipient forward/training/evaluation. Approved collector verifies exact64 tensor tree, metadata/lifecycle/resources/cleanup before one new-tensor hash pass; cached raw recovery performs no SSH or tensor hash. No historical tensor content access or transport.",
+  "verdict": "APPROVE_SOURCE_CAPTURE_IMPLEMENTATION",
+  "verification": {
+    "final_collector_tests_independent": 20,
+    "full_cpu_tests_author": 57,
+    "producer_tests_independent": 22,
+    "pyright_errors": 0,
+    "ruff": "PASS"
+  },
+  "winner_selected": false
+}

@@ -1,0 +1,43 @@
+{
+  "approved": true,
+  "files": {
+    "bounded_launcher.py": {
+      "bytes": 16652,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/training-v1/bounded_launcher.py",
+      "sha256": "ea473a57b006f0a4ebd691d39da1d7925e42dde1852c2049cc403fdef73a262e"
+    },
+    "collect_training.py": {
+      "bytes": 69310,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/training-v1/collect_training.py",
+      "sha256": "68c2dd9b6a3933c94566c93ba8c0541701a06992aaa570b5c7c04a6c73980d3a"
+    },
+    "direct_map_initialization.py": {
+      "bytes": 9382,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/training-v1/direct_map_initialization.py",
+      "sha256": "895a78ff7edee430a6bb16da7736049efec536e5c9d17a6fb5b657532a1295a6"
+    },
+    "dispatch_training.py": {
+      "bytes": 26121,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/training-v1/dispatch_training.py",
+      "sha256": "914967b697d350b6113f2a9fc27ea51429290206c574027f703aa7fa5fe807e5"
+    },
+    "train_one_arm.py": {
+      "bytes": 18728,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/training-v1/train_one_arm.py",
+      "sha256": "b4e47db31395e146b48d06b4642408a08a035d2cdcd32f5e2e7f3204e79ff223"
+    },
+    "training_phase.py": {
+      "bytes": 32262,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/training-v1/training_phase.py",
+      "sha256": "a3a6e31fb6d78006a5fb60462cf4be5364cc32c74d7ce2deee921215122ab171"
+    }
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reviewed_by": "/root/local_probe_review",
+  "route_qualified": false,
+  "schema": "qwen-granite-direct-map-quality-training-code-review/v1",
+  "verdict": "APPROVE_FIXED_ONE_ARM_DIRECT_MAP_TRAINING_CODE",
+  "winner_selected": false
+}

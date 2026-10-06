@@ -1,0 +1,21 @@
+{
+  "amendment": {
+    "bytes": 10691,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/adapter-v1/SERIALIZATION-BOUND-AMENDMENT.md",
+    "sha256": "93f4baac85f28af06ed57f75ebf5e0c0855a52fa0041d3aac89319846fb810ea"
+  },
+  "approved": true,
+  "baseline_endpoint_maximum": 311836992,
+  "pair_endpoint_maximum": 686588544,
+  "pair_plus_reserve_minimum_free": 32898843264,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reviewer": "/root/local_probe_review",
+  "route_qualified": false,
+  "schema": "qwen-granite-latent-capacity-serialization-bound-independent-review/v1",
+  "scope": "Source/metadata-only conditional proof. Later writer must enforce exact primitive graph, state tensor/storage inventory, serializer source/config identities, exclusive write/fsync and arm-specific post-write bound before publication. No endpoint or training authorization.",
+  "treatment_endpoint_maximum": 374751552,
+  "verdict": "APPROVE_PROSPECTIVE_SERIALIZATION_BOUND",
+  "winner_selected": false
+}

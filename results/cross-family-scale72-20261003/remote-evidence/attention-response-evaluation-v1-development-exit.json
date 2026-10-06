@@ -1,0 +1,8 @@
+{
+  "done_sha256": "ba13af238bbe26ede2a5be03702b4def4d1bb96f90728852b48417d24b603075",
+  "exit_code": 2,
+  "finished": 1791231472.0660768,
+  "stage": "development",
+  "started": 1791228364.7359326,
+  "worker_pid": 2606922
+}

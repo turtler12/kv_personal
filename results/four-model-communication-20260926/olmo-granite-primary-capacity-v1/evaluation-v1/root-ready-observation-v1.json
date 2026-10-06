@@ -1,0 +1,19 @@
+{
+  "capacity": {
+    "bytes": 645,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/evaluation-v1/root-capacity-observation-v1.json",
+    "sha256": "ab051019c5ce048eccba3fe059e7ef85c0000db84c6e5db2d486bf9ee78584fa"
+  },
+  "cpu": {
+    "bytes": 2616,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/evaluation-v1/root-validate-observation-v1.json",
+    "sha256": "feb78f361af072b69b3d1148b4579c41423476891f9f4455eb1f853356c39314"
+  },
+  "gpu_started": false,
+  "readiness": {
+    "bytes": 1029,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/evaluation-v1/independent-readiness-v1.json",
+    "sha256": "9e16c89876d11382e6fce48cbfc1b7ba81f4f4c5e00c1e266849e8ffcafff3cf"
+  },
+  "reviewer": "/root"
+}

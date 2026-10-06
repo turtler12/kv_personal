@@ -1,0 +1,17 @@
+{
+  "approved": true,
+  "archive_sha256": "b2f7a9f5a5bf070609ec7360a16e9cb49f5457b4464df27f29de35d51dc30842",
+  "collector_sha256": "9e2ae978948547a8f5fb9847a4beb0ea03fff995be792be2804024d66b7f75ab",
+  "comparator_sha256": "58cb3bea92a2da672457a6a16a766c954b5ee43debb83c92fa7c9bc444209fa0",
+  "config_sha256": "5274bbd3cd8da5297975d06124b0dadf362c9c62e3b257ab4bd25eb869301fb5",
+  "driver_sha256": "697d2071e9cc79ca44632197951e65b8275d0a1ca31d82e2900dcc47e24d1d9c",
+  "launcher_sha256": "5d4e609058ea16aae4dbc93e232eb77c110466c0e7d14b2eee0692b0df466fdb",
+  "manifest_sha256": "5e86b286e897b28af1f83a26f70ff2def45e5a5375cc442ba8bb6382ce0bad5c",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-1536-train-fit-independent-readiness/v1",
+  "verdict": "APPROVE_FIXED_TRAIN_FIT_RUN",
+  "winner_selected": false
+}

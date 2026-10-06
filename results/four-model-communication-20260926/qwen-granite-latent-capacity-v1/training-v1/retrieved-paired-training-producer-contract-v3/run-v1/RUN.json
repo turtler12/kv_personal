@@ -1,0 +1,11 @@
+{
+  "arm_order": [
+    "fixed_capacity_control",
+    "independent_rank64_treatment"
+  ],
+  "config_sha256": "0f4ff22e99a62654a324952686c8cb5ad1eaf4746e19b1d92aa04bdd2189ebf5",
+  "pid": 543696,
+  "schema": "qwen-granite-latent-capacity-paired-training-run/v1",
+  "started_unix": 1791199400.1514614,
+  "worker_id": "gh200"
+}

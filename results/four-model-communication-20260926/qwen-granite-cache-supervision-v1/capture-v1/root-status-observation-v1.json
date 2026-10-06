@@ -1,0 +1,65 @@
+{
+  "observed_utc": "2026-10-05T21:31:45.921159+00:00",
+  "payload": {
+    "FAILED.json": null,
+    "captures_frozen": false,
+    "dispatch.json": {
+      "config_sha256": "465f0471fe1ff91b04507dc44ceb2adf9bd55f42bdadc381b9064b77835ea1ac",
+      "monitor_pid": 556118,
+      "output": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/capture-v1/attempt-v1/run-v1",
+      "promotion_allowed": false,
+      "qualification_allowed": false,
+      "quality_certified": false,
+      "route_qualified": false,
+      "schema": "qwen-granite-cache-supervision-source-capture-dispatch/v1",
+      "unix": 1791235875.0957263,
+      "winner_selected": false
+    },
+    "error.json": null,
+    "exit.json": null,
+    "gpu_owners": [
+      "GPU-6921986c-762e-7cca-b03f-abc354e13109, 556119, 16602 MiB"
+    ],
+    "launch.json": {
+      "config_sha256": "465f0471fe1ff91b04507dc44ceb2adf9bd55f42bdadc381b9064b77835ea1ac",
+      "cublas_workspace_config": ":4096:8",
+      "monitor_pid": 556118,
+      "pid": 556119,
+      "promotion_allowed": false,
+      "qualification_allowed": false,
+      "quality_certified": false,
+      "route_qualified": false,
+      "started_unix": 1791235875.120165,
+      "timeout_seconds": 900.0,
+      "winner_selected": false
+    },
+    "monitor-launch.json": {
+      "arguments": [
+        "/home/ubuntu/model-mesh-20260926/runtime/bin/python",
+        "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/capture-v1/code-v1/launch_capture.py",
+        "--config",
+        "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/capture-v1/code-v1/protocol-gh200-v1.json",
+        "--config-sha256",
+        "465f0471fe1ff91b04507dc44ceb2adf9bd55f42bdadc381b9064b77835ea1ac",
+        "--monitor"
+      ],
+      "config_sha256": "465f0471fe1ff91b04507dc44ceb2adf9bd55f42bdadc381b9064b77835ea1ac",
+      "monitor_pid": 556118,
+      "output": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/capture-v1/attempt-v1/run-v1",
+      "promotion_allowed": false,
+      "qualification_allowed": false,
+      "quality_certified": false,
+      "route_qualified": false,
+      "schema": "qwen-granite-cache-supervision-source-capture-monitor-launch/v1",
+      "unix": 1791235875.0957263,
+      "winner_selected": false
+    },
+    "new_captures_complete": 24,
+    "result_exists": false,
+    "source-cleanup.json": null
+  },
+  "returncode": 0,
+  "stage": "status",
+  "stderr": "",
+  "stdout": "{\"FAILED.json\": null, \"captures_frozen\": false, \"dispatch.json\": {\"config_sha256\": \"465f0471fe1ff91b04507dc44ceb2adf9bd55f42bdadc381b9064b77835ea1ac\", \"monitor_pid\": 556118, \"output\": \"/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/capture-v1/attempt-v1/run-v1\", \"promotion_allowed\": false, \"qualification_allowed\": false, \"quality_certified\": false, \"route_qualified\": false, \"schema\": \"qwen-granite-cache-supervision-source-capture-dispatch/v1\", \"unix\": 1791235875.0957263, \"winner_selected\": false}, \"error.json\": null, \"exit.json\": null, \"gpu_owners\": [\"GPU-6921986c-762e-7cca-b03f-abc354e13109, 556119, 16602 MiB\"], \"launch.json\": {\"config_sha256\": \"465f0471fe1ff91b04507dc44ceb2adf9bd55f42bdadc381b9064b77835ea1ac\", \"cublas_workspace_config\": \":4096:8\", \"monitor_pid\": 556118, \"pid\": 556119, \"promotion_allowed\": false, \"qualification_allowed\": false, \"quality_certified\": false, \"route_qualified\": false, \"started_unix\": 1791235875.120165, \"timeout_seconds\": 900.0, \"winner_selected\": false}, \"monitor-launch.json\": {\"arguments\": [\"/home/ubuntu/model-mesh-20260926/runtime/bin/python\", \"/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/capture-v1/code-v1/launch_capture.py\", \"--config\", \"/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/capture-v1/code-v1/protocol-gh200-v1.json\", \"--config-sha256\", \"465f0471fe1ff91b04507dc44ceb2adf9bd55f42bdadc381b9064b77835ea1ac\", \"--monitor\"], \"config_sha256\": \"465f0471fe1ff91b04507dc44ceb2adf9bd55f42bdadc381b9064b77835ea1ac\", \"monitor_pid\": 556118, \"output\": \"/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/capture-v1/attempt-v1/run-v1\", \"promotion_allowed\": false, \"qualification_allowed\": false, \"quality_certified\": false, \"route_qualified\": false, \"schema\": \"qwen-granite-cache-supervision-source-capture-monitor-launch/v1\", \"unix\": 1791235875.0957263, \"winner_selected\": false}, \"new_captures_complete\": 24, \"result_exists\": false, \"source-cleanup.json\": null}\n"
+}

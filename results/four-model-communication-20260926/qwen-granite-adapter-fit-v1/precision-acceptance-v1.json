@@ -1,0 +1,120 @@
+{
+  "bindings": {
+    "collection_receipt": {
+      "bytes": 3830,
+      "path": "collection-h100-receipt-v1.json",
+      "sha256": "bbec0b22a924a70f6a1eb636377e7bb8a29215f043e021f647ef19b6aaef93be"
+    },
+    "completion_observations": {
+      "bytes": 2635,
+      "path": "completion-observations-v1.json",
+      "sha256": "15ea9702039e7d33cb8556b16502b6da00d4eba7d6fbfad3c2fe90f8a2a51137"
+    },
+    "done": {
+      "bytes": 358,
+      "path": "retrieved-v1/h100/run-v1/DONE.json",
+      "sha256": "f9cdf71d40c60ed3b79a7e86b72d44e49a070d6fe0d8b4a2328cc0ebe366e4d3"
+    },
+    "exit": {
+      "bytes": 266,
+      "path": "retrieved-v1/h100/exit.json",
+      "sha256": "428a4c6c986f0028c123348f0dbf2ef54f6faee217fcb1d9b4becf90b0197813"
+    },
+    "launch_readiness": {
+      "bytes": 5209,
+      "path": "readiness-v1.json",
+      "sha256": "54bf9f367734b48ecc803347d0f7e64a6f55f8a61509f8644e0a4b2df14e47db"
+    },
+    "plan": {
+      "bytes": 9866,
+      "path": "PLAN.md",
+      "sha256": "ccc38071a68efe2664a9c501e6bbf5b94a0054a1540fa9018352d728883ae08f"
+    },
+    "protocol": {
+      "bytes": 6339,
+      "path": "protocol-h100-v1.json",
+      "sha256": "f1e075a2484c12eb1dedefd43fcfba8b7ef49d418a4ff3cbaf8d49625b263ddf"
+    },
+    "repeat_1": {
+      "bytes": 10659437,
+      "path": "retrieved-v1/h100/run-v1/repeat-1.json",
+      "sha256": "a8bec158722c5918826150c162f2bc6498df2893563073ab1484377203dda28a"
+    },
+    "repeat_2": {
+      "bytes": 10659437,
+      "path": "retrieved-v1/h100/run-v1/repeat-2.json",
+      "sha256": "d854f1b3a92fd12a9dd1400dad6938fcf15211afec4ac154aaa8b717039f150c"
+    },
+    "result": {
+      "bytes": 4191,
+      "path": "retrieved-v1/h100/run-v1/result.json",
+      "sha256": "1fc78eb85f93833dfe729194b56a010ad149521a499c96d9d637d7c5912a3c65"
+    },
+    "retrieval_receipt": {
+      "bytes": 4404,
+      "path": "retrieved-v1/h100/retrieval-receipt.json",
+      "sha256": "3245b281b5894e2a080b2a4063fec52b627575288695ed9afe7a445aeac518ab"
+    }
+  },
+  "checks": {
+    "all_four_cleanup_receipts_strict_zero": true,
+    "all_four_owned_process_memory_traces_within_48_gib": true,
+    "all_publication_and_quality_flags_false": true,
+    "bf16_implicated_qk_coefficients_nonzero_and_roundtrip_exact": true,
+    "counterbalanced_four_domain_executions_complete": true,
+    "historical_normalized_manifest_matches_cb28": true,
+    "historical_six_qk_activation_and_key_zero_layers_exact_on_all_cases": true,
+    "installed_payload_11_files_exact": true,
+    "ordered_32_case_inventory_exact": true,
+    "owned_driver_and_monitor_pids_absent": true,
+    "paired_nll_bootstrap_replayed_exactly": true,
+    "persistent_lock_identity_free": true,
+    "protected_service_and_unrelated_pid_392162_preserved": true,
+    "repeat_model_manifest_logit_greedy_projection_activation_and_cache_identity_exact": true,
+    "runtime_controls_fp32_eager_deterministic_tf32_disabled": true,
+    "teacher_argmax_and_greedy_comparisons_replayed": true,
+    "transport_25_files_exact": true
+  },
+  "findings": [],
+  "limitations": [
+    "The 32 cases are previously exposed TRAIN diagnostic cases; this is not held-out native-quality or route-generalization evidence.",
+    "The comparison changes whole-model checkpoint load precision. It does not prove that the six Q/K underflowed layers alone caused or did not cause any downstream effect.",
+    "The confidence interval crosses zero and no token behavior changed, so the native load-precision effect is unresolved on this cohort.",
+    "This acceptance validates execution and evidence only and does not authorize model, adapter, route, or deployment selection."
+  ],
+  "promotion_allowed": false,
+  "protocol_sha256": "f1e075a2484c12eb1dedefd43fcfba8b7ef49d418a4ff3cbaf8d49625b263ddf",
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "resource_evidence": {
+    "peak_own_bytes_each_domain": 34225520640,
+    "process_ceiling_bytes": 51539607552,
+    "resource_admission_for_new_job": false,
+    "strict_zero_cleanup": true,
+    "unrelated_gpu_pids_observed_and_preserved": [
+      392162
+    ]
+  },
+  "result_sha256": "1fc78eb85f93833dfe729194b56a010ad149521a499c96d9d637d7c5912a3c65",
+  "route_qualified": false,
+  "schema": "granite-native-precision-diagnostic-independent-acceptance/v1",
+  "scientific_outcome": {
+    "bf16_minus_historical_mean_nll": -1.8812716007232666e-07,
+    "effect_resolved": false,
+    "greedy_disagreement_cases": 0,
+    "nll_classification": "PAIRED_NLL_SHIFT_NOT_RESOLVED_ON_FROZEN_TRAIN_DIAGNOSTIC",
+    "nll_delta_within_1e_4_cases": 32,
+    "paired_bootstrap_95_interval": [
+      -4.973262548446655e-07,
+      1.210719347000122e-07
+    ],
+    "teacher_argmax_disagreement_cases": 0,
+    "teacher_target_matches": {
+      "bf16_load_fp32_execution": 1266,
+      "historical_fp16_load_fp32_execution": 1266
+    },
+    "token_behavior_classification": "NO_NATIVE_TOKEN_BEHAVIOR_CHANGE_OBSERVED_ON_FROZEN_TRAIN_DIAGNOSTIC"
+  },
+  "verdict": "PASS_EXECUTION_VALID_NATIVE_PRECISION_DIAGNOSTIC",
+  "winner_selected": false
+}

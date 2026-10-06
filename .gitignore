@@ -13,3 +13,24 @@ __pycache__/
 build/
 dist/
 *.egg-info/
+
+# Local bulk experiment artifacts (paths and sizes inventoried in results/github-main-sync-20261006/)
+/results/**/*.pt
+/results/**/*.safetensors
+/results/**/.safetensors.*
+/results/**/.*.safetensors.*
+/results/**/*.zlib
+/results/**/*.bin
+/results/**/*.zip
+/results/**/*.tar
+/results/**/*.gz
+/data/public-four-model-dependencies-20261005/corpus/
+/results/onetriangle-qwen-generalization-20261004/data/musique/
+/results/onetriangle-qwen-generalization-20261004/data/longbench-v2/raw/
+/results/four-model-communication-20260926/olmo-granite-coverage-extension-v1/capture-v1/retrieved-capture-v1/run-v1/source/combined-manifest.json
+/results/four-model-communication-20260926/olmo-granite-coverage-extension-v1/training-v1/training-source-manifest-v1.json
+/results/four-model-communication-20260926/olmo-granite-coverage-extension-v1/training-v1/upload-v1/source-combined-manifest.json
+/results/four-model-communication-20260926/olmo-granite-coverage-extension-v1/training-v1/upload-v1/training-source-manifest-v1.json
+/results/four-model-communication-20260926/olmo-granite-route-v1/retrieved-capture-v1/run-v1/source/combined-manifest.json
+/results/four-model-communication-20260926/qwen-granite-layer-correspondence-v1/unaccepted-metadata-v1/raw.stdout
+/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/capture-v1/capture-collector-transport-v2-response.json

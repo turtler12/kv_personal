@@ -1,0 +1,15 @@
+{
+  "dataset_contents_transferred": false,
+  "final_exists": false,
+  "paired_cases_local_source": "existing campaign-v7/development/paired-cases.json, verified against remote V9 SHA256",
+  "paired_cases_sha256_only": "1f3d307234328bbae1c896b86d05c44cd1a1a0bc590e2d1a74e61a9c794c80e1",
+  "sha256": {
+    "campaign-v9-development-exit.json": "87be8839b63716d1a04837c1006f5fd0b2325279f6d64e15421e87a0a14d11aa",
+    "campaign-v9-supervisor.json": "116611cb4d6218cdd3930f69b2496168d573ea5e88d084f3371bb7d790779f93",
+    "campaign-v9/development/REJECTED.json": "9df97bc2a9c1a569a74f449c318d9ab4cacb1e16c378bd0d52f6d56c375f5f94",
+    "campaign-v9/development/paired-rows.jsonl": "a178e3af02d927269c2d80a6e99e0f8ff848a538ae43833941f6ab17b0f2b681",
+    "campaign-v9/development/paired-summary.json": "d95727f3c8bc12ca8f8000419942d69f66af4c1a488c6b49823a1f9409b5cbca"
+  },
+  "tensor_payloads_transferred": false,
+  "time": 1791070466.686143
+}

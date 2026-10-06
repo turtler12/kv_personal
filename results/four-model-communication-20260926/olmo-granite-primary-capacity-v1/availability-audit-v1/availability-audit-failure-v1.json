@@ -1,0 +1,10 @@
+{
+  "error_message": "[Errno 2] No such file or directory: '/private/tmp/native-roster-tokenizers/granite/added_tokens.json'",
+  "error_type": "FileNotFoundError",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "olmo-granite-primary-capacity-availability-audit-failure/v1",
+  "winner_selected": false
+}

@@ -1,0 +1,96 @@
+{
+  "artifact_sha256": {
+    "config": "5bf843cecfec6c13f3755f652e95b8b742d06d39d849ca7291a0a343f8bd9dd6",
+    "deployment_manifest_v4": "6063a8eab51beb6a4513edc797087cd2bded156e60defb47738262fb2d01c338",
+    "dev_data": "0c806a4250870c3581b17b45514d98fc4c0d87b704102d7759349e90063cdd91",
+    "iteration": "cf7e503037dad9bdefdf3b510678ea5fa14b8aaf3a3c9faeb35a4dea057e661a",
+    "selection": "cde65db86fc1e14e042663d5206c2f53bdcef2d19488d0facf693305f145d1dd",
+    "selection-step-00000.jsonl": "bd78c5d33466f5da760457aca809d732b40c4e2a759acefea241e8bf7e35bbfd",
+    "selection-step-00000.summary.json": "81c1c1d2d937619e5a36e8bf5bc697c444ecb08fdab2ad304c73b2a33652996a",
+    "selection-step-00128.jsonl": "31e357bb9a9e699e843b4122be59fbf9c231cea953e068ebdb76f4bdf4af54c2",
+    "selection-step-00128.summary.json": "2ae04fa84086f9639342384875731f2551325637685bdbe9dd6a748a9075635e",
+    "selection-step-00256.jsonl": "7d78c8fcc2abaefacfba4af481d96745f7b02f0fb0ef66646fc0f1bf59b226db",
+    "selection-step-00256.summary.json": "cf0425a90ca7bbe147d8656eea70432882c4701efea63fece2933c0ad5c6e521",
+    "selection-step-00384.jsonl": "07ddfddbaa1e9f4587b900cbe9a3921db9ee36bdb974ca12ac9bf1e57ac4f890",
+    "selection-step-00384.summary.json": "934571af23f3f7873083b18bc18adde287ca14ab09333a861682a74c54081f9d",
+    "selection-step-00512.jsonl": "0060a6686f32bd17a1c14516382ed9980fb596c5d01821efcb1e609bce09362a",
+    "selection-step-00512.summary.json": "f095ba1e88f7f217fa29c1c18888b9fc19de7cbe4323756accf55ba7f3e0d950",
+    "train_done": "c20f4af3c72d1f2c0d432408ee6339940a32c7927c74d5c71f177686991cfead"
+  },
+  "campaign": "campaign-v5",
+  "candidates": [
+    {
+      "accuracy": 0.640625,
+      "checkpoint_sha256": "419428cfd3e8c77a5be41163d0ae4bef57423bce5d26c5a492f86b947f2e40ab",
+      "correct": 328,
+      "count": 512,
+      "mean_gold_first_token_nll": 1.5711179839381937,
+      "step": 0
+    },
+    {
+      "accuracy": 0.9140625,
+      "checkpoint_sha256": "6b61139eb31d1b27778d940dfd06673bcd48b2e42cf074e277bc33d0c6352b72",
+      "correct": 468,
+      "count": 512,
+      "mean_gold_first_token_nll": 0.5522249888732965,
+      "step": 128
+    },
+    {
+      "accuracy": 0.90234375,
+      "checkpoint_sha256": "aeaa9cee72214dd5b860229431a7be60157189a04bce83837a53508365e95fe7",
+      "correct": 462,
+      "count": 512,
+      "mean_gold_first_token_nll": 0.5031647883263893,
+      "step": 256
+    },
+    {
+      "accuracy": 0.94921875,
+      "checkpoint_sha256": "1c5251b00aaaea14b31e348fa5929395d1d5d894a49e1d229716918cd932ecc6",
+      "correct": 486,
+      "count": 512,
+      "mean_gold_first_token_nll": 0.2570257935809006,
+      "step": 384
+    },
+    {
+      "accuracy": 0.94140625,
+      "checkpoint_sha256": "bcec52930ed36fd99a1a503b5dce37c2e1109ca6828bb36b7dc1b6c606743857",
+      "correct": 482,
+      "count": 512,
+      "mean_gold_first_token_nll": 0.34729696905736596,
+      "step": 512
+    }
+  ],
+  "checks": {
+    "all_candidate_raw_rows_complete_and_finite": true,
+    "candidate_summaries_recomputed": true,
+    "dev_train_identity_disjoint": true,
+    "expanded_dev_questions": 512,
+    "frozen_dev_cases": 64,
+    "raw_rows_per_candidate": 512,
+    "selected_against_train_done_checkpoint_manifest": true,
+    "selection_rule": "highest development exact-answer accuracy, then lower first-token NLL, then earliest step",
+    "selection_steps": [
+      0,
+      128,
+      256,
+      384,
+      512
+    ]
+  },
+  "limitations": [
+    "Long-context paired development remained active at validation time; this does not evaluate acceptance gates, control arms, dense/sparse quality, or speed.",
+    "This does not load or rehash checkpoint payloads; checkpoint hashes are bound to the completed train/DONE manifest only.",
+    "Checkpoint-selection scores are development selection evidence, not a final scientific quality claim."
+  ],
+  "schema_version": "independent-scale72-v5-selection-validation/v1",
+  "scope": "five completed short-context checkpoint-selection raw products, frozen development question/identity provenance, selection summaries and train-manifest binding only",
+  "selected": {
+    "accuracy": 0.94921875,
+    "checkpoint_sha256": "1c5251b00aaaea14b31e348fa5929395d1d5d894a49e1d229716918cd932ecc6",
+    "correct": 486,
+    "count": 512,
+    "mean_gold_first_token_nll": 0.2570257935809006,
+    "step": 384
+  },
+  "validation_passed": true
+}

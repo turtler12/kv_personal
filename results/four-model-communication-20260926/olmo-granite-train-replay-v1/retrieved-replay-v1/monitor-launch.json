@@ -1,0 +1,21 @@
+{
+  "arguments": [
+    "/home/ubuntu/model-mesh-20260926/runtime/bin/python",
+    "/home/ubuntu/model-mesh-20260926/olmo-granite-train-replay-v1/code-v1/launch_replay.py",
+    "--config",
+    "/home/ubuntu/model-mesh-20260926/olmo-granite-train-replay-v1/code-v1/protocol-h100-v1.json",
+    "--config-sha256",
+    "1376520122613a86ef6377f1f121db852235a4e136258e49342d1e68d36e1dc0",
+    "--monitor"
+  ],
+  "config_sha256": "1376520122613a86ef6377f1f121db852235a4e136258e49342d1e68d36e1dc0",
+  "monitor_pid": 458437,
+  "output": "/home/ubuntu/model-mesh-20260926/olmo-granite-train-replay-v1/attempt-v1/run-v1",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "olmo-granite-train-replay-monitor-launch/v1",
+  "unix": 1791002853.2519805,
+  "winner_selected": false
+}

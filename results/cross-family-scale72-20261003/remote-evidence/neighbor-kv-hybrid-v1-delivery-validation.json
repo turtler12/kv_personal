@@ -1,0 +1,12 @@
+{
+  "artifact_sha256": {
+    "DIAGNOSTIC-neighbor-kv-hybrid-v1-RESULTS.md": "afec88fab74a36cf63b33bd8956e834aaa18844dd4fe804f47d29f96c4aa04f8",
+    "dev-next-iteration-analysis-v11.md": "d75ae3bae6ae6f6fe7e7bdaa02dd55238649623f1f466c85cb38f8b3e6dc93e5",
+    "remote-evidence/neighbor-kv-hybrid-v1/independent-validation.json": "2700a4c730e037079c3405f6b99e354b7f12ff56d9f57b658fcfa63b95d2d185",
+    "validate_neighbor_kv_hybrids_v2.py": "126352e14966c22b0e927493d31f3a297858347178bedd20ecacf1ae201d0afe"
+  },
+  "diagnostic_only": true,
+  "final_data_used": false,
+  "protocol_valid": true,
+  "requests": 2048
+}

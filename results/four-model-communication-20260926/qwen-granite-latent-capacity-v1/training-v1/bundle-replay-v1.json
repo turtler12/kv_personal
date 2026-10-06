@@ -1,0 +1,32 @@
+{
+  "archive": {
+    "bytes": 15007753,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/training-v1/code-config-data-v1.tar.gz",
+    "sha256": "60be0e5055dd1741fef7dfdc17077d3575e8fa46ea7af7a14b4c207440aae0e6"
+  },
+  "code_review": {
+    "bytes": 4084,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/training-v1/training-code-review-v1.json",
+    "sha256": "160610df478a90c8b44733c7eb39d85c6b3e36a87e3032d3a0854be197471d8b"
+  },
+  "config": {
+    "bytes": 17065,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/training-v1/protocol-gh200-v1.json",
+    "sha256": "0f4ff22e99a62654a324952686c8cb5ad1eaf4746e19b1d92aa04bdd2189ebf5"
+  },
+  "files": 52,
+  "gpu_started": false,
+  "historical_tensor_files_opened": 0,
+  "manifest": {
+    "bytes": 14574,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/training-v1/upload-manifest-v1.json",
+    "sha256": "77f9915e2c6f49cc1541fcc1015c7eca40f3646a067692aa57162a7eb3a2f6be"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-latent-capacity-paired-training-bundle-replay/v1",
+  "verdict": "PASS_EXACT_METADATA_BUNDLE_REPLAY",
+  "winner_selected": false
+}

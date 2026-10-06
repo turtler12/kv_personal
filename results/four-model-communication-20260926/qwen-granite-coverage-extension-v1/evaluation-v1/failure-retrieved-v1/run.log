@@ -1,0 +1,21 @@
+2026-10-03 09:04:30.639505: E external/local_xla/xla/stream_executor/cuda/cuda_fft.cc:467] Unable to register cuFFT factory: Attempting to register factory for plugin cuFFT when one has already been registered
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+E0000 00:00:1791018270.648660  497153 cuda_dnn.cc:8579] Unable to register cuDNN factory: Attempting to register factory for plugin cuDNN when one has already been registered
+E0000 00:00:1791018270.653043  497153 cuda_blas.cc:1407] Unable to register cuBLAS factory: Attempting to register factory for plugin cuBLAS when one has already been registered
+W0000 00:00:1791018270.659061  497153 computation_placer.cc:177] computation placer already registered. Please check linkage and avoid linking the same target more than once.
+W0000 00:00:1791018270.659103  497153 computation_placer.cc:177] computation placer already registered. Please check linkage and avoid linking the same target more than once.
+W0000 00:00:1791018270.659105  497153 computation_placer.cc:177] computation placer already registered. Please check linkage and avoid linking the same target more than once.
+W0000 00:00:1791018270.659106  497153 computation_placer.cc:177] computation placer already registered. Please check linkage and avoid linking the same target more than once.
+Loading checkpoint shards:   0%|          | 0/4 [00:00<?, ?it/s]Loading checkpoint shards:  25%|██▌       | 1/4 [00:00<00:00,  8.42it/s]Loading checkpoint shards:  50%|█████     | 2/4 [00:00<00:00,  8.32it/s]Loading checkpoint shards:  75%|███████▌  | 3/4 [00:00<00:00,  8.27it/s]Loading checkpoint shards: 100%|██████████| 4/4 [00:00<00:00, 10.09it/s]
+Traceback (most recent call last):
+  File "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-v1/code-v1/eval_phase.py", line 1291, in <module>
+    main()
+  File "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-v1/code-v1/eval_phase.py", line 1268, in main
+    execute(a.config, a.config_sha256, a.output)
+  File "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-v1/code-v1/eval_phase.py", line 1033, in execute
+    mods["fit_probe"].resource_row(config, guard, torch, "target-model-loaded"),
+  File "/home/ubuntu/model-mesh-20260926/qwen-granite-generalization-v1/code-v1/fit_probe.py", line 564, in resource_row
+    **guard.resources(dict(config), admission=False),
+  File "/home/ubuntu/model-mesh-20260926/qwen-granite-generalization-v1/code-v1/resource_guard.py", line 180, in resources
+    if pid not in {limits['protected_pid'], os.getpid()}:
+KeyError: 'protected_pid'

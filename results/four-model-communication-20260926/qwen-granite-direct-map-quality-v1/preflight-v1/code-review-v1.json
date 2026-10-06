@@ -1,0 +1,22 @@
+{
+  "schema": "qwen-granite-direct-map-equivalence-code-review/v1",
+  "approved": true,
+  "verdict": "APPROVE_METADATA_CODE_EQUIVALENCE_PREFLIGHT",
+  "files": {
+    "validator": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/preflight-v1/validate_equivalence.py",
+      "bytes": 17625,
+      "sha256": "37ad3dfaf073db026725b622e4150fbf7a4108c4ed1aa78d4caec48afbfdf8fb"
+    },
+    "test": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/preflight-v1/test_validate_equivalence.py",
+      "bytes": 7988,
+      "sha256": "7d4671ff7e59fcf724d2ab471bd9f544ee1f5b4d21cea4e10573dba1e3d86df1"
+    }
+  },
+  "quality_certified": false,
+  "qualification_allowed": false,
+  "route_qualified": false,
+  "winner_selected": false,
+  "promotion_allowed": false
+}

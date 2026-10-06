@@ -1,0 +1,42 @@
+{
+  "audit_rerun_performed": false,
+  "exit": {
+    "bytes": 69,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/availability-audit-v1/execution-failure-v1/exit.json",
+    "sha256": "91e4df2ba548385325b03057c3aa4ad77c56fd7198b28f02d9760f6655a90fb2"
+  },
+  "failure": {
+    "bytes": 523,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/availability-audit-v1/availability-audit-failure-v1.json",
+    "sha256": "4dc84456b1fbc04a989bf56fa0be7f8c312493a187ae31ba9a55a481eda235b4"
+  },
+  "gpu_used": false,
+  "independent_code_review": {
+    "bytes": 1439,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/availability-audit-v1/code-review-v1.json",
+    "sha256": "b04a46c2d61cc060ae900db81f14e25604258086a11ef8411c4a9ca6376fa78c"
+  },
+  "launch": {
+    "bytes": 809,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/availability-audit-v1/execution-failure-v1/launch.json",
+    "sha256": "d1873117fa284ed2984b1cc452f6d2f7c63b2a1916ea779be185f5ea42c31b65"
+  },
+  "output_exists": false,
+  "producer": {
+    "bytes": 27859,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/availability-audit-v1/prepare_availability.py",
+    "sha256": "eb6a1177c1d092022df6769287de10c5807ab7b0d1f0476cf34f6a364147407c"
+  },
+  "quality_certified": false,
+  "schema": "qwen-granite-latent-capacity-availability-failure-evidence/v1",
+  "stderr": {
+    "bytes": 1374,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/availability-audit-v1/execution-failure-v1/stderr.log",
+    "sha256": "28d9a626a3897b5c872cb59d271bb1dba6f575541936b4db85cf8077a6b33a41"
+  },
+  "tests": {
+    "bytes": 11426,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/availability-audit-v1/test_prepare_availability.py",
+    "sha256": "de0de55ad21861ba1cbb62a713708fbaa22f8bcaae0dfb13f1b7d5928348bed2"
+  }
+}

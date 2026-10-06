@@ -1,0 +1,24 @@
+Traceback (most recent call last):
+  File "/var/folders/gn/2dfy1yzx6vq80_1d7lvs_1qw0000gn/T/p-direct-map-training-preflight-552nxxhv/p-code-v1/helper-mesh_adapter.py", line 17, in <module>
+ImportError: attempted relative import with no known parent package
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/training-v1/actual_metadata_preflight_v2.py", line 155, in <module>
+    main()
+  File "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/training-v1/actual_metadata_preflight_v2.py", line 151, in main
+    base.main()
+  File "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/training-v1/actual_metadata_preflight.py", line 424, in main
+    validated = phase.validate_config(config, protocol, claimed)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/folders/gn/2dfy1yzx6vq80_1d7lvs_1qw0000gn/T/p-direct-map-training-preflight-552nxxhv/p-code-v1/training_phase.py", line 532, in validate_config
+    modules[name] = _module(
+                    ^^^^^^^^
+  File "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/training-v1/actual_metadata_preflight.py", line 384, in checked_module
+    module = original_module(name, raw, path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/folders/gn/2dfy1yzx6vq80_1d7lvs_1qw0000gn/T/p-direct-map-training-preflight-552nxxhv/p-code-v1/training_phase.py", line 197, in _module
+    exec(compile(raw, str(path), "exec"), module.__dict__)
+  File "/var/folders/gn/2dfy1yzx6vq80_1d7lvs_1qw0000gn/T/p-direct-map-training-preflight-552nxxhv/p-code-v1/helper-mesh_adapter.py", line 23, in <module>
+ModuleNotFoundError: No module named 'mesh_rendering'

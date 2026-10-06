@@ -1,0 +1,6 @@
+{
+  "checked_at_unix": 1791017460.17003,
+  "returncode": 0,
+  "stdout": "{\"driver\": {\"config_sha256\": \"19c1a6cdc875366285037d77e746bc83e3e3aad531b1a3d98ad49071a577b067\", \"cpu_validation_passed\": true, \"cuda_initialized\": false, \"dev_source_tensors_loaded\": 0, \"imported_helpers\": [\"continuation_scoring\", \"fit_probe\", \"mesh_adapter\", \"mesh_architectures\", \"mesh_rendering\", \"objective_switch\", \"resource_guard\", \"roster_runtime\", \"selected_layer_training\", \"train_core\", \"transfer_runtime\"], \"promotion_allowed\": false, \"qualification_allowed\": false, \"quality_certified\": false, \"route_qualified\": false, \"runtime_versions\": {\"MarkupSafe\": \"2.0.1\", \"jinja2\": \"3.1.6\", \"tokenizers\": \"0.22.2\", \"torch\": \"2.7.0\", \"transformers\": \"4.57.3\"}, \"schema\": \"qwen-granite-coverage-extension-training-cpu-validation/v1\", \"torch_imported\": true, \"training_cases_verified\": 512, \"winner_selected\": false}, \"installed\": {\"files\": 23, \"manifest_sha256\": \"1bec1848029f2fbfe841a5d2090a31e0d6a1ac6bbd63c99f6f1acd0d873973e9\", \"verified\": true}}\n",
+  "stderr": ""
+}

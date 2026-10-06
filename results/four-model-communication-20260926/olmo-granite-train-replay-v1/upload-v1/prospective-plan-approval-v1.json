@@ -1,0 +1,13 @@
+{
+  "approved": true,
+  "plan_sha256": "1938ab041537e51a6ddc215f5770e03a24ce52acedb4a74dda980597820b4030",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "olmo-granite-train-replay-plan-approval/v1",
+  "selection_sha256": "68dc05fb5361a63025b3361d9590ce7dd8064a3fd84f94af9de88f93e4049c15",
+  "source_selector_sha256": "523dc4e4c26f617935171238ea7b9174e7cfae7ee8e7fa421c17e64fdd33fa73",
+  "verdict": "APPROVE_FROZEN_TRAIN_REPLAY_PLAN",
+  "winner_selected": false
+}

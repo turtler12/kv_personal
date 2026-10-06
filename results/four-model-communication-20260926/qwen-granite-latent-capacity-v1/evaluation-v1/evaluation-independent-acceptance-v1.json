@@ -1,0 +1,54 @@
+{
+  "approved": true,
+  "checkpoint_files_statted": 3,
+  "collector": {
+    "bytes": 69782,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/evaluation-v1/collect_evaluation.py",
+    "sha256": "680bd6d03ec1821715a0cabff732b64fafb40fc0e821913a97033a620de05975"
+  },
+  "config_sha256": "149378072c6c9101eef01c1f86a961f692b62902a5e633f3f1f224054f35bdf9",
+  "evaluation_rows": 128,
+  "historical_checkpoint_files_rehashed": 0,
+  "historical_source_files_rehashed": 0,
+  "new_native_reference_bytes_rehashed": 805716672,
+  "new_native_reference_files_rehashed": 64,
+  "physical_closure": {
+    "bytes": 61957,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/evaluation-v1/evaluation-physical-closure-v1.json",
+    "sha256": "39684929fa76cff7848a41231c93e763fec5108fe197ffb6f24cec5a505cb198"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "recorded_by": "/root",
+  "recorded_utc": "2026-10-05T18:45:06.490315+00:00",
+  "response": {
+    "bytes": 3623760,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/evaluation-v1/evaluation-collector-response-v1.json",
+    "sha256": "f9294fa057482b4dc73edd798c922215946fee8a403950e3d59c09a9e3ff0bfe"
+  },
+  "result": {
+    "bytes": 12998,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/evaluation-v1/retrieved-evaluation-v1/run-v1/result.json",
+    "sha256": "708aff44125e77aeac5f448455db9bd3fceaf3941a6624aea0a8bae73dc27de1"
+  },
+  "reviewer": "/root/local_probe_review",
+  "route_qualified": false,
+  "schema": "qwen-granite-latent-capacity-evaluation-independent-acceptance/v1",
+  "source_files_statted": 64,
+  "strict_zero_cleanup": true,
+  "task_pids_absent": [
+    553085,
+    553086
+  ],
+  "validation": [
+    "Frozen decoder and full local REMOTE semantic replay passed",
+    "Exact28 published metadata files byte-equal decoded response; physical equals decoded closure",
+    "Native64 references frozen before two candidate arms,128 valid measurements, five source controls/token proofs/parity",
+    "64 unique finite nonzero treatment branch contributions, min31.1679058075/max55.7217063904 scaled_target_cache_l2",
+    "Frozen model,adapters,seeded baseline and exact199 resource stages/caps",
+    "EXIT0/reaped/unsignaled/untimed-out; strictzero cleanup;287.542seconds"
+  ],
+  "verdict": "ACCEPT_VALID_LATENT_CAPACITY_EVALUATION_PHASE",
+  "winner_selected": false
+}

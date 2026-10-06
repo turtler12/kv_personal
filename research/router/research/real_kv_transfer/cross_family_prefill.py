@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import os
 import random
 import re
@@ -223,7 +224,26 @@ class CacheTranslator(nn.Module):
         return (z * self.y_scale + self.y_mean).float()
 
     @torch.no_grad()
-    def fit(self, captures, regularization, device):
+    def fit(
+        self,
+        captures,
+        regularization,
+        device,
+        *,
+        accumulation="fp32",
+        chunk_rows=8192,
+    ):
+        if accumulation not in {"fp32", "fp64"}:
+            raise ValueError("accumulation must be 'fp32' or 'fp64'")
+        if not isinstance(regularization, (int, float)) or not math.isfinite(regularization):
+            raise ValueError("regularization must be a finite number")
+        if regularization < 0:
+            raise ValueError("regularization must be nonnegative")
+        if not isinstance(chunk_rows, int) or isinstance(chunk_rows, bool) or chunk_rows <= 0:
+            raise ValueError("chunk_rows must be a positive integer")
+        if accumulation == "fp64" and regularization == 0:
+            raise ValueError("fp64 accumulation requires positive regularization")
+        diagnostics = [] if accumulation == "fp64" else None
         for layer in range(self.weight.shape[0]):
             source_index = int(self.selected[layer])
             x = torch.cat([torch.cat((c["source"][source_index], c["source"][0]), dim=-1) for c in captures]).to(device).float()
@@ -231,11 +251,105 @@ class CacheTranslator(nn.Module):
             xm, ym = x.mean(0, keepdim=True), y.mean(0, keepdim=True)
             xs, ys = x.std(0, keepdim=True).clamp_min(0.01), y.std(0, keepdim=True).clamp_min(0.01)
             x, y = (x - xm) / xs, (y - ym) / ys
-            xtx = x.T @ x
-            xtx.diagonal().add_(regularization * x.shape[0])
-            rhs = x.T @ y
             solve_device = torch.device("cpu") if torch.device(device).type == "mps" else device
-            coefficient = torch.linalg.solve(xtx.to(solve_device).double(), rhs.to(solve_device).double()).float().to(device)
+            if accumulation == "fp32":
+                xtx = x.T @ x
+                xtx.diagonal().add_(regularization * x.shape[0])
+                rhs = x.T @ y
+                coefficient = torch.linalg.solve(
+                    xtx.to(solve_device).double(), rhs.to(solve_device).double()
+                ).float().to(device)
+            else:
+                if not bool(torch.isfinite(x).all().item()) or not bool(
+                    torch.isfinite(y).all().item()
+                ):
+                    raise FloatingPointError(
+                        f"FP64 ridge inputs are nonfinite at layer {layer}"
+                    )
+                rows = int(x.shape[0])
+                width = int(x.shape[1])
+                target_width = int(y.shape[1])
+                xtx = torch.zeros(
+                    (width, width), dtype=torch.float64, device=solve_device
+                )
+                rhs = torch.zeros(
+                    (width, target_width), dtype=torch.float64, device=solve_device
+                )
+                y_squared = torch.zeros(
+                    target_width, dtype=torch.float64, device=solve_device
+                )
+                for start in range(0, rows, chunk_rows):
+                    stop = min(start + chunk_rows, rows)
+                    x_chunk = x[start:stop].to(solve_device, dtype=torch.float64)
+                    y_chunk = y[start:stop].to(solve_device, dtype=torch.float64)
+                    xtx.addmm_(x_chunk.T, x_chunk, alpha=1.0 / rows)
+                    rhs.addmm_(x_chunk.T, y_chunk, alpha=1.0 / rows)
+                    y_squared.add_(y_chunk.square().sum(dim=0))
+                    del x_chunk, y_chunk
+                xtx.diagonal().add_(regularization)
+                factor, info = torch.linalg.cholesky_ex(xtx)
+                if bool((info != 0).any().item()):
+                    raise FloatingPointError(
+                        f"FP64 ridge system is not positive definite at layer {layer}"
+                    )
+                coefficient64 = torch.cholesky_solve(rhs, factor)
+                residual_denominator = torch.linalg.vector_norm(rhs).clamp_min(
+                    torch.finfo(torch.float64).tiny
+                )
+                relative_residual = float(
+                    (
+                        torch.linalg.vector_norm(xtx @ coefficient64 - rhs)
+                        / residual_denominator
+                    ).item()
+                )
+                bounds = y_squared.sqrt() / (
+                    2.0 * math.sqrt(float(regularization) * rows)
+                )
+                coefficient = coefficient64.float().to(device)
+                column_norms = torch.linalg.vector_norm(
+                    coefficient.to(solve_device, dtype=torch.float64), dim=0
+                )
+                bound_tolerance = 1e-5 * bounds.clamp_min(1.0)
+                bound_satisfied = bool(
+                    (column_norms <= bounds + bound_tolerance).all().item()
+                )
+                finite_weight = bool(torch.isfinite(coefficient).all().item())
+                if not math.isfinite(relative_residual) or relative_residual > 1e-8:
+                    raise FloatingPointError(
+                        f"FP64 ridge solve residual is invalid at layer {layer}: "
+                        f"{relative_residual}"
+                    )
+                if not finite_weight:
+                    raise FloatingPointError(
+                        f"FP64 ridge produced nonfinite weights at layer {layer}"
+                    )
+                if not bound_satisfied:
+                    raise FloatingPointError(
+                        f"FP64 ridge violated the SPD coefficient bound at layer {layer}"
+                    )
+                assert diagnostics is not None
+                diagnostics.append(
+                    {
+                        "layer": layer,
+                        "accumulation": "fp64",
+                        "normalization_dtype": "float32",
+                        "statistics_dtype": "float64",
+                        "solve_dtype": "float64",
+                        "output_dtype": "float32",
+                        "chunk_rows": chunk_rows,
+                        "rows": rows,
+                        "regularization": float(regularization),
+                        "system": "X.T@X/rows + regularization*I",
+                        "cholesky_info": int(info.max().item()),
+                        "finite_weight": finite_weight,
+                        "relative_residual": relative_residual,
+                        "max_abs_weight": float(coefficient.abs().max().item()),
+                        "max_output_column_l2_norm": float(column_norms.max().item()),
+                        "max_spd_ridge_bound": float(bounds.max().item()),
+                        "bound_satisfied": bound_satisfied,
+                    }
+                )
+                del factor, info, coefficient64, y_squared, bounds, column_norms
             self.weight[layer].copy_(coefficient)
             self.x_mean[layer].copy_(xm)
             self.x_scale[layer].copy_(xs)
@@ -243,6 +357,7 @@ class CacheTranslator(nn.Module):
             self.y_scale[layer].copy_(ys)
             if layer % 8 == 0:
                 emit("ridge", layer=layer, rows=x.shape[0])
+        return diagnostics
 
 
 class Experiment:

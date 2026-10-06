@@ -1,0 +1,15 @@
+{
+  "lock_inode": 26062851,
+  "original_host_machine_id_sha256": "02e63247dd0a532eb1774786341c0e480ebcd2e6afa38b85acdc9eb57c70e251",
+  "pid": 2632229,
+  "schema_version": "scale72-alignment-identifiability/v1",
+  "source_manifest_sha256": "6d927b86f7e86afdd12080d6f6bec604e965cb49fa878b6694fe0848f419aeac",
+  "source_sha256": {
+    "ALIGNMENT-IDENTIFIABILITY-v1-PLAN.md": "846d00abc3d7ce4a5f1641e0c411ccea4c14f06e6fe3836928abf4b3ef87cb98",
+    "audit_alignment_identifiability_v1.py": "ed6cc040bc63fb0cbdf7ff692f4f030934c67e02a33805ec8ec48f7402d2f1d5"
+  },
+  "source_version": "alignment-identifiability-src-v1",
+  "started": 1791244553.1507444,
+  "status": "reserved",
+  "strict_audit_sha256": "1ef88650fffb6849da27e15b02c78a8de4386e4be36278ada97f6cb1035e3f88"
+}

@@ -1,0 +1,7 @@
+{
+  "aggregate_validation_only": true,
+  "gpu_job_launched": false,
+  "remote_path": "/home/ubuntu/cross-family-scale72-20261003/attention-response-evaluation-v1/independent-development-validation.json",
+  "sha256": "265f577b8abe9b749af3d4b6e2f50083d0993d012c0fbe9497685a4cb56b0aa4",
+  "time": 1791233446.258183
+}

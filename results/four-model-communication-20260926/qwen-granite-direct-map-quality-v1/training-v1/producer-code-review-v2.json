@@ -1,0 +1,23 @@
+{
+  "approved": true,
+  "files": {
+    "test_training_phase_v2.py": {
+      "bytes": 10013,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/training-v1/test_training_phase_v2.py",
+      "sha256": "d9f41f759c06442746df9665d7a7cacde8525d4303833c25f2e48912753c74b5"
+    },
+    "training_phase_v2.py": {
+      "bytes": 33083,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/training-v1/training_phase_v2.py",
+      "sha256": "c2531c27478c43cbbfc30cf9f82b02ed974aa0eddb21fa3000c4e887b6f36a4b"
+    }
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reviewed_by": "/root/local_probe_review",
+  "route_qualified": false,
+  "schema": "qwen-granite-direct-map-quality-training-component-code-review/v1",
+  "verdict": "APPROVE_VERIFIED_DEPENDENCY_ORDER_TRAINING_PRODUCER_V2",
+  "winner_selected": false
+}

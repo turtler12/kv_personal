@@ -1,0 +1,117 @@
+{
+  "latency_statistic": "median across matched benchmark cases",
+  "panels": [
+    {
+      "id": "helmet",
+      "title": "HELMET / InfiniteBench LongQA",
+      "subtitle": "229 questions \u00b7 54.8\u201361.2K document tokens",
+      "metric": "Answer accuracy (%)",
+      "note": "Official 10-token greedy scoring \u00b7 Llama 8B + 70B NF4",
+      "points": [
+        {
+          "arm": "target_native",
+          "label": "Native 70B",
+          "kind": "native",
+          "quality": 45.851528384279476,
+          "n": 229,
+          "median_ttft_seconds": 55.46424865024164,
+          "mean_ttft_seconds": 55.3214430580969
+        },
+        {
+          "arm": "saliency_repaired_kv",
+          "label": "Selected context",
+          "kind": "selection",
+          "quality": 59.82532751091703,
+          "n": 229,
+          "median_ttft_seconds": 19.635995482094586,
+          "mean_ttft_seconds": 19.623052612105667
+        }
+      ]
+    },
+    {
+      "id": "longbench",
+      "title": "LongBench v2 \u00b7 60-question holdout",
+      "subtitle": "60 questions \u00b7 9.9\u2013130.6K document tokens",
+      "metric": "Answer accuracy (%)",
+      "note": "Constrained A\u2013D answers \u00b7 Llama 8B + 70B NF4",
+      "points": [
+        {
+          "arm": "target_native",
+          "label": "Native 70B",
+          "kind": "native",
+          "quality": 28.333333333333332,
+          "n": 60,
+          "median_ttft_seconds": 168.95429140795022,
+          "mean_ttft_seconds": 133.7565237407107
+        },
+        {
+          "arm": "saliency_repaired_kv",
+          "label": "Selected context",
+          "kind": "selection",
+          "quality": 33.33333333333333,
+          "n": 60,
+          "median_ttft_seconds": 52.43852620990947,
+          "mean_ttft_seconds": 43.31226466107182
+        }
+      ]
+    },
+    {
+      "id": "qasper",
+      "title": "QASPER \u00b7 paper question answering",
+      "subtitle": "32 questions \u00b7 1.2\u20139.0K document tokens",
+      "metric": "Answer F1 (0\u2013100)",
+      "note": "Qwen3 8B \u2192 32B \u00b7 shared-GPU timing is descriptive",
+      "points": [
+        {
+          "arm": "target_native",
+          "label": "Native 32B",
+          "kind": "native",
+          "n": 32,
+          "quality": 42.56873727245925,
+          "median_ttft_seconds": 0.5771356241311878,
+          "mean_ttft_seconds": null
+        },
+        {
+          "arm": "mapped",
+          "label": "KV transfer",
+          "kind": "mapping",
+          "n": 32,
+          "quality": 23.57240768838167,
+          "median_ttft_seconds": 0.26232108194381,
+          "mean_ttft_seconds": null
+        },
+        {
+          "arm": "source_native",
+          "label": "Native 8B",
+          "kind": "source",
+          "n": 32,
+          "quality": 42.00994048387191,
+          "median_ttft_seconds": 0.1767180289607495,
+          "mean_ttft_seconds": null
+        }
+      ]
+    }
+  ],
+  "sources": {
+    "results/llama-8b-to-70b-kv-transfer/final/acceptance-v2.json": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/llama-8b-to-70b-kv-transfer/final/acceptance-v2.json",
+      "sha256": "e05d6bbe5b743c6c1e5d4d85afb45ed0773504f30319e3c92f0ea14dcf349a96"
+    },
+    "results/llama-8b-to-70b-kv-transfer/remote/helmet-longqa-full229-target.json": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/llama-8b-to-70b-kv-transfer/remote/helmet-longqa-full229-target.json",
+      "sha256": "32557ebdda91e31c5f76c8202612e5523afb81dbd3da98a7a2911c81bc60d960"
+    },
+    "results/llama-8b-to-70b-kv-transfer/remote/helmet-longqa-full229-report.json": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/llama-8b-to-70b-kv-transfer/remote/helmet-longqa-full229-report.json",
+      "sha256": "6664861fd77f55975febebcd3f9d5b821af1952cd268ef67d2529aaa622bd847"
+    },
+    "results/llama-8b-to-70b-kv-transfer/remote/sparse-exact-longbench-v2-holdout-clean2-131k-final.json": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/llama-8b-to-70b-kv-transfer/remote/sparse-exact-longbench-v2-holdout-clean2-131k-final.json",
+      "sha256": "acfb74f828d1eead3137f07adfd9c6d5b99742070513c453d03a0380161a7749"
+    },
+    "results/onetriangle-qwen-generalization-20261004/qasper-report.json": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/onetriangle-qwen-generalization-20261004/qasper-report.json",
+      "sha256": "395347cc2270b8e0d4ec1d547b365eecbd366fbf5d4bab74eddb3c33565f5d07"
+    }
+  }
+}

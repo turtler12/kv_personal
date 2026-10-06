@@ -1,0 +1,21 @@
+{
+  "arguments": [
+    "/home/ubuntu/model-mesh-20260926/runtime/bin/python",
+    "/home/ubuntu/model-mesh-20260926/qwen-granite-repeat-pass-bridge-v1/evaluation-v1/code-v1/launch_evaluation.py",
+    "--config",
+    "/home/ubuntu/model-mesh-20260926/qwen-granite-repeat-pass-bridge-v1/evaluation-v1/code-v1/protocol-gh200-v1.json",
+    "--config-sha256",
+    "b9b7f760f8ee662fc6ad9e6b89f4a285a2cd0809b781e5df0c653dbe5f54cc66",
+    "--monitor"
+  ],
+  "config_sha256": "b9b7f760f8ee662fc6ad9e6b89f4a285a2cd0809b781e5df0c653dbe5f54cc66",
+  "monitor_pid": 521431,
+  "output": "/home/ubuntu/model-mesh-20260926/qwen-granite-repeat-pass-bridge-v1/evaluation-v1/attempt-v1/run-v1",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-repeat-pass-bridge-evaluation-monitor-launch/v1",
+  "unix": 1791053440.4883525,
+  "winner_selected": false
+}

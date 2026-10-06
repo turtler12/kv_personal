@@ -1,0 +1,69 @@
+{
+  "approved": true,
+  "files": {
+    "build_bundle.py": {
+      "bytes": 12895,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/feasibility-contract-v2/build_bundle.py",
+      "sha256": "8d1d26d428b4b8342e0039dc6b33d9c4a0f3d611d283f6c15171d1372f85762f"
+    },
+    "collect_feasibility.py": {
+      "bytes": 51079,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/feasibility-contract-v2/collect_feasibility.py",
+      "sha256": "f1fd621bdd0b2e8284a4ea3059e7e20e711b332626c17400bf5d968751fa9b92"
+    },
+    "launch_feasibility.py": {
+      "bytes": 14373,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/feasibility-contract-v2/launch_feasibility.py",
+      "sha256": "bd4cc00c2c3e528f1926c155eea091d21329d2c28fe3742d846167e2e17cfdbd"
+    },
+    "operate.py": {
+      "bytes": 10322,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/feasibility-contract-v2/operate.py",
+      "sha256": "52c422319b31bc0ca0855e51a431f9f1cd359636c95571f65fc4e2daaa869de7"
+    },
+    "probe_phase.py": {
+      "bytes": 55865,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/feasibility-contract-v2/probe_phase.py",
+      "sha256": "30fb924823531c537c4906728e737d9eb1a4764f87e090d34ef56f1f57ab6ff6"
+    },
+    "test_build_bundle.py": {
+      "bytes": 4308,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/feasibility-contract-v2/test_build_bundle.py",
+      "sha256": "413139144fa03988858098ae2b38e7bdd238f06e71d5c828566f39dcae830c96"
+    },
+    "test_collect_feasibility.py": {
+      "bytes": 34333,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/feasibility-contract-v2/test_collect_feasibility.py",
+      "sha256": "04a60eba98222b221986a9cb1e5e865134268299112b98d533ada64c1a5255ae"
+    },
+    "test_launch_feasibility.py": {
+      "bytes": 5784,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/feasibility-contract-v2/test_launch_feasibility.py",
+      "sha256": "9afb8c012aa3e5485efed1d948e28331dd8d0883bec006e5cc9e11538a864288"
+    },
+    "test_operate.py": {
+      "bytes": 4785,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/feasibility-contract-v2/test_operate.py",
+      "sha256": "e96395f6f3a772f7c75ec0a110111ca9fced585dff281a08daf073994c1744e1"
+    },
+    "test_probe_phase.py": {
+      "bytes": 18152,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/feasibility-contract-v2/test_probe_phase.py",
+      "sha256": "00f1da12c7dc3504834e87be7f7b9784dc1186ee0ba1474e655c770f14c3b47d"
+    }
+  },
+  "independent_reviewers": {
+    "collector": "/root/local_probe_review",
+    "producer": "/root/local_probe_review",
+    "six_infrastructure_files": "/root"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "recorded_utc": "2026-10-05T08:24:56.120023+00:00",
+  "route_qualified": false,
+  "schema": "qwen-granite-latent-capacity-feasibility-code-review/v1",
+  "scope": "One fixed four-probe run after immutable bundle replay, actual remote CPU preflight, capacity check, and independent readiness. Full accepted forward/backward lifetimes, real AdamW step and resident moments, no reusable endpoints. Metadata collection once after successful bounded lifecycle and strict cleanup. No historical tensor hashing or transport.",
+  "verdict": "APPROVE_FOUR_FIXED_METADATA_ONLY_FEASIBILITY_PROBES",
+  "winner_selected": false
+}

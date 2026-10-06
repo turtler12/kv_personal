@@ -1,0 +1,21 @@
+{
+  "arguments": [
+    "/home/ubuntu/model-mesh-20260926/runtime/bin/python",
+    "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/capture-v1/code-v1/launch_capture.py",
+    "--config",
+    "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/capture-v1/code-v1/protocol-gh200-v1.json",
+    "--config-sha256",
+    "bbcefc08186cfc7606d0e4d1e863917afff594d8bec2a0fccb701851e5494d37",
+    "--monitor"
+  ],
+  "config_sha256": "bbcefc08186cfc7606d0e4d1e863917afff594d8bec2a0fccb701851e5494d37",
+  "monitor_pid": 491394,
+  "output": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/capture-v1/attempt-v1/run-v1",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-coverage-extension-source-capture-monitor-launch/v1",
+  "unix": 1791016782.9498928,
+  "winner_selected": false
+}

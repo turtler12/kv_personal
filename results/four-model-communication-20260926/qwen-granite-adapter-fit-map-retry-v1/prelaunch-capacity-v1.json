@@ -1,0 +1,56 @@
+{
+  "gpu_job_started": false,
+  "local_task_processes": [],
+  "metadata_only": true,
+  "observed_unix": 1791007236.664333,
+  "remote": {
+    "gh200": {
+      "disk_free": 2702306897920,
+      "gpu": [
+        "GPU-6921986c-762e-7cca-b03f-abc354e13109, 52331, 0"
+      ],
+      "host_memory": {
+        "MemAvailable": 485580668928,
+        "MemTotal": 564442824704
+      },
+      "lock": {
+        "device": 64769,
+        "free": true,
+        "inode": 19190451
+      },
+      "owners": [
+        "GPU-6921986c-762e-7cca-b03f-abc354e13109, 25085, 25260"
+      ],
+      "protected_pid_present": true,
+      "task_processes": [],
+      "unix": 1791007236.5559194
+    },
+    "h100": {
+      "disk_free": 2664714059776,
+      "gpu": [
+        "GPU-159d274b-cc96-19b1-783a-9d5685f24c76, 40435, 0",
+        "GPU-884d201e-f9b6-7c1f-7dce-0fed92e25b2e, 34035, 5"
+      ],
+      "host_memory": {
+        "MemAvailable": 461675610112,
+        "MemTotal": 475295989760
+      },
+      "lock": {
+        "device": 64769,
+        "free": false,
+        "inode": 30718008
+      },
+      "owners": [
+        "GPU-159d274b-cc96-19b1-783a-9d5685f24c76, 68068, 40636",
+        "GPU-884d201e-f9b6-7c1f-7dce-0fed92e25b2e, 68068, 18472",
+        "GPU-884d201e-f9b6-7c1f-7dce-0fed92e25b2e, 460736, 28558"
+      ],
+      "protected_pid_present": true,
+      "task_processes": [
+        " 460735       1       44:13 /home/ubuntu/model-mesh-20260926/runtime/bin/python /home/ubuntu/model-mesh-20260926/olmo-granite-coverage-extension-v1/capture-v1/code-v1/launch_capture.py --config /home/ubuntu/model-mesh-20260926/olmo-granite-coverage-extension-v1/capture-v1/code-v1/protocol-h100-v1.json --config-sha256 87f65e07f14294dd8fa1b40b63b8dfbd95f192e4bf9e95f86c8a78a8a4ac0e42 --monitor",
+        " 460736  460735       44:13 /home/ubuntu/model-mesh-20260926/runtime/bin/python /home/ubuntu/model-mesh-20260926/olmo-granite-coverage-extension-v1/capture-v1/code-v1/capture_phase.py --config /home/ubuntu/model-mesh-20260926/olmo-granite-coverage-extension-v1/capture-v1/code-v1/protocol-h100-v1.json --config-sha256 87f65e07f14294dd8fa1b40b63b8dfbd95f192e4bf9e95f86c8a78a8a4ac0e42 --output /home/ubuntu/model-mesh-20260926/olmo-granite-coverage-extension-v1/capture-v1/attempt-v1/run-v1"
+      ],
+      "unix": 1791007236.2418392
+    }
+  }
+}

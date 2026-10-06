@@ -1,0 +1,524 @@
+{
+  "checked_utc": "2026-10-03T05:20:23Z",
+  "hosts": {
+    "209.20.157.40": {
+      "utc": "2026-10-03T05:20:25.040318+00:00",
+      "gpus": [
+        {
+          "index": "0",
+          "uuid": "GPU-f8302f61-3a57-df07-2e7b-f7b6b28a89d7",
+          "name": "NVIDIA H100 80GB HBM3",
+          "memory.total": "81559",
+          "memory.used": "75578",
+          "memory.free": "5502",
+          "utilization.gpu": "0"
+        },
+        {
+          "index": "1",
+          "uuid": "GPU-01546b89-6962-883d-f7ba-1f9cf415857f",
+          "name": "NVIDIA H100 80GB HBM3",
+          "memory.total": "81559",
+          "memory.used": "78246",
+          "memory.free": "2834",
+          "utilization.gpu": "0"
+        },
+        {
+          "index": "2",
+          "uuid": "GPU-b4b39a16-29bd-a4b2-319f-2972dbf09d01",
+          "name": "NVIDIA H100 80GB HBM3",
+          "memory.total": "81559",
+          "memory.used": "77036",
+          "memory.free": "4044",
+          "utilization.gpu": "0"
+        },
+        {
+          "index": "3",
+          "uuid": "GPU-6256d5d8-157e-8e41-85e2-8b2ff6dcd06b",
+          "name": "NVIDIA H100 80GB HBM3",
+          "memory.total": "81559",
+          "memory.used": "77036",
+          "memory.free": "4044",
+          "utilization.gpu": "0"
+        },
+        {
+          "index": "4",
+          "uuid": "GPU-ea009b3e-2d3e-9919-80ab-32f9d9c9643f",
+          "name": "NVIDIA H100 80GB HBM3",
+          "memory.total": "81559",
+          "memory.used": "76376",
+          "memory.free": "4704",
+          "utilization.gpu": "0"
+        },
+        {
+          "index": "5",
+          "uuid": "GPU-1eb2f5ea-1cb6-f9c0-dd7e-623b52618563",
+          "name": "NVIDIA H100 80GB HBM3",
+          "memory.total": "81559",
+          "memory.used": "76376",
+          "memory.free": "4704",
+          "utilization.gpu": "0"
+        },
+        {
+          "index": "6",
+          "uuid": "GPU-780a85bb-fa82-8b95-d13c-f974ec48477b",
+          "name": "NVIDIA H100 80GB HBM3",
+          "memory.total": "81559",
+          "memory.used": "76042",
+          "memory.free": "5038",
+          "utilization.gpu": "0"
+        },
+        {
+          "index": "7",
+          "uuid": "GPU-1376d956-093f-18f2-7bed-cdb5f616ad61",
+          "name": "NVIDIA H100 80GB HBM3",
+          "memory.total": "81559",
+          "memory.used": "76042",
+          "memory.free": "5038",
+          "utilization.gpu": "0"
+        }
+      ],
+      "gpu_apps": [
+        {
+          "gpu_uuid": "GPU-f8302f61-3a57-df07-2e7b-f7b6b28a89d7",
+          "pid": "3172594",
+          "process_name": "VLLM::Worker_DP0_TP0_EP0",
+          "used_gpu_memory": "75566"
+        },
+        {
+          "gpu_uuid": "GPU-01546b89-6962-883d-f7ba-1f9cf415857f",
+          "pid": "3172599",
+          "process_name": "VLLM::Worker_DP0_TP1_EP1",
+          "used_gpu_memory": "78234"
+        },
+        {
+          "gpu_uuid": "GPU-b4b39a16-29bd-a4b2-319f-2972dbf09d01",
+          "pid": "3172590",
+          "process_name": "VLLM::Worker_DP1_TP0_EP2",
+          "used_gpu_memory": "77024"
+        },
+        {
+          "gpu_uuid": "GPU-6256d5d8-157e-8e41-85e2-8b2ff6dcd06b",
+          "pid": "3172595",
+          "process_name": "VLLM::Worker_DP1_TP1_EP3",
+          "used_gpu_memory": "77024"
+        },
+        {
+          "gpu_uuid": "GPU-ea009b3e-2d3e-9919-80ab-32f9d9c9643f",
+          "pid": "3172597",
+          "process_name": "VLLM::Worker_DP2_TP0_EP4",
+          "used_gpu_memory": "76364"
+        },
+        {
+          "gpu_uuid": "GPU-1eb2f5ea-1cb6-f9c0-dd7e-623b52618563",
+          "pid": "3172598",
+          "process_name": "VLLM::Worker_DP2_TP1_EP5",
+          "used_gpu_memory": "76364"
+        },
+        {
+          "gpu_uuid": "GPU-780a85bb-fa82-8b95-d13c-f974ec48477b",
+          "pid": "3172593",
+          "process_name": "VLLM::Worker_DP3_TP0_EP6",
+          "used_gpu_memory": "76030"
+        },
+        {
+          "gpu_uuid": "GPU-1376d956-093f-18f2-7bed-cdb5f616ad61",
+          "pid": "3172596",
+          "process_name": "VLLM::Worker_DP3_TP1_EP7",
+          "used_gpu_memory": "76030"
+        }
+      ],
+      "processes": [
+        {
+          "pid": 3172590,
+          "Name": "VLLM::Worker_DP",
+          "State": "S (sleeping)",
+          "PPid": "3169849",
+          "program": "VLLM::Worker_DP1_TP0_EP2",
+          "process_title": "VLLM::Worker_DP1_TP0_EP2"
+        },
+        {
+          "pid": 3169849,
+          "Name": "VLLM::EngineCor",
+          "State": "S (sleeping)",
+          "PPid": "3167851",
+          "program": "VLLM::EngineCore_DP1",
+          "process_title": "VLLM::EngineCore_DP1"
+        },
+        {
+          "pid": 3167851,
+          "Name": "vllm",
+          "State": "S (sleeping)",
+          "PPid": "3167826",
+          "program": "/usr/bin/python3"
+        },
+        {
+          "pid": 3167826,
+          "Name": "containerd-shim",
+          "State": "S (sleeping)",
+          "PPid": "1",
+          "program": "/usr/bin/containerd-shim-runc-v2"
+        },
+        {
+          "pid": 3172593,
+          "Name": "VLLM::Worker_DP",
+          "State": "S (sleeping)",
+          "PPid": "3169851",
+          "program": "VLLM::Worker_DP3_TP0_EP6",
+          "process_title": "VLLM::Worker_DP3_TP0_EP6"
+        },
+        {
+          "pid": 3169851,
+          "Name": "VLLM::EngineCor",
+          "State": "S (sleeping)",
+          "PPid": "3167851",
+          "program": "VLLM::EngineCore_DP3",
+          "process_title": "VLLM::EngineCore_DP3"
+        },
+        {
+          "pid": 3172594,
+          "Name": "VLLM::Worker_DP",
+          "State": "S (sleeping)",
+          "PPid": "3169848",
+          "program": "VLLM::Worker_DP0_TP0_EP0",
+          "process_title": "VLLM::Worker_DP0_TP0_EP0"
+        },
+        {
+          "pid": 3169848,
+          "Name": "VLLM::EngineCor",
+          "State": "S (sleeping)",
+          "PPid": "3167851",
+          "program": "VLLM::EngineCore_DP0",
+          "process_title": "VLLM::EngineCore_DP0"
+        },
+        {
+          "pid": 3172595,
+          "Name": "VLLM::Worker_DP",
+          "State": "S (sleeping)",
+          "PPid": "3169849",
+          "program": "VLLM::Worker_DP1_TP1_EP3",
+          "process_title": "VLLM::Worker_DP1_TP1_EP3"
+        },
+        {
+          "pid": 3172596,
+          "Name": "VLLM::Worker_DP",
+          "State": "S (sleeping)",
+          "PPid": "3169851",
+          "program": "VLLM::Worker_DP3_TP1_EP7",
+          "process_title": "VLLM::Worker_DP3_TP1_EP7"
+        },
+        {
+          "pid": 3172597,
+          "Name": "VLLM::Worker_DP",
+          "State": "S (sleeping)",
+          "PPid": "3169850",
+          "program": "VLLM::Worker_DP2_TP0_EP4",
+          "process_title": "VLLM::Worker_DP2_TP0_EP4"
+        },
+        {
+          "pid": 3169850,
+          "Name": "VLLM::EngineCor",
+          "State": "S (sleeping)",
+          "PPid": "3167851",
+          "program": "VLLM::EngineCore_DP2",
+          "process_title": "VLLM::EngineCore_DP2"
+        },
+        {
+          "pid": 3172598,
+          "Name": "VLLM::Worker_DP",
+          "State": "S (sleeping)",
+          "PPid": "3169850",
+          "program": "VLLM::Worker_DP2_TP1_EP5",
+          "process_title": "VLLM::Worker_DP2_TP1_EP5"
+        },
+        {
+          "pid": 3172599,
+          "Name": "VLLM::Worker_DP",
+          "State": "S (sleeping)",
+          "PPid": "3169848",
+          "program": "VLLM::Worker_DP0_TP1_EP1",
+          "process_title": "VLLM::Worker_DP0_TP1_EP1"
+        }
+      ],
+      "related_non_gpu_processes": []
+    },
+    "68.209.74.213": {
+      "utc": "2026-10-03T05:20:24.189614+00:00",
+      "gpus": [
+        {
+          "index": "0",
+          "uuid": "GPU-34d98cf2-c687-0a14-3022-4043241b60d8",
+          "name": "NVIDIA H100 80GB HBM3",
+          "memory.total": "81559",
+          "memory.used": "80745",
+          "memory.free": "335",
+          "utilization.gpu": "[N/A]"
+        },
+        {
+          "index": "1",
+          "uuid": "GPU-0dfc30c3-f99c-3d25-a57c-53c1e6290303",
+          "name": "NVIDIA H100 80GB HBM3",
+          "memory.total": "81559",
+          "memory.used": "75363",
+          "memory.free": "5717",
+          "utilization.gpu": "[N/A]"
+        }
+      ],
+      "gpu_apps": [
+        {
+          "gpu_uuid": "GPU-34d98cf2-c687-0a14-3022-4043241b60d8",
+          "pid": "851148",
+          "process_name": "VLLM::Worker_TP0",
+          "used_gpu_memory": "43818"
+        },
+        {
+          "gpu_uuid": "GPU-34d98cf2-c687-0a14-3022-4043241b60d8",
+          "pid": "853007",
+          "process_name": "VLLM::EngineCore",
+          "used_gpu_memory": "19440"
+        },
+        {
+          "gpu_uuid": "GPU-34d98cf2-c687-0a14-3022-4043241b60d8",
+          "pid": "988127",
+          "process_name": "/home/ubuntu/kv_cache/research/kv-transfer/.venv/bin/python",
+          "used_gpu_memory": "17480"
+        },
+        {
+          "gpu_uuid": "GPU-0dfc30c3-f99c-3d25-a57c-53c1e6290303",
+          "pid": "851149",
+          "process_name": "VLLM::Worker_TP1",
+          "used_gpu_memory": "43258"
+        },
+        {
+          "gpu_uuid": "GPU-0dfc30c3-f99c-3d25-a57c-53c1e6290303",
+          "pid": "852484",
+          "process_name": "VLLM::EngineCore",
+          "used_gpu_memory": "24852"
+        },
+        {
+          "gpu_uuid": "GPU-0dfc30c3-f99c-3d25-a57c-53c1e6290303",
+          "pid": "988127",
+          "process_name": "/home/ubuntu/kv_cache/research/kv-transfer/.venv/bin/python",
+          "used_gpu_memory": "6986"
+        }
+      ],
+      "processes": [
+        {
+          "pid": 852484,
+          "Name": "VLLM::EngineCor",
+          "State": "S (sleeping)",
+          "PPid": "852025",
+          "program": "VLLM::EngineCore",
+          "process_title": "VLLM::EngineCore",
+          "cwd": "/home/ubuntu/kv_cache"
+        },
+        {
+          "pid": 852025,
+          "Name": "python",
+          "State": "S (sleeping)",
+          "PPid": "1",
+          "program": "/home/ubuntu/kv_cache/.venv-vllm/bin/python",
+          "module": "vllm.entrypoints.openai.api_server",
+          "--model": "Qwen/Qwen3-32B-AWQ",
+          "cwd": "/home/ubuntu/kv_cache"
+        },
+        {
+          "pid": 851148,
+          "Name": "VLLM::Worker_TP",
+          "State": "S (sleeping)",
+          "PPid": "850949",
+          "program": "VLLM::Worker_TP0",
+          "process_title": "VLLM::Worker_TP0",
+          "cwd": "/home/ubuntu/kv_cache"
+        },
+        {
+          "pid": 850949,
+          "Name": "VLLM::EngineCor",
+          "State": "S (sleeping)",
+          "PPid": "850656",
+          "program": "VLLM::EngineCore",
+          "process_title": "VLLM::EngineCore",
+          "cwd": "/home/ubuntu/kv_cache"
+        },
+        {
+          "pid": 850656,
+          "Name": "python",
+          "State": "S (sleeping)",
+          "PPid": "1",
+          "program": "/home/ubuntu/kv_cache/.venv-vllm/bin/python",
+          "module": "vllm.entrypoints.openai.api_server",
+          "--model": "/home/ubuntu/models/Llama-3.3-70B-Instruct-FP8-dynamic",
+          "cwd": "/home/ubuntu/kv_cache"
+        },
+        {
+          "pid": 851149,
+          "Name": "VLLM::Worker_TP",
+          "State": "S (sleeping)",
+          "PPid": "850949",
+          "program": "VLLM::Worker_TP1",
+          "process_title": "VLLM::Worker_TP1",
+          "cwd": "/home/ubuntu/kv_cache"
+        },
+        {
+          "pid": 853007,
+          "Name": "VLLM::EngineCor",
+          "State": "S (sleeping)",
+          "PPid": "852024",
+          "program": "VLLM::EngineCore",
+          "process_title": "VLLM::EngineCore",
+          "cwd": "/home/ubuntu/kv_cache"
+        },
+        {
+          "pid": 852024,
+          "Name": "python",
+          "State": "S (sleeping)",
+          "PPid": "1",
+          "program": "/home/ubuntu/kv_cache/.venv-vllm/bin/python",
+          "module": "vllm.entrypoints.openai.api_server",
+          "--model": "Qwen/Qwen3-8B",
+          "cwd": "/home/ubuntu/kv_cache"
+        },
+        {
+          "pid": 988127,
+          "Name": "python",
+          "State": "S (sleeping)",
+          "PPid": "1",
+          "program": "/home/ubuntu/kv_cache/research/kv-transfer/.venv/bin/python",
+          "scripts": [
+            "/home/ubuntu/ultravox_campaign/serve_live_8b_to_1b.py"
+          ],
+          "cwd": "/home/ubuntu/ultravox_campaign"
+        }
+      ],
+      "related_non_gpu_processes": []
+    },
+    "192.222.58.253": {
+      "utc": "2026-10-03T05:20:24.497491+00:00",
+      "gpus": [
+        {
+          "index": "0",
+          "uuid": "GPU-6921986c-762e-7cca-b03f-abc354e13109",
+          "name": "NVIDIA GH200 480GB",
+          "memory.total": "97871",
+          "memory.used": "44062",
+          "memory.free": "52707",
+          "utilization.gpu": "0"
+        }
+      ],
+      "gpu_apps": [
+        {
+          "gpu_uuid": "GPU-6921986c-762e-7cca-b03f-abc354e13109",
+          "pid": "25085",
+          "process_name": "/home/ubuntu/inference/venv-lingbot/bin/python",
+          "used_gpu_memory": "25260"
+        }
+      ],
+      "processes": [
+        {
+          "pid": 25085,
+          "Name": "python",
+          "State": "S (sleeping)",
+          "PPid": "24954",
+          "program": "/home/ubuntu/inference/venv-lingbot/bin/python",
+          "scripts": [
+            "wan_va/wan_va_server.py"
+          ],
+          "cwd": "/home/ubuntu/inference/src/lingbot-va"
+        },
+        {
+          "pid": 24954,
+          "Name": "pt_elastic",
+          "State": "S (sleeping)",
+          "PPid": "1",
+          "program": "/home/ubuntu/inference/venv-lingbot/bin/python",
+          "scripts": [
+            "wan_va/wan_va_server.py"
+          ],
+          "module": "torch.distributed.run",
+          "cwd": "/home/ubuntu/inference/src/lingbot-va"
+        }
+      ],
+      "related_non_gpu_processes": []
+    },
+    "192.222.52.111": {
+      "utc": "2026-10-03T05:20:23.414498+00:00",
+      "gpus": [
+        {
+          "index": "0",
+          "uuid": "GPU-159d274b-cc96-19b1-783a-9d5685f24c76",
+          "name": "NVIDIA H100 80GB HBM3",
+          "memory.total": "81559",
+          "memory.used": "40645",
+          "memory.free": "40435",
+          "utilization.gpu": "0"
+        },
+        {
+          "index": "1",
+          "uuid": "GPU-884d201e-f9b6-7c1f-7dce-0fed92e25b2e",
+          "name": "NVIDIA H100 80GB HBM3",
+          "memory.total": "81559",
+          "memory.used": "49893",
+          "memory.free": "31187",
+          "utilization.gpu": "0"
+        }
+      ],
+      "gpu_apps": [
+        {
+          "gpu_uuid": "GPU-159d274b-cc96-19b1-783a-9d5685f24c76",
+          "pid": "68068",
+          "process_name": "/home/ubuntu/ultravox-live-venv/bin/python",
+          "used_gpu_memory": "40636"
+        },
+        {
+          "gpu_uuid": "GPU-884d201e-f9b6-7c1f-7dce-0fed92e25b2e",
+          "pid": "68068",
+          "process_name": "/home/ubuntu/ultravox-live-venv/bin/python",
+          "used_gpu_memory": "18472"
+        },
+        {
+          "gpu_uuid": "GPU-884d201e-f9b6-7c1f-7dce-0fed92e25b2e",
+          "pid": "460736",
+          "process_name": "/home/ubuntu/model-mesh-20260926/runtime/bin/python",
+          "used_gpu_memory": "31406"
+        }
+      ],
+      "processes": [
+        {
+          "pid": 460736,
+          "Name": "python",
+          "State": "R (running)",
+          "PPid": "460735",
+          "program": "/home/ubuntu/model-mesh-20260926/runtime/bin/python",
+          "scripts": [
+            "/home/ubuntu/model-mesh-20260926/olmo-granite-coverage-extension-v1/capture-v1/code-v1/capture_phase.py"
+          ],
+          "--config": "/home/ubuntu/model-mesh-20260926/olmo-granite-coverage-extension-v1/capture-v1/code-v1/protocol-h100-v1.json",
+          "cwd": "/home/ubuntu"
+        },
+        {
+          "pid": 460735,
+          "Name": "python",
+          "State": "S (sleeping)",
+          "PPid": "1",
+          "program": "/home/ubuntu/model-mesh-20260926/runtime/bin/python",
+          "scripts": [
+            "/home/ubuntu/model-mesh-20260926/olmo-granite-coverage-extension-v1/capture-v1/code-v1/launch_capture.py"
+          ],
+          "--config": "/home/ubuntu/model-mesh-20260926/olmo-granite-coverage-extension-v1/capture-v1/code-v1/protocol-h100-v1.json",
+          "cwd": "/home/ubuntu"
+        },
+        {
+          "pid": 68068,
+          "Name": "python",
+          "State": "S (sleeping)",
+          "PPid": "1",
+          "program": "/home/ubuntu/ultravox-live-venv/bin/python",
+          "scripts": [
+            "/home/ubuntu/ultravox_campaign/serve_live_comparison.py"
+          ],
+          "cwd": "/home/ubuntu/ultravox_campaign"
+        }
+      ],
+      "related_non_gpu_processes": []
+    }
+  }
+}

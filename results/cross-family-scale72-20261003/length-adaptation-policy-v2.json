@@ -1,0 +1,87 @@
+{
+  "adaptive_candidate": true,
+  "candidate": "length-adaptation-v2",
+  "candidate_script_sha256": "1cae0338ba10ef12a20cbbc289e14a6242c20519e1254638577b92a09ced5403",
+  "cases_per_length": 32,
+  "causal_length_claim": false,
+  "checkpoint_steps": [
+    0,
+    32,
+    64,
+    96,
+    128
+  ],
+  "lengths": [
+    1024,
+    2048,
+    4096,
+    8192
+  ],
+  "objective": {
+    "ce_questions_per_update": 16,
+    "function": "cross_family_scale.train_update",
+    "gradient_clip_norm": 1.0,
+    "mse_weight": 0.05,
+    "supervised_tokens_per_update": 32
+  },
+  "optimizer": {
+    "eps": 1e-06,
+    "foreach": false,
+    "lr": 3.75e-06,
+    "name": "AdamW",
+    "weight_decay": 0.001
+  },
+  "parent_adoption_proof_sha256": "68971c98dab3ff55d4823495f04a9dda86e03a96d49834a9f5e7a0ea3dce5eb4",
+  "parent_adoption_sha256": "adad7bbcca63216757445dc7fce0a3cfbc5a9cc1551616aa0c03d04edebc68dc",
+  "parent_audit_sha256": "949881f84ff73fffa3dd0528d69c556fbcbf6f12cc57875ed6c5a533ad22486a",
+  "parent_campaign": "campaign-v13",
+  "parent_config_sha256": "2ee9c2627fbe5cca0e8795e5e1d6b3dc71160161e1fbd3551dabd590e4227b36",
+  "parent_length_adaptation_audit_sha256": "01503a36264fdfbabe48b7d3630ab78455783298a3712f93604fe3a1ce02780b",
+  "parent_length_adaptation_prepare_done_sha256": "f28479d6dc7eea7d80df3fd05152b4316719857f4da174991e9ab69deed1cba2",
+  "parent_length_adaptation_rows_sha256": "1c9a44efe995c247eac0df42169443761a0076cf07c99e83bfed9aaaa0cb4be2",
+  "parent_length_adaptation_schedule_sha256": "6ff8a0d44ef26c7d5c3c03e7607948c5fee641d2bd1487bb02786af48baca4fb",
+  "parent_length_adaptation_selection_sha256": "09778164a850588d5e7bbaf36bbaa6884b0d055e27fbd4943c092cef93fe6974",
+  "parent_length_adaptation_train_done_sha256": "a62df9a8959853754719e0c97a2c1e6bc0caa2170d63361fe8934d666e87b834",
+  "parent_selection_sha256": "cf8570599a6865bbb274c86208d2f400d711ca3f461d7a7c7b64be3250071d94",
+  "production_source_sha256": {
+    "cross_family_multigpu.py": "0b8b851da77f2a998543ebca55f967644cf02cd5f64e72e743db9f1b003186d6",
+    "cross_family_scale.py": "00b18dd978ab337c4365fb31886a74eadeac4f483451934ca3744bffe64e83a2",
+    "cross_family_scale72.py": "6db95e58e5124d66756d5ba93ebaab81566b38efb1332b92412fc3cf0f8f1130",
+    "cross_family_speed_experiments.py": "81887e2e7e807995012123fba9f712e0cc4f2257e972a6632a9c7f03601ea15d"
+  },
+  "production_source_version": "src-v10",
+  "schema_version": "scale72-length-adaptation-lower-lr-policy/v1",
+  "scientific_change": "AdamW learning rate 7.5e-6 to 3.75e-6; all other protocol fields unchanged",
+  "seed": 202610041,
+  "selected_checkpoint_sha256": "3129108a3321e101227efcaa7806a0ce9b7090ba60d7c34edb483ecb51a73fa5",
+  "selected_step": 1024,
+  "source_version": "length-adaptation-src-v2",
+  "training_data_policy": {
+    "captures_persisted": false,
+    "counterfactual_builder": "cross_family_scale72._counterfactual_training_case",
+    "development_or_final_text_used": false,
+    "identity_source": "campaign-v10/data/train.json",
+    "length_builder": "cross_family_speed_experiments.build_length_diagnostics",
+    "one_original_and_derived_counterfactual_per_update": true,
+    "unique_frozen_train_identities": 128
+  },
+  "training_policy": {
+    "frozen_parameters": [
+      "weight",
+      "bias"
+    ],
+    "immutable_buffers_after_ridge": [
+      "selected",
+      "x_mean",
+      "x_scale",
+      "y_mean",
+      "y_scale"
+    ],
+    "mode": "residual-only",
+    "trainable_parameters": [
+      "down",
+      "up"
+    ]
+  },
+  "updates": 128
+}

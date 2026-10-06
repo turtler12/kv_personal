@@ -1,0 +1,9 @@
+{
+  "command": [
+    "/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python",
+    "-u",
+    "/home/ubuntu/cross-family-scale72-20261003/completed-length-adaptation-audit-src-v2/run_completed_length_adaptation_decode_audit_v2.py"
+  ],
+  "pid": 2527189,
+  "started": 1791177133.214993
+}

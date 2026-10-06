@@ -1,0 +1,100 @@
+{
+  "code_tests_passed": 7,
+  "compatibility_changes": [
+    "Exact producer math.fsum for two descriptive selection-summary vectors",
+    "Exact producer (1-confidence)/2 quantile arithmetic"
+  ],
+  "data": {
+    "bytes": 22853791,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-layer-correspondence-v1/cases-v1.json",
+    "sha256": "fd0f9880a45f1637eae4528eaed33b2eb0319694e8774f69cd5328a86f637f28"
+  },
+  "done": {
+    "bytes": 270,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-layer-correspondence-v1/unaccepted-metadata-v1/metadata/run-v1/DONE.json",
+    "sha256": "f0d4557e827f14aae8507e482f446b02f6fe0fa1452b4f525eaaa3ce1f039296"
+  },
+  "frozen_mappings": {
+    "bytes": 3411698,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-layer-correspondence-v1/unaccepted-metadata-v1/metadata/run-v1/FROZEN-MAPPINGS.json",
+    "sha256": "685a2eb4ed744f9d07da6bb491a2738724f3029c43c32fe3025e8674ad705cf0"
+  },
+  "gpu_elapsed_seconds": 137.1388373374939,
+  "limitations": [
+    "Previously exposed TRAIN; outer cases held out only within this representation diagnostic",
+    "Historical content hashes are lineage, not reverified content",
+    "No answer-quality, globally optimal map, speed or route-qualification conclusion"
+  ],
+  "observation": {
+    "bytes": 689,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-layer-correspondence-v1/unaccepted-metadata-v1/observation.json",
+    "sha256": "6c46e3abb9d08bde017fe8fae2a5a6b5a81dd1ac64df077f53533664c01c9d2a"
+  },
+  "operator": {
+    "bytes": 1149,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-layer-correspondence-v1/unaccepted-metadata-v1/operator-binding-v1.json",
+    "sha256": "5c53fd3951f77d721dc1aa63848efe790d1de8c5952397ee56d7906b819f8400"
+  },
+  "original_artifacts_preserved": true,
+  "original_unaccepted_observation_unchanged": true,
+  "original_validator": {
+    "bytes": 43667,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-layer-correspondence-v1/validate_diagnostic.py",
+    "sha256": "73520e6296f52734be2fe6540a64d65e621424373178e418649e0a9d919282a7"
+  },
+  "physical_closure": {
+    "bytes": 112583,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-layer-correspondence-v1/unaccepted-metadata-v1/physical-closure-unaccepted.json",
+    "sha256": "25a3ec2a6e836304d628f9b6c408f65f2668e200d76c4573ee123a7e97997359"
+  },
+  "promotion_allowed": false,
+  "protocol": {
+    "bytes": 6810,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-layer-correspondence-v1/protocol-gh200-v1.json",
+    "sha256": "a844aabb492f3249000cb5a508c6cd2ddc0d2aacb6f031a0470325ece87a1c4a"
+  },
+  "pyright_errors": 0,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "raw_response": {
+    "bytes": 197665707,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-layer-correspondence-v1/unaccepted-metadata-v1/raw.stdout",
+    "sha256": "9d84bc865f4246d21ba88ae4fc932d1da52d7ac6a9025d8404afae85da3f066c"
+  },
+  "result": {
+    "bytes": 7150482,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-layer-correspondence-v1/unaccepted-metadata-v1/metadata/run-v1/result.json",
+    "sha256": "ff6b457005e7f84a3e0bdb6796de714b6deab40e978e9c15692e5d2cfb0fc2d1"
+  },
+  "reviewer": "/root/local_probe_review",
+  "root_actual_replay_session": 72537,
+  "route_qualified": false,
+  "ruff": "pass",
+  "schema": "direct-layer-diagnostic-independent-acceptance/v1",
+  "summary": {
+    "cases": 128,
+    "edge": "qwen3_to_granite",
+    "fit": 32,
+    "historical_tensor_hashes": 0,
+    "metadata_files": 147,
+    "outer": 64,
+    "selection": 32,
+    "source_layers": 36,
+    "target_layers": 40,
+    "tensor_outputs": 0,
+    "validated": true
+  },
+  "utc": "2026-10-06T00:20:30.166725+00:00",
+  "validator": {
+    "bytes": 8896,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-layer-correspondence-v1/validate_diagnostic_producer_compat_v3.py",
+    "sha256": "1dae323f3d584e6eb9c954d64edb569aa75c00e779d61e3cb8ab886c5cf1cef7"
+  },
+  "validator_test": {
+    "bytes": 7096,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-layer-correspondence-v1/test_validate_diagnostic_producer_compat_v3.py",
+    "sha256": "6a48ec4bff89d2d2a35a0fd2bbe5b933631e0e1f8b0bc042737306c674e04487"
+  },
+  "verdict": "ACCEPT_VALID_DIRECT_LAYER_DIAGNOSTIC_METADATA",
+  "winner_selected": false
+}

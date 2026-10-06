@@ -1,0 +1,35 @@
+{
+  "alpha_gradient_norm": 7.302493095397949,
+  "approved": true,
+  "config": {
+    "bytes": 5996,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/alpha-zero-bit-preserving-v1/protocol-h100-v1.json",
+    "sha256": "c2481be03d1668d9a378166da5e2931d56955bbd8a5c0417c67f34a22b3b18bc"
+  },
+  "forward_backward_passes": 2,
+  "fresh_tensor_comparisons_exact": 97,
+  "historical_tensor_files_rehashed": 0,
+  "legacy_control_comparisons_exact": 18,
+  "new_tensor_files": 0,
+  "optimizer_steps": 0,
+  "physical_closure": {
+    "bytes": 4776,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/alpha-zero-bit-preserving-v1/diagnostic-physical-closure-v1.json",
+    "sha256": "9bdf2e3f30c7e78ba8fe2cbbbf1faa4a8346cbe8b25ed49eee6556829c8b2b20"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "result": {
+    "bytes": 2285,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/alpha-zero-bit-preserving-v1/retrieved-diagnostic-v1/run-v1/result.json",
+    "sha256": "789970ea37eb4f8d4b9bd73636d41be6f40e01e73d829706b6cd722bf5c7e6dc"
+  },
+  "reviewed_by": "local_probe_review",
+  "route_qualified": false,
+  "schema": "olmo-granite-two-source-gate-alpha-zero-bit-preserving-independent-acceptance/v1",
+  "strict_identity_gate_passed": true,
+  "strict_zero_cleanups": 2,
+  "verdict": "ACCEPT_VALID_ALPHA_ZERO_BIT_PRESERVING_DIAGNOSTIC",
+  "winner_selected": false
+}

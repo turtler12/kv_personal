@@ -1,0 +1,73 @@
+{
+  "adapter_freeze_proofs": {
+    "direct_map_endpoint_03456": {
+      "bytes": 8962,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-error-decomposition-v1/attempt-v1/run-v1/decomposition/direct_map_endpoint_03456-adapter-frozen.json",
+      "sha256": "9273e7acf039b8983f2b16a7527f3d1f1006e20622dc0647fe001b34ddaaa8db"
+    },
+    "pure_kl_control_endpoint_03456": {
+      "bytes": 8967,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-error-decomposition-v1/attempt-v1/run-v1/decomposition/pure_kl_control_endpoint_03456-adapter-frozen.json",
+      "sha256": "d84a4c8d8a5753a010d5217faab8a3d658c0c4aa398c26afe3a90e0ddcef541c"
+    }
+  },
+  "adapters_frozen": true,
+  "candidate_order": [
+    "pure_kl_control_endpoint_03456",
+    "direct_map_endpoint_03456"
+  ],
+  "case_executions": 128,
+  "case_files": {
+    "direct_map_endpoint_03456": {
+      "bytes": 1122478,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-error-decomposition-v1/attempt-v1/run-v1/decomposition/direct_map_endpoint_03456-cases.jsonl",
+      "sha256": "4867b5a22d2db8bd569de4fd3f3886070afff918277a11e48bc5a823df1d2dcb"
+    },
+    "pure_kl_control_endpoint_03456": {
+      "bytes": 1124545,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-error-decomposition-v1/attempt-v1/run-v1/decomposition/pure_kl_control_endpoint_03456-cases.jsonl",
+      "sha256": "eeaf18cb2eb22cbe2881059b200d84ea83a4a5a621749e7aaaa8f3bb958bcc28"
+    }
+  },
+  "cases": 64,
+  "cleanup": {
+    "bytes": 73,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-error-decomposition-v1/attempt-v1/run-v1/cleanup.json",
+    "sha256": "645830e964e745608c2db7efb061196358d562ccdee4c29b4fc630aa0c607e4b"
+  },
+  "config_sha256": "8e495085cdb9746e707694c1da4f6118cd13fb7b958b03b2517bfa83f93e1059",
+  "elapsed_seconds": 264.5890429019928,
+  "historical_tensor_files_hashed": 0,
+  "model_after": {
+    "bytes": 113135,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-error-decomposition-v1/attempt-v1/run-v1/model-after.json",
+    "sha256": "0129e6f9d75761bc2b893310238ce43d06aa8e346608b517a15ade6b7a6ebcb3"
+  },
+  "model_before": {
+    "bytes": 113135,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-error-decomposition-v1/attempt-v1/run-v1/model-before.json",
+    "sha256": "0129e6f9d75761bc2b893310238ce43d06aa8e346608b517a15ade6b7a6ebcb3"
+  },
+  "new_efficacy_comparison_performed": false,
+  "new_tensor_files_written": 0,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "resources": {
+    "bytes": 64654,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-error-decomposition-v1/attempt-v1/run-v1/resources.jsonl",
+    "sha256": "76742d4bfe9c3aa4ae3b0f5a553a2a5f6e36fa12e9b9e3f8d0748f6d1a936d47"
+  },
+  "route_qualified": false,
+  "schema": "qwen-granite-cache-error-decomposition-result/v1",
+  "seeded_controls_inherited": true,
+  "strict_zero": true,
+  "summary": {
+    "bytes": 117267,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-error-decomposition-v1/attempt-v1/run-v1/decomposition/summary.json",
+    "sha256": "50dce2b44aaf169bd534839eaf5aeb3162fe23f846b748f5e5e791aa9b33f50e"
+  },
+  "tensor_outputs_persisted": 0,
+  "winner_selected": false,
+  "wrong_source_controls_inherited": true
+}

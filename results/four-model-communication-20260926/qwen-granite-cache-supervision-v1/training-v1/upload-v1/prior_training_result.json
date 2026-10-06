@@ -1,0 +1,148 @@
+{
+  "accepted_source_capture_consumed": true,
+  "added_updates": 960,
+  "admission": {
+    "bytes": 409,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-matched-fresh-coverage-v1/training-budget-contract-v1/attempt-v1/run-v1/admission.json",
+    "sha256": "c4c5ee735609942d7375424b82b32581a79def37ea39c48c16c1ae59ee4cea5a"
+  },
+  "capture_acceptance": {
+    "bytes": 1620,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-matched-fresh-coverage-v1/training-budget-contract-v1/code-v1/capture-independent-acceptance-v1.json",
+    "sha256": "44b3075f56fb757b5f2e735247978accb6c5f0f7f9e36f2a4ff8e213acb28736"
+  },
+  "capture_physical_closure": {
+    "bytes": 276261,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-matched-fresh-coverage-v1/training-budget-contract-v1/code-v1/capture-physical-closure-v1.json",
+    "sha256": "ff1da08a461dbd085259f8efe9cb1427367ebbb5a8f3e335a67d0e19d451cf6c"
+  },
+  "cleanup": {
+    "bytes": 73,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-matched-fresh-coverage-v1/training-budget-contract-v1/attempt-v1/run-v1/cleanup.json",
+    "sha256": "645830e964e745608c2db7efb061196358d562ccdee4c29b4fc630aa0c607e4b"
+  },
+  "config_sha256": "c3a43bfc6810a4d3db35d58ebc003e2470cc29a46026511ad9f9b5f0ae56d2a0",
+  "cumulative_updates": 2496,
+  "data": {
+    "bytes": 9169267,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-matched-fresh-coverage-v1/training-budget-contract-v1/code-v1/cases-v1.json",
+    "sha256": "9860b6072800e92749486fbeffe310ac86405844724991e60cee229eed7ea1db"
+  },
+  "data_acceptance": {
+    "bytes": 893,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-matched-fresh-coverage-v1/training-budget-contract-v1/code-v1/data-independent-acceptance-v1.json",
+    "sha256": "fd42635ae23611d5799395fd7bfcb2e5e26de6744165537393c2e1c64258b13f"
+  },
+  "dev_evaluation_performed": false,
+  "dev_source_values_loaded": false,
+  "endpoint": {
+    "bytes": 5345,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-matched-fresh-coverage-v1/training-budget-contract-v1/attempt-v1/run-v1/training/adapter-endpoint-02496.json",
+    "sha256": "0ffda2680101e8287bb5101194a1d0b470191a7c933def13e52766c6c8db6010"
+  },
+  "endpoint_change_proof": {
+    "bytes": 480,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-matched-fresh-coverage-v1/training-budget-contract-v1/attempt-v1/run-v1/training/endpoint-change-proof.json",
+    "sha256": "5550262b8dfed9c68dd9ee7c9ecd1eba0619faa8915f3e6e694b96cff8075e5b"
+  },
+  "endpoint_frozen": {
+    "bytes": 2254,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-matched-fresh-coverage-v1/training-budget-contract-v1/attempt-v1/run-v1/training/ENDPOINT-FROZEN.json",
+    "sha256": "d37024f6d259de63e31ed701614e49252af6a2fb962c91a4c8bed20ce06cc842"
+  },
+  "evaluation_performed": false,
+  "fresh_optimizer": true,
+  "model_after": {
+    "bytes": 113135,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-matched-fresh-coverage-v1/training-budget-contract-v1/attempt-v1/run-v1/model-after.json",
+    "sha256": "0129e6f9d75761bc2b893310238ce43d06aa8e346608b517a15ade6b7a6ebcb3"
+  },
+  "model_before": {
+    "bytes": 113135,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-matched-fresh-coverage-v1/training-budget-contract-v1/attempt-v1/run-v1/model-before.json",
+    "sha256": "0129e6f9d75761bc2b893310238ce43d06aa8e346608b517a15ade6b7a6ebcb3"
+  },
+  "operative_source_cases": 960,
+  "optimizer_state_after_first_update": {
+    "bytes": 1531,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-matched-fresh-coverage-v1/training-budget-contract-v1/attempt-v1/run-v1/training/optimizer-state-after-first-update.json",
+    "sha256": "ca1ed0880e680787653c2e362564f9d4a0e8a28c4439547db2b9980294f5bec4"
+  },
+  "optimizer_state_final": {
+    "bytes": 1551,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-matched-fresh-coverage-v1/training-budget-contract-v1/attempt-v1/run-v1/training/optimizer-state-final.json",
+    "sha256": "f38259a8d8d8d8c2c5bf819160fb1c5cc8a914b9d15c8845c616abadd1245171"
+  },
+  "optimizer_state_resumed": false,
+  "optimizer_steps": 960,
+  "prior_training_acceptance": {
+    "bytes": 893,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-matched-fresh-coverage-v1/training-budget-contract-v1/code-v1/prior-training-acceptance-v1.json",
+    "sha256": "64cd0a2a71ee3a5f031f8749b5e1261a1b4aeaa1d897937b449f886905adec85"
+  },
+  "prior_training_physical_closure": {
+    "bytes": 253784,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-matched-fresh-coverage-v1/training-budget-contract-v1/code-v1/prior-training-physical-closure-v1.json",
+    "sha256": "3a9cae8cf327c3cc876e64ba16e2fa6c7638883da3b4ee6f6d3e2fcb4298e6c5"
+  },
+  "prior_training_result": {
+    "bytes": 6821,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-matched-fresh-coverage-v1/training-budget-contract-v1/code-v1/prior-training-result.json",
+    "sha256": "c72d9b74f382ef78107f57fa262d896e4abc92a6428f663e13e27b5a9641ba2b"
+  },
+  "prior_updates": 1536,
+  "promotion_allowed": false,
+  "prospective_inputs": {
+    "bytes": 20919,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-matched-fresh-coverage-v1/training-budget-contract-v1/code-v1/prospective-inputs-v1.json",
+    "sha256": "00db67450e8f04b9fadca7de6d0b1774afa29ff2a1eefa76353a8852d40cdb5e"
+  },
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "resources": {
+    "bytes": 471007,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-matched-fresh-coverage-v1/training-budget-contract-v1/attempt-v1/run-v1/resources.jsonl",
+    "sha256": "54b3d648e6f3b1343ee663f33d0eb98eeb7fa73715c0d226cdb968fd263079d7"
+  },
+  "route_qualified": false,
+  "runtime_controls": {
+    "bytes": 500,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-matched-fresh-coverage-v1/training-budget-contract-v1/attempt-v1/run-v1/runtime-controls.json",
+    "sha256": "006404602fdee8adcd98ac2f420e9babcd61c0da7afda2d1a1871617a8c63c3f"
+  },
+  "schema": "qwen-granite-matched-fresh-coverage-training-result/v1",
+  "seeded_control_identity": {
+    "bytes": 5645,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-matched-fresh-coverage-v1/training-budget-contract-v1/attempt-v1/run-v1/training/seeded-control-identity.json",
+    "sha256": "9826a2eb678627ed5fd3c808c734bb79f66862254cdb6b5b77b88d3d9056135e"
+  },
+  "source_manifest": {
+    "bytes": 61033189,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-matched-fresh-coverage-v1/training-budget-contract-v1/code-v1/source-combined-manifest.json",
+    "sha256": "cbe5a9fe8f11f3be298d7e60db591259ab9402a80b14597ee415b4a37f3b827f"
+  },
+  "starting_checkpoint_identity": {
+    "bytes": 1320,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-matched-fresh-coverage-v1/training-budget-contract-v1/attempt-v1/run-v1/training/starting-checkpoint-identity.json",
+    "sha256": "0848161be74207e52a845fcdf79e78fab311ce282ae080c4de7e292c8b5c4d59"
+  },
+  "strict_zero": true,
+  "tensor_inventory": {
+    "bytes": 608,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-matched-fresh-coverage-v1/training-budget-contract-v1/attempt-v1/run-v1/tensor-inventory.json",
+    "sha256": "db0c8c081719597c06588a0fa0758727d09352ca7c1c4b2abc190431b99d9aa4"
+  },
+  "training_performed": true,
+  "training_source_manifest": {
+    "bytes": 57322940,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-matched-fresh-coverage-v1/training-budget-contract-v1/code-v1/training-source-manifest-v1.json",
+    "sha256": "08da5e54b4064bfe08dd8ea9b2eec5a47874ec9d077b516759a60cb546bb8d9c"
+  },
+  "training_summary": {
+    "bytes": 1160,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-matched-fresh-coverage-v1/training-budget-contract-v1/attempt-v1/run-v1/training/summary.json",
+    "sha256": "9d7618ea2bfae5ff15336b1e724bd133fbaf021e698912218f772c6556be5612"
+  },
+  "updates": 960,
+  "winner_selected": false
+}

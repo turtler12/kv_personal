@@ -1,0 +1,15 @@
+{
+  "approved": true,
+  "archive_sha256": "a6f878b9d735d6fc8890239dd00c30b86baf32e7b0f0f174d7109b04b9e0c10f",
+  "config_sha256": "db8b9f115dc4d79dcd2df1e79addaa803725bbbbeb8b86edccc31660de770a9e",
+  "driver_sha256": "2cd0175a937e86b26ba9dd67036bfeaf60a33cd50526188364fc1e897b05a166",
+  "launcher_sha256": "8151530b32bb233f1285328267ba69769f22852db37994a016e9f84b7822c1d9",
+  "manifest_sha256": "eee6a3b7ad2dba86d042096ac72b3aa42d0007f06029168ccc2aab8c72d4462d",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "olmo-granite-two-source-gate-source-capture-independent-readiness/v1",
+  "verdict": "APPROVE_SOURCE_CAPTURE_RUN",
+  "winner_selected": false
+}

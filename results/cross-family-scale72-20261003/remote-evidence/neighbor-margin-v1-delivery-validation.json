@@ -1,0 +1,16 @@
+{
+  "all_gates_preserved": true,
+  "audit_sha256": "790cb6fea51e93659af0c2a06940b5ab8692ca725f982f4804a876cd516c45e7",
+  "files": {
+    "DEVELOPMENT-neighbor-margin-v1-RESULTS.md": "0a7d023953fef6618a9f532267a92c1e7ad62a36488f0f603a3369115023d9af",
+    "RESULTS.md": "0a7d023953fef6618a9f532267a92c1e7ad62a36488f0f603a3369115023d9af",
+    "development-neighbor-margin-v1-latency.pdf": "9b2142d6f6d80801742edb0eb180a76246deae9931f2c874b3aa0e97fea9d44d",
+    "development-neighbor-margin-v1-latency.png": "245171a856fab882e2cda4af932ff8e31de6835c187964eaba561e2f43f9c8c2",
+    "development-neighbor-margin-v1-quality.pdf": "47d2e6ed339ef2e90d71bb1cb167b864e67fb11eda309cc8903903e4d3b8dd83",
+    "development-neighbor-margin-v1-quality.png": "74ad81b088e0dc56027ae47c97ef60f885fd178849b7f326da5e7c50867349de"
+  },
+  "final_used": false,
+  "pdf_visual_review": "passed after fixing footer overlap; both Poppler PNG renders inspected",
+  "plotter_sha256": "5999f84d86d43e793bc8212b3a85aaeea9c736fe2dbd746ef8a8d317d8adbd3c",
+  "scientific_acceptance_passed": false
+}

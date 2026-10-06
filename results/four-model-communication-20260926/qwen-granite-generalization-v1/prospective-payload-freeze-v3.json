@@ -1,0 +1,74 @@
+{
+  "bundle": {
+    "archive": {
+      "bytes": 5577197,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-generalization-v1/code-config-data-v1.tar.gz",
+      "sha256": "bc198330e8b0e97cedcff07aded8cd33169748f8865d0794d8693e80ebcbfec1"
+    },
+    "config": {
+      "bytes": 9533,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-generalization-v1/code-v1/protocol-gh200-v1.json",
+      "sha256": "b4fdc2dbc898dd73f3b434c4d4c35764ef68ca442cb6d7229008b9bfe7e5418e"
+    },
+    "manifest": {
+      "bytes": 7299,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-generalization-v1/upload-manifest-v1.json",
+      "sha256": "db7eab267040a1ad0e15a4e59116f0cf102cb97d32d33cb1d86fb61dbc367780"
+    }
+  },
+  "changes_since_prior_freeze": "Local collector cleanup-stage ownership validation and regression only. Remote 28-member payload, science, data, checkpoints, mapping and gates byte-identical. H held-out quality outcomes remain unread.",
+  "code_files": {
+    "build_bundle.py": {
+      "bytes": 10786,
+      "sha256": "dd7570b246cd915363da072c33d51276987d0be5ad628794ec4b65e373265f23"
+    },
+    "collect_evaluation.py": {
+      "bytes": 23777,
+      "sha256": "71326473b9216380500aa6d0862a27078a97eeb96b020111fcb4415f28c22932"
+    },
+    "compare_generalization.py": {
+      "bytes": 2678,
+      "sha256": "45d0dbd073a8432d74966f2b839b4f3470f19b4c7ebedf5d9c0710ec47bdea6e"
+    },
+    "eval_phase.py": {
+      "bytes": 39246,
+      "sha256": "edbc3f2dad610fc6d1ce4fc863b2d9a39a036e87f92bcb93cc49317c93e88bdb"
+    },
+    "evaluate_generalization.py": {
+      "bytes": 5477,
+      "sha256": "07015ad7fdfd7cd2be837d586518a71105928fc37d0c0cb25017f55787444b45"
+    },
+    "launch_evaluation.py": {
+      "bytes": 13082,
+      "sha256": "c3ba640fac1896023de259355e2bcef3f4948a4ea2c5399d367c9983ecabd329"
+    },
+    "operate.py": {
+      "bytes": 8614,
+      "sha256": "0e0a793687d6735269234f91a0a5a09b41ed79fdce86d991db24f1d9e3ebc4fd"
+    },
+    "test_launch_evaluation.py": {
+      "bytes": 1660,
+      "sha256": "66fa2b55747887a76a9f71b950c3551f6eea2446d8d38c0d331a5367f25ac77e"
+    },
+    "test_pipeline.py": {
+      "bytes": 14300,
+      "sha256": "d5b1fbc861dfb6809f53b25844ca228a72d5980feed20515ad39121838971512"
+    }
+  },
+  "coverage_extension_dev_outcomes_observed": false,
+  "independent_readiness_required_before_gpu_run": true,
+  "local_verification": {
+    "embedded_remote_checker_compile": "passed",
+    "pyright_errors": 0,
+    "ruff": "passed",
+    "tests_passed": 21
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-generalization-prospective-payload-freeze/v1",
+  "supersedes": "prospective-payload-freeze-v2.json",
+  "unix": 1791014150.3042839,
+  "winner_selected": false
+}

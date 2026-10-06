@@ -1,0 +1,24 @@
+{
+  "approved": true,
+  "cases": {
+    "bytes": 9169267,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/data-v1/cases-v1.json",
+    "sha256": "9860b6072800e92749486fbeffe310ac86405844724991e60cee229eed7ea1db"
+  },
+  "cases_count": 1024,
+  "final_cohort_frozen": true,
+  "gpu_used": false,
+  "model_forward_performed": false,
+  "network_used": false,
+  "ordered_case_ids_sha256": "22569768f0a98d4ac2414ecb81710514f77599ff5b1894c4e6e9dd4f18c5d58e",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-matched-fresh-coverage-data-independent-acceptance/v1",
+  "tensor_values_read": false,
+  "training_cases": 960,
+  "validation_cases": 64,
+  "verdict": "ACCEPT_FROZEN_MATCHED_FRESH_COHORT",
+  "winner_selected": false
+}

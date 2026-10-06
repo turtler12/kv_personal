@@ -1,0 +1,20 @@
+{
+  "approved": true,
+  "component": "payload-freezer",
+  "files": {
+    "freeze_training_payload.py": {
+      "bytes": 7303,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/training-v1/freeze_training_payload.py",
+      "sha256": "68928e491d5e4cccdcc59c8fa376cc880e33809aace5d6ddd5dabeaad0564d9e"
+    }
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reviewed_by": "/root/local_probe_review",
+  "reviewed_original_path": "/private/tmp/p_freeze_training_bundle_20261006.py",
+  "route_qualified": false,
+  "schema": "qwen-granite-direct-map-quality-training-component-code-review/v1",
+  "verdict": "APPROVE_EXCLUSIVE_REVIEW_BOUND_METADATA_PAYLOAD_FREEZER",
+  "winner_selected": false
+}

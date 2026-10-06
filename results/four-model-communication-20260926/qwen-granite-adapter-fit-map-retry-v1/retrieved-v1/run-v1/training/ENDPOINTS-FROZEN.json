@@ -1,0 +1,15 @@
+{
+  "checkpoint_inventory": {
+    "bytes": 17837,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-adapter-fit-map-retry-v1/attempt-v1/run-v1/training/checkpoint-inventory.json",
+    "sha256": "46586ebf8c5ba7fe73ab925d35ed4733f98511ab1a8c86b4d7b5b685b8c8657a"
+  },
+  "endpoint_evaluation_observed": false,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-adapter-fit-endpoints-frozen/v1",
+  "start_evaluation_observed": true,
+  "winner_selected": false
+}

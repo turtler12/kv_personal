@@ -1,0 +1,31 @@
+{
+  "exact_repairs": [
+    "compare readiness canonical data hash to canonical(data), retaining serialized byte integrity check",
+    "require exact frozen candidate_validation donor study_split",
+    "isolated evaluation-readiness-retry-v2 output paths"
+  ],
+  "full_actual_metadata_validate_config_replay_passed": true,
+  "heldout_cases": 64,
+  "new_data_or_checkpoint_selected": false,
+  "old_artifacts_preserved": true,
+  "original_digest_failure": {
+    "bytes": 853,
+    "path": "results/four-model-communication-20260926/olmo-granite-route-v1/evaluation-v1/remote-cpu-preflight-failure-v1.json",
+    "sha256": "aa8b62665828fce119306f3ba33f82a6a300840d3fcb998e1d74fc6ad1fc2e34"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "olmo-granite-route-evaluation-readiness-recovery/v2",
+  "scientific_protocol_changed": false,
+  "split_label_failure": {
+    "bytes": 947,
+    "path": "results/four-model-communication-20260926/olmo-granite-route-v1/evaluation-readiness-retry-v1/remote-cpu-preflight-failure-v1.json",
+    "sha256": "702ff57768a548b2f15f27ef73595adf9a0c8781d40b3c85d21871a778205e9c"
+  },
+  "tensor_stat_test_substitution": "Only 3 unavailable remote tensor stat checks use already accepted fit/training physical bindings; no tensor files opened. Actual remote CPU preflight must still validate real stat.",
+  "tests_passed": 11,
+  "timestamp_utc": "2026-10-03T03:43:41.069923+00:00",
+  "winner_selected": false
+}

@@ -1,0 +1,18 @@
+{
+  "approved": true,
+  "archive_sha256": "0d4f50bc29d59c9bacf98752f209b3c25fdff706444f2e978bf984a8cd859765",
+  "code_review_sha256": "8035f4d9414d3a27692c3d6a6ea54ff45748fcd067ef72a499b12b219da860d2",
+  "collector_sha256": "b2fa2c109b537e3ae433f944b20c9f81ab40b0092935c805734d471bc6ebc8bf",
+  "comparator_sha256": "f45082922076001ebe73767d24fd727fda9f1d9a30e1a440c29545f0af9f44fc",
+  "config_sha256": "7d9c15d0cc2adc34001e73eee1c0b124564c6dc852769e30578e217e23dd779d",
+  "driver_sha256": "fd08dc41cdbd4af2d516c6de28478b08b63e46dbdda6255303f09342451b5dc7",
+  "launcher_sha256": "63b894f0c842de4a938dd0572834cc67a77912ae9651aab60f054ee2f434494b",
+  "manifest_sha256": "511f1c8d785bf99d5c4c987946d56a75f0b07b2de5a8257b0f7221fddd524326",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "olmo-granite-primary-capacity-evaluation-independent-readiness/v1",
+  "verdict": "APPROVE_FIXED_PRIMARY_CAPACITY_EVALUATION_RUN",
+  "winner_selected": false
+}

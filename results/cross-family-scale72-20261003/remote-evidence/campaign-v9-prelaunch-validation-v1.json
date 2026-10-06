@@ -1,0 +1,34 @@
+{
+  "artifact_sha256": {
+    "config": "8c019b5b08df65c6c30a2a72570b9610ccf8cc4f74910490d30a7ba4ea253c7f",
+    "cpu_audit": "2996d8e3f83e56660999fffc68cfdcd4c57db9b4907d2418b625f665b5d14a34",
+    "derived_cases": "7ad4859da6636530ceef3ef6ed1c5751e1692999a9c0bc33e4ed5a5caf60b513",
+    "iteration": "00a258e3fded8fdbe42a39f5eb00910db4d1805d872b8a721cfd8943f8ece58d",
+    "manifest": "43d3262ea8302766d69f09e9aa0a1791109c187b429c42ea1aeeb2be3735a755",
+    "prelaunch_validator": "fe04058599366b1621e92489a12a9c3b5b760057b4ef48dbe26a69234aceec41",
+    "prepare_done": "0428a809c7215b5d5e9c649cf296d4570d4b0c14c1c114a17ae738d3bf4beb20",
+    "prepare_exit": "7eb2540f52666ff09ce2da8ec926910a9a75411a61ae0ec9088bdd8e5be42e3a",
+    "prepare_supervisor": "a5645ad7dfdc4e1162c3225ea3ca26f6373e2744f4b7d7ee1ec8896a3ef3e39c",
+    "validator": "d9869859eadc5b6b2381d789a5d04b8964c38cbc0e5bbc2751bdeacbf331493e"
+  },
+  "data_bytes_unchanged": true,
+  "derived_counterfactual_cases": 512,
+  "production_source_unchanged": true,
+  "runtime_repair": {
+    "failed_exit_code": 1,
+    "failed_prepare_exit_sha256": "e555bbdc0b35470ff0f68ad98722c8596382ced0cb8c320388ec890552acbbaf",
+    "failed_prepare_launch_sha256": "d3dbaaa8415f06429975b692ffe54fab2405881da46454c18fed48b0d393b13b",
+    "failed_prepare_log_sha256": "d5ca97eb7530f5e479759ec36700c8bf81cc1d9376595247c8d6c655afafe8c2",
+    "failed_prepare_supervisor_sha256": "2cd41fa3c3f9cbd9733621e3958dbacc1b5353dd8cd32213928b0ce4e6cfc035",
+    "failed_stage": "prepare",
+    "gpu_used": false,
+    "predecessor_campaign": "campaign-v8",
+    "predecessor_output_absent": true,
+    "predecessor_source_version": "src-v7",
+    "repair": "stage the omitted parent tokenizer-audit evidence; scientific protocol unchanged",
+    "schema_version": "scale72-rank128-runtime-repair/v1"
+  },
+  "schema_version": "independent-scale72-v9-prelaunch-validation/v1",
+  "scientific_change": "rank 64 to 128 only; V8 packaging failure repaired in V9",
+  "validation_passed": true
+}

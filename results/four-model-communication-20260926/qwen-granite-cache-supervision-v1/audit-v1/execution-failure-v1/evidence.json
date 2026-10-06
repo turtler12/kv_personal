@@ -1,0 +1,54 @@
+{
+  "audit_published": false,
+  "cause": "Legacy verified capture acceptance stores unique_case_ids as count64; generic identity parser expects a list. No availability result exists.",
+  "child_reaped": true,
+  "elapsed_seconds": 149.463308095932,
+  "exec_session": 36577,
+  "exit_code": 1,
+  "files": {
+    "audit-config-v1.json": {
+      "bytes": 2555,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/audit-v1/audit-config-v1.json",
+      "sha256": "b0c52488fc4d097a43205e79c7adaa2c7049d9e24ab5e7992182e532f90494cf"
+    },
+    "availability-audit-failure-v1.json": {
+      "bytes": 531,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/audit-v1/availability-audit-failure-v1.json",
+      "sha256": "f042c825bd01472ff5ce974c707fa1acdeb1e023ddc6474c936852cedc29430f"
+    },
+    "code-review-v1.json": {
+      "bytes": 2051,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/audit-v1/code-review-v1.json",
+      "sha256": "44243f00ed38b747d94c3b0165b98b0f79e487fa6e3877ee1be3bc4ff768547b"
+    },
+    "exit.json": {
+      "bytes": 158,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/audit-v1/execution-failure-v1/exit.json",
+      "sha256": "463857b3ace66bcf2e15d6ea069f38fc9769d82848724d16e1ef0bec6a11d3e2"
+    },
+    "launch.json": {
+      "bytes": 842,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/audit-v1/execution-failure-v1/launch.json",
+      "sha256": "3fecdbd6e552dd442fb94df8b12c8c528db8bbcaad41414edcc608a213f30cca"
+    },
+    "prepare_availability.py": {
+      "bytes": 19503,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/audit-v1/prepare_availability.py",
+      "sha256": "48468514afa735465f6b41b89447cc10571ac53a73bd9dad1d1da1565131d2b4"
+    },
+    "stdout-stderr.log": {
+      "bytes": 2969,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/audit-v1/execution-failure-v1/stdout-stderr.log",
+      "sha256": "3ab17cad459ced786b12645f27d58c8f9763ab50e43198feab218ea5118d2f23"
+    }
+  },
+  "gpu_used": false,
+  "pid": 45621,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-cache-supervision-availability-execution-failure/v1",
+  "selection_performed": false,
+  "winner_selected": false
+}

@@ -1,0 +1,60 @@
+{
+  "schema": "onetriangle.no-context-worker-failure-receipt.v3",
+  "status": "worker-ready-smoke-incomplete",
+  "benchmark_questions_run": false,
+  "retry_performed": false,
+  "worker": {
+    "listen": "127.0.0.1:8777",
+    "physical_gpus": [7],
+    "supervisor_pid": 2518288,
+    "server_pid": 2518292,
+    "manifest": "no-context-worker-manifest-v3.json",
+    "manifest_sha256": "0c47f02b1197eb225fb9d38c610e58ec032bd3725a2ed5e27dbec9094a765ccd",
+    "fit_verified": true,
+    "gpu7_memory_after_load_mib": {
+      "used": 63215,
+      "free": 17865,
+      "total": 81559
+    }
+  },
+  "admission": {
+    "receipt": "no-context-gpu7-admission.txt",
+    "gpu7_used_memory_before_launch_mib": 0,
+    "gpu7_compute_processes_before_launch": 0,
+    "lease_before_launch": "available"
+  },
+  "smoke": {
+    "scope": "synthetic target-only sampling equivalence; no benchmark cases",
+    "reference": "sampling-smoke-v3-target-raw.json",
+    "reference_sha256": "5faa7d46d384556d0ef470379c3a668230c8036d808e56afa75cfe9115835161",
+    "target_prefill_succeeded": true,
+    "decode_equivalence_established": false,
+    "cpu_source_telemetry": {
+      "prefill_tokens": 0,
+      "transfer_native_tokens": 0,
+      "transfer_refresh_tokens": 0,
+      "decode_forward_tokens": 0
+    },
+    "raw_output": "no-context-sampling-smoke-v3-raw.json",
+    "raw_output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "raw_output_bytes": 0
+  },
+  "failure": {
+    "boundary": "local SSH forwarding path",
+    "tunnel_pid": 65715,
+    "tunnel_receipt": "no-context-tunnel-v3.json",
+    "tunnel_log": "no-context-tunnel-v3.log",
+    "tunnel_log_sha256": "baf7dc0b17993362391d03c2133c0402fbf097ff2385b8e9ddc26a3459d928ba",
+    "tunnel_error": "Timeout, server 209.20.157.40 not responding.",
+    "worker_snapshot": "no-context-worker-failure-v3.txt",
+    "worker_snapshot_sha256": "c77308b21b29378a100e9ae33d0ca67317bd09ff32cd32639904bcb24cd329e7"
+  },
+  "cleanup": {
+    "receipt": "orphan-cleanup-after-tunnel-failure.json",
+    "receipt_sha256": "969976d19e2ee90c92982d38fc06c17b1e8b9b2e4dfddd05244c18c5a49a85a2",
+    "second_worker_sessions_after_cleanup": 0,
+    "second_worker_cache_bytes_after_cleanup": 0,
+    "worker_ready_after_cleanup": true
+  },
+  "interpretation": "GPU7 admission and model fit succeeded, but sampling equivalence is unestablished because the local tunnel failed after prefill and before decode results were captured."
+}

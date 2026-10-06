@@ -1,0 +1,17 @@
+{
+  "added_tensors": 0,
+  "arm": "direct_primary_monotone",
+  "base_tensors": 13,
+  "changed_base_tensors": 9,
+  "endpoint_manifest_sha256": "9afd9c55ef95f21e707526498e5fbf35d05aef0fa29d91224c3c80b557f7c0ec",
+  "mapping": "direct_primary_monotone",
+  "mapping_sha256": "2ff7d727acc096f666afd5fcad4b956732b4eced9d6d04860ab9cc95894369b9",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-direct-map-quality-endpoint-change-proof/v1",
+  "selected_buffer_changed": true,
+  "starting_manifest_sha256": "b6577fda905ad7cafe635f01004fb709d53d2eb89e7670fa609c0277caaa376e",
+  "winner_selected": false
+}

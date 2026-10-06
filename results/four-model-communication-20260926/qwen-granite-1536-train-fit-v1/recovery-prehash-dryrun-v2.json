@@ -1,0 +1,9 @@
+{
+  "checkpoint_stats": 3,
+  "executed_prefix_sha256": "f949a1b92f03aeb8966f678f542339b9c32f0df5377b1138ff5bdf27639b2e59",
+  "new_tensor_hashes_performed": 0,
+  "prehash_metadata_validated": true,
+  "recovery_collector_sha256": "bd294ed5ccb16546c411a4353622166be12244e13e1e37c32974c44fa9406d51",
+  "source_stats": 64,
+  "tensor_transport_performed": false
+}

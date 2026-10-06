@@ -1,0 +1,23 @@
+{
+  "checkpoint_tensor_dataset_transfer": false,
+  "core_tests_passed": 22,
+  "files": {
+    "ALIGNMENT-IDENTIFIABILITY-v1-PLAN.md": "846d00abc3d7ce4a5f1641e0c411ccea4c14f06e6fe3836928abf4b3ef87cb98",
+    "audit_alignment_identifiability_v1.py": "ed6cc040bc63fb0cbdf7ff692f4f030934c67e02a33805ec8ec48f7402d2f1d5",
+    "deploy_alignment_identifiability_v1.py": "ca96056abbf88b2678837687aea0e55c18d5f95d074b8759a327402c22235ad3",
+    "deployment-manifest-alignment-identifiability-v1.json": "6d927b86f7e86afdd12080d6f6bec604e965cb49fa878b6694fe0848f419aeac",
+    "retrieve_alignment_identifiability_v1.py": "d00cdf6918b93d85873e265ac28e0c7e027e501ded620de34ac56482ebb24d2a",
+    "test_alignment_identifiability_utilities_v1.py": "823d55a7eef5cb2d59b340575731f700f46c08b774b6455cfc96d6a79b357186",
+    "test_audit_alignment_identifiability_v1.py": "041df3e5a1da2207af3f30f6e4be8f53fc8d193ef322cc6271d0e4d020f0b6d9"
+  },
+  "independent_core_review": "OKAY",
+  "launch_wrapper_pid": 2632228,
+  "output_version": "alignment-identifiability-v1",
+  "pyright": "passed",
+  "root_operational_review": "passed",
+  "ruff": "passed",
+  "schema_version": "alignment-identifiability-local-readiness/v1",
+  "source_version": "alignment-identifiability-src-v1",
+  "time": 1791244569.442966,
+  "utilities_tests_passed": 62
+}

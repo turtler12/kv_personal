@@ -1,0 +1,46 @@
+{
+  "added_updates": 960,
+  "cumulative_updates": 1536,
+  "endpoint": {
+    "bytes": 5293,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-960-v1/training-v1/attempt-v1/run-v1/training/adapter-endpoint-01536.json",
+    "sha256": "b12ea092ab0fcf08b6a2e3a7bd0c60d8e4eaf459f465ea78586a0911fd1960cf"
+  },
+  "endpoint_change_proof": {
+    "bytes": 470,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-960-v1/training-v1/attempt-v1/run-v1/training/endpoint-change-proof.json",
+    "sha256": "adc3117ef639e200fe1cddcbcee0684c0fe7c9acaacf5c9d5ed3a6e458dd6258"
+  },
+  "evaluation_observed": false,
+  "final_optimizer_state": {
+    "bytes": 1541,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-960-v1/training-v1/attempt-v1/run-v1/training/optimizer-state-final.json",
+    "sha256": "c7d1b2a4a393f6c49ca009f9466888b62fb67db0324ffb0199506eb8c81b8020"
+  },
+  "fresh_optimizer": true,
+  "optimizer_state_resumed": false,
+  "optimizer_steps": 960,
+  "prior_updates": 576,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-coverage-960-training-endpoint-frozen/v1",
+  "seeded_control_identity": {
+    "bytes": 5635,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-960-v1/training-v1/attempt-v1/run-v1/training/seeded-control-identity.json",
+    "sha256": "a6009adf2e265a79381640d32327e2e48a6a394806c89a0551d4e82ed658ffdb"
+  },
+  "starting_checkpoint_identity": {
+    "bytes": 1334,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-960-v1/training-v1/attempt-v1/run-v1/training/starting-checkpoint-identity.json",
+    "sha256": "c6772839843f9d945f03a553c151dbbf05289c912819bda9a36b830ad97d3c8d"
+  },
+  "training_summary": {
+    "bytes": 1129,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-960-v1/training-v1/attempt-v1/run-v1/training/summary.json",
+    "sha256": "efecb5ef7e6dc35cce1e64cf53a8c1f51f4d4c84ba710bcbd392a684787d0b4c"
+  },
+  "updates": 960,
+  "winner_selected": false
+}

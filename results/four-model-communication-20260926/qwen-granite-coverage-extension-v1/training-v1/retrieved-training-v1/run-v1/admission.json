@@ -1,0 +1,16 @@
+{
+  "free_disk_bytes": 2618744074240,
+  "gpu": {
+    "free_bytes": 81213259776,
+    "total_bytes": 102625181696,
+    "uuid": "GPU-6921986c-762e-7cca-b03f-abc354e13109"
+  },
+  "host_memory": {
+    "available_bytes": 515722772480,
+    "process_rss_bytes": 544473088
+  },
+  "own_bytes": 0,
+  "processes": [],
+  "schema": "qwen-granite-coverage-extension-training-admission/v1",
+  "unix": 1791017505.5250418
+}

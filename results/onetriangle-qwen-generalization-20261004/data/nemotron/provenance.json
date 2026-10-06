@@ -1,0 +1,57 @@
+{
+  "purpose": "Raw, pinned corpus staging for later teacher-forced KV-translator research; this receipt neither trains a model nor selects a subset.",
+  "retrieval_started_utc": "2026-10-05T02:28:00Z",
+  "retrieval_completed_utc": "2026-10-05T02:34:31Z",
+  "repository": "nvidia/Nemotron-SFT-Instruction-Following-Chat-v2",
+  "revision": "df5d0311e86d1471d413f3aec4fdee338e6de51c",
+  "repository_url": "https://huggingface.co/datasets/nvidia/Nemotron-SFT-Instruction-Following-Chat-v2/tree/df5d0311e86d1471d413f3aec4fdee338e6de51c",
+  "card_url": "https://huggingface.co/datasets/nvidia/Nemotron-SFT-Instruction-Following-Chat-v2/blob/df5d0311e86d1471d413f3aec4fdee338e6de51c/README.md",
+  "license": "ODC-By (declared by the pinned NVIDIA dataset card)",
+  "raw_remote_directory": "/home/ubuntu/onetriangle-qwen-generalization-20261004/data/nemotron",
+  "transfer_protocol": {
+    "tool": "curl --fail --location --retry 12 --retry-all-errors",
+    "resumption": "A .part file is resumed with --continue-at -; a final file is created only after SHA-256 and exact-byte checks pass.",
+    "verification_source": "The df5 LFS pointer values are shown as the parent values in the immediate official child commit https://huggingface.co/datasets/nvidia/Nemotron-SFT-Instruction-Following-Chat-v2/commit/1a9454ed054b8544503ab8d8c0a519d141a44c5b"
+  },
+  "files": [
+    {
+      "path": "data/reasoning_off.jsonl",
+      "url": "https://huggingface.co/datasets/nvidia/Nemotron-SFT-Instruction-Following-Chat-v2/resolve/df5d0311e86d1471d413f3aec4fdee338e6de51c/data/reasoning_off.jsonl?download=true",
+      "expected_sha256": "1be27a012f6064bbefc47fc111e33ad87d8f98f0f5a055f496b81dd15dba1e81",
+      "expected_bytes": 5950367329,
+      "status": "verified"
+    },
+    {
+      "path": "data/reasoning_on.jsonl",
+      "url": "https://huggingface.co/datasets/nvidia/Nemotron-SFT-Instruction-Following-Chat-v2/resolve/df5d0311e86d1471d413f3aec4fdee338e6de51c/data/reasoning_on.jsonl?download=true",
+      "expected_sha256": "b0c09df222dafe1fdcec988e374993d03034e6ef0bcc9b08f44f153951f3943c",
+      "expected_bytes": 10059294013,
+      "status": "verified"
+    }
+  ],
+  "schema_inspection": {
+    "record_limit_per_file": 3,
+    "method": "Field-only inspection; it emits no prompt, answer, reasoning trace, or other record content.",
+    "evidence_files": [
+      "schema_reasoning_off.json",
+      "schema_reasoning_on.json"
+    ],
+    "result": "Both JSONLs have top-level messages, uuid, license, used_in, and reasoning fields. reasoning_on final assistant messages have content plus reasoning_content; reasoning_off final assistant messages have content only."
+  },
+  "census": {
+    "script": "census_pinned_nemotron.py",
+    "script_sha256": "ba27258644cd1eb4e367163d4f09ca02c44c011d35a0385387a176a0a5594574",
+    "report": "census.df5d0311e86d1471d413f3aec4fdee338e6de51c.json",
+    "report_sha256": "ee2b03121a9b0fc2454ba8b2074b23f8f24e0c64db68820d1fe27d7c6cefb651",
+    "execution": "Streaming bounded-memory CPU-only aggregate census over both verified remote JSONLs; no raw rows were copied locally."
+  },
+  "receipt": {
+    "local_copy": "receipt.df5d0311e86d1471d413f3aec4fdee338e6de51c.tsv",
+    "readme_local_copy": "README.df5d0311e86d1471d413f3aec4fdee338e6de51c.md",
+    "remote_files_verified": [
+      "/home/ubuntu/onetriangle-qwen-generalization-20261004/data/nemotron/reasoning_off.jsonl",
+      "/home/ubuntu/onetriangle-qwen-generalization-20261004/data/nemotron/reasoning_on.jsonl"
+    ],
+    "raw_data_location": "Raw files remain solely on the GPU host and are not copied into this repository."
+  }
+}

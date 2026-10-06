@@ -1,0 +1,18 @@
+{
+  "files": {
+    "evaluate_hardest_record_color_v1.py": "0922941fc74e9e4af4b0099189bdfe4f567e53ec9c50971bdefeacca8d4ad608",
+    "supervise_hardest_record_color_evaluation_v1.py": "045ee57cc83ef03a39fcf37701ccb1cd2c80b99c6e3bfc657e5965c9c890eaf3"
+  },
+  "frozen_datasets_transferred": false,
+  "historical_canonical_audit": {
+    "campaign": "record-order-evaluation-v2",
+    "path": "record-order-evaluation-v2/independent-development-validation.json",
+    "sha256": "1ef88650fffb6849da27e15b02c78a8de4386e4be36278ada97f6cb1035e3f88",
+    "verdict": "REJECTED.json"
+  },
+  "private_tensors_transferred": false,
+  "source": "/home/ubuntu/cross-family-scale72-20261003/hardest-record-color-evaluation-src-v1",
+  "source_manifest_sha256": "2b2f9ef460d4079dba3d3e00022e81bbab71ee4ba6c2f453e19c7e9c199ed06f",
+  "status": "deployed",
+  "time": 1791250880.6655962
+}

@@ -1,0 +1,18 @@
+{
+  "config_sha256": "5ddfd0845ddb9fde1f8bf521f841ccb24d1c59bb39fe4a72e29cf0dbc97e1dba",
+  "driver_sha256": "4d67bce0e80edde1513f73555fdf96081ae4986029e5594eca99d704989409c3",
+  "error": "data/plan readiness changed",
+  "error_location": "eval_phase.py:370 validate_config, called by validate_only:1274 before helper imports or CUDA initialization",
+  "error_type": "EvaluationPhaseError",
+  "evaluation_dispatched": false,
+  "exit_code": 1,
+  "observed_utc": "2026-10-03T03:36:40.312750+00:00",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "remote": "ubuntu@192.222.52.111:/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/evaluation-v1",
+  "route_qualified": false,
+  "schema": "olmo-granite-route-evaluation-cpu-preflight-failure/v1",
+  "training_repeated": false,
+  "winner_selected": false
+}

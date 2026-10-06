@@ -1,0 +1,11 @@
+{
+  "case_feature_sets_destroyed": 128,
+  "outer_diagnostic_read_after_mapping_freeze": true,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "olmo-granite-selected-layer-calibration-features-destroyed/v1",
+  "tensor_files_created": 0,
+  "winner_selected": false
+}

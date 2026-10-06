@@ -1,0 +1,39 @@
+{
+  "schema": "direct-map-audit-execution-failure/v1",
+  "utc": "2026-10-06T00:35:47.975312+00:00",
+  "session_id": 94724,
+  "returncode": 1,
+  "reaped": true,
+  "failure": {
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/audit-v1/availability-audit-failure-v1.json",
+    "bytes": 520,
+    "sha256": "5873a43f36ba3cc8d034fe27439b244518c8f19915dc4f752817e618936ce289"
+  },
+  "config": {
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/audit-v1/audit-config-v1.json",
+    "bytes": 3571,
+    "sha256": "1281310bf8116f3fe4046e418851b6e6731e418d9de21b67db458320e260716f"
+  },
+  "producer": {
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/audit-v1/prepare_availability.py",
+    "bytes": 22292,
+    "sha256": "9a1ed8b4c0fe78deb17f3fa16e1b993edaad5af249427055327c8982a2bc216d"
+  },
+  "test": {
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/audit-v1/test_prepare_availability.py",
+    "bytes": 13855,
+    "sha256": "f2029083e3c830e8b9eb2df09e67b7e3ee2bba2602f1b78669ec9d05e871843d"
+  },
+  "review": {
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/audit-v1/audit-code-review-v1.json",
+    "bytes": 1254,
+    "sha256": "d7eff11a1888dd4f9483c06c9b8634686a9a4a3b4f8f665a847a8aa76769c454"
+  },
+  "stage": "first exposure_inventory: old matched-fresh _identities line168 rejected unknown eligible-inventory schema",
+  "output_created": false,
+  "selection_performed": false,
+  "gpu_used": false,
+  "original_artifacts_preserved": true,
+  "reexecution_forbidden": true,
+  "next_action": "Identify exact metadata schema and independently review additive compatibility repair before any new audit invocation."
+}

@@ -1,0 +1,16 @@
+{
+  "bytes": 805717760,
+  "candidate_evaluation_observed": false,
+  "cases": 64,
+  "manifest": {
+    "bytes": 717114,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/references.json",
+    "sha256": "1c2389eb4c994fac5dbd26b2406d8236d25928324ff82115b3edb9cd1f8a9e8c"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-direct-map-quality-native-references-frozen/v1",
+  "winner_selected": false
+}

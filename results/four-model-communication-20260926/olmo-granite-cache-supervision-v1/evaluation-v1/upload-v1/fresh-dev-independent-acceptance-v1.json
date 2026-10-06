@@ -1,0 +1,18 @@
+{
+  "approved": true,
+  "candidate": {
+    "bytes": 2317927,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-cache-supervision-v1/data-v1/fresh-dev-cases-v1.json",
+    "sha256": "9fc8c6912cf8edf1d826ed16b8139f58198237a5c349feeeacd967677f2f122d"
+  },
+  "cases": 64,
+  "final_dev_frozen": true,
+  "ordered_case_ids_sha256": "6a8d443e209a46cd27afb62d80228100edf9a1852d6b0157653c0d352eb79551",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "olmo-granite-cache-supervision-fresh-dev-independent-acceptance/v1",
+  "verdict": "ACCEPT_FROZEN_FRESH_DEV_COHORT",
+  "winner_selected": false
+}

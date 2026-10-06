@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+from collections.abc import Collection
 from typing import Any
 
 from .cross_family_prefill import make_cases
@@ -39,7 +40,10 @@ def expand_questions(cases: list[dict[str, Any]]) -> list[dict[str, Any]]:
     for case in cases:
         wrong_facts = dict(FACT.findall(case["wrong_prefix"]))
         for i, question in enumerate(enumerate_training_questions(case)):
-            name = re.search(r"What color is the (\w+) box\?", question["suffix"]).group(1)
+            match = re.search(r"What color is the (\w+) box\?", question["suffix"])
+            if match is None:
+                raise ValueError("training question does not contain a box name")
+            name = match.group(1)
             expanded.append({**question, "id": f"{case['id']}-q{i}",
                              "wrong_answer": wrong_facts[name]})
     return expanded
@@ -48,9 +52,12 @@ def expand_questions(cases: list[dict[str, Any]]) -> list[dict[str, Any]]:
 def generate_splits(source_tokenizer: Any, target_tokenizer: Any, *, seed: int,
                     train_count: int = 64, dev_count: int = 16, test_count: int = 192,
                     buckets: tuple[int, ...] = (128, 256, 512, 1024),
-                    warmup_count: int = 4) -> dict[str, list[dict[str, Any]]]:
+                    warmup_count: int = 4,
+                    excluded_identities: Collection[str] = ()) -> dict[str, list[dict[str, Any]]]:
     """Reject only predetermined geometry/identity failures, never model outcomes."""
-    reserved: set[str] = set()
+    if any(not isinstance(value, str) or not value for value in excluded_identities):
+        raise ValueError("excluded identities must be non-empty strings")
+    reserved = set(excluded_identities)
     result = {}
     counts = {"train": train_count, "dev": dev_count, "test": test_count,
               "warmup": warmup_count}

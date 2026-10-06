@@ -1,0 +1,51 @@
+{
+  "observed_utc": "2026-10-05T19:06:41.991144+00:00",
+  "payload": {
+    "driver": {
+      "checkpoint_files_statted": 3,
+      "config_sha256": "7d9c15d0cc2adc34001e73eee1c0b124564c6dc852769e30578e217e23dd779d",
+      "cpu_validation_passed": true,
+      "cuda_initialized": false,
+      "evaluation_cases_verified": 64,
+      "gpu_started": false,
+      "imported_helpers": [
+        "continuation_scoring",
+        "fit_probe",
+        "mesh_adapter",
+        "mesh_architectures",
+        "mesh_rendering",
+        "primary_capacity_adapter",
+        "resource_guard",
+        "roster_runtime",
+        "selected_layer_training",
+        "transfer_controls",
+        "transfer_runtime"
+      ],
+      "promotion_allowed": false,
+      "qualification_allowed": false,
+      "quality_certified": false,
+      "route_qualified": false,
+      "runtime_versions": {
+        "MarkupSafe": "2.0.1",
+        "jinja2": "3.1.6",
+        "tokenizers": "0.22.2",
+        "torch": "2.7.0",
+        "transformers": "4.57.3"
+      },
+      "schema": "olmo-granite-primary-capacity-evaluation-cpu-validation/v1",
+      "source_files_statted": 64,
+      "tensor_values_loaded": 0,
+      "torch_imported": true,
+      "winner_selected": false
+    },
+    "installed": {
+      "files": 24,
+      "manifest_sha256": "511f1c8d785bf99d5c4c987946d56a75f0b07b2de5a8257b0f7221fddd524326",
+      "verified": true
+    }
+  },
+  "returncode": 0,
+  "stage": "validate",
+  "stderr": "",
+  "stdout": "{\"driver\": {\"checkpoint_files_statted\": 3, \"config_sha256\": \"7d9c15d0cc2adc34001e73eee1c0b124564c6dc852769e30578e217e23dd779d\", \"cpu_validation_passed\": true, \"cuda_initialized\": false, \"evaluation_cases_verified\": 64, \"gpu_started\": false, \"imported_helpers\": [\"continuation_scoring\", \"fit_probe\", \"mesh_adapter\", \"mesh_architectures\", \"mesh_rendering\", \"primary_capacity_adapter\", \"resource_guard\", \"roster_runtime\", \"selected_layer_training\", \"transfer_controls\", \"transfer_runtime\"], \"promotion_allowed\": false, \"qualification_allowed\": false, \"quality_certified\": false, \"route_qualified\": false, \"runtime_versions\": {\"MarkupSafe\": \"2.0.1\", \"jinja2\": \"3.1.6\", \"tokenizers\": \"0.22.2\", \"torch\": \"2.7.0\", \"transformers\": \"4.57.3\"}, \"schema\": \"olmo-granite-primary-capacity-evaluation-cpu-validation/v1\", \"source_files_statted\": 64, \"tensor_values_loaded\": 0, \"torch_imported\": true, \"winner_selected\": false}, \"installed\": {\"files\": 24, \"manifest_sha256\": \"511f1c8d785bf99d5c4c987946d56a75f0b07b2de5a8257b0f7221fddd524326\", \"verified\": true}}\n"
+}

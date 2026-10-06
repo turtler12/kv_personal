@@ -1,0 +1,33 @@
+{
+  "approved": true,
+  "classification": "CACHE_SUPERVISION_NOT_SUPPORTED",
+  "comparator": {
+    "bytes": 3587,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/evaluation-v1/compare_cache_supervision.py",
+    "sha256": "916db6388baa4ba001339112f933c9b0b20717dd4ab4e79d640bfd3149b5204c"
+  },
+  "comparison": {
+    "bytes": 26784,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/evaluation-v1/comparison-v1.json",
+    "sha256": "6c1cd2e5e5faac61d64ecee5a8cbdd08d661edc45f4f5b513db715501d88332b"
+  },
+  "evaluation_acceptance": {
+    "bytes": 3229,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/evaluation-v1/evaluation-independent-acceptance-v1.json",
+    "sha256": "d95bccff0627664a08b1625d2d9b8031f47c2f19db1044ffe9555c24618bc4d6"
+  },
+  "fixed_contrast_closed": true,
+  "mechanism_identified": false,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "recorded_utc": "2026-10-05T23:32:38.361980+00:00",
+  "reference_comparator_sha256": "7f865dc6cd0c7e0513f524c2798c5349d768c95a4dc243660dc5dedaead85b15",
+  "reviewer": "/root/local_probe_review",
+  "route_qualified": false,
+  "schema": "qwen-granite-cache-supervision-comparison-independent-review/v1",
+  "scope": "Independent arithmetic and fixed classification verification against all 128 accepted measurement rows. Both buckets fail mean KL improvement and paired-win gates; both candidates fail absolute references. This fixed contrast is closed without sweep or promotion.",
+  "speedup_demonstrated": false,
+  "verdict": "ACCEPT_VALID_NEGATIVE_CACHE_SUPERVISION_COMPARISON",
+  "winner_selected": false
+}

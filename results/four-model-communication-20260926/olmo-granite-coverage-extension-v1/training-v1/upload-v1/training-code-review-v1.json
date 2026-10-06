@@ -1,0 +1,42 @@
+{
+  "approved": true,
+  "files": {
+    "build_training_bundle.py": {
+      "bytes": 21624,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-coverage-extension-v1/build_training_bundle.py",
+      "sha256": "7176775024231c177725d37edd2380f1c307f804e0cbdf951a1a46834d2ec9c9"
+    },
+    "collect_training.py": {
+      "bytes": 53415,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-coverage-extension-v1/collect_training.py",
+      "sha256": "fe74a2dd4b82ceebc0d933ef0b23b06d7cb360ac3e3b9b74c114137c34f3a88e"
+    },
+    "launch_training.py": {
+      "bytes": 12923,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-coverage-extension-v1/launch_training.py",
+      "sha256": "56153edd10ca6f0e885f1920e84d638a16c878c83ac5a36d9b6de91a3e295c53"
+    },
+    "operate_training.py": {
+      "bytes": 6383,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-coverage-extension-v1/operate_training.py",
+      "sha256": "8528f56e8d5a2377267e3148fb68efbc78be91173a4d0cb8784f3cb7b9b9455f"
+    },
+    "prepare_training_sources.py": {
+      "bytes": 10112,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-coverage-extension-v1/prepare_training_sources.py",
+      "sha256": "ddf95f01ad54d4ce6ab00f5e544c010440e2e8d18a7edd07614ec77d5356cf93"
+    },
+    "train_phase.py": {
+      "bytes": 44627,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-coverage-extension-v1/train_phase.py",
+      "sha256": "e7de109663a1cc08b6e9eaa0ba055358e40d61889a1fc67f197371be163de17e"
+    }
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "olmo-granite-coverage-extension-training-code-review/v1",
+  "verdict": "APPROVE_COVERAGE_EXTENSION_TRAINING_IMPLEMENTATION",
+  "winner_selected": false
+}

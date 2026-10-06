@@ -1,0 +1,66 @@
+{
+  "bundle": {
+    "archive": {
+      "bytes": 5577135,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-generalization-v1/code-config-data-v1.tar.gz",
+      "sha256": "0e66a648d257f10a23190faebe62fd079c093a6e3a6930b1ef6c1cfd93e97c8d"
+    },
+    "config": {
+      "bytes": 9533,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-generalization-v1/code-v1/protocol-gh200-v1.json",
+      "sha256": "c6ed167fda76e6f5bbd06b5f9c146bf742c2df5fd94c25212948a687f09ea16d"
+    },
+    "manifest": {
+      "bytes": 7299,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-generalization-v1/upload-manifest-v1.json",
+      "sha256": "e6adb6c9e43b4e286da57772dc276a2c9400a191569568b9cc0424011145ed04"
+    }
+  },
+  "code_files": {
+    "build_bundle.py": {
+      "bytes": 10786,
+      "sha256": "dd7570b246cd915363da072c33d51276987d0be5ad628794ec4b65e373265f23"
+    },
+    "collect_evaluation.py": {
+      "bytes": 19606,
+      "sha256": "b50efa1eb34ce057bdb8ce74ef9ced717e62d5ced91c84ad74cb2a483e5d5c50"
+    },
+    "compare_generalization.py": {
+      "bytes": 2678,
+      "sha256": "45d0dbd073a8432d74966f2b839b4f3470f19b4c7ebedf5d9c0710ec47bdea6e"
+    },
+    "eval_phase.py": {
+      "bytes": 38811,
+      "sha256": "e75d686b9a9f198724e18ea8ee9bd205b8f3ffe87d64269d2cc520268a2cf188"
+    },
+    "evaluate_generalization.py": {
+      "bytes": 5477,
+      "sha256": "07015ad7fdfd7cd2be837d586518a71105928fc37d0c0cb25017f55787444b45"
+    },
+    "launch_evaluation.py": {
+      "bytes": 13082,
+      "sha256": "c3ba640fac1896023de259355e2bcef3f4948a4ea2c5399d367c9983ecabd329"
+    },
+    "operate.py": {
+      "bytes": 8614,
+      "sha256": "0e0a793687d6735269234f91a0a5a09b41ed79fdce86d991db24f1d9e3ebc4fd"
+    },
+    "test_launch_evaluation.py": {
+      "bytes": 1660,
+      "sha256": "66fa2b55747887a76a9f71b950c3551f6eea2446d8d38c0d331a5367f25ac77e"
+    },
+    "test_pipeline.py": {
+      "bytes": 9704,
+      "sha256": "a160c67eea3f8c598a0e2bc75c14af7555ecc51c1ddae9d13c392f793c0fbb86"
+    }
+  },
+  "coverage_extension_dev_outcomes_observed": false,
+  "independent_readiness_required_before_gpu_run": true,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-generalization-prospective-payload-freeze/v1",
+  "unix": 1791013713.418813,
+  "winner_selected": false
+}

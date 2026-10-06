@@ -1,0 +1,22 @@
+{
+  "historical_tensor_files_hashed": 0,
+  "new_tensor_files": 2,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "records": [
+    {
+      "bytes": 5441,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/training-v1/attempt-v1/run-v1/fixed_capacity_control/adapter-endpoint-fixed_capacity_control-03456.json",
+      "sha256": "56e645964571dbd453369f6c98c807a5cc09d50a2b7b964ec1a0e0705e029722"
+    },
+    {
+      "bytes": 6116,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/training-v1/attempt-v1/run-v1/independent_rank64_treatment/adapter-endpoint-independent_rank64_treatment-03456.json",
+      "sha256": "d1302084fa43adb3ec4a7813ad7d218ca40a097f79c8174a1aaf699dfae9788d"
+    }
+  ],
+  "route_qualified": false,
+  "schema": "qwen-granite-latent-capacity-paired-training-tensor-inventory/v1",
+  "winner_selected": false
+}

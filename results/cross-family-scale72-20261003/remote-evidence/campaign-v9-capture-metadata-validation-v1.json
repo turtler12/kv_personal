@@ -1,0 +1,29 @@
+{
+  "artifact_sha256": {
+    "config.json": "8c019b5b08df65c6c30a2a72570b9610ccf8cc4f74910490d30a7ba4ea253c7f",
+    "data/train.json": "81895b15a43d7ab86b35f4481ab68c0ef997263927502900dbbd586d8e994856",
+    "prepare/derived-counterfactual-cases.json": "7ad4859da6636530ceef3ef6ed1c5751e1692999a9c0bc33e4ed5a5caf60b513",
+    "prepare/independent-tokenizer-audit.json": "2996d8e3f83e56660999fffc68cfdcd4c57db9b4907d2418b625f665b5d14a34",
+    "train/capture-events-extract.json": "8b4bad7701c172d62eb046a67074559efa4b0743420c15153594e0da65fc8f89",
+    "train/capture-manifest.json": "3b2d420c0cac14470112728557321c47f98dee392915f3b3df4ef7ca01bbe3f8",
+    "train/paired-capture-contexts.json": "992842169fdd84b8c83b211b752561a5a12f3f04a40af3763efa91eae44b9585"
+  },
+  "audit_script_sha256": "9e7b574ab2afecde029c65e2939abb43225ae393e43b7e3416278c5758f8b440",
+  "byte_identical_capture_metadata_parent": "campaign-v7",
+  "campaign": "campaign-v9",
+  "counts": {
+    "capture_events": 1024,
+    "contexts": 1024,
+    "declared_capture_bytes": 226750276608,
+    "derived_cases": 512,
+    "manifest_entries": 1024,
+    "original_cases": 512
+  },
+  "limitations": [
+    "Tensor payloads remain on the original host and were not independently loaded or rehashed in this audit.",
+    "This does not validate training completion, checkpoint selection, quality or latency."
+  ],
+  "schema_version": "independent-scale72-capture-metadata-validation/v1",
+  "scope": "Frozen cases, capture manifest, ordered context metadata and completed capture events only.",
+  "validation_passed": true
+}

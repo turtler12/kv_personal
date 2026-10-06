@@ -1,0 +1,71 @@
+{
+  "all_parameter_versions_advanced": true,
+  "approved": true,
+  "checkpoint_files_statted": 2,
+  "collector_response": {
+    "bytes": 164426,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/feasibility-predecessor-contract-v3/collector-response-v1.json",
+    "sha256": "6fed1ff66a2d67aac24ffb225f2ab16a121c47cadfddb7ef5d8d8d5fe30b1edd"
+  },
+  "config": {
+    "bytes": 12379,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/feasibility-predecessor-contract-v3/protocol-gh200-v1.json",
+    "sha256": "c3f6ab2cf3533d33572630d271f995247b2ce2ae56e4d3aad54f98d5ed8942b4"
+  },
+  "config_sha256": "c3f6ab2cf3533d33572630d271f995247b2ce2ae56e4d3aad54f98d5ed8942b4",
+  "elapsed_seconds": 218.224834,
+  "endpoints_written": 0,
+  "external_owner_baseline_preserved": true,
+  "fixed_probe_order_verified": true,
+  "forward_backward_passes": 8,
+  "historical_tensor_files_rehashed": 0,
+  "independent_review_completed": true,
+  "initial_forward_and_base_gradient_equality": true,
+  "optimizer_moments_step_one_retained_through_second_backward": true,
+  "optimizer_steps": 4,
+  "original_lock_released": true,
+  "physical_closure": {
+    "bytes": 10471,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/feasibility-predecessor-contract-v3/feasibility-predecessor-contract-v3-physical-closure-v1.json",
+    "sha256": "fa68f7afe0d85ffcc46ca37633bc914f49f4c24a22bddc9545cd98a141354e13"
+  },
+  "probe_source_files_statted": 2,
+  "probes": 4,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "recorded_utc": "2026-10-05T10:01:02.230027+00:00",
+  "resource_maxima_bytes": {
+    "allocated": 35540253184,
+    "own_gpu": 39787167744,
+    "peak_allocated": 37374199808,
+    "peak_reserved": 39042678784,
+    "reserved": 39042678784,
+    "rss": 5266341888
+  },
+  "resource_minima_bytes": {
+    "disk_free": 2358012891136,
+    "gpu_free": 23711449088,
+    "host_available": 474447151104
+  },
+  "resource_rows": 16,
+  "result": {
+    "bytes": 3864,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/feasibility-predecessor-contract-v3/retrieved-feasibility-predecessor-contract-v3/run-v1/result.json",
+    "sha256": "0d76322d41819fabd195f47066f1f06549e7636371880f529c51ebf9fb00efec"
+  },
+  "reviewer": "/root/local_probe_review",
+  "route_qualified": false,
+  "schema": "qwen-granite-latent-capacity-feasibility-independent-acceptance/v1",
+  "scope": "Metadata-only independent replay of all 20 cached physical-closure files and accepted predecessor/case/target proofs. Four fixed disposable feasibility probes only; no endpoint, quality, promotion, layer/rank optimality, or latency certification.",
+  "source_recipient_frozen": true,
+  "strict_zero_cleanups": 4,
+  "task_pids_absent": [
+    540897,
+    540898
+  ],
+  "tensor_values_loaded_by_collector": 0,
+  "tensor_values_written": 0,
+  "verdict": "ACCEPT_VALID_LATENT_CAPACITY_FEASIBILITY",
+  "winner_selected": false
+}

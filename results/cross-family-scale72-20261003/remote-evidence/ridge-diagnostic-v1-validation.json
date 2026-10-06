@@ -1,0 +1,86 @@
+{
+  "artifact_sha256": {
+    "done": "b9929ff59ad4591f18ce85d3cfe0086cc40daa98fc30494e46d57c78fb6b1341",
+    "exit_receipt": "d8e4f7fb859085fae952927f2bd91fe268767ea14c1dabb1fc6f7dec0d587aa6",
+    "result": "39bb14e56aa7f8a2e3d985fa51d53bbaa7a6baba615c117aafdac64726ee752a",
+    "supervisor_receipt": "b76b7c5f1408e370deb91b312093e443c347eabed9dea1e0b4df3c2c9f0b3101"
+  },
+  "diagnostic_manifest_sha256": "d3a9852cff9ad069bb053973ff8a179c5adc60493499a1aa138db573a5b5595a",
+  "fp64_repair_supported": true,
+  "limitations": [
+    "Private tensor payloads remain remote. Matrix computations are from the reviewed GPU script; this audit independently verifies bindings and derived conclusions."
+  ],
+  "matrix_comparison": {
+    "fp32_regularized_system": {
+      "cholesky_info": 764,
+      "condition_from_eigenvalues": null,
+      "finite": true,
+      "maximum_eigenvalue": 841.4949935911902,
+      "minimum_eigenvalue": -0.020981401056989247,
+      "non_positive_definite": true,
+      "symmetry_max_abs": 0.0,
+      "symmetry_relative_frobenius": 0.0
+    },
+    "fp64_regularized_system": {
+      "cholesky_info": 0,
+      "condition_from_eigenvalues": 84149.47492612695,
+      "finite": true,
+      "maximum_eigenvalue": 841.4947491504528,
+      "minimum_eigenvalue": 0.009999999998683097,
+      "non_positive_definite": false,
+      "symmetry_max_abs": 0.0,
+      "symmetry_relative_frobenius": 0.0
+    },
+    "gram_relative_frobenius_difference_fp32_vs_fp64": 0.00043248990312139216,
+    "rhs_relative_frobenius_difference_fp32_vs_fp64": 0.0004037776888850968
+  },
+  "numerical_defect_confirmed": true,
+  "ridge_bound": 5.000001691576387,
+  "schema_version": "independent-scale72-ridge-diagnostic-validation/v1",
+  "scope": "Training-only numerical diagnosis; no quality, speed or final acceptance claim.",
+  "selected_layer": {
+    "rule": "step-zero mapper layer containing the deterministic first global maximum absolute saved coefficient",
+    "saved_worst_coordinate": {
+      "absolute_value": 76.86800384521484,
+      "input_index": 406,
+      "layer": 0,
+      "output_index": 766
+    },
+    "source_layer": 0,
+    "target_layer": 0
+  },
+  "solutions": {
+    "fp64_gram_fp64_cholesky_solve": {
+      "bound_satisfied": true,
+      "cholesky_info": 0,
+      "finite": true,
+      "max_abs_coefficient": 0.23464382566478076,
+      "max_output_column_l2_norm": 0.6912245264588867,
+      "mean_output_column_l2_norm": 0.12664359308576079,
+      "true_relative_residual_against_fp64_system": 2.5916263949708553e-15
+    },
+    "recomputed_original_fp32_gram_double_solve": {
+      "bound_satisfied": false,
+      "finite": true,
+      "max_abs_coefficient": 76.86800384521484,
+      "max_abs_difference_from_saved": 0.0,
+      "max_output_column_l2_norm": 1340.315055218784,
+      "mean_output_column_l2_norm": 203.10263199139203,
+      "relative_difference_from_saved": 0.0,
+      "relative_residual_against_fp32_system": 9.06631224752933e-06,
+      "true_relative_residual_against_fp64_system": 0.13071314256928482
+    },
+    "saved_step_zero": {
+      "bound_satisfied": false,
+      "finite": true,
+      "max_abs_coefficient": 76.86800384521484,
+      "max_output_column_l2_norm": 1340.315055218784,
+      "mean_output_column_l2_norm": 203.10263199139203,
+      "relative_residual_against_fp32_system": 9.06631224752933e-06,
+      "true_relative_residual_against_fp64_system": 0.13071314256928482
+    }
+  },
+  "step_zero_matches_original_recompute": true,
+  "validation_passed": true,
+  "validator_sha256": "df355a0560a8bab13aa784cff52c3c931201e850fb79f98330b16f766337b5e3"
+}

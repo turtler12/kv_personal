@@ -1,0 +1,9 @@
+{
+  "validation_passed": true,
+  "five_key_rejection_binding_exact": true,
+  "separate_schedule_binding_exact": true,
+  "six_key_old_guard_rejects_actual_valid_evidence": true,
+  "preparation_audit_sha256": "fd5d22cd05ce0f6cc29c82e2d1d25de713aa2b1bf7a8a0dc32fc12c44c8ba3f6",
+  "policy_sha256": "5736e781b23f7d6abb18005f3c9f610b1213fa8bdf8d6bce5befcc4dfd730acd",
+  "no_scientific_change": true
+}

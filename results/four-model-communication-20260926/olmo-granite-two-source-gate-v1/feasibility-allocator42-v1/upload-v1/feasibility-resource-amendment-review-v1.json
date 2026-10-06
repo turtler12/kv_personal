@@ -1,0 +1,32 @@
+{
+  "amendment": {
+    "bytes": 6077,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/feasibility-resource-amendment-v1.json",
+    "sha256": "9e2d7f0e0cfa836ce85cb71a1942be2e45ca924dc4d19bc841008a5fdca63b13"
+  },
+  "approved": true,
+  "fresh_dev_independent_acceptance": {
+    "bytes": 719,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/data-v1/fresh-dev-independent-acceptance-v1.json",
+    "sha256": "bd76599870bccc1c7b3573723e71c36850b215200f323f13225090924a790b60"
+  },
+  "gpu_execution_approved": false,
+  "original_plan": {
+    "bytes": 16546,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/PLAN.md",
+    "sha256": "658ac801300392103fcc6450eb878397c0bf692919ff73f557957867e8613368"
+  },
+  "original_prospective_inputs": {
+    "bytes": 33080,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/prospective-inputs-v1.json",
+    "sha256": "04903ac0fecb4d0c79d4310a8768465e662bdf6784c52e596f2e2c1b1162b8c1"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "olmo-granite-two-source-gate-feasibility-resource-amendment-review/v1",
+  "scope": "resource_amendment_only",
+  "verdict": "APPROVE_STEADY_STATE_FEASIBILITY_RESOURCE_AMENDMENT",
+  "winner_selected": false
+}

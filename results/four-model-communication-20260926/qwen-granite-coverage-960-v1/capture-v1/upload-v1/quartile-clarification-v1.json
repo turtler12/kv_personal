@@ -1,0 +1,172 @@
+{
+  "case_ids_sha256": "6a78503471dcb195a5ce2d69eac7f8fa4f0c4d1e7145ea4015c61e8c8c45b12d",
+  "cohort_changed": false,
+  "data_audit": {
+    "bytes": 9125328,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-960-v1/data-audit-v1/candidate-selection-audit-v1.json",
+    "sha256": "62ba87cb87d2c85f16347c5425ae26e63920dd7ed55121a67621ac2d5093a4d6"
+  },
+  "historical_count_semantics": "The inherited added_train_per_stratum and total_train_per_stratum describe historical helper metadata, not this cohort; selected_counts records the current cohort.",
+  "historical_reference_helper_metadata": {
+    "approximately-256": {
+      "added_train_per_stratum": {
+        "q1": 240,
+        "q2": 240,
+        "q3": 240,
+        "q4": 240
+      },
+      "cut_prefix_token_article_tuples": [
+        [
+          304,
+          "ef3c114c26193570ecf6b6ad5905db48a845d5c6d4faa53e2df42072402e62f4"
+        ],
+        [
+          322,
+          "3d83badd05ae3bb5a3b2ea30dc59174cdd06e4784d736f54c8bfb0f83a03b13c"
+        ],
+        [
+          342,
+          "4dacfc5ab5cd8beff4c3c12097b73880f40018c3e65478d7bf0bd6eea456799e"
+        ]
+      ],
+      "dev_per_stratum": {
+        "q1": 8,
+        "q2": 8,
+        "q3": 8,
+        "q4": 8
+      },
+      "original_per_stratum": {
+        "q1": 16,
+        "q2": 16,
+        "q3": 16,
+        "q4": 16
+      },
+      "reference_order_sha256": "65391a7d1ce7ebc0c16d876c20a1da077211a386232ee567afcf6bfb9f4ca1e5",
+      "reference_train_cases": 64,
+      "total_train_per_stratum": {
+        "q1": 256,
+        "q2": 256,
+        "q3": 256,
+        "q4": 256
+      }
+    },
+    "approximately-512": {
+      "added_train_per_stratum": {
+        "q1": 240,
+        "q2": 240,
+        "q3": 240,
+        "q4": 240
+      },
+      "cut_prefix_token_article_tuples": [
+        [
+          617,
+          "3a23da8cd2547c2c14d3322f530b7638233d58fb434b134d0db51c278e0a92bf"
+        ],
+        [
+          652,
+          "b4b77cfe14b9361875eaeba14d37eb07bf64ae9222d9c817a9f3ce6548c5b7c1"
+        ],
+        [
+          685,
+          "267d4461b21a1311cc2bb9ce8e749ce056115ea98ff07aa29024d87fbb40c4f0"
+        ]
+      ],
+      "dev_per_stratum": {
+        "q1": 8,
+        "q2": 8,
+        "q3": 8,
+        "q4": 8
+      },
+      "original_per_stratum": {
+        "q1": 16,
+        "q2": 16,
+        "q3": 16,
+        "q4": 16
+      },
+      "reference_order_sha256": "d735cea856f5a1bc5f0ea70aed5d32c53f4bb0af494bc64f182c58ded2b24d96",
+      "reference_train_cases": 64,
+      "total_train_per_stratum": {
+        "q1": 256,
+        "q2": 256,
+        "q3": 256,
+        "q4": 256
+      }
+    }
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reference_quartile_definitions": {
+    "approximately-256": {
+      "cut_prefix_token_article_tuples": [
+        [
+          304,
+          "ef3c114c26193570ecf6b6ad5905db48a845d5c6d4faa53e2df42072402e62f4"
+        ],
+        [
+          322,
+          "3d83badd05ae3bb5a3b2ea30dc59174cdd06e4784d736f54c8bfb0f83a03b13c"
+        ],
+        [
+          342,
+          "4dacfc5ab5cd8beff4c3c12097b73880f40018c3e65478d7bf0bd6eea456799e"
+        ]
+      ],
+      "reference_order_sha256": "65391a7d1ce7ebc0c16d876c20a1da077211a386232ee567afcf6bfb9f4ca1e5",
+      "reference_train_cases": 64
+    },
+    "approximately-512": {
+      "cut_prefix_token_article_tuples": [
+        [
+          617,
+          "3a23da8cd2547c2c14d3322f530b7638233d58fb434b134d0db51c278e0a92bf"
+        ],
+        [
+          652,
+          "b4b77cfe14b9361875eaeba14d37eb07bf64ae9222d9c817a9f3ce6548c5b7c1"
+        ],
+        [
+          685,
+          "267d4461b21a1311cc2bb9ce8e749ce056115ea98ff07aa29024d87fbb40c4f0"
+        ]
+      ],
+      "reference_order_sha256": "d735cea856f5a1bc5f0ea70aed5d32c53f4bb0af494bc64f182c58ded2b24d96",
+      "reference_train_cases": 64
+    }
+  },
+  "route_qualified": false,
+  "schema": "qwen-granite-coverage-960-quartile-clarification/v1",
+  "selected_counts": {
+    "training": {
+      "approximately-256": {
+        "q1": 120,
+        "q2": 120,
+        "q3": 120,
+        "q4": 120
+      },
+      "approximately-512": {
+        "q1": 120,
+        "q2": 120,
+        "q3": 120,
+        "q4": 120
+      }
+    },
+    "validation": {
+      "approximately-256": {
+        "q1": 8,
+        "q2": 8,
+        "q3": 8,
+        "q4": 8
+      },
+      "approximately-512": {
+        "q1": 8,
+        "q2": 8,
+        "q3": 8,
+        "q4": 8
+      }
+    }
+  },
+  "selection_reperformed": false,
+  "training_order_sha256": "d015c4ba5e8a7ba66032ac9854c384211aebdf4f15640afefdbcac63508fd7a5",
+  "winner_selected": false
+}

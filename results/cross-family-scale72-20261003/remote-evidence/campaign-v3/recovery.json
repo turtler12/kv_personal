@@ -1,0 +1,49 @@
+{
+  "allowed_source_changes": [
+    "cross_family_scale72.py",
+    "cross_family_scale_eval.py",
+    "cross_family_sparse_experiment.py"
+  ],
+  "changed_source_modules": [
+    "cross_family_scale72.py",
+    "cross_family_scale_eval.py",
+    "cross_family_sparse_experiment.py"
+  ],
+  "checkpoint_sha256": {
+    "step-00000.pt": "7eeefce6174996b7b15bdba333bfc46aeb82badf289be8f54018c51a2a21ad9a",
+    "step-00128.pt": "6b695017bf38d628891427bb8a8d38bdd25aa6e88f3bd2671347daebcfc41eea",
+    "step-00256.pt": "2cc487595cff43ad8c8fe0b5ac3e80b3184f6e6a679c793b647af0c3f0b716d2",
+    "step-00384.pt": "75275758d2a070e31cc7e8f4f1ef658b0f56c0a2e4dda94e4b5b21361af80845",
+    "step-00512.pt": "35013d2a831027cb0ec41e800d0f5323c01b2d5fe018ec462fe52104bd7100da"
+  },
+  "final_has_not_run": true,
+  "frozen_data_hashes": {
+    "dev.json": "0c806a4250870c3581b17b45514d98fc4c0d87b704102d7759349e90063cdd91",
+    "final.json": "97f8b615d45791e67a40ee88943d4314c6b2feedd3b017c7f502f7fcb5ab57eb",
+    "test.json": "f6a463750e86d046ef26911a99892f30de88e7a5d40ab57062d95101424fbe4a",
+    "train.json": "aa6c270a648a9d348a3e0e6c29acf07fa47bf2959017088ad5eefa0ea4463b22",
+    "warmup.json": "97d26a6349050249e01a41f795f8f1cbc2fbb4cd379d55faec43919da54de832"
+  },
+  "inherited_stages": [
+    "smoke",
+    "train"
+  ],
+  "new_config_sha256": "52e568c0f1db8c577fee32558ea8f68d5b2d4cefe487f6126cef467dba9963e3",
+  "new_prepare_done_sha256": "a2c94ace55178a305f7a99d92cb9410a35ef91b1b912a40ab61a5496052781e0",
+  "new_stages": [
+    "development",
+    "final"
+  ],
+  "parent_campaign": "campaign-v2",
+  "parent_config_sha256": "5fdfab174b188e1135eb48090853ee23f8fd158261164b01209d2ed25967ad18",
+  "parent_paired_cases_sha256": "1f3d307234328bbae1c896b86d05c44cd1a1a0bc590e2d1a74e61a9c794c80e1",
+  "parent_prepare_done_sha256": "4f55e8745ae79d5a8bc13ecec524adac1db30a7f5608b7ca44ea7838fd7c60ef",
+  "parent_root": "/home/ubuntu/cross-family-scale72-20261003/campaign-v2",
+  "parent_selected_checkpoint_sha256": "35013d2a831027cb0ec41e800d0f5323c01b2d5fe018ec462fe52104bd7100da",
+  "parent_smoke_done_sha256": "8b02ac1ddc3fd522eb042df5d0f2b8954c769c165b5747dfc7d9cf03d0a976e2",
+  "parent_supervisor_sha256": "8cb1cf06d5b7659291082cd66611fef63884e581527f65c61dd4cd324811d97f",
+  "parent_train_done_sha256": "3dbaa3d7908d4fbee7757dbbf7cb9ab4f7ac57b8dc84b0b6e028b21f82615b14",
+  "reason": "Expanded development questions include unchanged counterfactual answers; explicitly run them and add stratified control gates without altering frozen data or weights.",
+  "schema_version": "scale72-evaluation-recovery/v1",
+  "time": 1791013521.1031833
+}

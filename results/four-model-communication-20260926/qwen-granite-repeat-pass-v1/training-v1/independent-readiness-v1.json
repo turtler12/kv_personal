@@ -1,0 +1,15 @@
+{
+  "approved": true,
+  "archive_sha256": "8c352406678ef22a46d47ef0b629a6edd0a6294e3bb706dab113cb1ccb91fd49",
+  "config_sha256": "4bfe74f6f410aea5a204a4e4d321ea11cd7517c5054b4d61a30530cbdab8666a",
+  "driver_sha256": "2e90e537566b0da6ec3bba7ae61bf8acebb784b59a4aa62f79236023e93d86b3",
+  "launcher_sha256": "341de7a71908b181867a7a70c6dfb3305ed5b3791713e14b091fa73b0dd0034f",
+  "manifest_sha256": "834e290cc25910947c1b3147781a56089175c3e00b3f989449691dc87ad7995e",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-repeat-pass-training-independent-readiness/v1",
+  "verdict": "APPROVE_FIXED_TRAINING_RUN",
+  "winner_selected": false
+}

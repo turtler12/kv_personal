@@ -1,0 +1,22 @@
+{
+  "approved": true,
+  "config_sha256": "4bfe74f6f410aea5a204a4e4d321ea11cd7517c5054b4d61a30530cbdab8666a",
+  "physical_closure": {
+    "bytes": 254062,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-repeat-pass-v1/training-v1/training-physical-closure-v1.json",
+    "sha256": "f010f74d9fcc878335926d39eb923579f82173331eb33f79028c690a6c8fab38"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "result": {
+    "bytes": 7572,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-repeat-pass-v1/training-v1/retrieved-training-v1/run-v1/result.json",
+    "sha256": "132c6ead14537287c9282f6915fa5ce7386005cc823550127e82234e8c750a2e"
+  },
+  "reviewer": "local_probe_review",
+  "route_qualified": false,
+  "schema": "qwen-granite-repeat-pass-training-independent-acceptance/v1",
+  "verdict": "ACCEPT_VALID_REPEAT_PASS_TRAINING_PHASE",
+  "winner_selected": false
+}

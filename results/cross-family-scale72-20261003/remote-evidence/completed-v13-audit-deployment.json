@@ -1,0 +1,13 @@
+{
+  "source": "/home/ubuntu/cross-family-scale72-20261003/completed-v13-audit-src-v1",
+  "manifest": {
+    "version": "completed-v13-audit-src-v1",
+    "files": {
+      "run_completed_v13_audits.py": "72ebac35b35f7d395ef00be77473988d88f2d947614a05689403b12bf2dc3143",
+      "run_completed_v13_decode_audit.py": "3d0386dbabd3b3cbb1c84a266835adeb876ebea4dc2b9ec9dd7f81b1848c1037",
+      "audit_development_tokens_v1.py": "03ebd15dab388a3a215f4477b0c310c592f95c5feaafc80b51136c04bc39914f"
+    }
+  },
+  "manifest_sha256": "5751f64be4fdd54995d4b5679178be7a973b554d2284d5c9322189190c56f468",
+  "time": 1791159530.696138
+}

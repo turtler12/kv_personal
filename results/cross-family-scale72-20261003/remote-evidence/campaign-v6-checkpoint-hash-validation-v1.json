@@ -1,0 +1,35 @@
+{
+  "campaign": "campaign-v6",
+  "checkpoint_payloads_rehashed_on_original_host": true,
+  "checkpoint_payloads_transferred": false,
+  "checkpoints": [
+    {
+      "bytes": 2814781302,
+      "file": "step-00000.pt",
+      "sha256": "17396b3f33b9c5507654edc14d47d790280421dd1a1f3596fc3c3c5f06a4b97e"
+    },
+    {
+      "bytes": 2814781302,
+      "file": "step-00128.pt",
+      "sha256": "b08f691a7b1042f0b453d78957aba552ed3350e33e0096772f51ffc083b2d232"
+    },
+    {
+      "bytes": 2814781302,
+      "file": "step-00256.pt",
+      "sha256": "f267f32f9fb7cf25cb35ee9292d85b8bf8f56a9a7a31d6adb402f06f513f3245"
+    },
+    {
+      "bytes": 2814781302,
+      "file": "step-00384.pt",
+      "sha256": "7ebcaab363ef0011c232d3dff411589c22ef2a92a4856ae6ba336eb54e0ab15b"
+    },
+    {
+      "bytes": 2814781302,
+      "file": "step-00512.pt",
+      "sha256": "49060b844583b704b313a913c136ede39b021fbc2ce57a4488e5ba013f5f47d2"
+    }
+  ],
+  "time": 1791037688.0435753,
+  "train_done_sha256": "ed3fd433afc968b18127188990a64e5da87b39d2426c564e60e24fc4bdd365e1",
+  "validation_passed": true
+}

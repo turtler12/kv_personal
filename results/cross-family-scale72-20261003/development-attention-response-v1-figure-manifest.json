@@ -1,0 +1,17 @@
+{
+  "audit_sha256": "265f577b8abe9b749af3d4b6e2f50083d0993d012c0fbe9497685a4cb56b0aa4",
+  "files": {
+    "development-attention-response-v1-latency.pdf": "12c592569b8183e9a04e88719404a2a07b5276f673f0de98c3e78b228ff79683",
+    "development-attention-response-v1-latency.png": "158e63fae644345c3f591ca5850fa88b264cc6a0c0f5e946809121fe4d9d2872",
+    "development-attention-response-v1-quality.pdf": "6a20384d5bad30dd3c656a0a6515acd4f4fabe9e609b241a5cd16b3f22248a99",
+    "development-attention-response-v1-quality.png": "b6b3f756f4e7226ddc13b0f0562325bc137c620793ebd5c8b99d205a4f7b7ec1"
+  },
+  "plotter_sha256": "7d4b547ddab513936a9fb067996a77a137af59a12f204e780f4ff4b1c5c588b8",
+  "scientific_acceptance_passed": false,
+  "scope": "synthetic eight-record recall; selected checkpoint received 32 adaptation updates spanning 1K,2K,4K,8K; no general-language claim",
+  "selected_checkpoint_sha256": "e3cd9dc2f4485a951609fb607d727861af0faba8d324b62bae9c15416613f3eb",
+  "selector_provenance_observation_limitation": "The frozen selector producer omits per-row experiment_stage and checkpoint_sha256. All five raw-row/summary products are hash-bound to the terminal development supervisor and verified candidate checkpoints; this is product-level provenance. Optional row provenance fields are checked for contradictions when present.",
+  "terminal_eos_id_observation_limitation": "The producer omits the terminal EOS ID from generated_ids. This audit verifies the recorded termination flag and exact forward/cache trace geometry; it cannot recover the omitted terminal ID from stored rows.",
+  "validator_sha256": "dd4b651f1b898ce1c3d15458238fa2d507cbf9e1a0bb7bf2a8c3b2f69ec99bbf",
+  "visual_review_pending": true
+}

@@ -1,0 +1,126 @@
+{
+  "final_exists": false,
+  "gpu": "0, 30653, 0\n1, 51443, 0\n2, 48821, 0\n3, 49537, 100\n4, 0, 0\n5, 0, 0\n6, 0, 0\n7, 0, 0\n",
+  "gpu_processes": "GPU-f8302f61-3a57-df07-2e7b-f7b6b28a89d7, 2480819, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\nGPU-01546b89-6962-883d-f7ba-1f9cf415857f, 2480819, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\nGPU-b4b39a16-29bd-a4b2-319f-2972dbf09d01, 2480819, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\nGPU-6256d5d8-157e-8e41-85e2-8b2ff6dcd06b, 2480819, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n",
+  "paired_rows": 2452,
+  "progress": {
+    "completed": 163,
+    "stage": "development_paired",
+    "time": 1791150250.7991147,
+    "total": 256
+  },
+  "selection_complete": true,
+  "supervisor": {
+    "admission": {
+      "gpu_processes": "",
+      "gpus": [
+        [
+          "0",
+          "GPU-f8302f61-3a57-df07-2e7b-f7b6b28a89d7",
+          "81080"
+        ],
+        [
+          "1",
+          "GPU-01546b89-6962-883d-f7ba-1f9cf415857f",
+          "81080"
+        ],
+        [
+          "2",
+          "GPU-b4b39a16-29bd-a4b2-319f-2972dbf09d01",
+          "81080"
+        ],
+        [
+          "3",
+          "GPU-6256d5d8-157e-8e41-85e2-8b2ff6dcd06b",
+          "81080"
+        ],
+        [
+          "4",
+          "GPU-ea009b3e-2d3e-9919-80ab-32f9d9c9643f",
+          "81080"
+        ],
+        [
+          "5",
+          "GPU-1eb2f5ea-1cb6-f9c0-dd7e-623b52618563",
+          "81080"
+        ],
+        [
+          "6",
+          "GPU-780a85bb-fa82-8b95-d13c-f974ec48477b",
+          "81080"
+        ],
+        [
+          "7",
+          "GPU-1376d956-093f-18f2-7bed-cdb5f616ad61",
+          "81080"
+        ]
+      ]
+    },
+    "adoption_proof_sha256": "68971c98dab3ff55d4823495f04a9dda86e03a96d49834a9f5e7a0ea3dce5eb4",
+    "adoption_sha256": "adad7bbcca63216757445dc7fce0a3cfbc5a9cc1551616aa0c03d04edebc68dc",
+    "campaign": "campaign-v13",
+    "command": [
+      "/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python",
+      "-u",
+      "-m",
+      "router.research.real_kv_transfer.cross_family_scale72",
+      "--source",
+      "/home/ubuntu/cross-family-scale72-20261003/models/models--NousResearch--Meta-Llama-3.1-8B-Instruct/snapshots/d10aef7999a2b5ba950ab3974312feeedbfe0b77",
+      "--target",
+      "/home/ubuntu/cross-family-scale72-20261003/models/models--Qwen--Qwen2.5-72B-Instruct/snapshots/1793d8dc84ca3da170f80213bdb82b082f9a65c0",
+      "--output",
+      "/home/ubuntu/cross-family-scale72-20261003/campaign-v13",
+      "--excluded-identities",
+      "/home/ubuntu/cross-family-scale72-20261003/src-v10/historical-excluded-identities.json",
+      "--train-count",
+      "128",
+      "--paired-counterfactual-training",
+      "--ridge-accumulation",
+      "fp64",
+      "--rank",
+      "64",
+      "--steps",
+      "1024",
+      "--lr",
+      "7.5e-6",
+      "--mapper-training",
+      "residual-only",
+      "--stage",
+      "development"
+    ],
+    "completed": [
+      {
+        "done_sha256": "dbc392e7dfdaad2d300bb6892006b499ba76b76118e6051d4c03ea041388a187",
+        "execution": "inherited",
+        "exit_code": 0,
+        "finished": 1791095794.312423,
+        "from_campaign": "campaign-v11",
+        "stage": "smoke",
+        "worker_pid": 2403987
+      },
+      {
+        "done_sha256": "4209b6e59013295d3bc395b86f12419ca2a63d88f39a606241b450de1f465ca5",
+        "execution": "inherited",
+        "exit_code": 0,
+        "finished": 1791101021.6342182,
+        "from_campaign": "campaign-v11",
+        "stage": "train",
+        "worker_pid": 2404153
+      }
+    ],
+    "lock_inode": 26062851,
+    "no_training_rerun": true,
+    "phase": "gpu",
+    "pid": 2480788,
+    "production_source_version": "src-v10",
+    "protocol_amended": true,
+    "source_manifest_sha256": "6dc0a9a28ca4cd3ce1eee332bcd49992617676a3b2f4e155c7e34a9f6bb519ad",
+    "source_version": "src-v12",
+    "stage": "development",
+    "started": 1791148204.708225,
+    "status": "running",
+    "time": 1791148223.3409247,
+    "worker_pid": 2480819
+  },
+  "time": 1791150255.46892
+}

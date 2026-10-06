@@ -1,0 +1,154 @@
+{
+  "demos/onetriangle-transfer/README.md": {
+    "bytes": 15262,
+    "sha256": "53367e832265710a2c619b9d77a8028b20c4e6c68937aa258f624367936d1bac"
+  },
+  "demos/onetriangle-transfer/benchmark.py": {
+    "bytes": 29064,
+    "sha256": "8b37348034b8418b50324f55e8cbc18600b6af9a623fe960f4e2cfb56374a20c"
+  },
+  "demos/onetriangle-transfer/compositional_probe.py": {
+    "bytes": 14642,
+    "sha256": "5d34f7801643cf76964328302b0001a32a2181416964c91808413d383591fc0e"
+  },
+  "demos/onetriangle-transfer/dataset.py": {
+    "bytes": 13098,
+    "sha256": "a034803720d8749a71c0d4c676b9b40b9eaf24483dd6f3e92b1248614ebdb182"
+  },
+  "demos/onetriangle-transfer/dataset_v3.py": {
+    "bytes": 14765,
+    "sha256": "b8c635ab50f26101b06993498c202e095f8496cf91924ccfb7a24088413c2575"
+  },
+  "demos/onetriangle-transfer/dataset_v4.py": {
+    "bytes": 12821,
+    "sha256": "b95308163082925d53984a117631adfe19404b6d941dab69f64c49dd84967ca2"
+  },
+  "demos/onetriangle-transfer/deploy.py": {
+    "bytes": 1233,
+    "sha256": "b8ca6146fef17379bf7ba0094191b2152ffd22bb0f41a6951279c7d04214d7e5"
+  },
+  "demos/onetriangle-transfer/diagnose_mapper.py": {
+    "bytes": 11844,
+    "sha256": "d1458f9de3b5091c30b297eb16688f47a426257f563dd585c503392cd2c16b56"
+  },
+  "demos/onetriangle-transfer/download_models.py": {
+    "bytes": 701,
+    "sha256": "9e012ba957c1acb84d4da6a1c32f7b357e6b2c6c6e77bea7f0705059bfa2506d"
+  },
+  "demos/onetriangle-transfer/engine.py": {
+    "bytes": 47274,
+    "sha256": "53e43b9a4356f9532f73209856e83323517f59b766782b6ed675f2848b375a8b"
+  },
+  "demos/onetriangle-transfer/gpu_job.py": {
+    "bytes": 2430,
+    "sha256": "9277f798bf6a91619db62b20bc9a542f7fb5ab9c510ad40005947d7136d34357"
+  },
+  "demos/onetriangle-transfer/hybrid_prefix_diagnostic.py": {
+    "bytes": 16237,
+    "sha256": "8bb1c54ce15d655b6d3efd1a4693f4c5a40c493e10da6faeb7f433a37f3cf7f5"
+  },
+  "demos/onetriangle-transfer/index.html": {
+    "bytes": 26432,
+    "sha256": "322bf017e710f948a49da82044dfb0832566edbe96f7d67584ff6a04f3ad682f"
+  },
+  "demos/onetriangle-transfer/learned_mapper.py": {
+    "bytes": 8835,
+    "sha256": "6f1ad76a81bedeeadb2a9528af859636708b680c4a41a47a5e389d3b345747cc"
+  },
+  "demos/onetriangle-transfer/onetriangle.py": {
+    "bytes": 2170,
+    "sha256": "2001c2f3e2fc5fb0c9cc81bac5ae37c94ea046b77dad109fb1dbd5fd63c13da8"
+  },
+  "demos/onetriangle-transfer/plot_results.py": {
+    "bytes": 14497,
+    "sha256": "918fe4e69e38c09a814aee6ac9aab0ff32d26fce5798187e519a9c517cef4bd5"
+  },
+  "demos/onetriangle-transfer/plot_thinking.py": {
+    "bytes": 12837,
+    "sha256": "35e91385a3aacdda28acf18d3f50449a8cf64f00a69ea29581f131458a6ddfaa"
+  },
+  "demos/onetriangle-transfer/requirements.txt": {
+    "bytes": 224,
+    "sha256": "8c608b87fdff136359ec484d6120b773d8d761d732a73630e147c2e7dbd27a8e"
+  },
+  "demos/onetriangle-transfer/server.py": {
+    "bytes": 11026,
+    "sha256": "ebbd26db2548636696fcb6031a1d856dc8273c28d3d42d89f21af26458d3f702"
+  },
+  "demos/onetriangle-transfer/summarize_research.py": {
+    "bytes": 21596,
+    "sha256": "f3ec5c425361ac1d302692d49931ddd23520b7b5e8c89415b3066bf8354ac9ce"
+  },
+  "demos/onetriangle-transfer/tests/test_client.py": {
+    "bytes": 4032,
+    "sha256": "7569a44ce08d55961bb09fb4d268e622c136470ac80219aff56e8ceb7d4e3ec1"
+  },
+  "demos/onetriangle-transfer/tests/test_dataset.py": {
+    "bytes": 4312,
+    "sha256": "8c16050f16fb6ec1a0128bdc62d9285e0602585ba49361aa52da60853205dfe7"
+  },
+  "demos/onetriangle-transfer/tests/test_dataset_v3.py": {
+    "bytes": 4070,
+    "sha256": "b2fd591783ae86e502f1ea50d00cbd087ff7faeff50a6564c75b25722750c9f3"
+  },
+  "demos/onetriangle-transfer/tests/test_dataset_v4.py": {
+    "bytes": 4203,
+    "sha256": "17c09683c0c457d5f333f68fbc9e4d4f499aa03463eb1edcda8ce207ba2632c0"
+  },
+  "demos/onetriangle-transfer/tests/test_engine.py": {
+    "bytes": 11123,
+    "sha256": "d20c611f7b30345667026f68a80720a40e35d73ac3ff4d1a086230e45ad9a12f"
+  },
+  "demos/onetriangle-transfer/tests/test_hybrid_prefix_diagnostic.py": {
+    "bytes": 3532,
+    "sha256": "43d4c30ce56830cb191b9a6817866b6a618fedeec1c1a874c6bcf724807fed3b"
+  },
+  "demos/onetriangle-transfer/tests/test_learned_mapper.py": {
+    "bytes": 4769,
+    "sha256": "96271da38fb477b57364ac7ec1ad50f547c7726b5c79edea714d98aa5f9b7d09"
+  },
+  "demos/onetriangle-transfer/tests/test_server.py": {
+    "bytes": 13448,
+    "sha256": "02e6f96dc64eefebaa888ce702510b880c5cdb9c9de93f075f743da2d8039e8a"
+  },
+  "demos/onetriangle-transfer/tests/test_summarize_research.py": {
+    "bytes": 5800,
+    "sha256": "a1083df343c9d4f7c3fb8780d6a31b175301d1504f0a64af4511da4a253b6493"
+  },
+  "demos/onetriangle-transfer/tests/test_verify_results.py": {
+    "bytes": 2261,
+    "sha256": "35e45badfa3a3164276742792f20b0fd983437fac647ea5f8fad3a18bc8d0876"
+  },
+  "demos/onetriangle-transfer/thinking_probe.py": {
+    "bytes": 12956,
+    "sha256": "78f067d0c6ca22ce1f850de0f09ec5cf11e5c4c6db2909824d3e5492998ec9a0"
+  },
+  "demos/onetriangle-transfer/train_mapper.py": {
+    "bytes": 37728,
+    "sha256": "199614557b1ed43de62bb53f3d06bad97599f21da3d9d47cb3fdca224567782f"
+  },
+  "demos/onetriangle-transfer/verify_results.py": {
+    "bytes": 43421,
+    "sha256": "a037a9f31e80617196f12c286f11f584833425610745b17b34a2daad389a026e"
+  },
+  "tests/test_benchmark_results.py": {
+    "bytes": 6519,
+    "sha256": "b4e1b8c24799bc69054f4e3e6e29c59e19cca6aa027f49490c8eb26b327494f8"
+  },
+  "tests/test_compositional_probe.py": {
+    "bytes": 3021,
+    "sha256": "d16ea90f5311dab5b8eb8e024933bc7211ec7e011e1c3c8b0a45897e7e355728"
+  },
+  "tests/test_plot_thinking.py": {
+    "bytes": 4665,
+    "sha256": "8f45b50576eac64a1ab461f626f444275db95b027d4f53a908fe4307ab7caf2a"
+  },
+  "tests/test_thinking_probe.py": {
+    "bytes": 3343,
+    "sha256": "d652c27c79cea2ba3e18766319553f6e2b70a08501f316df19c93d69166786f0"
+  },
+  "tests/test_train_mapper.py": {
+    "bytes": 9235,
+    "sha256": "551da81632b737c28b8f3c575beea4e434941832761e74d6de8d1d761f2a0ab0"
+  }
+}

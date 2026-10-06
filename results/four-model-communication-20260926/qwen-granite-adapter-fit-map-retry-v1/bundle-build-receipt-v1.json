@@ -1,0 +1,17 @@
+{
+  "archive": {
+    "bytes": 134701,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-adapter-fit-map-retry-v1/code-config-data-v1.tar.gz",
+    "sha256": "cf3234f720cbfe5c84b64f6a0b8a30da3a8658e45395753a50e503f25d85e04b"
+  },
+  "config": {
+    "bytes": 7446,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-adapter-fit-map-retry-v1/code-v1/protocol-gh200-v1.json",
+    "sha256": "4c3cf66090d899f67e61c91c8684e431ed0191a7c9eb88aafc499419b92c31ae"
+  },
+  "manifest": {
+    "bytes": 6128,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-adapter-fit-map-retry-v1/upload-manifest-v1.json",
+    "sha256": "de8240d4135e36e8a4471c92568779c36be7c306ba21722ef9ba6484cce66cf2"
+  }
+}

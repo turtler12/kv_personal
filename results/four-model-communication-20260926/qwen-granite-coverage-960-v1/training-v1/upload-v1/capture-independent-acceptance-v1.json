@@ -1,0 +1,31 @@
+{
+  "approved": true,
+  "config_sha256": "cbe253861379a75172acedf6201825ff663aa934dcd43a58ea5acae47baa464e",
+  "data": {
+    "bytes": 9170208,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-960-v1/data-v1/cases-v1.json",
+    "sha256": "cc39767390ea57e4c7c77fd7faa6765220418821b19bc9cbb818e3361ea19db8"
+  },
+  "physical_closure": {
+    "bytes": 263695,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-960-v1/capture-v1/capture-physical-closure-v1.json",
+    "sha256": "f9ecb0a40634bb0b43aa5d939ec7e46d3bbf2eeef6f748305a5fc45ceed3683f"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "result": {
+    "bytes": 7541,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-960-v1/capture-v1/retrieved-capture-v1/run-v1/result.json",
+    "sha256": "95589ba70fe4ba909915bdfa68327881227c96cdeb230f70625456169eb614c4"
+  },
+  "route_qualified": false,
+  "schema": "qwen-granite-coverage-960-source-capture-independent-acceptance/v1",
+  "source_manifest": {
+    "bytes": 60211265,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-960-v1/capture-v1/retrieved-capture-v1/run-v1/source/combined-manifest.json",
+    "sha256": "b0117193f53c2c08789416e6f15075ab4c791cfd0f5eddc34b8a3f30a33d3de6"
+  },
+  "verdict": "ACCEPT_VALID_SOURCE_CAPTURE_PHASE",
+  "winner_selected": false
+}

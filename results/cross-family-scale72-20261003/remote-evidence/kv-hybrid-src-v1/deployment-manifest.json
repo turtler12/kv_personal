@@ -1,0 +1,10 @@
+{
+  "files": {
+    "dev-next-iteration-analysis-v10.md": "4b2c54985f665fa221cc73c8a3b981f1de3b2c8338cedb993165c0f23de0e06a",
+    "diagnostic_neighbor_kv_hybrids_v2.py": "1efe508765a02e2b9417dc63a3ac66569658afd65424a900d527f47dfb0646ea",
+    "independent-development-validation.json": "790cb6fea51e93659af0c2a06940b5ab8692ca725f982f4804a876cd516c45e7",
+    "policy.json": "c367300e6efeef3c7e37ed2c090429bffcddbdcc9ab7d7813bb0615c2b7ef096",
+    "supervise_neighbor_kv_hybrids_v1.py": "7033a846310f18adf645f7a4abd1eabe31a323b58548fda64f6515f745087106"
+  },
+  "version": "kv-hybrid-src-v1"
+}

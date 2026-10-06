@@ -1,0 +1,12 @@
+{
+  "config_sha256": "87f65e07f14294dd8fa1b40b63b8dfbd95f192e4bf9e95f86c8a78a8a4ac0e42",
+  "monitor_pid": 460735,
+  "output": "/home/ubuntu/model-mesh-20260926/olmo-granite-coverage-extension-v1/capture-v1/attempt-v1/run-v1",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "olmo-granite-coverage-extension-source-capture-dispatch/v1",
+  "unix": 1791004582.7713459,
+  "winner_selected": false
+}

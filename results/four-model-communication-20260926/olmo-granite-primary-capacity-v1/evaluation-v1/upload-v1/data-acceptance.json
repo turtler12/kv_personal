@@ -1,0 +1,54 @@
+{
+  "approved": true,
+  "availability_acceptance": {
+    "bytes": 6782,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/availability-dependency-recovery-v2/availability-audit-independent-acceptance-v1.json",
+    "sha256": "b30a934eaedd71044371a631073fa5f4f7c38b49fc832ff097e77c8a9fa1a986"
+  },
+  "cases_per_bucket": 32,
+  "cases_per_stratum": 8,
+  "data": {
+    "bytes": 598922,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/cohort-v1/data-v1/cases-v1.json",
+    "sha256": "6f9ae2909a301d600fda32dfa927f6ad17cc14cde9f2401f2ba6455ba689235d"
+  },
+  "execution_evidence": {
+    "bytes": 3003,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/cohort-v1/execution-success-v1/evidence.json",
+    "sha256": "e010f4918f8192bf53b91e1a6d131bf704fb399702ed7e0445c480a9b16f3f25"
+  },
+  "freezer_review": {
+    "bytes": 7780,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/cohort-v1/freezer-code-review-v1.json",
+    "sha256": "030bbf7b2a935b32346919803f62e45707a6f39854dfbd14a8a6f8865360cd54"
+  },
+  "gpu_used": false,
+  "independent_review_completed": true,
+  "order_sha256": "65a17e7990dd1cd2331b0f8365f80b0f42f9fd44c9a8c5646b93178a66678239",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "recorded_utc": "2026-10-05T09:55:51.970975+00:00",
+  "reviewer": "/root/local_probe_review",
+  "route_qualified": false,
+  "runtime_seed": 2026100222,
+  "schema": "olmo-granite-primary-capacity-cohort-independent-acceptance/v1",
+  "scope": "Cohort validity only. Independent exact published subset/order/quota/donor/storage/lineage review; no selection rerun, corpus/tokenizer access or exposure rescan. Approved producer before/after scan provides current exposure closure. No feasibility, training or quality certification.",
+  "selection_reperformed": false,
+  "selection_seed": 2026100501,
+  "selector_review": {
+    "bytes": 997,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/cohort-v1/selector-code-review-v1.json",
+    "sha256": "231e546978fecfc0e87bfa6ee24b287ffbe897c93059f8a4ba1c5b8e5e7cce3a"
+  },
+  "source_prefix_tokens_total": 25331,
+  "source_raw_bytes": 26561478656,
+  "source_serialized_maximum": 29351844250,
+  "strata": 8,
+  "tensor_values_read": false,
+  "unique_articles": 64,
+  "unique_cases": 64,
+  "verdict": "ACCEPT_FROZEN_PRIMARY_CAPACITY_DEV64_COHORT",
+  "winner_selected": false,
+  "wrong_source_donors_verified": 64
+}

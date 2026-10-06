@@ -1,0 +1,11 @@
+{
+  "config_sha256": "bbcefc08186cfc7606d0e4d1e863917afff594d8bec2a0fccb701851e5494d37",
+  "pid": 491395,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-coverage-extension-source-capture-run/v1",
+  "started_unix": 1791016784.297165,
+  "winner_selected": false
+}

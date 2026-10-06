@@ -1,0 +1,9 @@
+{
+  "archive_sha256": "5863b27d4442e817f2e5b966d5851ec674d68040f2aa3ee28f9fb04f484b479d",
+  "cause": "New study parent absent; reviewed upload transport uses parents=False",
+  "initial_upload_completed": false,
+  "quality_certified": false,
+  "read_only_confirmation": "ls verified study and phase directories absent",
+  "recovery": "Created only approved study parent, then unchanged upload succeeded with all18hashes verified",
+  "schema": "source-capture-upload-preparation-recovery/v1"
+}

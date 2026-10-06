@@ -1,0 +1,156 @@
+{
+  "last_train_event": {
+    "assigned_length": 1024,
+    "base_id": "train-202610030-0033",
+    "case_id": "train-202610030-0033-t128-extrapolation-t1024",
+    "counterfactual_source_tokens": 1049,
+    "counterfactual_target_tokens": 1025,
+    "cuda_peak_memory": {
+      "0": {
+        "allocated_bytes": 25677057536,
+        "reserved_bytes": 75988205568
+      },
+      "1": {
+        "allocated_bytes": 51285366272,
+        "reserved_bytes": 63763906560
+      },
+      "2": {
+        "allocated_bytes": 48790560256,
+        "reserved_bytes": 61629005824
+      },
+      "3": {
+        "allocated_bytes": 49481522176,
+        "reserved_bytes": 61740154880
+      }
+    },
+    "metrics": {
+      "ce": 0.0006557309561685543,
+      "gradient_norm": 0.2793722450733185,
+      "loss": 0.007468739294381521,
+      "mse": 0.13626016676425934,
+      "questions": 16,
+      "supervised_tokens": 32
+    },
+    "source_tokens": 1049,
+    "step": 128,
+    "target_tokens": 1025
+  },
+  "length-adaptation-v2-smoke-exit.json": {
+    "done_sha256": "fdba0627002e1ba7bf60ec5ffed7ae20e25824a4793dd54ac999653d90192440",
+    "exit_code": 0,
+    "finished": 1791179249.285413,
+    "stage": "smoke",
+    "started": 1791179163.376979,
+    "worker_pid": 2532608
+  },
+  "length-adaptation-v2-supervisor.json": {
+    "admission": {
+      "compute_processes": "2509666, GPU-ea009b3e-2d3e-9919-80ab-32f9d9c9643f, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n2509666, GPU-1eb2f5ea-1cb6-f9c0-dd7e-623b52618563, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n2509666, GPU-780a85bb-fa82-8b95-d13c-f974ec48477b, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n2518292, GPU-1376d956-093f-18f2-7bed-cdb5f616ad61, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n",
+      "gpus": [
+        [
+          "0",
+          "GPU-f8302f61-3a57-df07-2e7b-f7b6b28a89d7",
+          "81080"
+        ],
+        [
+          "1",
+          "GPU-01546b89-6962-883d-f7ba-1f9cf415857f",
+          "81080"
+        ],
+        [
+          "2",
+          "GPU-b4b39a16-29bd-a4b2-319f-2972dbf09d01",
+          "81080"
+        ],
+        [
+          "3",
+          "GPU-6256d5d8-157e-8e41-85e2-8b2ff6dcd06b",
+          "81080"
+        ],
+        [
+          "4",
+          "GPU-ea009b3e-2d3e-9919-80ab-32f9d9c9643f",
+          "63115"
+        ],
+        [
+          "5",
+          "GPU-1eb2f5ea-1cb6-f9c0-dd7e-623b52618563",
+          "47695"
+        ],
+        [
+          "6",
+          "GPU-780a85bb-fa82-8b95-d13c-f974ec48477b",
+          "47739"
+        ],
+        [
+          "7",
+          "GPU-1376d956-093f-18f2-7bed-cdb5f616ad61",
+          "16931"
+        ]
+      ],
+      "time": 1791179163.3750553
+    },
+    "candidate": "length-adaptation-v2",
+    "command": [
+      "/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python",
+      "-u",
+      "/home/ubuntu/cross-family-scale72-20261003/length-adaptation-src-v2/train_length_adaptation_v2.py",
+      "--root",
+      "/home/ubuntu/cross-family-scale72-20261003",
+      "--output",
+      "/home/ubuntu/cross-family-scale72-20261003/length-adaptation-v2",
+      "--policy",
+      "/home/ubuntu/cross-family-scale72-20261003/length-adaptation-src-v2/policy.json",
+      "--stage",
+      "train"
+    ],
+    "completed": [
+      {
+        "done_sha256": "fdba0627002e1ba7bf60ec5ffed7ae20e25824a4793dd54ac999653d90192440",
+        "exit_code": 0,
+        "finished": 1791179249.285413,
+        "stage": "smoke",
+        "started": 1791179163.376979,
+        "worker_pid": 2532608
+      },
+      {
+        "done_sha256": "6848c74984ec7d82129719b269e35d80899f21957e92fe1d935cf0eb4d3a9a49",
+        "exit_code": 0,
+        "finished": 1791181185.8871741,
+        "stage": "train",
+        "started": 1791179249.2881954,
+        "worker_pid": 2532803
+      }
+    ],
+    "development_or_final_evaluated": false,
+    "finished": 1791181185.9421952,
+    "lock_inode": 26062851,
+    "phase": "gpu",
+    "pid": 2532603,
+    "policy_sha256": "5736e781b23f7d6abb18005f3c9f610b1213fa8bdf8d6bce5befcc4dfd730acd",
+    "production_manifest_sha256": "58a3d5c807d21be5fff3a0a279b2fb6935fda5df1f11e59f19dd7d5463e951f6",
+    "production_source_version": "src-v10",
+    "source_manifest_sha256": "c0046c7fec7eb6b7a4d4c538539958acd09197abc69a93cb19f51e492c75a9a8",
+    "source_version": "length-adaptation-src-v2",
+    "stage": "train",
+    "started": 1791179163.3750663,
+    "status": "training_complete_evaluation_pending",
+    "worker_pid": 2532803
+  },
+  "length-adaptation-v2-train-exit.json": {
+    "done_sha256": "6848c74984ec7d82129719b269e35d80899f21957e92fe1d935cf0eb4d3a9a49",
+    "exit_code": 0,
+    "finished": 1791181185.8871741,
+    "stage": "train",
+    "started": 1791179249.2881954,
+    "worker_pid": 2532803
+  },
+  "length-adaptation-v2/smoke/DONE.json": {
+    "fresh_checkpoint_load_required_for_train": true,
+    "hard_gate_passed": true,
+    "result_sha256": "67c07d83181150d65851d8ab8b185e14748cb2ac5520c3bbd3031dbcd1af98f6"
+  },
+  "supervisor_log_tail": "",
+  "time": 1791181186.7408202,
+  "train_event_count": 128
+}

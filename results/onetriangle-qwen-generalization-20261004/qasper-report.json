@@ -1,0 +1,60 @@
+{
+  "schema": "onetriangle.qasper-report.v1",
+  "decision": {
+    "status": "stop-no-headroom",
+    "text": "Native 32B does not exceed native 8B by the preregistered 5 F1 points, so this probe cannot establish a useful larger-model transfer target."
+  },
+  "metrics": {
+    "source_native": {
+      "questions": 32,
+      "answer_f1": 0.4200994048387191,
+      "normalized_exact": 0.1875,
+      "eos_rate": 1.0,
+      "truncated": 0,
+      "median_full_first_token_ms": 176.7180289607495,
+      "median_full_answer_ms": 495.84587616845965
+    },
+    "target_native": {
+      "questions": 32,
+      "answer_f1": 0.4256873727245925,
+      "normalized_exact": 0.15625,
+      "eos_rate": 1.0,
+      "truncated": 0,
+      "median_full_first_token_ms": 577.1356241311878,
+      "median_full_answer_ms": 1958.7104029487818
+    },
+    "mapped": {
+      "questions": 32,
+      "answer_f1": 0.2357240768838167,
+      "normalized_exact": 0.1875,
+      "eos_rate": 1.0,
+      "truncated": 0,
+      "median_full_first_token_ms": 262.32108194381,
+      "median_full_answer_ms": 560.8701976016164
+    }
+  },
+  "comparisons": {
+    "native_32b_minus_native_8b_f1_points": 0.5587967885873402,
+    "mapped_minus_native_8b_f1_points": -18.43753279549024,
+    "native_32b_minus_mapped_f1_points": 18.996329584077582,
+    "fraction_of_native_headroom_retained": null
+  },
+  "deterministic_examples": {
+    "largest_native_32b_over_mapped": [
+      "de53af4eddbc30c808d90b8a11a29217d377569e",
+      "42084c41343e5a6ae58a22e5bfc5ce987b5173de",
+      "d2a0142150cc3788475572f82458ef88087bd7ac"
+    ],
+    "largest_mapped_over_native_8b": [
+      "cb196725edc9cdb2c54b72364f3bbf7c76471490",
+      "627b8d7b5b985394428c974aca5ba0c1bbbba377",
+      "bfbd6040cb95b179118557352e8e3899ef25c525"
+    ],
+    "ranking_tiebreak": "descending F1 difference, then paper_id, then question_id"
+  },
+  "input_hashes": {
+    "evaluation_sha256": "c55c69e1491ff8ca8dc956979f0d38201c879090616bb914f379151551a9d320",
+    "selection_sha256": "05a6fe4d96d69721cff9ddb3d2c808e309374abed854b8eec535633700b84d92",
+    "receipt_sha256": "c1a85ff46aa0d53e80bc228cefd0fb8e3d4ba2b35e8085e15899bdde14012ec0"
+  }
+}

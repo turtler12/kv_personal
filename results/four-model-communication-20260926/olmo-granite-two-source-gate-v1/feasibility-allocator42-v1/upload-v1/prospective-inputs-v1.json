@@ -1,0 +1,783 @@
+{
+  "accepted_evidence_bindings": {
+    "accepted_cache_fresh_dev_preparer": {
+      "bytes": 21382,
+      "path": "results/four-model-communication-20260926/olmo-granite-cache-supervision-v1/prepare_fresh_dev.py",
+      "sha256": "0a337302502b9c8b364c9df7dc51574bba10b9f44936fae8632ee2cac883ca72"
+    },
+    "accepted_cache_fresh_dev_review": {
+      "bytes": 3635,
+      "path": "results/four-model-communication-20260926/olmo-granite-cache-supervision-v1/fresh-dev-preparer-review-v1.json",
+      "sha256": "ffc47e34778629fc5683652e42b55ff12d2b15491ea84cf0402d9bfd39bb4169"
+    },
+    "accepted_cache_fresh_dev_tests": {
+      "bytes": 9576,
+      "path": "results/four-model-communication-20260926/olmo-granite-cache-supervision-v1/test_prepare_fresh_dev.py",
+      "sha256": "2ebcce3572912020029929a62eeedf9967fedd5220ed5ddcc6f2866baf2d2e20"
+    },
+    "accepted_cache_mse_evaluation_acceptance": {
+      "bytes": 1006,
+      "path": "results/four-model-communication-20260926/olmo-granite-cache-supervision-v1/evaluation-v1/evaluation-independent-acceptance-v1.json",
+      "sha256": "bffa1973985f74685db9fa153859e0d25fded47fa5a9cd410f35799da5eee9b6"
+    },
+    "accepted_cache_mse_evaluation_physical_closure": {
+      "bytes": 62779,
+      "path": "results/four-model-communication-20260926/olmo-granite-cache-supervision-v1/evaluation-v1/evaluation-physical-closure-v1.json",
+      "sha256": "ec71257bc21eebb2f031868c2119c5029cea74caef936244f7ab18d756e10352"
+    },
+    "accepted_cache_mse_evaluation_result": {
+      "bytes": 12609,
+      "path": "results/four-model-communication-20260926/olmo-granite-cache-supervision-v1/evaluation-v1/retrieved-evaluation-v1/run-v1/result.json",
+      "sha256": "289139a6853284a72077cc3923a6f5a413bf6604ad0edc559cc16e2fe6c44814"
+    },
+    "accepted_cache_mse_failure_comparison": {
+      "bytes": 6598,
+      "path": "results/four-model-communication-20260926/olmo-granite-cache-supervision-v1/evaluation-v1/comparison-v1.json",
+      "sha256": "bb029cf4a438b52ec9c56942e3605f122adbcc7238f1bcdd462e205e146e3b2c"
+    },
+    "accepted_cache_supervision_dev_acceptance": {
+      "bytes": 723,
+      "path": "results/four-model-communication-20260926/olmo-granite-cache-supervision-v1/data-v1/fresh-dev-independent-acceptance-v1.json",
+      "sha256": "23cacc18222bb5d7cab2c0d07f610b7726c20e2952192ce284cd9b2d77f1b7d9"
+    },
+    "accepted_cache_supervision_dev_cases": {
+      "bytes": 2317927,
+      "path": "results/four-model-communication-20260926/olmo-granite-cache-supervision-v1/data-v1/fresh-dev-cases-v1.json",
+      "sha256": "9fc8c6912cf8edf1d826ed16b8139f58198237a5c349feeeacd967677f2f122d"
+    },
+    "accepted_calibration_acceptance": {
+      "bytes": 1026,
+      "path": "results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/calibration-v1/calibration-independent-acceptance-v1.json",
+      "sha256": "809c708cf54df0b94f9047b4ea8ec8f9bd79a93a4086f26100e9c9d2fcc011f1"
+    },
+    "accepted_calibration_physical_closure": {
+      "bytes": 40759,
+      "path": "results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/calibration-v1/calibration-physical-closure-v1.json",
+      "sha256": "eb0cb7e20592aa247a9fc41825caac1624e46f08f22a198be145d3aa054fa96c"
+    },
+    "accepted_calibration_result": {
+      "bytes": 5715500,
+      "path": "results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/calibration-v1/retrieved-calibration-v1/run-v1/result.json",
+      "sha256": "a0b0a81325e14aaa76288fa7966cce82115de761fd1d96020b5130b7d339ca0e"
+    },
+    "accepted_corpus_pin": {
+      "bytes": 1033,
+      "path": "results/four-model-communication-20260926/data-scale-v1/corpus-pin.json",
+      "sha256": "08dadaa3bd40a62da2b2a559fda0de089f2b29a3d3bee536d2306417b93080b4"
+    },
+    "accepted_frozen_mapping": {
+      "bytes": 2866125,
+      "path": "results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/calibration-v1/retrieved-calibration-v1/run-v1/FROZEN-MAPPING.json",
+      "sha256": "da8ad9c4f61c7734bc3c014fb38a6dd58a60da936f6a8434012a3c75baaf7319"
+    },
+    "accepted_frozen_mesh_adapter_copy": {
+      "bytes": 13518,
+      "path": "results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/evaluation-v1/upload-v1/mesh_adapter.py",
+      "sha256": "9ecff4481e3e849f7f1992339661f79386681f6d22b87dddf78e727b96182840"
+    },
+    "accepted_initialization_acceptance": {
+      "bytes": 1061,
+      "path": "results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/initialization-trace-retry-v1/initialization-independent-acceptance-v1.json",
+      "sha256": "28ac61512986c0b224b174c31a1c5e472a86fecffbadbc5588b4b5efef240012"
+    },
+    "accepted_initialization_physical_closure": {
+      "bytes": 13267,
+      "path": "results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/initialization-trace-retry-v1/initialization-physical-closure-v1.json",
+      "sha256": "1722d61b160edbfadaa3054d76191289184b30dcc5a53abc18c5995771203d41"
+    },
+    "accepted_initialization_result": {
+      "bytes": 4363,
+      "path": "results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/initialization-trace-retry-v1/retrieved-initialization-v1/run-v1/result.json",
+      "sha256": "f9c7a72fbcb7c7fa7261f6ff67e65776254e1d05c11b68b352808e477ac564b9"
+    },
+    "accepted_initialized_adapter_manifest": {
+      "bytes": 3978,
+      "path": "results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/training-resource-contract-v1/initialized-adapter-manifest.json",
+      "sha256": "e5aaebf65cd055dfcf406cef1dbe89eeefd5b5a9e6d79050a0cbe130d7167a83"
+    },
+    "accepted_initialized_checkpoint_metadata": {
+      "bytes": 5510,
+      "path": "results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/initialization-trace-retry-v1/retrieved-initialization-v1/run-v1/initialization/adapter-initialized-primary-monotone.json",
+      "sha256": "30ef2c29b00ebebb0f57f5d26f8b011ea7c87643fb6d1eb73e6fe8de8e39bec6"
+    },
+    "accepted_mesh_data": {
+      "bytes": 18997,
+      "path": "research/router/research/real_kv_transfer/mesh_data.py",
+      "sha256": "3894321461ef97b6febf3d3046a5c0beb3d5563f5bfbbf5a57dbec3c5cbb5c40"
+    },
+    "accepted_original_cases": {
+      "bytes": 1486247,
+      "path": "results/four-model-communication-20260926/phi-granite-natural-pilot-v1/cases-v1.json",
+      "sha256": "cbc28bfdf20d7b6b39c4de42dec348c81ed1cb11a2d60d65b66a327eb81c8a3f"
+    },
+    "accepted_original_prepare": {
+      "bytes": 19964,
+      "path": "results/four-model-communication-20260926/phi-granite-natural-pilot-v1/prepare_data.py",
+      "sha256": "f349d948d0446856be096b4f1aab774c5933efbe75d62ad6b9832cfc7e13ec42"
+    },
+    "accepted_primary_evaluation_acceptance": {
+      "bytes": 1038,
+      "path": "results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/evaluation-v1/evaluation-independent-acceptance-v1.json",
+      "sha256": "5223a1727ad1b2256ff8aa33e9ad196a313ae12d3e31f6175da2d4d6e7d9e890"
+    },
+    "accepted_primary_evaluation_physical_closure": {
+      "bytes": 68016,
+      "path": "results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/evaluation-v1/evaluation-physical-closure-v1.json",
+      "sha256": "a7098c883297427804484fd7ffd316c1a2529e30317b0af44448bdf122997791"
+    },
+    "accepted_primary_evaluation_result": {
+      "bytes": 13944,
+      "path": "results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/evaluation-v1/retrieved-evaluation-v1/run-v1/result.json",
+      "sha256": "a3e5e8ecc4316e9bb56814e074b7895ef945a0952b2b5407f6bb62537818ce64"
+    },
+    "accepted_primary_mapping_comparison": {
+      "bytes": 6054,
+      "path": "results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/evaluation-v1/comparison-v1.json",
+      "sha256": "f57c4605565f3935b10298a7aec06ad0302d79ec50bb23153ddf012f0a220735"
+    },
+    "accepted_primary_training_acceptance": {
+      "bytes": 1064,
+      "path": "results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/training-resource-contract-v1/training-independent-acceptance-v1.json",
+      "sha256": "dcca60449567d81f735739e76d73571db65375d5e8cae8d092a04d34f2ee85cd"
+    },
+    "accepted_primary_training_config": {
+      "bytes": 11898,
+      "path": "results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/training-resource-contract-v1/protocol-h100-v1.json",
+      "sha256": "2e08b038bb1a3268f6cf389fe749fea09ba17ef6df6a60aac483a425fce24a3d"
+    },
+    "accepted_primary_training_driver": {
+      "bytes": 50373,
+      "path": "results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/training-resource-contract-v1/training_phase.py",
+      "sha256": "b230b1ff110101a7ea82f9955d3714435dfe816d6a26cc341bc9ab9f8f82a0a4"
+    },
+    "accepted_primary_training_physical_closure": {
+      "bytes": 541210,
+      "path": "results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/training-resource-contract-v1/training-physical-closure-v1.json",
+      "sha256": "5c8c5e9abbb334ce6d6327eac0e5794b9b053e5d69d3ccbc4fe6c78db007665d"
+    },
+    "accepted_primary_training_resources": {
+      "bytes": 1082775,
+      "path": "results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/training-resource-contract-v1/retrieved-training-resource-contract-v1/run-v1/resources.jsonl",
+      "sha256": "a2d94001261a4532ef66403a519bcdc11c941d4d0bd6ac10ec50719ef645ac5d"
+    },
+    "accepted_primary_training_result": {
+      "bytes": 4369,
+      "path": "results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/training-resource-contract-v1/retrieved-training-resource-contract-v1/run-v1/result.json",
+      "sha256": "aece41a1046ffadff0fc74d6115590b22162bb32f4d7d278f85d57014bb7f17b"
+    },
+    "accepted_primary_training_summary": {
+      "bytes": 1070,
+      "path": "results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/training-resource-contract-v1/retrieved-training-resource-contract-v1/run-v1/training/summary.json",
+      "sha256": "4d38bcdbaa841c357b3c35358c5fc34ed42f2187eb63cf20da07b77c66433934"
+    },
+    "accepted_rendering": {
+      "bytes": 34984,
+      "path": "results/four-model-communication-20260926/phi-granite-natural-pilot-v1/mesh_rendering.py",
+      "sha256": "267cdde5f3754e62c9f2f409ea8293b53c838ae9d8011cf1e89cf5d7a3e5fded"
+    },
+    "accepted_selected_layer_training_helper": {
+      "bytes": 18733,
+      "path": "results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/selected_layer_training.py",
+      "sha256": "e686dd2f531bbdc7cd2e0507de7fa5181d6d8053fc7dd349c4a7bdcc60b8b311"
+    },
+    "accepted_selector": {
+      "bytes": 18993,
+      "path": "results/four-model-communication-20260926/phi-granite-pure-kl-coverage-v1/prepare_data.py",
+      "sha256": "dc75205258feade1dbaa38da88d297ab616c83a7f06cd65d89ac2feae4dc3a8e"
+    },
+    "accepted_selector_candidate_dependency_inventory": {
+      "bytes": 924345,
+      "path": "results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/fresh-dev-candidate-repair-v1.json",
+      "sha256": "3725a03352df79184659cd400150652a9b7d19f89f7c9ba8d4db5ee0298fdb0b"
+    },
+    "accepted_selector_repair_kernel": {
+      "bytes": 43730,
+      "path": "results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/prepare_fresh_dev_repair.py",
+      "sha256": "0e08b931359df5d55ffc590ecc95e9870efe9e6d6e900a41ac2cf60680cebc3c"
+    },
+    "accepted_selector_repair_review": {
+      "bytes": 9659,
+      "path": "results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/fresh-dev-preparer-repair-review-v1.json",
+      "sha256": "82e39fb21926b8f561d3776ef4552226354a4c54a9e569745bcb1c945a54be94"
+    },
+    "accepted_selector_repair_tests": {
+      "bytes": 23736,
+      "path": "results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/test_prepare_fresh_dev_repair.py",
+      "sha256": "92c7f0fda8560da0cf3df77dc1409292c4ae3907acf43cc6d53a43c632eb7690"
+    },
+    "accepted_source_capture_acceptance": {
+      "bytes": 932,
+      "path": "results/four-model-communication-20260926/olmo-granite-route-v1/capture-independent-acceptance-v1.json",
+      "sha256": "937392a4a705f9cac4ca063afab3472a767c4a743948c20b200f55c6b414764a"
+    },
+    "accepted_source_capture_physical_closure": {
+      "bytes": 546994,
+      "path": "results/four-model-communication-20260926/olmo-granite-route-v1/capture-physical-closure-v1.json",
+      "sha256": "3fa66b3957c2a09870b808a855bb312f15d4724ae87fc73379616201f96acc61"
+    },
+    "accepted_source_capture_result": {
+      "bytes": 6206,
+      "path": "results/four-model-communication-20260926/olmo-granite-route-v1/retrieved-capture-v1/run-v1/result.json",
+      "sha256": "b4e8d811f38d4f08c035f32a3193c4a32906a55ac84daa9843d69d39efb744e7"
+    },
+    "accepted_train_replay_acceptance": {
+      "bytes": 928,
+      "path": "results/four-model-communication-20260926/olmo-granite-train-replay-v1/replay-independent-acceptance-v1.json",
+      "sha256": "cf774a2010c235796ec0eacc2777dd34ff95cb9c93db2742d413324f8d7b3e91"
+    },
+    "accepted_train_replay_physical_closure": {
+      "bytes": 42178,
+      "path": "results/four-model-communication-20260926/olmo-granite-train-replay-v1/replay-physical-closure-v1.json",
+      "sha256": "bf3739a193da68a32f949860f4a0ce557d62249a2b76ed860453c306896c28f6"
+    },
+    "accepted_train_replay_plan": {
+      "bytes": 7295,
+      "path": "results/four-model-communication-20260926/olmo-granite-train-replay-v1/PLAN.md",
+      "sha256": "1938ab041537e51a6ddc215f5770e03a24ce52acedb4a74dda980597820b4030"
+    },
+    "accepted_train_replay_result": {
+      "bytes": 13334,
+      "path": "results/four-model-communication-20260926/olmo-granite-train-replay-v1/retrieved-replay-v1/run-v1/result.json",
+      "sha256": "87e721c623f6f7e0955b92933b56792f6a8e30fa3726dd477e70d8ecdabab8f6"
+    },
+    "accepted_train_replay_selection": {
+      "bytes": 39071,
+      "path": "results/four-model-communication-20260926/olmo-granite-train-replay-v1/data-freeze-v1/selection-v1.json",
+      "sha256": "68dc05fb5361a63025b3361d9590ce7dd8064a3fd84f94af9de88f93e4049c15"
+    },
+    "accepted_training_cases": {
+      "bytes": 18739210,
+      "path": "results/four-model-communication-20260926/olmo-granite-route-v1/data-v1/cases-v1.json",
+      "sha256": "97720edec35e67686046342f0264d2e29244472987a051b7edceec32c9d10266"
+    },
+    "accepted_training_source_manifest": {
+      "bytes": 120530038,
+      "path": "results/four-model-communication-20260926/olmo-granite-route-v1/retrieved-capture-v1/run-v1/source/combined-manifest.json",
+      "sha256": "bb1b92f94e9eade597dae715ae1cefd4ed3bcf9d13e31008e24647e7e62c01df"
+    }
+  },
+  "evaluation": {
+    "absolute_targets": {
+      "maximum_mean_mapped_native_kl": 0.02,
+      "maximum_mean_mapped_nll_delta": 0.02
+    },
+    "aggregate_cannot_override_bucket_or_physical_failure": true,
+    "arms": [
+      "native_cached",
+      "mapped_correct_source",
+      "physical_source_zero",
+      "within_bucket_wrong_source",
+      "seeded_untrained"
+    ],
+    "candidate_rows": 128,
+    "parity": {
+      "argmax_matches_per_case": 64,
+      "maximum_abs_nll_delta": 0.0001,
+      "maximum_kl": 1e-05
+    },
+    "per_bucket_gates": {
+      "candidate_maximum_mean_mapped_nll_delta": 0.1,
+      "cases": 32,
+      "large_nll_degradation_threshold": 0.1,
+      "maximum_candidate_to_control_mean_kl_ratio": 1.05,
+      "maximum_large_nll_degradations": 3,
+      "minimum_cases_beating_all_controls": 31,
+      "minimum_mean_nll_gain_fraction_of_abs_control": 0.2,
+      "minimum_paired_nll_improvements": 24,
+      "required_native_parity_passes": 32,
+      "zero_control_convention": "treatment mean must be strictly below zero"
+    },
+    "shared_native_references": 64
+  },
+  "feasibility_before_training_approval": {
+    "accepted_initializer_strict_load": true,
+    "allocator_limit_gib": 44,
+    "authorization_prerequisites": [
+      "independently accepted fresh DEV64",
+      "independently reviewed feasibility code and config",
+      "frozen payload",
+      "passing CPU preflight",
+      "fresh resource admission",
+      "independent feasibility readiness"
+    ],
+    "cap_relaxation_allowed": false,
+    "extreme_case_rule": "maximize frozen tokenizer prefix length; exact ties use lowest accepted TRAIN step, then case_id",
+    "finite_nonzero_alpha_gradient": true,
+    "fresh_initializer_and_empty_optimizer_each_probe": true,
+    "fully_initialized_moment_state_after_each_step": true,
+    "independent_strict_zero_cleanup_each_probe": true,
+    "inner_timeout_seconds": 780,
+    "isolated_probes": 4,
+    "matched_normal_parameter_gradients_before_step_where_mathematically_identical": true,
+    "maximum_source_case": {
+      "case_id": "wikitext-train-c0ab49320a3fd6cb02adf251",
+      "granite_prefix_tokens": 708,
+      "olmo2_prefix_tokens": 639,
+      "training_step": 1692
+    },
+    "maximum_target_case": {
+      "case_id": "wikitext-train-bd12b2c0f8b23d2eef92e248",
+      "granite_prefix_tokens": 720,
+      "maximum_tie_count": 8,
+      "olmo2_prefix_tokens": 579,
+      "training_step": 30
+    },
+    "observed_single_arm_own_peak_gib": 40.951,
+    "observed_single_arm_peak_reserved_gib": 40.287,
+    "one_real_adamw_step_per_arm_per_extreme_case": true,
+    "one_selected_branch_gib_at_s639": 0.78,
+    "optimizer_steps_total": 4,
+    "outer_timeout_seconds": 900,
+    "own_process_ceiling_gib": 43,
+    "plan_approval_alone_authorizes_gpu": false,
+    "primary_plus_anchor_concat_gib_at_s639": 1.5601,
+    "probe_weights_persisted": false,
+    "probe_weights_reused": false,
+    "real_model_and_future_optimizer_required": true,
+    "real_target_geometry_required": true,
+    "requires_independently_accepted_fresh_dev": true,
+    "zero_gate_exact_function_identity": true
+  },
+  "fixed_training": {
+    "cases": 2048,
+    "epochs": 1,
+    "fresh_optimizer_each_arm": true,
+    "no_early_stopping": true,
+    "no_rerun": true,
+    "optimizer": {
+      "betas": [
+        0.9,
+        0.999
+      ],
+      "clip_norm": 1.0,
+      "eps": 1e-06,
+      "foreach": false,
+      "lr": 1e-05,
+      "name": "AdamW",
+      "weight_decay": 0.01
+    },
+    "reload_initializer_before_each_arm": true,
+    "runtime": {
+      "cublas_workspace_config": ":4096:8",
+      "deterministic_algorithms": true,
+      "tf32": false
+    },
+    "same_accepted_initializer": true,
+    "save_only_final_endpoint": true,
+    "schedule_sha256": "ce32552aab226eefc733deb8a7cb81f38b7d2f559c9760b54fbe4d7930292b65",
+    "scored_tokens": 64,
+    "seed": 2026100222,
+    "updates": 2048
+  },
+  "flags": {
+    "promotion_allowed": false,
+    "qualification_allowed": false,
+    "quality_certified": false,
+    "route_qualified": false,
+    "winner_selected": false
+  },
+  "fresh_dev": {
+    "buckets": {
+      "approximately-256": 32,
+      "approximately-512": 32
+    },
+    "cases": 64,
+    "cases_per_bucket_quartile": 8,
+    "complete_current_exposure_union_required": true,
+    "empty_exposure_fails": true,
+    "fallback_or_resampling_allowed": false,
+    "frozen_before_either_training": true,
+    "frozen_before_feasibility": true,
+    "ordering": "sha256('2026100306:fresh-dev-order:'+case_id), then case_id",
+    "outcome_blind": true,
+    "quartiles": "accepted Granite-prefix reference-quartile construction",
+    "render_boundaries": "accepted hash-bound rendering semantics",
+    "reviewed_selection_dependencies": {
+      "dependencies": {
+        "corpus_pin": {
+          "bytes": 1033,
+          "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/data-scale-v1/corpus-pin.json",
+          "sha256": "08dadaa3bd40a62da2b2a559fda0de089f2b29a3d3bee536d2306417b93080b4"
+        },
+        "mesh_data": {
+          "bytes": 18997,
+          "path": "/Users/medha/Desktop/yc/kv_cache/research/router/research/real_kv_transfer/mesh_data.py",
+          "sha256": "3894321461ef97b6febf3d3046a5c0beb3d5563f5bfbbf5a57dbec3c5cbb5c40"
+        },
+        "original_cases": {
+          "bytes": 1486247,
+          "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-natural-pilot-v1/cases-v1.json",
+          "sha256": "cbc28bfdf20d7b6b39c4de42dec348c81ed1cb11a2d60d65b66a327eb81c8a3f"
+        },
+        "original_prepare": {
+          "bytes": 19964,
+          "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-natural-pilot-v1/prepare_data.py",
+          "sha256": "f349d948d0446856be096b4f1aab774c5933efbe75d62ad6b9832cfc7e13ec42"
+        },
+        "rendering": {
+          "bytes": 34984,
+          "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-natural-pilot-v1/mesh_rendering.py",
+          "sha256": "267cdde5f3754e62c9f2f409ea8293b53c838ae9d8011cf1e89cf5d7a3e5fded"
+        },
+        "selector": {
+          "bytes": 18993,
+          "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-pure-kl-coverage-v1/prepare_data.py",
+          "sha256": "dc75205258feade1dbaa38da88d297ab616c83a7f06cd65d89ac2feae4dc3a8e"
+        }
+      },
+      "parquet_files": [
+        {
+          "bytes": 156987808,
+          "path": "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00000-of-00002.parquet",
+          "sha256": "74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212"
+        },
+        {
+          "bytes": 157088770,
+          "path": "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00001-of-00002.parquet",
+          "sha256": "ba090ac30dbf5461e8dcbdd1a1b8e6f3cf9c2c756d64f0c1220450acd514f720"
+        }
+      ],
+      "tokenizers": {
+        "granite": {
+          "files": [
+            {
+              "bytes": 207,
+              "name": "added_tokens.json",
+              "sha256": "bb33d55934aa82d29cc62f3d19cdbc60f315763f6ccee21bdfd8b3bde2f33d3b"
+            },
+            {
+              "bytes": 790,
+              "name": "config.json",
+              "sha256": "1313edf0d39dcf7ed35a072d341ec11b516c12acc4267cfb6d248c6bdcdddcb7"
+            },
+            {
+              "bytes": 132,
+              "name": "generation_config.json",
+              "sha256": "9c95e80167f08fbeb1feba239e0749507c25d18ffab43ffa10887821eed21c38"
+            },
+            {
+              "bytes": 441810,
+              "name": "merges.txt",
+              "sha256": "303127a244b0078878156c17229f36d11b7a3a3f8e47b7cfdbb304ff46be5030"
+            },
+            {
+              "bytes": 801,
+              "name": "special_tokens_map.json",
+              "sha256": "21ce694081bb9ae1bd4bc64549e72e0799ebb74705e6b650e3585d85b71ebdc1"
+            },
+            {
+              "bytes": 3476578,
+              "name": "tokenizer.json",
+              "sha256": "91168e938f05796aa6dcca7e485e4b30ab52785320c7a6391ecef86e6c84681e"
+            },
+            {
+              "bytes": 9930,
+              "name": "tokenizer_config.json",
+              "sha256": "f65a6a5a911424c85f157c40cfbdf06e025814c755480ba2e998d7fba1178664"
+            },
+            {
+              "bytes": 776995,
+              "name": "vocab.json",
+              "sha256": "80ab859339a2525fdfbda14bc39df02dffb824aefdaf86426217bbb146d17e01"
+            }
+          ],
+          "path": "/private/tmp/native-roster-tokenizers/granite"
+        },
+        "olmo2": {
+          "files": [
+            {
+              "bytes": 679,
+              "name": "config.json",
+              "sha256": "ff8cc8709a229515676797ab6f343a09391041c9a8fbbc78bfec5be4c2e3664e"
+            },
+            {
+              "bytes": 126,
+              "name": "generation_config.json",
+              "sha256": "73e7f06e4ea172c6edeb1a44cab4a603e76962a85ea7ef3245769ba46ca23a30"
+            },
+            {
+              "bytes": 916646,
+              "name": "merges.txt",
+              "sha256": "b6fe424e334903f7fb84d3a106d9730455f4744b9fe3c21ee136d97a00e72502"
+            },
+            {
+              "bytes": 581,
+              "name": "special_tokens_map.json",
+              "sha256": "78afb564e81264029b25f9caf24bda2521d5bdaeff5cd3fdbc01d3da2e8ce2f2"
+            },
+            {
+              "bytes": 7137177,
+              "name": "tokenizer.json",
+              "sha256": "73fd5254624f39a88e3faac6a8e11300fc3c735ed37880d4f4f08db898eaecca"
+            },
+            {
+              "bytes": 4884,
+              "name": "tokenizer_config.json",
+              "sha256": "50c412c57d832057a3d5db42064c741f751e570f7c8788f037bfb0d2dd6e5f49"
+            },
+            {
+              "bytes": 1611056,
+              "name": "vocab.json",
+              "sha256": "9e14712c91b37c7aab74b1306baa46ac342d620637a4b44523cdc3aec7d24195"
+            }
+          ],
+          "path": "/private/tmp/native-roster-tokenizers/olmo2"
+        },
+        "phi3": {
+          "files": [
+            {
+              "bytes": 306,
+              "name": "added_tokens.json",
+              "sha256": "f8e5a880c6c563a126d9efacb654e105fc4b66f21e5a540f04436e9487a955fb"
+            },
+            {
+              "bytes": 3451,
+              "name": "config.json",
+              "sha256": "224de4f6a15b9d2a89695ec04b7f7ab2dd93a008a506979925e5a88cb5804974"
+            },
+            {
+              "bytes": 195,
+              "name": "generation_config.json",
+              "sha256": "71ff75d883319b53e16cbb8c7b61363a5138e3d342fc79dd96c2b1cb208d8ff8"
+            },
+            {
+              "bytes": 665,
+              "name": "special_tokens_map.json",
+              "sha256": "4e87d5e13d218af26da10a072490ebc08ccadddaef10ab0ec52b33204a49e918"
+            },
+            {
+              "bytes": 1844408,
+              "name": "tokenizer.json",
+              "sha256": "9e2ae3d66819f163cdcfedba5078f3a3af8118c2712491ed60912f77886bda6f"
+            },
+            {
+              "bytes": 3984,
+              "name": "tokenizer_config.json",
+              "sha256": "92a6e3f894075fda19f47d8755c6ce65b2a974716307d13ae5d79196011ebb44"
+            }
+          ],
+          "path": "/private/tmp/native-roster-tokenizers/phi3"
+        },
+        "qwen3": {
+          "files": [
+            {
+              "bytes": 727,
+              "name": "config.json",
+              "sha256": "5beea1a4a34c62782bfb2f911c606741a3bab8f92d80a118fa053c28af12e8ba"
+            },
+            {
+              "bytes": 238,
+              "name": "generation_config.json",
+              "sha256": "835fffe355c9438e7a25be099b3fccaa98350b83451f9fd2d99512e74f1ade48"
+            },
+            {
+              "bytes": 1671839,
+              "name": "merges.txt",
+              "sha256": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3"
+            },
+            {
+              "bytes": 11422654,
+              "name": "tokenizer.json",
+              "sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4"
+            },
+            {
+              "bytes": 9377,
+              "name": "tokenizer_config.json",
+              "sha256": "a62ff0a2472a0fa1b8eaabcb57c59b58afa42a22831dc141400b6e0cf2b65ce3"
+            },
+            {
+              "bytes": 2776833,
+              "name": "vocab.json",
+              "sha256": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+            }
+          ],
+          "path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/snapshots/cdbee75f17c01a7cc42f958dc650907174af0554"
+        }
+      }
+    },
+    "selection": "exactly 8 cases per prefix-bucket by Granite-prefix quartile",
+    "selection_seed": 2026100306,
+    "selection_status": "NOT_SELECTED",
+    "selector_kernel": "adapt exact accepted metadata-only selected-layer/cache-supervision kernel with only study schema/paths/new fixed seed",
+    "shared_by_both_arms": true,
+    "symlink_fails": true,
+    "tokenizer_aliases": [
+      "granite",
+      "olmo2",
+      "phi3",
+      "qwen3"
+    ],
+    "unknown_identity_fails": true,
+    "wrong_source_donors": "cyclic_next_within_bucket_in_frozen_dev_order with distinct case and article"
+  },
+  "historical_tensor_policy": {
+    "content_hashes_computed": 0,
+    "copies": 0,
+    "independent_physical_hashes_per_new_file": 1,
+    "other_new_file_rehashes": 0,
+    "producer_new_file_content_binding_at_finalization": true,
+    "transport_allowed": false,
+    "validation": "lstat_and_accepted_metadata_crosslink_only"
+  },
+  "interpretation": {
+    "causal_mechanism_claim_allowed": false,
+    "global_source_selection_claim_allowed": false,
+    "historical_control_as_primary_allowed": false,
+    "optimization_claim_allowed": false,
+    "quality_claim_allowed": false
+  },
+  "intervention": {
+    "alpha_dtype": "float32",
+    "alpha_initial_value": 0.0,
+    "alpha_parameters": 40,
+    "cache_mse_weight": 0.0,
+    "candidates": [
+      "contemporaneous_primary_pure_kl",
+      "two_source_scalar_gate_pure_kl"
+    ],
+    "control_is_contemporaneous": true,
+    "cross_entropy_weight": 0.0,
+    "fixed_order": [
+      "contemporaneous_primary_pure_kl",
+      "two_source_scalar_gate_pure_kl"
+    ],
+    "formula": "x_primary[t] + alpha[t] * (x_secondary[t] - x_primary[t])",
+    "historical_endpoint_is_context_only": true,
+    "layer_zero_anchor_unchanged": true,
+    "mix_selected_branch_only": true,
+    "mix_stage": "FP32 de-RoPE source content before concatenation with layer-0 anchor, normalization, encoder, alignment, FiLM, and decoder",
+    "objective": "pure_kl"
+  },
+  "phase_gates": {
+    "evaluation": "blocked on both accepted endpoints and accepted shared source capture",
+    "feasibility": "separately authorized only after exact code/config/payload/CPU-preflight/admission/readiness; independent acceptance required before paired training",
+    "fresh_dev": "independent acceptance required before feasibility",
+    "paired_training": "blocked on accepted feasibility plus its own exact code/config/payload/CPU-preflight/admission/readiness",
+    "plan_review": "required before metadata-only selection"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "resources": {
+    "allocator_limit_gib": 44,
+    "collector_timeout_seconds": 600,
+    "disk_reserve_gib": 30,
+    "evaluation_inner_timeout_seconds": 1680,
+    "evaluation_metadata_bytes_maximum": 268435456,
+    "evaluation_timeout_seconds": 1800,
+    "fresh_dev_exact_budget_derived_after_freeze": true,
+    "fresh_dev_source_bytes_maximum": 68719476736,
+    "gpu_uuid": "GPU-884d201e-f9b6-7c1f-7dce-0fed92e25b2e",
+    "lock": {
+      "device": 64769,
+      "inode": 30718008
+    },
+    "minimum_free_gpu_gib": 50,
+    "minimum_host_available_gib": 64,
+    "native_reference_bytes_maximum": 1073741824,
+    "new_endpoint_bytes_maximum_each": 1073741824,
+    "new_endpoint_files": 2,
+    "own_gpu_ceiling_gib": 43,
+    "paired_training_inner_timeout_seconds": 6960,
+    "paired_training_metadata_bytes_maximum": 536870912,
+    "paired_training_timeout_seconds": 7200,
+    "process_rss_ceiling_gib": 64,
+    "protected_pid": 68068
+  },
+  "route_qualified": false,
+  "schema": "olmo-granite-two-source-gate-prospective-inputs/v1",
+  "source_maps": {
+    "all_secondary_distinct_from_primary": true,
+    "anchor_zero_excluded": true,
+    "outer_diagnostic_used": false,
+    "primary": [
+      1,
+      3,
+      3,
+      5,
+      6,
+      6,
+      6,
+      7,
+      8,
+      8,
+      10,
+      10,
+      10,
+      10,
+      12,
+      16,
+      16,
+      16,
+      16,
+      16,
+      18,
+      18,
+      20,
+      22,
+      22,
+      22,
+      22,
+      22,
+      22,
+      22,
+      22,
+      22,
+      22,
+      22,
+      22,
+      22,
+      23,
+      23,
+      28,
+      30
+    ],
+    "primary_excluded": true,
+    "secondary": [
+      4,
+      4,
+      4,
+      6,
+      8,
+      8,
+      7,
+      8,
+      7,
+      7,
+      8,
+      9,
+      9,
+      11,
+      11,
+      15,
+      17,
+      17,
+      17,
+      17,
+      27,
+      17,
+      18,
+      27,
+      25,
+      20,
+      27,
+      25,
+      20,
+      27,
+      20,
+      20,
+      20,
+      20,
+      21,
+      21,
+      21,
+      21,
+      21,
+      28
+    ],
+    "secondary_rule": "For each target, maximize the accepted selection_score_matrix[source][target] after excluding primary[target] and source 0; exact ties choose the lowest source index.",
+    "secondary_sha256": "bbba55a56e22905dc2ff25f22b3044569feb68accf98d88e542a698edb6c2230",
+    "selection_inputs": "accepted TRAIN calibration fit32/selection32 only"
+  },
+  "winner_selected": false
+}

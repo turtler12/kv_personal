@@ -1,0 +1,176 @@
+{
+  "checkpoint_identities": {
+    "bytes": 1481,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-extension-train-replay-import-retry-v1/attempt-v1/run-v1/checkpoint-identities.json",
+    "sha256": "0d4e694b0635448ce88b84b086bbd81cd1d5721ca15056a4f9d16d13aa0c6333"
+  },
+  "classification": "EXTENSION_TRAIN_REPLAY_COMPLETE_UNQUALIFIED",
+  "cleanup": {
+    "bytes": 73,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-extension-train-replay-import-retry-v1/attempt-v1/run-v1/cleanup.json",
+    "sha256": "645830e964e745608c2db7efb061196358d562ccdee4c29b4fc630aa0c607e4b"
+  },
+  "config_sha256": "6cf001cce9f272b783a14b3005f61b498da74b8a39dc3a5b08878a440992b3c1",
+  "dev_evaluation_performed": false,
+  "evaluations": {
+    "extended_endpoint": {
+      "adapter_after": {
+        "bytes": 3978,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-extension-train-replay-import-retry-v1/attempt-v1/run-v1/replay/extended_endpoint-adapter-after.json",
+        "sha256": "3b1d626c3d517c1326e59c0e936689a0ff89828239df1fa0df7ccccbea23087f"
+      },
+      "adapter_before": {
+        "bytes": 3978,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-extension-train-replay-import-retry-v1/attempt-v1/run-v1/replay/extended_endpoint-adapter-before.json",
+        "sha256": "3b1d626c3d517c1326e59c0e936689a0ff89828239df1fa0df7ccccbea23087f"
+      },
+      "adapter_frozen": true,
+      "case_ids": [
+        "wikitext-train-21205296123793479023a773",
+        "wikitext-train-fd84f8856870ad0cd21e9f55",
+        "wikitext-train-4a089c7edec6e1d03bb792c2",
+        "wikitext-train-3a06bc2146af04448a95f410",
+        "wikitext-train-a4007b182fbe76c319f3b011",
+        "wikitext-train-d568b5ed81ad6aaaf117e0ab",
+        "wikitext-train-e1916bce1395ecea50f8eb98",
+        "wikitext-train-9160bbb08b1986783e22d26f",
+        "wikitext-train-377caa4d6dc607a815de60ff",
+        "wikitext-train-8a490d2bd16f3fe2a3027aba",
+        "wikitext-train-2169edeacd97fb72db050de7",
+        "wikitext-train-35af9892803ec186d1c934a4",
+        "wikitext-train-0c0cba680d247b4cd349b6f2",
+        "wikitext-train-430f9a5208e84a5ba389bc47",
+        "wikitext-train-9aa332c3d6e67168349ad280",
+        "wikitext-train-2c8cf2deedf40d22dc7c5a5d",
+        "wikitext-train-50e80bd140fe5b6d0cbdaf94",
+        "wikitext-train-210db9a4e440c80d6d9cc941",
+        "wikitext-train-949df4534136da5da16ed350",
+        "wikitext-train-985047e44113dcc8cb34fe9b",
+        "wikitext-train-5d3403adc0e27f878974b07b",
+        "wikitext-train-52c04e3124be78a99d0cb6d3",
+        "wikitext-train-bc31cbe03bbd4b2c37fe25ba",
+        "wikitext-train-c0681262fdc033850d2f419f",
+        "wikitext-train-6b096e86f97795f2d84dd3cc",
+        "wikitext-train-9dfa8b04f61b77e17a49c118",
+        "wikitext-train-1c90754bf26491cea8219866",
+        "wikitext-train-18f2ff38d16bd0c629675ba4",
+        "wikitext-train-bbf3a27953101e4878c54c31",
+        "wikitext-train-4a72dd42319fa8a5ec3cdad4",
+        "wikitext-train-cc22e1515b663ad371c68568",
+        "wikitext-train-d5c2bfd6c3a5bc6c058b12ce",
+        "wikitext-train-1038defd00c110824982a2a3",
+        "wikitext-train-89c353d1d74700e60128c69e",
+        "wikitext-train-4aa24008f525b71455e26342",
+        "wikitext-train-6c75fe916e5038ce0aea399a",
+        "wikitext-train-eaf822e10092c25881ef9163",
+        "wikitext-train-058c078912dd25885c006db2",
+        "wikitext-train-e21a169599df29fb3c319303",
+        "wikitext-train-4399dd9287643b61fbeafddb",
+        "wikitext-train-bc306c89f8716c3534a9d538",
+        "wikitext-train-bb4495a2feee868810b2dbf3",
+        "wikitext-train-134f5f270de698b23d3c82bd",
+        "wikitext-train-06f4d12321ed930dba96fe6c",
+        "wikitext-train-37cbd5979d3ddd7cd275a257",
+        "wikitext-train-d7da5a6985202640f67cf2e9",
+        "wikitext-train-892f5bb9d5ed517db76aba80",
+        "wikitext-train-5ea8d088a3c89806b0d34e9e",
+        "wikitext-train-70eb08906263786757440460",
+        "wikitext-train-35c03ff90aa41499d4d1f5ce",
+        "wikitext-train-6ecea16d03306a7e9c0479c4",
+        "wikitext-train-8a3805260bb4a65c15093d7a",
+        "wikitext-train-d5fd4b5d31598ffe5768513f",
+        "wikitext-train-4b2eac0f792108dea8842ceb",
+        "wikitext-train-039c110ebb0b95c630129c37",
+        "wikitext-train-e1ad3a9bf412c8a0ab1c471d",
+        "wikitext-train-187dd1961425c7334566904e",
+        "wikitext-train-33d746b94cbe0717e16a133b",
+        "wikitext-train-c4a6d6aa2d01de8f40d9f5ad",
+        "wikitext-train-d974449fd177f899d0e05f5e",
+        "wikitext-train-9b7d58fa653046fb9471ab15",
+        "wikitext-train-e73053c14813ca62e752575a",
+        "wikitext-train-c12d9c43b6122c05bdb05872",
+        "wikitext-train-45efb18e6e45115dc967bf85"
+      ],
+      "evaluation_seconds": 162.35521295992658,
+      "label": "extended_endpoint",
+      "measurements": {
+        "bytes": 839304,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-extension-train-replay-import-retry-v1/attempt-v1/run-v1/replay/extended_endpoint-measurements.jsonl",
+        "sha256": "4e507812afa3a4b7bcf5bd1cbeb776a40170167219ae79f843acfc2b23f222d4"
+      },
+      "promotion_allowed": false,
+      "qualification_allowed": false,
+      "quality_certified": false,
+      "route_qualified": false,
+      "rows": 64,
+      "winner_selected": false
+    }
+  },
+  "historical_identities": {
+    "bytes": 68297,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-extension-train-replay-import-retry-v1/attempt-v1/run-v1/historical-identities.json",
+    "sha256": "76119a31234d896436fa18d172a8d4ddd782ac4330e081fd1c32fea6ef686052"
+  },
+  "model_after": {
+    "bytes": 113135,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-extension-train-replay-import-retry-v1/attempt-v1/run-v1/model-after.json",
+    "sha256": "0129e6f9d75761bc2b893310238ce43d06aa8e346608b517a15ade6b7a6ebcb3"
+  },
+  "model_before": {
+    "bytes": 113135,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-extension-train-replay-import-retry-v1/attempt-v1/run-v1/model-before.json",
+    "sha256": "0129e6f9d75761bc2b893310238ce43d06aa8e346608b517a15ade6b7a6ebcb3"
+  },
+  "native_manifest": {
+    "bytes": 707972,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-train-replay-v1/attempt-v1/run-v1/native/references.json",
+    "sha256": "a078937b4a297eb593c02d6b4ca53345d1b19356edc442078408fd9930158b61"
+  },
+  "prior_physical": {
+    "bytes": 42178,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-extension-train-replay-import-retry-v1/code-v1/prior-physical.json",
+    "sha256": "bf3739a193da68a32f949860f4a0ce557d62249a2b76ed860453c306896c28f6"
+  },
+  "prior_result": {
+    "bytes": 13334,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-extension-train-replay-import-retry-v1/code-v1/prior-result.json",
+    "sha256": "87e721c623f6f7e0955b92933b56792f6a8e30fa3726dd477e70d8ecdabab8f6"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "replay_cases": 64,
+  "replay_rows": 64,
+  "resources": {
+    "bytes": 36530,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-extension-train-replay-import-retry-v1/attempt-v1/run-v1/resources.jsonl",
+    "sha256": "ef71cb3ad2e284c933a5f0bb09655d5288dd582bc3ea0d4cb420703bc256c5df"
+  },
+  "route_qualified": false,
+  "schema": "olmo-granite-extension-train-replay-result/v1",
+  "seeded_untrained_after": {
+    "bytes": 3978,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-extension-train-replay-import-retry-v1/attempt-v1/run-v1/replay/seeded-untrained-after.json",
+    "sha256": "1a9a144244fb4db57c7146032c8627da73b45312de33bc5c5beec187bcef459c"
+  },
+  "seeded_untrained_before": {
+    "bytes": 3978,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-extension-train-replay-import-retry-v1/attempt-v1/run-v1/replay/seeded-untrained-before.json",
+    "sha256": "1a9a144244fb4db57c7146032c8627da73b45312de33bc5c5beec187bcef459c"
+  },
+  "seeded_untrained_frozen": true,
+  "strict_zero": true,
+  "tensor_inventory": {
+    "bytes": 420,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-extension-train-replay-import-retry-v1/attempt-v1/run-v1/tensor-inventory.json",
+    "sha256": "f8b807c2939169d05aa575d406d7911af2517a4e3eb2c0785f90b2670f487d21"
+  },
+  "tensor_stat_anchors": {
+    "bytes": 32478,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-extension-train-replay-import-retry-v1/code-v1/tensor-stat-anchors-v1.json",
+    "sha256": "3fb2c32a20d668dd4d37fca1842aac1de2675ac0c5d3d474ae5ca184d04bd87b"
+  },
+  "train_replay_performed": true,
+  "training_performed": false,
+  "winner_selected": false
+}

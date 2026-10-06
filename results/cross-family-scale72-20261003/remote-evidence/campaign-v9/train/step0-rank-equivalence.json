@@ -1,0 +1,41 @@
+{
+  "all_floating_state_finite": true,
+  "both_up_zero": true,
+  "checkpoint_payloads_remain_in_place": true,
+  "checkpoint_sha256": {
+    "campaign-v7": "2543dae24db658c7ad9835ebe7ac9d6720ba707142d54f165719a1eecd85bd41",
+    "campaign-v9": "0b4fa182dbee59a1e6ca6226a1b09d98c7fd150c780bff6e18f7574c2b4716d0"
+  },
+  "config_sha256": {
+    "campaign-v7": "cbadd87905ab34d49e576884b681926e223b4a924c096e688f48cc54c6db3ce5",
+    "campaign-v9": "8c019b5b08df65c6c30a2a72570b9610ccf8cc4f74910490d30a7ba4ea253c7f"
+  },
+  "cpu_only": true,
+  "full_affine_and_residual_trainability_unchanged": true,
+  "models_captures_or_evaluation_loaded": false,
+  "new_rank": 128,
+  "old_rank": 64,
+  "prediction_bit_identical": true,
+  "prediction_max_abs_difference": 0.0,
+  "prediction_shape": [
+    80,
+    3,
+    2048
+  ],
+  "prefill_source_sha256": "7d806b59b98a90b94541538e634229170243e12e37adcd428eba36df53b1d32c",
+  "schema_version": "scale72-rank128-step0-equivalence/v1",
+  "scope": "Initial affine/static equality plus production-forward equivalence on fixed synthetic features; no quality claim.",
+  "script_sha256": "52e6d4f2daa2227e899088226a9f50dd24bf316147c894ec650dd2cd32f8b697",
+  "static_and_affine_bit_identical": true,
+  "static_fields_compared": [
+    "selected",
+    "x_mean",
+    "x_scale",
+    "y_mean",
+    "y_scale",
+    "weight",
+    "bias"
+  ],
+  "synthetic_feature_seed": 202610038,
+  "validation_passed": true
+}

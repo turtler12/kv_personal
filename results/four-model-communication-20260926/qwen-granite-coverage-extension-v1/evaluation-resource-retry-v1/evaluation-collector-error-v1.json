@@ -1,0 +1,13 @@
+{
+  "collector_sha256": "c230008ba111c1d22defae4fd6c362eb7b63331f9b30390ddcff07adca3f68f9",
+  "error_type": "CalledProcessError",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "returncode": 1,
+  "route_qualified": false,
+  "schema": "qwen-granite-coverage-extension-evaluation-collector-error/v1",
+  "stderr_tail": "Traceback (most recent call last):\n  File \"<string>\", line 68, in <module>\nRuntimeError: accepted capture/fit changed\n",
+  "stdout_tail": "",
+  "winner_selected": false
+}

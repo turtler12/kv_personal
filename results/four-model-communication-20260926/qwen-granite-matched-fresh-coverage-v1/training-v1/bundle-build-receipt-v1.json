@@ -1,0 +1,25 @@
+{
+  "archive": {
+    "bytes": 14898203,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/training-v1/code-config-data-v1.tar.gz",
+    "sha256": "580216add6088aad068135c79156cad90c9a7f9df6f7f4437f166e5d38fd04a1"
+  },
+  "config": {
+    "bytes": 11615,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/training-v1/protocol-gh200-v1.json",
+    "sha256": "baec45a5f22cd630d497e2b8c2251cbf83a24db06e2201dadf11172718bf396a"
+  },
+  "contains_tensors": false,
+  "files": 23,
+  "manifest": {
+    "bytes": 6776,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/training-v1/upload-manifest-v1.json",
+    "sha256": "5bdb63fe2b207f78291b8864cd7e62565bfdd2da0c6c3d5ca912e9dd3f5f4f13"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-matched-fresh-coverage-training-bundle/v1",
+  "winner_selected": false
+}

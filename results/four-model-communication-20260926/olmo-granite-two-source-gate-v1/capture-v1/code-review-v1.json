@@ -1,0 +1,109 @@
+{
+  "approved": true,
+  "files": {
+    "build_capture_bundle.py": {
+      "bytes": 16924,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/capture-v1/build_capture_bundle.py",
+      "sha256": "fd021401645ef4ea4fc3a938c2bb1d8796a130eb4da76492163dfef9651a5396"
+    },
+    "capture_phase.py": {
+      "bytes": 48141,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/capture-v1/capture_phase.py",
+      "sha256": "8beb4e59e029089be3467ce0ae5ef5b8638e8f24c776e4ea0b705316d4af56ca"
+    },
+    "collect_capture.py": {
+      "bytes": 64566,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/capture-v1/collect_capture.py",
+      "sha256": "1cd17bb6521ed22ea528dc29baac610fb360eb2e89cb236b2af1dd4b12be3ece"
+    },
+    "launch_capture.py": {
+      "bytes": 14323,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/capture-v1/launch_capture.py",
+      "sha256": "31b60bbc707859e0b617869f797b448dcfee9c7bb8ecd6b20c297a51615d4df5"
+    },
+    "operate_capture.py": {
+      "bytes": 7877,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/capture-v1/operate_capture.py",
+      "sha256": "f6f7971ba62693dd85c5afac13e0a2388b4dcf0a10898154a175c44cdc6eb58f"
+    },
+    "test_build_capture_bundle.py": {
+      "bytes": 8870,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/capture-v1/test_build_capture_bundle.py",
+      "sha256": "593adeaeba050a4e8b1e70ac4eff868f8711d8f313663683191127562eb614bb"
+    },
+    "test_capture_phase.py": {
+      "bytes": 20623,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/capture-v1/test_capture_phase.py",
+      "sha256": "4675f497be0020fbd631cba11663c7fc2bb08b01ce200fda83f604259681aef3"
+    },
+    "test_collect_capture.py": {
+      "bytes": 31876,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/capture-v1/test_collect_capture.py",
+      "sha256": "f29cbbecadbbbe9ba0ba04050d04235a43538a2a77d6c59df941de72b20102d5"
+    },
+    "test_launch_capture.py": {
+      "bytes": 5721,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/capture-v1/test_launch_capture.py",
+      "sha256": "885f8f7f5c563eeda717b414a9b0cc9571f69e8589c7567d513cf24c9675be1c"
+    },
+    "test_operate_capture.py": {
+      "bytes": 4821,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/capture-v1/test_operate_capture.py",
+      "sha256": "0b3921ad321dd3cd2c2801ef7423a4cc119a3fe382d6a6cb7a94e3fc7028509f"
+    }
+  },
+  "frozen_capture_contract": {
+    "allocator_limit_bytes": 47244640256,
+    "dev_cases": 64,
+    "hard_tensor_bytes_maximum": 68719476736,
+    "inner_timeout_seconds": 480,
+    "own_gpu_limit_bytes": 46170898432,
+    "protected_pid": 68068,
+    "raw_bytes": 26259488768,
+    "serialized_bytes_maximum": 29019655373,
+    "source_model": "OLMo2",
+    "source_only": true,
+    "source_tokens": 25043,
+    "target_or_continuation_forward_allowed": false,
+    "timeout_seconds": 600,
+    "training_cases": 0
+  },
+  "independent_reviews": {
+    "collector": "root independently approved author cache_eval_infra final1cd17bb6/testf29cbbec after transport/stat/lifecycle crosslinks and inherited exit fields repairs",
+    "infrastructure": "root independently approved author rank4_comparator six files including local paired closure basename fix;15tests; scoped infrastructure-review-v2.json",
+    "producer": "local_probe_review independently approved8beb4e59/test4675f497 after real paired arm/result/cleanup/stat contract repairs;14producer tests"
+  },
+  "infrastructure_review": {
+    "bytes": 3913,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/capture-v1/infrastructure-review-v2.json",
+    "sha256": "027ac9ecce5e3f64c92f7babf56711d15e09fe638bf7a289e6aaf610fa578610"
+  },
+  "physical_collection": {
+    "atomic_exclusive_publication": true,
+    "exact_source_bindings_and_stat_crosslinks": true,
+    "historical_tensor_hashes": 0,
+    "local_retry_without_remote": true,
+    "metadata_files": 21,
+    "new_tensor_hashes_once": 64,
+    "raw_persisted_before_decode": true,
+    "training_endpoint_stats": 2
+  },
+  "prepared_bundle_replay": "/private/tmp/replay_h_two_source_capture_bundle_20261004.py",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "remaining_prerequisites": [
+    "Both running paired endpoints must finish and be independently accepted; current study remains running.",
+    "Actual evidence-driven13-file build, producer metadata replay, exact archive/manifest replay, CPU preflight, fresh resource admission, readiness and one-time launch."
+  ],
+  "route_qualified": false,
+  "schema": "olmo-granite-two-source-gate-source-capture-code-review/v1",
+  "verdict": "APPROVE_SOURCE_CAPTURE_IMPLEMENTATION",
+  "verification": {
+    "full_capture_suite_passed": 43,
+    "pyright_errors": 0,
+    "ruff_check": "passed",
+    "ruff_format_check": "passed"
+  },
+  "winner_selected": false
+}

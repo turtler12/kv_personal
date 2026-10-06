@@ -1,0 +1,112 @@
+{
+  "contains_tensors": false,
+  "files": {
+    "PLAN.md": {
+      "bytes": 13011,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-coverage-extension-v1/training-v1/code-v1/PLAN.md",
+      "sha256": "a13af3172333e1a469842fc01dcb515f12bb01c21a9e26586fd9f67ee8a8ccbf"
+    },
+    "accepted-target-model-manifest.json": {
+      "bytes": 113135,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-coverage-extension-v1/training-v1/code-v1/accepted-target-model-manifest.json",
+      "sha256": "0129e6f9d75761bc2b893310238ce43d06aa8e346608b517a15ade6b7a6ebcb3"
+    },
+    "capture-independent-acceptance-v1.json": {
+      "bytes": 1588,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-coverage-extension-v1/training-v1/code-v1/capture-independent-acceptance-v1.json",
+      "sha256": "f1f7a3ba0715a32984a435cfe6d8920802522d0c1764ce3cdc65d19c1183060b"
+    },
+    "capture-physical-closure-v1.json": {
+      "bytes": 547219,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-coverage-extension-v1/training-v1/code-v1/capture-physical-closure-v1.json",
+      "sha256": "bf9b8117ddfa76ff7a4ee5b1120698123977d094b32c827d4ff3a19bd7d353f8"
+    },
+    "capture-result.json": {
+      "bytes": 5908,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-coverage-extension-v1/training-v1/code-v1/capture-result.json",
+      "sha256": "17d0930ea344e3e0b96cefc2571111170f58032f97407837977721cd9d5b24ba"
+    },
+    "cases-v1.json": {
+      "bytes": 18779153,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-coverage-extension-v1/training-v1/code-v1/cases-v1.json",
+      "sha256": "349df740d1fea4ca2a0bfb42afc34ccc9801e7e306efe051664fe8c62347d5fb"
+    },
+    "data-readiness-v1.json": {
+      "bytes": 1293,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-coverage-extension-v1/training-v1/code-v1/data-readiness-v1.json",
+      "sha256": "797100d4b016145d1bb2bef6c9c68b4421d5c88645aee41e81c11968dab95464"
+    },
+    "launch_training.py": {
+      "bytes": 12923,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-coverage-extension-v1/training-v1/code-v1/launch_training.py",
+      "sha256": "56153edd10ca6f0e885f1920e84d638a16c878c83ac5a36d9b6de91a3e295c53"
+    },
+    "prior-evaluation-acceptance-v1.json": {
+      "bytes": 1008,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-coverage-extension-v1/training-v1/code-v1/prior-evaluation-acceptance-v1.json",
+      "sha256": "f7d43779d54aeb687619ee9c2cd94326f444323cfdbfe55f5da6c58160550d6c"
+    },
+    "prior-evaluation-physical-closure-v1.json": {
+      "bytes": 44729,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-coverage-extension-v1/training-v1/code-v1/prior-evaluation-physical-closure-v1.json",
+      "sha256": "3dfec086a7524ab2609d5d1fc10476cfd391b0a2f2cbba8cd6da5e6ada6f6c7a"
+    },
+    "prior-training-acceptance-v1.json": {
+      "bytes": 984,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-coverage-extension-v1/training-v1/code-v1/prior-training-acceptance-v1.json",
+      "sha256": "62f4392161d9ffe4d69ede6bbe437abfcb76cd8a4e37834c5a81fe71eccaa8c8"
+    },
+    "prior-training-physical-closure-v1.json": {
+      "bytes": 539617,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-coverage-extension-v1/training-v1/code-v1/prior-training-physical-closure-v1.json",
+      "sha256": "27d522d552e7ced806b271e4a57bd76bc9ac40e1015ba376b56e71b5c7c65956"
+    },
+    "prior-training-result.json": {
+      "bytes": 3485,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-coverage-extension-v1/training-v1/code-v1/prior-training-result.json",
+      "sha256": "87d8c9451b72dbae2941805688f20fa039dd22b1127646100d29948767797d9b"
+    },
+    "protocol-h100-v1.json": {
+      "bytes": 10683,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-coverage-extension-v1/training-v1/code-v1/protocol-h100-v1.json",
+      "sha256": "c1ef7c4d1da4a4ea94f9181efa559157cb67525b04aed3c6bdb53aed4a293bc1"
+    },
+    "source-combined-manifest.json": {
+      "bytes": 120504301,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-coverage-extension-v1/training-v1/code-v1/source-combined-manifest.json",
+      "sha256": "fdab8ef979c926402068a60ef5394a44528e4de6f3f952df97646a8ed97cbada"
+    },
+    "starting-adapter-manifest.json": {
+      "bytes": 3978,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-coverage-extension-v1/training-v1/code-v1/starting-adapter-manifest.json",
+      "sha256": "656d106c051d1309db5d7178cf86eb0a0dd77545dc78ad981af21a122c43b3e9"
+    },
+    "starting-checkpoint-metadata.json": {
+      "bytes": 5132,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-coverage-extension-v1/training-v1/code-v1/starting-checkpoint-metadata.json",
+      "sha256": "a14fcb0d7a355c0303e934ab8a2cbd03d0cb08c491150fa79c7fdd6df8651d46"
+    },
+    "train_phase.py": {
+      "bytes": 44627,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-coverage-extension-v1/training-v1/code-v1/train_phase.py",
+      "sha256": "e7de109663a1cc08b6e9eaa0ba055358e40d61889a1fc67f197371be163de17e"
+    },
+    "training-code-review-v1.json": {
+      "bytes": 2069,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-coverage-extension-v1/training-v1/code-v1/training-code-review-v1.json",
+      "sha256": "5d2a137f2b5f4ed05ed4da00f374fbb3d254fc1683c322f5108c9073bc6f945b"
+    },
+    "training-plan-approval-v1.json": {
+      "bytes": 593,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-coverage-extension-v1/training-v1/code-v1/training-plan-approval-v1.json",
+      "sha256": "9f0ca2e6a025cd1a2ac85065c69e266c5fdacc98d06abd6effcbfbbc3182d995"
+    },
+    "training-source-manifest-v1.json": {
+      "bytes": 116927138,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-coverage-extension-v1/training-v1/code-v1/training-source-manifest-v1.json",
+      "sha256": "311870d7451c7fb7e2e961ef0597c2a894166e0639971b1c61ab6d14fd184cfd"
+    }
+  },
+  "remote_directory": "/home/ubuntu/model-mesh-20260926/olmo-granite-coverage-extension-v1/training-v1/code-v1",
+  "schema": "selected-layer-upload/v1"
+}

@@ -1,0 +1,11 @@
+{
+  "campaign": "precision-diagnostic-v1",
+  "files": {
+    "diagnose_v5_precision_v1.py": "a2ae48dbabccf199423906b9463439b472537b3b9c77e6226a7e7e3b0a8c0f7f",
+    "supervise_precision_diagnostic_v1.py": "e0a5da9e60202370d6faa5236509423cc48df92e05d5bf24d4b681f4de1c8af9"
+  },
+  "purpose": "Development-only fixed-checkpoint precision diagnosis; no final test or fair timing claim",
+  "source_manifest_sha256": "6063a8eab51beb6a4513edc797087cd2bded156e60defb47738262fb2d01c338",
+  "source_version": "src-v4",
+  "version": "diagnostics-v1"
+}

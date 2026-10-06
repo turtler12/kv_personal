@@ -1,0 +1,29 @@
+{
+  "author": "/root/rank4_comparator",
+  "cases": 128,
+  "data": {
+    "bytes": 22853791,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-layer-correspondence-v1/cases-v1.json",
+    "sha256": "fd0f9880a45f1637eae4528eaed33b2eb0319694e8774f69cd5328a86f637f28"
+  },
+  "exec_session": 51136,
+  "exit_code": 0,
+  "fresh_quality_cohort": false,
+  "gpu_started": false,
+  "granite_prefix_min_max": [
+    252,
+    720
+  ],
+  "quality_certified": false,
+  "reviewer": "/root",
+  "roles": [
+    32,
+    32,
+    64
+  ],
+  "schema": "qwen-granite-layer-data-independent-acceptance/v1",
+  "source_availability_sha256": "014a26f92edc338e5a8ab007a0db1ff5f3c5f337bb3b15eb11b24bdad24d8909",
+  "source_cases_sha256": "25418e12fe9db85542dee547f19d6cdc8f5b75ce8e1797821db2af8d3c68fa6d",
+  "utc": "2026-10-05T23:48:22.060773+00:00",
+  "verdict": "ACCEPT_EXACT_EXPOSED_TRAIN_DIAGNOSTIC_DATA"
+}

@@ -1,0 +1,80 @@
+{
+  "approved": true,
+  "cohort_acceptance": {
+    "bytes": 1815,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/cohort-v1/cohort-independent-acceptance-v1.json",
+    "sha256": "7b71117475c7bffb8f6252acdae10365f24b1e2cfe47928a4812b8acf635973d"
+  },
+  "cohort_data": {
+    "bytes": 599713,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/cohort-v1/data-v1/cases-v1.json",
+    "sha256": "07a16b5d45157d8125ea93f1eb735a9badccab204aee8b47f5786bdd39b54907"
+  },
+  "config": {
+    "bytes": 6293,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/capture-v1/protocol-gh200-v1.json",
+    "sha256": "465f0471fe1ff91b04507dc44ceb2adf9bd55f42bdadc381b9064b77835ea1ac"
+  },
+  "derived_remote": {
+    "bytes": 38026,
+    "sha256": "336be5183eca98a25a28c92d92351ece8684312b61de2eb6e3f44ba3b1d563d9"
+  },
+  "original_collector": {
+    "bytes": 96060,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/capture-v1/collect_capture.py",
+    "sha256": "773054a2d43783c70b24ac9aad436d9dede9442b834c27a5867cd4afd53147be"
+  },
+  "original_error": {
+    "bytes": 546,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/capture-v1/capture-collector-error-v1.json",
+    "sha256": "4d459a953d9b64f2cbf6ccb2c1ebf9f7b03456e619b082e82dca7544bcdfb2ee"
+  },
+  "original_test": {
+    "bytes": 78160,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/capture-v1/test_collect_capture.py",
+    "sha256": "773296da989b7757b6da8b8b7e5d7b6d45a86cae908f04df233b3a6c26fd5061"
+  },
+  "prehash_diagnostic": {
+    "bytes": 889,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/capture-v1/root-prehash-cohort-contract-v3-diagnostic-v1.json",
+    "sha256": "5435ce7229db254fe2e50aaa7d91e59e356391c87e2e11ab17a6fc0a50df34d8"
+  },
+  "prior_claim": {
+    "bytes": 674,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/capture-v1/capture-cohort-contract-v2-collector-once.claim",
+    "sha256": "74b465092c8fe201b655cf97fe03ef447996083017ab08f6081b3b0dcc11c044"
+  },
+  "prior_error": {
+    "bytes": 553,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/capture-v1/capture-cohort-contract-v2-collector-error-v1.json",
+    "sha256": "830cb7c1076840d54c75382ff27705d70cf2d675f428c22721507649eeaab393"
+  },
+  "prior_review": {
+    "bytes": 2536,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/capture-v1/capture-cohort-contract-v2-independent-review-v1.json",
+    "sha256": "3358876c17e4cbc5a230e70d904d18d0015af3554d7f7f2a28157dcdf18f67d5"
+  },
+  "prior_test": {
+    "bytes": 81930,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/capture-v1/test_collect_capture_cohort_contract_v2.py",
+    "sha256": "9153351583d14cd71a18a5032859e56ea6c5d90256db503622de9025561ef57a"
+  },
+  "prior_wrapper": {
+    "bytes": 14113,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/capture-v1/collect_capture_cohort_contract_v2.py",
+    "sha256": "f5121f92db7af202510849f89d6c79f9ee001f69829587358a34f2cef65087f6"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reviewed_by": "/root/local_probe_review",
+  "route_qualified": false,
+  "schema": "qwen-granite-cache-supervision-source-capture-cohort-contract-v3-independent-review/v1",
+  "verdict": "APPROVE_SOURCE_CAPTURE_COHORT_CONTRACT_V3_COLLECTOR",
+  "winner_selected": false,
+  "wrapper": {
+    "bytes": 18948,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/capture-v1/collect_capture_cohort_contract_v3.py",
+    "sha256": "e0f254305c49d2ca5b92c3c665548ca3d92adb074f48cc3161709745ac3502a4"
+  }
+}

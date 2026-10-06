@@ -1,0 +1,57 @@
+{
+  "exit_code": 1,
+  "failure_stage": "exposure_inventory_before_selection",
+  "files": {
+    "data-v1/cohort-freeze-failure-v1.json": {
+      "bytes": 476,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/cohort-v1/data-v1/cohort-freeze-failure-v1.json",
+      "sha256": "a49a140f67e7ba955274a830024ed11836b94ac51ef21c8c7a25fec062ecba74"
+    },
+    "data-v1/cohort-freeze-v1.claim": {
+      "bytes": 1155,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/cohort-v1/data-v1/cohort-freeze-v1.claim",
+      "sha256": "84d3c55e40b1b4b1533772f19bcd9a8a7fe06b599ae6f410b8fe864c9a79afc1"
+    },
+    "exit.json": {
+      "bytes": 647,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/cohort-v1/execution-failure-v1/exit.json",
+      "sha256": "96b921f1697c0e5ace8ded82cd58847d389901dd0e575163e6f729a16fab9003"
+    },
+    "freeze_cohort.py": {
+      "bytes": 30960,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/cohort-v1/freeze_cohort.py",
+      "sha256": "ac61f3cdcf3ee1a40ee61b18fb65305faf8c8854d1210aa7f0035d0762317978"
+    },
+    "freezer-code-review-v1.json": {
+      "bytes": 6524,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/cohort-v1/freezer-code-review-v1.json",
+      "sha256": "710f26ac71f0084a3b1b92383bcbedd6e4abdff14ce08f36621c874000cef021"
+    },
+    "launch.json": {
+      "bytes": 592,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/cohort-v1/execution-failure-v1/launch.json",
+      "sha256": "a09bb8cfe1c6277f727b5f8c4487b6b5d416ba08b9800b8f19b0a54961b0b193"
+    },
+    "stdout-stderr.log": {
+      "bytes": 2563,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/cohort-v1/execution-failure-v1/stdout-stderr.log",
+      "sha256": "14f53c1c5fe8a46c8742e7853d372e0006ad9d93fdf088f45df03bcb15852472"
+    },
+    "test_freeze_cohort.py": {
+      "bytes": 17937,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/cohort-v1/test_freeze_cohort.py",
+      "sha256": "d615954e8d853afc1904fc154f0997f2eeecc341265d0b2f1923e3ded421afb9"
+    }
+  },
+  "gpu_used": false,
+  "historical_tensor_files_read": 0,
+  "pid": 46368,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "retry_executed": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-latent-capacity-cohort-freeze-execution-failure/v1",
+  "selection_published": false,
+  "winner_selected": false
+}

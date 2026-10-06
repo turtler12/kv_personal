@@ -1,0 +1,22 @@
+{
+  "adaptive_candidate": true,
+  "captures_persisted": false,
+  "causal_length_claim": false,
+  "checkpoint_sha256": {
+    "step-00000.pt": "eb871f704599c73e32722ee2f9dc0b246c7a1c2641d0d9a3789874a5815b3330",
+    "step-00032.pt": "62dac27787ff9cae1597fc09fd8523cbd28dfbdfc901c3d8b0f2c7fd7f95724f",
+    "step-00064.pt": "7516199cf277d73854baf32d8c7f8dc1ca771cd3684f65726a517b17249d3174",
+    "step-00096.pt": "8ac0af9668900f5e27fae4d38ba9c0611eec8c43ed572bf1ffb61069ffeb67bd",
+    "step-00128.pt": "e5728d2747e68c200a674e0f402f469afff409c2463847b67f4f41c3ae03e562"
+  },
+  "coverage_sha256": "3719cf50847d1ca61f863eadc7df1a71113d183d21ec507afbee15e7ce061f40",
+  "development_or_final_evaluated": false,
+  "events_sha256": "7881ff4dfdd68fa0adae43088ede8793e6c527bcc7989c60de576c369bf3521a",
+  "fresh_parent_checkpoint_loaded_after_smoke": true,
+  "models_sha256": "2963358aac2a013c73dfdc2a842d8f982eec81c51da736644779a81d4d03d0f0",
+  "schema_version": "scale72-length-adaptation/v1",
+  "smoke_done_sha256": "7c4e9f5e4fa825161d664048e3dbe8fbef4f47a89fd32652b3ceedba371d7a45",
+  "state_proof_sha256": "d8fc23dea7b70e0da35457b0ee8997c8594d1fd674bd7d1f74e44b9078c354c1",
+  "training_policy_sha256": "27a6f63ab63bae94b305a03ac212657f8fce1e352e7f8790260f73a52660f829",
+  "updates": 128
+}

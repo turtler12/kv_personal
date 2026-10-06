@@ -1,0 +1,72 @@
+{
+  "approved": true,
+  "cpu_preflight_failure": {
+    "bytes": 2609,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/training-v1/training-cpu-preflight-failure-v1.json",
+    "sha256": "eb099942233136eaa2945c45d72c15c061390a32b339a8718f365ee1ce3c23f5"
+  },
+  "files": {
+    "build_training_bundle.py": {
+      "bytes": 22745,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/training-budget-contract-v1/build_training_bundle.py",
+      "sha256": "f3909a201bc7280178dbae872b4362904744afeb024d1cb7ad596004725b87c2"
+    },
+    "collect_training.py": {
+      "bytes": 86929,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/training-budget-contract-v1/collect_training.py",
+      "sha256": "26bf60a520976e99b26a01b9ceb0b25456ce309cdb2a3ad33e060fff37df6cd7"
+    },
+    "launch_training.py": {
+      "bytes": 14348,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/training-budget-contract-v1/launch_training.py",
+      "sha256": "0ff9901e6907f448081a6bcf340659c9f9f4f4703b82edb0c1a07d26ad62117f"
+    },
+    "operate_training.py": {
+      "bytes": 9841,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/training-budget-contract-v1/operate_training.py",
+      "sha256": "33413a85c47f301def7e21f64ff42f90795a7fd10ed19505319c38f028f0b863"
+    },
+    "test_build_training_bundle.py": {
+      "bytes": 12190,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/training-budget-contract-v1/test_build_training_bundle.py",
+      "sha256": "1a610192fee7db8dc551e83eb7759713e44af9897963a4ce73fc709594866486"
+    },
+    "test_collect_training.py": {
+      "bytes": 45195,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/training-budget-contract-v1/test_collect_training.py",
+      "sha256": "f896ba6ad31d70d2af67f84a7539fc3c2948f4607972c5d0f64edf45bacc9b02"
+    },
+    "test_launch_training.py": {
+      "bytes": 5745,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/training-budget-contract-v1/test_launch_training.py",
+      "sha256": "ee4a905f4a17202e1b600532de3056c5e9e4feb805fe4dfc589dad53ed5fcb4a"
+    },
+    "test_operate_training.py": {
+      "bytes": 6134,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/training-budget-contract-v1/test_operate_training.py",
+      "sha256": "d9acfef573b735c033ec752c0749b2e47704cbe1017fdac3dda573dbea3a0992"
+    },
+    "test_training_phase.py": {
+      "bytes": 18851,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/training-budget-contract-v1/test_training_phase.py",
+      "sha256": "b575d361775e9a6e74380593e0eeb3df6e1b177ee00d2ec23c5ebdf291afc8f1"
+    },
+    "training_phase.py": {
+      "bytes": 57879,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/training-budget-contract-v1/training_phase.py",
+      "sha256": "c17f32dd3eb413bf8df84c3f06c8a0e72bd2e55c49bd9572d4f558d024a09c98"
+    }
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "retry_amendment": {
+    "bytes": 994,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/training-budget-contract-v1/RETRY-AMENDMENT.md",
+    "sha256": "6afd498656bcd687bf9e93e17725cfd7fbafeb11acad0e5e6a95898a8a732a5d"
+  },
+  "route_qualified": false,
+  "schema": "qwen-granite-matched-fresh-coverage-training-code-review/v1",
+  "verdict": "APPROVE_MATCHED_FRESH_COVERAGE_TRAINING_IMPLEMENTATION",
+  "winner_selected": false
+}

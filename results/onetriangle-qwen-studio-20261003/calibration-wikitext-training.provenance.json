@@ -1,0 +1,56 @@
+{
+  "source": "results/four-model-communication-20260926/natural-objective-ablation-pilot-v1/cases-v1.json",
+  "source_sha256": "f7a744de252e87a65faac3ef5b0cd6a22d3aa633b687eaf322e4b93d877aebc2",
+  "selection": "study_split == training; validation excluded",
+  "records": 512,
+  "characters": 920096,
+  "corpus": {
+    "parquet_files": [
+      {
+        "bytes": 156987808,
+        "path": "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/blobs/74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212",
+        "sha256": "74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212"
+      },
+      {
+        "bytes": 157088770,
+        "path": "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/blobs/ba090ac30dbf5461e8dcbdd1a1b8e6f3cf9c2c756d64f0c1220450acd514f720",
+        "sha256": "ba090ac30dbf5461e8dcbdd1a1b8e6f3cf9c2c756d64f0c1220450acd514f720"
+      }
+    ],
+    "pin": {
+      "article_split": {
+        "algorithm": "sha256(article_utf8) first-32-bits modulo 100",
+        "dev": [
+          70,
+          85
+        ],
+        "test": [
+          85,
+          100
+        ],
+        "train": [
+          0,
+          70
+        ]
+      },
+      "config": "wikitext-103-raw-v1",
+      "files": [
+        {
+          "bytes": 156987808,
+          "path": "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00000-of-00002.parquet",
+          "sha256": "74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212"
+        },
+        {
+          "bytes": 157088770,
+          "path": "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00001-of-00002.parquet",
+          "sha256": "ba090ac30dbf5461e8dcbdd1a1b8e6f3cf9c2c756d64f0c1220450acd514f720"
+        }
+      ],
+      "license": "Creative Commons Attribution-ShareAlike 4.0 International",
+      "repo": "Salesforce/wikitext",
+      "revision": "b08601e04326c79dfdd32d625aee71d232d685c3"
+    },
+    "pin_sha256": "08dadaa3bd40a62da2b2a559fda0de089f2b29a3d3bee536d2306417b93080b4"
+  },
+  "artifact_sha256": "a6cc6e4111055e84165b08412590ccbae8d7dd7cafab729cbda66093588c41b5"
+}

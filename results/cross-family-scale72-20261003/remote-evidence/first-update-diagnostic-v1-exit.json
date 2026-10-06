@@ -1,0 +1,12 @@
+{
+  "aggregate_pid": 2475474,
+  "exit_code": 0,
+  "finished": 1791144603.225032,
+  "supervisor_pid": 2474946,
+  "worker_pids": [
+    2474952,
+    2475090,
+    2475215,
+    2475353
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "approved": true,
+  "files": {
+    "collect_evaluation.py": {
+      "bytes": 83236,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/collect_evaluation.py",
+      "sha256": "53cb520381df0b48725cd874b318a32241dd2331c0fdbec09db7dd5465e85048"
+    },
+    "comparator.py": {
+      "bytes": 4025,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/compare_direct_map.py",
+      "sha256": "e7512afc8045e6ed778b5a8f3a55451af647f0cbcef23f5f31b652512bd90544"
+    },
+    "evaluate_phase.py": {
+      "bytes": 69697,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/evaluate_phase.py",
+      "sha256": "b3bca4e92b1a78f1a826276e1587779b8675490066dbfcddc434ffe98b196b3f"
+    },
+    "launch_evaluation.py": {
+      "bytes": 16662,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/launch_evaluation.py",
+      "sha256": "f4ceaa563fa57632077b8bdb52e2d5f4746b09fd5fad82e59edf8a957fcfd118"
+    },
+    "operate_evaluation.py": {
+      "bytes": 29054,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/operate_evaluation.py",
+      "sha256": "e951bdaebe49b7c3201a8641be9abfbaf04283e8b28057a5ee7c0a8c1996df87"
+    }
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reviewed_by": "/root/local_probe_review",
+  "route_qualified": false,
+  "schema": "qwen-granite-direct-map-quality-evaluation-code-review/v1",
+  "verdict": "APPROVE_FIXED_PAIRED_DIRECT_MAP_EVALUATION_CODE",
+  "winner_selected": false
+}

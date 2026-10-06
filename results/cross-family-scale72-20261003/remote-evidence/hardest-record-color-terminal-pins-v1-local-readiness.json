@@ -1,0 +1,39 @@
+{
+  "changes": "Actual completed training hashes filled; tests explicitly inject missing pins and compare actual frozen hashes. The later test-only change restores the incomplete-inspector-with-unresolved-pin scenario. No scientific functions or gates changed.",
+  "cpu_deployment_launched": false,
+  "cpu_manifest_sha256": "3c8838fb48ad7ac4060b31f51003bc8b67d4f3e175a88814053cc7786f561848",
+  "evaluation_manifest_sha256": "2b2f9ef460d4079dba3d3e00022e81bbab71ee4ba6c2f453e19c7e9c199ed06f",
+  "final_launched": false,
+  "parent_prospective_readiness_sha256": "36595e0a5855ff7853cf639e93a0c9792a526c8dda4f52accc9b137a3073addf",
+  "phase": "terminal pins frozen; evaluation deployed and CPU preflight passed; development launch pending response",
+  "previous_evaluation_readiness_sha256": "cd621c46f24f58f12ca94debb8e6006b64362491a40060a991fbf6748fc2ae00",
+  "source_test_sha256": {
+    "deploy_completed_hardest_record_color_audits_v1.py": "2f688790757a3b58cd5278237e72fee051f52c5ef0d822eaf2ced2ad1416b6d4",
+    "deploy_hardest_record_color_evaluation_v1.py": "e78205e0fe384164d986fd92fdde1a8aaf97cf85f41ff49c7227aa066203adc8",
+    "evaluate_hardest_record_color_v1.py": "0922941fc74e9e4af4b0099189bdfe4f567e53ec9c50971bdefeacca8d4ad608",
+    "inspect_hardest_record_color_evaluation_v1.py": "0de328122fa7355f93dddf971c0ae071be5f3ee75e5ade649ae8f1acaa358201",
+    "retrieve_completed_hardest_record_color_audits_v1.py": "396fa6659e91b0b1f240c6158435c579b31c679a640b6d58433803d6e3d64c68",
+    "retrieve_hardest_record_color_training_v1.py": "46798e85e48df8ecba46dbecdd788950df6cc924eeacd79ed4dc58ffd72e34c1",
+    "run_completed_hardest_record_color_audits_v1.py": "283c9e98348a5b91a04b3d068e692c93f84c858bf25b9b0cac44e8db3f8f5716",
+    "run_completed_hardest_record_color_decode_audit_v1.py": "7b7592c70cf2538ed63ec208d15201cd0423c889554117a0710e8dbf4fc6b9a9",
+    "supervise_hardest_record_color_evaluation_v1.py": "045ee57cc83ef03a39fcf37701ccb1cd2c80b99c6e3bfc657e5965c9c890eaf3",
+    "test_completed_hardest_record_color_audit_utilities_v1.py": "d6385f3e93f5489828e1e778c848179f03b53a17622563b0593c52e53af2b42f",
+    "test_evaluate_hardest_record_color_v1.py": "26d7570e1882ef3402b1eb21e119106a59726d095639101675a9f4e560cc5581",
+    "test_hardest_record_color_evaluation_operations_v1.py": "86e147d46f39df0c706c1390e14c98c10df456a00e10cb4d6fd239869707e18f",
+    "test_hardest_record_color_training_retrieval_v1.py": "0507e95e41c1a776722570009c2ef331330971537ab8cef64599f10c2f8ee7ff",
+    "test_run_completed_hardest_record_color_audits_v1.py": "b1ddb1b90f738200316b9dc2de8c23126b9ad7b6451d620812163842cab2fa06",
+    "test_run_completed_hardest_record_color_decode_audit_v1.py": "b5e41826edb07938dbc74997a8802112c8eec300d8fcfdbb995a7d03ba217478",
+    "test_supervise_hardest_record_color_evaluation_v1.py": "b4c7caee4dcea0a7f458fd84785135efb51c0aaf2e187e969211d30655406e2c",
+    "test_validate_hardest_record_color_development_v1.py": "43f7722b87ffbd412993efafff4a58a058482bf4e0dfde316b814cbbd7f43ef5",
+    "validate_hardest_record_color_development_v1.py": "a3c5dc583b6e67229783e0ecbd25e7abf6b52e474184c4f0d4f7102dc439ddd2"
+  },
+  "time_utc": "2026-10-06T01:43:15.244337+00:00",
+  "validation": {
+    "changed_source_pyright": "0 errors, 0 warnings",
+    "changed_source_ruff": "passed",
+    "cpu_and_strict_and_operations_tests_passed": 248,
+    "eval_operations_tests_passed": 21,
+    "evaluator_supervisor_tests_passed": 223,
+    "training_metadata_independent_review_sha256": "91d1866ec3e8826fec6e4613fc78b2df437d0fa3c2091a1322a75bb841b5689b"
+  }
+}

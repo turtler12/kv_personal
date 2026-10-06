@@ -1,0 +1,34 @@
+{
+  "artifact_bytes": {
+    "early-layer-paired-src-v1-deployment.json": 2576,
+    "early-layer-paired-src-v1/deployment-manifest.json": 595,
+    "early-layer-paired-v1-exit.json": 165,
+    "early-layer-paired-v1-launch-RESERVED.json": 3636,
+    "early-layer-paired-v1-launch.json": 3803,
+    "early-layer-paired-v1-supervisor.json": 15426,
+    "early-layer-paired-v1/DONE.json": 19973,
+    "early-layer-paired-v1/provenance.json": 39020,
+    "early-layer-paired-v1/rows.jsonl": 5944846
+  },
+  "artifact_sha256": {
+    "early-layer-paired-src-v1-deployment.json": "e9e3fafced0af77a1527ce8fe858d21ff8fc98f4dbe4621f0568e37e515d8506",
+    "early-layer-paired-src-v1/deployment-manifest.json": "4544867dbd4a48e381c89ceb6c9ed2521f90e373daa6b7a81ea61b828e957b42",
+    "early-layer-paired-v1-exit.json": "dfa08888aaf7ea5837de59f794e46f6e6bdbd0c4b30ba963931aeebe030cf346",
+    "early-layer-paired-v1-launch-RESERVED.json": "dbb359b2ab4c7c32d828ba4f93eb570d08034d11fd4aae98e81f144d566b6123",
+    "early-layer-paired-v1-launch.json": "a563392fee9022ff98e9c908108625510f87d4866ce5da5665de6617092ab8f2",
+    "early-layer-paired-v1-supervisor.json": "a486b4b1de3618bdc0fcf09e1c0056f37b4872dbacb68f86ddfce6da5c5ca88b",
+    "early-layer-paired-v1/DONE.json": "4c4c1050e07f2e74bcb55984597b179298a0335ebbf0654091b0a4a75e223829",
+    "early-layer-paired-v1/provenance.json": "3d612f7beff544acf3b566b12e055edcb995feeb6bcff93397584e51762e4e08",
+    "early-layer-paired-v1/rows.jsonl": "c68bd005502a8426f98d844399fa4a144c093b5c979964476fe5bbc0a757ca33"
+  },
+  "checkpoint_or_tensor_payloads_transferred": false,
+  "collector_sha256": "6a9f16dc7b072a015be149223e3169437f573d51d0cef8b129e79ce1e03f1065",
+  "final_artifacts_transferred": false,
+  "frozen_dataset_contents_transferred": false,
+  "host": "ubuntu@209.20.157.40",
+  "kind": "development",
+  "private_training_arrays_transferred": false,
+  "remote_root": "/home/ubuntu/cross-family-scale72-20261003",
+  "schema_version": "scale72-record-order-transfer-receipt/v1",
+  "transfer_utility_sha256": "ffe1a9b87ba7025d1f6f320b62ca7883952027a8a1d89e85441cc123faf6a567"
+}

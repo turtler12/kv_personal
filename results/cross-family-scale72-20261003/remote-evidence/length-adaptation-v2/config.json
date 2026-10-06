@@ -1,0 +1,63 @@
+{
+  "adaptive_candidate": true,
+  "assignment_seed": 202610041,
+  "base_to_length_assignment_sha256": "55c8ae1979ce724af7decf318a45fe0d3f85061832bfaa80d38cce1552989bf4",
+  "candidate": "length-adaptation-v2",
+  "causal_length_claim": false,
+  "checkpoint_steps": [
+    0,
+    32,
+    64,
+    96,
+    128
+  ],
+  "development_or_final_evaluated": false,
+  "lr": 3.75e-06,
+  "mapper_training_policy": {
+    "frozen_parameters": [
+      "weight",
+      "bias"
+    ],
+    "immutable_buffers_after_ridge": [
+      "selected",
+      "x_mean",
+      "x_scale",
+      "y_mean",
+      "y_scale"
+    ],
+    "mode": "residual-only",
+    "trainable_parameters": [
+      "down",
+      "up"
+    ]
+  },
+  "mse_weight": 0.05,
+  "objective_policy": {
+    "ce_questions_per_update": 16,
+    "function": "cross_family_scale.train_update",
+    "gradient_clip_norm": 1.0,
+    "mse_weight": 0.05,
+    "supervised_tokens_per_update": 32
+  },
+  "optimizer_policy": {
+    "eps": 1e-06,
+    "foreach": false,
+    "lr": 3.75e-06,
+    "name": "AdamW",
+    "weight_decay": 0.001
+  },
+  "order_seed": 202610042,
+  "parent_campaign": "campaign-v13",
+  "parent_checkpoint_sha256": "3129108a3321e101227efcaa7806a0ce9b7090ba60d7c34edb483ecb51a73fa5",
+  "policy_path": "/home/ubuntu/cross-family-scale72-20261003/length-adaptation-src-v2/policy.json",
+  "policy_sha256": "5736e781b23f7d6abb18005f3c9f610b1213fa8bdf8d6bce5befcc4dfd730acd",
+  "predecessor_schedule_sha256": "6ff8a0d44ef26c7d5c3c03e7607948c5fee641d2bd1487bb02786af48baca4fb",
+  "rank": 64,
+  "ridge": 0.01,
+  "schema_version": "scale72-length-adaptation-lower-lr/v1",
+  "seed": 202610041,
+  "source": "/home/ubuntu/cross-family-scale72-20261003/models/models--NousResearch--Meta-Llama-3.1-8B-Instruct/snapshots/d10aef7999a2b5ba950ab3974312feeedbfe0b77",
+  "target": "/home/ubuntu/cross-family-scale72-20261003/models/models--Qwen--Qwen2.5-72B-Instruct/snapshots/1793d8dc84ca3da170f80213bdb82b082f9a65c0",
+  "update_order_sha256": "9d1c4de89dbf99cfc73dd561876f0f96334a76180388a6c5158aa159c0ad6eaf",
+  "updates": 128
+}

@@ -1,0 +1,2405 @@
+[
+  {
+    "accuracy": 0.03125,
+    "correct": 1,
+    "documents": 8,
+    "mapper_precision": "folded_bfloat16_chunk8",
+    "nll": 2.325497864734514,
+    "questions": 32,
+    "rows": [
+      {
+        "answer": "The configured rollback revision for maple-dev-relay-026 is **rev T360.78**.",
+        "category": "service_config_lookup",
+        "correct": false,
+        "document_id": "dev-document-026-18860",
+        "eos": true,
+        "gold": "rev-D360.78"
+      },
+      {
+        "answer": "The accountable owner for PRJ-D026-42 is **Avery Johnson**.",
+        "category": "meeting_decision_ownership",
+        "correct": false,
+        "document_id": "dev-document-026-18860",
+        "eos": true,
+        "gold": "Omar Reed"
+      },
+      {
+        "answer": "The approved change request ID is **CHG-T18860-026**.",
+        "category": "reference_id_lookup",
+        "correct": false,
+        "document_id": "dev-document-026-18860",
+        "eos": true,
+        "gold": "CHG-D18860-026"
+      },
+      {
+        "answer": "The total reserved capacity units for maple-dev-relay-026 are **12** (6 primary + 6 standby).",
+        "category": "grounded_arithmetic_aggregation",
+        "correct": false,
+        "document_id": "dev-document-026-18860",
+        "eos": true,
+        "gold": "12"
+      },
+      {
+        "answer": "The configured rollback revision for orchid-dev-relay-027 is **rev rev-T289.85**.",
+        "category": "service_config_lookup",
+        "correct": false,
+        "document_id": "dev-document-027-28789",
+        "eos": true,
+        "gold": "rev-D289.85"
+      },
+      {
+        "answer": "The accountable owner for PRJ-D027-77 is **N/A** (the provided text mentions \"PRJ-D027-7",
+        "category": "meeting_decision_ownership",
+        "correct": false,
+        "document_id": "dev-document-027-28789",
+        "eos": false,
+        "gold": "Lena Frost"
+      },
+      {
+        "answer": "CHG-T28789-027",
+        "category": "reference_id_lookup",
+        "correct": false,
+        "document_id": "dev-document-027-28789",
+        "eos": true,
+        "gold": "CHG-D28789-027"
+      },
+      {
+        "answer": "RB-D789-027",
+        "category": "two_hop_routing_reference",
+        "correct": true,
+        "document_id": "dev-document-027-28789",
+        "eos": true,
+        "gold": "RB-D789-027"
+      },
+      {
+        "answer": "The configured rollback revision for maple-dev-relay-008 is **rev T444.52**.",
+        "category": "service_config_lookup",
+        "correct": false,
+        "document_id": "dev-document-008-51444",
+        "eos": true,
+        "gold": "rev-D444.52"
+      },
+      {
+        "answer": "The accountable owner for PRJ-D008-34 is **TBD**. \n\n(Note: The original text mentions \"PRJ-D00",
+        "category": "meeting_decision_ownership",
+        "correct": false,
+        "document_id": "dev-document-008-51444",
+        "eos": false,
+        "gold": "Toby Vale"
+      },
+      {
+        "answer": "The approved change request ID is **CHG-T51444-008**.",
+        "category": "reference_id_lookup",
+        "correct": false,
+        "document_id": "dev-document-008-51444",
+        "eos": true,
+        "gold": "CHG-D51444-008"
+      },
+      {
+        "answer": "The total reserved capacity units for maple-dev-relay-008 are **10** (2 primary + 8 standby).",
+        "category": "grounded_arithmetic_aggregation",
+        "correct": false,
+        "document_id": "dev-document-008-51444",
+        "eos": true,
+        "gold": "10"
+      },
+      {
+        "answer": "The configured rollback revision for **harbor-dev-relay-001** is **rev rev rev rev rev rev rev rev rev rev rev rev rev rev",
+        "category": "service_config_lookup",
+        "correct": false,
+        "document_id": "dev-document-001-46599",
+        "eos": false,
+        "gold": "rev-D099.03"
+      },
+      {
+        "answer": "The accountable owner for PRJ-D001-39 is **not provided** in the given text.",
+        "category": "meeting_decision_ownership",
+        "correct": false,
+        "document_id": "dev-document-001-46599",
+        "eos": true,
+        "gold": "Pia North"
+      },
+      {
+        "answer": "The approved change request ID is **CHG599-001**.",
+        "category": "reference_id_lookup",
+        "correct": false,
+        "document_id": "dev-document-001-46599",
+        "eos": true,
+        "gold": "CHG-D46599-001"
+      },
+      {
+        "answer": "RB-T599-001",
+        "category": "two_hop_routing_reference",
+        "correct": false,
+        "document_id": "dev-document-001-46599",
+        "eos": true,
+        "gold": "RB-D599-001"
+      },
+      {
+        "answer": "The configured rollback revision for ripple-dev-relay-029 is **rev-T016.99**.",
+        "category": "service_config_lookup",
+        "correct": false,
+        "document_id": "dev-document-029-71016",
+        "eos": true,
+        "gold": "rev-D016.99"
+      },
+      {
+        "answer": "The accountable owner for PRJ-D029-12 is **Mina Chen**.",
+        "category": "meeting_decision_ownership",
+        "correct": false,
+        "document_id": "dev-document-029-71016",
+        "eos": true,
+        "gold": "Pia North"
+      },
+      {
+        "answer": "CHG-T7106-029",
+        "category": "reference_id_lookup",
+        "correct": false,
+        "document_id": "dev-document-029-71016",
+        "eos": true,
+        "gold": "CHG-D71016-029"
+      },
+      {
+        "answer": "RB-D029-016",
+        "category": "two_hop_routing_reference",
+        "correct": false,
+        "document_id": "dev-document-029-71016",
+        "eos": true,
+        "gold": "RB-D016-029"
+      },
+      {
+        "answer": "The configured rollback revision for thistle-dev-relay-006 is **rev T177.38**.",
+        "category": "service_config_lookup",
+        "correct": false,
+        "document_id": "dev-document-006-20177",
+        "eos": true,
+        "gold": "rev-D177.38"
+      },
+      {
+        "answer": "The accountable owner for PRJ-D006-01 is **Morgan Freeman**.",
+        "category": "meeting_decision_ownership",
+        "correct": false,
+        "document_id": "dev-document-006-20177",
+        "eos": true,
+        "gold": "Omar Reed"
+      },
+      {
+        "answer": "The approved change request ID is **CHG-T20177-006**.",
+        "category": "reference_id_lookup",
+        "correct": false,
+        "document_id": "dev-document-006-20177",
+        "eos": true,
+        "gold": "CHG-D20177-006"
+      },
+      {
+        "answer": "The total reserved capacity units for thistle-dev-relay-006 are **17** (7 primary + 10 standby).",
+        "category": "grounded_arithmetic_aggregation",
+        "correct": false,
+        "document_id": "dev-document-006-20177",
+        "eos": true,
+        "gold": "17"
+      },
+      {
+        "answer": "The configured rollback revision for maple-dev-relay-014 is **rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev",
+        "category": "service_config_lookup",
+        "correct": false,
+        "document_id": "dev-document-014-47965",
+        "eos": false,
+        "gold": "rev-D465.94"
+      },
+      {
+        "answer": "The accountable owner for PRJ-D014-47 is **Avery Johnson**.",
+        "category": "meeting_decision_ownership",
+        "correct": false,
+        "document_id": "dev-document-014-47965",
+        "eos": true,
+        "gold": "Omar Reed"
+      },
+      {
+        "answer": "The approved change request ID is **CHG-T47965-014**.",
+        "category": "reference_id_lookup",
+        "correct": false,
+        "document_id": "dev-document-014-47965",
+        "eos": true,
+        "gold": "CHG-D47965-014"
+      },
+      {
+        "answer": "The total reserved capacity units for maple-dev-relay-014 are **18** (8 primary + 10 standby).",
+        "category": "grounded_arithmetic_aggregation",
+        "correct": false,
+        "document_id": "dev-document-014-47965",
+        "eos": true,
+        "gold": "18"
+      },
+      {
+        "answer": "The configured rollback revision for **thistle-dev-relay-018** is **rev rev-T272.22**.",
+        "category": "service_config_lookup",
+        "correct": false,
+        "document_id": "dev-document-018-48772",
+        "eos": true,
+        "gold": "rev-D272.22"
+      },
+      {
+        "answer": "The accountable owner for PRJ-D018-78 is **Avery Johnson**.",
+        "category": "meeting_decision_ownership",
+        "correct": false,
+        "document_id": "dev-document-018-48772",
+        "eos": true,
+        "gold": "Omar Reed"
+      },
+      {
+        "answer": "The approved change request ID is **CHG-T48772-018**.",
+        "category": "reference_id_lookup",
+        "correct": false,
+        "document_id": "dev-document-018-48772",
+        "eos": true,
+        "gold": "CHG-D48772-018"
+      },
+      {
+        "answer": "The total reserved capacity units for thistle-dev-relay-018 are **11** (5 primary + 6 standby).",
+        "category": "grounded_arithmetic_aggregation",
+        "correct": false,
+        "document_id": "dev-document-018-48772",
+        "eos": true,
+        "gold": "11"
+      }
+    ],
+    "step": 0
+  },
+  {
+    "accuracy": 0.125,
+    "correct": 4,
+    "documents": 8,
+    "mapper_precision": "folded_bfloat16_chunk8",
+    "nll": 1.7984512238634434,
+    "questions": 32,
+    "rows": [
+      {
+        "answer": "The configured rollback revision is rev rev rev The configured rollback revision is rev rev rev The configured rollback revision is rev rev rev The configured rollback revision is rev rev rev",
+        "category": "service_config_lookup",
+        "correct": false,
+        "document_id": "dev-document-026-18860",
+        "eos": false,
+        "gold": "rev-D360.78"
+      },
+      {
+        "answer": "The accountable owner is the person responsible for the deployment record PRJ-D026-42.",
+        "category": "meeting_decision_ownership",
+        "correct": false,
+        "document_id": "dev-document-026-18860",
+        "eos": true,
+        "gold": "Omar Reed"
+      },
+      {
+        "answer": "CHG The CHG The CHG The CHG The CHG The CHG The CHG The CHG The CHG The CHG The CHG",
+        "category": "reference_id_lookup",
+        "correct": false,
+        "document_id": "dev-document-026-18860",
+        "eos": false,
+        "gold": "CHG-D18860-026"
+      },
+      {
+        "answer": "12",
+        "category": "grounded_arithmetic_aggregation",
+        "correct": true,
+        "document_id": "dev-document-026-18860",
+        "eos": true,
+        "gold": "12"
+      },
+      {
+        "answer": "The configured rollback revision is rev rev rev The configured rollback revision is rev rev rev The configured rollback revision is rev rev rev The configured rollback revision is rev rev rev",
+        "category": "service_config_lookup",
+        "correct": false,
+        "document_id": "dev-document-027-28789",
+        "eos": false,
+        "gold": "rev-D289.85"
+      },
+      {
+        "answer": "The accountable owner is the person responsible for the deployment and its outcomes. Based on the provided information, the accountable owner is:\n\nThe accountable owner is the person responsible",
+        "category": "meeting_decision_ownership",
+        "correct": false,
+        "document_id": "dev-document-027-28789",
+        "eos": false,
+        "gold": "Lena Frost"
+      },
+      {
+        "answer": "CHG The CHG The CHG The CHG The CHG The CHG The CHG The CHG The CHG The CHG The CHG",
+        "category": "reference_id_lookup",
+        "correct": false,
+        "document_id": "dev-document-027-28789",
+        "eos": false,
+        "gold": "CHG-D28789-027"
+      },
+      {
+        "answer": "RB-789-027",
+        "category": "two_hop_routing_reference",
+        "correct": false,
+        "document_id": "dev-document-027-28789",
+        "eos": true,
+        "gold": "RB-D789-027"
+      },
+      {
+        "answer": "The configured rollback revision is rev rev rev The configured rollback revision is rev rev rev The configured rollback revision is rev rev rev The configured rollback revision is rev rev rev",
+        "category": "service_config_lookup",
+        "correct": false,
+        "document_id": "dev-document-008-51444",
+        "eos": false,
+        "gold": "rev-D444.52"
+      },
+      {
+        "answer": "The accountable owner is: The The The The The The The The The The The The The The The The The The The The The The The The The The The",
+        "category": "meeting_decision_ownership",
+        "correct": false,
+        "document_id": "dev-document-008-51444",
+        "eos": false,
+        "gold": "Toby Vale"
+      },
+      {
+        "answer": "CHG The CHG The CHG The CHG The CHG The CHG The CHG The CHG The CHG The CHG The CHG",
+        "category": "reference_id_lookup",
+        "correct": false,
+        "document_id": "dev-document-008-51444",
+        "eos": false,
+        "gold": "CHG-D51444-008"
+      },
+      {
+        "answer": "The total reserved capacity units for maple-dev-relay-008 is 10.",
+        "category": "grounded_arithmetic_aggregation",
+        "correct": false,
+        "document_id": "dev-document-008-51444",
+        "eos": true,
+        "gold": "10"
+      },
+      {
+        "answer": "The configured rollback revision for the deployment of harbor-dev-relay-001 is:\n\nThe rev rev-1.0.0",
+        "category": "service_config_lookup",
+        "correct": false,
+        "document_id": "dev-document-001-46599",
+        "eos": true,
+        "gold": "rev-D099.03"
+      },
+      {
+        "answer": "The accountable owner is the person responsible for the deployment record. Based on the information provided, the accountable owner is:\n\nThe accountable owner is the person responsible for the",
+        "category": "meeting_decision_ownership",
+        "correct": false,
+        "document_id": "dev-document-001-46599",
+        "eos": false,
+        "gold": "Pia North"
+      },
+      {
+        "answer": "CHG The CHG The CHG The CHG The CHG The CHG The CHG The CHG The CHG The CHG The CHG",
+        "category": "reference_id_lookup",
+        "correct": false,
+        "document_id": "dev-document-001-46599",
+        "eos": false,
+        "gold": "CHG-D46599-001"
+      },
+      {
+        "answer": "RB-T599-001",
+        "category": "two_hop_routing_reference",
+        "correct": false,
+        "document_id": "dev-document-001-46599",
+        "eos": true,
+        "gold": "RB-D599-001"
+      },
+      {
+        "answer": "rev The rollback revision for ripple-dev-relay-029 is rev The rollback revision for ripple-dev-relay-029 is rev The rollback revision",
+        "category": "service_config_lookup",
+        "correct": false,
+        "document_id": "dev-document-029-71016",
+        "eos": false,
+        "gold": "rev-D016.99"
+      },
+      {
+        "answer": "The accountable owner is the person responsible for the deployment record. Based on the information provided, the accountable owner is:\n\nThe accountable owner is the person responsible for the",
+        "category": "meeting_decision_ownership",
+        "correct": false,
+        "document_id": "dev-document-029-71016",
+        "eos": false,
+        "gold": "Pia North"
+      },
+      {
+        "answer": "CHG The CHG The CHG The CHG The CHG The CHG The CHG The CHG The CHG The CHG The CHG",
+        "category": "reference_id_lookup",
+        "correct": false,
+        "document_id": "dev-document-029-71016",
+        "eos": false,
+        "gold": "CHG-D71016-029"
+      },
+      {
+        "answer": "RB-P029-016",
+        "category": "two_hop_routing_reference",
+        "correct": false,
+        "document_id": "dev-document-029-71016",
+        "eos": true,
+        "gold": "RB-D016-029"
+      },
+      {
+        "answer": "The configured rollback revision is rev rev rev The configured rollback revision is rev rev rev The configured rollback revision is rev rev rev The configured rollback revision is rev rev rev",
+        "category": "service_config_lookup",
+        "correct": false,
+        "document_id": "dev-document-006-20177",
+        "eos": false,
+        "gold": "rev-D177.38"
+      },
+      {
+        "answer": "The accountable owner is the person responsible for the deployment decision and the associated change request. Based on the provided information, the accountable owner is:\n\nThe accountable owner is",
+        "category": "meeting_decision_ownership",
+        "correct": false,
+        "document_id": "dev-document-006-20177",
+        "eos": false,
+        "gold": "Omar Reed"
+      },
+      {
+        "answer": "CHG The CHG The CHG The CHG The CHG The CHG The CHG The CHG The CHG The CHG The CHG",
+        "category": "reference_id_lookup",
+        "correct": false,
+        "document_id": "dev-document-006-20177",
+        "eos": false,
+        "gold": "CHG-D20177-006"
+      },
+      {
+        "answer": "17",
+        "category": "grounded_arithmetic_aggregation",
+        "correct": true,
+        "document_id": "dev-document-006-20177",
+        "eos": true,
+        "gold": "17"
+      },
+      {
+        "answer": "The configured rollback revision is rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev",
+        "category": "service_config_lookup",
+        "correct": false,
+        "document_id": "dev-document-014-47965",
+        "eos": false,
+        "gold": "rev-D465.94"
+      },
+      {
+        "answer": "The accountable owner is the person responsible for the deployment decision and the associated change request. Based on the provided information, the accountable owner is:\n\nThe accountable owner is",
+        "category": "meeting_decision_ownership",
+        "correct": false,
+        "document_id": "dev-document-014-47965",
+        "eos": false,
+        "gold": "Omar Reed"
+      },
+      {
+        "answer": "CHG The CHG The CHG The CHG The CHG The CHG The CHG The CHG The CHG The CHG The CHG",
+        "category": "reference_id_lookup",
+        "correct": false,
+        "document_id": "dev-document-014-47965",
+        "eos": false,
+        "gold": "CHG-D47965-014"
+      },
+      {
+        "answer": "18",
+        "category": "grounded_arithmetic_aggregation",
+        "correct": true,
+        "document_id": "dev-document-014-47965",
+        "eos": true,
+        "gold": "18"
+      },
+      {
+        "answer": "The configured rollback revision is rev rev rev The configured rollback revision is rev rev rev The configured rollback revision is rev rev rev The configured rollback revision is rev rev rev",
+        "category": "service_config_lookup",
+        "correct": false,
+        "document_id": "dev-document-018-48772",
+        "eos": false,
+        "gold": "rev-D272.22"
+      },
+      {
+        "answer": "The accountable owner is the person responsible for the deployment and the decision to hold the rollout for verification. Based on the provided information, the accountable owner is:\n\nThe",
+        "category": "meeting_decision_ownership",
+        "correct": false,
+        "document_id": "dev-document-018-48772",
+        "eos": false,
+        "gold": "Omar Reed"
+      },
+      {
+        "answer": "CHG The CHG The CHG The CHG The CHG The CHG The CHG The CHG The CHG The CHG The CHG",
+        "category": "reference_id_lookup",
+        "correct": false,
+        "document_id": "dev-document-018-48772",
+        "eos": false,
+        "gold": "CHG-D48772-018"
+      },
+      {
+        "answer": "11",
+        "category": "grounded_arithmetic_aggregation",
+        "correct": true,
+        "document_id": "dev-document-018-48772",
+        "eos": true,
+        "gold": "11"
+      }
+    ],
+    "step": 32
+  },
+  {
+    "accuracy": 0.15625,
+    "correct": 5,
+    "documents": 8,
+    "mapper_precision": "folded_bfloat16_chunk8",
+    "nll": 1.666788455525877,
+    "questions": 32,
+    "rows": [
+      {
+        "answer": "rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev",
+        "category": "service_config_lookup",
+        "correct": false,
+        "document_id": "dev-document-026-18860",
+        "eos": false,
+        "gold": "rev-D360.78"
+      },
+      {
+        "answer": "The accountable owner is: The accountable owner is: The accountable owner is: The accountable owner is: The accountable owner is: The accountable owner is: The accountable",
+        "category": "meeting_decision_ownership",
+        "correct": false,
+        "document_id": "dev-document-026-18860",
+        "eos": false,
+        "gold": "Omar Reed"
+      },
+      {
+        "answer": "CHG18860-026",
+        "category": "reference_id_lookup",
+        "correct": false,
+        "document_id": "dev-document-026-18860",
+        "eos": true,
+        "gold": "CHG-D18860-026"
+      },
+      {
+        "answer": "12",
+        "category": "grounded_arithmetic_aggregation",
+        "correct": true,
+        "document_id": "dev-document-026-18860",
+        "eos": true,
+        "gold": "12"
+      },
+      {
+        "answer": "rev-rollback-128",
+        "category": "service_config_lookup",
+        "correct": false,
+        "document_id": "dev-document-027-28789",
+        "eos": true,
+        "gold": "rev-D289.85"
+      },
+      {
+        "answer": "The accountable owner is: The The The The The The The The The The The The The The The The The The The The The The The The The The The",
+        "category": "meeting_decision_ownership",
+        "correct": false,
+        "document_id": "dev-document-027-28789",
+        "eos": false,
+        "gold": "Lena Frost"
+      },
+      {
+        "answer": "CHG The approved change request ID is CHG The approved change request is CHG The approved change request is CHG The approved change request is CHG The",
+        "category": "reference_id_lookup",
+        "correct": false,
+        "document_id": "dev-document-027-28789",
+        "eos": false,
+        "gold": "CHG-D28789-027"
+      },
+      {
+        "answer": "RB-789-027",
+        "category": "two_hop_routing_reference",
+        "correct": false,
+        "document_id": "dev-document-027-28789",
+        "eos": true,
+        "gold": "RB-D789-027"
+      },
+      {
+        "answer": "rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev",
+        "category": "service_config_lookup",
+        "correct": false,
+        "document_id": "dev-document-008-51444",
+        "eos": false,
+        "gold": "rev-D444.52"
+      },
+      {
+        "answer": "The accountable owner is: The accountable owner is: The accountable owner is: The accountable owner is: The accountable owner is: The accountable owner is: The accountable",
+        "category": "meeting_decision_ownership",
+        "correct": false,
+        "document_id": "dev-document-008-51444",
+        "eos": false,
+        "gold": "Toby Vale"
+      },
+      {
+        "answer": "CHG The CHG The CHG The CHG The CHG The CHG The CHG The CHG The CHG The CHG The CHG",
+        "category": "reference_id_lookup",
+        "correct": false,
+        "document_id": "dev-document-008-51444",
+        "eos": false,
+        "gold": "CHG-D51444-008"
+      },
+      {
+        "answer": "10",
+        "category": "grounded_arithmetic_aggregation",
+        "correct": true,
+        "document_id": "dev-document-008-51444",
+        "eos": true,
+        "gold": "10"
+      },
+      {
+        "answer": "rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev",
+        "category": "service_config_lookup",
+        "correct": false,
+        "document_id": "dev-document-001-46599",
+        "eos": false,
+        "gold": "rev-D099.03"
+      },
+      {
+        "answer": "The accountable owner is the person or entity responsible for the deployment and the associated decisions. Based on the provided information, the accountable owner is:\n\n**The accountable owner",
+        "category": "meeting_decision_ownership",
+        "correct": false,
+        "document_id": "dev-document-001-46599",
+        "eos": false,
+        "gold": "Pia North"
+      },
+      {
+        "answer": "CHG56599-001",
+        "category": "reference_id_lookup",
+        "correct": false,
+        "document_id": "dev-document-001-46599",
+        "eos": true,
+        "gold": "CHG-D46599-001"
+      },
+      {
+        "answer": "RB-599",
+        "category": "two_hop_routing_reference",
+        "correct": false,
+        "document_id": "dev-document-001-46599",
+        "eos": true,
+        "gold": "RB-D599-001"
+      },
+      {
+        "answer": "rev The rollback revision for the deployment of ripple-dev-relay-029 is rev The rollback revision for the deployment of ripple-dev-relay-02",
+        "category": "service_config_lookup",
+        "correct": false,
+        "document_id": "dev-document-029-71016",
+        "eos": false,
+        "gold": "rev-D016.99"
+      },
+      {
+        "answer": "The accountable owner is the person or entity responsible for the deployment and the associated decisions. Based on the provided information, the accountable owner is:\n\n**The accountable owner",
+        "category": "meeting_decision_ownership",
+        "correct": false,
+        "document_id": "dev-document-029-71016",
+        "eos": false,
+        "gold": "Pia North"
+      },
+      {
+        "answer": "CHG The CHG The CHG The CHG The CHG The CHG The CHG The CHG The CHG The CHG The CHG",
+        "category": "reference_id_lookup",
+        "correct": false,
+        "document_id": "dev-document-029-71016",
+        "eos": false,
+        "gold": "CHG-D71016-029"
+      },
+      {
+        "answer": "RB-P029-016",
+        "category": "two_hop_routing_reference",
+        "correct": false,
+        "document_id": "dev-document-029-71016",
+        "eos": true,
+        "gold": "RB-D016-029"
+      },
+      {
+        "answer": "rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev",
+        "category": "service_config_lookup",
+        "correct": false,
+        "document_id": "dev-document-006-20177",
+        "eos": false,
+        "gold": "rev-D177.38"
+      },
+      {
+        "answer": "The accountable owner is: The accountable owner is: The accountable owner is: The accountable owner is: The accountable owner is: The accountable owner is: The accountable",
+        "category": "meeting_decision_ownership",
+        "correct": false,
+        "document_id": "dev-document-006-20177",
+        "eos": false,
+        "gold": "Omar Reed"
+      },
+      {
+        "answer": "CHG The change request ID is CHG The change request ID is CHG The change request ID is CHG The change request ID is CHG The change",
+        "category": "reference_id_lookup",
+        "correct": false,
+        "document_id": "dev-document-006-20177",
+        "eos": false,
+        "gold": "CHG-D20177-006"
+      },
+      {
+        "answer": "17",
+        "category": "grounded_arithmetic_aggregation",
+        "correct": true,
+        "document_id": "dev-document-006-20177",
+        "eos": true,
+        "gold": "17"
+      },
+      {
+        "answer": "rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev",
+        "category": "service_config_lookup",
+        "correct": false,
+        "document_id": "dev-document-014-47965",
+        "eos": false,
+        "gold": "rev-D465.94"
+      },
+      {
+        "answer": "The accountable owner is: The accountable owner is: The accountable owner is: The accountable owner is: The accountable owner is: The accountable owner is: The accountable",
+        "category": "meeting_decision_ownership",
+        "correct": false,
+        "document_id": "dev-document-014-47965",
+        "eos": false,
+        "gold": "Omar Reed"
+      },
+      {
+        "answer": "CHG The CHG The CHG The CHG The CHG The CHG The CHG The CHG The CHG The CHG The CHG",
+        "category": "reference_id_lookup",
+        "correct": false,
+        "document_id": "dev-document-014-47965",
+        "eos": false,
+        "gold": "CHG-D47965-014"
+      },
+      {
+        "answer": "18",
+        "category": "grounded_arithmetic_aggregation",
+        "correct": true,
+        "document_id": "dev-document-014-47965",
+        "eos": true,
+        "gold": "18"
+      },
+      {
+        "answer": "rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev",
+        "category": "service_config_lookup",
+        "correct": false,
+        "document_id": "dev-document-018-48772",
+        "eos": false,
+        "gold": "rev-D272.22"
+      },
+      {
+        "answer": "The accountable owner is: The accountable owner is: The accountable owner is: The accountable owner is: The accountable owner is: The accountable owner is: The accountable",
+        "category": "meeting_decision_ownership",
+        "correct": false,
+        "document_id": "dev-document-018-48772",
+        "eos": false,
+        "gold": "Omar Reed"
+      },
+      {
+        "answer": "CHG The change request ID is CHG The change request ID is CHG The change request ID is CHG The change request ID is CHG The change",
+        "category": "reference_id_lookup",
+        "correct": false,
+        "document_id": "dev-document-018-48772",
+        "eos": false,
+        "gold": "CHG-D48772-018"
+      },
+      {
+        "answer": "11",
+        "category": "grounded_arithmetic_aggregation",
+        "correct": true,
+        "document_id": "dev-document-018-48772",
+        "eos": true,
+        "gold": "11"
+      }
+    ],
+    "step": 64
+  },
+  {
+    "accuracy": 0.15625,
+    "correct": 5,
+    "documents": 8,
+    "mapper_precision": "folded_bfloat16_chunk8",
+    "nll": 1.7635312287703804,
+    "questions": 32,
+    "rows": [
+      {
+        "answer": "rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev",
+        "category": "service_config_lookup",
+        "correct": false,
+        "document_id": "dev-document-026-18860",
+        "eos": false,
+        "gold": "rev-D360.78"
+      },
+      {
+        "answer": "The accountable owner is the person responsible for the deployment and the decision to hold the rollout for verification. Based on the provided information, the accountable owner is:\n\n**",
+        "category": "meeting_decision_ownership",
+        "correct": false,
+        "document_id": "dev-document-026-18860",
+        "eos": false,
+        "gold": "Omar Reed"
+      },
+      {
+        "answer": "CHG18860-026",
+        "category": "reference_id_lookup",
+        "correct": false,
+        "document_id": "dev-document-026-18860",
+        "eos": true,
+        "gold": "CHG-D18860-026"
+      },
+      {
+        "answer": "12",
+        "category": "grounded_arithmetic_aggregation",
+        "correct": true,
+        "document_id": "dev-document-026-18860",
+        "eos": true,
+        "gold": "12"
+      },
+      {
+        "answer": "rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev",
+        "category": "service_config_lookup",
+        "correct": false,
+        "document_id": "dev-document-027-28789",
+        "eos": false,
+        "gold": "rev-D289.85"
+      },
+      {
+        "answer": "The accountable owner is the person or entity responsible for the deployment and its outcomes. Based on the provided information, the accountable owner is:\n\n**The accountable owner is",
+        "category": "meeting_decision_ownership",
+        "correct": false,
+        "document_id": "dev-document-027-28789",
+        "eos": false,
+        "gold": "Lena Frost"
+      },
+      {
+        "answer": "CHG The approved change request ID is CHG The approved change request is CHG The approved change request is CHG The approved change request is CHG The",
+        "category": "reference_id_lookup",
+        "correct": false,
+        "document_id": "dev-document-027-28789",
+        "eos": false,
+        "gold": "CHG-D28789-027"
+      },
+      {
+        "answer": "RB-D027-789",
+        "category": "two_hop_routing_reference",
+        "correct": false,
+        "document_id": "dev-document-027-28789",
+        "eos": true,
+        "gold": "RB-D789-027"
+      },
+      {
+        "answer": "rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev",
+        "category": "service_config_lookup",
+        "correct": false,
+        "document_id": "dev-document-008-51444",
+        "eos": false,
+        "gold": "rev-D444.52"
+      },
+      {
+        "answer": "The accountable owner is: The accountable owner is: The accountable owner is: The accountable owner is: The accountable owner is: The accountable owner is: The accountable",
+        "category": "meeting_decision_ownership",
+        "correct": false,
+        "document_id": "dev-document-008-51444",
+        "eos": false,
+        "gold": "Toby Vale"
+      },
+      {
+        "answer": "CHG The CHG The CHG The CHG The CHG The CHG The CHG The CHG The CHG The CHG The CHG",
+        "category": "reference_id_lookup",
+        "correct": false,
+        "document_id": "dev-document-008-51444",
+        "eos": false,
+        "gold": "CHG-D51444-008"
+      },
+      {
+        "answer": "10",
+        "category": "grounded_arithmetic_aggregation",
+        "correct": true,
+        "document_id": "dev-document-008-51444",
+        "eos": true,
+        "gold": "10"
+      },
+      {
+        "answer": "rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev",
+        "category": "service_config_lookup",
+        "correct": false,
+        "document_id": "dev-document-001-46599",
+        "eos": false,
+        "gold": "rev-D099.03"
+      },
+      {
+        "answer": "The accountable owner is the person responsible for the deployment record. Based on the information provided, the accountable owner is:\n\n**The accountable owner is the person responsible for",
+        "category": "meeting_decision_ownership",
+        "correct": false,
+        "document_id": "dev-document-001-46599",
+        "eos": false,
+        "gold": "Pia North"
+      },
+      {
+        "answer": "CHG56599-001",
+        "category": "reference_id_lookup",
+        "correct": false,
+        "document_id": "dev-document-001-46599",
+        "eos": true,
+        "gold": "CHG-D46599-001"
+      },
+      {
+        "answer": "RB-T599-001",
+        "category": "two_hop_routing_reference",
+        "correct": false,
+        "document_id": "dev-document-001-46599",
+        "eos": true,
+        "gold": "RB-D599-001"
+      },
+      {
+        "answer": "rev The rollback revision for the service deployment is rev The rollback revision for the service deployment is rev The rollback revision for the service deployment is rev The rollback revision for",
+        "category": "service_config_lookup",
+        "correct": false,
+        "document_id": "dev-document-029-71016",
+        "eos": false,
+        "gold": "rev-D016.99"
+      },
+      {
+        "answer": "The accountable owner is the person or entity responsible for the deployment and the associated decisions. Based on the provided information, the accountable owner is:\n\n**The accountable owner",
+        "category": "meeting_decision_ownership",
+        "correct": false,
+        "document_id": "dev-document-029-71016",
+        "eos": false,
+        "gold": "Pia North"
+      },
+      {
+        "answer": "CHG The CHG The CHG The CHG The CHG The CHG The CHG The CHG The CHG The CHG The CHG",
+        "category": "reference_id_lookup",
+        "correct": false,
+        "document_id": "dev-document-029-71016",
+        "eos": false,
+        "gold": "CHG-D71016-029"
+      },
+      {
+        "answer": "RB-D029-016",
+        "category": "two_hop_routing_reference",
+        "correct": false,
+        "document_id": "dev-document-029-71016",
+        "eos": true,
+        "gold": "RB-D016-029"
+      },
+      {
+        "answer": "rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev",
+        "category": "service_config_lookup",
+        "correct": false,
+        "document_id": "dev-document-006-20177",
+        "eos": false,
+        "gold": "rev-D177.38"
+      },
+      {
+        "answer": "The accountable owner is: The accountable owner is: The accountable owner is: The accountable owner is: The accountable owner is: The accountable owner is: The accountable",
+        "category": "meeting_decision_ownership",
+        "correct": false,
+        "document_id": "dev-document-006-20177",
+        "eos": false,
+        "gold": "Omar Reed"
+      },
+      {
+        "answer": "CHG The change request ID is CHG The change request ID is CHG The change request ID is CHG The change request ID is CHG The change",
+        "category": "reference_id_lookup",
+        "correct": false,
+        "document_id": "dev-document-006-20177",
+        "eos": false,
+        "gold": "CHG-D20177-006"
+      },
+      {
+        "answer": "17",
+        "category": "grounded_arithmetic_aggregation",
+        "correct": true,
+        "document_id": "dev-document-006-20177",
+        "eos": true,
+        "gold": "17"
+      },
+      {
+        "answer": "rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev",
+        "category": "service_config_lookup",
+        "correct": false,
+        "document_id": "dev-document-014-47965",
+        "eos": false,
+        "gold": "rev-D465.94"
+      },
+      {
+        "answer": "The accountable owner is the person responsible for the deployment and the decision to hold the rollout for verification. Based on the provided information, the accountable owner is:\n\n**",
+        "category": "meeting_decision_ownership",
+        "correct": false,
+        "document_id": "dev-document-014-47965",
+        "eos": false,
+        "gold": "Omar Reed"
+      },
+      {
+        "answer": "CHG96565-014",
+        "category": "reference_id_lookup",
+        "correct": false,
+        "document_id": "dev-document-014-47965",
+        "eos": true,
+        "gold": "CHG-D47965-014"
+      },
+      {
+        "answer": "18",
+        "category": "grounded_arithmetic_aggregation",
+        "correct": true,
+        "document_id": "dev-document-014-47965",
+        "eos": true,
+        "gold": "18"
+      },
+      {
+        "answer": "rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev",
+        "category": "service_config_lookup",
+        "correct": false,
+        "document_id": "dev-document-018-48772",
+        "eos": false,
+        "gold": "rev-D272.22"
+      },
+      {
+        "answer": "The accountable owner is: The accountable owner is: The accountable owner is: The accountable owner is: The accountable owner is: The accountable owner is: The accountable",
+        "category": "meeting_decision_ownership",
+        "correct": false,
+        "document_id": "dev-document-018-48772",
+        "eos": false,
+        "gold": "Omar Reed"
+      },
+      {
+        "answer": "CHG The change request ID is CHG The change request ID is CHG The change request ID is CHG The change request ID is CHG The change",
+        "category": "reference_id_lookup",
+        "correct": false,
+        "document_id": "dev-document-018-48772",
+        "eos": false,
+        "gold": "CHG-D48772-018"
+      },
+      {
+        "answer": "11",
+        "category": "grounded_arithmetic_aggregation",
+        "correct": true,
+        "document_id": "dev-document-018-48772",
+        "eos": true,
+        "gold": "11"
+      }
+    ],
+    "step": 96
+  },
+  {
+    "accuracy": 0.15625,
+    "correct": 5,
+    "documents": 8,
+    "mapper_precision": "folded_bfloat16_chunk8",
+    "nll": 1.770407454298419,
+    "questions": 32,
+    "rows": [
+      {
+        "answer": "rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev",
+        "category": "service_config_lookup",
+        "correct": false,
+        "document_id": "dev-document-026-18860",
+        "eos": false,
+        "gold": "rev-D360.78"
+      },
+      {
+        "answer": "The accountable owner is the person responsible for the deployment record PRJ-D026-42. Based on the information provided, the accountable owner is:",
+        "category": "meeting_decision_ownership",
+        "correct": false,
+        "document_id": "dev-document-026-18860",
+        "eos": false,
+        "gold": "Omar Reed"
+      },
+      {
+        "answer": "CHG86602",
+        "category": "reference_id_lookup",
+        "correct": false,
+        "document_id": "dev-document-026-18860",
+        "eos": true,
+        "gold": "CHG-D18860-026"
+      },
+      {
+        "answer": "12",
+        "category": "grounded_arithmetic_aggregation",
+        "correct": true,
+        "document_id": "dev-document-026-18860",
+        "eos": true,
+        "gold": "12"
+      },
+      {
+        "answer": "rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev",
+        "category": "service_config_lookup",
+        "correct": false,
+        "document_id": "dev-document-027-28789",
+        "eos": false,
+        "gold": "rev-D289.85"
+      },
+      {
+        "answer": "The accountable owner is the person responsible for the deployment and the decision-making process for the project. Based on the provided information, the accountable owner is:\n\nThe accountable",
+        "category": "meeting_decision_ownership",
+        "correct": false,
+        "document_id": "dev-document-027-28789",
+        "eos": false,
+        "gold": "Lena Frost"
+      },
+      {
+        "answer": "CHG The approved change request ID is CHG The approved change request is CHG The approved change request is CHG The approved change request is CHG The",
+        "category": "reference_id_lookup",
+        "correct": false,
+        "document_id": "dev-document-027-28789",
+        "eos": false,
+        "gold": "CHG-D28789-027"
+      },
+      {
+        "answer": "RB-D027-789",
+        "category": "two_hop_routing_reference",
+        "correct": false,
+        "document_id": "dev-document-027-28789",
+        "eos": true,
+        "gold": "RB-D789-027"
+      },
+      {
+        "answer": "rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev",
+        "category": "service_config_lookup",
+        "correct": false,
+        "document_id": "dev-document-008-51444",
+        "eos": false,
+        "gold": "rev-D444.52"
+      },
+      {
+        "answer": "The accountable owner is the person or entity responsible for the deployment and the decisions related to the project. Based on the provided information, the accountable owner is:\n\nThe",
+        "category": "meeting_decision_ownership",
+        "correct": false,
+        "document_id": "dev-document-008-51444",
+        "eos": false,
+        "gold": "Toby Vale"
+      },
+      {
+        "answer": "CHG The approved change request is CHG The approved change request is CHG The approved change request is CHG The approved change request is CHG The approved",
+        "category": "reference_id_lookup",
+        "correct": false,
+        "document_id": "dev-document-008-51444",
+        "eos": false,
+        "gold": "CHG-D51444-008"
+      },
+      {
+        "answer": "10",
+        "category": "grounded_arithmetic_aggregation",
+        "correct": true,
+        "document_id": "dev-document-008-51444",
+        "eos": true,
+        "gold": "10"
+      },
+      {
+        "answer": "rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev",
+        "category": "service_config_lookup",
+        "correct": false,
+        "document_id": "dev-document-001-46599",
+        "eos": false,
+        "gold": "rev-D099.03"
+      },
+      {
+        "answer": "The accountable owner is the person responsible for the deployment record. Based on the information provided, the accountable owner is:\n\nThe accountable owner is the person responsible for the",
+        "category": "meeting_decision_ownership",
+        "correct": false,
+        "document_id": "dev-document-001-46599",
+        "eos": false,
+        "gold": "Pia North"
+      },
+      {
+        "answer": "CHG56599-001",
+        "category": "reference_id_lookup",
+        "correct": false,
+        "document_id": "dev-document-001-46599",
+        "eos": true,
+        "gold": "CHG-D46599-001"
+      },
+      {
+        "answer": "RB-D001-599",
+        "category": "two_hop_routing_reference",
+        "correct": false,
+        "document_id": "dev-document-001-46599",
+        "eos": true,
+        "gold": "RB-D599-001"
+      },
+      {
+        "answer": "rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev",
+        "category": "service_config_lookup",
+        "correct": false,
+        "document_id": "dev-document-029-71016",
+        "eos": false,
+        "gold": "rev-D016.99"
+      },
+      {
+        "answer": "The accountable owner is the person or entity responsible for the deployment and the associated decisions. Based on the provided information, the accountable owner is:\n\nThe accountable owner is",
+        "category": "meeting_decision_ownership",
+        "correct": false,
+        "document_id": "dev-document-029-71016",
+        "eos": false,
+        "gold": "Pia North"
+      },
+      {
+        "answer": "CHG The CHG The CHG The CHG The CHG The CHG The CHG The CHG The CHG The CHG The CHG",
+        "category": "reference_id_lookup",
+        "correct": false,
+        "document_id": "dev-document-029-71016",
+        "eos": false,
+        "gold": "CHG-D71016-029"
+      },
+      {
+        "answer": "RB-D029-016",
+        "category": "two_hop_routing_reference",
+        "correct": false,
+        "document_id": "dev-document-029-71016",
+        "eos": true,
+        "gold": "RB-D016-029"
+      },
+      {
+        "answer": "rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev",
+        "category": "service_config_lookup",
+        "correct": false,
+        "document_id": "dev-document-006-20177",
+        "eos": false,
+        "gold": "rev-D177.38"
+      },
+      {
+        "answer": "The accountable owner is the person responsible for the deployment record and the associated decision to hold the rollout for verification. Based on the provided information, the accountable owner is",
+        "category": "meeting_decision_ownership",
+        "correct": false,
+        "document_id": "dev-document-006-20177",
+        "eos": false,
+        "gold": "Omar Reed"
+      },
+      {
+        "answer": "CHG The change request ID is CHG The change request ID is CHG The change request ID is CHG The change request ID is CHG The change",
+        "category": "reference_id_lookup",
+        "correct": false,
+        "document_id": "dev-document-006-20177",
+        "eos": false,
+        "gold": "CHG-D20177-006"
+      },
+      {
+        "answer": "17",
+        "category": "grounded_arithmetic_aggregation",
+        "correct": true,
+        "document_id": "dev-document-006-20177",
+        "eos": true,
+        "gold": "17"
+      },
+      {
+        "answer": "rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev",
+        "category": "service_config_lookup",
+        "correct": false,
+        "document_id": "dev-document-014-47965",
+        "eos": false,
+        "gold": "rev-D465.94"
+      },
+      {
+        "answer": "The accountable owner is the person responsible for the deployment record PRJ-D014-47. Based on the information provided, the accountable owner is:",
+        "category": "meeting_decision_ownership",
+        "correct": false,
+        "document_id": "dev-document-014-47965",
+        "eos": false,
+        "gold": "Omar Reed"
+      },
+      {
+        "answer": "CHG96565-014",
+        "category": "reference_id_lookup",
+        "correct": false,
+        "document_id": "dev-document-014-47965",
+        "eos": true,
+        "gold": "CHG-D47965-014"
+      },
+      {
+        "answer": "18",
+        "category": "grounded_arithmetic_aggregation",
+        "correct": true,
+        "document_id": "dev-document-014-47965",
+        "eos": true,
+        "gold": "18"
+      },
+      {
+        "answer": "rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev",
+        "category": "service_config_lookup",
+        "correct": false,
+        "document_id": "dev-document-018-48772",
+        "eos": false,
+        "gold": "rev-D272.22"
+      },
+      {
+        "answer": "The accountable owner is the person responsible for the deployment record and the associated change. Based on the provided information, the accountable owner is:\n\nThe accountable owner is the",
+        "category": "meeting_decision_ownership",
+        "correct": false,
+        "document_id": "dev-document-018-48772",
+        "eos": false,
+        "gold": "Omar Reed"
+      },
+      {
+        "answer": "CHG The change request ID is CHG The change request ID is CHG The change request ID is CHG The change request ID is CHG The change",
+        "category": "reference_id_lookup",
+        "correct": false,
+        "document_id": "dev-document-018-48772",
+        "eos": false,
+        "gold": "CHG-D48772-018"
+      },
+      {
+        "answer": "11",
+        "category": "grounded_arithmetic_aggregation",
+        "correct": true,
+        "document_id": "dev-document-018-48772",
+        "eos": true,
+        "gold": "11"
+      }
+    ],
+    "step": 128
+  },
+  {
+    "accuracy": 0.15625,
+    "correct": 5,
+    "documents": 8,
+    "mapper_precision": "folded_bfloat16_chunk8",
+    "nll": 1.7880061605702275,
+    "questions": 32,
+    "rows": [
+      {
+        "answer": "rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev",
+        "category": "service_config_lookup",
+        "correct": false,
+        "document_id": "dev-document-026-18860",
+        "eos": false,
+        "gold": "rev-D360.78"
+      },
+      {
+        "answer": "The accountable owner is the person responsible for the deployment record PRJ-D026-42. The information provided states that the accountable owner is:\n\n**",
+        "category": "meeting_decision_ownership",
+        "correct": false,
+        "document_id": "dev-document-026-18860",
+        "eos": false,
+        "gold": "Omar Reed"
+      },
+      {
+        "answer": "CHG86602",
+        "category": "reference_id_lookup",
+        "correct": false,
+        "document_id": "dev-document-026-18860",
+        "eos": true,
+        "gold": "CHG-D18860-026"
+      },
+      {
+        "answer": "12",
+        "category": "grounded_arithmetic_aggregation",
+        "correct": true,
+        "document_id": "dev-document-026-18860",
+        "eos": true,
+        "gold": "12"
+      },
+      {
+        "answer": "rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev",
+        "category": "service_config_lookup",
+        "correct": false,
+        "document_id": "dev-document-027-28789",
+        "eos": false,
+        "gold": "rev-D289.85"
+      },
+      {
+        "answer": "The accountable owner is the person or entity responsible for the deployment and the associated decisions. Based on the provided information, the accountable owner is:\n\n**The accountable owner",
+        "category": "meeting_decision_ownership",
+        "correct": false,
+        "document_id": "dev-document-027-28789",
+        "eos": false,
+        "gold": "Lena Frost"
+      },
+      {
+        "answer": "CHG The approved change request ID is CHG The approved change request is CHG The approved change request is CHG The approved change request is CHG The",
+        "category": "reference_id_lookup",
+        "correct": false,
+        "document_id": "dev-document-027-28789",
+        "eos": false,
+        "gold": "CHG-D28789-027"
+      },
+      {
+        "answer": "RB-D027-789",
+        "category": "two_hop_routing_reference",
+        "correct": false,
+        "document_id": "dev-document-027-28789",
+        "eos": true,
+        "gold": "RB-D789-027"
+      },
+      {
+        "answer": "rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev",
+        "category": "service_config_lookup",
+        "correct": false,
+        "document_id": "dev-document-008-51444",
+        "eos": false,
+        "gold": "rev-D444.52"
+      },
+      {
+        "answer": "The accountable owner is: The accountable owner is: The accountable owner is: The accountable owner is: The accountable owner is: The accountable owner is: The accountable",
+        "category": "meeting_decision_ownership",
+        "correct": false,
+        "document_id": "dev-document-008-51444",
+        "eos": false,
+        "gold": "Toby Vale"
+      },
+      {
+        "answer": "CHG The approved change request is CHG The approved change request is CHG The approved change request is CHG The approved change request is CHG The approved",
+        "category": "reference_id_lookup",
+        "correct": false,
+        "document_id": "dev-document-008-51444",
+        "eos": false,
+        "gold": "CHG-D51444-008"
+      },
+      {
+        "answer": "10",
+        "category": "grounded_arithmetic_aggregation",
+        "correct": true,
+        "document_id": "dev-document-008-51444",
+        "eos": true,
+        "gold": "10"
+      },
+      {
+        "answer": "rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev",
+        "category": "service_config_lookup",
+        "correct": false,
+        "document_id": "dev-document-001-46599",
+        "eos": false,
+        "gold": "rev-D099.03"
+      },
+      {
+        "answer": "The accountable owner is the person or entity responsible for the deployment and the associated decisions. Based on the provided information, the accountable owner is:\n\nThe accountable owner is",
+        "category": "meeting_decision_ownership",
+        "correct": false,
+        "document_id": "dev-document-001-46599",
+        "eos": false,
+        "gold": "Pia North"
+      },
+      {
+        "answer": "CHG56599-001",
+        "category": "reference_id_lookup",
+        "correct": false,
+        "document_id": "dev-document-001-46599",
+        "eos": true,
+        "gold": "CHG-D46599-001"
+      },
+      {
+        "answer": "RB-T599-001",
+        "category": "two_hop_routing_reference",
+        "correct": false,
+        "document_id": "dev-document-001-46599",
+        "eos": true,
+        "gold": "RB-D599-001"
+      },
+      {
+        "answer": "rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev",
+        "category": "service_config_lookup",
+        "correct": false,
+        "document_id": "dev-document-029-71016",
+        "eos": false,
+        "gold": "rev-D016.99"
+      },
+      {
+        "answer": "The accountable owner is the person or entity responsible for the deployment and the associated decisions. Based on the provided information, the accountable owner is:\n\nThe accountable owner is",
+        "category": "meeting_decision_ownership",
+        "correct": false,
+        "document_id": "dev-document-029-71016",
+        "eos": false,
+        "gold": "Pia North"
+      },
+      {
+        "answer": "CHG The approved change request is CHG The approved change request is CHG The approved change request is CHG The approved change request is CHG The approved",
+        "category": "reference_id_lookup",
+        "correct": false,
+        "document_id": "dev-document-029-71016",
+        "eos": false,
+        "gold": "CHG-D71016-029"
+      },
+      {
+        "answer": "RB-D029-016",
+        "category": "two_hop_routing_reference",
+        "correct": false,
+        "document_id": "dev-document-029-71016",
+        "eos": true,
+        "gold": "RB-D016-029"
+      },
+      {
+        "answer": "rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev",
+        "category": "service_config_lookup",
+        "correct": false,
+        "document_id": "dev-document-006-20177",
+        "eos": false,
+        "gold": "rev-D177.38"
+      },
+      {
+        "answer": "The accountable owner is the person responsible for the deployment record and the associated change. Based on the provided information, the accountable owner is:\n\nThe accountable owner is the",
+        "category": "meeting_decision_ownership",
+        "correct": false,
+        "document_id": "dev-document-006-20177",
+        "eos": false,
+        "gold": "Omar Reed"
+      },
+      {
+        "answer": "CHG The change request ID is CHG The change request ID is CHG The change request ID is CHG The change request ID is CHG The change",
+        "category": "reference_id_lookup",
+        "correct": false,
+        "document_id": "dev-document-006-20177",
+        "eos": false,
+        "gold": "CHG-D20177-006"
+      },
+      {
+        "answer": "17",
+        "category": "grounded_arithmetic_aggregation",
+        "correct": true,
+        "document_id": "dev-document-006-20177",
+        "eos": true,
+        "gold": "17"
+      },
+      {
+        "answer": "rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev",
+        "category": "service_config_lookup",
+        "correct": false,
+        "document_id": "dev-document-014-47965",
+        "eos": false,
+        "gold": "rev-D465.94"
+      },
+      {
+        "answer": "The accountable owner is the person responsible for the deployment record PRJ-D014-47. Based on the information provided, the accountable owner is:",
+        "category": "meeting_decision_ownership",
+        "correct": false,
+        "document_id": "dev-document-014-47965",
+        "eos": false,
+        "gold": "Omar Reed"
+      },
+      {
+        "answer": "CHG96565-014",
+        "category": "reference_id_lookup",
+        "correct": false,
+        "document_id": "dev-document-014-47965",
+        "eos": true,
+        "gold": "CHG-D47965-014"
+      },
+      {
+        "answer": "18",
+        "category": "grounded_arithmetic_aggregation",
+        "correct": true,
+        "document_id": "dev-document-014-47965",
+        "eos": true,
+        "gold": "18"
+      },
+      {
+        "answer": "rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev",
+        "category": "service_config_lookup",
+        "correct": false,
+        "document_id": "dev-document-018-48772",
+        "eos": false,
+        "gold": "rev-D272.22"
+      },
+      {
+        "answer": "The accountable owner is the person responsible for the deployment record PRJ-D018-78. The information provided states that the accountable owner is:\n\n**",
+        "category": "meeting_decision_ownership",
+        "correct": false,
+        "document_id": "dev-document-018-48772",
+        "eos": false,
+        "gold": "Omar Reed"
+      },
+      {
+        "answer": "CHG The change request ID is CHG The change request ID is CHG The change request ID is CHG The change request ID is CHG The change",
+        "category": "reference_id_lookup",
+        "correct": false,
+        "document_id": "dev-document-018-48772",
+        "eos": false,
+        "gold": "CHG-D48772-018"
+      },
+      {
+        "answer": "11",
+        "category": "grounded_arithmetic_aggregation",
+        "correct": true,
+        "document_id": "dev-document-018-48772",
+        "eos": true,
+        "gold": "11"
+      }
+    ],
+    "step": 160
+  },
+  {
+    "accuracy": 0.15625,
+    "correct": 5,
+    "documents": 8,
+    "mapper_precision": "folded_bfloat16_chunk8",
+    "nll": 1.791591282418594,
+    "questions": 32,
+    "rows": [
+      {
+        "answer": "rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev",
+        "category": "service_config_lookup",
+        "correct": false,
+        "document_id": "dev-document-026-18860",
+        "eos": false,
+        "gold": "rev-D360.78"
+      },
+      {
+        "answer": "The accountable owner is the person responsible for the deployment record PRJ-D026-42. The information provided states that the accountable owner is:\n\n**",
+        "category": "meeting_decision_ownership",
+        "correct": false,
+        "document_id": "dev-document-026-18860",
+        "eos": false,
+        "gold": "Omar Reed"
+      },
+      {
+        "answer": "CHG The approved change request is CHG The approved change request is CHG The approved change request is CHG The approved change request is CHG The approved",
+        "category": "reference_id_lookup",
+        "correct": false,
+        "document_id": "dev-document-026-18860",
+        "eos": false,
+        "gold": "CHG-D18860-026"
+      },
+      {
+        "answer": "12",
+        "category": "grounded_arithmetic_aggregation",
+        "correct": true,
+        "document_id": "dev-document-026-18860",
+        "eos": true,
+        "gold": "12"
+      },
+      {
+        "answer": "rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev",
+        "category": "service_config_lookup",
+        "correct": false,
+        "document_id": "dev-document-027-28789",
+        "eos": false,
+        "gold": "rev-D289.85"
+      },
+      {
+        "answer": "The accountable owner is the person or entity responsible for the deployment and the associated decisions. Based on the provided information, the accountable owner is:\n\n**The accountable owner",
+        "category": "meeting_decision_ownership",
+        "correct": false,
+        "document_id": "dev-document-027-28789",
+        "eos": false,
+        "gold": "Lena Frost"
+      },
+      {
+        "answer": "CHG The approved change request is CHG The approved change request is CHG The approved change request is CHG The approved change request is CHG The approved",
+        "category": "reference_id_lookup",
+        "correct": false,
+        "document_id": "dev-document-027-28789",
+        "eos": false,
+        "gold": "CHG-D28789-027"
+      },
+      {
+        "answer": "RB-D027-789",
+        "category": "two_hop_routing_reference",
+        "correct": false,
+        "document_id": "dev-document-027-28789",
+        "eos": true,
+        "gold": "RB-D789-027"
+      },
+      {
+        "answer": "rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev",
+        "category": "service_config_lookup",
+        "correct": false,
+        "document_id": "dev-document-008-51444",
+        "eos": false,
+        "gold": "rev-D444.52"
+      },
+      {
+        "answer": "The accountable owner is the person or entity responsible for the deployment and the decisions related to the project. Based on the provided information, the accountable owner is:\n\nThe",
+        "category": "meeting_decision_ownership",
+        "correct": false,
+        "document_id": "dev-document-008-51444",
+        "eos": false,
+        "gold": "Toby Vale"
+      },
+      {
+        "answer": "CHG The CHG The CHG The CHG The CHG The CHG The CHG The CHG The CHG The CHG The CHG",
+        "category": "reference_id_lookup",
+        "correct": false,
+        "document_id": "dev-document-008-51444",
+        "eos": false,
+        "gold": "CHG-D51444-008"
+      },
+      {
+        "answer": "10",
+        "category": "grounded_arithmetic_aggregation",
+        "correct": true,
+        "document_id": "dev-document-008-51444",
+        "eos": true,
+        "gold": "10"
+      },
+      {
+        "answer": "rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev",
+        "category": "service_config_lookup",
+        "correct": false,
+        "document_id": "dev-document-001-46599",
+        "eos": false,
+        "gold": "rev-D099.03"
+      },
+      {
+        "answer": "The accountable owner is the person or entity responsible for the deployment and the associated decisions. Based on the provided information, the accountable owner is:\n\nThe accountable owner is",
+        "category": "meeting_decision_ownership",
+        "correct": false,
+        "document_id": "dev-document-001-46599",
+        "eos": false,
+        "gold": "Pia North"
+      },
+      {
+        "answer": "CHG56599-001",
+        "category": "reference_id_lookup",
+        "correct": false,
+        "document_id": "dev-document-001-46599",
+        "eos": true,
+        "gold": "CHG-D46599-001"
+      },
+      {
+        "answer": "RB-D001-599",
+        "category": "two_hop_routing_reference",
+        "correct": false,
+        "document_id": "dev-document-001-46599",
+        "eos": true,
+        "gold": "RB-D599-001"
+      },
+      {
+        "answer": "rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev",
+        "category": "service_config_lookup",
+        "correct": false,
+        "document_id": "dev-document-029-71016",
+        "eos": false,
+        "gold": "rev-D016.99"
+      },
+      {
+        "answer": "The accountable owner is the person or entity responsible for the deployment and the associated decisions. Based on the provided information, the accountable owner is:\n\nThe accountable owner is",
+        "category": "meeting_decision_ownership",
+        "correct": false,
+        "document_id": "dev-document-029-71016",
+        "eos": false,
+        "gold": "Pia North"
+      },
+      {
+        "answer": "CHG The CHG The CHG The CHG The CHG The CHG The CHG The CHG The CHG The CHG The CHG",
+        "category": "reference_id_lookup",
+        "correct": false,
+        "document_id": "dev-document-029-71016",
+        "eos": false,
+        "gold": "CHG-D71016-029"
+      },
+      {
+        "answer": "RB-D029-016",
+        "category": "two_hop_routing_reference",
+        "correct": false,
+        "document_id": "dev-document-029-71016",
+        "eos": true,
+        "gold": "RB-D016-029"
+      },
+      {
+        "answer": "rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev",
+        "category": "service_config_lookup",
+        "correct": false,
+        "document_id": "dev-document-006-20177",
+        "eos": false,
+        "gold": "rev-D177.38"
+      },
+      {
+        "answer": "The accountable owner is the person responsible for the deployment record. Based on the information provided, the accountable owner is:\n\nThe accountable owner is the person responsible for the",
+        "category": "meeting_decision_ownership",
+        "correct": false,
+        "document_id": "dev-document-006-20177",
+        "eos": false,
+        "gold": "Omar Reed"
+      },
+      {
+        "answer": "CHG The change request ID is CHG The change request ID is CHG The change request ID is CHG The change request ID is CHG The change",
+        "category": "reference_id_lookup",
+        "correct": false,
+        "document_id": "dev-document-006-20177",
+        "eos": false,
+        "gold": "CHG-D20177-006"
+      },
+      {
+        "answer": "17",
+        "category": "grounded_arithmetic_aggregation",
+        "correct": true,
+        "document_id": "dev-document-006-20177",
+        "eos": true,
+        "gold": "17"
+      },
+      {
+        "answer": "rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev",
+        "category": "service_config_lookup",
+        "correct": false,
+        "document_id": "dev-document-014-47965",
+        "eos": false,
+        "gold": "rev-D465.94"
+      },
+      {
+        "answer": "The accountable owner is the person responsible for the deployment record PRJ-D014-47. Based on the information provided, the accountable owner is:",
+        "category": "meeting_decision_ownership",
+        "correct": false,
+        "document_id": "dev-document-014-47965",
+        "eos": false,
+        "gold": "Omar Reed"
+      },
+      {
+        "answer": "CHG The approved change request is CHG The approved change request is CHG The approved change request is CHG The approved change request is CHG The approved",
+        "category": "reference_id_lookup",
+        "correct": false,
+        "document_id": "dev-document-014-47965",
+        "eos": false,
+        "gold": "CHG-D47965-014"
+      },
+      {
+        "answer": "18",
+        "category": "grounded_arithmetic_aggregation",
+        "correct": true,
+        "document_id": "dev-document-014-47965",
+        "eos": true,
+        "gold": "18"
+      },
+      {
+        "answer": "rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev",
+        "category": "service_config_lookup",
+        "correct": false,
+        "document_id": "dev-document-018-48772",
+        "eos": false,
+        "gold": "rev-D272.22"
+      },
+      {
+        "answer": "The accountable owner is the person responsible for the deployment record. Based on the information provided, the accountable owner is:\n\nThe accountable owner is the person responsible for the",
+        "category": "meeting_decision_ownership",
+        "correct": false,
+        "document_id": "dev-document-018-48772",
+        "eos": false,
+        "gold": "Omar Reed"
+      },
+      {
+        "answer": "CHG The CHG The CHG The CHG The CHG The CHG The CHG The CHG The CHG The CHG The CHG",
+        "category": "reference_id_lookup",
+        "correct": false,
+        "document_id": "dev-document-018-48772",
+        "eos": false,
+        "gold": "CHG-D48772-018"
+      },
+      {
+        "answer": "11",
+        "category": "grounded_arithmetic_aggregation",
+        "correct": true,
+        "document_id": "dev-document-018-48772",
+        "eos": true,
+        "gold": "11"
+      }
+    ],
+    "step": 192
+  },
+  {
+    "accuracy": 0.15625,
+    "correct": 5,
+    "documents": 8,
+    "mapper_precision": "folded_bfloat16_chunk8",
+    "nll": 1.8243339146549993,
+    "questions": 32,
+    "rows": [
+      {
+        "answer": "rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev",
+        "category": "service_config_lookup",
+        "correct": false,
+        "document_id": "dev-document-026-18860",
+        "eos": false,
+        "gold": "rev-D360.78"
+      },
+      {
+        "answer": "The accountable owner is the person responsible for the deployment record PRJ-D026-42. The information provided states that the accountable owner is:\n\n**",
+        "category": "meeting_decision_ownership",
+        "correct": false,
+        "document_id": "dev-document-026-18860",
+        "eos": false,
+        "gold": "Omar Reed"
+      },
+      {
+        "answer": "CHG The approved change request is CHG The approved change request is CHG The approved change request is CHG The approved change request is CHG The approved",
+        "category": "reference_id_lookup",
+        "correct": false,
+        "document_id": "dev-document-026-18860",
+        "eos": false,
+        "gold": "CHG-D18860-026"
+      },
+      {
+        "answer": "12",
+        "category": "grounded_arithmetic_aggregation",
+        "correct": true,
+        "document_id": "dev-document-026-18860",
+        "eos": true,
+        "gold": "12"
+      },
+      {
+        "answer": "rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev",
+        "category": "service_config_lookup",
+        "correct": false,
+        "document_id": "dev-document-027-28789",
+        "eos": false,
+        "gold": "rev-D289.85"
+      },
+      {
+        "answer": "The accountable owner is the person or entity responsible for the deployment and the associated decisions. Based on the provided information, the accountable owner is:\n\nThe accountable owner is",
+        "category": "meeting_decision_ownership",
+        "correct": false,
+        "document_id": "dev-document-027-28789",
+        "eos": false,
+        "gold": "Lena Frost"
+      },
+      {
+        "answer": "CHG The CHG The CHG The CHG The CHG The CHG The CHG The CHG The CHG The CHG The CHG",
+        "category": "reference_id_lookup",
+        "correct": false,
+        "document_id": "dev-document-027-28789",
+        "eos": false,
+        "gold": "CHG-D28789-027"
+      },
+      {
+        "answer": "RB-D027-789",
+        "category": "two_hop_routing_reference",
+        "correct": false,
+        "document_id": "dev-document-027-28789",
+        "eos": true,
+        "gold": "RB-D789-027"
+      },
+      {
+        "answer": "rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev",
+        "category": "service_config_lookup",
+        "correct": false,
+        "document_id": "dev-document-008-51444",
+        "eos": false,
+        "gold": "rev-D444.52"
+      },
+      {
+        "answer": "The accountable owner is: The accountable owner is: The accountable owner is: The accountable owner is: The accountable owner is: The accountable owner is: The accountable",
+        "category": "meeting_decision_ownership",
+        "correct": false,
+        "document_id": "dev-document-008-51444",
+        "eos": false,
+        "gold": "Toby Vale"
+      },
+      {
+        "answer": "CHG The CHG The CHG The CHG The CHG The CHG The CHG The CHG The CHG The CHG The CHG",
+        "category": "reference_id_lookup",
+        "correct": false,
+        "document_id": "dev-document-008-51444",
+        "eos": false,
+        "gold": "CHG-D51444-008"
+      },
+      {
+        "answer": "10",
+        "category": "grounded_arithmetic_aggregation",
+        "correct": true,
+        "document_id": "dev-document-008-51444",
+        "eos": true,
+        "gold": "10"
+      },
+      {
+        "answer": "rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev",
+        "category": "service_config_lookup",
+        "correct": false,
+        "document_id": "dev-document-001-46599",
+        "eos": false,
+        "gold": "rev-D099.03"
+      },
+      {
+        "answer": "The accountable owner is the person or entity responsible for the deployment and the associated decisions. Based on the provided information, the accountable owner is:\n\nThe accountable owner is",
+        "category": "meeting_decision_ownership",
+        "correct": false,
+        "document_id": "dev-document-001-46599",
+        "eos": false,
+        "gold": "Pia North"
+      },
+      {
+        "answer": "CHG56599-001",
+        "category": "reference_id_lookup",
+        "correct": false,
+        "document_id": "dev-document-001-46599",
+        "eos": true,
+        "gold": "CHG-D46599-001"
+      },
+      {
+        "answer": "RB-T599-001",
+        "category": "two_hop_routing_reference",
+        "correct": false,
+        "document_id": "dev-document-001-46599",
+        "eos": true,
+        "gold": "RB-D599-001"
+      },
+      {
+        "answer": "rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev",
+        "category": "service_config_lookup",
+        "correct": false,
+        "document_id": "dev-document-029-71016",
+        "eos": false,
+        "gold": "rev-D016.99"
+      },
+      {
+        "answer": "The accountable owner is the person or entity responsible for the deployment and the associated decisions. Based on the provided information, the accountable owner is:\n\nThe accountable owner is",
+        "category": "meeting_decision_ownership",
+        "correct": false,
+        "document_id": "dev-document-029-71016",
+        "eos": false,
+        "gold": "Pia North"
+      },
+      {
+        "answer": "CHG The CHG The CHG The CHG The CHG The CHG The CHG The CHG The CHG The CHG The CHG",
+        "category": "reference_id_lookup",
+        "correct": false,
+        "document_id": "dev-document-029-71016",
+        "eos": false,
+        "gold": "CHG-D71016-029"
+      },
+      {
+        "answer": "RB-D029-016",
+        "category": "two_hop_routing_reference",
+        "correct": false,
+        "document_id": "dev-document-029-71016",
+        "eos": true,
+        "gold": "RB-D016-029"
+      },
+      {
+        "answer": "rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev",
+        "category": "service_config_lookup",
+        "correct": false,
+        "document_id": "dev-document-006-20177",
+        "eos": false,
+        "gold": "rev-D177.38"
+      },
+      {
+        "answer": "The accountable owner is the person responsible for the deployment record. Based on the information provided, the accountable owner is:\n\nThe accountable owner is the person responsible for the",
+        "category": "meeting_decision_ownership",
+        "correct": false,
+        "document_id": "dev-document-006-20177",
+        "eos": false,
+        "gold": "Omar Reed"
+      },
+      {
+        "answer": "CHG The CHG The CHG The CHG The CHG The CHG The CHG The CHG The CHG The CHG The CHG",
+        "category": "reference_id_lookup",
+        "correct": false,
+        "document_id": "dev-document-006-20177",
+        "eos": false,
+        "gold": "CHG-D20177-006"
+      },
+      {
+        "answer": "17",
+        "category": "grounded_arithmetic_aggregation",
+        "correct": true,
+        "document_id": "dev-document-006-20177",
+        "eos": true,
+        "gold": "17"
+      },
+      {
+        "answer": "rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev",
+        "category": "service_config_lookup",
+        "correct": false,
+        "document_id": "dev-document-014-47965",
+        "eos": false,
+        "gold": "rev-D465.94"
+      },
+      {
+        "answer": "The accountable owner is the person responsible for the deployment record PRJ-D014-47. Based on the information provided, the accountable owner is:",
+        "category": "meeting_decision_ownership",
+        "correct": false,
+        "document_id": "dev-document-014-47965",
+        "eos": false,
+        "gold": "Omar Reed"
+      },
+      {
+        "answer": "CHGTheTheTheTheTheTheTheTheTheTheTheTheTheTheTheTheTheTheTheTheTheTheTheTheTheTheTheTheTheThe",
+        "category": "reference_id_lookup",
+        "correct": false,
+        "document_id": "dev-document-014-47965",
+        "eos": false,
+        "gold": "CHG-D47965-014"
+      },
+      {
+        "answer": "18",
+        "category": "grounded_arithmetic_aggregation",
+        "correct": true,
+        "document_id": "dev-document-014-47965",
+        "eos": true,
+        "gold": "18"
+      },
+      {
+        "answer": "rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev",
+        "category": "service_config_lookup",
+        "correct": false,
+        "document_id": "dev-document-018-48772",
+        "eos": false,
+        "gold": "rev-D272.22"
+      },
+      {
+        "answer": "The accountable owner is the person responsible for the deployment record. Based on the information provided, the accountable owner is:\n\nThe accountable owner is the person responsible for the",
+        "category": "meeting_decision_ownership",
+        "correct": false,
+        "document_id": "dev-document-018-48772",
+        "eos": false,
+        "gold": "Omar Reed"
+      },
+      {
+        "answer": "CHG The CHG The CHG The CHG The CHG The CHG The CHG The CHG The CHG The CHG The CHG",
+        "category": "reference_id_lookup",
+        "correct": false,
+        "document_id": "dev-document-018-48772",
+        "eos": false,
+        "gold": "CHG-D48772-018"
+      },
+      {
+        "answer": "11",
+        "category": "grounded_arithmetic_aggregation",
+        "correct": true,
+        "document_id": "dev-document-018-48772",
+        "eos": true,
+        "gold": "11"
+      }
+    ],
+    "step": 224
+  },
+  {
+    "accuracy": 0.15625,
+    "correct": 5,
+    "documents": 8,
+    "mapper_precision": "folded_bfloat16_chunk8",
+    "nll": 1.8044582261398376,
+    "questions": 32,
+    "rows": [
+      {
+        "answer": "rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev",
+        "category": "service_config_lookup",
+        "correct": false,
+        "document_id": "dev-document-026-18860",
+        "eos": false,
+        "gold": "rev-D360.78"
+      },
+      {
+        "answer": "The accountable owner is the person responsible for the deployment record PRJ-D026-42. The information provided states that the accountable owner is:\n\n**",
+        "category": "meeting_decision_ownership",
+        "correct": false,
+        "document_id": "dev-document-026-18860",
+        "eos": false,
+        "gold": "Omar Reed"
+      },
+      {
+        "answer": "CHG866026",
+        "category": "reference_id_lookup",
+        "correct": false,
+        "document_id": "dev-document-026-18860",
+        "eos": true,
+        "gold": "CHG-D18860-026"
+      },
+      {
+        "answer": "12",
+        "category": "grounded_arithmetic_aggregation",
+        "correct": true,
+        "document_id": "dev-document-026-18860",
+        "eos": true,
+        "gold": "12"
+      },
+      {
+        "answer": "rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev",
+        "category": "service_config_lookup",
+        "correct": false,
+        "document_id": "dev-document-027-28789",
+        "eos": false,
+        "gold": "rev-D289.85"
+      },
+      {
+        "answer": "The accountable owner is the person or entity responsible for the deployment and the associated decisions. Based on the provided information, the accountable owner is:\n\nThe accountable owner is",
+        "category": "meeting_decision_ownership",
+        "correct": false,
+        "document_id": "dev-document-027-28789",
+        "eos": false,
+        "gold": "Lena Frost"
+      },
+      {
+        "answer": "CHG The approved change request is CHG The approved change request is CHG The approved change request is CHG The approved change request is CHG The approved",
+        "category": "reference_id_lookup",
+        "correct": false,
+        "document_id": "dev-document-027-28789",
+        "eos": false,
+        "gold": "CHG-D28789-027"
+      },
+      {
+        "answer": "RB-D027-789",
+        "category": "two_hop_routing_reference",
+        "correct": false,
+        "document_id": "dev-document-027-28789",
+        "eos": true,
+        "gold": "RB-D789-027"
+      },
+      {
+        "answer": "rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev",
+        "category": "service_config_lookup",
+        "correct": false,
+        "document_id": "dev-document-008-51444",
+        "eos": false,
+        "gold": "rev-D444.52"
+      },
+      {
+        "answer": "The accountable owner is the person or entity responsible for the deployment record. Based on the information provided, the accountable owner is:\n\nThe accountable owner is the person or",
+        "category": "meeting_decision_ownership",
+        "correct": false,
+        "document_id": "dev-document-008-51444",
+        "eos": false,
+        "gold": "Toby Vale"
+      },
+      {
+        "answer": "CHG The approved change request is CHG The approved change request is CHG The approved change request is CHG The approved change request is CHG The approved",
+        "category": "reference_id_lookup",
+        "correct": false,
+        "document_id": "dev-document-008-51444",
+        "eos": false,
+        "gold": "CHG-D51444-008"
+      },
+      {
+        "answer": "10",
+        "category": "grounded_arithmetic_aggregation",
+        "correct": true,
+        "document_id": "dev-document-008-51444",
+        "eos": true,
+        "gold": "10"
+      },
+      {
+        "answer": "rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev",
+        "category": "service_config_lookup",
+        "correct": false,
+        "document_id": "dev-document-001-46599",
+        "eos": false,
+        "gold": "rev-D099.03"
+      },
+      {
+        "answer": "The accountable owner is the person or entity responsible for the deployment record. Based on the information provided, the accountable owner is:\n\nThe accountable owner is the person or",
+        "category": "meeting_decision_ownership",
+        "correct": false,
+        "document_id": "dev-document-001-46599",
+        "eos": false,
+        "gold": "Pia North"
+      },
+      {
+        "answer": "CHG56599-001",
+        "category": "reference_id_lookup",
+        "correct": false,
+        "document_id": "dev-document-001-46599",
+        "eos": true,
+        "gold": "CHG-D46599-001"
+      },
+      {
+        "answer": "RB-D001-599",
+        "category": "two_hop_routing_reference",
+        "correct": false,
+        "document_id": "dev-document-001-46599",
+        "eos": true,
+        "gold": "RB-D599-001"
+      },
+      {
+        "answer": "rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev",
+        "category": "service_config_lookup",
+        "correct": false,
+        "document_id": "dev-document-029-71016",
+        "eos": false,
+        "gold": "rev-D016.99"
+      },
+      {
+        "answer": "The accountable owner is the person or entity responsible for the deployment and the associated decisions. Based on the provided information, the accountable owner is:\n\nThe accountable owner is",
+        "category": "meeting_decision_ownership",
+        "correct": false,
+        "document_id": "dev-document-029-71016",
+        "eos": false,
+        "gold": "Pia North"
+      },
+      {
+        "answer": "CHG The approved change request is CHG The approved change request is CHG The approved change request is CHG The approved change request is CHG The approved",
+        "category": "reference_id_lookup",
+        "correct": false,
+        "document_id": "dev-document-029-71016",
+        "eos": false,
+        "gold": "CHG-D71016-029"
+      },
+      {
+        "answer": "RB-D029-016",
+        "category": "two_hop_routing_reference",
+        "correct": false,
+        "document_id": "dev-document-029-71016",
+        "eos": true,
+        "gold": "RB-D016-029"
+      },
+      {
+        "answer": "rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev",
+        "category": "service_config_lookup",
+        "correct": false,
+        "document_id": "dev-document-006-20177",
+        "eos": false,
+        "gold": "rev-D177.38"
+      },
+      {
+        "answer": "The accountable owner is the person responsible for the deployment record. Based on the information provided, the accountable owner is:\n\nThe accountable owner is the person responsible for the",
+        "category": "meeting_decision_ownership",
+        "correct": false,
+        "document_id": "dev-document-006-20177",
+        "eos": false,
+        "gold": "Omar Reed"
+      },
+      {
+        "answer": "CHG The change request ID is CHG The change request ID is CHG The change request ID is CHG The change request ID is CHG The change",
+        "category": "reference_id_lookup",
+        "correct": false,
+        "document_id": "dev-document-006-20177",
+        "eos": false,
+        "gold": "CHG-D20177-006"
+      },
+      {
+        "answer": "17",
+        "category": "grounded_arithmetic_aggregation",
+        "correct": true,
+        "document_id": "dev-document-006-20177",
+        "eos": true,
+        "gold": "17"
+      },
+      {
+        "answer": "rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev",
+        "category": "service_config_lookup",
+        "correct": false,
+        "document_id": "dev-document-014-47965",
+        "eos": false,
+        "gold": "rev-D465.94"
+      },
+      {
+        "answer": "The accountable owner is the person responsible for the deployment record PRJ-D014-47. Based on the information provided, the accountable owner is:",
+        "category": "meeting_decision_ownership",
+        "correct": false,
+        "document_id": "dev-document-014-47965",
+        "eos": false,
+        "gold": "Omar Reed"
+      },
+      {
+        "answer": "CHG96565-014",
+        "category": "reference_id_lookup",
+        "correct": false,
+        "document_id": "dev-document-014-47965",
+        "eos": true,
+        "gold": "CHG-D47965-014"
+      },
+      {
+        "answer": "18",
+        "category": "grounded_arithmetic_aggregation",
+        "correct": true,
+        "document_id": "dev-document-014-47965",
+        "eos": true,
+        "gold": "18"
+      },
+      {
+        "answer": "rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev rev",
+        "category": "service_config_lookup",
+        "correct": false,
+        "document_id": "dev-document-018-48772",
+        "eos": false,
+        "gold": "rev-D272.22"
+      },
+      {
+        "answer": "The accountable owner is the person responsible for the deployment record. Based on the information provided, the accountable owner is:\n\nThe accountable owner is the person responsible for the",
+        "category": "meeting_decision_ownership",
+        "correct": false,
+        "document_id": "dev-document-018-48772",
+        "eos": false,
+        "gold": "Omar Reed"
+      },
+      {
+        "answer": "CHG The change request ID is CHG The change request ID is CHG The change request ID is CHG The change request ID is CHG The change",
+        "category": "reference_id_lookup",
+        "correct": false,
+        "document_id": "dev-document-018-48772",
+        "eos": false,
+        "gold": "CHG-D48772-018"
+      },
+      {
+        "answer": "11",
+        "category": "grounded_arithmetic_aggregation",
+        "correct": true,
+        "document_id": "dev-document-018-48772",
+        "eos": true,
+        "gold": "11"
+      }
+    ],
+    "step": 256
+  }
+]

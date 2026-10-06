@@ -1,0 +1,72 @@
+{
+  "schema": "onetriangle.musique-native-remote-launch.v1",
+  "status": "running",
+  "launched_at": "2026-10-05T05:14:03.090278+00:00",
+  "retry_rationale": "Transport-only retry after both localhost SSH forwards timed out while the remote worker remained ready. Frozen 64-case selection, harness, sampling policy, worker code, model revisions, and checkpoint are unchanged.",
+  "preserved_failed_attempt": {
+    "path": "../musique-native-baseline.json",
+    "sha256": "547157e116dc8ffc17e5243d9bc7fed0d8ad0ab672d178bdefd6c90c79a01953",
+    "failure_receipt": "musique-native-failure-receipt.json",
+    "failure_receipt_sha256": "2dca30663dc4dcec1ebc7af46c02fa6d757dd6b1c427d3daf7bb0ffab5c13ce2"
+  },
+  "command": [
+    "/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python",
+    "demos/onetriangle-transfer/musique_probe.py",
+    "--phase",
+    "native",
+    "--base-url",
+    "http://127.0.0.1:8776",
+    "--selection",
+    "results/onetriangle-qwen-generalization-20261004/data/musique-selection.json",
+    "--selection-receipt",
+    "results/onetriangle-qwen-generalization-20261004/data/musique-selection-receipt.json",
+    "--output",
+    "results/onetriangle-qwen-generalization-20261004/musique-native-baseline-remote-v1.json"
+  ],
+  "environment": {
+    "HF_HOME": "/dev/shm/onetriangle-qwen-cache",
+    "working_directory": "/home/ubuntu/onetriangle-qwen-generalization-20261004",
+    "transport": "remote loopback 127.0.0.1:8776; no lifetime SSH stream"
+  },
+  "processes": {
+    "detached_launcher_pid": 2527815,
+    "run_shell_pid": 2527818,
+    "client_pid": 2527819,
+    "worker_supervisor_pid": 2509659,
+    "worker_server_pid": 2509666
+  },
+  "expected": {
+    "cases": 64,
+    "rows": 128,
+    "output": "../musique-native-baseline-remote-v1.json"
+  },
+  "source_hashes": {
+    "musique_probe.py": "7d11b46f4f447356d09e872cca8a9e2cffa9ebd4014ca5ef5f92d632f336b256",
+    "musique_data.py": "feac48e3563491da08125af433b3993847e8a1bcd4eed6b052cfb4bbf493f607",
+    "benchmark.py": "8b37348034b8418b50324f55e8cbc18600b6af9a623fe960f4e2cfb56374a20c",
+    "onetriangle.py": "71375ff1794cc80d8de9047841f14ca65e5ee8fed1cb7c54042da1f8ca1f6e1d",
+    "musique-selection.json": "a93271cfc58e4b83ed354c84b9535fb4f1f4b11f528f617f51f5c8a488702dfa",
+    "musique-selection-receipt.json": "be97df96a571e49234a8314f4e338e6990c89842e9a494ebc091cb6184724e3c",
+    "musique-selection-code-normalized.txt": "f84080cb71101dc1138075fce5b25949dbafd20ff3b3615e5ff942260effcf73",
+    "run_script": "7c26d09de274ce36e99a81e4a5f5f865a76820cd4e074abf11900f9be588329c"
+  },
+  "tokenizer_validation": {
+    "model_id": "Qwen/Qwen3-8B",
+    "revision": "b968826d9c46dd6066d109eabc6255188de91218",
+    "class": "Qwen2TokenizerFast",
+    "vocab_sha256": "6e949d8fec10c504f4207a43cdeac7d7961f7fd9894d256f14a8153bb5479b63",
+    "close_think_token_id": 151668
+  },
+  "prelaunch": {
+    "worker_ready": true,
+    "sessions": 0,
+    "cache_bytes": 0,
+    "output_absent": true
+  },
+  "logs": {
+    "stdout": "musique-native-remote-v1.stdout.log",
+    "stderr": "musique-native-remote-v1.stderr.log",
+    "exit_code": "musique-native-remote-v1.exit-code"
+  },
+  "retry_policy": "single complete transport-only rerun; preserve original artifact and do not quietly retry this attempt"
+}

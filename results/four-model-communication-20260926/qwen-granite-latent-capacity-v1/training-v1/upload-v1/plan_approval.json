@@ -1,0 +1,22 @@
+{
+  "approved": true,
+  "plan": {
+    "bytes": 13688,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/PLAN.md",
+    "sha256": "a55bd4d7e502d457cc3c2c7d5a01cfad3ca1a4b9d0969af37204ac95f7228901"
+  },
+  "promotion_allowed": false,
+  "prospective_inputs": {
+    "bytes": 20919,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/prospective-inputs-v1.json",
+    "sha256": "00db67450e8f04b9fadca7de6d0b1774afa29ff2a1eefa76353a8852d40cdb5e"
+  },
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reviewed_by": "root; independent of cache_eval_infra author; split correction independently requested by local_probe_review",
+  "route_qualified": false,
+  "schema": "qwen-granite-matched-fresh-coverage-prospective-plan-review/v1",
+  "scope": "prospective design only; separate dev/train availability audit required before any selection, code approval, or GPU phase",
+  "verdict": "APPROVE_FIXED_MATCHED_FRESH_COVERAGE_PLAN",
+  "winner_selected": false
+}

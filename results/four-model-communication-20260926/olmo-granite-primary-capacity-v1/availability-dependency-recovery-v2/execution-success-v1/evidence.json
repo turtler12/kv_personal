@@ -1,0 +1,50 @@
+{
+  "audit_output": {
+    "bytes": 33482703,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/availability-dependency-recovery-v2/availability-audit-v1.json",
+    "sha256": "22751c36a9d40df4b69b1dc94170277e71b7e3c75c95148ae4cac972071d4207"
+  },
+  "child_reaped": true,
+  "elapsed_seconds": 434.0355181694031,
+  "exec_session": 85444,
+  "exit": {
+    "bytes": 393,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/availability-dependency-recovery-v2/execution-success-v1/exit.json",
+    "sha256": "39f38b341281687dbea9f2b3326631c0c1b47f19ba9e6f73a90dc8917148f533"
+  },
+  "gpu_used": false,
+  "launch": {
+    "bytes": 317,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/availability-dependency-recovery-v2/execution-success-v1/launch.json",
+    "sha256": "3bf2e160e2a1c0e214b1421836929057993207e17aabbc9222bd63d1f64157ac"
+  },
+  "original_failure_evidence": {
+    "bytes": 2454,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/availability-audit-v1/execution-failure-v1/evidence.json",
+    "sha256": "2e47d6f7c581a24e971008ffd8abbc6094d54cd90898431ec3cf19c136092431"
+  },
+  "producer": {
+    "bytes": 2863,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/availability-dependency-recovery-v2/run_audit.py",
+    "sha256": "6877f740fbb49e6fe6f9c94c0e66057593573aadbae956fea50e37b81191caf6"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "returncode": 0,
+  "review": {
+    "bytes": 1430,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/availability-dependency-recovery-v2/code-review-v1.json",
+    "sha256": "301c713b1e9578b98a2e8446832d99fd32eb0df675132707ae48404b5949bad6"
+  },
+  "route_qualified": false,
+  "schema": "olmo-granite-primary-capacity-availability-recovery-execution/v1",
+  "selection_performed": false,
+  "stdout_stderr": {
+    "bytes": 457,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/availability-dependency-recovery-v2/execution-success-v1/stdout-stderr.log",
+    "sha256": "0f22901abe93e6e14698ee0a69de78e528731e9fc5bbc79a9e6f7b01975d8bd5"
+  },
+  "tensor_values_read": false,
+  "winner_selected": false
+}

@@ -1,0 +1,10 @@
+{
+  "config_sha256": "e5ee536c596628c7d2f77cb8351bf68d9d7dd33ba45af5db1335266e974bd425",
+  "cpu_audit_sha256": "5d2db0941217d0aa82e339fd48f1b39b0c2af6d6024e4220dd5c3368fe3166cc",
+  "cpu_audit_supervisor_sha256": "a5908bbebbaef4b6a4b6d6481e030149ed3cd88234091bfe21e9135f717533b9",
+  "gpu_integration_pending": true,
+  "protocol_valid": true,
+  "schedule_bytes_not_retrieved": true,
+  "schedule_sha256": "6ff8a0d44ef26c7d5c3c03e7607948c5fee641d2bd1487bb02786af48baca4fb",
+  "source_manifest_sha256": "59e1fb519f746b2e9493b3434fda293a1b10250f124377d024a6495d17ab6702"
+}

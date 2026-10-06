@@ -1,0 +1,86 @@
+{
+  "allowed_repair": [
+    "Use the accepted GH resource callback with exact external-owner isolation and unchanged caps at every resource observation.",
+    "Preserve existing exception-path strict-zero cleanup and add a regression check exercising first post-load resource failure cleanup.",
+    "Add regression checks exercising the actual frozen GH config/helper runtime contract.",
+    "Use a distinct evaluation-resource-contract-v1 output and preserve all failed evidence."
+  ],
+  "created_at": "2026-10-03T14:58:09.335027+00:00",
+  "failed_output": {
+    "gpu_owners_after_exit": [],
+    "measurements": 0,
+    "new_native_tensor_count": 0,
+    "original_lock_released": true,
+    "returncode": 1,
+    "strict_zero_receipt": {
+      "bytes": 73,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-repeat-pass-v1/evaluation-v1/attempt-v1/run-v1/cleanup-error-state.json",
+      "sha256": "645830e964e745608c2db7efb061196358d562ccdee4c29b4fc630aa0c607e4b"
+    },
+    "strict_zero_receipt_produced": true,
+    "task_pids_absent": [
+      517529,
+      517530
+    ],
+    "tensor_artifact_count": 0
+  },
+  "failed_phase_config": {
+    "bytes": 13982,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-repeat-pass-v1/evaluation-v1/protocol-gh200-v1.json",
+    "sha256": "ee66f869ec1ee595e9ad9345d2b674fcc0f07942d1ed1316248259716f2f2993"
+  },
+  "failed_phase_manifest": {
+    "bytes": 9009,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-repeat-pass-v1/evaluation-v1/upload-manifest-v1.json",
+    "sha256": "abad354cdd3a5dafaeec08b081c407db36a8b818dc573a6b3098ed49351ab057"
+  },
+  "failure_clarification": {
+    "bytes": 1205,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-repeat-pass-v1/evaluation-v1/startup-failure-clarification-v1.json",
+    "sha256": "211ec76108b45755dcb9d0a37a9fdfb09d8ee3474b6cb6869dc36ca2e8665567"
+  },
+  "failure_evidence": {
+    "bytes": 139743,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-repeat-pass-v1/evaluation-v1/startup-failure-evidence-v1.json",
+    "sha256": "27c6595e0bda8a09ee946708fd4f166edbea4bce8763661d7040fa18491a15b1"
+  },
+  "fixed_scientific_contract": {
+    "checkpoints": [
+      "accepted_endpoint_01536",
+      "repeat_pass_endpoint_02496"
+    ],
+    "cohort_selection_or_retraining_permitted": false,
+    "dev_cases": 64,
+    "historical_tensors_stat_only": true,
+    "inner_timeout_seconds": 2280,
+    "measurements": 256,
+    "metric_order_or_control_changes_permitted": false,
+    "new_native_tensors_hashed_once_at_finalization_and_once_by_collector": true,
+    "threshold_change_permitted": false,
+    "timeout_seconds": 2400,
+    "training_diagnostic_cases": 64
+  },
+  "interpretation": "Infrastructure-only retry on the same frozen cohorts, endpoints, controls and gates. No scientific outcome was available from the failed attempt.",
+  "launch_gates": [
+    "Independent repair review and actual config/archive readiness.",
+    "Verified payload hashes and actual remote CPU preflight.",
+    "Fresh idle GPU/lock/resource admission."
+  ],
+  "original_plan": {
+    "bytes": 9055,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-repeat-pass-v1/PLAN.md",
+    "sha256": "701cb2d744bfe91d447b77858596edc03e960ff06e920971b0eed9698871a1f0"
+  },
+  "original_prospective_inputs": {
+    "bytes": 11708,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-repeat-pass-v1/prospective-inputs-v1.json",
+    "sha256": "ec9284227dc713d200c4bd518fd0c52f0da91beb5653283e46d1a9bc2dbdcf7e"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reason": "GH resource_row invoked the frozen H-specific resource_guard.resources requiring protected_pid. GH config intentionally uses external_owner_baseline=[]; failure occurred at target-model-loaded before measurements or native references.",
+  "route_qualified": false,
+  "schema": "qwen-granite-repeat-pass-evaluation-infrastructure-retry-amendment/v1",
+  "winner_selected": false
+}

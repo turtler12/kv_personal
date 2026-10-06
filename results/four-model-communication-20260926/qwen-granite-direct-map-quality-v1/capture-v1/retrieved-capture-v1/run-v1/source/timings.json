@@ -1,0 +1,13 @@
+{
+  "capture_seconds": 6.398876718711108,
+  "model_load_seconds": 9.530040855053812,
+  "parameter_manifest_after_seconds": 10.08764043590054,
+  "parameter_manifest_before_seconds": 10.07628420414403,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-direct-map-quality-source-capture-timings/v1",
+  "total_seconds": 60.020406428258866,
+  "winner_selected": false
+}

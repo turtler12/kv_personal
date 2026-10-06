@@ -1,0 +1,92 @@
+{
+  "checkpoint_payloads_transferred": false,
+  "files": {
+    "length-adaptation-evaluation-v1-development-exit.json": {
+      "bytes": 224,
+      "sha256": "1f1d7c5b9a27c6e7a241b3311cfee534ec410d6e1b10daddfa09d56381bd412b"
+    },
+    "length-adaptation-evaluation-v1-development-supervisor.json": {
+      "bytes": 6477,
+      "sha256": "b4fd701caa0142a6ba393412fde6cda5ffa2118d61819532f04bc704e301dd16"
+    },
+    "length-adaptation-evaluation-v1/development/DONE.json": {
+      "bytes": 650,
+      "sha256": "c44f586188359d4b2e3249611fa1c8c5c68323d6ed8df69b1ab3940354b0ecf0"
+    },
+    "length-adaptation-evaluation-v1/development/REJECTED.json": {
+      "bytes": 7750,
+      "sha256": "60509144913959bf442e5a7e39a6636175e0265e7d8e7b11f95507ab28d2d846"
+    },
+    "length-adaptation-evaluation-v1/development/paired-rows.jsonl": {
+      "bytes": 5062901,
+      "sha256": "1c9a44efe995c247eac0df42169443761a0076cf07c99e83bfed9aaaa0cb4be2"
+    },
+    "length-adaptation-evaluation-v1/development/paired-summary.json": {
+      "bytes": 16182,
+      "sha256": "8604ce651838f5459fd043f1f04f0c7133cebbc4c01aae934bb42903a4c9cdb3"
+    },
+    "length-adaptation-evaluation-v1/development/selection-step-00000.jsonl": {
+      "bytes": 449469,
+      "sha256": "79679c5c0fb557e7c4617176d3cba695acf2c37008bd8f15337e9d2343889fe0"
+    },
+    "length-adaptation-evaluation-v1/development/selection-step-00000.summary.json": {
+      "bytes": 2710,
+      "sha256": "6f7b25ab4c9f413af640782971e100d933c1fa253381b3d071b0416a9751714e"
+    },
+    "length-adaptation-evaluation-v1/development/selection-step-00032.jsonl": {
+      "bytes": 449374,
+      "sha256": "c1059867ae7fe7f217cdc1bb9d801c3afeb684789f282317b8cf5ab36f3c6475"
+    },
+    "length-adaptation-evaluation-v1/development/selection-step-00032.summary.json": {
+      "bytes": 2713,
+      "sha256": "c4c7b5b3b5239cf41645345d6286d27badee45b39fd0b8fbb8a328ae7ed8614f"
+    },
+    "length-adaptation-evaluation-v1/development/selection-step-00064.jsonl": {
+      "bytes": 449362,
+      "sha256": "d092e0f4c427df804943f66a876a402a178e7e84554f4147d27d11bf3c233caf"
+    },
+    "length-adaptation-evaluation-v1/development/selection-step-00064.summary.json": {
+      "bytes": 2706,
+      "sha256": "f03272e6326b73af2d79dac7b7f3900b257d63260cf29ffc408aa475ee77d06d"
+    },
+    "length-adaptation-evaluation-v1/development/selection-step-00096.jsonl": {
+      "bytes": 449338,
+      "sha256": "4f85965275537d4ece98485f97737c3ecb4caabc82dfceceb64fbfb4fd965964"
+    },
+    "length-adaptation-evaluation-v1/development/selection-step-00096.summary.json": {
+      "bytes": 2718,
+      "sha256": "54ca43ffcc22a0bfeca70d0ee10ee1bce325df66df47c5c42013dc78a81dba2d"
+    },
+    "length-adaptation-evaluation-v1/development/selection-step-00128.jsonl": {
+      "bytes": 449516,
+      "sha256": "dda944c547d2799537db273dfd52639bb80eb137185a52acc44151f9eec78d9a"
+    },
+    "length-adaptation-evaluation-v1/development/selection-step-00128.summary.json": {
+      "bytes": 2721,
+      "sha256": "37ad564c2ff1b53fef9eb6a2456e7dafe9f30bc851a7f242f3a8a8b7adfe22bb"
+    },
+    "length-adaptation-evaluation-v1/development/selection.json": {
+      "bytes": 2251,
+      "sha256": "09778164a850588d5e7bbaf36bbaa6884b0d055e27fbd4943c092cef93fe6974"
+    },
+    "length-adaptation-evaluation-v1/development/warmup-8k.json": {
+      "bytes": 973,
+      "sha256": "c6f283738e817bc9f158507cdb61db714ad17a983df19886d1f5b79fae5f847e"
+    },
+    "length-adaptation-evaluation-v1/provenance.json": {
+      "bytes": 6429,
+      "sha256": "0e42da31ceb4fbafc05073a724dbafa1cd0db6fc13f0d9deab5f8cef181903c9"
+    }
+  },
+  "final_exists": false,
+  "frozen_datasets_transferred": false,
+  "retrieved_at": 1791169792.0091515,
+  "reused_local_files": {
+    "length-adaptation-evaluation-v1/development/paired-cases.json": {
+      "from": "campaign-v13/development/paired-cases.json",
+      "remote_hash_matched": true,
+      "sha256": "1f3d307234328bbae1c896b86d05c44cd1a1a0bc590e2d1a74e61a9c794c80e1"
+    }
+  },
+  "source_host": "209.20.157.40"
+}

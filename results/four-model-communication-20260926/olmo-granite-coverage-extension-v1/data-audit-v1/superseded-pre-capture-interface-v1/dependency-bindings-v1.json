@@ -1,0 +1,217 @@
+{
+  "dependencies": {
+    "corpus_pin": {
+      "bytes": 1033,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/data-scale-v1/corpus-pin.json",
+      "sha256": "08dadaa3bd40a62da2b2a559fda0de089f2b29a3d3bee536d2306417b93080b4"
+    },
+    "coverage_prepare": {
+      "bytes": 18993,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-pure-kl-coverage-v1/prepare_data.py",
+      "sha256": "dc75205258feade1dbaa38da88d297ab616c83a7f06cd65d89ac2feae4dc3a8e"
+    },
+    "exposure_closure": {
+      "bytes": 326603,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-source-capacity-v1/next-data-audit-v1/exposure-closure-v1/exposure-closure-v1.json",
+      "sha256": "751de5416737a9979cf0bf23a01d985323414f28b788959aee0b370133bf466e"
+    },
+    "mesh_data": {
+      "bytes": 18997,
+      "path": "/Users/medha/Desktop/yc/kv_cache/research/router/research/real_kv_transfer/mesh_data.py",
+      "sha256": "3894321461ef97b6febf3d3046a5c0beb3d5563f5bfbbf5a57dbec3c5cbb5c40"
+    },
+    "original_cases": {
+      "bytes": 1486247,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-natural-pilot-v1/cases-v1.json",
+      "sha256": "cbc28bfdf20d7b6b39c4de42dec348c81ed1cb11a2d60d65b66a327eb81c8a3f"
+    },
+    "original_prepare": {
+      "bytes": 19964,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-natural-pilot-v1/prepare_data.py",
+      "sha256": "f349d948d0446856be096b4f1aab774c5933efbe75d62ad6b9832cfc7e13ec42"
+    },
+    "rendering": {
+      "bytes": 34984,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-natural-pilot-v1/mesh_rendering.py",
+      "sha256": "267cdde5f3754e62c9f2f409ea8293b53c838ae9d8011cf1e89cf5d7a3e5fded"
+    }
+  },
+  "exclusion_registry_input_count": 800,
+  "parquet_files": [
+    {
+      "bytes": 156987808,
+      "path": "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/blobs/74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212",
+      "sha256": "74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212"
+    },
+    {
+      "bytes": 157088770,
+      "path": "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/blobs/ba090ac30dbf5461e8dcbdd1a1b8e6f3cf9c2c756d64f0c1220450acd514f720",
+      "sha256": "ba090ac30dbf5461e8dcbdd1a1b8e6f3cf9c2c756d64f0c1220450acd514f720"
+    }
+  ],
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "runtime_seed": 2026100222,
+  "schema": "olmo-granite-coverage-extension-data-audit-dependencies/v1",
+  "selection_seed": 2026100301,
+  "tokenizers": {
+    "granite": {
+      "files": [
+        {
+          "bytes": 207,
+          "name": "added_tokens.json",
+          "sha256": "bb33d55934aa82d29cc62f3d19cdbc60f315763f6ccee21bdfd8b3bde2f33d3b"
+        },
+        {
+          "bytes": 790,
+          "name": "config.json",
+          "sha256": "1313edf0d39dcf7ed35a072d341ec11b516c12acc4267cfb6d248c6bdcdddcb7"
+        },
+        {
+          "bytes": 132,
+          "name": "generation_config.json",
+          "sha256": "9c95e80167f08fbeb1feba239e0749507c25d18ffab43ffa10887821eed21c38"
+        },
+        {
+          "bytes": 441810,
+          "name": "merges.txt",
+          "sha256": "303127a244b0078878156c17229f36d11b7a3a3f8e47b7cfdbb304ff46be5030"
+        },
+        {
+          "bytes": 801,
+          "name": "special_tokens_map.json",
+          "sha256": "21ce694081bb9ae1bd4bc64549e72e0799ebb74705e6b650e3585d85b71ebdc1"
+        },
+        {
+          "bytes": 3476578,
+          "name": "tokenizer.json",
+          "sha256": "91168e938f05796aa6dcca7e485e4b30ab52785320c7a6391ecef86e6c84681e"
+        },
+        {
+          "bytes": 9930,
+          "name": "tokenizer_config.json",
+          "sha256": "f65a6a5a911424c85f157c40cfbdf06e025814c755480ba2e998d7fba1178664"
+        },
+        {
+          "bytes": 776995,
+          "name": "vocab.json",
+          "sha256": "80ab859339a2525fdfbda14bc39df02dffb824aefdaf86426217bbb146d17e01"
+        }
+      ],
+      "path": "/private/tmp/native-roster-tokenizers/granite"
+    },
+    "olmo2": {
+      "files": [
+        {
+          "bytes": 679,
+          "name": "config.json",
+          "sha256": "ff8cc8709a229515676797ab6f343a09391041c9a8fbbc78bfec5be4c2e3664e"
+        },
+        {
+          "bytes": 126,
+          "name": "generation_config.json",
+          "sha256": "73e7f06e4ea172c6edeb1a44cab4a603e76962a85ea7ef3245769ba46ca23a30"
+        },
+        {
+          "bytes": 916646,
+          "name": "merges.txt",
+          "sha256": "b6fe424e334903f7fb84d3a106d9730455f4744b9fe3c21ee136d97a00e72502"
+        },
+        {
+          "bytes": 581,
+          "name": "special_tokens_map.json",
+          "sha256": "78afb564e81264029b25f9caf24bda2521d5bdaeff5cd3fdbc01d3da2e8ce2f2"
+        },
+        {
+          "bytes": 7137177,
+          "name": "tokenizer.json",
+          "sha256": "73fd5254624f39a88e3faac6a8e11300fc3c735ed37880d4f4f08db898eaecca"
+        },
+        {
+          "bytes": 4884,
+          "name": "tokenizer_config.json",
+          "sha256": "50c412c57d832057a3d5db42064c741f751e570f7c8788f037bfb0d2dd6e5f49"
+        },
+        {
+          "bytes": 1611056,
+          "name": "vocab.json",
+          "sha256": "9e14712c91b37c7aab74b1306baa46ac342d620637a4b44523cdc3aec7d24195"
+        }
+      ],
+      "path": "/private/tmp/native-roster-tokenizers/olmo2"
+    },
+    "phi3": {
+      "files": [
+        {
+          "bytes": 306,
+          "name": "added_tokens.json",
+          "sha256": "f8e5a880c6c563a126d9efacb654e105fc4b66f21e5a540f04436e9487a955fb"
+        },
+        {
+          "bytes": 3451,
+          "name": "config.json",
+          "sha256": "224de4f6a15b9d2a89695ec04b7f7ab2dd93a008a506979925e5a88cb5804974"
+        },
+        {
+          "bytes": 195,
+          "name": "generation_config.json",
+          "sha256": "71ff75d883319b53e16cbb8c7b61363a5138e3d342fc79dd96c2b1cb208d8ff8"
+        },
+        {
+          "bytes": 665,
+          "name": "special_tokens_map.json",
+          "sha256": "4e87d5e13d218af26da10a072490ebc08ccadddaef10ab0ec52b33204a49e918"
+        },
+        {
+          "bytes": 1844408,
+          "name": "tokenizer.json",
+          "sha256": "9e2ae3d66819f163cdcfedba5078f3a3af8118c2712491ed60912f77886bda6f"
+        },
+        {
+          "bytes": 3984,
+          "name": "tokenizer_config.json",
+          "sha256": "92a6e3f894075fda19f47d8755c6ce65b2a974716307d13ae5d79196011ebb44"
+        }
+      ],
+      "path": "/private/tmp/native-roster-tokenizers/phi3"
+    },
+    "qwen3": {
+      "files": [
+        {
+          "bytes": 727,
+          "name": "config.json",
+          "sha256": "5beea1a4a34c62782bfb2f911c606741a3bab8f92d80a118fa053c28af12e8ba"
+        },
+        {
+          "bytes": 238,
+          "name": "generation_config.json",
+          "sha256": "835fffe355c9438e7a25be099b3fccaa98350b83451f9fd2d99512e74f1ade48"
+        },
+        {
+          "bytes": 1671839,
+          "name": "merges.txt",
+          "sha256": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3"
+        },
+        {
+          "bytes": 11422654,
+          "name": "tokenizer.json",
+          "sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4"
+        },
+        {
+          "bytes": 9377,
+          "name": "tokenizer_config.json",
+          "sha256": "a62ff0a2472a0fa1b8eaabcb57c59b58afa42a22831dc141400b6e0cf2b65ce3"
+        },
+        {
+          "bytes": 2776833,
+          "name": "vocab.json",
+          "sha256": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+        }
+      ],
+      "path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/snapshots/cdbee75f17c01a7cc42f958dc650907174af0554"
+    }
+  },
+  "winner_selected": false
+}

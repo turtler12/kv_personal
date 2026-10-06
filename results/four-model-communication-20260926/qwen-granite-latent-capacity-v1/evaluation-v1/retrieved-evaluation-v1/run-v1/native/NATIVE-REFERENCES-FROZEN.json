@@ -1,0 +1,16 @@
+{
+  "bytes": 805716672,
+  "candidate_evaluation_observed": false,
+  "cases": 64,
+  "manifest": {
+    "bytes": 711822,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/evaluation-v1/attempt-v1/run-v1/native/references.json",
+    "sha256": "9f2e39264264aa3985db76548efe9fa6734d0d6e48c672c4a50d3e452cd02ddb"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-latent-capacity-native-references-frozen/v1",
+  "winner_selected": false
+}

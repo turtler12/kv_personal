@@ -1,0 +1,55 @@
+{
+  "after": {
+    "fixed_primary_control_endpoint_02048_checkpoint": {
+      "bytes": 785536313,
+      "device": 64769,
+      "inode": 168514642,
+      "mtime_ns": 1791221035546023227,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-primary-capacity-v1/training-v1/attempt-v1/run-v1/fixed_primary_control/adapter-endpoint-fixed_primary_control-02048.pt"
+    },
+    "independent_rank64_treatment_endpoint_02048_checkpoint": {
+      "bytes": 974280563,
+      "device": 64769,
+      "inode": 168514655,
+      "mtime_ns": 1791224234685236468,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-primary-capacity-v1/training-v1/attempt-v1/run-v1/independent_rank64_treatment/adapter-endpoint-independent_rank64_treatment-02048.pt"
+    },
+    "seeded_untrained_checkpoint": {
+      "bytes": 785536313,
+      "device": 64769,
+      "inode": 168513224,
+      "mtime_ns": 1791023901239377859,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/initialization-trace-retry-v1/attempt-v1/run-v1/initialization/adapter-seeded-untrained.pt"
+    }
+  },
+  "before": {
+    "fixed_primary_control_endpoint_02048_checkpoint": {
+      "bytes": 785536313,
+      "device": 64769,
+      "inode": 168514642,
+      "mtime_ns": 1791221035546023227,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-primary-capacity-v1/training-v1/attempt-v1/run-v1/fixed_primary_control/adapter-endpoint-fixed_primary_control-02048.pt"
+    },
+    "independent_rank64_treatment_endpoint_02048_checkpoint": {
+      "bytes": 974280563,
+      "device": 64769,
+      "inode": 168514655,
+      "mtime_ns": 1791224234685236468,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-primary-capacity-v1/training-v1/attempt-v1/run-v1/independent_rank64_treatment/adapter-endpoint-independent_rank64_treatment-02048.pt"
+    },
+    "seeded_untrained_checkpoint": {
+      "bytes": 785536313,
+      "device": 64769,
+      "inode": 168513224,
+      "mtime_ns": 1791023901239377859,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/initialization-trace-retry-v1/attempt-v1/run-v1/initialization/adapter-seeded-untrained.pt"
+    }
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "olmo-granite-primary-capacity-evaluation-checkpoint-identities/v1",
+  "unchanged": true,
+  "winner_selected": false
+}

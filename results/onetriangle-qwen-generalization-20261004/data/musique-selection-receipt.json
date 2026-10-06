@@ -1,0 +1,136 @@
+{
+  "schema": "onetriangle.musique-selection-receipt.v1",
+  "status": "frozen-before-inference",
+  "campaign": "onetriangle-qwen-generalization-20261004",
+  "selection_path": "data/musique-selection.json",
+  "selection_file_bytes": 23855250,
+  "selection_file_sha256": "a93271cfc58e4b83ed354c84b9535fb4f1f4b11f528f617f51f5c8a488702dfa",
+  "selection_semantic_sha256": "bcfa22ab6042fcf2f2a313e5aa6f4ef1249f792c9e3af20960c8a2e8162b441d",
+  "model_outcomes_accessed": false,
+  "sealed_test_members_opened": false,
+  "coverage": {
+    "dev_population": 2417,
+    "eligible": 2417,
+    "selected": 64,
+    "selected_by_hop": {
+      "2": 22,
+      "3": 21,
+      "4": 21
+    },
+    "native_expected_rows": 128,
+    "conditional_mapped_expected_rows": 64
+  },
+  "token_layout": {
+    "close_think_token_id": 151668,
+    "prefix_range": [
+      1426,
+      4194
+    ],
+    "question_range": [
+      9,
+      41
+    ],
+    "query_range": [
+      18,
+      50
+    ],
+    "thinking_suffix_range": [
+      26,
+      58
+    ],
+    "full_session_range": [
+      5553,
+      8339
+    ]
+  },
+  "policy": {
+    "prefix_instruction": "The following passages may include irrelevant material. Read and cache every passage so you can answer a question that will be provided later.",
+    "suffix_template": "Question: {question}\nGive only a concise final answer.",
+    "session_cap": 16384,
+    "response_budget": 4096,
+    "selection_by_hop": {
+      "2": 22,
+      "3": 21,
+      "4": 21
+    },
+    "selection_rank": "sha256(namespace NUL id)",
+    "generation_seed": "big-endian first 8 SHA-256 bytes of namespace NUL generation NUL id, masked to 63 bits",
+    "thinking": true,
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 20,
+    "close_think_token_id": 151668,
+    "context_truncation": false
+  },
+  "source_pins": {
+    "namespace": "onetriangle-musique-generalization-20261004-v1",
+    "source": {
+      "path": "results/onetriangle-qwen-generalization-20261004/data/musique/musique_ans_v1.0_dev.jsonl",
+      "bytes": 30439728,
+      "sha256": "15fa63794d18a94ce12411aca6e2327e65b6e83b0b1490efab3f1962e48abf3b"
+    },
+    "acquisition_provenance": {
+      "provenance": {
+        "path": "results/onetriangle-qwen-generalization-20261004/data/musique/provenance.json",
+        "bytes": 5950,
+        "sha256": "077e32a595fa81e4be7f2609bab4cca70e048502e4b2d1f10c21dcfc3065adbb"
+      },
+      "upstream_commit": {
+        "path": "results/onetriangle-qwen-generalization-20261004/data/musique/upstream-commit.json",
+        "bytes": 36797,
+        "sha256": "0be50bb053937a08c9e500cf914cece7cefb2a6da4ca2a3211b3f3b1d224a888"
+      }
+    },
+    "official_scorer": {
+      "evaluator": {
+        "path": "results/onetriangle-qwen-generalization-20261004/data/musique/official_scorer/evaluate_v1.0.py",
+        "bytes": 4606,
+        "sha256": "f5fe66ae61dbea5172cba9d428d9924a5811f3457edc945fc1d81369c30e74b7"
+      },
+      "answer_metric": {
+        "path": "results/onetriangle-qwen-generalization-20261004/data/musique/official_scorer/metrics/answer.py",
+        "bytes": 2837,
+        "sha256": "10368f619b4d5ef5d83748c05a96c0afd332a14ab5c010740c98d58dfaefe974"
+      }
+    },
+    "source_model_id": "Qwen/Qwen3-8B",
+    "source_model_revision": "b968826d9c46dd6066d109eabc6255188de91218",
+    "target_model_id": "Qwen/Qwen3-32B",
+    "target_model_revision": "9216db5781bf21249d130ec9da846c4624c16137",
+    "mapper_sha256": "f57dc3d14946fa30189ff340c080fd22fc450d874479af4e6e04417a56f57e8c",
+    "tokenizer": {
+      "model_id": "Qwen/Qwen3-8B",
+      "revision": "b968826d9c46dd6066d109eabc6255188de91218",
+      "class": "Qwen2TokenizerFast",
+      "vocab_sha256": "6e949d8fec10c504f4207a43cdeac7d7961f7fd9894d256f14a8153bb5479b63"
+    },
+    "sealed_test_members_opened": false,
+    "model_outcomes_accessed": false
+  },
+  "code": {
+    "musique_probe_sha256": "7d11b46f4f447356d09e872cca8a9e2cffa9ebd4014ca5ef5f92d632f336b256",
+    "test_musique_probe_sha256": "d10a11553c85edbfaecf45b46abca362fcddac2b2a884acff1ff738759dd3961",
+    "engine_sha256": "962952889ae7d4a83773021a13a5bbe6a6fe13a3793677f1c873a437f64b20e2",
+    "sdk_sha256": "71375ff1794cc80d8de9047841f14ca65e5ee8fed1cb7c54042da1f8ca1f6e1d",
+    "server_sha256": "9ea0684546f88f82fb1bfc7ee8781ba90ff135695b4d2cc5cb35d8a5c54c6fd5",
+    "musique_data_normalized_pin": {
+      "source_path": "demos/onetriangle-transfer/musique_data.py",
+      "normalized_path": "data/musique-selection-code-normalized.txt",
+      "algorithm": "Python re.sub over UTF-8 source; require exactly 3 substitutions",
+      "pattern": "EXPECTED_(SELECTION_FILE_SHA256|SELECTION_SEMANTIC_SHA256|RECEIPT_SHA256) = \\(\\n\\s+\"[^\"]+\"\\n\\)",
+      "replacement": "EXPECTED_{name} = \"<PIN>\"",
+      "substitutions": 3,
+      "normalized_bytes": 18353,
+      "normalized_sha256": "f84080cb71101dc1138075fce5b25949dbafd20ff3b3615e5ff942260effcf73"
+    }
+  },
+  "runtime_receipts": {
+    "deployment_receipt_v3_sha256": "b3d1882177eb1ce83fbc975e468b855c2aa33db4aa6e28f446dccc37288c9b8f",
+    "sampling_smoke_v3_target_receipt_sha256": "5875096fa033f0f2b3ffb3a642a09cfb10c8fe6bd83a4c2aa801d2e64917396d"
+  },
+  "superseded_pre_outcome": {
+    "path": "data/musique-selection-v0-superseded-pre-outcome.json",
+    "reason": "Protocol repair added full-query token pins and corrected runtime evidence handling before any model request.",
+    "file_sha256": "a9f730f5f5a9da423d4ceedce26fac03eb916940e1ff919d50c8b5f71d6d0baa"
+  }
+}

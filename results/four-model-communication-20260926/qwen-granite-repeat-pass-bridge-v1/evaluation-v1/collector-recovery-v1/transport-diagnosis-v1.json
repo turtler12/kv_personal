@@ -1,0 +1,19 @@
+{
+  "carriage_returns": 5,
+  "existing_validated_metadata_files": 21,
+  "experiment_rerun": false,
+  "historical_tensor_hashes": 0,
+  "linefeeds": 9,
+  "missing_metadata_file": "run.log",
+  "normalized_bytes": 1760,
+  "normalized_sha256": "75db5d3870b2d9dfce8ecb965e1907921c59d96196932e0fdb00ba7921b90733",
+  "original_error": {
+    "bytes": 418,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-repeat-pass-bridge-v1/evaluation-v1/evaluation-collector-error-v1.json",
+    "sha256": "2d5c09988e50faa93ffb5a52cbc7315d5e54346341c7bdff4dbc5f7bf87f9f20"
+  },
+  "quality_certified": false,
+  "raw_bytes": 1760,
+  "raw_sha256": "8548fa29bf757b9aebd5ed836c933664448b00eb26001a54d92cd26767b642ae",
+  "schema": "bridge-log-byte-transport-diagnosis/v1"
+}

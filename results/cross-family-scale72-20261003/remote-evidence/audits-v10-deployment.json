@@ -1,0 +1,10 @@
+{
+  "files": {
+    "audit_development_tokens_v1.py": "03ebd15dab388a3a215f4477b0c310c592f95c5feaafc80b51136c04bc39914f",
+    "run_completed_v10_audits.py": "a7ea670e372cb1a8321ddf5b42ff7d367c5f528563e92302df35a62dc30bb477"
+  },
+  "launched": false,
+  "scope": "Audit Python source only; no datasets or tensors",
+  "source_directory": "/home/ubuntu/cross-family-scale72-20261003/audits-v10",
+  "staged_at": 1791094232.907658
+}

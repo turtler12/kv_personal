@@ -1,0 +1,311 @@
+{
+  "accepted_evidence_bindings": {
+    "accepted_selected_layer_inputs": {
+      "bytes": 14959,
+      "path": "results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/prospective-inputs-v1.json",
+      "sha256": "9759f83abf7d94e725261ec952a1c1cb3c889092138f02110573f44478028ec2"
+    },
+    "accepted_selected_layer_plan": {
+      "bytes": 16205,
+      "path": "results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/PLAN.md",
+      "sha256": "fba546d39679ced6915100f21d7037bdb4ff262ed8a7a6da7fea135c689442dc"
+    },
+    "accepted_training_source_manifest": {
+      "bytes": 120530038,
+      "path": "results/four-model-communication-20260926/olmo-granite-route-v1/retrieved-capture-v1/run-v1/source/combined-manifest.json",
+      "sha256": "bb1b92f94e9eade597dae715ae1cefd4ed3bcf9d13e31008e24647e7e62c01df"
+    },
+    "calibration_acceptance": {
+      "bytes": 1026,
+      "path": "results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/calibration-v1/calibration-independent-acceptance-v1.json",
+      "sha256": "809c708cf54df0b94f9047b4ea8ec8f9bd79a93a4086f26100e9c9d2fcc011f1"
+    },
+    "calibration_physical_closure": {
+      "bytes": 40759,
+      "path": "results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/calibration-v1/calibration-physical-closure-v1.json",
+      "sha256": "eb0cb7e20592aa247a9fc41825caac1624e46f08f22a198be145d3aa054fa96c"
+    },
+    "calibration_result": {
+      "bytes": 5715500,
+      "path": "results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/calibration-v1/retrieved-calibration-v1/run-v1/result.json",
+      "sha256": "a0b0a81325e14aaa76288fa7966cce82115de761fd1d96020b5130b7d339ca0e"
+    },
+    "initialization_acceptance": {
+      "bytes": 1061,
+      "path": "results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/initialization-trace-retry-v1/initialization-independent-acceptance-v1.json",
+      "sha256": "28ac61512986c0b224b174c31a1c5e472a86fecffbadbc5588b4b5efef240012"
+    },
+    "initialization_physical_closure": {
+      "bytes": 13267,
+      "path": "results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/initialization-trace-retry-v1/initialization-physical-closure-v1.json",
+      "sha256": "1722d61b160edbfadaa3054d76191289184b30dcc5a53abc18c5995771203d41"
+    },
+    "initialization_result": {
+      "bytes": 4363,
+      "path": "results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/initialization-trace-retry-v1/retrieved-initialization-v1/run-v1/result.json",
+      "sha256": "f9c7a72fbcb7c7fa7261f6ff67e65776254e1d05c11b68b352808e477ac564b9"
+    },
+    "kv_hybrid_completion_audit": {
+      "bytes": 35696,
+      "path": "results/four-model-communication-20260926/kv-hybrid-probe-v1/completion-audit-v1/result-v1.json",
+      "sha256": "cc249ee35cf97187a7e09cc453984c442bf51db658f4c87aacdba9f481499bcb"
+    },
+    "kv_hybrid_review": {
+      "bytes": 3847,
+      "path": "results/four-model-communication-20260926/kv-hybrid-probe-v1/independent-measurement-review-v1.json",
+      "sha256": "bb31840db77295b9a91b88f0159897c2631c3400c73d8d0e6d4489f55bcf56b0"
+    },
+    "objective_gradient_audit_acceptance": {
+      "bytes": 8861,
+      "path": "results/four-model-communication-20260926/natural-objective-gradient-audit-v1/completion-independent-acceptance-v1.json",
+      "sha256": "518be893ff696f32448dd898dc18db81de442a6855354ef5dc821daf75f7a31e"
+    },
+    "objective_gradient_audit_comparison": {
+      "bytes": 6440,
+      "path": "results/four-model-communication-20260926/natural-objective-gradient-audit-v1/comparison-v2.json",
+      "sha256": "8774739b924c09d9529f8d80931b0a3e26031f7af75371080cc731e55f402477"
+    },
+    "primary_comparison": {
+      "bytes": 6054,
+      "path": "results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/evaluation-v1/comparison-v1.json",
+      "sha256": "f57c4605565f3935b10298a7aec06ad0302d79ec50bb23153ddf012f0a220735"
+    },
+    "primary_evaluation_acceptance": {
+      "bytes": 1038,
+      "path": "results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/evaluation-v1/evaluation-independent-acceptance-v1.json",
+      "sha256": "5223a1727ad1b2256ff8aa33e9ad196a313ae12d3e31f6175da2d4d6e7d9e890"
+    },
+    "primary_evaluation_physical_closure": {
+      "bytes": 68016,
+      "path": "results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/evaluation-v1/evaluation-physical-closure-v1.json",
+      "sha256": "a7098c883297427804484fd7ffd316c1a2529e30317b0af44448bdf122997791"
+    },
+    "primary_evaluation_result": {
+      "bytes": 13944,
+      "path": "results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/evaluation-v1/retrieved-evaluation-v1/run-v1/result.json",
+      "sha256": "a3e5e8ecc4316e9bb56814e074b7895ef945a0952b2b5407f6bb62537818ce64"
+    },
+    "primary_training_acceptance": {
+      "bytes": 1064,
+      "path": "results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/training-resource-contract-v1/training-independent-acceptance-v1.json",
+      "sha256": "dcca60449567d81f735739e76d73571db65375d5e8cae8d092a04d34f2ee85cd"
+    },
+    "primary_training_physical_closure": {
+      "bytes": 541210,
+      "path": "results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/training-resource-contract-v1/training-physical-closure-v1.json",
+      "sha256": "5c8c5e9abbb334ce6d6327eac0e5794b9b053e5d69d3ccbc4fe6c78db007665d"
+    },
+    "primary_training_result": {
+      "bytes": 4369,
+      "path": "results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/training-resource-contract-v1/retrieved-training-resource-contract-v1/run-v1/result.json",
+      "sha256": "aece41a1046ffadff0fc74d6115590b22162bb32f4d7d278f85d57014bb7f17b"
+    },
+    "qwen_phi_fit_acceptance": {
+      "bytes": 10187,
+      "path": "results/four-model-communication-20260926/natural-training-fit-diagnostic-v1/completion-independent-acceptance-v1.json",
+      "sha256": "6b5d01bfb77b32402de6e9c6a1aa7eb35f319739409087489cc7b3dcd1e9093d"
+    },
+    "qwen_phi_fit_comparison": {
+      "bytes": 20149,
+      "path": "results/four-model-communication-20260926/natural-training-fit-diagnostic-v1/comparison-v1.json",
+      "sha256": "51566c0885f950d22ff0a86150abbc8422d37e4af2bb9803e463e055d37c70bf"
+    },
+    "qwen_train_fit_acceptance": {
+      "bytes": 1015,
+      "path": "results/four-model-communication-20260926/qwen-granite-1536-train-fit-v1/train-fit-independent-acceptance-v1.json",
+      "sha256": "a782f19130d7ecd3163068594d3de4a02eaf977ff8c035000a56621e9c911922"
+    },
+    "qwen_train_fit_comparison": {
+      "bytes": 22256,
+      "path": "results/four-model-communication-20260926/qwen-granite-1536-train-fit-v1/comparison-v1.json",
+      "sha256": "6fbdf892adbe2fbf38febcc092f2af2f2c5b1a1a7722244655e653dd22d54296"
+    }
+  },
+  "dimensions": {
+    "rank": 256,
+    "residual_rank": 64,
+    "source_layers": 32,
+    "source_width": 8192,
+    "target_layers": 40,
+    "target_width": 2048
+  },
+  "evaluation": {
+    "absolute_targets_unchanged": {
+      "maximum_mean_mapped_native_kl": 0.02,
+      "maximum_mean_mapped_nll_delta": 0.02
+    },
+    "aggregate_cannot_override_bucket_or_physical_failure": true,
+    "arms": [
+      "native_cached",
+      "mapped_correct_source",
+      "physical_source_zero",
+      "within_bucket_wrong_source",
+      "seeded_untrained"
+    ],
+    "candidate_rows": 128,
+    "candidates": [
+      "accepted_primary_monotone_pure_kl_step_02048",
+      "primary_monotone_kl_plus_cache_mse_0p02_step_02048"
+    ],
+    "parity": {
+      "argmax_matches_per_case": 64,
+      "maximum_abs_nll_delta": 0.0001,
+      "maximum_kl": 1e-05
+    },
+    "per_bucket_gates": {
+      "candidate_maximum_mean_mapped_nll_delta": 0.1,
+      "cases": 32,
+      "large_nll_degradation_threshold": 0.1,
+      "maximum_candidate_to_reference_mean_kl_ratio": 1.05,
+      "maximum_large_nll_degradations": 3,
+      "mean_nll_gain_definition": "reference_mean_mapped_nll_delta - treatment_mean_mapped_nll_delta",
+      "minimum_cases_beating_all_controls": 31,
+      "minimum_mean_nll_gain_fraction_of_abs_reference": 0.2,
+      "minimum_paired_nll_improvements": 24,
+      "paired_nll_wins_are_strict_and_not_replaced_by_aggregate": true,
+      "required_native_parity_passes": 32,
+      "zero_reference_convention": "if reference mean equals zero, treatment mean must be strictly below zero"
+    },
+    "shared_native_references": 64
+  },
+  "fixed_training": {
+    "accepted_pure_kl_endpoint": {
+      "bytes": 785536249,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/training-resource-contract-v1/attempt-v1/run-v1/training/adapter-endpoint-primary-monotone-02048.pt",
+      "sha256": "e9c6a1282732f41027320e00c8083e8f0cb556282c704a2defa1216b78a72967"
+    },
+    "cases": 2048,
+    "epochs": 1,
+    "initialized_checkpoint": {
+      "bytes": 785536313,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/initialization-trace-retry-v1/attempt-v1/run-v1/initialization/adapter-initialized-primary-monotone.pt",
+      "sha256": "2d80cb4e4bfb50aea27b79066483ba5bd472d6fd7e6f35430656c833a5a4062c"
+    },
+    "mapping": "primary_monotone",
+    "mapping_sha256": "66601e8fdf7a5d3b13538c491d2ae7dc8caded580397bbc77090ad52a42c00f5",
+    "optimizer": {
+      "betas": [
+        0.9,
+        0.999
+      ],
+      "clip_norm": 1.0,
+      "eps": 1e-06,
+      "foreach": false,
+      "fresh_state": true,
+      "lr": 1e-05,
+      "name": "AdamW",
+      "weight_decay": 0.01
+    },
+    "runtime": {
+      "cublas_workspace_config": ":4096:8",
+      "deterministic_algorithms": true,
+      "tf32": false
+    },
+    "save_only_final_endpoint": true,
+    "schedule_sha256": "ce32552aab226eefc733deb8a7cb81f38b7d2f559c9760b54fbe4d7930292b65",
+    "scored_tokens": 64,
+    "seed": 2026100222,
+    "updates": 2048
+  },
+  "flags": {
+    "promotion_allowed": false,
+    "qualification_allowed": false,
+    "quality_certified": false,
+    "route_qualified": false,
+    "winner_selected": false
+  },
+  "fresh_dev": {
+    "article_and_case_unique": true,
+    "article_disjoint_from_all_recorded_exposures": true,
+    "bucket_counts": {
+      "approximately-256": 32,
+      "approximately-512": 32
+    },
+    "cases": 64,
+    "cases_per_bucket_quartile": 8,
+    "dev_first": true,
+    "required_exposure_union": "all four-model TRAIN, DEV, calibration, fit, diagnostic, capture, training, and evaluation article identities through preparer freeze time",
+    "selected_before_training": true,
+    "selection_outcome_blind": true,
+    "selection_status": "NOT_SELECTED",
+    "values_loaded_before_training_acceptance": false
+  },
+  "historical_tensor_policy": {
+    "content_hashes_computed": 0,
+    "copies": 0,
+    "independent_physical_hashes_per_new_file": 1,
+    "other_new_file_rehashes": 0,
+    "producer_new_file_content_binding_at_finalization": true,
+    "transport_allowed": false,
+    "validation": "lstat_and_accepted_metadata_crosslink_only"
+  },
+  "implementation": {
+    "allowed_if_immutable_contract_blocks_reuse": "narrow_study_specific_driver_or_collector_adaptation",
+    "new_framework_or_dependency_allowed": false,
+    "only_mathematical_change": "objective",
+    "preferred": "exact_hash_bound_reuse"
+  },
+  "intervention": {
+    "accepted_reference_objective": {
+      "ce_weight": 0.0,
+      "kl_weight": 1.0,
+      "label": "pure_kl",
+      "normalized_prefix_cache_mse_weight": 0.0,
+      "weight_sweep": false
+    },
+    "accepted_reference_retrained": false,
+    "candidate": "primary_monotone_kl_plus_cache_mse_0p02",
+    "causal_mediation_claim_allowed": false,
+    "checkpoint_selection": false,
+    "comparison_type": "fixed_historical_reference_intervention_comparison_with_run_era_confounding",
+    "early_stopping": false,
+    "fallback_or_sweep": false,
+    "historical_reference": "accepted_primary_monotone_pure_kl_step_02048",
+    "intermediate_evaluation": false,
+    "objective": {
+      "ce_weight": 0.0,
+      "kl_weight": 1.0,
+      "label": "kl_cache",
+      "normalized_prefix_cache_mse_weight": 0.02,
+      "weight_sweep": false
+    },
+    "only_intended_difference": "normalized_prefix_cache_mse_weight_0p00_to_0p02"
+  },
+  "models": {
+    "source": {
+      "execution_dtype": "float32",
+      "identity": "allenai/OLMo-2-1124-7B-Instruct@470b1fba1ae01581f270116362ee4aa1b97f4c84",
+      "load_dtype": "float16"
+    },
+    "target": {
+      "artifact_manifest_sha256": "696ec44a0e05f3f599c9157a9daa70e5d08fa2a5723a5bf69e08020f9b121e0a",
+      "attention": "eager",
+      "execution_dtype": "float32",
+      "identity": "ibm-granite/granite-3.3-8b-instruct@51dd4bc2ade4059a6bd87649d68aa11e4fb2529b",
+      "load_dtype": "bfloat16"
+    }
+  },
+  "resource_contract": {
+    "allocator_limit_bytes": 47244640256,
+    "collector_timeout_seconds": 600,
+    "disk_reserve_bytes": 32212254720,
+    "evaluation_inner_timeout_seconds": 1680,
+    "evaluation_outer_timeout_seconds": 1800,
+    "gpu_uuid": "GPU-884d201e-f9b6-7c1f-7dce-0fed92e25b2e",
+    "lock": {
+      "device": 64769,
+      "inode": 30718008,
+      "path": "/home/ubuntu/model-mesh-20260926/.counterfactual-cuda-fp32.lock"
+    },
+    "minimum_free_gpu_bytes": 53687091200,
+    "minimum_host_available_bytes": 68719476736,
+    "process_gpu_ceiling_bytes": 46170898432,
+    "process_rss_ceiling_bytes": 68719476736,
+    "protected_pid": 68068,
+    "training_inner_timeout_seconds": 5280,
+    "training_outer_timeout_seconds": 5400
+  },
+  "schema": "olmo-granite-cache-supervision-prospective-inputs/v1",
+  "status": "PROSPECTIVE_ONLY_EXECUTION_BLOCKED",
+  "study": "olmo_to_granite_cache_supervision"
+}

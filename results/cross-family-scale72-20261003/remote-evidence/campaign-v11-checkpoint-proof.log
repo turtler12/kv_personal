@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/home/ubuntu/cross-family-scale72-20261003/src-v10/verify_residual_two_pass_v1.py", line 267, in <module>
+    main()
+  File "/home/ubuntu/cross-family-scale72-20261003/src-v10/verify_residual_two_pass_v1.py", line 216, in main
+    assert_all_state_equal(payload["state_dict"], parent_512["state_dict"])
+  File "/home/ubuntu/cross-family-scale72-20261003/src-v10/verify_residual_two_pass_v1.py", line 86, in assert_all_state_equal
+    assert torch.equal(left[name], right[name]), f"mapper state differs: {name}"
+AssertionError: mapper state differs: down

@@ -1,0 +1,36 @@
+{
+  "checkpoint_payloads_transferred": false,
+  "diagnostic_launched": false,
+  "final_artifacts_transferred": false,
+  "finished": 1791255507.255718,
+  "frozen_datasets_transferred": false,
+  "independent_audit_sha256": "47626d45e6eabca058f2c4ceeb00d4b234bd7cb6bb462483ed1bee6b0bd4c9da",
+  "input_sha256": {
+    "completed-hardest-record-color-cpu-audit-run-v1/DONE.json": "84b17a5f6019d81e84f9c7ac21a022deb283611690e7fc761f782b48fc316b92",
+    "hardest-record-color-evaluation-v1-development-supervisor.json": "a76feae4fa02f86b916fd95b3932f8d5a1111db7bb440d3fb7f470db836ca9e9",
+    "hardest-record-color-evaluation-v1/development/DONE.json": "5f7127b7d0d53baf55bc2d3a77f0e307f2300d18d874018d395e7b0b5b6849fe",
+    "hardest-record-color-evaluation-v1/development/REJECTED.json": "faae3f9b47424d74ec71434e3ca9881ee1f8fdc7e1fea411047cca215c7ecc53",
+    "hardest-record-color-evaluation-v1/development/paired-cases.json": "1f3d307234328bbae1c896b86d05c44cd1a1a0bc590e2d1a74e61a9c794c80e1",
+    "hardest-record-color-evaluation-v1/development/paired-rows.jsonl": "e7da08088a69c4f67f2fff9182f250603c0d0f2cfe3b20999ce4a2a2e64f4bda",
+    "hardest-record-color-evaluation-v1/development/selection.json": "7be7c3120407fbdb03b58611eba662d0f37dcee5842649ad942bb20626d64de6",
+    "hardest-record-color-v1/config.json": "b9e3a6afe77b6700e1ba3627502c22f1368e0c53cf67ee748c14f2205efae2e3",
+    "hardest-record-color-v1/train/DONE.json": "aa1aac1c521f9eb0143d35d2b21115c95ce3c202b9dcd8faaa729408297b0c3c"
+  },
+  "lock_inode": 26062851,
+  "phase": "deploy",
+  "policy_sha256": "8a480c0423e3a7f244f47a9cbb08f36fa9a15f5c7ca6285801198d772c1a62d0",
+  "private_tensors_transferred": false,
+  "private_training_arrays_transferred": false,
+  "reservation_sha256": "596abf837c218241598995180f2bc180d5adbd721fe73934d03fbcf41d42739c",
+  "source_files_sha256": {
+    "dev-next-iteration-analysis-v14.md": "d37b92f8bff988fa1451528881d5a8e766dc76d802c6a7e70084df36def5f255",
+    "diagnostic_early_layer_paired_v1.py": "ded11f2cbb4bf9cd1e184c4f29addc1f54aee1992afcc579c62e5d99c038b588",
+    "independent-development-validation.json": "47626d45e6eabca058f2c4ceeb00d4b234bd7cb6bb462483ed1bee6b0bd4c9da",
+    "policy.json": "8a480c0423e3a7f244f47a9cbb08f36fa9a15f5c7ca6285801198d772c1a62d0",
+    "supervise_early_layer_paired_v1.py": "0a81d0f7eb9c54026ebc1d1314ad7babefb4cca1653f51a1b0165cd0a5fff314"
+  },
+  "source_manifest_sha256": "4544867dbd4a48e381c89ceb6c9ed2521f90e373daa6b7a81ea61b828e957b42",
+  "source_version": "early-layer-paired-src-v1",
+  "started": 1791255507.2538242,
+  "status": "deployed"
+}

@@ -1,0 +1,55 @@
+{
+  "after": {
+    "kl_cache_primary_monotone_checkpoint": {
+      "bytes": 785536249,
+      "device": 64769,
+      "inode": 168513591,
+      "mtime_ns": 1791036364821942197,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-cache-supervision-v1/training-v1/attempt-v1/run-v1/training/adapter-endpoint-primary-monotone-kl-cache-02048.pt"
+    },
+    "pure_kl_primary_monotone_checkpoint": {
+      "bytes": 785536249,
+      "device": 64769,
+      "inode": 168513277,
+      "mtime_ns": 1791027700054537582,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/training-resource-contract-v1/attempt-v1/run-v1/training/adapter-endpoint-primary-monotone-02048.pt"
+    },
+    "seeded_untrained_checkpoint": {
+      "bytes": 785536313,
+      "device": 64769,
+      "inode": 168513224,
+      "mtime_ns": 1791023901239377859,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/initialization-trace-retry-v1/attempt-v1/run-v1/initialization/adapter-seeded-untrained.pt"
+    }
+  },
+  "before": {
+    "kl_cache_primary_monotone_checkpoint": {
+      "bytes": 785536249,
+      "device": 64769,
+      "inode": 168513591,
+      "mtime_ns": 1791036364821942197,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-cache-supervision-v1/training-v1/attempt-v1/run-v1/training/adapter-endpoint-primary-monotone-kl-cache-02048.pt"
+    },
+    "pure_kl_primary_monotone_checkpoint": {
+      "bytes": 785536249,
+      "device": 64769,
+      "inode": 168513277,
+      "mtime_ns": 1791027700054537582,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/training-resource-contract-v1/attempt-v1/run-v1/training/adapter-endpoint-primary-monotone-02048.pt"
+    },
+    "seeded_untrained_checkpoint": {
+      "bytes": 785536313,
+      "device": 64769,
+      "inode": 168513224,
+      "mtime_ns": 1791023901239377859,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/initialization-trace-retry-v1/attempt-v1/run-v1/initialization/adapter-seeded-untrained.pt"
+    }
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "olmo-granite-cache-supervision-evaluation-checkpoint-identities/v1",
+  "unchanged": true,
+  "winner_selected": false
+}

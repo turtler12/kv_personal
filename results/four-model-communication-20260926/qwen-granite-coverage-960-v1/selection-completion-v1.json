@@ -1,0 +1,19 @@
+{
+  "audit_acceptance": {
+    "bytes": 3384,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-960-v1/data-audit-independent-acceptance-v1.json",
+    "sha256": "1bd8a75ec6a26528eb95eae16346ae92a09ecfa60d1a402c0470aba0adf8964d"
+  },
+  "historical_article_exclusions": 15892,
+  "quality_certified": false,
+  "quartile_clarification": {
+    "bytes": 4698,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-960-v1/quartile-clarification-v1.json",
+    "sha256": "e389c860a70d5b3be1cf3181b12e9d3446b5299c4cd409a565cfd05a31ed3509"
+  },
+  "returncode": 0,
+  "schema": "qwen-granite-coverage-960-selection-completion/v1",
+  "selection_reperformed": false,
+  "training": 960,
+  "validation": 64
+}

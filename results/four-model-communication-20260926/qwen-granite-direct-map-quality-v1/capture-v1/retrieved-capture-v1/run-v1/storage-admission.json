@@ -1,0 +1,12 @@
+{
+  "free_bytes": 2339451801600,
+  "new_bytes_maximum": 8609900135,
+  "passed": true,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reserve_bytes": 32212254720,
+  "route_qualified": false,
+  "schema": "qwen-granite-direct-map-quality-source-capture-storage-admission/v1",
+  "winner_selected": false
+}

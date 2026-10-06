@@ -1,0 +1,15 @@
+{
+  "command": [
+    "/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python",
+    "-u",
+    "/home/ubuntu/cross-family-scale72-20261003/reproducibility-diagnostic-src-v1/supervise_repro_diagnostic_v1.py"
+  ],
+  "cpu_only": true,
+  "gpu_processes_before_launch": "",
+  "output_dir": "/home/ubuntu/cross-family-scale72-20261003/reproducibility-diagnostic-v1",
+  "pid": 2415254,
+  "runner_sha256": "e298594cf90a9742b177180ece66bbfbed86438a2006a8e1ce158c771b962c0e",
+  "script_sha256": "2a76b8db3e2c42e6b6486a5ed4f44c49d6296bf3696a0ad2b219c65c37bf5363",
+  "source_dir": "/home/ubuntu/cross-family-scale72-20261003/reproducibility-diagnostic-src-v1",
+  "time": 1791103241.0471897
+}

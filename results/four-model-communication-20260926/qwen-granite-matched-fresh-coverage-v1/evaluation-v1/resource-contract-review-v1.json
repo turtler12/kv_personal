@@ -1,0 +1,44 @@
+{
+  "approved": true,
+  "change": "Only expected case-dev-LABEL-N corrected to actual producer case-LABEL-N; canonical metadata tree and closure schema retained. First attempt failed before any new native tensor hash.",
+  "files": {
+    "collect_evaluation.py": {
+      "bytes": 58633,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/evaluation-v1/collect_evaluation.py",
+      "sha256": "ce2d8f4852dca61063a762971fc2a65a77d4710e87fa55d02c77e813e5e4d134"
+    },
+    "collect_evaluation_resource_contract_v1.py": {
+      "bytes": 61644,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/evaluation-v1/collect_evaluation_resource_contract_v1.py",
+      "sha256": "fc08a2ef1e018b3459a6d20587fca4f8006cf5275bce9abe490ccdf5833eb450"
+    },
+    "evaluation-collector-error-v1.json": {
+      "bytes": 758,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/evaluation-v1/evaluation-collector-error-v1.json",
+      "sha256": "dd0470d42bc1f9714c95ee1e6fbddf84d4277e37121d0d5d310ee234cd9b9a21"
+    },
+    "resource-stage-diagnostic-v1.json": {
+      "bytes": 105268,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/evaluation-v1/resource-stage-diagnostic-v1.json",
+      "sha256": "3258dd817b8e0646c31e4975152ec0b7abec36f170af5eb8ddd48dd5cba902a2"
+    },
+    "test_collect_evaluation_resource_contract_v1.py": {
+      "bytes": 30382,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/evaluation-v1/test_collect_evaluation_resource_contract_v1.py",
+      "sha256": "6621bb57a6796e7ed40b69394f065ea8eb74a04ba17f833c52c10935c78ba45a"
+    }
+  },
+  "promotion_allowed": false,
+  "pyright_errors": 0,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "remote_check_sha256": "4a60ef4fbd3a38581882ffcf003f4aa97cbf330f2b8ae06e7ad65bb34996955e",
+  "reviewer": "local_probe_review",
+  "route_qualified": false,
+  "ruff": "PASS",
+  "schema": "qwen-granite-matched-fresh-evaluation-resource-contract-review/v1",
+  "tests_passed": 49,
+  "unix": 1791095113.925948,
+  "verdict": "APPROVE_STAGE_LABEL_ONLY_COLLECTION_REPAIR",
+  "winner_selected": false
+}

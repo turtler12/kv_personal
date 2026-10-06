@@ -1,0 +1,13 @@
+{
+  "campaign": "campaign-v10",
+  "command": [
+    "/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python",
+    "-u",
+    "/home/ubuntu/cross-family-scale72-20261003/audits-v10/run_completed_v10_audits.py"
+  ],
+  "cpu_only": true,
+  "pid": 2402732,
+  "private_payloads_transferred": false,
+  "supervisor_status_at_launch": "development_rejected",
+  "time": 1791094961.5525792
+}

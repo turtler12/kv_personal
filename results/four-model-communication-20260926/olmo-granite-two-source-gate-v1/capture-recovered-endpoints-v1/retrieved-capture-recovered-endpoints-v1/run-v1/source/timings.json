@@ -1,0 +1,13 @@
+{
+  "capture_seconds": 12.155502195470035,
+  "model_load_seconds": 35.84451782517135,
+  "parameter_manifest_after_seconds": 28.403767113108188,
+  "parameter_manifest_before_seconds": 27.986107133794576,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "olmo-granite-two-source-gate-source-capture-timings/v1",
+  "total_seconds": 165.6807268341072,
+  "winner_selected": false
+}

@@ -1,0 +1,12 @@
+2026-10-05 09:17:52.519455: E external/local_xla/xla/stream_executor/cuda/cuda_fft.cc:467] Unable to register cuFFT factory: Attempting to register factory for plugin cuFFT when one has already been registered
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+E0000 00:00:1791191872.528496  540898 cuda_dnn.cc:8579] Unable to register cuDNN factory: Attempting to register factory for plugin cuDNN when one has already been registered
+E0000 00:00:1791191872.532700  540898 cuda_blas.cc:1407] Unable to register cuBLAS factory: Attempting to register factory for plugin cuBLAS when one has already been registered
+W0000 00:00:1791191872.538650  540898 computation_placer.cc:177] computation placer already registered. Please check linkage and avoid linking the same target more than once.
+W0000 00:00:1791191872.538685  540898 computation_placer.cc:177] computation placer already registered. Please check linkage and avoid linking the same target more than once.
+W0000 00:00:1791191872.538706  540898 computation_placer.cc:177] computation placer already registered. Please check linkage and avoid linking the same target more than once.
+W0000 00:00:1791191872.538709  540898 computation_placer.cc:177] computation placer already registered. Please check linkage and avoid linking the same target more than once.
+Loading checkpoint shards:   0%|          | 0/4 [00:00<?, ?it/s]Loading checkpoint shards:  25%|██▌       | 1/4 [00:00<00:00,  8.55it/s]Loading checkpoint shards:  50%|█████     | 2/4 [00:00<00:00,  8.46it/s]Loading checkpoint shards:  75%|███████▌  | 3/4 [00:00<00:00,  8.45it/s]Loading checkpoint shards: 100%|██████████| 4/4 [00:00<00:00, 10.29it/s]
+Loading checkpoint shards:   0%|          | 0/4 [00:00<?, ?it/s]Loading checkpoint shards:  50%|█████     | 2/4 [00:00<00:00,  9.99it/s]Loading checkpoint shards:  75%|███████▌  | 3/4 [00:00<00:00,  9.30it/s]Loading checkpoint shards: 100%|██████████| 4/4 [00:00<00:00, 11.37it/s]
+Loading checkpoint shards:   0%|          | 0/4 [00:00<?, ?it/s]Loading checkpoint shards:  50%|█████     | 2/4 [00:00<00:00, 10.01it/s]Loading checkpoint shards: 100%|██████████| 4/4 [00:00<00:00, 11.65it/s]Loading checkpoint shards: 100%|██████████| 4/4 [00:00<00:00, 11.36it/s]
+Loading checkpoint shards:   0%|          | 0/4 [00:00<?, ?it/s]Loading checkpoint shards:  50%|█████     | 2/4 [00:00<00:00, 10.84it/s]Loading checkpoint shards: 100%|██████████| 4/4 [00:00<00:00, 12.42it/s]Loading checkpoint shards: 100%|██████████| 4/4 [00:00<00:00, 12.15it/s]

@@ -1,0 +1,35 @@
+{
+  "files": [
+    {
+      "bytes": 785536249,
+      "device": 64769,
+      "inode": 168513277,
+      "mtime_ns": 1791027700054537582,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/training-resource-contract-v1/attempt-v1/run-v1/training/adapter-endpoint-primary-monotone-02048.pt"
+    },
+    {
+      "bytes": 785536249,
+      "device": 64769,
+      "inode": 168513591,
+      "mtime_ns": 1791036364821942197,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-cache-supervision-v1/training-v1/attempt-v1/run-v1/training/adapter-endpoint-primary-monotone-kl-cache-02048.pt"
+    },
+    {
+      "bytes": 785536313,
+      "device": 64769,
+      "inode": 168513224,
+      "mtime_ns": 1791023901239377859,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/initialization-trace-retry-v1/attempt-v1/run-v1/initialization/adapter-seeded-untrained.pt"
+    }
+  ],
+  "historical_files_hashed": 0,
+  "initialization_physical_closure_sha256": "1722d61b160edbfadaa3054d76191289184b30dcc5a53abc18c5995771203d41",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reference_training_physical_closure_sha256": "5c8c5e9abbb334ce6d6327eac0e5794b9b053e5d69d3ccbc4fe6c78db007665d",
+  "route_qualified": false,
+  "schema": "olmo-granite-cache-supervision-evaluation-checkpoint-stat-anchors/v1",
+  "training_physical_closure_sha256": "bdc3f1231be532bed3eace7f69968b324c83b2357a1e2984328bc69d3b6158eb",
+  "winner_selected": false
+}

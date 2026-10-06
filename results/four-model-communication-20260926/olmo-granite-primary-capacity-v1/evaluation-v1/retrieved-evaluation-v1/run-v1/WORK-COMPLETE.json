@@ -1,0 +1,18 @@
+{
+  "completed_unix": 1791227692.0699184,
+  "config_sha256": "7d9c15d0cc2adc34001e73eee1c0b124564c6dc852769e30578e217e23dd779d",
+  "flags": {
+    "promotion_allowed": false,
+    "qualification_allowed": false,
+    "quality_certified": false,
+    "route_qualified": false,
+    "winner_selected": false
+  },
+  "pid": 582177,
+  "result": {
+    "bytes": 13010,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-primary-capacity-v1/evaluation-v1/attempt-v1/run-v1/result.json",
+    "sha256": "bf00c39056c35d565e70f31cdb5befbec121b6b00c2c23a0d7cbba6c89217367"
+  },
+  "schema": "olmo-granite-primary-capacity-evaluation-work-complete/v1"
+}

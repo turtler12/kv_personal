@@ -1,0 +1,54 @@
+{
+  "actual_gpu_training_performed": false,
+  "actual_training_payload_constructed": false,
+  "capture_still_running": true,
+  "code": {
+    "build_training_bundle.py": {
+      "bytes": 21624,
+      "path": "results/four-model-communication-20260926/olmo-granite-coverage-extension-v1/build_training_bundle.py",
+      "sha256": "7176775024231c177725d37edd2380f1c307f804e0cbdf951a1a46834d2ec9c9"
+    },
+    "collect_training.py": {
+      "bytes": 53415,
+      "path": "results/four-model-communication-20260926/olmo-granite-coverage-extension-v1/collect_training.py",
+      "sha256": "fe74a2dd4b82ceebc0d933ef0b23b06d7cb360ac3e3b9b74c114137c34f3a88e"
+    },
+    "compare_extension.py": {
+      "bytes": 3151,
+      "path": "results/four-model-communication-20260926/olmo-granite-coverage-extension-v1/compare_extension.py",
+      "sha256": "8cbfcc0dd06ffccc9584bd123c877efcf807a95e911b46240cb8b3f6340f9e19"
+    },
+    "launch_training.py": {
+      "bytes": 12923,
+      "path": "results/four-model-communication-20260926/olmo-granite-coverage-extension-v1/launch_training.py",
+      "sha256": "56153edd10ca6f0e885f1920e84d638a16c878c83ac5a36d9b6de91a3e295c53"
+    },
+    "operate_training.py": {
+      "bytes": 6383,
+      "path": "results/four-model-communication-20260926/olmo-granite-coverage-extension-v1/operate_training.py",
+      "sha256": "8528f56e8d5a2377267e3148fb68efbc78be91173a4d0cb8784f3cb7b9b9455f"
+    },
+    "prepare_training_sources.py": {
+      "bytes": 10112,
+      "path": "results/four-model-communication-20260926/olmo-granite-coverage-extension-v1/prepare_training_sources.py",
+      "sha256": "ddf95f01ad54d4ce6ab00f5e544c010440e2e8d18a7edd07614ec77d5356cf93"
+    },
+    "train_phase.py": {
+      "bytes": 44627,
+      "path": "results/four-model-communication-20260926/olmo-granite-coverage-extension-v1/train_phase.py",
+      "sha256": "e7de109663a1cc08b6e9eaa0ba055358e40d61889a1fc67f197371be163de17e"
+    }
+  },
+  "historical_tensor_file_rehashed": false,
+  "independent_code_review": {
+    "bytes": 2069,
+    "path": "results/four-model-communication-20260926/olmo-granite-coverage-extension-v1/training-v1/training-code-review-v1.json",
+    "sha256": "5d2a137f2b5f4ed05ed4da00f374fbb3d254fc1683c322f5108c9073bc6f945b"
+  },
+  "pyright_errors": 0,
+  "quality_certified": false,
+  "ruff": "PASS",
+  "schema": "olmo-granite-coverage-extension-training-local-verification/v1",
+  "tests_passed": 38,
+  "verified_at": "2026-10-03T05:22:18.718717+00:00"
+}

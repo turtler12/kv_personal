@@ -1,0 +1,488 @@
+{
+  "collector_sha256": "f0d2e8ea83d92e2215da444b59810d0319833e444e30f26777511e6891bf9851",
+  "config": {
+    "bytes": 6293,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/capture-v1/code-v1/protocol-gh200-v1.json",
+    "sha256": "465f0471fe1ff91b04507dc44ceb2adf9bd55f42bdadc381b9064b77835ea1ac"
+  },
+  "contains_tensors": false,
+  "exit": {
+    "bytes": 539,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/capture-v1/retrieved-capture-v1/exit.json",
+    "sha256": "18fc615a476eae4dfbd20723c09296ad1a9898accc0fae52d2ebd18f56e407f4"
+  },
+  "external_owner_baseline": [],
+  "feasibility_evidence_bound": true,
+  "files": {
+    "dispatch.json": {
+      "bytes": 479,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/capture-v1/retrieved-capture-v1/dispatch.json",
+      "sha256": "0d0b9b148919aea92f51f011de3889c65b7b377f7f9acee19ecd7587dc959fae"
+    },
+    "exit.json": {
+      "bytes": 539,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/capture-v1/retrieved-capture-v1/exit.json",
+      "sha256": "18fc615a476eae4dfbd20723c09296ad1a9898accc0fae52d2ebd18f56e407f4"
+    },
+    "launch.json": {
+      "bytes": 387,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/capture-v1/retrieved-capture-v1/launch.json",
+      "sha256": "b99fa4a496f6b12f66a763c7cd56c269b7479366f8386d9fe9e6c84c57607edb"
+    },
+    "monitor-launch.json": {
+      "bytes": 920,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/capture-v1/retrieved-capture-v1/monitor-launch.json",
+      "sha256": "ac514f09a2330289f88bd82c4573ac6ab1e2bb0eadd79bda1e11daabf3f68f41"
+    },
+    "monitor.log": {
+      "bytes": 503,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/capture-v1/retrieved-capture-v1/monitor.log",
+      "sha256": "ea7e22e00f0d38c4c833fa627fb106189542c63c0e4248d68460773cd2a2c1fe"
+    },
+    "run-v1/RUN.json": {
+      "bytes": 363,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/capture-v1/retrieved-capture-v1/run-v1/RUN.json",
+      "sha256": "0affd8c1799fa89925c54e06c5611dfb83fd00e517e4a8d0e86e9b1ee43d0e76"
+    },
+    "run-v1/WORK-COMPLETE.json": {
+      "bytes": 617,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/capture-v1/retrieved-capture-v1/run-v1/WORK-COMPLETE.json",
+      "sha256": "d769675564137e55db5ad0f4e60d8052cf471381f090b53dfce68dd70b16dfbd"
+    },
+    "run-v1/admission.json": {
+      "bytes": 411,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/capture-v1/retrieved-capture-v1/run-v1/admission.json",
+      "sha256": "1045833b0192f423a8b724c0c04d8a34d98483456279c6bd0ba2da4eaa744922"
+    },
+    "run-v1/parameter-after.json": {
+      "bytes": 123101,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/capture-v1/retrieved-capture-v1/run-v1/parameter-after.json",
+      "sha256": "dee26c517a980cb54e3a34f12aaeb8ead2bbbb6ac53d096a1288ba91b032ffad"
+    },
+    "run-v1/parameter-before.json": {
+      "bytes": 123101,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/capture-v1/retrieved-capture-v1/run-v1/parameter-before.json",
+      "sha256": "dee26c517a980cb54e3a34f12aaeb8ead2bbbb6ac53d096a1288ba91b032ffad"
+    },
+    "run-v1/resources.jsonl": {
+      "bytes": 34222,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/capture-v1/retrieved-capture-v1/run-v1/resources.jsonl",
+      "sha256": "f49e11d33a57b04511a850c4a2e4e5f21d44e4cc8e5d022b6ea82f88e7e10cd2"
+    },
+    "run-v1/result.json": {
+      "bytes": 5978,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/capture-v1/retrieved-capture-v1/run-v1/result.json",
+      "sha256": "a9635868a8b7808f22f92cddb31c1bfd4f9e7c6192a25438c5d084b4b9b1e469"
+    },
+    "run-v1/runtime-controls.json": {
+      "bytes": 555,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/capture-v1/retrieved-capture-v1/run-v1/runtime-controls.json",
+      "sha256": "761318f75c041836bbf50aaff5a98e4e1e8d433f76bf0e939074aa9aee1bb74d"
+    },
+    "run-v1/source-cleanup.json": {
+      "bytes": 73,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/capture-v1/retrieved-capture-v1/run-v1/source-cleanup.json",
+      "sha256": "645830e964e745608c2db7efb061196358d562ccdee4c29b4fc630aa0c607e4b"
+    },
+    "run-v1/source/SOURCE-CAPTURES-FROZEN.json": {
+      "bytes": 1021,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/capture-v1/retrieved-capture-v1/run-v1/source/SOURCE-CAPTURES-FROZEN.json",
+      "sha256": "481b3a0bb559cca753f9114a9301650d3c57276a011d1a24f74305b423cbe1de"
+    },
+    "run-v1/source/combined-manifest.json": {
+      "bytes": 3728322,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/capture-v1/retrieved-capture-v1/run-v1/source/combined-manifest.json",
+      "sha256": "30af50438d76631f41996630f292ef22ea176d247db3dc4223ce71e068fb4f4f"
+    },
+    "run-v1/source/new-captures.jsonl": {
+      "bytes": 1413441,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/capture-v1/retrieved-capture-v1/run-v1/source/new-captures.jsonl",
+      "sha256": "cfc76f070369121fa2299a4a8ee0ba8f87df17598d417e810529df9cc9febef2"
+    },
+    "run-v1/source/timings.json": {
+      "bytes": 462,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/capture-v1/retrieved-capture-v1/run-v1/source/timings.json",
+      "sha256": "460531bcc176777607f7a9d24407142776ef0e2ccfe758c93de76aa5ade8fdf2"
+    },
+    "run-v1/storage-admission.json": {
+      "bytes": 351,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/capture-v1/retrieved-capture-v1/run-v1/storage-admission.json",
+      "sha256": "2fa8a4e00fc90b084bdb23611203bd51c494d44ae54d4cc0a6564a0486904a2e"
+    },
+    "run-v1/tensor-inventory.json": {
+      "bytes": 22239,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/capture-v1/retrieved-capture-v1/run-v1/tensor-inventory.json",
+      "sha256": "03d23584a036fe72921b313438cf84e179905bb66eec083207d7816d984d6d52"
+    },
+    "run.log": {
+      "bytes": 1677,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/capture-v1/retrieved-capture-v1/run.log",
+      "sha256": "44328600f5bd3c7de0f01e9311676f837281e51670e72e8546c7a2e6981c1a12"
+    }
+  },
+  "historical_files_rehashed": 0,
+  "installed": {
+    "PROPOSAL.md": "95ed51b56cd9c33267a1c9fbfefff1e268e9fe35cea6f48739d20192944e5093",
+    "capture_phase.py": "cac0f798620b2c279924cec121a6942739e04ecace53d44168f44df0a5dbaa36",
+    "code-review-v1.json": "5189aa9b179230e0160caf7fa7a811cf02508313df48ee570ec5c0b2eeb46bb1",
+    "collect_capture.py": "773054a2d43783c70b24ac9aad436d9dede9442b834c27a5867cd4afd53147be",
+    "feasibility-config.json": "d076b5458ab3405bc9a359aa62257442dcce85c325df8bf6887a64328a081c28",
+    "feasibility-independent-acceptance-v1.json": "98a4ac657488c7b6a7f52dc4ab56d5d3c2a2fef835a882613d4739ae036261d5",
+    "feasibility-physical-closure-v1.json": "a4a2c7a08fe85509207bc38789a02a25e39db890e9f06e72001f9fc55d48ec9f",
+    "feasibility-result.json": "da83f5b5cafd9183e03eef967b0d3677cbb24951aab5cc33af8b4af550c3ed05",
+    "fresh-dev-cases-v1.json": "07a16b5d45157d8125ea93f1eb735a9badccab204aee8b47f5786bdd39b54907",
+    "fresh-dev-independent-acceptance-v1.json": "7b71117475c7bffb8f6252acdae10365f24b1e2cfe47928a4812b8acf635973d",
+    "launch_capture.py": "0b4584783d0020995652d271b7d19dea240069d90ae0fd1df9c4719c184be0d5",
+    "proposal-independent-review-v1.json": "f7cf1dc264afa8a4ba966effbd11a463d98cc8199e03135238dad4ac8dd629ec",
+    "protocol-gh200-v1.json": "465f0471fe1ff91b04507dc44ceb2adf9bd55f42bdadc381b9064b77835ea1ac"
+  },
+  "new_tensor_bindings": [
+    {
+      "bytes": 72852393,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/capture-v1/attempt-v1/run-v1/source/new/0000.pt",
+      "sha256": "f8b1ae2aaf0dea29fda29085b7cd658101fa9558cdfe62d717e3dc1a6ab2cd47"
+    },
+    {
+      "bytes": 70492905,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/capture-v1/attempt-v1/run-v1/source/new/0001.pt",
+      "sha256": "e084f2110107efcd7b73841588c9cbbfeea9085a3a53674c6ab75cbf20a829c7"
+    },
+    {
+      "bytes": 68428329,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/capture-v1/attempt-v1/run-v1/source/new/0002.pt",
+      "sha256": "d6c3f8b2ca5faa1dc212abeee385695e7ca4ce55875226fcdcdf353bc3df66ca"
+    },
+    {
+      "bytes": 69313193,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/capture-v1/attempt-v1/run-v1/source/new/0003.pt",
+      "sha256": "c6e245079716dbb8a38ed74f80b673da198319c9060123903cc2c747befe7833"
+    },
+    {
+      "bytes": 75801769,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/capture-v1/attempt-v1/run-v1/source/new/0004.pt",
+      "sha256": "80c7fdd481b6ea86e57e1d1b39ac6b93b20ee05e33de9d91a20aa0b7a9bd91f5"
+    },
+    {
+      "bytes": 74622057,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/capture-v1/attempt-v1/run-v1/source/new/0005.pt",
+      "sha256": "e0adf7a4999273fef7031902af7f45044fd50bae580116fec6461b84f8987f0c"
+    },
+    {
+      "bytes": 71672681,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/capture-v1/attempt-v1/run-v1/source/new/0006.pt",
+      "sha256": "5ddd6fcc2ade4b5ce917769d710e8c0524e1db1c3cc5f70533f5182b97a9d3b4"
+    },
+    {
+      "bytes": 74032169,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/capture-v1/attempt-v1/run-v1/source/new/0007.pt",
+      "sha256": "9409fec7d4e7f70aff20268526de4e7f9a2044251b4c5459228ae6ba4b7cc3d9"
+    },
+    {
+      "bytes": 76096745,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/capture-v1/attempt-v1/run-v1/source/new/0008.pt",
+      "sha256": "f0c0e22d9a25d9b8e2a96af2e4ff7a4bbbb625f61c82bdeb2e03d3e52b88d485"
+    },
+    {
+      "bytes": 77276521,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/capture-v1/attempt-v1/run-v1/source/new/0009.pt",
+      "sha256": "63e93ef9ee83e803c3d6c40051570076095718fc69992fdecf89a533872f65d9"
+    },
+    {
+      "bytes": 74916969,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/capture-v1/attempt-v1/run-v1/source/new/0010.pt",
+      "sha256": "c3b6906d7c80e6001f975a115bd3cf20042b168b18db8cbeb98f4fb069c8ece9"
+    },
+    {
+      "bytes": 83765161,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/capture-v1/attempt-v1/run-v1/source/new/0011.pt",
+      "sha256": "9dcb9506fc2f92801f0c825aeec2654eabaa07cb586df73f75fe81fee5706f83"
+    },
+    {
+      "bytes": 77571497,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/capture-v1/attempt-v1/run-v1/source/new/0012.pt",
+      "sha256": "0b45519a1bd771614658706cfea03b402e6632f4aa293dd11083b62de953c83a"
+    },
+    {
+      "bytes": 76981609,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/capture-v1/attempt-v1/run-v1/source/new/0013.pt",
+      "sha256": "d86c6e69a4475dc33ae233c0f3a272e935e485df150c8ae4bdd330ac9f489295"
+    },
+    {
+      "bytes": 78751209,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/capture-v1/attempt-v1/run-v1/source/new/0014.pt",
+      "sha256": "1441c2a932c4bb365dcdd5884ddfe6b7066a692a04fee27e58b76c3767122ac9"
+    },
+    {
+      "bytes": 84649961,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/capture-v1/attempt-v1/run-v1/source/new/0015.pt",
+      "sha256": "5d0b52380f1a2d5c9971c542f4eb8d83f29229bb9f53719636a18325b1709ff8"
+    },
+    {
+      "bytes": 77866409,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/capture-v1/attempt-v1/run-v1/source/new/0016.pt",
+      "sha256": "2d4497f3b9bda0f8781a69c437ee93fa0e00156b98cd1bef4327701a83745f3b"
+    },
+    {
+      "bytes": 86124585,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/capture-v1/attempt-v1/run-v1/source/new/0017.pt",
+      "sha256": "32e0c45997fe34e1f9fd4879971d7d278a8ac7e90b032f8a06db017535bcf6b7"
+    },
+    {
+      "bytes": 78456233,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/capture-v1/attempt-v1/run-v1/source/new/0018.pt",
+      "sha256": "bf85089a2aa71bcb4e814d78ab53498b4cc39569365dee1a86f76e114d8267a1"
+    },
+    {
+      "bytes": 82290537,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/capture-v1/attempt-v1/run-v1/source/new/0019.pt",
+      "sha256": "e5199fbe82cbcac3d2f5806d5962581d6751f724c1de9a3d5584388165490515"
+    },
+    {
+      "bytes": 84355049,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/capture-v1/attempt-v1/run-v1/source/new/0020.pt",
+      "sha256": "dc571a437900c4a2dd404a0d8c7425e79bea2fd8f80d1e2173d6f9a563f3f52c"
+    },
+    {
+      "bytes": 78751209,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/capture-v1/attempt-v1/run-v1/source/new/0021.pt",
+      "sha256": "3cbdd503b09a69ccd0884c11a5da7d310b9b78087b97a8cf1ac794c96c85378a"
+    },
+    {
+      "bytes": 89369065,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/capture-v1/attempt-v1/run-v1/source/new/0022.pt",
+      "sha256": "1875234c25ef94842d8673f6086ebcf0454c11687f59a204de09c9f2ca18df40"
+    },
+    {
+      "bytes": 79931049,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/capture-v1/attempt-v1/run-v1/source/new/0023.pt",
+      "sha256": "bf099d58f2adfd218889c2c45a450d3c703b8381d2c1303c58e294e48e2100d6"
+    },
+    {
+      "bytes": 87599273,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/capture-v1/attempt-v1/run-v1/source/new/0024.pt",
+      "sha256": "42c5af346228dd7ce06d21d06f0cbd8b922da61093c711463812bee0d6e78e8a"
+    },
+    {
+      "bytes": 87599401,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/capture-v1/attempt-v1/run-v1/source/new/0025.pt",
+      "sha256": "5d02746b3fd517dfce5e7a26b891120c1751c2c078a96f09a9a0c23b46b5a005"
+    },
+    {
+      "bytes": 79636009,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/capture-v1/attempt-v1/run-v1/source/new/0026.pt",
+      "sha256": "db2d196612aac8ab1a38477d0bc8de35c76b442c6b32925ee3b77a26fac26c41"
+    },
+    {
+      "bytes": 84060073,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/capture-v1/attempt-v1/run-v1/source/new/0027.pt",
+      "sha256": "c8c81f42f4cf180d19e94684cc2b06b8ef8d12c89e1c48fbd2194a1a3f8ab52c"
+    },
+    {
+      "bytes": 85829737,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/capture-v1/attempt-v1/run-v1/source/new/0028.pt",
+      "sha256": "71a2a1f88f77bf991e5ef4bfa3093d1c88cb652e409895b6a401efe7aeda3249"
+    },
+    {
+      "bytes": 90253865,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/capture-v1/attempt-v1/run-v1/source/new/0029.pt",
+      "sha256": "d845452145461bf991c2637e495ec26ad894a386d6177a62a084573c71b75fd3"
+    },
+    {
+      "bytes": 89369001,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/capture-v1/attempt-v1/run-v1/source/new/0030.pt",
+      "sha256": "673e27df8c1d5239ba3ab1f91f2a635225612d4d6ffc2b48e0e5d4b39aef214f"
+    },
+    {
+      "bytes": 81405673,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/capture-v1/attempt-v1/run-v1/source/new/0031.pt",
+      "sha256": "8eae3c52b2d929b3e4a879cc3ada2897ad7a5044e3027c438575b655d5d24ae6"
+    },
+    {
+      "bytes": 156025641,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/capture-v1/attempt-v1/run-v1/source/new/0032.pt",
+      "sha256": "e9bab66be3784722bba86e951089e55e212d41a2e2cf0e2c4adb7ca4986b18ee"
+    },
+    {
+      "bytes": 115029033,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/capture-v1/attempt-v1/run-v1/source/new/0033.pt",
+      "sha256": "1feef5efd51fae8a01ecafbea01167bf1dc416c757dce82027033a610002d46d"
+    },
+    {
+      "bytes": 136854569,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/capture-v1/attempt-v1/run-v1/source/new/0034.pt",
+      "sha256": "78016a75d77c0fc46888f4585b48d8b794d006b137bf9f6154d21fef140902f6"
+    },
+    {
+      "bytes": 148357289,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/capture-v1/attempt-v1/run-v1/source/new/0035.pt",
+      "sha256": "eed2838a037bf745b7d2f76847bbc5b4e38743d1e8527ae010c6940304478295"
+    },
+    {
+      "bytes": 143343337,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/capture-v1/attempt-v1/run-v1/source/new/0036.pt",
+      "sha256": "ae7368aa54d46929e86698984ecf2c3da1692f75f00c92cef5dd5f3100dda0e2"
+    },
+    {
+      "bytes": 138919145,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/capture-v1/attempt-v1/run-v1/source/new/0037.pt",
+      "sha256": "b3296823c6cc5a06ab5605e0909420e3f1ad26bc1db14015e17624ff25e4dbcf"
+    },
+    {
+      "bytes": 144818025,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/capture-v1/attempt-v1/run-v1/source/new/0038.pt",
+      "sha256": "5fe29a09dbfd5836070772909f2c6fe36381b7c881225a440ebbe44e8f319615"
+    },
+    {
+      "bytes": 146587625,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/capture-v1/attempt-v1/run-v1/source/new/0039.pt",
+      "sha256": "3d3b0e4ea448d8c924b2ce0042787f18f8e51857a427994480a78552f5e49c91"
+    },
+    {
+      "bytes": 159565033,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/capture-v1/attempt-v1/run-v1/source/new/0040.pt",
+      "sha256": "f081ccf270af0768dc4c9d15980d9cfd45f594f2e10bb6eae18bbd179358b25b"
+    },
+    {
+      "bytes": 151896489,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/capture-v1/attempt-v1/run-v1/source/new/0041.pt",
+      "sha256": "469cd603e1ed93c1de61fee71a51845d04a45cb0aaa46972d41959dd2045cf25"
+    },
+    {
+      "bytes": 160154857,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/capture-v1/attempt-v1/run-v1/source/new/0042.pt",
+      "sha256": "a44056ddb5a321f8b3a3ddd1cc9bc9acc5a94b30925d237734c35f78ef8d324b"
+    },
+    {
+      "bytes": 154845865,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/capture-v1/attempt-v1/run-v1/source/new/0043.pt",
+      "sha256": "e7d63859d760de2923625e910d383031354d8f908ba441c18562445ea8fb4d5b"
+    },
+    {
+      "bytes": 150716905,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/capture-v1/attempt-v1/run-v1/source/new/0044.pt",
+      "sha256": "71bf873a693eaee96a2cb6cd589d226a34e2ca458c6501a72676f7623778556d"
+    },
+    {
+      "bytes": 156320681,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/capture-v1/attempt-v1/run-v1/source/new/0045.pt",
+      "sha256": "ff3f456a4f565e13a47314dbaefc4be2a6567e0a0384174ee8a19c06ecbd4555"
+    },
+    {
+      "bytes": 150716841,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/capture-v1/attempt-v1/run-v1/source/new/0046.pt",
+      "sha256": "dffe5d35c0340052a316ceb1d0215796b0bb22039ca8c4d4824f5856e561fd81"
+    },
+    {
+      "bytes": 160154857,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/capture-v1/attempt-v1/run-v1/source/new/0047.pt",
+      "sha256": "ea6a9d6ba99aa4da39937fcef306eb872b5aa5712a4cc310a8a25191e84d976f"
+    },
+    {
+      "bytes": 165168873,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/capture-v1/attempt-v1/run-v1/source/new/0048.pt",
+      "sha256": "1ee84d039800d7f19406a930f68b2dce566ed38cd61a2e81597e8399370379b0"
+    },
+    {
+      "bytes": 164578985,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/capture-v1/attempt-v1/run-v1/source/new/0049.pt",
+      "sha256": "bdffc46ce5e4e656f9336ed5bcb2992baaa3ae244dfd4f489f6566a4bdbf3db1"
+    },
+    {
+      "bytes": 153076457,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/capture-v1/attempt-v1/run-v1/source/new/0050.pt",
+      "sha256": "24fa78b33c1c27db91e297555ab541d947e473cebe63471df0a0f0ecd11cc602"
+    },
+    {
+      "bytes": 160449769,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/capture-v1/attempt-v1/run-v1/source/new/0051.pt",
+      "sha256": "a824a8694af1a87baa318a1753934c8928cdd965d95d0c53a4f4afbf0e0cbce3"
+    },
+    {
+      "bytes": 168118185,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/capture-v1/attempt-v1/run-v1/source/new/0052.pt",
+      "sha256": "c57ebf7cd48b90516caacb9d7aa361b13a154aaf63f2ba3a4d1bed7bed478fe0"
+    },
+    {
+      "bytes": 155730857,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/capture-v1/attempt-v1/run-v1/source/new/0053.pt",
+      "sha256": "88b864ac56c70134b3dffdf5b6305507a7021256d543e40014f213610ab63b4a"
+    },
+    {
+      "bytes": 163989161,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/capture-v1/attempt-v1/run-v1/source/new/0054.pt",
+      "sha256": "329160225a187211e5f206bb306568629d2763f897da7e6bdb7fd4b601adb9ee"
+    },
+    {
+      "bytes": 158680297,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/capture-v1/attempt-v1/run-v1/source/new/0055.pt",
+      "sha256": "0c520a72025b4df763c3cebb1e6df41f6f05a2f9238054ff1a940d8634d0da6e"
+    },
+    {
+      "bytes": 166643497,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/capture-v1/attempt-v1/run-v1/source/new/0056.pt",
+      "sha256": "fc0b16bf25fea70ff429ae9388264c440f5036a0d76f7c9c8e85e07a2c53580c"
+    },
+    {
+      "bytes": 181685417,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/capture-v1/attempt-v1/run-v1/source/new/0057.pt",
+      "sha256": "6e5307525bdca3319216e556fc09de87a4f7fc9be633a99090c626a19dc6b4d3"
+    },
+    {
+      "bytes": 168708009,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/capture-v1/attempt-v1/run-v1/source/new/0058.pt",
+      "sha256": "f88ff2964a7da2a56109bec05b2a3e0d53ac6cd442e21ae2c0acfc149940f78d"
+    },
+    {
+      "bytes": 172837161,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/capture-v1/attempt-v1/run-v1/source/new/0059.pt",
+      "sha256": "cdb2fa0341b4ee0a1dbd623038d3d250d584abf2ac99a664766688a309d4c50d"
+    },
+    {
+      "bytes": 174017129,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/capture-v1/attempt-v1/run-v1/source/new/0060.pt",
+      "sha256": "8d6e4937f5906df91f4ec80d3d6b0ade135f3b366545c33cfb43ba36ebf84a19"
+    },
+    {
+      "bytes": 169297961,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/capture-v1/attempt-v1/run-v1/source/new/0061.pt",
+      "sha256": "913c80fbcaf9cb478ef8b6b1ada419f4bc7e310c7d660df205ed2fcef2388c0c"
+    },
+    {
+      "bytes": 171657449,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/capture-v1/attempt-v1/run-v1/source/new/0062.pt",
+      "sha256": "64f5bb4bc1b6b3ff4123cab61415d0fc017d875f198f78dd0d576db1d7e44603"
+    },
+    {
+      "bytes": 171362601,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/capture-v1/attempt-v1/run-v1/source/new/0063.pt",
+      "sha256": "92c5b794be9a3311a5c37b472586d12f91c2e468db978e1b493f9bfbcda747f8"
+    }
+  ],
+  "new_tensor_bytes_rehashed": 7590430336,
+  "new_tensor_files_rehashed": 64,
+  "original_lock_released": true,
+  "prehash_metadata_validated": true,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "result": {
+    "bytes": 5978,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/capture-v1/retrieved-capture-v1/run-v1/result.json",
+    "sha256": "a9635868a8b7808f22f92cddb31c1bfd4f9e7c6192a25438c5d084b4b9b1e469"
+  },
+  "route_qualified": false,
+  "schema": "qwen-granite-cache-supervision-source-capture-physical-closure/v1",
+  "strict_zero_cleanup": true,
+  "task_pids_absent": [
+    556118,
+    556119
+  ],
+  "unix": 1791237856.5799081,
+  "verdict": "PASS_CACHE_SUPERVISION_SOURCE_CAPTURE_PHYSICAL_CLOSURE",
+  "winner_selected": false,
+  "work": {
+    "bytes": 617,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/capture-v1/retrieved-capture-v1/run-v1/WORK-COMPLETE.json",
+    "sha256": "d769675564137e55db5ad0f4e60d8052cf471381f090b53dfce68dd70b16dfbd"
+  }
+}

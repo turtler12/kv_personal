@@ -1,0 +1,18 @@
+{
+  "disk_free_bytes": 2576606048256,
+  "gpus": [
+    "0, GPU-159d274b-cc96-19b1-783a-9d5685f24c76, 40435 MiB, 81559 MiB",
+    "1, GPU-884d201e-f9b6-7c1f-7dce-0fed92e25b2e, 62599 MiB, 81559 MiB"
+  ],
+  "lock": {
+    "available": true,
+    "device": 64769,
+    "inode": 30718008,
+    "path": "/home/ubuntu/model-mesh-20260926/.counterfactual-cuda-fp32.lock"
+  },
+  "owners": [
+    "68068, GPU-159d274b-cc96-19b1-783a-9d5685f24c76, 40636 MiB",
+    "68068, GPU-884d201e-f9b6-7c1f-7dce-0fed92e25b2e, 18472 MiB"
+  ],
+  "unix": 1791198431.7789395
+}

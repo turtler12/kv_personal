@@ -1,0 +1,13 @@
+{
+  "capture_seconds": 6.489035035483539,
+  "model_load_seconds": 9.578749189153314,
+  "parameter_manifest_after_seconds": 10.089973397087306,
+  "parameter_manifest_before_seconds": 10.167952957097441,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-latent-capacity-source-capture-timings/v1",
+  "total_seconds": 60.27548828860745,
+  "winner_selected": false
+}

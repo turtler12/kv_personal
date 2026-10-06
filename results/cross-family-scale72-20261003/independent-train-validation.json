@@ -1,0 +1,18 @@
+{
+  "validation_passed": true,
+  "training_updates": 512,
+  "all_numeric_metrics_finite": true,
+  "questions_per_update": 8,
+  "checkpoints": {
+    "step-00000.pt": "7eeefce6174996b7b15bdba333bfc46aeb82badf289be8f54018c51a2a21ad9a",
+    "step-00128.pt": "6b695017bf38d628891427bb8a8d38bdd25aa6e88f3bd2671347daebcfc41eea",
+    "step-00256.pt": "2cc487595cff43ad8c8fe0b5ac3e80b3184f6e6a679c793b647af0c3f0b716d2",
+    "step-00384.pt": "75275758d2a070e31cc7e8f4f1ef658b0f56c0a2e4dda94e4b5b21361af80845",
+    "step-00512.pt": "35013d2a831027cb0ec41e800d0f5323c01b2d5fe018ec462fe52104bd7100da"
+  },
+  "smoke_link_verified": true,
+  "train_exit_code": 0,
+  "development_worker_pid": 2273366,
+  "event_rows_sha256": "957d282b301f4f207a74d9a367f05ec02d8ecd68786944aba49974bcba23ad55",
+  "scope": "Training execution only; development and held-out quality not yet established"
+}

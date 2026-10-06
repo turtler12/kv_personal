@@ -1,0 +1,30 @@
+{
+  "added_updates": 960,
+  "cases": 960,
+  "cumulative_updates": 2496,
+  "epochs": 1,
+  "fresh_optimizer": true,
+  "objective": "pure_kl",
+  "optimizer_state_resumed": false,
+  "optimizer_steps": 960,
+  "prior_updates": 1536,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schedule_sha256": "d015c4ba5e8a7ba66032ac9854c384211aebdf4f15640afefdbcac63508fd7a5",
+  "schema": "qwen-granite-repeat-pass-training-summary/v1",
+  "starting_checkpoint": {
+    "bytes": 278287737,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-960-v1/training-v1/attempt-v1/run-v1/training/adapter-endpoint-01536.pt",
+    "sha256": "c93b2718ce7fe98ff2cfaaccff768fb31ab316e6dd058bd376b1e128f6c4e27f"
+  },
+  "training_seconds": 909.2229139911942,
+  "updates": 960,
+  "updates_file": {
+    "bytes": 5755352,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-repeat-pass-v1/training-v1/attempt-v1/run-v1/training/updates.jsonl",
+    "sha256": "496565945288c4ce4515721f50a7213109cf96dc0637821fdd9be0114e426a36"
+  },
+  "winner_selected": false
+}

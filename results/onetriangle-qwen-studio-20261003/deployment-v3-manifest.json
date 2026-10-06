@@ -1,0 +1,19 @@
+{
+  "demos/onetriangle-transfer/benchmark.py": "f2ec8596712430a3dcf3774e14cd3ddf86933915313b202b762b6580b0f985a8",
+  "demos/onetriangle-transfer/dataset.py": "a034803720d8749a71c0d4c676b9b40b9eaf24483dd6f3e92b1248614ebdb182",
+  "demos/onetriangle-transfer/dataset_v3.py": "b8c635ab50f26101b06993498c202e095f8496cf91924ccfb7a24088413c2575",
+  "demos/onetriangle-transfer/deploy.py": "b8ca6146fef17379bf7ba0094191b2152ffd22bb0f41a6951279c7d04214d7e5",
+  "demos/onetriangle-transfer/diagnose_mapper.py": "d1458f9de3b5091c30b297eb16688f47a426257f563dd585c503392cd2c16b56",
+  "demos/onetriangle-transfer/download_models.py": "9e012ba957c1acb84d4da6a1c32f7b357e6b2c6c6e77bea7f0705059bfa2506d",
+  "demos/onetriangle-transfer/engine.py": "a579659c5742eff0fcf9f53219f6e5121da47d650600d282d0cd74a7f1bc7f50",
+  "demos/onetriangle-transfer/gpu_job.py": "9277f798bf6a91619db62b20bc9a542f7fb5ab9c510ad40005947d7136d34357",
+  "demos/onetriangle-transfer/hybrid_prefix_diagnostic.py": "8bb1c54ce15d655b6d3efd1a4693f4c5a40c493e10da6faeb7f433a37f3cf7f5",
+  "demos/onetriangle-transfer/learned_mapper.py": "6f1ad76a81bedeeadb2a9528af859636708b680c4a41a47a5e389d3b345747cc",
+  "demos/onetriangle-transfer/onetriangle.py": "9d11b245e2bf21441a9fb29a1ff0fc9fe273437d3ac3ec2f112d484ba5a822c3",
+  "demos/onetriangle-transfer/plot_results.py": "296c8f8bd27dbd8c6c2c3f31f6ef9e11bea0a42e605f7b23cc2f7b15395b4040",
+  "demos/onetriangle-transfer/server.py": "e11a3f78a781e219917cf93dee5936154dbc46d378d1f8fc1b47d06fb97c1f96",
+  "demos/onetriangle-transfer/train_mapper.py": "199614557b1ed43de62bb53f3d06bad97599f21da3d9d47cb3fdca224567782f",
+  "results/onetriangle-qwen-studio-20261003/datasets-v3.json": "5400c0290bbf727e547c3c8d4a138158034eb3a38dc6bad2c2b5e9b24d80ba71",
+  "results/onetriangle-qwen-studio-20261003/calibration-wikitext-training.json": "a6cc6e4111055e84165b08412590ccbae8d7dd7cafab729cbda66093588c41b5",
+  "results/onetriangle-qwen-studio-20261003/calibration-wikitext-training.provenance.json": "1b7d4f739a705512d87764720455d741ba9842f9d7ac29fac0798cdbd079d426"
+}

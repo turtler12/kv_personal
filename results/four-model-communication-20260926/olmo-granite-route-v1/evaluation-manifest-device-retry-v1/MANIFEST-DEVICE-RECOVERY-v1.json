@@ -1,0 +1,37 @@
+{
+  "cause": "Accepted seeded-untrained manifest records CPU tensors; evaluation compared full device-sensitive manifest after CUDA relocation. All64 native references were frozen, zero adapter rows written.",
+  "checkpoint_changed": false,
+  "data_changed": false,
+  "exit": {
+    "bytes": 540,
+    "path": "results/four-model-communication-20260926/olmo-granite-route-v1/evaluation-native-shape-retry-v1/retrieved-failure-v1/exit.json",
+    "sha256": "c12fffb6505b6c3b9dd6434a91f4a271d002c1abc51bdaf10cbfe3047380f331"
+  },
+  "failure": {
+    "bytes": 1157,
+    "path": "results/four-model-communication-20260926/olmo-granite-route-v1/evaluation-native-shape-retry-v1/retrieved-failure-v1/run-v1/FAILED.json",
+    "sha256": "d3bac73b7e089def630b1c338b8dfaaf8e56aedf23a2f7c46babba0377e69201"
+  },
+  "failure_metadata": {
+    "bytes": 7571,
+    "path": "results/four-model-communication-20260926/olmo-granite-route-v1/evaluation-native-shape-retry-v1/failure-metadata-receipt-v1.json",
+    "sha256": "9e8cd418cad4765fc6cf384e14e1c19a4b4e64c005e78b73264c9cae1fed5aa8"
+  },
+  "historical_tensor_hashes_repeated": 0,
+  "native_reference_files_preserved": 64,
+  "new_directory": "results/four-model-communication-20260926/olmo-granite-route-v1/evaluation-manifest-device-retry-v1",
+  "original_artifacts_preserved": true,
+  "prior_config": {
+    "bytes": 11763,
+    "path": "results/four-model-communication-20260926/olmo-granite-route-v1/evaluation-native-shape-retry-v1/protocol-h100-v1.json",
+    "sha256": "0506594ed6ad980c8e76586099fde6a920920fa444a9fc32ae072bfb6fe31bbe"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "olmo-granite-route-evaluation-manifest-device-recovery/v1",
+  "scientific_protocol_changed": false,
+  "tensor_transport": false,
+  "winner_selected": false
+}

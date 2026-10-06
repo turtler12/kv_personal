@@ -1,0 +1,19 @@
+{
+  "arm": "direct_primary_monotone",
+  "cumulative_updates": 3456,
+  "fresh_optimizer": true,
+  "mapping": "direct_primary_monotone",
+  "mapping_sha256": "2ff7d727acc096f666afd5fcad4b956732b4eced9d6d04860ab9cc95894369b9",
+  "objective": "pure_kl",
+  "optimizer_state_resumed": false,
+  "prior_updates": 2496,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schedule_sha256": "c9c899cd0872f565dcf19badf05bf237f10f325ad7550ddb5584741501c77a32",
+  "schema": "qwen-granite-direct-map-quality-training-arm-summary/v1",
+  "training_seconds": 987.4115703632124,
+  "updates": 960,
+  "winner_selected": false
+}

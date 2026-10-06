@@ -1,0 +1,44 @@
+{
+  "actual_target_token_ranges": {
+    "1024": [
+      1024,
+      1031
+    ],
+    "2048": [
+      2048,
+      2055
+    ],
+    "4096": [
+      4096,
+      4103
+    ],
+    "8192": [
+      8192,
+      8199
+    ]
+  },
+  "assigned_length_counts": {
+    "1024": 32,
+    "2048": 32,
+    "4096": 32,
+    "8192": 32
+  },
+  "assignment_seed": 202610041,
+  "base_to_length_assignment_sha256": "55c8ae1979ce724af7decf318a45fe0d3f85061832bfaa80d38cce1552989bf4",
+  "captures_persisted": false,
+  "config_sha256": "417deef024e844a67fbf74e918b6219d68ebb4095c798d00d698c8de161f96fd",
+  "cpu_only": true,
+  "cuda_initialized": false,
+  "development_or_final_text_used": false,
+  "order_seed": 202610042,
+  "phase": "prepare",
+  "policy_sha256": "076c6fc7b7ff1b176879779f3e42cc62f893c5f1297fcf6c6c973a4f86ef4520",
+  "questions_per_update": 16,
+  "schedule_rows": 128,
+  "schedule_sha256": "6ff8a0d44ef26c7d5c3c03e7607948c5fee641d2bd1487bb02786af48baca4fb",
+  "schema_version": "scale72-length-adaptation/v1",
+  "supervised_tokens_per_update": 32,
+  "total_supervised_tokens": 4096,
+  "unique_base_ids": 128,
+  "update_order_sha256": "9d1c4de89dbf99cfc73dd561876f0f96334a76180388a6c5158aa159c0ad6eaf"
+}

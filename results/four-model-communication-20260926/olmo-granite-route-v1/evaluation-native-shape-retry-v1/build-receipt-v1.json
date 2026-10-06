@@ -1,0 +1,17 @@
+{
+  "archive": {
+    "bytes": 61327,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/evaluation-native-shape-retry-v1/code-config-data-v1.tar.gz",
+    "sha256": "d670160c158a1f4e15bf4208c3ffd3259e7d243425a050eef2d647f3b7fae6a0"
+  },
+  "config": {
+    "bytes": 11763,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/evaluation-native-shape-retry-v1/code-v1/protocol-h100-v1.json",
+    "sha256": "0506594ed6ad980c8e76586099fde6a920920fa444a9fc32ae072bfb6fe31bbe"
+  },
+  "manifest": {
+    "bytes": 1936,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/evaluation-native-shape-retry-v1/upload-manifest-v1.json",
+    "sha256": "5327c94090ba2dc342f2986c97a2070ec3fb4b44b7f6ec8c7f9e5cabea67145a"
+  }
+}

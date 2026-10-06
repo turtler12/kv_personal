@@ -1,0 +1,13 @@
+{
+  "collector_sha256": "26bf60a520976e99b26a01b9ceb0b25456ce309cdb2a3ad33e060fff37df6cd7",
+  "error": "FileNotFoundError: manifest remote code-v1/PLAN.md incorrectly opened as a local path",
+  "execution_session": "775ad8",
+  "failure_site": "_collect/read_regular(staged), before operate.transport()._remote_python",
+  "historical_tensor_hashes": 0,
+  "new_tensor_hashes": 0,
+  "preserved_original": true,
+  "remote_calls": 0,
+  "schema": "matched-fresh-training-local-collector-preflight-failure/v1",
+  "training_rerun": false,
+  "unix": 1791093451.083976
+}

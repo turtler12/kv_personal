@@ -1,0 +1,26 @@
+{
+  "dev_continuation_or_target_forward_performed": false,
+  "frozen_unix": 1791252371.576037,
+  "manifest": {
+    "bytes": 3782664,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/capture-v1/attempt-v1/run-v1/source/combined-manifest.json",
+    "sha256": "bfed8cdc7765832c19b5fe6d30da16fb6e9ba6c466017bafcc900d170d62f0a8"
+  },
+  "new_bytes": 7706047104,
+  "new_files": 64,
+  "new_manifest": {
+    "bytes": 1433286,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/capture-v1/attempt-v1/run-v1/source/new-captures.jsonl",
+    "sha256": "a7de55e4b80a177d3562eb969772ff62211fbac0901db56f3bc6b0e63761f4b0"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "recipient_forward_performed": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-direct-map-quality-source-captures-frozen/v1",
+  "source_only": true,
+  "target_model_loaded": false,
+  "training_performed": false,
+  "winner_selected": false
+}

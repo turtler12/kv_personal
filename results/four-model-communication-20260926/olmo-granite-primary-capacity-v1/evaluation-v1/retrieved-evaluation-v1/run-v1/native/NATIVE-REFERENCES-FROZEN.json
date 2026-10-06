@@ -1,0 +1,16 @@
+{
+  "bytes": 805716608,
+  "candidate_evaluation_observed": false,
+  "cases": 64,
+  "manifest": {
+    "bytes": 714998,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-primary-capacity-v1/evaluation-v1/attempt-v1/run-v1/native/references.json",
+    "sha256": "f9c0a0ed69a62c6e3d81d49db7775adf65148d8b255fc4a8700b664754d01358"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "olmo-granite-primary-capacity-native-references-frozen/v1",
+  "winner_selected": false
+}

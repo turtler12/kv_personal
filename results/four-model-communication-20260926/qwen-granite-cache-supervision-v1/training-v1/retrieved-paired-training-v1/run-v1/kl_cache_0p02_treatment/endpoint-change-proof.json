@@ -1,0 +1,14 @@
+{
+  "added_tensors": 0,
+  "arm": "kl_cache_0p02_treatment",
+  "base_tensors": 13,
+  "changed_base_tensors": 9,
+  "endpoint_manifest_sha256": "cc50d013f42a38b6e8c7dc467ab81fb25bcc307cfb6bb57440fdbcfccbc6c20f",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-cache-supervision-paired-endpoint-change-proof/v1",
+  "starting_manifest_sha256": "b6577fda905ad7cafe635f01004fb709d53d2eb89e7670fa609c0277caaa376e",
+  "winner_selected": false
+}

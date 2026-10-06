@@ -1,0 +1,26 @@
+{
+  "pid": 2391934,
+  "status": "running",
+  "stage": "train",
+  "worker_pid": 2392105,
+  "time": 1791088336.3284094,
+  "completed": [
+    {
+      "execution": "new",
+      "exit_code": 0,
+      "finished": 1791088336.3188798,
+      "stage": "smoke",
+      "worker_pid": 2391940
+    }
+  ],
+  "error": null,
+  "source_version": "src-v9",
+  "campaign": "campaign-v10",
+  "observed_time": 1791088344.5934255,
+  "supervisor_log_tail": "",
+  "stage_log_tail": "{\"stage\": \"load_models\", \"time\": 1791088339.0834587}\n`torch_dtype` is deprecated! Use `dtype` instead!\n\nLoading checkpoint shards:   0%|          | 0/4 [00:00<?, ?it/s]\nLoading checkpoint shards:  25%|\u2588\u2588\u258c       | 1/4 [00:01<00:03,  1.09s/it]\nLoading checkpoint shards:  50%|\u2588\u2588\u2588\u2588\u2588     | 2/4 [00:01<00:01,  1.09it/s]\nLoading checkpoint shards:  75%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c  | 3/4 [00:02<00:00,  1.18it/s]\nLoading checkpoint shards: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 4/4 [00:02<00:00,  1.63it/s]\nLoading checkpoint shards: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 4/4 [00:02<00:00,  1.38it/s]\n",
+  "progress": {
+    "stage": "load_models",
+    "time": 1791088339.0834587
+  }
+}

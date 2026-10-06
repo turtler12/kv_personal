@@ -1,0 +1,37 @@
+{
+  "counts": {
+    "direct_map_endpoint_03456": 34,
+    "pure_kl_control_endpoint_03456": 64
+  },
+  "gpu_owners": "573919, /home/ubuntu/model-mesh-20260926/runtime/bin/python, 34070 MiB\n",
+  "latest_resource": {
+    "allocated_bytes": 33273579008,
+    "free_disk_bytes": 2330638725120,
+    "gpu": {
+      "free_bytes": 27662483456,
+      "total_bytes": 102625181696,
+      "uuid": "GPU-6921986c-762e-7cca-b03f-abc354e13109"
+    },
+    "host_memory": {
+      "available_bytes": 478504615936,
+      "process_rss_bytes": 4239065088
+    },
+    "own_bytes": 35836133376,
+    "peak_allocated_bytes": 34589060096,
+    "peak_reserved_bytes": 35525754880,
+    "processes": [
+      {
+        "pid": 573919,
+        "used_bytes": 35836133376
+      }
+    ],
+    "reserved_bytes": 35125198848,
+    "stage": "case-direct_map_endpoint_03456-34",
+    "unix": 1791257358.9323995
+  },
+  "observed_unix": 1791257360.550811,
+  "resource_rows": 167,
+  "schema": "direct-map-evaluation-corrected-progress/v1",
+  "tensor_hashes": 0,
+  "tensor_values_read": false
+}

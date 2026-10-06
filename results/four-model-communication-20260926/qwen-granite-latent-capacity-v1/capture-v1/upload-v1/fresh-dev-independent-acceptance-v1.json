@@ -1,0 +1,66 @@
+{
+  "amendment_review": {
+    "bytes": 1158,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/cohort-count-contract-v1/amendment-independent-review-v1.json",
+    "sha256": "5dece43a2d657b1f00dbef4788688b97eecb9be71c4510ae60946aa74219a54a"
+  },
+  "approved": true,
+  "availability_acceptance": {
+    "bytes": 6396,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/availability-identity-contract-v1/availability-audit-independent-acceptance-v1.json",
+    "sha256": "bd7f0a755207b5935f629e43cac38fe651c5e1d075dc37e76eff85d373b7261f"
+  },
+  "cases_per_bucket": 32,
+  "cases_per_stratum": 8,
+  "data": {
+    "bytes": 601643,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/cohort-count-contract-v1/data-v1/cases-v1.json",
+    "sha256": "d6d93e30288ad2cd2bc86824ad3de86203b15a9cbd97f929de346b646203f25a"
+  },
+  "execution_evidence": {
+    "bytes": 4413,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/cohort-count-contract-v1/execution-success-v1/evidence.json",
+    "sha256": "4aea26b395f9ea75e21a975198c2a52514329f60fb79cff060aad61620be2fdd"
+  },
+  "gpu_used": false,
+  "independent_review_completed": true,
+  "lineage_bindings_verified": 27,
+  "order_sha256": "2bf09f61fd4f01396cdd93a65e6096e7d6e73ea4237b9af75dbab7b009ca3050",
+  "original_failed_run_evidence": {
+    "bytes": 2904,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/cohort-v1/execution-failure-v1/evidence.json",
+    "sha256": "998207e08858b8e2083945c66bde66dfe085126c11c0a21bcbeda7067e79971d"
+  },
+  "original_failed_run_preserved": true,
+  "promotion_allowed": false,
+  "publication_replay": {
+    "bytes": 1531,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/cohort-count-contract-v1/execution-success-v1/publication-replay-v1.json",
+    "sha256": "46f120ae51e4fbf61f303f2b205f91cc9f36ee69a4d5c9903cc074b45f3ee933"
+  },
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "recorded_utc": "2026-10-05T02:38:35.557292+00:00",
+  "repair_review": {
+    "bytes": 2926,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/cohort-count-contract-v1/code-review-v1.json",
+    "sha256": "3ec81f094ac144c04d0ea129d91c8f4f48ca4256270e943d2ddfd5b63e02f7b2"
+  },
+  "reviewer": "/root/local_probe_review",
+  "route_qualified": false,
+  "runtime_seed": 2026100222,
+  "schema": "qwen-granite-latent-capacity-cohort-independent-acceptance/v1",
+  "scope": "Independent publication replay against the accepted inventory and bound exposure closure. Independent reviewer did not re-enumerate the corpus or exposure files and did not repeat selection; the approved producer before/after scan supplies that closure evidence. Data acceptance only.",
+  "selection_reperformed": false,
+  "selection_seed": 2026100308,
+  "source_prefix_tokens_total": 25949,
+  "source_raw_bytes": 7652671488,
+  "source_serialized_maximum": 8552156365,
+  "strata": 8,
+  "tensor_values_read": false,
+  "unique_articles": 64,
+  "unique_cases": 64,
+  "verdict": "ACCEPT_FROZEN_LATENT_CAPACITY_DEV64_COHORT",
+  "winner_selected": false,
+  "wrong_source_donors_verified": 64
+}

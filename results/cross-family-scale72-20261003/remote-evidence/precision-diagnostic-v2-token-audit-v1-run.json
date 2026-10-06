@@ -1,0 +1,14 @@
+{
+  "command": [
+    "/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python",
+    "/home/ubuntu/cross-family-scale72-20261003/token-audit-v2-source/audit_precision_tokens_v2.py",
+    "--root",
+    "/home/ubuntu/cross-family-scale72-20261003",
+    "--output",
+    "/home/ubuntu/cross-family-scale72-20261003/precision-diagnostic-v2-token-audit-v1.json"
+  ],
+  "finished": 1791055666.0882592,
+  "exit_code": 0,
+  "stdout": "{\"output\": \"/home/ubuntu/cross-family-scale72-20261003/precision-diagnostic-v2-token-audit-v1.json\", \"sha256\": \"ded665ff91615a9bac9025c20e189e05e22aa01204757799a7266f4e553e6a3e\", \"rows\": 1280, \"valid\": true}\n",
+  "stderr": ""
+}

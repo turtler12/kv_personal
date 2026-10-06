@@ -1,0 +1,12 @@
+{
+  "archive_sha256": "34f651e6222ea049edf1068e37a20ba1cbdc44ef8e7b0113ad347b84c42181a3",
+  "failure_phase": "remote_root_prepare_before_scp",
+  "gpu_launched": false,
+  "old_artifacts_changed": false,
+  "payload_transferred": false,
+  "planned_repair": "create only missing study parent, leave final training-v1 creation exclusively to unchanged uploader",
+  "reason": "generic upload transport creates only the final root with parents=False; study parent does not yet exist",
+  "remote_root": "/home/ubuntu/model-mesh-20260926/olmo-granite-cache-supervision-v1/training-v1",
+  "returncode": 1,
+  "schema": "olmo-granite-cache-supervision-preupload-directory-failure/v1"
+}

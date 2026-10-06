@@ -1,0 +1,38 @@
+{
+  "checkpoint_or_tensor_transferred": false,
+  "files": {
+    "neighbor-margin-v1-preparation-audit-exit.json": {
+      "bytes": 476,
+      "sha256": "35df23fc24245c58ebb637633ad8dccdc6b8eb8e0b44ce8dcd86998b3d5cf101"
+    },
+    "neighbor-margin-v1-prepare-exit.json": {
+      "bytes": 219,
+      "sha256": "0450968be54c4f841a550ccec3ca86b5dd7d231a64717112a08e289dd04a9db4"
+    },
+    "neighbor-margin-v1/config.json": {
+      "bytes": 2437,
+      "sha256": "de2504a07a3994c8f21dd34ad24cbc168b867df849bb32a933a1e0a8a9884342"
+    },
+    "neighbor-margin-v1/prepare/DONE.json": {
+      "bytes": 1586,
+      "sha256": "df4b576e4b1c737d327ddcb97b172a77720521c526407797987b0962c954c98e"
+    },
+    "neighbor-margin-v1/prepare/independent-audit.json": {
+      "bytes": 5215,
+      "sha256": "318bfdb86c928869ca5066ba261672ce9a402b179424f9ef147465916dccad0f"
+    },
+    "neighbor-margin-v1/prepare/neighbor-negative-audit.json": {
+      "bytes": 670,
+      "sha256": "25ec3275a10bc4301da48117e97f7ef5a49d6f4e4297bbecc7deb0c824862eff"
+    },
+    "prepare-neighbor-margin-v1-supervisor.json": {
+      "bytes": 2096,
+      "sha256": "fc9df33c1ee0eb6453bdcdd4567dc02495141746b71b49a2825d1bfee6ce1ac5"
+    }
+  },
+  "frozen_dataset_or_schedule_text_transferred": false,
+  "original_host": "ubuntu@209.20.157.40",
+  "remote_hashes_verified_at_transfer": true,
+  "root_cross_binding_check_passed": true,
+  "schema": "scale72-neighbor-margin-cpu-preparation-transfer/v1"
+}

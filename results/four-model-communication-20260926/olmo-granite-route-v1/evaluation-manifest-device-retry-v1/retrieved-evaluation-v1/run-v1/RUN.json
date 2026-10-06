@@ -1,0 +1,7 @@
+{
+  "config_sha256": "1b5a5ee905303a45a867ce5fbdb700604f9adfc10a138dce2deac9f648d4b150",
+  "pid": 456373,
+  "schema": "olmo-granite-route-evaluation-run/v1",
+  "started_unix": 1791001350.181516,
+  "worker_id": "h100"
+}

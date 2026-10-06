@@ -1,0 +1,7 @@
+{
+  "action": "collect_once",
+  "at": 1791015973.3516319,
+  "exit_code": 0,
+  "stderr": "",
+  "stdout": "{\"files\": 23, \"verdict\": \"PASS_EXTENSION_TRAIN_REPLAY_PHYSICAL_CLOSURE\"}\n"
+}

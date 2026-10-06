@@ -1,0 +1,166 @@
+{
+  "absolute_references_descriptive_only": true,
+  "added_optimizer_steps": 512,
+  "baseline": "current_endpoint",
+  "baseline_cumulative_updates": 64,
+  "buckets": {
+    "approximately-256": {
+      "absolute_extended_endpoint_references": {
+        "mean_kl_at_most_0_02": false,
+        "mean_nll_delta_at_most_0_02": false
+      },
+      "absolute_references_by_candidate": {
+        "current_endpoint": {
+          "mean_kl_at_most_0_02": false,
+          "mean_nll_delta_at_most_0_02": false
+        },
+        "extended_endpoint": {
+          "mean_kl_at_most_0_02": false,
+          "mean_nll_delta_at_most_0_02": false
+        }
+      },
+      "all_gates_passed": true,
+      "candidates": {
+        "current_endpoint": {
+          "mean_mapped_native_kl": 1.7620254531502724,
+          "mean_mapped_nll_delta": 1.2499177791178226,
+          "native_parity_passes": 32
+        },
+        "extended_endpoint": {
+          "mean_mapped_native_kl": 0.7744449209421873,
+          "mean_mapped_nll_delta": 0.3133018594235182,
+          "native_parity_passes": 32
+        }
+      },
+      "cases_beating_all_controls": 32,
+      "gates": {
+        "beats_all_source_controls": true,
+        "large_nll_degradations": true,
+        "mean_kl_gain": true,
+        "mean_nll_preservation": true,
+        "native_parity": true,
+        "paired_kl_improvements": true
+      },
+      "large_nll_degradations": 0,
+      "mean_kl_gain": 0.9875805322080851,
+      "mean_nll_degradation": -0.9366159196943045,
+      "paired_kl_improvements": 32
+    },
+    "approximately-512": {
+      "absolute_extended_endpoint_references": {
+        "mean_kl_at_most_0_02": false,
+        "mean_nll_delta_at_most_0_02": false
+      },
+      "absolute_references_by_candidate": {
+        "current_endpoint": {
+          "mean_kl_at_most_0_02": false,
+          "mean_nll_delta_at_most_0_02": false
+        },
+        "extended_endpoint": {
+          "mean_kl_at_most_0_02": false,
+          "mean_nll_delta_at_most_0_02": false
+        }
+      },
+      "all_gates_passed": true,
+      "candidates": {
+        "current_endpoint": {
+          "mean_mapped_native_kl": 2.0504703372716904,
+          "mean_mapped_nll_delta": 1.5101216286420822,
+          "native_parity_passes": 32
+        },
+        "extended_endpoint": {
+          "mean_mapped_native_kl": 0.8279565246775746,
+          "mean_mapped_nll_delta": 0.3458130117505789,
+          "native_parity_passes": 32
+        }
+      },
+      "cases_beating_all_controls": 32,
+      "gates": {
+        "beats_all_source_controls": true,
+        "large_nll_degradations": true,
+        "mean_kl_gain": true,
+        "mean_nll_preservation": true,
+        "native_parity": true,
+        "paired_kl_improvements": true
+      },
+      "large_nll_degradations": 0,
+      "mean_kl_gain": 1.2225138125941157,
+      "mean_nll_degradation": -1.1643086168915033,
+      "paired_kl_improvements": 32
+    }
+  },
+  "candidate": "extended_endpoint",
+  "candidate_cumulative_updates": 576,
+  "classification": "QWEN_GRANITE_COVERAGE_EXTENSION_SUPPORTED",
+  "comparator": {
+    "bytes": 3154,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/compare_extension.py",
+    "sha256": "b0e2c315c15451bb6e9b2b0d4be10a615995572546ef2e296f8d40aa4c10c4a2"
+  },
+  "config": {
+    "bytes": 12603,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/protocol-gh200-v1.json",
+    "sha256": "70d514b60c954a112c4dbd88a576edbc632758076da7ccde287945ce383fe397"
+  },
+  "data": {
+    "bytes": 5167940,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-extension-v1/data-v1/cases-v1.json",
+    "sha256": "3b9a99dc044359f728532639ccb0f2d4d4353239c28fbdc018de15a50ae29a1c"
+  },
+  "execution_acceptance": {
+    "bytes": 1046,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/evaluation-independent-acceptance-v1.json",
+    "sha256": "4e61f67c434490f9d5c2e8e02f727ec051dd2f8f515839f42fef691ad2b539ef"
+  },
+  "execution_acceptance_required": true,
+  "fresh_optimizer": true,
+  "measurements": {
+    "current_endpoint": {
+      "bytes": 777523,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/retrieved-evaluation-v1/run-v1/evaluation/current_endpoint-measurements.jsonl",
+      "sha256": "dbad632f8eb5283d778d8384b592a8d81ec237d2b4a895887e6d4f1b32b64ebc"
+    },
+    "extended_endpoint": {
+      "bytes": 777624,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/retrieved-evaluation-v1/run-v1/evaluation/extended_endpoint-measurements.jsonl",
+      "sha256": "49a8bb5cf1e3e9b9fda01374e67af860eed4982cc4ce710ca26aa864e922c37f"
+    }
+  },
+  "optimizer_state_resumed": false,
+  "physical_closure": {
+    "bytes": 64779,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/evaluation-physical-closure-v1.json",
+    "sha256": "4faaca3da347e9739800e1cece095df844b5b0daa000aee1085be6e7fe3cdfba"
+  },
+  "postprocessor": {
+    "bytes": 7716,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/evaluate_extension.py",
+    "sha256": "79418aaf19efc26d15b947d9dd8540966aba4556d98aeed39224487f2e9332bc"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reference_argument_aliases": {
+    "endpoint": "extended_endpoint",
+    "initialized_start": "current_endpoint"
+  },
+  "reference_comparator_sha256": "248f9f70f8ecc699d7f8875124ea862a67d60855d5da1d1aff4710df33cdc85c",
+  "relative_gates": {
+    "large_nll_degradation_threshold": 0.1,
+    "maximum_large_nll_degradations": 8,
+    "maximum_mean_nll_degradation": 0.05,
+    "minimum_cases_beating_all_controls": 20,
+    "minimum_mean_kl_gain": 0.1,
+    "minimum_paired_kl_improvements": 20,
+    "required_native_parity_passes": 32
+  },
+  "result": {
+    "bytes": 12271,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/retrieved-evaluation-v1/run-v1/result.json",
+    "sha256": "d4b103d50fe8c68f8f5f8fd5cdbb877e39cbf1143e3770c20ce0f512400d717d"
+  },
+  "route_qualified": false,
+  "schema": "qwen-granite-coverage-extension-gate-summary/v1",
+  "scope": "Fixed optimizer-reset coverage extension on 64 fresh frozen DEV cases; not four-model route qualification.",
+  "winner_selected": false
+}

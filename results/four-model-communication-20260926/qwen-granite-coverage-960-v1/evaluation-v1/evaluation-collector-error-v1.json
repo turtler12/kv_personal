@@ -1,0 +1,13 @@
+{
+  "collector_sha256": "ed9bd33401487eca087c8fbbadb6320fe2fc1329f96d15cf0dd009d63e0a182b",
+  "error_type": "CalledProcessError",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "returncode": 1,
+  "route_qualified": false,
+  "schema": "qwen-granite-coverage-960-evaluation-collector-error/v1",
+  "stderr_tail": "Traceback (most recent call last):\n  File \"<string>\", line 77, in <module>\nNameError: name 'same_content' is not defined\n",
+  "stdout_tail": "",
+  "winner_selected": false
+}

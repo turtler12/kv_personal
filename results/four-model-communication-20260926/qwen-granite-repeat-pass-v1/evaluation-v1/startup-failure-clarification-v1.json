@@ -1,0 +1,26 @@
+{
+  "cleanup": {
+    "allocated_bytes": 0,
+    "reserved_bytes": 0,
+    "strict_zero": true
+  },
+  "correction": "The original local summary flag failure_strict_zero_receipt_present=false was incorrect. The preserved raw evidence includes the exception-path cleanup receipt below; no additional collection or remote action was needed.",
+  "evidence": {
+    "bytes": 139743,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-repeat-pass-v1/evaluation-v1/startup-failure-evidence-v1.json",
+    "sha256": "27c6595e0bda8a09ee946708fd4f166edbea4bce8763661d7040fa18491a15b1"
+  },
+  "gpu_job_or_collection_repeated": false,
+  "original_evidence_preserved": true,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-repeat-pass-evaluation-startup-failure-clarification/v1",
+  "strict_zero_receipt": {
+    "bytes": 73,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-repeat-pass-v1/evaluation-v1/attempt-v1/run-v1/cleanup-error-state.json",
+    "sha256": "645830e964e745608c2db7efb061196358d562ccdee4c29b4fc630aa0c607e4b"
+  },
+  "winner_selected": false
+}

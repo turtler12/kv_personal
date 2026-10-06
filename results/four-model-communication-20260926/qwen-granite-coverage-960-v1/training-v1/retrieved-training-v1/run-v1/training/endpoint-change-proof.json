@@ -1,0 +1,12 @@
+{
+  "changed_tensors": 9,
+  "endpoint_manifest_sha256": "be85d18071702f051225703f8d2fcca49c7ddf22da9a1b3354acc03c107a6704",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-coverage-960-training-endpoint-change-proof/v1",
+  "starting_manifest_sha256": "b8b0df3588cf57b434a60a8ab3e3c1268475a00ba3830e784f5a7f8a4526714e",
+  "tensor_count": 13,
+  "winner_selected": false
+}

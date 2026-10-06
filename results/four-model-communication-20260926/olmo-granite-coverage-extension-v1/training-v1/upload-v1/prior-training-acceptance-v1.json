@@ -1,0 +1,21 @@
+{
+  "approved": true,
+  "config_sha256": "ef04831ace906c11afde85d05db67a4b8974e2e581f8b94b48bbc442b8647656",
+  "physical_closure": {
+    "bytes": 539617,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-route-v1/training-admission-retry-v1/training-physical-closure-v1.json",
+    "sha256": "27d522d552e7ced806b271e4a57bd76bc9ac40e1015ba376b56e71b5c7c65956"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "result": {
+    "bytes": 3485,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-route-v1/training-admission-retry-v1/retrieved-training-v1/run-v1/result.json",
+    "sha256": "87d8c9451b72dbae2941805688f20fa039dd22b1127646100d29948767797d9b"
+  },
+  "route_qualified": false,
+  "schema": "olmo-granite-route-training-independent-acceptance/v1",
+  "verdict": "ACCEPT_VALID_ROUTE_TRAINING_PHASE",
+  "winner_selected": false
+}

@@ -1,0 +1,21 @@
+{
+  "dataset_contents_transferred": false,
+  "frozen_dataset_hashes_only": {
+    "data/dev.json": "0c806a4250870c3581b17b45514d98fc4c0d87b704102d7759349e90063cdd91",
+    "data/final.json": "97f8b615d45791e67a40ee88943d4314c6b2feedd3b017c7f502f7fcb5ab57eb",
+    "data/test.json": "f6a463750e86d046ef26911a99892f30de88e7a5d40ab57062d95101424fbe4a",
+    "data/train.json": "81895b15a43d7ab86b35f4481ab68c0ef997263927502900dbbd586d8e994856",
+    "data/warmup.json": "97d26a6349050249e01a41f795f8f1cbc2fbb4cd379d55faec43919da54de832",
+    "prepare/derived-counterfactual-cases.json": "7ad4859da6636530ceef3ef6ed1c5751e1692999a9c0bc33e4ed5a5caf60b513"
+  },
+  "local_dataset_source": "existing remote-evidence/campaign-v7 copies, byte-matched to remote hashes",
+  "metadata_sha256": {
+    "campaign-v9/config.json": "8c019b5b08df65c6c30a2a72570b9610ccf8cc4f74910490d30a7ba4ea253c7f",
+    "campaign-v9/data/hashes.json": "daee76ef45f1bc1b1232f35165afd1d85fcc7d7edb2967d413fc3eee5ffe8f06",
+    "campaign-v9/iteration.json": "00a258e3fded8fdbe42a39f5eb00910db4d1805d872b8a721cfd8943f8ece58d",
+    "campaign-v9/prepare/DONE.json": "0428a809c7215b5d5e9c649cf296d4570d4b0c14c1c114a17ae738d3bf4beb20",
+    "campaign-v9/prepare/independent-tokenizer-audit.json": "2996d8e3f83e56660999fffc68cfdcd4c57db9b4907d2418b625f665b5d14a34",
+    "prepare-v9-exit.json": "7eb2540f52666ff09ce2da8ec926910a9a75411a61ae0ec9088bdd8e5be42e3a",
+    "prepare-v9-supervisor.json": "a5645ad7dfdc4e1162c3225ea3ca26f6373e2744f4b7d7ee1ec8896a3ef3e39c"
+  }
+}

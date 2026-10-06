@@ -1,0 +1,21 @@
+{
+  "adapter_implementation_approved": false,
+  "amendment": {
+    "bytes": 5836,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/availability-identity-contract-v1/IDENTITY-CONTRACT-AMENDMENT.md",
+    "sha256": "024e74f57aa6d43590382afe3850fdfb2ee55226bba91da0726ca10c731b9d27"
+  },
+  "approved": true,
+  "gpu_execution_approved": false,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "retry_execution_approved": false,
+  "reviewed_by": "independent_local_probe_review",
+  "route_qualified": false,
+  "schema": "qwen-granite-latent-capacity-availability-identity-contract-review/v1",
+  "scope": "auditor identity-validation implementation and tests only; independent code review required before one CPU retry",
+  "selection_approved": false,
+  "verdict": "APPROVE_PROSPECTIVE_AVAILABILITY_IDENTITY_CONTRACT_REPAIR",
+  "winner_selected": false
+}

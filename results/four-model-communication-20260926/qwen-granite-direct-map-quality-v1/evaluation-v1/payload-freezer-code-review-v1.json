@@ -1,0 +1,23 @@
+{
+  "approved": true,
+  "files": {
+    "freeze_evaluation_payload.py": {
+      "bytes": 8060,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/freeze_evaluation_payload.py",
+      "sha256": "8581a5ebbb4bf33cec0c7fb4dccda145c8f76bb5e19a7be8f8f2618fc68f92b4"
+    },
+    "test_freeze_evaluation_payload.py": {
+      "bytes": 4621,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/test_freeze_evaluation_payload.py",
+      "sha256": "ba8aa1fcd008d24587a5657a8e098a0996baa9576b327f6dab49484d5d9475b0"
+    }
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reviewed_by": "/root/local_probe_review",
+  "route_qualified": false,
+  "schema": "qwen-granite-direct-map-quality-evaluation-component-code-review/v1",
+  "verdict": "APPROVE_EXCLUSIVE_REVIEW_BOUND_EVALUATION_PAYLOAD_FREEZER",
+  "winner_selected": false
+}

@@ -1,0 +1,39 @@
+{
+  "artifact_bytes": {
+    "attention-response-v1-prepare-exit.json": 219,
+    "attention-response-v1-smoke-exit.json": 217,
+    "attention-response-v1-supervisor.json": 6213,
+    "attention-response-v1-train-exit.json": 217,
+    "attention-response-v1/train/DONE.json": 1280,
+    "attention-response-v1/train/coverage.json": 18199,
+    "attention-response-v1/train/events.jsonl": 168494,
+    "attention-response-v1/train/models.json": 12164,
+    "attention-response-v1/train/state-proof.json": 5223,
+    "attention-response-v1/train/training-policy.json": 687,
+    "audit-attention-response-v1-supervisor.json": 4041,
+    "prepare-attention-response-v1-supervisor.json": 4634
+  },
+  "artifact_sha256": {
+    "attention-response-v1-prepare-exit.json": "b34fafe2b160195421a9125618f7845a5d0dca6ae625791b9cefc93108bf403f",
+    "attention-response-v1-smoke-exit.json": "25791adc6119ebe338a7a3c63a02cb14a6f83e13e7bcbb7dea812a8768dcf5e0",
+    "attention-response-v1-supervisor.json": "767864f8a846955f2007b24dae7e48caf312d30272d90e0cd33af788225bdb4c",
+    "attention-response-v1-train-exit.json": "2c42f0aeaa6666df29ed2ae3d6379991cad303e45d2cd49c72f9e20afae0917c",
+    "attention-response-v1/train/DONE.json": "a7cf6b8383c24425509e49988b10ca90aec771c73da9ddd7fee2afba56f43ad6",
+    "attention-response-v1/train/coverage.json": "3719cf50847d1ca61f863eadc7df1a71113d183d21ec507afbee15e7ce061f40",
+    "attention-response-v1/train/events.jsonl": "e3eb3f17fd52f2fc36d20df19d2d006111b69d3c2444d541ba6a7f299867e0e7",
+    "attention-response-v1/train/models.json": "63319f0f4b356afc064641e95722c515614a60796c54de9ea774eace43adf995",
+    "attention-response-v1/train/state-proof.json": "54eff986f97ebdff820f9f3d975b815edb2142026a5dd35ded99a5e82c4a6da4",
+    "attention-response-v1/train/training-policy.json": "1a54030e7407fa728d3a4cd99e61c542fdc047a40e9543d520e7d58f3164199c",
+    "audit-attention-response-v1-supervisor.json": "a5908bbebbaef4b6a4b6d6481e030149ed3cd88234091bfe21e9135f717533b9",
+    "prepare-attention-response-v1-supervisor.json": "06f4753c4faad0ec9bf4a0e5bd3249d04d813866bda5f7d209e67cf3a893df8d"
+  },
+  "checkpoint_or_tensor_payloads_transferred": false,
+  "collector_sha256": "fa95076d6901309f38d99b96667fba13769f59d82a1260dfb1b7c0452e9f8795",
+  "final_artifacts_transferred": false,
+  "frozen_dataset_contents_transferred": false,
+  "host": "ubuntu@209.20.157.40",
+  "kind": "training",
+  "remote_root": "/home/ubuntu/cross-family-scale72-20261003",
+  "schema_version": "scale72-attention-response-transfer-receipt/v1",
+  "transfer_utility_sha256": "fa95076d6901309f38d99b96667fba13769f59d82a1260dfb1b7c0452e9f8795"
+}

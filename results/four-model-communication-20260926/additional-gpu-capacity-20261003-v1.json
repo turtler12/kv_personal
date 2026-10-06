@@ -1,0 +1,39 @@
+{
+  "files_deleted": false,
+  "hosts": {
+    "209.20.157.40": {
+      "candidate_compute_owners": [],
+      "candidate_free_mib": 81080,
+      "disk_available_reported": "25T",
+      "free_candidate_indices": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "gpu_memory_total_mib": 81559,
+      "protected_compute_pid": 2279860,
+      "protected_gpu_indices": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    "68.209.74.213": {
+      "candidate_compute_owners": [],
+      "candidate_free_mib": 81079,
+      "disk_available_reported": "4.5T",
+      "free_candidate_indices": [
+        0,
+        1
+      ],
+      "gpu_memory_total_mib": 81559
+    }
+  },
+  "jobs_started": false,
+  "observed_at_approximately": 1791015530.721536,
+  "read_only": true,
+  "schema": "additional-gpu-capacity-observation/v1",
+  "scope": "Capacity observation only; fresh process/capacity/lock checks and bounded task payload review needed before any allocation."
+}

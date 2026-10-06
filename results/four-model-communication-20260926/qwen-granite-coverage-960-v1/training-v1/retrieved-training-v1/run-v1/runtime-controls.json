@@ -1,0 +1,15 @@
+{
+  "allocator_limit_bytes": 47244640256,
+  "cublas_workspace_config": ":4096:8",
+  "cuda_visible_devices": "GPU-6921986c-762e-7cca-b03f-abc354e13109",
+  "cudnn_allow_tf32": false,
+  "deterministic_algorithms": true,
+  "matmul_allow_tf32": false,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-coverage-960-training-runtime-controls/v1",
+  "seed": 2026100222,
+  "winner_selected": false
+}

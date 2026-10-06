@@ -1,0 +1,16 @@
+MAIN
+{"status": "ready", "ready": true, "error": null, "loaded_models": ["qwen3-32b", "qwen3-8b"], "sessions": 2, "cache_bytes": 1301299200, "loaded_mappers": [], "telemetry": {"qwen3-8b": {"prefill_tokens": 60262, "transfer_native_tokens": 0, "transfer_refresh_tokens": 0, "decode_forward_tokens": 25165}, "qwen3-32b": {"prefill_tokens": 60262, "transfer_native_tokens": 0, "transfer_refresh_tokens": 0, "decode_forward_tokens": 18096}}}
+    PID    PPID STAT     ELAPSED CMD
+2509659       1 S       02:09:48 /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python demos/onetriangle-transfer/gpu_job.py --run-dir runtime/server-run-v3 --gpus 4,5,6 -- env ONETRIANGLE_LOCAL_FILES_ONLY=true ONETRIANGLE_MAX_CONTEXT_TOKENS=16384 ONETRIANGLE_MAX_SESSIONS=8 ONETRIANGLE_MAX_CACHE_BYTES=17179869184 ONETRIANGLE_MAPPER_PATHS={"qwen3-8b->qwen3-32b":"/home/ubuntu/onetriangle-qwen-generalization-20261004/weights/best.pt"} /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python demos/onetriangle-transfer/server.py --engine --port 8776 --results /home/ubuntu/onetriangle-qwen-generalization-20261004/results
+2509666 2509659 Sl      02:09:48 /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python demos/onetriangle-transfer/server.py --engine --port 8776 --results /home/ubuntu/onetriangle-qwen-generalization-20261004/results
+MAINEXIT
+SECOND
+{"status": "ready", "ready": true, "error": null, "loaded_models": ["qwen3-32b", "qwen3-8b"], "sessions": 1, "cache_bytes": 3670016, "loaded_mappers": [], "telemetry": {"qwen3-8b": {"prefill_tokens": 0, "transfer_native_tokens": 0, "transfer_refresh_tokens": 0, "decode_forward_tokens": 0}, "qwen3-32b": {"prefill_tokens": 14, "transfer_native_tokens": 0, "transfer_refresh_tokens": 0, "decode_forward_tokens": 0}}}
+    PID    PPID STAT     ELAPSED CMD
+2518288       1 S          40:32 /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python demos/onetriangle-transfer/gpu_job.py --run-dir runtime/no-context-server-run-v3 --gpus 7 -- env ONETRIANGLE_LOCAL_FILES_ONLY=true ONETRIANGLE_DTYPE=bfloat16 ONETRIANGLE_ATTENTION_IMPLEMENTATION=sdpa ONETRIANGLE_MAX_CONTEXT_TOKENS=16384 ONETRIANGLE_MAX_SESSIONS=4 ONETRIANGLE_MAX_CACHE_BYTES=4294967296 ONETRIANGLE_MODELS={"qwen3-8b":{"model_id":"Qwen/Qwen3-8B","revision":"b968826d9c46dd6066d109eabc6255188de91218","device":"cpu","thinking":true,"label":"Qwen3 8B CPU source"},"qwen3-32b":{"model_id":"Qwen/Qwen3-32B","revision":"9216db5781bf21249d130ec9da846c4624c16137","device":"cuda:0","thinking":true,"label":"Qwen3 32B no-context target"}} /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python demos/onetriangle-transfer/server.py --engine --port 8777 --results /home/ubuntu/onetriangle-qwen-generalization-20261004/no-context-results
+2518292 2518288 Sl         40:32 /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python demos/onetriangle-transfer/server.py --engine --port 8777 --results /home/ubuntu/onetriangle-qwen-generalization-20261004/no-context-results
+GPU
+2509666, GPU-ea009b3e-2d3e-9919-80ab-32f9d9c9643f, 17956
+2509666, GPU-1eb2f5ea-1cb6-f9c0-dd7e-623b52618563, 33376
+2509666, GPU-780a85bb-fa82-8b95-d13c-f974ec48477b, 33332
+2518292, GPU-1376d956-093f-18f2-7bed-cdb5f616ad61, 63206

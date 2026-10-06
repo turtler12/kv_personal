@@ -1,0 +1,65 @@
+{
+  "all_parameter_versions_advanced": true,
+  "approved": true,
+  "checkpoint_files_statted": 2,
+  "collector_response": {
+    "bytes": 169434,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/feasibility-source-contract-v2/collector-response-v1.json",
+    "sha256": "78694996eaf9318c94d2c0f9e0e00956e86b50f24243c5097910dbb370706809"
+  },
+  "config": {
+    "bytes": 9766,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/feasibility-source-contract-v2/protocol-h100-v1.json",
+    "sha256": "939b6321099eca1e7d80f3b462934c1bbd44e928eeb545fda5600b8492685b39"
+  },
+  "config_sha256": "939b6321099eca1e7d80f3b462934c1bbd44e928eeb545fda5600b8492685b39",
+  "elapsed_seconds": 392.94232511520386,
+  "endpoints_written": 0,
+  "external_owner_baseline_preserved": true,
+  "fixed_probe_order_verified": true,
+  "forward_backward_passes": 8,
+  "historical_tensor_files_rehashed": 0,
+  "optimizer_moments_step_one_retained_through_second_backward": true,
+  "optimizer_steps": 4,
+  "original_lock_released": true,
+  "physical_closure": {
+    "bytes": 9934,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/feasibility-source-contract-v2/feasibility-v1-physical-closure-v1.json",
+    "sha256": "14f69071d13fefff737ec0218670042ed930a99b9debb8cfd5bd224908add4c2"
+  },
+  "probe_source_files_statted": 2,
+  "probes": 4,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "resource_maxima_bytes": {
+    "allocated": 38530557440,
+    "own_gpu": 45625638912,
+    "peak_allocated": 41185139712,
+    "peak_reserved": 44912607232,
+    "reserved": 44912607232,
+    "rss": 6154870784
+  },
+  "resource_minima_bytes": {
+    "disk_free": 2576605863936,
+    "gpu_free": 20007878656,
+    "host_available": 458632810496
+  },
+  "resource_rows": 16,
+  "result": {
+    "bytes": 3821,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/feasibility-source-contract-v2/retrieved-feasibility-v1/run-v1/result.json",
+    "sha256": "8e57e2c9e2f06418972bb75a0a14098653dff884080708b83d2c05125fb6255e"
+  },
+  "route_qualified": false,
+  "schema": "olmo-granite-primary-capacity-feasibility-independent-acceptance/v1",
+  "strict_zero_cleanups": 4,
+  "tensor_values_loaded": 0,
+  "treatment_capacity_decoder_gradient_norms": [
+    2.478984832763672,
+    2.8958468437194824
+  ],
+  "treatment_initial_output_and_base_gradient_equality": true,
+  "verdict": "ACCEPT_VALID_PRIMARY_CAPACITY_FEASIBILITY",
+  "winner_selected": false
+}

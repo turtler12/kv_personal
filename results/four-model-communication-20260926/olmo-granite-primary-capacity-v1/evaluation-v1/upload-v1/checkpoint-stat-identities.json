@@ -1,0 +1,28 @@
+{
+  "files": [
+    {
+      "bytes": 785536313,
+      "device": 64769,
+      "inode": 168514642,
+      "mtime_ns": 1791221035546023227,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-primary-capacity-v1/training-v1/attempt-v1/run-v1/fixed_primary_control/adapter-endpoint-fixed_primary_control-02048.pt"
+    },
+    {
+      "bytes": 974280563,
+      "device": 64769,
+      "inode": 168514655,
+      "mtime_ns": 1791224234685236468,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-primary-capacity-v1/training-v1/attempt-v1/run-v1/independent_rank64_treatment/adapter-endpoint-independent_rank64_treatment-02048.pt"
+    },
+    {
+      "bytes": 785536313,
+      "device": 64769,
+      "inode": 168513224,
+      "mtime_ns": 1791023901239377859,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/initialization-trace-retry-v1/attempt-v1/run-v1/initialization/adapter-seeded-untrained.pt"
+    }
+  ],
+  "historical_files_hashed": 0,
+  "schema": "olmo-granite-primary-capacity-evaluation-checkpoint-stat-anchors/v1",
+  "training_physical_closure_sha256": "d02b15a5b3751dac897662145ec3cac31b1d8b445560d761fd39114d470ed4fa"
+}

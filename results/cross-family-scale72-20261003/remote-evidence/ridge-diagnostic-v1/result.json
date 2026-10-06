@@ -1,0 +1,118 @@
+{
+  "captures": {
+    "bytes_rehashed": 226750276608,
+    "contexts": 1024,
+    "elapsed_seconds_diagnostic_not_benchmark": 360.6218645791523,
+    "rows": 494272
+  },
+  "design": {
+    "bound_formula": "||w_j||_2 <= ||y_j||_2 / (2*sqrt(lambda*n))",
+    "input_features": 4096,
+    "maximum_spd_ridge_solution_bound": 5.000001691576387,
+    "maximum_target_column_l2_norm": 703.0450443887606,
+    "normalized_diagonal_addition": 0.01,
+    "normalized_x_finite": true,
+    "normalized_y_finite": true,
+    "output_features": 2048,
+    "ridge_lambda": 0.01,
+    "rows": 494272,
+    "unnormalized_diagonal_addition_lambda_times_n": 4942.72
+  },
+  "elapsed_seconds_diagnostic_not_benchmark": {
+    "chunked_fp64_gram_and_cholesky_solve": 0.4880769648589194,
+    "device_transfer_and_normalization": 0.9102116259746253,
+    "original_fp32_gram_and_double_solve": 0.5551200839690864
+  },
+  "final_or_development_data_read": false,
+  "gpu": {
+    "cuda_matmul_allow_tf32": false,
+    "float32_matmul_precision": "highest",
+    "name": "NVIDIA H100 80GB HBM3",
+    "total_memory_bytes": 85017624576,
+    "uuid": "f8302f61-3a57-df07-2e7b-f7b6b28a89d7",
+    "visible_devices": "0"
+  },
+  "matrix_comparison": {
+    "fp32_regularized_system": {
+      "cholesky_info": 764,
+      "condition_from_eigenvalues": null,
+      "finite": true,
+      "maximum_eigenvalue": 841.4949935911902,
+      "minimum_eigenvalue": -0.020981401056989247,
+      "non_positive_definite": true,
+      "symmetry_max_abs": 0.0,
+      "symmetry_relative_frobenius": 0.0
+    },
+    "fp64_regularized_system": {
+      "cholesky_info": 0,
+      "condition_from_eigenvalues": 84149.47492612695,
+      "finite": true,
+      "maximum_eigenvalue": 841.4947491504528,
+      "minimum_eigenvalue": 0.009999999998683097,
+      "non_positive_definite": false,
+      "symmetry_max_abs": 0.0,
+      "symmetry_relative_frobenius": 0.0
+    },
+    "gram_relative_frobenius_difference_fp32_vs_fp64": 0.00043248990312139216,
+    "rhs_relative_frobenius_difference_fp32_vs_fp64": 0.0004037776888850968
+  },
+  "provenance": {
+    "capture_contexts_sha256": "992842169fdd84b8c83b211b752561a5a12f3f04a40af3763efa91eae44b9585",
+    "capture_manifest_sha256": "3b2d420c0cac14470112728557321c47f98dee392915f3b3df4ef7ca01bbe3f8",
+    "checkpoint": "/home/ubuntu/cross-family-scale72-20261003/campaign-v5/train/checkpoints/step-00000.pt",
+    "checkpoint_sha256": "419428cfd3e8c77a5be41163d0ae4bef57423bce5d26c5a492f86b947f2e40ab",
+    "config_sha256": "5bf843cecfec6c13f3755f652e95b8b742d06d39d849ca7291a0a343f8bd9dd6",
+    "derived_cases_sha256": "7ad4859da6636530ceef3ef6ed1c5751e1692999a9c0bc33e4ed5a5caf60b513",
+    "diagnostic_script_sha256": "f4d63ae3352e63ee64597fa92608eedc50cfe502f2935aca8ab98ffcbaabcc5f",
+    "independent_tokenizer_audit_sha256": "3ca89801ef15ec9b3f9988d960e525ceb1b78caf1e20cfa58896ced9cc099366",
+    "train_cases_sha256": "81895b15a43d7ab86b35f4481ab68c0ef997263927502900dbbd586d8e994856",
+    "train_done_sha256": "c20f4af3c72d1f2c0d432408ee6339940a32c7927c74d5c71f177686991cfead"
+  },
+  "purpose": "compare the frozen v5 FP32 normal equations with the same ridge objective accumulated in FP64",
+  "schema_version": "cross-family-scale72-ridge-diagnostic/v1",
+  "selected_layer": {
+    "rule": "step-zero mapper layer containing the deterministic first global maximum absolute saved coefficient",
+    "saved_worst_coordinate": {
+      "absolute_value": 76.86800384521484,
+      "input_index": 406,
+      "layer": 0,
+      "output_index": 766
+    },
+    "source_layer": 0,
+    "target_layer": 0
+  },
+  "solutions": {
+    "fp64_gram_fp64_cholesky_solve": {
+      "bound_satisfied": true,
+      "cholesky_info": 0,
+      "finite": true,
+      "max_abs_coefficient": 0.23464382566478076,
+      "max_output_column_l2_norm": 0.6912245264588867,
+      "mean_output_column_l2_norm": 0.12664359308576079,
+      "true_relative_residual_against_fp64_system": 2.5916263949708553e-15
+    },
+    "recomputed_original_fp32_gram_double_solve": {
+      "bound_satisfied": false,
+      "finite": true,
+      "max_abs_coefficient": 76.86800384521484,
+      "max_abs_difference_from_saved": 0.0,
+      "max_output_column_l2_norm": 1340.315055218784,
+      "mean_output_column_l2_norm": 203.10263199139203,
+      "relative_difference_from_saved": 0.0,
+      "relative_residual_against_fp32_system": 9.06631224752933e-06,
+      "true_relative_residual_against_fp64_system": 0.13071314256928482
+    },
+    "saved_step_zero": {
+      "bound_satisfied": false,
+      "finite": true,
+      "max_abs_coefficient": 76.86800384521484,
+      "max_output_column_l2_norm": 1340.315055218784,
+      "mean_output_column_l2_norm": 203.10263199139203,
+      "relative_residual_against_fp32_system": 9.06631224752933e-06,
+      "true_relative_residual_against_fp64_system": 0.13071314256928482
+    }
+  },
+  "tensor_exported": false,
+  "time": 1791031215.5529892,
+  "timing_warning": "All elapsed values are synchronized diagnostic timings, not benchmark latency."
+}

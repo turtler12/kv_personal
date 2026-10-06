@@ -1,0 +1,15 @@
+{
+  "approved": true,
+  "archive_sha256": "733b2d0afb9c0cde3b8b52dd318ed51e1a7f67ccb6a50b0af9ca534116bc079b",
+  "config_sha256": "5ddfd0845ddb9fde1f8bf521f841ccb24d1c59bb39fe4a72e29cf0dbc97e1dba",
+  "driver_sha256": "4d67bce0e80edde1513f73555fdf96081ae4986029e5594eca99d704989409c3",
+  "launcher_sha256": "0479e849eef029d84c7c5d084f02ad47b19fc03f05ac7f5da756238d5d5d0604",
+  "manifest_sha256": "70db186432ca30f03adceaa0c5ecf8ddbe381b0c0c71878a9fdf27ebeb8950ae",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "olmo-granite-route-evaluation-independent-readiness/v1",
+  "verdict": "APPROVE_FROZEN_EVALUATION_RUN",
+  "winner_selected": false
+}

@@ -1,0 +1,47 @@
+{
+  "artifact_sha256": {
+    "backward": "c2fb3c23033d14ef52b820543447883726d705294dd9946b315bb524dce593eb",
+    "config": "5bf843cecfec6c13f3755f652e95b8b742d06d39d849ca7291a0a343f8bd9dd6",
+    "models": "e3a42d4be8f1cd4f53eb6558de462c092418355b1c905218407dcb5cb1ac604b",
+    "native_preflight_rows": "dd5fd78f1158b7b692d54708187d6592b53f7b09b989b8058c3f0c43afa601a6",
+    "native_preflight_summary": "b20e1b51f4af0676fba211dc88c3326d89e693630f5cab4ff7ac87b6c8b319b8",
+    "optimized_8k": "ebaf930f69c94c6fc82151d314bf150cdbb0f850b74384e4b384eedec45f5595",
+    "placement": "efd8857806c59e3253c231e619788439afc8a2b0927330dd25dd2c4a2674945a",
+    "rope_roundtrip": "d19b3d3a57381084f13ceba23631e91fde4b1e22deaf96cf3f1f99212a91389d",
+    "smoke_done": "d62d65271922d94c196f8564cc00fd8a66777b922da66cfaf69c0fb09ccad606",
+    "smoke_exit": "82996a97021e4e11bfc6b8a3b4fb1f1b827116a01bec1e62bbbd4c5863905108"
+  },
+  "campaign": "campaign-v5",
+  "checks": {
+    "done_artifact_hashes_verified": [
+      "placement.json",
+      "rope-roundtrip.json",
+      "native-preflight-summary.json",
+      "backward.json",
+      "optimized-8k.json"
+    ],
+    "native_preflight_rows": 64,
+    "native_split_token_eos_exact_cases": 16,
+    "optimized_8k_finite": true,
+    "paired_backward_buckets": [
+      128,
+      1024
+    ],
+    "placement_gpus": [
+      "NVIDIA H100 80GB HBM3",
+      "NVIDIA H100 80GB HBM3",
+      "NVIDIA H100 80GB HBM3",
+      "NVIDIA H100 80GB HBM3"
+    ],
+    "rope_roundtrip_records": 4,
+    "smoke_exit_new_success": true
+  },
+  "limitations": [
+    "Smoke uses 16 warmup cases and does not evaluate mapped dense/sparse quality or any development/final acceptance gates.",
+    "The optimized 8K row establishes finite logits only; it is not a quality, latency, or throughput result.",
+    "No completed training, checkpoint selection, paired development, or final artifacts were audited here."
+  ],
+  "schema_version": "independent-scale72-v5-smoke-validation/v1",
+  "scope": "smoke completion receipt, integrity hashes, paired backward smoke, raw native preflight, RoPE roundtrip, GPU placement, and optimized 8K finite-logit smoke only",
+  "validation_passed": true
+}

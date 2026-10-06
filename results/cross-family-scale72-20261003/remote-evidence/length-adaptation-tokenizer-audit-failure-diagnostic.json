@@ -1,0 +1,48 @@
+{
+  "case_sha256": "1f3d307234328bbae1c896b86d05c44cd1a1a0bc590e2d1a74e61a9c794c80e1",
+  "cases": 256,
+  "cpu_only": true,
+  "examples": [
+    {
+      "actual_source_tokens": 1055,
+      "bucket": 1024,
+      "case_source_tokens": 159,
+      "failed": [
+        "case_source_token_count"
+      ],
+      "raw_source_tokens": 1055
+    },
+    {
+      "actual_source_tokens": 2079,
+      "bucket": 2048,
+      "case_source_tokens": 159,
+      "failed": [
+        "case_source_token_count"
+      ],
+      "raw_source_tokens": 2079
+    },
+    {
+      "actual_source_tokens": 4127,
+      "bucket": 4096,
+      "case_source_tokens": 159,
+      "failed": [
+        "case_source_token_count"
+      ],
+      "raw_source_tokens": 4127
+    },
+    {
+      "actual_source_tokens": 8223,
+      "bucket": 8192,
+      "case_source_tokens": 159,
+      "failed": [
+        "case_source_token_count"
+      ],
+      "raw_source_tokens": 8223
+    }
+  ],
+  "failed_condition_counts": {
+    "case_source_token_count": 256
+  },
+  "raw_rows_sha256": "1c9a44efe995c247eac0df42169443761a0076cf07c99e83bfed9aaaa0cb4be2",
+  "time": 1791174318.3539011
+}

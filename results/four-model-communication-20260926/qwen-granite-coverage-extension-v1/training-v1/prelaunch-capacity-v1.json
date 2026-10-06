@@ -1,0 +1,13 @@
+{
+  "disk_free_bytes": 2618822012928,
+  "gpu_free_mib": [
+    "GPU-6921986c-762e-7cca-b03f-abc354e13109, 77451"
+  ],
+  "gpu_owners": [],
+  "host_available_bytes": 516526243840,
+  "lock_device": 64769,
+  "lock_free": true,
+  "lock_inode": 19190451,
+  "observed_unix": 1791017422.0492551,
+  "study_training_root_exists": false
+}

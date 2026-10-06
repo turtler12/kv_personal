@@ -1,3 +1,4 @@
+# pyright: reportMissingImports=false
 """Data leakage and accumulated answer-gradient tests for the scaling runner."""
 import copy
 import re
@@ -58,6 +59,33 @@ def test_fact_identity_excludes_filler_and_detects_swapped_split_leakage():
     contaminated['test'][0]['prefix'] = a['wrong_prefix']
     with pytest.raises(ValueError, match='leak'):
         validate_splits(contaminated)
+
+
+def test_generate_splits_skips_historical_fact_identities():
+    tok = ToyTokenizer()
+    baseline = generate_splits(
+        tok, tok, seed=23, train_count=1, dev_count=1, test_count=1,
+        warmup_count=1, buckets=(128,)
+    )
+    excluded = {
+        identity(baseline['train'][0]['prefix']),
+        identity(baseline['train'][0]['wrong_prefix']),
+    }
+    regenerated = generate_splits(
+        tok, tok, seed=23, train_count=1, dev_count=1, test_count=1,
+        warmup_count=1, buckets=(128,), excluded_identities=excluded
+    )
+    observed = {
+        identity(case[field])
+        for cases in regenerated.values()
+        for case in cases
+        for field in ('prefix', 'wrong_prefix')
+    }
+    assert observed.isdisjoint(excluded)
+    assert regenerated == generate_splits(
+        tok, tok, seed=23, train_count=1, dev_count=1, test_count=1,
+        warmup_count=1, buckets=(128,), excluded_identities=excluded
+    )
 
 
 def test_sequential_all_question_update_reaches_mapper_only():

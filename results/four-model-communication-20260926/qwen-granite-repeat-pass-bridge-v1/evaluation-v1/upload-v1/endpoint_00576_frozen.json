@@ -1,0 +1,46 @@
+{
+  "added_updates": 512,
+  "cumulative_updates": 576,
+  "endpoint": {
+    "bytes": 5302,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/training-v1/attempt-v1/run-v1/training/adapter-endpoint-00576.json",
+    "sha256": "ffd1e0ec157ba41c79acd5a356e962ca6f69edd79b6112306a7ee438a3e0f22c"
+  },
+  "endpoint_change_proof": {
+    "bytes": 476,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/training-v1/attempt-v1/run-v1/training/endpoint-change-proof.json",
+    "sha256": "9b1a427e9aee3135d1a084a1e563ff2926d20c25ebd4bfc1192c1ec60965ffae"
+  },
+  "evaluation_observed": false,
+  "final_optimizer_state": {
+    "bytes": 1547,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/training-v1/attempt-v1/run-v1/training/optimizer-state-final.json",
+    "sha256": "4fee7d0500edea775773cd029f64c417251f1d48d9fbfdb0b7681e5e1419e616"
+  },
+  "fresh_optimizer": true,
+  "optimizer_state_resumed": false,
+  "optimizer_steps": 512,
+  "prior_updates": 64,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-coverage-extension-training-endpoint-frozen/v1",
+  "seeded_control_identity": {
+    "bytes": 5641,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/training-v1/attempt-v1/run-v1/training/seeded-control-identity.json",
+    "sha256": "8e9d81790a4d3290c873b0ab88364d2e40dbf6e0f8be417ad6c8bacfd84cb79f"
+  },
+  "starting_checkpoint_identity": {
+    "bytes": 1296,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/training-v1/attempt-v1/run-v1/training/starting-checkpoint-identity.json",
+    "sha256": "6bf22a52918853d0dff473ca18a78a8469a40472496d227f66f75b8d9910403a"
+  },
+  "training_summary": {
+    "bytes": 1128,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/training-v1/attempt-v1/run-v1/training/summary.json",
+    "sha256": "ed1c01e28017dc262b94f1f5c4a63c15aed35594016b567a25653605146669c3"
+  },
+  "updates": 512,
+  "winner_selected": false
+}

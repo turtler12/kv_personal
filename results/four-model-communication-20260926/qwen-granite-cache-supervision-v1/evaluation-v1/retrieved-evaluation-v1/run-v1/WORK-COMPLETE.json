@@ -1,0 +1,18 @@
+{
+  "completed_unix": 1791241197.4016519,
+  "config_sha256": "c1b8427c0e643782df8bfe7594dfb87eee95e363bc264e70c31487c412d297f6",
+  "flags": {
+    "promotion_allowed": false,
+    "qualification_allowed": false,
+    "quality_certified": false,
+    "route_qualified": false,
+    "winner_selected": false
+  },
+  "pid": 565748,
+  "result": {
+    "bytes": 12354,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/evaluation-v1/attempt-v1/run-v1/result.json",
+    "sha256": "63ad9d4b9e7c0a038903719136e43e2b82bd27357e355066a1e3254de4fcfb57"
+  },
+  "schema": "qwen-granite-cache-supervision-evaluation-work-complete/v1"
+}

@@ -1,0 +1,37 @@
+{
+  "artifact_sha256": {
+    "config.json": "dfae9637b71fc060076aeb2ba13b4953d3544e95df43e3aa766d0566c17fb5a0",
+    "data/train.json": "81895b15a43d7ab86b35f4481ab68c0ef997263927502900dbbd586d8e994856",
+    "prepare/derived-counterfactual-cases.json": "7ad4859da6636530ceef3ef6ed1c5751e1692999a9c0bc33e4ed5a5caf60b513",
+    "prepare/independent-tokenizer-audit.json": "2a838399fc3d248be55dfd2e83b7d7fc630d4e828a05da3e3d9b46edc10ea69b",
+    "train/capture-events-extract.json": "be8efcae3c8127256845493a2c1d0fc53b73d9ae48a043814ed701b58a31ad92",
+    "train/capture-manifest.json": "3b2d420c0cac14470112728557321c47f98dee392915f3b3df4ef7ca01bbe3f8",
+    "train/paired-capture-contexts.json": "992842169fdd84b8c83b211b752561a5a12f3f04a40af3763efa91eae44b9585"
+  },
+  "campaign": "campaign-v6",
+  "checks": {
+    "context_ids_prefix_identities_token_hashes_match_prepared_cases": true,
+    "event_context_file_case_matches": true,
+    "events_completed_sequential_1_to_1024": true,
+    "manifest_positive_bytes_and_sha256_format": true,
+    "ordered_original_counterfactual_pairs": true,
+    "preparation_audit_config_and_derived_sha_bound": true,
+    "unique_capture_files": true,
+    "v5_capture_manifest_byte_identical": true
+  },
+  "counts": {
+    "capture_events": 1024,
+    "contexts": 1024,
+    "declared_capture_bytes": 226750276608,
+    "derived_cases": 512,
+    "manifest_entries": 1024,
+    "original_cases": 512
+  },
+  "limitations": [
+    "Capture tensor payloads remain remote and were not independently loaded or rehashed by this audit; manifest digests were format-checked only.",
+    "Training remains active; this does not validate optimizer updates, training completion, checkpoints, selection, development or final outcomes, quality or latency."
+  ],
+  "schema_version": "independent-scale72-v6-capture-metadata-validation/v1",
+  "scope": "Retrieved capture manifest, context and event metadata checked against frozen prepared cases; no tensor payload audit.",
+  "validation_passed": true
+}

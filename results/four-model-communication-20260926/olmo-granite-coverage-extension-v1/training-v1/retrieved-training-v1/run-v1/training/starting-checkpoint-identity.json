@@ -1,0 +1,35 @@
+{
+  "accepted": {
+    "bytes": 785536249,
+    "device": 64769,
+    "inode": 168510348,
+    "mtime_ns": 1790997538065716312,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/training-admission-retry-v1/attempt-v1/run-v1/training/adapter-endpoint-02048.pt"
+  },
+  "after": {
+    "bytes": 785536249,
+    "device": 64769,
+    "inode": 168510348,
+    "mtime_ns": 1790997538065716312,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/training-admission-retry-v1/attempt-v1/run-v1/training/adapter-endpoint-02048.pt"
+  },
+  "before": {
+    "bytes": 785536249,
+    "device": 64769,
+    "inode": 168510348,
+    "mtime_ns": 1790997538065716312,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/training-admission-retry-v1/attempt-v1/run-v1/training/adapter-endpoint-02048.pt"
+  },
+  "binding": {
+    "bytes": 785536249,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/training-admission-retry-v1/attempt-v1/run-v1/training/adapter-endpoint-02048.pt",
+    "sha256": "4c307b4d074703e8c5eff1571e59e10a7fbf35c6b22dd6fa3ae202226eb6683d"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "olmo-granite-coverage-extension-starting-checkpoint-identity/v1",
+  "unchanged": true,
+  "winner_selected": false
+}

@@ -1,0 +1,20 @@
+{
+  "approved": true,
+  "availability_audit_required_before_selection_implementation_or_gpu": true,
+  "data_selection_approved": false,
+  "gpu_execution_approved": false,
+  "implementation_approved": false,
+  "promotion_allowed": false,
+  "proposal": {
+    "bytes": 15984,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/PROPOSAL.md",
+    "sha256": "ae6f8369c08fc357b8ef2da19bf04709b1e6b69cef510d0efdf16633e3e72ec2"
+  },
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reviewed_by": "/root/local_probe_review",
+  "route_qualified": false,
+  "schema": "qwen-granite-latent-capacity-proposal-independent-review/v1",
+  "verdict": "APPROVE_PROSPECTIVE_LATENT_CAPACITY_PROPOSAL_ONLY",
+  "winner_selected": false
+}

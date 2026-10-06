@@ -1,0 +1,80 @@
+{
+  "gh200": {
+    "disk_free": 2707532107776,
+    "gpu": [
+      "GPU-6921986c-762e-7cca-b03f-abc354e13109, 52707 MiB, 0 %"
+    ],
+    "host_available": [
+      "MemAvailable:   473779136 kB"
+    ],
+    "lock": {
+      "dev": 64769,
+      "held": false,
+      "ino": 19190451
+    },
+    "owners": [
+      "GPU-6921986c-762e-7cca-b03f-abc354e13109, 25085, 25260 MiB"
+    ],
+    "unix": 1790994344.6053092
+  },
+  "h100": {
+    "competing_DONE.json": {
+      "artifact_sha256": {
+        "config": "bbb7a0c3dc21a3475d04e19e743d391e2b323d4d610e211c1a5c7d89140f890d",
+        "development_summary": "ad7bc7f3c992c1fb2ddb5d1859bc254514a6a3bfa3685330773647b752c1dcc5",
+        "final_rows": "1eb4c7efe2ceab6ba49cc67a8e13c0a71ff82620c4f41a2c0025020d5f9fc13c",
+        "final_summary": "0ca6ad12612fad91d68ac622c82002a94e3d47ad30c22d5aa67a3f4cad30ff6e"
+      },
+      "checkpoint_sha256": "b54d4d31709c269c5e4c6b2c03ff05a6acbf4cadf50b3c7bbb84311dcaf65174",
+      "development_gates": {
+        "all_timing_logits_finite": true,
+        "dense_sparse_generated_token_eos_exact": true
+      },
+      "final_gates": {
+        "all_timing_logits_finite": true,
+        "dense_sparse_generated_token_eos_exact": true
+      },
+      "selection": null,
+      "time": 1790993390.8571477
+    },
+    "competing_FAILED.json": null,
+    "competing_pid_present": false,
+    "competing_progress.json": {
+      "completed_cases": 256,
+      "schema_version": "cross-family-sparse-alignment-experiment/v1",
+      "stage": "fresh_final",
+      "time": 1790993390.8231525,
+      "total_cases": 256
+    },
+    "disk_free": 3538759852032,
+    "gpu": [
+      "GPU-159d274b-cc96-19b1-783a-9d5685f24c76, 40435 MiB, 0 %",
+      "GPU-884d201e-f9b6-7c1f-7dce-0fed92e25b2e, 62599 MiB, 0 %"
+    ],
+    "host_available": [
+      "MemAvailable:   453707484 kB"
+    ],
+    "lock": {
+      "dev": 64769,
+      "held": false,
+      "ino": 30718008
+    },
+    "owners": [
+      "GPU-159d274b-cc96-19b1-783a-9d5685f24c76, 68068, 40636 MiB",
+      "GPU-884d201e-f9b6-7c1f-7dce-0fed92e25b2e, 68068, 18472 MiB"
+    ],
+    "retry_attempt_exists": false,
+    "retry_dispatch.json": null,
+    "retry_exit.json": null,
+    "retry_launch.json": null,
+    "unix": 1790994344.3467455
+  },
+  "local_payload": {
+    "archive_sha256": "f56b1e00afa981acbab501204e77d3428dad9872d167ea4afc4aa7326afcbf30",
+    "config_sha256": "ef04831ace906c11afde85d05db67a4b8974e2e581f8b94b48bbc442b8647656",
+    "files": 7,
+    "manifest_sha256": "f8b4d9b58f4ada7f3210294b14a50d56d997a310f9a9d472194713ec1fb93753"
+  },
+  "local_research_processes": [],
+  "utc": "2026-10-03T02:25:44.721001+00:00"
+}

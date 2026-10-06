@@ -1,0 +1,14 @@
+{
+  "audit_source_sha256": {
+    "run_completed_length_adaptation_audits_v1.py": "a3388054275acbcbcfd582671c07ee46e586d88895cdab173ca93d5ada519037",
+    "run_completed_length_adaptation_decode_audit_v1.py": "4f08367d6022024a9a8e3732579ddbe46146abe7878b382cb9b915025f8f6eff"
+  },
+  "cuda_hidden": true,
+  "development_supervisor_sha256": "b4fd701caa0142a6ba393412fde6cda5ffa2118d61819532f04bc704e301dd16",
+  "output": "/home/ubuntu/cross-family-scale72-20261003/completed-length-adaptation-cpu-audit-run-v1",
+  "pid": 2516128,
+  "private_payloads_stay_on_original_host": true,
+  "runner_sha256": "a1ad1988480a037d2ed669b1699cc05270d7b0c2415441cd0069f658a9347133",
+  "source": "/home/ubuntu/cross-family-scale72-20261003/completed-length-adaptation-audit-src-v1",
+  "started": 1791169736.535084
+}

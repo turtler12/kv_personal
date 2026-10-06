@@ -1,0 +1,40 @@
+{
+  "artifact_bytes": {
+    "audit-record-order-v1-supervisor.json": 6267,
+    "prepare-record-order-v1-supervisor.json": 6834,
+    "record-order-v1-prepare-exit.json": 219,
+    "record-order-v1-smoke-exit.json": 217,
+    "record-order-v1-supervisor.json": 8413,
+    "record-order-v1-train-exit.json": 218,
+    "record-order-v1/train/DONE.json": 1589,
+    "record-order-v1/train/coverage.json": 20631,
+    "record-order-v1/train/events.jsonl": 184544,
+    "record-order-v1/train/models.json": 12164,
+    "record-order-v1/train/state-proof.json": 5217,
+    "record-order-v1/train/training-policy.json": 687
+  },
+  "artifact_sha256": {
+    "audit-record-order-v1-supervisor.json": "8a3e8df11aa4ed77b538b31e33581f917f7ca7e4705cb85653b7d5734549f5a5",
+    "prepare-record-order-v1-supervisor.json": "7e13a2e4620341a0d371b568e6e30ebf1e2d3443e8804c74e079686147f5fa49",
+    "record-order-v1-prepare-exit.json": "2dc2a72b3d23506aefdc67277a6c6a1542e1145e8668e391faa13cad1bdbfa36",
+    "record-order-v1-smoke-exit.json": "b3035246f13440e33e215814c174aee3c9f4e0b6e5b57b9fb2d87f2c89117a64",
+    "record-order-v1-supervisor.json": "ba94d6d44b0249acbb746613f1f036548669a1c275c47ca29cb1864b06dab470",
+    "record-order-v1-train-exit.json": "fff9d0bf65f41b60abb778872991791202b60b55029a709db25717f45d6ab185",
+    "record-order-v1/train/DONE.json": "c7565c88272ff4d7e42eb9cf6bc52ab3da3b16226ffd0e5b65764ed304d9466a",
+    "record-order-v1/train/coverage.json": "a7fe010535c083955720ab4ea8d1bb79adeb8827d1abce9425f7b0dac53200a3",
+    "record-order-v1/train/events.jsonl": "3e5cb322d3d647a073d37568204847937e161b896ed762f77c3efd141e9630d5",
+    "record-order-v1/train/models.json": "63319f0f4b356afc064641e95722c515614a60796c54de9ea774eace43adf995",
+    "record-order-v1/train/state-proof.json": "9699b711d1e33838d4a18a98bb811ef871db072eda32be1089106bbfe90685fc",
+    "record-order-v1/train/training-policy.json": "dce8c2111a217e3fe88cd5321a7b9032a79f85741ebc9fe2c5679dac3971b994"
+  },
+  "checkpoint_or_tensor_payloads_transferred": false,
+  "collector_sha256": "ffe1a9b87ba7025d1f6f320b62ca7883952027a8a1d89e85441cc123faf6a567",
+  "final_artifacts_transferred": false,
+  "frozen_dataset_contents_transferred": false,
+  "host": "ubuntu@209.20.157.40",
+  "kind": "training",
+  "private_training_arrays_transferred": false,
+  "remote_root": "/home/ubuntu/cross-family-scale72-20261003",
+  "schema_version": "scale72-record-order-transfer-receipt/v1",
+  "transfer_utility_sha256": "ffe1a9b87ba7025d1f6f320b62ca7883952027a8a1d89e85441cc123faf6a567"
+}

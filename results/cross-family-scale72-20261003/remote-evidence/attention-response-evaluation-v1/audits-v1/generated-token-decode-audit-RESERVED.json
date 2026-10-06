@@ -1,0 +1,16 @@
+{
+  "audit_source_sha256": {
+    "run_completed_attention_response_audits_v1.py": "82fa17fd7d564ccf35c77c53e55a2c6803168c6ffc374e5fa470a3eccf4c54b4",
+    "run_completed_attention_response_decode_audit_v1.py": "60dd6d7eff4b292a0a99ff495a89f79ef03656311439c410246e569142a51299"
+  },
+  "campaign": "attention-response-evaluation-v1",
+  "cpu_only": true,
+  "development_supervisor_sha256": "214c5e6140361057ed5482b9a213f898ac53ecf811fc59fc7cfa95fad0d436e3",
+  "lock_inode": 26062851,
+  "pid": 2612065,
+  "schema_version": "scale72-attention-response-decode-audit-attempt/v1",
+  "source_manifest_sha256": "f036813b1487376b19a90762fb42036b0a268d87339bd50830b3afef9482a238",
+  "source_version": "completed-attention-response-audit-src-v1",
+  "started": 1791231819.8741467,
+  "status": "reserved"
+}

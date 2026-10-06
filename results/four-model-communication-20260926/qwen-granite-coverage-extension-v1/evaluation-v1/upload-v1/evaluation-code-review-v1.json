@@ -1,0 +1,47 @@
+{
+  "approved": true,
+  "files": {
+    "build_evaluation_bundle.py": {
+      "bytes": 13935,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-extension-v1/evaluation-v1/build_evaluation_bundle.py",
+      "sha256": "d071f71d7989a66dcd4adcacc3b9e778e432f9be5bb2bc6923e4d9eee3780567"
+    },
+    "collect_evaluation.py": {
+      "bytes": 54995,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-extension-v1/evaluation-v1/collect_evaluation.py",
+      "sha256": "14b8e4c4bebb001fd2a23062714ec5a9413f3ad3aa2976934a6d9b39118b7377"
+    },
+    "compare_extension.py": {
+      "bytes": 3154,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-extension-v1/evaluation-v1/compare_extension.py",
+      "sha256": "b0e2c315c15451bb6e9b2b0d4be10a615995572546ef2e296f8d40aa4c10c4a2"
+    },
+    "eval_phase.py": {
+      "bytes": 50809,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-extension-v1/evaluation-v1/eval_phase.py",
+      "sha256": "3ba3e427b8a369de1068fc518fa189b6dc61373802a32758d83660c1a9895cb0"
+    },
+    "evaluate_extension.py": {
+      "bytes": 7716,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-extension-v1/evaluation-v1/evaluate_extension.py",
+      "sha256": "79418aaf19efc26d15b947d9dd8540966aba4556d98aeed39224487f2e9332bc"
+    },
+    "launch_evaluation.py": {
+      "bytes": 13030,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-extension-v1/evaluation-v1/launch_evaluation.py",
+      "sha256": "8988288bc424a850962b1852b620a1598b0794380ed3082be802ef21385eca2a"
+    },
+    "operate_evaluation.py": {
+      "bytes": 7499,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-extension-v1/evaluation-v1/operate_evaluation.py",
+      "sha256": "64bb1d1fc76b1db183d208b4a187128d317113f2d4f294e21e4781e7f59580c9"
+    }
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-coverage-extension-evaluation-code-review/v1",
+  "verdict": "APPROVE_FROZEN_EVALUATION_CODE",
+  "winner_selected": false
+}

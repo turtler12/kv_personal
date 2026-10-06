@@ -1,0 +1,12 @@
+{
+  "command": [
+    "/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python",
+    "/home/ubuntu/cross-family-scale72-20261003/token-audit-v2-source/audit_precision_tokens_v2.py",
+    "--root",
+    "/home/ubuntu/cross-family-scale72-20261003",
+    "--output",
+    "/home/ubuntu/cross-family-scale72-20261003/precision-diagnostic-v2-token-audit-v1.json"
+  ],
+  "time": 1791055658.3318005,
+  "cuda_visible_devices": ""
+}

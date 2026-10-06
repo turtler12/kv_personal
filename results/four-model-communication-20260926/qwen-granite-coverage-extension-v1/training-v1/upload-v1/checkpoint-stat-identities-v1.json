@@ -1,0 +1,32 @@
+{
+  "accepted_fit_physical_closure_sha256": "00d1da66511d4747a4bd7d1ed0dcd041040759d83aa24f2483b81ea41dbd2a49",
+  "checkpoint_files_statted": 3,
+  "files": [
+    {
+      "bytes": 278287609,
+      "device": 64769,
+      "inode": 28024592,
+      "mtime_ns": 1791007451772654778,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-adapter-fit-map-retry-v1/attempt-v1/run-v1/training/adapter-initialized-start.pt"
+    },
+    {
+      "bytes": 278287545,
+      "device": 64769,
+      "inode": 28024597,
+      "mtime_ns": 1791007513539262181,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-adapter-fit-map-retry-v1/attempt-v1/run-v1/training/adapter-fit-endpoint.pt"
+    },
+    {
+      "bytes": 278287609,
+      "device": 64769,
+      "inode": 28024586,
+      "mtime_ns": 1791007404477189683,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-adapter-fit-map-retry-v1/attempt-v1/run-v1/training/adapter-seeded-untrained.pt"
+    }
+  ],
+  "gpu_owners": [],
+  "historical_files_hashed": 0,
+  "interpretation": "Current stat anchors only, not retroactive content certification; loaded checkpoint tensor manifests must equal accepted metadata before evaluation.",
+  "observed_unix": 1791009488.5655584,
+  "schema": "qwen-granite-generalization-checkpoint-stat-identities/v1"
+}

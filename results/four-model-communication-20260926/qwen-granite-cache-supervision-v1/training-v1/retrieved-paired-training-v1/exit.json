@@ -1,0 +1,19 @@
+{
+  "child_reaped": true,
+  "config_sha256": "d71406ad1ac8099de5fc335d4852149ef26c3552d85dfbe178f4113a6fae5d61",
+  "cublas_workspace_config": ":4096:8",
+  "finished_unix": 1791240038.1883647,
+  "monitor_pid": 557268,
+  "pid": 557269,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "returncode": 0,
+  "route_qualified": false,
+  "signals_received": [],
+  "signals_sent": [],
+  "started_unix": 1791238121.270969,
+  "timed_out": false,
+  "timeout_seconds": 3600.0,
+  "winner_selected": false
+}

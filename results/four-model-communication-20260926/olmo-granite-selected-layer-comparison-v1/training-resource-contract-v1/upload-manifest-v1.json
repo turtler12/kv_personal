@@ -1,0 +1,47 @@
+{
+  "contains_tensors": false,
+  "files": {
+    "code-review-v1.json": {
+      "bytes": 2238,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/training-resource-contract-v1/code-v1/code-review-v1.json",
+      "sha256": "9748305bb7e3ae59d1f85d878307e8df8b4d36a02df91b5e8d5f75771bc8c6a3"
+    },
+    "collect_training.py": {
+      "bytes": 49535,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/training-resource-contract-v1/code-v1/collect_training.py",
+      "sha256": "dc93e93724ad220971eee341a7ca369e0ed445fa6d811a5df22be27b4fa2db69"
+    },
+    "initialization-independent-acceptance-v1.json": {
+      "bytes": 1061,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/training-resource-contract-v1/code-v1/initialization-independent-acceptance-v1.json",
+      "sha256": "28ac61512986c0b224b174c31a1c5e472a86fecffbadbc5588b4b5efef240012"
+    },
+    "initialization-physical-closure-v1.json": {
+      "bytes": 13267,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/training-resource-contract-v1/code-v1/initialization-physical-closure-v1.json",
+      "sha256": "1722d61b160edbfadaa3054d76191289184b30dcc5a53abc18c5995771203d41"
+    },
+    "initialized-adapter-manifest.json": {
+      "bytes": 3978,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/training-resource-contract-v1/code-v1/initialized-adapter-manifest.json",
+      "sha256": "e5aaebf65cd055dfcf406cef1dbe89eeefd5b5a9e6d79050a0cbe130d7167a83"
+    },
+    "launch_training.py": {
+      "bytes": 12946,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/training-resource-contract-v1/code-v1/launch_training.py",
+      "sha256": "e59e4859cbfaf1ac726471daa1f2e24d9a832077a46447758d24784e8682652e"
+    },
+    "protocol-h100-v1.json": {
+      "bytes": 11898,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/training-resource-contract-v1/code-v1/protocol-h100-v1.json",
+      "sha256": "2e08b038bb1a3268f6cf389fe749fea09ba17ef6df6a60aac483a425fce24a3d"
+    },
+    "training_phase.py": {
+      "bytes": 50373,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/training-resource-contract-v1/code-v1/training_phase.py",
+      "sha256": "b230b1ff110101a7ea82f9955d3714435dfe816d6a26cc341bc9ab9f8f82a0a4"
+    }
+  },
+  "remote_directory": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/training-resource-contract-v1/code-v1",
+  "schema": "selected-layer-upload/v1"
+}

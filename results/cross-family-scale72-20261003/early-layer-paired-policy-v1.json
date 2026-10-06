@@ -1,0 +1,43 @@
+{
+  "campaign": "early-layer-paired-v1",
+  "checkpoint_sha256": "e765e262ef457144df08233bb3392078d1f0aaf87f2a568b7f940ccd3bac4425",
+  "context_arms": [
+    "native",
+    "mapped",
+    "early20",
+    "early20_source_zero",
+    "early20_only"
+  ],
+  "contexts": [
+    "original",
+    "swapped"
+  ],
+  "cuda_visible_devices": "0,1,2,3",
+  "development_only": true,
+  "early_native_layers": 20,
+  "final_data_access": false,
+  "independent_audit_sha256": "47626d45e6eabca058f2c4ceeb00d4b234bd7cb6bb462483ed1bee6b0bd4c9da",
+  "input_sha256": {
+    "completed-hardest-record-color-cpu-audit-run-v1/DONE.json": "84b17a5f6019d81e84f9c7ac21a022deb283611690e7fc761f782b48fc316b92",
+    "hardest-record-color-evaluation-v1-development-supervisor.json": "a76feae4fa02f86b916fd95b3932f8d5a1111db7bb440d3fb7f470db836ca9e9",
+    "hardest-record-color-evaluation-v1/development/DONE.json": "5f7127b7d0d53baf55bc2d3a77f0e307f2300d18d874018d395e7b0b5b6849fe",
+    "hardest-record-color-evaluation-v1/development/REJECTED.json": "faae3f9b47424d74ec71434e3ca9881ee1f8fdc7e1fea411047cca215c7ecc53",
+    "hardest-record-color-evaluation-v1/development/paired-cases.json": "1f3d307234328bbae1c896b86d05c44cd1a1a0bc590e2d1a74e61a9c794c80e1",
+    "hardest-record-color-evaluation-v1/development/paired-rows.jsonl": "e7da08088a69c4f67f2fff9182f250603c0d0f2cfe3b20999ce4a2a2e64f4bda",
+    "hardest-record-color-evaluation-v1/development/selection.json": "7be7c3120407fbdb03b58611eba662d0f37dcee5842649ad942bb20626d64de6",
+    "hardest-record-color-v1/config.json": "b9e3a6afe77b6700e1ba3627502c22f1368e0c53cf67ee748c14f2205efae2e3",
+    "hardest-record-color-v1/train/DONE.json": "aa1aac1c521f9eb0143d35d2b21115c95ce3c202b9dcd8faaa729408297b0c3c"
+  },
+  "partial_native_prefill": false,
+  "plan_sha256": "d37b92f8bff988fa1451528881d5a8e766dc76d802c6a7e70084df36def5f255",
+  "requests": 2816,
+  "schema_version": "scale72-early-layer-paired-policy/v1",
+  "selected_step": 96,
+  "serving_speed_claim": false,
+  "source_only_swap_arm": "native_original_mapped_swapped",
+  "source_only_swap_semantics": "native original first20 plus mapped swapped final60; score both answers",
+  "source_version": "early-layer-paired-src-v1",
+  "source_zero_semantics": "zero source features through existing mapper and cache builder; native early path retained",
+  "target_layers": 80,
+  "training": false
+}

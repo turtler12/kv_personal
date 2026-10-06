@@ -1,0 +1,96 @@
+{
+  "acceptance": {
+    "applicable": false,
+    "gates": [],
+    "reason": "acceptance requires the complete frozen arm set"
+  },
+  "arms": {
+    "mapped": {
+      "accuracy": 0.818359375,
+      "correct": 419,
+      "count": 512,
+      "counterfactual_accuracy": 0.578125,
+      "mean_gold_first_token_nll": 0.6994597229195259,
+      "median_total_first_logit_ms": 118.63548401743174,
+      "termination_rate": 1
+    }
+  },
+  "by_arm": {
+    "mapped": {
+      "accuracy": 0.818359375,
+      "correct": 419,
+      "count": 512,
+      "counterfactual_accuracy": 0.578125,
+      "mean_gold_first_token_nll": 0.6994597229195259,
+      "median_total_first_logit_ms": 118.63548401743174,
+      "termination_rate": 1
+    }
+  },
+  "by_bucket": {
+    "1024": {
+      "arms": {
+        "mapped": {
+          "accuracy": 0.828125,
+          "count": 128,
+          "counterfactual_accuracy": 0.5859375
+        }
+      },
+      "gates": [],
+      "passed": null,
+      "primary_gate": null
+    },
+    "128": {
+      "arms": {
+        "mapped": {
+          "accuracy": 0.8203125,
+          "count": 128,
+          "counterfactual_accuracy": 0.5859375
+        }
+      },
+      "gates": [],
+      "passed": null,
+      "primary_gate": null
+    },
+    "256": {
+      "arms": {
+        "mapped": {
+          "accuracy": 0.8125,
+          "count": 128,
+          "counterfactual_accuracy": 0.5703125
+        }
+      },
+      "gates": [],
+      "passed": null,
+      "primary_gate": null
+    },
+    "512": {
+      "arms": {
+        "mapped": {
+          "accuracy": 0.8125,
+          "count": 128,
+          "counterfactual_accuracy": 0.5703125
+        }
+      },
+      "gates": [],
+      "passed": null,
+      "primary_gate": null
+    }
+  },
+  "case_count": 512,
+  "instrumented": false,
+  "outcome": "summary_only",
+  "passed": null,
+  "rows_path": "/home/ubuntu/cross-family-scale72-20261003/campaign-v7/development/selection-step-00000.jsonl",
+  "runtime": {
+    "gpu_other_job_utilization": null,
+    "mapper": "CacheTranslator",
+    "mapper_device": "cuda:0",
+    "normalize_target_keys": false,
+    "source": "/home/ubuntu/cross-family-scale72-20261003/models/models--NousResearch--Meta-Llama-3.1-8B-Instruct/snapshots/d10aef7999a2b5ba950ab3974312feeedbfe0b77",
+    "target": "/home/ubuntu/cross-family-scale72-20261003/models/models--Qwen--Qwen2.5-72B-Instruct/snapshots/1793d8dc84ca3da170f80213bdb82b082f9a65c0",
+    "target_input_device": "cuda:1",
+    "timing_limitation": "Concurrent GPU jobs can perturb latency. Treat timings as controlled only when gpu_other_job_utilization documents an idle or isolated host."
+  },
+  "schema_version": "cross-family-scale-eval/v1",
+  "validation_errors": []
+}

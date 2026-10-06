@@ -1,0 +1,18 @@
+{
+  "approved": true,
+  "archive_sha256": "865f70ddcac061b7d38a33a9157e588d69a6cfdbc668e216ebfcb42571c0b5ba",
+  "collector_sha256": "c230008ba111c1d22defae4fd6c362eb7b63331f9b30390ddcff07adca3f68f9",
+  "comparator_sha256": "b0e2c315c15451bb6e9b2b0d4be10a615995572546ef2e296f8d40aa4c10c4a2",
+  "config_sha256": "70d514b60c954a112c4dbd88a576edbc632758076da7ccde287945ce383fe397",
+  "driver_sha256": "314ffcbd9fe36d2f544fb0b868f9c5222451cd357748b766391149281dbb6fc0",
+  "launcher_sha256": "66b17e3ba523cd41ce81fab937dcbce96fc5377c3544bba47f923024a3d0816e",
+  "manifest_sha256": "c467a9a5c12b6a29b27fcf664f545b96ee2abafce2c17f01baa01cb804d9ec7f",
+  "postprocessor_sha256": "79418aaf19efc26d15b947d9dd8540966aba4556d98aeed39224487f2e9332bc",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-coverage-extension-evaluation-independent-readiness/v1",
+  "verdict": "APPROVE_FIXED_EVALUATION_RUN",
+  "winner_selected": false
+}

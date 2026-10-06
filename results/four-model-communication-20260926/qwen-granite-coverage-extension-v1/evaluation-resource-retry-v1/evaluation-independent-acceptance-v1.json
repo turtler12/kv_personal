@@ -1,0 +1,21 @@
+{
+  "approved": true,
+  "config_sha256": "70d514b60c954a112c4dbd88a576edbc632758076da7ccde287945ce383fe397",
+  "physical_closure": {
+    "bytes": 64779,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/evaluation-physical-closure-v1.json",
+    "sha256": "4faaca3da347e9739800e1cece095df844b5b0daa000aee1085be6e7fe3cdfba"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "result": {
+    "bytes": 12271,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/retrieved-evaluation-v1/run-v1/result.json",
+    "sha256": "d4b103d50fe8c68f8f5f8fd5cdbb877e39cbf1143e3770c20ce0f512400d717d"
+  },
+  "route_qualified": false,
+  "schema": "qwen-granite-coverage-extension-evaluation-independent-acceptance/v1",
+  "verdict": "ACCEPT_VALID_COVERAGE_EXTENSION_EVALUATION_PHASE",
+  "winner_selected": false
+}

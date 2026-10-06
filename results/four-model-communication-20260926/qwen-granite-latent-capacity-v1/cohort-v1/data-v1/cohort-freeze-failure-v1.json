@@ -1,0 +1,15 @@
+{
+  "error_message": "ambiguous case identity list: unique_underlying_case_ids",
+  "error_type": "AuditError",
+  "gpu_used": false,
+  "model_forward_performed": false,
+  "network_used": false,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-latent-capacity-cohort-freeze-failure/v1",
+  "selection_published": false,
+  "tensor_values_read": false,
+  "winner_selected": false
+}

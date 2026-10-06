@@ -1,0 +1,3 @@
+# Keep code, measurements, figures and hashes; avoid committing giant adapter binaries.
+*.pt
+*.tar.gz

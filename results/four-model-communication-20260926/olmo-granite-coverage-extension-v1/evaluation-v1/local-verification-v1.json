@@ -1,0 +1,16 @@
+{
+  "actual_frozen_metadata_integration": true,
+  "config_sha256": "565ffd49eab8b8e4ac37b3445863f2a7b61a079885723a284e701859bdd146b7",
+  "gpu_forwards": 0,
+  "hostile_checkpoint_stat_and_resource_tests": true,
+  "promotion_allowed": false,
+  "pyright_errors": 0,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "ruff": "passed",
+  "schema": "olmo-granite-coverage-extension-evaluation-local-verification/v1",
+  "tests_passed": 32,
+  "training_acceptance_sha256": "1be51de6d783c8f297f09d8ef4bb0ca03b47614dbb3ba9dcc747bd7505d0116c",
+  "winner_selected": false
+}

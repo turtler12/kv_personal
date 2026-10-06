@@ -1,0 +1,12 @@
+{
+  "changed_tensors": 9,
+  "endpoint_manifest_sha256": "77647c8674ee5c70967e183497bd64ed03e6c45dd2f9a5f9d6a46583375263ae",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-repeat-pass-training-endpoint-change-proof/v1",
+  "starting_manifest_sha256": "be85d18071702f051225703f8d2fcca49c7ddf22da9a1b3354acc03c107a6704",
+  "tensor_count": 13,
+  "winner_selected": false
+}

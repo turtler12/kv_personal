@@ -1,0 +1,205 @@
+{
+  "schema": "onetriangle.musique-completion-verification.v1",
+  "verified_at": "2026-10-05T09:11:46.246547+00:00",
+  "status": "verified-complete-native-gate-failed",
+  "hashes": {
+    "native_artifact": "89baa21fe53fba0be9930b9e098a4fbd5b891f7bc8bb306bf6ae45d396042ac0",
+    "control_artifact": "d4dccbaabd7fcec73694335dec7bbdfec195715e7383e87c739ca13faa1eae09",
+    "failed_native_artifact_preserved": "547157e116dc8ffc17e5243d9bc7fed0d8ad0ab672d178bdefd6c90c79a01953",
+    "selection": "a93271cfc58e4b83ed354c84b9535fb4f1f4b11f528f617f51f5c8a488702dfa",
+    "selection_receipt": "be97df96a571e49234a8314f4e338e6990c89842e9a494ebc091cb6184724e3c",
+    "selection_normalized_code": "f84080cb71101dc1138075fce5b25949dbafd20ff3b3615e5ff942260effcf73",
+    "control_manifest": "93ea7dae3f4bc7cab61de05e54f63c28385559ba5bd8ff590014d264d49bf70c",
+    "control_receipt": "5ce56d67a2c0f43856577b601241e59f4c21cc1e250a2c17e540079fe0a8def1",
+    "musique_probe": "7d11b46f4f447356d09e872cca8a9e2cffa9ebd4014ca5ef5f92d632f336b256",
+    "musique_data": "feac48e3563491da08125af433b3993847e8a1bcd4eed6b052cfb4bbf493f607",
+    "musique_no_context": "73c858505e8de7fc796dec8ce20d1e3a0e8c2be41e3885407950fec58cab08c8",
+    "benchmark": "8b37348034b8418b50324f55e8cbc18600b6af9a623fe960f4e2cfb56374a20c",
+    "sdk": "71375ff1794cc80d8de9047841f14ca65e5ee8fed1cb7c54042da1f8ca1f6e1d",
+    "final_health": "ce2814899423a7fb5af6194eaee8ac07eb03be4b2d0bd4b0084004e950fb8582"
+  },
+  "native_coverage": {
+    "expected": 128,
+    "observed": 128,
+    "unique_observed": 128,
+    "complete": true,
+    "preparations": 64,
+    "score_mismatches": [],
+    "runtime_evidence_mismatches": []
+  },
+  "native_recomputed": {
+    "arms": {
+      "source_native": {
+        "rows": 64,
+        "mean_f1": 0.4788274500951332,
+        "mean_em": 0.40625,
+        "parse_failures": 3,
+        "by_hop": {
+          "2": {
+            "rows": 22,
+            "mean_f1": 0.5194614769394829,
+            "mean_em": 0.5
+          },
+          "3": {
+            "rows": 21,
+            "mean_f1": 0.5190250982527064,
+            "mean_em": 0.42857142857142855
+          },
+          "4": {
+            "rows": 21,
+            "mean_f1": 0.39606082143395577,
+            "mean_em": 0.2857142857142857
+          }
+        }
+      },
+      "target_native": {
+        "rows": 64,
+        "mean_f1": 0.26431312991290873,
+        "mean_em": 0.140625,
+        "parse_failures": 0,
+        "by_hop": {
+          "2": {
+            "rows": 22,
+            "mean_f1": 0.32457866081767134,
+            "mean_em": 0.13636363636363635
+          },
+          "3": {
+            "rows": 21,
+            "mean_f1": 0.1808826286677427,
+            "mean_em": 0.09523809523809523
+          },
+          "4": {
+            "rows": 21,
+            "mean_f1": 0.2846083130673711,
+            "mean_em": 0.19047619047619047
+          }
+        }
+      }
+    },
+    "target_minus_source_f1": -0.2145143201822245,
+    "native_headroom_gate": false,
+    "paired_stratified_bootstrap_95": [
+      -0.3133785837999725,
+      -0.1182697799143037
+    ],
+    "bootstrap_replicates": 10000,
+    "bootstrap_seed": 20261004
+  },
+  "no_context_coverage": {
+    "expected": 64,
+    "observed": 64,
+    "unique_observed": 64,
+    "complete": true,
+    "preparations": 64,
+    "score_mismatches": [],
+    "runtime_evidence_mismatches": []
+  },
+  "no_context_recomputed": {
+    "rows": 64,
+    "mean_f1": 0.13983793225755217,
+    "mean_em": 0.03125,
+    "parse_failures": 0,
+    "by_hop": {
+      "2": {
+        "rows": 22,
+        "mean_f1": 0.15812978887141566,
+        "mean_em": 0.0
+      },
+      "3": {
+        "rows": 21,
+        "mean_f1": 0.030479878108164805,
+        "mean_em": 0.0
+      },
+      "4": {
+        "rows": 21,
+        "mean_f1": 0.2300330890019397,
+        "mean_em": 0.09523809523809523
+      }
+    }
+  },
+  "document_context_gain": {
+    "target_native_minus_no_context_f1": 0.12447519765535656,
+    "target_native_minus_no_context_em": 0.109375
+  },
+  "format_observation": {
+    "descriptive_only": true,
+    "final_answer_length": {
+      "source_native": {
+        "median_final_answer_whitespace_words": 2,
+        "mean_final_answer_whitespace_words": 12.62295081967213
+      },
+      "target_native": {
+        "median_final_answer_whitespace_words": 32.5,
+        "mean_final_answer_whitespace_words": 33.625
+      }
+    },
+    "caveat": "The frozen full-answer metric and gate are unchanged. Longer explanatory 32B answers can reduce token F1 even when they contain a correct entity or year, so this negative contract result is not a blanket comparison of model reasoning ability."
+  },
+  "failed_attempt_overlap": {
+    "compared_rows": 42,
+    "matching_generation_token_id_rows": 42,
+    "mismatch_count": 0,
+    "mismatches": []
+  },
+  "final_worker_health": {
+    "main": {
+      "status": "ready",
+      "ready": true,
+      "error": null,
+      "loaded_models": [
+        "qwen3-32b",
+        "qwen3-8b"
+      ],
+      "sessions": 0,
+      "cache_bytes": 0,
+      "loaded_mappers": [],
+      "telemetry": {
+        "qwen3-8b": {
+          "prefill_tokens": 240013,
+          "transfer_native_tokens": 0,
+          "transfer_refresh_tokens": 0,
+          "decode_forward_tokens": 118549
+        },
+        "qwen3-32b": {
+          "prefill_tokens": 240013,
+          "transfer_native_tokens": 0,
+          "transfer_refresh_tokens": 0,
+          "decode_forward_tokens": 90869
+        }
+      }
+    },
+    "no_context": {
+      "status": "ready",
+      "ready": true,
+      "error": null,
+      "loaded_models": [
+        "qwen3-32b",
+        "qwen3-8b"
+      ],
+      "sessions": 0,
+      "cache_bytes": 0,
+      "loaded_mappers": [],
+      "telemetry": {
+        "qwen3-8b": {
+          "prefill_tokens": 0,
+          "transfer_native_tokens": 0,
+          "transfer_refresh_tokens": 0,
+          "decode_forward_tokens": 0
+        },
+        "qwen3-32b": {
+          "prefill_tokens": 476,
+          "transfer_native_tokens": 0,
+          "transfer_refresh_tokens": 0,
+          "decode_forward_tokens": 64322
+        }
+      }
+    }
+  },
+  "decision": {
+    "native_receiver_headroom_threshold_f1": 0.05,
+    "observed_target_minus_source_f1": -0.2145143201822245,
+    "passes": false,
+    "mapped_v4_launch_authorized": false,
+    "reason": "The preregistered native receiver-headroom gate failed; stop before V4 inference."
+  }
+}

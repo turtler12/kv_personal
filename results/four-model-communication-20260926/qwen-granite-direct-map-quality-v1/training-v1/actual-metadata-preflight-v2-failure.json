@@ -1,0 +1,27 @@
+{
+  "code": {
+    "bytes": 5582,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/training-v1/actual_metadata_preflight_v2.py",
+    "sha256": "d21e647e511538e21f91a4e901456504264cc3ebb61dcba2b2cf26449c69a1be"
+  },
+  "error": "No module named mesh_rendering",
+  "error_type": "ModuleNotFoundError",
+  "gpu_started": false,
+  "interpretation": "reviewed helper dependency order and plain import aliases are absent from the frozen v1 training driver",
+  "observed_at": "2026-10-06T02:40:34.708442+00:00",
+  "returncode": 1,
+  "schema": "qwen-granite-direct-map-quality-local-preflight-v2-failure/v1",
+  "stderr": {
+    "bytes": 1978,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/training-v1/actual-metadata-preflight-v2.stderr",
+    "sha256": "60e4e8ffe93a055b524cca13fd12dbd01ca650bfe733a1689432e9e3b072329a"
+  },
+  "stdout": {
+    "bytes": 0,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/training-v1/actual-metadata-preflight-v2.stdout",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "tensor_files_hashed": 0,
+  "tensor_values_loaded": 0,
+  "verdict": "FAIL_REVIEWED_HELPER_IMPORT_ORDER"
+}

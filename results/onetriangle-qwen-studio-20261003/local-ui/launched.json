@@ -1,0 +1,14 @@
+{
+  "pid": 60424,
+  "started": 1791016460.123521,
+  "command": [
+    "/Library/Frameworks/Python.framework/Versions/3.11/bin/python3",
+    "demos/onetriangle-transfer/server.py",
+    "--backend",
+    "http://127.0.0.1:8766",
+    "--port",
+    "8765"
+  ],
+  "url": "http://127.0.0.1:8765",
+  "reason": "Serve JSON artifact downloads as original bytes"
+}

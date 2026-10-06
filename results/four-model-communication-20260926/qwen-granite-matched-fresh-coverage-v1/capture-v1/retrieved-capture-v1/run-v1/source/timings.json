@@ -1,0 +1,13 @@
+{
+  "capture_seconds": 102.72757076798007,
+  "model_load_seconds": 9.493980539031327,
+  "parameter_manifest_after_seconds": 9.969343716278672,
+  "parameter_manifest_before_seconds": 10.60128861386329,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-matched-fresh-coverage-source-capture-timings/v1",
+  "total_seconds": 532.4244953193702,
+  "winner_selected": false
+}

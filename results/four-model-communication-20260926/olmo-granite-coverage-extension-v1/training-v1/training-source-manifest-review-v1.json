@@ -1,0 +1,21 @@
+{
+  "approved": true,
+  "exact_dev_ids_excluded": 64,
+  "exact_dev_paths_excluded": 64,
+  "exact_training_order_records": 2048,
+  "independent_prepare_result_identical": true,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reviewer": "/root/qwen_granite_fit",
+  "route_qualified": false,
+  "schema": "olmo-granite-coverage-extension-train-manifest-review/v1",
+  "tensor_reads_stats_or_hashes": 0,
+  "training_dev_id_or_path_overlap": 0,
+  "training_source_manifest": {
+    "bytes": 116927138,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-coverage-extension-v1/training-v1/training-source-manifest-v1.json",
+    "sha256": "311870d7451c7fb7e2e961ef0597c2a894166e0639971b1c61ab6d14fd184cfd"
+  },
+  "winner_selected": false
+}

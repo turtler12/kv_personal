@@ -1,0 +1,585 @@
+from __future__ import annotations
+
+import importlib.util
+import json
+import sys
+from pathlib import Path
+from types import ModuleType, SimpleNamespace
+from typing import Any
+
+import pytest
+
+import feasibility_phase as subject
+
+
+ROOT = Path(__file__).resolve().parent
+
+
+def initializer_contract_fixture(monkeypatch: pytest.MonkeyPatch) -> tuple[Any, ...]:
+    """Exercise the real manifest algorithm with metadata-only tensor doubles."""
+    campaign = ROOT.parents[1]
+    expected = json.loads((campaign / "olmo-granite-selected-layer-comparison-v1"
+                           / "training-resource-contract-v1/upload-v1"
+                           / "initialized-adapter-manifest.json").read_bytes())
+    assert expected["tensor_count"] == 13
+    assert {row["device"] for row in expected["tensors"]} == {"cuda"}
+    spec = importlib.util.spec_from_file_location(
+        "initializer_roster_contract", campaign
+        / "granite-native-precision-diagnostic-v1/roster_runtime.py")
+    assert spec and spec.loader
+    roster = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(roster)
+
+    class Tensor:
+        def __init__(self, row: dict[str, Any]) -> None:
+            self.row = dict(row)
+            self.device = SimpleNamespace(type="cpu")
+            self.dtype = row["dtype"]
+            self.shape = row["shape"]
+
+        def is_floating_point(self) -> bool:
+            return True
+
+        def numel(self) -> int:
+            return self.row["count"]
+
+    class Adapter:
+        def __init__(self) -> None:
+            self.state = {row["name"]: Tensor(row) for row in expected["tensors"]}
+            self.calls: list[str] = []
+
+        def state_dict(self) -> dict[str, Tensor]:
+            return self.state
+
+        def load_state_dict(self, state: Any, *, strict: bool) -> None:
+            assert strict is True and state is self.state
+            self.calls.append("strict_load")
+
+        def to(self, device: str, *, dtype: str) -> None:
+            assert device == "cuda:0" and dtype == "torch.float32"
+            self.calls.append("cuda")
+            for tensor in self.state.values():
+                tensor.device.type = "cuda"
+
+    monkeypatch.setattr(roster, "_tensor_digest", lambda _torch, tensor:
+                        (tensor.row["native_sha256"], tensor.row["finite"]))
+    torch = SimpleNamespace(float32="torch.float32")
+    fit = SimpleNamespace(_manifest=lambda t, r, a: r.parameter_manifest(t, a))
+    return Adapter(), expected, torch, roster, fit
+
+
+@pytest.mark.parametrize("arm", ["one_source_control", "two_source_gate"])
+def test_initializer_matches_real_cuda_manifest_before_gate_installation(
+    monkeypatch: pytest.MonkeyPatch, arm: str,
+) -> None:
+    adapter, expected, torch, roster, fit = initializer_contract_fixture(monkeypatch)
+    assert fit._manifest(torch, roster, adapter) != expected  # Original CPU failure.
+    subject.load_adapter_initializer_on_cuda(
+        adapter, adapter.state_dict(), expected, torch, roster, fit)
+    assert adapter.calls == ["strict_load", "cuda"]
+    assert fit._manifest(torch, roster, adapter) == expected
+    if arm == "two_source_gate":
+        # Installing alpha first must not turn its expanded manifest into the base proof.
+        adapter.state["alpha"] = adapter.state["bias"]
+        with pytest.raises(subject.FeasibilityPhaseError, match="strict initialized"):
+            subject.load_adapter_initializer_on_cuda(
+                adapter, adapter.state_dict(), expected, torch, roster, fit)
+
+
+@pytest.mark.parametrize("change", ["native_sha256", "dtype", "shape", "finite"])
+def test_cuda_transition_keeps_exact_initializer_manifest_rejections(
+    monkeypatch: pytest.MonkeyPatch, change: str,
+) -> None:
+    adapter, expected, torch, roster, fit = initializer_contract_fixture(monkeypatch)
+    tensor = adapter.state["bias"]
+    if change == "native_sha256":
+        tensor.row[change] = "0" * 64
+    elif change == "finite":
+        tensor.row[change] = False
+    elif change == "dtype":
+        tensor.dtype = "torch.float16"
+    else:
+        tensor.shape = [1, 81920]
+    with pytest.raises(subject.FeasibilityPhaseError, match="strict initialized"):
+        subject.load_adapter_initializer_on_cuda(
+            adapter, adapter.state_dict(), expected, torch, roster, fit)
+
+
+def test_builder_protocol_keyset_and_output_convention() -> None:
+    spec = importlib.util.spec_from_file_location(
+        "gate_builder_for_producer", ROOT / "build_bundle.py"
+    )
+    assert spec and spec.loader
+    builder = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(builder)
+    predecessor = json.loads(
+        (builder.PREDECESSOR / "protocol-h100-v1.json").read_bytes()
+    )
+    prospective = json.loads(
+        (builder.STUDY / "prospective-inputs-v1.json").read_bytes()
+    )
+    amendment = json.loads(
+        (builder.STUDY / "feasibility-resource-amendment-v1.json").read_bytes()
+    )
+    files = {name: b"{}\n" for name in builder.file_sources()}
+    files["calibration-result.json"] = b"{}\n"
+    config, _ = builder.protocol(
+        {
+            "predecessor": predecessor,
+            "prospective": prospective,
+            "amendment": amendment,
+            "payloads": files,
+        }
+    )
+    assert set(config) == subject.TOP_KEYS
+    assert config["output_root"].endswith("/feasibility-device-contract-v1/attempt-v1")
+    assert config["probes"] == amendment["probe_sequence"]
+
+
+def test_schedule_and_fixed_optimizer_contract(monkeypatch: pytest.MonkeyPatch) -> None:
+    rows = subject.schedule(
+        [{"case_id": f"case-{index}"} for index in range(subject.UPDATES)]
+    )
+    digest = subject.canonical(rows)
+    monkeypatch.setattr(subject, "SCHEDULE_SHA256", digest)
+    source = {"path": "/source.json", "bytes": 1, "sha256": "a" * 64}
+    prospective = {
+        "schema": "olmo-granite-two-source-gate-prospective-inputs/v1",
+        "accepted_evidence_bindings": {"accepted_training_source_manifest": source},
+        "fixed_training": {
+            "schedule_sha256": digest,
+            "updates": 2048,
+            "cases": 2048,
+            "epochs": 1,
+            "seed": subject.SEED,
+            "scored_tokens": 64,
+            "optimizer": {
+                "name": "AdamW",
+                "lr": 1e-5,
+                "eps": 1e-6,
+                "weight_decay": 0.01,
+                "betas": [0.9, 0.999],
+                "foreach": False,
+                "clip_norm": 1.0,
+            },
+        },
+    }
+    subject.validate_fixed_schedule(rows, prospective, source, {})
+    prospective["fixed_training"]["optimizer"]["foreach"] = True
+    with pytest.raises(subject.FeasibilityPhaseError, match="optimizer changed"):
+        subject.validate_fixed_schedule(rows, prospective, source, {})
+
+
+def test_secondary_replay_excludes_anchor_and_primary_and_uses_low_index_tie() -> None:
+    matrix = [[0.0] * 40 for _ in range(32)]
+    primary = [1] * 40
+    for target in range(40):
+        matrix[2][target] = matrix[3][target] = 1.0
+    assert subject.replay_secondary(matrix, primary) == [2] * 40
+    with pytest.raises(subject.FeasibilityPhaseError, match="matrix"):
+        subject.replay_secondary(matrix[:-1], primary)
+
+
+def test_gate_is_exact_identity_at_zero_and_changes_only_selected_branch() -> None:
+    torch = pytest.importorskip("torch")
+
+    class Base(torch.nn.Module):
+        def __init__(self) -> None:
+            super().__init__()
+            self.dimensions = {"source_layers": 4, "source_width": 2}
+            self.register_buffer("selected", torch.tensor([1] * 40))
+
+    adapter = subject.gated_adapter_class(Base, torch)()
+    adapter.install_gate([2] * 40)
+    source = torch.arange(4 * 3 * 2, dtype=torch.float32).reshape(4, 3, 2)
+    expected = torch.cat((source[adapter.selected], source[:1].expand(40, -1, -1)), -1)
+    assert torch.equal(adapter.features(source), expected)
+    adapter.alpha.data.fill_(1.0)
+    observed = adapter.features(source)
+    assert torch.equal(observed[..., :2], source[adapter.secondary_selected])
+    assert torch.equal(observed[..., 2:], source[:1].expand(40, -1, -1))
+
+
+def test_optimizer_state_proof_captures_moment_identity_without_hashing() -> None:
+    torch = pytest.importorskip("torch")
+    adapter = torch.nn.Linear(2, 2)
+    optimizer = torch.optim.AdamW(adapter.parameters(), lr=1e-5, foreach=False)
+    adapter(torch.ones(1, 2)).sum().backward()
+    optimizer.step()
+    proof = subject.optimizer_state_proof(optimizer, adapter, torch, 1)
+    assert proof["fully_initialized"] is True
+    assert proof["parameters"] == len(list(adapter.parameters()))
+    row = proof["rows"][0]
+    assert row["exp_avg_data_ptr"] > 0 and row["exp_avg_sq_data_ptr"] > 0
+    assert "exp_avg_sha256" not in row and "exp_avg_sq_sha256" not in row
+    assert subject.optimizer_state_proof(optimizer, adapter, torch, 1) == proof
+
+
+def test_resource_stage_contract_is_exact() -> None:
+    assert [
+        subject.resource_stage(probe, suffix)
+        for probe in range(1, 5)
+        for suffix in subject.RESOURCE_STAGE_SUFFIXES
+    ] == [
+        f"probe-{probe}-{suffix}"
+        for probe in range(1, 5)
+        for suffix in (
+            "target-model-loaded",
+            "initializer-loaded",
+            "first-step-complete",
+            "moments-resident-pass-complete",
+        )
+    ]
+    with pytest.raises(subject.FeasibilityPhaseError, match="stage"):
+        subject.resource_stage(5, "target-model-loaded")
+
+
+def test_second_pass_allows_finite_zero_gradient_norm_only() -> None:
+    subject.validate_gradient_norm(0.0, require_nonzero=False, label="second-pass")
+    with pytest.raises(subject.FeasibilityPhaseError, match="gradient norm"):
+        subject.validate_gradient_norm(0.0, require_nonzero=True, label="first-pass")
+    with pytest.raises(subject.FeasibilityPhaseError, match="gradient norm"):
+        subject.validate_gradient_norm(
+            float("nan"), require_nonzero=False, label="pass"
+        )
+
+
+def test_cleanup_and_resource_validators_fail_closed() -> None:
+    subject.validate_cleanup_receipt(
+        {"allocated_bytes": 0, "reserved_bytes": 0, "strict_zero": True}, 1
+    )
+    with pytest.raises(subject.FeasibilityPhaseError, match="cleanup"):
+        subject.validate_cleanup_receipt(
+            {"allocated_bytes": 1, "reserved_bytes": 0, "strict_zero": True}, 1
+        )
+    with pytest.raises(subject.FeasibilityPhaseError, match="stage order"):
+        subject.validate_resource_receipts([], {"cuda": {}}, 123)
+
+
+def test_public_receipt_validators_accept_serialized_producer_shape() -> None:
+    expected = {
+        "probe": 2,
+        "arm": "two_source_scalar_gate_pure_kl",
+        "extreme": "maximum_source",
+        "training_step": 1692,
+        "case_id": "case",
+        "olmo2_prefix_tokens": 639,
+        "granite_prefix_tokens": 708,
+    }
+    memory = {
+        "allocated_bytes": 1,
+        "reserved_bytes": 2,
+        "peak_allocated_bytes": 3,
+        "peak_reserved_bytes": 4,
+    }
+    optimizer_row = {
+        "name": "alpha",
+        "shape": [40],
+        "step": 1.0,
+        "exp_avg_present": True,
+        "exp_avg_sq_present": True,
+        "exp_avg_finite": True,
+        "exp_avg_sq_finite": True,
+        "exp_avg_sq_nonnegative": True,
+        "exp_avg_dtype": "torch.float32",
+        "exp_avg_sq_dtype": "torch.float32",
+        "exp_avg_device": "cuda:0",
+        "exp_avg_sq_device": "cuda:0",
+        "exp_avg_data_ptr": 1,
+        "exp_avg_sq_data_ptr": 2,
+        "exp_avg_version": 1,
+        "exp_avg_sq_version": 1,
+    }
+    stat = {"path": "/x.pt", "bytes": 1, "device": 2, "inode": 3, "mtime_ns": 4}
+    digests = {
+        key: "a" * 64
+        for key in (
+            "feature",
+            "normalized_feature",
+            "encoded_latent",
+            "aligned_latent",
+            "decoded_content",
+            "mapped_cache",
+            "logits",
+            "kl",
+            "nll",
+        )
+    }
+    receipt = {
+        "schema": "olmo-granite-two-source-gate-feasibility-probe/v1",
+        **expected,
+        "source_stat": stat,
+        "initialized_checkpoint_stat": stat,
+        "seeded_control_checkpoint_stat": stat,
+        "secondary_mapping_sha256": "b" * 64,
+        "first_pass": {
+            "schema": "olmo-granite-two-source-gate-feasibility-first-pass/v1",
+            "identity_digests": digests,
+            "normal_gradient_digests": {"weight": "c" * 64},
+            "normal_gradient_norm": 1.0,
+            "alpha_gradient": {"present": True, "finite": True, "norm": 1.0},
+            "loss": 1.0,
+            "nll": 2.0,
+            "teacher_trace": [{}],
+            "teacher_proof": {},
+            "mapped_trace": [{}],
+            "mapped_proof": {},
+            "identity_matches_control": True,
+            "normal_gradients_match_control": True,
+            "pre_clip_grad_norm": 1.0,
+            "clip_norm": 1.0,
+            "clip_applied": False,
+            "forward_backward_passes": 1,
+            "optimizer_steps": 1,
+            "peak_before_step": memory,
+        },
+        "moments_resident_pass": {
+            "schema": "olmo-granite-two-source-gate-feasibility-moments-resident-pass/v1",
+            "loss": 1.0,
+            "nll": 2.0,
+            "finite_gradients": True,
+            "parameter_versions_unchanged": True,
+            "optimizer_state_unchanged": True,
+            "adamw_step": 1,
+            "forward_backward_passes": 1,
+            "optimizer_steps": 0,
+            "peak_with_moments": memory,
+        },
+        "optimizer_state": {
+            "schema": "olmo-granite-two-source-gate-feasibility-optimizer-state/v1",
+            "parameters": 1,
+            "expected_step": 1,
+            "fully_initialized": True,
+            "rows": [optimizer_row],
+            **subject.FLAGS,
+        },
+        "source_only": True,
+        "recipient_frozen": True,
+        "source_frozen": True,
+        **subject.FLAGS,
+    }
+    subject.validate_probe_receipt(receipt, expected)
+    receipt["first_pass"]["normal_gradient_norm"] = 0.0
+    with pytest.raises(subject.FeasibilityPhaseError, match="first-pass"):
+        subject.validate_probe_receipt(receipt, expected)
+
+    pid, protected = 321, 68068
+    cuda = {
+        "protected_pid": protected,
+        "gpu_uuid": "GPU-x",
+        "minimum_host_available_bytes": 10,
+        "process_rss_ceiling_bytes": 20,
+        "disk_reserve_bytes": 30,
+        "process_ceiling_bytes": 40,
+        "allocator_limit_bytes": 50,
+    }
+    rows = []
+    for probe in range(1, 5):
+        for suffix in subject.RESOURCE_STAGE_SUFFIXES:
+            rows.append(
+                {
+                    "stage": subject.resource_stage(probe, suffix),
+                    "gpu": {"uuid": "GPU-x"},
+                    "host_memory": {"available_bytes": 10, "process_rss_bytes": 20},
+                    "processes": [
+                        {"pid": protected, "used_bytes": 1},
+                        {"pid": pid, "used_bytes": 2},
+                    ],
+                    "own_bytes": 2,
+                    "free_disk_bytes": 30,
+                    "unix": 1.0,
+                    "allocated_bytes": 1,
+                    "reserved_bytes": 2,
+                    "peak_allocated_bytes": 3,
+                    "peak_reserved_bytes": 4,
+                }
+            )
+    subject.validate_resource_receipts(rows, {"cuda": cuda}, pid)
+    rows[0]["own_bytes"] = 3
+    with pytest.raises(subject.FeasibilityPhaseError, match="owner isolation"):
+        subject.validate_resource_receipts(rows, {"cuda": cuda}, pid)
+
+
+def test_historical_source_and_checkpoints_are_stat_only(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    checkpoint = tmp_path / "checkpoint.pt"
+    checkpoint.write_bytes(b"historical")
+    monkeypatch.setattr(
+        subject, "sha256", lambda _path: (_ for _ in ()).throw(AssertionError("rehash"))
+    )
+    bound = {
+        "path": str(checkpoint),
+        "bytes": checkpoint.stat().st_size,
+        "sha256": "f" * 64,
+    }
+    assert subject.stat_check(bound) == checkpoint
+
+
+def test_source_physical_lineage_distinguishes_reused_and_new_captures() -> None:
+    reused_stat = {
+        "path": "/old.pt",
+        "bytes": 1,
+        "device": 2,
+        "inode": 3,
+        "mtime_ns": 4,
+    }
+    new_file = {"path": "/new.pt", "bytes": 5, "sha256": "a" * 64}
+    records = [
+        {"provenance": "accepted_fit_reuse", "stat_identity": reused_stat, "file": {}},
+        {"provenance": "new_source_capture", "stat_identity": {}, "file": new_file},
+    ]
+    physical = {
+        "reused_stat_identities": [reused_stat],
+        "new_tensor_bindings": [new_file],
+    }
+    subject.validate_source_physical_records(records, physical)
+    physical["new_tensor_bindings"] = []
+    with pytest.raises(subject.FeasibilityPhaseError, match="physical identity"):
+        subject.validate_source_physical_records(records, physical)
+
+
+def test_initializer_load_rejects_stat_replacement_after_read(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    path = tmp_path / "initialized.pt"
+    path.write_bytes(b"checkpoint")
+    accepted = subject.stat_identity(path)
+    payload = {
+        "label": "initialized-primary-monotone",
+        "step": 0,
+        "mapping": "primary_monotone",
+        "mapping_values": [1],
+        "state_dict": {},
+    }
+    torch = SimpleNamespace(load=lambda *_a, **_k: payload)
+    changed = dict(accepted, inode=accepted["inode"] + 1)
+    monkeypatch.setattr(subject, "stat_identity", lambda _path: changed)
+    with pytest.raises(subject.FeasibilityPhaseError, match="changed during load"):
+        subject.load_initialized_checkpoint(path, accepted, [1], torch)
+
+
+def test_execute_first_post_load_resource_failure_runs_strict_zero_cleanup(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    attempt = tmp_path / "attempt-v1"
+    attempt.mkdir()
+    output = attempt / "run-v1"
+    config_path = tmp_path / "config.json"
+    config = {
+        "output_root": str(attempt),
+        "cuda": {
+            "gpu_uuid": "GPU-test",
+            "allocator_limit_bytes": 44,
+            "protected_pid": 68068,
+        },
+        "manifest": {
+            "path": str(tmp_path / "manifest.json"),
+            "bytes": 0,
+            "sha256": "x",
+        },
+    }
+    config_path.write_text(json.dumps(config))
+    probe = {
+        "probe": 1,
+        "arm": "contemporaneous_primary_pure_kl",
+        "extreme": "maximum_source",
+        "training_step": 1692,
+        "case_id": "case",
+        "olmo2_prefix_tokens": 639,
+        "granite_prefix_tokens": 708,
+    }
+    monkeypatch.setattr(subject, "validate_config", lambda *_args: {"probes": [probe]})
+    manifest_path = tmp_path / "manifest.json"
+    manifest_path.write_text(json.dumps({"models": {"granite": {}}}))
+    monkeypatch.setattr(subject, "check", lambda _value: manifest_path)
+    cleanup_calls: list[Path] = []
+    runtime = SimpleNamespace(
+        identity=subject.TARGET_IDENTITY,
+        model_artifacts_sha256=subject.TARGET_ARTIFACT,
+        model=object(),
+    )
+
+    def cleanup(_torch: Any, _roster: Any, _runtime: Any, path: Path) -> dict[str, Any]:
+        cleanup_calls.append(path)
+        receipt = {"allocated_bytes": 0, "reserved_bytes": 0, "strict_zero": True}
+        subject.write(path, receipt)
+        return receipt
+
+    def fail_resource(_config: Any, _guard: Any, _torch: Any, stage: str) -> Any:
+        assert stage == "probe-1-target-model-loaded"
+        raise RuntimeError("forced resource rejection")
+
+    mods = {
+        "resource_guard": SimpleNamespace(
+            resources=lambda *_a, **_k: {"admitted": True}
+        ),
+        "roster_runtime": SimpleNamespace(_validate_execution_domain=lambda *_a: None),
+        "selected_layer_training": SimpleNamespace(
+            build_bf16_runtime=lambda *_a, **_k: runtime
+        ),
+        "mesh_rendering": object(),
+        "fit_probe": SimpleNamespace(
+            _manifest=lambda *_a: {"manifest": True},
+            resource_row=fail_resource,
+            _cleanup=cleanup,
+        ),
+    }
+    monkeypatch.setattr(subject, "load_helpers", lambda _config: mods)
+    monkeypatch.setenv("CUDA_VISIBLE_DEVICES", "GPU-test")
+    monkeypatch.setenv("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
+    fake_torch = ModuleType("torch")
+    fake_torch.use_deterministic_algorithms = lambda _value: None  # type: ignore[attr-defined]
+    fake_torch.manual_seed = lambda _value: None  # type: ignore[attr-defined]
+    setattr(
+        fake_torch,
+        "backends",
+        SimpleNamespace(
+            cuda=SimpleNamespace(matmul=SimpleNamespace(allow_tf32=True)),
+            cudnn=SimpleNamespace(allow_tf32=True),
+        ),
+    )
+    fake_torch.are_deterministic_algorithms_enabled = lambda: True  # type: ignore[attr-defined]
+    fake_torch.cuda = SimpleNamespace(  # type: ignore[attr-defined]
+        manual_seed_all=lambda _value: None,
+        set_device=lambda _value: None,
+        get_device_properties=lambda _value: SimpleNamespace(total_memory=100),
+        set_per_process_memory_fraction=lambda *_a: None,
+        reset_peak_memory_stats=lambda: None,
+        synchronize=lambda: None,
+        empty_cache=lambda: None,
+    )
+    monkeypatch.setitem(sys.modules, "torch", fake_torch)
+    monkeypatch.setitem(sys.modules, "transformers", ModuleType("transformers"))
+    with pytest.raises(RuntimeError, match="forced resource"):
+        subject.execute(config_path, "claimed", output)
+    assert cleanup_calls == [output / "cleanups" / "probe-01.json"]
+    assert json.loads(cleanup_calls[0].read_text()) == {
+        "allocated_bytes": 0,
+        "reserved_bytes": 0,
+        "strict_zero": True,
+    }
+    assert not (output / "result.json").exists()
+    assert not any((output / "probes").iterdir())
+
+
+def test_cpu_receipt_contract_is_exact(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    config = tmp_path / "config.json"
+    config.write_text("{}")
+    monkeypatch.setattr(
+        subject, "validate_config", lambda *_a: {"probes": [1, 2, 3, 4]}
+    )
+    monkeypatch.setattr(
+        subject, "load_helpers", lambda _c: {name: object() for name in subject.HELPERS}
+    )
+    fake_torch = ModuleType("torch")
+    fake_torch.cuda = SimpleNamespace(is_initialized=lambda: False)  # type: ignore[attr-defined]
+    monkeypatch.setitem(sys.modules, "torch", fake_torch)
+    receipt = subject.validate_only(config, "a" * 64)
+    assert receipt["probes_verified"] == 4
+    assert receipt["forward_backward_passes_planned"] == 8
+    assert receipt["optimizer_steps_planned"] == 4
+    assert receipt["tensor_values_loaded"] == 0
+    assert receipt["imported_helpers"] == sorted(subject.HELPERS)

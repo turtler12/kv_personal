@@ -1,0 +1,34 @@
+{
+  "collection_failure": "System and approved experiment Python are 3.10; typing.Never unavailable; remote compilation fails before stdout. No tensor reads or hashes in collector.",
+  "exec_session": 55085,
+  "exit_code": 1,
+  "gpu_complete": true,
+  "gpu_elapsed_seconds": 137.1388373374939,
+  "gpu_result_sha256": "ff6b457005e7f84a3e0bdb6796de714b6deab40e978e9c15692e5d2cfb0fc2d1",
+  "next_action": "Reviewed additive annotations-only typing.NoReturn compatibility shim; no GPU repeat, no frozen-file modification.",
+  "preserved": {
+    "collector-claim-v1.json": {
+      "bytes": 617,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-layer-correspondence-v1/collection-v1/collector-claim-v1.json",
+      "sha256": "696165fb02aafc63b1d49ef5b878c6dee67a708e19e87dbc3a4d5aabb28a08bf"
+    },
+    "raw.stderr": {
+      "bytes": 475,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-layer-correspondence-v1/collection-v1/raw.stderr",
+      "sha256": "ae01f342f2582d832874ffc30d8319ea0cc2c7cba1a2765bc366938a509e10b2"
+    },
+    "raw.stdout": {
+      "bytes": 0,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-layer-correspondence-v1/collection-v1/raw.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "remote-result-v1.json": {
+      "bytes": 771,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-layer-correspondence-v1/collection-v1/remote-result-v1.json",
+      "sha256": "9e7a45f3cfb04a99376d3d5c2f776fdc92f41e1426f8d625b3a77743bfdce022"
+    }
+  },
+  "quality_certified": false,
+  "schema": "direct-layer-collection-failure/v1",
+  "utc": "2026-10-06T00:08:31.482990+00:00"
+}

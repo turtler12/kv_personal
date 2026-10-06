@@ -1,0 +1,13 @@
+{
+  "collector_sha256": "04b8e3e4dbffb5f080d76677ee6ba50303312769220faa1b4cc0205d2f3f8c8d",
+  "error_type": "KeyError",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "returncode": null,
+  "route_qualified": false,
+  "schema": "olmo-granite-primary-capacity-paired-training-collector-error/v1",
+  "stderr_tail": "",
+  "stdout_tail": "",
+  "winner_selected": false
+}

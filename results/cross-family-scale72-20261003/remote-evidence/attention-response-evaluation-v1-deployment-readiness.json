@@ -1,0 +1,16 @@
+{
+  "checked_at": 1791227319.398412,
+  "cpu_preflight_before_development": true,
+  "files": {
+    "deploy_attention_response_evaluation_v1.py": "9c686498a4cc08df8a1e20bae4bf4e2a2fd79c4a3fd547eb4076c1dd9f7e7e0c",
+    "test_deploy_attention_response_evaluation_v1.py": "b746991e6819cdd5c1ff0b9d6948d4cfb9fcb7d65d199239c65c64bbcd2b754d"
+  },
+  "final_launch_supported": false,
+  "independent_critic": "v7_training_dynamics: OKAY on final deployment receipt binding",
+  "new_deployer_tests_passed": 32,
+  "prior_evaluator_supervisor_tests_passed": 152,
+  "private_tensor_or_dataset_transfer": false,
+  "remote_deployed": false,
+  "schema": "scale72-attention-evaluation-deployment-readiness/v1",
+  "source_manifest_sha256": "c578e0bce786551ffcbbda65a7367c4802402b8345806a10dd9cbf4ac6d6137f"
+}

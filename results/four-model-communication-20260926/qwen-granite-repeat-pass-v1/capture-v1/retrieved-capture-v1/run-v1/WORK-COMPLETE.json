@@ -1,0 +1,16 @@
+{
+  "completed_unix": 1791038998.0425773,
+  "config_sha256": "973426f0f8dc12026930b7c0b7bfc54d998d681ee61367e066d40fa867519396",
+  "pid": 516771,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "result": {
+    "bytes": 5822,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-repeat-pass-v1/capture-v1/attempt-v1/run-v1/result.json",
+    "sha256": "ce56d51d559a6716de1afcdb618897fa8869a0ca83281d84169ee2bd5f9a3235"
+  },
+  "route_qualified": false,
+  "schema": "qwen-granite-repeat-pass-source-capture-work-complete/v1",
+  "winner_selected": false
+}

@@ -1,0 +1,8 @@
+benchmark,metric,arm,kind,n,quality,median_ttft_seconds,mean_ttft_seconds
+HELMET / InfiniteBench LongQA,Answer accuracy (%),target_native,native,229,45.851528384279476,55.46424865024164,55.3214430580969
+HELMET / InfiniteBench LongQA,Answer accuracy (%),saliency_repaired_kv,selection,229,59.82532751091703,19.635995482094586,19.623052612105667
+LongBench v2 · 60-question holdout,Answer accuracy (%),target_native,native,60,28.333333333333332,168.95429140795022,133.7565237407107
+LongBench v2 · 60-question holdout,Answer accuracy (%),saliency_repaired_kv,selection,60,33.33333333333333,52.43852620990947,43.31226466107182
+QASPER · paper question answering,Answer F1 (0–100),target_native,native,32,42.56873727245925,0.5771356241311878,
+QASPER · paper question answering,Answer F1 (0–100),mapped,mapping,32,23.57240768838167,0.26232108194381,
+QASPER · paper question answering,Answer F1 (0–100),source_native,source,32,42.00994048387191,0.1767180289607495,

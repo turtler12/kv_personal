@@ -1,0 +1,52 @@
+{
+  "candidate": "record-order-v1",
+  "checks": {
+    "critic_cpu_utilities_tests": 41,
+    "critic_evaluation_deployer_tests": 37,
+    "critic_retrieval_tests": 49,
+    "independent_critic": "OKAY",
+    "pyright": "0 errors, 0 warnings",
+    "root_combined_focused_tests": 127,
+    "ruff": "passed"
+  },
+  "created_utc": "2026-10-05T21:37:29.532009+00:00",
+  "evaluation_launched": false,
+  "files_sha256": {
+    "deploy_completed_record_order_audits_v1.py": "f6a0f7da27e55dbc66c1a8a7cc007e61c106daff5d4931f77a1c1da496e3b11c",
+    "deploy_record_order_evaluation_v1.py": "e5163882e6fbc6ec6fe93da3740c88a7d1d6e0510d91f761bd9c714522ac7999",
+    "inspect_record_order_evaluation_v1.py": "0f412ecebf2d3bcdcf148c9f1a6c20ba982a06a97e8c01b43cbcaa83aebd2799",
+    "retrieve_completed_record_order_audits_v1.py": "a12c9f19100aee876788a2bcbddea7b9fb7185e6b6530a04aeb5407a85884206",
+    "retrieve_record_order_training_v1.py": "ffe1a9b87ba7025d1f6f320b62ca7883952027a8a1d89e85441cc123faf6a567",
+    "test_completed_record_order_audit_utilities_v1.py": "eed2c64c6f1b3a9e2d8bb3286851009bba77ce582376f3ec6bfe115af8747b44",
+    "test_deploy_record_order_evaluation_v1.py": "ba9a9d8ce9c57530b99c110d60f175047dd96b7857391f1ffbbe2712a844c016",
+    "test_record_order_retrieval_v1.py": "cc5b72f2b0b87b3ed69136b25e446c734d11579ee1b3bc2f84ef60ae4802e00e"
+  },
+  "final_evaluation_launched": false,
+  "gpu_supervisor_pid": 2616277,
+  "live_snapshot": "remote-evidence/snapshots/record-order-status-1791235969.json",
+  "live_snapshot_sha256": "3c5271e1be548226a625db89f7fde01880daeee92cd717491ef56f8ad8ec5ac8",
+  "local_record_check_repair": "An ad hoc readiness writer initially expected printed states, while saved snapshots contain receipts; corrected before writing the readiness artifact. No deployed code changed.",
+  "new_evaluation_source_deployed": false,
+  "new_postrun_cpu_source_deployed": false,
+  "next_phase_order": [
+    "Verify terminal training and retrieve completed training metadata",
+    "Deploy evaluation source, run CPU preflight, then launch development exactly once",
+    "Retrieve completed development products",
+    "Deploy CPU auditors then launch sequential audit wrapper exactly once",
+    "Retrieve completed CPU proofs",
+    "Run strict independent development validator; all 79 gates must pass before any fresh final evaluation"
+  ],
+  "postrun_cpu_audits_launched": false,
+  "private_arrays_or_checkpoints_transferred": false,
+  "remote_actions_this_turn": [
+    "Read-only original-host status inspection with existing inspector."
+  ],
+  "review_repairs": [
+    "Local retrieval review identified missing canonical training config and evaluation manifest pins; corrected before remote use and independently re-reviewed."
+  ],
+  "scientific_readiness_receipt_sha256": "ebc2d6404174326c6b6f6afe8310004eed42d0d0fba5ffbf8adc6178ecfd14c6",
+  "status": "local_operations_ready_remote_training_active",
+  "training_updates_completed_at_snapshot": 38,
+  "training_updates_planned": 128,
+  "training_worker_pid": 2616529
+}

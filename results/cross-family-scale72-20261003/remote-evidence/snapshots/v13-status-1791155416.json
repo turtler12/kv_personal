@@ -1,0 +1,240 @@
+{
+  "time": 1791155416.2763417,
+  "campaign-v13-supervisor.json": {
+    "admission": {
+      "gpu_processes": "",
+      "gpus": [
+        [
+          "0",
+          "GPU-f8302f61-3a57-df07-2e7b-f7b6b28a89d7",
+          "81080"
+        ],
+        [
+          "1",
+          "GPU-01546b89-6962-883d-f7ba-1f9cf415857f",
+          "81080"
+        ],
+        [
+          "2",
+          "GPU-b4b39a16-29bd-a4b2-319f-2972dbf09d01",
+          "81080"
+        ],
+        [
+          "3",
+          "GPU-6256d5d8-157e-8e41-85e2-8b2ff6dcd06b",
+          "81080"
+        ],
+        [
+          "4",
+          "GPU-ea009b3e-2d3e-9919-80ab-32f9d9c9643f",
+          "81080"
+        ],
+        [
+          "5",
+          "GPU-1eb2f5ea-1cb6-f9c0-dd7e-623b52618563",
+          "81080"
+        ],
+        [
+          "6",
+          "GPU-780a85bb-fa82-8b95-d13c-f974ec48477b",
+          "81080"
+        ],
+        [
+          "7",
+          "GPU-1376d956-093f-18f2-7bed-cdb5f616ad61",
+          "81080"
+        ]
+      ]
+    },
+    "adoption_proof_sha256": "68971c98dab3ff55d4823495f04a9dda86e03a96d49834a9f5e7a0ea3dce5eb4",
+    "adoption_sha256": "adad7bbcca63216757445dc7fce0a3cfbc5a9cc1551616aa0c03d04edebc68dc",
+    "campaign": "campaign-v13",
+    "command": [
+      "/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python",
+      "-u",
+      "-m",
+      "router.research.real_kv_transfer.cross_family_scale72",
+      "--source",
+      "/home/ubuntu/cross-family-scale72-20261003/models/models--NousResearch--Meta-Llama-3.1-8B-Instruct/snapshots/d10aef7999a2b5ba950ab3974312feeedbfe0b77",
+      "--target",
+      "/home/ubuntu/cross-family-scale72-20261003/models/models--Qwen--Qwen2.5-72B-Instruct/snapshots/1793d8dc84ca3da170f80213bdb82b082f9a65c0",
+      "--output",
+      "/home/ubuntu/cross-family-scale72-20261003/campaign-v13",
+      "--excluded-identities",
+      "/home/ubuntu/cross-family-scale72-20261003/src-v10/historical-excluded-identities.json",
+      "--train-count",
+      "128",
+      "--paired-counterfactual-training",
+      "--ridge-accumulation",
+      "fp64",
+      "--rank",
+      "64",
+      "--steps",
+      "1024",
+      "--lr",
+      "7.5e-6",
+      "--mapper-training",
+      "residual-only",
+      "--stage",
+      "development"
+    ],
+    "completed": [
+      {
+        "done_sha256": "dbc392e7dfdaad2d300bb6892006b499ba76b76118e6051d4c03ea041388a187",
+        "execution": "inherited",
+        "exit_code": 0,
+        "finished": 1791095794.312423,
+        "from_campaign": "campaign-v11",
+        "stage": "smoke",
+        "worker_pid": 2403987
+      },
+      {
+        "done_sha256": "4209b6e59013295d3bc395b86f12419ca2a63d88f39a606241b450de1f465ca5",
+        "execution": "inherited",
+        "exit_code": 0,
+        "finished": 1791101021.6342182,
+        "from_campaign": "campaign-v11",
+        "stage": "train",
+        "worker_pid": 2404153
+      },
+      {
+        "execution": "new",
+        "exit_code": 2,
+        "finished": 1791151744.6147144,
+        "stage": "development",
+        "worker_pid": 2480819
+      }
+    ],
+    "finished": 1791151762.9763029,
+    "lock_inode": 26062851,
+    "no_training_rerun": true,
+    "phase": "gpu",
+    "pid": 2480788,
+    "production_source_version": "src-v10",
+    "protocol_amended": true,
+    "source_manifest_sha256": "6dc0a9a28ca4cd3ce1eee332bcd49992617676a3b2f4e155c7e34a9f6bb519ad",
+    "source_version": "src-v12",
+    "stage": "development",
+    "started": 1791148204.708225,
+    "status": "development_rejected",
+    "time": 1791148223.3409247,
+    "worker_pid": 2480819
+  },
+  "campaign-v13-development-exit.json": {
+    "execution": "new",
+    "exit_code": 2,
+    "finished": 1791151744.6147144,
+    "stage": "development",
+    "worker_pid": 2480819
+  },
+  "campaign-v13-final-exit.json": null,
+  "campaign-v13/progress.json": {
+    "completed": 256,
+    "stage": "development_paired",
+    "time": 1791151742.1115992,
+    "total": 256
+  },
+  "development_files": [
+    {
+      "name": "REJECTED.json",
+      "bytes": 9172
+    },
+    {
+      "name": "paired-cases.json",
+      "bytes": 13955567
+    },
+    {
+      "name": "paired-rows.jsonl",
+      "bytes": 5063452
+    },
+    {
+      "name": "paired-summary.json",
+      "bytes": 16185
+    },
+    {
+      "name": "selection-step-00000.jsonl",
+      "bytes": 450613
+    },
+    {
+      "name": "selection-step-00000.summary.json",
+      "bytes": 2694
+    },
+    {
+      "name": "selection-step-00128.jsonl",
+      "bytes": 450750
+    },
+    {
+      "name": "selection-step-00128.summary.json",
+      "bytes": 2693
+    },
+    {
+      "name": "selection-step-00256.jsonl",
+      "bytes": 450798
+    },
+    {
+      "name": "selection-step-00256.summary.json",
+      "bytes": 2693
+    },
+    {
+      "name": "selection-step-00384.jsonl",
+      "bytes": 450804
+    },
+    {
+      "name": "selection-step-00384.summary.json",
+      "bytes": 2697
+    },
+    {
+      "name": "selection-step-00512.jsonl",
+      "bytes": 450657
+    },
+    {
+      "name": "selection-step-00512.summary.json",
+      "bytes": 2699
+    },
+    {
+      "name": "selection-step-00640.jsonl",
+      "bytes": 450167
+    },
+    {
+      "name": "selection-step-00640.summary.json",
+      "bytes": 2698
+    },
+    {
+      "name": "selection-step-00768.jsonl",
+      "bytes": 450104
+    },
+    {
+      "name": "selection-step-00768.summary.json",
+      "bytes": 2701
+    },
+    {
+      "name": "selection-step-00896.jsonl",
+      "bytes": 449989
+    },
+    {
+      "name": "selection-step-00896.summary.json",
+      "bytes": 2702
+    },
+    {
+      "name": "selection-step-01024.jsonl",
+      "bytes": 449589
+    },
+    {
+      "name": "selection-step-01024.summary.json",
+      "bytes": 2691
+    },
+    {
+      "name": "selection.json",
+      "bytes": 3609
+    },
+    {
+      "name": "warmup-8k.json",
+      "bytes": 972
+    }
+  ],
+  "development_raw_rows": 3840,
+  "final_files": [],
+  "final_raw_rows": 0,
+  "gpu": "0, 0 MiB, 81080 MiB, 0 %\n1, 0 MiB, 81080 MiB, 0 %\n2, 0 MiB, 81080 MiB, 0 %\n3, 0 MiB, 81080 MiB, 0 %\n4, 0 MiB, 81080 MiB, 0 %\n5, 0 MiB, 81080 MiB, 0 %\n6, 0 MiB, 81080 MiB, 0 %\n7, 0 MiB, 81080 MiB, 0 %\n",
+  "gpu_processes": ""
+}

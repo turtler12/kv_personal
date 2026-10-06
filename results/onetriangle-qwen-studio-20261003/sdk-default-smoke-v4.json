@@ -1,0 +1,60 @@
+{
+  "status": "passed",
+  "recorded_at": "2026-10-03T08:39:53Z",
+  "base_url": "http://127.0.0.1:8765",
+  "call_shape": [
+    "onetriangle.prefill('qwen3-8b', context)",
+    "onetriangle.transfer(source, 'qwen3-32b')",
+    "onetriangle.decode(cache, query)"
+  ],
+  "case": {
+    "name": "Atlas reserved capacity",
+    "context_sha256": "62af499829494185b082a82aac81447d4537a66bbe889c4e6db831eb73f5868b",
+    "context_tokens": 109,
+    "query": "Return only the total reserved capacity units.",
+    "expected": "12"
+  },
+  "prefill": {
+    "id": "c983a8d1-db2a-42c7-b64c-a20f086a573a",
+    "model": "qwen3-8b",
+    "prefill_ms": 59.14004519581795,
+    "forward_lengths": [109],
+    "forward_audit": "model_forward_pre_hook"
+  },
+  "transfer": {
+    "id": "64232f4a-ec90-46f1-9160-21018c459113",
+    "source_model": "qwen3-8b",
+    "model": "qwen3-32b",
+    "mode": "mapped",
+    "transfer_ms": 37.333520129323006,
+    "saved_prefill_tokens": 109,
+    "target_prefill_tokens": 0,
+    "target_forward_lengths": [],
+    "forward_audit": "model_forward_pre_hook",
+    "mapper_sha256": "f57dc3d14946fa30189ff340c080fd22fc450d874479af4e6e04417a56f57e8c"
+  },
+  "decode": {
+    "text": "12",
+    "finish_reason": "eos",
+    "generated_tokens": 2,
+    "generation_token_ids": [16, 17, 151645],
+    "decode_ms": 187.2406229376793,
+    "first_token_ms": 94.57746520638466,
+    "target_prefill_tokens": 0,
+    "forward_audit": "model_forward_pre_hook"
+  },
+  "assertions": {
+    "omitted_mode_selected_mapped": true,
+    "zero_target_prefix_forward": true,
+    "decoded_exact_expected": true,
+    "finished_with_eos": true
+  },
+  "cleanup": {
+    "only_smoke_created_caches_deleted": true,
+    "deleted_ids": [
+      "64232f4a-ec90-46f1-9160-21018c459113",
+      "c983a8d1-db2a-42c7-b64c-a20f086a573a"
+    ],
+    "browser_sessions_preserved": true
+  }
+}

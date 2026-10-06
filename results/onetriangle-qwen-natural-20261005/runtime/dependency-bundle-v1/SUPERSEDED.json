@@ -1,0 +1,5 @@
+{
+  "reason": "isolated collection found cross_family_prefill imports cross_family_training and cross_family_transport, absent from v1",
+  "status": "superseded",
+  "use": "../dependency-bundle-v2"
+}

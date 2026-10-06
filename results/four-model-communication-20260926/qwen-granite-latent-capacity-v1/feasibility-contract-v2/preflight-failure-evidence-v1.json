@@ -1,0 +1,56 @@
+{
+  "caller": "probe_phase.py:376 validate_config -> training_phase.validate_config",
+  "failure_site": "helper-training_phase.py:352",
+  "files": {
+    "code-config-data-v1.tar.gz": {
+      "bytes": 149851,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/feasibility-contract-v2/code-config-data-v1.tar.gz",
+      "sha256": "049500ea6d4dfa8f31cea5a1027f0eaa3990dd5186b734162d1cd7d7dad3a127"
+    },
+    "code-review-v1.json": {
+      "bytes": 3999,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/feasibility-contract-v2/code-review-v1.json",
+      "sha256": "cdc3c8c72ef6e39946ea82a074d5293e4a63e5f939fa39e0e7c6649a034c392e"
+    },
+    "collect_feasibility.py": {
+      "bytes": 51079,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/feasibility-contract-v2/collect_feasibility.py",
+      "sha256": "f1fd621bdd0b2e8284a4ea3059e7e20e711b332626c17400bf5d968751fa9b92"
+    },
+    "probe_phase.py": {
+      "bytes": 55865,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/feasibility-contract-v2/probe_phase.py",
+      "sha256": "30fb924823531c537c4906728e737d9eb1a4764f87e090d34ef56f1f57ab6ff6"
+    },
+    "protocol-gh200-v1.json": {
+      "bytes": 12007,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/feasibility-contract-v2/protocol-gh200-v1.json",
+      "sha256": "0fc1eb696dc78c0872bd5382922cb6e449c083ba7e71f8e94e416b669836408b"
+    },
+    "upload-manifest-v1.json": {
+      "bytes": 10031,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/feasibility-contract-v2/upload-manifest-v1.json",
+      "sha256": "af22af393244ed922c83f9925ff4b4360acf8c188239a3c40eae28358e82e715"
+    }
+  },
+  "gpu_started": false,
+  "historical_tensor_files_rehashed": 0,
+  "installed_manifest_files": 34,
+  "original_payload_preserved": true,
+  "preflight_exec_session": 37413,
+  "preflight_returncode": 1,
+  "primary_error": "training_phase.TrainingPhaseError: active driver is not bound",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reason": "The staged helper path differs from the accepted predecessor config code.driver path. The unmodified helper requires its actual __file__ path to match that bound driver.",
+  "recorded_utc": "2026-10-05T09:09:03.727904+00:00",
+  "remote_files_verified": 34,
+  "route_qualified": false,
+  "schema": "qwen-granite-latent-capacity-cpu-preflight-failure/v1",
+  "tensor_values_loaded": 0,
+  "upload_exec_session": 45310,
+  "upload_returncode": 0,
+  "verdict": "CPU_PREFLIGHT_FAILED_BEFORE_GPU",
+  "winner_selected": false
+}

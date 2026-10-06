@@ -1,0 +1,63 @@
+{
+  "complete": true,
+  "hardware": {
+    "compute": "2509666, GPU-ea009b3e-2d3e-9919-80ab-32f9d9c9643f, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n2509666, GPU-1eb2f5ea-1cb6-f9c0-dd7e-623b52618563, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n2509666, GPU-780a85bb-fa82-8b95-d13c-f974ec48477b, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n2518292, GPU-1376d956-093f-18f2-7bed-cdb5f616ad61, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n",
+    "gpus": "0, 0, 0\n1, 0, 0\n2, 0, 0\n3, 0, 0\n4, 17965, 0\n5, 33545, 0\n6, 33563, 0\n7, 64149, 0\n"
+  },
+  "kind": "completed_cpu_audits",
+  "logs": {
+    "decode.log": "{\"validation_passed\": true, \"sha256\": \"75effdb1696fd0687acbf9ae01a5d09f3b16d16049d9867929ad61a0a0cddfb3\"}\n",
+    "runner.log": "",
+    "tokenizer-checkpoints.log": "{\"validation_passed\": true, \"sha256\": \"dd323c84b74de47309c3859c55fd4ea54e539512779a0fe92535a8578d624ae3\"}\n"
+  },
+  "receipts": {
+    "DONE.json": {
+      "exit_code": 0,
+      "finished": 1791243724.9180744,
+      "tasks": [
+        "tokenizer-checkpoints",
+        "decode"
+      ]
+    },
+    "decode-exit.json": {
+      "exit_code": 0,
+      "finished": 1791243724.9176128,
+      "pid": 2630951,
+      "started": 1791243709.0760689
+    },
+    "launch.json": {
+      "completed_evaluation_supervisor_sha256": "53e86dfddb750858e64b082d52e0e0d5ee37a729d67442553fb3630aa3e54cf5",
+      "cpu_only": true,
+      "phase": "post-development-cpu-audits",
+      "pid": 2630709,
+      "runner_sha256": "2d082542b122f2bb058114429c13d3355932c2a1cae6587b8bef84e4b477cb65",
+      "source_manifest_sha256": "d8cbbd46ac242f9cd4eb50d7ac85f05ca841cf730b2b9b89219210c027331032",
+      "started": 1791243586.254312
+    },
+    "tokenizer-checkpoints-exit.json": {
+      "exit_code": 0,
+      "finished": 1791243709.0754616,
+      "pid": 2630710,
+      "started": 1791243586.2950974
+    }
+  },
+  "remote_root": "/home/ubuntu/cross-family-scale72-20261003",
+  "retrieved_files": [
+    "completed-record-order-audit-src-v2-deployment.json",
+    "completed-record-order-audit-src-v2/deployment-manifest.json",
+    "completed-record-order-cpu-audit-run-v2/DONE.json",
+    "completed-record-order-cpu-audit-run-v2/RESERVED.json",
+    "completed-record-order-cpu-audit-run-v2/decode-exit.json",
+    "completed-record-order-cpu-audit-run-v2/decode-launch.json",
+    "completed-record-order-cpu-audit-run-v2/launch.json",
+    "completed-record-order-cpu-audit-run-v2/tokenizer-checkpoints-exit.json",
+    "completed-record-order-cpu-audit-run-v2/tokenizer-checkpoints-launch.json",
+    "record-order-evaluation-v2/audits-v2/checkpoint-hash-validation.json",
+    "record-order-evaluation-v2/audits-v2/completed-cpu-audits-RESERVED.json",
+    "record-order-evaluation-v2/audits-v2/completed-cpu-audits.json",
+    "record-order-evaluation-v2/audits-v2/development-tokenizer-audit.json",
+    "record-order-evaluation-v2/audits-v2/generated-token-decode-audit-RESERVED.json",
+    "record-order-evaluation-v2/audits-v2/generated-token-decode-audit.json"
+  ],
+  "time": 1791243790.5067515
+}

@@ -1,0 +1,23 @@
+{
+  "archive": {
+    "bytes": 1649366,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/capture-v1/code-config-data-v1.tar.gz",
+    "sha256": "2013dca0f5bbcf9f85c99b75fb740e1dc86882d51f537361ad351cded76662d9"
+  },
+  "config": {
+    "bytes": 6513,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/capture-v1/protocol-h100-v1.json",
+    "sha256": "46385e6e91a2b8d1b39557af52ae90a474366ee5ea8b8fef737fea3822fc9b5b"
+  },
+  "files": 13,
+  "manifest": {
+    "bytes": 3715,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/capture-v1/upload-manifest-v1.json",
+    "sha256": "bd5235075e0acdd1b67da6616e81e4ab5ad3341f1c8ff2b846f621c22fcba660"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "winner_selected": false
+}

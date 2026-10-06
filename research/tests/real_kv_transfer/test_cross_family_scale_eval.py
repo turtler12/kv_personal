@@ -354,6 +354,19 @@ def test_evaluate_one_rejects_counterfactual_token_length_drift() -> None:
         evaluate_one(runtime, _case(), "wrong_source")
 
 
+@pytest.mark.parametrize("arm", ["wrong_source", "wrong_native"])
+def test_unchanged_counterfactual_requires_explicit_opt_in(arm: str) -> None:
+    case = {**_case(), "wrong_answer": "red"}
+    with pytest.raises(ValueError, match="must differ"):
+        evaluate_one(TinyRuntime(), case, arm)
+    row = evaluate_one(
+        TinyRuntime(), case, arm, allow_unchanged_counterfactual=True
+    )
+    assert row["counterfactual_answer_changed"] is False
+    assert row["unchanged_counterfactual_allowed"] is True
+    assert row["correct"] == row["counterfactual_correct"]
+
+
 def test_evaluate_one_with_tiny_random_transformers() -> None:
     transformers = pytest.importorskip("transformers")
     from router.research.real_kv_transfer.cross_family_multigpu import (

@@ -1,0 +1,27 @@
+{
+  "approved": true,
+  "availability_audit_required_before_selection_implementation_or_gpu": true,
+  "data_selection_approved": false,
+  "findings": [],
+  "gh_dev_cohort_acceptance_required_before_h_audit": true,
+  "gpu_execution_approved": false,
+  "implementation_approved": false,
+  "promotion_allowed": false,
+  "proposal": {
+    "bytes": 18700,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/PROPOSAL.md",
+    "sha256": "eb3b9cd85842b8c4334ac2163952356b661fac5049d9dac0d407787e7d8a798c"
+  },
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "review_markdown": {
+    "bytes": 1676,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/INDEPENDENT-PROPOSAL-REVIEW.md",
+    "sha256": "a7cbec193144d4173907f834a9217a08c865fabc120e14f69784ff0229699695"
+  },
+  "reviewed_by": "independent_local_probe_review",
+  "route_qualified": false,
+  "schema": "olmo-granite-primary-capacity-proposal-independent-review/v1",
+  "verdict": "APPROVE_PROSPECTIVE_PRIMARY_CAPACITY_PROPOSAL_ONLY",
+  "winner_selected": false
+}

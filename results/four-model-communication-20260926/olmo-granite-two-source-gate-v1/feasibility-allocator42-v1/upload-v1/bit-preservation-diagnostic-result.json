@@ -1,0 +1,54 @@
+{
+  "arms": [
+    {
+      "bytes": 65215,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/alpha-zero-bit-preserving-v1/attempt-v1/run-v1/arms/control.json",
+      "sha256": "45fee8d1520a3a5d3b16cdff17570c5bdf099c05b7716057e3bc3f08a35722c8"
+    },
+    {
+      "bytes": 86705,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/alpha-zero-bit-preserving-v1/attempt-v1/run-v1/arms/treatment.json",
+      "sha256": "88b42fed764108082a99e8a2c0da6616dc425c4559a1d6ea2faa3e8537a9a01d"
+    }
+  ],
+  "cleanups": [
+    {
+      "bytes": 73,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/alpha-zero-bit-preserving-v1/attempt-v1/run-v1/cleanups/control.json",
+      "sha256": "645830e964e745608c2db7efb061196358d562ccdee4c29b4fc630aa0c607e4b"
+    },
+    {
+      "bytes": 73,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/alpha-zero-bit-preserving-v1/attempt-v1/run-v1/cleanups/treatment.json",
+      "sha256": "645830e964e745608c2db7efb061196358d562ccdee4c29b4fc630aa0c607e4b"
+    }
+  ],
+  "config_sha256": "c2481be03d1668d9a378166da5e2931d56955bbd8a5c0417c67f34a22b3b18bc",
+  "diagnosis_only": true,
+  "endpoints_written": 0,
+  "evaluation_performed": false,
+  "forward_backward_passes": 2,
+  "gradient_clipping_performed": false,
+  "optimizer_constructed": false,
+  "optimizer_steps": 0,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "resources": {
+    "bytes": 3388,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/alpha-zero-bit-preserving-v1/attempt-v1/run-v1/resources.jsonl",
+    "sha256": "257d58a4dc25fe4b49c696d5758970c638d1d79ba734d830ea3d720c8aa65d27"
+  },
+  "route_qualified": false,
+  "runtime_controls": {
+    "bytes": 545,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/alpha-zero-bit-preserving-v1/attempt-v1/run-v1/runtime-controls.json",
+    "sha256": "27d8ce277fa320fc2633cffaf85020e739cc254854d73428bf2039fd552fb9c1"
+  },
+  "schema": "olmo-granite-two-source-gate-alpha-zero-diagnostic-result/v1",
+  "strict_zero_each_arm": true,
+  "tensor_outputs_written": 0,
+  "training_performed": false,
+  "updates": 0,
+  "winner_selected": false
+}

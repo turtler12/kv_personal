@@ -1,0 +1,7 @@
+{
+  "final_data_read": false,
+  "request_count": 1280,
+  "result_sha256": "f98197791a5212092e6248447fae34b2b557fff6e0dbb48e03125440c09ef60b",
+  "rows_sha256": "e62ab7d2856a16fb7c9bb3743b076ac9a31dc9f22dfb97805e20a434e8ba47df",
+  "schema_version": "cross-family-scale72-v7-precision-diagnostic/v1"
+}

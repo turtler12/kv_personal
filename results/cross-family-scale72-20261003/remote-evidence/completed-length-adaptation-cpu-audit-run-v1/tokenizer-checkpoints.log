@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/home/ubuntu/cross-family-scale72-20261003/completed-length-adaptation-audit-src-v1/run_completed_length_adaptation_audits_v1.py", line 492, in <module>
+    main()
+  File "/home/ubuntu/cross-family-scale72-20261003/completed-length-adaptation-audit-src-v1/run_completed_length_adaptation_audits_v1.py", line 408, in main
+    token_result = tokenizer_audit(ROOT, admission, source, target)
+  File "/home/ubuntu/cross-family-scale72-20261003/completed-length-adaptation-audit-src-v1/run_completed_length_adaptation_audits_v1.py", line 298, in tokenizer_audit
+    raise ValueError("paired token geometry differs")
+ValueError: paired token geometry differs

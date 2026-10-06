@@ -1,0 +1,79 @@
+{
+  "artifact_sha256": {
+    "alignment-identifiability-src-v1-deploy-RESERVED.json": "fc03f748798353f5f1034e080e574157d2068334f02ae8e6a92c26bb35fe97c8",
+    "alignment-identifiability-src-v1-deployment.json": "33073e694401bb3e2c0223bc5535a4cb86257cf15a447bd53a7bafd9ddbeeb73",
+    "alignment-identifiability-src-v1/deployment-manifest.json": "6d927b86f7e86afdd12080d6f6bec604e965cb49fa878b6694fe0848f419aeac",
+    "alignment-identifiability-v1-exit.json": "bcb5d4ad82f64d13ddba440dff93b02b5e3fb8bf77fd2bc60111b0bcb7eaa3cd",
+    "alignment-identifiability-v1-launch-RESERVED.json": "fc360e96f0173f55f70de68c300fa560e9e3ef9c161c23a603df67adde057e80",
+    "alignment-identifiability-v1-launch.json": "9ed7239ec354ebe14da60194f13e0604f010034d59645f6b2867a3b53c2a3e0c",
+    "alignment-identifiability-v1/DONE.json": "b71f290c62260421e837e573f17201b12da4c773b660efc0ce0368c4afb694bf",
+    "alignment-identifiability-v1/RESERVED.json": "f534a7a345c7cf75b9a8324cf6e8021102319e417b9058b5f5e03ac3b97bfe1d",
+    "alignment-identifiability-v1/RESULT.json": "97c2d22d1da8d0b40ac7b974ab5e25ecca18a9cf8c4a2c445a361a60fc5025ec"
+  },
+  "checkpoint_or_model_payloads_read": false,
+  "checks": {
+    "all_metadata_count_and_aggregate_recomputations": true,
+    "cpu_and_no_payload_flags_bound_to_pinned_source": true,
+    "deployment_and_client_receipts": true,
+    "first_repeat_development_outcomes": true,
+    "frozen_source_plan_manifest": true,
+    "independently_regenerated_wrapper_hash": true,
+    "no_local_failure_or_final_artifact_conflicts": true,
+    "no_private_input_fields_emitted": true,
+    "original_evidence_hashes_unchanged": true,
+    "predecessor_strict_audit_and_completed_cpu_evidence": true,
+    "result_done_exit_reservation_chain": true,
+    "shared_lock_and_ordered_process_receipts": true,
+    "transfer_all_nine_hashes": true
+  },
+  "counts": {
+    "context_aggregate_groups": 24,
+    "development_case_ids": 256,
+    "development_contexts_per_case": 2,
+    "first_repeat_development_outcomes_checked_against_raw_rows": 1280,
+    "prefix_counts": {
+      "development": 64,
+      "train": 512
+    },
+    "prefix_records": 576,
+    "query_counts": {
+      "development": 512,
+      "train": 4096
+    },
+    "question_outcome_strata": 52,
+    "training_contexts_per_update": 4,
+    "training_updates": 128,
+    "transferred_artifacts": 9
+  },
+  "diagnostic_pid": 2632229,
+  "done_sha256": "b71f290c62260421e837e573f17201b12da4c773b660efc0ce0368c4afb694bf",
+  "limitations": [
+    "Metadata review does not independently rerun tokenization or alignment on private inputs; original-host computation remains bound by the pinned source and receipts.",
+    "This is a descriptive alignment diagnostic, not a new accepted model result or a causal test of answer errors.",
+    "Development questions share eight factsets per length; all 1K\u20138K lengths were trained, and final data remain unused."
+  ],
+  "private_datasets_or_arrays_read": false,
+  "private_input_digests_matched_from_aggregate_proofs": {
+    "campaign-v10/data/train.json": "81895b15a43d7ab86b35f4481ab68c0ef997263927502900dbbd586d8e994856",
+    "campaign-v13/development/paired-cases.json": "1f3d307234328bbae1c896b86d05c44cd1a1a0bc590e2d1a74e61a9c794c80e1",
+    "record-order-evaluation-v2/development/paired-cases.json": "1f3d307234328bbae1c896b86d05c44cd1a1a0bc590e2d1a74e61a9c794c80e1",
+    "record-order-v1/prepare/record-order-augmentations.json": "a9959ae7f7c1184fd45390baaff61b8157bfe27485369048671954cd0496dc9c",
+    "record-order-v1/prepare/schedule.json": "6ff8a0d44ef26c7d5c3c03e7607948c5fee641d2bd1487bb02786af48baca4fb"
+  },
+  "process_exit_code": 0,
+  "remote_actions_performed": false,
+  "result_sha256": "97c2d22d1da8d0b40ac7b974ab5e25ecca18a9cf8c4a2c445a361a60fc5025ec",
+  "review_scope": "Local retrieved metadata, frozen local source bytes, and already-retrieved development raw outcomes only.",
+  "runtime_seconds": 34.71744203567505,
+  "schema_version": "scale72-alignment-identifiability-independent-metadata-review/v1",
+  "scientific_acceptance_passed": false,
+  "shared_lock_inode": 26062851,
+  "source_manifest_sha256": "6d927b86f7e86afdd12080d6f6bec604e965cb49fa878b6694fe0848f419aeac",
+  "source_sha256": {
+    "ALIGNMENT-IDENTIFIABILITY-v1-PLAN.md": "846d00abc3d7ce4a5f1641e0c411ccea4c14f06e6fe3836928abf4b3ef87cb98",
+    "audit_alignment_identifiability_v1.py": "ed6cc040bc63fb0cbdf7ff692f4f030934c67e02a33805ec8ec48f7402d2f1d5"
+  },
+  "transfer_receipt_sha256": "6f0df95044f91eb5066d43439e48aac2263253595b8475d735b76a0281c75f5c",
+  "validation_passed": true,
+  "wrapper_pid": 2632228
+}

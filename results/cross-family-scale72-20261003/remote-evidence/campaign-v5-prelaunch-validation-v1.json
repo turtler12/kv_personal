@@ -1,0 +1,35 @@
+{
+  "artifact_sha256": {
+    "config": "5bf843cecfec6c13f3755f652e95b8b742d06d39d849ca7291a0a343f8bd9dd6",
+    "cpu_tokenizer_audit": "3ca89801ef15ec9b3f9988d960e525ceb1b78caf1e20cfa58896ced9cc099366",
+    "data_hashes": "daee76ef45f1bc1b1232f35165afd1d85fcc7d7edb2967d413fc3eee5ffe8f06",
+    "deployment_manifest_v4": "6063a8eab51beb6a4513edc797087cd2bded156e60defb47738262fb2d01c338",
+    "derived_counterfactual_cases": "7ad4859da6636530ceef3ef6ed1c5751e1692999a9c0bc33e4ed5a5caf60b513",
+    "iteration": "cf7e503037dad9bdefdf3b510678ea5fa14b8aaf3a3c9faeb35a4dea057e661a",
+    "parent_independent_development_validation_v4": "10582f592659d868910695e8233af6573a860b0e7fe4c2b082678783eabf1ca3",
+    "prepare_done": "b8aa69f1d984e4d71687af275d8c2635b710b77aa41b445d44d7fe9d8e8d712c",
+    "train_data": "81895b15a43d7ab86b35f4481ab68c0ef997263927502900dbbd586d8e994856"
+  },
+  "campaign": "campaign-v5",
+  "checks": {
+    "all_five_data_files_byte_identical_to_v4": true,
+    "cpu_prepare_receipt_bound": true,
+    "cpu_tokenizer_audit_bound": true,
+    "derived_contexts": 1024,
+    "derived_counterfactual_cases": 512,
+    "derived_identity_prefix_answer_swaps_checked": 512,
+    "optional_original_wrong_hashes_observed": 0,
+    "paired_iteration_contract": true,
+    "parent_v4_independent_rejection_audit_bound": true,
+    "reviewed_source_manifest_binding": true
+  },
+  "limitations": [
+    "No smoke, train, checkpoint, capture, GPU placement, development, final, supervisor, or timing artifacts existed at validation time.",
+    "This does not claim runtime execution, model quality, acceptance, or final compatibility."
+  ],
+  "runtime_artifacts_present": false,
+  "schema_version": "independent-scale72-v5-prelaunch-validation/v1",
+  "scope": "CPU preparation, immutable v4 lineage, reviewed src-v4 deployment binding, frozen data, and derived counterfactual-case provenance only",
+  "source_version": "src-v4",
+  "validation_passed": true
+}

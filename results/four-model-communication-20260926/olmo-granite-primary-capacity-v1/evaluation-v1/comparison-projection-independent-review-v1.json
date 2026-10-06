@@ -1,0 +1,42 @@
+{
+  "added_fields": [
+    "candidate",
+    "granite_prefix_quantile_stratum",
+    "native_reference"
+  ],
+  "approved": true,
+  "collector_rerun": false,
+  "comparator_sha256": "f45082922076001ebe73767d24fd727fda9f1d9a30e1a440c29545f0af9f44fc",
+  "evidence_acceptance_sha256": "7966697a4bc21abe6412a375a056e872c11b39c342bb5623bfe66e7409babdfd",
+  "evidence_changed": false,
+  "files": {
+    "project_comparison_inputs.py": {
+      "bytes": 6614,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/evaluation-v1/project_comparison_inputs.py",
+      "sha256": "711ca1bc8dc40c2eb900e0dbfab1cbab79f63ae23469845c16e6a50d2f68e00d"
+    },
+    "test_project_comparison_inputs.py": {
+      "bytes": 3447,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/evaluation-v1/test_project_comparison_inputs.py",
+      "sha256": "b38ec2ca9f7f7b62b0226aae8b07e74904f1eacd85b76a488e348861180b8603"
+    }
+  },
+  "gates_changed": false,
+  "gpu_rerun": false,
+  "independent_reviewer": "/root/local_probe_review",
+  "metrics_changed": false,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "recorded_utc": "2026-10-05T19:20:39.590121+00:00",
+  "route_qualified": false,
+  "schema": "olmo-granite-primary-capacity-comparison-projection-independent-review/v1",
+  "verdict": "APPROVE_EXACT_THREE_FIELD_METADATA_PROJECTION",
+  "verification": {
+    "actual_rows_validated": 128,
+    "independent_tests_passed": 5,
+    "pyright_errors": 0,
+    "ruff": "PASS"
+  },
+  "winner_selected": false
+}

@@ -1,0 +1,7 @@
+{
+  "config_sha256": "b9b7f760f8ee662fc6ad9e6b89f4a285a2cd0809b781e5df0c653dbe5f54cc66",
+  "pid": 521432,
+  "schema": "qwen-granite-repeat-pass-bridge-evaluation-run/v1",
+  "started_unix": 1791053440.5794184,
+  "worker_id": "gh200"
+}

@@ -1,0 +1,39 @@
+{
+  "artifacts_verified": 33,
+  "code_lineage": {
+    "review": {
+      "bytes": 905,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/preflight-v1/code-review-v1.json",
+      "sha256": "a3b905b143f02cfbdc143c44c384c4746186f415c9cf95478c6ab3a420912c71"
+    },
+    "test": {
+      "bytes": 7988,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/preflight-v1/test_validate_equivalence.py",
+      "sha256": "7d4671ff7e59fcf724d2ab471bd9f544ee1f5b4d21cea4e10573dba1e3d86df1"
+    },
+    "validator": {
+      "bytes": 17625,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/preflight-v1/validate_equivalence.py",
+      "sha256": "37ad3dfaf073db026725b622e4150fbf7a4108c4ed1aa78d4caec48afbfdf8fb"
+    }
+  },
+  "control_retraining_required": false,
+  "current_remote_stat_verification_pending": true,
+  "gpu_used": false,
+  "historical_tensor_files_opened": 0,
+  "historical_tensor_hashes": 0,
+  "inputs": {
+    "bytes": 17994,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/prospective-inputs-v1.json",
+    "sha256": "82eddb11ed56fa6655a82f66c254d056cd01682cd13c7a3f5ba4f3c21a960279"
+  },
+  "inputs_sha256": "82eddb11ed56fa6655a82f66c254d056cd01682cd13c7a3f5ba4f3c21a960279",
+  "network_used": false,
+  "new_direct_map_updates": 960,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "verdict": "PASS_METADATA_CODE_EQUIVALENCE",
+  "winner_selected": false
+}

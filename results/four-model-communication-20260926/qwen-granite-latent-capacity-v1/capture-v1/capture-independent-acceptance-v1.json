@@ -1,0 +1,63 @@
+{
+  "approved": true,
+  "collector": {
+    "bytes": 76848,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/capture-v1/collect_capture_device_total_contract.py",
+    "sha256": "ca1508696b0a5fc01701512933f643881ba7ee2c8f28e698bcac99403cab48ad"
+  },
+  "collector_response": {
+    "bytes": 7354079,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/capture-v1/capture-device-total-collector-response-v1.json",
+    "sha256": "adf174c01f7ca457cfef1ecb174f28d3abe36caef589176579176bd7c973eb20"
+  },
+  "config": {
+    "bytes": 6269,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/capture-v1/protocol-gh200-v1.json",
+    "sha256": "03df38cd71866128ed94a2d58c154145ea0419eef5f185931c63cb5eb9ca2fcd"
+  },
+  "config_sha256": "03df38cd71866128ed94a2d58c154145ea0419eef5f185931c63cb5eb9ca2fcd",
+  "dev_cases": 64,
+  "dev_continuation_or_target_forward_performed": false,
+  "historical_tensor_files_rehashed": 0,
+  "new_cases": 64,
+  "new_tensor_bytes_rehashed": 7653547584,
+  "new_tensor_files_rehashed": 64,
+  "original_lock_released": true,
+  "physical_closure": {
+    "bytes": 26061,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/capture-v1/capture-physical-closure-v1.json",
+    "sha256": "c30bbffb3c47c1390537c35a371219e95b0576d4fc4a259aeebbea8245d30686"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "recipient_forward_performed": false,
+  "recorded_utc": "2026-10-05T10:51:37.470479+00:00",
+  "result": {
+    "bytes": 5936,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/capture-v1/retrieved-capture-v1/run-v1/result.json",
+    "sha256": "4e9658fa4abfc7628e42a83cc6d02bb090848ab8665b41fbfafddd33b4724958"
+  },
+  "retrieved_metadata_files": 21,
+  "reused_cases": 0,
+  "reviewer": "/root/local_probe_review",
+  "route_qualified": false,
+  "schema": "qwen-granite-latent-capacity-source-capture-independent-acceptance/v1",
+  "scope": "Accepted source-capture artifacts only; no quality or speed qualification.",
+  "source_model_frozen": true,
+  "source_only": true,
+  "source_runtime_seconds": 60.275488,
+  "strict_zero_cleanup": true,
+  "target_model_loaded": false,
+  "task_pids_absent": [
+    542040,
+    542041
+  ],
+  "total_cases": 64,
+  "training_cases": 0,
+  "training_performed": false,
+  "unique_articles": 64,
+  "unique_case_ids": 64,
+  "verdict": "ACCEPT_VALID_LATENT_CAPACITY_SOURCE_CAPTURE",
+  "winner_selected": false
+}

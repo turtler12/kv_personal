@@ -1,0 +1,12 @@
+{
+  "free_bytes": 2660274286592,
+  "new_bytes_maximum": 29139612468,
+  "passed": true,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reserve_bytes": 32212254720,
+  "route_qualified": false,
+  "schema": "olmo-granite-selected-layer-source-capture-storage-admission/v1",
+  "winner_selected": false
+}

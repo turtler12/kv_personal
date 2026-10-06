@@ -1,0 +1,74 @@
+{
+  "aggregate_before_fixture_correction": {
+    "failed": 0,
+    "passed": 35
+  },
+  "archive_transport_contract_passed": true,
+  "changed_launcher_tests_after_fixture_correction": {
+    "failed": 0,
+    "passed": 9
+  },
+  "distinct_capture_tests_passed": 37,
+  "files": {
+    "build_capture_bundle.py": {
+      "bytes": 7317,
+      "sha256": "cec7f21fe6a612233623e718a7ca88c587a83d911af6ce3f138a1ee36a393a65"
+    },
+    "capture_phase.py": {
+      "bytes": 37731,
+      "sha256": "d8bbd02cac0d4ad695856acecd352b478ea6907357ef5bc174d3b9c91cd49e2c"
+    },
+    "collect_capture.py": {
+      "bytes": 40222,
+      "sha256": "09b26ba3b499d4efe268a3838a09561ac92c7d35c833dc3f50869fa734250f83"
+    },
+    "freeze_data.py": {
+      "bytes": 11793,
+      "sha256": "003c7323b0defd47b313b9ad949874ba4a833ce3f992c74227b93555d412a635"
+    },
+    "launch_capture.py": {
+      "bytes": 12941,
+      "sha256": "2f930c7674b519adb2600a851dd9cccabbce1a9d51326f76ac8630b80e8fa320"
+    },
+    "operate_capture.py": {
+      "bytes": 6354,
+      "sha256": "c0367feb957b0a9a6249169bdefa94a430e10e736a2bf7dc3cb6f83c21842cdc"
+    },
+    "test_capture_bundle.py": {
+      "bytes": 3599,
+      "sha256": "8871b2e0383ee9a454194a2d0e413f5d5735712fe9f87506084c0618294ab2d9"
+    },
+    "test_capture_phase.py": {
+      "bytes": 11315,
+      "sha256": "ec9c0c64657c95e7eeae4982ea39bdc3e0ab7438e3509c9038f0584077415d34"
+    },
+    "test_collect_capture.py": {
+      "bytes": 8220,
+      "sha256": "ad98d80f97c3f229206f06365c15e2906ada8e4ff87bc5d699a09b3e60390b12"
+    },
+    "test_freeze_data.py": {
+      "bytes": 4139,
+      "sha256": "0a5165ec988b0aba7dfe71d9bc690682691d3ad893d23edd67f3216d202f702a"
+    },
+    "test_launch_capture.py": {
+      "bytes": 11259,
+      "sha256": "c75d99e73c279fe6741a75c11a3af872b88c9d876b8ddf91e98aca65574f5356"
+    },
+    "test_operate_capture.py": {
+      "bytes": 2012,
+      "sha256": "70c04986d791d6143804c89165c73f8a341143ddafedc84158d03ea30f3fe5aa"
+    }
+  },
+  "gpu_used": false,
+  "launcher_lifecycle_ast_identical_to_accepted": true,
+  "pyright": {
+    "errors": 0,
+    "warnings": 0
+  },
+  "quality_certified": false,
+  "real_frozen_metadata_integration_passed": true,
+  "review_fixture_failure": "Independent review reproduced a synthetic fixture race. Fixture published readiness before installing its handler, unlike production which installs handlers before child spawn. Corrected fixture and added real-execute pre-handler and post-child cancellation regressions. Production launcher unchanged. Test-owned child confirmed absent.",
+  "ruff": "PASS",
+  "schema": "olmo-granite-coverage-extension-capture-local-verification/v1",
+  "verified_at": "2026-10-03T05:12:52.220452+00:00"
+}

@@ -1,0 +1,88 @@
+{
+  "actual_accepted_capture_and_training_integration_required_before_payload": true,
+  "approved": true,
+  "files": {
+    "build_evaluation_bundle.py": {
+      "bytes": 13612,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/evaluation-v1/build_evaluation_bundle.py",
+      "sha256": "5fbe3cfc724d160522538e4ebae891d1c7308819faaa22ba1c2b248eabfedd81"
+    },
+    "collect_evaluation.py": {
+      "bytes": 79177,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/evaluation-v1/collect_evaluation.py",
+      "sha256": "d1a4ceaeb293986fbc305acbb7f7a8b3f238d9a95eaf234118c1694f72cfb8a1"
+    },
+    "compare_cache_supervision.py": {
+      "bytes": 3587,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/evaluation-v1/compare_cache_supervision.py",
+      "sha256": "916db6388baa4ba001339112f933c9b0b20717dd4ab4e79d640bfd3149b5204c"
+    },
+    "evaluate_phase.py": {
+      "bytes": 62004,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/evaluation-v1/evaluate_phase.py",
+      "sha256": "c0921f93bf9492049ab7ba9ec7687d0a3301b2ab6d4cf6aa55b9be1573093bfc"
+    },
+    "launch_evaluation.py": {
+      "bytes": 16648,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/evaluation-v1/launch_evaluation.py",
+      "sha256": "e09c73fe58e7c2dbbaa67e591bafa34e0eb9e9d1401533d530dd5beb03de15b8"
+    },
+    "operate_evaluation.py": {
+      "bytes": 8487,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/evaluation-v1/operate_evaluation.py",
+      "sha256": "afe9d17cd003f65cade1ed30b7bd8a2e378467c330c80ee282c49b00299f84de"
+    },
+    "test_build_evaluation_bundle.py": {
+      "bytes": 9886,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/evaluation-v1/test_build_evaluation_bundle.py",
+      "sha256": "c6e65d1fca753df1f6ee80880cd6c7b4ea2db5b79bb448c6f7b0a94c3f41cfe6"
+    },
+    "test_collect_evaluation.py": {
+      "bytes": 31592,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/evaluation-v1/test_collect_evaluation.py",
+      "sha256": "79f9ec68330c6f025ec5bedb34bc603cc84acf6442cf2ac6911d32f09d631cbd"
+    },
+    "test_collect_evaluation_integration.py": {
+      "bytes": 28833,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/evaluation-v1/test_collect_evaluation_integration.py",
+      "sha256": "168fd5ce5ae9ddd3768226805282b4704064a607f4315e2c9fb67a975f4188e8"
+    },
+    "test_compare_cache_supervision.py": {
+      "bytes": 4384,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/evaluation-v1/test_compare_cache_supervision.py",
+      "sha256": "6170808746a2f4e0f5dcb9668a4af910ca8bb0742678c6232c2396465c8678aa"
+    },
+    "test_evaluate_phase.py": {
+      "bytes": 16547,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/evaluation-v1/test_evaluate_phase.py",
+      "sha256": "e2cd5c604ad711af8e3738d5d0f41b0f2fd7d030332724a6404b2f45fc7f7f4b"
+    },
+    "test_launch_evaluation.py": {
+      "bytes": 8925,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/evaluation-v1/test_launch_evaluation.py",
+      "sha256": "1979c5614fa21a4be4d32fa99ebb92f1a820f1b81a1539bc3a0669d996dbbdfa"
+    },
+    "test_operate_evaluation.py": {
+      "bytes": 3885,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/evaluation-v1/test_operate_evaluation.py",
+      "sha256": "6d2fdb2bbbbe88d697a68fd8dbff437150b50fa7fecb54803e905dd35e607b4f"
+    }
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "recorded_utc": "2026-10-05T21:56:53.886614+00:00",
+  "reviewer": "/root/local_probe_review",
+  "route_qualified": false,
+  "schema": "qwen-granite-cache-supervision-evaluation-code-review/v1",
+  "scope": "Independent code review only. Complete actual C/T lineage integration and execution readiness remain required before dispatch. No scientific result or quality certification.",
+  "targeted_verification": {
+    "collector_tests_passed": 36,
+    "comparator_tests_passed": 9,
+    "producer_tests_passed": 15,
+    "pyright_errors": 0,
+    "ruff": "passed"
+  },
+  "verdict": "APPROVE_FIXED_CACHE_SUPERVISION_EVALUATION_CODE",
+  "winner_selected": false
+}

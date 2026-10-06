@@ -1,0 +1,167 @@
+"""Focused prehash and evidence checks for coverage-extension collection."""
+
+from __future__ import annotations
+
+import importlib.util
+from pathlib import Path
+
+import pytest
+
+
+SPEC = importlib.util.spec_from_file_location(
+    "coverage_collector_test", Path(__file__).with_name("collect_evaluation.py")
+)
+assert SPEC and SPEC.loader
+subject = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(subject)
+
+
+def dev_data() -> dict:
+    cases = []
+    for index in range(64):
+        bucket = "approximately-256" if index < 32 else "approximately-512"
+        cases.append(
+            {
+                "id": f"case-{index}",
+                "article_sha256": f"article-{index}",
+                "prefix_bucket": bucket,
+            }
+        )
+    donors = {
+        case["id"]: cases[(index // 32) * 32 + (index + 1) % 32]["id"]
+        for index, case in enumerate(cases)
+    }
+    evidence = [
+        {
+            "case_id": case["id"],
+            "donor_case_id": donors[case["id"]],
+            "method": "cyclic_next_within_bucket",
+            "prefix_bucket": case["prefix_bucket"],
+            "case_article_sha256": case["article_sha256"],
+            "donor_article_sha256": cases[
+                next(i for i, value in enumerate(cases) if value["id"] == donors[case["id"]])
+            ]["article_sha256"],
+        }
+        for case in cases
+    ]
+    return {
+        "validation_cases": cases,
+        "validation_ids": [case["id"] for case in cases],
+        "wrong_source_ids": donors,
+        "wrong_source_evidence": evidence,
+    }
+
+
+def test_exact_dev_order_and_frozen_donors_are_required():
+    data = dev_data()
+    cases, donors = subject.validate_dev_contract(data)
+    assert len(cases) == len(donors) == 64
+    data["validation_ids"].reverse()
+    with pytest.raises(ValueError, match="DEV order"):
+        subject.validate_dev_contract(data)
+
+
+def test_wrong_source_must_remain_within_bucket():
+    data = dev_data()
+    data["wrong_source_ids"]["case-0"] = "case-32"
+    data["wrong_source_evidence"][0]["donor_case_id"] = "case-32"
+    data["wrong_source_evidence"][0]["donor_article_sha256"] = "article-32"
+    with pytest.raises(ValueError, match="wrong-source"):
+        subject.validate_dev_contract(data)
+
+
+def measurement(case: dict, donor_id: str) -> dict:
+    def evidence(source_id: str) -> dict:
+        return {
+            "source_case_id": source_id,
+            "suffix_proof": {"execution_kind": "cached_suffix", "scored_tokens": 64},
+            "suffix_trace": [{"cache_present": True, "prefix_tokens_forwarded": 0}],
+        }
+
+    arms = {}
+    for name, source_id in (
+        ("native_cached", case["id"]),
+        ("mapped_correct_source", case["id"]),
+        ("physical_source_zero", case["id"]),
+        ("within_bucket_wrong_source", donor_id),
+        ("seeded_untrained", case["id"]),
+    ):
+        row = evidence(source_id)
+        if name == "native_cached":
+            row["frozen_native_reference"] = {"path": "/native.pt", "bytes": 1, "sha256": "a"}
+            row["prefix_trace"] = [
+                {
+                    "purpose": "native_prefix",
+                    "cache_present": False,
+                    "used_native_prefix": True,
+                }
+            ]
+        if name in {"mapped_correct_source", "seeded_untrained"}:
+            row["control_proof"] = {
+                "control": "correct_source",
+                "source_case_id": case["id"],
+                "recipient_case_id": case["id"],
+            }
+        if name == "physical_source_zero":
+            row["control_proof"] = {
+                "control": "physical_pre_adapter_source_zero",
+                "source_case_id": case["id"],
+                "recipient_case_id": case["id"],
+                "nonzero_values": 0,
+                "applied_before_adapter": True,
+            }
+        if name == "within_bucket_wrong_source":
+            row["control_proof"] = {
+                "control": "mismatched_shuffled_source",
+                "wrong_source_case_id": donor_id,
+                "recipient_case_id": case["id"],
+            }
+        arms[name] = {"kl": 0.1, "nll_delta": 0.0, "evidence": row}
+    return {
+        "case_id": case["id"],
+        "article_sha256": case["article_sha256"],
+        "bucket": case["prefix_bucket"],
+        "parity": {"passed": True, "kl": 0.0, "nll_delta": 0.0, "argmax_matches": 64},
+        "arms": arms,
+        **subject.FLAGS,
+    }
+
+
+def test_all_native_parity_and_physical_source_zero_are_required():
+    data = dev_data()
+    case = data["validation_cases"][0]
+    donor = data["wrong_source_ids"][case["id"]]
+    row = measurement(case, donor)
+    subject.validate_measurement_row(row, case, donor)
+    row["parity"]["argmax_matches"] = 63
+    with pytest.raises(ValueError, match="parity"):
+        subject.validate_measurement_row(row, case, donor)
+    row = measurement(case, donor)
+    row["arms"]["physical_source_zero"]["evidence"]["control_proof"]["nonzero_values"] = 1
+    with pytest.raises(ValueError, match="source-zero"):
+        subject.validate_measurement_row(row, case, donor)
+
+
+def test_exact_64_native_inventory_rejects_extra_before_hash(tmp_path):
+    attempt = tmp_path / "attempt-v1"
+    native = attempt / "run-v1/native"
+    native.mkdir(parents=True)
+    declared = []
+    for index in range(64):
+        path = native / f"{index:02d}.pt"
+        path.write_bytes(b"not-hashed-by-this-helper")
+        declared.append(path)
+    subject.validate_native_inventory(attempt, declared)
+    (attempt / "run-v1/extra.pt").write_bytes(b"extra")
+    with pytest.raises(ValueError, match="exactly 64"):
+        subject.validate_native_inventory(attempt, declared)
+
+
+def test_remote_checker_has_stat_only_historical_contract():
+    text = subject.REMOTE_CHECK
+    assert "historical_source_files_rehashed':0" in text
+    assert "historical_checkpoint_files_rehashed':0" in text
+    assert "prehash-metadata-validated" in text
+    assert "set(observed)!=set(declared)" in text
+    assert "set(result.get('evaluations',{}))!=set(LABELS)" in text
+    assert "endpoint_frozen.get('evaluation_observed') is not False" in text

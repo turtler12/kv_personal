@@ -1,0 +1,106 @@
+{
+  "approved": true,
+  "feasibility_acceptance": {
+    "bytes": 1674,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/feasibility-allocator42-v1/feasibility-independent-acceptance-v1.json",
+    "sha256": "dfeeaca34b82c5735c93ff1d05648614ca737dfb2ebf299fa105f351ffb555d2"
+  },
+  "feasibility_physical_closure": {
+    "bytes": 17954,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/feasibility-allocator42-v1/feasibility-allocator42-physical-closure-v1.json",
+    "sha256": "96b8f4249a828bbd6860041ab93cb3f08f7934bbdaa6ed8850ce76c9bbf23ea1"
+  },
+  "feasibility_result": {
+    "bytes": 4627,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/feasibility-allocator42-v1/retrieved-feasibility-allocator42-v1/run-v1/result.json",
+    "sha256": "f18eae9872353ff79b1883d8ef127d2a8db1460f1a8f6b18827fb99e9b0bb9bb"
+  },
+  "files": {
+    "build_training_bundle.py": {
+      "bytes": 13783,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/paired-training-v1/build_training_bundle.py",
+      "sha256": "c480ce4957a3fd6a7dca9d291aecaa38573f76f4a3d9e1b5ec5d32f398c0f100"
+    },
+    "collect_training.py": {
+      "bytes": 69116,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/paired-training-v1/collect_training.py",
+      "sha256": "94d337d854c29c2fb561c7b9f7917028055bcb9cb9c8ff9ca287944320d3f66e"
+    },
+    "exact_zero_gate.py": {
+      "bytes": 5172,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/paired-training-v1/exact_zero_gate.py",
+      "sha256": "7322d6018f5facea94661a66e1637123956d659f9114581e121548d094b7be65"
+    },
+    "launch_training.py": {
+      "bytes": 14483,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/paired-training-v1/launch_training.py",
+      "sha256": "a6be61f435fb6bb38f48a7f9e345982c6b6c5db3d928f13c3e197ebca1b44e52"
+    },
+    "operate_training.py": {
+      "bytes": 8767,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/paired-training-v1/operate_training.py",
+      "sha256": "1de52e19da4412395895227489781459954a926e5cb9c352cfb92814ee636d40"
+    },
+    "test_build_training_bundle.py": {
+      "bytes": 4994,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/paired-training-v1/test_build_training_bundle.py",
+      "sha256": "0635fe80cee2ec486885c23aaea80f596f75fb2b34cbf8f6525f6b446b7fe906"
+    },
+    "test_collect_training.py": {
+      "bytes": 27189,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/paired-training-v1/test_collect_training.py",
+      "sha256": "fddee406b1791b911e28fdce57cc0f2fcdf41003499b5047ead326288a8bd6d6"
+    },
+    "test_launch_training.py": {
+      "bytes": 5989,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/paired-training-v1/test_launch_training.py",
+      "sha256": "c4b565bd8cbfa3176f6d0900813ed56c5887f27368fe96c6a00ba3214eb88a95"
+    },
+    "test_operate_training.py": {
+      "bytes": 5109,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/paired-training-v1/test_operate_training.py",
+      "sha256": "a47ac56c8a1b8d88315ddae00691e5483dbb158bb69f0b09a9fe183dab409e19"
+    },
+    "test_training_phase.py": {
+      "bytes": 20959,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/paired-training-v1/test_training_phase.py",
+      "sha256": "18280b7005b16d929ede480a737b005448dba1eba9bc410700519dffedb528b3"
+    },
+    "training_phase.py": {
+      "bytes": 76518,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/paired-training-v1/training_phase.py",
+      "sha256": "e830c74c811d2f6bca47c46929385396eb49a3122b6ffa5454d9635526f5ac4c"
+    }
+  },
+  "independent_reviewers": {
+    "actual_metadata_semantic_replay": "local_probe_review",
+    "infrastructure": "root",
+    "producer_collector": "rank4_comparator"
+  },
+  "paired_resource_amendment": {
+    "bytes": 4518,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/paired-training-v1/RESOURCE-AMENDMENT.md",
+    "sha256": "b767fb38b9642a8bb41f9701b08fc3813ef1d00fdcbeafbf457015bf21797dd5"
+  },
+  "paired_resource_review": {
+    "bytes": 1135,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/paired-training-v1/resource-plan-review-v1.json",
+    "sha256": "47f4c32babb0640051854a57aa60628d6a386141a1a2d95ff8848aa57246b184"
+  },
+  "predecessor_config": {
+    "bytes": 11898,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/training-resource-contract-v1/protocol-h100-v1.json",
+    "sha256": "2e08b038bb1a3268f6cf389fe749fea09ba17ef6df6a60aac483a425fce24a3d"
+  },
+  "promotion_allowed": false,
+  "pyright_errors": 0,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "ruff": "PASS",
+  "schema": "olmo-granite-two-source-gate-paired-training-code-review/v1",
+  "tests_passed": 71,
+  "unix": 1791094925.323683,
+  "verdict": "APPROVE_FIXED_PAIRED_TRAINING_CODE",
+  "winner_selected": false
+}

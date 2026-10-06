@@ -1,0 +1,6 @@
+{
+  "checkpoint": "best.pt",
+  "sha256": "c8f15582e1a6d81c7ab998613c17fb72d42236b2a10e8c2d0c64e25225fbe2e5",
+  "bytes": 2251822627,
+  "note": "Frozen v2 checkpoint selected using development accuracy/EOS then NLL; lowqualitynegativebaseline."
+}

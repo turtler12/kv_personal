@@ -1,0 +1,12 @@
+{
+  "audits_launched": false,
+  "completed_evaluation_supervisor_sha256": "4873b7cfaae43484487f4bb771e8de3cd8c9bb1e8abbd2efa8a257f98e457c44",
+  "files": {
+    "run_completed_neighbor_margin_audits_v1.py": "42d2108a6a75b81392557dfbab52f74cb7c011ee7ed46a4149d150837841b5ff",
+    "run_completed_neighbor_margin_decode_audit_v1.py": "a56b89f60b6bafe117b88e9d6eb188b4bd81b36304f8b3cc9d5a9e32c51538c2"
+  },
+  "lock_inode": 26062851,
+  "manifest_sha256": "b500409d7cf07370bdc54b0fe27176221dc27ad691a10df742d5e86749779ecc",
+  "remote_time": 1791205528.1740491,
+  "version": "completed-neighbor-margin-audit-src-v1"
+}

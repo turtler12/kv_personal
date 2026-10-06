@@ -1,0 +1,27 @@
+{
+  "adaptive_candidate": true,
+  "captures_persisted": false,
+  "causal_length_claim": false,
+  "checkpoint_sha256": {
+    "step-00000.pt": "123f9ef12ad9d7b122bc9e5feac21b0a0fe2d48cb50e9e69b4098f028b4051bd",
+    "step-00032.pt": "721eb303d95cb5de73ee746b2ea0105ab688e0eaf7f3cafb37ff07f76753a11c",
+    "step-00064.pt": "887f17140ba7449f0b6f1ed13fb9c6b8dcdabd387970f501d36bd1333e9fba2e",
+    "step-00096.pt": "2e16f0065f202ba82d1e156daa96f7f8fb7047d2922de39681c1507bace73200",
+    "step-00128.pt": "cb88706a68c23aa818ac2c361d6dba9774f9bc1cb297285a45e72e95292da607"
+  },
+  "contexts_per_update": 4,
+  "coverage_sha256": "a7fe010535c083955720ab4ea8d1bb79adeb8827d1abce9425f7b0dac53200a3",
+  "development_or_final_evaluated": false,
+  "events_sha256": "3e5cb322d3d647a073d37568204847937e161b896ed762f77c3efd141e9630d5",
+  "fresh_parent_checkpoint_loaded_after_smoke": true,
+  "models_sha256": "63319f0f4b356afc064641e95722c515614a60796c54de9ea774eace43adf995",
+  "questions_per_update": 32,
+  "record_order_augmentation_audit_sha256": "e49954852dc45d2242f9dae4fd0af61c3d7fd65fe9ff3803ec0d6d527db744f9",
+  "record_order_augmentations_sha256": "a9959ae7f7c1184fd45390baaff61b8157bfe27485369048671954cd0496dc9c",
+  "schema_version": "scale72-record-order/v1",
+  "smoke_done_sha256": "7c71157fa680ee4753afbc4a8e7419cfc17ab506c770153484181b965a7724be",
+  "state_proof_sha256": "9699b711d1e33838d4a18a98bb811ef871db072eda32be1089106bbfe90685fc",
+  "supervised_tokens_per_update": 64,
+  "training_policy_sha256": "dce8c2111a217e3fe88cd5321a7b9032a79f85741ebc9fe2c5679dac3971b994",
+  "updates": 128
+}

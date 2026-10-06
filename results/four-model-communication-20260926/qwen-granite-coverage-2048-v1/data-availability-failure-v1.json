@@ -1,0 +1,38 @@
+{
+  "command": [
+    "research/kv-transfer/.venv/bin/python",
+    "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-2048-v1/prepare_data.py"
+  ],
+  "error": "requested 75000 unique train articles, found 19436",
+  "error_type": "ValueError",
+  "exit_code": 1,
+  "failure_site": "mesh_data.load_wikitext_cases called from coverage.select_matched during training candidate availability",
+  "gpu_used": false,
+  "model_forward_performed": false,
+  "network_used": false,
+  "observed_at_utc": "2026-10-03T09:57:33.785630+00:00",
+  "output_directory_exists": false,
+  "preparer": {
+    "bytes": 38774,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-2048-v1/prepare_data.py",
+    "sha256": "a0f7f52e0f93b4a54ee3b8d0b5225ace8d676800b3c5ae22e8b45fc170edfa7f"
+  },
+  "preparer_review": {
+    "bytes": 1620,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-2048-v1/data-preparer-review-v1.json",
+    "sha256": "c39aa6d36a4affb5793bd64051ac48d9096a89b0db017e0a8224dfebd4c5d0e4"
+  },
+  "process_pid": 9050,
+  "promotion_allowed": false,
+  "published_selection": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reported_available_unique_train_articles": 19436,
+  "requested_candidate_articles": 75000,
+  "required_selected_training_cases": 2048,
+  "required_selected_validation_cases": 64,
+  "route_qualified": false,
+  "schema": "qwen-granite-coverage-2048-data-availability-failure/v1",
+  "tensor_values_read": false,
+  "winner_selected": false
+}

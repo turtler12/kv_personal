@@ -1,0 +1,15 @@
+{
+  "command": [
+    "/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python",
+    "-u",
+    "/home/ubuntu/cross-family-scale72-20261003/early-layer-paired-audit-src-v1/audit_early_layer_paired_decode_v1.py",
+    "--root",
+    "/home/ubuntu/cross-family-scale72-20261003"
+  ],
+  "cpu_only": true,
+  "exit_code": 0,
+  "finished": 1791257690.0033422,
+  "pid": 2652499,
+  "source_manifest_sha256": "8477324edae891ebafeb2ec51f61b0b12a3e190a2d9892483f59dd5c88e6db42",
+  "started": 1791257467.4320707
+}

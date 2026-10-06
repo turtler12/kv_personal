@@ -1,0 +1,78 @@
+{
+  "corpus_reenumerated": false,
+  "elapsed_seconds": 432.6126399040222,
+  "exit_code": 0,
+  "files": {
+    "COUNT-CONTRACT-AMENDMENT.md": {
+      "bytes": 2633,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/cohort-count-contract-v1/COUNT-CONTRACT-AMENDMENT.md",
+      "sha256": "de7eae03c4e5f218884873d74eaa6086c681345e8e3566a178a0ef5ab16de067"
+    },
+    "amendment-independent-review-v1.json": {
+      "bytes": 1158,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/cohort-count-contract-v1/amendment-independent-review-v1.json",
+      "sha256": "5dece43a2d657b1f00dbef4788688b97eecb9be71c4510ae60946aa74219a54a"
+    },
+    "code-review-v1.json": {
+      "bytes": 2926,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/cohort-count-contract-v1/code-review-v1.json",
+      "sha256": "3ec81f094ac144c04d0ea129d91c8f4f48ca4256270e943d2ddfd5b63e02f7b2"
+    },
+    "data-v1/cases-v1.json": {
+      "bytes": 601643,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/cohort-count-contract-v1/data-v1/cases-v1.json",
+      "sha256": "d6d93e30288ad2cd2bc86824ad3de86203b15a9cbd97f929de346b646203f25a"
+    },
+    "data-v1/cohort-freeze-v1.claim": {
+      "bytes": 1139,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/cohort-count-contract-v1/data-v1/cohort-freeze-v1.claim",
+      "sha256": "2194f7d6137397415e8bf148f97e4c1439c725e782e6ccd76e0c094e717cfe4a"
+    },
+    "exit.json": {
+      "bytes": 682,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/cohort-count-contract-v1/execution-success-v1/exit.json",
+      "sha256": "835098f41cb34db70e26d5ddb1194e1f8fa59fa0fd977a8a36f3019189d14bb8"
+    },
+    "freeze_cohort_count_contract.py": {
+      "bytes": 9265,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/cohort-count-contract-v1/freeze_cohort_count_contract.py",
+      "sha256": "c569cdbae71458917c6461e31721fe74b940f9162a918709a7d46ad6dd7d5d2d"
+    },
+    "launch.json": {
+      "bytes": 628,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/cohort-count-contract-v1/execution-success-v1/launch.json",
+      "sha256": "9a4ec55653fdd0c247cf70da146e9ec340d0c6f4e2b6cd42a280a53749d458ad"
+    },
+    "publication-replay-v1.json": {
+      "bytes": 1531,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/cohort-count-contract-v1/execution-success-v1/publication-replay-v1.json",
+      "sha256": "46f120ae51e4fbf61f303f2b205f91cc9f36ee69a4d5c9903cc074b45f3ee933"
+    },
+    "stdout-stderr.log": {
+      "bytes": 0,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/cohort-count-contract-v1/execution-success-v1/stdout-stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "test_freeze_cohort_count_contract.py": {
+      "bytes": 6618,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/cohort-count-contract-v1/test_freeze_cohort_count_contract.py",
+      "sha256": "631464b9a9655bd771ae2ad8add8f2ed2f619484690b5ed1d6c1f00c3e580ab3"
+    },
+    "verify_publication.py": {
+      "bytes": 7288,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/cohort-count-contract-v1/execution-success-v1/verify_publication.py",
+      "sha256": "fc8f8ae78793d58b34d50753800d8552be944d80ec74a6131e98cd4875337700"
+    }
+  },
+  "gpu_used": false,
+  "one_shot_claim_retained": true,
+  "original_failed_run_preserved": true,
+  "pid": 52312,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-latent-capacity-count-contract-cohort-execution-success/v1",
+  "tensor_values_read": false,
+  "winner_selected": false
+}

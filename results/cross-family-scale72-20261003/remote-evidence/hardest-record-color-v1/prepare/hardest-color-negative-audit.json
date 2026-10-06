@@ -1,0 +1,23 @@
+{
+  "context_counts": {
+    "counterfactual": 128,
+    "original": 128,
+    "permuted": 128,
+    "permuted_counterfactual": 128
+  },
+  "contexts_without_eligible_questions": 0,
+  "cpu_only": true,
+  "development_or_final_text_used": false,
+  "distinct_string_token_collisions": 0,
+  "eligible_questions": 4096,
+  "hardest_color_negatives_sha256": "f16674dfe4489bb7a9131aaee959cf536a4747f3f311e565a9a24d3ff30ef8c4",
+  "max_eligible_per_context": 8,
+  "max_negatives": 6,
+  "min_eligible_per_context": 8,
+  "min_negatives": 2,
+  "negative_records_sha256": "89445614c090ab14b239e4443be441903f9cebe23174ef27f5c4b0c0e170f335",
+  "schema_version": "scale72-hardest-record-color-negative-audit/v1",
+  "total_contexts": 512,
+  "total_negatives": 17504,
+  "updates": 128
+}

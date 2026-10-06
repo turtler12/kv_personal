@@ -1,0 +1,27 @@
+{
+  "approved": true,
+  "data_selection_approved": false,
+  "gpu_execution_approved": false,
+  "implementation_approved": false,
+  "inputs": {
+    "plan": {
+      "bytes": 9471,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-2048-v1/PLAN.md",
+      "sha256": "5961903ccf61d6bb4b59ecb3054b319137fdfd329aa61589fefa33f51f799915"
+    },
+    "prospective_inputs": {
+      "bytes": 5592,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-2048-v1/prospective-inputs-v1.json",
+      "sha256": "a7a568bd3978a9a6458f27b1da046beb992b7c418962fe708d22d3d22d740da0"
+    }
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reviewer": "local_probe_review",
+  "route_qualified": false,
+  "schema": "qwen-granite-coverage-2048-prospective-plan-review/v1",
+  "scope": "prospective_plan_only",
+  "verdict": "APPROVE_FIXED_COVERAGE_2048_PLAN",
+  "winner_selected": false
+}

@@ -1,0 +1,95 @@
+{
+  "files": {
+    "audit_driver.py": {
+      "bytes": 45495,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-layer-correspondence-v1/audit_driver.py",
+      "sha256": "732c43d2a65c6708de4404fd91a31d368f3af99019b2b587c389ded3d3eaecf3"
+    },
+    "collect_diagnostic.py": {
+      "bytes": 26929,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-layer-correspondence-v1/collect_diagnostic.py",
+      "sha256": "7c210b0ebff9ee90e830e037e96de57cc0b487edf40bb64690050cbf0ce53a67"
+    },
+    "continuation_scoring.py": {
+      "bytes": 10666,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/feasibility-objective-contract-v2/upload-v1/helper-continuation_scoring.py",
+      "sha256": "f3de16243bf61fec81465c0919f27c0eabbe0eba0c705a4c0f1c4671533936cb"
+    },
+    "launch_diagnostic.py": {
+      "bytes": 16740,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-layer-correspondence-v1/launch_diagnostic.py",
+      "sha256": "a24fe268617780fa476601ec73f0e369e788ef5289bb7b73deafa68ec2cea695"
+    },
+    "layer_metrics.py": {
+      "bytes": 48566,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/layer-correspondence-audit-v2/layer_metrics.py",
+      "sha256": "d7523c1aaa72b676fc5881a3ee486c81cd7555484064c3d5e0b495233e99b972"
+    },
+    "mesh_architectures.py": {
+      "bytes": 10357,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/feasibility-objective-contract-v2/upload-v1/helper-mesh_architectures.py",
+      "sha256": "21422064c47aa9c8616365ada997199973da93a4d8c915b353bcb75359ce7ed6"
+    },
+    "mesh_rendering.py": {
+      "bytes": 34984,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/feasibility-objective-contract-v2/upload-v1/helper-mesh_rendering.py",
+      "sha256": "267cdde5f3754e62c9f2f409ea8293b53c838ae9d8011cf1e89cf5d7a3e5fded"
+    },
+    "roster_runtime.py": {
+      "bytes": 30766,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/feasibility-objective-contract-v2/upload-v1/helper-roster_runtime.py",
+      "sha256": "37f493adfbc76700ff21bf97f85d616b02f108a6782869cb0923b7a18ff1f96b"
+    },
+    "selected_layer_training.py": {
+      "bytes": 18722,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/feasibility-objective-contract-v2/upload-v1/helper-selected_layer_training.py",
+      "sha256": "a93dc942903284e0bd0f36b02ee236f57ecaa68d7e8408d653d55f2edb2d55aa"
+    },
+    "transfer_runtime.py": {
+      "bytes": 10847,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/feasibility-objective-contract-v2/upload-v1/helper-transfer_runtime.py",
+      "sha256": "050f4420748e76afcf77503c95a4bab7731e8293df906ca79d1149295754072e"
+    },
+    "validate_diagnostic.py": {
+      "bytes": 43667,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-layer-correspondence-v1/validate_diagnostic.py",
+      "sha256": "73520e6296f52734be2fe6540a64d65e621424373178e418649e0a9d919282a7"
+    }
+  },
+  "final_collector_validator_independent_tests": {
+    "count": 26,
+    "pyright_errors": 0,
+    "ruff": "pass",
+    "seconds": 41.32
+  },
+  "launcher_reviewer": "/root/rank4_comparator",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reviewer": "/root/local_probe_review",
+  "root_combined_tests": {
+    "collector_before_micro_delta": "b79319f0f6d3e4fba1687057938fc3e45149c3e87317957e0af63f0cf6913165",
+    "count": 48,
+    "exec_session": 21218,
+    "exit_code": 0
+  },
+  "root_integration_reviewer": "/root",
+  "route_qualified": false,
+  "schema": "direct-layer-diagnostic-code-independent-review/v1",
+  "utc": "2026-10-06T00:03:09.484815+00:00",
+  "verdict": "APPROVE_DIRECT_LAYER_DIAGNOSTIC_CODE",
+  "verified": [
+    "exact_v2_numerics_and36_to40_contract",
+    "exact147_metadata_outputs",
+    "128_source_same_fd_stat_loads_no_historical_hash",
+    "no_durable_tensors",
+    "freeze_before_outer",
+    "inherited_original_lock_verified_FD_execution",
+    "900_outer_780_inner_timeouts",
+    "source_provenance_and_native_precision",
+    "full_resource_lifecycle_cleanup_closure",
+    "durable_raw_only_recovery",
+    "owned_competitor_preserving_publication"
+  ],
+  "winner_selected": false
+}

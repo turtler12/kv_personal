@@ -1,0 +1,74 @@
+{
+  "status": "verified",
+  "recorded": 1791016486.4877288,
+  "main_suite": {
+    "passed": 71,
+    "seconds": 11.7
+  },
+  "paired_plot_suite": {
+    "passed": 4,
+    "seconds": 19.08
+  },
+  "total_passed": 77,
+  "ruff": "passed",
+  "compileall": "passed",
+  "ui_javascript_syntax": "passed",
+  "full_checkpoint_acceptance": "passed (23 integrity checks plus frozen quality/control/latency checks)",
+  "checkpoint_v4_local_sha256": "f57dc3d14946fa30189ff340c080fd22fc450d874479af4e6e04417a56f57e8c",
+  "commands": [
+    "research/kv-transfer/.venv/bin/python -m pytest -q demos/onetriangle-transfer/tests tests/test_benchmark_results.py tests/test_compositional_probe.py tests/test_thinking_probe.py tests/test_train_mapper.py",
+    "research/kv-transfer/.venv/bin/python -m pytest -q tests/test_plot_thinking.py",
+    "research/kv-transfer/.venv/bin/python -m pytest -q demos/onetriangle-transfer/tests/test_server.py"
+  ],
+  "json_download_regression": {
+    "targeted_server_suite_passed": 8,
+    "additional_unique_test": 1,
+    "ruff": "passed",
+    "py_compile": "passed",
+    "artifact_endpoints": "14 final HTTP checks passed; saved bytes matched"
+  },
+  "sdk_default_completion": {
+    "recorded_at": "2026-10-03T08:39:53Z",
+    "targeted_client_suite": {
+      "passed": 4,
+      "seconds": 2.07
+    },
+    "combined_suite": {
+      "passed": 77,
+      "seconds": 12.44,
+      "command": "research/kv-transfer/.venv/bin/python -m pytest -q demos/onetriangle-transfer/tests tests/test_benchmark_results.py tests/test_compositional_probe.py tests/test_thinking_probe.py tests/test_train_mapper.py tests/test_plot_thinking.py"
+    },
+    "ruff": "passed",
+    "py_compile": "passed",
+    "live_sdk_default_smoke": {
+      "status": "passed",
+      "receipt": "sdk-default-smoke-v4.json",
+      "omitted_mode": "mapped",
+      "target_prefill_tokens": 0,
+      "decoded": "12",
+      "finish_reason": "eos",
+      "smoke_caches_deleted": 2,
+      "browser_sessions_preserved": 2
+    },
+    "fresh_service_check": {
+      "status": "passed",
+      "receipt": "ralph-fresh-service-check.json",
+      "health_http_status": 200,
+      "artifact_http_200_and_saved_bytes_match": 10
+    }
+  },
+  "post_cleanup_regression": {
+    "status": "passed",
+    "report": "cleanup-completion-report.md",
+    "source_or_test_edits": 0,
+    "combined_suite": {
+      "passed": 77,
+      "seconds": 12.32
+    },
+    "ruff": "passed",
+    "compileall": "passed",
+    "ui_javascript_syntax": "passed",
+    "masking_fallbacks": 0,
+    "silent_native_prefill_substitutions": 0
+  }
+}

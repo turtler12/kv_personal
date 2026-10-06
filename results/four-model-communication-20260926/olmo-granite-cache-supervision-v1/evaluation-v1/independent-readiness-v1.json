@@ -1,0 +1,15 @@
+{
+  "approved": true,
+  "archive_sha256": "d3d135e86492834e7b9628ccdeeee3a97161a54d2212206a348b533d3479896b",
+  "config_sha256": "fccb7615fe8cc58345e03d6a32d1d84b0759ab0faf5f337e097462097843747e",
+  "driver_sha256": "e4810f53bdd710aefa51e52d46408c74494e3e74bc5e4146fbb07813f9e28466",
+  "launcher_sha256": "cc134d4b832339153996a979f1d5a4fe6be53175a88277eb7861d294d9ceb09f",
+  "manifest_sha256": "07b99e8accc1bf509e419e776533c29655c57b8d798dac4b95dc0f7a50ec8e06",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "olmo-granite-cache-supervision-evaluation-independent-readiness/v1",
+  "verdict": "APPROVE_FROZEN_CACHE_SUPERVISION_EVALUATION",
+  "winner_selected": false
+}

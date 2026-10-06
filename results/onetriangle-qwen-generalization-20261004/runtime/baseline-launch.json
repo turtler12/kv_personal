@@ -1,0 +1,36 @@
+{
+  "schema": "onetriangle.qasper-baseline-launch.v1",
+  "started": 1791161567.1535628,
+  "command": [
+    "research/kv-transfer/.venv/bin/python",
+    "demos/onetriangle-transfer/qasper_probe.py",
+    "--base-url",
+    "http://127.0.0.1:8776",
+    "--selection",
+    "results/onetriangle-qwen-generalization-20261004/data/qasper-selection.json",
+    "--selection-receipt",
+    "results/onetriangle-qwen-generalization-20261004/data/qasper-selection-receipt.json",
+    "--output",
+    "results/onetriangle-qwen-generalization-20261004/qasper-v4-baseline.json"
+  ],
+  "expected_rows": 96,
+  "fixed_design": {
+    "papers": 16,
+    "questions_per_paper": 2,
+    "arms": [
+      "source",
+      "mapped",
+      "native"
+    ]
+  },
+  "input_hashes": {
+    "probe_sha256": "728b43bb90cfa8fec2626568b44e03cbbf22ce2d012d289ac83ca4a1d386ccdc",
+    "selection_sha256": "05a6fe4d96d69721cff9ddb3d2c808e309374abed854b8eec535633700b84d92",
+    "selection_receipt_sha256": "c1a85ff46aa0d53e80bc228cefd0fb8e3d4ba2b35e8085e15899bdde14012ec0",
+    "mapper_sha256": "f57dc3d14946fa30189ff340c080fd22fc450d874479af4e6e04417a56f57e8c",
+    "engine_sha256": "11b7d62c1bb98b6e30541abdf79fd4b3936863477ebdd9bc15f5b06b5253d361"
+  },
+  "pre_health": "baseline-pre-health.json",
+  "pre_remote": "baseline-pre-remote.txt",
+  "retry_policy": "single attempt; never overwrite or quietly retry"
+}

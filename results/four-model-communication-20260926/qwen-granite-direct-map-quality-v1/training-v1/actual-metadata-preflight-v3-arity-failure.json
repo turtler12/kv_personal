@@ -1,0 +1,23 @@
+{
+  "code_sha256": "088c94ff30d818cf0c558af5c32fa6182cb1da9eda2fa50ad18787de362d2f49",
+  "error_type": "TypeError",
+  "gpu_started": false,
+  "observed_at": "2026-10-06T02:45:28.367744+00:00",
+  "returncode": 1,
+  "schema": "qwen-granite-direct-map-quality-local-preflight-v3-arity-failure/v1",
+  "stderr": {
+    "bytes": 78,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/training-v1/actual-metadata-preflight-v3-arity.stderr",
+    "sha256": "4de9a44714819abb0bd0b772d182d8fd94c5a54f64c35913a2945e3addcc82cd"
+  },
+  "stdout": {
+    "bytes": 0,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/training-v1/actual-metadata-preflight-v3-arity.stdout",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "tensor_files_hashed": 0,
+  "tensor_values_loaded": 0,
+  "test_sha256": "a62a261c592fc1e64212e3b693dfd767dd60cdd3ea18f488a52e3d24d146270b",
+  "validation_started": false,
+  "verdict": "FAIL_PREFLIGHT_CALLBACK_ARITY_BEFORE_VALIDATION"
+}

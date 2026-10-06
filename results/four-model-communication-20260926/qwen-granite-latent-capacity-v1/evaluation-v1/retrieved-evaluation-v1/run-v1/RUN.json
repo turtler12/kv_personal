@@ -1,0 +1,7 @@
+{
+  "config_sha256": "149378072c6c9101eef01c1f86a961f692b62902a5e633f3f1f224054f35bdf9",
+  "pid": 553086,
+  "schema": "qwen-granite-latent-capacity-evaluation-run/v1",
+  "started_unix": 1791225430.074931,
+  "worker_id": "gh200"
+}

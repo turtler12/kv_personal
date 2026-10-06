@@ -1,0 +1,7 @@
+{
+  "action": "run",
+  "at": 1791015666.623244,
+  "exit_code": 0,
+  "stderr": "",
+  "stdout": "{\"config_sha256\": \"6cf001cce9f272b783a14b3005f61b498da74b8a39dc3a5b08878a440992b3c1\", \"monitor_pid\": 483147, \"output\": \"/home/ubuntu/model-mesh-20260926/olmo-granite-extension-train-replay-import-retry-v1/attempt-v1/run-v1\", \"promotion_allowed\": false, \"qualification_allowed\": false, \"quality_certified\": false, \"route_qualified\": false, \"schema\": \"olmo-granite-extension-train-replay-dispatch/v1\", \"unix\": 1791015666.591299, \"winner_selected\": false}\n"
+}

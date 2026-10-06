@@ -1,0 +1,211 @@
+{
+  "209.20.157.40": {
+    "utc": "2026-10-03T05:24:25.631040+00:00",
+    "gpu": {
+      "rc": 0,
+      "stdout": "0, 5502 MiB\n1, 2834 MiB\n2, 4044 MiB\n3, 4044 MiB\n4, 4704 MiB\n5, 4704 MiB\n6, 5038 MiB\n7, 5038 MiB\n",
+      "stderr": ""
+    },
+    "apps": {
+      "rc": 0,
+      "stdout": "GPU-f8302f61-3a57-df07-2e7b-f7b6b28a89d7, 3172594, VLLM::Worker_DP0_TP0_EP0, 75566 MiB\nGPU-01546b89-6962-883d-f7ba-1f9cf415857f, 3172599, VLLM::Worker_DP0_TP1_EP1, 78234 MiB\nGPU-b4b39a16-29bd-a4b2-319f-2972dbf09d01, 3172590, VLLM::Worker_DP1_TP0_EP2, 77024 MiB\nGPU-6256d5d8-157e-8e41-85e2-8b2ff6dcd06b, 3172595, VLLM::Worker_DP1_TP1_EP3, 77024 MiB\nGPU-ea009b3e-2d3e-9919-80ab-32f9d9c9643f, 3172597, VLLM::Worker_DP2_TP0_EP4, 76364 MiB\nGPU-1eb2f5ea-1cb6-f9c0-dd7e-623b52618563, 3172598, VLLM::Worker_DP2_TP1_EP5, 76364 MiB\nGPU-780a85bb-fa82-8b95-d13c-f974ec48477b, 3172593, VLLM::Worker_DP3_TP0_EP6, 76030 MiB\nGPU-1376d956-093f-18f2-7bed-cdb5f616ad61, 3172596, VLLM::Worker_DP3_TP1_EP7, 76030 MiB\n",
+      "stderr": ""
+    },
+    "disk": {
+      "total": 27705920589824,
+      "used": 237196443648,
+      "free": 27468707368960
+    },
+    "ram": [
+      "MemTotal:       1857744572 kB",
+      "MemFree:        1569104180 kB",
+      "MemAvailable:   1780116016 kB"
+    ],
+    "docker": {
+      "rc": 1,
+      "stdout": "",
+      "stderr": "permission denied while trying to connect to the docker API at unix:///var/run/docker.sock\n"
+    },
+    "known_processes": [
+      {
+        "pid": 3167851,
+        "cgroup": "0::/system.slice/docker-b94f18c42ec52f6373f9e5a3ccacfa91d0a2e9f7fd67829bd787a680ec4f9f55.scope\n",
+        "owner": 0,
+        "comm": "vllm"
+      }
+    ],
+    "python_candidates": [
+      "/usr/bin/python3"
+    ],
+    "hf_cached_models": []
+  },
+  "68.209.74.213": {
+    "utc": "2026-10-03T05:24:24.984720+00:00",
+    "gpu": {
+      "rc": 0,
+      "stdout": "0, 335 MiB\n1, 5717 MiB\n",
+      "stderr": ""
+    },
+    "apps": {
+      "rc": 0,
+      "stdout": "GPU-34d98cf2-c687-0a14-3022-4043241b60d8, 851148, VLLM::Worker_TP0, 43818 MiB\nGPU-34d98cf2-c687-0a14-3022-4043241b60d8, 853007, VLLM::EngineCore, 19440 MiB\nGPU-34d98cf2-c687-0a14-3022-4043241b60d8, 988127, /home/ubuntu/kv_cache/research/kv-transfer/.venv/bin/python, 17480 MiB\nGPU-0dfc30c3-f99c-3d25-a57c-53c1e6290303, 851149, VLLM::Worker_TP1, 43258 MiB\nGPU-0dfc30c3-f99c-3d25-a57c-53c1e6290303, 852484, VLLM::EngineCore, 24852 MiB\nGPU-0dfc30c3-f99c-3d25-a57c-53c1e6290303, 988127, /home/ubuntu/kv_cache/research/kv-transfer/.venv/bin/python, 6986 MiB\n",
+      "stderr": ""
+    },
+    "disk": {
+      "total": 5860708995072,
+      "used": 995539664896,
+      "free": 4865152552960
+    },
+    "ram": [
+      "MemTotal:       464156232 kB",
+      "MemFree:         8192340 kB",
+      "MemAvailable:   439440488 kB"
+    ],
+    "docker": {
+      "rc": 1,
+      "stdout": "",
+      "stderr": "permission denied while trying to connect to the docker API at unix:///var/run/docker.sock\n"
+    },
+    "known_processes": [
+      {
+        "pid": 850656,
+        "cgroup": "0::/system.slice/llama-70b-speculative.service\n",
+        "owner": 1000,
+        "comm": "python"
+      },
+      {
+        "pid": 852024,
+        "cgroup": "0::/system.slice/qwen-safety-8b.service\n",
+        "owner": 1000,
+        "comm": "python"
+      },
+      {
+        "pid": 852025,
+        "cgroup": "0::/system.slice/qwen-safety-32b.service\n",
+        "owner": 1000,
+        "comm": "python"
+      },
+      {
+        "pid": 988127,
+        "cgroup": "0::/system.slice/kv-audio-bridge.service\n",
+        "owner": 1000,
+        "comm": "python"
+      }
+    ],
+    "python_candidates": [
+      "/home/ubuntu/kv_cache/research/kv-transfer/.venv/bin/python",
+      "/usr/bin/python3"
+    ],
+    "hf_cached_models": [
+      {
+        "root": "/home/ubuntu/.cache/huggingface/hub",
+        "models": [
+          "models--hugging-quants--Meta-Llama-3.1-8B-Instruct-AWQ-INT4",
+          "models--NousResearch--Meta-Llama-3.1-8B-Instruct"
+        ]
+      }
+    ]
+  },
+  "192.222.58.253": {
+    "utc": "2026-10-03T05:24:25.468836+00:00",
+    "gpu": {
+      "rc": 0,
+      "stdout": "0, 52707 MiB\n",
+      "stderr": ""
+    },
+    "apps": {
+      "rc": 0,
+      "stdout": "GPU-6921986c-762e-7cca-b03f-abc354e13109, 25085, /home/ubuntu/inference/venv-lingbot/bin/python, 25260 MiB\n",
+      "stderr": ""
+    },
+    "disk": {
+      "total": 4261618229248,
+      "used": 1554069594112,
+      "free": 2707531857920
+    },
+    "ram": [
+      "MemTotal:       551213696 kB",
+      "MemFree:        87409024 kB",
+      "MemAvailable:   473479872 kB"
+    ],
+    "docker": {
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "known_processes": [
+      {
+        "pid": 25085,
+        "cgroup": "0::/system.slice/lingbot-libero.service\n",
+        "owner": 1000,
+        "comm": "python"
+      },
+      {
+        "pid": 24954,
+        "cgroup": "0::/system.slice/lingbot-libero.service\n",
+        "owner": 1000,
+        "comm": "pt_elastic"
+      }
+    ],
+    "python_candidates": [
+      "/home/ubuntu/model-mesh-20260926/runtime/bin/python",
+      "/home/ubuntu/inference/venv-lingbot/bin/python",
+      "/usr/bin/python3"
+    ],
+    "hf_cached_models": []
+  },
+  "192.222.52.111": {
+    "utc": "2026-10-03T05:24:25.367449+00:00",
+    "gpu": {
+      "rc": 0,
+      "stdout": "0, 40435 MiB\n1, 31439 MiB\n",
+      "stderr": ""
+    },
+    "apps": {
+      "rc": 0,
+      "stdout": "GPU-159d274b-cc96-19b1-783a-9d5685f24c76, 68068, /home/ubuntu/ultravox-live-venv/bin/python, 40636 MiB\nGPU-884d201e-f9b6-7c1f-7dce-0fed92e25b2e, 68068, /home/ubuntu/ultravox-live-venv/bin/python, 18472 MiB\nGPU-884d201e-f9b6-7c1f-7dce-0fed92e25b2e, 460736, /home/ubuntu/model-mesh-20260926/runtime/bin/python, 31154 MiB\n",
+      "stderr": ""
+    },
+    "disk": {
+      "total": 5860708995072,
+      "used": 2467060563968,
+      "free": 3393631653888
+    },
+    "ram": [
+      "MemTotal:       464156240 kB",
+      "MemFree:         2640376 kB",
+      "MemAvailable:   451158728 kB"
+    ],
+    "docker": {
+      "rc": 1,
+      "stdout": "",
+      "stderr": "permission denied while trying to connect to the docker API at unix:///var/run/docker.sock\n"
+    },
+    "known_processes": [
+      {
+        "pid": 68068,
+        "cgroup": "0::/system.slice/onetriangle-live-audio.service\n",
+        "owner": 1000,
+        "comm": "python"
+      },
+      {
+        "pid": 460736,
+        "cgroup": "0::/user.slice/user-1000.slice/session-3319.scope\n",
+        "owner": 1000,
+        "comm": "python"
+      }
+    ],
+    "python_candidates": [
+      "/home/ubuntu/model-mesh-20260926/runtime/bin/python",
+      "/usr/bin/python3"
+    ],
+    "hf_cached_models": [
+      {
+        "root": "/home/ubuntu/.cache/huggingface/hub",
+        "models": [
+          "models--NousResearch--Meta-Llama-3.1-8B-Instruct"
+        ]
+      }
+    ]
+  }
+}

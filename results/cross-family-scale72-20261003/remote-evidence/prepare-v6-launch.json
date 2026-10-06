@@ -1,0 +1,1 @@
+{"pid": 2307907, "time": 1791031293.5477252, "command": ["python3", "-u", "/home/ubuntu/cross-family-scale72-20261003/src-v5/supervise_prepare_v6.py"], "source_manifest_sha256": "4a67964fbf616542deff3d4a41a387240368ba03df3cd776cba03dba76c93da5", "gpu_used": false}

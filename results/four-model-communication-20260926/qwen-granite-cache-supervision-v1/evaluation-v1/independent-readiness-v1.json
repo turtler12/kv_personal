@@ -1,0 +1,18 @@
+{
+  "approved": true,
+  "archive_sha256": "f22c8ea79bdf74dd06231d41949d91d50b675df6febae557b6b1e8b22beb67e4",
+  "code_review_sha256": "0001746528a2a97a70129d29b17a7498510df55d14719224c35e6e491adeb98b",
+  "collector_sha256": "d1a4ceaeb293986fbc305acbb7f7a8b3f238d9a95eaf234118c1694f72cfb8a1",
+  "comparator_sha256": "916db6388baa4ba001339112f933c9b0b20717dd4ab4e79d640bfd3149b5204c",
+  "config_sha256": "c1b8427c0e643782df8bfe7594dfb87eee95e363bc264e70c31487c412d297f6",
+  "driver_sha256": "c0921f93bf9492049ab7ba9ec7687d0a3301b2ab6d4cf6aa55b9be1573093bfc",
+  "launcher_sha256": "e09c73fe58e7c2dbbaa67e591bafa34e0eb9e9d1401533d530dd5beb03de15b8",
+  "manifest_sha256": "b874d4b84dbe7f0da53ca512ac84bc9906180c1310446d4f7790e802a225e7f3",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-cache-supervision-evaluation-independent-readiness/v1",
+  "verdict": "APPROVE_FIXED_CACHE_SUPERVISION_EVALUATION_RUN",
+  "winner_selected": false
+}

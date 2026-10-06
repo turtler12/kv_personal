@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "created_at": "2026-10-06T00:27:41.923278+00:00",
+  "verdict": "APPROVE_PROSPECTIVE_CPU_PREFLIGHT",
+  "proposal": {
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/PROPOSAL.md",
+    "bytes": 15355,
+    "sha256": "4da9de447b331cc6326f4a5bc9d9ae9434b41fdc735f781ba018f7f4776b4797"
+  },
+  "independent_reviewer": "/root/local_probe_review",
+  "review_findings": [],
+  "review_summary": "Independent metadata/code review verifies historical pure-KL control equivalence. Reuse its accepted endpoint; train only direct-map treatment after prerequisites. Fixed map, second-pass scope, seed lifecycle, fresh DEV64, controls, caps and failure gates retained.",
+  "root_decision": "Proceed with bounded CPU-only metadata/code equivalence validation and complete exposure-availability audit implementation. Execute audit only after independent code review; select cohort only after audit acceptance and selector review. Existing accepted control training will not be repeated.",
+  "gpu_authorized_by_this_receipt": false,
+  "quality_certified": false,
+  "qualification_allowed": false,
+  "route_qualified": false,
+  "winner_selected": false,
+  "promotion_allowed": false
+}

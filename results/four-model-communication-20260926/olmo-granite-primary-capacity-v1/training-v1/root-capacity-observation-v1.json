@@ -1,0 +1,27 @@
+{
+  "attempt_absent": true,
+  "capacity": {
+    "free_disk_bytes": 2576604643328,
+    "gpu": {
+      "free_bytes": 65639809024,
+      "total_bytes": 85520809984,
+      "uuid": "GPU-884d201e-f9b6-7c1f-7dce-0fed92e25b2e"
+    },
+    "host_memory": {
+      "available_bytes": 463897083904,
+      "process_rss_bytes": 19382272
+    },
+    "own_bytes": 0,
+    "processes": [
+      {
+        "pid": 68068,
+        "used_bytes": 19369295872
+      }
+    ],
+    "unix": 1791217856.3926432
+  },
+  "config_sha256": "130c639c45a235cfbeaa8875a9ebccdbefc1f1454888f60f09adc9117dc27f82",
+  "gpu_started": false,
+  "lock_free": true,
+  "unix": 1791217856.3926523
+}

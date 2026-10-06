@@ -1,0 +1,17 @@
+{
+  "arm": "independent_rank64_treatment",
+  "cumulative_updates": 2048,
+  "fresh_optimizer": true,
+  "objective": "pure_kl",
+  "optimizer_state_resumed": false,
+  "prior_updates": 0,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schedule_sha256": "ce32552aab226eefc733deb8a7cb81f38b7d2f559c9760b54fbe4d7930292b65",
+  "schema": "olmo-granite-primary-capacity-paired-training-arm-summary/v1",
+  "training_seconds": 3109.2626809398644,
+  "updates": 2048,
+  "winner_selected": false
+}

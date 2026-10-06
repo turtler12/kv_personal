@@ -1,0 +1,20 @@
+{
+  "campaign": "campaign-v9",
+  "checkpoint_hash_audit_sha256": "679211e711381809e5fc5b87887fe04bddfc5c34a4458c9eb435584f9e225afb",
+  "cpu_only": true,
+  "frozen_dataset_contents_transferred": false,
+  "script_sha256": "b404806ec443de187da481e00869dce80c500ab2f326e95707f0a075b43472de",
+  "supervisor_status_at_start": "development_rejected",
+  "tensor_payloads_transferred": false,
+  "time": 1791087734.3035512,
+  "token_audit_command": [
+    "/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python",
+    "/home/ubuntu/cross-family-scale72-20261003/audits-v9/audit_development_tokens_v1.py",
+    "/home/ubuntu/cross-family-scale72-20261003/campaign-v9",
+    "03ebd15dab388a3a215f4477b0c310c592f95c5feaafc80b51136c04bc39914f"
+  ],
+  "token_audit_exit_code": 0,
+  "token_audit_sha256": "8290728524655766779d37f9b606688aa5269709da3a21d24053934a28a34b3b",
+  "token_script_sha256": "03ebd15dab388a3a215f4477b0c310c592f95c5feaafc80b51136c04bc39914f",
+  "validation_passed": true
+}

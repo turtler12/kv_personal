@@ -1,0 +1,9 @@
+{
+  "cpu_only": true,
+  "output": "/home/ubuntu/cross-family-scale72-20261003/completed-length-adaptation-cpu-audit-run-v2",
+  "pid": 2527012,
+  "runner_sha256": "f7bb2e4c7a5b0db585687124e1970aa21d786f16084b9a90fcc8cd7d5620ccb8",
+  "source": "/home/ubuntu/cross-family-scale72-20261003/completed-length-adaptation-audit-src-v2",
+  "source_manifest_sha256": "da507e020e2c08e40eac638051086c40f9dfe4ec323e12a9ac764d44897edaea",
+  "started": 1791177057.0380056
+}

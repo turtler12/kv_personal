@@ -1,0 +1,11 @@
+{
+  "claim_created": false,
+  "gpu_started": false,
+  "observed_utc": "2026-10-05T22:45:11.237895+00:00",
+  "returncode": 1,
+  "script_sha256": "44845107c3a1f4ac80ef34c5e9a99a4f4165985c12ba1335db411a7d28b926f5",
+  "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 89, in <module>\n  File \"/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/training-v1/code-v1/collect_training.py\", line 332, in validate_training_update\n    raise ValueError(\"training gradient row changed\")\nValueError: training gradient row changed\n",
+  "stdout": "",
+  "tensor_files_hashed": 0,
+  "tensor_values_loaded": 0
+}

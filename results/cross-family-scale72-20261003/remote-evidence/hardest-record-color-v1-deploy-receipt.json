@@ -1,0 +1,26 @@
+{
+  "candidate": "hardest-record-color-v1",
+  "files": {
+    "audit_hardest_record_color_preparation_v1.py": "323d7c75e05366813bbf58b4d63bb72e476fde12516a0e16808ebd2f85de9253",
+    "dev-next-iteration-analysis-v13.md": "0f19c00835ab53d26e4f6a304542136be2396ab992e86c965afb0371b9907179",
+    "hardest_record_color_objective_v1.py": "7cf537fddec68c75c2d48d9552636bbf7f5e886864a634de60abf9a4ec1f0def",
+    "independent-development-validation-lower-lr-v2.json": "57c78ff73758d073280deb74dca7a30a157018ea0bcbfea50ca37b5df77db805",
+    "neighbor_margin_objective_v1.py": "e815c6b5019f15ca57060c47394d8a1ba81f3bfb2e57e8f78717f811d56b27a6",
+    "policy.json": "427e252b2e1d77527b44b1e056800de646cada4a5066ced80ae1cfb943542bb8",
+    "supervise_hardest_record_color_v1.py": "ce135c8876eca51417b491d48a007699e9f4dbb46ffde3a58594423d09cde939",
+    "train_hardest_record_color_v1.py": "97e577a13588abad28771913c56467cf5e462b779a9961ec1e315d20d99aa1d0"
+  },
+  "finished": 1791245375.7290149,
+  "frozen_datasets_transferred": false,
+  "lock_inode": 26062851,
+  "phase": "deploy",
+  "pid": 2633564,
+  "policy_sha256": "427e252b2e1d77527b44b1e056800de646cada4a5066ced80ae1cfb943542bb8",
+  "private_tensors_transferred": false,
+  "reservation_sha256": "450146ab454ef5290cdd32061ac015c949434f4fa897933acb55566f7bcb72cf",
+  "source": "/home/ubuntu/cross-family-scale72-20261003/hardest-record-color-src-v1",
+  "source_manifest_sha256": "06565608728663d20a3c27aa3e07f6a679faa989eeee91b79dfa0d8e5b761184",
+  "source_version": "hardest-record-color-src-v1",
+  "started": 1791245375.682181,
+  "status": "deployed"
+}

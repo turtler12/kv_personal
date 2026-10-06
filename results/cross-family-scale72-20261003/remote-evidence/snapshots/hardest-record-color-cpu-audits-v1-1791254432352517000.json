@@ -1,0 +1,25 @@
+{
+  "complete": false,
+  "hardware": {
+    "compute": "2509666, GPU-ea009b3e-2d3e-9919-80ab-32f9d9c9643f, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n2509666, GPU-1eb2f5ea-1cb6-f9c0-dd7e-623b52618563, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n2509666, GPU-780a85bb-fa82-8b95-d13c-f974ec48477b, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n2518292, GPU-1376d956-093f-18f2-7bed-cdb5f616ad61, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n",
+    "gpus": "0, 0, 0\n1, 0, 0\n2, 0, 0\n3, 0, 0\n4, 17965, 0\n5, 33545, 0\n6, 33563, 0\n7, 64149, 0\n"
+  },
+  "kind": "completed_cpu_audits",
+  "logs": {},
+  "logs_transferred": false,
+  "private_payloads_transferred": false,
+  "receipts": {
+    "launch.json": {
+      "completed_evaluation_supervisor_sha256": "a76feae4fa02f86b916fd95b3932f8d5a1111db7bb440d3fb7f470db836ca9e9",
+      "cpu_only": true,
+      "phase": "post-development-cpu-audits",
+      "pid": 2647283,
+      "runner_sha256": "3779dc91763ba8bf5136a36815f769d40afa3c4fe1a446a6ffa229a2b3a1d06d",
+      "source_manifest_sha256": "3c8838fb48ad7ac4060b31f51003bc8b67d4f3e175a88814053cc7786f561848",
+      "started": 1791254395.944457
+    }
+  },
+  "remote_root": "/home/ubuntu/cross-family-scale72-20261003",
+  "retrieved_files": [],
+  "time": 1791254431.9921765
+}

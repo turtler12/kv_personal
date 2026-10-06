@@ -1,0 +1,28 @@
+{
+  "files": [
+    {
+      "bytes": 278287801,
+      "device": 64769,
+      "inode": 29046172,
+      "mtime_ns": 1791200351629481943,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/training-v1/attempt-v1/run-v1/fixed_capacity_control/adapter-endpoint-fixed_capacity_control-03456.pt"
+    },
+    {
+      "bytes": 341202867,
+      "device": 64769,
+      "inode": 29046185,
+      "mtime_ns": 1791201318431896665,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/training-v1/attempt-v1/run-v1/independent_rank64_treatment/adapter-endpoint-independent_rank64_treatment-03456.pt"
+    },
+    {
+      "bytes": 278287609,
+      "device": 64769,
+      "inode": 28024586,
+      "mtime_ns": 1791007404477189683,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-adapter-fit-map-retry-v1/attempt-v1/run-v1/training/adapter-seeded-untrained.pt"
+    }
+  ],
+  "historical_files_hashed": 0,
+  "schema": "qwen-granite-latent-capacity-evaluation-checkpoint-stat-anchors/v1",
+  "training_physical_closure_sha256": "0b79d47c6c6050d3e0faa8cdc8c639afc325202f40112c3cdd59b8c9c186fb71"
+}

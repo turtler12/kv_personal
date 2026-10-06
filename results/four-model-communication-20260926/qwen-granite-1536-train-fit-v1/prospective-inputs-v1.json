@@ -1,0 +1,143 @@
+{
+  "accepted_evidence_bindings": {
+    "bounded_fit_acceptance": {
+      "bytes": 4226,
+      "path": "results/four-model-communication-20260926/qwen-granite-adapter-fit-map-retry-v1/independent-acceptance-v1.json",
+      "sha256": "e7f594f835cc76899f6f5612c03d61a76e6ac9a479f6e80e2c53bbd0997bc28c"
+    },
+    "bounded_fit_physical_closure": {
+      "bytes": 31280,
+      "path": "results/four-model-communication-20260926/qwen-granite-adapter-fit-map-retry-v1/physical-closure-v1.json",
+      "sha256": "00d1da66511d4747a4bd7d1ed0dcd041040759d83aa24f2483b81ea41dbd2a49"
+    },
+    "bounded_fit_result": {
+      "bytes": 6232,
+      "path": "results/four-model-communication-20260926/qwen-granite-adapter-fit-map-retry-v1/retrieved-v1/run-v1/result.json",
+      "sha256": "2f90b5cfdeeafe36da49139c3a5d4756eda7c5625e2505441df3ce2b206cb827"
+    },
+    "coverage_capture_acceptance": {
+      "bytes": 1556,
+      "path": "results/four-model-communication-20260926/qwen-granite-coverage-960-v1/capture-v1/capture-independent-acceptance-v1.json",
+      "sha256": "8964ee2c0a788a4d7cbd59fb34e90e9ef42c121933be067f29fc5461e9cf6a28"
+    },
+    "coverage_capture_physical_closure": {
+      "bytes": 263695,
+      "path": "results/four-model-communication-20260926/qwen-granite-coverage-960-v1/capture-v1/capture-physical-closure-v1.json",
+      "sha256": "f9ecb0a40634bb0b43aa5d939ec7e46d3bbf2eeef6f748305a5fc45ceed3683f"
+    },
+    "coverage_capture_result": {
+      "bytes": 7541,
+      "path": "results/four-model-communication-20260926/qwen-granite-coverage-960-v1/capture-v1/retrieved-capture-v1/run-v1/result.json",
+      "sha256": "95589ba70fe4ba909915bdfa68327881227c96cdeb230f70625456169eb614c4"
+    },
+    "coverage_cases": {
+      "bytes": 9170208,
+      "path": "results/four-model-communication-20260926/qwen-granite-coverage-960-v1/data-v1/cases-v1.json",
+      "sha256": "cc39767390ea57e4c7c77fd7faa6765220418821b19bc9cbb818e3361ea19db8"
+    },
+    "coverage_evaluation_acceptance": {
+      "bytes": 904,
+      "path": "results/four-model-communication-20260926/qwen-granite-coverage-960-v1/evaluation-v1/evaluation-independent-acceptance-v1.json",
+      "sha256": "fcf23808f51ae81c348ac97bbc48efc03ce40800fd28bf7941785ac940b0cdc3"
+    },
+    "coverage_evaluation_comparison": {
+      "bytes": 6871,
+      "path": "results/four-model-communication-20260926/qwen-granite-coverage-960-v1/evaluation-v1/comparison-v1.json",
+      "sha256": "a56f58ef98b56406a2d15d5fd539eccb613583a34d899bfa4751f0de9b8071e3"
+    },
+    "coverage_evaluation_physical_closure": {
+      "bytes": 60464,
+      "path": "results/four-model-communication-20260926/qwen-granite-coverage-960-v1/evaluation-v1/evaluation-physical-closure-v1.json",
+      "sha256": "b63ad22d81de1ff6bff960028d099dc0f5d6c3ff80ed070054a16c31e4f679f6"
+    },
+    "coverage_evaluation_result": {
+      "bytes": 11990,
+      "path": "results/four-model-communication-20260926/qwen-granite-coverage-960-v1/evaluation-v1/retrieved-evaluation-v1/run-v1/result.json",
+      "sha256": "6422c4ca5eb18ec11f85068b762acd411b06c7c3a021d5e63d0e09dd119c7c68"
+    },
+    "coverage_plan": {
+      "bytes": 11787,
+      "path": "results/four-model-communication-20260926/qwen-granite-coverage-960-v1/PLAN.md",
+      "sha256": "1c7ddbc28a42d4bab1a2b18b7e9552c88b9cbe9f3a79328986c516a8f203c6a4"
+    },
+    "coverage_training_acceptance": {
+      "bytes": 893,
+      "path": "results/four-model-communication-20260926/qwen-granite-coverage-960-v1/training-v1/training-independent-acceptance-v1.json",
+      "sha256": "64cd0a2a71ee3a5f031f8749b5e1261a1b4aeaa1d897937b449f886905adec85"
+    },
+    "coverage_training_physical_closure": {
+      "bytes": 253784,
+      "path": "results/four-model-communication-20260926/qwen-granite-coverage-960-v1/training-v1/training-physical-closure-v1.json",
+      "sha256": "3a9cae8cf327c3cc876e64ba16e2fa6c7638883da3b4ee6f6d3e2fcb4298e6c5"
+    },
+    "coverage_training_result": {
+      "bytes": 6821,
+      "path": "results/four-model-communication-20260926/qwen-granite-coverage-960-v1/training-v1/retrieved-training-v1/run-v1/result.json",
+      "sha256": "c72d9b74f382ef78107f57fa262d896e4abc92a6428f663e13e27b5a9641ba2b"
+    }
+  },
+  "diagnostic": {
+    "arms": [
+      "native_cached",
+      "mapped_correct_source",
+      "physical_source_zero",
+      "within_bucket_wrong_source",
+      "seeded_untrained"
+    ],
+    "candidate_checkpoints": [
+      "current_endpoint_00576",
+      "extended_endpoint_01536"
+    ],
+    "cases": 64,
+    "classification": "TRAIN_FIT_DIAGNOSTIC_COMPLETE_UNQUALIFIED",
+    "continuation_targets_per_case": 64,
+    "new_source_capture_allowed": false,
+    "optimizer_or_training_allowed": false,
+    "scope": "TRAIN-only fit diagnostic",
+    "strata": 8,
+    "train_cases_per_stratum": 8
+  },
+  "existing_fit_is_not_equivalent": {
+    "accepted_classification": "FIT_IMPROVED",
+    "comparison": "initialized start versus update 64",
+    "fit_articles": 4,
+    "reason": "The accepted bounded fit used four cyclic fit articles before coverage training; it does not measure accepted update 576 versus update 1536 across the 960 later TRAIN articles.",
+    "updates": 64
+  },
+  "flags": {
+    "promotion_allowed": false,
+    "qualification_allowed": false,
+    "quality_certified": false,
+    "route_qualified": false,
+    "winner_selected": false
+  },
+  "runtime": {
+    "inner_timeout_seconds": 1680,
+    "metadata_closure_timeout_seconds": 600,
+    "new_native_reference_bytes_maximum": 1073741824,
+    "outer_timeout_seconds": 1800,
+    "seed": 2026100222
+  },
+  "schema": "qwen-granite-1536-train-fit-prospective-inputs/v1",
+  "selection": {
+    "bucket_order": [
+      "approximately-256",
+      "approximately-512"
+    ],
+    "case_order_key": "(sha256('qwen-granite-1536-train-fit-v1:2026100301:' + case_id), case_id)",
+    "cases": 64,
+    "cases_per_stratum": 8,
+    "outcome_inputs_allowed": false,
+    "selection_seed": 2026100301,
+    "strata": 8,
+    "stratum_order": [
+      "q1",
+      "q2",
+      "q3",
+      "q4"
+    ],
+    "source": "accepted coverage-960 TRAIN rows only",
+    "wrong_source": "cyclic next selected row within prefix bucket; different case and article; correct-geometry resampling"
+  },
+  "status": "PROSPECTIVE_ONLY_PENDING_INDEPENDENT_REVIEW"
+}

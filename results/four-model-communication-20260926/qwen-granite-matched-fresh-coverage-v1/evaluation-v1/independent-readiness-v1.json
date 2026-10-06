@@ -1,0 +1,18 @@
+{
+  "approved": true,
+  "archive_sha256": "9318618a626728160e6da6dd609863ac8e984e0a30c218ba11a97515c3c0ac35",
+  "code_review_sha256": "a7c348077ce5a5ae7680d6c6487513feb3b4f0da19cf86c2fdccb7702814adae",
+  "collector_sha256": "ce2d8f4852dca61063a762971fc2a65a77d4710e87fa55d02c77e813e5e4d134",
+  "comparator_sha256": "7f865dc6cd0c7e0513f524c2798c5349d768c95a4dc243660dc5dedaead85b15",
+  "config_sha256": "6bc42f23db78a0abb252dff5680b56f3d89763e3cf6b299008e079d1c40d774f",
+  "driver_sha256": "27ea22094ebf05d6cc2568a896eb00e5a1354e8404b3a62f0bc96e164cfc6759",
+  "launcher_sha256": "9633c7d27be6962f8bfa30dee5d139c998be03f074e8175a5bce3e49f0a50ae6",
+  "manifest_sha256": "a101319cf722fa42b3ff9dbd633c0d0e2b2e83112b087dfde8c596295e050958",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-matched-fresh-coverage-evaluation-independent-readiness/v1",
+  "verdict": "APPROVE_FIXED_MATCHED_FRESH_EVALUATION_RUN",
+  "winner_selected": false
+}

@@ -1,0 +1,62 @@
+{
+  "FAILED.json": null,
+  "cleanup.json": null,
+  "dispatch.json": {
+    "config_sha256": "1376520122613a86ef6377f1f121db852235a4e136258e49342d1e68d36e1dc0",
+    "monitor_pid": 458437,
+    "output": "/home/ubuntu/model-mesh-20260926/olmo-granite-train-replay-v1/attempt-v1/run-v1",
+    "promotion_allowed": false,
+    "qualification_allowed": false,
+    "quality_certified": false,
+    "route_qualified": false,
+    "schema": "olmo-granite-train-replay-dispatch/v1",
+    "unix": 1791002853.2519805,
+    "winner_selected": false
+  },
+  "exit.json": null,
+  "gpu_owners": [
+    "GPU-159d274b-cc96-19b1-783a-9d5685f24c76, 68068, 40636 MiB",
+    "GPU-884d201e-f9b6-7c1f-7dce-0fed92e25b2e, 68068, 18472 MiB",
+    "GPU-884d201e-f9b6-7c1f-7dce-0fed92e25b2e, 458438, 37804 MiB"
+  ],
+  "launch.json": {
+    "config_sha256": "1376520122613a86ef6377f1f121db852235a4e136258e49342d1e68d36e1dc0",
+    "cublas_workspace_config": ":4096:8",
+    "monitor_pid": 458437,
+    "pid": 458438,
+    "promotion_allowed": false,
+    "qualification_allowed": false,
+    "quality_certified": false,
+    "route_qualified": false,
+    "started_unix": 1791002853.2855945,
+    "timeout_seconds": 1800.0,
+    "winner_selected": false
+  },
+  "monitor-launch.json": {
+    "arguments": [
+      "/home/ubuntu/model-mesh-20260926/runtime/bin/python",
+      "/home/ubuntu/model-mesh-20260926/olmo-granite-train-replay-v1/code-v1/launch_replay.py",
+      "--config",
+      "/home/ubuntu/model-mesh-20260926/olmo-granite-train-replay-v1/code-v1/protocol-h100-v1.json",
+      "--config-sha256",
+      "1376520122613a86ef6377f1f121db852235a4e136258e49342d1e68d36e1dc0",
+      "--monitor"
+    ],
+    "config_sha256": "1376520122613a86ef6377f1f121db852235a4e136258e49342d1e68d36e1dc0",
+    "monitor_pid": 458437,
+    "output": "/home/ubuntu/model-mesh-20260926/olmo-granite-train-replay-v1/attempt-v1/run-v1",
+    "promotion_allowed": false,
+    "qualification_allowed": false,
+    "quality_certified": false,
+    "route_qualified": false,
+    "schema": "olmo-granite-train-replay-monitor-launch/v1",
+    "unix": 1791002853.2519805,
+    "winner_selected": false
+  },
+  "native_references_frozen": true,
+  "observed_utc": "2026-10-03T04:51:09.075088+00:00",
+  "replay_rows_complete": {
+    "endpoint": 0,
+    "initialized_start": 48
+  }
+}

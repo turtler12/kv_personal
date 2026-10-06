@@ -1,0 +1,49 @@
+{
+  "driver": {
+    "arms_verified": 2,
+    "config_sha256": "130c639c45a235cfbeaa8875a9ebccdbefc1f1454888f60f09adc9117dc27f82",
+    "cpu_validation_passed": true,
+    "cuda_initialized": false,
+    "gpu_started": false,
+    "imported_helpers": [
+      "continuation_scoring",
+      "exact_zero_gate",
+      "fit_probe",
+      "mesh_adapter",
+      "mesh_architectures",
+      "mesh_rendering",
+      "objective_switch",
+      "predecessor_phase",
+      "primary_capacity_adapter",
+      "resource_guard",
+      "roster_runtime",
+      "selected_layer_training",
+      "train_core",
+      "transfer_runtime"
+    ],
+    "initialized_checkpoint_files_statted": 1,
+    "promotion_allowed": false,
+    "qualification_allowed": false,
+    "quality_certified": false,
+    "route_qualified": false,
+    "runtime_versions": {
+      "MarkupSafe": "2.0.1",
+      "jinja2": "3.1.6",
+      "tokenizers": "0.22.2",
+      "torch": "2.7.0",
+      "transformers": "4.57.3"
+    },
+    "schema": "olmo-granite-primary-capacity-paired-training-cpu-validation/v1",
+    "seeded_control_files_statted": 1,
+    "tensor_values_loaded": 0,
+    "torch_imported": true,
+    "total_updates_planned": 4096,
+    "unique_source_files_statted": 2048,
+    "winner_selected": false
+  },
+  "installed": {
+    "files": 11,
+    "manifest_sha256": "b16a1408d5c977200ec92341833e96fee8bfb3a1de7d22cefd75d89d0d2d9452",
+    "verified": true
+  }
+}

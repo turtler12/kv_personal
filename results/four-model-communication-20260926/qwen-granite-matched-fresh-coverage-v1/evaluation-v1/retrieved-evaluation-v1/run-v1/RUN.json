@@ -1,0 +1,7 @@
+{
+  "config_sha256": "6bc42f23db78a0abb252dff5680b56f3d89763e3cf6b299008e079d1c40d774f",
+  "pid": 535051,
+  "schema": "qwen-granite-matched-fresh-coverage-evaluation-run/v1",
+  "started_unix": 1791094552.967766,
+  "worker_id": "gh200"
+}

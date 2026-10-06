@@ -1,0 +1,15 @@
+{
+  "source": "/home/ubuntu/cross-family-scale72-20261003/length-adaptation-src-v1",
+  "manifest": {
+    "version": "length-adaptation-src-v1",
+    "files": {
+      "train_length_adaptation_v1.py": "a4adb1da8d2684ae722c5a0604cae8a6de1880cd93ca46802e702557cdba7e7d",
+      "supervise_length_adaptation_v1.py": "c6403943a7b78ea7495d355a172aa4d3ea2c4f50be8e522d8c7890ff0c1c12e2",
+      "audit_length_adaptation_preparation_v1.py": "f9b34ba1b256f70b052c8b95eb547ac0c4717eeaf324f84c0735b737d869433a",
+      "policy.json": "076c6fc7b7ff1b176879779f3e42cc62f893c5f1297fcf6c6c973a4f86ef4520",
+      "independent-development-validation-v13.json": "949881f84ff73fffa3dd0528d69c556fbcbf6f12cc57875ed6c5a533ad22486a"
+    }
+  },
+  "manifest_sha256": "14dfb3a61bbe3dddb2035f82005aacaa122181ac4def3756f094eb69cf6ffe23",
+  "time": 1791160112.544214
+}

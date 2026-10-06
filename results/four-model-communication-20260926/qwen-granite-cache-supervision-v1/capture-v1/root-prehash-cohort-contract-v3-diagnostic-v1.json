@@ -1,0 +1,13 @@
+{
+  "base_wrapper_sha256": "f5121f92db7af202510849f89d6c79f9ee001f69829587358a34f2cef65087f6",
+  "derived_full_remote_sha256": "336be5183eca98a25a28c92d92351ece8684312b61de2eb6e3f44ba3b1d563d9",
+  "diagnostic_script_sha256": "15fa3cb43082c3e6837797aa23b30197d8c7a3f7ed84d1bdecdc875320bf543b",
+  "gpu_started": false,
+  "mode": "read-only exact remote prefix through prehash gate; no tensor hash function included",
+  "observed_utc": "2026-10-05T21:56:01.208393+00:00",
+  "returncode": 0,
+  "stderr": "{\"phase\": \"prehash-metadata-validated\"}\n",
+  "stdout": "{\"config_sha256\": \"465f0471fe1ff91b04507dc44ceb2adf9bd55f42bdadc381b9064b77835ea1ac\", \"gpu_started\": false, \"metadata_files\": 21, \"prehash_metadata_validated\": true, \"source_inventory_files\": 64, \"tensor_files_hashed\": 0, \"tensor_values_loaded\": 0}\n",
+  "tensor_files_hashed": 0,
+  "tensor_values_loaded": 0
+}

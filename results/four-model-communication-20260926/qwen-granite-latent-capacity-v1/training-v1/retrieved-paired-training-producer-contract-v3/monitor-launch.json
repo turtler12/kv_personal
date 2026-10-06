@@ -1,0 +1,21 @@
+{
+  "arguments": [
+    "/home/ubuntu/model-mesh-20260926/runtime/bin/python",
+    "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/training-v1/code-v1/launch_training.py",
+    "--config",
+    "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/training-v1/code-v1/protocol-gh200-v1.json",
+    "--config-sha256",
+    "0f4ff22e99a62654a324952686c8cb5ad1eaf4746e19b1d92aa04bdd2189ebf5",
+    "--monitor"
+  ],
+  "config_sha256": "0f4ff22e99a62654a324952686c8cb5ad1eaf4746e19b1d92aa04bdd2189ebf5",
+  "monitor_pid": 543695,
+  "output": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/training-v1/attempt-v1/run-v1",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-latent-capacity-paired-training-monitor-launch/v1",
+  "unix": 1791199399.4254887,
+  "winner_selected": false
+}

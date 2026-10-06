@@ -1,0 +1,15 @@
+{
+  "approved": true,
+  "archive_sha256": "7dd423367e28b371e863db729301ae507c4e6f2c9b896c0dc9a740ceaa71a34f",
+  "config_sha256": "03df38cd71866128ed94a2d58c154145ea0419eef5f185931c63cb5eb9ca2fcd",
+  "driver_sha256": "315b614d7c80b70a27d184a0902e24358b5b20b27c21a1c3e66cf87bd434367e",
+  "launcher_sha256": "ea99891877ab4fca0721fc9da6d779adaff82cc51413882a54be44fc65e6537f",
+  "manifest_sha256": "aa2cf08ae2dafe6e4e637f912ba80b469cabde7752455302cd39f9da65cde0a6",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-latent-capacity-source-capture-independent-readiness/v1",
+  "verdict": "APPROVE_SOURCE_CAPTURE_RUN",
+  "winner_selected": false
+}

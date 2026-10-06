@@ -1,0 +1,1100 @@
+[
+  {
+    "campaign": "abc-frontier-20260916",
+    "markdown_report_count": 1,
+    "selected_report_excerpts": [
+      {
+        "path": "results/abc-frontier-20260916/CONCLUSIONS.md",
+        "highlights": [
+          "| **A. Quality vs correction cost** | For independently trained Qwen pairs, current evidence looks closer to the **expensive-recompute curve** than the cheap-channel curve. No cheap correction has restored native trajectories. Behavioral cache distillation in Ultravox is the important positive counterexample. | Medium-high |",
+          "| **C. Customer utility per cost** | **Positive for a narrow audio product metric; unmeasured for text coding/RAG/provider workloads.** Ultravox 70B\u21928B improves quality-adjusted tasks/second and accuracy/$ versus native 70B, but not accuracy/$ versus native 8B. | Medium-high |",
+          "## Experiment A: quality-vs-correction-cost frontier",
+          "#### Task-quality repair proxy: 4B\u219232B",
+          "| Mean repaired prompt tokens | Repair fraction | Accuracy | Fraction of native-32B accuracy |",
+          "This curve reaches target-like multiple-choice accuracy only after repairing most of the short prompt. It is a task proxy, not native trajectory recovery, and therefore cannot overturn the exactness/KL evidence.",
+          "- Conversational mapper + rank-64 sequence-distillation residual matched native-1B free-form quality, 4.11 vs 4.11.",
+          "- It reached **37.5% vs 17.2%** native-1B accuracy on fresh sealed MMSU, p=0.012.",
+          "### Conclusion for A",
+          "- A separate approximate Qwen3-4B\u219232B B2 system: **2.636\u00d7 geometric-mean TTFT speedup** and **1.177\u00d7 total speedup**, CI [1.045, 1.325], but 0/8 native exactness.",
+          "### Conclusion for B",
+          "The commercial long-context thesis is plausible but **not established**. The 8K TTFT gain says prefill avoidance scales in the right direction, while total latency says correction/verification still dominates. This is the highest-priority missing experiment because one clean curve could change the commercial conclusion."
+        ]
+      }
+    ]
+  },
+  {
+    "campaign": "best-results-summary-20260817",
+    "markdown_report_count": 2,
+    "selected_report_excerpts": [
+      {
+        "path": "results/best-results-summary-20260817/README.md",
+        "highlights": [
+          "# Best KV-cache transfer result",
+          "![Best KV-cache transfer result](best-kv-cache-results.png)",
+          "- Quality uses the untouched 20-window Qwen3-4B feature-ablation confirmation set."
+        ]
+      },
+      {
+        "path": "results/best-results-summary-20260817/CAPTION.md",
+        "highlights": [
+          "**Figure. TrustAI's cache transfer vs KL.** Quality is shown as mean 32-step trajectory KL divergence on an untouched 20-window confirmation set, so lower is better. Ridge regression scores 0.0408, TrustAI ridge plus adapter prefilling scores 0.0361, and exact large-model prefill scores 0."
+        ]
+      }
+    ]
+  },
+  {
+    "campaign": "cache-alignment-optimization-20260928",
+    "markdown_report_count": 15,
+    "selected_report_excerpts": [
+      {
+        "path": "results/cache-alignment-optimization-20260928/README.md",
+        "highlights": [
+          "CPU numerical checks are not real-model quality certification. The historical",
+          "long-prefix result remains 11/16, and the four-model mesh remains 0/48 qualified."
+        ]
+      },
+      {
+        "path": "results/cache-alignment-optimization-20260928/CONTINUATION.md",
+        "highlights": [
+          "**MPS-v1 is complete and FAILED its combined gates.** PID12227/launcher12224/assertion12228 exited; exit1 and all10,240rows are preserved. Independent review `benchmark-independent-review-v1.json` has zero audit errors and exactly matches the frozen score. Generated answers, token/EOS/control/source-only traces and1,728historical outputs allmatch. Numerical equivalence fails216comparisons(72per sparse arm); maxabs .25 andmaxKL .0056673251. Median paired sparse-overlap-cold/dense latency ratios:256=.965642FAIL,512=1.011789FAIL,1024=.833157PASS,16pairs each. The5%gate remainsunchanged; defaultsremainunchanged. Preserving11/16longmappedaccuracy is not recovery.",
+          "Release `alignment-release-v1.json` SHA0645b94cc12d6f91def9056021d0e20c437e43476004af7cce0e8c22bac85a9a preserves benchmark_passed=false and only permits moving to the next diagnostic. It does not certify quality. The counterfactual diagnostic now owns the GPU: supervisor67495/recipient68213/assertion68214,session25039, in `../four-model-communication-20260926/counterfactual-logit-diagnostic/mps-v2`. No further GPU experiment while that job is active. Keep this benchmark's evidence and bound sources unchanged; use the independent failure diagnosis for the next CPU implementation/test candidate.",
+          "New isolated CPU candidate `bmm-candidate-v1/` implements degree-group compact matmul and passes24tests,Ruff,Pyright. Production-shaped CPUoutput matched densebitwise; adversarial cases retained small nonzero differences. CPUlatency regressed(candidate52.322ms/existing40.199/dense27.501). Preserve that negative result. No candidateGPUtest/defaultchange/qualityclaim. CandidateSHA9fc19be11a23a454dc7711c108a6105d5ef37655fe7e1a235a30a89d15702a10; CPUevidenceSHA bc26423efee0db553d34da8792620f529619ff65e1597b6a143728bbee6be617. Check parent status/CONTINUATION for current GPU owner: first diagnostic startup failed beforecapture; the manifest handoff is repaired and reviewed, and mps-v2 source captures completed and independently verified; recipient measurement is active.",
+          "`kernel-probe-v1/` now contains the frozen runner and protocol-v2, independent review-v2, CPU verification-v2, and its own continuation instructions. Sixteen tests, Ruff, Pyright, compilation, and actual validation of30bindings passed. Four selected failed case/control pairs compare four reducers (four excluded warmups and16measurements); all four historical dense logits are bound and compared. Current and historical numerical/output/source-only gates remain unchanged. Timings are descriptive, not certification. No GPU run or default change occurred.",
+          "Protocol-v1 and `preparation-failure-v1.json` preserve a detected late-edit/hash mismatch before model execution. The final runner/tests were independently reviewed again before protocol-v2 was prepared and validated. Use protocol-v2 fileSHAa5c13f9d3a192e46ad48932ac7780ab763a5008dbdab6a06eca159d5ef2dc30d and reviewSHA38512aa5524305d68f60e00e336b9a4dea280499030a428bdd1057345ae8942e. Launch remains blocked until the active accuracy diagnostic finishes, all recorded processes exit, and a truthful independently evaluated release binds its terminal/exit/review artifacts. Never bypass this condition or duplicate the GPU job.",
+          "quality benchmarks. Implementation and CPU checks are complete; real-model GPU",
+          "latency/output preservation is pending. No default changed and no quality certified.",
+          "The full memory4 training run finished with exit0; every development checkpoint failed the joint quality screen. Its evidence is preserved in the parent folder. The sole active GPU job is now THIS benchmark: PID12227, launcher12224, process-bound caffeinate12228, tool session78680. Output `mps-v1`, log `mps-v1.log`, launch `mps-v1-launch.json`, eventual exit `mps-v1-exit.json`. Check those artifacts/processes first and never duplicate the MPS job. Preserve all frozen code/protocols and failed evidence. Private source upload remains explicitly pending; no bypass or alternate transport.",
+          "Latest observation during the 15:34 heartbeat continuation: 6,835/10,240 complete raw rows, process/assertion active; prior and startup byte prefixes, runner/protocol and all 18 bindings unchanged; no DONE/FAILED/exit. No partial scoring. The separate counterfactual diagnostic runtime is now CPU implemented and verified (71 tests, Ruff/Pyright clean) at `../four-model-communication-20260926/counterfactual-logit-diagnostic/`; no diagnostic model weights or GPU were loaded. It must wait for this benchmark to finish, exit and receive independent gate evaluation before its full launch plan is prepared/reviewed. The same persistent GPU lock must be inherited across its stages.",
+          "- 286 cross-family/mesh CPU tests passed; Ruff and Pyright passed on all four new",
+          "modules. Eight benchmark tests also passed. Independent core and benchmark",
+          "reviews passed, including fake CPU execution and forced cleanup failure."
+        ]
+      },
+      {
+        "path": "results/cache-alignment-optimization-20260928/PLAN.md",
+        "highlights": [
+          "existing quality requirements. This work complements the ongoing four-model task;",
+          "it does not replace its unqualified routes or redefine their quality gates.",
+          "token sequences. These are numerical regression tests, not model-quality proof.",
+          "long-context accuracy is good. The existing 11/16 long-prefix diagnostic remains",
+          "unqualified unless separate quality work improves it. Mesh qualification stays0/48",
+          "scheduled quality scoring intact throughout."
+        ]
+      }
+    ]
+  },
+  {
+    "campaign": "cross-family-20260925",
+    "markdown_report_count": 36,
+    "selected_report_excerpts": [
+      {
+        "path": "results/cross-family-20260925/independent-final-audit.md",
+        "highlights": [
+          "Verdict: **PASS within the frozen synthetic-recall scope.**",
+          "original or counterfactual documents with training, development, or failed tests.",
+          "fresh evaluation after development iterations informed by aggregate prior failed",
+          "test results; both failed final runs remain preserved."
+        ]
+      },
+      {
+        "path": "results/cross-family-20260925/upstream-source-only-check.md",
+        "highlights": [
+          "## Result",
+          "- The project\u2019s own quality gate says the single-embedding route degrades substantially after 300 source tokens: <https://raw.githubusercontent.com/VectorArc/avp-python/main/src/avp/rosetta/quality.py>.  It has no pretrained learned translators, no reported continuation-NLL reconstruction, and no public Phi3/OLMo2/Granite result."
+        ]
+      },
+      {
+        "path": "results/cross-family-20260925/length-sweep-v1/README.md",
+        "highlights": [
+          "generalization samples, certify quality, or optimize transfer speed."
+        ]
+      }
+    ]
+  },
+  {
+    "campaign": "cross-family-scale-20261001",
+    "markdown_report_count": 3,
+    "selected_report_excerpts": [
+      {
+        "path": "results/cross-family-scale-20261001/CONTINUATION.md",
+        "highlights": [
+          "measured; do not treat a launch as a finished scientific result. Keep replies concise.",
+          "`FAILED.json` / `DONE.json`, and recorded exit files. PIDs can expire; verify",
+          "the queue and preserves evidence; a valid low-quality result does not.",
+          "Per-length descriptive quality gates: native>=95%, mapped within5pp of native,",
+          "and descriptive quality pass are separate. A valid negative result is a result;",
+          "## Completed validation / attempts",
+          "- Local checks: 26 passed, 1 skipped (CUDA-only), Ruff clean.",
+          "- Deployed v3 GPU-only cache placement/gradient/content assertion passed directly.",
+          "- `14b-pilot-v1`: failed before model loading because Qwen3's template changes",
+          "- `14b-pilot-v2`: completed, finite gradients, native controls/roundtrip passed.",
+          "- `14b-pilot-v3`: completed all 8 pilot updates, covering short and 1024 lengths,",
+          "~25.7GB; GPU1 ~31.0GB. Tiny pilot quality is NOT a full-data result."
+        ]
+      },
+      {
+        "path": "results/cross-family-scale-20261001/PLAN.md",
+        "highlights": [
+          "a chain through the 14B model. A completed run is not automatically a quality",
+          "pass, nor evidence of general language transfer. Keep every failed attempt.",
+          "mapped exact-answer-plus-EOS accuracy, then lower first-token NLL, then earliest",
+          "are separate from the full campaign and are never reported as final quality.",
+          "both quality successes and failures are reported without changing thresholds.",
+          "Per bucket, descriptive quality gates are native accuracy >=95%, mapped",
+          "accuracy >=90%, and each zero/no-context accuracy <=40%. These small synthetic",
+          "production performance. Never combine quality and timings from different",
+          "Write DONE only after valid completion; preserve FAILED evidence otherwise.",
+          "Use targeted CPU tests, a real-GPU pilot and independent code/result review."
+        ]
+      },
+      {
+        "path": "results/cross-family-scale-20261001/figures/optimization-notes.md",
+        "highlights": [
+          "then BF16 mapper inference if quality remains acceptable. Fold constant",
+          "the completed measurement. PyTorch2.7 documents the precision/performance",
+          "No experimental speedup is claimed. The ongoing32B run retains the frozen"
+        ]
+      }
+    ]
+  },
+  {
+    "campaign": "cross-family-scale72-20261003",
+    "markdown_report_count": 3,
+    "selected_report_excerpts": [
+      {
+        "path": "results/cross-family-scale72-20261003/CONTINUATION.md",
+        "highlights": [
+          "allfinite. Cache capture completed. GPU0\u20133used~37\u201350GiB;GPU4\u20137empty.",
+          "service-stop tool calls passed automatic review. All named service stops have",
+          "service-release-completed.json. No further approval is pending for this scope.",
+          "unit failed state records exit-code1 only. Read-only verification confirms",
+          "and training progress.json/FAILED-train.json; no duplicate launch.",
+          "Llama3.1-8B-Instruct \u2192 Qwen2.5-72B-Instruct until the approach works, with result",
+          "Never modify src-v1; any runtime repair must preserve failed attempts and use a",
+          "First CPU preparation campaign-v1 failed immediately due host Jinja2=3.0.3",
+          "(chat templates require>=3.1). Preserved runtime, campaign-v1/FAILED-prepare.json,",
+          "Independent CPU tokenizer audit validate_prepared.py PASSED for all848rows.",
+          "runtime-v2. Verify source manifest, completed public staging and prepare/DONE.",
+          "the same selectedcheckpoint/config for quality and paired timing. Report failed"
+        ]
+      },
+      {
+        "path": "results/cross-family-scale72-20261003/PLAN.md",
+        "highlights": [
+          "pair, and saving result graphs in the repository. Following the initial automatic",
+          "subsequent named service-manager stops were approved and completed, preserving",
+          "service-release-completed.json. The campaign is launched once on GPUs0\u20133;",
+          "accuracy, then answer likelihood and earliest tie. Keep the full development",
+          "Development success requires valid controls, at least 95% mapped accuracy and",
+          "controls. Use exactly one selected checkpoint/configuration for both quality",
+          "Preserve every failed attempt and immutable deployed source/output version.",
+          "If final quality fails, report it honestly; any subsequent candidate requires",
+          "not model quality success. These initial experiments test synthetic recall;",
+          "Retrieve result JSON/raw rows and independently recompute complete pairing,",
+          "exact tokens/EOS, controls, identities/hashes, quality and latency. Save PNG/PDF",
+          "quality-versus-length and latency-versus-length plots plus RESULTS.md and raw"
+        ]
+      },
+      {
+        "path": "results/cross-family-scale72-20261003/SERVICE-RELEASE.md",
+        "highlights": [
+          "# Service release completed after user approval",
+          "See service-release-completed.json for verification. DeepSeek and four units",
+          "on68.209.74.213 are inactive; Lingbot hasMainPID0/noCUDAprocesses, with failed"
+        ]
+      }
+    ]
+  },
+  {
+    "campaign": "cross-family-sparse-20261002",
+    "markdown_report_count": 3,
+    "selected_report_excerpts": [
+      {
+        "path": "results/cross-family-sparse-20261002/RESULTS.md",
+        "highlights": [
+          "Completed on the original two-H100 host. Native Qwen uses the receiver GPU; transfer uses both the source/mapper GPU and receiver GPU. All models remain resident. Batch size is one.",
+          "Quality: native 64/64; dense 62/64; sparse 62/64. Native/dense/sparse p95 latency: 66.49/86.19/83.89 ms.",
+          "Quality: native 64/64; dense 63/64; sparse 63/64. Native/dense/sparse p95 latency: 122.65/133.44/123.29 ms.",
+          "Quality: native 64/64; dense 62/64; sparse 62/64. Native/dense/sparse p95 latency: 244.60/252.86/209.50 ms.",
+          "Quality: native 64/64; dense 61/64; sparse 61/64. Native/dense/sparse p95 latency: 519.07/577.73/413.28 ms.",
+          "Exact dense/sparse generated-token and EOS parity: True. Frozen quality/control acceptance: True.",
+          "The separate instrumented 8K preflight measured inverse-RoPE plus alignment at 186.78 ms dense versus 29.31 ms sparse. This is one development diagnostic, not the paired end-to-end result. Floating-point tensors were not bit-identical; the preflight maximum first-logit difference was 0.250.",
+          "These results cover synthetic box-color recall. The mapper was trained through 1K tokens; 2K\u20138K results are length extrapolation. They do not establish general-language quality, production throughput, equal-GPU-budget throughput, or speed under another inference engine. Bootstrap intervals describe case variation within this run, not variability across independent hardware runs.",
+          "Independent audit passed for 3,840 final raw rows and 576 development raw rows, including complete balanced pairing, checkpoint/data/source hashes, frozen case identities, original and counterfactual correctness, token/cache geometry, all six controls and reported-summary reconciliation."
+        ]
+      },
+      {
+        "path": "results/cross-family-sparse-20261002/CONTINUATION.md",
+        "highlights": [
+          "comparison-v1 completed at1790974295.99 (2026-10-02 20:51:35 UTC), exit0.",
+          "files are created exclusively. Freeze/independently check before any GPU result.",
+          "Required proof: same fixedcheckpoint/config for quality and paired cold-source",
+          "after completed/raw-validated results are delivered. Preserve all existing work.",
+          "CPU preparation completed at1790969440.1451; inputs retrieved and independently",
+          "config/tests +newrunner/tests changed. Localfocused18tests passed; agent76",
+          "no packagesadded. RemoteCPUimports/configassertions/entrypoint passed on",
+          "FINAL AUDIT / RESULT (2026-10-02): complete evidence retrieved under",
+          "onelevelup. Independent rawdata/metadata/hash validation PASSED and frozen",
+          "quality/controlacceptance PASSED. Final3840rows =2304core +1536controls;",
+          "coverage, exactoutputs, controls, per-length quality and paired savings.",
+          "Dense/sparse exactgeneratedtokens+EOS768/768pairedobservations. Quality:"
+        ]
+      },
+      {
+        "path": "results/cross-family-sparse-20261002/PLAN.md",
+        "highlights": [
+          "supply quality and timing. Count quality once percase; repetitions aren't new",
+          "Report per-length quality, complete first-logit latency median/p95, paired",
+          "and eventual-generation differences must be reported, not hidden by accuracy.",
+          "Preserve failed attempts and immutable source/outputversions. If runtime fails,"
+        ]
+      }
+    ]
+  },
+  {
+    "campaign": "cross-family-sparse-scale32-20261002",
+    "markdown_report_count": 4,
+    "selected_report_excerpts": [
+      {
+        "path": "results/cross-family-sparse-scale32-20261002/RESULTS.md",
+        "highlights": [
+          "**The run is valid, but the frozen quality acceptance criterion failed.** Transfer lost 7.8 percentage points at 2K and 6.25 points at 4K, exceeding the allowed five-point gap in those buckets. All control gates passed. Dense and sparse generated identical token sequences and EOS behavior across all 768 paired trials, so sparse alignment introduced no observed answer degradation relative to dense alignment.",
+          "Completed on the original two-H100 host. Native Qwen and transfer both use the same receiver placement across two GPUs: embeddings and first six layers on GPU0, the remaining 58 layers and output on GPU1. Source and mapper also use GPU0. All models remain resident. Batch size is one.",
+          "Quality: native 64/64; dense 64/64; sparse 64/64. Native/dense/sparse p95 latency: 147.45/132.08/129.58 ms.",
+          "Quality: native 64/64; dense 59/64; sparse 59/64. Native/dense/sparse p95 latency: 279.20/181.48/171.26 ms.",
+          "Quality: native 64/64; dense 60/64; sparse 60/64. Native/dense/sparse p95 latency: 552.98/366.81/260.74 ms.",
+          "Quality: native 64/64; dense 61/64; sparse 61/64. Native/dense/sparse p95 latency: 1222.85/637.01/472.78 ms.",
+          "Exact dense/sparse generated-token and EOS parity: True. Frozen quality/control acceptance: False.",
+          "The separate instrumented 8K preflight measured inverse-RoPE plus alignment at 185.50 ms dense versus 30.14 ms sparse. This is one development diagnostic, not the paired end-to-end result. Floating-point tensors were not bit-identical; the preflight maximum first-logit difference was 0.250.",
+          "These results cover synthetic box-color recall. The mapper was trained through 1K tokens; 2K\u20138K results are length extrapolation. They do not establish general-language quality, production throughput, equal-GPU-budget throughput, or speed under another inference engine. Bootstrap intervals describe case variation within this run, not variability across independent hardware runs.",
+          "Independent audit passed for 3,840 final raw rows and 576 development raw rows, including complete balanced pairing, checkpoint/data/source hashes, frozen case identities, original and counterfactual correctness, token/cache geometry, all six controls and reported-summary reconciliation.",
+          "- [Quality figure (PNG)](/Users/medha/Desktop/yc/kv_cache/results/cross-family-sparse-scale32-20261002/sparse-alignment-quality.png)",
+          "- [Quality figure (PDF)](/Users/medha/Desktop/yc/kv_cache/results/cross-family-sparse-scale32-20261002/sparse-alignment-quality.pdf)"
+        ]
+      },
+      {
+        "path": "results/cross-family-sparse-scale32-20261002/CONTINUATION.md",
+        "highlights": [
+          "Authoritative closeout: comparison-v2 completed successfully at",
+          "see RESULTS.md. Validation passed, but the frozen quality acceptance failed at",
+          "2K and 4K. This is a valid negative quality result, not a runtime failure to",
+          "Independent manifest audit passed all876 historical original/swapped identity",
+          "8K development preflight runs before final. If OOM occurs, preserve FAILED and",
+          "64expanded devquestions. Samecheckpoint/config for quality+firstlogit timing,",
+          "controlgates and pairedlatency. Quality gate may validly fail (original32B did).",
+          "Generate clear research quality/latency plots and report syntheticrecall and",
+          "Server CPU preflight PASSED:40source hashes, frozen checkpoint/step512,",
+          "comparison-v1/progress.json and DONE/FAILED; do notduplicate.",
+          "comparison-v1 FAILED at1790990905.336 during8K development preflight. GPU0",
+          "Root retrieved FAILED/config/progress/exit. REPAIR-v2.md freezes eight-layer"
+        ]
+      },
+      {
+        "path": "results/cross-family-sparse-scale32-20261002/PLAN.md",
+        "highlights": [
+          "Do not retrain or select on evaluation outcomes. Prior unoptimized 32B quality",
+          "was 705/768 synthetic recall, below the original quality acceptance gate.",
+          "target_zero, no_context. Keep original scientific gates; a negative result is",
+          "Same fixed checkpoint/configuration for quality and first-logit timing. Record",
+          "latency and independent instrumented stage breakdown. Quality counted once per",
+          "with uncertainty. Do not combine unpaired 14B/32B timings into a speedup claim.",
+          "paired coverage, raw outputs/EOS and gates. Recompute accuracy and latency from",
+          "raw rows. Deliver concise results with research-style quality/time plots. Long"
+        ]
+      }
+    ]
+  },
+  {
+    "campaign": "cross-family-speed-20261002",
+    "markdown_report_count": 2,
+    "selected_report_excerpts": [
+      {
+        "path": "results/cross-family-speed-20261002/RESULTS.md",
+        "highlights": [
+          "All requested experiments completed and were independently validated. The best",
+          "At 1K tokens: translated 102.07 ms, native 66.16 ms. The original quality-gap",
+          "gate failed at 512 and 1K.",
+          "At 1K tokens: translated 150.49 ms, native 146.72 ms. The quality-gap gate",
+          "failed at every tested length.",
+          "claim or general-language quality claim is supported.",
+          "Failed attempts and their errors were preserved. The final recovery fixed",
+          "completed-buffer retention, passed an 8K memory preflight and completed all",
+          "quality/control gates and independent summary recomputation passed. Other"
+        ]
+      },
+      {
+        "path": "results/cross-family-speed-20261002/CONTINUATION.md",
+        "highlights": [
+          "freeing space, but no existing service has been stopped and no prior result",
+          "cold-metadata behavior;8 focused tests passed, Ruff clean.",
+          "models-ready.json/download-FAILED.json and download.log before launching.",
+          "not a claim of trained/general-language quality. Independently validate hashes",
+          "pipelining, and context-length comparisons. A failed/incompatible candidate",
+          "For each successful runtime configuration, use the same checkpoint for quality",
+          "GH200 receiver-supervisor-v1 (PID429716) ran eager/compile attempts, both failed",
+          "completed eager and compile attempts, exit0. Frozen4developmentcases,5repeats,",
+          "Original32B completed and results were independently validated/delivered.",
+          "GH200 receiver-v3 completed all five processes, exit0. Raw rows, summaries,",
+          "`independent-receiver-v3-validation.json` (passed).",
+          "receiver-only evidence, not transferred-cache quality or full-path speedup."
+        ]
+      }
+    ]
+  },
+  {
+    "campaign": "deepseek-v4-full-kv-transfer-20260906",
+    "markdown_report_count": 1,
+    "selected_report_excerpts": [
+      {
+        "path": "results/deepseek-v4-full-kv-transfer-20260906/invalid-wrong-module/README.md",
+        "highlights": []
+      }
+    ]
+  },
+  {
+    "campaign": "deepseek-v4-kv-transfer-20260904",
+    "markdown_report_count": 0,
+    "selected_report_excerpts": []
+  },
+  {
+    "campaign": "deepseek-v4-latency-20260904",
+    "markdown_report_count": 0,
+    "selected_report_excerpts": []
+  },
+  {
+    "campaign": "deepseek-v4-ssm-prefill-20260904",
+    "markdown_report_count": 0,
+    "selected_report_excerpts": []
+  },
+  {
+    "campaign": "dflash-kv-20260831",
+    "markdown_report_count": 0,
+    "selected_report_excerpts": []
+  },
+  {
+    "campaign": "figures",
+    "markdown_report_count": 0,
+    "selected_report_excerpts": []
+  },
+  {
+    "campaign": "four-model-communication-20260926",
+    "markdown_report_count": 298,
+    "selected_report_excerpts": [
+      {
+        "path": "results/four-model-communication-20260926/CONTINUATION.md",
+        "highlights": [
+          "Read this file and status.json first. **Incomplete: 0/48 paths qualified** (12 direct,24 two-hop,12 round-trip). Qwen\u2192Phi, Phi\u2192Granite, OLMo2\u2192Granite, and Qwen\u2192Granite have trained adapters; all remain unqualified. Preserve source-only receiver proof, physical pre-adapter source-zero/shuffle/untrained controls, native parity, frozen quality gates, failed artifacts, existing services and unrelated jobs. Training loss, transport correctness, relative improvements, representation correlations and native/oracle references never certify route quality.",
+          "**H100 GPU1 live:** monitor470909/child470910 started1791008012.651601; actualGPUownership31958MiB/protected68068present/noFAILED/noexit. `olmo-granite-coverage-extension-v1/training-v1`, remote same subtree. Latestprogress-observation-v2.json records22/2048updates; checkcurrentprogress beforeanything. **Never duplicate.** Fixed2048newTRAINupdates from acceptedendpoint02048 withfreshAdamWreset\u2192endpoint04096; NOToptimizer-continuous4096. All64DEVpaths explicitlyexcluded.38focusedtests/Ruffclean/Pyright0; exact21file/metadata-onlybundle independentlyreviewed, uploadhashverified, actualCPU11helpers/5frozenversions/nocuda passed+repeatedbeforelaunch. Configc1ef7c4d/archive7c2031ef/manifestd948f85b; allfullhashes inbundle-build-receipt. Planapprovalreviewerparallel_fit_review; capture/manifest/payloadreviewerqwen_granite_fit. OriginalHlock64769/30718008, UUID884d201e,protected68068;5400outer5280inner, existingresourcecaps.",
+          "**After Htraining exits0:** reviewedstudy `collect_training.py` SHAfe74a2dd4b82ceebc0d933ef0b23b06d7cb360ac3e3b9b74c114137c34f3a88e ONCE/600s. Hashonlynewendpoint04096;stat2048TRAINsources+old02048checkpoint usingacceptedphysicalidentity;NOhistoricalhashes/DEVtensorreads/tensortransport. Preservefailuresanddo notimplicitlyretry. Independentlyaccepttraining result/endpoint/cleanup beforeanyDEV/nativeevaluationforward. ExtensionevaluationimplementationNOTdone; handoffnotes `evaluation-implementation-notes-v1.md` records exactproducer/collector/builder changes. Existingcompare_extension.py freezes originalrelativegatearithmetic; nativeparitymustpassbeforeverdict. Allqualificationflagsfalse.",
+          "**GH200 added lane completed/accepted:** `qwen-granite-adapter-fit-map-retry-v1`64updates in217.181401s, exit0/strictzero;43newtensorfiles5777810003Bverifiedonce,41metadata, nohistoricalhash/no tensortransport. Independentacceptance `independent-acceptance-v1.json` byparallel_fit_review. Correct36\u219240map proven;all8nativeparity/sourcezero/wrongsource/seededcontrols valid,20sourceonlycaptures,modelsfrozen/gradientsvalid. TRAINfitKL5.763055086\u2192.340174988,4/4improve,ratio.05902685 \u21d2 FIT_IMPROVED only. Result2f90b5cf/closure00d1da66/endpoint0a4ef148.38tests/Ruffclean/Pyright0. **This is not heldoutquality**;0/48routesqualified. Do not rerun/recollect. Priorwrongmapattempt `qwen-granite-adapter-fit-v1` invalid/stoppedbeforeupdates; preserveitsfailure/artifacts,neverreuseasaccepted.",
+          "GH200 corrected retry `qwen-granite-adapter-fit-map-retry-v1` monitor487551/child487552 started1791007321.7899663; source GPUownership confirmed, protected25085 present, noFAILED/exit. **Do not duplicate.** Correct source36\u2192target40 map pinned via localhelpera93dc942 and runtime pre-model guard; real adapter regression covers all36source layers.38tests/Ruffclean/Pyright0; exact23file archivecf3234f7/config4c3cf660/manifestde8240d4 independentlyapproved, uploadverified, actualCPU11helper imports+versions+20pairedtokenizer/alignment tests passed/noCUDA/0forwards. Fixed20TRAINarticles,16initializer+4fit/64updates,69079040params, all43tensorsfresh. SourceFP16loadFP32/targetBF16loadFP32. Same originalGHlock/protectedservice/resourcecaps/1200outer1140inner. Never rerun first incorrect study; preserve its invalidation and partial artifacts.",
+          "No data deleted; freshfree disk~2.7TBbothhosts. UserauthorizesmoreGPUsand inactive-data cleanup; preserveactiveinputs,artifactdependencies,failed evidenceandunrelatedservices. Incomplete0/48routesqualified; automationactive.",
+          "GH200 monitor486471/child486472 stopped with verifiedSIGTERM; reapedreturn-15 at1791006879.9961305, onlyprotected25085GPUowner. Independentcollector preparation caught frozenPhihelper hardcoded32source layer map overridingQwen36 map. This invalidatesoldbundle/readiness, not a negative scientific result. Oldstudyoutputs/payloads/receipts/tensorspreserved; nohistoricalhashes/notensortransport. `qwen-granite-adapter-fit-v1/attempt-invalidated-v1.json` recordsfailure. No updates.jsonl or initialized-start checkpoint observed. **Do not rerunoldstudy or successcollector.** Newisolatedsibling `qwen-granite-adapter-fit-map-retry-v1` inpreparation with36layermap/copiedhelper andpre-modellayer-mapguard/test. H100coveragejobunchanged/live; inspectbeforeanynextlaunch.",
+          "**GH200:** monitor486471/child486472 started1791006786.4149978; source model visibly owns16134MiB, protected25085 present, no FAILED/exit. Study `qwen-granite-adapter-fit-v1`, remote same name under approvedroot. Frozen23flatcode/config/datafiles, no tensors; config94d91a45/archive9ccbd346/manifest9cd7cbfb, verified upload. Actual remoteCPU11helpers/exact5versions and40tokenizer checks/20alignment plans passed, CUDAuninitialized/0modelforwards.21implementationtests/Ruff/Pyright0 and independentreview approved. One64update pureKL fit on4exposedTRAINarticles after16initializer articles; newsource36\u00d72048/target40\u00d72048 adapter69079040parameters; QwenFP16loadFP32/GraniteBF16loadFP32; all43tensorsfresh. Samecontrols/nativeparity/fittruth/resourcecaps/1200outer1140inner, originalGHlockdev64769/inode19190451. This advances an untrained directedge, not routequality. Never duplicate or extend this fixed fit. Check `operate.py status` only whilelive.",
+          "**After capture exit0:** execute study `collect_capture.py` ONCE,600sbound, exact2112NEWsourcefilesphysicalverifyonce,0historicalhashes/0tensortransport. Localdestinationcapture-v1/retrieved-capture-v1, closurecapture-v1/capture-physical-closure-v1.json. Sourcecombinedmanifest/sourceproof/flat-batchhash/lifecycle/strictzero/freeoriginallock/protectedonlyowner mustpassbeforeindependentcaptureacceptance. Receiptmustmatchschema `olmo-granite-coverage-extension-source-capture-independent-acceptance/v1`, verdictACCEPT_VALID_SOURCE_CAPTURE_PHASE,approvedtrue, config_sha256,result,data,source_manifest,physical_closurebindings,fivefalseflags (read prepare_training_sources.py exactcontract). Do not rerun prior accepted capture/training/fit/DEV/TRAINreplay collectors or oldtensorhashes.",
+          "**Next training implementation READY/independently reviewed, not yet approved to launch.** `train_phase.py` **e7de109663a1cc08b6e9eaa0ba055358e40d61889a1fc67f197371be163de17e**; `build_training_bundle.py` **7176775024231c177725d37edd2380f1c307f804e0cbdf951a1a46834d2ec9c9**; `collect_training.py` **fe74a2dd4b82ceebc0d933ef0b23b06d7cb360ac3e3b9b74c114137c34f3a88e**; `prepare_training_sources.py` **ddf95f01ad54d4ce6ab00f5e544c010440e2e8d18a7edd07614ec77d5356cf93**; launcher56153edd/operator8528f56e. IndependenttrainingCODEreceipt2069B **5d2a137f2b5f4ed05ed4da00f374fbb3d254fc1683c322f5108c9073bc6f945b** attraining-v1/training-code-review-v1.json.38focusedtests/Ruff/Pyright0; training-local-verification-v1.json. Builder deliberately fails closed now because actualcaptureacceptance/result/closure absent; no trainingpayload/upload/queuedjob.",
+          "Reviewed7flatfilesuploaded+verified,notensors:config3184B1376520122613a86ef6377f1f121db852235a4e136258e49342d1e68d36e1dc0;manifest1905B604f61df1fcda33518310be72fb938b3a636199fd37f81f4ae7ba606ac639b01;archive25300Bea4f78d82d5aa1c1a7f4d4e1be26526f77473801d5254e2b5a253dbc06df4434. Codereview1297B08f43927/readiness727B369270f3. Producer19d8f105/launcher62199aeb/operatorc17d3815/collector965ea1b2.29focusedtests/Ruff/Pyright0. ActualremoteCPU10helpers/exact5versions/CUDAfalse passed, repeatedbeforelaunch. Freshbothhostprelaunchcapacitypassed originalfree locks/protectedonly/nootherjob; same50GiBadmission/44allocator43ownGPU64RSS64host/30diskreserve/1800outer1680inner.",
+          "Collector already ranONCE; do NOT run it again. Accepted physicalclosure nowawaits independentexecutionreview. Validate64NEWnativefiles\u22641GiBonce;64oldsource+3checkpointstatonly;nohistoricalfilehashes/notensortransport. Then independentexecutionacceptance `olmo-granite-train-replay-independent-acceptance/v1`, verdictACCEPT_VALID_TRAIN_REPLAY, trueapproved/fivefalseflags/configSHA/result/physicalbindings; write`replay-independent-acceptance-v1.json`. Onlythen`evaluate_replay.py`writescomparison-v1.json. Metadata rows live under run-v1/replay, not evaluation. Do notrepeat acceptedcapture/fit/training/DEVevaluation/collectors. Their relativepass butabsolutequalityfailure remains; no routecertification. Automationactive, quietduringhealthyprogress."
+        ]
+      },
+      {
+        "path": "results/four-model-communication-20260926/plan.md",
+        "highlights": [
+          "native task quality. The previous TinyLlama\u2192Qwen3 eight-record result is a useful",
+          "Provisional quality interpretation (optional user clarification pending): empirical",
+          "or quality on every possible input. Unsupported/unverified routes remain disabled;",
+          "Principles: receiver-relative quality; source-only inference; exact provenance;",
+          "Drivers: worst-channel quality, architectural diversity, practical iteration speed.",
+          "the shared bottleneck may lose information and has no verified quality evidence.",
+          "quality and is useful as an explicit reference baseline, but does not satisfy the",
+          "quality baseline, with a shared, versioned message API and canonical semantic case.",
+          "never advertise an experimental hub as quality-preserving. Direction-specific",
+          "quality measure. If native quality fails, fix the renderer or replace the weak",
+          "final evaluation; failed final sets are never reused for fitting or selection.",
+          "7. Produce an explicit 12-edge quality matrix, path results, model/adapter manifest,"
+        ]
+      },
+      {
+        "path": "results/four-model-communication-20260926/training-label-audit.md",
+        "highlights": [
+          "## Result",
+          "A point-in-time audit of **3,456** completed training rows through step **3,456** reconstructed each case visit in execution order. All logged `training_query_key` values and immutable case digests matched the view that `training_query(case, visit)` should have produced (**0 mismatches**). The log is still being appended, so its byte count and SHA-256 are recorded in the JSON as snapshot provenance."
+        ]
+      }
+    ]
+  },
+  {
+    "campaign": "kv-transfer",
+    "markdown_report_count": 35,
+    "selected_report_excerpts": [
+      {
+        "path": "results/kv-transfer/qwen3-4b-ridge-rollout-residual-posthoc-latency-20260816T015833Z/README.md",
+        "highlights": [
+          "The preliminary post-hoc benchmark reported 97.225 ms ridge transfer, 114.178 ms corrected transfer, and 27.780 ms prefill. Those measurements used the right real models, mapper, checkpoint, cache, boundary decode, synchronization, and hardware, but labeled the `N-1 = 1,023` mapped-cache length as the prefix and prefetched only those 1,023 tokens in the baseline. The corrected public boundary uses a 1,023-token mapped cache plus one boundary token versus a full 1,024-token target prefill. The corrected figures are 100.305 ms, 117.311 ms, and 28.404 ms. The conclusion is nearly unchanged, but the corrected numbers supersede the preliminary ones.",
+          "`public-verdict.json` passes the real 8,192-token H100 cell through the project's public `build_verdict_report` interface with the real sibling evaluation and six passed implementation gates.",
+          "- Speedup p50: **0.923x**, fails the `>= 2x` gate.",
+          "- Speedup p95: **0.928x**, fails the `>= 2x` gate."
+        ]
+      },
+      {
+        "path": "results/kv-transfer/qwen3-30b-ridge-nn-improved-20260816T190100Z/README.md",
+        "highlights": [
+          "- [`final-acceptance.md`](final-acceptance.md): automatic final verdict, or the exact blockers while finals are pending.",
+          "- [`analyze_final_acceptance.py`](analyze_final_acceptance.py): public final-verdict interface.",
+          "Require a completed final verdict from the current snapshot:",
+          "This returns exit code 2 while required final artifacts are absent. A complete verdict requires two disjoint improved-candidate n=28 finals, the comparable legacy n=28 final, matching per-sample artifacts and content hashes, the declared holdout offsets, and paired 95% intervals. It also verifies that the packaged model and both improved finals match the validation-selected checkpoint, rank, scale, mapper, and residual type. Validation metrics are provenance only and never enter the final verdict."
+        ]
+      },
+      {
+        "path": "results/kv-transfer/qwen3-4b-sibling-20260815T053200Z/RESULTS.md",
+        "highlights": [
+          "**Verdict:** strict trajectory **NO-GO in both directions**. The secondary judged-quality track is direction-dependent and confirms that perceived response quality is not the same objective as target-trajectory fidelity.",
+          "**Completed:** 2026-08-15 UTC",
+          "Latency was not run because neither direction passed the predeclared strict gate.",
+          "The primary evaluation used 100 fresh WikiText-103 validation chunks with zero hash overlap against 700 retained prior samples, 1,000 HellaSwag items, and 1,000 PIQA items. The forced replay used all 28 complete validation chunks left after the primary window. Each judged-quality arm made 200 blind comparisons.",
+          "All four candidate paths look acceptable under the old one-token, perplexity, and task-retention view.",
+          "| Arm and path | Top-1, 95% CI | KL1 | PPL ratio | Floor-normalized task retention | Exact prefix mean / median | Survive 32 tokens |",
+          "Only one of 400 primary candidate rollouts matched the oracle for all 128 tokens. The exact-architecture sibling runs sustain roughly 7 to 10 exact tokens on average, compared with the historical cross-scale result of 2.45 tokens, but this comparison is across different checkpoint pairs. One-token metrics remain poor predictors of multistep stability.",
+          "| Arm | Direct KL32, SE | Mapped k=8 KL32, SE | Rule | Result |",
+          "The directionality is the most actionable result:",
+          "## 5. Judged response quality is a separate axis",
+          "A pinned Qwen3-4B judge compared each direct and mapped rollout to the target oracle. Order alternated deterministically. The judge saw context and continuation text, not variant identity. Wilson intervals are for candidate preference excluding ties. Quality-difference intervals are paired bootstraps.",
+          "| Arm and path | Wins versus oracle | Preference, 95% CI | Mean quality delta, 95% CI | Parse failures |"
+        ]
+      }
+    ]
+  },
+  {
+    "campaign": "kv-transfer-speculative-20260830",
+    "markdown_report_count": 11,
+    "selected_report_excerpts": [
+      {
+        "path": "results/kv-transfer-speculative-20260830/high-tps-b1/RESULTS.md",
+        "highlights": [
+          "## Result",
+          "| Requirement | Acceptance check | Observed result |",
+          "| Auditable output | Recomputed summary hashes, figures, and complete real-KV suite | Input hashes matched, all figures regenerated, 558 tests passed |",
+          "## Quality evidence",
+          "![Quality\u2013throughput frontier](figures/figure_2_quality_throughput.png)",
+          "- The final timing result covers four long prompts and 12 mapped runs, not production traffic or concurrency.",
+          "- The 32B target still has a substantial quality advantage by its own NLL metric."
+        ]
+      },
+      {
+        "path": "results/kv-transfer-speculative-20260830/mapping-recovery/RESULTS.md",
+        "highlights": [
+          "## Verdict",
+          "The quality loss was localized. Independent-model mapping is not a production success, but the shared-trunk replacement is now an exact working proof. Exact same-checkpoint cache transfer works. Ordinary speculative decoding works because the native target cache remains authoritative. Replacing it with an independently mapped cache fails because value-state errors are distributed across layers and compound during autoregressive decoding. Reusing target-identical lower layers and verifying only the omitted upper layer avoids that failure.",
+          "| Experiment | Observed result | Conclusion |",
+          "| Shared trunk + exact final MLP, skip final attention | 91.82% selection; **91.39% independent confirmation over 16,384 tokens** | Clears the proposal-quality gate |",
+          "The small model proposes tokens, but the target's KV cache was generated by the target itself. Every committed decision therefore comes from an authoritative target state. The draft may be wrong without changing target quality.",
+          "Use a shared-trunk or early-exit model instead of mapping caches from independently trained models. The draft must compute target-identical lower-layer KV. The full target then reuses that exact state, computes only missing upper layers, and remains authoritative during speculative verification. This changes the problem from approximate state translation to exact state reuse. The working 35/36-layer proof should next be fused into a serving engine and extended to a materially earlier exit; its one-layer omission is too small for a robust aggregate speedup."
+        ]
+      },
+      {
+        "path": "results/kv-transfer-speculative-20260830/high-tps-b2/PROGRESS.md",
+        "highlights": [
+          "Improve the verified B1 two-H100 speed-quality frontier for Qwen3-8B \u2192 Qwen3-32B-FP8 mapped-cache speculative decoding. Promote only results that are measured with free-running outputs, compared with both native baselines, repeated on held-out prompts, and fully reproducible.",
+          "B1 accepted 753/831 proposals (90.61%), matched native 8B in 9/12 runs, and matched native 32B in 0/12. Its NLL improvement over native 8B came from one of four policy-selected prompts, so this is a preliminary model-relative quality signal rather than a general quality result.",
+          "5. **Prompt-adaptive suffix repair.** Use boundary disagreement/confidence to select the smallest repair width that passes a frozen quality gate.",
+          "- 2026-08-31 06:42: B1 phase decomposition completed. The first implementation target is optimistic cross-GPU next-block pipelining because it can hide verifier latency without changing the selected model or mapping policy.",
+          "- 2026-08-31 06:54: asymmetric K/V blend sweep completed on the difficult fourth 8K prompt. Baseline key/value alphas 0.5/0.5 remained best at 2.854 s total, 22.43 effective tokens/s, 62/88 accepted proposals, and three verifier calls. Key alpha 1.0 with value alphas 0.25, 0.5, and 0.75 produced the same continuation and nearly identical 2.87-2.88 s latency. Key alpha 0.75 increased work to 61/114 accepted across four calls and 3.53-3.58 s total. All six policies diverged from native 8B at token 8 and from native 32B. Conclusion: this local asymmetric blend region does not improve either quality or speed; retain 0.5/0.5 and redirect effort to execution overlap and decision policy.",
+          "- 2026-08-31 06:59: optimistic next-block pipelining passed 36 focused CPU tests and a real two-H100 smoke. On an easy 8K prompt, serial and pipelined runs were deterministic and accepted 128/128 proposals over two repetitions. Pipeline reuse hit twice and overlapped 244 ms of work, but concurrent execution lengthened draft work by about 65 ms and verifier work by about 33 ms per run. Median total improved only 1.1%, from 2.169 s to 2.144 s (29.51 to 29.84 tokens/s), while the initial implementation incorrectly waited for the prefetched block before recording first commit.",
+          "- 2026-08-31 07:02: moved the first-commit timestamp ahead of the speculative prefetch wait and reran the same two-H100 smoke. Output remained deterministic with 128/128 acceptance, but median total regressed to 2.190 s and TTFT remained 1.497 s versus 1.451 s serial because concurrent work slowed the first target verification. Conclusion: the real end-to-end effect is within roughly \u00b11%; reject pipelining as a promotion candidate on this eager runtime and retain it only as an opt-in research control.",
+          "- 2026-08-31 07:09: added an opt-in public `--arms` interface so policy sweeps can execute only the mapped arm while preserving the original full-arm default. Local and deployed focused validation passed 38 tests, Ruff, py_compile, and CLI checks. An initial sweep launch failed before model loading because the module needed both repository import roots; no experimental result was produced and the successful launch used `PYTHONPATH=$PWD/research:$PWD/research/router`.",
+          "- 2026-08-31 07:16: completed eight mapped-only policies on all selection prompts. Confidence thresholds 25, 50, 100, and 200 and draft-rank guards 2 versus 3 produced identical continuations, indicating that this gate is inactive for the observed decisions. Adaptive 8\u219232 preserved the B1 continuation exactly, reduced median TTFT from 1,424 to 958 ms (32.7%), and held total latency essentially flat at 2,648 versus 2,656 ms. Adaptive 16\u219232 reached 1,115 ms TTFT but regressed total latency to 2,765 ms; constant k=16 was worse at 2,898 ms. Increasing exact suffix repair from 256 to 512 tokens reduced acceptance from 74.0% to 70.7%, cut native-8B exact matches from 3/8 to 1/8, and slowed total latency to 2,959 ms. The adaptive 8\u219232 schedule is the first B2 promotion candidate; next test smaller first blocks and lower repair widths, then score frozen free-running continuations under the native target.",
+          "- 2026-08-31 07:22: eliminating exact target suffix repair produced a stronger Pareto candidate. With adaptive 8\u219232, repair=0 reached 795 ms TTFT, 2,584 ms total, and 24.77 tokens/s with 87.8% draft acceptance. Relative to the same-split B1 policy, this is 44.1% lower TTFT, 2.7% lower total latency, and 2.2% higher throughput. Its free-running continuation NLL under native 32B-FP8 was 0.8877, 5.4% lower than B1 mapped (0.9387) and 9.4% lower than native 8B (0.9800) on these eight selection prompts. This suggests that mixing an exact suffix with an approximate mapped prefix introduces a harmful state discontinuity; removing repair improves both speed and the target-relative quality proxy. The candidate is not yet confirmed because its policy was selected on these prompts and remains far from native 32B NLL 0.6390.",
+          "- 2026-08-31 07:32: repeated the frozen no-repair adaptive 8\u219232 policy three times on eight untouched prompts after one excluded warmup. All 24 runs per arm were deterministic. Mapped medians were 790 ms TTFT, 2,346 ms total, and 27.28 tokens/s with 87.11% acceptance, versus native 8B at 296 ms, 1,485 ms, and 43.10 tokens/s and native 32B-FP8 at 1,782 ms, 5,967 ms, and 10.73 tokens/s. Thus the candidate confirmed a 55.7% TTFT reduction, 60.7% total-latency reduction, and 2.54\u00d7 throughput versus native 32B, while remaining 58.0% slower end-to-end than native 8B. The quality gain did not generalize: mapped native-target NLL was 1.1192 versus native 8B 1.1099 (0.84% worse) and native 32B 0.6953. Mapped output matched native 8B in 6/24 runs and native 32B in 0/24. Per-prompt NLL effects ranged from -0.461 to +0.330, with no monotonic relationship to proposal acceptance. Conclusion: promote the speed result, reject a general quality-improvement claim, and continue mapping-policy work on the original selection split before opening a new confirmation split.",
+          "- 2026-08-31 07:39: the first real recovery-overlap run incorrectly reported zero overlap events because the public mapped arm did not propagate the opt-in flag into `run_speculative_greedy`; the cached-native arm did. This is an integration failure, not an efficacy result. Added public-arm regression coverage and patched propagation before rerunning any claim-bearing GPU comparison. A second final-confirmation prompt build also stopped safely when decoded text preserved the requested token count but normalized token identities; the builder now records exact-ID roundtrip status and rejects only length changes, which is the actual benchmark constraint."
+        ]
+      }
+    ]
+  },
+  {
+    "campaign": "kv_transfer_adaptive_k_20260810T001700Z",
+    "markdown_report_count": 3,
+    "selected_report_excerpts": [
+      {
+        "path": "results/kv_transfer_adaptive_k_20260810T001700Z/README.md",
+        "highlights": [
+          "# Isolated held-out per-target adaptive-k result",
+          "## Result"
+        ]
+      },
+      {
+        "path": "results/kv_transfer_adaptive_k_20260810T001700Z/adaptive_k_ablation.md",
+        "highlights": []
+      },
+      {
+        "path": "results/kv_transfer_adaptive_k_20260810T001700Z/adaptive_k_ablation_isolated.md",
+        "highlights": []
+      }
+    ]
+  },
+  {
+    "campaign": "kv_transfer_h100_20260809T084345Z",
+    "markdown_report_count": 2,
+    "selected_report_excerpts": [
+      {
+        "path": "results/kv_transfer_h100_20260809T084345Z/verdict.md",
+        "highlights": [
+          "# Qwen3 KV-transfer POC verdict: quality_failure",
+          "| Category | Gate | Observed | Threshold | Result |",
+          "| quality | mapped_perplexity_ratio | 1.1402463305395427 | <= 1.25 | PASS |",
+          "| quality | mapped_top1_agreement | 0.61 | >= 0.8 | FAIL |",
+          "| quality | mapped_beats_direct_kl | 6.7148789787131635 | > 0 lower-is-better improvement | PASS |",
+          "| quality | mapped_beats_direct_perplexity | 26.867264590334916 | > 0 lower-is-better improvement | PASS |",
+          "| quality | mapped_beats_direct_attention_cosine | 0.6778472633323066 | > 0 higher-is-better improvement | PASS |",
+          "| quality | mean_floor_normalized_retention | 0.8510658914728683 | >= 0.8 | PASS |"
+        ]
+      },
+      {
+        "path": "results/kv_transfer_h100_20260809T084345Z/public_cli_recheck.md",
+        "highlights": [
+          "| Fresh doctor | Final config plus a new immutable run directory | `passed=true`; H100 81,559 MiB, Ubuntu 22.04 x86-64, 26 CPUs, 221 GiB RAM, CUDA 12.8, BF16; L40S deviation warning | 0 |",
+          "| Latency after quality failure | Final retained run | `required prior stage 'evaluate' did not pass` | 2 |",
+          "| Final report | Final retained hot-storage run | `passed=false`, `outcome=quality_failure`; implementation checks pass, mapped top-1 is 0.61 against 0.80 | 1 |",
+          "3. latency cannot bypass a failed quality stage;",
+          "4. the final public verdict is a quality failure rather than a setup or harness failure;",
+          "6. five key hot/NFS artifacts match byte-for-byte by SHA-256: run manifest, evaluation, verdict, and both evaluate/report stage records."
+        ]
+      }
+    ]
+  },
+  {
+    "campaign": "kv_transfer_k4_fp64_lambda0p01_20260809T211600Z",
+    "markdown_report_count": 1,
+    "selected_report_excerpts": [
+      {
+        "path": "results/kv_transfer_k4_fp64_lambda0p01_20260809T211600Z/verdict.md",
+        "highlights": [
+          "# Qwen3 KV-transfer POC verdict: quality_failure",
+          "| Category | Gate | Observed | Threshold | Result |",
+          "| quality | mapped_perplexity_ratio | 1.1894154908310353 | <= 1.25 | PASS |",
+          "| quality | mapped_top1_agreement | 0.6 | >= 0.8 | FAIL |",
+          "| quality | mapped_beats_direct_kl | 6.7712379032672585 | > 0 lower-is-better improvement | PASS |",
+          "| quality | mapped_beats_direct_perplexity | 26.11912331145497 | > 0 lower-is-better improvement | PASS |",
+          "| quality | mapped_beats_direct_attention_cosine | 0.619808576270256 | > 0 higher-is-better improvement | PASS |",
+          "| quality | mean_floor_normalized_retention | 0.7462209302325583 | >= 0.8 | FAIL |"
+        ]
+      }
+    ]
+  },
+  {
+    "campaign": "kv_transfer_k4_fp64_lambda10_20260809T213800Z",
+    "markdown_report_count": 1,
+    "selected_report_excerpts": [
+      {
+        "path": "results/kv_transfer_k4_fp64_lambda10_20260809T213800Z/verdict.md",
+        "highlights": [
+          "# Qwen3 KV-transfer POC verdict: quality_failure",
+          "| Category | Gate | Observed | Threshold | Result |",
+          "| quality | mapped_perplexity_ratio | 1.088561774223044 | <= 1.25 | PASS |",
+          "| quality | mapped_top1_agreement | 0.61 | >= 0.8 | FAIL |",
+          "| quality | mapped_beats_direct_kl | 6.898892241693546 | > 0 lower-is-better improvement | PASS |",
+          "| quality | mapped_beats_direct_perplexity | 27.653679282628495 | > 0 lower-is-better improvement | PASS |",
+          "| quality | mapped_beats_direct_attention_cosine | 0.6612682491204137 | > 0 higher-is-better improvement | PASS |",
+          "| quality | mean_floor_normalized_retention | 0.8223837209302325 | >= 0.8 | PASS |"
+        ]
+      }
+    ]
+  },
+  {
+    "campaign": "kv_transfer_k4_h100_20260809T181600Z",
+    "markdown_report_count": 1,
+    "selected_report_excerpts": [
+      {
+        "path": "results/kv_transfer_k4_h100_20260809T181600Z/verdict.md",
+        "highlights": [
+          "# Qwen3 KV-transfer POC verdict: quality_failure",
+          "| Category | Gate | Observed | Threshold | Result |",
+          "| quality | mapped_perplexity_ratio | 377165.56938505935 | <= 1.25 | FAIL |",
+          "| quality | mapped_top1_agreement | 0.0 | >= 0.8 | FAIL |",
+          "| quality | mapped_beats_direct_kl | -6.073884294808791 | > 0 lower-is-better improvement | FAIL |",
+          "| quality | mapped_beats_direct_perplexity | -5738779.260215591 | > 0 lower-is-better improvement | FAIL |",
+          "| quality | mapped_beats_direct_attention_cosine | 0.20093718769124408 | > 0 higher-is-better improvement | PASS |",
+          "| quality | mean_floor_normalized_retention | -0.0953488372093023 | >= 0.8 | FAIL |"
+        ]
+      }
+    ]
+  },
+  {
+    "campaign": "kv_transfer_k4_lambda1_selection_20260809T185500Z",
+    "markdown_report_count": 2,
+    "selected_report_excerpts": [
+      {
+        "path": "results/kv_transfer_k4_lambda1_selection_20260809T185500Z/verdict.md",
+        "highlights": [
+          "# Qwen3 KV-transfer POC verdict: quality_failure",
+          "| Category | Gate | Observed | Threshold | Result |",
+          "| quality | mapped_perplexity_ratio | 1.1221605477029917 | <= 1.25 | PASS |",
+          "| quality | mapped_top1_agreement | 0.62 | >= 0.8 | FAIL |",
+          "| quality | mapped_beats_direct_kl | 6.854695760621595 | > 0 lower-is-better improvement | PASS |",
+          "| quality | mapped_beats_direct_perplexity | 27.14245173245138 | > 0 lower-is-better improvement | PASS |",
+          "| quality | mapped_beats_direct_attention_cosine | 0.642162353639474 | > 0 higher-is-better improvement | PASS |",
+          "| quality | mean_floor_normalized_retention | 0.7641472868217056 | >= 0.8 | FAIL |"
+        ]
+      },
+      {
+        "path": "results/kv_transfer_k4_lambda1_selection_20260809T185500Z/metric_interpretation.md",
+        "highlights": [
+          "Source: `evaluation.json` and `verdict.json`",
+          "| Mean raw task retention | 0.8931 | The mapped-cache target retained 89.31% of the normal target's benchmark accuracy, averaged across HellaSwag and PIQA. |",
+          "| Mean floor-normalized task retention | 0.7641 | After subtracting each benchmark's chance floor, the mapped-cache target retained 76.41% of the normal target's above-chance accuracy. |",
+          "These metrics answer different questions. Top-1 agreement measures token-level behavioral similarity. Task retention measures benchmark accuracy. Raw retention is not the mapped model's accuracy by itself.",
+          "This is a TrustRouter diagnostic and is not the NVIDIA paper's headline downstream-accuracy-retention metric.",
+          "## Raw task retention",
+          "raw retention = mapped accuracy / oracle accuracy",
+          "| Benchmark | Mapped accuracy | Oracle accuracy | Raw retention |",
+          "Thus `0.8931` means 89.31% of the target's raw benchmark accuracy was retained. It does not mean the mapped model achieved 89.31% accuracy.",
+          "## Floor-normalized task retention",
+          "Raw retention gives credit for accuracy obtainable by chance. Floor normalization removes that baseline:",
+          "floor-normalized retention = (mapped accuracy - chance floor)"
+        ]
+      }
+    ]
+  },
+  {
+    "campaign": "kv_transfer_k4_lambda_grid_20260809T213800Z",
+    "markdown_report_count": 0,
+    "selected_report_excerpts": []
+  },
+  {
+    "campaign": "larger-model-latency-20260903",
+    "markdown_report_count": 0,
+    "selected_report_excerpts": []
+  },
+  {
+    "campaign": "llama-8b-to-70b-kv-transfer",
+    "markdown_report_count": 0,
+    "selected_report_excerpts": []
+  },
+  {
+    "campaign": "local-rollout-judge-20260815T024900Z",
+    "markdown_report_count": 1,
+    "selected_report_excerpts": [
+      {
+        "path": "results/local-rollout-judge-20260815T024900Z/model/Qwen3-4B/README.md",
+        "highlights": [
+          "By default, Qwen3 has thinking capabilities enabled, similar to QwQ-32B. This means the model will use its reasoning abilities to enhance the quality of generated responses. For example, when explicitly setting `enable_thinking=True` or leaving it as the default value in `tokenizer.apply_chat_template`, the model will engage its thinking mode.",
+          "- For supported frameworks, you can adjust the `presence_penalty` parameter between 0 and 2 to reduce endless repetitions. However, using a higher value may occasionally result in language mixing and a slight decrease in model performance."
+        ]
+      }
+    ]
+  },
+  {
+    "campaign": "minitron-llama-blog-20260819T000500Z",
+    "markdown_report_count": 7,
+    "selected_report_excerpts": [
+      {
+        "path": "results/minitron-llama-blog-20260819T000500Z/REPRODUCE.md",
+        "highlights": []
+      },
+      {
+        "path": "results/minitron-llama-blog-20260819T000500Z/reproduction/REPRODUCE.md",
+        "highlights": []
+      },
+      {
+        "path": "results/minitron-llama-blog-20260819T000500Z/report/BLOG_RESULTS.md",
+        "highlights": [
+          "Conclusion: **inconclusive**",
+          "- RULER acceptance outcome: **invalid_experiment**. Failed checks: target_truncation_rate, source_plus_nn_truncation_rate, critical_task_context_noninferiority.",
+          "- LongBench v2 60-item pilot accuracy: Source + NN 0.166667, Target 0.25; paired delta -0.0833333 with 95% CI `[-0.21666666666666667, 0.06666666666666667]`.",
+          "- Because a validity control failed, all RULER recall numbers are descriptive and cannot establish mapper acceptance.",
+          "**Decision: INCONCLUSIVE. Do not accept the Source + NN arm from this campaign. The timing result is positive above roughly 3.1K prefix tokens, but recall validity failed and the 60-item LongBench pilot did not establish quality non-inferiority.**",
+          "- The final LongBench protocol superseded the earlier free-form 8-token proposal with constrained one-token greedy A/B/C/D decoding. Therefore malformed-answer and generation-truncation rates are structurally zero and should not be interpreted as an independent robustness result.",
+          "Acceptance verdict: invalid_experiment",
+          "| category | details | name | observed | passed | threshold |",
+          "| recall | Aggregate quality must not hide a long-context or task-specific collapse. | critical_task_context_noninferiority | `{\"cells\": [{\"candidate_f1\": 0.76, \"context_length\": 4096, \"delta\": 0.36, \"n\": 20, \"native_f1\": 0.4, \"paired_delta_bootstrap_95ci\": [0.24, 0.48], \"task\": \"niah_multikey_1\"}, {\"candidate_f1\": 0.9099999999999999, \"context_length\": 8192, \"delta\": 0.445, \"n\": 20, \"native_f1\": 0.465, \"paired_delta_bootstrap_95ci\": [0.325, 0.5399999999999999], \"task\": \"niah_multikey_1\"}, {\"candidate_f1\": 0.725, \"context_length\": 16384, \"delta\": 0.24499999999999997, \"n\": 20, \"native_f1\": 0.48, \"paired_delta_bootstrap_95ci\": [-0.010000000000000014, 0.46499999999999997], \"task\": \"niah_multikey_1\"}, {\"candidate_f1\": 0.9628571428571429, \"context_length\": 4096, \"delta\": -0.037142857142857144, \"n\": 20, \"native_f1\": 1.0, \"paired_delta_bootstrap_95ci\": [-0.10428571428571429, 0.0], \"task\": \"niah_multiquery\"}, {\"candidate_f1\": 0.9833333333333334, \"context_length\": 8192, \"delta\": -0.01666666666666667, \"n\": 20, \"native_f1\": 1.0, \"paired_delta_bootstrap_95ci\": [-0.05, 0.0], \"task\": \"niah_multiquery\"}, {\"candidate_f1\": 0.9642857142857142, \"context_length\": 16384, \"delta\": -0.02857142857142858, \"n\": 20, \"native_f1\": 0.9928571428571429, \"paired_delta_bootstrap_95ci\": [-0.05714285714285716, 0.0], \"task\": \"niah_multiquery\"}, {\"candidate_f1\": 0.9928571428571429, \"context_length\": 4096, \"delta\": 0.0, \"n\": 20, \"native_f1\": 0.9928571428571429, \"paired_delta_bootstrap_95ci\": [-0.021428571428571436, 0.021428571428571436], \"task\": \"niah_multivalue\"}, {\"candidate_f1\": 0.8923645320197044, \"context_length\": 8192, \"delta\": -0.10763546798029558, \"n\": 20, \"native_f1\": 1.0, \"paired_delta_bootstrap_95ci\": [-0.20098522167487687, -0.038095238095238106], \"task\": \"niah_multivalue\"}, {\"candidate_f1\": 0.9587301587301587, \"context_length\": 16384, \"delta\": -0.041269841269841276, \"n\": 20, \"native_f1\": 1.0, \"paired_delta_bootstrap_95ci\": [-0.06984126984126986, -0.01428571428571429], \"task\": \"niah_multivalue\"}, {\"candidate_f1\": 1.0, \"context_length\": 4096, \"delta\": 0.0, \"n\": 20, \"native_f1\": 1.0, \"paired_delta_bootstrap_95ci\": [0.0, 0.0], \"task\": \"niah_single_2\"}, {\"candidate_f1\": 1.0, \"context_length\": 8192, \"delta\": 0.0, \"n\": 20, \"native_f1\": 1.0, \"paired_delta_bootstrap_95ci\": [0.0, 0.0], \"task\": \"niah_single_2\"}, {\"candidate_f1\": 1.0, \"context_length\": 16384, \"delta\": 0.0, \"n\": 20, \"native_f1\": 1.0, \"paired_delta_bootstrap_95ci\": [0.0, 0.0], \"task\": \"niah_single_2\"}], \"failing_cells\": [{\"candidate_f1\": 0.9628571428571429, \"context_length\": 4096, \"delta\": -0.037142857142857144, \"n\": 20, \"native_f1\": 1.0, \"paired_delta_bootstrap_95ci\": [-0.10428571428571429, 0.0], \"task\": \"niah_multiquery\"}, {\"candidate_f1\": 0.8923645320197044, \"context_length\": 8192, \"delta\": -0.10763546798029558, \"n\": 20, \"native_f1\": 1.0, \"paired_delta_bootstrap_95ci\": [-0.20098522167487687, -0.038095238095238106], \"task\": \"niah_multivalue\"}]}` | False | every cell 95% lower bound >= -0.1 |",
+          "| accuracy | correct | malformed | malformed_rate | total | truncation_rate | arm |",
+          "### TTFT p50/p95/mean, saved, and speedup",
+          "- The frozen RULER acceptance result is `invalid_experiment`. Target generation truncation was 78.75% and Source + NN truncation was 55.83%, both above the preregistered 1% gate, so recall acceptance is invalid even though descriptive aggregate F1 was favorable."
+        ]
+      }
+    ]
+  },
+  {
+    "campaign": "minitron-llama-four-way-20260818T012200Z",
+    "markdown_report_count": 4,
+    "selected_report_excerpts": [
+      {
+        "path": "results/minitron-llama-four-way-20260818T012200Z/artifacts/report/REPORT.md",
+        "highlights": [
+          "## Quality",
+          "Worker result JSONs consumed: 62.",
+          "- Native quality is a reference row with KL32=0 and top1=1, not a measured final artifact."
+        ]
+      },
+      {
+        "path": "results/minitron-llama-four-way-20260818T012200Z/artifacts/report/RESULTS_SUMMARY.md",
+        "highlights": [
+          "## Executive result",
+          "The tuned learned method improved held-out cache quality over direct transfer, but it did not match native Llama prefilling. The selected method was **direct cache transfer plus a rank-8 linear residual**, not ridge. On 64 untouched WikiText-103 validation prompts, it reduced KL32 from **0.20051 to 0.18138**, a **9.54% improvement**, and increased top-1 agreement from **81.84% to 82.52%**. The paired learned-minus-direct KL32 difference was **-0.01913 \u00b1 0.00378 SE** with a 95% interval of **[-0.02654, -0.01172]** and wins on **54/64** prompts.",
+          "## Held-out quality",
+          "| Method | KL32 \u2193 | SE | Top-1 agreement \u2191 | Paired result |",
+          "| Prefix | Direct | Learned | Ridge | Native prefill | Learned speedup vs native |",
+          "Direct is the TTFT winner whenever its lower quality is acceptable. Learned transfer becomes faster than native prefill at roughly 1K tokens. At 8K, direct is **17.82\u00d7** and learned is **7.91\u00d7** faster than native online TTFT.",
+          "This excludes the retained ridge fitting campaign, failed startup-only attempts, held-out measurement, and TTFT measurement. The selected ridge artifact is **270,998,168 bytes (258.4 MiB)**. The residual checkpoint is **12,590,205 bytes (12.0 MiB)** with **1,048,576 learned parameters**.",
+          "4. **There is a real Pareto frontier.** Native dominates at short context because it is both perfect quality and faster. Direct dominates TTFT at long context but has more quality loss. Learned transfer trades roughly 15\u201321 ms for a statistically stable 9.54% KL improvement over direct.",
+          "5. **Ridge is dominated.** It is worse in held-out quality and slower online than both direct and learned transfer, so there is no observed deployment regime where ridge-only is preferred.",
+          "- Quality is oracle-forced 32-token KL and top-1 agreement, not task accuracy, free-generation quality, or perplexity.",
+          "- Native quality is the exact target-cache reference by definition, so its KL32 is 0 and top-1 agreement is 1.",
+          "- `quality.png` / `quality.svg`: four-way quality."
+        ]
+      },
+      {
+        "path": "results/minitron-llama-four-way-20260818T012200Z/artifacts/acceptance-recheck/ACCEPTANCE_RECHECK.md",
+        "highlights": [
+          "## Verdict",
+          "- **Exact four-way comparison: PASS.** Direct, learned residual, ridge-only, and native Llama prefill all have quality and synchronized TTFT outputs.",
+          "- **End-user quality: PARTIAL.** Quality is oracle-forced 32-token KL and top-1 agreement, not free-generation quality, task accuracy, or perplexity.",
+          "| Requirement | Concrete acceptance check | Observed result | Status |",
+          "| Compare direct, learned, ridge, native | Real `final_summary.json`; real `four-way-ttft.json`; public report CLI output | Four quality rows and 24 TTFT rows, covering 4 methods \u00d7 6 prefix lengths | PASS |",
+          "| Quality | Final WikiText sample manifest and per-sample output | 64 unique held-out prompts; zero hash overlap with 120 prior phase prompt hashes; KL32/top-1 measured | PARTIAL: no free generation/task metrics |",
+          "| Cost | 62 real `worker-result.json` files | 62 successful, 0 failed scientific workers; 8,338 successful tuning GPU-seconds | PARTIAL: exclusions above |",
+          "| Saved raw data and graphs | Local archive, manifest, PNG/SVG/CSV outputs | 4.6 GiB archive; report, quality, TTFT, cost, and sweep figures; machine-readable CSV/JSON | PASS |",
+          "| Reproducible public report path | Ran `generate_minitron_llama_report.py ROOT --output-dir OUT` against merged real campaign JSON | Exit 0; regenerated quality, TTFT, and cost exactly match shipped report | PASS |",
+          "3. Both final and TTFT logs were non-empty and contained no traceback, CUDA OOM, runtime error, or terminal error. The final log emitted a tokenizer warning for the unchunked corpus length, but the workflow chunked inputs and completed with finite outputs.",
+          "7. The public report interface was replayed from real campaign JSON, not mocks or synthetic fixtures. Its quality, timing, and cost outputs exactly matched the published report. Its missing-input path rejected incomplete data with exit status 2.",
+          "8. The current recheck did not rerun the frozen GPU final because doing so would mutate an immutable completed campaign. The acceptance evidence is the already completed real CUDA workflow, not a CPU substitute."
+        ]
+      }
+    ]
+  },
+  {
+    "campaign": "prefill_big_decode_small",
+    "markdown_report_count": 7,
+    "selected_report_excerpts": [
+      {
+        "path": "results/prefill_big_decode_small/README.md",
+        "highlights": [
+          "## Quality",
+          "![Held-out quality with all three arms](quality_accuracy.png)",
+          "**Conclusion:** Native 32B was best on both tasks at 79.6% HellaSwag and 81.1% PIQA, while 32B\u21928B reached only 62.1% and 76.3% and trailed native 32B by 17.5 points (95% CI 14.8\u201320.2) and 4.8 points (CI 2.4\u20137.1), respectively.",
+          "**Conclusion:** 32B\u21928B cold TTFT was 193\u20133,059 ms across 1K\u201316K prefixes, about 9\u201315% slower than native 32B at 168\u20132,807 ms because it paid the same large-model prefill plus cache transfer and mapping.",
+          "**Conclusion:** 32B\u21928B decoded at 46.8\u201348.0 tokens/s, effectively matching native 8B at 46.4\u201347.9 tokens/s and running 68\u201394% faster than native 32B at 24.1\u201328.6 tokens/s.",
+          "**Conclusion:** Counting only GPU time attributable to each request, rather than charging the mapped arm for two fully reserved H100s, 32B\u21928B consumed 1.55\u20134.67 active GPU-seconds versus native 32B's 2.37\u20135.42 GPU-seconds. This is the apples-to-apples compute comparison for a shared serving pool. It is an estimate from measured phase times: source prefill and 8B decode are counted once, while cache mapping/transfer is counted on both participating GPUs. It is not a claim that the mapped request ran on one physical GPU.",
+          "- Quality uses the exact same 1,000 HellaSwag and 1,000 PIQA examples for all three arms.",
+          "- Native-32B accuracy and per-example outputs are in [`native32-quality.json`](native32-quality.json).",
+          "- Paired 10,000-resample confidence intervals are in [`quality-comparison.json`](quality-comparison.json)."
+        ]
+      },
+      {
+        "path": "results/prefill_big_decode_small/v2_README.md",
+        "highlights": [
+          "## Quality",
+          "![Residual-v2 held-out quality](v2_quality_accuracy.png)",
+          "**Conclusion:** Residual v2 beat native 8B on PIQA by 3.2 points, 90.5% versus 87.3% with paired 95% CI +0.9 to +5.5, but gained 0.0 points on HellaSwag, 81.7% versus 81.7% with CI -2.6 to +2.5, so it failed the frozen requirement to recover at least 50% of the 8B\u219232B gap on both tasks.",
+          "![Quality-gated cold TTFT](v2_performance_ttft.png)",
+          "![Quality-gated decode throughput](v2_performance_decode_tps.png)",
+          "**Conclusion:** The frozen protocol stopped the residual-v2 systems sweep after the quality failure, so no residual TTFT or TPS is claimed; the earlier ridge-only comparator measured 193\u20133,059 ms TTFT and 46.8\u201348.0 decode tokens/s from 1K\u201316K tokens.",
+          "![Quality-gated active GPU compute](v2_cost_active_gpu_seconds.png)",
+          "**Conclusion:** Residual-v2 inference cost is intentionally unmeasured because it failed quality; the prior ridge-only comparator consumed 1.55\u20134.67 active GPU-seconds per request versus 2.37\u20135.42 for native 32B over 1K\u201316K prefixes.",
+          "The Stage A rank-16 MLP lowered source-teacher KL by 17.47% versus ridge on 8 held-out samples. After scaled training, the selected scale-1.0 candidate improved source-teacher KL by 22.64% on the 32-sample primary window and 21.16% on a second untouched window, with paired confidence intervals entirely below zero. At 1,024 tokens it repeated at 22.92% and 25.71% improvement on the two frozen windows. This mechanistic improvement did not reliably translate to end-task quality, especially HellaSwag.",
+          "- Stage C paired result SHA-256: `f0f5458a0066b1cfbf0eaff340d04a4f567b01706fe20a1f71392dd35e31ea9f`",
+          "- Quality report SHA-256: `95924c468da9ce23997e961ec4ffe24e5550a413d2c7db1ef6ef35ee99b3c167`"
+        ]
+      },
+      {
+        "path": "results/prefill_big_decode_small/v3_Z_TENSOR_DISTANCES.md",
+        "highlights": [
+          "## Result",
+          "**Conclusion:** ridge maps keys close to the native-8B cache, reducing key NRMSE from 1.259 to 0.345 and raising cosine from approximately 0 to 0.941, but values remain substantially mismatched at 1.050 NRMSE and 0.504 cosine. The selected rank-16 residual NN leaves direct cache reconstruction effectively unchanged: key NRMSE moves from 0.344696 to 0.344656 and value NRMSE from 1.049588 to 1.049448, changes of only 0.012% and 0.013%. This is consistent with the NN being trained primarily for behavioral KL rather than final cache MSE."
+        ]
+      }
+    ]
+  },
+  {
+    "campaign": "qwen3-30b-legacy-ridge-residual-scale-summary",
+    "markdown_report_count": 1,
+    "selected_report_excerpts": [
+      {
+        "path": "results/qwen3-30b-legacy-ridge-residual-scale-summary/README.md",
+        "highlights": [
+          "The fixed step-70, rank-8, `\u03b1=0.25` candidate **failed the untouched-final acceptance gate**:",
+          "The earlier apparent reversal initially mixed two effects: panel A used the raw training scale `\u03b1=1`, while the n=32 result used a post-hoc selected `\u03b1=0.25`, and the sample sets differed. The decisive follow-up held checkpoint and scale fixed and evaluated `\u03b1=0.25` on untouched n=28. It did **not** reproduce the n=32 gain. The most likely explanation is selection optimism: checkpoint, rank, and scale were chosen using the same small n=32 set on which the 4.79% gain was reported. Sampling variation also remains large, as shown by the final CI crossing zero. Shrinkage clearly controls overshoot, but the available evidence does not establish a generalizable gain over ridge.",
+          "3. That selected rank-8 model did not generalize to untouched n=28: it was 0.60% worse than ridge, its paired CI crossed zero, and the acceptance gate failed."
+        ]
+      }
+    ]
+  },
+  {
+    "campaign": "qwen3-8b-to-32b-20260819T030800Z",
+    "markdown_report_count": 2,
+    "selected_report_excerpts": [
+      {
+        "path": "results/qwen3-8b-to-32b-20260819T030800Z/report/RESULTS.md",
+        "highlights": [
+          "**Conclusion: REJECT for quality.** The experiment found large time and cost savings at long prefixes, but none of the transfer arms preserved enough target-model behavior under the frozen quality gates.",
+          "- **Target (32B prefill):** directly prefill the final 32B model. This is the quality reference.",
+          "## Quality retained",
+          "Quality uses 12 frozen WikiText test chunks and compares each transferred cache with native 32B behavior over a 32-token target-greedy forced rollout. Lower KL32 and higher top-1 agreement are better. Frozen acceptance required KL32 \u2264 0.20 and top-1 \u2265 75%.",
+          "![Held-out quality](figures/01-quality-retention.png)",
+          "The learned residual slightly improved ridge on final KL32 (3.803 \u2192 3.719), but both were worse than direct layer copy (2.574). Direct preserved 41.7% top-1 behavior; ridge preserved 27.6%; ridge + NN preserved 28.1%. This is a decisive quality failure, not a borderline result.",
+          "These are cold end-to-end TTFT measurements. Transfer paths include 8B source prefill, device transfer, mapping where applicable, cache injection, synchronization, and the first 32B token. Every completed cell uses 10 warmups and 30 repetitions.",
+          "- At 8K: target = 1,235.5 ms, ridge + NN = 472.5 ms, saving **763.0 ms (2.61\u00d7 speedup)**.",
+          "| Prefix | Method | p50 ms | p95 ms | Mean ms | Saved ms | Speedup |",
+          "- Quality is a 12-chunk teacher-forced behavior-retention test, not task accuracy.",
+          "- Ridge + NN exceeded one H100 80GB during residual application at 16K; other arms completed."
+        ]
+      },
+      {
+        "path": "results/qwen3-8b-to-32b-20260819T030800Z/reproduction/COMMANDS.md",
+        "highlights": [
+          "## Frozen held-out quality",
+          "FINAL=\"$ROOT/quality/final\"",
+          "root / 'quality/final/selected-checkpoint.pt',"
+        ]
+      }
+    ]
+  },
+  {
+    "campaign": "qwen3-latency-quality-frontier-20260831",
+    "markdown_report_count": 2,
+    "selected_report_excerpts": [
+      {
+        "path": "results/qwen3-latency-quality-frontier-20260831/README.md",
+        "highlights": [
+          "# Qwen3 latency versus quality",
+          "## Result",
+          "| Linear | `latency = -56.268 + 1.8546 \u00d7 quality` | 0.598 | 22.06 s | 42.89 s |",
+          "| Exponential | `latency = 0.7748 \u00d7 exp(0.06666 \u00d7 quality)` | **0.743** | **17.64 s** | **29.34 s** |",
+          "![Latency versus MMLU-Pro quality for five dense Qwen3 models](latency_vs_quality.png)",
+          "- **Quality:** 5-shot chain-of-thought MMLU-Pro scores reported by the Qwen Team for Qwen3-0.6B, 1.7B, 4B, 8B, and 32B base models.",
+          "- **Frontier:** The five dense points are monotonic in quality and latency. Under the official minimum-GPU setup, 235B-A22B is both more accurate and faster than 32B, but uses eight times as many GPUs, so this is not a resource-matched Pareto comparison.",
+          "- **Fits:** Ordinary least squares for latency versus quality. The exponential is fit by least squares to `log(latency)` and then evaluated in raw seconds. Leave-one-out RMSE is included because five points are too few to rely on in-sample R\u00b2 alone."
+        ]
+      },
+      {
+        "path": "results/qwen3-latency-quality-frontier-20260831/QWEN25_DENSE.md",
+        "highlights": [
+          "![Qwen2.5 dense latency versus quality through 72B](qwen25_dense_latency_vs_quality.png)",
+          "## Result",
+          "This supports an exponential-like latency-quality frontier within a dense architecture family, but not a universal exponential law. Quality gains saturate from 32B to 72B while latency keeps rising.",
+          "- **Quality:** Official 5-shot MMLU-Pro scores for Qwen2.5 base models.",
+          "- **Latency proxy:** Derived from the official Qwen2.5 Instruct speed benchmark as `2,049 / tokens_per_second`. Base and Instruct checkpoints have the same architecture but different weights, so quality and speed are family-level rather than exact-checkpoint pairs.",
+          "- **GPU count:** Models through 32B use one A100. The minimum-GPU 72B BF16 result uses two A100s. This parallelism lowers 72B wall time, so the observed post-32B bend is conservative, but it prevents calling the result a one-GPU scaling law."
+        ]
+      }
+    ]
+  },
+  {
+    "campaign": "raw",
+    "markdown_report_count": 0,
+    "selected_report_excerpts": []
+  },
+  {
+    "campaign": "recent_experiment_summary",
+    "markdown_report_count": 1,
+    "selected_report_excerpts": [
+      {
+        "path": "results/recent_experiment_summary/README.md",
+        "highlights": [
+          "layer counts, and heads. These passed, so the cache execution path is real.",
+          "The target-recompute result in panel D is a ten-seed **toy-model** experiment.",
+          "The quality target is at least 80% next-token agreement and 80% KL-gap recovery.",
+          "There is a hard tradeoff: recomputing layers 12\u201335 is the most promising quality"
+        ]
+      }
+    ]
+  },
+  {
+    "campaign": "research-status-20260928T180111Z",
+    "markdown_report_count": 0,
+    "selected_report_excerpts": []
+  },
+  {
+    "campaign": "research-status-20260928T180146Z",
+    "markdown_report_count": 0,
+    "selected_report_excerpts": []
+  },
+  {
+    "campaign": "research-status-20260928T180219Z",
+    "markdown_report_count": 0,
+    "selected_report_excerpts": []
+  },
+  {
+    "campaign": "safety-ttft-20260903",
+    "markdown_report_count": 1,
+    "selected_report_excerpts": [
+      {
+        "path": "results/safety-ttft-20260903/README.md",
+        "highlights": [
+          "## Result",
+          "The requested sub-350 ms target passed with both the existing model class and a",
+          "| Arm | Client path | Median TTFT | p95 TTFT | Median response | Valid one-word output | Labeled smoke accuracy |",
+          "from 159.45 ms to 21.66 ms, a 7.36x speedup. vLLM reported a 96.8% prefix-cache",
+          "quality benchmark. A customer acceptance set is still required before changing",
+          "approximate and creates an unnecessary safety-classification quality risk.",
+          "fixed and rerun. In-process vLLM prefix caching passed exact output comparison.",
+          "- `qwen3-8b-bf16-prefix-cache-r30.json`: winning 8B server-side result.",
+          "- `qwen3-8b-bf16-prefix-cache-wan-r30.json`: winning 8B external-client result.",
+          "- `qwen3-32b-awq-prefix-cache-r30.json`: larger-model server-side result.",
+          "- `qwen3-32b-awq-prefix-cache-wan-r30.json`: larger-model external-client result.",
+          "- `qwen3-8b-safety-fast-onetriangle-coresident-r30.json`: durable production 8B result."
+        ]
+      }
+    ]
+  },
+  {
+    "campaign": "tinyllama-qwen-figure-20260930",
+    "markdown_report_count": 0,
+    "selected_report_excerpts": []
+  },
+  {
+    "campaign": "toy_fix_validation",
+    "markdown_report_count": 1,
+    "selected_report_excerpts": [
+      {
+        "path": "results/toy_fix_validation/README.md",
+        "highlights": [
+          "| Better quality with partial recompute | L2 anchor | Continuous error improves on every seed, but one seed had a one-token top-1 regression. |",
+          "The L3 anchor is the clear correctness winner. Its economic value still needs a latency benchmark: it runs two of the three changed target blocks over the prefix, then only the layer-3 K/V projections. It should save less work than pure mapping but more than a complete target prefill. This experiment validates quality, not speed.",
+          "- **C:** Mean and full ten-seed range. This shows the result is not driven by seed 17."
+        ]
+      }
+    ]
+  },
+  {
+    "campaign": "toy_kv_transfer_figures",
+    "markdown_report_count": 1,
+    "selected_report_excerpts": [
+      {
+        "path": "results/toy_kv_transfer_figures/README.md",
+        "highlights": [
+          "## Main result"
+        ]
+      }
+    ]
+  },
+  {
+    "campaign": "toy_layer_divergence_analysis",
+    "markdown_report_count": 1,
+    "selected_report_excerpts": [
+      {
+        "path": "results/toy_layer_divergence_analysis/README.md",
+        "highlights": [
+          "That small generalization gap argues against ordinary overfitting. Layer 3's design matrix is relatively ill-conditioned (`\u03ba \u2248 5,944`), but a ridge sweep from `0` through `10` did not improve the default result. Logit error was best near zero ridge (`0.05365`) and worsened slightly with stronger regularization. Conditioning is therefore secondary here, not the root cause.",
+          "Layer 3 has the largest individual effect on logit fidelity. Replacing both imperfect layers makes the result numerically almost exact because layers 0 and 1 were already mapped almost exactly.",
+          "The actual partial-recompute implementation reached **100% top-1**, produced an exactly correct layer-2 anchor cache, and reduced logit error to **4.13%** while retaining the mapped layer-3 cache. This is the most promising lower-compute hybrid, but it must be tested across seeds and rollouts because 48/48 is a noisy discrete result.",
+          "The current result suggests anchoring layer 2 is a plausible quality/compute tradeoff. Recompute enough target prefix computation to obtain exact layer-2 K/V, then map only deeper layers. Benchmark actual latency because projection and memory-transfer costs matter.",
+          "- the focused public/integration suite passed **13/13**, including invalid layer ranges, layer counts, hidden shapes, cache lengths, graph formats, and output packaging;",
+          "- whole-source Ruff passed.",
+          "A broader repository run reached **101 passed and 15 skipped**, but had three failures outside this toy analysis: two real-transfer tests and one missing `safetensors` dependency. Therefore, the toy workflow's acceptance behavior is directly validated, while the repository-wide gate is not clean and CUDA/real-checkpoint generalization remains outside this result."
+        ]
+      }
+    ]
+  },
+  {
+    "campaign": "ultravox-70b-to-1b-audio-20260830",
+    "markdown_report_count": 0,
+    "selected_report_excerpts": []
+  },
+  {
+    "campaign": "ultravox-70b-to-8b-audio-20260830",
+    "markdown_report_count": 6,
+    "selected_report_excerpts": [
+      {
+        "path": "results/ultravox-70b-to-8b-audio-20260830/README.md",
+        "highlights": [
+          "## Result",
+          "The preregistered promotion criteria passed on pinned VoiceBench OpenBookQA audio.",
+          "| Arm | Untouched heldout correct | Accuracy |",
+          "This result establishes a quality and decode-throughput win on this benchmark.",
+          "| Arm | Heldout accuracy | Median TTFT | Median decode TPS | Audio + 128 tokens |",
+          "Transfer recovers 12.7 accuracy points over native 8B and retains 99.72% of its",
+          "remains 8.5 accuracy points behind 70B and takes 14.8% longer than native 8B.",
+          "result rather than a production serving latency claim. Raw trials and checksums",
+          "are in `raw/three-way-benchmark/`; `three_way_summary.json` is the derived result.",
+          "campaign demonstrates better quality at native 8B decode TPS, but **does not",
+          "| Public workflow output | Result | Correct |",
+          "The machine-readable result is `raw/public-acceptance/acceptance.json`."
+        ]
+      },
+      {
+        "path": "results/ultravox-70b-to-8b-audio-20260830/dashboard.md",
+        "highlights": [
+          "| Quality gain | Decode TPS retained | TTFT | Estimated request cost |",
+          "| Arm | Accuracy | TTFT | Decode TPS | Audio + 128 tokens |",
+          "![Three-way accuracy](three_way_accuracy.png)",
+          "## Quality",
+          "![Heldout quality](quality_comparison.png)"
+        ]
+      },
+      {
+        "path": "results/ultravox-70b-to-8b-audio-20260830/paired_outputs.md",
+        "highlights": []
+      }
+    ]
+  },
+  {
+    "campaign": "ultravox-8b-to-1b-audio-20260830",
+    "markdown_report_count": 1,
+    "selected_report_excerpts": [
+      {
+        "path": "results/ultravox-8b-to-1b-audio-20260830/HIGH_TPS_CAMPAIGN_20260903.md",
+        "highlights": [
+          "# High-TPS audio finding: 8B listening quality at 1B decode speed",
+          "voice models) answer spoken questions with quality far above its native",
+          "| Attempt | Selection accuracy |",
+          "## Sealed holdout result (OpenBookQA rows 384-454, opened exactly once)",
+          "| Arm | Accuracy | Decode speed |",
+          "- Throughput target met: the full-quality path decodes at **~135-144 tok/s**,",
+          "| Arm | MMSU accuracy |",
+          "OpenBookQA holdout), so MMSU is harder and/or NF4 costs quality, but the",
+          "| Arm | MMSU accuracy |",
+          "## Conclusion",
+          "spoken MMSU questions at nearly twice its native accuracy (31.2% vs 17.2%,",
+          "about 2\u00d7 the 8B's ~64 tok/s. The failed OpenBookQA-only prospective shows"
+        ]
+      }
+    ]
+  },
+  {
+    "campaign": "ultravox-audio-optimization-20260831",
+    "markdown_report_count": 7,
+    "selected_report_excerpts": [
+      {
+        "path": "results/ultravox-audio-optimization-20260831/PROGRESS.md",
+        "highlights": [
+          "**Goal:** preserve large-model audio quality while decoding near the small model's speed, then reproduce the approach for the practical official Ultravox v0.5 8B \u2192 1B pair. If time remains, repeat the smaller-pair result on pinned v0.3 checkpoints as a robustness check.",
+          "## Starting 70B \u2192 8B result",
+          "VoiceBench OpenBookQA indices 384\u2013454, 71 examples. These were untouched for the historical launch result but have since been reused, so they are now historical evidence rather than tonight's final set:",
+          "| Arm | Accuracy | Audio + 128-token latency | Decode throughput |",
+          "The current ridge map uses normalized-depth two-source-layer features, separate key/value affine maps, ridge \u03bb=10, and 320 training samples. It recovers 12.7 accuracy points over native 8B while retaining 93.46% of native-8B decode throughput. This deployable co-resident path does not meet the original 95% throughput gate, although an earlier serialized BF16 path retained 99.81%. The remaining quality gap is 8.5 points. The main latency penalty is transferred TTFT, not autoregressive decode.",
+          "The audit found that OpenBookQA rows 384\u2013454 were reused by NF4 optimization, latency work, public acceptance, and the intermediate-model comparison after the original result. They must not select or confirm new candidates. `EVALUATION_PLAN.json` was frozen at 07:05 UTC before downloading or inspecting the still-unused VoiceBench MMSU, BBH, and IFEval subsets. It defines:",
+          "| 8B \u2192 1B arm | OpenBookQA selection accuracy |",
+          "- **18:31 UTC:** Completed the governed 192-row prospective 70B \u2192 8B VoiceBench evaluation and pinned official scorer. The transfer improved MMSU to 40/64 versus native 8B's 36/64, but fell to 24/64 on BBH versus 30/64 and 10/64 on strict-prompt IFEval versus 40/64. Equal-subset macro accuracy is 38.54% for transfer, 55.21% for native 8B, and 64.58% for native 70B; transfer minus native 8B is \u221216.67 points with paired-bootstrap 95% interval [\u221225.52, \u22127.81]. The candidate therefore failed general-purpose acceptance and was not promoted. The run resumed from an exact hash-verified 64-row MMSU prefix after fail-closed 48 kHz BBH audio handling was corrected with pinned `soxr_hq` resampling, so the final artifact records `partial_resume.used=true`. Manifest SHA is `6a99727c...bc2e`, result SHA `b131eff4...464e`, and score SHA `ff5973f3...240`. Unrelated GPU work returned before the 8B \u2192 1B prospective arm and multi-length latency could run; those remain explicitly incomplete.",
+          "- **07:01 UTC:** Four independent read-only audits completed. They verified model pins and artifact hashes, identified the burned OpenBookQA final set, ranked bounded experiments, and recommended the v0.5 8B \u2192 1B pair. Twenty-five CPU-only protocol tests passed in the methodology audit.",
+          "- **07:03 UTC:** Re-ran the focused residual suite in the repository environment: 16/16 tests passed. Added an explicit `--source-cache-dir` option so NF4-aware residual training uses NF4 captures rather than silently training on BF16 source caches; the expanded suite is 17/17 and Ruff passes. Commit `63343ea`.",
+          "- **07:07 UTC:** Synchronized the exact scripts and manifests to the H100 host, verified all four development cache inventories, matched local/remote SHA256 values, and passed the remote CLI smoke test. Launched durable driver PID 268928. It is safely queued behind unrelated compute PID 268497 and will begin teacher capture only when both GPUs have no compute owners.",
+          "- **07:09 UTC:** The unrelated job released both GPUs. The first driver attempt immediately failed before GPU work because the lean experiment virtualenv has no `pip` module and environment capture called `python -m pip freeze`. No experiment was lost. Replaced this with `importlib.metadata`, preserved the failed environment artifact, and relaunched as PID 269945."
+        ]
+      },
+      {
+        "path": "results/ultravox-audio-optimization-20260831/FINAL_RESULTS.md",
+        "highlights": [
+          "**Status:** 70B \u2192 8B prospective VoiceBench acceptance complete and failed; 8B \u2192 1B prospective acceptance and multi-length latency remain blocked by external GPU occupancy",
+          "## Executive result",
+          "The strongest development path remains a co-resident **NF4 Ultravox 70B reader \u2192 BF16 Ultravox 8B generator**. The campaign replaced its mapper with a more regularized NF4-aware K=2 ridge fit and added a conservative task-aligned residual that preserved development accuracy while cutting source-teacher KL by 55.8%. However, the prospective VoiceBench result did **not** generalize: it improved MMSU but regressed badly on BBH and IFEval, so it is not promoted as a general-purpose model.",
+          "For a practical smaller pair, the campaign trained an official same-release **Ultravox v0.5 8B \u2192 v0.5 1B** residual. It raised the transferred 1B development score from 22/64 to **36/64**, versus 17/64 for native 1B and 48/64 for native 8B. This is a large recovery but not yet large-model parity, so it is a research candidate rather than a production-quality replacement.",
+          "| Arm | OpenBookQA development selection | Other result |",
+          "| Aggressive residual, anchor 0.05 / scale 0.30 | 54/64 (84.4%) | teacher KL 0.1651; rejected for quality regression |",
+          "| Arm | Accuracy | Audio + 128 tokens | Decode throughput |",
+          "The transferred path retained 93.46% of native-8B decode throughput and recovered 12.7 accuracy points over native 8B. These 71 examples have since been reused and are not treated as tonight's prospective evidence.",
+          "The locked 70B \u2192 8B candidate completed the real evaluator and pinned official VoiceBench scorer:",
+          "The transfer's macro delta versus native 8B is **\u221216.67 percentage points**, with a paired bootstrap 95% interval of **[\u221225.52, \u22127.81]**. This is concrete evidence against promotion despite the +6.25-point MMSU result. The official IFEval aggregate tells the same story: transfer 0.2217, native 8B 0.7019, native 70B 0.7412.",
+          "- Final 192-row result SHA-256: `b131eff4d62010180358cde9dc52a6f98b991731be06d936c5dcd87c7ab5464e`",
+          "Execution caveat: the first process completed MMSU, then failed closed because BBH audio was 48 kHz while Whisper requires 16 kHz. The resumed evaluator used pinned high-quality `soxr_hq` resampling and an exact hash-verified 64-row prefix (`61785b9c...ac0`). The final 192-row output hash is stable, but strict single-process one-shot purity was therefore lost and `partial_resume.used=true` is recorded."
+        ]
+      },
+      {
+        "path": "results/ultravox-audio-optimization-20260831/GPU_LEASE_HANDOFF.md",
+        "highlights": [
+          "parked scheduler cannot starve acquisition. A failed `nvidia-smi` compute",
+          "inventory, or failed compute ownership query writes the first contention marker"
+        ]
+      }
+    ]
+  }
+]

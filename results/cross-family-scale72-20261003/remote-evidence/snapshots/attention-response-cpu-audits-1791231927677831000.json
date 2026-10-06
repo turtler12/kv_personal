@@ -1,0 +1,63 @@
+{
+  "complete": true,
+  "hardware": {
+    "compute": "2509666, GPU-ea009b3e-2d3e-9919-80ab-32f9d9c9643f, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n2509666, GPU-1eb2f5ea-1cb6-f9c0-dd7e-623b52618563, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n2509666, GPU-780a85bb-fa82-8b95-d13c-f974ec48477b, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n2518292, GPU-1376d956-093f-18f2-7bed-cdb5f616ad61, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n",
+    "gpus": "0, 0, 0\n1, 0, 0\n2, 0, 0\n3, 0, 0\n4, 17965, 0\n5, 33545, 0\n6, 33563, 0\n7, 64149, 0\n"
+  },
+  "kind": "completed_cpu_audits",
+  "logs": {
+    "decode.log": "{\"validation_passed\": true, \"sha256\": \"bbe779862aa8142b6df3565ff7ff1a0983d2d69badaa406e4b31982ff99ab4d4\"}\n",
+    "runner.log": "",
+    "tokenizer-checkpoints.log": "{\"validation_passed\": true, \"sha256\": \"495f5a53dfb1d7f8ea4030243994326d3d5b516901cd5d38ecc21e7472c8908d\"}\n"
+  },
+  "receipts": {
+    "DONE.json": {
+      "exit_code": 0,
+      "finished": 1791231835.6958878,
+      "tasks": [
+        "tokenizer-checkpoints",
+        "decode"
+      ]
+    },
+    "decode-exit.json": {
+      "exit_code": 0,
+      "finished": 1791231835.6953566,
+      "pid": 2612065,
+      "started": 1791231819.8194063
+    },
+    "launch.json": {
+      "completed_evaluation_supervisor_sha256": "214c5e6140361057ed5482b9a213f898ac53ecf811fc59fc7cfa95fad0d436e3",
+      "cpu_only": true,
+      "phase": "post-development-cpu-audits",
+      "pid": 2611854,
+      "runner_sha256": "e26946012ba65c5f7277d74809d7e3d6384c598261e3492310da1fe0302c1745",
+      "source_manifest_sha256": "f036813b1487376b19a90762fb42036b0a268d87339bd50830b3afef9482a238",
+      "started": 1791231700.4970934
+    },
+    "tokenizer-checkpoints-exit.json": {
+      "exit_code": 0,
+      "finished": 1791231819.8189554,
+      "pid": 2611855,
+      "started": 1791231700.540125
+    }
+  },
+  "remote_root": "/home/ubuntu/cross-family-scale72-20261003",
+  "retrieved_files": [
+    "attention-response-evaluation-v1/audits-v1/checkpoint-hash-validation.json",
+    "attention-response-evaluation-v1/audits-v1/completed-cpu-audits-RESERVED.json",
+    "attention-response-evaluation-v1/audits-v1/completed-cpu-audits.json",
+    "attention-response-evaluation-v1/audits-v1/development-tokenizer-audit.json",
+    "attention-response-evaluation-v1/audits-v1/generated-token-decode-audit-RESERVED.json",
+    "attention-response-evaluation-v1/audits-v1/generated-token-decode-audit.json",
+    "completed-attention-response-audit-src-v1-deployment.json",
+    "completed-attention-response-audit-src-v1/deployment-manifest.json",
+    "completed-attention-response-cpu-audit-run-v1/DONE.json",
+    "completed-attention-response-cpu-audit-run-v1/RESERVED.json",
+    "completed-attention-response-cpu-audit-run-v1/decode-exit.json",
+    "completed-attention-response-cpu-audit-run-v1/decode-launch.json",
+    "completed-attention-response-cpu-audit-run-v1/launch.json",
+    "completed-attention-response-cpu-audit-run-v1/tokenizer-checkpoints-exit.json",
+    "completed-attention-response-cpu-audit-run-v1/tokenizer-checkpoints-launch.json"
+  ],
+  "time": 1791231927.1373537
+}

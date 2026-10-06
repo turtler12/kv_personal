@@ -1,0 +1,62 @@
+{
+  "files": [
+    {
+      "file": "results/cross-family-scale-20261001/remote-evidence/campaign-v2/14b-full/train-cases.json",
+      "sha256": "6126b4144a67c9a08fb6680b9c775745208198e093871ff779b651b7d243152a",
+      "rows": 256
+    },
+    {
+      "file": "results/cross-family-scale-20261001/remote-evidence/campaign-v2/14b-full/dev-cases.json",
+      "sha256": "9d4d34f43cdf7c39fb39fd177b62ee156cf74fb784780a6755266ca9a126a690",
+      "rows": 64
+    },
+    {
+      "file": "results/cross-family-scale-20261001/remote-evidence/campaign-v2/14b-full/test-cases.json",
+      "sha256": "79bd2f91facd9e8fa366c7ffb5b320ff4a45298662eb45a0eca6ff72b0a3ad62",
+      "rows": 768
+    },
+    {
+      "file": "results/cross-family-scale-20261001/remote-evidence/campaign-v2/14b-full/warmup-cases.json",
+      "sha256": "b0269387596aeee63988615168a07f7dee598d4f3fc3437b477dd26ab1fb2887",
+      "rows": 16
+    },
+    {
+      "file": "results/cross-family-scale-20261001/remote-evidence/campaign-32b-recovery-v1/32b-full-expandable-l6/train-cases.json",
+      "sha256": "5efdff9bf0d6ba10dbd79a77777e010a6beccc3609ac7831f03fbd355844a190",
+      "rows": 256
+    },
+    {
+      "file": "results/cross-family-scale-20261001/remote-evidence/campaign-32b-recovery-v1/32b-full-expandable-l6/dev-cases.json",
+      "sha256": "8be847a2c96e5f45531ff57ba69695c95e09727d163c3208019a5b41f1afbfa1",
+      "rows": 64
+    },
+    {
+      "file": "results/cross-family-scale-20261001/remote-evidence/campaign-32b-recovery-v1/32b-full-expandable-l6/test-cases.json",
+      "sha256": "49bf9f7b236a6a999f1ae634e1269348e9a26ad08ef8b2c4e2cda00a4b513730",
+      "rows": 768
+    },
+    {
+      "file": "results/cross-family-scale-20261001/remote-evidence/campaign-32b-recovery-v1/32b-full-expandable-l6/warmup-cases.json",
+      "sha256": "16c1279200eda2cebd417862a9081c61d79ef229624c27ce997eb15f37871982",
+      "rows": 16
+    },
+    {
+      "file": "results/cross-family-speed-20261002/final-cases.json",
+      "sha256": "8dfc00ea64552ad43cb3d02bdf5dc7ff7509d91bba319416ac452684b34e2dd9",
+      "rows": 448
+    },
+    {
+      "file": "results/cross-family-sparse-20261002/final-cases.json",
+      "sha256": "80ce0f6860030c9c8550485086e466bcbf264e264c16aad3237309fb86ccd7b1",
+      "rows": 256
+    },
+    {
+      "file": "results/cross-family-sparse-scale32-20261002/final-cases.json",
+      "sha256": "64738fda41937e4da531f4a1c16e27027fe3ea6fb56f4a289fd35cf0177a8136",
+      "rows": 256
+    }
+  ],
+  "identity_count": 1004,
+  "identity_algorithm": "SHA256(json.dumps(sorted eight box/color facts from actual prefix text)))",
+  "exclusions_sha256": "405afc5dfd4b4fd265725df1b7787c3d6a08bc77ad082e38af2e622255c85f5b"
+}

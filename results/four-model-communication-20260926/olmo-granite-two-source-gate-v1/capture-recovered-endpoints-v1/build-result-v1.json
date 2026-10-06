@@ -1,0 +1,23 @@
+{
+  "archive": {
+    "bytes": 435448,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/code-config-data-v1.tar.gz",
+    "sha256": "a6f878b9d735d6fc8890239dd00c30b86baf32e7b0f0f174d7109b04b9e0c10f"
+  },
+  "config": {
+    "bytes": 6934,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/code-v1/protocol-h100-v1.json",
+    "sha256": "db8b9f115dc4d79dcd2df1e79addaa803725bbbbeb8b86edccc31660de770a9e"
+  },
+  "files": 13,
+  "manifest": {
+    "bytes": 4014,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/upload-manifest-v1.json",
+    "sha256": "eee6a3b7ad2dba86d042096ac72b3aa42d0007f06029168ccc2aab8c72d4462d"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "winner_selected": false
+}

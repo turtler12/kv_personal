@@ -1,0 +1,12 @@
+{
+  "audit_sha256": "790cb6fea51e93659af0c2a06940b5ab8692ca725f982f4804a876cd516c45e7",
+  "files": {
+    "development-neighbor-margin-v1-latency.pdf": "ac9feecb443f8a016a106b0893568a668e10c3e5034bc812723fba1cf4932995",
+    "development-neighbor-margin-v1-latency.png": "2d2aa07bbccedb11e9f701695a6236bd1645c1ae129dcd6e457aa3cb339926dc",
+    "development-neighbor-margin-v1-quality.pdf": "6f67a33f245062f1ce0e876df516b846e497e3387661ce1413830ce454300f66",
+    "development-neighbor-margin-v1-quality.png": "05dc27061b810a699bb886d2923a01587f8c32b2c03334bfaa7cf47a27105962"
+  },
+  "plotter_sha256": "0ba1f684439d13ee9da61745ce15c5cbcf6b3966052cd475d966fd0edd6d666e",
+  "scientific_acceptance_passed": false,
+  "visual_review_pending": true
+}

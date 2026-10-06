@@ -1,0 +1,524 @@
+{
+  "bytes": 805717760,
+  "files": 64,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "records": [
+    {
+      "case_id": "wikitext-dev-a76b694e8ed14fe4a4660eb6",
+      "file": {
+        "bytes": 12588777,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/00.pt",
+        "sha256": "33455466a477acfe0f654173de289623ec8bdb5b0475342537c1d81ea44742ec"
+      }
+    },
+    {
+      "case_id": "wikitext-dev-3f15efe758839e3b039a6234",
+      "file": {
+        "bytes": 12588777,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/01.pt",
+        "sha256": "6fd1bcdce69318bb3d635271fb593b55b54697aa669c2ec287aeb34ffba4d9f1"
+      }
+    },
+    {
+      "case_id": "wikitext-dev-e2ce2a006e827f4c2507de3f",
+      "file": {
+        "bytes": 12588777,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/02.pt",
+        "sha256": "6b366b3da53665c7a4a598f0862c20feb8283974429a64055c90da407b8045db"
+      }
+    },
+    {
+      "case_id": "wikitext-dev-bf587ff7f60a57e224bb2798",
+      "file": {
+        "bytes": 12588777,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/03.pt",
+        "sha256": "881aad236a023d0bf8e4176afd3dbbf77e7d23c431280c63a8cf8539f1cf8f3d"
+      }
+    },
+    {
+      "case_id": "wikitext-dev-3839d1e754eafa53c9e893fc",
+      "file": {
+        "bytes": 12588841,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/04.pt",
+        "sha256": "d6db71b35f20cf0038e4f60fb50b973f2628440ecbf16a460c795fe0b984c76a"
+      }
+    },
+    {
+      "case_id": "wikitext-dev-b7ed2e8ad7326db13a706191",
+      "file": {
+        "bytes": 12588777,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/05.pt",
+        "sha256": "c121b3658020a0191ff29aee5ecc349c167f8d299089a4304790bbc02ab824e6"
+      }
+    },
+    {
+      "case_id": "wikitext-dev-acd6cfde12fbb5596e06a979",
+      "file": {
+        "bytes": 12588777,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/06.pt",
+        "sha256": "ab3fbff5e412fdadff46df968bf38dc3bc04322048f8a9bd865f91e3268b8847"
+      }
+    },
+    {
+      "case_id": "wikitext-dev-2510b5ab2c0d1769b9963486",
+      "file": {
+        "bytes": 12588777,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/07.pt",
+        "sha256": "5e3743001f132d9929aa96d0e00604b02d66d2ba8ea67cf414c6c63f389c525f"
+      }
+    },
+    {
+      "case_id": "wikitext-dev-846dacd7c9cfa6b7aa528c45",
+      "file": {
+        "bytes": 12588841,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/08.pt",
+        "sha256": "42e6811a901f869ff750d92eeff55abaf3e7848d5c98cddee5d3e0f1bc08c96f"
+      }
+    },
+    {
+      "case_id": "wikitext-dev-efd07ce1112b41f8264f679c",
+      "file": {
+        "bytes": 12588841,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/09.pt",
+        "sha256": "2543eadfeda9836a55796343fd2ee6b7cb451c3fdedf8fbcfd4b157984db062b"
+      }
+    },
+    {
+      "case_id": "wikitext-dev-e0d612b460620bb311617d94",
+      "file": {
+        "bytes": 12588841,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/10.pt",
+        "sha256": "0715d0cc6afd3c58557a92a0da819ed4d5c89c4f1e45328970aef1883cc20b5f"
+      }
+    },
+    {
+      "case_id": "wikitext-dev-d81b1615a2e521faed6c273f",
+      "file": {
+        "bytes": 12588841,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/11.pt",
+        "sha256": "bbfb7990d12fcd16edab39e8adfad7708bde8a04d5e88a74281c7735d180ab69"
+      }
+    },
+    {
+      "case_id": "wikitext-dev-61e5ec9f340800b6c295e6dd",
+      "file": {
+        "bytes": 12588841,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/12.pt",
+        "sha256": "a1cc7e4a73b9cc50c0c68989a83c10716461a405dc1827b804ef7e24edaae59d"
+      }
+    },
+    {
+      "case_id": "wikitext-dev-42c5710018654672fefa1fe9",
+      "file": {
+        "bytes": 12588841,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/13.pt",
+        "sha256": "b8d13929d9c9e114076f777d716a03cef3f38022fd631b9cd6edd76d2d0abe48"
+      }
+    },
+    {
+      "case_id": "wikitext-dev-a636d599fd337d27d98110e1",
+      "file": {
+        "bytes": 12588841,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/14.pt",
+        "sha256": "8e0485499dcac9ec8e5bcb9ec8447d821308b82a576abda72541188a4089fe39"
+      }
+    },
+    {
+      "case_id": "wikitext-dev-3bacf18e2e9ef4bffa97310f",
+      "file": {
+        "bytes": 12588841,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/15.pt",
+        "sha256": "4ea467738de04dd022f62e091ee3a59acfce12d1e04dc397ff64c9c31b90a60f"
+      }
+    },
+    {
+      "case_id": "wikitext-dev-ae9fd978e6f81af1bf93b876",
+      "file": {
+        "bytes": 12588905,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/16.pt",
+        "sha256": "5099d4c12e5940a2a9771be875661cf30ef6c93be41786a91e7ab5ed885e6512"
+      }
+    },
+    {
+      "case_id": "wikitext-dev-676d245aa4e92a6d25fcd8ab",
+      "file": {
+        "bytes": 12588905,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/17.pt",
+        "sha256": "a4c4aaa4c9b86aff9cd2e71ed573b82ce6e48854d2dcef0e674e703e07551fe4"
+      }
+    },
+    {
+      "case_id": "wikitext-dev-b8772d878fc0a52ee50a1966",
+      "file": {
+        "bytes": 12588905,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/18.pt",
+        "sha256": "553af51685e050f94d764b8309bd397914d9f5e7d1e81a10dfdf0c650d5d0594"
+      }
+    },
+    {
+      "case_id": "wikitext-dev-1e00914652ab1d3a9f7e50c8",
+      "file": {
+        "bytes": 12588841,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/19.pt",
+        "sha256": "6d4b3c6f3db81a72801f0f05ac1ba7bc65f9d13b4c2477cddb6271dce5c80aa7"
+      }
+    },
+    {
+      "case_id": "wikitext-dev-10dbc49ea2b25ee2054ba137",
+      "file": {
+        "bytes": 12588905,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/20.pt",
+        "sha256": "7bfefee3c4fec47eabb6d84d927ff318bac3d99a742633713fec169a06e89347"
+      }
+    },
+    {
+      "case_id": "wikitext-dev-aa806366e7d45d847164dfda",
+      "file": {
+        "bytes": 12588905,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/21.pt",
+        "sha256": "a3d484e4b60e9d0867b8756a25080bfe8a68e0a8450b88b8e90cb61f0e0ae151"
+      }
+    },
+    {
+      "case_id": "wikitext-dev-36822d74fc56c8fed64443ae",
+      "file": {
+        "bytes": 12588841,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/22.pt",
+        "sha256": "d252de02b7e563f163f3226f7f7aaeb437e69b06eafc94f508e7a1d1ba8fa38d"
+      }
+    },
+    {
+      "case_id": "wikitext-dev-40cff4260c4b416f5e3d648b",
+      "file": {
+        "bytes": 12588905,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/23.pt",
+        "sha256": "a64cbd6cacf6a092603c0ceaba05f417c72f0c700204cd3048212351d9047cb6"
+      }
+    },
+    {
+      "case_id": "wikitext-dev-7f4923feb7cd77f9c1d74972",
+      "file": {
+        "bytes": 12588969,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/24.pt",
+        "sha256": "6efd57e90c6740f609da6f53710bdf510af0aa673fc89692c2e7bb02de090a0b"
+      }
+    },
+    {
+      "case_id": "wikitext-dev-46d8149e03fe58052721f981",
+      "file": {
+        "bytes": 12588969,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/25.pt",
+        "sha256": "eebd05507d7ceec811062e4db0bbce1b39219b413f01cc32cd8c6603afb89293"
+      }
+    },
+    {
+      "case_id": "wikitext-dev-dd55cd0412e33e6685ad44a0",
+      "file": {
+        "bytes": 12588905,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/26.pt",
+        "sha256": "32291df35dac75a6a8e6b8deb0cbe8143601a2d0723d1f2fdcbda25a0e7b7e0d"
+      }
+    },
+    {
+      "case_id": "wikitext-dev-0d5988f919a0ee11fa0a78e1",
+      "file": {
+        "bytes": 12588905,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/27.pt",
+        "sha256": "170daf0a5c67c6038d1785993f0946c7a11b9fa8ca9a6fc41095ec2ce10967a1"
+      }
+    },
+    {
+      "case_id": "wikitext-dev-4e8901946585197d8464c6d9",
+      "file": {
+        "bytes": 12588905,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/28.pt",
+        "sha256": "dca4f85af286a8369879aa91ad5e7e22437db16284379052c9a0193cdd9244c5"
+      }
+    },
+    {
+      "case_id": "wikitext-dev-de7c3624bb54e443c8d21b5c",
+      "file": {
+        "bytes": 12588905,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/29.pt",
+        "sha256": "a1ac9257e7cb8de74e6da682027208c60accfe7d3c403f9857734c1b5cb8f26e"
+      }
+    },
+    {
+      "case_id": "wikitext-dev-6595c92e9c39f802946b16fe",
+      "file": {
+        "bytes": 12588905,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/30.pt",
+        "sha256": "125f23e4dfe9a686b98684723dfc79d28e37ebd4ba3c54d03cf4ae81dc2de951"
+      }
+    },
+    {
+      "case_id": "wikitext-dev-15131d1cf0ec740977dbffa4",
+      "file": {
+        "bytes": 12588969,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/31.pt",
+        "sha256": "884f3cfc92fc0b93a3419114e69593c7b33f5dc3adf7251ca75988898a1bcf2e"
+      }
+    },
+    {
+      "case_id": "wikitext-dev-d4f64f0148a1a58af660180e",
+      "file": {
+        "bytes": 12589673,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/32.pt",
+        "sha256": "9d8f33d8756b7fd4049e11f6e6c60d76990846c50b401e4e1c4f2990feb5860b"
+      }
+    },
+    {
+      "case_id": "wikitext-dev-d4533afe366cc8df779c2170",
+      "file": {
+        "bytes": 12589737,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/33.pt",
+        "sha256": "3d1f618989c04af56372d7c81be24d04037b8e72a01b26e133a62e82af7c4297"
+      }
+    },
+    {
+      "case_id": "wikitext-dev-c4d270d0f5b14f8f2a766b3b",
+      "file": {
+        "bytes": 12589609,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/34.pt",
+        "sha256": "e46b092158ffc3b194d82917ae0ee77193d1712f03c19ab89946f5f4d8bfcd51"
+      }
+    },
+    {
+      "case_id": "wikitext-dev-1178bdcc2ca8d571d9179c31",
+      "file": {
+        "bytes": 12589737,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/35.pt",
+        "sha256": "0e874fdf782694f0f34db01f54759301b18802cc799a305b043a3a9530784398"
+      }
+    },
+    {
+      "case_id": "wikitext-dev-027314b31fb33840387d34e6",
+      "file": {
+        "bytes": 12589737,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/36.pt",
+        "sha256": "5bbddca014cb5f2ff9a555cb8afe9e5036d7b6babf3df5442f42ec9259f353e5"
+      }
+    },
+    {
+      "case_id": "wikitext-dev-a78a2a4fe0f4641e4450c37c",
+      "file": {
+        "bytes": 12589673,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/37.pt",
+        "sha256": "bad3fad84d374512f6f92516a408e7229dd9c8fc48c3febdf2c04a999d72ef50"
+      }
+    },
+    {
+      "case_id": "wikitext-dev-90f2f45fa414c67b29deb1fb",
+      "file": {
+        "bytes": 12589737,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/38.pt",
+        "sha256": "5477066f82028e12cf57fe4f4eb1c171676021729d25e6a737d7f3699d534275"
+      }
+    },
+    {
+      "case_id": "wikitext-dev-d8a32428b1255e15c7c8ef52",
+      "file": {
+        "bytes": 12589737,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/39.pt",
+        "sha256": "6698dc01151d390433e7bbe26253a30c2c270a6c6a54114cd7ba5cacc83ce4b1"
+      }
+    },
+    {
+      "case_id": "wikitext-dev-7247ae92bf13c6248de98104",
+      "file": {
+        "bytes": 12589737,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/40.pt",
+        "sha256": "778ce17ec7875111330ee4c8743f131055b29babcda88fb6383c2e4733dafb3f"
+      }
+    },
+    {
+      "case_id": "wikitext-dev-6c06f31708f54491a78db9b9",
+      "file": {
+        "bytes": 12589801,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/41.pt",
+        "sha256": "4bf3dba5810741f0ced329289438ee56006a0a5428756ca04ebc367c7cbbf506"
+      }
+    },
+    {
+      "case_id": "wikitext-dev-85966557fdbfc339a5dbca06",
+      "file": {
+        "bytes": 12589801,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/42.pt",
+        "sha256": "c5044e844e316c3b23eb6d3b733285e7bbcf47dd0e5222379cb1cf53eb05dbbb"
+      }
+    },
+    {
+      "case_id": "wikitext-dev-6a8aecc69f65360052b21ba2",
+      "file": {
+        "bytes": 12589801,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/43.pt",
+        "sha256": "31fe4e747fe76465d5ea74da754022fd4dad1e9801388da316e960cdd0120e46"
+      }
+    },
+    {
+      "case_id": "wikitext-dev-60bdc2b169bdbde489fdc3a2",
+      "file": {
+        "bytes": 12589737,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/44.pt",
+        "sha256": "8af74ef9e22f4dcb6c098ebb3970e1376e37801d21fb972b3410856b0afd2830"
+      }
+    },
+    {
+      "case_id": "wikitext-dev-052dd8b12ddc91e1148bd19f",
+      "file": {
+        "bytes": 12589737,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/45.pt",
+        "sha256": "dca9aec1f3d0f304e53571ad771909052fb3ae6a0c61036b1ab9aa378c5574ca"
+      }
+    },
+    {
+      "case_id": "wikitext-dev-5fa50bd01f6d41eff085f9a7",
+      "file": {
+        "bytes": 12589801,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/46.pt",
+        "sha256": "77b63296becda041b960e290e6a6a1ab712828d365e77780fbb3cb614dbcb6c5"
+      }
+    },
+    {
+      "case_id": "wikitext-dev-50a1d6737f08da40a557142a",
+      "file": {
+        "bytes": 12589801,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/47.pt",
+        "sha256": "d7f3357cc8318c011c306fa1f68019aefac18ab0755eccac10db3ee24723cfbe"
+      }
+    },
+    {
+      "case_id": "wikitext-dev-4721e197269a0db25b27a99a",
+      "file": {
+        "bytes": 12589865,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/48.pt",
+        "sha256": "6ce6935c025eba879571a948619d485d4cdbe78adf8cf954b25c1bc1c2a04f5f"
+      }
+    },
+    {
+      "case_id": "wikitext-dev-ae348aba8ab409a7e6224c33",
+      "file": {
+        "bytes": 12589801,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/49.pt",
+        "sha256": "12f7e8e33c096bb352b21d345343c6903ba19a60b39cf28de175163e951013be"
+      }
+    },
+    {
+      "case_id": "wikitext-dev-d596e46ba3ad0d084d365403",
+      "file": {
+        "bytes": 12589865,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/50.pt",
+        "sha256": "4ffa8770a04b0d19afbee7b5045e17315d18c905d00b9f0094c158e61afae750"
+      }
+    },
+    {
+      "case_id": "wikitext-dev-6bbae58b0f90beffed30fbe9",
+      "file": {
+        "bytes": 12589865,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/51.pt",
+        "sha256": "2bf0926f1ae32b888720765b8b462359e4be50f3673d59890af37fda14e90a1a"
+      }
+    },
+    {
+      "case_id": "wikitext-dev-9fe67d3256ab867142f39d13",
+      "file": {
+        "bytes": 12589929,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/52.pt",
+        "sha256": "2cf69501c1899f42299bfbe9e31db8d3795bf3a07c5ff913d03ce45b557382d1"
+      }
+    },
+    {
+      "case_id": "wikitext-dev-6372e34cc1cbc9bfaac76dd6",
+      "file": {
+        "bytes": 12589865,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/53.pt",
+        "sha256": "d716dba319700c218a0e905cc1b35015f5b63201bb663a3f545eb6e069be67f2"
+      }
+    },
+    {
+      "case_id": "wikitext-dev-862aca6737dec66ee6014f40",
+      "file": {
+        "bytes": 12589865,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/54.pt",
+        "sha256": "710618c52972ff3d050a33f3e52b8976ad32dddb52febb26e8293bf5ac1ed963"
+      }
+    },
+    {
+      "case_id": "wikitext-dev-d110d3248b02fbba0b3c8727",
+      "file": {
+        "bytes": 12589929,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/55.pt",
+        "sha256": "0ed937889c3191eed8fd6a607c31ffc77e60dcb9052e0e43d89b5741e0655b6f"
+      }
+    },
+    {
+      "case_id": "wikitext-dev-7b215ab90352081c82221c10",
+      "file": {
+        "bytes": 12589865,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/56.pt",
+        "sha256": "02d53e3a1039c65a6137b3f93a6624e4b07fd9ac07f3b9d72935467b5a60161f"
+      }
+    },
+    {
+      "case_id": "wikitext-dev-486bfa48268cad341f69c80a",
+      "file": {
+        "bytes": 12589929,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/57.pt",
+        "sha256": "1d0b52e8eaa733b685436996eb3c5e777a63002b9619e0e951ec42d406a29ba0"
+      }
+    },
+    {
+      "case_id": "wikitext-dev-a32ad645320a6274ea365970",
+      "file": {
+        "bytes": 12589865,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/58.pt",
+        "sha256": "392aba8e7d4930bb259b1e76af2dca9db1d6cfc96a538c6666e267c2b1331d57"
+      }
+    },
+    {
+      "case_id": "wikitext-dev-7f06d4fba93d8d9ebe4757a4",
+      "file": {
+        "bytes": 12589993,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/59.pt",
+        "sha256": "245d289f3a0ab52f3f4b1f41c35267636b1282ab78dbe11f4d0d511bd7b39c2d"
+      }
+    },
+    {
+      "case_id": "wikitext-dev-59fd3f78f261a28d03d129cd",
+      "file": {
+        "bytes": 12589929,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/60.pt",
+        "sha256": "9329df0f3ef130cd7c13f37d24801ee08364f47efbc91cdd35e81d7440d74490"
+      }
+    },
+    {
+      "case_id": "wikitext-dev-ab3196b1892dcb59b68712bb",
+      "file": {
+        "bytes": 12589929,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/61.pt",
+        "sha256": "56a85e7ff3bdfde1dc89de9ea2aa7d8a77b5bfe7e07f1032ed9c23e2af3ab379"
+      }
+    },
+    {
+      "case_id": "wikitext-dev-949907069a9b8850586edcd5",
+      "file": {
+        "bytes": 12589929,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/62.pt",
+        "sha256": "b2d42a578fecf32cefb247b7f4131445ad89f606c30c0ce251c3ebe052e9de76"
+      }
+    },
+    {
+      "case_id": "wikitext-dev-3c6d489b4467926a27e36b48",
+      "file": {
+        "bytes": 12589929,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/attempt-v1/run-v1/native/63.pt",
+        "sha256": "7154ec27148ec126917f2257a0387232a2fdcdf162cf4b36689626e0e0388f85"
+      }
+    }
+  ],
+  "route_qualified": false,
+  "schema": "qwen-granite-direct-map-quality-evaluation-tensor-inventory/v1",
+  "winner_selected": false
+}

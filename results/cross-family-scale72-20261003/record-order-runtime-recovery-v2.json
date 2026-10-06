@@ -1,0 +1,15 @@
+{
+  "artifact_sha256": {
+    "record-order-evaluation-v1-deployment.json": "98b46c0a793c4cdbba52dcc9e3bbb3907adb48f45b5b99ffcb39b39387c0b7a3",
+    "record-order-evaluation-v1-preflight-FAILED.json": "99474c6139a03efed53d1914ff7de65cf5110c28753206737f616c2dc763cf08",
+    "record-order-evaluation-v1-preflight-reserved.json": "53e8465f2c54cde0387d5a6afa2ab59e95a110d2be678cc52ed2a73b842cd8bf"
+  },
+  "failure_error": "ModuleNotFoundError(\"No module named 'record_order_objective_v1'\")",
+  "failure_stage": "cpu_preflight",
+  "predecessor_campaign": "record-order-evaluation-v1",
+  "predecessor_gpu_evaluation_started": false,
+  "predecessor_source_manifest_sha256": "5b70c9697b8556ff4fcf876e84a8b6d20cb96f84debd2e6d05b8557ff02d9fbc",
+  "schema_version": "scale72-record-order-runtime-recovery/v1",
+  "training_reused_without_modification": true,
+  "validation_passed": true
+}

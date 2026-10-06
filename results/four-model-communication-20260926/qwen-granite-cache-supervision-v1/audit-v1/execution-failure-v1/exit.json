@@ -1,0 +1,8 @@
+{
+  "pid": 45621,
+  "started_unix": 1791228356.347681,
+  "finished_unix": 1791228505.8109891,
+  "returncode": 1,
+  "child_reaped": true,
+  "gpu_used": false
+}

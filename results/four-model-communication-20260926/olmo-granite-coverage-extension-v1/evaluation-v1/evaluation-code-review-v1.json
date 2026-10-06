@@ -1,0 +1,51 @@
+{
+  "approved": true,
+  "builder": {
+    "bytes": 15015,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-coverage-extension-v1/build_evaluation_bundle.py",
+    "sha256": "78764ac0f0dca6479b1b57f0694b52590b4163624f76234d12fe3e8fa423967c"
+  },
+  "collector": {
+    "bytes": 38081,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-coverage-extension-v1/collect_evaluation.py",
+    "sha256": "4affcd0c9bc959923b55b479f205a2c0de81be727482a23c85523361e2f9e451"
+  },
+  "comparator": {
+    "bytes": 3151,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-coverage-extension-v1/compare_extension.py",
+    "sha256": "8cbfcc0dd06ffccc9584bd123c877efcf807a95e911b46240cb8b3f6340f9e19"
+  },
+  "driver": {
+    "bytes": 56819,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-coverage-extension-v1/eval_phase.py",
+    "sha256": "e840264af8d3245830588e78b1c5bf9a99615a2b8981c778562586b309dcef8c"
+  },
+  "launch_approved": false,
+  "launcher": {
+    "bytes": 12932,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-coverage-extension-v1/launch_evaluation.py",
+    "sha256": "d94aa4e5b587f017db7c5233a2bc392613c5f7d963567cbc063f2d72fd590a19"
+  },
+  "operator": {
+    "bytes": 6512,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-coverage-extension-v1/operate_evaluation.py",
+    "sha256": "13507dd963430e74f12be6e2fb1a9b65c6bf66a7421f8b5c88cd001960eeb3bc"
+  },
+  "postprocessor": {
+    "bytes": 7501,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-coverage-extension-v1/evaluate_extension.py",
+    "sha256": "96f0b81d55fe7b320f3f659321557f9e5835e643e331c438b8894706ea7d33c5"
+  },
+  "promotion_allowed": false,
+  "pyright_errors": 0,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reviewer": "rank4_comparator",
+  "route_qualified": false,
+  "ruff": "passed",
+  "schema": "olmo-granite-coverage-extension-evaluation-code-review/v1",
+  "tests_passed": 32,
+  "unix": 1791012919.37123,
+  "verdict": "APPROVE_FROZEN_EVALUATION_CODE",
+  "winner_selected": false
+}

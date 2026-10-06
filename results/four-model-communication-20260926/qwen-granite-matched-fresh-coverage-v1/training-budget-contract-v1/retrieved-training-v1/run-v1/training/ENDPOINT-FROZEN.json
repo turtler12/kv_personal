@@ -1,0 +1,46 @@
+{
+  "added_updates": 960,
+  "cumulative_updates": 2496,
+  "endpoint": {
+    "bytes": 5345,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-matched-fresh-coverage-v1/training-budget-contract-v1/attempt-v1/run-v1/training/adapter-endpoint-02496.json",
+    "sha256": "0ffda2680101e8287bb5101194a1d0b470191a7c933def13e52766c6c8db6010"
+  },
+  "endpoint_change_proof": {
+    "bytes": 480,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-matched-fresh-coverage-v1/training-budget-contract-v1/attempt-v1/run-v1/training/endpoint-change-proof.json",
+    "sha256": "5550262b8dfed9c68dd9ee7c9ecd1eba0619faa8915f3e6e694b96cff8075e5b"
+  },
+  "evaluation_observed": false,
+  "final_optimizer_state": {
+    "bytes": 1551,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-matched-fresh-coverage-v1/training-budget-contract-v1/attempt-v1/run-v1/training/optimizer-state-final.json",
+    "sha256": "f38259a8d8d8d8c2c5bf819160fb1c5cc8a914b9d15c8845c616abadd1245171"
+  },
+  "fresh_optimizer": true,
+  "optimizer_state_resumed": false,
+  "optimizer_steps": 960,
+  "prior_updates": 1536,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-matched-fresh-coverage-training-endpoint-frozen/v1",
+  "seeded_control_identity": {
+    "bytes": 5645,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-matched-fresh-coverage-v1/training-budget-contract-v1/attempt-v1/run-v1/training/seeded-control-identity.json",
+    "sha256": "9826a2eb678627ed5fd3c808c734bb79f66862254cdb6b5b77b88d3d9056135e"
+  },
+  "starting_checkpoint_identity": {
+    "bytes": 1320,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-matched-fresh-coverage-v1/training-budget-contract-v1/attempt-v1/run-v1/training/starting-checkpoint-identity.json",
+    "sha256": "0848161be74207e52a845fcdf79e78fab311ce282ae080c4de7e292c8b5c4d59"
+  },
+  "training_summary": {
+    "bytes": 1160,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-matched-fresh-coverage-v1/training-budget-contract-v1/attempt-v1/run-v1/training/summary.json",
+    "sha256": "9d7618ea2bfae5ff15336b1e724bd133fbaf021e698912218f772c6556be5612"
+  },
+  "updates": 960,
+  "winner_selected": false
+}

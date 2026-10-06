@@ -1,0 +1,40 @@
+{
+  "artifact_bytes": {
+    "audit-hardest-record-color-v1-supervisor.json": 7145,
+    "hardest-record-color-v1-prepare-exit.json": 263,
+    "hardest-record-color-v1-smoke-exit.json": 1570,
+    "hardest-record-color-v1-supervisor.json": 13760,
+    "hardest-record-color-v1-train-exit.json": 1571,
+    "hardest-record-color-v1/train/DONE.json": 1810,
+    "hardest-record-color-v1/train/coverage.json": 27159,
+    "hardest-record-color-v1/train/events.jsonl": 222912,
+    "hardest-record-color-v1/train/models.json": 12164,
+    "hardest-record-color-v1/train/state-proof.json": 5225,
+    "hardest-record-color-v1/train/training-policy.json": 687,
+    "prepare-hardest-record-color-v1-supervisor.json": 7850
+  },
+  "artifact_sha256": {
+    "audit-hardest-record-color-v1-supervisor.json": "e1703499f5cae1bdc97cc46ff78e3d12bb48720ab7953721f0192ca83293edbe",
+    "hardest-record-color-v1-prepare-exit.json": "7601b929eadbb0b9634737fbc4094cee5f09e3e80cc3446667e00e1eafc9dfc9",
+    "hardest-record-color-v1-smoke-exit.json": "3d4db0743d0003f2c43a9f70ab688d9855a8955c0b48fa29b38d5dff78364762",
+    "hardest-record-color-v1-supervisor.json": "2b1339eba712007f407acf027cc81d33f5d1062666f82b4ee1f21415cff68c69",
+    "hardest-record-color-v1-train-exit.json": "b0de93b3a13b2a877e752ed97c18c31eca9e1fa30852732bdd0f71675b9278de",
+    "hardest-record-color-v1/train/DONE.json": "aa1aac1c521f9eb0143d35d2b21115c95ce3c202b9dcd8faaa729408297b0c3c",
+    "hardest-record-color-v1/train/coverage.json": "37e05a52bc34bec4fd99989aabbdcfaf4c05f7af1f2978e343d88d4cfa65d45f",
+    "hardest-record-color-v1/train/events.jsonl": "38908cca37431ed6b79b2f762ceceff11a95a537986b5f28d1a57947e6b13470",
+    "hardest-record-color-v1/train/models.json": "63319f0f4b356afc064641e95722c515614a60796c54de9ea774eace43adf995",
+    "hardest-record-color-v1/train/state-proof.json": "efd434470e595e742eb04f1b0167161fb02401bcc17796f7ef5f5d6751b0a5e9",
+    "hardest-record-color-v1/train/training-policy.json": "d055a13f6a199f90c4d530c644464b33c092e642e7e8c01fe2fde1603630bfac",
+    "prepare-hardest-record-color-v1-supervisor.json": "943cbc9a97b6b892aaf18242fbfb0cdcf5d26e22940e7f1a3adf232552b21fe4"
+  },
+  "checkpoint_or_tensor_payloads_transferred": false,
+  "collector_sha256": "46798e85e48df8ecba46dbecdd788950df6cc924eeacd79ed4dc58ffd72e34c1",
+  "final_artifacts_transferred": false,
+  "frozen_dataset_contents_transferred": false,
+  "host": "ubuntu@209.20.157.40",
+  "kind": "training",
+  "private_training_arrays_transferred": false,
+  "remote_root": "/home/ubuntu/cross-family-scale72-20261003",
+  "schema_version": "scale72-hardest-record-color-transfer-receipt/v1",
+  "transfer_utility_sha256": "46798e85e48df8ecba46dbecdd788950df6cc924eeacd79ed4dc58ffd72e34c1"
+}

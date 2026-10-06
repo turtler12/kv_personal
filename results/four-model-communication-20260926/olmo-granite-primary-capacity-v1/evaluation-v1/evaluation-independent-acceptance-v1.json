@@ -1,0 +1,68 @@
+{
+  "approved": true,
+  "branch_contribution_summary": {
+    "all_finite": true,
+    "all_nonzero": true,
+    "cases": 64,
+    "maximum_norm": 724.1095581054688,
+    "minimum_norm": 407.2048034667969,
+    "units": "scaled_target_cache_l2"
+  },
+  "checkpoint_files_statted": 3,
+  "collector": {
+    "bytes": 73570,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/evaluation-v1/collect_evaluation.py",
+    "sha256": "b2fa2c109b537e3ae433f944b20c9f81ab40b0092935c805734d471bc6ebc8bf"
+  },
+  "collector_response": {
+    "bytes": 3642248,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/evaluation-v1/evaluation-collector-response-v1.json",
+    "sha256": "053c6b70803d9bed48497d5e5ea312e9ef7b26afdd86525defbac76dec150096"
+  },
+  "config": {
+    "bytes": 11451,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/evaluation-v1/protocol-h100-v1.json",
+    "sha256": "7d9c15d0cc2adc34001e73eee1c0b124564c6dc852769e30578e217e23dd779d"
+  },
+  "config_sha256": "7d9c15d0cc2adc34001e73eee1c0b124564c6dc852769e30578e217e23dd779d",
+  "elapsed_seconds": 454.2705473,
+  "evaluation_rows": 128,
+  "five_arm_token_and_control_proofs_valid": true,
+  "full_decoder_semantic_replay": "PASS",
+  "historical_checkpoint_files_rehashed": 0,
+  "historical_source_files_rehashed": 0,
+  "historical_tensor_files_rehashed": 0,
+  "independent_reviewer": "/root/local_probe_review",
+  "metadata_files": 28,
+  "metadata_tree_byte_equality": "PASS",
+  "native_references_frozen_before_candidates": true,
+  "new_native_reference_bytes_rehashed": 805716608,
+  "new_native_reference_files_rehashed": 64,
+  "physical_closure": {
+    "bytes": 62368,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/evaluation-v1/evaluation-physical-closure-v1.json",
+    "sha256": "188b7a1fec129cd2713ac7a29d5efc80c3bdb02751a8edd1744e302762c3b74e"
+  },
+  "promotion_allowed": false,
+  "protected_pid_present": 68068,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "recorded_by": "/root",
+  "recorded_utc": "2026-10-05T19:17:21.166630+00:00",
+  "resource_rows": 199,
+  "result": {
+    "bytes": 13010,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/evaluation-v1/retrieved-evaluation-v1/run-v1/result.json",
+    "sha256": "bf00c39056c35d565e70f31cdb5befbec121b6b00c2c23a0d7cbba6c89217367"
+  },
+  "route_qualified": false,
+  "schema": "olmo-granite-primary-capacity-evaluation-independent-acceptance/v1",
+  "source_files_statted": 64,
+  "strict_zero_cleanup": true,
+  "task_pids_absent": [
+    582176,
+    582177
+  ],
+  "verdict": "ACCEPT_VALID_PRIMARY_CAPACITY_EVALUATION_PHASE",
+  "winner_selected": false
+}

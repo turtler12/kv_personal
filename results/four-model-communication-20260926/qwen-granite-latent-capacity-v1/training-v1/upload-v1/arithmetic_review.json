@@ -1,0 +1,26 @@
+{
+  "added_trainable_parameters": 15728640,
+  "amendment": {
+    "bytes": 5223,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/adapter-v1/ARITHMETIC-AMENDMENT.md",
+    "sha256": "d63c9b8f05073d19f0e74002ecff2b215f86f9eeff3c12e63f6335946e912150"
+  },
+  "approved": true,
+  "architecture_changed": false,
+  "baseline_trainable_parameters": 69079040,
+  "endpoint_serialization_proof_deferred_until_endpoint_writing_payload": true,
+  "gpu_used": false,
+  "metadata_only_feasibility_permitted": true,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "quality_gates_changed": false,
+  "reviewed_by": "local_probe_review; root verified final binding",
+  "route_qualified": false,
+  "schema": "qwen-granite-latent-capacity-arithmetic-amendment-independent-review/v1",
+  "tensor_values_read": false,
+  "treatment_raw_state_bytes": 341197120,
+  "treatment_trainable_parameters": 84807680,
+  "verdict": "APPROVE_ARITHMETIC_CORRECTION_WITH_UNCHANGED_INTERVENTION",
+  "winner_selected": false
+}

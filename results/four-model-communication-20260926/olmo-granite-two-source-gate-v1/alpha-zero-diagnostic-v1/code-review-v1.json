@@ -1,0 +1,78 @@
+{
+  "approved": true,
+  "files": {
+    "build_bundle.py": {
+      "bytes": 9528,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/alpha-zero-diagnostic-v1/build_bundle.py",
+      "sha256": "5be3671e248f34890f2951e77af6d9af298d6aea101d8ba24d70d803db5b5cde"
+    },
+    "collect_diagnostic.py": {
+      "bytes": 37146,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/alpha-zero-diagnostic-v1/collect_diagnostic.py",
+      "sha256": "b7121e104c743bca280f97b42d343b5f008ea9dbe28c8203b5840ed08e005c7b"
+    },
+    "diagnostic_phase.py": {
+      "bytes": 41926,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/alpha-zero-diagnostic-v1/diagnostic_phase.py",
+      "sha256": "396b396d5009afb7786153f83b4f6c75c2b22ab9b9c20c9c504bddb9646374c3"
+    },
+    "launch_diagnostic.py": {
+      "bytes": 14457,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/alpha-zero-diagnostic-v1/launch_diagnostic.py",
+      "sha256": "974993a8afb97e0ce0f5966d6a8fed5a9e7887adecfaa3fafa22fe64d483e512"
+    },
+    "operate.py": {
+      "bytes": 7809,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/alpha-zero-diagnostic-v1/operate.py",
+      "sha256": "8d04ff2f370d8f528e08e357028772ef128513050feff5bf7c383980d72871e4"
+    },
+    "test_build_bundle.py": {
+      "bytes": 3567,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/alpha-zero-diagnostic-v1/test_build_bundle.py",
+      "sha256": "4466a90d6e55d250a636e9ef5af0cc536a9c1d0e12b6ca413341160d7cdda8a2"
+    },
+    "test_collect_diagnostic.py": {
+      "bytes": 23177,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/alpha-zero-diagnostic-v1/test_collect_diagnostic.py",
+      "sha256": "7b32a75c7539349adf9a3b7cc4fa26a26f9d09cac34607fb1ca88366aee69d78"
+    },
+    "test_diagnostic_phase.py": {
+      "bytes": 25621,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/alpha-zero-diagnostic-v1/test_diagnostic_phase.py",
+      "sha256": "abca036d10e20ce8521896adeda74b0a0815cb0fcb8d0d1360223dcb25ac3e1e"
+    },
+    "test_launch_diagnostic.py": {
+      "bytes": 3784,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/alpha-zero-diagnostic-v1/test_launch_diagnostic.py",
+      "sha256": "1196bd72faaa80ef302846c06db6c946f8e74f9f169a6659e1a0cdabaf36abd2"
+    },
+    "test_operate.py": {
+      "bytes": 3287,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/alpha-zero-diagnostic-v1/test_operate.py",
+      "sha256": "b4136281b6e82c0e513429e4eb1c67bc28cd21a845a6409afb1a1b73d72356a4"
+    }
+  },
+  "identity_failure_evidence": {
+    "bytes": 45267,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/feasibility-receipt-contract-v1/identity-failure-evidence-v1.json",
+    "sha256": "4221f689edd71d3c7504433ac36c5b78cc548bab4ce9e95f43b4de289083c0d3"
+  },
+  "plan": {
+    "bytes": 6998,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/alpha-zero-diagnostic-v1/PLAN.md",
+    "sha256": "5d401fceb0ff0655a8653dae9751d88edd83f34d60c9a7a988d2129cc73a234f"
+  },
+  "plan_approval": {
+    "bytes": 1033,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/alpha-zero-diagnostic-v1/plan-review-v1.json",
+    "sha256": "bd6d09b1fe335453cb0e0e3b9368f0d386e8d14f2215c74b0fb61d11d4353403"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reviewed_by": "local_probe_review",
+  "route_qualified": false,
+  "schema": "olmo-granite-two-source-gate-alpha-zero-diagnostic-code-review/v1",
+  "verdict": "APPROVE_FIXED_ALPHA_ZERO_DIAGNOSTIC_CODE",
+  "winner_selected": false
+}

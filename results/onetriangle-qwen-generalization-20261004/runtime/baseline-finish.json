@@ -1,0 +1,100 @@
+{
+  "schema": "onetriangle.qasper-baseline-finish.v1",
+  "completed": 1791161782.444427,
+  "exit_code": 0,
+  "status": "complete",
+  "evaluable": true,
+  "artifact": "results/onetriangle-qwen-generalization-20261004/qasper-v4-baseline.json",
+  "artifact_bytes": 726928,
+  "artifact_sha256": "c55c69e1491ff8ca8dc956979f0d38201c879090616bb914f379151551a9d320",
+  "run_artifacts": {
+    "launch_sha256": "201b9c024294aadd426d59b7e94f40d32bc877487c10df1f027637f676427660",
+    "stdout_sha256": "9e5e125dc9b6ca77b67c8ba2ff7532a6c251cb95bb04e0da637b622e60b8f457",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_bytes": 0,
+    "pre_health_sha256": "adef9c0ea1af7da92256ea72f5c5a91aec07a448e712317f0d4c980b51d07ba5",
+    "post_health_sha256": "fc9cd8d9bb55f7f7e00b879e51f887c647b0680ebe885dd1da8bd2ff7d6b0506",
+    "pre_remote_sha256": "dfb1855be398e2c5bef03fdad799b4f310a23c9dd250020ee3c725ed7858d5a9",
+    "post_remote_sha256": "92c0b31ffcc5c78128bb882ccc31fece152c9aa1606e18b952b58c70191cc03d"
+  },
+  "independent_checks": {
+    "rows": 96,
+    "preparations": 16,
+    "unique_case_arms": 96,
+    "arm_counts": {
+      "source_native": 32,
+      "mapped": 32,
+      "target_native": 32
+    },
+    "suffix_telemetry_matches_frozen_cases": 96,
+    "mapped_preparations_with_zero_target_prefill": 16,
+    "post_sessions": 0,
+    "post_cache_bytes": 0
+  },
+  "scores": {
+    "source_native": {
+      "answer_f1": 0.42009940483871905,
+      "normalized_exact": 0.1875,
+      "eos_rate": 1.0,
+      "truncated": 0,
+      "median_full_first_token_ms": 176.7180289607495,
+      "median_full_answer_ms": 495.84587616845965
+    },
+    "mapped": {
+      "answer_f1": 0.2357240768838167,
+      "normalized_exact": 0.1875,
+      "eos_rate": 1.0,
+      "truncated": 0,
+      "median_full_first_token_ms": 262.32108194381,
+      "median_full_answer_ms": 560.8701976016164
+    },
+    "target_native": {
+      "answer_f1": 0.42568737272459256,
+      "normalized_exact": 0.15625,
+      "eos_rate": 1.0,
+      "truncated": 0,
+      "median_full_first_token_ms": 577.1356241311878,
+      "median_full_answer_ms": 1958.7104029487818
+    }
+  },
+  "headroom": {
+    "mapped_answer_f1_gap_to_target_native": 0.18996329584077581,
+    "mapped_answer_f1_gap_to_source_native": 0.1843753279549024,
+    "mapped_answer_f1_fraction_of_target_native": 0.5537492817207039,
+    "mapped_first_token_ms_saved_vs_target_native": 314.8145421873778,
+    "mapped_first_token_speedup_vs_target_native": 2.2001114811458886
+  },
+  "post_health": {
+    "status": "ready",
+    "ready": true,
+    "error": null,
+    "loaded_models": [
+      "qwen3-32b",
+      "qwen3-8b"
+    ],
+    "sessions": 0,
+    "cache_bytes": 0,
+    "loaded_mappers": [
+      "qwen3-8b->qwen3-32b"
+    ],
+    "telemetry": {
+      "qwen3-8b": {
+        "prefill_tokens": 70956,
+        "transfer_native_tokens": 0,
+        "transfer_refresh_tokens": 0,
+        "decode_forward_tokens": 2535
+      },
+      "qwen3-32b": {
+        "prefill_tokens": 70945,
+        "transfer_native_tokens": 0,
+        "transfer_refresh_tokens": 0,
+        "decode_forward_tokens": 5017
+      }
+    }
+  },
+  "interpretation_limits": [
+    "32 questions per arm from one frozen QASPER validation selection",
+    "sequential arms share one co-loaded host; latency is diagnostic and not host-isolated",
+    "no outcome-based retries or selection changes"
+  ]
+}

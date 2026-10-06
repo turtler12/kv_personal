@@ -1,0 +1,7 @@
+{
+  "action": "upload",
+  "at": 1791015622.346555,
+  "exit_code": 0,
+  "stderr": "",
+  "stdout": "{\"install\": {\"archive_sha256\": \"fa51aa3996374d665b933e216cf095fce0275262447e5613a93c97cadd40bc9b\", \"files\": 17, \"installed\": true, \"manifest_sha256\": \"fe7426081f6295fef86cfcf61e412109b17a938ec88111ccb52571a44e6f1ddb\"}, \"manifest_files\": 17, \"protocol_sha256\": \"6cf001cce9f272b783a14b3005f61b498da74b8a39dc3a5b08878a440992b3c1\", \"verification\": {\"files\": 17, \"manifest_sha256\": \"fe7426081f6295fef86cfcf61e412109b17a938ec88111ccb52571a44e6f1ddb\", \"verified\": true}, \"worker\": \"h100\"}\n"
+}

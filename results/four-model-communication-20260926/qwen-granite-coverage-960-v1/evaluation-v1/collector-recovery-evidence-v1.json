@@ -1,0 +1,31 @@
+{
+  "schema": "qwen-granite-coverage-960-evaluation-collector-recovery-evidence/v1",
+  "verdict": "READY_FOR_INDEPENDENT_RECOVERY_REVIEW",
+  "original_collector": {
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-960-v1/evaluation-v1/collect_evaluation.py",
+    "bytes": 68823,
+    "sha256": "ed9bd33401487eca087c8fbbadb6320fe2fc1329f96d15cf0dd009d63e0a182b"
+  },
+  "original_failure": {
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-960-v1/evaluation-v1/evaluation-collector-error-v1.json",
+    "bytes": 539,
+    "sha256": "402ec193c88ddb4ac874b73a5e8cfb4f41894ea49290a3a582caaa8e3f9b6d33"
+  },
+  "recovery_collector": {
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-960-v1/evaluation-v1/collect_evaluation_recovery_v1.py",
+    "bytes": 70501,
+    "sha256": "f9ecca9a3107531c3aa04031c646628127913577fac3a974851cc24bcf486e61"
+  },
+  "tests": {
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-960-v1/evaluation-v1/test_collect_evaluation_recovery_v1.py",
+    "bytes": 2989,
+    "sha256": "0eb69f81ec930a8084237f210a0d2de31f89a6f1995d5312fef3a21e8a5d1b34"
+  },
+  "failure_before_tensor_hash": true,
+  "scientific_checks_changed": false,
+  "quality_certified": false,
+  "qualification_allowed": false,
+  "route_qualified": false,
+  "promotion_allowed": false,
+  "winner_selected": false
+}

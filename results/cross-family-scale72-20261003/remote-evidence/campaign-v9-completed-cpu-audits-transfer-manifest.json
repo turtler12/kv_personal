@@ -1,0 +1,15 @@
+{
+  "status": "complete",
+  "time": 1791087739.976424,
+  "files": {
+    "campaign-v9-development-tokenizer-audit.json": {
+      "sha256": "8290728524655766779d37f9b606688aa5269709da3a21d24053934a28a34b3b"
+    },
+    "campaign-v9-checkpoint-hash-validation-v1.json": {
+      "sha256": "679211e711381809e5fc5b87887fe04bddfc5c34a4458c9eb435584f9e225afb"
+    },
+    "campaign-v9-completed-cpu-audits.json": {
+      "sha256": "e7a74c3abd5ddce9fdd8189ff80d5d967628dd87155d1d5dd1c1bebb62b9cd39"
+    }
+  }
+}

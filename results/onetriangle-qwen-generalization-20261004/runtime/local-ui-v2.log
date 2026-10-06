@@ -1,0 +1,5 @@
+OneTriangle Cache Studio: http://127.0.0.1:8765
+127.0.0.1 - - [04/Oct/2026 17:49:55] "GET /api/health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Oct/2026 17:49:55] "GET /api/models HTTP/1.1" 200 -
+127.0.0.1 - - [04/Oct/2026 17:50:51] "GET /api/health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Oct/2026 17:56:46] "GET /api/health HTTP/1.1" 200 -

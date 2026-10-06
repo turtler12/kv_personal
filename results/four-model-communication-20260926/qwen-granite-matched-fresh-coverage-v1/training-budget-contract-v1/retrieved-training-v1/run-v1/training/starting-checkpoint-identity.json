@@ -1,0 +1,35 @@
+{
+  "accepted": {
+    "bytes": 278287737,
+    "device": 64769,
+    "inode": 28026755,
+    "mtime_ns": 1791027514399260315,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-960-v1/training-v1/attempt-v1/run-v1/training/adapter-endpoint-01536.pt"
+  },
+  "after": {
+    "bytes": 278287737,
+    "device": 64769,
+    "inode": 28026755,
+    "mtime_ns": 1791027514399260315,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-960-v1/training-v1/attempt-v1/run-v1/training/adapter-endpoint-01536.pt"
+  },
+  "before": {
+    "bytes": 278287737,
+    "device": 64769,
+    "inode": 28026755,
+    "mtime_ns": 1791027514399260315,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-960-v1/training-v1/attempt-v1/run-v1/training/adapter-endpoint-01536.pt"
+  },
+  "binding": {
+    "bytes": 278287737,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-960-v1/training-v1/attempt-v1/run-v1/training/adapter-endpoint-01536.pt",
+    "sha256": "c93b2718ce7fe98ff2cfaaccff768fb31ab316e6dd058bd376b1e128f6c4e27f"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-matched-fresh-coverage-starting-checkpoint-identity/v1",
+  "unchanged": true,
+  "winner_selected": false
+}

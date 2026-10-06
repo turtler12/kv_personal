@@ -1,0 +1,61 @@
+{
+  "additional_prelaunch_findings": [
+    "Collector capacity_encoder shape was incorrectly copied from OLMo [40,16384,64]; actual frozen Qwen branch is [40,4096,64].",
+    "Canonical physical closure used an unchecked single os.write; complete-write invariant must be enforced.",
+    "Collector did not require every trainable parameter version to advance after the real AdamW step."
+  ],
+  "exit_code": 1,
+  "failure_stage": "frozen transport remote root.mkdir(parents=False, exist_ok=False) before any archive or manifest transfer",
+  "files": {
+    "bundle-replay-v1.json": {
+      "bytes": 1472,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/feasibility-v1/bundle-replay-v1.json",
+      "sha256": "de7bf65fef3c87c751a569a7ee2d6ce37b48c19dcb64806bafb5dde10a9e2a7a"
+    },
+    "code-config-data-v1.tar.gz": {
+      "bytes": 149695,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/feasibility-v1/code-config-data-v1.tar.gz",
+      "sha256": "0169132b5f75887a70d3990930e638201e22832fb85eba679daa1a1e41bc0862"
+    },
+    "code-review-v1.json": {
+      "bytes": 3909,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/feasibility-v1/code-review-v1.json",
+      "sha256": "af6a0711ea51ffd3ddba6d519c22710c008f439d57300fe8745f9836a05314a1"
+    },
+    "collect_feasibility.py": {
+      "bytes": 50608,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/feasibility-v1/collect_feasibility.py",
+      "sha256": "b1460ab66c48f68899e998f524bf8a9a6b0dbd9b3abe3afe8b9892558c990852"
+    },
+    "protocol-gh200-v1.json": {
+      "bytes": 11728,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/feasibility-v1/protocol-gh200-v1.json",
+      "sha256": "240065c6517fda3ba42c83c7fd20fa6e86bb448fdd1aae01cf79b821641df470"
+    },
+    "test_collect_feasibility.py": {
+      "bytes": 32721,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/feasibility-v1/test_collect_feasibility.py",
+      "sha256": "620e14956796967f97ad34815bae12898010fba6a77b1cdaa6ba6b9373483135"
+    },
+    "upload-manifest-v1.json": {
+      "bytes": 9716,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/feasibility-v1/upload-manifest-v1.json",
+      "sha256": "85381072acbf8dbea397d08810dbdd050471bdad489386704098201e7a8e6199"
+    }
+  },
+  "gpu_started": false,
+  "next_action": "Prospectively reviewed sibling feasibility-contract-v2; same four probes and scientific contract. Original v1 remains immutable. No GPU experiment failed or ran.",
+  "original_files_preserved": true,
+  "quality_certified": false,
+  "read_only_diagnosis": {
+    "remote_feasibility_root_exists": false,
+    "remote_study_parent_exists": false,
+    "remote_task_root_exists": true
+  },
+  "recorded_utc": "2026-10-05T05:19:50.825827+00:00",
+  "route_qualified": false,
+  "schema": "qwen-granite-latent-capacity-feasibility-preupload-failure/v1",
+  "state": "PRESERVED_UNUPLOADED_SUPERSEDED_PAYLOAD",
+  "tensor_files_read": false,
+  "upload_exec_session": 74527
+}

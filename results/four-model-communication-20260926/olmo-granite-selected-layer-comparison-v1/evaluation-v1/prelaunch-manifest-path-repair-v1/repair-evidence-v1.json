@@ -1,0 +1,40 @@
+{
+  "bundle_built": false,
+  "gpu_launched": false,
+  "new_builder": {
+    "bytes": 15072,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/evaluation-v1/build_bundle.py",
+    "sha256": "acf5f9bf1b90195120100bde0ab1281e98a2447a64f5fa23c25eaa85029ef2cc"
+  },
+  "old_builder": {
+    "bytes": 14903,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/evaluation-v1/prelaunch-manifest-path-repair-v1/build_bundle.py",
+    "sha256": "cc1ef1279ea528dfbc9e80290f31087b3b76585012281ec963cb3727c66eb697"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reason": "Concrete inputs/protocol replay exposed absent roster and helper paths in the unpublished builder.",
+  "route_qualified": false,
+  "schema": "olmo-selected-evaluation-local-path-repair/v1",
+  "scope": "Resolve existing canonical roster and exact accepted helper copies; verify baseline bytes/SHA before staging; no scientific/execution changes.",
+  "tests": [
+    {
+      "bytes": 1478,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/evaluation-v1/test_completed_prerequisites.py",
+      "sha256": "e2a436585e867bd93f159a240854e27dedca3d9de02669569c6d0d1272ed853c"
+    },
+    {
+      "bytes": 7888,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/evaluation-v1/test_infrastructure.py",
+      "sha256": "3a9862684231c30b924cdfbe6ccb465a05cdd5c12ac45b407d4252f017fd60cd"
+    }
+  ],
+  "validation": {
+    "pyright_errors": 0,
+    "pytest_passed": 43,
+    "pytest_skipped": 0,
+    "ruff": "passed"
+  },
+  "winner_selected": false
+}

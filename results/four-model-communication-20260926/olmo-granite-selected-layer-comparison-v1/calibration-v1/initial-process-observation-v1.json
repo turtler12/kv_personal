@@ -1,0 +1,59 @@
+{
+  "FAILED.json": null,
+  "cleanup.json": null,
+  "dispatch.json": {
+    "config_sha256": "a3386a61b9bffd7d87daffdaf46dd8858069d2d1e3d9083fc178160b710f035a",
+    "monitor_pid": 485752,
+    "output": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/calibration-v1/attempt-v1/run-v1",
+    "promotion_allowed": false,
+    "qualification_allowed": false,
+    "quality_certified": false,
+    "route_qualified": false,
+    "schema": "olmo-granite-selected-layer-calibration-dispatch/v1",
+    "unix": 1791020582.3651586,
+    "winner_selected": false
+  },
+  "exit.json": null,
+  "gpu_owners": [
+    "GPU-159d274b-cc96-19b1-783a-9d5685f24c76, 68068, 40636 MiB",
+    "GPU-884d201e-f9b6-7c1f-7dce-0fed92e25b2e, 68068, 18472 MiB",
+    "GPU-884d201e-f9b6-7c1f-7dce-0fed92e25b2e, 485753, 518 MiB"
+  ],
+  "launch.json": {
+    "config_sha256": "a3386a61b9bffd7d87daffdaf46dd8858069d2d1e3d9083fc178160b710f035a",
+    "cublas_workspace_config": ":4096:8",
+    "monitor_pid": 485752,
+    "pid": 485753,
+    "promotion_allowed": false,
+    "qualification_allowed": false,
+    "quality_certified": false,
+    "route_qualified": false,
+    "started_unix": 1791020582.3995733,
+    "timeout_seconds": 1800.0,
+    "winner_selected": false
+  },
+  "map_frozen": false,
+  "monitor-launch.json": {
+    "arguments": [
+      "/home/ubuntu/model-mesh-20260926/runtime/bin/python",
+      "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/calibration-v1/code-v1/launch_calibration.py",
+      "--config",
+      "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/calibration-v1/code-v1/protocol-h100-v1.json",
+      "--config-sha256",
+      "a3386a61b9bffd7d87daffdaf46dd8858069d2d1e3d9083fc178160b710f035a",
+      "--monitor"
+    ],
+    "config_sha256": "a3386a61b9bffd7d87daffdaf46dd8858069d2d1e3d9083fc178160b710f035a",
+    "monitor_pid": 485752,
+    "output": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/calibration-v1/attempt-v1/run-v1",
+    "promotion_allowed": false,
+    "qualification_allowed": false,
+    "quality_certified": false,
+    "route_qualified": false,
+    "schema": "olmo-granite-selected-layer-calibration-monitor-launch/v1",
+    "unix": 1791020582.3651586,
+    "winner_selected": false
+  },
+  "progress_rows": 0,
+  "result_exists": false
+}

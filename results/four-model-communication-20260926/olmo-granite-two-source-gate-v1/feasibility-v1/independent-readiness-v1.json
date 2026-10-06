@@ -1,0 +1,19 @@
+{
+  "amendment_review_sha256": "af1894836582177c5cc9a750f85bfcbae4e29e5147e64f3fd6c818184cfe0d38",
+  "approved": true,
+  "archive_sha256": "9a413610cb4591fd59bdcc366edda443b536eb1777e79a6faf913b72d6d77f03",
+  "code_review_sha256": "1196ec1cb6944767b4fda75d21ee68404ae6d9761b71fea36c32cbc0c3fc6637",
+  "collector_sha256": "2d052fcd597fe38b80f13e92bc7c62c72f62f02d37ec509791b8690670418651",
+  "config_sha256": "2f0495ca4592fec27ac9b6483b79d47d36e49624389560115a4feff14014c901",
+  "driver_sha256": "010b4915fca6e3a6499e6a4fda447468783f62fb90b0964ae0ba7aca63659f96",
+  "launcher_sha256": "d723b83bfb6f61c006fd202714686b98b107ab5570da18e2f0eaeeaae400177c",
+  "manifest_sha256": "d2c7881fd6f43bff875aaacc02ed3aaf202e87cc92c5816b6727c36857adeaf8",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "resource_amendment_sha256": "9e2d7f0e0cfa836ce85cb71a1942be2e45ca924dc4d19bc841008a5fdca63b13",
+  "route_qualified": false,
+  "schema": "olmo-granite-two-source-gate-feasibility-independent-readiness/v1",
+  "verdict": "APPROVE_FIXED_TWO_SOURCE_GATE_FEASIBILITY",
+  "winner_selected": false
+}

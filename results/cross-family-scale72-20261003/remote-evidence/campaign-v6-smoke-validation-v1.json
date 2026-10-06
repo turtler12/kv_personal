@@ -1,0 +1,56 @@
+{
+  "artifact_sha256": {
+    "backward": "15c94c3e934f79d736d1ae67ab856d9c9de798518b45f6350a27168608d85151",
+    "config": "dfae9637b71fc060076aeb2ba13b4953d3544e95df43e3aa766d0566c17fb5a0",
+    "models": "e3a42d4be8f1cd4f53eb6558de462c092418355b1c905218407dcb5cb1ac604b",
+    "native_preflight_rows": "2636f8568dbf8b015927b006559b4da17581b6dcb2f89c2f33c8995d43797d05",
+    "native_preflight_summary": "e3f6941eaf9d7e9698f689a33204530fb28fdf49629688f9bd4393f8a2eadeab",
+    "optimized_8k": "f7a2b320587289b00783df9af045fc4f9760dd9874d2f68cba8ae83bc9ca1bc3",
+    "placement": "efd8857806c59e3253c231e619788439afc8a2b0927330dd25dd2c4a2674945a",
+    "rope_roundtrip": "d19b3d3a57381084f13ceba23631e91fde4b1e22deaf96cf3f1f99212a91389d",
+    "smoke_done": "b0a1ac8ec1eeeab81e147c8b7f2bec443a5e5b6764898524b819176f61d3b112",
+    "smoke_exit": "7721dd3f0cbec2c64fee3b860ef9bff6b0ca4a712f09ca89214ce700d85665f7"
+  },
+  "campaign": "campaign-v6",
+  "checks": {
+    "done_artifact_hashes_verified": [
+      "backward.json",
+      "native-preflight-summary.json",
+      "optimized-8k.json",
+      "placement.json",
+      "rope-roundtrip.json"
+    ],
+    "fp64_ridge_policy_verified": true,
+    "native_preflight_buckets": [
+      128,
+      256,
+      512,
+      1024
+    ],
+    "native_preflight_rows": 64,
+    "native_split_token_eos_exact_cases": 16,
+    "optimized_8k_finite": true,
+    "paired_backward_buckets": [
+      128,
+      1024
+    ],
+    "paired_backward_questions_per_row": 16,
+    "paired_backward_supervised_tokens_per_row": 32,
+    "placement_gpus": [
+      "NVIDIA H100 80GB HBM3",
+      "NVIDIA H100 80GB HBM3",
+      "NVIDIA H100 80GB HBM3",
+      "NVIDIA H100 80GB HBM3"
+    ],
+    "rope_roundtrip_records": 4,
+    "smoke_exit_new_success": true
+  },
+  "limitations": [
+    "Smoke uses 16 warmup cases and does not evaluate mapped dense/sparse quality or development/final acceptance gates.",
+    "The optimized 8K row establishes finite logits only; it is not a quality, latency, or throughput result.",
+    "No capture payload, completed training, checkpoint selection, paired development, or final artifacts were audited here."
+  ],
+  "schema_version": "independent-scale72-v6-smoke-validation/v1",
+  "scope": "smoke receipt, recorded artifact hashes, paired backward smoke, native/split raw preflight, RoPE roundtrip, GPU placement, and optimized 8K finite-logit smoke only",
+  "validation_passed": true
+}

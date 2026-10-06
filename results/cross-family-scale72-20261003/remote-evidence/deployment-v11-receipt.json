@@ -1,0 +1,13 @@
+{
+  "execution_started": false,
+  "files": {
+    "adoption-v12-template.json": "fc94704c008dee98d568ab6024e5303710ffd8412d764c1a90733ee0fe250e9b",
+    "deployment-manifest.json": "b2b519654d851f0a419d99dc32e4f05d8b04d74c7b1dfc78cba5a232ee3eae23",
+    "independent-first-update-diagnostic-v1-validation.json": "e3377c4259b806f983115b15fb82360fae56ed380761ad1f7f30cc72364e9ab2",
+    "independent-reproducibility-diagnostic-v1-validation.json": "aba3fb6fc5dd45838528dd284d44d348c05cf743ab9731925183a0de9be1ce93",
+    "supervise_v12.py": "aa3b5977fd87f8d30c8fdab19485e9fed0219e146f4ac00ee2eabfde5f4046df",
+    "verify_adopted_training_v12.py": "02d97e9bea6634b77ce2145f8b2e7d181d5ca1af58d555d031e4744b0107a063"
+  },
+  "source_version": "src-v11",
+  "time": 1791147911.7581892
+}

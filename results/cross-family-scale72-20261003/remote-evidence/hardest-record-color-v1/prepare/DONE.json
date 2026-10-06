@@ -1,0 +1,77 @@
+{
+  "actual_target_token_ranges": {
+    "1024": [
+      1024,
+      1031
+    ],
+    "2048": [
+      2048,
+      2055
+    ],
+    "4096": [
+      4096,
+      4103
+    ],
+    "8192": [
+      8192,
+      8199
+    ]
+  },
+  "assigned_length_counts": {
+    "1024": 32,
+    "2048": 32,
+    "4096": 32,
+    "8192": 32
+  },
+  "assignment_seed": 202610041,
+  "augmentation": {
+    "context_order": [
+      "original",
+      "counterfactual",
+      "permuted",
+      "permuted_counterfactual"
+    ],
+    "equal_context_weight": 0.25,
+    "fixed_positions_allowed": 0,
+    "generator": "random.Random; fresh range(8) shuffled per draw; first valid draw",
+    "identity_key": "original_identity",
+    "maximum_draws": 100000,
+    "original_directed_adjacent_pairs_allowed": 0,
+    "permutations_per_base": 1,
+    "permuted_content": "FACT spans only; all other bytes unchanged",
+    "records_per_context": 8,
+    "same_permutation_for_counterfactual": true,
+    "seed": 202610052,
+    "seed_derivation": "int.from_bytes(sha256(f'record-order-v1:{seed}:{original_identity}'.encode('ascii')).digest(), 'big')",
+    "token_geometry_failure": "refuse; no resampling or repadding",
+    "token_or_outcome_based_retries": false
+  },
+  "base_to_length_assignment_sha256": "55c8ae1979ce724af7decf318a45fe0d3f85061832bfaa80d38cce1552989bf4",
+  "captures_persisted": false,
+  "config_sha256": "b9e3a6afe77b6700e1ba3627502c22f1368e0c53cf67ee748c14f2205efae2e3",
+  "contexts_per_update": 4,
+  "cpu_only": true,
+  "cuda_initialized": false,
+  "development_or_final_text_used": false,
+  "hardest_color_negative_audit_sha256": "80ae93674148f48fdbd64cf3074382561254b5e67dede20d32c9322abcd3f2a9",
+  "hardest_color_negatives_sha256": "f16674dfe4489bb7a9131aaee959cf536a4747f3f311e565a9a24d3ff30ef8c4",
+  "lower_lr_schedule_sha256": "6ff8a0d44ef26c7d5c3c03e7607948c5fee641d2bd1487bb02786af48baca4fb",
+  "neighbor_margin_schedule_sha256": "6ff8a0d44ef26c7d5c3c03e7607948c5fee641d2bd1487bb02786af48baca4fb",
+  "order_seed": 202610042,
+  "phase": "prepare",
+  "policy_sha256": "427e252b2e1d77527b44b1e056800de646cada4a5066ced80ae1cfb943542bb8",
+  "predecessor_schedule_sha256": "6ff8a0d44ef26c7d5c3c03e7607948c5fee641d2bd1487bb02786af48baca4fb",
+  "questions_per_update": 32,
+  "record_order_augmentation_audit_sha256": "e49954852dc45d2242f9dae4fd0af61c3d7fd65fe9ff3803ec0d6d527db744f9",
+  "record_order_augmentations_sha256": "a9959ae7f7c1184fd45390baaff61b8157bfe27485369048671954cd0496dc9c",
+  "schedule_rows": 128,
+  "schedule_sha256": "6ff8a0d44ef26c7d5c3c03e7607948c5fee641d2bd1487bb02786af48baca4fb",
+  "schema_version": "scale72-hardest-record-color/v1",
+  "supervised_tokens_per_update": 64,
+  "total_contexts": 512,
+  "total_questions": 4096,
+  "total_supervised_tokens": 8192,
+  "unique_base_ids": 128,
+  "unique_factual_identities": 256,
+  "update_order_sha256": "9d1c4de89dbf99cfc73dd561876f0f96334a76180388a6c5158aa159c0ad6eaf"
+}

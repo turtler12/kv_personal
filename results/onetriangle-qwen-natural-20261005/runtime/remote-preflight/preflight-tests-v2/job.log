@@ -1,0 +1,32 @@
+ERROR: found no collectors for /home/ubuntu/onetriangle-qwen-natural-20261005/demos/onetriangle-transfer/tests/test_train_nemotron_continuation.py::test_tiny_two_gpu_sharded_receiver_backpropagates_to_mapper
+
+
+==================================== ERRORS ====================================
+_ ERROR collecting demos/onetriangle-transfer/tests/test_train_nemotron_continuation.py _
+ImportError while importing test module '/home/ubuntu/onetriangle-qwen-natural-20261005/demos/onetriangle-transfer/tests/test_train_nemotron_continuation.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+research/router/research/real_kv_transfer/cross_family_prefill.py:30: in <module>
+    from .cross_family_transport import export_cache, import_cache
+E   ModuleNotFoundError: No module named 'router.research.real_kv_transfer.cross_family_transport'
+
+During handling of the above exception, another exception occurred:
+../.local/share/uv/python/cpython-3.12.14-linux-x86_64-gnu/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+demos/onetriangle-transfer/tests/test_train_nemotron_continuation.py:27: in <module>
+    SPEC.loader.exec_module(trainer)
+demos/onetriangle-transfer/train_nemotron_continuation.py:26: in <module>
+    from learned_mapper import SCHEMA, checkpoint_metadata  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+demos/onetriangle-transfer/learned_mapper.py:23: in <module>
+    from router.research.real_kv_transfer.cross_family_multigpu import (  # noqa: E402
+research/router/research/real_kv_transfer/cross_family_multigpu.py:21: in <module>
+    from .cross_family_prefill import CacheTranslator, dynamic, pairs, rotate_half
+research/router/research/real_kv_transfer/cross_family_prefill.py:32: in <module>
+    from cross_family_alignment import token_overlap_weights, token_right_edge_weights
+E   ModuleNotFoundError: No module named 'cross_family_alignment'
+=========================== short test summary info ============================
+ERROR demos/onetriangle-transfer/tests/test_train_nemotron_continuation.py
+1 error in 3.12s
+[W1005 09:24:33.910605599 AllocatorConfig.cpp:28] Warning: PYTORCH_CUDA_ALLOC_CONF is deprecated, use PYTORCH_ALLOC_CONF instead (function operator())

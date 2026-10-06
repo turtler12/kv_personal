@@ -1,0 +1,10 @@
+{
+  "cause": "Root mistakenly precreated the empty new study root; frozen uploader requires creating it exclusively.",
+  "failed_exec_session": 85817,
+  "failure_stage": "exclusive_remote_root_creation_before_scp",
+  "payload_files_transferred_on_failed_attempt": 0,
+  "payload_sha256": "b2f7a9f5a5bf070609ec7360a16e9cb49f5457b4464df27f29de35d51dc30842",
+  "quality_certified": false,
+  "recovery": "rmdir of exactly the empty directory created in this turn succeeded; no files deleted; unchanged reviewed upload may proceed.",
+  "schema": "qwen-granite-1536-train-fit-preupload-directory-recovery/v1"
+}

@@ -1,0 +1,92 @@
+{
+  "contains_tensors": false,
+  "files": {
+    "PLAN.md": {
+      "bytes": 8023,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-1536-train-fit-v1/code-v1/PLAN.md",
+      "sha256": "44696433ab13294836812f6b3f85e3f3b989270b0c6af848c73d1f322735f2bf"
+    },
+    "base-eval-phase.py": {
+      "bytes": 57169,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-1536-train-fit-v1/code-v1/base-eval-phase.py",
+      "sha256": "6b9069aa1f1b50adc7e6b5c3835f73c468bdd0223fefe5d14c9726a4a5b15618"
+    },
+    "base-protocol-gh200-v1.json": {
+      "bytes": 13972,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-1536-train-fit-v1/code-v1/base-protocol-gh200-v1.json",
+      "sha256": "b57941c96eb71185cb12e1285b6154045de695f693c120e3f4573637ab6308b2"
+    },
+    "collect_train_fit.py": {
+      "bytes": 60169,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-1536-train-fit-v1/code-v1/collect_train_fit.py",
+      "sha256": "9e2ae978948547a8f5fb9847a4beb0ea03fff995be792be2804024d66b7f75ab"
+    },
+    "compare_train_fit.py": {
+      "bytes": 11204,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-1536-train-fit-v1/code-v1/compare_train_fit.py",
+      "sha256": "58cb3bea92a2da672457a6a16a766c954b5ee43debb83c92fa7c9bc444209fa0"
+    },
+    "data-independent-acceptance-v1.json": {
+      "bytes": 1191,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-1536-train-fit-v1/code-v1/data-independent-acceptance-v1.json",
+      "sha256": "d49be7a047be23e1c85b22e65f1159de4469f061d4547d3f6386d2465e333f87"
+    },
+    "data-preparer-review-v1.json": {
+      "bytes": 1622,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-1536-train-fit-v1/code-v1/data-preparer-review-v1.json",
+      "sha256": "ca2f343f7d1e2d4771b35836d34ade49f6f4ae32dde1bfd2527889204cc713e2"
+    },
+    "dependency-bindings-v1.json": {
+      "bytes": 7040,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-1536-train-fit-v1/code-v1/dependency-bindings-v1.json",
+      "sha256": "ffbbe7e99442a0cbf420af0d1664e2d389e47ecf31bd4c8ce1ef2db11d2c96bb"
+    },
+    "launch_evaluation.py": {
+      "bytes": 12809,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-1536-train-fit-v1/code-v1/launch_evaluation.py",
+      "sha256": "5d4e609058ea16aae4dbc93e232eb77c110466c0e7d14b2eee0692b0df466fdb"
+    },
+    "operative-source-manifest-v1.json": {
+      "bytes": 3747421,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-1536-train-fit-v1/code-v1/operative-source-manifest-v1.json",
+      "sha256": "bc4ff8fc8eaa1fdd0d4fb591053baca9bb65b2ca11b6ebe7e346b5faa777cc26"
+    },
+    "prospective-inputs-v1.json": {
+      "bytes": 6288,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-1536-train-fit-v1/code-v1/prospective-inputs-v1.json",
+      "sha256": "e7cb45cea8552c09c6d65baffafa3c93240236fa27f4ee8eebdc19c2df9bc29b"
+    },
+    "prospective-plan-review-v1.json": {
+      "bytes": 1153,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-1536-train-fit-v1/code-v1/prospective-plan-review-v1.json",
+      "sha256": "80d81b441d75c4c2e8b6e2ee284df668e33ad84e98b3f7f95d11de89c74c7908"
+    },
+    "protocol-gh200-v1.json": {
+      "bytes": 4049,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-1536-train-fit-v1/code-v1/protocol-gh200-v1.json",
+      "sha256": "5274bbd3cd8da5297975d06124b0dadf362c9c62e3b257ab4bd25eb869301fb5"
+    },
+    "selection-v1.json": {
+      "bytes": 848309,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-1536-train-fit-v1/code-v1/selection-v1.json",
+      "sha256": "39a3f3f245276827876334b1a5cecb91265e79fd37c4dbb1f38ea2e7aaa0a156"
+    },
+    "train-fit-code-review-v1.json": {
+      "bytes": 2705,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-1536-train-fit-v1/code-v1/train-fit-code-review-v1.json",
+      "sha256": "be83a16f2ff720d55855a579db3184bbc48bf5260c0cc780a5c762f40871a370"
+    },
+    "train_fit_phase.py": {
+      "bytes": 36167,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-1536-train-fit-v1/code-v1/train_fit_phase.py",
+      "sha256": "697d2071e9cc79ca44632197951e65b8275d0a1ca31d82e2900dcc47e24d1d9c"
+    }
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "remote_directory": "/home/ubuntu/model-mesh-20260926/qwen-granite-1536-train-fit-v1/code-v1",
+  "route_qualified": false,
+  "schema": "selected-layer-upload/v1",
+  "winner_selected": false
+}

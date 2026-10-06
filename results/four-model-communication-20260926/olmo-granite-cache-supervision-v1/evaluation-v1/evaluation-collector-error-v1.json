@@ -1,0 +1,13 @@
+{
+  "collector_sha256": "70bb0d07d14177b591cf6b9fecba038d1ae4b5b129166c8cf3150209e691e0a6",
+  "error_type": "CalledProcessError",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "returncode": 1,
+  "route_qualified": false,
+  "schema": "olmo-granite-cache-supervision-evaluation-collector-error/v1",
+  "stderr_tail": "Traceback (most recent call last):\n  File \"<string>\", line 118, in <module>\n  File \"<string>\", line 26, in exact\nRuntimeError: measurement fields changed\n",
+  "stdout_tail": "",
+  "winner_selected": false
+}

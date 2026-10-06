@@ -1,0 +1,9 @@
+{
+  "cpu_only": true,
+  "output": "/home/ubuntu/cross-family-scale72-20261003/completed-lower-lr-adaptation-cpu-audit-run-v1",
+  "pid": 2558346,
+  "runner_sha256": "4e5ebfbb7bd626a84c57472b1a0d2f2a3c5d9ac15382fa841a9c8736a2666ad4",
+  "source": "/home/ubuntu/cross-family-scale72-20261003/completed-lower-lr-adaptation-audit-src-v2",
+  "source_manifest_sha256": "b199cd253980e52eea9e78f6dd8ee367afccaa1f0b724cf6b341b4b6307883a1",
+  "started": 1791195816.152198
+}

@@ -352,6 +352,7 @@ def run_paired_rows(
     repeats: int,
     include_controls: bool,
     progress: Callable[[int, int], None] | None = None,
+    allow_unchanged_counterfactual: bool = False,
 ) -> dict[str, Any]:
     if not cases or repeats <= 0:
         raise ValueError("paired sparse experiment requires cases and positive repeats")
@@ -384,6 +385,9 @@ def run_paired_rows(
                     stream.write(json.dumps(row, sort_keys=True) + "\n")
                     stream.flush()
             if include_controls:
+                control_options: dict[str, Any] = {}
+                if allow_unchanged_counterfactual:
+                    control_options["allow_unchanged_counterfactual"] = True
                 for control_index, arm in enumerate(SPARSE_CONTROLS):
                     runtime, evaluator_arm = _runtime_and_evaluator_arm(
                         dense, sparse, arm
@@ -394,6 +398,7 @@ def run_paired_rows(
                         evaluator_arm,
                         max_new_tokens=8,
                         instrument=True,
+                        **control_options,
                     )
                     _annotate_row(
                         row,

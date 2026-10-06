@@ -1,0 +1,18 @@
+{
+  "completed_unix": 1791019065.5174596,
+  "config_sha256": "70d514b60c954a112c4dbd88a576edbc632758076da7ccde287945ce383fe397",
+  "flags": {
+    "promotion_allowed": false,
+    "qualification_allowed": false,
+    "quality_certified": false,
+    "route_qualified": false,
+    "winner_selected": false
+  },
+  "pid": 497742,
+  "result": {
+    "bytes": 12271,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/result.json",
+    "sha256": "d4b103d50fe8c68f8f5f8fd5cdbb877e39cbf1143e3770c20ce0f512400d717d"
+  },
+  "schema": "qwen-granite-coverage-extension-evaluation-work-complete/v1"
+}

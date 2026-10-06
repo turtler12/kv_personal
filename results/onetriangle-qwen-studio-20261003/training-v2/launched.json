@@ -1,0 +1,25 @@
+{
+  "pid": 1858,
+  "supervisor_pid": 1851,
+  "gpus": "0,1,2",
+  "command": [
+    "/workspace/onetriangle-transfer/.venv/bin/python",
+    "-u",
+    "demos/onetriangle-transfer/train_mapper.py",
+    "--source",
+    "/dev/shm/onetriangle-qwen-cache/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218",
+    "--target",
+    "/dev/shm/onetriangle-qwen-cache/hub/models--Qwen--Qwen3-32B/snapshots/9216db5781bf21249d130ec9da846c4624c16137",
+    "--dataset",
+    "results/onetriangle-qwen-studio-20261003/datasets.json",
+    "--output",
+    "/dev/shm/onetriangle-runs/train-v2/weights",
+    "--steps",
+    "256",
+    "--eval-every",
+    "32",
+    "--dev-documents",
+    "8"
+  ],
+  "started": 1791009128.56252
+}

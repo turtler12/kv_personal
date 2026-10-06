@@ -1,0 +1,18 @@
+{
+  "completed_unix": 1791001801.3877745,
+  "config_sha256": "1b5a5ee905303a45a867ce5fbdb700604f9adfc10a138dce2deac9f648d4b150",
+  "flags": {
+    "promotion_allowed": false,
+    "qualification_allowed": false,
+    "quality_certified": false,
+    "route_qualified": false,
+    "winner_selected": false
+  },
+  "pid": 456373,
+  "result": {
+    "bytes": 12125,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/evaluation-manifest-device-retry-v1/attempt-v1/run-v1/result.json",
+    "sha256": "67aa34db2ae3767038d28b5c5643860f6572a38c49ad12c1b9c0be5026b533f2"
+  },
+  "schema": "olmo-granite-route-evaluation-work-complete/v1"
+}

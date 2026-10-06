@@ -1,0 +1,68 @@
+{
+  "accepted": false,
+  "control_flow_proof": "remote_collect validates metadata before hash_regular_with_identity; traceback ends validate_decoded_metadata at _flags(row,lifecycle)",
+  "evidence": {
+    "collect_training.py": {
+      "bytes": 69310,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/training-v1/collect_training.py",
+      "sha256": "68c2dd9b6a3933c94566c93ba8c0541701a06992aaa570b5c7c04a6c73980d3a"
+    },
+    "collect_training_once_v2.py": {
+      "bytes": 10537,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/training-v1/collect_training_once_v2.py",
+      "sha256": "fc63f82351221efb8af9d5688f3f263b905a24593fbf14695448e843d996319e"
+    },
+    "collection-v1/collector.claim": {
+      "bytes": 3288,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/training-v1/collection-v1/collector.claim",
+      "sha256": "81c6fb2e2053a8b265e1ae76581e8c683b027aa81fc730d17d3af6625bedd77d"
+    },
+    "collection-v1/failed-remote.stdout": {
+      "bytes": 0,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/training-v1/collection-v1/failed-remote.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "collection-v1/failure.json": {
+      "bytes": 230,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/training-v1/collection-v1/failure.json",
+      "sha256": "3d2ae4527bcf2b5576c70852618515af4960660c2a21259b296c3dc86e2330a4"
+    },
+    "collection-v1/remote.stderr": {
+      "bytes": 768,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/training-v1/collection-v1/remote.stderr",
+      "sha256": "e2d6b279696250c6e4dbc59954a32bd2c4218adea89009c3a8e5a6a88238337d"
+    },
+    "collector-wrapper-code-review-v2.json": {
+      "bytes": 1027,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/training-v1/collector-wrapper-code-review-v2.json",
+      "sha256": "c9809e890215f71ece8b3387e2ecbc261a3ebac0b1b9c58df24e596df64cdfd5"
+    },
+    "root-status-v5.json": {
+      "bytes": 4428,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/training-v1/root-status-v5.json",
+      "sha256": "1d5d5e5f1446c93a1716373e30107fba64bf999fb072c9f71ef3b5d2441b0802"
+    },
+    "unaccepted-metadata-v2/observation.json": {
+      "bytes": 239,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/training-v1/unaccepted-metadata-v2/observation.json",
+      "sha256": "046d010b6b3a755ac93450dc4db4affb400bc61293c4f9f78805d71d4a45461a"
+    },
+    "unaccepted-metadata-v2/raw.stdout": {
+      "bytes": 10100377,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/training-v1/unaccepted-metadata-v2/raw.stdout",
+      "sha256": "751451137a2e0d89ee6fc9fd14a97d053123436b7628f9f175d88913012bfe98"
+    }
+  },
+  "execution_session": 48687,
+  "failed_before_endpoint_hash": true,
+  "failure": "frozen producer RUN.json has exact6keys without flags; frozen collector requires flags on all lifecycle objects",
+  "new_endpoint_independent_hashes": 0,
+  "original_run_and_payload_preserved": true,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "returncode": 1,
+  "route_qualified": false,
+  "schema": "qwen-granite-direct-map-quality-training-collection-failure/v1",
+  "winner_selected": false
+}

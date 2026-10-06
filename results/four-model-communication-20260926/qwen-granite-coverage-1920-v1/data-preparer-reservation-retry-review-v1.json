@@ -1,0 +1,45 @@
+{
+  "approved": true,
+  "predecessor_failure": {
+    "bytes": 2003,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-1920-v1/data-availability-failure-v1.json",
+    "sha256": "ddedbf6a8e0d161e0d6bba9b7e0f470bc00d91704c363b709b551a1253311dee"
+  },
+  "predecessor_preparer": {
+    "bytes": 52992,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-1920-v1/prepare_data.py",
+    "sha256": "0a1883f0aba8cae2fe073e962b0c68c6eab4572e62c3d0d50166495e3cef1b3d"
+  },
+  "predecessor_review": {
+    "bytes": 11886,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-1920-v1/data-preparer-review-v1.json",
+    "sha256": "33a051b0ba6625ebd50ca950fed4d5ebfe20cd76ff8f8b155113adfe796543bc"
+  },
+  "predecessor_tests": {
+    "bytes": 16595,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-1920-v1/test_prepare_data.py",
+    "sha256": "333e17020f12e4e35dee9b94d4cb784b3f58018a1bae4432fd85e07bf5022551"
+  },
+  "preparer": {
+    "bytes": 59621,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-1920-v1/prepare_data_reservation_retry.py",
+    "sha256": "6fc8d3b71f90d7766f2d160d92e85ba1df53b01d556a37c43476ddfc49e2b5e1"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "repair_note": {
+    "bytes": 3209,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-1920-v1/SELECTION-RESERVATION-REPAIR.md",
+    "sha256": "a11a67143ba8352a3efaeb6e137adea284aff80c766bc288a4647379b61e2a32"
+  },
+  "route_qualified": false,
+  "schema": "qwen-granite-coverage-1920-reservation-retry-preparer-review/v1",
+  "tests": {
+    "bytes": 22971,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-1920-v1/test_prepare_data_reservation_retry.py",
+    "sha256": "d9d6a43283ce0b45c6802ca4ade664fb315a193ad34861d130d91b2e38ab4ee5"
+  },
+  "verdict": "APPROVE_METADATA_ONLY_SELECTED_ROW_RESERVATION_RETRY",
+  "winner_selected": false
+}

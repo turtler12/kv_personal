@@ -1,0 +1,55 @@
+{
+  "schema": "onetriangle.musique-structured-review.v1",
+  "recorded_at": "2026-10-05T09:38:01Z",
+  "reviewer_role": "completion_architect",
+  "attribution": "Durable record of the read-only completion_architect review reported to the executor; this is not an executor-authored approval.",
+  "status": "approved-calibration-only",
+  "reviewed_hashes": {
+    "runner": {
+      "path": "demos/onetriangle-transfer/musique_structured.py",
+      "sha256": "3135db89960fd8e08d710b0aecc3fa7c0fda35ef4e4bb1e737fb309ac12ec053"
+    },
+    "tests": {
+      "path": "demos/onetriangle-transfer/tests/test_musique_structured.py",
+      "sha256": "aed44980cb2bc1db4b9bf33bb0f3d82cb3daa5429c365f8c40860e7951f9821f"
+    },
+    "manifest": {
+      "path": "results/onetriangle-qwen-generalization-20261004/data/musique-structured-selection.json",
+      "sha256": "238215c1656e31eb561cb9ed7cc48d641eb972860f5ca6a48ec0a8c161ec2579"
+    },
+    "receipt": {
+      "path": "results/onetriangle-qwen-generalization-20261004/data/musique-structured-receipt.json",
+      "sha256": "39c37738b3c19cbcda4ba133e12db0a6492fe0458cdb14fa6962468412dfe9ee"
+    },
+    "plan": {
+      "path": "results/onetriangle-qwen-generalization-20261004/MUSIQUE-STRUCTURED-PLAN.md",
+      "sha256": "e6a30e3c0faba442d5a2d01dc192b189d6ba1e52e83d9c176c403f6906facca0"
+    }
+  },
+  "review_validation": {
+    "tests": "17 passed in 1.64s",
+    "ruff": "passed",
+    "compile": "passed"
+  },
+  "additional_root_validation": {
+    "scope": "structured plus format diagnostic",
+    "tests": "22 passed in 2.69s"
+  },
+  "authorized_scope": {
+    "requests": 8,
+    "cases": 4,
+    "case_source": "fixed first four old frozen cases",
+    "arms": [
+      "source_native",
+      "target_native"
+    ],
+    "base_url": "http://127.0.0.1:8776",
+    "purpose": "format calibration only"
+  },
+  "gates": {
+    "upload": "pending explicit user approval",
+    "fresh_64_native": "waits for calibration review",
+    "mapped_v4": "waits for the fresh native gate and a reviewed mapped-authorization receipt",
+    "mapped_natural": "disabled pending a separate selected-checkpoint receipt"
+  }
+}

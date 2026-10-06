@@ -1,0 +1,122 @@
+{
+  "approved": true,
+  "classification": "FIT_IMPROVED",
+  "config_sha256": "4c3cf66090d899f67e61c91c8684e431ed0191a7c9eb88aafc499419b92c31ae",
+  "fit_endpoint": {
+    "bytes": 278287545,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-adapter-fit-map-retry-v1/attempt-v1/run-v1/training/adapter-fit-endpoint.pt",
+    "sha256": "0a4ef148ca330a493d107d6e36d914a1f813b934e0a4fa459190b20ff3e3e620"
+  },
+  "gates": {
+    "corrected_normalized_depth_36_to_40_valid": true,
+    "evaluation_rows_verified": 8,
+    "fit_gate": {
+      "baseline_assessable": true,
+      "classification": "FIT_IMPROVED",
+      "endpoint_to_start_ratio": 0.05902684996548693,
+      "mean_kl_end": 0.34017498791217804,
+      "mean_kl_reduction": 5.422880098223686,
+      "mean_kl_start": 5.763055086135864,
+      "passed": true,
+      "positive_cases": 4
+    },
+    "granite_bfloat16_load_float32_execution_precision_valid": true,
+    "model_manifests_frozen": true,
+    "native_parity_rows_passed": 8,
+    "new_tensor_files_rehashed_once": 43,
+    "original_lock_released": true,
+    "physical_source_zero_rows_valid": 8,
+    "qwen_source_only_capture_rows_valid": 20,
+    "seeded_untrained_rows_valid": 8,
+    "source_only_correct_rows_valid": 8,
+    "source_parameter_manifest_frozen": true,
+    "strict_zero_cleanup": true,
+    "task_pids_absent": true,
+    "tensor_transport_performed": false,
+    "updates_verified": 64,
+    "within_bucket_wrong_source_rows_valid": 8
+  },
+  "interpretation": {
+    "bounded_train_fit_supported": true,
+    "dev_evaluation_performed": false,
+    "generalization_claimed": false,
+    "quality_claimed": false,
+    "route_qualification_claimed": false
+  },
+  "physical_closure": {
+    "bytes": 31280,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-adapter-fit-map-retry-v1/physical-closure-v1.json",
+    "sha256": "00d1da66511d4747a4bd7d1ed0dcd041040759d83aa24f2483b81ea41dbd2a49"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "result": {
+    "bytes": 6232,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-adapter-fit-map-retry-v1/retrieved-v1/run-v1/result.json",
+    "sha256": "2f90b5cfdeeafe36da49139c3a5d4756eda7c5625e2505441df3ce2b206cb827"
+  },
+  "reviewer": "/root/parallel_fit_review",
+  "route_qualified": false,
+  "schema": "qwen-granite-adapter-fit-independent-acceptance/v1",
+  "summary_scores": {
+    "control_mean_kl": {
+      "end": {
+        "physical_source_zero": 3.636818826198578,
+        "seeded_untrained": 7.756537556648254,
+        "within_bucket_wrong_source": 2.15318264067173
+      },
+      "start": {
+        "physical_source_zero": 5.804833173751831,
+        "seeded_untrained": 7.756537556648254,
+        "within_bucket_wrong_source": 5.935606479644775
+      }
+    },
+    "mapped_correct_source": {
+      "case_order": [
+        "wikitext-train-ca21834163d182b21a43a66d",
+        "wikitext-train-2c8cf2deedf40d22dc7c5a5d",
+        "wikitext-train-437b778c7b709b81713b9918",
+        "wikitext-train-c0ab49320a3fd6cb02adf251"
+      ],
+      "end_kl": [
+        0.270296186208725,
+        0.4765409827232361,
+        0.19496789574623108,
+        0.41889488697052
+      ],
+      "end_nll_delta": [
+        -0.17967092990875244,
+        0.5938770771026611,
+        0.1894165277481079,
+        0.14489173889160156
+      ],
+      "endpoint_to_start_ratio": 0.05902684996548693,
+      "mean_end_kl": 0.34017498791217804,
+      "mean_kl_reduction": 5.422880098223686,
+      "mean_start_kl": 5.763055086135864,
+      "positive_cases": 4,
+      "start_kl": [
+        5.64778995513916,
+        6.851019859313965,
+        5.0678253173828125,
+        5.4855852127075195
+      ],
+      "start_nll_delta": [
+        5.182202339172363,
+        6.304784774780273,
+        4.393980026245117,
+        4.921343803405762
+      ]
+    },
+    "native_parity": {
+      "all_passed": true,
+      "argmax_matches_each": 64,
+      "maximum_absolute_kl": 2.4566865874930954e-08,
+      "maximum_absolute_nll_delta": 2.0265579223632812e-06,
+      "rows": 8
+    }
+  },
+  "verdict": "ACCEPT_VALID_BOUNDED_TRAIN_FIT",
+  "winner_selected": false
+}

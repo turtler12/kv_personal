@@ -1,0 +1,44 @@
+{
+  "coverage": [
+    "Original and counterfactual suffix boundaries and production answer/EOS labels",
+    "All 10 selector product hashes bound to terminal supervisor",
+    "All 3840 paired/control and 2560 selector rows",
+    "All 79 unchanged strict boolean development acceptance gates"
+  ],
+  "independent_review": {
+    "agent": "v7_training_dynamics",
+    "cpu_auditor_tests_passed": 57,
+    "pyright_errors": 0,
+    "validator_with_neighbor_regression_tests_passed": 85,
+    "verdict": "OKAY"
+  },
+  "limitations": [
+    "Frozen selector rows lack per-row stage/checkpoint fields; product hashes bind them to the terminal supervisor and candidate checkpoints.",
+    "Stored generated_ids omit terminal EOS; exact omitted EOS ID cannot be recovered."
+  ],
+  "manifest_sha256": "f036813b1487376b19a90762fb42036b0a268d87339bd50830b3afef9482a238",
+  "must_wait_for_terminal_gpu_evaluation": true,
+  "remote_cpu_audits_run": false,
+  "remote_deployed": false,
+  "root_verification": {
+    "cpu_auditor_tests": {
+      "exit_code": 0,
+      "passed": 57
+    },
+    "strict_validator_tests": {
+      "exit_code": 0,
+      "passed": 63
+    }
+  },
+  "schema_version": "scale72-attention-response-postrun-local-readiness/v1",
+  "scientific_results_validated": false,
+  "source_sha256": {
+    "run_completed_attention_response_audits_v1.py": "82fa17fd7d564ccf35c77c53e55a2c6803168c6ffc374e5fa470a3eccf4c54b4",
+    "run_completed_attention_response_decode_audit_v1.py": "60dd6d7eff4b292a0a99ff495a89f79ef03656311439c410246e569142a51299",
+    "test_run_completed_attention_response_audits_v1.py": "3a79c77be05404597c5f948eaf7a740c6a5c084a7941abcf727a422d526980e4",
+    "test_run_completed_attention_response_decode_audit_v1.py": "1f0287d49429d6e6744e485f544ceb762bb5b38f4b5a97b9e748618e7a1a9793",
+    "test_validate_attention_response_development_v1.py": "e915ecfddcd5900b1833cebba826bca1e6cf49e175cdbba02bbfc1f990a9cd6e",
+    "validate_attention_response_development_v1.py": "dd4b651f1b898ce1c3d15458238fa2d507cbf9e1a0bb7bf2a8c3b2f69ec99bbf"
+  },
+  "time": 1791229147.419822
+}

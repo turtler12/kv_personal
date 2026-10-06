@@ -1,0 +1,50 @@
+{
+  "approved": true,
+  "files": {
+    "build_training_bundle.py": {
+      "bytes": 17501,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-repeat-pass-v1/training-v1/build_training_bundle.py",
+      "sha256": "7748c1031f4c46755790ac3cd7baf3dc4d076c102856b67d4617bcc7f6507c65"
+    },
+    "launch_training.py": {
+      "bytes": 12997,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-repeat-pass-v1/training-v1/launch_training.py",
+      "sha256": "341de7a71908b181867a7a70c6dfb3305ed5b3791713e14b091fa73b0dd0034f"
+    },
+    "operate_training.py": {
+      "bytes": 7463,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-repeat-pass-v1/training-v1/operate_training.py",
+      "sha256": "b6bebc98660bc2985b7978ae443ab7f2d8b096e8a488c25e4dbdf9cf36a79f71"
+    },
+    "test_build_training_bundle.py": {
+      "bytes": 5884,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-repeat-pass-v1/training-v1/test_build_training_bundle.py",
+      "sha256": "70297ced559e32701b54dc27104e51a0e2e2cce3e6b4ce5ef0e7b139ff9beb03"
+    },
+    "test_launch_training.py": {
+      "bytes": 11493,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-repeat-pass-v1/training-v1/test_launch_training.py",
+      "sha256": "89d5ceb7b3432d1c4c43333bd58f3bc99a18b81c7c232f1745b88b5cd73b18ba"
+    },
+    "test_operate_training.py": {
+      "bytes": 4210,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-repeat-pass-v1/training-v1/test_operate_training.py",
+      "sha256": "c84000571d9c176d9c8de11f3ef646aced5dabc8311375914d93aa331700a8be"
+    }
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reviewer": "local_probe_review",
+  "route_qualified": false,
+  "schema": "qwen-granite-repeat-pass-training-infrastructure-review/v1",
+  "validation": {
+    "actual_historical_metadata_roundtrip": true,
+    "actual_producer_cpu_receipt": true,
+    "no_actual_build_or_gpu": true,
+    "pyright_errors": 0,
+    "ruff": "PASS",
+    "tests_passed": 28
+  },
+  "winner_selected": false
+}

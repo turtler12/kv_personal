@@ -1,0 +1,12 @@
+{
+  "config_sha256": "6bc42f23db78a0abb252dff5680b56f3d89763e3cf6b299008e079d1c40d774f",
+  "monitor_pid": 535050,
+  "output": "/home/ubuntu/model-mesh-20260926/qwen-granite-matched-fresh-coverage-v1/evaluation-v1/attempt-v1/run-v1",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-matched-fresh-coverage-evaluation-dispatch/v1",
+  "unix": 1791094552.565888,
+  "winner_selected": false
+}

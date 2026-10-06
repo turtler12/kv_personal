@@ -1,0 +1,125 @@
+{
+  "schema_version": "scale72-lower-lr-preparation-validation/v1",
+  "validation_passed": true,
+  "gpu_used": false,
+  "rows_per_split": {
+    "train": 512,
+    "dev": 64,
+    "test": 256,
+    "warmup": 16,
+    "final": 256
+  },
+  "frozen_identities": 424,
+  "historical_exclusions": 1004,
+  "target_token_ranges": {
+    "train": {
+      "128": [
+        128,
+        135
+      ],
+      "256": [
+        256,
+        263
+      ],
+      "512": [
+        512,
+        519
+      ],
+      "1024": [
+        1024,
+        1031
+      ]
+    },
+    "dev": {
+      "128": [
+        128,
+        135
+      ],
+      "256": [
+        256,
+        263
+      ],
+      "512": [
+        512,
+        519
+      ],
+      "1024": [
+        1024,
+        1031
+      ]
+    },
+    "test": {
+      "128": [
+        128,
+        135
+      ],
+      "256": [
+        256,
+        263
+      ],
+      "512": [
+        512,
+        519
+      ],
+      "1024": [
+        1024,
+        1031
+      ]
+    },
+    "warmup": {
+      "128": [
+        129,
+        135
+      ],
+      "256": [
+        257,
+        263
+      ],
+      "512": [
+        513,
+        519
+      ],
+      "1024": [
+        1025,
+        1031
+      ]
+    },
+    "final": {
+      "1024": [
+        1024,
+        1031
+      ],
+      "2048": [
+        2048,
+        2055
+      ],
+      "4096": [
+        4096,
+        4103
+      ],
+      "8192": [
+        8192,
+        8199
+      ]
+    }
+  },
+  "config_sha256": "cbadd87905ab34d49e576884b681926e223b4a924c096e688f48cc54c6db3ce5",
+  "iteration_sha256": "4c3e812efb499cab304cd93b27081d1388562513120108239c7722d8908be77a",
+  "evaluation_data_byte_identical": true,
+  "original_training_rows_retained": 512,
+  "derived_counterfactual_cases": 512,
+  "total_training_contexts": 1024,
+  "questions_per_update": 16,
+  "supervised_tokens_per_update": 32,
+  "derived_counterfactual_sha256": "7ad4859da6636530ceef3ef6ed1c5751e1692999a9c0bc33e4ed5a5caf60b513",
+  "parent_config_sha256": "dfae9637b71fc060076aeb2ba13b4953d3544e95df43e3aa766d0566c17fb5a0",
+  "parent_independent_audit_sha256": "148dd6d167a9be8cb98b029266a6f1ffec778919366d8dbdae83bce9285c8b64",
+  "parent_lr": 1e-05,
+  "new_lr": 7.5e-06,
+  "parent_ridge_diagnostic_independent_audit_sha256": "1d9e237d279854936b15bf4d3fe4f4631c5cfd79dc026ab3ebaa2b7d2a189f21",
+  "parent_ridge_diagnostic_result_sha256": "39bb14e56aa7f8a2e3d985fa51d53bbaa7a6baba615c117aafdac64726ee752a",
+  "parent_ridge_diagnostic_done_sha256": "b9929ff59ad4591f18ce85d3cfe0086cc40daa98fc30494e46d57c78fb6b1341",
+  "parent_ridge_diagnostic_supervisor_sha256": "b76b7c5f1408e370deb91b312093e443c347eabed9dea1e0b4df3c2c9f0b3101",
+  "parent_ridge_diagnostic_exit_sha256": "d8e4f7fb859085fae952927f2bd91fe268767ea14c1dabb1fc6f7dec0d587aa6",
+  "audit_script_sha256": "3d2cf1fd810f22724ffa27d3180e89c2a5c46e4912e77d7bf00bb8975d2bdb36"
+}

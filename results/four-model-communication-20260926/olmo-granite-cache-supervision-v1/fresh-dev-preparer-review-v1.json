@@ -1,0 +1,69 @@
+{
+  "additional_quarantined_empty_metadata": [
+    {
+      "bytes": 0,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/native-roster-preflight-v1/failed-parity-gh200-v1/parity-v1/resource-observations.jsonl",
+      "reason": "historical_empty_resource_observation_log_no_rows",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/native-roster-preflight-v1/failed-parity-h100-v1/parity-v1/resource-observations.jsonl",
+      "reason": "historical_empty_resource_observation_log_no_rows",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "approved": true,
+  "plan": {
+    "bytes": 11826,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-cache-supervision-v1/PLAN.md",
+    "sha256": "0560a5355c063b13c3c45dc10a826420a4b0194880a8cd61ae7c5350691ff3af"
+  },
+  "predecessor_candidate": {
+    "bytes": 924345,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/fresh-dev-candidate-repair-v1.json",
+    "sha256": "3725a03352df79184659cd400150652a9b7d19f89f7c9ba8d4db5ee0298fdb0b"
+  },
+  "predecessor_preparer": {
+    "bytes": 43730,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/prepare_fresh_dev_repair.py",
+    "sha256": "0e08b931359df5d55ffc590ecc95e9870efe9e6d6e900a41ac2cf60680cebc3c"
+  },
+  "predecessor_review": {
+    "bytes": 9659,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/fresh-dev-preparer-repair-review-v1.json",
+    "sha256": "82e39fb21926b8f561d3776ef4552226354a4c54a9e569745bcb1c945a54be94"
+  },
+  "predecessor_tests": {
+    "bytes": 23736,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/test_prepare_fresh_dev_repair.py",
+    "sha256": "92c7f0fda8560da0cf3df77dc1409292c4ae3907acf43cc6d53a43c632eb7690"
+  },
+  "preparer": {
+    "bytes": 21382,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-cache-supervision-v1/prepare_fresh_dev.py",
+    "sha256": "0a337302502b9c8b364c9df7dc51574bba10b9f44936fae8632ee2cac883ca72"
+  },
+  "promotion_allowed": false,
+  "prospective_inputs": {
+    "bytes": 13911,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-cache-supervision-v1/prospective-inputs-v1.json",
+    "sha256": "54a6957505ccc23093ba69b5ee269908bb2b7db22045eac9db96b1c81ab92e6a"
+  },
+  "prospective_plan_review": {
+    "bytes": 736,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-cache-supervision-v1/prospective-plan-review-v1.json",
+    "sha256": "11510c703bb80097f1f1a14cd33583eb737c133aa259927ee04b2266bc80fe64"
+  },
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "olmo-granite-cache-supervision-fresh-dev-preparer-review/v1",
+  "tests": {
+    "bytes": 9576,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-cache-supervision-v1/test_prepare_fresh_dev.py",
+    "sha256": "2ebcce3572912020029929a62eeedf9967fedd5220ed5ddcc6f2866baf2d2e20"
+  },
+  "verdict": "APPROVE_METADATA_ONLY_FRESH_DEV_PREPARER",
+  "winner_selected": false
+}

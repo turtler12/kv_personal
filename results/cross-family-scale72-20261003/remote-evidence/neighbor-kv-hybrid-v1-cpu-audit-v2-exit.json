@@ -1,0 +1,11 @@
+{
+  "audit_sha256": "127b0a46e45ac4f813a37b46759b91260b8a63deff6a9e20ca7886d09af12064",
+  "command": [
+    "/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python",
+    "-u",
+    "/home/ubuntu/cross-family-scale72-20261003/kv-hybrid-cpu-audit-src-v2/audit_neighbor_kv_hybrids_decode_v2.py"
+  ],
+  "exit_code": 0,
+  "finished": 1791219771.5449548,
+  "started": 1791219752.4424336
+}

@@ -1,0 +1,86 @@
+{
+  "observed_unix": 1791018061.278921,
+  "status": {
+    "FAILED.json": null,
+    "cleanup.json": {
+      "allocated_bytes": 0,
+      "reserved_bytes": 0,
+      "strict_zero": true
+    },
+    "dispatch.json": {
+      "config_sha256": "19c1a6cdc875366285037d77e746bc83e3e3aad531b1a3d98ad49071a577b067",
+      "monitor_pid": 494384,
+      "output": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/training-v1/attempt-v1/run-v1",
+      "promotion_allowed": false,
+      "qualification_allowed": false,
+      "quality_certified": false,
+      "route_qualified": false,
+      "schema": "qwen-granite-coverage-extension-training-dispatch/v1",
+      "unix": 1791017504.2568533,
+      "winner_selected": false
+    },
+    "exit.json": {
+      "child_reaped": true,
+      "config_sha256": "19c1a6cdc875366285037d77e746bc83e3e3aad531b1a3d98ad49071a577b067",
+      "cublas_workspace_config": ":4096:8",
+      "finished_unix": 1791018040.3210845,
+      "monitor_pid": 494384,
+      "pid": 494385,
+      "promotion_allowed": false,
+      "qualification_allowed": false,
+      "quality_certified": false,
+      "returncode": 0,
+      "route_qualified": false,
+      "signals_received": [],
+      "signals_sent": [],
+      "started_unix": 1791017504.2805874,
+      "timed_out": false,
+      "timeout_seconds": 3600.0,
+      "winner_selected": false
+    },
+    "gpu_owners": [],
+    "latest_training_case": "wikitext-train-215dd5ff07e49a61696ad358",
+    "launch.json": {
+      "config_sha256": "19c1a6cdc875366285037d77e746bc83e3e3aad531b1a3d98ad49071a577b067",
+      "cublas_workspace_config": ":4096:8",
+      "monitor_pid": 494384,
+      "pid": 494385,
+      "promotion_allowed": false,
+      "qualification_allowed": false,
+      "quality_certified": false,
+      "route_qualified": false,
+      "started_unix": 1791017504.2805874,
+      "timeout_seconds": 3600.0,
+      "winner_selected": false
+    },
+    "monitor-launch.json": {
+      "arguments": [
+        "/home/ubuntu/model-mesh-20260926/runtime/bin/python",
+        "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/training-v1/code-v1/launch_training.py",
+        "--config",
+        "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/training-v1/code-v1/protocol-gh200-v1.json",
+        "--config-sha256",
+        "19c1a6cdc875366285037d77e746bc83e3e3aad531b1a3d98ad49071a577b067",
+        "--monitor"
+      ],
+      "config_sha256": "19c1a6cdc875366285037d77e746bc83e3e3aad531b1a3d98ad49071a577b067",
+      "monitor_pid": 494384,
+      "output": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/training-v1/attempt-v1/run-v1",
+      "promotion_allowed": false,
+      "qualification_allowed": false,
+      "quality_certified": false,
+      "route_qualified": false,
+      "schema": "qwen-granite-coverage-extension-training-monitor-launch/v1",
+      "unix": 1791017504.2568533,
+      "winner_selected": false
+    },
+    "result.json": {
+      "cleanup": {
+        "bytes": 73,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/training-v1/attempt-v1/run-v1/cleanup.json",
+        "sha256": "645830e964e745608c2db7efb061196358d562ccdee4c29b4fc630aa0c607e4b"
+      }
+    },
+    "updates_complete": 512
+  }
+}

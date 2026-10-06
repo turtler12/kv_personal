@@ -1,0 +1,25 @@
+{
+  "approved": true,
+  "data_selection_approved": false,
+  "gpu_execution_approved": false,
+  "implementation_approved": false,
+  "plan": {
+    "bytes": 11479,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-repeat-pass-bridge-v1/PLAN.md",
+    "sha256": "3e2957b13cefafd1b3d20364e0784512da1d7e6db4302e7b7f1e19b0eb99b0ed"
+  },
+  "promotion_allowed": false,
+  "prospective_inputs": {
+    "bytes": 18364,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-repeat-pass-bridge-v1/prospective-inputs-v1.json",
+    "sha256": "c4a91f0464d4d71d00dd88baed318c389b5354f2b6b7c0a8935a2f7d2f24b7d3"
+  },
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reviewer": "local_probe_review",
+  "route_qualified": false,
+  "schema": "qwen-granite-repeat-pass-bridge-prospective-plan-review/v1",
+  "scope": "prospective_plan_only",
+  "verdict": "APPROVE_FIXED_REPEAT_PASS_BRIDGE_PLAN",
+  "winner_selected": false
+}

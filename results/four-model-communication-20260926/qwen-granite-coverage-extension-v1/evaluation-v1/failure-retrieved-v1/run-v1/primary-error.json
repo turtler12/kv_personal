@@ -1,0 +1,10 @@
+{
+  "error_message": "'protected_pid'",
+  "error_type": "KeyError",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "traceback": "Traceback (most recent call last):\n  File \"/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-v1/code-v1/eval_phase.py\", line 1033, in execute\n    mods[\"fit_probe\"].resource_row(config, guard, torch, \"target-model-loaded\"),\n  File \"/home/ubuntu/model-mesh-20260926/qwen-granite-generalization-v1/code-v1/fit_probe.py\", line 564, in resource_row\n    **guard.resources(dict(config), admission=False),\n  File \"/home/ubuntu/model-mesh-20260926/qwen-granite-generalization-v1/code-v1/resource_guard.py\", line 180, in resources\n    if pid not in {limits['protected_pid'], os.getpid()}:\nKeyError: 'protected_pid'\n",
+  "winner_selected": false
+}

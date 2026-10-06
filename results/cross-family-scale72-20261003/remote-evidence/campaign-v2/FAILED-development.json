@@ -1,0 +1,5 @@
+{
+  "error": "ValueError('original and counterfactual answers must differ for wrong-prefix arms')",
+  "time": 1791009785.201927,
+  "traceback": "Traceback (most recent call last):\n  File \"/home/ubuntu/cross-family-scale72-20261003/src-v1/research/router/research/real_kv_transfer/cross_family_scale72.py\", line 1101, in main\n    return _development(args)\n  File \"/home/ubuntu/cross-family-scale72-20261003/src-v1/research/router/research/real_kv_transfer/cross_family_scale72.py\", line 961, in _development\n    paired = run_paired_rows(\n  File \"/home/ubuntu/cross-family-scale72-20261003/src-v1/research/router/research/real_kv_transfer/cross_family_sparse_experiment.py\", line 391, in run_paired_rows\n    row = evaluate_one(\n  File \"/usr/lib/python3/dist-packages/torch/utils/_contextlib.py\", line 116, in decorate_context\n    return func(*args, **kwargs)\n  File \"/home/ubuntu/cross-family-scale72-20261003/src-v1/research/router/research/real_kv_transfer/cross_family_scale_eval.py\", line 153, in evaluate_one\n    raise ValueError(\nValueError: original and counterfactual answers must differ for wrong-prefix arms\n"
+}

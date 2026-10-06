@@ -1,0 +1,1 @@
+{"observed_unix": 1791260004.3592787, "gpu_uuid": "GPU-6921986c-762e-7cca-b03f-abc354e13109", "free_bytes": 63507005440, "host_available_bytes": 517031067648, "disk_free_bytes": 2330636951552, "gpu_owners": "", "lock_free": true, "lock": {"device": 64769, "inode": 19190451, "path": "/home/ubuntu/model-mesh-20260926/.counterfactual-cuda-fp32.lock"}, "attempt_absent": true}

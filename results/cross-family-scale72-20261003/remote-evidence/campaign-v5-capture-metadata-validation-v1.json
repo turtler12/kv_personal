@@ -1,0 +1,33 @@
+{
+  "artifact_sha256": {
+    "capture_events_extract": "8f25e6876312e8bf2ae8a76c21fc87f56683b4a3b5ca0f3ccb286f095fa05253",
+    "capture_manifest": "3b2d420c0cac14470112728557321c47f98dee392915f3b3df4ef7ca01bbe3f8",
+    "derived_counterfactual_cases": "7ad4859da6636530ceef3ef6ed1c5751e1692999a9c0bc33e4ed5a5caf60b513",
+    "paired_capture_contexts": "992842169fdd84b8c83b211b752561a5a12f3f04a40af3763efa91eae44b9585",
+    "prepare_tokenizer_audit": "3ca89801ef15ec9b3f9988d960e525ceb1b78caf1e20cfa58896ced9cc099366"
+  },
+  "campaign": "campaign-v5",
+  "checks": {
+    "context_ids_prefix_identities_token_hashes_match_prepared_cases": true,
+    "event_context_file_case_matches": true,
+    "events_completed_sequential_1_to_1024": true,
+    "manifest_positive_bytes_and_sha256_format": true,
+    "ordered_original_counterfactual_pairs": true,
+    "preparation_audit_derived_sha_bound": true,
+    "unique_capture_files": true
+  },
+  "counts": {
+    "capture_events": 1024,
+    "contexts": 1024,
+    "derived_cases": 512,
+    "manifest_entries": 1024,
+    "original_cases": 512
+  },
+  "limitations": [
+    "No capture tensor payload was loaded, read, or rehashed locally; manifest tensor digests were format-checked only.",
+    "Training is active and train/DONE.json was absent at validation time; this does not validate updates, optimizer metrics, checkpoints, selection, development, final, quality, or performance."
+  ],
+  "schema_version": "independent-scale72-v5-capture-metadata-validation/v1",
+  "scope": "retrieved capture manifest/context/event metadata only; original and counterfactual case provenance checked against frozen prepared JSON and CPU audit",
+  "validation_passed": true
+}

@@ -1,0 +1,37 @@
+{
+  "approved": true,
+  "audit": {
+    "bytes": 70970556,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/data-audit-count-contract-v1/availability-audit-v1.json",
+    "sha256": "7c73eaaa80b0d549c479b3798d8fc0b1da61f2ac42b46a8713f307178ffab48c"
+  },
+  "auditor": {
+    "bytes": 13737,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/prepare_availability_count_contract.py",
+    "sha256": "0541324284463187ec32bc3acb1216ca62a87148f0440541cc0d3b0b2c8de825"
+  },
+  "auditor_code_review": {
+    "bytes": 4293,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/count-contract-code-review-v1.json",
+    "sha256": "9849fd0a32713ac37cc4a46bb2bcaeeb040dbcfe626c380256e7b7f8d009cba5"
+  },
+  "auditor_tests": {
+    "bytes": 8125,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/test_prepare_availability_count_contract.py",
+    "sha256": "63bff6fad6062a543d4f759900e996d9d9c05aa7759710b8541263572fa4ec36"
+  },
+  "clarification": {
+    "bytes": 3408,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/IDENTITY-EXTRACTION-CLARIFICATION.md",
+    "sha256": "6f44b3b7f2da8dba1b203a59e792d2c99ad8ae67f834bf7508327b4b2d71cb1f"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reviewed_by": "root_independent_inventory_replay",
+  "route_qualified": false,
+  "schema": "qwen-granite-matched-fresh-coverage-availability-audit-independent-acceptance/v1",
+  "scope": "Metadata availability only; no cases selected or models executed.",
+  "verdict": "ACCEPT_FROZEN_ELIGIBILITY_INVENTORIES",
+  "winner_selected": false
+}

@@ -1,0 +1,15 @@
+{
+  "approved": true,
+  "archive_sha256": "bc736c3b1a42a9f3a3e33556fd499a7971d5aa379e463e108ddec64deeb9e475",
+  "config_sha256": "2e08b038bb1a3268f6cf389fe749fea09ba17ef6df6a60aac483a425fce24a3d",
+  "driver_sha256": "b230b1ff110101a7ea82f9955d3714435dfe816d6a26cc341bc9ab9f8f82a0a4",
+  "launcher_sha256": "e59e4859cbfaf1ac726471daa1f2e24d9a832077a46447758d24784e8682652e",
+  "manifest_sha256": "5f4e98904ec4bd642307758f2bc6a0be91be1a72ef9330b32ae296427a7aa0aa",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "olmo-granite-selected-layer-training-independent-readiness/v1",
+  "verdict": "APPROVE_FROZEN_SELECTED_LAYER_TRAINING",
+  "winner_selected": false
+}

@@ -1,0 +1,34 @@
+{
+  "files": [
+    {
+      "bytes": 785536249,
+      "device": 64769,
+      "inode": 168510348,
+      "mtime_ns": 1790997538065716312,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/training-admission-retry-v1/attempt-v1/run-v1/training/adapter-endpoint-02048.pt"
+    },
+    {
+      "bytes": 785536377,
+      "device": 64769,
+      "inode": 168512913,
+      "mtime_ns": 1791011152387753535,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-coverage-extension-v1/training-v1/attempt-v1/run-v1/training/adapter-endpoint-04096.pt"
+    },
+    {
+      "bytes": 785536249,
+      "device": 64769,
+      "inode": 168507946,
+      "mtime_ns": 1790982614026903378,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-adapter-fit-v1/attempt-v1/run-v1/training/adapter-seeded-untrained.pt"
+    }
+  ],
+  "historical_files_hashed": 0,
+  "promotion_allowed": false,
+  "provenance": "Copied accepted prior evaluation and new training hash-time stat evidence; producer and collector must recheck current identity.",
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "olmo-granite-coverage-extension-evaluation-checkpoint-stat-anchors/v1",
+  "training_physical_closure_sha256": "810b96b3dc57650a9edecdbb48ec0241ab017a7bbf9c02bddecd1b307b452bb4",
+  "winner_selected": false
+}

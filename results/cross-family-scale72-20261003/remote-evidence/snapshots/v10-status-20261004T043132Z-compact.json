@@ -1,0 +1,63 @@
+{
+  "pid": 2391934,
+  "status": "running",
+  "stage": "smoke",
+  "worker_pid": 2391940,
+  "time": 1791088272.5763767,
+  "completed": [],
+  "error": null,
+  "source_version": "src-v9",
+  "campaign": "campaign-v10",
+  "admission": {
+    "disk_free_bytes": 26144842919936,
+    "gpu_processes": "",
+    "gpus": [
+      [
+        "0",
+        "GPU-f8302f61-3a57-df07-2e7b-f7b6b28a89d7",
+        "81080"
+      ],
+      [
+        "1",
+        "GPU-01546b89-6962-883d-f7ba-1f9cf415857f",
+        "81080"
+      ],
+      [
+        "2",
+        "GPU-b4b39a16-29bd-a4b2-319f-2972dbf09d01",
+        "81080"
+      ],
+      [
+        "3",
+        "GPU-6256d5d8-157e-8e41-85e2-8b2ff6dcd06b",
+        "81080"
+      ],
+      [
+        "4",
+        "GPU-ea009b3e-2d3e-9919-80ab-32f9d9c9643f",
+        "81080"
+      ],
+      [
+        "5",
+        "GPU-1eb2f5ea-1cb6-f9c0-dd7e-623b52618563",
+        "81080"
+      ],
+      [
+        "6",
+        "GPU-780a85bb-fa82-8b95-d13c-f974ec48477b",
+        "81080"
+      ],
+      [
+        "7",
+        "GPU-1376d956-093f-18f2-7bed-cdb5f616ad61",
+        "81080"
+      ]
+    ],
+    "host_memory_available_bytes": 1863599988736
+  },
+  "observed_time": 1791088292.4317837,
+  "gpus": "0, 15851, 0\n1, 48111, 0\n2, 45731, 12\n3, 44069, 0\n4, 0, 0\n5, 0, 0\n6, 0, 0\n7, 0, 0\n",
+  "gpu_processes": "GPU-f8302f61-3a57-df07-2e7b-f7b6b28a89d7, 2391940, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\nGPU-01546b89-6962-883d-f7ba-1f9cf415857f, 2391940, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\nGPU-b4b39a16-29bd-a4b2-319f-2972dbf09d01, 2391940, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\nGPU-6256d5d8-157e-8e41-85e2-8b2ff6dcd06b, 2391940, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n",
+  "supervisor_log_tail": "",
+  "stage_log_tail": "`torch_dtype` is deprecated! Use `dtype` instead!\n\nLoading checkpoint shards:   0%|          | 0/4 [00:00<?, ?it/s]\nLoading checkpoint shards:  25%|\u2588\u2588\u258c       | 1/4 [00:01<00:03,  1.10s/it]\nLoading checkpoint shards:  50%|\u2588\u2588\u2588\u2588\u2588     | 2/4 [00:01<00:01,  1.10it/s]\nLoading checkpoint shards:  75%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c  | 3/4 [00:02<00:00,  1.18it/s]\nLoading checkpoint shards: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 4/4 [00:02<00:00,  1.64it/s]\nLoading checkpoint shards: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 4/4 [00:02<00:00,  1.38it/s]\n\nLoading checkpoint shards:   0%|          | 0/37 [00:00<?, ?it/s]\nLoading checkpoint shards:   3%|\u258e         | 1/37 [00:00<00:22,  1.63it/s]\nLoading checkpoint shards:   5%|\u258c         | 2/37 [00:01<00:22,  1.56it/s]\nLoading checkpoint shards:   8%|\u258a         | 3/37 [00:01<00:20,  1.66it/s]\nLoading checkpoint shards:  11%|\u2588         | 4/37 [00:02<00:20,  1.65it/s]\nLoading checkpoint shards:  14%|\u2588\u258e        | 5/37 [00:03<00:21,  1.50it/s]\nLoading checkpoint shards:  16%|\u2588\u258c        | 6/37 [00:03<00:21,  1.46it/s]\nLoading checkpoint shards:  19%|\u2588\u2589        | 7/37 [00:04<00:20,  1.45it/s]\nLoading checkpoint shards:  22%|\u2588\u2588\u258f       | 8/37 [00:05<00:20,  1.42it/s]\nLoading checkpoint shards:  24%|\u2588\u2588\u258d       | 9/37 [00:05<00:18,  1.48it/s]\nLoading checkpoint shards:  27%|\u2588\u2588\u258b       | 10/37 [00:06<00:18,  1.46it/s]\nLoading checkpoint shards:  30%|\u2588\u2588\u2589       | 11/37 [00:07<00:16,  1.54it/s]\nLoading checkpoint shards:  32%|\u2588\u2588\u2588\u258f      | 12/37 [00:07<00:15,  1.59it/s]\nLoading checkpoint shards:  35%|\u2588\u2588\u2588\u258c      | 13/37 [00:08<00:14,  1.62it/s]\nLoading checkpoint shards:  38%|\u2588\u2588\u2588\u258a      | 14/37 [00:09<00:14,  1.60it/s]\nLoading checkpoint shards:  41%|\u2588\u2588\u2588\u2588      | 15/37 [00:09<00:13,  1.65it/s]\nLoading checkpoint shards:  43%|\u2588\u2588\u2588\u2588\u258e     | 16/37 [00:10<00:12,  1.66it/s]\nLoading checkpoint shards:  46%|\u2588\u2588\u2588\u2588\u258c     | 17/37 [00:10<00:12,  1.63it/s]"
+}

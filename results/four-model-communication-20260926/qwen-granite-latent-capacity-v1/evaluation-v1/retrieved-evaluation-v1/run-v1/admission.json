@@ -1,0 +1,16 @@
+{
+  "free_disk_bytes": 2349567602688,
+  "gpu": {
+    "free_bytes": 63507005440,
+    "total_bytes": 102625181696,
+    "uuid": "GPU-6921986c-762e-7cca-b03f-abc354e13109"
+  },
+  "host_memory": {
+    "available_bytes": 516992335872,
+    "process_rss_bytes": 478216192
+  },
+  "own_bytes": 0,
+  "processes": [],
+  "schema": "qwen-granite-latent-capacity-evaluation-admission/v1",
+  "unix": 1791225430.9684322
+}

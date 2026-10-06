@@ -1,0 +1,16 @@
+{
+  "free_disk_bytes": 2483841069056,
+  "gpu": {
+    "free_bytes": 80333504512,
+    "total_bytes": 102625181696,
+    "uuid": "GPU-6921986c-762e-7cca-b03f-abc354e13109"
+  },
+  "host_memory": {
+    "available_bytes": 515246915584,
+    "process_rss_bytes": 518062080
+  },
+  "own_bytes": 0,
+  "processes": [],
+  "schema": "qwen-granite-matched-fresh-coverage-source-capture-admission/v1",
+  "unix": 1791088283.1074352
+}

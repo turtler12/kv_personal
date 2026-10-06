@@ -1,0 +1,237 @@
+{
+  "schema": "onetriangle.runtime-deployment.v3",
+  "completed": 1791165917.817808,
+  "purpose": "request-local seeded sampling support",
+  "manifest": "deployment-manifest-v3.json",
+  "manifest_sha256": "acec0f2d84e8591003662dfa040b3d99bef80f0ccb7c5fd88baabc60461f7d11",
+  "launch": {
+    "pid": 2509666,
+    "supervisor_pid": 2509659,
+    "gpus": "4,5,6",
+    "command": [
+      "env",
+      "ONETRIANGLE_LOCAL_FILES_ONLY=true",
+      "ONETRIANGLE_MAX_CONTEXT_TOKENS=16384",
+      "ONETRIANGLE_MAX_SESSIONS=8",
+      "ONETRIANGLE_MAX_CACHE_BYTES=17179869184",
+      "ONETRIANGLE_MAPPER_PATHS={\"qwen3-8b->qwen3-32b\":\"/home/ubuntu/onetriangle-qwen-generalization-20261004/weights/best.pt\"}",
+      "/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python",
+      "demos/onetriangle-transfer/server.py",
+      "--engine",
+      "--port",
+      "8776",
+      "--results",
+      "/home/ubuntu/onetriangle-qwen-generalization-20261004/results"
+    ],
+    "started": 1791165832.8043447
+  },
+  "deployed_hashes": {
+    "demos/onetriangle-transfer/engine.py": "962952889ae7d4a83773021a13a5bbe6a6fe13a3793677f1c873a437f64b20e2",
+    "demos/onetriangle-transfer/onetriangle.py": "71375ff1794cc80d8de9047841f14ca65e5ee8fed1cb7c54042da1f8ca1f6e1d",
+    "demos/onetriangle-transfer/server.py": "9ea0684546f88f82fb1bfc7ee8781ba90ff135695b4d2cc5cb35d8a5c54c6fd5",
+    "demos/onetriangle-transfer/index.html": "f72d5c2f7cbeb26ac69cce88d13c640419dd14155ae37ab435ddabfd389eb9b2"
+  },
+  "pre_restart_health": "pre-restart-health-v3.json",
+  "post_health": {
+    "status": "ready",
+    "ready": true,
+    "error": null,
+    "loaded_models": [
+      "qwen3-32b",
+      "qwen3-8b"
+    ],
+    "sessions": 0,
+    "cache_bytes": 0,
+    "loaded_mappers": [],
+    "telemetry": {
+      "qwen3-8b": {
+        "prefill_tokens": 14,
+        "transfer_native_tokens": 0,
+        "transfer_refresh_tokens": 0,
+        "decode_forward_tokens": 150
+      },
+      "qwen3-32b": {
+        "prefill_tokens": 0,
+        "transfer_native_tokens": 0,
+        "transfer_refresh_tokens": 0,
+        "decode_forward_tokens": 0
+      }
+    }
+  },
+  "gpu_evidence": "deployment-v3-remote.txt",
+  "gpu_leases": {
+    "4": "held",
+    "5": "held",
+    "6": "held"
+  },
+  "foreign_process": {
+    "pid": 2509094,
+    "physical_gpus": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "untouched": true
+  },
+  "smoke": {
+    "raw_path": "sampling-smoke-v3-raw.json",
+    "raw_sha256": "8bd9466f811ec41deaf221bf6d54ca4e2a2f6ed61fd505ecc9b62fe3ade5a510",
+    "model": "qwen3-8b",
+    "context_sha256": "ddf43c8f57306a51f0553f1cd64c8f3e99c0ef956d9e349af1565ff4dccf81fd",
+    "prefill_ms": 327.795937191695,
+    "comparisons": {
+      "same_seed_after_intervening_equal": true,
+      "different_seed_differs": true,
+      "top_k_one_equals_greedy": true
+    },
+    "decodes": {
+      "seed17_first": {
+        "generation_token_ids": [
+          6217,
+          3253,
+          25958,
+          151645
+        ],
+        "sampling_policy": {
+          "mode": "sample",
+          "temperature": 0.6,
+          "top_p": 0.95,
+          "top_k": 20,
+          "seed": 17
+        },
+        "first_token_ms": 399.4407360441983,
+        "decode_ms": 512.7913570031524,
+        "forward_audit": "model_forward_pre_hook",
+        "target_forward_lengths": [
+          27,
+          1,
+          1,
+          1
+        ],
+        "finish_reason": "eos"
+      },
+      "seed91_intervening": {
+        "generation_token_ids": [
+          6217,
+          3253,
+          20806,
+          151645
+        ],
+        "sampling_policy": {
+          "mode": "sample",
+          "temperature": 0.6,
+          "top_p": 0.95,
+          "top_k": 20,
+          "seed": 91
+        },
+        "first_token_ms": 25.486081838607788,
+        "decode_ms": 85.78042173758149,
+        "forward_audit": "model_forward_pre_hook",
+        "target_forward_lengths": [
+          27,
+          1,
+          1,
+          1
+        ],
+        "finish_reason": "eos"
+      },
+      "seed17_repeated": {
+        "generation_token_ids": [
+          6217,
+          3253,
+          25958,
+          151645
+        ],
+        "sampling_policy": {
+          "mode": "sample",
+          "temperature": 0.6,
+          "top_p": 0.95,
+          "top_k": 20,
+          "seed": 17
+        },
+        "first_token_ms": 23.701630998402834,
+        "decode_ms": 81.31903922185302,
+        "forward_audit": "model_forward_pre_hook",
+        "target_forward_lengths": [
+          27,
+          1,
+          1,
+          1
+        ],
+        "finish_reason": "eos"
+      },
+      "greedy": {
+        "generation_token_ids": [
+          6217,
+          3253,
+          20806,
+          151645
+        ],
+        "sampling_policy": {
+          "mode": "greedy",
+          "temperature": 0.0,
+          "top_p": 1.0,
+          "top_k": 0,
+          "seed": null
+        },
+        "first_token_ms": 24.21838417649269,
+        "decode_ms": 80.88607620447874,
+        "forward_audit": "model_forward_pre_hook",
+        "target_forward_lengths": [
+          27,
+          1,
+          1,
+          1
+        ],
+        "finish_reason": "eos"
+      },
+      "top_k_one": {
+        "generation_token_ids": [
+          6217,
+          3253,
+          20806,
+          151645
+        ],
+        "sampling_policy": {
+          "mode": "sample",
+          "temperature": 0.6,
+          "top_p": 0.95,
+          "top_k": 1,
+          "seed": 123
+        },
+        "first_token_ms": 23.78664491698146,
+        "decode_ms": 80.76739590615034,
+        "forward_audit": "model_forward_pre_hook",
+        "target_forward_lengths": [
+          27,
+          1,
+          1,
+          1
+        ],
+        "finish_reason": "eos"
+      }
+    },
+    "sessions_after": 0,
+    "cache_bytes_after": 0
+  },
+  "qasper_baseline_immutable": {
+    "path": "results/onetriangle-qwen-generalization-20261004/qasper-v4-baseline.json",
+    "sha256": "c55c69e1491ff8ca8dc956979f0d38201c879090616bb914f379151551a9d320",
+    "expected_sha256": "c55c69e1491ff8ca8dc956979f0d38201c879090616bb914f379151551a9d320",
+    "unchanged": true
+  },
+  "local_ui": {
+    "pid": 21306,
+    "restarted": false,
+    "reason": "The running UI already loaded the identical server hash and serves index.html from disk per request.",
+    "served_index_sha256": "f72d5c2f7cbeb26ac69cce88d13c640419dd14155ae37ab435ddabfd389eb9b2",
+    "expected_index_sha256": "f72d5c2f7cbeb26ac69cce88d13c640419dd14155ae37ab435ddabfd389eb9b2"
+  },
+  "validation": {
+    "owner_suite": "104 tests passed",
+    "root_targeted_suite": "39 passed, 10 subtests passed",
+    "ruff": "passed",
+    "compile": "passed"
+  }
+}

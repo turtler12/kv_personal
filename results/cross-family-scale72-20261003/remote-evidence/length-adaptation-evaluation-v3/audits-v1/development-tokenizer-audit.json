@@ -1,0 +1,131 @@
+{
+  "actual_raw_source_target_suffix_geometry_verified": true,
+  "adoption_sha256": "adad7bbcca63216757445dc7fce0a3cfbc5a9cc1551616aa0c03d04edebc68dc",
+  "answer_and_eos_supervision_checked": true,
+  "arm_specific_cache_geometry_verified": true,
+  "campaign": "length-adaptation-evaluation-v3",
+  "canonical_predecessor_rejection": {
+    "artifact_sha256": {
+      "audit": "01503a36264fdfbabe48b7d3630ab78455783298a3712f93604fe3a1ce02780b",
+      "prepare_done": "f28479d6dc7eea7d80df3fd05152b4316719857f4da174991e9ab69deed1cba2",
+      "rows": "1c9a44efe995c247eac0df42169443761a0076cf07c99e83bfed9aaaa0cb4be2",
+      "schedule": "6ff8a0d44ef26c7d5c3c03e7607948c5fee641d2bd1487bb02786af48baca4fb",
+      "selection": "09778164a850588d5e7bbaf36bbaa6884b0d055e27fbd4943c092cef93fe6974",
+      "train_done": "a62df9a8959853754719e0c97a2c1e6bc0caa2170d63361fe8934d666e87b834"
+    },
+    "campaign": "length-adaptation-evaluation-v1",
+    "final_has_not_run": true,
+    "policy_sha256": "5736e781b23f7d6abb18005f3c9f610b1213fa8bdf8d6bce5befcc4dfd730acd",
+    "protocol_valid": true,
+    "scientific_acceptance_passed": false,
+    "selected_adaptation_step": 64
+  },
+  "case_count": 256,
+  "case_geometry_sha256": "cebab3ff621014d452c60b113ec9a7021b6922ebae09964983105376b36d46ed",
+  "cases_sha256": "1f3d307234328bbae1c896b86d05c44cd1a1a0bc590e2d1a74e61a9c794c80e1",
+  "config_sha256": "6ff89fadd94c0de4a1a045342803f65372f42b2d06bdc0d6df361b6e05802257",
+  "cpu_only": true,
+  "dataset_text_or_token_arrays_emitted": false,
+  "excluded_identities_sha256": "405afc5dfd4b4fd265725df1b7787c3d6a08bc77ad082e38af2e622255c85f5b",
+  "final_data_bound_via_preparation_audit": true,
+  "final_data_bytes_read": false,
+  "frozen_evaluation_data_sha256": {
+    "data/dev.json": "0c806a4250870c3581b17b45514d98fc4c0d87b704102d7759349e90063cdd91",
+    "data/final.json": "97f8b615d45791e67a40ee88943d4314c6b2feedd3b017c7f502f7fcb5ab57eb",
+    "data/warmup.json": "97d26a6349050249e01a41f795f8f1cbc2fbb4cd379d55faec43919da54de832"
+  },
+  "historical_exclusions": 1004,
+  "identity_set_sha256": "e1272489aafaeb29f3e2cf7411d25b468e073bcf6d4e7173c762f8697d5f9622",
+  "inherited_token_geometry_policy": {
+    "actual_paired_raw_geometry_bound": true,
+    "actual_source_geometry_recomputed": true,
+    "frozen_paired_case_bytes_changed": false,
+    "original_v1_failed_condition": "case_source_token_count",
+    "schema_version": "scale72-lower-lr-adaptation-token-geometry-policy/v1",
+    "source_version": "completed-length-adaptation-audit-src-v2",
+    "stale_metadata_case_count": 256
+  },
+  "length_counts": {
+    "1024": 64,
+    "2048": 64,
+    "4096": 64,
+    "8192": 64
+  },
+  "models": {
+    "source": {
+      "files_sha256": {
+        "config.json": "29e4c210b0d6ac178b16b2a255a568bdb23b581e50ca1ef6a6d071dd85704e6e",
+        "tokenizer.json": "79e3e522635f3171300913bb421464a87de6222182a0570b9b2ccba2a964b2b4",
+        "tokenizer_config.json": "24e8a6dc2547164b7002e3125f10b415105644fcf02bf9ad8b674c87b1eaaed6"
+      },
+      "path": "/home/ubuntu/cross-family-scale72-20261003/models/models--NousResearch--Meta-Llama-3.1-8B-Instruct/snapshots/d10aef7999a2b5ba950ab3974312feeedbfe0b77",
+      "tokenizer_class": "PreTrainedTokenizerFast"
+    },
+    "target": {
+      "files_sha256": {
+        "config.json": "14ca217334fe0fd10148413592d68c99eeb33431ed89c1afa130fee560be2a29",
+        "generation_config.json": "ea35dfb6fc5051b01114f9b995820d55dab01ed33ee490f6378b442af82c09f9",
+        "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+        "tokenizer_config.json": "5b5d4f65d0acd3b2d56a35b56d374a36cbc1c8fa5cf3b3febbbfabf22f359583"
+      },
+      "path": "/home/ubuntu/cross-family-scale72-20261003/models/models--Qwen--Qwen2.5-72B-Instruct/snapshots/1793d8dc84ca3da170f80213bdb82b082f9a65c0",
+      "tokenizer_class": "Qwen2TokenizerFast"
+    }
+  },
+  "paired_rows_checked": 3840,
+  "paired_rows_sha256": "3ee8a9964b8b499f6d4d0df2fa439f64e9642949b0299e1da445779b52b10d3a",
+  "parent_independent_audit_sha256": "949881f84ff73fffa3dd0528d69c556fbcbf6f12cc57875ed6c5a533ad22486a",
+  "parent_paired_cases_sha256": "1f3d307234328bbae1c896b86d05c44cd1a1a0bc590e2d1a74e61a9c794c80e1",
+  "parent_post_timing_tokenizer_audit_sha256": "f0fa2b82a124e5703d67bdbd211f2181a052f7b3b578821ffa6096108328a4d4",
+  "preparation_token_audit_sha256": "d8be53cb3850969f78f62a4c6e19bf52c969352b6f6a8fec0c38c0cef7651f6f",
+  "public_model_manifest_sha256": "3afe5d99b403a36af77a8e0c7e5709091bc4543a9f30d329a2b38109020b20ea",
+  "questions_checked": 256,
+  "schema_version": "scale72-lower-lr-adaptation-development-tokenizer-audit/v1",
+  "source_context_rows_checked": 2304,
+  "source_metadata_policy": "Actual source tokens and hashes are recomputed; known stale serialized source_tokens are retained as immutable V13 evidence and matched to its successful CPU audit.",
+  "source_token_ranges": {
+    "1024": [
+      1049,
+      1056
+    ],
+    "2048": [
+      2073,
+      2080
+    ],
+    "4096": [
+      4121,
+      4128
+    ],
+    "8192": [
+      8217,
+      8224
+    ]
+  },
+  "staging_done_sha256": "d7e7cbd5164617e0c8c3f565408e124fd4e6625a74e729f55b334289fd73b83f",
+  "stale_case_source_metadata_count": 256,
+  "stale_case_source_metadata_ids_sha256": "866828e1d8b11bd9662d5acbfdf31c298943eefc8c24852ec3d333fa8cfa821e",
+  "supervised_eos_generation_config_sha256": "ea35dfb6fc5051b01114f9b995820d55dab01ed33ee490f6378b442af82c09f9",
+  "supervised_eos_id": 151645,
+  "supervised_eos_source": "target generation_config.json first eos_token_id",
+  "target_token_ranges": {
+    "1024": [
+      1024,
+      1031
+    ],
+    "2048": [
+      2048,
+      2055
+    ],
+    "4096": [
+      4096,
+      4103
+    ],
+    "8192": [
+      8192,
+      8199
+    ]
+  },
+  "unique_factual_identities": 16,
+  "validation_passed": true,
+  "zero_source_rows_checked": 1536
+}

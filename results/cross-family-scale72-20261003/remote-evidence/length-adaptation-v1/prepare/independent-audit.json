@@ -1,0 +1,93 @@
+{
+  "assignment_seed": 202610041,
+  "base_to_length_assignment_sha256": "55c8ae1979ce724af7decf318a45fe0d3f85061832bfaa80d38cce1552989bf4",
+  "candidate": "length-adaptation-v1",
+  "captures_or_tensors_written": false,
+  "config_sha256": "417deef024e844a67fbf74e918b6219d68ebb4095c798d00d698c8de161f96fd",
+  "cpu_only": true,
+  "cuda_initialized": false,
+  "development_or_final_text_used": false,
+  "frozen_train_sha256": "81895b15a43d7ab86b35f4481ab68c0ef997263927502900dbbd586d8e994856",
+  "identity_pairs_sha256": "41b03b859ad5f36f4e8d167b21c409ecb5899ae2e8b5054da7d721ceff9e7407",
+  "length_counts": {
+    "1024": 32,
+    "2048": 32,
+    "4096": 32,
+    "8192": 32
+  },
+  "order_seed": 202610042,
+  "policy_sha256": "076c6fc7b7ff1b176879779f3e42cc62f893c5f1297fcf6c6c973a4f86ef4520",
+  "prepare_done_sha256": "f28479d6dc7eea7d80df3fd05152b4316719857f4da174991e9ab69deed1cba2",
+  "production_source_sha256": {
+    "cross_family_multigpu.py": "0b8b851da77f2a998543ebca55f967644cf02cd5f64e72e743db9f1b003186d6",
+    "cross_family_scale.py": "00b18dd978ab337c4365fb31886a74eadeac4f483451934ca3744bffe64e83a2",
+    "cross_family_scale72.py": "6db95e58e5124d66756d5ba93ebaab81566b38efb1332b92412fc3cf0f8f1130",
+    "cross_family_speed_experiments.py": "81887e2e7e807995012123fba9f712e0cc4f2257e972a6632a9c7f03601ea15d"
+  },
+  "questions_per_update": 16,
+  "schedule_rows": 128,
+  "schedule_sha256": "6ff8a0d44ef26c7d5c3c03e7607948c5fee641d2bd1487bb02786af48baca4fb",
+  "schema_version": "scale72-length-adaptation-preparation-audit/v1",
+  "script_sha256": "f9b34ba1b256f70b052c8b95eb547ac0c4717eeaf324f84c0735b737d869433a",
+  "source_token_ranges": {
+    "1024": [
+      1048,
+      1056
+    ],
+    "2048": [
+      2072,
+      2080
+    ],
+    "4096": [
+      4120,
+      4127
+    ],
+    "8192": [
+      8216,
+      8224
+    ]
+  },
+  "source_version": "length-adaptation-src-v1",
+  "supervised_tokens_per_update": 32,
+  "supervision_sha256": "2205770fe2f402aa758834dea716b801b84cfbb4792e40af6d61ac4648bde85f",
+  "target_token_ranges": {
+    "1024": [
+      1024,
+      1031
+    ],
+    "2048": [
+      2048,
+      2055
+    ],
+    "4096": [
+      4096,
+      4103
+    ],
+    "8192": [
+      8192,
+      8199
+    ]
+  },
+  "tokenizer_files_sha256": {
+    "source": {
+      "config.json": "29e4c210b0d6ac178b16b2a255a568bdb23b581e50ca1ef6a6d071dd85704e6e",
+      "special_tokens_map.json": "6f38c73729248f6c127296386e3cdde96e254636cc58b4169d3fd32328d9a8ec",
+      "tokenizer.json": "79e3e522635f3171300913bb421464a87de6222182a0570b9b2ccba2a964b2b4",
+      "tokenizer_config.json": "24e8a6dc2547164b7002e3125f10b415105644fcf02bf9ad8b674c87b1eaaed6"
+    },
+    "target": {
+      "config.json": "14ca217334fe0fd10148413592d68c99eeb33431ed89c1afa130fee560be2a29",
+      "merges.txt": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3",
+      "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+      "tokenizer_config.json": "5b5d4f65d0acd3b2d56a35b56d374a36cbc1c8fa5cf3b3febbbfabf22f359583",
+      "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+    }
+  },
+  "total_questions": 2048,
+  "total_supervised_tokens": 4096,
+  "trainer_sha256": "a4adb1da8d2684ae722c5a0604cae8a6de1880cd93ca46802e702557cdba7e7d",
+  "unique_base_ids": 128,
+  "unique_factual_identities": 256,
+  "update_order_sha256": "9d1c4de89dbf99cfc73dd561876f0f96334a76180388a6c5158aa159c0ad6eaf",
+  "validation_passed": true
+}

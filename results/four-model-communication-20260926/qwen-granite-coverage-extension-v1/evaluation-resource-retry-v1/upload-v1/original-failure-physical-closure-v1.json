@@ -1,0 +1,91 @@
+{
+  "child_and_monitor_absent": true,
+  "config_sha256": "80b1cafdc1e1740f71628ec4123a5f4b66f6fe218251bf08c11a38334ce188c0",
+  "contains_tensors": false,
+  "evaluation_rows": 0,
+  "files": {
+    "dispatch.json": {
+      "bytes": 480,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-v1/attempt-v1/dispatch.json",
+      "sha256": "811d3467c1ccb069378e8b98e293285ec050b1fb815b5086c55b7c0119884862"
+    },
+    "error.json": {
+      "bytes": 437,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-v1/attempt-v1/error.json",
+      "sha256": "5e765a59d1ae3e09a18945ea7c4d72e4b9df70123d8946f585b0b946ecb61a01"
+    },
+    "exit.json": {
+      "bytes": 541,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-v1/attempt-v1/exit.json",
+      "sha256": "07b85b6f398ed9c72e702769eef351f11978453a35d8b987391390c329375408"
+    },
+    "launch.json": {
+      "bytes": 389,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-v1/attempt-v1/launch.json",
+      "sha256": "5b56cc961d78908ff0cc7e1d30c59cc6c1619d2384782cdb235356d91f093731"
+    },
+    "monitor-launch.json": {
+      "bytes": 932,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-v1/attempt-v1/monitor-launch.json",
+      "sha256": "395a5900c1c6abe5c5c5d777a6c856c338de2a2a0282db9bab7828093667d80b"
+    },
+    "monitor.log": {
+      "bytes": 600,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-v1/attempt-v1/monitor.log",
+      "sha256": "7e3863d50cf2f51efd898eec17dea2c9c6b029a27d72dd4af837ce0546b6eeca"
+    },
+    "run-v1/FAILED.json": {
+      "bytes": 1231,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-v1/attempt-v1/run-v1/FAILED.json",
+      "sha256": "47085f36d8f91a10ca8c4a238c172700bcc9bea44a5ddafc8efae6da0dda10e2"
+    },
+    "run-v1/RUN.json": {
+      "bytes": 234,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-v1/attempt-v1/run-v1/RUN.json",
+      "sha256": "bda85a5555ce760b655969a99284a741c3f328811c8c35b57bc7dc640d278f1a"
+    },
+    "run-v1/admission.json": {
+      "bytes": 408,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-v1/attempt-v1/run-v1/admission.json",
+      "sha256": "753e3df46d42302f69681951bd5f0e64e2ced4ae32f19a82a489265092543a63"
+    },
+    "run-v1/cleanup-error-state.json": {
+      "bytes": 73,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-v1/attempt-v1/run-v1/cleanup-error-state.json",
+      "sha256": "645830e964e745608c2db7efb061196358d562ccdee4c29b4fc630aa0c607e4b"
+    },
+    "run-v1/model-before.json": {
+      "bytes": 113135,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-v1/attempt-v1/run-v1/model-before.json",
+      "sha256": "0129e6f9d75761bc2b893310238ce43d06aa8e346608b517a15ade6b7a6ebcb3"
+    },
+    "run-v1/primary-error.json": {
+      "bytes": 890,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-v1/attempt-v1/run-v1/primary-error.json",
+      "sha256": "c7a3f3f7970cb47fa12fa4cdfd33baa50cbc364e116b25cab5515f9432bdb6b3"
+    },
+    "run-v1/runtime-controls.json": {
+      "bytes": 458,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-v1/attempt-v1/run-v1/runtime-controls.json",
+      "sha256": "86ab5570dbc6ddf7555c4798014c12afe048759179004507485389cbf9e4f730"
+    },
+    "run.log": {
+      "bytes": 2724,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-v1/attempt-v1/run.log",
+      "sha256": "f119af655b460afa1ee63e8d0cac510eba9f9d48285f038244a2c9225f18e0e5"
+    }
+  },
+  "gpu_owners": [],
+  "historical_tensors_hashed": 0,
+  "native_reference_files": 0,
+  "new_tensors": 0,
+  "observed_unix": 1791018409.6124501,
+  "original_lock_free": true,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "returncode": 1,
+  "route_qualified": false,
+  "schema": "qwen-granite-coverage-extension-evaluation-failure-physical-closure/v1",
+  "winner_selected": false
+}

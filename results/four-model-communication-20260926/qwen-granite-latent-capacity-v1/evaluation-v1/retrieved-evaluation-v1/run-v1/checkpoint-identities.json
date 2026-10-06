@@ -1,0 +1,55 @@
+{
+  "after": {
+    "fixed_capacity_control_endpoint_03456_checkpoint": {
+      "bytes": 278287801,
+      "device": 64769,
+      "inode": 29046172,
+      "mtime_ns": 1791200351629481943,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/training-v1/attempt-v1/run-v1/fixed_capacity_control/adapter-endpoint-fixed_capacity_control-03456.pt"
+    },
+    "independent_rank64_treatment_endpoint_03456_checkpoint": {
+      "bytes": 341202867,
+      "device": 64769,
+      "inode": 29046185,
+      "mtime_ns": 1791201318431896665,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/training-v1/attempt-v1/run-v1/independent_rank64_treatment/adapter-endpoint-independent_rank64_treatment-03456.pt"
+    },
+    "seeded_untrained_checkpoint": {
+      "bytes": 278287609,
+      "device": 64769,
+      "inode": 28024586,
+      "mtime_ns": 1791007404477189683,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-adapter-fit-map-retry-v1/attempt-v1/run-v1/training/adapter-seeded-untrained.pt"
+    }
+  },
+  "before": {
+    "fixed_capacity_control_endpoint_03456_checkpoint": {
+      "bytes": 278287801,
+      "device": 64769,
+      "inode": 29046172,
+      "mtime_ns": 1791200351629481943,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/training-v1/attempt-v1/run-v1/fixed_capacity_control/adapter-endpoint-fixed_capacity_control-03456.pt"
+    },
+    "independent_rank64_treatment_endpoint_03456_checkpoint": {
+      "bytes": 341202867,
+      "device": 64769,
+      "inode": 29046185,
+      "mtime_ns": 1791201318431896665,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/training-v1/attempt-v1/run-v1/independent_rank64_treatment/adapter-endpoint-independent_rank64_treatment-03456.pt"
+    },
+    "seeded_untrained_checkpoint": {
+      "bytes": 278287609,
+      "device": 64769,
+      "inode": 28024586,
+      "mtime_ns": 1791007404477189683,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-adapter-fit-map-retry-v1/attempt-v1/run-v1/training/adapter-seeded-untrained.pt"
+    }
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-latent-capacity-evaluation-checkpoint-identities/v1",
+  "unchanged": true,
+  "winner_selected": false
+}

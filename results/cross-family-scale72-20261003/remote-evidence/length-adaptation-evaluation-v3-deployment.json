@@ -1,0 +1,10 @@
+{
+  "evaluation_launched": false,
+  "files": {
+    "evaluate_length_adaptation_v3.py": "c34ffe9d530147135e5dfc22adfa8ba814bf784c3d4f8fcd2ccb9af47712c3d5",
+    "supervise_length_adaptation_evaluation_v3.py": "b8b5e5cb7c943c40d09df803c5d3394ac5b724e09e9663aaff18fb6f860238db"
+  },
+  "manifest_sha256": "971bc83d13ebeeb0c3700f21b0542cdd84a67caa11764c20e51c43da8289330d",
+  "source": "/home/ubuntu/cross-family-scale72-20261003/length-adaptation-evaluation-src-v3",
+  "timestamp": 1791191761.5253558
+}

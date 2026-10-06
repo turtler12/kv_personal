@@ -1,0 +1,79 @@
+{
+  "approved": true,
+  "files": {
+    "COUNT-CONTRACT-AMENDMENT.md": {
+      "bytes": 4304,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/COUNT-CONTRACT-AMENDMENT.md",
+      "sha256": "06a23c16a8cd31a0edfdf8bb73c3972eda05e6fe9425af0bd4d5ecfd6f464903"
+    },
+    "prepare_availability_count_contract.py": {
+      "bytes": 13737,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/prepare_availability_count_contract.py",
+      "sha256": "0541324284463187ec32bc3acb1216ca62a87148f0440541cc0d3b0b2c8de825"
+    },
+    "test_prepare_availability_count_contract.py": {
+      "bytes": 8125,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/test_prepare_availability_count_contract.py",
+      "sha256": "63bff6fad6062a543d4f759900e996d9d9c05aa7759710b8541263572fa4ec36"
+    }
+  },
+  "predecessors": {
+    "IDENTITY-EXTRACTION-CLARIFICATION.md": {
+      "bytes": 3408,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/IDENTITY-EXTRACTION-CLARIFICATION.md",
+      "sha256": "6f44b3b7f2da8dba1b203a59e792d2c99ad8ae67f834bf7508327b4b2d71cb1f"
+    },
+    "PLAN.md": {
+      "bytes": 13688,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/PLAN.md",
+      "sha256": "a55bd4d7e502d457cc3c2c7d5a01cfad3ca1a4b9d0969af37204ac95f7228901"
+    },
+    "availability-audit-failure-v1.json": {
+      "bytes": 1756,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/data-audit-v1/availability-audit-failure-v1.json",
+      "sha256": "388f6fd3224bc6544dd3e2ae8532fbf8d8e2d62635ad7ea562a831cc34495901"
+    },
+    "availability-code-review-v1.json": {
+      "bytes": 2470,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/availability-code-review-v1.json",
+      "sha256": "1e69e25175fd6be596fbe6b4f4d6affd16c661db709a0ceef5b09125fe1cfdd1"
+    },
+    "grouped-case-id-provenance-1.json": {
+      "bytes": 15624,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-objective-ablation-pilot-v1/descriptive-evaluation-v1/comparison-v1.json",
+      "sha256": "7a5b840a8a6d14ba7215d2fb7496da958623ae3f87b995a853e9794e66e407f0"
+    },
+    "grouped-case-id-provenance-2.json": {
+      "bytes": 15624,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-objective-ablation-pilot-v1/descriptive-evaluation-v1/descriptive-comparison-v1.json",
+      "sha256": "7a5b840a8a6d14ba7215d2fb7496da958623ae3f87b995a853e9794e66e407f0"
+    },
+    "prepare_availability.py": {
+      "bytes": 35109,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/prepare_availability.py",
+      "sha256": "cd4b1144559ad8de7fd068b212066ed3beb64d8e7a6aedd08421f178124c75ff"
+    },
+    "test_prepare_availability.py": {
+      "bytes": 19537,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/test_prepare_availability.py",
+      "sha256": "3442597d30ff21a4caf064736bc7943b22bf3393bcc809fbcb4d57c0866b5c6a"
+    }
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reviewed_by": "local_probe_review",
+  "route_qualified": false,
+  "schema": "qwen-granite-matched-fresh-coverage-count-contract-code-review/v1",
+  "scope": "Metadata eligibility audit only; exact-schema count and grouped-ID extraction repair; no case selection or model execution.",
+  "validation": {
+    "candidate_enumeration_in_preflight": "patched_to_fail_if_called",
+    "full_metadata_preflight_passed": true,
+    "full_metadata_preflight_seconds": 170.1,
+    "pyright_errors": 0,
+    "ruff": "PASS",
+    "targeted_tests_passed": 29
+  },
+  "verdict": "APPROVE_METADATA_ONLY_COUNT_CONTRACT_AUDITOR",
+  "winner_selected": false
+}

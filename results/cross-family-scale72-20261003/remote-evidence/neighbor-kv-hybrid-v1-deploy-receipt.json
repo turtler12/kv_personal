@@ -1,0 +1,14 @@
+{
+  "files": {
+    "dev-next-iteration-analysis-v10.md": "4b2c54985f665fa221cc73c8a3b981f1de3b2c8338cedb993165c0f23de0e06a",
+    "diagnostic_neighbor_kv_hybrids_v2.py": "1efe508765a02e2b9417dc63a3ac66569658afd65424a900d527f47dfb0646ea",
+    "independent-development-validation.json": "790cb6fea51e93659af0c2a06940b5ab8692ca725f982f4804a876cd516c45e7",
+    "policy.json": "c367300e6efeef3c7e37ed2c090429bffcddbdcc9ab7d7813bb0615c2b7ef096",
+    "supervise_neighbor_kv_hybrids_v1.py": "7033a846310f18adf645f7a4abd1eabe31a323b58548fda64f6515f745087106"
+  },
+  "frozen_datasets_transferred": false,
+  "private_tensors_transferred": false,
+  "source": "/home/ubuntu/cross-family-scale72-20261003/kv-hybrid-src-v1",
+  "source_manifest_sha256": "5c7161e4a752aeda9b67023da65b9785d624496cfe45e42a37d79c84eee6339e",
+  "time": 1791216637.355143
+}

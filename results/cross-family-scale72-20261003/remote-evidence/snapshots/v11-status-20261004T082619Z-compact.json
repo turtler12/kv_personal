@@ -1,0 +1,50 @@
+{
+  "time": 1791102379.468442,
+  "status": "failed",
+  "stage": "train",
+  "worker_pid": 2404153,
+  "progress": {
+    "case_id": "train-202610030-0051-t256",
+    "ce": 6.413245546355029e-05,
+    "gradient_norm": 0.02002573385834694,
+    "loss": 0.0031439424489690285,
+    "mse": 0.06159619987010956,
+    "questions": 16,
+    "stage": "training",
+    "step": 1024,
+    "supervised_tokens": 32,
+    "time": 1791100991.225769,
+    "total": 1024
+  },
+  "completed": [
+    {
+      "execution": "new",
+      "exit_code": 0,
+      "finished": 1791095794.312423,
+      "stage": "smoke",
+      "worker_pid": 2403987
+    },
+    {
+      "execution": "new",
+      "exit_code": 0,
+      "finished": 1791101021.6342182,
+      "stage": "train",
+      "worker_pid": 2404153
+    }
+  ],
+  "proof_receipt": {
+    "artifact_sha256": null,
+    "command": [
+      "/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python",
+      "-u",
+      "/home/ubuntu/cross-family-scale72-20261003/src-v10/verify_residual_two_pass_v1.py",
+      "--root",
+      "/home/ubuntu/cross-family-scale72-20261003",
+      "--output",
+      "/home/ubuntu/cross-family-scale72-20261003/campaign-v11/train/residual-two-pass-checkpoint-proof.json"
+    ],
+    "exit_code": 1,
+    "finished": 1791101043.0897212,
+    "pid": 2411883
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "created": 1791015686.6337757,
+  "command": [
+    "/workspace/onetriangle-transfer/.venv/bin/python",
+    "demos/onetriangle-transfer/thinking_probe.py",
+    "--base-url",
+    "http://127.0.0.1:8766",
+    "--output",
+    "/dev/shm/onetriangle-runs/thinking-v4/thinking.json"
+  ],
+  "scope": "exploratory reasoning-mode extension; frozen V4 mapper, canonical first4 of32 documents,8questions3arms,1024newtokens, post-think final exact+EOS; no selection"
+}

@@ -1,0 +1,59 @@
+{
+  "files": {
+    "build_bundle.py": {
+      "bytes": 7521,
+      "sha256": "3c6bf5220b687fd95f6a18a171a68103be4c3ec8047160dabdbcd944b1da5564"
+    },
+    "collector.py": {
+      "bytes": 40045,
+      "sha256": "965ea1b24f94459f951e1e10f169c9bf24830801051f1cc48b514271db5ad47a"
+    },
+    "evaluate_replay.py": {
+      "bytes": 10614,
+      "sha256": "3be0a83f9cc74d5fdc6f7dd5401ada3cc97267961d553d5af23cce09ed274dd7"
+    },
+    "freeze_cases.py": {
+      "bytes": 9641,
+      "sha256": "523dc4e4c26f617935171238ea7b9174e7cfae7ee8e7fa421c17e64fdd33fa73"
+    },
+    "launch_replay.py": {
+      "bytes": 12859,
+      "sha256": "62199aeb4d844cf563dd8ba01009cecf1fadec8029f9809e6537caccafa95e76"
+    },
+    "operate.py": {
+      "bytes": 6428,
+      "sha256": "c17d3815e88c1741e0c077725b1fdf34b1d71efc93fe98b2f03a5c3096d42d83"
+    },
+    "replay_phase.py": {
+      "bytes": 50369,
+      "sha256": "19d8f10589c8006f3c8e69f8688de8b843ccfd58de55070bad5a58413da1d56b"
+    },
+    "test_collector.py": {
+      "bytes": 5683,
+      "sha256": "680ed3fa5dd08dbe867bd1d0f7782ca1fb0a5de0b3e8779bbb1750df4fe83172"
+    },
+    "test_evaluate_replay.py": {
+      "bytes": 9021,
+      "sha256": "30ea19340109522d8e1fd3687f01df38ee03cad6baaede5c2368f7c394394cf5"
+    },
+    "test_freeze_cases.py": {
+      "bytes": 6072,
+      "sha256": "8c3914bf17546b813a8515aee2ac46c06fe349ff6eb4ae62b66eba82730dc5cf"
+    },
+    "test_replay_phase.py": {
+      "bytes": 4203,
+      "sha256": "2a6b3771103c71a5c27b0b98c8476d0b0de2ec9a64eec56b345123deadc84cbf"
+    }
+  },
+  "gpu_quality_inferred": false,
+  "launcher_shared_lifecycle_ast_unchanged_from_accepted_evaluation": true,
+  "pyright_errors": 0,
+  "pytest": {
+    "failed": 0,
+    "passed": 29,
+    "scope": "all four test modules, including actual TRAIN metadata and end-to-end postprocessor fixture"
+  },
+  "qualification_allowed": false,
+  "ruff": "passed",
+  "schema": "olmo-granite-train-replay-local-verification/v1"
+}

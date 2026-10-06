@@ -1,0 +1,101 @@
+{
+  "completed_probes": 0,
+  "completed_resource_stages": [
+    "probe-1-target-model-loaded",
+    "probe-1-initializer-loaded",
+    "probe-1-first-step-complete",
+    "probe-1-moments-resident-pass-complete"
+  ],
+  "forward_backward_passes_evidenced_by_stages": 2,
+  "gpu_owners": "GPU-159d274b-cc96-19b1-783a-9d5685f24c76, 68068, 40636 MiB\nGPU-884d201e-f9b6-7c1f-7dce-0fed92e25b2e, 68068, 18472 MiB\n",
+  "installed_verified": {
+    "files": 18,
+    "manifest_sha256": "78611c1267edac1d5d43fd9204c0daec7952dba984a62399b2bb171a5173789f",
+    "verified": true
+  },
+  "lock_released": true,
+  "metadata_bytes": 11114,
+  "metadata_files": {
+    "dispatch.json": {
+      "bytes": 492,
+      "content": "{\n  \"config_sha256\": \"8c05f67ce22041e3a240d238a0265c473202e13a3fde4edaac6d28509db4eac6\",\n  \"monitor_pid\": 516872,\n  \"output\": \"/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-device-contract-v1/attempt-v1/run-v1\",\n  \"promotion_allowed\": false,\n  \"qualification_allowed\": false,\n  \"quality_certified\": false,\n  \"route_qualified\": false,\n  \"schema\": \"olmo-granite-two-source-gate-feasibility-dispatch/v1\",\n  \"unix\": 1791042421.2187104,\n  \"winner_selected\": false\n}\n",
+      "sha256": "6c7a3cd9e37dcda35974c1e92626e5b70a3e0cb79542cb38d3f09e59df583d9e"
+    },
+    "error.json": {
+      "bytes": 433,
+      "content": "{\n  \"child_reaped\": true,\n  \"error\": \"probe child exited 1\",\n  \"error_type\": \"ChildProcessError\",\n  \"finished_unix\": 1791042531.880435,\n  \"monitor_pid\": 516872,\n  \"pid\": 516873,\n  \"promotion_allowed\": false,\n  \"qualification_allowed\": false,\n  \"quality_certified\": false,\n  \"returncode\": 1,\n  \"route_qualified\": false,\n  \"signals_received\": [],\n  \"signals_sent\": [],\n  \"started_unix\": 1791042421.252742,\n  \"winner_selected\": false\n}\n",
+      "sha256": "a63a09e91e18c3fc6faa34f9c91628cefbd51f867070178817a507cda2c1bd9d"
+    },
+    "exit.json": {
+      "bytes": 539,
+      "content": "{\n  \"child_reaped\": true,\n  \"config_sha256\": \"8c05f67ce22041e3a240d238a0265c473202e13a3fde4edaac6d28509db4eac6\",\n  \"cublas_workspace_config\": \":4096:8\",\n  \"finished_unix\": 1791042531.8777118,\n  \"monitor_pid\": 516872,\n  \"pid\": 516873,\n  \"promotion_allowed\": false,\n  \"qualification_allowed\": false,\n  \"quality_certified\": false,\n  \"returncode\": 1,\n  \"route_qualified\": false,\n  \"signals_received\": [],\n  \"signals_sent\": [],\n  \"started_unix\": 1791042421.252742,\n  \"timed_out\": false,\n  \"timeout_seconds\": 900.0,\n  \"winner_selected\": false\n}\n",
+      "sha256": "263dd0b2c08998ac6ac0dc84f9a476956c687d6a425ec120b93f6c9202b2c734"
+    },
+    "launch.json": {
+      "bytes": 387,
+      "content": "{\n  \"config_sha256\": \"8c05f67ce22041e3a240d238a0265c473202e13a3fde4edaac6d28509db4eac6\",\n  \"cublas_workspace_config\": \":4096:8\",\n  \"monitor_pid\": 516872,\n  \"pid\": 516873,\n  \"promotion_allowed\": false,\n  \"qualification_allowed\": false,\n  \"quality_certified\": false,\n  \"route_qualified\": false,\n  \"started_unix\": 1791042421.252742,\n  \"timeout_seconds\": 900.0,\n  \"winner_selected\": false\n}\n",
+      "sha256": "9c02fd571c76022a6f7b1e6ed0f9f8675a0ca549a333750f6ed0b56f545855c9"
+    },
+    "monitor-launch.json": {
+      "bytes": 972,
+      "content": "{\n  \"arguments\": [\n    \"/home/ubuntu/model-mesh-20260926/runtime/bin/python\",\n    \"/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-device-contract-v1/code-v1/launch_feasibility.py\",\n    \"--config\",\n    \"/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-device-contract-v1/code-v1/protocol-h100-v1.json\",\n    \"--config-sha256\",\n    \"8c05f67ce22041e3a240d238a0265c473202e13a3fde4edaac6d28509db4eac6\",\n    \"--monitor\"\n  ],\n  \"config_sha256\": \"8c05f67ce22041e3a240d238a0265c473202e13a3fde4edaac6d28509db4eac6\",\n  \"monitor_pid\": 516872,\n  \"output\": \"/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-device-contract-v1/attempt-v1/run-v1\",\n  \"promotion_allowed\": false,\n  \"qualification_allowed\": false,\n  \"quality_certified\": false,\n  \"route_qualified\": false,\n  \"schema\": \"olmo-granite-two-source-gate-feasibility-monitor-launch/v1\",\n  \"unix\": 1791042421.2187104,\n  \"winner_selected\": false\n}\n",
+      "sha256": "6b116e2205b5fe62847ec008a7e43570963541190eb28dc7d5e5394ba6e18373"
+    },
+    "monitor.log": {
+      "bytes": 641,
+      "content": "Traceback (most recent call last):\n  File \"/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-device-contract-v1/code-v1/launch_feasibility.py\", line 399, in <module>\n    main()\n  File \"/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-device-contract-v1/code-v1/launch_feasibility.py\", line 381, in main\n    result = execute(\n  File \"/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-device-contract-v1/code-v1/launch_feasibility.py\", line 214, in execute\n    raise ChildProcessError(f\"probe child exited {returncode}\")\nChildProcessError: probe child exited 1\n",
+      "sha256": "5c72c58e489cfe0d4665a0ee1ec154147a07696ac146ee6f98c099deda63f5ec"
+    },
+    "run-v1/FAILED.json": {
+      "bytes": 887,
+      "content": "{\n  \"config_sha256\": \"8c05f67ce22041e3a240d238a0265c473202e13a3fde4edaac6d28509db4eac6\",\n  \"error_message\": \"'stat_identity'\",\n  \"error_type\": \"KeyError\",\n  \"promotion_allowed\": false,\n  \"qualification_allowed\": false,\n  \"quality_certified\": false,\n  \"route_qualified\": false,\n  \"schema\": \"olmo-granite-two-source-gate-feasibility-failed/v1\",\n  \"traceback\": \"Traceback (most recent call last):\\n  File \\\"/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-device-contract-v1/code-v1/feasibility_phase.py\\\", line 1857, in main\\n    execute(args.config, args.config_sha256, args.output)\\n  File \\\"/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-device-contract-v1/code-v1/feasibility_phase.py\\\", line 1721, in execute\\n    \\\"source_stat\\\": source_payload[\\\"stat_identity\\\"],\\nKeyError: 'stat_identity'\\n\",\n  \"winner_selected\": false\n}\n",
+      "sha256": "86243a6abd67f73e5d5067c4961dd3f52861124cc7f8cee8302ff4d411e374d8"
+    },
+    "run-v1/RUN.json": {
+      "bytes": 381,
+      "content": "{\n  \"config_sha256\": \"8c05f67ce22041e3a240d238a0265c473202e13a3fde4edaac6d28509db4eac6\",\n  \"pid\": 516873,\n  \"promotion_allowed\": false,\n  \"qualification_allowed\": false,\n  \"quality_certified\": false,\n  \"route_qualified\": false,\n  \"schema\": \"olmo-granite-two-source-gate-feasibility-run/v1\",\n  \"started_unix\": 1791042422.5132468,\n  \"winner_selected\": false,\n  \"worker_id\": \"h100\"\n}\n",
+      "sha256": "24ac439be4fadc70a1981d3ef3d122a0944eced6c678548a514d88931c66a816"
+    },
+    "run-v1/admission.json": {
+      "bytes": 622,
+      "content": "{\n  \"free_disk_bytes\": 2605013680128,\n  \"gpu\": {\n    \"free_bytes\": 65639809024,\n    \"total_bytes\": 85520809984,\n    \"uuid\": \"GPU-884d201e-f9b6-7c1f-7dce-0fed92e25b2e\"\n  },\n  \"host_memory\": {\n    \"available_bytes\": 463556460544,\n    \"process_rss_bytes\": 474976256\n  },\n  \"own_bytes\": 0,\n  \"processes\": [\n    {\n      \"pid\": 68068,\n      \"used_bytes\": 19369295872\n    }\n  ],\n  \"promotion_allowed\": false,\n  \"qualification_allowed\": false,\n  \"quality_certified\": false,\n  \"route_qualified\": false,\n  \"schema\": \"olmo-granite-two-source-gate-feasibility-admission/v1\",\n  \"unix\": 1791042423.6357858,\n  \"winner_selected\": false\n}\n",
+      "sha256": "45b0954453ed6e93de41547f49a89fdd344fae43a6012428141b7fcefe34d4fa"
+    },
+    "run-v1/cleanups/probe-01.json": {
+      "bytes": 73,
+      "content": "{\n  \"allocated_bytes\": 0,\n  \"reserved_bytes\": 0,\n  \"strict_zero\": true\n}\n",
+      "sha256": "645830e964e745608c2db7efb061196358d562ccdee4c29b4fc630aa0c607e4b"
+    },
+    "run-v1/resources.jsonl": {
+      "bytes": 2130,
+      "content": "{\"allocated_bytes\":32683459072,\"free_disk_bytes\":2605013643264,\"gpu\":{\"free_bytes\":32123125760,\"total_bytes\":85520809984,\"uuid\":\"GPU-884d201e-f9b6-7c1f-7dce-0fed92e25b2e\"},\"host_memory\":{\"available_bytes\":460924637184,\"process_rss_bytes\":3392233472},\"own_bytes\":33510391808,\"peak_allocated_bytes\":32868014080,\"peak_reserved_bytes\":32870760448,\"processes\":[{\"pid\":68068,\"used_bytes\":19369295872},{\"pid\":516873,\"used_bytes\":33510391808}],\"reserved_bytes\":32870760448,\"stage\":\"probe-1-target-model-loaded\",\"unix\":1791042484.0473087}\n{\"allocated_bytes\":33468990464,\"free_disk_bytes\":2605013639168,\"gpu\":{\"free_bytes\":30273437696,\"total_bytes\":85520809984,\"uuid\":\"GPU-884d201e-f9b6-7c1f-7dce-0fed92e25b2e\"},\"host_memory\":{\"available_bytes\":460575277056,\"process_rss_bytes\":3392950272},\"own_bytes\":35360079872,\"peak_allocated_bytes\":34643395584,\"peak_reserved_bytes\":34720448512,\"processes\":[{\"pid\":68068,\"used_bytes\":19369295872},{\"pid\":516873,\"used_bytes\":35360079872}],\"reserved_bytes\":34720448512,\"stage\":\"probe-1-initializer-loaded\",\"unix\":1791042486.1757002}\n{\"allocated_bytes\":36546411520,\"free_disk_bytes\":2605013639168,\"gpu\":{\"free_bytes\":23533191168,\"total_bytes\":85520809984,\"uuid\":\"GPU-884d201e-f9b6-7c1f-7dce-0fed92e25b2e\"},\"host_memory\":{\"available_bytes\":458969161728,\"process_rss_bytes\":4271730688},\"own_bytes\":42100326400,\"peak_allocated_bytes\":39213194240,\"peak_reserved_bytes\":41387294720,\"processes\":[{\"pid\":68068,\"used_bytes\":19369295872},{\"pid\":516873,\"used_bytes\":42100326400}],\"reserved_bytes\":41387294720,\"stage\":\"probe-1-first-step-complete\",\"unix\":1791042497.0766647}\n{\"allocated_bytes\":36546141184,\"free_disk_bytes\":2605013639168,\"gpu\":{\"free_bytes\":21685600256,\"total_bytes\":85520809984,\"uuid\":\"GPU-884d201e-f9b6-7c1f-7dce-0fed92e25b2e\"},\"host_memory\":{\"available_bytes\":459207651328,\"process_rss_bytes\":4271747072},\"own_bytes\":43947917312,\"peak_allocated_bytes\":40805950464,\"peak_reserved_bytes\":43234885632,\"processes\":[{\"pid\":68068,\"used_bytes\":19369295872},{\"pid\":516873,\"used_bytes\":43947917312}],\"reserved_bytes\":43234885632,\"stage\":\"probe-1-moments-resident-pass-complete\",\"unix\":1791042497.8386996}\n",
+      "sha256": "81a9b4c4be66837678adcbc78665ae994a8ed437522b603cadd92d58ce10a6bb"
+    },
+    "run-v1/runtime-controls.json": {
+      "bytes": 496,
+      "content": "{\n  \"allocator_limit_bytes\": 47244640256,\n  \"cublas_workspace_config\": \":4096:8\",\n  \"cuda_visible_devices\": \"GPU-884d201e-f9b6-7c1f-7dce-0fed92e25b2e\",\n  \"cudnn_allow_tf32\": false,\n  \"deterministic_algorithms\": true,\n  \"matmul_allow_tf32\": false,\n  \"promotion_allowed\": false,\n  \"qualification_allowed\": false,\n  \"quality_certified\": false,\n  \"route_qualified\": false,\n  \"schema\": \"olmo-granite-two-source-gate-feasibility-runtime-controls/v1\",\n  \"seed\": 2026100222,\n  \"winner_selected\": false\n}\n",
+      "sha256": "f11b60f13c22f174502cde588afaae663793908bf4194cf6eda952f4169c119b"
+    },
+    "run.log": {
+      "bytes": 3061,
+      "content": "2026-10-03 15:47:19.881088: I tensorflow/core/util/port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.\n2026-10-03 15:47:19.893656: E external/local_xla/xla/stream_executor/cuda/cuda_fft.cc:467] Unable to register cuFFT factory: Attempting to register factory for plugin cuFFT when one has already been registered\nWARNING: All log messages before absl::InitializeLog() is called are written to STDERR\nE0000 00:00:1791042439.908042  516873 cuda_dnn.cc:8579] Unable to register cuDNN factory: Attempting to register factory for plugin cuDNN when one has already been registered\nE0000 00:00:1791042439.912500  516873 cuda_blas.cc:1407] Unable to register cuBLAS factory: Attempting to register factory for plugin cuBLAS when one has already been registered\nW0000 00:00:1791042439.925502  516873 computation_placer.cc:177] computation placer already registered. Please check linkage and avoid linking the same target more than once.\nW0000 00:00:1791042439.925524  516873 computation_placer.cc:177] computation placer already registered. Please check linkage and avoid linking the same target more than once.\nW0000 00:00:1791042439.925526  516873 computation_placer.cc:177] computation placer already registered. Please check linkage and avoid linking the same target more than once.\nW0000 00:00:1791042439.925528  516873 computation_placer.cc:177] computation placer already registered. Please check linkage and avoid linking the same target more than once.\n2026-10-03 15:47:19.929354: I tensorflow/core/platform/cpu_feature_guard.cc:210] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.\nTo enable the following instructions: AVX512F AVX512_VNNI AVX512_BF16 AVX512_FP16 AVX_VNNI, in other operations, rebuild TensorFlow with the appropriate compiler flags.\n\rLoading checkpoint shards:   0%|          | 0/4 [00:00<?, ?it/s]\rLoading checkpoint shards:  25%|\u2588\u2588\u258c       | 1/4 [00:00<00:01,  2.73it/s]\rLoading checkpoint shards:  50%|\u2588\u2588\u2588\u2588\u2588     | 2/4 [00:00<00:00,  2.76it/s]\rLoading checkpoint shards:  75%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c  | 3/4 [00:01<00:00,  2.82it/s]\rLoading checkpoint shards: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 4/4 [00:01<00:00,  3.42it/s]\nTraceback (most recent call last):\n  File \"/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-device-contract-v1/code-v1/feasibility_phase.py\", line 1881, in <module>\n    main()\n  File \"/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-device-contract-v1/code-v1/feasibility_phase.py\", line 1857, in main\n    execute(args.config, args.config_sha256, args.output)\n  File \"/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-device-contract-v1/code-v1/feasibility_phase.py\", line 1721, in execute\n    \"source_stat\": source_payload[\"stat_identity\"],\nKeyError: 'stat_identity'\n",
+      "sha256": "41d8dd9e6c1e41b748f2eb692a5eb62b44fd000a8790db02bdbb642a393b14d6"
+    }
+  },
+  "observed_unix": 1791042639.6806872,
+  "optimizer_steps_evidenced_by_stages": 1,
+  "promotion_allowed": false,
+  "protected_pid": 68068,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "olmo-granite-two-source-gate-receipt-failure-evidence/v1",
+  "strict_zero": true,
+  "task_pids_absent": [
+    516872,
+    516873
+  ],
+  "tensor_files": 0,
+  "tensor_files_hashed": 0,
+  "winner_selected": false
+}

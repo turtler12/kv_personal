@@ -1,0 +1,103 @@
+{
+  "expected_step": 960,
+  "group": {
+    "betas": [
+      0.9,
+      0.999
+    ],
+    "eps": 1e-06,
+    "foreach": false,
+    "lr": 1e-05,
+    "weight_decay": 0.01
+  },
+  "parameters": 9,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "rows": [
+    {
+      "name": "encoder",
+      "shape": [
+        40,
+        4096,
+        256
+      ],
+      "step": 960.0
+    },
+    {
+      "name": "decoder",
+      "shape": [
+        40,
+        256,
+        2048
+      ],
+      "step": 960.0
+    },
+    {
+      "name": "bias",
+      "shape": [
+        40,
+        1,
+        2048
+      ],
+      "step": 960.0
+    },
+    {
+      "name": "residual_down",
+      "shape": [
+        40,
+        256,
+        64
+      ],
+      "step": 960.0
+    },
+    {
+      "name": "residual_up",
+      "shape": [
+        40,
+        64,
+        2048
+      ],
+      "step": 960.0
+    },
+    {
+      "name": "film_scale_weight",
+      "shape": [
+        40,
+        8,
+        256
+      ],
+      "step": 960.0
+    },
+    {
+      "name": "film_scale_bias",
+      "shape": [
+        40,
+        1,
+        256
+      ],
+      "step": 960.0
+    },
+    {
+      "name": "film_shift_weight",
+      "shape": [
+        40,
+        8,
+        256
+      ],
+      "step": 960.0
+    },
+    {
+      "name": "film_shift_bias",
+      "shape": [
+        40,
+        1,
+        256
+      ],
+      "step": 960.0
+    }
+  ],
+  "schema": "qwen-granite-latent-capacity-paired-training-optimizer-state/v1",
+  "winner_selected": false
+}

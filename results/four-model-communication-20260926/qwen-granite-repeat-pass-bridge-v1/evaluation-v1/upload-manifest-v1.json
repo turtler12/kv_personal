@@ -1,0 +1,197 @@
+{
+  "contains_tensors": false,
+  "files": {
+    "PLAN.md": {
+      "bytes": 11479,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-repeat-pass-bridge-v1/evaluation-v1/code-v1/PLAN.md",
+      "sha256": "3e2957b13cefafd1b3d20364e0784512da1d7e6db4302e7b7f1e19b0eb99b0ed"
+    },
+    "accepted_checkpoint_identities.json": {
+      "bytes": 2115,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-repeat-pass-bridge-v1/evaluation-v1/code-v1/accepted_checkpoint_identities.json",
+      "sha256": "15ed1a0717b33c01af0f91a15482f73e8c1287f7447434e21bb722920f121906"
+    },
+    "accepted_seeded_control_identity.json": {
+      "bytes": 5635,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-repeat-pass-bridge-v1/evaluation-v1/code-v1/accepted_seeded_control_identity.json",
+      "sha256": "a6009adf2e265a79381640d32327e2e48a6a394806c89a0551d4e82ed658ffdb"
+    },
+    "accepted_target_model_manifest.json": {
+      "bytes": 113135,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-repeat-pass-bridge-v1/evaluation-v1/code-v1/accepted_target_model_manifest.json",
+      "sha256": "0129e6f9d75761bc2b893310238ce43d06aa8e346608b517a15ade6b7a6ebcb3"
+    },
+    "accepted_tensor_inventory.json": {
+      "bytes": 22680,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-repeat-pass-bridge-v1/evaluation-v1/code-v1/accepted_tensor_inventory.json",
+      "sha256": "459dc4414fb3c6f24367cd7b488dd15a0320bf3ea9f5a4f1793f3e0f2310d769"
+    },
+    "build_bundle.py": {
+      "bytes": 9908,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-repeat-pass-bridge-v1/evaluation-v1/code-v1/build_bundle.py",
+      "sha256": "bdd3b22fb320227da6bcbf86065f9449e2fb9f6c6bee9c8d6e8e18ce915853aa"
+    },
+    "code-review-v1.json": {
+      "bytes": 3678,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-repeat-pass-bridge-v1/evaluation-v1/code-v1/code-review-v1.json",
+      "sha256": "61c8c2a2e60a1008a741aed0640c02fb6910ffb2da5f8898799d14bc3f130042"
+    },
+    "collect_bridge.py": {
+      "bytes": 56583,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-repeat-pass-bridge-v1/evaluation-v1/code-v1/collect_bridge.py",
+      "sha256": "144aac742e400ef143dac71d708c4b5f9505676e2866b273e3d8278a0c0d42cf"
+    },
+    "current_endpoint_00576_metadata.json": {
+      "bytes": 5302,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-repeat-pass-bridge-v1/evaluation-v1/code-v1/current_endpoint_00576_metadata.json",
+      "sha256": "ffd1e0ec157ba41c79acd5a356e962ca6f69edd79b6112306a7ee438a3e0f22c"
+    },
+    "dev_capture_acceptance.json": {
+      "bytes": 1017,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-repeat-pass-bridge-v1/evaluation-v1/code-v1/dev_capture_acceptance.json",
+      "sha256": "145afa2e9118c2d0666c58295c8e6982e5d92c6580fcc6e1eea323bc411f13c8"
+    },
+    "dev_capture_physical_closure.json": {
+      "bytes": 24754,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-repeat-pass-bridge-v1/evaluation-v1/code-v1/dev_capture_physical_closure.json",
+      "sha256": "70884c20d548cfe55a676fa39b6d49956f9f87f04118137f6bbb3f6282137ae9"
+    },
+    "dev_capture_result.json": {
+      "bytes": 5822,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-repeat-pass-bridge-v1/evaluation-v1/code-v1/dev_capture_result.json",
+      "sha256": "ce56d51d559a6716de1afcdb618897fa8869a0ca83281d84169ee2bd5f9a3235"
+    },
+    "dev_native_references.json": {
+      "bytes": 715036,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-repeat-pass-bridge-v1/evaluation-v1/code-v1/dev_native_references.json",
+      "sha256": "3941081e4adb66b89cb9d44d0906f2653ba83a29bdd6b59153564f29690a8fa7"
+    },
+    "dev_native_references_frozen.json": {
+      "bytes": 572,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-repeat-pass-bridge-v1/evaluation-v1/code-v1/dev_native_references_frozen.json",
+      "sha256": "d4032531712dcf9c31d0209c2fbe34bf2a27f63102c68715795e2e8461385859"
+    },
+    "dev_source_manifest.json": {
+      "bytes": 3756593,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-repeat-pass-bridge-v1/evaluation-v1/code-v1/dev_source_manifest.json",
+      "sha256": "682c06e90af86ce1fd6c76901ce2c6775a4a441c5b3fe46a58f123f7d93fbcb0"
+    },
+    "endpoint_00576_frozen.json": {
+      "bytes": 2127,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-repeat-pass-bridge-v1/evaluation-v1/code-v1/endpoint_00576_frozen.json",
+      "sha256": "cac84b9abdda6400a393019cb088d486de3a8177291f22b34a1814b6bba86686"
+    },
+    "endpoint_00576_training_acceptance.json": {
+      "bytes": 1004,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-repeat-pass-bridge-v1/evaluation-v1/code-v1/endpoint_00576_training_acceptance.json",
+      "sha256": "20db90a63ea11531ee9168ef28c38fc8ef21b24d214e528e1648759f75682668"
+    },
+    "endpoint_00576_training_physical_closure.json": {
+      "bytes": 144341,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-repeat-pass-bridge-v1/evaluation-v1/code-v1/endpoint_00576_training_physical_closure.json",
+      "sha256": "6fc0116ff4ab796c62e05fa1cd3f05deda3259a8e0535774e5a93ee1fca22620"
+    },
+    "endpoint_00576_training_result.json": {
+      "bytes": 6659,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-repeat-pass-bridge-v1/evaluation-v1/code-v1/endpoint_00576_training_result.json",
+      "sha256": "792e1198845bf94b140f6528f077481baf1f093dca8e895bed946e1dadbbc432"
+    },
+    "evaluate_bridge.py": {
+      "bytes": 68739,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-repeat-pass-bridge-v1/evaluation-v1/code-v1/evaluate_bridge.py",
+      "sha256": "2cdbb89605af1ccf76228bce2d376913536a578807b1bfd16aa806e6339541d3"
+    },
+    "fresh_dev_acceptance.json": {
+      "bytes": 747,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-repeat-pass-bridge-v1/evaluation-v1/code-v1/fresh_dev_acceptance.json",
+      "sha256": "8f24be85aee964ab485ccb2ad47665a7766fe3e5d2d13e045e55ea49fcf9c44b"
+    },
+    "fresh_dev_cases.json": {
+      "bytes": 1450356,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-repeat-pass-bridge-v1/evaluation-v1/code-v1/fresh_dev_cases.json",
+      "sha256": "5e979b0bf273822d916051f1f696e9fe08e00e00bc8961e411f33d4bd492a52b"
+    },
+    "launch_evaluation.py": {
+      "bytes": 13959,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-repeat-pass-bridge-v1/evaluation-v1/code-v1/launch_evaluation.py",
+      "sha256": "786632108a4daf7cc99171b37ce5b87990e926d77146e005144d85f91ec461dc"
+    },
+    "operate.py": {
+      "bytes": 8111,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-repeat-pass-bridge-v1/evaluation-v1/code-v1/operate.py",
+      "sha256": "851ec2f3b396993c679ee8a4ab1d4468bc2d8908e6af34dd95d82616be7a1015"
+    },
+    "prospective-inputs-v1.json": {
+      "bytes": 18364,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-repeat-pass-bridge-v1/evaluation-v1/code-v1/prospective-inputs-v1.json",
+      "sha256": "c4a91f0464d4d71d00dd88baed318c389b5354f2b6b7c0a8935a2f7d2f24b7d3"
+    },
+    "prospective-plan-review-v1.json": {
+      "bytes": 1015,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-repeat-pass-bridge-v1/evaluation-v1/code-v1/prospective-plan-review-v1.json",
+      "sha256": "cd5f47b70261d32a84da06df5821021993834aeb08f4dbaa40f34cf54deaf12b"
+    },
+    "protocol-gh200-v1.json": {
+      "bytes": 12983,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-repeat-pass-bridge-v1/evaluation-v1/code-v1/protocol-gh200-v1.json",
+      "sha256": "b9b7f760f8ee662fc6ad9e6b89f4a285a2cd0809b781e5df0c653dbe5f54cc66"
+    },
+    "repeat_evaluation_acceptance.json": {
+      "bytes": 1026,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-repeat-pass-bridge-v1/evaluation-v1/code-v1/repeat_evaluation_acceptance.json",
+      "sha256": "38d10976220f875ba5e0bb2520115948abc018c7342516d694fc7a09c97c19f2"
+    },
+    "repeat_evaluation_config.json": {
+      "bytes": 14540,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-repeat-pass-bridge-v1/evaluation-v1/code-v1/repeat_evaluation_config.json",
+      "sha256": "dbd4d3c553173bfcc9b24769dbdefd95b500cc174505ec38ae8be997e6929b55"
+    },
+    "repeat_evaluation_physical_closure.json": {
+      "bytes": 99078,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-repeat-pass-bridge-v1/evaluation-v1/code-v1/repeat_evaluation_physical_closure.json",
+      "sha256": "29ddc679884d033f7bca0f4887b1c51827604aafbd0550643a569246220e0f3b"
+    },
+    "repeat_evaluation_result.json": {
+      "bytes": 1163780,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-repeat-pass-bridge-v1/evaluation-v1/code-v1/repeat_evaluation_result.json",
+      "sha256": "f0aabca3633a9f7a83de255cad5ba0f6b1ef321097b8dfc966c435eb4ed12a90"
+    },
+    "seeded_untrained_metadata.json": {
+      "bytes": 5101,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-repeat-pass-bridge-v1/evaluation-v1/code-v1/seeded_untrained_metadata.json",
+      "sha256": "5b76c8c6434aaffbbacd60bfcf9200a94bb1acade752f29ea8e4c14b956afd7e"
+    },
+    "test_build_bundle.py": {
+      "bytes": 2233,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-repeat-pass-bridge-v1/evaluation-v1/code-v1/test_build_bundle.py",
+      "sha256": "d380e4079e8ff0f10360069281d3017b7be23c04938c670f9ef976631d5b772f"
+    },
+    "test_collect_bridge.py": {
+      "bytes": 13336,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-repeat-pass-bridge-v1/evaluation-v1/code-v1/test_collect_bridge.py",
+      "sha256": "c969e871267133083a3d171367bb3d2e046f7761b05f1725017a597e77fa682d"
+    },
+    "test_evaluate_bridge.py": {
+      "bytes": 24306,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-repeat-pass-bridge-v1/evaluation-v1/code-v1/test_evaluate_bridge.py",
+      "sha256": "c276e25bf6ec6e9bbf9a9db317587bb167cb82717daca6ae9b60f5e9b563e1c4"
+    },
+    "test_launch_evaluation.py": {
+      "bytes": 504,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-repeat-pass-bridge-v1/evaluation-v1/code-v1/test_launch_evaluation.py",
+      "sha256": "d961b7babe3a6a2ecfbcfd04d4dcc310a93516e565f7a29a0afc72420fb23d1e"
+    },
+    "test_operate.py": {
+      "bytes": 2376,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-repeat-pass-bridge-v1/evaluation-v1/code-v1/test_operate.py",
+      "sha256": "58a2ecdd2d4de02f6e59f6c1302e149c98b9b2e86e864a7399a6648d4bd25454"
+    },
+    "test_remote_collector_execution.py": {
+      "bytes": 18594,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-repeat-pass-bridge-v1/evaluation-v1/code-v1/test_remote_collector_execution.py",
+      "sha256": "ef710a07930837043890f42f64231687448611ae99bdc95cc1c45fa48cacd448"
+    }
+  },
+  "remote_directory": "/home/ubuntu/model-mesh-20260926/qwen-granite-repeat-pass-bridge-v1/evaluation-v1/code-v1",
+  "schema": "selected-layer-upload/v1"
+}

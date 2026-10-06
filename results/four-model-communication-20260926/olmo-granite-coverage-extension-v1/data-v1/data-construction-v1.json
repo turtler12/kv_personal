@@ -1,0 +1,40 @@
+{
+  "audit_dependencies": {
+    "bytes": 8003,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-coverage-extension-v1/data-audit-v1/dependency-bindings-v1.json",
+    "sha256": "38c22ac887ae029d3801d3d40dfba12763f19770beb1664dea7b85c0185ee1b1"
+  },
+  "audit_exclusion_registry": {
+    "bytes": 1219020,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-coverage-extension-v1/data-audit-v1/exclusion-registry-v1.json",
+    "sha256": "e92813a646d85eb33f100c344041af2d7c525e186e69dae23c8d0dd579441b31"
+  },
+  "availability_only_input": true,
+  "data_audit": {
+    "bytes": 18523010,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-coverage-extension-v1/data-audit-v1/candidate-selection-audit-v1.json",
+    "sha256": "5dac9292be025497a0e157c858374e45ddb14bbfaaea2b208d119842b5e498c7"
+  },
+  "dev_wrong_source_algorithm": "cyclic_next_within_bucket_in_frozen_candidate_order",
+  "exposure_closure": {
+    "bytes": 3004,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-coverage-extension-v1/exposure-closure-v1.json",
+    "sha256": "697bdea969f83b90f2bb8cd32903f18efcb456e26ba381a979d5de66dd99e6ff"
+  },
+  "projected_source_capture_raw_bytes": 870674595840,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "runtime_seed": 2026100222,
+  "schema": "olmo-granite-coverage-extension-data-construction/v1",
+  "selection_reperformed": false,
+  "selection_seed": 2026100301,
+  "source_prefix_tokens_total": 830340,
+  "training_cases": 2048,
+  "training_order_algorithm": "sha256('2026100301:training-order:'+case_id), then case_id",
+  "training_per_bucket_quartile": 256,
+  "validation_cases": 64,
+  "validation_per_bucket_quartile": 8,
+  "winner_selected": false
+}

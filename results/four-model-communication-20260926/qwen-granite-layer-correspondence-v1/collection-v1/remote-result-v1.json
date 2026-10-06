@@ -1,0 +1,15 @@
+{
+  "collector_sha256": "7c210b0ebff9ee90e830e037e96de57cc0b487edf40bb64690050cbf0ce53a67",
+  "promotion_allowed": false,
+  "protocol_sha256": "a844aabb492f3249000cb5a508c6cd2ddc0d2aacb6f031a0470325ece87a1c4a",
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "remote_script_sha256": "b704d1113df2badebad48cebcb531d3bd37c106581e58020841ed8ef602dcec5",
+  "returncode": 1,
+  "route_qualified": false,
+  "schema": "qwen-granite-layer-diagnostic-remote-result/v1",
+  "stderr_sha256": "ae01f342f2582d832874ffc30d8319ea0cc2c7cba1a2765bc366938a509e10b2",
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "validator_sha256": "73520e6296f52734be2fe6540a64d65e621424373178e418649e0a9d919282a7",
+  "winner_selected": false
+}

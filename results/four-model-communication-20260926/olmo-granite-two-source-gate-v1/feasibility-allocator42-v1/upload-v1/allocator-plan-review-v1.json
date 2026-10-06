@@ -1,0 +1,28 @@
+{
+  "allocator_limit_bytes": 45097156608,
+  "amendment": {
+    "bytes": 3395,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/feasibility-allocator42-v1/ALLOCATOR-AMENDMENT.md",
+    "sha256": "e55e3d833266451d52fb68690a2b9f7b454cf6a7ef22889d7bb04198a82d1c8d"
+  },
+  "approved": true,
+  "failure": {
+    "bytes": 20750,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/feasibility-recompute-v1/memory-failure-evidence-v1.json",
+    "sha256": "87ff44f6afc9e1d112999ee0334195d7aa51c6725def921f2d521abc0df1e01e"
+  },
+  "process_ceiling_bytes": 46170898432,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "raw_failure": {
+    "bytes": 85424,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/feasibility-recompute-v1/recompute-memory-failure-remote-response-v1.json",
+    "sha256": "b40c771bf0d552d6beb631091ccd1de42efffadffc12daddb1e3f78da68e5805"
+  },
+  "route_qualified": false,
+  "schema": "olmo-granite-two-source-gate-feasibility-allocator42-plan-review/v1",
+  "scope": "Original four isolated feasibility probes only; 42GiB allocator, unchanged 43GiB process ceiling, no paired training or qualification.",
+  "verdict": "APPROVE_FIXED_FOUR_PROBE_ALLOCATOR42_FEASIBILITY",
+  "winner_selected": false
+}

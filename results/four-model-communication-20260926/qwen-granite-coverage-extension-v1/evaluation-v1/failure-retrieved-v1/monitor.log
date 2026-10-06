@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-v1/code-v1/launch_evaluation.py", line 373, in <module>
+    main()
+  File "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-v1/code-v1/launch_evaluation.py", line 356, in main
+    result = execute(
+  File "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-v1/code-v1/launch_evaluation.py", line 195, in execute
+    raise ChildProcessError(f"capture child exited {returncode}")
+ChildProcessError: capture child exited 1

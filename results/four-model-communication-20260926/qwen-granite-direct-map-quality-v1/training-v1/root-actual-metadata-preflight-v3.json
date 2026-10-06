@@ -1,0 +1,26 @@
+{
+  "code": {
+    "bytes": 7133,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/training-v1/actual_metadata_preflight_v3.py",
+    "sha256": "440cd8737c764582f5d64ea2c1a63853982291d0cdbf3ca79342b663b6785109"
+  },
+  "finished_unix": 1791254647.530397,
+  "main_review": {
+    "bytes": 2181,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/training-v1/training-code-review-v2.json",
+    "sha256": "48ce267286f6086c8d888867b27f9a7214f9c3e7625d62ca7aeb2b4d71a15cda"
+  },
+  "returncode": 0,
+  "schema": "qwen-granite-direct-map-quality-actual-preflight-observation/v1",
+  "started_unix": 1791254644.826431,
+  "stderr": {
+    "bytes": 0,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/training-v1/root-actual-metadata-preflight-v3.stderr",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "stdout": {
+    "bytes": 643,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/training-v1/root-actual-metadata-preflight-v3.stdout",
+    "sha256": "46f43e072647a1d2c7e96bfe2752b816a587f1679defbc93c349f28b00f0903c"
+  }
+}

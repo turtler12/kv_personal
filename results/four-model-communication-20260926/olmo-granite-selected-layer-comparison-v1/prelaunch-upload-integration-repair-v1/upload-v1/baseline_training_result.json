@@ -1,0 +1,70 @@
+{
+  "cleanup": {
+    "bytes": 73,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/training-admission-retry-v1/attempt-v1/run-v1/cleanup.json",
+    "sha256": "645830e964e745608c2db7efb061196358d562ccdee4c29b4fc630aa0c607e4b"
+  },
+  "config_sha256": "ef04831ace906c11afde85d05db67a4b8974e2e581f8b94b48bbc442b8647656",
+  "endpoint": {
+    "bytes": 5132,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/training-admission-retry-v1/attempt-v1/run-v1/training/adapter-endpoint-02048.json",
+    "sha256": "a14fcb0d7a355c0303e934ab8a2cbd03d0cb08c491150fa79c7fdd6df8651d46"
+  },
+  "endpoint_change_proof": {
+    "bytes": 466,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/training-admission-retry-v1/attempt-v1/run-v1/training/endpoint-change-proof.json",
+    "sha256": "f1749d4ad4d0d87dc17b2cef286de1317644af985aa35b79c7fbfa0dccb293f3"
+  },
+  "endpoint_frozen": {
+    "bytes": 1683,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/training-admission-retry-v1/attempt-v1/run-v1/training/ENDPOINT-FROZEN.json",
+    "sha256": "48ae45c1c39acc2b2cdffb7973c5c7f5cd0a0b50e6e80249f4b74f36e4e6bf7e"
+  },
+  "evaluation_performed": false,
+  "fresh_optimizer": true,
+  "initialized_checkpoint_identity": {
+    "bytes": 1011,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/training-admission-retry-v1/attempt-v1/run-v1/training/initialized-checkpoint-identity.json",
+    "sha256": "34ceea583e21cbc3a7153adfb04266f3d6cb3d378ef7df10de5537a364c49282"
+  },
+  "model_after": {
+    "bytes": 113135,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/training-admission-retry-v1/attempt-v1/run-v1/model-after.json",
+    "sha256": "0129e6f9d75761bc2b893310238ce43d06aa8e346608b517a15ade6b7a6ebcb3"
+  },
+  "model_before": {
+    "bytes": 113135,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/training-admission-retry-v1/attempt-v1/run-v1/model-before.json",
+    "sha256": "0129e6f9d75761bc2b893310238ce43d06aa8e346608b517a15ade6b7a6ebcb3"
+  },
+  "optimizer_state_after_first_update": {
+    "bytes": 1370,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/training-admission-retry-v1/attempt-v1/run-v1/training/optimizer-state-after-first-update.json",
+    "sha256": "c1db7f1c87db5979ad976329aa1c7eb429bcf2a075c035c6134a3c6073df9d66"
+  },
+  "optimizer_state_final": {
+    "bytes": 1400,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/training-admission-retry-v1/attempt-v1/run-v1/training/optimizer-state-final.json",
+    "sha256": "18be274ed96e222757cf8ec9d111f873f9dc6b5efae006244193c4cc65e6d40a"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "resources": {
+    "bytes": 1082806,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/training-admission-retry-v1/attempt-v1/run-v1/resources.jsonl",
+    "sha256": "75e8baf0c22127ec4983b58c277d58ec74847061d1df2390bfdc03138fc9969a"
+  },
+  "route_qualified": false,
+  "schema": "olmo-granite-route-training-result/v1",
+  "source_capture_reused": true,
+  "strict_zero": true,
+  "training_performed": true,
+  "training_summary": {
+    "bytes": 978,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/training-admission-retry-v1/attempt-v1/run-v1/training/summary.json",
+    "sha256": "45d852db65c3fce6ccda4f8d58258107e9a78f01dfb3e6a9260f65257b67d7c1"
+  },
+  "updates": 2048,
+  "winner_selected": false
+}

@@ -1,0 +1,78 @@
+{
+  "admission": {
+    "compute_processes": "GPU-ea009b3e-2d3e-9919-80ab-32f9d9c9643f, 2509666, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\nGPU-1eb2f5ea-1cb6-f9c0-dd7e-623b52618563, 2509666, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\nGPU-780a85bb-fa82-8b95-d13c-f974ec48477b, 2509666, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\nGPU-1376d956-093f-18f2-7bed-cdb5f616ad61, 2518292, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n",
+    "gpus": [
+      [
+        "0",
+        "GPU-f8302f61-3a57-df07-2e7b-f7b6b28a89d7",
+        "81080"
+      ],
+      [
+        "1",
+        "GPU-01546b89-6962-883d-f7ba-1f9cf415857f",
+        "81080"
+      ],
+      [
+        "2",
+        "GPU-b4b39a16-29bd-a4b2-319f-2972dbf09d01",
+        "81080"
+      ],
+      [
+        "3",
+        "GPU-6256d5d8-157e-8e41-85e2-8b2ff6dcd06b",
+        "81080"
+      ],
+      [
+        "4",
+        "GPU-ea009b3e-2d3e-9919-80ab-32f9d9c9643f",
+        "63115"
+      ],
+      [
+        "5",
+        "GPU-1eb2f5ea-1cb6-f9c0-dd7e-623b52618563",
+        "47535"
+      ],
+      [
+        "6",
+        "GPU-780a85bb-fa82-8b95-d13c-f974ec48477b",
+        "47517"
+      ],
+      [
+        "7",
+        "GPU-1376d956-093f-18f2-7bed-cdb5f616ad61",
+        "16931"
+      ]
+    ],
+    "time": 1791255581.1034472
+  },
+  "deployment_receipt_sha256": "e9e3fafced0af77a1527ce8fe858d21ff8fc98f4dbe4621f0568e37e515d8506",
+  "finished": 1791255581.107334,
+  "independent_audit_sha256": "47626d45e6eabca058f2c4ceeb00d4b234bd7cb6bb462483ed1bee6b0bd4c9da",
+  "input_sha256": {
+    "completed-hardest-record-color-cpu-audit-run-v1/DONE.json": "84b17a5f6019d81e84f9c7ac21a022deb283611690e7fc761f782b48fc316b92",
+    "hardest-record-color-evaluation-v1-development-supervisor.json": "a76feae4fa02f86b916fd95b3932f8d5a1111db7bb440d3fb7f470db836ca9e9",
+    "hardest-record-color-evaluation-v1/development/DONE.json": "5f7127b7d0d53baf55bc2d3a77f0e307f2300d18d874018d395e7b0b5b6849fe",
+    "hardest-record-color-evaluation-v1/development/REJECTED.json": "faae3f9b47424d74ec71434e3ca9881ee1f8fdc7e1fea411047cca215c7ecc53",
+    "hardest-record-color-evaluation-v1/development/paired-cases.json": "1f3d307234328bbae1c896b86d05c44cd1a1a0bc590e2d1a74e61a9c794c80e1",
+    "hardest-record-color-evaluation-v1/development/paired-rows.jsonl": "e7da08088a69c4f67f2fff9182f250603c0d0f2cfe3b20999ce4a2a2e64f4bda",
+    "hardest-record-color-evaluation-v1/development/selection.json": "7be7c3120407fbdb03b58611eba662d0f37dcee5842649ad942bb20626d64de6",
+    "hardest-record-color-v1/config.json": "b9e3a6afe77b6700e1ba3627502c22f1368e0c53cf67ee748c14f2205efae2e3",
+    "hardest-record-color-v1/train/DONE.json": "aa1aac1c521f9eb0143d35d2b21115c95ce3c202b9dcd8faaa729408297b0c3c"
+  },
+  "lock_inode": 26062851,
+  "phase": "launch",
+  "pid": 2649322,
+  "policy_sha256": "8a480c0423e3a7f244f47a9cbb08f36fa9a15f5c7ca6285801198d772c1a62d0",
+  "reservation_sha256": "dbb359b2ab4c7c32d828ba4f93eb570d08034d11fd4aae98e81f144d566b6123",
+  "source_files_sha256": {
+    "dev-next-iteration-analysis-v14.md": "d37b92f8bff988fa1451528881d5a8e766dc76d802c6a7e70084df36def5f255",
+    "diagnostic_early_layer_paired_v1.py": "ded11f2cbb4bf9cd1e184c4f29addc1f54aee1992afcc579c62e5d99c038b588",
+    "independent-development-validation.json": "47626d45e6eabca058f2c4ceeb00d4b234bd7cb6bb462483ed1bee6b0bd4c9da",
+    "policy.json": "8a480c0423e3a7f244f47a9cbb08f36fa9a15f5c7ca6285801198d772c1a62d0",
+    "supervise_early_layer_paired_v1.py": "0a81d0f7eb9c54026ebc1d1314ad7babefb4cca1653f51a1b0165cd0a5fff314"
+  },
+  "source_manifest_sha256": "4544867dbd4a48e381c89ceb6c9ed2521f90e373daa6b7a81ea61b828e957b42",
+  "source_version": "early-layer-paired-src-v1",
+  "started": 1791255581.1056523,
+  "status": "launched"
+}

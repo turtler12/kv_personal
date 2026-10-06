@@ -1,0 +1,16 @@
+{
+  "bytes": 805716288,
+  "candidate_evaluation_observed": false,
+  "cases": 64,
+  "manifest": {
+    "bytes": 713084,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-coverage-extension-v1/evaluation-v1/attempt-v1/run-v1/native/references.json",
+    "sha256": "cb1827ebdec4065710492ea9edff2f7cc3376ee867ba72d92d2900c4947ad58d"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "olmo-granite-coverage-extension-native-references-frozen/v1",
+  "winner_selected": false
+}

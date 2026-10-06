@@ -1,0 +1,25 @@
+{
+  "cases": 2048,
+  "epochs": 1,
+  "fresh_optimizer": true,
+  "objective": "pure_kl",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schedule_sha256": "ce32552aab226eefc733deb8a7cb81f38b7d2f559c9760b54fbe4d7930292b65",
+  "schema": "olmo-granite-route-training-summary/v1",
+  "starting_checkpoint": {
+    "bytes": 785536249,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-adapter-fit-v1/attempt-v1/run-v1/training/adapter-initialized-start.pt",
+    "sha256": "e27eb80e87eeea81ebfd0d486d6abdcee47423ed7f9d46afe80fe55061abb874"
+  },
+  "training_seconds": 3087.708777937107,
+  "updates": 2048,
+  "updates_file": {
+    "bytes": 12133469,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/training-admission-retry-v1/attempt-v1/run-v1/training/updates.jsonl",
+    "sha256": "2ba5ff1f07c01c74b31b017848bc840da324997062cea0239627088c1592cfb9"
+  },
+  "winner_selected": false
+}

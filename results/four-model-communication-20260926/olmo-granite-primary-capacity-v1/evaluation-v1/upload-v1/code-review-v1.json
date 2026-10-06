@@ -1,0 +1,94 @@
+{
+  "approved": true,
+  "files": {
+    "build_evaluation_bundle.py": {
+      "bytes": 13544,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/evaluation-v1/build_evaluation_bundle.py",
+      "sha256": "8989c90501d6dad4bb1873ad73ac44c7709a92ec9331fbeafc855b3f695863b5"
+    },
+    "collect_evaluation.py": {
+      "bytes": 73570,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/evaluation-v1/collect_evaluation.py",
+      "sha256": "b2fa2c109b537e3ae433f944b20c9f81ab40b0092935c805734d471bc6ebc8bf"
+    },
+    "compare_capacity.py": {
+      "bytes": 3639,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/evaluation-v1/compare_capacity.py",
+      "sha256": "f45082922076001ebe73767d24fd727fda9f1d9a30e1a440c29545f0af9f44fc"
+    },
+    "evaluate_phase.py": {
+      "bytes": 65695,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/evaluation-v1/evaluate_phase.py",
+      "sha256": "fd08dc41cdbd4af2d516c6de28478b08b63e46dbdda6255303f09342451b5dc7"
+    },
+    "launch_evaluation.py": {
+      "bytes": 16665,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/evaluation-v1/launch_evaluation.py",
+      "sha256": "63b894f0c842de4a938dd0572834cc67a77912ae9651aab60f054ee2f434494b"
+    },
+    "operate_evaluation.py": {
+      "bytes": 8525,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/evaluation-v1/operate_evaluation.py",
+      "sha256": "b338a5e481b82d3a706eb591a49bf9636f0f38686a488730d08f45c955ab1a63"
+    },
+    "test_build_evaluation_bundle.py": {
+      "bytes": 9769,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/evaluation-v1/test_build_evaluation_bundle.py",
+      "sha256": "6f27528e7d8843b79943580324ce27e1c5e7182a921acd23bc1d3c23c73c304e"
+    },
+    "test_collect_evaluation.py": {
+      "bytes": 30042,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/evaluation-v1/test_collect_evaluation.py",
+      "sha256": "49316c9e9a10c3e0626749adc04658d3ae24fb12721b586ce0d553d716595440"
+    },
+    "test_collect_evaluation_integration.py": {
+      "bytes": 30822,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/evaluation-v1/test_collect_evaluation_integration.py",
+      "sha256": "0b9f5404f5beee3ea42174e3b1046804b649341f66f4214333597228d8015c67"
+    },
+    "test_compare_capacity.py": {
+      "bytes": 4407,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/evaluation-v1/test_compare_capacity.py",
+      "sha256": "79a995abdc52273159539593b202be1c2133466579036cb7e5511d422c645884"
+    },
+    "test_evaluate_phase.py": {
+      "bytes": 21039,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/evaluation-v1/test_evaluate_phase.py",
+      "sha256": "d536a4941dff88cf40bed9bec864c5a6a1d528d4ec18f9bdc5adac788afc3ac6"
+    },
+    "test_launch_evaluation.py": {
+      "bytes": 8897,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/evaluation-v1/test_launch_evaluation.py",
+      "sha256": "1c3d6336b35657a5d826fd54667de5cb42e3647e1b8a718b672fb752e8ca142a"
+    },
+    "test_operate_evaluation.py": {
+      "bytes": 3936,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/evaluation-v1/test_operate_evaluation.py",
+      "sha256": "3bad11883a5296d468d1bf66d4ebd4d9a8c4e34a5ddc9e9ef5e321cef560ad23"
+    }
+  },
+  "independent_reviewers": {
+    "producer_collector_comparator": "/root/local_probe_review",
+    "six_infrastructure_files_and_actual_builder_producer_integration": "/root/cache_eval_infra"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "recorded_by": "/root",
+  "recorded_utc": "2026-10-05T19:05:40.175193+00:00",
+  "route_qualified": false,
+  "schema": "olmo-granite-primary-capacity-evaluation-code-review/v1",
+  "scope": "Frozen H fresh DEV64, native64 then128 candidate measurements with five arms; unchanged gates and exact two step2048 endpoints. Historical64 sources and3 checkpoints stat-only required loads;64 new native refs producer hash and one collector hash. Exact lifecycle argv, durable identity-bound collection claims, H42/43GiBcaps, protected68068, strict cleanup.",
+  "verdict": "APPROVE_FIXED_PRIMARY_CAPACITY_EVALUATION_IMPLEMENTATION",
+  "verification": {
+    "actual_accepted_metadata_roundtrip": "PASS",
+    "collector_tests_independent": 37,
+    "format": "PASS",
+    "full28_metadata_semantic_replay": "PASS",
+    "full_cpu_tests_independent": 85,
+    "full_cpu_tests_root": 85,
+    "pyright_errors": 0,
+    "ruff": "PASS"
+  },
+  "winner_selected": false
+}

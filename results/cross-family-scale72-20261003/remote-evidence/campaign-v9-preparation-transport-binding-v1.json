@@ -1,0 +1,10 @@
+{
+  "dataset_contents_transferred": false,
+  "existing_local_data_matches_remote_hashes": true,
+  "frozen_local_file_count": 6,
+  "metadata_file_count": 7,
+  "metadata_transfer_manifest_sha256": "de983c7605591bc9a21ccdf14fa5ed950d1bb50b72b786764017de2deb90bd7c",
+  "prelaunch_audit_sha256": "1f5fd17ba6c23018e472e321b12c4d554b4a9d16bf4e6eb0dc4dd9be9d4e39ae",
+  "schema_version": "scale72-v9-preparation-transport-binding/v1",
+  "validation_passed": true
+}

@@ -1,0 +1,80 @@
+{
+  "schema": "onetriangle.musique-completion-retrieval.v1",
+  "retrieved_at": "2026-10-05T09:12:00.939124+00:00",
+  "method": "Remote hashes recorded before copy; artifacts copied to .incoming files, verified byte-for-byte, then atomically renamed without overwriting the preserved failed artifact.",
+  "artifacts": {
+    "native": {
+      "path": "../musique-native-baseline-remote-v1.json",
+      "sha256": "89baa21fe53fba0be9930b9e098a4fbd5b891f7bc8bb306bf6ae45d396042ac0",
+      "status": "complete",
+      "evaluable": true,
+      "coverage": "128/128"
+    },
+    "no_context": {
+      "path": "../musique-no-context-control.json",
+      "sha256": "d4dccbaabd7fcec73694335dec7bbdfec195715e7383e87c739ca13faa1eae09",
+      "status": "complete",
+      "evaluable": true,
+      "coverage": "64/64"
+    },
+    "failed_native_preserved": {
+      "path": "../musique-native-baseline.json",
+      "sha256": "547157e116dc8ffc17e5243d9bc7fed0d8ad0ab672d178bdefd6c90c79a01953",
+      "status": "failed",
+      "evaluable": false
+    }
+  },
+  "logs": {
+    "musique-native-remote-v1.exit-code": {
+      "path": "retrieval-remote-v1/musique-native-remote-v1.exit-code",
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "bytes": 2
+    },
+    "musique-native-remote-v1.stderr.log": {
+      "path": "retrieval-remote-v1/musique-native-remote-v1.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "musique-native-remote-v1.stdout.log": {
+      "path": "retrieval-remote-v1/musique-native-remote-v1.stdout.log",
+      "sha256": "dcfd1abba608004463213f5506f93e84f17da3818d53e4785edcded20860677c",
+      "bytes": 1655
+    },
+    "musique-no-context-control.exit-code": {
+      "path": "retrieval-remote-v1/musique-no-context-control.exit-code",
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "bytes": 2
+    },
+    "musique-no-context-control.stderr.log": {
+      "path": "retrieval-remote-v1/musique-no-context-control.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "musique-no-context-control.stdout.log": {
+      "path": "retrieval-remote-v1/musique-no-context-control.stdout.log",
+      "sha256": "dcfd1abba608004463213f5506f93e84f17da3818d53e4785edcded20860677c",
+      "bytes": 1655
+    }
+  },
+  "source_pins": {
+    "selection_sha256": "a93271cfc58e4b83ed354c84b9535fb4f1f4b11f528f617f51f5c8a488702dfa",
+    "selection_receipt_sha256": "be97df96a571e49234a8314f4e338e6990c89842e9a494ebc091cb6184724e3c",
+    "control_manifest_sha256": "93ea7dae3f4bc7cab61de05e54f63c28385559ba5bd8ff590014d264d49bf70c",
+    "control_receipt_sha256": "5ce56d67a2c0f43856577b601241e59f4c21cc1e250a2c17e540079fe0a8def1",
+    "runner_sha256": "7d11b46f4f447356d09e872cca8a9e2cffa9ebd4014ca5ef5f92d632f336b256",
+    "control_runner_sha256": "73c858505e8de7fc796dec8ce20d1e3a0e8c2be41e3885407950fec58cab08c8",
+    "sdk_sha256": "71375ff1794cc80d8de9047841f14ca65e5ee8fed1cb7c54042da1f8ca1f6e1d"
+  },
+  "final_health": {
+    "path": "final-worker-health-remote-v1.json",
+    "sha256": "ce2814899423a7fb5af6194eaee8ac07eb03be4b2d0bd4b0084004e950fb8582",
+    "main_sessions": 0,
+    "main_cache_bytes": 0,
+    "control_sessions": 0,
+    "control_cache_bytes": 0
+  },
+  "independent_verification": {
+    "path": "musique-completion-verification.json",
+    "sha256": "ee4b2f75fd41d5b54dda284e3c1a923e851da455e33a38e0627121d0d5e22296"
+  }
+}

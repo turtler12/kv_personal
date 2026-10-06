@@ -1,0 +1,39 @@
+{
+  "schema": "onetriangle.read-only-capacity.v1",
+  "captured_at": "2026-10-05T05:14:14Z",
+  "host": "68.209.74.213",
+  "hostname": "68-209-74-213",
+  "gpu": [
+    {
+      "index": 0,
+      "uuid": "GPU-34d98cf2-c687-0a14-3022-4043241b60d8",
+      "memory_used_mib": 1,
+      "memory_free_mib": 81079,
+      "memory_total_mib": 81559,
+      "compute_processes": 0
+    },
+    {
+      "index": 1,
+      "uuid": "GPU-0dfc30c3-f99c-3d25-a57c-53c1e6290303",
+      "memory_used_mib": 1,
+      "memory_free_mib": 81079,
+      "memory_total_mib": 81559,
+      "compute_processes": 0
+    }
+  ],
+  "ram_bytes": {
+    "total": 475295981568,
+    "used": 4505366528,
+    "free": 25109565440,
+    "available": 466756939776,
+    "swap_total": 0
+  },
+  "disk_bytes": {
+    "filesystem": "/dev/vda1",
+    "total": 5860708995072,
+    "used": 995555926016,
+    "available": 4865136291840,
+    "used_percent": 17
+  },
+  "actions": "Read-only inventory. No model job, allocation, download, or filesystem mutation was performed."
+}

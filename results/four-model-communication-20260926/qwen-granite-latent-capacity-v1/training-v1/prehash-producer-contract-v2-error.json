@@ -1,0 +1,13 @@
+{
+  "collector_sha256": "a3fb36fc12f74247d327e7f4cfb25350bea8f8f024820be9c7373a282d2ad000",
+  "error_type": "CalledProcessError",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "returncode": 1,
+  "route_qualified": false,
+  "schema": "qwen-granite-latent-capacity-paired-training-collector-error/v1",
+  "stderr_tail": "Traceback (most recent call last):\n  File \"<string>\", line 66, in <module>\n  File \"<string>\", line 47, in flags\nNameError: name 'FLAGS' is not defined\n",
+  "stdout_tail": "",
+  "winner_selected": false
+}

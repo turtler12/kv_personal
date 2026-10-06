@@ -1,0 +1,48 @@
+{
+  "approved": true,
+  "files": {
+    "build_bundle.py": {
+      "bytes": 9550,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/training-v1/build_bundle.py",
+      "sha256": "a3c1c18757e91fd54adede77e29b4ba81ca0d98e3e04817c4d18b952abacf4cf"
+    },
+    "collect_training.py": {
+      "bytes": 49517,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/training-v1/collect_training.py",
+      "sha256": "fb2b0b74f83078d5d59c1395212e5e59a7dcd152942b1217e66f8ba7408543ff"
+    },
+    "launch_training.py": {
+      "bytes": 12928,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/training-v1/launch_training.py",
+      "sha256": "e5feccb93b1acc365152d0e923543989777736ff1f5faac254f967511f0e4079"
+    },
+    "operate.py": {
+      "bytes": 6361,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/training-v1/operate.py",
+      "sha256": "375c003682e3540d5ae65c6b97f38d0b03a0e9d25ac5fe52d7ef01ec3e48b1cb"
+    },
+    "training_phase.py": {
+      "bytes": 49875,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/training-v1/training_phase.py",
+      "sha256": "46554ddf86650e304c8c5965bbe0b48e3e102e4e9c507a5eecfb9e476692a030"
+    }
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reviewed_by": {
+    "collector": "root",
+    "launcher_operator_builder": "rank4_comparator",
+    "producer": "local_probe_review"
+  },
+  "route_qualified": false,
+  "schema": "olmo-granite-selected-layer-training-code-review/v1",
+  "scope": "code only; accepted retry initializer and exact bundle readiness required before GPU training",
+  "validation": {
+    "pyright_errors": 0,
+    "pytest_passed": 37,
+    "ruff": "passed"
+  },
+  "verdict": "APPROVE_FIXED_SELECTED_LAYER_TRAINING_CODE",
+  "winner_selected": false
+}

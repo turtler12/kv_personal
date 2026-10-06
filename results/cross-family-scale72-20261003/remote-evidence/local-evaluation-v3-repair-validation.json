@@ -1,0 +1,22 @@
+{
+  "cpu_auditor_tests_passed": 19,
+  "evaluation_repair_tests_passed": 22,
+  "evaluator_scientific_code_unchanged_except_campaign_output_names": true,
+  "files_sha256": {
+    "evaluate_length_adaptation_v3.py": "c34ffe9d530147135e5dfc22adfa8ba814bf784c3d4f8fcd2ccb9af47712c3d5",
+    "run_completed_lower_lr_adaptation_audits_v2.py": "9cf956d174a84b44318d769a7d4769ec536c52bd1cc1b3d0753b4d1dc7e1e174",
+    "run_completed_lower_lr_adaptation_decode_audit_v2.py": "70186acd894eef9b1143b3826c0a1491feb71863d0f0888f096b5df63e5663b2",
+    "supervise_length_adaptation_evaluation_v3.py": "b8b5e5cb7c943c40d09df803c5d3394ac5b724e09e9663aaff18fb6f860238db",
+    "test_length_adaptation_evaluation_v3.py": "f8ca5078cfc03c845f68cadf870b97725a70201beecca78ff53a9a4ebed0d2f6",
+    "test_run_completed_lower_lr_adaptation_audits_v2.py": "048f9c24041b7f9dd7b1810b1ff8d84e6d14d79b399675b91e3510254b3ac41d",
+    "test_validate_lower_lr_adaptation_development_v2.py": "f946c42d3718cf5d98cee9f7148fc12de029970856cb5dff44bfe0057715d016",
+    "validate_lower_lr_adaptation_development_v2.py": "b9fc7d77a77110d77817579a2f8a44b3b98b3d5d80d7c8da0e8d6f4fb97526e9"
+  },
+  "full_development_validation_pending": true,
+  "independent_read_only_reviews_passed": true,
+  "independent_validator_tests_passed": 8,
+  "remote_cpu_preflight_sha256": "e42392a8dc7da475f8bad95dda3d214d6199efa4585e27ebf76aa29def8cfac0",
+  "root_real_preparation_training_and_failure_metadata_branches_passed": true,
+  "ruff_and_pyright_passed": true,
+  "validation_passed": true
+}

@@ -1,0 +1,12 @@
+{
+  "config_sha256": "dbd4d3c553173bfcc9b24769dbdefd95b500cc174505ec38ae8be997e6929b55",
+  "monitor_pid": 518114,
+  "output": "/home/ubuntu/model-mesh-20260926/qwen-granite-repeat-pass-v1/evaluation-resource-contract-v1/attempt-v1/run-v1",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-repeat-pass-evaluation-dispatch/v1",
+  "unix": 1791040218.0633552,
+  "winner_selected": false
+}

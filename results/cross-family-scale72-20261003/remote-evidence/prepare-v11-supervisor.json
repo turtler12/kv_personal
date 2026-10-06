@@ -1,0 +1,50 @@
+{
+  "campaign": "campaign-v11",
+  "command": [
+    "/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python",
+    "-u",
+    "/home/ubuntu/cross-family-scale72-20261003/src-v10/validate_prepared_v9.py",
+    "/home/ubuntu/cross-family-scale72-20261003/campaign-v11",
+    "--excluded",
+    "/home/ubuntu/cross-family-scale72-20261003/src-v10/historical-excluded-identities.json",
+    "--output",
+    "/home/ubuntu/cross-family-scale72-20261003/campaign-v11/prepare/independent-tokenizer-audit.json"
+  ],
+  "completed": [
+    {
+      "command": [
+        "/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python",
+        "-u",
+        "/home/ubuntu/cross-family-scale72-20261003/src-v10/prepare_residual_two_pass_v1.py"
+      ],
+      "exit_code": 0,
+      "finished": 1791095560.5592954,
+      "pid": 2403665
+    },
+    {
+      "command": [
+        "/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python",
+        "-u",
+        "/home/ubuntu/cross-family-scale72-20261003/src-v10/validate_prepared_v9.py",
+        "/home/ubuntu/cross-family-scale72-20261003/campaign-v11",
+        "--excluded",
+        "/home/ubuntu/cross-family-scale72-20261003/src-v10/historical-excluded-identities.json",
+        "--output",
+        "/home/ubuntu/cross-family-scale72-20261003/campaign-v11/prepare/independent-tokenizer-audit.json"
+      ],
+      "exit_code": 0,
+      "finished": 1791095583.765048,
+      "pid": 2403677
+    }
+  ],
+  "exit_receipt_sha256": "21d6bdf60df61f77c7fdb2909b9a8686c7241275ac7a5db7de0df9e609fda295",
+  "finished": 1791095583.876538,
+  "gpu_used": false,
+  "last_exit_code": 0,
+  "manifest_sha256": "58a3d5c807d21be5fff3a0a279b2fb6935fda5df1f11e59f19dd7d5463e951f6",
+  "pid": 2403664,
+  "source_version": "src-v10",
+  "started": 1791095557.0560305,
+  "status": "complete",
+  "worker_pid": 2403677
+}

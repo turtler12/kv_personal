@@ -1,0 +1,157 @@
+{
+  "development_outcomes": {
+    "mapped_dense_and_wrong_source": {
+      "errors": 19,
+      "preceding_color_errors": 11,
+      "questions": 512,
+      "with_lookahead": {
+        "errors": 4,
+        "questions": 40
+      },
+      "without_lookahead": {
+        "errors": 15,
+        "questions": 472
+      }
+    },
+    "native_original_and_counterfactual": {
+      "errors": 6,
+      "preceding_color_errors": 0,
+      "questions": 512,
+      "with_lookahead": {
+        "errors": 0,
+        "questions": 40
+      },
+      "without_lookahead": {
+        "errors": 6,
+        "questions": 472
+      }
+    }
+  },
+  "done_sha256": "b71f290c62260421e837e573f17201b12da4c773b660efc0ce0368c4afb694bf",
+  "interpretation": {
+    "association_limit": "All four mapped lookahead-associated errors repeat one factset/question at4K/8K in both contexts; identical geometry succeeds at1K/2K. Seven of eleven mapped preceding-color errors lack queried/preceding endpoint mismatch.",
+    "evidence": "Zero exact FP32 sparse-row collisions across 2213472 target rows. Fact spans have no multiple-source averaging or early endpoint mass; lookahead remains present in last-record spans.",
+    "inference": "The measured geometry materially weakens the exact-row-collapse hypothesis and does not favor an alignment change over a loss change. It does not establish that a different loss is sufficient.",
+    "unknowns": [
+      "BF16 feature collisions and contextual information content were not measured.",
+      "Mapper capacity, objective adequacy and cross-model latent feature transfer remain unresolved."
+    ]
+  },
+  "limitations": [
+    "Only eight development factsets, repeated across lengths; questions and contexts are dependent.",
+    "Outcome strata use repeat0 after the completed strict audit checked all repeats.",
+    "Training contexts are unscored.",
+    "Dense and sparse outcomes are equivalent and are counted once in the mapped summary.",
+    "No causal attribution or final-data evidence; no new experiment or source modification."
+  ],
+  "lookahead_error_unique_factsets": 1,
+  "paired_rows_sha256": "6faaec9e75fd7e36fd559f4140b58307fcf51ffb8533f8a630dde9892313cf4f",
+  "raw_result_sha256": "97c2d22d1da8d0b40ac7b974ab5e25ecca18a9cf8c4a2c445a361a60fc5025ec",
+  "read_only": true,
+  "recomputation": {
+    "context_aggregates_checked": 24,
+    "exact_equality": true,
+    "factset_context_records": 576,
+    "independent_of_auditor_aggregate_function": true,
+    "queried_lookahead_only_at_zero_based_slot": 7,
+    "question_strata_checked": 52
+  },
+  "schema_version": "independent-alignment-identifiability-geometry-review/v1",
+  "source_manifest_sha256": "6d927b86f7e86afdd12080d6f6bec604e965cb49fa878b6694fe0848f419aeac",
+  "source_sha256": {
+    "ALIGNMENT-IDENTIFIABILITY-v1-PLAN.md": "846d00abc3d7ce4a5f1641e0c411ccea4c14f06e6fe3836928abf4b3ef87cb98",
+    "audit_alignment_identifiability_v1.py": "ed6cc040bc63fb0cbdf7ff692f4f030934c67e02a33805ec8ec48f7402d2f1d5"
+  },
+  "split_totals": {
+    "development": {
+      "all_tokens": {
+        "collision_groups": 0,
+        "distinct_id_collision_rows": 0,
+        "early_endpoint_mass": 348.80000495910645,
+        "early_endpoint_rows": 384,
+        "endpoint_rows": 246016,
+        "equal_endpoint_mass": 245480.00000047684,
+        "lookahead_mass": 187.2000002861023,
+        "lookahead_rows": 360,
+        "multi_source_rows": 384,
+        "rows": 246016,
+        "zero_width_rows": 0
+      },
+      "lookahead_questions": 40,
+      "preceding_fact": {
+        "collision_groups": 0,
+        "distinct_id_collision_rows": 0,
+        "early_endpoint_mass": 0.0,
+        "early_endpoint_rows": 0,
+        "endpoint_rows": 2864,
+        "equal_endpoint_mass": 2864.0,
+        "lookahead_mass": 0.0,
+        "lookahead_rows": 0,
+        "multi_source_rows": 0,
+        "rows": 2864,
+        "zero_width_rows": 0
+      },
+      "prefixes": 64,
+      "queried_fact": {
+        "collision_groups": 0,
+        "distinct_id_collision_rows": 0,
+        "early_endpoint_mass": 0.0,
+        "early_endpoint_rows": 0,
+        "endpoint_rows": 3264,
+        "equal_endpoint_mass": 3224.0,
+        "lookahead_mass": 40.0,
+        "lookahead_rows": 40,
+        "multi_source_rows": 0,
+        "rows": 3264,
+        "zero_width_rows": 0
+      },
+      "questions": 512
+    },
+    "train": {
+      "all_tokens": {
+        "collision_groups": 0,
+        "distinct_id_collision_rows": 0,
+        "early_endpoint_mass": 2790.4000396728516,
+        "early_endpoint_rows": 3072,
+        "endpoint_rows": 1967456,
+        "equal_endpoint_mass": 1963144.0000038147,
+        "lookahead_mass": 1521.6000022888184,
+        "lookahead_rows": 2904,
+        "multi_source_rows": 3072,
+        "rows": 1967456,
+        "zero_width_rows": 0
+      },
+      "lookahead_questions": 344,
+      "preceding_fact": {
+        "collision_groups": 0,
+        "distinct_id_collision_rows": 0,
+        "early_endpoint_mass": 0.0,
+        "early_endpoint_rows": 0,
+        "endpoint_rows": 22810,
+        "equal_endpoint_mass": 22810.0,
+        "lookahead_mass": 0.0,
+        "lookahead_rows": 0,
+        "multi_source_rows": 0,
+        "rows": 22810,
+        "zero_width_rows": 0
+      },
+      "prefixes": 512,
+      "queried_fact": {
+        "collision_groups": 0,
+        "distinct_id_collision_rows": 0,
+        "early_endpoint_mass": 0.0,
+        "early_endpoint_rows": 0,
+        "endpoint_rows": 26048,
+        "equal_endpoint_mass": 25704.0,
+        "lookahead_mass": 344.0,
+        "lookahead_rows": 344,
+        "multi_source_rows": 0,
+        "rows": 26048,
+        "zero_width_rows": 0
+      },
+      "questions": 4096
+    }
+  },
+  "strict_audit_sha256": "1ef88650fffb6849da27e15b02c78a8de4386e4be36278ada97f6cb1035e3f88",
+  "validation_passed": true
+}

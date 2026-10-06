@@ -1,0 +1,31 @@
+{
+  "approved": true,
+  "availability_acceptance": {
+    "bytes": 6396,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/availability-identity-contract-v1/availability-audit-independent-acceptance-v1.json",
+    "sha256": "bd7f0a755207b5935f629e43cac38fe651c5e1d075dc37e76eff85d373b7261f"
+  },
+  "data_selection_execution_approved": false,
+  "gpu_execution_approved": false,
+  "historical_tensor_access_approved": false,
+  "local_adapter_implementation_and_cpu_tests_approved": true,
+  "payload_construction_approved": false,
+  "promotion_allowed": false,
+  "proposal": {
+    "bytes": 15984,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/PROPOSAL.md",
+    "sha256": "ae6f8369c08fc357b8ef2da19bf04709b1e6b69cef510d0efdf16633e3e72ec2"
+  },
+  "proposal_review": {
+    "bytes": 800,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/proposal-independent-review-v1.json",
+    "sha256": "e3ae21d715b1a0cf2e52af7bc5a9bd0d7666c598e5042527f22df9aa8ed83816"
+  },
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reviewed_by": "independent_local_probe_review",
+  "route_qualified": false,
+  "schema": "qwen-granite-latent-capacity-local-adapter-implementation-authorization/v1",
+  "scope": "Exact accepted proposal sequential authorization after sufficient audit acceptance: local capacity adapter implementation and synthetic CPU tests only.",
+  "winner_selected": false
+}

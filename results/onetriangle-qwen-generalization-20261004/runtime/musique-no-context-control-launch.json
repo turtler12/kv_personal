@@ -1,0 +1,73 @@
+{
+  "schema": "onetriangle.musique-no-context-control-launch.v1",
+  "status": "running",
+  "launched_at": "2026-10-05T05:18:26.695262+00:00",
+  "authorization": "Architect-approved frozen 64-case no-context control after CPU/protocol gate and GPU7 synthetic equivalence.",
+  "command": [
+    "/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python",
+    "demos/onetriangle-transfer/musique_no_context.py",
+    "--base-url",
+    "http://127.0.0.1:8777",
+    "--manifest",
+    "results/onetriangle-qwen-generalization-20261004/data/musique-no-context-manifest.json",
+    "--receipt",
+    "results/onetriangle-qwen-generalization-20261004/data/musique-no-context-receipt.json",
+    "--output",
+    "results/onetriangle-qwen-generalization-20261004/musique-no-context-control.json"
+  ],
+  "environment": {
+    "HF_HOME": "/dev/shm/onetriangle-qwen-cache",
+    "working_directory": "/home/ubuntu/onetriangle-qwen-generalization-20261004",
+    "transport": "remote loopback 127.0.0.1:8777; no lifetime SSH stream"
+  },
+  "processes": {
+    "detached_launcher_pid": 2528878,
+    "run_shell_pid": 2528879,
+    "client_pid": 2528880,
+    "worker_supervisor_pid": 2518288,
+    "worker_server_pid": 2518292
+  },
+  "frozen_inputs": {
+    "runner_file_sha256": "73c858505e8de7fc796dec8ce20d1e3a0e8c2be41e3885407950fec58cab08c8",
+    "runner_normalized_sha256": "49f79daa2abd68ee8a129d0372bac87dd3d826b8f4c3d19135b66c4334fe2b95",
+    "manifest_sha256": "93ea7dae3f4bc7cab61de05e54f63c28385559ba5bd8ff590014d264d49bf70c",
+    "manifest_semantic_sha256": "ae82c2a2c810bf692fcf4456e52fa618c13b507a3319b56176c07b57f52ed785",
+    "receipt_sha256": "5ce56d67a2c0f43856577b601241e59f4c21cc1e250a2c17e540079fe0a8def1",
+    "run_script_sha256": "0fdaf8629bfa73bf6161dfee280bb450264b5c46661d043e7d56b1008c4373f0",
+    "engine_sha256": "962952889ae7d4a83773021a13a5bbe6a6fe13a3793677f1c873a437f64b20e2",
+    "sdk_sha256": "71375ff1794cc80d8de9047841f14ca65e5ee8fed1cb7c54042da1f8ca1f6e1d",
+    "server_sha256": "9ea0684546f88f82fb1bfc7ee8781ba90ff135695b4d2cc5cb35d8a5c54c6fd5"
+  },
+  "tokenizer_validation": {
+    "model_id": "Qwen/Qwen3-8B",
+    "revision": "b968826d9c46dd6066d109eabc6255188de91218",
+    "class": "Qwen2TokenizerFast",
+    "vocab_sha256": "6e949d8fec10c504f4207a43cdeac7d7961f7fd9894d256f14a8153bb5479b63",
+    "close_think_token_id": 151668
+  },
+  "prelaunch": {
+    "worker_ready": true,
+    "sessions": 0,
+    "cache_bytes": 0,
+    "source_telemetry_all_zero": true,
+    "output_absent": true,
+    "manifest_cases": 64
+  },
+  "synthetic_gate": {
+    "receipt": "no-context-sampling-smoke-v3-remote-v1-receipt.json",
+    "receipt_sha256": "8057b95a81d4bbc49afa4f3d1c802eaf8369116fa883e522c3c33aad1c8399dd",
+    "singleton_equals_sharded_all_arms": true,
+    "source_telemetry_delta_all_zero": true
+  },
+  "expected": {
+    "cases": 64,
+    "rows": 64,
+    "output": "../musique-no-context-control.json"
+  },
+  "logs": {
+    "stdout": "musique-no-context-control.stdout.log",
+    "stderr": "musique-no-context-control.stderr.log",
+    "exit_code": "musique-no-context-control.exit-code"
+  },
+  "retry_policy": "single frozen attempt; refuse overwrite and do not quietly retry"
+}

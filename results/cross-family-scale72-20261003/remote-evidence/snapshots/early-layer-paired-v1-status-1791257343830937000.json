@@ -1,0 +1,46 @@
+{
+  "complete": true,
+  "hardware": {
+    "compute": "2509666, GPU-ea009b3e-2d3e-9919-80ab-32f9d9c9643f, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n2509666, GPU-1eb2f5ea-1cb6-f9c0-dd7e-623b52618563, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n2509666, GPU-780a85bb-fa82-8b95-d13c-f974ec48477b, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n2518292, GPU-1376d956-093f-18f2-7bed-cdb5f616ad61, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n",
+    "gpus": "0, 0, 0\n1, 0, 0\n2, 0, 0\n3, 0, 0\n4, 17965, 0\n5, 33545, 0\n6, 33563, 0\n7, 64149, 0\n"
+  },
+  "kind": "development",
+  "logs": {
+    "early-layer-paired-v1-launcher.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "early-layer-paired-v1-worker.log": {
+      "bytes": 3889,
+      "sha256": "74080699f08fc400596e3a1082297224e6d7175036710681f38db9ccfb01e988"
+    }
+  },
+  "progress": {
+    "bytes": 5944846,
+    "completed_requests": 2816,
+    "sha256": "c68bd005502a8426f98d844399fa4a144c093b5c979964476fe5bbc0a757ca33",
+    "total_requests": 2816
+  },
+  "remote_root": "/home/ubuntu/cross-family-scale72-20261003",
+  "retrieved_sha256": {
+    "early-layer-paired-src-v1-deployment.json": "e9e3fafced0af77a1527ce8fe858d21ff8fc98f4dbe4621f0568e37e515d8506",
+    "early-layer-paired-src-v1/deployment-manifest.json": "4544867dbd4a48e381c89ceb6c9ed2521f90e373daa6b7a81ea61b828e957b42",
+    "early-layer-paired-v1-exit.json": "dfa08888aaf7ea5837de59f794e46f6e6bdbd0c4b30ba963931aeebe030cf346",
+    "early-layer-paired-v1-launch-RESERVED.json": "dbb359b2ab4c7c32d828ba4f93eb570d08034d11fd4aae98e81f144d566b6123",
+    "early-layer-paired-v1-launch.json": "a563392fee9022ff98e9c908108625510f87d4866ce5da5665de6617092ab8f2",
+    "early-layer-paired-v1-supervisor.json": "a486b4b1de3618bdc0fcf09e1c0056f37b4872dbacb68f86ddfce6da5c5ca88b",
+    "early-layer-paired-v1/DONE.json": "4c4c1050e07f2e74bcb55984597b179298a0335ebbf0654091b0a4a75e223829",
+    "early-layer-paired-v1/provenance.json": "3d612f7beff544acf3b566b12e055edcb995feeb6bcff93397584e51762e4e08",
+    "early-layer-paired-v1/rows.jsonl": "c68bd005502a8426f98d844399fa4a144c093b5c979964476fe5bbc0a757ca33"
+  },
+  "supervisor": {
+    "campaign": "early-layer-paired-v1",
+    "has_error": false,
+    "pid": 2649322,
+    "sha256": "a486b4b1de3618bdc0fcf09e1c0056f37b4872dbacb68f86ddfce6da5c5ca88b",
+    "status": "complete",
+    "worker_pid": 2649418
+  },
+  "time": 1791257342.8678198,
+  "transfer_manifest": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-scale72-20261003/remote-evidence/early-layer-paired-v1-completed-transfer.json"
+}

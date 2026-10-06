@@ -1,0 +1,17 @@
+{
+  "approved": true,
+  "archive_sha256": "580216add6088aad068135c79156cad90c9a7f9df6f7f4437f166e5d38fd04a1",
+  "code_review_sha256": "a158c0d0697d1334488efdaf4e71575b5ae502da53335bc1ac930a39e4129f9a",
+  "collector_sha256": "26bf60a520976e99b26a01b9ceb0b25456ce309cdb2a3ad33e060fff37df6cd7",
+  "config_sha256": "baec45a5f22cd630d497e2b8c2251cbf83a24db06e2201dadf11172718bf396a",
+  "driver_sha256": "8f4fb29727d0d161e4c8b67320d8090f8dc50756ed52b21cb67f033cd96b49c0",
+  "launcher_sha256": "fa6021b1c09e94dfaa0e1b513e344b330e84108f05bd228af2cef0825cc0d8ae",
+  "manifest_sha256": "5bdb63fe2b207f78291b8864cd7e62565bfdd2da0c6c3d5ca912e9dd3f5f4f13",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-matched-fresh-coverage-training-independent-readiness/v1",
+  "verdict": "APPROVE_FIXED_TRAINING_RUN",
+  "winner_selected": false
+}

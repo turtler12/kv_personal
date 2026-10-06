@@ -1,0 +1,343 @@
+{
+  "excluded_nonmetadata": [
+    {
+      "bytes": 12588713,
+      "path": "run-v1/native/00.pt"
+    },
+    {
+      "bytes": 12588649,
+      "path": "run-v1/native/01.pt"
+    },
+    {
+      "bytes": 12588777,
+      "path": "run-v1/native/02.pt"
+    },
+    {
+      "bytes": 12588777,
+      "path": "run-v1/native/03.pt"
+    },
+    {
+      "bytes": 12588777,
+      "path": "run-v1/native/04.pt"
+    },
+    {
+      "bytes": 12588777,
+      "path": "run-v1/native/05.pt"
+    },
+    {
+      "bytes": 12588777,
+      "path": "run-v1/native/06.pt"
+    },
+    {
+      "bytes": 12588777,
+      "path": "run-v1/native/07.pt"
+    },
+    {
+      "bytes": 12588841,
+      "path": "run-v1/native/08.pt"
+    },
+    {
+      "bytes": 12588777,
+      "path": "run-v1/native/09.pt"
+    },
+    {
+      "bytes": 12588777,
+      "path": "run-v1/native/10.pt"
+    },
+    {
+      "bytes": 12588841,
+      "path": "run-v1/native/11.pt"
+    },
+    {
+      "bytes": 12588777,
+      "path": "run-v1/native/12.pt"
+    },
+    {
+      "bytes": 12588841,
+      "path": "run-v1/native/13.pt"
+    },
+    {
+      "bytes": 12588841,
+      "path": "run-v1/native/14.pt"
+    },
+    {
+      "bytes": 12588777,
+      "path": "run-v1/native/15.pt"
+    },
+    {
+      "bytes": 12588841,
+      "path": "run-v1/native/16.pt"
+    },
+    {
+      "bytes": 12588841,
+      "path": "run-v1/native/17.pt"
+    },
+    {
+      "bytes": 12588841,
+      "path": "run-v1/native/18.pt"
+    },
+    {
+      "bytes": 12588841,
+      "path": "run-v1/native/19.pt"
+    },
+    {
+      "bytes": 12588905,
+      "path": "run-v1/native/20.pt"
+    },
+    {
+      "bytes": 12588841,
+      "path": "run-v1/native/21.pt"
+    },
+    {
+      "bytes": 12588905,
+      "path": "run-v1/native/22.pt"
+    },
+    {
+      "bytes": 12588905,
+      "path": "run-v1/native/23.pt"
+    },
+    {
+      "bytes": 12588905,
+      "path": "run-v1/native/24.pt"
+    },
+    {
+      "bytes": 12588905,
+      "path": "run-v1/native/25.pt"
+    },
+    {
+      "bytes": 12588969,
+      "path": "run-v1/native/26.pt"
+    },
+    {
+      "bytes": 12588905,
+      "path": "run-v1/native/27.pt"
+    },
+    {
+      "bytes": 12588969,
+      "path": "run-v1/native/28.pt"
+    },
+    {
+      "bytes": 12588841,
+      "path": "run-v1/native/29.pt"
+    },
+    {
+      "bytes": 12588905,
+      "path": "run-v1/native/30.pt"
+    },
+    {
+      "bytes": 12588905,
+      "path": "run-v1/native/31.pt"
+    },
+    {
+      "bytes": 12589673,
+      "path": "run-v1/native/32.pt"
+    },
+    {
+      "bytes": 12589609,
+      "path": "run-v1/native/33.pt"
+    },
+    {
+      "bytes": 12589673,
+      "path": "run-v1/native/34.pt"
+    },
+    {
+      "bytes": 12589545,
+      "path": "run-v1/native/35.pt"
+    },
+    {
+      "bytes": 12589673,
+      "path": "run-v1/native/36.pt"
+    },
+    {
+      "bytes": 12589545,
+      "path": "run-v1/native/37.pt"
+    },
+    {
+      "bytes": 12589737,
+      "path": "run-v1/native/38.pt"
+    },
+    {
+      "bytes": 12589545,
+      "path": "run-v1/native/39.pt"
+    },
+    {
+      "bytes": 12589801,
+      "path": "run-v1/native/40.pt"
+    },
+    {
+      "bytes": 12589801,
+      "path": "run-v1/native/41.pt"
+    },
+    {
+      "bytes": 12589673,
+      "path": "run-v1/native/42.pt"
+    },
+    {
+      "bytes": 12589737,
+      "path": "run-v1/native/43.pt"
+    },
+    {
+      "bytes": 12589673,
+      "path": "run-v1/native/44.pt"
+    },
+    {
+      "bytes": 12589737,
+      "path": "run-v1/native/45.pt"
+    },
+    {
+      "bytes": 12589737,
+      "path": "run-v1/native/46.pt"
+    },
+    {
+      "bytes": 12589801,
+      "path": "run-v1/native/47.pt"
+    },
+    {
+      "bytes": 12589801,
+      "path": "run-v1/native/48.pt"
+    },
+    {
+      "bytes": 12589801,
+      "path": "run-v1/native/49.pt"
+    },
+    {
+      "bytes": 12589801,
+      "path": "run-v1/native/50.pt"
+    },
+    {
+      "bytes": 12589801,
+      "path": "run-v1/native/51.pt"
+    },
+    {
+      "bytes": 12589865,
+      "path": "run-v1/native/52.pt"
+    },
+    {
+      "bytes": 12589801,
+      "path": "run-v1/native/53.pt"
+    },
+    {
+      "bytes": 12589673,
+      "path": "run-v1/native/54.pt"
+    },
+    {
+      "bytes": 12589801,
+      "path": "run-v1/native/55.pt"
+    },
+    {
+      "bytes": 12589993,
+      "path": "run-v1/native/56.pt"
+    },
+    {
+      "bytes": 12589865,
+      "path": "run-v1/native/57.pt"
+    },
+    {
+      "bytes": 12589993,
+      "path": "run-v1/native/58.pt"
+    },
+    {
+      "bytes": 12589993,
+      "path": "run-v1/native/59.pt"
+    },
+    {
+      "bytes": 12589929,
+      "path": "run-v1/native/60.pt"
+    },
+    {
+      "bytes": 12589865,
+      "path": "run-v1/native/61.pt"
+    },
+    {
+      "bytes": 12589865,
+      "path": "run-v1/native/62.pt"
+    },
+    {
+      "bytes": 12589865,
+      "path": "run-v1/native/63.pt"
+    }
+  ],
+  "files": {
+    "dispatch.json": {
+      "bytes": 473,
+      "sha256": "0bbc9187cea2f79d745c58cdeb5ecdb8d809b1aa691d6fcb48ac48372af6d19e"
+    },
+    "error.json": {
+      "bytes": 433,
+      "sha256": "538ace08da20ac8ce3b72a3ef01a7f825416b52f3f3c49732989266cdbcb7b0d"
+    },
+    "exit.json": {
+      "bytes": 540,
+      "sha256": "c12fffb6505b6c3b9dd6434a91f4a271d002c1abc51bdaf10cbfe3047380f331"
+    },
+    "launch.json": {
+      "bytes": 388,
+      "sha256": "0662045490b7157bafda63f075c2ed67f5a5d98c5dcd558356f68bb16a729b6e"
+    },
+    "monitor-launch.json": {
+      "bytes": 936,
+      "sha256": "163166d5bbab97d080f223eff047bdbe642b77bcb6f209ed9e91573d220f5705"
+    },
+    "monitor.log": {
+      "bytes": 614,
+      "sha256": "dbfdd642657f41e8d0d9fd765ce1d8de9ff566086f089feec4f486f7397a1b84"
+    },
+    "run-v1/FAILED.json": {
+      "bytes": 1157,
+      "sha256": "d3bac73b7e089def630b1c338b8dfaaf8e56aedf23a2f7c46babba0377e69201"
+    },
+    "run-v1/RUN.json": {
+      "bytes": 219,
+      "sha256": "568265e32b477c342ef59f6d7fba9862c788b7e5d701f0809f23777f2eb917ca"
+    },
+    "run-v1/admission.json": {
+      "bytes": 461,
+      "sha256": "e977b0a86475d4302a77c5fa69f157855bc28e47f94702c947a9bb6574c9419e"
+    },
+    "run-v1/cleanup-error-state.json": {
+      "bytes": 73,
+      "sha256": "645830e964e745608c2db7efb061196358d562ccdee4c29b4fc630aa0c607e4b"
+    },
+    "run-v1/model-before.json": {
+      "bytes": 113135,
+      "sha256": "0129e6f9d75761bc2b893310238ce43d06aa8e346608b517a15ade6b7a6ebcb3"
+    },
+    "run-v1/native/NATIVE-REFERENCES-FROZEN.json": {
+      "bytes": 561,
+      "sha256": "9e792fc1b0b0084590dcb04063178571f7ba62d8aeb237f0021413dd8015c48f"
+    },
+    "run-v1/native/references.json": {
+      "bytes": 713725,
+      "sha256": "26373979f5d0fd9ea454feefb657208ff622acb8cec2ca3ad4d664870c490343"
+    },
+    "run-v1/primary-error.json": {
+      "bytes": 823,
+      "sha256": "1c7b559e316a0a7568f1df6eaa3db6ee773d1561d80cebd7336325d279acd58c"
+    },
+    "run-v1/resources.jsonl": {
+      "bytes": 34429,
+      "sha256": "38be6be6c91c30f085db1d09e9eacd5a1d413e0ca2fbcc9bee5f0535b7139212"
+    },
+    "run-v1/runtime-controls.json": {
+      "bytes": 445,
+      "sha256": "53f59bcd949993d29168fd84cd85d0f7872c05b70f994b2dfd52f8697d46d454"
+    },
+    "run.log": {
+      "bytes": 3294,
+      "sha256": "9994b5bd55ec256eadf6bf1efc709568ba795485e4eb7ec1330deebee1318ad8"
+    }
+  },
+  "gpu_owners": [
+    "GPU-159d274b-cc96-19b1-783a-9d5685f24c76, 68068, 40636 MiB",
+    "GPU-884d201e-f9b6-7c1f-7dce-0fed92e25b2e, 68068, 18472 MiB"
+  ],
+  "original_lock_released": true,
+  "schema": "olmo-granite-route-evaluation-failure-metadata/v1",
+  "task_pids_absent": [
+    454887,
+    454888
+  ],
+  "tensor_contents_read": false,
+  "tensor_files_rehashed": 0,
+  "unix": 1791001098.5654705
+}

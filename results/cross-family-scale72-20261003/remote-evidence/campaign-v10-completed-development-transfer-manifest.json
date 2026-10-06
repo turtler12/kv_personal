@@ -1,0 +1,29 @@
+{
+  "files": {
+    "campaign-v10-development-exit.json": {
+      "bytes": 127,
+      "sha256": "6b98c425593dee702d9b70560fb5f5ab5250b482f34c479282bcc62b0deeeb8e"
+    },
+    "campaign-v10-supervisor.json": {
+      "bytes": 3433,
+      "sha256": "a8d0982606dee77a0b856a65ce31af191657efa472bb43f3a3b22361cbe53c53"
+    },
+    "campaign-v10/development/REJECTED.json": {
+      "bytes": 7745,
+      "sha256": "89a2db7f6dd0739590aae42a35513c37dd8fd3897bf8cd1727980cf5437f86b1"
+    },
+    "campaign-v10/development/paired-rows.jsonl": {
+      "bytes": 5065351,
+      "sha256": "9df3fde2b5428fa6dd1aa6de527853df149477dd4773e6ddd06317f0f0ad9985"
+    },
+    "campaign-v10/development/paired-summary.json": {
+      "bytes": 16196,
+      "sha256": "ee21ada8c1c873a71da8819bce9ea22dd1e7559dacc918119c62f88a9feb57c1"
+    }
+  },
+  "observed_at": 1791094975.4782596,
+  "paired_case_contents_transferred": false,
+  "paired_case_count": 256,
+  "paired_case_local_reuse": "campaign-v7/development/paired-cases.json after exact remote hash match",
+  "paired_cases_sha256": "1f3d307234328bbae1c896b86d05c44cd1a1a0bc590e2d1a74e61a9c794c80e1"
+}

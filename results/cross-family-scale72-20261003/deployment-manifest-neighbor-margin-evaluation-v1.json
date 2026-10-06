@@ -1,0 +1,7 @@
+{
+  "files": {
+    "evaluate_neighbor_margin_v1.py": "767f1b014faedc3457885cc0b03f9d45ca0f647872a35581756aca70f2d46531",
+    "supervise_neighbor_margin_evaluation_v1.py": "cd8518e61f82e44acf827671687e1dd68449d0e98df67bfd16befbe0abb5289a"
+  },
+  "version": "neighbor-margin-evaluation-src-v1"
+}

@@ -1,0 +1,72 @@
+{
+  "contains_tensors": false,
+  "files": {
+    "capture_phase.py": {
+      "bytes": 44375,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-primary-capacity-v1/capture-v1/code-v1/capture_phase.py",
+      "sha256": "63fdee95849c18c0b7720686541725079f86568b78b9bc447e43941541437e44"
+    },
+    "code-review-v1.json": {
+      "bytes": 4006,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-primary-capacity-v1/capture-v1/code-v1/code-review-v1.json",
+      "sha256": "897fed6d139312ca2a1247d8fe9643ed72df36992bf300a4011298055aad69c1"
+    },
+    "collect_capture.py": {
+      "bytes": 72415,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-primary-capacity-v1/capture-v1/code-v1/collect_capture.py",
+      "sha256": "8588f3483cbafe1d76a6de7f5a00f0052c5fe3e37d0e01bc408a25aa87fd915a"
+    },
+    "fresh-dev-cases-v1.json": {
+      "bytes": 598922,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-primary-capacity-v1/capture-v1/code-v1/fresh-dev-cases-v1.json",
+      "sha256": "6f9ae2909a301d600fda32dfa927f6ad17cc14cde9f2401f2ba6455ba689235d"
+    },
+    "fresh-dev-independent-acceptance-v1.json": {
+      "bytes": 2745,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-primary-capacity-v1/capture-v1/code-v1/fresh-dev-independent-acceptance-v1.json",
+      "sha256": "e921c23f18d13dc1557a78e577f2bc848244d54ed0bf867a8d374ada4936d428"
+    },
+    "launch_capture.py": {
+      "bytes": 16666,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-primary-capacity-v1/capture-v1/code-v1/launch_capture.py",
+      "sha256": "1e3f7848510226c192401a51c4955a0a0d03b44d208446b84e6e896842026a5b"
+    },
+    "proposal-review.json": {
+      "bytes": 1169,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-primary-capacity-v1/capture-v1/code-v1/proposal-review.json",
+      "sha256": "80c7b838fc50711186ef5782c58b90444be9bbaaf372aff365150e36ed43e012"
+    },
+    "proposal.md": {
+      "bytes": 18700,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-primary-capacity-v1/capture-v1/code-v1/proposal.md",
+      "sha256": "eb3b9cd85842b8c4334ac2163952356b661fac5049d9dac0d407787e7d8a798c"
+    },
+    "protocol-h100-v1.json": {
+      "bytes": 6513,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-primary-capacity-v1/capture-v1/code-v1/protocol-h100-v1.json",
+      "sha256": "46385e6e91a2b8d1b39557af52ae90a474366ee5ea8b8fef737fea3822fc9b5b"
+    },
+    "training-config.json": {
+      "bytes": 11025,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-primary-capacity-v1/capture-v1/code-v1/training-config.json",
+      "sha256": "130c639c45a235cfbeaa8875a9ebccdbefc1f1454888f60f09adc9117dc27f82"
+    },
+    "training-independent-acceptance-v1.json": {
+      "bytes": 3342,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-primary-capacity-v1/capture-v1/code-v1/training-independent-acceptance-v1.json",
+      "sha256": "4d0d28ef51a0e93d700565b4534c7ff8bdf32b791b58bc58e3ab83144d376cd9"
+    },
+    "training-physical-closure-v1.json": {
+      "bytes": 8411356,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-primary-capacity-v1/capture-v1/code-v1/training-physical-closure-v1.json",
+      "sha256": "d02b15a5b3751dac897662145ec3cac31b1d8b445560d761fd39114d470ed4fa"
+    },
+    "training-result.json": {
+      "bytes": 8193,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-primary-capacity-v1/capture-v1/code-v1/training-result.json",
+      "sha256": "dc332786e472c65d8167cdc8613043f9f49500fabba090c305e96c6709bed576"
+    }
+  },
+  "remote_directory": "/home/ubuntu/model-mesh-20260926/olmo-granite-primary-capacity-v1/capture-v1/code-v1",
+  "schema": "selected-layer-upload/v1"
+}

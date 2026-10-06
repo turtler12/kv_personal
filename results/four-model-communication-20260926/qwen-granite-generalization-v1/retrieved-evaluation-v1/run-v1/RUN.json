@@ -1,0 +1,7 @@
+{
+  "config_sha256": "b4fdc2dbc898dd73f3b434c4d4c35764ef68ca442cb6d7229008b9bfe7e5418e",
+  "pid": 489285,
+  "schema": "qwen-granite-generalization-run/v1",
+  "started_unix": 1791014185.4937363,
+  "worker_id": "gh200"
+}

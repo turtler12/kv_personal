@@ -1,0 +1,23 @@
+{
+  "adapter_class": "NormalizedDepthPositionAwareAdapter",
+  "dimensions": {
+    "rank": 256,
+    "residual_rank": 64,
+    "source_layers": 32,
+    "source_width": 8192,
+    "target_layers": 40,
+    "target_width": 2048
+  },
+  "mapping": "normalized_depth",
+  "original_normalization_preserved": true,
+  "pre_initialization_state_equal": true,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "olmo-granite-adapter-fit-seeded-control-proof/v1",
+  "seed": 2026100222,
+  "state_rows": 14,
+  "storage_aliased": false,
+  "winner_selected": false
+}

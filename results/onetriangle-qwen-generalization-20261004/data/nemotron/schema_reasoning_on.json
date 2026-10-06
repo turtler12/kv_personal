@@ -1,0 +1,53 @@
+{
+  "final_assistant_field_types": {
+    "content": [
+      "str"
+    ],
+    "reasoning_content": [
+      "str"
+    ],
+    "role": [
+      "str"
+    ]
+  },
+  "final_assistant_has_reasoning_content": [
+    true,
+    true,
+    true
+  ],
+  "message_field_types": {
+    "content": [
+      "str"
+    ],
+    "reasoning_content": [
+      "str"
+    ],
+    "role": [
+      "str"
+    ]
+  },
+  "message_role_counts_in_inspected_records": {
+    "assistant": 3,
+    "system": 3,
+    "user": 3
+  },
+  "path": "reasoning_on.jsonl",
+  "records_inspected": 3,
+  "top_level_field_types": {
+    "license": [
+      "str"
+    ],
+    "messages": [
+      "list"
+    ],
+    "reasoning": [
+      "str"
+    ],
+    "used_in": [
+      "list"
+    ],
+    "uuid": [
+      "str"
+    ]
+  }
+}

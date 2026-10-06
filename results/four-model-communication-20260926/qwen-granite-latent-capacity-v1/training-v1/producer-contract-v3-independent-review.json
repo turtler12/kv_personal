@@ -1,0 +1,78 @@
+{
+  "actual_metadata": {
+    "bytes": 19863109,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/training-v1/actual-metadata-diagnostic-v1.json",
+    "sha256": "43183f7234d0eebaef5769db07409305e6dd1bc5349d840e7b053976531b03dc"
+  },
+  "actual_metadata_review": {
+    "bytes": 2674,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/training-v1/actual-metadata-independent-review-v1.json",
+    "sha256": "181662035cc438f03664241169d07540c4c2698d4fa55f2794b1bb60e1a65192"
+  },
+  "approved": true,
+  "author": "/root/cache_eval_infra",
+  "files": {
+    "check_training_metadata_v3.py": {
+      "bytes": 6673,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/training-v1/check_training_metadata_v3.py",
+      "sha256": "4dd051373dab53adab05fe58901943045bddf5eaa8ec84a8cf9404a94598b7e2"
+    },
+    "collect_training_producer_contract_v3.py": {
+      "bytes": 88676,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/training-v1/collect_training_producer_contract_v3.py",
+      "sha256": "b51b70d4f8c29604bfcf1beead720f1b9aa254daa5054a0bd51991d76cefd974"
+    },
+    "test_collect_training_producer_contract_v3.py": {
+      "bytes": 41193,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/training-v1/test_collect_training_producer_contract_v3.py",
+      "sha256": "1324bcebf9c7873f30460e6cb62acede4e0867713ae44d1c9351785aa45a5110"
+    }
+  },
+  "original_failure": {
+    "bytes": 1449,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/training-v1/collector-prehash-failure-v1.json",
+    "sha256": "c65a85dde70d12a8637d6377ae2055f5087a91e9def5647cae0d067f98061e8a"
+  },
+  "predecessor_failure": {
+    "bytes": 580,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/training-v1/prehash-producer-contract-v2-error.json",
+    "sha256": "3a784682370b139725e4037de156b4d604ee56fa81d37b8e9429ddce6aa7b0f8"
+  },
+  "predecessor_files": {
+    "check_training_metadata_v2.py": {
+      "bytes": 6260,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/training-v1/check_training_metadata_v2.py",
+      "sha256": "c7cab3443688aaecfa4d2ddf407d099f4493743c5034137d11ec27c52ab3a3b9"
+    },
+    "collect_training_producer_contract_v2.py": {
+      "bytes": 84630,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/training-v1/collect_training_producer_contract_v2.py",
+      "sha256": "a3fb36fc12f74247d327e7f4cfb25350bea8f8f024820be9c7373a282d2ad000"
+    },
+    "test_collect_training_producer_contract_v2.py": {
+      "bytes": 38283,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/training-v1/test_collect_training_producer_contract_v2.py",
+      "sha256": "eaa65911aa0aecbc3aea7a5ce64e94fd29fcd7cb1b65de8504b3a4fffb262fe9"
+    }
+  },
+  "predecessor_review": {
+    "bytes": 2473,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/training-v1/producer-contract-v2-independent-review.json",
+    "sha256": "939cce08b52087b5f0dcd03d8c6eeffed52b13dfbb090cd1b649669d04fa9b06"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "recorded_utc": "2026-10-05T16:34:33.560054+00:00",
+  "reviewer": "/root",
+  "route_qualified": false,
+  "schema": "qwen-granite-paired-training-producer-contract-v3-independent-review/v1",
+  "scope": "Preserve v1/v2 failures and code; exact line-boundary metadata script keeps original claim and FLAGS. Strict immutable producer contract: 13/15 floating state including normalization buffers, 9/11 gradient rows without nonexistent hashes, admission fields without nonexistent qualification flags, base_tensors13. Narrow in-memory translation supplies only legacy syntax fields to unchanged strict validation; no synthetic fields are published as evidence. Actual metadata replay required before exactly one two-new-endpoint physical hash pass. No historical tensor hash, transport, new selection or changed scientific gates.",
+  "tests": {
+    "pyright_author_errors": 0,
+    "pytest_passed": 29,
+    "ruff": "PASS"
+  },
+  "verdict": "APPROVE_METADATA_REPLAY_AND_CONDITIONAL_SINGLE_ENDPOINT_HASH_PASS",
+  "winner_selected": false
+}

@@ -1,0 +1,13 @@
+{
+  "collector_sha256": "26bf60a520976e99b26a01b9ceb0b25456ce309cdb2a3ad33e060fff37df6cd7",
+  "error_type": "CalledProcessError",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "returncode": 1,
+  "route_qualified": false,
+  "schema": "qwen-granite-matched-fresh-coverage-training-collector-error/v1",
+  "stderr_tail": "Traceback (most recent call last):\n  File \"<string>\", line 172, in <module>\nRuntimeError: optimizer step1 changed\n",
+  "stdout_tail": "",
+  "winner_selected": false
+}

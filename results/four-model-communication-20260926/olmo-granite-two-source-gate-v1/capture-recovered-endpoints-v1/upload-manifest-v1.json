@@ -1,0 +1,72 @@
+{
+  "contains_tensors": false,
+  "files": {
+    "PLAN.md": {
+      "bytes": 16546,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/code-v1/PLAN.md",
+      "sha256": "658ac801300392103fcc6450eb878397c0bf692919ff73f557957867e8613368"
+    },
+    "capture_phase.py": {
+      "bytes": 44908,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/code-v1/capture_phase.py",
+      "sha256": "2cd0175a937e86b26ba9dd67036bfeaf60a33cd50526188364fc1e897b05a166"
+    },
+    "code-review-v1.json": {
+      "bytes": 3677,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/code-v1/code-review-v1.json",
+      "sha256": "808ea6542c5b240cb036dcea128fb7f3f2e09879e06b1c9b009ea8d04654c18b"
+    },
+    "fresh-dev-cases-v1.json": {
+      "bytes": 2373945,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/code-v1/fresh-dev-cases-v1.json",
+      "sha256": "4b9b20161691856cf2d738ff3df2d5cdd37e80d89be8f93b77e1d62bccfcbd5d"
+    },
+    "fresh-dev-independent-acceptance-v1.json": {
+      "bytes": 719,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/code-v1/fresh-dev-independent-acceptance-v1.json",
+      "sha256": "bd76599870bccc1c7b3573723e71c36850b215200f323f13225090924a790b60"
+    },
+    "launch_capture.py": {
+      "bytes": 14335,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/code-v1/launch_capture.py",
+      "sha256": "8151530b32bb233f1285328267ba69769f22852db37994a016e9f84b7822c1d9"
+    },
+    "prospective-inputs-v1.json": {
+      "bytes": 33080,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/code-v1/prospective-inputs-v1.json",
+      "sha256": "04903ac0fecb4d0c79d4310a8768465e662bdf6784c52e596f2e2c1b1162b8c1"
+    },
+    "prospective-plan-review-v1.json": {
+      "bytes": 1375,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/code-v1/prospective-plan-review-v1.json",
+      "sha256": "53b8c762eed7ea4f523d30b1916ead1289d3acb2a29e5e69c8c156a77d478de0"
+    },
+    "protocol-h100-v1.json": {
+      "bytes": 6934,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/code-v1/protocol-h100-v1.json",
+      "sha256": "db8b9f115dc4d79dcd2df1e79addaa803725bbbbeb8b86edccc31660de770a9e"
+    },
+    "recovery-independent-acceptance-v1.json": {
+      "bytes": 1193,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/code-v1/recovery-independent-acceptance-v1.json",
+      "sha256": "21f055a37d96f8208592c07f6cd7a8a88acdfcf0d122ce99a5b4b26b1a905ca9"
+    },
+    "recovery-physical-closure-v1.json": {
+      "bytes": 4112,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/code-v1/recovery-physical-closure-v1.json",
+      "sha256": "142a3db99d4605bfbe8d600a0dd3090a71ffd2a303ea542b5ff90708d47d510b"
+    },
+    "recovery-result-v1.json": {
+      "bytes": 4102,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/code-v1/recovery-result-v1.json",
+      "sha256": "b428f6052b848c06018901c801cdcb3d5bb4814dedf2b669c93ab13d0a8f6976"
+    },
+    "training-config.json": {
+      "bytes": 19066,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/code-v1/training-config.json",
+      "sha256": "49fe33b8314f3b9f5eea1878af8ed9587f415f7ac3c39363e7d591c2ec25a2eb"
+    }
+  },
+  "remote_directory": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1/code-v1",
+  "schema": "selected-layer-upload/v1"
+}

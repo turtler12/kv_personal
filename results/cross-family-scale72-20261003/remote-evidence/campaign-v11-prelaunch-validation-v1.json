@@ -1,0 +1,11 @@
+{
+  "campaign": "campaign-v11",
+  "config_sha256": "2ee9c2627fbe5cca0e8795e5e1d6b3dc71160161e1fbd3551dabd590e4227b36",
+  "datasets_or_tensor_payloads_downloaded": false,
+  "frozen_data_reused_locally_after_remote_hash_match": true,
+  "iteration_sha256": "ff8572998ea9125529c56b44185a686600661c48cd91cc88afd2b96c6bd7e838",
+  "prepare_audit_sha256": "d8be53cb3850969f78f62a4c6e19bf52c969352b6f6a8fec0c38c0cef7651f6f",
+  "source_manifest_sha256": "58a3d5c807d21be5fff3a0a279b2fb6935fda5df1f11e59f19dd7d5463e951f6",
+  "validation_passed": true,
+  "validator_sha256": "d70dc876b3aa0ab215846022e68fa472bee424f585ef8dbe293333f8be6b18cb"
+}

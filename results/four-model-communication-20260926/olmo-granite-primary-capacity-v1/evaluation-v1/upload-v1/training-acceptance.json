@@ -1,0 +1,67 @@
+{
+  "approved": true,
+  "collector": {
+    "bytes": 7745,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/training-v1/collect_training_host_contract_v2.py",
+    "sha256": "e5bcbca4219d7b573d6ff270bda8d539692576018cbdceec0eb14caaeafa4b27"
+  },
+  "config_sha256": "130c639c45a235cfbeaa8875a9ebccdbefc1f1454888f60f09adc9117dc27f82",
+  "cumulative_updates": 2048,
+  "cumulative_updates_scope": "per independent arm",
+  "historical_tensor_files_hashed": 0,
+  "historical_tensor_files_statted": 2050,
+  "new_endpoint_files_rehashed": 2,
+  "optimizer_steps": 4096,
+  "original_collector": {
+    "bytes": 91598,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/training-v1/collect_training.py",
+    "sha256": "04b8e3e4dbffb5f080d76677ee6ba50303312769220faa1b4cc0205d2f3f8c8d"
+  },
+  "physical_closure": {
+    "bytes": 8411356,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/training-v1/training-host-contract-v2-physical-closure-v1.json",
+    "sha256": "d02b15a5b3751dac897662145ec3cac31b1d8b445560d761fd39114d470ed4fa"
+  },
+  "preserved_original_failure": {
+    "bytes": 415,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/training-v1/training-collector-error-v1.json",
+    "sha256": "9a888d5236408a77519f480ee35f59b577b516c2dc0f5defabd3dd9dd088934d"
+  },
+  "prior_updates": 0,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "recorded_by": "/root",
+  "recorded_utc": "2026-10-05T18:38:31.069609+00:00",
+  "response": {
+    "bytes": 47708459,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/training-v1/training-host-contract-v2-collector-response-v1.json",
+    "sha256": "42fbcd47fb56d0fa44166824dcae90aaee4a41170027c68727513f85714a9ec8"
+  },
+  "result": {
+    "bytes": 8193,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/training-v1/retrieved-training-host-contract-v2/run-v1/result.json",
+    "sha256": "dc332786e472c65d8167cdc8613043f9f49500fabba090c305e96c6709bed576"
+  },
+  "reviewer": "/root/local_probe_review",
+  "route_qualified": false,
+  "schema": "olmo-granite-primary-capacity-paired-training-independent-acceptance/v1",
+  "source_files_statted": 2048,
+  "strict_zero_cleanups": 2,
+  "task_pids_absent": [
+    562571,
+    562572
+  ],
+  "updates_per_arm": 2048,
+  "validation": [
+    "Frozen original decoder and decoded-metadata semantic replay passed",
+    "35 published metadata files byte-equal decoded response; physical exactly equals decoded closure",
+    "2048 sources plus initialized and seeded checkpoints stat-only; no historical hash",
+    "Two new endpoint hashes match producer bindings",
+    "Two matched2048-step pure-KL arms; change proofs control9 and treatment9+2 tensors",
+    "4099 resource rows within frozen caps; protected owner preserved",
+    "Exit0/reaped/unsignaled/untimed-out, strictzero cleanup0/0 for both arms"
+  ],
+  "verdict": "ACCEPT_VALID_PRIMARY_CAPACITY_PAIRED_TRAINING_PHASE",
+  "winner_selected": false
+}

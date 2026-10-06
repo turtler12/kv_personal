@@ -1,0 +1,15 @@
+{
+  "approved": true,
+  "archive_sha256": "e67a357d7b5618a46327aadc864702a11be6cbc42f5997e13ba19883f42834bc",
+  "config_sha256": "465f0471fe1ff91b04507dc44ceb2adf9bd55f42bdadc381b9064b77835ea1ac",
+  "driver_sha256": "cac0f798620b2c279924cec121a6942739e04ecace53d44168f44df0a5dbaa36",
+  "launcher_sha256": "0b4584783d0020995652d271b7d19dea240069d90ae0fd1df9c4719c184be0d5",
+  "manifest_sha256": "458be03920fc50c9818ce7889bcb3058c3af9993309e85cbf67234d5436be4e1",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-cache-supervision-source-capture-independent-readiness/v1",
+  "verdict": "APPROVE_SOURCE_CAPTURE_RUN",
+  "winner_selected": false
+}

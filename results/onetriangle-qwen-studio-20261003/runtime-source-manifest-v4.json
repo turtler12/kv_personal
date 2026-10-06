@@ -1,0 +1,15 @@
+{
+  "demos/onetriangle-transfer/engine.py": "53e43b9a4356f9532f73209856e83323517f59b766782b6ed675f2848b375a8b",
+  "demos/onetriangle-transfer/learned_mapper.py": "6f1ad76a81bedeeadb2a9528af859636708b680c4a41a47a5e389d3b345747cc",
+  "demos/onetriangle-transfer/train_mapper.py": "199614557b1ed43de62bb53f3d06bad97599f21da3d9d47cb3fdca224567782f",
+  "demos/onetriangle-transfer/benchmark.py": "8b37348034b8418b50324f55e8cbc18600b6af9a623fe960f4e2cfb56374a20c",
+  "demos/onetriangle-transfer/compositional_probe.py": "5d34f7801643cf76964328302b0001a32a2181416964c91808413d383591fc0e",
+  "demos/onetriangle-transfer/onetriangle.py": "9d11b245e2bf21441a9fb29a1ff0fc9fe273437d3ac3ec2f112d484ba5a822c3",
+  "demos/onetriangle-transfer/dataset.py": "a034803720d8749a71c0d4c676b9b40b9eaf24483dd6f3e92b1248614ebdb182",
+  "demos/onetriangle-transfer/dataset_v3.py": "b8c635ab50f26101b06993498c202e095f8496cf91924ccfb7a24088413c2575",
+  "demos/onetriangle-transfer/dataset_v4.py": "b95308163082925d53984a117631adfe19404b6d941dab69f64c49dd84967ca2",
+  "demos/onetriangle-transfer/gpu_job.py": "9277f798bf6a91619db62b20bc9a542f7fb5ab9c510ad40005947d7136d34357",
+  "research/router/research/real_kv_transfer/cross_family_prefill.py": "542ba2ee0813eac1f519889013205e83db3e19f28d3ab3f5c18e0919fda2f399",
+  "research/router/research/real_kv_transfer/cross_family_optimized.py": "e8569000e0697d73706a160a71a287d121f3e8a14a8b8a190a4b4a8c3e03630d",
+  "research/router/research/real_kv_transfer/cross_family_multigpu.py": "0b8b851da77f2a998543ebca55f967644cf02cd5f64e72e743db9f1b003186d6"
+}

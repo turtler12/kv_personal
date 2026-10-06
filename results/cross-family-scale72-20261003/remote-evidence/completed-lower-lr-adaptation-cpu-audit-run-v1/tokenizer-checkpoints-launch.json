@@ -1,0 +1,9 @@
+{
+  "command": [
+    "/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python",
+    "-u",
+    "/home/ubuntu/cross-family-scale72-20261003/completed-lower-lr-adaptation-audit-src-v2/run_completed_lower_lr_adaptation_audits_v2.py"
+  ],
+  "pid": 2558347,
+  "started": 1791195816.188708
+}

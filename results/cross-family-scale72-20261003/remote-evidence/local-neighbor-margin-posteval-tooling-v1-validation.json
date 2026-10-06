@@ -1,0 +1,33 @@
+{
+  "checked_at": 1791197804.7109718,
+  "deployed": false,
+  "experimental_result": false,
+  "independent_review": "OKAY: v7_training_dynamics reviewed CPU/decode auditors and strict validator at the recorded hashes; qwen72_runtime reviewed evaluation adapters.",
+  "pyright": {
+    "exit_code": 0,
+    "output": "0 errors, 0 warnings, 0 informations"
+  },
+  "pytest": {
+    "count": 52,
+    "exit_code": 0,
+    "output": "52 passed in 7.78s"
+  },
+  "ruff": {
+    "exit_code": 0,
+    "output": "All checks passed!"
+  },
+  "schema": "scale72-neighbor-margin-posteval-tooling-validation/v1",
+  "source_sha256": {
+    "deployment-manifest-completed-neighbor-margin-audits-v1.json": "b500409d7cf07370bdc54b0fe27176221dc27ad691a10df742d5e86749779ecc",
+    "deployment-manifest-neighbor-margin-evaluation-v1.json": "312c58ff407d93bf57694b8cff8cbfa6c3a3ff23fe62535aecd57d80653539d9",
+    "evaluate_neighbor_margin_v1.py": "767f1b014faedc3457885cc0b03f9d45ca0f647872a35581756aca70f2d46531",
+    "run_completed_neighbor_margin_audits_v1.py": "42d2108a6a75b81392557dfbab52f74cb7c011ee7ed46a4149d150837841b5ff",
+    "run_completed_neighbor_margin_decode_audit_v1.py": "a56b89f60b6bafe117b88e9d6eb188b4bd81b36304f8b3cc9d5a9e32c51538c2",
+    "supervise_neighbor_margin_evaluation_v1.py": "cd8518e61f82e44acf827671687e1dd68449d0e98df67bfd16befbe0abb5289a",
+    "test_evaluate_neighbor_margin_v1.py": "f1dd7bd78670710c14ac9e923f42875981288dad3273edd38b763785cadd312f",
+    "test_run_completed_neighbor_margin_audits_v1.py": "7fc77bfa74f6cd7861669cd291a73b6dda6e3a404c899740e90514b93b03ed08",
+    "test_supervise_neighbor_margin_evaluation_v1.py": "7578f729219915657aefb656e007760ad704759f6410d1f638ffb2ceee102fcd",
+    "test_validate_neighbor_margin_development_v1.py": "27ba2fc285bda3602cac32d50d691619f1d8d26ef6f82fb7fd9d27d6055b6611",
+    "validate_neighbor_margin_development_v1.py": "1e0e742cbea242a5118597d43e80dfc014f788ed5764f6f824ee565dd7dd8e8d"
+  }
+}

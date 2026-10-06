@@ -1,0 +1,13 @@
+{
+  "collector_sha256": "4ece1fa69c3bac3e7a9d48b9e37404c88ec529aa129b5d8f9e5474f498c3957b",
+  "error_type": "CalledProcessError",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "returncode": 1,
+  "route_qualified": false,
+  "schema": "qwen-granite-latent-capacity-paired-training-collector-error/v1",
+  "stderr_tail": "Traceback (most recent call last):\n  File \"<string>\", line 69, in <module>\nTypeError: validate_config() takes 3 positional arguments but 4 were given\n",
+  "stdout_tail": "",
+  "winner_selected": false
+}

@@ -1,0 +1,110 @@
+{
+  "artifact_sha256": {
+    "checkpoint_hash_audit": "b018da808e88b9ed981722af09850ca5469bcbecfdac2ddb4507519c176721be",
+    "completed_cpu_audits": "eeddf67500b2eca91f33ba692bab360e42121b324022d94a887f349c5126b3ea",
+    "config": "6ff89fadd94c0de4a1a045342803f65372f42b2d06bdc0d6df361b6e05802257",
+    "development_cases": "1f3d307234328bbae1c896b86d05c44cd1a1a0bc590e2d1a74e61a9c794c80e1",
+    "development_done": "4a6f5010f60f149c807bec4598e516f1a84578559d11f0102294a44365f57b56",
+    "development_exit": "35562b7f7fe61c0695dd31dfd8b028c96ebbfa2536a341c1fb51562d8acf708f",
+    "development_rows": "3ee8a9964b8b499f6d4d0df2fa439f64e9642949b0299e1da445779b52b10d3a",
+    "development_supervisor": "7c29038ad06cb96ea5cb6b041f4ec7c0aa8e780f4bfdb5a1932b255f82bad616",
+    "development_tokenizer_audit": "c185367079166d360733b8971c692c486d583fb82654aeeb2533d72e19df14c2",
+    "development_verdict": "896339df9a9700f07d80eddc0ebcc6542ce76ef3af5c2757cbf8b5f551e6cddb",
+    "selected_checkpoint": "baac4dc5aaf4e5df99f44b7055361e83f0336888358830777eb5c1d97005f2d3",
+    "selection": "c1f05eb9f8fea550b43d57a485debce930a18b6ea9ff2c37b31e256ef6b019ca",
+    "train_done": "6848c74984ec7d82129719b269e35d80899f21957e92fe1d935cf0eb4d3a9a49"
+  },
+  "campaign": "length-adaptation-evaluation-v3",
+  "canonical_predecessor_rejection": {
+    "artifact_sha256": {
+      "audit": "01503a36264fdfbabe48b7d3630ab78455783298a3712f93604fe3a1ce02780b",
+      "prepare_done": "f28479d6dc7eea7d80df3fd05152b4316719857f4da174991e9ab69deed1cba2",
+      "rows": "1c9a44efe995c247eac0df42169443761a0076cf07c99e83bfed9aaaa0cb4be2",
+      "schedule": "6ff8a0d44ef26c7d5c3c03e7607948c5fee641d2bd1487bb02786af48baca4fb",
+      "selection": "09778164a850588d5e7bbaf36bbaa6884b0d055e27fbd4943c092cef93fe6974",
+      "train_done": "a62df9a8959853754719e0c97a2c1e6bc0caa2170d63361fe8934d666e87b834"
+    },
+    "campaign": "length-adaptation-evaluation-v1",
+    "final_has_not_run": true,
+    "policy_sha256": "5736e781b23f7d6abb18005f3c9f610b1213fa8bdf8d6bce5befcc4dfd730acd",
+    "protocol_valid": true,
+    "scientific_acceptance_passed": false,
+    "selected_adaptation_step": 64
+  },
+  "checkpoint_sha256": "baac4dc5aaf4e5df99f44b7055361e83f0336888358830777eb5c1d97005f2d3",
+  "cpu_only": true,
+  "eos_caveat": "The producer omits the terminal EOS ID from generated_ids. This audit verifies the recorded termination flag and exact forward/cache trace geometry; it cannot recover the omitted terminal ID from stored rows.",
+  "failed_v2_admission": {
+    "failed_before_gpu_admission": true,
+    "launch_sha256": "5e9d688e1209aee86e86274113fe6afa60bee2fc5b8343085f7be0209b9111b5",
+    "output_and_gpu_worker_artifacts_absent": true,
+    "source_manifest_sha256": "477c9e86305af19f618b41a1121e7f14649602acc1da282ab3d0f478eade5173",
+    "supervisor_log_sha256": "2146ea87c22fd28ed9fc21e69ec746472aa0ce36aa5f6b944777d1c61664d232"
+  },
+  "generated_ids_or_tensor_payloads_transferred": false,
+  "inherited_token_geometry_policy": {
+    "frozen_evaluation_outputs_changed": false,
+    "schema_version": "scale72-lower-lr-adaptation-token-geometry-policy/v1",
+    "source_version": "completed-length-adaptation-audit-src-v2"
+  },
+  "schema_version": "scale72-lower-lr-adaptation-generated-token-decode-audit/v1",
+  "script_sha256": "70186acd894eef9b1143b3826c0a1491feb71863d0f0888f096b5df63e5663b2",
+  "selection_products": {
+    "all_answers_redecoded_exactly": true,
+    "all_correctness_recomputed": true,
+    "artifact_sha256": {
+      "selection-step-00000.jsonl": "9aadcc2f57387300debff55c4f23a3c6670c9223857bb0c2b6018f1c50b3151a",
+      "selection-step-00000.summary.json": "dd163eee7812db3f62818e2a2653c32eaa1d867d08104b4a27075ee163cfe50a",
+      "selection-step-00032.jsonl": "6bf7dc2c81d927b504eb9c400981b013af4759acb40a99ecdbf7e522a656fe70",
+      "selection-step-00032.summary.json": "2583d3aa7072ebf2f67c4e44de7b978ca5c2d678ff9763707abd1248c42c245c",
+      "selection-step-00064.jsonl": "83cf07ca1da901c405f5ef8ecc1d7334c00e2747b98e453fc427cd681da04ba4",
+      "selection-step-00064.summary.json": "add53c8dd9503d030241f67ca1928ae6a08c2b04e282ab74f26451b2c88dc392",
+      "selection-step-00096.jsonl": "0c3155ad483e9f29b54fc5fad5d5f212efdea909e107e1bd2ee8ef76a70d2cc9",
+      "selection-step-00096.summary.json": "0a1b921b3ad5002242a98d553f0812798de99ee9d51d3bec481a41d0ec645d05",
+      "selection-step-00128.jsonl": "845a0b4ff44e81002bb9b486a042d97c5bd2546ecc4d293a36580a511d433992",
+      "selection-step-00128.summary.json": "4db22bd920d571fbaad925776773e3c75b777e407122db9745d867831d2f8ff6"
+    },
+    "checkpoints": 5,
+    "decoded_row_sequence_sha256": "ab158213434d86a42600e513d8a2d323e90d4f256b393047afbcff1fae648ed3",
+    "no_terminal_eos_ids_retained": true,
+    "rows_per_checkpoint": 512,
+    "termination_trace_geometry_valid": true,
+    "total_rows": 2560
+  },
+  "stages": {
+    "development": {
+      "all_answers_redecoded_exactly": true,
+      "all_correctness_recomputed": true,
+      "cases": 256,
+      "cases_sha256": "1f3d307234328bbae1c896b86d05c44cd1a1a0bc590e2d1a74e61a9c794c80e1",
+      "correct_rows": 2873,
+      "counterfactual_correct_rows": 2392,
+      "decoded_row_sequence_sha256": "73d6fe32413aaf3a31794f064c1bf5fed12da59275ffe9f0feaed51a708481cf",
+      "no_terminal_eos_ids_retained": true,
+      "rows": 3840,
+      "rows_per_case": 15,
+      "rows_sha256": "3ee8a9964b8b499f6d4d0df2fa439f64e9642949b0299e1da445779b52b10d3a",
+      "terminated_rows": 3330,
+      "termination_trace_geometry_valid": true
+    }
+  },
+  "supervisor_status": "development_rejected",
+  "target_path": "/home/ubuntu/cross-family-scale72-20261003/models/models--Qwen--Qwen2.5-72B-Instruct/snapshots/1793d8dc84ca3da170f80213bdb82b082f9a65c0",
+  "target_tokenizer_loaded_local_files_only": true,
+  "terminal_eos_ids": [
+    151643,
+    151645
+  ],
+  "tokenizer": {
+    "public_model_manifest_sha256": "3afe5d99b403a36af77a8e0c7e5709091bc4543a9f30d329a2b38109020b20ea",
+    "staging_done_sha256": "d7e7cbd5164617e0c8c3f565408e124fd4e6625a74e729f55b334289fd73b83f",
+    "target_files_sha256": {
+      "config.json": "14ca217334fe0fd10148413592d68c99eeb33431ed89c1afa130fee560be2a29",
+      "generation_config.json": "ea35dfb6fc5051b01114f9b995820d55dab01ed33ee490f6378b442af82c09f9",
+      "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+      "tokenizer_config.json": "5b5d4f65d0acd3b2d56a35b56d374a36cbc1c8fa5cf3b3febbbfabf22f359583"
+    },
+    "target_path": "/home/ubuntu/cross-family-scale72-20261003/models/models--Qwen--Qwen2.5-72B-Instruct/snapshots/1793d8dc84ca3da170f80213bdb82b082f9a65c0"
+  },
+  "validation_passed": true
+}

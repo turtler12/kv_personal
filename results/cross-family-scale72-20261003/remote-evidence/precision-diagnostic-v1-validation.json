@@ -1,0 +1,208 @@
+{
+  "artifact_sha256": {
+    "diagnostic_deployment": "55bc0e88fb3326d0e7b8035829797354ca934178a525796e11fd6facffb9a39b",
+    "diagnostic_script": "a2ae48dbabccf199423906b9463439b472537b3b9c77e6226a7e7e3b0a8c0f7f",
+    "done": "bc61bd6b8150fb9c782986f93e3f57a39a1284efb012c9ff58987acbf4e29354",
+    "exit": "0ede7a4714df79683c2b62d8427341d7736ad23b9f8a0e51d7282103199fdf61",
+    "launch": "c733e7d1a8c0cb8b9f30be323ce37629979f92d9796da59d709a3f3ea63e2e4a",
+    "result": "c498bb8ad678fe48ebd9c6d216e51eeb78dd207063d8536da664bd76778320f3",
+    "rows": "a41f099dccf54e7c46ef8823b8c9f08c847406ad2427df13501cc46e756ef3df",
+    "source_manifest_v4": "6063a8eab51beb6a4513edc797087cd2bded156e60defb47738262fb2d01c338",
+    "supervisor": "3e0586fbb91ea08e6a7c3e87cf8a7d65c3e1a5e5ae7c1588d00b475642cffd74",
+    "v4_paired_cases": "1f3d307234328bbae1c896b86d05c44cd1a1a0bc590e2d1a74e61a9c794c80e1",
+    "v5_paired_cases": "1f3d307234328bbae1c896b86d05c44cd1a1a0bc590e2d1a74e61a9c794c80e1"
+  },
+  "checks": {
+    "all_logits_finite": true,
+    "checkpoint_variant_length_question_product": true,
+    "complete_unique_matrix": true,
+    "exact_answer_eos_recomputed": true,
+    "final_data_read": false,
+    "frozen_cases": 16,
+    "numerical_summary_structurally_finite": true,
+    "placement_bound": true,
+    "timing_not_claimed": true
+  },
+  "interpretation_counts": {
+    "v4_step512_8k_reference_fp32": 8,
+    "v5_step384_8k_optimized_bf16_dense_chunk8": 0,
+    "v5_step384_8k_optimized_bf16_sparse_chunk8": 0,
+    "v5_step384_8k_optimized_tf32_dense_unfolded": 3,
+    "v5_step384_8k_reference_fp32": 3
+  },
+  "limitations": [
+    "The diagnostic samples one fixed eight-question fact set at each of 1K and 8K; it is not a full development or final evaluation.",
+    "Rows label timings as synchronized diagnostic output; no fair latency or throughput comparison is validated or claimed.",
+    "Tensor/checkpoint payloads were not reloaded locally; hashes are bound to previously retrieved campaign manifests and diagnostic provenance."
+  ],
+  "recomputed_summary": {
+    "v4_step512": {
+      "optimized_bf16_dense_chunk8": {
+        "1024": {
+          "accuracy": 1.0,
+          "correct": 8,
+          "finite_logits": true,
+          "questions": 8,
+          "terminated": 8
+        },
+        "8192": {
+          "accuracy": 1.0,
+          "correct": 8,
+          "finite_logits": true,
+          "questions": 8,
+          "terminated": 8
+        }
+      },
+      "optimized_bf16_sparse_chunk8": {
+        "1024": {
+          "accuracy": 1.0,
+          "correct": 8,
+          "finite_logits": true,
+          "questions": 8,
+          "terminated": 8
+        },
+        "8192": {
+          "accuracy": 1.0,
+          "correct": 8,
+          "finite_logits": true,
+          "questions": 8,
+          "terminated": 8
+        }
+      },
+      "optimized_tf32_dense_unfolded": {
+        "1024": {
+          "accuracy": 1.0,
+          "correct": 8,
+          "finite_logits": true,
+          "questions": 8,
+          "terminated": 8
+        },
+        "8192": {
+          "accuracy": 1.0,
+          "correct": 8,
+          "finite_logits": true,
+          "questions": 8,
+          "terminated": 8
+        }
+      },
+      "optimized_tf32_sparse_unfolded": {
+        "1024": {
+          "accuracy": 1.0,
+          "correct": 8,
+          "finite_logits": true,
+          "questions": 8,
+          "terminated": 8
+        },
+        "8192": {
+          "accuracy": 1.0,
+          "correct": 8,
+          "finite_logits": true,
+          "questions": 8,
+          "terminated": 8
+        }
+      },
+      "reference_fp32": {
+        "1024": {
+          "accuracy": 1.0,
+          "correct": 8,
+          "finite_logits": true,
+          "questions": 8,
+          "terminated": 8
+        },
+        "8192": {
+          "accuracy": 1.0,
+          "correct": 8,
+          "finite_logits": true,
+          "questions": 8,
+          "terminated": 8
+        }
+      }
+    },
+    "v5_step384": {
+      "optimized_bf16_dense_chunk8": {
+        "1024": {
+          "accuracy": 1.0,
+          "correct": 8,
+          "finite_logits": true,
+          "questions": 8,
+          "terminated": 8
+        },
+        "8192": {
+          "accuracy": 0.0,
+          "correct": 0,
+          "finite_logits": true,
+          "questions": 8,
+          "terminated": 0
+        }
+      },
+      "optimized_bf16_sparse_chunk8": {
+        "1024": {
+          "accuracy": 1.0,
+          "correct": 8,
+          "finite_logits": true,
+          "questions": 8,
+          "terminated": 8
+        },
+        "8192": {
+          "accuracy": 0.0,
+          "correct": 0,
+          "finite_logits": true,
+          "questions": 8,
+          "terminated": 0
+        }
+      },
+      "optimized_tf32_dense_unfolded": {
+        "1024": {
+          "accuracy": 1.0,
+          "correct": 8,
+          "finite_logits": true,
+          "questions": 8,
+          "terminated": 8
+        },
+        "8192": {
+          "accuracy": 0.375,
+          "correct": 3,
+          "finite_logits": true,
+          "questions": 8,
+          "terminated": 3
+        }
+      },
+      "optimized_tf32_sparse_unfolded": {
+        "1024": {
+          "accuracy": 1.0,
+          "correct": 8,
+          "finite_logits": true,
+          "questions": 8,
+          "terminated": 8
+        },
+        "8192": {
+          "accuracy": 0.375,
+          "correct": 3,
+          "finite_logits": true,
+          "questions": 8,
+          "terminated": 3
+        }
+      },
+      "reference_fp32": {
+        "1024": {
+          "accuracy": 1.0,
+          "correct": 8,
+          "finite_logits": true,
+          "questions": 8,
+          "terminated": 8
+        },
+        "8192": {
+          "accuracy": 0.375,
+          "correct": 3,
+          "finite_logits": true,
+          "questions": 8,
+          "terminated": 3
+        }
+      }
+    }
+  },
+  "request_count": 160,
+  "schema_version": "independent-scale72-precision-diagnostic-validation/v1",
+  "scope": "fixed development-only diagnostic matrix, provenance, raw exact-answer/EOS correctness, finite-logit/numerical summaries, and placement; no fair timing assessment",
+  "validation_passed": true
+}

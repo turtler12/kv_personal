@@ -1,0 +1,35 @@
+{
+  "approved": true,
+  "plan": {
+    "bytes": 9471,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-2048-v1/PLAN.md",
+    "sha256": "5961903ccf61d6bb4b59ecb3054b319137fdfd329aa61589fefa33f51f799915"
+  },
+  "preparer": {
+    "bytes": 38774,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-2048-v1/prepare_data.py",
+    "sha256": "a0f7f52e0f93b4a54ee3b8d0b5225ace8d676800b3c5ae22e8b45fc170edfa7f"
+  },
+  "promotion_allowed": false,
+  "prospective_inputs": {
+    "bytes": 5592,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-2048-v1/prospective-inputs-v1.json",
+    "sha256": "a7a568bd3978a9a6458f27b1da046beb992b7c418962fe708d22d3d22d740da0"
+  },
+  "prospective_plan_review": {
+    "bytes": 1031,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-2048-v1/prospective-plan-review-v1.json",
+    "sha256": "c705d7830827f22470552f8ea6e5d5c67c324d34218ed73d1cf28192c233c7f8"
+  },
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-coverage-2048-data-preparer-review/v1",
+  "tests": {
+    "bytes": 16283,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-2048-v1/test_prepare_data.py",
+    "sha256": "6f038d5dd0ea75b345108590b9e76041a18a76a2433133885043d38840a98f4d"
+  },
+  "verdict": "APPROVE_METADATA_ONLY_DATA_PREPARER",
+  "winner_selected": false
+}

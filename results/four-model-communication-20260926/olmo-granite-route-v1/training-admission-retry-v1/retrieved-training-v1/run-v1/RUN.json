@@ -1,0 +1,7 @@
+{
+  "config_sha256": "ef04831ace906c11afde85d05db67a4b8974e2e581f8b94b48bbc442b8647656",
+  "pid": 443295,
+  "schema": "olmo-granite-route-training-run/v1",
+  "started_unix": 1790994376.8087878,
+  "worker_id": "h100"
+}

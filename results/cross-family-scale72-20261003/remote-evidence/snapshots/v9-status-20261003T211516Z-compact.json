@@ -1,0 +1,42 @@
+{
+  "actions_taken": "Read-only status inspection; no launches, service changes, payload access or interim outcome retrieval.",
+  "campaign": "campaign-v9",
+  "completed_stage_exit_codes": {
+    "smoke": 0,
+    "train": 0
+  },
+  "development_accepted_present": false,
+  "development_exit_present": false,
+  "development_rejected_present": false,
+  "final_exit_present": false,
+  "gpu_worker_memory_mib": [
+    32944,
+    51434,
+    48812,
+    49528
+  ],
+  "gpu_worker_pids": [
+    2351540
+  ],
+  "host": "ubuntu@209.20.157.40",
+  "observed_remote_time": 1791062116.3973455,
+  "observed_utc": "2026-10-03T21:15:16Z",
+  "occupied_gpu_indices": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "progress": {
+    "completed": 210,
+    "stage": "development_paired",
+    "time": 1791062116.0981963,
+    "total": 256
+  },
+  "scope": "Compact transcription of the live SSH status response; not a quality or timing audit.",
+  "source": "src-v8",
+  "stage": "development",
+  "status": "running",
+  "supervisor_pid": 2346675,
+  "worker_pid": 2351540
+}

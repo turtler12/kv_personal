@@ -1,0 +1,21 @@
+{
+  "pid": 2509666,
+  "supervisor_pid": 2509659,
+  "gpus": "4,5,6",
+  "command": [
+    "env",
+    "ONETRIANGLE_LOCAL_FILES_ONLY=true",
+    "ONETRIANGLE_MAX_CONTEXT_TOKENS=16384",
+    "ONETRIANGLE_MAX_SESSIONS=8",
+    "ONETRIANGLE_MAX_CACHE_BYTES=17179869184",
+    "ONETRIANGLE_MAPPER_PATHS={\"qwen3-8b->qwen3-32b\":\"/home/ubuntu/onetriangle-qwen-generalization-20261004/weights/best.pt\"}",
+    "/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python",
+    "demos/onetriangle-transfer/server.py",
+    "--engine",
+    "--port",
+    "8776",
+    "--results",
+    "/home/ubuntu/onetriangle-qwen-generalization-20261004/results"
+  ],
+  "started": 1791165832.8043447
+}

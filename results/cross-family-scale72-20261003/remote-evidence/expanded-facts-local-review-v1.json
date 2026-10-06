@@ -1,0 +1,30 @@
+{
+  "candidate": "expanded-facts-v1",
+  "final_data_used": false,
+  "gpu_run_started": false,
+  "independent_reviews": [
+    "hybrid_diagnostic_review reviewed trainer and plan",
+    "validator_schema_review reviewed plan and implemented independent preparation audit",
+    "hardest_evaluation_operations reviewed trainer"
+  ],
+  "local_verification_passed": true,
+  "original_host_preparation_completed": false,
+  "policy_sha256": "88a831a77866a538a1b5e6a242cf7ad0016e8c0984e44669773478a23a99ff03",
+  "private_payloads_transferred": false,
+  "pyright_errors": 0,
+  "pyright_warnings": 0,
+  "reviewed_components": [
+    "identity exclusion projection",
+    "independent preparation reconstruction",
+    "producer and fixed policy",
+    "four-context frozen GPU objective integration",
+    "exclusive shared-lock supervisor and deployment"
+  ],
+  "root_review": true,
+  "ruff_passed": true,
+  "schema_version": "scale72-expanded-facts-local-review/v1",
+  "source_manifest_sha256": "2e81e7de48f46cd1b499b685cb3e27645bcde69fe276d73ac3e2c4b18409740d",
+  "tests_passed": 195,
+  "time_utc": "2026-10-06T03:59:48.560258+00:00",
+  "trainer_sha256": "68e960ad8b5b2772d8b161fc5d2373c7846142f22bf4f352ea1145a3fd70de35"
+}

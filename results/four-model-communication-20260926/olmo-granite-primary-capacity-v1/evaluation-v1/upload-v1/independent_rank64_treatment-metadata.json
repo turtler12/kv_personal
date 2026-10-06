@@ -1,0 +1,231 @@
+{
+  "adapter_manifest": {
+    "finite": true,
+    "manifest_sha256": "1249983c23ee3b7d1855fc8d5ae8a7cdc597027029047b35730806ea0058aa4f",
+    "tensor_count": 15,
+    "tensors": [
+      {
+        "count": 81920,
+        "device": "cuda",
+        "dtype": "torch.float32",
+        "finite": true,
+        "name": "bias",
+        "native_sha256": "b04162ba4662dc35d58b36fa4a5303484d80e1221e1187073b62abf3b35dabbe",
+        "shape": [
+          40,
+          1,
+          2048
+        ]
+      },
+      {
+        "count": 5242880,
+        "device": "cuda",
+        "dtype": "torch.float32",
+        "finite": true,
+        "name": "capacity_decoder",
+        "native_sha256": "4ae037d661308c85facb8681c3d0a03be89faab5a87b149c6d1f240c5a209c48",
+        "shape": [
+          40,
+          64,
+          2048
+        ]
+      },
+      {
+        "count": 41943040,
+        "device": "cuda",
+        "dtype": "torch.float32",
+        "finite": true,
+        "name": "capacity_encoder",
+        "native_sha256": "e4fc7198188cb77751554d195ec07b92f2928de8c882694e79f69e5c3787d036",
+        "shape": [
+          40,
+          16384,
+          64
+        ]
+      },
+      {
+        "count": 20971520,
+        "device": "cuda",
+        "dtype": "torch.float32",
+        "finite": true,
+        "name": "decoder",
+        "native_sha256": "0fd9a97027196b0f916d4e9d732336fa9eebf7f0d71bc24499c0b78ecbd53fe6",
+        "shape": [
+          40,
+          256,
+          2048
+        ]
+      },
+      {
+        "count": 167772160,
+        "device": "cuda",
+        "dtype": "torch.float32",
+        "finite": true,
+        "name": "encoder",
+        "native_sha256": "e75d4efaec5d28eaaba78a2c4d8a308cc1963d659ea5af4c5dffa6baeb30226d",
+        "shape": [
+          40,
+          16384,
+          256
+        ]
+      },
+      {
+        "count": 10240,
+        "device": "cuda",
+        "dtype": "torch.float32",
+        "finite": true,
+        "name": "film_scale_bias",
+        "native_sha256": "19b225610f10a977fe76beb4462cc3cbad7d3e8b33ca67f1d27ca1104d5f840b",
+        "shape": [
+          40,
+          1,
+          256
+        ]
+      },
+      {
+        "count": 81920,
+        "device": "cuda",
+        "dtype": "torch.float32",
+        "finite": true,
+        "name": "film_scale_weight",
+        "native_sha256": "bd062f9c869f11d48a87ab41c89df6fe5475560324a957e0c55110f720ee11da",
+        "shape": [
+          40,
+          8,
+          256
+        ]
+      },
+      {
+        "count": 10240,
+        "device": "cuda",
+        "dtype": "torch.float32",
+        "finite": true,
+        "name": "film_shift_bias",
+        "native_sha256": "080135eba0416a863233997214aaa43a2993c77a484571641ea17d4553970bc9",
+        "shape": [
+          40,
+          1,
+          256
+        ]
+      },
+      {
+        "count": 81920,
+        "device": "cuda",
+        "dtype": "torch.float32",
+        "finite": true,
+        "name": "film_shift_weight",
+        "native_sha256": "34e459b0a5c5f5906026659a251796bb4a62b891e255638b4c59c4c9839693cb",
+        "shape": [
+          40,
+          8,
+          256
+        ]
+      },
+      {
+        "count": 655360,
+        "device": "cuda",
+        "dtype": "torch.float32",
+        "finite": true,
+        "name": "residual_down",
+        "native_sha256": "d97ee17cf4cbcf9e5dd2728ba27ae075664be5d013a7247002596fe2b41d1b24",
+        "shape": [
+          40,
+          256,
+          64
+        ]
+      },
+      {
+        "count": 5242880,
+        "device": "cuda",
+        "dtype": "torch.float32",
+        "finite": true,
+        "name": "residual_up",
+        "native_sha256": "8fdf68972bd2c307920ca1d4daf5b5fecb6059a9c64b02d1ce3de33258fc1b16",
+        "shape": [
+          40,
+          64,
+          2048
+        ]
+      },
+      {
+        "count": 655360,
+        "device": "cuda",
+        "dtype": "torch.float32",
+        "finite": true,
+        "name": "x_mean",
+        "native_sha256": "34453615de6c8fadb1f6cbe229f9be88576f29da1242b999a54378c5b9e3c8f1",
+        "shape": [
+          40,
+          1,
+          16384
+        ]
+      },
+      {
+        "count": 655360,
+        "device": "cuda",
+        "dtype": "torch.float32",
+        "finite": true,
+        "name": "x_scale",
+        "native_sha256": "8439b6701f8f809abd4a3586a7d4997f93b694708277ae88e7febb1734a437c7",
+        "shape": [
+          40,
+          1,
+          16384
+        ]
+      },
+      {
+        "count": 81920,
+        "device": "cuda",
+        "dtype": "torch.float32",
+        "finite": true,
+        "name": "y_mean",
+        "native_sha256": "b24509677f986a0a5d34c3bcef65982fbb0e4f0b5dff1968ef85e050c2c365a1",
+        "shape": [
+          40,
+          1,
+          2048
+        ]
+      },
+      {
+        "count": 81920,
+        "device": "cuda",
+        "dtype": "torch.float32",
+        "finite": true,
+        "name": "y_scale",
+        "native_sha256": "deab94e6d60266ecfca5b51a20ea9a58026ee80189548338d879c2a9aca64f30",
+        "shape": [
+          40,
+          1,
+          2048
+        ]
+      }
+    ]
+  },
+  "arm": "independent_rank64_treatment",
+  "checkpoint": {
+    "bytes": 974280563,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-primary-capacity-v1/training-v1/attempt-v1/run-v1/independent_rank64_treatment/adapter-endpoint-independent_rank64_treatment-02048.pt",
+    "sha256": "ea596b791e9dbd7f80c944b493034d32e433eb86030f7288c895e7ca7a22eac1"
+  },
+  "dimensions": {
+    "rank": 256,
+    "residual_rank": 64,
+    "source_layers": 32,
+    "source_width": 8192,
+    "target_layers": 40,
+    "target_width": 2048
+  },
+  "label": "independent_rank64_treatment_endpoint_02048",
+  "mapping": "primary_monotone",
+  "objective": "pure_kl",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "raw_tensor_bytes": 974274880,
+  "route_qualified": false,
+  "schema": "olmo-granite-primary-capacity-paired-training-checkpoint/v1",
+  "seed": 2026100222,
+  "serialized_bytes_maximum": 1007829312,
+  "step": 2048,
+  "winner_selected": false
+}

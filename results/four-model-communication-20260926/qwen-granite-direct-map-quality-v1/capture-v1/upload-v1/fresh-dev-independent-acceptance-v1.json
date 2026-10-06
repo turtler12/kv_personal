@@ -1,0 +1,37 @@
+{
+  "approved": true,
+  "data": {
+    "bytes": 600244,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/cohort-v1/data-v1/cases-v1.json",
+    "sha256": "27e09c16c59ebe45b5c342fe08df9ee90cbbfc8a40dfde15a815f2bc818e7012"
+  },
+  "evidence": {
+    "bucket_counts": {
+      "approximately-256": 32,
+      "approximately-512": 32
+    },
+    "exact_accepted_inventory_rows": 64,
+    "gpu_launched": false,
+    "per_bucket_quartile_count": 8,
+    "runtime_seed": 2026100222,
+    "selection_reperformed_by_reviewer": false,
+    "selection_seed": 2026100308,
+    "tensor_files_read": 0,
+    "validation_order_sha256": "fc0bf28708d4ecdfe0a7b3e9a1663822b740e0e0dd3f32ce24f3a7343b0dae09",
+    "verified_current_lineage_bindings": 17,
+    "verified_cyclic_wrong_source_donors": 64
+  },
+  "projected_source_capture_raw_bytes": 7705165824,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reviewed_by": "/root/local_probe_review",
+  "route_qualified": false,
+  "schema": "qwen-granite-direct-map-quality-cohort-independent-acceptance/v1",
+  "source_prefix_tokens_total": 26127,
+  "source_serialized_bytes_maximum": 8609900135,
+  "validation_article_count": 64,
+  "validation_case_count": 64,
+  "verdict": "ACCEPT_FROZEN_DIRECT_MAP_QUALITY_COHORT",
+  "winner_selected": false
+}

@@ -1,0 +1,16 @@
+{
+  "pid": 87078,
+  "started_unix": 1791156432.629896,
+  "arguments": [
+    "/Users/medha/Desktop/yc/kv_cache/research/kv-transfer/.venv/bin/python",
+    "-u",
+    "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/availability-audit-v1/prepare_availability.py",
+    "--output",
+    "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/availability-audit-v1/availability-audit-v1.json",
+    "--failure-output",
+    "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/availability-audit-v1/availability-audit-failure-v1.json"
+  ],
+  "log": "/private/tmp/latent-capacity-audit-20261004.log",
+  "cpu_only": true,
+  "duplicate_allowed": false
+}

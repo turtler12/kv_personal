@@ -1,0 +1,15 @@
+{
+  "approved": true,
+  "archive_sha256": "4a286c2883c8957edda4956b493f5a6f86d2ba40f7848103c8d966dad539131c",
+  "config_sha256": "bbcefc08186cfc7606d0e4d1e863917afff594d8bec2a0fccb701851e5494d37",
+  "driver_sha256": "47d8cfd1eb93f8fdae9a838825f2f34366c3d3915c0d6342c8e2be217b8bd172",
+  "launcher_sha256": "7a7ffb7db25b895070358ca6c88baca191b745543586e7b8593cbc8f2f4719bd",
+  "manifest_sha256": "7521f0b798b984cf47a3ee46a7ac931ccff421e2e4c4acca7c75e8be385ffd79",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-coverage-extension-source-capture-independent-readiness/v1",
+  "verdict": "APPROVE_SOURCE_CAPTURE_RUN",
+  "winner_selected": false
+}

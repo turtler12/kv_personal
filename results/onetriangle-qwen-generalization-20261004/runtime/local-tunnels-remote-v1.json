@@ -1,0 +1,33 @@
+{
+  "schema": "onetriangle.local-tunnels.remote-v1",
+  "captured_at": "2026-10-05T05:18:26.695879+00:00",
+  "host": "ubuntu@209.20.157.40",
+  "ui": {
+    "pid": 21306,
+    "listen": "127.0.0.1:8765",
+    "backend": "http://127.0.0.1:8776",
+    "health_http_status": 200,
+    "health_ready": true
+  },
+  "tunnels": [
+    {
+      "local_port": 8776,
+      "remote_port": 8776,
+      "pid": 81141,
+      "managed_session_id": 24697,
+      "server_alive_interval_seconds": 15,
+      "server_alive_count_max": 4,
+      "listener_verified": true
+    },
+    {
+      "local_port": 8777,
+      "remote_port": 8777,
+      "pid": 81190,
+      "managed_session_id": 39621,
+      "server_alive_interval_seconds": 15,
+      "server_alive_count_max": 4,
+      "listener_verified": true
+    }
+  ],
+  "note": "The earlier nohup attempts exited immediately under the command session. These forwards are held by managed exec sessions and were verified with HTTP 200 health responses."
+}

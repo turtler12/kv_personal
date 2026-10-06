@@ -1,0 +1,17 @@
+{
+  "historical_tensor_files_hashed": 0,
+  "new_tensor_files": 1,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "records": [
+    {
+      "bytes": 278287737,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/training-v1/attempt-v1/run-v1/training/adapter-endpoint-00576.pt",
+      "sha256": "3bf235b5d37c0d5229b823ae642696b791ad1f4e577f5f10e692fc1650bc6f98"
+    }
+  ],
+  "route_qualified": false,
+  "schema": "qwen-granite-coverage-extension-training-tensor-inventory/v1",
+  "winner_selected": false
+}

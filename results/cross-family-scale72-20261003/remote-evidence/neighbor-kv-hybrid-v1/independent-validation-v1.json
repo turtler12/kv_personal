@@ -1,0 +1,207 @@
+{
+  "artifact_sha256": {
+    "cpu_audit": "127b0a46e45ac4f813a37b46759b91260b8a63deff6a9e20ca7886d09af12064",
+    "cpu_exit": "4ce2419afac038f0403a24e4ba20ccc8e30accde0f45fa6c655c9d2fac8716a3",
+    "cpu_manifest": "b5751e7882bbc77944871ad6559c7e221a4447c7feeef878f36728dab939d060",
+    "done": "94ff0507bdc0fdd35e92001dd54259f669208b7d48180031c43d68b450eb2a91",
+    "exit": "c624af8e3a167740e262256a7f517c1218fe3673ecba4f882d94ac21ab1c547c",
+    "policy": "c367300e6efeef3c7e37ed2c090429bffcddbdcc9ab7d7813bb0615c2b7ef096",
+    "provenance": "3d18e50fdcf2f39fd03b4499bb6ca5792e367c155a619f9f65b6e60f997a7938",
+    "reference_audit": "790cb6fea51e93659af0c2a06940b5ab8692ca725f982f4804a876cd516c45e7",
+    "rows": "af55052b36b10b85c0329053a5eb3071dc74638bd773e1ae7e9e81cfa109bc70",
+    "source_manifest": "5c7161e4a752aeda9b67023da65b9785d624496cfe45e42a37d79c84eee6339e",
+    "supervisor": "5672fbb6c8f4eeb2e9195c33d6a2434d6f1358d49cc7a8e21e4c352f2f20a119"
+  },
+  "campaign": "neighbor-kv-hybrid-v1",
+  "cases": 256,
+  "checkpoint_sha256": "430e54a5990af6fefc442e055ff4df9edb6cd4f5a3e66e4151dda93fc2c58ec2",
+  "development_only": true,
+  "diagnostic_only": true,
+  "final_data_used": false,
+  "general_language_claim": false,
+  "observed_terminal_eos_ids": [
+    151645
+  ],
+  "protocol_valid": true,
+  "quality_or_speed_claim": false,
+  "rows": 2048,
+  "schema_version": "independent-scale72-neighbor-kv-hybrid-validation/v1",
+  "scope": "adaptive synthetic eight-record recall development diagnostic; hybrid rescue does not uniquely establish causality",
+  "summary": {
+    "conditional_outcomes": {
+      "mapped_k_native_v_conditional_rescue": 10,
+      "mapped_k_native_v_native_regression": 77,
+      "native_k_mapped_v_conditional_rescue": 15,
+      "native_k_mapped_v_native_regression": 31
+    },
+    "groups": {
+      "1024/original/mapped_k_mapped_v": {
+        "correct": 63,
+        "reference_parity": 64,
+        "requests": 64
+      },
+      "1024/original/mapped_k_native_v": {
+        "correct": 56,
+        "reference_parity": 0,
+        "requests": 64
+      },
+      "1024/original/native_k_mapped_v": {
+        "correct": 60,
+        "reference_parity": 0,
+        "requests": 64
+      },
+      "1024/original/native_k_native_v": {
+        "correct": 63,
+        "reference_parity": 64,
+        "requests": 64
+      },
+      "1024/swapped/mapped_k_mapped_v": {
+        "correct": 61,
+        "reference_parity": 64,
+        "requests": 64
+      },
+      "1024/swapped/mapped_k_native_v": {
+        "correct": 54,
+        "reference_parity": 0,
+        "requests": 64
+      },
+      "1024/swapped/native_k_mapped_v": {
+        "correct": 60,
+        "reference_parity": 0,
+        "requests": 64
+      },
+      "1024/swapped/native_k_native_v": {
+        "correct": 63,
+        "reference_parity": 64,
+        "requests": 64
+      },
+      "2048/original/mapped_k_mapped_v": {
+        "correct": 63,
+        "reference_parity": 64,
+        "requests": 64
+      },
+      "2048/original/mapped_k_native_v": {
+        "correct": 55,
+        "reference_parity": 0,
+        "requests": 64
+      },
+      "2048/original/native_k_mapped_v": {
+        "correct": 60,
+        "reference_parity": 0,
+        "requests": 64
+      },
+      "2048/original/native_k_native_v": {
+        "correct": 63,
+        "reference_parity": 64,
+        "requests": 64
+      },
+      "2048/swapped/mapped_k_mapped_v": {
+        "correct": 63,
+        "reference_parity": 64,
+        "requests": 64
+      },
+      "2048/swapped/mapped_k_native_v": {
+        "correct": 54,
+        "reference_parity": 0,
+        "requests": 64
+      },
+      "2048/swapped/native_k_mapped_v": {
+        "correct": 60,
+        "reference_parity": 0,
+        "requests": 64
+      },
+      "2048/swapped/native_k_native_v": {
+        "correct": 63,
+        "reference_parity": 64,
+        "requests": 64
+      },
+      "4096/original/mapped_k_mapped_v": {
+        "correct": 62,
+        "reference_parity": 64,
+        "requests": 64
+      },
+      "4096/original/mapped_k_native_v": {
+        "correct": 55,
+        "reference_parity": 0,
+        "requests": 64
+      },
+      "4096/original/native_k_mapped_v": {
+        "correct": 61,
+        "reference_parity": 0,
+        "requests": 64
+      },
+      "4096/original/native_k_native_v": {
+        "correct": 64,
+        "reference_parity": 64,
+        "requests": 64
+      },
+      "4096/swapped/mapped_k_mapped_v": {
+        "correct": 60,
+        "reference_parity": 64,
+        "requests": 64
+      },
+      "4096/swapped/mapped_k_native_v": {
+        "correct": 52,
+        "reference_parity": 0,
+        "requests": 64
+      },
+      "4096/swapped/native_k_mapped_v": {
+        "correct": 60,
+        "reference_parity": 0,
+        "requests": 64
+      },
+      "4096/swapped/native_k_native_v": {
+        "correct": 63,
+        "reference_parity": 64,
+        "requests": 64
+      },
+      "8192/original/mapped_k_mapped_v": {
+        "correct": 58,
+        "reference_parity": 64,
+        "requests": 64
+      },
+      "8192/original/mapped_k_native_v": {
+        "correct": 51,
+        "reference_parity": 0,
+        "requests": 64
+      },
+      "8192/original/native_k_mapped_v": {
+        "correct": 60,
+        "reference_parity": 0,
+        "requests": 64
+      },
+      "8192/original/native_k_native_v": {
+        "correct": 64,
+        "reference_parity": 64,
+        "requests": 64
+      },
+      "8192/swapped/mapped_k_mapped_v": {
+        "correct": 60,
+        "reference_parity": 64,
+        "requests": 64
+      },
+      "8192/swapped/mapped_k_native_v": {
+        "correct": 52,
+        "reference_parity": 0,
+        "requests": 64
+      },
+      "8192/swapped/native_k_mapped_v": {
+        "correct": 60,
+        "reference_parity": 0,
+        "requests": 64
+      },
+      "8192/swapped/native_k_native_v": {
+        "correct": 63,
+        "reference_parity": 64,
+        "requests": 64
+      }
+    }
+  },
+  "terminal_eos_ids_allowed": [
+    151643,
+    151645
+  ],
+  "training": false,
+  "unmixed_anchor_rows": 1024,
+  "validator_sha256": "43d4bafbd7a3648144058851892e29e5e0086cf7ba54554155304ed5c0adba10"
+}

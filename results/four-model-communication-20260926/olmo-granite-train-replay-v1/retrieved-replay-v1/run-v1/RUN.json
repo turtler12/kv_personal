@@ -1,0 +1,7 @@
+{
+  "config_sha256": "1376520122613a86ef6377f1f121db852235a4e136258e49342d1e68d36e1dc0",
+  "pid": 458438,
+  "schema": "olmo-granite-train-replay-run/v1",
+  "started_unix": 1791002854.7213814,
+  "worker_id": "h100"
+}

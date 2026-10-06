@@ -1,0 +1,55 @@
+{
+  "after": {
+    "fresh_coverage_endpoint_02496_checkpoint": {
+      "bytes": 278287737,
+      "device": 64769,
+      "inode": 29304139,
+      "mtime_ns": 1791091738260437991,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-matched-fresh-coverage-v1/training-budget-contract-v1/attempt-v1/run-v1/training/adapter-endpoint-02496.pt"
+    },
+    "repeat_pass_endpoint_02496_checkpoint": {
+      "bytes": 278287737,
+      "device": 64769,
+      "inode": 28027050,
+      "mtime_ns": 1791038605532262384,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-repeat-pass-v1/training-v1/attempt-v1/run-v1/training/adapter-endpoint-02496.pt"
+    },
+    "seeded_untrained_checkpoint": {
+      "bytes": 278287609,
+      "device": 64769,
+      "inode": 28024586,
+      "mtime_ns": 1791007404477189683,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-adapter-fit-map-retry-v1/attempt-v1/run-v1/training/adapter-seeded-untrained.pt"
+    }
+  },
+  "before": {
+    "fresh_coverage_endpoint_02496_checkpoint": {
+      "bytes": 278287737,
+      "device": 64769,
+      "inode": 29304139,
+      "mtime_ns": 1791091738260437991,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-matched-fresh-coverage-v1/training-budget-contract-v1/attempt-v1/run-v1/training/adapter-endpoint-02496.pt"
+    },
+    "repeat_pass_endpoint_02496_checkpoint": {
+      "bytes": 278287737,
+      "device": 64769,
+      "inode": 28027050,
+      "mtime_ns": 1791038605532262384,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-repeat-pass-v1/training-v1/attempt-v1/run-v1/training/adapter-endpoint-02496.pt"
+    },
+    "seeded_untrained_checkpoint": {
+      "bytes": 278287609,
+      "device": 64769,
+      "inode": 28024586,
+      "mtime_ns": 1791007404477189683,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-adapter-fit-map-retry-v1/attempt-v1/run-v1/training/adapter-seeded-untrained.pt"
+    }
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-matched-fresh-coverage-evaluation-checkpoint-identities/v1",
+  "unchanged": true,
+  "winner_selected": false
+}

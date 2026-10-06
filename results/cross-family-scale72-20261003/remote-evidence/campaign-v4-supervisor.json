@@ -1,0 +1,98 @@
+{
+  "pid": 2285565,
+  "time": 1791021654.9759805,
+  "status": "development_rejected",
+  "source_version": "src-v3",
+  "campaign": "campaign-v4",
+  "source_manifest_sha256": "5f0a1c19ea667e56c5c8661bfc21e0508eddf061f3ac79398139e4440cbe1612",
+  "iteration_sha256": "80fdc5d05f2b7eb8f0eebbdb494d03950191c8c814e9a94de9c5793fa94dd251",
+  "prepare_audit_sha256": "476ff7f36ffc8cbf3c2495eb130ce12deecea92ef623e44b226747b6aefcce95",
+  "completed": [
+    {
+      "stage": "smoke",
+      "worker_pid": 2285570,
+      "execution": "new",
+      "exit_code": 0,
+      "finished": 1791017027.3276038
+    },
+    {
+      "stage": "train",
+      "worker_pid": 2285859,
+      "execution": "new",
+      "exit_code": 0,
+      "finished": 1791018569.9649115
+    },
+    {
+      "stage": "development",
+      "worker_pid": 2288190,
+      "execution": "new",
+      "exit_code": 2,
+      "finished": 1791021654.975222
+    }
+  ],
+  "admission": {
+    "gpus": [
+      [
+        "0",
+        "GPU-f8302f61-3a57-df07-2e7b-f7b6b28a89d7",
+        "81080"
+      ],
+      [
+        "1",
+        "GPU-01546b89-6962-883d-f7ba-1f9cf415857f",
+        "81080"
+      ],
+      [
+        "2",
+        "GPU-b4b39a16-29bd-a4b2-319f-2972dbf09d01",
+        "81080"
+      ],
+      [
+        "3",
+        "GPU-6256d5d8-157e-8e41-85e2-8b2ff6dcd06b",
+        "81080"
+      ],
+      [
+        "4",
+        "GPU-ea009b3e-2d3e-9919-80ab-32f9d9c9643f",
+        "81080"
+      ],
+      [
+        "5",
+        "GPU-1eb2f5ea-1cb6-f9c0-dd7e-623b52618563",
+        "81080"
+      ],
+      [
+        "6",
+        "GPU-780a85bb-fa82-8b95-d13c-f974ec48477b",
+        "81080"
+      ],
+      [
+        "7",
+        "GPU-1376d956-093f-18f2-7bed-cdb5f616ad61",
+        "81080"
+      ]
+    ],
+    "gpu_processes": ""
+  },
+  "stage": "development",
+  "worker_pid": 2288190,
+  "command": [
+    "/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python",
+    "-u",
+    "-m",
+    "router.research.real_kv_transfer.cross_family_scale72",
+    "--source",
+    "/home/ubuntu/cross-family-scale72-20261003/models/models--NousResearch--Meta-Llama-3.1-8B-Instruct/snapshots/d10aef7999a2b5ba950ab3974312feeedbfe0b77",
+    "--target",
+    "/home/ubuntu/cross-family-scale72-20261003/models/models--Qwen--Qwen2.5-72B-Instruct/snapshots/1793d8dc84ca3da170f80213bdb82b082f9a65c0",
+    "--output",
+    "/home/ubuntu/cross-family-scale72-20261003/campaign-v4",
+    "--excluded-identities",
+    "/home/ubuntu/cross-family-scale72-20261003/src-v3/historical-excluded-identities.json",
+    "--train-count",
+    "128",
+    "--stage",
+    "development"
+  ]
+}

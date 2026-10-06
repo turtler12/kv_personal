@@ -1,0 +1,10 @@
+{
+  "audits_launched": false,
+  "files": {
+    "run_completed_lower_lr_adaptation_audits_v2.py": "9cf956d174a84b44318d769a7d4769ec536c52bd1cc1b3d0753b4d1dc7e1e174",
+    "run_completed_lower_lr_adaptation_decode_audit_v2.py": "70186acd894eef9b1143b3826c0a1491feb71863d0f0888f096b5df63e5663b2"
+  },
+  "manifest_sha256": "b199cd253980e52eea9e78f6dd8ee367afccaa1f0b724cf6b341b4b6307883a1",
+  "source": "/home/ubuntu/cross-family-scale72-20261003/completed-lower-lr-adaptation-audit-src-v2",
+  "timestamp": 1791191826.6977122
+}

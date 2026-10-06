@@ -1,0 +1,34 @@
+{
+  "comparison_v9_independent_audit_sha256": "5e5e282b73b9a641c1466d9e944a7500ad5a82e0c4bcc7516f720559292a44c6",
+  "config_sha256": "a922615518cfe66e3a5dc36a6b71eda60514b68daa5b7651a18f23a7cb73305e",
+  "data_hash_manifest_sha256": "daee76ef45f1bc1b1232f35165afd1d85fcc7d7edb2967d413fc3eee5ffe8f06",
+  "excluded_identities_sha256": "405afc5dfd4b4fd265725df1b7787c3d6a08bc77ad082e38af2e622255c85f5b",
+  "excluded_identity_count": 1004,
+  "frozen_identity_count": 424,
+  "gpu_used": false,
+  "lr_unchanged": 7.5e-06,
+  "mapper_drift_diagnostic_sha256": "cbed8968fe6671fe5c1028cbeae224096ef9d41871d028e49a61b21ef9c5b9b8",
+  "mapper_training_policy": {
+    "frozen_parameters": [
+      "weight",
+      "bias"
+    ],
+    "immutable_buffers_after_ridge": [
+      "selected",
+      "x_mean",
+      "x_scale",
+      "y_mean",
+      "y_scale"
+    ],
+    "mode": "residual-only",
+    "trainable_parameters": [
+      "down",
+      "up"
+    ]
+  },
+  "new_rank": 64,
+  "old_rank": 64,
+  "parent_config_sha256": "cbadd87905ab34d49e576884b681926e223b4a924c096e688f48cc54c6db3ce5",
+  "parent_v7_independent_audit_sha256": "be4d1a504667c37b197861a5d3b5d0e4d8d2aa7e42365c2b7260607a60ae54f9",
+  "time": 1791088208.4067745
+}

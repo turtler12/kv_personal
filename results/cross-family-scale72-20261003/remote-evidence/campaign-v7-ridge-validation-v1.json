@@ -1,0 +1,83 @@
+{
+  "all_80_layers_present_and_ordered": true,
+  "artifact_sha256": {
+    "capture_manifest": "3b2d420c0cac14470112728557321c47f98dee392915f3b3df4ef7ca01bbe3f8",
+    "config": "cbadd87905ab34d49e576884b681926e223b4a924c096e688f48cc54c6db3ce5",
+    "iteration": "4c3e812efb499cab304cd93b27081d1388562513120108239c7722d8908be77a",
+    "models": "e3a42d4be8f1cd4f53eb6558de462c092418355b1c905218407dcb5cb1ac604b",
+    "paired_capture_contexts": "992842169fdd84b8c83b211b752561a5a12f3f04a40af3763efa91eae44b9585",
+    "ridge_fit": "3ca0c592325d747142ff1391455756299cb0201c6e4ffd69de15a1850601a5a2",
+    "smoke_done": "2bfd29d7ea346fc80b53f6ae2aa98d154045369cb69ebcaac6f2e8e50dfba598",
+    "v6_capture_manifest": "3b2d420c0cac14470112728557321c47f98dee392915f3b3df4ef7ca01bbe3f8",
+    "v6_independent_ridge_validation": "92866b3e15470c6b8820f4b00572133c06b1cd4beac524e096db802cd670601a",
+    "v6_paired_capture_contexts": "992842169fdd84b8c83b211b752561a5a12f3f04a40af3763efa91eae44b9585",
+    "v6_ridge_fit": "b1f87f2cac506614166173a7be79180fcd74c5567423b082e06c12f6e02c1a19"
+  },
+  "capture_equality_to_v6": {
+    "capture_manifest_byte_identical": true,
+    "capture_manifest_rows": 1024,
+    "paired_capture_context_rows": 1024,
+    "paired_capture_contexts_byte_identical": true
+  },
+  "config_source_and_policy": {
+    "all_non_lr_non_exclusion_path_config_fields_identical_to_v6": true,
+    "changed_source_modules": [],
+    "excluded_identity_sha256_identical_to_v6": true,
+    "new_lr": 7.5e-06,
+    "old_lr": 1e-05,
+    "ridge_fit_policy": {
+      "accumulation": "fp64",
+      "chunk_rows": 8192,
+      "normalization": "fp32",
+      "regularization_objective_unchanged": true,
+      "solve": "fp64_cholesky",
+      "state_dtype": "fp32",
+      "statistics": "normalized_by_rows"
+    },
+    "source_code_sha256_identical_to_v6": true
+  },
+  "execution_policy": {
+    "cuda_matmul_allow_tf32": false,
+    "float32_matmul_precision": "highest"
+  },
+  "layer_checks": {
+    "all_bound_satisfied": true,
+    "all_cholesky_info_zero": true,
+    "all_coefficient_column_norms_within_spd_bound": true,
+    "all_finite_weight": true,
+    "all_relative_residual_at_most_1e_8": true
+  },
+  "layer_count": 80,
+  "layer_summary": {
+    "maximum_absolute_weight": 0.24156709015369415,
+    "maximum_output_column_l2_norm": 2.000032508034053,
+    "maximum_relative_residual": 4.254109942956749e-15,
+    "maximum_spd_ridge_bound": 5.000001691576387,
+    "minimum_relative_residual": 2.5916263949708553e-15,
+    "minimum_spd_ridge_bound": 4.999995644616823
+  },
+  "limitations": [
+    "train/DONE.json was absent when the retrieved snapshot was audited; completed training, checkpoint manifests, and DONE bindings are deferred.",
+    "Private capture tensors were not retrieved or recomputed; this audit validates report records, hashes, policy, and exact equality to the independently validated V6 ridge records.",
+    "Answer quality, long-context behavior, latency, checkpoint selection, and final acceptance are outside this audit."
+  ],
+  "regularization": 0.01,
+  "report_bindings": {
+    "capture_manifest_sha256_matches": true,
+    "config_sha256_matches": true,
+    "paired_capture_contexts_sha256_matches": true,
+    "policy_matches_config_and_iteration": true
+  },
+  "row_count_per_layer": 494272,
+  "schema_version": "independent-scale72-v7-ridge-fit-validation/v1",
+  "scope": "Training-stage ridge numerical records only; no training-completion, answer-quality, latency, checkpoint-selection, or final-acceptance claim.",
+  "train_done_binding_deferred": true,
+  "train_done_present": false,
+  "v6_comparison": {
+    "all_80_layer_numerical_records_exactly_equal": true,
+    "ridge_report_equal_after_substituting_config_sha256": true,
+    "validated_v6_reference_passed": true,
+    "validated_v6_reference_sha256": "92866b3e15470c6b8820f4b00572133c06b1cd4beac524e096db802cd670601a"
+  },
+  "validation_passed": true
+}

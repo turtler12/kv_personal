@@ -1,0 +1,76 @@
+{
+  "schema": "qwen-granite-direct-map-quality-availability-independent-acceptance/v1",
+  "verdict": "ACCEPT_SUFFICIENT_OUTCOME_BLIND_AVAILABILITY",
+  "approved": true,
+  "utc": "2026-10-06T01:36:18.476816+00:00",
+  "reviewer": "/root/local_probe_review",
+  "audit": {
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/audit-contract-v2/availability-audit-v2.json",
+    "bytes": 31477060,
+    "sha256": "4cf78975e49ce80c9547a9682f00b979d8e37eff27bb9d7c79bb17310144a582"
+  },
+  "producer": {
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/audit-contract-v2/prepare_availability.py",
+    "bytes": 23227,
+    "sha256": "3330f743401c77573b756df5650f425487cf2fc4701bcb9f142810c29c5d0083"
+  },
+  "test": {
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/audit-contract-v2/test_prepare_availability.py",
+    "bytes": 10997,
+    "sha256": "3590aee3f4f257bf07e1bdcc9364cc7cef4e496e89747bd05b176184f86a8735"
+  },
+  "code_review": {
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/audit-contract-v2/code-review-v1.json",
+    "bytes": 1847,
+    "sha256": "fc59a01bb5c72212e592e9b09aedc415b9228e955e1335d3ad7107358ab338fb"
+  },
+  "proposal": {
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/PROPOSAL.md",
+    "bytes": 15355,
+    "sha256": "4da9de447b331cc6326f4a5bc9d9ae9434b41fdc735f781ba018f7f4776b4797"
+  },
+  "session_id": 93015,
+  "exit_code": 0,
+  "reaped": true,
+  "eligible_rows": 3396,
+  "prior_eligible_rows": 3513,
+  "excluded_rows": 117,
+  "by_bucket": [
+    1712,
+    1684
+  ],
+  "quartiles": [
+    [
+      247,
+      382,
+      642,
+      441
+    ],
+    [
+      313,
+      552,
+      519,
+      300
+    ]
+  ],
+  "exposure_articles": 18324,
+  "exposure_cases": 19620,
+  "exposure_input_files": 2629,
+  "audit_only_snapshots": 4,
+  "global_case_article_disjoint_64_feasible": true,
+  "inventory_counts_and_matching_independently_replayed": true,
+  "independent_full_exposure_scan_repeated": false,
+  "exact_lineage_bindings_rechecked": 30,
+  "selection_performed": false,
+  "data_selected": false,
+  "model_forward_performed": false,
+  "tensor_values_read": false,
+  "gpu_used": false,
+  "network_used": false,
+  "outcome_values_used": false,
+  "quality_certified": false,
+  "qualification_allowed": false,
+  "route_qualified": false,
+  "promotion_allowed": false,
+  "winner_selected": false
+}

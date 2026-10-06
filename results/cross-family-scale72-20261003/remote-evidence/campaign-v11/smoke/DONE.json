@@ -1,0 +1,18 @@
+{
+  "artifact_sha256": {
+    "backward.json": "9c719ad0ff20998aab82444b15c0634fcda1a14d1aac1a561b53973f0607f7d8",
+    "native-preflight-summary.json": "267ea4b3526594dc6a80babb122b9157de08566d7b5677558fb3775637e68089",
+    "optimized-8k.json": "9f6541edd381f89efe1822a34f12219a77fc48a5a42f4335c6312f7116cfaf4a",
+    "placement.json": "efd8857806c59e3253c231e619788439afc8a2b0927330dd25dd2c4a2674945a",
+    "rope-roundtrip.json": "d19b3d3a57381084f13ceba23631e91fde4b1e22deaf96cf3f1f99212a91389d",
+    "training-policy.json": "bcecdb02f4b0f7f8cba1b80b4f5f0b3d637644faeae6675e2f9dc163d5af4b12"
+  },
+  "backward_buckets": [
+    128,
+    1024
+  ],
+  "native_preflight_validation_errors": [],
+  "optimized_8k_finite": true,
+  "time": 1791095791.7137232,
+  "training_policy_sha256": "bcecdb02f4b0f7f8cba1b80b4f5f0b3d637644faeae6675e2f9dc163d5af4b12"
+}

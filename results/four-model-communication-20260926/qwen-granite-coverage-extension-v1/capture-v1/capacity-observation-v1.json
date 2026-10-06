@@ -1,0 +1,13 @@
+{
+  "disk_free_bytes": 2687922921472,
+  "gpu_free_bytes": 81369497600,
+  "gpu_owners": [],
+  "gpu_uuid": "GPU-6921986c-762e-7cca-b03f-abc354e13109",
+  "host_available_bytes": 517118885888,
+  "lock_device": 64769,
+  "lock_free": true,
+  "lock_inode": 19190451,
+  "observed_at": 1791016323.7974174,
+  "old_protected_pid25085_present": false,
+  "task_processes": []
+}

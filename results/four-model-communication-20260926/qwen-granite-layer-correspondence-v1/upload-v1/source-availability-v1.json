@@ -1,0 +1,2085 @@
+{
+  "capacity_metadata": null,
+  "checked_unix": 1791243674.0823798,
+  "counts": {
+    "fit": 32,
+    "historical_hashes_computed": 0,
+    "records": 128,
+    "selection": 32,
+    "tensor_bytes_read": 0,
+    "tensor_deserializations": 0,
+    "unique_articles": 128,
+    "unique_case_ids": 128,
+    "unique_current_inodes": 128,
+    "unique_paths": 128,
+    "validation": 64
+  },
+  "current_sha256_verified": false,
+  "historical_content_reverified": false,
+  "path_stat_identities": [
+    {
+      "article_sha256": "1b5a409f504356a77dc8f5edf1f7a720c3098036afd794c980d64f58fdf7c9e6",
+      "audit_split": "fit",
+      "case_id": "wikitext-train-1b5a409f504356a77dc8f5ed",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "d9641898b8bb1bb98cf80464b7ca1864e4df372f1ab1f0cbe6170e1b1809c329",
+      "order_index": 0,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/899.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28011389,
+        "st_mtime_ns": 1790817360013152891,
+        "st_size": 71376233
+      }
+    },
+    {
+      "article_sha256": "417a13ac1ce73b79f62fc805c716175a1897c095a14c9c95edae54f7e7e0c358",
+      "audit_split": "fit",
+      "case_id": "wikitext-train-417a13ac1ce73b79f62fc805",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "161296bc69615cc52a80498c37d55607fcf1618b0ddb65816bcebc1377197098",
+      "order_index": 1,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/812.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28011302,
+        "st_mtime_ns": 1790817344024994030,
+        "st_size": 74030633
+      }
+    },
+    {
+      "article_sha256": "635bd8c8432dfb031abedebf434df9a6139259db2c34bddb36e230bfaa6c8da5",
+      "audit_split": "fit",
+      "case_id": "wikitext-train-635bd8c8432dfb031abedebf",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "4e3c9b0605951386148a1943fec9d31e06b4541b214a013baa4dc629585764a7",
+      "order_index": 2,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/204.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28010694,
+        "st_mtime_ns": 1790817216369725623,
+        "st_size": 73735721
+      }
+    },
+    {
+      "article_sha256": "a2716a3d1ccf6963754bc9c1058159c6712ec9070d2b51e31f0eb542e8bf2e2a",
+      "audit_split": "fit",
+      "case_id": "wikitext-train-a2716a3d1ccf6963754bc9c1",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "3aad832f107ca5e73c238ce457273f496d7cc602274a224b65079d4321b79371",
+      "order_index": 3,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/964.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28011454,
+        "st_mtime_ns": 1790817371797269979,
+        "st_size": 66067369
+      }
+    },
+    {
+      "article_sha256": "10c9cbc91a233be875654d010bc088ac68648aec642c9a117b2d7a5780400f76",
+      "audit_split": "fit",
+      "case_id": "wikitext-train-10c9cbc91a233be875654d01",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "905e216df7ef47b50df154d9c4407698dc9942030ffc25d4e0a8b7deaea797dd",
+      "order_index": 4,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/648.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28011138,
+        "st_mtime_ns": 1790817313373689469,
+        "st_size": 77864809
+      }
+    },
+    {
+      "article_sha256": "64f790f6e846c6e459dd04b7c60890d7b910bf26aeba7b0ab579073326a984be",
+      "audit_split": "fit",
+      "case_id": "wikitext-train-64f790f6e846c6e459dd04b7",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "d385d0d1cdc79e31972134494f6c14f52e83c316122ba02b9ee7915c570f86b3",
+      "order_index": 5,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/1091.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28011581,
+        "st_mtime_ns": 1790817395220502716,
+        "st_size": 80224297
+      }
+    },
+    {
+      "article_sha256": "a2394cd5af26ad09f1e714d72d1e7cd70c91d59991f543209ec1ad87ce068e6f",
+      "audit_split": "fit",
+      "case_id": "wikitext-train-a2394cd5af26ad09f1e714d7",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "17c33620b0aa1ef26ae6199667d9f512c6802be3e51d5eea02f226109113b169",
+      "order_index": 6,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/231.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28010721,
+        "st_mtime_ns": 1790817221296774581,
+        "st_size": 78749609
+      }
+    },
+    {
+      "article_sha256": "aeaa11c949a9b7adccd4292bdae4fec32b3120fc515048aaf6925d25f03f5e8a",
+      "audit_split": "fit",
+      "case_id": "wikitext-train-aeaa11c949a9b7adccd4292b",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "55de2ba1e965e4a1f95800d73f09a11ba3173e6a230ea4a665a9e414e11508b5",
+      "order_index": 7,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/1085.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28011575,
+        "st_mtime_ns": 1790817394131491895,
+        "st_size": 77274921
+      }
+    },
+    {
+      "article_sha256": "1f64b875def4ee98a7ad28d452b397dfe7c825fe6cc7ee458cbef1bf4b54bc5d",
+      "audit_split": "fit",
+      "case_id": "wikitext-train-1f64b875def4ee98a7ad28d4",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "9464ac741efff4ae34688911e35c1eae29c2cee0d3a0ff8b2f42d65eac9d0f58",
+      "order_index": 8,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/776.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28011266,
+        "st_mtime_ns": 1790817337104925271,
+        "st_size": 83173673
+      }
+    },
+    {
+      "article_sha256": "2f9ef5cbf60cf53485ffa48dbc3a9fa22576782907ecb95b8794b2621819382c",
+      "audit_split": "fit",
+      "case_id": "wikitext-train-2f9ef5cbf60cf53485ffa48d",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "ba1d7bc970ff222b4dd83dc086b2e1fc5dbadd5e121df1ac2550eac797025131",
+      "order_index": 9,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/625.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28011115,
+        "st_mtime_ns": 1790817309234648343,
+        "st_size": 77274921
+      }
+    },
+    {
+      "article_sha256": "3322436c7857eb324b9f3add6db463a06251fc73c47a133ae7268e5ac62a2562",
+      "audit_split": "fit",
+      "case_id": "wikitext-train-3322436c7857eb324b9f3add",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "39ef9053d83852fb7b7ef26de8785bb5175121aae26f7e2886d7ef6de2ca2bdc",
+      "order_index": 10,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/132.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28010622,
+        "st_mtime_ns": 1790817203104593816,
+        "st_size": 84058537
+      }
+    },
+    {
+      "article_sha256": "830e1d9075205dec4d8f9c7592017c9c5479e981ab1f62844a250961125e4295",
+      "audit_split": "fit",
+      "case_id": "wikitext-train-830e1d9075205dec4d8f9c75",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "dc7ee128b580d5d5f94dfe1afdcd4d18a4293236e88a6e89c6ce2d90acace8f8",
+      "order_index": 11,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/1194.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28011684,
+        "st_mtime_ns": 1790817413954688861,
+        "st_size": 81404073
+      }
+    },
+    {
+      "article_sha256": "4fc8d26c62324e3f2cbdf80948dc345ddfae25b55087d53d02f98b405b8b0f99",
+      "audit_split": "fit",
+      "case_id": "wikitext-train-4fc8d26c62324e3f2cbdf809",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "57a933f9b20550a117852472aa086d66dbed533068b6112813fd719a0d772283",
+      "order_index": 12,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/712.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28011202,
+        "st_mtime_ns": 1790817325198806970,
+        "st_size": 82288809
+      }
+    },
+    {
+      "article_sha256": "5df86fa9899c6af3fd3ba8f715c9332df5b6f8a32ec58e7a98edeba48b5b67ed",
+      "audit_split": "fit",
+      "case_id": "wikitext-train-5df86fa9899c6af3fd3ba8f7",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "d2124813e834e98659a6584fd7853273e790aeabf2077b112f86722d6d710fda",
+      "order_index": 13,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/207.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28010697,
+        "st_mtime_ns": 1790817216934731238,
+        "st_size": 88187625
+      }
+    },
+    {
+      "article_sha256": "ad05fcbbfbf5855be64f0fa7d6dce3b81c30237e93e88081e5cfb562064c85e7",
+      "audit_split": "fit",
+      "case_id": "wikitext-train-ad05fcbbfbf5855be64f0fa7",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "5620c885d5cf8b1071edaed5f3a98bb131d66d5dbbbf6e682408cfb781eb2dee",
+      "order_index": 14,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/1241.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28011731,
+        "st_mtime_ns": 1790817422703775799,
+        "st_size": 86418025
+      }
+    },
+    {
+      "article_sha256": "f1f8e1eed98b3728f23f1d4fc30d6d2f8852258df5ba8da142e9517ab1c0dc2a",
+      "audit_split": "fit",
+      "case_id": "wikitext-train-f1f8e1eed98b3728f23f1d4f",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "b1c23b935a9c7c7a0a68d98c8f443389f6a457b3689f94c69e30b375636fffec",
+      "order_index": 15,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/1237.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28011727,
+        "st_mtime_ns": 1790817421951768327,
+        "st_size": 78454697
+      }
+    },
+    {
+      "article_sha256": "85cd56bc38cf1ed61f4bd2bb46a0037d91371be91458da302e88ce2b41f9fb76",
+      "audit_split": "fit",
+      "case_id": "wikitext-train-85cd56bc38cf1ed61f4bd2bb",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "de3ed09a93f29c180648533724c271f85498626f959de97aa918125ca3cec93e",
+      "order_index": 16,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/1294.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28011784,
+        "st_mtime_ns": 1790817433651884580,
+        "st_size": 155433577
+      }
+    },
+    {
+      "article_sha256": "b3d5f535434a37a5a7ee4b3dcadabd1bb13acf69f096a31d0726742d40e8f8ae",
+      "audit_split": "fit",
+      "case_id": "wikitext-train-b3d5f535434a37a5a7ee4b3d",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "55f457afbac883860cf4634948ebf092d984c70e10623ce21200efa979f6a425",
+      "order_index": 17,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/85.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28010575,
+        "st_mtime_ns": 1790817190912472673,
+        "st_size": 151009449
+      }
+    },
+    {
+      "article_sha256": "c2c7b3ef63c1b5c42c8e1386d7862578a1022ef54b4311652a5cdfce3823a10d",
+      "audit_split": "fit",
+      "case_id": "wikitext-train-c2c7b3ef63c1b5c42c8e1386",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "43e3820f2f66da0da7f9ab7ca2227ced2a51275f1e24b6d808f6dbf7ca0f9951",
+      "order_index": 18,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/1882.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28012372,
+        "st_mtime_ns": 1790817589788435840,
+        "st_size": 154548649
+      }
+    },
+    {
+      "article_sha256": "fb79a181e27fc6ac6ecd5454ca4b235c2085fcd16c427bde2908796b2b8a7d02",
+      "audit_split": "fit",
+      "case_id": "wikitext-train-fb79a181e27fc6ac6ecd5454",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "2c50bb1b56ed692e8604485d473422e1c03798fee843a4f48a7690be0e9dc902",
+      "order_index": 19,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/1606.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28012096,
+        "st_mtime_ns": 1790817516294705702,
+        "st_size": 132133481
+      }
+    },
+    {
+      "article_sha256": "7eef90dc67fb64a653a988ab055f764400a26e3431d335052656c37f764ed18c",
+      "audit_split": "fit",
+      "case_id": "wikitext-train-7eef90dc67fb64a653a988ab",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "ab216eaf482fb7f868c1cb9ae9bc700e649d43f44d13273ef27c0e2bc4e4d5e3",
+      "order_index": 20,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/1412.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28011902,
+        "st_mtime_ns": 1790817464709193170,
+        "st_size": 162511977
+      }
+    },
+    {
+      "article_sha256": "a407dbb048a74d1c5ec528c545dc00862a9dcb3b1e64139e6ab1311eac1535ff",
+      "audit_split": "fit",
+      "case_id": "wikitext-train-a407dbb048a74d1c5ec528c5",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "87f5e9d0c76692b91bc3d0c09b27bab556658e58cdd449563043d90eaad4f8d5",
+      "order_index": 21,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/1792.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28012282,
+        "st_mtime_ns": 1790817565169191256,
+        "st_size": 159267753
+      }
+    },
+    {
+      "article_sha256": "add4098a669520c5e0f341d34effe0a7ce63203b26600f95937875bfe06527b9",
+      "audit_split": "fit",
+      "case_id": "wikitext-train-add4098a669520c5e0f341d3",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "ac1729f41934d128ec8e965155178abfb77740515d8d3b46bf9f1a3fa670c543",
+      "order_index": 22,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/354.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28010844,
+        "st_mtime_ns": 1790817246652026514,
+        "st_size": 169000553
+      }
+    },
+    {
+      "article_sha256": "c928130cd84df21867f875aabc824fcb94cfe64618f5be1bd3fdce4dcc95310d",
+      "audit_split": "fit",
+      "case_id": "wikitext-train-c928130cd84df21867f875aa",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "9764b7e8009108f9d0e1d0033800037e4975988d92d01387c9e8b228a1ebf293",
+      "order_index": 23,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/1414.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28011904,
+        "st_mtime_ns": 1790817465238198426,
+        "st_size": 156318313
+      }
+    },
+    {
+      "article_sha256": "0a72b135251a7d577ee90d8924304be02d9d5d3d91424dd098fbb916cac2b162",
+      "audit_split": "fit",
+      "case_id": "wikitext-train-0a72b135251a7d577ee90d89",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "992241f639945b018136116de2fe72b54ecf0bda0af3e86e2471af800097ad46",
+      "order_index": 24,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/344.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28010834,
+        "st_mtime_ns": 1790817243993000094,
+        "st_size": 161332265
+      }
+    },
+    {
+      "article_sha256": "0abb8375e13157a75c7bade342fed7d4f382920f9c4f93a8f25294615d8ae5a0",
+      "audit_split": "fit",
+      "case_id": "wikitext-train-0abb8375e13157a75c7bade3",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "1711cfb9286db2691e4d0f5e4ab5c4905acb08067713c573b1f1e243cefec15a",
+      "order_index": 25,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/1432.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28011922,
+        "st_mtime_ns": 1790817470043246170,
+        "st_size": 171949993
+      }
+    },
+    {
+      "article_sha256": "17becbff81564dd89790cea308a4fd932e629272026619beec3af58287ed5108",
+      "audit_split": "fit",
+      "case_id": "wikitext-train-17becbff81564dd89790cea3",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "556e885ea748cee665ddda5ceccc9c7f422232825a9a7c85c7e06ecf8fc44600",
+      "order_index": 26,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/1433.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28011923,
+        "st_mtime_ns": 1790817470311248833,
+        "st_size": 173719593
+      }
+    },
+    {
+      "article_sha256": "72ee334ecc0e01170330acf3491dbfe61521d9fde3ca9ac642abf5fe364a0c13",
+      "audit_split": "fit",
+      "case_id": "wikitext-train-72ee334ecc0e01170330acf3",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "0ffb1a138323bb42b97f17d608996e63e3af4862bc3cd63f9333412cf87c0cd5",
+      "order_index": 27,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/1941.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28012431,
+        "st_mtime_ns": 1790817605462591558,
+        "st_size": 161922153
+      }
+    },
+    {
+      "article_sha256": "3c3d7b0e5b0768b428b3c228760f60340bcbd267a95a8cb2828a9c10acc0f3e9",
+      "audit_split": "fit",
+      "case_id": "wikitext-train-3c3d7b0e5b0768b428b3c228",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "0e30f5c09ffca58d45fbfc49a84226801e7a03f4664663a5268695a2f68bb9e0",
+      "order_index": 28,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/380.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28010870,
+        "st_mtime_ns": 1790817253534094895,
+        "st_size": 165756265
+      }
+    },
+    {
+      "article_sha256": "4a503f7c09029bdbd30e3d282b322a937d657ab5a3181f966c11af9c4766655e",
+      "audit_split": "fit",
+      "case_id": "wikitext-train-4a503f7c09029bdbd30e3d28",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "efd4b0edce09bbe5901e1143d25ec01ddff7795f3020ba977575d11bc6d32c27",
+      "order_index": 29,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/1957.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28012447,
+        "st_mtime_ns": 1790817609830634952,
+        "st_size": 169000617
+      }
+    },
+    {
+      "article_sha256": "c8743a032abe9845d940c7c53fe310e8a23d6e061779c2b489438e14c5f7238f",
+      "audit_split": "fit",
+      "case_id": "wikitext-train-c8743a032abe9845d940c7c5",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "656149d42e0275acc51ed89d00ff2a8c80a2a7c1908e278561776dc99775678d",
+      "order_index": 30,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/1357.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28011847,
+        "st_mtime_ns": 1790817450092047932,
+        "st_size": 169000617
+      }
+    },
+    {
+      "article_sha256": "d299b756cd074dc2f35933de1a98e9c9a4f5cc8d2912807a6bc95c0f563cb074",
+      "audit_split": "fit",
+      "case_id": "wikitext-train-d299b756cd074dc2f35933de",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "68174f9b8fbdc0ccd4ff86f769879bf3d6b3603cbb048a2ad368d1c66c186527",
+      "order_index": 31,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/1954.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28012444,
+        "st_mtime_ns": 1790817609000626707,
+        "st_size": 181093033
+      }
+    },
+    {
+      "article_sha256": "28e95e43d3e983150ce75968b622bfb26180c3480d8d785c5c0fc182b961f7d8",
+      "audit_split": "selection",
+      "case_id": "wikitext-train-28e95e43d3e983150ce75968",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "fb7a0868e74febad61f0e158244c34fc048850cef4394516bb86640dcb7d52a1",
+      "order_index": 32,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/892.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28011382,
+        "st_mtime_ns": 1790817358771140550,
+        "st_size": 68426857
+      }
+    },
+    {
+      "article_sha256": "57492638d022e774d972e06d4c0a96e2c5d6f533af640686404c3ffc1affe40e",
+      "audit_split": "selection",
+      "case_id": "wikitext-train-57492638d022e774d972e06d",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "b6ec9544651fbf4e3bed0ea764dce57dd68cc072cec1a05bc431cf6d00d90d3a",
+      "order_index": 33,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/1217.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28011707,
+        "st_mtime_ns": 1790817418120730260,
+        "st_size": 74325609
+      }
+    },
+    {
+      "article_sha256": "757b31b16705716880fd03a367e4159cccdb6d7a3fc01b5833512f009cb132c9",
+      "audit_split": "selection",
+      "case_id": "wikitext-train-757b31b16705716880fd03a3",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "15836322704dbb163b71f61960b4ba6d41abada051c894bb606cd432660bd215",
+      "order_index": 34,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/263.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28010753,
+        "st_mtime_ns": 1790817227289834129,
+        "st_size": 70786345
+      }
+    },
+    {
+      "article_sha256": "99859b70594838645a8ed6b926d3988241d20a732d2d1cce3dda78ace0e628dd",
+      "audit_split": "selection",
+      "case_id": "wikitext-train-99859b70594838645a8ed6b9",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "6f458df48dbaff8481d9f634e9eb90a3028c95d427df0f141b9c8d481379d5b0",
+      "order_index": 35,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/1148.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28011638,
+        "st_mtime_ns": 1790817405710606947,
+        "st_size": 74620521
+      }
+    },
+    {
+      "article_sha256": "029e1911f8f165ca33b88f3dcd7ae1e884090b36eeaf602d08fe9f1cde521da5",
+      "audit_split": "selection",
+      "case_id": "wikitext-train-029e1911f8f165ca33b88f3d",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "909b674ee7cd60d71fda4b6e250d105cf13dd23509fb620420206d42b39eb5ad",
+      "order_index": 36,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/42.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28010532,
+        "st_mtime_ns": 1790817181026374444,
+        "st_size": 78159785
+      }
+    },
+    {
+      "article_sha256": "087dcff92674e507a29c23d2782cec2eaa172fb2e9d09d7e98b1fc9bff59b627",
+      "audit_split": "selection",
+      "case_id": "wikitext-train-087dcff92674e507a29c23d2",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "262fa7939c3211a403e51c221723616ec91e32a713ffc332f004306fd040072e",
+      "order_index": 37,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/922.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28011412,
+        "st_mtime_ns": 1790817364198194474,
+        "st_size": 83763561
+      }
+    },
+    {
+      "article_sha256": "83dc9f7c2a4d17bd8c69548d5ac35d2c56b34207a68dcb112c2890e24c203f0e",
+      "audit_split": "selection",
+      "case_id": "wikitext-train-83dc9f7c2a4d17bd8c69548d",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "cca19691eb24023ae07723bb25c38a43874dd7ab3c7107cb7d16ced1be057993",
+      "order_index": 38,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/1270.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28011760,
+        "st_mtime_ns": 1790817428046828888,
+        "st_size": 83173673
+      }
+    },
+    {
+      "article_sha256": "c589a4fc59466c7ca64b7a9996c789daccf6cf9bd8d10b0efb5fa38b95159e2b",
+      "audit_split": "selection",
+      "case_id": "wikitext-train-c589a4fc59466c7ca64b7a99",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "6cc75e8197d87c4377dd433374208de0acc9c126adcd34581da1402361378bb9",
+      "order_index": 39,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/18.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28010508,
+        "st_mtime_ns": 1790817176512329591,
+        "st_size": 76685033
+      }
+    },
+    {
+      "article_sha256": "0847cb98defea00f6e5b00f189996eaa5476490b59638da9825e216c61b581d6",
+      "audit_split": "selection",
+      "case_id": "wikitext-train-0847cb98defea00f6e5b00f1",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "7d9ec4e6abd02ee832b011e7988c89698bbc7848671b9c5d9bec4cad26b9f629",
+      "order_index": 40,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/803.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28011293,
+        "st_mtime_ns": 1790817342289976790,
+        "st_size": 87007849
+      }
+    },
+    {
+      "article_sha256": "110a3064a89866a6ba4b0b223f06d40fe0a7d9a8604e268d73e3fd5b93b67e42",
+      "audit_split": "selection",
+      "case_id": "wikitext-train-110a3064a89866a6ba4b0b22",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "e395e30b672644c7b8e7d85791a8a3abed3fade14f4a1e04f65c036a312c684f",
+      "order_index": 41,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/290.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28010780,
+        "st_mtime_ns": 1790817232192882846,
+        "st_size": 83468649
+      }
+    },
+    {
+      "article_sha256": "2b0afd2d22119e9f3de2f83cbf0cdb49e06af1a3de8ecf17945fa0fbf52429d2",
+      "audit_split": "selection",
+      "case_id": "wikitext-train-2b0afd2d22119e9f3de2f83c",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "8b40e231ff5741eea25f7368e3e88b5f9f33d812f382d395ee88e2ef4b0d5ba1",
+      "order_index": 42,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/1169.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28011659,
+        "st_mtime_ns": 1790817409432643930,
+        "st_size": 82583785
+      }
+    },
+    {
+      "article_sha256": "c9416907e71a5ec7ff71bd40d5ceb86abb6235acfc1b40e0753889040f17200d",
+      "audit_split": "selection",
+      "case_id": "wikitext-train-c9416907e71a5ec7ff71bd40",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "2b7051dfbb0a093459a7f2a9d12897be368e05c0925ff0ecd89af98220450968",
+      "order_index": 43,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/944.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28011434,
+        "st_mtime_ns": 1790817368200234239,
+        "st_size": 80814185
+      }
+    },
+    {
+      "article_sha256": "11c4d01af80b1dad1b5068733f996ab370b2f42934995e3989e3469d661f1412",
+      "audit_split": "selection",
+      "case_id": "wikitext-train-11c4d01af80b1dad1b506873",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "dcdb930058389ce2176491abcff6283123f35bfb77c4082a3268afe2705ab7db",
+      "order_index": 44,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/1238.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28011728,
+        "st_mtime_ns": 1790817422134770145,
+        "st_size": 86712937
+      }
+    },
+    {
+      "article_sha256": "701eb84676b4ec4564a727fbdcbb03877e7d5cd08d03897b49fe9292b5cca0bc",
+      "audit_split": "selection",
+      "case_id": "wikitext-train-701eb84676b4ec4564a727fb",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "4bd66f132eee0bd497cc788137b5525dea7aec255ae4bab16f536371b27cea3d",
+      "order_index": 45,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/174.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28010664,
+        "st_mtime_ns": 1790817210800670285,
+        "st_size": 89662249
+      }
+    },
+    {
+      "article_sha256": "99b6cc121739e7806a4eb2da628be72c6853925166dce6fc32032e3029903646",
+      "audit_split": "selection",
+      "case_id": "wikitext-train-99b6cc121739e7806a4eb2da",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "a75d47410db414b318801c71d26a358c0a37a44cc8783d547784300e5149a2e8",
+      "order_index": 46,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/699.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28011189,
+        "st_mtime_ns": 1790817322703782179,
+        "st_size": 84648361
+      }
+    },
+    {
+      "article_sha256": "fdc091557171f41caa323abb1b7d18c259c434021f1c03e78f76a6aaef6aad89",
+      "audit_split": "selection",
+      "case_id": "wikitext-train-fdc091557171f41caa323abb",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "01c044bd9f3cde82152a9184f17310cb30d2642cf7cb9b4b5c82ca1e98406e2e",
+      "order_index": 47,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/197.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28010687,
+        "st_mtime_ns": 1790817215093712941,
+        "st_size": 84943273
+      }
+    },
+    {
+      "article_sha256": "64c688b98cf8cd130af78e5e91eabdfd02e78fd5113cfe180027117628313198",
+      "audit_split": "selection",
+      "case_id": "wikitext-train-64c688b98cf8cd130af78e5e",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "88e57acd15d9e04bb2fc5dddd96a8fd6a8ec83e09ae1bdcabd520093a395eb67",
+      "order_index": 48,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/1648.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28012138,
+        "st_mtime_ns": 1790817527382815862,
+        "st_size": 157498089
+      }
+    },
+    {
+      "article_sha256": "671244e769c450ab173b3f49bb4e8ec3456b182188167c370af4f29a27eaac6c",
+      "audit_split": "selection",
+      "case_id": "wikitext-train-671244e769c450ab173b3f49",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "acac853860af7e7456b2cadbb121b33cfcc5e7210dd77ce93b7668d9fd7cc8c0",
+      "order_index": 49,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/2012.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28012502,
+        "st_mtime_ns": 1790817624518780878,
+        "st_size": 145700521
+      }
+    },
+    {
+      "article_sha256": "67d372ac1896ad1546a2695507afde6355b6e82d5255e8181e5806293ce23737",
+      "audit_split": "selection",
+      "case_id": "wikitext-train-67d372ac1896ad1546a26955",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "be3ae793c0f8010eb28c227e9effb31bba248adc171e0e2f108d11df14fe7b81",
+      "order_index": 50,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/1605.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28012095,
+        "st_mtime_ns": 1790817516044703219,
+        "st_size": 133903081
+      }
+    },
+    {
+      "article_sha256": "e8ce5132aeca20bd73adc9314a68ad7e0b3c752ebe7483cbbdfd5e7517dce61f",
+      "audit_split": "selection",
+      "case_id": "wikitext-train-e8ce5132aeca20bd73adc931",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "b15a9bdf9511a55515769337f2c9d07bfe373f6a0d15ca2e628adb45cb5aa433",
+      "order_index": 51,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/1467.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28011957,
+        "st_mtime_ns": 1790817479101336172,
+        "st_size": 154843625
+      }
+    },
+    {
+      "article_sha256": "2b70943be4e247539daf79af71a9b116e72b39ceb679cc5c43ab7e6c9a5d6505",
+      "audit_split": "selection",
+      "case_id": "wikitext-train-2b70943be4e247539daf79af",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "0a159b625fcac18cdbf455c59a2ab18db60d088b24c0b944c6f47a43267bfdb2",
+      "order_index": 52,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/437.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28010927,
+        "st_mtime_ns": 1790817268644245031,
+        "st_size": 155728489
+      }
+    },
+    {
+      "article_sha256": "aa00226820954c618ee582db04281a5d5077db61a61c0a924d3fa966f79d580d",
+      "audit_split": "selection",
+      "case_id": "wikitext-train-aa00226820954c618ee582db",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "687db7bf8cd463193dded1c0d5f36557ac96253e91833ee132b3c37dca049d9a",
+      "order_index": 53,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/387.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28010877,
+        "st_mtime_ns": 1790817255379113227,
+        "st_size": 156023337
+      }
+    },
+    {
+      "article_sha256": "bdba803393f2e1c87197f53018433d30a70ac034f28a1895aa5eddab73c97731",
+      "audit_split": "selection",
+      "case_id": "wikitext-train-bdba803393f2e1c87197f530",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "4bd4267abb3b527d87d11244dcb74c7f4c70b039cdcd7d0e88089c3e27bc3fc3",
+      "order_index": 54,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/1676.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28012166,
+        "st_mtime_ns": 1790817534684888406,
+        "st_size": 157793001
+      }
+    },
+    {
+      "article_sha256": "c697614de4f7ca2b51dc418af07cc503e4cdee79c6d594894facf504e0136bbb",
+      "audit_split": "selection",
+      "case_id": "wikitext-train-c697614de4f7ca2b51dc418a",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "1038974e0d8fc97609377d6418b0a81c5e10b4cafea49f71d203770e572139ea",
+      "order_index": 55,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/421.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28010911,
+        "st_mtime_ns": 1790817264456203419,
+        "st_size": 160742377
+      }
+    },
+    {
+      "article_sha256": "793523091cfe98970dc79a20bb1a23b2580244060617eb418543d68b4a55c57e",
+      "audit_split": "selection",
+      "case_id": "wikitext-train-793523091cfe98970dc79a20",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "ffd4cf71f1f0b46e90043900ade00bc566ab2cc26842ed67e1c8cca5cf2f88cb",
+      "order_index": 56,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/1700.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28012190,
+        "st_mtime_ns": 1790817540958950736,
+        "st_size": 163986665
+      }
+    },
+    {
+      "article_sha256": "7a6adb6c08078ca70cc35fc99a86aa7d2869afa9b57287d0fb0e675f7f1d9056",
+      "audit_split": "selection",
+      "case_id": "wikitext-train-7a6adb6c08078ca70cc35fc9",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "4addb7cffe20889a70f5cc2d46576363c8135561aa22ce78a0406f7cfddaa77b",
+      "order_index": 57,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/1592.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28012082,
+        "st_mtime_ns": 1790817512603669034,
+        "st_size": 162806953
+      }
+    },
+    {
+      "article_sha256": "b2096d31e8f1f4de036e6c2f42cfda6eaaf88585721b768376c61ddf5731e6dc",
+      "audit_split": "selection",
+      "case_id": "wikitext-train-b2096d31e8f1f4de036e6c2f",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "6c7b955c067ee482bb45626d58c6f5c3192ee459895fe747584a702bb0c84b80",
+      "order_index": 58,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/86.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28010576,
+        "st_mtime_ns": 1790817191172475257,
+        "st_size": 166346153
+      }
+    },
+    {
+      "article_sha256": "eae7aa8c5a8f3d856608f63a38ee8bdbdd16ba574cdb6b41865b668013af0b88",
+      "audit_split": "selection",
+      "case_id": "wikitext-train-eae7aa8c5a8f3d856608f63a",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "c7cd6b8c6132b0fc0baaf9dafb8ca2d36ca424bc6691d339f25aca95855720fc",
+      "order_index": 59,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/124.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28010614,
+        "st_mtime_ns": 1790817201292575811,
+        "st_size": 161627177
+      }
+    },
+    {
+      "article_sha256": "4be4114f2f2c98d39454c30bcea149f9fabd10970141de68b653ae58a0aa0cb1",
+      "audit_split": "selection",
+      "case_id": "wikitext-train-4be4114f2f2c98d39454c30b",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "62e595c31081e58410b7aa74d668a0f195c69a61407ab4ff095eacad690387eb",
+      "order_index": 60,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/1354.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28011844,
+        "st_mtime_ns": 1790817449276039824,
+        "st_size": 175784169
+      }
+    },
+    {
+      "article_sha256": "97c73af05a0815e9b45867dba0937d34270e87ecbbfabff9b328ecc9e15434e2",
+      "audit_split": "selection",
+      "case_id": "wikitext-train-97c73af05a0815e9b45867db",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "8f078a27e34458e6ee08373eefc023c186491e5248b55cbd401fb08ee1a57560",
+      "order_index": 61,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/1854.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28012344,
+        "st_mtime_ns": 1790817582079359253,
+        "st_size": 176079081
+      }
+    },
+    {
+      "article_sha256": "98b4553c103bf0e79d639fb2e51300689efec77e844764393f1a206ef693a4e9",
+      "audit_split": "selection",
+      "case_id": "wikitext-train-98b4553c103bf0e79d639fb2",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "808d4efe89d33184059691236a9fbb2dec3affae0d95988260f1b31db419ff88",
+      "order_index": 62,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/1522.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28012012,
+        "st_mtime_ns": 1790817493757481798,
+        "st_size": 171655017
+      }
+    },
+    {
+      "article_sha256": "c03d376ebf5d47640028c47b4b7647df0773630e4398b40b2131a230051c94a0",
+      "audit_split": "selection",
+      "case_id": "wikitext-train-c03d376ebf5d47640028c47b",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "cc4fd4e2ab2782c2b84cc85604b08693210d3c98bf6f6d0002c3b2887c3925fb",
+      "order_index": 63,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/1575.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28012065,
+        "st_mtime_ns": 1790817507878622092,
+        "st_size": 171949929
+      }
+    },
+    {
+      "article_sha256": "2d5ade12f47b6d468ec1ca9a3590a12749cc30cfc21492ed084b81379b4f6bd6",
+      "audit_split": "validation",
+      "case_id": "wikitext-train-2d5ade12f47b6d468ec1ca9a",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "8be63e466cebade516d0792a6f63fe7da588b8c5fe50ae4151e5d40cad052617",
+      "order_index": 64,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/303.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28010793,
+        "st_mtime_ns": 1790817234542906196,
+        "st_size": 71081257
+      }
+    },
+    {
+      "article_sha256": "46ec5a020df35c55113614e3e4339cc33ee2039a44e362065d388bc739d5fa0b",
+      "audit_split": "validation",
+      "case_id": "wikitext-train-46ec5a020df35c55113614e3",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "20131a2d41cdc540a93342958ca58be7b6c879f850b37c22d5a5d16c3f484d60",
+      "order_index": 65,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/140.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28010630,
+        "st_mtime_ns": 1790817204619608869,
+        "st_size": 68131881
+      }
+    },
+    {
+      "article_sha256": "5404274f4cdcc101c708b9284875f1719dc486b03b29c102cc1cce6888080ae7",
+      "audit_split": "validation",
+      "case_id": "wikitext-train-5404274f4cdcc101c708b928",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "271e87833167ae6a2dd31945e2d3073ca57596c1ddc258725f755e68a234d432",
+      "order_index": 66,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/761.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28011251,
+        "st_mtime_ns": 1790817334367898075,
+        "st_size": 75210345
+      }
+    },
+    {
+      "article_sha256": "9af7504742a8290b0add104b3d7cbcf04989f221c05f2f9840366a2090641f59",
+      "audit_split": "validation",
+      "case_id": "wikitext-train-9af7504742a8290b0add104b",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "41aaf6c4518f69702a7668a7016fcaae9f3dec3fdbc62c5fc71bd50444b905b1",
+      "order_index": 67,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/142.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28010632,
+        "st_mtime_ns": 1790817204967612327,
+        "st_size": 69606633
+      }
+    },
+    {
+      "article_sha256": "aa1355ca35c98cd57cc9b2175e6324e82d37417ae46192d82da588ed0810c85f",
+      "audit_split": "validation",
+      "case_id": "wikitext-train-aa1355ca35c98cd57cc9b217",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "a16db048c50b3372015fa669e520d5e4133351354127174385dab82ba83c4dd9",
+      "order_index": 68,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/1151.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28011641,
+        "st_mtime_ns": 1790817406226612074,
+        "st_size": 74915433
+      }
+    },
+    {
+      "article_sha256": "c5ba9e0df5d7d2e933e938247e87d7f8094cd3fad2aa8e78dbc9ddca6d58e616",
+      "audit_split": "validation",
+      "case_id": "wikitext-train-c5ba9e0df5d7d2e933e93824",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "5927f992878c44ffe350d7457f4adf2cccc93259902c78a5b5f5671689b1f97b",
+      "order_index": 69,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/515.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28011005,
+        "st_mtime_ns": 1790817289178449062,
+        "st_size": 72555945
+      }
+    },
+    {
+      "article_sha256": "eb4d40172fe1fd3f0de85be3f8abff270078d237a4838430f1a932a2269bcbf4",
+      "audit_split": "validation",
+      "case_id": "wikitext-train-eb4d40172fe1fd3f0de85be3",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "7926e91d3079b83423805028ba995458c4518f77ab705a8e2c8a126c3744418e",
+      "order_index": 70,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/894.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28011384,
+        "st_mtime_ns": 1790817359113143948,
+        "st_size": 72555945
+      }
+    },
+    {
+      "article_sha256": "f42c02c863cfab4a83c47a752e262f363cc035bcd968b4ec8ae34ec2fe2400b9",
+      "audit_split": "validation",
+      "case_id": "wikitext-train-f42c02c863cfab4a83c47a75",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "32defe0a5045d89acfe911d8008fef60899693b9aef43f3f5c2ef62651a29aa2",
+      "order_index": 71,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/580.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28011070,
+        "st_mtime_ns": 1790817300923565763,
+        "st_size": 72850857
+      }
+    },
+    {
+      "article_sha256": "2dc797018d0632457b8d3451e6e8e719e132c6f873aaa7fc271f58015a15539d",
+      "audit_split": "validation",
+      "case_id": "wikitext-train-2dc797018d0632457b8d3451",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "2fec093cbed83fd035b2d495a2cf44cd0f14b2f43d022d650aada0df749772cb",
+      "order_index": 72,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/134.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28010624,
+        "st_mtime_ns": 1790817203481597562,
+        "st_size": 78159721
+      }
+    },
+    {
+      "article_sha256": "3b31f2c3627f2cdb91c2552bd6108bc125b007606f0e52fbec273377b311e14f",
+      "audit_split": "validation",
+      "case_id": "wikitext-train-3b31f2c3627f2cdb91c2552b",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "4d8f4059b53701a48d372bac4b8b10b69aea5d5fd4cf02098082b14db67cb2be",
+      "order_index": 73,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/602.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28011092,
+        "st_mtime_ns": 1790817304943605707,
+        "st_size": 74915433
+      }
+    },
+    {
+      "article_sha256": "423c29c80abbeec46255e0509293e1ac2b9eaad2766651e0903ba3994dc20757",
+      "audit_split": "validation",
+      "case_id": "wikitext-train-423c29c80abbeec46255e050",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "88f39e8aa0fccdf3325fc4fe715d51b36b2eb56e9577493f7961f8216958143d",
+      "order_index": 74,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/991.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28011481,
+        "st_mtime_ns": 1790817376621317911,
+        "st_size": 76095145
+      }
+    },
+    {
+      "article_sha256": "4545def9bee286ab707b6eb821cc331d9f85a7853fb4447fd822c6bcad61a535",
+      "audit_split": "validation",
+      "case_id": "wikitext-train-4545def9bee286ab707b6eb8",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "8fb8c83d837c6645182ab2082c25b539849613b1afa86356227fc7433b42ad11",
+      "order_index": 75,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/192.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28010682,
+        "st_mtime_ns": 1790817214179703860,
+        "st_size": 78454697
+      }
+    },
+    {
+      "article_sha256": "6a3742476eb84debf2b4441f1d6677155c0642f07baf5c834b33725e0bfe39ad",
+      "audit_split": "validation",
+      "case_id": "wikitext-train-6a3742476eb84debf2b4441f",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "c6d6a69328c2587fe0448e9ac0aa33e4ca58ac9751ec5010ec49208247192ad3",
+      "order_index": 76,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/1084.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28011574,
+        "st_mtime_ns": 1790817393949490087,
+        "st_size": 72850857
+      }
+    },
+    {
+      "article_sha256": "a473b272ef591c309ca1bc5dcd95d93a9c339c3731d58008c04684654a5d1ba0",
+      "audit_split": "validation",
+      "case_id": "wikitext-train-a473b272ef591c309ca1bc5d",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "7534bea63adfb930f33babf0231ae4e1a0840dc6ef5424da6e4dbae46c1fe0cc",
+      "order_index": 77,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/650.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28011140,
+        "st_mtime_ns": 1790817313733693046,
+        "st_size": 79044585
+      }
+    },
+    {
+      "article_sha256": "d6a47bc710bce0974d7df75145a2170965be830dc15d52c32eb5dafaee82e1cb",
+      "audit_split": "validation",
+      "case_id": "wikitext-train-d6a47bc710bce0974d7df751",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "1d6d268fbf6abb9a55f900701734bde8f8e455841e9e4705315d4c6ba3757c0f",
+      "order_index": 78,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/972.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28011462,
+        "st_mtime_ns": 1790817373213284049,
+        "st_size": 79634409
+      }
+    },
+    {
+      "article_sha256": "ea883d97da9e0095d73f27e980c0a62d147a4f1f5a9bf18a1cb26e5c178ea403",
+      "audit_split": "validation",
+      "case_id": "wikitext-train-ea883d97da9e0095d73f27e9",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "a770b171e83fc59933545f6cad4523ee7a469f5cedebaddc9bdb7815e61d3523",
+      "order_index": 79,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/930.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28011420,
+        "st_mtime_ns": 1790817365617208573,
+        "st_size": 78454697
+      }
+    },
+    {
+      "article_sha256": "05af0b1f6bd9b2c8f011f69de1e4b8f4e54b789084c846f6e995d9f5d4920406",
+      "audit_split": "validation",
+      "case_id": "wikitext-train-05af0b1f6bd9b2c8f011f69d",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "a716c8861501a48272fecc73c03da3de3c5cf45ef7c6793033719feabed786ac",
+      "order_index": 80,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/1189.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28011679,
+        "st_mtime_ns": 1790817413032679700,
+        "st_size": 84353385
+      }
+    },
+    {
+      "article_sha256": "3a10310f11e3ff76b5a946f623243892c41276b85c975af733e7db206a5d8c65",
+      "audit_split": "validation",
+      "case_id": "wikitext-train-3a10310f11e3ff76b5a946f6",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "f6760cc84bdd3314edc17d015a4c18e1421c301d6fe744db0633e1204c34649b",
+      "order_index": 81,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/1226.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28011716,
+        "st_mtime_ns": 1790817419874747689,
+        "st_size": 81698985
+      }
+    },
+    {
+      "article_sha256": "93e34af9d4b5c32ce73ec5484be22a8e6c5f54ad1013d6e1fde048399291eb25",
+      "audit_split": "validation",
+      "case_id": "wikitext-train-93e34af9d4b5c32ce73ec548",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "4f96a23048af05963ff027400b7f55a5bf7ca41f8f77f68684bae39d84acefec",
+      "order_index": 82,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/623.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28011113,
+        "st_mtime_ns": 1790817308873644756,
+        "st_size": 77864809
+      }
+    },
+    {
+      "article_sha256": "940ad9ecd277272ca8e86e03da0a15bfaf0cfb0d90fc60d05b9d116f00435e9c",
+      "audit_split": "validation",
+      "case_id": "wikitext-train-940ad9ecd277272ca8e86e03",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "5c31bf007900b433df8fd36a49926745d0a0f332686a5c9aa182d99c9d0529ce",
+      "order_index": 83,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/1229.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28011719,
+        "st_mtime_ns": 1790817420439753303,
+        "st_size": 84648361
+      }
+    },
+    {
+      "article_sha256": "984f248024903452f3f4a83707b47b3d1fde120370472e91b3214d38554e0ba3",
+      "audit_split": "validation",
+      "case_id": "wikitext-train-984f248024903452f3f4a837",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "2fe2b1130fdf71a21052202b454b2814d11f139f220afcd03473af50dc0d4e27",
+      "order_index": 84,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/1139.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28011629,
+        "st_mtime_ns": 1790817404081590761,
+        "st_size": 81404073
+      }
+    },
+    {
+      "article_sha256": "9a26ebecc5e4fe796517629aa0f44f9bce5c1aac3c863c2250af89ec3eb0f09d",
+      "audit_split": "validation",
+      "case_id": "wikitext-train-9a26ebecc5e4fe796517629a",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "663bc321cca447ccfee4f727c4a5683716a33c893ab4c5310251ca4d23ad2812",
+      "order_index": 85,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/1143.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28011633,
+        "st_mtime_ns": 1790817404802597925,
+        "st_size": 79929321
+      }
+    },
+    {
+      "article_sha256": "ad456644a55b3d903a0e8f808024bd206c82f6c6eb4143ca2bcfd9ef1334a400",
+      "audit_split": "validation",
+      "case_id": "wikitext-train-ad456644a55b3d903a0e8f80",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "3b418c496b12e764055eea5adf41179da2213e9575a3db974f13403e674b50e3",
+      "order_index": 86,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/202.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28010692,
+        "st_mtime_ns": 1790817216010722055,
+        "st_size": 80814185
+      }
+    },
+    {
+      "article_sha256": "cbf30414795495a3f7269e43655e226607342afbb5ee2b09cff8ba5f96df40df",
+      "audit_split": "validation",
+      "case_id": "wikitext-train-cbf30414795495a3f7269e43",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "8625f3826da8b6130fad426a2b84dff3f26d7b7a9a5e0881a5a198691a67bf8e",
+      "order_index": 87,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/629.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28011119,
+        "st_mtime_ns": 1790817309972655676,
+        "st_size": 84353385
+      }
+    },
+    {
+      "article_sha256": "33aff5ce82d2f88b61889fdc0e770643cd9ee24bde7395d6b264028332b2337c",
+      "audit_split": "validation",
+      "case_id": "wikitext-train-33aff5ce82d2f88b61889fdc",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "f163521c39e28f9b92a26acffac94f6d58b808b80be998dc0bcd92a442df6529",
+      "order_index": 88,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/1050.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28011540,
+        "st_mtime_ns": 1790817387886429843,
+        "st_size": 83763561
+      }
+    },
+    {
+      "article_sha256": "4072d0530b04d850b5b10f39f277b62bc52de123a7b6577a3611123b28bf3adb",
+      "audit_split": "validation",
+      "case_id": "wikitext-train-4072d0530b04d850b5b10f39",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "f236aaf092c3b84f3118395e0c08f9cda88eb87f98458ff4a50097f43c6fb0da",
+      "order_index": 89,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/700.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28011190,
+        "st_mtime_ns": 1790817322896784097,
+        "st_size": 83763561
+      }
+    },
+    {
+      "article_sha256": "574aab02bfc37aa8ce65f109a57c08f750e2250381b2b186864e869a0da62c45",
+      "audit_split": "validation",
+      "case_id": "wikitext-train-574aab02bfc37aa8ce65f109",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "5ba6b7cde2ce8cfd6353b3fa0cb608233d272e94e788547c82909033b95c4ada",
+      "order_index": 90,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/693.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28011183,
+        "st_mtime_ns": 1790817321585771071,
+        "st_size": 85238249
+      }
+    },
+    {
+      "article_sha256": "6ed5a939dc05cc5a91a5254639d714e46490ac6eb20505eaef25ff1fdb4d4909",
+      "audit_split": "validation",
+      "case_id": "wikitext-train-6ed5a939dc05cc5a91a52546",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "c49f3e2037a0dcf052e77c5332b1d4617df239cdb9003f1f9b9387c8ebb599d1",
+      "order_index": 91,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/704.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28011194,
+        "st_mtime_ns": 1790817323677791857,
+        "st_size": 84648361
+      }
+    },
+    {
+      "article_sha256": "7a1d048f340d48833f9fd5268daa0c9c7052e2fa6ff1ae4471b242bae7bf9916",
+      "audit_split": "validation",
+      "case_id": "wikitext-train-7a1d048f340d48833f9fd526",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "63a76e018b705ab81724145525b717807f3d07daadda8e2db728d6918acf01f6",
+      "order_index": 92,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/154.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28010644,
+        "st_mtime_ns": 1790817207117633690,
+        "st_size": 80224361
+      }
+    },
+    {
+      "article_sha256": "a061355eafff49926956a10ed6f5be9e0fa2fdb9a931d028d514ddffea654ae2",
+      "audit_split": "validation",
+      "case_id": "wikitext-train-a061355eafff49926956a10e",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "d529aeb6e6f60affb191fabaa917268193bcdb845f9dc7336c667d3dd0fcb373",
+      "order_index": 93,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/1130.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28011620,
+        "st_mtime_ns": 1790817402387573929,
+        "st_size": 84353449
+      }
+    },
+    {
+      "article_sha256": "aa6f60d7b83f5124046b3b7772532c27647ef0a32f2310f95a9841ee94866595",
+      "audit_split": "validation",
+      "case_id": "wikitext-train-aa6f60d7b83f5124046b3b77",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "507326ac2c908df4e4702ae06c06608a02c62919cb83c4ebb351f821bfed0fbc",
+      "order_index": 94,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/21.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28010511,
+        "st_mtime_ns": 1790817177060335036,
+        "st_size": 83763561
+      }
+    },
+    {
+      "article_sha256": "f124f3feeb1e09ae2b4845c43599c6efedbd78e83dc5c0f3b101921690c7a114",
+      "audit_split": "validation",
+      "case_id": "wikitext-train-f124f3feeb1e09ae2b4845c4",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "db2f215acf2d1bb775740eebad89cb091b931bb3f827b1d857e67f5e11b51140",
+      "order_index": 95,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/1045.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28011535,
+        "st_mtime_ns": 1790817386957420612,
+        "st_size": 85828137
+      }
+    },
+    {
+      "article_sha256": "284533358cb51658b67b1f5cf85e741d66637389d378c8aec1c14a15af752a47",
+      "audit_split": "validation",
+      "case_id": "wikitext-train-284533358cb51658b67b1f5c",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "06e9c216377a446c656e6d9dc9dadd483a90d3d516ac71bedba11de77e2247ed",
+      "order_index": 96,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/1715.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28012205,
+        "st_mtime_ns": 1790817544975990644,
+        "st_size": 149239785
+      }
+    },
+    {
+      "article_sha256": "80145035472af9a1e2af13865b643b960a82ae9b85dba730bfc4e0fe22e49521",
+      "audit_split": "validation",
+      "case_id": "wikitext-train-80145035472af9a1e2af1386",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "99abdd0dfd5ea8b0f144f3a193d6c670cd1b986f16bf304c4a73cede5cb574be",
+      "order_index": 97,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/2001.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28012491,
+        "st_mtime_ns": 1790817621706752941,
+        "st_size": 152484137
+      }
+    },
+    {
+      "article_sha256": "850e641fe8728ca60dc947fb0fac4860743949692fa5145e51c8412fc62508a2",
+      "audit_split": "validation",
+      "case_id": "wikitext-train-850e641fe8728ca60dc947fb",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "a013f9dee9dc4b87a1592088bf9e736966a6e75fb39a841e5500a9fb917646dc",
+      "order_index": 98,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/1614.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28012104,
+        "st_mtime_ns": 1790817518263725266,
+        "st_size": 145110697
+      }
+    },
+    {
+      "article_sha256": "ad408d9bb712e88ca10f0cb945f6e0e5f50e1970533b74e4b34b34218c34191c",
+      "audit_split": "validation",
+      "case_id": "wikitext-train-ad408d9bb712e88ca10f0cb9",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "b6c0706e65ae05b6692004f9fb2968f88aafb84d3e3cbfb8ab66ce0773029028",
+      "order_index": 99,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/116.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28010606,
+        "st_mtime_ns": 1790817199170554726,
+        "st_size": 153958761
+      }
+    },
+    {
+      "article_sha256": "b0bee4c032342e33959f6bca0c3a7ea6313a9251617443c022f7353d2c928826",
+      "audit_split": "validation",
+      "case_id": "wikitext-train-b0bee4c032342e33959f6bca",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "2212caf9ed43f78bc5d2edbc233657f863e689a802c0e13832d03894b853e9e5",
+      "order_index": 100,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/493.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28010983,
+        "st_mtime_ns": 1790817283681394443,
+        "st_size": 144815785
+      }
+    },
+    {
+      "article_sha256": "c25e5a1d1dbf96b0c78f63bd943a4b125d14b4942360d91bd4980313895b2ed7",
+      "audit_split": "validation",
+      "case_id": "wikitext-train-c25e5a1d1dbf96b0c78f63bd",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "8687f5703a47c7d867f7f99d72aa292a57152904c02bf4e5b7d934ce2bbeda42",
+      "order_index": 101,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/1838.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28012328,
+        "st_mtime_ns": 1790817577628315034,
+        "st_size": 158972713
+      }
+    },
+    {
+      "article_sha256": "e3d35a4c82d8b1568348b953a602e2c5b73bb01a4ef5b90ad0edcf9711656722",
+      "audit_split": "validation",
+      "case_id": "wikitext-train-e3d35a4c82d8b1568348b953",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "e56272fe9a21a00a7e5f7713fd7efaa1fc553edf0aeaa33ef0cd73ad82639d32",
+      "order_index": 102,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/1615.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28012105,
+        "st_mtime_ns": 1790817518513727751,
+        "st_size": 128594217
+      }
+    },
+    {
+      "article_sha256": "f23684f20afbc0578ef57f870ddc3f38cc16fd83c80cc0ca879401cf61d1206f",
+      "audit_split": "validation",
+      "case_id": "wikitext-train-f23684f20afbc0578ef57f87",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "f75a7277926e2ca45e7d6ed130602329c0040ac5eff1649dd5e11ad6c08fc9c1",
+      "order_index": 103,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/1350.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28011840,
+        "st_mtime_ns": 1790817448189029023,
+        "st_size": 152189161
+      }
+    },
+    {
+      "article_sha256": "01e0455aa29ca927af0fb51dc624a7bf5ffd6115ca41b95cbe037470c704c9d7",
+      "audit_split": "validation",
+      "case_id": "wikitext-train-01e0455aa29ca927af0fb51d",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "1511feb1ae5c738e56d6b46efe699fd97a600563303d9c170ce029ecd1c7504f",
+      "order_index": 104,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/1307.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28011797,
+        "st_mtime_ns": 1790817436998917837,
+        "st_size": 161037353
+      }
+    },
+    {
+      "article_sha256": "08fa19c19b6c0296b19b3e47ade369d9e9fea2aba6f6b707a548d94d5806698e",
+      "audit_split": "validation",
+      "case_id": "wikitext-train-08fa19c19b6c0296b19b3e47",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "4675614dffacfbd3e8662758538a1b03b0a923fe140d2c849dcda4a3b85b1c74",
+      "order_index": 105,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/442.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28010932,
+        "st_mtime_ns": 1790817269967258177,
+        "st_size": 160742313
+      }
+    },
+    {
+      "article_sha256": "285f76c8b4a12b41d93621b7c484b44b950f5939f188f7bc13db2968ab7ec990",
+      "audit_split": "validation",
+      "case_id": "wikitext-train-285f76c8b4a12b41d93621b7",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "95361758af455d63b388ae5bdd2282a03d837496a81a4ceb916b065d8e2a6b64",
+      "order_index": 106,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/1537.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28012027,
+        "st_mtime_ns": 1790817497762521592,
+        "st_size": 153663913
+      }
+    },
+    {
+      "article_sha256": "324175e895564d89661a98f1e3a2684b61cbd520d80d9771494983577a0b719a",
+      "audit_split": "validation",
+      "case_id": "wikitext-train-324175e895564d89661a98f1",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "cd6c78f52002f53a132dbb3925da806fc661a01d6fc3a840641cce471d60b4ce",
+      "order_index": 107,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/1550.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28012040,
+        "st_mtime_ns": 1790817501121554963,
+        "st_size": 160447465
+      }
+    },
+    {
+      "article_sha256": "356b4a71ffd98626d87a466b2818a879d7a22ca7378e0fe0f1164498a36f0e1c",
+      "audit_split": "validation",
+      "case_id": "wikitext-train-356b4a71ffd98626d87a466b",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "19f0291870ac837145453c8a931af89e3688837ba5772e8e008a8a24274b2e45",
+      "order_index": 108,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/385.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28010875,
+        "st_mtime_ns": 1790817254854108011,
+        "st_size": 158677801
+      }
+    },
+    {
+      "article_sha256": "69e81963c2c7db713e021cdd51cf9be2bbe3aba106b1c0ef4f8dcf9cb217d0ad",
+      "audit_split": "validation",
+      "case_id": "wikitext-train-69e81963c2c7db713e021cdd",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "932173f2aeda51a9b25451df0a3603e3677a0cd3bd4b472ec6fbcffa4ff5e0d7",
+      "order_index": 109,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/1409.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28011899,
+        "st_mtime_ns": 1790817463925185380,
+        "st_size": 156908201
+      }
+    },
+    {
+      "article_sha256": "71fd3466b7e27dea882c547ceeb710b14e26139b8ebf844822d42151a225cceb",
+      "audit_split": "validation",
+      "case_id": "wikitext-train-71fd3466b7e27dea882c547c",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "bcc19a8671091776e307a19ab96915097eaa263ca2ca263104708e9b5b26ba22",
+      "order_index": 110,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/1421.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28011911,
+        "st_mtime_ns": 1790817467086216788,
+        "st_size": 157497961
+      }
+    },
+    {
+      "article_sha256": "7ef97454bb7021a4914385cfbffd73c0379bfdb21017190142012a0524b9269b",
+      "audit_split": "validation",
+      "case_id": "wikitext-train-7ef97454bb7021a4914385cf",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "80f21bd4658a56904437edba76bc15a4ee78d98b79333131c0eea4c3ffd7b350",
+      "order_index": 111,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/1549.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28012039,
+        "st_mtime_ns": 1790817500861552380,
+        "st_size": 164871465
+      }
+    },
+    {
+      "article_sha256": "2c34c3ade5e2195f833efa0bedfb880efa297481c2e17906f5cdc81672de318f",
+      "audit_split": "validation",
+      "case_id": "wikitext-train-2c34c3ade5e2195f833efa0b",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "cf82b8a704500786636a9f36fecdfec773b2b0aa9f58b719008d4b160ba83215",
+      "order_index": 112,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/1708.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28012198,
+        "st_mtime_ns": 1790817543125972265,
+        "st_size": 163396777
+      }
+    },
+    {
+      "article_sha256": "380be014cce6ca35258906d9593cb553bab1ab2d80fb07aac6cbda2a1d54e2f7",
+      "audit_split": "validation",
+      "case_id": "wikitext-train-380be014cce6ca35258906d9",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "4e293575c1782013fd5dad688d05cd0f9b3a96c887109294a69c9602f4db932e",
+      "order_index": 113,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/485.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28010975,
+        "st_mtime_ns": 1790817281540373169,
+        "st_size": 167231017
+      }
+    },
+    {
+      "article_sha256": "4369eb02c937c1ee52f4f4bfcf4c44b10554e6c741784815b698dc0cb2382047",
+      "audit_split": "validation",
+      "case_id": "wikitext-train-4369eb02c937c1ee52f4f4bf",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "1792d3f026f1038d5ca70caa43d6a5fcc711a33e098af44743ac848d683d780c",
+      "order_index": 114,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/1731.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28012221,
+        "st_mtime_ns": 1790817549149032102,
+        "st_size": 156613225
+      }
+    },
+    {
+      "article_sha256": "4a817ea796ce2a4e6657fc1f5fc9563da1fe629484afdf415993efeebc9c632c",
+      "audit_split": "validation",
+      "case_id": "wikitext-train-4a817ea796ce2a4e6657fc1f",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "cbf98b01d8628596ddf3db49b0e860d4def6e3195633ab0e5ce71e5fcccf9838",
+      "order_index": 115,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/2044.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28012534,
+        "st_mtime_ns": 1790817632715862313,
+        "st_size": 168705705
+      }
+    },
+    {
+      "article_sha256": "6c5042909ce1d290f38b60fded651d8fa2633a5d5f33ccb322738739a23868e2",
+      "audit_split": "validation",
+      "case_id": "wikitext-train-6c5042909ce1d290f38b60fd",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "f3a56045b501d2fbe340c41c7153d8c77bd5848c9110ee113786d086a5436458",
+      "order_index": 116,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/1425.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28011915,
+        "st_mtime_ns": 1790817468170227559,
+        "st_size": 168705641
+      }
+    },
+    {
+      "article_sha256": "844c00aa8f26f0bb458949c74d8d26c80a73d4341b1f12b2bceacb9f80406d2e",
+      "audit_split": "validation",
+      "case_id": "wikitext-train-844c00aa8f26f0bb458949c7",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "57b9bbf382b9268d58e6c6a4dff23fb0ec8250a44f79f038c177b7c82cef5116",
+      "order_index": 117,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/1501.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28011991,
+        "st_mtime_ns": 1790817488177426354,
+        "st_size": 164281577
+      }
+    },
+    {
+      "article_sha256": "bddafbb69c0d5f2c01e615c090452203990f6fd26b7b32ee08a2c8dee3915574",
+      "audit_split": "validation",
+      "case_id": "wikitext-train-bddafbb69c0d5f2c01e615c0",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "e8f8da5522cf3a8c5fdb93604d8c6cfa946ba8ee0b93defab827ba96738d5181",
+      "order_index": 118,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/93.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28010583,
+        "st_mtime_ns": 1790817193063494046,
+        "st_size": 165756265
+      }
+    },
+    {
+      "article_sha256": "d456acf45f7bbce24d011e5c41765e7803925321eca89366c1cee1ee8c2f838d",
+      "audit_split": "validation",
+      "case_id": "wikitext-train-d456acf45f7bbce24d011e5c",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "9a6c2d83e059a5dad39031d0c942089d29d109cfc4beea9053108843193fcf00",
+      "order_index": 119,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/1430.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28011920,
+        "st_mtime_ns": 1790817469505240824,
+        "st_size": 169590505
+      }
+    },
+    {
+      "article_sha256": "086196df5c117f1cac3f25dc445825cb1d66d26160b584bad167967660f45244",
+      "audit_split": "validation",
+      "case_id": "wikitext-train-086196df5c117f1cac3f25dc",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "caf925e9c4b86e8d55fc231f10ee5d5680d57a77d9a61830066c81292940f92f",
+      "order_index": 120,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/1860.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28012350,
+        "st_mtime_ns": 1790817583830376649,
+        "st_size": 193185385
+      }
+    },
+    {
+      "article_sha256": "2735606beb64131d1fd5260e5a2586565e456f22b6e318e40a558abe8adeb8cf",
+      "audit_split": "validation",
+      "case_id": "wikitext-train-2735606beb64131d1fd5260e",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "d5b09c85fe49d9b0dedcff73ddf7ec5f2ec9a4b8b6fa9639dc8d9b6652f9669e",
+      "order_index": 121,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/1863.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28012353,
+        "st_mtime_ns": 1790817584695385243,
+        "st_size": 182862633
+      }
+    },
+    {
+      "article_sha256": "5683142b32df8a9763563a0a5ed4e430fda775ada8d878f7788a1d9160a578b2",
+      "audit_split": "validation",
+      "case_id": "wikitext-train-5683142b32df8a9763563a0a",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "f68b6706cee2128c20146141bee7f60a56a227aae1aa030916cab980f2d90b59",
+      "order_index": 122,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/1898.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28012388,
+        "st_mtime_ns": 1790817593966477348,
+        "st_size": 178143593
+      }
+    },
+    {
+      "article_sha256": "61f1c30018be02ad9758bda1a571eef5e7837e24c38f0cee0e93dcc92096161a",
+      "audit_split": "validation",
+      "case_id": "wikitext-train-61f1c30018be02ad9758bda1",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "caf08bbe82fa97ac3b26d3a49253ccec5722e5100c7166a121797c9410d651fe",
+      "order_index": 123,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/1337.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28011827,
+        "st_mtime_ns": 1790817444818995538,
+        "st_size": 167820905
+      }
+    },
+    {
+      "article_sha256": "6b14ccd1f5e5bbc593dee100aa08c3d5dad6a7ad5556886e78b9aaf1ea212b89",
+      "audit_split": "validation",
+      "case_id": "wikitext-train-6b14ccd1f5e5bbc593dee100",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "d5fd3b32b3fed2cc8caf473af50ead91e8af53d2b39c98d8c949d439f8d963b5",
+      "order_index": 124,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/1895.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28012385,
+        "st_mtime_ns": 1790817593130469042,
+        "st_size": 176374057
+      }
+    },
+    {
+      "article_sha256": "8948a7c9d3680c39280b076bd5db88e39998833476f0bd21b1d7a0cf702c417b",
+      "audit_split": "validation",
+      "case_id": "wikitext-train-8948a7c9d3680c39280b076b",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "5c4448faab999a9124ae5c3e082739b80a0f416b54241117547b1ab3c64f76aa",
+      "order_index": 125,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/332.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28010822,
+        "st_mtime_ns": 1790817240789968268,
+        "st_size": 173719657
+      }
+    },
+    {
+      "article_sha256": "b4ccbcccbb6b520f31da8d67ffc67eca1868114ca5ef6e33ac13e137b45d4852",
+      "audit_split": "validation",
+      "case_id": "wikitext-train-b4ccbcccbb6b520f31da8d67",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "0124c95c2dab29df751dbaca4f4b495a34e5a5e736aa1f5d1a9151d0a872dd4c",
+      "order_index": 126,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/1332.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28011822,
+        "st_mtime_ns": 1790817443454981985,
+        "st_size": 167525865
+      }
+    },
+    {
+      "article_sha256": "d301f73abb6565de5550b0575c2163c34a6acda74fa3e25032c3f2362c7d776c",
+      "audit_split": "validation",
+      "case_id": "wikitext-train-d301f73abb6565de5550b057",
+      "current_sha256_verified": false,
+      "historical_content_reverified": false,
+      "historical_sha256_lineage": "107a3b59de47f178d3812160e58e0d5d568290a4905377432b6bf1210d8a18fe",
+      "order_index": 127,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/source/1531.pt",
+      "stat": {
+        "st_dev": 64769,
+        "st_ino": 28012021,
+        "st_mtime_ns": 1790817496220506271,
+        "st_size": 172244969
+      }
+    }
+  ],
+  "plan": {
+    "bytes": 330538,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-layer-correspondence-v1/source-availability-plan-v1.json",
+    "sha256": "0543b9973bf6917bdbc66a4f834e6c8efa2d0cb3ecf0c93dc87f3ec6bd1fa3ac"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-layer-current-source-stat-inventory/v1",
+  "script": {
+    "bytes": 9697,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-layer-correspondence-v1/check_source_availability.py",
+    "sha256": "3f1b415407708436e8be57ea94f34ba9edbc7fb3b4a15d4dc001ea82ba3c2ad4"
+  },
+  "winner_selected": false
+}

@@ -1,0 +1,6 @@
+{
+  "checked_at_unix": 1791016769.606484,
+  "returncode": 0,
+  "stdout": "{\"FAILED.json\": null, \"dispatch.json\": null, \"exit.json\": null, \"gpu_owners\": [], \"launch.json\": null, \"monitor-launch.json\": null, \"new_captures_complete\": 0, \"source-cleanup.json\": null}\n",
+  "stderr": ""
+}

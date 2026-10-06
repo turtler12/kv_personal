@@ -1,0 +1,21 @@
+{
+  "approved": true,
+  "config_sha256": "a3386a61b9bffd7d87daffdaf46dd8858069d2d1e3d9083fc178160b710f035a",
+  "physical_closure": {
+    "bytes": 40759,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/calibration-v1/calibration-physical-closure-v1.json",
+    "sha256": "eb0cb7e20592aa247a9fc41825caac1624e46f08f22a198be145d3aa054fa96c"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "result": {
+    "bytes": 5715500,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/calibration-v1/retrieved-calibration-v1/run-v1/result.json",
+    "sha256": "a0b0a81325e14aaa76288fa7966cce82115de761fd1d96020b5130b7d339ca0e"
+  },
+  "route_qualified": false,
+  "schema": "olmo-granite-selected-layer-calibration-independent-acceptance/v1",
+  "verdict": "ACCEPT_VALID_TRAIN_ONLY_LAYER_CALIBRATION",
+  "winner_selected": false
+}

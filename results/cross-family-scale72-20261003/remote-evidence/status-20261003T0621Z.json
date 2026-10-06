@@ -1,0 +1,27 @@
+{
+  "checked_utc": "2026-10-03T06:21:46Z",
+  "campaign": "campaign-v2",
+  "supervisor_pid": 2270918,
+  "worker_pid": 2271101,
+  "status": "running",
+  "stage": "training",
+  "step": 193,
+  "total": 512,
+  "loss": 0.019770709310751044,
+  "ce": 0.014281168838124358,
+  "mse": 0.10979080945253372,
+  "gradient_norm": 5.809962749481201,
+  "last_event_unix": 1791008506.4029145,
+  "gpu_memory_mib": [
+    37771,
+    49741,
+    47361,
+    48015,
+    0,
+    0,
+    0,
+    0
+  ],
+  "error": null,
+  "action": "No mutation, restart or duplicate launch; continue supervised run"
+}

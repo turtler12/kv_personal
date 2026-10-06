@@ -1,0 +1,50 @@
+{
+  "measurement_included": false,
+  "purpose": "unrecorded 8K native/dense/sparse warmup on a disjoint warmup identity",
+  "rows": [
+    {
+      "arm": "native",
+      "case": "warmup-202610030-0000-t128-extrapolation-t8192-q0",
+      "descriptive_total_first_logit_ms_excluded": 2186.2567868083715,
+      "finite_logits": true,
+      "generated_tokens": [
+        34164
+      ],
+      "terminated": true
+    },
+    {
+      "arm": "dense",
+      "case": "warmup-202610030-0000-t128-extrapolation-t8192-q0",
+      "descriptive_total_first_logit_ms_excluded": 689.9616098962724,
+      "finite_logits": true,
+      "generated_tokens": [
+        6176,
+        13,
+        6176,
+        6176,
+        6176,
+        6176,
+        3745,
+        6176
+      ],
+      "terminated": false
+    },
+    {
+      "arm": "sparse",
+      "case": "warmup-202610030-0000-t128-extrapolation-t8192-q0",
+      "descriptive_total_first_logit_ms_excluded": 516.2027669139206,
+      "finite_logits": true,
+      "generated_tokens": [
+        6176,
+        13,
+        6176,
+        6176,
+        6176,
+        6176,
+        3745,
+        6176
+      ],
+      "terminated": false
+    }
+  ]
+}

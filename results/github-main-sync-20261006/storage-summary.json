@@ -1,0 +1,6 @@
+{
+  "local_bulk_files": 21228,
+  "local_bulk_bytes": 37964933511,
+  "inventory_is_backup": false,
+  "policy": "Keep bulk artifacts local; publish code, reports, figures, manifests and per-example evaluation records. Existing ignore rules remain effective. Previously tracked artifacts remain tracked."
+}

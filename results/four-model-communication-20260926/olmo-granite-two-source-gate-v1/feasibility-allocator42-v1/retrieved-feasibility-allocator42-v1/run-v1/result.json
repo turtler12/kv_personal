@@ -1,0 +1,97 @@
+{
+  "admission": {
+    "bytes": 621,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-allocator42-v1/attempt-v1/run-v1/admission.json",
+    "sha256": "8f24dd97f9e6d0d60ca77c367845776fc6e3bc38117fb75b2d9bc8a31a42a684"
+  },
+  "cleanups": [
+    {
+      "bytes": 73,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-allocator42-v1/attempt-v1/run-v1/cleanups/probe-01.json",
+      "sha256": "645830e964e745608c2db7efb061196358d562ccdee4c29b4fc630aa0c607e4b"
+    },
+    {
+      "bytes": 73,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-allocator42-v1/attempt-v1/run-v1/cleanups/probe-02.json",
+      "sha256": "645830e964e745608c2db7efb061196358d562ccdee4c29b4fc630aa0c607e4b"
+    },
+    {
+      "bytes": 73,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-allocator42-v1/attempt-v1/run-v1/cleanups/probe-03.json",
+      "sha256": "645830e964e745608c2db7efb061196358d562ccdee4c29b4fc630aa0c607e4b"
+    },
+    {
+      "bytes": 73,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-allocator42-v1/attempt-v1/run-v1/cleanups/probe-04.json",
+      "sha256": "645830e964e745608c2db7efb061196358d562ccdee4c29b4fc630aa0c607e4b"
+    }
+  ],
+  "config_sha256": "16217c7c50a61d63c9888fa9abefb7424d491cc0c3a4bd7ac4eb28182a96440e",
+  "endpoints_written": 0,
+  "evaluation_performed": false,
+  "forward_backward_passes": 8,
+  "optimizer_steps": 4,
+  "pre_cap_observations": [
+    {
+      "bytes": 7227,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-allocator42-v1/attempt-v1/run-v1/pre-cap-observations/probe-01.json",
+      "sha256": "153f0de3d2682fb455b9ed600e3b74a3e858a90361be56f59e8321cf570fe1c7"
+    },
+    {
+      "bytes": 7854,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-allocator42-v1/attempt-v1/run-v1/pre-cap-observations/probe-02.json",
+      "sha256": "c885da4476eaae35aaf2001d39516bab512abb498079ad8893e95f8dc2109faa"
+    },
+    {
+      "bytes": 7227,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-allocator42-v1/attempt-v1/run-v1/pre-cap-observations/probe-03.json",
+      "sha256": "0f1cb5b97d78707694701c8015bd9c2c236c50c4c85139503bd18258967f8606"
+    },
+    {
+      "bytes": 7855,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-allocator42-v1/attempt-v1/run-v1/pre-cap-observations/probe-04.json",
+      "sha256": "7618e01c2a1beff3753b5dc687b063b5f338712e285d902f78e7665383730bb0"
+    }
+  ],
+  "probe_count": 4,
+  "probes": [
+    {
+      "bytes": 25636,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-allocator42-v1/attempt-v1/run-v1/probes/probe-01.json",
+      "sha256": "d0639e765c0f9748d50a33fcef072f71749b358ee4ccf4983b06b810c1a74503"
+    },
+    {
+      "bytes": 26247,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-allocator42-v1/attempt-v1/run-v1/probes/probe-02.json",
+      "sha256": "6fb346199576ef6e628ebb1af0d038de5c7704f404352fd2a8807a7af0828761"
+    },
+    {
+      "bytes": 25670,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-allocator42-v1/attempt-v1/run-v1/probes/probe-03.json",
+      "sha256": "4cd48b4fd5cec4f9ae783afd0d12f7e5edd2c79897938a6c2f0d77dcb7ca8f47"
+    },
+    {
+      "bytes": 26283,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-allocator42-v1/attempt-v1/run-v1/probes/probe-04.json",
+      "sha256": "61503c8ad98700defa5b88ef29b255c6588c76e6deb0291da43f974fe9e4173d"
+    }
+  ],
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "resources": {
+    "bytes": 8518,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-allocator42-v1/attempt-v1/run-v1/resources.jsonl",
+    "sha256": "5ef922c898ce6f7679d5c4abdde13d00bf1aaa606e5b3d0a9c2b11eb49f42744"
+  },
+  "route_qualified": false,
+  "runtime_controls": {
+    "bytes": 496,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-allocator42-v1/attempt-v1/run-v1/runtime-controls.json",
+    "sha256": "c7328b483ebbb23aebac54faf1706e0d84c443aa5dc22feb94b1b849a1e5c8f6"
+  },
+  "schema": "olmo-granite-two-source-gate-feasibility-allocator42-result/v1",
+  "strict_zero_each_probe": true,
+  "training_performed": false,
+  "winner_selected": false
+}

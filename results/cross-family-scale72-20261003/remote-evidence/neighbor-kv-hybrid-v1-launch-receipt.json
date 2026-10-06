@@ -1,0 +1,13 @@
+{
+  "command": [
+    "/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python",
+    "-u",
+    "/home/ubuntu/cross-family-scale72-20261003/kv-hybrid-src-v1/supervise_neighbor_kv_hybrids_v1.py"
+  ],
+  "gpus": "0, GPU-f8302f61-3a57-df07-2e7b-f7b6b28a89d7, 81080\n1, GPU-01546b89-6962-883d-f7ba-1f9cf415857f, 81080\n2, GPU-b4b39a16-29bd-a4b2-319f-2972dbf09d01, 81080\n3, GPU-6256d5d8-157e-8e41-85e2-8b2ff6dcd06b, 81080\n4, GPU-ea009b3e-2d3e-9919-80ab-32f9d9c9643f, 63115\n5, GPU-1eb2f5ea-1cb6-f9c0-dd7e-623b52618563, 47535\n6, GPU-780a85bb-fa82-8b95-d13c-f974ec48477b, 47517\n7, GPU-1376d956-093f-18f2-7bed-cdb5f616ad61, 16931\n",
+  "pid": 2589464,
+  "preserved_compute_processes": "GPU-ea009b3e-2d3e-9919-80ab-32f9d9c9643f, 2509666, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\nGPU-1eb2f5ea-1cb6-f9c0-dd7e-623b52618563, 2509666, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\nGPU-780a85bb-fa82-8b95-d13c-f974ec48477b, 2509666, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\nGPU-1376d956-093f-18f2-7bed-cdb5f616ad61, 2518292, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n",
+  "source_manifest_sha256": "5c7161e4a752aeda9b67023da65b9785d624496cfe45e42a37d79c84eee6339e",
+  "status": "launched",
+  "time": 1791216650.0983655
+}

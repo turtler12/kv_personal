@@ -1,0 +1,97 @@
+{
+  "timestamp": 1791055058.219064,
+  "files": {
+    "precision-diagnostic-v2-supervisor.json": {
+      "pid": 2343431,
+      "time": 1791054908.8866336,
+      "status": "running",
+      "purpose": "development-only diagnosis; no final or fair timing claim",
+      "script_sha256": "752dcf920abe1b57b1faffb332812ee641a1b22134fbd9d4654bf1572194a82d",
+      "source_manifest_sha256": "56d292f005b91eee1df18e64633368fe6caf26e199726a87d8ff13d33cbcda33",
+      "admission": {
+        "gpus": [
+          [
+            "0",
+            "GPU-f8302f61-3a57-df07-2e7b-f7b6b28a89d7",
+            "81080"
+          ],
+          [
+            "1",
+            "GPU-01546b89-6962-883d-f7ba-1f9cf415857f",
+            "81080"
+          ],
+          [
+            "2",
+            "GPU-b4b39a16-29bd-a4b2-319f-2972dbf09d01",
+            "81080"
+          ],
+          [
+            "3",
+            "GPU-6256d5d8-157e-8e41-85e2-8b2ff6dcd06b",
+            "81080"
+          ],
+          [
+            "4",
+            "GPU-ea009b3e-2d3e-9919-80ab-32f9d9c9643f",
+            "81080"
+          ],
+          [
+            "5",
+            "GPU-1eb2f5ea-1cb6-f9c0-dd7e-623b52618563",
+            "81080"
+          ],
+          [
+            "6",
+            "GPU-780a85bb-fa82-8b95-d13c-f974ec48477b",
+            "81080"
+          ],
+          [
+            "7",
+            "GPU-1376d956-093f-18f2-7bed-cdb5f616ad61",
+            "81080"
+          ]
+        ],
+        "gpu_processes": ""
+      },
+      "worker_pid": 2343436,
+      "command": [
+        "/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python",
+        "-u",
+        "/home/ubuntu/cross-family-scale72-20261003/diagnostics-v2/diagnose_v7_precision_v1.py",
+        "--root",
+        "/home/ubuntu/cross-family-scale72-20261003",
+        "--output",
+        "/home/ubuntu/cross-family-scale72-20261003/precision-diagnostic-v2"
+      ]
+    },
+    "precision-diagnostic-v2-exit.json": null,
+    "precision-diagnostic-v2/progress.json": {
+      "completed": 192,
+      "total": 1280,
+      "variant": "reference_fp32",
+      "bucket": 8192,
+      "time": 1791055053.242045
+    },
+    "precision-diagnostic-v2/DONE.json": null,
+    "precision-diagnostic-v2/ERROR.json": null
+  },
+  "processes": {
+    "returncode": 0,
+    "stdout": "    PID    PPID     ELAPSED %CPU %MEM   RSS COMMAND\n2343431       1       02:30  0.0  0.0 16204 python3 -u /home/ubuntu/cross-family-scale72-20261003/diagnostics-v2/supervise_v7_precision_diagnostic_v1.py --script-sha256 752dcf920abe1b57b1faffb332812ee641a1b22134fbd9d4654bf1572194a82d\n2343436 2343431       02:30  101  0.1 2337224 /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python -u /home/ubuntu/cross-family-scale72-20261003/diagnostics-v2/diagnose_v7_precision_v1.py --root /home/ubuntu/cross-family-scale72-20261003 --output /home/ubuntu/cross-family-scale72-20261003/precision-diagnostic-v2\n",
+    "stderr": ""
+  },
+  "gpu_memory": {
+    "returncode": 0,
+    "stdout": "0, GPU-f8302f61-3a57-df07-2e7b-f7b6b28a89d7, 52057, 29023, 72\n1, GPU-01546b89-6962-883d-f7ba-1f9cf415857f, 50095, 30985, 9\n2, GPU-b4b39a16-29bd-a4b2-319f-2972dbf09d01, 47695, 33385, 9\n3, GPU-6256d5d8-157e-8e41-85e2-8b2ff6dcd06b, 48435, 32645, 9\n4, GPU-ea009b3e-2d3e-9919-80ab-32f9d9c9643f, 0, 81080, 0\n5, GPU-1eb2f5ea-1cb6-f9c0-dd7e-623b52618563, 0, 81080, 0\n6, GPU-780a85bb-fa82-8b95-d13c-f974ec48477b, 0, 81080, 0\n7, GPU-1376d956-093f-18f2-7bed-cdb5f616ad61, 0, 81080, 0\n",
+    "stderr": ""
+  },
+  "gpu_jobs": {
+    "returncode": 0,
+    "stdout": "GPU-f8302f61-3a57-df07-2e7b-f7b6b28a89d7, 2343436, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python, 52048\nGPU-01546b89-6962-883d-f7ba-1f9cf415857f, 2343436, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python, 50086\nGPU-b4b39a16-29bd-a4b2-319f-2972dbf09d01, 2343436, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python, 47686\nGPU-6256d5d8-157e-8e41-85e2-8b2ff6dcd06b, 2343436, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python, 48426\n",
+    "stderr": ""
+  },
+  "precision-diagnostic-v2.log": "`torch_dtype` is deprecated! Use `dtype` instead!\n\rLoading checkpoint shards:   0%|          | 0/4 [00:00<?, ?it/s]\rLoading checkpoint shards:  25%|\u2588\u2588\u258c       | 1/4 [00:00<00:02,  1.07it/s]\rLoading checkpoint shards:  50%|\u2588\u2588\u2588\u2588\u2588     | 2/4 [00:01<00:01,  1.00it/s]\rLoading checkpoint shards:  75%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c  | 3/4 [00:02<00:01,  1.01s/it]\rLoading checkpoint shards: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 4/4 [00:03<00:00,  1.44it/s]\rLoading checkpoint shards: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 4/4 [00:03<00:00,  1.25it/s]\n\rLoading checkpoint shards:   0%|          | 0/37 [00:00<?, ?it/s]\rLoading checkpoint shards:   3%|\u258e         | 1/37 [00:00<00:24,  1.44it/s]\rLoading checkpoint shards:   5%|\u258c         | 2/37 [00:01<00:24,  1.41it/s]\rLoading checkpoint shards:   8%|\u258a         | 3/37 [00:02<00:24,  1.41it/s]\rLoading checkpoint shards:  11%|\u2588         | 4/37 [00:02<00:23,  1.39it/s]\rLoading checkpoint shards:  14%|\u2588\u258e        | 5/37 [00:03<00:22,  1.41it/s]\rLoading checkpoint shards:  16%|\u2588\u258c        | 6/37 [00:04<00:21,  1.44it/s]\rLoading checkpoint shards:  19%|\u2588\u2589        | 7/37 [00:04<00:20,  1.48it/s]\rLoading checkpoint shards:  22%|\u2588\u2588\u258f       | 8/37 [00:05<00:19,  1.49it/s]\rLoading checkpoint shards:  24%|\u2588\u2588\u258d       | 9/37 [00:06<00:19,  1.40it/s]\rLoading checkpoint shards:  27%|\u2588\u2588\u258b       | 10/37 [00:07<00:19,  1.41it/s]\rLoading checkpoint shards:  30%|\u2588\u2588\u2589       | 11/37 [00:07<00:18,  1.41it/s]\rLoading checkpoint shards:  32%|\u2588\u2588\u2588\u258f      | 12/37 [00:08<00:18,  1.38it/s]\rLoading checkpoint shards:  35%|\u2588\u2588\u2588\u258c      | 13/37 [00:09<00:17,  1.37it/s]\rLoading checkpoint shards:  38%|\u2588\u2588\u2588\u258a      | 14/37 [00:09<00:16,  1.37it/s]\rLoading checkpoint shards:  41%|\u2588\u2588\u2588\u2588      | 15/37 [00:10<00:15,  1.38it/s]\rLoading checkpoint shards:  43%|\u2588\u2588\u2588\u2588\u258e     | 16/37 [00:11<00:15,  1.38it/s]\rLoading checkpoint shards:  46%|\u2588\u2588\u2588\u2588\u258c     | 17/37 [00:12<00:14,  1.38it/s]\rLoading checkpoint shards:  49%|\u2588\u2588\u2588\u2588\u258a     | 18/37 [00:12<00:13,  1.41it/s]\rLoading checkpoint shards:  51%|\u2588\u2588\u2588\u2588\u2588\u258f    | 19/37 [00:13<00:12,  1.43it/s]\rLoading checkpoint shards:  54%|\u2588\u2588\u2588\u2588\u2588\u258d    | 20/37 [00:14<00:12,  1.39it/s]\rLoading checkpoint shards:  57%|\u2588\u2588\u2588\u2588\u2588\u258b    | 21/37 [00:14<00:11,  1.37it/s]\rLoading checkpoint shards:  59%|\u2588\u2588\u2588\u2588\u2588\u2589    | 22/37 [00:15<00:10,  1.38it/s]\rLoading checkpoint shards:  62%|\u2588\u2588\u2588\u2588\u2588\u2588\u258f   | 23/37 [00:16<00:09,  1.41it/s]\rLoading checkpoint shards:  65%|\u2588\u2588\u2588\u2588\u2588\u2588\u258d   | 24/37 [00:17<00:09,  1.39it/s]\rLoading checkpoint shards:  68%|\u2588\u2588\u2588\u2588\u2588\u2588\u258a   | 25/37 [00:17<00:08,  1.39it/s]\rLoading checkpoint shards:  70%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588   | 26/37 [00:18<00:07,  1.38it/s]\rLoading checkpoint shards:  73%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e  | 27/37 [00:19<00:07,  1.39it/s]\rLoading checkpoint shards:  76%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c  | 28/37 [00:20<00:06,  1.38it/s]\rLoading checkpoint shards:  78%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a  | 29/37 [00:20<00:05,  1.38it/s]\rLoading checkpoint shards:  81%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588  | 30/37 [00:21<00:05,  1.40it/s]\rLoading checkpoint shards:  84%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258d | 31/37 [00:22<00:04,  1.43it/s]\rLoading checkpoint shards:  86%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b | 32/37 [00:22<00:03,  1.39it/s]\rLoading checkpoint shards:  89%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589 | 33/37 [00:23<00:02,  1.39it/s]\rLoading checkpoint shards:  92%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258f| 34/37 [00:24<00:02,  1.42it/s]\rLoading checkpoint shards:  95%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258d| 35/37 [00:24<00:01,  1.44it/s]\rLoading checkpoint shards:  97%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 36/37 [00:25<00:00,  1.47it/s]\rLoading checkpoint shards: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 37/37 [00:26<00:00,  1.54it/s]\rLoading checkpoint shards: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 37/37 [00:26<00:00,  1.41it/s]\n",
+  "precision-diagnostic-v2-supervisor-stdout.log": "",
+  "row_bytes": 365627,
+  "final_directory_exists": false
+}

@@ -1,0 +1,11 @@
+{
+  "arm_order": [
+    "pure_kl_control",
+    "kl_cache_0p02_treatment"
+  ],
+  "config_sha256": "d71406ad1ac8099de5fc335d4852149ef26c3552d85dfbe178f4113a6fae5d61",
+  "pid": 557269,
+  "schema": "qwen-granite-cache-supervision-paired-training-run/v1",
+  "started_unix": 1791238121.982522,
+  "worker_id": "gh200"
+}

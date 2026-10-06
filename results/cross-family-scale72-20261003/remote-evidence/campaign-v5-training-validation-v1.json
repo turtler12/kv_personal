@@ -1,0 +1,48 @@
+{
+  "artifact_sha256": {
+    "capture_contexts": "992842169fdd84b8c83b211b752561a5a12f3f04a40af3763efa91eae44b9585",
+    "capture_manifest": "3b2d420c0cac14470112728557321c47f98dee392915f3b3df4ef7ca01bbe3f8",
+    "config": "5bf843cecfec6c13f3755f652e95b8b742d06d39d849ca7291a0a343f8bd9dd6",
+    "events": "be1642bccde024078af1b6f9518ed5bef741fc0e103d6a1076a69cfae4c7e0f0",
+    "iteration": "cf7e503037dad9bdefdf3b510678ea5fa14b8aaf3a3c9faeb35a4dea057e661a",
+    "models": "e3a42d4be8f1cd4f53eb6558de462c092418355b1c905218407dcb5cb1ac604b",
+    "prepare_tokenizer_audit": "3ca89801ef15ec9b3f9988d960e525ceb1b78caf1e20cfa58896ced9cc099366",
+    "smoke_done": "d62d65271922d94c196f8564cc00fd8a66777b922da66cfaf69c0fb09ccad606",
+    "supervisor": "55488e7259508f57f50e32cd755dae5efff10b63384fbf27731b5292a8187f42",
+    "train_coverage": "6d65e83c53924f396ce5287ea31f632e58e52b72d2b5586bf531d5f7fd8efd00",
+    "train_done": "c20f4af3c72d1f2c0d432408ee6339940a32c7927c74d5c71f177686991cfead",
+    "train_exit": "189bd5b0cd78b83de60ad1fadc75997e14be71216ccd9d0074104102f116d928"
+  },
+  "campaign": "campaign-v5",
+  "checks": {
+    "all_training_metrics_finite_nonnegative": true,
+    "captures": 1024,
+    "checkpoint_schedule": [
+      "step-00000.pt",
+      "step-00128.pt",
+      "step-00256.pt",
+      "step-00384.pt",
+      "step-00512.pt"
+    ],
+    "coverage_original_counterfactual_questions": [
+      8,
+      8
+    ],
+    "coverage_questions_per_row": 16,
+    "coverage_rows": 512,
+    "fresh_smoke_train_exits": true,
+    "model_gpu_placement_bound": true,
+    "paired_capture_provenance": true,
+    "paired_cpu_iteration_contract": true,
+    "smoke_done_bound": true,
+    "training_steps_sequential": true,
+    "training_updates": 512
+  },
+  "limitations": [
+    "Checkpoint payload files were deliberately not loaded or rehashed locally; this verifies only the train/DONE checkpoint hash manifest and schedule.",
+    "Development was still running at validation time. This does not validate checkpoint selection, development/final raw rows, scientific acceptance, model quality, latency, or throughput."
+  ],
+  "schema_version": "independent-scale72-v5-training-validation/v1",
+  "scope": "completed paired-training metadata, receipts, event/coverage completeness, checkpoint manifest declaration, frozen model and GPU placement only",
+  "validation_passed": true
+}

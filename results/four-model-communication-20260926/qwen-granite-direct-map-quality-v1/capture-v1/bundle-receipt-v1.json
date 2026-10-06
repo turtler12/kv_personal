@@ -1,0 +1,25 @@
+{
+  "archive": {
+    "bytes": 250383,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/capture-v1/code-config-data-v1.tar.gz",
+    "sha256": "36dbff09b883871fbdc5cd56d24b6aa3781a40f87dbfafb95fb770c3f9404974"
+  },
+  "config": {
+    "bytes": 6395,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/capture-v1/protocol-gh200-v1.json",
+    "sha256": "bc73b52972744becd985024ea316db9892e02b2edb9a4034d371b614ed95e7fd"
+  },
+  "files": 20,
+  "manifest": {
+    "bytes": 5648,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/capture-v1/upload-manifest-v1.json",
+    "sha256": "10a76d3aa1fa53c79c0ff0671c1e6dcb955518f2a1de0e4295418a673109f55e"
+  },
+  "new_tensor_bytes": 0,
+  "new_tensor_files": 0,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "winner_selected": false
+}

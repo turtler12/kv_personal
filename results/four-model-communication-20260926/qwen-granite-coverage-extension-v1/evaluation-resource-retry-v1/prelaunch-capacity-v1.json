@@ -1,0 +1,19 @@
+{
+  "free_disk_bytes": 2618461097984,
+  "gpu": {
+    "free_bytes": 81213259776,
+    "total_bytes": 102625181696,
+    "uuid": "GPU-6921986c-762e-7cca-b03f-abc354e13109"
+  },
+  "host_memory": {
+    "available_bytes": 516578017280,
+    "process_rss_bytes": 19333120
+  },
+  "lock_device": 64769,
+  "lock_inode": 19190451,
+  "original_lock_free": true,
+  "output_absent": true,
+  "own_bytes": 0,
+  "processes": [],
+  "unix": 1791018776.4204664
+}

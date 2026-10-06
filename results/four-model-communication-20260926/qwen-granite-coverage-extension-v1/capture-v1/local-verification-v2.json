@@ -1,0 +1,65 @@
+{
+  "at": 1791016549.2354681,
+  "code": {
+    "capture-v1/build_capture_bundle.py": {
+      "bytes": 8321,
+      "sha256": "b9fec8f3e794160f1deaacdce97cb5a01055b0ca592d6d877c35e1430c3c5594"
+    },
+    "capture-v1/capture_phase.py": {
+      "bytes": 46186,
+      "sha256": "47d8cfd1eb93f8fdae9a838825f2f34366c3d3915c0d6342c8e2be217b8bd172"
+    },
+    "capture-v1/collect_capture.py": {
+      "bytes": 44810,
+      "sha256": "c256f9a58ba3ded2418c1b194deb197c8771ea992ba666634a301e0e857926ef"
+    },
+    "capture-v1/launch_capture.py": {
+      "bytes": 13043,
+      "sha256": "7a7ffb7db25b895070358ca6c88baca191b745543586e7b8593cbc8f2f4719bd"
+    },
+    "capture-v1/operate_capture.py": {
+      "bytes": 7185,
+      "sha256": "63bed207e0cb9e1aef5c3f92371837a16408125aaa372b31bde7fafe01d8a9d1"
+    },
+    "capture-v1/test_capture_infrastructure.py": {
+      "bytes": 3754,
+      "sha256": "cdd2272bc33ea335d4191c2aba925bad8739d2b335a4edbd41291631bf7f4d54"
+    },
+    "capture-v1/test_capture_phase.py": {
+      "bytes": 10317,
+      "sha256": "0b42c064cb7fa72c41bb108ff529b57368bca32f79bd50fadd772b7302fcbf0c"
+    },
+    "capture-v1/test_collect_capture.py": {
+      "bytes": 10936,
+      "sha256": "6698b44e7a01f1eeea0c678b5e295caf994f114fd4058d456a468741a8be54df"
+    },
+    "capture-v1/test_launch_capture.py": {
+      "bytes": 11494,
+      "sha256": "cecfdfb5228f952fb7d82ac39090dff50e66d0d52a59e2e575434cd265c9abcc"
+    },
+    "data-audit-v1/select_data.py": {
+      "bytes": 22692,
+      "sha256": "611068021b5e7e4f30060af092e275b183ad1a3077bb80f34405aa2b79061353"
+    },
+    "data-audit-v1/test_select_data.py": {
+      "bytes": 6638,
+      "sha256": "7107e809e0490b1acf788ead275f2fca19a2cada452c17831fbdcf5fba1e1525"
+    },
+    "freeze_data.py": {
+      "bytes": 13185,
+      "sha256": "83df9e18a2f5ad1653f65110f0834c68a11068def4c2adb0487815a32f481774"
+    },
+    "test_freeze_data.py": {
+      "bytes": 6359,
+      "sha256": "4cc9937ea086d89ae5af6ca87305ddeaebc51ff349c076ac94edba69fc9182ca"
+    }
+  },
+  "compiled_files": 13,
+  "gpu_launched": false,
+  "independent_review_pending": false,
+  "pyright_errors": 0,
+  "pyright_warnings": 0,
+  "pytest_passed": 59,
+  "ruff": "passed",
+  "schema": "qwen-granite-coverage-extension-local-verification/v1"
+}

@@ -1,0 +1,1469 @@
+{
+  "checkpoint_files_statted": 3,
+  "checkpoint_stat_identities": [
+    {
+      "bytes": 278287545,
+      "device": 64769,
+      "inode": 28024597,
+      "mtime_ns": 1791007513539262181,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-adapter-fit-map-retry-v1/attempt-v1/run-v1/training/adapter-fit-endpoint.pt"
+    },
+    {
+      "bytes": 278287737,
+      "device": 64769,
+      "inode": 28025483,
+      "mtime_ns": 1791018019415201870,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/training-v1/attempt-v1/run-v1/training/adapter-endpoint-00576.pt"
+    },
+    {
+      "bytes": 278287609,
+      "device": 64769,
+      "inode": 28024586,
+      "mtime_ns": 1791007404477189683,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-adapter-fit-map-retry-v1/attempt-v1/run-v1/training/adapter-seeded-untrained.pt"
+    }
+  ],
+  "collector_sha256": "46558ef4e482f431964e788707341a3a333c1524ad061fd89fded4ef32a7e44d",
+  "config": {
+    "bytes": 12603,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/code-v1/protocol-gh200-v1.json",
+    "sha256": "70d514b60c954a112c4dbd88a576edbc632758076da7ccde287945ce383fe397"
+  },
+  "contains_tensors": false,
+  "exit": {
+    "bytes": 541,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/exit.json",
+    "sha256": "2e4dd3d25002fa7ca41dfd2aae9a9f2beffdb269019ecb6f535a5c946dbc4328"
+  },
+  "external_owner_baseline": [],
+  "files": {
+    "dispatch.json": {
+      "bytes": 495,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/dispatch.json",
+      "sha256": "8c64e3de767f20c281bae4b09f30996a98c1154d201941308f9a0320b730013e"
+    },
+    "exit.json": {
+      "bytes": 541,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/exit.json",
+      "sha256": "2e4dd3d25002fa7ca41dfd2aae9a9f2beffdb269019ecb6f535a5c946dbc4328"
+    },
+    "launch.json": {
+      "bytes": 389,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/launch.json",
+      "sha256": "3205858f287a83a693c791fe5822d12445d87f891e87efc7662fbb98ad012386"
+    },
+    "monitor-launch.json": {
+      "bytes": 977,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/monitor-launch.json",
+      "sha256": "24a524df09a88f6416862b9b4739b43d8a16252110262b27f0ebeeeb1f665dde"
+    },
+    "monitor.log": {
+      "bytes": 505,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/monitor.log",
+      "sha256": "83d5f516a113e013e2c1f30cef76b0e60d235784e1c962bd196aaf7df2884503"
+    },
+    "run-v1/RUN.json": {
+      "bytes": 234,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/RUN.json",
+      "sha256": "4ab87d739505c2932c647cc5ac67e97ff02fcf1bded0efddaa210cc1e95f2a26"
+    },
+    "run-v1/WORK-COMPLETE.json": {
+      "bytes": 661,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/WORK-COMPLETE.json",
+      "sha256": "77e891a3ddf8ab13115723adcdc89f28cd4aff20bfa313fec5863e606a99edfb"
+    },
+    "run-v1/admission.json": {
+      "bytes": 407,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/admission.json",
+      "sha256": "2293ea8a75a7733624ce603f82aa6c92511dba0a5defd6976e46e31f53e688df"
+    },
+    "run-v1/checkpoint-identities.json": {
+      "bytes": 2094,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/checkpoint-identities.json",
+      "sha256": "a93ee988981bcef6be93f3f83f4fe3ff657d5d139da62ff8503ee235a1fb91da"
+    },
+    "run-v1/cleanup.json": {
+      "bytes": 73,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/cleanup.json",
+      "sha256": "645830e964e745608c2db7efb061196358d562ccdee4c29b4fc630aa0c607e4b"
+    },
+    "run-v1/evaluation/current_endpoint-adapter-after.json": {
+      "bytes": 3974,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/evaluation/current_endpoint-adapter-after.json",
+      "sha256": "8fa07a5f5fa2536ba11e96adb8262dedde8bf7855720d95df5febf3c634a8a0c"
+    },
+    "run-v1/evaluation/current_endpoint-adapter-before.json": {
+      "bytes": 3974,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/evaluation/current_endpoint-adapter-before.json",
+      "sha256": "8fa07a5f5fa2536ba11e96adb8262dedde8bf7855720d95df5febf3c634a8a0c"
+    },
+    "run-v1/evaluation/current_endpoint-measurements.jsonl": {
+      "bytes": 777523,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/evaluation/current_endpoint-measurements.jsonl",
+      "sha256": "dbad632f8eb5283d778d8384b592a8d81ec237d2b4a895887e6d4f1b32b64ebc"
+    },
+    "run-v1/evaluation/extended_endpoint-adapter-after.json": {
+      "bytes": 3974,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/evaluation/extended_endpoint-adapter-after.json",
+      "sha256": "8b530544605c9904c5b3a9ad30e70eed2c995ef27caa18037cf3d9677eae0dd9"
+    },
+    "run-v1/evaluation/extended_endpoint-adapter-before.json": {
+      "bytes": 3974,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/evaluation/extended_endpoint-adapter-before.json",
+      "sha256": "8b530544605c9904c5b3a9ad30e70eed2c995ef27caa18037cf3d9677eae0dd9"
+    },
+    "run-v1/evaluation/extended_endpoint-measurements.jsonl": {
+      "bytes": 777624,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/evaluation/extended_endpoint-measurements.jsonl",
+      "sha256": "49a8bb5cf1e3e9b9fda01374e67af860eed4982cc4ce710ca26aa864e922c37f"
+    },
+    "run-v1/evaluation/seeded-untrained-after.json": {
+      "bytes": 3974,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/evaluation/seeded-untrained-after.json",
+      "sha256": "a3a6721cbf6bf791df1131c444d11e4d16d00c4ee8d18c969b8549d94b32f0c9"
+    },
+    "run-v1/evaluation/seeded-untrained-before.json": {
+      "bytes": 3974,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/evaluation/seeded-untrained-before.json",
+      "sha256": "a3a6721cbf6bf791df1131c444d11e4d16d00c4ee8d18c969b8549d94b32f0c9"
+    },
+    "run-v1/model-after.json": {
+      "bytes": 113135,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/model-after.json",
+      "sha256": "0129e6f9d75761bc2b893310238ce43d06aa8e346608b517a15ade6b7a6ebcb3"
+    },
+    "run-v1/model-before.json": {
+      "bytes": 113135,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/model-before.json",
+      "sha256": "0129e6f9d75761bc2b893310238ce43d06aa8e346608b517a15ade6b7a6ebcb3"
+    },
+    "run-v1/native/NATIVE-REFERENCES-FROZEN.json": {
+      "bytes": 583,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/NATIVE-REFERENCES-FROZEN.json",
+      "sha256": "20d1337158b2e7fed04842a5fdba07796fb0ebc5da08d7dfdb5ef3747f928b9e"
+    },
+    "run-v1/native/references.json": {
+      "bytes": 716122,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/references.json",
+      "sha256": "697dfa12fed6c2cb0db83d00b7afb8933b5b7466b3eb4cfcefed49883bcb073b"
+    },
+    "run-v1/resources.jsonl": {
+      "bytes": 96999,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/resources.jsonl",
+      "sha256": "6102a4cb98045a3692493be70b2fec0f1d4e510e128f50fc5ccb6ddcefe3f0ca"
+    },
+    "run-v1/result.json": {
+      "bytes": 12271,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/result.json",
+      "sha256": "d4b103d50fe8c68f8f5f8fd5cdbb877e39cbf1143e3770c20ce0f512400d717d"
+    },
+    "run-v1/runtime-controls.json": {
+      "bytes": 458,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/runtime-controls.json",
+      "sha256": "86ab5570dbc6ddf7555c4798014c12afe048759179004507485389cbf9e4f730"
+    },
+    "run-v1/tensor-inventory.json": {
+      "bytes": 22943,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/tensor-inventory.json",
+      "sha256": "f68e4b81df2334f5469998cbb03f0ab3ec87b7212e1fe0250cf56a79743d6bbb"
+    },
+    "run.log": {
+      "bytes": 1760,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run.log",
+      "sha256": "2e72f234df5418ad60c2350a2882ff266de276c1b4365d5b883c8e9db9a08049"
+    }
+  },
+  "first_repair_error": {
+    "bytes": 923,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/evaluation-collector-repair-error-v1.json",
+    "sha256": "79cd9a2ac95261bceb825c3c95b5f9df93461be0220ca099ac9b0faf36b385f0"
+  },
+  "first_repair_failed_prehash": true,
+  "historical_checkpoint_files_rehashed": 0,
+  "historical_source_files_rehashed": 0,
+  "installed": {
+    "checkpoint-stat-identities-v1.json": "470ed1be737bdd3cfc46a1481f16b6c1f3f0fdf20e5b4859c820e9ec735b56ff",
+    "collect_evaluation.py": "c230008ba111c1d22defae4fd6c362eb7b63331f9b30390ddcff07adca3f68f9",
+    "compare_extension.py": "b0e2c315c15451bb6e9b2b0d4be10a615995572546ef2e296f8d40aa4c10c4a2",
+    "eval_phase.py": "314ffcbd9fe36d2f544fb0b868f9c5222451cd357748b766391149281dbb6fc0",
+    "evaluate_extension.py": "79418aaf19efc26d15b947d9dd8540966aba4556d98aeed39224487f2e9332bc",
+    "evaluation-code-review-v1.json": "77f77f9b4b9e3970de4f55e55024ccaf37295b425f93a406ee4ea622a945b23f",
+    "launch_evaluation.py": "66b17e3ba523cd41ce81fab937dcbce96fc5377c3544bba47f923024a3d0816e",
+    "original-failure-physical-closure-v1.json": "8b8fced7485c1291206c130bb008f80176528b2191c5ab0e58e5a90515f57fa3",
+    "protocol-gh200-v1.json": "70d514b60c954a112c4dbd88a576edbc632758076da7ccde287945ce383fe397",
+    "training-independent-acceptance-v1.json": "20db90a63ea11531ee9168ef28c38fc8ef21b24d214e528e1648759f75682668",
+    "training-physical-closure-v1.json": "6fc0116ff4ab796c62e05fa1cd3f05deda3259a8e0535774e5a93ee1fca22620"
+  },
+  "native_content_hashes_computed_once": true,
+  "native_reference_bindings": [
+    {
+      "bytes": 12588713,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/00.pt",
+      "sha256": "61023a54390181a2394c6ce668200610a2c1684b75b44e9ff0d1017a7bc4383d"
+    },
+    {
+      "bytes": 12588841,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/01.pt",
+      "sha256": "18e18546af5d66b74087fb59b6ef232715d1decb508de0645c3859104cb78921"
+    },
+    {
+      "bytes": 12588841,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/02.pt",
+      "sha256": "fd280ecbad7ce0de5764696943ffceeb89eabed6e6c18659ff99f4341815ccc1"
+    },
+    {
+      "bytes": 12588777,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/03.pt",
+      "sha256": "25d44747da86d5e044fa1a678b231181d129a1e4e8fc87eeef73de2283256069"
+    },
+    {
+      "bytes": 12588841,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/04.pt",
+      "sha256": "6ed823608341f842665338b9d245f8e2d5e700a7567e467e1b98acdd74205481"
+    },
+    {
+      "bytes": 12588841,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/05.pt",
+      "sha256": "d6a965f9bf39af16c5ae15e544dac59b27fd2caf7466fa26dd8398d81b04702e"
+    },
+    {
+      "bytes": 12588777,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/06.pt",
+      "sha256": "bab7f661ea5526caf7fb3c44e5855a44514e3d4db1d4c95ab048d0a34244d94a"
+    },
+    {
+      "bytes": 12588777,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/07.pt",
+      "sha256": "0f1c7a9e0d96febc0e26c7361b01ee64b61c87a2d608b69f4ec8debdc8deef19"
+    },
+    {
+      "bytes": 12588841,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/08.pt",
+      "sha256": "ede806c98c8cac66aa66f40fe3f1c98b73d16daa9f67bf19c41d41a78cc9deff"
+    },
+    {
+      "bytes": 12588841,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/09.pt",
+      "sha256": "1408ffddc98e674880dca4addc095cbef40b796ad8ffddfbea6903ee1cbd6b97"
+    },
+    {
+      "bytes": 12588841,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/10.pt",
+      "sha256": "4034abc694da5136fc9d26fd1ca3647789c0fa385030b8e0d8ff19f6a42b16a2"
+    },
+    {
+      "bytes": 12588841,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/11.pt",
+      "sha256": "90c966bc86fde0580ff6ca6f4ee1e48ddcf348920b3e8f216bd64d0132fcf99c"
+    },
+    {
+      "bytes": 12588841,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/12.pt",
+      "sha256": "67119a7926c5c802c753847b6fe36791478b75e9accb2f47c1ddfeeed9e420ea"
+    },
+    {
+      "bytes": 12588777,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/13.pt",
+      "sha256": "4d074f280e530fca5dbb798a2a35dc72e564ccecd129acb487e15bc969dddbb2"
+    },
+    {
+      "bytes": 12588905,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/14.pt",
+      "sha256": "623b23af4714894d9febbd7a52c74144a16384f19b1aa7de433575cf55459425"
+    },
+    {
+      "bytes": 12588905,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/15.pt",
+      "sha256": "5ef2d13f4e1fe5cd6d74f3c86dc3407af7f6f804962ac930808a74617da741c5"
+    },
+    {
+      "bytes": 12588905,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/16.pt",
+      "sha256": "476007475a0338a7228740fe960f095ee2a5beae13c88ffa7fe6693142a34df2"
+    },
+    {
+      "bytes": 12588905,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/17.pt",
+      "sha256": "457441cf6b5c244195fb4a90398b51ab9df391078936eaf471129978ab47768a"
+    },
+    {
+      "bytes": 12588841,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/18.pt",
+      "sha256": "8d8e884246b8df21625f75654e8d3fa8841b9e149301a31ce0c86c97574aa2eb"
+    },
+    {
+      "bytes": 12588841,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/19.pt",
+      "sha256": "8a992a512e1cdb124747cb2e858595fc0789a10c7c1ca19b32d9158c7b1d67fa"
+    },
+    {
+      "bytes": 12588841,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/20.pt",
+      "sha256": "c377db9eb4af83a2e45565af2c8111c4c46a091798c675571d135264fc24eea9"
+    },
+    {
+      "bytes": 12588905,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/21.pt",
+      "sha256": "8a857e3a237709950bd0e95c45ada3faf1a6e366292c8a756a39209db6723e64"
+    },
+    {
+      "bytes": 12588841,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/22.pt",
+      "sha256": "15dbfe44317b5f52cdc7c2d38083ef6a22d6c9545d7e03c8881ac62ac31ed142"
+    },
+    {
+      "bytes": 12588905,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/23.pt",
+      "sha256": "2824f727517937680be26a2ced9d903297a10e4be18fa908ff20568a5ca9f082"
+    },
+    {
+      "bytes": 12588969,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/24.pt",
+      "sha256": "e8bc5771de302c6aa22f7d654d076540c7cb12fec39113df8e2fde3f21202e73"
+    },
+    {
+      "bytes": 12588905,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/25.pt",
+      "sha256": "6bcd04bed17e5274ade309bd3d8af8e13d64d4d934829aac25856208d31c0d9f"
+    },
+    {
+      "bytes": 12588969,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/26.pt",
+      "sha256": "e32446b7c5dcaa66876e1c161336d371f0fcdb6e68f2983e5a4abb46bc7a20d2"
+    },
+    {
+      "bytes": 12588905,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/27.pt",
+      "sha256": "c332a0a7901fb52e60ddde209f30cc30661861a8718661df1a6ea90c1b607be6"
+    },
+    {
+      "bytes": 12588905,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/28.pt",
+      "sha256": "9a13989c97cb0eaafcd78ab01d34eee1cfa62010761fb06e1c7befe336257420"
+    },
+    {
+      "bytes": 12588905,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/29.pt",
+      "sha256": "a712f4355c659e3107352389e24b47d53d8b28817b59b564ddcfd43415a1f1a5"
+    },
+    {
+      "bytes": 12588905,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/30.pt",
+      "sha256": "adb0e0faeef9e4465ac45baf9803f6ed79d3b4452d3b43b6a4dd858012ec88eb"
+    },
+    {
+      "bytes": 12588841,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/31.pt",
+      "sha256": "53e3c125b38b2d16265b68f1186dd5c8521825a7b8181e5c4c2a204a4c9040cd"
+    },
+    {
+      "bytes": 12589737,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/32.pt",
+      "sha256": "fb36018f0070e95acb3471642cf053e4fa4a0401c465d89eb173b435e0361118"
+    },
+    {
+      "bytes": 12589673,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/33.pt",
+      "sha256": "b7f30cf2a3c682344c026f11cae6bcf5c9c286f04b22a8455f20747ca5e4f073"
+    },
+    {
+      "bytes": 12589673,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/34.pt",
+      "sha256": "ba2900caad925f8ebbbf14f8778f18755f570144b3131639b640b9c10c207b60"
+    },
+    {
+      "bytes": 12589673,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/35.pt",
+      "sha256": "61cc4bd5723d1859e29b05a614b99734648edfe24e15b87ee5ad834880419d16"
+    },
+    {
+      "bytes": 12589673,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/36.pt",
+      "sha256": "affe2bc18245c171ccce6a92460233ecbd5a7db29bce2420424194c008c7e200"
+    },
+    {
+      "bytes": 12589673,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/37.pt",
+      "sha256": "5577d65a03c4b575e3df5fc4f5b1dc9b4dc0574aab1b17580698c3e62f1aaa14"
+    },
+    {
+      "bytes": 12589673,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/38.pt",
+      "sha256": "95fb897ae915629121d7eaadb6a9395b06dcd91005fb660af64955d2767a771c"
+    },
+    {
+      "bytes": 12589609,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/39.pt",
+      "sha256": "becd1325078f6aa7f6b360f1615b09f1a2ac26b086d55ddaa5d6624cbe306216"
+    },
+    {
+      "bytes": 12589801,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/40.pt",
+      "sha256": "416b8c7cbbd0450b289c458401e1cbb2cccf8443d20c97302b4d4d5a3a1db296"
+    },
+    {
+      "bytes": 12589737,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/41.pt",
+      "sha256": "41ea3b506fcad9c701fe52aa1ed47fd6277a0a5bef56d9e7024022b6a616f70d"
+    },
+    {
+      "bytes": 12589737,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/42.pt",
+      "sha256": "6dadfc2802ef4194d66c1d006888bfd0315ee5b893c9309792f941994634b7cc"
+    },
+    {
+      "bytes": 12589801,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/43.pt",
+      "sha256": "f34d80286660df1035e21ed470aae2393dff497cf9125dc8eb4c9b79bac25003"
+    },
+    {
+      "bytes": 12589737,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/44.pt",
+      "sha256": "3ce19f06f9f18268e84afc38e5547cf057aa95e8dfaf78d07f106935a9537be2"
+    },
+    {
+      "bytes": 12589737,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/45.pt",
+      "sha256": "e8f50a282d8677af4b07db8b8dc6cdadd2050f4e76774a202a20b8d5c9766c27"
+    },
+    {
+      "bytes": 12589801,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/46.pt",
+      "sha256": "6aeab65fa8628803252e11a0b856db11535a5fc49fa4c7bf24ceb048f059cd88"
+    },
+    {
+      "bytes": 12589801,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/47.pt",
+      "sha256": "1ffad6434dd800a52bf41c909041bc26e5784ec5d4785b893c6323a2d37060d9"
+    },
+    {
+      "bytes": 12589865,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/48.pt",
+      "sha256": "52f13ea265fb28f2cc0bc1a9f7d42be6f71da7a091aad0cc3047736734df7c8b"
+    },
+    {
+      "bytes": 12589865,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/49.pt",
+      "sha256": "e3d4c3c1c2b262cb15fb92e07149e6e6741dbf14acb83d9f25afd61d1de7429c"
+    },
+    {
+      "bytes": 12589865,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/50.pt",
+      "sha256": "2f132f339b097d1cf6ae0c773d5e07881dfb2ba7c0fdaa2144e966e890ecb48d"
+    },
+    {
+      "bytes": 12589865,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/51.pt",
+      "sha256": "020b5474612404b99760d6a99381bc2a64a7eeceb0737d2de9e5398a462e5c7e"
+    },
+    {
+      "bytes": 12589801,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/52.pt",
+      "sha256": "95a194d343a9f1e460d03a21b179b9eb6996517f56199678ee866fc89548b92f"
+    },
+    {
+      "bytes": 12589801,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/53.pt",
+      "sha256": "6fa908280e055ba16956495fbcd0f4541e3be070a8bf02a9f066f2a49701a26f"
+    },
+    {
+      "bytes": 12589801,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/54.pt",
+      "sha256": "5ed047192fdc085e029513b718243b76db8d1efe1acac9eafd495ca278e5bc7c"
+    },
+    {
+      "bytes": 12589865,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/55.pt",
+      "sha256": "d577689c2e5c7fd23d34c4e9823e58698a7fc09954879e59346281bdffdc71b4"
+    },
+    {
+      "bytes": 12589929,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/56.pt",
+      "sha256": "3b7c88a1a79331e33af3460f55f4eed1ac5c1e79eda8d9f49c563342cb36c884"
+    },
+    {
+      "bytes": 12589801,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/57.pt",
+      "sha256": "90d82936e7ed9e4a8540e674bae06ab41220d07a31074eb5b9332b15cc809e47"
+    },
+    {
+      "bytes": 12589865,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/58.pt",
+      "sha256": "765a0957444be56e439899f953b48d1da082c16388cb4249471a0e577fa73de2"
+    },
+    {
+      "bytes": 12589993,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/59.pt",
+      "sha256": "be1bcb512341481a6cad90398041065c2e6a483552b9cfab5dbbaff28ac49b5a"
+    },
+    {
+      "bytes": 12589865,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/60.pt",
+      "sha256": "f0be6a40b875b992c9c064a0798037ed8a5637969cc7331aa244e8845fe1b06e"
+    },
+    {
+      "bytes": 12589929,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/61.pt",
+      "sha256": "113023540d17adc42f34b6a6bc29cadd9a9e2c7b8630b5eb790737cc874141ea"
+    },
+    {
+      "bytes": 12589929,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/62.pt",
+      "sha256": "22dbf7600f920c07801f92bd806273ae8e7d016b342cc199b42b5c9d49537808"
+    },
+    {
+      "bytes": 12589929,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/63.pt",
+      "sha256": "b4431460db52f2a856eadf8ce6973b01f3f4d97b85889fe9b94e0c2fd1c7590f"
+    }
+  ],
+  "native_reference_stat_identities": [
+    {
+      "bytes": 12588713,
+      "device": 64769,
+      "inode": 28025559,
+      "mtime_ns": 1791018827495994320,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/00.pt"
+    },
+    {
+      "bytes": 12588841,
+      "device": 64769,
+      "inode": 28025560,
+      "mtime_ns": 1791018827870997941,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/01.pt"
+    },
+    {
+      "bytes": 12588841,
+      "device": 64769,
+      "inode": 28025561,
+      "mtime_ns": 1791018828239001495,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/02.pt"
+    },
+    {
+      "bytes": 12588777,
+      "device": 64769,
+      "inode": 28025562,
+      "mtime_ns": 1791018828605005029,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/03.pt"
+    },
+    {
+      "bytes": 12588841,
+      "device": 64769,
+      "inode": 28025563,
+      "mtime_ns": 1791018828972008572,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/04.pt"
+    },
+    {
+      "bytes": 12588841,
+      "device": 64769,
+      "inode": 28025564,
+      "mtime_ns": 1791018829343012155,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/05.pt"
+    },
+    {
+      "bytes": 12588777,
+      "device": 64769,
+      "inode": 28025565,
+      "mtime_ns": 1791018829709015689,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/06.pt"
+    },
+    {
+      "bytes": 12588777,
+      "device": 64769,
+      "inode": 28025566,
+      "mtime_ns": 1791018830075019222,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/07.pt"
+    },
+    {
+      "bytes": 12588841,
+      "device": 64769,
+      "inode": 28025567,
+      "mtime_ns": 1791018830449022834,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/08.pt"
+    },
+    {
+      "bytes": 12588841,
+      "device": 64769,
+      "inode": 28025568,
+      "mtime_ns": 1791018830816026377,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/09.pt"
+    },
+    {
+      "bytes": 12588841,
+      "device": 64769,
+      "inode": 28025569,
+      "mtime_ns": 1791018831182029911,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/10.pt"
+    },
+    {
+      "bytes": 12588841,
+      "device": 64769,
+      "inode": 28025570,
+      "mtime_ns": 1791018831548033445,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/11.pt"
+    },
+    {
+      "bytes": 12588841,
+      "device": 64769,
+      "inode": 28025571,
+      "mtime_ns": 1791018831916036999,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/12.pt"
+    },
+    {
+      "bytes": 12588777,
+      "device": 64769,
+      "inode": 28025572,
+      "mtime_ns": 1791018832284040552,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/13.pt"
+    },
+    {
+      "bytes": 12588905,
+      "device": 64769,
+      "inode": 28025573,
+      "mtime_ns": 1791018832721044771,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/14.pt"
+    },
+    {
+      "bytes": 12588905,
+      "device": 64769,
+      "inode": 28025574,
+      "mtime_ns": 1791018833123048653,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/15.pt"
+    },
+    {
+      "bytes": 12588905,
+      "device": 64769,
+      "inode": 28025575,
+      "mtime_ns": 1791018833529052573,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/16.pt"
+    },
+    {
+      "bytes": 12588905,
+      "device": 64769,
+      "inode": 28025576,
+      "mtime_ns": 1791018833929056436,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/17.pt"
+    },
+    {
+      "bytes": 12588841,
+      "device": 64769,
+      "inode": 28025577,
+      "mtime_ns": 1791018834328060288,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/18.pt"
+    },
+    {
+      "bytes": 12588841,
+      "device": 64769,
+      "inode": 28025578,
+      "mtime_ns": 1791018834726064131,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/19.pt"
+    },
+    {
+      "bytes": 12588841,
+      "device": 64769,
+      "inode": 28025579,
+      "mtime_ns": 1791018835125067984,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/20.pt"
+    },
+    {
+      "bytes": 12588905,
+      "device": 64769,
+      "inode": 28025580,
+      "mtime_ns": 1791018835524071836,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/21.pt"
+    },
+    {
+      "bytes": 12588841,
+      "device": 64769,
+      "inode": 28025581,
+      "mtime_ns": 1791018835924075699,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/22.pt"
+    },
+    {
+      "bytes": 12588905,
+      "device": 64769,
+      "inode": 28025582,
+      "mtime_ns": 1791018836323079551,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/23.pt"
+    },
+    {
+      "bytes": 12588969,
+      "device": 64769,
+      "inode": 28025583,
+      "mtime_ns": 1791018836723083414,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/24.pt"
+    },
+    {
+      "bytes": 12588905,
+      "device": 64769,
+      "inode": 28025584,
+      "mtime_ns": 1791018837126087305,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/25.pt"
+    },
+    {
+      "bytes": 12588969,
+      "device": 64769,
+      "inode": 28025585,
+      "mtime_ns": 1791018837527091177,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/26.pt"
+    },
+    {
+      "bytes": 12588905,
+      "device": 64769,
+      "inode": 28025586,
+      "mtime_ns": 1791018837928095049,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/27.pt"
+    },
+    {
+      "bytes": 12588905,
+      "device": 64769,
+      "inode": 28025587,
+      "mtime_ns": 1791018838338099008,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/28.pt"
+    },
+    {
+      "bytes": 12588905,
+      "device": 64769,
+      "inode": 28025588,
+      "mtime_ns": 1791018838744102928,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/29.pt"
+    },
+    {
+      "bytes": 12588905,
+      "device": 64769,
+      "inode": 28025589,
+      "mtime_ns": 1791018839152106867,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/30.pt"
+    },
+    {
+      "bytes": 12588841,
+      "device": 64769,
+      "inode": 28025590,
+      "mtime_ns": 1791018839551110720,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/31.pt"
+    },
+    {
+      "bytes": 12589737,
+      "device": 64769,
+      "inode": 28025591,
+      "mtime_ns": 1791018840072115751,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/32.pt"
+    },
+    {
+      "bytes": 12589673,
+      "device": 64769,
+      "inode": 28025592,
+      "mtime_ns": 1791018840595120800,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/33.pt"
+    },
+    {
+      "bytes": 12589673,
+      "device": 64769,
+      "inode": 28025593,
+      "mtime_ns": 1791018841117125841,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/34.pt"
+    },
+    {
+      "bytes": 12589673,
+      "device": 64769,
+      "inode": 28025594,
+      "mtime_ns": 1791018841636130852,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/35.pt"
+    },
+    {
+      "bytes": 12589673,
+      "device": 64769,
+      "inode": 28025595,
+      "mtime_ns": 1791018842161135921,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/36.pt"
+    },
+    {
+      "bytes": 12589673,
+      "device": 64769,
+      "inode": 28025596,
+      "mtime_ns": 1791018842682140952,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/37.pt"
+    },
+    {
+      "bytes": 12589673,
+      "device": 64769,
+      "inode": 28025597,
+      "mtime_ns": 1791018843204145992,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/38.pt"
+    },
+    {
+      "bytes": 12589609,
+      "device": 64769,
+      "inode": 28025598,
+      "mtime_ns": 1791018843658150376,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/39.pt"
+    },
+    {
+      "bytes": 12589801,
+      "device": 64769,
+      "inode": 28025599,
+      "mtime_ns": 1791018844190155513,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/40.pt"
+    },
+    {
+      "bytes": 12589737,
+      "device": 64769,
+      "inode": 28025600,
+      "mtime_ns": 1791018844713160563,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/41.pt"
+    },
+    {
+      "bytes": 12589737,
+      "device": 64769,
+      "inode": 28025601,
+      "mtime_ns": 1791018845237165622,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/42.pt"
+    },
+    {
+      "bytes": 12589801,
+      "device": 64769,
+      "inode": 28025602,
+      "mtime_ns": 1791018845762170691,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/43.pt"
+    },
+    {
+      "bytes": 12589737,
+      "device": 64769,
+      "inode": 28025603,
+      "mtime_ns": 1791018846284175732,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/44.pt"
+    },
+    {
+      "bytes": 12589737,
+      "device": 64769,
+      "inode": 28025604,
+      "mtime_ns": 1791018846810180811,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/45.pt"
+    },
+    {
+      "bytes": 12589801,
+      "device": 64769,
+      "inode": 28025605,
+      "mtime_ns": 1791018847334185870,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/46.pt"
+    },
+    {
+      "bytes": 12589801,
+      "device": 64769,
+      "inode": 28025606,
+      "mtime_ns": 1791018847857190920,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/47.pt"
+    },
+    {
+      "bytes": 12589865,
+      "device": 64769,
+      "inode": 28025607,
+      "mtime_ns": 1791018848391196076,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/48.pt"
+    },
+    {
+      "bytes": 12589865,
+      "device": 64769,
+      "inode": 28025608,
+      "mtime_ns": 1791018848928201261,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/49.pt"
+    },
+    {
+      "bytes": 12589865,
+      "device": 64769,
+      "inode": 28025609,
+      "mtime_ns": 1791018849462206418,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/50.pt"
+    },
+    {
+      "bytes": 12589865,
+      "device": 64769,
+      "inode": 28025610,
+      "mtime_ns": 1791018849999211603,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/51.pt"
+    },
+    {
+      "bytes": 12589801,
+      "device": 64769,
+      "inode": 28025611,
+      "mtime_ns": 1791018850536216788,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/52.pt"
+    },
+    {
+      "bytes": 12589801,
+      "device": 64769,
+      "inode": 28025612,
+      "mtime_ns": 1791018851073221973,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/53.pt"
+    },
+    {
+      "bytes": 12589801,
+      "device": 64769,
+      "inode": 28025613,
+      "mtime_ns": 1791018851609227148,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/54.pt"
+    },
+    {
+      "bytes": 12589865,
+      "device": 64769,
+      "inode": 28025614,
+      "mtime_ns": 1791018852143232304,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/55.pt"
+    },
+    {
+      "bytes": 12589929,
+      "device": 64769,
+      "inode": 28025615,
+      "mtime_ns": 1791018852680237490,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/56.pt"
+    },
+    {
+      "bytes": 12589801,
+      "device": 64769,
+      "inode": 28025616,
+      "mtime_ns": 1791018853217242675,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/57.pt"
+    },
+    {
+      "bytes": 12589865,
+      "device": 64769,
+      "inode": 28025617,
+      "mtime_ns": 1791018853752247841,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/58.pt"
+    },
+    {
+      "bytes": 12589993,
+      "device": 64769,
+      "inode": 28025618,
+      "mtime_ns": 1791018854312253248,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/59.pt"
+    },
+    {
+      "bytes": 12589865,
+      "device": 64769,
+      "inode": 28025619,
+      "mtime_ns": 1791018854849258433,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/60.pt"
+    },
+    {
+      "bytes": 12589929,
+      "device": 64769,
+      "inode": 28025620,
+      "mtime_ns": 1791018855402263772,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/61.pt"
+    },
+    {
+      "bytes": 12589929,
+      "device": 64769,
+      "inode": 28025621,
+      "mtime_ns": 1791018855955269112,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/62.pt"
+    },
+    {
+      "bytes": 12589929,
+      "device": 64769,
+      "inode": 28025622,
+      "mtime_ns": 1791018856493274307,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/native/63.pt"
+    }
+  ],
+  "new_native_reference_bytes_rehashed": 805716992,
+  "new_native_reference_files_rehashed": 64,
+  "original_collector_error": {
+    "bytes": 542,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/evaluation-collector-error-v1.json",
+    "sha256": "97c299c2350dd9bfc8853446c21083d8cb359f6e494b206f7dc741d0fdd0ecad"
+  },
+  "original_collector_failed_prehash": true,
+  "original_failure_closure": {
+    "bytes": 4347,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/code-v1/original-failure-physical-closure-v1.json",
+    "sha256": "8b8fced7485c1291206c130bb008f80176528b2191c5ab0e58e5a90515f57fa3"
+  },
+  "original_lock_released": true,
+  "prehash_metadata_validated": true,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "repair_collector": {
+    "bytes": 68127,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/collect_evaluation_repair_v2.py",
+    "sha256": "46558ef4e482f431964e788707341a3a333c1524ad061fd89fded4ef32a7e44d"
+  },
+  "repair_prehash": {
+    "bytes": 36898,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/evaluation-repair-v2-prehash-v1.json",
+    "sha256": "41abc77cf3078212f92f32c0a023c872251942386e49d1b27758b08770c075be"
+  },
+  "result": {
+    "bytes": 12271,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/result.json",
+    "sha256": "d4b103d50fe8c68f8f5f8fd5cdbb877e39cbf1143e3770c20ce0f512400d717d"
+  },
+  "route_qualified": false,
+  "schema": "qwen-granite-coverage-extension-evaluation-physical-closure/v1",
+  "source_files_statted": 64,
+  "source_stat_identities": [
+    {
+      "bytes": 72262505,
+      "device": 64769,
+      "inode": 28025367,
+      "mtime_ns": 1791017047331826309,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/capture-v1/attempt-v1/run-v1/source/new/0512.pt"
+    },
+    {
+      "bytes": 74622057,
+      "device": 64769,
+      "inode": 28025368,
+      "mtime_ns": 1791017048335835994,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/capture-v1/attempt-v1/run-v1/source/new/0513.pt"
+    },
+    {
+      "bytes": 84060201,
+      "device": 64769,
+      "inode": 28025369,
+      "mtime_ns": 1791017048754840036,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/capture-v1/attempt-v1/run-v1/source/new/0514.pt"
+    },
+    {
+      "bytes": 67543529,
+      "device": 64769,
+      "inode": 28025370,
+      "mtime_ns": 1791017049143843789,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/capture-v1/attempt-v1/run-v1/source/new/0515.pt"
+    },
+    {
+      "bytes": 76981609,
+      "device": 64769,
+      "inode": 28025371,
+      "mtime_ns": 1791017049508847310,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/capture-v1/attempt-v1/run-v1/source/new/0516.pt"
+    },
+    {
+      "bytes": 78751209,
+      "device": 64769,
+      "inode": 28025372,
+      "mtime_ns": 1791017049876850860,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/capture-v1/attempt-v1/run-v1/source/new/0517.pt"
+    },
+    {
+      "bytes": 73442281,
+      "device": 64769,
+      "inode": 28025373,
+      "mtime_ns": 1791017050242854391,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/capture-v1/attempt-v1/run-v1/source/new/0518.pt"
+    },
+    {
+      "bytes": 65773929,
+      "device": 64769,
+      "inode": 28025374,
+      "mtime_ns": 1791017050601857854,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/capture-v1/attempt-v1/run-v1/source/new/0519.pt"
+    },
+    {
+      "bytes": 74916969,
+      "device": 64769,
+      "inode": 28025375,
+      "mtime_ns": 1791017050958861298,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/capture-v1/attempt-v1/run-v1/source/new/0520.pt"
+    },
+    {
+      "bytes": 78751209,
+      "device": 64769,
+      "inode": 28025376,
+      "mtime_ns": 1791017051316864751,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/capture-v1/attempt-v1/run-v1/source/new/0521.pt"
+    },
+    {
+      "bytes": 75211945,
+      "device": 64769,
+      "inode": 28025377,
+      "mtime_ns": 1791017051677868234,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/capture-v1/attempt-v1/run-v1/source/new/0522.pt"
+    },
+    {
+      "bytes": 76391721,
+      "device": 64769,
+      "inode": 28025378,
+      "mtime_ns": 1791017052035871687,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/capture-v1/attempt-v1/run-v1/source/new/0523.pt"
+    },
+    {
+      "bytes": 73737257,
+      "device": 64769,
+      "inode": 28025379,
+      "mtime_ns": 1791017052394875151,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/capture-v1/attempt-v1/run-v1/source/new/0524.pt"
+    },
+    {
+      "bytes": 75506921,
+      "device": 64769,
+      "inode": 28025380,
+      "mtime_ns": 1791017053328884161,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/capture-v1/attempt-v1/run-v1/source/new/0525.pt"
+    },
+    {
+      "bytes": 73737321,
+      "device": 64769,
+      "inode": 28025381,
+      "mtime_ns": 1791017053772888444,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/capture-v1/attempt-v1/run-v1/source/new/0526.pt"
+    },
+    {
+      "bytes": 78456297,
+      "device": 64769,
+      "inode": 28025382,
+      "mtime_ns": 1791017054162892206,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/capture-v1/attempt-v1/run-v1/source/new/0527.pt"
+    },
+    {
+      "bytes": 82290473,
+      "device": 64769,
+      "inode": 28025383,
+      "mtime_ns": 1791017054540895853,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/capture-v1/attempt-v1/run-v1/source/new/0528.pt"
+    },
+    {
+      "bytes": 80520809,
+      "device": 64769,
+      "inode": 28025384,
+      "mtime_ns": 1791017054920899519,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/capture-v1/attempt-v1/run-v1/source/new/0529.pt"
+    },
+    {
+      "bytes": 82585321,
+      "device": 64769,
+      "inode": 28025385,
+      "mtime_ns": 1791017055298903165,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/capture-v1/attempt-v1/run-v1/source/new/0530.pt"
+    },
+    {
+      "bytes": 83470185,
+      "device": 64769,
+      "inode": 28025386,
+      "mtime_ns": 1791017055667906725,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/capture-v1/attempt-v1/run-v1/source/new/0531.pt"
+    },
+    {
+      "bytes": 80815721,
+      "device": 64769,
+      "inode": 28025387,
+      "mtime_ns": 1791017056032910246,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/capture-v1/attempt-v1/run-v1/source/new/0532.pt"
+    },
+    {
+      "bytes": 84650025,
+      "device": 64769,
+      "inode": 28025388,
+      "mtime_ns": 1791017056398913777,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/capture-v1/attempt-v1/run-v1/source/new/0533.pt"
+    },
+    {
+      "bytes": 81700585,
+      "device": 64769,
+      "inode": 28025389,
+      "mtime_ns": 1791017056764917307,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/capture-v1/attempt-v1/run-v1/source/new/0534.pt"
+    },
+    {
+      "bytes": 78161385,
+      "device": 64769,
+      "inode": 28025390,
+      "mtime_ns": 1791017057126920799,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/capture-v1/attempt-v1/run-v1/source/new/0535.pt"
+    },
+    {
+      "bytes": 81110761,
+      "device": 64769,
+      "inode": 28025391,
+      "mtime_ns": 1791017057485924263,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/capture-v1/attempt-v1/run-v1/source/new/0536.pt"
+    },
+    {
+      "bytes": 90548713,
+      "device": 64769,
+      "inode": 28025392,
+      "mtime_ns": 1791017058412933205,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/capture-v1/attempt-v1/run-v1/source/new/0537.pt"
+    },
+    {
+      "bytes": 82585449,
+      "device": 64769,
+      "inode": 28025393,
+      "mtime_ns": 1791017058834937276,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/capture-v1/attempt-v1/run-v1/source/new/0538.pt"
+    },
+    {
+      "bytes": 83765161,
+      "device": 64769,
+      "inode": 28025394,
+      "mtime_ns": 1791017059228941077,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/capture-v1/attempt-v1/run-v1/source/new/0539.pt"
+    },
+    {
+      "bytes": 86714537,
+      "device": 64769,
+      "inode": 28025395,
+      "mtime_ns": 1791017059609944752,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/capture-v1/attempt-v1/run-v1/source/new/0540.pt"
+    },
+    {
+      "bytes": 89074089,
+      "device": 64769,
+      "inode": 28025396,
+      "mtime_ns": 1791017059987948399,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/capture-v1/attempt-v1/run-v1/source/new/0541.pt"
+    },
+    {
+      "bytes": 81110697,
+      "device": 64769,
+      "inode": 28025397,
+      "mtime_ns": 1791017060365952045,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/capture-v1/attempt-v1/run-v1/source/new/0542.pt"
+    },
+    {
+      "bytes": 75801769,
+      "device": 64769,
+      "inode": 28025398,
+      "mtime_ns": 1791017060729955557,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/capture-v1/attempt-v1/run-v1/source/new/0543.pt"
+    },
+    {
+      "bytes": 146587625,
+      "device": 64769,
+      "inode": 28025399,
+      "mtime_ns": 1791017061153959647,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/capture-v1/attempt-v1/run-v1/source/new/0544.pt"
+    },
+    {
+      "bytes": 145407849,
+      "device": 64769,
+      "inode": 28025400,
+      "mtime_ns": 1791017061617964123,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/capture-v1/attempt-v1/run-v1/source/new/0545.pt"
+    },
+    {
+      "bytes": 147767401,
+      "device": 64769,
+      "inode": 28025401,
+      "mtime_ns": 1791017062083968619,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/capture-v1/attempt-v1/run-v1/source/new/0546.pt"
+    },
+    {
+      "bytes": 153961193,
+      "device": 64769,
+      "inode": 28025402,
+      "mtime_ns": 1791017062565973268,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/capture-v1/attempt-v1/run-v1/source/new/0547.pt"
+    },
+    {
+      "bytes": 150716777,
+      "device": 64769,
+      "inode": 28025403,
+      "mtime_ns": 1791017063612983369,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/capture-v1/attempt-v1/run-v1/source/new/0548.pt"
+    },
+    {
+      "bytes": 151896553,
+      "device": 64769,
+      "inode": 28025404,
+      "mtime_ns": 1791017064149988549,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/capture-v1/attempt-v1/run-v1/source/new/0549.pt"
+    },
+    {
+      "bytes": 151306729,
+      "device": 64769,
+      "inode": 28025405,
+      "mtime_ns": 1791017064660993479,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/capture-v1/attempt-v1/run-v1/source/new/0550.pt"
+    },
+    {
+      "bytes": 149242153,
+      "device": 64769,
+      "inode": 28025406,
+      "mtime_ns": 1791017065147998176,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/capture-v1/attempt-v1/run-v1/source/new/0551.pt"
+    },
+    {
+      "bytes": 161334697,
+      "device": 64769,
+      "inode": 28025407,
+      "mtime_ns": 1791017065645002971,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/capture-v1/attempt-v1/run-v1/source/new/0552.pt"
+    },
+    {
+      "bytes": 151306665,
+      "device": 64769,
+      "inode": 28025408,
+      "mtime_ns": 1791017066140007746,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/capture-v1/attempt-v1/run-v1/source/new/0553.pt"
+    },
+    {
+      "bytes": 160154857,
+      "device": 64769,
+      "inode": 28025409,
+      "mtime_ns": 1791017066629012463,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/capture-v1/attempt-v1/run-v1/source/new/0554.pt"
+    },
+    {
+      "bytes": 167823273,
+      "device": 64769,
+      "inode": 28025410,
+      "mtime_ns": 1791017067132017316,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/capture-v1/attempt-v1/run-v1/source/new/0555.pt"
+    },
+    {
+      "bytes": 153961193,
+      "device": 64769,
+      "inode": 28025411,
+      "mtime_ns": 1791017067628022101,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/capture-v1/attempt-v1/run-v1/source/new/0556.pt"
+    },
+    {
+      "bytes": 159565033,
+      "device": 64769,
+      "inode": 28025412,
+      "mtime_ns": 1791017068670032152,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/capture-v1/attempt-v1/run-v1/source/new/0557.pt"
+    },
+    {
+      "bytes": 154551081,
+      "device": 64769,
+      "inode": 28025413,
+      "mtime_ns": 1791017069221037468,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/capture-v1/attempt-v1/run-v1/source/new/0558.pt"
+    },
+    {
+      "bytes": 151601705,
+      "device": 64769,
+      "inode": 28025414,
+      "mtime_ns": 1791017069733042407,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/capture-v1/attempt-v1/run-v1/source/new/0559.pt"
+    },
+    {
+      "bytes": 162514345,
+      "device": 64769,
+      "inode": 28025415,
+      "mtime_ns": 1791017070238047279,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/capture-v1/attempt-v1/run-v1/source/new/0560.pt"
+    },
+    {
+      "bytes": 151896617,
+      "device": 64769,
+      "inode": 28025416,
+      "mtime_ns": 1791017070736052083,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/capture-v1/attempt-v1/run-v1/source/new/0561.pt"
+    },
+    {
+      "bytes": 162809385,
+      "device": 64769,
+      "inode": 28025417,
+      "mtime_ns": 1791017071228056829,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/capture-v1/attempt-v1/run-v1/source/new/0562.pt"
+    },
+    {
+      "bytes": 171362665,
+      "device": 64769,
+      "inode": 28025418,
+      "mtime_ns": 1791017071734061710,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/capture-v1/attempt-v1/run-v1/source/new/0563.pt"
+    },
+    {
+      "bytes": 168708073,
+      "device": 64769,
+      "inode": 28025419,
+      "mtime_ns": 1791017072238066572,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/capture-v1/attempt-v1/run-v1/source/new/0564.pt"
+    },
+    {
+      "bytes": 169002921,
+      "device": 64769,
+      "inode": 28025420,
+      "mtime_ns": 1791017072741071425,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/capture-v1/attempt-v1/run-v1/source/new/0565.pt"
+    },
+    {
+      "bytes": 170477737,
+      "device": 64769,
+      "inode": 28025421,
+      "mtime_ns": 1791017073857082190,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/capture-v1/attempt-v1/run-v1/source/new/0566.pt"
+    },
+    {
+      "bytes": 156910569,
+      "device": 64769,
+      "inode": 28025422,
+      "mtime_ns": 1791017074406087487,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/capture-v1/attempt-v1/run-v1/source/new/0567.pt"
+    },
+    {
+      "bytes": 168118313,
+      "device": 64769,
+      "inode": 28025423,
+      "mtime_ns": 1791017074925092493,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/capture-v1/attempt-v1/run-v1/source/new/0568.pt"
+    },
+    {
+      "bytes": 170477673,
+      "device": 64769,
+      "inode": 28025424,
+      "mtime_ns": 1791017075452097577,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/capture-v1/attempt-v1/run-v1/source/new/0569.pt"
+    },
+    {
+      "bytes": 174311913,
+      "device": 64769,
+      "inode": 28025425,
+      "mtime_ns": 1791017075970102574,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/capture-v1/attempt-v1/run-v1/source/new/0570.pt"
+    },
+    {
+      "bytes": 160154985,
+      "device": 64769,
+      "inode": 28025426,
+      "mtime_ns": 1791017076474107436,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/capture-v1/attempt-v1/run-v1/source/new/0571.pt"
+    },
+    {
+      "bytes": 164578921,
+      "device": 64769,
+      "inode": 28025427,
+      "mtime_ns": 1791017076971112231,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/capture-v1/attempt-v1/run-v1/source/new/0572.pt"
+    },
+    {
+      "bytes": 168413097,
+      "device": 64769,
+      "inode": 28025428,
+      "mtime_ns": 1791017077473117073,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/capture-v1/attempt-v1/run-v1/source/new/0573.pt"
+    },
+    {
+      "bytes": 155730665,
+      "device": 64769,
+      "inode": 28025429,
+      "mtime_ns": 1791017077968121849,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/capture-v1/attempt-v1/run-v1/source/new/0574.pt"
+    },
+    {
+      "bytes": 169297961,
+      "device": 64769,
+      "inode": 28025430,
+      "mtime_ns": 1791017078742129315,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/capture-v1/attempt-v1/run-v1/source/new/0575.pt"
+    }
+  ],
+  "strict_zero_cleanup": true,
+  "task_pids_absent": [
+    497741,
+    497742
+  ],
+  "unix": 1791019685.6093678,
+  "verdict": "PASS_COVERAGE_EXTENSION_EVALUATION_PHYSICAL_CLOSURE",
+  "winner_selected": false,
+  "work": {
+    "bytes": 661,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/evaluation-resource-retry-v1/attempt-v1/run-v1/WORK-COMPLETE.json",
+    "sha256": "77e891a3ddf8ab13115723adcdc89f28cd4aff20bfa313fec5863e606a99edfb"
+  }
+}

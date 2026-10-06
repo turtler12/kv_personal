@@ -1,0 +1,12 @@
+{
+  "config_sha256": "16217c7c50a61d63c9888fa9abefb7424d491cc0c3a4bd7ac4eb28182a96440e",
+  "pid": 527349,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "olmo-granite-two-source-gate-feasibility-run/v1",
+  "started_unix": 1791090428.5960758,
+  "winner_selected": false,
+  "worker_id": "h100"
+}

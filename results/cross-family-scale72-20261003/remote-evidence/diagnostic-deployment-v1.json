@@ -1,0 +1,8 @@
+{
+  "deployed": "/home/ubuntu/cross-family-scale72-20261003/diagnostics-v1",
+  "manifest_sha256": "954c935ec8f0825ddf9c21dede837bf2a3921cd38e50f918d52cb4ab3fdc0d6a",
+  "files": {
+    "diagnose_v5_precision_v1.py": "a2ae48dbabccf199423906b9463439b472537b3b9c77e6226a7e7e3b0a8c0f7f",
+    "supervise_precision_diagnostic_v1.py": "e0a5da9e60202370d6faa5236509423cc48df92e05d5bf24d4b681f4de1c8af9"
+  }
+}

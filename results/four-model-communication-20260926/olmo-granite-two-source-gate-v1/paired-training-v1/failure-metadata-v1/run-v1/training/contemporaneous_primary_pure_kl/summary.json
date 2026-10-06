@@ -1,0 +1,27 @@
+{
+  "alpha_final_sha256": null,
+  "alpha_parameter_norm_maximum": null,
+  "alpha_parameter_norm_minimum": null,
+  "alpha_parameter_observations": 0,
+  "arm": "contemporaneous_primary_pure_kl",
+  "cases": 2048,
+  "epochs": 1,
+  "fresh_optimizer": true,
+  "normal_gradients_validated_by_train_core": true,
+  "objective": "pure_kl",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schedule_sha256": "ce32552aab226eefc733deb8a7cb81f38b7d2f559c9760b54fbe4d7930292b65",
+  "schema": "olmo-granite-two-source-gate-paired-training-arm-summary/v1",
+  "seed_reset": 2026100222,
+  "training_seconds": 3103.778649427928,
+  "updates": 2048,
+  "updates_file": {
+    "bytes": 12334347,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/paired-training-v1/attempt-v1/run-v1/training/contemporaneous_primary_pure_kl/updates.jsonl",
+    "sha256": "9e41063af294d92bc2865c63413b20e0382e3d1bd8b2d9f42cc7102eb7e6c831"
+  },
+  "winner_selected": false
+}

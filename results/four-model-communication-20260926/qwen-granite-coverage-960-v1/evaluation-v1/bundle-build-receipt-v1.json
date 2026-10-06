@@ -1,0 +1,17 @@
+{
+  "archive": {
+    "bytes": 89409,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-960-v1/evaluation-v1/code-config-data-v1.tar.gz",
+    "sha256": "ca9eb67913d6aad2166aa184e251a2d48b35b46fa31ab7da467b71a4a6c3a560"
+  },
+  "config": {
+    "bytes": 13972,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-960-v1/evaluation-v1/code-v1/protocol-gh200-v1.json",
+    "sha256": "b57941c96eb71185cb12e1285b6154045de695f693c120e3f4573637ab6308b2"
+  },
+  "manifest": {
+    "bytes": 4978,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-960-v1/evaluation-v1/upload-manifest-v1.json",
+    "sha256": "0073f03255b6c365142ad2d350fb9b1f22ca00fd89d02af0ebb754e59a94c1ae"
+  }
+}

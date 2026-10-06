@@ -1,0 +1,17 @@
+{
+  "approved": true,
+  "archive_sha256": "882c78ee9b8dd34aa97b14a66effb3d698f3023db8f80293af0d5974cdf4632b",
+  "code_review_sha256": "cbbb771ba6d6518355e17e9d6b6397b47e05a1be902c8a2bb36f4c5f06f1049d",
+  "collector_sha256": "9a6e388e06eed67dcd267bf330f68d6b56d15e42cdcc650874b38c41e9344055",
+  "config_sha256": "d076b5458ab3405bc9a359aa62257442dcce85c325df8bf6887a64328a081c28",
+  "driver_sha256": "85023dc36ba1e920363f33b99f4335625aea1cc48602af17056076fc2500f61c",
+  "launcher_sha256": "5bf948ce7994d724e55b18472149c1d4badc90c5026067b7e10885cd0b68e007",
+  "manifest_sha256": "e1acc01f731701bd5b828d535fa6b329510d9ca6773344f3d181b30a4b0c1618",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-cache-supervision-feasibility-independent-readiness/v1",
+  "verdict": "APPROVE_FIXED_CACHE_SUPERVISION_FEASIBILITY_RUN",
+  "winner_selected": false
+}

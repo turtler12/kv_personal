@@ -1,0 +1,12 @@
+{
+  "approved": true,
+  "plan_sha256": "b065ae602675ab008355a5c81d6671b2642dfa81fb0ee5c47b1a583a13472281",
+  "promotion_allowed": false,
+  "prospective_inputs_sha256": "ef66268bfe349ad24782b7cd0f60a1d39f402008e830afe490316f3f9b6e286d",
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "olmo-granite-extension-train-replay-plan-approval/v1",
+  "verdict": "APPROVE_FIXED_EXTENSION_TRAIN_REPLAY",
+  "winner_selected": false
+}

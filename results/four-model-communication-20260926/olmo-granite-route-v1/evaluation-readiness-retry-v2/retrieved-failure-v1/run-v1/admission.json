@@ -1,0 +1,21 @@
+{
+  "free_disk_bytes": 3537950019584,
+  "gpu": {
+    "free_bytes": 65639809024,
+    "total_bytes": 85520809984,
+    "uuid": "GPU-884d201e-f9b6-7c1f-7dce-0fed92e25b2e"
+  },
+  "host_memory": {
+    "available_bytes": 463358259200,
+    "process_rss_bytes": 787529728
+  },
+  "own_bytes": 0,
+  "processes": [
+    {
+      "pid": 68068,
+      "used_bytes": 19369295872
+    }
+  ],
+  "schema": "olmo-granite-route-evaluation-admission/v1",
+  "unix": 1790999144.4283783
+}

@@ -1,0 +1,13 @@
+{
+  "pid": 1829083,
+  "supervisor_pid": 1829078,
+  "gpus": "0,1",
+  "command": [
+    "/home/ubuntu/kv_cache/research/kv-transfer/.venv/bin/python",
+    "-m",
+    "pytest",
+    "demos/onetriangle-transfer/tests/test_reasoning_loss.py::test_supervised_indices_follow_each_hidden_device",
+    "-q"
+  ],
+  "started": 1791192363.3429677
+}

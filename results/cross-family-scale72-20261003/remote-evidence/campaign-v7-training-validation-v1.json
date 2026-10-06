@@ -1,0 +1,111 @@
+{
+  "artifact_sha256": {
+    "capture_audit": "ce589241e2abbf77d26ffae796ae00a6b9aa4831aaebe3268e50e861c1faafa7",
+    "capture_manifest": "3b2d420c0cac14470112728557321c47f98dee392915f3b3df4ef7ca01bbe3f8",
+    "config": "cbadd87905ab34d49e576884b681926e223b4a924c096e688f48cc54c6db3ce5",
+    "coverage": "6d65e83c53924f396ce5287ea31f632e58e52b72d2b5586bf531d5f7fd8efd00",
+    "events": "7c7a1368e3172cda292274b978b1bcc08fd230110d2db52ab459138f7ddfa000",
+    "iteration": "4c3e812efb499cab304cd93b27081d1388562513120108239c7722d8908be77a",
+    "models": "e3a42d4be8f1cd4f53eb6558de462c092418355b1c905218407dcb5cb1ac604b",
+    "paired_capture_contexts": "992842169fdd84b8c83b211b752561a5a12f3f04a40af3763efa91eae44b9585",
+    "prelaunch_audit": "c06e963406f65079feef81542608196d44218c5ecc0e1db3532761a43a04c1b9",
+    "prepare_done": "91e47b7b33c70d20e73f7214356aff3b981c7bf2f46bb6873614f2c906d1ef89",
+    "ridge_audit": "0813740b4473d8c398cb0c40a18854b414e78b63f730f3693324b42f4fbb9032",
+    "ridge_fit": "3ca0c592325d747142ff1391455756299cb0201c6e4ffd69de15a1850601a5a2",
+    "smoke_audit": "34a1e5a38fb381c0cacf4b7ce88de86f32487f6a7280c5898a5e816f2189aa72",
+    "smoke_done": "2bfd29d7ea346fc80b53f6ae2aa98d154045369cb69ebcaac6f2e8e50dfba598",
+    "supervisor_snapshot": "e2443ce05854adf8061d30a3cfda6abc90ba6656e4b0efdd036afaa2d391513b",
+    "train_done": "3e362502edc38549f5d60ad931cc9abaa4d57ceae17c38f5e9321ac69237a446",
+    "train_exit": "abec3746f2ed09d97e66765147a73b843f71f2929a3de0e7b705f58bde08c646"
+  },
+  "bindings": {
+    "prelaunch_capture_ridge_smoke_audits_match_current_artifacts": true,
+    "supervisor_completed_receipts_match_exit_receipts": true,
+    "supervisor_to_iteration_and_source_manifest": true,
+    "train_done_to_ridge_fit": true,
+    "train_done_to_smoke_done": true
+  },
+  "campaign": "campaign-v7",
+  "captures": {
+    "contexts": 1024,
+    "events": 1024,
+    "strict_metadata_contract_passed": true
+  },
+  "checkpoints": {
+    "expected_schedule": [
+      0,
+      128,
+      256,
+      384,
+      512
+    ],
+    "manifest": {
+      "step-00000.pt": "2543dae24db658c7ad9835ebe7ac9d6720ba707142d54f165719a1eecd85bd41",
+      "step-00128.pt": "6996ccf290ddca44a23d3f6839449d9b3278f7f32de18fef9b9ebaa97d34ca4f",
+      "step-00256.pt": "b39133e7947eed60d4d79382a49ee33b93ceecb89edae6be55e28bf1b6530151",
+      "step-00384.pt": "4d19a9c67ff1c055a02c0f2e6a67dfce9c0606f5f26ee430eb9ed588a783e3b2",
+      "step-00512.pt": "73a3c86f4d7748f050878caa6fd79342168bb48447845ec17ebdc2429da69dee"
+    },
+    "manifest_shape_and_digest_format_valid": true,
+    "payload_digests_independently_rehashed": false
+  },
+  "coverage": {
+    "counterfactual_questions_per_update": 8,
+    "original_questions_per_update": 8,
+    "questions_per_update": 16,
+    "rows": 512,
+    "supervised_tokens_per_update": 32,
+    "unique_case_ids": 512
+  },
+  "limitations": [
+    "Checkpoint tensor payloads were not retrieved or independently rehashed; the five digests are validated as the training manifest only.",
+    "Development was running in the immutable supervisor snapshot; checkpoint selection, paired quality, controls, latency, and acceptance are outside this audit.",
+    "Final evaluation is outside this audit; no quality, speed, selection, or final claim is made."
+  ],
+  "quality_speed_selection_status": {
+    "claims_permitted": false,
+    "development_audited": false,
+    "final_audited": false,
+    "latency_audited": false,
+    "selection_audited": false
+  },
+  "schema_version": "independent-scale72-completed-training-validation/v1",
+  "scope": "Completed paired training protocol, frozen source/model/placement provenance, numerical training records, checkpoint manifest, and stage receipts only.",
+  "strict_validate_results_component_checks": {
+    "five_checkpoint_manifest": true,
+    "fp64_ridge_done_binding": true,
+    "iteration_lineage": true,
+    "paired_capture_and_training_context": true
+  },
+  "training": {
+    "all_metrics_finite": true,
+    "execution": "new",
+    "exit_code": 0,
+    "metric_summary": {
+      "ce": {
+        "max": 6.35126551736704,
+        "mean": 0.11618238414241937,
+        "min": 1.9036203440236932e-06
+      },
+      "gradient_norm": {
+        "max": 245.71160888671875,
+        "mean": 17.555098114572218,
+        "min": 0.00040124592487700284
+      },
+      "loss": {
+        "max": 6.354674322834228,
+        "mean": 0.12080493345013403,
+        "min": 0.0032758637210406507
+      },
+      "mse": {
+        "max": 0.12451490759849548,
+        "mean": 0.09245098615429015,
+        "min": 0.060327693819999695
+      }
+    },
+    "ordered_steps": true,
+    "steps": 512,
+    "worker_pid": 2319402
+  },
+  "validation_passed": true
+}

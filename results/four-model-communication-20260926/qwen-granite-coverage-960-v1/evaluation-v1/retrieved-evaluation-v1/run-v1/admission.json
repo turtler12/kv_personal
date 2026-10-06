@@ -1,0 +1,16 @@
+{
+  "free_disk_bytes": 2494364725248,
+  "gpu": {
+    "free_bytes": 80333504512,
+    "total_bytes": 102625181696,
+    "uuid": "GPU-6921986c-762e-7cca-b03f-abc354e13109"
+  },
+  "host_memory": {
+    "available_bytes": 515648323584,
+    "process_rss_bytes": 483983360
+  },
+  "own_bytes": 0,
+  "processes": [],
+  "schema": "qwen-granite-coverage-960-evaluation-admission/v1",
+  "unix": 1791029076.6965215
+}

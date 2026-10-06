@@ -1,0 +1,41 @@
+{
+  "approved": true,
+  "child_reaped": true,
+  "data": {
+    "bytes": 599713,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/cohort-v1/data-v1/cases-v1.json",
+    "sha256": "07a16b5d45157d8125ea93f1eb735a9badccab204aee8b47f5786bdd39b54907"
+  },
+  "elapsed_seconds": 453.643232,
+  "execution": {
+    "bytes": 157,
+    "path": "/private/tmp/gh-cache-cohort-20261005-exit.json",
+    "sha256": "71851c9579eaed96f743c3697561f9a3190c2499b6e2a1d628551de92aa8762f"
+  },
+  "execution_exit_code": 0,
+  "gpu_used": false,
+  "model_forward_performed": false,
+  "network_used": false,
+  "payload_sha256": "99b598a555f35e5c80411e1e8371c1739c2062cf0c3760505298cee58c50f9de",
+  "per_bucket_count": 32,
+  "per_bucket_quartile_count": 8,
+  "projected_source_capture_raw_bytes": 7589560320,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "recorded_utc": "2026-10-05T20:51:15.956221+00:00",
+  "reviewed_by": "/root/local_probe_review",
+  "route_qualified": false,
+  "schema": "qwen-granite-cache-supervision-cohort-independent-acceptance/v1",
+  "scope": "Independent metadata verification of exact accepted inventory subset, quotas, global article separation, ordered IDs, cyclic donors, lineage/exposure/dependency closure, canonical hashes, storage arithmetic and bounded CPU execution; no selection or corpus/exposure scan was repeated.",
+  "selection_outcome_blind": true,
+  "selection_performed": true,
+  "selection_reperformed": false,
+  "source_prefix_tokens_total": 25735,
+  "source_serialized_bytes_maximum": 8482734081,
+  "tensor_values_read": false,
+  "validation_article_count": 64,
+  "validation_case_count": 64,
+  "verdict": "ACCEPT_FROZEN_CACHE_SUPERVISION_COHORT",
+  "winner_selected": false
+}

@@ -1,0 +1,27 @@
+{
+  "approved": true,
+  "cases": 64,
+  "dependencies": {
+    "bytes": 7040,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-1536-train-fit-v1/data-v1/dependency-bindings-v1.json",
+    "sha256": "ffbbe7e99442a0cbf420af0d1664e2d389e47ecf31bd4c8ce1ef2db11d2c96bb"
+  },
+  "operative_source_manifest": {
+    "bytes": 3747421,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-1536-train-fit-v1/data-v1/operative-source-manifest-v1.json",
+    "sha256": "bc4ff8fc8eaa1fdd0d4fb591053baca9bb65b2ca11b6ebe7e346b5faa777cc26"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-1536-train-fit-data-independent-acceptance/v1",
+  "selection": {
+    "bytes": 848309,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-1536-train-fit-v1/data-v1/selection-v1.json",
+    "sha256": "39a3f3f245276827876334b1a5cecb91265e79fd37c4dbb1f38ea2e7aaa0a156"
+  },
+  "training_only": true,
+  "verdict": "ACCEPT_FROZEN_TRAIN_FIT_COHORT",
+  "winner_selected": false
+}

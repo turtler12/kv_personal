@@ -1,0 +1,182 @@
+{
+  "time": 1791100674.1171207,
+  "supervisor": {
+    "admission": {
+      "disk_free_bytes": 25903964127232,
+      "gpu_processes": "",
+      "gpus": [
+        [
+          "0",
+          "GPU-f8302f61-3a57-df07-2e7b-f7b6b28a89d7",
+          "81080"
+        ],
+        [
+          "1",
+          "GPU-01546b89-6962-883d-f7ba-1f9cf415857f",
+          "81080"
+        ],
+        [
+          "2",
+          "GPU-b4b39a16-29bd-a4b2-319f-2972dbf09d01",
+          "81080"
+        ],
+        [
+          "3",
+          "GPU-6256d5d8-157e-8e41-85e2-8b2ff6dcd06b",
+          "81080"
+        ],
+        [
+          "4",
+          "GPU-ea009b3e-2d3e-9919-80ab-32f9d9c9643f",
+          "81080"
+        ],
+        [
+          "5",
+          "GPU-1eb2f5ea-1cb6-f9c0-dd7e-623b52618563",
+          "81080"
+        ],
+        [
+          "6",
+          "GPU-780a85bb-fa82-8b95-d13c-f974ec48477b",
+          "81080"
+        ],
+        [
+          "7",
+          "GPU-1376d956-093f-18f2-7bed-cdb5f616ad61",
+          "81080"
+        ]
+      ],
+      "host_memory_available_bytes": 1863431237632
+    },
+    "campaign": "campaign-v11",
+    "command": [
+      "/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python",
+      "-u",
+      "-m",
+      "router.research.real_kv_transfer.cross_family_scale72",
+      "--source",
+      "/home/ubuntu/cross-family-scale72-20261003/models/models--NousResearch--Meta-Llama-3.1-8B-Instruct/snapshots/d10aef7999a2b5ba950ab3974312feeedbfe0b77",
+      "--target",
+      "/home/ubuntu/cross-family-scale72-20261003/models/models--Qwen--Qwen2.5-72B-Instruct/snapshots/1793d8dc84ca3da170f80213bdb82b082f9a65c0",
+      "--output",
+      "/home/ubuntu/cross-family-scale72-20261003/campaign-v11",
+      "--excluded-identities",
+      "/home/ubuntu/cross-family-scale72-20261003/src-v10/historical-excluded-identities.json",
+      "--train-count",
+      "128",
+      "--paired-counterfactual-training",
+      "--ridge-accumulation",
+      "fp64",
+      "--rank",
+      "64",
+      "--steps",
+      "1024",
+      "--lr",
+      "7.5e-6",
+      "--mapper-training",
+      "residual-only",
+      "--stage",
+      "train"
+    ],
+    "completed": [
+      {
+        "execution": "new",
+        "exit_code": 0,
+        "finished": 1791095794.312423,
+        "stage": "smoke",
+        "worker_pid": 2403987
+      }
+    ],
+    "iteration_sha256": "ff8572998ea9125529c56b44185a686600661c48cd91cc88afd2b96c6bd7e838",
+    "pid": 2403982,
+    "prepare_audit_sha256": "d8be53cb3850969f78f62a4c6e19bf52c969352b6f6a8fec0c38c0cef7651f6f",
+    "source_manifest_sha256": "58a3d5c807d21be5fff3a0a279b2fb6935fda5df1f11e59f19dd7d5463e951f6",
+    "source_version": "src-v10",
+    "stage": "train",
+    "status": "running",
+    "time": 1791095794.3222926,
+    "worker_pid": 2404153
+  },
+  "supervisor_sha256": "dce3b31cb67a0278b252aed6cbeaf1c3ce50136ddb1b85bf92b567993a4eaa22",
+  "gpu": [
+    "0, 56069 MiB, 12 %",
+    "1, 49741 MiB, 32 %",
+    "2, 47361 MiB, 11 %",
+    "3, 48015 MiB, 0 %",
+    "4, 0 MiB, 0 %",
+    "5, 0 MiB, 0 %",
+    "6, 0 MiB, 0 %",
+    "7, 0 MiB, 0 %"
+  ],
+  "compute": [
+    "GPU-f8302f61-3a57-df07-2e7b-f7b6b28a89d7, 2404153, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python, 56060 MiB",
+    "GPU-01546b89-6962-883d-f7ba-1f9cf415857f, 2404153, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python, 49732 MiB",
+    "GPU-b4b39a16-29bd-a4b2-319f-2972dbf09d01, 2404153, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python, 47352 MiB",
+    "GPU-6256d5d8-157e-8e41-85e2-8b2ff6dcd06b, 2404153, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python, 48006 MiB"
+  ],
+  "campaign-v11.log": [],
+  "campaign-v11-smoke.log": [
+    "Loading checkpoint shards:  92%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258f| 34/37 [00:21<00:01,  1.54it/s]",
+    "Loading checkpoint shards:  95%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258d| 35/37 [00:22<00:01,  1.48it/s]",
+    "Loading checkpoint shards:  97%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 36/37 [00:23<00:00,  1.37it/s]",
+    "Loading checkpoint shards: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 37/37 [00:24<00:00,  1.39it/s]",
+    "Loading checkpoint shards: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 37/37 [00:24<00:00,  1.54it/s]"
+  ],
+  "campaign-v11-train.log": [
+    "{\"case_id\": \"train-202620030-0053-t1024\", \"ce\": 2.6126615921384655e-05, \"gradient_norm\": 0.006839575711637735, \"loss\": 0.005775507390717394, \"mse\": 0.11498761549592018, \"questions\": 16, \"stage\": \"training\", \"step\": 939, \"supervised_tokens\": 32, \"time\": 1791100657.7279422, \"total\": 1024}",
+    "{\"case_id\": \"train-202620030-0020-t1024\", \"ce\": 4.492682663226333e-06, \"gradient_norm\": 0.0002568361524026841, \"loss\": 0.005486941692677761, \"mse\": 0.10964898020029068, \"questions\": 16, \"stage\": \"training\", \"step\": 940, \"supervised_tokens\": 32, \"time\": 1791100661.930516, \"total\": 1024}",
+    "{\"case_id\": \"train-202620030-0035-t512\", \"ce\": 5.736914616250033e-06, \"gradient_norm\": 0.0003802291175816208, \"loss\": 0.004905610312860631, \"mse\": 0.09799746796488762, \"questions\": 16, \"stage\": \"training\", \"step\": 941, \"supervised_tokens\": 32, \"time\": 1791100665.854136, \"total\": 1024}",
+    "{\"case_id\": \"train-202610030-0057-t1024\", \"ce\": 0.1565352836350371, \"gradient_norm\": 22.142654418945312, \"loss\": 0.16105062102027431, \"mse\": 0.09030674770474434, \"questions\": 16, \"stage\": \"training\", \"step\": 942, \"supervised_tokens\": 32, \"time\": 1791100670.0391347, \"total\": 1024}",
+    "{\"case_id\": \"train-202620030-0010-t1024\", \"ce\": 5.6922138469417405e-06, \"gradient_norm\": 0.00034390127984806895, \"loss\": 0.005900593444778224, \"mse\": 0.11789802461862564, \"questions\": 16, \"stage\": \"training\", \"step\": 943, \"supervised_tokens\": 32, \"time\": 1791100674.188273, \"total\": 1024}"
+  ],
+  "campaign-v11-checkpoint-proof.log": null,
+  "progress.json": {
+    "exists": true,
+    "size": 313,
+    "value": {
+      "case_id": "train-202620030-0010-t1024",
+      "ce": 5.6922138469417405e-06,
+      "gradient_norm": 0.00034390127984806895,
+      "loss": 0.005900593444778224,
+      "mse": 0.11789802461862564,
+      "questions": 16,
+      "stage": "training",
+      "step": 943,
+      "supervised_tokens": 32,
+      "time": 1791100674.188273,
+      "total": 1024
+    }
+  },
+  "train/DONE.json": {
+    "exists": false,
+    "size": 0
+  },
+  "train/ridge-fit.json": {
+    "exists": true,
+    "size": 49727
+  },
+  "train/training-policy.json": {
+    "exists": true,
+    "size": 687
+  },
+  "train/residual-two-pass-checkpoint-proof.json": {
+    "exists": false,
+    "size": 0
+  },
+  "development/DONE.json": {
+    "exists": false,
+    "size": 0
+  },
+  "development/ACCEPTED.json": {
+    "exists": false,
+    "size": 0
+  },
+  "development/REJECTED.json": {
+    "exists": false,
+    "size": 0
+  },
+  "final/DONE.json": {
+    "exists": false,
+    "size": 0
+  }
+}

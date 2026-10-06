@@ -1,0 +1,40 @@
+{
+  "campaign": "campaign-v10",
+  "checkpoint_payloads_rehashed_on_original_host": true,
+  "checkpoint_payloads_transferred": false,
+  "checkpoints": [
+    {
+      "bytes": 2814781686,
+      "file": "step-00000.pt",
+      "sha256": "3bdd0fd9b4381efb5ab9cbdd817f50f8c0861daac0490037bb16cf79c60f3fc1"
+    },
+    {
+      "bytes": 2814781686,
+      "file": "step-00128.pt",
+      "sha256": "74356d16e47fb15ce4de50dde2dfbfd52e8ee747a16967b1a9f7e662475ba266"
+    },
+    {
+      "bytes": 2814781686,
+      "file": "step-00256.pt",
+      "sha256": "432889c2903dbfa42cac8fffe8286d3e2e0602c282142ede3f54867219d985b9"
+    },
+    {
+      "bytes": 2814781686,
+      "file": "step-00384.pt",
+      "sha256": "ee1b9ad4277aa636eb90fcdab0175531808859583cdb3016116a75896abb039a"
+    },
+    {
+      "bytes": 2814781686,
+      "file": "step-00512.pt",
+      "sha256": "2a56276243304a757e024b9cf711f36227776c84bcab05b24f3075b9b61f29f9"
+    }
+  ],
+  "residual_only_checkpoint_proof_sha256": "1c7105016c4331b3cb5bf4f43474df05c35af0834df3da62d0148bc6c08b457a",
+  "selected_checkpoint_file": "step-00512.pt",
+  "selected_checkpoint_sha256": "2a56276243304a757e024b9cf711f36227776c84bcab05b24f3075b9b61f29f9",
+  "selected_step": 512,
+  "selection_sha256": "a4b4e9a15e8c6842c524c390afdcf8eceae58630e98724f9230edfd6441b0623",
+  "time": 1791094986.3806286,
+  "train_done_sha256": "1de7039bb8107878c5544d639ef6d1c50e0f74038e078c20dc19f2f4aa496a71",
+  "validation_passed": true
+}

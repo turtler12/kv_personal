@@ -1,0 +1,24 @@
+{
+  "accepted_receipt_sha256": "bd7f0a755207b5935f629e43cac38fe651c5e1d075dc37e76eff85d373b7261f",
+  "amendment": {
+    "bytes": 2633,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/cohort-count-contract-v1/COUNT-CONTRACT-AMENDMENT.md",
+    "sha256": "de7eae03c4e5f218884873d74eaa6086c681345e8e3566a178a0ef5ab16de067"
+  },
+  "approved": true,
+  "corpus_reenumeration_allowed": false,
+  "gpu_execution_allowed": false,
+  "narrow_count_contract_only": true,
+  "one_separately_reviewed_execution_only": true,
+  "original_artifacts_preserved": true,
+  "original_failure_evidence_sha256": "998207e08858b8e2083945c66bde66dfe085126c11c0a21bcbeda7067e79971d",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reviewed_by": "independent_local_probe_review design review; root amendment scope check",
+  "route_qualified": false,
+  "schema": "qwen-granite-latent-capacity-cohort-count-contract-amendment-review/v1",
+  "selection_or_inventory_changed": false,
+  "verdict": "APPROVE_EXACT_RECEIPT_COUNT_CONTRACT_REPAIR",
+  "winner_selected": false
+}

@@ -1,0 +1,20 @@
+{
+  "created": 1791015138.2787256,
+  "command": [
+    "/workspace/onetriangle-transfer/.venv/bin/python",
+    "demos/onetriangle-transfer/compositional_probe.py",
+    "--base-url",
+    "http://127.0.0.1:8766",
+    "--output",
+    "/dev/shm/onetriangle-runs/compositional-v4/compositional.json",
+    "--documents",
+    "32",
+    "--seed",
+    "20261004",
+    "--max-new-tokens",
+    "48"
+  ],
+  "frozen_mapper_sha256": "f57dc3d14946fa30189ff340c080fd22fc450d874479af4e6e04417a56f57e8c",
+  "selection": "none; final checkpoint already frozen on V4 development",
+  "cases": "same 64 unseen-query-type cases as V3 for descriptive comparison; never used for training"
+}

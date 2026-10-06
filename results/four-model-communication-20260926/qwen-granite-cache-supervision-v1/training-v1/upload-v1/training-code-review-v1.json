@@ -1,0 +1,77 @@
+{
+  "approved": true,
+  "files": {
+    "bounded_launcher.py": {
+      "bytes": 16684,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/training-v1/bounded_launcher.py",
+      "sha256": "518221c12a0ec96e275322eb5252c44e411452b7a19cf1648692ecbb9cc24b06"
+    },
+    "build_training_bundle.py": {
+      "bytes": 14188,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/training-v1/build_training_bundle.py",
+      "sha256": "6e5d9469a42a390f03dbafb4eac701ff034562190d102d482d13fa3f9f4ff994"
+    },
+    "collect_training.py": {
+      "bytes": 99208,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/training-v1/collect_training.py",
+      "sha256": "87efb6c7c875e1c302d050e93cafb49ec2bd94aa699e05ef898a6bd33168faac"
+    },
+    "operate_training.py": {
+      "bytes": 10463,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/training-v1/operate_training.py",
+      "sha256": "ab115db2ae53768ac844ab39519c40d5abd6c31b454f778d01610e721a31449c"
+    },
+    "test_bounded_launcher.py": {
+      "bytes": 8913,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/training-v1/test_bounded_launcher.py",
+      "sha256": "f7c9e4427a4d00c3e385dca9c8fe5dd3bf0e0b21b5b7ae76af915b1030034e0d"
+    },
+    "test_build_training_bundle.py": {
+      "bytes": 9843,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/training-v1/test_build_training_bundle.py",
+      "sha256": "feefa26b1deb8abdee4fc771375a279605b39f007740e75197181de4e1c4bab0"
+    },
+    "test_collect_training.py": {
+      "bytes": 43260,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/training-v1/test_collect_training.py",
+      "sha256": "478154aeb7133ec4fccce48285e292b31f6d1485336ce6ab031947d8edecf36e"
+    },
+    "test_operate_training.py": {
+      "bytes": 6202,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/training-v1/test_operate_training.py",
+      "sha256": "eb1ab2457869ac0f3f747644481ceb12c1acaf158686f284e6c409532fb6c4d2"
+    },
+    "test_training_phase.py": {
+      "bytes": 14379,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/training-v1/test_training_phase.py",
+      "sha256": "aec2601efe39d6d2353b89588e1c04cb19933f4826af39240419a87eb1c2e3b1"
+    },
+    "training_phase.py": {
+      "bytes": 89782,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/training-v1/training_phase.py",
+      "sha256": "c041ee5b699e117536edbf6c7277b6ba9fd307a47aa601f7a214f57fd7d05172"
+    }
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "recorded_by": "/root",
+  "recorded_utc": "2026-10-05T21:39:55.851799+00:00",
+  "reviewed_by": {
+    "collector": "/root/cache_eval_infra",
+    "integration_and_six_infrastructure": "/root",
+    "producer_and_six_infrastructure": "/root/local_probe_review"
+  },
+  "route_qualified": false,
+  "schema": "qwen-granite-cache-supervision-paired-training-code-review/v1",
+  "validation": {
+    "actual_F2_and_matched_fresh_metadata_to_producer": "passed with stat-only tensor stubs",
+    "actual_new_capture_integration": "required before payload build",
+    "findings": "all reported HIGH prerequisite, recovery, config and publication gaps closed",
+    "pyright_errors": 0,
+    "ruff": "passed",
+    "tests_passed": 69
+  },
+  "verdict": "APPROVE_FIXED_PAIRED_CACHE_SUPERVISION_TRAINING_CODE",
+  "winner_selected": false
+}

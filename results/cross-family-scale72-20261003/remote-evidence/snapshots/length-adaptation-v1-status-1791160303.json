@@ -1,0 +1,83 @@
+{
+  "time": 1791160303.763457,
+  "supervisor": {
+    "admission": {
+      "compute_processes": "",
+      "gpus": [
+        [
+          "0",
+          "GPU-f8302f61-3a57-df07-2e7b-f7b6b28a89d7",
+          "81080"
+        ],
+        [
+          "1",
+          "GPU-01546b89-6962-883d-f7ba-1f9cf415857f",
+          "81080"
+        ],
+        [
+          "2",
+          "GPU-b4b39a16-29bd-a4b2-319f-2972dbf09d01",
+          "81080"
+        ],
+        [
+          "3",
+          "GPU-6256d5d8-157e-8e41-85e2-8b2ff6dcd06b",
+          "81080"
+        ],
+        [
+          "4",
+          "GPU-ea009b3e-2d3e-9919-80ab-32f9d9c9643f",
+          "81080"
+        ],
+        [
+          "5",
+          "GPU-1eb2f5ea-1cb6-f9c0-dd7e-623b52618563",
+          "81080"
+        ],
+        [
+          "6",
+          "GPU-780a85bb-fa82-8b95-d13c-f974ec48477b",
+          "81080"
+        ],
+        [
+          "7",
+          "GPU-1376d956-093f-18f2-7bed-cdb5f616ad61",
+          "81080"
+        ]
+      ],
+      "time": 1791160290.6521327
+    },
+    "candidate": "length-adaptation-v1",
+    "command": [
+      "/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python",
+      "-u",
+      "/home/ubuntu/cross-family-scale72-20261003/length-adaptation-src-v1/train_length_adaptation_v1.py",
+      "--root",
+      "/home/ubuntu/cross-family-scale72-20261003",
+      "--output",
+      "/home/ubuntu/cross-family-scale72-20261003/length-adaptation-v1",
+      "--policy",
+      "/home/ubuntu/cross-family-scale72-20261003/length-adaptation-src-v1/policy.json",
+      "--stage",
+      "smoke"
+    ],
+    "completed": [],
+    "development_or_final_evaluated": false,
+    "lock_inode": 26062851,
+    "phase": "gpu",
+    "pid": 2498997,
+    "policy_sha256": "076c6fc7b7ff1b176879779f3e42cc62f893c5f1297fcf6c6c973a4f86ef4520",
+    "production_manifest_sha256": "58a3d5c807d21be5fff3a0a279b2fb6935fda5df1f11e59f19dd7d5463e951f6",
+    "production_source_version": "src-v10",
+    "source_manifest_sha256": "14dfb3a61bbe3dddb2035f82005aacaa122181ac4def3756f094eb69cf6ffe23",
+    "source_version": "length-adaptation-src-v1",
+    "stage": "smoke",
+    "started": 1791160290.6521423,
+    "status": "running",
+    "worker_pid": 2499002
+  },
+  "length-adaptation-v1-smoke.log": "`torch_dtype` is deprecated! Use `dtype` instead!\n\nLoading checkpoint shards:   0%|          | 0/4 [00:00<?, ?it/s]\nLoading checkpoint shards:  25%|\u2588\u2588\u258c       | 1/4 [00:01<00:03,  1.14s/it]\nLoading checkpoint shards:  50%|\u2588\u2588\u2588\u2588\u2588     | 2/4 [00:01<00:01,  1.06it/s]\nLoading checkpoint shards:  75%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c  | 3/4 [00:02<00:00,  1.14it/s]\nLoading checkpoint shards: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 4/4 [00:03<00:00,  1.58it/s]\nLoading checkpoint shards: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 4/4 [00:03<00:00,  1.33it/s]\n\nLoading checkpoint shards:   0%|          | 0/37 [00:00<?, ?it/s]\nLoading checkpoint shards:   3%|\u258e         | 1/37 [00:00<00:22,  1.59it/s]\nLoading checkpoint shards:   5%|\u258c         | 2/37 [00:01<00:23,  1.51it/s]\nLoading checkpoint shards:   8%|\u258a         | 3/37 [00:01<00:21,  1.60it/s]",
+  "length-adaptation-v1-supervisor.log": "",
+  "gpu": "0, 15849 MiB, 65231 MiB, 0 %\n1, 48107 MiB, 32973 MiB, 15 %\n2, 45729 MiB, 35351 MiB, 0 %\n3, 44055 MiB, 37025 MiB, 0 %\n4, 0 MiB, 81080 MiB, 0 %\n5, 0 MiB, 81080 MiB, 0 %\n6, 0 MiB, 81080 MiB, 0 %\n7, 0 MiB, 81080 MiB, 0 %\n",
+  "gpu_processes": "2499002, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python, GPU-f8302f61-3a57-df07-2e7b-f7b6b28a89d7, 15840 MiB\n2499002, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python, GPU-01546b89-6962-883d-f7ba-1f9cf415857f, 48098 MiB\n2499002, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python, GPU-b4b39a16-29bd-a4b2-319f-2972dbf09d01, 45720 MiB\n2499002, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python, GPU-6256d5d8-157e-8e41-85e2-8b2ff6dcd06b, 44046 MiB\n"
+}

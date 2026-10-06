@@ -1,0 +1,37 @@
+{
+  "code_review": {
+    "bytes": 4759,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-layer-correspondence-v1/code-independent-review-v1.json",
+    "sha256": "38fa40ddcf04f8618d25d31dc23a5954481ee2c569be4075c8a0995273d227e1"
+  },
+  "config": {
+    "bytes": 6810,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-layer-correspondence-v1/protocol-gh200-v1.json",
+    "sha256": "a844aabb492f3249000cb5a508c6cd2ddc0d2aacb6f031a0470325ece87a1c4a"
+  },
+  "h100_protected_pid": 68068,
+  "inner_timeout_seconds": 780,
+  "new_gpu_jobs_allowed": 1,
+  "outer_timeout_seconds": 900,
+  "quality_certified": false,
+  "schema": "direct-layer-root-readiness/v1",
+  "stages": {
+    "capacity": {
+      "bytes": 825,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-layer-correspondence-v1/root-capacity-v1.json",
+      "sha256": "81bcb7a0d613007ff60d0122b522939a7cbe17ffbec26c91618cba6a273bd53f"
+    },
+    "upload": {
+      "bytes": 642,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-layer-correspondence-v1/root-upload-v1.json",
+      "sha256": "049ca65971f2255b1fc56d946998fa42751888349045b3032c7fec64bbc14af4"
+    },
+    "validate": {
+      "bytes": 500,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-layer-correspondence-v1/root-validate-v1.json",
+      "sha256": "6f859142b1f2d6387789d5e3ed68d6c37aa64f5bc4ae2de008999ddbb796f1ce"
+    }
+  },
+  "unix": 1791245035.467411,
+  "verdict": "READY_ONE_BOUNDED_DIAGNOSTIC"
+}

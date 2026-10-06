@@ -1,0 +1,62 @@
+{
+  "absent_collection_artifacts": [
+    "capture-collector-once.claim",
+    "capture-collector-response-v1.json",
+    "retrieved-capture-v1",
+    "capture-physical-closure-v1.json",
+    "capture-collector-error-v1.json",
+    "capture-collector-local-error-v1.json"
+  ],
+  "capture_run": {
+    "captures": 64,
+    "child_reaped": true,
+    "finished_unix": 1791196228.5233414,
+    "gpu_owners_after": [],
+    "monitor_pid": 542040,
+    "pid": 542041,
+    "returncode": 0,
+    "started_unix": 1791196164.9570038,
+    "strict_zero_cleanup": true
+  },
+  "cause": "Frozen collector used experiment root for installed-code paths; actual approved builder installs under root/code-v1. Config-binding decoder has the same path mismatch. No scientific mapping or GPU data issue.",
+  "code_review": {
+    "bytes": 4067,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/capture-v1/code-review-v1.json",
+    "sha256": "03e6c3b076fbd1d4ae95984004b875baf8ef50bc9c7c253b4e8d11d0a7efa0ea"
+  },
+  "collector": {
+    "bytes": 66607,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/capture-v1/collect_capture.py",
+    "sha256": "7dd42778ae1a5a0e8eddd577bc7b0fb68305b36917a436bf8fd2b25f6aff161e"
+  },
+  "config": {
+    "bytes": 6269,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/capture-v1/protocol-gh200-v1.json",
+    "sha256": "03df38cd71866128ed94a2d58c154145ea0419eef5f185931c63cb5eb9ca2fcd"
+  },
+  "error_message": "upload manifest contract changed",
+  "error_type": "ValueError",
+  "historical_tensor_hashes": 0,
+  "manifest": {
+    "bytes": 3494,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/capture-v1/upload-manifest-v1.json",
+    "sha256": "aa2cf08ae2dafe6e4e637f912ba80b469cabde7752455302cd39f9da65cde0a6"
+  },
+  "new_tensor_hashes": 0,
+  "next_step": "Independently review additive collector path-contract correction using actual frozen manifest; preserve original collector and GPU artifacts. Run the sole remote collection once only after corrected preflight succeeds.",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "recorded_utc": "2026-10-05T10:34:56.817269+00:00",
+  "remote_collection_attempted": false,
+  "returncode": 1,
+  "route_qualified": false,
+  "schema": "qwen-granite-latent-capacity-source-capture-precollection-failure/v1",
+  "stage": "LOCAL_UPLOAD_MANIFEST_VALIDATION_BEFORE_CLAIM_AND_REMOTE_CALL",
+  "tests": {
+    "bytes": 46857,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/capture-v1/test_collect_capture.py",
+    "sha256": "b1f83ce5c546b3878d671dbca9617d29ebb201ccef0389a2a2023770de9f8475"
+  },
+  "winner_selected": false
+}

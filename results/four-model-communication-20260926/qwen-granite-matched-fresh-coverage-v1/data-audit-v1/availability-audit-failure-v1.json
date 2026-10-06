@@ -1,0 +1,39 @@
+{
+  "data_selected": false,
+  "error_message": "ambiguous case identity list: unique_exposed_case_ids",
+  "error_type": "AuditError",
+  "gpu_used": false,
+  "input_bindings": {
+    "identity_extraction_clarification": {
+      "bytes": 3408,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/IDENTITY-EXTRACTION-CLARIFICATION.md",
+      "sha256": "6f44b3b7f2da8dba1b203a59e792d2c99ad8ae67f834bf7508327b4b2d71cb1f"
+    },
+    "plan": {
+      "bytes": 13688,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/PLAN.md",
+      "sha256": "a55bd4d7e502d457cc3c2c7d5a01cfad3ca1a4b9d0969af37204ac95f7228901"
+    },
+    "prospective_inputs": {
+      "bytes": 20919,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/prospective-inputs-v1.json",
+      "sha256": "00db67450e8f04b9fadca7de6d0b1774afa29ff2a1eefa76353a8852d40cdb5e"
+    },
+    "prospective_plan_review": {
+      "bytes": 1117,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/prospective-plan-review-v1.json",
+      "sha256": "b0a8ad66008107dd45c708120fc50418a084ead25434a77f185990e3cb3154d5"
+    }
+  },
+  "model_forward_performed": false,
+  "network_used": false,
+  "output_created": false,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-matched-fresh-coverage-availability-audit-failure/v1",
+  "selection_performed": false,
+  "tensor_values_read": false,
+  "winner_selected": false
+}

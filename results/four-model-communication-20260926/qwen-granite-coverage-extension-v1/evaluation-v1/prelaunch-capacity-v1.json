@@ -1,0 +1,12 @@
+{
+  "disk_free_bytes": 2618461745152,
+  "free_gpu_bytes": 81213259776,
+  "gpu_owners": [],
+  "gpu_uuid": "GPU-6921986c-762e-7cca-b03f-abc354e13109",
+  "host_available_bytes": 516517789696,
+  "lock_device": 64769,
+  "lock_inode": 19190451,
+  "observed_unix": 1791018239.9554963,
+  "original_lock_free": true,
+  "output_absent": true
+}

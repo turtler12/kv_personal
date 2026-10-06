@@ -1,0 +1,19 @@
+{
+  "schema": "onetriangle.qasper-freeze-validation.v2",
+  "status": "accepted",
+  "train_sha256": "6530eb46c6768883502c6c379469e2529589a5c19e0c6dc01e8a0b632b906007",
+  "validation_sha256": "079fa59f523d1b4c7d441496e00fb4d40eed1103f691d2f7c5b548b3e71719e2",
+  "official_scorer_sha256": "781aba7cd8e524bef4f0a1b4bf3504e5b02cb1d8d5bf32a8f0a89dfa83e86bfe",
+  "tokenizer_vocab_sha256": "6e949d8fec10c504f4207a43cdeac7d7961f7fd9894d256f14a8153bb5479b63",
+  "selection_file_sha256": "05a6fe4d96d69721cff9ddb3d2c808e309374abed854b8eec535633700b84d92",
+  "selection_semantic_sha256": "88909b717f58e2652a3ec9a811c00ea9cadd0d1e0b0010ec802cbb6441ae875a",
+  "selection_receipt_sha256": "c1a85ff46aa0d53e80bc228cefd0fb8e3d4ba2b35e8085e15899bdde14012ec0",
+  "validation_population": 281,
+  "selected_papers": 16,
+  "selected_questions": 32,
+  "expected_case_arms": 96,
+  "exact_token_layout_revalidated": true,
+  "selected_question_text_absent_from_prefixes": true,
+  "test_split_accessed": false,
+  "model_outcomes_accessed": false
+}

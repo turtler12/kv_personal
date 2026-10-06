@@ -1,0 +1,18 @@
+{
+  "approved": true,
+  "archive_sha256": "fafb24bf81e3cb519a8bb4db0b1c1b34382ee0605f604226312156084e7434fe",
+  "code_review_sha256": "5ac86dc10cb251e68d5eda6513d495471652102469e50293b2d0e3f52f9a90b6",
+  "collector_sha256": "680bd6d03ec1821715a0cabff732b64fafb40fc0e821913a97033a620de05975",
+  "comparator_sha256": "9b8a7746bc1efdfc4eee4462e00cd75e9d0418ae18cc4746e166f364ed2c9bb0",
+  "config_sha256": "149378072c6c9101eef01c1f86a961f692b62902a5e633f3f1f224054f35bdf9",
+  "driver_sha256": "a61683cf90a4ac918d712c51e2fe593dbec3ae4946060a6d28cf28b26cfb43da",
+  "launcher_sha256": "480afe33c105f713e9118cadad8a0d1847f90c47a2e3536356be2c29f111bf0e",
+  "manifest_sha256": "e1d755280c859f614119b6270a7c1aeeb53058a67b647724e405f779f770b862",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-latent-capacity-evaluation-independent-readiness/v1",
+  "verdict": "APPROVE_FIXED_LATENT_CAPACITY_EVALUATION_RUN",
+  "winner_selected": false
+}

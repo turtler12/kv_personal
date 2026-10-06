@@ -1,0 +1,14 @@
+{
+  "code_review_sha256": "faf76f3f9ea1466d6748c1e0ab19ab1d0ba71bf0ad1dad5e38410d4c0505c719",
+  "pyright": {
+    "errors": 0,
+    "informations": 0,
+    "warnings": 0
+  },
+  "pytest_passed": 22,
+  "pytest_seconds": 13.13,
+  "pytest_skipped": 0,
+  "ruff": "passed",
+  "schema": "olmo-granite-selected-layer-calibration-local-verification/v1",
+  "scope": "entire calibration-v1, including producer-shaped collector fixture and actual metadata/receiver seam"
+}

@@ -1,0 +1,42 @@
+{
+  "approved": true,
+  "cohort_acceptance": {
+    "bytes": 2745,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/cohort-v1/cohort-independent-acceptance-v1.json",
+    "sha256": "e921c23f18d13dc1557a78e577f2bc848244d54ed0bf867a8d374ada4936d428"
+  },
+  "files": {
+    "primary_capacity_adapter.py": {
+      "bytes": 11712,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/adapter-v1/primary_capacity_adapter.py",
+      "sha256": "194d58adbfecf501f7f3102b940bd2ada5879b5233bf9563b00056b80bc201d3"
+    },
+    "test_primary_capacity_adapter.py": {
+      "bytes": 11715,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/adapter-v1/test_primary_capacity_adapter.py",
+      "sha256": "d6c59f443250c94971798a0120b92bb6b501c5575397ca6858350fead29ad768"
+    }
+  },
+  "gpu_execution_approved": false,
+  "historical_tensor_access_performed": false,
+  "payload_construction_approved": true,
+  "promotion_allowed": false,
+  "proposal": {
+    "bytes": 18700,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/PROPOSAL.md",
+    "sha256": "eb3b9cd85842b8c4334ac2163952356b661fac5049d9dac0d407787e7d8a798c"
+  },
+  "pyright_errors": 0,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "recorded_utc": "2026-10-05T10:04:33.258397+00:00",
+  "reviewed_by": "/root/local_probe_review",
+  "route_qualified": false,
+  "ruff": "PASS",
+  "ruff_format": "PASS",
+  "schema": "olmo-granite-primary-capacity-adapter-code-review/v1",
+  "scope": "Exact accepted primary map and layer-zero anchor preserved; isolated CPU initializer seed2026100222, raw-bit initial outputs/base gradients, branch gradient staging, production parameter arithmetic verified. Production geometry and exact payload/config integration remain required before GPU dispatch. Endpoint serialization separately reviewed before any writer phase.",
+  "synthetic_cpu_tests_passed": 12,
+  "verdict": "APPROVE_LOCAL_PRIMARY_CAPACITY_ADAPTER_FOR_FEASIBILITY_PAYLOAD_PREPARATION",
+  "winner_selected": false
+}

@@ -1,0 +1,47 @@
+{
+  "bundle": {
+    "bytes": 1066,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/training-v1/bundle-receipt-v1.json",
+    "sha256": "c31a8cf601ab13071f34f310c34ec96627480981a0daef6db5b516c19ec3870b"
+  },
+  "config": {
+    "bytes": 15065,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/training-v1/protocol-gh200-v1.json",
+    "sha256": "b6fa3ad061eb326f506a4ad391c65d3a8d37d8228bc686a3ca85c2db00cc9d95"
+  },
+  "config_sha256": "b6fa3ad061eb326f506a4ad391c65d3a8d37d8228bc686a3ca85c2db00cc9d95",
+  "dispatch_review": {
+    "bytes": 988,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/training-v1/dispatch-code-review-v1.json",
+    "sha256": "b88765b50b89f2ae6a6a6d362cd829cbccdebf0758724f896cadbe282d7ad296"
+  },
+  "error": null,
+  "error_type": null,
+  "finished_unix": 1791254764.11633,
+  "operator": {
+    "bytes": 26121,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/training-v1/dispatch_training.py",
+    "sha256": "914967b697d350b6113f2a9fc27ea51429290206c574027f703aa7fa5fe807e5"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "raw_stderr": {
+    "bytes": 0,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/training-v1/root-capacity-v1.json.raw.stderr",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "raw_stdout": {
+    "bytes": 317,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/training-v1/root-capacity-v1.json.raw.stdout",
+    "sha256": "d437e099124e4b10a46877db73f224e9dfa49d492ba8d3313d2e0c4e25905e53"
+  },
+  "returncode": 0,
+  "route_qualified": false,
+  "schema": "qwen-granite-direct-map-quality-training-capacity-observation/v1",
+  "stage": "capacity",
+  "started_unix": 1791254762.9322612,
+  "stderr": "",
+  "stdout": "{\"observed_unix\": 1791254764.09918, \"free_bytes\": 63507005440, \"host_available_bytes\": 517148835840, \"disk_free_bytes\": 2331738857472, \"gpu_owners\": \"\", \"lock_free\": true, \"lock\": {\"device\": 64769, \"inode\": 19190451, \"path\": \"/home/ubuntu/model-mesh-20260926/.counterfactual-cuda-fp32.lock\"}, \"attempt_absent\": true}\n",
+  "winner_selected": false
+}

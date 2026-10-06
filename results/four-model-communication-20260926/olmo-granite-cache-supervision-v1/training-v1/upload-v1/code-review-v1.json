@@ -1,0 +1,63 @@
+{
+  "approved": true,
+  "files": {
+    "build_bundle.py": {
+      "bytes": 10660,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-cache-supervision-v1/training-v1/build_bundle.py",
+      "sha256": "c05bdde475005a04f64735d6611509cf290e944546f7fc5d5bc3f5d90144bbdc"
+    },
+    "collect_training.py": {
+      "bytes": 52502,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-cache-supervision-v1/training-v1/collect_training.py",
+      "sha256": "27e94f72cd3ed5af3cc4c7484abe0e8371884ef6df80b76289dc626fa30040e9"
+    },
+    "launch_training.py": {
+      "bytes": 14247,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-cache-supervision-v1/training-v1/launch_training.py",
+      "sha256": "7836bf2b286b8410db0c874e3949eb3dcdf94d60c6ee43c0857ee0b3303a4955"
+    },
+    "objective_switch.py": {
+      "bytes": 698,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-cache-supervision-v1/training-v1/objective_switch.py",
+      "sha256": "edeb25c253e57df4bda4027ee9d5225ba4b782e1fd63646f98380cbc67552023"
+    },
+    "operate.py": {
+      "bytes": 6293,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-cache-supervision-v1/training-v1/operate.py",
+      "sha256": "7fc4a42c465a22dbbc64319b426f2756f45ba34628d594a4481473eca61b7f32"
+    },
+    "training_phase.py": {
+      "bytes": 54576,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-cache-supervision-v1/training-v1/training_phase.py",
+      "sha256": "0a2d3c352d1730ef11c32b7c2c94ec2a325e30c2e91a9789373cbc258bfe9b1a"
+    }
+  },
+  "independent_reviews": {
+    "coverage_eval_collector": [
+      "build_bundle.py",
+      "operate.py",
+      "launch_training.py"
+    ],
+    "local_probe_review": [
+      "objective_switch.py",
+      "training_phase.py",
+      "collect_training.py"
+    ]
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "olmo-granite-cache-supervision-training-code-review/v1",
+  "validation": {
+    "actual_embedded_collector_and_staged_validator_regressions": true,
+    "actual_temp_archive_transport_roundtrip": true,
+    "frozen_clipping_contract_verified": true,
+    "pyright_errors": 0,
+    "ruff": "PASS",
+    "same_size_replacement_regressions": true,
+    "tests_passed": 61
+  },
+  "verdict": "APPROVE_FIXED_CACHE_SUPERVISION_TRAINING_CODE",
+  "winner_selected": false
+}

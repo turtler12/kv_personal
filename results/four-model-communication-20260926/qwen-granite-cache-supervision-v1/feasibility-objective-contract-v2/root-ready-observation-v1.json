@@ -1,0 +1,19 @@
+{
+  "capacity": {
+    "bytes": 571,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/feasibility-objective-contract-v2/root-capacity-observation-v1.json",
+    "sha256": "3f2d74bacd2f6535de14ef25c1b33a2279bac095f575a5017ba2e323b13ff40e"
+  },
+  "cpu": {
+    "bytes": 2784,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/feasibility-objective-contract-v2/root-validate-observation-v1.json",
+    "sha256": "ec8b43c1c3b147d6c30c1fd9f488885d6a1605e8bc33313e9769babdf3cad6b9"
+  },
+  "gpu_started": false,
+  "readiness": {
+    "bytes": 942,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/feasibility-objective-contract-v2/independent-readiness-v1.json",
+    "sha256": "634767c193aa7e41ac6f7abdd98a415ff543ae166f9487b349696a17bd5a8b50"
+  },
+  "reviewer": "/root"
+}

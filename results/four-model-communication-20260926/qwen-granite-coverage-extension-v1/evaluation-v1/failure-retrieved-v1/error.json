@@ -1,0 +1,17 @@
+{
+  "child_reaped": true,
+  "error": "capture child exited 1",
+  "error_type": "ChildProcessError",
+  "finished_unix": 1791018295.4545548,
+  "monitor_pid": 497152,
+  "pid": 497153,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "returncode": 1,
+  "route_qualified": false,
+  "signals_received": [],
+  "signals_sent": [],
+  "started_unix": 1791018257.9110372,
+  "winner_selected": false
+}

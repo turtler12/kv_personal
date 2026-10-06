@@ -1,0 +1,33 @@
+{
+  "time": 1791103352.4151025,
+  "complete": true,
+  "exit": {
+    "command": [
+      "/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python",
+      "-u",
+      "/home/ubuntu/cross-family-scale72-20261003/reproducibility-diagnostic-src-v1/diagnose_two_pass_repro_v1.py",
+      "--root",
+      "/home/ubuntu/cross-family-scale72-20261003",
+      "--output",
+      "/home/ubuntu/cross-family-scale72-20261003/reproducibility-diagnostic-v1/result.json"
+    ],
+    "cpu_only": true,
+    "exit_code": 0,
+    "finished": 1791103277.5981545,
+    "started": 1791103241.0853133
+  },
+  "files": {
+    "reproducibility-diagnostic-v1-exit.json": {
+      "sha256": "1d6e808f8b7a9f25171ed376f98922231d6e3691cd3ca512d3480a59f5b950e3",
+      "bytes": 495
+    },
+    "reproducibility-diagnostic-v1.log": {
+      "sha256": "c6c5bf95b7051c0464b6a8364dfb90a73a3839d57e8652fbbd49d61c1d16ba71",
+      "bytes": 116
+    },
+    "reproducibility-diagnostic-v1/result.json": {
+      "sha256": "0814c4d4278ecfea5bffa2077a5a278856d0975ff24bdbde7681ad3afbb8f122",
+      "bytes": 22131
+    }
+  }
+}

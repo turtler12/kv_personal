@@ -1,0 +1,601 @@
+{
+  "cleanups": {
+    "run-v1/cleanups/probe-01.json": {
+      "allocated_bytes": 0,
+      "reserved_bytes": 0,
+      "strict_zero": true
+    },
+    "run-v1/cleanups/probe-02.json": {
+      "allocated_bytes": 0,
+      "reserved_bytes": 0,
+      "strict_zero": true
+    }
+  },
+  "collector_invoked": false,
+  "completed_probe_receipts": 1,
+  "config": {
+    "bytes": 17487,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/feasibility-recompute-v1/protocol-h100-v1.json",
+    "sha256": "59f996bdd641ff2feff0b5ea4647d1b57b39ca5396c81845659d96243dd3094e"
+  },
+  "elapsed_seconds": 179.7051441669464,
+  "exit": {
+    "child_reaped": true,
+    "config_sha256": "59f996bdd641ff2feff0b5ea4647d1b57b39ca5396c81845659d96243dd3094e",
+    "cublas_workspace_config": ":4096:8",
+    "finished_unix": 1791089190.7026827,
+    "monitor_pid": 525872,
+    "pid": 525873,
+    "promotion_allowed": false,
+    "qualification_allowed": false,
+    "quality_certified": false,
+    "returncode": 1,
+    "route_qualified": false,
+    "signals_received": [],
+    "signals_sent": [],
+    "started_unix": 1791089010.9975386,
+    "timed_out": false,
+    "timeout_seconds": 900.0,
+    "winner_selected": false
+  },
+  "failure": {
+    "config_sha256": "59f996bdd641ff2feff0b5ea4647d1b57b39ca5396c81845659d96243dd3094e",
+    "error_message": "native process exceeded its memory ceiling",
+    "error_type": "ValueError",
+    "promotion_allowed": false,
+    "qualification_allowed": false,
+    "quality_certified": false,
+    "route_qualified": false,
+    "schema": "olmo-granite-two-source-gate-feasibility-failed/v1",
+    "traceback": "Traceback (most recent call last):\n  File \"/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-recompute-v1/code-v1/feasibility_phase.py\", line 2201, in main\n    execute(args.config, args.config_sha256, args.output)\n  File \"/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-recompute-v1/code-v1/feasibility_phase.py\", line 2041, in execute\n    resource = mods[\"fit_probe\"].resource_row(\n  File \"/home/ubuntu/model-mesh-20260926/olmo-granite-adapter-fit-v1/code-v1/fit_probe.py\", line 503, in resource_row\n    **guard.resources(dict(config), admission=False),\n  File \"/home/ubuntu/model-mesh-20260926/phi-granite-selected-layer-comparison-v1-admission-retry-v1/code-v1/resource_guard.py\", line 186, in resources\n    raise ValueError('native process exceeded its memory ceiling')\nValueError: native process exceeded its memory ceiling\n",
+    "winner_selected": false
+  },
+  "gpu_owners": [
+    "GPU-159d274b-cc96-19b1-783a-9d5685f24c76, 68068, 40636",
+    "GPU-884d201e-f9b6-7c1f-7dce-0fed92e25b2e, 68068, 18472"
+  ],
+  "lock_released": true,
+  "pre_cap_observations": {
+    "run-v1/pre-cap-observations/probe-01.json": {
+      "arm": "contemporaneous_primary_pure_kl",
+      "case_id": "wikitext-train-c0ab49320a3fd6cb02adf251",
+      "extreme": "maximum_source",
+      "gate_saved_state_contract": "not_applicable_control",
+      "nvidia_smi": {
+        "gpu": {
+          "free_bytes": 21685600256,
+          "total_bytes": 85520809984,
+          "uuid": "GPU-884d201e-f9b6-7c1f-7dce-0fed92e25b2e"
+        },
+        "own_bytes": 43947917312,
+        "processes": [
+          {
+            "pid": 68068,
+            "used_bytes": 19369295872
+          },
+          {
+            "pid": 525873,
+            "used_bytes": 43947917312
+          }
+        ]
+      },
+      "observed_unix": 1791089088.354617,
+      "optimizer_state": {
+        "expected_step": 1,
+        "fully_initialized": true,
+        "parameters": 9,
+        "promotion_allowed": false,
+        "qualification_allowed": false,
+        "quality_certified": false,
+        "route_qualified": false,
+        "rows": [
+          {
+            "exp_avg_data_ptr": 125223596720128,
+            "exp_avg_device": "cuda:0",
+            "exp_avg_dtype": "torch.float32",
+            "exp_avg_finite": true,
+            "exp_avg_present": true,
+            "exp_avg_sq_data_ptr": 125197459922944,
+            "exp_avg_sq_device": "cuda:0",
+            "exp_avg_sq_dtype": "torch.float32",
+            "exp_avg_sq_finite": true,
+            "exp_avg_sq_nonnegative": true,
+            "exp_avg_sq_present": true,
+            "exp_avg_sq_version": 2,
+            "exp_avg_version": 1,
+            "name": "encoder",
+            "shape": [
+              40,
+              16384,
+              256
+            ],
+            "step": 1.0
+          },
+          {
+            "exp_avg_data_ptr": 125236104478720,
+            "exp_avg_device": "cuda:0",
+            "exp_avg_dtype": "torch.float32",
+            "exp_avg_finite": true,
+            "exp_avg_present": true,
+            "exp_avg_sq_data_ptr": 125236213186560,
+            "exp_avg_sq_device": "cuda:0",
+            "exp_avg_sq_dtype": "torch.float32",
+            "exp_avg_sq_finite": true,
+            "exp_avg_sq_nonnegative": true,
+            "exp_avg_sq_present": true,
+            "exp_avg_sq_version": 2,
+            "exp_avg_version": 1,
+            "name": "decoder",
+            "shape": [
+              40,
+              256,
+              2048
+            ],
+            "step": 1.0
+          },
+          {
+            "exp_avg_data_ptr": 125225873464320,
+            "exp_avg_device": "cuda:0",
+            "exp_avg_dtype": "torch.float32",
+            "exp_avg_finite": true,
+            "exp_avg_present": true,
+            "exp_avg_sq_data_ptr": 125225874554880,
+            "exp_avg_sq_device": "cuda:0",
+            "exp_avg_sq_dtype": "torch.float32",
+            "exp_avg_sq_finite": true,
+            "exp_avg_sq_nonnegative": true,
+            "exp_avg_sq_present": true,
+            "exp_avg_sq_version": 2,
+            "exp_avg_version": 1,
+            "name": "bias",
+            "shape": [
+              40,
+              1,
+              2048
+            ],
+            "step": 1.0
+          },
+          {
+            "exp_avg_data_ptr": 125237182136320,
+            "exp_avg_device": "cuda:0",
+            "exp_avg_dtype": "torch.float32",
+            "exp_avg_finite": true,
+            "exp_avg_present": true,
+            "exp_avg_sq_data_ptr": 125236374847488,
+            "exp_avg_sq_device": "cuda:0",
+            "exp_avg_sq_dtype": "torch.float32",
+            "exp_avg_sq_finite": true,
+            "exp_avg_sq_nonnegative": true,
+            "exp_avg_sq_present": true,
+            "exp_avg_sq_version": 2,
+            "exp_avg_version": 1,
+            "name": "residual_down",
+            "shape": [
+              40,
+              256,
+              64
+            ],
+            "step": 1.0
+          },
+          {
+            "exp_avg_data_ptr": 125236188364800,
+            "exp_avg_device": "cuda:0",
+            "exp_avg_dtype": "torch.float32",
+            "exp_avg_finite": true,
+            "exp_avg_present": true,
+            "exp_avg_sq_data_ptr": 125198131011584,
+            "exp_avg_sq_device": "cuda:0",
+            "exp_avg_sq_dtype": "torch.float32",
+            "exp_avg_sq_finite": true,
+            "exp_avg_sq_nonnegative": true,
+            "exp_avg_sq_present": true,
+            "exp_avg_sq_version": 2,
+            "exp_avg_version": 1,
+            "name": "residual_up",
+            "shape": [
+              40,
+              64,
+              2048
+            ],
+            "step": 1.0
+          },
+          {
+            "exp_avg_data_ptr": 125225874882560,
+            "exp_avg_device": "cuda:0",
+            "exp_avg_dtype": "torch.float32",
+            "exp_avg_finite": true,
+            "exp_avg_present": true,
+            "exp_avg_sq_data_ptr": 125225875210240,
+            "exp_avg_sq_device": "cuda:0",
+            "exp_avg_sq_dtype": "torch.float32",
+            "exp_avg_sq_finite": true,
+            "exp_avg_sq_nonnegative": true,
+            "exp_avg_sq_present": true,
+            "exp_avg_sq_version": 2,
+            "exp_avg_version": 1,
+            "name": "film_scale_weight",
+            "shape": [
+              40,
+              8,
+              256
+            ],
+            "step": 1.0
+          },
+          {
+            "exp_avg_data_ptr": 125225874160640,
+            "exp_avg_device": "cuda:0",
+            "exp_avg_dtype": "torch.float32",
+            "exp_avg_finite": true,
+            "exp_avg_present": true,
+            "exp_avg_sq_data_ptr": 125225875537920,
+            "exp_avg_sq_device": "cuda:0",
+            "exp_avg_sq_dtype": "torch.float32",
+            "exp_avg_sq_finite": true,
+            "exp_avg_sq_nonnegative": true,
+            "exp_avg_sq_present": true,
+            "exp_avg_sq_version": 2,
+            "exp_avg_version": 1,
+            "name": "film_scale_bias",
+            "shape": [
+              40,
+              1,
+              256
+            ],
+            "step": 1.0
+          },
+          {
+            "exp_avg_data_ptr": 125225875578880,
+            "exp_avg_device": "cuda:0",
+            "exp_avg_dtype": "torch.float32",
+            "exp_avg_finite": true,
+            "exp_avg_present": true,
+            "exp_avg_sq_data_ptr": 125225875906560,
+            "exp_avg_sq_device": "cuda:0",
+            "exp_avg_sq_dtype": "torch.float32",
+            "exp_avg_sq_finite": true,
+            "exp_avg_sq_nonnegative": true,
+            "exp_avg_sq_present": true,
+            "exp_avg_sq_version": 2,
+            "exp_avg_version": 1,
+            "name": "film_shift_weight",
+            "shape": [
+              40,
+              8,
+              256
+            ],
+            "step": 1.0
+          },
+          {
+            "exp_avg_data_ptr": 125196482641920,
+            "exp_avg_device": "cuda:0",
+            "exp_avg_dtype": "torch.float32",
+            "exp_avg_finite": true,
+            "exp_avg_present": true,
+            "exp_avg_sq_data_ptr": 125196482682880,
+            "exp_avg_sq_device": "cuda:0",
+            "exp_avg_sq_dtype": "torch.float32",
+            "exp_avg_sq_finite": true,
+            "exp_avg_sq_nonnegative": true,
+            "exp_avg_sq_present": true,
+            "exp_avg_sq_version": 2,
+            "exp_avg_version": 1,
+            "name": "film_shift_bias",
+            "shape": [
+              40,
+              1,
+              256
+            ],
+            "step": 1.0
+          }
+        ],
+        "schema": "olmo-granite-two-source-gate-feasibility-optimizer-state/v1",
+        "winner_selected": false
+      },
+      "optimizer_state_unchanged": true,
+      "parameter_versions_unchanged": true,
+      "peak_with_moments": {
+        "allocated_bytes": 36546141184,
+        "peak_allocated_bytes": 40805950464,
+        "peak_reserved_bytes": 43234885632,
+        "reserved_bytes": 43234885632
+      },
+      "probe": 1,
+      "promotion_allowed": false,
+      "qualification_allowed": false,
+      "quality_certified": false,
+      "route_qualified": false,
+      "schema": "olmo-granite-two-source-gate-feasibility-pre-cap-observation/v1",
+      "stage": "probe-1-moments-resident-pass-complete",
+      "winner_selected": false
+    },
+    "run-v1/pre-cap-observations/probe-02.json": {
+      "arm": "two_source_scalar_gate_pure_kl",
+      "case_id": "wikitext-train-c0ab49320a3fd6cb02adf251",
+      "extreme": "maximum_source",
+      "gate_saved_state_contract": "frozen_source_reference_and_two_int64_index_vectors",
+      "nvidia_smi": {
+        "gpu": {
+          "free_bytes": 18328059904,
+          "total_bytes": 85520809984,
+          "uuid": "GPU-884d201e-f9b6-7c1f-7dce-0fed92e25b2e"
+        },
+        "own_bytes": 47305457664,
+        "processes": [
+          {
+            "pid": 68068,
+            "used_bytes": 19369295872
+          },
+          {
+            "pid": 525873,
+            "used_bytes": 47305457664
+          }
+        ]
+      },
+      "observed_unix": 1791089188.8984642,
+      "optimizer_state": {
+        "expected_step": 1,
+        "fully_initialized": true,
+        "parameters": 10,
+        "promotion_allowed": false,
+        "qualification_allowed": false,
+        "quality_certified": false,
+        "route_qualified": false,
+        "rows": [
+          {
+            "exp_avg_data_ptr": 125195578769408,
+            "exp_avg_device": "cuda:0",
+            "exp_avg_dtype": "torch.float32",
+            "exp_avg_finite": true,
+            "exp_avg_present": true,
+            "exp_avg_sq_data_ptr": 125197256491008,
+            "exp_avg_sq_device": "cuda:0",
+            "exp_avg_sq_dtype": "torch.float32",
+            "exp_avg_sq_finite": true,
+            "exp_avg_sq_nonnegative": true,
+            "exp_avg_sq_present": true,
+            "exp_avg_sq_version": 2,
+            "exp_avg_version": 1,
+            "name": "encoder",
+            "shape": [
+              40,
+              16384,
+              256
+            ],
+            "step": 1.0
+          },
+          {
+            "exp_avg_data_ptr": 125211240644608,
+            "exp_avg_device": "cuda:0",
+            "exp_avg_dtype": "torch.float32",
+            "exp_avg_finite": true,
+            "exp_avg_present": true,
+            "exp_avg_sq_data_ptr": 125196249858048,
+            "exp_avg_sq_device": "cuda:0",
+            "exp_avg_sq_dtype": "torch.float32",
+            "exp_avg_sq_finite": true,
+            "exp_avg_sq_nonnegative": true,
+            "exp_avg_sq_present": true,
+            "exp_avg_sq_version": 2,
+            "exp_avg_version": 1,
+            "name": "decoder",
+            "shape": [
+              40,
+              256,
+              2048
+            ],
+            "step": 1.0
+          },
+          {
+            "exp_avg_data_ptr": 125212952910848,
+            "exp_avg_device": "cuda:0",
+            "exp_avg_dtype": "torch.float32",
+            "exp_avg_finite": true,
+            "exp_avg_present": true,
+            "exp_avg_sq_data_ptr": 125212954001408,
+            "exp_avg_sq_device": "cuda:0",
+            "exp_avg_sq_dtype": "torch.float32",
+            "exp_avg_sq_finite": true,
+            "exp_avg_sq_nonnegative": true,
+            "exp_avg_sq_present": true,
+            "exp_avg_sq_version": 2,
+            "exp_avg_version": 1,
+            "name": "bias",
+            "shape": [
+              40,
+              1,
+              2048
+            ],
+            "step": 1.0
+          },
+          {
+            "exp_avg_data_ptr": 125235135315968,
+            "exp_avg_device": "cuda:0",
+            "exp_avg_dtype": "torch.float32",
+            "exp_avg_finite": true,
+            "exp_avg_present": true,
+            "exp_avg_sq_data_ptr": 125225854304256,
+            "exp_avg_sq_device": "cuda:0",
+            "exp_avg_sq_dtype": "torch.float32",
+            "exp_avg_sq_finite": true,
+            "exp_avg_sq_nonnegative": true,
+            "exp_avg_sq_present": true,
+            "exp_avg_sq_version": 2,
+            "exp_avg_version": 1,
+            "name": "residual_down",
+            "shape": [
+              40,
+              256,
+              64
+            ],
+            "step": 1.0
+          },
+          {
+            "exp_avg_data_ptr": 125211324530688,
+            "exp_avg_device": "cuda:0",
+            "exp_avg_dtype": "torch.float32",
+            "exp_avg_finite": true,
+            "exp_avg_present": true,
+            "exp_avg_sq_data_ptr": 125196417630208,
+            "exp_avg_sq_device": "cuda:0",
+            "exp_avg_sq_dtype": "torch.float32",
+            "exp_avg_sq_finite": true,
+            "exp_avg_sq_nonnegative": true,
+            "exp_avg_sq_present": true,
+            "exp_avg_sq_version": 2,
+            "exp_avg_version": 1,
+            "name": "residual_up",
+            "shape": [
+              40,
+              64,
+              2048
+            ],
+            "step": 1.0
+          },
+          {
+            "exp_avg_data_ptr": 125212954329088,
+            "exp_avg_device": "cuda:0",
+            "exp_avg_dtype": "torch.float32",
+            "exp_avg_finite": true,
+            "exp_avg_present": true,
+            "exp_avg_sq_data_ptr": 125212954656768,
+            "exp_avg_sq_device": "cuda:0",
+            "exp_avg_sq_dtype": "torch.float32",
+            "exp_avg_sq_finite": true,
+            "exp_avg_sq_nonnegative": true,
+            "exp_avg_sq_present": true,
+            "exp_avg_sq_version": 2,
+            "exp_avg_version": 1,
+            "name": "film_scale_weight",
+            "shape": [
+              40,
+              8,
+              256
+            ],
+            "step": 1.0
+          },
+          {
+            "exp_avg_data_ptr": 125212953607168,
+            "exp_avg_device": "cuda:0",
+            "exp_avg_dtype": "torch.float32",
+            "exp_avg_finite": true,
+            "exp_avg_present": true,
+            "exp_avg_sq_data_ptr": 125212954984448,
+            "exp_avg_sq_device": "cuda:0",
+            "exp_avg_sq_dtype": "torch.float32",
+            "exp_avg_sq_finite": true,
+            "exp_avg_sq_nonnegative": true,
+            "exp_avg_sq_present": true,
+            "exp_avg_sq_version": 2,
+            "exp_avg_version": 1,
+            "name": "film_scale_bias",
+            "shape": [
+              40,
+              1,
+              256
+            ],
+            "step": 1.0
+          },
+          {
+            "exp_avg_data_ptr": 125212955025408,
+            "exp_avg_device": "cuda:0",
+            "exp_avg_dtype": "torch.float32",
+            "exp_avg_finite": true,
+            "exp_avg_present": true,
+            "exp_avg_sq_data_ptr": 125212955353088,
+            "exp_avg_sq_device": "cuda:0",
+            "exp_avg_sq_dtype": "torch.float32",
+            "exp_avg_sq_finite": true,
+            "exp_avg_sq_nonnegative": true,
+            "exp_avg_sq_present": true,
+            "exp_avg_sq_version": 2,
+            "exp_avg_version": 1,
+            "name": "film_shift_weight",
+            "shape": [
+              40,
+              8,
+              256
+            ],
+            "step": 1.0
+          },
+          {
+            "exp_avg_data_ptr": 125192221229056,
+            "exp_avg_device": "cuda:0",
+            "exp_avg_dtype": "torch.float32",
+            "exp_avg_finite": true,
+            "exp_avg_present": true,
+            "exp_avg_sq_data_ptr": 125192221270016,
+            "exp_avg_sq_device": "cuda:0",
+            "exp_avg_sq_dtype": "torch.float32",
+            "exp_avg_sq_finite": true,
+            "exp_avg_sq_nonnegative": true,
+            "exp_avg_sq_present": true,
+            "exp_avg_sq_version": 2,
+            "exp_avg_version": 1,
+            "name": "film_shift_bias",
+            "shape": [
+              40,
+              1,
+              256
+            ],
+            "step": 1.0
+          },
+          {
+            "exp_avg_data_ptr": 125245954456064,
+            "exp_avg_device": "cuda:0",
+            "exp_avg_dtype": "torch.float32",
+            "exp_avg_finite": true,
+            "exp_avg_present": true,
+            "exp_avg_sq_data_ptr": 125245954456576,
+            "exp_avg_sq_device": "cuda:0",
+            "exp_avg_sq_dtype": "torch.float32",
+            "exp_avg_sq_finite": true,
+            "exp_avg_sq_nonnegative": true,
+            "exp_avg_sq_present": true,
+            "exp_avg_sq_version": 2,
+            "exp_avg_version": 1,
+            "name": "alpha",
+            "shape": [
+              40
+            ],
+            "step": 1.0
+          }
+        ],
+        "schema": "olmo-granite-two-source-gate-feasibility-optimizer-state/v1",
+        "winner_selected": false
+      },
+      "optimizer_state_unchanged": true,
+      "parameter_versions_unchanged": true,
+      "peak_with_moments": {
+        "allocated_bytes": 36546217472,
+        "peak_allocated_bytes": 40805952512,
+        "peak_reserved_bytes": 46592425984,
+        "reserved_bytes": 46592425984
+      },
+      "probe": 2,
+      "promotion_allowed": false,
+      "qualification_allowed": false,
+      "quality_certified": false,
+      "route_qualified": false,
+      "schema": "olmo-granite-two-source-gate-feasibility-pre-cap-observation/v1",
+      "stage": "probe-2-moments-resident-pass-complete",
+      "winner_selected": false
+    }
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "raw_response": {
+    "bytes": 85424,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/feasibility-recompute-v1/recompute-memory-failure-remote-response-v1.json",
+    "sha256": "b40c771bf0d552d6beb631091ccd1de42efffadffc12daddb1e3f78da68e5805"
+  },
+  "route_qualified": false,
+  "schema": "olmo-granite-two-source-gate-recompute-memory-failure-evidence/v1",
+  "task_pids_absent": [
+    525872,
+    525873
+  ],
+  "tensor_files_copied": 0,
+  "tensor_files_hashed": 0,
+  "winner_selected": false
+}

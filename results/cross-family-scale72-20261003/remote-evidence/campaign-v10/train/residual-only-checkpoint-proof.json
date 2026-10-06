@@ -1,0 +1,78 @@
+{
+  "campaign": "campaign-v10",
+  "checkpoint_payloads_remain_in_place": true,
+  "checkpoint_sha256": {
+    "step-00000.pt": "3bdd0fd9b4381efb5ab9cbdd817f50f8c0861daac0490037bb16cf79c60f3fc1",
+    "step-00128.pt": "74356d16e47fb15ce4de50dde2dfbfd52e8ee747a16967b1a9f7e662475ba266",
+    "step-00256.pt": "432889c2903dbfa42cac8fffe8286d3e2e0602c282142ede3f54867219d985b9",
+    "step-00384.pt": "ee1b9ad4277aa636eb90fcdab0175531808859583cdb3016116a75896abb039a",
+    "step-00512.pt": "2a56276243304a757e024b9cf711f36227776c84bcab05b24f3075b9b61f29f9"
+  },
+  "checkpoints": [
+    {
+      "all_floating_state_finite": true,
+      "changed_residual_parameters": [],
+      "frozen_state_bit_identical": true,
+      "step": 0
+    },
+    {
+      "all_floating_state_finite": true,
+      "changed_residual_parameters": [
+        "down",
+        "up"
+      ],
+      "frozen_state_bit_identical": true,
+      "step": 128
+    },
+    {
+      "all_floating_state_finite": true,
+      "changed_residual_parameters": [
+        "down",
+        "up"
+      ],
+      "frozen_state_bit_identical": true,
+      "step": 256
+    },
+    {
+      "all_floating_state_finite": true,
+      "changed_residual_parameters": [
+        "down",
+        "up"
+      ],
+      "frozen_state_bit_identical": true,
+      "step": 384
+    },
+    {
+      "all_floating_state_finite": true,
+      "changed_residual_parameters": [
+        "down",
+        "up"
+      ],
+      "frozen_state_bit_identical": true,
+      "step": 512
+    }
+  ],
+  "config_sha256": "a922615518cfe66e3a5dc36a6b71eda60514b68daa5b7651a18f23a7cb73305e",
+  "cpu_only": true,
+  "frozen_fields": [
+    "selected",
+    "x_mean",
+    "x_scale",
+    "y_mean",
+    "y_scale",
+    "weight",
+    "bias"
+  ],
+  "frozen_state_bit_identical_all_checkpoints": true,
+  "models_captures_or_evaluation_loaded": false,
+  "parent_step0_sha256": "2543dae24db658c7ad9835ebe7ac9d6720ba707142d54f165719a1eecd85bd41",
+  "schema_version": "scale72-residual-only-checkpoint-proof/v1",
+  "script_sha256": "018506543c37a62b62edebe26ad21eb57ed764d209d6979e591b9fd19f45198e",
+  "step0_matches_v7_all_state": true,
+  "train_done_sha256": "1de7039bb8107878c5544d639ef6d1c50e0f74038e078c20dc19f2f4aa496a71",
+  "training_policy_sha256": {
+    "smoke": "4a3c190b50a4d1e66da45e85c4b0c982829a80eb325b7807780ff7d3c6ae977a",
+    "train": "415004370d94c302cb4268a3897c94db373e6599a5f9bf8401d3713fd8f48df3"
+  },
+  "validation_passed": true
+}

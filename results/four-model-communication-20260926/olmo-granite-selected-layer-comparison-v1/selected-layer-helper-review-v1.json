@@ -1,0 +1,41 @@
+{
+  "approved": true,
+  "ast_delta": [
+    "DIMENSIONS.source_width:6144_to_8192",
+    "PRIMARY_MONOTONE:accepted_OLMo_vector"
+  ],
+  "calibration_acceptance": {
+    "bytes": 1026,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/calibration-v1/calibration-independent-acceptance-v1.json",
+    "sha256": "809c708cf54df0b94f9047b4ea8ec8f9bd79a93a4086f26100e9c9d2fcc011f1"
+  },
+  "helper": {
+    "bytes": 18733,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/selected_layer_training.py",
+    "sha256": "e686dd2f531bbdc7cd2e0507de7fa5181d6d8053fc7dd349c4a7bdcc60b8b311"
+  },
+  "initializer_gpu_approved": false,
+  "parent_helper": {
+    "bytes": 18736,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-selected-layer-comparison-v1/selected_layer_training.py",
+    "sha256": "25d0f2922e3f987dfebd0da4f1c73602bc782d7d6dcf26b42ccb6f72d6dee866"
+  },
+  "promotion_allowed": false,
+  "pyright_errors": 0,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reviewer": "coverage_eval_collector",
+  "route_qualified": false,
+  "ruff": "passed",
+  "schema": "olmo-granite-selected-layer-helper-review/v1",
+  "scope": "helper_seam_only",
+  "tests": {
+    "bytes": 4978,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/test_selected_layer_training.py",
+    "sha256": "b7b9998dd663328936c2070bf53ce6ce08d51fec0353d8a79c3fe5591d40f85f"
+  },
+  "tests_passed": 4,
+  "training_gpu_approved": false,
+  "verdict": "APPROVE_MAPPING_ONLY_RECEIVER_HELPER",
+  "winner_selected": false
+}

@@ -1,0 +1,108 @@
+{
+  "accepted_initializer_manifest": {
+    "bytes": 3978,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/training-resource-contract-v1/upload-v1/initialized-adapter-manifest.json",
+    "sha256": "e5aaebf65cd055dfcf406cef1dbe89eeefd5b5a9e6d79050a0cbe130d7167a83"
+  },
+  "allowed_repair": [
+    "After strict CPU state loading, move the base adapter to cuda:0 in float32 before checking exact equality against the unchanged accepted 13-tensor CUDA manifest.",
+    "Only after that exact check, install the treatment gate on the selected-buffer device. Remove the later redundant device move.",
+    "Add regressions exercising the real accepted manifest device contract for both arms and retaining rejection of changed state, dtype, shape, and extra gate state.",
+    "Use a separate feasibility-device-contract-v1 attempt, preserving every original artifact and the original failed run."
+  ],
+  "created_at": "2026-10-03T15:43:30.172729+00:00",
+  "failed_output": {
+    "completed_probes": 0,
+    "lock_released": true,
+    "optimizer_steps": 0,
+    "protected_pid": 68068,
+    "returncode": 1,
+    "strict_zero": true,
+    "task_pids_absent": [
+      515913,
+      515914
+    ],
+    "tensor_files": 0,
+    "tensor_files_hashed": 0
+  },
+  "failed_phase_config": {
+    "bytes": 14507,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/feasibility-v1/protocol-h100-v1.json",
+    "sha256": "2f0495ca4592fec27ac9b6483b79d47d36e49624389560115a4feff14014c901"
+  },
+  "failed_phase_manifest": {
+    "bytes": 4615,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/feasibility-v1/upload-manifest-v1.json",
+    "sha256": "d2c7881fd6f43bff875aaacc02ed3aaf202e87cc92c5816b6727c36857adeaf8"
+  },
+  "failed_producer": {
+    "bytes": 70705,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/feasibility-v1/feasibility_phase.py",
+    "sha256": "010b4915fca6e3a6499e6a4fda447468783f62fb90b0964ae0ba7aca63659f96"
+  },
+  "failure_evidence": {
+    "bytes": 13136,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/feasibility-v1/startup-failure-evidence-v1.json",
+    "sha256": "a8d8ace1ee32e1ad2559d69b28edd4d01bac476081c4aaff769fc6ee21f1762f"
+  },
+  "fixed_scientific_contract": {
+    "cohort_selection_or_retraining_permitted": false,
+    "endpoint_files": 0,
+    "forward_backward_passes": 8,
+    "full_paired_training_permitted_before_accepted_feasibility": false,
+    "gate_definition_or_initializer_change_permitted": false,
+    "historical_tensors_stat_only": true,
+    "inner_timeout_seconds": 780,
+    "manifest_device_normalization_permitted": false,
+    "optimizer_and_extreme_cases_unchanged": true,
+    "optimizer_steps": 4,
+    "probes": 4,
+    "resource_cap_change_permitted": false,
+    "source_only_and_source_zero_controls_unchanged": true,
+    "threshold_change_permitted": false,
+    "timeout_seconds": 900
+  },
+  "fresh_dev": {
+    "bytes": 2373945,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/data-v1/fresh-dev-cases-v1.json",
+    "sha256": "4b9b20161691856cf2d738ff3df2d5cdd37e80d89be8f93b77e1d62bccfcbd5d"
+  },
+  "fresh_dev_acceptance": {
+    "bytes": 719,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/data-v1/fresh-dev-independent-acceptance-v1.json",
+    "sha256": "bd76599870bccc1c7b3573723e71c36850b215200f323f13225090924a790b60"
+  },
+  "interpretation": "Infrastructure-only startup repair; no scientific result or memory-feasibility result exists from the failed attempt.",
+  "launch_gates": [
+    "Independent device-order repair and regression review.",
+    "Exact concrete configuration/archive readiness binding this amendment and failure evidence.",
+    "Verified upload hashes, remote CPU preflight and fresh idle GPU/lock/resource admission."
+  ],
+  "original_plan": {
+    "bytes": 16546,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/PLAN.md",
+    "sha256": "658ac801300392103fcc6450eb878397c0bf692919ff73f557957867e8613368"
+  },
+  "original_prospective_inputs": {
+    "bytes": 33080,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/prospective-inputs-v1.json",
+    "sha256": "04903ac0fecb4d0c79d4310a8768465e662bdf6784c52e596f2e2c1b1162b8c1"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reason": "The accepted initialized-adapter manifest includes device=cuda for all 13 tensors. The failed producer compared its freshly CPU-loaded adapter against that full manifest before moving it to CUDA. This deterministic device-order mismatch stopped execution before the first forward/backward or optimizer step.",
+  "resource_amendment": {
+    "bytes": 6077,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/feasibility-resource-amendment-v1.json",
+    "sha256": "9e2d7f0e0cfa836ce85cb71a1942be2e45ca924dc4d19bc841008a5fdca63b13"
+  },
+  "resource_amendment_review": {
+    "bytes": 1544,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/feasibility-resource-amendment-review-v1.json",
+    "sha256": "af1894836582177c5cc9a750f85bfcbae4e29e5147e64f3fd6c818184cfe0d38"
+  },
+  "route_qualified": false,
+  "schema": "olmo-granite-two-source-gate-feasibility-device-retry-amendment/v1",
+  "winner_selected": false
+}

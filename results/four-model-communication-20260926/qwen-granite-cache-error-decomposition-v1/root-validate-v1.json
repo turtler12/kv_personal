@@ -1,0 +1,78 @@
+{
+  "bundle": {
+    "bytes": 1084,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-error-decomposition-v1/bundle-v1.json",
+    "sha256": "932ff4c0a005a24798f8bf6e98272f86f41a01e70baa0960b7f65bc2348c7785"
+  },
+  "code_review": {
+    "bytes": 1872,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-error-decomposition-v1/code-independent-review-v1.json",
+    "sha256": "04811df5e519f881c2513ed5f771148d83b6165d0f96dc669a505e0cd37b7d28"
+  },
+  "config": {
+    "bytes": 4598,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-error-decomposition-v1/protocol-gh200-v1.json",
+    "sha256": "8e495085cdb9746e707694c1da4f6118cd13fb7b958b03b2517bfa83f93e1059"
+  },
+  "config_sha256": "8e495085cdb9746e707694c1da4f6118cd13fb7b958b03b2517bfa83f93e1059",
+  "error": null,
+  "error_type": null,
+  "evidence": [
+    {
+      "action": "validate",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-error-decomposition-v1/validate-v1.validate.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 790,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-error-decomposition-v1/validate-v1.validate.stdout",
+        "sha256": "47405c29c6c598876adf2be65b5392431cae92ce68652db01a0b55dd6579bc91"
+      }
+    }
+  ],
+  "finished_unix": 1791259995.4708328,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "result": {
+    "accepted_cases_verified": 64,
+    "cases_planned": 64,
+    "checkpoint_files_statted": 3,
+    "config_sha256": "8e495085cdb9746e707694c1da4f6118cd13fb7b958b03b2517bfa83f93e1059",
+    "cpu_validation_passed": true,
+    "cuda_initialized": false,
+    "endpoint_case_executions_planned": 128,
+    "gpu_started": false,
+    "imported_helpers": [
+      "continuation_scoring",
+      "fit_probe",
+      "mesh_adapter",
+      "mesh_architectures",
+      "mesh_rendering",
+      "resource_guard",
+      "roster_runtime",
+      "selected_layer_training",
+      "transfer_controls",
+      "transfer_runtime"
+    ],
+    "native_reference_files_statted": 64,
+    "promotion_allowed": false,
+    "qualification_allowed": false,
+    "quality_certified": false,
+    "route_qualified": false,
+    "schema": "qwen-granite-cache-error-decomposition-cpu-validation/v1",
+    "source_files_statted": 64,
+    "tensor_values_loaded": 0,
+    "torch_imported": true,
+    "winner_selected": false
+  },
+  "route_qualified": false,
+  "schema": "qwen-granite-cache-error-decomposition-operator-receipt/v1",
+  "stage": "validate",
+  "started_unix": 1791259993.1871412,
+  "success": true,
+  "winner_selected": false
+}

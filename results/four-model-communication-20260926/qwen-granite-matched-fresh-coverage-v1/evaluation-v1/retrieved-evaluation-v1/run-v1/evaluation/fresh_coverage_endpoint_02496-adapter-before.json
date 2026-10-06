@@ -1,0 +1,176 @@
+{
+  "finite": true,
+  "manifest_sha256": "b6577fda905ad7cafe635f01004fb709d53d2eb89e7670fa609c0277caaa376e",
+  "tensor_count": 13,
+  "tensors": [
+    {
+      "count": 81920,
+      "device": "cuda",
+      "dtype": "torch.float32",
+      "finite": true,
+      "name": "bias",
+      "native_sha256": "780e2a92bf69a8078a8797d5bbf7c94bf87b823260fd77d9a72dae85875511c9",
+      "shape": [
+        40,
+        1,
+        2048
+      ]
+    },
+    {
+      "count": 20971520,
+      "device": "cuda",
+      "dtype": "torch.float32",
+      "finite": true,
+      "name": "decoder",
+      "native_sha256": "875b6e4ea2cef0d0eb0475c9449b54bc770b7076b70d4b2fe936b21a8330c67b",
+      "shape": [
+        40,
+        256,
+        2048
+      ]
+    },
+    {
+      "count": 41943040,
+      "device": "cuda",
+      "dtype": "torch.float32",
+      "finite": true,
+      "name": "encoder",
+      "native_sha256": "8e8a2d865a4139e2675851a462c63ed520c1a2d9ff16a31bf2dc3bf6591efec9",
+      "shape": [
+        40,
+        4096,
+        256
+      ]
+    },
+    {
+      "count": 10240,
+      "device": "cuda",
+      "dtype": "torch.float32",
+      "finite": true,
+      "name": "film_scale_bias",
+      "native_sha256": "f6fd90531201a6e368f65570962b1032de3fbe678cae654be93ba4e2d5150209",
+      "shape": [
+        40,
+        1,
+        256
+      ]
+    },
+    {
+      "count": 81920,
+      "device": "cuda",
+      "dtype": "torch.float32",
+      "finite": true,
+      "name": "film_scale_weight",
+      "native_sha256": "dde11db05c345081196348fea3a1b0b24c3f4cd6dec8838b2b86ad0580109a81",
+      "shape": [
+        40,
+        8,
+        256
+      ]
+    },
+    {
+      "count": 10240,
+      "device": "cuda",
+      "dtype": "torch.float32",
+      "finite": true,
+      "name": "film_shift_bias",
+      "native_sha256": "3a8acf130301ee50dc69127892b46654cb34393166676b4dd2ab65741ec22a15",
+      "shape": [
+        40,
+        1,
+        256
+      ]
+    },
+    {
+      "count": 81920,
+      "device": "cuda",
+      "dtype": "torch.float32",
+      "finite": true,
+      "name": "film_shift_weight",
+      "native_sha256": "f12c4fca1ebc51009701e1727446f0d31f24f2071219ae6e1eb5ac954ee961f2",
+      "shape": [
+        40,
+        8,
+        256
+      ]
+    },
+    {
+      "count": 655360,
+      "device": "cuda",
+      "dtype": "torch.float32",
+      "finite": true,
+      "name": "residual_down",
+      "native_sha256": "975e7c1243470f652bb33346e90641abe30b796865a02ea070facea820436e2f",
+      "shape": [
+        40,
+        256,
+        64
+      ]
+    },
+    {
+      "count": 5242880,
+      "device": "cuda",
+      "dtype": "torch.float32",
+      "finite": true,
+      "name": "residual_up",
+      "native_sha256": "141b01b765d79f7a53936c538bfe2a901ce5b65e5e2c753e2a39fb33894484eb",
+      "shape": [
+        40,
+        64,
+        2048
+      ]
+    },
+    {
+      "count": 163840,
+      "device": "cuda",
+      "dtype": "torch.float32",
+      "finite": true,
+      "name": "x_mean",
+      "native_sha256": "4defe3d2e496af7227c8a414b5d6b2411832a854182e96590276aeaf3f8634d7",
+      "shape": [
+        40,
+        1,
+        4096
+      ]
+    },
+    {
+      "count": 163840,
+      "device": "cuda",
+      "dtype": "torch.float32",
+      "finite": true,
+      "name": "x_scale",
+      "native_sha256": "6e4b00f769b0b3b26d36dec8d1e058607b1f27cc3062d806a41e834c561ca844",
+      "shape": [
+        40,
+        1,
+        4096
+      ]
+    },
+    {
+      "count": 81920,
+      "device": "cuda",
+      "dtype": "torch.float32",
+      "finite": true,
+      "name": "y_mean",
+      "native_sha256": "b24509677f986a0a5d34c3bcef65982fbb0e4f0b5dff1968ef85e050c2c365a1",
+      "shape": [
+        40,
+        1,
+        2048
+      ]
+    },
+    {
+      "count": 81920,
+      "device": "cuda",
+      "dtype": "torch.float32",
+      "finite": true,
+      "name": "y_scale",
+      "native_sha256": "deab94e6d60266ecfca5b51a20ea9a58026ee80189548338d879c2a9aca64f30",
+      "shape": [
+        40,
+        1,
+        2048
+      ]
+    }
+  ]
+}

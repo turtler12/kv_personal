@@ -1,0 +1,14 @@
+{
+  "config_sha256": "a844aabb492f3249000cb5a508c6cd2ddc0d2aacb6f031a0470325ece87a1c4a",
+  "finished_unix": 1791245142.6073658,
+  "operator": {
+    "bytes": 6036,
+    "path": "/private/tmp/qg_layer_stage_20261005.py",
+    "sha256": "7c70debfef13d922b7b934cca3b44e4d9bf70f76ca3018fa4742d5cf3b43263d"
+  },
+  "returncode": 0,
+  "stage": "status",
+  "started_unix": 1791245141.3197608,
+  "stderr": "",
+  "stdout": "{\"observed_unix\": 1791245142.5469038, \"files\": {\"dispatch.json\": {\"config_sha256\": \"a844aabb492f3249000cb5a508c6cd2ddc0d2aacb6f031a0470325ece87a1c4a\", \"monitor_pid\": 567098, \"output\": \"/home/ubuntu/model-mesh-20260926/qwen-granite-layer-correspondence-v1/attempt-v1/run-v1\", \"promotion_allowed\": false, \"qualification_allowed\": false, \"quality_certified\": false, \"route_qualified\": false, \"schema\": \"qwen-granite-layer-diagnostic-dispatch/v1\", \"unix\": 1791245040.402975, \"winner_selected\": false}, \"launch.json\": {\"config_sha256\": \"a844aabb492f3249000cb5a508c6cd2ddc0d2aacb6f031a0470325ece87a1c4a\", \"cublas_workspace_config\": \":4096:8\", \"monitor_pid\": 567098, \"pid\": 567099, \"promotion_allowed\": false, \"qualification_allowed\": false, \"quality_certified\": false, \"route_qualified\": false, \"started_unix\": 1791245040.4278238, \"timeout_seconds\": 900.0, \"winner_selected\": false}}, \"progress_rows\": 114, \"latest_progress\": {\"completed\": 48, \"phase\": \"validation\", \"resources\": {\"allocator\": {\"allocated_bytes\": 32717013504, \"max_allocated_bytes\": 33526267392, \"max_reserved_bytes\": 33917239296, \"reserved_bytes\": 32719765504}, \"free_disk_bytes\": 2339482845184, \"gpu\": {\"free_bytes\": 29898047488, \"total_bytes\": 102625181696, \"uuid\": \"GPU-6921986c-762e-7cca-b03f-abc354e13109\"}, \"host_memory\": {\"available_bytes\": 481088438272, \"process_rss_bytes\": 3320971264}, \"own_bytes\": 33600569344, \"processes\": [{\"pid\": 567099, \"used_bytes\": 33600569344}], \"unix\": 1791245141.8999689}, \"stage\": \"native_cache_capture\", \"total\": 64, \"unix\": 1791245141.8999722}, \"gpu_owners\": \"GPU-6921986c-762e-7cca-b03f-abc354e13109, 567099, 32962\\n\"}\n"
+}

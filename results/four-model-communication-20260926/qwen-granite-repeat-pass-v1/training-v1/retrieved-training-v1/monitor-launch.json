@@ -1,0 +1,21 @@
+{
+  "arguments": [
+    "/home/ubuntu/model-mesh-20260926/runtime/bin/python",
+    "/home/ubuntu/model-mesh-20260926/qwen-granite-repeat-pass-v1/training-v1/code-v1/launch_training.py",
+    "--config",
+    "/home/ubuntu/model-mesh-20260926/qwen-granite-repeat-pass-v1/training-v1/code-v1/protocol-gh200-v1.json",
+    "--config-sha256",
+    "4bfe74f6f410aea5a204a4e4d321ea11cd7517c5054b4d61a30530cbdab8666a",
+    "--monitor"
+  ],
+  "config_sha256": "4bfe74f6f410aea5a204a4e4d321ea11cd7517c5054b4d61a30530cbdab8666a",
+  "monitor_pid": 512326,
+  "output": "/home/ubuntu/model-mesh-20260926/qwen-granite-repeat-pass-v1/training-v1/attempt-v1/run-v1",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-repeat-pass-training-monitor-launch/v1",
+  "unix": 1791037659.0655878,
+  "winner_selected": false
+}

@@ -1,0 +1,25 @@
+{
+  "claim_collector_sha256": "680bd6d03ec1821715a0cabff732b64fafb40fc0e821913a97033a620de05975",
+  "claim_inventory_files": 24,
+  "collector_reexecuted": false,
+  "config_sha256": "149378072c6c9101eef01c1f86a961f692b62902a5e633f3f1f224054f35bdf9",
+  "historical_tensor_reads": 0,
+  "monitor_arguments": [
+    "/home/ubuntu/model-mesh-20260926/runtime/bin/python",
+    "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/evaluation-v1/code-v1/launch_evaluation.py",
+    "--config",
+    "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/evaluation-v1/code-v1/protocol-gh200-v1.json",
+    "--config-sha256",
+    "149378072c6c9101eef01c1f86a961f692b62902a5e633f3f1f224054f35bdf9",
+    "--monitor"
+  ],
+  "observed_utc": "2026-10-05T19:02:31.476134+00:00",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reason": "Additional metadata-only verification after stricter monitor and recovery-claim checks were identified in the prospective H100 collector; accepted GH evidence is unchanged.",
+  "route_qualified": false,
+  "schema": "qwen-granite-latent-capacity-evaluation-additional-metadata-audit/v1",
+  "verdict": "PASS_ACTUAL_MONITOR_ARGUMENTS_AND_LOCAL_CLAIM_IDENTITY",
+  "winner_selected": false
+}

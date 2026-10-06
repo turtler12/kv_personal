@@ -1,0 +1,13 @@
+{
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "result": {
+    "bytes": 4363,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/initialization-trace-retry-v1/attempt-v1/run-v1/result.json",
+    "sha256": "f9c7a72fbcb7c7fa7261f6ff67e65776254e1d05c11b68b352808e477ac564b9"
+  },
+  "route_qualified": false,
+  "schema": "olmo-granite-selected-layer-initialization-work-complete/v1",
+  "winner_selected": false
+}

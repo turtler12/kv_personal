@@ -1,0 +1,73 @@
+{
+  "all_native_parity_passed": true,
+  "approved": true,
+  "candidate_order": [
+    "pure_kl_control_endpoint_03456",
+    "direct_map_endpoint_03456"
+  ],
+  "checkpoint_files_statted": 3,
+  "child_exit_code": 0,
+  "child_reaped": true,
+  "collector_code_review": {
+    "bytes": 1883,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/evaluation-code-review-v2.json",
+    "sha256": "739cc6f5bc5fdf75f2f8de7640224304a6a7683876c9a36f90ff270ceef4ac3b"
+  },
+  "collector_response": {
+    "bytes": 3625862,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/evaluation-collector-response-v1.json",
+    "sha256": "1d08a6f2607414faecbebb488f144874d41f0859c991867bf9d96683dc17ee6c"
+  },
+  "config": {
+    "bytes": 11798,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/protocol-gh200-v1.json",
+    "sha256": "a13b1feeefe404136c70011f5438624a05c29ce1fa66831f3e9cd9c37a631393"
+  },
+  "config_sha256": "a13b1feeefe404136c70011f5438624a05c29ce1fa66831f3e9cd9c37a631393",
+  "elapsed_seconds": 279.2838089466095,
+  "evaluation_rows": 128,
+  "exact_monitor_arguments_verified": true,
+  "external_owner_baseline_preserved": true,
+  "five_arms_verified": true,
+  "historical_tensor_files_rehashed": 0,
+  "independent_replay_remote_calls": 0,
+  "independent_replay_tensor_hashes": 0,
+  "metadata_files": 30,
+  "native_references_frozen_before_candidates": true,
+  "new_native_reference_bytes_rehashed": 805717760,
+  "new_native_reference_files_rehashed": 64,
+  "operator_compatibility_review": {
+    "bytes": 2509,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/operator-compatibility-code-review-v2.json",
+    "sha256": "f5f5941c6abe2e1c6d3f5b381f0a94767cbd45be0c25cec03047768eec148bcd"
+  },
+  "original_lock_released": true,
+  "physical_closure": {
+    "bytes": 63497,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/evaluation-physical-closure-v1.json",
+    "sha256": "43de5c37bf03ef8bfd9eb81734603492cfcd21de78f59863b3c0a5cb572f6808"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "recorded_utc": "2026-10-06T03:34:48.657760+00:00",
+  "resource_rows": 199,
+  "result": {
+    "bytes": 14606,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/retrieved-evaluation-v1/run-v1/result.json",
+    "sha256": "f264b85d2234128e358f48d816a981016b0045b4b4a39499d2075a7f81480d83"
+  },
+  "reviewer": "/root/local_probe_review",
+  "route_qualified": false,
+  "schema": "qwen-granite-direct-map-quality-evaluation-independent-acceptance/v1",
+  "scope": "Accepted actual held-out execution, physical source controls, metadata lineage and one-time native-reference integrity. All64native references are now historical; never repeat collection/hash/GPU evaluation. Frozen comparator separately determines quality.",
+  "seeded_floating_state_identical_maps_distinct": true,
+  "source_files_statted": 64,
+  "strict_zero_cleanup": true,
+  "task_pids_absent": [
+    573918,
+    573919
+  ],
+  "verdict": "ACCEPT_VALID_DIRECT_MAP_QUALITY_EVALUATION_PHASE",
+  "winner_selected": false
+}

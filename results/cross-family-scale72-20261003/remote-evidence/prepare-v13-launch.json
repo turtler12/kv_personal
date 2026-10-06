@@ -1,0 +1,13 @@
+{
+  "command": [
+    "python3",
+    "-u",
+    "/home/ubuntu/cross-family-scale72-20261003/src-v12/supervise_v13.py",
+    "--phase",
+    "prepare"
+  ],
+  "phase": "prepare",
+  "pid": 2480613,
+  "source_manifest_sha256": "6dc0a9a28ca4cd3ce1eee332bcd49992617676a3b2f4e155c7e34a9f6bb519ad",
+  "started": 1791148120.3070965
+}

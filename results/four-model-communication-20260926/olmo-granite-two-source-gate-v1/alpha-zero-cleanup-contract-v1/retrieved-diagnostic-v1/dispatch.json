@@ -1,0 +1,12 @@
+{
+  "config_sha256": "eed72e5e04e0e54a04c2bcc21a20dbabc80f820bfaa383835b33d1da4762f57d",
+  "monitor_pid": 520249,
+  "output": "/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/alpha-zero-cleanup-contract-v1/attempt-v1/run-v1",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "olmo-granite-two-source-gate-alpha-zero-diagnostic-dispatch/v1",
+  "unix": 1791055593.7406778,
+  "winner_selected": false
+}

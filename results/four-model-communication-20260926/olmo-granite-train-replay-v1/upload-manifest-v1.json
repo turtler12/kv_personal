@@ -1,0 +1,42 @@
+{
+  "contains_tensors": false,
+  "files": {
+    "PLAN.md": {
+      "bytes": 7295,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-train-replay-v1/code-v1/PLAN.md",
+      "sha256": "1938ab041537e51a6ddc215f5770e03a24ce52acedb4a74dda980597820b4030"
+    },
+    "code-review-v1.json": {
+      "bytes": 1297,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-train-replay-v1/code-v1/code-review-v1.json",
+      "sha256": "08f4392716885f1823d1a00c7f33c011f0aa8718fd63bf547e78d6a0d6475c81"
+    },
+    "launch_replay.py": {
+      "bytes": 12859,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-train-replay-v1/code-v1/launch_replay.py",
+      "sha256": "62199aeb4d844cf563dd8ba01009cecf1fadec8029f9809e6537caccafa95e76"
+    },
+    "prospective-plan-approval-v1.json": {
+      "bytes": 551,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-train-replay-v1/code-v1/prospective-plan-approval-v1.json",
+      "sha256": "b684571b537811652517afe7581e98ea468b4ba7e8e282cef91fe7f548d576a0"
+    },
+    "protocol-h100-v1.json": {
+      "bytes": 3184,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-train-replay-v1/code-v1/protocol-h100-v1.json",
+      "sha256": "1376520122613a86ef6377f1f121db852235a4e136258e49342d1e68d36e1dc0"
+    },
+    "replay_phase.py": {
+      "bytes": 50369,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-train-replay-v1/code-v1/replay_phase.py",
+      "sha256": "19d8f10589c8006f3c8e69f8688de8b843ccfd58de55070bad5a58413da1d56b"
+    },
+    "selection-v1.json": {
+      "bytes": 39071,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-train-replay-v1/code-v1/selection-v1.json",
+      "sha256": "68dc05fb5361a63025b3361d9590ce7dd8064a3fd84f94af9de88f93e4049c15"
+    }
+  },
+  "remote_directory": "/home/ubuntu/model-mesh-20260926/olmo-granite-train-replay-v1/code-v1",
+  "schema": "selected-layer-upload/v1"
+}

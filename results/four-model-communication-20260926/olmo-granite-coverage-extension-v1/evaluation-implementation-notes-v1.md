@@ -1,0 +1,15 @@
+# Extension evaluation implementation handoff
+
+Read-only mapping by /root/qwen_granite_fit, recorded by root before any extension DEV execution. Implementation is NOT yet done. No DEV forwards or tensors have been made for this stage.
+
+Adapt `olmo-granite-route-v1/evaluation-manifest-device-retry-v1/upload-v1/eval_phase.py` and its final collector, launcher, operator, builder and accepted postprocessor to extension-local files. Schemas use `olmo-granite-coverage-extension-evaluation-*/v1`. Candidates are exactly `current_endpoint` (accepted endpoint-02048, step2048, old checkpoint schema) and `extended_endpoint` (independently accepted endpoint-04096, step4096, extension schema). Seeded untrained remains a control. Remove initialized-start candidate/bindings.
+
+Before helper/model execution, require accepted extension training result, physical closure, independent acceptance, ENDPOINT-FROZEN.json and evaluation_observed:false. Data uses validation_ids, NOT validation_order_sha256; donors use wrong_source_ids and wrong_source_evidence. Capture source manifest contains2112new rows, but eval may load/stat only64DEV rows. Preserve frozen cyclic within-bucket donor mapping. No DEV continuation/target/recipient/metric/native-generation before independent endpoint acceptance.
+
+Freeze exactly64fresh native references before either candidate; candidates use identical case order/reference files/donors/controls. Five arms: native_cached, mapped_correct_source, physical_source_zero, within_bucket_wrong_source, seeded_untrained. Keep cached-suffix/source-only proof, strictzero cleanup,1800outer/1680inner bounds and1GiBnewnative budget.128measurement rows. Comparator remains existing compare_extension.summarize(), which transparently aliases old/new endpoint names and uses unchanged relative gates. All128nativeparity rows must pass before any scientific verdict. Quality flags remainfalse.
+
+Builder binds new data/capture/training acceptance, baseline02048 lineage, seededcontrol lineage, accepted04096 metadata, frozen comparator and exact new remote root. Postprocessor requires independent evaluation acceptance before comparison.
+
+Collector: checkpoint set exactly current_endpoint_checkpoint, extended_endpoint_checkpoint, seeded_untrained_checkpoint. Stat3checkpoints+64source tensors before/after, crosslink accepted metadata/closures; hash NO historical source/checkpoint tensors. Before prehash, physical .pt inventory must equal exactly64declarednative paths, no extras/omissions/symlinks/outside-native. Only64newnative hashesonce;metadataonlytransport. Record source_files_statted64, historical_source_files_rehashed0, checkpoint_files_statted3, historical_checkpoint_files_rehashed0, new_native_reference_files_rehashed64, strictzero.
+
+Tests: reject absent/unaccepted04096 before CUDA/models; candidate loader only02048/2048 and04096/4096; reject initializedstart; fresh64order/donors exact; all64refs frozen before either candidate; extra.pt rejected prehash; historical stat drift fails without historical hash; postprocessor requires acceptance and uses fixed comparator; builder pins archive filenames/endpoint/comparator/root.

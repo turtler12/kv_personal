@@ -1,0 +1,41 @@
+{
+  "added_updates": 2048,
+  "cumulative_updates": 4096,
+  "endpoint": {
+    "bytes": 5312,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-coverage-extension-v1/training-v1/attempt-v1/run-v1/training/adapter-endpoint-04096.json",
+    "sha256": "03476436f555af09965cab7f29a5dc3af5d0f48e0c95749cc146d366ee0cd7cf"
+  },
+  "endpoint_change_proof": {
+    "bytes": 476,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-coverage-extension-v1/training-v1/attempt-v1/run-v1/training/endpoint-change-proof.json",
+    "sha256": "98331dc3c94d927193d802093ccecd7e7923804a9e6161d67e57c573ed2a39f4"
+  },
+  "evaluation_observed": false,
+  "final_optimizer_state": {
+    "bytes": 1413,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-coverage-extension-v1/training-v1/attempt-v1/run-v1/training/optimizer-state-final.json",
+    "sha256": "88354391e4e3831e778b3bf8f852c89c2f27a08b039480d4471f0d1fdabc3069"
+  },
+  "fresh_optimizer": true,
+  "optimizer_state_resumed": false,
+  "optimizer_steps": 2048,
+  "prior_updates": 2048,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "olmo-granite-coverage-extension-training-endpoint-frozen/v1",
+  "starting_checkpoint_identity": {
+    "bytes": 1355,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-coverage-extension-v1/training-v1/attempt-v1/run-v1/training/starting-checkpoint-identity.json",
+    "sha256": "e7ef4969cb7f31e15520966aa9aedd580e1c606f7613e8806f058ebb6377c602"
+  },
+  "training_summary": {
+    "bytes": 1151,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-coverage-extension-v1/training-v1/attempt-v1/run-v1/training/summary.json",
+    "sha256": "73ead212c823270cb7d0508270ad64f7879a853add8171d1f234a6018cc9c144"
+  },
+  "updates": 2048,
+  "winner_selected": false
+}

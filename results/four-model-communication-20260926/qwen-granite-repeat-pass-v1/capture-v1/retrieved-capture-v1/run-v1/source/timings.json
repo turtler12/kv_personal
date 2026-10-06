@@ -1,0 +1,13 @@
+{
+  "capture_seconds": 6.5205295770429075,
+  "model_load_seconds": 9.499572347849607,
+  "parameter_manifest_after_seconds": 10.152882225811481,
+  "parameter_manifest_before_seconds": 11.308634670916945,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-repeat-pass-source-capture-timings/v1",
+  "total_seconds": 58.3343791263178,
+  "winner_selected": false
+}

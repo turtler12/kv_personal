@@ -1,0 +1,16 @@
+{
+  "bytes": 805715392,
+  "candidate_evaluation_observed": false,
+  "cases": 64,
+  "manifest": {
+    "bytes": 713917,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/evaluation-manifest-device-retry-v1/attempt-v1/run-v1/native/references.json",
+    "sha256": "9ba8f702eb8447c264fb293234a55a933678d4659386593051782538c1b7bacd"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "olmo-granite-route-native-references-frozen/v1",
+  "winner_selected": false
+}

@@ -1,0 +1,32 @@
+{
+  "batch_dimension_preserved": true,
+  "cause": "Evaluation producer and collector assumed rank2 [64,V]; frozen continuation_logits API and accepted Granite native artifacts use rank3 [1,64,49159].",
+  "checkpoint_changed": false,
+  "data_reselected": false,
+  "expected_shape": [
+    1,
+    64,
+    49159
+  ],
+  "failed_adapter_evaluation_rows": 0,
+  "failed_config_sha256": "3b9a470e15c26cf3a4f89ea3e4bb60dcdf26db608917c40f5e84d0a64453569b",
+  "failed_new_native_tensor_files": 0,
+  "failure_metadata": {
+    "bytes": 4490,
+    "path": "results/four-model-communication-20260926/olmo-granite-route-v1/evaluation-readiness-retry-v2/failure-metadata-receipt-v1.json",
+    "sha256": "6260bfd64503dc67fd28ecc2f5e62f15d736d9bda3522538b05cd0bf9f758269"
+  },
+  "native_reference_budget_bytes": 1073741824,
+  "new_root": "results/four-model-communication-20260926/olmo-granite-route-v1/evaluation-native-shape-retry-v1",
+  "original_artifacts_preserved": true,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "quality_gates_changed": false,
+  "raw_native_bytes_64_cases": 805421056,
+  "route_qualified": false,
+  "schema": "olmo-granite-route-native-logits-shape-recovery/v1",
+  "timestamp_utc": "2026-10-03T04:11:28.933092+00:00",
+  "training_repeated": false,
+  "winner_selected": false
+}

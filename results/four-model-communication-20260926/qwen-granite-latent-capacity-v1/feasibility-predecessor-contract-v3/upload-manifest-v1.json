@@ -1,0 +1,182 @@
+{
+  "contains_tensors": false,
+  "files": {
+    "adapter-review.json": {
+      "bytes": 2113,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/feasibility-predecessor-contract-v3/code-v1/adapter-review.json",
+      "sha256": "71cde217c6a227862a6b35ffefc81d73b2e6007323c3e355647ff590055f3da8"
+    },
+    "arithmetic-amendment.md": {
+      "bytes": 5223,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/feasibility-predecessor-contract-v3/code-v1/arithmetic-amendment.md",
+      "sha256": "d63c9b8f05073d19f0e74002ecff2b215f86f9eeff3c12e63f6335946e912150"
+    },
+    "arithmetic-review.json": {
+      "bytes": 1102,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/feasibility-predecessor-contract-v3/code-v1/arithmetic-review.json",
+      "sha256": "def7b83b9577be025871798f326d8af9865812655b469baa9f3356fb360f1442"
+    },
+    "build_bundle.py": {
+      "bytes": 12907,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/feasibility-predecessor-contract-v3/code-v1/build_bundle.py",
+      "sha256": "c0a9e33e7952ed148b3e4ffd3b7c994111d157db3d9534d7d829cdf5f3f54e04"
+    },
+    "capacity_adapter.py": {
+      "bytes": 9783,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/feasibility-predecessor-contract-v3/code-v1/capacity_adapter.py",
+      "sha256": "2e1786f4d3fc3a1bd50ea4e6938b3e5240fb60a4cabfedff99838be963204a91"
+    },
+    "code-review-v1.json": {
+      "bytes": 4119,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/feasibility-predecessor-contract-v3/code-v1/code-review-v1.json",
+      "sha256": "f37c1e1fbd162dc4669585f2c3826beb3adbe823bfbabcc2dd23773b8b85337f"
+    },
+    "collect_feasibility.py": {
+      "bytes": 51115,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/feasibility-predecessor-contract-v3/code-v1/collect_feasibility.py",
+      "sha256": "18f3b5f9e2bf89a5b591f2e45c0c17f118dfa311c0c80bddfd2e9bf61a465008"
+    },
+    "fresh-endpoint-manifest.json": {
+      "bytes": 3974,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/feasibility-predecessor-contract-v3/code-v1/fresh-endpoint-manifest.json",
+      "sha256": "e693affda9e0800e390365628a2844e57f0df3a01da83267d937193cad1a1477"
+    },
+    "fresh-endpoint-metadata.json": {
+      "bytes": 5345,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/feasibility-predecessor-contract-v3/code-v1/fresh-endpoint-metadata.json",
+      "sha256": "0ffda2680101e8287bb5101194a1d0b470191a7c933def13e52766c6c8db6010"
+    },
+    "helper-capacity_adapter.py": {
+      "bytes": 9783,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/feasibility-predecessor-contract-v3/code-v1/helper-capacity_adapter.py",
+      "sha256": "2e1786f4d3fc3a1bd50ea4e6938b3e5240fb60a4cabfedff99838be963204a91"
+    },
+    "helper-continuation_scoring.py": {
+      "bytes": 10666,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/feasibility-predecessor-contract-v3/code-v1/helper-continuation_scoring.py",
+      "sha256": "f3de16243bf61fec81465c0919f27c0eabbe0eba0c705a4c0f1c4671533936cb"
+    },
+    "helper-fit_probe.py": {
+      "bytes": 66093,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/feasibility-predecessor-contract-v3/code-v1/helper-fit_probe.py",
+      "sha256": "89c3931f156ffc59ef063d3988f000ab20ffd460b830ce3606944ac576c8e0b2"
+    },
+    "helper-mesh_adapter.py": {
+      "bytes": 13518,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/feasibility-predecessor-contract-v3/code-v1/helper-mesh_adapter.py",
+      "sha256": "9ecff4481e3e849f7f1992339661f79386681f6d22b87dddf78e727b96182840"
+    },
+    "helper-mesh_architectures.py": {
+      "bytes": 10357,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/feasibility-predecessor-contract-v3/code-v1/helper-mesh_architectures.py",
+      "sha256": "21422064c47aa9c8616365ada997199973da93a4d8c915b353bcb75359ce7ed6"
+    },
+    "helper-mesh_rendering.py": {
+      "bytes": 34984,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/feasibility-predecessor-contract-v3/code-v1/helper-mesh_rendering.py",
+      "sha256": "267cdde5f3754e62c9f2f409ea8293b53c838ae9d8011cf1e89cf5d7a3e5fded"
+    },
+    "helper-objective_switch.py": {
+      "bytes": 674,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/feasibility-predecessor-contract-v3/code-v1/helper-objective_switch.py",
+      "sha256": "49f536697651785bd1eb0d2576c483acd7f3350ac0f240b344161e13ee2fb58c"
+    },
+    "helper-resource_guard.py": {
+      "bytes": 17088,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/feasibility-predecessor-contract-v3/code-v1/helper-resource_guard.py",
+      "sha256": "87ecf028e85006b4462868a558b6a65fbaa4a7280e6fc6dd019c236afb8d2079"
+    },
+    "helper-roster_runtime.py": {
+      "bytes": 30766,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/feasibility-predecessor-contract-v3/code-v1/helper-roster_runtime.py",
+      "sha256": "37f493adfbc76700ff21bf97f85d616b02f108a6782869cb0923b7a18ff1f96b"
+    },
+    "helper-selected_layer_training.py": {
+      "bytes": 18722,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/feasibility-predecessor-contract-v3/code-v1/helper-selected_layer_training.py",
+      "sha256": "a93dc942903284e0bd0f36b02ee236f57ecaa68d7e8408d653d55f2edb2d55aa"
+    },
+    "helper-train_core.py": {
+      "bytes": 19042,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/feasibility-predecessor-contract-v3/code-v1/helper-train_core.py",
+      "sha256": "5ada9e9ed4572b8655744e6e355ad74b2806ebc7129631ea638e4a9c6a264e3a"
+    },
+    "helper-training_phase.py": {
+      "bytes": 57879,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/feasibility-predecessor-contract-v3/code-v1/helper-training_phase.py",
+      "sha256": "c17f32dd3eb413bf8df84c3f06c8a0e72bd2e55c49bd9572d4f558d024a09c98"
+    },
+    "helper-transfer_runtime.py": {
+      "bytes": 10847,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/feasibility-predecessor-contract-v3/code-v1/helper-transfer_runtime.py",
+      "sha256": "050f4420748e76afcf77503c95a4bab7731e8293df906ca79d1149295754072e"
+    },
+    "launch_feasibility.py": {
+      "bytes": 14385,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/feasibility-predecessor-contract-v3/code-v1/launch_feasibility.py",
+      "sha256": "f6cd1a30cd1ad7abfd5c573adea0a9984667846740d42b6dbad081076232a050"
+    },
+    "matched-fresh-training-acceptance.json": {
+      "bytes": 965,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/feasibility-predecessor-contract-v3/code-v1/matched-fresh-training-acceptance.json",
+      "sha256": "abd0128afe7da1fefb4223c5dfeba1679d6fa63045d31a91e83e428457cf162d"
+    },
+    "matched-fresh-training-physical-closure.json": {
+      "bytes": 266323,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/feasibility-predecessor-contract-v3/code-v1/matched-fresh-training-physical-closure.json",
+      "sha256": "8729a54aa86f97f3f6aa61c7e823ac0f8e121ab0d0a7350cf11c1df31fb69d3c"
+    },
+    "matched-fresh-training-result.json": {
+      "bytes": 7965,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/feasibility-predecessor-contract-v3/code-v1/matched-fresh-training-result.json",
+      "sha256": "bfcff342f435726f102723e00e4f2094bda5bd42e6e57a1108984885cb6dda6e"
+    },
+    "operate.py": {
+      "bytes": 10334,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/feasibility-predecessor-contract-v3/code-v1/operate.py",
+      "sha256": "9ac35a7b0c01e5578e29a03d2c8304a009d2d6cbd3c168a162d9327b3d7fd710"
+    },
+    "predecessor-config.json": {
+      "bytes": 12072,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/feasibility-predecessor-contract-v3/code-v1/predecessor-config.json",
+      "sha256": "c3a43bfc6810a4d3db35d58ebc003e2470cc29a46026511ad9f9b5f0ae56d2a0"
+    },
+    "probe_phase.py": {
+      "bytes": 56717,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/feasibility-predecessor-contract-v3/code-v1/probe_phase.py",
+      "sha256": "299a90ad8bad29e5293fc567c2e461a4716eb18ce4255507e877ceb8b4b2720d"
+    },
+    "proposal-review.json": {
+      "bytes": 800,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/feasibility-predecessor-contract-v3/code-v1/proposal-review.json",
+      "sha256": "e3ae21d715b1a0cf2e52af7bc5a9bd0d7666c598e5042527f22df9aa8ed83816"
+    },
+    "proposal.md": {
+      "bytes": 15984,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/feasibility-predecessor-contract-v3/code-v1/proposal.md",
+      "sha256": "ae6f8369c08fc357b8ef2da19bf04709b1e6b69cef510d0efdf16633e3e72ec2"
+    },
+    "protocol-gh200-v1.json": {
+      "bytes": 12379,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/feasibility-predecessor-contract-v3/code-v1/protocol-gh200-v1.json",
+      "sha256": "c3f6ab2cf3533d33572630d271f995247b2ce2ae56e4d3aad54f98d5ed8942b4"
+    },
+    "seeded-control-manifest.json": {
+      "bytes": 3961,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/feasibility-predecessor-contract-v3/code-v1/seeded-control-manifest.json",
+      "sha256": "6873c13c30a7aa42df3e4bd15b480e28d4a06c887610f624524c8d40a5ea1784"
+    },
+    "seeded-control-metadata.json": {
+      "bytes": 5101,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/feasibility-predecessor-contract-v3/code-v1/seeded-control-metadata.json",
+      "sha256": "5b76c8c6434aaffbbacd60bfcf9200a94bb1acade752f29ea8e4c14b956afd7e"
+    }
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "remote_directory": "/home/ubuntu/model-mesh-20260926/qwen-granite-latent-capacity-v1/feasibility-predecessor-contract-v3/code-v1",
+  "route_qualified": false,
+  "schema": "selected-layer-upload/v1",
+  "winner_selected": false
+}

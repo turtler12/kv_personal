@@ -1,0 +1,29 @@
+{
+  "retrieved_at": 1791159656.266293,
+  "files": {
+    "campaign-v13-development-tokenizer-audit.json": {
+      "sha256": "f0fa2b82a124e5703d67bdbd211f2181a052f7b3b578821ffa6096108328a4d4",
+      "bytes": 197380
+    },
+    "campaign-v13-checkpoint-hash-validation-v1.json": {
+      "sha256": "20d0ad05cb5d21e0a8cb489656f913e9ed6d76011d593d1b294116745b2be6c1",
+      "bytes": 2139
+    },
+    "campaign-v13-completed-cpu-audits.json": {
+      "sha256": "b9afcae4960b47c4f2736faa1264a31334e069f3a634791249512d8af9223e3e",
+      "bytes": 1843
+    },
+    "campaign-v13-generated-token-decode-audit-v1.json": {
+      "sha256": "639244383ad5a3775c7a56042df120c7c82369136f8866e562c9b42a567c89da",
+      "bytes": 5866
+    },
+    "completed-v13-cpu-audit-run-v1/run_completed_v13_audits.py.exit.json": {
+      "sha256": "cb09fb3230487442b6794f0a209a5c8460a87680a0e59142858a7b6e8c6b20fc",
+      "bytes": 147
+    },
+    "completed-v13-cpu-audit-run-v1/run_completed_v13_decode_audit.py.exit.json": {
+      "sha256": "2b5a7074a4c936107f7aa90f382940744c9d9fcd24950454a477b18089e29400",
+      "bytes": 155
+    }
+  }
+}

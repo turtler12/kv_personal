@@ -1,0 +1,32 @@
+{
+  "approved": true,
+  "files": {
+    "collect_evaluation_recovery_v1.py": {
+      "bytes": 66337,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-cache-supervision-v1/evaluation-v1/collect_evaluation_recovery_v1.py",
+      "sha256": "c9cc38e30f8e8ac91c1e46cb29b059acaa4635ce94a545cf4c1cb2653b4896d3"
+    },
+    "test_collect_recovery_v1.py": {
+      "bytes": 4416,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-cache-supervision-v1/evaluation-v1/test_collect_recovery_v1.py",
+      "sha256": "8432c038d7f9834b39a90596dec5814565e3fb9b98cfd3a4c4f251daf9205d06"
+    }
+  },
+  "original_collector_sha256": "70bb0d07d14177b591cf6b9fecba038d1ae4b5b129166c8cf3150209e691e0a6",
+  "original_error_sha256": "6b0149330ee04f53274856688d2d875f25a11c4d8b933bda71eba20bdbdf3a7f",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "required_before_physical_collection": "full read-only prehash metadata checker must pass",
+  "reviewer": "local_probe_review",
+  "route_qualified": false,
+  "schema": "olmo-granite-cache-supervision-evaluation-collector-recovery-review/v1",
+  "validation": {
+    "post_prehash_boundary_byte_identical": true,
+    "pyright_errors": 0,
+    "pytest_passed": 9,
+    "ruff": "PASS"
+  },
+  "verdict": "APPROVE_RECOVERY_CODE",
+  "winner_selected": false
+}

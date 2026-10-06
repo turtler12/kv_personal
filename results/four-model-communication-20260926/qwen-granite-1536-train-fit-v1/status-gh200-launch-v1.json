@@ -1,0 +1,28 @@
+{
+  "error.json": null,
+  "exit.json": null,
+  "gpu_owners": [
+    "510697, 548 MiB"
+  ],
+  "launch.json": {
+    "config_sha256": "5274bbd3cd8da5297975d06124b0dadf362c9c62e3b257ab4bd25eb869301fb5",
+    "cublas_workspace_config": ":4096:8",
+    "monitor_pid": 510696,
+    "pid": 510697,
+    "promotion_allowed": false,
+    "qualification_allowed": false,
+    "quality_certified": false,
+    "route_qualified": false,
+    "started_unix": 1791030930.8383152,
+    "timeout_seconds": 1800.0,
+    "winner_selected": false
+  },
+  "native_references_frozen": false,
+  "observed_unix": 1791030946.5123935,
+  "rows": {
+    "current_endpoint_00576": 0,
+    "extended_endpoint_01536": 0
+  },
+  "run-v1/FAILED.json": null,
+  "run-v1/cleanup.json": null
+}

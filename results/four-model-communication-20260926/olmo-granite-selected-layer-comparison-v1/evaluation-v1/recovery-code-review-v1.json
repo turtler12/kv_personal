@@ -1,0 +1,40 @@
+{
+  "approved": true,
+  "collector_recovery": {
+    "bytes": 52439,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/evaluation-v1/collect_evaluation_recovery_v1.py",
+    "sha256": "9f8e17e497f2c3eddd61277bbbfad0cc00f7fffd3d34f87f5b583253d2e1e03f"
+  },
+  "original_collector": {
+    "bytes": 50924,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/evaluation-v1/collect_evaluation.py",
+    "sha256": "ba7ebf72097f543515ef5dd2773c08789aaaff8f67e8f83ca69577622fdd8c57"
+  },
+  "original_failure": {
+    "bytes": 551,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/evaluation-v1/evaluation-collector-error-v1.json",
+    "sha256": "a80b56069756cb873c3cbb6d649a624727128b68264c4fc3bda9283508d163db"
+  },
+  "original_failure_preceded_new_tensor_hashing": true,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "repair": "replace JSON object iteration-order equality with exact checkpoint-name set equality while retaining strict ordered anchor and stat-identity validation",
+  "reviewed_by": "local_probe_review",
+  "route_qualified": false,
+  "schema": "olmo-granite-selected-layer-comparison-evaluation-collector-recovery-code-review/v1",
+  "tests": {
+    "bytes": 3680,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-selected-layer-comparison-v1/evaluation-v1/test_collector_object_order_recovery.py",
+    "sha256": "8b9ae9ccb588aa25e0f4b923e7804ec0ee4f19435f606300a71c58bd4fc13e3e"
+  },
+  "validation": {
+    "pyright_errors": 0,
+    "pytest_passed": 7,
+    "pytest_skipped": 0,
+    "remote_check_compile": "passed",
+    "ruff": "passed"
+  },
+  "verdict": "APPROVE_CHECKPOINT_OBJECT_ORDER_RECOVERY",
+  "winner_selected": false
+}

@@ -1,0 +1,24 @@
+{
+  "artifact_sha256": {
+    "alignment-identifiability-src-v1-deploy-RESERVED.json": "fc03f748798353f5f1034e080e574157d2068334f02ae8e6a92c26bb35fe97c8",
+    "alignment-identifiability-src-v1-deployment.json": "33073e694401bb3e2c0223bc5535a4cb86257cf15a447bd53a7bafd9ddbeeb73",
+    "alignment-identifiability-src-v1/deployment-manifest.json": "6d927b86f7e86afdd12080d6f6bec604e965cb49fa878b6694fe0848f419aeac",
+    "alignment-identifiability-v1-exit.json": "bcb5d4ad82f64d13ddba440dff93b02b5e3fb8bf77fd2bc60111b0bcb7eaa3cd",
+    "alignment-identifiability-v1-launch-RESERVED.json": "fc360e96f0173f55f70de68c300fa560e9e3ef9c161c23a603df67adde057e80",
+    "alignment-identifiability-v1-launch.json": "9ed7239ec354ebe14da60194f13e0604f010034d59645f6b2867a3b53c2a3e0c",
+    "alignment-identifiability-v1/DONE.json": "b71f290c62260421e837e573f17201b12da4c773b660efc0ce0368c4afb694bf",
+    "alignment-identifiability-v1/RESERVED.json": "f534a7a345c7cf75b9a8324cf6e8021102319e417b9058b5f5e03ac3b97bfe1d",
+    "alignment-identifiability-v1/RESULT.json": "97c2d22d1da8d0b40ac7b974ab5e25ecca18a9cf8c4a2c445a361a60fc5025ec"
+  },
+  "checkpoint_or_tensor_payloads_transferred": false,
+  "collector_sha256": "d00cdf6918b93d85873e265ac28e0c7e027e501ded620de34ac56482ebb24d2a",
+  "final_artifacts_transferred": false,
+  "frozen_dataset_contents_transferred": false,
+  "host": "ubuntu@209.20.157.40",
+  "kind": "alignment_identifiability",
+  "private_training_arrays_transferred": false,
+  "remote_root": "/home/ubuntu/cross-family-scale72-20261003",
+  "schema_version": "scale72-alignment-identifiability-transfer/v1",
+  "source_manifest_sha256": "6d927b86f7e86afdd12080d6f6bec604e965cb49fa878b6694fe0848f419aeac",
+  "status": "complete"
+}

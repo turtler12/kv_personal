@@ -1,0 +1,25 @@
+{
+  "approved": true,
+  "findings": [],
+  "gpu_execution_approved": false,
+  "implementation_and_data_freeze_allowed": true,
+  "plan": {
+    "bytes": 8023,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-1536-train-fit-v1/PLAN.md",
+    "sha256": "44696433ab13294836812f6b3f85e3f3b989270b0c6af848c73d1f322735f2bf"
+  },
+  "promotion_allowed": false,
+  "prospective_inputs": {
+    "bytes": 6288,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-1536-train-fit-v1/prospective-inputs-v1.json",
+    "sha256": "e7cb45cea8552c09c6d65baffafa3c93240236fa27f4ee8eebdc19c2df9bc29b"
+  },
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reviewed_by": "root",
+  "route_qualified": false,
+  "schema": "qwen-granite-1536-train-fit-prospective-plan-review/v1",
+  "scope": "One outcome-blind 8x8 selection from accepted TRAIN960, followed by fixed existing576/1536 endpoint comparison. No training, DEV values, route certification or selection by outcome.",
+  "verdict": "APPROVE_FIXED_TRAIN_ONLY_FIT_DIAGNOSTIC_PLAN",
+  "winner_selected": false
+}

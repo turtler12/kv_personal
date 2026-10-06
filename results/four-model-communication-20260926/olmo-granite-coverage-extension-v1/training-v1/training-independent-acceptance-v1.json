@@ -1,0 +1,21 @@
+{
+  "approved": true,
+  "config_sha256": "c1ef7c4d1da4a4ea94f9181efa559157cb67525b04aed3c6bdb53aed4a293bc1",
+  "physical_closure": {
+    "bytes": 541801,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-coverage-extension-v1/training-v1/training-physical-closure-v1.json",
+    "sha256": "810b96b3dc57650a9edecdbb48ec0241ab017a7bbf9c02bddecd1b307b452bb4"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "result": {
+    "bytes": 4256,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-coverage-extension-v1/training-v1/retrieved-training-v1/run-v1/result.json",
+    "sha256": "5ea2716e27b17208864e4dcee20750ced6388ad5b7fc56a55194c0725da4cd35"
+  },
+  "route_qualified": false,
+  "schema": "olmo-granite-coverage-extension-training-independent-acceptance/v1",
+  "verdict": "ACCEPT_VALID_COVERAGE_EXTENSION_TRAINING_PHASE",
+  "winner_selected": false
+}

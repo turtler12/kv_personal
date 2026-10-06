@@ -1,0 +1,524 @@
+{
+  "bytes": 805715712,
+  "files": 64,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "records": [
+    {
+      "case_id": "wikitext-train-21205296123793479023a773",
+      "file": {
+        "bytes": 12588841,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-train-replay-v1/attempt-v1/run-v1/native/00.pt",
+        "sha256": "a216eb74cf69000a1f5883c9f7e8430e30cd73d717df3264e974320a5f4d42e3"
+      }
+    },
+    {
+      "case_id": "wikitext-train-fd84f8856870ad0cd21e9f55",
+      "file": {
+        "bytes": 12588841,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-train-replay-v1/attempt-v1/run-v1/native/01.pt",
+        "sha256": "0f997e076c8ef36f1e126c3857e72928f1f36f349d80c078dda6546b43f01039"
+      }
+    },
+    {
+      "case_id": "wikitext-train-4a089c7edec6e1d03bb792c2",
+      "file": {
+        "bytes": 12588905,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-train-replay-v1/attempt-v1/run-v1/native/02.pt",
+        "sha256": "18826407d28090c3a44ec3e81af3a9053af274bc8396f68c82234899a0dc0d64"
+      }
+    },
+    {
+      "case_id": "wikitext-train-3a06bc2146af04448a95f410",
+      "file": {
+        "bytes": 12588905,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-train-replay-v1/attempt-v1/run-v1/native/03.pt",
+        "sha256": "c2324072bc15245b47a93ad33682b0f2fc4136259c9bf2b06043a7896c45ef82"
+      }
+    },
+    {
+      "case_id": "wikitext-train-a4007b182fbe76c319f3b011",
+      "file": {
+        "bytes": 12588777,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-train-replay-v1/attempt-v1/run-v1/native/04.pt",
+        "sha256": "79101b8e84f073d902eb40240e76dbb87ec60ac307e903e2d7e049ef1fa2d787"
+      }
+    },
+    {
+      "case_id": "wikitext-train-d568b5ed81ad6aaaf117e0ab",
+      "file": {
+        "bytes": 12588905,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-train-replay-v1/attempt-v1/run-v1/native/05.pt",
+        "sha256": "14c9f70efffa20a6a9b19fc94b8b897511ec990ebc643d79ea977cb7ec57609a"
+      }
+    },
+    {
+      "case_id": "wikitext-train-e1916bce1395ecea50f8eb98",
+      "file": {
+        "bytes": 12588841,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-train-replay-v1/attempt-v1/run-v1/native/06.pt",
+        "sha256": "ac991d2363b25637adb3eedbc7065e6cbe564a4bdc030833b661d2c3a48b6a9f"
+      }
+    },
+    {
+      "case_id": "wikitext-train-9160bbb08b1986783e22d26f",
+      "file": {
+        "bytes": 12588777,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-train-replay-v1/attempt-v1/run-v1/native/07.pt",
+        "sha256": "6031b000fe98f7a6e8e2bef8e9de7dbe514515f70f2652af19172fbed05984eb"
+      }
+    },
+    {
+      "case_id": "wikitext-train-377caa4d6dc607a815de60ff",
+      "file": {
+        "bytes": 12588841,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-train-replay-v1/attempt-v1/run-v1/native/08.pt",
+        "sha256": "752323b08ac25c88479304e2ca417d73ee33ab086ba623b74fdde02ac90072ed"
+      }
+    },
+    {
+      "case_id": "wikitext-train-8a490d2bd16f3fe2a3027aba",
+      "file": {
+        "bytes": 12588841,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-train-replay-v1/attempt-v1/run-v1/native/09.pt",
+        "sha256": "a9921977f8fddbd9aba52b96d8852494d031f4b769f08d85afdac5318bf40854"
+      }
+    },
+    {
+      "case_id": "wikitext-train-2169edeacd97fb72db050de7",
+      "file": {
+        "bytes": 12588841,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-train-replay-v1/attempt-v1/run-v1/native/10.pt",
+        "sha256": "7bc11ded9c358fcb06bc6e845cfa38be0ad0cb06a8730923be9330c19c318dc5"
+      }
+    },
+    {
+      "case_id": "wikitext-train-35af9892803ec186d1c934a4",
+      "file": {
+        "bytes": 12588777,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-train-replay-v1/attempt-v1/run-v1/native/11.pt",
+        "sha256": "bb6875ed0f22fc2e1af0d716ebd125b0756b08f3e329c0b0ea78d23abe875891"
+      }
+    },
+    {
+      "case_id": "wikitext-train-0c0cba680d247b4cd349b6f2",
+      "file": {
+        "bytes": 12588841,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-train-replay-v1/attempt-v1/run-v1/native/12.pt",
+        "sha256": "df7a9c582c4957f96313d4c45866dbe36385928e33c71e0b939eaa3b38dec2b7"
+      }
+    },
+    {
+      "case_id": "wikitext-train-430f9a5208e84a5ba389bc47",
+      "file": {
+        "bytes": 12588969,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-train-replay-v1/attempt-v1/run-v1/native/13.pt",
+        "sha256": "2f74cf2a58f12fa4fb35a56c5bc8413474935cb479ff7cc400db5ddc476c26ef"
+      }
+    },
+    {
+      "case_id": "wikitext-train-9aa332c3d6e67168349ad280",
+      "file": {
+        "bytes": 12588841,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-train-replay-v1/attempt-v1/run-v1/native/14.pt",
+        "sha256": "29d8c1beda52a2f02d27ef105f3c03255c75ef94521e603d4cbc3c317dee969f"
+      }
+    },
+    {
+      "case_id": "wikitext-train-2c8cf2deedf40d22dc7c5a5d",
+      "file": {
+        "bytes": 12588905,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-train-replay-v1/attempt-v1/run-v1/native/15.pt",
+        "sha256": "78cbaa43cff7135ab089e32ed8204c9a86afba0d5f3ac7b1b48ac25fd775b563"
+      }
+    },
+    {
+      "case_id": "wikitext-train-50e80bd140fe5b6d0cbdaf94",
+      "file": {
+        "bytes": 12588713,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-train-replay-v1/attempt-v1/run-v1/native/16.pt",
+        "sha256": "af6b14633f6121f0b2bc8da39a3557464e42ee262071c15ddfd7975fd9956888"
+      }
+    },
+    {
+      "case_id": "wikitext-train-210db9a4e440c80d6d9cc941",
+      "file": {
+        "bytes": 12588777,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-train-replay-v1/attempt-v1/run-v1/native/17.pt",
+        "sha256": "b391d09e002cf809b8d7553a3d768b096f3eed508e560e3da2f48c3df4cbba8a"
+      }
+    },
+    {
+      "case_id": "wikitext-train-949df4534136da5da16ed350",
+      "file": {
+        "bytes": 12588905,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-train-replay-v1/attempt-v1/run-v1/native/18.pt",
+        "sha256": "919d53f3f40d211719432f393a0c68a9c6a62cadc48ea29f7f983e16d05984fb"
+      }
+    },
+    {
+      "case_id": "wikitext-train-985047e44113dcc8cb34fe9b",
+      "file": {
+        "bytes": 12588905,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-train-replay-v1/attempt-v1/run-v1/native/19.pt",
+        "sha256": "84edef440088b90123a7611d26e11e5186fca44e53f81945ff6a3b719c7e0c4f"
+      }
+    },
+    {
+      "case_id": "wikitext-train-5d3403adc0e27f878974b07b",
+      "file": {
+        "bytes": 12588905,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-train-replay-v1/attempt-v1/run-v1/native/20.pt",
+        "sha256": "91630a386519202d66e66c64069fcc9648a6dfc4a182f9007ad59a0c499d958e"
+      }
+    },
+    {
+      "case_id": "wikitext-train-52c04e3124be78a99d0cb6d3",
+      "file": {
+        "bytes": 12588841,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-train-replay-v1/attempt-v1/run-v1/native/21.pt",
+        "sha256": "545710e7fc2b97c1c671caa9e0298779033485cf6675518a8a58bcf24750955c"
+      }
+    },
+    {
+      "case_id": "wikitext-train-bc31cbe03bbd4b2c37fe25ba",
+      "file": {
+        "bytes": 12588905,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-train-replay-v1/attempt-v1/run-v1/native/22.pt",
+        "sha256": "85ba62b3b57364daf40f78fceb2bde576465bd439ade68ebc4870c8998c9bf8e"
+      }
+    },
+    {
+      "case_id": "wikitext-train-c0681262fdc033850d2f419f",
+      "file": {
+        "bytes": 12588841,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-train-replay-v1/attempt-v1/run-v1/native/23.pt",
+        "sha256": "a7e100801a1d569e2a495e71f96d762d01dca319a2191d6e47ed630c733df25f"
+      }
+    },
+    {
+      "case_id": "wikitext-train-6b096e86f97795f2d84dd3cc",
+      "file": {
+        "bytes": 12588841,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-train-replay-v1/attempt-v1/run-v1/native/24.pt",
+        "sha256": "2b41464830eab4db0f5a98995e6517744e30d75d0585a75447c1674ca054fbe2"
+      }
+    },
+    {
+      "case_id": "wikitext-train-9dfa8b04f61b77e17a49c118",
+      "file": {
+        "bytes": 12588777,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-train-replay-v1/attempt-v1/run-v1/native/25.pt",
+        "sha256": "0f7a0be0e9e564f912a0066e74c1b2707d0c03366e8d6868d8bf7b75428c6fba"
+      }
+    },
+    {
+      "case_id": "wikitext-train-1c90754bf26491cea8219866",
+      "file": {
+        "bytes": 12588841,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-train-replay-v1/attempt-v1/run-v1/native/26.pt",
+        "sha256": "d241a2b43219876e5b6799225f589952fc456a46a006a44bdb66fb87919b78ba"
+      }
+    },
+    {
+      "case_id": "wikitext-train-18f2ff38d16bd0c629675ba4",
+      "file": {
+        "bytes": 12588905,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-train-replay-v1/attempt-v1/run-v1/native/27.pt",
+        "sha256": "8b80804dc1c7dbaf0b0f02b6adf4258c6c8f711be5f521528fa0e75eb5e427d2"
+      }
+    },
+    {
+      "case_id": "wikitext-train-bbf3a27953101e4878c54c31",
+      "file": {
+        "bytes": 12588969,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-train-replay-v1/attempt-v1/run-v1/native/28.pt",
+        "sha256": "47d295d1c390af440d53955ca444449301b647758669f35b33e931b2a6aad939"
+      }
+    },
+    {
+      "case_id": "wikitext-train-4a72dd42319fa8a5ec3cdad4",
+      "file": {
+        "bytes": 12588905,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-train-replay-v1/attempt-v1/run-v1/native/29.pt",
+        "sha256": "3871ea7a1f284282fb0063cdc454c96e01c947fe7f4905284120442a4eb62f51"
+      }
+    },
+    {
+      "case_id": "wikitext-train-cc22e1515b663ad371c68568",
+      "file": {
+        "bytes": 12588841,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-train-replay-v1/attempt-v1/run-v1/native/30.pt",
+        "sha256": "de7aa15104c06c8d3c36c489990c0cfbfd2594360d0b18c86b99cefb7cfbb8c9"
+      }
+    },
+    {
+      "case_id": "wikitext-train-d5c2bfd6c3a5bc6c058b12ce",
+      "file": {
+        "bytes": 12588841,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-train-replay-v1/attempt-v1/run-v1/native/31.pt",
+        "sha256": "f8c41b2cef041ea90e98a70eddd3beaaf6007a4c277de1797d53524310c8e277"
+      }
+    },
+    {
+      "case_id": "wikitext-train-1038defd00c110824982a2a3",
+      "file": {
+        "bytes": 12589993,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-train-replay-v1/attempt-v1/run-v1/native/32.pt",
+        "sha256": "eefdbb5d760ee9e0c6caa3bb8bda333e11e260b8e846297aecf67aae80d65080"
+      }
+    },
+    {
+      "case_id": "wikitext-train-89c353d1d74700e60128c69e",
+      "file": {
+        "bytes": 12589929,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-train-replay-v1/attempt-v1/run-v1/native/33.pt",
+        "sha256": "07ee1b5d136ab35b52e3911350dfb195272c625b162f7443562657e160824a8c"
+      }
+    },
+    {
+      "case_id": "wikitext-train-4aa24008f525b71455e26342",
+      "file": {
+        "bytes": 12589673,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-train-replay-v1/attempt-v1/run-v1/native/34.pt",
+        "sha256": "0b224010e92a2d26b9f3a0adda746a62d8b4ffcdd957bddc785f8ebd0480a67c"
+      }
+    },
+    {
+      "case_id": "wikitext-train-6c75fe916e5038ce0aea399a",
+      "file": {
+        "bytes": 12589737,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-train-replay-v1/attempt-v1/run-v1/native/35.pt",
+        "sha256": "592b6eca863fb6f864af793c83a873ecacd444d5882ce0e59c68bde97325287a"
+      }
+    },
+    {
+      "case_id": "wikitext-train-eaf822e10092c25881ef9163",
+      "file": {
+        "bytes": 12589929,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-train-replay-v1/attempt-v1/run-v1/native/36.pt",
+        "sha256": "1e8e8e094f84e829a6e4d82922e7bf62158f0f4c5fb40761b6a0b98ac0fdc1e1"
+      }
+    },
+    {
+      "case_id": "wikitext-train-058c078912dd25885c006db2",
+      "file": {
+        "bytes": 12589481,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-train-replay-v1/attempt-v1/run-v1/native/37.pt",
+        "sha256": "c625fbad072122098bd41ec1f115c94ca38049eab436ccefb97737817e5a463b"
+      }
+    },
+    {
+      "case_id": "wikitext-train-e21a169599df29fb3c319303",
+      "file": {
+        "bytes": 12589737,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-train-replay-v1/attempt-v1/run-v1/native/38.pt",
+        "sha256": "06223110eea4233a2089e0459e159534cae1c2759ffd683ad44486dfbc5156a1"
+      }
+    },
+    {
+      "case_id": "wikitext-train-4399dd9287643b61fbeafddb",
+      "file": {
+        "bytes": 12589801,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-train-replay-v1/attempt-v1/run-v1/native/39.pt",
+        "sha256": "c729d3fc8aab26673a1f8093ba890456fc8eb5e29d6e595665546c013858bc21"
+      }
+    },
+    {
+      "case_id": "wikitext-train-bc306c89f8716c3534a9d538",
+      "file": {
+        "bytes": 12589801,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-train-replay-v1/attempt-v1/run-v1/native/40.pt",
+        "sha256": "9264be4edd7c086abd16fcefb912b378d10930cad7130af1694eb9de908990cf"
+      }
+    },
+    {
+      "case_id": "wikitext-train-bb4495a2feee868810b2dbf3",
+      "file": {
+        "bytes": 12589609,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-train-replay-v1/attempt-v1/run-v1/native/41.pt",
+        "sha256": "2f97f5d38f6c03a151dd67e2f53f237906fddbae7e0916cae37aa9ec01353f94"
+      }
+    },
+    {
+      "case_id": "wikitext-train-134f5f270de698b23d3c82bd",
+      "file": {
+        "bytes": 12589545,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-train-replay-v1/attempt-v1/run-v1/native/42.pt",
+        "sha256": "2c8231da718ee1c9f3bf5f0e00eab8b579fac904ff419cb38e33659a54dd36b9"
+      }
+    },
+    {
+      "case_id": "wikitext-train-06f4d12321ed930dba96fe6c",
+      "file": {
+        "bytes": 12589865,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-train-replay-v1/attempt-v1/run-v1/native/43.pt",
+        "sha256": "cb2eb651ac14879bf5c05ac009465d9acd29f1b8104ecc2d683c398239d585d9"
+      }
+    },
+    {
+      "case_id": "wikitext-train-37cbd5979d3ddd7cd275a257",
+      "file": {
+        "bytes": 12589801,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-train-replay-v1/attempt-v1/run-v1/native/44.pt",
+        "sha256": "a80ce37e23689609cd3ea10eed1cc642afddfc7c308968a7b3b798d2d056ec79"
+      }
+    },
+    {
+      "case_id": "wikitext-train-d7da5a6985202640f67cf2e9",
+      "file": {
+        "bytes": 12589673,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-train-replay-v1/attempt-v1/run-v1/native/45.pt",
+        "sha256": "69899ca2e2cab1bdcde9ba74191752ad7fb8909662d065a0fe56103cf710105e"
+      }
+    },
+    {
+      "case_id": "wikitext-train-892f5bb9d5ed517db76aba80",
+      "file": {
+        "bytes": 12589865,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-train-replay-v1/attempt-v1/run-v1/native/46.pt",
+        "sha256": "498abb55f70f8508a06800860faed121f7f57a57aaf19da4d984c34dbb572d17"
+      }
+    },
+    {
+      "case_id": "wikitext-train-5ea8d088a3c89806b0d34e9e",
+      "file": {
+        "bytes": 12589865,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-train-replay-v1/attempt-v1/run-v1/native/47.pt",
+        "sha256": "17d4461baa41704f6c720c2d7b7e685c3b96a3af6e1b22d538e8cdc118fae932"
+      }
+    },
+    {
+      "case_id": "wikitext-train-70eb08906263786757440460",
+      "file": {
+        "bytes": 12589801,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-train-replay-v1/attempt-v1/run-v1/native/48.pt",
+        "sha256": "8874e45c0cda3571b25745885f370e680f24ae241e8ad1c81c331e2f4e6a343f"
+      }
+    },
+    {
+      "case_id": "wikitext-train-35c03ff90aa41499d4d1f5ce",
+      "file": {
+        "bytes": 12589801,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-train-replay-v1/attempt-v1/run-v1/native/49.pt",
+        "sha256": "ea358e9d5a894c94670bed2fb6ad540ac43eaf07ba3f14fdec55cd4b57b41e56"
+      }
+    },
+    {
+      "case_id": "wikitext-train-6ecea16d03306a7e9c0479c4",
+      "file": {
+        "bytes": 12589737,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-train-replay-v1/attempt-v1/run-v1/native/50.pt",
+        "sha256": "50133f8135f270adf9da6ed4c68a94dc59851071f9d1e0cde1a9b269d3756f5a"
+      }
+    },
+    {
+      "case_id": "wikitext-train-8a3805260bb4a65c15093d7a",
+      "file": {
+        "bytes": 12589481,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-train-replay-v1/attempt-v1/run-v1/native/51.pt",
+        "sha256": "27898ddc995ffa6c485e3f8db4e67d9711abb359bcd54a82fa2c3b57a4bca2c2"
+      }
+    },
+    {
+      "case_id": "wikitext-train-d5fd4b5d31598ffe5768513f",
+      "file": {
+        "bytes": 12589673,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-train-replay-v1/attempt-v1/run-v1/native/52.pt",
+        "sha256": "50a5f644ed3681bb5eebc58d2f710ff3cecbef0e0ef0636199b54e800b7c2bdc"
+      }
+    },
+    {
+      "case_id": "wikitext-train-4b2eac0f792108dea8842ceb",
+      "file": {
+        "bytes": 12589929,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-train-replay-v1/attempt-v1/run-v1/native/53.pt",
+        "sha256": "4512753ab368283b05bbf4f319c8eb9318c0e921972c95c970f31856700d899c"
+      }
+    },
+    {
+      "case_id": "wikitext-train-039c110ebb0b95c630129c37",
+      "file": {
+        "bytes": 12589737,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-train-replay-v1/attempt-v1/run-v1/native/54.pt",
+        "sha256": "357d29db36e76dc849c5d937cfee82b55d3f8fe53377c638c3bc77e9790ea2df"
+      }
+    },
+    {
+      "case_id": "wikitext-train-e1ad3a9bf412c8a0ab1c471d",
+      "file": {
+        "bytes": 12589545,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-train-replay-v1/attempt-v1/run-v1/native/55.pt",
+        "sha256": "201fa712afd47a3c5c72cbc6fe7c0e0e3f77e2a8798839157256dfb92229afb3"
+      }
+    },
+    {
+      "case_id": "wikitext-train-187dd1961425c7334566904e",
+      "file": {
+        "bytes": 12589865,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-train-replay-v1/attempt-v1/run-v1/native/56.pt",
+        "sha256": "012ad52d5730afc1994cd81839f0b63ea0a021a9ba84b4bf6104ade392500d0a"
+      }
+    },
+    {
+      "case_id": "wikitext-train-33d746b94cbe0717e16a133b",
+      "file": {
+        "bytes": 12589865,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-train-replay-v1/attempt-v1/run-v1/native/57.pt",
+        "sha256": "62595bf2ac96ea412a0e8723c38e618adce3ed254de783861de16d13fc453583"
+      }
+    },
+    {
+      "case_id": "wikitext-train-c4a6d6aa2d01de8f40d9f5ad",
+      "file": {
+        "bytes": 12589737,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-train-replay-v1/attempt-v1/run-v1/native/58.pt",
+        "sha256": "9750b81f1c2e40e9d25766ee2599cfaeb760518898cbce14ffe3b8e6d30868a1"
+      }
+    },
+    {
+      "case_id": "wikitext-train-d974449fd177f899d0e05f5e",
+      "file": {
+        "bytes": 12589929,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-train-replay-v1/attempt-v1/run-v1/native/59.pt",
+        "sha256": "ba78044cdacccaf13a11ddb0b5b3bb0dc2d6f03174bc9a78b2377628f396b42f"
+      }
+    },
+    {
+      "case_id": "wikitext-train-9b7d58fa653046fb9471ab15",
+      "file": {
+        "bytes": 12589673,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-train-replay-v1/attempt-v1/run-v1/native/60.pt",
+        "sha256": "3545eccd569181ba1583edfcf7018f06f58e45a55c0afb6fda4154cc8f852c6f"
+      }
+    },
+    {
+      "case_id": "wikitext-train-e73053c14813ca62e752575a",
+      "file": {
+        "bytes": 12589865,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-train-replay-v1/attempt-v1/run-v1/native/61.pt",
+        "sha256": "6fd87545b5b7ae7e52a3bddc004c543416bf6843ea2220606edcc63784e8b50f"
+      }
+    },
+    {
+      "case_id": "wikitext-train-c12d9c43b6122c05bdb05872",
+      "file": {
+        "bytes": 12589737,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-train-replay-v1/attempt-v1/run-v1/native/62.pt",
+        "sha256": "3c34f76d30a726c42a6a4be8514eee4c0770c80edc81427a4a80c9baf1c29554"
+      }
+    },
+    {
+      "case_id": "wikitext-train-45efb18e6e45115dc967bf85",
+      "file": {
+        "bytes": 12589673,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-train-replay-v1/attempt-v1/run-v1/native/63.pt",
+        "sha256": "6a0a2b0fbfc7e19dd3e86ab061ed856b61a15192275194b7d68d0345a7f2ea90"
+      }
+    }
+  ],
+  "route_qualified": false,
+  "schema": "olmo-granite-train-replay-tensor-inventory/v1",
+  "winner_selected": false
+}

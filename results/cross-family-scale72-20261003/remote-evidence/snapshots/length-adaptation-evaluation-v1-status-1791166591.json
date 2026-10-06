@@ -1,0 +1,121 @@
+{
+  "time": 1791166591.4868312,
+  "supervisor": {
+    "admission": {
+      "compute_processes": "GPU-ea009b3e-2d3e-9919-80ab-32f9d9c9643f, 2502095, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\nGPU-1eb2f5ea-1cb6-f9c0-dd7e-623b52618563, 2502095, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\nGPU-780a85bb-fa82-8b95-d13c-f974ec48477b, 2502095, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n",
+      "gpus": [
+        [
+          "0",
+          "GPU-f8302f61-3a57-df07-2e7b-f7b6b28a89d7",
+          "81080"
+        ],
+        [
+          "1",
+          "GPU-01546b89-6962-883d-f7ba-1f9cf415857f",
+          "81080"
+        ],
+        [
+          "2",
+          "GPU-b4b39a16-29bd-a4b2-319f-2972dbf09d01",
+          "81080"
+        ],
+        [
+          "3",
+          "GPU-6256d5d8-157e-8e41-85e2-8b2ff6dcd06b",
+          "81080"
+        ],
+        [
+          "4",
+          "GPU-ea009b3e-2d3e-9919-80ab-32f9d9c9643f",
+          "61963"
+        ],
+        [
+          "5",
+          "GPU-1eb2f5ea-1cb6-f9c0-dd7e-623b52618563",
+          "38957"
+        ],
+        [
+          "6",
+          "GPU-780a85bb-fa82-8b95-d13c-f974ec48477b",
+          "44901"
+        ],
+        [
+          "7",
+          "GPU-1376d956-093f-18f2-7bed-cdb5f616ad61",
+          "81080"
+        ]
+      ],
+      "time": 1791165667.3812318
+    },
+    "campaign": "length-adaptation-evaluation-v1",
+    "command": [
+      "/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python",
+      "-u",
+      "/home/ubuntu/cross-family-scale72-20261003/length-adaptation-evaluation-src-v1/evaluate_length_adaptation_v1.py",
+      "--root",
+      "/home/ubuntu/cross-family-scale72-20261003",
+      "--output",
+      "/home/ubuntu/cross-family-scale72-20261003/length-adaptation-evaluation-v1",
+      "--stage",
+      "development"
+    ],
+    "completed": [],
+    "evaluation_source_manifest_sha256": "af4169b96faba65fc112aec1c69b85608d5736fc72b0cb616e8a64d1e75a4fb0",
+    "evaluator_sha256": "26e85d5f820302b26682c61a32c0a8c916550496eb1670366df22b4ed38e3598",
+    "lock_inode": 26062851,
+    "phase": "development",
+    "pid": 2508965,
+    "production_source_manifest_sha256": "58a3d5c807d21be5fff3a0a279b2fb6935fda5df1f11e59f19dd7d5463e951f6",
+    "source_version": "length-adaptation-evaluation-src-v1",
+    "stage": "development",
+    "started": 1791165610.7623017,
+    "status": "running",
+    "training_campaign": "length-adaptation-v1",
+    "training_source_manifest_sha256": "14dfb3a61bbe3dddb2035f82005aacaa122181ac4def3756f094eb69cf6ffe23",
+    "verified_training": {
+      "candidate": "length-adaptation-v1",
+      "checkpoint_sha256": {
+        "step-00000.pt": "eb871f704599c73e32722ee2f9dc0b246c7a1c2641d0d9a3789874a5815b3330",
+        "step-00032.pt": "62dac27787ff9cae1597fc09fd8523cbd28dfbdfc901c3d8b0f2c7fd7f95724f",
+        "step-00064.pt": "7516199cf277d73854baf32d8c7f8dc1ca771cd3684f65726a517b17249d3174",
+        "step-00096.pt": "8ac0af9668900f5e27fae4d38ba9c0611eec8c43ed572bf1ffb61069ffeb67bd",
+        "step-00128.pt": "e5728d2747e68c200a674e0f402f469afff409c2463847b67f4f41c3ae03e562"
+      },
+      "config_sha256": "417deef024e844a67fbf74e918b6219d68ebb4095c798d00d698c8de161f96fd",
+      "evaluator_training_provenance": {
+        "config_sha256": "417deef024e844a67fbf74e918b6219d68ebb4095c798d00d698c8de161f96fd",
+        "cpu_tensor_proof_threads": 8,
+        "parent_adoption_sha256": "adad7bbcca63216757445dc7fce0a3cfbc5a9cc1551616aa0c03d04edebc68dc",
+        "parent_audit_sha256": "949881f84ff73fffa3dd0528d69c556fbcbf6f12cc57875ed6c5a533ad22486a",
+        "public_model_manifest_sha256": "3afe5d99b403a36af77a8e0c7e5709091bc4543a9f30d329a2b38109020b20ea",
+        "smoke_done_sha256": "7c4e9f5e4fa825161d664048e3dbe8fbef4f47a89fd32652b3ceedba371d7a45",
+        "staging_done_sha256": "d7e7cbd5164617e0c8c3f565408e124fd4e6625a74e729f55b334289fd73b83f",
+        "state_proof_sha256": "d8fc23dea7b70e0da35457b0ee8997c8594d1fd674bd7d1f74e44b9078c354c1",
+        "train_done_sha256": "a62df9a8959853754719e0c97a2c1e6bc0caa2170d63361fe8934d666e87b834"
+      },
+      "preparation_audit_sha256": "1fabe152946deb1926dbcc15965cbd15143e4fe1a9df3a9d14fff2eed48db55a",
+      "prepare_done_sha256": "f28479d6dc7eea7d80df3fd05152b4316719857f4da174991e9ab69deed1cba2",
+      "prepare_supervisor_sha256": "159b9d393ab779b6e101fc57dbffa02e08dfe8f24a6315a1fabfb587223e9f78",
+      "smoke_done_sha256": "7c4e9f5e4fa825161d664048e3dbe8fbef4f47a89fd32652b3ceedba371d7a45",
+      "train_done_sha256": "a62df9a8959853754719e0c97a2c1e6bc0caa2170d63361fe8934d666e87b834",
+      "training_supervisor_sha256": "119536fe7df054012a89bd5823d57205ec0a71faed78fd7862fc16615a7a2fec"
+    },
+    "worker_pid": 2509094
+  },
+  "raw_counts": {
+    "selection-step-00032.jsonl": 512,
+    "selection-step-00096.jsonl": 512,
+    "selection-step-00064.jsonl": 512,
+    "selection-step-00128.jsonl": 512,
+    "selection-step-00000.jsonl": 512,
+    "paired-rows.jsonl": 1098
+  },
+  "events": [],
+  "length-adaptation-evaluation-v1-development-FAILED.json": null,
+  "length-adaptation-evaluation-v1-development-exit.json": null,
+  "final_exists": false,
+  "worker": "    PID    PPID STAT     ELAPSED COMMAND\n2509094 2508965 Rl         15:24 /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python -u /home/ubuntu/cross-family-scale72-20261003/length-adaptation-evaluation-src-v1/evaluate_length_adaptation_v1.py --root /home/ubuntu/cross-family-scale72-20261003 --output /home/ubuntu/cross-family-scale72-20261003/length-adaptation-evaluation-v1 --stage development\n",
+  "gpu": "0, 30653, 45\n1, 51443, 29\n2, 48821, 28\n3, 49537, 26\n4, 17783, 0\n5, 33383, 37\n6, 33341, 42\n7, 0, 0\n",
+  "processes": "GPU-f8302f61-3a57-df07-2e7b-f7b6b28a89d7, 2509094, 30644\nGPU-01546b89-6962-883d-f7ba-1f9cf415857f, 2509094, 51434\nGPU-b4b39a16-29bd-a4b2-319f-2972dbf09d01, 2509094, 48812\nGPU-6256d5d8-157e-8e41-85e2-8b2ff6dcd06b, 2509094, 49528\nGPU-ea009b3e-2d3e-9919-80ab-32f9d9c9643f, 2509666, 17774\nGPU-1eb2f5ea-1cb6-f9c0-dd7e-623b52618563, 2509666, 33374\nGPU-780a85bb-fa82-8b95-d13c-f974ec48477b, 2509666, 33332\n",
+  "log_tail": "ired\", \"time\": 1791166453.7324498, \"total\": 256}\n{\"completed\": 47, \"stage\": \"development_paired\", \"time\": 1791166458.1767635, \"total\": 256}\n{\"completed\": 48, \"stage\": \"development_paired\", \"time\": 1791166462.605883, \"total\": 256}\n{\"completed\": 49, \"stage\": \"development_paired\", \"time\": 1791166467.043794, \"total\": 256}\n{\"completed\": 50, \"stage\": \"development_paired\", \"time\": 1791166471.4745467, \"total\": 256}\n{\"completed\": 51, \"stage\": \"development_paired\", \"time\": 1791166475.9102528, \"total\": 256}\n{\"completed\": 52, \"stage\": \"development_paired\", \"time\": 1791166480.3506942, \"total\": 256}\n{\"completed\": 53, \"stage\": \"development_paired\", \"time\": 1791166484.7865517, \"total\": 256}\n{\"completed\": 54, \"stage\": \"development_paired\", \"time\": 1791166489.2170925, \"total\": 256}\n{\"completed\": 55, \"stage\": \"development_paired\", \"time\": 1791166493.6551247, \"total\": 256}\n{\"completed\": 56, \"stage\": \"development_paired\", \"time\": 1791166498.093169, \"total\": 256}\n{\"completed\": 57, \"stage\": \"development_paired\", \"time\": 1791166502.5248554, \"total\": 256}\n{\"completed\": 58, \"stage\": \"development_paired\", \"time\": 1791166506.9546478, \"total\": 256}\n{\"completed\": 59, \"stage\": \"development_paired\", \"time\": 1791166511.3765035, \"total\": 256}\n{\"completed\": 60, \"stage\": \"development_paired\", \"time\": 1791166515.7947023, \"total\": 256}\n{\"completed\": 61, \"stage\": \"development_paired\", \"time\": 1791166520.2151763, \"total\": 256}\n{\"completed\": 62, \"stage\": \"development_paired\", \"time\": 1791166524.6374419, \"total\": 256}\n{\"completed\": 63, \"stage\": \"development_paired\", \"time\": 1791166529.0538259, \"total\": 256}\n{\"completed\": 64, \"stage\": \"development_paired\", \"time\": 1791166533.479119, \"total\": 256}\n{\"completed\": 65, \"stage\": \"development_paired\", \"time\": 1791166539.7894018, \"total\": 256}\n{\"completed\": 66, \"stage\": \"development_paired\", \"time\": 1791166546.0910964, \"total\": 256}\n{\"completed\": 67, \"stage\": \"development_paired\", \"time\": 1791166552.3828623, \"total\": 256}\n{\"completed\": 68, \"stage\": \"development_paired\", \"time\": 1791166558.679983, \"total\": 256}\n{\"completed\": 69, \"stage\": \"development_paired\", \"time\": 1791166564.9804053, \"total\": 256}\n{\"completed\": 70, \"stage\": \"development_paired\", \"time\": 1791166571.2803392, \"total\": 256}\n{\"completed\": 71, \"stage\": \"development_paired\", \"time\": 1791166577.7352226, \"total\": 256}\n{\"completed\": 72, \"stage\": \"development_paired\", \"time\": 1791166584.0222905, \"total\": 256}\n{\"completed\": 73, \"stage\": \"development_paired\", \"time\": 1791166590.356892, \"total\": 256}\n"
+}

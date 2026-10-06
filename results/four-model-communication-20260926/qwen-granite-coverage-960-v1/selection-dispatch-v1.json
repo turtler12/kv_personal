@@ -1,0 +1,20 @@
+{
+  "exec_session": 62095,
+  "gpu_used": false,
+  "model_forward_performed": false,
+  "output_directory": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-960-v1/data-audit-v1",
+  "preparer": {
+    "bytes": 62542,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-960-v1/prepare_data.py",
+    "sha256": "0b20903b5d98301e0018ce48473ff9c4a177c32a51984aa33cf40084f8f93b1e"
+  },
+  "preparer_review": {
+    "bytes": 13617,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-960-v1/data-preparer-review-v1.json",
+    "sha256": "8e0b52daa165ebd0b2c9ef8ddc554afb8db6ccdef9cb6c9c6792d4473ca0a2cb"
+  },
+  "recorded_unix": 1791024967.0150888,
+  "schema": "qwen-granite-coverage-960-selection-dispatch/v1",
+  "state": "RUNNING_DO_NOT_DUPLICATE",
+  "tensor_values_read": false
+}

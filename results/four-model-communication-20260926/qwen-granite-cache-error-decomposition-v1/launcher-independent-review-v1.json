@@ -1,0 +1,34 @@
+{
+  "accepted_reference_sha256": "f4ceaa563fa57632077b8bdb52e2d5f4746b09fd5fad82e59edf8a957fcfd118",
+  "approved": true,
+  "exact_source_changes": {
+    "remote_root_literals": 1,
+    "schema_prefix_literals": 3
+  },
+  "files": {
+    "launch_decomposition.py": {
+      "bytes": 2752,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-error-decomposition-v1/launch_decomposition.py",
+      "sha256": "4228f50a3654e2bc01d6cd4bc0a7d094aae5e3befec52dbb0bab4e39231428da"
+    },
+    "test_launch_decomposition.py": {
+      "bytes": 2371,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-error-decomposition-v1/test_launch_decomposition.py",
+      "sha256": "b707fc040b297628e8e86b966f27094b9d3dbbf0192333595f4cc567951a9d77"
+    }
+  },
+  "promotion_allowed": false,
+  "pyright_errors": 0,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reviewed_at": "2026-10-06T03:48:12.946990+00:00",
+  "reviewer": "/root/local_probe_review",
+  "route_qualified": false,
+  "ruff_check_passed": true,
+  "ruff_format_passed": true,
+  "schema": "qwen-granite-cache-error-decomposition-launcher-independent-review/v1",
+  "tests_passed": 11,
+  "verdict": "APPROVE",
+  "verified_fd_and_lock_and_reaping_preserved": true,
+  "winner_selected": false
+}

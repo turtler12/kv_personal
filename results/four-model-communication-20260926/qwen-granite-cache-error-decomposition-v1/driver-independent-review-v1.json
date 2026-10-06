@@ -1,0 +1,27 @@
+{
+  "approved": true,
+  "files": {
+    "decompose_cache.py": {
+      "bytes": 49173,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-error-decomposition-v1/decompose_cache.py",
+      "sha256": "541205fe82602d26cc4252dc6167d15cfa09d7826faf8fcc4f27b1d35569b01f"
+    },
+    "test_decompose_cache.py": {
+      "bytes": 22583,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-error-decomposition-v1/test_decompose_cache.py",
+      "sha256": "63ad1375918938708875c8dd555430ff82728c0c0b7a6898a0c976f61dc1dfa2"
+    }
+  },
+  "promotion_allowed": false,
+  "pyright_errors": 0,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reviewed_by": "/root/local_probe_review",
+  "route_qualified": false,
+  "ruff_clean": true,
+  "schema": "qwen-granite-cache-error-decomposition-driver-code-review/v1",
+  "scope": "Final actual roster trace fields verified against accepted scoring helper; endpoint freeze proofs, guarded CUDA cleanup, exact native/source-zero suffix integrity, no tensor output.",
+  "tests_passed": 31,
+  "verdict": "APPROVE",
+  "winner_selected": false
+}

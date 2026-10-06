@@ -1,0 +1,16 @@
+{
+  "adoption_proof_sha256": "68971c98dab3ff55d4823495f04a9dda86e03a96d49834a9f5e7a0ea3dce5eb4",
+  "adoption_sha256": "adad7bbcca63216757445dc7fce0a3cfbc5a9cc1551616aa0c03d04edebc68dc",
+  "command": [
+    "python3",
+    "-u",
+    "/home/ubuntu/cross-family-scale72-20261003/src-v12/supervise_v13.py",
+    "--phase",
+    "gpu"
+  ],
+  "independent_local_prelaunch_audit_sha256": "705d3110c2797a2dd51a8c05d000e76e62213668d7b10f89211d357eded949c7",
+  "phase": "gpu",
+  "pid": 2480788,
+  "source_manifest_sha256": "6dc0a9a28ca4cd3ce1eee332bcd49992617676a3b2f4e155c7e34a9f6bb519ad",
+  "started": 1791148204.6439595
+}

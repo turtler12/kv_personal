@@ -1,0 +1,11 @@
+{
+  "error": "unchanged counterfactual answers rejected for expanded devquestions",
+  "failed_attempt": "campaign-v2",
+  "final_test_run": false,
+  "selected_step": 512,
+  "selected_sha256": "35013d2a831027cb0ec41e800d0f5323c01b2d5fe018ec462fe52104bd7100da",
+  "selected_dev_correct": 455,
+  "selected_dev_count": 512,
+  "repair": "Retain all frozen cases and six controls; explicitly permit unchanged-answer controls in dev only, retain pooled gates and add changed/unchanged stratified gates. Preserve strict final behavior.",
+  "inherited_training": "512updates alreadycomplete; reuse exactcheckpointbytes, no additionaltraining for runtimefix"
+}

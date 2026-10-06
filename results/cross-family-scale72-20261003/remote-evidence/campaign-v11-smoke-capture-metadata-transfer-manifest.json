@@ -1,0 +1,96 @@
+{
+  "capture_events_extract": {
+    "allowlisted_fields": [
+      "case_id",
+      "completed",
+      "context",
+      "file",
+      "stage",
+      "time",
+      "total"
+    ],
+    "rows": 1024,
+    "sha256": "879bbc853eae4a76bf1e3d9647e8cd5b7ac149dd3f0d672c4b37e22648b5af9b"
+  },
+  "files": {
+    "campaign-v11-smoke-exit.json": {
+      "bytes": 121,
+      "sha256": "c31ade6ed063687037f9c6a286b9d389959713d1790adbec303c447bce8fe670"
+    },
+    "campaign-v11/smoke/DONE.json": {
+      "bytes": 846,
+      "sha256": "dbc392e7dfdaad2d300bb6892006b499ba76b76118e6051d4c03ea041388a187"
+    },
+    "campaign-v11/smoke/backward.json": {
+      "bytes": 511,
+      "sha256": "9c719ad0ff20998aab82444b15c0634fcda1a14d1aac1a561b53973f0607f7d8"
+    },
+    "campaign-v11/smoke/native-preflight-summary.json": {
+      "bytes": 5677,
+      "sha256": "267ea4b3526594dc6a80babb122b9157de08566d7b5677558fb3775637e68089"
+    },
+    "campaign-v11/smoke/native-preflight.jsonl": {
+      "bytes": 58722,
+      "sha256": "ca3e015cf163d67e72b2c0204735a4b4505745ffc7fb6b7d15a000160302fadc"
+    },
+    "campaign-v11/smoke/optimized-8k.json": {
+      "bytes": 1488,
+      "sha256": "9f6541edd381f89efe1822a34f12219a77fc48a5a42f4335c6312f7116cfaf4a"
+    },
+    "campaign-v11/smoke/placement.json": {
+      "bytes": 4490,
+      "sha256": "efd8857806c59e3253c231e619788439afc8a2b0927330dd25dd2c4a2674945a"
+    },
+    "campaign-v11/smoke/rope-roundtrip.json": {
+      "bytes": 1099,
+      "sha256": "d19b3d3a57381084f13ceba23631e91fde4b1e22deaf96cf3f1f99212a91389d"
+    },
+    "campaign-v11/smoke/training-policy.json": {
+      "bytes": 687,
+      "sha256": "bcecdb02f4b0f7f8cba1b80b4f5f0b3d637644faeae6675e2f9dc163d5af4b12"
+    },
+    "campaign-v11/train/models.json": {
+      "bytes": 9213,
+      "sha256": "e3a42d4be8f1cd4f53eb6558de462c092418355b1c905218407dcb5cb1ac604b"
+    },
+    "campaign-v11/train/ridge-fit.json": {
+      "bytes": 49727,
+      "sha256": "025ef2bff79c0aca2646ccaccb23985aea959797be675c1b296d42c6170c9276"
+    },
+    "campaign-v11/train/training-policy.json": {
+      "bytes": 687,
+      "sha256": "2419524419ec17c79708212fa6f148c5ea7d8f4f91804121ef68193a66281afc"
+    }
+  },
+  "frozen_dataset_contents_transferred": false,
+  "hash_only": {
+    "campaign-v11/train/capture-manifest.json": {
+      "bytes": 147715,
+      "keys": [
+        "bytes",
+        "file",
+        "sha256"
+      ],
+      "local_reuse_after_hash_match": "results/cross-family-scale72-20261003/remote-evidence/campaign-v10/train/capture-manifest.json",
+      "rows": 1024,
+      "sha256": "3b2d420c0cac14470112728557321c47f98dee392915f3b3df4ef7ca01bbe3f8"
+    },
+    "campaign-v11/train/paired-capture-contexts.json": {
+      "bytes": 454147,
+      "keys": [
+        "case_id",
+        "context",
+        "file",
+        "identity",
+        "source_token_hash",
+        "target_token_hash",
+        "training_case_id"
+      ],
+      "local_reuse_after_hash_match": "results/cross-family-scale72-20261003/remote-evidence/campaign-v10/train/paired-capture-contexts.json",
+      "rows": 1024,
+      "sha256": "992842169fdd84b8c83b211b752561a5a12f3f04a40af3763efa91eae44b9585"
+    }
+  },
+  "tensor_payloads_transferred": false,
+  "time": 1791100728.9625309
+}

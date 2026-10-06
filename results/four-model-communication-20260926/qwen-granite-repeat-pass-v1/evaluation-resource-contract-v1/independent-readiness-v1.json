@@ -1,0 +1,21 @@
+{
+  "approved": true,
+  "archive_sha256": "592434ced352265c1a1be1acf352aaadeb64dd958cc99b22478670bde8de5e31",
+  "code_review_sha256": "ba33b188b421bf7a240fd9e4a5e5bc078d46ecb7804852b9baec318ce87e3177",
+  "collector_sha256": "0671bb1b7bf20cd62e62cf6a93a28b3c1b34346287b9af08a6a0ff1971afb936",
+  "comparator_sha256": "b3c1cd26e2627176034657a7dd9d6c186c749a83b782693031bd91ce8396c5d9",
+  "config_sha256": "dbd4d3c553173bfcc9b24769dbdefd95b500cc174505ec38ae8be997e6929b55",
+  "driver_sha256": "4efb587b36baa6a00243f703597974bd78cc0eba78d4f3a4f3c074d348b94af6",
+  "failure_clarification_sha256": "211ec76108b45755dcb9d0a37a9fdfb09d8ee3474b6cb6869dc36ca2e8665567",
+  "launcher_sha256": "cf1d65edc219d406ef6614f13ea5a835e4cbed6a544c5d750ee0c2075df59d6a",
+  "manifest_sha256": "58d2bab0145dd4d03fe1b2885c3f2efcc37cd00189b2ec01680440b4e2ddc095",
+  "previous_failure_sha256": "27c6595e0bda8a09ee946708fd4f166edbea4bce8763661d7040fa18491a15b1",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "retry_amendment_sha256": "1650960bba9385a21ca938f6ffaf97932eeee54565c7987708df781ae6c1bba2",
+  "route_qualified": false,
+  "schema": "qwen-granite-repeat-pass-evaluation-resource-contract-independent-readiness/v1",
+  "verdict": "APPROVE_FIXED_EVALUATION_RESOURCE_CONTRACT_RUN",
+  "winner_selected": false
+}

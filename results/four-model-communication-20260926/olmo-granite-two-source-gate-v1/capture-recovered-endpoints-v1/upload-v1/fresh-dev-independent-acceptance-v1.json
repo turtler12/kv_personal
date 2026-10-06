@@ -1,0 +1,18 @@
+{
+  "approved": true,
+  "candidate": {
+    "bytes": 2373945,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/data-v1/fresh-dev-cases-v1.json",
+    "sha256": "4b9b20161691856cf2d738ff3df2d5cdd37e80d89be8f93b77e1d62bccfcbd5d"
+  },
+  "cases": 64,
+  "final_dev_frozen": true,
+  "ordered_case_ids_sha256": "30d92a6b63cebad487d19a428a795ff59bd14806eac5c0afd4eccec682aa56b0",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "olmo-granite-two-source-gate-fresh-dev-independent-acceptance/v1",
+  "verdict": "ACCEPT_FROZEN_FRESH_DEV_COHORT",
+  "winner_selected": false
+}

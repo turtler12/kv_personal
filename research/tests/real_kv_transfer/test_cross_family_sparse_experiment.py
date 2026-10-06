@@ -77,6 +77,32 @@ def test_rotated_order_balances_three_arms() -> None:
     assert sparse._rotated_order(0, 1) == ("dense", "sparse", "native")
 
 
+def test_expanded_questions_keep_all_six_controls_with_unchanged_opt_in(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    calls = []
+
+    def evaluator(runtime, case, arm, *, max_new_tokens, instrument,
+                  allow_unchanged_counterfactual=False):
+        if arm in {"wrong_source", "wrong_native"} and case["answer"] == case["wrong_answer"]:
+            assert allow_unchanged_counterfactual
+        calls.append((arm, instrument, allow_unchanged_counterfactual))
+        return _fake_row(runtime, case, arm, instrument=instrument)
+
+    monkeypatch.setattr(sparse, "evaluate_one", evaluator)
+    cases = [_case(f"q{index}") for index in range(8)]
+    for case in cases[2:]:
+        case["wrong_answer"] = case["answer"]
+    sparse.run_paired_rows(
+        _Runtime("dense"), _Runtime("sparse"), cases, tmp_path / "rows.jsonl",
+        stage="development", checkpoint_sha256="fixed", repeats=3,
+        include_controls=True, allow_unchanged_counterfactual=True,
+    )
+    assert len(calls) == 8 * (9 + 6)
+    assert sum(instrument for _, instrument, _ in calls) == 8 * 6
+    assert all(opt_in == instrument for _, instrument, opt_in in calls)
+
+
 def test_variant_configs_differ_only_by_alignment_mode() -> None:
     configs = sparse._variant_configs()
     assert configs["dense"]["alignment_mode"] == "dense"

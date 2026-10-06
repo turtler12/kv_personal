@@ -1,0 +1,9 @@
+# Source inventory contract repair
+
+The immutable feasibility-v1 payload failed its CPU preflight before any GPU run: its accepted predecessor validator returns only the predecessor's two probe cases. The new primary-capacity probes use different extrema from the same accepted TRAIN2048 and full 2112-source manifest.
+
+This sibling keeps the full predecessor validation. It separately verifies the exact accepted full source manifest and capture physical closure, rejects duplicate IDs, selects precisely the two predeclared extrema, cross-checks their article/render/shape/model metadata against TRAIN, and applies the predecessor's existing physical-record validator. It always uses this full-manifest selection, without fallback. No cases, gates, caps, seeds, models, optimizer settings, or four-probe schedule change.
+
+Historical source and initialized-checkpoint values are loaded with weights_only=True from one O_NOFOLLOW descriptor bracketed by fstat and lstat checks against the accepted identity. Payload semantic checks are preserved. No historical tensor content is hashed, copied, or transported. Other changes to the ten code files are mechanical relocation of the study subdirectory and the collector's producer digest. All original v1 code, bundle, upload, and failed evidence remain immutable.
+
+The test uses the actual accepted metadata to reproduce the predecessor subset mismatch and select the correct new extrema without opening tensors. Synthetic tests check the same descriptor load, atomic replacement and symlink rejection, and payload identity rejection. Independent code review, exact metadata bundle replay, actual remote CPU preflight, capacity admission, and readiness remain required before the single four-probe GPU dispatch. Feasibility success is not route quality certification.

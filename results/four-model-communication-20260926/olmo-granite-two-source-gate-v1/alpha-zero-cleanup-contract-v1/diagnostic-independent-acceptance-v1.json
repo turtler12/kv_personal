@@ -1,0 +1,21 @@
+{
+  "approved": true,
+  "config_sha256": "eed72e5e04e0e54a04c2bcc21a20dbabc80f820bfaa383835b33d1da4762f57d",
+  "physical_closure": {
+    "bytes": 5435,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/alpha-zero-cleanup-contract-v1/diagnostic-physical-closure-v1.json",
+    "sha256": "a076831a5abf68c242931dac8b492e0283686f3569e1e566b942ed7da0e9134e"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "result": {
+    "bytes": 2297,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/alpha-zero-cleanup-contract-v1/retrieved-diagnostic-v1/run-v1/result.json",
+    "sha256": "4529e29ee46f46c21653fc91909e3d29c532057e263633bdcd36244bf980acae"
+  },
+  "route_qualified": false,
+  "schema": "olmo-granite-two-source-gate-alpha-zero-cleanup-independent-acceptance/v1",
+  "verdict": "ACCEPT_VALID_ALPHA_ZERO_CLEANUP_DIAGNOSTIC_PHYSICAL_EVIDENCE",
+  "winner_selected": false
+}

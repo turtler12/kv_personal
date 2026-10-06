@@ -1,0 +1,101 @@
+{
+  "accepted_feasibility": {
+    "bytes": 2714,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/feasibility-source-contract-v2/feasibility-independent-acceptance-v1.json",
+    "sha256": "ca4aa3054c1c9f154c0d399419dbd73a2897000f1720c8da8314cf0bb88bc9e9"
+  },
+  "accepted_feasibility_resources": {
+    "bytes": 8569,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-primary-capacity-v1/feasibility-source-contract-v2/retrieved-feasibility-v1/run-v1/resources.jsonl",
+    "sha256": "aaac158870839d7cd48846d5a2c5b0cfe598468cb43ac532f130e8667116bc22"
+  },
+  "first_forward_backward_intervals_seconds": [
+    5.331098318099976,
+    6.959138870239258,
+    5.032076835632324,
+    7.001592636108398
+  ],
+  "fixed_inner_timeout_seconds": 8760,
+  "fixed_outer_timeout_seconds": 9000,
+  "fixed_updates_per_arm": 2048,
+  "gpu_memory_caps_changed": false,
+  "historical_tensor_files_read": 0,
+  "inner_margin_over_projection_fraction": 0.13611293531052016,
+  "prior_failed_paired_runtime": {
+    "exit": {
+      "bytes": 540,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/paired-training-v1/failure-metadata-v1/exit.json",
+      "sha256": "94c7cf34a69b17214fa75a869bcc0d7ed8879f79448b7e2e9edbf445b7f6bebf"
+    },
+    "interpretation": "Historical failed run retained only as elapsed runtime evidence, not successful completion or quality evidence.",
+    "launch": {
+      "bytes": 389,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-two-source-gate-v1/paired-training-v1/failure-metadata-v1/launch.json",
+      "sha256": "71e0c8e0607a06f34489eefcd3f4702ee0953b8de2895c20bf65e131e9e2034f"
+    },
+    "returncode": 1,
+    "wall_seconds": 6386.215703487396
+  },
+  "projection": {
+    "assumed_treatment_multiplier": 1.4,
+    "baseline_2048_seconds": 3087.708777937107,
+    "interpretation": "Planning estimate from prior full H100 training and accepted extreme-case probes; not a guaranteed runtime, deadline extension, or performance benchmark.",
+    "projected_total_seconds": 7710.501067049056,
+    "reload_and_serialization_allowance_seconds": 300
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "recorded_utc": "2026-10-05T11:30:57.196159+00:00",
+  "route_qualified": false,
+  "schema": "olmo-granite-primary-capacity-paired-training-runtime-rationale/v1",
+  "scientific_gates_changed": false,
+  "total_updates": 4096,
+  "training_runs": [
+    {
+      "exit": {
+        "bytes": 540,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-route-v1/training-admission-retry-v1/retrieved-training-v1/exit.json",
+        "sha256": "907db4b96281c3d497c53bb0317b2bcf740d8c50e5f3d699a376ff26dd7f996e"
+      },
+      "launch": {
+        "bytes": 389,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-route-v1/training-admission-retry-v1/retrieved-training-v1/launch.json",
+        "sha256": "8d14646e4007d33e96f5c170fbca5c03ca0d93c0ed95c3a746ca46b8c5ed04ce"
+      },
+      "summary": {
+        "bytes": 978,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-route-v1/training-admission-retry-v1/retrieved-training-v1/run-v1/training/summary.json",
+        "sha256": "45d852db65c3fce6ccda4f8d58258107e9a78f01dfb3e6a9260f65257b67d7c1"
+      },
+      "training_seconds": 3087.708777937107,
+      "updates": 2048,
+      "wall_seconds": 3198.1370055675507
+    },
+    {
+      "exit": {
+        "bytes": 541,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-cache-supervision-v1/training-v1/retrieved-training-v1/exit.json",
+        "sha256": "ac2c3eaaf987bca75305db9011a59f00f1d1b52dee89b87ca6339e21a3d75f50"
+      },
+      "launch": {
+        "bytes": 389,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-cache-supervision-v1/training-v1/retrieved-training-v1/launch.json",
+        "sha256": "cf656b56310eec6e4e93d75799c428956a3b6732f5a3face3d1fb726ce07d5b5"
+      },
+      "summary": {
+        "bytes": 1048,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-cache-supervision-v1/training-v1/retrieved-training-v1/run-v1/training/summary.json",
+        "sha256": "9430c701fb977dcb72588a7a117e81f66a9b52d02b8e6ca8b46ece26dca97c16"
+      },
+      "training_seconds": 3086.432012645062,
+      "updates": 2048,
+      "wall_seconds": 3187.656795978546
+    }
+  ],
+  "treatment_to_control_interval_ratios": [
+    1.3053855800430112,
+    1.3913922352158574
+  ],
+  "winner_selected": false
+}

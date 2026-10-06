@@ -1,0 +1,26 @@
+{
+  "dev_continuation_or_target_forward_performed": false,
+  "frozen_unix": 1791038997.652851,
+  "manifest": {
+    "bytes": 3756593,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-repeat-pass-v1/capture-v1/attempt-v1/run-v1/source/combined-manifest.json",
+    "sha256": "682c06e90af86ce1fd6c76901ce2c6775a4a441c5b3fe46a58f123f7d93fbcb0"
+  },
+  "new_bytes": 7653842048,
+  "new_files": 64,
+  "new_manifest": {
+    "bytes": 1422798,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-repeat-pass-v1/capture-v1/attempt-v1/run-v1/source/new-captures.jsonl",
+    "sha256": "74ba1e2f64a0bb1dbb54c083d0f18125d691dc75fe721627a00a72e9d80b4bd4"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "recipient_forward_performed": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-repeat-pass-source-captures-frozen/v1",
+  "source_only": true,
+  "target_model_loaded": false,
+  "training_performed": false,
+  "winner_selected": false
+}

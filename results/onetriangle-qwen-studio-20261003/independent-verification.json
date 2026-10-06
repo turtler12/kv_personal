@@ -1,0 +1,828 @@
+{
+  "acceptance": {
+    "checks": [
+      {
+        "name": "integrity",
+        "passed": true
+      },
+      {
+        "name": "native_32b_quality_at_least_95_percent",
+        "observed": {
+          "accuracy": 0.966796875,
+          "arm": "target_native",
+          "confidence_high": 0.98046875,
+          "confidence_low": 0.951171875,
+          "confidence_method": "2,000-sample deterministic document-cluster bootstrap",
+          "passed": 495,
+          "strict_accuracy": 0.966796875,
+          "strict_passed": 495,
+          "total": 512,
+          "truncated": 0
+        },
+        "passed": true
+      },
+      {
+        "name": "mapped_quality_at_least_95_percent_and_within_5pp",
+        "native_accuracy": 0.966796875,
+        "observed": {
+          "accuracy": 0.97265625,
+          "arm": "mapped",
+          "confidence_high": 0.986328125,
+          "confidence_low": 0.958984375,
+          "confidence_method": "2,000-sample deterministic document-cluster bootstrap",
+          "passed": 498,
+          "strict_accuracy": 0.97265625,
+          "strict_passed": 498,
+          "total": 512,
+          "truncated": 0
+        },
+        "passed": true
+      },
+      {
+        "accuracy": 1.0,
+        "name": "changed_fact_counterfactual_at_least_90_percent",
+        "passed": true,
+        "passed_cases": 128,
+        "threshold": 0.9,
+        "total": 128
+      },
+      {
+        "answered_gold": 0,
+        "name": "no_context_gold_at_most_10_percent",
+        "passed": true,
+        "rate": 0.0,
+        "threshold": 0.1,
+        "total": 128
+      },
+      {
+        "buckets": [
+          {
+            "mapped_beats_native_ttft": true,
+            "mapped_preserves_every_native_answer": true,
+            "nominal_length": 512,
+            "passed": true
+          },
+          {
+            "mapped_beats_native_ttft": true,
+            "mapped_preserves_every_native_answer": true,
+            "nominal_length": 2048,
+            "passed": true
+          },
+          {
+            "mapped_beats_native_ttft": true,
+            "mapped_preserves_every_native_answer": true,
+            "nominal_length": 8192,
+            "passed": true
+          }
+        ],
+        "name": "exploratory_length_speed_and_quality",
+        "passed": true
+      }
+    ],
+    "passed": true
+  },
+  "controls": {
+    "immutable_fanout": {
+      "passed": 8,
+      "total": 8
+    },
+    "no_context_answer": {
+      "answered_gold": 0,
+      "maximum": 0.1,
+      "passed_threshold": true,
+      "rate": 0.0,
+      "total": 128
+    },
+    "same_model_reinjection": {
+      "passed": 8,
+      "total": 8
+    },
+    "wrong_source_counterfactual": {
+      "accuracy": 1.0,
+      "passed": 128,
+      "passed_threshold": true,
+      "threshold": 0.9,
+      "total": 128
+    }
+  },
+  "counterfactual_failure_analysis": {
+    "examples": [],
+    "failure_kinds": {},
+    "failures": 0,
+    "interpretation": "This control tests changed rollback identifiers only. Of 0 failures, 0 splice the original revision prefix with the changed suffix and 0 are malformed; 0/93 later-block cases fail versus 0/35 first-block cases.",
+    "target_fact_block_position": {
+      "all": {
+        "0": {
+          "failures": 0,
+          "total": 35
+        },
+        "1": {
+          "failures": 0,
+          "total": 28
+        },
+        "2": {
+          "failures": 0,
+          "total": 30
+        },
+        "3": {
+          "failures": 0,
+          "total": 25
+        },
+        "4": {
+          "failures": 0,
+          "total": 8
+        },
+        "5": {
+          "failures": 0,
+          "total": 2
+        }
+      },
+      "first_block": {
+        "failures": 0,
+        "total": 35
+      },
+      "later_blocks": {
+        "failures": 0,
+        "total": 93
+      }
+    }
+  },
+  "coverage": {
+    "experiments": {
+      "control": 272,
+      "fanout": 9,
+      "latency": 108,
+      "quality": 1536
+    },
+    "raw_rows": 1925
+  },
+  "dataset_audit": {
+    "label_errors": [],
+    "split_counts": {
+      "dev": 64,
+      "test": 128,
+      "train": 512
+    }
+  },
+  "evidence_limits": [
+    "Zero-target-prefix transfer is directly audited on all 512 mapped quality rows; control rows retain decode evidence but omit their transfer objects.",
+    "Same-model reinjection and immutable fanout retain generation-token evidence, but their transfer/cache tensors are not serialized.",
+    "Fanout setup time is reconstructed from the matching first-document, first-repetition latency rows; decode times are retained directly in each fanout row."
+  ],
+  "fanout": [
+    {
+      "generation_tokens_stable_across_repeated_queries": true,
+      "mapped": {
+        "accuracy": 1.0,
+        "correct": 1,
+        "total": 1,
+        "total_ms": 647.1577882766724
+      },
+      "mapped_vs_native_speedup": 1.3152468468587537,
+      "nominal_length": 512,
+      "queries": 1,
+      "target_native": {
+        "accuracy": 1.0,
+        "correct": 1,
+        "total": 1,
+        "total_ms": 851.1722404509783
+      }
+    },
+    {
+      "generation_tokens_stable_across_repeated_queries": true,
+      "mapped": {
+        "accuracy": 1.0,
+        "correct": 4,
+        "total": 4,
+        "total_ms": 1677.7547299861908
+      },
+      "mapped_vs_native_speedup": 1.1217955577283523,
+      "nominal_length": 512,
+      "queries": 4,
+      "target_native": {
+        "accuracy": 1.0,
+        "correct": 4,
+        "total": 4,
+        "total_ms": 1882.09780305624
+      }
+    },
+    {
+      "generation_tokens_stable_across_repeated_queries": true,
+      "mapped": {
+        "accuracy": 1.0,
+        "correct": 16,
+        "total": 16,
+        "total_ms": 6371.486017480493
+      },
+      "mapped_vs_native_speedup": 1.026856370422157,
+      "nominal_length": 512,
+      "queries": 16,
+      "target_native": {
+        "accuracy": 1.0,
+        "correct": 16,
+        "total": 16,
+        "total_ms": 6542.601006105542
+      }
+    },
+    {
+      "generation_tokens_stable_across_repeated_queries": true,
+      "mapped": {
+        "accuracy": 1.0,
+        "correct": 1,
+        "total": 1,
+        "total_ms": 711.3491855561733
+      },
+      "mapped_vs_native_speedup": 1.444893131754512,
+      "nominal_length": 2048,
+      "queries": 1,
+      "target_native": {
+        "accuracy": 1.0,
+        "correct": 1,
+        "total": 1,
+        "total_ms": 1027.8235524892807
+      }
+    },
+    {
+      "generation_tokens_stable_across_repeated_queries": true,
+      "mapped": {
+        "accuracy": 1.0,
+        "correct": 4,
+        "total": 4,
+        "total_ms": 1756.094254553318
+      },
+      "mapped_vs_native_speedup": 1.1800212725569654,
+      "nominal_length": 2048,
+      "queries": 4,
+      "target_native": {
+        "accuracy": 1.0,
+        "correct": 4,
+        "total": 4,
+        "total_ms": 2072.228576987982
+      }
+    },
+    {
+      "generation_tokens_stable_across_repeated_queries": true,
+      "mapped": {
+        "accuracy": 1.0,
+        "correct": 16,
+        "total": 16,
+        "total_ms": 6511.085795238614
+      },
+      "mapped_vs_native_speedup": 1.045689453235285,
+      "nominal_length": 2048,
+      "queries": 16,
+      "target_native": {
+        "accuracy": 1.0,
+        "correct": 16,
+        "total": 16,
+        "total_ms": 6808.573745191097
+      }
+    },
+    {
+      "generation_tokens_stable_across_repeated_queries": true,
+      "mapped": {
+        "accuracy": 1.0,
+        "correct": 1,
+        "total": 1,
+        "total_ms": 989.2428684979677
+      },
+      "mapped_vs_native_speedup": 1.8653468062869216,
+      "nominal_length": 8192,
+      "queries": 1,
+      "target_native": {
+        "accuracy": 1.0,
+        "correct": 1,
+        "total": 1,
+        "total_ms": 1845.2810253947973
+      }
+    },
+    {
+      "generation_tokens_stable_across_repeated_queries": true,
+      "mapped": {
+        "accuracy": 1.0,
+        "correct": 4,
+        "total": 4,
+        "total_ms": 2151.9448831677437
+      },
+      "mapped_vs_native_speedup": 1.3805667212201393,
+      "nominal_length": 8192,
+      "queries": 4,
+      "target_native": {
+        "accuracy": 1.0,
+        "correct": 4,
+        "total": 4,
+        "total_ms": 2970.903491601348
+      }
+    },
+    {
+      "generation_tokens_stable_across_repeated_queries": true,
+      "mapped": {
+        "accuracy": 1.0,
+        "correct": 16,
+        "total": 16,
+        "total_ms": 7190.19814953208
+      },
+      "mapped_vs_native_speedup": 1.1208678439694062,
+      "nominal_length": 8192,
+      "queries": 16,
+      "target_native": {
+        "accuracy": 1.0,
+        "correct": 16,
+        "total": 16,
+        "total_ms": 8059.2618975788355
+      }
+    }
+  ],
+  "input_hashes": {
+    "benchmark_json_sha256": "c20ead71f725ae16148f0fe1f17b268becbbd56a0809ef3271f8855520c43ddb",
+    "benchmark_rows_sha256": "5bd6aa441cb183fc4ef4793071d03d44bbac24d3fdb1a03a39bf17785d979b02",
+    "checkpoint_path": "/Users/medha/Desktop/yc/kv_cache/results/onetriangle-qwen-studio-20261003/training-v4/best.pt",
+    "dataset_path": "/Users/medha/Desktop/yc/kv_cache/results/onetriangle-qwen-studio-20261003/datasets-v4.json",
+    "dataset_sha256": "2165c19a3ec9dc76b0a10c13b963e6e5b4e58c45dc68bdf08799eff58c900ac7",
+    "frozen_manifest_path": "/Users/medha/Desktop/yc/kv_cache/results/onetriangle-qwen-studio-20261003/frozen-evaluation-v4.json",
+    "mapper_sha256": "f57dc3d14946fa30189ff340c080fd22fc450d874479af4e6e04417a56f57e8c",
+    "test_split_sha256": "43a797c2d142ddf9ae8fa9d6bbe7f4dcdafedc2c859bb413b6f29a12eec89294"
+  },
+  "integrity_checks": [
+    {
+      "dataset_sha256": "2165c19a3ec9dc76b0a10c13b963e6e5b4e58c45dc68bdf08799eff58c900ac7",
+      "mapper_sha256": "f57dc3d14946fa30189ff340c080fd22fc450d874479af4e6e04417a56f57e8c",
+      "name": "frozen_input_hashes",
+      "passed": true,
+      "test_split_sha256": "43a797c2d142ddf9ae8fa9d6bbe7f4dcdafedc2c859bb413b6f29a12eec89294"
+    },
+    {
+      "expected": {
+        "dev": 64,
+        "test": 128,
+        "train": 512
+      },
+      "name": "dataset_split_counts",
+      "observed": {
+        "dev": 64,
+        "test": 128,
+        "train": 512
+      },
+      "passed": true
+    },
+    {
+      "documents": 704,
+      "name": "dataset_split_isolation",
+      "passed": true,
+      "unique_fact_signatures": 704,
+      "unique_ids": 704
+    },
+    {
+      "documents": 704,
+      "errors": [],
+      "name": "dataset_compositional_labels",
+      "parsed_answers": 5632,
+      "passed": true
+    },
+    {
+      "arms": [
+        "source_native",
+        "target_native",
+        "mapped"
+      ],
+      "latency_documents": 4,
+      "lengths": [
+        512,
+        2048,
+        8192
+      ],
+      "name": "frozen_manifest_coverage_contract",
+      "passed": true,
+      "repetitions": 3,
+      "test_documents": 128,
+      "test_questions": 512
+    },
+    {
+      "benchmark_status": "complete",
+      "mapper_frozen": true,
+      "name": "completed_frozen_evaluation_contract",
+      "passed": true,
+      "test_outcomes_included": false,
+      "test_split_sealed_before_training": true,
+      "test_used_for_selection": false
+    },
+    {
+      "expected": {
+        "control": 272,
+        "fanout": 9,
+        "latency": 108,
+        "quality": 1536
+      },
+      "name": "raw_experiment_coverage",
+      "observed": {
+        "control": 272,
+        "fanout": 9,
+        "latency": 108,
+        "quality": 1536
+      },
+      "passed": true
+    },
+    {
+      "expected_cases": 1536,
+      "name": "quality_case_coverage",
+      "passed": true,
+      "unique_cases": 1536
+    },
+    {
+      "errors": [],
+      "name": "raw_quality_scores_recomputed",
+      "passed": true
+    },
+    {
+      "errors": [],
+      "mapped_rows": 512,
+      "name": "mapped_zero_target_prefix_and_token_hash",
+      "passed": true
+    },
+    {
+      "errors": [],
+      "name": "pinned_model_and_mapper_identity",
+      "passed": true,
+      "registry": {
+        "qwen3-32b": [
+          "Qwen/Qwen3-32B",
+          "9216db5781bf21249d130ec9da846c4624c16137"
+        ],
+        "qwen3-8b": [
+          "Qwen/Qwen3-8B",
+          "b968826d9c46dd6066d109eabc6255188de91218"
+        ]
+      }
+    },
+    {
+      "checkpoint_dev_correct": 64,
+      "checkpoint_dev_questions": 64,
+      "checkpoint_step": 512,
+      "checkpoint_test_accessed": false,
+      "frozen_dev_correct": 64,
+      "frozen_dev_questions": 64,
+      "frozen_selected_step": 512,
+      "name": "checkpoint_selection_provenance",
+      "passed": true,
+      "unique_mapper_metadata_records": 1
+    },
+    {
+      "documents": 128,
+      "errors": [],
+      "name": "canonical_token_hash_and_cache_length_consistency",
+      "passed": true
+    },
+    {
+      "audited_decodes": 2042,
+      "name": "decode_forward_audit",
+      "passed": true
+    },
+    {
+      "expected": {
+        "immutable_fanout": 8,
+        "no_context_answer": 128,
+        "same_model_reinjection": 8,
+        "wrong_source_counterfactual": 128
+      },
+      "name": "control_case_coverage",
+      "observed": {
+        "immutable_fanout": 8,
+        "no_context_answer": 128,
+        "same_model_reinjection": 8,
+        "wrong_source_counterfactual": 128
+      },
+      "passed": true
+    },
+    {
+      "errors": [],
+      "name": "same_model_generation_token_identity",
+      "passed": true
+    },
+    {
+      "errors": [],
+      "name": "immutable_cache_generation_token_identity",
+      "passed": true
+    },
+    {
+      "errors": [],
+      "name": "control_flags_recomputed",
+      "passed": true
+    },
+    {
+      "expected_cases": 108,
+      "name": "latency_case_coverage",
+      "passed": true,
+      "unique_cases": 108
+    },
+    {
+      "expected_cases": 9,
+      "name": "fanout_case_coverage",
+      "passed": true,
+      "unique_cases": 9
+    },
+    {
+      "errors": [],
+      "name": "timing_arithmetic",
+      "passed": true
+    },
+    {
+      "embedded_rows": 1925,
+      "name": "benchmark_embedded_rows_match_raw_jsonl",
+      "passed": true,
+      "raw_rows": 1925
+    },
+    {
+      "name": "reported_summary_matches_raw_recomputation",
+      "passed": true,
+      "recomputed_controls": {
+        "immutable_fanout": [
+          8,
+          8
+        ],
+        "no_context_answer": [
+          128,
+          128
+        ],
+        "same_model_reinjection": [
+          8,
+          8
+        ],
+        "wrong_source_counterfactual": [
+          128,
+          128
+        ]
+      },
+      "recomputed_quality": {
+        "mapped": [
+          498,
+          512
+        ],
+        "source_native": [
+          422,
+          512
+        ],
+        "target_native": [
+          495,
+          512
+        ]
+      },
+      "reported_controls": {
+        "immutable_fanout": [
+          8,
+          8
+        ],
+        "no_context_answer": [
+          128,
+          128
+        ],
+        "same_model_reinjection": [
+          8,
+          8
+        ],
+        "wrong_source_counterfactual": [
+          128,
+          128
+        ]
+      },
+      "reported_quality": {
+        "mapped": [
+          498,
+          512
+        ],
+        "source_native": [
+          422,
+          512
+        ],
+        "target_native": [
+          495,
+          512
+        ]
+      }
+    }
+  ],
+  "latency": {
+    "acceptance_checks": [
+      {
+        "mapped_beats_native_ttft": true,
+        "mapped_preserves_every_native_answer": true,
+        "nominal_length": 512,
+        "passed": true
+      },
+      {
+        "mapped_beats_native_ttft": true,
+        "mapped_preserves_every_native_answer": true,
+        "nominal_length": 2048,
+        "passed": true
+      },
+      {
+        "mapped_beats_native_ttft": true,
+        "mapped_preserves_every_native_answer": true,
+        "nominal_length": 8192,
+        "passed": true
+      }
+    ],
+    "buckets": [
+      {
+        "arms": {
+          "mapped": {
+            "correct": 12,
+            "median_full_first_token_ms": 158.0954845994711,
+            "samples": 12
+          },
+          "source_native": {
+            "correct": 12,
+            "median_full_first_token_ms": 95.97761370241642,
+            "samples": 12
+          },
+          "target_native": {
+            "correct": 12,
+            "median_full_first_token_ms": 317.0538702979684,
+            "samples": 12
+          }
+        },
+        "nominal_length": 512
+      },
+      {
+        "arms": {
+          "mapped": {
+            "correct": 12,
+            "median_full_first_token_ms": 216.08703024685383,
+            "samples": 12
+          },
+          "source_native": {
+            "correct": 9,
+            "median_full_first_token_ms": 145.3558588400483,
+            "samples": 12
+          },
+          "target_native": {
+            "correct": 12,
+            "median_full_first_token_ms": 494.04407013207674,
+            "samples": 12
+          }
+        },
+        "nominal_length": 2048
+      },
+      {
+        "arms": {
+          "mapped": {
+            "correct": 12,
+            "median_full_first_token_ms": 504.7371545806527,
+            "samples": 12
+          },
+          "source_native": {
+            "correct": 9,
+            "median_full_first_token_ms": 366.70903116464615,
+            "samples": 12
+          },
+          "target_native": {
+            "correct": 12,
+            "median_full_first_token_ms": 1306.9090330973268,
+            "samples": 12
+          }
+        },
+        "nominal_length": 8192
+      }
+    ]
+  },
+  "model_identities": {
+    "source": {
+      "model_id": "Qwen/Qwen3-8B",
+      "revision": "b968826d9c46dd6066d109eabc6255188de91218"
+    },
+    "target": {
+      "model_id": "Qwen/Qwen3-32B",
+      "revision": "9216db5781bf21249d130ec9da846c4624c16137"
+    }
+  },
+  "overall_acceptance_passed": true,
+  "quality": {
+    "categories": [
+      {
+        "arm": "source_native",
+        "category": "exact_identifier_copy",
+        "passed": 125,
+        "total": 128,
+        "truncated": 0
+      },
+      {
+        "arm": "source_native",
+        "category": "grounded_capacity_arithmetic",
+        "passed": 41,
+        "total": 128,
+        "truncated": 0
+      },
+      {
+        "arm": "source_native",
+        "category": "service_owner_lookup",
+        "passed": 128,
+        "total": 128,
+        "truncated": 0
+      },
+      {
+        "arm": "source_native",
+        "category": "two_hop_route_to_runbook",
+        "passed": 128,
+        "total": 128,
+        "truncated": 0
+      },
+      {
+        "arm": "target_native",
+        "category": "exact_identifier_copy",
+        "passed": 128,
+        "total": 128,
+        "truncated": 0
+      },
+      {
+        "arm": "target_native",
+        "category": "grounded_capacity_arithmetic",
+        "passed": 112,
+        "total": 128,
+        "truncated": 0
+      },
+      {
+        "arm": "target_native",
+        "category": "service_owner_lookup",
+        "passed": 128,
+        "total": 128,
+        "truncated": 0
+      },
+      {
+        "arm": "target_native",
+        "category": "two_hop_route_to_runbook",
+        "passed": 127,
+        "total": 128,
+        "truncated": 0
+      },
+      {
+        "arm": "mapped",
+        "category": "exact_identifier_copy",
+        "passed": 127,
+        "total": 128,
+        "truncated": 0
+      },
+      {
+        "arm": "mapped",
+        "category": "grounded_capacity_arithmetic",
+        "passed": 117,
+        "total": 128,
+        "truncated": 0
+      },
+      {
+        "arm": "mapped",
+        "category": "service_owner_lookup",
+        "passed": 128,
+        "total": 128,
+        "truncated": 0
+      },
+      {
+        "arm": "mapped",
+        "category": "two_hop_route_to_runbook",
+        "passed": 126,
+        "total": 128,
+        "truncated": 0
+      }
+    ],
+    "overall": [
+      {
+        "accuracy": 0.82421875,
+        "arm": "source_native",
+        "confidence_high": 0.84375,
+        "confidence_low": 0.802734375,
+        "confidence_method": "2,000-sample deterministic document-cluster bootstrap",
+        "passed": 422,
+        "strict_accuracy": 0.82421875,
+        "strict_passed": 422,
+        "total": 512,
+        "truncated": 0
+      },
+      {
+        "accuracy": 0.966796875,
+        "arm": "target_native",
+        "confidence_high": 0.98046875,
+        "confidence_low": 0.951171875,
+        "confidence_method": "2,000-sample deterministic document-cluster bootstrap",
+        "passed": 495,
+        "strict_accuracy": 0.966796875,
+        "strict_passed": 495,
+        "total": 512,
+        "truncated": 0
+      },
+      {
+        "accuracy": 0.97265625,
+        "arm": "mapped",
+        "confidence_high": 0.986328125,
+        "confidence_low": 0.958984375,
+        "confidence_method": "2,000-sample deterministic document-cluster bootstrap",
+        "passed": 498,
+        "strict_accuracy": 0.97265625,
+        "strict_passed": 498,
+        "total": 512,
+        "truncated": 0
+      }
+    ]
+  },
+  "recommendation": "Preserve this frozen accepted run and its artifacts. Any optimization or broader-quality claim requires a separately named experiment with its own predeclared evaluation.",
+  "schema": "onetriangle.independent-verification.v1",
+  "source_of_truth": "benchmark-rows.jsonl; benchmark.json summary was not used to score acceptance",
+  "status": "accepted"
+}

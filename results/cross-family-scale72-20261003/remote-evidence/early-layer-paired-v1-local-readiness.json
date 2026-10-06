@@ -1,0 +1,26 @@
+{
+  "checks": {
+    "affected_operations_after_final_bytecode_fix": 18,
+    "integrated_pytest": 55,
+    "manifest_files_verified": 5,
+    "pyright": "0 errors (root full production check before bytecode-only fix; owner wrapper check after fix)",
+    "ruff": "passed"
+  },
+  "full_model_gpu_integration": "not yet performed",
+  "private_payloads_transferred": false,
+  "remote_launch": "not performed",
+  "scientific_scope": "fixed full-native-cache development diagnostic only; no serving-speed or final claim",
+  "source_sha256": {
+    "deploy_early_layer_paired_v1.py": "cf1e61bcccb102679270496587105300fbe99fca2ce4af31b80c6f77e3e10f57",
+    "deployment-manifest-early-layer-paired-v1.json": "4544867dbd4a48e381c89ceb6c9ed2521f90e373daa6b7a81ea61b828e957b42",
+    "dev-next-iteration-analysis-v14.md": "d37b92f8bff988fa1451528881d5a8e766dc76d802c6a7e70084df36def5f255",
+    "diagnostic_early_layer_paired_v1.py": "ded11f2cbb4bf9cd1e184c4f29addc1f54aee1992afcc579c62e5d99c038b588",
+    "early-layer-paired-policy-v1.json": "8a480c0423e3a7f244f47a9cbb08f36fa9a15f5c7ca6285801198d772c1a62d0",
+    "inspect_early_layer_paired_v1.py": "6a9f16dc7b072a015be149223e3169437f573d51d0cef8b129e79ce1e03f1065",
+    "supervise_early_layer_paired_v1.py": "0a81d0f7eb9c54026ebc1d1314ad7babefb4cca1653f51a1b0165cd0a5fff314",
+    "test_diagnostic_early_layer_paired_v1.py": "8d3eadafcc56425a677021b61424667fe200d3f4d4fcf77ae575aec554d3b8d0",
+    "test_early_layer_paired_operations_v1.py": "9d6d74e35be3b8c579c6664809a913cc4cdda34c754314b8116fbf7356718c08"
+  },
+  "status": "local_checks_passed",
+  "time": "2026-10-06T02:57:44.440505+00:00"
+}

@@ -1,0 +1,16 @@
+{
+  "diagnostic_review": "independent review passed; exact row product and observed EOS added in v2",
+  "files": {
+    "deploy_neighbor_kv_hybrids_v1.py": "18f021973b573f326ef7cbaab069bcc5ca976b90f2d1914961e670c78e6753d6",
+    "diagnostic_neighbor_kv_hybrids_v2.py": "1efe508765a02e2b9417dc63a3ac66569658afd65424a900d527f47dfb0646ea",
+    "supervise_neighbor_kv_hybrids_v1.py": "7033a846310f18adf645f7a4abd1eabe31a323b58548fda64f6515f745087106",
+    "test_diagnostic_neighbor_kv_hybrids_v2.py": "bc1a1e5c50cffcbca5a68e7f65e5f3f71ea252c6222ac77f6bb9097d61f17740",
+    "test_supervise_neighbor_kv_hybrids_v1.py": "504103ec69a07e2cac678bdf575fc71b94da5a9101bdb855e1f37669e821ffba"
+  },
+  "focused_tests_passed": 47,
+  "pyright": "0 errors",
+  "ruff": "passed",
+  "strict_validator_sha256": "0f3d25d8ccef155fa66a121963fcf27a898ba5baeba5bda0a6517b118c334ede",
+  "supervisor_review": "lock inherited, fresh-path and idle GPU checks, no stops; post-run source revalidation added",
+  "time": 1791217272.202701
+}

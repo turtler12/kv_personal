@@ -1,0 +1,10 @@
+{
+  "capture_seconds": 2.0995162297040224,
+  "model_load_seconds": 9.56288901111111,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-adapter-fit-source-timings/v1",
+  "winner_selected": false
+}

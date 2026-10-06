@@ -1,0 +1,14 @@
+{
+  "compute_owners": [],
+  "data_deleted": false,
+  "disk_available_bytes": 2617652502528,
+  "gpu_free_mib": 77451,
+  "gpu_total_mib": 97871,
+  "gpu_uuid": "GPU-6921986c-762e-7cca-b03f-abc354e13109",
+  "host": "192.222.58.253",
+  "host_available_bytes": 516597743616,
+  "observed_at_utc": "2026-10-03T09:55:50.218092+00:00",
+  "quality_certified": false,
+  "schema": "qwen-granite-coverage-2048-capacity-observation/v1",
+  "scope": "planning_only_refresh_before_launch"
+}

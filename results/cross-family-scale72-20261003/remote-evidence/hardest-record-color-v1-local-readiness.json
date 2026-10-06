@@ -1,0 +1,45 @@
+{
+  "bundle_files": {
+    "audit_hardest_record_color_preparation_v1.py": "323d7c75e05366813bbf58b4d63bb72e476fde12516a0e16808ebd2f85de9253",
+    "dev-next-iteration-analysis-v13.md": "0f19c00835ab53d26e4f6a304542136be2396ab992e86c965afb0371b9907179",
+    "hardest_record_color_objective_v1.py": "7cf537fddec68c75c2d48d9552636bbf7f5e886864a634de60abf9a4ec1f0def",
+    "independent-development-validation-lower-lr-v2.json": "57c78ff73758d073280deb74dca7a30a157018ea0bcbfea50ca37b5df77db805",
+    "neighbor_margin_objective_v1.py": "e815c6b5019f15ca57060c47394d8a1ba81f3bfb2e57e8f78717f811d56b27a6",
+    "policy.json": "427e252b2e1d77527b44b1e056800de646cada4a5066ced80ae1cfb943542bb8",
+    "supervise_hardest_record_color_v1.py": "ce135c8876eca51417b491d48a007699e9f4dbb46ffde3a58594423d09cde939",
+    "train_hardest_record_color_v1.py": "97e577a13588abad28771913c56467cf5e462b779a9961ec1e315d20d99aa1d0"
+  },
+  "policy_sha256": "427e252b2e1d77527b44b1e056800de646cada4a5066ced80ae1cfb943542bb8",
+  "private_payloads_transferred": false,
+  "remote_launched": false,
+  "schema_version": "hardest-record-color-local-readiness/v1",
+  "source_manifest_sha256": "06565608728663d20a3c27aa3e07f6a679faa989eeee91b79dfa0d8e5b761184",
+  "source_test_utility_sha256": {
+    "audit_hardest_record_color_preparation_v1.py": "323d7c75e05366813bbf58b4d63bb72e476fde12516a0e16808ebd2f85de9253",
+    "build_hardest_record_color_policy_v1.py": "8c7782a4c8f0d944eda1904926c38dbe930eca749a0dee45083640e0df390486",
+    "deploy_hardest_record_color_v1.py": "8e0ea1e57fc0270fb73d8deb44237490db1c5d63c967cdf4c936c9921229e700",
+    "hardest_record_color_objective_v1.py": "7cf537fddec68c75c2d48d9552636bbf7f5e886864a634de60abf9a4ec1f0def",
+    "inspect_hardest_record_color_v1.py": "76aecebb75e72a0505d2b73007fa8b40f40d06f8e5fbd4da0b0c48ebe90edb38",
+    "supervise_hardest_record_color_v1.py": "ce135c8876eca51417b491d48a007699e9f4dbb46ffde3a58594423d09cde939",
+    "test_audit_hardest_record_color_preparation_v1.py": "26eefc10cbbdcf3a2fea09565e9502ea3fc082a821eae9179a8b676d8593d679",
+    "test_build_hardest_record_color_policy_v1.py": "7b80980e19b2e0f0b4f2d85117db7212f78b2c787403023ef144d170ac91690c",
+    "test_deploy_hardest_record_color_v1.py": "91ce5441d1978dc26175f1743b6f28861eaa7d95cfbf1509644f1ea01496f34b",
+    "test_hardest_record_color_objective_v1.py": "b33a03672242cd89f50887f28d5a134703502285e28be8564d28667d3888f6ed",
+    "test_inspect_hardest_record_color_v1.py": "10b7beee9ded4414d3761f5e8f7f8d3166991303104bc32d44b7370b3176cf88",
+    "test_supervise_hardest_record_color_v1.py": "63a2a19743f64000659c3729dd6348dc7a40f954b094613733aee050151888b8",
+    "test_train_hardest_record_color_v1.py": "f9b338c0d6bc4e999bda8797f649188899c83665e0e77e4a37bcac109be08e88",
+    "train_hardest_record_color_v1.py": "97e577a13588abad28771913c56467cf5e462b779a9961ec1e315d20d99aa1d0"
+  },
+  "time": 1791245352.268573,
+  "verification": {
+    "actual_trainer_config_delta_regression": "passed",
+    "independent_core_review": "OKAY",
+    "independent_operations_review": "OKAY",
+    "independent_preparation_supervisor_tests": 105,
+    "objective_trainer_tests": 96,
+    "policy_deploy_inspect_tests": 72,
+    "pyright": "passed",
+    "root_strict_config_delta_review": "passed",
+    "ruff": "passed"
+  }
+}

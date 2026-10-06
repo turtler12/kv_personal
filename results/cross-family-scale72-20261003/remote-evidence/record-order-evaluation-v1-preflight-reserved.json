@@ -1,0 +1,16 @@
+{
+  "campaign": "record-order-evaluation-v1",
+  "deployment_receipt_sha256": "98b46c0a793c4cdbba52dcc9e3bbb3907adb48f45b5b99ffcb39b39387c0b7a3",
+  "lock_inode": 26062851,
+  "phase": "preflight",
+  "pid": 2624825,
+  "source_bindings": {
+    "evaluation_source_manifest_sha256": "5b70c9697b8556ff4fcf876e84a8b6d20cb96f84debd2e6d05b8557ff02d9fbc",
+    "evaluator_sha256": "6101640453fb897e8b175cc03af2d76f8f799e791c0f5ab6e08eb0c66a943ec5",
+    "production_source_manifest_sha256": "58a3d5c807d21be5fff3a0a279b2fb6935fda5df1f11e59f19dd7d5463e951f6",
+    "training_source_manifest_sha256": "fc3d560b98b8cb164fdb7e1865c4cf3fe5f14d6267126e51b5d76a7f8bf5ef66"
+  },
+  "source_version": "record-order-evaluation-src-v1",
+  "started": 1791239729.1169024,
+  "status": "preflight_reserved"
+}

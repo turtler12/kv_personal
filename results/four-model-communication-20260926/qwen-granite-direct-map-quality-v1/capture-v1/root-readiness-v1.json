@@ -1,0 +1,47 @@
+{
+  "approved": true,
+  "bundle": {
+    "bytes": 1062,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/capture-v1/bundle-receipt-v1.json",
+    "sha256": "ae34920e090c7194a92654b6a7b1944a85ad8969a0cd69c069180ccb20507ee6"
+  },
+  "config": {
+    "bytes": 6395,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/capture-v1/protocol-gh200-v1.json",
+    "sha256": "bc73b52972744becd985024ea316db9892e02b2edb9a4034d371b614ed95e7fd"
+  },
+  "dispatch_review": {
+    "bytes": 983,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/capture-v1/dispatch-code-review-v1.json",
+    "sha256": "5cfb5e3a8bf164241eb9c8564b7d653a64d6e26d5038b56f8ab001bbbc1b05d8"
+  },
+  "operator": {
+    "bytes": 24654,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/capture-v1/dispatch_capture.py",
+    "sha256": "197a0c1b80d5ccc2e44d100f4a819123bc4cfa954ca0eac16c1a3cfade92b2d3"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-direct-map-quality-source-capture-root-readiness/v1",
+  "stages": {
+    "capacity": {
+      "bytes": 2566,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/capture-v1/root-capacity-v1.json",
+      "sha256": "1ee9c5d326d0757c9c202ce313c92f5cd7db39809b5db75822f6a72d5b921df8"
+    },
+    "upload": {
+      "bytes": 2441,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/capture-v1/root-upload-v1.json",
+      "sha256": "3cb5cfef697c18541100c442d358d93d165081a5456343fb5a2bcaceaf70bb3a"
+    },
+    "validate": {
+      "bytes": 2847,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/capture-v1/root-validate-v1.json",
+      "sha256": "1cfe5174b9c104a13e5c16f7e9a6bf329ae36b04327ac01c74d5db372e5b4008"
+    }
+  },
+  "verdict": "APPROVE_ONE_SOURCE_CAPTURE_GPU_DISPATCH",
+  "winner_selected": false
+}

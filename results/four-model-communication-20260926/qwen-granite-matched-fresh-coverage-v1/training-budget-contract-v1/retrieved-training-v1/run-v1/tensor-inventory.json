@@ -1,0 +1,17 @@
+{
+  "historical_tensor_files_hashed": 0,
+  "new_tensor_files": 1,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "records": [
+    {
+      "bytes": 278287737,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-matched-fresh-coverage-v1/training-budget-contract-v1/attempt-v1/run-v1/training/adapter-endpoint-02496.pt",
+      "sha256": "b682a83ec6e989abffc7a028f1930fb979fb75b367ce7814894275ff3d04530b"
+    }
+  ],
+  "route_qualified": false,
+  "schema": "qwen-granite-matched-fresh-coverage-training-tensor-inventory/v1",
+  "winner_selected": false
+}

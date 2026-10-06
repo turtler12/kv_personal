@@ -1,0 +1,96 @@
+{
+  "amendment": {
+    "bytes": 4304,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/COUNT-CONTRACT-AMENDMENT.md",
+    "sha256": "06a23c16a8cd31a0edfdf8bb73c3972eda05e6fe9425af0bd4d5ecfd6f464903"
+  },
+  "auditor": {
+    "bytes": 13737,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/prepare_availability_count_contract.py",
+    "sha256": "0541324284463187ec32bc3acb1216ca62a87148f0440541cc0d3b0b2c8de825"
+  },
+  "auditor_tests": {
+    "bytes": 8125,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/test_prepare_availability_count_contract.py",
+    "sha256": "63bff6fad6062a543d4f759900e996d9d9c05aa7759710b8541263572fa4ec36"
+  },
+  "code_review": {
+    "bytes": 4293,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/count-contract-code-review-v1.json",
+    "sha256": "9849fd0a32713ac37cc4a46bb2bcaeeb040dbcfe626c380256e7b7f8d009cba5"
+  },
+  "data_selected": false,
+  "failure_output": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/data-audit-count-contract-v1/availability-audit-failure-v1.json",
+  "gpu_used": false,
+  "inputs": {
+    "bytes": 20919,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/prospective-inputs-v1.json",
+    "sha256": "00db67450e8f04b9fadca7de6d0b1774afa29ff2a1eefa76353a8852d40cdb5e"
+  },
+  "model_forward_performed": false,
+  "network_used": false,
+  "output": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/data-audit-count-contract-v1/availability-audit-v1.json",
+  "plan": {
+    "bytes": 13688,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/PLAN.md",
+    "sha256": "a55bd4d7e502d457cc3c2c7d5a01cfad3ca1a4b9d0969af37204ac95f7228901"
+  },
+  "plan_review": {
+    "bytes": 1117,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/prospective-plan-review-v1.json",
+    "sha256": "b0a8ad66008107dd45c708120fc50418a084ead25434a77f185990e3cb3154d5"
+  },
+  "predecessors": {
+    "IDENTITY-EXTRACTION-CLARIFICATION.md": {
+      "bytes": 3408,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/IDENTITY-EXTRACTION-CLARIFICATION.md",
+      "sha256": "6f44b3b7f2da8dba1b203a59e792d2c99ad8ae67f834bf7508327b4b2d71cb1f"
+    },
+    "PLAN.md": {
+      "bytes": 13688,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/PLAN.md",
+      "sha256": "a55bd4d7e502d457cc3c2c7d5a01cfad3ca1a4b9d0969af37204ac95f7228901"
+    },
+    "availability-audit-failure-v1.json": {
+      "bytes": 1756,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/data-audit-v1/availability-audit-failure-v1.json",
+      "sha256": "388f6fd3224bc6544dd3e2ae8532fbf8d8e2d62635ad7ea562a831cc34495901"
+    },
+    "availability-code-review-v1.json": {
+      "bytes": 2470,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/availability-code-review-v1.json",
+      "sha256": "1e69e25175fd6be596fbe6b4f4d6affd16c661db709a0ceef5b09125fe1cfdd1"
+    },
+    "grouped-case-id-provenance-1.json": {
+      "bytes": 15624,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-objective-ablation-pilot-v1/descriptive-evaluation-v1/comparison-v1.json",
+      "sha256": "7a5b840a8a6d14ba7215d2fb7496da958623ae3f87b995a853e9794e66e407f0"
+    },
+    "grouped-case-id-provenance-2.json": {
+      "bytes": 15624,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-objective-ablation-pilot-v1/descriptive-evaluation-v1/descriptive-comparison-v1.json",
+      "sha256": "7a5b840a8a6d14ba7215d2fb7496da958623ae3f87b995a853e9794e66e407f0"
+    },
+    "prepare_availability.py": {
+      "bytes": 35109,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/prepare_availability.py",
+      "sha256": "cd4b1144559ad8de7fd068b212066ed3beb64d8e7a6aedd08421f178124c75ff"
+    },
+    "test_prepare_availability.py": {
+      "bytes": 19537,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-matched-fresh-coverage-v1/test_prepare_availability.py",
+      "sha256": "3442597d30ff21a4caf064736bc7943b22bf3393bcc809fbcb4d57c0866b5c6a"
+    }
+  },
+  "preserve_original_failed_attempt": true,
+  "promotion_allowed": false,
+  "purpose": "One metadata-only availability audit using the independently reviewed additive parser.",
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "require_exact_exposure_before_after": true,
+  "route_qualified": false,
+  "schema": "qwen-granite-matched-fresh-coverage-count-contract-retry-protocol/v1",
+  "selection_performed": false,
+  "tensor_values_read": false,
+  "winner_selected": false
+}

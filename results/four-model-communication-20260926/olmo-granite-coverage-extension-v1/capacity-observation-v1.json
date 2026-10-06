@@ -1,0 +1,52 @@
+{
+  "gpu_job_started": false,
+  "local_task_processes": [],
+  "metadata_only": true,
+  "observed_unix": 1791004047.0596569,
+  "remote": {
+    "gh200": {
+      "disk_free": 2707531870208,
+      "gpu": [
+        "GPU-6921986c-762e-7cca-b03f-abc354e13109, 52707, 0"
+      ],
+      "host_memory": {
+        "MemAvailable": 484864229376,
+        "MemTotal": 564442824704
+      },
+      "lock": {
+        "device": 64769,
+        "free": true,
+        "inode": 19190451
+      },
+      "owners": [
+        "GPU-6921986c-762e-7cca-b03f-abc354e13109, 25085, 25260"
+      ],
+      "protected_pid_present": true,
+      "task_processes": [],
+      "unix": 1791004046.959478
+    },
+    "h100": {
+      "disk_free": 3535523778560,
+      "gpu": [
+        "GPU-159d274b-cc96-19b1-783a-9d5685f24c76, 40435, 0",
+        "GPU-884d201e-f9b6-7c1f-7dce-0fed92e25b2e, 62599, 0"
+      ],
+      "host_memory": {
+        "MemAvailable": 464466325504,
+        "MemTotal": 475295989760
+      },
+      "lock": {
+        "device": 64769,
+        "free": true,
+        "inode": 30718008
+      },
+      "owners": [
+        "GPU-159d274b-cc96-19b1-783a-9d5685f24c76, 68068, 40636",
+        "GPU-884d201e-f9b6-7c1f-7dce-0fed92e25b2e, 68068, 18472"
+      ],
+      "protected_pid_present": true,
+      "task_processes": [],
+      "unix": 1791004046.6301131
+    }
+  }
+}

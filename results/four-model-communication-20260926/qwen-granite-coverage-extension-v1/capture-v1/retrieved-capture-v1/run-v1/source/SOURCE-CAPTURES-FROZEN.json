@@ -1,0 +1,26 @@
+{
+  "dev_continuation_or_target_forward_performed": false,
+  "frozen_unix": 1791017090.449139,
+  "manifest": {
+    "bytes": 33875540,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/capture-v1/attempt-v1/run-v1/source/combined-manifest.json",
+    "sha256": "ef6552dc1a12979bfb581f133900f1eea02ace46cc601d2118c36e15842cbc5c"
+  },
+  "new_bytes": 69034412224,
+  "new_files": 576,
+  "new_manifest": {
+    "bytes": 12834500,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/capture-v1/attempt-v1/run-v1/source/new-captures.jsonl",
+    "sha256": "082528b536327616b516d074d82b810cf332f6379c02f8f6e782bdd7c822bf0f"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "recipient_forward_performed": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-coverage-extension-source-captures-frozen/v1",
+  "source_only": true,
+  "target_model_loaded": false,
+  "training_performed": false,
+  "winner_selected": false
+}

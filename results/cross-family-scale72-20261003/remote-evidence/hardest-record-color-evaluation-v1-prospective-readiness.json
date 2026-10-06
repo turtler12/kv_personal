@@ -1,0 +1,55 @@
+{
+  "created_at": "2026-10-06T00:25:47.615385+00:00",
+  "evaluation_remote_launched": false,
+  "final_accessed": false,
+  "independent_reviews": {
+    "cpu_auditors_validator_training_retriever": "hardest_evaluation_operations: OKAY; 227 checks then 38 after public metadata compatibility fix",
+    "cpu_operation_utilities": "root: reviewed source/lock/terminal binding/15-proof transfer/privacy; real prior CPU proof metadata compatibility checked",
+    "evaluator_supervisor_deployer_inspector": "v7_training_dynamics: OKAY; AST science/79 gates preserved; 78 focused checks passed"
+  },
+  "integrated_tests": {
+    "duration_seconds": 29.75,
+    "failed": 0,
+    "passed": 530
+  },
+  "known_config_sha256": "b9e3a6afe77b6700e1ba3627502c22f1368e0c53cf67ee748c14f2205efae2e3",
+  "known_training_manifest_sha256": "06565608728663d20a3c27aa3e07f6a679faa989eeee91b79dfa0d8e5b761184",
+  "pending_pins_fail_closed": true,
+  "private_arrays_or_checkpoints_transferred": false,
+  "pyright": {
+    "errors": 0,
+    "warnings": 0
+  },
+  "ruff": "passed for all hardest_record_color Python sources/tests",
+  "runtime_pins_pending": [
+    "training DONE SHA256",
+    "five checkpoint SHA256 values",
+    "evaluation source hashes and manifest after completed-training pins",
+    "CPU source hashes and manifest after evaluation pins"
+  ],
+  "schema_version": "scale72-hardest-record-color-local-evaluation-readiness/v1",
+  "scope": "Prospective local evaluation and audit tooling only; not a frozen deployment admission.",
+  "source_sha256": {
+    "deploy_completed_hardest_record_color_audits_v1.py": "a8d5b3468268a9e9b3fe93417730774e25a708f91a579ff982687f53b1b405c7",
+    "deploy_hardest_record_color_evaluation_v1.py": "12748a90b143683a573ade1d759d217280f205f52e069de137ab17df30e3030d",
+    "evaluate_hardest_record_color_v1.py": "a3d72e2198a811fe0a1a602283369465e8c881778f5a80c9d753d4d03eb5e972",
+    "inspect_hardest_record_color_evaluation_v1.py": "598598727d7ff84ab065c252ed8fe155b63b3bea22b7fae54d61692ea57997bb",
+    "retrieve_completed_hardest_record_color_audits_v1.py": "6fe6f9cc1abb07ab6efed7c717ef6fd893c9b67b0e2c7a865cf2c08b815bcd01",
+    "retrieve_hardest_record_color_training_v1.py": "46798e85e48df8ecba46dbecdd788950df6cc924eeacd79ed4dc58ffd72e34c1",
+    "run_completed_hardest_record_color_audits_v1.py": "e61940af428f6aa554af7acaf83df5d2640b11cb4bdccb12ca209f03e4fa1b3a",
+    "run_completed_hardest_record_color_decode_audit_v1.py": "7b7592c70cf2538ed63ec208d15201cd0423c889554117a0710e8dbf4fc6b9a9",
+    "supervise_hardest_record_color_evaluation_v1.py": "045ee57cc83ef03a39fcf37701ccb1cd2c80b99c6e3bfc657e5965c9c890eaf3",
+    "validate_hardest_record_color_development_v1.py": "3ec34404c1c37e75fb028f1e04db2c9e6f7b179250f0a9231f295f398e05eccf"
+  },
+  "test_sha256": {
+    "test_completed_hardest_record_color_audit_utilities_v1.py": "08aaf3a5c538dbfa1aeac17a5540bdbc61523e3d0f413d0bef3af61b478fa874",
+    "test_evaluate_hardest_record_color_v1.py": "e6047bee2c48a1ceecf13d3ffaf0ffaa7837d02ad78fcc2e5a8046b224afe7c5",
+    "test_hardest_record_color_evaluation_operations_v1.py": "0959e8a3bb5bd88065e0a7ea6e9338dd44ec0e86de17f4ac282de9946087cdda",
+    "test_hardest_record_color_training_retrieval_v1.py": "0507e95e41c1a776722570009c2ef331330971537ab8cef64599f10c2f8ee7ff",
+    "test_run_completed_hardest_record_color_audits_v1.py": "b1ddb1b90f738200316b9dc2de8c23126b9ad7b6451d620812163842cab2fa06",
+    "test_run_completed_hardest_record_color_decode_audit_v1.py": "b5e41826edb07938dbc74997a8802112c8eec300d8fcfdbb995a7d03ba217478",
+    "test_supervise_hardest_record_color_evaluation_v1.py": "b4c7caee4dcea0a7f458fd84785135efb51c0aaf2e187e969211d30655406e2c",
+    "test_validate_hardest_record_color_development_v1.py": "71d3dd8e4bbbea696a38e7c7b711899eb68c78cc28ea55e5573399d183027afe"
+  },
+  "training_status": "running separately on original host under supervisor2634597/worker2634878"
+}

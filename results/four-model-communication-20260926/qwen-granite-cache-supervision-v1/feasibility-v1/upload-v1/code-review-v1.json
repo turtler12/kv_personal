@@ -1,0 +1,69 @@
+{
+  "approved": true,
+  "files": {
+    "build_bundle.py": {
+      "bytes": 13810,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/feasibility-v1/build_bundle.py",
+      "sha256": "596593f05d95612b2f0b366e72f72f6ba1face30a850314a0007d90b19ae262c"
+    },
+    "collect_feasibility.py": {
+      "bytes": 58560,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/feasibility-v1/collect_feasibility.py",
+      "sha256": "aec273902d197beac3d25dd55e60785e86db225d83175ec2a9506b3459f17cf1"
+    },
+    "launch_feasibility.py": {
+      "bytes": 14382,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/feasibility-v1/launch_feasibility.py",
+      "sha256": "7c28480a128ddbb8e2bf8c5ad689e9d707ca98057d5349f02a47b9abe3bef7c6"
+    },
+    "operate.py": {
+      "bytes": 10291,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/feasibility-v1/operate.py",
+      "sha256": "92aea63e956f12807cbbcdfb1b89df61c7825abf23175d53db3fbb124445a0b5"
+    },
+    "probe_phase.py": {
+      "bytes": 54819,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/feasibility-v1/probe_phase.py",
+      "sha256": "0e0fce5fe55cdfc13432516c38caaa35fdfb906195541f3f3ea659c9366c019f"
+    },
+    "test_build_bundle.py": {
+      "bytes": 6727,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/feasibility-v1/test_build_bundle.py",
+      "sha256": "b339ea0a8343bda50f6440d7c02ac32de3c1c638bb1e8ee3966264849c950968"
+    },
+    "test_collect_feasibility.py": {
+      "bytes": 40687,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/feasibility-v1/test_collect_feasibility.py",
+      "sha256": "859ada7302b69add3285ec8222936962a6c12c60d952692b12c57247310575f2"
+    },
+    "test_launch_feasibility.py": {
+      "bytes": 5786,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/feasibility-v1/test_launch_feasibility.py",
+      "sha256": "53d016a10d9287f72c683544cb9fafa6fc922ae260458a2c9f6506a78221a6ab"
+    },
+    "test_operate.py": {
+      "bytes": 4755,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/feasibility-v1/test_operate.py",
+      "sha256": "00069d762421dce989992c6ae9b030fabdf80546ab63740a0dbcb457892a4002"
+    },
+    "test_probe_phase.py": {
+      "bytes": 17870,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/feasibility-v1/test_probe_phase.py",
+      "sha256": "34446fc31e2bbf9d9e8a3b4eb0d71a6756df176aea2d350d644a782a582953eb"
+    }
+  },
+  "independent_reviewers": {
+    "collector": "/root/local_probe_review",
+    "producer": "/root/local_probe_review",
+    "six_infrastructure_files": "/root/local_probe_review"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "recorded_utc": "2026-10-05T20:54:42.825403+00:00",
+  "route_qualified": false,
+  "schema": "qwen-granite-cache-supervision-feasibility-code-review/v1",
+  "scope": "One fixed two-probe treatment-only run after immutable bundle replay, actual remote CPU preflight, capacity check, and independent readiness. Full accepted forward/backward lifetimes, real AdamW step and resident moments, no reusable endpoints. Metadata collection once after successful bounded lifecycle and strict cleanup. No historical tensor hashing or transport.",
+  "verdict": "APPROVE_TWO_FIXED_CACHE_SUPERVISION_FEASIBILITY_PROBES",
+  "winner_selected": false
+}

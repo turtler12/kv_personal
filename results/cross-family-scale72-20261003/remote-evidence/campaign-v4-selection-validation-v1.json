@@ -1,0 +1,77 @@
+{
+  "artifact_sha256": {
+    "data_dev": "0c806a4250870c3581b17b45514d98fc4c0d87b704102d7759349e90063cdd91",
+    "data_hashes": "daee76ef45f1bc1b1232f35165afd1d85fcc7d7edb2967d413fc3eee5ffe8f06",
+    "selection": "b5a133ebc8826d5639eea2b9cec7e2f32ff30053d0e9b8d56027b536ee202492",
+    "selection-step-00000.jsonl": "674408765bc3bf80562103d4f1eb7281087b098258ad8527f4ccb882c22de402",
+    "selection-step-00000.summary.json": "38f513d9ed0ea520664c166ada8dbbd03da5b14bb98c1ef54f4d81999e947576",
+    "selection-step-00128.jsonl": "9b7c37307f1f49c60a71bb0cef3a8f750a686d3d558e7fc5c570243324bf8c94",
+    "selection-step-00128.summary.json": "8c33431a0985b0253bc0605abc88b8708e8768b13f5b90d975e575e99ef5d00b",
+    "selection-step-00256.jsonl": "8c79f42a648a99cd5c1d87e31b03dc067fcf3baafa4f62f88d8ed4c27700eed4",
+    "selection-step-00256.summary.json": "a38865d3c9fac621b8e38cb88eae18631eba269f881466c5d80323bcf400f222",
+    "selection-step-00384.jsonl": "f2b8b340602fc7b973e49becddd0162f8a489a863c8b9ba27f932ce81f1c0b6c",
+    "selection-step-00384.summary.json": "f1bab65bb1d062c8445602b8c9ee69b8fecfab91f523a11707aeaa9fec55d34f",
+    "selection-step-00512.jsonl": "6209930776969d5915e90b6af3f327a667a381fe54885c374fa0b816897ee659",
+    "selection-step-00512.summary.json": "ceb96e5b8836467802f40575bc5c6dd887ed17a8f1c57bfcb43473f934177397",
+    "train_done": "e60b30ed87f1cef2d121fcf55a747e5e86c299d9be1e979a8e4250f22b179bca"
+  },
+  "campaign": "campaign-v4",
+  "candidates": [
+    {
+      "accuracy": 0.81640625,
+      "checkpoint_sha256": "f41ecc5ba3ddab941d7a0132dfdb64fd681089e236b0b2d9096280db6b669d8c",
+      "correct": 418,
+      "count": 512,
+      "mean_gold_first_token_nll": 0.7135741931265267,
+      "step": 0
+    },
+    {
+      "accuracy": 0.869140625,
+      "checkpoint_sha256": "238d3b9b888ea2f0cd04dbdeaa0988e243f1a2e2e0946ce74553a956c45bd524",
+      "correct": 445,
+      "count": 512,
+      "mean_gold_first_token_nll": 0.670885745711737,
+      "step": 128
+    },
+    {
+      "accuracy": 0.912109375,
+      "checkpoint_sha256": "bf75e325dac6bf18a50458a1426d8840da2892b956f8647e3f7eb066a5d5d604",
+      "correct": 467,
+      "count": 512,
+      "mean_gold_first_token_nll": 0.6176525329341813,
+      "step": 256
+    },
+    {
+      "accuracy": 0.888671875,
+      "checkpoint_sha256": "85b384f879b1d914fd5b8c7efd887277d6b95657b5bc440e918d789e5805cee4",
+      "correct": 455,
+      "count": 512,
+      "mean_gold_first_token_nll": 0.7290521723410306,
+      "step": 384
+    },
+    {
+      "accuracy": 0.943359375,
+      "checkpoint_sha256": "f0ef2e3d25d13a61e2fe7dc1fe186d90552eb3423e5c5346ad208073c67d6e8e",
+      "correct": 483,
+      "count": 512,
+      "mean_gold_first_token_nll": 0.2869769291972357,
+      "step": 512
+    }
+  ],
+  "frozen_development_base_cases": 64,
+  "frozen_expanded_development_cases": 512,
+  "limitations": [
+    "This audit validates checkpoint selection only; complete paired development and final evaluation remain out of scope.",
+    "Selection rows use the frozen 128\u20131024-token development split; they are not model-quality acceptance results."
+  ],
+  "paired_cases_sha256": "1f3d307234328bbae1c896b86d05c44cd1a1a0bc590e2d1a74e61a9c794c80e1",
+  "row_completeness_verified": true,
+  "schema_version": "independent-scale72-selection-validation/v1",
+  "selected_accuracy": 0.943359375,
+  "selected_checkpoint_sha256": "f0ef2e3d25d13a61e2fe7dc1fe186d90552eb3423e5c5346ad208073c67d6e8e",
+  "selected_mean_gold_first_token_nll": 0.2869769291972357,
+  "selected_step": 512,
+  "selection_rule": "highest development exact-answer accuracy, then lower first-token NLL, then earliest step",
+  "validation_passed": true,
+  "warmup_8k_sha256": "37e870a66a52597805e5a51ba5f033c74be1e60e9273cf0e77935da0398840b1"
+}

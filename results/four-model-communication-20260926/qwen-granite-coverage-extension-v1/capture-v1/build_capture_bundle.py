@@ -1,0 +1,166 @@
+"""Freeze the reviewed Qwen source-only capture payload without tensors."""
+from __future__ import annotations
+
+import gzip
+import hashlib
+import json
+from pathlib import Path
+import shutil
+import tarfile
+from typing import Any, Mapping
+
+ROOT = Path(__file__).resolve().parent
+STUDY = ROOT.parent
+BASE = STUDY.parent / "qwen-granite-generalization-v1"
+REMOTE_ROOT = Path("/home/ubuntu/model-mesh-20260926/qwen-granite-coverage-extension-v1/capture-v1")
+REMOTE = REMOTE_ROOT / "code-v1"
+BASE_REMOTE = Path("/home/ubuntu/model-mesh-20260926/qwen-granite-generalization-v1/code-v1")
+BASE_CONFIG_SHA = "b4fdc2dbc898dd73f3b434c4d4c35764ef68ca442cb6d7229008b9bfe7e5418e"
+BASE_DRIVER_SHA = "edbc3f2dad610fc6d1ce4fc863b2d9a39a036e87f92bcb93cc49317c93e88bdb"
+PLAN_SHA = "041c34bf7a683e1d14cecbd7b8eb6c7c5b1424706a6642cff2bb630f24ea36d5"
+INPUTS = {
+    "data": "data-v1/cases-v1.json",
+    "data_readiness": "data-v1/data-readiness-v1.json",
+    "data_construction": "data-v1/data-construction-v1.json",
+    "exclusions": "data-v1/exclusions-v1.json",
+    "data_audit": "data-audit-v1/candidate-selection-audit-v1.json",
+    "exposure_closure": "data-audit-v1/exposure-closure-v1.json",
+    "dependency_bindings": "data-audit-v1/dependency-bindings-v1.json",
+    "exclusion_registry": "data-audit-v1/exclusion-registry-v1.json",
+    "plan": "PLAN.md",
+    "plan_approval": "prospective-plan-review-v1.json",
+}
+CODE = {"driver": "capture_phase.py", "launcher": "launch_capture.py", "collector": "collect_capture.py"}
+FLAGS = {key: False for key in ("quality_certified", "qualification_allowed", "route_qualified", "promotion_allowed", "winner_selected")}
+REVIEWED_FILES = (*INPUTS.values(), "freeze_data.py", "data-audit-v1/select_data.py",
+                  *("capture-v1/" + name for name in (*CODE.values(), "operate_capture.py", "build_capture_bundle.py")))
+CAPTURE = {
+    "total_cases": 576, "training_cases": 512, "dev_cases": 64,
+    "reused_cases": 0, "new_cases": 576, "content_dtype": "float32",
+    "source_only": True, "scored_tokens": 64,
+    "total_source_tokens": 234058, "total_raw_bytes": 69026512896,
+    "new_source_tokens": 234058, "new_raw_bytes": 69026512896,
+    "dev_prefix_preprocessing_allowed": True,
+    "dev_continuation_or_target_forward_allowed": False,
+    "recipient_forward_allowed": False,
+}
+TENSOR_BUDGET = {
+    "source_files": 576, "source_raw_bytes": 69026512896,
+    "source_serialized_bytes_maximum": 77137123738,
+    "study_serialized_bytes_maximum": 78465512596,
+    "minimum_free_bytes": 110677767316, "disk_reserve_bytes": 30 << 30,
+}
+
+
+def digest(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def binding(path: Path, destination: Path | None = None) -> dict[str, Any]:
+    if path.is_symlink() or not path.is_file() or path.suffix == ".pt":
+        raise ValueError("expected regular code/metadata: " + str(path))
+    return {"path": str(destination or path.resolve()), "bytes": path.stat().st_size, "sha256": digest(path)}
+
+
+def same(left: Mapping[str, Any], right: Mapping[str, Any]) -> bool:
+    return all(left.get(key) == right.get(key) for key in ("bytes", "sha256"))
+
+
+def read(path: Path) -> dict[str, Any]:
+    value = json.loads(path.read_bytes())
+    if not isinstance(value, dict):
+        raise ValueError("JSON object required")
+    return value
+
+
+def write(path: Path, value: Any) -> None:
+    with path.open("x") as stream:
+        json.dump(value, stream, sort_keys=True, indent=2, allow_nan=False)
+        stream.write("\n")
+
+
+def validate_review() -> None:
+    review = read(ROOT / "capture-code-review-v1.json")
+    if (review.get("schema") != "qwen-granite-coverage-extension-capture-code-review/v1"
+            or review.get("verdict") != "APPROVE_SOURCE_CAPTURE_IMPLEMENTATION"
+            or review.get("approved") is not True
+            or any(review.get(key) is not val for key, val in FLAGS.items())
+            or set(review.get("files", {})) != set(REVIEWED_FILES)):
+        raise ValueError("exact independent code/data review missing")
+    for name in REVIEWED_FILES:
+        if not same(review["files"][name], binding(STUDY / name)):
+            raise ValueError("input changed after review: " + name)
+
+
+def protocol() -> dict[str, Any]:
+    validate_review()
+    base_path = BASE / "protocol-gh200-v1.json"
+    driver_path = BASE / "eval_phase.py"
+    if digest(base_path) != BASE_CONFIG_SHA or digest(driver_path) != BASE_DRIVER_SHA:
+        raise ValueError("accepted base code/config changed")
+    base = read(base_path)
+    if not same(base["code"]["driver"], binding(driver_path)):
+        raise ValueError("base driver not accepted")
+    if digest(STUDY / "PLAN.md") != PLAN_SHA:
+        raise ValueError("prospective plan changed")
+    review = read(STUDY / INPUTS["plan_approval"])
+    if (review.get("schema") != "qwen-granite-coverage-extension-prospective-plan-review/v1"
+            or review.get("verdict") != "APPROVE_FIXED_COVERAGE_EXTENSION_PLAN_AND_DATA"
+            or review.get("approved") is not True
+            or any(review.get(key) is not val for key, val in FLAGS.items())):
+        raise ValueError("prospective review changed")
+    for name, relative in (("plan", "PLAN.md"), ("selector", "data-audit-v1/select_data.py"),
+                           ("audit", INPUTS["data_audit"]), ("registry", INPUTS["exclusion_registry"]),
+                           ("dependencies", INPUTS["dependency_bindings"]), ("exposure_closure", INPUTS["exposure_closure"])):
+        if not same(review["inputs"][name], binding(STUDY / relative)):
+            raise ValueError("prospective evidence changed: " + name)
+    return {
+        "schema": "qwen-granite-coverage-extension-source-capture-config/v1",
+        "worker_id": "gh200", "seed": 2026100222,
+        "base_driver": binding(driver_path, BASE_REMOTE / "eval_phase.py"),
+        "base_config": binding(base_path, BASE_REMOTE / "protocol-gh200-v1.json"),
+        **{key: binding(STUDY / relative, REMOTE / Path(relative).name) for key, relative in INPUTS.items()},
+        "code": {key: binding(ROOT / name, REMOTE / name) for key, name in CODE.items()},
+        "cuda": base["cuda"], "lock": base["lock"], "model": base["models"]["source"],
+        "capture": CAPTURE, "tensor_budget": TENSOR_BUDGET,
+        "output_root": str(REMOTE_ROOT / "attempt-v1"),
+        "timeout_seconds": 1800, "inner_timeout_seconds": 1680, "flags": FLAGS,
+    }
+
+
+def build() -> dict[str, Any]:
+    if (ROOT / "upload-v1").exists():
+        raise FileExistsError("immutable bundle already exists")
+    config = protocol()
+    config_path = ROOT / "protocol-gh200-v1.json"
+    sources = [*(STUDY / value for value in INPUTS.values()), *(ROOT / value for value in CODE.values()), ROOT / "capture-code-review-v1.json"]
+    names = [source.name for source in sources] + [config_path.name]
+    if len(names) != len(set(names)):
+        raise ValueError("flat payload collision")
+    write(config_path, config)
+    stage = ROOT / "upload-v1"
+    stage.mkdir()
+    for source in sources:
+        shutil.copyfile(source, stage / source.name)
+    shutil.copyfile(config_path, stage / config_path.name)
+    manifest_path = ROOT / "upload-manifest-v1.json"
+    write(manifest_path, {"schema": "selected-layer-upload/v1", "remote_directory": str(REMOTE), "contains_tensors": False,
+                          "files": {name: binding(stage / name, REMOTE / name) for name in names}})
+    archive = ROOT / "code-config-data-v1.tar.gz"
+    with archive.open("xb") as file, gzip.GzipFile(fileobj=file, mode="wb", mtime=0) as compressed:
+        with tarfile.open(fileobj=compressed, mode="w|") as tar:
+            for name in names:
+                info = tar.gettarinfo(str(stage / name), arcname=name)
+                info.mtime = info.uid = info.gid = 0
+                info.uname = info.gname = ""
+                with (stage / name).open("rb") as stream:
+                    tar.addfile(info, stream)
+    result = {"config": binding(config_path, REMOTE / config_path.name),
+              "manifest": binding(manifest_path, REMOTE_ROOT / manifest_path.name),
+              "archive": binding(archive, REMOTE_ROOT / archive.name)}
+    write(ROOT / "bundle-build-receipt-v1.json", result)
+    return result
+
+
+if __name__ == "__main__":
+    print(json.dumps(build(), sort_keys=True))

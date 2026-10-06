@@ -1,0 +1,167 @@
+{
+  "artifact_sha256": {
+    "mapper-drift-diagnostic-v1/DONE.json": "1d73007b6d4be22871a12656215104deb8e919539ecaedc551b9011ae7c32b64",
+    "mapper-drift-diagnostic-v1/exit.json": "920d9b59194c29eb9e278391c25c9ad730f3bb3fa3edf701037969efcafb8735",
+    "mapper-drift-diagnostic-v1/launch.json": "9fd5b0f6ba8b8623ac1b59b66af36824551d168ac1426df510166b44852dca2c",
+    "mapper-drift-diagnostic-v1/result.json": "803ca748476db6fe21764b548eb8543a6f70a7ee42e3ddf0f97cd219d7b75fd8",
+    "mapper-drift-diagnostic-v1/run.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "bindings": {
+    "v6": {
+      "checkpoints_sha256": {
+        "0": "17396b3f33b9c5507654edc14d47d790280421dd1a1f3596fc3c3c5f06a4b97e",
+        "384": "7ebcaab363ef0011c232d3dff411589c22ef2a92a4856ae6ba336eb54e0ab15b",
+        "512": "49060b844583b704b313a913c136ede39b021fbc2ce57a4488e5ba013f5f47d2"
+      },
+      "config_sha256": "dfae9637b71fc060076aeb2ba13b4953d3544e95df43e3aa766d0566c17fb5a0",
+      "fold_source_sha256": "e8569000e0697d73706a160a71a287d121f3e8a14a8b8a190a4b4a8c3e03630d",
+      "train_done_sha256": "ed3fd433afc968b18127188990a64e5da87b39d2426c564e60e24fc4bdd365e1"
+    },
+    "v7": {
+      "checkpoints_sha256": {
+        "0": "2543dae24db658c7ad9835ebe7ac9d6720ba707142d54f165719a1eecd85bd41",
+        "384": "4d19a9c67ff1c055a02c0f2e6a67dfce9c0606f5f26ee430eb9ed588a783e3b2",
+        "512": "73a3c86f4d7748f050878caa6fd79342168bb48447845ec17ebdc2429da69dee"
+      },
+      "config_sha256": "cbadd87905ab34d49e576884b681926e223b4a924c096e688f48cc54c6db3ce5",
+      "fold_source_sha256": "e8569000e0697d73706a160a71a287d121f3e8a14a8b8a190a4b4a8c3e03630d",
+      "train_done_sha256": "3e362502edc38549f5d60ad931cc9abaa4d57ceae17c38f5e9321ac69237a446"
+    }
+  },
+  "checks": {
+    "all_80_layers_drift_nonzero_reported": true,
+    "all_numeric_fields_finite": true,
+    "artifact_hashes": true,
+    "cpu_exit_zero": true,
+    "cross_campaign_step0_bit_identity_reported": true,
+    "parameter_counts": true,
+    "six_checkpoint_manifest_bindings": true,
+    "static_buffer_invariance_reported": true,
+    "tensor_finiteness_checked_by_original_host_diagnostic": true
+  },
+  "limitations": [
+    "Root and independent reviewer validated report/provenance; private parameter tensors were loaded and compared by the reviewed original-host CPU diagnostic only.",
+    "Parameter-space drift and BF16 rounding do not establish the cause of any generated-answer error.",
+    "No model forward, quality, latency, final or residual-only training result is established."
+  ],
+  "numeric_field_count": 531,
+  "reviewers": [
+    "root",
+    "v7_training_dynamics (independent read-only review)"
+  ],
+  "schema_version": "scale72-mapper-drift-independent-validation/v1",
+  "scope": {
+    "analytical_parameters_only": true,
+    "captures_accessed": false,
+    "checkpoint_payloads_remain_in_place": true,
+    "cuda_initialized": false,
+    "cuda_visible_devices": "",
+    "evaluation_or_final_data_accessed": false,
+    "models_loaded": false,
+    "quality_claims": false
+  },
+  "script_sha256": "114848497c9d8341222b261b600ec8cc06b519f0525866dac42fb8971eb5b014",
+  "step384": {
+    "v6": {
+      "affine_drift_l2": 2.680723639203708,
+      "affine_fraction_squared_drift": 0.9830411665404946,
+      "down_relative_l2_drift": 0.0027192958886256683,
+      "folded_quantization": {
+        "down_bias": {
+          "fp32_l2": 138.81381919745982,
+          "numel": 5120,
+          "quantization_error_l2": 0.2312227351256724,
+          "quantization_error_max_abs": 0.03106212615966797,
+          "quantization_error_relative_l2": 0.0016657040088837464,
+          "quantization_error_rms": 0.0032314359605276994
+        },
+        "down_weight": {
+          "fp32_l2": 1355.6602043993835,
+          "numel": 20971520,
+          "quantization_error_l2": 2.247242851667572,
+          "quantization_error_max_abs": 0.01560354232788086,
+          "quantization_error_relative_l2": 0.0016576741313013598,
+          "quantization_error_rms": 0.0004907214627225749
+        },
+        "linear_bias": {
+          "fp32_l2": 583.5065315266019,
+          "numel": 163840,
+          "quantization_error_l2": 0.9651914080846066,
+          "quantization_error_max_abs": 0.05376625061035156,
+          "quantization_error_relative_l2": 0.001654122714889617,
+          "quantization_error_rms": 0.0023845337715409478
+        },
+        "linear_weight": {
+          "fp32_l2": 2357.2453144756423,
+          "numel": 671088640,
+          "quantization_error_l2": 3.9101161275278473,
+          "quantization_error_max_abs": 0.02576732635498047,
+          "quantization_error_relative_l2": 0.001658765043890917,
+          "quantization_error_rms": 0.00015093838963312262
+        },
+        "up_weight": {
+          "fp32_l2": 0.26652599556338197,
+          "numel": 10485760,
+          "quantization_error_l2": 0.0004419412622578801,
+          "quantization_error_max_abs": 5.991198122501373e-06,
+          "quantization_error_relative_l2": 0.0016581544375200842,
+          "quantization_error_rms": 1.3647861140085049e-07
+        }
+      },
+      "residual_drift_l2": 0.35209850347854493,
+      "step": 384,
+      "weight_relative_l2_drift": 0.007633968578640579
+    },
+    "v7": {
+      "affine_drift_l2": 1.919371349791245,
+      "affine_fraction_squared_drift": 0.9849402663483124,
+      "down_relative_l2_drift": 0.0014614316106340804,
+      "folded_quantization": {
+        "down_bias": {
+          "fp32_l2": 139.35225596956823,
+          "numel": 5120,
+          "quantization_error_l2": 0.2251303276570862,
+          "quantization_error_max_abs": 0.018400192260742188,
+          "quantization_error_relative_l2": 0.001615548496798288,
+          "quantization_error_rms": 0.003146291977737786
+        },
+        "down_weight": {
+          "fp32_l2": 1355.6825782185674,
+          "numel": 20971520,
+          "quantization_error_l2": 2.2483762037023687,
+          "quantization_error_max_abs": 0.015594482421875,
+          "quantization_error_relative_l2": 0.0016584827745273853,
+          "quantization_error_rms": 0.0004909689482882237
+        },
+        "linear_bias": {
+          "fp32_l2": 582.3987545547982,
+          "numel": 163840,
+          "quantization_error_l2": 0.9668887325356368,
+          "quantization_error_max_abs": 0.061801910400390625,
+          "quantization_error_relative_l2": 0.0016601833794695413,
+          "quantization_error_rms": 0.002388727061535909
+        },
+        "linear_weight": {
+          "fp32_l2": 2357.0536844839066,
+          "numel": 671088640,
+          "quantization_error_l2": 3.9098287875625464,
+          "quantization_error_max_abs": 0.015599727630615234,
+          "quantization_error_relative_l2": 0.0016587779961484547,
+          "quantization_error_rms": 0.00015092729772939772
+        },
+        "up_weight": {
+          "fp32_l2": 0.19890833046556392,
+          "numel": 10485760,
+          "quantization_error_l2": 0.00033005507557770577,
+          "quantization_error_max_abs": 3.7836143746972084e-06,
+          "quantization_error_relative_l2": 0.0016593325920798811,
+          "quantization_error_rms": 1.0192634688716454e-07
+        }
+      },
+      "residual_drift_l2": 0.2373355018261434,
+      "step": 384,
+      "weight_relative_l2_drift": 0.005465870652878034
+    }
+  },
+  "valid": true
+}

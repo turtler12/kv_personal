@@ -1,0 +1,111 @@
+{
+  "schema": "onetriangle.v4-checkpoint-provenance.v1",
+  "checkpoint": {
+    "path": "results/onetriangle-qwen-studio-20261003/training-v4/best.pt",
+    "bytes": 2251823395,
+    "sha256": "f57dc3d14946fa30189ff340c080fd22fc450d874479af4e6e04417a56f57e8c",
+    "top_level_keys": [
+      "metadata",
+      "state_dict"
+    ],
+    "state_dict_keys": [
+      "bias",
+      "down",
+      "selected",
+      "up",
+      "weight",
+      "x_mean",
+      "x_scale",
+      "y_mean",
+      "y_scale"
+    ],
+    "state_dict_values_all_tensors": true,
+    "state_dict_total_numel": 562954304,
+    "state_dict_dtypes": [
+      "torch.float32",
+      "torch.int64"
+    ],
+    "metadata": {
+      "schema": "onetriangle.qwen-cache-translator.v1",
+      "source_model_id": "Qwen/Qwen3-8B",
+      "source_revision": "b968826d9c46dd6066d109eabc6255188de91218",
+      "target_model_id": "Qwen/Qwen3-32B",
+      "target_revision": "9216db5781bf21249d130ec9da846c4624c16137",
+      "source_layers": 36,
+      "source_width": 2048,
+      "target_layers": 64,
+      "target_width": 2048,
+      "rank": 64,
+      "prompt_format": "engine._canonical_context_ids + engine._decode_suffix_ids(thinking=True, close_thinking=True)",
+      "dataset": {
+        "train_sha256": "208a7f8a6b207579a70d34dcbf48724cfcedb01977f094d67c7458179c9dfbeb",
+        "dev_sha256": "3771fc2c7887fb1e3c407e8b464831392178e16b849d8f854871b60dfef1d3dc",
+        "test_accessed": false
+      },
+      "objective": {
+        "answer_eos_ce": 1.0,
+        "teacher_kl": 2.0,
+        "normalized_cache_mse": 0.1,
+        "learning_rate": 3e-06,
+        "ridge_documents": 64,
+        "ridge_tokens_per_document": 256,
+        "ridge_total_documents": 0,
+        "calibration_mse_weight": 0.1
+      },
+      "training_dtype": "float32",
+      "inference_dtype": "bfloat16",
+      "geometry": {
+        "source_content_width": 2048,
+        "mapper_feature_width": 4096,
+        "target_content_width": 2048,
+        "target_device_split_layer": 32
+      },
+      "normalize_keys": false,
+      "data": {
+        "training_documents": 256,
+        "effective_train_sha256": "40f22ac9f6e65e6316627a98e10520e2be49cc7a95494dae24dc897d14bf603f",
+        "calibration_documents": 64,
+        "calibration_sha256": "57158c91757ff7f1c26b0a72e542d4e45493b59c609267a626904a9764eacc7c",
+        "calibration_file_sha256": "a6cc6e4111055e84165b08412590ccbae8d7dd7cafab729cbda66093588c41b5",
+        "calibration_provenance_sha256": "1b7d4f739a705512d87764720455d741ba9842f9d7ac29fac0798cdbd079d426",
+        "calibration_token_limit": 512,
+        "estimated_capture_bytes": 162655846400,
+        "initial_checkpoint": "/dev/shm/onetriangle-runs/train-v3/weights/best.pt"
+      },
+      "native_dev_metrics": {
+        "accuracy": 0.9375,
+        "nll": 0.03907321793441652,
+        "correct": 60,
+        "questions": 64,
+        "documents": 16
+      },
+      "step": 512,
+      "dev_metrics": {
+        "accuracy": 1.0,
+        "nll": 0.002620698867662131,
+        "correct": 64,
+        "questions": 64,
+        "documents": 16
+      }
+    }
+  },
+  "data_evidence": {
+    "synthetic_dataset": {
+      "path": "results/onetriangle-qwen-studio-20261003/datasets-v4.json",
+      "sha256": "2165c19a3ec9dc76b0a10c13b963e6e5b4e58c45dc68bdf08799eff58c900ac7",
+      "declared_kind": "fully synthetic",
+      "external_or_natural_corpus_used": false
+    },
+    "calibration": {
+      "path": "results/onetriangle-qwen-studio-20261003/calibration-wikitext-training.json",
+      "sha256": "a6cc6e4111055e84165b08412590ccbae8d7dd7cafab729cbda66093588c41b5",
+      "provenance_path": "results/onetriangle-qwen-studio-20261003/calibration-wikitext-training.provenance.json",
+      "provenance_sha256": "1b7d4f739a705512d87764720455d741ba9842f9d7ac29fac0798cdbd079d426",
+      "corpus": "Salesforce/wikitext",
+      "revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+      "license": "CC BY-SA 4.0"
+    }
+  },
+  "inspection": "torch.load(weights_only=True, mmap=True); keys, tensor shapes/count/dtypes, and metadata only. No tensor values exported or printed.",
+  "conclusion": "The checkpoint contains learned numeric mapper tensors and experiment metadata only; no documents, credentials, or private user records are serialized."
+}

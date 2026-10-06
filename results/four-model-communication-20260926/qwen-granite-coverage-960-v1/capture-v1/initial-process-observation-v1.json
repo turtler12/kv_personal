@@ -1,0 +1,22 @@
+{
+  "config": {
+    "bytes": 6523,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-960-v1/capture-v1/protocol-gh200-v1.json",
+    "sha256": "cbe253861379a75172acedf6201825ff663aa934dcd43a58ea5acae47baa464e"
+  },
+  "duplicate_allowed": false,
+  "gpu": "GH200",
+  "host": "192.222.58.253",
+  "initial_gpu_memory_mib": 548,
+  "kind": "qwen_granite_960_source_capture",
+  "monitor_pid": 499660,
+  "pid": 499661,
+  "quality_certified": false,
+  "readiness": {
+    "bytes": 684,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-960-v1/capture-v1/independent-readiness-v1.json",
+    "sha256": "ca3588dc0b9e2c2ef12573dbaaa305337f935203c44e85c4bcde6597c27170bb"
+  },
+  "started_unix": 1791025755.1799304,
+  "timeout_seconds": 3600
+}

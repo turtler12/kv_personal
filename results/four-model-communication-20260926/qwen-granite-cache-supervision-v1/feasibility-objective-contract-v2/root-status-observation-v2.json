@@ -1,0 +1,89 @@
+{
+  "observed_utc": "2026-10-05T21:07:10.871972+00:00",
+  "payload": {
+    "FAILED.json": null,
+    "cleanup.json": null,
+    "dispatch.json": {
+      "config_sha256": "d076b5458ab3405bc9a359aa62257442dcce85c325df8bf6887a64328a081c28",
+      "monitor_pid": 555368,
+      "output": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/feasibility-objective-contract-v2/attempt-v1/run-v1",
+      "promotion_allowed": false,
+      "qualification_allowed": false,
+      "quality_certified": false,
+      "route_qualified": false,
+      "schema": "qwen-granite-cache-supervision-feasibility-dispatch/v1",
+      "unix": 1791234316.0782535,
+      "winner_selected": false
+    },
+    "exit.json": {
+      "child_reaped": true,
+      "config_sha256": "d076b5458ab3405bc9a359aa62257442dcce85c325df8bf6887a64328a081c28",
+      "cublas_workspace_config": ":4096:8",
+      "finished_unix": 1791234429.4706361,
+      "monitor_pid": 555368,
+      "pid": 555369,
+      "promotion_allowed": false,
+      "qualification_allowed": false,
+      "quality_certified": false,
+      "returncode": 0,
+      "route_qualified": false,
+      "signals_received": [],
+      "signals_sent": [],
+      "started_unix": 1791234316.1022818,
+      "timed_out": false,
+      "timeout_seconds": 600.0,
+      "winner_selected": false
+    },
+    "gpu_owners": [],
+    "launch.json": {
+      "config_sha256": "d076b5458ab3405bc9a359aa62257442dcce85c325df8bf6887a64328a081c28",
+      "cublas_workspace_config": ":4096:8",
+      "monitor_pid": 555368,
+      "pid": 555369,
+      "promotion_allowed": false,
+      "qualification_allowed": false,
+      "quality_certified": false,
+      "route_qualified": false,
+      "started_unix": 1791234316.1022818,
+      "timeout_seconds": 600.0,
+      "winner_selected": false
+    },
+    "monitor-launch.json": {
+      "arguments": [
+        "/home/ubuntu/model-mesh-20260926/runtime/bin/python",
+        "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/feasibility-objective-contract-v2/code-v1/launch_feasibility.py",
+        "--config",
+        "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/feasibility-objective-contract-v2/code-v1/protocol-gh200-v1.json",
+        "--config-sha256",
+        "d076b5458ab3405bc9a359aa62257442dcce85c325df8bf6887a64328a081c28",
+        "--monitor"
+      ],
+      "config_sha256": "d076b5458ab3405bc9a359aa62257442dcce85c325df8bf6887a64328a081c28",
+      "monitor_pid": 555368,
+      "output": "/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/feasibility-objective-contract-v2/attempt-v1/run-v1",
+      "promotion_allowed": false,
+      "qualification_allowed": false,
+      "quality_certified": false,
+      "route_qualified": false,
+      "schema": "qwen-granite-cache-supervision-feasibility-monitor-launch/v1",
+      "unix": 1791234316.0782535,
+      "winner_selected": false
+    },
+    "probe_receipts": 2,
+    "result.json": {
+      "endpoints_written": 0,
+      "forward_backward_passes": 4,
+      "optimizer_steps": 2,
+      "probes": 2,
+      "promotion_allowed": false,
+      "qualification_allowed": false,
+      "quality_certified": false,
+      "route_qualified": false,
+      "strict_zero_cleanups": 2,
+      "winner_selected": false
+    }
+  },
+  "returncode": 0,
+  "stderr": "",
+  "stdout": "{\"FAILED.json\": null, \"cleanup.json\": null, \"dispatch.json\": {\"config_sha256\": \"d076b5458ab3405bc9a359aa62257442dcce85c325df8bf6887a64328a081c28\", \"monitor_pid\": 555368, \"output\": \"/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/feasibility-objective-contract-v2/attempt-v1/run-v1\", \"promotion_allowed\": false, \"qualification_allowed\": false, \"quality_certified\": false, \"route_qualified\": false, \"schema\": \"qwen-granite-cache-supervision-feasibility-dispatch/v1\", \"unix\": 1791234316.0782535, \"winner_selected\": false}, \"exit.json\": {\"child_reaped\": true, \"config_sha256\": \"d076b5458ab3405bc9a359aa62257442dcce85c325df8bf6887a64328a081c28\", \"cublas_workspace_config\": \":4096:8\", \"finished_unix\": 1791234429.4706361, \"monitor_pid\": 555368, \"pid\": 555369, \"promotion_allowed\": false, \"qualification_allowed\": false, \"quality_certified\": false, \"returncode\": 0, \"route_qualified\": false, \"signals_received\": [], \"signals_sent\": [], \"started_unix\": 1791234316.1022818, \"timed_out\": false, \"timeout_seconds\": 600.0, \"winner_selected\": false}, \"gpu_owners\": [], \"launch.json\": {\"config_sha256\": \"d076b5458ab3405bc9a359aa62257442dcce85c325df8bf6887a64328a081c28\", \"cublas_workspace_config\": \":4096:8\", \"monitor_pid\": 555368, \"pid\": 555369, \"promotion_allowed\": false, \"qualification_allowed\": false, \"quality_certified\": false, \"route_qualified\": false, \"started_unix\": 1791234316.1022818, \"timeout_seconds\": 600.0, \"winner_selected\": false}, \"monitor-launch.json\": {\"arguments\": [\"/home/ubuntu/model-mesh-20260926/runtime/bin/python\", \"/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/feasibility-objective-contract-v2/code-v1/launch_feasibility.py\", \"--config\", \"/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/feasibility-objective-contract-v2/code-v1/protocol-gh200-v1.json\", \"--config-sha256\", \"d076b5458ab3405bc9a359aa62257442dcce85c325df8bf6887a64328a081c28\", \"--monitor\"], \"config_sha256\": \"d076b5458ab3405bc9a359aa62257442dcce85c325df8bf6887a64328a081c28\", \"monitor_pid\": 555368, \"output\": \"/home/ubuntu/model-mesh-20260926/qwen-granite-cache-supervision-v1/feasibility-objective-contract-v2/attempt-v1/run-v1\", \"promotion_allowed\": false, \"qualification_allowed\": false, \"quality_certified\": false, \"route_qualified\": false, \"schema\": \"qwen-granite-cache-supervision-feasibility-monitor-launch/v1\", \"unix\": 1791234316.0782535, \"winner_selected\": false}, \"probe_receipts\": 2, \"result.json\": {\"endpoints_written\": 0, \"forward_backward_passes\": 4, \"optimizer_steps\": 2, \"probes\": 2, \"promotion_allowed\": false, \"qualification_allowed\": false, \"quality_certified\": false, \"route_qualified\": false, \"strict_zero_cleanups\": 2, \"winner_selected\": false}}\n"
+}

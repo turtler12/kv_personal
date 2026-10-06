@@ -1,0 +1,12 @@
+{
+  "audits_launched": false,
+  "completed_evaluation_supervisor_sha256": "53e86dfddb750858e64b082d52e0e0d5ee37a729d67442553fb3630aa3e54cf5",
+  "files": {
+    "run_completed_record_order_audits_v2.py": "39d5cac7e3cd4636a9a2c67c7507f0b3ab8d7f1d9e9002c99a3ff6fc2ec500f0",
+    "run_completed_record_order_decode_audit_v2.py": "06c636c63d17dfe9e6bb5654d54f3604c4265dc612b5ee84eb679d3006b33c73"
+  },
+  "lock_inode": 26062851,
+  "manifest_sha256": "d8cbbd46ac242f9cd4eb50d7ac85f05ca841cf730b2b9b89219210c027331032",
+  "remote_time": 1791243572.4248738,
+  "version": "completed-record-order-audit-src-v2"
+}

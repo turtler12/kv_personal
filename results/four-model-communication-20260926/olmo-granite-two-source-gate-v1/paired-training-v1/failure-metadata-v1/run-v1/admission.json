@@ -1,0 +1,21 @@
+{
+  "free_disk_bytes": 2604957999104,
+  "gpu": {
+    "free_bytes": 65639809024,
+    "total_bytes": 85520809984,
+    "uuid": "GPU-884d201e-f9b6-7c1f-7dce-0fed92e25b2e"
+  },
+  "host_memory": {
+    "available_bytes": 463141847040,
+    "process_rss_bytes": 939171840
+  },
+  "own_bytes": 0,
+  "processes": [
+    {
+      "pid": 68068,
+      "used_bytes": 19369295872
+    }
+  ],
+  "schema": "olmo-granite-two-source-gate-paired-training-admission/v1",
+  "unix": 1791095012.304524
+}

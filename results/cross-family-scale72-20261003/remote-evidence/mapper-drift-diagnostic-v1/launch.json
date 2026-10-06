@@ -1,0 +1,13 @@
+{
+  "pid": 2343187,
+  "command": [
+    "/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python",
+    "/home/ubuntu/cross-family-scale72-20261003/diagnostics-v2/mapper-drift-diagnostic-v1.py",
+    "--root",
+    "/home/ubuntu/cross-family-scale72-20261003",
+    "--output",
+    "/home/ubuntu/cross-family-scale72-20261003/mapper-drift-diagnostic-v1/result.json"
+  ],
+  "time": 1791054772.8986156,
+  "cpu_only": true
+}

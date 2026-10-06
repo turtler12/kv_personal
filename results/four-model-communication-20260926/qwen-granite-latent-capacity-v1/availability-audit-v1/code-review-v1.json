@@ -1,0 +1,32 @@
+{
+  "adapter_implementation_approved": false,
+  "approved": true,
+  "author_final_pins_confirmed": true,
+  "deselection_reason": "Heavy current-exposure preflight passed on prior version; narrow ordering/uniqueness regressions passed. Actual audit revalidates entire current exposure.",
+  "files": {
+    "prepare_availability.py": {
+      "bytes": 27859,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/availability-audit-v1/prepare_availability.py",
+      "sha256": "eb6a1177c1d092022df6769287de10c5807ab7b0d1f0476cf34f6a364147407c"
+    },
+    "test_prepare_availability.py": {
+      "bytes": 11426,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-latent-capacity-v1/availability-audit-v1/test_prepare_availability.py",
+      "sha256": "de0de55ad21861ba1cbb62a713708fbaa22f8bcaae0dfb13f1b7d5928348bed2"
+    }
+  },
+  "findings": [],
+  "gpu_execution_approved": false,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reviewed_by": "independent_rank4_comparator",
+  "route_qualified": false,
+  "ruff": "PASS",
+  "schema": "qwen-granite-latent-capacity-availability-auditor-code-review/v1",
+  "selection_approved": false,
+  "tests_deselected": 1,
+  "tests_passed": 18,
+  "verdict": "APPROVE_OUTCOME_BLIND_CPU_AVAILABILITY_AUDIT_ONLY",
+  "winner_selected": false
+}

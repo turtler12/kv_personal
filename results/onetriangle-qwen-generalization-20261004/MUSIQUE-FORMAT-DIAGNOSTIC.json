@@ -1,0 +1,3349 @@
+{
+  "status": "complete-post-hoc-format-diagnostic",
+  "schema": "onetriangle.musique-format-diagnostic.v1",
+  "scope": {
+    "post_hoc": true,
+    "changes_frozen_metric_or_gate": false,
+    "reference_span_interpretation": "Exact contiguous token-span presence after official MuSiQue normalization is a string-format diagnostic only. It is not semantic accuracy, correctness, or an acceptance criterion.",
+    "example_selection": "First four cases in the frozen selection order; not selected by score or output."
+  },
+  "inputs": {
+    "native": {
+      "path": "results/onetriangle-qwen-generalization-20261004/musique-native-baseline-remote-v1.json",
+      "bytes": 11604442,
+      "sha256": "89baa21fe53fba0be9930b9e098a4fbd5b891f7bc8bb306bf6ae45d396042ac0"
+    },
+    "no_context": {
+      "path": "results/onetriangle-qwen-generalization-20261004/musique-no-context-control.json",
+      "bytes": 4571056,
+      "sha256": "d4dccbaabd7fcec73694335dec7bbdfec195715e7383e87c739ca13faa1eae09"
+    },
+    "selection": {
+      "path": "results/onetriangle-qwen-generalization-20261004/data/musique-selection.json",
+      "bytes": 23855250,
+      "sha256": "a93271cfc58e4b83ed354c84b9535fb4f1f4b11f528f617f51f5c8a488702dfa"
+    }
+  },
+  "coverage": {
+    "rows": 192,
+    "cases": 64,
+    "arms": [
+      "source_native",
+      "target_native",
+      "target_native_no_context"
+    ]
+  },
+  "metrics": {
+    "source_native": {
+      "overall": {
+        "rows": 64,
+        "normalized_final_token_length": {
+          "min": 0,
+          "p25": 1.0,
+          "median": 2.0,
+          "mean": 10.5625,
+          "p75": 10.25,
+          "max": 68,
+          "zero_length": 3
+        },
+        "full_answer": {
+          "mean_f1": 0.4788274500951332,
+          "mean_em": 0.40625,
+          "em_count": 26.0
+        },
+        "normalized_contiguous_reference_span": {
+          "present_count": 34,
+          "present_rate": 0.53125,
+          "present_but_not_exact_count": 8,
+          "present_but_not_exact_rate": 0.125
+        },
+        "parse_failures": 3
+      },
+      "by_hop": {
+        "2": {
+          "rows": 22,
+          "normalized_final_token_length": {
+            "min": 0,
+            "p25": 2.0,
+            "median": 2.0,
+            "mean": 8.545454545454545,
+            "p75": 4.5,
+            "max": 68,
+            "zero_length": 1
+          },
+          "full_answer": {
+            "mean_f1": 0.5194614769394829,
+            "mean_em": 0.5,
+            "em_count": 11.0
+          },
+          "normalized_contiguous_reference_span": {
+            "present_count": 12,
+            "present_rate": 0.5454545454545454,
+            "present_but_not_exact_count": 1,
+            "present_but_not_exact_rate": 0.045454545454545456
+          },
+          "parse_failures": 1
+        },
+        "3": {
+          "rows": 21,
+          "normalized_final_token_length": {
+            "min": 1,
+            "p25": 1.0,
+            "median": 2,
+            "mean": 12.19047619047619,
+            "p75": 14.0,
+            "max": 60,
+            "zero_length": 0
+          },
+          "full_answer": {
+            "mean_f1": 0.5190250982527064,
+            "mean_em": 0.42857142857142855,
+            "em_count": 9.0
+          },
+          "normalized_contiguous_reference_span": {
+            "present_count": 13,
+            "present_rate": 0.6190476190476191,
+            "present_but_not_exact_count": 4,
+            "present_but_not_exact_rate": 0.19047619047619047
+          },
+          "parse_failures": 0
+        },
+        "4": {
+          "rows": 21,
+          "normalized_final_token_length": {
+            "min": 0,
+            "p25": 2.0,
+            "median": 2,
+            "mean": 11.047619047619047,
+            "p75": 15.0,
+            "max": 62,
+            "zero_length": 2
+          },
+          "full_answer": {
+            "mean_f1": 0.39606082143395577,
+            "mean_em": 0.2857142857142857,
+            "em_count": 6.0
+          },
+          "normalized_contiguous_reference_span": {
+            "present_count": 9,
+            "present_rate": 0.42857142857142855,
+            "present_but_not_exact_count": 3,
+            "present_but_not_exact_rate": 0.14285714285714285
+          },
+          "parse_failures": 2
+        }
+      }
+    },
+    "target_native": {
+      "overall": {
+        "rows": 64,
+        "normalized_final_token_length": {
+          "min": 1,
+          "p25": 11.75,
+          "median": 29.0,
+          "mean": 29.71875,
+          "p75": 41.5,
+          "max": 91,
+          "zero_length": 0
+        },
+        "full_answer": {
+          "mean_f1": 0.26431312991290873,
+          "mean_em": 0.140625,
+          "em_count": 9.0
+        },
+        "normalized_contiguous_reference_span": {
+          "present_count": 45,
+          "present_rate": 0.703125,
+          "present_but_not_exact_count": 36,
+          "present_but_not_exact_rate": 0.5625
+        },
+        "parse_failures": 0
+      },
+      "by_hop": {
+        "2": {
+          "rows": 22,
+          "normalized_final_token_length": {
+            "min": 2,
+            "p25": 11.0,
+            "median": 14.5,
+            "mean": 21.136363636363637,
+            "p75": 31.25,
+            "max": 64,
+            "zero_length": 0
+          },
+          "full_answer": {
+            "mean_f1": 0.32457866081767134,
+            "mean_em": 0.13636363636363635,
+            "em_count": 3.0
+          },
+          "normalized_contiguous_reference_span": {
+            "present_count": 18,
+            "present_rate": 0.8181818181818182,
+            "present_but_not_exact_count": 15,
+            "present_but_not_exact_rate": 0.6818181818181818
+          },
+          "parse_failures": 0
+        },
+        "3": {
+          "rows": 21,
+          "normalized_final_token_length": {
+            "min": 2,
+            "p25": 23.0,
+            "median": 36,
+            "mean": 34.904761904761905,
+            "p75": 47.0,
+            "max": 71,
+            "zero_length": 0
+          },
+          "full_answer": {
+            "mean_f1": 0.1808826286677427,
+            "mean_em": 0.09523809523809523,
+            "em_count": 2.0
+          },
+          "normalized_contiguous_reference_span": {
+            "present_count": 13,
+            "present_rate": 0.6190476190476191,
+            "present_but_not_exact_count": 11,
+            "present_but_not_exact_rate": 0.5238095238095238
+          },
+          "parse_failures": 0
+        },
+        "4": {
+          "rows": 21,
+          "normalized_final_token_length": {
+            "min": 1,
+            "p25": 3.0,
+            "median": 30,
+            "mean": 33.523809523809526,
+            "p75": 50.0,
+            "max": 91,
+            "zero_length": 0
+          },
+          "full_answer": {
+            "mean_f1": 0.2846083130673711,
+            "mean_em": 0.19047619047619047,
+            "em_count": 4.0
+          },
+          "normalized_contiguous_reference_span": {
+            "present_count": 14,
+            "present_rate": 0.6666666666666666,
+            "present_but_not_exact_count": 10,
+            "present_but_not_exact_rate": 0.47619047619047616
+          },
+          "parse_failures": 0
+        }
+      }
+    },
+    "target_native_no_context": {
+      "overall": {
+        "rows": 64,
+        "normalized_final_token_length": {
+          "min": 1,
+          "p25": 3.0,
+          "median": 15.5,
+          "mean": 19,
+          "p75": 26.5,
+          "max": 81,
+          "zero_length": 0
+        },
+        "full_answer": {
+          "mean_f1": 0.13983793225755217,
+          "mean_em": 0.03125,
+          "em_count": 2.0
+        },
+        "normalized_contiguous_reference_span": {
+          "present_count": 6,
+          "present_rate": 0.09375,
+          "present_but_not_exact_count": 4,
+          "present_but_not_exact_rate": 0.0625
+        },
+        "parse_failures": 0
+      },
+      "by_hop": {
+        "2": {
+          "rows": 22,
+          "normalized_final_token_length": {
+            "min": 2,
+            "p25": 6.5,
+            "median": 11.5,
+            "mean": 17.818181818181817,
+            "p75": 20.75,
+            "max": 81,
+            "zero_length": 0
+          },
+          "full_answer": {
+            "mean_f1": 0.15812978887141566,
+            "mean_em": 0.0,
+            "em_count": 0.0
+          },
+          "normalized_contiguous_reference_span": {
+            "present_count": 3,
+            "present_rate": 0.13636363636363635,
+            "present_but_not_exact_count": 3,
+            "present_but_not_exact_rate": 0.13636363636363635
+          },
+          "parse_failures": 0
+        },
+        "3": {
+          "rows": 21,
+          "normalized_final_token_length": {
+            "min": 1,
+            "p25": 15.0,
+            "median": 21,
+            "mean": 22.80952380952381,
+            "p75": 32.0,
+            "max": 56,
+            "zero_length": 0
+          },
+          "full_answer": {
+            "mean_f1": 0.030479878108164805,
+            "mean_em": 0.0,
+            "em_count": 0.0
+          },
+          "normalized_contiguous_reference_span": {
+            "present_count": 1,
+            "present_rate": 0.047619047619047616,
+            "present_but_not_exact_count": 1,
+            "present_but_not_exact_rate": 0.047619047619047616
+          },
+          "parse_failures": 0
+        },
+        "4": {
+          "rows": 21,
+          "normalized_final_token_length": {
+            "min": 1,
+            "p25": 2.0,
+            "median": 6,
+            "mean": 16.428571428571427,
+            "p75": 29.0,
+            "max": 48,
+            "zero_length": 0
+          },
+          "full_answer": {
+            "mean_f1": 0.2300330890019397,
+            "mean_em": 0.09523809523809523,
+            "em_count": 2.0
+          },
+          "normalized_contiguous_reference_span": {
+            "present_count": 2,
+            "present_rate": 0.09523809523809523,
+            "present_but_not_exact_count": 0,
+            "present_but_not_exact_rate": 0
+          },
+          "parse_failures": 0
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "id": "2hop__203955_25719",
+      "hop_count": 2,
+      "question": "At the end of which year did the tribes from where the Michelsberg culture is from invade the Roman Empire?",
+      "references": [
+        "406"
+      ],
+      "final_answers": {
+        "source_native": "The provided passages do not mention the invasion of the Roman Empire by tribes associated with the Michelsberg culture. The Michelsberg culture is part of the Neolithic period (around 4500–4000 BCE), long before the Roman Empire existed. No specific year or invasion related to this culture is detailed in the text. \n\n**Answer:** The information is not present in the provided passages.",
+        "target_native": "The tribes associated with the region of the Michelsberg culture (Central Europe) invaded the Roman Empire during the Migration Period. Specifically, the Alans, Vandals, and Suevi crossed into Gaul in **406 AD**, marking a significant invasion. \n\n**Answer:** 406 AD.",
+        "target_native_no_context": "The question contains a historical inaccuracy. The Michelsberg culture (c. 5000–4000 BCE) predates the Roman Empire by millennia and was a Neolithic farming society, not an invading force. Tribes from Central Europe associated with the Roman Empire's decline (e.g., the Visigoths, Vandals) invaded during the 4th–5th centuries CE, but they are unrelated to the Michelsberg culture. If the query intends to reference the end of the Western Roman Empire, the correct year is **476 CE**."
+      }
+    },
+    {
+      "id": "2hop__552607_126089",
+      "hop_count": 2,
+      "question": "Who was in charge of the province which contains Zeevang?",
+      "references": [
+        "Johan Remkes"
+      ],
+      "final_answers": {
+        "source_native": "Johan Remkes",
+        "target_native": "The province containing Zeevang is North Holland. According to Passage 5, the King's Commissioner of North Holland is Johan Remkes, serving since 2010. \n\n**Answer:** Johan Remkes.",
+        "target_native_no_context": "The current head of the province of Zeeland (which contains Zeevang) is **Kees van der Staaij**, appointed as King's Commissioner in 2021."
+      }
+    },
+    {
+      "id": "2hop__435184_67370",
+      "hop_count": 2,
+      "question": "When does real time with the pizza man cast member start again in 2018?",
+      "references": [
+        "January 19, 2018"
+      ],
+      "final_answers": {
+        "source_native": "January 19, 2018",
+        "target_native": "The 2018 season of *Real Time with Bill Maher* started on **January 19, 2018**.",
+        "target_native_no_context": "The show \"Real Time with the Pizza Man\" is not a recognized or widely known program. If referring to a cast member from \"The Office\" (U.S.) returning in 2018, they appeared in a special titled \"The Office: Hollywood Blunders\" in March 2018."
+      }
+    },
+    {
+      "id": "2hop__123148_5385",
+      "hop_count": 2,
+      "question": "How many people work in Susan Winchester's alma mater?",
+      "references": [
+        "11,900"
+      ],
+      "final_answers": {
+        "source_native": "11900",
+        "target_native": "The University of Oklahoma, Susan Winchester's alma mater, employs 11,900 people. \n\n**Answer:** 11,900.",
+        "target_native_no_context": "The question cannot be answered with the given information as there is no publicly known individual named Susan Winchester whose alma mater's workforce size is available."
+      }
+    }
+  ],
+  "rows": [
+    {
+      "id": "2hop__203955_25719",
+      "hop_count": 2,
+      "arm": "source_native",
+      "parse_ok": true,
+      "final_text": "The provided passages do not mention the invasion of the Roman Empire by tribes associated with the Michelsberg culture. The Michelsberg culture is part of the Neolithic period (around 4500–4000 BCE), long before the Roman Empire existed. No specific year or invasion related to this culture is detailed in the text. \n\n**Answer:** The information is not present in the provided passages.",
+      "references": [
+        "406"
+      ],
+      "normalized_final_tokens": 51,
+      "f1": 0.0,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "2hop__203955_25719",
+      "hop_count": 2,
+      "arm": "target_native",
+      "parse_ok": true,
+      "final_text": "The tribes associated with the region of the Michelsberg culture (Central Europe) invaded the Roman Empire during the Migration Period. Specifically, the Alans, Vandals, and Suevi crossed into Gaul in **406 AD**, marking a significant invasion. \n\n**Answer:** 406 AD.",
+      "references": [
+        "406"
+      ],
+      "normalized_final_tokens": 32,
+      "f1": 0.06060606060606061,
+      "em": 0.0,
+      "reference_span_present": true,
+      "present_but_not_exact": true
+    },
+    {
+      "id": "2hop__552607_126089",
+      "hop_count": 2,
+      "arm": "source_native",
+      "parse_ok": true,
+      "final_text": "Johan Remkes",
+      "references": [
+        "Johan Remkes"
+      ],
+      "normalized_final_tokens": 2,
+      "f1": 1.0,
+      "em": 1.0,
+      "reference_span_present": true,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "2hop__552607_126089",
+      "hop_count": 2,
+      "arm": "target_native",
+      "parse_ok": true,
+      "final_text": "The province containing Zeevang is North Holland. According to Passage 5, the King's Commissioner of North Holland is Johan Remkes, serving since 2010. \n\n**Answer:** Johan Remkes.",
+      "references": [
+        "Johan Remkes"
+      ],
+      "normalized_final_tokens": 24,
+      "f1": 0.15384615384615385,
+      "em": 0.0,
+      "reference_span_present": true,
+      "present_but_not_exact": true
+    },
+    {
+      "id": "2hop__435184_67370",
+      "hop_count": 2,
+      "arm": "source_native",
+      "parse_ok": true,
+      "final_text": "January 19, 2018",
+      "references": [
+        "January 19, 2018"
+      ],
+      "normalized_final_tokens": 3,
+      "f1": 1.0,
+      "em": 1.0,
+      "reference_span_present": true,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "2hop__435184_67370",
+      "hop_count": 2,
+      "arm": "target_native",
+      "parse_ok": true,
+      "final_text": "The 2018 season of *Real Time with Bill Maher* started on **January 19, 2018**.",
+      "references": [
+        "January 19, 2018"
+      ],
+      "normalized_final_tokens": 13,
+      "f1": 0.375,
+      "em": 0.0,
+      "reference_span_present": true,
+      "present_but_not_exact": true
+    },
+    {
+      "id": "2hop__123148_5385",
+      "hop_count": 2,
+      "arm": "source_native",
+      "parse_ok": true,
+      "final_text": "11900",
+      "references": [
+        "11,900"
+      ],
+      "normalized_final_tokens": 1,
+      "f1": 1.0,
+      "em": 1.0,
+      "reference_span_present": true,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "2hop__123148_5385",
+      "hop_count": 2,
+      "arm": "target_native",
+      "parse_ok": true,
+      "final_text": "The University of Oklahoma, Susan Winchester's alma mater, employs 11,900 people. \n\n**Answer:** 11,900.",
+      "references": [
+        "11,900"
+      ],
+      "normalized_final_tokens": 12,
+      "f1": 0.15384615384615385,
+      "em": 0.0,
+      "reference_span_present": true,
+      "present_but_not_exact": true
+    },
+    {
+      "id": "2hop__444265_82341",
+      "hop_count": 2,
+      "arm": "source_native",
+      "parse_ok": true,
+      "final_text": "Northern Florida",
+      "references": [
+        "in Northern Florida",
+        "Northern Florida"
+      ],
+      "normalized_final_tokens": 2,
+      "f1": 1.0,
+      "em": 1.0,
+      "reference_span_present": true,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "2hop__444265_82341",
+      "hop_count": 2,
+      "arm": "target_native",
+      "parse_ok": true,
+      "final_text": "Northern Florida.",
+      "references": [
+        "in Northern Florida",
+        "Northern Florida"
+      ],
+      "normalized_final_tokens": 2,
+      "f1": 1.0,
+      "em": 1.0,
+      "reference_span_present": true,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "2hop__67660_81007",
+      "hop_count": 2,
+      "arm": "source_native",
+      "parse_ok": true,
+      "final_text": "Tracy McConnell",
+      "references": [
+        "Tracy McConnell",
+        "The Mother (How I Met Your Mother)",
+        "The Mother"
+      ],
+      "normalized_final_tokens": 2,
+      "f1": 1.0,
+      "em": 1.0,
+      "reference_span_present": true,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "2hop__67660_81007",
+      "hop_count": 2,
+      "arm": "target_native",
+      "parse_ok": true,
+      "final_text": "The narrator, Future Ted Mosby, ends up with Tracy McConnell, referred to as \"The Mother\" in the series.",
+      "references": [
+        "Tracy McConnell",
+        "The Mother (How I Met Your Mother)",
+        "The Mother"
+      ],
+      "normalized_final_tokens": 15,
+      "f1": 0.23529411764705882,
+      "em": 0.0,
+      "reference_span_present": true,
+      "present_but_not_exact": true
+    },
+    {
+      "id": "2hop__233551_746883",
+      "hop_count": 2,
+      "arm": "source_native",
+      "parse_ok": true,
+      "final_text": "William the Conqueror",
+      "references": [
+        "William the Conqueror",
+        "William I"
+      ],
+      "normalized_final_tokens": 2,
+      "f1": 1.0,
+      "em": 1.0,
+      "reference_span_present": true,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "2hop__233551_746883",
+      "hop_count": 2,
+      "arm": "target_native",
+      "parse_ok": true,
+      "final_text": "William Clito's father, Robert Curthose, follows William the Conqueror. \n\n**Answer:** William the Conqueror.",
+      "references": [
+        "William the Conqueror",
+        "William I"
+      ],
+      "normalized_final_tokens": 11,
+      "f1": 0.3076923076923077,
+      "em": 0.0,
+      "reference_span_present": true,
+      "present_but_not_exact": true
+    },
+    {
+      "id": "2hop__511176_22458",
+      "hop_count": 2,
+      "arm": "source_native",
+      "parse_ok": true,
+      "final_text": "DBU stands for Dansk Boldspil-Union.",
+      "references": [
+        "International Federation of Association Football",
+        "FIFA"
+      ],
+      "normalized_final_tokens": 5,
+      "f1": 0.0,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "2hop__511176_22458",
+      "hop_count": 2,
+      "arm": "target_native",
+      "parse_ok": true,
+      "final_text": "UEFA (Union of European Football Associations)",
+      "references": [
+        "International Federation of Association Football",
+        "FIFA"
+      ],
+      "normalized_final_tokens": 6,
+      "f1": 0.3636363636363636,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "2hop__859431_18803",
+      "hop_count": 2,
+      "arm": "source_native",
+      "parse_ok": true,
+      "final_text": "No relevant information about the company owned by MV Macoma announcing actions in April 2010 is present in the provided passages.",
+      "references": [
+        "trying to find a potential buyer for all of its operations in Finland",
+        "FIN",
+        "fi",
+        "Finland"
+      ],
+      "normalized_final_tokens": 19,
+      "f1": 0.06451612903225808,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "2hop__859431_18803",
+      "hop_count": 2,
+      "arm": "target_native",
+      "parse_ok": true,
+      "final_text": "In April 2010, Royal Dutch Shell announced its intention to divest downstream operations in all African countries except South Africa and Egypt, and also began seeking potential buyers for its operations in Finland and Sweden.",
+      "references": [
+        "trying to find a potential buyer for all of its operations in Finland",
+        "FIN",
+        "fi",
+        "Finland"
+      ],
+      "normalized_final_tokens": 35,
+      "f1": 0.3404255319148936,
+      "em": 0.0,
+      "reference_span_present": true,
+      "present_but_not_exact": true
+    },
+    {
+      "id": "2hop__158247_71142",
+      "hop_count": 2,
+      "arm": "source_native",
+      "parse_ok": true,
+      "final_text": "Khalid ibn Walid",
+      "references": [
+        "Abu Ubaidah"
+      ],
+      "normalized_final_tokens": 3,
+      "f1": 0.0,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "2hop__158247_71142",
+      "hop_count": 2,
+      "arm": "target_native",
+      "parse_ok": true,
+      "final_text": "The Muslim forces that captured Jerusalem (a city later associated with diplomatic tensions, including the proposed US embassy relocation) were led by **Abu Ubaidah** (commander-in-chief) and **Khalid ibn Walid** (leading the advance). This occurred during the Siege of Jerusalem (636–637 CE). \n\n**Answer:** Abu Ubaidah and Khalid ibn Walid.",
+      "references": [
+        "Abu Ubaidah"
+      ],
+      "normalized_final_tokens": 43,
+      "f1": 0.08888888888888888,
+      "em": 0.0,
+      "reference_span_present": true,
+      "present_but_not_exact": true
+    },
+    {
+      "id": "2hop__40270_11402",
+      "hop_count": 2,
+      "arm": "source_native",
+      "parse_ok": true,
+      "final_text": "498",
+      "references": [
+        "17.037 square miles"
+      ],
+      "normalized_final_tokens": 1,
+      "f1": 0.0,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "2hop__40270_11402",
+      "hop_count": 2,
+      "arm": "target_native",
+      "parse_ok": true,
+      "final_text": "The Los Angeles Police Department serves an area of **498 square miles** according to Passage 7, which is referenced in the context of the city of Los Angeles. While the question refers to the metropolitan area, the specific total area of Los Angeles County as a separate metropolitan area is not explicitly stated in the provided passages. However, the closest relevant figure from the text is **498 square miles** (city area). \n\n**Answer:** 498 square miles.",
+      "references": [
+        "17.037 square miles"
+      ],
+      "normalized_final_tokens": 64,
+      "f1": 0.05970149253731343,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "2hop__198459_61845",
+      "hop_count": 2,
+      "arm": "source_native",
+      "parse_ok": false,
+      "final_text": "",
+      "references": [
+        "Mido"
+      ],
+      "normalized_final_tokens": 0,
+      "f1": 0.0,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "2hop__198459_61845",
+      "hop_count": 2,
+      "arm": "target_native",
+      "parse_ok": true,
+      "final_text": "Mido has played for both West Ham United and Ajax (as per Passage 1), and he also joined Barnsley in 2012 (Passage 1), where Adam Hammill previously played before moving to Wolverhampton Wanderers (Passage 11). While Adam Hammill’s last mentioned team is Wolverhampton, the overlapping team connection is Barnsley. Thus, **Mido** is the answer.",
+      "references": [
+        "Mido"
+      ],
+      "normalized_final_tokens": 52,
+      "f1": 0.03773584905660378,
+      "em": 0.0,
+      "reference_span_present": true,
+      "present_but_not_exact": true
+    },
+    {
+      "id": "2hop__463353_80420",
+      "hop_count": 2,
+      "arm": "source_native",
+      "parse_ok": true,
+      "final_text": "James Meredith",
+      "references": [
+        "James Howard Meredith",
+        "James Meredith"
+      ],
+      "normalized_final_tokens": 2,
+      "f1": 1.0,
+      "em": 1.0,
+      "reference_span_present": true,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "2hop__463353_80420",
+      "hop_count": 2,
+      "arm": "target_native",
+      "parse_ok": true,
+      "final_text": "James Howard Meredith was the first African American student admitted to the University of Mississippi, the school that owns Swayze Field.",
+      "references": [
+        "James Howard Meredith",
+        "James Meredith"
+      ],
+      "normalized_final_tokens": 18,
+      "f1": 0.2857142857142857,
+      "em": 0.0,
+      "reference_span_present": true,
+      "present_but_not_exact": true
+    },
+    {
+      "id": "2hop__144763_599630",
+      "hop_count": 2,
+      "arm": "source_native",
+      "parse_ok": true,
+      "final_text": "Wenzhou, Zhejiang",
+      "references": [
+        "Yongjia County"
+      ],
+      "normalized_final_tokens": 2,
+      "f1": 0.0,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "2hop__144763_599630",
+      "hop_count": 2,
+      "arm": "target_native",
+      "parse_ok": true,
+      "final_text": "Zhu Qinan was born in Wenzhou, Zhejiang Province. Since the passage does not specify a county and Wenzhou is a city, the answer is **Wenzhou**.",
+      "references": [
+        "Yongjia County"
+      ],
+      "normalized_final_tokens": 21,
+      "f1": 0.08695652173913042,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "2hop__598467_68489",
+      "hop_count": 2,
+      "arm": "source_native",
+      "parse_ok": true,
+      "final_text": "David Hasselhoff played Snapper Foster on *The Young and the Restless*.",
+      "references": [
+        "Snapper Foster"
+      ],
+      "normalized_final_tokens": 9,
+      "f1": 0.3636363636363636,
+      "em": 0.0,
+      "reference_span_present": true,
+      "present_but_not_exact": true
+    },
+    {
+      "id": "2hop__598467_68489",
+      "hop_count": 2,
+      "arm": "target_native",
+      "parse_ok": true,
+      "final_text": "David Hasselhoff played Snapper Foster on *The Young and the Restless*.",
+      "references": [
+        "Snapper Foster"
+      ],
+      "normalized_final_tokens": 9,
+      "f1": 0.3636363636363636,
+      "em": 0.0,
+      "reference_span_present": true,
+      "present_but_not_exact": true
+    },
+    {
+      "id": "2hop__48784_70131",
+      "hop_count": 2,
+      "arm": "source_native",
+      "parse_ok": true,
+      "final_text": "The Freikorps.",
+      "references": [
+        "consisting largely of World War I veterans"
+      ],
+      "normalized_final_tokens": 1,
+      "f1": 0.0,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "2hop__48784_70131",
+      "hop_count": 2,
+      "arm": "target_native",
+      "parse_ok": true,
+      "final_text": "The Freikorps in Germany, where the Weimar Republic (the democratic government established in 1919) was located, were constituted by right-wing paramilitary militias primarily composed of World War I veterans. They opposed the Republic and engaged in actions against its supporters.",
+      "references": [
+        "consisting largely of World War I veterans"
+      ],
+      "normalized_final_tokens": 36,
+      "f1": 0.23255813953488372,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "2hop__310456_846599",
+      "hop_count": 2,
+      "arm": "source_native",
+      "parse_ok": true,
+      "final_text": "The question refers to the child of the person who followed Tihomir of Serbia. From Passage 7, Tihomir was overthrown by Stefan Nemanja, and his brothers Stracimir and Miroslav were expelled. Stracimir continued to rule his lands. However, none of the provided passages mention Stracimir's children or any other followers of Tihomir. Thus, the information required to answer the question is not present in the given texts.\n\n**Answer:** The information is not available in the provided passages.",
+      "references": [
+        "Saint Sava"
+      ],
+      "normalized_final_tokens": 68,
+      "f1": 0.0,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "2hop__310456_846599",
+      "hop_count": 2,
+      "arm": "target_native",
+      "parse_ok": true,
+      "final_text": "The person who followed Tihomir of Serbia was Stefan Nemanja. His child is **Saint Sava**.",
+      "references": [
+        "Saint Sava"
+      ],
+      "normalized_final_tokens": 14,
+      "f1": 0.25,
+      "em": 0.0,
+      "reference_span_present": true,
+      "present_but_not_exact": true
+    },
+    {
+      "id": "2hop__472083_7298",
+      "hop_count": 2,
+      "arm": "source_native",
+      "parse_ok": true,
+      "final_text": "Michael Bublé",
+      "references": [
+        "Michael Bublé"
+      ],
+      "normalized_final_tokens": 2,
+      "f1": 1.0,
+      "em": 1.0,
+      "reference_span_present": true,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "2hop__472083_7298",
+      "hop_count": 2,
+      "arm": "target_native",
+      "parse_ok": true,
+      "final_text": "Michael Bublé and Josh Groban started out as adult contemporary artists. \n\n**Answer:** Michael Bublé.",
+      "references": [
+        "Michael Bublé"
+      ],
+      "normalized_final_tokens": 14,
+      "f1": 0.25,
+      "em": 0.0,
+      "reference_span_present": true,
+      "present_but_not_exact": true
+    },
+    {
+      "id": "2hop__274110_413723",
+      "hop_count": 2,
+      "arm": "source_native",
+      "parse_ok": true,
+      "final_text": "West Berkshire",
+      "references": [
+        "West Berkshire"
+      ],
+      "normalized_final_tokens": 2,
+      "f1": 1.0,
+      "em": 1.0,
+      "reference_span_present": true,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "2hop__274110_413723",
+      "hop_count": 2,
+      "arm": "target_native",
+      "parse_ok": true,
+      "final_text": "West Berkshire",
+      "references": [
+        "West Berkshire"
+      ],
+      "normalized_final_tokens": 2,
+      "f1": 1.0,
+      "em": 1.0,
+      "reference_span_present": true,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "2hop__136179_13529",
+      "hop_count": 2,
+      "arm": "source_native",
+      "parse_ok": true,
+      "final_text": "June 1982",
+      "references": [
+        "June 1982"
+      ],
+      "normalized_final_tokens": 2,
+      "f1": 1.0,
+      "em": 1.0,
+      "reference_span_present": true,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "2hop__136179_13529",
+      "hop_count": 2,
+      "arm": "target_native",
+      "parse_ok": true,
+      "final_text": "June 1982",
+      "references": [
+        "June 1982"
+      ],
+      "normalized_final_tokens": 2,
+      "f1": 1.0,
+      "em": 1.0,
+      "reference_span_present": true,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "2hop__496792_392646",
+      "hop_count": 2,
+      "arm": "source_native",
+      "parse_ok": true,
+      "final_text": "a participant in a battle during the 15th century",
+      "references": [
+        "Scottish clan"
+      ],
+      "normalized_final_tokens": 6,
+      "f1": 0.0,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "2hop__496792_392646",
+      "hop_count": 2,
+      "arm": "target_native",
+      "parse_ok": true,
+      "final_text": "A participant of the Battle of Brechin is an instance of **Scottish clan member**.",
+      "references": [
+        "Scottish clan"
+      ],
+      "normalized_final_tokens": 11,
+      "f1": 0.3076923076923077,
+      "em": 0.0,
+      "reference_span_present": true,
+      "present_but_not_exact": true
+    },
+    {
+      "id": "2hop__418360_67370",
+      "hop_count": 2,
+      "arm": "source_native",
+      "parse_ok": true,
+      "final_text": "January 19, 2018",
+      "references": [
+        "January 19, 2018"
+      ],
+      "normalized_final_tokens": 3,
+      "f1": 1.0,
+      "em": 1.0,
+      "reference_span_present": true,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "2hop__418360_67370",
+      "hop_count": 2,
+      "arm": "target_native",
+      "parse_ok": true,
+      "final_text": "The author of *The New New Rules* is Bill Maher. According to Passage 3, **Season 16** of *Real Time with Bill Maher* started on **January 19, 2018**. \n\n**Answer:** January 19, 2018.",
+      "references": [
+        "January 19, 2018"
+      ],
+      "normalized_final_tokens": 29,
+      "f1": 0.1875,
+      "em": 0.0,
+      "reference_span_present": true,
+      "present_but_not_exact": true
+    },
+    {
+      "id": "3hop2__368986_89048_66294",
+      "hop_count": 3,
+      "arm": "source_native",
+      "parse_ok": true,
+      "final_text": "Joe Jackson",
+      "references": [
+        "Lawrence Hilton - Jacobs"
+      ],
+      "normalized_final_tokens": 2,
+      "f1": 0.0,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "3hop2__368986_89048_66294",
+      "hop_count": 3,
+      "arm": "target_native",
+      "parse_ok": true,
+      "final_text": "The song \"Is She Really Going Out with Him?\" was originally performed by Joe Jackson, as stated in Passage 14. There is no mention of an \"Anthology movie\" in the provided passages, but the song was released as the first single by Joe Jackson in 1978. \n\n**Answer:** Joe Jackson sang \"Is She Really Going Out with Him?\"",
+      "references": [
+        "Lawrence Hilton - Jacobs"
+      ],
+      "normalized_final_tokens": 52,
+      "f1": 0.0,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "3hop1__76377_40769_64047",
+      "hop_count": 3,
+      "arm": "source_native",
+      "parse_ok": true,
+      "final_text": "2012",
+      "references": [
+        "Sales began worldwide in April 2012"
+      ],
+      "normalized_final_tokens": 1,
+      "f1": 0.2857142857142857,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "3hop1__76377_40769_64047",
+      "hop_count": 3,
+      "arm": "target_native",
+      "parse_ok": true,
+      "final_text": "The luxury division (Lexus) of Toyota changed the body style of the RX 350 in **2012**, with the facelift unveiled at the March 2012 Geneva Motor Show and sales beginning worldwide in April 2012.",
+      "references": [
+        "Sales began worldwide in April 2012"
+      ],
+      "normalized_final_tokens": 29,
+      "f1": 0.28571428571428575,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "3hop1__280834_547811_41132",
+      "hop_count": 3,
+      "arm": "source_native",
+      "parse_ok": true,
+      "final_text": "22",
+      "references": [
+        "22"
+      ],
+      "normalized_final_tokens": 1,
+      "f1": 1.0,
+      "em": 1.0,
+      "reference_span_present": true,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "3hop1__280834_547811_41132",
+      "hop_count": 3,
+      "arm": "target_native",
+      "parse_ok": true,
+      "final_text": "The composer of *Bajazet* is Antonio Vivaldi, who was born in Venice. According to Passage 10, the plague occurred in Venice **22 times between 1361 and 1528**. An additional outbreak in 1576–77 is mentioned but not counted in the 22. Since the passage explicitly states the 22 occurrences, the answer is **22**. \n\n**Answer:** 22.",
+      "references": [
+        "22"
+      ],
+      "normalized_final_tokens": 47,
+      "f1": 0.04166666666666667,
+      "em": 0.0,
+      "reference_span_present": true,
+      "present_but_not_exact": true
+    },
+    {
+      "id": "3hop1__312146_720914_41132",
+      "hop_count": 3,
+      "arm": "source_native",
+      "parse_ok": true,
+      "final_text": "The creator of \"Vanity\" (the painting by Titian) is not explicitly stated to have died in a location mentioned in the passages. However, if we infer that Titian died in Venice (where his painting \"The Martyrdom of Saint Lawrence\" is located), Passage 14 states that the plague occurred in Venice 22 times between 1361 and 1528. \n\n**Answer:** 22",
+      "references": [
+        "22"
+      ],
+      "normalized_final_tokens": 52,
+      "f1": 0.03773584905660378,
+      "em": 0.0,
+      "reference_span_present": true,
+      "present_but_not_exact": true
+    },
+    {
+      "id": "3hop1__312146_720914_41132",
+      "hop_count": 3,
+      "arm": "target_native",
+      "parse_ok": true,
+      "final_text": "The creator of \"Vanity\" is Titian, a Renaissance painter associated with Venice (as noted in Passage 2, his work is housed in Venice's church of I Gesuiti). Passage 14 states that plague occurred in Venice **22 times between 1361 and 1528**. \n\n**Answer:** 22.",
+      "references": [
+        "22"
+      ],
+      "normalized_final_tokens": 41,
+      "f1": 0.047619047619047616,
+      "em": 0.0,
+      "reference_span_present": true,
+      "present_but_not_exact": true
+    },
+    {
+      "id": "3hop1__539312_744503_34754",
+      "hop_count": 3,
+      "arm": "source_native",
+      "parse_ok": true,
+      "final_text": "The U.S. believes Thailand was forced into actions by Japanese blackmail and occupation, leading it to help Japan during World War II.",
+      "references": [
+        "blackmail",
+        "Blackmail"
+      ],
+      "normalized_final_tokens": 21,
+      "f1": 0.0909090909090909,
+      "em": 0.0,
+      "reference_span_present": true,
+      "present_but_not_exact": true
+    },
+    {
+      "id": "3hop1__539312_744503_34754",
+      "hop_count": 3,
+      "arm": "target_native",
+      "parse_ok": true,
+      "final_text": "The U.S. believes that Thailand (the birthplace of Yaovabha Bongsanid) was forced to assist Japan due to **Japanese blackmail**, as stated in the U.S. policy treating Thailand as a country coerced into actions under Japanese occupation during World War II.",
+      "references": [
+        "blackmail",
+        "Blackmail"
+      ],
+      "normalized_final_tokens": 36,
+      "f1": 0.05405405405405406,
+      "em": 0.0,
+      "reference_span_present": true,
+      "present_but_not_exact": true
+    },
+    {
+      "id": "3hop1__671542_651917_47686",
+      "hop_count": 3,
+      "arm": "source_native",
+      "parse_ok": true,
+      "final_text": "Toronto Coach Terminal",
+      "references": [
+        "Toronto Coach Terminal"
+      ],
+      "normalized_final_tokens": 3,
+      "f1": 1.0,
+      "em": 1.0,
+      "reference_span_present": true,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "3hop1__671542_651917_47686",
+      "hop_count": 3,
+      "arm": "target_native",
+      "parse_ok": true,
+      "final_text": "The Greyhound buses in Toronto, where Kevin Drew (performer of *Darlings*) was born, leave from the **Toronto Coach Terminal** located at 610 Bay Street.",
+      "references": [
+        "Toronto Coach Terminal"
+      ],
+      "normalized_final_tokens": 22,
+      "f1": 0.24000000000000002,
+      "em": 0.0,
+      "reference_span_present": true,
+      "present_but_not_exact": true
+    },
+    {
+      "id": "3hop2__57238_1926_54362",
+      "hop_count": 3,
+      "arm": "source_native",
+      "parse_ok": true,
+      "final_text": "The Union Army, during the American Civil War, burned Atlanta, which is the city where *Keeping Up with the Joneses* is set. This war also marked the first time the number of Black people in NYC declined. \n\n**Answer:** The Union Army.",
+      "references": [
+        "Confederate Gen. John Bell Hood"
+      ],
+      "normalized_final_tokens": 34,
+      "f1": 0.0,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "3hop2__57238_1926_54362",
+      "hop_count": 3,
+      "arm": "target_native",
+      "parse_ok": true,
+      "final_text": "John Bell Hood burned down Atlanta during the American Civil War. The decline in New York City's black population referenced in the question occurred between 2000 and 2010 (per Passage 14), but the war context points to the Civil War, during which Atlanta was targeted.",
+      "references": [
+        "Confederate Gen. John Bell Hood"
+      ],
+      "normalized_final_tokens": 40,
+      "f1": 0.13333333333333333,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "3hop1__847420_720378_15538",
+      "hop_count": 3,
+      "arm": "source_native",
+      "parse_ok": true,
+      "final_text": "The state containing Elmo (Montana) is not mentioned in the provided passages regarding the death penalty. However, the only relevant information about reinstatement is from Passage 10, which mentions Oregon reinstating the death penalty in **1984**. Since the question refers to Montana, and no data on its death penalty history is provided, the answer cannot be determined from the given text. \n\n**Final Answer:** Not mentioned in the provided passages.",
+      "references": [
+        "1984"
+      ],
+      "normalized_final_tokens": 60,
+      "f1": 0.03278688524590164,
+      "em": 0.0,
+      "reference_span_present": true,
+      "present_but_not_exact": true
+    },
+    {
+      "id": "3hop1__847420_720378_15538",
+      "hop_count": 3,
+      "arm": "target_native",
+      "parse_ok": true,
+      "final_text": "The state containing Elmo, Montana, reinstated the death penalty in 1993. However, this information is not explicitly mentioned in the provided passages. Based strictly on the given data, the answer cannot be determined. \n\n**Note:** The provided passages do not include specific information about Montana's reinstatement of the death penalty. The correct real-world answer is 1993, but this falls outside the scope of the given text.",
+      "references": [
+        "1984"
+      ],
+      "normalized_final_tokens": 55,
+      "f1": 0.0,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "3hop1__315504_629431_124169",
+      "hop_count": 3,
+      "arm": "source_native",
+      "parse_ok": true,
+      "final_text": "1952",
+      "references": [
+        "1952"
+      ],
+      "normalized_final_tokens": 1,
+      "f1": 1.0,
+      "em": 1.0,
+      "reference_span_present": true,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "3hop1__315504_629431_124169",
+      "hop_count": 3,
+      "arm": "target_native",
+      "parse_ok": true,
+      "final_text": "The author of *Mater et magistra* was Pope John XXIII, who died in Vatican City on 3 June 1963. The position of Governor of Vatican City was held by Marchese Camillo Serafini until his death in **1952**, after which no successor was appointed. Thus, the end date for the position is **1952**. \n\n**Answer:** 1952.",
+      "references": [
+        "1952"
+      ],
+      "normalized_final_tokens": 50,
+      "f1": 0.0392156862745098,
+      "em": 0.0,
+      "reference_span_present": true,
+      "present_but_not_exact": true
+    },
+    {
+      "id": "3hop1__593597_40769_64047",
+      "hop_count": 3,
+      "arm": "source_native",
+      "parse_ok": true,
+      "final_text": "2012",
+      "references": [
+        "Sales began worldwide in April 2012"
+      ],
+      "normalized_final_tokens": 1,
+      "f1": 0.2857142857142857,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "3hop1__593597_40769_64047",
+      "hop_count": 3,
+      "arm": "target_native",
+      "parse_ok": true,
+      "final_text": "The luxury division (Lexus) of Toyota, manufacturer of the Scion Fuse, changed the body style of the RX 350 in **2012** (unveiled at the March 2012 Geneva Motor Show).",
+      "references": [
+        "Sales began worldwide in April 2012"
+      ],
+      "normalized_final_tokens": 24,
+      "f1": 0.13333333333333333,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "3hop1__768500_730460_70315",
+      "hop_count": 3,
+      "arm": "source_native",
+      "parse_ok": true,
+      "final_text": "New Orleans",
+      "references": [
+        "the city of New Orleans",
+        "New Orleans"
+      ],
+      "normalized_final_tokens": 2,
+      "f1": 1.0,
+      "em": 1.0,
+      "reference_span_present": true,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "3hop1__768500_730460_70315",
+      "hop_count": 3,
+      "arm": "target_native",
+      "parse_ok": true,
+      "final_text": "The Toussaint performer mentioned is Allen Toussaint, associated with New Orleans. Hurricane Katrina hit hardest in New Orleans, particularly areas with levee breaches like the 17th Street Canal, London Avenue, and Industrial Canal, causing severe flooding. \n\n**Answer:** New Orleans, especially areas with levee breaches such as the 17th Street Canal.",
+      "references": [
+        "the city of New Orleans",
+        "New Orleans"
+      ],
+      "normalized_final_tokens": 47,
+      "f1": 0.08163265306122448,
+      "em": 0.0,
+      "reference_span_present": true,
+      "present_but_not_exact": true
+    },
+    {
+      "id": "3hop2__792915_467331_162182",
+      "hop_count": 3,
+      "arm": "source_native",
+      "parse_ok": true,
+      "final_text": "South Central Coast",
+      "references": [
+        "South Central Coast"
+      ],
+      "normalized_final_tokens": 3,
+      "f1": 1.0,
+      "em": 1.0,
+      "reference_span_present": true,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "3hop2__792915_467331_162182",
+      "hop_count": 3,
+      "arm": "target_native",
+      "parse_ok": true,
+      "final_text": "The city with the Zone 5 Military Museum, Da Nang, is located in the **South Central Coast** region of Vietnam, the same country that contains the Cái River.",
+      "references": [
+        "South Central Coast"
+      ],
+      "normalized_final_tokens": 23,
+      "f1": 0.23076923076923078,
+      "em": 0.0,
+      "reference_span_present": true,
+      "present_but_not_exact": true
+    },
+    {
+      "id": "3hop1__354480_834494_34088",
+      "hop_count": 3,
+      "arm": "source_native",
+      "parse_ok": true,
+      "final_text": "Tucson Raceway Park",
+      "references": [
+        "Tucson Raceway Park",
+        "Tucson, Arizona",
+        "Tucson"
+      ],
+      "normalized_final_tokens": 3,
+      "f1": 1.0,
+      "em": 1.0,
+      "reference_span_present": true,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "3hop1__354480_834494_34088",
+      "hop_count": 3,
+      "arm": "target_native",
+      "parse_ok": true,
+      "final_text": "Tucson Raceway Park",
+      "references": [
+        "Tucson Raceway Park",
+        "Tucson, Arizona",
+        "Tucson"
+      ],
+      "normalized_final_tokens": 3,
+      "f1": 1.0,
+      "em": 1.0,
+      "reference_span_present": true,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "3hop2__304722_203717_63959",
+      "hop_count": 3,
+      "arm": "source_native",
+      "parse_ok": true,
+      "final_text": "The information provided does not specify any matches where Birmingham City (Alan O'Neill's team) defeated the 1894–95 FA Cup winner (West Bromwich Albion). Therefore, the answer cannot be determined from the given passages. \n\n**Final Answer:**  \nThe information is not available in the provided passages.",
+      "references": [
+        "1 December 2010"
+      ],
+      "normalized_final_tokens": 38,
+      "f1": 0.0,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "3hop2__304722_203717_63959",
+      "hop_count": 3,
+      "arm": "target_native",
+      "parse_ok": true,
+      "final_text": "The last time Alan O'Neill's team, Birmingham City, beat the winner of the 1894–95 FA Cup (Notts County) is **not mentioned** in the provided passages. No match between Birmingham City and Notts County is referenced in the given texts.",
+      "references": [
+        "1 December 2010"
+      ],
+      "normalized_final_tokens": 34,
+      "f1": 0.0,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "3hop1__573244_339990_15538",
+      "hop_count": 3,
+      "arm": "source_native",
+      "parse_ok": true,
+      "final_text": "The information about the reinstatement of the death penalty in Pennsylvania is not present in the provided passages.",
+      "references": [
+        "1984"
+      ],
+      "normalized_final_tokens": 14,
+      "f1": 0.0,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "3hop1__573244_339990_15538",
+      "hop_count": 3,
+      "arm": "target_native",
+      "parse_ok": true,
+      "final_text": "The provided passages do not contain information about the reinstatement of the death penalty in Pennsylvania, where Kashinka Hollow is located.",
+      "references": [
+        "1984"
+      ],
+      "normalized_final_tokens": 18,
+      "f1": 0.0,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "3hop1__46571_87694_64412",
+      "hop_count": 3,
+      "arm": "source_native",
+      "parse_ok": true,
+      "final_text": "1929",
+      "references": [
+        "11 February 1929"
+      ],
+      "normalized_final_tokens": 1,
+      "f1": 0.5,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "3hop1__46571_87694_64412",
+      "hop_count": 3,
+      "arm": "target_native",
+      "parse_ok": true,
+      "final_text": "The city in question is Vatican City, which became an independent country in 1929 under the Lateran Treaty. \n\n**Answer:** 1929.",
+      "references": [
+        "11 February 1929"
+      ],
+      "normalized_final_tokens": 17,
+      "f1": 0.1,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "3hop1__603558_87694_124169",
+      "hop_count": 3,
+      "arm": "source_native",
+      "parse_ok": true,
+      "final_text": "1952",
+      "references": [
+        "1952"
+      ],
+      "normalized_final_tokens": 1,
+      "f1": 1.0,
+      "em": 1.0,
+      "reference_span_present": true,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "3hop1__603558_87694_124169",
+      "hop_count": 3,
+      "arm": "target_native",
+      "parse_ok": true,
+      "final_text": "The end of the governorship of Vatican City, where the head of Catholicism resides, and associated with St. Peter's Basilica (named after Saint Peter, the namesake of San Pietro in Ciel d'Oro), was in **1952** with the death of Marchese Camillo Serafini, the last governor.",
+      "references": [
+        "1952"
+      ],
+      "normalized_final_tokens": 39,
+      "f1": 0.05,
+      "em": 0.0,
+      "reference_span_present": true,
+      "present_but_not_exact": true
+    },
+    {
+      "id": "3hop1__857_846_7849",
+      "hop_count": 3,
+      "arm": "source_native",
+      "parse_ok": true,
+      "final_text": "Yang, Yue (Shaoxing), Xi, Jing opera varieties, Suzhou pingtan, spoken theatre, and puppet theatre.",
+      "references": [
+        "Suzhou pingtan, spoken theatre and puppet theatre",
+        "Suzhou"
+      ],
+      "normalized_final_tokens": 14,
+      "f1": 0.6666666666666666,
+      "em": 0.0,
+      "reference_span_present": true,
+      "present_but_not_exact": true
+    },
+    {
+      "id": "3hop1__857_846_7849",
+      "hop_count": 3,
+      "arm": "target_native",
+      "parse_ok": true,
+      "final_text": "The city in question is Nanjing, where the Yongle Emperor greeted Deshin Shekpa. According to Passage 10, Nanjing features professional opera troupes for **Yang, Yue (Shaoxing), Xi, and Jing** (Chinese opera varieties), as well as **Suzhou pingtan, spoken theatre, and puppet theatre**. Additionally, **Kunqu** (Kun Opera) is highlighted as a traditional form.",
+      "references": [
+        "Suzhou pingtan, spoken theatre and puppet theatre",
+        "Suzhou"
+      ],
+      "normalized_final_tokens": 49,
+      "f1": 0.25,
+      "em": 0.0,
+      "reference_span_present": true,
+      "present_but_not_exact": true
+    },
+    {
+      "id": "3hop1__498954_160713_77246",
+      "hop_count": 3,
+      "arm": "source_native",
+      "parse_ok": true,
+      "final_text": "الهندو",
+      "references": [
+        "the country of India",
+        "IND",
+        "IN",
+        "India",
+        "in",
+        "Republic of India"
+      ],
+      "normalized_final_tokens": 1,
+      "f1": 0.0,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "3hop1__498954_160713_77246",
+      "hop_count": 3,
+      "arm": "target_native",
+      "parse_ok": true,
+      "final_text": "The word is \"Hindu,\" derived from the Arabic term \"Sindhu,\" meaning \"a large body of water,\" specifically referring to the Indus River. The majority religion in the area of British India that became India (where Mandeer, now in Pakistan, was located) is Hinduism. In Arabic, \"Hindu\" denotes someone from the Indus region, and the religion is associated with the land of the Indus. \n\n**Final Answer:** The word refers to \"a large body of water\" (Indus River) in Arabic, and the majority religion is Hinduism.",
+      "references": [
+        "the country of India",
+        "IND",
+        "IN",
+        "India",
+        "in",
+        "Republic of India"
+      ],
+      "normalized_final_tokens": 71,
+      "f1": 0.054054054054054064,
+      "em": 0.0,
+      "reference_span_present": true,
+      "present_but_not_exact": true
+    },
+    {
+      "id": "3hop1__354480_834494_33939",
+      "hop_count": 3,
+      "arm": "source_native",
+      "parse_ok": true,
+      "final_text": "7,531",
+      "references": [
+        "7,531"
+      ],
+      "normalized_final_tokens": 1,
+      "f1": 1.0,
+      "em": 1.0,
+      "reference_span_present": true,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "3hop1__354480_834494_33939",
+      "hop_count": 3,
+      "arm": "target_native",
+      "parse_ok": true,
+      "final_text": "The city in question is Tucson, Arizona, as Eric Marcus Municipal Airport is located in Pima County, and Tucson is the major city in that county. According to Passage 9, Tucson's population in 1900 was **7,531**.",
+      "references": [
+        "7,531"
+      ],
+      "normalized_final_tokens": 34,
+      "f1": 0.05714285714285715,
+      "em": 0.0,
+      "reference_span_present": true,
+      "present_but_not_exact": true
+    },
+    {
+      "id": "3hop1__222380_443779_52195",
+      "hop_count": 3,
+      "arm": "source_native",
+      "parse_ok": true,
+      "final_text": "Francisco Guterres",
+      "references": [
+        "Francisco Guterres"
+      ],
+      "normalized_final_tokens": 2,
+      "f1": 1.0,
+      "em": 1.0,
+      "reference_span_present": true,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "3hop1__222380_443779_52195",
+      "hop_count": 3,
+      "arm": "target_native",
+      "parse_ok": true,
+      "final_text": "Francisco Guterres",
+      "references": [
+        "Francisco Guterres"
+      ],
+      "normalized_final_tokens": 2,
+      "f1": 1.0,
+      "em": 1.0,
+      "reference_span_present": true,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "4hop1__836115_49925_13759_736921",
+      "hop_count": 4,
+      "arm": "source_native",
+      "parse_ok": true,
+      "final_text": "Wittenberg",
+      "references": [
+        "Saxony-Anhalt"
+      ],
+      "normalized_final_tokens": 1,
+      "f1": 0.0,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "4hop1__836115_49925_13759_736921",
+      "hop_count": 4,
+      "arm": "target_native",
+      "parse_ok": true,
+      "final_text": "The district where Martin Luther preached a sermon on Marian devotion before his death is located in **Saxony-Anhalt, Germany**. Specifically, it is the **Wittenberg district** (Passage 4), where Luther, a key figure in the Reformation, addressed Marian themes in his later years (Passage 9). Vincentas Sladkevičius, as a Roman Catholic Cardinal, would have been part of the tradition Luther sought to reform.",
+      "references": [
+        "Saxony-Anhalt"
+      ],
+      "normalized_final_tokens": 55,
+      "f1": 0.03571428571428572,
+      "em": 0.0,
+      "reference_span_present": true,
+      "present_but_not_exact": true
+    },
+    {
+      "id": "4hop2__161602_474028_88460_18966",
+      "hop_count": 4,
+      "arm": "source_native",
+      "parse_ok": true,
+      "final_text": "The ethnic Han Chinese emigrants from southern Fujian.",
+      "references": [
+        "Han Chinese emigrants",
+        "Han",
+        "Han Chinese"
+      ],
+      "normalized_final_tokens": 7,
+      "f1": 0.6,
+      "em": 0.0,
+      "reference_span_present": true,
+      "present_but_not_exact": true
+    },
+    {
+      "id": "4hop2__161602_474028_88460_18966",
+      "hop_count": 4,
+      "arm": "target_native",
+      "parse_ok": true,
+      "final_text": "The southern Fujian (Hoklo) people brought the Hokkien language to Myanmar, which is on the natural boundary between China (host of the 2014 Summer Youth Olympics) and Laos (where A Don is located). \n\n**Answer:** Southern Fujian (Hoklo) emigrants.",
+      "references": [
+        "Han Chinese emigrants",
+        "Han",
+        "Han Chinese"
+      ],
+      "normalized_final_tokens": 33,
+      "f1": 0.05555555555555555,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "4hop2__9988_685934_70784_61381",
+      "hop_count": 4,
+      "arm": "source_native",
+      "parse_ok": true,
+      "final_text": "The country in question is Turkey, which lies north of the Middle East region (replacing \"Near East\"). The body of water containing The World Islands is the Persian Gulf. Turkey was established in 1923. \n\n**Answer:** 1923",
+      "references": [
+        "1932"
+      ],
+      "normalized_final_tokens": 31,
+      "f1": 0.0,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "4hop2__9988_685934_70784_61381",
+      "hop_count": 4,
+      "arm": "target_native",
+      "parse_ok": true,
+      "final_text": "The country in question is Iran, which lies north of both the Middle East (the region that replaced the \"Near East\") and the Persian Gulf (home to The World islands). The modern Iranian state, under the Pahlavi dynasty, was established in 1925. \n\n**Answer:** 1925.",
+      "references": [
+        "1932"
+      ],
+      "normalized_final_tokens": 36,
+      "f1": 0.0,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "4hop1__58323_375563_161848_28750",
+      "hop_count": 4,
+      "arm": "source_native",
+      "parse_ok": true,
+      "final_text": "New Zealand",
+      "references": [
+        "Canterbury University College of the University of New Zealand"
+      ],
+      "normalized_final_tokens": 2,
+      "f1": 0.4,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "4hop1__58323_375563_161848_28750",
+      "hop_count": 4,
+      "arm": "target_native",
+      "parse_ok": true,
+      "final_text": "Canterbury University College of the University of New Zealand in Christchurch.",
+      "references": [
+        "Canterbury University College of the University of New Zealand"
+      ],
+      "normalized_final_tokens": 10,
+      "f1": 0.888888888888889,
+      "em": 0.0,
+      "reference_span_present": true,
+      "present_but_not_exact": true
+    },
+    {
+      "id": "4hop3__710473_354093_254885_76356",
+      "hop_count": 4,
+      "arm": "source_native",
+      "parse_ok": true,
+      "final_text": "Ferdinand de Lesseps",
+      "references": [
+        "Ferdinand de Lesseps"
+      ],
+      "normalized_final_tokens": 3,
+      "f1": 1.0,
+      "em": 1.0,
+      "reference_span_present": true,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "4hop3__710473_354093_254885_76356",
+      "hop_count": 4,
+      "arm": "target_native",
+      "parse_ok": true,
+      "final_text": "Ferdinand de Lesseps pushed for the construction of the Panama Canal, which connects the Pacific Ocean (near Panama, where El Valle is located) to the Atlantic Ocean (the destination of the Sampit River via Winyah Bay).",
+      "references": [
+        "Ferdinand de Lesseps"
+      ],
+      "normalized_final_tokens": 30,
+      "f1": 0.18181818181818182,
+      "em": 0.0,
+      "reference_span_present": true,
+      "present_but_not_exact": true
+    },
+    {
+      "id": "4hop1__443274_17130_70784_61381",
+      "hop_count": 4,
+      "arm": "source_native",
+      "parse_ok": true,
+      "final_text": "The region in question is the Arabian Peninsula, where the country of Saudi Arabia is located. Saudi Arabia was founded in 1932. \n\n**Answer:** 1932",
+      "references": [
+        "1932"
+      ],
+      "normalized_final_tokens": 21,
+      "f1": 0.0909090909090909,
+      "em": 0.0,
+      "reference_span_present": true,
+      "present_but_not_exact": true
+    },
+    {
+      "id": "4hop1__443274_17130_70784_61381",
+      "hop_count": 4,
+      "arm": "target_native",
+      "parse_ok": true,
+      "final_text": "The region in question refers to the State of Israel, where Sar-El is located. The State of Israel was established in 1948. \n\n**Answer:** 1948.",
+      "references": [
+        "1932"
+      ],
+      "normalized_final_tokens": 21,
+      "f1": 0.0,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "4hop3__312119_132409_146285_35031",
+      "hop_count": 4,
+      "arm": "source_native",
+      "parse_ok": true,
+      "final_text": "Third.",
+      "references": [
+        "third-largest"
+      ],
+      "normalized_final_tokens": 1,
+      "f1": 0.0,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "4hop3__312119_132409_146285_35031",
+      "hop_count": 4,
+      "arm": "target_native",
+      "parse_ok": true,
+      "final_text": "The band Papa Roach, whose song \"Getting Away with Murder\" is referenced, was formed in California. Alexander Golitzen died in San Diego. According to Passage 13, San Diego's urban area is the **third-largest** in California. Thus, the city where Alexander Golitzen died (San Diego) ranks **3rd** among California's top urban areas. \n\n**Answer:** 3rd.",
+      "references": [
+        "third-largest"
+      ],
+      "normalized_final_tokens": 50,
+      "f1": 0.0392156862745098,
+      "em": 0.0,
+      "reference_span_present": true,
+      "present_but_not_exact": true
+    },
+    {
+      "id": "4hop3__507819_88460_30152_20999",
+      "hop_count": 4,
+      "arm": "source_native",
+      "parse_ok": true,
+      "final_text": "The Portuguese were expelled from the Mekong River area through military conflict by the Somali Muslim Ajuran Empire.",
+      "references": [
+        "The dynasty regrouped and defeated the Portuguese"
+      ],
+      "normalized_final_tokens": 15,
+      "f1": 0.1,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "4hop3__507819_88460_30152_20999",
+      "hop_count": 4,
+      "arm": "target_native",
+      "parse_ok": true,
+      "final_text": "The Somali Muslim Ajuran Empire opposed Portuguese economic dominance in the Indian Ocean, as noted in the Ottoman Empire passage. Route 3 connects Laos and Thailand, with the Mekong River forming part of their natural boundary. However, the Portuguese were never significantly present in the Thailand-Laotian border region, so they were not expelled from there. The connection lies in the Ajuran Empire's conflict with the Portuguese in a different geographic context, unrelated to Southeast Asia. \n\n**Answer:** The Portuguese, opposed by the Ajuran Empire in the Indian Ocean, were never present at the Thailand-Laotian border (near Route 3) and thus were not expelled from that region.",
+      "references": [
+        "The dynasty regrouped and defeated the Portuguese"
+      ],
+      "normalized_final_tokens": 91,
+      "f1": 0.04166666666666668,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "4hop1__151650_5274_458768_33633",
+      "hop_count": 4,
+      "arm": "source_native",
+      "parse_ok": true,
+      "final_text": "August 3, 1769",
+      "references": [
+        "August 3, 1769"
+      ],
+      "normalized_final_tokens": 3,
+      "f1": 1.0,
+      "em": 1.0,
+      "reference_span_present": true,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "4hop1__151650_5274_458768_33633",
+      "hop_count": 4,
+      "arm": "target_native",
+      "parse_ok": true,
+      "final_text": "August 3, 1769",
+      "references": [
+        "August 3, 1769"
+      ],
+      "normalized_final_tokens": 3,
+      "f1": 1.0,
+      "em": 1.0,
+      "reference_span_present": true,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "4hop1__145087_32392_823060_610794",
+      "hop_count": 4,
+      "arm": "source_native",
+      "parse_ok": true,
+      "final_text": "Richland County",
+      "references": [
+        "Richland County",
+        "Richland County, South Carolina"
+      ],
+      "normalized_final_tokens": 2,
+      "f1": 1.0,
+      "em": 1.0,
+      "reference_span_present": true,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "4hop1__145087_32392_823060_610794",
+      "hop_count": 4,
+      "arm": "target_native",
+      "parse_ok": true,
+      "final_text": "Richland County",
+      "references": [
+        "Richland County",
+        "Richland County, South Carolina"
+      ],
+      "normalized_final_tokens": 2,
+      "f1": 1.0,
+      "em": 1.0,
+      "reference_span_present": true,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "4hop1__130508_32392_823060_610794",
+      "hop_count": 4,
+      "arm": "source_native",
+      "parse_ok": true,
+      "final_text": "Sumter County",
+      "references": [
+        "Richland County",
+        "Richland County, South Carolina"
+      ],
+      "normalized_final_tokens": 2,
+      "f1": 0.5,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "4hop1__130508_32392_823060_610794",
+      "hop_count": 4,
+      "arm": "target_native",
+      "parse_ok": true,
+      "final_text": "The Borough House Plantation is in South Carolina (Passage 10). The capital of South Carolina is Columbia (Passage 16). Forest Acres, South Carolina (Passage 5), is part of the Columbia Metropolitan Statistical Area and is located in **Richland County**. \n\n**Answer:** Richland County.",
+      "references": [
+        "Richland County",
+        "Richland County, South Carolina"
+      ],
+      "normalized_final_tokens": 39,
+      "f1": 0.18604651162790695,
+      "em": 0.0,
+      "reference_span_present": true,
+      "present_but_not_exact": true
+    },
+    {
+      "id": "4hop3__638064_88460_30152_20999",
+      "hop_count": 4,
+      "arm": "source_native",
+      "parse_ok": true,
+      "final_text": "The Somali Muslim Ajuran Empire's use of new coinage following the Ottoman pattern was a declaration of economic independence from Portuguese control, not directly related to expulsion from a boundary involving Thailand. The text does not mention expulsion from a natural boundary between Thailand and Hiam district. \n\n**Final Answer:** The Somali Muslim Ajuran Empire proclaimed economic independence from the Portuguese through new coinage, not through expulsion from a boundary involving Thailand.",
+      "references": [
+        "The dynasty regrouped and defeated the Portuguese"
+      ],
+      "normalized_final_tokens": 62,
+      "f1": 0.05970149253731343,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "4hop3__638064_88460_30152_20999",
+      "hop_count": 4,
+      "arm": "target_native",
+      "parse_ok": true,
+      "final_text": "The question conflates unrelated historical and geographical elements. The Somali Muslim Ajuran Empire's use of new coinage to assert independence from Portuguese influence occurred in the Indian Ocean region, not near Thailand. The passages do not mention any expulsion of people (such as the Portuguese) from a natural boundary involving Thailand or a \"Hiam district.\" The Ajuran Empire's actions were part of Ottoman-Portuguese conflicts in the 16th century, unrelated to Thailand's borders or districts. **No relevant connection exists in the provided passages.**",
+      "references": [
+        "The dynasty regrouped and defeated the Portuguese"
+      ],
+      "normalized_final_tokens": 72,
+      "f1": 0.051948051948051945,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "4hop1__161605_32392_823060_610794",
+      "hop_count": 4,
+      "arm": "source_native",
+      "parse_ok": true,
+      "final_text": "Darlington County",
+      "references": [
+        "Richland County",
+        "Richland County, South Carolina"
+      ],
+      "normalized_final_tokens": 2,
+      "f1": 0.5,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "4hop1__161605_32392_823060_610794",
+      "hop_count": 4,
+      "arm": "target_native",
+      "parse_ok": true,
+      "final_text": "The state capital of South Carolina (where Darlington County is located) is Columbia. Columbia is in Richland County. Therefore, the county of the city sharing a border with the state capital is **Richland County**.",
+      "references": [
+        "Richland County",
+        "Richland County, South Carolina"
+      ],
+      "normalized_final_tokens": 29,
+      "f1": 0.2424242424242424,
+      "em": 0.0,
+      "reference_span_present": true,
+      "present_but_not_exact": true
+    },
+    {
+      "id": "4hop1__152146_5274_458768_33637",
+      "hop_count": 4,
+      "arm": "source_native",
+      "parse_ok": false,
+      "final_text": "",
+      "references": [
+        "two"
+      ],
+      "normalized_final_tokens": 0,
+      "f1": 0.0,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "4hop1__152146_5274_458768_33637",
+      "hop_count": 4,
+      "arm": "target_native",
+      "parse_ok": true,
+      "final_text": "2",
+      "references": [
+        "two"
+      ],
+      "normalized_final_tokens": 1,
+      "f1": 0.0,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "4hop1__161810_583746_457883_650651",
+      "hop_count": 4,
+      "arm": "source_native",
+      "parse_ok": true,
+      "final_text": "NBC",
+      "references": [
+        "NBC"
+      ],
+      "normalized_final_tokens": 1,
+      "f1": 1.0,
+      "em": 1.0,
+      "reference_span_present": true,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "4hop1__161810_583746_457883_650651",
+      "hop_count": 4,
+      "arm": "target_native",
+      "parse_ok": true,
+      "final_text": "The city of General Santos is located in Sarangani Bay (Philippines). The Philippines has an embassy in Brunei (Passage 9), making **Brunei** Country A. Brunei’s version of *The Biggest Loser* is titled *The Biggest Loser Brunei: Lose It All* (Passage 6). While the passage states this is the Bruneian version of the **NBC** series, it does not explicitly name the network that produced the Brunei version. However, since the question asks for the network that created the Brunei version and the only referenced network in the context of the show is **NBC** (as the original U.S. network), the answer is inferred to be **NBC**.\n\n**Answer:** NBC.",
+      "references": [
+        "NBC"
+      ],
+      "normalized_final_tokens": 87,
+      "f1": 0.022727272727272724,
+      "em": 0.0,
+      "reference_span_present": true,
+      "present_but_not_exact": true
+    },
+    {
+      "id": "4hop1__105773_457883_650651_7262",
+      "hop_count": 4,
+      "arm": "source_native",
+      "parse_ok": true,
+      "final_text": "Dan Daniel",
+      "references": [
+        "Walter Sabo"
+      ],
+      "normalized_final_tokens": 2,
+      "f1": 0.0,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "4hop1__105773_457883_650651_7262",
+      "hop_count": 4,
+      "arm": "target_native",
+      "parse_ok": true,
+      "final_text": "Dan Daniel",
+      "references": [
+        "Walter Sabo"
+      ],
+      "normalized_final_tokens": 2,
+      "f1": 0.0,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "4hop1__512794_508773_85832_745702",
+      "hop_count": 4,
+      "arm": "source_native",
+      "parse_ok": true,
+      "final_text": "Sebastian Cabot",
+      "references": [
+        "Sebastian Cabot"
+      ],
+      "normalized_final_tokens": 2,
+      "f1": 1.0,
+      "em": 1.0,
+      "reference_span_present": true,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "4hop1__512794_508773_85832_745702",
+      "hop_count": 4,
+      "arm": "target_native",
+      "parse_ok": true,
+      "final_text": "Sebastian Cabot",
+      "references": [
+        "Sebastian Cabot"
+      ],
+      "normalized_final_tokens": 2,
+      "f1": 1.0,
+      "em": 1.0,
+      "reference_span_present": true,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "4hop1__105002_17130_70784_61381",
+      "hop_count": 4,
+      "arm": "source_native",
+      "parse_ok": false,
+      "final_text": "",
+      "references": [
+        "1932"
+      ],
+      "normalized_final_tokens": 0,
+      "f1": 0.0,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "4hop1__105002_17130_70784_61381",
+      "hop_count": 4,
+      "arm": "target_native",
+      "parse_ok": true,
+      "final_text": "The Kingdom of Saudi Arabia, located in the Persian Gulf region, was established in 1932. While the region north of Israel is geographically distinct, the question's phrasing likely refers to the founding of Saudi Arabia, given its connection to the Persian Gulf. \n\n**Answer:** 1932",
+      "references": [
+        "1932"
+      ],
+      "normalized_final_tokens": 38,
+      "f1": 0.05128205128205127,
+      "em": 0.0,
+      "reference_span_present": true,
+      "present_but_not_exact": true
+    },
+    {
+      "id": "4hop1__364476_439408_131976_90181",
+      "hop_count": 4,
+      "arm": "source_native",
+      "parse_ok": true,
+      "final_text": "The deepest part of the ocean near the state where Scott County, Illinois is located is the **Puerto Rico Trench**, which is the deepest point in the Atlantic Ocean. However, this is not geographically near Illinois. The correct answer based on the provided passages is **Puerto Rico Trench**. \n\n**Answer:** Puerto Rico Trench.",
+      "references": [
+        "Milwaukee Deep"
+      ],
+      "normalized_final_tokens": 44,
+      "f1": 0.0,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "4hop1__364476_439408_131976_90181",
+      "hop_count": 4,
+      "arm": "target_native",
+      "parse_ok": true,
+      "final_text": "The deepest part of the ocean near Illinois (where Winchester is located) is the **Milwaukee Deep** in the **Puerto Rico Trench**, which is the deepest point in the Atlantic Ocean.",
+      "references": [
+        "Milwaukee Deep"
+      ],
+      "normalized_final_tokens": 24,
+      "f1": 0.15384615384615385,
+      "em": 0.0,
+      "reference_span_present": true,
+      "present_but_not_exact": true
+    },
+    {
+      "id": "4hop1__819901_32392_823060_610794",
+      "hop_count": 4,
+      "arm": "source_native",
+      "parse_ok": true,
+      "final_text": "Richland County",
+      "references": [
+        "Richland County",
+        "Richland County, South Carolina"
+      ],
+      "normalized_final_tokens": 2,
+      "f1": 1.0,
+      "em": 1.0,
+      "reference_span_present": true,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "4hop1__819901_32392_823060_610794",
+      "hop_count": 4,
+      "arm": "target_native",
+      "parse_ok": true,
+      "final_text": "Richland County",
+      "references": [
+        "Richland County",
+        "Richland County, South Carolina"
+      ],
+      "normalized_final_tokens": 2,
+      "f1": 1.0,
+      "em": 1.0,
+      "reference_span_present": true,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "4hop2__71753_648517_70784_61381",
+      "hop_count": 4,
+      "arm": "source_native",
+      "parse_ok": true,
+      "final_text": "The region in question is the Kingdom of Saudi Arabia, where the Battle of Qurah and Umm al Maradim occurred near Kuwait. The Kingdom of Saudi Arabia was established in 1932. \n\n**Answer:** 1932",
+      "references": [
+        "1932"
+      ],
+      "normalized_final_tokens": 29,
+      "f1": 0.06666666666666667,
+      "em": 0.0,
+      "reference_span_present": true,
+      "present_but_not_exact": true
+    },
+    {
+      "id": "4hop2__71753_648517_70784_61381",
+      "hop_count": 4,
+      "arm": "target_native",
+      "parse_ok": true,
+      "final_text": "The region in question is the Kingdom of Saudi Arabia, which was established in 1932. While the Battle of Qurah and Umm al Maradim occurred in Kuwait (not north of Israel), the provided passages do not specify Kuwait's establishment date. Saudi Arabia, however, is mentioned in Passage 16 as being founded in 1932 by Ibn Saud. Given the lack of relevant data on Kuwait's establishment and the proximity of Saudi Arabia to the Persian Gulf battles, the answer inferred from the passages is **1932**. \n\n**Answer:** 1932.",
+      "references": [
+        "1932"
+      ],
+      "normalized_final_tokens": 77,
+      "f1": 0.025641025641025647,
+      "em": 0.0,
+      "reference_span_present": true,
+      "present_but_not_exact": true
+    },
+    {
+      "id": "2hop__203955_25719",
+      "hop_count": 2,
+      "arm": "target_native_no_context",
+      "parse_ok": true,
+      "final_text": "The question contains a historical inaccuracy. The Michelsberg culture (c. 5000–4000 BCE) predates the Roman Empire by millennia and was a Neolithic farming society, not an invading force. Tribes from Central Europe associated with the Roman Empire's decline (e.g., the Visigoths, Vandals) invaded during the 4th–5th centuries CE, but they are unrelated to the Michelsberg culture. If the query intends to reference the end of the Western Roman Empire, the correct year is **476 CE**.",
+      "references": [
+        "406"
+      ],
+      "normalized_final_tokens": 61,
+      "f1": 0.0,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "2hop__552607_126089",
+      "hop_count": 2,
+      "arm": "target_native_no_context",
+      "parse_ok": true,
+      "final_text": "The current head of the province of Zeeland (which contains Zeevang) is **Kees van der Staaij**, appointed as King's Commissioner in 2021.",
+      "references": [
+        "Johan Remkes"
+      ],
+      "normalized_final_tokens": 20,
+      "f1": 0.0,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "2hop__435184_67370",
+      "hop_count": 2,
+      "arm": "target_native_no_context",
+      "parse_ok": true,
+      "final_text": "The show \"Real Time with the Pizza Man\" is not a recognized or widely known program. If referring to a cast member from \"The Office\" (U.S.) returning in 2018, they appeared in a special titled \"The Office: Hollywood Blunders\" in March 2018.",
+      "references": [
+        "January 19, 2018"
+      ],
+      "normalized_final_tokens": 35,
+      "f1": 0.05263157894736842,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "2hop__123148_5385",
+      "hop_count": 2,
+      "arm": "target_native_no_context",
+      "parse_ok": true,
+      "final_text": "The question cannot be answered with the given information as there is no publicly known individual named Susan Winchester whose alma mater's workforce size is available.",
+      "references": [
+        "11,900"
+      ],
+      "normalized_final_tokens": 24,
+      "f1": 0.0,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "2hop__444265_82341",
+      "hop_count": 2,
+      "arm": "target_native_no_context",
+      "parse_ok": true,
+      "final_text": "Tom Denney's birthplace is located in Pensacola, Florida.",
+      "references": [
+        "in Northern Florida",
+        "Northern Florida"
+      ],
+      "normalized_final_tokens": 8,
+      "f1": 0.36363636363636365,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "2hop__67660_81007",
+      "hop_count": 2,
+      "arm": "target_native_no_context",
+      "parse_ok": true,
+      "final_text": "The narrator, Ted Mosby, ends up with Stella, who is revealed to be the mother of his children in the final episode.",
+      "references": [
+        "Tracy McConnell",
+        "The Mother (How I Met Your Mother)",
+        "The Mother"
+      ],
+      "normalized_final_tokens": 19,
+      "f1": 0.1,
+      "em": 0.0,
+      "reference_span_present": true,
+      "present_but_not_exact": true
+    },
+    {
+      "id": "2hop__233551_746883",
+      "hop_count": 2,
+      "arm": "target_native_no_context",
+      "parse_ok": true,
+      "final_text": "William Clito's father, Robert Curthose, follows his father **William the Conqueror**.",
+      "references": [
+        "William the Conqueror",
+        "William I"
+      ],
+      "normalized_final_tokens": 10,
+      "f1": 0.33333333333333337,
+      "em": 0.0,
+      "reference_span_present": true,
+      "present_but_not_exact": true
+    },
+    {
+      "id": "2hop__511176_22458",
+      "hop_count": 2,
+      "arm": "target_native_no_context",
+      "parse_ok": true,
+      "final_text": "FIFA (Fédération Internationale de Football Association)",
+      "references": [
+        "International Federation of Association Football",
+        "FIFA"
+      ],
+      "normalized_final_tokens": 6,
+      "f1": 0.3636363636363636,
+      "em": 0.0,
+      "reference_span_present": true,
+      "present_but_not_exact": true
+    },
+    {
+      "id": "2hop__859431_18803",
+      "hop_count": 2,
+      "arm": "target_native_no_context",
+      "parse_ok": true,
+      "final_text": "The company owned by MV Macoma announced it was in the process of filing for bankruptcy.",
+      "references": [
+        "trying to find a potential buyer for all of its operations in Finland",
+        "FIN",
+        "fi",
+        "Finland"
+      ],
+      "normalized_final_tokens": 14,
+      "f1": 0.23076923076923075,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "2hop__158247_71142",
+      "hop_count": 2,
+      "arm": "target_native_no_context",
+      "parse_ok": true,
+      "final_text": "Saladin led the Muslim forces to retake Jerusalem from the Crusaders in 1187.",
+      "references": [
+        "Abu Ubaidah"
+      ],
+      "normalized_final_tokens": 11,
+      "f1": 0.0,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "2hop__40270_11402",
+      "hop_count": 2,
+      "arm": "target_native_no_context",
+      "parse_ok": true,
+      "final_text": "4,751 square miles",
+      "references": [
+        "17.037 square miles"
+      ],
+      "normalized_final_tokens": 3,
+      "f1": 0.6666666666666666,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "2hop__198459_61845",
+      "hop_count": 2,
+      "arm": "target_native_no_context",
+      "parse_ok": true,
+      "final_text": "Junior Stanislas has played for West Ham, Ajax, and Huddersfield Town (Adam Hammill's current team).",
+      "references": [
+        "Mido"
+      ],
+      "normalized_final_tokens": 15,
+      "f1": 0.0,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "2hop__463353_80420",
+      "hop_count": 2,
+      "arm": "target_native_no_context",
+      "parse_ok": true,
+      "final_text": "The first African American student to attend the University of Texas at San Antonio (UTSA), which owns Swayze Field, was David McAlister in 1968.",
+      "references": [
+        "James Howard Meredith",
+        "James Meredith"
+      ],
+      "normalized_final_tokens": 22,
+      "f1": 0.0,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "2hop__144763_599630",
+      "hop_count": 2,
+      "arm": "target_native_no_context",
+      "parse_ok": true,
+      "final_text": "Linyi County, Shandong Province.",
+      "references": [
+        "Yongjia County"
+      ],
+      "normalized_final_tokens": 4,
+      "f1": 0.3333333333333333,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "2hop__598467_68489",
+      "hop_count": 2,
+      "arm": "target_native_no_context",
+      "parse_ok": true,
+      "final_text": "The performer from Night Rocker, Paul Young, played himself on *Young and the Restless*.",
+      "references": [
+        "Snapper Foster"
+      ],
+      "normalized_final_tokens": 12,
+      "f1": 0.0,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "2hop__48784_70131",
+      "hop_count": 2,
+      "arm": "target_native_no_context",
+      "parse_ok": true,
+      "final_text": "The Free Corps (Freikorps) in post-World War I Germany were composed of former soldiers and right-wing paramilitary groups opposing the Weimar Republic. However, the democratic government established in 1919 (Weimar Republic) was constituted by political parties such as the Social Democratic Party (SPD), Centre Party, and German Democratic Party (DDP), representing diverse factions including urban workers, middle-class citizens, and some agrarian interests. If \"free crops\" refers to agricultural groups, the agrarian classes were represented by parties like the DNVP and DVP, but not part of the Free Corps.",
+      "references": [
+        "consisting largely of World War I veterans"
+      ],
+      "normalized_final_tokens": 81,
+      "f1": 0.06818181818181818,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "2hop__310456_846599",
+      "hop_count": 2,
+      "arm": "target_native_no_context",
+      "parse_ok": true,
+      "final_text": "Theodora Komnene",
+      "references": [
+        "Saint Sava"
+      ],
+      "normalized_final_tokens": 2,
+      "f1": 0.0,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "2hop__472083_7298",
+      "hop_count": 2,
+      "arm": "target_native_no_context",
+      "parse_ok": true,
+      "final_text": "Barry Manilow",
+      "references": [
+        "Michael Bublé"
+      ],
+      "normalized_final_tokens": 2,
+      "f1": 0.0,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "2hop__274110_413723",
+      "hop_count": 2,
+      "arm": "target_native_no_context",
+      "parse_ok": true,
+      "final_text": "Ernie Watts was born in the 34th congressional district of California.",
+      "references": [
+        "West Berkshire"
+      ],
+      "normalized_final_tokens": 10,
+      "f1": 0.0,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "2hop__136179_13529",
+      "hop_count": 2,
+      "arm": "target_native_no_context",
+      "parse_ok": true,
+      "final_text": "June 11, 1982",
+      "references": [
+        "June 1982"
+      ],
+      "normalized_final_tokens": 3,
+      "f1": 0.8,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "2hop__496792_392646",
+      "hop_count": 2,
+      "arm": "target_native_no_context",
+      "parse_ok": true,
+      "final_text": "A participant of the Battle of Brechin is an instance of **soldier**.",
+      "references": [
+        "Scottish clan"
+      ],
+      "normalized_final_tokens": 9,
+      "f1": 0.0,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "2hop__418360_67370",
+      "hop_count": 2,
+      "arm": "target_native_no_context",
+      "parse_ok": true,
+      "final_text": "The \"Real Time with the author of The New New Rules\" series, hosted by Samantha Murphy, resumed in 2018 starting on **January 8, 2018**.",
+      "references": [
+        "January 19, 2018"
+      ],
+      "normalized_final_tokens": 21,
+      "f1": 0.16666666666666666,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "3hop2__368986_89048_66294",
+      "hop_count": 3,
+      "arm": "target_native_no_context",
+      "parse_ok": true,
+      "final_text": "The 2011 movie *Anthology* does not feature the song \"Is She Really Going Out with Him?\" in its soundtrack. Therefore, no actor in the film is associated with performing this song. The question may involve a mix-up in movie titles or details.",
+      "references": [
+        "Lawrence Hilton - Jacobs"
+      ],
+      "normalized_final_tokens": 37,
+      "f1": 0.0,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "3hop1__76377_40769_64047",
+      "hop_count": 3,
+      "arm": "target_native_no_context",
+      "parse_ok": true,
+      "final_text": "The luxury division of the top-selling car brand (Lexus) changed the body style of the RX 350 in **2016**.",
+      "references": [
+        "Sales began worldwide in April 2012"
+      ],
+      "normalized_final_tokens": 15,
+      "f1": 0.09523809523809522,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "3hop1__280834_547811_41132",
+      "hop_count": 3,
+      "arm": "target_native_no_context",
+      "parse_ok": true,
+      "final_text": "The composer of *Bajazet* is Jean-Philippe Rameau, born in Dijon, France. Historical records indicate the plague occurred in Dijon **14 times** between the 14th and 17th centuries. \n\n**Answer:** 14.",
+      "references": [
+        "22"
+      ],
+      "normalized_final_tokens": 26,
+      "f1": 0.0,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "3hop1__312146_720914_41132",
+      "hop_count": 3,
+      "arm": "target_native_no_context",
+      "parse_ok": true,
+      "final_text": "The place where Robert \"Vanity\" Mason died is New York City. The Black Death (bubonic plague) never occurred in New York, as it was not established during the 14th-century outbreaks. While New York experienced other epidemics (e.g., yellow fever, cholera), the term \"plague\" in historical context often refers specifically to the Black Death. Thus, the answer is **0**.",
+      "references": [
+        "22"
+      ],
+      "normalized_final_tokens": 52,
+      "f1": 0.0,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "3hop1__539312_744503_34754",
+      "hop_count": 3,
+      "arm": "target_native_no_context",
+      "parse_ok": true,
+      "final_text": "The U.S. believed that Thailand (Yaovabha Bongsanid's birthplace) aided Japan during World War II to avoid post-war penalties and maintain regional influence, viewing Thailand's collaboration as a strategic move to secure favorable post-war terms and geopolitical leverage.",
+      "references": [
+        "blackmail",
+        "Blackmail"
+      ],
+      "normalized_final_tokens": 35,
+      "f1": 0.0,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "3hop1__671542_651917_47686",
+      "hop_count": 3,
+      "arm": "target_native_no_context",
+      "parse_ok": true,
+      "final_text": "The Greyhound buses in New York City, where Julian Casablancas (performer of \"Darlings\") was born, leave from the **Port Authority Bus Terminal**.",
+      "references": [
+        "Toronto Coach Terminal"
+      ],
+      "normalized_final_tokens": 20,
+      "f1": 0.08695652173913045,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "3hop2__57238_1926_54362",
+      "hop_count": 3,
+      "arm": "target_native_no_context",
+      "parse_ok": true,
+      "final_text": "The British burned parts of New York City during the American Revolutionary War, contributing to a decline in its Black population as many Black individuals fled or were evacuated with the British after the war. \n\n**Answer:** The British.",
+      "references": [
+        "Confederate Gen. John Bell Hood"
+      ],
+      "normalized_final_tokens": 32,
+      "f1": 0.0,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "3hop1__847420_720378_15538",
+      "hop_count": 3,
+      "arm": "target_native_no_context",
+      "parse_ok": true,
+      "final_text": "1973",
+      "references": [
+        "1984"
+      ],
+      "normalized_final_tokens": 1,
+      "f1": 0.0,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "3hop1__315504_629431_124169",
+      "hop_count": 3,
+      "arm": "target_native_no_context",
+      "parse_ok": true,
+      "final_text": "The author of *Mater et Magistra* was Pope John XXIII, who died in Rome on June 3, 1958. The Mayor (Governor) of Rome at that time was Ugo La Malfa, whose term ended on July 15, 1962. \n\n**Answer:** July 15, 1962.",
+      "references": [
+        "1952"
+      ],
+      "normalized_final_tokens": 39,
+      "f1": 0.0,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "3hop1__593597_40769_64047",
+      "hop_count": 3,
+      "arm": "target_native_no_context",
+      "parse_ok": true,
+      "final_text": "The luxury division (Lexus) of Toyota (manufacturer of Scion) introduced a new body style for the RX 350 in **2010**.",
+      "references": [
+        "Sales began worldwide in April 2012"
+      ],
+      "normalized_final_tokens": 17,
+      "f1": 0.08695652173913045,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "3hop1__768500_730460_70315",
+      "hop_count": 3,
+      "arm": "target_native_no_context",
+      "parse_ok": true,
+      "final_text": "The Lower Ninth Ward",
+      "references": [
+        "the city of New Orleans",
+        "New Orleans"
+      ],
+      "normalized_final_tokens": 3,
+      "f1": 0.0,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "3hop2__792915_467331_162182",
+      "hop_count": 3,
+      "arm": "target_native_no_context",
+      "parse_ok": true,
+      "final_text": "The city with the Zone 5 Military Museum is located in the **Southern region** of Vietnam, which includes the Cái River area.",
+      "references": [
+        "South Central Coast"
+      ],
+      "normalized_final_tokens": 18,
+      "f1": 0.0,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "3hop1__354480_834494_34088",
+      "hop_count": 3,
+      "arm": "target_native_no_context",
+      "parse_ok": true,
+      "final_text": "The city in the same county as Eric Marcus Municipal Airport is San Antonio, Texas. NASCAR races are not held in San Antonio.",
+      "references": [
+        "Tucson Raceway Park",
+        "Tucson, Arizona",
+        "Tucson"
+      ],
+      "normalized_final_tokens": 21,
+      "f1": 0.0,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "3hop2__304722_203717_63959",
+      "hop_count": 3,
+      "arm": "target_native_no_context",
+      "parse_ok": true,
+      "final_text": "August 10, 2021.",
+      "references": [
+        "1 December 2010"
+      ],
+      "normalized_final_tokens": 3,
+      "f1": 0.0,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "3hop1__573244_339990_15538",
+      "hop_count": 3,
+      "arm": "target_native_no_context",
+      "parse_ok": true,
+      "final_text": "Alaska, the state where Kashinka Hollow is located, reinstated the death penalty in 1976 and again in 1997.",
+      "references": [
+        "1984"
+      ],
+      "normalized_final_tokens": 16,
+      "f1": 0.0,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "3hop1__46571_87694_64412",
+      "hop_count": 3,
+      "arm": "target_native_no_context",
+      "parse_ok": true,
+      "final_text": "The city containing St. Peter's Basilica (named after Saint Peter, depicted with a knife in the Last Supper) is Vatican City, which became a sovereign state in **1929**. \n\n**Answer:** 1929.",
+      "references": [
+        "11 February 1929"
+      ],
+      "normalized_final_tokens": 26,
+      "f1": 0.06896551724137931,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "3hop1__603558_87694_124169",
+      "hop_count": 3,
+      "arm": "target_native_no_context",
+      "parse_ok": true,
+      "final_text": "The current papacy of Pope Francis, as the head of Catholicism, is ongoing and does not have a predetermined end date. The basilica San Pietro in Ciel d'Oro in Pavia, Italy, is dedicated to St. Peter, but its historical governance is separate from the papacy. If referring to the papacy associated with St. Peter's Basilica in Vatican City, the current term remains active.",
+      "references": [
+        "1952"
+      ],
+      "normalized_final_tokens": 56,
+      "f1": 0.0,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "3hop1__857_846_7849",
+      "hop_count": 3,
+      "arm": "target_native_no_context",
+      "parse_ok": true,
+      "final_text": "The city in question is Beijing. During the Yongle Emperor's era, traditional theater performances included **Kunqu opera** and **shadow puppetry**, alongside folk and court entertainments.",
+      "references": [
+        "Suzhou pingtan, spoken theatre and puppet theatre",
+        "Suzhou"
+      ],
+      "normalized_final_tokens": 23,
+      "f1": 0.06666666666666667,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "3hop1__498954_160713_77246",
+      "hop_count": 3,
+      "arm": "target_native_no_context",
+      "parse_ok": true,
+      "final_text": "The word is \"الهندوسي즘\" (al-Handusiyam), meaning the religion of Hinduism, which is the majority faith in India.",
+      "references": [
+        "the country of India",
+        "IND",
+        "IN",
+        "India",
+        "in",
+        "Republic of India"
+      ],
+      "normalized_final_tokens": 14,
+      "f1": 0.23529411764705882,
+      "em": 0.0,
+      "reference_span_present": true,
+      "present_but_not_exact": true
+    },
+    {
+      "id": "3hop1__354480_834494_33939",
+      "hop_count": 3,
+      "arm": "target_native_no_context",
+      "parse_ok": true,
+      "final_text": "The population of Victoria, Texas, which is in the same county as Eric Marcus Municipal Airport, was **5,000** in 1900 according to the 1900 U.S. Census.",
+      "references": [
+        "7,531"
+      ],
+      "normalized_final_tokens": 23,
+      "f1": 0.0,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "3hop1__222380_443779_52195",
+      "hop_count": 3,
+      "arm": "target_native_no_context",
+      "parse_ok": true,
+      "final_text": "José Ramos-Horta",
+      "references": [
+        "Francisco Guterres"
+      ],
+      "normalized_final_tokens": 2,
+      "f1": 0.0,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "4hop1__836115_49925_13759_736921",
+      "hop_count": 4,
+      "arm": "target_native_no_context",
+      "parse_ok": true,
+      "final_text": "The district is located in Vilnius, Lithuania.",
+      "references": [
+        "Saxony-Anhalt"
+      ],
+      "normalized_final_tokens": 6,
+      "f1": 0.0,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "4hop2__161602_474028_88460_18966",
+      "hop_count": 4,
+      "arm": "target_native_no_context",
+      "parse_ok": true,
+      "final_text": "The Chinese (Fujianese) immigrants brought Hokkien to the country on the natural boundary between the host nation and the origin of \"A Don.\"",
+      "references": [
+        "Han Chinese emigrants",
+        "Han",
+        "Han Chinese"
+      ],
+      "normalized_final_tokens": 17,
+      "f1": 0.10526315789473684,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "4hop2__9988_685934_70784_61381",
+      "hop_count": 4,
+      "arm": "target_native_no_context",
+      "parse_ok": true,
+      "final_text": "The country is Iran, established in 1935 (as the modern state of Iran, previously known as Persia).",
+      "references": [
+        "1932"
+      ],
+      "normalized_final_tokens": 15,
+      "f1": 0.0,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "4hop1__58323_375563_161848_28750",
+      "hop_count": 4,
+      "arm": "target_native_no_context",
+      "parse_ok": true,
+      "final_text": "University of New Zealand",
+      "references": [
+        "Canterbury University College of the University of New Zealand"
+      ],
+      "normalized_final_tokens": 4,
+      "f1": 0.6666666666666666,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "4hop3__710473_354093_254885_76356",
+      "hop_count": 4,
+      "arm": "target_native_no_context",
+      "parse_ok": true,
+      "final_text": "The United States, particularly under President Theodore Roosevelt, pushed for the construction of the Panama Canal, which connects the Pacific Ocean to the Atlantic Ocean (via the Caribbean Sea). The reference to the \"Sampit River\" appears to be a misdirection or error, as the canal's connection aligns with the Atlantic side. \n\n**Answer:** The United States (or Theodore Roosevelt).",
+      "references": [
+        "Ferdinand de Lesseps"
+      ],
+      "normalized_final_tokens": 46,
+      "f1": 0.0,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "4hop1__443274_17130_70784_61381",
+      "hop_count": 4,
+      "arm": "target_native_no_context",
+      "parse_ok": true,
+      "final_text": "The region in question is the Caspian Sea area, which became part of the Soviet Union in 1922. \n\n**Answer:** 1922.",
+      "references": [
+        "1932"
+      ],
+      "normalized_final_tokens": 17,
+      "f1": 0.0,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "4hop3__312119_132409_146285_35031",
+      "hop_count": 4,
+      "arm": "target_native_no_context",
+      "parse_ok": true,
+      "final_text": "The performer of \"Getting Away with Murder\" (Shakin' Stevens) was formed in Wales. Alexander Golitzen died in Los Angeles, California, which is not in Wales. The city where he died does not rank among the top five largest urban areas in Wales. \n\n**Final Answer:** The city is not ranked among the top five.",
+      "references": [
+        "third-largest"
+      ],
+      "normalized_final_tokens": 48,
+      "f1": 0.0,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "4hop3__507819_88460_30152_20999",
+      "hop_count": 4,
+      "arm": "target_native_no_context",
+      "parse_ok": true,
+      "final_text": "The Somali Muslim Ajuran Empire declared independence from the Abyssinian (Ethiopian) forces. These same Abyssinian forces were later expelled from the natural boundary between Thailand and Cambodia (the Mekong River/Dangrek Mountains region) during the 14th-century conflicts between the Ayutthaya Kingdom (Thailand) and the Khmer Empire (Cambodia), where Route 3 is located.",
+      "references": [
+        "The dynasty regrouped and defeated the Portuguese"
+      ],
+      "normalized_final_tokens": 44,
+      "f1": 0.04081632653061225,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "4hop1__151650_5274_458768_33633",
+      "hop_count": 4,
+      "arm": "target_native_no_context",
+      "parse_ok": true,
+      "final_text": "1769",
+      "references": [
+        "August 3, 1769"
+      ],
+      "normalized_final_tokens": 1,
+      "f1": 0.5,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "4hop1__145087_32392_823060_610794",
+      "hop_count": 4,
+      "arm": "target_native_no_context",
+      "parse_ok": true,
+      "final_text": "Durham County",
+      "references": [
+        "Richland County",
+        "Richland County, South Carolina"
+      ],
+      "normalized_final_tokens": 2,
+      "f1": 0.5,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "4hop1__130508_32392_823060_610794",
+      "hop_count": 4,
+      "arm": "target_native_no_context",
+      "parse_ok": true,
+      "final_text": "St. Mary's County",
+      "references": [
+        "Richland County",
+        "Richland County, South Carolina"
+      ],
+      "normalized_final_tokens": 3,
+      "f1": 0.4,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "4hop3__638064_88460_30152_20999",
+      "hop_count": 4,
+      "arm": "target_native_no_context",
+      "parse_ok": true,
+      "final_text": "The question conflates geographically and historically unrelated entities. The Somali Muslim Ajuran Empire (in the Horn of Africa) had no connection to Thailand, Hainan, or their boundaries. The expulsion scenario described does not align with known historical events.",
+      "references": [
+        "The dynasty regrouped and defeated the Portuguese"
+      ],
+      "normalized_final_tokens": 34,
+      "f1": 0.05128205128205128,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "4hop1__161605_32392_823060_610794",
+      "hop_count": 4,
+      "arm": "target_native_no_context",
+      "parse_ok": true,
+      "final_text": "Richland County",
+      "references": [
+        "Richland County",
+        "Richland County, South Carolina"
+      ],
+      "normalized_final_tokens": 2,
+      "f1": 1.0,
+      "em": 1.0,
+      "reference_span_present": true,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "4hop1__152146_5274_458768_33637",
+      "hop_count": 4,
+      "arm": "target_native_no_context",
+      "parse_ok": true,
+      "final_text": "2",
+      "references": [
+        "two"
+      ],
+      "normalized_final_tokens": 1,
+      "f1": 0.0,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "4hop1__161810_583746_457883_650651",
+      "hop_count": 4,
+      "arm": "target_native_no_context",
+      "parse_ok": true,
+      "final_text": "GMA Network",
+      "references": [
+        "NBC"
+      ],
+      "normalized_final_tokens": 2,
+      "f1": 0.0,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "4hop1__105773_457883_650651_7262",
+      "hop_count": 4,
+      "arm": "target_native_no_context",
+      "parse_ok": true,
+      "final_text": "Anthony Anderson",
+      "references": [
+        "Walter Sabo"
+      ],
+      "normalized_final_tokens": 2,
+      "f1": 0.0,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "4hop1__512794_508773_85832_745702",
+      "hop_count": 4,
+      "arm": "target_native_no_context",
+      "parse_ok": true,
+      "final_text": "Sebastian Cabot",
+      "references": [
+        "Sebastian Cabot"
+      ],
+      "normalized_final_tokens": 2,
+      "f1": 1.0,
+      "em": 1.0,
+      "reference_span_present": true,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "4hop1__105002_17130_70784_61381",
+      "hop_count": 4,
+      "arm": "target_native_no_context",
+      "parse_ok": true,
+      "final_text": "The region immediately north of Iran (the country associated with \"Atalia\") and the Persian Gulf refers to the Caspian region. The modern Republic of Azerbaijan, a key state in this area, was established in 1918.",
+      "references": [
+        "1932"
+      ],
+      "normalized_final_tokens": 29,
+      "f1": 0.0,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "4hop1__364476_439408_131976_90181",
+      "hop_count": 4,
+      "arm": "target_native_no_context",
+      "parse_ok": true,
+      "final_text": "The deepest part of the ocean near Virginia, where Frederick County (home to Winchester) is located, is the **Puerto Rico Trench**, with its deepest point known as the Lopez de Bertodano Deep.",
+      "references": [
+        "Milwaukee Deep"
+      ],
+      "normalized_final_tokens": 28,
+      "f1": 0.06666666666666667,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "4hop1__819901_32392_823060_610794",
+      "hop_count": 4,
+      "arm": "target_native_no_context",
+      "parse_ok": true,
+      "final_text": "Lexington County",
+      "references": [
+        "Richland County",
+        "Richland County, South Carolina"
+      ],
+      "normalized_final_tokens": 2,
+      "f1": 0.5,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    },
+    {
+      "id": "4hop2__71753_648517_70784_61381",
+      "hop_count": 4,
+      "arm": "target_native_no_context",
+      "parse_ok": true,
+      "final_text": "The region north of Israel where the Battle of Qurah and Umm al Maradim took place is modern-day Syria. The establishment of the Umayyad Caliphate in this region, following the Muslim conquest of Syria in the 7th century, occurred in 661 CE when Damascus became the capital.",
+      "references": [
+        "1932"
+      ],
+      "normalized_final_tokens": 40,
+      "f1": 0.0,
+      "em": 0.0,
+      "reference_span_present": false,
+      "present_but_not_exact": false
+    }
+  ]
+}

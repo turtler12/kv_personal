@@ -1,0 +1,26 @@
+{
+  "free_disk_bytes": 2662656663552,
+  "gpu": {
+    "free_bytes": 65639809024,
+    "total_bytes": 85520809984,
+    "uuid": "GPU-884d201e-f9b6-7c1f-7dce-0fed92e25b2e"
+  },
+  "host_memory": {
+    "available_bytes": 463867379712,
+    "process_rss_bytes": 508907520
+  },
+  "own_bytes": 0,
+  "processes": [
+    {
+      "pid": 68068,
+      "used_bytes": 19369295872
+    }
+  ],
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "olmo-granite-selected-layer-initialization-admission/v1",
+  "unix": 1791023376.7469435,
+  "winner_selected": false
+}

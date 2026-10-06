@@ -1,0 +1,7 @@
+{
+  "sha256": "10ee50a28f509c520c49b9a4a40b1b0744a57ca5ac9f844ee075aa9c2f9f53c1",
+  "bytes": 2251823331,
+  "selected_step": 320,
+  "selection": "dev accuracy + EOS then NLL",
+  "test_used": false
+}

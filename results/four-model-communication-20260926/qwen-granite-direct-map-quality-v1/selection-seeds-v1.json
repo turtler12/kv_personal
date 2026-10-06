@@ -1,0 +1,27 @@
+{
+  "schema": "qwen-granite-direct-map-prospective-selection-seeds/v1",
+  "utc": "2026-10-06T00:58:18.526430+00:00",
+  "proposal": {
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/PROPOSAL.md",
+    "bytes": 15355,
+    "sha256": "4da9de447b331cc6326f4a5bc9d9ae9434b41fdc735f781ba018f7f4776b4797"
+  },
+  "accepted_seed_policy": {
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/prospective-selection-contract-v1.json",
+    "bytes": 5144,
+    "sha256": "45af0e5e8ce7d22a313d65dcffa0bb07a3b170aa69afee3c13a21f845c6e2b99"
+  },
+  "selection_seed": 2026100308,
+  "runtime_seed": 2026100222,
+  "decision": "Reuse accepted deterministic DEV64 selector unchanged on the newly audited and article-disjoint eligibility pool. No alternate seed or fallback. Full cohort contract and code review required before selection.",
+  "availability_result_read": false,
+  "selection_performed": false,
+  "case_count": 64,
+  "per_bucket_count": 32,
+  "per_bucket_quartile_count": 8,
+  "quality_certified": false,
+  "qualification_allowed": false,
+  "route_qualified": false,
+  "promotion_allowed": false,
+  "winner_selected": false
+}

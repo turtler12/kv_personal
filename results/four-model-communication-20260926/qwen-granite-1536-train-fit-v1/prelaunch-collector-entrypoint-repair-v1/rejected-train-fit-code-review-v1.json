@@ -1,0 +1,55 @@
+{
+  "approved": true,
+  "base_config": {
+    "bytes": 13972,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-960-v1/evaluation-v1/protocol-gh200-v1.json",
+    "sha256": "b57941c96eb71185cb12e1285b6154045de695f693c120e3f4573637ab6308b2"
+  },
+  "base_driver": {
+    "bytes": 57169,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-coverage-960-v1/evaluation-v1/eval_phase.py",
+    "sha256": "6b9069aa1f1b50adc7e6b5c3835f73c468bdd0223fefe5d14c9726a4a5b15618"
+  },
+  "collector": {
+    "bytes": 60167,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-1536-train-fit-v1/collect_train_fit.py",
+    "sha256": "8159ff10cb17438b4873f03325d16412eb3614f6c42742a792664d247ad58cfd"
+  },
+  "comparator": {
+    "bytes": 11204,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-1536-train-fit-v1/compare_train_fit.py",
+    "sha256": "58cb3bea92a2da672457a6a16a766c954b5ee43debb83c92fa7c9bc444209fa0"
+  },
+  "data_acceptance": {
+    "bytes": 1191,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-1536-train-fit-v1/data-v1/data-independent-acceptance-v1.json",
+    "sha256": "d49be7a047be23e1c85b22e65f1159de4469f061d4547d3f6386d2465e333f87"
+  },
+  "driver": {
+    "bytes": 36167,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-1536-train-fit-v1/train_fit_phase.py",
+    "sha256": "697d2071e9cc79ca44632197951e65b8275d0a1ca31d82e2900dcc47e24d1d9c"
+  },
+  "launcher": {
+    "bytes": 12809,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-1536-train-fit-v1/launch_evaluation.py",
+    "sha256": "5d4e609058ea16aae4dbc93e232eb77c110466c0e7d14b2eee0692b0df466fdb"
+  },
+  "plan": {
+    "bytes": 8023,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-1536-train-fit-v1/PLAN.md",
+    "sha256": "44696433ab13294836812f6b3f85e3f3b989270b0c6af848c73d1f322735f2bf"
+  },
+  "promotion_allowed": false,
+  "prospective_inputs": {
+    "bytes": 6288,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-1536-train-fit-v1/prospective-inputs-v1.json",
+    "sha256": "e7cb45cea8552c09c6d65baffafa3c93240236fa27f4ee8eebdc19c2df9bc29b"
+  },
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-1536-train-fit-code-review/v1",
+  "verdict": "APPROVE_FIXED_TRAIN_FIT_RUNTIME",
+  "winner_selected": false
+}

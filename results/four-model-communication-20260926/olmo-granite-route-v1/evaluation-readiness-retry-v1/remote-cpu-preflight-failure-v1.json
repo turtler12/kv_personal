@@ -1,0 +1,5 @@
+{
+  "error": "Traceback (most recent call last):\n  File \"/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/evaluation-readiness-retry-v1/code-v1/eval_phase.py\", line 1345, in <module>\n    main()\n  File \"/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/evaluation-readiness-retry-v1/code-v1/eval_phase.py\", line 1317, in main\n    print(json.dumps(validate_only(a.config, a.config_sha256), sort_keys=True))\n  File \"/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/evaluation-readiness-retry-v1/code-v1/eval_phase.py\", line 1274, in validate_only\n    validate_config(config, config_path, claimed)\n  File \"/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/evaluation-readiness-retry-v1/code-v1/eval_phase.py\", line 452, in validate_config\n    raise EvaluationPhaseError(\"wrong-source donor changed\")\n__main__.EvaluationPhaseError: wrong-source donor changed\n",
+  "exit_code": 1,
+  "unix": 1790998830.524719
+}

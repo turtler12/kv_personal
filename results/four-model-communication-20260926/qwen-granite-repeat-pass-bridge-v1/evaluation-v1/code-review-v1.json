@@ -1,0 +1,68 @@
+{
+  "approved": true,
+  "files": {
+    "build_bundle.py": {
+      "bytes": 9908,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-repeat-pass-bridge-v1/evaluation-v1/build_bundle.py",
+      "sha256": "bdd3b22fb320227da6bcbf86065f9449e2fb9f6c6bee9c8d6e8e18ce915853aa"
+    },
+    "collect_bridge.py": {
+      "bytes": 56583,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-repeat-pass-bridge-v1/evaluation-v1/collect_bridge.py",
+      "sha256": "144aac742e400ef143dac71d708c4b5f9505676e2866b273e3d8278a0c0d42cf"
+    },
+    "evaluate_bridge.py": {
+      "bytes": 68739,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-repeat-pass-bridge-v1/evaluation-v1/evaluate_bridge.py",
+      "sha256": "2cdbb89605af1ccf76228bce2d376913536a578807b1bfd16aa806e6339541d3"
+    },
+    "launch_evaluation.py": {
+      "bytes": 13959,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-repeat-pass-bridge-v1/evaluation-v1/launch_evaluation.py",
+      "sha256": "786632108a4daf7cc99171b37ce5b87990e926d77146e005144d85f91ec461dc"
+    },
+    "operate.py": {
+      "bytes": 8111,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-repeat-pass-bridge-v1/evaluation-v1/operate.py",
+      "sha256": "851ec2f3b396993c679ee8a4ab1d4468bc2d8908e6af34dd95d82616be7a1015"
+    },
+    "test_build_bundle.py": {
+      "bytes": 2233,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-repeat-pass-bridge-v1/evaluation-v1/test_build_bundle.py",
+      "sha256": "d380e4079e8ff0f10360069281d3017b7be23c04938c670f9ef976631d5b772f"
+    },
+    "test_collect_bridge.py": {
+      "bytes": 13336,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-repeat-pass-bridge-v1/evaluation-v1/test_collect_bridge.py",
+      "sha256": "c969e871267133083a3d171367bb3d2e046f7761b05f1725017a597e77fa682d"
+    },
+    "test_evaluate_bridge.py": {
+      "bytes": 24306,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-repeat-pass-bridge-v1/evaluation-v1/test_evaluate_bridge.py",
+      "sha256": "c276e25bf6ec6e9bbf9a9db317587bb167cb82717daca6ae9b60f5e9b563e1c4"
+    },
+    "test_launch_evaluation.py": {
+      "bytes": 504,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-repeat-pass-bridge-v1/evaluation-v1/test_launch_evaluation.py",
+      "sha256": "d961b7babe3a6a2ecfbcfd04d4dcc310a93516e565f7a29a0afc72420fb23d1e"
+    },
+    "test_operate.py": {
+      "bytes": 2376,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-repeat-pass-bridge-v1/evaluation-v1/test_operate.py",
+      "sha256": "58a2ecdd2d4de02f6e59f6c1302e149c98b9b2e86e864a7399a6648d4bd25454"
+    },
+    "test_remote_collector_execution.py": {
+      "bytes": 18594,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-repeat-pass-bridge-v1/evaluation-v1/test_remote_collector_execution.py",
+      "sha256": "ef710a07930837043890f42f64231687448611ae99bdc95cc1c45fa48cacd448"
+    }
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reviewer": "local_probe_review",
+  "route_qualified": false,
+  "schema": "qwen-granite-repeat-pass-bridge-code-review/v1",
+  "verdict": "APPROVE_FIXED_REPEAT_PASS_BRIDGE_CODE",
+  "winner_selected": false
+}
