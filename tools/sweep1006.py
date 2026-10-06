@@ -202,15 +202,19 @@ def _cluster(eid: str) -> str:
     return f"v{m.group(1)}" if m else str(eid)
 
 
-def paired_delta(xa: dict, xb: dict, idx: int, n_boot: int = 4000) -> tuple[float, float, float, int]:
+def paired_delta(xa: dict, xb: dict, idx: int, n_boot: int = 4000, cluster_of: dict | None = None
+                 ) -> tuple[float, float, float, int]:
     """Mean(xa - xb) over common rows (idx 0 = accuracy, 1 = log p) with a 95% bootstrap CI that
-    resamples whole clusters (needle: variations, i.e. haystacks shared across lengths)."""
+    resamples whole clusters (needle: variations, i.e. haystacks shared across lengths; long QA:
+    documents via `cluster_of`, exact_id -> document hash)."""
     common = [k for k in xa if k in xb and xa[k][idx] == xa[k][idx] and xb[k][idx] == xb[k][idx]]
     if not common:
         return float("nan"), float("nan"), float("nan"), 0
     groups: dict[str, list[float]] = {}
     for k in common:
-        groups.setdefault(_cluster(k), []).append(xa[k][idx] - xb[k][idx])
+        eid = k[1] if isinstance(k, tuple) else k
+        key = cluster_of.get(eid, _cluster(eid)) if cluster_of else _cluster(eid)
+        groups.setdefault(key, []).append(xa[k][idx] - xb[k][idx])
     keys = list(groups)
     sums = np.array([sum(groups[g]) for g in keys]); cnts = np.array([len(groups[g]) for g in keys])
     rng = np.random.default_rng(0)
@@ -284,9 +288,31 @@ def qa_rows(who: str, a: str, b: str, bench: str, split: bool) -> dict:
                     _want(key, split, arm=arm_label("A->B(ctx)" if split else "A->B", c["calib"]), mapper_digest=digest))
 
 
+_DOC_CLUSTERS: dict = {}
+
+
+def doc_clusters(benches: list[str]) -> dict:
+    """exact_id -> hash of the row's context (its document), for the long-context benchmarks
+    (letters format, 500 examples, exactly as evaluated)."""
+    import hashlib
+
+    from kvt.benchmarks import get_specs, load_benchmark_rows
+    from kvt.benchmarks.spec import with_letter_options
+
+    out = {}
+    for name in benches:
+        if name not in _DOC_CLUSTERS:
+            spec = with_letter_options(get_specs([name])[0])
+            _DOC_CLUSTERS[name] = {r.exact_id: hashlib.sha1((r.context or r.prompt).encode()).hexdigest()[:12]
+                                   for r in load_benchmark_rows(spec, examples=500)}
+        out.update(_DOC_CLUSTERS[name])
+    return out
+
+
 def qadelta_cmd(cfgs: list[str], a: str, b: str, ref: str = "A") -> None:
-    """Paired QA Δacc of each cfg vs `ref` (default: native A->A) with a 95% bootstrap CI over
-    questions (long-context questions sharing a document are NOT clustered here -> CIs optimistic)."""
+    """Paired QA Δacc of each cfg vs `ref` (default: native A->A), 95% bootstrap CI over questions
+    (short QA) / over whole DOCUMENTS (long-context QA: questions sharing an article/contract/paper)."""
+    clusters = doc_clusters(LONG)
     for cfg in cfgs:
         line = [f"{cfg:24s}"]
         for group, benches, split in (("short", SHORT, False), ("long", LONG, True)):
@@ -295,11 +321,11 @@ def qadelta_cmd(cfgs: list[str], a: str, b: str, ref: str = "A") -> None:
                 rc, rr = qa_rows(cfg, a, b, x, split), qa_rows(ref, a, b, x, split)
                 if not rc:
                     continue
-                d = paired_delta(rc, rr, 0)
+                d = paired_delta(rc, rr, 0, cluster_of=clusters if split else None)
                 line.append(f"{x[:9]} {d[0]:+.3f}[{d[1]:+.2f},{d[2]:+.2f}]")
                 pooled_c.update({(x, k): v for k, v in rc.items()}); pooled_r.update({(x, k): v for k, v in rr.items()})
             if pooled_c:
-                d = paired_delta(pooled_c, pooled_r, 0)
+                d = paired_delta(pooled_c, pooled_r, 0, cluster_of=clusters if split else None)
                 line.append(f"| {group.upper()} {d[0]:+.3f} [{d[1]:+.3f},{d[2]:+.3f}] n={d[3]} |")
         print("  ".join(line))
 
