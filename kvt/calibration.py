@@ -219,6 +219,8 @@ CALIBRATIONS: dict[str, CalibrationSpec] = {
     "fineweb-n100": CalibrationSpec(train_sequences=100, selection_prompts=25),
     "fineweb-n200": CalibrationSpec(train_sequences=200, selection_prompts=25),
     "fineweb-n400": CalibrationSpec(train_sequences=400, selection_prompts=25, scan_limit=20_000),
+    "fineweb-n500": CalibrationSpec(train_sequences=500, selection_prompts=25, scan_limit=20_000),
+    "fineweb-n1000": CalibrationSpec(train_sequences=1000, selection_prompts=25, scan_limit=40_000),
     "fineweb-4x": CalibrationSpec(train_sequences=200, selection_prompts=10),
     # 16x: only practical with the streamed fit (`kvt learn --stream`).
     "fineweb-16x": CalibrationSpec(train_sequences=800, selection_prompts=10),
