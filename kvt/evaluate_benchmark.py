@@ -53,7 +53,7 @@ def _encode(tokenizer: Any, text: str) -> list[int]:
 # with -- a single full-prompt pass, so these results get their own cache entries.
 _AMORTIZED = "amortized-ctx-v1"
 # Latency-cache tag: bump if what the inline timer covers changes.
-_LATENCY_VERSION = "ttft-inline-v2"  # v2: non-split A->B timed as A-prefill | map | B-decode
+_LATENCY_VERSION = "ttft-inline-v1"
 
 
 def _size(name: str) -> float:
@@ -341,7 +341,7 @@ def _transfer_split_result(
         cut = len(tail_ids) - 1 if cut is None else cut
         a_prefix = a_ctx if cut == 0 else _timed(
             clock, lat, "A-extend", lambda: _decode_tail(pmodel, tail_ids[:cut], a_ctx)[1])
-        bridged = _timed(clock, lat, "map", lambda: _bridge(a_prefix))
+        bridged = _timed(clock, lat, "bridge", lambda: _bridge(a_prefix))
         logits, cache = _timed(clock, lat, "tail", lambda: _decode_tail(dmodel, tail_ids[cut:], bridged))
     return _score(dmodel, dtok, row, logits, cache)
 
@@ -579,19 +579,12 @@ def evaluate_benchmark(
                                 key_renorm=key_renorm, lat=lat,
                             )
                         else:
-                            # = arm_mod.run_bridged (same ops, same order), phase by phase so the
-                            # map is its own latency component: A prefill | map | B decode.
                             ids = _encode(dtok, row.prompt)
-                            cut = _user_turn_end(dtok, ids)
-                            cut = len(ids) - 1 if cut is None else cut
-                            if not 1 <= cut < len(ids):
-                                raise ValueError(f"{row.exact_id}: hand-off {cut} outside a {len(ids)}-token prompt")
-                            a_cache = _timed(clock, lat, "A-prefill", lambda: _prefill(pmodel, ids[:cut]))
-                            bridged = _timed(clock, lat, "map", lambda: arm_mod.bridge_cache(
-                                pmodel, dmodel, artifact, a_cache, bridge=bridge, source_rope=srope,
-                                target_rope=trope, key_renorm=key_renorm))
-                            logits, cache = _timed(clock, lat, "B-decode", lambda: _decode_tail(dmodel, ids[cut:], bridged))
-                            res = _score(dmodel, dtok, row, logits, cache)
+                            prompt = torch.tensor([ids], dtype=torch.long)
+                            out = _timed(clock, lat, "A-prefill+bridge+B", lambda: arm_mod.run_bridged(
+                                pmodel, dmodel, artifact, prompt, bridge=bridge, source_rope=srope,
+                                target_rope=trope, prefix_len=_user_turn_end(dtok, ids), key_renorm=key_renorm))
+                            res = _score(dmodel, dtok, row, out.logits, out.cache)
                         if val is None:
                             val = res
                             ab_store.put(key, comp, val)
