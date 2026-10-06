@@ -176,16 +176,17 @@ def shard_rows(rows: Sequence[BenchmarkRow], index: int, count: int) -> list[Ben
 
 
 def ensure_mappers(prefill_name: str, decode_names: Sequence[str], *, calibration: str = DEFAULT_CALIBRATION,
-                   k: int | None = None, device: str = "cuda:0", dtype: str = "bfloat16") -> None:
+                   k: int | None = None, device: str = "cuda:0", dtype: str = "bfloat16",
+                   map_method: str = "ridge") -> None:
     """Fit (canonical sweep + selection) any missing mapper up front, so parallel shard workers
     only ever read the mapper store and never race on `learn`."""
 
     calib = CALIBRATIONS[calibration]
     for decode_name in decode_names:
         if store.find(prefill_name, decode_name, lam=_LAMBDA, stride=calib.capture_stride,
-                      standardize=_STANDARDIZE, calib_key=calib.key(), k=k) is None:
+                      standardize=_STANDARDIZE, calib_key=calib.key(), method=map_method, k=k) is None:
             learn(prefill_name, decode_name, ridge_lambda=_LAMBDA, calibration=calib,
-                  device=device, dtype=dtype, k=k)
+                  device=device, dtype=dtype, k=k, map_method=map_method)
 
 
 def parse_choice(text: str, letters: str, options: Sequence[str] = (), *, final: bool = True) -> str | None:
@@ -364,6 +365,7 @@ def evaluate_benchmark(
     dtype: str = "bfloat16",
     shard: tuple[int, int] | None = None,
     latency: bool = False,
+    map_method: str = "ridge",
 ) -> dict[str, Any]:
     """`latency`: also time every scored prompt in the same pass (`_Clock`, time-to-first-token:
     everything up to the next-token logits, never the option scoring), per arm, cached per GPU
@@ -428,7 +430,7 @@ def evaluate_benchmark(
             print(f"[latency] skipped {prefill_name}->{decode_name}: {offloaded} CPU-offloaded")
         clock = _Clock(device) if gpu and not offloaded else None
         rec = store.find(prefill_name, decode_name, lam=_LAMBDA, stride=calib.capture_stride,
-                         standardize=_STANDARDIZE, calib_key=calib_key, k=k)
+                         standardize=_STANDARDIZE, calib_key=calib_key, method=map_method, k=k)
         _dst: dict[str, Any] = {"digest": rec.digest if rec else None}
 
         def get_decode() -> tuple[Any, Any, Any]:
@@ -448,7 +450,7 @@ def evaluate_benchmark(
                     _dst["digest"] = rec.digest
                 else:
                     lm = learn(prefill_name, decode_name, ridge_lambda=_LAMBDA, calibration=calib,
-                               device=device, dtype=dtype, k=k)
+                               device=device, dtype=dtype, k=k, map_method=map_method)
                     _dst["artifact"] = lm.artifact
                     _dst["digest"] = lm.artifact.digest()
             return _dst["artifact"]

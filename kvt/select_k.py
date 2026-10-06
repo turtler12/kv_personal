@@ -46,16 +46,23 @@ def select_k(
     calibration: Any = DEFAULT_CALIBRATION,
     device: str = "cuda:0",
     dtype: str = "bfloat16",
+    map_method: str = "ridge",
 ) -> dict[str, Any]:
+    if map_method != "ridge":
+        raise ValueError(
+            "select_k is the canonical k rule for the ridge map; heterofold uses the paper's fixed "
+            "3-layer neighborhood (no k sweep) and is fit end-to-end by kvt.learn"
+        )
     torch = _torch()
     spec = CALIBRATIONS[calibration] if isinstance(calibration, str) else calibration
     calibration = next((n for n, c in CALIBRATIONS.items() if c == spec), spec.key())
-    find_kw = dict(lam=_LAMBDA, stride=spec.capture_stride, standardize=_STANDARDIZE, calib_key=spec.key())
+    find_kw = dict(lam=_LAMBDA, stride=spec.capture_stride, standardize=_STANDARDIZE,
+                   calib_key=spec.key(), method=map_method)
     recs = {}
     for k in candidates:  # every candidate must be fitted (fit any that are missing)
         rec = store.find(prefill, decode, k=k, **find_kw)
         if rec is None:
-            learn(prefill, decode, k=k, calibration=spec, device=device, dtype=dtype)
+            learn(prefill, decode, k=k, calibration=spec, device=device, dtype=dtype, map_method=map_method)
             rec = store.find(prefill, decode, k=k, **find_kw)
         recs[k] = rec
 

@@ -9,8 +9,11 @@ recorded as a diagnostic -- it never selects k. Results are cached on disk.
 
 from __future__ import annotations
 
+import dataclasses
+import json
 from collections.abc import Sequence
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any
 
 from .artifacts import sha256_file
@@ -19,6 +22,7 @@ from .decode import _torch, empty_cuda
 from .layer_selection import score_source_target_layer_matrix
 from .mapper import (
     TransferMapArtifact,
+    fit_heterofold_map,
     fit_transfer_map,
     load_mapper_artifact,
     map_source_cache_to_target_cache,
@@ -82,21 +86,40 @@ def learn(
     dtype: str = "bfloat16",
     calibration: CalibrationSpec | None = None,
     fit_device: str | None = None,
+    map_method: str = "ridge",
+    calibrate: bool = True,
+    attn_calib_config: Any = None,
 ) -> LearnedMapper:
-    """Fit (or reuse) a ridge mapper for prefill(A)->decode(B), selecting k on held-out FineWeb.
+    """Fit (or reuse) a mapper for prefill(A)->decode(B), selecting k on held-out FineWeb.
+
+    ``map_method`` is ``"ridge"`` (centered ridge, reconstruction MSE) or ``"heterofold"``
+    (closed-form Recolor moment match + optional rank-16 attention-output calibration). k is
+    always chosen by the canonical rule on the base map; for heterofold the chosen k's map is
+    then calibrated (unless ``calibrate=False``) and re-recorded under the same selection.
 
     Pass ``k`` to force a fixed value (skips selection); otherwise every candidate in
-    ``k_candidates`` is fit and the best held-out reconstruction is kept.
+    ``k_candidates`` is fit and the canonical rule (kvt.select_k) picks k.
     """
 
     if prefill == decode:
         raise ValueError("learn() needs distinct prefill and decode models (A != B)")
+    if map_method not in {"ridge", "heterofold"}:
+        raise ValueError("map_method must be 'ridge' or 'heterofold'")
     spec = calibration or CalibrationSpec(capture_stride=capture_stride)
+    if map_method == "heterofold":
+        if k is not None:
+            raise ValueError("heterofold uses the paper's fixed 3-layer neighborhood; --k does not apply")
+        return _learn_heterofold(
+            prefill, decode, spec=spec, ridge_lambda=ridge_lambda, standardize=standardize,
+            reuse=reuse, device=device, dtype=dtype, calibrate=calibrate,
+            attn_calib_config=attn_calib_config,
+        )
     calib_key = spec.key()
     candidates = (k,) if k is not None else tuple(k_candidates)
     source_pin = resolve(prefill)
     target_pin = resolve(decode)
-    find_kw = dict(lam=ridge_lambda, stride=spec.capture_stride, standardize=standardize, calib_key=calib_key)
+    find_kw = dict(lam=ridge_lambda, stride=spec.capture_stride, standardize=standardize,
+                   calib_key=calib_key, method=map_method)
 
     def _select() -> LearnedMapper:
         # Pick the best among the requested candidates (or the specific k) from cache.
@@ -105,7 +128,8 @@ def learn(
         else:  # canonical selection: held-out boundary NLL (+ attention cosine), never reconstruction error
             from .select_k import select_k
 
-            chosen = select_k(prefill, decode, candidates=candidates, calibration=spec, device=device, dtype=dtype)
+            chosen = select_k(prefill, decode, candidates=candidates, calibration=spec,
+                              device=device, dtype=dtype, map_method=map_method)
             rec = store.find(prefill, decode, k=chosen["selected_k"], **find_kw)
         if rec is None:
             raise RuntimeError("mapper selection found no cached candidate")
@@ -171,13 +195,134 @@ def learn(
                     capture_stride=spec.capture_stride, standardize=standardize, calib_key=calib_key,
                     source_model_id=source_pin.model_id, source_revision=source_pin.revision,
                     target_model_id=target_pin.model_id, target_revision=target_pin.revision,
-                    path=str(path), sha256=sha256_file(path), digest=artifact.digest(),
+                    path=str(path), sha256=sha256_file(path), digest=artifact.digest(), method=map_method,
                 )
             )
             print(f"learn {prefill}->{decode}: fit k={candidate} held-out NRMSE={nrmse:.4f}")
     selected = _select()
     print(f"learn {prefill}->{decode}: SELECTED k={selected.selected_k}")
     return selected
+
+
+_HETEROFOLD_K = 0  # sentinel k for the single fixed-neighborhood heterofold map (no sweep)
+
+
+def _learn_heterofold(
+    prefill: str,
+    decode: str,
+    *,
+    spec: CalibrationSpec,
+    ridge_lambda: float,
+    standardize: bool,
+    reuse: bool,
+    device: str,
+    dtype: str,
+    calibrate: bool,
+    attn_calib_config: Any,
+) -> LearnedMapper:
+    """Fit the HeteroFold mapper: ONE fixed 3-layer-neighborhood Recolor base (no k sweep, no
+    canonical k selection), then the attention-output calibration. Writes a selection JSON (with
+    the sentinel k=0) so the store / needle plot resolve the mapper exactly like a ridge one."""
+
+    source_pin, target_pin = resolve(prefill), resolve(decode)
+    find_kw = dict(lam=ridge_lambda, stride=spec.capture_stride, standardize=standardize,
+                   calib_key=spec.key(), method="heterofold")
+    if reuse:
+        existing = store.find(prefill, decode, **find_kw)  # reads selection JSON -> k=0
+        sel_path = store.selection_path(prefill, decode, **find_kw)
+        done = existing is not None
+        if done and calibrate:  # don't reuse a base that was never calibrated (e.g. a crashed run)
+            try:
+                done = bool(json.loads(sel_path.read_text()).get("calibrated"))
+            except (json.JSONDecodeError, OSError):
+                done = False
+        if done:
+            art = load_mapper_artifact(existing.path, device=device)
+            return LearnedMapper(art, prefill, decode, existing.k, existing.path)
+
+    train_tokens, selection_tokens = select_calibration_tokens(spec, _tokenizer(prefill, device, dtype))
+    source = load_model(prefill, device=device, dtype=dtype)
+    src_train_k, src_train_v = capture_content_cache(source.model, train_tokens, stride=spec.capture_stride, dtype=dtype)
+    src_sel_k, src_sel_v = capture_content_cache(source.model, selection_tokens, stride=1, dtype=dtype)
+    del source
+    empty_cuda()
+    target = load_model(decode, device=device, dtype=dtype)
+    tgt_train_k, tgt_train_v = capture_content_cache(target.model, train_tokens, stride=spec.capture_stride, dtype=dtype)
+    tgt_sel_k, tgt_sel_v = capture_content_cache(target.model, selection_tokens, stride=1, dtype=dtype)
+    del target
+    empty_cuda()
+
+    artifact = fit_heterofold_map(
+        src_train_k, src_train_v, tgt_train_k, tgt_train_v, radius=4, solve_dtype="float32",
+        source_model_id=source_pin.model_id, source_revision=source_pin.revision,
+        target_model_id=target_pin.model_id, target_revision=target_pin.revision,
+    )
+    nrmse = _heldout_nrmse(artifact, src_sel_k, src_sel_v, tgt_sel_k, tgt_sel_v)
+    path = store.mapper_path(prefill, decode, k=_HETEROFOLD_K, **find_kw)
+    save_mapper_artifact(artifact, path)
+    store.record(store.MapperRecord(
+        prefill=prefill, decode=decode, k=_HETEROFOLD_K, nrmse=nrmse, ridge_lambda=ridge_lambda,
+        capture_stride=spec.capture_stride, standardize=standardize, calib_key=spec.key(),
+        source_model_id=source_pin.model_id, source_revision=source_pin.revision,
+        target_model_id=target_pin.model_id, target_revision=target_pin.revision,
+        path=str(path), sha256=sha256_file(path), digest=artifact.digest(), method="heterofold",
+    ))
+    sel_path = store.selection_path(prefill, decode, **find_kw)
+    sel_path.parent.mkdir(parents=True, exist_ok=True)
+    sel_path.write_text(json.dumps({
+        "selection_rule": "heterofold: fixed 3-layer alignment neighborhood {pi-4, pi, pi+4} (no k sweep)",
+        "calibration": spec.key(), "selected_k": _HETEROFOLD_K, "selected_path": str(path),
+        "selected_digest": artifact.digest(), "heldout_nrmse": nrmse, "calibrated": False,
+    }, indent=1))
+    print(f"learn {prefill}->{decode}: heterofold Recolor base fit (held-out NRMSE={nrmse:.4f})")
+    selected = LearnedMapper(artifact, prefill, decode, _HETEROFOLD_K, str(path))
+    if calibrate:
+        selected = _calibrate_selected(
+            prefill, decode, selected, spec=spec, find_kw=find_kw, source_pin=source_pin,
+            target_pin=target_pin, device=device, dtype=dtype, config=attn_calib_config,
+        )
+    return selected
+
+
+def _calibrate_selected(
+    prefill: str,
+    decode: str,
+    selected: LearnedMapper,
+    *,
+    spec: CalibrationSpec,
+    find_kw: dict,
+    source_pin: Any,
+    target_pin: Any,
+    device: str,
+    dtype: str,
+    config: Any,
+) -> LearnedMapper:
+    """Apply attention-output calibration to the selected k's Recolor base, overwrite its mapper
+    file, re-record it, and repoint the selection JSON at the calibrated digest."""
+
+    from .attn_calib import calibrate_artifact
+
+    calibrated = calibrate_artifact(
+        prefill, decode, selected.artifact, k=selected.selected_k,
+        calibration=spec, device=device, dtype=dtype, config=config,
+    )
+    path = Path(selected.path)  # overwrite the selected-k mapper in place
+    save_mapper_artifact(calibrated, path)
+    base_rec = store.find(prefill, decode, k=selected.selected_k, **find_kw)
+    if base_rec is None:  # pragma: no cover - the base was just fitted and recorded
+        raise RuntimeError("calibration lost the base mapper record")
+    store.record(dataclasses.replace(
+        base_rec, path=str(path), sha256=sha256_file(path), digest=calibrated.digest(),
+    ))
+    sel_path = store.selection_path(prefill, decode, **find_kw)
+    selection = json.loads(sel_path.read_text())
+    selection["selected_digest"] = calibrated.digest()
+    selection["selected_path"] = str(path)
+    selection["calibrated"] = True
+    sel_path.write_text(json.dumps(selection, indent=1))
+    print(f"learn {prefill}->{decode}: CALIBRATED selected k={selected.selected_k} "
+          f"-> digest {calibrated.digest()[:12]}", flush=True)
+    return LearnedMapper(calibrated, prefill, decode, selected.selected_k, str(path))
 
 
 def _tokenizer(name: str, device: str, dtype: str) -> Any:

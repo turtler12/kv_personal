@@ -608,6 +608,105 @@ def fit_transfer_map(
     )
 
 
+def layer_alignment_neighborhood(
+    target_layer: int, n_source: int, n_target: int, *, radius: int = 4
+) -> tuple[int, ...]:
+    """HeteroFold layer alignment (paper Eq. 1-2): source layers for a target layer.
+
+    1-indexed, ``pi(t) = 1 + round((t-1)(L_S-1)/(L_R-1))`` and the neighborhood is
+    ``clip_[1,L_S]{pi-radius, pi, pi+radius}``. Returned 0-indexed and de-duplicated (the clip
+    can collapse the set to fewer than three layers near the first/last layer).
+    """
+
+    if n_target <= 1:
+        center = 0
+    else:
+        center = round(target_layer * (n_source - 1) / (n_target - 1))
+    offsets = (-radius, 0, radius)
+    return tuple(sorted({min(max(center + off, 0), n_source - 1) for off in offsets}))
+
+
+def fit_heterofold_map(
+    source_keys: Any,
+    source_values: Any,
+    target_keys: Any,
+    target_values: Any,
+    *,
+    radius: int = 4,
+    jitter: float = 1e-6,
+    solve_dtype: str = "float32",
+    source_model_id: str,
+    source_revision: str,
+    target_model_id: str,
+    target_revision: str,
+) -> TransferMapArtifact:
+    """Fit the HeteroFold *Recolor* base map: per target layer+head, the closed-form
+    moment-matching affine (:func:`kvt.moment_match.fit_recolor_map`) in place of the ridge,
+    over the paper's fixed 3-layer alignment neighborhood (:func:`layer_alignment_neighborhood`).
+
+    There is no k sweep -- the source layers are the fixed ``{pi-radius, pi, pi+radius}`` set for
+    each target layer. The on-disk shape is identical to :func:`fit_transfer_map`; only the
+    source-layer rule and the per-layer solve differ. The rank-16 attention-output calibration is
+    applied afterwards (see :mod:`kvt.attn_calib`), folding into these same ``LinearHeadMap``
+    weights. The ``metadata["fit"]`` tag keeps the record from colliding with a ridge mapper.
+    """
+
+    for name, tensor in (
+        ("source_keys", source_keys),
+        ("source_values", source_values),
+        ("target_keys", target_keys),
+        ("target_values", target_values),
+    ):
+        if tensor.ndim != 5:
+            raise ValueError(f"{name} must be [layers, batch, heads, sequence, dim]")
+        if not _all_finite_chunked(tensor):
+            raise ValueError(f"{name} contains non-finite values")
+    if source_keys.shape[1:4] != target_keys.shape[1:4]:
+        raise ValueError("source and target batch, head, and token axes must match")
+
+    n_source = int(source_keys.shape[0])
+    n_target = int(target_keys.shape[0])
+    target_heads = int(target_keys.shape[2])
+    target_dim = int(target_keys.shape[4])
+    layer_maps: list[TargetLayerMap] = []
+    for target_layer in range(n_target):
+        selected = layer_alignment_neighborhood(target_layer, n_source, n_target, radius=radius)
+        key_maps = _fit_kind_recolor(
+            source_keys, target_keys[target_layer], selected,
+            target_layer=target_layer, kind="key", jitter=jitter, solve_dtype=solve_dtype,
+        )
+        value_maps = _fit_kind_recolor(
+            source_values, target_values[target_layer], selected,
+            target_layer=target_layer, kind="value", jitter=jitter, solve_dtype=solve_dtype,
+        )
+        if len(key_maps) != target_heads or key_maps[0].weights.shape[-1] != target_dim:
+            raise RuntimeError("fitted mapper geometry does not match target cache")
+        layer_maps.append(
+            TargetLayerMap(
+                target_layer=target_layer,
+                source_layers=selected,
+                key_maps=key_maps,
+                value_maps=value_maps,
+            )
+        )
+    return TransferMapArtifact(
+        source_model_id=source_model_id,
+        source_revision=source_revision,
+        target_model_id=target_model_id,
+        target_revision=target_revision,
+        layer_maps=tuple(layer_maps),
+        source_kv_heads=int(source_keys.shape[2]),
+        head_dim=int(source_keys.shape[4]),
+        metadata={
+            "fit": "heterofold",
+            "stage": "recolor",
+            "jitter": str(jitter),
+            "neighborhood_radius": str(radius),
+            "solve_dtype": solve_dtype,
+        },
+    )
+
+
 def load_mapper_artifact(
     path: str | Path, *, device: str = "cpu", dtype: Any | None = None
 ) -> TransferMapArtifact:
@@ -722,6 +821,57 @@ def _fit_kind(
                 target_head=head,
                 kind=kind,
                 ridge_lambda=ridge_lambda,
+            )
+        )
+    return tuple(result)
+
+
+def _fit_kind_recolor(
+    source: Any,
+    target_layer_cache: Any,
+    selected_layers: tuple[int, ...],
+    *,
+    target_layer: int,
+    kind: CacheKind,
+    jitter: float,
+    solve_dtype: str,
+) -> tuple[LinearHeadMap, ...]:
+    """Fit one target layer and K/V kind with a single shared Recolor (moment-match) solve.
+
+    Mirrors :func:`_fit_kind` exactly — same design, same per-head column slicing of the shared
+    solve — but matches the target layer's joint (all-head) mean+covariance instead of minimizing
+    reconstruction MSE.
+    """
+
+    import torch
+
+    from .moment_match import fit_recolor_map
+
+    design = _build_float32_design(source, selected_layers)
+    target_heads = int(target_layer_cache.shape[1])
+    target_dim = int(target_layer_cache.shape[3])
+    response = target_layer_cache.permute(0, 2, 1, 3).reshape(
+        design.shape[0], target_heads * target_dim
+    )
+    fitted = fit_recolor_map(
+        design,
+        response.to(dtype=torch.float32),
+        solve_dtype=solve_dtype,
+        jitter=jitter,
+    )
+    result: list[LinearHeadMap] = []
+    for head in range(target_heads):
+        output_slice = slice(head * target_dim, (head + 1) * target_dim)
+        result.append(
+            LinearHeadMap(
+                weights=fitted.coef[:, output_slice].detach().cpu().contiguous(),
+                x_mean=fitted.x_mean.detach().cpu().contiguous(),
+                y_mean=fitted.y_mean[output_slice].detach().cpu().contiguous(),
+                source_layers=selected_layers,
+                target_layer=target_layer,
+                target_head=head,
+                kind=kind,
+                ridge_lambda=jitter,
             )
         )
     return tuple(result)

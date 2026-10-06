@@ -28,9 +28,13 @@ B, RNG = 5000, np.random.default_rng(0)
 # fixed entity colors (categorical slots 1-4); S->G full = slot 4 so earlier series keep their hue.
 # S->G (direct) = the no-ridge control: A's KV cache copied straight into B (nearest-depth layer
 # map, no learned ridge) — bridge="direct"/--include-direct, arm label "A->B(direct)" (full split).
-ARMS = (("S→S", "#2a78d6", "o"), ("S→G (ctx)", "#eb6834", "s"), ("S→G (full)", "#eda100", "D"),
-        ("S→G (direct)", "#8e63c9", "v"), ("G→G", "#1baf7a", "^"))
-TRANSFER = {"S→G (ctx)": "A->B(ctx)", "S→G (full)": "A->B", "S→G (direct)": "A->B(direct)"}
+ARMS = (("S→S", "#2a78d6", "o"), ("S→G (ctx)", "#eb6834", "s"), ("S→G (ctx, hetero)", "#b5179e", "P"),
+        ("S→G (full)", "#eda100", "D"), ("S→G (direct)", "#8e63c9", "v"), ("G→G", "#1baf7a", "^"))
+# name -> (cache arm label, mapper method). The arm label encodes the A->B hand-off (ctx/full/direct),
+# NOT the mapping method -- a heterofold ctx run writes "A->B(ctx)" rows under the heterofold mapper
+# digest, so the two ctx series are told apart by which method's canonical selection digest they read.
+TRANSFER = {"S→G (ctx)": ("A->B(ctx)", "ridge"), "S→G (ctx, hetero)": ("A->B(ctx)", "heterofold"),
+            "S→G (full)": ("A->B", "ridge"), "S→G (direct)": ("A->B(direct)", "ridge")}
 
 
 def correct(path: Path, want: dict) -> dict[str, float]:
@@ -51,12 +55,25 @@ def main() -> None:
     ap.add_argument("--out", default="needle.png")
     args = ap.parse_args()
     calib = CALIBRATIONS["fineweb-1k"]
-    sel = json.loads(store.selection_path(args.prefill, args.decode, lam=0.01, stride=calib.capture_stride,
-                                          standardize=False, calib_key=calib.key()).read_text())
+
+    def sel_digest(method: str) -> str | None:
+        """Canonical selected mapper digest for this method, or None if not yet selected."""
+        path = store.selection_path(args.prefill, args.decode, lam=0.01, stride=calib.capture_stride,
+                                    standardize=False, calib_key=calib.key(), method=method)
+        return json.loads(path.read_text())["selected_digest"] if path.exists() else None
+
+    digest = {name: sel_digest(method) for name, (_arm, method) in TRANSFER.items()}
+    # Drop transfer series whose mapper has not been selected yet (e.g. heterofold not run), so a
+    # missing method never empties the shared document intersection below.
+    transfer = {name: v for name, v in TRANSFER.items() if digest[name] is not None}
+    dropped = [name for name in TRANSFER if name not in transfer]
+    if dropped:
+        print(f"<!-- skipping (no selected mapper): {', '.join(dropped)} -->")
+    arms = tuple(a for a in ARMS if a[0] not in TRANSFER or a[0] in transfer)
     pa, pb = resolve(args.prefill), resolve(args.decode)
-    series = {name: [] for name, _, _ in ARMS}
-    diff_names = [f"{t} − {ref}" for t in TRANSFER for ref in ("S→S", "G→G")]
-    cols = ["context", "n", *(name for name, _, _ in ARMS), *diff_names]
+    series = {name: [] for name, _, _ in arms}
+    diff_names = [f"{t} − {ref}" for t in transfer for ref in ("S→S", "G→G")]
+    cols = ["context", "n", *(name for name, _, _ in arms), *diff_names]
     print("| " + " | ".join(cols) + " |\n|" + "|".join(["---"] * len(cols)) + "|")
     for length in LENGTHS:
         spec = get_specs([f"needle_{length // 1024}k"])[0]
@@ -65,18 +82,18 @@ def main() -> None:
         ss = correct(C.native_cache(args.prefill, spec.name).path, {**base, "arm": "native", "model_id": pa.model_id})
         gg = correct(C.native_cache(args.decode, spec.name).path, {**base, "arm": "native", "model_id": pb.model_id})
         sg = {name: correct(C.transfer_cache(args.prefill, args.decode, spec.name).path,
-                            {**base, "arm": arm, "mapper_digest": sel["selected_digest"]})
-              for name, arm in TRANSFER.items()}
+                            {**base, "arm": arm, "mapper_digest": digest[name]})
+              for name, (arm, _method) in transfer.items()}
         ids = [i for i in ids if i in ss and i in gg and all(i in d for d in sg.values())]
         arm_data = {"S→S": ss, **sg, "G→G": gg}
-        X = {name: np.array([arm_data[name][i] for i in ids]) for name, _, _ in ARMS}
+        X = {name: np.array([arm_data[name][i] for i in ids]) for name, _, _ in arms}
         cells = []
-        for name, _, _ in ARMS:
+        for name, _, _ in arms:
             lo, hi = ci(X[name])
             series[name].append((length, X[name].mean(), lo, hi))
             cells.append(f"{X[name].mean():.2f} [{lo:.2f}, {hi:.2f}]")
         diffs = []
-        for d in (X[t] - X[ref] for t in TRANSFER for ref in ("S→S", "G→G")):
+        for d in (X[t] - X[ref] for t in transfer for ref in ("S→S", "G→G")):
             lo, hi = ci(d)
             diffs.append(f"{d.mean():+.2f} [{lo:+.2f}, {hi:+.2f}]" + (" ✗" if hi < 0 else " ✓" if lo > 0 else ""))
         print(f"| {length // 1024}k | {len(ids)} | " + " | ".join(cells + diffs) + " |")
@@ -90,14 +107,14 @@ def main() -> None:
     fig, ax = plt.subplots(figsize=(7.2, 4.8), dpi=200, facecolor=surface)
     ax.set_facecolor(surface)
     # dodge in log2-x so CI bars don't overlap; spread evenly across however many arms there are
-    offsets = {name: (i - (len(ARMS) - 1) / 2) * 0.045 for i, (name, _, _) in enumerate(ARMS)}
+    offsets = {name: (i - (len(arms) - 1) / 2) * 0.045 for i, (name, _, _) in enumerate(arms)}
     # end labels: spread apart where lines end at (nearly) the same accuracy
-    ends = sorted(((series[n][-1][1], n) for n, _, _ in ARMS), reverse=True)
+    ends = sorted(((series[n][-1][1], n) for n, _, _ in arms), reverse=True)
     label_y, prev = {}, None
     for y, n in ends:
         y = y if prev is None else min(y, prev - 0.07)
         label_y[n], prev = y, y
-    for name, color, marker in ARMS:
+    for name, color, marker in arms:
         pts = series[name]
         xs = [np.log2(p[0]) + offsets[name] for p in pts]
         ys = [p[1] for p in pts]

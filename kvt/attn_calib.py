@@ -1,0 +1,463 @@
+"""HeteroFold attention-output calibration (same model family).
+
+On top of the closed-form Recolor base (:mod:`kvt.moment_match`), HeteroFold trains a rank-rho
+low-rank correction per target layer+role so that, at tail/question-span query positions, the
+*decode model's attention* over the mapped cache matches its native attention:
+
+    key role:   KL(P* || P_hat)  +  || (P_hat - P*) V* W_O^T ||^2 / d_model
+    value role: || O_hat - O* ||_F^2 / max(|| O* ||_F^2, eps)      (P_hat stop-grad)
+
+with native queries Q*, native weights P*, native values V*, native attention output O* all
+frozen (teacher), and only the correction's ``B, G`` trained. The correction is
+
+    y_hat = y0 + (y0 @ B) @ G                       (y0 = Recolor base output)
+
+which folds exactly into the base affine: ``coef <- coef @ (I + B@G)``, ``y_mean <- y_mean @
+(I + B@G)`` — a plain centered affine, so the calibrated map stays a drop-in ``LinearHeadMap``.
+
+The pure-tensor helpers (:func:`fold_low_rank`, :func:`attention_weights`,
+:func:`attention_output`, :func:`calibration_loss`) are unit-tested on synthetic tensors; the
+model-driven capture + per-layer training in :func:`calibrate_artifact` is exercised by the GPU
+smoke on the cluster.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, replace
+from typing import Any
+
+from .mapper import (
+    LinearHeadMap,
+    TargetLayerMap,
+    TransferMapArtifact,
+    map_source_cache_to_target_cache,
+)
+
+
+@dataclass(frozen=True, slots=True)
+class AttnCalibConfig:
+    """Hyperparameters for the attention-output calibration (paper App. B.2 defaults)."""
+
+    rank: int = 16
+    lr: float = 3e-4
+    weight_decay: float = 1e-4
+    epochs: int = 4
+    grad_clip: float = 1.0
+    tail_window: int = 64          # query positions per doc (same-family analog of "question span")
+    init_std: float = 0.02         # B ~ N(0, init_std^2); G initialised to zero
+    key_kl_weight: float = 1.0
+    key_out_weight: float = 1.0
+    value_eps: float = 1e-6
+    # Calibration documents are drawn from the SAME FineWeb stream as the mapper but from a DISJOINT
+    # block (the docs AFTER the mapper's train+selection set), so Recolor and calibration never share
+    # documents. cal_train docs train B,G; cal_heldout docs pick the best checkpoint.
+    cal_train: int = 50
+    cal_heldout: int = 25
+    max_train_docs: int | None = None  # cap cal_train docs (smoke); None = all
+    # FLAG (future): calibrating on longer contexts (e.g. a 4096-tok preset + larger tail_window)
+    # would better match long-haystack retrieval; kept at the paper-default 1024/tail-64 for now.
+
+    @staticmethod
+    def resolve(config: Any) -> "AttnCalibConfig":
+        if config is None:
+            return AttnCalibConfig()
+        if isinstance(config, AttnCalibConfig):
+            return config
+        if isinstance(config, dict):
+            return AttnCalibConfig(**config)
+        raise TypeError("attn_calib_config must be None, AttnCalibConfig, or dict")
+
+
+# --------------------------------------------------------------------------------------------
+# Pure tensor helpers (unit-tested on synthetic data; no model dependency).
+# --------------------------------------------------------------------------------------------
+
+def fold_low_rank(coef: Any, y_mean: Any, b: Any, g: Any) -> tuple[Any, Any]:
+    """Fold ``y0 + (y0 @ B) @ G`` into the base affine: return ``(coef @ (I+BG), y_mean @ (I+BG))``."""
+
+    import torch
+
+    d = coef.shape[-1]
+    eye = torch.eye(d, dtype=coef.dtype, device=coef.device)
+    m = eye + b @ g
+    return coef @ m, y_mean @ m
+
+
+def apply_correction(y0: Any, b: Any, g: Any) -> Any:
+    """Apply the low-rank correction to a base output ``y0`` (``[..., d]``)."""
+
+    return y0 + (y0 @ b) @ g
+
+
+def _repeat_kv(x: Any, repeat: int) -> Any:
+    """Expand ``[n_kv, S, d]`` to ``[n_kv*repeat, S, d]`` matching HF repeat_kv (contiguous)."""
+
+    return x.repeat_interleave(repeat, dim=0) if repeat > 1 else x
+
+
+def attention_weights(q: Any, k: Any, scaling: float, q_positions: Any) -> Any:
+    """Causal softmax attention weights.
+
+    ``q`` is ``[n_heads, T, d]`` (queries at ``q_positions``), ``k`` is ``[n_heads, S, d]``
+    (keys at absolute positions ``0..S-1``). Returns ``P`` shaped ``[n_heads, T, S]``.
+    """
+
+    import torch
+
+    scores = torch.einsum("htd,hsd->hts", q.float(), k.float()) * scaling
+    s = k.shape[1]
+    key_pos = torch.arange(s, device=q.device).view(1, 1, s)
+    allowed = key_pos <= q_positions.view(1, -1, 1)
+    scores = scores.masked_fill(~allowed, float("-inf"))
+    return torch.softmax(scores, dim=-1)
+
+
+def attention_output(p: Any, v: Any, w_o: Any) -> Any:
+    """Attention output after o_proj. ``p`` ``[n_heads, T, S]``, ``v`` ``[n_heads, S, d]``,
+    ``w_o`` ``[d_model, n_heads*d]``. Returns ``[T, d_model]``."""
+
+    import torch
+
+    context = torch.einsum("hts,hsd->thd", p, v.float())  # [T, n_heads, d]
+    flat = context.reshape(context.shape[0], -1)           # [T, n_heads*d]
+    return flat @ w_o.float().t()
+
+
+def per_head_output_error(delta_p: Any, v: Any, w_o: Any) -> Any:
+    """Mean per-head post-W_O output error ``E_{h,t}[ ||ΔO_h||^2 / d_model ]`` (paper App. B.2).
+
+    ``delta_p`` ``[n_heads, T, S]`` (P_hat - P*), ``v`` ``[n_heads, S, d]`` native values, ``w_o``
+    ``[d_model, n_heads*d]``. Each head's output error is normed SEPARATELY (no cross-head
+    interference, with the 1/n_heads average), unlike :func:`attention_output` which sums heads.
+    """
+
+    import torch
+
+    n_heads, _t, head_dim = v.shape[0], delta_p.shape[1], v.shape[2]
+    ctx = torch.einsum("hts,hsd->htd", delta_p, v.float())          # [n_heads, T, d]
+    wo = w_o.float().reshape(w_o.shape[0], n_heads, head_dim)        # [d_model, n_heads, d]
+    delta_o = torch.einsum("htd,mhd->htm", ctx, wo)                 # [n_heads, T, d_model]
+    return delta_o.pow(2).sum(-1).div(delta_o.shape[-1]).mean()     # mean over heads and tokens
+
+
+def calibration_loss(
+    *,
+    q: Any,
+    k_native: Any,
+    v_native: Any,
+    k_mapped: Any,
+    v_mapped: Any,
+    o_native: Any,
+    w_o: Any,
+    scaling: float,
+    q_positions: Any,
+    cfg: AttnCalibConfig,
+) -> Any:
+    """Combined key + value calibration loss at the tail query positions (one doc, one layer).
+
+    ``k_native/v_native`` are the decode model's native (teacher) per-head keys/values; ``k_mapped
+    /v_mapped`` are the mapped (student) keys/values carrying grad to ``B,G``. All keys/values are
+    GQA-expanded to ``n_heads``. ``o_native`` ``[T, d_model]`` is the native attention output.
+    """
+
+    import torch
+
+    p_native = attention_weights(q, k_native, scaling, q_positions).detach()
+    p_mapped = attention_weights(q, k_mapped, scaling, q_positions)
+
+    # Key role: KL(P* || P_hat) + key-induced output error, the latter normed PER HEAD then
+    # averaged over heads and tokens (paper App. B.2), with native values fixed.
+    eps = 1e-9
+    kl = (p_native * (torch.log(p_native + eps) - torch.log(p_mapped + eps))).sum(-1).mean()
+    key_out = per_head_output_error(p_mapped - p_native, v_native.detach(), w_o)
+
+    # Value role: normalized attention-output error with P_hat stop-grad (only values update).
+    o_hat = attention_output(p_mapped.detach(), v_mapped, w_o)
+    denom = o_native.float().pow(2).sum().clamp_min(cfg.value_eps)
+    value_loss = (o_hat - o_native.float()).pow(2).sum() / denom
+
+    return cfg.key_kl_weight * kl + cfg.key_out_weight * key_out + value_loss
+
+
+# --------------------------------------------------------------------------------------------
+# Model-driven capture + per-layer training.
+# --------------------------------------------------------------------------------------------
+
+def _reconstruct_layer_affine(head_maps: tuple[LinearHeadMap, ...]) -> tuple[Any, Any, Any]:
+    """Concatenate per-head (weights, y_mean) into the shared layer affine ``(x_mean, coef, y_mean)``."""
+
+    import torch
+
+    x_mean = head_maps[0].x_mean
+    coef = torch.cat([torch.as_tensor(hm.weights) for hm in head_maps], dim=1)  # [p, n_kv*d]
+    y_mean = torch.cat([torch.as_tensor(hm.y_mean) for hm in head_maps], dim=0)  # [n_kv*d]
+    return x_mean, coef, y_mean
+
+
+def _reslice_layer_affine(
+    head_maps: tuple[LinearHeadMap, ...], coef: Any, y_mean: Any, head_dim: int
+) -> tuple[LinearHeadMap, ...]:
+    """Inverse of :func:`_reconstruct_layer_affine`: write folded ``coef, y_mean`` back per head."""
+
+    out = []
+    for head, hm in enumerate(head_maps):
+        sl = slice(head * head_dim, (head + 1) * head_dim)
+        out.append(replace(
+            hm,
+            weights=coef[:, sl].detach().cpu().contiguous(),
+            y_mean=y_mean[sl].detach().cpu().contiguous(),
+        ))
+    return tuple(out)
+
+
+def _native_attention_capture(model: Any, tokens: Any, tail: int) -> tuple[list, list, list, list]:
+    """One native decode-model forward over ``tokens``; return per-layer tensors for the tail span.
+
+    Returns (q_tail, k_full, v_full, o_tail): native queries at the last ``tail`` positions
+    (post q_norm + RoPE), native cached keys/values over the full sequence (post k_norm + RoPE /
+    raw), and the native attention output (post o_proj) at the tail positions.
+    """
+
+    import torch
+
+    from .cache_adapter import to_legacy_cache
+    from .modeling import QwenRotaryAdapter
+
+    layers = model.model.layers
+    rope = QwenRotaryAdapter(model)
+    seq = tokens.shape[1]
+    tail_idx = torch.arange(seq - tail, seq, device=tokens.device)
+    attn_in: list[Any] = [None] * len(layers)
+    attn_out: list[Any] = [None] * len(layers)
+    handles = []
+    for i, layer in enumerate(layers):
+        def pre_hook(_m: Any, args: tuple, *, i: int = i) -> None:
+            attn_in[i] = args[0][:, -tail:, :].detach()  # post input_layernorm hidden states
+
+        def out_hook(_m: Any, _args: tuple, output: Any, *, i: int = i) -> None:
+            out = output[0] if isinstance(output, tuple) else output
+            attn_out[i] = out[:, -tail:, :].detach().float().cpu()
+
+        handles.append(layer.self_attn.register_forward_pre_hook(pre_hook))
+        handles.append(layer.self_attn.register_forward_hook(out_hook))
+    try:
+        with torch.inference_mode():
+            output = model(input_ids=tokens, use_cache=True)
+    finally:
+        for h in handles:
+            h.remove()
+    legacy = to_legacy_cache(output.past_key_values)
+
+    q_tail, k_full, v_full, o_tail = [], [], [], []
+    for i, layer in enumerate(layers):
+        attn = layer.self_attn
+        h = attn_in[i]  # [1, tail, hidden]
+        n_heads = attn.q_proj.weight.shape[0] // attn.head_dim
+        q = attn.q_proj(h).view(1, h.shape[1], n_heads, attn.head_dim)
+        q = attn.q_norm(q).transpose(1, 2)  # [1, n_heads, tail, d]
+        q = rope.apply_keys(q, tail_idx)[0]  # [n_heads, tail, d]
+        q_tail.append(q.detach().float().cpu())
+        key, value = legacy[i]
+        k_full.append(key[0].detach().float().cpu())      # [n_kv, seq, d]
+        v_full.append(value[0].detach().float().cpu())
+        o_tail.append(attn_out[i][0])                      # [tail, d_model]
+    return q_tail, k_full, v_full, o_tail
+
+
+def calibrate_artifact(
+    prefill: str,
+    decode: str,
+    base: TransferMapArtifact,
+    *,
+    k: int,
+    calibration: Any,
+    device: str = "cuda:0",
+    dtype: str = "bfloat16",
+    config: Any = None,
+) -> TransferMapArtifact:
+    """Calibrate the Recolor ``base`` map's attention output and return a folded, drop-in artifact.
+
+    Captures, per calibration document: the Recolor base's mapped (pre-RoPE) K/V content (student),
+    and the decode model's native queries/keys/values/attention-output at the tail window (teacher).
+    Then trains a rank-rho correction per target layer+role (AdamW, ``cfg.epochs`` epochs) and folds
+    it into the per-head affine maps. Both models are released before training.
+    """
+
+    import torch
+
+    from .calibration import CALIBRATIONS, select_calibration_tokens
+    from .decode import empty_cuda, model_device, runtime_dtype
+    from .modeling import QwenRotaryAdapter
+    from .registry import load_model
+
+    cfg = AttnCalibConfig.resolve(config)
+    spec = CALIBRATIONS[calibration] if isinstance(calibration, str) else calibration
+    rt_dtype = runtime_dtype(dtype)
+
+    # ---- capture ---------------------------------------------------------------------------
+    src = load_model(prefill, device=device, dtype=dtype)
+    # Disjoint docs: enlarge the request so the stream yields the mapper's docs PLUS a fresh block,
+    # then take only the block after the mapper's train+selection set (deterministic ordering).
+    mapper_total = spec.train_sequences + spec.selection_prompts
+    big = replace(spec, train_sequences=mapper_total + cfg.cal_train, selection_prompts=cfg.cal_heldout)
+    head_docs, heldout_docs = select_calibration_tokens(big, src.tokenizer)
+    train_docs = head_docs[mapper_total:]  # cal_train docs, disjoint from the mapper's documents
+    if cfg.max_train_docs is not None:
+        train_docs = train_docs[: cfg.max_train_docs]
+    n_train = len(train_docs)
+    all_docs = [*train_docs, *heldout_docs]  # held-out docs drive checkpoint selection (paper B.2)
+    seq = len(all_docs[0])
+    tail = min(cfg.tail_window, seq - 1)
+    src_dev = model_device(src.model)
+    src_rotary = QwenRotaryAdapter(src.model)
+
+    from .cache_adapter import to_legacy_cache
+
+    n_layers = len(base.layer_maps)
+    # Per-layer lists over docs of CPU tensors.
+    y0_key: list[list[Any]] = [[] for _ in range(n_layers)]
+    y0_val: list[list[Any]] = [[] for _ in range(n_layers)]
+    for doc in all_docs:
+        tokens = torch.tensor([doc], device=src_dev, dtype=torch.long)
+        with torch.inference_mode():
+            out = src.model(input_ids=tokens, use_cache=True)
+        legacy = to_legacy_cache(out.past_key_values)
+        positions = torch.arange(seq, device=src_dev)
+        source = tuple(
+            (src_rotary.strip_keys(key.float(), positions).to(rt_dtype), value.to(rt_dtype))
+            for key, value in legacy
+        )
+        # LinearHeadMap.apply moves its weights onto the source device, so the base map's own
+        # device is irrelevant here; target_rope=None keeps keys in content space (pre-RoPE).
+        mapped = map_source_cache_to_target_cache(
+            source, base, positions=positions, source_rope=None, target_rope=None
+        )
+        for li, layer in enumerate(mapped):
+            y0_key[li].append(layer.keys[0].permute(1, 0, 2).reshape(seq, -1).detach().float().cpu())
+            y0_val[li].append(layer.values[0].permute(1, 0, 2).reshape(seq, -1).detach().float().cpu())
+        del out, legacy, source, mapped
+    del src
+    empty_cuda()
+
+    tgt = load_model(decode, device=device, dtype=dtype)
+    tgt_dev = model_device(tgt.model)
+    n_heads = tgt.model.config.num_attention_heads
+    head_dim = base.head_dim
+    n_kv = base.source_kv_heads
+    repeat = n_heads // n_kv
+    scaling = head_dim ** -0.5
+    tail_idx = torch.arange(seq - tail, seq, device=tgt_dev)
+    w_o = [tgt.model.model.layers[i].self_attn.o_proj.weight.detach().float().cpu()
+           for i in range(n_layers)]
+
+    q_cap: list[list[Any]] = [[] for _ in range(n_layers)]
+    k_cap: list[list[Any]] = [[] for _ in range(n_layers)]
+    v_cap: list[list[Any]] = [[] for _ in range(n_layers)]
+    o_cap: list[list[Any]] = [[] for _ in range(n_layers)]
+    tgt_rotary = QwenRotaryAdapter(tgt.model)
+    for doc in all_docs:
+        tokens = torch.tensor([doc], device=tgt_dev, dtype=torch.long)
+        q_tail, k_full, v_full, o_tail = _native_attention_capture(tgt.model, tokens, tail)
+        for li in range(n_layers):
+            q_cap[li].append(q_tail[li])
+            k_cap[li].append(k_full[li])
+            v_cap[li].append(v_full[li])
+            o_cap[li].append(o_tail[li])
+    # Precompute target RoPE cos/sin for positions 0..seq-1 (shared across docs) via the adapter.
+    ref_key = torch.zeros(1, n_kv, seq, head_dim, device=tgt_dev)
+    cos, sin = tgt_rotary._cos_sin(ref_key, torch.arange(seq, device=tgt_dev))
+    cos, sin = cos[0].detach().cpu(), sin[0].detach().cpu()  # [seq, head_dim]
+    del tgt
+    empty_cuda()
+
+    from .rope import apply_rope
+
+    # ---- per-layer training ----------------------------------------------------------------
+    train_dev = torch.device(device if torch.cuda.is_available() else "cpu")
+    cos = cos.to(train_dev)
+    sin = sin.to(train_dev)
+    new_layer_maps: list[TargetLayerMap] = []
+    for li, layer_map in enumerate(base.layer_maps):
+        x_k, coef_k, ym_k = _reconstruct_layer_affine(layer_map.key_maps)
+        x_v, coef_v, ym_v = _reconstruct_layer_affine(layer_map.value_maps)
+        d = coef_k.shape[-1]
+        bk = torch.randn(d, cfg.rank, device=train_dev) * cfg.init_std
+        gk = torch.zeros(cfg.rank, d, device=train_dev)
+        bv = torch.randn(d, cfg.rank, device=train_dev) * cfg.init_std
+        gv = torch.zeros(cfg.rank, d, device=train_dev)
+        for p in (bk, gk, bv, gv):
+            p.requires_grad_(True)
+        opt = torch.optim.AdamW([bk, gk, bv, gv], lr=cfg.lr, weight_decay=cfg.weight_decay)
+        wo_l = w_o[li].to(train_dev)
+        q_pos = tail_idx.to(train_dev)
+
+        def doc_loss(di: int) -> Any:
+            y0k = y0_key[li][di].to(train_dev)   # [seq, d] pre-rope key content
+            y0v = y0_val[li][di].to(train_dev)
+            k_content = apply_correction(y0k, bk, gk).view(seq, n_kv, head_dim).permute(1, 0, 2)
+            k_mapped = apply_rope(k_content.unsqueeze(0), cos, sin)[0]  # [n_kv, seq, d]
+            v_mapped = apply_correction(y0v, bv, gv).view(seq, n_kv, head_dim).permute(1, 0, 2)
+            return calibration_loss(
+                q=q_cap[li][di].to(train_dev),
+                k_native=_repeat_kv(k_cap[li][di].to(train_dev), repeat),
+                v_native=_repeat_kv(v_cap[li][di].to(train_dev), repeat),
+                k_mapped=_repeat_kv(k_mapped, repeat),
+                v_mapped=_repeat_kv(v_mapped, repeat),
+                o_native=o_cap[li][di].to(train_dev),
+                w_o=wo_l, scaling=scaling, q_positions=q_pos, cfg=cfg,
+            )
+
+        def heldout_loss() -> float:
+            if n_train >= len(all_docs):  # no held-out split (e.g. tiny smoke) -> can't select
+                return float("nan")
+            with torch.no_grad():
+                vals = [float(doc_loss(di)) for di in range(n_train, len(all_docs))]
+            return sum(vals) / len(vals)
+
+        # Keep the checkpoint (B,G) with the lowest combined held-out loss across epochs (paper B.2).
+        best = {"loss": float("inf"), "state": None, "epoch": -1}
+
+        def _maybe_checkpoint(epoch: int) -> None:
+            hl = heldout_loss()
+            if hl == hl and hl < best["loss"]:  # hl==hl filters NaN (no held-out docs)
+                best.update(loss=hl, epoch=epoch,
+                            state=tuple(p.detach().clone() for p in (bk, gk, bv, gv)))
+
+        _maybe_checkpoint(-1)  # epoch -1 = the Recolor base (zero correction) is a valid candidate
+        for epoch in range(cfg.epochs):
+            for di in range(n_train):
+                loss = doc_loss(di)
+                opt.zero_grad()
+                loss.backward()
+                torch.nn.utils.clip_grad_norm_([bk, gk, bv, gv], cfg.grad_clip)
+                opt.step()
+            _maybe_checkpoint(epoch)
+
+        if best["state"] is not None:  # restore the best held-out checkpoint
+            bk, gk, bv, gv = best["state"]
+        with torch.no_grad():
+            folded_coef_k, folded_ym_k = fold_low_rank(coef_k.to(train_dev), ym_k.to(train_dev), bk, gk)
+            folded_coef_v, folded_ym_v = fold_low_rank(coef_v.to(train_dev), ym_v.to(train_dev), bv, gv)
+        new_layer_maps.append(TargetLayerMap(
+            target_layer=layer_map.target_layer,
+            source_layers=layer_map.source_layers,
+            key_maps=_reslice_layer_affine(layer_map.key_maps, folded_coef_k, folded_ym_k, head_dim),
+            value_maps=_reslice_layer_affine(layer_map.value_maps, folded_coef_v, folded_ym_v, head_dim),
+        ))
+        print(f"calibrate {prefill}->{decode}: layer {li+1}/{n_layers} "
+              f"best heldout loss={best['loss']:.4f} @ epoch {best['epoch']} "
+              f"(final train loss={float(loss):.4f})", flush=True)
+
+    meta = dict(base.metadata)
+    meta.update({"stage": "calibrated", "calib_rank": str(cfg.rank), "calib_epochs": str(cfg.epochs),
+                 "calib_tail": str(tail)})
+    return TransferMapArtifact(
+        source_model_id=base.source_model_id,
+        source_revision=base.source_revision,
+        target_model_id=base.target_model_id,
+        target_revision=base.target_revision,
+        layer_maps=tuple(new_layer_maps),
+        source_kv_heads=base.source_kv_heads,
+        head_dim=base.head_dim,
+        metadata=meta,
+    )

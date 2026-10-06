@@ -29,6 +29,7 @@ class MapperRecord:
     path: str
     sha256: str
     digest: str
+    method: str = "ridge"  # mapping method: "ridge" (default) or "heterofold"
 
 
 def _pair(prefill: str, decode: str) -> str:
@@ -40,19 +41,26 @@ def pair_dir(prefill: str, decode: str) -> Path:
     return MAPPER_ROOT / _pair(prefill, decode)
 
 
+def _method_suffix(method: str) -> str:
+    # "ridge" is the historical default; it keeps bare filenames so existing records resolve.
+    return "" if method == "ridge" else f"-{method}"
+
+
 def mapper_path(
-    prefill: str, decode: str, *, k: int, lam: float, stride: int, standardize: bool, calib_key: str
+    prefill: str, decode: str, *, k: int, lam: float, stride: int, standardize: bool, calib_key: str,
+    method: str = "ridge",
 ) -> Path:
     # Every fitted k is cached; the canonical selection (kvt.select_k) picks among them.
     std = "std1" if standardize else "std0"
-    name = f"mapper-k{k}-l{lam}-s{stride}-{std}-{calib_key}.safetensors"
+    name = f"mapper-k{k}-l{lam}-s{stride}-{std}-{calib_key}{_method_suffix(method)}.safetensors"
     return pair_dir(prefill, decode) / name
 
 
-def selection_path(prefill: str, decode: str, *, lam: float, stride: int, standardize: bool, calib_key: str) -> Path:
+def selection_path(prefill: str, decode: str, *, lam: float, stride: int, standardize: bool, calib_key: str,
+                   method: str = "ridge") -> Path:
     """Canonical k decision (kvt.select_k: lowest held-out boundary NLL, ...) for these settings."""
     std = "std1" if standardize else "std0"
-    return pair_dir(prefill, decode) / f"selection-l{lam}-s{stride}-{std}-{calib_key}.json"
+    return pair_dir(prefill, decode) / f"selection-l{lam}-s{stride}-{std}-{calib_key}{_method_suffix(method)}.json"
 
 
 def manifest_path(prefill: str, decode: str) -> Path:
@@ -73,12 +81,13 @@ def _row_to_record(row: dict) -> MapperRecord | None:
     path = Path(row["path"])
     if not path.exists() or sha256_file(path) != row.get("sha256"):
         return None
-    return MapperRecord(**{key: row[key] for key in MapperRecord.__dataclass_fields__})
+    # ``method`` was added later; rows written before it default to the dataclass's "ridge".
+    return MapperRecord(**{key: row[key] for key in MapperRecord.__dataclass_fields__ if key in row})
 
 
 def find(
     prefill: str, decode: str, *, lam: float, stride: int, standardize: bool, calib_key: str,
-    k: int | None = None,
+    method: str = "ridge", k: int | None = None,
 ) -> MapperRecord | None:
     """Return a cached mapper for this pair+settings.
 
@@ -88,7 +97,8 @@ def find(
     """
 
     if k is None:
-        sel = selection_path(prefill, decode, lam=lam, stride=stride, standardize=standardize, calib_key=calib_key)
+        sel = selection_path(prefill, decode, lam=lam, stride=stride, standardize=standardize,
+                             calib_key=calib_key, method=method)
         if sel.exists():
             try:
                 k = int(json.loads(sel.read_text())["selected_k"])
@@ -103,6 +113,7 @@ def find(
         and row.get("capture_stride") == stride
         and bool(row.get("standardize")) == standardize
         and row.get("calib_key") == calib_key
+        and row.get("method", "ridge") == method
     ]
     matches = [row for row in matches if row.get("k") == k]
     for row in matches:  # best-first; skip any whose file/sha is stale
@@ -112,13 +123,15 @@ def find(
     return None
 
 
-def cached_ks(prefill: str, decode: str, *, lam: float, stride: int, standardize: bool, calib_key: str) -> set[int]:
+def cached_ks(prefill: str, decode: str, *, lam: float, stride: int, standardize: bool, calib_key: str,
+              method: str = "ridge") -> set[int]:
     return {
         row["k"] for row in _load_manifest(prefill, decode)
         if float(row.get("ridge_lambda", -1)) == float(lam)
         and row.get("capture_stride") == stride
         and bool(row.get("standardize")) == standardize
         and row.get("calib_key") == calib_key
+        and row.get("method", "ridge") == method
         and _row_to_record(row) is not None
     }
 
