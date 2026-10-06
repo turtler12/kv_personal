@@ -84,7 +84,7 @@ def main() -> None:
     import matplotlib.pyplot as plt
 
     ink, muted, grid, surface = "#1f1f1e", "#6b6a64", "#e4e3dd", "#fcfcfb"
-    fig, ax = plt.subplots(figsize=(7.2, 4.4), dpi=200, facecolor=surface)
+    fig, ax = plt.subplots(figsize=(7.2, 4.8), dpi=200, facecolor=surface)
     ax.set_facecolor(surface)
     offsets = {"S→S": -0.09, "S→G (ctx)": -0.03, "S→G (full)": 0.03, "G→G": 0.09}  # dodge in log2-x so CI bars don't overlap
     # end labels: spread apart where lines end at (nearly) the same accuracy
@@ -100,18 +100,18 @@ def main() -> None:
         err = [[p[1] - p[2] for p in pts], [p[3] - p[1] for p in pts]]
         ax.errorbar(xs, ys, yerr=err, color=color, marker=marker, markersize=7, linewidth=2,
                     elinewidth=1.2, capsize=3, markeredgecolor=surface, markeredgewidth=1.5, label=name, zorder=3)
-        ax.annotate(name, (xs[-1] + 0.15, label_y[name]), va="center", fontsize=9, color=ink,
-                    annotation_clip=False)
+        ax.annotate(name, (np.log2(LENGTHS[-1]) + 0.25, label_y[name]), va="center", fontsize=9, color=ink,
+                    annotation_clip=False)  # one shared x, clear of the dodged markers
     ax.axhline(0.1, color=muted, linewidth=1, linestyle=(0, (4, 3)), zorder=1)
-    ax.annotate("chance (0.1)", (np.log2(32768) + 0.15, 0.1), va="bottom", fontsize=8, color=muted)
+    ax.annotate("chance (0.1)", (np.log2(32768) + 0.25, 0.1), va="bottom", fontsize=8, color=muted)
     ax.set_xticks([np.log2(x) for x in LENGTHS], [f"{x // 1024}k" for x in LENGTHS])
     ax.set_xlim(np.log2(1024) - 0.4, np.log2(32768) + 1.3)
     ax.set_ylim(0, 1.08)
     ax.set_xlabel("Context length (tokens)", color=ink)
     ax.set_ylabel("Needle retrieval accuracy", color=ink)
     ax.set_title(f"Needle retrieval vs context length — Qwen3 {args.prefill} (S) → {args.decode} (G)\n"
-                 f"10 needles per length · 95% bootstrap CI · S→G ctx: {args.prefill} prefills the document; "
-                 f"full: document + question", fontsize=9.5, color=ink, loc="left")
+                 f"10 needles per length · 95% bootstrap CI\n"
+                 f"S→G ctx: {args.prefill} prefills the document · S→G full: {args.prefill} prefills document + question", fontsize=9.5, color=ink, loc="left")
     ax.grid(axis="y", color=grid, linewidth=0.8)
     for side in ("top", "right"):
         ax.spines[side].set_visible(False)
