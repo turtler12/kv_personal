@@ -72,6 +72,9 @@ def build_parser() -> argparse.ArgumentParser:
                          help="'all' (default) or N: shard this eval's questions (whole documents) over the "
                               "first N visible GPUs, one worker each, then report from the merged cache. "
                               "1 = single-process on --device")
+    p_bench.add_argument("--no-latency", dest="latency", action="store_false",
+                         help="don't time the scored prompts (default: every scored prompt is also timed "
+                              "in the same pass -- TTFT per arm, cached per GPU model)")
     p_bench.add_argument("--shard", default=None, help=argparse.SUPPRESS)  # "i/n": internal worker mode
 
     p_time = sub.add_parser(
@@ -226,7 +229,7 @@ def main(argv: list[str] | None = None) -> int:
             transfer_splits=("ctx", "full") if args.transfer_split == "both" else (args.transfer_split,),
             option_format=args.option_format,
             native_sink=args.native_sink, native_window=args.native_window,
-            calibration=args.calibration, key_renorm=args.key_renorm, k=args.k,
+            calibration=args.calibration, key_renorm=args.key_renorm, k=args.k, latency=args.latency,
         )
         if args.shard:  # worker: compute + cache this shard's rows, report nothing
             index, count = (int(x) for x in args.shard.split("/"))
@@ -240,8 +243,10 @@ def main(argv: list[str] | None = None) -> int:
         # Single GPU, or the report pass after sharding (fully cached -> loads no models; it also
         # finishes any rows a failed worker left behind).
         report = evaluate_benchmark(args.benchmarks, args.prefill, args.decode, device=args.device, **eval_kw)
-        _emit(report, tables.render_benchmark_table(report), as_json=args.json,
-              command="evaluate-benchmark")
+        table = tables.render_benchmark_table(report)
+        if any("latency_gpu" in r for r in report["rows"]):
+            table += "\n\n" + tables.render_inline_latency_table(report)
+        _emit(report, table, as_json=args.json, command="evaluate-benchmark")
         if args.with_timing:
             from .decode import empty_cuda
             from .registry import gpu_budget_gb

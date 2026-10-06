@@ -15,6 +15,7 @@ Scoring = per-choice continuation NLL, prediction = argmin.
 from __future__ import annotations
 
 import re
+import time
 from collections.abc import Sequence
 from typing import Any
 
@@ -32,7 +33,7 @@ from .evaluate import bootstrap_ci, compute_task_retention
 from .learn import learn
 from .mapper import load_mapper_artifact
 from .modeling import QwenRotaryAdapter
-from .registry import load_model, resolve
+from .registry import gpu_budget_gb, load_model, resolve
 
 _K = 1
 _LAMBDA = 0.01
@@ -51,6 +52,15 @@ def _encode(tokenizer: Any, text: str) -> list[int]:
 # tail decoded on top (all arms), which is numerically ~equal to -- but not bit-identical
 # with -- a single full-prompt pass, so these results get their own cache entries.
 _AMORTIZED = "amortized-ctx-v1"
+# Latency-cache tag: bump if what the inline timer covers changes.
+_LATENCY_VERSION = "ttft-inline-v1"
+
+
+def _size(name: str) -> float:
+    """Parameter count from a registry short name ("0.6B" -> 0.6) to tell which model is bigger."""
+
+    match = re.search(r"([0-9.]+)B", name)
+    return float(match.group(1)) if match else 0.0
 
 
 class _PrefixCache:
@@ -63,19 +73,53 @@ class _PrefixCache:
     memory; a new context evicts the old one.
     """
 
-    def __init__(self) -> None:
+    def __init__(self, clock: Any = None) -> None:
+        self.clock = clock  # _Clock when measuring latency: each prefix is timed when computed
         self.context: str | None = None
         self.caches: dict[str, Any] = {}
+        self.ms: dict[str, float] = {}
 
-    def get(self, context: str, role: str, compute: Any) -> Any:
+    def get(self, context: str, role: str, compute: Any, lat: dict[str, float] | None = None) -> Any:
+        """`lat` (latency phases of the question being run): charged this prefix's compute time
+        whether it is computed now or reused -- a question served alone pays it in full."""
+
         if context != self.context:
-            self.context, self.caches = context, {}
+            self.context, self.caches, self.ms = context, {}, {}
         if role not in self.caches:
-            self.caches[role] = compute()
+            if self.clock is None:
+                self.caches[role] = compute()
+            else:
+                self.caches[role], self.ms[role] = self.clock(compute)
+        if lat is not None and role in self.ms:
+            lat[role] = self.ms[role]
         return self.caches[role]
 
     def clear(self) -> None:
-        self.context, self.caches = None, {}
+        self.context, self.caches, self.ms = None, {}, {}
+
+
+class _Clock:
+    """CUDA-synchronized wall time of one phase, in ms (perf_counter between device syncs, the
+    kvt.latency / research timer protocol), single-shot: every scored prompt is timed once."""
+
+    def __init__(self, device: str) -> None:
+        self.torch = _torch()
+        self.device = self.torch.device(device)
+
+    def __call__(self, fn: Any) -> tuple[Any, float]:
+        self.torch.cuda.synchronize(self.device)
+        start = time.perf_counter()
+        out = fn()
+        self.torch.cuda.synchronize(self.device)
+        return out, (time.perf_counter() - start) * 1000.0
+
+
+def _timed(clock: Any, lat: dict[str, float] | None, phase: str, fn: Any) -> Any:
+    if clock is None or lat is None:
+        return fn()
+    out, ms = clock(fn)
+    lat[phase] = lat.get(phase, 0.0) + ms
+    return out
 
 
 def _split_tokens(tokenizer: Any, row: BenchmarkRow) -> tuple[list[int], list[int]]:
@@ -222,27 +266,31 @@ def _score(model: Any, tokenizer: Any, row: BenchmarkRow, logits: Any, cache: tu
 
 
 def _native_result(
-    model: Any, tokenizer: Any, row: BenchmarkRow, prefixes: _PrefixCache, role: str
+    model: Any, tokenizer: Any, row: BenchmarkRow, prefixes: _PrefixCache, role: str,
+    lat: dict[str, float] | None = None,
 ) -> dict[str, Any]:
-    """Native prefill+decode+score on one model (A->A or B->B).
+    """Native prefill+decode+score on one model (A->A or B->B) -- never a mapped cache.
 
     Split rows reuse the document's context cache (`role` "A"/"B") and decode only the tail.
+    `lat` collects the time-to-first-token phases (scoring the options is not timed).
     """
 
     torch = _torch()
+    clock = prefixes.clock
     if row.context is None:
-        res = arm_mod.run_native(model, torch.tensor([_encode(tokenizer, row.prompt)], dtype=torch.long))
+        prompt = torch.tensor([_encode(tokenizer, row.prompt)], dtype=torch.long)
+        res = _timed(clock, lat, "prefill", lambda: arm_mod.run_native(model, prompt))
         return _score(model, tokenizer, row, res.logits, res.cache)
     ctx_ids, tail_ids = _split_tokens(tokenizer, row)
-    ctx_cache = prefixes.get(row.context, role, lambda: _prefill(model, ctx_ids))
-    logits, cache = _decode_tail(model, tail_ids, ctx_cache)
+    ctx_cache = prefixes.get(row.context, role, lambda: _prefill(model, ctx_ids), lat)
+    logits, cache = _timed(clock, lat, "tail", lambda: _decode_tail(model, tail_ids, ctx_cache))
     return _score(model, tokenizer, row, logits, cache)
 
 
 def _transfer_split_result(
     pmodel: Any, dmodel: Any, dtok: Any, artifact: Any, row: BenchmarkRow, prefixes: _PrefixCache,
     *, split: str, bridge: str, srope: Any, trope: Any, sink: int = 0, window: int = 0,
-    key_renorm: bool = False,
+    key_renorm: bool = False, lat: dict[str, float] | None = None,
 ) -> dict[str, Any]:
     """A->B on a split row with the context prefill amortized across the document's questions.
 
@@ -263,7 +311,7 @@ def _transfer_split_result(
     """
 
     ctx_ids, tail_ids = _split_tokens(dtok, row)
-    a_ctx = prefixes.get(row.context, "A", lambda: _prefill(pmodel, ctx_ids))
+    clock = prefixes.clock
 
     def _bridge(source: tuple) -> tuple:
         return arm_mod.bridge_cache(pmodel, dmodel, artifact, source, bridge=bridge,
@@ -272,7 +320,7 @@ def _transfer_split_result(
     if split == "ctx":
         w = min(window, len(ctx_ids) - max(sink, 1)) if window else 0
         pre_ids, b_ids = (ctx_ids[:-w], ctx_ids[-w:] + tail_ids) if w else (ctx_ids, tail_ids)
-        a_pre = a_ctx if not w else prefixes.get(row.context, f"A:-{w}", lambda: _prefill(pmodel, pre_ids))
+        a_pre = prefixes.get(row.context, f"A:-{w}" if w else "A", lambda: _prefill(pmodel, pre_ids), lat)
 
         def _anchored() -> tuple:
             bridged = _bridge(a_pre)
@@ -284,13 +332,17 @@ def _transfer_split_result(
                           torch.cat([nv.to(bv.device), bv[:, :, sink:]], dim=2))
                          for (nk, nv), (bk, bv) in zip(native, bridged))
 
-        bridged = prefixes.get(row.context, f"bridged:{bridge}:s{sink}:w{w}:kn{int(key_renorm)}", _anchored)
-        logits, cache = _decode_tail(dmodel, b_ids, bridged)
+        # (the sink prefill inside _anchored is timed as part of this bridged prefix)
+        bridged = prefixes.get(row.context, f"bridged:{bridge}:s{sink}:w{w}:kn{int(key_renorm)}", _anchored, lat)
+        logits, cache = _timed(clock, lat, "tail", lambda: _decode_tail(dmodel, b_ids, bridged))
     else:
+        a_ctx = prefixes.get(row.context, "A", lambda: _prefill(pmodel, ctx_ids), lat)
         cut = _user_turn_end(dtok, tail_ids)  # chat: A gets the whole user turn, B the assistant turn
         cut = len(tail_ids) - 1 if cut is None else cut
-        a_prefix = a_ctx if cut == 0 else _decode_tail(pmodel, tail_ids[:cut], a_ctx)[1]
-        logits, cache = _decode_tail(dmodel, tail_ids[cut:], _bridge(a_prefix))
+        a_prefix = a_ctx if cut == 0 else _timed(
+            clock, lat, "A-extend", lambda: _decode_tail(pmodel, tail_ids[:cut], a_ctx)[1])
+        bridged = _timed(clock, lat, "bridge", lambda: _bridge(a_prefix))
+        logits, cache = _timed(clock, lat, "tail", lambda: _decode_tail(dmodel, tail_ids[cut:], bridged))
     return _score(dmodel, dtok, row, logits, cache)
 
 
@@ -311,8 +363,14 @@ def evaluate_benchmark(
     device: str = "cuda:0",
     dtype: str = "bfloat16",
     shard: tuple[int, int] | None = None,
+    latency: bool = True,
 ) -> dict[str, Any]:
-    """`shard=(i, n)` (multi-GPU worker): compute + cache only this shard's rows (`shard_rows`)
+    """`latency`: also time every scored prompt in the same pass (`_Clock`, time-to-first-token:
+    everything up to the next-token logits, never the option scoring), per arm, cached per GPU
+    model under $KVT_CACHE_ROOT/latency/<gpu>/; rows already scored but not yet timed on this GPU
+    are re-run for timing only. Natives (A->A, B->B) are plain native runs, never bridged.
+
+    `shard=(i, n)` (multi-GPU worker): compute + cache only this shard's rows (`shard_rows`)
     and return no report rows; the parent merges the shards and re-runs fully cached.
 
     `transfer_splits` picks the A->B hand-off for split (context+tail) benchmarks: "ctx"
@@ -356,9 +414,19 @@ def evaluate_benchmark(
             _src["rope"] = QwenRotaryAdapter(_src["model"])
         return _src["model"], _src["tok"], _src["rope"]
 
+    gpu = torch.cuda.get_device_name(device).replace(" ", "_") if latency and torch.cuda.is_available() else None
+
+    def lat_key(comp: dict[str, Any]) -> tuple[str, dict[str, Any]]:
+        lcomp = {**comp, "gpu": gpu, "latency": _LATENCY_VERSION}
+        return cache_mod.make_key(lcomp), lcomp
+
     report_rows: list[dict[str, Any]] = []
     for decode_name in decode_names:
         target_pin = resolve(decode_name)
+        offloaded = [m for m in (prefill_name, decode_name) if gpu_budget_gb(m) is not None]
+        if gpu and offloaded:
+            print(f"[latency] skipped {prefill_name}->{decode_name}: {offloaded} CPU-offloaded")
+        clock = _Clock(device) if gpu and not offloaded else None
         rec = store.find(prefill_name, decode_name, lam=_LAMBDA, stride=calib.capture_stride,
                          standardize=_STANDARDIZE, calib_key=calib_key, k=k)
         _dst: dict[str, Any] = {"digest": rec.digest if rec else None}
@@ -389,13 +457,50 @@ def evaluate_benchmark(
             get_mapper()
         digest = _dst["digest"]
 
+        def warmup() -> None:
+            """Before the first timed prompt: a few untimed passes through every timed code path
+            (prefills, the bridge/mapper, a tail decode), so CUDA/cuBLAS init and allocator growth
+            don't land in the first prompts' latencies."""
+
+            if clock is None or _dst.get("warm"):
+                return
+            pmodel, _, srope = get_prefill()
+            dmodel, _, trope = get_decode()
+            ids = list(range(1000, 1256))
+            for _ in range(3):
+                _prefill(dmodel, ids)
+                a_cache = _prefill(pmodel, ids)
+                bridged = arm_mod.bridge_cache(pmodel, dmodel, get_mapper(), a_cache, bridge="mapped",
+                                               source_rope=srope, target_rope=trope)
+                _decode_tail(dmodel, ids[:8], bridged)
+            torch.cuda.synchronize(torch.device(device))
+            _dst["warm"] = True
+
         for spec in specs:
             rows = rows_by_bench[spec.name]
             aa_store = cache_mod.native_cache(prefill_name, spec.name)
             bb_store = cache_mod.native_cache(decode_name, spec.name)
             ab_store = cache_mod.transfer_cache(prefill_name, decode_name, spec.name)
             correct: dict[str, list[float]] = {"A->A": [], "B->B": []}
-            prefixes = _PrefixCache()  # one document's context caches, reused across its questions
+            ttft: dict[str, list[float]] = {}
+            prefixes = _PrefixCache(clock)  # one document's context caches, reused across its questions
+            aa_lat = bb_lat = ab_lat = None
+            if clock is not None:
+                aa_lat = cache_mod.latency_cache(gpu, prefill_name, spec.name)
+                bb_lat = cache_mod.latency_cache(gpu, decode_name, spec.name)
+                ab_lat = cache_mod.latency_cache(gpu, f"{prefill_name}-to-{decode_name}", spec.name)
+
+            def timing_needed(lat_store: Any, comp: dict[str, Any]) -> bool:
+                return clock is not None and lat_store.get(lat_key(comp)[0]) is None
+
+            def record_latency(arm: str, lat_store: Any, comp: dict[str, Any], lat: dict[str, float] | None) -> None:
+                if clock is None:
+                    return
+                key, lcomp = lat_key(comp)
+                if lat:  # measured just now
+                    lat_store.put(key, lcomp, {"ttft_ms": sum(lat.values()), "phases": lat})
+                got = lat_store.get(key)
+                ttft.setdefault(arm, []).append(got["ttft_ms"] if got else float("nan"))
 
             for row in rows:
                 base = {"benchmark": spec.name, "exact_id": row.exact_id, "dtype": dtype}
@@ -407,25 +512,37 @@ def evaluate_benchmark(
                            "model_rev": target_pin.revision}
                 bb_key = cache_mod.make_key(bb_comp)
                 bb = bb_store.get(bb_key)
-                if bb is None:
+                lat = None
+                if bb is None or timing_needed(bb_lat, bb_comp):
+                    warmup()
                     model, tok, _ = get_decode()
-                    bb = _native_result(model, tok, row, prefixes, "B")
-                    bb_store.put(bb_key, bb_comp, bb)
+                    lat = {} if clock is not None else None
+                    res = _native_result(model, tok, row, prefixes, "B", lat)
+                    if bb is None:
+                        bb = res
+                        bb_store.put(bb_key, bb_comp, bb)
                 correct["B->B"].append(float(bb["correct"]))
+                record_latency("B->B", bb_lat, bb_comp, lat)
 
                 # A->A == native(prefill)
                 aa_comp = {**base, "arm": "native", "model_id": source_pin.model_id,
                            "model_rev": source_pin.revision}
                 aa_key = cache_mod.make_key(aa_comp)
                 aa = aa_store.get(aa_key)
-                if aa is None:
+                lat = None
+                if aa is None or (aa.get("correct") is not None and timing_needed(aa_lat, aa_comp)):
+                    warmup()
+                    lat = {} if clock is not None else None
                     try:
                         model, tok, _ = get_prefill()
-                        aa = _native_result(model, tok, row, prefixes, "A")
+                        res = _native_result(model, tok, row, prefixes, "A", lat)
                     except Exception as exc:  # noqa: BLE001 - A->A must not sink the eval
-                        aa = {"error": str(exc), "correct": None}
-                    aa_store.put(aa_key, aa_comp, aa)
+                        res, lat = {"error": str(exc), "correct": None}, None
+                    if aa is None:
+                        aa = res
+                        aa_store.put(aa_key, aa_comp, aa)
                 correct["A->A"].append(float("nan") if aa.get("correct") is None else float(aa["correct"]))
+                record_latency("A->A", aa_lat, aa_comp, lat)
 
                 # A->B transfer arms. `split` sets where prefill (A) hands off to decode (B):
                 #   "ctx"  -> A prefills the context only; B runs the tail (question) + scores.
@@ -446,33 +563,43 @@ def evaluate_benchmark(
                             "decode_rev": target_pin.revision, "mapper_digest": digest}
                     key = cache_mod.make_key(comp)
                     val = ab_store.get(key)
-                    if val is None:
+                    lat = None
+                    if val is None or timing_needed(ab_lat, comp):
+                        warmup()
                         pmodel, _, srope = get_prefill()
                         dmodel, dtok, trope = get_decode()
+                        artifact = get_mapper()  # loaded before the clock starts (not per-prompt work)
+                        lat = {} if clock is not None else None
                         if row.context is not None:
-                            val = _transfer_split_result(
-                                pmodel, dmodel, dtok, get_mapper(), row, prefixes,
+                            res = _transfer_split_result(
+                                pmodel, dmodel, dtok, artifact, row, prefixes,
                                 split=split, bridge=bridge, srope=srope, trope=trope,
                                 sink=native_sink if split == "ctx" else 0,
                                 window=native_window if split == "ctx" else 0,
-                                key_renorm=key_renorm,
+                                key_renorm=key_renorm, lat=lat,
                             )
                         else:
                             ids = _encode(dtok, row.prompt)
                             prompt = torch.tensor([ids], dtype=torch.long)
-                            res = arm_mod.run_bridged(pmodel, dmodel, get_mapper(), prompt,
-                                                      bridge=bridge, source_rope=srope, target_rope=trope,
-                                                      prefix_len=_user_turn_end(dtok, ids), key_renorm=key_renorm)
-                            val = _score(dmodel, dtok, row, res.logits, res.cache)
-                        ab_store.put(key, comp, val)
+                            out = _timed(clock, lat, "A-prefill+bridge+B", lambda: arm_mod.run_bridged(
+                                pmodel, dmodel, artifact, prompt, bridge=bridge, source_rope=srope,
+                                target_rope=trope, prefix_len=_user_turn_end(dtok, ids), key_renorm=key_renorm))
+                            res = _score(dmodel, dtok, row, out.logits, out.cache)
+                        if val is None:
+                            val = res
+                            ab_store.put(key, comp, val)
                     correct.setdefault(arm_label, []).append(float(val["correct"]))
+                    record_latency(arm_label, ab_lat, comp, lat)
 
                 # Per-prompt durability -> resumable.
-                aa_store.flush()
-                bb_store.flush()
-                ab_store.flush()
-                empty_cuda()
+                for st in (aa_store, bb_store, ab_store, aa_lat, bb_lat, ab_lat):
+                    if st is not None:
+                        st.flush()
+                if clock is None:  # timing: keep the allocator warm (an emptied cache would put
+                    empty_cuda()   # cudaMalloc inside the next prompt's timed region)
             prefixes.clear()
+            if clock is not None:
+                empty_cuda()
             if shard is not None:  # partial rows: the parent reports from the merged cache
                 continue
 
@@ -501,6 +628,16 @@ def evaluate_benchmark(
                         spec.name, oracle_score=acc["B->B"], candidate_score=acc[arm],
                         chance_floor=chance, min_oracle_margin=0.01,
                     ).floor_normalized_retention
+            if ttft:  # time-to-first-token per arm; speedup vs always running the BIGGER model natively
+                big = "B->B" if _size(decode_name) >= _size(prefill_name) else "A->A"
+                row_out["latency_gpu"] = gpu
+                for arm, ms in ttft.items():
+                    vals = np.asarray(ms, dtype=float)
+                    row_out[f"{arm}_ttft_ms"] = float(np.nanmedian(vals)) if np.isfinite(vals).any() else None
+                    paired = np.isfinite(vals) & np.isfinite(np.asarray(ttft.get(big, []), dtype=float))
+                    if arm != big and big in ttft and paired.any():
+                        row_out[f"{arm}_speedup_vs_big"] = float(
+                            np.asarray(ttft[big], dtype=float)[paired].sum() / vals[paired].sum())
             report_rows.append(row_out)
 
         # Drop EVERYTHING for this decode model -- the rotary adapter also references the model

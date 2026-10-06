@@ -124,6 +124,13 @@ def transfer_cache(prefill: str, decode: str, benchmark: str) -> ResultCache:
     return ResultCache(path)
 
 
+def latency_cache(gpu: str, name: str, benchmark: str) -> ResultCache:
+    """Inline per-prompt latency (TTFT + phases) from evaluate-benchmark, per GPU model; `name` is
+    a model (native arms, shared across pairs) or "<A>-to-<B>" (transfer arms)."""
+
+    return ResultCache(CACHE_ROOT / "latency" / _safe(gpu) / _safe(name) / f"{benchmark}.json")
+
+
 def lm_cache(prefill: str, decode: str) -> ResultCache:
     safe = lambda s: s.replace("/", "_")  # noqa: E731
     path = CACHE_ROOT / "lm" / f"{safe(prefill)}-to-{safe(decode)}.json"

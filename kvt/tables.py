@@ -57,6 +57,23 @@ def render_benchmark_table(report: dict) -> str:
     return f"{title}\n{_grid(headers, table_rows)}"
 
 
+def render_inline_latency_table(report: dict) -> str:
+    """evaluate-benchmark's inline latency: median TTFT (ms) per arm over the scored prompts, and
+    speedup vs always running the bigger model natively (ratio of summed TTFTs, paired prompts)."""
+    rows = [r for r in report["rows"] if "latency_gpu" in r]
+    arms = sorted({k[: -len("_ttft_ms")] for r in rows for k in r if k.endswith("_ttft_ms")},
+                  key=lambda a: (a != "A->A", a == "B->B", a))
+    sp_arms = [a for a in arms if any(f"{a}_speedup_vs_big" in r for r in rows)]
+    headers = ["decode", "benchmark", *[f"{a} ms" for a in arms], *[f"{a} speedup" for a in sp_arms], "n"]
+    fmt = lambda v, f: "-" if v is None else format(v, f)  # noqa: E731
+    table_rows = [[r["decode"], r["benchmark"], *[fmt(r.get(f"{a}_ttft_ms"), ".1f") for a in arms],
+                   *[fmt(r.get(f"{a}_speedup_vs_big"), ".2f") + ("x" if r.get(f"{a}_speedup_vs_big") else "")
+                     for a in sp_arms], r.get("n")] for r in rows]
+    title = (f"inline TTFT on {rows[0]['latency_gpu']} (median ms per prompt; speedup = bigger model's "
+             f"native time / arm time, summed over the same prompts)")
+    return f"{title}\n{_grid(headers, table_rows)}"
+
+
 def render_lm_table(report: dict) -> str:
     """report: {prefill, decode, prompts, metrics:[{metric, A->B, B->B, ci}]}"""
     headers = ["metric", "A->B", "B->B", "95% CI (A->B)"]

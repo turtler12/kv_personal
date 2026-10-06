@@ -327,6 +327,31 @@ class TestMultiGpuSharding(unittest.TestCase):
         sizes = [len(shard_rows(rows, i, 3)) for i in range(3)]
         self.assertLessEqual(max(sizes) - min(sizes), 1)  # 25 questions -> 9/8/8
 
+    def test_inline_latency_charges_shared_prefix_to_every_question(self) -> None:
+        from kvt.evaluate_benchmark import _PrefixCache, _size, _timed
+
+        calls = []
+
+        def clock(fn):  # fake CUDA clock: each phase "takes" 10 ms per call
+            calls.append(1)
+            return fn(), 10.0
+
+        prefixes = _PrefixCache(clock)
+        q1: dict[str, float] = {}
+        prefixes.get("doc", "A", lambda: "ctxA", q1)
+        _timed(clock, q1, "tail", lambda: None)
+        q2: dict[str, float] = {}
+        self.assertEqual(prefixes.get("doc", "A", lambda: self.fail("prefix recomputed"), q2), "ctxA")
+        _timed(clock, q2, "tail", lambda: None)
+        _timed(clock, q2, "tail", lambda: None)
+        self.assertEqual(q1, {"A": 10.0, "tail": 10.0})
+        self.assertEqual(q2, {"A": 10.0, "tail": 20.0})  # reused prefix still charged in full
+        self.assertEqual(len(calls), 4)
+        prefixes.get("doc2", "A", lambda: "ctx2", None)  # new document evicts the old timings
+        self.assertEqual(prefixes.ms, {"A": 10.0})
+        self.assertEqual(_timed(None, {}, "x", lambda: 5), 5)  # latency off: plain call
+        self.assertEqual((_size("0.6B"), _size("14B")), (0.6, 14.0))
+
     def test_strip_flags(self) -> None:
         from kvt.cli import _strip_flags
 
