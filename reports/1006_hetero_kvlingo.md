@@ -21,7 +21,7 @@ Every needle number below is labelled with its set. Natives score 1.00 on both.
    confirm. HeteroFold base-only − dense ridge: confirm Δacc **+.133 [+.067, +.200]**, Δlog p +.46
    [+.24, +.71].
 3. **For KVLingo, distillation does matter.** On the same dense base, KVLingo improves monotonically with
-   distillation docs: screen .894 (50) → .912 (200) → .925 (500). On 16k bases, distillation beats the
+   distillation docs up to 500, then drops: screen .894 (50) → .912 (200) → **.925 (500)** → .894 (1000). On 16k bases, distillation beats the
    best undistilled ridge maps by +.10 to +.18 (iter-4 audit). Adapter rank was flat (4/16/64), but that
    was tested only on the 1k base.
    - **Needle:** KVLingo-dense (500) is behind HeteroFold base-only on confirm: Δacc −.050 [−.100, −.008].
@@ -105,10 +105,14 @@ checkpoint was always the ridge init, so the trained map equalled its base.
   - The planned HeteroFold calibration-docs sweep (50/200/500) runs after the finals; see the addendum.
   - With calibration adding nothing on the dense base, more calibration docs are unlikely to matter for
     needle.
+- **Density for HeteroFold base-only:** stride 16 .969 vs stride 8 .950 (Δlog p −.087 [−.173, −.021]).
+  Stride 16 is the optimum; stride 8 is no better.
 - **KVLingo distillation docs (dense base, rank 16, 400 steps fixed):**
   - d50 .894 (log p −.345) → d200 .912 (−.274) → **d500 .925 (−.204)**.
   - d500 − d200 Δlog p +.070 [+.019, +.130]; Δacc +.013 (n.s.).
-  - Monotone, so it continued to d1000 (addendum).
+  - Monotone through 500, so it continued to d1000: **d1000 .894 (−.344)**, d1000 − d500 Δlog p **−.141 [−.214, −.076]**.
+    → **bump at 500; stop.** d1000 reaches a lower held-out KL (.115 vs .142) but worse needle: with steps fixed at 400,
+    more docs means fewer passes per doc, and the distillation objective is not retrieval.
 - **KVLingo rank (1k base, d200):** r4 .731 / r16 .713 / r64 .719 (flat).
   - Distillation KL improves (base .249 → .13–.14) without a needle gain.
   - Dense-base rank points are queued as fillers.
@@ -205,10 +209,8 @@ All CIs below are **benchmark-stratified bootstraps**: questions for short QA, w
 
 ## Addendum (jobs finishing after this was written)
 
-_Pending at 21:50 UTC:_
-- KVLingo-dense d1000 (needle screen).
+_Done since writing: KVLingo d1000 and HeteroFold base-only stride 8 (both folded into §1 above). Pending at 22:10 UTC:_
 - Ridge-dense16k QA on 1.7B→4B.
 - KVLingo-1k on 4B→8B.
-- HeteroFold-dense base-only at stride 8.
 - Then fillers: HeteroFold calib-docs sweep (cs1k d50/200/500), KVLingo rank r4/r64 on the dense base,
   KVLingo base-only on the dense base.
