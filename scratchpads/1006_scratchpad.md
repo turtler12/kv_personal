@@ -193,3 +193,29 @@ HeteroFold: 1k .750/.30 · 4k .863/.70 · 8k(h10) .838/.65 · 16k base + 4k cali
   (k=4) → high-variance fit; 4× denser capture (16k, stride 16) .719→.800. Base length and SAMPLE COUNT
   are confounded; the 8k dip may be fit variance on a different 50-doc set.
 - 1k→4k is the big jump; beyond 4k it plateaus for HeteroFold; 32k stays ≈.6–.7 (not ≈1.0).
+
+#### Adversarial audit of iters 1–3 (15:00) → CORRECTIONS (supersede earlier claims above)
+- No label/digest bugs found. But:
+- ✗ RETRACT "position drift" mechanism. By context length × absolute needle position:
+  hf_d50 (1k base) is fine at ALL positions at 8k/16k ctx (.71–.93) but fails at ALL positions at 32k
+  (.26–.36) → tracks TOTAL CONTEXT LENGTH (more mapped distractors), not position past the fit range;
+  hf4k retrieves at positions 4–16k in 8k/16k contexts (.93–1.00). Robust pattern instead: MID-DEPTH is
+  hardest (50% cells .33–.67 vs ~.9 elsewhere; natives 1.0) — "lost in the middle" amplified by transfer.
+- ✗ RETRACT "v1 hid the hf4k gain (noise+contamination)": v1 is all mid-depth; needle2's 50%-depth cell
+  for hf4k at 32k is .38 ≈ v1's .30. The 32k ".30→.70" headline comes from the 10%/90%-depth rows.
+- ⚠ SOFTEN "base length is the lever": ridge by base length .487/.744/.550/.719/.800 is non-monotone
+  (fails our own pre-registered monotone rule). Paired (variation-clustered) deltas:
+  ridge4k−ridge +.256 [+.19,+.34]; **ridge8k−ridge4k −.194 [−.26,−.13]** (real dip);
+  ridge16k_s16−ridge16k (same docs, 4× samples) **+.081 [+.03,+.13]**; ridge16k_s16−ridge4k +.056
+  [.00,+.12]; hf16k_cs4k−hf4k −.025 [−.10,+.06]; hf8k_h10−hf4k −.025 [−.09,+.04] (noise).
+  Confounds: each length = different 50-doc set (different scan windows), ~12.8k samples vs a
+  4096-dim design at λ=.01 (≈ OLS → high variance). What IS supported: 1k→4k base helps a lot; sample
+  density helps; beyond 4k unclear.
+- ⚠ "rank flat" holds only on the 1k base; "QA ≈ A→A" has no paired CIs and the needle leaders
+  (ridge4k, ridge16k_s16, hf16k) have no QA yet. Natives = 1.000 → needle measures fidelity only.
+- Fixed: `fineweb-<L>k-s<N>` etc. used to resolve silently to a TAG (stride unchanged); leading
+  -s<N>/-n<N>/-ns<N> tokens now change stride/docs/doc-set seed for real (existing keys unchanged).
+### Iter 4 (queued 14:58): base length vs sample count at ~51k positions: ridge@fineweb-4x (1k),
+ridge@fineweb-4k-n200 (4k), [ridge16k_s16 (16k) done]; hf_d50_cs4k@fineweb-16k-s16, kv_r16_d200@fineweb-16k-s16.
+### Iter 5 (queued 15:05): doc-set variance ridge@fineweb-4k-ns2/ns3, ridge@fineweb-8k-ns2; ridge@fineweb-8k-s8
+(8k at equal samples); qa2 (ARC-C + QuALITY) for ridge4k, ridge16k_s16.
