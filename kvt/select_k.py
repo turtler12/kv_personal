@@ -43,12 +43,13 @@ def select_k(
     decode: str,
     *,
     candidates: Sequence[int] = (1, 2, 4),
-    calibration: str = DEFAULT_CALIBRATION,
+    calibration: Any = DEFAULT_CALIBRATION,
     device: str = "cuda:0",
     dtype: str = "bfloat16",
 ) -> dict[str, Any]:
     torch = _torch()
-    spec = CALIBRATIONS[calibration]
+    spec = CALIBRATIONS[calibration] if isinstance(calibration, str) else calibration
+    calibration = next((n for n, c in CALIBRATIONS.items() if c == spec), spec.key())
     find_kw = dict(lam=_LAMBDA, stride=spec.capture_stride, standardize=_STANDARDIZE, calib_key=spec.key())
     recs = {}
     for k in candidates:  # every candidate must be fitted (fit any that are missing)

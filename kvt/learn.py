@@ -1,8 +1,10 @@
-"""learn(prefill, decode) -> a ridge mapper, selecting k on a held-out calibration split.
+"""learn(prefill, decode) -> a ridge mapper with k chosen by the CANONICAL rule.
 
-Mirrors the original pipeline: fit a mapper for each k candidate on the train split
-(FineWeb docs), then pick the k with the lowest reconstruction NRMSE on a disjoint
-held-out "selection" split of FineWeb (task-agnostic). Results are cached on disk.
+Mirrors the original pipeline: fit a mapper for EVERY k candidate (default grid 1, 2, 4; no
+early stop) on the train split of FineWeb, then select k with kvt.select_k on the disjoint
+held-out selection split (task-agnostic): lowest boundary next-token NLL of the decode model on a
+mapped prefix, ties by attention-output cosine, then mapping time. Reconstruction NRMSE is only
+recorded as a diagnostic -- it never selects k. Results are cached on disk.
 """
 
 from __future__ import annotations
@@ -26,7 +28,7 @@ from .registry import load_model, resolve
 from . import store
 
 _LAYER_SCORING_REGULARIZATION = 1e-6
-_DEFAULT_K_CANDIDATES = (1, 2, 4, 8, 16, 24)
+_DEFAULT_K_CANDIDATES = (1, 2, 4)  # canonical grid (research config.py:54)
 
 
 @dataclass(frozen=True, slots=True)
@@ -100,10 +102,11 @@ def learn(
         # Pick the best among the requested candidates (or the specific k) from cache.
         if k is not None:
             rec = store.find(prefill, decode, k=k, **find_kw)
-        else:
-            cached = [store.find(prefill, decode, k=c, **find_kw) for c in candidates]
-            cached = [r for r in cached if r is not None]
-            rec = min(cached, key=lambda r: r.nrmse) if cached else None
+        else:  # canonical selection: held-out boundary NLL (+ attention cosine), never reconstruction error
+            from .select_k import select_k
+
+            chosen = select_k(prefill, decode, candidates=candidates, calibration=spec, device=device, dtype=dtype)
+            rec = store.find(prefill, decode, k=chosen["selected_k"], **find_kw)
         if rec is None:
             raise RuntimeError("mapper selection found no cached candidate")
         return LearnedMapper(load_mapper_artifact(rec.path, device=device), prefill, decode, rec.k, rec.path)
@@ -146,10 +149,8 @@ def learn(
         src_train_k, src_train_v, tgt_train_k, tgt_train_v, regularization=_LAYER_SCORING_REGULARIZATION
     )
 
-    # Walk candidates in ASCENDING k. Fit the missing ones (cache each with its held-out
-    # NRMSE), reuse cached NRMSE for the rest, and EARLY-STOP once NRMSE worsens 3 in a
-    # row (e.g. k=2<4<8) so we don't pay for larger k that only overfits this calib budget.
-    trend: list[float] = []
+    # Fit every missing candidate (no early stop, as in the original pipeline). Held-out NRMSE
+    # is stored as a diagnostic only; selection is canonical (select_k) below.
     for candidate in sorted(candidates):
         if candidate in cached_ks:
             rec_c = store.find(prefill, decode, k=candidate, **find_kw)
@@ -174,12 +175,6 @@ def learn(
                 )
             )
             print(f"learn {prefill}->{decode}: fit k={candidate} held-out NRMSE={nrmse:.4f}")
-        trend.append(nrmse)
-        if len(trend) >= 3 and trend[-1] > trend[-2] > trend[-3]:
-            print(f"learn {prefill}->{decode}: early-stop (NRMSE rose 3 in a row "
-                  f"{trend[-3]:.4f}<{trend[-2]:.4f}<{trend[-1]:.4f}) after k={candidate}; "
-                  f"skipping larger k")
-            break
     selected = _select()
     print(f"learn {prefill}->{decode}: SELECTED k={selected.selected_k}")
     return selected

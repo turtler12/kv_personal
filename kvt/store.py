@@ -43,7 +43,7 @@ def pair_dir(prefill: str, decode: str) -> Path:
 def mapper_path(
     prefill: str, decode: str, *, k: int, lam: float, stride: int, standardize: bool, calib_key: str
 ) -> Path:
-    # Every fitted k is cached; selection (min held-out NRMSE) is resolved at read time.
+    # Every fitted k is cached; the canonical selection (kvt.select_k) picks among them.
     std = "std1" if standardize else "std0"
     name = f"mapper-k{k}-l{lam}-s{stride}-{std}-{calib_key}.safetensors"
     return pair_dir(prefill, decode) / name
@@ -82,9 +82,9 @@ def find(
 ) -> MapperRecord | None:
     """Return a cached mapper for this pair+settings.
 
-    With ``k`` -> that specific candidate. Without ``k`` -> the SELECTED one: the canonical
-    selection (selection-*.json written by kvt.select_k) when present, else -- legacy, for pairs
-    never canonically selected -- the lowest held-out NRMSE. None if nothing valid is cached.
+    With ``k`` -> that specific candidate. Without ``k`` -> the CANONICALLY selected one
+    (selection-*.json written by kvt.select_k: lowest held-out boundary NLL, ...). None if that
+    selection has not been made yet -- there is no other selection rule.
     """
 
     if k is None:
@@ -93,7 +93,9 @@ def find(
             try:
                 k = int(json.loads(sel.read_text())["selected_k"])
             except (json.JSONDecodeError, OSError, KeyError, ValueError):
-                k = None
+                return None
+        else:
+            return None
 
     matches = [
         row for row in _load_manifest(prefill, decode)
@@ -102,10 +104,7 @@ def find(
         and bool(row.get("standardize")) == standardize
         and row.get("calib_key") == calib_key
     ]
-    if k is not None:
-        matches = [row for row in matches if row.get("k") == k]
-    else:
-        matches = sorted(matches, key=lambda r: r.get("nrmse", float("inf")))
+    matches = [row for row in matches if row.get("k") == k]
     for row in matches:  # best-first; skip any whose file/sha is stale
         rec = _row_to_record(row)
         if rec is not None:

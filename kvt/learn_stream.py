@@ -122,7 +122,6 @@ def learn_streamed(
         print(f"learn_streamed: solved target layer {layer + 1}/{n_target}", flush=True)
     del sk, sv, tk, tv
 
-    best = None
     for k in sorted(k_candidates):
         layer_maps = [TargetLayerMap(target_layer=layer, source_layers=order[layer][:k],
                                      key_maps=maps[k][layer]["key"], value_maps=maps[k][layer]["value"])
@@ -144,12 +143,13 @@ def learn_streamed(
             target_model_id=target_pin.model_id, target_revision=target_pin.revision,
             path=str(path), sha256=sha256_file(path), digest=artifact.digest()))
         print(f"learn_streamed {prefill}->{decode}: k={k} held-out NRMSE={nrmse:.4f}", flush=True)
-        if best is None or nrmse < best[1]:
-            best = (k, nrmse, path)
         del artifact, maps[k]
-    k, nrmse, path = best
-    print(f"learn_streamed {prefill}->{decode}: best held-out k={k} (NRMSE {nrmse:.4f})", flush=True)
-    return LearnedMapper(load_mapper_artifact(path, device=device), prefill, decode, k, path)
+    from .select_k import select_k  # canonical selection over everything just fitted
+
+    chosen = select_k(prefill, decode, candidates=sorted(k_candidates), calibration=spec,
+                      device=device, dtype=dtype)
+    rec = store.find(prefill, decode, k=chosen["selected_k"], **find_kw)
+    return LearnedMapper(load_mapper_artifact(rec.path, device=device), prefill, decode, rec.k, rec.path)
 
 
 def twopass_layer(s_all: Any, t_layer: Any, sel: Sequence[int], k_candidates: Sequence[int], *, feat: int,
