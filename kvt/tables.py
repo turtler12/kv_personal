@@ -42,8 +42,9 @@ def render_benchmark_table(report: dict) -> str:
     def present(arm: str) -> bool:
         return any(arm in r for r in rows)
 
-    ctx_arms = sorted({k for r in rows for k in r if k.startswith("A->B(ctx") and not k.endswith("_ci")})
-    full_arms = sorted({k for r in rows for k in r if k.startswith("A->B@") and not k.endswith("_ci")})
+    meta = ("_ci", "_ttft_ms", "_speedup_vs_big")  # per-arm suffixes, not arms (latency: own table)
+    ctx_arms = sorted({k for r in rows for k in r if k.startswith("A->B(ctx") and not k.endswith(meta)})
+    full_arms = sorted({k for r in rows for k in r if k.startswith("A->B@") and not k.endswith(meta)})
     arms = ["A->A"] + ctx_arms + [a for a in ("A->B", "A->B(direct)") if present(a)] + full_arms + ["B->B"]
     rets = ([("retention(ctx)", "retention_ctx")] if ctx_arms else []) + \
         ([("retention", "retention")] if present("A->B") or full_arms else [])

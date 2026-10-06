@@ -352,6 +352,18 @@ class TestMultiGpuSharding(unittest.TestCase):
         self.assertEqual(_timed(None, {}, "x", lambda: 5), 5)  # latency off: plain call
         self.assertEqual((_size("0.6B"), _size("14B")), (0.6, 14.0))
 
+    def test_latency_fields_stay_out_of_accuracy_table(self) -> None:
+        report = {"prefill": "0.6B", "examples": 2, "rows": [{
+            "decode": "1.7B", "benchmark": "q", "n": 2, "A->A": 0.5, "B->B": 1.0, "A->B(ctx)": 0.5, "A->B": 0.5,
+            "latency_gpu": "H100", "A->A_ttft_ms": 1.0, "B->B_ttft_ms": 2.0, "A->B(ctx)_ttft_ms": 1.5,
+            "A->B_ttft_ms": 1.6, "A->B(ctx)_speedup_vs_big": 1.33, "A->B_speedup_vs_big": 1.25}]}
+        acc = tables.render_benchmark_table(report)
+        self.assertNotIn("ttft", acc)
+        self.assertNotIn("speedup", acc)
+        lat = tables.render_inline_latency_table(report)
+        self.assertIn("1.33x", lat)
+        self.assertIn("A->B(ctx) ms", lat)
+
     def test_strip_flags(self) -> None:
         from kvt.cli import _strip_flags
 
