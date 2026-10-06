@@ -50,7 +50,7 @@ if [ -d $C/.git ]; then
 else
   git clone --filter=blob:none --no-checkout -b lily git@github.com:TrustAI-Inc/kv_cache.git $C
   git -C $C sparse-checkout init --cone
-  git -C $C sparse-checkout set kvt research configs docs tests
+  git -C $C sparse-checkout set kvt research configs docs tests tools
   git -C $C checkout lily
 fi
 cd $C && uv sync --project research/kv-transfer --locked
@@ -127,8 +127,16 @@ ssh -A ubuntu@<IP> 'nohup bash /lambda/nfs/OT/kvt/queue.sh > /lambda/nfs/OT/kvt/
 run `setup-node.sh` by hand after every push.
 
 ## 4. Results back to the Mac
-Tables: re-run the eval over SSH (fully cached → instant) or `scp ubuntu@<IP>:/lambda/nfs/OT/kvt/runs/<ts>-*/result.json .`.
-Plots: `kvt plot --out-dir /lambda/nfs/OT/kvt/plots ...` then `scp` the PNGs.
+**Plots sync automatically** through `tools/lambda.sh`: it runs a command on the node (kvt env,
+`~/kv_cache`) and then always rsyncs `/lambda/nfs/OT/kvt/plots/` into `./plots/` (gitignored). So
+write every plot under `/lambda/nfs/OT/kvt/plots/`:
+```bash
+tools/lambda.sh python -m kvt plot --out-dir /lambda/nfs/OT/kvt/plots --benchmarks piqa --models 0.6B 1.7B 4B
+tools/lambda.sh python tools/needle_plot.py --prefill 1.7B --decode 4B --out /lambda/nfs/OT/kvt/plots/needle_1.7B-to-4B.png
+tools/lambda.sh          # no command: just pull the plots
+```
+Tables: re-run the eval through `tools/lambda.sh` (fully cached → instant) or
+`scp ubuntu@<IP>:/lambda/nfs/OT/kvt/runs/<ts>-*/result.json .`.
 
 ## 5. Code sync
 Edit on the Mac on `lily` → commit → `git push ssh://git@ssh.github.com:443/TrustAI-Inc/kv_cache.git lily`
