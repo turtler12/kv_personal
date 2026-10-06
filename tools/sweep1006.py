@@ -47,6 +47,13 @@ PY = "uv run -q --project research/kv-transfer python"
 
 
 def parse(cfg: str) -> dict:
+    # generic "<cfg>@<preset>": the same method/learned-stage knobs on another BASE preset.
+    if "@" in cfg:
+        inner, preset = cfg.split("@", 1)
+        c = dict(parse(inner))
+        c["calib"] = preset if c["method"] == "ridge" else f"{preset}-{inner.replace('_', '-')}"
+        c["preset"] = preset
+        return c
     if cfg == "ridge":
         return dict(method="ridge", calib="fineweb-1k", learn=[], family="ridge", docs=50)
     m = re.fullmatch(r"ridge(\d+)k(?:_s(\d+))?", cfg)  # closed-form ridge on fineweb-<L>k docs [stride S]

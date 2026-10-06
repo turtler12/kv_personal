@@ -215,11 +215,15 @@ class _Calibrations(dict):
     rank/doc sweeps ``fineweb-1k-kv-r4-d200``) get their own mapper slot without a code edit."""
 
     def __missing__(self, name: str) -> CalibrationSpec:
-        m = re.fullmatch(r"(fineweb-\d+k)-(.+)", name) if isinstance(name, str) else None
-        if m and m.group(1) in self:  # same base docs as the named preset, store-key-only tag
-            spec = replace(self[m.group(1)], tag=m.group(2))
-            self[name] = spec
-            return spec
+        # Longest existing preset P with name == P + "-" + tag (P is a base fineweb-* preset that has
+        # no tag of its own): same base docs as P, store-key-only tag.
+        if isinstance(name, str):
+            bases = [k for k in list(self) if name.startswith(k + "-") and not self[k].tag]
+            if bases:
+                base = max(bases, key=len)
+                spec = replace(self[base], tag=name[len(base) + 1:])
+                self[name] = spec
+                return spec
         raise KeyError(name)
 
 
@@ -236,6 +240,8 @@ CALIBRATIONS: dict[str, CalibrationSpec] = _Calibrations({
     "fineweb-16k": fineweb_at(16384, selection_prompts=6),
     # stride control: same 16k docs, 4x denser capture (1024 fitted positions/doc, 64 under 1k tokens)
     "fineweb-16k-s16": replace(fineweb_at(16384, selection_prompts=6), capture_stride=16),
+    # sample-count control at 4k: 200 docs at stride 16 -> ~51k fitted positions (= fineweb-16k-s16)
+    "fineweb-4k-n200": fineweb_at(4096, train_sequences=200, selection_prompts=6),
     # 4x the default's fitted positions (200 vs 50 FineWeb docs, same length/stride): the k-sweep's
     # held-out NRMSE rises from k=2 on (overfitting), i.e. the ridge map is data-limited. 10
     # selection docs keep the stride-1 held-out capture small enough to fit beside 4x train data.
