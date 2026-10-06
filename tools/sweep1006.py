@@ -81,15 +81,20 @@ def parse(cfg: str) -> dict:
                     docs=n, L=L, tail=t or 64)
     # KVLingo: kv_r<R>_d<D>, optional _L<L>k (distill doc length), _c<C> (continuation), _s<S> (steps)
     # optional _B<L>k: relative-depth ridge BASE fit on fineweb-<L>k (default 1k) -- covers more positions
-    m = re.fullmatch(r"kv_r(\d+)_d(\d+)(?:_B(\d+)k)?(?:_L(\d+)k)?(?:_c(\d+))?(?:_s(\d+))?", cfg)
+    # optional _nod: base only (no Stage-2 distillation, --no-calibrate) -- isolates what distillation adds
+    m = re.fullmatch(r"kv_r(\d+)_d(\d+)(?:_B(\d+)k)?(?:_L(\d+)k)?(?:_c(\d+))?(?:_s(\d+))?(_nod)?", cfg)
     if m:
         r, d = int(m[1]), int(m[2])
         B, L, c, st = int(m[3] or 1), int(m[4] or 1), int(m[5] or 128), int(m[6] or 400)
-        extra = (f"-L{L}k" if L != 1 else "") + (f"-c{c}" if c != 128 else "") + (f"-s{st}" if st != 400 else "")
+        nod = bool(m[7])
+        extra = (f"-L{L}k" if L != 1 else "") + (f"-c{c}" if c != 128 else "") + (f"-s{st}" if st != 400 else "") \
+            + ("-nod" if nod else "")
         default = (r, d) == (16, 200) and not extra and B == 1
         learn = [] if default else ["--distill-rank", str(r), "--distill-docs", str(d)]
         learn += (["--distill-seq-len", str(L * 1024)] if L != 1 else []) + \
                  (["--distill-cont", str(c)] if c != 128 else []) + (["--distill-steps", str(st)] if st != 400 else [])
+        if nod:
+            learn = learn + ["--no-calibrate"]
         if default:
             learn = []
         base = "fineweb-1k" if B == 1 else f"fineweb-{B}k"
