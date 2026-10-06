@@ -271,3 +271,18 @@ reconstructed by all maps (40–80% relative error). Plot: plots/posdrift_1.7B-4
   no eval leakage. Configs chosen on needle2 SCREEN rows → finalists must be confirmed on needle2c.
 - Data/compute matching added (iter 8): kv_r16_d50_B16k (50 docs = HeteroFold), hf16k_d200_cs1k
   (HeteroFold on the 16k base with 200 docs).
+
+#### Iter 4b results (16:08): sample count vs length; DENSE 16k base → near-native needle
+| config (needle2) | 1k | 8k | 16k | 32k | pooled | log p |
+|---|---|---|---|---|---|---|
+| ridge@fineweb-4x (1k, 200 docs, ~51k samples) | 1.00 | .85 | .65 | .38 | .719 | −.90 |
+| ridge@fineweb-4k-n200 (4k, 200 docs, ~51k) | .97 | .75 | .60 | .62 | .738 | −.84 |
+| ridge16k_s16 (16k, 50 docs, ~51k) | 1.00 | .82 | .68 | .70 | .800 | −.69 |
+| hf16k_d50_cs4k (16k base stride 64 + 4k calib) | 1.00 | .93 | .85 | .57 | .838 | −.46 |
+| **hf_d50_cs4k@fineweb-16k-s16 (16k base stride 16 + 4k calib)** | **1.00** | **1.00** | **.97** | **.88** | **.963** | **−.125** |
+Paired: 4k−1k at equal samples +.019 [−.04,+.08] (ns!) → the earlier ridge "1k→4k" jump (.487→.744) was
+mostly FIT-DATA VOLUME (ridge 1k had 12.8k samples / 51k text tokens). 16k−4k at equal samples +.062
+[+.01,+.13]; 4k 12.8k→51k samples −.006 (ns). **Dense HeteroFold − hf4k +.100 [+.04,+.17]**.
+⇒ Lever = a RICHER closed-form base fit (more/denser samples over long FineWeb docs) + a learned stage.
+### Iter 9 (queued 16:10): QA gate for the dense HeteroFold leader; density 3rd point (stride 8: hf + ridge);
+doc sweeps + fairness controls REBASED onto fineweb-16k-s16; ridge diagnostics moved to the back.
