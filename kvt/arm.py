@@ -85,6 +85,7 @@ def bridge_cache(
     bridge: Bridge,
     source_rope: Any,
     target_rope: Any,
+    key_renorm: bool = False,
 ) -> tuple:
     """Bridge a prefill-model (A) cache covering positions [0, L) into a decode-model (B)
     legacy cache on B's device. Split out of `run_bridged` so a context prefix can be
@@ -108,13 +109,50 @@ def bridge_cache(
         )
         mapped = map_source_cache_to_target_cache(
             source, artifact, positions=positions,
-            source_rope=mapping_rope, target_rope=target_rope,
+            source_rope=mapping_rope, target_rope=None if key_renorm else target_rope,
         )
+        if key_renorm:  # re-impose B's own k_norm invariant, then B's RoPE
+            return renorm_keys(decode_model, [(l.keys, l.values) for l in mapped], positions, target_rope)
         return tuple((layer.keys, layer.values) for layer in mapped)
     if bridge == "direct":
         copied = nearest_layer_copy(source, decode_model.config.num_hidden_layers)
         return tuple((layer.keys, layer.values) for layer in copied)
     raise ValueError(f"unknown bridge {bridge!r}")  # pragma: no cover - guarded by typing
+
+
+def _module_param(module: Any, name: str) -> Any:
+    """A parameter's real tensor, also when accelerate CPU-offloaded it (module holds 'meta')."""
+    value = getattr(module, name)
+    if getattr(value, "device", None) is not None and value.device.type == "meta":
+        hook = getattr(module, "_hf_hook", None)
+        weights = getattr(hook, "weights_map", None)
+        if weights is not None:
+            return weights[name]
+    return value
+
+
+def renorm_keys(decode_model: Any, layers: list, positions: Any, target_rope: Any) -> tuple:
+    """Re-apply the decode model's per-head key RMSNorm to RoPE-free mapped keys, then its RoPE.
+
+    Qwen3 caches RoPE(k_norm(k)), and k_norm(z) = g * z / rms(z): every native key has
+    rms(key / g) == 1 per head. Ridge-mapped keys are shrunk toward the mean (regression to the
+    mean), which flattens attention; dividing by g, rescaling to unit RMS and multiplying by g
+    restores the receiver's own norm invariant (idempotent on native keys). Values unchanged.
+    """
+
+    from .mapper import _call_rope
+
+    torch = _torch()
+    out = []
+    for index, (keys, values) in enumerate(layers):
+        norm = decode_model.model.layers[index].self_attn.k_norm
+        g = _module_param(norm, "weight").to(device=keys.device, dtype=torch.float32)
+        g = torch.where(g.abs() < 1e-4, torch.full_like(g, 1e-4), g)
+        u = keys.float() / g
+        u = u * torch.rsqrt(u.pow(2).mean(-1, keepdim=True) + norm.variance_epsilon)
+        normed = (u * g).to(keys.dtype)
+        out.append((_call_rope(target_rope, "apply", normed, positions, index), values))
+    return tuple(out)
 
 
 def run_bridged(
@@ -128,6 +166,7 @@ def run_bridged(
     target_rope: Any,
     prefix_len: int | None = None,
     capture_attention: bool = False,
+    key_renorm: bool = False,
 ) -> BoundaryResult:
     """Cross-model arm A->B: prefill the first ``prefix_len`` tokens on A, bridge the cache,
     decode the remaining boundary span on B.
@@ -158,7 +197,7 @@ def run_bridged(
                                       logits_to_keep=1)
     bridged_cache = bridge_cache(
         prefill_model, decode_model, artifact, source_output.past_key_values,
-        bridge=bridge, source_rope=source_rope, target_rope=target_rope,
+        bridge=bridge, source_rope=source_rope, target_rope=target_rope, key_renorm=key_renorm,
     )
 
     if capture_attention:

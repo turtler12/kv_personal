@@ -209,6 +209,7 @@ def _native_result(
 def _transfer_split_result(
     pmodel: Any, dmodel: Any, dtok: Any, artifact: Any, row: BenchmarkRow, prefixes: _PrefixCache,
     *, split: str, bridge: str, srope: Any, trope: Any, sink: int = 0, window: int = 0,
+    key_renorm: bool = False,
 ) -> dict[str, Any]:
     """A->B on a split row with the context prefill amortized across the document's questions.
 
@@ -232,8 +233,8 @@ def _transfer_split_result(
     a_ctx = prefixes.get(row.context, "A", lambda: _prefill(pmodel, ctx_ids))
 
     def _bridge(source: tuple) -> tuple:
-        return arm_mod.bridge_cache(pmodel, dmodel, artifact, source,
-                                    bridge=bridge, source_rope=srope, target_rope=trope)
+        return arm_mod.bridge_cache(pmodel, dmodel, artifact, source, bridge=bridge,
+                                    source_rope=srope, target_rope=trope, key_renorm=key_renorm)
 
     if split == "ctx":
         w = min(window, len(ctx_ids) - max(sink, 1)) if window else 0
@@ -250,7 +251,7 @@ def _transfer_split_result(
                           torch.cat([nv.to(bv.device), bv[:, :, sink:]], dim=2))
                          for (nk, nv), (bk, bv) in zip(native, bridged))
 
-        bridged = prefixes.get(row.context, f"bridged:{bridge}:s{sink}:w{w}", _anchored)
+        bridged = prefixes.get(row.context, f"bridged:{bridge}:s{sink}:w{w}:kn{int(key_renorm)}", _anchored)
         logits, cache = _decode_tail(dmodel, b_ids, bridged)
     else:
         cut = _user_turn_end(dtok, tail_ids)  # chat: A gets the whole user turn, B the assistant turn
@@ -272,6 +273,7 @@ def evaluate_benchmark(
     native_sink: int = 0,
     native_window: int = 0,
     calibration: str = DEFAULT_CALIBRATION,
+    key_renorm: bool = False,
     device: str = "cuda:0",
     dtype: str = "bfloat16",
 ) -> dict[str, Any]:
@@ -289,9 +291,10 @@ def evaluate_benchmark(
     # Native-anchored ctx variants get their own arm label (and so their own cache entries).
     # Transfer arms from a non-default calibration get an "@name" suffix: own labels, own results.
     at = "" if calibration == DEFAULT_CALIBRATION else f"@{calibration}"
-    anchors = [f"sink{native_sink}"] * bool(native_sink) + [f"win{native_window}"] * bool(native_window)
+    anchors = ([f"sink{native_sink}"] * bool(native_sink) + [f"win{native_window}"] * bool(native_window)
+               + ["kn"] * bool(key_renorm))
     ctx_arm = (f"A->B(ctx+{'+'.join(anchors)})" if anchors else "A->B(ctx)") + at
-    full_arm = "A->B" + at
+    full_arm = ("A->B(full+kn)" if key_renorm else "A->B") + at
     if option_format == "letters":  # same rows, options listed A-D, cached as <name>_abcd
         specs = [with_letter_options(s) for s in specs]
     elif option_format == "chat":  # same rows, Qwen3 chat template, cached as <name>_chat
@@ -410,13 +413,14 @@ def evaluate_benchmark(
                                 split=split, bridge=bridge, srope=srope, trope=trope,
                                 sink=native_sink if split == "ctx" else 0,
                                 window=native_window if split == "ctx" else 0,
+                                key_renorm=key_renorm,
                             )
                         else:
                             ids = _encode(dtok, row.prompt)
                             prompt = torch.tensor([ids], dtype=torch.long)
                             res = arm_mod.run_bridged(pmodel, dmodel, get_mapper(), prompt,
                                                       bridge=bridge, source_rope=srope, target_rope=trope,
-                                                      prefix_len=_user_turn_end(dtok, ids))
+                                                      prefix_len=_user_turn_end(dtok, ids), key_renorm=key_renorm)
                             val = _score(dmodel, dtok, row, res.logits, res.cache)
                         ab_store.put(key, comp, val)
                     correct.setdefault(arm_label, []).append(float(val["correct"]))

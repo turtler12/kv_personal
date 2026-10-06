@@ -59,6 +59,9 @@ def build_parser() -> argparse.ArgumentParser:
                          help="ctx mode: B natively processes the last W context tokens (earlier hand-off)")
     p_bench.add_argument("--calibration", default="fineweb-1k",
                          help="mapper calibration preset; non-default arms are labelled A->B...@<name>")
+    p_bench.add_argument("--key-renorm", action="store_true",
+                         help="re-apply the decode model's per-head key RMSNorm (k_norm) to mapped keys "
+                              "before its RoPE (undoes ridge shrinkage of key norms); arms get '+kn'")
     p_bench.add_argument("--with-timing", action="store_true",
                          help="after scoring, also run `kvt timing` (end-to-end TTFT) for the same pair(s) "
                               "and benchmarks; skipped for CPU-offloaded models (timings would be meaningless)")
@@ -144,7 +147,7 @@ def main(argv: list[str] | None = None) -> int:
             transfer_splits=("ctx", "full") if args.transfer_split == "both" else (args.transfer_split,),
             option_format=args.option_format,
             native_sink=args.native_sink, native_window=args.native_window,
-            calibration=args.calibration,
+            calibration=args.calibration, key_renorm=args.key_renorm,
         )
         _emit(report, tables.render_benchmark_table(report), as_json=args.json,
               command="evaluate-benchmark")
