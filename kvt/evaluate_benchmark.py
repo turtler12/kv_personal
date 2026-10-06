@@ -274,6 +274,7 @@ def evaluate_benchmark(
     native_window: int = 0,
     calibration: str = DEFAULT_CALIBRATION,
     key_renorm: bool = False,
+    k: int | None = None,
     device: str = "cuda:0",
     dtype: str = "bfloat16",
 ) -> dict[str, Any]:
@@ -291,6 +292,8 @@ def evaluate_benchmark(
     # Native-anchored ctx variants get their own arm label (and so their own cache entries).
     # Transfer arms from a non-default calibration get an "@name" suffix: own labels, own results.
     at = "" if calibration == DEFAULT_CALIBRATION else f"@{calibration}"
+    if k is not None:  # a specific cached k instead of the NRMSE-selected one: own arm labels
+        at += f"@k{k}"
     anchors = ([f"sink{native_sink}"] * bool(native_sink) + [f"win{native_window}"] * bool(native_window)
                + ["kn"] * bool(key_renorm))
     ctx_arm = (f"A->B(ctx+{'+'.join(anchors)})" if anchors else "A->B(ctx)") + at
@@ -318,7 +321,7 @@ def evaluate_benchmark(
     for decode_name in decode_names:
         target_pin = resolve(decode_name)
         rec = store.find(prefill_name, decode_name, lam=_LAMBDA, stride=calib.capture_stride,
-                         standardize=_STANDARDIZE, calib_key=calib_key)
+                         standardize=_STANDARDIZE, calib_key=calib_key, k=k)
         _dst: dict[str, Any] = {"digest": rec.digest if rec else None}
 
         def get_decode() -> tuple[Any, Any, Any]:
@@ -338,7 +341,7 @@ def evaluate_benchmark(
                     _dst["digest"] = rec.digest
                 else:
                     lm = learn(prefill_name, decode_name, ridge_lambda=_LAMBDA, calibration=calib,
-                               device=device, dtype=dtype)
+                               device=device, dtype=dtype, k=k)
                     _dst["artifact"] = lm.artifact
                     _dst["digest"] = lm.artifact.digest()
             return _dst["artifact"]
