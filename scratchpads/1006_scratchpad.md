@@ -347,3 +347,21 @@ so the per-doc RAM at 4→8 ≈ 1.7→4. The debate's hidden-size-scaling worry 
   Also report the gap to B→B and to B's question-only (qonly) floor.
 - Report caveats: the HF doc sweep is cs1k while the leader is cs4k (compare within cs1k); single distillation
   seed; the KV docs sweep holds steps fixed; 4→8 is an untouched replication.
+
+### Iter 11 (18:10 UTC = 02:10 user-local; user: "make full use of GPU till 7am", i.e. 23:00 UTC; look for simpler baselines)
+**Results:**
+- **nocal ties the leader on needle**: hf_d50_nocal@fineweb-16k-s16 (Recolor base only, NO attention calibration)
+  .969 vs hf_d50_cs4k .963 (screen). ⇒ On a dense 16k base the learned stage adds nothing to needle. The simpler
+  method is "Recolor moment-matching fit densely on long FineWeb". Plain dense top-k ridge (ridge16k_s16) is only .800,
+  so Recolor's structure matters, not just the data.
+- **needle2c confirms** (frozen 20 var × 6 lengths): dense HF .958 (screen .963, no winner's curse), kv_B16k .900,
+  hf4k .892, ridge16k_s16 .842. Ordering preserved.
+- **KVLingo on the dense base, QA**: SHORT +.021 [+.002,+.040] p=.034; LONG +.056 [+.013,+.100] p=.009
+  (w/o ContractNLI +.026 n.s.). Its QA is at least as good as dense HF's. Needle is worse (.912 vs .963).
+- **qonly floors (document omitted)**: quality A .392 / B .426; bamboo A .488 / B .583 → the transfers (≥.61 / ≥.71)
+  clearly use the document. **ContractNLI: A_qonly .540 > A-with-doc .482**. The 1.7B does WORSE with the
+  contract than without it, so "beats A→A on ContractNLI" is a weak baseline. B_qonly .382.
+  ⇒ the report must lead with LONG w/o ContractNLI and say why.
+**Queue (finals interleaved so they finish by ~22:00 UTC):** nocal QA 1.7→4 → qonly 4→8 → cs4k QA 4→8 → kv d500, d50
+(3-point docs shape with d200) → nocal fit+QA 4→8 → kv d200 dense fit+QA 4→8 (provisional D*; swap if d500 clearly wins)
+→ ridge16k_s16 4→8 → fillers: kv d1000, hf cs1k d200/50/500, reseed, kv r4/r64.
