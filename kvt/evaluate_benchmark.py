@@ -85,6 +85,15 @@ def _split_tokens(tokenizer: Any, row: BenchmarkRow) -> tuple[list[int], list[in
     return ctx_ids, tail_ids
 
 
+def _user_turn_end(tokenizer: Any, ids: list[int]) -> int | None:
+    """Index of the chat end-of-user-turn token (<|im_end|>) in `ids`, else None. In chat format
+    the assistant turn (header + prefill + answer) belongs to model B: A->B hands off there."""
+
+    convert = getattr(tokenizer, "convert_tokens_to_ids", None)
+    eot = convert("<|im_end|>") if convert is not None else None
+    return ids.index(eot) if isinstance(eot, int) and eot in ids else None
+
+
 def _prefill(model: Any, ids: list[int]) -> tuple:
     torch = _torch()
     return arm_mod.run_native(model, torch.tensor([ids], dtype=torch.long)).cache
@@ -110,7 +119,12 @@ def _score(model: Any, tokenizer: Any, row: BenchmarkRow, logits: Any, cache: tu
     ]
     nlls = [score_continuation(model, logits, cache, c) for c in choices]
     pred = int(np.argmin(np.asarray(nlls)))
-    return {"choice_nll": nlls, "predicted": pred, "label": row.label, "correct": pred == row.label}
+    out = {"choice_nll": nlls, "predicted": pred, "label": row.label, "correct": pred == row.label}
+    if all(c.shape[1] == 1 for c in choices):  # single-token options: how much of the model's
+        # next-token probability actually lands on them (reliability of letter scoring; want ~1)
+        probs = logits.float().softmax(-1)[0]
+        out["option_mass"] = float(sum(probs[int(c[0, 0])] for c in choices))
+    return out
 
 
 def _native_result(
@@ -141,6 +155,8 @@ def _transfer_split_result(
             tail on that shared bridged cache.
     "full": A's context cache is reused; A extends it with tail[:-1], the whole prefix is
             bridged (per question, since it includes the question), and B decodes the final token.
+            Chat format: A extends with the user part of the tail only (up to <|im_end|>); B
+            decodes the whole assistant turn (header + prefill) -- A only ever sees user text.
             Identical split to the non-amortized `run_bridged` default (all-but-last on A).
 
     Optional native anchoring for "ctx" (both cheap, both exact for the tokens they cover):
@@ -176,8 +192,10 @@ def _transfer_split_result(
         bridged = prefixes.get(row.context, f"bridged:{bridge}:s{sink}:w{w}", _anchored)
         logits, cache = _decode_tail(dmodel, b_ids, bridged)
     else:
-        a_prefix = a_ctx if len(tail_ids) == 1 else _decode_tail(pmodel, tail_ids[:-1], a_ctx)[1]
-        logits, cache = _decode_tail(dmodel, tail_ids[-1:], _bridge(a_prefix))
+        cut = _user_turn_end(dtok, tail_ids)  # chat: A gets the whole user turn, B the assistant turn
+        cut = len(tail_ids) - 1 if cut is None else cut
+        a_prefix = a_ctx if cut == 0 else _decode_tail(pmodel, tail_ids[:cut], a_ctx)[1]
+        logits, cache = _decode_tail(dmodel, tail_ids[cut:], _bridge(a_prefix))
     return _score(dmodel, dtok, row, logits, cache)
 
 
@@ -305,7 +323,8 @@ def evaluate_benchmark(
 
                 # A->B transfer arms. `split` sets where prefill (A) hands off to decode (B):
                 #   "ctx"  -> A prefills the context only; B runs the tail (question) + scores.
-                #   "full" -> A prefills the whole prompt; B only decodes the answer (historical
+                #   "full" -> A prefills the whole prompt (chat: the whole user turn; B gets the
+                #             assistant turn); B only decodes the answer (historical
                 #             last-token boundary). Non-split benchmarks have only the "full" arm.
                 arm_plan: list[tuple[str, str, str]] = []
                 if row.context is not None and "ctx" in transfer_splits:
@@ -332,9 +351,11 @@ def evaluate_benchmark(
                                 window=native_window if split == "ctx" else 0,
                             )
                         else:
-                            prompt = torch.tensor([_encode(dtok, row.prompt)], dtype=torch.long)
+                            ids = _encode(dtok, row.prompt)
+                            prompt = torch.tensor([ids], dtype=torch.long)
                             res = arm_mod.run_bridged(pmodel, dmodel, get_mapper(), prompt,
-                                                      bridge=bridge, source_rope=srope, target_rope=trope)
+                                                      bridge=bridge, source_rope=srope, target_rope=trope,
+                                                      prefix_len=_user_turn_end(dtok, ids))
                             val = _score(dmodel, dtok, row, res.logits, res.cache)
                         ab_store.put(key, comp, val)
                     correct.setdefault(arm_label, []).append(float(val["correct"]))

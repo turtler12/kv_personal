@@ -168,7 +168,7 @@ class TestBenchmarkLoading(unittest.TestCase):
         self.assertEqual(row.prompt, row.context + row.tail)
 
     def test_chat_options_same_rows_letters_after_assistant_header(self) -> None:
-        from kvt.benchmarks.spec import CHAT_CLOSE, CHAT_OPEN, with_chat_options
+        from kvt.benchmarks.spec import CHAT_CLOSE, CHAT_OPEN, CHAT_PREFILL, with_chat_options
 
         records = [{"premise": f"Contract {d}. " * 30, "hypothesis": f"hyp {h}", "label": h % 3}
                    for d in range(3) for h in range(17)]
@@ -179,10 +179,11 @@ class TestBenchmarkLoading(unittest.TestCase):
         self.assertEqual([r.exact_id for r in chat], [r.exact_id for r in text])
         self.assertEqual([r.label for r in chat], [r.label for r in text])
         row = chat[0]
-        self.assertEqual(row.choices, ["A", "B", "C"])  # bare letters: first assistant token
+        self.assertEqual(row.choices, ["A", "B", "C"])  # bare letters, scored after the prefill
         self.assertEqual(row.context, CHAT_OPEN + text[0].context)
         self.assertTrue(row.tail.endswith("\nA. No\nB. Yes\nC. Not mentioned"
-                                          "\n\nAnswer with the letter of the correct option." + CHAT_CLOSE))
+                                          "\n\nAnswer with the letter of the correct option."
+                                          + CHAT_CLOSE + CHAT_PREFILL))
         self.assertNotIn("\nAnswer:", row.tail)
         self.assertEqual(row.prompt, row.context + row.tail)
 

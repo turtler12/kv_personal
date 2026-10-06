@@ -214,18 +214,22 @@ def _letter_options(text: str, choices: list[str]) -> tuple[str, list[str]]:
 CHAT_OPEN = "<|im_start|>user\n"
 CHAT_CLOSE = "<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n"
 CHAT_INSTRUCTION = "\n\nAnswer with the letter of the correct option."
+# Assistant prefill: Qwen3 answers MC as "The correct answer is **B**", so the scored slot (bare
+# letter right after "**") is where the model actually puts the letter. Belongs to the assistant
+# turn, i.e. to model B in every transfer split.
+CHAT_PREFILL = "The correct answer is **"
 
 
 def _chat_options(text: str, choices: list[str]) -> tuple[str, list[str]]:
-    """Question text (answer cue dropped) + lettered options + instruction + assistant header;
-    choices become the bare letter tokens the assistant would emit first."""
+    """Question text (answer cue dropped) + lettered options + instruction + assistant header +
+    assistant prefill; choices are the bare letters scored right after the prefill."""
 
     if len(choices) > len(_LETTERS):
         raise ValueError(f"too many options to letter: {len(choices)}")
     letters = _LETTERS[: len(choices)]
     listing = "".join(f"\n{letter}. {choice.strip()}" for letter, choice in zip(letters, choices))
     body = text[: -len(_ANSWER_CUE)] if text.endswith(_ANSWER_CUE) else text.rstrip()
-    return f"{body}{listing}{CHAT_INSTRUCTION}{CHAT_CLOSE}", list(letters)
+    return f"{body}{listing}{CHAT_INSTRUCTION}{CHAT_CLOSE}{CHAT_PREFILL}", list(letters)
 
 
 def with_chat_options(spec: BenchmarkSpec) -> BenchmarkSpec:
