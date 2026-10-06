@@ -79,11 +79,17 @@ def select_calibration_tokens(
     """
 
     requested = spec.train_sequences + spec.selection_prompts
+    # Candidates are selected BEFORE the exact-length filter, so longer targets need a bigger
+    # candidate pool: only a small fraction of FineWeb docs reach e.g. 4096 tokens. Oversample
+    # quadratically in length (8x at 1024 -- unchanged from the original pipeline -- 128x at 4096),
+    # capped by scan_limit. scan_limit must therefore also grow for long presets (see fineweb_at).
+    factor = max(1, spec.sequence_length // 1024)
+    oversample = 8 if factor == 1 else 8 * factor * factor
     manifest = load_and_select_dataset_samples(
         path=spec.dataset.dataset_id,
         name=spec.dataset.name,
         split=spec.dataset.split,
-        count=min(requested * 8, spec.scan_limit),
+        count=min(requested * oversample, spec.scan_limit),
         text_key=spec.dataset.text_key,
         id_key=spec.dataset.id_key,
         namespace=spec.namespace,
