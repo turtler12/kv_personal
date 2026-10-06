@@ -260,6 +260,32 @@ def delta_cmd(c1: str, c2: str, a: str, b: str, benches: list[str]) -> None:
               f"Δacc {da[0]:+.3f} [{da[1]:+.3f},{da[2]:+.3f}]")
 
 
+def abspos_cmd(cfgs: list[str], a: str, b: str, benches: list[str] = NEEDLE2) -> None:
+    """Needle accuracy by CONTEXT LENGTH (rows) x ABSOLUTE needle position (cols): separates
+    'fails past the fitted position range' from 'fails when the context is long'."""
+    import json
+
+    from kvt.benchmarks.needle2 import _path as n2path
+
+    meta = {f"needle-v2-{r['length']}-{r['variation']}": r for r in json.loads(n2path().read_text())["rows"]}
+    edges = [0, 1024, 2048, 4096, 8192, 16384, 32768]
+    labels = ["<1k", "1-2k", "2-4k", "4-8k", "8-16k", "16-32k"]
+    for cfg in cfgs:
+        cells: dict = {}
+        for x in benches:
+            for eid, (c, _lp) in rows_transfer(cfg, a, b, x).items():
+                m = re.search(r"(needle-v2-\d+-\d+)", str(eid))
+                r = meta[m.group(1)]
+                pos = r["depth"] * r["tokens"]
+                bi = max(i for i in range(len(edges) - 1) if pos >= edges[i])
+                cells.setdefault((r["length"], bi), []).append(c)
+        print(f"\n#### {cfg}: needle acc by context length × absolute needle position (n per cell)\n")
+        print("| context | " + " | ".join(labels) + " |"); print("|" + "---|" * (len(labels) + 1))
+        for L in sorted({k[0] for k in cells}):
+            print(f"| {L // 1024}k | " + " | ".join(
+                f"{np.mean(cells[(L, i)]):.2f} ({len(cells[(L, i)])})" if (L, i) in cells else "" for i in range(len(labels))) + " |")
+
+
 def fit_info(cfg: str, a: str, b: str) -> str:
     log = Q / "logs" / f"{cfg}__fit__{a}-{b}.log"
     if not log.exists():
@@ -390,7 +416,7 @@ def default_cfgs() -> list[str]:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["jobs", "require", "summary", "plots", "delta"])
+    ap.add_argument("cmd", choices=["jobs", "require", "summary", "plots", "delta", "abspos"])
     ap.add_argument("cfgs", nargs="*")
     ap.add_argument("--pair", default="1.7B-4B")
     ap.add_argument("--what", default="fit,needle")
@@ -402,6 +428,8 @@ def main() -> None:
                 print(line)
     elif args.cmd == "require":
         require(args.cfgs[0], a, b)
+    elif args.cmd == "abspos":
+        abspos_cmd(args.cfgs, a, b)
     elif args.cmd == "delta":
         delta_cmd(args.cfgs[0], args.cfgs[1], a, b, NEEDLE2)
     elif args.cmd == "summary":

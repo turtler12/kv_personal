@@ -217,11 +217,26 @@ class _Calibrations(dict):
     def __missing__(self, name: str) -> CalibrationSpec:
         # Longest existing preset P with name == P + "-" + tag (P is a base fineweb-* preset that has
         # no tag of its own): same base docs as P, store-key-only tag.
+        # Leading STRUCTURAL tokens right after the base change the docs for real (and the key):
+        #   -s<N> capture stride, -n<N> train docs, -ns<N> re-seeded doc set (namespace).
+        # Everything from the first non-structural token on is the store-key-only tag.
         if isinstance(name, str):
             bases = [k for k in list(self) if name.startswith(k + "-") and not self[k].tag]
             if bases:
                 base = max(bases, key=len)
-                spec = replace(self[base], tag=name[len(base) + 1:])
+                spec = self[base]
+                toks = name[len(base) + 1:].split("-")
+                while toks:
+                    m = re.fullmatch(r"(ns|s|n)(\d+)", toks[0])
+                    if not m:
+                        break
+                    kind, val = m.group(1), int(m.group(2))
+                    spec = (replace(spec, capture_stride=val) if kind == "s" else
+                            replace(spec, train_sequences=val) if kind == "n" else
+                            replace(spec, namespace=f"{spec.namespace}-ns{val}"))
+                    toks.pop(0)
+                if toks:
+                    spec = replace(spec, tag="-".join(toks))
                 self[name] = spec
                 return spec
         raise KeyError(name)
