@@ -252,3 +252,7 @@ reconstructed by all maps (40–80% relative error). Plot: plots/posdrift_1.7B-4
   QuALITY and ARC-C remain ≤ A→A for every method. KVLingo is the only family with sig. gains over A→A.
 ### Iter 6 (queued): KVLingo docs {200 ✓, 500, 1000} on B16k. ### Iter 7: HeteroFold docs {50,200,500} on
 4k base with 1k calibration docs (hf4k_d<N>_cs1k). Both ahead of the iter-5 ridge diagnostics.
+- (15:50) Long-QA CIs now **document-clustered** (questions sharing an article/contract/paper resampled
+  together; `qadelta`). Effect: kv_r16_d200 LONG +.031 → [−.007,+.072] (no longer sig.); surviving
+  significant per-benchmark gains over A→A: **ContractNLI +.082 [+.03,+.14] (kv_r16_d200)** and
+  **HellaSwag +.042 [+.01,+.07] (kv_r16_d200_B16k)**. No method yet beats A→A on POOLED short or long QA.
