@@ -49,8 +49,9 @@ PY = "uv run -q --project research/kv-transfer python"
 def parse(cfg: str) -> dict:
     if cfg == "ridge":
         return dict(method="ridge", calib="fineweb-1k", learn=[], family="ridge", docs=50)
-    if cfg == "ridge4k":  # control: closed-form ridge fitted at 4k, no attention calibration
-        return dict(method="ridge", calib="fineweb-4k", learn=[], family="ridge", docs=50, L=4)
+    m = re.fullmatch(r"ridge(\d+)k", cfg)  # closed-form ridge fitted on fineweb-<L>k docs (base-length sweep)
+    if m:
+        return dict(method="ridge", calib=f"fineweb-{m[1]}k", learn=[], family="ridge", docs=50, L=int(m[1]))
     if cfg == "hf4k_d50":
         return dict(method="heterofold", calib="fineweb-4k", learn=[], family="hf4k", docs=50, L=4)
     # HeteroFold: hf_d<N> (1k calibration) or hf<L>k_d<N>, optional _t<T> attention-calibration tail
