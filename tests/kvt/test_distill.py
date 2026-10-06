@@ -221,9 +221,12 @@ class TestConfig(unittest.TestCase):
     def test_resolve_variants(self) -> None:
         from kvt.distill import DistillConfig
 
-        self.assertEqual(DistillConfig.resolve(None).steps, 200)  # frugal, heterofold-scale default
-        self.assertEqual(DistillConfig.resolve(None).distill_docs, 50)
+        self.assertEqual(DistillConfig.resolve(None).steps, 400)
+        self.assertEqual(DistillConfig.resolve(None).distill_docs, 200)
+        self.assertEqual(DistillConfig.resolve(None).distill_rank, 16)  # low-rank residual default
+        self.assertEqual(DistillConfig.resolve(None).continuation_len, 128)
         self.assertFalse(DistillConfig.resolve(None).center_ridge)  # paper-faithful no-bias map
+        self.assertEqual(DistillConfig.resolve({"distill_rank": 8}).distill_rank, 8)
         self.assertEqual(DistillConfig.resolve("distill-smoke").steps, 20)
         self.assertEqual(DistillConfig.resolve({"steps": 7, "center_ridge": True}).steps, 7)
         self.assertTrue(DistillConfig.resolve({"center_ridge": True}).center_ridge)

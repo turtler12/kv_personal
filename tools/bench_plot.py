@@ -140,13 +140,11 @@ def plot_benchmark(name: str, *, split: bool, out_dir: Path) -> None:
     ax.set_title(f"{name}  (transfer A→B vs native; calibration {CALIB})")
     ax.grid(True, axis="y", alpha=0.25)
     ax.legend(loc="best", fontsize=9, title="transfer method")
-    note = "" if not missing else "  [missing: " + ", ".join(missing) + "]"
-    if missing:
-        ax.text(0.5, -0.14, note, transform=ax.transAxes, ha="center", fontsize=6, color="crimson")
     out = out_dir / f"{name}_1.7B-4B-8B.png"
     fig.tight_layout()
     fig.savefig(out, dpi=140, bbox_inches="tight")
     plt.close(fig)
+    note = "" if not missing else "  [omitted (no cache): " + ", ".join(missing) + "]"
     print(f"wrote {out}{note}")
 
 

@@ -45,6 +45,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_learn.add_argument("--distill-docs", type=int, default=None,
                          help="ridge_distill: number of FineWeb self-distillation docs (Stage 2); "
                               "overrides the config default. For the n_train doc-count sweep.")
+    p_learn.add_argument("--distill-rank", type=int, default=None,
+                         help="ridge_distill: low-rank residual rank for Stage 2 (0 = full weights); "
+                              "overrides the config default. Smaller rank regularises the adapter.")
     p_learn.add_argument("--attn-smoke", action="store_true",
                          help="heterofold: tiny attention-calibration config (few docs/epochs) for a "
                               "fast GPU pipeline check; not a real calibration")
@@ -257,6 +260,8 @@ def main(argv: list[str] | None = None) -> int:
                 _distill_over = {"center_ridge": args.center_ridge}
                 if args.distill_docs is not None:
                     _distill_over["distill_docs"] = args.distill_docs
+                if args.distill_rank is not None:
+                    _distill_over["distill_rank"] = args.distill_rank
                 distill_cfg: Any = _dc.replace(base_distill, **_distill_over)
                 lm = learn(args.prefill, decode, k=args.k, device=args.device, dtype=args.dtype,
                            calibration=CALIBRATIONS[args.calibration], fit_device=args.fit_device,

@@ -42,27 +42,34 @@ class DistillConfig:
     # Stage-1 (ridge base) knobs:
     nu: int = 2                       # relative-depth band: # source layers per target layer
     center_ridge: bool = False        # False = paper no-bias uncentered map; True = centered (current ridge)
+    # Adapter size: distill_rank > 0 trains only a LOW-RANK residual W = W0 + A[in,r] @ B[r,out] on
+    # the frozen ridge weights W0 (B init 0 -> starts exactly at the base), folded into the final map
+    # at save time. r=0 trains the full weight matrix (~150M params -> overfits tiny data). A small
+    # rank regularises the ~150M-param full map down to r*(in+out) params/layer so it generalises
+    # from a modest number of docs (the reason the full-weight distill never beat its ridge base).
+    distill_rank: int = 16
+    distill_init_std: float = 0.02
     # Stage-2 (self-distillation) knobs. Scaled to MATCH the repo's frugal ridge/heterofold regime
     # (heterofold calibrates on 50 train + 25 held-out FineWeb docs, tail 64) -- NOT the paper's
     # 2000-doc / 5000-step chat-SFT regime. The loss, schedule, and no-bias map stay paper-faithful;
     # only the data/step budget is cut for a fast, fair same-scale comparison. Scale up via config.
-    steps: int = 200                  # AdamW steps (paper App. E uses 5000 on a huge streamed set)
+    steps: int = 400                  # AdamW steps (paper App. E uses 5000 on a huge streamed set)
     lr: float = 3e-4                  # the paper's one tuned knob (per-pair sweep NOT implemented)
     weight_decay: float = 0.0         # paper: none
     warmup_frac: float = 0.05         # cosine schedule, 5% warmup
     grad_clip: float = 1.0
     eff_batch: int = 8                # docs per optimizer step (gradient accumulation), paper App. E
-    distill_docs: int = 50            # FineWeb docs for Stage 2 (= heterofold cal_train; disjoint from base)
-    heldout_docs: int = 25            # held-out docs for checkpoint selection (= heterofold cal_heldout)
+    distill_docs: int = 200           # FineWeb docs for Stage 2 (disjoint from the base's fit docs)
+    heldout_docs: int = 25            # held-out docs for checkpoint selection
     distill_seq_len: int = 1024       # FineWeb doc length for Stage 2 (= the default fineweb-1k length)
-    continuation_len: int = 64        # supervised continuation span per doc (= heterofold tail_window)
+    continuation_len: int = 128       # supervised continuation span per doc
     # Teacher support for the KL. None (default) = exact full-vocab forward KL (paper Eq. 3.3),
     # teacher computed on the fly (memory-light, no logit storage). An int K uses a precomputed
     # top-K teacher instead: cheaper, but a BIASED approximation of the full KL -- the teacher is
     # renormalised over its top-K support (q = p/Z), so both the loss value and its gradient use q
     # on the top-K and drop the teacher's off-support mass. Off by default; use only for smoke runs.
     teacher_topk: int | None = None
-    eval_every: int = 25              # steps between held-out KL evaluations / checkpoints
+    eval_every: int = 50              # steps between held-out KL evaluations / checkpoints
     train_means: bool = False         # also train the centering means (default: freeze them)
     max_train_docs: int | None = None # cap train docs (smoke); None = all distill_docs
 
@@ -86,7 +93,7 @@ DISTILL_CONFIGS: dict[str, DistillConfig] = {
     # Fast CPU/2-example GPU gate: tiny docs, few steps (CLAUDE.md rule 4).
     "distill-smoke": DistillConfig(
         steps=20, distill_docs=6, heldout_docs=2, distill_seq_len=128, continuation_len=16,
-        eff_batch=2, eval_every=10, teacher_topk=64,
+        eff_batch=2, eval_every=10, teacher_topk=64, distill_rank=4,
     ),
 }
 
@@ -329,22 +336,33 @@ def distill_artifact(
             teacher.append((top_i.detach().cpu(), top_p.detach().cpu()))
             del out, logits
 
-    # ---- trainable params: per (layer, kind) coef (init from ridge); means frozen by default ----
+    # ---- trainable params init from ridge; means frozen by default. rank==0 trains the full coef;
+    # rank>0 freezes W0 and trains only the low-rank residual A@B (B init 0 => starts at the base). ----
+    rank = int(cfg.distill_rank)
     params: list[Any] = []
-    coefs: dict[tuple[int, str], Any] = {}
+    coefs: dict[tuple[int, str], Any] = {}            # rank==0: trainable coef; rank>0: frozen W0
+    lora: dict[tuple[int, str], tuple[Any, Any]] = {}  # rank>0: (A, B) trainable residual factors
     means: dict[tuple[int, str], tuple[Any, Any]] = {}
     for li, lm in enumerate(base.layer_maps):
         for kind, head_maps in (("key", lm.key_maps), ("value", lm.value_maps)):
             x_mean, coef, y_mean = reconstruct_layer_affine(head_maps)
-            coef = coef.to(train_dev, torch.float32).clone().requires_grad_(True)
+            coef = coef.to(train_dev, torch.float32)
             x_mean = x_mean.to(train_dev, torch.float32)
             y_mean = y_mean.to(train_dev, torch.float32)
             if cfg.train_means:
                 y_mean = y_mean.clone().requires_grad_(True)
                 params.append(y_mean)
+            if rank > 0:
+                in_f, out_f = int(coef.shape[0]), int(coef.shape[1])
+                a = (torch.randn(in_f, rank, device=train_dev) * cfg.distill_init_std).requires_grad_(True)
+                b = torch.zeros(rank, out_f, device=train_dev).requires_grad_(True)
+                lora[(li, kind)] = (a, b)
+                params += [a, b]
+            else:
+                coef = coef.clone().requires_grad_(True)
+                params.append(coef)
             coefs[(li, kind)] = coef
             means[(li, kind)] = (x_mean, y_mean)
-            params.append(coef)
     opt = torch.optim.AdamW(params, lr=cfg.lr, weight_decay=cfg.weight_decay)
 
     source_layers = {lm.target_layer: lm.source_layers for lm in base.layer_maps}
@@ -364,7 +382,11 @@ def distill_artifact(
                     positions=positions, source_rope=None, kind=kind,
                 )  # [1, s, in_features]
                 x_mean, y_mean = means[(layer, kind)]
-                flat = (feats.to(train_dev, torch.float32) - x_mean) @ coefs[(layer, kind)] + y_mean
+                centered = feats.to(train_dev, torch.float32) - x_mean
+                flat = centered @ coefs[(layer, kind)] + y_mean  # W0 (frozen if rank>0)
+                if rank > 0:  # + low-rank residual A@B (differentiable)
+                    a, b = lora[(layer, kind)]
+                    flat = flat + (centered @ a) @ b
                 s = flat.shape[1]
                 heads = flat.view(1, s, n_kv, head_dim).permute(0, 2, 1, 3)  # [1, n_kv, s, d]
                 if kind == "key":
@@ -414,7 +436,16 @@ def distill_artifact(
         return sum(vals) / len(vals)
 
     def _snapshot() -> dict[tuple[int, str], Any]:
+        if rank > 0:
+            return {k: (a.detach().clone(), b.detach().clone()) for k, (a, b) in lora.items()}
         return {key: coef.detach().clone() for key, coef in coefs.items()}
+
+    def _eff_coef(key: tuple[int, str]) -> Any:
+        """Effective coef [in, out] from the best checkpoint: W0 + A@B (low-rank) or the full coef."""
+        if rank > 0:
+            a, b = best["state"][key]
+            return coefs[key] + a @ b
+        return best["state"][key]
 
     best = {"loss": float("inf"), "state": _snapshot(), "step": -1}
 
@@ -446,8 +477,6 @@ def distill_artifact(
         print(f"distill {prefill}->{decode}: WARNING best held-out KL={best['loss']:.4f} is the "
               f"UNDISTILLED ridge base (step -1); self-distillation did not improve over the base.",
               flush=True)
-    for key, state in best["state"].items():
-        coefs[key] = state
     new_layer_maps: list[TargetLayerMap] = []
     for lm in base.layer_maps:
         layer = lm.target_layer
@@ -456,8 +485,8 @@ def distill_artifact(
         new_layer_maps.append(TargetLayerMap(
             target_layer=layer,
             source_layers=lm.source_layers,
-            key_maps=reslice_layer_affine(lm.key_maps, coefs[(layer, "key")], yk, head_dim),
-            value_maps=reslice_layer_affine(lm.value_maps, coefs[(layer, "value")], yv, head_dim),
+            key_maps=reslice_layer_affine(lm.key_maps, _eff_coef((layer, "key")), yk, head_dim),
+            value_maps=reslice_layer_affine(lm.value_maps, _eff_coef((layer, "value")), yv, head_dim),
         ))
 
     del source, target
@@ -468,7 +497,7 @@ def distill_artifact(
         "fit": "ridge_distill", "stage": "distilled", "distill_steps": str(cfg.steps),
         "distill_lr": str(cfg.lr), "distill_docs": str(n_train),
         "distill_continuation": str(cont_len), "distill_teacher_topk": str(cfg.teacher_topk),
-        "distill_best_step": str(best["step"]),
+        "distill_rank": str(rank), "distill_best_step": str(best["step"]),
         "distill_improved": "true" if improved else "false",
     })
     return TransferMapArtifact(
