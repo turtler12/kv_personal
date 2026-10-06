@@ -1,20 +1,15 @@
 #!/usr/bin/env python3
-"""One accuracy plot per benchmark: grey native points for 1.7B/4B/8B, plus each transfer
-method (ridge, heterofold, ridge_distill) for 1.7B->4B and 4B->8B.
+"""One accuracy plot per benchmark: grey native points for 1.7B/4B/8B, plus each transfer series
+(Ridge, HeteroFold-1k, HeteroFold-4k, KVLingo-1k) for 1.7B->4B and 4B->8B.
 
-Layout: x-axis = the DECODE (answering) model size. Native 1.7B/4B/8B sit at x=1.7/4/8 in grey.
-A transfer A->B is plotted at x = size(B) (so 1.7->4 sits next to native 4B, 4->8 next to native 8B),
-coloured by method (same colour across both directions), with a small x-jitter per method. This
-reads as "how close does transfer get to the decode model it targets".
+x-axis = the DECODE (answering) model size. Natives sit at x=1.7/4/8 in grey; a transfer A->B is
+plotted at x = size(B), coloured per series (same colour in both directions) with a small x-jitter.
+Reads whatever caches exist: a series with no selected mapper or no cached rows is simply omitted.
 
 Short-QA (hellaswag/piqa/arc_challenge): option-format text, full arm "A->B", cache key = name.
-Long-context (quality/contractnli/bamboo_*): option-format letters, ctx arm "A->B(ctx)", cache key =
-"<name>_abcd", and native/transfer rows carry prefill="amortized-ctx-v1".
-
-Writes <out-dir>/<benchmark>_1.7B-4B-8B.png (one per benchmark). Run on the node (reads KVT caches),
-then rsync the PNGs back. Usage:
-  python tools/bench_plot.py --out-dir /lambda/nfs/OT/kvt/plots \
-    --short hellaswag piqa arc_challenge --long quality contractnli bamboo_paperqa_16k
+Long-context (quality/contractnli/bamboo_*): letters, ctx arm "A->B(ctx)", key "<name>_abcd", rows
+carry prefill="amortized-ctx-v1". A non-default calibration preset tags the arm "@<preset>".
+Writes <out-dir>/<benchmark>_1.7B-4B-8B.png.
 """
 
 from __future__ import annotations
@@ -38,15 +33,15 @@ from kvt.calibration import CALIBRATIONS  # noqa: E402
 from kvt.registry import resolve  # noqa: E402
 
 DTYPE = "bfloat16"
-CALIB = "fineweb-1k"
 SIZES = {"1.7B": 1.7, "4B": 4.0, "8B": 8.0}
 PAIRS = [("1.7B", "4B"), ("4B", "8B")]
-# method -> (label, colour, x-jitter)
-METHODS = {
-    "ridge":         ("Ridge",         "#eb6834", -0.28),
-    "heterofold":    ("HeteroFold-1k", "#b5179e",  0.00),
-    "ridge_distill": ("KVLingo-1k",    "#1b9e77",  0.28),
-}
+# label, method, calibration preset, colour, x-jitter
+SERIES = [
+    ("Ridge", "ridge", "fineweb-1k", "#eb6834", -0.36),
+    ("HeteroFold-1k", "heterofold", "fineweb-1k", "#b5179e", -0.12),
+    ("HeteroFold-4k", "heterofold", "fineweb-4k", "#118ab2", 0.12),
+    ("KVLingo-1k", "ridge_distill", "fineweb-1k", "#1b9e77", 0.36),
+]
 B = 4000
 RNG = np.random.default_rng(0)
 
@@ -70,76 +65,72 @@ def ci(vals: np.ndarray) -> tuple[float, float]:
     return float(np.percentile(boots, 2.5)), float(np.percentile(boots, 97.5))
 
 
-def sel_digest(prefill: str, decode: str, method: str) -> str | None:
-    spec = CALIBRATIONS[CALIB]
+def sel_digest(prefill: str, decode: str, method: str, calib: str) -> str | None:
+    spec = CALIBRATIONS[calib]
     path = store.selection_path(prefill, decode, lam=0.01, stride=spec.capture_stride,
                                 standardize=False, calib_key=spec.key(), method=method)
-    if not path.exists():
-        return None
-    return json.loads(path.read_text()).get("selected_digest")
+    return json.loads(path.read_text()).get("selected_digest") if path.exists() else None
 
 
-def native_acc(model: str, bench_key: str, split: bool):
-    want = {"benchmark": bench_key, "dtype": DTYPE, "arm": "native",
-            "model_id": resolve(model).model_id}
+def arm_label(base: str, calib: str) -> str:
+    return base if calib == "fineweb-1k" else f"{base}@{calib}"
+
+
+def native_vals(model: str, bench_key: str, split: bool) -> np.ndarray:
+    want = {"benchmark": bench_key, "dtype": DTYPE, "arm": "native", "model_id": resolve(model).model_id}
     if split:
         want["prefill"] = "amortized-ctx-v1"
-    vals = np.array(list(correct(C.native_cache(model, bench_key).path, want).values()))
-    return (float(vals.mean()), ci(vals), len(vals)) if len(vals) else (None, (float("nan"),) * 2, 0)
+    return np.array(list(correct(C.native_cache(model, bench_key).path, want).values()))
 
 
-def transfer_acc(prefill: str, decode: str, method: str, bench_key: str, arm: str, split: bool):
-    digest = sel_digest(prefill, decode, method)
+def transfer_vals(prefill, decode, method, calib, bench_key, base_arm, split) -> np.ndarray:
+    digest = sel_digest(prefill, decode, method, calib)
     if digest is None:
-        return None, (float("nan"),) * 2, 0, None
-    want = {"benchmark": bench_key, "dtype": DTYPE, "arm": arm, "mapper_digest": digest}
+        return np.array([])
+    want = {"benchmark": bench_key, "dtype": DTYPE, "arm": arm_label(base_arm, calib),
+            "mapper_digest": digest}
     if split:
         want["prefill"] = "amortized-ctx-v1"
-    vals = np.array(list(correct(C.transfer_cache(prefill, decode, bench_key).path, want).values()))
-    acc = float(vals.mean()) if len(vals) else None
-    return acc, ci(vals), len(vals), digest
+    return np.array(list(correct(C.transfer_cache(prefill, decode, bench_key).path, want).values()))
 
 
 def plot_benchmark(name: str, *, split: bool, out_dir: Path) -> None:
     bench_key = f"{name}_abcd" if split else name
-    arm = "A->B(ctx)" if split else "A->B"
-    fig, ax = plt.subplots(figsize=(7.2, 5.0))
+    base_arm = "A->B(ctx)" if split else "A->B"
+    fig, ax = plt.subplots(figsize=(7.6, 5.0))
     missing = []
-
-    # grey native points (labelled with size)
     for model, x in SIZES.items():
-        acc, (lo, hi), n = native_acc(model, bench_key, split)
-        if acc is None:
+        v = native_vals(model, bench_key, split)
+        if not len(v):
             missing.append(f"native {model}")
             continue
+        acc, (lo, hi) = float(v.mean()), ci(v)
         ax.errorbar(x, acc, yerr=[[acc - lo], [hi - acc]], fmt="o", ms=9, color="0.45",
                     ecolor="0.7", capsize=3, zorder=3)
         ax.annotate(f"{model}\n{acc:.3f}", (x, acc), textcoords="offset points", xytext=(0, 10),
                     ha="center", fontsize=8, color="0.3")
-
-    # transfer points at x = size(decode), coloured per method
-    seen_labels = set()
+    seen = set()
     for prefill, decode in PAIRS:
-        for method, (label, color, jit) in METHODS.items():
-            acc, (lo, hi), n, digest = transfer_acc(prefill, decode, method, bench_key, arm, split)
-            if acc is None:
-                missing.append(f"{method} {prefill}->{decode}")
+        for label, method, calib, color, jit in SERIES:
+            v = transfer_vals(prefill, decode, method, calib, bench_key, base_arm, split)
+            if not len(v):
+                missing.append(f"{label} {prefill}->{decode}")
                 continue
+            acc, (lo, hi) = float(v.mean()), ci(v)
             x = SIZES[decode] + jit
-            lab = label if label not in seen_labels else None
-            seen_labels.add(label)
-            ax.errorbar(x, acc, yerr=[[acc - lo], [hi - acc]], fmt="D", ms=8, color=color,
-                        ecolor=color, capsize=3, label=lab, zorder=4, alpha=0.95)
+            ax.errorbar(x, acc, yerr=[[acc - lo], [hi - acc]], fmt="D", ms=8, color=color, ecolor=color,
+                        capsize=3, label=None if label in seen else label, zorder=4, alpha=0.95)
+            seen.add(label)
             ax.annotate(f"{prefill}→{decode}", (x, acc), textcoords="offset points", xytext=(0, -14),
                         ha="center", fontsize=6.5, color=color)
-
     ax.set_xticks(list(SIZES.values()))
-    ax.set_xticklabels([f"{m}" for m in SIZES])
+    ax.set_xticklabels(list(SIZES))
     ax.set_xlabel("decode (answering) model — native in grey; transfers sit at their target size")
     ax.set_ylabel("accuracy")
-    ax.set_title(f"{name}  (transfer A→B vs native; calibration {CALIB})")
+    ax.set_title(f"{name}  (transfer A→B vs native)")
     ax.grid(True, axis="y", alpha=0.25)
-    ax.legend(loc="best", fontsize=9, title="transfer method")
+    if seen:
+        ax.legend(loc="best", fontsize=9, title="transfer method")
     out = out_dir / f"{name}_1.7B-4B-8B.png"
     fig.tight_layout()
     fig.savefig(out, dpi=140, bbox_inches="tight")

@@ -54,6 +54,8 @@ class AttnCalibConfig:
     cal_train: int = 50
     cal_heldout: int = 25
     max_train_docs: int | None = None  # cap cal_train docs (smoke); None = all
+    # Captured activations are stored in their native (bf16) dtype and upcast to fp32 at use --
+    # bit-identical to storing fp32, at half the host RAM (needed for cal_train ~500 docs).
     # FLAG (future): calibrating on longer contexts (e.g. a 4096-tok preset + larger tail_window)
     # would better match long-haystack retrieval; kept at the paper-default 1024/tail-64 for now.
 
@@ -239,7 +241,7 @@ def _native_attention_capture(model: Any, tokens: Any, tail: int) -> tuple[list,
 
         def out_hook(_m: Any, _args: tuple, output: Any, *, i: int = i) -> None:
             out = output[0] if isinstance(output, tuple) else output
-            attn_out[i] = out[:, -tail:, :].detach().float().cpu()
+            attn_out[i] = out[:, -tail:, :].detach().cpu()
 
         handles.append(layer.self_attn.register_forward_pre_hook(pre_hook, with_kwargs=True))
         handles.append(layer.self_attn.register_forward_hook(out_hook))
@@ -262,11 +264,11 @@ def _native_attention_capture(model: Any, tokens: Any, tail: int) -> tuple[list,
             q = attn.q_proj(h).view(1, h.shape[1], n_heads, attn.head_dim)
             q = attn.q_norm(q).transpose(1, 2)  # [1, n_heads, tail, d]
             q = rope.apply_keys(q, tail_idx)[0]  # [n_heads, tail, d]
-            q_tail.append(q.float().cpu().clone())
+            q_tail.append(q.cpu().clone())
             key, value = legacy[i]
-            k_full.append(key[0].float().cpu().clone())      # [n_kv, seq, d]
-            v_full.append(value[0].float().cpu().clone())
-            o_tail.append(attn_out[i][0].float().cpu().clone())  # [tail, d_model]
+            k_full.append(key[0].cpu().clone())      # [n_kv, seq, d]
+            v_full.append(value[0].cpu().clone())
+            o_tail.append(attn_out[i][0].cpu().clone())  # [tail, d_model]
     return q_tail, k_full, v_full, o_tail
 
 
@@ -341,8 +343,8 @@ def calibrate_artifact(
         for li, layer in enumerate(mapped):
             # .clone() (outside inference_mode) yields a normal tensor so y0 can feed the
             # autograd-tracked correction during training.
-            y0_key[li].append(layer.keys[0].permute(1, 0, 2).reshape(seq, -1).float().cpu().clone())
-            y0_val[li].append(layer.values[0].permute(1, 0, 2).reshape(seq, -1).float().cpu().clone())
+            y0_key[li].append(layer.keys[0].permute(1, 0, 2).reshape(seq, -1).cpu().clone())
+            y0_val[li].append(layer.values[0].permute(1, 0, 2).reshape(seq, -1).cpu().clone())
         del out, legacy, source, mapped
     del src
     empty_cuda()
@@ -400,18 +402,18 @@ def calibrate_artifact(
         q_pos = tail_idx.to(train_dev)
 
         def doc_loss(di: int) -> Any:
-            y0k = y0_key[li][di].to(train_dev)   # [seq, d] pre-rope key content
-            y0v = y0_val[li][di].to(train_dev)
+            y0k = y0_key[li][di].to(train_dev).float()   # [seq, d] pre-rope key content
+            y0v = y0_val[li][di].to(train_dev).float()
             k_content = apply_correction(y0k, bk, gk).view(seq, n_kv, head_dim).permute(1, 0, 2)
             k_mapped = apply_rope(k_content.unsqueeze(0), cos, sin)[0]  # [n_kv, seq, d]
             v_mapped = apply_correction(y0v, bv, gv).view(seq, n_kv, head_dim).permute(1, 0, 2)
             return calibration_loss(
-                q=q_cap[li][di].to(train_dev),
-                k_native=_repeat_kv(k_cap[li][di].to(train_dev), repeat),
-                v_native=_repeat_kv(v_cap[li][di].to(train_dev), repeat),
+                q=q_cap[li][di].to(train_dev).float(),
+                k_native=_repeat_kv(k_cap[li][di].to(train_dev).float(), repeat),
+                v_native=_repeat_kv(v_cap[li][di].to(train_dev).float(), repeat),
                 k_mapped=_repeat_kv(k_mapped, repeat),
                 v_mapped=_repeat_kv(v_mapped, repeat),
-                o_native=o_cap[li][di].to(train_dev),
+                o_native=o_cap[li][di].to(train_dev).float(),
                 w_o=wo_l, scaling=scaling, q_positions=q_pos, cfg=cfg,
             )
 

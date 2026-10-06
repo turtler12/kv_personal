@@ -455,6 +455,8 @@ def distill_artifact(
             best.update(loss=hl, step=step, state=_snapshot())
 
     _maybe_checkpoint(-1)  # step -1 = the pure ridge base (no training) is a valid candidate
+    print(f"distill {prefill}->{decode}: base (step -1) heldout KL={best['loss']:.4f} "
+          f"(rank={rank}, docs={n_train}, cont={cont_len}, steps={cfg.steps})", flush=True)
     for step in range(cfg.steps):
         for group in opt.param_groups:
             group["lr"] = _cosine_lr(step, cfg)

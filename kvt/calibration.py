@@ -41,6 +41,10 @@ class CalibrationSpec:
     # Chat-format calibration: each sequence = user-turn header + document + end-of-turn + assistant
     # header (Qwen3 template, thinking off), so the mapper sees every chat special token.
     chat_wrap: bool = False
+    # Store-key tag ONLY: distinguishes runs that share the SAME base calibration docs but differ in a
+    # learned-stage knob (HeteroFold --attn-cal-train / KVLingo --distill-docs), so their mappers and
+    # selections don't overwrite each other. Does not affect document selection; empty = old keys.
+    tag: str = ""
 
     def key(self) -> str:
         payload = {
@@ -59,6 +63,8 @@ class CalibrationSpec:
             payload["dedupe"] = True
         if self.chat_wrap:
             payload["chat_wrap"] = True
+        if self.tag:
+            payload["tag"] = self.tag
         return hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()[:12]
 
     def to_dict(self) -> dict[str, Any]:
@@ -202,7 +208,21 @@ def fineweb_at(length: int, *, train_sequences: int = 50, selection_prompts: int
     )
 
 
-CALIBRATIONS: dict[str, CalibrationSpec] = {
+class _Calibrations(dict):
+    """Preset table that also resolves ``fineweb-1k-<tag>`` on demand: the standard fineweb-1k base
+    docs with a store-key-only ``tag`` (CalibrationSpec.tag), so learned-stage variants (e.g. KVLingo
+    rank/doc sweeps ``fineweb-1k-kv-r4-d200``) get their own mapper slot without a code edit."""
+
+    def __missing__(self, name: str) -> CalibrationSpec:
+        prefix = "fineweb-1k-"
+        if isinstance(name, str) and name.startswith(prefix) and len(name) > len(prefix):
+            spec = CalibrationSpec(tag=name[len(prefix):])
+            self[name] = spec
+            return spec
+        raise KeyError(name)
+
+
+CALIBRATIONS: dict[str, CalibrationSpec] = _Calibrations({
     "fineweb-1k": CalibrationSpec(),
     # FineWeb-Edu at longer contexts (same corpus) -- sweep the HeteroFold calibration length by
     # picking a longer preset: `kvt learn --map-method heterofold --calibration fineweb-4k ...`.
@@ -219,6 +239,11 @@ CALIBRATIONS: dict[str, CalibrationSpec] = {
     "fineweb-n100": CalibrationSpec(train_sequences=100, selection_prompts=25),
     "fineweb-n200": CalibrationSpec(train_sequences=200, selection_prompts=25),
     "fineweb-n400": CalibrationSpec(train_sequences=400, selection_prompts=25, scan_limit=20_000),
+    # Learned-stage doc-count sweep on the standard fineweb-1k base (same 50 base docs, 1024 ctx);
+    # only the store key differs. Pair with --attn-cal-train N (heterofold) / --distill-docs N.
+    "fineweb-1k-docs200": CalibrationSpec(tag="docs200"),
+    "fineweb-1k-docs500": CalibrationSpec(tag="docs500"),
+    "fineweb-1k-docs1000": CalibrationSpec(tag="docs1000"),
     "fineweb-n500": CalibrationSpec(train_sequences=500, selection_prompts=25, scan_limit=20_000),
     "fineweb-n1000": CalibrationSpec(train_sequences=1000, selection_prompts=25, scan_limit=40_000),
     "fineweb-4x": CalibrationSpec(train_sequences=200, selection_prompts=10),
@@ -228,5 +253,5 @@ CALIBRATIONS: dict[str, CalibrationSpec] = {
     # Same 800 FineWeb docs as fineweb-16x, chat-wrapped -> isolates the effect of the format.
     "fineweb-chat-16x": CalibrationSpec(train_sequences=800, selection_prompts=10, chat_wrap=True),
     "chat-smoke": CalibrationSpec(train_sequences=6, selection_prompts=2, chat_wrap=True),
-}
+})
 DEFAULT_CALIBRATION = "fineweb-1k"
