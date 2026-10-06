@@ -38,6 +38,14 @@ def build_parser() -> argparse.ArgumentParser:
     p_learn.add_argument("--attn-smoke", action="store_true",
                          help="heterofold: tiny attention-calibration config (few docs/epochs) for a "
                               "fast GPU pipeline check; not a real calibration")
+    p_learn.add_argument("--attn-tail", type=int, default=None,
+                         help="heterofold: calibration query-window size (default 64); larger pairs "
+                              "well with a longer-context calibration preset")
+    p_learn.add_argument("--attn-cal-train", type=int, default=None,
+                         help="heterofold: number of (disjoint) calibration training docs (default 50)")
+    p_learn.add_argument("--attn-cal-heldout", type=int, default=None,
+                         help="heterofold: number of held-out calibration docs for checkpoint selection "
+                              "(default 25)")
 
     p_lm = sub.add_parser("evaluate-lm", help="LM metrics A->B vs B->B")
     p_lm.add_argument("--prefill", required=True)
@@ -220,8 +228,18 @@ def main(argv: list[str] | None = None) -> int:
                 lm = learn_streamed(args.prefill, decode, calibration=CALIBRATIONS[args.calibration],
                                     k_candidates=args.k_candidates, device=args.device, dtype=args.dtype)
             else:
-                attn_cfg = ({"cal_train": 4, "cal_heldout": 2, "epochs": 1, "tail_window": 16,
-                             "max_train_docs": 4} if args.attn_smoke else None)
+                if args.attn_smoke:
+                    attn_cfg: Any = {"cal_train": 4, "cal_heldout": 2, "epochs": 1, "tail_window": 16,
+                                     "max_train_docs": 4}
+                else:
+                    overrides = {}
+                    if args.attn_tail is not None:
+                        overrides["tail_window"] = args.attn_tail
+                    if args.attn_cal_train is not None:
+                        overrides["cal_train"] = args.attn_cal_train
+                    if args.attn_cal_heldout is not None:
+                        overrides["cal_heldout"] = args.attn_cal_heldout
+                    attn_cfg = overrides or None
                 lm = learn(args.prefill, decode, k=args.k, device=args.device, dtype=args.dtype,
                            calibration=CALIBRATIONS[args.calibration], fit_device=args.fit_device,
                            map_method=args.map_method, calibrate=args.calibrate, attn_calib_config=attn_cfg)

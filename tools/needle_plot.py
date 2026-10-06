@@ -29,12 +29,17 @@ B, RNG = 5000, np.random.default_rng(0)
 # S->G (direct) = the no-ridge control: A's KV cache copied straight into B (nearest-depth layer
 # map, no learned ridge) — bridge="direct"/--include-direct, arm label "A->B(direct)" (full split).
 ARMS = (("S→S", "#2a78d6", "o"), ("S→G (ctx)", "#eb6834", "s"), ("S→G (ctx, hetero)", "#b5179e", "P"),
-        ("S→G (full)", "#eda100", "D"), ("S→G (direct)", "#8e63c9", "v"), ("G→G", "#1baf7a", "^"))
-# name -> (cache arm label, mapper method). The arm label encodes the A->B hand-off (ctx/full/direct),
-# NOT the mapping method -- a heterofold ctx run writes "A->B(ctx)" rows under the heterofold mapper
-# digest, so the two ctx series are told apart by which method's canonical selection digest they read.
-TRANSFER = {"S→G (ctx)": ("A->B(ctx)", "ridge"), "S→G (ctx, hetero)": ("A->B(ctx)", "heterofold"),
-            "S→G (full)": ("A->B", "ridge"), "S→G (direct)": ("A->B(direct)", "ridge")}
+        ("S→G (ctx, hetero-4k)", "#118ab2", "X"), ("S→G (full)", "#eda100", "D"),
+        ("S→G (direct)", "#8e63c9", "v"), ("G→G", "#1baf7a", "^"))
+# name -> (cache arm label, mapper method, calibration preset). The arm label encodes the A->B
+# hand-off (ctx/full/direct) AND, for a non-default calibration, an "@preset" suffix; the method +
+# preset pick which canonical selection digest the rows are filtered to. So the three ctx series
+# (ridge fineweb-1k, heterofold fineweb-1k, heterofold quality-4k) are told apart by (arm, digest).
+TRANSFER = {"S→G (ctx)": ("A->B(ctx)", "ridge", "fineweb-1k"),
+            "S→G (ctx, hetero)": ("A->B(ctx)", "heterofold", "fineweb-1k"),
+            "S→G (ctx, hetero-4k)": ("A->B(ctx)@quality-4k", "heterofold", "quality-4k"),
+            "S→G (full)": ("A->B", "ridge", "fineweb-1k"),
+            "S→G (direct)": ("A->B(direct)", "ridge", "fineweb-1k")}
 
 
 def correct(path: Path, want: dict) -> dict[str, float]:
@@ -54,15 +59,14 @@ def main() -> None:
     ap.add_argument("--decode", default="4B")
     ap.add_argument("--out", default="needle.png")
     args = ap.parse_args()
-    calib = CALIBRATIONS["fineweb-1k"]
-
-    def sel_digest(method: str) -> str | None:
-        """Canonical selected mapper digest for this method, or None if not yet selected."""
-        path = store.selection_path(args.prefill, args.decode, lam=0.01, stride=calib.capture_stride,
-                                    standardize=False, calib_key=calib.key(), method=method)
+    def sel_digest(method: str, calib_name: str) -> str | None:
+        """Canonical selected mapper digest for this (method, calibration), or None if not selected."""
+        spec = CALIBRATIONS[calib_name]
+        path = store.selection_path(args.prefill, args.decode, lam=0.01, stride=spec.capture_stride,
+                                    standardize=False, calib_key=spec.key(), method=method)
         return json.loads(path.read_text())["selected_digest"] if path.exists() else None
 
-    digest = {name: sel_digest(method) for name, (_arm, method) in TRANSFER.items()}
+    digest = {name: sel_digest(method, calib) for name, (_arm, method, calib) in TRANSFER.items()}
     # Drop transfer series whose mapper has not been selected yet (e.g. heterofold not run), so a
     # missing method never empties the shared document intersection below.
     transfer = {name: v for name, v in TRANSFER.items() if digest[name] is not None}
@@ -83,7 +87,7 @@ def main() -> None:
         gg = correct(C.native_cache(args.decode, spec.name).path, {**base, "arm": "native", "model_id": pb.model_id})
         sg = {name: correct(C.transfer_cache(args.prefill, args.decode, spec.name).path,
                             {**base, "arm": arm, "mapper_digest": digest[name]})
-              for name, (arm, _method) in transfer.items()}
+              for name, (arm, _method, _calib) in transfer.items()}
         ids = [i for i in ids if i in ss and i in gg and all(i in d for d in sg.values())]
         arm_data = {"S→S": ss, **sg, "G→G": gg}
         X = {name: np.array([arm_data[name][i] for i in ids]) for name, _, _ in arms}
