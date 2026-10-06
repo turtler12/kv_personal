@@ -42,6 +42,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_learn.add_argument("--center-ridge", action="store_true",
                          help="ridge_distill: use the centered/affine ridge base (like the 'ridge' "
                               "method) instead of the paper-faithful no-bias uncentered map")
+    p_learn.add_argument("--distill-docs", type=int, default=None,
+                         help="ridge_distill: number of FineWeb self-distillation docs (Stage 2); "
+                              "overrides the config default. For the n_train doc-count sweep.")
     p_learn.add_argument("--attn-smoke", action="store_true",
                          help="heterofold: tiny attention-calibration config (few docs/epochs) for a "
                               "fast GPU pipeline check; not a real calibration")
@@ -251,7 +254,10 @@ def main(argv: list[str] | None = None) -> int:
 
                 from .distill import DISTILL_CONFIGS, DistillConfig
                 base_distill = DISTILL_CONFIGS["distill-smoke"] if args.distill_smoke else DistillConfig()
-                distill_cfg: Any = _dc.replace(base_distill, center_ridge=args.center_ridge)
+                _distill_over = {"center_ridge": args.center_ridge}
+                if args.distill_docs is not None:
+                    _distill_over["distill_docs"] = args.distill_docs
+                distill_cfg: Any = _dc.replace(base_distill, **_distill_over)
                 lm = learn(args.prefill, decode, k=args.k, device=args.device, dtype=args.dtype,
                            calibration=CALIBRATIONS[args.calibration], fit_device=args.fit_device,
                            map_method=args.map_method, calibrate=args.calibrate,

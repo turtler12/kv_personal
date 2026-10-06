@@ -214,6 +214,11 @@ CALIBRATIONS: dict[str, CalibrationSpec] = {
     # 4x the default's fitted positions (200 vs 50 FineWeb docs, same length/stride): the k-sweep's
     # held-out NRMSE rises from k=2 on (overfitting), i.e. the ridge map is data-limited. 10
     # selection docs keep the stride-1 held-out capture small enough to fit beside 4x train data.
+    # n_train doc-count sweep at the default 1024 context (same FineWeb corpus, stride 4): vary only
+    # the number of training documents. fineweb-1k == n50. Used by tools/ntrain_sweep.
+    "fineweb-n100": CalibrationSpec(train_sequences=100, selection_prompts=25),
+    "fineweb-n200": CalibrationSpec(train_sequences=200, selection_prompts=25),
+    "fineweb-n400": CalibrationSpec(train_sequences=400, selection_prompts=25, scan_limit=20_000),
     "fineweb-4x": CalibrationSpec(train_sequences=200, selection_prompts=10),
     # 16x: only practical with the streamed fit (`kvt learn --stream`).
     "fineweb-16x": CalibrationSpec(train_sequences=800, selection_prompts=10),
