@@ -1,4 +1,4 @@
-"""Needle retrieval accuracy vs context length for S->S, S->G(ctx), G->G (reads kvt caches only).
+"""Needle retrieval accuracy vs context length for S->S, S->G(ctx/full/direct), G->G (reads kvt caches only).
 
     python tools/needle_plot.py --prefill 1.7B --decode 4B --out reports/figures/needle_1.7B-to-4B.png
 
@@ -25,10 +25,12 @@ from kvt.calibration import CALIBRATIONS  # noqa: E402
 from kvt.registry import resolve  # noqa: E402
 
 B, RNG = 5000, np.random.default_rng(0)
-# fixed entity colors (categorical slots 1-4); S->G full = slot 4 so earlier series keep their hue
+# fixed entity colors (categorical slots 1-4); S->G full = slot 4 so earlier series keep their hue.
+# S->G (direct) = the no-ridge control: A's KV cache copied straight into B (nearest-depth layer
+# map, no learned ridge) — bridge="direct"/--include-direct, arm label "A->B(direct)" (full split).
 ARMS = (("S→S", "#2a78d6", "o"), ("S→G (ctx)", "#eb6834", "s"), ("S→G (full)", "#eda100", "D"),
-        ("G→G", "#1baf7a", "^"))
-TRANSFER = {"S→G (ctx)": "A->B(ctx)", "S→G (full)": "A->B"}
+        ("S→G (direct)", "#8e63c9", "v"), ("G→G", "#1baf7a", "^"))
+TRANSFER = {"S→G (ctx)": "A->B(ctx)", "S→G (full)": "A->B", "S→G (direct)": "A->B(direct)"}
 
 
 def correct(path: Path, want: dict) -> dict[str, float]:
@@ -53,8 +55,9 @@ def main() -> None:
                                           standardize=False, calib_key=calib.key()).read_text())
     pa, pb = resolve(args.prefill), resolve(args.decode)
     series = {name: [] for name, _, _ in ARMS}
-    print("| context | n | S→S | S→G (ctx) | S→G (full) | G→G | ctx − S→S | ctx − G→G | full − S→S | full − G→G |\n"
-          "|---|---|---|---|---|---|---|---|---|---|")
+    diff_names = [f"{t} − {ref}" for t in TRANSFER for ref in ("S→S", "G→G")]
+    cols = ["context", "n", *(name for name, _, _ in ARMS), *diff_names]
+    print("| " + " | ".join(cols) + " |\n|" + "|".join(["---"] * len(cols)) + "|")
     for length in LENGTHS:
         spec = get_specs([f"needle_{length // 1024}k"])[0]
         ids = [r.exact_id for r in load_benchmark_rows(spec)]
@@ -86,7 +89,8 @@ def main() -> None:
     ink, muted, grid, surface = "#1f1f1e", "#6b6a64", "#e4e3dd", "#fcfcfb"
     fig, ax = plt.subplots(figsize=(7.2, 4.8), dpi=200, facecolor=surface)
     ax.set_facecolor(surface)
-    offsets = {"S→S": -0.09, "S→G (ctx)": -0.03, "S→G (full)": 0.03, "G→G": 0.09}  # dodge in log2-x so CI bars don't overlap
+    # dodge in log2-x so CI bars don't overlap; spread evenly across however many arms there are
+    offsets = {name: (i - (len(ARMS) - 1) / 2) * 0.045 for i, (name, _, _) in enumerate(ARMS)}
     # end labels: spread apart where lines end at (nearly) the same accuracy
     ends = sorted(((series[n][-1][1], n) for n, _, _ in ARMS), reverse=True)
     label_y, prev = {}, None
