@@ -240,3 +240,15 @@ V .42) lowers error and helps. ⇒ needle fidelity depends on attention/logit-re
 doesn't measure (KV-Lingo paper: reconstruction and continuation quality "can disagree sharply"), which
 is what HeteroFold (attention-output calibration) and KVLingo (logit-KL) optimise. V is poorly
 reconstructed by all maps (40–80% relative error). Plot: plots/posdrift_1.7B-4B.png.
+
+#### Iter 4 results (15:35): KVLingo distillation is the key; first QA gains
+- Base-only control kv_r16_d200_B16k_nod (16k relative-depth ridge, NO distill): needle2 .82/.40/.40/.20 →
+  .456 (≈ ridge 1k). With logit-KL distillation (1k docs!): .900 → **distillation adds +.44 pooled**.
+  Base length still matters under distillation (1k base + distill .713 vs 16k base + distill .900).
+- Paired QA Δ vs A→A (question-level bootstrap; long QA not doc-clustered → optimistic):
+  ridge SHORT −.005, LONG −.008 (ARC-C −.060 sig.); hf_d50 −.015/−.006; hf4k −.002/+.015 (ContractNLI +.056);
+  **kv_r16_d200 SHORT +.002, LONG +.031 [+.002,+.059]** (ContractNLI +.082 [+.04,+.12]);
+  **kv_r16_d200_B16k SHORT +.009 [−.01,+.03] (HellaSwag +.042 sig.), LONG +.018 [−.01,+.05]**.
+  QuALITY and ARC-C remain ≤ A→A for every method. KVLingo is the only family with sig. gains over A→A.
+### Iter 6 (queued): KVLingo docs {200 ✓, 500, 1000} on B16k. ### Iter 7: HeteroFold docs {50,200,500} on
+4k base with 1k calibration docs (hf4k_d<N>_cs1k). Both ahead of the iter-5 ridge diagnostics.
