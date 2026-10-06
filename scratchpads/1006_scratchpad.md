@@ -57,3 +57,35 @@ Low-rank KVLingo r16/d200 (new): held-out KL **0.249 (ridge base, shared by all 
   kv_r16_d500 → kv_r16_d1000 (kv docs shape). QA follows for the promising configs.
 
 - Waiter: `tools/q1006_wait.sh <job ids>` (ORCD, run_in_background) wakes on targets done / any new failure / 4 h.
+
+#### Iter 1 debate (strategist + statistician subagents) → methodology changes
+- needle v1 (10 rows/length, all mid-depth) cannot read a 3-point shape: CI ±0.31 at n=10, rows
+  are 10 clusters (one haystack per variation), 1k/8k at ceiling → only 32k (n=10) carries signal;
+  a paired difference must be ≳0.25 pooled / ≳0.6 per length to be detectable.
+- **needle v2** (`kvt/benchmarks/needle2.py`, built 12:27): 60 var/length = 40 SCREEN (`needle2s_*`,
+  configs chosen on these) + 20 frozen CONFIRM (`needle2c_*`, finalists only); depths cycle
+  10/50/90%; haystacks from FineWeb row 200k (fixes a leak: v1 haystacks start at row 10k, inside
+  fineweb-4k/8k calibration scan windows of 40k/80k rows → hf4k v1 numbers are slightly
+  contaminated (haystack text, not the needle)).
+- **Primary screening metric:** pooled (1k/8k/16k/32k) mean log p(correct digit) renormalised over
+  the 10 digits (continuous, free from cached per-option NLLs); report accuracy too.
+- **Pre-registered shape rule** (x1<x2<x3, paired Δ on log p, bootstrap clustered by variation):
+  monotone ⇔ CI(d13) excludes 0 and d12, d23 same sign → extend in that direction;
+  bump ⇔ x2 beats x1 and x3 with both CIs excluding 0 → stop; else flat → take the cheapest config
+  within noise, don't extend. Needle-acc differences < 0.25 pooled are noise.
+- Held-out KL (distill) is low-noise but only paired across ranks at fixed docs (held-out set =
+  docs[75+D:100+D] changes with D); use it as a secondary signal for the rank sweep only.
+- KV docs sweep at fixed 400×8 steps = fixed compute (16→6.4→3.2 passes/doc) — label as such.
+- Strategist: the 32k collapse is most likely a TRAINING-CONTEXT-LENGTH problem (everything is
+  trained on 1k-token FineWeb docs), not rank/docs. Paper-faithful levers, ranked: HeteroFold
+  calibration length (fineweb-4k/8k) + wider `--attn-tail`; KVLingo distill_seq_len 4k/8k (+ longer
+  continuation); `nu` band; centering is a deviation (diagnostic only). Gate every winner on QA:
+  short QA (full arm) is far more map-sensitive than needle (ctx arm).
+- Selection on needle2 screening rows is selection-on-a-synthetic-test-set → report it as such and
+  confirm finalists on the frozen needle2c rows (all 6 lengths) + the untouched 4B→8B direction.
+- Tool: `python tools/sweep1006.py delta <cfgA> <cfgB> --pair 1.7B-4B` = paired Δlog p / Δacc per
+  length + pooled with variation-clustered CIs.
+
+### Iter 1b (queued 12:35): needle2 screening of baselines + the 3-point sweeps
+hf_d50, ridge, hf4k_d50, kv_r16_d200, kv_r4_d200 (n2 only) → kv_r64 → hf_d200 → kv_d500 → hf_d500
+→ kv_d1000 (fit + n2) → QA for kv_r16_d200 and hf4k_d50.
