@@ -397,3 +397,8 @@ so the per-doc RAM at 4→8 ≈ 1.7→4. The debate's hidden-size-scaling worry 
   → shape rule: continue; d1000 queued right after the 4→8 finals.
 - cs4k on 4B→8B: SHORT +.021 [+.003,+.039] (hellaswag Holm p=.033); LONG −.011 (n.s.; ContractNLI −.040).
   Same as nocal on 4→8 (+.021 / +.004) ⇒ calibration adds nothing on 4→8 either.
+#### 22:10 UTC
+- KV d1000 (dense) screen .894 (−.344); d1000 − d500 Δlog p −.141 [−.214, −.076] → bump at d500; STOP (shape rule).
+  Lower held-out KL (.115) but worse needle.
+- nocal@16k-s8 .950 (−.235) vs s16 .969: Δlog p −.087 [−.173, −.021] → stride 16 optimal for base-only too.
+- Report written and audited (13 fixes applied): reports/1006_hetero_kvlingo.md.
