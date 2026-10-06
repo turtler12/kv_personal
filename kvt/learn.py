@@ -302,15 +302,17 @@ def _calibrate_selected(
 
     from .attn_calib import calibrate_artifact
 
+    # Read the base record BEFORE overwriting the file -- store.find checks the on-disk sha256,
+    # which stops matching the moment we save the calibrated artifact over it.
+    base_rec = store.find(prefill, decode, k=selected.selected_k, **find_kw)
+    if base_rec is None:  # pragma: no cover - the base was just fitted and recorded
+        raise RuntimeError("calibration lost the base mapper record")
     calibrated = calibrate_artifact(
         prefill, decode, selected.artifact, k=selected.selected_k,
         calibration=spec, device=device, dtype=dtype, config=config,
     )
     path = Path(selected.path)  # overwrite the selected-k mapper in place
     save_mapper_artifact(calibrated, path)
-    base_rec = store.find(prefill, decode, k=selected.selected_k, **find_kw)
-    if base_rec is None:  # pragma: no cover - the base was just fitted and recorded
-        raise RuntimeError("calibration lost the base mapper record")
     store.record(dataclasses.replace(
         base_rec, path=str(path), sha256=sha256_file(path), digest=calibrated.digest(),
     ))
