@@ -165,3 +165,18 @@ hf4k_d50_t256 (wider 256-token calibration tail), hf8k_d50 (8k calibration), kv_
 ### Iter 3 (queued 13:30): base-length sweep
 ridge8k, ridge16k (ridge 1k/4k/8k/16k shape); hf16k_d50_cs4k (16k Recolor base + 4k calibration, RAM-safe);
 kv_r16_d200_B16k (16k relative-depth ridge base + 1k distillation).
+#### Iter 3 revision after review (13:32)
+- **k-selection confound ruled out**: ridge (1k) and ridge4k both select k=4 (canonical NLL rule);
+  HeteroFold's 1k→4k gain uses a fixed neighborhood anyway.
+- Added **ridge16k_s16** (stride 16 → 1024 fitted positions/doc, 64 under 1k tokens) to separate
+  position COVERAGE from sample DENSITY (ridge16k at stride 64 has only 16 fitted positions/doc <1k,
+  which could hurt short contexts / short QA).
+- Added the **position-drift falsifier** `tools/pos_drift.py` (no fitting): K/V relative squared
+  reconstruction error per absolute-position bucket on 3 × 32k FineWeb haystacks (needle2 SCREEN
+  contexts used purely as text). Prediction: an error cliff near the base fit length L.
+- New `qa2` screening job (ARC-C + QuALITY only, the two below A→A) for cheaper QA gating.
+- Pruned: kv_r16_d200_L4k_s200 (1k base + 4k distill — the HeteroFold analogue did nothing),
+  hf4k_d25/d75 (calibration-doc count isn't the lever, RAM-capped), and the 1k doc sweeps → to be
+  REBASED onto the winning long base (kv_r16_d{200,500,1000}_B<L>k, hf<L>k_d{50,200,500}_cs1k).
+- Watch: kv_r16_d200_B16k distills on 1k docs with held-out KL on 1k docs → may pull the map back
+  toward short-position behaviour; compare against its own step −1 base.
