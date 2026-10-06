@@ -251,19 +251,22 @@ def _native_attention_capture(model: Any, tokens: Any, tail: int) -> tuple[list,
             h.remove()
     legacy = to_legacy_cache(output.past_key_values)
 
+    # Recompute Q* and collect K*/V*/O* OUTSIDE inference_mode under no_grad, cloning every tensor
+    # so none keep the inference-mode flag (those cannot later feed the autograd-tracked loss).
     q_tail, k_full, v_full, o_tail = [], [], [], []
-    for i, layer in enumerate(layers):
-        attn = layer.self_attn
-        h = attn_in[i]  # [1, tail, hidden]
-        n_heads = attn.q_proj.weight.shape[0] // attn.head_dim
-        q = attn.q_proj(h).view(1, h.shape[1], n_heads, attn.head_dim)
-        q = attn.q_norm(q).transpose(1, 2)  # [1, n_heads, tail, d]
-        q = rope.apply_keys(q, tail_idx)[0]  # [n_heads, tail, d]
-        q_tail.append(q.detach().float().cpu())
-        key, value = legacy[i]
-        k_full.append(key[0].detach().float().cpu())      # [n_kv, seq, d]
-        v_full.append(value[0].detach().float().cpu())
-        o_tail.append(attn_out[i][0])                      # [tail, d_model]
+    with torch.no_grad():
+        for i, layer in enumerate(layers):
+            attn = layer.self_attn
+            h = attn_in[i].clone()  # [1, tail, hidden]; clone drops the inference-tensor flag
+            n_heads = attn.q_proj.weight.shape[0] // attn.head_dim
+            q = attn.q_proj(h).view(1, h.shape[1], n_heads, attn.head_dim)
+            q = attn.q_norm(q).transpose(1, 2)  # [1, n_heads, tail, d]
+            q = rope.apply_keys(q, tail_idx)[0]  # [n_heads, tail, d]
+            q_tail.append(q.float().cpu().clone())
+            key, value = legacy[i]
+            k_full.append(key[0].float().cpu().clone())      # [n_kv, seq, d]
+            v_full.append(value[0].float().cpu().clone())
+            o_tail.append(attn_out[i][0].float().cpu().clone())  # [tail, d_model]
     return q_tail, k_full, v_full, o_tail
 
 
@@ -336,8 +339,10 @@ def calibrate_artifact(
             source, base, positions=positions, source_rope=None, target_rope=None
         )
         for li, layer in enumerate(mapped):
-            y0_key[li].append(layer.keys[0].permute(1, 0, 2).reshape(seq, -1).detach().float().cpu())
-            y0_val[li].append(layer.values[0].permute(1, 0, 2).reshape(seq, -1).detach().float().cpu())
+            # .clone() (outside inference_mode) yields a normal tensor so y0 can feed the
+            # autograd-tracked correction during training.
+            y0_key[li].append(layer.keys[0].permute(1, 0, 2).reshape(seq, -1).float().cpu().clone())
+            y0_val[li].append(layer.values[0].permute(1, 0, 2).reshape(seq, -1).float().cpu().clone())
         del out, legacy, source, mapped
     del src
     empty_cuda()
