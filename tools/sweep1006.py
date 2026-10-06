@@ -240,7 +240,7 @@ def _pool(per: list[dict]) -> dict:
 def needle2_table(a: str, b: str, cfgs: list[str], benches: list[str] = NEEDLE2) -> list[str]:
     hdr = ("| config | " + " | ".join(x.split("_")[1] for x in benches)
            + " | pooled acc | pooled log p | Δlog p vs %s [95%% CI] | Δacc vs %s [95%% CI] | fit |" % (REF, REF))
-    out = [f"### needle v2 screening ({benches[0].split('_')[0]}, ctx arm, 40 rows/length; acc, and log p of the correct digit)",
+    out = [f"### needle v2 screening ({benches[0].split('_')[0]}, ctx arm, {'40' if benches[0].startswith('needle2s') else '20'} rows/length; acc, and log p of the correct digit)",
            "", hdr, "|" + "---|" * (len(benches) + 6)]
     ref = _pool([rows_transfer(REF, a, b, x) for x in benches])
     for tag, model in (("S→S native " + a, a), ("G→G native " + b, b)):
@@ -497,6 +497,55 @@ def summary(a: str, b: str, cfgs: list[str]) -> str:
     return "\n".join(rows)
 
 
+FINAL_LABELS = {
+    "ridge": ("Ridge-1k", "#eb6834", ":"), "hf_d50": ("HeteroFold-1k", "#b5179e", ":"),
+    "kv_r16_d200": ("KVLingo-1k", "#1b9e77", ":"), "ridge16k_s16": ("Ridge-dense16k", "#f4a261", "-"),
+    "hf_d50_nocal@fineweb-16k-s16": ("HeteroFold-dense16k (base only)", "#7209b7", "-"),
+    "hf_d50_cs4k@fineweb-16k-s16": ("HeteroFold-dense16k (+4k calib)", "#118ab2", "-"),
+    "kv_r16_d200@fineweb-16k-s16": ("KVLingo-dense16k", "#06d6a0", "-"),
+}
+
+
+def final_needle(a: str, b: str, cfgs: list[str]) -> None:
+    """needle_<A>-to-<B>.png on the frozen CONFIRMATION set (needle2c, 20 variations x 6 lengths):
+    accuracy and mean log p(correct digit) vs context length, 95% variation-clustered CIs on accuracy."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    PLOTS.mkdir(parents=True, exist_ok=True)
+    lens = [int(x.split("_")[1][:-1]) for x in NEEDLE2C]
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(15, 5.6))
+    for tag, model, shade in (("S→S native", a, "0.6"), ("G→G native", b, "0.1")):
+        per = [rows_native(model, x) for x in NEEDLE2C]
+        for ax, idx in ((ax1, 0), (ax2, 1)):
+            ax.plot(lens, [np.nanmean([v[idx] for v in d.values()]) if d else np.nan for d in per], "-",
+                    color=shade, lw=2.6, label=f"{tag} {model}")
+    for cfg in cfgs or list(FINAL_LABELS):
+        per = [rows_transfer(cfg, a, b, x) for x in NEEDLE2C]
+        if not any(per):
+            print(f"[skip] {cfg}: no needle2c rows"); continue
+        label, color, ls = FINAL_LABELS.get(cfg, (cfg, None, "-"))
+        pooled = _pool(per)
+        label = f"{label}  (pooled {np.mean([v[0] for v in pooled.values()]):.2f})"
+        accs = [np.mean([v[0] for v in d.values()]) if d else np.nan for d in per]
+        cis = [ci(np.array([v[0] for v in d.values()])) if len(d) > 1 else (np.nan, np.nan) for d in per]
+        ax1.errorbar(lens, accs, yerr=[[m - l for m, (l, h) in zip(accs, cis)], [h - m for m, (l, h) in zip(accs, cis)]],
+                     fmt=ls + "o", color=color, lw=1.8, ms=5, capsize=2, label=label, alpha=0.9)
+        ax2.plot(lens, [np.nanmean([v[1] for v in d.values()]) if d else np.nan for d in per], ls + "o",
+                 color=color, lw=1.8, ms=5, label=label)
+    for ax, yl in ((ax1, "needle accuracy (ctx arm)"), (ax2, "mean log p(correct digit)")):
+        ax.set_xscale("log", base=2); ax.set_xticks(lens); ax.set_xticklabels([f"{l}k" for l in lens])
+        ax.set_xlabel("context length (tokens)"); ax.set_ylabel(yl); ax.grid(True, alpha=0.25)
+    ax1.axhline(0.1, ls=":", color="0.6", lw=1); ax1.set_ylim(-0.03, 1.05)
+    ax1.set_title(f"needle {a}→{b} (frozen confirmation set: 20 variations per length, depths 10/50/90%)")
+    ax2.set_title("same, continuous metric")
+    ax2.legend(loc="center left", bbox_to_anchor=(1.01, 0.5), fontsize=8)
+    out = PLOTS / f"needle_{a}-to-{b}.png"
+    fig.tight_layout(); fig.savefig(out, dpi=140, bbox_inches="tight"); plt.close(fig)
+    print(f"wrote {out}")
+
+
 def plots(a: str, b: str, cfgs: list[str]) -> None:
     """needle v2 screening: accuracy (top) and log p(correct digit) (bottom) vs context length, one
     column per family (HeteroFold variants | KVLingo variants), natives in grey, ridge for reference."""
@@ -563,7 +612,7 @@ def default_cfgs() -> list[str]:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["jobs", "require", "summary", "plots", "delta", "abspos", "qadelta", "n2", "n2c", "qonly"])
+    ap.add_argument("cmd", choices=["jobs", "require", "summary", "plots", "delta", "abspos", "qadelta", "n2", "n2c", "qonly", "final_needle"])
     ap.add_argument("cfgs", nargs="*")
     ap.add_argument("--pair", default="1.7B-4B")
     ap.add_argument("--what", default="fit,needle")
@@ -583,6 +632,8 @@ def main() -> None:
         delta_cmd(args.cfgs[0], args.cfgs[1], a, b, NEEDLE2)
     elif args.cmd in ("n2", "n2c"):
         print("\n".join(needle2_table(a, b, args.cfgs, NEEDLE2 if args.cmd == "n2" else NEEDLE2C)))
+    elif args.cmd == "final_needle":
+        final_needle(a, b, args.cfgs)
     elif args.cmd == "qonly":
         qonly_cmd(args.cfgs, a, b)
     elif args.cmd == "summary":
