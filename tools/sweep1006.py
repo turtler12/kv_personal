@@ -35,6 +35,11 @@ PLOTS = Path("/lambda/nfs/OT/kvt/plots")
 BASELINES = ["ridge", "hf_d50", "hf4k_d50"]
 NEEDLE = ["needle_1k", "needle_8k", "needle_32k"]  # screening lengths
 NEEDLE_ALL = ["needle_1k", "needle_2k", "needle_4k", "needle_8k", "needle_16k", "needle_32k"]
+# needle v2 (kvt/benchmarks/needle2.py): 40 screening rows/length (configs are chosen on these) and
+# 20 frozen confirmation rows/length (scored only for finalists). 1k kept as a ceiling sanity check.
+NEEDLE2 = ["needle2s_1k", "needle2s_8k", "needle2s_16k", "needle2s_32k"]
+NEEDLE2C = ["needle2c_1k", "needle2c_2k", "needle2c_4k", "needle2c_8k", "needle2c_16k", "needle2c_32k"]
+REF = "hf_d50"  # reference config for paired deltas in the summary
 SHORT = ["hellaswag", "piqa", "arc_challenge"]
 LONG = ["quality", "contractnli", "bamboo_paperqa_16k"]
 KV = "uv run -q --project research/kv-transfer python -m kvt"
@@ -75,6 +80,10 @@ def job_lines(cfg: str, a: str, b: str, what: list[str]) -> list[str]:
             cmd, t = guard + f"{KV} evaluate-benchmark {base} --benchmarks {' '.join(NEEDLE)} --transfer-split ctx --gpus all", 3600
         elif w == "needleall":
             cmd, t = guard + f"{KV} evaluate-benchmark {base} --benchmarks {' '.join(NEEDLE_ALL)} --transfer-split ctx --gpus all", 5400
+        elif w == "n2":
+            cmd, t = guard + f"{KV} evaluate-benchmark {base} --benchmarks {' '.join(NEEDLE2)} --transfer-split ctx --gpus all", 3600
+        elif w == "n2c":
+            cmd, t = guard + f"{KV} evaluate-benchmark {base} --benchmarks {' '.join(NEEDLE2C)} --transfer-split ctx --gpus all", 5400
         elif w == "short":
             cmd, t = guard + f"{KV} evaluate-benchmark {base} --benchmarks {' '.join(SHORT)} --option-format text --examples 500 --gpus all", 5400
         elif w == "long":
@@ -94,6 +103,124 @@ def _vals(cfg, a, b, bench, split):
 def _nat(model, bench, split):
     key = f"{bench}_abcd" if (split and not bench.startswith("needle")) else bench
     return native_vals(model, key, split)
+
+
+def _rowvals(path: Path, want: dict) -> dict:
+    """exact_id -> (correct 0/1, log p(correct digit | renormalised over the options) or nan)."""
+    import json
+    import math
+
+    rows = json.loads(path.read_text()).values() if path.exists() else []
+    out = {}
+    for r in rows:
+        if not all(r["components"].get(k) == v for k, v in want.items()):
+            continue
+        val = r["value"]
+        if val.get("correct") is None:
+            continue
+        lp = float("nan")
+        nll, lab = val.get("choice_nll"), val.get("label")
+        if nll is not None and lab is not None:
+            neg = [-float(x) for x in nll]
+            mx = max(neg)
+            lp = neg[lab] - (mx + math.log(sum(math.exp(x - mx) for x in neg)))
+        out[r["components"]["exact_id"]] = (float(val["correct"]), lp)
+    return out
+
+
+def _want(bench_key: str, split: bool, **extra) -> dict:
+    w = {"benchmark": bench_key, "dtype": "bfloat16", **extra}
+    if split:
+        w["prefill"] = "amortized-ctx-v1"
+    return w
+
+
+def rows_transfer(cfg: str, a: str, b: str, bench: str) -> dict:
+    from bench_plot import arm_label
+    from kvt import cache as C
+
+    c = parse(cfg)
+    digest = sel_digest(a, b, c["method"], c["calib"])
+    if digest is None:
+        return {}
+    return _rowvals(C.transfer_cache(a, b, bench).path,
+                    _want(bench, True, arm=arm_label("A->B(ctx)", c["calib"]), mapper_digest=digest))
+
+
+def rows_native(model: str, bench: str) -> dict:
+    from kvt import cache as C
+    from kvt.registry import resolve
+
+    return _rowvals(C.native_cache(model, bench).path,
+                    _want(bench, True, arm="native", model_id=resolve(model).model_id))
+
+
+def _cluster(eid: str) -> str:
+    m = re.search(r"-(\d+)$", str(eid))
+    return m.group(1) if m else str(eid)
+
+
+def paired_delta(xa: dict, xb: dict, idx: int, n_boot: int = 4000) -> tuple[float, float, float, int]:
+    """Mean(xa - xb) over common rows (idx 0 = accuracy, 1 = log p) with a 95% bootstrap CI that
+    resamples whole clusters (needle: variations, i.e. haystacks shared across lengths)."""
+    common = [k for k in xa if k in xb and xa[k][idx] == xa[k][idx] and xb[k][idx] == xb[k][idx]]
+    if not common:
+        return float("nan"), float("nan"), float("nan"), 0
+    groups: dict[str, list[float]] = {}
+    for k in common:
+        groups.setdefault(_cluster(k), []).append(xa[k][idx] - xb[k][idx])
+    keys = list(groups)
+    sums = np.array([sum(groups[g]) for g in keys]); cnts = np.array([len(groups[g]) for g in keys])
+    rng = np.random.default_rng(0)
+    pick = rng.integers(0, len(keys), (n_boot, len(keys)))
+    boots = sums[pick].sum(1) / cnts[pick].sum(1)
+    return float(sums.sum() / cnts.sum()), float(np.percentile(boots, 2.5)), float(np.percentile(boots, 97.5)), len(common)
+
+
+def _pool(per: list[dict]) -> dict:
+    out = {}
+    for d in per:
+        out.update(d)
+    return out
+
+
+def needle2_table(a: str, b: str, cfgs: list[str], benches: list[str] = NEEDLE2) -> list[str]:
+    hdr = ("| config | " + " | ".join(x.split("_")[1] for x in benches)
+           + " | pooled acc | pooled log p | Δlog p vs %s [95%% CI] | Δacc vs %s [95%% CI] | fit |" % (REF, REF))
+    out = [f"### needle v2 screening ({benches[0].split('_')[0]}, ctx arm, 40 rows/length; acc, and log p of the correct digit)",
+           "", hdr, "|" + "---|" * (len(benches) + 6)]
+    ref = _pool([rows_transfer(REF, a, b, x) for x in benches])
+    for tag, model in (("S→S native " + a, a), ("G→G native " + b, b)):
+        per = [rows_native(model, x) for x in benches]
+        pooled = _pool(per)
+        accs = [f"{np.mean([v[0] for v in d.values()]):.2f}" if d else "—" for d in per]
+        if pooled:
+            out.append(f"| {tag} | " + " | ".join(accs) + f" | {np.mean([v[0] for v in pooled.values()]):.3f} | "
+                       f"{np.nanmean([v[1] for v in pooled.values()]):.3f} | | | |")
+    for cfg in cfgs:
+        per = [rows_transfer(cfg, a, b, x) for x in benches]
+        pooled = _pool(per)
+        if not pooled:
+            continue
+        accs = [f"{np.mean([v[0] for v in d.values()]):.2f}" if d else "—" for d in per]
+        dl = paired_delta(pooled, ref, 1) if cfg != REF and ref else (np.nan,) * 4
+        da = paired_delta(pooled, ref, 0) if cfg != REF and ref else (np.nan,) * 4
+        fdl = f"{dl[0]:+.3f} [{dl[1]:+.2f},{dl[2]:+.2f}]" if dl[0] == dl[0] else "ref" if cfg == REF else "—"
+        fda = f"{da[0]:+.3f} [{da[1]:+.2f},{da[2]:+.2f}]" if da[0] == da[0] else "ref" if cfg == REF else "—"
+        out.append(f"| {cfg} | " + " | ".join(accs) + f" | {np.mean([v[0] for v in pooled.values()]):.3f} | "
+                   f"{np.nanmean([v[1] for v in pooled.values()]):.3f} | {fdl} | {fda} | {fit_info(cfg, a, b)} |")
+    return out
+
+
+def delta_cmd(c1: str, c2: str, a: str, b: str, benches: list[str]) -> None:
+    for x in benches + ["POOLED"]:
+        if x == "POOLED":
+            r1 = _pool([rows_transfer(c1, a, b, y) for y in benches]); r2 = _pool([rows_transfer(c2, a, b, y) for y in benches])
+        else:
+            r1, r2 = rows_transfer(c1, a, b, x), rows_transfer(c2, a, b, x)
+        dl, da = paired_delta(r1, r2, 1), paired_delta(r1, r2, 0)
+        print(f"{c1} - {c2} {x:14s} n={dl[3]:3d}  Δlog p {dl[0]:+.3f} [{dl[1]:+.3f},{dl[2]:+.3f}]   "
+              f"Δacc {da[0]:+.3f} [{da[1]:+.3f},{da[2]:+.3f}]")
 
 
 def fit_info(cfg: str, a: str, b: str) -> str:
@@ -121,9 +248,10 @@ def fmt(v: np.ndarray) -> str:
 
 def summary(a: str, b: str, cfgs: list[str]) -> str:
     rows = ["## %s→%s" % (a, b), ""]
-    # needle
+    rows += needle2_table(a, b, cfgs) + [""]
+    # needle (v1, 10 rows/length -- kept for continuity with the earlier plots)
     hdr = "| config | " + " | ".join(n.split("_")[1] for n in NEEDLE) + " | pooled [95% CI] | fit |"
-    rows += ["### needle (ctx, 10/length)", "", hdr, "|" + "---|" * (len(NEEDLE) + 3)]
+    rows += ["### needle v1 (ctx, 10/length; too noisy for decisions)", "", hdr, "|" + "---|" * (len(NEEDLE) + 3)]
     for tag, model in (("S→S native " + a, a), ("G→G native " + b, b)):
         per = [_nat(model, n, True) for n in NEEDLE]
         pooled = np.concatenate([v for v in per if len(v)]) if any(len(v) for v in per) else np.array([])
@@ -160,34 +288,43 @@ def summary(a: str, b: str, cfgs: list[str]) -> str:
 
 
 def plots(a: str, b: str, cfgs: list[str]) -> None:
+    """needle v2 screening: accuracy (top) and log p(correct digit) (bottom) vs context length, one
+    column per family (HeteroFold variants | KVLingo variants), natives in grey, ridge for reference."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
     PLOTS.mkdir(parents=True, exist_ok=True)
-    fams = {"hf": ("HeteroFold", plt.cm.RdPu), "kv": ("KVLingo", plt.cm.Greens),
-            "ridge": ("Ridge", None), "hf4k": ("HeteroFold-4k", None)}
-    lens = [int(n.split("_")[1][:-1]) for n in NEEDLE]
-    fig, axes = plt.subplots(1, 2, figsize=(14, 5.2), sharey=True)
-    for ax, fam_set in zip(axes, (("ridge", "hf", "hf4k"), ("ridge", "kv"))):
-        for tag, model, shade in (("S→S", a, "0.6"), ("G→G", b, "0.1")):
-            ax.plot(lens, [(_nat(model, n, True).mean() if len(_nat(model, n, True)) else np.nan)
-                           for n in NEEDLE], "-", color=shade, lw=2.2, label=f"{tag} native {model}")
+    lens = [int(x.split("_")[1][:-1]) for x in NEEDLE2]
+    fig, axes = plt.subplots(2, 2, figsize=(14, 9), sharex=True)
+    cols = (("ridge", "hf", "hf4k"), ("ridge", "kv"))
+    for col, fam_set in enumerate(cols):
         chosen = [c for c in cfgs if parse(c)["family"] in fam_set]
-        for i, cfg in enumerate(chosen):
-            per = [_vals(cfg, a, b, n, True) for n in NEEDLE]
-            if not any(len(v) for v in per):
-                continue
-            fam = parse(cfg)["family"]
-            cmap = fams[fam][1]
-            color = {"ridge": "#eb6834", "hf4k": "#118ab2"}.get(fam) or cmap(0.35 + 0.6 * (i + 1) / (len(chosen) + 1))
-            ax.plot(lens, [v.mean() if len(v) else np.nan for v in per], "-o", color=color, lw=1.6, ms=5, label=cfg)
-        ax.axhline(0.1, ls=":", color="0.6"); ax.set_xscale("log", base=2)
-        ax.set_xticks(lens); ax.set_xticklabels([f"{l}k" for l in lens]); ax.set_ylim(-0.03, 1.05)
-        ax.set_xlabel("context length"); ax.grid(True, alpha=0.25); ax.legend(fontsize=7, loc="lower left")
-    axes[0].set_ylabel("needle retrieval accuracy (ctx arm)")
-    axes[0].set_title(f"needle {a}→{b}: HeteroFold sweep"); axes[1].set_title(f"needle {a}→{b}: KVLingo sweep")
-    fig.tight_layout(); out = PLOTS / f"needle_{a}-{b}_sweep1006.png"
+        for row, idx in enumerate((0, 1)):
+            ax = axes[row][col]
+            for tag, model, shade in (("S→S", a, "0.6"), ("G→G", b, "0.1")):
+                per = [rows_native(model, x) for x in NEEDLE2]
+                ys = [np.nanmean([v[idx] for v in d.values()]) if d else np.nan for d in per]
+                ax.plot(lens, ys, "-", color=shade, lw=2.4, label=f"{tag} native {model}")
+            for i, cfg in enumerate(chosen):
+                per = [rows_transfer(cfg, a, b, x) for x in NEEDLE2]
+                if not any(per):
+                    continue
+                fam = parse(cfg)["family"]
+                color = {"ridge": "#eb6834", "hf4k": "#118ab2"}.get(fam) or \
+                    (plt.cm.RdPu if fam == "hf" else plt.cm.Greens)(0.35 + 0.6 * (i + 1) / (len(chosen) + 1))
+                ys = [np.nanmean([v[idx] for v in d.values()]) if d else np.nan for d in per]
+                ax.plot(lens, ys, "-o", color=color, lw=1.7, ms=5, label=cfg)
+            ax.set_xscale("log", base=2); ax.set_xticks(lens); ax.set_xticklabels([f"{l}k" for l in lens])
+            ax.grid(True, alpha=0.25)
+            if idx == 0:
+                ax.axhline(0.1, ls=":", color="0.6"); ax.set_ylim(-0.03, 1.05)
+                ax.set_title(f"needle v2 {a}→{b}: " + ("HeteroFold sweep" if col == 0 else "KVLingo sweep"))
+            else:
+                ax.axhline(np.log(0.1), ls=":", color="0.6"); ax.set_xlabel("context length")
+            ax.legend(fontsize=7, loc="lower left")
+    axes[0][0].set_ylabel("accuracy (40 rows/length)"); axes[1][0].set_ylabel("mean log p(correct digit)")
+    fig.tight_layout(); out = PLOTS / f"needle2_{a}-{b}_sweep1006.png"
     fig.savefig(out, dpi=140, bbox_inches="tight"); plt.close(fig); print(f"wrote {out}")
 
 
@@ -212,7 +349,7 @@ def default_cfgs() -> list[str]:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["jobs", "require", "summary", "plots"])
+    ap.add_argument("cmd", choices=["jobs", "require", "summary", "plots", "delta"])
     ap.add_argument("cfgs", nargs="*")
     ap.add_argument("--pair", default="1.7B-4B")
     ap.add_argument("--what", default="fit,needle")
@@ -224,6 +361,8 @@ def main() -> None:
                 print(line)
     elif args.cmd == "require":
         require(args.cfgs[0], a, b)
+    elif args.cmd == "delta":
+        delta_cmd(args.cfgs[0], args.cfgs[1], a, b, NEEDLE2)
     elif args.cmd == "summary":
         print(summary(a, b, args.cfgs or default_cfgs()))
     else:
