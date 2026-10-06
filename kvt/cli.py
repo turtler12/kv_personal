@@ -72,13 +72,15 @@ def build_parser() -> argparse.ArgumentParser:
                          help="'all' (default) or N: shard this eval's questions (whole documents) over the "
                               "first N visible GPUs, one worker each, then report from the merged cache. "
                               "1 = single-process on --device")
-    p_bench.add_argument("--no-latency", dest="latency", action="store_false",
-                         help="don't time the scored prompts (default: every scored prompt is also timed "
-                              "in the same pass -- TTFT per arm, cached per GPU model)")
+    p_bench.add_argument("--latency", dest="latency", action="store_true", default=False,
+                         help="also time every scored prompt inline (single-shot TTFT per arm, cached per GPU). "
+                              "NOT the canonical protocol -- for reported speedups use `kvt timing`")
+    p_bench.add_argument("--no-latency", dest="latency", action="store_false", help=argparse.SUPPRESS)
     p_bench.add_argument("--shard", default=None, help=argparse.SUPPRESS)  # "i/n": internal worker mode
 
     p_time = sub.add_parser(
-        "timing", help="cached end-to-end TTFT per arm (incl. A prefill) on exactly the scored prompts")
+        "timing", help="canonical split-GPU TTFT (A on cuda:0, B on cuda:1, 10 warmups + 30 reps, p50) "
+             "on exactly the scored prompts")
     p_time.add_argument("--prefill", required=True)
     p_time.add_argument("--decode", required=True, action="append")
     p_time.add_argument("--benchmarks", nargs="+", required=True,
@@ -86,8 +88,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_time.add_argument("--option-format", choices=["text", "letters", "chat"], default="text")
     p_time.add_argument("--examples", type=int, default=None, help="same as evaluate-benchmark --examples")
     p_time.add_argument("--samples", type=int, default=12, help="scored prompts timed per benchmark")
-    p_time.add_argument("--warmups", type=int, default=5)
-    p_time.add_argument("--repetitions", type=int, default=20)
+    p_time.add_argument("--warmups", type=int, default=10)
+    p_time.add_argument("--repetitions", type=int, default=30, help=">= 30 (research split-GPU protocol)")
+    p_time.add_argument("--source-device", default="cuda:0", help="prefill model A (split-GPU protocol)")
+    p_time.add_argument("--target-device", default="cuda:1", help="decode model B + mapper")
 
     p_sel = sub.add_parser("select-k", help="canonical k selection (held-out boundary NLL, original pipeline)")
     p_sel.add_argument("--prefill", required=True)
@@ -262,7 +266,7 @@ def main(argv: list[str] | None = None) -> int:
                     continue
                 timing = run_timing(args.prefill, decode, args.benchmarks, option_format=args.option_format,
                                     examples=args.examples, samples=args.timing_samples,
-                                    device=args.device, dtype=args.dtype)
+                                    dtype=args.dtype)  # split-GPU: cuda:0 (A) + cuda:1 (B)
                 _emit(timing, tables.render_timing_table(timing), as_json=args.json, command="timing")
         return 0
     if args.command == "timing":
@@ -272,7 +276,8 @@ def main(argv: list[str] | None = None) -> int:
             report = run_timing(
                 args.prefill, decode, args.benchmarks, option_format=args.option_format,
                 examples=args.examples, samples=args.samples,
-                warmups=args.warmups, repetitions=args.repetitions, device=args.device, dtype=args.dtype,
+                warmups=args.warmups, repetitions=args.repetitions, source_device=args.source_device,
+                target_device=args.target_device, dtype=args.dtype,
             )
             _emit(report, tables.render_timing_table(report), as_json=args.json, command="timing")
         return 0

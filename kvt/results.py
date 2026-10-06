@@ -93,14 +93,9 @@ def native_ttft(model: str, suite: str) -> float | None:
 
 
 def transfer_ttft(prefill: str, decode: str, suite: str, split: str) -> float | None:
-    """Median over items of A prefill + map + B decode (p50 each), current mapper only."""
+    """Median over items of the end-to-end A->B p50 (split-GPU protocol), current mapper only."""
     digest = selected_digest(prefill, decode)
     if digest is None:
         return None
-    entries = _timing_entries(suite)
-    pair = f"{prefill}->{decode}@{digest[:12]}"
-    pre = _p50s(entries, f"prefill_{split}", prefill)
-    mp = _p50s(entries, f"map_{split}", pair)
-    dec = _p50s(entries, f"decode_{split}", pair)
-    totals = [pre[i] + mp[i] + dec[i] for i in mp if i in pre and i in dec]
-    return float(np.median(totals)) if totals else None
+    vals = list(_p50s(_timing_entries(suite), f"e2e_{split}", f"{prefill}->{decode}@{digest[:12]}").values())
+    return float(np.median(vals)) if vals else None

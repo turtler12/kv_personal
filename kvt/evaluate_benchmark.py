@@ -363,7 +363,7 @@ def evaluate_benchmark(
     device: str = "cuda:0",
     dtype: str = "bfloat16",
     shard: tuple[int, int] | None = None,
-    latency: bool = True,
+    latency: bool = False,
 ) -> dict[str, Any]:
     """`latency`: also time every scored prompt in the same pass (`_Clock`, time-to-first-token:
     everything up to the next-token logits, never the option scoring), per arm, cached per GPU
