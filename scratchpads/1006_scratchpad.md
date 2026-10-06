@@ -219,3 +219,12 @@ HeteroFold: 1k .750/.30 · 4k .863/.70 · 8k(h10) .838/.65 · 16k base + 4k cali
 ridge@fineweb-4k-n200 (4k), [ridge16k_s16 (16k) done]; hf_d50_cs4k@fineweb-16k-s16, kv_r16_d200@fineweb-16k-s16.
 ### Iter 5 (queued 15:05): doc-set variance ridge@fineweb-4k-ns2/ns3, ridge@fineweb-8k-ns2; ridge@fineweb-8k-s8
 (8k at equal samples); qa2 (ARC-C + QuALITY) for ridge4k, ridge16k_s16.
+
+#### Iter 3b result (15:10): KVLingo with a 16k ridge base = best needle so far
+kv_r16_d200_B16k (relative-depth ridge base on fineweb-16k stride 64 + logit-KL distill on 1k docs):
+needle2 1.00/.97/.85/.78 → pooled .900, log p −.351; held-out KL .285→.184 @ step 149 (held-out set
+differs from the 1k runs — not comparable). Paired vs hf4k_d50: Δacc +.037 [−.03,+.11], Δlog p +.105
+[−.14,+.36] → **statistically tied with HeteroFold-4k** (not "better"). By position (32k ctx):
+.71 (2–4k) / .57 (8–16k) / .89 (16–32k) → mid-depth still the weak spot.
+Queued (iter 4a, ahead of iter 4/5): full short+long QA for it + **kv_r16_d200_B16k_nod** (same 16k
+relative-depth base, no distillation) to isolate what Stage-2 distillation adds.
