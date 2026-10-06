@@ -265,6 +265,45 @@ def delta_cmd(c1: str, c2: str, a: str, b: str, benches: list[str]) -> None:
               f"Δacc {da[0]:+.3f} [{da[1]:+.3f},{da[2]:+.3f}]")
 
 
+def qa_rows(who: str, a: str, b: str, bench: str, split: bool) -> dict:
+    """QA rows (exact_id -> (correct, log p)) for a transfer cfg or for 'A'/'B' natives."""
+    from bench_plot import arm_label
+    from kvt import cache as C
+    from kvt.registry import resolve
+
+    key = f"{bench}_abcd" if split else bench
+    if who in ("A", "B"):
+        model = a if who == "A" else b
+        return _rowvals(C.native_cache(model, key).path,
+                        _want(key, split, arm="native", model_id=resolve(model).model_id))
+    c = parse(who)
+    digest = sel_digest(a, b, c["method"], c["calib"])
+    if digest is None:
+        return {}
+    return _rowvals(C.transfer_cache(a, b, key).path,
+                    _want(key, split, arm=arm_label("A->B(ctx)" if split else "A->B", c["calib"]), mapper_digest=digest))
+
+
+def qadelta_cmd(cfgs: list[str], a: str, b: str, ref: str = "A") -> None:
+    """Paired QA Δacc of each cfg vs `ref` (default: native A->A) with a 95% bootstrap CI over
+    questions (long-context questions sharing a document are NOT clustered here -> CIs optimistic)."""
+    for cfg in cfgs:
+        line = [f"{cfg:24s}"]
+        for group, benches, split in (("short", SHORT, False), ("long", LONG, True)):
+            pooled_c, pooled_r = {}, {}
+            for x in benches:
+                rc, rr = qa_rows(cfg, a, b, x, split), qa_rows(ref, a, b, x, split)
+                if not rc:
+                    continue
+                d = paired_delta(rc, rr, 0)
+                line.append(f"{x[:9]} {d[0]:+.3f}[{d[1]:+.2f},{d[2]:+.2f}]")
+                pooled_c.update({(x, k): v for k, v in rc.items()}); pooled_r.update({(x, k): v for k, v in rr.items()})
+            if pooled_c:
+                d = paired_delta(pooled_c, pooled_r, 0)
+                line.append(f"| {group.upper()} {d[0]:+.3f} [{d[1]:+.3f},{d[2]:+.3f}] n={d[3]} |")
+        print("  ".join(line))
+
+
 def abspos_cmd(cfgs: list[str], a: str, b: str, benches: list[str] = NEEDLE2) -> None:
     """Needle accuracy by CONTEXT LENGTH (rows) x ABSOLUTE needle position (cols): separates
     'fails past the fitted position range' from 'fails when the context is long'."""
@@ -421,7 +460,7 @@ def default_cfgs() -> list[str]:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["jobs", "require", "summary", "plots", "delta", "abspos"])
+    ap.add_argument("cmd", choices=["jobs", "require", "summary", "plots", "delta", "abspos", "qadelta"])
     ap.add_argument("cfgs", nargs="*")
     ap.add_argument("--pair", default="1.7B-4B")
     ap.add_argument("--what", default="fit,needle")
@@ -433,6 +472,8 @@ def main() -> None:
                 print(line)
     elif args.cmd == "require":
         require(args.cfgs[0], a, b)
+    elif args.cmd == "qadelta":
+        qadelta_cmd(args.cfgs, a, b)
     elif args.cmd == "abspos":
         abspos_cmd(args.cfgs, a, b)
     elif args.cmd == "delta":
