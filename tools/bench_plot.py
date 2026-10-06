@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """One accuracy plot per benchmark: grey native points for 1.7B/4B/8B, plus each transfer series
-(Ridge, HeteroFold-1k, HeteroFold-4k, KVLingo-1k) for 1.7B->4B and 4B->8B.
+(1k-base originals and dense-16k-base variants of Ridge / HeteroFold / KVLingo) for 1.7B->4B and 4B->8B.
 
 x-axis = the DECODE (answering) model size. Natives sit at x=1.7/4/8 in grey; a transfer A->B is
 plotted at x = size(B), coloured per series (same colour in both directions) with a small x-jitter.
@@ -37,10 +37,13 @@ SIZES = {"1.7B": 1.7, "4B": 4.0, "8B": 8.0}
 PAIRS = [("1.7B", "4B"), ("4B", "8B")]
 # label, method, calibration preset, colour, x-jitter
 SERIES = [
-    ("Ridge", "ridge", "fineweb-1k", "#eb6834", -0.36),
-    ("HeteroFold-1k", "heterofold", "fineweb-1k", "#b5179e", -0.12),
-    ("HeteroFold-4k", "heterofold", "fineweb-4k", "#118ab2", 0.12),
-    ("KVLingo-1k", "ridge_distill", "fineweb-1k", "#1b9e77", 0.36),
+    ("Ridge-1k", "ridge", "fineweb-1k", "#eb6834", -0.42),
+    ("HeteroFold-1k", "heterofold", "fineweb-1k", "#b5179e", -0.28),
+    ("KVLingo-1k", "ridge_distill", "fineweb-1k", "#1b9e77", -0.14),
+    ("Ridge-dense16k", "ridge", "fineweb-16k-s16", "#f4a261", 0.0),
+    ("HeteroFold-dense16k (base only)", "heterofold", "fineweb-16k-s16-hf-d50-nocal", "#7209b7", 0.14),
+    ("HeteroFold-dense16k (+4k calib)", "heterofold", "fineweb-16k-s16-hf-d50-cs4k", "#118ab2", 0.28),
+    ("KVLingo-dense16k", "ridge_distill", "fineweb-16k-s16-kv-r16-d200", "#06d6a0", 0.42),
 ]
 B = 4000
 RNG = np.random.default_rng(0)
@@ -97,7 +100,7 @@ def transfer_vals(prefill, decode, method, calib, bench_key, base_arm, split) ->
 def plot_benchmark(name: str, *, split: bool, out_dir: Path) -> None:
     bench_key = f"{name}_abcd" if split else name
     base_arm = "A->B(ctx)" if split else "A->B"
-    fig, ax = plt.subplots(figsize=(7.6, 5.0))
+    fig, ax = plt.subplots(figsize=(9.5, 5.6))
     missing = []
     for model, x in SIZES.items():
         v = native_vals(model, bench_key, split)
@@ -130,7 +133,7 @@ def plot_benchmark(name: str, *, split: bool, out_dir: Path) -> None:
     ax.set_title(f"{name}  (transfer A→B vs native)")
     ax.grid(True, axis="y", alpha=0.25)
     if seen:
-        ax.legend(loc="best", fontsize=9, title="transfer method")
+        ax.legend(loc="center left", bbox_to_anchor=(1.01, 0.5), fontsize=8, title="transfer method")
     out = out_dir / f"{name}_1.7B-4B-8B.png"
     fig.tight_layout()
     fig.savefig(out, dpi=140, bbox_inches="tight")
