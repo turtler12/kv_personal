@@ -108,14 +108,20 @@ def fit_centered_ridge(
     regularization: object = 0.0,
     solve_dtype: str | None = None,
     standardize: bool = False,
+    center: bool = True,
 ) -> RidgeMap:
-    """Fit a centered ridge map from ``x`` to multi-output ``y``.
+    """Fit a (optionally centered) ridge map from ``x`` to multi-output ``y``.
 
     ``x`` and ``y`` are shaped ``[..., samples, features]``. Leading batch
     dimensions are solved independently and may represent layers, heads, or any
     deterministic grouping. The implementation solves ``(Xc.T @ Xc + λI) B =
     Xc.T @ Yc`` using Cholesky or a direct solver and never forms a matrix
     inverse.
+
+    ``center`` (default True) subtracts the per-feature sample means, giving the
+    centered/affine map ``(x - x_mean) @ coef + y_mean``. With ``center=False`` the
+    means are held at zero, so the fit is a **pure linear, no-bias** map ``x @ coef``
+    on the raw second moments -- the KV-Lingo-paper translator family (no intercept).
     """
     torch = _require_torch()
     _check_design(x, y)
@@ -138,8 +144,12 @@ def fit_centered_ridge(
         common_dtype = solve_dtypes[solve_dtype]
     x_work = x.to(dtype=common_dtype)
     y_work = y.to(dtype=common_dtype, device=x.device)
-    x_mean = x_work.mean(dim=-2)
-    y_mean = y_work.mean(dim=-2)
+    if center:
+        x_mean = x_work.mean(dim=-2)
+        y_mean = y_work.mean(dim=-2)
+    else:  # no-bias: zero means -> predict() applies the pure linear map x @ coef
+        x_mean = x_work.new_zeros(x_work.shape[:-2] + x_work.shape[-1:])
+        y_mean = y_work.new_zeros(y_work.shape[:-2] + y_work.shape[-1:])
     x_centered = x_work - x_mean.unsqueeze(-2)
     y_centered = y_work - y_mean.unsqueeze(-2)
     del x_work, y_work

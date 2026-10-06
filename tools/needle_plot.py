@@ -48,8 +48,8 @@ for _tag, _preset, _color, _marker in HETERO_CALIBS:
 # KV-Lingo ("kvlingo", --map-method ridge_distill): ridge init + logit-KL self-distillation, ctx
 # arm, FineWeb-1k calibration (ridge_distill only ever calibrates on FineWeb generic text). Auto-
 # added once `kvt learn --map-method ridge_distill --calibration fineweb-1k` + its ctx eval are run.
-ARMS.append(("S→G (ctx, kvlingo)", "#d11149", ">"))
-TRANSFER["S→G (ctx, kvlingo)"] = ("A->B(ctx)", "ridge_distill", "fineweb-1k")
+ARMS.append(("S→G (ctx, kvlingo-1k)", "#d11149", ">"))
+TRANSFER["S→G (ctx, kvlingo-1k)"] = ("A->B(ctx)", "ridge_distill", "fineweb-1k")
 ARMS += [("S→G (full)", "#eda100", "D"), ("S→G (direct)", "#8e63c9", "v"), ("G→G", "#1baf7a", "^")]
 ARMS = tuple(ARMS)
 TRANSFER["S→G (full)"] = ("A->B", "ridge", "fineweb-1k")

@@ -1,0 +1,483 @@
+"""``ridge_distill`` -- KV-Lingo-style self-distillation of the ridge map (Stage 2).
+
+KV-Lingo ("linear translators trained with self-distillation") is a two-stage method:
+
+* **Stage 1 (init)** is the closed-form linear reconstruction map == our existing ridge map.
+  It is NOT re-implemented here: ``learn.py`` fits it with :func:`kvt.mapper.fit_transfer_map`
+  (the identical "ridge" path) and passes the selected-k artifact in as ``base``.
+* **Stage 2 (this module)** trains the FULL per-layer linear map weights, initialised from the
+  ridge ``coef``, by minimising the forward KL between the decode (target) model's next-token
+  logits from its OWN cache (teacher) and from the TRANSLATED cache (student), averaged over a
+  continuation window (paper Eq. 3.3). AdamW, cosine schedule with warmup, no weight decay,
+  grad-clip 1.0 (paper App. E; step budget reduced from 5000 -> 1500 by default for our shorter,
+  smaller FineWeb calibration -- see :class:`DistillConfig`).
+
+This mirrors :func:`kvt.attn_calib.calibrate_artifact`'s shape (disjoint-doc draw, capture, held-out
+checkpoint selection, write-back into ``LinearHeadMap`` weights). The key difference: the logit-KL
+loss is GLOBAL (the whole translated cache feeds one target forward), so every layer's map trains
+JOINTLY rather than layer-by-layer. Output is a plain :class:`kvt.mapper.TransferMapArtifact`, so the
+store / k-selection / arms / eval / timing consume it unchanged.
+"""
+
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass, field, replace
+from typing import Any
+
+from .mapper import (
+    CacheLayer,
+    LinearHeadMap,
+    TargetLayerMap,
+    TransferMapArtifact,
+    _concat_source_features,
+)
+
+
+@dataclass(frozen=True, slots=True)
+class DistillConfig:
+    """Hyperparameters for ``ridge_distill`` Stage-2 self-distillation (paper App. E defaults,
+    with a reduced step budget for our 1024-token FineWeb calibration vs the paper's up-to-16k)."""
+
+    # Stage-1 (ridge base) knobs:
+    nu: int = 2                       # relative-depth band: # source layers per target layer
+    center_ridge: bool = False        # False = paper no-bias uncentered map; True = centered (current ridge)
+    # Stage-2 (self-distillation) knobs. Scaled to MATCH the repo's frugal ridge/heterofold regime
+    # (heterofold calibrates on 50 train + 25 held-out FineWeb docs, tail 64) -- NOT the paper's
+    # 2000-doc / 5000-step chat-SFT regime. The loss, schedule, and no-bias map stay paper-faithful;
+    # only the data/step budget is cut for a fast, fair same-scale comparison. Scale up via config.
+    steps: int = 200                  # AdamW steps (paper App. E uses 5000 on a huge streamed set)
+    lr: float = 3e-4                  # the paper's one tuned knob (per-pair sweep NOT implemented)
+    weight_decay: float = 0.0         # paper: none
+    warmup_frac: float = 0.05         # cosine schedule, 5% warmup
+    grad_clip: float = 1.0
+    eff_batch: int = 8                # docs per optimizer step (gradient accumulation), paper App. E
+    distill_docs: int = 50            # FineWeb docs for Stage 2 (= heterofold cal_train; disjoint from base)
+    heldout_docs: int = 25            # held-out docs for checkpoint selection (= heterofold cal_heldout)
+    distill_seq_len: int = 1024       # FineWeb doc length for Stage 2 (= the default fineweb-1k length)
+    continuation_len: int = 64        # supervised continuation span per doc (= heterofold tail_window)
+    # Teacher support for the KL. None (default) = exact full-vocab forward KL (paper Eq. 3.3),
+    # teacher computed on the fly (memory-light, no logit storage). An int K uses a precomputed
+    # top-K teacher instead: cheaper, but a BIASED approximation of the full KL -- the teacher is
+    # renormalised over its top-K support (q = p/Z), so both the loss value and its gradient use q
+    # on the top-K and drop the teacher's off-support mass. Off by default; use only for smoke runs.
+    teacher_topk: int | None = None
+    eval_every: int = 25              # steps between held-out KL evaluations / checkpoints
+    train_means: bool = False         # also train the centering means (default: freeze them)
+    max_train_docs: int | None = None # cap train docs (smoke); None = all distill_docs
+
+    @staticmethod
+    def resolve(config: Any) -> "DistillConfig":
+        if config is None:
+            return DistillConfig()
+        if isinstance(config, DistillConfig):
+            return config
+        if isinstance(config, str):
+            if config not in DISTILL_CONFIGS:
+                raise ValueError(f"unknown distill config {config!r}; have {sorted(DISTILL_CONFIGS)}")
+            return DISTILL_CONFIGS[config]
+        if isinstance(config, dict):
+            return DistillConfig(**config)
+        raise TypeError("distill_config must be None, DistillConfig, str, or dict")
+
+
+DISTILL_CONFIGS: dict[str, DistillConfig] = {
+    "default": DistillConfig(),
+    # Fast CPU/2-example GPU gate: tiny docs, few steps (CLAUDE.md rule 4).
+    "distill-smoke": DistillConfig(
+        steps=20, distill_docs=6, heldout_docs=2, distill_seq_len=128, continuation_len=16,
+        eff_batch=2, eval_every=10, teacher_topk=64,
+    ),
+}
+
+
+# --------------------------------------------------------------------------------------------
+# Pure tensor helpers (unit-tested on synthetic data; no model dependency).
+# These mirror kvt.attn_calib._reconstruct_layer_affine / _reslice_layer_affine deliberately so
+# ridge_distill stays decoupled from that actively-edited module.
+# --------------------------------------------------------------------------------------------
+
+def reconstruct_layer_affine(head_maps: tuple[LinearHeadMap, ...]) -> tuple[Any, Any, Any]:
+    """Concatenate per-head ``(weights, y_mean)`` into the shared layer affine ``(x_mean, coef, y_mean)``.
+
+    All heads of a target layer+kind share one source design, so they share ``x_mean``; ``coef`` is
+    ``[in_features, n_kv*head_dim]`` and ``y_mean`` is ``[n_kv*head_dim]``.
+    """
+
+    import torch
+
+    x_mean = torch.as_tensor(head_maps[0].x_mean)
+    coef = torch.cat([torch.as_tensor(hm.weights) for hm in head_maps], dim=1)
+    y_mean = torch.cat([torch.as_tensor(hm.y_mean) for hm in head_maps], dim=0)
+    return x_mean, coef, y_mean
+
+
+def reslice_layer_affine(
+    head_maps: tuple[LinearHeadMap, ...], coef: Any, y_mean: Any, head_dim: int
+) -> tuple[LinearHeadMap, ...]:
+    """Inverse of :func:`reconstruct_layer_affine`: write trained ``coef, y_mean`` back per head."""
+
+    out = []
+    for head, hm in enumerate(head_maps):
+        sl = slice(head * head_dim, (head + 1) * head_dim)
+        out.append(replace(
+            hm,
+            weights=coef[:, sl].detach().cpu().contiguous(),
+            y_mean=y_mean[sl].detach().cpu().contiguous(),
+        ))
+    return tuple(out)
+
+
+def topk_forward_kl(teacher_idx: Any, teacher_prob: Any, student_logits: Any) -> Any:
+    """BIASED top-k approximation of the forward KL(teacher || student), averaged over positions.
+
+    ``teacher_idx``/``teacher_prob`` are ``[T, K]`` (teacher probs ALREADY renormalised over the
+    top-K support, q = p/Z); ``student_logits`` are ``[T, vocab]`` (full-vocab log-softmax). Because
+    the teacher is renormalised, this is not the exact KL: its value carries a per-position offset
+    and its gradient (``softmax(student) - q`` on the top-K, ``softmax(student)`` off it) drops the
+    teacher's off-support mass. Use :func:`full_forward_kl` for the paper-exact objective."""
+
+    import torch
+
+    logp = torch.log_softmax(student_logits.float(), dim=-1)
+    student_logp = torch.gather(logp, -1, teacher_idx)
+    eps = 1e-9
+    return (teacher_prob * (torch.log(teacher_prob + eps) - student_logp)).sum(-1).mean()
+
+
+def full_forward_kl(teacher_logits: Any, student_logits: Any) -> Any:
+    """Exact forward KL(teacher || student) over the full vocab, averaged over positions."""
+
+    import torch
+
+    tp = torch.log_softmax(teacher_logits.float(), dim=-1)
+    sp = torch.log_softmax(student_logits.float(), dim=-1)
+    return (tp.exp() * (tp - sp)).sum(-1).mean()
+
+
+def _fit_kind_uncentered(
+    source: Any, target_layer_cache: Any, selected_layers: tuple[int, ...],
+    *, target_layer: int, kind: str, ridge_lambda: float, solve_dtype: str, standardize: bool,
+) -> tuple[LinearHeadMap, ...]:
+    """Uncentered (no-bias) per-layer ridge fit -- mirrors ``kvt.mapper._fit_kind`` but calls
+    ``fit_centered_ridge(center=False)`` so the resulting ``LinearHeadMap``s have zero means (the
+    paper's pure-linear translator ``x @ coef``). Reuses the mapper's exact design/response layout."""
+
+    from .mapper import _build_float32_design
+    from .ridge import fit_centered_ridge
+
+    design = _build_float32_design(source, selected_layers)
+    target_heads = int(target_layer_cache.shape[1])
+    target_dim = int(target_layer_cache.shape[3])
+    response = target_layer_cache.permute(0, 2, 1, 3).reshape(design.shape[0], target_heads * target_dim)
+    fitted = fit_centered_ridge(
+        design, response.to(design.dtype), regularization=ridge_lambda,
+        solve_dtype=solve_dtype, standardize=standardize, center=False,
+    )
+    maps: list[LinearHeadMap] = []
+    for head in range(target_heads):
+        sl = slice(head * target_dim, (head + 1) * target_dim)
+        maps.append(LinearHeadMap(
+            weights=fitted.coef[:, sl].detach().cpu().contiguous(),
+            x_mean=fitted.x_mean.detach().cpu().contiguous(),   # zeros (no bias)
+            y_mean=fitted.y_mean[sl].detach().cpu().contiguous(),  # zeros (no bias)
+            source_layers=selected_layers, target_layer=target_layer, target_head=head,
+            kind=kind, ridge_lambda=ridge_lambda,
+        ))
+    return tuple(maps)
+
+
+def fit_relative_depth_base(
+    source_keys: Any, source_values: Any, target_keys: Any, target_values: Any,
+    *, layer_scores: Any, k: int, ridge_lambda: float, standardize: bool, center: bool,
+    source_model_id: str, source_revision: str, target_model_id: str, target_revision: str,
+) -> TransferMapArtifact:
+    """Fit the ridge_distill Stage-1 base with relative-depth source-layer assignment.
+
+    ``center=True`` reuses :func:`kvt.mapper.fit_transfer_map` verbatim (the repo's centered ridge).
+    ``center=False`` (paper default) fits the pure-linear, no-bias map via :func:`_fit_kind_uncentered`.
+    In both cases the per-target-layer source layers come from ``layer_scores`` (relative-depth) + the
+    shared ``select_top_k_source_layers`` top-``k`` rule."""
+
+    from .layer_selection import select_top_k_source_layers
+    from .mapper import fit_transfer_map
+
+    if center:
+        return fit_transfer_map(
+            source_keys, source_values, target_keys, target_values, layer_scores=layer_scores, k=k,
+            ridge_lambda=ridge_lambda, solve_dtype="float32", standardize=standardize,
+            source_model_id=source_model_id, source_revision=source_revision,
+            target_model_id=target_model_id, target_revision=target_revision,
+        )
+    n_tgt = int(target_keys.shape[0])
+    n_kv = int(target_keys.shape[2])
+    head_dim = int(target_keys.shape[4])
+    layer_maps: list[TargetLayerMap] = []
+    for target_layer in range(n_tgt):
+        selected = select_top_k_source_layers(layer_scores, target_layer=target_layer, k=k)
+        key_maps = _fit_kind_uncentered(
+            source_keys, target_keys[target_layer], selected, target_layer=target_layer,
+            kind="key", ridge_lambda=ridge_lambda, solve_dtype="float32", standardize=standardize)
+        value_maps = _fit_kind_uncentered(
+            source_values, target_values[target_layer], selected, target_layer=target_layer,
+            kind="value", ridge_lambda=ridge_lambda, solve_dtype="float32", standardize=standardize)
+        layer_maps.append(TargetLayerMap(
+            target_layer=target_layer, source_layers=selected, key_maps=key_maps, value_maps=value_maps))
+    return TransferMapArtifact(
+        source_model_id=source_model_id, source_revision=source_revision,
+        target_model_id=target_model_id, target_revision=target_revision,
+        layer_maps=tuple(layer_maps), source_kv_heads=n_kv, head_dim=head_dim,
+        metadata={"fit": "ridge_distill", "stage": "base", "center": "false"},
+    )
+
+
+def _cosine_lr(step: int, cfg: DistillConfig) -> float:
+    warmup = max(1, int(cfg.warmup_frac * cfg.steps))
+    if step < warmup:
+        return cfg.lr * (step + 1) / warmup
+    progress = (step - warmup) / max(1, cfg.steps - warmup)
+    return cfg.lr * 0.5 * (1.0 + math.cos(math.pi * min(1.0, progress)))
+
+
+# --------------------------------------------------------------------------------------------
+# Model-driven self-distillation.
+# --------------------------------------------------------------------------------------------
+
+def distill_artifact(
+    prefill: str,
+    decode: str,
+    base: TransferMapArtifact,
+    *,
+    k: int,
+    calibration: Any,
+    device: str = "cuda:0",
+    dtype: str = "bfloat16",
+    config: Any = None,
+) -> TransferMapArtifact:
+    """Self-distil the ridge ``base`` map into a drop-in ``TransferMapArtifact``.
+
+    Signature matches :func:`kvt.attn_calib.calibrate_artifact`. Both the prefill (source) and decode
+    (target) models stay resident and FROZEN: the source re-prefills each doc's prefix (no grad) to
+    feed the differentiable map; the target runs the continuation forward (with grad w.r.t. the map)
+    for the student logits. Teacher logits are precomputed once (top-k) from the target's own cache.
+    """
+
+    import torch
+
+    from .calibration import CALIBRATIONS, select_calibration_tokens, split_prefix_continuation
+    from .cache_adapter import create_dynamic_cache, to_legacy_cache
+    from .decode import empty_cuda, model_device, runtime_dtype
+    from .modeling import QwenRotaryAdapter
+    from .registry import FINEWEB, load_model
+
+    cfg = DistillConfig.resolve(config)
+    spec = CALIBRATIONS[calibration] if isinstance(calibration, str) else calibration
+    rt_dtype = runtime_dtype(dtype)
+    cont_len = cfg.continuation_len
+
+    # ---- disjoint distill docs (same trick as attn_calib: enlarge the request, skip the mapper's
+    # train+selection docs so Stage 2 never trains on the ridge base's own fit/selection set).
+    # The distillation stream is PINNED to FineWeb generic text (dataset=FINEWEB) so self-distillation
+    # never touches an eval-adjacent dataset, regardless of the base calibration preset. ----
+    tok = load_model(prefill, device=device, dtype=dtype)
+    mapper_total = spec.train_sequences + spec.selection_prompts
+    big = replace(spec, dataset=FINEWEB, sequence_length=cfg.distill_seq_len,
+                  train_sequences=mapper_total + cfg.distill_docs, selection_prompts=cfg.heldout_docs)
+    head_docs, heldout_docs = select_calibration_tokens(big, tok.tokenizer)
+    train_docs = head_docs[mapper_total:]
+    if cfg.max_train_docs is not None:
+        train_docs = train_docs[: cfg.max_train_docs]
+    n_train = len(train_docs)
+    if n_train == 0:
+        raise ValueError("no distill training docs after the disjoint split; raise distill_docs")
+    seq = len(train_docs[0])
+    if cont_len >= seq:
+        raise ValueError(f"continuation_len {cont_len} must be < doc length {seq}")
+
+    source = tok  # keep the already-loaded source resident
+    src_dev = model_device(source.model)
+    src_rotary = QwenRotaryAdapter(source.model)
+    n_layers = len(base.layer_maps)
+    head_dim = base.head_dim
+    n_kv = base.source_kv_heads
+
+    target = load_model(decode, device=device, dtype=dtype)
+    tgt_dev = model_device(target.model)
+    tgt_rotary = QwenRotaryAdapter(target.model)
+    train_dev = torch.device(device if torch.cuda.is_available() else "cpu")
+    for p in source.model.parameters():
+        p.requires_grad_(False)
+    for p in target.model.parameters():
+        p.requires_grad_(False)
+
+    all_docs = [*train_docs, *heldout_docs]
+    # ---- teacher logits over the continuation span ----
+    # Default (teacher_topk=None): exact, computed on the fly in _doc_kl (no storage). A top-k
+    # config precomputes a compact top-k teacher once (frozen) to trade exactness for speed/RAM.
+    teacher: list[tuple[Any, Any]] | None = None
+    if cfg.teacher_topk is not None:
+        teacher = []
+        for doc in all_docs:
+            _prefix, _cont, split = split_prefix_continuation(doc, cont_len)
+            tokens = torch.tensor([doc], device=tgt_dev, dtype=torch.long)
+            with torch.no_grad():
+                out = target.model(input_ids=tokens, use_cache=False)
+            logits = out.logits[0, split:split + cont_len, :].float()  # [m, vocab]
+            prob = torch.softmax(logits, dim=-1)
+            top_p, top_i = torch.topk(prob, cfg.teacher_topk, dim=-1)
+            top_p = top_p / top_p.sum(-1, keepdim=True)  # renormalise over the retained support
+            teacher.append((top_i.detach().cpu(), top_p.detach().cpu()))
+            del out, logits
+
+    # ---- trainable params: per (layer, kind) coef (init from ridge); means frozen by default ----
+    params: list[Any] = []
+    coefs: dict[tuple[int, str], Any] = {}
+    means: dict[tuple[int, str], tuple[Any, Any]] = {}
+    for li, lm in enumerate(base.layer_maps):
+        for kind, head_maps in (("key", lm.key_maps), ("value", lm.value_maps)):
+            x_mean, coef, y_mean = reconstruct_layer_affine(head_maps)
+            coef = coef.to(train_dev, torch.float32).clone().requires_grad_(True)
+            x_mean = x_mean.to(train_dev, torch.float32)
+            y_mean = y_mean.to(train_dev, torch.float32)
+            if cfg.train_means:
+                y_mean = y_mean.clone().requires_grad_(True)
+                params.append(y_mean)
+            coefs[(li, kind)] = coef
+            means[(li, kind)] = (x_mean, y_mean)
+            params.append(coef)
+    opt = torch.optim.AdamW(params, lr=cfg.lr, weight_decay=cfg.weight_decay)
+
+    source_layers = {lm.target_layer: lm.source_layers for lm in base.layer_maps}
+    ordered = sorted(base.layer_maps, key=lambda m: m.target_layer)
+
+    def _map_differentiable(src_layers: list[CacheLayer], positions: Any) -> list[tuple[Any, Any]]:
+        """Apply the trainable affines to a source content cache -> target legacy cache (keys get
+        target RoPE). Differentiable w.r.t. the coef params."""
+
+        legacy: list[tuple[Any, Any]] = []
+        for li, lm in enumerate(ordered):
+            layer = lm.target_layer
+            out_kv = {}
+            for kind in ("key", "value"):
+                feats = _concat_source_features(
+                    src_layers, source_layers[layer], source_kv_heads=n_kv, head_dim=head_dim,
+                    positions=positions, source_rope=None, kind=kind,
+                )  # [1, s, in_features]
+                x_mean, y_mean = means[(layer, kind)]
+                flat = (feats.to(train_dev, torch.float32) - x_mean) @ coefs[(layer, kind)] + y_mean
+                s = flat.shape[1]
+                heads = flat.view(1, s, n_kv, head_dim).permute(0, 2, 1, 3)  # [1, n_kv, s, d]
+                if kind == "key":
+                    heads = tgt_rotary.apply_keys(heads.to(rt_dtype), positions, layer).to(train_dev)
+                out_kv[kind] = heads.to(rt_dtype)
+            legacy.append((out_kv["key"], out_kv["value"]))
+        return legacy
+
+    def _doc_kl(doc: list[int], di: int) -> Any:
+        _prefix, _cont, split = split_prefix_continuation(doc, cont_len)
+        prefix_ids = torch.tensor([doc[:split]], device=src_dev, dtype=torch.long)
+        with torch.no_grad():
+            src_out = source.model(input_ids=prefix_ids, use_cache=True)
+        legacy = to_legacy_cache(src_out.past_key_values)
+        positions = torch.arange(split, device=src_dev)
+        src_layers = [
+            CacheLayer(
+                keys=src_rotary.strip_keys(key.float(), positions).to(train_dev, rt_dtype),
+                values=value.to(train_dev, rt_dtype),
+            )
+            for key, value in legacy
+        ]
+        map_positions = torch.arange(split, device=train_dev)
+        mapped = _map_differentiable(src_layers, map_positions)
+        cache = create_dynamic_cache([(k.to(tgt_dev), v.to(tgt_dev)) for k, v in mapped])
+        cont_tokens = torch.tensor([doc[split:split + cont_len]], device=tgt_dev, dtype=torch.long)
+        cont_positions = torch.arange(split, split + cont_len, device=tgt_dev)
+        student = target.model(
+            input_ids=cont_tokens, past_key_values=cache,
+            cache_position=cont_positions, position_ids=cont_positions.unsqueeze(0), use_cache=True,
+        )
+        student_logits = student.logits[0].to(train_dev)  # [m, vocab]
+        if teacher is None:  # exact full-vocab KL: teacher computed on the fly (no storage)
+            full_doc = torch.tensor([doc], device=tgt_dev, dtype=torch.long)
+            with torch.no_grad():
+                t_out = target.model(input_ids=full_doc, use_cache=False)
+            teacher_logits = t_out.logits[0, split:split + cont_len, :].to(train_dev)
+            return full_forward_kl(teacher_logits, student_logits)
+        top_i, top_p = teacher[di]
+        return topk_forward_kl(top_i.to(train_dev), top_p.to(train_dev), student_logits)
+
+    def _heldout_kl() -> float:
+        if len(heldout_docs) == 0:
+            return float("nan")
+        with torch.no_grad():
+            vals = [float(_doc_kl(all_docs[n_train + j], n_train + j)) for j in range(len(heldout_docs))]
+        return sum(vals) / len(vals)
+
+    def _snapshot() -> dict[tuple[int, str], Any]:
+        return {key: coef.detach().clone() for key, coef in coefs.items()}
+
+    best = {"loss": float("inf"), "state": _snapshot(), "step": -1}
+
+    def _maybe_checkpoint(step: int) -> None:
+        hl = _heldout_kl()
+        if hl == hl and hl < best["loss"]:  # hl==hl filters NaN (no held-out docs)
+            best.update(loss=hl, step=step, state=_snapshot())
+
+    _maybe_checkpoint(-1)  # step -1 = the pure ridge base (no training) is a valid candidate
+    for step in range(cfg.steps):
+        for group in opt.param_groups:
+            group["lr"] = _cosine_lr(step, cfg)
+        opt.zero_grad()
+        for j in range(cfg.eff_batch):
+            di = (step * cfg.eff_batch + j) % n_train
+            loss = _doc_kl(train_docs[di], di) / cfg.eff_batch
+            loss.backward()
+        torch.nn.utils.clip_grad_norm_(params, cfg.grad_clip)
+        opt.step()
+        if (step + 1) % cfg.eval_every == 0 or step == cfg.steps - 1:
+            _maybe_checkpoint(step)
+            print(f"distill {prefill}->{decode}: step {step+1}/{cfg.steps} "
+                  f"lr={_cosine_lr(step, cfg):.2e} best heldout KL={best['loss']:.4f} @ step {best['step']}",
+                  flush=True)
+
+    # ---- restore the best held-out checkpoint and write trained coef back per head ----
+    improved = best["step"] >= 0  # step -1 = the pure ridge base (no training) won checkpoint selection
+    if not improved:
+        print(f"distill {prefill}->{decode}: WARNING best held-out KL={best['loss']:.4f} is the "
+              f"UNDISTILLED ridge base (step -1); self-distillation did not improve over the base.",
+              flush=True)
+    for key, state in best["state"].items():
+        coefs[key] = state
+    new_layer_maps: list[TargetLayerMap] = []
+    for lm in base.layer_maps:
+        layer = lm.target_layer
+        _xk, yk = means[(layer, "key")]
+        _xv, yv = means[(layer, "value")]
+        new_layer_maps.append(TargetLayerMap(
+            target_layer=layer,
+            source_layers=lm.source_layers,
+            key_maps=reslice_layer_affine(lm.key_maps, coefs[(layer, "key")], yk, head_dim),
+            value_maps=reslice_layer_affine(lm.value_maps, coefs[(layer, "value")], yv, head_dim),
+        ))
+
+    del source, target
+    empty_cuda()
+
+    meta = dict(base.metadata)
+    meta.update({
+        "fit": "ridge_distill", "stage": "distilled", "distill_steps": str(cfg.steps),
+        "distill_lr": str(cfg.lr), "distill_docs": str(n_train),
+        "distill_continuation": str(cont_len), "distill_teacher_topk": str(cfg.teacher_topk),
+        "distill_best_step": str(best["step"]),
+        "distill_improved": "true" if improved else "false",
+    })
+    return TransferMapArtifact(
+        source_model_id=base.source_model_id,
+        source_revision=base.source_revision,
+        target_model_id=base.target_model_id,
+        target_revision=base.target_revision,
+        layer_maps=tuple(new_layer_maps),
+        source_kv_heads=base.source_kv_heads,
+        head_dim=base.head_dim,
+        metadata=meta,
+    )

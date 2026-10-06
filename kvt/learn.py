@@ -28,7 +28,7 @@ from .mapper import (
     map_source_cache_to_target_cache,
     save_mapper_artifact,
 )
-from .registry import load_model, resolve
+from .registry import FINEWEB, load_model, resolve
 from . import store
 
 _LAYER_SCORING_REGULARIZATION = 1e-6
@@ -89,6 +89,7 @@ def learn(
     map_method: str = "ridge",
     calibrate: bool = True,
     attn_calib_config: Any = None,
+    distill_config: Any = None,
 ) -> LearnedMapper:
     """Fit (or reuse) a mapper for prefill(A)->decode(B), selecting k on held-out FineWeb.
 
@@ -103,8 +104,8 @@ def learn(
 
     if prefill == decode:
         raise ValueError("learn() needs distinct prefill and decode models (A != B)")
-    if map_method not in {"ridge", "heterofold"}:
-        raise ValueError("map_method must be 'ridge' or 'heterofold'")
+    if map_method not in {"ridge", "heterofold", "ridge_distill"}:
+        raise ValueError("map_method must be 'ridge', 'heterofold', or 'ridge_distill'")
     spec = calibration or CalibrationSpec(capture_stride=capture_stride)
     if map_method == "heterofold":
         if k is not None:
@@ -113,6 +114,15 @@ def learn(
             prefill, decode, spec=spec, ridge_lambda=ridge_lambda, standardize=standardize,
             reuse=reuse, device=device, dtype=dtype, calibrate=calibrate,
             attn_calib_config=attn_calib_config,
+        )
+    if map_method == "ridge_distill":
+        if k is not None:
+            raise ValueError("ridge_distill picks source layers by relative depth with band nu "
+                             "(DistillConfig.nu); --k does not apply")
+        return _learn_ridge_distill(
+            prefill, decode, spec=spec, ridge_lambda=ridge_lambda, standardize=standardize,
+            reuse=reuse, device=device, dtype=dtype, fit_device=fit_device, calibrate=calibrate,
+            distill_config=distill_config,
         )
     calib_key = spec.key()
     candidates = (k,) if k is not None else tuple(k_candidates)
@@ -202,6 +212,129 @@ def learn(
     selected = _select()
     print(f"learn {prefill}->{decode}: SELECTED k={selected.selected_k}")
     return selected
+
+
+def _learn_ridge_distill(
+    prefill: str,
+    decode: str,
+    *,
+    spec: CalibrationSpec,
+    ridge_lambda: float,
+    standardize: bool,
+    reuse: bool,
+    device: str,
+    dtype: str,
+    fit_device: str | None,
+    calibrate: bool,
+    distill_config: Any,
+) -> LearnedMapper:
+    """KV-Lingo ``ridge_distill``. Stage 1 fits a ridge base (reusing :func:`kvt.mapper.fit_transfer_map`
+    / the centered-ridge solver) but assigns each target layer's source layers by the paper's
+    RELATIVE-DEPTH scheme (:func:`kvt.layer_selection.relative_depth_scores`) with a band width
+    ``nu`` (``DistillConfig.nu``) -- NOT the repo's R²/boundary-NLL k-selection. Stage 2 self-distils
+    that base (logit-KL, :func:`kvt.distill.distill_artifact`). The result is recorded under the
+    ``ridge_distill`` store namespace with its own selection JSON (``selected_k = nu``). With
+    ``calibrate=False`` the relative-depth ridge base is kept as-is (no Stage 2)."""
+
+    from .distill import DistillConfig, distill_artifact, fit_relative_depth_base
+    from .layer_selection import relative_depth_scores
+
+    # ridge_distill always calibrates (both the ridge base and the self-distillation) on FineWeb
+    # generic text -- never an eval-adjacent dataset (e.g. the QuALITY-train 'quality-4k' preset).
+    if spec.dataset.dataset_id != FINEWEB.dataset_id:
+        raise ValueError(
+            f"ridge_distill calibrates only on FineWeb (generic text), never eval-adjacent data; "
+            f"got calibration dataset {spec.dataset.dataset_id!r}. Use a fineweb-* calibration preset."
+        )
+
+    cfg = DistillConfig.resolve(distill_config)
+    nu = cfg.nu
+    find_kw = dict(lam=ridge_lambda, stride=spec.capture_stride, standardize=standardize,
+                   calib_key=spec.key(), method="ridge_distill")
+    sel_path = store.selection_path(prefill, decode, **find_kw)
+    if reuse:  # reuse a completed ridge_distill run (distilled, or base-only if --no-calibrate)
+        existing = store.find(prefill, decode, **find_kw)
+        if existing is not None:
+            done = True
+            if calibrate:
+                try:
+                    done = bool(json.loads(sel_path.read_text()).get("distilled"))
+                except (json.JSONDecodeError, OSError):
+                    done = False
+            if done:
+                art = load_mapper_artifact(existing.path, device=device)
+                return LearnedMapper(art, prefill, decode, existing.k, existing.path)
+
+    # Stage 1: capture content caches (as the ridge path does) and fit the base with RELATIVE-DEPTH
+    # source-layer assignment (band width nu). Reuses fit_transfer_map / the centered-ridge solver.
+    torch = _torch()
+    source_pin, target_pin = resolve(prefill), resolve(decode)
+    train_tokens, selection_tokens = select_calibration_tokens(spec, _tokenizer(prefill, device, dtype))
+    source = load_model(prefill, device=device, dtype=dtype)
+    src_train_k, src_train_v = capture_content_cache(source.model, train_tokens, stride=spec.capture_stride, dtype=dtype)
+    src_sel_k, src_sel_v = capture_content_cache(source.model, selection_tokens, stride=1, dtype=dtype)
+    del source
+    empty_cuda()
+    target = load_model(decode, device=device, dtype=dtype)
+    tgt_train_k, tgt_train_v = capture_content_cache(target.model, train_tokens, stride=spec.capture_stride, dtype=dtype)
+    tgt_sel_k, tgt_sel_v = capture_content_cache(target.model, selection_tokens, stride=1, dtype=dtype)
+    del target
+    empty_cuda()
+
+    dev = torch.device(fit_device or device)
+    src_train_k, src_train_v = src_train_k.to(dev), src_train_v.to(dev)
+    tgt_train_k, tgt_train_v = tgt_train_k.to(dev), tgt_train_v.to(dev)
+    src_sel_k, src_sel_v = src_sel_k.to(dev), src_sel_v.to(dev)
+    tgt_sel_k, tgt_sel_v = tgt_sel_k.to(dev), tgt_sel_v.to(dev)
+
+    n_src, n_tgt = int(src_train_k.shape[0]), int(tgt_train_k.shape[0])
+    if not 1 <= nu <= n_src:
+        raise ValueError(f"DistillConfig.nu must satisfy 1 <= nu <= {n_src} (source layers), got {nu}")
+    scores = relative_depth_scores(n_src, n_tgt)
+    base = fit_relative_depth_base(
+        src_train_k, src_train_v, tgt_train_k, tgt_train_v, layer_scores=scores, k=nu,
+        ridge_lambda=ridge_lambda, standardize=standardize, center=cfg.center_ridge,
+        source_model_id=source_pin.model_id, source_revision=source_pin.revision,
+        target_model_id=target_pin.model_id, target_revision=target_pin.revision,
+    )
+    base = dataclasses.replace(base, metadata={**base.metadata, "layer_scheme": "relative-depth",
+                                               "nu": str(nu), "center_ridge": str(cfg.center_ridge)})
+    nrmse = _heldout_nrmse(base, src_sel_k, src_sel_v, tgt_sel_k, tgt_sel_v)
+
+    # Stage 2: self-distil the relative-depth ridge base (unless --no-calibrate -> keep the base).
+    if calibrate:
+        artifact = distill_artifact(
+            prefill, decode, base, k=nu, calibration=spec, device=device, dtype=dtype, config=cfg,
+        )
+    else:
+        artifact = dataclasses.replace(base, metadata={**base.metadata, "fit": "ridge_distill",
+                                                        "stage": "base"})
+    improved = artifact.metadata.get("distill_improved") != "false"  # false => best == ridge base
+
+    path = store.mapper_path(prefill, decode, k=nu, **find_kw)
+    save_mapper_artifact(artifact, path)
+    store.record(store.MapperRecord(
+        prefill=prefill, decode=decode, k=nu, nrmse=nrmse, ridge_lambda=ridge_lambda,
+        capture_stride=spec.capture_stride, standardize=standardize, calib_key=spec.key(),
+        source_model_id=source_pin.model_id, source_revision=source_pin.revision,
+        target_model_id=target_pin.model_id, target_revision=target_pin.revision,
+        path=str(path), sha256=sha256_file(path), digest=artifact.digest(), method="ridge_distill",
+    ))
+    sel_path.parent.mkdir(parents=True, exist_ok=True)
+    sel_path.write_text(json.dumps({
+        "selection_rule": f"ridge_distill: relative-depth source-layer assignment (nu={nu}), "
+                          "then KV-Lingo logit-KL self-distillation",
+        "calibration": spec.key(), "selected_k": nu, "selected_path": str(path),
+        "selected_digest": artifact.digest(), "distilled": bool(calibrate),
+        "distill_improved_over_ridge": bool(improved) if calibrate else None,
+    }, indent=1))
+    if calibrate and not improved:
+        print(f"learn {prefill}->{decode}: ridge_distill WARNING: self-distillation did NOT beat the "
+              f"ridge base on held-out KL; the selected map IS the undistilled relative-depth ridge "
+              f"base (checkpoint step -1).", flush=True)
+    print(f"learn {prefill}->{decode}: ridge_distill nu={nu} "
+          f"{'DISTILLED' if calibrate else 'BASE'} -> digest {artifact.digest()[:12]}", flush=True)
+    return LearnedMapper(artifact, prefill, decode, nu, str(path))
 
 
 _HETEROFOLD_K = 0  # sentinel k for the single fixed-neighborhood heterofold map (no sweep)

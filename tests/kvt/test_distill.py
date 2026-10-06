@@ -1,0 +1,235 @@
+"""CPU exactness tests for ridge_distill (kvt.distill) -- no model required.
+
+Mirrors tests/kvt/test_moment_match.py and tests/kvt/test_attn_calib.py: pure-tensor property
+checks plus an artifact round-trip. The model-driven distill_artifact is exercised by the GPU smoke
+(`kvt learn --map-method ridge_distill --distill-config distill-smoke`), not here.
+"""
+
+from __future__ import annotations
+
+import unittest
+from pathlib import Path
+
+try:
+    import torch
+
+    HAVE_TORCH = True
+except ImportError:  # pragma: no cover
+    HAVE_TORCH = False
+
+REPO = Path(__file__).resolve().parents[2]
+
+
+@unittest.skipUnless(HAVE_TORCH, "torch required")
+class TestSplitter(unittest.TestCase):
+    def test_split_lengths_and_index(self) -> None:
+        from kvt.calibration import split_prefix_continuation
+
+        doc = list(range(100))
+        prefix, cont, split = split_prefix_continuation(doc, 16)
+        self.assertEqual(split, 84)
+        self.assertEqual(len(prefix), 84)
+        self.assertEqual(len(cont), 16)
+        self.assertEqual(prefix + cont, doc)
+
+    def test_rejects_out_of_range(self) -> None:
+        from kvt.calibration import split_prefix_continuation
+
+        with self.assertRaises(ValueError):
+            split_prefix_continuation(list(range(10)), 10)
+        with self.assertRaises(ValueError):
+            split_prefix_continuation(list(range(10)), 0)
+
+
+@unittest.skipUnless(HAVE_TORCH, "torch required")
+class TestAffineRoundTrip(unittest.TestCase):
+    """reconstruct -> reslice is bit-exact when coef/y_mean are unchanged (the step -1 path)."""
+
+    def _head_maps(self, in_features: int, n_kv: int, head_dim: int):
+        from kvt.mapper import LinearHeadMap
+
+        torch.manual_seed(0)
+        shared_x = torch.randn(in_features, dtype=torch.float64)
+        maps = []
+        for head in range(n_kv):
+            maps.append(LinearHeadMap(
+                weights=torch.randn(in_features, head_dim, dtype=torch.float64),
+                x_mean=shared_x,
+                y_mean=torch.randn(head_dim, dtype=torch.float64),
+                source_layers=(0, 1),
+                target_layer=3,
+                target_head=head,
+                kind="key",
+            ))
+        return tuple(maps)
+
+    def test_reconstruct_reslice_identity(self) -> None:
+        from kvt.distill import reconstruct_layer_affine, reslice_layer_affine
+
+        in_features, n_kv, head_dim = 6, 4, 5
+        maps = self._head_maps(in_features, n_kv, head_dim)
+        x_mean, coef, y_mean = reconstruct_layer_affine(maps)
+        self.assertEqual(tuple(coef.shape), (in_features, n_kv * head_dim))
+        self.assertEqual(tuple(y_mean.shape), (n_kv * head_dim,))
+        resliced = reslice_layer_affine(maps, coef, y_mean, head_dim)
+        for original, new in zip(maps, resliced, strict=True):
+            self.assertTrue(torch.allclose(torch.as_tensor(original.weights), torch.as_tensor(new.weights)))
+            self.assertTrue(torch.allclose(torch.as_tensor(original.y_mean), torch.as_tensor(new.y_mean)))
+
+
+@unittest.skipUnless(HAVE_TORCH, "torch required")
+class TestForwardKL(unittest.TestCase):
+    def test_full_kl_zero_when_identical(self) -> None:
+        from kvt.distill import full_forward_kl
+
+        torch.manual_seed(1)
+        logits = torch.randn(8, 50)
+        self.assertAlmostEqual(float(full_forward_kl(logits, logits)), 0.0, places=5)
+
+    def test_topk_floor_is_minus_log_retained_mass(self) -> None:
+        """With student == teacher logits, top-k forward-KL equals -mean(log Z), where Z is the
+        retained top-k probability mass (a teacher-constant offset that does not affect gradients
+        or step-to-step checkpoint comparisons)."""
+        from kvt.distill import topk_forward_kl
+
+        torch.manual_seed(1)
+        logits = torch.randn(8, 50)
+        prob = torch.softmax(logits, dim=-1)
+        raw_p, top_i = torch.topk(prob, 10, dim=-1)
+        retained = raw_p.sum(-1)                       # Z per position
+        top_p = raw_p / retained.unsqueeze(-1)         # renormalised teacher over top-k
+        expected_floor = float((-torch.log(retained)).mean())
+        self.assertAlmostEqual(float(topk_forward_kl(top_i, top_p, logits)), expected_floor, places=4)
+
+    def test_positive_when_different(self) -> None:
+        from kvt.distill import full_forward_kl
+
+        torch.manual_seed(2)
+        teacher = torch.randn(8, 50)
+        student = torch.randn(8, 50)
+        self.assertGreater(float(full_forward_kl(teacher, student)), 0.0)
+
+    def test_topk_descent(self) -> None:
+        """A trainable logit vector pushed toward a teacher by top-k forward-KL converges."""
+        from kvt.distill import topk_forward_kl
+
+        torch.manual_seed(3)
+        teacher_logits = torch.randn(4, 40)
+        prob = torch.softmax(teacher_logits, dim=-1)
+        top_p, top_i = torch.topk(prob, 12, dim=-1)
+        top_p = top_p / top_p.sum(-1, keepdim=True)
+        student = torch.zeros(4, 40, requires_grad=True)
+        opt = torch.optim.Adam([student], lr=0.2)
+        first = None
+        for _ in range(200):
+            opt.zero_grad()
+            loss = topk_forward_kl(top_i, top_p, student)
+            loss.backward()
+            opt.step()
+            if first is None:
+                first = float(loss.detach())
+        self.assertLess(float(loss.detach()), 0.5 * first)
+
+
+@unittest.skipUnless(HAVE_TORCH, "torch required")
+class TestFineWebGuard(unittest.TestCase):
+    def test_rejects_non_fineweb_calibration(self) -> None:
+        """ridge_distill must refuse an eval-adjacent (non-FineWeb) calibration before loading models."""
+        from dataclasses import replace
+
+        from kvt.calibration import CalibrationSpec
+        from kvt.learn import _learn_ridge_distill
+        from kvt.registry import WIKITEXT
+
+        non_fineweb = replace(CalibrationSpec(), dataset=WIKITEXT)
+        with self.assertRaises(ValueError) as ctx:
+            _learn_ridge_distill(
+                "1.7B", "4B", spec=non_fineweb, ridge_lambda=0.01, standardize=False, reuse=False,
+                device="cpu", dtype="float32", fit_device=None, calibrate=True, distill_config=None,
+            )
+        self.assertIn("FineWeb", str(ctx.exception))
+
+    def test_accepts_fineweb_preset(self) -> None:
+        """A fineweb-* preset passes the guard (fails later only for lack of a GPU/model, not the guard)."""
+        from kvt.calibration import CALIBRATIONS, FINEWEB
+
+        for name in ("fineweb-1k", "fineweb-4x", "fineweb-chat-16x"):
+            self.assertEqual(CALIBRATIONS[name].dataset.dataset_id, FINEWEB.dataset_id)
+
+
+@unittest.skipUnless(HAVE_TORCH, "torch required")
+class TestRelativeDepth(unittest.TestCase):
+    def test_identity_for_shape_preserving(self) -> None:
+        """S == T, nu=1 -> each target layer reads its own-index source layer."""
+        from kvt.layer_selection import relative_depth_scores, select_top_k_source_layers
+
+        scores = relative_depth_scores(28, 28)
+        for t in range(28):
+            self.assertEqual(select_top_k_source_layers(scores, target_layer=t, k=1), (t,))
+
+    def test_band_centered_on_relative_depth(self) -> None:
+        """Cross-layer 28->36, nu=2 -> the 2 source layers nearest c(t)=t*27/35."""
+        from kvt.layer_selection import relative_depth_scores, select_top_k_source_layers
+
+        scores = relative_depth_scores(28, 36)
+        self.assertEqual(set(select_top_k_source_layers(scores, target_layer=0, k=2)), {0, 1})
+        self.assertEqual(set(select_top_k_source_layers(scores, target_layer=35, k=2)), {26, 27})
+        center = 18 * 27 / 35  # ~13.89 -> nearest two are 14 and 13
+        picked = set(select_top_k_source_layers(scores, target_layer=18, k=2))
+        self.assertTrue(picked <= {13, 14, 15} and len(picked) == 2)
+        self.assertIn(round(center), picked)
+
+    def test_band_is_contiguous(self) -> None:
+        from kvt.layer_selection import relative_depth_scores, select_top_k_source_layers
+
+        scores = relative_depth_scores(28, 36)
+        for t in range(36):
+            band = sorted(select_top_k_source_layers(scores, target_layer=t, k=3))
+            self.assertEqual(band, list(range(band[0], band[0] + 3)))  # 3 consecutive source layers
+
+
+@unittest.skipUnless(HAVE_TORCH, "torch required")
+class TestCenteringToggle(unittest.TestCase):
+    def test_uncentered_is_pure_linear_no_bias(self) -> None:
+        """center=False -> zero means, and predict() is exactly x @ coef (no intercept)."""
+        from kvt.ridge import fit_centered_ridge
+
+        torch.manual_seed(0)
+        x = torch.randn(200, 6, dtype=torch.float64) + 3.0  # off-origin, so centering would matter
+        w_true = torch.randn(6, 4, dtype=torch.float64)
+        y = x @ w_true + 0.5  # true affine with a bias
+        m = fit_centered_ridge(x, y, regularization=0.0, center=False)
+        self.assertTrue(torch.allclose(m.x_mean, torch.zeros_like(m.x_mean)))
+        self.assertTrue(torch.allclose(m.y_mean, torch.zeros_like(m.y_mean)))
+        self.assertTrue(torch.allclose(m.predict(x), x @ m.coef, atol=1e-8))
+
+    def test_centered_recovers_affine_better(self) -> None:
+        """On data with a nonzero intercept, the centered fit reconstructs y far better."""
+        from kvt.ridge import fit_centered_ridge
+
+        torch.manual_seed(1)
+        x = torch.randn(200, 6, dtype=torch.float64) + 3.0
+        y = x @ torch.randn(6, 4, dtype=torch.float64) + 0.5
+        c = fit_centered_ridge(x, y, regularization=0.0, center=True)
+        u = fit_centered_ridge(x, y, regularization=0.0, center=False)
+        self.assertLess(float((c.predict(x) - y).pow(2).mean()),
+                        float((u.predict(x) - y).pow(2).mean()))
+
+
+@unittest.skipUnless(HAVE_TORCH, "torch required")
+class TestConfig(unittest.TestCase):
+    def test_resolve_variants(self) -> None:
+        from kvt.distill import DistillConfig
+
+        self.assertEqual(DistillConfig.resolve(None).steps, 200)  # frugal, heterofold-scale default
+        self.assertEqual(DistillConfig.resolve(None).distill_docs, 50)
+        self.assertFalse(DistillConfig.resolve(None).center_ridge)  # paper-faithful no-bias map
+        self.assertEqual(DistillConfig.resolve("distill-smoke").steps, 20)
+        self.assertEqual(DistillConfig.resolve({"steps": 7, "center_ridge": True}).steps, 7)
+        self.assertTrue(DistillConfig.resolve({"center_ridge": True}).center_ridge)
+        with self.assertRaises(ValueError):
+            DistillConfig.resolve("nope")
+
+
+if __name__ == "__main__":
+    unittest.main()

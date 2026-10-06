@@ -30,11 +30,18 @@ def build_parser() -> argparse.ArgumentParser:
                          help="k values for --stream: all fit in one pass (no early stop)")
     p_learn.add_argument("--fit-device", default=None,
                          help="device for the ridge fit (default: --device); 'cpu' for large calibration sets")
-    p_learn.add_argument("--map-method", choices=["ridge", "heterofold"], default="ridge",
-                         help="mapping method: 'ridge' (reconstruction) or 'heterofold' (moment match "
-                              "+ attention-output calibration). Not supported with --stream.")
+    p_learn.add_argument("--map-method", choices=["ridge", "heterofold", "ridge_distill"], default="ridge",
+                         help="mapping method: 'ridge' (reconstruction), 'heterofold' (moment match "
+                              "+ attention-output calibration), or 'ridge_distill' (KV-Lingo: ridge "
+                              "init + logit-KL self-distillation). Not supported with --stream.")
     p_learn.add_argument("--no-calibrate", dest="calibrate", action="store_false", default=True,
-                         help="heterofold: fit the Recolor base only, skip the (slow) attention calibration")
+                         help="heterofold/ridge_distill: fit the base only, skip the (slow) calibration/distillation")
+    p_learn.add_argument("--distill-smoke", action="store_true",
+                         help="ridge_distill: tiny distillation config (few docs/steps) for a fast GPU "
+                              "pipeline check; not a real distillation")
+    p_learn.add_argument("--center-ridge", action="store_true",
+                         help="ridge_distill: use the centered/affine ridge base (like the 'ridge' "
+                              "method) instead of the paper-faithful no-bias uncentered map")
     p_learn.add_argument("--attn-smoke", action="store_true",
                          help="heterofold: tiny attention-calibration config (few docs/epochs) for a "
                               "fast GPU pipeline check; not a real calibration")
@@ -77,7 +84,7 @@ def build_parser() -> argparse.ArgumentParser:
                          help="mapper calibration preset; non-default arms are labelled A->B...@<name>")
     p_bench.add_argument("--k", type=int, default=None,
                          help="use this cached k instead of the held-out-NRMSE selection (arms get '@k<k>')")
-    p_bench.add_argument("--map-method", choices=["ridge", "heterofold"], default="ridge",
+    p_bench.add_argument("--map-method", choices=["ridge", "heterofold", "ridge_distill"], default="ridge",
                          help="which mapper family to evaluate (its own canonical selection/digest)")
     p_bench.add_argument("--key-renorm", action="store_true",
                          help="re-apply the decode model's per-head key RMSNorm (k_norm) to mapped keys "
@@ -116,7 +123,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_sel.add_argument("--decode", required=True, action="append")
     p_sel.add_argument("--candidates", nargs="+", type=int, default=[1, 2, 4])
     p_sel.add_argument("--calibration", default="fineweb-1k")
-    p_sel.add_argument("--map-method", choices=["ridge", "heterofold"], default="ridge")
+    p_sel.add_argument("--map-method", choices=["ridge", "heterofold", "ridge_distill"], default="ridge")
 
     p_front = sub.add_parser("frontier", help="accuracy-vs-latency frontier plot per benchmark")
     p_front.add_argument("--benchmarks", nargs="+", required=True)
@@ -240,9 +247,15 @@ def main(argv: list[str] | None = None) -> int:
                     if args.attn_cal_heldout is not None:
                         overrides["cal_heldout"] = args.attn_cal_heldout
                     attn_cfg = overrides or None
+                import dataclasses as _dc
+
+                from .distill import DISTILL_CONFIGS, DistillConfig
+                base_distill = DISTILL_CONFIGS["distill-smoke"] if args.distill_smoke else DistillConfig()
+                distill_cfg: Any = _dc.replace(base_distill, center_ridge=args.center_ridge)
                 lm = learn(args.prefill, decode, k=args.k, device=args.device, dtype=args.dtype,
                            calibration=CALIBRATIONS[args.calibration], fit_device=args.fit_device,
-                           map_method=args.map_method, calibrate=args.calibrate, attn_calib_config=attn_cfg)
+                           map_method=args.map_method, calibrate=args.calibrate,
+                           attn_calib_config=attn_cfg, distill_config=distill_cfg)
             records.append({"prefill": args.prefill, "decode": decode, "k": lm.selected_k, "path": lm.path})
             print(f"{args.prefill} -> {decode}: k={lm.selected_k} {lm.path}")
         _emit({"command": "learn", "mappers": records}, None, as_json=args.json, command="learn")
