@@ -109,3 +109,16 @@ hf_d50, ridge, hf4k_d50, kv_r16_d200, kv_r4_d200 (n2 only) → kv_r64 → hf_d20
 ### Iter 2 (queued 12:47, after kv_r64 n2): context-length lever
 hf4k_d50_t256 (wider 256-token calibration tail), hf8k_d50 (8k calibration), kv_r16_d200_L4k_s200
 (KVLingo distilled on 4k FineWeb docs; 200 steps since 1k fits plateau by ~150).
+#### Iter 2 revision after devil's-advocate review (12:55)
+- hf8k_d50 would cache 75 docs (50 cal + 25 held-out) × ~2.3 GB ≈ 175 GB → OOM risk; run
+  **hf8k_d50_h10** (10 held-out docs, ~140 GB).
+- Confound: hf4k changes BOTH the Recolor base (refit on 4k docs, stride 16) and the calibration docs
+  (4k). Controls: **ridge4k** (closed-form only, 4k fit) and **hf_d50_cs4k** (1k base + 4k calibration
+  docs via new `--attn-cal-seq-len`). ridge4k≈ridge ⇒ gain comes from calibration at long context;
+  hf_d50_cs4k≈hf4k ⇒ calibration-doc length (not the base) is the lever.
+- QA gate pulled forward for the leader (hf4k_d50) and the KVLingo default: short prompts are <1k
+  tokens, so long-context calibration may not help (or may hurt) the short full arm.
+- Doc sweep moved to where it works: hf4k_d25 / d50 / d75 (RAM cap ~100 docs incl. held-out);
+  user-requested 1k sweeps (hf_d200/d500, kv_r16_d500/d1000) kept at the back of the queue.
+- Rule: any config whose pooled needle Δlog p CI vs hf4k_d50 is >0 gets short+long QA; finalists then
+  get needle2c (frozen, all 6 lengths) and finally 4B→8B.
