@@ -316,10 +316,54 @@ def doc_clusters(benches: list[str]) -> dict:
     return out
 
 
+def _boot_groups(rows_c: dict, rows_r: dict, cluster_of: dict | None) -> list[tuple[float, int]]:
+    """[(sum of deltas, count)] per cluster over common rows."""
+    groups: dict = {}
+    for k in rows_c:
+        if k in rows_r:
+            eid = k[1] if isinstance(k, tuple) else k
+            g = cluster_of.get(eid, _cluster(eid)) if cluster_of else _cluster(eid)
+            s_, n_ = groups.get(g, (0.0, 0))
+            groups[g] = (s_ + rows_c[k][0] - rows_r[k][0], n_ + 1)
+    return list(groups.values())
+
+
+def stratified_delta(per_bench: list[tuple[dict, dict, dict | None]], n_boot: int = 4000):
+    """Pooled Δacc (row-weighted) with a bootstrap that resamples clusters WITHIN each benchmark
+    (stratified). Returns (mean, lo, hi, n, two-sided p)."""
+    rng = np.random.default_rng(0)
+    strata = [np.array(_boot_groups(rc, rr, cl)) for rc, rr, cl in per_bench]
+    strata = [st for st in strata if len(st)]
+    if not strata:
+        return (np.nan,) * 4 + (np.nan,)
+    tot_s = sum(st[:, 0].sum() for st in strata); tot_n = sum(st[:, 1].sum() for st in strata)
+    boots = np.zeros(n_boot)
+    num = np.zeros(n_boot); den = np.zeros(n_boot)
+    for st in strata:
+        pick = rng.integers(0, len(st), (n_boot, len(st)))
+        num += st[pick, 0].sum(1); den += st[pick, 1].sum(1)
+    boots = num / den
+    p = 2 * min((boots <= 0).mean(), (boots >= 0).mean())
+    return float(tot_s / tot_n), float(np.percentile(boots, 2.5)), float(np.percentile(boots, 97.5)), int(tot_n), float(min(p, 1.0))
+
+
+def _holm(pvals: dict) -> dict:
+    items = sorted(pvals.items(), key=lambda kv: kv[1]); m = len(items); out = {}; run = 0.0
+    for i, (k, p) in enumerate(items):
+        run = max(run, min(1.0, (m - i) * p)); out[k] = run
+    return out
+
+
 def qadelta_cmd(cfgs: list[str], a: str, b: str, ref: str = "A") -> None:
     """Paired QA Δacc of each cfg vs `ref` (default: native A->A), 95% bootstrap CI over questions
     (short QA) / over whole DOCUMENTS (long-context QA: questions sharing an article/contract/paper)."""
     clusters = doc_clusters(LONG)
+    # coverage check: every evaluated long-QA row must map to a document cluster
+    for x in LONG:
+        rr = qa_rows(ref, a, b, x, True)
+        miss = sum(1 for k in rr if k not in clusters)
+        ndoc = len({clusters[k] for k in rr if k in clusters})
+        print(f"[clusters] {x}: rows={len(rr)} documents={ndoc} rows-without-document={miss}")
     for cfg in cfgs:
         line = [f"{cfg:24s}"]
         for group, benches, split in (("short", SHORT, False), ("long", LONG, True)):
@@ -335,6 +379,19 @@ def qadelta_cmd(cfgs: list[str], a: str, b: str, ref: str = "A") -> None:
                 d = paired_delta(pooled_c, pooled_r, 0, cluster_of=clusters if split else None)
                 line.append(f"| {group.upper()} {d[0]:+.3f} [{d[1]:+.3f},{d[2]:+.3f}] n={d[3]} |")
         print("  ".join(line))
+        per, pv = {}, {}
+        for x, split in [(x, False) for x in SHORT] + [(x, True) for x in LONG]:
+            rc, rr = qa_rows(cfg, a, b, x, split), qa_rows(ref, a, b, x, split)
+            if rc:
+                per[x] = (rc, rr, clusters if split else None)
+                pv[x] = stratified_delta([per[x]])[4]
+        if per:
+            hp = _holm(pv)
+            print("    Holm-adjusted p (6 per-benchmark tests): " + "  ".join(f"{x[:9]} {hp[x]:.3f}" for x in pv))
+            for tag, keys in (("SHORT stratified", SHORT), ("LONG stratified", LONG),
+                              ("LONG w/o contractnli", [x for x in LONG if x != "contractnli"])):
+                d = stratified_delta([per[x] for x in keys if x in per])
+                print(f"    {tag:22s} {d[0]:+.3f} [{d[1]:+.3f},{d[2]:+.3f}] n={d[3]} p={d[4]:.3f}")
 
 
 def abspos_cmd(cfgs: list[str], a: str, b: str, benches: list[str] = NEEDLE2) -> None:
