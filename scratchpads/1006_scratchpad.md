@@ -145,3 +145,23 @@ hf4k_d50_t256 (wider 256-token calibration tail), hf8k_d50 (8k calibration), kv_
   Constraints: HeteroFold RAM cap (~60 docs @8k, ~25 @16k incl. held-out); KVLingo streams docs
   (compute ∝ length). Leak guard: fineweb_at(32768) scans 320k rows > needle2's 200k offset → don't
   use 32k presets; 16k (160k rows) is safe.
+
+#### Iter 2 results (13:27) — controls + QA gate
+| config | 1k | 8k | 16k | 32k | pooled acc | pooled log p |
+|---|---|---|---|---|---|---|
+| ridge (1k fit) | .90 | .50 | .42 | .12 | .487 | −1.44 |
+| **ridge4k** (closed-form, 4k fit) | .97 | .78 | .65 | **.57** | **.744** | −0.84 |
+| hf_d50 | .97 | .90 | .82 | .30 | .750 | −0.71 |
+| hf4k_d50 | .97 | .95 | .82 | .70 | .863 | −0.46 |
+| hf4k_d50_t256 (wider tail) | .97 | .85 | .80 | .65 | .819 | −0.71 |
+| hf_d50_cs4k (1k base, 4k calib docs) | .97 | .80 | .80 | .35 | .731 | −0.87 |
+- **Finding: the lever is the length of the docs the closed-form BASE is fit on**, not the
+  calibration/distillation docs: ridge 1k→4k lifts 32k .12→.57 with NO learned stage; 4k calibration
+  docs on a 1k base do nothing (.35). Wider calibration tail doesn't help (drop).
+- Base fits are closed-form + strided → long contexts are CHEAP and NOT RAM-capped (only HeteroFold's
+  calibration caches activations) → decouple: long base + short calibration/distillation.
+- QA gate hf4k_d50: short mean .569 (A→A .571, B→B .645) — hellaswag .602 > .594 but arc_c .350 < .380;
+  long mean .586 (A→A .582, B→B .734). ≈ small native, not above. ridge/hf_d50 similar.
+### Iter 3 (queued 13:30): base-length sweep
+ridge8k, ridge16k (ridge 1k/4k/8k/16k shape); hf16k_d50_cs4k (16k Recolor base + 4k calibration, RAM-safe);
+kv_r16_d200_B16k (16k relative-depth ridge base + 1k distillation).
