@@ -54,6 +54,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_learn.add_argument("--attn-smoke", action="store_true",
                          help="heterofold: tiny attention-calibration config (few docs/epochs) for a "
                               "fast GPU pipeline check; not a real calibration")
+    p_learn.add_argument("--distill-seq-len", type=int, default=None,
+                         help="ridge_distill: FineWeb doc length (tokens) for Stage-2 self-distillation "
+                              "(paper trains on up to 16k-token prefixes); default 1024.")
+    p_learn.add_argument("--distill-cont", type=int, default=None,
+                         help="ridge_distill: supervised continuation length per doc (default 128).")
     p_learn.add_argument("--attn-tail", type=int, default=None,
                          help="heterofold: calibration query-window size (default 64); larger pairs "
                               "well with a longer-context calibration preset")
@@ -267,6 +272,10 @@ def main(argv: list[str] | None = None) -> int:
                     _distill_over["distill_rank"] = args.distill_rank
                 if args.distill_steps is not None:
                     _distill_over["steps"] = args.distill_steps
+                if args.distill_seq_len is not None:
+                    _distill_over["distill_seq_len"] = args.distill_seq_len
+                if args.distill_cont is not None:
+                    _distill_over["continuation_len"] = args.distill_cont
                 distill_cfg: Any = _dc.replace(base_distill, **_distill_over)
                 lm = learn(args.prefill, decode, k=args.k, device=args.device, dtype=args.dtype,
                            calibration=CALIBRATIONS[args.calibration], fit_device=args.fit_device,

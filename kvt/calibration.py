@@ -11,7 +11,8 @@ from __future__ import annotations
 
 import hashlib
 import json
-from dataclasses import asdict, dataclass
+import re
+from dataclasses import asdict, dataclass, replace
 from typing import Any
 
 from .cache_adapter import to_legacy_cache
@@ -209,14 +210,14 @@ def fineweb_at(length: int, *, train_sequences: int = 50, selection_prompts: int
 
 
 class _Calibrations(dict):
-    """Preset table that also resolves ``fineweb-1k-<tag>`` on demand: the standard fineweb-1k base
+    """Preset table that also resolves ``fineweb-<L>k-<tag>`` on demand: the named preset's base
     docs with a store-key-only ``tag`` (CalibrationSpec.tag), so learned-stage variants (e.g. KVLingo
     rank/doc sweeps ``fineweb-1k-kv-r4-d200``) get their own mapper slot without a code edit."""
 
     def __missing__(self, name: str) -> CalibrationSpec:
-        prefix = "fineweb-1k-"
-        if isinstance(name, str) and name.startswith(prefix) and len(name) > len(prefix):
-            spec = CalibrationSpec(tag=name[len(prefix):])
+        m = re.fullmatch(r"(fineweb-\d+k)-(.+)", name) if isinstance(name, str) else None
+        if m and m.group(1) in self:  # same base docs as the named preset, store-key-only tag
+            spec = replace(self[m.group(1)], tag=m.group(2))
             self[name] = spec
             return spec
         raise KeyError(name)

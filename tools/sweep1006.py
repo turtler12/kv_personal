@@ -50,20 +50,33 @@ def parse(cfg: str) -> dict:
     if cfg == "ridge":
         return dict(method="ridge", calib="fineweb-1k", learn=[], family="ridge", docs=50)
     if cfg == "hf4k_d50":
-        return dict(method="heterofold", calib="fineweb-4k", learn=[], family="hf4k", docs=50)
-    m = re.fullmatch(r"hf_d(\d+)", cfg)
+        return dict(method="heterofold", calib="fineweb-4k", learn=[], family="hf4k", docs=50, L=4)
+    # HeteroFold: hf_d<N> (1k calibration) or hf<L>k_d<N>, optional _t<T> attention-calibration tail
+    m = re.fullmatch(r"hf(?:(\d+)k)?_d(\d+)(?:_t(\d+))?", cfg)
     if m:
-        n = int(m[1])
-        return dict(method="heterofold", family="hf", docs=n,
-                    calib="fineweb-1k" if n == 50 else f"fineweb-1k-docs{n}",
-                    learn=[] if n == 50 else ["--attn-cal-train", str(n)])
-    m = re.fullmatch(r"kv_r(\d+)_d(\d+)", cfg)
+        L, n, t = int(m[1] or 1), int(m[2]), int(m[3]) if m[3] else None
+        base = "fineweb-1k" if L == 1 else f"fineweb-{L}k"
+        if n == 50 and t is None:
+            calib = base
+        elif L == 1 and t is None:
+            calib = f"fineweb-1k-docs{n}"  # (historical name; same as the generic tag scheme)
+        else:
+            calib = f"{base}-hf-d{n}" + (f"-t{t}" if t else "")
+        learn = ([] if n == 50 else ["--attn-cal-train", str(n)]) + (["--attn-tail", str(t)] if t else [])
+        return dict(method="heterofold", calib=calib, learn=learn, family="hf" if L == 1 else "hf4k",
+                    docs=n, L=L, tail=t or 64)
+    # KVLingo: kv_r<R>_d<D>, optional _L<L>k (distill doc length), _c<C> (continuation), _s<S> (steps)
+    m = re.fullmatch(r"kv_r(\d+)_d(\d+)(?:_L(\d+)k)?(?:_c(\d+))?(?:_s(\d+))?", cfg)
     if m:
         r, d = int(m[1]), int(m[2])
-        default = (r, d) == (16, 200)
-        return dict(method="ridge_distill", family="kv", rank=r, docs=d,
-                    calib="fineweb-1k" if default else f"fineweb-1k-kv-r{r}-d{d}",
-                    learn=[] if default else ["--distill-rank", str(r), "--distill-docs", str(d)])
+        L, c, st = int(m[3] or 1), int(m[4] or 128), int(m[5] or 400)
+        extra = (f"-L{L}k" if L != 1 else "") + (f"-c{c}" if c != 128 else "") + (f"-s{st}" if st != 400 else "")
+        default = (r, d) == (16, 200) and not extra
+        learn = [] if default else ["--distill-rank", str(r), "--distill-docs", str(d)]
+        learn += (["--distill-seq-len", str(L * 1024)] if L != 1 else []) + \
+                 (["--distill-cont", str(c)] if c != 128 else []) + (["--distill-steps", str(st)] if st != 400 else [])
+        return dict(method="ridge_distill", family="kv", rank=r, docs=d, L=L, cont=c, steps=st,
+                    calib="fineweb-1k" if default else f"fineweb-1k-kv-r{r}-d{d}{extra}", learn=learn)
     raise SystemExit(f"unknown cfg id {cfg!r}")
 
 
