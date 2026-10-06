@@ -231,14 +231,17 @@ def _native_attention_capture(model: Any, tokens: Any, tail: int) -> tuple[list,
     attn_out: list[Any] = [None] * len(layers)
     handles = []
     for i, layer in enumerate(layers):
-        def pre_hook(_m: Any, args: tuple, *, i: int = i) -> None:
-            attn_in[i] = args[0][:, -tail:, :].detach()  # post input_layernorm hidden states
+        def pre_hook(_m: Any, args: tuple, kwargs: dict, *, i: int = i) -> None:
+            # Qwen3DecoderLayer calls self_attn(hidden_states=..., ...) by keyword, so the hidden
+            # states arrive in kwargs (args is empty); fall back to args[0] for positional callers.
+            hs = args[0] if args else kwargs["hidden_states"]
+            attn_in[i] = hs[:, -tail:, :].detach()  # post input_layernorm hidden states
 
         def out_hook(_m: Any, _args: tuple, output: Any, *, i: int = i) -> None:
             out = output[0] if isinstance(output, tuple) else output
             attn_out[i] = out[:, -tail:, :].detach().float().cpu()
 
-        handles.append(layer.self_attn.register_forward_pre_hook(pre_hook))
+        handles.append(layer.self_attn.register_forward_pre_hook(pre_hook, with_kwargs=True))
         handles.append(layer.self_attn.register_forward_hook(out_hook))
     try:
         with torch.inference_mode():
