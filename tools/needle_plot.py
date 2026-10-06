@@ -3,7 +3,7 @@
     python tools/needle_plot.py --prefill 1.7B --decode 4B --out reports/figures/needle_1.7B-to-4B.png
 
 Accuracy per length with a 95% bootstrap CI over the needle variations, plus paired differences
-(S->G - S->S, S->G - G->G) resampling variations; prints a markdown table, writes the PNG.
+(each S->G arm - S->S and - G->G) resampling variations; prints a markdown table, writes the PNG.
 Transfer rows are filtered to the pair's canonically selected mapper digest.
 """
 
@@ -25,7 +25,10 @@ from kvt.calibration import CALIBRATIONS  # noqa: E402
 from kvt.registry import resolve  # noqa: E402
 
 B, RNG = 5000, np.random.default_rng(0)
-ARMS = (("S→S", "#2a78d6", "o"), ("S→G (ctx)", "#eb6834", "s"), ("G→G", "#1baf7a", "^"))
+# fixed entity colors (categorical slots 1-4); S->G full = slot 4 so earlier series keep their hue
+ARMS = (("S→S", "#2a78d6", "o"), ("S→G (ctx)", "#eb6834", "s"), ("S→G (full)", "#eda100", "D"),
+        ("G→G", "#1baf7a", "^"))
+TRANSFER = {"S→G (ctx)": "A->B(ctx)", "S→G (full)": "A->B"}
 
 
 def correct(path: Path, want: dict) -> dict[str, float]:
@@ -50,24 +53,27 @@ def main() -> None:
                                           standardize=False, calib_key=calib.key()).read_text())
     pa, pb = resolve(args.prefill), resolve(args.decode)
     series = {name: [] for name, _, _ in ARMS}
-    print("| context | n | S→S | S→G (ctx) | G→G | S→G − S→S | S→G − G→G |\n|---|---|---|---|---|---|---|")
+    print("| context | n | S→S | S→G (ctx) | S→G (full) | G→G | ctx − S→S | ctx − G→G | full − S→S | full − G→G |\n"
+          "|---|---|---|---|---|---|---|---|---|---|")
     for length in LENGTHS:
         spec = get_specs([f"needle_{length // 1024}k"])[0]
         ids = [r.exact_id for r in load_benchmark_rows(spec)]
         base = {"benchmark": spec.name, "dtype": "bfloat16", "prefill": "amortized-ctx-v1"}
         ss = correct(C.native_cache(args.prefill, spec.name).path, {**base, "arm": "native", "model_id": pa.model_id})
         gg = correct(C.native_cache(args.decode, spec.name).path, {**base, "arm": "native", "model_id": pb.model_id})
-        sg = correct(C.transfer_cache(args.prefill, args.decode, spec.name).path,
-                     {**base, "arm": "A->B(ctx)", "mapper_digest": sel["selected_digest"]})
-        ids = [i for i in ids if i in ss and i in gg and i in sg]
-        S, T, G = (np.array([d[i] for i in ids]) for d in (ss, sg, gg))
+        sg = {name: correct(C.transfer_cache(args.prefill, args.decode, spec.name).path,
+                            {**base, "arm": arm, "mapper_digest": sel["selected_digest"]})
+              for name, arm in TRANSFER.items()}
+        ids = [i for i in ids if i in ss and i in gg and all(i in d for d in sg.values())]
+        arm_data = {"S→S": ss, **sg, "G→G": gg}
+        X = {name: np.array([arm_data[name][i] for i in ids]) for name, _, _ in ARMS}
         cells = []
-        for name, x in zip(series, (S, T, G)):
-            lo, hi = ci(x)
-            series[name].append((length, x.mean(), lo, hi))
-            cells.append(f"{x.mean():.2f} [{lo:.2f}, {hi:.2f}]")
+        for name, _, _ in ARMS:
+            lo, hi = ci(X[name])
+            series[name].append((length, X[name].mean(), lo, hi))
+            cells.append(f"{X[name].mean():.2f} [{lo:.2f}, {hi:.2f}]")
         diffs = []
-        for d in (T - S, T - G):
+        for d in (X[t] - X[ref] for t in TRANSFER for ref in ("S→S", "G→G")):
             lo, hi = ci(d)
             diffs.append(f"{d.mean():+.2f} [{lo:+.2f}, {hi:+.2f}]" + (" ✗" if hi < 0 else " ✓" if lo > 0 else ""))
         print(f"| {length // 1024}k | {len(ids)} | " + " | ".join(cells + diffs) + " |")
@@ -80,7 +86,7 @@ def main() -> None:
     ink, muted, grid, surface = "#1f1f1e", "#6b6a64", "#e4e3dd", "#fcfcfb"
     fig, ax = plt.subplots(figsize=(7.2, 4.4), dpi=200, facecolor=surface)
     ax.set_facecolor(surface)
-    offsets = {"S→S": -0.06, "S→G (ctx)": 0.0, "G→G": 0.06}  # dodge in log2-x so CI bars don't overlap
+    offsets = {"S→S": -0.09, "S→G (ctx)": -0.03, "S→G (full)": 0.03, "G→G": 0.09}  # dodge in log2-x so CI bars don't overlap
     # end labels: spread apart where lines end at (nearly) the same accuracy
     ends = sorted(((series[n][-1][1], n) for n, _, _ in ARMS), reverse=True)
     label_y, prev = {}, None
@@ -104,8 +110,8 @@ def main() -> None:
     ax.set_xlabel("Context length (tokens)", color=ink)
     ax.set_ylabel("Needle retrieval accuracy", color=ink)
     ax.set_title(f"Needle retrieval vs context length — Qwen3 {args.prefill} (S) → {args.decode} (G)\n"
-                 f"10 needles per length · 95% bootstrap CI · S→G: {args.prefill} prefills the document, "
-                 f"{args.decode} answers", fontsize=9.5, color=ink, loc="left")
+                 f"10 needles per length · 95% bootstrap CI · S→G ctx: {args.prefill} prefills the document; "
+                 f"full: document + question", fontsize=9.5, color=ink, loc="left")
     ax.grid(axis="y", color=grid, linewidth=0.8)
     for side in ("top", "right"):
         ax.spines[side].set_visible(False)
