@@ -61,8 +61,9 @@ slower). Short names are used everywhere (`--prefill 1.7B --decode 4B`).
   cache is mapped, B decodes the rest and answers.
 - **A→B(ctx)** (context+question benchmarks): A prefills only the document/context, B processes
   the question (tail) itself on the mapped cache and answers.
-- **small→big** asks: does A→B beat A→A (small native)? **big→small** asks: does A→B keep most of
-  B→B... i.e. of the big model's native score, without falling below the small model's native?
+- **small→big** (A small, B big) asks: does A→B beat A→A (the small model alone)?
+  **big→small** (A big, B small) asks: does A→B keep most of A→A (the big model's native score)
+  without falling below B→B (the small model alone)?
 - Long documents are **amortized**: one context prefill per document serves all its questions,
   in every arm (verified numerically identical to per-question prefill).
 - Optional, off by default: `--key-renorm` (re-apply B's k_norm to mapped keys), `--native-sink`,
