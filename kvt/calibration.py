@@ -234,6 +234,8 @@ CALIBRATIONS: dict[str, CalibrationSpec] = _Calibrations({
     "fineweb-8k": fineweb_at(8192, selection_prompts=6),
     # 16k scans up to 160k FineWeb rows -- still below needle2's 200k haystack offset (no overlap).
     "fineweb-16k": fineweb_at(16384, selection_prompts=6),
+    # stride control: same 16k docs, 4x denser capture (1024 fitted positions/doc, 64 under 1k tokens)
+    "fineweb-16k-s16": replace(fineweb_at(16384, selection_prompts=6), capture_stride=16),
     # 4x the default's fitted positions (200 vs 50 FineWeb docs, same length/stride): the k-sweep's
     # held-out NRMSE rises from k=2 on (overfitting), i.e. the ridge map is data-limited. 10
     # selection docs keep the stride-1 held-out capture small enough to fit beside 4x train data.

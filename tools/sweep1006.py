@@ -49,9 +49,10 @@ PY = "uv run -q --project research/kv-transfer python"
 def parse(cfg: str) -> dict:
     if cfg == "ridge":
         return dict(method="ridge", calib="fineweb-1k", learn=[], family="ridge", docs=50)
-    m = re.fullmatch(r"ridge(\d+)k", cfg)  # closed-form ridge fitted on fineweb-<L>k docs (base-length sweep)
+    m = re.fullmatch(r"ridge(\d+)k(?:_s(\d+))?", cfg)  # closed-form ridge on fineweb-<L>k docs [stride S]
     if m:
-        return dict(method="ridge", calib=f"fineweb-{m[1]}k", learn=[], family="ridge", docs=50, L=int(m[1]))
+        calib = f"fineweb-{m[1]}k" + (f"-s{m[2]}" if m[2] else "")
+        return dict(method="ridge", calib=calib, learn=[], family="ridge", docs=50, L=int(m[1]))
     if cfg == "hf4k_d50":
         return dict(method="heterofold", calib="fineweb-4k", learn=[], family="hf4k", docs=50, L=4)
     # HeteroFold: hf_d<N> (1k calibration) or hf<L>k_d<N>, optional _t<T> attention-calibration tail
@@ -107,6 +108,10 @@ def job_lines(cfg: str, a: str, b: str, what: list[str]) -> list[str]:
             cmd, t = guard + f"{KV} evaluate-benchmark {base} --benchmarks {' '.join(NEEDLE2)} --transfer-split ctx --gpus all", 3600
         elif w == "n2c":
             cmd, t = guard + f"{KV} evaluate-benchmark {base} --benchmarks {' '.join(NEEDLE2C)} --transfer-split ctx --gpus all", 5400
+        elif w == "qa2":  # QA screen on the two benchmarks below A->A (ARC-C full arm, QuALITY ctx arm)
+            cmd = (guard + f"{KV} evaluate-benchmark {base} --benchmarks arc_challenge --option-format text --examples 500 --gpus all && "
+                   f"{KV} evaluate-benchmark {base} --benchmarks quality --option-format letters --transfer-split ctx --examples 500 --gpus all")
+            t = 5400
         elif w == "short":
             cmd, t = guard + f"{KV} evaluate-benchmark {base} --benchmarks {' '.join(SHORT)} --option-format text --examples 500 --gpus all", 5400
         elif w == "long":
