@@ -81,6 +81,12 @@ def main() -> None:
     fig, ax = plt.subplots(figsize=(7.2, 4.4), dpi=200, facecolor=surface)
     ax.set_facecolor(surface)
     offsets = {"S→S": -0.06, "S→G (ctx)": 0.0, "G→G": 0.06}  # dodge in log2-x so CI bars don't overlap
+    # end labels: spread apart where lines end at (nearly) the same accuracy
+    ends = sorted(((series[n][-1][1], n) for n, _, _ in ARMS), reverse=True)
+    label_y, prev = {}, None
+    for y, n in ends:
+        y = y if prev is None else min(y, prev - 0.07)
+        label_y[n], prev = y, y
     for name, color, marker in ARMS:
         pts = series[name]
         xs = [np.log2(p[0]) + offsets[name] for p in pts]
@@ -88,11 +94,10 @@ def main() -> None:
         err = [[p[1] - p[2] for p in pts], [p[3] - p[1] for p in pts]]
         ax.errorbar(xs, ys, yerr=err, color=color, marker=marker, markersize=7, linewidth=2,
                     elinewidth=1.2, capsize=3, markeredgecolor=surface, markeredgewidth=1.5, label=name, zorder=3)
-        ax.annotate(name, (xs[-1], ys[-1]), xytext=(10, 0), textcoords="offset points", va="center",
-                    fontsize=9, color=ink)
+        ax.annotate(name, (xs[-1] + 0.15, label_y[name]), va="center", fontsize=9, color=ink,
+                    annotation_clip=False)
     ax.axhline(0.1, color=muted, linewidth=1, linestyle=(0, (4, 3)), zorder=1)
-    ax.annotate("chance (0.1)", (np.log2(1024), 0.1), xytext=(0, 4), textcoords="offset points",
-                fontsize=8, color=muted)
+    ax.annotate("chance (0.1)", (np.log2(32768) + 0.15, 0.1), va="center", fontsize=8, color=muted)
     ax.set_xticks([np.log2(x) for x in LENGTHS], [f"{x // 1024}k" for x in LENGTHS])
     ax.set_xlim(np.log2(1024) - 0.4, np.log2(32768) + 1.3)
     ax.set_ylim(0, 1.08)
@@ -107,7 +112,7 @@ def main() -> None:
     for side in ("left", "bottom"):
         ax.spines[side].set_color(grid)
     ax.tick_params(colors=muted)
-    ax.legend(loc="lower left", frameon=False, fontsize=9)
+    ax.legend(loc="lower left", bbox_to_anchor=(0.0, 0.14), frameon=False, fontsize=9)
     fig.tight_layout()
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(args.out, facecolor=surface)
