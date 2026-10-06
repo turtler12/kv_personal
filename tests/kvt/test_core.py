@@ -72,7 +72,8 @@ class TestBenchmarkLoading(unittest.TestCase):
             set(list_benchmarks()),
             {"piqa", "hellaswag", "arc_challenge", "arc_easy", "quality", "contractnli",
              "bamboo_paperqa_16k", "bamboo_meetingqa_16k", "bamboo_paperqa_4k",
-             "bamboo_meetingqa_4k"},
+             "bamboo_meetingqa_4k", "needle_1k", "needle_2k", "needle_4k", "needle_8k", "needle_16k",
+             "needle_32k"},
         )
         self.assertEqual([s.name for s in get_specs(["piqa"])], ["piqa"])
         with self.assertRaises(KeyError):
@@ -265,6 +266,54 @@ class TestBenchmarkLoading(unittest.TestCase):
         self.assertTrue(rows[0].context.startswith("Paper:\n"))
         self.assertTrue(all(c.startswith(" ") and not c.strip().startswith(("A.", "B."))
                             for r in rows for c in r.choices))
+
+
+class TestNeedleBenchmark(unittest.TestCase):
+    """CPU checks of the needle-in-a-haystack builder (char-level fake tokenizer, synthetic text)."""
+
+    class _CharTok:
+        def encode(self, s, add_special_tokens=False):
+            return [ord(c) for c in s]
+
+        def decode(self, ids):
+            return "".join(chr(i) for i in ids)
+
+    def _stream(self):
+        k = 0
+        while True:
+            yield " ".join(f"Sentence {k}.{j} talks about rivers and hills." for j in range(5))
+            k += 1
+
+    def test_rows_are_deterministic_and_well_formed(self) -> None:
+        from kvt.benchmarks import needle
+
+        lengths = (300, 600, 1200)
+        rows = needle.build_rows(self._stream(), self._CharTok(), variations=4, lengths=lengths)
+        again = needle.build_rows(self._stream(), self._CharTok(), variations=4, lengths=lengths)
+        self.assertEqual(rows, again)
+        self.assertEqual(len(rows), 4 * len(lengths))
+        nouns = {}
+        for r in rows:
+            sentence = needle.NEEDLE.format(noun=r["noun"], digit=r["digit"])
+            self.assertEqual(r["context"].count(sentence), 1)
+            self.assertEqual(r["context"].count("special number"), 1)
+            self.assertLessEqual(abs(r["tokens"] - r["length"]), 2)  # char tokenizer: ~exact length
+            self.assertTrue(0.4 <= r["depth"] <= 0.6, r["depth"])
+            self.assertIn(r["digit"], range(10))
+            self.assertTrue(r["context"].endswith(needle.SEPARATOR))
+            self.assertEqual(r["question"], needle.QUESTION.format(noun=r["noun"]))
+            nouns.setdefault(r["variation"], set()).add((r["noun"], r["digit"]))
+        self.assertTrue(all(len(v) == 1 for v in nouns.values()))  # only the length varies
+        self.assertEqual(len({next(iter(v))[0] for v in nouns.values()}), 4)  # distinct nouns
+
+    def test_registered_one_benchmark_per_length(self) -> None:
+        from kvt.benchmarks import needle
+
+        for length in needle.LENGTHS:
+            spec = BENCHMARKS[f"needle_{length // 1024}k"]
+            meta = {"context": "hay\n\n", "question": needle.QUESTION.format(noun="X"), "digit": 3}
+            self.assertEqual(spec.build_choices(meta), [str(d) for d in range(10)])
+            self.assertEqual(spec.build_tail(meta), "Question: What is the special number associated with X?\nAnswer: ")
 
 
 class TestMultiGpuSharding(unittest.TestCase):
