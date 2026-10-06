@@ -295,6 +295,19 @@ def qa_rows(who: str, a: str, b: str, bench: str, split: bool) -> dict:
                     _want(key, split, arm=arm_label("A->B(ctx)" if split else "A->B", c["calib"]), mapper_digest=digest))
 
 
+def qonly_cmd(cfgs: list[str], a: str, b: str) -> None:
+    """Long-QA accuracy with the document (natives, cfgs) vs the question-only floors (document omitted)."""
+    for bench in LONG:
+        cols = []
+        for who in ["A", "B"] + list(cfgs):
+            r = qa_rows(who, a, b, bench, True)
+            cols.append(f"{who}={np.mean([v[0] for v in r.values()]):.3f}" if r else f"{who}=—")
+        for who in ("A", "B"):
+            r = qa_rows(who, a, b, f"{bench}_qonly", True)
+            cols.append(f"{who}_qonly={np.mean([v[0] for v in r.values()]):.3f}(n={len(r)})" if r else f"{who}_qonly=—")
+        print(f"{bench:20s} " + "  ".join(cols))
+
+
 _DOC_CLUSTERS: dict = {}
 
 
@@ -550,7 +563,7 @@ def default_cfgs() -> list[str]:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["jobs", "require", "summary", "plots", "delta", "abspos", "qadelta"])
+    ap.add_argument("cmd", choices=["jobs", "require", "summary", "plots", "delta", "abspos", "qadelta", "n2", "n2c", "qonly"])
     ap.add_argument("cfgs", nargs="*")
     ap.add_argument("--pair", default="1.7B-4B")
     ap.add_argument("--what", default="fit,needle")
@@ -568,6 +581,10 @@ def main() -> None:
         abspos_cmd(args.cfgs, a, b)
     elif args.cmd == "delta":
         delta_cmd(args.cfgs[0], args.cfgs[1], a, b, NEEDLE2)
+    elif args.cmd in ("n2", "n2c"):
+        print("\n".join(needle2_table(a, b, args.cfgs, NEEDLE2 if args.cmd == "n2" else NEEDLE2C)))
+    elif args.cmd == "qonly":
+        qonly_cmd(args.cfgs, a, b)
     elif args.cmd == "summary":
         print(summary(a, b, args.cfgs or default_cfgs()))
     else:
