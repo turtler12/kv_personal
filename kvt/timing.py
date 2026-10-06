@@ -14,7 +14,8 @@ rather than the earlier POC latency stage (`kvt latency`, which excludes source 
         A->B(ctx)   = A prefills the context  + map into B + B decodes the tail (question)
 
 Two suites: `lengths` (real FineWeb text at 128..16384 tokens, like the research sweep) and
-any registered benchmark (a sample of its real prompts, one per document for split ones).
+any registered benchmark (a sample of its real prompts, one per document for split ones); a
+`_abcd` / `_chat` suffix times exactly that scored variant's prompts (option listing etc.).
 
 Single-GPU adaptation: each model is timed while resident ALONE (A phase, then B+mapper) and
 the transfer phases are summed; same-GPU the A->B cache hand-off is a no-op, so it is not
@@ -36,6 +37,7 @@ from . import arm as arm_mod
 from . import cache as cache_mod
 from . import store
 from .benchmarks import get_specs, load_benchmark_rows
+from .benchmarks.spec import with_chat_options, with_letter_options
 from .cache_adapter import to_legacy_cache
 from .calibration import CalibrationSpec, select_calibration_tokens
 from .decode import _torch, decode_boundary, empty_cuda
@@ -64,7 +66,13 @@ def _items(suite: str, tok: Any, samples: int, lengths: Sequence[int]) -> list[d
         if max(lengths) > len(stream):
             raise ValueError(f"only {len(stream)} calibration tokens for length {max(lengths)}")
         return [{"id": f"L{n}", "ids": stream[:n], "ctx": None} for n in lengths]
-    (spec,) = get_specs([suite])
+    # "<name>_abcd" / "<name>_chat" time exactly the prompts of that scored variant.
+    base = suite.removesuffix("_abcd").removesuffix("_chat")
+    (spec,) = get_specs([base])
+    if suite.endswith("_abcd"):
+        spec = with_letter_options(spec)
+    elif suite.endswith("_chat"):
+        spec = with_chat_options(spec)
     rows = load_benchmark_rows(spec, examples=500)
     if rows[0].context is not None:  # one question per document, spread across documents
         seen: set[str] = set()

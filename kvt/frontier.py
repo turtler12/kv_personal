@@ -30,7 +30,7 @@ SURFACE, INK, MUTED, GRID = "#fcfcfb", "#1f1f1e", "#6b6a63", "#e6e5df"
 
 
 def frontier_points(benchmark: str, models: Sequence[str]) -> list[dict[str, Any]]:
-    suite = benchmark[: -len("_abcd")] if benchmark.endswith("_abcd") else benchmark
+    suite = benchmark  # timing suites carry the same variant suffix (_abcd / _chat) as the scores
     pts = []
     for m in models:
         acc = results.native_correct(m, benchmark)
