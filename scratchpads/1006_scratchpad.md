@@ -302,3 +302,15 @@ doc sweeps + fairness controls REBASED onto fineweb-16k-s16; ridge diagnostics m
 - Soften ridge sample-count claim: pattern is an interaction (1k: more samples help .487→.719; 4k: no gain
   .744 vs .738) consistent with ridge saturating near ~.74 and 1k/12.8k being a low draw → added
   ridge@fineweb-1k-ns2 reseed (+ queued 4k/8k reseeds).
+
+#### Iter 9 results (17:07): density shape + QA gate for the dense leader
+- Base DENSITY (16k base, + 4k calibration): stride 64 .838 → 16 **.963** → 8 .956 (s8 − s16 Δacc −.006
+  [−.03,+.02]) → saturating; pick **stride 16** (cheapest on the plateau). Shape rule: stop.
+- **QA gate, hf_d50_cs4k@fineweb-16k-s16** (paired vs A→A; long doc-clustered):
+  SHORT +.007 [−.012,+.026] (hellaswag +.020, piqa +.012, arc_c −.010);
+  **LONG +.054 [+.005,+.106]** — first significant pooled long-QA gain over A→A
+  (quality +.028 → .614 vs .586, first method ≥ A→A there; contractnli +.074; bamboo +.083).
+  Raw: short .614/.752/.370, long .614/.556/.762 (mean .644 vs A→A .582, B→B .734).
+- KVLingo on the same dense base (kv_r16_d200@fineweb-16k-s16) is slightly worse on needle than dense
+  HeteroFold: Δacc −.050 [−.09,−.01]. KVLingo-16k QA: SHORT +.009 (n.s.), LONG +.018 (n.s.).
+- ⇒ **Current overall leader: HeteroFold on a dense 16k FineWeb base + 4k calibration.**
