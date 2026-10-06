@@ -256,3 +256,18 @@ reconstructed by all maps (40–80% relative error). Plot: plots/posdrift_1.7B-4
   together; `qadelta`). Effect: kv_r16_d200 LONG +.031 → [−.007,+.072] (no longer sig.); surviving
   significant per-benchmark gains over A→A: **ContractNLI +.082 [+.03,+.14] (kv_r16_d200)** and
   **HellaSwag +.042 [+.01,+.07] (kv_r16_d200_B16k)**. No method yet beats A→A on POOLED short or long QA.
+
+#### Adversarial audit of iter 4 (16:00) → outcomes
+- "+.44 from distillation" is vs a WEAK base (uncentered relative-depth .456 < centered k-selected ridge16k
+  .719 on the same docs). Fair numbers (paired, variation-clustered): **KVLingo-16k − ridge16k +.181
+  [+.12,+.25]**, **− ridge16k_s16 +.100 [+.04,+.16]** → distillation adds ≈+.10–.18 over the best
+  undistilled maps. Queued kv_r16_d200_B16k_ctr (distillation on a CENTERED base).
+- ContractNLI is a low bar: A→A (1.7B) predicts option B on 492/500 rows (gold 53/240/207) → its .482
+  ≈ majority-class rate; B→B 47/263/190; kv_r16_d200 9/376/115 (moves toward B's behaviour — real but
+  beats a degenerate baseline). Report this caveat; apply Holm correction across QA tests in the report.
+- pos_drift pools squared error by norm over layers/heads → claim softened to "AVERAGE reconstruction
+  error does not predict retrieval" (per-head / attention-logit error not measured).
+- Possible ~1-doc overlap between distill/held-out docs and the 16k base docs (nested candidate pools);
+  no eval leakage. Configs chosen on needle2 SCREEN rows → finalists must be confirmed on needle2c.
+- Data/compute matching added (iter 8): kv_r16_d50_B16k (50 docs = HeteroFold), hf16k_d200_cs1k
+  (HeteroFold on the 16k base with 200 docs).
