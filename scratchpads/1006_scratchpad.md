@@ -386,3 +386,9 @@ so the per-doc RAM at 4→8 ≈ 1.7→4. The debate's hidden-size-scaling worry 
 - 4B→8B: A→A .724/.632/.845 vs B→B .756/.660/.869 → the B−A headroom is only ~.03. qonly floors .43/.38/.58 (4B).
   The ridge-1k 4→8 transfer is .624/.492/.810, well below A→A.
 - The cs4k 4→8 fit took 16 min with no RAM trouble.
+#### 19:40 UTC: KV docs shape + nocal on 4B→8B
+- KVLingo docs on the dense base (needle2s): d200 .912 (log p −.274) → **d500 .925 (−.204)**; paired d500−d200 Δlog p
+  **+.070 [+.019,+.130]**, Δacc +.013 (n.s.). Increasing → per the shape rule, continue to d1000 (queued as filler); d50 is running.
+  KV finalist D*=500 (best so far; d1000 lands after the 4→8 deadline-critical jobs). The 4→8 KV final is switched to d500.
+- **nocal on 4B→8B vs A→A (4B)**: SHORT **+.021 [+.003,+.039] p=.021** (hellaswag +.050, Holm p=.009);
+  LONG +.004 [−.024,+.030]. The transfer matches the 4B native on long QA, where headroom to 8B is only ~.03.

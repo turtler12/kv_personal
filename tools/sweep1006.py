@@ -502,7 +502,7 @@ FINAL_LABELS = {
     "kv_r16_d200": ("KVLingo-1k", "#1b9e77", ":"), "ridge16k_s16": ("Ridge-dense16k", "#f4a261", "-"),
     "hf_d50_nocal@fineweb-16k-s16": ("HeteroFold-dense16k (base only)", "#7209b7", "-"),
     "hf_d50_cs4k@fineweb-16k-s16": ("HeteroFold-dense16k (+4k calib)", "#118ab2", "-"),
-    "kv_r16_d200@fineweb-16k-s16": ("KVLingo-dense16k", "#06d6a0", "-"),
+    "kv_r16_d500@fineweb-16k-s16": ("KVLingo-dense16k (500 docs)", "#06d6a0", "-"),
 }
 
 

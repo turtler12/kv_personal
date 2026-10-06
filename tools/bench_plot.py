@@ -43,7 +43,7 @@ SERIES = [
     ("Ridge-dense16k", "ridge", "fineweb-16k-s16", "#f4a261", 0.0),
     ("HeteroFold-dense16k (base only)", "heterofold", "fineweb-16k-s16-hf-d50-nocal", "#7209b7", 0.14),
     ("HeteroFold-dense16k (+4k calib)", "heterofold", "fineweb-16k-s16-hf-d50-cs4k", "#118ab2", 0.28),
-    ("KVLingo-dense16k", "ridge_distill", "fineweb-16k-s16-kv-r16-d200", "#06d6a0", 0.42),
+    ("KVLingo-dense16k (500 docs)", "ridge_distill", "fineweb-16k-s16-kv-r16-d500", "#06d6a0", 0.42),
 ]
 B = 4000
 RNG = np.random.default_rng(0)
