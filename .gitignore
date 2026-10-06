@@ -16,3 +16,6 @@ dist/
 
 # kvt generated heatmaps
 plots/
+
+# local Claude Code overrides (personal, per-machine)
+.claude/settings.local.json

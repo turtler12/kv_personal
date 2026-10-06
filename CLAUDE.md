@@ -5,6 +5,11 @@ its KV cache is **mapped** into model **B**'s KV space by a learned linear map, 
 without prefilling. The clean toolkit is **`kvt/`**; the original staged research pipeline is
 `research/router/research/real_kv_transfer/` (kvt lifts its math and must match its protocol).
 
+**Edit in the main checkout — never a git worktree.** Agents (including background sessions)
+work directly in the `lily` working copy; do not call `EnterWorktree` or isolate edits into a
+worktree. This is pinned durably via `.claude/settings.local.json` (`worktree.bgIsolation: none`,
+gitignored/per-machine); recreate that file if a fresh checkout re-enables worktree isolation.
+
 ## Hard rules (do not deviate without the user saying so)
 
 1. **k selection = the CANONICAL rule only** (original `pipeline.py:657-818`, `kvt/select_k.py`):
