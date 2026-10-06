@@ -202,9 +202,9 @@ CALIBRATIONS: dict[str, CalibrationSpec] = {
     # picking a longer preset: `kvt learn --map-method heterofold --calibration fineweb-4k ...`.
     # Longer presets scan more documents to find enough that reach the target length; very long
     # presets may run out of eligible FineWeb docs (learn raises a clear error if so).
-    "fineweb-2k": fineweb_at(2048),
-    "fineweb-4k": fineweb_at(4096),
-    "fineweb-8k": fineweb_at(8192),
+    "fineweb-2k": fineweb_at(2048, selection_prompts=12),
+    "fineweb-4k": fineweb_at(4096, selection_prompts=6),
+    "fineweb-8k": fineweb_at(8192, selection_prompts=6),
     # 4x the default's fitted positions (200 vs 50 FineWeb docs, same length/stride): the k-sweep's
     # held-out NRMSE rises from k=2 on (overfitting), i.e. the ridge map is data-limited. 10
     # selection docs keep the stride-1 held-out capture small enough to fit beside 4x train data.
