@@ -26,8 +26,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_learn.add_argument("--stream", action="store_true",
                          help="streamed sufficient-statistics fit (any amount of calibration data, constant "
                               "memory; both models must fit on the GPU)")
-    p_learn.add_argument("--k-candidates", nargs="+", type=int, default=[1, 2, 4],
-                         help="k values for --stream (no early stop; all are fit and the best kept)")
+    p_learn.add_argument("--k-candidates", nargs="+", type=int, default=[1, 2, 4, 8, 12, 16, 20],
+                         help="k values for --stream: all fit in one pass (no early stop)")
     p_learn.add_argument("--fit-device", default=None,
                          help="device for the ridge fit (default: --device); 'cpu' for large calibration sets")
 
