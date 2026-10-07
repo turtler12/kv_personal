@@ -102,11 +102,11 @@ PLOT_INDEX = [
     ("<benchmark>_1.7B-4B-8B.png", "accuracy per benchmark (short QA: hellaswag/piqa/arc_challenge; long QA: quality/"
      "contractnli/bamboo_paperqa_16k/longhealth) for every method and pair, natives in grey, eval-matched as ×"),
     ("needle_1.7B-to-4B.png", "needle retrieval vs context length (1k–32k), frozen confirmation set, final methods"),
-    ("needle_1.7B-4B_ntrain_sweep.png", "learned-stage docs sweep: HeteroFold calibration docs and KVLingo "
-     "distillation docs (old fixed-step KVLingo sweep)"),
-    ("scaling_1.7B-4B.png", "does MORE DATA help? Recolor needle vs total fit samples (more docs at 16k, more docs at "
-     "4k, longer docs with the same 50 docs; stride 16 fixed) and KVLingo distillation docs at fixed 6.4 "
-     "passes/doc plus 1k vs 4k distillation context"),
+    ("needle_1.7B-4B_ntrain_sweep.png", "OLD learned-stage docs sweeps (calibration 4 passes/doc; KVLingo fixed "
+     "400 steps), so data was repeated; superseded by scaling_1.7B-4B.png"),
+    ("scaling_1.7B-4B.png", "does MORE DATA help? Left: Recolor base needle vs total fit samples (more docs at 16k, "
+     "more docs at 4k, longer docs; stride 16 fixed). Middle: HeteroFold calibration docs, each seen once. Right: "
+     "KVLingo distillation docs, each seen once (steps = docs/8). Grey = old multi-pass sweeps"),
 ]
 
 
