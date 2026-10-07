@@ -108,9 +108,15 @@ checkpoint was always the ridge init, so the trained map equalled its base.
   d500 .575**. More calibration docs *hurt*, monotonically:
   - d200 − d50: Δacc −.075 [−.125, −.031].
   - d500 − d50: Δacc −.381 [−.475, −.281].
-  - The calibration objective still improves on held-out FineWeb (layer 35 best held-out loss .773 → .744 → .661),
-    so this is an **objective mismatch**, not a broken fit. The objective is attention-output error on 64-token
-    tails of 1k docs. Optimising it harder trades away long-range retrieval.
+  - **Docs and steps are confounded.** HeteroFold calibration runs 4 epochs × N single-doc steps at a fixed lr
+    (no schedule). So d500 is 10× more optimisation than d50 (2000 vs 200 steps per layer).
+  - Every layer still selects its last epoch, so held-out checkpointing never stops it.
+  - The held-out calibration docs shift with N, so the held-out losses (layer 35: .773 / .744 / .661) are not
+    comparable across N.
+  - An audit found no code bug (no pool exhaustion, no train/held-out overlap, tail/precision independent of N).
+  - Most plausible reading: **objective mismatch.** The loss only sees queries in the last 64 positions of 1k docs.
+    Fitting it harder improves short-range attention and degrades 16–32k retrieval.
+  - Not run: N=500 at a fixed 200 steps, which would separate "more docs" from "more steps".
   - d50 vs base-only: Δacc −.013 [−.044, +.019]. Best number of calibration docs = 0.
   - Plot: `plots/needle_1.7B-4B_ntrain_sweep.png`.
 - **Density for HeteroFold base-only:** stride 16 .969 vs stride 8 .950 (Δlog p −.087 [−.173, −.021]).
