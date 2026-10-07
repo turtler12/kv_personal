@@ -92,11 +92,20 @@ def select_calibration_tokens(
     # capped by scan_limit. scan_limit must therefore also grow for long presets (see fineweb_at).
     factor = max(1, spec.sequence_length // 1024)
     oversample = 8 if factor == 1 else 8 * factor * factor
+    from . import evalmatched
+
+    extra = {}
+    count = min(requested * oversample, spec.scan_limit)
+    if evalmatched.is_evalmatched(spec.dataset):  # local eval-matched long-QA corpus (opt-in experiment)
+        pool = evalmatched.records()
+        extra = {"dataset_loader": lambda *a, **k: pool}
+        count = min(count, len(pool))  # small finite corpus: rank ALL of it, then the length filter
     manifest = load_and_select_dataset_samples(
+        **extra,
         path=spec.dataset.dataset_id,
         name=spec.dataset.name,
         split=spec.dataset.split,
-        count=min(requested * oversample, spec.scan_limit),
+        count=count,
         text_key=spec.dataset.text_key,
         id_key=spec.dataset.id_key,
         namespace=spec.namespace,
@@ -209,6 +218,12 @@ def fineweb_at(length: int, *, train_sequences: int = 50, selection_prompts: int
     )
 
 
+def _evalmatched_pin() -> DatasetPin:
+    from .evalmatched import pin
+
+    return pin()
+
+
 class _Calibrations(dict):
     """Preset table that also resolves ``fineweb-<L>k-<tag>`` on demand: the named preset's base
     docs with a store-key-only ``tag`` (CalibrationSpec.tag), so learned-stage variants (e.g. KVLingo
@@ -279,5 +294,10 @@ CALIBRATIONS: dict[str, CalibrationSpec] = _Calibrations({
     # Same 800 FineWeb docs as fineweb-16x, chat-wrapped -> isolates the effect of the format.
     "fineweb-chat-16x": CalibrationSpec(train_sequences=800, selection_prompts=10, chat_wrap=True),
     "chat-smoke": CalibrationSpec(train_sequences=6, selection_prompts=2, chat_wrap=True),
+    # EVAL-MATCHED (opt-in experiment, NOT a default): the long-QA benchmarks' own non-eval documents
+    # (QuALITY train, ContractNLI train, BAMBOO paperqa_4k; kvt/evalmatched.py), 2048-token prefixes of
+    # the exact prefill-span text, stride 2 -> 1024 fitted positions/doc x 50 docs (= fineweb-16k-s16's
+    # sample count). Test documents = the unchanged eval documents (none of them is in the corpus).
+    "evalmatched-longqa": CalibrationSpec(dataset=_evalmatched_pin(), sequence_length=2048, capture_stride=2),
 })
 DEFAULT_CALIBRATION = "fineweb-1k"

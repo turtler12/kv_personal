@@ -46,6 +46,14 @@ SERIES = [
     ("HeteroFold-dense16k (+4k calib)", "heterofold", "fineweb-16k-s16-hf-d50-cs4k", "#118ab2", 0.28),
     ("KVLingo-dense16k (500 docs)", "ridge_distill", "fineweb-16k-s16-kv-r16-d500", "#06d6a0", 0.42),
 ]
+# EVAL-MATCHED fits (opt-in experiment, kvt/evalmatched.py): mappers fit on the long-QA benchmarks' own
+# NON-eval documents; same test rows. Long-context benchmarks only, plotted as crosses next to the
+# matching FineWeb-dense series (same colour).
+EVALMATCHED = [
+    ("Ridge, eval-matched", "ridge", "evalmatched-longqa", "#f4a261", 0.07),
+    ("HeteroFold base only, eval-matched", "heterofold", "evalmatched-longqa-hf-d50-nocal", "#7209b7", 0.21),
+    ("KVLingo (500), eval-matched", "ridge_distill", "evalmatched-longqa-kv-r16-d500", "#06d6a0", 0.49),
+]
 B = 4000
 RNG = np.random.default_rng(0)
 
@@ -128,6 +136,21 @@ def plot_benchmark(name: str, *, split: bool, out_dir: Path) -> None:
             seen.add(label)
             ax.annotate(f"{prefill}→{decode}", (x, acc), textcoords="offset points", xytext=(0, -14),
                         ha="center", fontsize=6.5, color=color)
+    if split:
+        for prefill, decode, shift, filled in PAIRS:
+            for label, method, calib, color, jit in EVALMATCHED:
+                try:
+                    v = transfer_vals(prefill, decode, method, calib, bench_key, base_arm, split)
+                except (FileNotFoundError, KeyError):
+                    v = np.array([])
+                if not len(v):
+                    continue
+                acc, (lo, hi) = float(v.mean()), ci(v)
+                x = SIZES[decode] + jit + shift
+                ax.errorbar(x, acc, yerr=[[acc - lo], [hi - acc]], fmt="x", ms=10, mew=2.4, color=color,
+                            ecolor=color, capsize=3, elinewidth=1, label=None if label in seen else label,
+                            zorder=5)
+                seen.add(label)
     ax.set_xticks(list(SIZES.values()) + [SIZES["8B"] + 1.25])
     ax.set_xticklabels(list(SIZES) + ["8B\n(from 1.7B,\nhollow)"])
     ax.set_xlabel("decode (answering) model — native in grey; transfers sit at their target size")

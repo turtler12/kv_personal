@@ -241,7 +241,10 @@ def _learn_ridge_distill(
 
     # ridge_distill always calibrates (both the ridge base and the self-distillation) on FineWeb
     # generic text -- never an eval-adjacent dataset (e.g. the QuALITY-train 'quality-4k' preset).
-    if spec.dataset.dataset_id != FINEWEB.dataset_id:
+    # Sole exception: the explicit eval-matched long-QA corpus (kvt/evalmatched.py), an opt-in experiment.
+    from .evalmatched import is_evalmatched
+
+    if spec.dataset.dataset_id != FINEWEB.dataset_id and not is_evalmatched(spec.dataset):
         raise ValueError(
             f"ridge_distill calibrates only on FineWeb (generic text), never eval-adjacent data; "
             f"got calibration dataset {spec.dataset.dataset_id!r}. Use a fineweb-* calibration preset."

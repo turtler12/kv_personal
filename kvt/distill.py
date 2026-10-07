@@ -288,7 +288,11 @@ def distill_artifact(
     # never touches an eval-adjacent dataset, regardless of the base calibration preset. ----
     tok = load_model(prefill, device=device, dtype=dtype)
     mapper_total = spec.train_sequences + spec.selection_prompts
-    big = replace(spec, dataset=FINEWEB, sequence_length=cfg.distill_seq_len,
+    # Exception: the opt-in eval-matched corpus distills on that same corpus (kvt/evalmatched.py).
+    from .evalmatched import is_evalmatched
+
+    stream = spec.dataset if is_evalmatched(spec.dataset) else FINEWEB
+    big = replace(spec, dataset=stream, sequence_length=cfg.distill_seq_len,
                   train_sequences=mapper_total + cfg.distill_docs, selection_prompts=cfg.heldout_docs)
     head_docs, heldout_docs = select_calibration_tokens(big, tok.tokenizer)
     train_docs = head_docs[mapper_total:]
