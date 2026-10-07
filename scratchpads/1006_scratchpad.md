@@ -556,3 +556,32 @@ withdraws every KVLingo / HF+calib number until 1-pass re-runs exist.
 #### 10:10 UTC (user: "epochs are fine"): archive REVERTED
 All 94 files, 47 manifest rows and 46,680 cached rows were restored from archive_multipass_20261007/ (now empty); verified.
 Multi-pass learned stages (calibration 4 epochs; KVLingo 400 steps) are acceptable for the main results.
+
+### STATE SUMMARY (13:30 UTC 10-07): compact of iters 16–18 (the session resumed on an old branch; this re-syncs)
+**Eval-matched (per benchmark), all done.** 18 points on QuALITY / ContractNLI / BAMBOO plus LongHealth 2-fold patient split
+(ridge, Recolor). Clean comparison on 1.7B→8B vs a FineWeb fit of the same shape (2k, stride 2):
+- in-domain text helps only ContractNLI (ridge +.096 [+.05,+.15]; HF+calib +.044; KV +.022);
+- QuALITY / BAMBOO ≈ 0; LongHealth eval-matched ≈ FineWeb or worse.
+
+**LongHealth (1.7B→8B) is not a bug.**
+- Identity control 8B→8B: .790 vs native .7875, same letter on 399/400.
+- 4B→8B: KVLingo .772 vs 4B native .770 (no loss); HF −.083; ridge −.158.
+- 1.7B→8B loses exact numbers. Numeric-answer questions (161/400): transfers ~chance (.21–.36) vs native .66.
+  Non-numeric: KVLingo .64 vs .66.
+- Format stripping and moving the instruction out explain only a little.
+
+**Scaling ("are we data-limited?") on 1.7B→4B needle, one knob, canonical epochs fixed** (calib 4 epochs, KVLingo 6.4 passes/doc):
+- Recolor base 16k: 50 → 100 docs +.05 log p, 200 flat ⇒ saturated (needle near ceiling).
+- HF calibration: 50/200/500 docs → .956/.881/.575 (hurts).
+- KVLingo: 200/500/1000/2000 → .938/.912/.869/.863 (hurts; held-out KL keeps falling) ⇒ objective-limited, not data-limited.
+- BUT 1.7B→8B LongHealth: Recolor 200×16k vs 50×16k **+.113 [+.072,+.158]** (numeric .21 → .34) ⇒ the big gap IS data-limited.
+
+**User rules learned:** epochs/passes are fine (canonical 4 / 6.4); "more data" = more unique docs at the same passes;
+never remove results without confirming scope (the archive was restored); eval-matched = per eval.
+
+**Queue (24 jobs, ~2.5 h, ETA ~16:00 UTC):**
+1. 1.7B→4B scaling-mapper evals (HellaSwag + ContractNLI) for calib d200/d500 and KV d200/500/1000/2000
+   → `plots/scaling_evals_1.7B-4B.png`.
+2. 1.7B→8B short scaling run: Recolor 16k n50/n100/n200 and KVLingo d500_v2 / d1000_s800 on LongHealth + ContractNLI + HellaSwag
+   → `plots/scaling_evals_1.7B-8B.png`.
+`tools/refresh_plots.sh` regenerates all plots + doc.md.
