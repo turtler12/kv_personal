@@ -268,8 +268,44 @@ Bold marks a CI that excludes 0. HF = heterofold-recolor + calibration (Recolor 
 **Correction.** An earlier version pooled all three benchmarks into one mixed corpus and one mapper. That is not
 per-eval matching; it was purged and redone as above (scratchpad MISTAKES LOG).
 
+## 2c. LongHealth (added; 1.7B→8B only): transfers fail on exact numbers
+
+LongHealth is 400 clinical MC questions (5 options) over 20 patient records of 10–13k tokens. The 1.7B native
+scores .662 and the 8B native .787. Every transfer is far **below** the 1.7B native: ridge .372, heterofold-recolor
+.350, kvlingo .525. This is not a pipeline bug: nothing is truncated, natives score normally on the same
+context/question split, and accuracy is flat across record length and question position.
+
+**Diagnostics** (transfer − A→A, 1.7B→8B; pre-registered rule: a cause must shift ≥ +.10 for 2 of 3 methods):
+
+| variant | ridge | heterofold-recolor | kvlingo |
+|---|---|---|---|
+| original | −.290 | −.312 | −.138 |
+| formatting stripped (space runs, table rules, `**`) | −.250 | −.242 | −.107 |
+| instruction header moved out of the transferred context | −.285 | −.168 | −.135 |
+| eval-matched, 2-fold patient split (43 + 6 windows × 2k per fold) | −.285 | −.312 | — |
+| FineWeb sibling of the same shape (43 × 2k, stride 2) | −.265 | −.217 | — |
+
+Formatting, the instruction and the domain each explain little. Eval-matched vs its FineWeb sibling:
+ridge −.020 (n.s.), heterofold −.095.
+
+**By question type:**
+
+| question type | n | 1.7B | 8B | ridge | HF | KV |
+|---|---|---|---|---|---|---|
+| gold answer contains a number | 161 | .66 | .75 | .26 | .21 | .36 |
+| no number in the answer | 239 | .66 | .81 | .45 | .44 | .64 |
+
+**Diagnosis: the mapped cache keeps the gist of the record but loses exact numeric details.** On numeric questions
+(doses, durations, sizes, lab values in dense tables) transfers are near chance (.20). On the rest, kvlingo matches
+the 1.7B native. LongHealth hinges on exact numbers in 40% of its questions; QuALITY and BAMBOO rarely do.
+Single-needle digit retrieval works (needle ~.97 at 1.7B→4B), so the failure is likely interference among many
+similar numbers in tables. Distillation (KVLingo) helps the most, which points to number-dense distillation text as
+the next thing to try. 1.7B→8B needle fidelity has not been measured.
+
 ## 3. Controls and caveats
 
+- **DocFinQA** was not added: its 10-K contexts run 40k–400k tokens (beyond Qwen3's 32k window) and its answers
+  are free-form numbers.
 - **Correction (eval-matched design).** The first eval-matched run fit one mapper on a mixed pool of all three
   long-QA benchmarks. That is not per-eval matching (the base draw was 34 QuALITY / 14 ContractNLI /
   2 BAMBOO docs). Its mappers and results were deleted and §2b is being redone per benchmark.

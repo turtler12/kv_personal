@@ -525,3 +525,9 @@ KV (d150 vs d500) −.029 (w/o −.045).
   57/103/120/74/46. FineWeb mappers on 1.7B→8B only; no eval-matched (all patients are evaluated).
 - Queue order: LongHealth (3 evals) → eval-matched 1.7B→8B (ridge, hf_cs2k, bamboo nocal) → distill smoke → KV-matched 1.7B→8B
   → clean siblings 1.7B→8B → 4B→8B / 1.7B→4B matched → scaling.
+#### 08:50 UTC: LongHealth diagnosis (1.7B→8B)
+- Δ vs A→A: original ridge −.290 / HF −.312 / KV −.138.
+- plain (format stripped) −.250 / −.242 / −.107; rec (instruction to tail) −.285 / −.168 / −.135.
+- Eval-matched 2-fold −.285 / −.312; FineWeb 43×2k sibling −.265 / −.217. → none explains it (rule: +.10 for 2 of 3).
+- By type: numeric-gold questions (161) 1.7B .66 / 8B .75 / ridge .26 / HF .21 / KV .36; non-numeric (239) .66 / .81 / .45 / .44 / .64.
+  ⇒ the transfers lose exact numbers in dense tables; the gist survives. Not a bug. Next: 1.7B→8B needle; number-dense distillation.
