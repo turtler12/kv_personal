@@ -349,5 +349,10 @@ CALIBRATIONS: dict[str, CalibrationSpec] = _Calibrations({
                                                capture_stride=2, train_sequences=50, selection_prompts=6),
     "evalmatched-bamboo": CalibrationSpec(dataset=_evalmatched_pin("bamboo"), sequence_length=2048, capture_stride=2,
                                           train_sequences=20, selection_prompts=4),
+    # LongHealth 2-fold patient split (kvt/evalmatched.py): 49 / 54 windows of 2048 tokens -> 43 + 6 for BOTH folds.
+    "evalmatched-longhealth_f1": CalibrationSpec(dataset=_evalmatched_pin("longhealth_f1"), sequence_length=2048,
+                                                 capture_stride=2, train_sequences=43, selection_prompts=6),
+    "evalmatched-longhealth_f2": CalibrationSpec(dataset=_evalmatched_pin("longhealth_f2"), sequence_length=2048,
+                                                 capture_stride=2, train_sequences=43, selection_prompts=6),
 })
 DEFAULT_CALIBRATION = "fineweb-1k"

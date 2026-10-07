@@ -285,7 +285,21 @@ def delta_cmd(c1: str, c2: str, a: str, b: str, benches: list[str]) -> None:
 
 
 def qa_rows(who: str, a: str, b: str, bench: str, split: bool) -> dict:
-    """QA rows (exact_id -> (correct, log p)) for a transfer cfg or for 'A'/'B' natives."""
+    """QA rows (exact_id -> (correct, log p)) for a transfer cfg or for 'A'/'B' natives.
+
+    `<cfg>@evalmatched-longhealth` (no fold) = the 2-fold patient-split union: the f1 mapper's rows on f1's
+    held-out patients plus the f2 mapper's rows on f2's held-out patients (never a mapper's own patients)."""
+    if "@evalmatched-longhealth" in who and "@evalmatched-longhealth_f" not in who:
+        from kvt.evalmatched import longhealth_test_patients
+
+        out = {}
+        for fold in ("longhealth_f1", "longhealth_f2"):
+            r = qa_rows(who.replace("@evalmatched-longhealth", f"@evalmatched-{fold}"), a, b, bench, split)
+            if not r:
+                return {}
+            test = longhealth_test_patients(fold)
+            out.update({k: v for k, v in r.items() if re.search(r"(patient_\d+)-q", k)[1] in test})
+        return out
     from bench_plot import arm_label
     from kvt import cache as C
     from kvt.registry import resolve

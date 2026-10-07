@@ -18,7 +18,10 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import Any
 
-from .spec import mc_benchmark, register
+import dataclasses
+import re
+
+from .spec import BENCHMARKS, mc_benchmark, register
 
 _REV = "87527ac6372ddb8b83df4b6bd697bc3fee406ee8"
 _URL = f"https://huggingface.co/datasets/HaimingW/ptb-longhealth/resolve/{_REV}/data/test-00000-of-00001.parquet"
@@ -57,6 +60,25 @@ def _tail(m: Mapping[str, Any]) -> str:
     return f"Question: {m['question_text']}\nAnswer:"
 
 
+def normalise_record(text: str) -> str:
+    """Formatting-normalised record (diagnostic): collapse space runs, drop rule-only lines, strip '**'.
+    Every word and number is kept; only layout characters change."""
+    out = []
+    for line in text.split("\n"):
+        if re.fullmatch(r"\s*[-=]{3,}[\s\-=]*", line):
+            continue
+        out.append(re.sub(r" {2,}", " ", line.replace("**", "")).rstrip())
+    return re.sub(r"\n{3,}", "\n\n", "\n".join(out))
+
+
+def split_instruction(context: str) -> tuple[str, str]:
+    """(instruction header, record from 'Patient:' on) of a LongHealth prefill span."""
+    i = context.find("Patient:")
+    if i <= 0:
+        raise ValueError("LongHealth context without a 'Patient:' line")
+    return context[:i], context[i:]
+
+
 register(mc_benchmark(
     "longhealth",
     dataset_id="HaimingW/ptb-longhealth",
@@ -74,3 +96,13 @@ register(mc_benchmark(
     num_choices=5,
     examples=500,
 ))
+
+
+# ---- diagnostic variants (same rows / ids / namespace; ONE change each) ----
+# longhealth_plain: formatting-normalised record (layout only; every word and number kept).
+register(dataclasses.replace(BENCHMARKS["longhealth"], name="longhealth_plain",
+                             build_context=lambda m: normalise_record(_context(m))))
+# longhealth_rec: the instruction header moves from the transferred context to the tail (B reads it natively).
+register(dataclasses.replace(BENCHMARKS["longhealth"], name="longhealth_rec",
+                             build_context=lambda m: split_instruction(_context(m))[1],
+                             build_tail=lambda m: split_instruction(_context(m))[0] + _tail(m)))

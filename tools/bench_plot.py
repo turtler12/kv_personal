@@ -61,6 +61,12 @@ EVALMATCHED = [
     ("heterofold-recolor-matched-50x2k-calib-50x2k", "heterofold",
      {"quality": "evalmatched-quality-hf-d50-cs2k", "contractnli": "evalmatched-contractnli-hf-d50-cs2k"},
      "#118ab2", 0.35),
+    # LongHealth: 2-fold patient split (43+6 windows x 2k per fold), each fold's mapper scored only on the
+    # other fold's patients; "FOLDS:<tag suffix>" = union of both folds.
+    ("ridge-matched-43x2k (longhealth: 2-fold patient split)", "ridge",
+     {"longhealth": "FOLDS:"}, "#f4a261", 0.07),
+    ("heterofold-recolor-matched-43x2k (longhealth: 2-fold patient split)", "heterofold",
+     {"longhealth": "FOLDS:-hf-d50-nocal"}, "#7209b7", 0.21),
     ("kvlingo-ridge-matched-50x2k-distill-rest", "ridge_distill",
      {"quality": "evalmatched-quality-kv-r16-d156-s125", "contractnli": "evalmatched-contractnli-kv-r16-d404-s323"},
      "#06d6a0", 0.49),
@@ -117,6 +123,26 @@ def transfer_vals(prefill, decode, method, calib, bench_key, base_arm, split) ->
     return np.array(list(correct(C.transfer_cache(prefill, decode, bench_key).path, want).values()))
 
 
+def fold_union_vals(prefill: str, decode: str, method: str, suffix: str, bench_key: str) -> np.ndarray:
+    """LongHealth 2-fold patient split: f1 mapper on f1's held-out patients + f2 mapper on f2's (all 400 rows)."""
+    import re
+
+    from kvt.evalmatched import longhealth_test_patients
+
+    out = []
+    for fold in ("longhealth_f1", "longhealth_f2"):
+        calib = f"evalmatched-{fold}{suffix}"
+        digest = sel_digest(prefill, decode, method, calib)
+        if digest is None:
+            return np.array([])
+        want = {"benchmark": bench_key, "dtype": DTYPE, "arm": arm_label("A->B(ctx)", calib),
+                "mapper_digest": digest, "prefill": "amortized-ctx-v1"}
+        rows = correct(C.transfer_cache(prefill, decode, bench_key).path, want)
+        test = longhealth_test_patients(fold)
+        out += [v for k, v in rows.items() if re.search(r"(patient_\d+)-q", k)[1] in test]
+    return np.array(out)
+
+
 def plot_benchmark(name: str, *, split: bool, out_dir: Path) -> None:
     bench_key = f"{name}_abcd" if split else name
     base_arm = "A->B(ctx)" if split else "A->B"
@@ -162,7 +188,8 @@ def plot_benchmark(name: str, *, split: bool, out_dir: Path) -> None:
                 if calib is None:
                     continue
                 try:
-                    v = transfer_vals(prefill, decode, method, calib, bench_key, base_arm, split)
+                    v = (fold_union_vals(prefill, decode, method, calib[6:], bench_key) if calib.startswith("FOLDS:")
+                         else transfer_vals(prefill, decode, method, calib, bench_key, base_arm, split))
                 except (FileNotFoundError, KeyError):
                     v = np.array([])
                 if not len(v):
