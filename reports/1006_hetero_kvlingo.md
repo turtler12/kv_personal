@@ -18,7 +18,7 @@ Every needle number below is labelled with its set. Natives score 1.00 on both.
    - The 1.7B→4B and 4B→8B gains below are small because the native gap there is small (4B→8B) or
      1.7B→4B fidelity is limited.
    - **Eval-matched fitting** (long-QA train docs instead of FineWeb; §2b): no gain excluding ContractNLI.
-     It helps only ContractNLI (+.05 to +.17) and hurts BAMBOO.
+     It helps only ContractNLI (+.05 to +.17 in 6 of 7 comparisons) and slightly hurts BAMBOO.
 
 1. **For HeteroFold, the lever is the closed-form base fit, not the learned stage.** Fit the Recolor base
    on long FineWeb docs (16k tokens, 50 docs) sampled densely (every 16th position).
@@ -250,10 +250,11 @@ best whether the transfer adds the big model's ability.
 **Reading.**
 - **No general gain.** Excluding ContractNLI, eval-matched fitting is ≈0 or slightly negative in every
   comparison.
-- **ContractNLI is the only benchmark that moves**, consistently +.05 to +.17. Contracts are the text
+- **ContractNLI is the only benchmark that moves:** +.05 to +.17 in 6 of 7 comparisons (the KVLingo 4→8
+  tie is the exception). Contracts are the text
   furthest from FineWeb-Edu. ContractNLI is also the benchmark whose 1.7B A→A is degenerate (§3).
 - **QuALITY doesn't move**, even though it is 68% of the base fit.
-- **BAMBOO gets worse** (−.01 to −.10). Only 2 of the 50 base docs are papers.
+- **BAMBOO gets worse** (−.01 to −.10; 0 in the KVLingo 4→8 tie). Only 2 of the 50 base docs are papers.
 - **The length control** (FineWeb at the same 2k length, first two rows) shows this is the domain, not the
   shorter fit docs.
 - **The KVLingo 4→8 zero is real, not a bug.** The two maps have different digests and per-question
