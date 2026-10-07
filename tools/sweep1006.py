@@ -600,16 +600,23 @@ def scaling_plot(a: str, b: str) -> None:
     rec_points = [("denser: same 50×16k docs, every 8th token", "#555555", "x", 102.4, "hf_d50_nocal@fineweb-16k-s8")]
     kv_lines = [
         ("distill docs, 6.4 passes/doc", "#06d6a0", "D", [(200, f"kv_r16_d200_s160{D}"), (500, kv_ref),
-                                                          (1000, f"kv_r16_d1000_s800{D}")]),
+                                                          (1000, f"kv_r16_d1000_s800{D}"), (2000, f"kv_r16_d2000_s1600{D}")]),
         ("(old: fixed 400 steps)", "#bbbbbb", ".", [(50, f"kv_r16_d50{D}"), (200, f"kv_r16_d200{D}"),
                                                     (500, f"kv_r16_d500{D}"), (1000, f"kv_r16_d1000{D}")]),
     ]
     kv_points = [("same 500 docs (≥4k tok): 1k context", "#118ab2", "v", 500, f"kv_r16_d500_D4k{D}"),
                  ("same 500 docs (≥4k tok): 4k context", "#e63946", "^", 500, f"kv_r16_d500_L4k_v2{D}")]
-    fig, axes = plt.subplots(2, 2, figsize=(15, 9.5))
+    # HeteroFold attention calibration on the Recolor 50x16k base, calibration docs 2k tokens; delta vs NO calibration
+    cal_ref = rec_ref
+    cal_lines = [
+        ("4 passes/doc (steps grow with docs)", "#118ab2", "o", [(50, f"hf_d50_cs2k{D}"), (200, f"hf_d200_cs2k{D}")]),
+        ("same compute: 200 steps/layer", "#e76f51", "s", [(50, f"hf_d50_cs2k{D}"), (200, f"hf_d200_cs2k_e1{D}")]),
+    ]
+    fig, axes = plt.subplots(2, 3, figsize=(21, 9.5))
     nat = _pool([rows_native(b, x) for x in NEEDLE2])
     for col, (lines, points, ref, xlab) in enumerate((
             (rec_lines, rec_points, rec_ref, "total fit samples (thousands) = docs × tokens / 16  [stride 16 fixed]"),
+            (cal_lines, [], cal_ref, "calibration docs (2k tokens each; base = Recolor 50×16k, stride 16)"),
             (kv_lines, kv_points, kv_ref, "distillation docs (1k tokens each; base = 50×16k, stride 16)"))):
         ref_rows = pooled(ref)
         for row, idx in ((0, 1), (1, 0)):
@@ -641,19 +648,23 @@ def scaling_plot(a: str, b: str) -> None:
             ax.set_xscale("log"); ax.grid(True, alpha=0.25); ax.set_xlabel(xlab)
             if row == 0:
                 ax.axhline(0, color="0.3", lw=1)
-                ax.set_ylabel(f"Δ log p(correct digit) vs {'heterofold-recolor-50x16k' if col == 0 else 'kvlingo d500 (6.4 passes)'}")
+                ax.set_ylabel("Δ log p(correct digit) vs " + ("heterofold-recolor-50x16k" if col == 0 else
+                              "NO calibration (Recolor 50x16k)" if col == 1 else "kvlingo d500 (6.4 passes)"))
             else:
                 if nat:
                     ax.axhline(np.mean([q[0] for q in nat.values()]), color="0.1", lw=1.2, ls="--", label=f"{b} native")
                 ax.set_ylabel("needle accuracy (screen, pooled 1k–32k)")
             ax.legend(fontsize=7.5, loc="lower right")
     axes[0][0].set_title(f"Recolor base, {a}→{b}: does MORE DATA help? (one knob per line)")
-    axes[0][1].set_title(f"KVLingo distillation, {a}→{b}: more docs / longer context?")
+    axes[0][1].set_title(f"HeteroFold calibration, {a}→{b}: more calibration docs?")
+    axes[0][2].set_title(f"KVLingo distillation, {a}→{b}: more distillation docs?")
     if axes[0][0].get_xscale() == "log":
         for ax in (axes[0][0], axes[1][0]):
             ax.set_xticks([12.8, 25.6, 51.2, 102.4, 204.8]); ax.set_xticklabels(["12.8k", "25.6k", "51k", "102k", "205k"])
         for ax in (axes[0][1], axes[1][1]):
-            ax.set_xticks([50, 200, 500, 1000]); ax.set_xticklabels(["50", "200", "500", "1000"])
+            ax.set_xticks([50, 200]); ax.set_xticklabels(["50", "200"]); ax.set_xlim(35, 290)
+        for ax in (axes[0][2], axes[1][2]):
+            ax.set_xticks([50, 200, 500, 1000, 2000]); ax.set_xticklabels(["50", "200", "500", "1000", "2000"])
     out = PLOTS / f"scaling_{a}-{b}.png"
     fig.tight_layout(); fig.savefig(out, dpi=140, bbox_inches="tight"); plt.close(fig)
     print(f"wrote {out}")
