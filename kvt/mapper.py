@@ -635,6 +635,8 @@ def fit_heterofold_map(
     radius: int = 4,
     jitter: float = 1e-6,
     solve_dtype: str = "float32",
+    stats_device: Any = None,
+    chunk_rows: int = 32768,
     source_model_id: str,
     source_revision: str,
     target_model_id: str,
@@ -649,8 +651,19 @@ def fit_heterofold_map(
     source-layer rule and the per-layer solve differ. The rank-16 attention-output calibration is
     applied afterwards (see :mod:`kvt.attn_calib`), folding into these same ``LinearHeadMap``
     weights. The ``metadata["fit"]`` tag keeps the record from colliding with a ridge mapper.
+
+    ``stats_device=None`` (default) is the original full-tensor fit on the captures' device
+    (bit-identical to before). With a ``stats_device`` (e.g. ``"cuda:0"``) the captures stay
+    where they are (host RAM) and the Recolor sufficient statistics -- means, covariances and
+    cross-covariance, which are ALL Recolor depends on -- are accumulated in float64 from
+    ``chunk_rows``-row blocks moved to ``stats_device``
+    (:func:`kvt.moment_match.fit_recolor_map_streamed`): no full float32 design is ever
+    materialized, so memory is independent of the calibration size; equal to the default fit
+    to floating-point tolerance.
     """
 
+    if chunk_rows <= 0:
+        raise ValueError("chunk_rows must be positive")
     for name, tensor in (
         ("source_keys", source_keys),
         ("source_values", source_values),
@@ -671,14 +684,26 @@ def fit_heterofold_map(
     layer_maps: list[TargetLayerMap] = []
     for target_layer in range(n_target):
         selected = layer_alignment_neighborhood(target_layer, n_source, n_target, radius=radius)
-        key_maps = _fit_kind_recolor(
-            source_keys, target_keys[target_layer], selected,
-            target_layer=target_layer, kind="key", jitter=jitter, solve_dtype=solve_dtype,
-        )
-        value_maps = _fit_kind_recolor(
-            source_values, target_values[target_layer], selected,
-            target_layer=target_layer, kind="value", jitter=jitter, solve_dtype=solve_dtype,
-        )
+        if stats_device is None:
+            key_maps = _fit_kind_recolor(
+                source_keys, target_keys[target_layer], selected,
+                target_layer=target_layer, kind="key", jitter=jitter, solve_dtype=solve_dtype,
+            )
+            value_maps = _fit_kind_recolor(
+                source_values, target_values[target_layer], selected,
+                target_layer=target_layer, kind="value", jitter=jitter, solve_dtype=solve_dtype,
+            )
+        else:
+            key_maps = _fit_kind_recolor_streamed(
+                source_keys, target_keys[target_layer], selected, target_layer=target_layer,
+                kind="key", jitter=jitter, solve_dtype=solve_dtype, device=stats_device,
+                chunk_rows=chunk_rows,
+            )
+            value_maps = _fit_kind_recolor_streamed(
+                source_values, target_values[target_layer], selected, target_layer=target_layer,
+                kind="value", jitter=jitter, solve_dtype=solve_dtype, device=stats_device,
+                chunk_rows=chunk_rows,
+            )
         if len(key_maps) != target_heads or key_maps[0].weights.shape[-1] != target_dim:
             raise RuntimeError("fitted mapper geometry does not match target cache")
         layer_maps.append(
@@ -703,6 +728,8 @@ def fit_heterofold_map(
             "jitter": str(jitter),
             "neighborhood_radius": str(radius),
             "solve_dtype": solve_dtype,
+            # provenance only for the opt-in streamed path (default metadata/digest unchanged)
+            **({"recolor_moments": "streamed-float64"} if stats_device is not None else {}),
         },
     )
 
@@ -856,6 +883,94 @@ def _fit_kind_recolor(
     fitted = fit_recolor_map(
         design,
         response.to(dtype=torch.float32),
+        solve_dtype=solve_dtype,
+        jitter=jitter,
+    )
+    result: list[LinearHeadMap] = []
+    for head in range(target_heads):
+        output_slice = slice(head * target_dim, (head + 1) * target_dim)
+        result.append(
+            LinearHeadMap(
+                weights=fitted.coef[:, output_slice].detach().cpu().contiguous(),
+                x_mean=fitted.x_mean.detach().cpu().contiguous(),
+                y_mean=fitted.y_mean[output_slice].detach().cpu().contiguous(),
+                source_layers=selected_layers,
+                target_layer=target_layer,
+                target_head=head,
+                kind=kind,
+                ridge_lambda=jitter,
+            )
+        )
+    return tuple(result)
+
+
+def _recolor_row_chunks(
+    source: Any,
+    target_layer_cache: Any,
+    selected_layers: tuple[int, ...],
+    *,
+    device: Any,
+    chunk_rows: int,
+) -> Any:
+    """Yield ``(design_chunk, response_chunk)`` row blocks on ``device``.
+
+    Same per-row features as :func:`_build_float32_design` (selected layers concatenated, each
+    ``heads*dim`` in head-major order) and the same response layout as :func:`_fit_kind_recolor`,
+    but only ``chunk_rows`` sequence positions at a time; the source/target tensors are only
+    sliced (and copied to ``device`` block by block), never duplicated in full.
+    """
+
+    import torch
+
+    _layers, batch, heads, sequence, dim = source.shape
+    t_batch, t_heads, t_sequence, t_dim = target_layer_cache.shape
+    if (t_batch, t_sequence) != (batch, sequence):
+        raise ValueError("source and target batch/token axes must match")
+    for b in range(int(batch)):
+        for start in range(0, int(sequence), chunk_rows):
+            stop = min(start + chunk_rows, int(sequence))
+            rows = stop - start
+            design = torch.cat(
+                [
+                    source[layer, b, :, start:stop, :]
+                    .to(device=device)
+                    .permute(1, 0, 2)
+                    .reshape(rows, heads * dim)
+                    for layer in selected_layers
+                ],
+                dim=1,
+            )
+            response = (
+                target_layer_cache[b, :, start:stop, :]
+                .to(device=device)
+                .permute(1, 0, 2)
+                .reshape(rows, t_heads * t_dim)
+            )
+            yield design, response
+
+
+def _fit_kind_recolor_streamed(
+    source: Any,
+    target_layer_cache: Any,
+    selected_layers: tuple[int, ...],
+    *,
+    target_layer: int,
+    kind: CacheKind,
+    jitter: float,
+    solve_dtype: str,
+    device: Any,
+    chunk_rows: int,
+) -> tuple[LinearHeadMap, ...]:
+    """:func:`_fit_kind_recolor` from chunk-streamed sufficient statistics on ``device``."""
+
+    from .moment_match import fit_recolor_map_streamed
+
+    target_heads = int(target_layer_cache.shape[1])
+    target_dim = int(target_layer_cache.shape[3])
+    fitted = fit_recolor_map_streamed(
+        _recolor_row_chunks(
+            source, target_layer_cache, selected_layers, device=device, chunk_rows=chunk_rows
+        ),
         solve_dtype=solve_dtype,
         jitter=jitter,
     )

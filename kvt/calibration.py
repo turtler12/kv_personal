@@ -208,31 +208,46 @@ def capture_content_cache(
     """Return (keys, values) each shaped [layers, 1, kv_heads, seq_total, head_dim].
 
     Keys are in content space (RoPE stripped); values are untouched. Captured on the
-    model's device, moved to CPU for stacking.
+    model's device and written straight into preallocated CPU tensors (each document's
+    strided slice lands at its offset along the sequence axis), so host RAM peaks at the
+    final capture size -- not the ~2.5x of the former per-layer list + torch.cat +
+    torch.stack. The values (and their order) are identical to that former construction.
     """
 
     torch = _torch()
+    if not token_batches:
+        raise ValueError("capture_content_cache needs at least one token batch")
+    if stride <= 0:
+        raise ValueError("stride must be positive")
     rotary = QwenRotaryAdapter(model)
     device = model_device(model)
     rt_dtype = runtime_dtype(dtype)
-    per_layer_keys: list[list[Any]] = []
-    per_layer_values: list[list[Any]] = []
-    for tokens in token_batches:
+    kept = [len(range(0, len(tokens), stride)) for tokens in token_batches]  # == len(x[::stride])
+    seq_total = sum(kept)
+    keys = values = None
+    offset = 0
+    for tokens, n_kept in zip(token_batches, kept):
         input_ids = torch.tensor([tokens], device=device, dtype=torch.long)
         with torch.inference_mode():
             output = model(input_ids=input_ids, use_cache=True)
         legacy = to_legacy_cache(output.past_key_values)
         positions = torch.arange(input_ids.shape[1], device=device)
-        if not per_layer_keys:
-            per_layer_keys = [[] for _ in legacy]
-            per_layer_values = [[] for _ in legacy]
+        if keys is None:
+            batch, heads, _seq, dim = (int(v) for v in legacy[0][0].shape)
+            shape = (len(legacy), batch, heads, seq_total, dim)
+            keys = torch.empty(shape, dtype=rt_dtype, device="cpu")
+            values = torch.empty(shape, dtype=rt_dtype, device="cpu")
+        if len(legacy) != keys.shape[0]:
+            raise RuntimeError("layer count changed between calibration documents")
         for layer_index, (key, value) in enumerate(legacy):
             content_key = rotary.strip_keys(key.float(), positions).to(dtype=rt_dtype)
-            per_layer_keys[layer_index].append(content_key[:, :, ::stride, :].cpu())
-            per_layer_values[layer_index].append(value.to(dtype=rt_dtype)[:, :, ::stride, :].cpu())
+            keys[layer_index, :, :, offset:offset + n_kept, :].copy_(content_key[:, :, ::stride, :])
+            values[layer_index, :, :, offset:offset + n_kept, :].copy_(
+                value.to(dtype=rt_dtype)[:, :, ::stride, :]
+            )
+            del content_key
+        offset += n_kept
         del input_ids, output, legacy
-    keys = torch.stack([torch.cat(chunks, dim=2) for chunks in per_layer_keys])
-    values = torch.stack([torch.cat(chunks, dim=2) for chunks in per_layer_values])
     return keys, values
 
 

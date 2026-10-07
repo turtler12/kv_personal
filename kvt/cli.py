@@ -29,7 +29,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_learn.add_argument("--k-candidates", nargs="+", type=int, default=[1, 2, 4, 8, 12, 16, 20],
                          help="k values for --stream: all fit in one pass (no early stop)")
     p_learn.add_argument("--fit-device", default=None,
-                         help="device for the ridge fit (default: --device); 'cpu' for large calibration sets")
+                         help="device for the ridge fit (default: --device); 'cpu' for large calibration sets. "
+                              "heterofold: captures stay in host RAM; default/'cpu' = original CPU Recolor "
+                              "fit, 'cuda:N' = chunk-streamed float64 moments on that GPU (fast, equal to float tol.)")
     p_learn.add_argument("--map-method", choices=["ridge", "heterofold", "ridge_distill", "rwridge"], default="ridge",
                          help="mapping method: 'ridge' (reconstruction), 'heterofold' (moment match "
                               "+ attention-output calibration), 'ridge_distill' (KV-Lingo: ridge "

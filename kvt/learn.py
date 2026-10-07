@@ -113,7 +113,7 @@ def learn(
         return _learn_heterofold(
             prefill, decode, spec=spec, ridge_lambda=ridge_lambda, standardize=standardize,
             reuse=reuse, device=device, dtype=dtype, calibrate=calibrate,
-            attn_calib_config=attn_calib_config,
+            attn_calib_config=attn_calib_config, fit_device=fit_device,
         )
     if map_method == "ridge_distill":
         if k is not None:
@@ -377,10 +377,16 @@ def _learn_heterofold(
     dtype: str,
     calibrate: bool,
     attn_calib_config: Any,
+    fit_device: str | None = None,
 ) -> LearnedMapper:
     """Fit the HeteroFold mapper: ONE fixed 3-layer-neighborhood Recolor base (no k sweep, no
     canonical k selection), then the attention-output calibration. Writes a selection JSON (with
-    the sentinel k=0) so the store / needle plot resolve the mapper exactly like a ridge one."""
+    the sentinel k=0) so the store / needle plot resolve the mapper exactly like a ridge one.
+
+    The captures always stay in host RAM. With ``fit_device`` None or CPU the Recolor base is the
+    original full-tensor CPU fit (bit-identical to before); with an accelerator ``fit_device``
+    (e.g. ``cuda:0``) its sufficient statistics are streamed to that device in row chunks
+    (``fit_heterofold_map(stats_device=...)``) -- far faster, equal to float tolerance."""
 
     source_pin, target_pin = resolve(prefill), resolve(decode)
     find_kw = dict(lam=ridge_lambda, stride=spec.capture_stride, standardize=standardize,
@@ -410,11 +416,21 @@ def _learn_heterofold(
     del target
     empty_cuda()
 
+    torch = _torch()
+    stats_device = None
+    if fit_device is not None and torch.device(fit_device).type != "cpu":
+        stats_device = torch.device(fit_device)
     artifact = fit_heterofold_map(
         src_train_k, src_train_v, tgt_train_k, tgt_train_v, radius=4, solve_dtype="float32",
+        stats_device=stats_device,
         source_model_id=source_pin.model_id, source_revision=source_pin.revision,
         target_model_id=target_pin.model_id, target_revision=target_pin.revision,
     )
+    # The train captures are not used past the base fit (calibration recaptures its own docs):
+    # free them before the held-out scoring so its transients don't stack on ~100 GB of captures.
+    del src_train_k, src_train_v, tgt_train_k, tgt_train_v
+    if stats_device is not None:
+        empty_cuda()
     nrmse = _heldout_nrmse(artifact, src_sel_k, src_sel_v, tgt_sel_k, tgt_sel_v)
     path = store.mapper_path(prefill, decode, k=_HETEROFOLD_K, **find_kw)
     save_mapper_artifact(artifact, path)
