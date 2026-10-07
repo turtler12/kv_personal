@@ -588,7 +588,7 @@ def scaling_plot(a: str, b: str) -> None:
     D = "@fineweb-16k-s16"
     def pooled(cfg):
         return _pool([rows_transfer(cfg, a, b, x) for x in NEEDLE2])
-    rec_ref, kv_ref = f"hf_d50_nocal{D}", f"kv_r16_d500_v2{D}"
+    rec_ref, kv_ref = f"hf_d50_nocal{D}", f"kv_r16_d500_s63{D}"
     rec_lines = [
         ("more docs, 16k each", "#7209b7", "o", [(51.2, f"hf_d50_nocal{D}"), (102.4, f"hf_d50_nocal{D}-n100"),
                                                  (204.8, f"hf_d50_nocal{D}-n200")]),
@@ -599,18 +599,20 @@ def scaling_plot(a: str, b: str) -> None:
     ]
     rec_points = [("denser: same 50×16k docs, every 8th token", "#555555", "x", 102.4, "hf_d50_nocal@fineweb-16k-s8")]
     kv_lines = [
-        ("distill docs, 6.4 passes/doc", "#06d6a0", "D", [(200, f"kv_r16_d200_s160{D}"), (500, kv_ref),
-                                                          (1000, f"kv_r16_d1000_s800{D}"), (2000, f"kv_r16_d2000_s1600{D}")]),
-        ("(old: fixed 400 steps)", "#bbbbbb", ".", [(50, f"kv_r16_d50{D}"), (200, f"kv_r16_d200{D}"),
-                                                    (500, f"kv_r16_d500{D}"), (1000, f"kv_r16_d1000{D}")]),
+        ("each doc seen ONCE (steps = docs/8)", "#06d6a0", "D", [(500, kv_ref), (1000, f"kv_r16_d1000_s125{D}"),
+                                                                 (2000, f"kv_r16_d2000_s250{D}"), (4000, f"kv_r16_d4000_s500{D}")]),
+        ("(old: fixed 400 steps, repeats data)", "#bbbbbb", ".", [(50, f"kv_r16_d50{D}"), (200, f"kv_r16_d200{D}"),
+                                                                  (500, f"kv_r16_d500{D}"), (1000, f"kv_r16_d1000{D}")]),
     ]
     kv_points = [("same 500 docs (≥4k tok): 1k context", "#118ab2", "v", 500, f"kv_r16_d500_D4k{D}"),
                  ("same 500 docs (≥4k tok): 4k context", "#e63946", "^", 500, f"kv_r16_d500_L4k_v2{D}")]
     # HeteroFold attention calibration on the Recolor 50x16k base, calibration docs 2k tokens; delta vs NO calibration
     cal_ref = rec_ref
     cal_lines = [
-        ("4 passes/doc (steps grow with docs)", "#118ab2", "o", [(50, f"hf_d50_cs2k{D}"), (200, f"hf_d200_cs2k{D}")]),
-        ("same compute: 200 steps/layer", "#e76f51", "s", [(50, f"hf_d50_cs2k{D}"), (200, f"hf_d200_cs2k_e1{D}")]),
+        ("each doc seen ONCE", "#118ab2", "o", [(50, f"hf_d50_cs2k_e1{D}"), (200, f"hf_d200_cs2k_e1{D}"),
+                                                (400, f"hf_d400_cs2k_e1{D}")]),
+        ("(old: 1k docs, 4 passes each)", "#bbbbbb", ".", [(50, f"hf_d50_cs1k{D}"), (200, f"hf_d200_cs1k{D}"),
+                                                           (500, f"hf_d500_cs1k{D}")]),
     ]
     fig, axes = plt.subplots(2, 3, figsize=(21, 9.5))
     nat = _pool([rows_native(b, x) for x in NEEDLE2])
@@ -656,15 +658,15 @@ def scaling_plot(a: str, b: str) -> None:
                 ax.set_ylabel("needle accuracy (screen, pooled 1k–32k)")
             ax.legend(fontsize=7.5, loc="lower right")
     axes[0][0].set_title(f"Recolor base, {a}→{b}: does MORE DATA help? (one knob per line)")
-    axes[0][1].set_title(f"HeteroFold calibration, {a}→{b}: more calibration docs?")
-    axes[0][2].set_title(f"KVLingo distillation, {a}→{b}: more distillation docs?")
+    axes[0][1].set_title(f"HeteroFold calibration, {a}→{b}: more calibration docs (each seen once)?")
+    axes[0][2].set_title(f"KVLingo distillation, {a}→{b}: more distillation docs (each seen once)?")
     if axes[0][0].get_xscale() == "log":
         for ax in (axes[0][0], axes[1][0]):
             ax.set_xticks([12.8, 25.6, 51.2, 102.4, 204.8]); ax.set_xticklabels(["12.8k", "25.6k", "51k", "102k", "205k"])
         for ax in (axes[0][1], axes[1][1]):
-            ax.set_xticks([50, 200]); ax.set_xticklabels(["50", "200"]); ax.set_xlim(35, 290)
+            ax.set_xticks([50, 200, 400, 500]); ax.set_xticklabels(["50", "200", "400", "500"])
         for ax in (axes[0][2], axes[1][2]):
-            ax.set_xticks([50, 200, 500, 1000, 2000]); ax.set_xticklabels(["50", "200", "500", "1000", "2000"])
+            ax.set_xticks([50, 200, 500, 1000, 2000, 4000]); ax.set_xticklabels(["50", "200", "500", "1000", "2000", "4000"])
     out = PLOTS / f"scaling_{a}-{b}.png"
     fig.tight_layout(); fig.savefig(out, dpi=140, bbox_inches="tight"); plt.close(fig)
     print(f"wrote {out}")
