@@ -681,3 +681,26 @@ KV vs Recolor: KV wins LongHealth (−.142 vs −.200 for Recolor n200) and Hell
   - (3) n300 memory: RSS is 121 GB of 221 GB. Watch it for OOM, since the cat peak is still ahead.
   - (4) Shape rule: no new decision is possible until n300's evals finish (~17:15 UTC). Whatever n300 shows, n400 is infeasible (the pool has only 324 docs ≥16k), so n300 ends line R. The calibration line has not started.
   - (5) The 7 tail evals on 1.7B→4B include kv_r16_d2000_s1600. That is the existing 4B point, so it does not violate the 8B gate.
+
+### HOURLY SUMMARY 17:21 UTC 10-07
+- **Finished since 16:21:** 7 jobs, all rc=0: Recolor n300 fit (15:59–16:25, 26 min; no OOM) + n2/LH/CNLI/HS (done 16:40); KB fit `kv_r16_d500_v2@fineweb-16k-s16-n200` (CPU ridge base, 16:40–17:16, 36 min) + n2 (17:18). 366 lines in done.txt.
+- **Failures:** none new.
+- **Current:** KB LongHealth (1.7B→8B), started 17:18. GPU0 at 25 GB (loading models); node RAM 215 GB available.
+- **Pending:** 70 including the current job = 12 fits (calib ×3, Phase B ×7, ridge, rwridge) + 58 evals (KB ×3, 4 per fit ×12, 7 tail evals on 1.7B→4B). ETA 7–15 h, so done ~00:30–08:30 UTC 10-08. Phase B has not started, so there are no held-out KL or layer-term lines yet.
+- **New numbers (1.7B→8B):** needle is pooled over 160 rows; QA is Δ vs the 1.7B native with 95% CI.
+| config | needle acc / log p | 16k / 32k | HellaSwag | LongHealth | ContractNLI | held-out KL |
+|---|---|---|---|---|---|---|
+| Recolor n300 | .981 / −.092 | 1.00 / .93 | +.082 [+.05,+.11] | −.182 [−.23,−.14] | +.130 [+.01,+.27] | — |
+| n300 − n200 (paired) | Δacc −.006, Δlog p +.001 [−.01,+.01] | 32k −.025 | −.002 [−.01,+.00] | +.018 [−.02,+.06] | +.018 [.00,+.04] | LONG +.018 p=.07 |
+| KB: KV d500, 200-doc base | .931 / −.223 | .93 / .80 | pending | pending | pending | .1258 @249 (base .3047) |
+| KB − KV d500 on the 50-doc base | Δacc +.025 [+.006,+.05], Δlog p **+.075 [+.03,+.12]** | 32k Δacc +.10 [+.03,+.20], Δlog p +.26 [+.09,+.46] | | | | .1381 → .1258 |
+- **Line R is done (Recolor base docs 50/100/200/300):** LongHealth −.312/−.278/−.200/−.182; needle log p −.259/−.129/−.094/−.092; HellaSwag +.052/+.072/+.084/+.082. Every n300 − n200 difference is n.s. ⇒ **PLATEAU from 200** (shape rule: take the cheapest, n200). n400 is infeasible (324 docs ≥16k), so the line ends here. LongHealth still sits −.18 below the 1.7B native.
+- **KB answers the 16:05 open question in part:** a 200-doc base lifts KV's 32k needle from .70 to .80, so the 50-doc base does limit 32k. KV is still below Recolor n200 (.95). QA lands ~17:35.
+- **Flags:**
+  - (1) GPU is not idle. Queue ≥ 3 h.
+  - (2) One-knob check passes. n300 is a superset of n200 in the same window. KB keeps the same 500 distill docs and 400 steps, with `--fit-device cpu`. Caveat: KB's held-out KL baseline differs (.3047 vs .3216) because the base maps differ, so compare evals rather than KL.
+  - (3) The calibration line (hf_d{50,200,500}_cs1k_v2) is next after the KB evals, so no shape call is possible yet.
+- 17:30 UTC decisions: **line R ends at a plateau from n200** (n300 − n200 all n.s.; n400 infeasible) → Recolor ceiling = 200×16k.
+  The KB point shows the KVLingo base IS data-limited (32k .70 → .80; Δlog p +.075 [+.03,+.12]) → KV base line extended
+  to 50/100/200/300 (`kv_r16_d500_v2@fineweb-16k-s16-n100|-n300`, same 500 distill docs/400 steps, CPU ridge base), queued
+  before the calibration line.
