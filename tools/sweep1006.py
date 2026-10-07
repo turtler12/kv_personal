@@ -51,15 +51,18 @@ def parse(cfg: str) -> dict:
     if "@" in cfg:
         inner, preset = cfg.split("@", 1)
         c = dict(parse(inner))
-        c["calib"] = preset if c["method"] == "ridge" else f"{preset}-{inner.replace('_', '-')}"
+        c["calib"] = preset if c["method"] in ("ridge", "rwridge") else f"{preset}-{inner.replace('_', '-')}"
         c["preset"] = preset
         return c
     if cfg == "ridge":
         return dict(method="ridge", calib="fineweb-1k", learn=[], family="ridge", docs=50)
-    m = re.fullmatch(r"ridge(\d+)k(?:_s(\d+))?", cfg)  # closed-form ridge on fineweb-<L>k docs [stride S]
+    if cfg == "rwridge":
+        return dict(method="rwridge", calib="fineweb-16k-s16", learn=[], family="ridge", docs=50, L=16)
+    # closed-form ridge on fineweb-<L>k docs [stride S]; rwridge = retrieval-weighted ridge (kvt/rwridge.py)
+    m = re.fullmatch(r"(rw)?ridge(\d+)k(?:_s(\d+))?", cfg)
     if m:
-        calib = f"fineweb-{m[1]}k" + (f"-s{m[2]}" if m[2] else "")
-        return dict(method="ridge", calib=calib, learn=[], family="ridge", docs=50, L=int(m[1]))
+        calib = f"fineweb-{m[2]}k" + (f"-s{m[3]}" if m[3] else "")
+        return dict(method="rwridge" if m[1] else "ridge", calib=calib, learn=[], family="ridge", docs=50, L=int(m[2]))
     if cfg == "hf4k_d50":
         return dict(method="heterofold", calib="fineweb-4k", learn=[], family="hf4k", docs=50, L=4)
     # HeteroFold: hf_d<N> (1k calibration) or hf<L>k_d<N>, optional _t<T> attention-calibration tail

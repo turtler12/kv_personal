@@ -48,7 +48,7 @@ def select_k(
     dtype: str = "bfloat16",
     map_method: str = "ridge",
 ) -> dict[str, Any]:
-    if map_method != "ridge":
+    if map_method not in {"ridge", "rwridge"}:  # rwridge = weighted ridge, same k rule
         raise ValueError(
             "select_k is the canonical k rule for the ridge map; heterofold uses the paper's fixed "
             "3-layer neighborhood (no k sweep) and is fit end-to-end by kvt.learn"

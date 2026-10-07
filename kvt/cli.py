@@ -30,10 +30,12 @@ def build_parser() -> argparse.ArgumentParser:
                          help="k values for --stream: all fit in one pass (no early stop)")
     p_learn.add_argument("--fit-device", default=None,
                          help="device for the ridge fit (default: --device); 'cpu' for large calibration sets")
-    p_learn.add_argument("--map-method", choices=["ridge", "heterofold", "ridge_distill"], default="ridge",
+    p_learn.add_argument("--map-method", choices=["ridge", "heterofold", "ridge_distill", "rwridge"], default="ridge",
                          help="mapping method: 'ridge' (reconstruction), 'heterofold' (moment match "
-                              "+ attention-output calibration), or 'ridge_distill' (KV-Lingo: ridge "
-                              "init + logit-KL self-distillation). Not supported with --stream.")
+                              "+ attention-output calibration), 'ridge_distill' (KV-Lingo: ridge "
+                              "init + logit-KL self-distillation), or 'rwridge' (ridge with per-sample, "
+                              "per-head weights = B's long-range attention mass; needs docs > 1024 "
+                              "tokens, e.g. fineweb-16k-s16). Not supported with --stream.")
     p_learn.add_argument("--no-calibrate", dest="calibrate", action="store_false", default=True,
                          help="heterofold/ridge_distill: fit the base only, skip the (slow) calibration/distillation")
     p_learn.add_argument("--distill-smoke", action="store_true",
@@ -115,7 +117,7 @@ def build_parser() -> argparse.ArgumentParser:
                          help="mapper calibration preset; non-default arms are labelled A->B...@<name>")
     p_bench.add_argument("--k", type=int, default=None,
                          help="use this cached k instead of the held-out-NRMSE selection (arms get '@k<k>')")
-    p_bench.add_argument("--map-method", choices=["ridge", "heterofold", "ridge_distill"], default="ridge",
+    p_bench.add_argument("--map-method", choices=["ridge", "heterofold", "ridge_distill", "rwridge"], default="ridge",
                          help="which mapper family to evaluate (its own canonical selection/digest)")
     p_bench.add_argument("--key-renorm", action="store_true",
                          help="re-apply the decode model's per-head key RMSNorm (k_norm) to mapped keys "
@@ -154,7 +156,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_sel.add_argument("--decode", required=True, action="append")
     p_sel.add_argument("--candidates", nargs="+", type=int, default=[1, 2, 4])
     p_sel.add_argument("--calibration", default="fineweb-1k")
-    p_sel.add_argument("--map-method", choices=["ridge", "heterofold", "ridge_distill"], default="ridge")
+    p_sel.add_argument("--map-method", choices=["ridge", "heterofold", "ridge_distill", "rwridge"], default="ridge")
 
     p_front = sub.add_parser("frontier", help="accuracy-vs-latency frontier plot per benchmark")
     p_front.add_argument("--benchmarks", nargs="+", required=True)

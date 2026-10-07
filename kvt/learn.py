@@ -104,8 +104,8 @@ def learn(
 
     if prefill == decode:
         raise ValueError("learn() needs distinct prefill and decode models (A != B)")
-    if map_method not in {"ridge", "heterofold", "ridge_distill"}:
-        raise ValueError("map_method must be 'ridge', 'heterofold', or 'ridge_distill'")
+    if map_method not in {"ridge", "heterofold", "ridge_distill", "rwridge"}:
+        raise ValueError("map_method must be 'ridge', 'heterofold', 'ridge_distill', or 'rwridge'")
     spec = calibration or CalibrationSpec(capture_stride=capture_stride)
     if map_method == "heterofold":
         if k is not None:
@@ -124,6 +124,12 @@ def learn(
             reuse=reuse, device=device, dtype=dtype, fit_device=fit_device, calibrate=calibrate,
             distill_config=distill_config,
         )
+    if map_method == "rwridge":  # weights come from queries >= min_gap tokens after the key
+        from .rwridge import DEFAULT_RW_CONFIG
+
+        if spec.sequence_length <= DEFAULT_RW_CONFIG.min_gap:
+            raise ValueError(f"rwridge needs calibration docs longer than min_gap={DEFAULT_RW_CONFIG.min_gap} "
+                             f"tokens (got {spec.sequence_length}); use e.g. --calibration fineweb-16k-s16")
     calib_key = spec.key()
     candidates = (k,) if k is not None else tuple(k_candidates)
     source_pin = resolve(prefill)
@@ -162,6 +168,11 @@ def learn(
     target = load_model(decode, device=device, dtype=dtype)
     tgt_train_k, tgt_train_v = capture_content_cache(target.model, train_tokens, stride=spec.capture_stride, dtype=dtype)
     tgt_sel_k, tgt_sel_v = capture_content_cache(target.model, selection_tokens, stride=1, dtype=dtype)
+    rw_weights = None
+    if map_method == "rwridge":  # B's own long-range attention mass on the SAME train docs/stride grid
+        from .rwridge import retrieval_sample_weights
+
+        rw_weights = retrieval_sample_weights(target.model, train_tokens, stride=spec.capture_stride)
     del target
     empty_cuda()
 
@@ -190,12 +201,23 @@ def learn(
             rec_c = store.find(prefill, decode, k=candidate, **find_kw)
             nrmse = rec_c.nrmse if rec_c else float("inf")
         else:
-            artifact = fit_transfer_map(
-                src_train_k, src_train_v, tgt_train_k, tgt_train_v, layer_scores=scores, k=candidate,
-                ridge_lambda=ridge_lambda, solve_dtype="float32", standardize=standardize,
-                source_model_id=source_pin.model_id, source_revision=source_pin.revision,
-                target_model_id=target_pin.model_id, target_revision=target_pin.revision,
-            )
+            if map_method == "rwridge":  # same features/targets/top-k as ridge; weighted per-head solve
+                from .rwridge import fit_rwridge_map
+
+                artifact = fit_rwridge_map(
+                    src_train_k, src_train_v, tgt_train_k, tgt_train_v, rw_weights.to(dev),
+                    layer_scores=scores, k=candidate, ridge_lambda=ridge_lambda, solve_dtype="float32",
+                    standardize=standardize,
+                    source_model_id=source_pin.model_id, source_revision=source_pin.revision,
+                    target_model_id=target_pin.model_id, target_revision=target_pin.revision,
+                )
+            else:
+                artifact = fit_transfer_map(
+                    src_train_k, src_train_v, tgt_train_k, tgt_train_v, layer_scores=scores, k=candidate,
+                    ridge_lambda=ridge_lambda, solve_dtype="float32", standardize=standardize,
+                    source_model_id=source_pin.model_id, source_revision=source_pin.revision,
+                    target_model_id=target_pin.model_id, target_revision=target_pin.revision,
+                )
             nrmse = _heldout_nrmse(artifact, src_sel_k, src_sel_v, tgt_sel_k, tgt_sel_v)
             path = store.mapper_path(prefill, decode, k=candidate, **find_kw)
             save_mapper_artifact(artifact, path)
