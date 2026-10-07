@@ -121,6 +121,14 @@ def plot_benchmark(name: str, *, split: bool, out_dir: Path) -> None:
                     ecolor="0.7", capsize=3, zorder=3)
         ax.annotate(f"{model}\n{acc:.3f}", (x, acc), textcoords="offset points", xytext=(0, 10),
                     ha="center", fontsize=8, color="0.3")
+    for prefill, decode, shift, filled in PAIRS:  # small-native reference inside each off-axis group
+        if shift:
+            v = native_vals(prefill, bench_key, split)
+            if len(v):
+                x0 = SIZES[decode] + shift
+                ax.hlines(v.mean(), x0 - 0.5, x0 + 0.6, colors="0.55", linestyles="--", lw=1.2, zorder=2)
+                ax.annotate(f"{prefill} native", (x0 + 0.6, v.mean()), textcoords="offset points",
+                            xytext=(2, -3), fontsize=7, color="0.45")
     seen = set()
     for prefill, decode, shift, filled in PAIRS:
         for label, method, calib, color, jit in SERIES:
