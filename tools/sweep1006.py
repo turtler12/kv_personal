@@ -133,6 +133,8 @@ def job_lines(cfg: str, a: str, b: str, what: list[str]) -> list[str]:
             t = 5400
         elif w == "short":
             cmd, t = guard + f"{KV} evaluate-benchmark {base} --benchmarks {' '.join(SHORT)} --option-format text --examples 500 --gpus all", 5400
+        elif w.startswith("long_"):  # one long-QA benchmark only (per-benchmark eval-matched mappers)
+            cmd, t = guard + f"{KV} evaluate-benchmark {base} --benchmarks {w[5:]} --option-format letters --transfer-split ctx --examples 500 --gpus all", 3600
         elif w == "long":
             cmd, t = guard + f"{KV} evaluate-benchmark {base} --benchmarks {' '.join(LONG)} --option-format letters --transfer-split ctx --examples 500 --gpus all", 7200
         else:

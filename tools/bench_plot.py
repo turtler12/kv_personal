@@ -46,13 +46,20 @@ SERIES = [
     ("heterofold-recolor-50x16k-calib-50x4k", "heterofold", "fineweb-16k-s16-hf-d50-cs4k", "#118ab2", 0.28),
     ("kvlingo-ridge-50x16k-distill-500x1k", "ridge_distill", "fineweb-16k-s16-kv-r16-d500", "#06d6a0", 0.42),
 ]
-# EVAL-MATCHED fits (opt-in experiment, kvt/evalmatched.py): mappers fit on the long-QA benchmarks' own
-# NON-eval documents; same test rows. Long-context benchmarks only, plotted as crosses next to the
-# matching FineWeb-dense series (same colour).
+# EVAL-MATCHED fits (opt-in experiment, kvt/evalmatched.py): ONE mapper PER BENCHMARK, fit only on that
+# benchmark's own non-eval documents (all HF splits minus the evaluated documents); same test rows. Long-context
+# benchmarks only, plotted as crosses next to the matching FineWeb series (same colour). label, method,
+# {benchmark: calibration preset}, colour, x-jitter.
 EVALMATCHED = [
-    ("ridge-evalmatched-50x2k", "ridge", "evalmatched-longqa", "#f4a261", 0.07),
-    ("heterofold-recolor-evalmatched-50x2k", "heterofold", "evalmatched-longqa-hf-d50-nocal", "#7209b7", 0.21),
-    ("kvlingo-ridge-evalmatched-50x2k-distill-150x1k", "ridge_distill", "evalmatched-longqa-kv-r16-d150", "#06d6a0", 0.49),
+    ("ridge-matched-50x2k", "ridge",
+     {"quality": "evalmatched-quality", "contractnli": "evalmatched-contractnli",
+      "bamboo_paperqa_16k": "evalmatched-bamboo"}, "#f4a261", 0.07),
+    ("heterofold-recolor-matched-50x2k", "heterofold",
+     {"quality": "evalmatched-quality-hf-d50-nocal", "contractnli": "evalmatched-contractnli-hf-d50-nocal",
+      "bamboo_paperqa_16k": "evalmatched-bamboo-hf-d50-nocal"}, "#7209b7", 0.21),
+    ("kvlingo-ridge-matched-50x2k-distill-all", "ridge_distill",
+     {"quality": "evalmatched-quality-kv-r16-d156", "contractnli": "evalmatched-contractnli-kv-r16-d404"},
+     "#06d6a0", 0.49),
 ]
 B = 4000
 RNG = np.random.default_rng(0)
@@ -146,7 +153,10 @@ def plot_benchmark(name: str, *, split: bool, out_dir: Path) -> None:
                         ha="center", fontsize=6.5, color=color)
     if split:
         for prefill, decode, shift, filled in PAIRS:
-            for label, method, calib, color, jit in EVALMATCHED:
+            for label, method, calibs, color, jit in EVALMATCHED:
+                calib = calibs.get(name)
+                if calib is None:
+                    continue
                 try:
                     v = transfer_vals(prefill, decode, method, calib, bench_key, base_arm, split)
                 except (FileNotFoundError, KeyError):
@@ -168,9 +178,10 @@ def plot_benchmark(name: str, *, split: bool, out_dir: Path) -> None:
     if seen:
         ax.legend(loc="center left", bbox_to_anchor=(1.01, 0.5), fontsize=8, title_fontsize=8,
                   title="transfer method: stage-<docs>x<tokens per doc>\n"
-                        "FineWeb text unless 'evalmatched' (long-QA train docs)\n"
+                        "FineWeb text unless 'matched' (this benchmark's own non-eval docs;\n"
+                        "  bamboo: 20x2k; kvlingo distill-all = 156 (quality) / 404 (contractnli) docs)\n"
                         "16k base fits use every 16th token; 1k every 4th; 2k every 2nd\n"
-                        "diamond = FineWeb fit, x = evalmatched fit, hollow = 1.7B->8B")
+                        "diamond = FineWeb fit, x = matched fit, hollow = 1.7B->8B")
     out = out_dir / f"{name}_1.7B-4B-8B.png"
     fig.tight_layout()
     fig.savefig(out, dpi=140, bbox_inches="tight")

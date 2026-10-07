@@ -15,9 +15,6 @@ normalised body prefix, so the test documents are exactly the original eval docu
 the corpus. Built to ``$HF_HOME/kvt-raw/evalmatched/<name>-v1.jsonl`` (rows: id, source, text); the file's
 sha256 is the DatasetPin revision, so a changed corpus changes every store key.
 
-``longqa`` is the earlier MIXED corpus (150 QuALITY-train + 150 ContractNLI-train + 25 paperqa_4k, one
-mapper for all three benchmarks); kept only so its recorded results stay reproducible.
-
 Build:  python -m kvt.evalmatched [name ...]   (default: all per-benchmark corpora; idempotent)
 """
 
@@ -43,7 +40,7 @@ def dataset_id(name: str) -> str:
     return f"{PREFIX}{name}-v1"
 
 
-def corpus_path(name: str = "longqa") -> Path:
+def corpus_path(name: str) -> Path:
     root = Path(os.environ.get("HF_HOME", Path.home() / ".cache" / "huggingface"))
     return root / "kvt-raw" / "evalmatched" / f"{name}-v1.jsonl"
 
@@ -137,8 +134,6 @@ def _write(path: Path, rows: list[dict[str, Any]]) -> None:
 
 
 def build(name: str, force: bool = False) -> Path:
-    if name == "longqa":
-        return build_mixed(force)
     path = corpus_path(name)
     if path.exists() and not force:
         return path
@@ -155,68 +150,20 @@ def build(name: str, force: bool = False) -> Path:
     return path
 
 
-# ---- legacy MIXED corpus (longqa-v1): kept so recorded results stay reproducible ----
-
-CAP = {"quality": 150, "contractnli": 150, "bamboo_paperqa": 150}
-
-
-def build_mixed(force: bool = False) -> Path:
-    from datasets import load_dataset
-
-    path = corpus_path("longqa")
-    if path.exists() and not force:
-        return path
-    from .benchmarks.bamboo import _records as b_records
-    from .benchmarks.contractnli import _REV as C_REV
-    from .benchmarks.contractnli import _context as c_context
-    from .benchmarks.contractnli import _records as c_records
-    from .benchmarks.quality import _REV as Q_REV
-    from .benchmarks.quality import _context as q_context
-    from .benchmarks.bamboo import _context as b_context
-
-    q = {}
-    for row in load_dataset("tasksource/QuALITY", split="train", revision=Q_REV):
-        q.setdefault(str(row["article_id"]), q_context(row))
-    q_test = {_norm_key(str(r["article"])) for r in load_dataset("tasksource/QuALITY", split="validation", revision=Q_REV)}
-    url = f"https://huggingface.co/datasets/kiddothe2b/contract-nli/resolve/{C_REV}/contractnli_b/train/0000.parquet"
-    c = {}
-    for row in load_dataset("parquet", data_files={"train": url}, split="train"):
-        c.setdefault(hashlib.sha256(str(row["premise"]).encode()).hexdigest()[:16], c_context(row))
-    c_test = {_norm_key(str(r["premise"])) for r in c_records()}
-    b = {}
-    for row in b_records("paperqa_4k.jsonl"):
-        b.setdefault(hashlib.sha256(str(row["content"]).encode()).hexdigest()[:16], b_context(row, kind="Paper"))
-    b_test = {_norm_key(str(r["content"])) for r in b_records("paperqa_16k.jsonl")}
-    rows: list[dict[str, Any]] = []
-    for source, docs, test in (("quality", {f"quality-{k}": v for k, v in q.items()}, q_test),
-                               ("contractnli", {f"contractnli-{k}": v for k, v in c.items()}, c_test),
-                               ("bamboo_paperqa", {f"bamboo-{k}": v for k, v in b.items()}, b_test)):
-        kept = 0
-        for doc_id, text in sorted(docs.items()):
-            if kept >= CAP[source]:
-                break
-            if _norm_key(_body(text)) in test:
-                continue
-            rows.append({"id": doc_id, "source": source, "text": text})
-            kept += 1
-    _write(path, rows)
-    return path
-
-
 # ---- loader / pin ----
 
 def corpus_name(dataset: DatasetPin) -> str:
     return dataset.dataset_id[len(PREFIX):].rsplit("-v", 1)[0]
 
 
-def records(name: str = "longqa") -> list[dict[str, Any]]:
+def records(name: str) -> list[dict[str, Any]]:
     path = corpus_path(name)
     if not path.exists():
         raise FileNotFoundError(f"{path} missing: build it first with `python -m kvt.evalmatched {name}`")
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
 
 
-def pin(name: str = "longqa") -> DatasetPin:
+def pin(name: str) -> DatasetPin:
     """DatasetPin for one corpus; revision = file sha256 (or 'unbuilt' before the build)."""
     path = corpus_path(name)
     rev = hashlib.sha256(path.read_bytes()).hexdigest() if path.exists() else "unbuilt"
