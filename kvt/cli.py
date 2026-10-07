@@ -65,6 +65,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_learn.add_argument("--attn-tail", type=int, default=None,
                          help="heterofold: calibration query-window size (default 64); larger pairs "
                               "well with a longer-context calibration preset")
+    p_learn.add_argument("--attn-cal-epochs", type=int, default=None,
+                         help="heterofold: passes over the calibration docs (default 4); steps = epochs x docs")
     p_learn.add_argument("--attn-cal-train", type=int, default=None,
                          help="heterofold: number of (disjoint) calibration training docs (default 50)")
     p_learn.add_argument("--attn-cal-seq-len", type=int, default=None,
@@ -263,6 +265,8 @@ def main(argv: list[str] | None = None) -> int:
                         overrides["tail_window"] = args.attn_tail
                     if args.attn_cal_train is not None:
                         overrides["cal_train"] = args.attn_cal_train
+                    if args.attn_cal_epochs is not None:
+                        overrides["epochs"] = args.attn_cal_epochs
                     if args.attn_cal_heldout is not None:
                         overrides["cal_heldout"] = args.attn_cal_heldout
                     if args.attn_cal_seq_len is not None:
