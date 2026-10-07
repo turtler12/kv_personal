@@ -238,6 +238,14 @@ docs = min(available, FineWeb sibling):
 
 ## 3. Controls and caveats
 
+- **Correction (eval-matched design).** The first eval-matched run fit one mapper on a mixed pool of all three
+  long-QA benchmarks. That is not per-eval matching (the base draw was 34 QuALITY / 14 ContractNLI /
+  2 BAMBOO docs). Its mappers and results were deleted and §2b is being redone per benchmark.
+- **Correction (confounded sweeps).** Two sweeps changed more than one thing at once:
+  - the earlier base-length sweeps changed stride together with length;
+  - the KVLingo distill-docs sweep fixed steps, so passes per doc changed too.
+  Clean one-variable versions are queued (scratchpad iter 14).
+
 - **Question-only floor (document omitted).**
   - QuALITY: .39 (1.7B) / .43 (4B). BAMBOO: .49 (1.7B) / .58 (4B).
   - For the ctx arm the relevant floor is B's (the model that reads the question).

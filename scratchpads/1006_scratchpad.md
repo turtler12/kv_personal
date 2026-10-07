@@ -12,6 +12,22 @@ consistently strong transfer: needle ≈ S→S (≈1.0), QA A→B > A→A (beats
 - Needle screening at **1k, 8k, 32k** only (full 1k–32k only for finalists).
 - Subagent debate on methodology every iteration; ≥10 focused iterations.
 
+## ⚠ MISTAKES LOG — read before designing any experiment
+1. **"Eval-matched" means PER EVAL** (user, 04:20 UTC 10-07).
+   - What went wrong: asked to train the mapper on the eval's distribution, I built ONE mixed corpus
+     (QuALITY + ContractNLI + BAMBOO docs) and fit ONE mapper for all three benchmarks. The fit
+     distribution then matched no single eval; the base draw was 34 stories / 14 contracts / 2 papers.
+   - Fix: purged all mixed artifacts; redone with one corpus + one mapper per benchmark, each scored only
+     on its own benchmark.
+   - Rule: when the user says "matched to X", match to EACH X separately unless told otherwise. If a design
+     choice deviates from the literal request, ask first; don't decide silently.
+2. **One variable at a time vs the comparison point.**
+   - What went wrong: the early "length" sweeps (fineweb-4k/8k/16k presets) changed length AND stride
+     (stride = L/256). The HF 1k→4k "length" contrast also changed calibration length. The KV distill-docs
+     sweep held steps fixed, so passes/doc changed too.
+   - Rule: for every contrast, write down what changes and what is held fixed (docs, length, stride,
+     selection docs, steps or passes/doc) BEFORE queueing. Total samples may grow; stride may not.
+
 ## Infra & conventions (READ before submitting/stopping jobs)
 - Node: `ubuntu@192.222.54.176` (1× H100 80GB, 221 GB RAM). From ORCD every ssh/git push needs:
   `eval "$(ssh-agent -s)" >/dev/null && ssh-add ~/.ssh/id_ed25519_github` then `ssh -A ...`
