@@ -698,9 +698,15 @@ def scaling_evals_plot(a: str, b: str) -> None:
         ], [200, 500, 1000, 2000], ["200", "500", "1000", "2000"]),
     ]
     benches = [("hellaswag", False, "HellaSwag (short QA)"), ("contractnli", True, "ContractNLI (long QA)")]
-    fig, axes = plt.subplots(2, 3, figsize=(20, 9.5))
+    if (a, b) == ("1.7B", "8B"):  # short run: Recolor + KVLingo only (no calibration sweep on this pair); add LongHealth
+        cols = [cols[0], cols[2]]
+        cols[1] = (cols[1][0], cols[1][1], [("distillation docs", "#06d6a0", "D",
+                   [(500, f"kv_r16_d500_v2{D}"), (1000, f"kv_r16_d1000_s800{D}")])], [500, 1000], ["500", "1000"])
+        benches = [("longhealth", True, "LongHealth (long QA)")] + benches
+    fig, axes = plt.subplots(len(benches), len(cols), figsize=(6.7 * len(cols), 4.75 * len(benches)), squeeze=False)
     for r, (bench, split, btitle) in enumerate(benches):
-        clusters = doc_clusters([bench]) if split else None
+        clusters = (doc_clusters([bench]) if bench in LONG else
+                    {k: re.search(r"(patient_\d+)-q", k)[1] for k in qa_rows("A", a, b, bench, split)}) if split else None
         nat = {w: qa_rows(w, a, b, bench, split) for w in ("A", "B")}
         for c, (title, xlab, lines, ticks, tlabels) in enumerate(cols):
             ax = axes[r][c]

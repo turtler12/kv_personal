@@ -106,6 +106,8 @@ PLOT_INDEX = [
      "shrink as docs grow); superseded by scaling_1.7B-4B.png"),
     ("scaling_evals_1.7B-4B.png", "do more docs help the EVALS? The same scaling-sweep mappers scored on HellaSwag "
      "and ContractNLI (1.7B→4B), one column per stage; grey dashed = natives"),
+    ("scaling_evals_1.7B-8B.png", "short scaling run on 1.7B→8B: Recolor 50/100/200 docs × 16k and KVLingo 500/1000 "
+     "docs (6.4 passes) on LongHealth, ContractNLI and HellaSwag"),
     ("scaling_1.7B-4B.png", "does MORE DATA help? Left: Recolor base needle vs total fit samples (more docs at 16k, "
      "more docs at 4k, longer docs; stride 16 fixed). Middle: HeteroFold calibration docs at the same 4 epochs. "
      "Right: KVLingo distillation docs at the same 6.4 passes/doc. Grey = old fixed-step KVLingo sweep"),
