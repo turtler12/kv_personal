@@ -743,7 +743,11 @@ def scaling_evals_plot(a: str, b: str) -> None:
             if r == 0:
                 ax.set_title(title, fontsize=10)
             ax.legend(fontsize=7.5, loc="best")
-    fig.suptitle(f"Do more docs help the evals? {a}→{b} (same mappers as scaling_{a}-{b}.png)", fontsize=12)
+    sub = f"same mappers as scaling_{a}-{b}.png" if (a, b) == ("1.7B", "4B") else "short scaling run"
+    fig.suptitle(f"Do more docs help the evals? {a}→{b} ({sub})", fontsize=12)
+    for row in axes:
+        for ax, col in zip(row, cols):
+            ax.set_xlim(col[3][0] / 1.6, col[3][-1] * 1.6)
     out = PLOTS / f"scaling_evals_{a}-{b}.png"
     fig.tight_layout(); fig.savefig(out, dpi=140, bbox_inches="tight"); plt.close(fig)
     print(f"wrote {out}")
