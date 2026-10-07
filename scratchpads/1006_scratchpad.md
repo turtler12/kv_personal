@@ -429,3 +429,7 @@ so the per-doc RAM at 4→8 ≈ 1.7→4. The debate's hidden-size-scaling worry 
 SHORT **+.040 [+.021,+.061]** (p<.001); LONG **+.083 [+.031,+.142]** (p=.003); LONG w/o CNLI **+.062 [+.019,+.101]** (p=.003).
 Per benchmark: hellaswag +.052 (Holm .012); quality +.056; cnli +.108; bamboo +.095 (Holm ~.11–.13).
 ⇒ First clean long-QA gain without ContractNLI: the biggest gap (8B ≫ 1.7B) leaves the most room.
+#### 01:40 UTC: 1.7B→8B, KVLingo-dense (500) vs A→A (1.7B)
+SHORT **+.075 [+.055,+.095]**; LONG **+.105 [+.051,+.164]**; w/o CNLI **+.079 [+.038,+.119]**. All six benchmarks survive Holm
+(hellaswag +.100, piqa +.032, arc +.094, quality +.072, cnli +.136, bamboo +.119).
+KV − HF base-only on 1.7→8: SHORT +.035 [+.020,+.051]; LONG +.022 [−.002,+.047] (n.s.).
