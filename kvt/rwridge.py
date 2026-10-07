@@ -239,16 +239,24 @@ def fit_weighted_centered_ridge(
         x_scaled.div_(x_scale.unsqueeze(-2))
         y_scaled.div_(y_scale.unsqueeze(-2))
 
-    xt = x_scaled.transpose(-2, -1)
     sample_count = int(x.shape[-2])
     feature_count = int(x.shape[-1])
-    if regularization > 0 and sample_count < feature_count:  # dual form (as fit_centered_ridge)
-        kernel = x_scaled @ xt
-        eye = torch.eye(sample_count, dtype=common_dtype, device=x.device)
-        coef = xt @ _solve_spd(kernel + regularization * eye, y_scaled)
-    else:
-        eye = torch.eye(feature_count, dtype=common_dtype, device=x.device)
-        coef = _solve_spd(xt @ x_scaled + regularization * eye, xt @ y_scaled)
+
+    def _solve(xs: Any, ys: Any) -> Any:
+        xt = xs.transpose(-2, -1)
+        if regularization > 0 and sample_count < feature_count:  # dual form (as fit_centered_ridge)
+            eye = torch.eye(sample_count, dtype=xs.dtype, device=xs.device)
+            return xt @ _solve_spd(xs @ xt + regularization * eye, ys)
+        eye = torch.eye(feature_count, dtype=xs.dtype, device=xs.device)
+        return _solve_spd(xt @ xs + regularization * eye, xt @ ys)
+
+    coef = _solve(x_scaled, y_scaled)
+    if not bool(torch.isfinite(coef).all()):
+        # Weighting (0.1-10) worsens conditioning; a float32 solve can break down on near-singular systems
+        # (seen on GPU with few samples per feature). Re-solve in float64 and fail loudly if still non-finite.
+        coef = _solve(x_scaled.to(torch.float64), y_scaled.to(torch.float64)).to(common_dtype)
+        if not bool(torch.isfinite(coef).all()):
+            raise FloatingPointError("weighted ridge solve is non-finite even in float64")
     if standardize:
         assert x_scale is not None and y_scale is not None
         coef = coef * y_scale.unsqueeze(-2) / x_scale.unsqueeze(-1)

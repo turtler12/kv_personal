@@ -175,3 +175,18 @@ class TestAttentionMass(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_weighted_solver_finite_on_ill_conditioned_dual() -> None:
+    """More features than samples, large-scale features and 0.1-10 weights (the GPU smoke failure mode)."""
+    import torch
+
+    from kvt.rwridge import fit_weighted_centered_ridge
+
+    torch.manual_seed(0)
+    x = torch.randn(64, 512) * 300.0
+    x[:, 256:] = x[:, :256] * 1.0001  # near-duplicate features -> near-singular
+    y = torch.randn(64, 16)
+    w = torch.rand(64) * 9.9 + 0.1
+    fit = fit_weighted_centered_ridge(x, y, w, regularization=0.01, solve_dtype="float32")
+    assert torch.isfinite(fit.coef).all()
