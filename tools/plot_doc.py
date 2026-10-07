@@ -129,8 +129,9 @@ def write(out_dir: Path, series: list, evalmatched_series: list) -> Path:
         lines.append(f"| (benchmark counts unavailable: {type(e).__name__}) | | | |")
     lines += [
         "",
-        "Learned-stage docs for eval-matched KVLingo = all remaining docs of that benchmark (QuALITY 156,",
-        "ContractNLI 404). BAMBOO has none left, so it has no KVLingo and HeteroFold is Recolor-only.",
+        "Learned-stage docs for eval-matched KVLingo = the remaining docs of that benchmark (QuALITY 156,",
+        "ContractNLI 404), with steps set to 6.4 passes per doc like the FineWeb sibling (500 docs, 400 steps).",
+        "BAMBOO has none left, so it has no KVLingo and HeteroFold is Recolor-only.",
     ]
     path = out_dir / "doc.md"
     path.write_text("\n".join(lines) + "\n")

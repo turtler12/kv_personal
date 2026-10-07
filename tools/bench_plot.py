@@ -61,8 +61,8 @@ EVALMATCHED = [
     ("heterofold-recolor-matched-50x2k-calib-50x2k", "heterofold",
      {"quality": "evalmatched-quality-hf-d50-cs2k", "contractnli": "evalmatched-contractnli-hf-d50-cs2k"},
      "#118ab2", 0.35),
-    ("kvlingo-ridge-matched-50x2k-distill-all", "ridge_distill",
-     {"quality": "evalmatched-quality-kv-r16-d156", "contractnli": "evalmatched-contractnli-kv-r16-d404"},
+    ("kvlingo-ridge-matched-50x2k-distill-rest", "ridge_distill",
+     {"quality": "evalmatched-quality-kv-r16-d156-s125", "contractnli": "evalmatched-contractnli-kv-r16-d404-s323"},
      "#06d6a0", 0.49),
 ]
 B = 4000
@@ -183,7 +183,7 @@ def plot_benchmark(name: str, *, split: bool, out_dir: Path) -> None:
         ax.legend(loc="center left", bbox_to_anchor=(1.01, 0.5), fontsize=8, title_fontsize=8,
                   title="transfer method: stage-<docs>x<tokens per doc>\n"
                         "FineWeb text unless 'matched' (this benchmark's own non-eval docs;\n"
-                        "  bamboo: 20x2k; kvlingo distill-all = 156 (quality) / 404 (contractnli) docs)\n"
+                        "  bamboo: 20x2k; kvlingo distill-rest = 156 (quality) / 404 (contractnli) docs, 6.4 passes/doc)\n"
                         "16k base fits use every 16th token; 1k every 4th; 2k every 2nd\n"
                         "diamond = FineWeb fit, x = matched fit, hollow = 1.7B->8B")
     out = out_dir / f"{name}_1.7B-4B-8B.png"
