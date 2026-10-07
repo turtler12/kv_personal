@@ -602,3 +602,18 @@ calibration points (.956/.881/.575) used the old held-out order.
 **Phase B (new methods, code done, CPU-tested):** per-layer distillation targets on the same adapters/docs/steps as
 kv_r16_d500_v2 — `_ao` attention output (user's idea), `_am` attention map KL, `_hs` hidden state, `_e<N>` every N layers,
 `_k0` drops the final-logit KL. A critic subagent is choosing the run list.
+**Phase B run list (critic-refined; 1.7B→8B; vs baseline kv_r16_d500_v2@fineweb-16k-s16):** same base, adapters, 500 docs,
+400 steps; checkpoint selection = pure held-out final KL for EVERY objective (fixed: was each run's own combined loss = a
+2nd variable). Each run gets n2, LongHealth, ContractNLI, HellaSwag.
+| run | answers |
+|---|---|
+| `_ao1` attention output, all layers + KL | does per-layer output matching help? (user's idea) |
+| `_k0_ao1` attention output only | is the final KL itself the problem? |
+| `_ao1_e4` every 4 layers + KL | dense vs sparse supervision |
+| `_am1_e4` attention-map KL every 4 + KL | which per-layer quantity to match |
+| `_hs10_e4` hidden state every 4 + KL (weight 10 ≈ KL scale) | which per-layer quantity to match |
+| `_D4k_v2` 1k ctx, docs drawn from the ≥4k pool | noise floor for the next row |
+| `_L4k_D4k_v2` 4k ctx, the same docs | does distillation context length matter (short-context objective)? |
+Dropped idea: query-metric ridge (a per-token-constant metric is a no-op for an unconstrained linear map, and it is in
+the KVLingo appendix). Candidate replacement: retrieval-weighted ridge (weight tokens by attention received from queries
+≥1k positions later, sinks excluded).
