@@ -569,6 +569,91 @@ def final_needle(a: str, b: str, cfgs: list[str]) -> None:
     print(f"wrote {out}")
 
 
+def scaling_plot(a: str, b: str) -> None:
+    """scaling_<A>-<B>.png: does more data help? (needle2 SCREEN, pooled 1k/8k/16k/32k)
+    Left column: heterofold-recolor (no calib) vs TOTAL fit samples (docs x tokens / stride), stride 16 fixed,
+    ONE knob per line. Right column: kvlingo distillation docs at fixed 6.4 passes/doc, plus distill context.
+    Top row: paired delta log p(correct digit) vs the reference config (95% CI over needle variations).
+    Bottom row: accuracy (same points)."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    PLOTS.mkdir(parents=True, exist_ok=True)
+    D = "@fineweb-16k-s16"
+    def pooled(cfg):
+        return _pool([rows_transfer(cfg, a, b, x) for x in NEEDLE2])
+    rec_ref, kv_ref = f"hf_d50_nocal{D}", f"kv_r16_d500_v2{D}"
+    rec_lines = [
+        ("more docs, 16k each", "#7209b7", "o", [(51.2, f"hf_d50_nocal{D}"), (102.4, f"hf_d50_nocal{D}-n100"),
+                                                 (204.8, f"hf_d50_nocal{D}-n200")]),
+        ("more docs, 4k each", "#f77f00", "s", [(12.8, "hf_d50_nocal@fineweb-4k"), (51.2, "hf_d50_nocal@fineweb-4k-n200"),
+                                               (204.8, "hf_d50_nocal@fineweb-4k-n800")]),
+        ("longer docs, same 50 docs (4k→8k→16k)", "#2a9d8f", "^",
+         [(12.8, f"hf_d50_nocal{D}-t4"), (25.6, f"hf_d50_nocal{D}-t8"), (51.2, f"hf_d50_nocal{D}")]),
+    ]
+    rec_points = [("denser: same 50×16k docs, every 8th token", "#555555", "x", 102.4, "hf_d50_nocal@fineweb-16k-s8")]
+    kv_lines = [
+        ("distill docs, 6.4 passes/doc", "#06d6a0", "D", [(200, f"kv_r16_d200_s160{D}"), (500, kv_ref),
+                                                          (1000, f"kv_r16_d1000_s800{D}")]),
+        ("(old: fixed 400 steps)", "#bbbbbb", ".", [(50, f"kv_r16_d50{D}"), (200, f"kv_r16_d200{D}"),
+                                                    (500, f"kv_r16_d500{D}"), (1000, f"kv_r16_d1000{D}")]),
+    ]
+    kv_points = [("same 500 docs (≥4k tok): 1k context", "#118ab2", "v", 500, f"kv_r16_d500_D4k{D}"),
+                 ("same 500 docs (≥4k tok): 4k context", "#e63946", "^", 500, f"kv_r16_d500_L4k_v2{D}")]
+    fig, axes = plt.subplots(2, 2, figsize=(15, 9.5))
+    nat = _pool([rows_native(b, x) for x in NEEDLE2])
+    for col, (lines, points, ref, xlab) in enumerate((
+            (rec_lines, rec_points, rec_ref, "total fit samples (thousands) = docs × tokens / 16  [stride 16 fixed]"),
+            (kv_lines, kv_points, kv_ref, "distillation docs (1k tokens each; base = 50×16k, stride 16)"))):
+        ref_rows = pooled(ref)
+        for row, idx in ((0, 1), (1, 0)):
+            ax = axes[row][col]
+            for item in [(lbl, c, m, pts) for lbl, c, m, pts in lines] + [(lbl, c, m, [(x, cfg)]) for lbl, c, m, x, cfg in points]:
+                lbl, color, mk, pts = item
+                xs, ys, lo, hi = [], [], [], []
+                for x, cfg in pts:
+                    r = pooled(cfg)
+                    if not r:
+                        continue
+                    if row == 0:
+                        if not ref_rows:
+                            continue
+                        dm, dl, dh, n = paired_delta(r, ref_rows, 1)
+                        if dm != dm:
+                            continue
+                        xs.append(x); ys.append(dm); lo.append(dm - dl); hi.append(dh - dm)
+                    else:
+                        v = np.array([q[0] for q in r.values()], dtype=float)
+                        m = float(v.mean()); l, h = ci(v)
+                        xs.append(x); ys.append(m); lo.append(m - l); hi.append(h - m)
+                if xs:
+                    ax.errorbar(xs, ys, yerr=[lo, hi], fmt=("-" if len(xs) > 1 else "") + mk, color=color, ms=8,
+                                capsize=3, lw=1.8, label=lbl, alpha=0.95 if color != "#bbbbbb" else 0.7)
+                    for x_, y_ in zip(xs, ys):
+                        ax.annotate(f"{y_:+.2f}" if row == 0 else f"{y_:.3f}", (x_, y_), textcoords="offset points",
+                                    xytext=(6, 5), fontsize=7, color=color)
+            ax.set_xscale("log"); ax.grid(True, alpha=0.25); ax.set_xlabel(xlab)
+            if row == 0:
+                ax.axhline(0, color="0.3", lw=1)
+                ax.set_ylabel(f"Δ log p(correct digit) vs {'heterofold-recolor-50x16k' if col == 0 else 'kvlingo d500 (6.4 passes)'}")
+            else:
+                if nat:
+                    ax.axhline(np.mean([q[0] for q in nat.values()]), color="0.1", lw=1.2, ls="--", label=f"{b} native")
+                ax.set_ylabel("needle accuracy (screen, pooled 1k–32k)")
+            ax.legend(fontsize=7.5, loc="lower right")
+    axes[0][0].set_title(f"Recolor base, {a}→{b}: does MORE DATA help? (one knob per line)")
+    axes[0][1].set_title(f"KVLingo distillation, {a}→{b}: more docs / longer context?")
+    if axes[0][0].get_xscale() == "log":
+        for ax in (axes[0][0], axes[1][0]):
+            ax.set_xticks([12.8, 25.6, 51.2, 102.4, 204.8]); ax.set_xticklabels(["12.8k", "25.6k", "51k", "102k", "205k"])
+        for ax in (axes[0][1], axes[1][1]):
+            ax.set_xticks([50, 200, 500, 1000]); ax.set_xticklabels(["50", "200", "500", "1000"])
+    out = PLOTS / f"scaling_{a}-{b}.png"
+    fig.tight_layout(); fig.savefig(out, dpi=140, bbox_inches="tight"); plt.close(fig)
+    print(f"wrote {out}")
+
+
 def docs_plot(a: str, b: str) -> None:
     """needle_<A>-<B>_ntrain_sweep.png: learned-stage n_docs sweeps on the dense 16k base (screen set,
     pooled over 1k/8k/16k/32k). KVLingo: distillation docs (rank 16, 400 steps). HeteroFold: attention-
@@ -681,7 +766,7 @@ def default_cfgs() -> list[str]:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["jobs", "require", "summary", "plots", "delta", "abspos", "qadelta", "n2", "n2c", "qonly", "final_needle", "docs_plot"])
+    ap.add_argument("cmd", choices=["jobs", "require", "summary", "plots", "delta", "abspos", "qadelta", "n2", "n2c", "qonly", "final_needle", "docs_plot", "scaling_plot"])
     ap.add_argument("cfgs", nargs="*")
     ap.add_argument("--pair", default="1.7B-4B")
     ap.add_argument("--what", default="fit,needle")
@@ -707,6 +792,8 @@ def main() -> None:
         delta_cmd(args.cfgs[0], args.cfgs[1], a, b, NEEDLE2 if args.set == "n2" else NEEDLE2C)
     elif args.cmd in ("n2", "n2c"):
         print("\n".join(needle2_table(a, b, args.cfgs, NEEDLE2 if args.cmd == "n2" else NEEDLE2C)))
+    elif args.cmd == "scaling_plot":
+        scaling_plot(a, b)
     elif args.cmd == "docs_plot":
         docs_plot(a, b)
     elif args.cmd == "final_needle":
