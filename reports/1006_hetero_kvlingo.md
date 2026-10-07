@@ -314,6 +314,11 @@ the next thing to try. 1.7B→8B needle fidelity has not been measured.
 
 - **DocFinQA** was not added: its 10-K contexts run 40k–400k tokens (beyond Qwen3's 32k window) and its answers
   are free-form numbers.
+- **Correction (scaling design).** Data-scaling sweeps of the learned stages must not repeat data. The first
+  versions kept the default multi-pass training (HeteroFold calibration 4 passes per doc; KVLingo 400 fixed steps,
+  i.e. 6.4 passes at 500 docs and 3.2 at 1000). The scaling sweep is redone with every doc seen once (calibration
+  1 epoch; KVLingo steps = docs/8). The earlier "more calibration docs hurt" and "KVLingo peaks at 500 docs" results
+  confound data with repeated passes and are superseded by the 1-pass sweep (`plots/scaling_1.7B-4B.png`).
 - **Correction (eval-matched design).** The first eval-matched run fit one mapper on a mixed pool of all three
   long-QA benchmarks. That is not per-eval matching (the base draw was 34 QuALITY / 14 ContractNLI /
   2 BAMBOO docs). Its mappers and results were deleted and §2b is being redone per benchmark.
