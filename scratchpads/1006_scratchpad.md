@@ -465,3 +465,15 @@ Correction to earlier claims:
 - the HF calib-docs sweep was passes-fixed (4 epochs), so "more calib docs hurt" is a clean result;
 - KVLingo d500 "best" is confounded by fixed steps.
 Step 0: CPU pool check (16k n200 in the 160k-row window; 4k n800 in 40k rows).
+
+### Iter 14 (03:45 UTC; user-approved): do we need MORE TOTAL SAMPLES?
+Design (debated by a subagent): stride 16 fixed everywhere; one knob per contrast; total samples may grow. Recolor = hf_d50_nocal.
+- docs@16k: n50 (have) → n100 → n200  (51k → 102k → 205k samples)
+- docs@4k:  n50 → n200 → n800         (12.8k → 51k → 205k)
+- length@50 docs: 4k → 8k-s16 → 16k   (12.8k → 25.6k → 51k)
+- KVLingo distill, passes/doc fixed at 6.4 (steps ∝ docs): d200_s160 → d500 (have) → d1000_s800; distill length d500_L4k.
+Rules: paired Δlog p (needle2 screen); "rises" = CI>0 AND > reseed noise; 3-point shape rule; never select on QA.
+Corrections from the debate:
+- the old fineweb-4k/8k/16k presets use stride L/256, so they were equal-sample sweeps that also changed stride;
+- the HF calib docs sweep already had fixed passes per doc (4 epochs), so "more calib docs hurt" is clean;
+- the KV distill docs sweep had fixed steps, so it is confounded (rerun above).
