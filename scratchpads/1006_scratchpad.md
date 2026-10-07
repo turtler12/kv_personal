@@ -21,11 +21,11 @@ consistently strong transfer: needle ≈ S→S (≈1.0), QA A→B > A→A (beats
      on its own benchmark.
    - Rule: when the user says "matched to X", match to EACH X separately unless told otherwise. If a design
      choice deviates from the literal request, ask first; don't decide silently.
-3. **No repeated data when scaling** (user, 09:50 UTC 10-07).
-   - What went wrong: I scaled calibration / distillation docs while keeping the methods' default multi-pass
-     training (calibration 4 epochs, KVLingo 400 steps → 6.4 passes at 500 docs). That repeats data.
-   - Rule: "more docs" = each doc seen ONCE (KVLingo steps = docs/8; calibration 1 epoch). Never add epochs or
-     passes without asking. The multi-pass scaling jobs were cancelled and redone at 1 pass.
+3. **Scaling docs = same epochs, more docs** (user, 10:15 UTC 10-07).
+   - Repeating data / epochs is FINE; changing the passes per doc while scaling docs is not.
+   - What went wrong: the old KVLingo docs sweep held STEPS fixed (400), so passes per doc fell from 16 to 3.2 as
+     docs grew. Then I over-corrected to 1 pass, and briefly archived all multi-pass results; that was restored.
+   - Rule: keep the canonical epochs (calibration 4, KVLingo 6.4 passes) and only grow the dataset.
 2. **One variable at a time vs the comparison point.**
    - What went wrong: the early "length" sweeps (fineweb-4k/8k/16k presets) changed length AND stride
      (stride = L/256). The HF 1k→4k "length" contrast also changed calibration length. The KV distill-docs

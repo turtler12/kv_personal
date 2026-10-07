@@ -102,11 +102,11 @@ PLOT_INDEX = [
     ("<benchmark>_1.7B-4B-8B.png", "accuracy per benchmark (short QA: hellaswag/piqa/arc_challenge; long QA: quality/"
      "contractnli/bamboo_paperqa_16k/longhealth) for every method and pair, natives in grey, eval-matched as ×"),
     ("needle_1.7B-to-4B.png", "needle retrieval vs context length (1k–32k), frozen confirmation set, final methods"),
-    ("needle_1.7B-4B_ntrain_sweep.png", "learned-stage docs sweeps at the methods' default passes (calibration 4 "
-     "passes/doc; KVLingo fixed 400 steps)"),
+    ("needle_1.7B-4B_ntrain_sweep.png", "OLD learned-stage docs sweeps (KVLingo at fixed 400 steps: passes per doc "
+     "shrink as docs grow); superseded by scaling_1.7B-4B.png"),
     ("scaling_1.7B-4B.png", "does MORE DATA help? Left: Recolor base needle vs total fit samples (more docs at 16k, "
-     "more docs at 4k, longer docs; stride 16 fixed). Middle: HeteroFold calibration docs, each seen once. Right: "
-     "KVLingo distillation docs, each seen once (steps = docs/8). Grey = old multi-pass sweeps"),
+     "more docs at 4k, longer docs; stride 16 fixed). Middle: HeteroFold calibration docs at the same 4 epochs. "
+     "Right: KVLingo distillation docs at the same 6.4 passes/doc. Grey = old fixed-step KVLingo sweep"),
 ]
 
 
@@ -118,13 +118,13 @@ def write(out_dir: Path, series: list, evalmatched_series: list) -> Path:
         "",
         "**Scaling-sweep design** (`scaling_1.7B-4B.png`; user rules):",
         "- One knob per line, everything else fixed. The capture stride is 16 throughout, and total samples may grow.",
-        "- **No repeated data:** every learned-stage doc is seen ONCE (1 pass).",
-        "  - KVLingo: steps = docs / 8 (8 docs per step).",
-        "  - HeteroFold calibration: 1 epoch.",
-        "  - The grey lines are the OLD sweeps, where each doc was seen 4× (calibration) or 400 steps were fixed",
-        "    (distillation), so data was repeated. They are kept only for reference.",
-        "- **The main method rows in the table below keep their original multi-pass settings** (calibration 4",
-        "  passes, KVLingo 6.4 passes); the passes are stated per row.",
+        "- **More docs at the SAME epochs (passes per doc):** each method keeps its canonical epochs and only the",
+        "  dataset grows.",
+        "  - HeteroFold calibration: 4 epochs.",
+        "  - KVLingo distillation: 6.4 passes per doc, so steps = docs × 6.4 / 8 (e.g. 500 docs → 400 steps,",
+        "    1000 → 800).",
+        "- The grey KVLingo line is the OLD sweep. It fixed 400 steps, so passes per doc shrank as docs grew; that",
+        "  mixes more data with less training per doc.",
         "- Learned-stage docs are disjoint from the base-fit docs by identity.",
         "",
         "| plot | what it shows |",
