@@ -106,8 +106,14 @@ PLOT_INDEX = [
      "shrink as docs grow); superseded by scaling_1.7B-4B.png"),
     ("scaling_evals_1.7B-4B.png", "do more docs help the EVALS? The same scaling-sweep mappers scored on HellaSwag "
      "and ContractNLI (1.7B→4B), one column per stage; grey dashed = natives"),
-    ("scaling_evals_1.7B-8B.png", "short scaling run on 1.7B→8B: Recolor 50/100/200 docs × 16k and KVLingo 500/1000 "
-     "docs (6.4 passes) on LongHealth, ContractNLI and HellaSwag"),
+    ("scaling_evals_1.7B-8B.png", "CONCLUSIVE 1.7B→8B scaling (one knob per line; stride, context length and passes per doc "
+     "fixed). Rows: needle (1k-32k pooled), LongHealth, ContractNLI, HellaSwag. Columns: Recolor base docs 50/100/200 × 16k; "
+     "HeteroFold calibration docs 50/200/500 × 1k at 4 epochs (× = Recolor alone); KVLingo distillation docs 200/500/1000(/2000) "
+     "at 6.4 passes/doc (red ▲ = 200-doc base). Dashed = 1.7B / 8B natives."),
+    ("methods_1.7B-8B.png", "NEW METHODS vs baselines on 1.7B→8B. KVLingo family: same base, adapters, 500 docs, 400 steps and "
+     "checkpoint selection (held-out final KL); only the training target changes: per-layer attention output (all / every 4 layers, "
+     "with or without the final KL), attention-map KL, hidden state, and 1k vs 4k distillation context. Plus ridge vs "
+     "retrieval-weighted ridge (closed form). Left: needle by length; right: QA accuracy."),
     ("scaling_1.7B-4B.png", "does MORE DATA help? Left: Recolor base needle vs total fit samples (more docs at 16k, "
      "more docs at 4k, longer docs; stride 16 fixed). Middle: HeteroFold calibration docs at the same 4 epochs. "
      "Right: KVLingo distillation docs at the same 6.4 passes/doc. Grey = old fixed-step KVLingo sweep"),
