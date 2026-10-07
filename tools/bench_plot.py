@@ -34,7 +34,8 @@ from kvt.registry import resolve  # noqa: E402
 
 DTYPE = "bfloat16"
 SIZES = {"1.7B": 1.7, "4B": 4.0, "8B": 8.0}
-PAIRS = [("1.7B", "4B"), ("4B", "8B")]
+# (prefill, decode, extra x-shift, filled marker): 1.7B->8B sits right of the 4B->8B group, hollow markers
+PAIRS = [("1.7B", "4B", 0.0, True), ("4B", "8B", 0.0, True), ("1.7B", "8B", 1.25, False)]
 # label, method, calibration preset, colour, x-jitter
 SERIES = [
     ("Ridge-1k", "ridge", "fineweb-1k", "#eb6834", -0.42),
@@ -113,24 +114,25 @@ def plot_benchmark(name: str, *, split: bool, out_dir: Path) -> None:
         ax.annotate(f"{model}\n{acc:.3f}", (x, acc), textcoords="offset points", xytext=(0, 10),
                     ha="center", fontsize=8, color="0.3")
     seen = set()
-    for prefill, decode in PAIRS:
+    for prefill, decode, shift, filled in PAIRS:
         for label, method, calib, color, jit in SERIES:
             v = transfer_vals(prefill, decode, method, calib, bench_key, base_arm, split)
             if not len(v):
                 missing.append(f"{label} {prefill}->{decode}")
                 continue
             acc, (lo, hi) = float(v.mean()), ci(v)
-            x = SIZES[decode] + jit
+            x = SIZES[decode] + jit + shift
             ax.errorbar(x, acc, yerr=[[acc - lo], [hi - acc]], fmt="D", ms=8, color=color, ecolor=color,
+                        mfc=color if filled else "white", mew=1.8,
                         capsize=3, label=None if label in seen else label, zorder=4, alpha=0.95)
             seen.add(label)
             ax.annotate(f"{prefill}→{decode}", (x, acc), textcoords="offset points", xytext=(0, -14),
                         ha="center", fontsize=6.5, color=color)
-    ax.set_xticks(list(SIZES.values()))
-    ax.set_xticklabels(list(SIZES))
+    ax.set_xticks(list(SIZES.values()) + [SIZES["8B"] + 1.25])
+    ax.set_xticklabels(list(SIZES) + ["8B\n(from 1.7B,\nhollow)"])
     ax.set_xlabel("decode (answering) model — native in grey; transfers sit at their target size")
     ax.set_ylabel("accuracy")
-    ax.set_title(f"{name}  (transfer A→B vs native)")
+    ax.set_title(f"{name}  (transfer A→B vs native; 1.7B→8B hollow)")
     ax.grid(True, axis="y", alpha=0.25)
     if seen:
         ax.legend(loc="center left", bbox_to_anchor=(1.01, 0.5), fontsize=8, title="transfer method")

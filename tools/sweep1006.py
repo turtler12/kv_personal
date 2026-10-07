@@ -546,6 +546,52 @@ def final_needle(a: str, b: str, cfgs: list[str]) -> None:
     print(f"wrote {out}")
 
 
+def docs_plot(a: str, b: str) -> None:
+    """needle_<A>-<B>_ntrain_sweep.png: learned-stage n_docs sweeps on the dense 16k base (screen set,
+    pooled over 1k/8k/16k/32k). KVLingo: distillation docs (rank 16, 400 steps). HeteroFold: attention-
+    calibration docs (1k-token docs); its base-only map (0 calibration docs) is the dashed line."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    D = "@fineweb-16k-s16"
+    series = [("KVLingo-dense16k (distill docs)", "#06d6a0", "D", {n: f"kv_r16_d{n}{D}" for n in (50, 200, 500, 1000)}),
+              ("HeteroFold-dense16k (1k calib docs)", "#118ab2", "o", {n: f"hf_d{n}_cs1k{D}" for n in (50, 200, 500)})]
+    fig, axes = plt.subplots(1, 2, figsize=(13, 5))
+    for ax, idx, yl in ((axes[0], 0, "needle accuracy (screen, pooled 1k–32k)"), (axes[1], 1, "mean log p(correct digit)")):
+        ax.axhline(np.mean([v[idx] for v in _pool([rows_native(b, x) for x in NEEDLE2]).values()]), color="0.1",
+                   lw=1.5, ls="-", label=f"G→G native {b}")
+        base = _pool([rows_transfer(f"hf_d50_nocal{D}", a, b, x) for x in NEEDLE2])
+        if base:
+            ax.axhline(np.mean([v[idx] for v in base.values()]), color="#7209b7", ls="--", lw=1.5,
+                       label="HeteroFold-dense16k base only (0 calib docs)")
+        rl = _pool([rows_transfer("ridge16k_s16", a, b, x) for x in NEEDLE2])
+        if rl:
+            ax.axhline(np.mean([v[idx] for v in rl.values()]), color="#f4a261", ls=":", lw=1.5,
+                       label="Ridge-dense16k (no learned stage)")
+        for label, color, marker, pts in series:
+            xs, ys, err = [], [], [[], []]
+            for n, cfg in pts.items():
+                r = _pool([rows_transfer(cfg, a, b, x) for x in NEEDLE2])
+                if not r:
+                    continue
+                vals = np.array([v[idx] for v in r.values()], dtype=float)
+                m = float(np.nanmean(vals)); lo, hi = ci(vals[~np.isnan(vals)])
+                xs.append(n); ys.append(m); err[0].append(m - lo); err[1].append(hi - m)
+            if xs:
+                ax.errorbar(xs, ys, yerr=err, fmt="-" + marker, color=color, capsize=3, ms=7, label=label)
+                for x_, y_ in zip(xs, ys):
+                    ax.annotate(f"{y_:.3f}" if idx == 0 else f"{y_:.2f}", (x_, y_), textcoords="offset points",
+                                xytext=(6, 5), fontsize=7, color=color)
+        ax.set_xscale("log"); ax.set_xticks([50, 200, 500, 1000]); ax.set_xticklabels(["50", "200", "500", "1000"])
+        ax.set_xlabel("documents in the learned stage (FineWeb)"); ax.set_ylabel(yl); ax.grid(True, alpha=0.25)
+    axes[0].set_title(f"needle {a}→{b}: learned-stage docs sweep (dense 16k base, 50 base docs)")
+    axes[1].legend(loc="lower left", fontsize=8)
+    out = PLOTS / f"needle_{a}-{b}_ntrain_sweep.png"
+    fig.tight_layout(); fig.savefig(out, dpi=140, bbox_inches="tight"); plt.close(fig)
+    print(f"wrote {out}")
+
+
 def plots(a: str, b: str, cfgs: list[str]) -> None:
     """needle v2 screening: accuracy (top) and log p(correct digit) (bottom) vs context length, one
     column per family (HeteroFold variants | KVLingo variants), natives in grey, ridge for reference."""
@@ -612,7 +658,7 @@ def default_cfgs() -> list[str]:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["jobs", "require", "summary", "plots", "delta", "abspos", "qadelta", "n2", "n2c", "qonly", "final_needle"])
+    ap.add_argument("cmd", choices=["jobs", "require", "summary", "plots", "delta", "abspos", "qadelta", "n2", "n2c", "qonly", "final_needle", "docs_plot"])
     ap.add_argument("cfgs", nargs="*")
     ap.add_argument("--pair", default="1.7B-4B")
     ap.add_argument("--what", default="fit,needle")
@@ -634,6 +680,8 @@ def main() -> None:
         delta_cmd(args.cfgs[0], args.cfgs[1], a, b, NEEDLE2 if args.set == "n2" else NEEDLE2C)
     elif args.cmd in ("n2", "n2c"):
         print("\n".join(needle2_table(a, b, args.cfgs, NEEDLE2 if args.cmd == "n2" else NEEDLE2C)))
+    elif args.cmd == "docs_plot":
+        docs_plot(a, b)
     elif args.cmd == "final_needle":
         final_needle(a, b, args.cfgs)
     elif args.cmd == "qonly":
