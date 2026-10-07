@@ -437,3 +437,13 @@ KV − HF base-only on 1.7→8: SHORT +.035 [+.020,+.051]; LONG +.022 [−.002,+
 vs A→A: LONG +.012 [−.046,+.080], w/o CNLI −.033 (n.s.).
 Paired vs ridge16k_s16 (FineWeb dense): LONG +.018 [−.014,+.054], w/o CNLI −.003. vs ridge-1k: +.020 [−.005,+.045].
 ⇒ in-domain fit text does not help ridge (only a small n.s. ContractNLI bump, +.04).
+#### 02:40 UTC: eval-matched, interim
+1.7→4 vs A→A (LONG / w/o CNLI): ridge +.012 / −.033; HF base-only **+.077 [+.023,+.143]** / +.034; KV d150 +.064 / +.007.
+Paired vs FineWeb counterparts (1.7→4):
+- HF-EM − HF-dense: LONG +.077 [+.037,+.121], but **ContractNLI +.166**, QuALITY +.008, BAMBOO −.036, w/o CNLI +.002.
+- KV-EM(d150) − KV-dense d500: +.031 (CNLI +.088, BAMBOO −.083 sig., w/o CNLI −.017).
+- KV-EM − KV-dense d200: +.007 n.s.
+4→8: ridge-EM vs A→A LONG −.034. vs ridge-dense16k +.041 (CNLI +.092 only; w/o −.003); vs ridge-1k +.079 (QuALITY +.066, CNLI +.110).
+⇒ Pattern: in-domain fit text helps ContractNLI (legal text, furthest from FineWeb-Edu; its 1.7B A→A is degenerate),
+   does nothing for QuALITY, and slightly hurts BAMBOO (only 2/50 base docs are papers). No gain without CNLI.
+KV-EM distill: best held-out KL .1375 @ step 249 (in-domain held-out, not comparable to FineWeb KLs).
