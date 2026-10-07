@@ -62,6 +62,7 @@ class DistillConfig:
     distill_docs: int = 200           # FineWeb docs for Stage 2 (disjoint from the base's fit docs)
     heldout_docs: int = 25            # held-out docs for checkpoint selection
     distill_seq_len: int = 1024       # FineWeb doc length for Stage 2 (= the default fineweb-1k length)
+    distill_draw_len: int = 0         # >distill_seq_len: pick docs reaching this length, truncate (same docs)
     continuation_len: int = 128       # supervised continuation span per doc
     # Teacher support for the KL. None (default) = exact full-vocab forward KL (paper Eq. 3.3),
     # teacher computed on the fly (memory-light, no logit storage). An int K uses a precomputed
@@ -282,20 +283,17 @@ def distill_artifact(
     rt_dtype = runtime_dtype(dtype)
     cont_len = cfg.continuation_len
 
-    # ---- disjoint distill docs (same trick as attn_calib: enlarge the request, skip the mapper's
-    # train+selection docs so Stage 2 never trains on the ridge base's own fit/selection set).
-    # The distillation stream is PINNED to FineWeb generic text (dataset=FINEWEB) so self-distillation
-    # never touches an eval-adjacent dataset, regardless of the base calibration preset. ----
-    tok = load_model(prefill, device=device, dtype=dtype)
-    mapper_total = spec.train_sequences + spec.selection_prompts
-    # Exception: the opt-in eval-matched corpus distills on that same corpus (kvt/evalmatched.py).
+    # ---- distill docs: disjoint BY IDENTITY from the base fit's train+selection docs, held-out block FIRST
+    # (fixed as distill_docs varies). The stream is PINNED to FineWeb generic text, except the opt-in
+    # eval-matched corpora, which distill on the same corpus (kvt/evalmatched.py). ----
+    from .calibration import disjoint_docs
     from .evalmatched import is_evalmatched
 
+    tok = load_model(prefill, device=device, dtype=dtype)
     stream = spec.dataset if is_evalmatched(spec.dataset) else FINEWEB
-    big = replace(spec, dataset=stream, sequence_length=cfg.distill_seq_len,
-                  train_sequences=mapper_total + cfg.distill_docs, selection_prompts=cfg.heldout_docs)
-    head_docs, heldout_docs = select_calibration_tokens(big, tok.tokenizer)
-    train_docs = head_docs[mapper_total:]
+    train_docs, heldout_docs = disjoint_docs(
+        spec, tok.tokenizer, length=cfg.distill_seq_len, n_train=cfg.distill_docs, n_heldout=cfg.heldout_docs,
+        dataset=stream, draw_length=cfg.distill_draw_len, heldout_first=True)
     if cfg.max_train_docs is not None:
         train_docs = train_docs[: cfg.max_train_docs]
     n_train = len(train_docs)

@@ -46,6 +46,10 @@ class CalibrationSpec:
     # learned-stage knob (HeteroFold --attn-cal-train / KVLingo --distill-docs), so their mappers and
     # selections don't overwrite each other. Does not affect document selection; empty = old keys.
     tag: str = ""
+    # Eligibility length for document selection (0 = sequence_length). When > sequence_length, docs are
+    # selected among those reaching draw_length and then truncated to sequence_length -- so a shorter
+    # context uses the SAME documents as the longer one (one-variable length contrasts).
+    draw_length: int = 0
 
     def key(self) -> str:
         payload = {
@@ -66,6 +70,8 @@ class CalibrationSpec:
             payload["chat_wrap"] = True
         if self.tag:
             payload["tag"] = self.tag
+        if self.draw_length:
+            payload["draw_length"] = self.draw_length
         return hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()[:12]
 
     def to_dict(self) -> dict[str, Any]:
@@ -90,7 +96,8 @@ def select_calibration_tokens(
     # candidate pool: only a small fraction of FineWeb docs reach e.g. 4096 tokens. Oversample
     # quadratically in length (8x at 1024 -- unchanged from the original pipeline -- 128x at 4096),
     # capped by scan_limit. scan_limit must therefore also grow for long presets (see fineweb_at).
-    factor = max(1, spec.sequence_length // 1024)
+    elig = max(spec.sequence_length, spec.draw_length)  # docs must reach this length to be eligible
+    factor = max(1, elig // 1024)
     oversample = 8 if factor == 1 else 8 * factor * factor
     from . import evalmatched
 
@@ -120,11 +127,11 @@ def select_calibration_tokens(
     tokenized = tokenize_samples(
         samples,
         tokenizer,
-        sequence_length=spec.sequence_length,
+        sequence_length=elig,
         add_special_tokens=False,
         require_exact_length=True,
     )
-    docs = [list(sample.token_ids) for sample in tokenized[:requested]]
+    docs = [list(sample.token_ids)[: spec.sequence_length] for sample in tokenized[:requested]]
     if spec.chat_wrap:  # keep length exact: header + document[:L - header - footer] + footer
         from .benchmarks.spec import CHAT_CLOSE, CHAT_OPEN
 
@@ -134,10 +141,43 @@ def select_calibration_tokens(
         docs = [head + doc[:body] + foot for doc in docs]
     if len(docs) < requested:
         raise ValueError(
-            f"only {len(docs)} calibration docs reached {spec.sequence_length} tokens; "
+            f"only {len(docs)} calibration docs reached {elig} tokens; "
             f"needed {requested} (raise scan_limit)"
         )
     return docs[: spec.train_sequences], docs[spec.train_sequences : requested]
+
+
+IDENTITY_TOKENS = 256  # a learned-stage doc is "the same document" as a base doc if these prefix tokens match
+
+
+def disjoint_docs(spec: CalibrationSpec, tokenizer: Any, *, length: int, n_train: int, n_heldout: int,
+                  dataset: DatasetPin | None = None, draw_length: int = 0,
+                  heldout_first: bool = False) -> tuple[list[list[int]], list[list[int]]]:
+    """(train, held-out) docs for a LEARNED stage (HeteroFold calibration / KVLingo distillation), disjoint
+    BY IDENTITY from the base fit's train+selection docs (``spec``), drawn from ``dataset`` (default: the
+    base corpus) at ``length`` tokens (eligibility ``max(length, draw_length)``, deterministic order).
+
+    Identity = the first IDENTITY_TOKENS tokens. (Skipping the first train+selection docs by COUNT is only
+    correct when the learned stage uses the base's eligibility length; at a different length the two
+    orders differ and base docs leak into the learned stage.) With the base's own length this reproduces
+    the old skip-by-count split exactly. ``heldout_first`` puts the held-out block before the train block,
+    so the held-out set stays fixed as n_train varies (a docs sweep then nests its training sets).
+    """
+    base_tr, base_sel = select_calibration_tokens(spec, tokenizer)
+    k = IDENTITY_TOKENS
+    base_keys = {tuple(d[:k]) for d in (*base_tr, *base_sel)}
+    n_base = len(base_tr) + len(base_sel)
+    big = replace(spec, dataset=dataset or spec.dataset, sequence_length=length, draw_length=draw_length,
+                  train_sequences=n_base + n_train + n_heldout, selection_prompts=0)
+    head, _ = select_calibration_tokens(big, tokenizer)
+    pool = [d for d in head if tuple(d[:k]) not in base_keys]
+    need = n_train + n_heldout
+    if len(pool) < need:
+        raise ValueError(f"only {len(pool)} docs disjoint from the base fit; need {n_train} train + {n_heldout} held-out")
+    pool = pool[:need]
+    if heldout_first:
+        return pool[n_heldout:], pool[:n_heldout]
+    return pool[:n_train], pool[n_train:]
 
 
 def split_prefix_continuation(
@@ -233,7 +273,8 @@ class _Calibrations(dict):
         # Longest existing preset P with name == P + "-" + tag (P is a base fineweb-* preset that has
         # no tag of its own): same base docs as P, store-key-only tag.
         # Leading STRUCTURAL tokens right after the base change the docs for real (and the key):
-        #   -s<N> capture stride, -n<N> train docs, -ns<N> re-seeded doc set (namespace).
+        #   -s<N> capture stride, -n<N> train docs, -sel<N> selection docs, -ns<N> re-seeded doc set
+        #   (namespace), -t<N> truncate the same docs to N k tokens.
         # Everything from the first non-structural token on is the store-key-only tag.
         if isinstance(name, str):
             bases = [k for k in list(self) if name.startswith(k + "-") and not self[k].tag]
@@ -242,12 +283,16 @@ class _Calibrations(dict):
                 spec = self[base]
                 toks = name[len(base) + 1:].split("-")
                 while toks:
-                    m = re.fullmatch(r"(ns|s|n)(\d+)", toks[0])
+                    m = re.fullmatch(r"(sel|ns|s|n|t)(\d+)", toks[0])
                     if not m:
                         break
                     kind, val = m.group(1), int(m.group(2))
                     spec = (replace(spec, capture_stride=val) if kind == "s" else
                             replace(spec, train_sequences=val) if kind == "n" else
+                            replace(spec, selection_prompts=val) if kind == "sel" else
+                            # -t<N>: truncate the SAME docs to N k tokens (stride unchanged)
+                            replace(spec, draw_length=max(spec.draw_length, spec.sequence_length),
+                                    sequence_length=val * 1024) if kind == "t" else
                             replace(spec, namespace=f"{spec.namespace}-ns{val}"))
                     toks.pop(0)
                 if toks:

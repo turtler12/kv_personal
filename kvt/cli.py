@@ -57,6 +57,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_learn.add_argument("--distill-seq-len", type=int, default=None,
                          help="ridge_distill: FineWeb doc length (tokens) for Stage-2 self-distillation "
                               "(paper trains on up to 16k-token prefixes); default 1024.")
+    p_learn.add_argument("--distill-draw-len", type=int, default=None,
+                         help="ridge_distill: select distill docs among those reaching this many tokens, then "
+                              "truncate to --distill-seq-len (same docs across distill lengths).")
     p_learn.add_argument("--distill-cont", type=int, default=None,
                          help="ridge_distill: supervised continuation length per doc (default 128).")
     p_learn.add_argument("--attn-tail", type=int, default=None,
@@ -278,6 +281,8 @@ def main(argv: list[str] | None = None) -> int:
                     _distill_over["steps"] = args.distill_steps
                 if args.distill_seq_len is not None:
                     _distill_over["distill_seq_len"] = args.distill_seq_len
+                if args.distill_draw_len is not None:
+                    _distill_over["distill_draw_len"] = args.distill_draw_len
                 if args.distill_cont is not None:
                     _distill_over["continuation_len"] = args.distill_cont
                 distill_cfg: Any = _dc.replace(base_distill, **_distill_over)

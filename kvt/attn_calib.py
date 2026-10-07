@@ -305,13 +305,12 @@ def calibrate_artifact(
 
     # ---- capture ---------------------------------------------------------------------------
     src = load_model(prefill, device=device, dtype=dtype)
-    # Disjoint docs: enlarge the request so the stream yields the mapper's docs PLUS a fresh block,
-    # then take only the block after the mapper's train+selection set (deterministic ordering).
-    mapper_total = spec.train_sequences + spec.selection_prompts
-    big = replace(spec, train_sequences=mapper_total + cfg.cal_train, selection_prompts=cfg.cal_heldout,
-                  sequence_length=cfg.cal_seq_len or spec.sequence_length)
-    head_docs, heldout_docs = select_calibration_tokens(big, src.tokenizer)
-    train_docs = head_docs[mapper_total:]  # cal_train docs, disjoint from the mapper's documents
+    # Calibration docs: disjoint BY IDENTITY from the base fit's train+selection docs (same corpus). At the
+    # base's own length this is exactly the old "skip the mapper's docs" split.
+    from .calibration import disjoint_docs
+
+    train_docs, heldout_docs = disjoint_docs(spec, src.tokenizer, length=cfg.cal_seq_len or spec.sequence_length,
+                                             n_train=cfg.cal_train, n_heldout=cfg.cal_heldout)
     if cfg.max_train_docs is not None:
         train_docs = train_docs[: cfg.max_train_docs]
     n_train = len(train_docs)
