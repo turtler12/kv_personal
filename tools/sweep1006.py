@@ -779,7 +779,7 @@ def scaling_evals_plot(a: str, b: str) -> None:
                 ax.set_title(title, fontsize=10)
             ax.legend(fontsize=7.5, loc="best")
     sub = f"same mappers as scaling_{a}-{b}.png" if (a, b) == ("1.7B", "4B") else "one knob per line"
-    fig.suptitle(f"Do more docs help the evals? {a}→{b} ({sub})", fontsize=12)
+    fig.suptitle(f"Do more docs help the evals? {a}→{b} ({sub})", fontsize=12, y=1.01)
     for row in axes:
         for ax, col in zip(row, cols):
             ax.set_xlim(col[3][0] / 1.6, col[3][-1] * 1.6)
