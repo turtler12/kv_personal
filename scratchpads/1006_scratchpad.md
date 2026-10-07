@@ -507,3 +507,6 @@ KV (d150 vs d500) −.029 (w/o −.045).
   Same base docs across methods within a benchmark.
 - Each mapper is scored only on its own benchmark (job kind long_<bench>). Pairs 1.7→4, 4→8, 1.7→8.
   Queued AHEAD of the scaling sweep.
+- 04:17 UTC, user: eval-matched HeteroFold should be WITH calibration. Swapped all hf_d50_nocal@evalmatched-{quality,contractnli}
+  jobs for hf_d50_cs2k (same 50+6 base docs + calib 50 docs × 2048 tok + 25 held-out, same benchmark corpus).
+  Killed the just-started nocal fit (rc=143, no mapper saved). BAMBOO keeps nocal (24 papers, none left for calib).

@@ -234,6 +234,8 @@ docs = min(available, FineWeb sibling):
 - **Base fit:** 50 + 6 held-out × 2048 tokens at stride 2 (1024 samples/doc, the same as the 50×16k sibling).
   BAMBOO: 20 + 4.
 - **KVLingo distillation:** all remaining docs (156 QuALITY / 404 ContractNLI). There is none for BAMBOO.
+- **HeteroFold** is run WITH its calibration stage: 50 more docs × 2048 tokens from the same benchmark, plus
+  25 held-out. BAMBOO is the exception (Recolor only), because all 24 usable papers go to the base fit.
 - **Pairs:** 1.7→4, 4→8 and 1.7→8. Results will be added here.
 
 ## 3. Controls and caveats

@@ -54,9 +54,9 @@ EVALMATCHED = [
     ("ridge-matched-50x2k", "ridge",
      {"quality": "evalmatched-quality", "contractnli": "evalmatched-contractnli",
       "bamboo_paperqa_16k": "evalmatched-bamboo"}, "#f4a261", 0.07),
-    ("heterofold-recolor-matched-50x2k", "heterofold",
-     {"quality": "evalmatched-quality-hf-d50-nocal", "contractnli": "evalmatched-contractnli-hf-d50-nocal",
-      "bamboo_paperqa_16k": "evalmatched-bamboo-hf-d50-nocal"}, "#7209b7", 0.21),
+    # BAMBOO only: 24 usable papers all go to the base fit, none left for a calibration stage.
+    ("heterofold-recolor-matched-20x2k (bamboo: no docs left for calib)", "heterofold",
+     {"bamboo_paperqa_16k": "evalmatched-bamboo-hf-d50-nocal"}, "#7209b7", 0.21),
     ("heterofold-recolor-matched-50x2k-calib-50x2k", "heterofold",
      {"quality": "evalmatched-quality-hf-d50-cs2k", "contractnli": "evalmatched-contractnli-hf-d50-cs2k"},
      "#118ab2", 0.35),
