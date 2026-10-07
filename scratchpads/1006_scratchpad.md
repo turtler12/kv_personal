@@ -510,3 +510,18 @@ KV (d150 vs d500) −.029 (w/o −.045).
 - 04:17 UTC, user: eval-matched HeteroFold should be WITH calibration. Swapped all hf_d50_nocal@evalmatched-{quality,contractnli}
   jobs for hf_d50_cs2k (same 50+6 base docs + calib 50 docs × 2048 tok + 25 held-out, same benchmark corpus).
   Killed the just-started nocal fit (rc=143, no mapper saved). BAMBOO keeps nocal (24 papers, none left for calib).
+
+### Iter 16 (04:50 UTC): audit fixes + LongHealth; focus = long-QA plots on 1.7B→8B
+- Audit (iter 15) findings and fixes:
+  - Learned-stage docs were "disjoint" by count → 25/404 ContractNLI KV distill docs were base docs.
+    Now disjoint BY IDENTITY (`calibration.disjoint_docs`); distill held-out block first (fixed across D).
+    At the same length this is behaviour-identical (CPU test).
+  - KV-matched now keeps passes/doc = 6.4 like the FineWeb sibling: d156_s125, d404_s323.
+  - Clean FineWeb siblings at the same 2k / stride 2 / selection 6 (BAMBOO 20 + 4) queued for 1.7B→8B:
+    ridge, hf_cs2k, kv d156_s125 / d404_s323; ridge / hf_nocal for BAMBOO.
+  - Scaling-sweep items flagged (length line changes docs; L4k changes docs; KV held-out moved) are cancelled pending redesign.
+- DocFinQA dropped (user): 40k–400k-token contexts, free-form numeric answers.
+- LongHealth added (`kvt/benchmarks/longhealth.py`): 400 q / 20 patients, 10.0k–13.2k tokens, 5 options, A–E counts
+  57/103/120/74/46. FineWeb mappers on 1.7B→8B only; no eval-matched (all patients are evaluated).
+- Queue order: LongHealth (3 evals) → eval-matched 1.7B→8B (ridge, hf_cs2k, bamboo nocal) → distill smoke → KV-matched 1.7B→8B
+  → clean siblings 1.7B→8B → 4B→8B / 1.7B→4B matched → scaling.
