@@ -631,3 +631,6 @@ HellaSwag +.052 / +.072 / +.084, LongHealth −.312 / −.278 / −.200, Contrac
 n200 − n50: needle Δlog p +.165 [+.10,+.24], HellaSwag +.032 [+.016,+.050], LongHealth +.113 [+.07,+.16], ContractNLI +.004.
 ⇒ still RISING (shape rule: continue) → n400 needs a memory refactor (~107 GB captures + 2× cat peak); a subagent is
 making the Recolor fit stream/preallocate. LongHealth still far below the 1.7B native.
+- 15:25 UTC: the memory-refactor push succeeded after GitHub 500s; the node is at 8a0c253. The n400 pool FAILS (only 324 docs
+  ≥16k tokens in the fixed 160k-row window; widening it risks the needle2 haystacks at ≥200k). Recolor line extended to
+  **n300** instead (same window, superset of n200's docs, stride 16), queued after the KVLingo line.
