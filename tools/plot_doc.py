@@ -26,6 +26,10 @@ MATCHED_SOURCE = {"quality": "QuALITY train+validation articles", "contractnli":
 CORPUS = {"quality": "quality", "contractnli": "contractnli", "bamboo_paperqa_16k": "bamboo", "longhealth": None}
 
 
+def _nth(n: int) -> str:
+    return f"{n}{'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
+
+
 def _k(n: int) -> str:
     return f"{n // 1024}k" if n % 1024 == 0 else str(n)
 
@@ -34,7 +38,7 @@ def stage1(calib: str) -> str:
     s = CALIBRATIONS[calib]
     corpus = "FineWeb-Edu" if s.dataset.dataset_id.startswith("HuggingFaceFW") else "this benchmark's own docs"
     samples = s.train_sequences * (s.sequence_length // s.capture_stride)
-    return (f"{corpus}: {s.train_sequences} docs × {_k(s.sequence_length)} tok, every {s.capture_stride}th "
+    return (f"{corpus}: {s.train_sequences} docs × {_k(s.sequence_length)} tok, every {_nth(s.capture_stride)} "
             f"token ({samples / 1000:.0f}k samples); +{s.selection_prompts} held-out docs")
 
 
@@ -112,7 +116,10 @@ def write(out_dir: Path, series: list, evalmatched_series: list) -> Path:
     for lbl, m, calibs, *_ in evalmatched_series:
         any_calib = next(iter(calibs.values()))
         row = method_row(lbl, m, any_calib).replace(
-            f"{CALIBRATIONS[any_calib].train_sequences} docs", "N docs (see benchmarks table)")
+            f"{CALIBRATIONS[any_calib].train_sequences} docs", "N docs (see benchmarks table)", 1)
+        if m == "ridge_distill":  # stage-2 doc count differs per benchmark
+            row = re.sub(r"logit distillation: \d+ more docs(.*?), \d+ steps",
+                         r"logit distillation: the rest of the benchmark's docs\1, 6.4 passes/doc", row)
         lines.append(row + f" ← only on {', '.join(BENCH_LABEL[b] for b in calibs)}")
     lines += [
         "",
