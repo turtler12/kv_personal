@@ -26,6 +26,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from kvt import cache as C  # noqa: E402
 from kvt import store  # noqa: E402
@@ -197,7 +198,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out-dir", default="/lambda/nfs/OT/kvt/plots")
     ap.add_argument("--short", nargs="*", default=["hellaswag", "piqa", "arc_challenge"])
-    ap.add_argument("--long", nargs="*", default=["quality", "contractnli", "bamboo_paperqa_16k"])
+    ap.add_argument("--long", nargs="*", default=["quality", "contractnli", "bamboo_paperqa_16k", "longhealth"])
     args = ap.parse_args()
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -205,6 +206,12 @@ def main() -> None:
         plot_benchmark(name, split=False, out_dir=out_dir)
     for name in args.long:
         plot_benchmark(name, split=True, out_dir=out_dir)
+    try:  # plots/doc.md: what each plotted method was trained on (regenerated with every plot refresh)
+        from plot_doc import write
+
+        print(f"wrote {write(out_dir, SERIES, EVALMATCHED)}")
+    except Exception as e:  # never block plotting on the doc
+        print(f"[doc.md not written: {type(e).__name__}: {e}]")
 
 
 if __name__ == "__main__":

@@ -87,17 +87,23 @@ def parse(cfg: str) -> dict:
     # optional _B<L>k: relative-depth ridge BASE fit on fineweb-<L>k (default 1k) -- covers more positions
     # optional _nod: base only (no Stage-2 distillation, --no-calibrate) -- isolates what distillation adds
     # optional _ctr: centered ridge base (--center-ridge; the paper's map is uncentered/no-bias)
-    m = re.fullmatch(r"kv_r(\d+)_d(\d+)(?:_B(\d+)k)?(?:_L(\d+)k)?(?:_c(\d+))?(?:_s(\d+))?(_ctr)?(_nod)?", cfg)
+    # optional _D<k>k: pick distill docs among those reaching <k>k tokens, then truncate (same docs across _L)
+    # optional _v<N>: store-key version tag (forces a fresh fit under the current doc-selection code)
+    m = re.fullmatch(r"kv_r(\d+)_d(\d+)(?:_B(\d+)k)?(?:_L(\d+)k)?(?:_D(\d+)k)?(?:_c(\d+))?(?:_s(\d+))?(_ctr)?(_nod)?"
+                     r"(?:_v(\d+))?", cfg)
     if m:
         r, d = int(m[1]), int(m[2])
-        B, L, c, st = int(m[3] or 1), int(m[4] or 1), int(m[5] or 128), int(m[6] or 400)
-        ctr, nod = bool(m[7]), bool(m[8])
-        extra = (f"-L{L}k" if L != 1 else "") + (f"-c{c}" if c != 128 else "") + (f"-s{st}" if st != 400 else "") \
-            + ("-ctr" if ctr else "") + ("-nod" if nod else "")
+        B, L, c, st = int(m[3] or 1), int(m[4] or 1), int(m[6] or 128), int(m[7] or 400)
+        Dk = int(m[5] or 0)
+        ctr, nod, ver = bool(m[8]), bool(m[9]), m[10]
+        extra = (f"-L{L}k" if L != 1 else "") + (f"-D{Dk}k" if Dk else "") + (f"-c{c}" if c != 128 else "") \
+            + (f"-s{st}" if st != 400 else "") + ("-ctr" if ctr else "") + ("-nod" if nod else "") \
+            + (f"-v{ver}" if ver else "")
         default = (r, d) == (16, 200) and not extra and B == 1
         learn = [] if default else ["--distill-rank", str(r), "--distill-docs", str(d)]
         learn += (["--distill-seq-len", str(L * 1024)] if L != 1 else []) + \
-                 (["--distill-cont", str(c)] if c != 128 else []) + (["--distill-steps", str(st)] if st != 400 else [])
+                 (["--distill-cont", str(c)] if c != 128 else []) + (["--distill-steps", str(st)] if st != 400 else []) + \
+                 (["--distill-draw-len", str(Dk * 1024)] if Dk else [])
         if ctr:
             learn = learn + ["--center-ridge"]
         if nod:
@@ -666,8 +672,12 @@ def main() -> None:
     ap.add_argument("--pair", default="1.7B-4B")
     ap.add_argument("--what", default="fit,needle")
     ap.add_argument("--ref", default="A", help="qadelta reference: A, B or a cfg id")
+    ap.add_argument("--long", default="", help="qadelta: comma-separated long-QA benchmarks (default: the original 3)")
     ap.add_argument("--set", default="n2", choices=["n2", "n2c"], help="needle set for delta")
     args = ap.parse_args()
+    if args.long:
+        global LONG
+        LONG = args.long.split(",")
     a, b = args.pair.split("-")
     if args.cmd == "jobs":
         for cfg in args.cfgs:

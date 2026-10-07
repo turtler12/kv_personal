@@ -73,12 +73,38 @@ class TestBenchmarkLoading(unittest.TestCase):
             {"piqa", "hellaswag", "arc_challenge", "arc_easy", "quality", "contractnli",
              "bamboo_paperqa_16k", "bamboo_meetingqa_16k", "bamboo_paperqa_4k",
              "bamboo_meetingqa_4k", "needle_1k", "needle_2k", "needle_4k", "needle_8k", "needle_16k",
-             "needle_32k", "quality_qonly", "contractnli_qonly", "bamboo_paperqa_16k_qonly"}
+             "needle_32k", "quality_qonly", "contractnli_qonly", "bamboo_paperqa_16k_qonly", "longhealth"}
             | {f"needle2{t}_{n}k" for t in "sc" for n in (1, 2, 4, 8, 16, 32)},
         )
         self.assertEqual([s.name for s in get_specs(["piqa"])], ["piqa"])
         with self.assertRaises(KeyError):
             get_specs(["nope"])
+
+    def test_longhealth_split_and_rows(self) -> None:
+        from kvt.benchmarks import longhealth as lh
+        from kvt.benchmarks.spec import BENCHMARKS, load_benchmark_rows, with_letter_options
+
+        record = "You are a medical expert.\n\nPatient: X\n\n=== Clinical Documents ===\n\nQuestion: not this one\nrecord"
+        rows = []
+        for q, ans in (("Which drug?", "D"), ("Which stage?", "A")):
+            ctx, qt = lh.split_prompt(f"{record}\n\nQuestion: {q}")
+            self.assertEqual(ctx, record + "\n\n")  # split at the LAST 'Question:' only
+            rows.append({"question": "", "context_text": ctx, "question_text": qt, "patient_id": "patient_01",
+                         "question_no": len(rows), "answer": ans, "uid": f"p1-q{len(rows)}",
+                         **{c: f"opt {c}" for c in "ABCDE"}})
+        spec = with_letter_options(BENCHMARKS["longhealth"])
+        orig = spec.load_records
+        try:
+            object.__setattr__(spec, "load_records", lambda: rows)
+            out = load_benchmark_rows(spec, examples=500)
+        finally:
+            object.__setattr__(spec, "load_records", orig)
+        self.assertEqual(len(out), 2)
+        self.assertEqual({r.context for r in out}, {record + "\n\n"})
+        self.assertEqual(sorted(r.label for r in out), [0, 3])
+        self.assertTrue(all(len(r.choices) == 5 for r in out))
+        with self.assertRaises(ValueError):
+            lh.split_prompt("no question line here")
 
     def test_piqa_rows_deterministic(self) -> None:
         rows = [
