@@ -425,3 +425,7 @@ so the per-doc RAM at 4→8 ≈ 1.7→4. The debate's hidden-size-scaling worry 
 - Configs: ridge / hf_d50_nocal / kv_r16_d150 @evalmatched-longqa, fit + long QA, 1.7→4 and 4→8.
   Length control (FineWeb at the same 2k/stride 2): ridge / hf_d50_nocal @fineweb-2k-s2 (1.7→4).
 - Plots: crosses (same colour as the matching FineWeb-dense series) on quality/contractnli/bamboo plots.
+#### 01:20 UTC: 1.7B→8B, HF base-only (dense16k) vs A→A (1.7B)
+SHORT **+.040 [+.021,+.061]** (p<.001); LONG **+.083 [+.031,+.142]** (p=.003); LONG w/o CNLI **+.062 [+.019,+.101]** (p=.003).
+Per benchmark: hellaswag +.052 (Holm .012); quality +.056; cnli +.108; bamboo +.095 (Holm ~.11–.13).
+⇒ First clean long-QA gain without ContractNLI: the biggest gap (8B ≫ 1.7B) leaves the most room.
