@@ -617,3 +617,8 @@ kv_r16_d500_v2 — `_ao` attention output (user's idea), `_am` attention map KL,
 Dropped idea: query-metric ridge (a per-token-constant metric is a no-op for an unconstrained linear map, and it is in
 the KVLingo appendix). Candidate replacement: retrieval-weighted ridge (weight tokens by attention received from queries
 ≥1k positions later, sinks excluded).
+**New method #4 (closed form): retrieval-weighted ridge (`rwridge`, kvt/rwridge.py; implemented by a subagent, reviewed, 6 CPU tests).**
+Same features, targets, k grid and canonical selection as ridge, but the least squares is weighted per token and per target
+KV head. The weight is B's own attention mass on that token from queries ≥1024 positions later (every 64th query; GQA groups
+summed; sinks t<4 excluded), aggregated to the stride window, normalised to mean 1, tempered (^0.5) and clipped to [0.1, 10].
+Comparison: `rwridge16k_s16` vs `ridge16k_s16` (identical 50×16k-s16 docs) on 1.7B→8B, queued after Phase B; GPU smoke first.
