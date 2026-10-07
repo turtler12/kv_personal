@@ -65,23 +65,25 @@ def parse(cfg: str) -> dict:
     # HeteroFold: hf_d<N> (1k calibration) or hf<L>k_d<N>, optional _t<T> attention-calibration tail
     # optional _nocal: Recolor base only (--no-calibrate) -- isolates the learned attention calibration
     # optional _e<E>: calibration passes over the docs (default 4) -> steps = E x N docs
-    m = re.fullmatch(r"hf(?:(\d+)k)?_d(\d+)(?:_t(\d+))?(?:_h(\d+))?(?:_cs(\d+)k)?(?:_e(\d+))?(_nocal)?", cfg)
+    # optional _v<N>: store-key version tag (forces a fresh fit under the current doc-selection code)
+    m = re.fullmatch(r"hf(?:(\d+)k)?_d(\d+)(?:_t(\d+))?(?:_h(\d+))?(?:_cs(\d+)k)?(?:_e(\d+))?(?:_v(\d+))?(_nocal)?", cfg)
     if m:
         L, n, t = int(m[1] or 1), int(m[2]), int(m[3]) if m[3] else None
         h, cs = (int(m[4]) if m[4] else None), (int(m[5]) if m[5] else None)
         ep = int(m[6]) if m[6] else None
-        m = [*m.groups()[:5], m[7]]
+        hver = m[7]
+        m = [*m.groups()[:5], m[8]]
         m = [None, *m]
         base = "fineweb-1k" if L == 1 else f"fineweb-{L}k"
         nocal = bool(m[6])
-        plain = t is None and h is None and cs is None and ep is None and not nocal
+        plain = t is None and h is None and cs is None and ep is None and not nocal and not hver
         if n == 50 and plain:
             calib = base
         elif L == 1 and plain:
             calib = f"fineweb-1k-docs{n}"  # (historical name; same as the generic tag scheme)
         else:
             calib = f"{base}-hf-d{n}" + (f"-t{t}" if t else "") + (f"-h{h}" if h else "") + (f"-cs{cs}k" if cs else "") \
-                + (f"-e{ep}" if ep else "") + ("-nocal" if nocal else "")
+                + (f"-e{ep}" if ep else "") + (f"-v{hver}" if hver else "") + ("-nocal" if nocal else "")
         learn = ([] if n == 50 else ["--attn-cal-train", str(n)]) + (["--attn-tail", str(t)] if t else []) \
             + (["--attn-cal-heldout", str(h)] if h else []) + (["--attn-cal-seq-len", str(cs * 1024)] if cs else []) \
             + (["--attn-cal-epochs", str(ep)] if ep else []) \
