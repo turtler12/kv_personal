@@ -8,6 +8,15 @@ All mapper training uses FineWeb-Edu text only; nothing is fit or selected on ev
 **Confirm** = needle2c: a frozen set of 20 variations per length at 1k–32k, scored only for finalists.
 Every needle number below is labelled with its set. Natives score 1.00 on both.
 
+> **⚠ 2026-10-07 10:00 UTC: results removed (repeated training data).**
+> - Every calibrated HeteroFold (4 passes per calibration doc) and every KVLingo (400 steps over ≤500 docs, i.e.
+>   ≥6.4 passes per distillation doc) was trained on repeated data. Per the user's rule (no doc seen more than once),
+>   these mappers and all their cached results were archived on the node (`archive_multipass_20261007/`) and removed
+>   from every plot and stat.
+> - **Every KVLingo and HeteroFold+calibration number in this report is therefore WITHDRAWN** until 1-pass
+>   (each doc seen once) re-runs replace it.
+> - Ridge and Recolor-only (closed form) results are unaffected.
+
 ## TL;DR
 
 0. **Headline (1.7B→8B, added last):** with a big target, the dense maps clearly beat the small native on
