@@ -447,3 +447,7 @@ Paired vs FineWeb counterparts (1.7→4):
 ⇒ Pattern: in-domain fit text helps ContractNLI (legal text, furthest from FineWeb-Edu; its 1.7B A→A is degenerate),
    does nothing for QuALITY, and slightly hurts BAMBOO (only 2/50 base docs are papers). No gain without CNLI.
 KV-EM distill: best held-out KL .1375 @ step 249 (in-domain held-out, not comparable to FineWeb KLs).
+#### 03:25 UTC: eval-matched complete (+ FineWeb 2k-s2 length control)
+HF EM − HF FineWeb-2k-s2 (same length): LONG +.048, CNLI +.106, BAMBOO −.095, QuALITY +.014, w/o CNLI −.002.
+4→8 HF EM vs HF dense: w/o CNLI −.021 [−.039,−.003]. KV EM 4→8 vs KV dense: exact tie (27/27, 48/48 discordant; verified not a bug).
+⇒ Eval-matched fitting helps only ContractNLI; it is not a general lever. Report §2b. Legends renamed to method-stage-<docs>x<tokens>.

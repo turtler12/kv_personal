@@ -17,6 +17,8 @@ Every needle number below is labelled with its set. Natives score 1.00 on both.
    - **Ridge-1k** does not gain: LONG w/o CNLI −.086.
    - The 1.7B→4B and 4B→8B gains below are small because the native gap there is small (4B→8B) or
      1.7B→4B fidelity is limited.
+   - **Eval-matched fitting** (long-QA train docs instead of FineWeb; §2b): no gain excluding ContractNLI.
+     It helps only ContractNLI (+.05 to +.17) and hurts BAMBOO.
 
 1. **For HeteroFold, the lever is the closed-form base fit, not the learned stage.** Fit the Recolor base
    on long FineWeb docs (16k tokens, 50 docs) sampled densely (every 16th position).
@@ -218,6 +220,49 @@ best whether the transfer adds the big model's ability.
   That closes 42% (QuALITY) and 63% (BAMBOO) of the small-to-big gap. HeteroFold base-only: .642 / .774.
 - **These are the night's clearest wins over the small native.** They hold without ContractNLI, and they
   are not at the 4B→8B ceiling.
+
+## 2b. Eval-matched fits: does training the mapper on the eval's own distribution help? (long QA only)
+
+**Setup** (`kvt/evalmatched.py`, preset `evalmatched-longqa`; an opt-in exception to FineWeb-only fitting).
+- **Corpus:** the benchmarks' own *non-eval* documents, as the exact prefill text, 325 docs:
+  - QuALITY train, 150 articles (eval = validation, article-disjoint);
+  - ContractNLI train, 150 of 422 contracts (eval = test; 1 dropped as a near-duplicate of a test contract);
+  - BAMBOO PaperQA-4k, 25 papers (eval = PaperQA-16k; no overlap).
+- **Mix:** the caps match the eval-row mix (46/46/8%).
+- **Test rows** are identical to every other long-QA number here, so all comparisons are paired.
+- **Fit:** 2048-token prefixes, every 2nd token, 50 base docs. That is the same sample count as the 50×16k fits.
+  Only docs ≥2048 tokens are eligible, so the base draw is 34 QuALITY / 14 ContractNLI / 2 BAMBOO.
+- **KVLingo** distills on the same corpus: 150 docs × 1k (pool-limited, vs 500 on FineWeb).
+- **Plots:** crosses on the quality / contractnli / bamboo plots, coloured like the matching FineWeb series.
+
+**Paired Δ, eval-matched − FineWeb counterpart** (stratified document bootstrap):
+
+| comparison | LONG | QuALITY | ContractNLI | BAMBOO | LONG w/o CNLI |
+|---|---|---|---|---|---|
+| ridge, 1.7→4: EM vs FineWeb 50×2k (same length) | +.025 [−.002,+.052] | +.008 | +.048 | −.012 | +.005 |
+| heterofold-recolor, 1.7→4: EM vs FineWeb 50×2k (same length) | **+.048 [+.021,+.076]** | +.014 | **+.106** | **−.095** | −.002 [−.035,+.034] |
+| heterofold-recolor, 1.7→4: EM vs FineWeb 50×16k | **+.077 [+.037,+.121]** | +.008 | **+.166** | −.036 | +.002 |
+| kvlingo, 1.7→4: EM (150 distill) vs FineWeb 50×16k + 500 distill | **+.031 [+.008,+.054]** | −.006 | **+.088** | **−.083** | −.017 |
+| ridge, 4→8: EM vs FineWeb 50×16k | **+.041 [+.013,+.068]** | +.002 | **+.092** | −.036 | −.003 |
+| heterofold-recolor, 4→8: EM vs FineWeb 50×16k | +.021 [−.001,+.046] | −.018 | **+.070** | −.036 | **−.021 [−.039,−.003]** |
+| kvlingo, 4→8: EM vs FineWeb 50×16k + 500 distill | .000 [−.021,+.021] | .000 | .000 | .000 | .000 |
+
+**Reading.**
+- **No general gain.** Excluding ContractNLI, eval-matched fitting is ≈0 or slightly negative in every
+  comparison.
+- **ContractNLI is the only benchmark that moves**, consistently +.05 to +.17. Contracts are the text
+  furthest from FineWeb-Edu. ContractNLI is also the benchmark whose 1.7B A→A is degenerate (§3).
+- **QuALITY doesn't move**, even though it is 68% of the base fit.
+- **BAMBOO gets worse** (−.01 to −.10). Only 2 of the 50 base docs are papers.
+- **The length control** (FineWeb at the same 2k length, first two rows) shows this is the domain, not the
+  shorter fit docs.
+- **The KVLingo 4→8 zero is real, not a bug.** The two maps have different digests and per-question
+  outputs, and disagree on 27 QuALITY / 48 ContractNLI questions. The disagreements cancel exactly.
+- **vs A→A:** eval-matched heterofold-recolor on 1.7→4 is LONG +.077 [+.023, +.143], but only +.034 (n.s.)
+  without ContractNLI. On 4→8 it is +.025 / −.009.
+- **Conclusion:** matching the fit distribution to the eval mostly helps the out-of-domain, degenerate-baseline
+  benchmark (ContractNLI). It is not a lever for transfer quality in general. Generic dense FineWeb remains
+  the better default, and the user's FineWeb-only rule loses nothing.
 
 ## 3. Controls and caveats
 
