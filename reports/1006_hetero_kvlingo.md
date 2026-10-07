@@ -17,7 +17,8 @@ Every needle number below is labelled with its set. Natives score 1.00 on both.
    - **Ridge-1k** does not gain: LONG w/o CNLI −.086.
    - The 1.7B→4B and 4B→8B gains below are small because the native gap there is small (4B→8B) or
      1.7B→4B fidelity is limited.
-   - **Eval-matched fitting** (§2b): being re-run per benchmark; the earlier mixed-pool version was withdrawn.
+   - **Eval-matched fitting** (§2b, per benchmark): in-domain training text helps only ContractNLI (ridge +.096
+     vs the same-shape FineWeb fit, 1.7B→8B); no gain on QuALITY or BAMBOO.
 
 1. **For HeteroFold, the lever is the closed-form base fit, not the learned stage.** Fit the Recolor base
    on long FineWeb docs (16k tokens, 50 docs) sampled densely (every 16th position).
@@ -220,23 +221,52 @@ best whether the transfer adds the big model's ability.
 - **These are the night's clearest wins over the small native.** They hold without ContractNLI, and they
   are not at the 4B→8B ceiling.
 
-## 2b. Eval-matched fits (per benchmark): RE-RUNNING
+## 2b. Eval-matched fits, per benchmark (QuALITY, ContractNLI, BAMBOO)
 
-An earlier version fit ONE mapper on a mixed pool of all three benchmarks' documents. That did not match each
-eval's distribution, so those mappers and results were deleted. The section is being re-run with one mapper per
-benchmark, each fit only on that benchmark's own non-eval documents (all HF splits minus the evaluated documents):
-- **QuALITY:** 237 articles available.
-- **ContractNLI:** 576 contracts available.
-- **BAMBOO PaperQA:** 25 papers available.
+**Setup** (`kvt/evalmatched.py`; `plots/doc.md` has the full table). One mapper per benchmark, trained only on that
+benchmark's own documents (all HF splits minus every document the eval scores), and scored only on that benchmark.
+The same test questions are used as everywhere else, so all comparisons are paired.
 
-Within a benchmark, ridge / heterofold-recolor / kvlingo use the identical base documents, with
-docs = min(available, FineWeb sibling):
-- **Base fit:** 50 + 6 held-out × 2048 tokens at stride 2 (1024 samples/doc, the same as the 50×16k sibling).
-  BAMBOO: 20 + 4.
-- **KVLingo distillation:** all remaining docs (156 QuALITY / 404 ContractNLI). There is none for BAMBOO.
-- **HeteroFold** is run WITH its calibration stage: 50 more docs × 2048 tokens from the same benchmark, plus
-  25 held-out. BAMBOO is the exception (Recolor only), because all 24 usable papers go to the base fit.
-- **Pairs:** 1.7→4, 4→8 and 1.7→8. Results will be added here.
+| benchmark | docs available | base fit (all methods use the same docs) | learned stage |
+|---|---|---|---|
+| QuALITY | 237 | 50 + 6 × 2k, every 2nd token | HF calibration 50 × 2k; KVLingo distill 156 × 1k (6.4 passes/doc) |
+| ContractNLI | 576 | 50 + 6 × 2k, every 2nd token | HF calibration 50 × 2k; KVLingo distill 404 × 1k (6.4 passes/doc) |
+| BAMBOO | 25 | 20 + 4 × 2k | none left: Recolor only, no KVLingo |
+
+**The clean comparison is the FineWeb 2k sibling.** It uses the same doc count, length, stride, held-out docs and
+learned stage, so only the training text differs. It was run for 1.7B→8B only.
+
+Paired Δ, eval-matched − FineWeb-2k sibling, 1.7B→8B (document-clustered 95% CI):
+
+| benchmark | ridge | heterofold (+calib; BAMBOO: Recolor) | kvlingo |
+|---|---|---|---|
+| QuALITY | +.026 [−.01, +.06] | −.002 [−.04, +.04] | −.034 [−.08, +.01] |
+| ContractNLI | **+.096 [+.05, +.15]** | +.044 [+.00, +.09] | +.022 [−.02, +.06] |
+| BAMBOO | +.036 [−.06, +.13] | −.012 [−.07, +.05] | — |
+
+Eval-matched vs the small native (A→A), all pairs:
+
+| pair | QuALITY: ridge / HF / KV | ContractNLI: ridge / HF / KV | BAMBOO: ridge / HF |
+|---|---|---|---|
+| 1.7B→4B | −.018 / +.048 / +.044 | +.084 / +.070 / +.094 | −.107 / +.012 |
+| 4B→8B | −.034 / +.014 / −.014 | −.052 / +.012 / .000 | −.012 / −.012 |
+| 1.7B→8B | +.020 / **+.074** / +.036 | +.074 / **+.152** / **+.134** | −.071 / +.071 |
+
+Bold marks a CI that excludes 0. HF = heterofold-recolor + calibration (Recolor only on BAMBOO); KV = kvlingo.
+
+**Reading.**
+- **In-domain text helps only ContractNLI**, mostly for ridge (+.096). Contracts are the text least like
+  FineWeb-Edu, and ContractNLI is also the benchmark whose 1.7B A→A is degenerate (§3).
+- **QuALITY and BAMBOO: no gain.** QuALITY's stories and BAMBOO's papers are close enough to FineWeb that
+  matching the domain adds nothing.
+- **The learned stages close most of the gap.** With calibration (HF) or distillation (KV), the matched−FineWeb
+  difference on ContractNLI shrinks to +.04 / +.02: the learned stage already adapts the map.
+- **The big eval-matched gains vs A→A on 1.7B→8B** (HF +.152 on ContractNLI) come mostly from 1.7B→8B itself;
+  the FineWeb sibling is nearly as good.
+- **BAMBOO** has only 20 base papers, so its CIs are wide.
+
+**Correction.** An earlier version pooled all three benchmarks into one mixed corpus and one mapper. That is not
+per-eval matching; it was purged and redone as above (scratchpad MISTAKES LOG).
 
 ## 3. Controls and caveats
 
