@@ -411,3 +411,17 @@ so the per-doc RAM at 4→8 ≈ 1.7→4. The debate's hidden-size-scaling worry 
 - Queued 1.7B→8B: hf_d50_nocal@16k-s16, kv_r16_d500@16k-s16, ridge (1k), each fit + short + long.
   Natives are cached (1.7B, 8B).
 - Plots: bench_plot adds 1.7B→8B as hollow markers right of the 8B group; new needle_1.7B-4B_ntrain_sweep.png.
+
+### Iter 13 (01:15 UTC; user /goal): EVAL-MATCHED long-QA fits
+- Corpus `kvt/evalmatched.py` → $HF_HOME/kvt-raw/evalmatched/longqa-v1.jsonl, 325 docs (exact prefill-span text):
+  - QuALITY train 150 articles (eval = validation; article-disjoint);
+  - ContractNLI contractnli_b train, 150 of 422 contracts (eval = test; 1 dropped as a near-duplicate of a test contract);
+  - BAMBOO paperqa_4k 25 papers (eval = paperqa_16k; no overlap found).
+  Caps match the eval-row mix (46/46/8%). Every eval document is excluded, so the test rows are identical to the
+  original plots → directly paired.
+- Preset `evalmatched-longqa`: 2048-token prefixes, stride 2 (1024 positions/doc × 50 = fineweb-16k-s16 sample count).
+  Eligible ≥2048: 150 Q / 75 CNLI / 24 B → base draw 34/14/2, selection 14/10/1 (QuALITY-heavy; CNLI docs are short).
+- KVLingo distill stream = the same corpus (opt-in exception to the FineWeb pin): d150 (pool-limited; 298 docs ≥1024).
+- Configs: ridge / hf_d50_nocal / kv_r16_d150 @evalmatched-longqa, fit + long QA, 1.7→4 and 4→8.
+  Length control (FineWeb at the same 2k/stride 2): ridge / hf_d50_nocal @fineweb-2k-s2 (1.7→4).
+- Plots: crosses (same colour as the matching FineWeb-dense series) on quality/contractnli/bamboo plots.
