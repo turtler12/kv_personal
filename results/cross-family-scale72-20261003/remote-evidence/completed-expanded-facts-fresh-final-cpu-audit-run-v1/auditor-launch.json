@@ -1,0 +1,37 @@
+{
+  "admission_proof_sha256": {
+    "expanded-facts-evaluation-v1/audits-v1/checkpoint-hash-validation.json": "b9ba2f850d4676c50532801ff35ee396bbe05c7fe747bd69ebc4965b1aedd3e0",
+    "expanded-facts-evaluation-v1/audits-v1/completed-cpu-audits.json": "62f34bf7dab29897eba9ed30df1beeee8f42b2a01c2fd008f60c263be67334dd",
+    "expanded-facts-evaluation-v1/audits-v1/development-tokenizer-audit.json": "f7701f51ba0c6737d0855c73b469cd5adcd4a4de1ff00b5eeda876d677311270",
+    "expanded-facts-evaluation-v1/audits-v1/generated-token-decode-audit.json": "2abfd4f337177f2ad5343c6d7e232e7d1e94fd4a4915788294cdae8b3efb863d",
+    "expanded-facts-evaluation-v1/independent-development-validation.json": "6f9dcd8ffad1b918bc0eb6a63e4bd72582c6496094b60ea625874796de96352b"
+  },
+  "auditor_sha256": "0946052a3342da591ee96d0de71b01c00ca29138d954c1a2c2e372af911951d6",
+  "command": [
+    "/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python",
+    "-u",
+    "/home/ubuntu/cross-family-scale72-20261003/completed-expanded-facts-fresh-final-audit-src-v1/run_completed_expanded_facts_fresh_final_audit_v1.py",
+    "--root",
+    "/home/ubuntu/cross-family-scale72-20261003"
+  ],
+  "cpu_only": true,
+  "final_artifact_sha256": {
+    "expanded-facts-fresh-final-v1-final-exit.json": "6104c7ef6384f577454d2657e171f768f107b400d186a1a4069ddf1e16239e21",
+    "expanded-facts-fresh-final-v1-final-supervisor.json": "ba5478fa5fed8b1bed1d531ad1746d36fcdc78f9fefd9fb97e8b808e697d16b1",
+    "expanded-facts-fresh-final-v1/final/DONE.json": "75c3cf4b9d2523a1c947a30671a53477c4f81a73030ee16b97444f061bd75373",
+    "expanded-facts-fresh-final-v1/final/rows.jsonl": "6a18d671b876d7748d81e20144592398f413b825f15e0e79344659987d2c4177",
+    "expanded-facts-fresh-final-v1/final/summary.json": "ed8f85fd125daf212e197224dfd99c3b4b8cfeaa32ffbaad7475a042b713fb81",
+    "expanded-facts-fresh-final-v1/final/warmup-8k.json": "b42cfe3a9ed8e907acc95610d61a097fa8bcda055908785e606f7aeffe7b131e",
+    "expanded-facts-fresh-final-v1/provenance.json": "18dc43a5e503cec5021f5f832c39e22ed19baba0870a9c07f83d880935b23210"
+  },
+  "fresh_final_source_sha256": {
+    "deployment-manifest.json": "3c8daec236fba00a8ee661e6a5e9f62519698650d600307348e8a5e009f4075d",
+    "evaluate_expanded_facts_fresh_final_v1.py": "a7c397c4c8cb6b104e527a3bedeb89147c47f8ad8627d01f2fffbd5e58579cf2",
+    "supervise_expanded_facts_fresh_final_v1.py": "c20d8261ff82d4db58ab64ad5bd108c3070c56dd09929f1d04a05881945e9d66"
+  },
+  "pid": 2751241,
+  "schema_version": "scale72-expanded-facts-fresh-final-cpu-wrapper/v1",
+  "source_manifest_sha256": "68718058cd5dc4f5a62b7b6eada9272ae34d16bb446501d163ba3e6bedabd42d",
+  "source_version": "completed-expanded-facts-fresh-final-audit-src-v1",
+  "started": 1791324902.5384421
+}

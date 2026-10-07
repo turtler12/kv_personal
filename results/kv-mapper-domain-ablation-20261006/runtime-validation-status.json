@@ -1,0 +1,14 @@
+[
+  {
+    "host": "68.209.74.213",
+    "code": 0,
+    "stdout": "{\n  \"phase\": \"complete\",\n  \"finished_unix\": 1791319697.4935186,\n  \"commands_completed\": 1\n}\n........................                                                 [100%]\n24 passed in 3.97s\n[W1006 20:48:17.548451288 AllocatorConfig.cpp:28] Warning: PYTORCH_CUDA_ALLOC_CONF is deprecated, use PYTORCH_ALLOC_CONF instead (function operator())\n",
+    "stderr": ""
+  },
+  {
+    "host": "68.209.73.165",
+    "code": 0,
+    "stdout": "{\n  \"phase\": \"complete\",\n  \"finished_unix\": 1791319698.2994096,\n  \"commands_completed\": 1\n}\n........................                                                 [100%]\n24 passed in 4.72s\n[W1006 20:48:17.649741055 AllocatorConfig.cpp:28] Warning: PYTORCH_CUDA_ALLOC_CONF is deprecated, use PYTORCH_ALLOC_CONF instead (function operator())\n",
+    "stderr": ""
+  }
+]

@@ -1,0 +1,59 @@
+{
+  "actual_postrun_cpu_proof_completed": false,
+  "deployed": false,
+  "draft_sources_frozen": false,
+  "file_sha256": {
+    "CPU-AUDITS-READINESS-expanded-facts-v1.md": "de605ac754f2013bd4c6a02309da2bda4532ad7a8db99dbf41870297e48ca6fa",
+    "CPU-OPERATIONS-READINESS-expanded-facts-v1.md": "222e5865dc10fca883973fc2d7a5a973bdf967d472304b4c97da16c358a073f5",
+    "LOCAL-VALIDATION-READINESS-expanded-facts-v1.md": "e04b811fa4cae77d32ab5847392bc368b84790c8a22e1af66c0213d3ab00295b",
+    "OPERATIONS-READINESS-expanded-facts-evaluation-v1.md": "a8faac081bc6213fc6886bac72dbf4d3524f367b47bc29ff9c88d98d32cad890",
+    "deploy_completed_expanded_facts_audits_v1.py": "ba9bc5cb319b66cfa46dd7fa1139b0ea23163ed5ed4aea1711c2efdd147524f6",
+    "deploy_expanded_facts_evaluation_v1.py": "7307508480ebc976120ada1c2129411e52e3caa9f8c9cc42f361a6b8c05f67ed",
+    "inspect_expanded_facts_evaluation_v1.py": "7ee223fc2a205b1f36e53431589b3e6f0556e378f9f52df20cbf5f92778c4f8f",
+    "retrieve_completed_expanded_facts_audits_v1.py": "cc3413c3eb68631cd33cabe409ba67d75c2082903b104ab5d46783e134e22b1a",
+    "run_completed_expanded_facts_audits_v1.py": "e4ef732fb26de55fd720720191b9c379260c4142652861412bc9388a63be43b6",
+    "run_completed_expanded_facts_decode_audit_v1.py": "ddbbc0ed458a732e654b16d3e7d8c87babdd5e813b153ba20d13fa15bbbd14f7",
+    "supervise_expanded_facts_evaluation_v1.py": "f652a1fafac01a827257210ef88ba097b93a5ca7f691203562c732aef3c8044f",
+    "test_completed_expanded_facts_audit_utilities_v1.py": "a849f2f939a629dd04162c7731cec7d609bc6c102f41f69c984f311147bcbcd0",
+    "test_expanded_facts_evaluation_operations_v1.py": "84402c4f0214c62b36bd1156aba8693401b50383ea8fd8c85df7db859462c365",
+    "test_run_completed_expanded_facts_audits_v1.py": "32450a594f75434f9443e6e207e8309229534fd629dba8275d8d75e9a1de25a0",
+    "test_run_completed_expanded_facts_decode_audit_v1.py": "313ea0a98010d96e2e48fbd7b5203a6df0a61788a612fdaf75195e26f1e2fa18",
+    "test_validate_expanded_facts_development_v1.py": "c0285b56bc2560bff7f4606e6d0cb761f09185c6bee552098445d64453090e75",
+    "validate_expanded_facts_development_v1.py": "9d311adcc86c28b490ae4b819a72b4b1a80412457574da80cea7036dcf3594d5"
+  },
+  "final_data_accessed": false,
+  "gpu_evaluation_run": false,
+  "preceding_evaluator_retriever_review": {
+    "path": "remote-evidence/expanded-facts-downstream-local-review-v1.json",
+    "sha256": "73115d9952818b369bcc2dc90bc47f601774a9e6093b94cdbac995779639d85a"
+  },
+  "private_checkpoint_or_input_transfer": false,
+  "recorded_at_utc": "2026-10-06T04:41:03.525118+00:00",
+  "remaining": [
+    "Observe the existing training supervisor only; never launch a duplicate.",
+    "Retrieve completed metadata through the frozen inspector and four-file metadata extension, then populate actual training pins.",
+    "Freeze the evaluated evaluator/supervisor bundle after source review; bind its exact manifest in external utilities and run CPU preflight.",
+    "Run fixed development once under the shared lock, then freeze and run the two CPU proof phases with actual result hashes.",
+    "Retrieve only allowed outputs, populate the independent local validator, and recompute all 79 gates.",
+    "Final remains disabled until independent development acceptance and a separately reviewed final integration."
+  ],
+  "schema_version": "scale72-expanded-facts-downstream-integration-review/v1",
+  "scientific_acceptance_claimed": false,
+  "scope": "Local draft evaluation operations, original-host CPU proof scripts and utilities, and independent metadata-only validator; no completed expanded evaluation or scientific acceptance claim.",
+  "unresolved_pins_refuse_before_remote_access": true,
+  "verification": {
+    "continuous_inherited_lock_verified_by_fixtures": true,
+    "cpu_preparation_proof_matches_independent_metadata_assembler": true,
+    "cpu_proof_tests": 50,
+    "cpu_utility_tests": 62,
+    "evaluation_operations_tests": 23,
+    "frozen_nine_file_training_source_still_matches_manifest": true,
+    "independent_cross_module_review": "Artifact names, proof schemas, phase order, inherited lock, and actual selection-product placement agree.",
+    "local_validator_tests": 63,
+    "original_host_deployment_check_before_mutation": true,
+    "pyright_errors": 0,
+    "pyright_warnings": 0,
+    "pytest_passed": 198,
+    "ruff": "All checks passed"
+  }
+}

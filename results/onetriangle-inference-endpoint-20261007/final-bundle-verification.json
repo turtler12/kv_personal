@@ -1,0 +1,10 @@
+{
+  "bundle": "endpoint-final.tar.gz",
+  "files": 37,
+  "sha256": "f7f1223ce0dd5d5b2d1427772768689f5bfa137a704f908907688d8610c4ad1b",
+  "all_entries_match_current_sources": true,
+  "runtime_source_hashes_match_deployed_v3": true,
+  "weights_included": false,
+  "deployed_bundle": "endpoint-v3.tar.gz",
+  "benchmark_client_uploaded_separately": true
+}

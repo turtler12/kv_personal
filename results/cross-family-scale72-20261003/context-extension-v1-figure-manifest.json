@@ -1,0 +1,17 @@
+{
+  "canonical_validation_sha256": "c67986965acd053dc6749fd98811393107a5a3ce10b50114d8726243265f5ed5",
+  "checkpoint_sha256": "6862f4c1a5b83dfe325a73ba066155d4b8ba02c0af4d4667dcfe47124f03cad2",
+  "files": {
+    "context-extension-v1-latency.pdf": "a35ddb85d6afa0870451a6ffaeb9a148c97bc56a521c7c864571b253526d76e3",
+    "context-extension-v1-latency.png": "1187976391cfb485b4a9e79821c71c2d9734e6c040cbec5853d35d8c2aa38b2e",
+    "context-extension-v1-plot-data.json": "325fac646881e97f60ad8124d8dfee72ca48c78ccfcbdf240f1ecf2ab39f84da",
+    "context-extension-v1-quality.pdf": "50d36619b818b173f20813c4afe312494999b549077a932f42c5cc4ad28b1db4",
+    "context-extension-v1-quality.png": "31865da206aedba4660acbd145d8392cb7c7ddd841f1ad1bcd712654089aebea"
+  },
+  "plotter_sha256": "dd875c9d9d0b36d8531a0658a52489474e3238906bf4c84b9c14692c8d1f0f62",
+  "quality_acceptance_passed": false,
+  "quality_gate_count": 60,
+  "scope": "Synthetic eight-record recall with repeated filler; 64 dependent fact sets across three total-token budgets; trained through8K;16K/32K extrapolation",
+  "validator_sha256": "beb23eace4a3bf0730d9aeab1a8313e39240f9b6e9b13396e0daec97296c4084",
+  "visual_review_pending": true
+}

@@ -1,0 +1,65 @@
+{
+  "accepted_at_utc": "2026-10-06T07:11:14.511096+00:00",
+  "approved": true,
+  "arm_case_rows": 64,
+  "cases": 32,
+  "collector": {
+    "bytes": 67096,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/workspace-cleanup-retry-v1/collector-replay-v2.py",
+    "sha256": "4e50035ddb54d562a3e7ad398bf72f38a5a84f7e1742c7633d8f3c917a181b74"
+  },
+  "collector_review": {
+    "bytes": 1463,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/workspace-cleanup-retry-v1/collector-replay-v2-independent-review.json",
+    "sha256": "df2cbba75fefcf93fab868084c8bdce2a218d8bae06fd2e9b3258992b8a5211c"
+  },
+  "config": {
+    "bytes": 7916,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/workspace-cleanup-retry-v1/protocol-gh200-v1.json",
+    "sha256": "b991b32a5e352fbf91d80a1e3eaa3fc3f5cf28bd9329e41eed32bc0f1e88022d"
+  },
+  "external_owner_baseline_preserved": true,
+  "historical_tensor_hashes": 0,
+  "metadata_files": 24,
+  "metric_rows": 5120,
+  "native_parity_valid": true,
+  "new_tensor_writes": 0,
+  "numerical_screen_passed": true,
+  "original_lock_released": true,
+  "physical": {
+    "bytes": 22201,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/workspace-cleanup-retry-v1/physical-v1.json",
+    "sha256": "cdf4c8abe9bdda6c5bcebc949dea7c1e853ee65d8735dc0f8516d211446e6e07"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "raw_response": {
+    "bytes": 8799576,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/workspace-cleanup-retry-v1/raw-metadata-collection-v1.stdout",
+    "sha256": "1186e80004110b3be2d64ed4813a748c2a6de681675c13ad767e5bde8500816f"
+  },
+  "result": {
+    "bytes": 3520,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/workspace-cleanup-retry-v1/result-v1.json",
+    "sha256": "1a5e12b53d47b8eab31a338f23b8e12a40929ed1c6ecb58e7d26a19ffe340638"
+  },
+  "reviewed_by": "/root/local_probe_review",
+  "route_qualified": false,
+  "schema": "qwen-granite-fresh-map-initialization-screen-independent-acceptance/v1",
+  "scope": "Previously exposed TRAIN mechanism feasibility; prerequisite for preparing exactly one fixed paired960+960 training. No answer accuracy, quality certification, or optimal-map claim.",
+  "strict_zero_final_cleanup": true,
+  "strict_zero_initialization_cleanup": true,
+  "summary": {
+    "bytes": 154366,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/workspace-cleanup-retry-v1/summary-v1.json",
+    "sha256": "f73510023340802c996a0ac892183b95b32bd85509b88a620e3e1a22375158bc"
+  },
+  "task_pids_absent": [
+    580531,
+    580532
+  ],
+  "tensor_files": 0,
+  "verdict": "ACCEPT_VALID_FRESH_MAP_INITIALIZATION_SCREEN",
+  "winner_selected": false
+}

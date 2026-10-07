@@ -1,0 +1,101 @@
+{
+  "id": "pilot-screen-v1",
+  "commands": [
+    {
+      "argv": [
+        "/home/ubuntu/kv-domain-ablation-20261006/.venv/bin/python",
+        "demos/onetriangle-transfer/domain_ablation_train.py",
+        "capture",
+        "--source",
+        "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218",
+        "--target",
+        "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-32B/snapshots/9216db5781bf21249d130ec9da846c4624c16137",
+        "--output",
+        "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-C",
+        "--manifest",
+        "/home/ubuntu/kv-domain-ablation-20261006/repo/results/kv-mapper-domain-ablation-20261006/data/pilot-v1/manifests/C.train.jsonl",
+        "--manifest",
+        "/home/ubuntu/kv-domain-ablation-20261006/repo/results/kv-mapper-domain-ablation-20261006/data/pilot-v1/manifests/G.dev.jsonl",
+        "--manifest",
+        "/home/ubuntu/kv-domain-ablation-20261006/repo/results/kv-mapper-domain-ablation-20261006/data/pilot-v1/manifests/D.dev.jsonl",
+        "--manifest",
+        "/home/ubuntu/kv-domain-ablation-20261006/repo/results/kv-mapper-domain-ablation-20261006/data/pilot-v1/manifests/C.dev.jsonl"
+      ],
+      "timeout_seconds": 1800
+    },
+    {
+      "argv": [
+        "/home/ubuntu/kv-domain-ablation-20261006/.venv/bin/python",
+        "demos/onetriangle-transfer/domain_ablation_train.py",
+        "train",
+        "--target",
+        "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-32B/snapshots/9216db5781bf21249d130ec9da846c4624c16137",
+        "--captures",
+        "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-C",
+        "--output",
+        "/home/ubuntu/kv-domain-ablation-20261006/runs/pilot-v1-C-20261006",
+        "--seed",
+        "20261006",
+        "--steps",
+        "192",
+        "--lr",
+        "0.000001",
+        "--max-grad-norm",
+        "1",
+        "--eval-every",
+        "48",
+        "--checkpoint-every",
+        "48"
+      ],
+      "timeout_seconds": 3600
+    },
+    {
+      "argv": [
+        "/home/ubuntu/kv-domain-ablation-20261006/.venv/bin/python",
+        "demos/onetriangle-transfer/domain_ablation_train.py",
+        "capture",
+        "--source",
+        "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218",
+        "--target",
+        "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-32B/snapshots/9216db5781bf21249d130ec9da846c4624c16137",
+        "--output",
+        "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M",
+        "--manifest",
+        "/home/ubuntu/kv-domain-ablation-20261006/repo/results/kv-mapper-domain-ablation-20261006/data/pilot-v1/manifests/M.train.jsonl",
+        "--manifest",
+        "/home/ubuntu/kv-domain-ablation-20261006/repo/results/kv-mapper-domain-ablation-20261006/data/pilot-v1/manifests/G.dev.jsonl",
+        "--manifest",
+        "/home/ubuntu/kv-domain-ablation-20261006/repo/results/kv-mapper-domain-ablation-20261006/data/pilot-v1/manifests/D.dev.jsonl",
+        "--manifest",
+        "/home/ubuntu/kv-domain-ablation-20261006/repo/results/kv-mapper-domain-ablation-20261006/data/pilot-v1/manifests/C.dev.jsonl"
+      ],
+      "timeout_seconds": 1800
+    },
+    {
+      "argv": [
+        "/home/ubuntu/kv-domain-ablation-20261006/.venv/bin/python",
+        "demos/onetriangle-transfer/domain_ablation_train.py",
+        "train",
+        "--target",
+        "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-32B/snapshots/9216db5781bf21249d130ec9da846c4624c16137",
+        "--captures",
+        "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M",
+        "--output",
+        "/home/ubuntu/kv-domain-ablation-20261006/runs/pilot-v1-M-20261006",
+        "--seed",
+        "20261006",
+        "--steps",
+        "192",
+        "--lr",
+        "0.000001",
+        "--max-grad-norm",
+        "1",
+        "--eval-every",
+        "48",
+        "--checkpoint-every",
+        "48"
+      ],
+      "timeout_seconds": 3600
+    }
+  ]
+}

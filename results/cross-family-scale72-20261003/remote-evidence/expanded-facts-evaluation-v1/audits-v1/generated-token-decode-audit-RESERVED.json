@@ -1,0 +1,16 @@
+{
+  "audit_source_sha256": {
+    "run_completed_expanded_facts_audits_v1.py": "12f56af4a5b5849d35cdeb8c2f977f1b59b6f81ba04174519f0d32c4154f6da7",
+    "run_completed_expanded_facts_decode_audit_v1.py": "ddbbc0ed458a732e654b16d3e7d8c87babdd5e813b153ba20d13fa15bbbd14f7"
+  },
+  "campaign": "expanded-facts-evaluation-v1",
+  "cpu_only": true,
+  "development_supervisor_sha256": "21c1506f71e06a48165fa83c2ceb52c4120942e404e7a7b75ae8ecf5d22709d0",
+  "lock_inode": 26062851,
+  "pid": 2745910,
+  "schema_version": "scale72-expanded-facts-decode-audit-attempt/v1",
+  "source_manifest_sha256": "089c19556dc6d3d7705ee4154183c0b70791927a5610df9fb0a97bed070635f5",
+  "source_version": "completed-expanded-facts-audit-src-v1",
+  "started": 1791321444.4277985,
+  "status": "reserved"
+}

@@ -1,0 +1,266 @@
+{
+  "actual_token_ranges": {
+    "measured": {
+      "16384": {
+        "empty_tokens": {
+          "max": 42,
+          "min": 41
+        },
+        "source_tokens": {
+          "max": 16386,
+          "min": 16377
+        },
+        "suffix_tokens": {
+          "max": 16,
+          "min": 15
+        },
+        "target_prefix_tokens": {
+          "max": 16361,
+          "min": 16353
+        },
+        "unused_budget_tokens": {
+          "max": 7,
+          "min": 0
+        }
+      },
+      "32768": {
+        "empty_tokens": {
+          "max": 42,
+          "min": 41
+        },
+        "source_tokens": {
+          "max": 32770,
+          "min": 32761
+        },
+        "suffix_tokens": {
+          "max": 16,
+          "min": 15
+        },
+        "target_prefix_tokens": {
+          "max": 32745,
+          "min": 32737
+        },
+        "unused_budget_tokens": {
+          "max": 7,
+          "min": 0
+        }
+      },
+      "8192": {
+        "empty_tokens": {
+          "max": 42,
+          "min": 41
+        },
+        "source_tokens": {
+          "max": 8194,
+          "min": 8185
+        },
+        "suffix_tokens": {
+          "max": 16,
+          "min": 15
+        },
+        "target_prefix_tokens": {
+          "max": 8169,
+          "min": 8161
+        },
+        "unused_budget_tokens": {
+          "max": 7,
+          "min": 0
+        }
+      }
+    },
+    "smoke": {
+      "16384": {
+        "empty_tokens": {
+          "max": 42,
+          "min": 42
+        },
+        "source_tokens": {
+          "max": 16384,
+          "min": 16384
+        },
+        "suffix_tokens": {
+          "max": 16,
+          "min": 16
+        },
+        "target_prefix_tokens": {
+          "max": 16360,
+          "min": 16360
+        },
+        "unused_budget_tokens": {
+          "max": 0,
+          "min": 0
+        }
+      },
+      "32768": {
+        "empty_tokens": {
+          "max": 42,
+          "min": 42
+        },
+        "source_tokens": {
+          "max": 32768,
+          "min": 32768
+        },
+        "suffix_tokens": {
+          "max": 16,
+          "min": 16
+        },
+        "target_prefix_tokens": {
+          "max": 32744,
+          "min": 32744
+        },
+        "unused_budget_tokens": {
+          "max": 0,
+          "min": 0
+        }
+      },
+      "8192": {
+        "empty_tokens": {
+          "max": 42,
+          "min": 42
+        },
+        "source_tokens": {
+          "max": 8192,
+          "min": 8192
+        },
+        "suffix_tokens": {
+          "max": 16,
+          "min": 16
+        },
+        "target_prefix_tokens": {
+          "max": 8168,
+          "min": 8168
+        },
+        "unused_budget_tokens": {
+          "max": 0,
+          "min": 0
+        }
+      }
+    }
+  },
+  "buckets": [
+    8192,
+    16384,
+    32768
+  ],
+  "campaign": "context-extension-v1",
+  "case_projection_sha256": "8ac89701d48e4460f52847fbaf74a2ff9242f1ec7bccae8d7de8a01483c9ee8f",
+  "checkpoint_payloads_loaded": false,
+  "counterfactual_answers_changed": 195,
+  "cpu_only": true,
+  "cuda_initialized": false,
+  "exclusion_nonoverlap": true,
+  "exclusions": {
+    "all_prior_identity_sources_covered": true,
+    "consumed_final_covered_by_registry": true,
+    "consumed_final_identities": 128,
+    "current_train_dev_test_warmup_identities": 424,
+    "excluded_identities": 2196,
+    "excluded_identities_sha256": "bfbe5510baeee746808e4496e9f94404ca7c48c1e6799e27ea18850caf616aac",
+    "expanded_training_identities": 1024,
+    "historical_identities": 1004,
+    "old_final_file_bytes_read_this_run": 0,
+    "old_held_out_example_files_opened_this_run": false,
+    "prior_registry_development_file_bytes_read_for_exclusion": 940966,
+    "prior_registry_test_file_bytes_read_for_exclusion": 3757134,
+    "prior_registry_text_materialized_by_json_parser": true,
+    "private_training_schedule_read_for_identity_exclusion": true,
+    "registry_identities": 1428,
+    "registry_training_overlap": 256
+  },
+  "files": {
+    "generation-audit.json": "50c262591e18259d13fdab57e5c17cb648a8a040d660221b34510dc63bb9a0f4",
+    "measured-cases.json": "904076b45a23d900768135f4b56664145674765df4822c1c0622efa0ddc8a4f3",
+    "smoke-cases.json": "1b4396064a52d3faa4e12b4f1428c62c237a015608667feabdd7fcaadb3674a4"
+  },
+  "finished_at": 1791330509.2354121,
+  "fresh_factual_identities": 130,
+  "fresh_generation": true,
+  "generation_audit_sha256": "50c262591e18259d13fdab57e5c17cb648a8a040d660221b34510dc63bb9a0f4",
+  "geometry_failure_after_base_selection": "refuse without replacement",
+  "input_sha256": {
+    "expanded-facts-fresh-final-v1/audits-v1/final-cpu-audit.json": "5f2ad433d05cadc13b12e245eb9f4987ce1c503c45300719d1260e25d9901a5e",
+    "expanded-facts-src-v1/deployment-manifest.json": "2e81e7de48f46cd1b499b685cb3e27645bcde69fe276d73ac3e2c4b18409740d",
+    "expanded-facts-v1/config.json": "8500fad33f853f4480bc009a8cc34079d3a4e6c0e16cd2e21f9bb7d9abfcf1dd",
+    "expanded-facts-v1/prepare/DONE.json": "74b0b54341003c9663d697bbd6b5e2526aa9edf6b7baef784f49873557c89581",
+    "expanded-facts-v1/prepare/independent-audit.json": "732dc13731405c1d97351c24e56ca963d6c430505f8f3c70be9ea4b526d26195",
+    "expanded-facts-v1/prepare/schedule.json": "c48180ceb42ca0897108281f06419e07a8cdf5e8c2ed3902d31119faedaf8f6f",
+    "expanded-facts-v1/train/DONE.json": "67788263f74a529f0074b7763c1c5d168695da89095c649603ecdaaf020da524",
+    "public-model-manifest.json": "3afe5d99b403a36af77a8e0c7e5709091bc4543a9f30d329a2b38109020b20ea",
+    "src-v10/deployment-manifest.json": "58a3d5c807d21be5fff3a0a279b2fb6935fda5df1f11e59f19dd7d5463e951f6",
+    "training-identity-registry-v1/DONE.json": "8be4c834cb8673314864dc25d866c0c4dfb070545639c28b2825ce2d158318bf",
+    "training-identity-registry-v1/registry.json": "b2b7cb031e4647e5e821153d5bb7a8895bfc690acc438c75d352cda6c02fcf62"
+  },
+  "max_new_tokens": 8,
+  "measured_bases": 64,
+  "measured_cases": 192,
+  "measured_cases_sha256": "904076b45a23d900768135f4b56664145674765df4822c1c0622efa0ddc8a4f3",
+  "measured_filler_placement_counts_per_bucket": {
+    "0": 22,
+    "1": 21,
+    "2": 21
+  },
+  "measured_question_index_counts_per_bucket": {
+    "0": 8,
+    "1": 8,
+    "2": 8,
+    "3": 8,
+    "4": 8,
+    "5": 8,
+    "6": 8,
+    "7": 8
+  },
+  "model_inference_performed": false,
+  "model_parameters_loaded": false,
+  "no_outcome_based_retries": true,
+  "old_final_data_bytes_read": false,
+  "padding_maximal": true,
+  "preparer_sha256": "610326680143221f72b8f184519716ca846684b228ceb403f2fd16e5e5d6a759",
+  "prior_model_outcomes_used_for_generation": false,
+  "private_cases_exported": false,
+  "private_token_arrays_exported": false,
+  "question_selection": "base_index % 8; fixed across all lengths",
+  "reservation_sha256": "77f99f7e124525452d9501c6f025e4b750b3b1fe812e3de99eba8655bfb2761b",
+  "same_bases_queries_and_placements_across_lengths": true,
+  "schema_version": "scale72-context-extension-preparation/v1",
+  "seed": 202610067,
+  "short_base_generator": "src-v10 cross_family_scale_data.generate_splits; test64/warmup1; buckets128",
+  "smoke_bases": 1,
+  "smoke_cases": 3,
+  "smoke_cases_sha256": "1b4396064a52d3faa4e12b4f1428c62c237a015608667feabdd7fcaadb3674a4",
+  "smoke_guarantees_worst_case_measured_source_length": false,
+  "smoke_measurement_disjoint": true,
+  "source_manifest_sha256": "af8dea922885e04a458917f6b35c88ec7b98a52a166d2b8b578726b5fe80972f",
+  "status": "complete",
+  "token_boundaries_checked": true,
+  "tokenizer_bindings": {
+    "source": {
+      "files_sha256": {
+        "config.json": "29e4c210b0d6ac178b16b2a255a568bdb23b581e50ca1ef6a6d071dd85704e6e",
+        "generation_config.json": "189fb0c0d7fd8a527db217c0a60a0e013f0394cd8800f9697a666a9e75e5f7fd",
+        "special_tokens_map.json": "6f38c73729248f6c127296386e3cdde96e254636cc58b4169d3fd32328d9a8ec",
+        "tokenizer.json": "79e3e522635f3171300913bb421464a87de6222182a0570b9b2ccba2a964b2b4",
+        "tokenizer_config.json": "24e8a6dc2547164b7002e3125f10b415105644fcf02bf9ad8b674c87b1eaaed6"
+      },
+      "max_position_embeddings": 131072,
+      "path": "/home/ubuntu/cross-family-scale72-20261003/models/models--NousResearch--Meta-Llama-3.1-8B-Instruct/snapshots/d10aef7999a2b5ba950ab3974312feeedbfe0b77",
+      "repository": "NousResearch/Meta-Llama-3.1-8B-Instruct",
+      "revision": "d10aef7999a2b5ba950ab3974312feeedbfe0b77"
+    },
+    "target": {
+      "files_sha256": {
+        "config.json": "14ca217334fe0fd10148413592d68c99eeb33431ed89c1afa130fee560be2a29",
+        "generation_config.json": "ea35dfb6fc5051b01114f9b995820d55dab01ed33ee490f6378b442af82c09f9",
+        "merges.txt": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3",
+        "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+        "tokenizer_config.json": "5b5d4f65d0acd3b2d56a35b56d374a36cbc1c8fa5cf3b3febbbfabf22f359583",
+        "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+      },
+      "max_position_embeddings": 32768,
+      "path": "/home/ubuntu/cross-family-scale72-20261003/models/models--Qwen--Qwen2.5-72B-Instruct/snapshots/1793d8dc84ca3da170f80213bdb82b082f9a65c0",
+      "repository": "Qwen/Qwen2.5-72B-Instruct",
+      "revision": "1793d8dc84ca3da170f80213bdb82b082f9a65c0"
+    }
+  },
+  "total_budget_policy": "target_prefix_tokens + suffix_tokens + max_new_tokens <= bucket",
+  "validation_passed": true
+}

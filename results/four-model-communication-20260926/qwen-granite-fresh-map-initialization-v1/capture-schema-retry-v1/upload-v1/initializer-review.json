@@ -1,0 +1,35 @@
+{
+  "accepted_solver": {
+    "bytes": 18722,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-generalization-v1/upload-v1/selected_layer_training.py",
+    "sha256": "a93dc942903284e0bd0f36b02ee236f57ecaa68d7e8408d653d55f2edb2d55aa"
+  },
+  "approved": true,
+  "evaluated_map_binding": {
+    "bytes": 9382,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/training-v1/direct_map_initialization.py",
+    "sha256": "895a78ff7edee430a6bb16da7736049efec536e5c9d17a6fb5b657532a1295a6"
+  },
+  "initializer": {
+    "bytes": 16202,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/exact_map_initializer.py",
+    "sha256": "777a0c7a30d859b2ae2ae11e221a417bc1edd8cee1a2d505ad4564e521cff562"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "recorded_by": "/root",
+  "reviewed_at_utc": "2026-10-06T05:55:02.384290+00:00",
+  "reviewed_by": "/root/local_probe_review",
+  "route_qualified": false,
+  "schema": "qwen-granite-fresh-map-initialization-exact-map-initializer-independent-review/v1",
+  "static_checks": "Required venv Pyright/Ruff/AST clean; test-only typing repair closed",
+  "test": {
+    "bytes": 11505,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/test_exact_map_initializer.py",
+    "sha256": "3837f00f9770b5fa9c13ed053bf91815ee4d0a6d4edcadaf776b7792fefd5125"
+  },
+  "tests_passed": 18,
+  "verdict": "APPROVE_EXACT_MAP_INITIALIZER",
+  "winner_selected": false
+}

@@ -1,0 +1,14 @@
+[
+  {
+    "host": "68.209.74.213",
+    "code": 0,
+    "stdout": "{\n  \"schema\": \"kv-domain.setup.v1\",\n  \"phase\": \"complete\",\n  \"unix\": 1791319353.5220752,\n  \"pid\": 1863239,\n  \"runtime\": {\n    \"torch\": \"2.9.1+cu128\",\n    \"transformers\": \"4.57.3\",\n    \"accelerate\": \"1.12.0\",\n    \"numpy\": \"1.26.4\",\n    \"cuda_devices\": 2\n  }\n}\n\nFetching 12 files:   0%|          | 0/12 [00:00<?, ?it/s]\nFetching 12 files: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 12/12 [00:00<00:00, 3903.49it/s]\n{\"model\": \"Qwen/Qwen3-8B\", \"path\": \"/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218\"}\n\nFetching 24 files:   0%|          | 0/24 [00:00<?, ?it/s]\nFetching 24 files: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 24/24 [00:00<00:00, 4455.11it/s]\n{\"model\": \"Qwen/Qwen3-32B\", \"path\": \"/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-32B/snapshots/9216db5781bf21249d130ec9da846c4624c16137\"}\n{\"schema\": \"kv-domain.setup.v1\", \"phase\": \"complete\", \"unix\": 1791319353.5220752, \"pid\": 1863239, \"runtime\": {\"torch\": \"2.9.1+cu128\", \"transformers\": \"4.57.3\", \"accelerate\": \"1.12.0\", \"numpy\": \"1.26.4\", \"cuda_devices\": 2}}\n",
+    "stderr": ""
+  },
+  {
+    "host": "68.209.73.165",
+    "code": 0,
+    "stdout": "{\n  \"schema\": \"kv-domain.setup.v1\",\n  \"phase\": \"download-public-models\",\n  \"unix\": 1791319350.2627487,\n  \"pid\": 7747,\n  \"models\": {\n    \"Qwen/Qwen3-8B\": \"b968826d9c46dd6066d109eabc6255188de91218\",\n    \"Qwen/Qwen3-32B\": \"9216db5781bf21249d130ec9da846c4624c16137\"\n  }\n}\nRequirement already satisfied: MarkupSafe>=2.0 in ./.venv/lib/python3.10/site-packages (from jinja2->torch>=2.0.0->accelerate==1.12.0) (3.0.3)\nInstalling collected packages: urllib3, tqdm, tomli, safetensors, regex, pyyaml, pygments, psutil, pluggy, packaging, numpy, iniconfig, idna, hf-xet, exceptiongroup, charset_normalizer, certifi, requests, pytest, huggingface-hub, tokenizers, accelerate, transformers\nSuccessfully installed accelerate-1.12.0 certifi-2026.7.22 charset_normalizer-3.5.2 exceptiongroup-1.3.1 hf-xet-1.7.0 huggingface-hub-0.36.0 idna-3.20 iniconfig-2.3.0 numpy-1.26.4 packaging-26.3 pluggy-1.6.0 psutil-7.2.2 pygments-2.21.0 pytest-8.4.2 pyyaml-6.0.3 regex-2026.9.29 requests-2.34.2 safetensors-0.8.0 tokenizers-0.22.2 tomli-2.4.1 tqdm-4.70.1 transformers-4.57.3 urllib3-2.8.0\n{\"schema\": \"kv-domain.setup.v1\", \"phase\": \"download-public-models\", \"unix\": 1791319350.2627487, \"pid\": 7747, \"models\": {\"Qwen/Qwen3-8B\": \"b968826d9c46dd6066d109eabc6255188de91218\", \"Qwen/Qwen3-32B\": \"9216db5781bf21249d130ec9da846c4624c16137\"}}\n\nFetching 12 files:   0%|          | 0/12 [00:00<?, ?it/s]",
+    "stderr": ""
+  }
+]

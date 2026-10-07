@@ -1,0 +1,20 @@
+{
+  "aggregate_audit_transferred": true,
+  "canonical_audit_path": "expanded-facts-evaluation-v1/independent-development-validation.json",
+  "checkpoint_payloads_transferred": false,
+  "final_input_data_transferred": false,
+  "finished": 1791321895.2168627,
+  "independent_development_sha256": "6f9dcd8ffad1b918bc0eb6a63e4bd72582c6496094b60ea625874796de96352b",
+  "lock_inode": 26062851,
+  "phase": "deploy",
+  "private_data_transferred": false,
+  "reservation_sha256": "1c2127dc3ab0ff05a1d3765e6ffa9c729840de81888a6986ae0e0242691402da",
+  "source_files_sha256": {
+    "evaluate_expanded_facts_fresh_final_v1.py": "a7c397c4c8cb6b104e527a3bedeb89147c47f8ad8627d01f2fffbd5e58579cf2",
+    "supervise_expanded_facts_fresh_final_v1.py": "c20d8261ff82d4db58ab64ad5bd108c3070c56dd09929f1d04a05881945e9d66"
+  },
+  "source_manifest_sha256": "3c8daec236fba00a8ee661e6a5e9f62519698650d600307348e8a5e009f4075d",
+  "source_version": "expanded-facts-fresh-final-src-v1",
+  "started": 1791321895.2152696,
+  "status": "deployed"
+}

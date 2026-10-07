@@ -1,0 +1,80 @@
+{
+  "timestamp": "2026-10-07T06:21:28.561383+00:00",
+  "event": "lower_lr512_training_launched",
+  "remote_run": "runs/lower-lr512-v003-20261007T0621",
+  "controller_pid": 2817259,
+  "shared_lock_pid": 2817260,
+  "workers_segment1": {
+    "lr3e6_gpu01": 2817271,
+    "lr1e6_gpu23": 2817272
+  },
+  "parent": "joint480",
+  "parent_sha256": "4f137a80c474dc411d902b360cfe30bee5fa0f9a7cec02423d0049aba485b4b3",
+  "planned_new_updates": 512,
+  "planned_lineage_updates": 992,
+  "segments": [
+    {
+      "start": 6000,
+      "steps": 8
+    },
+    {
+      "start": 6024,
+      "steps": 40
+    },
+    {
+      "start": 6072,
+      "steps": 80
+    },
+    {
+      "start": 7001,
+      "steps": 64
+    },
+    {
+      "start": 7073,
+      "steps": 8
+    },
+    {
+      "start": 7089,
+      "steps": 56
+    },
+    {
+      "start": 8002,
+      "steps": 56
+    },
+    {
+      "start": 8066,
+      "steps": 72
+    },
+    {
+      "start": 9003,
+      "steps": 128
+    }
+  ],
+  "cpu_input_validation": "512 unique cases; six malformed blocks excluded before outcomes",
+  "source_version": "src-v003",
+  "new_source_exported": false,
+  "final_data_used": false,
+  "success": false,
+  "previous_completed_development": {
+    "lr1e5": {
+      "16384": [
+        10,
+        16
+      ],
+      "32768": [
+        7,
+        16
+      ]
+    },
+    "lr3e5": {
+      "16384": [
+        6,
+        16
+      ],
+      "32768": [
+        4,
+        16
+      ]
+    }
+  }
+}

@@ -1,14 +1,425 @@
-# Active run — 2026-10-06 04:26 UTC
+# COMPLETE — context extension validated and delivered
 
-expanded-facts-v1 launched once on the original host; supervisor2655757.
-Registry and preparation passed; independent CPU audit worker2657073 is running.
-At 04:26:39 it is alive at 100% CPU. The 512-base product retains all 128 original
-bases and has 128 per length. Shared lock retained; GPUs0–3 smoke/training start
-automatically only after audit passes. No duplicate or GPU training start yet.
-See CONTINUATION.md for exact evidence and the local downstream-draft owners.
-The local evaluator/retriever drafts pass 93 tests and static checks. All actual
-completion pins remain unresolved; neither draft has been deployed or run
-remotely. Final remains UNUSED and all 79 development gates stay unchanged.
+The user-requested frozen-mapper 8K/16K/32K extension is complete. Do not launch
+another measurement, training run, retry or CPU audit. Protocol validity passed;
+54/60 scientific gates passed, so the 16K/32K quality acceptance criteria were
+NOT met. Low-quality outcomes are retained, with no tuning or outcome-based retry.
+
+Deliverables:
+- CONTEXT-EXTENSION-RESULTS.md — final extension report with both figures.
+- context-extension-v1-raw.json — all 2880 measured and 45 smoke rows, exact
+  original byte representations, summaries, provenance, safe generation projection,
+  CPU proof, canonical validation and 29-artifact hash index.
+- context-extension-v1-layout-v2-quality.png/.pdf and latency.png/.pdf — final
+  visually checked figures. V1 renders are preserved; v2 only fixes footer layout.
+- context-extension-v1-layout-v2-visual-review.json and independent layout review.
+- remote-evidence/completed-context-extension-delivery-v1.json — completion receipt.
+
+Native scores 64/64 at all three budgets. Dense and sparse score 61/64 (95.31%),
+60/64 (93.75%), 58/64 (90.63%). Sparse first-answer-logit medians are 512.18,
+1051.89 and 2439.53 ms; native 2170.43, 4910.33 and 11864.24 ms. Median paired
+savings are 76.38%, 78.58% and 79.43%. Six failed gates cover sparse accuracy
+and the native gap at 16K/32K, plus both wrong-source thresholds at 32K (57/64).
+All timings include fresh source prefill and cold metadata. Transfer uses four
+H100s versus three for native, with identical Qwen receiver placement. This is
+synthetic eight-record recall with repeated filler and 64 shared bases. The mapper
+was trained through 8K; 16K/32K are context extrapolation, not general-language proof.
+
+Supervisor 2758895 completed at 1791340713.9499125 (2026-10-07 02:38:33 UTC).
+All four stages exited zero under continuously inherited lock 26062851. Its last
+CPU worker was 2781714. Both are absent in the completed snapshot:
+remote-evidence/snapshots/context-extension-v1-status-1791341012634748000.json.
+GPU 0–3 campaign workers are absent; unrelated GPU 4–7 jobs 2509666 and 2518292
+remain. Entire protected host 192.222.52.111 was untouched. No service changes.
+
+The complete-only retriever verified all 28 artifacts. Independent local validation
+and a second agent reproduced the canonical result, hashes, 2196-identity exclusion
+union with zero overlap, exact decoded output/terminal EOS, control/cache geometry,
+placement and paired arithmetic. All pre-outcome scientific function fingerprints
+remain unchanged; only the canonical figure digest was bound. The new layout v2
+changes output names and footnote presentation only. Root verified every raw byte
+roundtrip, every report link, canonical plot data, both PNGs and rendered PDFs;
+29 focused plotter tests, Ruff and Pyright passed.
+
+Canonical validation c67986965acd053dc6749fd98811393107a5a3ce10b50114d8726243265f5ed5.
+Raw JSON b34513e454d8a0ff7e85e5d8e824fdf5d8578e1b84f806a9d7617cd1c9cf658b.
+Report 0bf1aaa231f8ba409593e0777dc1eb06a9a8e8b173608caf4823decfff264bb0.
+Completion receipt 3eae49cb57b8fcc9c03e787dbb7355485f3d953627636b07ab4b578a9875a89e.
+
+The original completed 1K–8K final and its artifacts remain byte-for-byte unchanged.
+The existing finish-llama-to-qwen-scaling-runs follow-up is PAUSED after delivery,
+verified in remote-evidence/completed-context-extension-follow-up-paused-v1.json.
+Do not rerun this consumed dataset.
+
+## Historical context-extension status (preserved; do not execute pending steps)
+
+# Context extension measuring — checked 2026-10-06 23:55:46 UTC
+
+The user requested “what were the reuslts, also increase the context size” after
+completion. A NEW frozen-mapper context-extension-v1 run is active on the original
+host 209.20.157.40. Supervisor 2758895 launched ONCE at 1791330261.456575
+(23:44:21 UTC). Preparation and all 45 smoke requests across 8K/16K/32K
+completed successfully. Measurement began at 23:53:08 UTC with worker 2759925.
+The 23:55:46 UTC snapshot confirms both processes alive, 11/2880 measured rows,
+no runtime error, shared lock 26062851 and other GPU 4–7 jobs preserved.
+Snapshot: remote-evidence/snapshots/context-extension-v1-status-1791330946252301000.json.
+Use the inspector for current progress; NEVER repeat deploy/launch.
+
+Source namespacecontext-extension-src-v1 has immutablemanifest
+ af8dea922885e04a458917f6b35c88ec7b98a52a166d2b8b578726b5fe80972f.
+The four frozen source files are listed in deployment-manifest-context-extension-v1.json.
+Root integrated109focused tests plus Ruff/Pyright; independent reviews closed
+an actual decorated-EOS helper bug and smoke output/EOS equivalence omissions
+before deployment. No extension outcomes have been retrieved or used for tuning.
+
+Read CONTEXT-EXTENSION-PLAN-v1.md. Same frozenstep512 mapper, freshseed202610067,
+64newbases repeated3totalbudgets8K/16K/32K with fixedqueries/placements,
+3pairedrepeats and allcontrols; separate1base smoke. 32768budget includesquestion
+and8decodepositions, actualQwenlimit32768/noRoPEchange. 2196prioridentitiesexcluded,
+includingconsumedoldfinal; privatecases/tokens stayremote. CPU-onlyprepare → GPU
+smoke → GPUmeasured → CPU-onlyaudit run sequentiallyunderoneinheritedlock.
+Measuredevaluation retainsquality/outputdivergence ratherthanqualitytuning.
+
+Use research/kv-transfer/.venv/bin/python
+ results/cross-family-scale72-20261003/inspect_context_extension_v1.py
+for safeaggregateprogress. The independent validator, complete-only retriever and plotter are now reviewed.
+See remote-evidence/context-extension-postrun-readiness-v1.json for source/function
+fingerprints frozen before any outcomes were exposed. The59 additional validator,
+retriever and operations tests pass. The local validator SHA is
+beb23eace4a3bf0730d9aeab1a8313e39240f9b6e9b13396e0daec97296c4084.
+After the complete four-stage chain, retrieve_context_extension_v1.py verifies
+all28 allowlisted artifacts before export and local writes; no private cases or
+tensors. Run validate_context_extension_v1.py --output
+remote-evidence/context-extension-v1/independent-context-extension-validation.json.
+The plotter is bound to the validator and remains fail closed until its sole
+CANONICAL_AUDIT_SHA256 constant is filled from real completed validation. Preserve
+all function/normalized AST fingerprints; then render and visually verify figures.
+Do not change scientific logic based on extension outcomes.
+
+On completion retrieve exactallowlist and independentlyrecompute all60quality
+predicates and fullprotocolvalidity from2880measuredrows/192cases, with independent
+CPUproof covering2925smoke+measuredoutputs/exactterminalEOS. Keep protocolvalidity
+separatefromscientificacceptance. Deliverseparateextensionreport, completerawJSON,
+realPNG/PDFquality/timefigures; preserveoriginalRESULTS.md andfigures. If runtime
+fails, preserveattemptandfixonlyruntime innewsource/outputversion; no duplicate,
+no checkpointtuning, no droppedlonglength/controlarm. GPU0–3only; preserveGPU4–7
+andentire192.222.52.111. No service stop orprivatecheckpointtransfer.
+
+Existing follow-up finish-llama-to-qwen-scaling-runs is ACTIVE with a rewritten
+extension-only prompt (not the obsolete originalcampaign instructions). Pauseonly
+after extensionvalidatedresultsaredelivered. Reportactualprefixlengths,synthetic
+recall,16K/32Kextrapolation,shared64bases, and4transfer-vs3nativeH100placement.
+
+## Completed original campaign (preserved below)
+
+# COMPLETE — validated fresh final delivered — 2026-10-06 22:21 UTC
+
+The requested Llama3.1-8B → Qwen2.5-72B campaign is complete. Its first fresh final
+passes all79 unchanged gates under strict independent validation. Do not launch
+another campaign, final evaluation or CPU audit. All earlier attempts, failures,
+inputs, outputs and service data remain preserved. The completion follow-up is now PAUSED under the user's explicit completion
+condition; see remote-evidence/completed-follow-up-paused-v1.json.
+
+Deliverables in this directory:
+- RESULTS.md — final results, protocol, controls, limitations and prior outcomes.
+- fresh-final-expanded-facts-v1-raw.json — all3840raw rows plus real summary,
+  provenance, canonical validation, CPU proofs, selection and source hashes.
+- fresh-final-expanded-facts-v1-quality.png/.pdf and latency.png/.pdf.
+- fresh-final-expanded-facts-v1-visual-review.json — real PNG/PDF render checks.
+- remote-evidence/completed-expanded-facts-delivery-v1.json — complete delivery receipt.
+
+Native scores256/256; dense=sparse249/256 (97.27%). At1K/2K/4K/8K sparse scores
+63/63/62/61 outof64, versus64/64native at every length. Median sparse first-answer
+logit times130.60/179.32/286.04/518.47ms; native252.65/513.75/1039.33/2181.84ms.
+Paired time savings48.30%/65.11%/72.46%/76.23%. All controls pass: wrongsource
+250/256changed answers, wrongnative256/256, source/targetzero0/256, no-context44/256.
+All256counterfactual labels changed. Dense/sparse exact saved outputs and recorded
+termination agree; native/split-native agree. Same frozenstep512 mapper forquality
+andtiming, SHA6862f4c1a5b83dfe325a73ba066155d4b8ba02c0af4d4667dcfe47124f03cad2.
+
+Final supervisor2746995/worker2747142 finished1791324788.3797128, exit0.
+CPU wrapper2751240/auditor2751241 finished1791324918.9346337, exit0, CUDAfalse,
+continuously inherited campaign lock26062851. All14final and12CPU artifacts
+independently rehashed. No private final input cases, token arrays or tensors
+were exported. Finalproof verifies64bases/128original+counterfactual identities,
+zero train/dev/warmup/historical overlap,512answer-plus-EOS supervision pairs,
+3840decoded outputs and native/split/control forward/cache geometry. Independent
+review reproduces canonical validation and verifies all5source ASTs/61functions
+unchanged outside disclosed digest binding since pre-result review. All79focused
+tests pass; Ruff/Pyright clean. All4realfigures rendered and visually inspected.
+
+Canonical final validation:
+remote-evidence/expanded-facts-fresh-final-v1/independent-final-validation.json
+SHA95ed1757972c13601fe4544726913eb216619ad412a553c92d5b09138a243ca9.
+Final validatorbe5ee0037018ee12b050e398e06d5055eaa6ebf1af190ae17e3cc716f6e5640e.
+Independent reviewf2a87f0ea200d2f3fb24d53f45e1202e59a2e5292b3358b2047b716e56311e67.
+RawJSONb907da15aeba8036cc7acb34a7fff569c4a032a8ef59172cba85d30f712c8f29.
+RESULTS2dc865391588a060f6b5926f15221d374046b746dd621b28ae3eecb3ae01412b.
+CPUproof5f2ad433d05cadc13b12e245eb9f4987ce1c503c45300719d1260e25d9901a5e.
+Figuremanifestc6fd0c82b13ea0b6da122b2c2f465c2712dd56b52e39714e0fa2462e875aca27.
+Visualreviewaef602d604b813249a26f98f04f5517ce3581ce5dd0ee79c938a3df5f52a8e69.
+
+This is synthetic eight-record recall on64held-out bases shared across four trained
+lengths, not general-language capability or context extrapolation. Transfer uses
+4H100 versus native3 with identical receiver placement; timing includes freshsource
+prefill/coldmetadata/cache construction throughfirstanswerlogit, excludingmodelload
+andfulldecode. Terminal EOS IDs were omitted from saved outputs and remain
+unobservable; exact supervision EOS and recorded termination were checked separately.
+Training diversity,4xcompute andselectioncadence are confounded. Report all these
+limits. No more tuning/testing on this final; any future final needs fresh discloseddata.
+
+All campaign and CPU process PIDs are absent. GPUs0–3 are idle with81080MiB freeeach.
+Protectedjobs2509666(GPUs4–6),2518292(GPU7)remainpresent; entire192.222.52.111
+untouched. No more service stops are needed; restore recorded units onlyifrequested.
+
+## Previous phases (historical; do not execute their pending actions)
+
+# Fresh final running; independent validation ready — 2026-10-06 21:57 UTC
+
+The FIRST fresh final is running on the original host209.20.157.40, using only
+GPUs0–3. Supervisor2746995 and worker2747142 are active. The safe snapshot at
+1791323874.0059106 reports207/256 cases complete, no error. It is saved at
+remote-evidence/snapshots/expanded-facts-fresh-final-v1-status-1791323874072593000.json.
+No final outputs or private final input cases have been retrieved locally.
+Never repeat deployment, preflight or final launch. Original launch21:27:43UTC;
+keep heartbeatACTIVE until the requested final and validated results are delivered.
+
+All post-final audit, retrieval and graph logic is now independently reviewed.
+Three science-proof findings (source retrieval aliases, native/split/no-context
+prefill geometry, frozen tokenizer/exclusion inputs) and a plotter canonical-hash
+race were fixed before observing final results. Root's integrated79focused tests
+passed; Ruff/Pyright clean. No remaining source blocker was found. Draft digest
+pins intentionally remainNone until their actual completed artifacts exist.
+
+Pre-result review receipt:
+remote-evidence/expanded-facts-post-final-validation-source-review-v1.json
+SHAa1cf8b42f76be569935e03486d2a03e0bb4bd1fa7103b18fd3b026ed2db7c610.
+It records full source hashes, function ASTs, and a reproducible normalized AST
+that permits only the listed digest constant substitutions after completion.
+Do not alter scientific logic based on final results.
+
+Reviewed post-final files:
+- run_completed_expanded_facts_fresh_final_audit_v1.py
+  f52b4faad3ffdba1e61140c63534bc8096bc2de1bec8ed25e89b750d53ff4661
+- validate_expanded_facts_fresh_final_v1.py
+  23c934f00b8a4eddbd624b87775ce5534944c20ba2b675c5c6e9471fa0d4a731
+- deploy_completed_expanded_facts_fresh_final_audit_v1.py
+  f9586dec3ac67f3038325c9ec92c4d0ebbbd3107dad7790660748ca3f2f49f60
+- retrieve_completed_expanded_facts_fresh_final_audit_v1.py
+  388f1dd10282138dc6a57b33983bb2f4061c75d8b1d15803245940e8fb9ab91d
+- plot_expanded_facts_fresh_final_v1.py
+  488e25efc02cfaf4fa226c0a67c2af8b163ff147b24bbbd0b8a2fbb423659cda
+
+Next steps, in order:
+1. Run the existing safe final inspector. If still running, preserve it and stay
+   quiet. On completion, it retrieves exactly14 allowlisted artifacts, never cases,
+   checkpoint/tensor payloads or logs. Independently rehash all returned bytes.
+2. Bind the seven FINAL_ARTIFACT_SHA256 entries in CPU auditor, local validator and
+   CPU deployer from actual completed files. Preserve the pre-result function and
+   normalized AST hashes. Freeze the one-file auditor manifest in
+   deployment-manifest-completed-expanded-facts-fresh-final-audit-v1.json using
+   version completed-expanded-facts-fresh-final-audit-src-v1. Then bind its script
+   and manifest hashes in CPU deployer. Run the focused/static checks.
+3. Deploy and launch CPU audit ONCE via the reviewed deployer deploy|launch.
+   Namespace completed-expanded-facts-fresh-final-cpu-audit-run-v1, original
+   machine/runtime, inherited campaign lock, CUDA hidden. The auditor exclusively
+   creates expanded-facts-fresh-final-v1/audits-v1; wrapper must not precreate it.
+4. Inspect/retrieve through the reviewed CPU retriever, exactly12 completed files.
+   Independently verify digests, sizes, wrapper chain, projection privacy and proof.
+   Bind the five CPU_AUDIT_SHA256 entries in the local validator; same AST checks.
+5. Run strict canonical independent final validation to
+   remote-evidence/expanded-facts-fresh-final-v1/independent-final-validation.json.
+   It reproduces all79unchanged gates from3840rows/256cases and separately reports
+   protocol validity and scientific acceptance. Retain failed quality outcomes.
+6. Bind final validator SHA in the plotter, run it, visually inspect real PNGs and
+   Poppler-rendered PDFs, write a separate visual-review receipt. Export all raw
+   final rows/summary/provenance/canonical evidence as rawJSON, preserve the current
+   RESULTS report before rewriting it around the actual final result. If quality
+   fails, any further iteration uses development evidence and any later final must
+   use a fresh disclosed set. No tuning on this final.
+
+Development figures/rawJSON/RESULTS remain delivered and validated. The fixed
+step512 checkpoint is6862f4c1a5b83dfe325a73ba066155d4b8ba02c0af4d4667dcfe47124f03cad2.
+Do not claim general-language capability, context extrapolation, equal-GPU
+throughput or a causal diversity benefit. Final256questions share64bases across
+trained1K–8K; saved terminal EOS IDs remain unobserved. Preserve all prior outputs,
+GPU4–7 jobs and entire192.222.52.111. No new service stop or approval is needed.
+
+## Previous phase (historical)
+
+# Fresh final launched once — 2026-10-06 21:27:43 UTC
+
+The accepted expanded-facts candidate is now in its FIRST fresh final attempt.
+Supervisor PID2746995 launched at1791322063.1033652; output
+expanded-facts-fresh-final-v1 on originalhost209.20.157.40, GPU0–3only.
+CPUpreflight completed1791321975.9991767 (21:26:15UTC), CUDAuninitialized,
+final_data_read=false; finaladmission exactlymatchedpreflight. All4selected
+H100s idle81080MiBfree; sharedlock26062851 heldcontinuously. No duplicate launch.
+This run will open campaign-v13/data/final.json ONLY after accepteddevelopment
+and CPUproof admission, test256freshquestions/64bases across1K–8K with3paired
+repeats/controls, same frozenstep512 checkpoint/config/placement. No finaltuning.
+Use inspect_expanded_facts_fresh_final_v1.py forsafeprogress/completed14artifact
+retrieval; NEVER invoke deploy/preflight/final commands again. Allreceipt/reservation
+and failure records immutable. Estimated45–60min tothiscandidate's verifiedfinal,
+not a guaranteeofqualitysuccess.
+
+Source manifest3c8daec236fba00a8ee661e6a5e9f62519698650d600307348e8a5e009f4075d
+and canonicaldevelopment6f9dcd8ffad1b918bc0eb6a63e4bd72582c6496094b60ea625874796de96352b
+are frozen. Deployer e601808554b95e9487bc316bf58ec2bbe8e25932e3f6ab87a5271124a0725b6a.
+Launchreservation8b86d22c7c62f5d452906b734905ef7ea7d025820633baf680eb87c7b9644b93;
+preflightreceipt063da4cfe23746258fa85d433a098f96b421543bf77284d7c1b440d59d103883.
+ROOTownsremoteoperations. Post-finalCPUscience/localvalidator stillunderindependent
+review; postfinalCPUoperationsdrafting. Rootalsoadded guardedfinalplotter with
+VALIDATOR_SHA256=None; do not renderbeforecanonicalfinalaudit. See liveagentmessages.
+Developmentreport+rawJSON+PNG/PDF aredeliveredvalidated; finalresultspending.
+KeepheartbeatACTIVE. PreserveprotectedGPU4–7 andentire192.222.52.111.
+
+## Previous phase (historical)
+
+# Development accepted and delivered; fresh-final CPU preflight active
+
+## Current phase — 2026-10-06 21:26 UTC
+
+All79 independent development gates PASS. Canonical validation:
+remote-evidence/expanded-facts-evaluation-v1/independent-development-validation.json
+SHA6f9dcd8ffad1b918bc0eb6a63e4bd72582c6496094b60ea625874796de96352b.
+Validator7d083e0865b4da9fad9e306d3cc2d216a9ceb4e1b73ebae425e6c689730b85f4.
+Both CPUphases completed at1791321481.3339956, exit0; all15proofs retrieved.
+Use retrieve_completed_expanded_facts_audits_v2.py if rereading: v1 falsely
+rejected the schedule digest metadata. v1anddiagnostic retained; v2 permits
+only exact artifact_sha256.schedule lowercase64hex;9tests pass, no privatepayload.
+RESULTS.md, development-expanded-facts-v1-raw.json and quality/latency PNG/PDF
+are saved; figures and PopplerPDF renders visuallychecked. All100validator/plot
+tests and65finalcore/operation tests pass, staticclean. PriorRESULTSpreserved.
+Deliveryreview remote-evidence/expanded-facts-independent-development-delivery-review-v1.json.
+
+Fresh-final source deployed ONCE at1791321895.2168627 (21:24:55UTC), including
+only the canonical aggregate audit. Source expanded-facts-fresh-final-src-v1,
+manifest3c8daec236fba00a8ee661e6a5e9f62519698650d600307348e8a5e009f4075d;
+evaluatora7c397c4c8cb6b104e527a3bedeb89147c47f8ad8627d01f2fffbd5e58579cf2,
+supervisorc20d8261ff82d4db58ab64ad5bd108c3070c56dd09929f1d04a05881945e9d66.
+Deployer e601808554b95e9487bc316bf58ec2bbe8e25932e3f6ab87a5271124a0725b6a;
+inspector1d4627426468b4f437d79f62c17e23fe8473fde44edc9703248cf825454a03a4.
+CPUpreflight is currently running; do not duplicate it. Final has not launched.
+After successful receipt, launch final ONCE using deploy_expanded_facts_fresh_final_v1.py final.
+The fixed step512/checkpoint6862f4c1… is used at identical BF16placement and numericalpolicy.
+Finalsource/supervisor/proofs are rechecked postrun. Original preparation firewall
+is unmodified; successor output expanded-facts-fresh-final-v1 is separate.
+
+Finalscience CPU proof/localvalidator and CPUoperations are drafted/inindependent
+review. Their unknown actual finalresult pins stayNone. Rootownsallremoteactions;
+no duplicateGPUorCPU launches. Final inputcases/checkpoints/privatearrays stayonhost.
+No final tuning or retry; anylaterfinalneedsfreshdiscloseddata. KeepheartbeatACTIVE.
+ProtectedGPUs4–7/entire192.222.52.111 untouched. No more service stops needed.
+
+## Previous phase (historical)
+
+# Expanded-facts development complete; CPU validation active
+
+## Current phase — 2026-10-06 21:14 UTC
+
+expanded-facts-evaluation-v1 completed at21:04:16UTC, exit0. Producer verdict
+ACCEPTED; independent local raw recomputation confirms all79 gates, selected
+step512 checkpoint6862f4c1a5b83dfe325a73ba066155d4b8ba02c0af4d4667dcfe47124f03cad2.
+Sparse/dense1K–8K accuracy64/64,63/64,62/64,61/64 vs native63/64,63/64,64/64,64/64.
+Paired sparse median savings48.525%,64.960%,72.444%,76.210%.
+All20 allowed evaluation files retrieved and independently rehashed. Snapshot:
+remote-evidence/snapshots/expanded-facts-evaluation-v1-status-1791320922551245000.json.
+Supervisor2739647 and worker2739866 finished. DO NOT rerun development.
+
+The original-host CPU audit was launched ONCE at1791321234.2464066 (21:13:54UTC),
+wrapper PID2745510, run completed-expanded-facts-cpu-audit-run-v1. It retains
+campaign lock inode26062851 through sequential tokenizer/checkpoint and decode
+phases. CUDA hidden; no GPU/model execution, no private input/checkpoint export.
+Source completed-expanded-facts-audit-src-v1 manifest
+089c19556dc6d3d7705ee4154183c0b70791927a5610df9fb0a97bed070635f5,
+adapter12f56af4a5b5849d35cdeb8c2f977f1b59b6f81ba04174519f0d32c4154f6da7,
+decoderddbbc0ed458a732e654b16d3e7d8c87babdd5e813b153ba20d13fa15bbbd14f7.
+Deployer8910de2df55869b475ac998a01ec6c2ac9aa62df2a919187259eb0e264f9dec0;
+retriever62bdd3cda04bb1c996a72d304c600e0fc8cc6820a79383f8eb480c750e334ec0.
+Fresh52 CPUproof tests and62 operations tests pass, static checks clean.
+Inspect with retrieve_completed_expanded_facts_audits_v1.py; never relaunch.
+
+Next: retrieve allowed15 completed CPU proof/receipt files, bind12remaining
+localvalidator pins, run canonical independent audit, generate validated
+quality/latency PNG/PDF and raw JSON, update RESULTS preserving all prior outcomes.
+Canonical acceptance is still pending CPU proofs, despite79/79 raw recomputation.
+
+Fresh final remains UNUSED. Its separately reviewed integration is being drafted
+in new expanded-facts-fresh-final-src-v1 / expanded-facts-fresh-final-v1 namespaces.
+Do not edit frozen evaluator/preparer or relax original final firewall. No final
+bytes may be opened until completed independent acceptance+CPU proofs are bound.
+Same selectedstep512/config/science, original lock, once-only final attempt;
+no selection/tuning on final. Draft source pins remain unknown until verified.
+Root owns all remote operations; agents own finalcore, finalops and localvalidator/plots.
+
+GPUs0–3 became idle at development completion. Preserve jobs2509666 onGPUs4–6,
+2518292 onGPU7 and entire192.222.52.111. Service release already approved/completed;
+no new service stops or approval needed. Keep existing heartbeatACTIVE.
+This is adaptive synthetic8record recall at trained1K–8K; no context extrapolation
+or general-language capability claim. Expanded diversity and4×trainingcompute/
+changedcadence are confounded. Saved terminal EOS IDs remain omitted/unobservable.
+
+
+# Historical plans
+
+# Active run — 2026-10-06 20:57 UTC
+
+expanded-facts-evaluation-v1 was launched ONCE at20:10:34UTC on the original
+host; supervisor2739647, worker2739866. Snapshot20:57:24 reports running,
+paired evaluation234/256, workeronGPUs0–3, noerror. Completed CPUpreflight rehashed all five
+checkpoints and verified their tensors; launch rechecked identical evidence.
+GPUs0–3 admitted idle; sharedlock26062851 inherited; otherjobs4–7 preserved.
+Do not rerun completed training, deployment, preflight or development launch.
+
+Next: bounded inspect_expanded_facts_evaluation_v1.py; on terminal result retrieve
+20allowed files, finishactualresult pins and freeze/run original-host CPUaudits,
+retrieveproofs and run independent local79gatevalidator, then savevalidated
+plots/rawJSON/RESULTS. CPUdrafts now bindknowntraining/evaluation, with5result
+pins unresolved; localvalidator has29unknownCPU/result pins. Final staysunused
+and disabled pendingaccepted independentdevelopment and reviewedfreshfinal.
+See current CONTINUATION.md for exact hashes, evidence, command boundaries and
+full counts. Expected development+checks roughlyonehour, scientificsuccessunknown.
+Keep heartbeatACTIVE and stayquiet on unchanged/non-actionable progress.
+
+# Active phase — expanded-facts training complete
+
+Training finished all 512 updates at 2026-10-06 09:17:44 UTC, exit zero.
+Actual terminal and aggregate evidence is retrieved. Complete independent
+metadata/source checks, freeze the evaluator/supervisor bundle, run CPU
+preflight, then launch fixed development once on original-host GPUs 0–3.
+No development launch or accepted result exists yet. Final stays unused and
+disabled; keep all 79 gates, preserve failed attempts and protected jobs/host.
+See the current CONTINUATION.md entry for exact evidence and ownership.
+
+# Active run — 2026-10-06 09:02 UTC
+
+expanded-facts-v1 is training on original-host GPUs 0–3. Supervisor 2655757,
+worker 2658519; training admitted 04:29:49 UTC after registry, preparation,
+independent CPU audit and 8K smoke passed. Latest 09:02:25 snapshot: 481/512
+updates, no failure. Other GPU jobs are preserved. Do not launch a duplicate.
+
+The 512-base product retains 128 old bases, adds 384, and balances 128 per
+length. The independent audit confirms 2,048 contexts, 16,384 questions and
+68,960 negative candidates. Shared lock remains inherited across phases.
+Training estimate is approximately five hours from 04:30 UTC, then roughly
+one hour for development and validation; quality acceptance remains uncertain.
+
+Downstream evaluator/retriever drafts previously passed 93 tests. New evaluation
+operations, CPU proofs/utilities and local validator now pass 198 integrated
+tests plus Ruff/Pyright. Exact contracts and proof fields agree across modules.
+All remain local, unfrozen and undeployed; completion-dependent pins are None.
+The frozen training source still matches all nine manifest entries. Evidence:
+remote-evidence/expanded-facts-downstream-integration-review-v1.json.
+
+After completed training, bind actual metadata and checkpoint hashes, review and
+freeze evaluation sources, run CPU preflight and fixed development once, then
+freeze/run the actual-result-bound original-host CPU proofs and independent
+local 79-gate validator. Final is UNUSED and disabled pending independent
+acceptance and separately reviewed integration. Never weaken gates or rerun
+completed phases. See CONTINUATION.md for exact receipts, hashes and readiness
+notes. This candidate covers trained 1K–8K synthetic recall; no general-language
+or isolated diversity-effect claim. Continue the existing active heartbeat.
 
 # Current continuation — 2026-10-06 04:00 UTC
 

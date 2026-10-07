@@ -1,0 +1,127 @@
+{
+  "caveats": [
+    "Different cohorts and hardware are separate panels, not pooled.",
+    "Pilot: frozen v8, 8 fixed facts, 16 repeated probes per length; exact color and EOS.",
+    "MPS resident synchronized first-logit latency excludes loading, disk and network.",
+    "Optimization ratios compare two implementations of mapped transfer, not native receiver.",
+    "GH200 KL is divergence from native next-token distributions, not answer accuracy.",
+    "Layer-map comparison changes routing and endpoint weights; not causal isolation."
+  ],
+  "historical_tinyllama_qwen": [
+    {
+      "actual_qwen_tokens": 91,
+      "mapped_correct": 16,
+      "mapped_ms": 309.61668750387616,
+      "n": 16,
+      "native_correct": 16,
+      "native_ms": 274.3173959897831,
+      "requested_tokens": 90
+    },
+    {
+      "actual_qwen_tokens": 258,
+      "mapped_correct": 11,
+      "mapped_ms": 530.5755420122296,
+      "n": 16,
+      "native_correct": 16,
+      "native_ms": 625.8306039962918,
+      "requested_tokens": 256
+    },
+    {
+      "actual_qwen_tokens": 514,
+      "mapped_correct": 11,
+      "mapped_ms": 997.4621665314771,
+      "n": 16,
+      "native_correct": 16,
+      "native_ms": 1170.7671459880657,
+      "requested_tokens": 512
+    },
+    {
+      "actual_qwen_tokens": 1026,
+      "mapped_correct": 11,
+      "mapped_ms": 2313.633917015977,
+      "n": 16,
+      "native_correct": 16,
+      "native_ms": 2494.04985451838,
+      "requested_tokens": 1024
+    }
+  ],
+  "optimization": [
+    {
+      "latency_reduction_pct": 7.725060034673548,
+      "n": 16,
+      "paired_latency_ratio": 0.9227493996532645,
+      "tokens": 256
+    },
+    {
+      "latency_reduction_pct": 5.767288096572365,
+      "n": 16,
+      "paired_latency_ratio": 0.9423271190342764,
+      "tokens": 512
+    },
+    {
+      "latency_reduction_pct": 21.909393286602253,
+      "n": 16,
+      "paired_latency_ratio": 0.7809060671339775,
+      "tokens": 1024
+    }
+  ],
+  "qualified_routes": 0,
+  "qwen3_granite": [
+    {
+      "bucket": "approximately-256",
+      "control_kl": 0.5854978337883949,
+      "control_nll_delta": 0.17783643305301666,
+      "direct_kl": 6.000821813941002,
+      "direct_nll_delta": 5.378464549779892,
+      "direct_paired_wins": 0,
+      "n": 32
+    },
+    {
+      "bucket": "approximately-512",
+      "control_kl": 0.7030932242050767,
+      "control_nll_delta": 0.26295594684779644,
+      "direct_kl": 6.104845508933067,
+      "direct_nll_delta": 5.47015717625618,
+      "direct_paired_wins": 0,
+      "n": 32
+    }
+  ],
+  "required_routes": 48,
+  "sources": {
+    "direct_map_acceptance": {
+      "bytes": 3529,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/evaluation-independent-acceptance-v1.json",
+      "sha256": "cf15aafed5e8600c45c33c490f2cfcbe51ab87517590956d9b16f19f763c83c4"
+    },
+    "direct_map_comparison": {
+      "bytes": 22816,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/comparison-v1.json",
+      "sha256": "84e3097f87afee12425726c0d0d367fb4b81697bcacd0ddb626211cebd5baa4e"
+    },
+    "length": {
+      "bytes": 15389,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/mps-length-sweep-v1/summary.json",
+      "sha256": "9e153b27420b5a37412124f641b89c9a6bcb6b5763be9938edd2e02125a02a74"
+    },
+    "length_verification": {
+      "bytes": 19014,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/length-sweep-v1/verification.json",
+      "sha256": "e10e4f28fd3c1e1f8553801ea919ebd81a483baf4e8c8a58a846149223b8846f"
+    },
+    "optimization_review": {
+      "bytes": 4579,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/cache-alignment-optimization-20260928/compat-dense-benchmark-v1/independent-review-mps-v1.json",
+      "sha256": "f4a45b1ff1846fd37a2e378dad4997fbc0b6dfddff2c53e95ead2cf2e7ec9b03"
+    },
+    "optimization_score": {
+      "bytes": 3528545,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/cache-alignment-optimization-20260928/compat-dense-benchmark-v1/mps-v1/score.json",
+      "sha256": "5e3fe74e57ec02c1e866c2a4849abf7d43212ebe3353b4c6a29defc9c4b715b7"
+    },
+    "qualification_status_snapshot": {
+      "bytes": 524,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/user-results-20261006/qualification-status-snapshot.json",
+      "sha256": "703037923d89ff5609ef06802f895eeb74a09a86ba226243bc15adc2d8079a5a"
+    }
+  }
+}

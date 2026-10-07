@@ -1,0 +1,259 @@
+[
+  {
+    "host": "68.209.74.213",
+    "observed_unix": 1791320164.2834032,
+    "jobs": {
+      "full-model-smoke-v1": {
+        "launch.json": {
+          "pid": 1863773,
+          "started_unix": 1791320123.6523216,
+          "queue_sha256": "86ea6f46f8a161604d499b66a4f5140721607b2f7d1117b952febc0bcdbf430e",
+          "gpus": [
+            0,
+            1
+          ],
+          "inventory": "0, NVIDIA H100 80GB HBM3, 1\n1, NVIDIA H100 80GB HBM3, 1\n",
+          "initial_compute_owners": "",
+          "commands": [
+            {
+              "argv": [
+                "/home/ubuntu/kv-domain-ablation-20261006/.venv/bin/python",
+                "demos/onetriangle-transfer/domain_ablation_train.py",
+                "capture",
+                "--source",
+                "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218",
+                "--target",
+                "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-32B/snapshots/9216db5781bf21249d130ec9da846c4624c16137",
+                "--output",
+                "/home/ubuntu/kv-domain-ablation-20261006/captures/smoke-v1",
+                "--manifest",
+                "/home/ubuntu/kv-domain-ablation-20261006/repo/results/kv-mapper-domain-ablation-20261006/data/smoke/manifests/G.train.jsonl",
+                "--manifest",
+                "/home/ubuntu/kv-domain-ablation-20261006/repo/results/kv-mapper-domain-ablation-20261006/data/smoke/manifests/D.train.jsonl",
+                "--manifest",
+                "/home/ubuntu/kv-domain-ablation-20261006/repo/results/kv-mapper-domain-ablation-20261006/data/smoke/manifests/C.train.jsonl"
+              ],
+              "timeout_seconds": 1800
+            },
+            {
+              "argv": [
+                "/home/ubuntu/kv-domain-ablation-20261006/.venv/bin/python",
+                "demos/onetriangle-transfer/domain_ablation_train.py",
+                "smoke",
+                "--target",
+                "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-32B/snapshots/9216db5781bf21249d130ec9da846c4624c16137",
+                "--captures",
+                "/home/ubuntu/kv-domain-ablation-20261006/captures/smoke-v1",
+                "--output",
+                "/home/ubuntu/kv-domain-ablation-20261006/runs/smoke-v1",
+                "--record-id",
+                "052d645cc42ec9d092f82af0",
+                "--smoke-steps",
+                "4",
+                "--lr",
+                "0.00001"
+              ],
+              "timeout_seconds": 1800
+            }
+          ]
+        },
+        "status.json": {
+          "phase": "running",
+          "index": 0,
+          "pid": 1863778,
+          "started_unix": 1791320123.6524646,
+          "argv": [
+            "/home/ubuntu/kv-domain-ablation-20261006/.venv/bin/python",
+            "demos/onetriangle-transfer/domain_ablation_train.py",
+            "capture",
+            "--source",
+            "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218",
+            "--target",
+            "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-32B/snapshots/9216db5781bf21249d130ec9da846c4624c16137",
+            "--output",
+            "/home/ubuntu/kv-domain-ablation-20261006/captures/smoke-v1",
+            "--manifest",
+            "/home/ubuntu/kv-domain-ablation-20261006/repo/results/kv-mapper-domain-ablation-20261006/data/smoke/manifests/G.train.jsonl",
+            "--manifest",
+            "/home/ubuntu/kv-domain-ablation-20261006/repo/results/kv-mapper-domain-ablation-20261006/data/smoke/manifests/D.train.jsonl",
+            "--manifest",
+            "/home/ubuntu/kv-domain-ablation-20261006/repo/results/kv-mapper-domain-ablation-20261006/data/smoke/manifests/C.train.jsonl"
+          ]
+        },
+        "00.log": "`torch_dtype` is deprecated! Use `dtype` instead!\n\rLoading checkpoint shards:   0%|          | 0/5 [00:00<?, ?it/s]\rLoading checkpoint shards:  20%|\u2588\u2588        | 1/5 [00:04<00:17,  4.27s/it]\rLoading checkpoint shards:  40%|\u2588\u2588\u2588\u2588      | 2/5 [00:08<00:12,  4.19s/it]\rLoading checkpoint shards:  60%|\u2588\u2588\u2588\u2588\u2588\u2588    | 3/5 [00:12<00:08,  4.12s/it]\rLoading checkpoint shards:  80%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588  | 4/5 [00:15<00:03,  3.59s/it]\rLoading checkpoint shards: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 5/5 [00:16<00:00,  2.79s/it]\rLoading checkpoint shards: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 5/5 [00:16<00:00,  3.32s/it]\n{\"event\": \"source-capture\", \"id\": \"052d645cc42ec9d092f82af0\", \"forwards\": [1023]}\n{\"event\": \"source-capture\", \"id\": \"de85c606e2334f9a37fe241d\", \"forwards\": [2047]}\n{\"event\": \"source-capture\", \"id\": \"b5343a81c571077b998cc3ae\", \"forwards\": [1023]}\n{\"event\": \"source-capture\", \"id\": \"39e29cae741ba2940033f393\", \"forwards\": [2047]}\n{\"event\": \"source-capture\", \"id\": \"5d680c4d618de6948b69e22f\", \"forwards\": [1023]}\n{\"event\": \"source-capture\", \"id\": \"b2fe757a4ff660e02365ab47\", \"forwards\": [2047]}\n\rLoading checkpoint shards:   0%|          | 0/17 [00:00<?, ?it/s]\rLoading checkpoint shards:   6%|\u258c         | 1/17 [00:00<00:09,  1.63it/s]\rLoading checkpoint shards:  12%|\u2588\u258f        | 2/17 [00:01<00:09,  1.52it/s]\rLoading checkpoint shards:  18%|\u2588\u258a        | 3/17 [00:01<00:08,  1.58it/s]\rLoading checkpoint shards:  24%|\u2588\u2588\u258e       | 4/17 [00:02<00:08,  1.60it/s]\rLoading checkpoint shards:  29%|\u2588\u2588\u2589       | 5/17 [00:03<00:07,  1.62it/s]\rLoading checkpoint shards:  35%|\u2588\u2588\u2588\u258c      | 6/17 [00:03<00:06,  1.63it/s]\rLoading checkpoint shards:  41%|\u2588\u2588\u2588\u2588      | 7/17 [00:04<00:06,  1.60it/s]\rLoading checkpoint shards:  47%|\u2588\u2588\u2588\u2588\u258b     | 8/17 [00:04<00:05,  1.61it/s]\rLoading checkpoint shards:  53%|\u2588\u2588\u2588\u2588\u2588\u258e    | 9/17 [00:05<00:04,  1.61it/s]\rLoading checkpoint shards:  59%|\u2588\u2588\u2588\u2588\u2588\u2589    | 10/17 [00:06<00:04,  1.61it/s]\rLoading checkpoint shards:  65%|\u2588\u2588\u2588\u2588\u2588\u2588\u258d   | 11/17 [00:06<00:03,  1.61it/s]\rLoading checkpoint shards:  71%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588   | 12/17 [00:07<00:03,  1.61it/s]\rLoading checkpoint shards:  76%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b  | 13/17 [00:08<00:02,  1.61it/s]\rLoading checkpoint shards:  82%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258f | 14/17 [00:08<00:01,  1.60it/s]"
+      },
+      "runtime-validation-v1": {
+        "launch.json": {
+          "pid": 1863529,
+          "started_unix": 1791319692.4691303,
+          "queue_sha256": "63a4b0c354228631780c9fd859624683193c23307590b980e875e2ccbe144e98",
+          "gpus": [
+            0,
+            1
+          ],
+          "inventory": "0, NVIDIA H100 80GB HBM3, 1\n1, NVIDIA H100 80GB HBM3, 1\n",
+          "commands": [
+            {
+              "argv": [
+                "/home/ubuntu/kv-domain-ablation-20261006/.venv/bin/python",
+                "-m",
+                "pytest",
+                "-q",
+                "demos/onetriangle-transfer/tests/test_train_nemotron_continuation.py::test_tiny_two_gpu_sharded_receiver_backpropagates_to_mapper",
+                "demos/onetriangle-transfer/tests/test_domain_ablation_train.py",
+                "demos/onetriangle-transfer/tests/test_reasoning_distillation.py",
+                "demos/onetriangle-transfer/tests/test_learned_mapper.py"
+              ],
+              "timeout_seconds": 300
+            }
+          ]
+        },
+        "status.json": {
+          "phase": "complete",
+          "finished_unix": 1791319697.4935186,
+          "commands_completed": 1
+        },
+        "00.log": "........................                                                 [100%]\n24 passed in 3.97s\n[W1006 20:48:17.548451288 AllocatorConfig.cpp:28] Warning: PYTORCH_CUDA_ALLOC_CONF is deprecated, use PYTORCH_ALLOC_CONF instead (function operator())\n"
+      }
+    },
+    "runs": {},
+    "captures": {
+      "smoke-v1": {
+        "pt_files": 0,
+        "complete": false
+      }
+    },
+    "gpu_inventory": "0, NVIDIA H100 80GB HBM3, 31993, 49087, [N/A]\n1, NVIDIA H100 80GB HBM3, 30305, 50775, [N/A]\n",
+    "gpu_owners": "GPU-34d98cf2-c687-0a14-3022-4043241b60d8, 1863778, 31988\nGPU-0dfc30c3-f99c-3d25-a57c-53c1e6290303, 1863778, 30300\n"
+  },
+  {
+    "host": "68.209.73.165",
+    "observed_unix": 1791320164.282558,
+    "jobs": {
+      "full-model-smoke-v1": {
+        "launch.json": {
+          "pid": 8866,
+          "started_unix": 1791320123.853587,
+          "queue_sha256": "7c347d7c7c62e3b6ee019d464082dfd99f197e96b05ba5613bd5d05d4a1dc38a",
+          "gpus": [
+            0,
+            1
+          ],
+          "inventory": "0, NVIDIA H100 80GB HBM3, 0\n1, NVIDIA H100 80GB HBM3, 0\n",
+          "initial_compute_owners": "",
+          "commands": [
+            {
+              "argv": [
+                "/home/ubuntu/kv-domain-ablation-20261006/.venv/bin/python",
+                "demos/onetriangle-transfer/domain_ablation_train.py",
+                "capture",
+                "--source",
+                "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218",
+                "--target",
+                "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-32B/snapshots/9216db5781bf21249d130ec9da846c4624c16137",
+                "--output",
+                "/home/ubuntu/kv-domain-ablation-20261006/captures/smoke-v1",
+                "--manifest",
+                "/home/ubuntu/kv-domain-ablation-20261006/repo/results/kv-mapper-domain-ablation-20261006/data/smoke/manifests/G.train.jsonl",
+                "--manifest",
+                "/home/ubuntu/kv-domain-ablation-20261006/repo/results/kv-mapper-domain-ablation-20261006/data/smoke/manifests/D.train.jsonl",
+                "--manifest",
+                "/home/ubuntu/kv-domain-ablation-20261006/repo/results/kv-mapper-domain-ablation-20261006/data/smoke/manifests/C.train.jsonl"
+              ],
+              "timeout_seconds": 1800
+            },
+            {
+              "argv": [
+                "/home/ubuntu/kv-domain-ablation-20261006/.venv/bin/python",
+                "demos/onetriangle-transfer/domain_ablation_train.py",
+                "smoke",
+                "--target",
+                "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-32B/snapshots/9216db5781bf21249d130ec9da846c4624c16137",
+                "--captures",
+                "/home/ubuntu/kv-domain-ablation-20261006/captures/smoke-v1",
+                "--output",
+                "/home/ubuntu/kv-domain-ablation-20261006/runs/smoke-v1",
+                "--record-id",
+                "de85c606e2334f9a37fe241d",
+                "--smoke-steps",
+                "4",
+                "--lr",
+                "0.00001"
+              ],
+              "timeout_seconds": 1800
+            }
+          ]
+        },
+        "status.json": {
+          "phase": "running",
+          "index": 1,
+          "pid": 8898,
+          "started_unix": 1791320161.050936,
+          "argv": [
+            "/home/ubuntu/kv-domain-ablation-20261006/.venv/bin/python",
+            "demos/onetriangle-transfer/domain_ablation_train.py",
+            "smoke",
+            "--target",
+            "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-32B/snapshots/9216db5781bf21249d130ec9da846c4624c16137",
+            "--captures",
+            "/home/ubuntu/kv-domain-ablation-20261006/captures/smoke-v1",
+            "--output",
+            "/home/ubuntu/kv-domain-ablation-20261006/runs/smoke-v1",
+            "--record-id",
+            "de85c606e2334f9a37fe241d",
+            "--smoke-steps",
+            "4",
+            "--lr",
+            "0.00001"
+          ]
+        },
+        "00.log": "`torch_dtype` is deprecated! Use `dtype` instead!\n\rLoading checkpoint shards:   0%|          | 0/5 [00:00<?, ?it/s]\rLoading checkpoint shards:  20%|\u2588\u2588        | 1/5 [00:00<00:02,  1.64it/s]\rLoading checkpoint shards:  40%|\u2588\u2588\u2588\u2588      | 2/5 [00:01<00:01,  1.63it/s]\rLoading checkpoint shards:  60%|\u2588\u2588\u2588\u2588\u2588\u2588    | 3/5 [00:01<00:01,  1.64it/s]\rLoading checkpoint shards:  80%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588  | 4/5 [00:02<00:00,  1.74it/s]\rLoading checkpoint shards: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 5/5 [00:02<00:00,  2.29it/s]\rLoading checkpoint shards: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 5/5 [00:02<00:00,  1.96it/s]\n{\"event\": \"source-capture\", \"id\": \"052d645cc42ec9d092f82af0\", \"forwards\": [1023]}\n{\"event\": \"source-capture\", \"id\": \"de85c606e2334f9a37fe241d\", \"forwards\": [2047]}\n{\"event\": \"source-capture\", \"id\": \"b5343a81c571077b998cc3ae\", \"forwards\": [1023]}\n{\"event\": \"source-capture\", \"id\": \"39e29cae741ba2940033f393\", \"forwards\": [2047]}\n{\"event\": \"source-capture\", \"id\": \"5d680c4d618de6948b69e22f\", \"forwards\": [1023]}\n{\"event\": \"source-capture\", \"id\": \"b2fe757a4ff660e02365ab47\", \"forwards\": [2047]}\n\rLoading checkpoint shards:   0%|          | 0/17 [00:00<?, ?it/s]\rLoading checkpoint shards:   6%|\u258c         | 1/17 [00:00<00:09,  1.67it/s]\rLoading checkpoint shards:  12%|\u2588\u258f        | 2/17 [00:01<00:08,  1.68it/s]\rLoading checkpoint shards:  18%|\u2588\u258a        | 3/17 [00:01<00:08,  1.69it/s]\rLoading checkpoint shards:  24%|\u2588\u2588\u258e       | 4/17 [00:02<00:07,  1.70it/s]\rLoading checkpoint shards:  29%|\u2588\u2588\u2589       | 5/17 [00:02<00:07,  1.70it/s]\rLoading checkpoint shards:  35%|\u2588\u2588\u2588\u258c      | 6/17 [00:03<00:06,  1.70it/s]\rLoading checkpoint shards:  41%|\u2588\u2588\u2588\u2588      | 7/17 [00:04<00:05,  1.70it/s]\rLoading checkpoint shards:  47%|\u2588\u2588\u2588\u2588\u258b     | 8/17 [00:04<00:05,  1.70it/s]\rLoading checkpoint shards:  53%|\u2588\u2588\u2588\u2588\u2588\u258e    | 9/17 [00:05<00:04,  1.70it/s]\rLoading checkpoint shards:  59%|\u2588\u2588\u2588\u2588\u2588\u2589    | 10/17 [00:05<00:04,  1.70it/s]\rLoading checkpoint shards:  65%|\u2588\u2588\u2588\u2588\u2588\u2588\u258d   | 11/17 [00:06<00:03,  1.70it/s]\rLoading checkpoint shards:  71%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588   | 12/17 [00:07<00:02,  1.70it/s]\rLoading checkpoint shards:  76%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b  | 13/17 [00:07<00:02,  1.70it/s]\rLoading checkpoint shards:  82%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258f | 14/17 [00:08<00:01,  1.70it/s]\rLoading checkpoint shards:  88%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a | 15/17 [00:08<00:01,  1.70it/s]\rLoading checkpoint shards:  94%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258d| 16/17 [00:09<00:00,  1.70it/s]\rLoading checkpoint shards: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 17/17 [00:09<00:00,  1.82it/s]\rLoading checkpoint shards: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 17/17 [00:09<00:00,  1.72it/s]\n{\"event\": \"target-capture\", \"id\": \"052d645cc42ec9d092f82af0\", \"file\": \"records/000000-052d645cc42ec9d092f82af0-974ef05b8eca.pt\"}\n{\"event\": \"target-capture\", \"id\": \"de85c606e2334f9a37fe241d\", \"file\": \"records/000001-de85c606e2334f9a37fe241d-a92df7305892.pt\"}\n{\"event\": \"target-capture\", \"id\": \"b5343a81c571077b998cc3ae\", \"file\": \"records/000002-b5343a81c571077b998cc3ae-9b171b434885.pt\"}\n{\"event\": \"target-capture\", \"id\": \"39e29cae741ba2940033f393\", \"file\": \"records/000003-39e29cae741ba2940033f393-28363286c077.pt\"}\n{\"event\": \"target-capture\", \"id\": \"5d680c4d618de6948b69e22f\", \"file\": \"records/000004-5d680c4d618de6948b69e22f-04e65fc29f02.pt\"}\n{\"event\": \"target-capture\", \"id\": \"b2fe757a4ff660e02365ab47\", \"file\": \"records/000005-b2fe757a4ff660e02365ab47-2b4d37111d5f.pt\"}\n{\"capture_index\": \"/home/ubuntu/kv-domain-ablation-20261006/captures/smoke-v1/index.json\", \"records\": 6, \"status\": \"complete\"}\n[W1006 20:56:00.161425183 AllocatorConfig.cpp:28] Warning: PYTORCH_CUDA_ALLOC_CONF is deprecated, use PYTORCH_ALLOC_CONF instead (function operator())\n",
+        "01.log": "`torch_dtype` is deprecated! Use `dtype` instead!\n\rLoading checkpoint shards:   0%|          | 0/17 [00:00<?, ?it/s]"
+      },
+      "runtime-validation-v1": {
+        "launch.json": {
+          "pid": 8490,
+          "started_unix": 1791319692.6720765,
+          "queue_sha256": "63a4b0c354228631780c9fd859624683193c23307590b980e875e2ccbe144e98",
+          "gpus": [
+            0,
+            1
+          ],
+          "inventory": "0, NVIDIA H100 80GB HBM3, 0\n1, NVIDIA H100 80GB HBM3, 0\n",
+          "commands": [
+            {
+              "argv": [
+                "/home/ubuntu/kv-domain-ablation-20261006/.venv/bin/python",
+                "-m",
+                "pytest",
+                "-q",
+                "demos/onetriangle-transfer/tests/test_train_nemotron_continuation.py::test_tiny_two_gpu_sharded_receiver_backpropagates_to_mapper",
+                "demos/onetriangle-transfer/tests/test_domain_ablation_train.py",
+                "demos/onetriangle-transfer/tests/test_reasoning_distillation.py",
+                "demos/onetriangle-transfer/tests/test_learned_mapper.py"
+              ],
+              "timeout_seconds": 300
+            }
+          ]
+        },
+        "status.json": {
+          "phase": "complete",
+          "finished_unix": 1791319698.2994096,
+          "commands_completed": 1
+        },
+        "00.log": "........................                                                 [100%]\n24 passed in 4.72s\n[W1006 20:48:17.649741055 AllocatorConfig.cpp:28] Warning: PYTORCH_CUDA_ALLOC_CONF is deprecated, use PYTORCH_ALLOC_CONF instead (function operator())\n"
+      }
+    },
+    "runs": {
+      "smoke-v1": {}
+    },
+    "captures": {
+      "smoke-v1": {
+        "pt_files": 0,
+        "complete": true
+      }
+    },
+    "gpu_inventory": "0, NVIDIA H100 80GB HBM3, 31787, 49293, 12\n1, NVIDIA H100 80GB HBM3, 30307, 50773, 0\n",
+    "gpu_owners": "GPU-960126d8-8a7b-27c2-c572-a0d4c94bec60, 8898, 31778\nGPU-13f1427c-47cf-ce2b-5d56-bf7cb73bd62d, 8898, 30298\n"
+  }
+]

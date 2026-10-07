@@ -1,0 +1,119 @@
+{
+  "bundle": {
+    "bytes": 1151,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-input-normalization-diagnostic-v1/python310-retry-v1/bundle-v1.json",
+    "sha256": "8cc8deba62d6b7f5b788cf1b6fbea08b3edeab4043395b928c325b19711035e2"
+  },
+  "code_review": {
+    "bytes": 1484,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-input-normalization-diagnostic-v1/python310-retry-v1/operator-independent-review-v1.json",
+    "sha256": "acf70a399613915c18566a8a80245892257fec85bc464a9153773afb681c14f4"
+  },
+  "config": {
+    "bytes": 6599,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-input-normalization-diagnostic-v1/python310-retry-v1/protocol-gh200-v1.json",
+    "sha256": "9f706b792b6d7dc897dbfaaf2a3831ac3ecafbd06b99f7017d90bcfb64bf40ee"
+  },
+  "config_sha256": "9f706b792b6d7dc897dbfaaf2a3831ac3ecafbd06b99f7017d90bcfb64bf40ee",
+  "error": null,
+  "error_type": null,
+  "evidence": [
+    {
+      "action": "run",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-input-normalization-diagnostic-v1/python310-retry-v1/run-v1.run.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 475,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-input-normalization-diagnostic-v1/python310-retry-v1/run-v1.run.stdout",
+        "sha256": "0042ec74826755b6a9be770d76d61fd109ee8e14d7702159197d7ef45748b36b"
+      }
+    },
+    {
+      "action": "monitor-proof",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-input-normalization-diagnostic-v1/python310-retry-v1/run-v1.monitor-proof.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 1800,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-input-normalization-diagnostic-v1/python310-retry-v1/run-v1.monitor-proof.stdout",
+        "sha256": "1baddc831c3f17b284a115535a9e27d83ac9510b7a20a98941db453086404030"
+      }
+    }
+  ],
+  "finished_unix": 1791262482.666421,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "result": {
+    "dispatch": {
+      "config_sha256": "9f706b792b6d7dc897dbfaaf2a3831ac3ecafbd06b99f7017d90bcfb64bf40ee",
+      "monitor_pid": 578292,
+      "output": "/home/ubuntu/model-mesh-20260926/qwen-granite-input-normalization-diagnostic-v1-python310-retry-v1/attempt-v1/run-v1",
+      "promotion_allowed": false,
+      "qualification_allowed": false,
+      "quality_certified": false,
+      "route_qualified": false,
+      "schema": "qwen-granite-input-normalization-diagnostic-dispatch/v1",
+      "unix": 1791262481.591996,
+      "winner_selected": false
+    },
+    "proof": {
+      "dispatch": {
+        "config_sha256": "9f706b792b6d7dc897dbfaaf2a3831ac3ecafbd06b99f7017d90bcfb64bf40ee",
+        "monitor_pid": 578292,
+        "output": "/home/ubuntu/model-mesh-20260926/qwen-granite-input-normalization-diagnostic-v1-python310-retry-v1/attempt-v1/run-v1",
+        "promotion_allowed": false,
+        "qualification_allowed": false,
+        "quality_certified": false,
+        "route_qualified": false,
+        "schema": "qwen-granite-input-normalization-diagnostic-dispatch/v1",
+        "unix": 1791262481.591996,
+        "winner_selected": false
+      },
+      "monitor_alive": true,
+      "monitor_launch": {
+        "arguments": [
+          "/home/ubuntu/model-mesh-20260926/runtime/bin/python",
+          "/home/ubuntu/model-mesh-20260926/qwen-granite-input-normalization-diagnostic-v1-python310-retry-v1/code-v1/launch_evaluation.py",
+          "--config",
+          "/home/ubuntu/model-mesh-20260926/qwen-granite-input-normalization-diagnostic-v1-python310-retry-v1/code-v1/protocol-gh200-v1.json",
+          "--config-sha256",
+          "9f706b792b6d7dc897dbfaaf2a3831ac3ecafbd06b99f7017d90bcfb64bf40ee",
+          "--monitor"
+        ],
+        "config_sha256": "9f706b792b6d7dc897dbfaaf2a3831ac3ecafbd06b99f7017d90bcfb64bf40ee",
+        "monitor_pid": 578292,
+        "output": "/home/ubuntu/model-mesh-20260926/qwen-granite-input-normalization-diagnostic-v1-python310-retry-v1/attempt-v1/run-v1",
+        "promotion_allowed": false,
+        "qualification_allowed": false,
+        "quality_certified": false,
+        "route_qualified": false,
+        "schema": "qwen-granite-input-normalization-diagnostic-monitor-launch/v1",
+        "unix": 1791262481.591996,
+        "winner_selected": false
+      },
+      "process_arguments": [
+        "/home/ubuntu/model-mesh-20260926/runtime/bin/python",
+        "/proc/self/fd/4",
+        "--config",
+        "/home/ubuntu/model-mesh-20260926/qwen-granite-input-normalization-diagnostic-v1-python310-retry-v1/code-v1/protocol-gh200-v1.json",
+        "--config-sha256",
+        "9f706b792b6d7dc897dbfaaf2a3831ac3ecafbd06b99f7017d90bcfb64bf40ee",
+        "--monitor"
+      ]
+    }
+  },
+  "route_qualified": false,
+  "schema": "qwen-granite-input-normalization-diagnostic-operator-receipt/v1",
+  "stage": "run",
+  "started_unix": 1791262480.5334132,
+  "success": true,
+  "winner_selected": false
+}

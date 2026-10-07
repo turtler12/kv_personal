@@ -1,0 +1,67 @@
+{
+  "timestamp": "2026-10-07T05:05:42.768965+00:00",
+  "remote_attempt": "runs/joint-vs-residual-v003-20261007T0505",
+  "controller_pid": 2800928,
+  "status": "running_verified",
+  "modes": [
+    "joint",
+    "residual"
+  ],
+  "source_version": "src-v003",
+  "parent_checkpoint": "runs/training-recovery-v003-20261007T0451/segment3/residual/step-00064.pt",
+  "parent_sha256": "7472d127b8d24a97b9f4338a35d8ef0952c314e52a73b104680f288d79ee448d",
+  "parent_updates": 248,
+  "new_updates_per_branch": 232,
+  "planned_lineage_updates": 480,
+  "learning_rate_both": 1e-05,
+  "physical_gpus": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "final_data_used": false,
+  "new_code_uploaded": false,
+  "local_tests": {
+    "passed": 83,
+    "skipped": 1,
+    "compiled": true
+  },
+  "segments": [
+    {
+      "name": "segment1",
+      "offset": 316,
+      "steps": 32
+    },
+    {
+      "name": "segment2",
+      "offset": 356,
+      "steps": 64
+    },
+    {
+      "name": "segment3",
+      "offset": 420,
+      "steps": 24
+    },
+    {
+      "name": "segment4",
+      "offset": 452,
+      "steps": 48
+    },
+    {
+      "name": "segment5",
+      "offset": 508,
+      "steps": 64
+    }
+  ],
+  "verified_at": "2026-10-07T05:06:31.998215+00:00",
+  "shared_lock_pid": 2800929,
+  "segment1_workers": {
+    "joint": 2800935,
+    "residual": 2800936
+  },
+  "protected_pids": [
+    2509666,
+    2518292
+  ]
+}

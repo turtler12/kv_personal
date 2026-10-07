@@ -1,0 +1,11 @@
+{
+  "deployment_receipt_sha256": "a080b1d73fcd3cec52bca83b85c41245230c829d727136da3dcca59101d4f655",
+  "phase": "preflight",
+  "source_files_sha256": {
+    "evaluate_expanded_facts_fresh_final_v1.py": "a7c397c4c8cb6b104e527a3bedeb89147c47f8ad8627d01f2fffbd5e58579cf2",
+    "supervise_expanded_facts_fresh_final_v1.py": "c20d8261ff82d4db58ab64ad5bd108c3070c56dd09929f1d04a05881945e9d66"
+  },
+  "source_manifest_sha256": "3c8daec236fba00a8ee661e6a5e9f62519698650d600307348e8a5e009f4075d",
+  "source_version": "expanded-facts-fresh-final-src-v1",
+  "started": 1791321903.146183
+}

@@ -1,0 +1,478 @@
+Transports and Protocols
+ 
+APIs such as loop.create_connection. They use
+callback-based programming style and enable high-performance
+implementations of network or IPC protocols (e.g. HTTP).
+
+Essentially, transports and protocols should only be used in
+libraries and frameworks and never in high-level asyncio
+applications.
+
+This documentation page covers both `Transports`_ and `Protocols`_.
+ 
+are transmitted, while the protocol determines *which* bytes to
+transmit (and to some extent when).
+
+A different way of saying the same thing: a transport is an
+abstraction for a socket (or similar I/O endpoint) while a protocol
+is an abstraction for an application, from the transport's point
+of view.
+
+Yet another view is the transport and protocol interfaces
+together define an abstract interface for using network I/O and
+interprocess I/O.
+
+There is always a 1:1 relationship between transport and protocol
+objects: the protocol calls transport methods to send data,
+while the transport calls protocol methods to pass it data that
+has been received.
+
+Most of connection oriented event loop methods
+(such as loop.create_connection) usually accept a
+*protocol_factory* argument used to create a *Protocol* object
+for an accepted connection, represented by a *Transport* object.
+Such methods usually return a tuple of (transport, protocol).
+ 
+
+* The `Transports`_ section documents asyncio BaseTransport,
+ ReadTransport, WriteTransport, Transport,
+ DatagramTransport, and SubprocessTransport
+ classes.
+
+* The `Protocols`_ section documents asyncio BaseProtocol,
+ Protocol, BufferedProtocol,
+ DatagramProtocol, and SubprocessProtocol classes.
+
+* The `Examples`_ section showcases how to work with transports,
+ protocols, and low-level event loop APIs.
+
+.. _asyncio-transport:
+
+Transports
+ 
+**Source code:** Lib/asyncio/transports.py
+
+ 
+Transports are classes provided by asyncio in order to abstract
+various kinds of communication channels.
+
+Transport objects are always instantiated by an
+asyncio event loop .
+
+asyncio implements transports for TCP, UDP, SSL, and subprocess pipes.
+The methods available on a transport depend on the transport's kind.
+
+The transport classes are not thread safe .
+
+Transports Hierarchy
+ 
+Base Transport
+ 
+Read-only Transports
+ 
+Write-only Transports
+ 
+Datagram Transports
+ 
+.. _asyncio-subprocess-transports:
+
+Subprocess Transports
+ 
+.. _asyncio-protocol:
+
+Protocols
+ 
+**Source code:** Lib/asyncio/protocols.py
+
+ 
+asyncio provides a set of abstract base classes that should be used
+to implement network protocols. Those classes are meant to be used
+together with transports .
+
+Subclasses of abstract base protocol classes may implement some or
+all methods. All these methods are callbacks: they are called by
+transports on certain events, for example when some data is received.
+A base protocol method should be called by the corresponding transport.
+
+Base Protocols
+ 
+Base Protocol
+ 
+All asyncio protocols can implement Base Protocol callbacks.
+ 
+a successful connection. All other protocol callbacks can only be
+called between those two methods.
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+resume writing performed by the protocol.
+
+See the documentation of the ~WriteTransport.set_write_buffer_limits
+method for more details.
+ 
+ 
+
+If the buffer size equals the high watermark,
+~BaseProtocol.pause_writing is not called: the buffer size must
+go strictly over.
+
+Conversely, ~BaseProtocol.resume_writing is called when the
+buffer size is equal or lower than the low watermark. These end
+conditions are important to ensure that things go as expected when
+either mark is zero.
+
+Streaming Protocols
+ 
+Event methods, such as loop.create_server,
+loop.create_unix_server, loop.create_connection,
+loop.create_unix_connection, loop.connect_accepted_socket,
+loop.connect_read_pipe, and loop.connect_write_pipe
+accept factories that return streaming protocols.
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+State machine:
+ 
+ 
+that supports `Streaming Protocols`_.
+
+BufferedProtocol implementations allow explicit manual allocation
+and control of the receive buffer. Event loops can then use the buffer
+provided by the protocol to avoid unnecessary data copies. This
+can result in noticeable performance improvement for protocols that
+receive big amounts of data. Sophisticated protocol implementations
+can significantly reduce the number of buffer allocations.
+
+The following callbacks are called on BufferedProtocol
+instances:
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+~BufferedProtocol.get_buffer can be called an arbitrary number
+of times during a connection. However, protocol.eof_received()
+ is called at most once
+and, if called, ~BufferedProtocol.get_buffer and
+~BufferedProtocol.buffer_updated won't be called after it.
+
+State machine:
+ 
+ 
+Datagram Protocol instances should be constructed by protocol
+factories passed to the loop.create_datagram_endpoint method.
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+.. _asyncio-subprocess-protocols:
+
+Subprocess Protocols
+ 
+Subprocess Protocol instances should be constructed by protocol
+factories passed to the loop.subprocess_exec and
+loop.subprocess_shell methods.
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+Examples
+ 
+.. _asyncio_example_tcp_echo_server_protocol:
+
+TCP Echo Server
+ 
+Create a TCP echo server using the loop.create_server method, send back
+received data, and close the connection::
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+.. _asyncio_example_tcp_echo_client_protocol:
+
+TCP Echo Client
+ 
+A TCP echo client using the loop.create_connection method, sends
+data, and waits until the connection is closed::
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+.. _asyncio-udp-echo-server-protocol:
+
+UDP Echo Server
+ 
+A UDP echo server, using the loop.create_datagram_endpoint
+method, sends back received data::
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+.. _asyncio-udp-echo-client-protocol:
+
+UDP Echo Client
+ 
+A UDP echo client, using the loop.create_datagram_endpoint
+method, sends data and closes the transport when it receives the answer::
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+.. _asyncio_example_create_connection:
+
+Connecting Existing Sockets
+ 
+Wait until a socket receives data using the
+loop.create_connection method with a protocol::
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+.. _asyncio_example_subprocess_proto:
+
+loop.subprocess_exec() and SubprocessProtocol
+ 
+An example of a subprocess protocol used to get the output of a
+subprocess and to wait for the subprocess exit.
+
+The subprocess is created by the loop.subprocess_exec method::
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+See also the same example 
+written using high-level APIs.

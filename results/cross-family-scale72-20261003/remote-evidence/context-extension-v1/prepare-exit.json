@@ -1,0 +1,9 @@
+{
+  "done_sha256": "ef9b3382e2a4c4914696d54772e108932cc67364253e2c69d430a58950bd3029",
+  "exit_code": 0,
+  "finished": 1791330509.7960176,
+  "gpu_admission": null,
+  "stage": "prepare",
+  "started": 1791330261.4993994,
+  "worker_pid": 2758896
+}

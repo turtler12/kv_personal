@@ -1,0 +1,45 @@
+{
+  "canonical_validation_sha256": "c67986965acd053dc6749fd98811393107a5a3ce10b50114d8726243265f5ed5",
+  "figure_manifest_sha256": "ca09205f7f043cc51fe7c74e3d9294d270810fca0b20cb69ff6da464042a4440",
+  "files": {
+    "latency": {
+      "inspection": "Root inspected actual PNG and Poppler-rendered PDF. All plot labels, failed-gate disclosure, numerical series and footer lines are readable and within page bounds; no clipping or overlap.",
+      "pdf_pages": 1,
+      "pdf_sha256": "8612574cedf1dbfbb416df7e0fd1788174d34f1b4a140c08e2d500b76225d208",
+      "png_dimensions": [
+        2068,
+        1584
+      ],
+      "png_sha256": "394053b7c56524187b10c1b1a058024c3c9612aebedc7145260385880db0ec04",
+      "render_dimensions": [
+        1600,
+        1226
+      ],
+      "render_sha256": "08365574ddfb14143d5ca660b7761fefc43251500cfbf8c39470ccb0f9f540bc",
+      "visual_status": "pass"
+    },
+    "quality": {
+      "inspection": "Root inspected actual PNG and Poppler-rendered PDF. All plot labels, failed-gate disclosure, numerical series and footer lines are readable and within page bounds; no clipping or overlap.",
+      "pdf_pages": 1,
+      "pdf_sha256": "85cecd08728cdc459f214b5873a0b0b534b053243b8f110ac3dff4c2d9b1e94e",
+      "png_dimensions": [
+        2068,
+        1584
+      ],
+      "png_sha256": "333c8b12714beab2e1c540c4246fdbf19438d3bda943aa82842a1931c1be9bf8",
+      "render_dimensions": [
+        1600,
+        1226
+      ],
+      "render_sha256": "951f19a0ebd58bd51396e1b208b1e1e27a98c104942326f5b7e185bf1e778407",
+      "visual_status": "pass"
+    }
+  },
+  "original_figures_preserved": true,
+  "reviewed_at": "2026-10-07T02:46:51.318081+00:00",
+  "reviewer": "root",
+  "schema_version": "scale72-context-extension-visual-review/v1",
+  "scientific_logic_changed": false,
+  "status": "pass",
+  "supersedes": "context-extension-v1-visual-review.json"
+}

@@ -1,0 +1,23 @@
+{
+  "recorded_at": "2026-10-07T22:04:47.564265+00:00",
+  "scope": "Local implementation validation; not full-size GPU acceptance",
+  "pytest": {
+    "name": "pytest",
+    "errors": "0",
+    "failures": "0",
+    "skipped": "0",
+    "tests": "85",
+    "time": "11.515",
+    "timestamp": "2026-10-07T15:04:01.122882-07:00",
+    "hostname": "Mac"
+  },
+  "checks": {
+    "ruff": "passed",
+    "pyright": "0 errors, 0 warnings",
+    "git_diff_check": "passed",
+    "bash_syntax": "passed"
+  },
+  "gpu_deployment": "blocked_pending_explicit_payload_and_destination_approval",
+  "gpu_run_performed": false,
+  "automatic_review_rejection": "Private endpoint source and frozen test payload cannot be uploaded to ubuntu@209.20.157.40 based on general GPU-testing authorization alone. No retry or indirect export attempted."
+}

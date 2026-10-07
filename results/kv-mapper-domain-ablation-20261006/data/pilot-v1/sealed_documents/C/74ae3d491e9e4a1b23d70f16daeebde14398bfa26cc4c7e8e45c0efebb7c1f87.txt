@@ -1,0 +1,378 @@
+!io --- Core tools for working with streams
+ 
+ 
+.. _io-overview:
+
+Overview
+ 
+The !io module provides Python's main facilities for dealing with various
+types of I/O. There are three main types of I/O: *text I/O*, *binary I/O*
+and *raw I/O*. These are generic categories, and various backing stores can
+be used for each of them. A concrete object belonging to any of these
+categories is called a file object. Other common terms are *stream*
+and *file-like object*.
+
+Independent of its category, each concrete stream object will also have
+various capabilities: it can be read-only, write-only, or read-write. It can
+also allow arbitrary random access (seeking forwards or backwards to any
+location), or only sequential access (for example in the case of a socket or
+pipe).
+
+All streams are careful about the type of data you give to them. For example
+giving a str object to the !write method of a binary stream
+will raise a TypeError. So will giving a bytes object to the
+!write method of a text stream.
+ 
+ 
+
+.. _text-io:
+
+Text I/O
+ 
+Text I/O expects and produces str objects. This means that whenever
+the backing store is natively made of bytes (such as in the case of a file),
+encoding and decoding of data is made transparently as well as optional
+translation of platform-specific newline characters.
+
+The easiest way to create a text stream is with open, optionally
+specifying an encoding::
+ 
+
+In-memory text streams are also available as StringIO objects::
+ 
+ 
+ 
+ 
+
+The text stream API is described in detail in the documentation of
+TextIOBase.
+
+.. _binary-io:
+
+Binary I/O
+ 
+Binary I/O (also called *buffered I/O*) expects
+bytes-like objects and produces bytes
+objects. No encoding, decoding, or newline translation is performed. This
+category of streams can be used for all kinds of non-text data, and also when
+manual control over the handling of text data is desired.
+
+The easiest way to create a binary stream is with open with 'b' in
+the mode string::
+ 
+
+In-memory binary streams are also available as BytesIO objects::
+ 
+
+The binary stream API is described in detail in the docs of
+BufferedIOBase.
+
+Other library modules may provide additional ways to create text or binary
+streams. See socket.socket.makefile for example.
+
+Raw I/O
+ 
+Raw I/O (also called *unbuffered I/O*) is generally used as a low-level
+building-block for binary and text streams; it is rarely useful to directly
+manipulate a raw stream from user code. Nevertheless, you can create a raw
+stream by opening a file in binary mode with buffering disabled::
+ 
+
+The raw stream API is described in detail in the docs of RawIOBase.
+ 
+ 
+ 
+ 
+ 
+ 
+
+.. _io-text-encoding:
+
+Text Encoding
+ 
+The default encoding of TextIOWrapper and open is
+locale-specific (locale.getencoding).
+
+However, many developers forget to specify the encoding when opening text files
+encoded in UTF-8 (e.g. JSON, TOML, Markdown, etc...) since most Unix
+platforms use UTF-8 locale by default. This causes bugs because the locale
+encoding is not UTF-8 for most Windows users. For example::
+ 
+ 
+ 
+
+Accordingly, it is highly recommended that you specify the encoding
+explicitly when opening text files. If you want to use UTF-8, pass
+encoding="utf-8". To use the current locale encoding,
+encoding="locale" is supported since Python 3.10.
+ 
+ 
+ 
+ 
+ 
+
+.. _io-encoding-warning:
+
+Opt-in EncodingWarning
+ 
+To find where the default locale encoding is used, you can enable
+the -X warn_default_encoding command line option or set the
+PYTHONWARNDEFAULTENCODING environment variable, which will
+emit an EncodingWarning when the default encoding is used.
+
+If you are providing an API that uses open or
+TextIOWrapper and passes encoding=None as a parameter, you
+can use text_encoding so that callers of the API will emit an
+EncodingWarning if they don't pass an encoding. However,
+please consider using UTF-8 by default (i.e. encoding="utf-8") for
+new APIs.
+
+High-level Module Interface
+ 
+Class hierarchy
+ 
+The implementation of I/O streams is organized as a hierarchy of classes. First
+abstract base classes (ABCs), which are used to
+specify the various categories of streams, then concrete classes providing the
+standard stream implementations.
+ 
+ 
+ 
+ 
+
+At the top of the I/O hierarchy is the abstract base class IOBase. It
+defines the basic interface to a stream. Note, however, that there is no
+separation between reading and writing to streams; implementations are allowed
+to raise UnsupportedOperation if they do not support a given operation.
+
+The RawIOBase ABC extends IOBase. It deals with the reading
+and writing of bytes to a stream. FileIO subclasses RawIOBase
+to provide an interface to files in the machine's file system.
+
+The BufferedIOBase ABC extends IOBase. It deals with
+buffering on a raw binary stream (RawIOBase). Its subclasses,
+BufferedWriter, BufferedReader, and BufferedRWPair
+buffer raw binary streams that are writable, readable, and both readable and writable,
+respectively. BufferedRandom provides a buffered interface to seekable streams.
+Another BufferedIOBase subclass, BytesIO, is a stream of
+in-memory bytes.
+
+The TextIOBase ABC extends IOBase. It deals with
+streams whose bytes represent text, and handles encoding and decoding to and
+from strings. TextIOWrapper, which extends TextIOBase, is a buffered text
+interface to a buffered raw stream (BufferedIOBase). Finally,
+StringIO is an in-memory stream for text.
+
+Argument names are not part of the specification, and only the arguments of
+open are intended to be used as keyword arguments.
+
+The following table summarizes the ABCs provided by the !io module:
+ 
+ABC Inherits Stub Methods Mixin Methods and Properties
+========================= ================== ======================== ==================================================
+IOBase fileno, seek, close, closed, __enter__,
+ 
+ 
+ 
+ 
+RawIOBase IOBase readinto and Inherited IOBase methods, read,
+ 
+BufferedIOBase IOBase detach, read, Inherited IOBase methods, readinto,
+ 
+TextIOBase IOBase detach, read, Inherited IOBase methods, encoding,
+ 
+ 
+========================= ================== ======================== ==================================================
+
+I/O Base Classes
+ 
+Raw File I/O
+ 
+Buffered Streams
+ 
+Buffered I/O streams provide a higher-level interface to an I/O device
+than raw I/O does.
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+Text I/O
+ 
+Static Typing
+ 
+The following protocols can be used for annotating function and method
+arguments for simple stream reading or writing operations. They are decorated
+with typing.runtime_checkable.
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+See typing-io for other I/O related protocols and classes that can be
+used for static type checking.
+
+Performance
+ 
+This section discusses the performance of the provided concrete I/O
+implementations.
+
+Binary I/O
+ 
+By reading and writing only large chunks of data even when the user asks for a
+single byte, buffered I/O hides any inefficiency in calling and executing the
+operating system's unbuffered I/O routines. The gain depends on the OS and the
+kind of I/O which is performed. For example, on some modern OSes such as Linux,
+unbuffered disk I/O can be as fast as buffered I/O. The bottom line, however,
+is that buffered I/O offers predictable performance regardless of the platform
+and the backing device. Therefore, it is almost always preferable to use
+buffered I/O rather than unbuffered I/O for binary data.
+
+Text I/O
+ 
+Text I/O over a binary storage (such as a file) is significantly slower than
+binary I/O over the same storage, because it requires conversions between
+unicode and binary data using a character codec. This can become noticeable
+handling huge amounts of text data like large log files. Also,
+~TextIOBase.tell and ~TextIOBase.seek are both quite slow
+due to the reconstruction algorithm used.
+
+StringIO, however, is a native in-memory unicode container and will
+exhibit similar speed to BytesIO.
+
+Multi-threading
+ 
+FileIO objects are thread-safe to the extent that the operating system
+calls (such as read(2) under Unix) they wrap are thread-safe too.
+
+Binary buffered objects (instances of BufferedReader,
+BufferedWriter, BufferedRandom and BufferedRWPair)
+protect their internal structures using a lock; it is therefore safe to call
+them from multiple threads at once.
+
+TextIOWrapper objects are not thread-safe.
+
+Reentrancy
+ 
+Binary buffered objects (instances of BufferedReader,
+BufferedWriter, BufferedRandom and BufferedRWPair)
+are not reentrant. While reentrant calls will not happen in normal situations,
+they can arise from doing I/O in a signal handler. If a thread tries to
+re-enter a buffered object which it is already accessing, a RuntimeError
+is raised. Note this doesn't prohibit a different thread from entering the
+buffered object.
+
+The above implicitly extends to text files, since the open function
+will wrap a buffered object inside a TextIOWrapper. This includes
+standard streams and therefore affects the built-in print function as
+well.

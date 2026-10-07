@@ -1,0 +1,28 @@
+{
+  "approved": true,
+  "exact_score_native_domain_join": true,
+  "nll_delta_consistency_checked": true,
+  "promotion_allowed": false,
+  "pyright_errors": 0,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "recorded_at_utc": "2026-10-06T04:43:02.174902+00:00",
+  "recorded_by": "/root",
+  "reviewed_by": "/root/local_probe_review",
+  "route_qualified": false,
+  "ruff_clean": true,
+  "schema": "qwen-granite-input-normalization-summary-review/v1",
+  "summary": {
+    "bytes": 22152,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-input-normalization-diagnostic-v1/summarize_normalization.py",
+    "sha256": "175baa462769897cde7ad48972350c10ff9fde63dc7d17dca4f33f71548d7f62"
+  },
+  "test": {
+    "bytes": 11955,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-input-normalization-diagnostic-v1/test_summarize_normalization.py",
+    "sha256": "38f2b9cbb372e6f3e14d6b88ca43ce554255d7603b5f3f0ac18d5a052c1886a9"
+  },
+  "tests_passed": 23,
+  "verdict": "APPROVE_FIXED_NORMALIZATION_SUMMARY",
+  "winner_selected": false
+}

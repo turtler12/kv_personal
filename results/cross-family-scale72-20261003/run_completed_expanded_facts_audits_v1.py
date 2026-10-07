@@ -25,43 +25,72 @@ AUDIT_FILES = {
     "run_completed_expanded_facts_audits_v1.py",
     "run_completed_expanded_facts_decode_audit_v1.py",
 }
-TRAINING_MANIFEST_SHA256 = "2e81e7de48f46cd1b499b685cb3e27645bcde69fe276d73ac3e2c4b18409740d"
-TRAINING_POLICY_SHA256 = "88a831a77866a538a1b5e6a242cf7ad0016e8c0984e44669773478a23a99ff03"
+TRAINING_MANIFEST_SHA256 = (
+    "2e81e7de48f46cd1b499b685cb3e27645bcde69fe276d73ac3e2c4b18409740d"
+)
+TRAINING_POLICY_SHA256 = (
+    "88a831a77866a538a1b5e6a242cf7ad0016e8c0984e44669773478a23a99ff03"
+)
 PREPARER_SHA256 = "526936d386d01ef6175d7aa78d07c9fb34d55e08208dc56070e7703f8ad32c7d"
-PREPARATION_AUDITOR_SHA256 = "f17508eeb65d3d6c99a9c55afcae1e5c8a0e16758dc08ff8bd227d8fdea79b2c"
+PREPARATION_AUDITOR_SHA256 = (
+    "f17508eeb65d3d6c99a9c55afcae1e5c8a0e16758dc08ff8bd227d8fdea79b2c"
+)
 MACHINE_SHA256 = "02e63247dd0a532eb1774786341c0e480ebcd2e6afa38b85acdc9eb57c70e251"
-EVALUATION_MANIFEST_SHA256: str | None = None
-EVALUATOR_SHA256: str | None = None
-EVALUATION_SUPERVISOR_SHA256: str | None = None
-CONFIG_SHA256: str | None = None
-TRAIN_DONE_SHA256: str | None = None
+EVALUATION_MANIFEST_SHA256: str | None = (
+    "d9a79e658128c45d30eb6d66d928b7465dd17eb163ea62a422ffa983e26d2128"
+)
+EVALUATOR_SHA256: str | None = (
+    "eb7d24f62c372b61dca9267aa5aeaa068c2746225474bb791b0e0b3b94c523a2"
+)
+EVALUATION_SUPERVISOR_SHA256: str | None = (
+    "b5e52683191d912384219a88bb2fd6163e84c1ce7a4098981fda4747f060caa8"
+)
+CONFIG_SHA256: str | None = (
+    "8500fad33f853f4480bc009a8cc34079d3a4e6c0e16cd2e21f9bb7d9abfcf1dd"
+)
+TRAIN_DONE_SHA256: str | None = (
+    "67788263f74a529f0074b7763c1c5d168695da89095c649603ecdaaf020da524"
+)
 CHECKPOINT_SHA256: dict[str, str | None] = {
-    f"step-{step:05d}.pt": None for step in (0, 128, 256, 384, 512)
+    "step-00000.pt": "98c81b9346a094b091bb262bd2dbfbd2eb8d124d13dfe983893945f1a1b4e21c",
+    "step-00128.pt": "9027ed70c790ab3ac624c08c50b1fe8e39f3ab7c1af7e66c8cf6d2aaa77f52fe",
+    "step-00256.pt": "315091c912b3af01d31628e1baa330a04890409d7b91c47758c3f2c3c53f3fd3",
+    "step-00384.pt": "d6f03bba085f611f434e4fabfee25946bb2c44c0934d564bfca98c3b195922f8",
+    "step-00512.pt": "6862f4c1a5b83dfe325a73ba066155d4b8ba02c0af4d4667dcfe47124f03cad2",
 }
 TRAINING_PROOF_SHA256: dict[str, str | None] = {
-    "training-identity-registry-v1/DONE.json": None,
-    "expanded-facts-v1/prepare/DONE.json": None,
-    "expanded-facts-v1/prepare/independent-audit.json": None,
-    "expanded-facts-v1/smoke/DONE.json": None,
-    "expanded-facts-v1-supervisor.json": None,
-    **{f"expanded-facts-v1-{stage}-exit.json": None
-       for stage in ("registry", "prepare", "audit", "smoke", "train")},
+    "training-identity-registry-v1/DONE.json": "8be4c834cb8673314864dc25d866c0c4dfb070545639c28b2825ce2d158318bf",
+    "expanded-facts-v1/prepare/DONE.json": "74b0b54341003c9663d697bbd6b5e2526aa9edf6b7baef784f49873557c89581",
+    "expanded-facts-v1/prepare/independent-audit.json": "732dc13731405c1d97351c24e56ca963d6c430505f8f3c70be9ea4b526d26195",
+    "expanded-facts-v1/smoke/DONE.json": "224674027ccabeb652101604354b8e64623667eb8d234dcbd0583b3f53638722",
+    "expanded-facts-v1-supervisor.json": "71c3edabebf98ef0cdebcf97f7fec282112796717ff9be578063df1836fa5845",
+    "expanded-facts-v1-registry-exit.json": "ecfb6d2f37ab91269f2f3a20cd445b4f2abefc8b2ba635b40072e6a4b3c129d0",
+    "expanded-facts-v1-prepare-exit.json": "b0def0fde10ef3665572d107c4bdd6982cf0def66755f6f8d34a9b8173dd34c7",
+    "expanded-facts-v1-audit-exit.json": "07df5f42d0bd12bc01aec9106caf6f2359a1a6fed8b23e706a5dc33e81f48589",
+    "expanded-facts-v1-smoke-exit.json": "80b4bfa2095234f930cba4f6696f789d67d3b5c5d7a546cecd072bb87c435893",
+    "expanded-facts-v1-train-exit.json": "edfce4c8cb4482c4dbe7c5f94934ed3416bdf6269d856a1db358cc51cf83cd22",
 }
 DEVELOPMENT_SHA256: dict[str, str | None] = {
-    "expanded-facts-evaluation-v1-development-supervisor.json": None,
-    "expanded-facts-evaluation-v1-development-exit.json": None,
-    "expanded-facts-evaluation-v1/development/DONE.json": None,
-    "expanded-facts-evaluation-v1/development/paired-rows.jsonl": None,
-    "expanded-facts-evaluation-v1/provenance.json": None,
+    "expanded-facts-evaluation-v1-development-supervisor.json": "21c1506f71e06a48165fa83c2ceb52c4120942e404e7a7b75ae8ecf5d22709d0",
+    "expanded-facts-evaluation-v1-development-exit.json": "30badf977702e1bd125bb7c4170a0c95a83e163b7c6d8863d184feeb4843a6db",
+    "expanded-facts-evaluation-v1/development/DONE.json": "3be3637a2eb3cd58cba5aeebf5874bd6c24f20adeee12a2151e9d566b5726f65",
+    "expanded-facts-evaluation-v1/development/paired-rows.jsonl": "5b01d6d9a85cb90e52787377496158714b6cfb8fb26b94f24cb7d505141bff37",
+    "expanded-facts-evaluation-v1/provenance.json": "8ec5f9d5211a8127bf3de3a1fd53386d458560cd2d8e5f6a22f53f83f62ae1af",
 }
 TRAINING_FILES = {
-    "prepare_expanded_facts_v1.py", "build_expanded_facts_policy_v1.py",
-    "build_training_identity_registry_v1.py", "audit_expanded_facts_preparation_v1.py",
-    "train_expanded_facts_v1.py", "supervise_expanded_facts_v1.py", "policy.json",
-    "dev-next-iteration-analysis-v15.md", "independent-early-layer-validation.json",
+    "prepare_expanded_facts_v1.py",
+    "build_expanded_facts_policy_v1.py",
+    "build_training_identity_registry_v1.py",
+    "audit_expanded_facts_preparation_v1.py",
+    "train_expanded_facts_v1.py",
+    "supervise_expanded_facts_v1.py",
+    "policy.json",
+    "dev-next-iteration-analysis-v15.md",
+    "independent-early-layer-validation.json",
 }
 ARTIFACTS = {
-    "schedule_sha256": "schedule.json", "additions_sha256": "additions.json",
+    "schedule_sha256": "schedule.json",
+    "additions_sha256": "additions.json",
     "record_order_augmentations_sha256": "record-order-augmentations.json",
     "record_order_augmentation_audit_sha256": "record-order-augmentation-audit.json",
     "hardest_color_negatives_sha256": "hardest-color-negatives.json",
@@ -69,10 +98,17 @@ ARTIFACTS = {
 }
 CONTEXT_ORDER = ["original", "counterfactual", "permuted", "permuted_counterfactual"]
 COUNTS = {
-    "schedule_rows": 512, "unique_base_ids": 512, "unique_factual_identities": 1024,
-    "retained_bases": 128, "added_bases": 384, "contexts_per_update": 4,
-    "questions_per_update": 32, "supervised_tokens_per_update": 64,
-    "total_contexts": 2048, "total_questions": 16384, "total_supervised_tokens": 32768,
+    "schedule_rows": 512,
+    "unique_base_ids": 512,
+    "unique_factual_identities": 1024,
+    "retained_bases": 128,
+    "added_bases": 384,
+    "contexts_per_update": 4,
+    "questions_per_update": 32,
+    "supervised_tokens_per_update": 64,
+    "total_contexts": 2048,
+    "total_questions": 16384,
+    "total_supervised_tokens": 32768,
     "assigned_length_counts": {str(length): 128 for length in (1024, 2048, 4096, 8192)},
 }
 PRODUCTION_MANIFEST_SHA256 = (
@@ -100,10 +136,6 @@ def hash_json(value: Any) -> str:
             value, sort_keys=True, separators=(",", ":"), ensure_ascii=False
         ).encode()
     ).hexdigest()
-
-
-
-
 
 
 def read(path: Path) -> Any:
@@ -269,8 +301,10 @@ def verify_manifest(directory: Path, expected_files: set[str]) -> str:
     for name, expected in files.items():
         path = directory / name
         if (
-            path.resolve() != path or directory.resolve() != directory
-            or Path(name).is_absolute() or ".." in Path(name).parts
+            path.resolve() != path
+            or directory.resolve() != directory
+            or Path(name).is_absolute()
+            or ".." in Path(name).parts
             or not path.is_file()
             or digest(path) != expected
         ):
@@ -281,8 +315,13 @@ def verify_manifest(directory: Path, expected_files: set[str]) -> str:
 def verify_audit_source(root: Path) -> dict[str, Any]:
     directory = Path(__file__).resolve().parent
     if directory != root / AUDIT_SOURCE:
-        raise ValueError("unexpected record-order completed-audit source directory")
+        raise ValueError("unexpected expanded completed-audit source directory")
     manifest_sha = verify_manifest(directory, AUDIT_FILES)
+    require(
+        set(path.name for path in directory.iterdir())
+        == AUDIT_FILES | {"deployment-manifest.json"},
+        "completed audit source inventory differs",
+    )
     return {
         "source_version": AUDIT_SOURCE,
         "source_manifest_sha256": manifest_sha,
@@ -372,8 +411,6 @@ def verify_teacher_forcing_pair(
             )
 
 
-
-
 def bind_completed_supervisor_validation(
     admission: dict[str, Any], current: dict[str, Any]
 ) -> dict[str, Any]:
@@ -437,10 +474,7 @@ def terminal_evaluation(root: Path = ROOT) -> dict[str, Any]:
         )
         or (development.get("phase") != "development")
         or (development.get("campaign") != EVALUATION)
-        or (
-            development.get("source_version")
-            != "expanded-facts-evaluation-src-v1"
-        )
+        or (development.get("source_version") != "expanded-facts-evaluation-src-v1")
         or (
             development.get("evaluation_source_manifest_sha256")
             != EVALUATION_MANIFEST_SHA256
@@ -740,18 +774,13 @@ def tokenizer_audit(
     }
 
 
-
-
-
-
-
-
 def run_completed_audits(
     root: Path,
     admission: dict[str, Any],
     source_binding: dict[str, Any],
     reservation: Path,
 ) -> dict[str, Any]:
+    require_cpu_admission(root)
     evaluation = admission["evaluation"]
     audit_dir = evaluation / "audits-v1"
     token_output = audit_dir / "development-tokenizer-audit.json"
@@ -779,7 +808,7 @@ def run_completed_audits(
             != 0
         )
     ):
-        raise ValueError("record-order negative preparation binding differs")
+        raise ValueError("expanded negative preparation binding differs")
     from transformers import AutoTokenizer  # pyright: ignore[reportMissingImports]
     import torch
 
@@ -919,12 +948,11 @@ def run_completed_audits(
             "audit source or terminal development evidence changed during CPU audit"
         )
     if verify_expanded_preparation(root, config) != augmentation_validation:
-        raise ValueError("record-order private preparation changed during CPU audit")
+        raise ValueError("expanded private preparation changed during CPU audit")
+    require_cpu_admission(root)
     receipt.update(source_binding, attempt_reservation_sha256=digest(reservation))
     write(receipt_output, receipt)
     return receipt
-
-
 
 
 def require(condition: bool, message: str) -> None:
@@ -933,63 +961,122 @@ def require(condition: bool, message: str) -> None:
 
 
 def exact(actual: Any, expected: Any, message: str) -> None:
-    require(json.dumps(actual, sort_keys=True, allow_nan=False) == json.dumps(expected, sort_keys=True, allow_nan=False), message)
+    require(
+        json.dumps(actual, sort_keys=True, allow_nan=False)
+        == json.dumps(expected, sort_keys=True, allow_nan=False),
+        message,
+    )
 
 
 def unresolved_pins() -> list[str]:
-    pins = {'evaluation_manifest': EVALUATION_MANIFEST_SHA256, 'evaluator': EVALUATOR_SHA256,
-        'evaluation_supervisor': EVALUATION_SUPERVISOR_SHA256, 'config': CONFIG_SHA256,
-        'train_done': TRAIN_DONE_SHA256, **CHECKPOINT_SHA256, **TRAINING_PROOF_SHA256, **DEVELOPMENT_SHA256}
-    missing = [name for name, value in pins.items()
-               if not isinstance(value, str) or re.fullmatch(r'[0-9a-f]{64}', value) is None]
-    expected_training = {'training-identity-registry-v1/DONE.json', f'{TRAIN}/prepare/DONE.json',
-        f'{TRAIN}/prepare/independent-audit.json', f'{TRAIN}/smoke/DONE.json', f'{TRAIN}-supervisor.json',
-        *{f'{TRAIN}-{stage}-exit.json' for stage in ('registry', 'prepare', 'audit', 'smoke', 'train')}}
-    expected_development = {f'{EVALUATION}-development-supervisor.json', f'{EVALUATION}-development-exit.json',
-        f'{EVALUATION}/development/DONE.json', f'{EVALUATION}/development/paired-rows.jsonl', f'{EVALUATION}/provenance.json'}
-    if set(CHECKPOINT_SHA256) != {f'step-{step:05d}.pt' for step in STEPS}:
-        missing.append('checkpoint_inventory')
-    if set(TRAINING_PROOF_SHA256) != expected_training or set(DEVELOPMENT_SHA256) != expected_development:
-        missing.append('terminal_pin_inventory')
+    pins = {
+        "evaluation_manifest": EVALUATION_MANIFEST_SHA256,
+        "evaluator": EVALUATOR_SHA256,
+        "evaluation_supervisor": EVALUATION_SUPERVISOR_SHA256,
+        "config": CONFIG_SHA256,
+        "train_done": TRAIN_DONE_SHA256,
+        **CHECKPOINT_SHA256,
+        **TRAINING_PROOF_SHA256,
+        **DEVELOPMENT_SHA256,
+    }
+    missing = [
+        name
+        for name, value in pins.items()
+        if not isinstance(value, str) or re.fullmatch(r"[0-9a-f]{64}", value) is None
+    ]
+    expected_training = {
+        "training-identity-registry-v1/DONE.json",
+        f"{TRAIN}/prepare/DONE.json",
+        f"{TRAIN}/prepare/independent-audit.json",
+        f"{TRAIN}/smoke/DONE.json",
+        f"{TRAIN}-supervisor.json",
+        *{
+            f"{TRAIN}-{stage}-exit.json"
+            for stage in ("registry", "prepare", "audit", "smoke", "train")
+        },
+    }
+    expected_development = {
+        f"{EVALUATION}-development-supervisor.json",
+        f"{EVALUATION}-development-exit.json",
+        f"{EVALUATION}/development/DONE.json",
+        f"{EVALUATION}/development/paired-rows.jsonl",
+        f"{EVALUATION}/provenance.json",
+    }
+    if set(CHECKPOINT_SHA256) != {f"step-{step:05d}.pt" for step in STEPS}:
+        missing.append("checkpoint_inventory")
+    if (
+        set(TRAINING_PROOF_SHA256) != expected_training
+        or set(DEVELOPMENT_SHA256) != expected_development
+    ):
+        missing.append("terminal_pin_inventory")
     return sorted(missing)
 
 
 def require_evaluation_pin() -> None:
     missing = unresolved_pins()
-    require(not missing, 'expanded completed audit pins unresolved: ' + ', '.join(missing))
+    require(
+        not missing, "expanded completed audit pins unresolved: " + ", ".join(missing)
+    )
 
 
 def verify_completed_pins(root: Path) -> None:
     require_evaluation_pin()
-    paths = {f'{TRAIN}/config.json': CONFIG_SHA256, f'{TRAIN}/train/DONE.json': TRAIN_DONE_SHA256,
-        **TRAINING_PROOF_SHA256, **DEVELOPMENT_SHA256,
-        **{f'{TRAIN}/train/checkpoints/{name}': value for name, value in CHECKPOINT_SHA256.items()}}
+    paths = {
+        f"{TRAIN}/config.json": CONFIG_SHA256,
+        f"{TRAIN}/train/DONE.json": TRAIN_DONE_SHA256,
+        **TRAINING_PROOF_SHA256,
+        **DEVELOPMENT_SHA256,
+        **{
+            f"{TRAIN}/train/checkpoints/{name}": value
+            for name, value in CHECKPOINT_SHA256.items()
+        },
+    }
     for relative, wanted in paths.items():
         path = root / relative
-        require(path.resolve() == path and digest(path) == wanted, 'actual completed input pin differs: ' + relative)
-    exact(read(root / TRAIN / 'train/DONE.json').get('checkpoint_sha256'), CHECKPOINT_SHA256, 'checkpoint map differs')
+        require(
+            path.resolve() == path and digest(path) == wanted,
+            "actual completed input pin differs: " + relative,
+        )
+    exact(
+        read(root / TRAIN / "train/DONE.json").get("checkpoint_sha256"),
+        CHECKPOINT_SHA256,
+        "checkpoint map differs",
+    )
 
 
 def require_cpu_admission(root: Path) -> int:
-    require(root == ROOT and root.resolve() == root, 'canonical original host required')
-    require(Path(sys.executable).absolute() == ROOT / 'runtime-v2/bin/python', 'pinned CPU interpreter required')
-    require(digest(Path('/etc/machine-id')) == MACHINE_SHA256, 'original host identity differs')
-    require(os.environ.get('CUDA_VISIBLE_DEVICES') == '', 'CPU phase requires hidden CUDA')
-    torch = sys.modules.get('torch')
-    require(torch is None or not torch.cuda.is_initialized(), 'CPU phase initialized CUDA')
-    value = os.environ.get('EXPANDED_FACTS_LOCK_FD', '')
-    require(value.isdecimal(), 'inherited campaign lock required')
+    require(root == ROOT and root.resolve() == root, "canonical original host required")
+    require(
+        Path(sys.executable).absolute() == ROOT / "runtime-v2/bin/python",
+        "pinned CPU interpreter required",
+    )
+    require(
+        digest(Path("/etc/machine-id")) == MACHINE_SHA256,
+        "original host identity differs",
+    )
+    require(
+        os.environ.get("CUDA_VISIBLE_DEVICES") == "", "CPU phase requires hidden CUDA"
+    )
+    torch = sys.modules.get("torch")
+    require(
+        torch is None or not torch.cuda.is_initialized(), "CPU phase initialized CUDA"
+    )
+    value = os.environ.get("EXPANDED_FACTS_LOCK_FD", "")
+    require(value.isdecimal(), "inherited campaign lock required")
     descriptor = int(value)
-    actual, expected = os.fstat(descriptor), (root / 'h100-campaign.lock').stat()
-    require((actual.st_dev, actual.st_ino) == (expected.st_dev, expected.st_ino), 'lock inode differs')
-    with (root / 'h100-campaign.lock').open('a+') as probe:
+    actual, expected = os.fstat(descriptor), (root / "h100-campaign.lock").stat()
+    require(
+        (actual.st_dev, actual.st_ino) == (expected.st_dev, expected.st_ino),
+        "lock inode differs",
+    )
+    with (root / "h100-campaign.lock").open("a+") as probe:
         try:
             fcntl.flock(probe.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             pass
         else:
             fcntl.flock(probe.fileno(), fcntl.LOCK_UN)
-            raise ValueError('campaign lock is not held')
+            raise ValueError("campaign lock is not held")
     fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
     return actual.st_ino
 
@@ -998,320 +1085,740 @@ def require_cpu_admission(root: Path) -> int:
 def cpu_lock(root: Path) -> Iterator[int]:
     # Check pins before creating a lock file or any runtime output in this draft.
     require_evaluation_pin()
-    require(root == ROOT and root.resolve() == root, 'canonical original host required')
-    prior = os.environ.get('EXPANDED_FACTS_LOCK_FD')
+    require(root == ROOT and root.resolve() == root, "canonical original host required")
+    prior = os.environ.get("EXPANDED_FACTS_LOCK_FD")
     if prior is not None:
         yield require_cpu_admission(root)
         require_cpu_admission(root)
         return
-    with (root / 'h100-campaign.lock').open('a+') as lock:
+    with (root / "h100-campaign.lock").open("a+") as lock:
         fcntl.flock(lock.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
-        os.environ['EXPANDED_FACTS_LOCK_FD'] = str(lock.fileno())
+        os.environ["EXPANDED_FACTS_LOCK_FD"] = str(lock.fileno())
         try:
             yield require_cpu_admission(root)
             require_cpu_admission(root)
         finally:
-            os.environ.pop('EXPANDED_FACTS_LOCK_FD', None)
+            os.environ.pop("EXPANDED_FACTS_LOCK_FD", None)
 
 
 def load_bound(path: Path, wanted: str | None, name: str) -> Any:
-    require(path.resolve() == path and isinstance(wanted, str) and digest(path) == wanted, 'bound source differs')
+    require(
+        path.resolve() == path and isinstance(wanted, str) and digest(path) == wanted,
+        "bound source differs",
+    )
     cached = sys.modules.get(name)
     if cached is not None:
-        require(Path(getattr(cached, '__file__', '')).resolve() == path
-                and Path(getattr(getattr(cached, '__spec__', None), 'origin', '') or '').resolve() == path,
-                'cached source origin differs')
+        require(
+            Path(getattr(cached, "__file__", "")).resolve() == path
+            and Path(
+                getattr(getattr(cached, "__spec__", None), "origin", "") or ""
+            ).resolve()
+            == path,
+            "cached source origin differs",
+        )
         return cached
     spec = importlib.util.spec_from_file_location(name, path)
-    require(spec is not None and spec.loader is not None, 'bound source loader missing')
+    require(spec is not None and spec.loader is not None, "bound source loader missing")
     assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    require(Path(module.__file__).resolve() == path and digest(path) == wanted, 'bound source origin changed')
+    require(
+        Path(module.__file__ or "").resolve() == path and digest(path) == wanted,
+        "bound source origin changed",
+    )
     return module
 
 
 def expanded_preparer(root: Path) -> Any:
-    directory = root / 'expanded-facts-src-v1'
-    require(verify_manifest(directory, TRAINING_FILES) == TRAINING_MANIFEST_SHA256,
-            'expanded training manifest differs')
-    require(set(path.name for path in directory.iterdir()) == TRAINING_FILES | {'deployment-manifest.json'},
-            'expanded training directory inventory differs')
-    return load_bound(directory / 'prepare_expanded_facts_v1.py', PREPARER_SHA256, '_expanded_postrun_preparer')
+    directory = root / "expanded-facts-src-v1"
+    require(
+        verify_manifest(directory, TRAINING_FILES) == TRAINING_MANIFEST_SHA256,
+        "expanded training manifest differs",
+    )
+    require(
+        set(path.name for path in directory.iterdir())
+        == TRAINING_FILES | {"deployment-manifest.json"},
+        "expanded training directory inventory differs",
+    )
+    return load_bound(
+        directory / "prepare_expanded_facts_v1.py",
+        PREPARER_SHA256,
+        "_expanded_postrun_preparer",
+    )
 
 
 def verify_training_with_evaluator(root: Path) -> dict[str, Any]:
     require_evaluation_pin()
     require_cpu_admission(root)
     verify_completed_pins(root)
-    evaluation_source = root / 'expanded-facts-evaluation-src-v1'
-    training_source = root / 'expanded-facts-src-v1'
-    evaluation_manifest = verify_manifest(evaluation_source, {'evaluate_expanded_facts_v1.py', 'supervise_expanded_facts_evaluation_v1.py'})
+    evaluation_source = root / "expanded-facts-evaluation-src-v1"
+    training_source = root / "expanded-facts-src-v1"
+    evaluation_manifest = verify_manifest(
+        evaluation_source,
+        {"evaluate_expanded_facts_v1.py", "supervise_expanded_facts_evaluation_v1.py"},
+    )
     training_manifest = verify_manifest(training_source, TRAINING_FILES)
-    production_manifest = verify_manifest(root / 'src-v10', set())
-    require(evaluation_manifest == EVALUATION_MANIFEST_SHA256 and training_manifest == TRAINING_MANIFEST_SHA256
-            and production_manifest == PRODUCTION_MANIFEST_SHA256, 'immutable execution manifest differs')
-    evaluator_path = evaluation_source / 'evaluate_expanded_facts_v1.py'
-    evaluator = load_bound(evaluator_path, EVALUATOR_SHA256, '_expanded_postrun_evaluator')
-    supervisor = load_bound(evaluation_source / 'supervise_expanded_facts_evaluation_v1.py',
-                            EVALUATION_SUPERVISOR_SHA256, '_expanded_postrun_supervisor')
-    require(supervisor.ROOT == root and supervisor.SOURCE == evaluation_source
-            and supervisor.TRAIN_SOURCE == training_source and supervisor.TRAIN_OUTPUT == root / TRAIN
-            and supervisor.OUTPUT == root / EVALUATION, 'evaluation supervisor campaign differs')
-    exact(evaluator.TRAINING_CHECKPOINT_SHA256, CHECKPOINT_SHA256, 'evaluator checkpoint pins differ')
-    exact(evaluator.TRAINING_PROOF_SHA256, TRAINING_PROOF_SHA256, 'evaluator terminal pins differ')
-    require(evaluator.TRAINING_CONFIG_SHA256 == CONFIG_SHA256 and evaluator.TRAINING_DONE_SHA256 == TRAIN_DONE_SHA256,
-            'evaluator training pins differ')
+    production_manifest = verify_manifest(root / "src-v10", set())
+    require(
+        evaluation_manifest == EVALUATION_MANIFEST_SHA256
+        and training_manifest == TRAINING_MANIFEST_SHA256
+        and production_manifest == PRODUCTION_MANIFEST_SHA256,
+        "immutable execution manifest differs",
+    )
+    evaluator_path = evaluation_source / "evaluate_expanded_facts_v1.py"
+    evaluator = load_bound(
+        evaluator_path, EVALUATOR_SHA256, "_expanded_postrun_evaluator"
+    )
+    supervisor = load_bound(
+        evaluation_source / "supervise_expanded_facts_evaluation_v1.py",
+        EVALUATION_SUPERVISOR_SHA256,
+        "_expanded_postrun_supervisor",
+    )
+    require(
+        supervisor.ROOT == root
+        and supervisor.SOURCE == evaluation_source
+        and supervisor.TRAIN_SOURCE == training_source
+        and supervisor.TRAIN_OUTPUT == root / TRAIN
+        and supervisor.OUTPUT == root / EVALUATION,
+        "evaluation supervisor campaign differs",
+    )
+    exact(
+        evaluator.TRAINING_CHECKPOINT_SHA256,
+        CHECKPOINT_SHA256,
+        "evaluator checkpoint pins differ",
+    )
+    exact(
+        evaluator.TRAINING_PROOF_SHA256,
+        TRAINING_PROOF_SHA256,
+        "evaluator terminal pins differ",
+    )
+    require(
+        evaluator.TRAINING_CONFIG_SHA256 == CONFIG_SHA256
+        and evaluator.TRAINING_DONE_SHA256 == TRAIN_DONE_SHA256,
+        "evaluator training pins differ",
+    )
     preparation = supervisor.verify_training_preparation(training_manifest)
     config, checkpoints, provenance = evaluator.verify_training(root)
     completed = supervisor.verify_completed_training(evaluator)
-    expected = [root / TRAIN / 'train/checkpoints' / f'step-{step:05d}.pt' for step in STEPS]
-    require(checkpoints == expected and config.get('candidate') == TRAIN and config.get('updates') == 512,
-            'verified expanded checkpoint set differs')
+    expected = [
+        root / TRAIN / "train/checkpoints" / f"step-{step:05d}.pt" for step in STEPS
+    ]
+    require(
+        checkpoints == expected
+        and config.get("candidate") == TRAIN
+        and config.get("updates") == 512,
+        "verified expanded checkpoint set differs",
+    )
     require_cpu_admission(root)
-    return {'evaluation_source_manifest_sha256': evaluation_manifest, 'training_source_manifest_sha256': training_manifest,
-        'production_source_manifest_sha256': production_manifest, 'evaluator_sha256': digest(evaluator_path),
-        'config_sha256': digest(root / TRAIN / 'config.json'),
-        'checkpoint_sha256': {path.name: digest(path) for path in checkpoints}, 'returned_provenance': provenance,
-        'finite_frozen_checkpoint_state_verified': True, 'candidate': config['candidate'],
-        'training_preparation': preparation, 'completed_training': completed}
+    return {
+        "evaluation_source_manifest_sha256": evaluation_manifest,
+        "training_source_manifest_sha256": training_manifest,
+        "production_source_manifest_sha256": production_manifest,
+        "evaluator_sha256": digest(evaluator_path),
+        "config_sha256": digest(root / TRAIN / "config.json"),
+        "checkpoint_sha256": {path.name: digest(path) for path in checkpoints},
+        "returned_provenance": provenance,
+        "finite_frozen_checkpoint_state_verified": True,
+        "candidate": config["candidate"],
+        "training_preparation": preparation,
+        "completed_training": completed,
+    }
 
 
 def permutation_record(identity_sha: str) -> tuple[list[int], int]:
-    require(isinstance(identity_sha, str) and re.fullmatch(r'[0-9a-f]{64}', identity_sha) is not None,
-            'invalid permutation identity')
-    rng = random.Random(int.from_bytes(hashlib.sha256(f'record-order-v1:202610052:{identity_sha}'.encode('ascii')).digest(), 'big'))
+    require(
+        isinstance(identity_sha, str)
+        and re.fullmatch(r"[0-9a-f]{64}", identity_sha) is not None,
+        "invalid permutation identity",
+    )
+    rng = random.Random(
+        int.from_bytes(
+            hashlib.sha256(
+                f"record-order-v1:202610052:{identity_sha}".encode("ascii")
+            ).digest(),
+            "big",
+        )
+    )
     for draw in range(1, 100001):
         permutation = list(range(8))
         rng.shuffle(permutation)
         if all(slot != old for slot, old in enumerate(permutation)) and all(
-                right != left + 1 for left, right in zip(permutation, permutation[1:])):
+            right != left + 1 for left, right in zip(permutation, permutation[1:])
+        ):
             return permutation, draw
-    raise ValueError('no permutation within frozen bound')
+    raise ValueError("no permutation within frozen bound")
 
 
 def permute(prefix: str, permutation: list[int]) -> str:
     spans = list(FACT.finditer(prefix))
-    require(len(spans) == 8 and len({match.group(1) for match in spans}) == 8,
-            'private fact-span geometry differs')
+    require(
+        len(spans) == 8 and len({match.group(1) for match in spans}) == 8,
+        "private fact-span geometry differs",
+    )
     parts, end = [], 0
     for slot, span in enumerate(spans):
-        parts.extend((prefix[end:span.start()], spans[permutation[slot]].group()))
+        parts.extend((prefix[end : span.start()], spans[permutation[slot]].group()))
         end = span.end()
-    return ''.join(parts) + prefix[end:]
+    return "".join(parts) + prefix[end:]
 
 
-def verify_training_identity_hashes(root: Path, schedule: list[dict[str, Any]], records: list[dict[str, Any]],
-                                    negatives: list[dict[str, Any]]) -> dict[str, Any]:
-    events = [json.loads(line) for line in (root / TRAIN / 'train/events.jsonl').read_text().splitlines() if line]
-    coverage = read(root / TRAIN / 'train/coverage.json')
-    require(len(events) == len(coverage) == 512, 'hashed training identity count differs')
-    winner = max((item for item in schedule if item['assigned_length'] == 8192),
-                 key=lambda item: max(records[item['update'] - 1]['target_tokens']))
+def verify_training_identity_hashes(
+    root: Path,
+    schedule: list[dict[str, Any]],
+    records: list[dict[str, Any]],
+    negatives: list[dict[str, Any]],
+) -> dict[str, Any]:
+    events = [
+        json.loads(line)
+        for line in (root / TRAIN / "train/events.jsonl").read_text().splitlines()
+        if line
+    ]
+    coverage = read(root / TRAIN / "train/coverage.json")
+    require(
+        len(events) == len(coverage) == 512, "hashed training identity count differs"
+    )
+    winner = max(
+        (item for item in schedule if item["assigned_length"] == 8192),
+        key=lambda item: max(records[item["update"] - 1]["target_tokens"]),
+    )
     projections, smoke_expected = [], None
-    for item, record, event, covered in zip(schedule, records, events, coverage, strict=True):
-        names = [item['case']['id'], item['counterfactual']['id'], item['case']['id'] + '-record-order',
-                 item['case']['id'] + '-record-order-counterfactual']
+    for item, record, event, covered in zip(
+        schedule, records, events, coverage, strict=True
+    ):
+        names = [
+            item["case"]["id"],
+            item["counterfactual"]["id"],
+            item["case"]["id"] + "-record-order",
+            item["case"]["id"] + "-record-order-counterfactual",
+        ]
         hashes = [hashlib.sha256(value.encode()).hexdigest() for value in names]
-        expected = {'step': item['update'], 'base_id_sha256': hashlib.sha256(item['base_id'].encode()).hexdigest(),
-            'case_id_sha256': hashes[0], 'counterfactual_case_id_sha256': hashes[1], 'context_id_sha256': hashes}
-        exact({key: event.get(key) for key in expected}, expected, 'hashed training identity differs')
-        exact(covered, {'step': item['update'], 'base_id_sha256': expected['base_id_sha256'],
-            'assigned_length': item['assigned_length'], 'contexts': 4, 'questions': 32, 'supervised_tokens': 64},
-            'hashed training coverage differs')
-        require(not {'base_id', 'case_id', 'counterfactual_case_id', 'context_ids'} & set(event)
-                and event.get('augmentation_record_sha256') == hash_json(record)
-                and event.get('metrics', {}).get('eligible_questions') == 32
-                and event['metrics'].get('total_negatives') == sum(row['total_negatives']
-                    for row in negatives[(item['update'] - 1) * 4:item['update'] * 4]),
-                'live candidate identity/count differs')
+        expected = {
+            "step": item["update"],
+            "base_id_sha256": hashlib.sha256(item["base_id"].encode()).hexdigest(),
+            "case_id_sha256": hashes[0],
+            "counterfactual_case_id_sha256": hashes[1],
+            "context_id_sha256": hashes,
+        }
+        exact(
+            {key: event.get(key) for key in expected},
+            expected,
+            "hashed training identity differs",
+        )
+        exact(
+            covered,
+            {
+                "step": item["update"],
+                "base_id_sha256": expected["base_id_sha256"],
+                "assigned_length": item["assigned_length"],
+                "contexts": 4,
+                "questions": 32,
+                "supervised_tokens": 64,
+            },
+            "hashed training coverage differs",
+        )
+        require(
+            not {"base_id", "case_id", "counterfactual_case_id", "context_ids"}
+            & set(event)
+            and event.get("augmentation_record_sha256") == hash_json(record)
+            and event.get("metrics", {}).get("eligible_questions") == 32
+            and event["metrics"].get("total_negatives")
+            == sum(
+                row["total_negatives"]
+                for row in negatives[(item["update"] - 1) * 4 : item["update"] * 4]
+            ),
+            "live candidate identity/count differs",
+        )
         projections.append(expected)
-        if item['update'] == winner['update']:
-            smoke_expected = {key: value for key, value in expected.items() if key != 'step'}
-    smoke = read(root / TRAIN / 'smoke/result.json')
-    require(isinstance(smoke_expected, dict), 'smoke identity is missing')
+        if item["update"] == winner["update"]:
+            smoke_expected = {
+                key: value for key, value in expected.items() if key != "step"
+            }
+    smoke = read(root / TRAIN / "smoke/result.json")
+    require(isinstance(smoke_expected, dict), "smoke identity is missing")
     assert isinstance(smoke_expected, dict)
-    exact({key: smoke.get(key) for key in smoke_expected}, smoke_expected, 'hashed smoke identity differs')
-    require(type(smoke.get('selected_update')) is int and smoke['selected_update'] == winner['update']
-            and smoke.get('selection_rule') == 'largest_8k_max_target_tokens_then_earliest_update'
-            and not {'base_id', 'case_id', 'counterfactual_case_id', 'context_ids'} & set(smoke), 'smoke selection differs')
-    return {'hashed_training_identities_checked': True, 'training_identity_rows': 512,
-        'training_identities_sha256': hash_json(projections), 'hashed_smoke_identities_checked': True,
-        'smoke_identity_sha256': hash_json(smoke_expected), 'smoke_selected_update': winner['update'],
-        'smoke_selection_rule': smoke['selection_rule'], 'private_training_ids_emitted': False}
+    exact(
+        {key: smoke.get(key) for key in smoke_expected},
+        smoke_expected,
+        "hashed smoke identity differs",
+    )
+    require(
+        type(smoke.get("selected_update")) is int
+        and smoke["selected_update"] == winner["update"]
+        and smoke.get("selection_rule")
+        == "largest_8k_max_target_tokens_then_earliest_update"
+        and not {"base_id", "case_id", "counterfactual_case_id", "context_ids"}
+        & set(smoke),
+        "smoke selection differs",
+    )
+    return {
+        "hashed_training_identities_checked": True,
+        "training_identity_rows": 512,
+        "training_identities_sha256": hash_json(projections),
+        "hashed_smoke_identities_checked": True,
+        "smoke_identity_sha256": hash_json(smoke_expected),
+        "smoke_selected_update": winner["update"],
+        "smoke_selection_rule": smoke["selection_rule"],
+        "private_training_ids_emitted": False,
+    }
 
 
 def verify_expanded_preparation(root: Path, config: dict[str, Any]) -> dict[str, Any]:
     require_evaluation_pin()
     require_cpu_admission(root)
     preparer = expanded_preparer(root)
-    policy_path = root / 'expanded-facts-src-v1/policy.json'
-    require(digest(policy_path) == TRAINING_POLICY_SHA256, 'expanded policy hash differs')
+    policy_path = root / "expanded-facts-src-v1/policy.json"
+    require(
+        digest(policy_path) == TRAINING_POLICY_SHA256, "expanded policy hash differs"
+    )
     # Read-only admission; the exclusive pre-training auditor must never be rerun.
     bound, audit = preparer.load_prepared(root, root / TRAIN, policy_path)
-    exact(bound, config, 'expanded preparation config differs')
-    folder = root / TRAIN / 'prepare'
-    prepared = read(folder / 'DONE.json')
-    registry_done = read(root / 'training-identity-registry-v1/DONE.json')
+    exact(bound, config, "expanded preparation config differs")
+    folder = root / TRAIN / "prepare"
+    prepared = read(folder / "DONE.json")
+    registry_done = read(root / "training-identity-registry-v1/DONE.json")
     hashes = {field: digest(folder / filename) for field, filename in ARTIFACTS.items()}
-    expected = {'schema_version': 'scale72-expanded-facts-preparation-audit/v1', 'candidate': TRAIN,
-        'validation_passed': True, 'cpu_only': True, 'cuda_initialized': False, **COUNTS, **hashes,
-        'config_sha256': digest(root / TRAIN / 'config.json'), 'policy_sha256': digest(policy_path),
-        'prepare_done_sha256': digest(folder / 'DONE.json'), 'source_manifest_sha256': TRAINING_MANIFEST_SHA256,
-        'auditor_sha256': PREPARATION_AUDITOR_SHA256, 'retained_prefix_unchanged': True,
-        'normalized_config_comparison_passed': True, 'final_data_bytes_read': False,
-        'private_payloads_exported': False, 'model_parameters_loaded': False,
-        'registry_sha256': config['registry_sha256'], 'registry_done_sha256': config['registry_done_sha256'],
-        'registry_projection_independently_reconstructed': True, 'final_identities_covered_by_test_superset': True,
-        'additions_independently_regenerated': True, 'schedule_independently_reconstructed': True,
-        'all_context_boundaries_checked': True, 'production_answer_eos_packing_checked': True,
-        'nongold_candidate_sets_independently_reconstructed': True, 'distinct_string_token_collisions': 0}
-    exact({key: audit.get(key) for key in expected}, expected, 'independent expanded preparation proof differs')
+    expected = {
+        "schema_version": "scale72-expanded-facts-preparation-audit/v1",
+        "candidate": TRAIN,
+        "validation_passed": True,
+        "cpu_only": True,
+        "cuda_initialized": False,
+        **COUNTS,
+        **hashes,
+        "config_sha256": digest(root / TRAIN / "config.json"),
+        "policy_sha256": digest(policy_path),
+        "prepare_done_sha256": digest(folder / "DONE.json"),
+        "source_manifest_sha256": TRAINING_MANIFEST_SHA256,
+        "auditor_sha256": PREPARATION_AUDITOR_SHA256,
+        "retained_prefix_unchanged": True,
+        "normalized_config_comparison_passed": True,
+        "final_data_bytes_read": False,
+        "private_payloads_exported": False,
+        "model_parameters_loaded": False,
+        "registry_sha256": config["registry_sha256"],
+        "registry_done_sha256": config["registry_done_sha256"],
+        "registry_projection_independently_reconstructed": True,
+        "final_identities_covered_by_test_superset": True,
+        "additions_independently_regenerated": True,
+        "schedule_independently_reconstructed": True,
+        "all_context_boundaries_checked": True,
+        "production_answer_eos_packing_checked": True,
+        "nongold_candidate_sets_independently_reconstructed": True,
+        "distinct_string_token_collisions": 0,
+    }
+    exact(
+        {key: audit.get(key) for key in expected},
+        expected,
+        "independent expanded preparation proof differs",
+    )
     for record in (config, prepared):
-        exact({key: record.get(key) for key in hashes}, hashes, 'prepared artifact bindings differ')
-    require(digest(root / 'training-identity-registry-v1/registry.json') == config['registry_sha256']
-            and digest(root / 'training-identity-registry-v1/DONE.json') == config['registry_done_sha256'], 'registry hash differs')
-    registry = read(root / 'training-identity-registry-v1/registry.json')
-    require(isinstance(registry, list) and len(registry) == len(set(registry)) == 1428
-            and registry == sorted(registry) and all(isinstance(value, str) and re.fullmatch(r'[0-9a-f]{64}', value) for value in registry),
-            'private registry shape differs')
-    schedule, additions, records, negatives = (read(folder / ARTIFACTS[key]) for key in
-        ('schedule_sha256', 'additions_sha256', 'record_order_augmentations_sha256', 'hardest_color_negatives_sha256'))
-    require(len(schedule) == len(records) == 512 and len(additions) == 384 and len(negatives) == 2048,
-            'expanded private product differs')
-    exact([item.get('update') for item in schedule], list(range(1, 513)), 'schedule updates differ')
-    exact([item.get('update') for item in records], list(range(1, 513)), 'permutation updates differ')
-    require(len({item['base_id'] for item in schedule}) == 512, 'unique base count differs')
-    exact(dict(Counter(str(item['assigned_length']) for item in schedule)), COUNTS['assigned_length_counts'], 'length counts differ')
-    require(len({item['case'][key] for item in schedule for key in ('original_identity', 'wrong_identity')}) == 1024,
-            'unique factual count differs')
+        exact(
+            {key: record.get(key) for key in hashes},
+            hashes,
+            "prepared artifact bindings differ",
+        )
+    require(
+        digest(root / "training-identity-registry-v1/registry.json")
+        == config["registry_sha256"]
+        and digest(root / "training-identity-registry-v1/DONE.json")
+        == config["registry_done_sha256"],
+        "registry hash differs",
+    )
+    registry = read(root / "training-identity-registry-v1/registry.json")
+    require(
+        isinstance(registry, list)
+        and len(registry) == len(set(registry)) == 1428
+        and registry == sorted(registry)
+        and all(
+            isinstance(value, str) and re.fullmatch(r"[0-9a-f]{64}", value)
+            for value in registry
+        ),
+        "private registry shape differs",
+    )
+    schedule, additions, records, negatives = (
+        read(folder / ARTIFACTS[key])
+        for key in (
+            "schedule_sha256",
+            "additions_sha256",
+            "record_order_augmentations_sha256",
+            "hardest_color_negatives_sha256",
+        )
+    )
+    require(
+        len(schedule) == len(records) == 512
+        and len(additions) == 384
+        and len(negatives) == 2048,
+        "expanded private product differs",
+    )
+    exact(
+        [item.get("update") for item in schedule],
+        list(range(1, 513)),
+        "schedule updates differ",
+    )
+    exact(
+        [item.get("update") for item in records],
+        list(range(1, 513)),
+        "permutation updates differ",
+    )
+    require(
+        len({item["base_id"] for item in schedule}) == 512, "unique base count differs"
+    )
+    exact(
+        dict(Counter(str(item["assigned_length"]) for item in schedule)),
+        COUNTS["assigned_length_counts"],
+        "length counts differ",
+    )
+    require(
+        len(
+            {
+                item["case"][key]
+                for item in schedule
+                for key in ("original_identity", "wrong_identity")
+            }
+        )
+        == 1024,
+        "unique factual count differs",
+    )
     seen = set(registry)
     for case in additions:
-        for prefix, key in (('prefix', 'original_identity'), ('wrong_prefix', 'wrong_identity')):
+        for prefix, key in (
+            ("prefix", "original_identity"),
+            ("wrong_prefix", "wrong_identity"),
+        ):
             current = identity(case[prefix])
-            require(current == case[key] and current not in seen, 'addition identity exclusion differs')
+            require(
+                current == case[key] and current not in seen,
+                "addition identity exclusion differs",
+            )
             seen.add(current)
-    exact(sorted(row['base_id'] for row in additions), sorted(row['base_id'] for row in schedule[128:]), 'addition schedule bases differ')
+    exact(
+        sorted(row["base_id"] for row in additions),
+        sorted(row["base_id"] for row in schedule[128:]),
+        "addition schedule bases differ",
+    )
     for item, record in zip(schedule, records, strict=True):
-        require(type(item.get('update')) is int and type(item.get('assigned_length')) is int, 'invalid schedule integer')
-        permutation, draws = permutation_record(item['case']['original_identity'])
-        exact(record.get('permutation'), permutation, 'deterministic permutation differs')
-        exact(record.get('permutation_draws'), draws, 'permutation draw count differs')
-        exact(record.get('permutation_sha256'), hash_json(permutation), 'permutation digest differs')
-        base = hashlib.sha256(item['base_id'].encode()).hexdigest()
-        expected_record = {'base_id_sha256': base, 'assigned_length': item['assigned_length'],
-            'original_identity': item['case']['original_identity'], 'wrong_identity': item['case']['wrong_identity'],
-            'context_order': CONTEXT_ORDER, 'questions_per_context': 8, 'supervised_tokens_per_context': 16}
-        exact({key: record.get(key) for key in expected_record}, expected_record, 'permutation metadata differs')
-        for field, source_key in (('source_tokens', 'source_tokens'), ('target_tokens', 'target_prefix_tokens')):
-            wanted = item['case'][source_key]
-            require(isinstance(record.get(field), list) and len(record[field]) == 4
-                    and all(type(value) is int and value == wanted and value > 0 for value in record[field]), 'context geometry differs')
-        for field, key in (('context_prefix_sha256', 'prefix'), ('context_wrong_prefix_sha256', 'wrong_prefix')):
-            prefixes = [item['case'][key], item['counterfactual'][key]]
-            prefixes += [permute(prefixes[0], permutation), permute(prefixes[1], permutation)]
-            exact(record.get(field), [hashlib.sha256(text.encode()).hexdigest() for text in prefixes], 'context text hashes differ')
-        for context, negative in zip(CONTEXT_ORDER, negatives[(item['update'] - 1) * 4:item['update'] * 4], strict=True):
-            expected_negative = {'update': item['update'], 'context': context, 'base_id_sha256': base, 'eligible_count': 8}
-            exact({key: negative.get(key) for key in expected_negative}, expected_negative, 'negative identity/order differs')
-            require(type(negative.get('min_negatives')) is int and 1 <= negative['min_negatives'] <= 7
-                    and type(negative.get('max_negatives')) is int and negative['max_negatives'] == negative['min_negatives']
-                    and type(negative.get('total_negatives')) is int and negative['total_negatives'] == 8 * negative['min_negatives']
-                    and isinstance(negative.get('ordered_candidates_sha256'), str)
-                    and re.fullmatch(r'[0-9a-f]{64}', negative['ordered_candidates_sha256']) is not None,
-                    'negative count/hash geometry differs')
-    retained = {'retained_schedule_sha256': 'schedule.json', 'retained_augmentations_sha256': 'record-order-augmentations.json',
-                'retained_negatives_sha256': 'hardest-color-negatives.json'}
-    prior = root / 'hardest-record-color-v1/prepare'
+        require(
+            type(item.get("update")) is int
+            and type(item.get("assigned_length")) is int,
+            "invalid schedule integer",
+        )
+        permutation, draws = permutation_record(item["case"]["original_identity"])
+        exact(
+            record.get("permutation"), permutation, "deterministic permutation differs"
+        )
+        exact(record.get("permutation_draws"), draws, "permutation draw count differs")
+        exact(
+            record.get("permutation_sha256"),
+            hash_json(permutation),
+            "permutation digest differs",
+        )
+        base = hashlib.sha256(item["base_id"].encode()).hexdigest()
+        expected_record = {
+            "base_id_sha256": base,
+            "assigned_length": item["assigned_length"],
+            "original_identity": item["case"]["original_identity"],
+            "wrong_identity": item["case"]["wrong_identity"],
+            "context_order": CONTEXT_ORDER,
+            "questions_per_context": 8,
+            "supervised_tokens_per_context": 16,
+        }
+        exact(
+            {key: record.get(key) for key in expected_record},
+            expected_record,
+            "permutation metadata differs",
+        )
+        for field, source_key in (
+            ("source_tokens", "source_tokens"),
+            ("target_tokens", "target_prefix_tokens"),
+        ):
+            wanted = item["case"][source_key]
+            require(
+                isinstance(record.get(field), list)
+                and len(record[field]) == 4
+                and all(
+                    type(value) is int and value == wanted and value > 0
+                    for value in record[field]
+                ),
+                "context geometry differs",
+            )
+        for field, key in (
+            ("context_prefix_sha256", "prefix"),
+            ("context_wrong_prefix_sha256", "wrong_prefix"),
+        ):
+            prefixes = [item["case"][key], item["counterfactual"][key]]
+            prefixes += [
+                permute(prefixes[0], permutation),
+                permute(prefixes[1], permutation),
+            ]
+            exact(
+                record.get(field),
+                [hashlib.sha256(text.encode()).hexdigest() for text in prefixes],
+                "context text hashes differ",
+            )
+        for context, negative in zip(
+            CONTEXT_ORDER,
+            negatives[(item["update"] - 1) * 4 : item["update"] * 4],
+            strict=True,
+        ):
+            expected_negative = {
+                "update": item["update"],
+                "context": context,
+                "base_id_sha256": base,
+                "eligible_count": 8,
+            }
+            exact(
+                {key: negative.get(key) for key in expected_negative},
+                expected_negative,
+                "negative identity/order differs",
+            )
+            require(
+                type(negative.get("min_negatives")) is int
+                and 1 <= negative["min_negatives"] <= 7
+                and type(negative.get("max_negatives")) is int
+                and negative["max_negatives"] == negative["min_negatives"]
+                and type(negative.get("total_negatives")) is int
+                and negative["total_negatives"] == 8 * negative["min_negatives"]
+                and isinstance(negative.get("ordered_candidates_sha256"), str)
+                and re.fullmatch(r"[0-9a-f]{64}", negative["ordered_candidates_sha256"])
+                is not None,
+                "negative count/hash geometry differs",
+            )
+    retained = {
+        "retained_schedule_sha256": "schedule.json",
+        "retained_augmentations_sha256": "record-order-augmentations.json",
+        "retained_negatives_sha256": "hardest-color-negatives.json",
+    }
+    prior = root / "hardest-record-color-v1/prepare"
     for key, name in retained.items():
-        require(config.get(key) == digest(prior / name), 'retained predecessor artifact hash differs')
-    exact(schedule[:128], read(prior / 'schedule.json'), 'retained schedule prefix differs')
-    exact(records[:128], read(prior / 'record-order-augmentations.json'), 'retained permutation prefix differs')
-    exact(negatives[:512], read(prior / 'hardest-color-negatives.json'), 'retained negative prefix differs')
-    aggregate, negative = read(folder / 'record-order-augmentation-audit.json'), read(folder / 'hardest-color-negative-audit.json')
-    expected_aggregate = {'schema_version': 'scale72-record-order-augmentation-audit/v1', 'cpu_only': True,
-        'augmentation_seed': 202610052, 'updates': 512, 'total_contexts': 2048, 'questions': 16384,
-        'supervised_tokens': 32768, 'unique_base_ids': 512, 'unique_factual_identities': 1024, 'records_per_context': 8,
-        'fixed_positions': 0, 'preserved_directed_adjacencies': 0, 'non_fact_bytes_preserved': True,
-        'qa_mapping_preserved': True, 'source_target_token_geometry_preserved': True,
-        'permutation_draws': {'min': min(row['permutation_draws'] for row in records), 'max': max(row['permutation_draws'] for row in records)},
-        'augmentation_records_sha256': hash_json(records), 'record_order_augmentations_sha256': hashes['record_order_augmentations_sha256'],
-        'development_or_final_text_used': False, 'captures_persisted': False}
-    exact(aggregate, expected_aggregate, 'permutation aggregate differs')
-    expected_negative = {'schema_version': 'scale72-hardest-record-color-negative-audit/v1', 'cpu_only': True,
-        'total_contexts': 2048, 'updates': 512, 'context_counts': {name: 512 for name in CONTEXT_ORDER},
-        'eligible_questions': 16384, 'total_negatives': sum(row['total_negatives'] for row in negatives),
-        'min_negatives': min(row['min_negatives'] for row in negatives), 'max_negatives': max(row['max_negatives'] for row in negatives),
-        'min_eligible_per_context': 8, 'max_eligible_per_context': 8, 'contexts_without_eligible_questions': 0,
-        'distinct_string_token_collisions': 0, 'negative_records_sha256': hash_json(negatives),
-        'hardest_color_negatives_sha256': hashes['hardest_color_negatives_sha256'], 'development_or_final_text_used': False}
-    exact(negative, expected_negative, 'negative aggregate differs')
-    exact({key: audit.get(key) for key in ('eligible_questions', 'total_negatives')},
-          {key: negative[key] for key in ('eligible_questions', 'total_negatives')}, 'audited candidate totals differ')
-    exact([audit.get('minimum_negatives'), audit.get('maximum_negatives')],
-          [negative['min_negatives'], negative['max_negatives']], 'audited candidate range differs')
+        require(
+            config.get(key) == digest(prior / name),
+            "retained predecessor artifact hash differs",
+        )
+    exact(
+        schedule[:128],
+        read(prior / "schedule.json"),
+        "retained schedule prefix differs",
+    )
+    exact(
+        records[:128],
+        read(prior / "record-order-augmentations.json"),
+        "retained permutation prefix differs",
+    )
+    exact(
+        negatives[:512],
+        read(prior / "hardest-color-negatives.json"),
+        "retained negative prefix differs",
+    )
+    aggregate, negative = (
+        read(folder / "record-order-augmentation-audit.json"),
+        read(folder / "hardest-color-negative-audit.json"),
+    )
+    expected_aggregate = {
+        "schema_version": "scale72-record-order-augmentation-audit/v1",
+        "cpu_only": True,
+        "augmentation_seed": 202610052,
+        "updates": 512,
+        "total_contexts": 2048,
+        "questions": 16384,
+        "supervised_tokens": 32768,
+        "unique_base_ids": 512,
+        "unique_factual_identities": 1024,
+        "records_per_context": 8,
+        "fixed_positions": 0,
+        "preserved_directed_adjacencies": 0,
+        "non_fact_bytes_preserved": True,
+        "qa_mapping_preserved": True,
+        "source_target_token_geometry_preserved": True,
+        "permutation_draws": {
+            "min": min(row["permutation_draws"] for row in records),
+            "max": max(row["permutation_draws"] for row in records),
+        },
+        "augmentation_records_sha256": hash_json(records),
+        "record_order_augmentations_sha256": hashes[
+            "record_order_augmentations_sha256"
+        ],
+        "development_or_final_text_used": False,
+        "captures_persisted": False,
+    }
+    exact(aggregate, expected_aggregate, "permutation aggregate differs")
+    expected_negative = {
+        "schema_version": "scale72-hardest-record-color-negative-audit/v1",
+        "cpu_only": True,
+        "total_contexts": 2048,
+        "updates": 512,
+        "context_counts": {name: 512 for name in CONTEXT_ORDER},
+        "eligible_questions": 16384,
+        "total_negatives": sum(row["total_negatives"] for row in negatives),
+        "min_negatives": min(row["min_negatives"] for row in negatives),
+        "max_negatives": max(row["max_negatives"] for row in negatives),
+        "min_eligible_per_context": 8,
+        "max_eligible_per_context": 8,
+        "contexts_without_eligible_questions": 0,
+        "distinct_string_token_collisions": 0,
+        "negative_records_sha256": hash_json(negatives),
+        "hardest_color_negatives_sha256": hashes["hardest_color_negatives_sha256"],
+        "development_or_final_text_used": False,
+    }
+    exact(negative, expected_negative, "negative aggregate differs")
+    exact(
+        {key: audit.get(key) for key in ("eligible_questions", "total_negatives")},
+        {key: negative[key] for key in ("eligible_questions", "total_negatives")},
+        "audited candidate totals differ",
+    )
+    exact(
+        [audit.get("minimum_negatives"), audit.get("maximum_negatives")],
+        [negative["min_negatives"], negative["max_negatives"]],
+        "audited candidate range differs",
+    )
     disclosure = {}
-    for prefix, receipt in (('registry', registry_done), ('preparation_audit', audit)):
-        for split, field in (('development', 'held_out_development_file_bytes_read_for_exclusion'),
-                              ('test', 'held_out_test_file_bytes_read_for_exclusion')):
+    for prefix, receipt in (("registry", registry_done), ("preparation_audit", audit)):
+        for split, field in (
+            ("development", "held_out_development_file_bytes_read_for_exclusion"),
+            ("test", "held_out_test_file_bytes_read_for_exclusion"),
+        ):
             value = receipt.get(field)
-            require(type(value) is int and value > 0, 'held-out exclusion byte disclosure differs')
-            disclosure[f'{prefix}_{split}_bytes_read_for_exclusion'] = value
-        for field, wanted in {'held_out_text_materialized_by_json_parser': True, 'held_out_text_fields_inspected': False,
-                              'held_out_identities_used_only_for_exclusion': True, 'held_out_based_ranking': False,
-                              'training_on_held_out_examples': False, 'final_data_bytes_read': False,
-                              'final_file_bytes_read': 0}.items():
-            exact(receipt.get(field), wanted, 'held-out registry use disclosure differs')
+            require(
+                type(value) is int and value > 0,
+                "held-out exclusion byte disclosure differs",
+            )
+            disclosure[f"{prefix}_{split}_bytes_read_for_exclusion"] = value
+        for field, wanted in {
+            "held_out_text_materialized_by_json_parser": True,
+            "held_out_text_fields_inspected": False,
+            "held_out_identities_used_only_for_exclusion": True,
+            "held_out_based_ranking": False,
+            "training_on_held_out_examples": False,
+            "final_data_bytes_read": False,
+            "final_file_bytes_read": 0,
+        }.items():
+            exact(
+                receipt.get(field), wanted, "held-out registry use disclosure differs"
+            )
     identities = verify_training_identity_hashes(root, schedule, records, negatives)
-    return {'schema_version': 'scale72-expanded-facts-preparation-rehash/v1', 'validation_passed': True, 'cpu_only': True,
-        'config_sha256': digest(root / TRAIN / 'config.json'), 'policy_sha256': digest(policy_path),
-        'training_source_manifest_sha256': TRAINING_MANIFEST_SHA256, 'prepare_done_sha256': digest(folder / 'DONE.json'),
-        'preparation_audit_sha256': digest(folder / 'independent-audit.json'),
-        'registry_sha256': config['registry_sha256'], 'registry_done_sha256': config['registry_done_sha256'], **hashes,
-        **{key: config[key] for key in retained}, 'retained_schedule_rows': 128, 'retained_augmentation_rows': 128,
-        'retained_negative_rows': 512, 'retained_prefix_unchanged': True, **COUNTS, 'context_order': CONTEXT_ORDER,
-        'augmentation_policy_sha256': hash_json(config['augmentation']), 'objective_policy_sha256': hash_json(config['objective_policy']),
-        'augmentation_records_sha256': hash_json(records), 'negative_records_sha256': hash_json(negatives),
-        **{key: negative[key] for key in ('eligible_questions', 'total_negatives', 'min_negatives', 'max_negatives')},
-        'permutations_checked': 512, 'fixed_positions': 0, 'preserved_directed_adjacencies': 0,
-        'normalized_config_comparison_passed': True, **identities, 'registry_identities': 1428,
-        'registry_projection_previously_audited': True, 'final_identities_covered_by_test_superset': True, **disclosure,
-        'held_out_text_materialized_by_json_parser': True, 'held_out_text_fields_inspected_for_exclusion': False,
-        'held_out_identities_used_only_for_exclusion': True, 'postrun_registry_projection_rerun': False,
-        'postrun_preparation_audit_rerun': False, 'private_arrays_rehashed_on_original_host': True,
-        'private_arrays_transferred': False, 'private_arrays_emitted': False, 'final_data_bytes_read': False}
+    return {
+        "schema_version": "scale72-expanded-facts-preparation-rehash/v1",
+        "validation_passed": True,
+        "cpu_only": True,
+        "config_sha256": digest(root / TRAIN / "config.json"),
+        "policy_sha256": digest(policy_path),
+        "training_source_manifest_sha256": TRAINING_MANIFEST_SHA256,
+        "prepare_done_sha256": digest(folder / "DONE.json"),
+        "preparation_audit_sha256": digest(folder / "independent-audit.json"),
+        "registry_sha256": config["registry_sha256"],
+        "registry_done_sha256": config["registry_done_sha256"],
+        **hashes,
+        **{key: config[key] for key in retained},
+        "retained_schedule_rows": 128,
+        "retained_augmentation_rows": 128,
+        "retained_negative_rows": 512,
+        "retained_prefix_unchanged": True,
+        **COUNTS,
+        "context_order": CONTEXT_ORDER,
+        "augmentation_policy_sha256": hash_json(config["augmentation"]),
+        "objective_policy_sha256": hash_json(config["objective_policy"]),
+        "augmentation_records_sha256": hash_json(records),
+        "negative_records_sha256": hash_json(negatives),
+        **{
+            key: negative[key]
+            for key in (
+                "eligible_questions",
+                "total_negatives",
+                "min_negatives",
+                "max_negatives",
+            )
+        },
+        "permutations_checked": 512,
+        "fixed_positions": 0,
+        "preserved_directed_adjacencies": 0,
+        "normalized_config_comparison_passed": True,
+        **identities,
+        "registry_identities": 1428,
+        "registry_projection_previously_audited": True,
+        "final_identities_covered_by_test_superset": True,
+        **disclosure,
+        "held_out_text_materialized_by_json_parser": True,
+        "held_out_text_fields_inspected_for_exclusion": False,
+        "held_out_identities_used_only_for_exclusion": True,
+        "postrun_registry_projection_rerun": False,
+        "postrun_preparation_audit_rerun": False,
+        "private_arrays_rehashed_on_original_host": True,
+        "private_arrays_transferred": False,
+        "private_arrays_emitted": False,
+        "final_data_bytes_read": False,
+    }
 
 
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--root', type=Path, default=ROOT)
+    parser.add_argument("--root", type=Path, default=ROOT)
     args = parser.parse_args(argv)
     root = args.root.resolve()
     with cpu_lock(root) as inode:
         admission = terminal_evaluation(root)
         source_binding = verify_audit_source(root)
-        evaluation = admission['evaluation']
-        folder = evaluation / 'audits-v1'
-        reservation = folder / 'completed-cpu-audits-RESERVED.json'
-        failure = folder / 'completed-cpu-audits-FAILED.json'
-        forbidden = [evaluation / name for name in ('development-tokenizer-audit.json', 'checkpoint-hash-validation-v1.json',
-                     'completed-cpu-audits.json', 'generated-token-decode-audit-v1.json')]
-        forbidden += [folder / name for name in ('development-tokenizer-audit.json', 'checkpoint-hash-validation.json',
-                     'completed-cpu-audits.json', reservation.name, failure.name)]
-        require(not any(path.exists() for path in forbidden), 'CPU audit already attempted; preserve all evidence')
-        started = {'schema_version': 'scale72-expanded-facts-cpu-audit-attempt/v1', 'status': 'reserved',
-            'campaign': EVALUATION, 'cpu_only': True, 'pid': os.getpid(), 'started': time.time(), **source_binding,
-            'development_supervisor_sha256': admission['development_receipt_sha256'], 'lock_inode': inode}
+        evaluation = admission["evaluation"]
+        folder = evaluation / "audits-v1"
+        reservation = folder / "completed-cpu-audits-RESERVED.json"
+        failure = folder / "completed-cpu-audits-FAILED.json"
+        forbidden = [
+            evaluation / name
+            for name in (
+                "development-tokenizer-audit.json",
+                "checkpoint-hash-validation-v1.json",
+                "completed-cpu-audits.json",
+                "generated-token-decode-audit-v1.json",
+            )
+        ]
+        forbidden += [
+            folder / name
+            for name in (
+                "development-tokenizer-audit.json",
+                "checkpoint-hash-validation.json",
+                "completed-cpu-audits.json",
+                reservation.name,
+                failure.name,
+            )
+        ]
+        require(
+            not any(path.exists() for path in forbidden),
+            "CPU audit already attempted; preserve all evidence",
+        )
+        started = {
+            "schema_version": "scale72-expanded-facts-cpu-audit-attempt/v1",
+            "status": "reserved",
+            "campaign": EVALUATION,
+            "cpu_only": True,
+            "pid": os.getpid(),
+            "started": time.time(),
+            **source_binding,
+            "development_supervisor_sha256": admission["development_receipt_sha256"],
+            "lock_inode": inode,
+        }
         write(reservation, started)
         try:
             run_completed_audits(root, admission, source_binding, reservation)
             require_cpu_admission(root)
-            print(json.dumps({'validation_passed': True, 'sha256': digest(folder / 'completed-cpu-audits.json')}))
+            print(
+                json.dumps(
+                    {
+                        "validation_passed": True,
+                        "sha256": digest(folder / "completed-cpu-audits.json"),
+                    }
+                )
+            )
         except BaseException as error:
-            write(failure, {**started, 'status': 'failed', 'finished': time.time(), 'error_type': type(error).__name__,
-                'error_sha256': hashlib.sha256(str(error).encode()).hexdigest()})
+            write(
+                failure,
+                {
+                    **started,
+                    "status": "failed",
+                    "finished": time.time(),
+                    "error_type": type(error).__name__,
+                    "error_sha256": hashlib.sha256(str(error).encode()).hexdigest(),
+                },
+            )
             raise
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

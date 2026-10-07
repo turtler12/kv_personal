@@ -1,0 +1,180 @@
+{
+  "timestamp": "2026-10-07T19:07:35.857122+00:00",
+  "complete": true,
+  "final_data_used": false,
+  "success": false,
+  "candidates": {
+    "lr3e6": {
+      "2048": {
+        "n": 16,
+        "mapped_correct": 13,
+        "native_correct": 12,
+        "parent_correct": 12,
+        "gains": 1,
+        "regressions": 0,
+        "wilson_95": [
+          0.5699064013154177,
+          0.9340852122641324
+        ],
+        "tasks": {
+          "lookup": {
+            "n": 8,
+            "correct": 6
+          },
+          "composition": {
+            "n": 4,
+            "correct": 3
+          },
+          "prose": {
+            "n": 4,
+            "correct": 4
+          }
+        },
+        "mapped_no_context_prefill": true,
+        "max_target_peak_GB": 28.579156992
+      },
+      "16384": {
+        "n": 16,
+        "mapped_correct": 10,
+        "native_correct": 14,
+        "parent_correct": 8,
+        "gains": 2,
+        "regressions": 0,
+        "wilson_95": [
+          0.3864064709793481,
+          0.815190174452472
+        ],
+        "tasks": {
+          "lookup": {
+            "n": 8,
+            "correct": 3
+          },
+          "composition": {
+            "n": 4,
+            "correct": 3
+          },
+          "prose": {
+            "n": 4,
+            "correct": 4
+          }
+        },
+        "mapped_no_context_prefill": true,
+        "max_target_peak_GB": 41.470363136
+      },
+      "32768": {
+        "n": 16,
+        "mapped_correct": 9,
+        "native_correct": 12,
+        "parent_correct": 8,
+        "gains": 1,
+        "regressions": 0,
+        "wilson_95": [
+          0.33178195606776517,
+          0.7690163666481448
+        ],
+        "tasks": {
+          "lookup": {
+            "n": 8,
+            "correct": 5
+          },
+          "composition": {
+            "n": 4,
+            "correct": 0
+          },
+          "prose": {
+            "n": 4,
+            "correct": 4
+          }
+        },
+        "mapped_no_context_prefill": true,
+        "max_target_peak_GB": 65.765822976
+      }
+    },
+    "lr1e6": {
+      "2048": {
+        "n": 16,
+        "mapped_correct": 13,
+        "native_correct": 12,
+        "parent_correct": 12,
+        "gains": 1,
+        "regressions": 0,
+        "wilson_95": [
+          0.5699064013154177,
+          0.9340852122641324
+        ],
+        "tasks": {
+          "lookup": {
+            "n": 8,
+            "correct": 6
+          },
+          "composition": {
+            "n": 4,
+            "correct": 3
+          },
+          "prose": {
+            "n": 4,
+            "correct": 4
+          }
+        },
+        "mapped_no_context_prefill": true,
+        "max_target_peak_GB": 28.579156992
+      },
+      "16384": {
+        "n": 16,
+        "mapped_correct": 8,
+        "native_correct": 14,
+        "parent_correct": 8,
+        "gains": 0,
+        "regressions": 0,
+        "wilson_95": [
+          0.2799923761135083,
+          0.7200076238864916
+        ],
+        "tasks": {
+          "lookup": {
+            "n": 8,
+            "correct": 2
+          },
+          "composition": {
+            "n": 4,
+            "correct": 2
+          },
+          "prose": {
+            "n": 4,
+            "correct": 4
+          }
+        },
+        "mapped_no_context_prefill": true,
+        "max_target_peak_GB": 41.470363136
+      },
+      "32768": {
+        "n": 16,
+        "mapped_correct": 9,
+        "native_correct": 12,
+        "parent_correct": 8,
+        "gains": 1,
+        "regressions": 0,
+        "wilson_95": [
+          0.33178195606776517,
+          0.7690163666481448
+        ],
+        "tasks": {
+          "lookup": {
+            "n": 8,
+            "correct": 5
+          },
+          "composition": {
+            "n": 4,
+            "correct": 0
+          },
+          "prose": {
+            "n": 4,
+            "correct": 4
+          }
+        },
+        "mapped_no_context_prefill": true,
+        "max_target_peak_GB": 65.765822976
+      }
+    }
+  }
+}

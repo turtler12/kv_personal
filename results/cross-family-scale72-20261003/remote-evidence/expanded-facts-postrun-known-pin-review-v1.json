@@ -1,0 +1,37 @@
+{
+  "canonical_development_audit_written": false,
+  "cpu_source_frozen": false,
+  "files_sha256": {
+    "deploy_completed_expanded_facts_audits_v1.py": "a3625be809be30583bbd38b4eaa9450f2e32a38b42015249b51da6689e35abbc",
+    "retrieve_completed_expanded_facts_audits_v1.py": "5b97ae11bf87644a73ffb9be40090d6a7105541f82ea2488b11a3a4d1b711f34",
+    "run_completed_expanded_facts_audits_v1.py": "cb09d492f42bb7e776d24143f115c518be7135776c18c84541650476c1a6b372",
+    "run_completed_expanded_facts_decode_audit_v1.py": "ddbbc0ed458a732e654b16d3e7d8c87babdd5e813b153ba20d13fa15bbbd14f7",
+    "test_completed_expanded_facts_audit_utilities_v1.py": "8504b61795a9bbf5375185d51baa670bd59275ce7174b0216f05fba0321b3f3a",
+    "test_run_completed_expanded_facts_audits_v1.py": "434e803b073366c96dd64ac64ecf6612555559eccc5ca979b8aba5350426f3e4",
+    "test_run_completed_expanded_facts_decode_audit_v1.py": "313ea0a98010d96e2e48fbd7b5203a6df0a61788a612fdaf75195e26f1e2fa18",
+    "test_validate_expanded_facts_development_v1.py": "a49cd3beaa6a777d86c0bc5518a0e1c86134470994665e513e6b6ccad5df6bae",
+    "validate_expanded_facts_development_v1.py": "808f5f2100363f549f9f05efea28eb333654a1981298a7bb4296c0210480c8e5"
+  },
+  "final_data_used": false,
+  "known_pins": "Rehashed actual completed training and frozen evaluation source only",
+  "local_tests": {
+    "cpu_operations": 62,
+    "cpu_proofs": 51,
+    "local_validator": 65,
+    "pyright_errors": 0,
+    "pyright_warnings": 0,
+    "ruff": "passed"
+  },
+  "postrun_cpu_audits_launched": false,
+  "schema_version": "scale72-expanded-facts-postrun-known-pin-review/v1",
+  "scientific_acceptance_claimed": false,
+  "time": 1791317513.4536572,
+  "unresolved": {
+    "cpu_operations": [
+      "CPU source manifest",
+      "two final CPU source hashes"
+    ],
+    "cpu_proofs": 5,
+    "local_validator": 29
+  }
+}

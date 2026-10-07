@@ -1,0 +1,91 @@
+{
+  "admission": {
+    "allocator_limit_bytes": 47244640256,
+    "disk_reserve_bytes": 32212254720,
+    "gpu_uuid": "GPU-6921986c-762e-7cca-b03f-abc354e13109",
+    "host_available_floor_bytes": 68719476736,
+    "lock": {
+      "device": 64769,
+      "inode": 19190451,
+      "path": "/home/ubuntu/model-mesh-20260926/.counterfactual-cuda-fp32.lock"
+    },
+    "minimum_free_bytes_including_final_endpoints": 32835928704,
+    "process_gpu_limit_bytes": 46170898432,
+    "process_rss_limit_bytes": 68719476736
+  },
+  "artifact_budget": {
+    "endpoint_bytes_each_maximum": 311836992,
+    "endpoint_count": 2,
+    "final_endpoint_bytes_maximum": 623673984,
+    "historical_tensor_files_hashed": 0,
+    "historical_tensor_files_statted": 992,
+    "initialization_capture_files_statted": 32,
+    "new_endpoint_files_hashed_once": 2,
+    "training_capture_files_statted": 960
+  },
+  "flags": {
+    "promotion_allowed": false,
+    "qualification_allowed": false,
+    "quality_certified": false,
+    "route_qualified": false,
+    "winner_selected": false
+  },
+  "inputs": {
+    "accepted_paired_training": {
+      "bytes": 4156,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-supervision-v1/training-v1/training-independent-acceptance-v1.json",
+      "sha256": "a567b8c07d16e6409de5265c5605762393438e36873d478f37c8f4f8d82b4e4c"
+    },
+    "accepted_stage1": {
+      "bytes": 3203,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/workspace-cleanup-retry-v1/screen-independent-acceptance-v1.json",
+      "sha256": "8114d11bc5d03ea200cd80ac855ea62272b7d8a18245198eb48833eac74bef08"
+    },
+    "stage1_result": {
+      "bytes": 3520,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/workspace-cleanup-retry-v1/result-v1.json",
+      "sha256": "1a5e12b53d47b8eab31a338f23b8e12a40929ed1c6ecb58e7d26a19ffe340638"
+    },
+    "stage1_summary": {
+      "bytes": 154366,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/workspace-cleanup-retry-v1/summary-v1.json",
+      "sha256": "f73510023340802c996a0ac892183b95b32bd85509b88a620e3e1a22375158bc"
+    }
+  },
+  "memory_basis": {
+    "dedicated_pure_kl_drops_cache_mse_state": true,
+    "dedicated_pure_kl_drops_unused_teacher_kv": true,
+    "new_peak_below_hard_caps_claimed": false,
+    "projection_rule": "Admit and monitor against the fixed hard ceilings; do not infer a lower peak from removed cache-MSE or teacher-KV work without measured upper-bound evidence."
+  },
+  "phase_order": [
+    "Validate and stat 32 fresh initialization captures and 960 historical TRAIN captures without hashing them",
+    "Reconstruct both accepted Stage 1 initializations and release initialization-only temporaries under strict-zero cleanup",
+    "Train fresh_normalized_depth for exactly 960 pure-KL updates and finalize one endpoint",
+    "Reset RNG and optimizer state, train fresh_evaluated_direct_primary_monotone_2ff7d727 for exactly 960 pure-KL updates, and finalize one endpoint",
+    "Hash each new endpoint exactly once, revalidate historical stat identities, prove strict-zero cleanup, and exit"
+  ],
+  "planning_only": true,
+  "resource_projection_passes_fixed_bounds": true,
+  "schema": "qwen-granite-fresh-map-matched-training-resource-projection/v1",
+  "timeouts": {
+    "conservative_workload_seconds": 2087.9173958301544,
+    "conservative_workload_slack_seconds": 1392.0826041698456,
+    "historical_paired_training_seconds": 1916.9173958301544,
+    "initialization_only_observed_seconds": 29.25,
+    "inner_timeout_seconds": 3480,
+    "outer_timeout_seconds": 3600,
+    "stage1_full_observed_seconds": 171.0,
+    "stage2_workload_estimate_seconds": 1946.1673958301544,
+    "stage2_workload_slack_seconds": 1533.8326041698456,
+    "timeout_extension_allowed": false
+  },
+  "transport": {
+    "historical_tensor_files_copied": 0,
+    "historical_tensor_files_hashed": 0,
+    "historical_tensor_transport_allowed": false,
+    "new_tensor_files_written": 2,
+    "persisted_optimizer_checkpoints": 0,
+    "persisted_teacher_kv_tensors": 0
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "added_gpu_envelope_bytes": 4969005163,
+  "allocator_limit_bytes": 47244640256,
+  "calibration_aligned_storage_bytes": 4670521344,
+  "full_logits_upper_bytes": 816840704,
+  "gpu_used": false,
+  "inner_timeout_seconds": 480,
+  "inputs": {
+    "accepted_d_collection": {
+      "bytes": 4625402,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-error-decomposition-v1/collection-v1.stdout",
+      "sha256": "647107313accbffcaa634d1c1ea928eb50443299f3d1a3f3410bf5b9a7957187"
+    },
+    "selection": {
+      "bytes": 4755278,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-input-normalization-diagnostic-v1/selection-v1.json",
+      "sha256": "eaba567368f9e483433f78741a4dedbf922afd04afc607e45620b61612dd4eed"
+    }
+  },
+  "one_layer_feature_bytes": 220594176,
+  "one_native_content_bytes": 233963520,
+  "one_source_content_bytes": 181960704,
+  "outer_timeout_seconds": 600,
+  "planning_estimate_only_runtime_caps_enforced": true,
+  "process_gpu_limit_bytes": 46170898432,
+  "process_rss_limit_bytes": 68719476736,
+  "producer_metadata_limit_bytes": 10485760,
+  "projected_allocated_bytes": 40191909483,
+  "projected_process_gpu_bytes": 42883416171,
+  "projected_process_rss_bytes": 20132440925,
+  "projected_reserved_bytes": 40735932523,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-input-normalization-resource-projection/v1",
+  "shapes": {
+    "arms": 3,
+    "calibration_aligned_tokens": 15837,
+    "calibration_cases": 32,
+    "calibration_sampled_rows": 13464,
+    "max_source_prefix_tokens": 617,
+    "max_target_prefix_tokens": 714,
+    "measurement_cases": 32,
+    "target_vocab_upper_bound": 262144
+  },
+  "tensor_values_read": false,
+  "winner_selected": false
+}

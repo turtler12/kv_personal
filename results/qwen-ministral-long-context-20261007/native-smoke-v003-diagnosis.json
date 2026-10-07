@@ -1,0 +1,105 @@
+{
+  "attempt": "src-v003/native-smoke",
+  "evaluation_split": "dev",
+  "original_gate_passed": false,
+  "budgets": {
+    "2048": {
+      "count": 12,
+      "native_exact": 8,
+      "no_context_exact": 0,
+      "identical_reinjected_ids": 12,
+      "first_logit_cosine_min": 0.9998700022697449,
+      "first_logit_max_abs": 0.171875,
+      "target_positions_range": [
+        1819,
+        1866
+      ]
+    },
+    "16384": {
+      "count": 12,
+      "native_exact": 8,
+      "no_context_exact": 0,
+      "identical_reinjected_ids": 12,
+      "first_logit_cosine_min": 0.9998813271522522,
+      "first_logit_max_abs": 0.21875,
+      "target_positions_range": [
+        16150,
+        16203
+      ]
+    },
+    "32768": {
+      "count": 12,
+      "native_exact": 10,
+      "no_context_exact": 0,
+      "identical_reinjected_ids": 12,
+      "first_logit_cosine_min": 0.9999532699584961,
+      "first_logit_max_abs": 0.1875,
+      "target_positions_range": [
+        32536,
+        32579
+      ]
+    }
+  },
+  "failures": [
+    {
+      "id": "dev-b2048-prose-00002-0AF0A81A38",
+      "expected": "Bellweather in 2043",
+      "actual": "Bellweather, 2043.",
+      "task": "prose"
+    },
+    {
+      "id": "dev-b2048-prose-00005-2253F0D7A3",
+      "expected": "Bellweather in 2069",
+      "actual": "Bellweather, 2069.",
+      "task": "prose"
+    },
+    {
+      "id": "dev-b2048-prose-00008-382730F07E",
+      "expected": "Alderwick in 2048",
+      "actual": "Alderwick, 2048.",
+      "task": "prose"
+    },
+    {
+      "id": "dev-b2048-prose-00011-03BB2BFF76",
+      "expected": "Northhaven in 2059",
+      "actual": "Northhaven, 2059.",
+      "task": "prose"
+    },
+    {
+      "id": "dev-b16384-prose-00002-CF9CE6F784",
+      "expected": "Alderwick in 2050",
+      "actual": "Alderwick, 2050.",
+      "task": "prose"
+    },
+    {
+      "id": "dev-b16384-prose-00005-7E5231E453",
+      "expected": "Northhaven in 2059",
+      "actual": "Northhaven, 2059.",
+      "task": "prose"
+    },
+    {
+      "id": "dev-b16384-prose-00008-BD94298AE7",
+      "expected": "Northhaven in 2085",
+      "actual": "Northhaven, 2085.",
+      "task": "prose"
+    },
+    {
+      "id": "dev-b16384-prose-00011-6953C89E6B",
+      "expected": "Alderwick in 2060",
+      "actual": "Alderwick, 2060.",
+      "task": "prose"
+    },
+    {
+      "id": "dev-b32768-prose-00005-DA50751E9D",
+      "expected": "Meridian in 2056",
+      "actual": "Meridian, 2056.",
+      "task": "prose"
+    },
+    {
+      "id": "dev-b32768-prose-00011-7F056FA58C",
+      "expected": "Meridian in 2041",
+      "actual": "Meridian, 2041.",
+      "task": "prose"
+    }
+  ]
+}

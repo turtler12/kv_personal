@@ -1,0 +1,21 @@
+{
+  "deployment_receipt_sha256": "a079ade2c1635651b9171d464e0a7f6432f4d38b9da8b15b2a8dbb88dffdb2ba",
+  "early_layer_audit_sha256": "a86be4c7551b1fc1720ddeea10394ebecf304bbfc063af542ba6560915acfc11",
+  "lock_inode": 26062851,
+  "phase": "launch",
+  "policy_sha256": "88a831a77866a538a1b5e6a242cf7ad0016e8c0984e44669773478a23a99ff03",
+  "source_files_sha256": {
+    "audit_expanded_facts_preparation_v1.py": "f17508eeb65d3d6c99a9c55afcae1e5c8a0e16758dc08ff8bd227d8fdea79b2c",
+    "build_expanded_facts_policy_v1.py": "ae46f1ca7ebb67e0b6bcb658eda34a116c6873251551c7ca0f909645bdf84aba",
+    "build_training_identity_registry_v1.py": "a468f072cf4a66bbf6c7a4ef5c06bf4c41af64a22c9586ef3cc7fd926483200e",
+    "dev-next-iteration-analysis-v15.md": "f0ed226167b5effac6bc6849b0e72dbc137c9528842f58f9a7b29f1a645eaa29",
+    "independent-early-layer-validation.json": "a86be4c7551b1fc1720ddeea10394ebecf304bbfc063af542ba6560915acfc11",
+    "policy.json": "88a831a77866a538a1b5e6a242cf7ad0016e8c0984e44669773478a23a99ff03",
+    "prepare_expanded_facts_v1.py": "526936d386d01ef6175d7aa78d07c9fb34d55e08208dc56070e7703f8ad32c7d",
+    "supervise_expanded_facts_v1.py": "deff61712ad04869cf8521129c1de25ae8a849c4ffa21708e241290c270ea41f",
+    "train_expanded_facts_v1.py": "68e960ad8b5b2772d8b161fc5d2373c7846142f22bf4f352ea1145a3fd70de35"
+  },
+  "source_manifest_sha256": "2e81e7de48f46cd1b499b685cb3e27645bcde69fe276d73ac3e2c4b18409740d",
+  "source_version": "expanded-facts-src-v1",
+  "started": 1791259208.9641838
+}

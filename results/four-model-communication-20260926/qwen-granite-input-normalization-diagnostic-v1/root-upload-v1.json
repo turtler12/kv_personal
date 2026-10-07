@@ -1,0 +1,94 @@
+{
+  "bundle": {
+    "bytes": 1094,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-input-normalization-diagnostic-v1/bundle-v1.json",
+    "sha256": "ffb28a97b1c47cf34bc834dd2486fb6e6934c00af5353f7df4eb756af297bac5"
+  },
+  "code_review": {
+    "bytes": 1056,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-input-normalization-diagnostic-v1/operator-independent-review-v1.json",
+    "sha256": "0ecb45976291a71101899a0ffdf3f2f0b5f307aa6b83c232bd47d92988aa7186"
+  },
+  "config": {
+    "bytes": 6295,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-input-normalization-diagnostic-v1/protocol-gh200-v1.json",
+    "sha256": "8919ac516cceff2be7e8b099bdb064d6304c7d212e9677a40527f7f3c5cb388c"
+  },
+  "config_sha256": "8919ac516cceff2be7e8b099bdb064d6304c7d212e9677a40527f7f3c5cb388c",
+  "error": null,
+  "error_type": null,
+  "evidence": [
+    {
+      "action": "mkdir",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-input-normalization-diagnostic-v1/upload-v1.mkdir.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 0,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-input-normalization-diagnostic-v1/upload-v1.mkdir.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "action": "archive",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-input-normalization-diagnostic-v1/upload-v1.archive.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 0,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-input-normalization-diagnostic-v1/upload-v1.archive.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "action": "manifest",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-input-normalization-diagnostic-v1/upload-v1.manifest.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 0,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-input-normalization-diagnostic-v1/upload-v1.manifest.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "action": "install",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-input-normalization-diagnostic-v1/upload-v1.install.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 216,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-input-normalization-diagnostic-v1/upload-v1.install.stdout",
+        "sha256": "98ceaca8477956f963d6c2fcdf538f0c2a22e11953249503263a2559b2c22c24"
+      }
+    }
+  ],
+  "finished_unix": 1791262127.2763982,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "result": {
+    "archive_sha256": "b8e2259c4b87aef0ea696657604924be70cc020de3eaa30b523885a58faf52d6",
+    "installed_files": 19,
+    "manifest_sha256": "7e24e7e76fde0ba8c68b4db27c0f07a5dd284b74d741cf5d4a26cf1cc1c800f8",
+    "tensor_files": 0
+  },
+  "route_qualified": false,
+  "schema": "qwen-granite-input-normalization-diagnostic-operator-receipt/v1",
+  "stage": "upload",
+  "started_unix": 1791262121.343914,
+  "success": true,
+  "winner_selected": false
+}

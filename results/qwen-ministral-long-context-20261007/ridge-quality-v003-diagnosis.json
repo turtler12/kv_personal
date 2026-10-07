@@ -1,0 +1,56 @@
+{
+  "attempt": "ridge-quality-v003-20261007T0310",
+  "status": "failed_oom",
+  "optimizer_updates": 0,
+  "latency_enabled": false,
+  "budgets": {
+    "2048": {
+      "completed": 12,
+      "mapped_correct": 2,
+      "native_correct": 8,
+      "target_peaks_gb": [
+        28.57,
+        28.57,
+        28.58,
+        28.58,
+        28.58,
+        28.58,
+        28.58,
+        28.58,
+        28.58,
+        28.58,
+        28.58,
+        28.58
+      ]
+    },
+    "16384": {
+      "completed": 12,
+      "mapped_correct": 0,
+      "native_correct": 8,
+      "target_peaks_gb": [
+        33.51,
+        36.16,
+        38.81,
+        41.46,
+        44.12,
+        46.76,
+        49.41,
+        52.06,
+        54.71,
+        57.37,
+        60.01,
+        62.67
+      ]
+    },
+    "32768": {
+      "completed": 3,
+      "mapped_correct": 0,
+      "native_correct": 3,
+      "target_peaks_gb": [
+        70.96,
+        76.3,
+        81.62
+      ]
+    }
+  }
+}

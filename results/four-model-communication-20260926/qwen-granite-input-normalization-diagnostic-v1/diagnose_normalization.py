@@ -53,6 +53,8 @@ TOP_KEYS = {
     "normalization_intervention_review",
     "normalization_summary",
     "normalization_summary_review",
+    "resource_projection",
+    "resource_projection_review",
     "cache_error_metrics",
     "cache_error_metrics_review",
     "common_checkpoint",
@@ -88,6 +90,65 @@ INTERVENTION_TEST_SHA256 = (
     "698539291bee18d0aac6c56022eae13e4505887a12dba0dc2e9d43e786608c6a"
 )
 METRICS_SHA256 = "927114cdba9d407e70b21de80f9a76252570519f69a229be4533f68a862d48b1"
+SUMMARY_SHA256 = "175baa462769897cde7ad48972350c10ff9fde63dc7d17dca4f33f71548d7f62"
+SUMMARY_TEST_SHA256 = "38f2b9cbb372e6f3e14d6b88ca43ce554255d7603b5f3f0ac18d5a052c1886a9"
+SUMMARY_REVIEW_SHA256 = (
+    "0579eeb56a41b0ddede0476854f7a324c0970d1e2fa050bc7393d60aadb31461"
+)
+PROJECTION_SHA256 = "1559b62583cdcbb96745e53d41d13d6474134715cb705f367434fda20f2881f8"
+PROJECTION_REVIEW_SHA256 = (
+    "02f3d144dc3e1b65ac3bfdeb21e018d6d1d414932752b02ba0512a58e0d55e37"
+)
+PROJECTION_SCRIPT_SHA256 = (
+    "e28907cbdcd97819054f6aac01d34743b9c4143ac052f41d4fb2626f91b7e933"
+)
+COMMON_CHECKPOINT = {
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-matched-fresh-coverage-v1/training-budget-contract-v1/attempt-v1/run-v1/training/adapter-endpoint-02496.pt",
+    "bytes": 278_287_737,
+    "sha256": "b682a83ec6e989abffc7a028f1930fb979fb75b367ce7814894275ff3d04530b",
+}
+COMMON_CHECKPOINT_STAT = {
+    "path": COMMON_CHECKPOINT["path"],
+    "bytes": COMMON_CHECKPOINT["bytes"],
+    "device": 64_769,
+    "inode": 29_304_139,
+    "mtime_ns": 1_791_091_738_260_437_991,
+}
+PROJECTION_KEYS = {
+    "schema",
+    "inputs",
+    "shapes",
+    "calibration_aligned_storage_bytes",
+    "one_layer_feature_bytes",
+    "one_native_content_bytes",
+    "one_source_content_bytes",
+    "full_logits_upper_bytes",
+    "added_gpu_envelope_bytes",
+    "projected_allocated_bytes",
+    "projected_reserved_bytes",
+    "projected_process_gpu_bytes",
+    "projected_process_rss_bytes",
+    "allocator_limit_bytes",
+    "process_gpu_limit_bytes",
+    "process_rss_limit_bytes",
+    "producer_metadata_limit_bytes",
+    "outer_timeout_seconds",
+    "inner_timeout_seconds",
+    "planning_estimate_only_runtime_caps_enforced",
+    "tensor_values_read",
+    "gpu_used",
+    *FLAGS,
+}
+PROJECTION_SHAPES = {
+    "arms": 3,
+    "calibration_cases": 32,
+    "measurement_cases": 32,
+    "calibration_aligned_tokens": 15_837,
+    "calibration_sampled_rows": 13_464,
+    "max_source_prefix_tokens": 617,
+    "max_target_prefix_tokens": 714,
+    "target_vocab_upper_bound": 262_144,
+}
 
 
 class NormalizationDiagnosticError(RuntimeError):
@@ -201,10 +262,75 @@ def append_json(path: Path, value: Any) -> int:
         json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False) + "\n"
     ).encode()
     with path.open("ab") as stream:
-        stream.write(raw)
+        view = memoryview(raw)
+        while view:
+            written = stream.write(view)
+            if written is None or written <= 0:
+                raise NormalizationDiagnosticError("short metadata append")
+            view = view[written:]
         stream.flush()
         os.fsync(stream.fileno())
     return len(raw)
+
+
+def cpu_resource_row(stage: str, torch: Any) -> dict[str, Any]:
+    if torch.cuda.is_initialized():
+        raise NormalizationDiagnosticError("CUDA initialized during CPU calibration")
+    try:
+        status = {
+            line.split(":", 1)[0]: line.split(":", 1)[1].strip()
+            for line in Path("/proc/self/status").read_text().splitlines()
+            if ":" in line
+        }
+        memory = {
+            line.split(":", 1)[0]: line.split(":", 1)[1].strip()
+            for line in Path("/proc/meminfo").read_text().splitlines()
+            if ":" in line
+        }
+        rss = int(status["VmRSS"].split()[0]) * 1024
+        available = int(memory["MemAvailable"].split()[0]) * 1024
+    except (OSError, KeyError, ValueError, IndexError) as error:
+        raise NormalizationDiagnosticError(
+            "CPU resource evidence unavailable"
+        ) from error
+    if rss > LIMITS["process_rss_ceiling_bytes"]:
+        raise NormalizationDiagnosticError("CPU calibration RSS ceiling exceeded")
+    if available < LIMITS["minimum_host_available_bytes"]:
+        raise NormalizationDiagnosticError("CPU calibration host floor violated")
+    return {
+        "schema": "qwen-granite-input-normalization-diagnostic-cpu-resource/v1",
+        "stage": stage,
+        "recorded_unix": time.time(),
+        "process_rss_bytes": rss,
+        "host_available_bytes": available,
+        "gpu_initialized": False,
+        **FLAGS,
+    }
+
+
+def _run_cleanup_steps(
+    primary: BaseException | None, steps: Sequence[tuple[str, Any]]
+) -> list[str]:
+    current = primary
+    failures = []
+    for label, action in steps:
+        try:
+            action()
+        except BaseException as error:
+            detail = f"{label}: {type(error).__name__}: {error}"
+            failures.append(detail)
+            if current is None:
+                current = error
+            else:
+                notes = list(getattr(current, "cleanup_notes", []))
+                notes.append(detail)
+                setattr(current, "cleanup_notes", notes)
+                add_note = getattr(current, "add_note", None)
+                if callable(add_note):
+                    add_note(f"secondary cleanup failure: {detail}")
+    if primary is None and current is not None:
+        raise current
+    return failures
 
 
 def validate_config(config: Mapping[str, Any], raw: bytes, claimed: str) -> None:
@@ -254,6 +380,11 @@ def validate_config(config: Mapping[str, Any], raw: bytes, claimed: str) -> None
         != {"path", "bytes", "device", "inode", "mtime_ns"}
     ):
         raise NormalizationDiagnosticError("common checkpoint binding changed")
+    if (
+        config["common_checkpoint"] != COMMON_CHECKPOINT
+        or config["common_checkpoint_stat"] != COMMON_CHECKPOINT_STAT
+    ):
+        raise NormalizationDiagnosticError("common checkpoint lineage changed")
     if set(config.get("cuda", {})) != {
         "gpu_uuid",
         "device",
@@ -408,6 +539,42 @@ def _validate_selection(selection: Mapping[str, Any]) -> dict[str, Any]:
     }
 
 
+def _validate_projection(projection: Mapping[str, Any]) -> None:
+    if (
+        set(projection) != PROJECTION_KEYS
+        or projection.get("schema")
+        != "qwen-granite-input-normalization-resource-projection/v1"
+        or projection.get("shapes") != PROJECTION_SHAPES
+        or projection.get("calibration_aligned_storage_bytes") != 4_670_521_344
+        or projection.get("one_layer_feature_bytes") != 220_594_176
+        or projection.get("projected_process_gpu_bytes") != 42_883_416_171
+        or projection.get("projected_process_rss_bytes") != 20_132_440_925
+        or projection.get("allocator_limit_bytes") != LIMITS["allocator_limit_bytes"]
+        or projection.get("process_gpu_limit_bytes") != LIMITS["process_ceiling_bytes"]
+        or projection.get("process_rss_limit_bytes")
+        != LIMITS["process_rss_ceiling_bytes"]
+        or projection.get("producer_metadata_limit_bytes") != 10 << 20
+        or projection.get("outer_timeout_seconds") != TIMEOUT
+        or projection.get("inner_timeout_seconds") != INNER_TIMEOUT
+        or projection.get("planning_estimate_only_runtime_caps_enforced") is not True
+        or projection.get("tensor_values_read") is not False
+        or projection.get("gpu_used") is not False
+    ):
+        raise NormalizationDiagnosticError("resource projection changed")
+    false_flags(projection, "resource projection")
+
+
+def _validate_target_vocab(runtime: Any, projection: Mapping[str, Any]) -> None:
+    vocab_size = getattr(getattr(runtime.model, "config", None), "vocab_size", None)
+    if (
+        not isinstance(vocab_size, int)
+        or isinstance(vocab_size, bool)
+        or vocab_size <= 0
+        or vocab_size > projection["shapes"]["target_vocab_upper_bound"]
+    ):
+        raise NormalizationDiagnosticError("target vocabulary exceeds projection")
+
+
 def validate_prerequisites(config: Mapping[str, Any]) -> dict[str, Any]:
     snapshots: dict[str, tuple[Path, bytes]] = {}
     for label in TOP_KEYS - {
@@ -436,9 +603,11 @@ def validate_prerequisites(config: Mapping[str, Any]) -> dict[str, Any]:
     )
     metrics = load_module("normalization_metrics", *snapshots["cache_error_metrics"])
     summary = load_module("normalization_summary", *snapshots["normalization_summary"])
+    projection = json.loads(snapshots["resource_projection"][1])
     reference_config = json.loads(snapshots["reference_evaluation_config"][1])
     selection = json.loads(snapshots["selection"][1])
     selected = _validate_selection(selection)
+    _validate_projection(projection)
     if stat_identity(Path(str(config["common_checkpoint"]["path"]))) != config[
         "common_checkpoint_stat"
     ] or config["common_checkpoint"]["bytes"] != config["common_checkpoint_stat"].get(
@@ -498,14 +667,43 @@ def validate_prerequisites(config: Mapping[str, Any]) -> dict[str, Any]:
     false_flags(metrics_review, "cache-error metrics review")
     summary_review = json.loads(snapshots["normalization_summary_review"][1])
     if (
-        summary_review.get("approved") is not True
+        config["normalization_summary"]["sha256"] != SUMMARY_SHA256
+        or config["normalization_summary_review"]["sha256"] != SUMMARY_REVIEW_SHA256
+        or summary_review.get("schema")
+        != "qwen-granite-input-normalization-summary-review/v1"
+        or summary_review.get("verdict") != "APPROVE_FIXED_NORMALIZATION_SUMMARY"
+        or summary_review.get("approved") is not True
         or summary_review.get("reviewed_by") != "/root/local_probe_review"
         or not same_content(
             summary_review.get("summary"), config["normalization_summary"]
         )
+        or summary_review.get("test", {}).get("sha256") != SUMMARY_TEST_SHA256
+        or summary_review.get("tests_passed") != 23
+        or summary_review.get("exact_score_native_domain_join") is not True
+        or summary_review.get("nll_delta_consistency_checked") is not True
     ):
         raise NormalizationDiagnosticError("normalization summary review changed")
     false_flags(summary_review, "normalization summary review")
+    projection_review = json.loads(snapshots["resource_projection_review"][1])
+    if (
+        config["resource_projection"]["sha256"] != PROJECTION_SHA256
+        or config["resource_projection_review"]["sha256"] != PROJECTION_REVIEW_SHA256
+        or projection_review.get("schema")
+        != "qwen-granite-input-normalization-resource-review/v1"
+        or projection_review.get("verdict")
+        != "APPROVE_FIXED_NORMALIZATION_RESOURCE_ENVELOPE"
+        or projection_review.get("approved") is not True
+        or projection_review.get("reviewed_by") != "/root/local_probe_review"
+        or not same_content(
+            projection_review.get("projection"), config["resource_projection"]
+        )
+        or projection_review.get("script", {}).get("sha256") != PROJECTION_SCRIPT_SHA256
+        or projection_review.get("conservative_process_gpu_high_water") is not True
+        or projection_review.get("planning_estimate_only_runtime_caps_enforced")
+        is not True
+    ):
+        raise NormalizationDiagnosticError("resource projection review changed")
+    false_flags(projection_review, "resource projection review")
     if (
         reference_config.get("cuda") != config["cuda"]
         or reference_config.get("lock") != config["lock"]
@@ -519,6 +717,7 @@ def validate_prerequisites(config: Mapping[str, Any]) -> dict[str, Any]:
         "intervention": intervention,
         "metrics": metrics,
         "summary": summary,
+        "projection": projection,
         "selection": selection,
         **selected,
         "snapshots": snapshots,
@@ -570,9 +769,10 @@ def require_frozen(module: Any, label: str) -> None:
     if getattr(module, "training", False):
         raise NormalizationDiagnosticError(f"{label} is in training mode")
     parameters = getattr(module, "parameters", None)
-    if not callable(parameters) or any(
-        bool(parameter.requires_grad) for parameter in parameters()
-    ):
+    if not callable(parameters):
+        raise NormalizationDiagnosticError(f"{label} parameters are not frozen")
+    parameter_rows: Any = parameters()
+    if any(bool(parameter.requires_grad) for parameter in parameter_rows):
         raise NormalizationDiagnosticError(f"{label} parameters are not frozen")
 
 
@@ -594,8 +794,7 @@ def _arm_case(
     scoring = modules["continuation_scoring"]
     runtime_api = modules["transfer_runtime"]
     require_frozen(runtime.model, "target model")
-    for arm, adapter in arms.items():
-        require_frozen(adapter, arm)
+    require_frozen(adapter, arm)
     controls = modules["transfer_controls"]
     mapped = mapped_cache = mapped_logits = zero_source = zero_mapped = zero_cache = (
         zero_logits
@@ -674,7 +873,7 @@ def _arm_case(
         mapped = mapped_cache = mapped_logits = zero_source = zero_mapped = (
             zero_cache
         ) = zero_logits = None
-        gc.collect()
+        _run_cleanup_steps(sys.exception(), [("arm gc", gc.collect)])
 
 
 def measure_case(
@@ -691,6 +890,9 @@ def measure_case(
     architectures = modules["mesh_architectures"]
     scoring = modules["continuation_scoring"]
     runtime_api = modules["transfer_runtime"]
+    require_frozen(runtime.model, "target model")
+    for arm, adapter in arms.items():
+        require_frozen(adapter, arm)
     rendered = fit._render(runtime, case, rendering)
     native_logits = native_cache = native = cached_logits = source = plan = None
     try:
@@ -778,9 +980,14 @@ def measure_case(
                         )
                     )
                 finally:
-                    adapter.to("cpu")
-                    torch.cuda.synchronize()
-                    torch.cuda.empty_cache()
+                    _run_cleanup_steps(
+                        sys.exception(),
+                        [
+                            ("adapter to cpu", lambda: adapter.to("cpu")),
+                            ("CUDA synchronize", torch.cuda.synchronize),
+                            ("CUDA empty cache", torch.cuda.empty_cache),
+                        ],
+                    )
         return {
             "case_id": case["id"],
             "article_sha256": case["article_sha256"],
@@ -885,6 +1092,7 @@ def execute(config_path: Path, claimed: str, output: Path) -> dict[str, Any]:
     roster = modules["roster_runtime"]
     primary: BaseException | None = None
     try:
+        append_json(resources, cpu_resource_row("calibration-start", torch))
         manifest = reference.read_bound(reference_config, "manifest")
         target_spec = manifest["models"]["granite"]
         tokenizer = transformers.AutoTokenizer.from_pretrained(
@@ -894,7 +1102,7 @@ def execute(config_path: Path, claimed: str, output: Path) -> dict[str, Any]:
 
         source_by_id = validated["source_by_id"]
         calibration = []
-        for case in validated["calibration"]:
+        for index, case in enumerate(validated["calibration"], 1):
             payload = _load_training_source(source_by_id[case["id"]], torch)
             calibration.append(
                 _align_calibration_source(
@@ -902,6 +1110,10 @@ def execute(config_path: Path, claimed: str, output: Path) -> dict[str, Any]:
                 )
             )
             payload = None
+            if index % 4 == 0:
+                append_json(
+                    resources, cpu_resource_row(f"calibration-{index:02d}", torch)
+                )
 
         checkpoint = reference.torch_load_statted(
             config["common_checkpoint"], config["common_checkpoint_stat"], torch
@@ -936,6 +1148,7 @@ def execute(config_path: Path, claimed: str, output: Path) -> dict[str, Any]:
         intervention_binding = write_json(
             output / "intervention-proof.json", intervention_proof
         )
+        append_json(resources, cpu_resource_row("calibration-complete", torch))
         calibration = []
         checkpoint = common_state = None
         gc.collect()
@@ -971,6 +1184,7 @@ def execute(config_path: Path, claimed: str, output: Path) -> dict[str, Any]:
             rendering=modules["mesh_rendering"],
             roster=roster,
         )
+        _validate_target_vocab(runtime, validated["projection"])
         roster._validate_execution_domain(torch, runtime.model)
         model_before = _adapter_manifest(runtime.model, modules, torch, roster)
         write_json(output / "model-before.json", model_before)
@@ -1078,6 +1292,7 @@ def execute(config_path: Path, claimed: str, output: Path) -> dict[str, Any]:
             "arms": list(ARMS),
             "calibration_cases": 32,
             "measurement_cases": 32,
+            "measurement_resident_cases_maximum": 1,
             "arm_case_executions": 96,
             "source_files_statted": 64,
             "checkpoint_files_statted": 1,
@@ -1118,14 +1333,23 @@ def execute(config_path: Path, claimed: str, output: Path) -> dict[str, Any]:
         return result
     except BaseException as error:
         primary = error
+        cleanup_failures: list[str] = []
         if runtime is not None:
-            try:
-                _cleanup(torch, roster, runtime, output, modules)
-                runtime = None
-            except BaseException:
-                pass
+            cleanup_failures.extend(
+                _run_cleanup_steps(
+                    error,
+                    [
+                        (
+                            "runtime cleanup",
+                            lambda: _cleanup(torch, roster, runtime, output, modules),
+                        )
+                    ],
+                )
+            )
+            runtime = None
         elif not (output / "cleanup.json").exists():
-            try:
+
+            def empty_cleanup() -> None:
                 gc.collect()
                 torch.cuda.synchronize()
                 torch.cuda.empty_cache()
@@ -1140,8 +1364,10 @@ def execute(config_path: Path, claimed: str, output: Path) -> dict[str, Any]:
                         **FLAGS,
                     },
                 )
-            except BaseException:
-                pass
+
+            cleanup_failures.extend(
+                _run_cleanup_steps(error, [("empty CUDA cleanup", empty_cleanup)])
+            )
         try:
             write_json(
                 output / "primary-error.json",
@@ -1149,6 +1375,7 @@ def execute(config_path: Path, claimed: str, output: Path) -> dict[str, Any]:
                     "error_type": type(error).__name__,
                     "error_message": str(error),
                     "traceback": traceback.format_exc(),
+                    "cleanup_failures": cleanup_failures,
                     **FLAGS,
                 },
             )

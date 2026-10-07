@@ -1,0 +1,73 @@
+{
+  "schema": "qwen-granite-fresh-map-initialization-prospective-selection-contract/v1",
+  "state": "PROSPECTIVE_CANDIDATE_REVIEW_REQUIRED_SELECTION_FORBIDDEN",
+  "proposal": {
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/PROPOSAL.md",
+    "bytes": 16767,
+    "sha256": "5890b84c99221e567396f51ac9f245aecf51a075f6391cce77e914c041102759"
+  },
+  "proposal_review": {
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/proposal-independent-review-v1.json",
+    "bytes": 1251,
+    "sha256": "80ae41985e98ed4b5fcdafc55354ddabf5fbefc153029c568a66f750936ec01e"
+  },
+  "accepted_selector": {
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/cohort-v1/select_frozen_cohort.py",
+    "bytes": 8400,
+    "sha256": "e0aed7a015ef762998bc2295db3405650045896cabf4aafe06ff30760d89fd18"
+  },
+  "selection_seed": 2026100308,
+  "runtime_seed": 2026100222,
+  "input_contract": {
+    "new_independently_accepted_audit_required": true,
+    "exact_current_exposure_closure_required": true,
+    "split": "dev",
+    "study_split": "candidate_validation",
+    "outcome_fields_forbidden": true,
+    "tensor_fields_forbidden": true
+  },
+  "matching_contract": {
+    "buckets_in_order": ["approximately-256", "approximately-512"],
+    "quartile_strata_in_order": ["q1", "q2", "q3", "q4"],
+    "slots_per_bucket_quartile": 8,
+    "slots_total": 64,
+    "assignment": "accepted_deterministic_augmenting_path_global_article_matching",
+    "case_ids_globally_unique": true,
+    "article_ids_globally_unique": true,
+    "fallback_allowed": false
+  },
+  "wrong_source_contract": {
+    "scope": "within_same_prefix_bucket",
+    "method": "cyclic_next_in_final_frozen_bucket_order",
+    "different_case_required": true,
+    "different_article_required": true,
+    "donor_evidence_required_per_case": true
+  },
+  "output_contract": {
+    "future_schema": "qwen-granite-fresh-map-initialization-cases/v1",
+    "validation_cases": 64,
+    "validation_cases_per_bucket": 32,
+    "validation_cases_per_bucket_quartile": 8,
+    "train_cases": 0
+  },
+  "phase_order": {
+    "algorithm_and_seeds_frozen_now": true,
+    "audit_code_review_required_before_audit": true,
+    "audit_acceptance_required_before_selection": true,
+    "selector_and_freezer_review_required_before_selection": true,
+    "actual_audit_allowed": false,
+    "actual_selection_allowed": false
+  },
+  "audit_executed": false,
+  "data_selected": false,
+  "selection_performed": false,
+  "tensor_values_read": false,
+  "model_forward_performed": false,
+  "gpu_used": false,
+  "network_used": false,
+  "quality_certified": false,
+  "qualification_allowed": false,
+  "route_qualified": false,
+  "promotion_allowed": false,
+  "winner_selected": false
+}

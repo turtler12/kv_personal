@@ -1,0 +1,21 @@
+{
+  "approved": true,
+  "evidence": "14 passed; actual 23-member metadata-only payload build; 97-stat zero-tensor CPU contract; exact cohort readiness and fresh capacity; Ruff/Pyright passed.",
+  "operator": {
+    "bytes": 26130,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/operate_screen.py",
+    "sha256": "9bc3a63036ec0a00816a6e26594701446611614add1dcc61f59360acbe7914b2"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reviewed_by": "/root/local_probe_review",
+  "route_qualified": false,
+  "schema": "qwen-granite-fresh-map-initialization-screen-operator-review/v1",
+  "tests": {
+    "bytes": 9605,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/test_operate_screen.py",
+    "sha256": "e23e96fcacf6206398f0afac479131da03a645c1268ecf07f323c33b8ed6ab3d"
+  },
+  "winner_selected": false
+}

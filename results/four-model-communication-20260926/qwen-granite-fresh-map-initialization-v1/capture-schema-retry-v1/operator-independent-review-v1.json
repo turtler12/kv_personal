@@ -1,0 +1,21 @@
+{
+  "approved": true,
+  "evidence": "Independently verified remote namespace-only diff against approved R operator; all source data/cohort/resource and scientific gates retained. Actual metadata build with approved4a49producer,14PASS/Ruff/Pyright0.",
+  "operator": {
+    "bytes": 26190,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/capture-schema-retry-v1/operate_screen.py",
+    "sha256": "1cb2972ba1662d55ca88276f34eb5cdf4f31c47f17b04d93cfdb05d20055a138"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reviewed_by": "/root/local_probe_review",
+  "route_qualified": false,
+  "schema": "qwen-granite-fresh-map-initialization-screen-code-review/v1",
+  "tests": {
+    "bytes": 9623,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/capture-schema-retry-v1/test_operate_screen.py",
+    "sha256": "812feef2a89cd43d6468d7b24e286bd658015635b10cde504cc06326677ab239"
+  },
+  "winner_selected": false
+}

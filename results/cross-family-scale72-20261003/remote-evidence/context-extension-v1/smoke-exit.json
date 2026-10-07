@@ -1,0 +1,34 @@
+{
+  "done_sha256": "37cd5e69461c371c3719879a10138512c874cc98cdf077cab97ad10aeb997dbd",
+  "exit_code": 0,
+  "finished": 1791330787.8401952,
+  "gpu_admission": {
+    "compute_processes_sha256": "dbf4fc74fc94b667b426f885b14b0c899fad2ef1250b102a4faf7c9a666186ba",
+    "gpus": [
+      [
+        "0",
+        "GPU-f8302f61-3a57-df07-2e7b-f7b6b28a89d7",
+        "81080"
+      ],
+      [
+        "1",
+        "GPU-01546b89-6962-883d-f7ba-1f9cf415857f",
+        "81080"
+      ],
+      [
+        "2",
+        "GPU-b4b39a16-29bd-a4b2-319f-2972dbf09d01",
+        "81080"
+      ],
+      [
+        "3",
+        "GPU-6256d5d8-157e-8e41-85e2-8b2ff6dcd06b",
+        "81080"
+      ]
+    ],
+    "time": 1791330510.0535393
+  },
+  "stage": "smoke",
+  "started": 1791330510.0537686,
+  "worker_pid": 2759394
+}

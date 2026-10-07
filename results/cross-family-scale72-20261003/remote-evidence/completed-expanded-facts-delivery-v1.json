@@ -1,0 +1,81 @@
+{
+  "all14_final_and12_cpu_artifact_hashes_and_sizes_verified": true,
+  "all4_real_figures_visually_verified": true,
+  "all79_final_gates_pass": true,
+  "artifacts": {
+    "RESULTS.md": {
+      "bytes": 8323,
+      "sha256": "2dc865391588a060f6b5926f15221d374046b746dd621b28ae3eecb3ae01412b"
+    },
+    "fresh-final-expanded-facts-v1-figure-manifest.json": {
+      "bytes": 5792,
+      "sha256": "c6fd0c82b13ea0b6da122b2c2f465c2712dd56b52e39714e0fa2462e875aca27"
+    },
+    "fresh-final-expanded-facts-v1-latency.pdf": {
+      "bytes": 18549,
+      "sha256": "ff143e3e3e22f9199c289920d0d610b914a0661abfc3e049f3be6d619bd7218d"
+    },
+    "fresh-final-expanded-facts-v1-latency.png": {
+      "bytes": 239092,
+      "sha256": "b75c85aea6dd480b299674a102f53bf503947b7718e6c93b2914326633bc2d26"
+    },
+    "fresh-final-expanded-facts-v1-quality.pdf": {
+      "bytes": 18885,
+      "sha256": "871a63d5f8c979586429eca92ebe8f3abeb095b1c28754a7ecf9bf97fb3423be"
+    },
+    "fresh-final-expanded-facts-v1-quality.png": {
+      "bytes": 228358,
+      "sha256": "45a603b54e9950d1d85dbb3ceef3a3290bf24bacd31805fcb2b78c71135a5bdb"
+    },
+    "fresh-final-expanded-facts-v1-raw.json": {
+      "bytes": 6556890,
+      "sha256": "b907da15aeba8036cc7acb34a7fff569c4a032a8ef59172cba85d30f712c8f29"
+    },
+    "fresh-final-expanded-facts-v1-visual-review.json": {
+      "bytes": 2196,
+      "sha256": "aef602d604b813249a26f98f04f5517ce3581ce5dd0ee79c938a3df5f52a8e69"
+    },
+    "remote-evidence/expanded-facts-final-resource-check-v1.json": {
+      "bytes": 1059,
+      "sha256": "3a973f88a0275750e91f93423243919730b59c9f78defad4a4c7fe5513b086f1"
+    },
+    "remote-evidence/expanded-facts-fresh-final-v1/independent-final-validation.json": {
+      "bytes": 30928,
+      "sha256": "95ed1757972c13601fe4544726913eb216619ad412a553c92d5b09138a243ca9"
+    },
+    "remote-evidence/independent-final-delivery-review-v1.json": {
+      "bytes": 10786,
+      "sha256": "f2a87f0ea200d2f3fb24d53f45e1202e59a2e5292b3358b2047b716e56311e67"
+    }
+  },
+  "automation_pause_authorized_after_delivery": true,
+  "campaign_gpu_and_cpu_processes_exited": true,
+  "checkpoint_sha256": "6862f4c1a5b83dfe325a73ba066155d4b8ba02c0af4d4667dcfe47124f03cad2",
+  "experiment_gpu0_through3_free_mib_each": 81080,
+  "focused_tests_passed": 79,
+  "independent_bases": 64,
+  "independent_source_ast_comparison_passed": true,
+  "limits": [
+    "64bases shared across4lengths",
+    "transfer4H100 versus native3H100 with same receiver placement",
+    "first-answer-logit timing, excluding model load/full decode",
+    "generated terminal EOS IDs omitted and unrecoverable; saved IDs/recorded termination checked",
+    "diversity/4xcompute/selectioncadence confounded"
+  ],
+  "protected_host_192_222_52_111_untouched": true,
+  "protected_jobs_on_gpu4_through7_preserved": true,
+  "protocol_valid": true,
+  "pyright_errors": 0,
+  "pyright_warnings": 0,
+  "questions": 256,
+  "raw_delivery_roundtrip_verified": true,
+  "raw_rows": 3840,
+  "ruff": "passed",
+  "same_checkpoint_quality_and_timing": true,
+  "schema_version": "expanded-facts-completed-delivery/v1",
+  "scope": "synthetic eight-record recall at trained1K\u20138K; no general-language or context-extrapolation claim",
+  "service_restoration_not_requested": true,
+  "status": "complete",
+  "time": 1791325294.767224,
+  "training_development_fresh_final_and_independent_audits_complete": true
+}

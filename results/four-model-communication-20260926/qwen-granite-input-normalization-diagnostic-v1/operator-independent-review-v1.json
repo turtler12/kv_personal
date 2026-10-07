@@ -1,0 +1,26 @@
+{
+  "approved": true,
+  "operator": {
+    "bytes": 23173,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-input-normalization-diagnostic-v1/operate_normalization.py",
+    "sha256": "1b5967786b6ca872e92c998c0da6eb0b6bfd8ee102311e54a1194cad4b5844da"
+  },
+  "promotion_allowed": false,
+  "pyright_errors": 0,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "recorded_at_utc": "2026-10-06T04:46:54.115665+00:00",
+  "recorded_by": "/root",
+  "reviewed_by": "/root/direct_map_init",
+  "route_qualified": false,
+  "ruff_clean": true,
+  "schema": "qwen-granite-input-normalization-operator-review/v1",
+  "test": {
+    "bytes": 6084,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-input-normalization-diagnostic-v1/test_operate_normalization.py",
+    "sha256": "379064309007a479d9a4535fc411eaa47c158a47468c1dbc069e5df868679bb4"
+  },
+  "tests_passed": 6,
+  "verdict": "APPROVE_METADATA_ONLY_BOUNDED_OPERATIONS",
+  "winner_selected": false
+}

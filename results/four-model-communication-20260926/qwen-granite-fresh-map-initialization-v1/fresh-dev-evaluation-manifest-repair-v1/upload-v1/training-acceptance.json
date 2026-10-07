@@ -1,0 +1,87 @@
+{
+  "accepted_context_files": 40,
+  "approved": true,
+  "collector": {
+    "bytes": 66529,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/matched-training-v1/collector_replay_v2.py",
+    "sha256": "afd3d9a67d8ed1e70e4949806aafe09d6ac30bfdb210e32c5d0eae5159513665"
+  },
+  "collector_tests": {
+    "bytes": 31362,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/matched-training-v1/test_collector_replay_v2.py",
+    "sha256": "97299ea5482c7a22ec10eecf246ff96ce8a2cbcb513fc219322d9bfe47008514"
+  },
+  "config": {
+    "bytes": 13148,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/matched-training-v1/protocol-gh200-v1.json",
+    "sha256": "62416e5c5823a69e5ce930b113be9414baa682a68c5a4413b88d4ffd5d5f8e3a"
+  },
+  "endpoints_written": 2,
+  "external_owner_baseline_preserved": true,
+  "historical_tensor_files_hashed": 0,
+  "historical_tensor_files_statted": 992,
+  "independent_actual_cached_replay_passed": true,
+  "metadata_files": 39,
+  "metadata_recovery": {
+    "bytes": 7208,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/matched-training-v1/collect_raw_metadata_once.py",
+    "sha256": "f86b6509c5e750483d3ae670f03d7909d1548f9b5a97a086fc2ac635bcb51083"
+  },
+  "new_endpoint_files_hashed_by_collector": 0,
+  "new_endpoint_files_statted": 2,
+  "original_collection_claim": {
+    "bytes": 1421,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/matched-training-v1/collection-v1.claim",
+    "sha256": "34aebebb0372d2d1c1d15e3a6ed0ea96d9119ced3c48bcc1e935c27bc613d361"
+  },
+  "original_collection_failure": {
+    "bytes": 1167,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/matched-training-v1/collection-v1.stderr",
+    "sha256": "c54c2feb7c4705cbb4cf05eb50d5298461f0cb028389ac539da82e51e5671e8a"
+  },
+  "original_failed_collector": {
+    "bytes": 66411,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/matched-training-v1/collect_training.py",
+    "sha256": "e12429c43ab23fe7a97d9fb927e4ecdf9a0c80e0b776fc4fa00f209d28cb3edf"
+  },
+  "original_lock_released": true,
+  "physical_closure": {
+    "bytes": 264235,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/matched-training-v1/training-physical-closure-v1.json",
+    "sha256": "8d91ffd8bf7c30559ef84c242447abc5f1532bc3455d33d0c0bc0d0a3160ff6f"
+  },
+  "producer_endpoint_hash_receipts": 2,
+  "promotion_allowed": false,
+  "pyright_errors": 0,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "raw_response": {
+    "bytes": 122436977,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/matched-training-v1/raw-metadata-collection-v1.stdout",
+    "sha256": "6f351b85bdab64725a73a6fabaf962ce904a561fb03b92e7041d70c3e38135ec"
+  },
+  "resource_rows": 1926,
+  "result": {
+    "bytes": 585412,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/matched-training-v1/training-result-v1.json",
+    "sha256": "3b451c54671a144b138f9f47394c43a3f710527a7302255532aadd264200ff58"
+  },
+  "reviewed_by": "/root/local_probe_review",
+  "route_qualified": false,
+  "ruff_passed": true,
+  "schema": "qwen-granite-fresh-map-initialization-paired-training-independent-acceptance/v1",
+  "scope": "Training integrity and physical closure only. Held-out quality evaluation remains pending.",
+  "strict_zero_arm_cleanups": 2,
+  "strict_zero_cleanup": true,
+  "strict_zero_initialization_cleanup": true,
+  "task_pids_absent": [
+    581228,
+    581229
+  ],
+  "tensor_files_transported": 0,
+  "tests_passed": 14,
+  "total_updates": 1920,
+  "updates_per_arm": 960,
+  "verdict": "ACCEPT_VALID_FRESH_MAP_INITIALIZATION_PAIRED_TRAINING",
+  "winner_selected": false
+}

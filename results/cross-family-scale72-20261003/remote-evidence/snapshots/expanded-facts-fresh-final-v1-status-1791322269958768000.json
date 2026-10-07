@@ -1,0 +1,19 @@
+{
+  "complete": false,
+  "kind": "fresh_final",
+  "progress": {
+    "completed": 6,
+    "stage": "fresh_final",
+    "total": 256
+  },
+  "remote_root": "/home/ubuntu/cross-family-scale72-20261003",
+  "retrieved_sha256": {},
+  "supervisor": {
+    "has_error": false,
+    "phase": "final",
+    "pid": 2746995,
+    "status": "running",
+    "worker_pid": 2747142
+  },
+  "time": 1791322269.959863
+}

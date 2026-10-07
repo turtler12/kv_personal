@@ -1,0 +1,13 @@
+{
+  "status": "superseded_for_visual_layout_only",
+  "reviewed_at": "2026-10-07T02:45:46.533987+00:00",
+  "reviewer": "root",
+  "reason": "Actual-prefix footnote exceeded the right page margin in PNG and PDF rendering. Preserve v1; v2 splits that footnote across two lines. Scientific data and gates unchanged.",
+  "canonical_validation_sha256": "c67986965acd053dc6749fd98811393107a5a3ce10b50114d8726243265f5ed5",
+  "files": {
+    "context-extension-v1-quality.png": "31865da206aedba4660acbd145d8392cb7c7ddd841f1ad1bcd712654089aebea",
+    "context-extension-v1-quality.pdf": "50d36619b818b173f20813c4afe312494999b549077a932f42c5cc4ad28b1db4",
+    "context-extension-v1-latency.png": "1187976391cfb485b4a9e79821c71c2d9734e6c040cbec5853d35d8c2aa38b2e",
+    "context-extension-v1-latency.pdf": "a35ddb85d6afa0870451a6ffaeb9a148c97bc56a521c7c864571b253526d76e3"
+  }
+}

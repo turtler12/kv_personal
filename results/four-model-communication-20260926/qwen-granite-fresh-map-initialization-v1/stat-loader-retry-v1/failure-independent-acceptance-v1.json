@@ -1,0 +1,29 @@
+{
+  "approved": true,
+  "child_reaped": true,
+  "exit_code": 1,
+  "gpu_owners": [],
+  "lock_released": true,
+  "measurement_rows": 0,
+  "metadata_files": 13,
+  "pids_absent": [
+    579627,
+    579628
+  ],
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "raw_evidence": {
+    "bytes": 10447,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/stat-loader-retry-v1/failure-collection-v1.stdout",
+    "sha256": "ec8cd771cf8668fb56d98a430970c0a102307a425172fe66c4f8b8f8e3477463"
+  },
+  "reason": "Historical source writer stores exact eight payload keys with identities in accepted manifest. Reader incorrectly expects later-campaign schema and model fields in tensor payload. Same-FD loads succeeded, but payload validation stopped before alignment/solver/measurements. Evidence preserved; isolated compatibility repair justified.",
+  "reviewed_by": "/root/direct_map_init",
+  "route_qualified": false,
+  "schema": "qwen-granite-fresh-map-initialization-zero-measurement-failure-acceptance/v1",
+  "tensor_files_hashed": 0,
+  "tensor_files_transferred": 0,
+  "verdict": "ACCEPT_IMPLEMENTATION_FAILURE_ZERO_MEASUREMENTS",
+  "winner_selected": false
+}

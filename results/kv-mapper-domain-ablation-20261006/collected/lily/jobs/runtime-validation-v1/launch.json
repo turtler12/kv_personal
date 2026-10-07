@@ -1,0 +1,25 @@
+{
+  "pid": 8490,
+  "started_unix": 1791319692.6720765,
+  "queue_sha256": "63a4b0c354228631780c9fd859624683193c23307590b980e875e2ccbe144e98",
+  "gpus": [
+    0,
+    1
+  ],
+  "inventory": "0, NVIDIA H100 80GB HBM3, 0\n1, NVIDIA H100 80GB HBM3, 0\n",
+  "commands": [
+    {
+      "argv": [
+        "/home/ubuntu/kv-domain-ablation-20261006/.venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "demos/onetriangle-transfer/tests/test_train_nemotron_continuation.py::test_tiny_two_gpu_sharded_receiver_backpropagates_to_mapper",
+        "demos/onetriangle-transfer/tests/test_domain_ablation_train.py",
+        "demos/onetriangle-transfer/tests/test_reasoning_distillation.py",
+        "demos/onetriangle-transfer/tests/test_learned_mapper.py"
+      ],
+      "timeout_seconds": 300
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "lineage_updates": 480,
+  "generator_rule": "data.generate_case: stratum = index % 4; composition adds opposite stratum",
+  "budgets": {
+    "2048": {
+      "n": 180,
+      "first_fact_strata_from_case_index": {
+        "0": 120,
+        "2": 60
+      },
+      "tasks": {
+        "lookup": 60,
+        "prose": 60,
+        "composition": 60
+      }
+    },
+    "4096": {
+      "n": 120,
+      "first_fact_strata_from_case_index": {
+        "1": 60,
+        "2": 60
+      },
+      "tasks": {
+        "composition": 40,
+        "lookup": 39,
+        "prose": 41
+      }
+    },
+    "8192": {
+      "n": 60,
+      "first_fact_strata_from_case_index": {
+        "3": 60
+      },
+      "tasks": {
+        "lookup": 19,
+        "prose": 20,
+        "composition": 21
+      }
+    },
+    "16384": {
+      "n": 60,
+      "first_fact_strata_from_case_index": {
+        "1": 60
+      },
+      "tasks": {
+        "prose": 19,
+        "composition": 20,
+        "lookup": 21
+      }
+    },
+    "32768": {
+      "n": 60,
+      "first_fact_strata_from_case_index": {
+        "3": 60
+      },
+      "tasks": {
+        "composition": 19,
+        "lookup": 20,
+        "prose": 21
+      }
+    }
+  },
+  "inference": "coverage gap exists; fresh32K lookup is2/4 early and2/4 late, so position bias is not a proven explanation of observed errors"
+}

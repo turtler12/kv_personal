@@ -1,0 +1,372 @@
+{
+  "all_step_losses_finite": true,
+  "capture_index_sha256": "a3dfe38abaf698ee6237333c660132dd43665085bc0a4de6ff4693e4ea6cb339",
+  "cuda_peak_allocated_bytes": {
+    "cuda:0": 52315331072,
+    "cuda:1": 36792492544
+  },
+  "cuda_peak_reserved_bytes": {
+    "cuda:0": 52628029440,
+    "cuda:1": 36893097984
+  },
+  "final": {
+    "cache_tensor_stats": {
+      "native_abs_max": 124.0,
+      "native_channel_scale_max": 92.47115325927734,
+      "native_channel_scale_min": 0.00018723886751104146,
+      "native_rms": 2.123033285140991,
+      "prediction_abs_max": 0.06298980861902237,
+      "prediction_rms": 0.02164638042449951,
+      "source_abs_max": 236.0,
+      "source_rms": 2.613339424133301
+    },
+    "continuation_nll": 1.990723729133606,
+    "loss": 0.6915377974510193,
+    "normalized_cache_mse": 1.0014030933380127,
+    "supervised_tokens": 128,
+    "target_forward_lengths": [
+      128,
+      128
+    ],
+    "teacher_kl": 0.6715097427368164
+  },
+  "init_state_sha256": "4cef0ecfe62115b4f0797bf0054e5a4cf181bd92d1ff35dfea148662caa342f4",
+  "initial": {
+    "cache_tensor_stats": {
+      "native_abs_max": 124.0,
+      "native_channel_scale_max": 92.47115325927734,
+      "native_channel_scale_min": 0.00018723886751104146,
+      "native_rms": 2.123033285140991,
+      "prediction_abs_max": 0.0,
+      "prediction_rms": 0.0,
+      "source_abs_max": 236.0,
+      "source_rms": 2.613339424133301
+    },
+    "continuation_nll": 2.7694225311279297,
+    "loss": 1.4676344394683838,
+    "normalized_cache_mse": 1.0,
+    "supervised_tokens": 128,
+    "target_forward_lengths": [
+      128,
+      128
+    ],
+    "teacher_kl": 1.4476344585418701
+  },
+  "initial_gradient_norm": 2297.676513671875,
+  "learning_rate": 1e-06,
+  "max_gradient_norm": 1.0,
+  "objective": {
+    "gold_ce": 0.0,
+    "normalized_cache_mse": 0.02,
+    "teacher_kl": 1.0
+  },
+  "rank": 64,
+  "record_id": "de85c606e2334f9a37fe241d",
+  "seed": 20261006,
+  "status": "passed",
+  "trained_state_sha256": "e433fbe584583a223f7e18e0bff92f376925d50a602af8f12aaf45e601460cc8",
+  "training_loss_improved": true,
+  "training_started": false,
+  "updates": [
+    {
+      "cache_tensor_stats": {
+        "native_abs_max": 124.0,
+        "native_channel_scale_max": 92.47115325927734,
+        "native_channel_scale_min": 0.00018723886751104146,
+        "native_rms": 2.123033285140991,
+        "prediction_abs_max": 0.0,
+        "prediction_rms": 0.0,
+        "source_abs_max": 236.0,
+        "source_rms": 2.613339424133301
+      },
+      "continuation_nll": 2.7694225311279297,
+      "gradient_norm_after_clip": 0.9999999403953552,
+      "gradient_norm_before_clip": 2297.676513671875,
+      "loss": 1.4676344394683838,
+      "max_gradient_norm": 1.0,
+      "normalized_cache_mse": 1.0,
+      "step": 1,
+      "supervised_tokens": 128,
+      "target_forward_lengths": [
+        128,
+        128
+      ],
+      "teacher_kl": 1.4476344585418701
+    },
+    {
+      "cache_tensor_stats": {
+        "native_abs_max": 124.0,
+        "native_channel_scale_max": 92.47115325927734,
+        "native_channel_scale_min": 0.00018723886751104146,
+        "native_rms": 2.123033285140991,
+        "prediction_abs_max": 0.007532729301601648,
+        "prediction_rms": 0.0023979786783456802,
+        "source_abs_max": 236.0,
+        "source_rms": 2.613339424133301
+      },
+      "continuation_nll": 2.616429328918457,
+      "gradient_norm_after_clip": 0.9999999403953552,
+      "gradient_norm_before_clip": 432.5064697265625,
+      "loss": 1.3692409992218018,
+      "max_gradient_norm": 1.0,
+      "normalized_cache_mse": 1.0097628831863403,
+      "step": 2,
+      "supervised_tokens": 128,
+      "target_forward_lengths": [
+        128,
+        128
+      ],
+      "teacher_kl": 1.349045753479004
+    },
+    {
+      "cache_tensor_stats": {
+        "native_abs_max": 124.0,
+        "native_channel_scale_max": 92.47115325927734,
+        "native_channel_scale_min": 0.00018723886751104146,
+        "native_rms": 2.123033285140991,
+        "prediction_abs_max": 0.010420620441436768,
+        "prediction_rms": 0.003829091554507613,
+        "source_abs_max": 236.0,
+        "source_rms": 2.613339424133301
+      },
+      "continuation_nll": 2.5144824981689453,
+      "gradient_norm_after_clip": 1.0,
+      "gradient_norm_before_clip": 329.8125305175781,
+      "loss": 1.254996657371521,
+      "max_gradient_norm": 1.0,
+      "normalized_cache_mse": 0.9985319972038269,
+      "step": 3,
+      "supervised_tokens": 128,
+      "target_forward_lengths": [
+        128,
+        128
+      ],
+      "teacher_kl": 1.2350260019302368
+    },
+    {
+      "cache_tensor_stats": {
+        "native_abs_max": 124.0,
+        "native_channel_scale_max": 92.47115325927734,
+        "native_channel_scale_min": 0.00018723886751104146,
+        "native_rms": 2.123033285140991,
+        "prediction_abs_max": 0.015478722751140594,
+        "prediction_rms": 0.005536658689379692,
+        "source_abs_max": 236.0,
+        "source_rms": 2.613339424133301
+      },
+      "continuation_nll": 2.414405345916748,
+      "gradient_norm_after_clip": 1.0,
+      "gradient_norm_before_clip": 267.7601013183594,
+      "loss": 1.151747226715088,
+      "max_gradient_norm": 1.0,
+      "normalized_cache_mse": 1.003859281539917,
+      "step": 4,
+      "supervised_tokens": 128,
+      "target_forward_lengths": [
+        128,
+        128
+      ],
+      "teacher_kl": 1.1316699981689453
+    },
+    {
+      "cache_tensor_stats": {
+        "native_abs_max": 124.0,
+        "native_channel_scale_max": 92.47115325927734,
+        "native_channel_scale_min": 0.00018723886751104146,
+        "native_rms": 2.123033285140991,
+        "prediction_abs_max": 0.02063940279185772,
+        "prediction_rms": 0.007374507840722799,
+        "source_abs_max": 236.0,
+        "source_rms": 2.613339424133301
+      },
+      "continuation_nll": 2.332000970840454,
+      "gradient_norm_after_clip": 0.9999998807907104,
+      "gradient_norm_before_clip": 219.96568298339844,
+      "loss": 1.0630594491958618,
+      "max_gradient_norm": 1.0,
+      "normalized_cache_mse": 1.000824213027954,
+      "step": 5,
+      "supervised_tokens": 128,
+      "target_forward_lengths": [
+        128,
+        128
+      ],
+      "teacher_kl": 1.0430430173873901
+    },
+    {
+      "cache_tensor_stats": {
+        "native_abs_max": 124.0,
+        "native_channel_scale_max": 92.47115325927734,
+        "native_channel_scale_min": 0.00018723886751104146,
+        "native_rms": 2.123033285140991,
+        "prediction_abs_max": 0.025800205767154694,
+        "prediction_rms": 0.009264183230698109,
+        "source_abs_max": 236.0,
+        "source_rms": 2.613339424133301
+      },
+      "continuation_nll": 2.2670013904571533,
+      "gradient_norm_after_clip": 0.9999998807907104,
+      "gradient_norm_before_clip": 211.8094024658203,
+      "loss": 0.992748498916626,
+      "max_gradient_norm": 1.0,
+      "normalized_cache_mse": 0.9985553622245789,
+      "step": 6,
+      "supervised_tokens": 128,
+      "target_forward_lengths": [
+        128,
+        128
+      ],
+      "teacher_kl": 0.9727773666381836
+    },
+    {
+      "cache_tensor_stats": {
+        "native_abs_max": 124.0,
+        "native_channel_scale_max": 92.47115325927734,
+        "native_channel_scale_min": 0.00018723886751104146,
+        "native_rms": 2.123033285140991,
+        "prediction_abs_max": 0.030892064794898033,
+        "prediction_rms": 0.011112812906503677,
+        "source_abs_max": 236.0,
+        "source_rms": 2.613339424133301
+      },
+      "continuation_nll": 2.2248268127441406,
+      "gradient_norm_after_clip": 1.0,
+      "gradient_norm_before_clip": 148.9280548095703,
+      "loss": 0.9350706934928894,
+      "max_gradient_norm": 1.0,
+      "normalized_cache_mse": 1.000598669052124,
+      "step": 7,
+      "supervised_tokens": 128,
+      "target_forward_lengths": [
+        128,
+        128
+      ],
+      "teacher_kl": 0.9150587320327759
+    },
+    {
+      "cache_tensor_stats": {
+        "native_abs_max": 124.0,
+        "native_channel_scale_max": 92.47115325927734,
+        "native_channel_scale_min": 0.00018723886751104146,
+        "native_rms": 2.123033285140991,
+        "prediction_abs_max": 0.03612571954727173,
+        "prediction_rms": 0.012936538085341454,
+        "source_abs_max": 236.0,
+        "source_rms": 2.613339424133301
+      },
+      "continuation_nll": 2.1720681190490723,
+      "gradient_norm_after_clip": 0.9999998807907104,
+      "gradient_norm_before_clip": 161.69171142578125,
+      "loss": 0.8873401880264282,
+      "max_gradient_norm": 1.0,
+      "normalized_cache_mse": 1.000132441520691,
+      "step": 8,
+      "supervised_tokens": 128,
+      "target_forward_lengths": [
+        128,
+        128
+      ],
+      "teacher_kl": 0.8673375248908997
+    },
+    {
+      "cache_tensor_stats": {
+        "native_abs_max": 124.0,
+        "native_channel_scale_max": 92.47115325927734,
+        "native_channel_scale_min": 0.00018723886751104146,
+        "native_rms": 2.123033285140991,
+        "prediction_abs_max": 0.0413578636944294,
+        "prediction_rms": 0.014739985577762127,
+        "source_abs_max": 236.0,
+        "source_rms": 2.613339424133301
+      },
+      "continuation_nll": 2.1379730701446533,
+      "gradient_norm_after_clip": 0.9999998807907104,
+      "gradient_norm_before_clip": 139.60385131835938,
+      "loss": 0.8482953310012817,
+      "max_gradient_norm": 1.0,
+      "normalized_cache_mse": 0.999467134475708,
+      "step": 9,
+      "supervised_tokens": 128,
+      "target_forward_lengths": [
+        128,
+        128
+      ],
+      "teacher_kl": 0.8283060193061829
+    },
+    {
+      "cache_tensor_stats": {
+        "native_abs_max": 124.0,
+        "native_channel_scale_max": 92.47115325927734,
+        "native_channel_scale_min": 0.00018723886751104146,
+        "native_rms": 2.123033285140991,
+        "prediction_abs_max": 0.04665946587920189,
+        "prediction_rms": 0.016513297334313393,
+        "source_abs_max": 236.0,
+        "source_rms": 2.613339424133301
+      },
+      "continuation_nll": 2.1094768047332764,
+      "gradient_norm_after_clip": 0.9999997615814209,
+      "gradient_norm_before_clip": 166.6808624267578,
+      "loss": 0.8074643611907959,
+      "max_gradient_norm": 1.0,
+      "normalized_cache_mse": 1.0002187490463257,
+      "step": 10,
+      "supervised_tokens": 128,
+      "target_forward_lengths": [
+        128,
+        128
+      ],
+      "teacher_kl": 0.7874599695205688
+    },
+    {
+      "cache_tensor_stats": {
+        "native_abs_max": 124.0,
+        "native_channel_scale_max": 92.47115325927734,
+        "native_channel_scale_min": 0.00018723886751104146,
+        "native_rms": 2.123033285140991,
+        "prediction_abs_max": 0.052089955657720566,
+        "prediction_rms": 0.018256843090057373,
+        "source_abs_max": 236.0,
+        "source_rms": 2.613339424133301
+      },
+      "continuation_nll": 2.0596683025360107,
+      "gradient_norm_after_clip": 0.9999998807907104,
+      "gradient_norm_before_clip": 155.4601593017578,
+      "loss": 0.7684900164604187,
+      "max_gradient_norm": 1.0,
+      "normalized_cache_mse": 1.0012013912200928,
+      "step": 11,
+      "supervised_tokens": 128,
+      "target_forward_lengths": [
+        128,
+        128
+      ],
+      "teacher_kl": 0.7484660148620605
+    },
+    {
+      "cache_tensor_stats": {
+        "native_abs_max": 124.0,
+        "native_channel_scale_max": 92.47115325927734,
+        "native_channel_scale_min": 0.00018723886751104146,
+        "native_rms": 2.123033285140991,
+        "prediction_abs_max": 0.057551123201847076,
+        "prediction_rms": 0.01997360587120056,
+        "source_abs_max": 236.0,
+        "source_rms": 2.613339424133301
+      },
+      "continuation_nll": 2.0193850994110107,
+      "gradient_norm_after_clip": 1.0,
+      "gradient_norm_before_clip": 185.37167358398438,
+      "loss": 0.7303535342216492,
+      "max_gradient_norm": 1.0,
+      "normalized_cache_mse": 1.0011392831802368,
+      "step": 12,
+      "supervised_tokens": 128,
+      "target_forward_lengths": [
+        128,
+        128
+      ],
+      "teacher_kl": 0.7103307247161865
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "bundle": {
+    "bytes": 1120,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/fresh-dev-evaluation-v1/bundle-receipt-v1.json",
+    "sha256": "9fb47e95405bae5e5ddefc6719dbb810090b06c07b99a344ec3557a16218007a"
+  },
+  "config": {
+    "bytes": 11208,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/fresh-dev-evaluation-v1/protocol-gh200-v1.json",
+    "sha256": "1cbb806247242a7d9a4c80e70ecb7aa1416da03960080379b68a482305b8217c"
+  },
+  "config_sha256": "1cbb806247242a7d9a4c80e70ecb7aa1416da03960080379b68a482305b8217c",
+  "dispatch_review": {
+    "bytes": 1047,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/fresh-dev-evaluation-v1/dispatch-code-review-v1.json",
+    "sha256": "43a020aa56ef20635af257e89d4fff00ec15a1dac889b8e05f82266d0f75ff77"
+  },
+  "error": null,
+  "error_type": null,
+  "finished_unix": 1791277147.5244548,
+  "operator": {
+    "bytes": 30792,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/fresh-dev-evaluation-v1/operate_evaluation.py",
+    "sha256": "7d6a2d560027c874726745d24be262a94bb82ec0e453b1ed5222f81064a57b6c"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "raw_stderr": {
+    "bytes": 0,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/fresh-dev-evaluation-v1/root-status-v3.json.raw.stderr",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "raw_stdout": {
+    "bytes": 2850,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/fresh-dev-evaluation-v1/root-status-v3.json.raw.stdout",
+    "sha256": "184a2aeb89a78b8efc29340115959e59617f776aa5756a0de606c94691fa2054"
+  },
+  "returncode": 0,
+  "route_qualified": false,
+  "schema": "qwen-granite-fresh-map-initialization-fresh-dev-evaluation-status-observation/v1",
+  "stage": "status",
+  "started_unix": 1791277146.460798,
+  "stderr": "",
+  "stdout": "{\"observed_unix\": 1791277147.497129, \"files\": {\"dispatch.json\": {\"config_sha256\": \"1cbb806247242a7d9a4c80e70ecb7aa1416da03960080379b68a482305b8217c\", \"monitor_pid\": 590324, \"output\": \"/home/ubuntu/model-mesh-20260926/qwen-granite-fresh-map-initialization-v1/fresh-dev-evaluation-v1/attempt-v1/run-v1\", \"promotion_allowed\": false, \"qualification_allowed\": false, \"quality_certified\": false, \"route_qualified\": false, \"schema\": \"qwen-granite-fresh-map-initialization-fresh-dev-evaluation-dispatch/v1\", \"unix\": 1791277046.5152724, \"winner_selected\": false}, \"launch.json\": {\"config_sha256\": \"1cbb806247242a7d9a4c80e70ecb7aa1416da03960080379b68a482305b8217c\", \"cublas_workspace_config\": \":4096:8\", \"monitor_pid\": 590324, \"pid\": 590325, \"promotion_allowed\": false, \"qualification_allowed\": false, \"quality_certified\": false, \"route_qualified\": false, \"started_unix\": 1791277046.5401347, \"timeout_seconds\": 600.0, \"winner_selected\": false}, \"exit.json\": {\"child_reaped\": true, \"config_sha256\": \"1cbb806247242a7d9a4c80e70ecb7aa1416da03960080379b68a482305b8217c\", \"cublas_workspace_config\": \":4096:8\", \"finished_unix\": 1791277113.1127794, \"monitor_pid\": 590324, \"pid\": 590325, \"promotion_allowed\": false, \"qualification_allowed\": false, \"quality_certified\": false, \"returncode\": 1, \"route_qualified\": false, \"signals_received\": [], \"signals_sent\": [], \"started_unix\": 1791277046.5401347, \"timed_out\": false, \"timeout_seconds\": 600.0, \"winner_selected\": false}, \"error.json\": {\"child_reaped\": true, \"error\": \"probe child exited 1\", \"error_type\": \"ChildProcessError\", \"finished_unix\": 1791277113.1152089, \"monitor_pid\": 590324, \"pid\": 590325, \"promotion_allowed\": false, \"qualification_allowed\": false, \"quality_certified\": false, \"returncode\": 1, \"route_qualified\": false, \"signals_received\": [], \"signals_sent\": [], \"started_unix\": 1791277046.5401347, \"winner_selected\": false}, \"run-v1/FAILED.json\": {\"config_sha256\": \"1cbb806247242a7d9a4c80e70ecb7aa1416da03960080379b68a482305b8217c\", \"error_message\": \"fresh_normalized_depth_endpoint_00960 endpoint metadata changed\", \"error_type\": \"EvaluationPhaseError\", \"promotion_allowed\": false, \"qualification_allowed\": false, \"quality_certified\": false, \"route_qualified\": false, \"schema\": \"qwen-granite-fresh-map-initialization-fresh-dev-evaluation-failed/v1\", \"traceback\": \"Traceback (most recent call last):\\n  File \\\"/proc/self/fd/3\\\", line 1684, in main\\n    execute(a.config, a.config_sha256, a.output)\\n  File \\\"/proc/self/fd/3\\\", line 1405, in execute\\n    adapter = load_adapter(config, label, mods, torch, roster)\\n  File \\\"/proc/self/fd/3\\\", line 989, in load_adapter\\n    raise EvaluationPhaseError(f\\\"{label} endpoint metadata changed\\\")\\nEvaluationPhaseError: fresh_normalized_depth_endpoint_00960 endpoint metadata changed\\n\", \"winner_selected\": false}}, \"evaluations_complete\": 0, \"gpu_owners\": \"\"}\n",
+  "winner_selected": false
+}

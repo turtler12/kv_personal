@@ -1,0 +1,82 @@
+{
+  "observed_unix": 1791275174.88877,
+  "config_sha256": "62416e5c5823a69e5ce930b113be9414baa682a68c5a4413b88d4ffd5d5f8e3a",
+  "launch.json": {
+    "config_sha256": "62416e5c5823a69e5ce930b113be9414baa682a68c5a4413b88d4ffd5d5f8e3a",
+    "cublas_workspace_config": ":4096:8",
+    "monitor_pid": 581228,
+    "pid": 581229,
+    "promotion_allowed": false,
+    "qualification_allowed": false,
+    "quality_certified": false,
+    "route_qualified": false,
+    "started_unix": 1791273030.1971226,
+    "timeout_seconds": 3600.0,
+    "winner_selected": false
+  },
+  "exit.json": {
+    "child_reaped": true,
+    "config_sha256": "62416e5c5823a69e5ce930b113be9414baa682a68c5a4413b88d4ffd5d5f8e3a",
+    "cublas_workspace_config": ":4096:8",
+    "finished_unix": 1791274824.1776593,
+    "monitor_pid": 581228,
+    "pid": 581229,
+    "promotion_allowed": false,
+    "qualification_allowed": false,
+    "quality_certified": false,
+    "returncode": 0,
+    "route_qualified": false,
+    "signals_received": [],
+    "signals_sent": [],
+    "started_unix": 1791273030.1971226,
+    "timed_out": false,
+    "timeout_seconds": 3600.0,
+    "winner_selected": false
+  },
+  "fresh_normalized_depth": {
+    "updates": 960,
+    "last_step": 960
+  },
+  "fresh_evaluated_direct_primary_monotone_2ff7d727": {
+    "updates": 960,
+    "last_step": 960
+  },
+  "FAILED.json": null,
+  "WORK-COMPLETE.json": {
+    "config_sha256": "62416e5c5823a69e5ce930b113be9414baa682a68c5a4413b88d4ffd5d5f8e3a",
+    "endpoints_written": 2,
+    "promotion_allowed": false,
+    "qualification_allowed": false,
+    "quality_certified": false,
+    "route_qualified": false,
+    "schema": "qwen-granite-fresh-map-initialization-paired-training-work-complete/v1",
+    "winner_selected": false
+  },
+  "last_resource": {
+    "allocated_bytes": 0,
+    "free_disk_bytes": 2330291302400,
+    "gpu": {
+      "free_bytes": 62584258560,
+      "total_bytes": 102625181696,
+      "uuid": "GPU-6921986c-762e-7cca-b03f-abc354e13109"
+    },
+    "host_memory": {
+      "available_bytes": 514098593792,
+      "process_rss_bytes": 3841064960
+    },
+    "own_bytes": 914358272,
+    "peak_allocated_bytes": 36943941120,
+    "peak_reserved_bytes": 37706792960,
+    "processes": [
+      {
+        "pid": 581229,
+        "used_bytes": 914358272
+      }
+    ],
+    "reserved_bytes": 0,
+    "stage": "fresh_evaluated_direct_primary_monotone_2ff7d727-completed",
+    "unix": 1791274822.3434896
+  },
+  "gpu_owners": "",
+  "research_processes": ""
+}

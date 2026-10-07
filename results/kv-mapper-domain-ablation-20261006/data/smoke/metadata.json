@@ -1,0 +1,36 @@
+{
+  "counts": {
+    "C": 2,
+    "D": 2,
+    "G": 2
+  },
+  "purpose": "train-only plumbing smoke; not an ablation result or evaluation cohort",
+  "revision": "domain-ablation-natural-v1-smoke",
+  "schema_fields": [
+    "id",
+    "domain",
+    "split",
+    "group_id",
+    "prefix_token_ids",
+    "continuation_token_ids",
+    "source_sha256"
+  ],
+  "seed": 20261006,
+  "sources": {
+    "C": [
+      "python/cpython@fb313a3948fb27e18f68c1df9deaa79c2fd394f2"
+    ],
+    "D": [
+      "kubernetes/website@6b27baef1e44275fd4368e14375296e1dfe5af11"
+    ],
+    "G": [
+      "FineWeb-Edu@87f09149ef4734204d70ed1d046ddc9ca3f2b8f9",
+      "WikiText@b08601e04326c79dfdd32d625aee71d232d685c3"
+    ]
+  },
+  "test_access": "no dev/test rows emitted or tokenized for selection",
+  "tokenizer": {
+    "path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218",
+    "vocab_sha256": "6e949d8fec10c504f4207a43cdeac7d7961f7fd9894d256f14a8153bb5479b63"
+  }
+}

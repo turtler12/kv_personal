@@ -1,0 +1,22 @@
+{
+  "status": "local-unpublished-candidate",
+  "base_directory": "results/qwen-ministral-long-context-20261007",
+  "base_sha256": {
+    "experiment.py": "4c0198735b97aa9535a6d06ca0bfd64107dd04fa946c47a8328fc410aa167993",
+    "modeling.py": "2ed695dd932ba244f2c7253c54b40c6598cc3f38fd4c722edec64f1024862905",
+    "tokenization.py": "b30cf9307a1b8139a11bd46a13200cffd1aa6a2b64d9740b1e91d9ffe8945677",
+    "alignment_lab.py": "243167999252adf0545ed936c9f7ecd92aff36bf72a9d0c6be0ed8d6005c6910",
+    "chat_protocol.py": "5f71ecbf59d7b09620e7f8fa558331d4952ab37a4ab049395e675994647c03f7",
+    "data.py": "1380f4daed27b16178a97427b9cca4f2b59cee9b0db8d4b28c42e14dd0a2aaee",
+    "natural_data.py": "3e829632fd1f9def0edeb0dba6b8bdb56c3a787467a9e51e1e698e10f8e7159b"
+  },
+  "plan_sha256": {
+    "ALIGNMENT-ABLATION-PLAN.md": "4961d417327c58834bf9a4f06cadef7c9d33af31ca19a27da57ed5352a8b8ddb"
+  },
+  "reused_helper_sha256": {
+    "research/router/research/real_kv_transfer/cross_family_alignment_fast.py": "112e25621400919c1a8bbd1d37f13d37ff84c8191d3c7385f413e03c3e8f8bf2"
+  },
+  "test_command": "PYTHONPATH=results/qwen-ministral-long-context-20261007/alignment-candidate-v001:research research/kv-transfer/.venv/bin/python -m pytest -q results/qwen-ministral-long-context-20261007/alignment-candidate-v001/test_alignment_candidate.py",
+  "test_result": "9 passed",
+  "deployment_integration": false
+}

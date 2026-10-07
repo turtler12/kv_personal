@@ -1,0 +1,16 @@
+{
+  "completed_unix": 1791275916.1883829,
+  "config_sha256": "13c91dae2030993abb23ac2194ec9428d8e8688d6a107ddd1c5fbefedc258759",
+  "pid": 589570,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "result": {
+    "bytes": 6307,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-fresh-map-initialization-v1/fresh-dev-capture-v1/attempt-v1/run-v1/result.json",
+    "sha256": "08c13a98b31b2de1a1a6da627489adfa51935531fe6d2542e2353327bf83779a"
+  },
+  "route_qualified": false,
+  "schema": "qwen-granite-fresh-map-initialization-source-capture-work-complete/v1",
+  "winner_selected": false
+}

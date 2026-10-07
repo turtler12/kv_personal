@@ -1,0 +1,24 @@
+{
+  "time": "2026-10-07T04:29:51.142232+00:00",
+  "event": "development256_running",
+  "remote_attempt": "runs/training-development256-v003-20261007T0427",
+  "own_lock_controller": 2793933,
+  "shared_lock_controller": 2793934,
+  "workers": {
+    "affine": 2793939,
+    "residual": 2793940
+  },
+  "latest_steps": {
+    "affine": 22,
+    "residual": 18
+  },
+  "affine_learning_rate": 1e-05,
+  "residual_learning_rate": 0.0001,
+  "steps": 256,
+  "dev_cases": 1,
+  "development_only": true,
+  "upload_approval": "pending",
+  "new_source_exported": false,
+  "final_evaluated": false,
+  "overall_complete": false
+}

@@ -1,0 +1,21 @@
+{
+  "approved": true,
+  "evidence": "Namespace-only change, exact same monitor and verified-FD dispatch gates. Fresh targeted testsPASS/Ruff/Pyright0.",
+  "launcher": {
+    "bytes": 2808,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/workspace-cleanup-retry-v1/launch_screen.py",
+    "sha256": "cad2e763351eb348d22c23dd46f00f6caf45122d4d5901a972eba9ad2d1b3552"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reviewed_by": "/root/local_probe_review",
+  "route_qualified": false,
+  "schema": "qwen-granite-fresh-map-initialization-screen-code-review/v1",
+  "tests": {
+    "bytes": 2377,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/workspace-cleanup-retry-v1/test_launch_screen.py",
+    "sha256": "be3669a50bfea99f799f256cdb67e09f84b3df56c92d56826f8d96d10795de7b"
+  },
+  "winner_selected": false
+}

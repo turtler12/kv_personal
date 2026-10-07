@@ -1,0 +1,64 @@
+2026-10-07 22:33:07.824093: I tensorflow/core/util/port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+2026-10-07 22:33:07.848029: E external/local_xla/xla/stream_executor/cuda/cuda_fft.cc:467] Unable to register cuFFT factory: Attempting to register factory for plugin cuFFT when one has already been registered
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+E0000 00:00:1791412387.869317 2907791 cuda_dnn.cc:8579] Unable to register cuDNN factory: Attempting to register factory for plugin cuDNN when one has already been registered
+E0000 00:00:1791412387.875919 2907791 cuda_blas.cc:1407] Unable to register cuBLAS factory: Attempting to register factory for plugin cuBLAS when one has already been registered
+W0000 00:00:1791412387.892253 2907791 computation_placer.cc:177] computation placer already registered. Please check linkage and avoid linking the same target more than once.
+W0000 00:00:1791412387.892281 2907791 computation_placer.cc:177] computation placer already registered. Please check linkage and avoid linking the same target more than once.
+W0000 00:00:1791412387.892284 2907791 computation_placer.cc:177] computation placer already registered. Please check linkage and avoid linking the same target more than once.
+W0000 00:00:1791412387.892286 2907791 computation_placer.cc:177] computation placer already registered. Please check linkage and avoid linking the same target more than once.
+2026-10-07 22:33:07.896878: I tensorflow/core/platform/cpu_feature_guard.cc:210] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: AVX512F AVX512_VNNI AVX512_BF16 AVX512_FP16 AVX_VNNI, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+Loading checkpoint shards:   0%|          | 0/5 [00:00<?, ?it/s]Loading checkpoint shards: 100%|██████████| 5/5 [00:00<00:00, 175.52it/s]
+Loading checkpoint shards:   0%|          | 0/17 [00:00<?, ?it/s]Loading checkpoint shards:   6%|▌         | 1/17 [00:00<00:11,  1.45it/s]Loading checkpoint shards:  12%|█▏        | 2/17 [00:01<00:10,  1.48it/s]Loading checkpoint shards:  18%|█▊        | 3/17 [00:02<00:09,  1.48it/s]Loading checkpoint shards:  24%|██▎       | 4/17 [00:02<00:08,  1.48it/s]Loading checkpoint shards:  29%|██▉       | 5/17 [00:03<00:08,  1.49it/s]Loading checkpoint shards:  35%|███▌      | 6/17 [00:04<00:07,  1.49it/s]Loading checkpoint shards:  41%|████      | 7/17 [00:04<00:06,  1.49it/s]Loading checkpoint shards:  47%|████▋     | 8/17 [00:05<00:06,  1.48it/s]Loading checkpoint shards:  53%|█████▎    | 9/17 [00:06<00:05,  1.48it/s]Loading checkpoint shards:  59%|█████▉    | 10/17 [00:06<00:04,  1.48it/s]Loading checkpoint shards:  65%|██████▍   | 11/17 [00:07<00:04,  1.49it/s]Loading checkpoint shards:  71%|███████   | 12/17 [00:08<00:03,  1.49it/s]Loading checkpoint shards:  76%|███████▋  | 13/17 [00:08<00:02,  1.48it/s]Loading checkpoint shards:  82%|████████▏ | 14/17 [00:09<00:02,  1.48it/s]Loading checkpoint shards:  88%|████████▊ | 15/17 [00:10<00:01,  1.47it/s]Loading checkpoint shards:  94%|█████████▍| 16/17 [00:10<00:00,  1.47it/s]Loading checkpoint shards: 100%|██████████| 17/17 [00:11<00:00,  1.57it/s]Loading checkpoint shards: 100%|██████████| 17/17 [00:11<00:00,  1.50it/s]
+{"document": 0, "question": 0, "correct": {"native": true, "split_native": true, "reinjected": true, "mapped": false}}
+{"document": 0, "question": 1, "correct": {"mapped": false, "reinjected": true, "split_native": true, "native": true}}
+{"document": 0, "question": 2, "correct": {"native": true, "split_native": true, "reinjected": true, "mapped": false}}
+{"document": 0, "question": 3, "correct": {"mapped": false, "reinjected": true, "split_native": true, "native": true}}
+{"document": 1, "question": 0, "correct": {"mapped": false, "reinjected": true, "split_native": true, "native": true}}
+{"document": 1, "question": 1, "correct": {"native": true, "split_native": true, "reinjected": true, "mapped": false}}
+{"document": 1, "question": 2, "correct": {"mapped": false, "reinjected": true, "split_native": true, "native": true}}
+{"document": 1, "question": 3, "correct": {"native": false, "split_native": false, "reinjected": false, "mapped": false}}
+{"document": 2, "question": 0, "correct": {"native": true, "split_native": true, "reinjected": true, "mapped": false}}
+{"document": 2, "question": 1, "correct": {"mapped": false, "reinjected": true, "split_native": true, "native": true}}
+{"document": 2, "question": 2, "correct": {"native": true, "split_native": true, "reinjected": true, "mapped": false}}
+{"document": 2, "question": 3, "correct": {"mapped": false, "reinjected": true, "split_native": true, "native": true}}
+{"document": 3, "question": 0, "correct": {"mapped": false, "reinjected": true, "split_native": true, "native": true}}
+{"document": 3, "question": 1, "correct": {"native": true, "split_native": true, "reinjected": true, "mapped": false}}
+{"document": 3, "question": 2, "correct": {"mapped": false, "reinjected": true, "split_native": true, "native": true}}
+{"document": 3, "question": 3, "correct": {"native": true, "split_native": true, "reinjected": true, "mapped": false}}
+{
+  "checks": {
+    "mapped_zero_target_preparation": true,
+    "mapped_target_calls_one_token": true,
+    "reinjection_repeat_identical": true,
+    "mapped_repeat_identical": true,
+    "native_cache_roundtrip_logits": true,
+    "native_cache_roundtrip_tokens": true,
+    "no_retained_sessions": true
+  },
+  "summary": {
+    "questions": 16,
+    "correct": {
+      "native": 15,
+      "reinjected": 15,
+      "mapped": 0
+    },
+    "original_interface_correct": 16,
+    "native_reinjected_identical": 16,
+    "latency": {
+      "4096": {
+        "native": 545.5714021809399,
+        "mapped": 236.87002202495933
+      },
+      "8192": {
+        "native": 1184.3826998956501,
+        "mapped": 451.07236597687006
+      },
+      "16000": {
+        "native": 2727.2209278307855,
+        "mapped": 935.1910520344973
+      }
+    }
+  }
+}

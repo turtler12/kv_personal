@@ -1,0 +1,60 @@
+{
+  "aligned_source_capture_bytes": 2275246080,
+  "allocator_limit_bytes": 47244640256,
+  "disk_reserve_bytes": 32212254720,
+  "gpu_used": false,
+  "historical_one_arm_initialization_seconds": 8.696780274622142,
+  "historical_tensor_files_hashed": 0,
+  "historical_three_arm_screen_seconds": 183.94437098503113,
+  "host_available_floor_bytes": 68719476736,
+  "initialization_gpu_envelope_bytes": 2735169536,
+  "initialization_pairs": 16,
+  "inner_timeout_seconds": 480,
+  "inputs": {
+    "historical_initialization_report": {
+      "bytes": 19947,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-adapter-fit-map-retry-v1/retrieved-v1/run-v1/initialization/report.json",
+      "sha256": "d53bc82550d08a93e0bc54ec580095f7576ead1b5c8080bbf82c9d6fd76805a1"
+    },
+    "initialization_capture_metadata": {
+      "bytes": 23439,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/initialization-capture-prerequisite-candidate-v1.json",
+      "sha256": "323401ec0a5d2776401915371210a86b019949317ff3f075cba76957234121bb"
+    },
+    "normalization_acceptance": {
+      "bytes": 24264,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-input-normalization-diagnostic-v1/python310-retry-v1/diagnostic-independent-acceptance-v1.json",
+      "sha256": "cc64eafa741c44b57577fc8cb32443ba417b1e8a2440cce80f9d4e5413ecbf5f"
+    },
+    "prior_projection": {
+      "bytes": 1892,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-input-normalization-diagnostic-v1/resource-projection-v2.json",
+      "sha256": "1559b62583cdcbb96745e53d41d13d6474134715cb705f367434fda20f2881f8"
+    }
+  },
+  "new_tensor_files_written": 0,
+  "outer_timeout_seconds": 600,
+  "phase_order_required": [
+    "CPU captures and adapters; CUDA FP64 ridge solve only",
+    "Release all initialization captures and temporary tensors; strict-zero CUDA barrier",
+    "Load frozen Granite; score two initialized arms"
+  ],
+  "planning_estimate_only_runtime_caps_enforced": true,
+  "process_gpu_limit_bytes": 46170898432,
+  "process_rss_limit_bytes": 68719476736,
+  "producer_metadata_limit_bytes": 10485760,
+  "projected_allocated_bytes": 40191909483,
+  "projected_process_gpu_bytes": 42883416171,
+  "projected_process_rss_bytes": 27626933245,
+  "projected_reserved_bytes": 40735932523,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "raw_initialization_capture_bytes": 4429230240,
+  "route_qualified": false,
+  "sampled_rows_per_layer": 7715,
+  "schema": "qwen-granite-fresh-initialization-screen-resource-projection/v1",
+  "tensor_values_read": false,
+  "timeout_rationale": "Prior three-arm screen 183.944s plus twice historical initialization 8.697s fits within 480s; actual two-arm scoring uses fewer arm executions. Deadlines fixed before execution.",
+  "winner_selected": false
+}

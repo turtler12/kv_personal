@@ -80,6 +80,7 @@ def fixture(root: Path, monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
 
 
 def test_unresolved_terminal_pins_fail_before_remote_admission(tmp_path, monkeypatch):
+    monkeypatch.setattr(value, "TRAIN_CONFIG_SHA256", None)
     called = False
 
     def collect(root):
@@ -105,6 +106,7 @@ def test_checkpoint_pin_inventory_is_exact(monkeypatch):
 
 
 def test_main_checks_pins_before_remote_execution(monkeypatch):
+    monkeypatch.setattr(value, "TRAIN_DONE_SHA256", None)
     called = False
 
     def run_remote(script):

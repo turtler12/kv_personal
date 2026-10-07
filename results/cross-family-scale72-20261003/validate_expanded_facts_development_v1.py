@@ -25,16 +25,22 @@ STEPS = (0, 128, 256, 384, 512)
 LENGTHS = (1024, 2048, 4096, 8192)
 TRAIN_SCHEMA = "scale72-expanded-facts/v1"
 REMOTE_ROOT = "/home/ubuntu/cross-family-scale72-20261003"
-TRAIN_DONE_SHA256: str | None = None
-CONFIG_SHA256: str | None = None
-CHECKPOINT_SHA256: dict[str, str | None] = {f"step-{step:05d}.pt": None for step in STEPS}
-EVALUATION_MANIFEST_SHA256: str | None = None
-EVALUATOR_SHA256: str | None = None
-EVALUATION_SUPERVISOR_SHA256: str | None = None
-CPU_SOURCE_MANIFEST_SHA256: str | None = None
+TRAIN_DONE_SHA256: str | None = "67788263f74a529f0074b7763c1c5d168695da89095c649603ecdaaf020da524"
+CONFIG_SHA256: str | None = "8500fad33f853f4480bc009a8cc34079d3a4e6c0e16cd2e21f9bb7d9abfcf1dd"
+CHECKPOINT_SHA256: dict[str, str | None] = {
+    "step-00000.pt": "98c81b9346a094b091bb262bd2dbfbd2eb8d124d13dfe983893945f1a1b4e21c",
+    "step-00128.pt": "9027ed70c790ab3ac624c08c50b1fe8e39f3ab7c1af7e66c8cf6d2aaa77f52fe",
+    "step-00256.pt": "315091c912b3af01d31628e1baa330a04890409d7b91c47758c3f2c3c53f3fd3",
+    "step-00384.pt": "d6f03bba085f611f434e4fabfee25946bb2c44c0934d564bfca98c3b195922f8",
+    "step-00512.pt": "6862f4c1a5b83dfe325a73ba066155d4b8ba02c0af4d4667dcfe47124f03cad2"
+}
+EVALUATION_MANIFEST_SHA256: str | None = "d9a79e658128c45d30eb6d66d928b7465dd17eb163ea62a422ffa983e26d2128"
+EVALUATOR_SHA256: str | None = "eb7d24f62c372b61dca9267aa5aeaa068c2746225474bb791b0e0b3b94c523a2"
+EVALUATION_SUPERVISOR_SHA256: str | None = "b5e52683191d912384219a88bb2fd6163e84c1ce7a4098981fda4747f060caa8"
+CPU_SOURCE_MANIFEST_SHA256: str | None = "089c19556dc6d3d7705ee4154183c0b70791927a5610df9fb0a97bed070635f5"
 CPU_SOURCE_SHA256: dict[str, str | None] = {
-    "run_completed_expanded_facts_audits_v1.py": None,
-    "run_completed_expanded_facts_decode_audit_v1.py": None,
+    "run_completed_expanded_facts_audits_v1.py": "12f56af4a5b5849d35cdeb8c2f977f1b59b6f81ba04174519f0d32c4154f6da7",
+    "run_completed_expanded_facts_decode_audit_v1.py": "ddbbc0ed458a732e654b16d3e7d8c87babdd5e813b153ba20d13fa15bbbd14f7",
 }
 TRAINING_MANIFEST_SHA256 = "2e81e7de48f46cd1b499b685cb3e27645bcde69fe276d73ac3e2c4b18409740d"
 PRODUCTION_MANIFEST_SHA256 = "58a3d5c807d21be5fff3a0a279b2fb6935fda5df1f11e59f19dd7d5463e951f6"
@@ -70,8 +76,50 @@ RESULT_PATHS = (
     *(f"{EVALUATION}/audits-v1/{name}.json" for name in ("development-tokenizer-audit",
       "checkpoint-hash-validation", "completed-cpu-audits", "generated-token-decode-audit",
       "completed-cpu-audits-RESERVED", "generated-token-decode-audit-RESERVED")),
+    *(f"completed-expanded-facts-cpu-audit-run-v1/{name}.json" for name in (
+        "DONE", "tokenizer-checkpoints-exit", "decode-exit")),
 )
-ARTIFACT_PINS: dict[str,str | None] = {name: None for name in (*TRAINING_PROOF_PATHS, *RESULT_PATHS)}
+ARTIFACT_PINS: dict[str,str | None] = {
+    "training-identity-registry-v1/DONE.json": "8be4c834cb8673314864dc25d866c0c4dfb070545639c28b2825ce2d158318bf",
+    "training-identity-registry-v1/RESERVED.json": "37afb8e728949e8f774024eea090ff2c5fc7d68a7cbe513e80eae5785ed6866c",
+    "expanded-facts-v1/prepare/DONE.json": "74b0b54341003c9663d697bbd6b5e2526aa9edf6b7baef784f49873557c89581",
+    "expanded-facts-v1/prepare/RESERVED.json": "b508792b8dbcaa3653b5bc1914eeca28860dcae59cd9b5410930cfe010a2fdd7",
+    "expanded-facts-v1/prepare/independent-audit.json": "732dc13731405c1d97351c24e56ca963d6c430505f8f3c70be9ea4b526d26195",
+    "expanded-facts-v1/prepare/audit-RESERVED.json": "eb75e9272ee9760dc339b989341f16ad56a435c338964b102553c16ed0a46d90",
+    "expanded-facts-v1/smoke/DONE.json": "224674027ccabeb652101604354b8e64623667eb8d234dcbd0583b3f53638722",
+    "expanded-facts-v1-supervisor.json": "71c3edabebf98ef0cdebcf97f7fec282112796717ff9be578063df1836fa5845",
+    "expanded-facts-v1-registry-exit.json": "ecfb6d2f37ab91269f2f3a20cd445b4f2abefc8b2ba635b40072e6a4b3c129d0",
+    "expanded-facts-v1-prepare-exit.json": "b0def0fde10ef3665572d107c4bdd6982cf0def66755f6f8d34a9b8173dd34c7",
+    "expanded-facts-v1-audit-exit.json": "07df5f42d0bd12bc01aec9106caf6f2359a1a6fed8b23e706a5dc33e81f48589",
+    "expanded-facts-v1-smoke-exit.json": "80b4bfa2095234f930cba4f6696f789d67d3b5c5d7a546cecd072bb87c435893",
+    "expanded-facts-v1-train-exit.json": "edfce4c8cb4482c4dbe7c5f94934ed3416bdf6269d856a1db358cc51cf83cd22",
+    "expanded-facts-evaluation-v1/development/DONE.json": "3be3637a2eb3cd58cba5aeebf5874bd6c24f20adeee12a2151e9d566b5726f65",
+    "expanded-facts-evaluation-v1/provenance.json": "8ec5f9d5211a8127bf3de3a1fd53386d458560cd2d8e5f6a22f53f83f62ae1af",
+    "expanded-facts-evaluation-v1/development/selection.json": "ca4ce445be48413837f8c29c3c4c00f975cc57dd0401b073e66f46e9a24011c6",
+    "expanded-facts-evaluation-v1/development/paired-rows.jsonl": "5b01d6d9a85cb90e52787377496158714b6cfb8fb26b94f24cb7d505141bff37",
+    "expanded-facts-evaluation-v1/development/paired-summary.json": "d6e956c52b9bac68b15e7bbc5eba9d57f3b5d6657d6270798149ff0f3b0e6240",
+    "expanded-facts-evaluation-v1-development-supervisor.json": "21c1506f71e06a48165fa83c2ceb52c4120942e404e7a7b75ae8ecf5d22709d0",
+    "expanded-facts-evaluation-v1-development-exit.json": "30badf977702e1bd125bb7c4170a0c95a83e163b7c6d8863d184feeb4843a6db",
+    "expanded-facts-evaluation-v1/development/selection-step-00000.jsonl": "9c35cf3e0739346a8c8be3248672d3d94be7d96e9061b043b7335faaf13f9486",
+    "expanded-facts-evaluation-v1/development/selection-step-00000.summary.json": "c004f0360042e14147080b619b084b7f32491b61aece8e9ff50ebed1125fe198",
+    "expanded-facts-evaluation-v1/development/selection-step-00128.jsonl": "b0e0f3e825457e87be5521462cae220f9d36c64aa5a83c9a964bf4ed9065e8fd",
+    "expanded-facts-evaluation-v1/development/selection-step-00128.summary.json": "9ef17ac274f8526b7d31b4b9573a5f4eda4f27e7f8598cf2f9487ce17929baa9",
+    "expanded-facts-evaluation-v1/development/selection-step-00256.jsonl": "b55b8fbb179adb15135018cbe5bfdc65fb4be4474a818947c2267758d1734bbc",
+    "expanded-facts-evaluation-v1/development/selection-step-00256.summary.json": "f9bee7a664e9ef1de1e995b4424247ca5aba95a1a6c61f190b6c421355e72d8b",
+    "expanded-facts-evaluation-v1/development/selection-step-00384.jsonl": "9320466b0a3b320961f809ef687c67ce249c35f0030356a98d77c92d3a9fd149",
+    "expanded-facts-evaluation-v1/development/selection-step-00384.summary.json": "fc1d615c9779fd47761ac6241da30254f65204e9a00cee03cb11fcf0f249306d",
+    "expanded-facts-evaluation-v1/development/selection-step-00512.jsonl": "b1e4e66b246bbb07ad2411f5a506cac33983343fd80f5b3c5f1bd2b6024220a2",
+    "expanded-facts-evaluation-v1/development/selection-step-00512.summary.json": "c9c0e38af3757499185ea42d1308ed27845620f2f698ecec49405bdff2de775b",
+    "expanded-facts-evaluation-v1/audits-v1/development-tokenizer-audit.json": "f7701f51ba0c6737d0855c73b469cd5adcd4a4de1ff00b5eeda876d677311270",
+    "expanded-facts-evaluation-v1/audits-v1/checkpoint-hash-validation.json": "b9ba2f850d4676c50532801ff35ee396bbe05c7fe747bd69ebc4965b1aedd3e0",
+    "expanded-facts-evaluation-v1/audits-v1/completed-cpu-audits.json": "62f34bf7dab29897eba9ed30df1beeee8f42b2a01c2fd008f60c263be67334dd",
+    "expanded-facts-evaluation-v1/audits-v1/generated-token-decode-audit.json": "2abfd4f337177f2ad5343c6d7e232e7d1e94fd4a4915788294cdae8b3efb863d",
+    "expanded-facts-evaluation-v1/audits-v1/completed-cpu-audits-RESERVED.json": "c5d5085d267dc8d5c31eb2ab0e6695cea38f3ef483725eaa9b0d8648723a6101",
+    "expanded-facts-evaluation-v1/audits-v1/generated-token-decode-audit-RESERVED.json": "fdfac0d4e88af217e442607cd11cda88111c802c758e810d39d32d5895e04f6a",
+    "completed-expanded-facts-cpu-audit-run-v1/DONE.json": "fa8a3b43f9d62f048630652a6963fae7a2871d707dfe9d9fb94efc61571ebff3",
+    "completed-expanded-facts-cpu-audit-run-v1/tokenizer-checkpoints-exit.json": "ca0ee443f14534ee10c71fed43a71ba3eed34c550149834bcc223a7831aaec08",
+    "completed-expanded-facts-cpu-audit-run-v1/decode-exit.json": "69616a106ec67205e8903a4fa3ffb3354e6e2da237505135b349d307e608cc55",
+}
 
 
 
@@ -816,6 +864,26 @@ def _validate_augmentation_rehash(paths: dict[str, Path], products: list[dict[st
         exact(product.get("expanded_training_preparation_validation"), expected, "expanded preparation rehash differs")
 
 
+def _validate_cpu_wrapper(paths: dict[str, Path]) -> dict[str, str]:
+    folder = paths["evidence"] / "completed-expanded-facts-cpu-audit-run-v1"
+    done = read(folder / "DONE.json")
+    exact(done.get("tasks"), ["tokenizer-checkpoints", "decode"], "CPU wrapper task product differs")
+    require(type(done.get("exit_code")) is int and done["exit_code"] == 0
+            and _finite_number(done.get("finished")) and not (folder / "FAILED.json").exists(), "CPU wrapper did not complete")
+    prior = 0.
+    hashes = {"wrapper_done": sha(folder / "DONE.json")}
+    for task in done["tasks"]:
+        path = folder / f"{task}-exit.json"
+        row = read(path)
+        require(type(row.get("exit_code")) is int and row["exit_code"] == 0
+                and type(row.get("pid")) is int and row["pid"] > 0
+                and _finite_number(row.get("started")) and _finite_number(row.get("finished"))
+                and prior <= row["started"] <= row["finished"] <= done["finished"], "CPU wrapper phase completion differs")
+        prior = row["finished"]
+        hashes[f"wrapper_{task}_exit"] = sha(path)
+    return hashes
+
+
 def _validate_selection(
     paths: dict[str, Path], train_done: dict[str, Any]
 ) -> tuple[dict[str, Any], dict[str, str]]:
@@ -1060,7 +1128,7 @@ def _validate_cpu_attempts(
         not any((path.exists() for path in final_paths)),
         "development audit refuses final artifacts",
     )
-    return {"audit_source_manifest": sha(manifest_path), **reservations}
+    return {"audit_source_manifest": sha(manifest_path), **reservations, **_validate_cpu_wrapper(paths)}
 
 
 def _validate_terminal_selection_products(
@@ -1551,6 +1619,11 @@ def _validate_cpu_audits(
         ),
         "decode audit artifact binding differs",
     )
+    private = _private_preparation_hashes(paths)
+    extra = {"schedule": private["schedule_sha256"], "additions": private["additions_sha256"],
+             "registry": private["registry_sha256"], "registry_done": sha(paths["registry_done"]),
+             "prepare_done": sha(paths["prepare"]), "preparation_audit": sha(paths["prepare_audit"])}
+    exact({key: artifacts.get(key) for key in extra}, extra, "expanded decode preparation artifacts differ")
     return {
         name: sha(paths[name])
         for name in (

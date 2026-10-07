@@ -1,0 +1,16 @@
+{
+  "approved": true,
+  "projection": {
+    "bytes": 12548,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/resource-projection-final-v1.json",
+    "sha256": "e55062496a60f2da1a7cb61e6ea14df1b07d60d6b154d195d5c3b1ef0bb67d8a"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reviewed_by": "/root/local_probe_review",
+  "route_qualified": false,
+  "schema": "qwen-granite-fresh-map-initialization-fresh-dev-evaluation-resource-projection-review/v1",
+  "verdict": "APPROVE_FIXED_FRESH_DEV_EVALUATION_RESOURCE_PROJECTION",
+  "winner_selected": false
+}

@@ -1,0 +1,32 @@
+{
+  "schema": "qwen-granite-fresh-map-initialization-prospective-selection-seeds/v1",
+  "state": "PROSPECTIVE_CANDIDATE_REVIEW_REQUIRED_SELECTION_FORBIDDEN",
+  "proposal": {
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/PROPOSAL.md",
+    "bytes": 16767,
+    "sha256": "5890b84c99221e567396f51ac9f245aecf51a075f6391cce77e914c041102759"
+  },
+  "proposal_review": {
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/proposal-independent-review-v1.json",
+    "bytes": 1251,
+    "sha256": "80ae41985e98ed4b5fcdafc55354ddabf5fbefc153029c568a66f750936ec01e"
+  },
+  "selection_seed": 2026100308,
+  "runtime_seed": 2026100222,
+  "decision": "Reuse the accepted deterministic DEV64 selector and seeds unchanged on a newly audited eligibility pool. No alternate seed, fallback, or cohort reuse is allowed.",
+  "availability_result_read": false,
+  "audit_executed": false,
+  "selection_performed": false,
+  "case_count": 64,
+  "per_bucket_count": 32,
+  "per_bucket_quartile_count": 8,
+  "tensor_values_read": false,
+  "model_forward_performed": false,
+  "gpu_used": false,
+  "network_used": false,
+  "quality_certified": false,
+  "qualification_allowed": false,
+  "route_qualified": false,
+  "promotion_allowed": false,
+  "winner_selected": false
+}

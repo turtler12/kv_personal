@@ -1,0 +1,56 @@
+[
+  {
+    "name": "bounded_launcher.py",
+    "source_sha256": "63a8d85b308e9a200c5091a04c9aed518d7d46002d587e514de0672daa5af023",
+    "derived_sha256": "8024eaef4b22df4828a5d323f9ea2b27c0dd556026d59a36299153a0c78fd08c",
+    "changes": [
+      [
+        "fresh-dev-evaluation-manifest-repair-v1",
+        "film-block-bypass-train-v1"
+      ],
+      [
+        "qwen-granite-fresh-map-initialization-fresh-dev-evaluation",
+        "qwen-granite-film-block-bypass-train"
+      ],
+      [
+        "evaluate_phase.py",
+        "diagnose_film.py"
+      ],
+      [
+        "launch_evaluation.py",
+        "bounded_launcher.py"
+      ],
+      [
+        "build_evaluation_bundle.py",
+        "build_film_bundle.py"
+      ]
+    ]
+  },
+  {
+    "name": "test_bounded_launcher.py",
+    "source_sha256": "9a168b7dbf99bb628cc57de7f99839578ccbcd3da3b0ea01fcd5bed81b851988",
+    "derived_sha256": "1c0c624d14bd2ecd2d7ed21d1863306ad684a5736d6f7866b4fa3ddf76593b6e",
+    "changes": [
+      [
+        "fresh-dev-evaluation-manifest-repair-v1",
+        "film-block-bypass-train-v1"
+      ],
+      [
+        "qwen-granite-fresh-map-initialization-fresh-dev-evaluation",
+        "qwen-granite-film-block-bypass-train"
+      ],
+      [
+        "evaluate_phase.py",
+        "diagnose_film.py"
+      ],
+      [
+        "launch_evaluation.py",
+        "bounded_launcher.py"
+      ],
+      [
+        "build_evaluation_bundle.py",
+        "build_film_bundle.py"
+      ]
+    ]
+  }
+]

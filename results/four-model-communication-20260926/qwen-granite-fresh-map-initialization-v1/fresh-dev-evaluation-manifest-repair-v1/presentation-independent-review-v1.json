@@ -1,0 +1,38 @@
+{
+  "approved": true,
+  "checks": "Exact metrics match accepted comparison; clear nonaccuracy/nonlatency/0of48 scope; legible PNG and180DPI PDF; Ruff/Pyrightclean",
+  "comparison": {
+    "bytes": 24647,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/fresh-dev-evaluation-manifest-repair-v1/comparison-v1.json",
+    "sha256": "c9fe84a1dca0c2966582924a59a6b982265c4d9b81f72270c80ad4f212c47349"
+  },
+  "pdf": {
+    "bytes": 35475,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/fresh-dev-evaluation-manifest-repair-v1/comparison-v1.pdf",
+    "sha256": "58bfb2233e1a8f515f64d9a984f31c2b06b6792b47a6d60394ba97dbd64b648f"
+  },
+  "png": {
+    "bytes": 135571,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/fresh-dev-evaluation-manifest-repair-v1/comparison-v1.png",
+    "sha256": "7cfbe56ceca118af241c0795f8417873f381536d7d6f19d333f782bc07b7e513"
+  },
+  "png_and_pdf_visually_verified": true,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "renderer": {
+    "bytes": 1312,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/fresh-dev-evaluation-manifest-repair-v1/render_comparison.py",
+    "sha256": "ac5511b8a7d85d4924756d68eba90f06cb31b6dd2a8bb8af3561589438cf8715"
+  },
+  "report": {
+    "bytes": 4847,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/fresh-dev-evaluation-manifest-repair-v1/RESULT.md",
+    "sha256": "2c9a565ce0e50aa7a0f714155e1b42afce4548ba234fe6f7e10fb6f9ade6bd23"
+  },
+  "reviewed_by": "/root/local_probe_review",
+  "route_qualified": false,
+  "schema": "qwen-granite-fresh-map-comparison-presentation-review/v1",
+  "verdict": "APPROVE",
+  "winner_selected": false
+}

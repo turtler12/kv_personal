@@ -1,0 +1,21 @@
+{
+  "approved": true,
+  "driver": {
+    "bytes": 63469,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/stat-loader-retry-v1/initialize_screen.py",
+    "sha256": "cabae7e43f6bd4033746a8f9be16c5109f4099a13613275f3a524ea6a5b35740"
+  },
+  "evidence": "Localprobe and Direct independently approved exact producer cabae7e4/testce4fffab: isolated namespace and exact eight-tagged-field to six-physical-field loader repair only, outer case/kind joins and same-FD guards retained. 7 CPU tests passed; Ruff and Pyright clean.",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reviewed_by": "/root/local_probe_review",
+  "route_qualified": false,
+  "schema": "qwen-granite-fresh-map-initialization-screen-code-review/v1",
+  "tests": {
+    "bytes": 22992,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/stat-loader-retry-v1/test_initialize_screen.py",
+    "sha256": "ce4fffabd26040d6b19d8d55a30350b31de5843e24b9cd74d7c4bb50e7a25c49"
+  },
+  "winner_selected": false
+}

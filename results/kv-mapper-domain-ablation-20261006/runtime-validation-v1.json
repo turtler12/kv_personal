@@ -1,0 +1,18 @@
+{
+  "id": "runtime-validation-v1",
+  "commands": [
+    {
+      "argv": [
+        "/home/ubuntu/kv-domain-ablation-20261006/.venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "demos/onetriangle-transfer/tests/test_train_nemotron_continuation.py::test_tiny_two_gpu_sharded_receiver_backpropagates_to_mapper",
+        "demos/onetriangle-transfer/tests/test_domain_ablation_train.py",
+        "demos/onetriangle-transfer/tests/test_reasoning_distillation.py",
+        "demos/onetriangle-transfer/tests/test_learned_mapper.py"
+      ],
+      "timeout_seconds": 300
+    }
+  ]
+}

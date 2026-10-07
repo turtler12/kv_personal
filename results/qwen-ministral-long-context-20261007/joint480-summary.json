@@ -1,0 +1,111 @@
+{
+  "timestamp": "2026-10-07T05:38:43.513676+00:00",
+  "checkpoint_sha256": "4f137a80c474dc411d902b360cfe30bee5fa0f9a7cec02423d0049aba485b4b3",
+  "development_only": true,
+  "final_data_used": false,
+  "overall_gate_pass": false,
+  "quality": {
+    "joint": {
+      "2048": {
+        "n": 4,
+        "native_correct": 3,
+        "mapped_correct": 3
+      },
+      "16384": {
+        "n": 4,
+        "native_correct": 3,
+        "mapped_correct": 3
+      },
+      "32768": {
+        "n": 4,
+        "native_correct": 4,
+        "mapped_correct": 3
+      }
+    },
+    "residual": {
+      "2048": {
+        "n": 4,
+        "native_correct": 3,
+        "mapped_correct": 4
+      },
+      "16384": {
+        "n": 4,
+        "native_correct": 3,
+        "mapped_correct": 3
+      },
+      "32768": {
+        "n": 4,
+        "native_correct": 4,
+        "mapped_correct": 1
+      }
+    }
+  },
+  "controls": {
+    "16384": {
+      "cases": 1,
+      "timing_repeats": 3,
+      "actual_source_tokens": 15644,
+      "actual_target_prefix_tokens": 16184,
+      "arm_exact": {
+        "native": true,
+        "split-native": true,
+        "mapped": true,
+        "zero": false,
+        "wrong-source": true,
+        "no-context": false
+      },
+      "wrong_source_matches_original": false,
+      "split_native_ids_equal": true,
+      "native_reconstruction_cosine": 0.9999815225601196,
+      "native_reconstruction_max_abs": 0.15625,
+      "mapped_receiver_context_prefill": false,
+      "mapped_max_forward_tokens": 37,
+      "mean_warm_ms": 681.4729737428328,
+      "mean_receiver_prefill_ms": 998.3739219605923,
+      "mean_cold_source_inclusive_ms": 1388.7486847427983,
+      "warm_speed_ratio": 1.4650235011922106,
+      "cold_speed_ratio": 0.7189017947804538,
+      "latency_acceptance_pass": false,
+      "peak_target_bytes": 52090731008,
+      "placement": {
+        "physical_source_gpu": 0,
+        "physical_receiver_gpu": 1,
+        "transport": "same host GPU-to-GPU, NV18 topology; translation timing includes copies",
+        "dtype": "bfloat16 model and transferred cache"
+      }
+    },
+    "32768": {
+      "cases": 1,
+      "timing_repeats": 3,
+      "actual_source_tokens": 31460,
+      "actual_target_prefix_tokens": 32563,
+      "arm_exact": {
+        "native": true,
+        "split-native": true,
+        "mapped": true,
+        "zero": false,
+        "wrong-source": true,
+        "no-context": false
+      },
+      "wrong_source_matches_original": false,
+      "split_native_ids_equal": true,
+      "native_reconstruction_cosine": 0.9999794960021973,
+      "native_reconstruction_max_abs": 0.1875,
+      "mapped_receiver_context_prefill": false,
+      "mapped_max_forward_tokens": 37,
+      "mean_warm_ms": 1359.7673148227234,
+      "mean_receiver_prefill_ms": 2511.7077340061464,
+      "mean_cold_source_inclusive_ms": 3201.12277691563,
+      "warm_speed_ratio": 1.8471599564324024,
+      "cold_speed_ratio": 0.7846333643054598,
+      "latency_acceptance_pass": false,
+      "peak_target_bytes": 76511822848,
+      "placement": {
+        "physical_source_gpu": 2,
+        "physical_receiver_gpu": 3,
+        "transport": "same host GPU-to-GPU, NV18 topology; translation timing includes copies",
+        "dtype": "bfloat16 model and transferred cache"
+      }
+    }
+  }
+}

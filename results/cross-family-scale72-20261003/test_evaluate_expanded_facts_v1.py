@@ -95,6 +95,10 @@ def augmented_fixture(value: Any, root: Path) -> dict[str, Any]:
 
 def test_draft_refuses_all_unresolved_pins_before_io(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     value = load()
+    monkeypatch.setattr(value, "TRAINING_CONFIG_SHA256", None)
+    monkeypatch.setattr(value, "TRAINING_DONE_SHA256", None)
+    monkeypatch.setattr(value, "TRAINING_CHECKPOINT_SHA256", dict.fromkeys(value.TRAINING_CHECKPOINT_SHA256))
+    monkeypatch.setattr(value, "TRAINING_PROOF_SHA256", dict.fromkeys(value.TRAINING_PROOF_SHA256))
     assert len(value.unresolved_pins()) == 17
     monkeypatch.setattr(value, "sha", lambda _: pytest.fail("read attempted before pin admission"))
     monkeypatch.setattr(value, "read", lambda _: pytest.fail("read attempted before pin admission"))

@@ -1,0 +1,21 @@
+{
+  "approved": true,
+  "evidence": "Independently reviewed exact isolated namespace diff; scientific protocol and controls unchanged. Collector and launcher targeted suite15PASS, Ruff clean, Pyright0.",
+  "launcher": {
+    "bytes": 2797,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/stat-loader-retry-v1/launch_screen.py",
+    "sha256": "6d1d7a0a48e6a1e6ddb3428064d5761aa020e3fb8c86ab06f61cc4d9f21ca898"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reviewed_by": "/root/local_probe_review",
+  "route_qualified": false,
+  "schema": "qwen-granite-fresh-map-initialization-screen-code-review/v1",
+  "tests": {
+    "bytes": 2377,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/stat-loader-retry-v1/test_launch_screen.py",
+    "sha256": "be3669a50bfea99f799f256cdb67e09f84b3df56c92d56826f8d96d10795de7b"
+  },
+  "winner_selected": false
+}

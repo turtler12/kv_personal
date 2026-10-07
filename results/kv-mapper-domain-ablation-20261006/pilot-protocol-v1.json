@@ -1,0 +1,104 @@
+{
+  "schema": "onetriangle.domain-pilot-protocol.v1",
+  "frozen_at_utc": "2026-10-06T21:02:48.194229+00:00",
+  "purpose": "development-only four-arm screen; confirmatory seeds and sealed test remain gated on valid screen",
+  "models": {
+    "source": "Qwen/Qwen3-8B",
+    "source_revision": "b968826d9c46dd6066d109eabc6255188de91218",
+    "target": "Qwen/Qwen3-32B",
+    "target_revision": "9216db5781bf21249d130ec9da846c4624c16137",
+    "base_weights": "frozen BF16"
+  },
+  "arms": [
+    "G",
+    "D",
+    "C",
+    "M"
+  ],
+  "seed": 20261006,
+  "rank": 64,
+  "initialization": "data-independent CacheTranslator; same seed and initial state across arms",
+  "optimizer": {
+    "name": "AdamW",
+    "lr": 1e-06,
+    "betas": [
+      0.9,
+      0.999
+    ],
+    "eps": 1e-08,
+    "weight_decay": 0,
+    "max_grad_norm": 1,
+    "lr_schedule": "constant"
+  },
+  "objective": {
+    "teacher_kl": 1,
+    "normalized_cache_mse": 0.02,
+    "gold_ce": 0
+  },
+  "budget": {
+    "train_records_per_arm": 48,
+    "prefix_lengths": {
+      "1024": 24,
+      "2048": 24
+    },
+    "continuation_tokens_per_record": 128,
+    "batch_size": 1,
+    "updates": 192,
+    "epochs": 4,
+    "unique_prefix_tokens_per_arm": 73728,
+    "prefix_token_exposures_per_arm": 294912,
+    "supervised_continuation_token_exposures_per_arm": 24576
+  },
+  "evaluation": {
+    "dev_documents_per_domain": 12,
+    "dev_domains": [
+      "G",
+      "D",
+      "C"
+    ],
+    "at_steps": [
+      0,
+      48,
+      96,
+      144,
+      192
+    ],
+    "checkpoint_rule": "lowest equally-weighted-domain common dev token-weighted objective, including initial untrained step0; also retain fixed final-step checkpoint",
+    "test_accessed": false,
+    "test_records_per_domain": 12,
+    "claims": "exploratory pilot only; sample size cannot establish the proposed 3pp product margin"
+  },
+  "layout": {
+    "source_capture": "cuda:0 then offload to CPU",
+    "target": "BF16 decoder layers0:32 cuda:0;32:64 cuda:1",
+    "experiments": [
+      "G",
+      "D"
+    ],
+    "lily": [
+      "C",
+      "M"
+    ],
+    "one_two_gpu_job_per_node": true
+  },
+  "smoke_evidence": "observations/1791320544094209000.json",
+  "limitations": [
+    "Public documentation domains, with no customer-specific or entire-project-held-out evidence",
+    "Only1K/2K natural prefixes",
+    "Target-authored QA is diagnostic and not an independent validated benchmark",
+    "Equal token exposure does not imply equal numbers of independent source documents if training uses multiple slices"
+  ],
+  "data_scope_amendment": {
+    "recorded_at_utc": "2026-10-06T21:06:19.993167+00:00",
+    "G": "24 FineWeb-Edu +24 WikiText rows",
+    "D": "48 Kubernetes operational documentation rows",
+    "C": "38 CPython +9 FastAPI +1 HTTPX API/reference documentation rows",
+    "M": "16 rows each from G,D,C, with8 of each length per domain",
+    "reason": "broadened public API documentation pool to fill grouped length-balanced heldout splits; one2Kcandidateeligibility bug fixed before manifest freeze",
+    "independence": "no entireprojectholdout; D oneproject and C multipleprojects, documentgroups split before slicing"
+  },
+  "dataset": {
+    "metadata_sha256": "4713f12c26a89295b1ae3a5ba31ba48d690df5673ae0577ed2d22ab82636c460",
+    "file_receipt_sha256": "f62d46cd097ff10bed7a1c24e6b9a8a57e6d2ade0e26c8ebb08ef4bfd6ed07a8"
+  }
+}

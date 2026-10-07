@@ -1,0 +1,16 @@
+[
+  {
+    "host": "68.209.74.213",
+    "code": 0,
+    "stdout": "{\"pid\": 1863239, \"started_unix\": 1791319268.8016133, \"log\": \"/home/ubuntu/kv-domain-ablation-20261006/setup.log\", \"root\": \"/home/ubuntu/kv-domain-ablation-20261006\"}\n",
+    "stderr": "",
+    "setup_sha256": "67571ed06b699ecb9197bec79f11c0978c527e2d99188ca667f5e7f355cb83ec"
+  },
+  {
+    "host": "68.209.73.165",
+    "code": 0,
+    "stdout": "{\"pid\": 7747, \"started_unix\": 1791319268.923822, \"log\": \"/home/ubuntu/kv-domain-ablation-20261006/setup.log\", \"root\": \"/home/ubuntu/kv-domain-ablation-20261006\"}\n",
+    "stderr": "",
+    "setup_sha256": "67571ed06b699ecb9197bec79f11c0978c527e2d99188ca667f5e7f355cb83ec"
+  }
+]

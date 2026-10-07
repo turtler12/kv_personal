@@ -1,0 +1,294 @@
+!operator --- Standard operators as functions
+ 
+ 
+The !operator module exports a set of efficient functions corresponding to
+the intrinsic operators of Python. For example, operator.add(x, y) is
+equivalent to the expression x+y. Many function names are those used for
+special methods, without the double underscores. For backward compatibility,
+many of these have a variant with the double underscores kept. The variants
+without the double underscores are preferred for clarity.
+
+The functions fall into categories that perform object comparisons, logical
+operations, mathematical operations and sequence operations.
+
+The object comparison functions are useful for all objects, and are named after
+the rich comparison operators they support:
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+The logical operations are also generally applicable to all objects, and support
+truth tests, identity tests, and boolean operations:
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+The mathematical and bitwise operations are the most numerous:
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+Operations which work with sequences (some of them with mappings too) include:
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+The following operation works with callables:
+ 
+ 
+ 
+
+The !operator module also defines tools for generalized attribute and item
+lookups. These are useful for making fast field extractors as arguments for
+map, sorted, itertools.groupby, or other functions that
+expect a function argument.
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+.. _operator-map:
+
+Mapping Operators to Functions
+ 
+This table shows how abstract operations correspond to operator symbols in the
+Python syntax and the functions in the !operator module.
+
+ 
+| Operation | Syntax | Function |
+ 
+| Addition | a + b | add(a, b) |
+ 
+| Concatenation | seq1 + seq2 | concat(seq1, seq2) |
+ 
+| Containment Test | obj in seq | contains(seq, obj) |
+ 
+| Division | a / b | truediv(a, b) |
+ 
+| Division | a // b | floordiv(a, b) |
+ 
+| Bitwise And, or | a & b | and_(a, b) |
+| Intersection | | |
+ 
+| Bitwise Exclusive Or, | a ^ b | xor(a, b) |
+| or Symmetric | | |
+| Difference | | |
+ 
+| Bitwise Inversion, or | ~ a | invert(a) |
+| Complement | | |
+ 
+| Bitwise Or, or | a | b | or_(a, b) |
+| Union | | |
+ 
+| Exponentiation | a ** b | pow(a, b) |
+ 
+| Identity | a is b | is_(a, b) |
+ 
+| Identity | a is not b | is_not(a, b) |
+ 
+| Identity | a is None | is_none(a) |
+ 
+| Identity | a is not None | is_not_none(a) |
+ 
+| Indexed Assignment | obj[k] = v | setitem(obj, k, v) |
+ 
+| Indexed Deletion | del obj[k] | delitem(obj, k) |
+ 
+| Indexing | obj[k] | getitem(obj, k) |
+ 
+| Left Shift | a > b | rshift(a, b) |
+ 
+| Slice Assignment | seq[i:j] = values | setitem(seq, slice(i, j), values) |
+ 
+| Slice Deletion | del seq[i:j] | delitem(seq, slice(i, j)) |
+ 
+| Slicing | seq[i:j] | getitem(seq, slice(i, j)) |
+ 
+| String Formatting | s % obj | mod(s, obj) |
+ 
+| Subtraction | a - b | sub(a, b) |
+ 
+| Truth Test | obj | truth(obj) |
+ 
+| Ordering | a = b | ge(a, b) |
+ 
+| Ordering | a > b | gt(a, b) |
+ 
+In-place Operators
+ 
+Many operations have an "in-place" version. Listed below are functions
+providing a more primitive access to in-place operators than the usual syntax
+does; for example, the statement x += y is equivalent to
+x = operator.iadd(x, y). Another way to put it is to say that
+z = operator.iadd(x, y) is equivalent to the compound statement
+z = x; z += y.
+
+In those examples, note that when an in-place method is called, the computation
+and assignment are performed in two separate steps. The in-place functions
+listed below only do the first step, calling the in-place method. The second
+step, assignment, is not handled.
+
+For immutable targets such as strings, numbers, and tuples, the updated
+value is computed, but not assigned back to the input variable:
+
+>>> a = 'hello'
+>>> iadd(a, ' world')
+'hello world'
+>>> a
+'hello'
+
+For mutable targets such as lists and dictionaries, the in-place method
+will perform the update, so no subsequent assignment is necessary:
+
+>>> s = ['h', 'e', 'l', 'l', 'o']
+>>> iadd(s, [' ', 'w', 'o', 'r', 'l', 'd'])
+['h', 'e', 'l', 'l', 'o', ' ', 'w', 'o', 'r', 'l', 'd']
+>>> s
+['h', 'e', 'l', 'l', 'o', ' ', 'w', 'o', 'r', 'l', 'd']

@@ -1,0 +1,562 @@
+[
+  {
+    "kind": "k",
+    "layer": 0,
+    "standardized_mse": 0.046086099513623975,
+    "coefficient_norm": 17.909314042029127,
+    "rows": 30720
+  },
+  {
+    "kind": "k",
+    "layer": 1,
+    "standardized_mse": 0.055877947669249264,
+    "coefficient_norm": 21.328902898515437,
+    "rows": 30720
+  },
+  {
+    "kind": "k",
+    "layer": 2,
+    "standardized_mse": 0.06308236403458632,
+    "coefficient_norm": 24.38040413161511,
+    "rows": 30720
+  },
+  {
+    "kind": "k",
+    "layer": 3,
+    "standardized_mse": 0.10244120490695567,
+    "coefficient_norm": 34.66751838347072,
+    "rows": 30720
+  },
+  {
+    "kind": "k",
+    "layer": 4,
+    "standardized_mse": 0.09119596560741279,
+    "coefficient_norm": 30.09264146921541,
+    "rows": 30720
+  },
+  {
+    "kind": "k",
+    "layer": 5,
+    "standardized_mse": 0.08022566035998988,
+    "coefficient_norm": 26.94283001934444,
+    "rows": 30720
+  },
+  {
+    "kind": "k",
+    "layer": 6,
+    "standardized_mse": 0.09712184081608591,
+    "coefficient_norm": 29.088273807780233,
+    "rows": 30720
+  },
+  {
+    "kind": "k",
+    "layer": 7,
+    "standardized_mse": 0.10407617004787409,
+    "coefficient_norm": 31.220848986709314,
+    "rows": 30720
+  },
+  {
+    "kind": "k",
+    "layer": 8,
+    "standardized_mse": 0.11580782416590045,
+    "coefficient_norm": 30.198769164760133,
+    "rows": 30720
+  },
+  {
+    "kind": "k",
+    "layer": 9,
+    "standardized_mse": 0.12224619223679956,
+    "coefficient_norm": 29.650496916730585,
+    "rows": 30720
+  },
+  {
+    "kind": "k",
+    "layer": 10,
+    "standardized_mse": 0.13848036099323308,
+    "coefficient_norm": 31.38604400133693,
+    "rows": 30720
+  },
+  {
+    "kind": "k",
+    "layer": 11,
+    "standardized_mse": 0.1457825277406298,
+    "coefficient_norm": 31.024877332857507,
+    "rows": 30720
+  },
+  {
+    "kind": "k",
+    "layer": 12,
+    "standardized_mse": 0.17417172815003953,
+    "coefficient_norm": 33.46433011544007,
+    "rows": 30720
+  },
+  {
+    "kind": "k",
+    "layer": 13,
+    "standardized_mse": 0.18807974876492886,
+    "coefficient_norm": 33.553457655661965,
+    "rows": 30720
+  },
+  {
+    "kind": "k",
+    "layer": 14,
+    "standardized_mse": 0.2268067583577952,
+    "coefficient_norm": 35.257302000326035,
+    "rows": 30720
+  },
+  {
+    "kind": "k",
+    "layer": 15,
+    "standardized_mse": 0.22905506219975122,
+    "coefficient_norm": 34.30926563924678,
+    "rows": 30720
+  },
+  {
+    "kind": "k",
+    "layer": 16,
+    "standardized_mse": 0.23309158270606034,
+    "coefficient_norm": 34.15055552010258,
+    "rows": 30720
+  },
+  {
+    "kind": "k",
+    "layer": 17,
+    "standardized_mse": 0.25436331442864185,
+    "coefficient_norm": 35.610003058080586,
+    "rows": 30720
+  },
+  {
+    "kind": "k",
+    "layer": 18,
+    "standardized_mse": 0.2513661410285066,
+    "coefficient_norm": 35.30662842247866,
+    "rows": 30720
+  },
+  {
+    "kind": "k",
+    "layer": 19,
+    "standardized_mse": 0.2446815052570395,
+    "coefficient_norm": 34.36273540775594,
+    "rows": 30720
+  },
+  {
+    "kind": "k",
+    "layer": 20,
+    "standardized_mse": 0.24781272870087706,
+    "coefficient_norm": 35.057735584303224,
+    "rows": 30720
+  },
+  {
+    "kind": "k",
+    "layer": 21,
+    "standardized_mse": 0.2453450484474797,
+    "coefficient_norm": 34.959213701263714,
+    "rows": 30720
+  },
+  {
+    "kind": "k",
+    "layer": 22,
+    "standardized_mse": 0.21143299359488238,
+    "coefficient_norm": 34.25643029026617,
+    "rows": 30720
+  },
+  {
+    "kind": "k",
+    "layer": 23,
+    "standardized_mse": 0.23675251431630961,
+    "coefficient_norm": 33.66813741629435,
+    "rows": 30720
+  },
+  {
+    "kind": "k",
+    "layer": 24,
+    "standardized_mse": 0.22721588612455842,
+    "coefficient_norm": 34.35387772173213,
+    "rows": 30720
+  },
+  {
+    "kind": "k",
+    "layer": 25,
+    "standardized_mse": 0.2484792062000888,
+    "coefficient_norm": 34.98153737992293,
+    "rows": 30720
+  },
+  {
+    "kind": "k",
+    "layer": 26,
+    "standardized_mse": 0.21809830928181706,
+    "coefficient_norm": 34.402391629203045,
+    "rows": 30720
+  },
+  {
+    "kind": "k",
+    "layer": 27,
+    "standardized_mse": 0.19453356395022753,
+    "coefficient_norm": 33.041742440732044,
+    "rows": 30720
+  },
+  {
+    "kind": "k",
+    "layer": 28,
+    "standardized_mse": 0.22484408847247564,
+    "coefficient_norm": 34.911343556445445,
+    "rows": 30720
+  },
+  {
+    "kind": "k",
+    "layer": 29,
+    "standardized_mse": 0.21809997605518816,
+    "coefficient_norm": 33.09455811241963,
+    "rows": 30720
+  },
+  {
+    "kind": "k",
+    "layer": 30,
+    "standardized_mse": 0.21478301976305908,
+    "coefficient_norm": 34.54409700866453,
+    "rows": 30720
+  },
+  {
+    "kind": "k",
+    "layer": 31,
+    "standardized_mse": 0.22066833756223384,
+    "coefficient_norm": 34.67173744577,
+    "rows": 30720
+  },
+  {
+    "kind": "k",
+    "layer": 32,
+    "standardized_mse": 0.213183194580601,
+    "coefficient_norm": 34.07303745158755,
+    "rows": 30720
+  },
+  {
+    "kind": "k",
+    "layer": 33,
+    "standardized_mse": 0.2072466254156397,
+    "coefficient_norm": 33.41800835144612,
+    "rows": 30720
+  },
+  {
+    "kind": "k",
+    "layer": 34,
+    "standardized_mse": 0.2122502054079069,
+    "coefficient_norm": 34.442267785390285,
+    "rows": 30720
+  },
+  {
+    "kind": "k",
+    "layer": 35,
+    "standardized_mse": 0.22396248812711447,
+    "coefficient_norm": 35.33393300301285,
+    "rows": 30720
+  },
+  {
+    "kind": "k",
+    "layer": 36,
+    "standardized_mse": 0.20672314144413886,
+    "coefficient_norm": 33.75747034619699,
+    "rows": 30720
+  },
+  {
+    "kind": "k",
+    "layer": 37,
+    "standardized_mse": 0.20492346661143765,
+    "coefficient_norm": 34.07415455785781,
+    "rows": 30720
+  },
+  {
+    "kind": "k",
+    "layer": 38,
+    "standardized_mse": 0.17523531901165543,
+    "coefficient_norm": 31.64715655813146,
+    "rows": 30720
+  },
+  {
+    "kind": "k",
+    "layer": 39,
+    "standardized_mse": 0.17228454181192082,
+    "coefficient_norm": 27.4860332814694,
+    "rows": 30720
+  },
+  {
+    "kind": "v",
+    "layer": 0,
+    "standardized_mse": 0.06954788120364594,
+    "coefficient_norm": 24.76108883328446,
+    "rows": 30720
+  },
+  {
+    "kind": "v",
+    "layer": 1,
+    "standardized_mse": 0.07795743886359122,
+    "coefficient_norm": 26.250085624096318,
+    "rows": 30720
+  },
+  {
+    "kind": "v",
+    "layer": 2,
+    "standardized_mse": 0.10170484282735161,
+    "coefficient_norm": 32.73258055922869,
+    "rows": 30720
+  },
+  {
+    "kind": "v",
+    "layer": 3,
+    "standardized_mse": 0.1287691047707389,
+    "coefficient_norm": 35.01068043262238,
+    "rows": 30720
+  },
+  {
+    "kind": "v",
+    "layer": 4,
+    "standardized_mse": 0.12800375324967764,
+    "coefficient_norm": 31.684993654914162,
+    "rows": 30720
+  },
+  {
+    "kind": "v",
+    "layer": 5,
+    "standardized_mse": 0.13161093733255544,
+    "coefficient_norm": 31.429071761099586,
+    "rows": 30720
+  },
+  {
+    "kind": "v",
+    "layer": 6,
+    "standardized_mse": 0.14702157504789906,
+    "coefficient_norm": 33.136593612872666,
+    "rows": 30720
+  },
+  {
+    "kind": "v",
+    "layer": 7,
+    "standardized_mse": 0.15273887850974943,
+    "coefficient_norm": 33.86267774382398,
+    "rows": 30720
+  },
+  {
+    "kind": "v",
+    "layer": 8,
+    "standardized_mse": 0.18898537918300234,
+    "coefficient_norm": 34.67990170607164,
+    "rows": 30720
+  },
+  {
+    "kind": "v",
+    "layer": 9,
+    "standardized_mse": 0.2001930114985214,
+    "coefficient_norm": 34.027191436935006,
+    "rows": 30720
+  },
+  {
+    "kind": "v",
+    "layer": 10,
+    "standardized_mse": 0.2068773200667176,
+    "coefficient_norm": 34.942393250549614,
+    "rows": 30720
+  },
+  {
+    "kind": "v",
+    "layer": 11,
+    "standardized_mse": 0.23000430227765592,
+    "coefficient_norm": 34.010545325679956,
+    "rows": 30720
+  },
+  {
+    "kind": "v",
+    "layer": 12,
+    "standardized_mse": 0.2536310421398617,
+    "coefficient_norm": 35.67943026165819,
+    "rows": 30720
+  },
+  {
+    "kind": "v",
+    "layer": 13,
+    "standardized_mse": 0.2817700410923927,
+    "coefficient_norm": 34.741771988232664,
+    "rows": 30720
+  },
+  {
+    "kind": "v",
+    "layer": 14,
+    "standardized_mse": 0.3188473257727979,
+    "coefficient_norm": 35.62243415000241,
+    "rows": 30720
+  },
+  {
+    "kind": "v",
+    "layer": 15,
+    "standardized_mse": 0.33960010998768825,
+    "coefficient_norm": 35.49181039664011,
+    "rows": 30720
+  },
+  {
+    "kind": "v",
+    "layer": 16,
+    "standardized_mse": 0.35301100746958874,
+    "coefficient_norm": 35.80998097943313,
+    "rows": 30720
+  },
+  {
+    "kind": "v",
+    "layer": 17,
+    "standardized_mse": 0.3454201728063276,
+    "coefficient_norm": 36.93232544862487,
+    "rows": 30720
+  },
+  {
+    "kind": "v",
+    "layer": 18,
+    "standardized_mse": 0.3493603238753337,
+    "coefficient_norm": 37.389023584472504,
+    "rows": 30720
+  },
+  {
+    "kind": "v",
+    "layer": 19,
+    "standardized_mse": 0.33143804669412236,
+    "coefficient_norm": 36.63835925505507,
+    "rows": 30720
+  },
+  {
+    "kind": "v",
+    "layer": 20,
+    "standardized_mse": 0.32819353413498825,
+    "coefficient_norm": 35.1653196136507,
+    "rows": 30720
+  },
+  {
+    "kind": "v",
+    "layer": 21,
+    "standardized_mse": 0.32686455704270295,
+    "coefficient_norm": 35.82725676018208,
+    "rows": 30720
+  },
+  {
+    "kind": "v",
+    "layer": 22,
+    "standardized_mse": 0.2680026394263769,
+    "coefficient_norm": 33.8402273332439,
+    "rows": 30720
+  },
+  {
+    "kind": "v",
+    "layer": 23,
+    "standardized_mse": 0.31473472036634964,
+    "coefficient_norm": 34.756679585014965,
+    "rows": 30720
+  },
+  {
+    "kind": "v",
+    "layer": 24,
+    "standardized_mse": 0.28239466650892214,
+    "coefficient_norm": 33.48703411015761,
+    "rows": 30720
+  },
+  {
+    "kind": "v",
+    "layer": 25,
+    "standardized_mse": 0.30798182049992384,
+    "coefficient_norm": 35.03153328355968,
+    "rows": 30720
+  },
+  {
+    "kind": "v",
+    "layer": 26,
+    "standardized_mse": 0.2801528677221975,
+    "coefficient_norm": 34.176425611726685,
+    "rows": 30720
+  },
+  {
+    "kind": "v",
+    "layer": 27,
+    "standardized_mse": 0.2511758214040715,
+    "coefficient_norm": 33.55029862859485,
+    "rows": 30720
+  },
+  {
+    "kind": "v",
+    "layer": 28,
+    "standardized_mse": 0.1999205168479345,
+    "coefficient_norm": 31.85408607429634,
+    "rows": 30720
+  },
+  {
+    "kind": "v",
+    "layer": 29,
+    "standardized_mse": 0.24047889608735654,
+    "coefficient_norm": 31.370898124312408,
+    "rows": 30720
+  },
+  {
+    "kind": "v",
+    "layer": 30,
+    "standardized_mse": 0.2117288295847897,
+    "coefficient_norm": 31.009363159075654,
+    "rows": 30720
+  },
+  {
+    "kind": "v",
+    "layer": 31,
+    "standardized_mse": 0.26085722264313604,
+    "coefficient_norm": 35.28184571699708,
+    "rows": 30720
+  },
+  {
+    "kind": "v",
+    "layer": 32,
+    "standardized_mse": 0.24712796088512262,
+    "coefficient_norm": 34.387103376182345,
+    "rows": 30720
+  },
+  {
+    "kind": "v",
+    "layer": 33,
+    "standardized_mse": 0.2664660623395462,
+    "coefficient_norm": 34.37061637465032,
+    "rows": 30720
+  },
+  {
+    "kind": "v",
+    "layer": 34,
+    "standardized_mse": 0.22961352117496608,
+    "coefficient_norm": 33.571024388944835,
+    "rows": 30720
+  },
+  {
+    "kind": "v",
+    "layer": 35,
+    "standardized_mse": 0.20163640334297225,
+    "coefficient_norm": 31.97952100279372,
+    "rows": 30720
+  },
+  {
+    "kind": "v",
+    "layer": 36,
+    "standardized_mse": 0.2254647602933001,
+    "coefficient_norm": 33.046862061765445,
+    "rows": 30720
+  },
+  {
+    "kind": "v",
+    "layer": 37,
+    "standardized_mse": 0.25826073144900896,
+    "coefficient_norm": 35.69756602005351,
+    "rows": 30720
+  },
+  {
+    "kind": "v",
+    "layer": 38,
+    "standardized_mse": 0.20628438023314988,
+    "coefficient_norm": 32.16675012975056,
+    "rows": 30720
+  },
+  {
+    "kind": "v",
+    "layer": 39,
+    "standardized_mse": 0.20858424403340434,
+    "coefficient_norm": 27.036584561296248,
+    "rows": 30720
+  }
+]

@@ -1,0 +1,21 @@
+{
+  "approved": true,
+  "driver": {
+    "bytes": 62577,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/initialize_screen.py",
+    "sha256": "b2a5a11edb6a16f59ad027a18191be52ee5aaf684d5b0bf1c6f715d112a8e80f"
+  },
+  "evidence": "45 tests passed; actual F to NORM to E metadata/runtime integration with 161 stat calls over 97 unique historical files; no tensor load or CUDA; Ruff and Pyright passed.",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reviewed_by": "/root/local_probe_review",
+  "route_qualified": false,
+  "schema": "qwen-granite-fresh-map-initialization-screen-code-review/v1",
+  "tests": {
+    "bytes": 21058,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/test_initialize_screen.py",
+    "sha256": "0a05e5ae0722ef4f7bfd844502eef5e623bc91e08f89a80d22ebf4b64abd1ea3"
+  },
+  "winner_selected": false
+}

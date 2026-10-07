@@ -1,0 +1,312 @@
+{
+  "adapter_manifest": {
+    "rows": [
+      {
+        "dtype": "torch.float32",
+        "name": "encoder",
+        "sha256": "09626bc6004982463216ee44a02a3e853a195acf6ad78d9bb57478164e09bf9b",
+        "shape": [
+          40,
+          4096,
+          256
+        ]
+      },
+      {
+        "dtype": "torch.float32",
+        "name": "decoder",
+        "sha256": "3c65641c6487b197446bba5057ff13ba383d31fd8952f438b9607e065a53734f",
+        "shape": [
+          40,
+          256,
+          2048
+        ]
+      },
+      {
+        "dtype": "torch.float32",
+        "name": "bias",
+        "sha256": "2f11850ae261c292faa3e3225f767879fc8fe07f0be6dbfb79c626f3b6016ecb",
+        "shape": [
+          40,
+          1,
+          2048
+        ]
+      },
+      {
+        "dtype": "torch.float32",
+        "name": "residual_down",
+        "sha256": "6b3cb675b91aca16c93550b530b0475738015e22e60ef3c810ecc4e2062d0c43",
+        "shape": [
+          40,
+          256,
+          64
+        ]
+      },
+      {
+        "dtype": "torch.float32",
+        "name": "residual_up",
+        "sha256": "497c6635f1954f50aea4c63c23f48f6a83db84775ffaf6ad08f1e74da77fc0e7",
+        "shape": [
+          40,
+          64,
+          2048
+        ]
+      },
+      {
+        "dtype": "torch.float32",
+        "name": "film_scale_weight",
+        "sha256": "1b68b17da3aed02072645c039cd995cf9efe6be61c93afc4bdd7f605a9599635",
+        "shape": [
+          40,
+          8,
+          256
+        ]
+      },
+      {
+        "dtype": "torch.float32",
+        "name": "film_scale_bias",
+        "sha256": "8aa1f7f1ad49371febc037ead86d086d9ec55030704994561ea7382b7d47cded",
+        "shape": [
+          40,
+          1,
+          256
+        ]
+      },
+      {
+        "dtype": "torch.float32",
+        "name": "film_shift_weight",
+        "sha256": "42640c34c89512ada37be123095c2ba6046cbd489e4b88445c7e859276e13901",
+        "shape": [
+          40,
+          8,
+          256
+        ]
+      },
+      {
+        "dtype": "torch.float32",
+        "name": "film_shift_bias",
+        "sha256": "c05efc1cde295e961de0e3f82e8c82bca13af2509818d399a3f0e2916ec94e7e",
+        "shape": [
+          40,
+          1,
+          256
+        ]
+      },
+      {
+        "dtype": "torch.int64",
+        "name": "selected",
+        "sha256": "8a43a13b2e958282055ef4da29bf1a1c919dc3f5005486516348c01627d30d48",
+        "shape": [
+          40
+        ]
+      },
+      {
+        "dtype": "torch.float32",
+        "name": "x_mean",
+        "sha256": "4defe3d2e496af7227c8a414b5d6b2411832a854182e96590276aeaf3f8634d7",
+        "shape": [
+          40,
+          1,
+          4096
+        ]
+      },
+      {
+        "dtype": "torch.float32",
+        "name": "x_scale",
+        "sha256": "6e4b00f769b0b3b26d36dec8d1e058607b1f27cc3062d806a41e834c561ca844",
+        "shape": [
+          40,
+          1,
+          4096
+        ]
+      },
+      {
+        "dtype": "torch.float32",
+        "name": "y_mean",
+        "sha256": "b24509677f986a0a5d34c3bcef65982fbb0e4f0b5dff1968ef85e050c2c365a1",
+        "shape": [
+          40,
+          1,
+          2048
+        ]
+      },
+      {
+        "dtype": "torch.float32",
+        "name": "y_scale",
+        "sha256": "deab94e6d60266ecfca5b51a20ea9a58026ee80189548338d879c2a9aca64f30",
+        "shape": [
+          40,
+          1,
+          2048
+        ]
+      }
+    ],
+    "sha256": "c295ca0a4cffc4ec6e648a2993b26154394907ec4e34dc6878de570bbd900ace"
+  },
+  "arm": "fresh_normalized_depth",
+  "checkpoint": {
+    "bytes": 278291785,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-fresh-map-initialization-v1/matched-training-v1/attempt-v1/run-v1/fresh_normalized_depth/adapter-endpoint-fresh_normalized_depth-00960.pt",
+    "sha256": "ae11c89e03602df7155266e61c4956ce3ef02b3ee216acc554b50e1829ac3555"
+  },
+  "checkpoint_stat_identity": {
+    "bytes": 278291785,
+    "device": 64769,
+    "inode": 29047596,
+    "mode": 33152,
+    "mtime_ns": 1791273942698679935,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-fresh-map-initialization-v1/matched-training-v1/attempt-v1/run-v1/fresh_normalized_depth/adapter-endpoint-fresh_normalized_depth-00960.pt"
+  },
+  "historical_tensor_files_hashed": 0,
+  "initialization_manifest": {
+    "rows": [
+      {
+        "dtype": "torch.float32",
+        "name": "encoder",
+        "sha256": "9e7404140d92f89e45c5091eb5f6c1dc0c39cb5964746b5ec69fa1980cce59c6",
+        "shape": [
+          40,
+          4096,
+          256
+        ]
+      },
+      {
+        "dtype": "torch.float32",
+        "name": "decoder",
+        "sha256": "566f417b3b661c66b2f04e93cc1410b91a82b2d1eaf06fa0c7c85bfa73f579c9",
+        "shape": [
+          40,
+          256,
+          2048
+        ]
+      },
+      {
+        "dtype": "torch.float32",
+        "name": "bias",
+        "sha256": "fbb0737c4c43e1165f2ba994a035e6df4f5261b110e9a8466c5f09b179a86dff",
+        "shape": [
+          40,
+          1,
+          2048
+        ]
+      },
+      {
+        "dtype": "torch.float32",
+        "name": "residual_down",
+        "sha256": "3721cebfc5bc71f99d1a71f134c89385aa197448bb3d9d421b3dc673f6e2cff1",
+        "shape": [
+          40,
+          256,
+          64
+        ]
+      },
+      {
+        "dtype": "torch.float32",
+        "name": "residual_up",
+        "sha256": "9d7853984e07c087b2de7a114c151a2ebf715c88ab5669cb988fb4c6cc11bf54",
+        "shape": [
+          40,
+          64,
+          2048
+        ]
+      },
+      {
+        "dtype": "torch.float32",
+        "name": "film_scale_weight",
+        "sha256": "f0d4cd9cd964e27ae8452c6c36e3bfd00dd6cbd9caa9c61a46fe4a6703b6e17e",
+        "shape": [
+          40,
+          8,
+          256
+        ]
+      },
+      {
+        "dtype": "torch.float32",
+        "name": "film_scale_bias",
+        "sha256": "cedebd92fee8acd4ff5854d5dc5850b237eea362ea257c6720106759e526f635",
+        "shape": [
+          40,
+          1,
+          256
+        ]
+      },
+      {
+        "dtype": "torch.float32",
+        "name": "film_shift_weight",
+        "sha256": "f0d4cd9cd964e27ae8452c6c36e3bfd00dd6cbd9caa9c61a46fe4a6703b6e17e",
+        "shape": [
+          40,
+          8,
+          256
+        ]
+      },
+      {
+        "dtype": "torch.float32",
+        "name": "film_shift_bias",
+        "sha256": "cedebd92fee8acd4ff5854d5dc5850b237eea362ea257c6720106759e526f635",
+        "shape": [
+          40,
+          1,
+          256
+        ]
+      },
+      {
+        "dtype": "torch.int64",
+        "name": "selected",
+        "sha256": "8a43a13b2e958282055ef4da29bf1a1c919dc3f5005486516348c01627d30d48",
+        "shape": [
+          40
+        ]
+      },
+      {
+        "dtype": "torch.float32",
+        "name": "x_mean",
+        "sha256": "4defe3d2e496af7227c8a414b5d6b2411832a854182e96590276aeaf3f8634d7",
+        "shape": [
+          40,
+          1,
+          4096
+        ]
+      },
+      {
+        "dtype": "torch.float32",
+        "name": "x_scale",
+        "sha256": "6e4b00f769b0b3b26d36dec8d1e058607b1f27cc3062d806a41e834c561ca844",
+        "shape": [
+          40,
+          1,
+          4096
+        ]
+      },
+      {
+        "dtype": "torch.float32",
+        "name": "y_mean",
+        "sha256": "b24509677f986a0a5d34c3bcef65982fbb0e4f0b5dff1968ef85e050c2c365a1",
+        "shape": [
+          40,
+          1,
+          2048
+        ]
+      },
+      {
+        "dtype": "torch.float32",
+        "name": "y_scale",
+        "sha256": "deab94e6d60266ecfca5b51a20ea9a58026ee80189548338d879c2a9aca64f30",
+        "shape": [
+          40,
+          1,
+          2048
+        ]
+      }
+    ],
+    "sha256": "2ed30d93c56d162a42676916afb48388dda6e55e62f095455e4139d0d71a709c"
+  },
+  "label": "fresh_normalized_depth_endpoint_00960",
+  "new_endpoint_hashes": 1,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-fresh-map-initialization-training-endpoint/v1",
+  "step": 960,
+  "winner_selected": false
+}

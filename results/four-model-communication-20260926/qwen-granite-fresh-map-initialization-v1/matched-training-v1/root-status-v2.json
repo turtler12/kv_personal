@@ -1,0 +1,56 @@
+{
+  "config_sha256": "62416e5c5823a69e5ce930b113be9414baa682a68c5a4413b88d4ffd5d5f8e3a",
+  "exit.json": null,
+  "failure": null,
+  "fresh_evaluated_direct_primary_monotone_2ff7d727": {
+    "last_step": null,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-fresh-map-initialization-v1/matched-training-v1/attempt-v1/run-v1/fresh_evaluated_direct_primary_monotone_2ff7d727/updates.jsonl",
+    "updates": 0
+  },
+  "fresh_normalized_depth": {
+    "last_step": 51,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-fresh-map-initialization-v1/matched-training-v1/attempt-v1/run-v1/fresh_normalized_depth/updates.jsonl",
+    "updates": 51
+  },
+  "gpu_owners": "581229, /home/ubuntu/model-mesh-20260926/runtime/bin/python, 33830 MiB\n",
+  "last_resource": {
+    "allocated_bytes": 33944219648,
+    "free_disk_bytes": 2330584477696,
+    "gpu": {
+      "free_bytes": 26299334656,
+      "total_bytes": 102625181696,
+      "uuid": "GPU-6921986c-762e-7cca-b03f-abc354e13109"
+    },
+    "host_memory": {
+      "available_bytes": 478196334592,
+      "process_rss_bytes": 3589210112
+    },
+    "own_bytes": 37199282176,
+    "peak_allocated_bytes": 36912425472,
+    "peak_reserved_bytes": 37673238528,
+    "processes": [
+      {
+        "pid": 581229,
+        "used_bytes": 37199282176
+      }
+    ],
+    "reserved_bytes": 36284923904,
+    "stage": "fresh_normalized_depth-update-51",
+    "unix": 1791273134.9348392
+  },
+  "launch.json": {
+    "config_sha256": "62416e5c5823a69e5ce930b113be9414baa682a68c5a4413b88d4ffd5d5f8e3a",
+    "cublas_workspace_config": ":4096:8",
+    "monitor_pid": 581228,
+    "pid": 581229,
+    "promotion_allowed": false,
+    "qualification_allowed": false,
+    "quality_certified": false,
+    "route_qualified": false,
+    "started_unix": 1791273030.1971226,
+    "timeout_seconds": 3600,
+    "winner_selected": false
+  },
+  "note": "Reads the actual updates.jsonl writer paths; earlier root-status-v1 checked the nonexistent training-updates.jsonl paths.",
+  "observed_unix": 1791273135.314243
+}

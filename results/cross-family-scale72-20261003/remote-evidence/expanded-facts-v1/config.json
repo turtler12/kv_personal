@@ -1,0 +1,121 @@
+{
+  "adaptive_candidate": true,
+  "added_bases": 384,
+  "additions_sha256": "fd17a4a13fd50b584ff7fb0bdfd18616b97e7ef29fdc03e21caa0cdfadddb7d9",
+  "assigned_length_counts": {
+    "1024": 128,
+    "2048": 128,
+    "4096": 128,
+    "8192": 128
+  },
+  "assignment_seed": 202610062,
+  "augmentation": {
+    "context_order": [
+      "original",
+      "counterfactual",
+      "permuted",
+      "permuted_counterfactual"
+    ],
+    "equal_context_weight": 0.25,
+    "fixed_positions_allowed": 0,
+    "generator": "random.Random; fresh range(8) shuffled per draw; first valid draw",
+    "identity_key": "original_identity",
+    "maximum_draws": 100000,
+    "original_directed_adjacent_pairs_allowed": 0,
+    "permutations_per_base": 1,
+    "permuted_content": "FACT spans only; all other bytes unchanged",
+    "records_per_context": 8,
+    "same_permutation_for_counterfactual": true,
+    "seed": 202610052,
+    "seed_derivation": "int.from_bytes(sha256(f'record-order-v1:{seed}:{original_identity}'.encode('ascii')).digest(), 'big')",
+    "token_geometry_failure": "refuse; no resampling or repadding",
+    "token_or_outcome_based_retries": false
+  },
+  "base_to_length_assignment_sha256": "a43877d75046834b32ffd33e1584758c33c155b9371900dd094fcc54030ed32d",
+  "candidate": "expanded-facts-v1",
+  "causal_length_claim": false,
+  "checkpoint_steps": [
+    0,
+    128,
+    256,
+    384,
+    512
+  ],
+  "development_or_final_evaluated": false,
+  "generation_seed": 202610061,
+  "hardest_color_negative_audit_sha256": "80a5739cdca10df50acc3c6ee32362860e64c6fe1fba355a280033999955ac16",
+  "hardest_color_negatives_sha256": "608e0d60f938343d058c6bd0e76ca0e5ea167e598095c206e938a99fefc6810d",
+  "lower_lr_schedule_sha256": "6ff8a0d44ef26c7d5c3c03e7607948c5fee641d2bd1487bb02786af48baca4fb",
+  "lr": 3.75e-06,
+  "mapper_training_policy": {
+    "frozen_parameters": [
+      "weight",
+      "bias"
+    ],
+    "immutable_buffers_after_ridge": [
+      "selected",
+      "x_mean",
+      "x_scale",
+      "y_mean",
+      "y_scale"
+    ],
+    "mode": "residual-only",
+    "trainable_parameters": [
+      "down",
+      "up"
+    ]
+  },
+  "mse_weight": 0.05,
+  "neighbor_margin_schedule_sha256": "6ff8a0d44ef26c7d5c3c03e7607948c5fee641d2bd1487bb02786af48baca4fb",
+  "objective_policy": {
+    "ce_questions_per_update": 32,
+    "contexts_per_update": 4,
+    "eligible_questions_per_context": 8,
+    "equal_context_weight": 0.25,
+    "function": "hardest_record_color_objective_v1.train_update",
+    "gradient_clip_norm": 1.0,
+    "hardest_color_margin": 1.0,
+    "hardest_color_margin_weight": 0.1,
+    "mse_weight": 0.05,
+    "negative_candidates": "all distinct nongold active-record colors",
+    "negative_reduction": "maximum current first-answer logit; sorted-token-ID tie break",
+    "optimizer_steps_per_update": 1,
+    "sequential_capture_backward": true,
+    "supervised_tokens_per_update": 64,
+    "target_forwards_per_update": 32
+  },
+  "optimizer_policy": {
+    "eps": 1e-06,
+    "foreach": false,
+    "lr": 3.75e-06,
+    "name": "AdamW",
+    "weight_decay": 0.001
+  },
+  "order_seed": 202610063,
+  "parent_campaign": "campaign-v13",
+  "parent_checkpoint_sha256": "3129108a3321e101227efcaa7806a0ce9b7090ba60d7c34edb483ecb51a73fa5",
+  "policy_path": "/home/ubuntu/cross-family-scale72-20261003/expanded-facts-src-v1/policy.json",
+  "policy_sha256": "88a831a77866a538a1b5e6a242cf7ad0016e8c0984e44669773478a23a99ff03",
+  "predecessor_config_sha256": "b9e3a6afe77b6700e1ba3627502c22f1368e0c53cf67ee748c14f2205efae2e3",
+  "predecessor_schedule_sha256": "6ff8a0d44ef26c7d5c3c03e7607948c5fee641d2bd1487bb02786af48baca4fb",
+  "predecessor_train_done_sha256": "aa1aac1c521f9eb0143d35d2b21115c95ce3c202b9dcd8faaa729408297b0c3c",
+  "rank": 64,
+  "record_order_augmentation_audit_sha256": "7c0de074769b17ff13d0d93ccace846484abae07e538f16ac8bd25faff5f82a4",
+  "record_order_augmentations_sha256": "40b28d1422515bbd834d7bca9d6592c4ad4dd5abbca8e661280910dabef5b271",
+  "registry_done_sha256": "8be4c834cb8673314864dc25d866c0c4dfb070545639c28b2825ce2d158318bf",
+  "registry_sha256": "b2b7cb031e4647e5e821153d5bb7a8895bfc690acc438c75d352cda6c02fcf62",
+  "retained_augmentations_sha256": "a9959ae7f7c1184fd45390baaff61b8157bfe27485369048671954cd0496dc9c",
+  "retained_bases": 128,
+  "retained_negatives_sha256": "f16674dfe4489bb7a9131aaee959cf536a4747f3f311e565a9a24d3ff30ef8c4",
+  "retained_schedule_sha256": "6ff8a0d44ef26c7d5c3c03e7607948c5fee641d2bd1487bb02786af48baca4fb",
+  "ridge": 0.01,
+  "schedule_sha256": "c48180ceb42ca0897108281f06419e07a8cdf5e8c2ed3902d31119faedaf8f6f",
+  "schema_version": "scale72-expanded-facts/v1",
+  "seed": 202610041,
+  "source": "/home/ubuntu/cross-family-scale72-20261003/models/models--NousResearch--Meta-Llama-3.1-8B-Instruct/snapshots/d10aef7999a2b5ba950ab3974312feeedbfe0b77",
+  "target": "/home/ubuntu/cross-family-scale72-20261003/models/models--Qwen--Qwen2.5-72B-Instruct/snapshots/1793d8dc84ca3da170f80213bdb82b082f9a65c0",
+  "unique_base_ids": 512,
+  "unique_factual_identities": 1024,
+  "update_order_sha256": "ac85855afcb5b6138760de99313564c9ce9272b48a94b980276c985ea4af0f81",
+  "updates": 512
+}

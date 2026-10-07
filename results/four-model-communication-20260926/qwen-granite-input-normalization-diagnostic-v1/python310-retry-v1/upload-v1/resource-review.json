@@ -1,0 +1,27 @@
+{
+  "approved": true,
+  "conservative_process_gpu_high_water": true,
+  "planning_estimate_only_runtime_caps_enforced": true,
+  "projection": {
+    "bytes": 1892,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-input-normalization-diagnostic-v1/resource-projection-v2.json",
+    "sha256": "1559b62583cdcbb96745e53d41d13d6474134715cb705f367434fda20f2881f8"
+  },
+  "promotion_allowed": false,
+  "pyright_errors": 0,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "recorded_at_utc": "2026-10-06T04:43:38.456012+00:00",
+  "recorded_by": "/root",
+  "reviewed_by": "/root/local_probe_review",
+  "route_qualified": false,
+  "ruff_clean": true,
+  "schema": "qwen-granite-input-normalization-resource-review/v1",
+  "script": {
+    "bytes": 5915,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-input-normalization-diagnostic-v1/project_resources.py",
+    "sha256": "e28907cbdcd97819054f6aac01d34743b9c4143ac052f41d4fb2626f91b7e933"
+  },
+  "verdict": "APPROVE_FIXED_NORMALIZATION_RESOURCE_ENVELOPE",
+  "winner_selected": false
+}

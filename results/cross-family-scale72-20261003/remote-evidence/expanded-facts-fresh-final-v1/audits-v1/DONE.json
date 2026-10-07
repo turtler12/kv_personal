@@ -1,0 +1,12 @@
+{
+  "auditor_sha256": "0946052a3342da591ee96d0de71b01c00ca29138d954c1a2c2e372af911951d6",
+  "cpu_only": true,
+  "cuda_initialized": false,
+  "exit_code": 0,
+  "proof_sha256": "5f2ad433d05cadc13b12e245eb9f4987ce1c503c45300719d1260e25d9901a5e",
+  "reservation_sha256": "a6bf36b104c97ca076f66df2e88196608e114ca68083f8fa94a502e6cc99459a",
+  "schema_version": "scale72-expanded-facts-fresh-final-cpu-audit-done/v1",
+  "source_manifest_sha256": "68718058cd5dc4f5a62b7b6eada9272ae34d16bb446501d163ba3e6bedabd42d",
+  "source_version": "completed-expanded-facts-fresh-final-audit-src-v1",
+  "status": "complete"
+}

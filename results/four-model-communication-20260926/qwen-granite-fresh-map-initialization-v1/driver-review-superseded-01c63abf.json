@@ -1,0 +1,21 @@
+{
+  "approved": true,
+  "driver": {
+    "bytes": 61574,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/initialize_screen.py",
+    "sha256": "01c63abff2b7aaab3212eb6167e5b789797a70bd8f92a178d89ade43bb319e52"
+  },
+  "evidence": "Independent source review, targeted tests, Ruff and Pyright passed. Producer stat projection repair included.",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reviewed_by": "/root/local_probe_review",
+  "route_qualified": false,
+  "schema": "qwen-granite-fresh-map-initialization-screen-code-review/v1",
+  "tests": {
+    "bytes": 14035,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/test_initialize_screen.py",
+    "sha256": "9c01c78716c197df3eacd935c11d82c7be3e97ec1df1cf66d133ce4c35d3cfd8"
+  },
+  "winner_selected": false
+}

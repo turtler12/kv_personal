@@ -1,0 +1,11 @@
+{
+  "admission": {
+    "cpu_only": true
+  },
+  "exit_code": 0,
+  "finished": 1791259209.21388,
+  "stage": "registry",
+  "started": 1791259209.0901706,
+  "terminal_sha256": "8be4c834cb8673314864dc25d866c0c4dfb070545639c28b2825ce2d158318bf",
+  "worker_pid": 2655758
+}

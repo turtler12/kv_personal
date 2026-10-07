@@ -1,0 +1,68 @@
+{
+  "artifacts": {
+    "context-extension-v1-layout-v2-latency.pdf": {
+      "bytes": 18907,
+      "sha256": "8612574cedf1dbfbb416df7e0fd1788174d34f1b4a140c08e2d500b76225d208"
+    },
+    "context-extension-v1-layout-v2-latency.png": {
+      "bytes": 277545,
+      "sha256": "394053b7c56524187b10c1b1a058024c3c9612aebedc7145260385880db0ec04"
+    },
+    "context-extension-v1-layout-v2-plot-data.json": {
+      "bytes": 22596,
+      "sha256": "325fac646881e97f60ad8124d8dfee72ca48c78ccfcbdf240f1ecf2ab39f84da"
+    },
+    "context-extension-v1-layout-v2-quality.pdf": {
+      "bytes": 18958,
+      "sha256": "85cecd08728cdc459f214b5873a0b0b534b053243b8f110ac3dff4c2d9b1e94e"
+    },
+    "context-extension-v1-layout-v2-quality.png": {
+      "bytes": 261279,
+      "sha256": "333c8b12714beab2e1c540c4246fdbf19438d3bda943aa82842a1931c1be9bf8"
+    }
+  },
+  "canonical_reproduced_by_bound_validator": true,
+  "canonical_validation_sha256": "c67986965acd053dc6749fd98811393107a5a3ce10b50114d8726243265f5ed5",
+  "exact_two_source_replacements_verified": true,
+  "failed_quality_gates": [
+    "length_16384_native_sparse_gap_at_most_5pp",
+    "length_16384_sparse_accuracy_at_least_95pct",
+    "length_32768_changed_wrong_source_accuracy_at_least_90pct",
+    "length_32768_native_sparse_gap_at_most_5pp",
+    "length_32768_sparse_accuracy_at_least_95pct",
+    "length_32768_wrong_source_counterfactual_at_least_90pct"
+  ],
+  "figure_manifest_sha256": "ca09205f7f043cc51fe7c74e3d9294d270810fca0b20cb69ff6da464042a4440",
+  "figures_ast_unchanged_except_string_literals": true,
+  "host_access_performed": false,
+  "no_scientific_logic_or_data_change": true,
+  "only_source_changes": [
+    "Output STEM changed from context-extension-v1 to context-extension-v1-layout-v2.",
+    "One footer line split into two; wording clarified from total-budget verification to suffix/reserved-decode inclusion and independent tokenization verification."
+  ],
+  "plot_data_equals_frozen_v1_bytes": true,
+  "plot_data_metrics_and_gates_equal_canonical": true,
+  "quality_acceptance_passed": false,
+  "quality_gates_passed": 54,
+  "quality_gates_total": 60,
+  "reviewed_at": "2026-10-07T02:46:55.947269+00:00",
+  "schema_version": "context-extension-layout-review/v1",
+  "scope": "Read-only layout-only successor review; no figure rendering or visual judgment.",
+  "source_or_existing_artifacts_modified": false,
+  "source_sha256": {
+    "plot_context_extension_layout_v2.py": "c9760e75269410c37f7e1fb63d4c1511892337988c33ad20d0f483f97c3681bf",
+    "plot_context_extension_v1.py": "dd875c9d9d0b36d8531a0658a52489474e3238906bf4c84b9c14692c8d1f0f62"
+  },
+  "strictly_verbatim_line_wrap_only": false,
+  "unchanged_function_ast_sha256": {
+    "data_bundle": "d1808f072393d43b16e38042ca3316f46ab8b16679becd9c0409ced7c726c1c0",
+    "load": "9618d1944b607a0ee47b4b6f11de435fef1af5d3c125016c3df3800cef464160",
+    "main": "e341202afcf517d57d6d32c53316a00cfd4fcb405f68460bd1ebb764d5478ffd",
+    "sha": "96db79c1f3411e08da09afd9f603799ee30caa5c63823a062cfd52c9425ce50e"
+  },
+  "validation_passed": true,
+  "validator_sha256": "beb23eace4a3bf0730d9aeab1a8313e39240f9b6e9b13396e0daec97296c4084",
+  "visual_inspection_owner": "root",
+  "visual_inspection_performed": false,
+  "wording_clarification_scientifically_supported": true
+}

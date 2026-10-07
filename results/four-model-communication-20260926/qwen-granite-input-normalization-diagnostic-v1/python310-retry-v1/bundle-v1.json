@@ -1,0 +1,25 @@
+{
+  "archive": {
+    "bytes": 608827,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-input-normalization-diagnostic-v1/python310-retry-v1/code-config-data-v1.tar.gz",
+    "sha256": "eebca73439b5ffdaa3bc3ec7cd46347a45ef66caf5ed9e0281b504f71584fb53"
+  },
+  "config": {
+    "bytes": 6599,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-input-normalization-diagnostic-v1/python310-retry-v1/protocol-gh200-v1.json",
+    "sha256": "9f706b792b6d7dc897dbfaaf2a3831ac3ecafbd06b99f7017d90bcfb64bf40ee"
+  },
+  "files": 19,
+  "manifest": {
+    "bytes": 5823,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-input-normalization-diagnostic-v1/python310-retry-v1/upload-manifest-v1.json",
+    "sha256": "cdaeaaa403c1156e34d5bb7a30eacbad4f7a450ff65439e10e6baa5bff03a229"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-input-normalization-bundle/v1",
+  "tensor_files": 0,
+  "winner_selected": false
+}

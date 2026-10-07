@@ -1,0 +1,1186 @@
+What's New in Python 2.4
+ 
+.. $Id: whatsnew24.tex 54632 2007-03-31 11:59:54Z georg.brandl $
+.. Don't write extensive text for new sections; I'll do that.
+.. Feel free to add commented-out reminders of things that need
+.. to be covered. --amk
+
+This article explains the new features in Python 2.4.1, released on March 30,
+2005.
+
+Python 2.4 is a medium-sized release. It doesn't introduce as many changes as
+the radical Python 2.2, but introduces more features than the conservative 2.3
+release. The most significant new language features are function decorators and
+generator expressions; most other changes are to the standard library.
+
+According to the CVS change logs, there were 481 patches applied and 502 bugs
+fixed between Python 2.3 and 2.4. Both figures are likely to be underestimates.
+
+This article doesn't attempt to provide a complete specification of every single
+new feature, but instead provides a brief introduction to each feature. For
+full details, you should refer to the documentation for Python 2.4, such as the
+Python Library Reference and the Python Reference Manual. Often you will be
+referred to the PEP for a particular new feature for explanations of the
+implementation and design rationale.
+
+.. ======================================================================
+
+PEP 218: Built-In Set Objects
+ 
+Python 2.3 introduced the !sets module. C implementations of set data
+types have now been added to the Python core as two new built-in types,
+set(iterable) and frozenset(iterable). They provide high speed
+operations for membership testing, for eliminating duplicates from sequences,
+and for mathematical operations like unions, intersections, differences, and
+symmetric differences. ::
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+The frozenset type is an immutable version of set. Since it is
+immutable and hashable, it may be used as a dictionary key or as a member of
+another set.
+
+The !sets module remains in the standard library, and may be useful if you
+wish to subclass the !Set or !ImmutableSet classes. There are
+currently no plans to deprecate the module.
+ 
+ 
+ 
+
+.. ======================================================================
+
+PEP 237: Unifying Long Integers and Integers
+ 
+The lengthy transition process for this PEP, begun in Python 2.2, takes another
+step forward in Python 2.4. In 2.3, certain integer operations that would
+behave differently after int/long unification triggered FutureWarning
+warnings and returned values limited to 32 or 64 bits (depending on your
+platform). In 2.4, these expressions no longer produce a warning and instead
+produce a different result that's usually a long integer.
+
+The problematic expressions are primarily left shifts and lengthy hexadecimal
+and octal constants. For example, 2 
+attribute of functions
+writable. This attribute is used to display function names in tracebacks, so
+decorators should change the name of any new function that's constructed and
+returned.
+ 
+ 
+ 
+ 
+ 
+ 
+
+.. ======================================================================
+
+PEP 322: Reverse Iteration
+ 
+A new built-in function, reversed(seq), takes a sequence and returns an
+iterator that loops over the elements of the sequence in reverse order. ::
+ 
+ 
+ 
+ 
+ 
+ 
+
+Compared to extended slicing, such as range(1,4)[::-1], reversed is
+easier to read, runs faster, and uses substantially less memory.
+
+Note that reversed only accepts sequences, not arbitrary iterators. If
+you want to reverse an iterator, first convert it to a list with list.
+::
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+.. ======================================================================
+
+PEP 324: New subprocess Module
+ 
+The standard library provides a number of ways to execute a subprocess, offering
+different features and different levels of complexity.
+os.system(command) is easy to use, but slow (it runs a shell process
+which executes the command) and dangerous (you have to be careful about escaping
+the shell's metacharacters). The !popen2 module offers classes that can
+capture standard output and standard error from the subprocess, but the naming
+is confusing. The subprocess module cleans this up, providing a unified
+interface that offers all the features you might need.
+
+Instead of !popen2's collection of classes, subprocess contains a
+single class called subprocess.Popen whose constructor supports a number of
+different keyword arguments. ::
+ 
+ 
+ 
+ 
+ 
+
+*args* is commonly a sequence of strings that will be the arguments to the
+program executed as the subprocess. (If the *shell* argument is true, *args*
+can be a string which will then be passed on to the shell for interpretation,
+just as os.system does.)
+
+*stdin*, *stdout*, and *stderr* specify what the subprocess's input, output, and
+error streams will be. You can provide a file object or a file descriptor, or
+you can use the constant subprocess.PIPE to create a pipe between the
+subprocess and the parent.
+ 
+
+The constructor has a number of handy options:
+
+* *close_fds* requests that all file descriptors be closed before running the
+ subprocess.
+
+* *cwd* specifies the working directory in which the subprocess will be executed
+ (defaulting to whatever the parent's working directory is).
+
+* *env* is a dictionary specifying environment variables.
+
+* *preexec_fn* is a function that gets called before the child is started.
+
+* *universal_newlines* opens the child's input and output using Python's
+ universal newlines feature.
+
+Once you've created the ~subprocess.Popen instance, you can call its ~subprocess.Popen.wait
+method to pause until the subprocess has exited, ~subprocess.Popen.poll to check if it's
+exited without pausing, or communicate(data) to send the string *data*
+to the subprocess's standard input. communicate(data) then reads any
+data that the subprocess has sent to its standard output or standard error,
+returning a tuple (stdout_data, stderr_data).
+
+~subprocess.call is a shortcut that passes its arguments along to the ~subprocess.Popen
+constructor, waits for the command to complete, and returns the status code of
+the subprocess. It can serve as a safer analog to os.system::
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+The command is invoked without use of the shell. If you really do want to use
+the shell, you can add shell=True as a keyword argument and provide a string
+instead of a sequence::
+ 
+
+The PEP takes various examples of shell and Python code and shows how they'd be
+translated into Python code that uses subprocess. Reading this section
+of the PEP is highly recommended.
+ 
+ 
+ 
+
+.. ======================================================================
+
+PEP 327: Decimal Data Type
+ 
+Python has always supported floating-point (FP) numbers, based on the underlying
+C :cdouble type, as a data type. However, while most programming
+languages provide a floating-point type, many people (even programmers) are
+unaware that floating-point numbers don't represent certain decimal fractions
+accurately. The new ~decimal.Decimal type can represent these fractions
+accurately, up to a user-specified precision limit.
+
+Why is Decimal needed?
+ 
+The limitations arise from the representation used for floating-point numbers.
+FP numbers are made up of three components:
+
+* The sign, which is positive or negative.
+
+* The mantissa, which is a single-digit binary number followed by a fractional
+ part. For example, 1.01 in base-2 notation is 1 + 0/2 + 1/4, or 1.25 in
+ decimal notation.
+
+* The exponent, which tells where the decimal point is located in the number
+ represented.
+
+For example, the number 1.25 has positive sign, a mantissa value of 1.01 (in
+binary), and an exponent of 0 (the decimal point doesn't need to be shifted).
+The number 5 has the same sign and mantissa, but the exponent is 2 because the
+mantissa is multiplied by 4 (2 to the power of the exponent 2); 1.25 \* 4 equals
+5.
+
+Modern systems usually provide floating-point support that conforms to a
+standard called IEEE 754. C's :cdouble type is usually implemented as a
+64-bit IEEE 754 number, which uses 52 bits of space for the mantissa. This
+means that numbers can only be specified to 52 bits of precision. If you're
+trying to represent numbers whose expansion repeats endlessly, the expansion is
+cut off after 52 bits. Unfortunately, most software needs to produce output in
+base 10, and common fractions in base 10 are often repeating decimals in binary.
+For example, 1.1 decimal is binary 1.0001100110011 ...; .1 = 1/16 + 1/32 +
+1/256 plus an infinite number of additional terms. IEEE 754 has to chop off
+that infinitely repeated decimal after 52 digits, so the representation is
+slightly inaccurate.
+
+Sometimes you can see this inaccuracy when the number is printed::
+ 
+ 
+
+The inaccuracy isn't always visible when you print the number because the
+FP-to-decimal-string conversion is provided by the C library, and most C libraries try
+to produce sensible output. Even if it's not displayed, however, the inaccuracy
+is still there and subsequent operations can magnify the error.
+
+For many applications this doesn't matter. If I'm plotting points and
+displaying them on my monitor, the difference between 1.1 and 1.1000000000000001
+is too small to be visible. Reports often limit output to a certain number of
+decimal places, and if you round the number to two or three or even eight
+decimal places, the error is never apparent. However, for applications where it
+does matter, it's a lot of work to implement your own custom arithmetic
+routines.
+
+Hence, the ~decimal.Decimal type was created.
+
+The ~decimal.Decimal type
+ 
+A new module, decimal, was added to Python's standard library. It
+contains two classes, ~decimal.Decimal and ~decimal.Context. ~decimal.Decimal
+instances represent numbers, and ~decimal.Context instances are used to wrap up
+various settings such as the precision and default rounding mode.
+
+~decimal.Decimal instances are immutable, like regular Python integers and FP
+numbers; once it's been created, you can't change the value an instance
+represents. ~decimal.Decimal instances can be created from integers or
+strings::
+ 
+ 
+ 
+ 
+ 
+
+You can also provide tuples containing the sign, the mantissa represented as a
+tuple of decimal digits, and the exponent::
+ 
+ 
+
+Cautionary note: the sign bit is a Boolean value, so 0 is positive and 1 is
+negative.
+
+Converting from floating-point numbers poses a bit of a problem: should the FP
+number representing 1.1 turn into the decimal number for exactly 1.1, or for 1.1
+plus whatever inaccuracies are introduced? The decision was to dodge the issue
+and leave such a conversion out of the API. Instead, you should convert the
+floating-point number into a string using the desired precision and pass the
+string to the ~decimal.Decimal constructor::
+ 
+ 
+ 
+ 
+ 
+
+Once you have ~decimal.Decimal instances, you can perform the usual mathematical
+operations on them. One limitation: exponentiation requires an integer
+exponent::
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+You can combine ~decimal.Decimal instances with integers, but not with
+floating-point numbers::
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+~decimal.Decimal numbers can be used with the math and cmath
+modules, but note that they'll be immediately converted to floating-point
+numbers before the operation is performed, resulting in a possible loss of
+precision and accuracy. You'll also get back a regular floating-point number
+and not a ~decimal.Decimal. ::
+ 
+ 
+ 
+ 
+ 
+ 
+
+~decimal.Decimal instances have a ~decimal.Decimal.sqrt method that returns a
+~decimal.Decimal, but if you need other things such as trigonometric functions
+you'll have to implement them. ::
+ 
+ 
+
+The ~decimal.Context type
+ 
+Instances of the ~decimal.Context class encapsulate several settings for
+decimal operations:
+
+* ~decimal.Context.prec is the precision, the number of decimal places.
+
+* ~decimal.Context.rounding specifies the rounding mode. The
+ decimal module has constants for the various possibilities:
+ ~decimal.ROUND_DOWN, ~decimal.ROUND_CEILING,
+ ~decimal.ROUND_HALF_EVEN, and various others.
+
+* ~decimal.Context.traps is a dictionary specifying what happens on encountering certain
+ error conditions: either an exception is raised or a value is returned. Some
+ examples of error conditions are division by zero, loss of precision, and
+ overflow.
+
+There's a thread-local default context available by calling ~decimal.getcontext;
+you can change the properties of this context to alter the default precision,
+rounding, or trap handling. The following example shows the effect of changing
+the precision of the default context::
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+The default action for error conditions is selectable; the module can either
+return a special value such as infinity or not-a-number, or exceptions can be
+raised::
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+The ~decimal.Context instance also has various methods for formatting numbers
+such as ~decimal.Context.to_eng_string and ~decimal.Context.to_sci_string.
+
+For more information, see the documentation for the decimal module, which
+includes a quick-start tutorial and a reference.
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+.. ======================================================================
+
+PEP 328: Multi-line Imports
+ 
+One language change is a small syntactic tweak aimed at making it easier to
+import many names from a module. In a from module import names statement,
+*names* is a sequence of names separated by commas. If the sequence is very
+long, you can either write multiple imports from the same module, or you can use
+backslashes to escape the line endings like this::
+ 
+ 
+ 
+ 
+
+The syntactic change in Python 2.4 simply allows putting the names within
+parentheses. Python ignores newlines within a parenthesized expression, so the
+backslashes are no longer needed::
+ 
+ 
+ 
+ 
+
+The PEP also proposes that all import statements be absolute imports,
+with a leading . character to indicate a relative import. This part of the
+PEP was not implemented for Python 2.4, but was completed for Python 2.5.
+ 
+ 
+
+.. ======================================================================
+
+PEP 331: Locale-Independent Float/String Conversions
+ 
+The locale modules lets Python software select various conversions and
+display conventions that are localized to a particular country or language.
+However, the module was careful to not change the numeric locale because various
+functions in Python's implementation required that the numeric locale remain set
+to the 'C' locale. Often this was because the code was using the C
+library's :c!atof function.
+
+Not setting the numeric locale caused trouble for extensions that used third-party
+C libraries, however, because they wouldn't have the correct locale set.
+The motivating example was GTK+, whose user interface widgets weren't displaying
+numbers in the current locale.
+
+The solution described in the PEP is to add three new functions to the Python
+API that perform ASCII-only conversions, ignoring the locale setting:
+
+* PyOS_ascii_strtod(str, ptr) and PyOS_ascii_atof(str, ptr)
+ both convert a string to a C :cdouble.
+
+* PyOS_ascii_formatd(buffer, buf_len, format, d) converts a
+ :cdouble to an ASCII string.
+
+The code for these functions came from the GLib library
+(`https://developer-old.gnome.org/glib/2.26/ `__), whose developers kindly
+relicensed the relevant functions and donated them to the Python Software
+Foundation. The locale module can now change the numeric locale,
+letting extensions such as GTK+ produce the correct results.
+ 
+ 
+
+.. ======================================================================
+
+Other Language Changes
+ 
+Here are all of the changes that Python 2.4 makes to the core Python language.
+
+* Decorators for functions and methods were added (318).
+
+* Built-in set and frozenset types were added (218).
+ Other new built-ins include the reversed(seq) function (322).
+
+* Generator expressions were added (289).
+
+* Certain numeric expressions no longer return values restricted to 32 or 64
+ bits (237).
+
+* You can now put parentheses around the list of names in a from module import
+ names statement (328).
+
+* The dict.update method now accepts the same argument forms as the
+ dict constructor. This includes any mapping, any iterable of key/value
+ pairs, and keyword arguments. (Contributed by Raymond Hettinger.)
+
+* The string methods ~str.ljust, ~str.rjust, and ~str.center now take
+ an optional argument for specifying a fill character other than a space.
+ (Contributed by Raymond Hettinger.)
+
+* Strings also gained an ~str.rsplit method that works like the ~str.split
+ method but splits from the end of the string. (Contributed by Sean
+ Reifschneider.) ::
+ 
+ 
+ 
+ 
+
+* Three keyword parameters, *cmp*, *key*, and *reverse*, were added to the
+ ~list.sort method of lists. These parameters make some common usages of
+ ~list.sort simpler. All of these parameters are optional.
+ 
+ two parameters and returns -1, 0, or +1 depending on how the parameters compare.
+ This function will then be used to sort the list. Previously this was the only
+ parameter that could be provided to ~list.sort.
+ 
+ returns a comparison key for the element. The list is then sorted using the
+ comparison keys. The following example sorts a list case-insensitively::
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ case-insensitive sort. It works but is slower than using a *key* parameter.
+ Using *key* calls ~str.lower method once for each element in the list while
+ using *cmp* will call it twice for each comparison, so using *key* saves on
+ invocations of the ~str.lower method.
+ 
+ a lambda expression by using an unbound method instead. For example,
+ the above case-insensitive sort is best written as::
+ 
+ 
+ 
+ 
+ the list will be sorted into reverse order. Instead of L.sort();
+ L.reverse(), you can now write L.sort(reverse=True).
+ 
+ entries with equal keys will be returned in the same order as they were input.
+ For example, you can sort a list of people by name, and then sort the list by
+ age, resulting in a list sorted by age where people with the same age are in
+ name-sorted order.
+ 
+
+* There is a new built-in function sorted(iterable) that works like the
+ in-place list.sort method but can be used in expressions. The
+ differences are:
+
+* the input may be any iterable;
+
+* a newly formed copy is sorted, leaving the original intact; and
+
+* the expression returns the new sorted copy
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+* Integer operations will no longer trigger an !OverflowWarning. The
+ !OverflowWarning warning will disappear in Python 2.5.
+
+* The interpreter gained a new switch, -m, that takes a name, searches
+ for the corresponding module on sys.path, and runs the module as a script.
+ For example, you can now run the Python profiler with python -m profile.
+ (Contributed by Nick Coghlan.)
+
+* The eval(expr, globals, locals) and execfile(filename, globals,
+ locals) functions and the exec statement now accept any mapping type
+ for the *locals* parameter. Previously this had to be a regular Python
+ dictionary. (Contributed by Raymond Hettinger.)
+
+* The zip built-in function and !itertools.izip now return an
+ empty list if called with no arguments. Previously they raised a
+ TypeError exception. This makes them more suitable for use with variable
+ length argument lists::
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+* Encountering a failure while importing a module no longer leaves a partially initialized
+ module object in sys.modules. The incomplete module object left
+ behind would fool further imports of the same module into succeeding, leading to
+ confusing errors. (Fixed by Tim Peters.)
+
+* None is now a constant; code that binds a new value to the name
+ None is now a syntax error. (Contributed by Raymond Hettinger.)
+
+.. ======================================================================
+
+Optimizations
+ 
+* The inner loops for list and tuple slicing were optimized and now run about
+ one-third faster. The inner loops for dictionaries were also optimized,
+ resulting in performance boosts for ~dict.keys, ~dict.values, ~dict.items,
+ !iterkeys, !itervalues, and !iteritems. (Contributed by
+ Raymond Hettinger.)
+
+* The machinery for growing and shrinking lists was optimized for speed and for
+ space efficiency. Appending and popping from lists now runs faster due to more
+ efficient code paths and less frequent use of the underlying system
+ :crealloc. List comprehensions also benefit. list.extend was
+ also optimized and no longer converts its argument into a temporary list before
+ extending the base list. (Contributed by Raymond Hettinger.)
+
+* list, tuple, map, filter, and zip now
+ run several times faster with non-sequence arguments that supply a
+ ~object.__len__ method. (Contributed by Raymond Hettinger.)
+
+* The methods !list.__getitem__, !dict.__getitem__, and
+ !dict.__contains__ are now implemented as !method_descriptor
+ objects rather than !wrapper_descriptor objects. This form of access
+ doubles their performance and makes them more suitable for use as arguments to
+ functionals: map(mydict.__getitem__, keylist). (Contributed by Raymond
+ Hettinger.)
+
+* Added a new opcode, LIST_APPEND, that simplifies the generated bytecode
+ for list comprehensions and speeds them up by about a third. (Contributed by
+ Raymond Hettinger.)
+
+* The peephole bytecode optimizer has been improved to produce shorter, faster
+ bytecode; remarkably, the resulting bytecode is more readable. (Enhanced by
+ Raymond Hettinger.)
+
+* String concatenations in statements of the form s = s + "abc" and s +=
+ "abc" are now performed more efficiently in certain circumstances. This
+ optimization won't be present in other Python implementations such as Jython, so
+ you shouldn't rely on it; using the ~str.join method of strings is still
+ recommended when you want to efficiently glue a large number of strings
+ together. (Contributed by Armin Rigo.)
+
+The net result of the 2.4 optimizations is that Python 2.4 runs the pystone
+benchmark around 5% faster than Python 2.3 and 35% faster than Python 2.2.
+(pystone is not a particularly good benchmark, but it's the most commonly used
+measurement of Python's performance. Your own applications may show greater or
+smaller benefits from Python 2.4.)
+
+.. pystone is almost useless for comparing different versions of Python;
+ 
+ 
+ 
+ 
+
+.. ======================================================================
+
+New, Improved, and Deprecated Modules
+ 
+As usual, Python's standard library received a number of enhancements and bug
+fixes. Here's a partial list of the most notable changes, sorted alphabetically
+by module name. Consult the Misc/NEWS file in the source tree for a more
+complete list of changes, or look through the CVS logs for all the details.
+
+* The !asyncore module's !loop function now has a *count* parameter
+ that lets you perform a limited number of passes through the polling loop. The
+ default is still to loop forever.
+
+* The base64 module now has more complete 3548 support for Base64,
+ Base32, and Base16 encoding and decoding, including optional case folding and
+ optional alternative alphabets. (Contributed by Barry Warsaw.)
+
+* The bisect module now has an underlying C implementation for improved
+ performance. (Contributed by Dmitry Vasiliev.)
+
+* The CJKCodecs collections of East Asian codecs, maintained by Hye-Shik Chang,
+ was integrated into 2.4. The new encodings are:
+
+* Chinese (PRC): gb2312, gbk, gb18030, big5hkscs, hz
+
+* Chinese (ROC): big5, cp950
+
+* Japanese: cp932, euc-jis-2004, euc-jp, euc-jisx0213, iso-2022-jp,
+ 
+ 
+
+* Korean: cp949, euc-kr, johab, iso-2022-kr
+
+* Some other new encodings were added: HP Roman8, ISO_8859-11, ISO_8859-16,
+ PCTP-154, and TIS-620.
+
+* The UTF-8 and UTF-16 codecs now cope better with receiving partial input.
+ Previously the ~codecs.StreamReader class would try to read more data, making
+ it impossible to resume decoding from the stream. The ~codecs.StreamReader.read method will
+ now return as much data as it can and future calls will resume decoding where
+ previous ones left off. (Implemented by Walter Dörwald.)
+
+* There is a new collections module for various specialized collection
+ datatypes. Currently it contains just one type, ~collections.deque, a double-ended
+ queue that supports efficiently adding and removing elements from either
+ end::
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ advantage of collections.deque for improved performance. (Contributed
+ by Raymond Hettinger.)
+
+* The ConfigParser classes have been enhanced slightly. The ~configparser.ConfigParser.read
+ method now returns a list of the files that were successfully parsed, and the
+ ~configparser.ConfigParser.set method raises TypeError if passed a *value* argument that
+ isn't a string. (Contributed by John Belmonte and David Goodger.)
+
+* The curses module now supports the ncurses extension
+ ~curses.use_default_colors. On platforms where the terminal supports
+ transparency, this makes it possible to use a transparent background.
+ (Contributed by Jörg Lehmann.)
+
+* The difflib module now includes an ~difflib.HtmlDiff class that creates
+ an HTML table showing a side by side comparison of two versions of a text.
+ (Contributed by Dan Gass.)
+
+* The email package was updated to version 3.0, which dropped various
+ deprecated APIs and removes support for Python versions earlier than 2.3. The
+ 3.0 version of the package uses a new incremental parser for MIME messages,
+ available in the !email.FeedParser module. The new parser doesn't require
+ reading the entire message into memory, and doesn't raise exceptions if a
+ message is malformed; instead it records any problems in the !defect
+ attribute of the message. (Developed by Anthony Baxter, Barry Warsaw, Thomas
+ Wouters, and others.)
+
+* The heapq module has been converted to C. The resulting tenfold
+ improvement in speed makes the module suitable for handling high volumes of
+ data. In addition, the module has two new functions ~heapq.nlargest and
+ ~heapq.nsmallest that use heaps to find the N largest or smallest values in a
+ dataset without the expense of a full sort. (Contributed by Raymond Hettinger.)
+
+* The httplib module now contains constants for HTTP status codes defined
+ in various HTTP-related RFC documents. Constants have names such as
+ !OK, !CREATED, !CONTINUE, and
+ !MOVED_PERMANENTLY; use pydoc to get a full list. (Contributed by
+ Andrew Eland.)
+
+* The imaplib module now supports IMAP's THREAD command (contributed by
+ Yves Dionne) and new ~imaplib.IMAP4.deleteacl and
+ ~imaplib.IMAP4.myrights methods (contributed by Arnaud Mazin).
+
+* The itertools module gained a groupby(iterable[, *func*])
+ function. *iterable* is something that can be iterated over to return a stream
+ of elements, and the optional *func* parameter is a function that takes an
+ element and returns a key value; if omitted, the key is simply the element
+ itself. ~itertools.groupby then groups the elements into subsequences which have
+ matching values of the key, and returns a series of 2-tuples containing the key
+ value and an iterator over the subsequence.
+ 
+ whether a number is even or odd, so the result of ~itertools.groupby is to return
+ consecutive runs of odd or even numbers. ::
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ ~itertools.groupby is similar to the Unix uniq filter which makes it handy for
+ eliminating, counting, or identifying duplicate elements::
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+* itertools also gained a function named tee(iterator, N) that
+ returns *N* independent iterators that replicate *iterator*. If *N* is omitted,
+ the default is 2. ::
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ iterator; in the worst case, it may need to keep all of them. This should
+ therefore be used carefully if the leading iterator can run far ahead of the
+ trailing iterator in a long stream of inputs. If the separation is large, then
+ you might as well use list instead. When the iterators track closely
+ with one another, ~itertools.tee is ideal. Possible applications include
+ bookmarking, windowing, or lookahead iterators. (Contributed by Raymond
+ Hettinger.)
+
+* A number of functions were added to the locale module, such as
+ ~locale.bind_textdomain_codeset to specify a particular encoding and a family of
+ !l\*gettext functions that return messages in the chosen encoding.
+ (Contributed by Gustavo Niemeyer.)
+
+* Some keyword arguments were added to the logging package's
+ ~logging.basicConfig function to simplify log configuration. The default
+ behavior is to log messages to standard error, but various keyword arguments can
+ be specified to log to a particular file, change the logging format, or set the
+ logging level. For example::
+ 
+ 
+ 
+ 
+ 
+ convenience method, as well as a ~logging.handlers.TimedRotatingFileHandler class that
+ rotates its log files at a timed interval. The module already had
+ ~logging.handlers.RotatingFileHandler, which rotated logs once the file exceeded a
+ certain size. Both classes derive from a new ~logging.handlers.BaseRotatingHandler class
+ that can be used to implement other rotating handlers.
+ 
+
+* The marshal module now shares interned strings on unpacking a data
+ structure. This may shrink the size of certain pickle strings, but the primary
+ effect is to make .pyc files significantly smaller. (Contributed by
+ Martin von Löwis.)
+
+* The !nntplib module's !NNTP class gained !description and
+ !descriptions methods to retrieve newsgroup descriptions for a single
+ group or for a range of groups. (Contributed by Jürgen A. Erhard.)
+
+* Two new functions were added to the operator module,
+ attrgetter(attr) and itemgetter(index). Both functions return
+ callables that take a single argument and return the corresponding attribute or
+ item; these callables make excellent data extractors when used with map
+ or sorted. For example::
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+* The optparse module was updated in various ways. The module now passes
+ its messages through gettext.gettext, making it possible to
+ internationalize Optik's help and error messages. Help messages for options can
+ now include the string '%default', which will be replaced by the option's
+ default value. (Contributed by Greg Ward.)
+
+* The long-term plan is to deprecate the !rfc822 module in some future
+ Python release in favor of the email package. To this end, the
+ email.Utils.formatdate function has been changed to make it usable as a
+ replacement for !rfc822.formatdate. You may want to write new e-mail
+ processing code with this in mind. (Change implemented by Anthony Baxter.)
+
+* A new urandom(n) function was added to the os module, returning
+ a string containing *n* bytes of random data. This function provides access to
+ platform-specific sources of randomness such as /dev/urandom on Linux or
+ the Windows CryptoAPI. (Contributed by Trevor Perrin.)
+
+* Another new function: os.path.lexists(path) returns true if the file
+ specified by *path* exists, whether or not it's a symbolic link. This differs
+ from the existing os.path.exists(path) function, which returns false if
+ *path* is a symlink that points to a destination that doesn't exist.
+ (Contributed by Beni Cherniavsky.)
+
+* A new ~os.getsid function was added to the posix module that
+ underlies the os module. (Contributed by J. Raynor.)
+
+* The poplib module now supports POP over SSL. (Contributed by Hector
+ Urtubia.)
+
+* The profile module can now profile C extension functions. (Contributed
+ by Nick Bastin.)
+
+* The random module has a new method called getrandbits(N) that
+ returns a long integer *N* bits in length. The existing ~random.randrange
+ method now uses ~random.getrandbits where appropriate, making generation of
+ arbitrarily large random numbers more efficient. (Contributed by Raymond
+ Hettinger.)
+
+* The regular expression language accepted by the re module was extended
+ with simple conditional expressions, written as (?(group)A|B). *group* is
+ either a numeric group ID or a group name defined with (?P ...)
+ earlier in the expression. If the specified group matched, the regular
+ expression pattern *A* will be tested against the string; if the group didn't
+ match, the pattern *B* will be used instead. (Contributed by Gustavo Niemeyer.)
+
+* The re module is also no longer recursive, thanks to a massive amount
+ of work by Gustavo Niemeyer. In a recursive regular expression engine, certain
+ patterns result in a large amount of C stack space being consumed, and it was
+ possible to overflow the stack. For example, if you matched a 30000-byte string
+ of a characters against the expression (a|b)+, one stack frame was
+ consumed per character. Python 2.3 tried to check for stack overflow and raise
+ a RuntimeError exception, but certain patterns could sidestep the
+ checking and if you were unlucky Python could segfault. Python 2.4's regular
+ expression engine can match this pattern without problems.
+
+* The signal module now performs tighter error-checking on the parameters
+ to the signal.signal function. For example, you can't set a handler on
+ the ~signal.SIGKILL signal; previous versions of Python would quietly accept
+ this, but 2.4 will raise a RuntimeError exception.
+
+* Two new functions were added to the socket module. ~socket.socketpair
+ returns a pair of connected sockets and getservbyport(port) looks up the
+ service name for a given port number. (Contributed by Dave Cole and Barry
+ Warsaw.)
+
+* The !sys.exitfunc function has been deprecated. Code should be using
+ the existing atexit module, which correctly handles calling multiple exit
+ functions. Eventually !sys.exitfunc will become a purely internal
+ interface, accessed only by atexit.
+
+* The tarfile module now generates GNU-format tar files by default.
+ (Contributed by Lars Gustäbel.)
+
+* The threading module now has an elegantly simple way to support
+ thread-local data. The module contains a ~threading.local class whose attribute
+ values are local to different threads. ::
+ 
+ 
+ 
+ 
+ 
+ and !url attributes. You can subclass ~threading.local to initialize
+ attributes or to add methods. (Contributed by Jim Fulton.)
+
+* The timeit module now automatically disables periodic garbage
+ collection during the timing loop. This change makes consecutive timings more
+ comparable. (Contributed by Raymond Hettinger.)
+
+* The weakref module now supports a wider variety of objects including
+ Python functions, class instances, sets, frozensets, deques, arrays, files,
+ sockets, and regular expression pattern objects. (Contributed by Raymond
+ Hettinger.)
+
+* The xmlrpclib module now supports a multi-call extension for
+ transmitting multiple XML-RPC calls in a single HTTP operation. (Contributed by
+ Brian Quinlan.)
+
+* The !mpz, !rotor, and !xreadlines modules have been
+ removed.
+
+.. ======================================================================
+.. whole new modules get described in subsections here
+.. =====================
+
+cookielib
+ 
+The cookielib library supports client-side handling for HTTP cookies,
+mirroring the Cookie module's server-side cookie support. Cookies are
+stored in cookie jars; the library transparently stores cookies offered by the
+web server in the cookie jar, and fetches the cookie from the jar when
+connecting to the server. As in web browsers, policy objects control whether
+cookies are accepted or not.
+
+In order to store cookies across sessions, two implementations of cookie jars
+are provided: one that stores cookies in the Netscape format so applications can
+use the Mozilla or Lynx cookie files, and one that stores cookies in the same
+format as the Perl libwww library.
+
+urllib2 has been changed to interact with cookielib :
+~urllib.request.HTTPCookieProcessor manages a cookie jar that is used when accessing
+URLs.
+
+This module was contributed by John J. Lee.
+
+.. ==================
+
+doctest
+ 
+The doctest module underwent considerable refactoring thanks to Edward
+Loper and Tim Peters. Testing can still be as simple as running
+doctest.testmod, but the refactorings allow customizing the module's
+operation in various ways
+
+The new ~doctest.DocTestFinder class extracts the tests from a given object's
+docstrings::
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+The new ~doctest.DocTestRunner class then runs individual tests and can produce
+a summary of the results::
+ 
+ 
+ 
+ 
+
+The above example produces the following output::
+ 
+ 
+ 
+ 
+ 
+
+~doctest.DocTestRunner uses an instance of the ~doctest.OutputChecker class to
+compare the expected output with the actual output. This class takes a number
+of different flags that customize its behaviour; ambitious users can also write
+a completely new subclass of ~doctest.OutputChecker.
+
+The default output checker provides a number of handy features. For example,
+with the doctest.ELLIPSIS option flag, an ellipsis (...) in the
+expected output matches any substring, making it easier to accommodate outputs
+that vary in minor ways::
+ 
+ 
+ 
+ 
+ 
+
+Another special string, , matches a blank line::
+ 
+ 
+ 
+ 
+ 
+
+Another new capability is producing a diff-style display of the output by
+specifying the doctest.REPORT_UDIFF (unified diffs),
+doctest.REPORT_CDIFF (context diffs), or doctest.REPORT_NDIFF
+(delta-style) option flags. For example::
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+Running the above function's tests with doctest.REPORT_UDIFF specified,
+you get the following output:
+ 
+
+Build and C API Changes
+ 
+Some of the changes to Python's build process and to the C API are:
+
+* Three new convenience macros were added for common return values from
+ extension functions: :cPy_RETURN_NONE, :cPy_RETURN_TRUE, and
+ :cPy_RETURN_FALSE. (Contributed by Brett Cannon.)
+
+* Another new macro, :cPy_CLEAR, decreases the reference count of
+ *obj* and sets *obj* to the null pointer. (Contributed by Jim Fulton.)
+
+* A new function, PyTuple_Pack(N, obj1, obj2, ..., objN), constructs
+ tuples from a variable length argument list of Python objects. (Contributed by
+ Raymond Hettinger.)
+
+* A new function, PyDict_Contains(d, k), implements fast dictionary
+ lookups without masking exceptions raised during the look-up process.
+ (Contributed by Raymond Hettinger.)
+
+* The :cPy_IS_NAN macro returns 1 if its float or double argument
+ *X* is a NaN. (Contributed by Tim Peters.)
+
+* C code can avoid unnecessary locking by using the new
+ :c!PyEval_ThreadsInitialized function to tell if any thread operations
+ have been performed. If this function returns false, no lock operations are
+ needed. (Contributed by Nick Coghlan.)
+
+* A new function, :cPyArg_VaParseTupleAndKeywords, is the same as
+ :cPyArg_ParseTupleAndKeywords but takes a :cva_list instead of a
+ number of arguments. (Contributed by Greg Chapman.)
+
+* A new method flag, :cMETH_COEXIST, allows a function defined in slots
+ to co-exist with a :cPyCFunction having the same name. This can halve
+ the access time for a method such as !set.__contains__. (Contributed by
+ Raymond Hettinger.)
+
+* Python can now be built with additional profiling for the interpreter itself,
+ intended as an aid to people developing the Python core. Providing
+ !--enable-profiling to the configure script will let you
+ profile the interpreter with gprof, and providing the
+ !--with-tsc switch enables profiling using the Pentium's
+ Time-Stamp-Counter register. Note that the !--with-tsc switch is slightly
+ misnamed, because the profiling feature also works on the PowerPC platform,
+ though that processor architecture doesn't call that register "the TSC
+ register". (Contributed by Jeremy Hylton.)
+
+* The :c!tracebackobject type has been renamed to
+ :c!PyTracebackObject.
+
+.. ======================================================================
+
+Port-Specific Changes
+ 
+* The Windows port now builds under MSVC++ 7.1 as well as version 6.
+ (Contributed by Martin von Löwis.)
+
+.. ======================================================================
+
+Porting to Python 2.4
+ 
+This section lists previously described changes that may require changes to your
+code:
+
+* Left shifts and hexadecimal/octal constants that are too large no longer
+ trigger a FutureWarning and return a value limited to 32 or 64 bits;
+ instead they return a long integer.
+
+* Integer operations will no longer trigger an !OverflowWarning. The
+ !OverflowWarning warning will disappear in Python 2.5.
+
+* The zip built-in function and !itertools.izip now return an
+ empty list instead of raising a TypeError exception if called with no
+ arguments.
+
+* You can no longer compare the ~datetime.date and ~datetime.datetime instances
+ provided by the datetime module. Two instances of different classes
+ will now always be unequal, and relative comparisons ( ) will raise
+ a TypeError.
+
+* !dircache.listdir now passes exceptions to the caller instead of
+ returning empty lists.
+
+* LexicalHandler.startDTD 
+ used to receive the public and system IDs in
+ the wrong order. This has been corrected; applications relying on the wrong
+ order need to be fixed.
+
+* fcntl.ioctl now warns if the *mutate* argument is omitted and
+ relevant.
+
+* The tarfile module now generates GNU-format tar files by default.
+
+* Encountering a failure while importing a module no longer leaves a
+ partially initialized module object in sys.modules.
+
+* None is now a constant; code that binds a new value to the name
+ None is now a syntax error.
+
+* The signal.signal function now raises a RuntimeError exception
+ for certain illegal values; previously these errors would pass silently. For
+ example, you can no longer set a handler on the ~signal.SIGKILL signal.
+
+.. ======================================================================
+
+.. _24acks:
+
+Acknowledgements
+ 
+The author would like to thank the following people for offering suggestions,
+corrections and assistance with various drafts of this article: Koray Can,
+Hye-Shik Chang, Michael Dyck, Raymond Hettinger, Brian Hurt, Hamish Lawson,
+Fredrik Lundh, Sean Reifschneider, Sadruddin Rejeb.

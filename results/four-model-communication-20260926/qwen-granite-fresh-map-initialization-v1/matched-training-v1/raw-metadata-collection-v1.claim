@@ -1,0 +1,10 @@
+{
+  "config_sha256": "62416e5c5823a69e5ce930b113be9414baa682a68c5a4413b88d4ffd5d5f8e3a",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "semantic_validation_pending": true,
+  "unix": 1791275333.1809149,
+  "winner_selected": false
+}

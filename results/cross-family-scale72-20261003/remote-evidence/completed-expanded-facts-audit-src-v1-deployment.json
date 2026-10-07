@@ -1,0 +1,12 @@
+{
+  "audits_launched": false,
+  "completed_evaluation_supervisor_sha256": "21c1506f71e06a48165fa83c2ceb52c4120942e404e7a7b75ae8ecf5d22709d0",
+  "files": {
+    "run_completed_expanded_facts_audits_v1.py": "12f56af4a5b5849d35cdeb8c2f977f1b59b6f81ba04174519f0d32c4154f6da7",
+    "run_completed_expanded_facts_decode_audit_v1.py": "ddbbc0ed458a732e654b16d3e7d8c87babdd5e813b153ba20d13fa15bbbd14f7"
+  },
+  "lock_inode": 26062851,
+  "manifest_sha256": "089c19556dc6d3d7705ee4154183c0b70791927a5610df9fb0a97bed070635f5",
+  "remote_time": 1791321216.3825593,
+  "version": "completed-expanded-facts-audit-src-v1"
+}

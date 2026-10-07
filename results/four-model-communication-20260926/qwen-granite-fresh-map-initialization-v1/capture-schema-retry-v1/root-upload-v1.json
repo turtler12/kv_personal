@@ -1,0 +1,94 @@
+{
+  "bundle": {
+    "bytes": 1160,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/capture-schema-retry-v1/bundle-v1.json",
+    "sha256": "23e70d9a7f809fa74d2b123a4ebc18155a598c9992f837eceeff1fb383ecae0a"
+  },
+  "code_review": {
+    "bytes": 1113,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/capture-schema-retry-v1/operator-independent-review-v1.json",
+    "sha256": "99b1c58e5a93b11be3a32c18600d9d66baaf5d43d939423e75755e36067cd726"
+  },
+  "config": {
+    "bytes": 7856,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/capture-schema-retry-v1/protocol-gh200-v1.json",
+    "sha256": "8bd9b9ecc689adb9a2a105f438d5054fd9476253174f86dec5cb6eadc9098a61"
+  },
+  "config_sha256": "8bd9b9ecc689adb9a2a105f438d5054fd9476253174f86dec5cb6eadc9098a61",
+  "error": null,
+  "error_type": null,
+  "evidence": [
+    {
+      "action": "mkdir",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/capture-schema-retry-v1/upload-v1.mkdir.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 0,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/capture-schema-retry-v1/upload-v1.mkdir.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "action": "archive",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/capture-schema-retry-v1/upload-v1.archive.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 0,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/capture-schema-retry-v1/upload-v1.archive.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "action": "manifest",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/capture-schema-retry-v1/upload-v1.manifest.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 0,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/capture-schema-retry-v1/upload-v1.manifest.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "action": "install",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/capture-schema-retry-v1/upload-v1.install.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 216,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/capture-schema-retry-v1/upload-v1.install.stdout",
+        "sha256": "1d6cfead7629b0c99c2ee732a128bfd3b59bc17bd54de9a8d76ad9f72f368058"
+      }
+    }
+  ],
+  "finished_unix": 1791269266.269205,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "result": {
+    "archive_sha256": "1a63dd2c90e73d4f94395cef6d7f0687c42631d61ea83814c4b5004132f68cdd",
+    "installed_files": 23,
+    "manifest_sha256": "cede78d25e543442181b1051e9dfef10428ab3f5dc8670df2aed84f1f60b5807",
+    "tensor_files": 0
+  },
+  "route_qualified": false,
+  "schema": "qwen-granite-fresh-map-initialization-screen-operator-receipt/v1",
+  "stage": "upload",
+  "started_unix": 1791269259.42434,
+  "success": true,
+  "winner_selected": false
+}

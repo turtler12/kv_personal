@@ -1,57 +1,51 @@
-# Llama 3.1 8B → Qwen2.5 72B: quality remains unresolved
+# Llama 3.1 8B → Qwen2.5 72B: fresh final passes all 79 gates
 
-The latest independently validated diagnostic replaced the first 20 target cache layers with native Qwen K/V. It scored **482/512**, below full mapped transfer's **493/512** and native Qwen's **506/512** across the same original/swapped development requests. It rescued **one** mapped error and introduced **twelve** regressions. At original-context 8K, the hybrid scored **59/64**, versus mapped **60/64** and native **64/64**. This fixed intervention does not justify adding native prefill or promoting a hybrid serving implementation.
+The frozen expanded-facts candidate passes **all 79 unchanged gates on the completed fresh final**, independently verified from raw results and original-host CPU proofs. Dense and sparse transfer each score **249/256 (97.27%)**, versus native Qwen **256/256**. At 8K, sparse transfer scores **61/64 (95.31%)**, with median time to the first answer logit **518.47 ms** versus native **2181.84 ms**, and **76.23% median paired time saved**. Transfer uses **four H100s**; the native baseline uses **three**.
 
-Both zero-source mapping and literal zero upper-cache controls scored **0/512**, despite retaining the native first 20 layers. When only the Llama source changed on the 64 changed-answer cases, **57/64** answers followed the changed source, **0/64** followed the retained original native context, and **7/64** matched neither. The transferred context remains necessary in this diagnostic; the native early context did not repair its remaining errors.
+The exact same mapper checkpoint, expanded-facts-v1 update **512**, supplies both quality and timing. It was selected before final evaluation from updates 0/128/256/384/512 by the frozen development selector: highest accuracy, then lower first-token NLL, then earliest step. Its selector score was **499/512 (97.46%)**. No checkpoint selection, tuning, or retry used final outcomes. Checkpoint SHA256: `6862f4c1a5b83dfe325a73ba066155d4b8ba02c0af4d4667dcfe47124f03cad2`.
 
-All **2,816 rows**, **1,024 baseline anchors**, tokenization, observed EOS IDs, controls, cache geometry and immutable source/checkpoint bindings passed independent checks, including an original-host CPU decoding audit. This diagnostic used full native prefill and establishes **no speed gain**. The original 79 development gates remain unchanged and the final set remains unused. Results remain synthetic recall on trained context lengths, not general-language capability.
+## Fresh-final quality and paired latency
 
-[Diagnostic report](DIAGNOSTIC-early-layer-paired-v1-RESULTS.md), [quality PNG](diagnostic-early-layer-paired-v1-quality.png), [quality PDF](diagnostic-early-layer-paired-v1-quality.pdf), [source-dependence PNG](diagnostic-early-layer-paired-v1-source-dependence.png), [source-dependence PDF](diagnostic-early-layer-paired-v1-source-dependence.pdf), [raw rows](remote-evidence/early-layer-paired-v1/rows.jsonl), [canonical validation](remote-evidence/early-layer-paired-v1/independent-validation.json).
+- **1K:** native **64/64**; dense and sparse **63/64 (98.44%)**. Median first-logit time: native **252.65 ms**, dense **132.96 ms**, sparse **130.60 ms**. Paired sparse savings **48.30%**.
+- **2K:** native **64/64**; dense and sparse **63/64 (98.44%)**. Median first-logit time: native **513.75 ms**, dense **188.96 ms**, sparse **179.32 ms**. Paired sparse savings **65.11%**.
+- **4K:** native **64/64**; dense and sparse **62/64 (96.88%)**. Median first-logit time: native **1039.33 ms**, dense **327.47 ms**, sparse **286.04 ms**. Paired sparse savings **72.46%**.
+- **8K:** native **64/64**; dense and sparse **61/64 (95.31%)**. Median first-logit time: native **2181.84 ms**, dense **680.85 ms**, sparse **518.47 ms**. Paired sparse savings **76.23%**.
 
-The most recent validated pure-transfer quality/latency benchmark remains below. The campaign is still active; the diagnostic has not changed its acceptance status.
+Each length has 64 questions and 192 primary-arm timing observations from three balanced paired repeats per question. Paired savings are the median of matched case/repeat percentage savings. At 8K, one additional error would fail both the 95% accuracy minimum and the five-percentage-point gap limit.
 
-## Most recent pure-transfer benchmark
+![Fresh-final quality](/Users/medha/Desktop/yc/kv_cache/results/cross-family-scale72-20261003/fresh-final-expanded-facts-v1-quality.png)
 
-Llama 3.1 8B → Qwen2.5 72B sparse transfer scores **60/64 (93.75%) at 8K**, versus native Qwen's **64/64**. Median time to the first answer logit is **517.02 ms** versus **2178.44 ms** natively; median paired time saved is **76.27%**. Independent validation confirms **75/79 development gates pass**. This candidate is rejected; **the final set remains unused**.
+![Fresh-final latency](/Users/medha/Desktop/yc/kv_cache/results/cross-family-scale72-20261003/fresh-final-expanded-facts-v1-latency.png)
 
-Training candidate `hardest-record-color-v1` was evaluated by `hardest-record-color-evaluation-v1`. Update **96** is the selected checkpoint for quality and timing, scoring **496/512 (96.88%)** on the frozen short-context selector. Checkpoint SHA256: `e765e262ef457144df08233bb3392078d1f0aaf87f2a568b7f940ccd3bac4425`.
+[Quality PNG](fresh-final-expanded-facts-v1-quality.png), [quality PDF](fresh-final-expanded-facts-v1-quality.pdf), [latency PNG](fresh-final-expanded-facts-v1-latency.png), [latency PDF](fresh-final-expanded-facts-v1-latency.pdf). Root's separate [visual review](fresh-final-expanded-facts-v1-visual-review.json) passed for both PNGs and rendered PDFs.
 
-## Quality and latency
+## Controls and independent checks
 
-- **1K:** native 63/64; dense 63/64; sparse 63/64 (98.44%). Median first-logit time: native 252.53 ms, dense 131.66 ms, sparse 129.26 ms. Paired sparse savings 48.84%.
-- **2K:** native 63/64; dense 64/64; sparse 64/64 (100.00%). Median first-logit time: native 513.37 ms, dense 188.38 ms, sparse 178.75 ms. Paired sparse savings 65.16%.
-- **4K:** native 64/64; dense 62/64; sparse 61/64 (95.31%). Median first-logit time: native 1039.34 ms, dense 326.82 ms, sparse 285.66 ms. Paired sparse savings 72.51%.
-- **8K:** native 64/64; dense 60/64; sparse 60/64 (93.75%). Median first-logit time: native 2178.44 ms, dense 678.90 ms, sparse 517.02 ms. Paired sparse savings 76.27%.
+Dense and sparse saved generated IDs, answer text, correctness, and recorded termination agree across **768/768** paired observations. Native and split-native also agree. Source-zero and target-zero score **0/256**; no-context scores **44/256 (17.19%)**. All **256** final questions have changed counterfactual answers: wrong-source follows the changed answer on **250/256**, and wrong-native on **256/256**; both score **0/256** against the original answer. There is no unchanged-answer final stratum. All timing logits are finite.
 
-![Development quality](/Users/medha/Desktop/yc/kv_cache/results/cross-family-scale72-20261003/development-hardest-record-color-v1-quality.png)
+The fresh final contains **64 held-out bases × four lengths**, with **one question per base per length**, for 256 questions. The same base recurs across lengths, so those 256 questions and repeated timings are not independent fact sets. The original-host CPU audit verifies all **128 original/counterfactual factual identities** belong to the test split, with **zero overlap** with train/dev/warmup identities or historical exclusions. It also checks tokenization, **512 answer-plus-EOS supervision pairs**, exact generated-answer decoding, and arm-specific forward/cache geometry. Final input cases and private token arrays were not exported.
 
-![Development latency](/Users/medha/Desktop/yc/kv_cache/results/cross-family-scale72-20261003/development-hardest-record-color-v1-latency.png)
+The local strict validator reproduces all **3,840 paired/control rows**, output and checkpoint provenance, quality/latency arithmetic, and all 79 gates without reading private final cases. GPU and CPU terminal receipts both report exit zero. The [independent delivery review](remote-evidence/independent-final-delivery-review-v1.json) also passes. The omitted terminal EOS ID remains a limitation: saved IDs exclude that token, so checks establish recorded termination and forward/cache geometry, while the omitted terminal ID itself cannot be recovered. Teacher-forcing EOS supervision is checked separately.
 
-## What changed and what failed
+## Scope and timing boundary
 
-The single training intervention adds a hinge margin against the strongest non-gold record-color answer. It preserves the record-order predecessor's four contexts per update and the same 1K, 2K, 4K, and 8K training coverage. The comparison therefore holds context count per update fixed relative to that predecessor, while the frozen language models and development protocol remain unchanged.
+This is **synthetic eight-record recall**. All **1K, 2K, 4K, and 8K lengths occur in training**; the final result does not establish context extrapolation or general-language capability. It supports performance on these held-out factual identities under the frozen protocol.
 
-The intervention does not change sparse development behavior. Sparse answer text matches the record-order candidate for **768/768 paired observations**, with the same eight errors across 256 questions. Wrong-source output also matches for **256/256 observations**, retaining the same 11 counterfactual errors. Native output is likewise unchanged for 768/768 observations.
+Latency includes fresh Llama source prefill, translated-cache construction, and cold metadata through the first answer logit. Model loading and full-answer decoding are excluded. Serving uses BF16 models with identical receiver placement; the extra transfer GPU hosts the source and mapper. The medians are descriptive first-logit latency results, with no equal-GPU-count throughput claim.
 
-Dense transfer changes one unique 4K question across its three repeats and fixes that question, reducing dense errors from eight to seven. The resulting dense/sparse mismatch creates one new failed parity gate; it is not a sparse recall improvement. The prior three failed gates remain unresolved:
+Expanded training retains 128 bases and adds 384, for **512 distinct bases**, **2,048 contexts**, and **512 optimizer updates**. Training diversity, the **4× update/context budget and associated compute**, and checkpoint cadence changed together. This comparison does not isolate a causal diversity benefit. The identity registry read held-out dev/test file bytes to project stored exclusion identities; those identities excluded training overlap, and held-out outcomes were not used for generation or selection.
 
-- Dense and sparse saved outputs differ on one 4K question across three repeats, so exact generated-token/EOS parity fails (**765/768** matches).
-- On changed-answer swapped-source cases at 4K, recall remains **14/16 (87.5%)**, below **90%**.
-- At 8K, sparse accuracy remains **93.75%**, below the fixed **95%** minimum.
-- The 8K gap from native remains **6.25 percentage points**, above the five-point maximum.
+## Development and preserved attempts
 
-Native/split-native checks and finite-logit checks pass. Zeroed-source and zeroed-target controls each score 0/256; no-context scores 8/256. The selected step and selector correctness are unchanged from the record-order predecessor, although the selected checkpoint hash is candidate-specific.
+Before final admission, the selected candidate passed all **79 development gates**: dense and sparse scored **250/256**, versus native **254/256**; 8K sparse scored **61/64**, with **76.21%** paired savings. Development used eight shared fact sets per length and was reused adaptively across candidates, so it remains selection evidence. [Development quality PNG](development-expanded-facts-v1-quality.png), [quality PDF](development-expanded-facts-v1-quality.pdf), [latency PNG](development-expanded-facts-v1-latency.png), [latency PDF](development-expanded-facts-v1-latency.pdf), [raw JSON](development-expanded-facts-v1-raw.json), and [independent audit](remote-evidence/expanded-facts-evaluation-v1/independent-development-validation.json) remain available.
 
-## Verification and limits
+Earlier rejected and diagnostic attempts remain intact. The preceding hardest-record-color transfer candidate passed **75/79 gates**, with **60/64 at 8K**. The native-early-cache diagnostic scored **482/512**, below mapped **493/512** and native **506/512**, and justified no speed claim. See the [preserved pre-final report](history/RESULTS-before-fresh-final-expanded-facts-20261006T2216Z.md), [earlier report](history/RESULTS-before-expanded-facts-20261006T2125Z.md), and [diagnostic report](DIAGNOSTIC-early-layer-paired-v1-RESULTS.md).
 
-The strict independent validator recomputed all **3,840 paired/control rows**, **2,560 selector rows**, checkpoint selection, exact saved answer tokens and termination flags, complete pair geometry, paired latency, and all **79 gates**. The independent raw-results review compared every output with the record-order campaign. Original-host CPU audits supplied **15 proof/receipt files** covering tokenization and answer/EOS supervision, checkpoints and frozen state, hardest-record-color preparation, private-input hashes, generated-token decoding, and forward/cache geometry. All 20 evaluation artifacts were retrieved. Private training arrays, checkpoint/model payloads, frozen dataset contents, and final artifacts were not transferred.
+## Complete evidence
 
-These are adaptive synthetic eight-record recall development results. Each length has 64 dependent questions from eight shared fact sets. All 1K–8K lengths occur in training. This does not establish general-language capability, extrapolation beyond trained lengths, or fresh-final performance. Multiple candidates have used this development set; it remains selection evidence.
+[Complete raw JSON](fresh-final-expanded-facts-v1-raw.json) contains all 3,840 rows in saved order, the actual summary and provenance, canonical validation, CPU proof, selected checkpoint record, terminal receipts, and source hashes. Its rows round-trip byte-for-byte to the [original JSONL](remote-evidence/expanded-facts-fresh-final-v1/final/rows.jsonl). [Summary](remote-evidence/expanded-facts-fresh-final-v1/final/summary.json), [provenance](remote-evidence/expanded-facts-fresh-final-v1/provenance.json), [canonical final validation](remote-evidence/expanded-facts-fresh-final-v1/independent-final-validation.json), and [original-host CPU proof](remote-evidence/expanded-facts-fresh-final-v1/audits-v1/final-cpu-audit.json) are also linked separately.
 
-Latency has three balanced paired repeats per question and includes fresh Llama source prefill, translated-cache construction, and cold metadata through the first answer logit. Native Qwen uses **three H100s**, while transfer uses **four H100s**. Model loading and full-answer decoding are excluded. This is not an equal-GPU-count throughput result. The plotted values are descriptive medians without confidence bands; questions within each fact set are dependent.
-
-The producer omits terminal EOS IDs from saved generated IDs. Recorded termination and forward/cache geometry were checked, but omitted terminal IDs cannot be recovered. Selector rows omit per-row checkpoint/stage fields; all ten selector products are hash-bound to verified checkpoints and terminal supervisor evidence at the file level.
-
-Canonical independent audit SHA256: `47626d45e6eabca058f2c4ceeb00d4b234bd7cb6bb462483ed1bee6b0bd4c9da`. Independent raw-results review SHA256: `559014779e4317363b9be98a1f0c6bb75951acdcaa2c3b345ac2cd1d0a5c3465`.
-
-[Independent audit](/Users/medha/Desktop/yc/kv_cache/results/cross-family-scale72-20261003/remote-evidence/hardest-record-color-evaluation-v1/independent-development-validation.json), [independent raw-results review](/Users/medha/Desktop/yc/kv_cache/results/cross-family-scale72-20261003/remote-evidence/hardest-record-color-evaluation-v1-independent-raw-results-review.json), [raw paired rows](/Users/medha/Desktop/yc/kv_cache/results/cross-family-scale72-20261003/remote-evidence/hardest-record-color-evaluation-v1/development/paired-rows.jsonl), and [selection](/Users/medha/Desktop/yc/kv_cache/results/cross-family-scale72-20261003/remote-evidence/hardest-record-color-evaluation-v1/development/selection.json). PNG and PDF figures were visually checked.
+- Raw delivery SHA256: `b907da15aeba8036cc7acb34a7fff569c4a032a8ef59172cba85d30f712c8f29`.
+- Original rows SHA256: `6a18d671b876d7748d81e20144592398f413b825f15e0e79344659987d2c4177`.
+- Canonical final validation SHA256: `95ed1757972c13601fe4544726913eb216619ad412a553c92d5b09138a243ca9`.
+- Final validator SHA256: `be5ee0037018ee12b050e398e06d5055eaa6ebf1af190ae17e3cc716f6e5640e`.

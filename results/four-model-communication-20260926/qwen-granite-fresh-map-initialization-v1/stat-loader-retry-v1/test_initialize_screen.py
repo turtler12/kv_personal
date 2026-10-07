@@ -1,0 +1,639 @@
+from __future__ import annotations
+
+import importlib.util
+import hashlib
+import json
+import types
+from pathlib import Path
+from typing import Any, Mapping
+
+import pytest
+
+
+ROOT = Path(__file__).resolve().parent
+STUDY_ROOT = ROOT.parent
+RESULTS_ROOT = STUDY_ROOT.parent
+
+
+def load_driver() -> Any:
+    spec = importlib.util.spec_from_file_location(
+        "fresh_map_initialize_screen", ROOT / "initialize_screen.py"
+    )
+    assert spec and spec.loader
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+driver = load_driver()
+
+
+def test_config_envelope_is_exact() -> None:
+    binding = {"path": "/tmp/evidence", "bytes": 1, "sha256": "0" * 64}
+    config = {
+        key: dict(binding)
+        for key in driver.TOP_KEYS
+        - {
+            "schema",
+            "worker_id",
+            "seed",
+            "code",
+            "cuda",
+            "lock",
+            "limits",
+            "output_root",
+            "timeout_seconds",
+            "inner_timeout_seconds",
+            "flags",
+        }
+    }
+    config.update(
+        {
+            "schema": driver.CONFIG_SCHEMA,
+            "worker_id": driver.WORKER,
+            "seed": driver.SEED,
+            "code": {key: dict(binding) for key in driver.CODE_KEYS},
+            "cuda": {
+                "gpu_uuid": "GPU-fixed",
+                "device": "cuda:0",
+                "external_owner_baseline": [],
+                **driver.LIMITS,
+            },
+            "lock": {"path": "/tmp/lock"},
+            "limits": driver.LIMITS,
+            "output_root": driver.OUTPUT_ROOT,
+            "timeout_seconds": driver.TIMEOUT,
+            "inner_timeout_seconds": driver.INNER_TIMEOUT,
+            "flags": driver.FLAGS,
+        }
+    )
+    raw = json.dumps(config, sort_keys=True).encode()
+    import hashlib
+
+    driver.validate_config(config, raw, hashlib.sha256(raw).hexdigest())
+    config["timeout_seconds"] = driver.TIMEOUT + 1
+    with pytest.raises(driver.InitializationScreenError, match="envelope"):
+        driver.validate_config(config, raw, hashlib.sha256(raw).hexdigest())
+
+
+def test_load_initialization_pairs_uses_same_fd_stats_and_alignment(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    torch = pytest.importorskip("torch")
+    case_id = "case-1"
+    article = "a" * 64
+    source_prefix = [1, 2]
+    target_prefix = [1, 2, 3]
+    source_trace = [{"purpose": "source"}]
+    target_trace = [{"purpose": "target"}]
+    source_proof = {"source": True}
+    target_proof = {"target": True}
+    source = torch.arange(36 * 2 * 2048, dtype=torch.float32).reshape(36, 2, 2048)
+    target = torch.arange(40 * 3 * 2048, dtype=torch.float32).reshape(40, 3, 2048)
+    source_path, target_path = tmp_path / "source.pt", tmp_path / "target.pt"
+    torch.save(
+        {
+            "schema": "qwen-granite-matched-fresh-coverage-source-capture/v1",
+            "case_id": case_id,
+            "article_sha256": article,
+            "source": source,
+            "source_geometry": {"side": "source"},
+            "prefix_ids": source_prefix,
+            "source_only_trace": source_trace,
+            "prefill_proof": source_proof,
+            "source_model_identity": "qwen",
+            "source_artifact_manifest_sha256": "b" * 64,
+        },
+        source_path,
+    )
+    torch.save(
+        {
+            "schema": "qwen-granite-adapter-fit-target-capture/v1",
+            "case_id": case_id,
+            "article_sha256": article,
+            "target": target,
+            "target_geometry": {"side": "target"},
+            "prefix_ids": target_prefix,
+            "source_trace": target_trace,
+            "prefill_proof": target_proof,
+        },
+        target_path,
+    )
+
+    class Plan:
+        @staticmethod
+        def to_dense():
+            return torch.tensor([[1.0, 0.0], [0.5, 0.5], [0.0, 1.0]])
+
+    rendering = types.SimpleNamespace(alignment_plan=lambda *_args, **_kwargs: Plan())
+    ordered = [
+        {
+            "case_id": case_id,
+            "source_stat": {
+                **driver.stat_identity(source_path),
+                "case_id": case_id,
+                "kind": "source",
+            },
+            "target_stat": {
+                **driver.stat_identity(target_path),
+                "case_id": case_id,
+                "kind": "target",
+            },
+            "source_metadata": {
+                "article_sha256": article,
+                "shape": list(source.shape),
+                "source_geometry": {"side": "source"},
+                "prefix_ids_sha256": driver.canonical(source_prefix),
+                "source_only_trace": source_trace,
+                "prefill_proof": source_proof,
+                "source_model_identity": "qwen",
+                "source_artifact_manifest_sha256": "b" * 64,
+            },
+            "target_metadata": {
+                "article_sha256": article,
+                "shape": list(target.shape),
+                "target_geometry": {"side": "target"},
+                "prefix_ids_sha256": driver.canonical(target_prefix),
+                "source_trace": target_trace,
+                "prefill_proof": target_proof,
+            },
+        }
+    ]
+    pairs = driver.load_initialization_pairs(ordered, rendering, torch)
+    assert len(pairs) == 1
+    assert tuple(pairs[0]["source"].shape) == (36, 3, 2048)
+    assert tuple(pairs[0]["target"].shape) == (40, 3, 2048)
+    source_stat = ordered[0]["source_stat"]
+    del source_stat["kind"]
+    with pytest.raises(driver.InitializationScreenError, match="stat tags changed"):
+        driver.load_initialization_pairs(ordered, rendering, torch)
+    source_stat["kind"] = "source"
+    source_stat["case_id"] = ""
+    with pytest.raises(driver.InitializationScreenError, match="stat tags changed"):
+        driver.load_initialization_pairs(ordered, rendering, torch)
+    source_stat["case_id"] = case_id
+    source_stat["case_id"] = "other-case"
+    with pytest.raises(driver.InitializationScreenError, match="stat tags changed"):
+        driver.load_initialization_pairs(ordered, rendering, torch)
+    source_stat["case_id"] = case_id
+    ordered[0]["source_stat"]["mtime_ns"] += 1
+    with pytest.raises(driver.InitializationScreenError, match="identity changed"):
+        driver.load_initialization_pairs(ordered, rendering, torch)
+
+    tagged_source = {
+        **driver.stat_identity(source_path),
+        "case_id": case_id,
+        "kind": "source",
+    }
+    real_stat_identity = driver.stat_identity
+
+    def changed_after_load(path: Path) -> dict[str, Any]:
+        value = real_stat_identity(path)
+        value["inode"] += 1
+        return value
+
+    monkeypatch.setattr(driver, "stat_identity", changed_after_load)
+    with pytest.raises(driver.InitializationScreenError, match="during load"):
+        driver._load_statted(tagged_source, torch)
+
+
+def test_actual_capture_metadata_joins_exact_stat_inventory(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    candidate = json.loads(
+        (
+            STUDY_ROOT / "initialization-capture-prerequisite-candidate-v1.json"
+        ).read_text()
+    )
+    stats = json.loads(
+        (STUDY_ROOT / "initialization-capture-stat-inventory-v1.json").read_text()
+    )
+    accepted = (
+        RESULTS_ROOT
+        / "qwen-granite-adapter-fit-map-retry-v1"
+        / "retrieved-v1"
+        / "run-v1"
+    )
+    source = json.loads((accepted / "source" / "captures.json").read_text())
+    target = json.loads(
+        (accepted / "initialization" / "target-captures.json").read_text()
+    )
+    identities = {row["path"]: row for row in stats["files"]}
+    monkeypatch.setattr(
+        driver,
+        "stat_identity",
+        lambda path: {
+            key: identities[str(path)][key]
+            for key in ("path", "bytes", "device", "inode", "mtime_ns", "mode")
+        },
+    )
+    result = driver._validate_capture_contract(candidate, stats, source, target)
+    assert len(result["ordered_pairs"]) == 16
+    assert len(result["stat_rows"]) == 32
+
+    changed = json.loads(json.dumps(candidate))
+    changed["pairs"][0]["source"]["geometry_sha256"] = "0" * 64
+    with pytest.raises(driver.InitializationScreenError, match="binding or identity"):
+        driver._validate_capture_contract(changed, stats, source, target)
+
+
+def test_constructs_two_fresh_routes_and_only_initializer_state_changes(
+    tmp_path: Path,
+) -> None:
+    torch = pytest.importorskip("torch")
+
+    class Adapter(torch.nn.Module):
+        def __init__(self, **_dimensions: Any) -> None:
+            super().__init__()
+            self.encoder = torch.nn.Parameter(torch.ones(2, 2))
+            self.decoder = torch.nn.Parameter(torch.ones(2, 2))
+            self.x_mean = torch.nn.Parameter(torch.ones(2))
+            self.x_scale = torch.nn.Parameter(torch.ones(2))
+            self.y_mean = torch.nn.Parameter(torch.ones(2))
+            self.y_scale = torch.nn.Parameter(torch.ones(2))
+            self.bias = torch.nn.Parameter(torch.ones(2))
+            self.residual_down = torch.nn.Parameter(torch.ones(2, 2))
+            self.residual_up = torch.nn.Parameter(torch.ones(2, 2))
+            self.register_buffer("selected", torch.zeros(40, dtype=torch.int64))
+
+    normalized = tuple(range(40))
+    direct = tuple(reversed(range(40)))
+
+    def mapped_class(
+        base_class: Any,
+        *,
+        arm: str,
+        route: tuple[int, ...],
+        torch: Any,
+        diagnostics_sink: dict[str, Any],
+        evidence_sink: Any,
+    ) -> Any:
+        class Mapped(base_class):
+            def __init__(self, **kwargs: Any) -> None:
+                super().__init__(**kwargs)
+                self.selected.copy_(torch.tensor(route, dtype=torch.int64))
+
+            def initialize(self, _pairs: Any, **_kwargs: Any) -> None:
+                with torch.no_grad():
+                    for name in ("decoder", "x_mean", "x_scale", "y_mean", "y_scale"):
+                        getattr(self, name).add_(2)
+                diagnostics_sink.update({"arm": arm, "reports": [arm]})
+                evidence_sink({"arm": arm, "layer": 0})
+
+        return Mapped
+
+    initializer = types.SimpleNamespace(
+        NORMALIZED_ARM=driver.ARMS[0],
+        DIRECT_ARM=driver.ARMS[1],
+        NORMALIZED_DEPTH=normalized,
+        EVALUATED_DIRECT=direct,
+        exact_mapped_ridge_adapter_class=mapped_class,
+    )
+    evidence = {
+        arm: tmp_path / f"{index}.jsonl" for index, arm in enumerate(driver.ARMS)
+    }
+    arms, proof = driver.construct_and_initialize_arms(
+        Adapter, {}, initializer, [{}], torch, evidence
+    )
+    assert tuple(int(x) for x in arms[driver.ARMS[0]].selected) == normalized
+    assert tuple(int(x) for x in arms[driver.ARMS[1]].selected) == direct
+    assert proof["pre_route_byte_identical"] is True
+    assert proof["only_selected_changed_at_route"] is True
+    assert proof["common_unfitted_state_identical"] is True
+    assert all(path.read_text() for path in evidence.values())
+
+
+def test_measurement_runs_native_once_then_two_arms_with_physical_zero(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    torch = pytest.importorskip("torch")
+    monkeypatch.setattr(torch.cuda, "synchronize", lambda: None)
+    monkeypatch.setattr(torch.cuda, "empty_cache", lambda: None)
+    calls: list[str] = []
+    runtime = types.SimpleNamespace(trace=[], model=object())
+
+    def continuation_logits(runtime: Any, _rendered: Any, *args: Any, **kwargs: Any):
+        purpose = kwargs.get("purpose") or args[-1]
+        calls.append(purpose)
+        runtime.trace = [{"purpose": purpose}]
+        return torch.zeros(64, 4)
+
+    def prefix_cache(runtime: Any, _rendered: Any, purpose: str):
+        calls.append(purpose)
+        runtime.trace = [{"purpose": purpose}]
+        return torch.ones(1)
+
+    scoring = types.SimpleNamespace(
+        validate_execution=lambda *_args, **kwargs: {"purpose": kwargs["purpose"]},
+        validate_prefill=lambda *_args, **kwargs: {"purpose": kwargs["purpose"]},
+        score_logits=lambda *_args: {
+            "kl_native_to_arm": 0.0,
+            "nll_delta": 0.0,
+            "native_nll": 1.0,
+            "arm_nll": 1.0,
+            "vocab_size": 4,
+            "scored_tokens": 64,
+            "target_ids_sha256": "b" * 64,
+        },
+    )
+    modules = {
+        "reference": types.SimpleNamespace(
+            _trace_cached=lambda *_args: True, require_frozen=lambda *_args: None
+        ),
+        "fit_probe": types.SimpleNamespace(
+            _render=lambda *_args: {
+                "prefix_ids": [1, 2, 3],
+                "continuation_ids": list(range(64)),
+                "target_ids": torch.zeros(64, dtype=torch.int64),
+                "geometry": {"target": True},
+            }
+        ),
+        "mesh_rendering": types.SimpleNamespace(
+            alignment_plan=lambda *_args, **_kwargs: object()
+        ),
+        "mesh_architectures": types.SimpleNamespace(
+            cache_to_content=lambda *_args: torch.ones(40, 3, 2048),
+            content_to_cache=lambda value, _model: value,
+        ),
+        "continuation_scoring": scoring,
+        "transfer_runtime": types.SimpleNamespace(
+            continuation_logits=continuation_logits, prefix_cache=prefix_cache
+        ),
+        "mesh_adapter": types.SimpleNamespace(
+            map_content=lambda _adapter, _source, _plan: torch.ones(40, 3, 2048)
+        ),
+        "transfer_controls": types.SimpleNamespace(
+            physical_zero=lambda source, _torch: (
+                torch.zeros_like(source),
+                {"physical_zero": True},
+            )
+        ),
+        "cache_error_metrics": types.SimpleNamespace(
+            compute_case_metrics=lambda *_args: [
+                {
+                    "layer": layer,
+                    "component": component,
+                    "sse": 1.0,
+                    "sst": 2.0,
+                    "normalized_error": 0.5,
+                }
+                for layer in range(40)
+                for component in ("key", "value")
+            ]
+        ),
+    }
+
+    class Arm:
+        def to(self, *_args: Any, **_kwargs: Any) -> "Arm":
+            return self
+
+    row = driver.measure_case(
+        case={
+            "id": "case",
+            "article_sha256": "a" * 64,
+            "prefix_bucket": "approximately-256",
+        },
+        source_record={
+            "source": types.SimpleNamespace(
+                to=lambda *_args, **_kwargs: torch.ones(36, 2, 2048)
+            ),
+            "source_geometry": {"source": True},
+        },
+        arms={arm: Arm() for arm in driver.ARMS},
+        runtime=runtime,
+        modules=modules,
+        torch=torch,
+    )
+    assert row["native"]["parity"]["argmax_matches"] == 64
+    assert [item["arm"] for item in row["arms"]] == list(driver.ARMS)
+    assert all(len(item["metric_rows"]) == 80 for item in row["arms"])
+    assert calls[:3] == [
+        "frozen_native_full",
+        "frozen_native_prefix",
+        "frozen_native_cached",
+    ]
+    assert calls[3:] == [
+        f"{driver.ARMS[0]}_mapped",
+        f"{driver.ARMS[0]}_physical_zero",
+        f"{driver.ARMS[1]}_mapped",
+        f"{driver.ARMS[1]}_physical_zero",
+    ]
+
+
+def test_cleanup_preserves_primary_and_records_secondary_failure() -> None:
+    primary = RuntimeError("primary")
+
+    def fail() -> None:
+        raise ValueError("cleanup")
+
+    failures = driver._run_cleanup_steps(primary, [("release", fail)])
+    assert failures == ["release: ValueError: cleanup"]
+    assert "secondary cleanup failure" in " ".join(getattr(primary, "__notes__", []))
+
+    with pytest.raises(ValueError, match="cleanup"):
+        driver._run_cleanup_steps(None, [("release", fail)])
+
+
+def test_actual_builder_metadata_resolves_nested_normalization_runtime(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Exercise real F -> NORM -> E prerequisite code with path/stat remapping only."""
+
+    operate_spec = importlib.util.spec_from_file_location(
+        "fresh_map_screen_operator_for_preflight", STUDY_ROOT / "operate_screen.py"
+    )
+    assert operate_spec and operate_spec.loader
+    operate = importlib.util.module_from_spec(operate_spec)
+    operate_spec.loader.exec_module(operate)
+    transport = operate.accepted_operator()
+
+    class CandidateSnapshots:
+        @staticmethod
+        def get(path: Path) -> tuple[bytes, dict[str, Any]]:
+            if path.name in {
+                "driver-independent-review-v1.json",
+                "launcher-independent-review-v1.json",
+                "collector-independent-review-v1.json",
+            }:
+                role = path.name.split("-")[0]
+                subject = (
+                    STUDY_ROOT
+                    / {
+                        "driver": "initialize_screen.py",
+                        "launcher": "launch_screen.py",
+                        "collector": "collect_screen.py",
+                    }[role]
+                )
+                subject_raw = subject.read_bytes()
+                value = {
+                    "approved": True,
+                    "reviewed_by": "/root/local_probe_review",
+                    role: transport.binding(subject_raw, str(subject)),
+                    **driver.FLAGS,
+                }
+                raw = transport.canonical(value)
+                record = transport.binding(raw, str(path))
+            else:
+                raw = path.read_bytes()
+                record = transport.binding(raw, str(path))
+            return raw, record
+
+    payload, config_raw = operate.build_payload(transport, CandidateSnapshots())
+    config = json.loads(config_raw)
+    assert len(payload) > 20
+
+    # Only metadata/code bytes are indexed. Tensor suffixes are never opened.
+    roots = (
+        STUDY_ROOT,
+        RESULTS_ROOT / "qwen-granite-input-normalization-diagnostic-v1",
+        RESULTS_ROOT / "qwen-granite-direct-map-quality-v1/evaluation-v1",
+        RESULTS_ROOT / "qwen-granite-generalization-v1",
+        RESULTS_ROOT / "qwen-granite-adapter-fit-map-retry-v1/retrieved-v1",
+    )
+    by_sha: dict[str, bytes] = {
+        hashlib.sha256(raw).hexdigest(): raw for raw in payload.values()
+    }
+    stat_rows: dict[str, dict[str, Any]] = {}
+
+    def visit(value: Any) -> None:
+        if isinstance(value, dict):
+            if {
+                "path",
+                "bytes",
+                "device",
+                "inode",
+                "mtime_ns",
+            } <= set(value):
+                stat_rows[str(value["path"])] = {
+                    key: value[key]
+                    for key in ("path", "bytes", "device", "inode", "mtime_ns", "mode")
+                    if key in value
+                }
+            for item in value.values():
+                visit(item)
+        elif isinstance(value, list):
+            for item in value:
+                visit(item)
+
+    for root in roots:
+        for path in root.rglob("*"):
+            if (
+                not path.is_file()
+                or path.suffix not in {".py", ".json", ".md"}
+                or path.stat().st_size > 20 << 20
+            ):
+                continue
+            raw = path.read_bytes()
+            by_sha.setdefault(hashlib.sha256(raw).hexdigest(), raw)
+            if path.suffix == ".json":
+                try:
+                    visit(json.loads(raw))
+                except (UnicodeDecodeError, json.JSONDecodeError):
+                    pass
+
+    original_load = driver.load_module
+    observed_stat_paths: list[str] = []
+
+    def resolve(record: Mapping[str, Any], *_args: Any) -> tuple[Path, bytes]:
+        raw = by_sha.get(str(record.get("sha256")))
+        if raw is None or len(raw) != record.get("bytes"):
+            raise AssertionError(f"missing metadata binding {record}")
+        return Path(str(record["path"])), raw
+
+    def stat_only(path: Path) -> dict[str, Any]:
+        observed_stat_paths.append(str(path))
+        try:
+            return dict(stat_rows[str(path)])
+        except KeyError as error:
+            raise AssertionError(f"unexpected stat path {path}") from error
+
+    def verified_load(name: str, path: Path, raw: bytes) -> Any:
+        module = original_load(name, path, raw)
+        if hasattr(module, "bound_bytes"):
+            module.bound_bytes = resolve
+        if hasattr(module, "read_regular"):
+            module.read_regular = lambda path: resolve(
+                next(
+                    record
+                    for record in _walk_bindings(config)
+                    if record.get("path") == str(path)
+                )
+            )[1]
+        if hasattr(module, "stat_identity"):
+            module.stat_identity = stat_only
+        if hasattr(module, "load_module"):
+            module.load_module = verified_load
+        return module
+
+    def _walk_bindings(value: Any):
+        if isinstance(value, dict):
+            if set(value) == {"path", "bytes", "sha256"}:
+                yield value
+            for item in value.values():
+                yield from _walk_bindings(item)
+        elif isinstance(value, list):
+            for item in value:
+                yield from _walk_bindings(item)
+
+    monkeypatch.setattr(driver, "bound_bytes", resolve)
+    monkeypatch.setattr(driver, "stat_identity", stat_only)
+    monkeypatch.setattr(driver, "load_module", verified_load)
+    validated = driver.validate_prerequisites(config)
+    runtime_reference = validated["reference"]
+    normalization_reference = validated["normalization_reference"]
+    for name in (
+        "load_helpers",
+        "resource_snapshot",
+        "resource_row",
+        "read_bound",
+        "stat_identity",
+    ):
+        assert callable(getattr(runtime_reference, name))
+    for name in (
+        "require_frozen",
+        "_adapter_manifest",
+        "_load_training_source",
+        "_trace_cached",
+        "_cleanup",
+    ):
+        assert callable(getattr(normalization_reference, name))
+    assert validated["reference_config"]["parity"] == driver.PARITY
+    assert validated["normalization_config"]["schema"].startswith(
+        "qwen-granite-input-normalization-"
+    )
+    assert len(validated["capture"]["stat_rows"]) == 32
+    tagged_keys = {
+        "path",
+        "bytes",
+        "device",
+        "inode",
+        "mtime_ns",
+        "mode",
+        "case_id",
+        "kind",
+    }
+    assert all(
+        set(pair[role]) == tagged_keys
+        for pair in validated["capture"]["ordered_pairs"]
+        for role in ("source_stat", "target_stat")
+    )
+    assert len(validated["measurement"]) == 32
+    modules = runtime_reference.load_helpers(validated["reference_config"])
+    assert sorted(modules) == [
+        "continuation_scoring",
+        "fit_probe",
+        "mesh_adapter",
+        "mesh_architectures",
+        "mesh_rendering",
+        "resource_guard",
+        "roster_runtime",
+        "selected_layer_training",
+        "transfer_controls",
+        "transfer_runtime",
+    ]
+    import torch
+
+    assert torch.cuda.is_initialized() is False
+    assert len(observed_stat_paths) == 161
+    assert len(set(observed_stat_paths)) == 97

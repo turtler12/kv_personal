@@ -1,5 +1,134 @@
 # OneTriangle Cache Studio
 
+## Inference endpoint
+
+The new `--chat` service implements `POST /v1/chat/completions`, `GET /v1/models`,
+and `GET /health` using the existing **Qwen3-8B → Qwen3-32B V4** mapper. Its
+runtime and HTTP tests pass locally. GPU experiments found that mapping the
+question/assistant prefix breaks V4 quality, so the supported mapped request
+uses the original **context plus question** boundary. Deployment evidence and
+current validation status are in
+`results/onetriangle-inference-endpoint-20261007/STATUS.md`.
+
+The deployed endpoint passed **498/512 mapped versus 494/512 native** held-out
+synthetic questions. At 8,000 prompt tokens, warmed internal first-token latency
+was **484 ms mapped versus 1,181 ms native (2.44×)**. This is the task-trained
+context/question path; full-chat mapping failed quality and is not served.
+Use the [runbook](../../results/onetriangle-inference-endpoint-20261007/RUNBOOK.md)
+for the current local endpoint and tested example. Full evidence is in the
+[validation record](../../results/onetriangle-inference-endpoint-20261007/STATUS.md).
+
+Start it on a GPU host with the pinned models already cached and the V4 weights
+available. The default model placement uses three visible GPUs, as below.
+
+```bash
+export CUDA_VISIBLE_DEVICES=0,1,2
+export ONETRIANGLE_MAPPER_PATHS='{"qwen3-8b->qwen3-32b":"/absolute/path/to/training-v4/best.pt"}'
+export ONETRIANGLE_CHAT_MAPPER_SHA256=f57dc3d14946fa30189ff340c080fd22fc450d874479af4e6e04417a56f57e8c
+python demos/onetriangle-transfer/server.py --engine --chat --port 8780
+```
+
+Startup loads both models and the mapper, verifies model identities, geometry,
+and the expected checkpoint SHA-256, and exits on failure before accepting
+requests. For this pair, the expected hash defaults to the V4 value above.
+An intentional checkpoint change requires an independently verified replacement
+hash. Model revisions and dependencies are listed below in the original setup.
+
+The service binds to loopback. An SSH tunnel can make it available on the
+developer's machine at `http://127.0.0.1:8780/v1`:
+
+```bash
+ssh -N -L 127.0.0.1:8780:127.0.0.1:8780 YOUR_GPU_HOST
+curl http://127.0.0.1:8780/health
+curl http://127.0.0.1:8780/v1/chat/completions \
+  -H 'Content-Type: application/json' \
+  -d '{"model":"qwen3-32b","mode":"onetriangle","context":"The release owner is Ari Cho.","messages":[{"role":"user","content":"Who is the release owner? Answer with the name only."}],"temperature":0,"max_tokens":32,"stream":false}'
+```
+
+Set `mode` to `normal` for native target prefill. **Omitting mode selects normal**;
+approximate mapped inference requires `mode="onetriangle"`. A failed mapped
+request returns an error and never falls back to native prefill. Existing
+clients can change their base URL to the loopback `/v1` URL and send `mode` as an
+extra JSON field, with the document in `context` and one user question in
+`messages`. Local access does not require an API key. Public authenticated
+hosting, billing, streaming, and a vLLM/SGLang adapter are separate work.
+
+Supported fields are `model`, `messages`, `context`, `mode`, `max_tokens` (1–4096),
+`temperature` (0–2, default 0), `top_p`, `top_k`, `seed`, and `stream:false`.
+Native requests without `context` accept text-only system/user/assistant roles
+and must end with a user message. Mapped requests require non-empty `context`
+and exactly one user message containing the question. Native requests with
+`context` use that same layout and token IDs for comparison. Unknown options, tools, multimodal input, and streaming receive a 400
+error. Prompt plus output budget is capped at 16,384 tokens by default;
+`ONETRIANGLE_MAX_CONTEXT_TOKENS` can lower that cap. One request runs at a time;
+overlap returns 429. Readiness returns 503 until all configured artifacts load.
+
+Responses include standard chat completion fields, finish reason, and token
+usage (including generated EOS). The `onetriangle` extension records actual
+target forward lengths, mapper identity, generated token IDs, and timings.
+`timing_ms.first_token` measures internal time through selection of the first
+token, including tokenization, source prefill, mapping and target boundary work.
+The non-streaming client receives the response only after generation completes.
+Stage fields and cumulative totals must not be added together. New chat audit
+events omit prompt text, response text, and token IDs.
+
+Mapped mode encodes the open user context with V4's exact serialization,
+prefills it on 8B, and maps its cache into 32B. The target processes only the
+question and assistant suffix, then one token per decode step. Explicit positions
+and masks preserve cache alignment. The response reports `mapped_prefix_tokens`
+and `target_prompt_tokens`; native controls receive identical full token IDs.
+The two pieces are encoded separately, preserving V4's original whitespace/BPE
+boundary. This profile is reported as `v4_context_query`.
+
+The initial N−1 boundary experiment passed cache mechanics but scored **0/16**,
+versus the original interface's **16/16**. A separate 16-question development
+probe also failed when mapping the entire completed user message. These failed
+boundaries remain diagnostic-only. General chat, history, and arbitrary document
+domains have no mapped quality guarantee; V4 is a task-trained mapper.
+
+Benchmark the supported endpoint against the frozen 512-question test split:
+
+```bash
+python demos/onetriangle-transfer/benchmark_endpoint.py \
+  --base-url http://127.0.0.1:8780 \
+  --dataset results/onetriangle-qwen-studio-20261003/datasets-v4.json \
+  --output /absolute/path/to/new-endpoint-evidence.json \
+  --documents 128 --request-format context
+```
+
+This runs both modes, sampling-repeat and changed-fact controls, cache/forward
+audits, and warmed timing at approximately 4K/8K/16K tokens. Reported actual
+token counts are authoritative. It retains each response and refuses to overwrite
+evidence. Accuracy remains specific to these synthetic operational documents.
+
+Reproduce the historical N−1 boundary diagnostic on otherwise idle GPUs:
+
+```bash
+python demos/onetriangle-transfer/benchmark_chat.py \
+  --dataset results/onetriangle-qwen-studio-20261003/datasets-v4.json \
+  --output /absolute/path/to/new-chat-evidence.json \
+  --documents 4 --max-tokens 32 --lengths 4096 8192 16000 --repetitions 3
+```
+
+It records native, direct split-native, reinjected, and mapped outputs; logit
+error/KL/top-k overlap; teacher-forced agreement; changed-fact controls;
+original-interface scores; repeated generation; per-device peak memory; and
+synchronized timings. Cache reinjection must match direct split-native
+continuation. Full-prefill versus split numerical differences and mapped
+quality are reported independently. Dataset slices are frozen and not used for
+training or mapper selection.
+
+```bash
+research/kv-transfer/.venv/bin/python -m pytest -q \
+  demos/onetriangle-transfer/tests/test_engine.py \
+  demos/onetriangle-transfer/tests/test_chat_engine.py \
+  demos/onetriangle-transfer/tests/test_server.py \
+  demos/onetriangle-transfer/tests/test_benchmark_chat.py \
+  tests/test_chat_api.py
+```
+
+## Original Cache Studio interface
+
 OneTriangle Cache Studio is a localhost prefill → transfer → decode API and UI for **Qwen3-8B → Qwen3-32B**. Qwen3-8B reads the context, a learned translator converts its actual KV tensors into Qwen3-32B cache tensors, and Qwen3-32B receives only the question suffix before generating an answer. The translator removes source RoPE, applies a learned layer and feature map, then applies target RoPE.
 
 This is an experimental cross-model cache service. Mapped state is approximate. A full target prefill is available as the explicit `native` control, and the UI can compare its answer. Matching cache geometry alone does not make caches semantically equivalent. Neither the API nor the UI silently replaces a failed transfer with target prefill.

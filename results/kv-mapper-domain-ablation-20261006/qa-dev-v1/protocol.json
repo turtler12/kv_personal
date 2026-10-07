@@ -1,0 +1,22 @@
+{
+  "stage": "development-only diagnostic",
+  "data": "same36devdocuments across allmappers",
+  "author": "pinnednativeQwen3-32B,greedy,max192newtokens",
+  "admission": "all syntacticallyvalid grounded shortanswer fixtures, noselection onnativecorrectness",
+  "decode": "greedy,max32newtokens",
+  "primary": "alladmitted fixtures, including formaterrors",
+  "secondary": "nativecorrect and native-no-contextwrong, explicitlylabeledsubset",
+  "controls": [
+    "native32B",
+    "native8B",
+    "no-context native32B/8B",
+    "mappedwrong-documentcache"
+  ],
+  "unimplemented": [
+    "changedfactcontrol",
+    "independenthumanvalidation",
+    "held-outquestionfamily",
+    "longcontext8K/16K"
+  ],
+  "test_accessed": false
+}

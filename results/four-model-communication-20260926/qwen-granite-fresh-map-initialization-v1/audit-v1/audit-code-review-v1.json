@@ -1,0 +1,26 @@
+{
+  "approved": true,
+  "checks": "Accepted parser and exemptions unchanged; dynamic full RESULTS scan; exact source pins; E/D/NORM exposure regressions; before/after closure",
+  "files": {
+    "prepare_availability.py": {
+      "bytes": 9688,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/audit-v1/prepare_availability.py",
+      "sha256": "6a722afad248d650e9208e1adf3f389f0d61bda4477be4c2c03bee1c9f355050"
+    },
+    "test_prepare_availability.py": {
+      "bytes": 5850,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/audit-v1/test_prepare_availability.py",
+      "sha256": "6c604f0df1ef29806092f062ee5707b58e1496fabe54b3f668df3a3d87793863"
+    }
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "recorded_by": "/root",
+  "reviewed_at_utc": "2026-10-06T05:56:05.013997+00:00",
+  "reviewed_by": "/root/local_probe_review",
+  "route_qualified": false,
+  "schema": "qwen-granite-fresh-map-initialization-audit-code-review/v1",
+  "verdict": "APPROVE_ONE_CPU_OUTCOME_BLIND_AVAILABILITY_AUDIT",
+  "winner_selected": false
+}

@@ -1,0 +1,173 @@
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/5 [00:00<?, ?it/s]Loading checkpoint shards:  20%|██        | 1/5 [00:00<00:02,  1.64it/s]Loading checkpoint shards:  40%|████      | 2/5 [00:01<00:01,  1.63it/s]Loading checkpoint shards:  60%|██████    | 3/5 [00:01<00:01,  1.64it/s]Loading checkpoint shards:  80%|████████  | 4/5 [00:02<00:00,  1.74it/s]Loading checkpoint shards: 100%|██████████| 5/5 [00:02<00:00,  2.29it/s]Loading checkpoint shards: 100%|██████████| 5/5 [00:02<00:00,  1.97it/s]
+{"event": "source-capture", "id": "f804d5efd8ea2e57544788be", "forwards": [2047]}
+{"event": "source-capture", "id": "c7536498106912d994fa8abd", "forwards": [2047]}
+{"event": "source-capture", "id": "393514d07ad48f869eb5f5b9", "forwards": [2047]}
+{"event": "source-capture", "id": "26d3876cbfc4d1c55a7921e2", "forwards": [2047]}
+{"event": "source-capture", "id": "8703f18742e9f70b6252a784", "forwards": [2047]}
+{"event": "source-capture", "id": "137e2606b4af350e9b5217e4", "forwards": [2047]}
+{"event": "source-capture", "id": "ac49d6f3df14cb6fa894b6c6", "forwards": [2047]}
+{"event": "source-capture", "id": "8fb0cb48bdf8335cd0bbf512", "forwards": [2047]}
+{"event": "source-capture", "id": "0e0091fc3fe118f90b9d3fa8", "forwards": [2047]}
+{"event": "source-capture", "id": "9dcedd3c3df940f6cec37107", "forwards": [2047]}
+{"event": "source-capture", "id": "b10ccd5736b99c0c9ed4204f", "forwards": [2047]}
+{"event": "source-capture", "id": "492daca40d1bbda22a003e3b", "forwards": [2047]}
+{"event": "source-capture", "id": "314e3533b378b4ed8dbd1e6b", "forwards": [2047]}
+{"event": "source-capture", "id": "74c8eadca2ab94bef3ed11b6", "forwards": [2047]}
+{"event": "source-capture", "id": "e6038360dfb8ff55ec430982", "forwards": [2047]}
+{"event": "source-capture", "id": "b7994954a1862db05ffb53fb", "forwards": [2047]}
+{"event": "source-capture", "id": "18e0d3ef024adac5abb41af7", "forwards": [2047]}
+{"event": "source-capture", "id": "e7e9be07b212a89e47e6f041", "forwards": [2047]}
+{"event": "source-capture", "id": "b94dd9be7b39436ebe9af521", "forwards": [2047]}
+{"event": "source-capture", "id": "995899f488f57270236e36d8", "forwards": [2047]}
+{"event": "source-capture", "id": "745ea1055344af5028642aed", "forwards": [2047]}
+{"event": "source-capture", "id": "5f1a410a0cf224c9212d5072", "forwards": [2047]}
+{"event": "source-capture", "id": "97b908dd2d0e698edf13a1ef", "forwards": [2047]}
+{"event": "source-capture", "id": "f092d0db6a2bb42005329acc", "forwards": [2047]}
+{"event": "source-capture", "id": "5c6d20f93a10f9c1033a230a", "forwards": [1023]}
+{"event": "source-capture", "id": "caf96c5a71ddcaff5d4154a1", "forwards": [1023]}
+{"event": "source-capture", "id": "b4e8b38defa6854f428b8126", "forwards": [1023]}
+{"event": "source-capture", "id": "38bad4560c5dddb539c28ad5", "forwards": [1023]}
+{"event": "source-capture", "id": "ec7ceb5d1d4efb5bcc4f01fc", "forwards": [1023]}
+{"event": "source-capture", "id": "7cab7a0890eb450a47f82803", "forwards": [1023]}
+{"event": "source-capture", "id": "5ebdea88dfd4e178d0419a07", "forwards": [1023]}
+{"event": "source-capture", "id": "01c1a5b9060163bfaa2fa4dd", "forwards": [1023]}
+{"event": "source-capture", "id": "424fc93f7bf5224ed1421ff4", "forwards": [1023]}
+{"event": "source-capture", "id": "3f1f6990f178c9152f07e461", "forwards": [1023]}
+{"event": "source-capture", "id": "b14589d047723c84d73ce4cf", "forwards": [1023]}
+{"event": "source-capture", "id": "5e116b237f3d798c75b5c1d2", "forwards": [1023]}
+{"event": "source-capture", "id": "441bec1cc7d223885fbf082e", "forwards": [1023]}
+{"event": "source-capture", "id": "bce976fdd23c88a380655888", "forwards": [1023]}
+{"event": "source-capture", "id": "1885f3c5da6eb5302e8e0065", "forwards": [1023]}
+{"event": "source-capture", "id": "63474937539ad10abdea98cc", "forwards": [1023]}
+{"event": "source-capture", "id": "29f7e4f64687f82e8352f732", "forwards": [1023]}
+{"event": "source-capture", "id": "8720a9103b47695c2941939c", "forwards": [1023]}
+{"event": "source-capture", "id": "5ccf25552e11fff74aa387e2", "forwards": [1023]}
+{"event": "source-capture", "id": "d51c40f7d5bcc1b6073e25c9", "forwards": [1023]}
+{"event": "source-capture", "id": "c00672958e20c6c72c92b07b", "forwards": [1023]}
+{"event": "source-capture", "id": "1b8dcf4f6af77e667300efa7", "forwards": [1023]}
+{"event": "source-capture", "id": "5bf55dc9af934d800c2980a5", "forwards": [1023]}
+{"event": "source-capture", "id": "d17b10b9d8fb2648be7715c2", "forwards": [1023]}
+{"event": "source-capture", "id": "6e02e8f3fc9511f9480ad4d3", "forwards": [2047]}
+{"event": "source-capture", "id": "1ff088666452bc0180dba3f9", "forwards": [2047]}
+{"event": "source-capture", "id": "6fac7591fc2605d7cbd723de", "forwards": [2047]}
+{"event": "source-capture", "id": "d514bd03ccfbd850070df3b2", "forwards": [1023]}
+{"event": "source-capture", "id": "9a39ceef5f68cc2a832a25b9", "forwards": [1023]}
+{"event": "source-capture", "id": "66e79cc1b13aeda31a0ec15d", "forwards": [1023]}
+{"event": "source-capture", "id": "0232f44470e75cc823c96239", "forwards": [2047]}
+{"event": "source-capture", "id": "26cfc9326d32f2a1e73f8d34", "forwards": [2047]}
+{"event": "source-capture", "id": "3cc2badf8cc8ff29f39e7be0", "forwards": [2047]}
+{"event": "source-capture", "id": "42a3cb926d718b950d6b2fc2", "forwards": [1023]}
+{"event": "source-capture", "id": "7b08a27a7d7ef879e675cf0e", "forwards": [1023]}
+{"event": "source-capture", "id": "bf211adfdb3bb7bb293faa5d", "forwards": [1023]}
+{"event": "source-capture", "id": "a2c3737c85e0604391ddae2e", "forwards": [2047]}
+{"event": "source-capture", "id": "6d7c22da0f54854e5879050a", "forwards": [2047]}
+{"event": "source-capture", "id": "da737de000694935317b2b1d", "forwards": [2047]}
+{"event": "source-capture", "id": "89f74486987262aa4d6e50fc", "forwards": [2047]}
+{"event": "source-capture", "id": "a880dc313785be838be78596", "forwards": [2047]}
+{"event": "source-capture", "id": "501115ceee183306c7d86cc4", "forwards": [2047]}
+{"event": "source-capture", "id": "4f31f7df22cdb7e0401aca86", "forwards": [1023]}
+{"event": "source-capture", "id": "0ae587516c73ff8835f7ce62", "forwards": [1023]}
+{"event": "source-capture", "id": "e1d1653c7d7e05cbb2bfb489", "forwards": [1023]}
+{"event": "source-capture", "id": "996fc5f98cdb08aa35c6f1af", "forwards": [1023]}
+{"event": "source-capture", "id": "e933fbd683ca37c017d2959e", "forwards": [1023]}
+{"event": "source-capture", "id": "0a353f91c4ee05a6da525a80", "forwards": [1023]}
+{"event": "source-capture", "id": "b4c1923e01ac38352e08b1f6", "forwards": [2047]}
+{"event": "source-capture", "id": "eeb122e0aec2587089485e0b", "forwards": [2047]}
+{"event": "source-capture", "id": "9f62f04c449366560ac255f3", "forwards": [2047]}
+{"event": "source-capture", "id": "9eab119c1c03cc89c272f8c2", "forwards": [2047]}
+{"event": "source-capture", "id": "48570bf93c6cadc33941c364", "forwards": [2047]}
+{"event": "source-capture", "id": "d1e640f4abaace070a025cec", "forwards": [2047]}
+{"event": "source-capture", "id": "d6842f4dbc09170d2cfc4b95", "forwards": [1023]}
+{"event": "source-capture", "id": "3fc2a2e69e73fc9a432b4814", "forwards": [1023]}
+{"event": "source-capture", "id": "1247857a4395105fa2967774", "forwards": [1023]}
+{"event": "source-capture", "id": "47a8e3adde21b0fc6d8d7c64", "forwards": [1023]}
+{"event": "source-capture", "id": "7e1d54f697a45b37d3c07b86", "forwards": [1023]}
+{"event": "source-capture", "id": "0e48e7549c226b97771b9605", "forwards": [1023]}
+Loading checkpoint shards:   0%|          | 0/17 [00:00<?, ?it/s]Loading checkpoint shards:   6%|▌         | 1/17 [00:00<00:09,  1.62it/s]Loading checkpoint shards:  12%|█▏        | 2/17 [00:01<00:09,  1.63it/s]Loading checkpoint shards:  18%|█▊        | 3/17 [00:01<00:08,  1.64it/s]Loading checkpoint shards:  24%|██▎       | 4/17 [00:02<00:07,  1.65it/s]Loading checkpoint shards:  29%|██▉       | 5/17 [00:03<00:07,  1.68it/s]Loading checkpoint shards:  35%|███▌      | 6/17 [00:03<00:06,  1.70it/s]Loading checkpoint shards:  41%|████      | 7/17 [00:04<00:05,  1.72it/s]Loading checkpoint shards:  47%|████▋     | 8/17 [00:04<00:05,  1.64it/s]Loading checkpoint shards:  53%|█████▎    | 9/17 [00:05<00:04,  1.66it/s]Loading checkpoint shards:  59%|█████▉    | 10/17 [00:05<00:04,  1.68it/s]Loading checkpoint shards:  65%|██████▍   | 11/17 [00:06<00:03,  1.70it/s]Loading checkpoint shards:  71%|███████   | 12/17 [00:07<00:02,  1.71it/s]Loading checkpoint shards:  76%|███████▋  | 13/17 [00:07<00:02,  1.72it/s]Loading checkpoint shards:  82%|████████▏ | 14/17 [00:08<00:01,  1.72it/s]Loading checkpoint shards:  88%|████████▊ | 15/17 [00:08<00:01,  1.73it/s]Loading checkpoint shards:  94%|█████████▍| 16/17 [00:09<00:00,  1.73it/s]Loading checkpoint shards: 100%|██████████| 17/17 [00:09<00:00,  1.84it/s]Loading checkpoint shards: 100%|██████████| 17/17 [00:09<00:00,  1.72it/s]
+{"event": "target-capture", "id": "f804d5efd8ea2e57544788be", "file": "records/000000-f804d5efd8ea2e57544788be-9f74e792326c.pt"}
+{"event": "target-capture", "id": "c7536498106912d994fa8abd", "file": "records/000001-c7536498106912d994fa8abd-9eafc1ce926e.pt"}
+{"event": "target-capture", "id": "393514d07ad48f869eb5f5b9", "file": "records/000002-393514d07ad48f869eb5f5b9-78b83c7bd710.pt"}
+{"event": "target-capture", "id": "26d3876cbfc4d1c55a7921e2", "file": "records/000003-26d3876cbfc4d1c55a7921e2-14aaa37a43f6.pt"}
+{"event": "target-capture", "id": "8703f18742e9f70b6252a784", "file": "records/000004-8703f18742e9f70b6252a784-9de0ba7a53ad.pt"}
+{"event": "target-capture", "id": "137e2606b4af350e9b5217e4", "file": "records/000005-137e2606b4af350e9b5217e4-68a1ba07bffd.pt"}
+{"event": "target-capture", "id": "ac49d6f3df14cb6fa894b6c6", "file": "records/000006-ac49d6f3df14cb6fa894b6c6-e4bc527d1422.pt"}
+{"event": "target-capture", "id": "8fb0cb48bdf8335cd0bbf512", "file": "records/000007-8fb0cb48bdf8335cd0bbf512-4770c30ba524.pt"}
+{"event": "target-capture", "id": "0e0091fc3fe118f90b9d3fa8", "file": "records/000008-0e0091fc3fe118f90b9d3fa8-b7adbefa4a3d.pt"}
+{"event": "target-capture", "id": "9dcedd3c3df940f6cec37107", "file": "records/000009-9dcedd3c3df940f6cec37107-76776ad3796d.pt"}
+{"event": "target-capture", "id": "b10ccd5736b99c0c9ed4204f", "file": "records/000010-b10ccd5736b99c0c9ed4204f-97104802fff4.pt"}
+{"event": "target-capture", "id": "492daca40d1bbda22a003e3b", "file": "records/000011-492daca40d1bbda22a003e3b-a73be51e887c.pt"}
+{"event": "target-capture", "id": "314e3533b378b4ed8dbd1e6b", "file": "records/000012-314e3533b378b4ed8dbd1e6b-80343379cf2b.pt"}
+{"event": "target-capture", "id": "74c8eadca2ab94bef3ed11b6", "file": "records/000013-74c8eadca2ab94bef3ed11b6-240105adc18b.pt"}
+{"event": "target-capture", "id": "e6038360dfb8ff55ec430982", "file": "records/000014-e6038360dfb8ff55ec430982-21529a0844e5.pt"}
+{"event": "target-capture", "id": "b7994954a1862db05ffb53fb", "file": "records/000015-b7994954a1862db05ffb53fb-e21f6656ffeb.pt"}
+{"event": "target-capture", "id": "18e0d3ef024adac5abb41af7", "file": "records/000016-18e0d3ef024adac5abb41af7-b91296d69bb0.pt"}
+{"event": "target-capture", "id": "e7e9be07b212a89e47e6f041", "file": "records/000017-e7e9be07b212a89e47e6f041-8551701669ee.pt"}
+{"event": "target-capture", "id": "b94dd9be7b39436ebe9af521", "file": "records/000018-b94dd9be7b39436ebe9af521-2d2a3f87456d.pt"}
+{"event": "target-capture", "id": "995899f488f57270236e36d8", "file": "records/000019-995899f488f57270236e36d8-eb027e4fe94f.pt"}
+{"event": "target-capture", "id": "745ea1055344af5028642aed", "file": "records/000020-745ea1055344af5028642aed-61724e2c2e13.pt"}
+{"event": "target-capture", "id": "5f1a410a0cf224c9212d5072", "file": "records/000021-5f1a410a0cf224c9212d5072-fc084b66c371.pt"}
+{"event": "target-capture", "id": "97b908dd2d0e698edf13a1ef", "file": "records/000022-97b908dd2d0e698edf13a1ef-2f07439425f0.pt"}
+{"event": "target-capture", "id": "f092d0db6a2bb42005329acc", "file": "records/000023-f092d0db6a2bb42005329acc-f0dafdc580ed.pt"}
+{"event": "target-capture", "id": "5c6d20f93a10f9c1033a230a", "file": "records/000024-5c6d20f93a10f9c1033a230a-fc2ff0c277d4.pt"}
+{"event": "target-capture", "id": "caf96c5a71ddcaff5d4154a1", "file": "records/000025-caf96c5a71ddcaff5d4154a1-099f78b57115.pt"}
+{"event": "target-capture", "id": "b4e8b38defa6854f428b8126", "file": "records/000026-b4e8b38defa6854f428b8126-1b2aa2c85ecf.pt"}
+{"event": "target-capture", "id": "38bad4560c5dddb539c28ad5", "file": "records/000027-38bad4560c5dddb539c28ad5-6b0640ec4df0.pt"}
+{"event": "target-capture", "id": "ec7ceb5d1d4efb5bcc4f01fc", "file": "records/000028-ec7ceb5d1d4efb5bcc4f01fc-e80a52a80a84.pt"}
+{"event": "target-capture", "id": "7cab7a0890eb450a47f82803", "file": "records/000029-7cab7a0890eb450a47f82803-5060ebe86ea2.pt"}
+{"event": "target-capture", "id": "5ebdea88dfd4e178d0419a07", "file": "records/000030-5ebdea88dfd4e178d0419a07-f39e6920cbe8.pt"}
+{"event": "target-capture", "id": "01c1a5b9060163bfaa2fa4dd", "file": "records/000031-01c1a5b9060163bfaa2fa4dd-f8fc11a6c3c3.pt"}
+{"event": "target-capture", "id": "424fc93f7bf5224ed1421ff4", "file": "records/000032-424fc93f7bf5224ed1421ff4-b583a3c24aff.pt"}
+{"event": "target-capture", "id": "3f1f6990f178c9152f07e461", "file": "records/000033-3f1f6990f178c9152f07e461-0a0fe5b7a6b6.pt"}
+{"event": "target-capture", "id": "b14589d047723c84d73ce4cf", "file": "records/000034-b14589d047723c84d73ce4cf-155d17727bab.pt"}
+{"event": "target-capture", "id": "5e116b237f3d798c75b5c1d2", "file": "records/000035-5e116b237f3d798c75b5c1d2-d98846a17140.pt"}
+{"event": "target-capture", "id": "441bec1cc7d223885fbf082e", "file": "records/000036-441bec1cc7d223885fbf082e-6156e197e288.pt"}
+{"event": "target-capture", "id": "bce976fdd23c88a380655888", "file": "records/000037-bce976fdd23c88a380655888-2ab9f44c461b.pt"}
+{"event": "target-capture", "id": "1885f3c5da6eb5302e8e0065", "file": "records/000038-1885f3c5da6eb5302e8e0065-828f6a225d9f.pt"}
+{"event": "target-capture", "id": "63474937539ad10abdea98cc", "file": "records/000039-63474937539ad10abdea98cc-4f655f4de6a4.pt"}
+{"event": "target-capture", "id": "29f7e4f64687f82e8352f732", "file": "records/000040-29f7e4f64687f82e8352f732-ae94a9c0c5a8.pt"}
+{"event": "target-capture", "id": "8720a9103b47695c2941939c", "file": "records/000041-8720a9103b47695c2941939c-2187641cf0f7.pt"}
+{"event": "target-capture", "id": "5ccf25552e11fff74aa387e2", "file": "records/000042-5ccf25552e11fff74aa387e2-570ade405f6c.pt"}
+{"event": "target-capture", "id": "d51c40f7d5bcc1b6073e25c9", "file": "records/000043-d51c40f7d5bcc1b6073e25c9-680f8ac8355a.pt"}
+{"event": "target-capture", "id": "c00672958e20c6c72c92b07b", "file": "records/000044-c00672958e20c6c72c92b07b-f4546145fb12.pt"}
+{"event": "target-capture", "id": "1b8dcf4f6af77e667300efa7", "file": "records/000045-1b8dcf4f6af77e667300efa7-3cbc949f865a.pt"}
+{"event": "target-capture", "id": "5bf55dc9af934d800c2980a5", "file": "records/000046-5bf55dc9af934d800c2980a5-7a5e06670b78.pt"}
+{"event": "target-capture", "id": "d17b10b9d8fb2648be7715c2", "file": "records/000047-d17b10b9d8fb2648be7715c2-2053b0abd7fe.pt"}
+{"event": "target-capture", "id": "6e02e8f3fc9511f9480ad4d3", "file": "records/000048-6e02e8f3fc9511f9480ad4d3-3c25e3ba80c5.pt"}
+{"event": "target-capture", "id": "1ff088666452bc0180dba3f9", "file": "records/000049-1ff088666452bc0180dba3f9-905c77021a87.pt"}
+{"event": "target-capture", "id": "6fac7591fc2605d7cbd723de", "file": "records/000050-6fac7591fc2605d7cbd723de-703cb8abb3ea.pt"}
+{"event": "target-capture", "id": "d514bd03ccfbd850070df3b2", "file": "records/000051-d514bd03ccfbd850070df3b2-7c8dabf0e58c.pt"}
+{"event": "target-capture", "id": "9a39ceef5f68cc2a832a25b9", "file": "records/000052-9a39ceef5f68cc2a832a25b9-2b945d880eaf.pt"}
+{"event": "target-capture", "id": "66e79cc1b13aeda31a0ec15d", "file": "records/000053-66e79cc1b13aeda31a0ec15d-76510eb91541.pt"}
+{"event": "target-capture", "id": "0232f44470e75cc823c96239", "file": "records/000054-0232f44470e75cc823c96239-15d307cd6286.pt"}
+{"event": "target-capture", "id": "26cfc9326d32f2a1e73f8d34", "file": "records/000055-26cfc9326d32f2a1e73f8d34-aee68ab83735.pt"}
+{"event": "target-capture", "id": "3cc2badf8cc8ff29f39e7be0", "file": "records/000056-3cc2badf8cc8ff29f39e7be0-c87b0bb5eab8.pt"}
+{"event": "target-capture", "id": "42a3cb926d718b950d6b2fc2", "file": "records/000057-42a3cb926d718b950d6b2fc2-59b443f4e711.pt"}
+{"event": "target-capture", "id": "7b08a27a7d7ef879e675cf0e", "file": "records/000058-7b08a27a7d7ef879e675cf0e-b1f70f8df989.pt"}
+{"event": "target-capture", "id": "bf211adfdb3bb7bb293faa5d", "file": "records/000059-bf211adfdb3bb7bb293faa5d-d78c39c77095.pt"}
+{"event": "target-capture", "id": "a2c3737c85e0604391ddae2e", "file": "records/000060-a2c3737c85e0604391ddae2e-246d0fdf3643.pt"}
+{"event": "target-capture", "id": "6d7c22da0f54854e5879050a", "file": "records/000061-6d7c22da0f54854e5879050a-f36974121fbc.pt"}
+{"event": "target-capture", "id": "da737de000694935317b2b1d", "file": "records/000062-da737de000694935317b2b1d-e6a173dfb53e.pt"}
+{"event": "target-capture", "id": "89f74486987262aa4d6e50fc", "file": "records/000063-89f74486987262aa4d6e50fc-8596b7a29b26.pt"}
+{"event": "target-capture", "id": "a880dc313785be838be78596", "file": "records/000064-a880dc313785be838be78596-5a25a2e7b819.pt"}
+{"event": "target-capture", "id": "501115ceee183306c7d86cc4", "file": "records/000065-501115ceee183306c7d86cc4-2e5e6dcd797f.pt"}
+{"event": "target-capture", "id": "4f31f7df22cdb7e0401aca86", "file": "records/000066-4f31f7df22cdb7e0401aca86-c15d51f4e2d0.pt"}
+{"event": "target-capture", "id": "0ae587516c73ff8835f7ce62", "file": "records/000067-0ae587516c73ff8835f7ce62-e0fcb0342655.pt"}
+{"event": "target-capture", "id": "e1d1653c7d7e05cbb2bfb489", "file": "records/000068-e1d1653c7d7e05cbb2bfb489-b830d5b7c5b3.pt"}
+{"event": "target-capture", "id": "996fc5f98cdb08aa35c6f1af", "file": "records/000069-996fc5f98cdb08aa35c6f1af-341780cc2ec8.pt"}
+{"event": "target-capture", "id": "e933fbd683ca37c017d2959e", "file": "records/000070-e933fbd683ca37c017d2959e-2a820afab386.pt"}
+{"event": "target-capture", "id": "0a353f91c4ee05a6da525a80", "file": "records/000071-0a353f91c4ee05a6da525a80-23224b758430.pt"}
+{"event": "target-capture", "id": "b4c1923e01ac38352e08b1f6", "file": "records/000072-b4c1923e01ac38352e08b1f6-6a2f109bc408.pt"}
+{"event": "target-capture", "id": "eeb122e0aec2587089485e0b", "file": "records/000073-eeb122e0aec2587089485e0b-dcff7b7ca6a9.pt"}
+{"event": "target-capture", "id": "9f62f04c449366560ac255f3", "file": "records/000074-9f62f04c449366560ac255f3-109ec1a81908.pt"}
+{"event": "target-capture", "id": "9eab119c1c03cc89c272f8c2", "file": "records/000075-9eab119c1c03cc89c272f8c2-7aba3ed6db9c.pt"}
+{"event": "target-capture", "id": "48570bf93c6cadc33941c364", "file": "records/000076-48570bf93c6cadc33941c364-3b6823d50863.pt"}
+{"event": "target-capture", "id": "d1e640f4abaace070a025cec", "file": "records/000077-d1e640f4abaace070a025cec-4bfc220078f1.pt"}
+{"event": "target-capture", "id": "d6842f4dbc09170d2cfc4b95", "file": "records/000078-d6842f4dbc09170d2cfc4b95-8a4f71446a7c.pt"}
+{"event": "target-capture", "id": "3fc2a2e69e73fc9a432b4814", "file": "records/000079-3fc2a2e69e73fc9a432b4814-13ed94167ae2.pt"}
+{"event": "target-capture", "id": "1247857a4395105fa2967774", "file": "records/000080-1247857a4395105fa2967774-4e76dd6d5605.pt"}
+{"event": "target-capture", "id": "47a8e3adde21b0fc6d8d7c64", "file": "records/000081-47a8e3adde21b0fc6d8d7c64-cc4ddcbf2fda.pt"}
+{"event": "target-capture", "id": "7e1d54f697a45b37d3c07b86", "file": "records/000082-7e1d54f697a45b37d3c07b86-ba199fa364eb.pt"}
+{"event": "target-capture", "id": "0e48e7549c226b97771b9605", "file": "records/000083-0e48e7549c226b97771b9605-883061cbb1f5.pt"}
+{"capture_index": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-C/index.json", "records": 84, "status": "complete"}
+[W1006 21:10:33.070918833 AllocatorConfig.cpp:28] Warning: PYTORCH_CUDA_ALLOC_CONF is deprecated, use PYTORCH_ALLOC_CONF instead (function operator())

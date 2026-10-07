@@ -1,0 +1,312 @@
+{
+  "adapter_manifest": {
+    "rows": [
+      {
+        "dtype": "torch.float32",
+        "name": "encoder",
+        "sha256": "c4c34d464c7e9a618e4d39b371f1b6ea5b3b89c5ebf3b266a716c69910b5d4f1",
+        "shape": [
+          40,
+          4096,
+          256
+        ]
+      },
+      {
+        "dtype": "torch.float32",
+        "name": "decoder",
+        "sha256": "6562182cf959038904ae97c54f1422c311633036bc008ad4c4ad1fbed183e5fa",
+        "shape": [
+          40,
+          256,
+          2048
+        ]
+      },
+      {
+        "dtype": "torch.float32",
+        "name": "bias",
+        "sha256": "e4bfec75b49921dea778a6f8f559d17ae9126aa6ce2f46da6e009b038d5f0132",
+        "shape": [
+          40,
+          1,
+          2048
+        ]
+      },
+      {
+        "dtype": "torch.float32",
+        "name": "residual_down",
+        "sha256": "a2af7c8e344579189c829cc7f8f728f3f85d83fa5f8fad48cc9313bed94fb5d1",
+        "shape": [
+          40,
+          256,
+          64
+        ]
+      },
+      {
+        "dtype": "torch.float32",
+        "name": "residual_up",
+        "sha256": "7fd8fe10aec1706a0c06f31b65af7eb57b325fa15cc54196742b60b50caf073b",
+        "shape": [
+          40,
+          64,
+          2048
+        ]
+      },
+      {
+        "dtype": "torch.float32",
+        "name": "film_scale_weight",
+        "sha256": "f3453fdb48559d89da48a02a580c6a5d0389480b67770e72fc89be7655cb3069",
+        "shape": [
+          40,
+          8,
+          256
+        ]
+      },
+      {
+        "dtype": "torch.float32",
+        "name": "film_scale_bias",
+        "sha256": "823df1813a67c67e019dfa324fc8de3c26a58a9b88fb09a50ba5cf2e9df8bedd",
+        "shape": [
+          40,
+          1,
+          256
+        ]
+      },
+      {
+        "dtype": "torch.float32",
+        "name": "film_shift_weight",
+        "sha256": "d4463fd6779d22c152c1814e28ab645ac9fa100a08cf7095924c836d3d510597",
+        "shape": [
+          40,
+          8,
+          256
+        ]
+      },
+      {
+        "dtype": "torch.float32",
+        "name": "film_shift_bias",
+        "sha256": "10494080f1d6290ad209d565407bdd87384f572234e0c81e8efecf3b24435eed",
+        "shape": [
+          40,
+          1,
+          256
+        ]
+      },
+      {
+        "dtype": "torch.int64",
+        "name": "selected",
+        "sha256": "7a07844950888e58ffc75999e692d6a51c893133db4c1c42a23dc76351eddcbc",
+        "shape": [
+          40
+        ]
+      },
+      {
+        "dtype": "torch.float32",
+        "name": "x_mean",
+        "sha256": "0ad23c619aee050593bbc14739e9c0d744b999e239d67498d66bf49ead264106",
+        "shape": [
+          40,
+          1,
+          4096
+        ]
+      },
+      {
+        "dtype": "torch.float32",
+        "name": "x_scale",
+        "sha256": "fa63083326f38cb504f9adfb9e355dffdf599707ed6209ca4388e82369f3d598",
+        "shape": [
+          40,
+          1,
+          4096
+        ]
+      },
+      {
+        "dtype": "torch.float32",
+        "name": "y_mean",
+        "sha256": "b24509677f986a0a5d34c3bcef65982fbb0e4f0b5dff1968ef85e050c2c365a1",
+        "shape": [
+          40,
+          1,
+          2048
+        ]
+      },
+      {
+        "dtype": "torch.float32",
+        "name": "y_scale",
+        "sha256": "deab94e6d60266ecfca5b51a20ea9a58026ee80189548338d879c2a9aca64f30",
+        "shape": [
+          40,
+          1,
+          2048
+        ]
+      }
+    ],
+    "sha256": "7ce682b8c7a37d3343c184a57f294adb4413a8b4c9a66a352bdd3879549dcbb0"
+  },
+  "arm": "fresh_evaluated_direct_primary_monotone_2ff7d727",
+  "checkpoint": {
+    "bytes": 278291849,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-fresh-map-initialization-v1/matched-training-v1/attempt-v1/run-v1/fresh_evaluated_direct_primary_monotone_2ff7d727/adapter-endpoint-fresh_evaluated_direct_primary_monotone_2ff7d727-00960.pt",
+    "sha256": "8058e1a1485ea962f6978c8e885093dd690d7d28cb1561880ba54beed506dbb9"
+  },
+  "checkpoint_stat_identity": {
+    "bytes": 278291849,
+    "device": 64769,
+    "inode": 29047609,
+    "mode": 33152,
+    "mtime_ns": 1791274822456235985,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-fresh-map-initialization-v1/matched-training-v1/attempt-v1/run-v1/fresh_evaluated_direct_primary_monotone_2ff7d727/adapter-endpoint-fresh_evaluated_direct_primary_monotone_2ff7d727-00960.pt"
+  },
+  "historical_tensor_files_hashed": 0,
+  "initialization_manifest": {
+    "rows": [
+      {
+        "dtype": "torch.float32",
+        "name": "encoder",
+        "sha256": "9e7404140d92f89e45c5091eb5f6c1dc0c39cb5964746b5ec69fa1980cce59c6",
+        "shape": [
+          40,
+          4096,
+          256
+        ]
+      },
+      {
+        "dtype": "torch.float32",
+        "name": "decoder",
+        "sha256": "936e5dc529e71be30e77954b61ea3702fd935f3ed354c94861460a58641b312f",
+        "shape": [
+          40,
+          256,
+          2048
+        ]
+      },
+      {
+        "dtype": "torch.float32",
+        "name": "bias",
+        "sha256": "fbb0737c4c43e1165f2ba994a035e6df4f5261b110e9a8466c5f09b179a86dff",
+        "shape": [
+          40,
+          1,
+          2048
+        ]
+      },
+      {
+        "dtype": "torch.float32",
+        "name": "residual_down",
+        "sha256": "3721cebfc5bc71f99d1a71f134c89385aa197448bb3d9d421b3dc673f6e2cff1",
+        "shape": [
+          40,
+          256,
+          64
+        ]
+      },
+      {
+        "dtype": "torch.float32",
+        "name": "residual_up",
+        "sha256": "9d7853984e07c087b2de7a114c151a2ebf715c88ab5669cb988fb4c6cc11bf54",
+        "shape": [
+          40,
+          64,
+          2048
+        ]
+      },
+      {
+        "dtype": "torch.float32",
+        "name": "film_scale_weight",
+        "sha256": "f0d4cd9cd964e27ae8452c6c36e3bfd00dd6cbd9caa9c61a46fe4a6703b6e17e",
+        "shape": [
+          40,
+          8,
+          256
+        ]
+      },
+      {
+        "dtype": "torch.float32",
+        "name": "film_scale_bias",
+        "sha256": "cedebd92fee8acd4ff5854d5dc5850b237eea362ea257c6720106759e526f635",
+        "shape": [
+          40,
+          1,
+          256
+        ]
+      },
+      {
+        "dtype": "torch.float32",
+        "name": "film_shift_weight",
+        "sha256": "f0d4cd9cd964e27ae8452c6c36e3bfd00dd6cbd9caa9c61a46fe4a6703b6e17e",
+        "shape": [
+          40,
+          8,
+          256
+        ]
+      },
+      {
+        "dtype": "torch.float32",
+        "name": "film_shift_bias",
+        "sha256": "cedebd92fee8acd4ff5854d5dc5850b237eea362ea257c6720106759e526f635",
+        "shape": [
+          40,
+          1,
+          256
+        ]
+      },
+      {
+        "dtype": "torch.int64",
+        "name": "selected",
+        "sha256": "7a07844950888e58ffc75999e692d6a51c893133db4c1c42a23dc76351eddcbc",
+        "shape": [
+          40
+        ]
+      },
+      {
+        "dtype": "torch.float32",
+        "name": "x_mean",
+        "sha256": "0ad23c619aee050593bbc14739e9c0d744b999e239d67498d66bf49ead264106",
+        "shape": [
+          40,
+          1,
+          4096
+        ]
+      },
+      {
+        "dtype": "torch.float32",
+        "name": "x_scale",
+        "sha256": "fa63083326f38cb504f9adfb9e355dffdf599707ed6209ca4388e82369f3d598",
+        "shape": [
+          40,
+          1,
+          4096
+        ]
+      },
+      {
+        "dtype": "torch.float32",
+        "name": "y_mean",
+        "sha256": "b24509677f986a0a5d34c3bcef65982fbb0e4f0b5dff1968ef85e050c2c365a1",
+        "shape": [
+          40,
+          1,
+          2048
+        ]
+      },
+      {
+        "dtype": "torch.float32",
+        "name": "y_scale",
+        "sha256": "deab94e6d60266ecfca5b51a20ea9a58026ee80189548338d879c2a9aca64f30",
+        "shape": [
+          40,
+          1,
+          2048
+        ]
+      }
+    ],
+    "sha256": "c279890c3733735c2c25332ea910ce3af5ab7a1b647be80533138a6050c95283"
+  },
+  "label": "fresh_evaluated_direct_primary_monotone_2ff7d727_endpoint_00960",
+  "new_endpoint_hashes": 1,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-fresh-map-initialization-training-endpoint/v1",
+  "step": 960,
+  "winner_selected": false
+}

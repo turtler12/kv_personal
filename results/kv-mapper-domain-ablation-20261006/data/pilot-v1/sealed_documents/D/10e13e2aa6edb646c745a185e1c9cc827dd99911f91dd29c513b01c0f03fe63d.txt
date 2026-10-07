@@ -1,0 +1,1058 @@
+Kubernetes uses _declarative validation_ for a
+growing set of APIs. Instead of hand-written Go code (validation.go), API
+authors declare validation rules as comment tags on the type definitions
+(types.go), for example +k8s:minimum=0. A code generator,
+validation-gen, turns those tags into validation code.
+
+This mainly affects Kubernetes contributors and authors of
+extension API servers,
+but cluster administrators should know how it behaves while existing
+hand-written validation is being migrated.
+
+ 
+Validation lifecycle {#lifecycle}
+
+On new API fields, use a tag directly, such as +k8s:minimum=1. These are
+always enforced.
+
+Migrating an *existing* hand-written validation is riskier, because the
+generated code must behave exactly like the code it replaces. Those migrations
+wrap the tag in a _lifecycle prefix_ (+k8s:alpha or +k8s:beta) that controls
+whether the declarative result is authoritative.
+
+ 
+
+| Tag form | Behavior |
+| --- | --- |
+| +k8s:minimum=1 (no prefix) | **Enforced.** The declarative result is authoritative. |
+| +k8s:beta(since:"1.37")=+k8s:minimum=1 | **Enforced** when the DeclarativeValidationBeta feature gate is enabled (the default), and shadowed otherwise. |
+| +k8s:alpha(since:"1.36")=+k8s:minimum=1 | **Always shadowed.** Hand-written validation remains authoritative. |
+
+ 
+
+In _shadow mode_, declarative validation still runs, but the API server does not
+return its errors. It compares them against the hand-written errors and logs and
+counts any difference, so a migrated rule can be evaluated on a live cluster
+before it starts rejecting requests.
+Feature gates
+
+* DeclarativeValidation:
+ makes the 
+ compare declarative and hand-written results for +k8s:alpha and +k8s:beta
+ rules and report mismatches. Declarative validation runs either way; this gate
+ only controls reporting.
+
+* DeclarativeValidationBeta:
+ the global safety switch for +k8s:beta rules. Enabled, they are enforced;
+ disabled, they fall back to shadow mode.
+
+* DeclarativeValidationTakeover:
+ replaced by DeclarativeValidationBeta and no longer honored. Setting it is
+ still accepted.
+
+ 
+No gate affects unprefixed tags. The API server always enforces those, because
+their hand-written counterparts are already gone.
+ 
+
+See Feature Gates
+for how to set them.
+Monitoring declarative validation {#metrics}
+
+The API server exposes these metrics:
+
+ 
+
+| Metric | Description |
+| --- | --- |
+| declarative_validation_mismatch_total | Number of times declarative validation results differed from hand-written validation results. |
+| declarative_validation_parity_discrepancies_total | The same discrepancies, with a validation_identifier label that records the group, version, kind, subresource, and operation. |
+| declarative_validation_panic_total | Number of times declarative validation panicked. |
+| declarative_validation_panics_total | The same panics, with a validation_identifier label. |
+
+ 
+
+Mismatches are also logged. For an enforced (+k8s:beta) rule, the log entry
+suggests disabling DeclarativeValidationBeta to keep data in etcd consistent
+with earlier versions of Kubernetes.
+Disabling DeclarativeValidationBeta {#opt-out}
+
+Consider setting DeclarativeValidationBeta=false if you see:
+
+* **Unexpected validation behavior:** requests rejected that should be valid, or
+ objects accepted that were previously rejected.
+
+* **Performance regressions:** latency increases (for example, in
+ apiserver_request_duration_seconds) that correlate with the feature.
+
+* **A high mismatch rate:** frequent declarative_validation_mismatch_total
+ increments affecting your workloads.
+
+To revert +k8s:beta rules to shadow mode, pass
+--feature-gates=DeclarativeValidationBeta=false.
+Considerations for downgrade and rollback
+
+Disabling the gate is a safety mechanism, but note one unlikely edge case: if a
+bug let declarative validation persist an invalid object, disabling the gate
+makes the correct hand-written validation authoritative again, which can then
+block further updates to that object. Fixing it may require editing the stored
+object directly.
+Declarative validation tags {#declarative-validation-tag-reference}
+How to read this reference {#how-to-read}
+
+Each tag has a **stability level** — Alpha, Beta, or Stable — describing the
+maturity of the *tag itself*. This is separate from the +k8s:alpha and
++k8s:beta lifecycle prefixes, which describe the maturity of one
+*use* of a tag.
+
+The generator's linter uses the stability level to decide where a tag is
+allowed:
+
+* In a GA package (for example, v1), an unprefixed tag must be Stable.
+
+* In a beta package, unprefixed Beta tags are also allowed.
+
+* In an alpha package, unprefixed Alpha and Beta tags are also allowed.
+
+* Inside +k8s:alpha=..., Alpha tags are allowed; inside +k8s:beta=..., Beta
+ tags are.
+
+* Inside +k8s:ifEnabled(...) or +k8s:ifDisabled(...), Beta tags are allowed
+ even in a GA package, because an option already gates the validation.
+
+Each entry also lists the **scopes** where the tag can appear: struct fields,
+type definitions, list values, map keys, map values, or constant values.
+
+ 
+The generator also registers tags that exist only to test itself
+(+k8s:validateTrue, +k8s:validateFalse, +k8s:validateError,
++k8s:validateTrueAlpha, +k8s:validateTrueBeta). Do not use them in API
+definitions. For the authoritative list for a given release, run
+validation-gen --docs from k8s.io/code-generator.
+Tag catalog {#catalog}
+
+ 
+
+| Tag | Description | Stability |
+| --- | --- | --- |
+| +k8s:alpha | Puts a validation tag in shadow mode (metrics only). | Beta |
+| +k8s:beta | Puts a validation tag in enforced mode (disableable through DeclarativeValidationBeta). | Beta |
+| +k8s:customUnique | Indicates that hand-written validation checks uniqueness for a list. | Stable |
+| +k8s:customValidation | Calls a hand-written validation function from the generated traversal code. | Stable |
+| +k8s:dependentForbidden | Indicates that when this field is set, a named sibling field must not be set. | Alpha |
+| +k8s:dependentRequired | Indicates that when this field is set, a named sibling field must also be set. | Alpha |
+| +k8s:eachKey | Declares a validation for each key in a map. | Stable |
+| +k8s:eachVal | Declares a validation for each value in a map or list. | Stable |
+| +k8s:enum | Indicates that a string type is an enum. | Stable |
+| +k8s:enumExclude | Excludes a constant from its type's enum values. | Alpha |
+| +k8s:forbidden | Indicates that a field may not be specified. | Beta |
+| +k8s:format | Indicates that a string field has a particular format. | Stable |
+| +k8s:ifDisabled | Declares a validation that only applies when an option is disabled. | Stable |
+| +k8s:ifEnabled | Declares a validation that only applies when an option is enabled. | Stable |
+| +k8s:ifMode | Declares a validation that only applies for a given value of a mode discriminator. | Stable |
+| +k8s:immutable | Indicates that a field may not be updated. | Stable |
+| +k8s:isSubresource | Specifies that validations in a package only apply to a specific subresource. | Stable |
+| +k8s:item | Declares a validation for an item of a slice declared as a +k8s:listType=map. | Stable |
+| +k8s:listMapKey | Declares a named sub-field of a list's value-type to be part of the list-map key. | Stable |
+| +k8s:listType | Declares a list field's semantic type. | Stable |
+| +k8s:maxBytes | Indicates that a string field has a limit on its length in bytes. | Stable |
+| +k8s:maxItems | Indicates that a list has a limit on its size. | Stable |
+| +k8s:maxLength | Indicates that a string field has a limit on its length in characters. | Stable |
+| +k8s:maxProperties | Indicates that a map has a limit on the number of entries. | Stable |
+| +k8s:maximum | Indicates that a numeric field has a maximum value. | Stable |
+| +k8s:minItems | Indicates that a list has a minimum size. | Stable |
+| +k8s:minLength | Indicates that a string field has a minimum length in characters. | Stable |
+| +k8s:minProperties | Indicates that a map has a minimum number of entries. | Stable |
+| +k8s:minimum | Indicates that a numeric field has a minimum value. | Stable |
+| +k8s:modeDiscriminator | Indicates that this field is a discriminator for state-based validation. | Stable |
+| +k8s:monotonic | Ensures that a field's value never decreases on update. | Alpha |
+| +k8s:neq | Verifies that the field's value is not equal to a specific disallowed value. | Alpha |
+| +k8s:opaqueType | Indicates that the generator ignores any validations declared on the referenced type. | Stable |
+| +k8s:optional | Indicates that a field is optional to clients. | Stable |
+| +k8s:required | Indicates that a field must be specified by clients. | Stable |
+| +k8s:subfield | Declares a validation for a subfield of a struct. | Stable |
+| +k8s:supportsSubresource | Declares a supported subresource for the types within a package. | Stable |
+| +k8s:unionDiscriminator | Indicates that this field is the discriminator for a union. | Beta |
+| +k8s:unionMember | Indicates that this field is a member of a union group. | Stable |
+| +k8s:unique | Declares that a list field's elements are unique. | Stable |
+| +k8s:update | Constrains which update transitions are allowed for a field. | Stable |
+| +k8s:zeroOrOneOfMember | Indicates that this field is a member of a zero-or-one-of group. | Stable |
+
+Tag reference
++k8s:alpha {#tag-alpha}
+
+**Description:**
+
+Puts a validation rule in _shadow mode_, the first phase of the
+validation lifecycle. Use it only when migrating existing
+hand-written validation, not on new fields.
+
+The hand-written validation stays authoritative; the declarative rule runs
+alongside it, and mismatches and panics are recorded as
+metrics. This confirms the two behave identically before you
+promote the rule to Beta.
+
+The API server never enforces +k8s:alpha rules, regardless of feature gates.
+
+**Stability level:** Beta
+
+**Scopes:** struct fields, type definitions, list values, map keys, map values
+
+**Arguments:**
+
+* since (string, optional): the Kubernetes version in which the validation was
+ first shadowed.
+
+**Payload:**
+
+* (required): the declarative validation tag to shadow.
+
+**Usage example:**
+
++k8s:beta {#tag-beta}
+
+**Description:**
+
+Puts a migrated validation rule in _enforced mode_, the second phase of the
+validation lifecycle. Use it only when migrating existing
+hand-written validation, not on new fields.
+
+When DeclarativeValidationBeta is enabled (the default), the rule is
+authoritative and the API server drops the hand-written errors it covers.
+Disabling the gate reverts the rule to shadow mode.
+
+**Stability level:** Beta
+
+**Scopes:** struct fields, type definitions, list values, map keys, map values
+
+**Arguments:**
+
+* since (string, optional): the Kubernetes version in which the validation was
+ promoted to Beta.
+
+**Payload:**
+
+* (required): the declarative validation tag to enforce.
+
+**Usage example:**
+
++k8s:customUnique {#tag-customUnique}
+
+**Description:**
+
+Indicates that custom, hand-written validation implements uniqueness validation
+for this list. This disables generation of uniqueness validation for the list,
+which +k8s:listType=set, +k8s:listType=map, and +k8s:unique
+otherwise imply.
+
+**Stability level:** Stable
+
+**Scopes:** struct fields, type definitions, list values, map keys, map values
+
+**Usage example:**
+
+ 
+
+In this example, the generator records that MyList is a list-map but does not
+emit a uniqueness check for it; hand-written code is responsible for that check.
++k8s:customValidation {#tag-customValidation}
+
+**Description:**
+
+Calls a hand-written validation function from the generated traversal code. Use
+this for logic that you cannot express with the other tags.
+
+The function must live in the generated package, with the following signature:
+
+ 
+
+ is the value's type made nilable: a pointer such as *string, or
+the type itself if already nilable (slice, map, pointer). Each generated package
+needs its own definition, because each copy calls the function beside it.
+
+In the function name, and are Go identifiers (Replicas, not
+replicas):
+
+* Field scope: ValidateCustom_ _ validates one field. On update,
+ it is skipped when that field is unchanged.
+
+* Type scope: ValidateCustom_ checks across fields. It is *not* skipped
+ on update, so an expensive check should return early when value and
+ oldValue are equal.
+
+For per-element checks, tag the element type, or use field scope and loop inside
+the function.
+
+**Stability level:** Stable
+
+**Scopes:** struct fields, type definitions
+
+**Usage example:**
+
++k8s:dependentForbidden {#tag-dependentForbidden}
+
+**Description:**
+
+Indicates that when this field is set, the named sibling field must not be set.
+A field counts as "set" when it is a non-nil pointer, a non-empty slice or map,
+or a non-zero builtin. Dependencies are one-directional. Repeat the tag to
+forbid multiple siblings.
+
+**Stability level:** Alpha
+
+**Scopes:** struct fields
+
+**Arguments:**
+
+* (string, required): the JSON name of the sibling
+ field.
+
+**Usage example:**
+
+ 
+
+In this example, if trigger is set, neither dependentA nor dependentB may
+be set.
++k8s:dependentRequired {#tag-dependentRequired}
+
+**Description:**
+
+Indicates that when this field is set, the named sibling field must also be set.
+A field counts as "set" when it is a non-nil pointer, a non-empty slice or map,
+or a non-zero builtin. Dependencies are one-directional. Repeat the tag to
+require multiple siblings.
+
+**Stability level:** Alpha
+
+**Scopes:** struct fields
+
+**Arguments:**
+
+* (string, required): the JSON name of the sibling
+ field.
+
+**Usage example:**
+
+ 
+
+In this example, if trigger is set, dependent must also be set. Setting
+dependent alone is allowed.
++k8s:eachKey {#tag-eachKey}
+
+**Description:**
+
+Declares a validation for each key in a map.
+
+**Stability level:** Stable
+
+**Scopes:** struct fields, type definitions, list values, map keys, map values
+
+**Payload:**
+
+* (required): the tag to evaluate for each key.
+
+**Usage example:**
+
++k8s:eachVal {#tag-eachVal}
+
+**Description:**
+
+Declares a validation for each value in a map or list.
+
+**Stability level:** Stable
+
+**Scopes:** struct fields, type definitions, list values, map keys, map values
+
+**Payload:**
+
+* (required): the tag to evaluate for each value.
+
+**Usage example:**
+
++k8s:enum {#tag-enum}
+
+**Description:**
+
+Indicates that a string type is an enum. All constant values of this type are
+values in the enum, unless you exclude them with
++k8s:enumExclude.
+
+**Stability level:** Stable
+
+**Scopes:** type definitions
+
+**Usage example:**
+
+First, define a new string type and some constants of that type:
+
+ 
+
+Then, use this type in another struct:
+
+ 
+
+The validation logic ensures that MyField is one of the defined enum values
+("A" or "B").
++k8s:enumExclude {#tag-enumExclude}
+
+**Description:**
+
+Indicates that a constant value is not part of an enum, even if the constant's
+type has the +k8s:enum tag. You can make the exclusion conditional by nesting
+the tag inside +k8s:ifEnabled or
++k8s:ifDisabled. If you use several conditional tags, the
+generator excludes the value if *any* of the conditions is met.
+
+**Stability level:** Alpha
+
+**Scopes:** constant values
+
+**Usage example:**
+
++k8s:forbidden {#tag-forbidden}
+
+**Description:**
+
+Indicates that a field may not be specified.
+
+**Stability level:** Beta
+
+**Scopes:** struct fields
+
+**Usage example:**
+
++k8s:format {#tag-format}
+
+**Description:**
+
+Indicates that a string field has a particular format.
+
+**Stability level:** Stable
+
+**Scopes:** struct fields, type definitions, list values, map keys, map values
+
+**Payloads:**
+
+ 
+
+| Payload | Meaning |
+| --- | --- |
+| k8s-extended-resource-name | A Kubernetes extended resource name: a domain-prefixed name that must not have a kubernetes.io or requests. prefix. When you prepend requests., the result must be a valid label key, as used by quota. |
+| k8s-label-key | A Kubernetes label key. |
+| k8s-label-value | A Kubernetes label value. |
+| k8s-long-name | A Kubernetes "long name", aka a "DNS subdomain" value. |
+| k8s-long-name-caseless | Deprecated: a case-insensitive Kubernetes "long name". |
+| k8s-path-segment-name | A Kubernetes "path segment name" value. |
+| k8s-prefixed-label-key | A Kubernetes label key, with the prefix required. |
+| k8s-resource-fully-qualified-name | A non-empty prefix and name separated by a slash (for example, prefix/name). The prefix must be a DNS subdomain, and the name must be a C identifier of no more than 32 characters. |
+| k8s-resource-pool-name | One or more Kubernetes "long name" parts separated by /, no longer than 253 characters in total. |
+| k8s-short-name | A Kubernetes "short name", aka a "DNS label" value. |
+| k8s-uuid | A UUID conforming to RFC 4122. |
+
+ 
+
+**Usage example:**
+
++k8s:ifDisabled {#tag-ifDisabled}
+
+**Description:**
+
+Declares a validation that only applies when an option is disabled. Options
+correspond to the validation options that the API server derives from feature
+gates.
+
+**Stability level:** Stable
+
+**Scopes:** struct fields, type definitions, list values, map keys, map values,
+constant values
+
+**Arguments:**
+
+* (string, required): the name of the option.
+
+**Payload:**
+
+* (required): the validation tag to evaluate only when the
+ option is disabled.
+
+**Usage example:**
+
++k8s:ifEnabled {#tag-ifEnabled}
+
+**Description:**
+
+Declares a validation that only applies when an option is enabled. Options
+correspond to the validation options that the API server derives from feature
+gates.
+
+**Stability level:** Stable
+
+**Scopes:** struct fields, type definitions, list values, map keys, map values,
+constant values
+
+**Arguments:**
+
+* (string, required): the name of the option.
+
+**Payload:**
+
+* (required): the validation tag to evaluate only when the
+ option is enabled.
+
+**Usage example:**
+
++k8s:ifMode {#tag-ifMode}
+
+**Description:**
+
+Declares a validation that only applies when the struct's
+mode discriminator has a particular value. This
+expresses state-based validation, where the shape of an object depends on a mode
+field.
+
+A field that carries at least one +k8s:ifMode tag is *implicitly forbidden* in
+every mode that none of its tags name.
+
+**Stability level:** Stable
+
+**Scopes:** struct fields
+
+**Arguments:**
+
+* (string, positional): the discriminator value for which this
+ validation applies.
+* modality (string, optional): the name of the discriminator group, when a
+ struct has more than one.
+* mode (string, optional): the discriminator value, as a named alternative to
+ the positional argument.
+
+**Payload:**
+
+* (required): the tag to evaluate when the mode matches.
+
+**Usage example:**
+
++k8s:immutable {#tag-immutable}
+
+**Description:**
+
+Indicates that a field may not be updated. Unlike +k8s:update,
+which offers finer-grained transitions, +k8s:immutable forbids any change to
+the value after creation.
+
+**Stability level:** Stable
+
+**Scopes:** struct fields, type definitions, list values, map values
+
+**Usage example:**
+
++k8s:isSubresource {#tag-isSubresource}
+
+**Description:**
+
+A package-level tag that scopes the package's validation rules to one
+subresource, so they do not apply to the root object or any other subresource.
+This lets you keep subresource-specific validation in its own package, separate
+from the API types.
+
+**Stability level:** Stable
+
+**Scope:** package
+
+**Payload:**
+
+* : the path of the subresource to which the validations in
+ this package apply (for example, "/status" or "/scale").
+
+ 
+This tag requires a matching
++k8s:supportsSubresource in the package that
+defines the API type. Without it, the generator emits the validation code but
+the dispatcher does not recognize the subresource path, so nothing reaches it.
+ 
+
+**Usage example:**
+
+In staging/src/k8s.io/api/apps/v1/doc.go, declare that the type supports
+/scale:
+
+ 
+
+In staging/src/k8s.io/api/apps/v1/validations/scale/doc.go, define the rules
+that run only for /scale:
+
++k8s:item {#tag-item}
+
+**Description:**
+
+Declares a validation for an item of a slice declared as a +k8s:listType=map.
+You declare the item to match by providing field-value pair arguments where the
+field is a listMapKey. You must specify all listMapKey fields.
+
+**Stability level:** Stable
+
+**Scopes:** struct fields, type definitions, list values, map keys, map values
+
+**Usage:**
+
++k8s:item( : ,...)= 
+
++k8s:item(stringKey: "value", intKey: 42, boolKey: true)= 
+
+Name the arguments with the JSON names of the list-map key fields. Values can be
+strings, integers, or booleans.
+
+**Payload:**
+
+* (required): the tag to evaluate for the matching list item.
+
+**Usage example:**
+
+ 
+
+In this example, the conditions with type "Approved" and "Denied" are members
+of the same zero-or-one-of group, so at most one of them may be present.
++k8s:listMapKey {#tag-listMapKey}
+
+**Description:**
+
+Declares a named sub-field of a list's value-type to be part of the list-map key.
+This tag is required when you use +k8s:listType=map or +k8s:unique=map. You
+can use multiple +k8s:listMapKey tags to specify that the list is keyed off
+several fields.
+
+**Stability level:** Stable
+
+**Scopes:** struct fields, type definitions, list values, map keys, map values
+
+**Payload:**
+
+* (required): the JSON name of the field to use as the key.
+
+**Usage example:**
+
+ 
+
+The key is the combination of keyFieldOne and keyFieldTwo.
++k8s:listType {#tag-listType}
+
+**Description:**
+
+Declares a list field's semantic type and ownership behavior:
+
+* atomic: single ownership; the list is treated as a single value.
+* set: shared ownership with uniqueness; each element must be unique.
+* map: shared ownership with key-based uniqueness; requires
+ +k8s:listMapKey.
+
+**Stability level:** Stable
+
+**Scopes:** struct fields, type definitions, list values, map keys, map values
+
+**Payload:**
+
+* atomic | map | set (required)
+
+**Usage example:**
+
+ 
+
+Each element of MyList must have a unique keyField.
++k8s:maxBytes {#tag-maxBytes}
+
+**Description:**
+
+Indicates that a string field has a limit on its length in bytes. This could
+allow as few as N/4 multi-byte characters. To limit the number of characters
+instead, use +k8s:maxLength.
+
+**Stability level:** Stable
+
+**Scopes:** struct fields, type definitions, list values, map keys, map values
+
+**Payload:**
+
+* (required): this field must be no more than X bytes
+ long.
+
+**Usage example:**
+
++k8s:maxItems {#tag-maxItems}
+
+**Description:**
+
+Indicates that a list has a limit on its size.
+
+**Stability level:** Stable
+
+**Scopes:** struct fields, type definitions, list values, map values
+
+**Payload:**
+
+* (required): this list must be no more than X items
+ long.
+
+**Usage example:**
+
++k8s:maxLength {#tag-maxLength}
+
+**Description:**
+
+Indicates that a string field has a limit on its length in characters. This could
+allow up to 4*N bytes if the value uses multi-byte characters. To limit the
+number of bytes instead, use +k8s:maxBytes.
+
+**Stability level:** Stable
+
+**Scopes:** struct fields, type definitions, list values, map keys, map values
+
+**Payload:**
+
+* (required): this field must be no more than X
+ characters long.
+
+**Usage example:**
+
++k8s:maxProperties {#tag-maxProperties}
+
+**Description:**
+
+Provides a limit on the properties of an object, as defined by JSON Schema. In
+Kubernetes you can only use it to constrain the number of entries in a field
+defined as a Go map.
+
+**Stability level:** Stable
+
+**Scopes:** struct fields, type definitions
+
+**Payload:**
+
+* (required): this map must have no more than X
+ properties (where X (required): this field must be less than or equal to X.
+
+**Usage example:**
+
++k8s:minItems {#tag-minItems}
+
+**Description:**
+
+Indicates that a list has a minimum size.
+
+**Stability level:** Stable
+
+**Scopes:** struct fields, type definitions, list values, map values
+
+**Payload:**
+
+* (required): this list must be at least X items long.
+
+**Usage example:**
+
++k8s:minLength {#tag-minLength}
+
+**Description:**
+
+Indicates that a string field has a minimum length in characters. If the value
+uses multi-byte characters, the minimum size in bytes ranges from X to 4X.
+
+**Stability level:** Stable
+
+**Scopes:** struct fields, type definitions, list values, map keys, map values
+
+**Payload:**
+
+* (required): this field must be at least X characters long.
+
+**Usage example:**
+
++k8s:minProperties {#tag-minProperties}
+
+**Description:**
+
+Provides a lower limit on the properties of an object, as defined by JSON Schema.
+In Kubernetes you can only use it to constrain the number of entries in a field
+defined as a Go map.
+
+**Stability level:** Stable
+
+**Scopes:** struct fields, type definitions
+
+**Payload:**
+
+* (required): this map must have at least X properties
+ (where X (required): this field must be greater than or equal to X.
+
+**Usage example:**
+
++k8s:modeDiscriminator {#tag-modeDiscriminator}
+
+**Description:**
+
+Indicates that this field is a discriminator for state-based validation: its
+value selects which +k8s:ifMode rules apply to the sibling
+fields of the same struct.
+
+The discriminator must be a non-pointer string or bool. A struct can have
+more than one discriminator group; name the extra groups with the modality
+argument. The group name default is reserved, and group names must match
+^[a-zA-Z][a-zA-Z0-9_]*$.
+
+**Stability level:** Stable
+
+**Scopes:** struct fields
+
+**Arguments:**
+
+* modality (string, optional): the name of the discriminator group, if more
+ than one exists.
+
+**Usage example:**
+
++k8s:monotonic {#tag-monotonic}
+
+**Description:**
+
+Ensures that a numeric field's value never decreases on update.
+
+**Stability level:** Alpha
+
+**Scopes:** struct fields, type definitions
+
+**Usage example:**
+
++k8s:neq {#tag-neq}
+
+**Description:**
+
+Verifies that the field's value is not equal to a specific disallowed value.
+Supports string, integer, and boolean types.
+
+**Stability level:** Alpha
+
+**Scopes:** struct fields, type definitions, list values, map keys, map values
+
+**Payload:**
+
+* (required): the disallowed value. The parser infers the type (string,
+ int, bool).
+
+**Usage example:**
+
++k8s:opaqueType {#tag-opaqueType}
+
+**Description:**
+
+Indicates that the generator ignores any validations declared on the referenced
+type. If the generator's current flags do not include a referenced type's
+package, you must set this tag, or code generation fails (which prevents silent
+mistakes). If the generator should not ignore the validations, add the type's
+package to the generator using the --readonly-pkg flag.
+
+**Stability level:** Stable
+
+**Scopes:** struct fields, type definitions, list values, map keys, map values
+
+**Usage example:**
+
++k8s:optional {#tag-optional}
+
+**Description:**
+
+Indicates that a field is optional to clients.
+
+**Stability level:** Stable
+
+**Scopes:** struct fields
+
+**Usage example:**
+
++k8s:required {#tag-required}
+
+**Description:**
+
+Indicates that a field must be specified by clients.
+
+**Stability level:** Stable
+
+**Scopes:** struct fields
+
+**Usage example:**
+
++k8s:subfield {#tag-subfield}
+
+**Description:**
+
+Declares a validation for a subfield of a struct. The named subfield must be a
+direct field of the struct, or of an embedded struct.
+
+**Stability level:** Stable
+
+**Scopes:** struct fields, type definitions, list values, map keys, map values
+
+**Arguments:**
+
+* (string, required): the JSON name of the subfield.
+
+**Payload:**
+
+* (required): the tag to evaluate for the subfield.
+
+**Usage example:**
+
++k8s:supportsSubresource {#tag-supportsSubresource}
+
+**Description:**
+
+A package-level tag that registers a subresource path in the dispatch function,
+so requests to it can be routed to a validation implementation. Repeat the tag
+for several subresources.
+
+Without any +k8s:supportsSubresource tag, only the root resource is validated
+and subresource requests fail with a "no validation found" error. With this tag
+but no matching +k8s:isSubresource, the subresource uses
+the root object's rules.
+
+**Stability level:** Stable
+
+**Scope:** package
+
+**Payload:**
+
+* : the path of the subresource to support (for example,
+ "/status" or "/scale").
+
+**Usage example:**
+
+In staging/src/k8s.io/api/core/v1/doc.go, to handle /status and /scale for
+the types in package v1:
+
++k8s:unionDiscriminator {#tag-unionDiscriminator}
+
+**Description:**
+
+Indicates that this field is the discriminator for a union. The discriminator's
+value selects which union member must be present.
+
+**Stability level:** Beta
+
+**Scopes:** struct fields, list values
+
+**Arguments:**
+
+* union (string, optional): the name of the union, if more than one exists.
+
+**Usage example:**
+
+ 
+
+The value of D determines which member, M1 or M2, must be present.
++k8s:unionMember {#tag-unionMember}
+
+**Description:**
+
+Indicates that this field is a member of a union. Exactly one member of a union
+must be set.
+
+**Stability level:** Stable
+
+**Scopes:** struct fields, list values
+
+**Arguments:**
+
+* union (string, optional): the name of the union, if more than one exists.
+* memberName (string, optional): the discriminator value for this member.
+ Defaults to the field's name.
+
+**Usage example:**
+
++k8s:unique {#tag-unique}
+
+**Description:**
+
+Declares that a list field's elements are unique. You can use this tag together
+with +k8s:listType=atomic to add a uniqueness constraint without changing the
+list's merge semantics, or independently to specify uniqueness semantics.
+
+**Stability level:** Stable
+
+**Scopes:** struct fields, type definitions, list values, map keys, map values
+
+**Payload:**
+
+* map | set (required). With map, the identity of an element comes from the
+ +k8s:listMapKey fields; with set, from the whole element
+ value.
+
+**Usage example:**
+
++k8s:update {#tag-update}
+
+**Description:**
+
+Provides constraints on the allowed update operations of a field. You can specify
+multiple constraints by using multiple tags.
+
+ 
+
+| Constraint | Effect |
+| --- | --- |
+| NoSet | Prevents unset to set transitions. |
+| NoUnset | Prevents set to unset transitions. |
+| NoModify | Prevents value changes, but allows set and unset transitions. |
+| NoAddItem | Prevents adding items to a slice or map. |
+| NoRemoveItem | Prevents removing items from a slice or map. |
+
+ 
+
+For non-pointer structs, NoSet and NoUnset have no effect, because you cannot
+unset these fields. For slice and map fields, "unset" means len == 0. Slice
+item identity for NoAddItem and NoRemoveItem comes from
++k8s:listType, +k8s:listMapKey, and
++k8s:unique; for maps, the key is the item identity.
+
+NoModify is not supported directly on slices or maps; use
++k8s:eachVal=+k8s:update=NoModify for per-item immutability. On lists,
++k8s:eachVal=+k8s:update=NoModify requires listType=map or unique=map,
+because otherwise content changes are not detectable.
+
+**Stability level:** Stable
+
+**Scopes:** struct fields, list values, map values
+
+**Payload:**
+
+* NoSet | NoUnset | NoModify | NoAddItem | NoRemoveItem
+
+**Usage example:**
+
++k8s:zeroOrOneOfMember {#tag-zeroOrOneOfMember}
+
+**Description:**
+
+Indicates that this field is a member of a zero-or-one-of union. A zero-or-one-of
+union allows at most one member to be set. Unlike regular unions, having no
+members set is valid.
+
+**Stability level:** Stable
+
+**Scopes:** struct fields, list values
+
+ 
+This tag is intended for sets of list items, applied through
++k8s:item, rather than for struct fields directly.
+ 
+
+**Arguments:**
+
+* union (string, optional): the name of the union, if more than one exists.
+* memberName (string, optional): the custom member name for this member.
+ Defaults to the field's name.
+
+**Usage example:**
+
+ 
+
+In this example, at most one of the "Approved" and "Denied" conditions can be
+present. It is also valid for neither to be present.
+* Read about Feature Gates
+* Read KEP-5073: Declarative Validation Of Kubernetes Native Types

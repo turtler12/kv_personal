@@ -1,0 +1,42 @@
+{
+  "complete": true,
+  "kind": "completed_fresh_final_cpu_audit",
+  "logs_transferred": false,
+  "private_payloads_transferred": false,
+  "receipts": {
+    "DONE.json": {
+      "exit_code": 0,
+      "has_error": false,
+      "status": "complete",
+      "task": "final-cpu-audit"
+    },
+    "auditor-exit.json": {
+      "exit_code": 0,
+      "has_error": false,
+      "pid": 2751241
+    },
+    "launch.json": {
+      "has_error": false,
+      "phase": "launch",
+      "pid": 2751240,
+      "status": "launched"
+    }
+  },
+  "remote_root": "/home/ubuntu/cross-family-scale72-20261003",
+  "retrieved_files": [
+    "completed-expanded-facts-fresh-final-audit-src-v1-deploy-RESERVED.json",
+    "completed-expanded-facts-fresh-final-audit-src-v1-deployment.json",
+    "completed-expanded-facts-fresh-final-audit-src-v1/deployment-manifest.json",
+    "completed-expanded-facts-fresh-final-audit-src-v1/run_completed_expanded_facts_fresh_final_audit_v1.py",
+    "completed-expanded-facts-fresh-final-cpu-audit-run-v1/DONE.json",
+    "completed-expanded-facts-fresh-final-cpu-audit-run-v1/RESERVED.json",
+    "completed-expanded-facts-fresh-final-cpu-audit-run-v1/auditor-exit.json",
+    "completed-expanded-facts-fresh-final-cpu-audit-run-v1/auditor-launch.json",
+    "completed-expanded-facts-fresh-final-cpu-audit-run-v1/launch.json",
+    "expanded-facts-fresh-final-v1/audits-v1/DONE.json",
+    "expanded-facts-fresh-final-v1/audits-v1/final-cpu-audit-RESERVED.json",
+    "expanded-facts-fresh-final-v1/audits-v1/final-cpu-audit.json"
+  ],
+  "time": 1791324935.9808424,
+  "transfer_manifest": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-scale72-20261003/remote-evidence/completed-expanded-facts-fresh-final-cpu-audit-run-v1-transfer.json"
+}

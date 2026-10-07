@@ -117,6 +117,8 @@ class TransferEngine:
     edges are declared through ``ONETRIANGLE_MAPPER_PATHS``.
     """
 
+    V4_MAPPER_SHA256 = "f57dc3d14946fa30189ff340c080fd22fc450d874479af4e6e04417a56f57e8c"
+
     DEFAULT_SPECS = {
         "qwen3-8b": ModelSpec(
             "qwen3-8b",
@@ -233,6 +235,259 @@ class TransferEngine:
                 ],
                 "telemetry": {
                     alias: dict(values) for alias, values in self._telemetry.items()
+                },
+            }
+
+    @property
+    def ready(self) -> bool:
+        """Whether models and every configured chat mapper are fully loaded."""
+
+        with self._lock:
+            return (
+                self._load_error is None
+                and bool(self._mapper_paths)
+                and len(self._runtimes) == len(self._specs)
+                and set(self._mappers) == set(self._mapper_paths)
+            )
+
+    def prepare_chat(self) -> dict[str, Any]:
+        """Eagerly load and validate all model and mapper artifacts for serving."""
+
+        with self._lock:
+            if not self._mapper_paths:
+                raise RuntimeError("chat serving requires at least one configured mapper")
+            try:
+                self._ensure_loaded()
+                for source, target in self._mapper_paths:
+                    mapper = self._mapper(source, target)
+                    if (source, target) == ("qwen3-8b", "qwen3-32b"):
+                        expected = os.getenv(
+                            "ONETRIANGLE_CHAT_MAPPER_SHA256", self.V4_MAPPER_SHA256
+                        )
+                        if len(expected) != 64 or any(c not in "0123456789abcdef" for c in expected):
+                            raise ValueError("expected mapper SHA-256 must be 64 lowercase hex characters")
+                        if mapper.digest != expected:
+                            raise ValueError("chat mapper SHA-256 does not match the approved checkpoint")
+            except Exception as error:
+                self._load_error = f"{type(error).__name__}: {error}"
+                raise
+            if not self.ready:
+                raise RuntimeError("chat runtime did not become ready")
+            return self.health()
+
+    def chat_completion(self, payload: Mapping[str, Any]) -> dict[str, Any]:
+        """Validate an OpenAI-style payload and return its formatted response."""
+
+        chat = _sibling_module("onetriangle_chat", "chat.py")
+        request = chat.validate_chat_request(payload, engine=self)
+        return chat.format_chat_completion(self.generate_chat(request))
+
+    def generate_chat(self, request: Mapping[str, Any]) -> dict[str, Any]:
+        """Generate from one canonical, validated complete-chat request.
+
+        Public mapped requests use the trained V4 context/query boundary.
+        The target handles the query/assistant suffix and generated tokens.
+        Native controls consume the identical wire IDs without source work.
+        Raw requests without context retain the N-1 diagnostic used by tests;
+        the public chat validator rejects that unsupported mapped contract.
+        """
+
+        if not isinstance(request, Mapping):
+            raise TypeError("canonical chat request must be a mapping")
+        model_alias = self._model_alias(request["model"])
+        mode = str(request.get("mode", "mapped"))
+        if mode == "onetriangle":
+            mode = "mapped"
+        if mode == "native":
+            mode = "normal"
+        if mode not in {"mapped", "normal"}:
+            raise ValueError("mode must be 'mapped' or 'normal'")
+        max_tokens = request.get("max_tokens", 128)
+        if isinstance(max_tokens, bool) or not isinstance(max_tokens, int):
+            raise ValueError("max_tokens must be an integer")
+        if not 1 <= max_tokens <= 4096:
+            raise ValueError("max_tokens must be between 1 and 4096")
+        sampling = _sampling_policy(
+            request.get("temperature", 0.0),
+            request.get("top_p", 1.0),
+            request.get("top_k", 0),
+            request.get("seed", 0),
+        )
+
+        with self._lock:
+            request_started = time.perf_counter()
+            self._ensure_loaded()
+            target = self._runtimes[model_alias]
+            if sampling["top_k"] > target.model.config.vocab_size:
+                raise ValueError("top_k must not exceed the target vocabulary size")
+            tokenize_started = time.perf_counter()
+            context = request.get("context")
+            if context is not None:
+                if not isinstance(context, str) or not context.strip():
+                    raise ValueError("context must be a non-empty string")
+                messages = request["messages"]
+                if len(messages) != 1 or messages[0]["role"] != "user":
+                    raise ValueError("context requires exactly one user query")
+                context_ids = _canonical_context_ids(target.tokenizer, context)
+                suffix_ids, _ = _decode_suffix_ids(
+                    target.tokenizer, messages[0]["content"],
+                    thinking=False, close_thinking=True,
+                )
+                prompt_ids = context_ids + suffix_ids
+                boundary_length = len(context_ids)
+                prompt_profile = "v4_context_query"
+                prefill_boundary = "context"
+            else:
+                prompt_ids = _chat_prompt_ids(target.tokenizer, request["messages"])
+                boundary_length = len(prompt_ids) - 1
+                prompt_profile = "canonical_chat"
+                prefill_boundary = "last_token"
+            tokenization_ms = (time.perf_counter() - tokenize_started) * 1000.0
+            total_budget = len(prompt_ids) + max_tokens
+            if total_budget > self._max_context_tokens:
+                raise ValueError(
+                    f"chat completion would use {total_budget} tokens, exceeding the "
+                    f"{self._max_context_tokens}-token request budget"
+                )
+            self._reserve_bytes(_estimated_cache_bytes(target, total_budget))
+            transfer = _sibling_module("onetriangle_kv_transfer", "kv_transfer.py")
+            # decode.py imports kv_transfer by its ordinary module name.
+            sys.modules.setdefault("kv_transfer", transfer)
+            decoder = _sibling_module("onetriangle_decode", "decode.py")
+            devices: list[torch.device] = list(_runtime_devices(target))
+            mapper_info = None
+            source_prefill_ms = 0.0
+            map_ms = 0.0
+            cache_prepare_ms = 0.0
+            first_token_ms = 0.0
+            started = time.perf_counter()
+            with _trace_forward_lengths(target.model) as target_forwards:
+                if mode == "normal" or len(prompt_ids) == 1:
+                    prefix_pairs = None
+                else:
+                    edges = [edge for edge in self._mapper_paths if edge[1] == model_alias]
+                    if len(edges) != 1:
+                        raise ValueError(
+                            f"mapped chat requires exactly one configured source edge for {model_alias}"
+                        )
+                    source_alias, _ = edges[0]
+                    source = self._runtimes[source_alias]
+                    self._reserve_bytes(
+                        2 * _estimated_cache_bytes(source, boundary_length)
+                        + 2 * _estimated_cache_bytes(target, total_budget)
+                    )
+                    devices.extend(_runtime_devices(source))
+                    mapper = self._mapper(source_alias, model_alias)
+                    _synchronize_runtime(source)
+                    prefill_started = time.perf_counter()
+                    source_pairs = transfer.prefill_prefix(source, prompt_ids[:boundary_length])
+                    _synchronize_runtime(source)
+                    source_prefill_ms = (time.perf_counter() - prefill_started) * 1000.0
+                    self._record_forward(
+                        source_alias, "prefill_tokens", boundary_length
+                    )
+                    _synchronize_runtime(target)
+                    map_started = time.perf_counter()
+                    prefix_pairs = transfer.map_prefix(mapper, source_pairs, target)
+                    del source_pairs
+                    self._assert_cache_geometry(prefix_pairs, target)
+                    _synchronize_runtime(target)
+                    map_ms = (time.perf_counter() - map_started) * 1000.0
+                    mapper_info = {
+                        "source": source_alias,
+                        "target": model_alias,
+                        "sha256": mapper.digest,
+                        "format": mapper.format,
+                    }
+
+                if target_forwards:
+                    raise RuntimeError(
+                        "target was invoked during source prefill or cache mapping"
+                    )
+                _synchronize_runtime(target)
+                target_started = time.perf_counter()
+                cache_prepared_at = target_started
+
+                def mark_prepared() -> None:
+                    nonlocal cache_prepared_at, cache_prepare_ms
+                    cache_prepared_at = time.perf_counter()
+                    cache_prepare_ms = (cache_prepared_at - target_started) * 1000.0
+
+                initial = decoder.initial_target_forward(
+                    target,
+                    prompt_ids,
+                    prefix_pairs=prefix_pairs,
+                    prefix_length=boundary_length if prefix_pairs is not None else None,
+                    on_prepared=mark_prepared,
+                )
+                _synchronize_runtime(target)
+                first_target_ms = (time.perf_counter() - cache_prepared_at) * 1000.0
+
+                def mark_first_token() -> None:
+                    nonlocal first_token_ms
+                    first_token_ms = (time.perf_counter() - request_started) * 1000.0
+
+                result = decoder.generate_from_output(
+                    target,
+                    initial,
+                    prompt_length=len(prompt_ids),
+                    max_tokens=max_tokens,
+                    sampling=sampling,
+                    select_token=_select_token,
+                    eos_ids=_eos_ids(target),
+                    on_first_token=mark_first_token,
+                )
+            _synchronize_all(devices)
+            total_ms = (time.perf_counter() - started) * 1000.0
+            request_ms = (time.perf_counter() - request_started) * 1000.0
+            target_decode_ms = max(0.0, total_ms - source_prefill_ms - map_ms)
+            after_first_token_ms = max(0.0, request_ms - first_token_ms)
+            expected_first = len(prompt_ids) if mode == "normal" else len(prompt_ids) - boundary_length
+            if not target_forwards or target_forwards[0] != expected_first:
+                raise RuntimeError(
+                    "target forward audit observed an invalid prompt boundary: "
+                    f"{target_forwards}"
+                )
+            if any(length != 1 for length in target_forwards[1:]):
+                raise RuntimeError(
+                    "target executed more than one token after its prompt suffix: "
+                    f"{target_forwards}"
+                )
+            self._record_forward(
+                model_alias, "decode_forward_tokens", sum(target_forwards)
+            )
+            text = target.tokenizer.decode(
+                list(result.visible_token_ids), skip_special_tokens=True
+            )
+            return {
+                "model": model_alias,
+                "mode": "onetriangle" if mode == "mapped" else "normal",
+                "text": text,
+                "prompt_tokens": len(prompt_ids),
+                "completion_tokens": len(result.token_ids),
+                "finish_reason": result.finish_reason,
+                "token_ids": list(result.token_ids),
+                "target_forward_lengths": list(target_forwards),
+                "forward_audit": "model_forward_pre_hook",
+                "sampling_policy": sampling,
+                "mapper": mapper_info,
+                "prompt_profile": prompt_profile,
+                "prefill_boundary": prefill_boundary if mode == "mapped" else "native_full",
+                "source_prefill_tokens": boundary_length if mode == "mapped" else 0,
+                "mapped_prefix_tokens": boundary_length if mode == "mapped" else 0,
+                "saved_target_prefill_tokens": boundary_length if mode == "mapped" else 0,
+                "target_prompt_tokens": expected_first,
+                "timing_ms": {
+                    "tokenization": tokenization_ms,
+                    "source_prefill": source_prefill_ms,
+                    "map": map_ms,
+                    "cache_prepare": cache_prepare_ms,
+                    "first_target_forward": first_target_ms,
+                    "first_token": first_token_ms,
+                    "target_decode": target_decode_ms,
+                    "after_first_token": after_first_token_ms,
+                    "total": total_ms,
+                    "request": request_ms,
                 },
             }
 
@@ -362,6 +617,7 @@ class TransferEngine:
             started = time.perf_counter()
             refresh_ms = 0.0
             refreshed = 0
+            mapper = None
             with _trace_forward_lengths(target_runtime.model) as forwarded:
                 if mode == "native":
                     pairs = self._run_prefill(
@@ -455,7 +711,7 @@ class TransferEngine:
                         "format": mapper.format,
                         "metadata": dict(mapper.metadata or {}),
                     }
-                    if mode == "mapped"
+                    if mapper is not None
                     else None
                 ),
             }
@@ -611,7 +867,7 @@ class TransferEngine:
             local_files_only=self._local_files_only,
             trust_remote_code=False,
         )
-        model = AutoModelForCausalLM.from_pretrained(
+        model: Any = AutoModelForCausalLM.from_pretrained(
             spec.model_id,
             revision=spec.revision,
             local_files_only=self._local_files_only,
@@ -680,7 +936,7 @@ class TransferEngine:
         )
 
         artifact = load_mapper_artifact(
-            path, device=target_runtime.device, dtype=target_runtime.dtype
+            path, device=str(target_runtime.device), dtype=target_runtime.dtype
         )
         identity = (
             artifact.source_model_id == source_spec.model_id
@@ -920,6 +1176,56 @@ def _canonical_context_ids(tokenizer: Any, context: str) -> list[int]:
     )
 
 
+def _chat_prompt_ids(tokenizer: Any, messages: Any) -> list[int]:
+    """Render one canonical non-thinking chat prompt exactly once."""
+
+    apply_template = getattr(tokenizer, "apply_chat_template", None)
+    if not callable(apply_template):
+        raise ValueError("configured tokenizer does not provide a chat template")
+    kwargs = {
+        "tokenize": True,
+        "add_generation_prompt": True,
+        "return_tensors": None,
+    }
+    try:
+        encoded = apply_template(messages, enable_thinking=False, **kwargs)
+    except TypeError as error:
+        if "enable_thinking" not in str(error):
+            raise
+        encoded = apply_template(messages, **kwargs)
+    if isinstance(encoded, torch.Tensor):
+        encoded = encoded.tolist()
+    if isinstance(encoded, Mapping):
+        encoded = encoded.get("input_ids")
+        if isinstance(encoded, torch.Tensor):
+            encoded = encoded.tolist()
+    if (
+        isinstance(encoded, list)
+        and len(encoded) == 1
+        and isinstance(encoded[0], list)
+    ):
+        encoded = encoded[0]
+    if not isinstance(encoded, list) or not encoded:
+        raise ValueError("chat template produced no prompt tokens")
+    if any(isinstance(token, bool) or not isinstance(token, int) for token in encoded):
+        raise ValueError("chat template returned invalid token IDs")
+    return [int(token) for token in encoded]
+
+
+def _sibling_module(module_name: str, filename: str) -> Any:
+    module = sys.modules.get(module_name)
+    if module is not None:
+        return module
+    path = Path(__file__).with_name(filename)
+    spec = importlib.util.spec_from_file_location(module_name, path)
+    if spec is None or spec.loader is None:
+        raise RuntimeError(f"cannot load module from {path}")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[module_name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
 def _learned_mapper_class() -> Any:
     module_name = "onetriangle_learned_mapper"
     module = sys.modules.get(module_name)
@@ -1088,13 +1394,15 @@ def _layer_devices(runtime: _Runtime) -> tuple[torch.device, ...]:
 
 
 def _input_device(runtime: _Runtime) -> torch.device:
-    if runtime.input_device is None:
+    device = runtime.input_device
+    if device is None:
         embedding = runtime.model.get_input_embeddings()
         parameter = next(embedding.parameters(), None)
-        runtime.input_device = (
+        device = (
             parameter.device if parameter is not None else runtime.device
         )
-    return runtime.input_device
+        runtime.input_device = device
+    return device
 
 
 def _runtime_devices(runtime: _Runtime) -> tuple[torch.device, ...]:

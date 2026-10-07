@@ -1,0 +1,24 @@
+{
+  "pid": 2907791,
+  "supervisor_pid": 2907784,
+  "gpus": "0,1,2",
+  "command": [
+    "/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python",
+    "demos/onetriangle-transfer/benchmark_chat.py",
+    "--dataset",
+    "results/onetriangle-qwen-studio-20261003/datasets-v4.json",
+    "--output",
+    "/home/ubuntu/onetriangle-inference-endpoint-20261007/runs/benchmark-v2.json",
+    "--documents",
+    "4",
+    "--max-tokens",
+    "32",
+    "--lengths",
+    "4096",
+    "8192",
+    "16000",
+    "--repetitions",
+    "3"
+  ],
+  "started": 1791412382.1110783
+}

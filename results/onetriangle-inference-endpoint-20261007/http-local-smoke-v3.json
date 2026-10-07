@@ -1,0 +1,171 @@
+[
+  {
+    "mode": "normal",
+    "expected": "rev-7197.744",
+    "client_total_ms": 1292.8637500153854,
+    "response": {
+      "id": "chatcmpl-b1043f20d2d64c72b71667f40be0519d",
+      "object": "chat.completion",
+      "created": 1791413110,
+      "model": "qwen3-32b",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "rev-7197.744"
+          },
+          "finish_reason": "stop"
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 2328,
+        "completion_tokens": 11,
+        "total_tokens": 2339
+      },
+      "onetriangle": {
+        "mode": "normal",
+        "token_ids": [
+          7282,
+          12,
+          22,
+          16,
+          24,
+          22,
+          13,
+          22,
+          19,
+          19,
+          151645
+        ],
+        "target_forward_lengths": [
+          2328,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "forward_audit": "model_forward_pre_hook",
+        "sampling_policy": {
+          "mode": "greedy",
+          "temperature": 0.0,
+          "top_p": 1.0,
+          "top_k": 0,
+          "seed": null
+        },
+        "timing_ms": {
+          "tokenization": 5.93450665473938,
+          "source_prefill": 0.0,
+          "map": 0.0,
+          "cache_prepare": 9.90903889760375,
+          "first_target_forward": 667.5862050615251,
+          "first_token": 691.8599233031273,
+          "target_decode": 1151.2218052521348,
+          "after_first_token": 468.7077980488539,
+          "total": 1151.2218052521348,
+          "request": 1160.5677213519812
+        },
+        "mapper": null,
+        "prompt_profile": "v4_context_query",
+        "prefill_boundary": "native_full",
+        "mapped_prefix_tokens": 0,
+        "source_prefill_tokens": 0,
+        "target_prompt_tokens": 2328,
+        "saved_target_prefill_tokens": 0
+      }
+    }
+  },
+  {
+    "mode": "onetriangle",
+    "expected": "rev-7197.744",
+    "client_total_ms": 1963.6499170446768,
+    "response": {
+      "id": "chatcmpl-a78e455c92fc4f7b81a8a3c60004e199",
+      "object": "chat.completion",
+      "created": 1791413112,
+      "model": "qwen3-32b",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "rev-7197.744"
+          },
+          "finish_reason": "stop"
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 2328,
+        "completion_tokens": 11,
+        "total_tokens": 2339
+      },
+      "onetriangle": {
+        "mode": "onetriangle",
+        "token_ids": [
+          7282,
+          12,
+          22,
+          16,
+          24,
+          22,
+          13,
+          22,
+          19,
+          19,
+          151645
+        ],
+        "target_forward_lengths": [
+          51,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "forward_audit": "model_forward_pre_hook",
+        "sampling_policy": {
+          "mode": "greedy",
+          "temperature": 0.0,
+          "top_p": 1.0,
+          "top_k": 0,
+          "seed": null
+        },
+        "timing_ms": {
+          "tokenization": 7.945755962282419,
+          "source_prefill": 173.05357893928885,
+          "map": 202.16585602611303,
+          "cache_prepare": 2.8083259239792824,
+          "first_target_forward": 176.6128521412611,
+          "first_token": 563.4368802420795,
+          "target_decode": 982.4005244299769,
+          "after_first_token": 802.1779959090054,
+          "total": 1357.6199593953788,
+          "request": 1365.614876151085
+        },
+        "mapper": {
+          "source": "qwen3-8b",
+          "target": "qwen3-32b",
+          "sha256": "f57dc3d14946fa30189ff340c080fd22fc450d874479af4e6e04417a56f57e8c",
+          "format": "learned-cache-translator-v1"
+        },
+        "prompt_profile": "v4_context_query",
+        "prefill_boundary": "context",
+        "mapped_prefix_tokens": 2277,
+        "source_prefill_tokens": 2277,
+        "target_prompt_tokens": 51,
+        "saved_target_prefill_tokens": 2277
+      }
+    }
+  }
+]

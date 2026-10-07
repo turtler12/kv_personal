@@ -1,0 +1,138 @@
+{
+  "cache_error_metrics": {
+    "bytes": 10700,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-input-normalization-diagnostic-v1/code-v1/cache_error_metrics.py",
+    "sha256": "927114cdba9d407e70b21de80f9a76252570519f69a229be4533f68a862d48b1"
+  },
+  "cache_error_metrics_review": {
+    "bytes": 1872,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-input-normalization-diagnostic-v1/code-v1/metrics-review.json",
+    "sha256": "04811df5e519f881c2513ed5f771148d83b6165d0f96dc669a505e0cd37b7d28"
+  },
+  "code": {
+    "collector": {
+      "bytes": 54339,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-input-normalization-diagnostic-v1/code-v1/collect_normalization.py",
+      "sha256": "064064d96116f96d15459d8f9ab6561052f60fbdaa72e164891368911649b10d"
+    },
+    "driver": {
+      "bytes": 60609,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-input-normalization-diagnostic-v1/code-v1/evaluate_phase.py",
+      "sha256": "6bedcff59beaac59953412cddc3e70447f2a740b7d43b6ecc4db772882157295"
+    },
+    "launcher": {
+      "bytes": 2770,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-input-normalization-diagnostic-v1/code-v1/launch_evaluation.py",
+      "sha256": "c0c71e3b23a2b14c4a65071b37e33d038539405a7d5adf26aba6bd0210b36cdc"
+    }
+  },
+  "common_checkpoint": {
+    "bytes": 278287737,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-matched-fresh-coverage-v1/training-budget-contract-v1/attempt-v1/run-v1/training/adapter-endpoint-02496.pt",
+    "sha256": "b682a83ec6e989abffc7a028f1930fb979fb75b367ce7814894275ff3d04530b"
+  },
+  "common_checkpoint_stat": {
+    "bytes": 278287737,
+    "device": 64769,
+    "inode": 29304139,
+    "mtime_ns": 1791091738260437991,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-matched-fresh-coverage-v1/training-budget-contract-v1/attempt-v1/run-v1/training/adapter-endpoint-02496.pt"
+  },
+  "cuda": {
+    "allocator_limit_bytes": 47244640256,
+    "device": "cuda:0",
+    "disk_reserve_bytes": 32212254720,
+    "external_owner_baseline": [],
+    "gpu_uuid": "GPU-6921986c-762e-7cca-b03f-abc354e13109",
+    "minimum_free_bytes": 53687091200,
+    "minimum_host_available_bytes": 68719476736,
+    "process_ceiling_bytes": 46170898432,
+    "process_rss_ceiling_bytes": 68719476736
+  },
+  "flags": {
+    "promotion_allowed": false,
+    "qualification_allowed": false,
+    "quality_certified": false,
+    "route_qualified": false,
+    "winner_selected": false
+  },
+  "inner_timeout_seconds": 480,
+  "limits": {
+    "allocator_limit_bytes": 47244640256,
+    "disk_reserve_bytes": 32212254720,
+    "minimum_free_bytes": 53687091200,
+    "minimum_host_available_bytes": 68719476736,
+    "process_ceiling_bytes": 46170898432,
+    "process_rss_ceiling_bytes": 68719476736
+  },
+  "lock": {
+    "device": 64769,
+    "inode": 19190451,
+    "path": "/home/ubuntu/model-mesh-20260926/.counterfactual-cuda-fp32.lock"
+  },
+  "normalization_intervention": {
+    "bytes": 17716,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-input-normalization-diagnostic-v1/code-v1/normalization_intervention.py",
+    "sha256": "61f0a8093544923bed10966444ab94b4eef84b70b858e5c44df596dbbdef4c07"
+  },
+  "normalization_intervention_review": {
+    "bytes": 1106,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-input-normalization-diagnostic-v1/code-v1/helper-review.json",
+    "sha256": "246d1ba807c81cfec11a2e6918fab7103f6ce6ae019c76d18327798b3a3127bb"
+  },
+  "normalization_summary": {
+    "bytes": 22152,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-input-normalization-diagnostic-v1/code-v1/summarize_normalization.py",
+    "sha256": "175baa462769897cde7ad48972350c10ff9fde63dc7d17dca4f33f71548d7f62"
+  },
+  "normalization_summary_review": {
+    "bytes": 1141,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-input-normalization-diagnostic-v1/code-v1/summary-review.json",
+    "sha256": "0579eeb56a41b0ddede0476854f7a324c0970d1e2fa050bc7393d60aadb31461"
+  },
+  "output_root": "/home/ubuntu/model-mesh-20260926/qwen-granite-input-normalization-diagnostic-v1/attempt-v1",
+  "proposal": {
+    "bytes": 8564,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-input-normalization-diagnostic-v1/code-v1/proposal.md",
+    "sha256": "22cec049f1aecfb9b1e6c607b23d052acaa60a3af8138e89de6ae9b6b89769ac"
+  },
+  "proposal_review": {
+    "bytes": 1848,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-input-normalization-diagnostic-v1/code-v1/proposal-review.json",
+    "sha256": "957cdde14e342ba52b85fce6e6267b59f78c8faf78b3b425efabb2d069006c8f"
+  },
+  "reference_evaluation_config": {
+    "bytes": 11798,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/code-v1/protocol-gh200-v1.json",
+    "sha256": "a13b1feeefe404136c70011f5438624a05c29ce1fa66831f3e9cd9c37a631393"
+  },
+  "reference_evaluation_driver": {
+    "bytes": 71133,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/code-v1/evaluate_phase.py",
+    "sha256": "44b9729ff8246d1ebdf72d7b366fc75c396aefa5aa3350a8cdc433f6f19396e6"
+  },
+  "resource_projection": {
+    "bytes": 1892,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-input-normalization-diagnostic-v1/code-v1/resource-projection.json",
+    "sha256": "1559b62583cdcbb96745e53d41d13d6474134715cb705f367434fda20f2881f8"
+  },
+  "resource_projection_review": {
+    "bytes": 1143,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-input-normalization-diagnostic-v1/code-v1/resource-review.json",
+    "sha256": "02f3d144dc3e1b65ac3bfdeb21e018d6d1d414932752b02ba0512a58e0d55e37"
+  },
+  "schema": "qwen-granite-input-normalization-diagnostic-config/v1",
+  "seed": 2026100222,
+  "selection": {
+    "bytes": 4755278,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-input-normalization-diagnostic-v1/code-v1/selection.json",
+    "sha256": "eaba567368f9e483433f78741a4dedbf922afd04afc607e45620b61612dd4eed"
+  },
+  "selection_review": {
+    "bytes": 1848,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-input-normalization-diagnostic-v1/code-v1/selection-review.json",
+    "sha256": "957cdde14e342ba52b85fce6e6267b59f78c8faf78b3b425efabb2d069006c8f"
+  },
+  "timeout_seconds": 600,
+  "worker_id": "gh200"
+}

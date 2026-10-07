@@ -1,0 +1,21 @@
+{
+  "approved": true,
+  "evidence": "Independent final receipt-backed actual metadata integration14PASS; namespace-only ROOT/STUDY/BASE separation preserves science, freshDEV64 and all resource/source-only/zero-control gates. Ruff check+format and Pyright clean.",
+  "operator": {
+    "bytes": 26182,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/stat-loader-retry-v1/operate_screen.py",
+    "sha256": "155c73c670d437dd612db4c0197ad25ebe129962024512eb91e1f711fecba7a4"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reviewed_by": "/root/local_probe_review",
+  "route_qualified": false,
+  "schema": "qwen-granite-fresh-map-initialization-screen-code-review/v1",
+  "tests": {
+    "bytes": 9623,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/stat-loader-retry-v1/test_operate_screen.py",
+    "sha256": "812feef2a89cd43d6468d7b24e286bd658015635b10cde504cc06326677ab239"
+  },
+  "winner_selected": false
+}

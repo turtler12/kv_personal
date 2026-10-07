@@ -1,0 +1,19 @@
+{
+  "common_checkpoint_unchanged": true,
+  "data_and_protocol_science_unchanged": true,
+  "failed_attempt_preserved": true,
+  "new_tensor_files": 0,
+  "original_exit_code": 1,
+  "original_failure_collection": {
+    "bytes": 195903,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-input-normalization-diagnostic-v1/failure-collection-v1.stdout",
+    "sha256": "c2b0b0d475c51c5ab9b205d2a20fa299c66850d65ef69964ec232caa3d4367d5"
+  },
+  "original_measurement_rows": 0,
+  "original_monitor_pid": 577866,
+  "original_pid": 577867,
+  "quality_certified": false,
+  "reason": "Attempt-v1 failed because sys.exception does not exist in Python3.10; replace with sys.exc_info()[1].",
+  "resource_caps_unchanged": true,
+  "schema": "qwen-granite-normalization-python310-retry-decision/v1"
+}

@@ -1,0 +1,15 @@
+Traceback (most recent call last):
+  File "<string>", line 13, in <module>
+  File "/home/ubuntu/model-mesh-20260926/qwen-granite-input-normalization-diagnostic-v1-python310-retry-v1/code-v1/collect_normalization.py", line 1419, in <module>
+    raise SystemExit(main())
+  File "/home/ubuntu/model-mesh-20260926/qwen-granite-input-normalization-diagnostic-v1-python310-retry-v1/code-v1/collect_normalization.py", line 1396, in main
+    metadata, physical = collect(
+  File "/home/ubuntu/model-mesh-20260926/qwen-granite-input-normalization-diagnostic-v1-python310-retry-v1/code-v1/collect_normalization.py", line 1279, in collect
+    _validate_payloads(payloads, config, physical, selection, context["summary_raw"])
+  File "/home/ubuntu/model-mesh-20260926/qwen-granite-input-normalization-diagnostic-v1-python310-retry-v1/code-v1/collect_normalization.py", line 1058, in _validate_payloads
+    _validate_measurements(measurements, measurement_cases, source_records, pid)
+  File "/home/ubuntu/model-mesh-20260926/qwen-granite-input-normalization-diagnostic-v1-python310-retry-v1/code-v1/collect_normalization.py", line 485, in _validate_measurements
+    full_digest, target_digest = _validate_execution_proof(
+  File "/home/ubuntu/model-mesh-20260926/qwen-granite-input-normalization-diagnostic-v1-python310-retry-v1/code-v1/collect_normalization.py", line 410, in _validate_execution_proof
+    raise NormalizationCollectionError("execution proof shape changed")
+__main__.NormalizationCollectionError: execution proof shape changed

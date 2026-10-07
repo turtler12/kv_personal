@@ -1,0 +1,63 @@
+{
+  "before_dispatch": [
+    "independent minimal-diff review",
+    "all targetedtests/staticchecks",
+    "actualmetadata CPU validation, zero tensorloads",
+    "fresh resource/lock/PID check",
+    "same24file code/metadata-onlyupload and exacthashverification"
+  ],
+  "cohort_reuse_reason": "Zero candidate measurement files or scores were produced. Native references were computed in RAM and destroyed on exit; no native tensor persistence/transport or outcome-conditioned cohort, model, map, gate or control selection.",
+  "created_utc": "2026-10-06T09:00:31.660090+00:00",
+  "failed_run": {
+    "bytes": 2127,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/fresh-dev-evaluation-v1/failed-run-closure-v1.json",
+    "sha256": "021421ba7b469c78e6f758fe41d53cfb96dc5d724bfcac2b2e9b3563c7b6b4ac"
+  },
+  "frozen_original_config": {
+    "bytes": 11208,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/fresh-dev-evaluation-v1/protocol-gh200-v1.json",
+    "sha256": "1cbb806247242a7d9a4c80e70ecb7aa1416da03960080379b68a482305b8217c"
+  },
+  "frozen_original_evaluator": {
+    "bytes": 64148,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/fresh-dev-evaluation-v1/evaluate_phase.py",
+    "sha256": "507e06d87196b613cc084923330fe020844f907e20ea38df5ac7e90a9db3bb29"
+  },
+  "implementation_changes": [
+    "New attempt namespace preserving the failed original",
+    "Recompute exact accepted Stage1 tensor-state manifest and crosslink checkpoint payload and accepted endpoint metadata",
+    "Add producer-shaped load_adapter regression and hostile mismatch tests"
+  ],
+  "promotion_allowed": false,
+  "prospective_evaluation_plan": {
+    "bytes": 7960,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/fresh-dev-evaluation-plan-v1.md",
+    "sha256": "5ce1032349a53b11278e43da852d7e07758d5c035bab122a709b1f38980d4c95"
+  },
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reason": "Implementation failure before first candidate: endpoint metadata uses accepted Stage1 state_manifest domain, evaluator incorrectly compares roster.parameter_manifest domain.",
+  "resource_projection": {
+    "bytes": 12548,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/resource-projection-final-v1.json",
+    "sha256": "e55062496a60f2da1a7cb61e6ea14df1b07d60d6b154d195d5c3b1ef0bb67d8a"
+  },
+  "resource_review": {
+    "bytes": 682,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/resource-projection-final-independent-review-v1.json",
+    "sha256": "912397a65d3c37dd614323354aec4b15bbf94de3d65928983034003d9b1bb004"
+  },
+  "route_qualified": false,
+  "schema": "fresh-dev-evaluation-manifest-domain-repair-plan/v1",
+  "scientific_changes": [],
+  "unchanged": [
+    "two accepted fresh960 endpoints",
+    "frozen DEV64 and TRAIN960 exclusions",
+    "candidate order and all five controls",
+    "relative and absolute thresholds",
+    "source-only cached-suffix execution and physical source-zero",
+    "600s outer and480s inner limits, all memory/diskcaps",
+    "64RAM native references,128candidate rows,199resources,30metadata,zero tensorfiles"
+  ],
+  "winner_selected": false
+}

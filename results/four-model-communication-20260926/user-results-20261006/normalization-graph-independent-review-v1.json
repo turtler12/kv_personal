@@ -1,0 +1,49 @@
+{
+  "approved": true,
+  "checks": [
+    "Exact accepted summary values",
+    "Cache-error and KL reductions recomputed",
+    "Original-map KL ratios recomputed",
+    "Previously exposed TRAIN and separate calibration disclosed",
+    "Conditional interpretation and all0/48 qualifications preserved",
+    "Rendered labels fit; log scale and lower-is-better defined",
+    "Ruff check/format clean; Pyright0; AST parse"
+  ],
+  "evidence_acceptance": {
+    "bytes": 24264,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-input-normalization-diagnostic-v1/python310-retry-v1/diagnostic-independent-acceptance-v1.json",
+    "sha256": "cc64eafa741c44b57577fc8cb32443ba417b1e8a2440cce80f9d4e5413ecbf5f"
+  },
+  "files": {
+    "RESULTS.md": {
+      "bytes": 5763,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/user-results-20261006/RESULTS.md",
+      "sha256": "0ea29d96f61021dcebe0448b089a366fa8d9c802c2d28dac182d65058d993e81"
+    },
+    "normalization-diagnostic.pdf": {
+      "bytes": 36863,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/user-results-20261006/normalization-diagnostic.pdf",
+      "sha256": "43480775f1db8394ae502d0fd36a33760982b03dfcb4de7ca72f86253b239f44"
+    },
+    "normalization-diagnostic.png": {
+      "bytes": 256055,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/user-results-20261006/normalization-diagnostic.png",
+      "sha256": "71fd86c94135c6d0d14bd3ad1c799806acdb2b3c4ee468bfb01d726667f42ace"
+    },
+    "normalization-diagnostic.svg": {
+      "bytes": 140196,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/user-results-20261006/normalization-diagnostic.svg",
+      "sha256": "8c2fafcaa07325d4128b89566bb3a9ef8a9870cc748576a8f2a2649186eb6f66"
+    },
+    "plot_normalization.py": {
+      "bytes": 4153,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/user-results-20261006/plot_normalization.py",
+      "sha256": "8c62e342362a07b49606b3d2b82617078576695666a407dc73a6ebd58493071a"
+    }
+  },
+  "quality_certified": false,
+  "recorded_by": "/root",
+  "reviewed_at_utc": "2026-10-06T05:09:32.265361+00:00",
+  "reviewed_by": "/root/local_probe_review",
+  "schema": "cross-model-results-graph-review/v1"
+}

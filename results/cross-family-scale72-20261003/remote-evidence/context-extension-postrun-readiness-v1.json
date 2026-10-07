@@ -1,0 +1,69 @@
+{
+  "files": {
+    "plot_context_extension_v1.py": {
+      "function_ast_sha256": {
+        "data_bundle": "d1808f072393d43b16e38042ca3316f46ab8b16679becd9c0409ced7c726c1c0",
+        "figures": "f75b26675c04e57b7af30c985b5eed4f2c70d1910eb9e0cc20cd9d3463d5f195",
+        "load": "9618d1944b607a0ee47b4b6f11de435fef1af5d3c125016c3df3800cef464160",
+        "main": "e341202afcf517d57d6d32c53316a00cfd4fcb405f68460bd1ebb764d5478ffd",
+        "sha": "96db79c1f3411e08da09afd9f603799ee30caa5c63823a062cfd52c9425ce50e"
+      },
+      "normalized_ast_sha256": "738241194a7c625f731edd38c777213e73a59a4415c6237b4ea930826644154e",
+      "sha256": "0d5bd3950b16cea159adc9e2ecc4ade89ebda14390cfe7f0f95be542de062bfe"
+    },
+    "retrieve_context_extension_v1.py": {
+      "function_ast_sha256": {
+        "digest": "2194114f3d6d514159a0d4d7a94fc5808ee4f94fe42eafe24a90770b1500137c",
+        "exact": "e8545f45bed0495f79b3cd859684ed92bd780e9a7fb1a52727bae33fcbbc732a",
+        "install_bundle": "9f5e7c18def8b060f182571e693a66d1d2804800de196fec5ed9062f699643a2",
+        "is_hash": "93653e3899c5760d89e0124cb19c06cf11106766046c66e776b34ed125797ff5",
+        "main": "a339485a1ccd82c8f7e8460966a728e49c74086fb918321506af67f98eb985da",
+        "remote_retrieve": "d74eec25cc9cfbd8c6211926c0b37b840be7a682d7a6d3ed74c5b0dac6bcd0e0",
+        "render_remote": "978279d83561d24599be1434f1982ecdf7d7afb4bf09802bb6eb0d5d670f3deb",
+        "require": "12844d05bc84d075da8505b525069fc28202bbe4022668911a7042fc4c35865a",
+        "safe_projection": "ec0e52367473ed1ff0eac65c9d3060f18ee57aadb7cdffd0f0ac8f7886f50191",
+        "timestamp": "a97d0341ce9d33f77c422162ce654e80197230e55549b88e7a6cda279b563e97",
+        "validate_artifacts": "57ea5562075970db30e26799a2558264cd286ae993dfdcb95eceed5391d08117"
+      },
+      "normalized_ast_sha256": "dfa55f89110b5d72520d8d6bbd30ff463008ef523dbd82c870da7f7c9ab3c4d0",
+      "sha256": "34835283e5698d4bfec762728ad79a4344e9fc90b172dabbb02609e2323b1da2"
+    },
+    "validate_context_extension_v1.py": {
+      "function_ast_sha256": {
+        "audit": "4ffa1f248099ffc816077034d77702ec899eec69cfa9ebed39144131e3a5d3b6",
+        "behavior": "4bb4f9f4a7372d02fa9d6685b115ac6342ddb216b6115a1a2e4fd88798e3feb3",
+        "gpu_admission": "2bcb8bf884c3f55702fe335e9a5defc5c33c61b3410d9113999ffc8d5b86b2e3",
+        "hash_json": "75c8a761cefe1b89c43fcc482f25e17bfaea608c87c121df316985b1dd954294",
+        "main": "a613ad9e859a6a5e1327fafb98f715820d41b3718095896442b6d2776c8485c2",
+        "metrics_and_gates": "797807d0f7c0d7b80715fcc77aaee6b0cd92384b9378b03784c9f9856d7ec198",
+        "module": "0ba5e999fd6711a5bb4868fd51ebec3b1baaa6d078cd3bfe281cc9f8115f60c6",
+        "read": "2752b53cc63d714e888aec861b06ced06bc2b1f72bba70512dd5d87f75ae3c8c",
+        "require": "12844d05bc84d075da8505b525069fc28202bbe4022668911a7042fc4c35865a",
+        "require_pins": "bd944b92e4eda7c4f14c29524b5ef701ce113e0bdc9dd415619b0b9c21c10231",
+        "rows": "1fca3e704f45198c2fa719a5f96eae537674c45c4b41ae04eef7276dc01dd7e4",
+        "sha": "0c0d95d56a24bf227e2390eed988f9dbfd197bb704634418a78018853f5445b1",
+        "verified_helpers": "055b98769a0e359dd764e9aa6b2fed23683f7f592900d2c8c3ed37467a6180e4",
+        "verify_cpu_proof": "33336bae54d3d75b3ed6942f6809b854af97e73f7efb996c8430207b693c0384",
+        "verify_report": "6f80e3051c39f39cd3d628487f7ea8ff8880c47a91a7ce3800181ff1f42be63a",
+        "verify_runtime_geometry": "496b1110b5ac13c564110d4da210be3a2a9c1a77a895558c702b357e585c3e99",
+        "verify_terminal": "6310f01d2ff5e1f90aa409ddaee5eb9a65361fa7a8ed4166b15fb829ba8567c6"
+      },
+      "normalized_ast_sha256": "ba7782e8392656fd8a3240a14d25c122bc652af9135ee796830d4a65547d0803",
+      "sha256": "beb23eace4a3bf0730d9aeab1a8313e39240f9b6e9b13396e0daec97296c4084"
+    }
+  },
+  "focused_source_tests_passed_before_launch": 109,
+  "independent_review": "hardest_evaluation_operations verified60gates, protocol distinction, source/CPU/terminal hash chain and plotter contract; validator_schema_review hardened retrieval proof before remote/local export",
+  "late_bound_constants": {
+    "plot_context_extension_v1.py": [
+      "CANONICAL_AUDIT_SHA256"
+    ]
+  },
+  "normalization": "Parse AST; replace value of named top-level AnnAssign late-bound constants with Constant string LATE_BOUND_CANONICAL_DIGEST; ast.dump(include_attributes=False); SHA256 UTF8. All other AST nodes unchanged.",
+  "observed_extension_quality_or_timing_rows": false,
+  "postlaunch_validator_retrieval_operations_tests_passed": 59,
+  "runtime_launch_pid": 2758895,
+  "source_manifest_sha256": "af8dea922885e04a458917f6b35c88ec7b98a52a166d2b8b578726b5fe80972f",
+  "status": "reviewed_before_result_exposure",
+  "time": "2026-10-06T23:51:44.035365+00:00"
+}

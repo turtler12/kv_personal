@@ -1,0 +1,62 @@
+{
+  "approved": true,
+  "bundle": {
+    "bytes": 1120,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/fresh-dev-evaluation-v1/bundle-receipt-v1.json",
+    "sha256": "9fb47e95405bae5e5ddefc6719dbb810090b06c07b99a344ec3557a16218007a"
+  },
+  "config": {
+    "bytes": 11208,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/fresh-dev-evaluation-v1/protocol-gh200-v1.json",
+    "sha256": "1cbb806247242a7d9a4c80e70ecb7aa1416da03960080379b68a482305b8217c"
+  },
+  "dispatch_review": {
+    "bytes": 1047,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/fresh-dev-evaluation-v1/dispatch-code-review-v1.json",
+    "sha256": "43a020aa56ef20635af257e89d4fff00ec15a1dac889b8e05f82266d0f75ff77"
+  },
+  "operator": {
+    "bytes": 30792,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/fresh-dev-evaluation-v1/operate_evaluation.py",
+    "sha256": "7d6a2d560027c874726745d24be262a94bb82ec0e453b1ed5222f81064a57b6c"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "resource_projection": {
+    "bytes": 12548,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/resource-projection-final-v1.json",
+    "sha256": "e55062496a60f2da1a7cb61e6ea14df1b07d60d6b154d195d5c3b1ef0bb67d8a"
+  },
+  "resource_projection_review": {
+    "bytes": 682,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/resource-projection-final-independent-review-v1.json",
+    "sha256": "912397a65d3c37dd614323354aec4b15bbf94de3d65928983034003d9b1bb004"
+  },
+  "route_qualified": false,
+  "schema": "qwen-granite-fresh-map-initialization-fresh-dev-evaluation-root-readiness/v1",
+  "stages": {
+    "capacity": {
+      "bytes": 2695,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/fresh-dev-evaluation-v1/root-capacity-v1.json",
+      "sha256": "f1f8e967a2e4701c6eb9d19a2e7dd8c948ae463043dbd774c7134abf0067b44a"
+    },
+    "upload": {
+      "bytes": 2571,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/fresh-dev-evaluation-v1/root-upload-v1.json",
+      "sha256": "cac8cf981717244e7aabc9cfd25f4ef840fdd0bdf6c33ec60101e72ea58dfff1"
+    },
+    "validate": {
+      "bytes": 3192,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/fresh-dev-evaluation-v1/root-validate-v1.json",
+      "sha256": "5db0c1ff9d553bd0e92f9a064bf442d976caa876f571da36e80afa3e9503154b"
+    }
+  },
+  "training_acceptance": {
+    "bytes": 4309,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/fresh-dev-evaluation-v1/upload-v1/training-acceptance.json",
+    "sha256": "c4603b00de75ff6eb5fe37bc01b0f77ab2749fbb044b4ebb6f52e0fc0fc5b29a"
+  },
+  "verdict": "APPROVE_FRESH_MAP_EVALUATION_GPU_DISPATCH",
+  "winner_selected": false
+}

@@ -1,0 +1,45 @@
+{
+  "status": "awaiting_explicit_upload_approval",
+  "destination": "ubuntu@209.20.157.40",
+  "directory": "/home/ubuntu/qwen-ministral-long-context-20261007/src-v004",
+  "purpose": "paired-context budget and native answer-format fixes; inference-memory instrumentation; natural-document controls and source baseline; independent synthetic budget/index schedules and mixed natural/synthetic sampling",
+  "launches_gpu_work": false,
+  "files": [
+    {
+      "name": "experiment.py",
+      "bytes": 34180,
+      "sha256": "4c0198735b97aa9535a6d06ca0bfd64107dd04fa946c47a8328fc410aa167993"
+    },
+    {
+      "name": "modeling.py",
+      "bytes": 13005,
+      "sha256": "2ed695dd932ba244f2c7253c54b40c6598cc3f38fd4c722edec64f1024862905"
+    },
+    {
+      "name": "tokenization.py",
+      "bytes": 8953,
+      "sha256": "b30cf9307a1b8139a11bd46a13200cffd1aa6a2b64d9740b1e91d9ffe8945677"
+    },
+    {
+      "name": "chat_protocol.py",
+      "bytes": 5586,
+      "sha256": "5f71ecbf59d7b09620e7f8fa558331d4952ab37a4ab049395e675994647c03f7"
+    },
+    {
+      "name": "data.py",
+      "bytes": 12702,
+      "sha256": "1380f4daed27b16178a97427b9cca4f2b59cee9b0db8d4b28c42e14dd0a2aaee"
+    },
+    {
+      "name": "natural_data.py",
+      "bytes": 22945,
+      "sha256": "3e829632fd1f9def0edeb0dba6b8bdb56c3a787467a9e51e1e698e10f8e7159b"
+    },
+    {
+      "name": "run_stage.py",
+      "bytes": 16029,
+      "sha256": "a8a16dafb083479597526314bc3b0c702820f32024fbc41556f7772277b11670"
+    }
+  ],
+  "updated_at": "2026-10-07T05:52:30.901206+00:00"
+}

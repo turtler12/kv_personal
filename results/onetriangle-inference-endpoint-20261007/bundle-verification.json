@@ -1,0 +1,14 @@
+{
+  "file": "endpoint-v2.tar.gz",
+  "bytes": 475062,
+  "sha256": "20e539a7a9eaba52186b0f628531f1aaa30a1abd84d25adf00818e59314e6532",
+  "files": 36,
+  "manifest_matches_current_sources": true,
+  "isolated_entrypoints_import": true,
+  "compiled": true,
+  "uploaded": true,
+  "authorization": "User explicitly replied yes go ahead after the payload/destination approval request.",
+  "remote_archive_sha256_verified": true,
+  "destination": "ubuntu@209.20.157.40:/home/ubuntu/onetriangle-inference-endpoint-20261007/endpoint-v2.tar.gz",
+  "recorded_at": "2026-10-07T22:33:17.762154+00:00"
+}

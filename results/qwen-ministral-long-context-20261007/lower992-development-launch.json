@@ -1,0 +1,23 @@
+{
+  "timestamp": "2026-10-07T07:45:46.219098+00:00",
+  "event": "lower992_development_launched",
+  "remote_run": "runs/lower992-development-v003-20261007T0743",
+  "controller_pid": 2829241,
+  "shared_lock_pid": 2829242,
+  "seed09_workers": [
+    2829258,
+    2829259
+  ],
+  "steps": 0,
+  "dev_cases_per_budget": 16,
+  "seeds": [
+    20261009,
+    20261010,
+    20261011,
+    20261013
+  ],
+  "source_version": "src-v003",
+  "protected_gpus_unchanged": true,
+  "source_exported": false,
+  "final_data_used": false
+}

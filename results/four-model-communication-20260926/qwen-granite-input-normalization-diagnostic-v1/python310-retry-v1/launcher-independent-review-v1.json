@@ -1,0 +1,32 @@
+{
+  "approved": true,
+  "launcher": {
+    "bytes": 2796,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-input-normalization-diagnostic-v1/python310-retry-v1/launch_normalization.py",
+    "sha256": "1f0e021eb9639299f1322fee1f8bd74b7953a0de68b5b002397ca95dc04ff50a"
+  },
+  "original_review": {
+    "bytes": 1065,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-input-normalization-diagnostic-v1/launcher-independent-review-v1.json",
+    "sha256": "750b704a279b9804230527d2fc0997812129e7c6b75852f78302a11ffed702e9"
+  },
+  "promotion_allowed": false,
+  "pyright_errors": 0,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "recorded_at_utc": "2026-10-06T04:43:02.174902+00:00",
+  "recorded_by": "/root",
+  "retry_delta": "Python3.10 exception accessor and isolated namespace only; no scientific change",
+  "reviewed_by": "/root/local_probe_review",
+  "route_qualified": false,
+  "ruff_clean": true,
+  "schema": "qwen-granite-input-normalization-launcher-review/v1",
+  "test": {
+    "bytes": 2380,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-input-normalization-diagnostic-v1/python310-retry-v1/test_launch_normalization.py",
+    "sha256": "226a430b6e01a0e5e5069703c70840141753a22148620643d5c32ebf9da65bbf"
+  },
+  "tests_passed": 11,
+  "verdict": "APPROVE_INHERITED_BOUNDED_NORMALIZATION_LAUNCHER",
+  "winner_selected": false
+}

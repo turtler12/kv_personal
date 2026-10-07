@@ -1,0 +1,33 @@
+{
+  "timestamp": "2026-10-07T19:55:18.659680+00:00",
+  "event": "local_final_audit_numeric_evidence_repair",
+  "regression_before": "24 failed, 6 passed in 3.58s",
+  "focused_after": "30 passed in 3.51s",
+  "campaign_tests": "129 passed, 1 skipped in 9.71s",
+  "files": {
+    "audit_results.py": "fc983929842a31d708c9627264b1a4ef6d61c06d8937b87993ed185002ee2699",
+    "test_audit_results.py": "8483b475db01654b0cee8bfca29394c1f4f818a0a47c19b89bc6b4ed44a7957f"
+  },
+  "repairs": [
+    "reject nonfinite or invalid reconstruction scalars",
+    "require nonempty nonnegative integer native/split/mapped token IDs",
+    "require positive integer suffix/forward lengths",
+    "require every latency case to have finite positive paired warm/native/cold measurements with cold at least warm",
+    "average per-case cold means consistently with warm/native"
+  ],
+  "review": "Independent read-only review found no gate weakening. Natural document disjointness remains by train/dev/final split; cross-budget reuse is permitted by frozen data contract.",
+  "pending_v004_hashes": {
+    "experiment.py": true,
+    "modeling.py": true,
+    "tokenization.py": true,
+    "chat_protocol.py": true,
+    "data.py": true,
+    "natural_data.py": true,
+    "run_stage.py": true
+  },
+  "gpu_actions": false,
+  "new_model_outcomes": false,
+  "remote_actions": false,
+  "final_outcomes_used": false,
+  "acceptance_thresholds_changed": false
+}

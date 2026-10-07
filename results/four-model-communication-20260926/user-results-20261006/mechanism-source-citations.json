@@ -1,0 +1,57 @@
+{
+  "figure_scope": "Current Qwen3-4B-Instruct-2507 to Granite-3.3-8B-Instruct deployment only",
+  "quality_claimed": false,
+  "schema": "qwen-granite-cache-translation-mechanism-citations/v1",
+  "sources": {
+    "adapter": {
+      "lines": [
+        55,
+        110,
+        196,
+        239
+      ],
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-generalization-v1/upload-v1/mesh_adapter.py",
+      "sha256": "9ecff4481e3e849f7f1992339661f79386681f6d22b87dddf78e727b96182840",
+      "supports": "selected-layer plus layer-0 features, normalization, encoder, FiLM alignment, decoder, residual"
+    },
+    "alignment": {
+      "lines": [
+        736,
+        829
+      ],
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-generalization-v1/upload-v1/mesh_rendering.py",
+      "sha256": "267cdde5f3754e62c9f2f409ea8293b53c838ae9d8011cf1e89cf5d7a3e5fded",
+      "supports": "row-stochastic sparse token alignment and eight geometry features"
+    },
+    "cache_conversion": {
+      "lines": [
+        151,
+        184,
+        187,
+        230
+      ],
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-generalization-v1/upload-v1/mesh_architectures.py",
+      "sha256": "21422064c47aa9c8616365ada997199973da93a4d8c915b353bcb75359ce7ed6",
+      "supports": "source de-RoPE, K/V packing, target RoPE, DynamicCache construction"
+    },
+    "protocol": {
+      "lines": [
+        70,
+        76
+      ],
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/protocol-gh200-v1.json",
+      "sha256": "a13b1feeefe404136c70011f5438624a05c29ce1fa66831f3e9cd9c37a631393",
+      "supports": "36x2048 source, 40x2048 target, rank 256, residual rank 64"
+    },
+    "suffix_execution": {
+      "lines": [
+        162,
+        218
+      ],
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-generalization-v1/upload-v1/transfer_runtime.py",
+      "sha256": "050f4420748e76afcf77503c95a4bab7731e8293df906ca79d1149295754072e",
+      "supports": "native prefix cache and suffix-only continuation with exactly 64 scored logits"
+    }
+  },
+  "tinyllama_architecture_reused": false
+}

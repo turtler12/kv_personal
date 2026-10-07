@@ -1,0 +1,51 @@
+{
+  "timestamp": "2026-10-07T04:51:20.547568+00:00",
+  "remote_attempt": "runs/training-recovery-v003-20261007T0451",
+  "status": "running",
+  "controller_pid": 2796637,
+  "shared_lock_pid": 2796638,
+  "segment1_workers": {
+    "affine": 2796645,
+    "residual": 2796646
+  },
+  "physical_gpus": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "protected_pids": [
+    2509666,
+    2518292
+  ],
+  "segments": [
+    {
+      "name": "segment1",
+      "train_index_start": 124,
+      "steps": 56
+    },
+    {
+      "name": "segment2",
+      "train_index_start": 188,
+      "steps": 64
+    },
+    {
+      "name": "segment3",
+      "train_index_start": 252,
+      "steps": 64
+    }
+  ],
+  "parent_lineage_updates": 64,
+  "planned_lineage_updates": 248,
+  "checkpoint_interval": 32,
+  "optimizer_restarted_per_segment": true,
+  "source_version": "src-v003",
+  "new_code_uploaded": false,
+  "local_test_result": {
+    "passed": 76,
+    "skipped": 1,
+    "compile_passed": true
+  },
+  "final_data_used": false,
+  "transfer_success": false
+}

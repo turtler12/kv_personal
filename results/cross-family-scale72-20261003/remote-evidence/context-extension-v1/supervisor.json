@@ -1,0 +1,135 @@
+{
+  "campaign": "context-extension-v1",
+  "finished": 1791340713.9499125,
+  "gpu_admission": {
+    "compute_processes_sha256": "dbf4fc74fc94b667b426f885b14b0c899fad2ef1250b102a4faf7c9a666186ba",
+    "gpus": [
+      [
+        "0",
+        "GPU-f8302f61-3a57-df07-2e7b-f7b6b28a89d7",
+        "81080"
+      ],
+      [
+        "1",
+        "GPU-01546b89-6962-883d-f7ba-1f9cf415857f",
+        "81080"
+      ],
+      [
+        "2",
+        "GPU-b4b39a16-29bd-a4b2-319f-2972dbf09d01",
+        "81080"
+      ],
+      [
+        "3",
+        "GPU-6256d5d8-157e-8e41-85e2-8b2ff6dcd06b",
+        "81080"
+      ]
+    ],
+    "time": 1791330788.067396
+  },
+  "lock_inode": 26062851,
+  "pid": 2758895,
+  "source": {
+    "files": {
+      "audit_context_extension_v1.py": "c570dd5abcc9d6a77465e9e3c6ebf1e2a49db916b8e3e71019db3fa7dfab56b6",
+      "evaluate_context_extension_v1.py": "6b64fe2b9cc014fa6b21807f41c42fbbdc8f5083dee5c5f94329b58d67645ace",
+      "prepare_context_extension_v1.py": "610326680143221f72b8f184519716ca846684b228ceb403f2fd16e5e5d6a759",
+      "supervise_context_extension_v1.py": "a31273ec765293fdb226af5e46dd203e87c2e79a85ed1952e30fe79b042c172d"
+    },
+    "version": "context-extension-src-v1"
+  },
+  "source_manifest_sha256": "af8dea922885e04a458917f6b35c88ec7b98a52a166d2b8b578726b5fe80972f",
+  "stage": "audit",
+  "stage_started": 1791340657.97516,
+  "stages": [
+    {
+      "done_sha256": "ef9b3382e2a4c4914696d54772e108932cc67364253e2c69d430a58950bd3029",
+      "exit_code": 0,
+      "finished": 1791330509.7960176,
+      "gpu_admission": null,
+      "stage": "prepare",
+      "started": 1791330261.4993994,
+      "worker_pid": 2758896
+    },
+    {
+      "done_sha256": "37cd5e69461c371c3719879a10138512c874cc98cdf077cab97ad10aeb997dbd",
+      "exit_code": 0,
+      "finished": 1791330787.8401952,
+      "gpu_admission": {
+        "compute_processes_sha256": "dbf4fc74fc94b667b426f885b14b0c899fad2ef1250b102a4faf7c9a666186ba",
+        "gpus": [
+          [
+            "0",
+            "GPU-f8302f61-3a57-df07-2e7b-f7b6b28a89d7",
+            "81080"
+          ],
+          [
+            "1",
+            "GPU-01546b89-6962-883d-f7ba-1f9cf415857f",
+            "81080"
+          ],
+          [
+            "2",
+            "GPU-b4b39a16-29bd-a4b2-319f-2972dbf09d01",
+            "81080"
+          ],
+          [
+            "3",
+            "GPU-6256d5d8-157e-8e41-85e2-8b2ff6dcd06b",
+            "81080"
+          ]
+        ],
+        "time": 1791330510.0535393
+      },
+      "stage": "smoke",
+      "started": 1791330510.0537686,
+      "worker_pid": 2759394
+    },
+    {
+      "done_sha256": "ab3f0a6c436f4b626a1d8e1858a6b022f5aac43f36ae0e6655dbdbdc5a23af34",
+      "exit_code": 0,
+      "finished": 1791340657.9738703,
+      "gpu_admission": {
+        "compute_processes_sha256": "dbf4fc74fc94b667b426f885b14b0c899fad2ef1250b102a4faf7c9a666186ba",
+        "gpus": [
+          [
+            "0",
+            "GPU-f8302f61-3a57-df07-2e7b-f7b6b28a89d7",
+            "81080"
+          ],
+          [
+            "1",
+            "GPU-01546b89-6962-883d-f7ba-1f9cf415857f",
+            "81080"
+          ],
+          [
+            "2",
+            "GPU-b4b39a16-29bd-a4b2-319f-2972dbf09d01",
+            "81080"
+          ],
+          [
+            "3",
+            "GPU-6256d5d8-157e-8e41-85e2-8b2ff6dcd06b",
+            "81080"
+          ]
+        ],
+        "time": 1791330788.067396
+      },
+      "stage": "measured",
+      "started": 1791330788.067668,
+      "worker_pid": 2759925
+    },
+    {
+      "done_sha256": "7b81514ee251e085916a96e4a3809f6584cf6a7d03a83ce35f4a531faab86603",
+      "exit_code": 0,
+      "finished": 1791340713.9481523,
+      "gpu_admission": null,
+      "stage": "audit",
+      "started": 1791340657.97516,
+      "worker_pid": 2781714
+    }
+  ],
+  "started": 1791330261.49866,
+  "status": "complete",
+  "worker_pid": 2781714
+}

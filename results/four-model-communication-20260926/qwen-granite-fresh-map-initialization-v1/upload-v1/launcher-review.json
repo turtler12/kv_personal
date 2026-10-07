@@ -1,0 +1,21 @@
+{
+  "approved": true,
+  "evidence": "Independent source review, targeted tests, Ruff and Pyright passed. Producer stat projection repair included.",
+  "launcher": {
+    "bytes": 2784,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/launch_screen.py",
+    "sha256": "d414d22547ab22b79fdc27dc73d3029860d50dfcdafe955d84b386c518c6f50b"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reviewed_by": "/root/local_probe_review",
+  "route_qualified": false,
+  "schema": "qwen-granite-fresh-map-initialization-screen-code-review/v1",
+  "tests": {
+    "bytes": 2370,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/test_launch_screen.py",
+    "sha256": "97771b5cbd50e2dfeb0b541ede78955920150254303accad0bdc463fbedeea3b"
+  },
+  "winner_selected": false
+}

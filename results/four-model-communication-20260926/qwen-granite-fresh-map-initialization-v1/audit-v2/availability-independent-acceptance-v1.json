@@ -1,0 +1,50 @@
+{
+  "approved": true,
+  "audit": {
+    "bytes": 30425475,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/audit-v2/availability-audit-v2.json",
+    "sha256": "ed9412cd2dac6c887d54685238a41ee432639bc985df7b7bb47398ed1eaba669"
+  },
+  "counts": {
+    "approximately-256": {
+      "by_quartile": {
+        "q1": 234,
+        "q2": 366,
+        "q3": 625,
+        "q4": 429
+      },
+      "eligible": 1654
+    },
+    "approximately-512": {
+      "by_quartile": {
+        "q1": 298,
+        "q2": 536,
+        "q3": 500,
+        "q4": 289
+      },
+      "eligible": 1623
+    }
+  },
+  "eligible_rows": 3277,
+  "exposed_article_count": 18388,
+  "exposed_case_count": 19684,
+  "exposure_inputs_sha256": "000ca5ebd7dfece9cefb37cc347972b72fec9afe54e0796fe988600c67d6a6a6",
+  "feasibility": {
+    "assignment_article_ids_persisted": false,
+    "assignment_case_ids_persisted": false,
+    "globally_article_disjoint_assignment_exists": true,
+    "required_cases": 64,
+    "required_per_bucket": 32,
+    "required_per_bucket_quartile": 8,
+    "selection_performed": false
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reviewed_by": "/root/local_probe_review",
+  "route_qualified": false,
+  "schema": "qwen-granite-fresh-map-initialization-availability-independent-acceptance/v1",
+  "selection_performed": false,
+  "verdict": "ACCEPT_SUFFICIENT_OUTCOME_BLIND_AVAILABILITY",
+  "winner_selected": false
+}

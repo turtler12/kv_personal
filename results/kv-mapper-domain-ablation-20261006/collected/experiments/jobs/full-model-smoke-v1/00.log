@@ -1,0 +1,17 @@
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/5 [00:00<?, ?it/s]Loading checkpoint shards:  20%|██        | 1/5 [00:04<00:17,  4.27s/it]Loading checkpoint shards:  40%|████      | 2/5 [00:08<00:12,  4.19s/it]Loading checkpoint shards:  60%|██████    | 3/5 [00:12<00:08,  4.12s/it]Loading checkpoint shards:  80%|████████  | 4/5 [00:15<00:03,  3.59s/it]Loading checkpoint shards: 100%|██████████| 5/5 [00:16<00:00,  2.79s/it]Loading checkpoint shards: 100%|██████████| 5/5 [00:16<00:00,  3.32s/it]
+{"event": "source-capture", "id": "052d645cc42ec9d092f82af0", "forwards": [1023]}
+{"event": "source-capture", "id": "de85c606e2334f9a37fe241d", "forwards": [2047]}
+{"event": "source-capture", "id": "b5343a81c571077b998cc3ae", "forwards": [1023]}
+{"event": "source-capture", "id": "39e29cae741ba2940033f393", "forwards": [2047]}
+{"event": "source-capture", "id": "5d680c4d618de6948b69e22f", "forwards": [1023]}
+{"event": "source-capture", "id": "b2fe757a4ff660e02365ab47", "forwards": [2047]}
+Loading checkpoint shards:   0%|          | 0/17 [00:00<?, ?it/s]Loading checkpoint shards:   6%|▌         | 1/17 [00:00<00:09,  1.63it/s]Loading checkpoint shards:  12%|█▏        | 2/17 [00:01<00:09,  1.52it/s]Loading checkpoint shards:  18%|█▊        | 3/17 [00:01<00:08,  1.58it/s]Loading checkpoint shards:  24%|██▎       | 4/17 [00:02<00:08,  1.60it/s]Loading checkpoint shards:  29%|██▉       | 5/17 [00:03<00:07,  1.62it/s]Loading checkpoint shards:  35%|███▌      | 6/17 [00:03<00:06,  1.63it/s]Loading checkpoint shards:  41%|████      | 7/17 [00:04<00:06,  1.60it/s]Loading checkpoint shards:  47%|████▋     | 8/17 [00:04<00:05,  1.61it/s]Loading checkpoint shards:  53%|█████▎    | 9/17 [00:05<00:04,  1.61it/s]Loading checkpoint shards:  59%|█████▉    | 10/17 [00:06<00:04,  1.61it/s]Loading checkpoint shards:  65%|██████▍   | 11/17 [00:06<00:03,  1.61it/s]Loading checkpoint shards:  71%|███████   | 12/17 [00:07<00:03,  1.61it/s]Loading checkpoint shards:  76%|███████▋  | 13/17 [00:08<00:02,  1.61it/s]Loading checkpoint shards:  82%|████████▏ | 14/17 [00:08<00:01,  1.60it/s]Loading checkpoint shards:  88%|████████▊ | 15/17 [00:09<00:01,  1.61it/s]Loading checkpoint shards:  94%|█████████▍| 16/17 [00:09<00:00,  1.63it/s]Loading checkpoint shards: 100%|██████████| 17/17 [00:10<00:00,  1.73it/s]Loading checkpoint shards: 100%|██████████| 17/17 [00:10<00:00,  1.63it/s]
+{"event": "target-capture", "id": "052d645cc42ec9d092f82af0", "file": "records/000000-052d645cc42ec9d092f82af0-974ef05b8eca.pt"}
+{"event": "target-capture", "id": "de85c606e2334f9a37fe241d", "file": "records/000001-de85c606e2334f9a37fe241d-a92df7305892.pt"}
+{"event": "target-capture", "id": "b5343a81c571077b998cc3ae", "file": "records/000002-b5343a81c571077b998cc3ae-9b171b434885.pt"}
+{"event": "target-capture", "id": "39e29cae741ba2940033f393", "file": "records/000003-39e29cae741ba2940033f393-28363286c077.pt"}
+{"event": "target-capture", "id": "5d680c4d618de6948b69e22f", "file": "records/000004-5d680c4d618de6948b69e22f-04e65fc29f02.pt"}
+{"event": "target-capture", "id": "b2fe757a4ff660e02365ab47", "file": "records/000005-b2fe757a4ff660e02365ab47-2b4d37111d5f.pt"}
+{"capture_index": "/home/ubuntu/kv-domain-ablation-20261006/captures/smoke-v1/index.json", "records": 6, "status": "complete"}
+[W1006 20:56:15.767295386 AllocatorConfig.cpp:28] Warning: PYTORCH_CUDA_ALLOC_CONF is deprecated, use PYTORCH_ALLOC_CONF instead (function operator())

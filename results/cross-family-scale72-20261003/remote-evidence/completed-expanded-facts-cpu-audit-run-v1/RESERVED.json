@@ -1,0 +1,10 @@
+{
+  "completed_evaluation_supervisor_sha256": "21c1506f71e06a48165fa83c2ceb52c4120942e404e7a7b75ae8ecf5d22709d0",
+  "cpu_only": true,
+  "inherited_campaign_lock": true,
+  "lock_inode": 26062851,
+  "phase": "post-development-cpu-audits",
+  "runner_sha256": "79def3a8f785ed3989cf675401e9d3b80d7d8801729eb506ddae3d17f3afe957",
+  "source_manifest_sha256": "089c19556dc6d3d7705ee4154183c0b70791927a5610df9fb0a97bed070635f5",
+  "started": 1791321234.2464066
+}

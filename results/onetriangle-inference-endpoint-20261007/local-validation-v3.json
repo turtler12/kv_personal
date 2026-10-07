@@ -1,0 +1,24 @@
+{
+  "status": "complete",
+  "core_pytest": {
+    "passed": 78,
+    "subtests": 17,
+    "xml": "local-tests-v3.xml"
+  },
+  "benchmark_client_pytest": {
+    "passed": 5
+  },
+  "ruff": "passed",
+  "pyright": "0 errors, 0 warnings",
+  "artifacts": {
+    "benchmark-v2.json": "edf00803f800d50dff1a191017cec8c016d4684818c97fddd0d489548feaed04",
+    "boundary-probe-v2.json": "0a292edf9144700396f713496393e82e0da268705c6d8bada1b7d8b85988f874",
+    "http-local-smoke-v3.json": "370b6e8f2317c6e85d5c1c672552bb88edf95e1a0d5c20ca986f6d7788c7a312",
+    "endpoint-v3.tar.gz": "9a77ece48ac9f623d250cf4f9f85d1159dab5754b2ac1567b39996c9c4e30311"
+  },
+  "gpu_evidence": "endpoint-verification-v3.json",
+  "transport_evidence": "http-transport-v3.json",
+  "final_bundle": "endpoint-final.tar.gz",
+  "independent_review": "INDEPENDENT-REVIEW.md",
+  "final_health": "ready"
+}

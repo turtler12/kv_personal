@@ -1,0 +1,25 @@
+{
+  "changes": [
+    "isolated output/deployment namespace",
+    "reuse hash-bound canonical roster cleanup after initialization and on empty failure cleanup",
+    "require cleanup functions callable; strict-zero and exact result schema retained",
+    "regression tests against actual bound cleanup helper and persistent32MiB workspace fixture",
+    "collector targetwidth corrected from4096 to2048 against exact bound config and actual S initialization metadata; source concatenatedwidth remains4096",
+    "failure cleanup persists nonzero receipt then records secondary error while preserving primary; reject inconsistent strict-zero/count values"
+  ],
+  "previous_attempt": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/capture-schema-retry-v1/failure-collection-v1.stdout",
+  "quality_certified": false,
+  "reason": "Both prescribed initializations completed; pretarget barrier retained32MiB allocator memory because cuBLAS workspace cleanup was omitted. No measurements completed.",
+  "schema": "fresh-map-workspace-cleanup-retry-scope/v1",
+  "unchanged": [
+    "routes",
+    "random seed",
+    "initialization arithmetic",
+    "data and frozenDEV64",
+    "measurement cases",
+    "source-only/physicalzero",
+    "numerical gates",
+    "runtime/resource caps",
+    "collector schema"
+  ]
+}

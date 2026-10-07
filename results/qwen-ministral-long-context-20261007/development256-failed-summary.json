@@ -1,0 +1,35 @@
+{
+  "timestamp": "2026-10-07T04:49:12.853354+00:00",
+  "remote_attempt": "runs/training-development256-v003-20261007T0427",
+  "status": "failed_generator_budget",
+  "successful_updates_per_mode": 123,
+  "failed_next_case": {
+    "split": "train",
+    "index": 183,
+    "budget": 8192,
+    "task": "lookup",
+    "seed": 20261007
+  },
+  "saved_checkpoint_steps": [
+    0
+  ],
+  "optimizer_updates_after_zero_checkpoint_recoverable": false,
+  "final_data_used": false,
+  "transfer_success": false,
+  "modes": {
+    "affine": {
+      "updates": 123,
+      "first_8_mean_loss": 1.6629849933087826,
+      "last_8_mean_loss": 0.3773625772446394,
+      "last_8_mean_cache_loss": 0.24900784716010094,
+      "last_training_case": "train-b2048-prose-00182-9B5822926B"
+    },
+    "residual": {
+      "updates": 123,
+      "first_8_mean_loss": 2.1286757960915565,
+      "last_8_mean_loss": 0.677792264148593,
+      "last_8_mean_cache_loss": 0.24807790108025074,
+      "last_training_case": "train-b2048-prose-00182-9B5822926B"
+    }
+  }
+}

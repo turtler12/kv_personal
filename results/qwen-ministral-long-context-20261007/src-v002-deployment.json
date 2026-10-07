@@ -1,0 +1,20 @@
+{
+  "version": "src-v002",
+  "files": {
+    "PLAN.md": "6946a62ee832b792469e8bfc15b603323d1e4d0a9b75370a49ee2922730b052f",
+    "UPSTREAM.md": "700266b54a5582cbab212028f6dbd992ba8860e300f1d76edb433106c2a96844",
+    "modeling.py": "d48a0f838a6ff9a35da1e1a00fb382caab70995340b7e91d30435f43a0697dfe",
+    "test_modeling.py": "a3c89b371feb8933bbef5168bed286c4e5c1ec2a799de4480514725961a7f239",
+    "data.py": "d8c535b9fc9d154b8913a7d10900a7c72b0d3ad2483c7d100b090b5dc451ad29",
+    "test_data.py": "7d4c1e7f6bfda3bfe426e4b96a47760fa827a4bf10af48dfc841e8f84d6156a1",
+    "tokenization.py": "b30cf9307a1b8139a11bd46a13200cffd1aa6a2b64d9740b1e91d9ffe8945677",
+    "test_tokenization.py": "98cd176b755bedd6cd9bfdf9b512a69cf7b0ac06ba0734d2b842580fe27cac21",
+    "chat_protocol.py": "5f71ecbf59d7b09620e7f8fa558331d4952ab37a4ab049395e675994647c03f7",
+    "test_chat_protocol.py": "ab58af30072b98ec173b8a9a01c6095441cd8192319200186b804e2531ec15b0",
+    "experiment.py": "d9e20d5bcf153d2edbb61f6ebecc593fb91597991641e284082c287ac2a37e5e",
+    "preflight.py": "9fc288434c24763f4e1359ada070adde9f6801af3a842a5797e70b35ca7f19fb",
+    "supervise.py": "a05da1ab1e23ea6b947368eb25856e448969b2610fe885d388825024128feb28"
+  },
+  "installed_at": 1791336372.0600226,
+  "supervisor_pid": 2772856
+}

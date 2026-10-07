@@ -1,0 +1,621 @@
+Common Object Structures
+ 
+There are a large number of structures which are used in the definition of
+object types for Python. This section describes these structures and how they
+are used.
+
+Base object types and macros
+ 
+All Python objects ultimately share a small number of fields at the beginning
+of the object's representation in memory. These are represented by the
+:cPyObject and :cPyVarObject types, which are defined, in turn,
+by the expansions of some macros also used, whether directly or indirectly, in
+the definition of all other Python objects. Additional macros can be found
+under reference counting .
+
+.. c:type:: PyObject
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+.. c:type:: PyVarObject
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+.. c:macro:: PyObject_HEAD
+ 
+ 
+ 
+ 
+
+.. c:macro:: PyObject_VAR_HEAD
+ 
+ 
+ 
+ 
+ 
+
+.. c:var:: PyTypeObject PyBaseObject_Type
+ 
+
+.. c:function:: int Py_Is(PyObject *x, PyObject *y)
+ 
+ 
+
+.. c:function:: int Py_IsNone(PyObject *x)
+ 
+ 
+ 
+
+.. c:function:: int Py_IsTrue(PyObject *x)
+ 
+ 
+ 
+
+.. c:function:: int Py_IsFalse(PyObject *x)
+ 
+ 
+ 
+
+.. c:function:: PyTypeObject* Py_TYPE(PyObject *o)
+ 
+ 
+ 
+ 
+ 
+ 
+
+.. c:function:: int Py_IS_TYPE(PyObject *o, PyTypeObject *type)
+ 
+ 
+ 
+
+.. c:function:: void Py_SET_TYPE(PyObject *o, PyTypeObject *type)
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+.. c:function:: Py_ssize_t Py_SIZE(PyVarObject *o)
+ 
+ 
+ 
+ 
+
+.. c:function:: void Py_SET_SIZE(PyVarObject *o, Py_ssize_t size)
+ 
+ 
+
+.. c:macro:: PyObject_HEAD_INIT(type)
+ 
+ 
+ 
+ 
+
+.. c:macro:: PyVarObject_HEAD_INIT(type, size)
+ 
+ 
+ 
+ 
+ 
+
+Implementing functions and methods
+ 
+.. c:type:: PyCFunction
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+.. c:type:: PyCFunctionWithKeywords
+ 
+ 
+ 
+ 
+ 
+ 
+
+.. c:type:: PyCFunctionFast
+ 
+ 
+ 
+ 
+ 
+ 
+
+.. c:type:: PyCFunctionFastWithKeywords
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+.. c:type:: PyCMethod
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+.. c:type:: PyMethodDef
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+The :c~PyMethodDef.ml_meth is a C function pointer.
+The functions may be of different
+types, but they always return :cPyObject*. If the function is not of
+the :cPyCFunction, the compiler will require a cast in the method table.
+Even though :cPyCFunction defines the first parameter as
+:cPyObject*, it is common that the method implementation uses the
+specific C type of the *self* object.
+
+The :c~PyMethodDef.ml_flags field is a bitfield which can include
+the following flags.
+The individual flags indicate either a calling convention or a binding
+convention.
+
+There are these calling conventions:
+
+.. c:macro:: METH_VARARGS
+ 
+ 
+ 
+ 
+ 
+ 
+
+.. c:macro:: METH_KEYWORDS
+ 
+ 
+ 
+ 
+
+.. _METH_VARARGS-METH_KEYWORDS:
+
+:cMETH_VARARGS | METH_KEYWORDS
+ 
+ 
+ 
+ 
+ 
+
+.. c:macro:: METH_FASTCALL
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+.. _METH_FASTCALL-METH_KEYWORDS:
+
+:cMETH_FASTCALL | METH_KEYWORDS
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+.. c:macro:: METH_METHOD
+ 
+ 
+
+.. _METH_METHOD-METH_FASTCALL-METH_KEYWORDS:
+
+:cMETH_METHOD | METH_FASTCALL | METH_KEYWORDS
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+.. c:macro:: METH_NOARGS
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+.. c:macro:: METH_O
+ 
+ 
+ 
+ 
+
+These two constants are not used to indicate the calling convention but the
+binding when used with methods of classes. These may not be used for functions
+defined for modules. At most one of these flags may be set for any given
+method.
+
+.. c:macro:: METH_CLASS
+ 
+ 
+ 
+ 
+ 
+
+.. c:macro:: METH_STATIC
+ 
+ 
+ 
+ 
+
+One other constant controls whether a method is loaded in place of another
+definition with the same method name.
+
+.. c:macro:: METH_COEXIST
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+.. c:var:: PyTypeObject PyCMethod_Type
+ 
+ 
+
+.. c:function:: int PyCMethod_Check(PyObject *op)
+ 
+ 
+
+.. c:function:: int PyCMethod_CheckExact(PyObject *op)
+ 
+ 
+
+.. c:function:: PyObject * PyCMethod_New(PyMethodDef *ml, PyObject *self, PyObject *module, PyTypeObject *cls)
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+.. c:var:: PyTypeObject PyCFunction_Type
+ 
+ 
+
+.. c:function:: int PyCFunction_Check(PyObject *op)
+ 
+ 
+
+.. c:function:: int PyCFunction_CheckExact(PyObject *op)
+ 
+ 
+
+.. c:function:: PyObject * PyCFunction_NewEx(PyMethodDef *ml, PyObject *self, PyObject *module)
+ 
+
+.. c:function:: PyObject * PyCFunction_New(PyMethodDef *ml, PyObject *self)
+ 
+
+.. c:function:: int PyCFunction_GetFlags(PyObject *func)
+ 
+ 
+ 
+ 
+ 
+ 
+
+.. c:function:: int PyCFunction_GET_FLAGS(PyObject *func)
+ 
+ 
+
+.. c:function:: PyCFunction PyCFunction_GetFunction(PyObject *func)
+ 
+ 
+ 
+ 
+ 
+ 
+
+.. c:function:: int PyCFunction_GET_FUNCTION(PyObject *func)
+ 
+ 
+
+.. c:function:: PyObject *PyCFunction_GetSelf(PyObject *func)
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+.. c:function:: PyObject *PyCFunction_GET_SELF(PyObject *func)
+ 
+ 
+
+Accessing attributes of extension types
+ 
+.. c:type:: PyMemberDef
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+.. c:function:: PyObject* PyMember_GetOne(const char *obj_addr, struct PyMemberDef *m)
+ 
+ 
+ 
+ 
+ 
+ 
+
+.. c:function:: int PyMember_SetOne(char *obj_addr, struct PyMemberDef *m, PyObject *o)
+ 
+ 
+ 
+ 
+ 
+ 
+
+.. _PyMemberDef-flags:
+
+Member flags
+ 
+The following flags can be used with :cPyMemberDef.flags:
+
+.. c:macro:: Py_READONLY
+ 
+
+.. c:macro:: Py_AUDIT_READ
+ 
+ 
+
+.. c:macro:: Py_RELATIVE_OFFSET
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+.. _PyMemberDef-types:
+
+Member types
+ 
+:cPyMemberDef.type can be one of the following macros corresponding
+to various C types.
+When the member is accessed in Python, it will be converted to the
+equivalent Python type.
+When it is set from Python, it will be converted back to the C type.
+If that is not possible, an exception such as TypeError or
+ValueError is raised.
+
+Unless marked (D), attributes defined this way cannot be deleted
+using e.g. del or :pydelattr.
+
+================================ ============================= ======================
+Macro name C type Python type
+================================ ============================= ======================
+.. c:macro:: Py_T_BYTE :cchar :pyint
+.. c:macro:: Py_T_SHORT :cshort :pyint
+.. c:macro:: Py_T_INT :cint :pyint
+.. c:macro:: Py_T_LONG :clong :pyint
+.. c:macro:: Py_T_LONGLONG :clong long :pyint
+.. c:macro:: Py_T_UBYTE :cunsigned char :pyint
+.. c:macro:: Py_T_UINT :cunsigned int :pyint
+.. c:macro:: Py_T_USHORT :cunsigned short :pyint
+.. c:macro:: Py_T_ULONG :cunsigned long :pyint
+.. c:macro:: Py_T_ULONGLONG :cunsigned long long :pyint
+.. c:macro:: Py_T_PYSSIZET :cPy_ssize_t :pyint
+.. c:macro:: Py_T_FLOAT :cfloat :pyfloat
+.. c:macro:: Py_T_DOUBLE :cdouble :pyfloat
+.. c:macro:: Py_T_BOOL :cchar :pybool
+ 
+.. c:macro:: Py_T_STRING :cconst char * (*) :pystr (RO)
+.. c:macro:: Py_T_STRING_INPLACE :cconst char[] (*) :pystr (RO)
+.. c:macro:: Py_T_CHAR :cchar (0-127) :pystr (**)
+.. c:macro:: Py_T_OBJECT_EX :cPyObject * :pyobject (D)
+================================ ============================= ======================
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+Defining Getters and Setters
+ 
+.. c:type:: PyGetSetDef
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+.. c:type:: PyObject *(*getter)(PyObject *, void *)
+ 
+ 
+ 
+ 
+
+.. c:type:: int (*setter)(PyObject *, PyObject *, void *)

@@ -1,0 +1,95 @@
+{
+  "complete": false,
+  "hardware": {
+    "compute": "2658519, GPU-f8302f61-3a57-df07-2e7b-f7b6b28a89d7, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n2658519, GPU-01546b89-6962-883d-f7ba-1f9cf415857f, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n2658519, GPU-b4b39a16-29bd-a4b2-319f-2972dbf09d01, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n2658519, GPU-6256d5d8-157e-8e41-85e2-8b2ff6dcd06b, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n2509666, GPU-ea009b3e-2d3e-9919-80ab-32f9d9c9643f, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n2509666, GPU-1eb2f5ea-1cb6-f9c0-dd7e-623b52618563, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n2509666, GPU-780a85bb-fa82-8b95-d13c-f974ec48477b, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n2518292, GPU-1376d956-093f-18f2-7bed-cdb5f616ad61, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n",
+    "gpus": "0, 68741, 7\n1, 57513, 0\n2, 55171, 0\n3, 55565, 0\n4, 17965, 0\n5, 33545, 0\n6, 33563, 0\n7, 64149, 0\n"
+  },
+  "kind": "training",
+  "logs": {
+    "expanded-facts-v1-audit.log": {
+      "bytes": 178,
+      "sha256": "7b85b1d9892771299ef18e106fbcc1ea1696fb23f56c1789ef3c4f4c3fea3828"
+    },
+    "expanded-facts-v1-launcher.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "expanded-facts-v1-prepare.log": {
+      "bytes": 160,
+      "sha256": "60ae88698aaade27e2e403d44203385dced8ccc8c652131fc9605e81f85ebad5"
+    },
+    "expanded-facts-v1-registry.log": {
+      "bytes": 144,
+      "sha256": "a4d1f0494d80bcfbf7a5311d25765187bb4164beee6f97e2353e347383431ef3"
+    },
+    "expanded-facts-v1-smoke.log": {
+      "bytes": 3971,
+      "sha256": "21b53292c29fb332880b1223fbfc91c6d04f6d9b79932e0776494b0ac80e233d"
+    },
+    "expanded-facts-v1-train.log": {
+      "bytes": 3889,
+      "sha256": "839b6c5354755403442f29ab36ea57e303e485f92d0db963050f89927e502986"
+    }
+  },
+  "progress": {
+    "train_updates": {
+      "bytes": 642792,
+      "count": 369,
+      "maximum": 512,
+      "sha256": "fd2025d054b2614f963473313fcab4fc5232b5cb6e05cf43ebfae17cba60db4c"
+    }
+  },
+  "remote_root": "/home/ubuntu/cross-family-scale72-20261003",
+  "retrieved_sha256": {},
+  "states": {
+    "expanded-facts-v1-audit-exit.json": {
+      "has_error": false,
+      "sha256": "07df5f42d0bd12bc01aec9106caf6f2359a1a6fed8b23e706a5dc33e81f48589",
+      "stage": "audit",
+      "worker_pid": 2657073
+    },
+    "expanded-facts-v1-launch-RESERVED.json": {
+      "has_error": false,
+      "phase": "launch",
+      "sha256": "bba6438fc4f867c81e19b04c9abfed38a74fe42ecdd2f023bb9d85deb79be825",
+      "source_version": "expanded-facts-src-v1"
+    },
+    "expanded-facts-v1-launch.json": {
+      "has_error": false,
+      "phase": "launch",
+      "pid": 2655757,
+      "sha256": "16d36d4aee39fa836365a49dda06bfb6010aaaf948fd5e5cf73af111b2d8b36b",
+      "source_version": "expanded-facts-src-v1",
+      "status": "launched"
+    },
+    "expanded-facts-v1-prepare-exit.json": {
+      "has_error": false,
+      "sha256": "b0def0fde10ef3665572d107c4bdd6982cf0def66755f6f8d34a9b8173dd34c7",
+      "stage": "prepare",
+      "worker_pid": 2655759
+    },
+    "expanded-facts-v1-registry-exit.json": {
+      "has_error": false,
+      "sha256": "ecfb6d2f37ab91269f2f3a20cd445b4f2abefc8b2ba635b40072e6a4b3c129d0",
+      "stage": "registry",
+      "worker_pid": 2655758
+    },
+    "expanded-facts-v1-smoke-exit.json": {
+      "has_error": false,
+      "sha256": "80b4bfa2095234f930cba4f6696f789d67d3b5c5d7a546cecd072bb87c435893",
+      "stage": "smoke",
+      "worker_pid": 2658267
+    }
+  },
+  "supervisor": {
+    "candidate": "expanded-facts-v1",
+    "has_error": false,
+    "pid": 2655757,
+    "sha256": "683bbeadebce4b41539f401457ff60cf235c944f809c242e583d186236e75a3d",
+    "source_version": "expanded-facts-src-v1",
+    "stage": "train",
+    "status": "running",
+    "worker_pid": 2658519
+  },
+  "time": 1791273932.319181
+}

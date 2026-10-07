@@ -1,0 +1,83 @@
+{
+  "actual_target_token_ranges": {
+    "1024": [
+      1024,
+      1031
+    ],
+    "2048": [
+      2048,
+      2055
+    ],
+    "4096": [
+      4096,
+      4103
+    ],
+    "8192": [
+      8192,
+      8199
+    ]
+  },
+  "added_bases": 384,
+  "additions_sha256": "fd17a4a13fd50b584ff7fb0bdfd18616b97e7ef29fdc03e21caa0cdfadddb7d9",
+  "assigned_length_counts": {
+    "1024": 128,
+    "2048": 128,
+    "4096": 128,
+    "8192": 128
+  },
+  "assignment_seed": 202610062,
+  "base_to_length_assignment_sha256": "a43877d75046834b32ffd33e1584758c33c155b9371900dd094fcc54030ed32d",
+  "captures_persisted": false,
+  "config_sha256": "8500fad33f853f4480bc009a8cc34079d3a4e6c0e16cd2e21f9bb7d9abfcf1dd",
+  "contexts_per_update": 4,
+  "cpu_only": true,
+  "cuda_initialized": false,
+  "final_data_bytes_read": false,
+  "finished_at": 1791260049.6132205,
+  "generation": {
+    "assignment_seed": 202610062,
+    "buckets": [
+      128
+    ],
+    "dev_count": 0,
+    "maximum_attempts": 38500,
+    "order_seed": 202610063,
+    "post_assignment_geometry_failure": "refuse without replacement",
+    "retained_schedule_is_exact_prefix": true,
+    "retained_schedule_rows": 128,
+    "seed": 202610061,
+    "test_count": 0,
+    "train_count": 384,
+    "warmup_count": 0
+  },
+  "hardest_color_negative_audit_sha256": "80a5739cdca10df50acc3c6ee32362860e64c6fe1fba355a280033999955ac16",
+  "hardest_color_negatives_sha256": "608e0d60f938343d058c6bd0e76ca0e5ea167e598095c206e938a99fefc6810d",
+  "held_out_example_files_read_by_preparer": false,
+  "model_parameters_loaded": false,
+  "order_seed": 202610063,
+  "phase": "prepare",
+  "policy_sha256": "88a831a77866a538a1b5e6a242cf7ad0016e8c0984e44669773478a23a99ff03",
+  "preparer_sha256": "526936d386d01ef6175d7aa78d07c9fb34d55e08208dc56070e7703f8ad32c7d",
+  "private_payloads_exported": false,
+  "questions_per_update": 32,
+  "record_order_augmentation_audit_sha256": "7c0de074769b17ff13d0d93ccace846484abae07e538f16ac8bd25faff5f82a4",
+  "record_order_augmentations_sha256": "40b28d1422515bbd834d7bca9d6592c4ad4dd5abbca8e661280910dabef5b271",
+  "registry_done_sha256": "8be4c834cb8673314864dc25d866c0c4dfb070545639c28b2825ce2d158318bf",
+  "registry_sha256": "b2b7cb031e4647e5e821153d5bb7a8895bfc690acc438c75d352cda6c02fcf62",
+  "reservation_sha256": "b508792b8dbcaa3653b5bc1914eeca28860dcae59cd9b5410930cfe010a2fdd7",
+  "retained_bases": 128,
+  "retained_prefix_unchanged": true,
+  "schedule_rows": 512,
+  "schedule_sha256": "c48180ceb42ca0897108281f06419e07a8cdf5e8c2ed3902d31119faedaf8f6f",
+  "schema_version": "scale72-expanded-facts/v1",
+  "source_manifest_sha256": "2e81e7de48f46cd1b499b685cb3e27645bcde69fe276d73ac3e2c4b18409740d",
+  "status": "complete",
+  "supervised_tokens_per_update": 64,
+  "total_contexts": 2048,
+  "total_questions": 16384,
+  "total_supervised_tokens": 32768,
+  "unique_base_ids": 512,
+  "unique_factual_identities": 1024,
+  "update_order_sha256": "ac85855afcb5b6138760de99313564c9ce9272b48a94b980276c985ea4af0f81",
+  "validation_passed": true
+}

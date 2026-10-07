@@ -1,0 +1,20 @@
+{
+  "version": "data-src-v001",
+  "files": {
+    "prepare_natural.py": "a315325257d7572d31007ae84f4a012556257981ec2eb4fa608c398f1060eb36",
+    "natural_data.py": "96edde83678b6e02145cef850cb23e42bf68147bbd842cbce9638af12b046a9b",
+    "test_natural_data.py": "80336f63fcdc7eeb3072e6ccc1af35e04e0f9371244db86b6f5671bd8481a646"
+  },
+  "installed_at": 1791336770.261914,
+  "supervisor_pid": 2775488,
+  "kind": "natural",
+  "command": [
+    "/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python",
+    "-u",
+    "/home/ubuntu/qwen-ministral-long-context-20261007/data-src-v001/prepare_natural.py",
+    "--root",
+    "/home/ubuntu/qwen-ministral-long-context-20261007",
+    "--output",
+    "/home/ubuntu/qwen-ministral-long-context-20261007/natural-data-v001"
+  ]
+}

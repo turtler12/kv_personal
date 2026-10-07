@@ -1,0 +1,1600 @@
+[
+  {
+    "host": "68.209.74.213",
+    "observed_unix": 1791321788.4036765,
+    "jobs": {
+      "full-model-smoke-v1": {
+        "launch.json": {
+          "pid": 1863773,
+          "started_unix": 1791320123.6523216,
+          "queue_sha256": "86ea6f46f8a161604d499b66a4f5140721607b2f7d1117b952febc0bcdbf430e",
+          "gpus": [
+            0,
+            1
+          ],
+          "inventory": "0, NVIDIA H100 80GB HBM3, 1\n1, NVIDIA H100 80GB HBM3, 1\n",
+          "initial_compute_owners": "",
+          "commands": [
+            {
+              "argv": [
+                "/home/ubuntu/kv-domain-ablation-20261006/.venv/bin/python",
+                "demos/onetriangle-transfer/domain_ablation_train.py",
+                "capture",
+                "--source",
+                "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218",
+                "--target",
+                "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-32B/snapshots/9216db5781bf21249d130ec9da846c4624c16137",
+                "--output",
+                "/home/ubuntu/kv-domain-ablation-20261006/captures/smoke-v1",
+                "--manifest",
+                "/home/ubuntu/kv-domain-ablation-20261006/repo/results/kv-mapper-domain-ablation-20261006/data/smoke/manifests/G.train.jsonl",
+                "--manifest",
+                "/home/ubuntu/kv-domain-ablation-20261006/repo/results/kv-mapper-domain-ablation-20261006/data/smoke/manifests/D.train.jsonl",
+                "--manifest",
+                "/home/ubuntu/kv-domain-ablation-20261006/repo/results/kv-mapper-domain-ablation-20261006/data/smoke/manifests/C.train.jsonl"
+              ],
+              "timeout_seconds": 1800
+            },
+            {
+              "argv": [
+                "/home/ubuntu/kv-domain-ablation-20261006/.venv/bin/python",
+                "demos/onetriangle-transfer/domain_ablation_train.py",
+                "smoke",
+                "--target",
+                "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-32B/snapshots/9216db5781bf21249d130ec9da846c4624c16137",
+                "--captures",
+                "/home/ubuntu/kv-domain-ablation-20261006/captures/smoke-v1",
+                "--output",
+                "/home/ubuntu/kv-domain-ablation-20261006/runs/smoke-v1",
+                "--record-id",
+                "052d645cc42ec9d092f82af0",
+                "--smoke-steps",
+                "4",
+                "--lr",
+                "0.00001"
+              ],
+              "timeout_seconds": 1800
+            }
+          ]
+        },
+        "status.json": {
+          "phase": "failed",
+          "index": 1,
+          "exit_code": 1,
+          "timed_out": false,
+          "started_unix": 1791320176.0175414,
+          "finished_unix": 1791320201.1344998,
+          "argv": [
+            "/home/ubuntu/kv-domain-ablation-20261006/.venv/bin/python",
+            "demos/onetriangle-transfer/domain_ablation_train.py",
+            "smoke",
+            "--target",
+            "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-32B/snapshots/9216db5781bf21249d130ec9da846c4624c16137",
+            "--captures",
+            "/home/ubuntu/kv-domain-ablation-20261006/captures/smoke-v1",
+            "--output",
+            "/home/ubuntu/kv-domain-ablation-20261006/runs/smoke-v1",
+            "--record-id",
+            "052d645cc42ec9d092f82af0",
+            "--smoke-steps",
+            "4",
+            "--lr",
+            "0.00001"
+          ]
+        },
+        "00.log": "`torch_dtype` is deprecated! Use `dtype` instead!\n\rLoading checkpoint shards:   0%|          | 0/5 [00:00<?, ?it/s]\rLoading checkpoint shards:  20%|\u2588\u2588        | 1/5 [00:04<00:17,  4.27s/it]\rLoading checkpoint shards:  40%|\u2588\u2588\u2588\u2588      | 2/5 [00:08<00:12,  4.19s/it]\rLoading checkpoint shards:  60%|\u2588\u2588\u2588\u2588\u2588\u2588    | 3/5 [00:12<00:08,  4.12s/it]\rLoading checkpoint shards:  80%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588  | 4/5 [00:15<00:03,  3.59s/it]\rLoading checkpoint shards: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 5/5 [00:16<00:00,  2.79s/it]\rLoading checkpoint shards: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 5/5 [00:16<00:00,  3.32s/it]\n{\"event\": \"source-capture\", \"id\": \"052d645cc42ec9d092f82af0\", \"forwards\": [1023]}\n{\"event\": \"source-capture\", \"id\": \"de85c606e2334f9a37fe241d\", \"forwards\": [2047]}\n{\"event\": \"source-capture\", \"id\": \"b5343a81c571077b998cc3ae\", \"forwards\": [1023]}\n{\"event\": \"source-capture\", \"id\": \"39e29cae741ba2940033f393\", \"forwards\": [2047]}\n{\"event\": \"source-capture\", \"id\": \"5d680c4d618de6948b69e22f\", \"forwards\": [1023]}\n{\"event\": \"source-capture\", \"id\": \"b2fe757a4ff660e02365ab47\", \"forwards\": [2047]}\n\rLoading checkpoint shards:   0%|          | 0/17 [00:00<?, ?it/s]\rLoading checkpoint shards:   6%|\u258c         | 1/17 [00:00<00:09,  1.63it/s]\rLoading checkpoint shards:  12%|\u2588\u258f        | 2/17 [00:01<00:09,  1.52it/s]\rLoading checkpoint shards:  18%|\u2588\u258a        | 3/17 [00:01<00:08,  1.58it/s]\rLoading checkpoint shards:  24%|\u2588\u2588\u258e       | 4/17 [00:02<00:08,  1.60it/s]\rLoading checkpoint shards:  29%|\u2588\u2588\u2589       | 5/17 [00:03<00:07,  1.62it/s]\rLoading checkpoint shards:  35%|\u2588\u2588\u2588\u258c      | 6/17 [00:03<00:06,  1.63it/s]\rLoading checkpoint shards:  41%|\u2588\u2588\u2588\u2588      | 7/17 [00:04<00:06,  1.60it/s]\rLoading checkpoint shards:  47%|\u2588\u2588\u2588\u2588\u258b     | 8/17 [00:04<00:05,  1.61it/s]\rLoading checkpoint shards:  53%|\u2588\u2588\u2588\u2588\u2588\u258e    | 9/17 [00:05<00:04,  1.61it/s]\rLoading checkpoint shards:  59%|\u2588\u2588\u2588\u2588\u2588\u2589    | 10/17 [00:06<00:04,  1.61it/s]\rLoading checkpoint shards:  65%|\u2588\u2588\u2588\u2588\u2588\u2588\u258d   | 11/17 [00:06<00:03,  1.61it/s]\rLoading checkpoint shards:  71%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588   | 12/17 [00:07<00:03,  1.61it/s]\rLoading checkpoint shards:  76%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b  | 13/17 [00:08<00:02,  1.61it/s]\rLoading checkpoint shards:  82%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258f | 14/17 [00:08<00:01,  1.60it/s]\rLoading checkpoint shards:  88%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a | 15/17 [00:09<00:01,  1.61it/s]\rLoading checkpoint shards:  94%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258d| 16/17 [00:09<00:00,  1.63it/s]\rLoading checkpoint shards: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 17/17 [00:10<00:00,  1.73it/s]\rLoading checkpoint shards: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 17/17 [00:10<00:00,  1.63it/s]\n{\"event\": \"target-capture\", \"id\": \"052d645cc42ec9d092f82af0\", \"file\": \"records/000000-052d645cc42ec9d092f82af0-974ef05b8eca.pt\"}\n{\"event\": \"target-capture\", \"id\": \"de85c606e2334f9a37fe241d\", \"file\": \"records/000001-de85c606e2334f9a37fe241d-a92df7305892.pt\"}\n{\"event\": \"target-capture\", \"id\": \"b5343a81c571077b998cc3ae\", \"file\": \"records/000002-b5343a81c571077b998cc3ae-9b171b434885.pt\"}\n{\"event\": \"target-capture\", \"id\": \"39e29cae741ba2940033f393\", \"file\": \"records/000003-39e29cae741ba2940033f393-28363286c077.pt\"}\n{\"event\": \"target-capture\", \"id\": \"5d680c4d618de6948b69e22f\", \"file\": \"records/000004-5d680c4d618de6948b69e22f-04e65fc29f02.pt\"}\n{\"event\": \"target-capture\", \"id\": \"b2fe757a4ff660e02365ab47\", \"file\": \"records/000005-b2fe757a4ff660e02365ab47-2b4d37111d5f.pt\"}\n{\"capture_index\": \"/home/ubuntu/kv-domain-ablation-20261006/captures/smoke-v1/index.json\", \"records\": 6, \"status\": \"complete\"}\n[W1006 20:56:15.767295386 AllocatorConfig.cpp:28] Warning: PYTORCH_CUDA_ALLOC_CONF is deprecated, use PYTORCH_ALLOC_CONF instead (function operator())\n",
+        "01.log": "`torch_dtype` is deprecated! Use `dtype` instead!\n\rLoading checkpoint shards:   0%|          | 0/17 [00:00<?, ?it/s]\rLoading checkpoint shards:   6%|\u258c         | 1/17 [00:00<00:09,  1.64it/s]\rLoading checkpoint shards:  12%|\u2588\u258f        | 2/17 [00:01<00:09,  1.61it/s]\rLoading checkpoint shards:  18%|\u2588\u258a        | 3/17 [00:01<00:08,  1.64it/s]\rLoading checkpoint shards:  24%|\u2588\u2588\u258e       | 4/17 [00:02<00:07,  1.64it/s]\rLoading checkpoint shards:  29%|\u2588\u2588\u2589       | 5/17 [00:03<00:07,  1.65it/s]\rLoading checkpoint shards:  35%|\u2588\u2588\u2588\u258c      | 6/17 [00:03<00:06,  1.65it/s]\rLoading checkpoint shards:  41%|\u2588\u2588\u2588\u2588      | 7/17 [00:04<00:06,  1.61it/s]\rLoading checkpoint shards:  47%|\u2588\u2588\u2588\u2588\u258b     | 8/17 [00:04<00:05,  1.62it/s]\rLoading checkpoint shards:  53%|\u2588\u2588\u2588\u2588\u2588\u258e    | 9/17 [00:05<00:04,  1.62it/s]\rLoading checkpoint shards:  59%|\u2588\u2588\u2588\u2588\u2588\u2589    | 10/17 [00:06<00:04,  1.62it/s]\rLoading checkpoint shards:  65%|\u2588\u2588\u2588\u2588\u2588\u2588\u258d   | 11/17 [00:06<00:03,  1.62it/s]\rLoading checkpoint shards:  71%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588   | 12/17 [00:07<00:03,  1.62it/s]\rLoading checkpoint shards:  76%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b  | 13/17 [00:07<00:02,  1.62it/s]\rLoading checkpoint shards:  82%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258f | 14/17 [00:08<00:01,  1.60it/s]\rLoading checkpoint shards:  88%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a | 15/17 [00:09<00:01,  1.62it/s]\rLoading checkpoint shards:  94%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258d| 16/17 [00:09<00:00,  1.63it/s]\rLoading checkpoint shards: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 17/17 [00:10<00:00,  1.74it/s]\rLoading checkpoint shards: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 17/17 [00:10<00:00,  1.65it/s]\nTraceback (most recent call last):\n  File \"/home/ubuntu/kv-domain-ablation-20261006/repo/demos/onetriangle-transfer/domain_ablation_train.py\", line 1177, in <module>\n    main()\n  File \"/home/ubuntu/kv-domain-ablation-20261006/repo/demos/onetriangle-transfer/domain_ablation_train.py\", line 1172, in main\n    result = args.func(args)\n  File \"/home/ubuntu/kv-domain-ablation-20261006/repo/demos/onetriangle-transfer/domain_ablation_train.py\", line 752, in run_smoke\n    raise RuntimeError(\nRuntimeError: smoke gate failed: training loss must remain finite and improve\n[W1006 20:56:40.073395357 AllocatorConfig.cpp:28] Warning: PYTORCH_CUDA_ALLOC_CONF is deprecated, use PYTORCH_ALLOC_CONF instead (function operator())\n"
+      },
+      "full-model-smoke-v2": {
+        "launch.json": {
+          "pid": 1864001,
+          "started_unix": 1791320492.3171709,
+          "queue_sha256": "5905c5a054994b908fab8a9193669cd56fc54d731c74024cedd2544cdfd7801f",
+          "gpus": [
+            0,
+            1
+          ],
+          "inventory": "0, NVIDIA H100 80GB HBM3, 1\n1, NVIDIA H100 80GB HBM3, 1\n",
+          "initial_compute_owners": "",
+          "commands": [
+            {
+              "argv": [
+                "/home/ubuntu/kv-domain-ablation-20261006/.venv/bin/python",
+                "demos/onetriangle-transfer/domain_ablation_train.py",
+                "smoke",
+                "--target",
+                "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-32B/snapshots/9216db5781bf21249d130ec9da846c4624c16137",
+                "--captures",
+                "/home/ubuntu/kv-domain-ablation-20261006/captures/smoke-v1",
+                "--output",
+                "/home/ubuntu/kv-domain-ablation-20261006/runs/smoke-v2",
+                "--record-id",
+                "052d645cc42ec9d092f82af0",
+                "--smoke-steps",
+                "12",
+                "--lr",
+                "0.000001"
+              ],
+              "timeout_seconds": 1800
+            }
+          ]
+        },
+        "status.json": {
+          "phase": "complete",
+          "finished_unix": 1791320521.7432466,
+          "commands_completed": 1
+        },
+        "00.log": ".541628360748291, \"max_gradient_norm\": 1.0, \"normalized_cache_mse\": 1.0098168849945068, \"step\": 5, \"supervised_tokens\": 128, \"target_forward_lengths\": [128, 128], \"teacher_kl\": 0.5214320421218872}, {\"cache_tensor_stats\": {\"native_abs_max\": 122.0, \"native_channel_scale_max\": 89.3326187133789, \"native_channel_scale_min\": 0.0001907377882162109, \"native_rms\": 2.0832200050354004, \"prediction_abs_max\": 0.030258966609835625, \"prediction_rms\": 0.011094668880105019, \"source_abs_max\": 237.0, \"source_rms\": 2.584246873855591}, \"continuation_nll\": 2.5158016681671143, \"gradient_norm_after_clip\": 1.0, \"gradient_norm_before_clip\": 183.6526336669922, \"loss\": 0.5194916129112244, \"max_gradient_norm\": 1.0, \"normalized_cache_mse\": 1.008533239364624, \"step\": 6, \"supervised_tokens\": 128, \"target_forward_lengths\": [128, 128], \"teacher_kl\": 0.499320924282074}, {\"cache_tensor_stats\": {\"native_abs_max\": 122.0, \"native_channel_scale_max\": 89.3326187133789, \"native_channel_scale_min\": 0.0001907377882162109, \"native_rms\": 2.0832200050354004, \"prediction_abs_max\": 0.035156991332769394, \"prediction_rms\": 0.012912244535982609, \"source_abs_max\": 237.0, \"source_rms\": 2.584246873855591}, \"continuation_nll\": 2.493053674697876, \"gradient_norm_after_clip\": 0.9999999403953552, \"gradient_norm_before_clip\": 108.88259887695312, \"loss\": 0.4965992271900177, \"max_gradient_norm\": 1.0, \"normalized_cache_mse\": 1.003562569618225, \"step\": 7, \"supervised_tokens\": 128, \"target_forward_lengths\": [128, 128], \"teacher_kl\": 0.47652798891067505}, {\"cache_tensor_stats\": {\"native_abs_max\": 122.0, \"native_channel_scale_max\": 89.3326187133789, \"native_channel_scale_min\": 0.0001907377882162109, \"native_rms\": 2.0832200050354004, \"prediction_abs_max\": 0.04025362804532051, \"prediction_rms\": 0.01471768319606781, \"source_abs_max\": 237.0, \"source_rms\": 2.584246873855591}, \"continuation_nll\": 2.478684902191162, \"gradient_norm_after_clip\": 0.9999999403953552, \"gradient_norm_before_clip\": 160.03013610839844, \"loss\": 0.4840170741081238, \"max_gradient_norm\": 1.0, \"normalized_cache_mse\": 0.9989147186279297, \"step\": 8, \"supervised_tokens\": 128, \"target_forward_lengths\": [128, 128], \"teacher_kl\": 0.46403878927230835}, {\"cache_tensor_stats\": {\"native_abs_max\": 122.0, \"native_channel_scale_max\": 89.3326187133789, \"native_channel_scale_min\": 0.0001907377882162109, \"native_rms\": 2.0832200050354004, \"prediction_abs_max\": 0.04570223018527031, \"prediction_rms\": 0.01648642309010029, \"source_abs_max\": 237.0, \"source_rms\": 2.584246873855591}, \"continuation_nll\": 2.4553275108337402, \"gradient_norm_after_clip\": 0.9999999403953552, \"gradient_norm_before_clip\": 68.66284942626953, \"loss\": 0.4648042917251587, \"max_gradient_norm\": 1.0, \"normalized_cache_mse\": 0.999648928642273, \"step\": 9, \"supervised_tokens\": 128, \"target_forward_lengths\": [128, 128], \"teacher_kl\": 0.44481131434440613}, {\"cache_tensor_stats\": {\"native_abs_max\": 122.0, \"native_channel_scale_max\": 89.3326187133789, \"native_channel_scale_min\": 0.0001907377882162109, \"native_rms\": 2.0832200050354004, \"prediction_abs_max\": 0.05144296586513519, \"prediction_rms\": 0.018279358744621277, \"source_abs_max\": 237.0, \"source_rms\": 2.584246873855591}, \"continuation_nll\": 2.4524788856506348, \"gradient_norm_after_clip\": 0.9999999403953552, \"gradient_norm_before_clip\": 55.64598083496094, \"loss\": 0.4530095160007477, \"max_gradient_norm\": 1.0, \"normalized_cache_mse\": 1.0016756057739258, \"step\": 10, \"supervised_tokens\": 128, \"target_forward_lengths\": [128, 128], \"teacher_kl\": 0.43297600746154785}, {\"cache_tensor_stats\": {\"native_abs_max\": 122.0, \"native_channel_scale_max\": 89.3326187133789, \"native_channel_scale_min\": 0.0001907377882162109, \"native_rms\": 2.0832200050354004, \"prediction_abs_max\": 0.05726723372936249, \"prediction_rms\": 0.02007933333516121, \"source_abs_max\": 237.0, \"source_rms\": 2.584246873855591}, \"continuation_nll\": 2.4326248168945312, \"gradient_norm_after_clip\": 0.9999998807907104, \"gradient_norm_before_clip\": 179.93109130859375, \"loss\": 0.4396307170391083, \"max_gradient_norm\": 1.0, \"normalized_cache_mse\": 1.000834345817566, \"step\": 11, \"supervised_tokens\": 128, \"target_forward_lengths\": [128, 128], \"teacher_kl\": 0.4196140170097351}, {\"cache_tensor_stats\": {\"native_abs_max\": 122.0, \"native_channel_scale_max\": 89.3326187133789, \"native_channel_scale_min\": 0.0001907377882162109, \"native_rms\": 2.0832200050354004, \"prediction_abs_max\": 0.06292162835597992, \"prediction_rms\": 0.021811790764331818, \"source_abs_max\": 237.0, \"source_rms\": 2.584246873855591}, \"continuation_nll\": 2.4131689071655273, \"gradient_norm_after_clip\": 0.9999998807907104, \"gradient_norm_before_clip\": 193.84201049804688, \"loss\": 0.4250289797782898, \"max_gradient_norm\": 1.0, \"normalized_cache_mse\": 1.000753402709961, \"step\": 12, \"supervised_tokens\": 128, \"target_forward_lengths\": [128, 128], \"teacher_kl\": 0.40501391887664795}]}\n[W1006 21:02:01.712932637 AllocatorConfig.cpp:28] Warning: PYTORCH_CUDA_ALLOC_CONF is deprecated, use PYTORCH_ALLOC_CONF instead (function operator())\n"
+      },
+      "pilot-screen-v1": {
+        "launch.json": {
+          "pid": 1864202,
+          "started_unix": 1791320866.7846909,
+          "queue_sha256": "a652c714660bf99b1a8b7d07a233ebc952e84ac8051b36d892e82879a6fa23b5",
+          "gpus": [
+            0,
+            1
+          ],
+          "inventory": "0, NVIDIA H100 80GB HBM3, 1\n1, NVIDIA H100 80GB HBM3, 1\n",
+          "initial_compute_owners": "",
+          "commands": [
+            {
+              "argv": [
+                "/home/ubuntu/kv-domain-ablation-20261006/.venv/bin/python",
+                "demos/onetriangle-transfer/domain_ablation_train.py",
+                "capture",
+                "--source",
+                "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218",
+                "--target",
+                "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-32B/snapshots/9216db5781bf21249d130ec9da846c4624c16137",
+                "--output",
+                "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-G",
+                "--manifest",
+                "/home/ubuntu/kv-domain-ablation-20261006/repo/results/kv-mapper-domain-ablation-20261006/data/pilot-v1/manifests/G.train.jsonl",
+                "--manifest",
+                "/home/ubuntu/kv-domain-ablation-20261006/repo/results/kv-mapper-domain-ablation-20261006/data/pilot-v1/manifests/G.dev.jsonl",
+                "--manifest",
+                "/home/ubuntu/kv-domain-ablation-20261006/repo/results/kv-mapper-domain-ablation-20261006/data/pilot-v1/manifests/D.dev.jsonl",
+                "--manifest",
+                "/home/ubuntu/kv-domain-ablation-20261006/repo/results/kv-mapper-domain-ablation-20261006/data/pilot-v1/manifests/C.dev.jsonl"
+              ],
+              "timeout_seconds": 1800
+            },
+            {
+              "argv": [
+                "/home/ubuntu/kv-domain-ablation-20261006/.venv/bin/python",
+                "demos/onetriangle-transfer/domain_ablation_train.py",
+                "train",
+                "--target",
+                "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-32B/snapshots/9216db5781bf21249d130ec9da846c4624c16137",
+                "--captures",
+                "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-G",
+                "--output",
+                "/home/ubuntu/kv-domain-ablation-20261006/runs/pilot-v1-G-20261006",
+                "--seed",
+                "20261006",
+                "--steps",
+                "192",
+                "--lr",
+                "0.000001",
+                "--max-grad-norm",
+                "1",
+                "--eval-every",
+                "48",
+                "--checkpoint-every",
+                "48"
+              ],
+              "timeout_seconds": 3600
+            },
+            {
+              "argv": [
+                "/home/ubuntu/kv-domain-ablation-20261006/.venv/bin/python",
+                "demos/onetriangle-transfer/domain_ablation_train.py",
+                "capture",
+                "--source",
+                "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218",
+                "--target",
+                "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-32B/snapshots/9216db5781bf21249d130ec9da846c4624c16137",
+                "--output",
+                "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-D",
+                "--manifest",
+                "/home/ubuntu/kv-domain-ablation-20261006/repo/results/kv-mapper-domain-ablation-20261006/data/pilot-v1/manifests/D.train.jsonl",
+                "--manifest",
+                "/home/ubuntu/kv-domain-ablation-20261006/repo/results/kv-mapper-domain-ablation-20261006/data/pilot-v1/manifests/G.dev.jsonl",
+                "--manifest",
+                "/home/ubuntu/kv-domain-ablation-20261006/repo/results/kv-mapper-domain-ablation-20261006/data/pilot-v1/manifests/D.dev.jsonl",
+                "--manifest",
+                "/home/ubuntu/kv-domain-ablation-20261006/repo/results/kv-mapper-domain-ablation-20261006/data/pilot-v1/manifests/C.dev.jsonl"
+              ],
+              "timeout_seconds": 1800
+            },
+            {
+              "argv": [
+                "/home/ubuntu/kv-domain-ablation-20261006/.venv/bin/python",
+                "demos/onetriangle-transfer/domain_ablation_train.py",
+                "train",
+                "--target",
+                "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-32B/snapshots/9216db5781bf21249d130ec9da846c4624c16137",
+                "--captures",
+                "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-D",
+                "--output",
+                "/home/ubuntu/kv-domain-ablation-20261006/runs/pilot-v1-D-20261006",
+                "--seed",
+                "20261006",
+                "--steps",
+                "192",
+                "--lr",
+                "0.000001",
+                "--max-grad-norm",
+                "1",
+                "--eval-every",
+                "48",
+                "--checkpoint-every",
+                "48"
+              ],
+              "timeout_seconds": 3600
+            }
+          ]
+        },
+        "status.json": {
+          "phase": "running",
+          "index": 2,
+          "pid": 1864757,
+          "started_unix": 1791321734.7916687,
+          "argv": [
+            "/home/ubuntu/kv-domain-ablation-20261006/.venv/bin/python",
+            "demos/onetriangle-transfer/domain_ablation_train.py",
+            "capture",
+            "--source",
+            "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218",
+            "--target",
+            "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-32B/snapshots/9216db5781bf21249d130ec9da846c4624c16137",
+            "--output",
+            "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-D",
+            "--manifest",
+            "/home/ubuntu/kv-domain-ablation-20261006/repo/results/kv-mapper-domain-ablation-20261006/data/pilot-v1/manifests/D.train.jsonl",
+            "--manifest",
+            "/home/ubuntu/kv-domain-ablation-20261006/repo/results/kv-mapper-domain-ablation-20261006/data/pilot-v1/manifests/G.dev.jsonl",
+            "--manifest",
+            "/home/ubuntu/kv-domain-ablation-20261006/repo/results/kv-mapper-domain-ablation-20261006/data/pilot-v1/manifests/D.dev.jsonl",
+            "--manifest",
+            "/home/ubuntu/kv-domain-ablation-20261006/repo/results/kv-mapper-domain-ablation-20261006/data/pilot-v1/manifests/C.dev.jsonl"
+          ]
+        },
+        "01.log": "9355}\n{\"continuation_nll\": 3.107511281967163, \"domain\": \"G\", \"event\": \"train\", \"gradient_norm_before_clip\": 142.82899475097656, \"id\": \"661cadeea7c56edd9381735d\", \"loss\": 0.9746155142784119, \"normalized_cache_mse\": 1.0347175598144531, \"step\": 180, \"supervised_tokens\": 128, \"target_forward_lengths\": [128, 128], \"teacher_kl\": 0.9539211392402649}\n{\"continuation_nll\": 3.0826973915100098, \"domain\": \"G\", \"event\": \"train\", \"gradient_norm_before_clip\": 163.04641723632812, \"id\": \"c9fcd99634242e86977dfd44\", \"loss\": 1.0171242952346802, \"normalized_cache_mse\": 1.0306719541549683, \"step\": 181, \"supervised_tokens\": 128, \"target_forward_lengths\": [128, 128], \"teacher_kl\": 0.9965108036994934}\n{\"continuation_nll\": 2.558746337890625, \"domain\": \"G\", \"event\": \"train\", \"gradient_norm_before_clip\": 449.81292724609375, \"id\": \"045cbc4d70b24c9b3d2bf36a\", \"loss\": 0.6690313220024109, \"normalized_cache_mse\": 1.030601143836975, \"step\": 182, \"supervised_tokens\": 128, \"target_forward_lengths\": [128, 128], \"teacher_kl\": 0.6484193205833435}\n{\"continuation_nll\": 3.3936610221862793, \"domain\": \"G\", \"event\": \"train\", \"gradient_norm_before_clip\": 127.54859924316406, \"id\": \"620bb8c8de843ee04c49bbe5\", \"loss\": 0.35170790553092957, \"normalized_cache_mse\": 1.030472993850708, \"step\": 183, \"supervised_tokens\": 128, \"target_forward_lengths\": [128, 128], \"teacher_kl\": 0.33109843730926514}\n{\"continuation_nll\": 2.4569203853607178, \"domain\": \"G\", \"event\": \"train\", \"gradient_norm_before_clip\": 309.04229736328125, \"id\": \"236f6b22b17a5d0052595371\", \"loss\": 0.6666394472122192, \"normalized_cache_mse\": 1.029982328414917, \"step\": 184, \"supervised_tokens\": 128, \"target_forward_lengths\": [128, 128], \"teacher_kl\": 0.6460397839546204}\n{\"continuation_nll\": 2.409815788269043, \"domain\": \"G\", \"event\": \"train\", \"gradient_norm_before_clip\": 944.941162109375, \"id\": \"b45b76637803b8b7893faf62\", \"loss\": 0.816062331199646, \"normalized_cache_mse\": 1.0282927751541138, \"step\": 185, \"supervised_tokens\": 128, \"target_forward_lengths\": [128, 128], \"teacher_kl\": 0.7954964637756348}\n{\"continuation_nll\": 3.5034255981445312, \"domain\": \"G\", \"event\": \"train\", \"gradient_norm_before_clip\": 1005.7093505859375, \"id\": \"fdc1c6a8719b35de28a70231\", \"loss\": 1.2426297664642334, \"normalized_cache_mse\": 1.0300397872924805, \"step\": 186, \"supervised_tokens\": 128, \"target_forward_lengths\": [128, 128], \"teacher_kl\": 1.2220289707183838}\n{\"continuation_nll\": 2.236966609954834, \"domain\": \"G\", \"event\": \"train\", \"gradient_norm_before_clip\": 61.083526611328125, \"id\": \"5556446b09c163a083a05c8d\", \"loss\": 0.3902798593044281, \"normalized_cache_mse\": 1.0350689888000488, \"step\": 187, \"supervised_tokens\": 128, \"target_forward_lengths\": [128, 128], \"teacher_kl\": 0.36957848072052}\n{\"continuation_nll\": 2.649801731109619, \"domain\": \"G\", \"event\": \"train\", \"gradient_norm_before_clip\": 204.15830993652344, \"id\": \"a1d336f84947e5603226854e\", \"loss\": 0.6612005829811096, \"normalized_cache_mse\": 1.0341010093688965, \"step\": 188, \"supervised_tokens\": 128, \"target_forward_lengths\": [128, 128], \"teacher_kl\": 0.6405185461044312}\n{\"continuation_nll\": 2.0962564945220947, \"domain\": \"G\", \"event\": \"train\", \"gradient_norm_before_clip\": 288.8511047363281, \"id\": \"144d866c9176a09a6df2d76f\", \"loss\": 0.723848283290863, \"normalized_cache_mse\": 1.0299601554870605, \"step\": 189, \"supervised_tokens\": 128, \"target_forward_lengths\": [128, 128], \"teacher_kl\": 0.7032490968704224}\n{\"continuation_nll\": 2.474283218383789, \"domain\": \"G\", \"event\": \"train\", \"gradient_norm_before_clip\": 293.6248779296875, \"id\": \"1d0e88a647584491cb23e1ad\", \"loss\": 0.6740383505821228, \"normalized_cache_mse\": 1.027345061302185, \"step\": 190, \"supervised_tokens\": 128, \"target_forward_lengths\": [128, 128], \"teacher_kl\": 0.6534914374351501}\n{\"continuation_nll\": 1.2205045223236084, \"domain\": \"G\", \"event\": \"train\", \"gradient_norm_before_clip\": 147.4708251953125, \"id\": \"b3f7230a78089cb3e2113cc3\", \"loss\": 0.6560987234115601, \"normalized_cache_mse\": 1.0294179916381836, \"step\": 191, \"supervised_tokens\": 128, \"target_forward_lengths\": [128, 128], \"teacher_kl\": 0.6355103850364685}\n{\"continuation_nll\": 2.4782984256744385, \"domain\": \"G\", \"event\": \"train\", \"gradient_norm_before_clip\": 115.90973663330078, \"id\": \"fd549e37e4ffe118b26ada68\", \"loss\": 0.5195131301879883, \"normalized_cache_mse\": 1.029377818107605, \"step\": 192, \"supervised_tokens\": 128, \"target_forward_lengths\": [128, 128], \"teacher_kl\": 0.4989255964756012}\n{\"best_dev_loss\": 1.0595864769485261, \"best_is_untrained\": false, \"best_step\": 144, \"checkpoint\": \"/home/ubuntu/kv-domain-ablation-20261006/runs/pilot-v1-G-20261006/best.pt\", \"init_state_sha256\": \"4cef0ecfe62115b4f0797bf0054e5a4cf181bd92d1ff35dfea148662caa342f4\", \"rank\": 64, \"resumed_from_step\": 0, \"schedule_sha256\": \"3f29978a87dbb8bd709d0707a79fa09994eced3695fe707bd9ed38d0a600b60c\", \"seed\": 20261006, \"status\": \"complete\", \"steps\": 192}\n[W1006 21:22:14.747885187 AllocatorConfig.cpp:28] Warning: PYTORCH_CUDA_ALLOC_CONF is deprecated, use PYTORCH_ALLOC_CONF instead (function operator())\n",
+        "02.log": "rds\": [1023]}\n{\"event\": \"source-capture\", \"id\": \"0f89fce50e44e6947dd33f66\", \"forwards\": [1023]}\n{\"event\": \"source-capture\", \"id\": \"fbbad01e5defe6f6fd80040d\", \"forwards\": [1023]}\n{\"event\": \"source-capture\", \"id\": \"e4fde6f5b3875db080a0b351\", \"forwards\": [1023]}\n{\"event\": \"source-capture\", \"id\": \"927983d4e734b9ed80d0e764\", \"forwards\": [1023]}\n{\"event\": \"source-capture\", \"id\": \"76b14aa8cabefd1ed001c75d\", \"forwards\": [1023]}\n{\"event\": \"source-capture\", \"id\": \"9c7bd20042c4eb95767b9915\", \"forwards\": [1023]}\n{\"event\": \"source-capture\", \"id\": \"d52f29692029cf2c4aa63b9d\", \"forwards\": [1023]}\n{\"event\": \"source-capture\", \"id\": \"c7eddc760b0aaf4cb2097e24\", \"forwards\": [1023]}\n{\"event\": \"source-capture\", \"id\": \"d8943eaee5a61379c0f1ec8c\", \"forwards\": [1023]}\n{\"event\": \"source-capture\", \"id\": \"0be872f6abcdb12c25bbadf2\", \"forwards\": [1023]}\n{\"event\": \"source-capture\", \"id\": \"3c76482a6ef7c64937e540c8\", \"forwards\": [1023]}\n{\"event\": \"source-capture\", \"id\": \"1769edb0cd6190c714d017c2\", \"forwards\": [1023]}\n{\"event\": \"source-capture\", \"id\": \"0563a9345a5b7161c9a1e869\", \"forwards\": [1023]}\n{\"event\": \"source-capture\", \"id\": \"6e02e8f3fc9511f9480ad4d3\", \"forwards\": [2047]}\n{\"event\": \"source-capture\", \"id\": \"1ff088666452bc0180dba3f9\", \"forwards\": [2047]}\n{\"event\": \"source-capture\", \"id\": \"6fac7591fc2605d7cbd723de\", \"forwards\": [2047]}\n{\"event\": \"source-capture\", \"id\": \"d514bd03ccfbd850070df3b2\", \"forwards\": [1023]}\n{\"event\": \"source-capture\", \"id\": \"9a39ceef5f68cc2a832a25b9\", \"forwards\": [1023]}\n{\"event\": \"source-capture\", \"id\": \"66e79cc1b13aeda31a0ec15d\", \"forwards\": [1023]}\n{\"event\": \"source-capture\", \"id\": \"0232f44470e75cc823c96239\", \"forwards\": [2047]}\n{\"event\": \"source-capture\", \"id\": \"26cfc9326d32f2a1e73f8d34\", \"forwards\": [2047]}\n{\"event\": \"source-capture\", \"id\": \"3cc2badf8cc8ff29f39e7be0\", \"forwards\": [2047]}\n{\"event\": \"source-capture\", \"id\": \"42a3cb926d718b950d6b2fc2\", \"forwards\": [1023]}\n{\"event\": \"source-capture\", \"id\": \"7b08a27a7d7ef879e675cf0e\", \"forwards\": [1023]}\n{\"event\": \"source-capture\", \"id\": \"bf211adfdb3bb7bb293faa5d\", \"forwards\": [1023]}\n{\"event\": \"source-capture\", \"id\": \"a2c3737c85e0604391ddae2e\", \"forwards\": [2047]}\n{\"event\": \"source-capture\", \"id\": \"6d7c22da0f54854e5879050a\", \"forwards\": [2047]}\n{\"event\": \"source-capture\", \"id\": \"da737de000694935317b2b1d\", \"forwards\": [2047]}\n{\"event\": \"source-capture\", \"id\": \"89f74486987262aa4d6e50fc\", \"forwards\": [2047]}\n{\"event\": \"source-capture\", \"id\": \"a880dc313785be838be78596\", \"forwards\": [2047]}\n{\"event\": \"source-capture\", \"id\": \"501115ceee183306c7d86cc4\", \"forwards\": [2047]}\n{\"event\": \"source-capture\", \"id\": \"4f31f7df22cdb7e0401aca86\", \"forwards\": [1023]}\n{\"event\": \"source-capture\", \"id\": \"0ae587516c73ff8835f7ce62\", \"forwards\": [1023]}\n{\"event\": \"source-capture\", \"id\": \"e1d1653c7d7e05cbb2bfb489\", \"forwards\": [1023]}\n{\"event\": \"source-capture\", \"id\": \"996fc5f98cdb08aa35c6f1af\", \"forwards\": [1023]}\n{\"event\": \"source-capture\", \"id\": \"e933fbd683ca37c017d2959e\", \"forwards\": [1023]}\n{\"event\": \"source-capture\", \"id\": \"0a353f91c4ee05a6da525a80\", \"forwards\": [1023]}\n{\"event\": \"source-capture\", \"id\": \"b4c1923e01ac38352e08b1f6\", \"forwards\": [2047]}\n{\"event\": \"source-capture\", \"id\": \"eeb122e0aec2587089485e0b\", \"forwards\": [2047]}\n{\"event\": \"source-capture\", \"id\": \"9f62f04c449366560ac255f3\", \"forwards\": [2047]}\n{\"event\": \"source-capture\", \"id\": \"9eab119c1c03cc89c272f8c2\", \"forwards\": [2047]}\n{\"event\": \"source-capture\", \"id\": \"48570bf93c6cadc33941c364\", \"forwards\": [2047]}\n{\"event\": \"source-capture\", \"id\": \"d1e640f4abaace070a025cec\", \"forwards\": [2047]}\n{\"event\": \"source-capture\", \"id\": \"d6842f4dbc09170d2cfc4b95\", \"forwards\": [1023]}\n{\"event\": \"source-capture\", \"id\": \"3fc2a2e69e73fc9a432b4814\", \"forwards\": [1023]}\n{\"event\": \"source-capture\", \"id\": \"1247857a4395105fa2967774\", \"forwards\": [1023]}\n{\"event\": \"source-capture\", \"id\": \"47a8e3adde21b0fc6d8d7c64\", \"forwards\": [1023]}\n{\"event\": \"source-capture\", \"id\": \"7e1d54f697a45b37d3c07b86\", \"forwards\": [1023]}\n{\"event\": \"source-capture\", \"id\": \"0e48e7549c226b97771b9605\", \"forwards\": [1023]}\n\rLoading checkpoint shards:   0%|          | 0/17 [00:00<?, ?it/s]\rLoading checkpoint shards:   6%|\u258c         | 1/17 [00:00<00:09,  1.67it/s]\rLoading checkpoint shards:  12%|\u2588\u258f        | 2/17 [00:01<00:09,  1.58it/s]\rLoading checkpoint shards:  18%|\u2588\u258a        | 3/17 [00:01<00:08,  1.56it/s]\rLoading checkpoint shards:  24%|\u2588\u2588\u258e       | 4/17 [00:02<00:08,  1.60it/s]\rLoading checkpoint shards:  29%|\u2588\u2588\u2589       | 5/17 [00:03<00:07,  1.63it/s]\rLoading checkpoint shards:  35%|\u2588\u2588\u2588\u258c      | 6/17 [00:03<00:06,  1.65it/s]\rLoading checkpoint shards:  41%|\u2588\u2588\u2588\u2588      | 7/17 [00:04<00:06,  1.62it/s]\rLoading checkpoint shards:  47%|\u2588\u2588\u2588\u2588\u258b     | 8/17 [00:04<00:05,  1.63it/s]\rLoading checkpoint shards:  53%|\u2588\u2588\u2588\u2588\u2588\u258e    | 9/17 [00:05<00:04,  1.64it/s]\rLoading checkpoint shards:  59%|\u2588\u2588\u2588\u2588\u2588\u2589    | 10/17 [00:06<00:04,  1.64it/s]\rLoading checkpoint shards:  65%|\u2588\u2588\u2588\u2588\u2588\u2588\u258d   | 11/17 [00:06<00:03,  1.61it/s]"
+      },
+      "runtime-validation-v1": {
+        "launch.json": {
+          "pid": 1863529,
+          "started_unix": 1791319692.4691303,
+          "queue_sha256": "63a4b0c354228631780c9fd859624683193c23307590b980e875e2ccbe144e98",
+          "gpus": [
+            0,
+            1
+          ],
+          "inventory": "0, NVIDIA H100 80GB HBM3, 1\n1, NVIDIA H100 80GB HBM3, 1\n",
+          "commands": [
+            {
+              "argv": [
+                "/home/ubuntu/kv-domain-ablation-20261006/.venv/bin/python",
+                "-m",
+                "pytest",
+                "-q",
+                "demos/onetriangle-transfer/tests/test_train_nemotron_continuation.py::test_tiny_two_gpu_sharded_receiver_backpropagates_to_mapper",
+                "demos/onetriangle-transfer/tests/test_domain_ablation_train.py",
+                "demos/onetriangle-transfer/tests/test_reasoning_distillation.py",
+                "demos/onetriangle-transfer/tests/test_learned_mapper.py"
+              ],
+              "timeout_seconds": 300
+            }
+          ]
+        },
+        "status.json": {
+          "phase": "complete",
+          "finished_unix": 1791319697.4935186,
+          "commands_completed": 1
+        },
+        "00.log": "........................                                                 [100%]\n24 passed in 3.97s\n[W1006 20:48:17.548451288 AllocatorConfig.cpp:28] Warning: PYTORCH_CUDA_ALLOC_CONF is deprecated, use PYTORCH_ALLOC_CONF instead (function operator())\n"
+      }
+    },
+    "runs": {
+      "pilot-v1-G-20261006": {
+        "DONE.json": {
+          "best_dev_loss": 1.0595864769485261,
+          "best_is_untrained": false,
+          "best_step": 144,
+          "checkpoint": "/home/ubuntu/kv-domain-ablation-20261006/runs/pilot-v1-G-20261006/best.pt",
+          "init_state_sha256": "4cef0ecfe62115b4f0797bf0054e5a4cf181bd92d1ff35dfea148662caa342f4",
+          "rank": 64,
+          "resumed_from_step": 0,
+          "schedule_sha256": "3f29978a87dbb8bd709d0707a79fa09994eced3695fe707bd9ed38d0a600b60c",
+          "seed": 20261006,
+          "status": "complete",
+          "steps": 192
+        },
+        "training-metrics.jsonl": {
+          "lines": 192,
+          "last": "{\"continuation_nll\": 2.4782984256744385, \"domain\": \"G\", \"gradient_norm_before_clip\": 115.90973663330078, \"id\": \"fd549e37e4ffe118b26ada68\", \"loss\": 0.5195131301879883, \"normalized_cache_mse\": 1.029377818107605, \"step\": 192, \"supervised_tokens\": 128, \"target_forward_lengths\": [128, 128], \"teacher_kl\": 0.4989255964756012}"
+        }
+      },
+      "smoke-v1": {
+        "SMOKE.json": {
+          "all_step_losses_finite": true,
+          "capture_index_sha256": "16529715c9f0362667407d0109d94c77805bca9e080cd1f060e54287eb3633b4",
+          "final": {
+            "continuation_nll": 2.7145028114318848,
+            "loss": 0.764604389667511,
+            "normalized_cache_mse": 2.408360481262207,
+            "supervised_tokens": 128,
+            "target_forward_lengths": [
+              128,
+              128
+            ],
+            "teacher_kl": 0.7164371609687805
+          },
+          "init_state_sha256": "4cef0ecfe62115b4f0797bf0054e5a4cf181bd92d1ff35dfea148662caa342f4",
+          "initial": {
+            "continuation_nll": 2.657026529312134,
+            "loss": 0.6999738216400146,
+            "normalized_cache_mse": 1.0,
+            "supervised_tokens": 128,
+            "target_forward_lengths": [
+              128,
+              128
+            ],
+            "teacher_kl": 0.679973840713501
+          },
+          "initial_gradient_norm": 161.65301513671875,
+          "objective": {
+            "gold_ce": 0.0,
+            "normalized_cache_mse": 0.02,
+            "teacher_kl": 1.0
+          },
+          "rank": 64,
+          "record_id": "052d645cc42ec9d092f82af0",
+          "seed": 20261006,
+          "status": "failed-no-finite-improvement",
+          "trained_state_sha256": "1394f8806f67f264fae4f084f3ca8d78a426865cac15985f293ad3041fd80f09",
+          "training_loss_improved": false,
+          "training_started": false,
+          "updates": [
+            {
+              "continuation_nll": 2.657026529312134,
+              "loss": 0.6999738216400146,
+              "normalized_cache_mse": 1.0,
+              "supervised_tokens": 128,
+              "target_forward_lengths": [
+                128,
+                128
+              ],
+              "teacher_kl": 0.679973840713501
+            },
+            {
+              "continuation_nll": 2.5471878051757812,
+              "loss": 0.5698826909065247,
+              "normalized_cache_mse": 3.205413579940796,
+              "supervised_tokens": 128,
+              "target_forward_lengths": [
+                128,
+                128
+              ],
+              "teacher_kl": 0.5057744383811951
+            },
+            {
+              "continuation_nll": 6.732298851013184,
+              "loss": 5.124242305755615,
+              "normalized_cache_mse": 1.2121903896331787,
+              "supervised_tokens": 128,
+              "target_forward_lengths": [
+                128,
+                128
+              ],
+              "teacher_kl": 5.099998474121094
+            },
+            {
+              "continuation_nll": 2.4930429458618164,
+              "loss": 0.5269830822944641,
+              "normalized_cache_mse": 1.8131200075149536,
+              "supervised_tokens": 128,
+              "target_forward_lengths": [
+                128,
+                128
+              ],
+              "teacher_kl": 0.4907206892967224
+            }
+          ]
+        }
+      },
+      "smoke-v2": {
+        "SMOKE.json": {
+          "all_step_losses_finite": true,
+          "capture_index_sha256": "16529715c9f0362667407d0109d94c77805bca9e080cd1f060e54287eb3633b4",
+          "cuda_peak_allocated_bytes": {
+            "cuda:0": 47675378176,
+            "cuda:1": 35423052288
+          },
+          "cuda_peak_reserved_bytes": {
+            "cuda:0": 47854911488,
+            "cuda:1": 35477520384
+          },
+          "final": {
+            "cache_tensor_stats": {
+              "native_abs_max": 122.0,
+              "native_channel_scale_max": 89.3326187133789,
+              "native_channel_scale_min": 0.0001907377882162109,
+              "native_rms": 2.0832200050354004,
+              "prediction_abs_max": 0.068404920399189,
+              "prediction_rms": 0.02347281202673912,
+              "source_abs_max": 237.0,
+              "source_rms": 2.584246873855591
+            },
+            "continuation_nll": 2.3958139419555664,
+            "loss": 0.4099378287792206,
+            "normalized_cache_mse": 1.001297116279602,
+            "supervised_tokens": 128,
+            "target_forward_lengths": [
+              128,
+              128
+            ],
+            "teacher_kl": 0.3899118900299072
+          },
+          "init_state_sha256": "4cef0ecfe62115b4f0797bf0054e5a4cf181bd92d1ff35dfea148662caa342f4",
+          "initial": {
+            "cache_tensor_stats": {
+              "native_abs_max": 122.0,
+              "native_channel_scale_max": 89.3326187133789,
+              "native_channel_scale_min": 0.0001907377882162109,
+              "native_rms": 2.0832200050354004,
+              "prediction_abs_max": 0.0,
+              "prediction_rms": 0.0,
+              "source_abs_max": 237.0,
+              "source_rms": 2.584246873855591
+            },
+            "continuation_nll": 2.657026529312134,
+            "loss": 0.6999738216400146,
+            "normalized_cache_mse": 1.0,
+            "supervised_tokens": 128,
+            "target_forward_lengths": [
+              128,
+              128
+            ],
+            "teacher_kl": 0.679973840713501
+          },
+          "initial_gradient_norm": 162.7014617919922,
+          "learning_rate": 1e-06,
+          "max_gradient_norm": 1.0,
+          "objective": {
+            "gold_ce": 0.0,
+            "normalized_cache_mse": 0.02,
+            "teacher_kl": 1.0
+          },
+          "rank": 64,
+          "record_id": "052d645cc42ec9d092f82af0",
+          "seed": 20261006,
+          "status": "passed",
+          "trained_state_sha256": "f0de992b1c66894587726ac42fe19baab962e492393e42272a95f540bab7172c",
+          "training_loss_improved": true,
+          "training_started": false,
+          "updates": [
+            {
+              "cache_tensor_stats": {
+                "native_abs_max": 122.0,
+                "native_channel_scale_max": 89.3326187133789,
+                "native_channel_scale_min": 0.0001907377882162109,
+                "native_rms": 2.0832200050354004,
+                "prediction_abs_max": 0.0,
+                "prediction_rms": 0.0,
+                "source_abs_max": 237.0,
+                "source_rms": 2.584246873855591
+              },
+              "continuation_nll": 2.657026529312134,
+              "gradient_norm_after_clip": 0.9999999403953552,
+              "gradient_norm_before_clip": 162.7014617919922,
+              "loss": 0.6999738216400146,
+              "max_gradient_norm": 1.0,
+              "normalized_cache_mse": 1.0,
+              "step": 1,
+              "supervised_tokens": 128,
+              "target_forward_lengths": [
+                128,
+                128
+              ],
+              "teacher_kl": 0.679973840713501
+            },
+            {
+              "cache_tensor_stats": {
+                "native_abs_max": 122.0,
+                "native_channel_scale_max": 89.3326187133789,
+                "native_channel_scale_min": 0.0001907377882162109,
+                "native_rms": 2.0832200050354004,
+                "prediction_abs_max": 0.008249623700976372,
+                "prediction_rms": 0.0027748732827603817,
+                "source_abs_max": 237.0,
+                "source_rms": 2.584246873855591
+              },
+              "continuation_nll": 2.6237759590148926,
+              "gradient_norm_after_clip": 0.9999999403953552,
+              "gradient_norm_before_clip": 89.54574584960938,
+              "loss": 0.6334075927734375,
+              "max_gradient_norm": 1.0,
+              "normalized_cache_mse": 1.0142643451690674,
+              "step": 2,
+              "supervised_tokens": 128,
+              "target_forward_lengths": [
+                128,
+                128
+              ],
+              "teacher_kl": 0.613122284412384
+            },
+            {
+              "cache_tensor_stats": {
+                "native_abs_max": 122.0,
+                "native_channel_scale_max": 89.3326187133789,
+                "native_channel_scale_min": 0.0001907377882162109,
+                "native_rms": 2.0832200050354004,
+                "prediction_abs_max": 0.016024675220251083,
+                "prediction_rms": 0.005026638507843018,
+                "source_abs_max": 237.0,
+                "source_rms": 2.584246873855591
+              },
+              "continuation_nll": 2.584822416305542,
+              "gradient_norm_after_clip": 0.9999998807907104,
+              "gradient_norm_before_clip": 132.6144256591797,
+              "loss": 0.598393440246582,
+              "max_gradient_norm": 1.0,
+              "normalized_cache_mse": 0.9978095293045044,
+              "step": 3,
+              "supervised_tokens": 128,
+              "target_forward_lengths": [
+                128,
+                128
+              ],
+              "teacher_kl": 0.5784372687339783
+            },
+            {
+              "cache_tensor_stats": {
+                "native_abs_max": 122.0,
+                "native_channel_scale_max": 89.3326187133789,
+                "native_channel_scale_min": 0.0001907377882162109,
+                "native_rms": 2.0832200050354004,
+                "prediction_abs_max": 0.021460270509123802,
+                "prediction_rms": 0.007169740274548531,
+                "source_abs_max": 237.0,
+                "source_rms": 2.584246873855591
+              },
+              "continuation_nll": 2.5625011920928955,
+              "gradient_norm_after_clip": 1.0,
+              "gradient_norm_before_clip": 132.02027893066406,
+              "loss": 0.5666477084159851,
+              "max_gradient_norm": 1.0,
+              "normalized_cache_mse": 1.0033347606658936,
+              "step": 4,
+              "supervised_tokens": 128,
+              "target_forward_lengths": [
+                128,
+                128
+              ],
+              "teacher_kl": 0.5465810298919678
+            },
+            {
+              "cache_tensor_stats": {
+                "native_abs_max": 122.0,
+                "native_channel_scale_max": 89.3326187133789,
+                "native_channel_scale_min": 0.0001907377882162109,
+                "native_rms": 2.0832200050354004,
+                "prediction_abs_max": 0.025013944134116173,
+                "prediction_rms": 0.009183245711028576,
+                "source_abs_max": 237.0,
+                "source_rms": 2.584246873855591
+              },
+              "continuation_nll": 2.544724941253662,
+              "gradient_norm_after_clip": 1.0,
+              "gradient_norm_before_clip": 159.54214477539062,
+              "loss": 0.541628360748291,
+              "max_gradient_norm": 1.0,
+              "normalized_cache_mse": 1.0098168849945068,
+              "step": 5,
+              "supervised_tokens": 128,
+              "target_forward_lengths": [
+                128,
+                128
+              ],
+              "teacher_kl": 0.5214320421218872
+            },
+            {
+              "cache_tensor_stats": {
+                "native_abs_max": 122.0,
+                "native_channel_scale_max": 89.3326187133789,
+                "native_channel_scale_min": 0.0001907377882162109,
+                "native_rms": 2.0832200050354004,
+                "prediction_abs_max": 0.030258966609835625,
+                "prediction_rms": 0.011094668880105019,
+                "source_abs_max": 237.0,
+                "source_rms": 2.584246873855591
+              },
+              "continuation_nll": 2.5158016681671143,
+              "gradient_norm_after_clip": 1.0,
+              "gradient_norm_before_clip": 183.6526336669922,
+              "loss": 0.5194916129112244,
+              "max_gradient_norm": 1.0,
+              "normalized_cache_mse": 1.008533239364624,
+              "step": 6,
+              "supervised_tokens": 128,
+              "target_forward_lengths": [
+                128,
+                128
+              ],
+              "teacher_kl": 0.499320924282074
+            },
+            {
+              "cache_tensor_stats": {
+                "native_abs_max": 122.0,
+                "native_channel_scale_max": 89.3326187133789,
+                "native_channel_scale_min": 0.0001907377882162109,
+                "native_rms": 2.0832200050354004,
+                "prediction_abs_max": 0.035156991332769394,
+                "prediction_rms": 0.012912244535982609,
+                "source_abs_max": 237.0,
+                "source_rms": 2.584246873855591
+              },
+              "continuation_nll": 2.493053674697876,
+              "gradient_norm_after_clip": 0.9999999403953552,
+              "gradient_norm_before_clip": 108.88259887695312,
+              "loss": 0.4965992271900177,
+              "max_gradient_norm": 1.0,
+              "normalized_cache_mse": 1.003562569618225,
+              "step": 7,
+              "supervised_tokens": 128,
+              "target_forward_lengths": [
+                128,
+                128
+              ],
+              "teacher_kl": 0.47652798891067505
+            },
+            {
+              "cache_tensor_stats": {
+                "native_abs_max": 122.0,
+                "native_channel_scale_max": 89.3326187133789,
+                "native_channel_scale_min": 0.0001907377882162109,
+                "native_rms": 2.0832200050354004,
+                "prediction_abs_max": 0.04025362804532051,
+                "prediction_rms": 0.01471768319606781,
+                "source_abs_max": 237.0,
+                "source_rms": 2.584246873855591
+              },
+              "continuation_nll": 2.478684902191162,
+              "gradient_norm_after_clip": 0.9999999403953552,
+              "gradient_norm_before_clip": 160.03013610839844,
+              "loss": 0.4840170741081238,
+              "max_gradient_norm": 1.0,
+              "normalized_cache_mse": 0.9989147186279297,
+              "step": 8,
+              "supervised_tokens": 128,
+              "target_forward_lengths": [
+                128,
+                128
+              ],
+              "teacher_kl": 0.46403878927230835
+            },
+            {
+              "cache_tensor_stats": {
+                "native_abs_max": 122.0,
+                "native_channel_scale_max": 89.3326187133789,
+                "native_channel_scale_min": 0.0001907377882162109,
+                "native_rms": 2.0832200050354004,
+                "prediction_abs_max": 0.04570223018527031,
+                "prediction_rms": 0.01648642309010029,
+                "source_abs_max": 237.0,
+                "source_rms": 2.584246873855591
+              },
+              "continuation_nll": 2.4553275108337402,
+              "gradient_norm_after_clip": 0.9999999403953552,
+              "gradient_norm_before_clip": 68.66284942626953,
+              "loss": 0.4648042917251587,
+              "max_gradient_norm": 1.0,
+              "normalized_cache_mse": 0.999648928642273,
+              "step": 9,
+              "supervised_tokens": 128,
+              "target_forward_lengths": [
+                128,
+                128
+              ],
+              "teacher_kl": 0.44481131434440613
+            },
+            {
+              "cache_tensor_stats": {
+                "native_abs_max": 122.0,
+                "native_channel_scale_max": 89.3326187133789,
+                "native_channel_scale_min": 0.0001907377882162109,
+                "native_rms": 2.0832200050354004,
+                "prediction_abs_max": 0.05144296586513519,
+                "prediction_rms": 0.018279358744621277,
+                "source_abs_max": 237.0,
+                "source_rms": 2.584246873855591
+              },
+              "continuation_nll": 2.4524788856506348,
+              "gradient_norm_after_clip": 0.9999999403953552,
+              "gradient_norm_before_clip": 55.64598083496094,
+              "loss": 0.4530095160007477,
+              "max_gradient_norm": 1.0,
+              "normalized_cache_mse": 1.0016756057739258,
+              "step": 10,
+              "supervised_tokens": 128,
+              "target_forward_lengths": [
+                128,
+                128
+              ],
+              "teacher_kl": 0.43297600746154785
+            },
+            {
+              "cache_tensor_stats": {
+                "native_abs_max": 122.0,
+                "native_channel_scale_max": 89.3326187133789,
+                "native_channel_scale_min": 0.0001907377882162109,
+                "native_rms": 2.0832200050354004,
+                "prediction_abs_max": 0.05726723372936249,
+                "prediction_rms": 0.02007933333516121,
+                "source_abs_max": 237.0,
+                "source_rms": 2.584246873855591
+              },
+              "continuation_nll": 2.4326248168945312,
+              "gradient_norm_after_clip": 0.9999998807907104,
+              "gradient_norm_before_clip": 179.93109130859375,
+              "loss": 0.4396307170391083,
+              "max_gradient_norm": 1.0,
+              "normalized_cache_mse": 1.000834345817566,
+              "step": 11,
+              "supervised_tokens": 128,
+              "target_forward_lengths": [
+                128,
+                128
+              ],
+              "teacher_kl": 0.4196140170097351
+            },
+            {
+              "cache_tensor_stats": {
+                "native_abs_max": 122.0,
+                "native_channel_scale_max": 89.3326187133789,
+                "native_channel_scale_min": 0.0001907377882162109,
+                "native_rms": 2.0832200050354004,
+                "prediction_abs_max": 0.06292162835597992,
+                "prediction_rms": 0.021811790764331818,
+                "source_abs_max": 237.0,
+                "source_rms": 2.584246873855591
+              },
+              "continuation_nll": 2.4131689071655273,
+              "gradient_norm_after_clip": 0.9999998807907104,
+              "gradient_norm_before_clip": 193.84201049804688,
+              "loss": 0.4250289797782898,
+              "max_gradient_norm": 1.0,
+              "normalized_cache_mse": 1.000753402709961,
+              "step": 12,
+              "supervised_tokens": 128,
+              "target_forward_lengths": [
+                128,
+                128
+              ],
+              "teacher_kl": 0.40501391887664795
+            }
+          ]
+        }
+      }
+    },
+    "captures": {
+      "pilot-v1-D": {
+        "pt_files": 0,
+        "complete": false
+      },
+      "pilot-v1-G": {
+        "pt_files": 84,
+        "complete": true
+      },
+      "smoke-v1": {
+        "pt_files": 6,
+        "complete": true
+      }
+    },
+    "gpu_inventory": "0, NVIDIA H100 80GB HBM3, 31953, 49127, [N/A]\n1, NVIDIA H100 80GB HBM3, 30305, 50775, [N/A]\n",
+    "gpu_owners": "GPU-34d98cf2-c687-0a14-3022-4043241b60d8, 1864757, 31948\nGPU-0dfc30c3-f99c-3d25-a57c-53c1e6290303, 1864757, 30300\n"
+  },
+  {
+    "host": "68.209.73.165",
+    "observed_unix": 1791321788.4004772,
+    "jobs": {
+      "full-model-smoke-v1": {
+        "launch.json": {
+          "pid": 8866,
+          "started_unix": 1791320123.853587,
+          "queue_sha256": "7c347d7c7c62e3b6ee019d464082dfd99f197e96b05ba5613bd5d05d4a1dc38a",
+          "gpus": [
+            0,
+            1
+          ],
+          "inventory": "0, NVIDIA H100 80GB HBM3, 0\n1, NVIDIA H100 80GB HBM3, 0\n",
+          "initial_compute_owners": "",
+          "commands": [
+            {
+              "argv": [
+                "/home/ubuntu/kv-domain-ablation-20261006/.venv/bin/python",
+                "demos/onetriangle-transfer/domain_ablation_train.py",
+                "capture",
+                "--source",
+                "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218",
+                "--target",
+                "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-32B/snapshots/9216db5781bf21249d130ec9da846c4624c16137",
+                "--output",
+                "/home/ubuntu/kv-domain-ablation-20261006/captures/smoke-v1",
+                "--manifest",
+                "/home/ubuntu/kv-domain-ablation-20261006/repo/results/kv-mapper-domain-ablation-20261006/data/smoke/manifests/G.train.jsonl",
+                "--manifest",
+                "/home/ubuntu/kv-domain-ablation-20261006/repo/results/kv-mapper-domain-ablation-20261006/data/smoke/manifests/D.train.jsonl",
+                "--manifest",
+                "/home/ubuntu/kv-domain-ablation-20261006/repo/results/kv-mapper-domain-ablation-20261006/data/smoke/manifests/C.train.jsonl"
+              ],
+              "timeout_seconds": 1800
+            },
+            {
+              "argv": [
+                "/home/ubuntu/kv-domain-ablation-20261006/.venv/bin/python",
+                "demos/onetriangle-transfer/domain_ablation_train.py",
+                "smoke",
+                "--target",
+                "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-32B/snapshots/9216db5781bf21249d130ec9da846c4624c16137",
+                "--captures",
+                "/home/ubuntu/kv-domain-ablation-20261006/captures/smoke-v1",
+                "--output",
+                "/home/ubuntu/kv-domain-ablation-20261006/runs/smoke-v1",
+                "--record-id",
+                "de85c606e2334f9a37fe241d",
+                "--smoke-steps",
+                "4",
+                "--lr",
+                "0.00001"
+              ],
+              "timeout_seconds": 1800
+            }
+          ]
+        },
+        "status.json": {
+          "phase": "failed",
+          "index": 1,
+          "exit_code": 1,
+          "timed_out": false,
+          "started_unix": 1791320161.050936,
+          "finished_unix": 1791320187.0732603,
+          "argv": [
+            "/home/ubuntu/kv-domain-ablation-20261006/.venv/bin/python",
+            "demos/onetriangle-transfer/domain_ablation_train.py",
+            "smoke",
+            "--target",
+            "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-32B/snapshots/9216db5781bf21249d130ec9da846c4624c16137",
+            "--captures",
+            "/home/ubuntu/kv-domain-ablation-20261006/captures/smoke-v1",
+            "--output",
+            "/home/ubuntu/kv-domain-ablation-20261006/runs/smoke-v1",
+            "--record-id",
+            "de85c606e2334f9a37fe241d",
+            "--smoke-steps",
+            "4",
+            "--lr",
+            "0.00001"
+          ]
+        },
+        "00.log": "`torch_dtype` is deprecated! Use `dtype` instead!\n\rLoading checkpoint shards:   0%|          | 0/5 [00:00<?, ?it/s]\rLoading checkpoint shards:  20%|\u2588\u2588        | 1/5 [00:00<00:02,  1.64it/s]\rLoading checkpoint shards:  40%|\u2588\u2588\u2588\u2588      | 2/5 [00:01<00:01,  1.63it/s]\rLoading checkpoint shards:  60%|\u2588\u2588\u2588\u2588\u2588\u2588    | 3/5 [00:01<00:01,  1.64it/s]\rLoading checkpoint shards:  80%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588  | 4/5 [00:02<00:00,  1.74it/s]\rLoading checkpoint shards: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 5/5 [00:02<00:00,  2.29it/s]\rLoading checkpoint shards: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 5/5 [00:02<00:00,  1.96it/s]\n{\"event\": \"source-capture\", \"id\": \"052d645cc42ec9d092f82af0\", \"forwards\": [1023]}\n{\"event\": \"source-capture\", \"id\": \"de85c606e2334f9a37fe241d\", \"forwards\": [2047]}\n{\"event\": \"source-capture\", \"id\": \"b5343a81c571077b998cc3ae\", \"forwards\": [1023]}\n{\"event\": \"source-capture\", \"id\": \"39e29cae741ba2940033f393\", \"forwards\": [2047]}\n{\"event\": \"source-capture\", \"id\": \"5d680c4d618de6948b69e22f\", \"forwards\": [1023]}\n{\"event\": \"source-capture\", \"id\": \"b2fe757a4ff660e02365ab47\", \"forwards\": [2047]}\n\rLoading checkpoint shards:   0%|          | 0/17 [00:00<?, ?it/s]\rLoading checkpoint shards:   6%|\u258c         | 1/17 [00:00<00:09,  1.67it/s]\rLoading checkpoint shards:  12%|\u2588\u258f        | 2/17 [00:01<00:08,  1.68it/s]\rLoading checkpoint shards:  18%|\u2588\u258a        | 3/17 [00:01<00:08,  1.69it/s]\rLoading checkpoint shards:  24%|\u2588\u2588\u258e       | 4/17 [00:02<00:07,  1.70it/s]\rLoading checkpoint shards:  29%|\u2588\u2588\u2589       | 5/17 [00:02<00:07,  1.70it/s]\rLoading checkpoint shards:  35%|\u2588\u2588\u2588\u258c      | 6/17 [00:03<00:06,  1.70it/s]\rLoading checkpoint shards:  41%|\u2588\u2588\u2588\u2588      | 7/17 [00:04<00:05,  1.70it/s]\rLoading checkpoint shards:  47%|\u2588\u2588\u2588\u2588\u258b     | 8/17 [00:04<00:05,  1.70it/s]\rLoading checkpoint shards:  53%|\u2588\u2588\u2588\u2588\u2588\u258e    | 9/17 [00:05<00:04,  1.70it/s]\rLoading checkpoint shards:  59%|\u2588\u2588\u2588\u2588\u2588\u2589    | 10/17 [00:05<00:04,  1.70it/s]\rLoading checkpoint shards:  65%|\u2588\u2588\u2588\u2588\u2588\u2588\u258d   | 11/17 [00:06<00:03,  1.70it/s]\rLoading checkpoint shards:  71%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588   | 12/17 [00:07<00:02,  1.70it/s]\rLoading checkpoint shards:  76%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b  | 13/17 [00:07<00:02,  1.70it/s]\rLoading checkpoint shards:  82%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258f | 14/17 [00:08<00:01,  1.70it/s]\rLoading checkpoint shards:  88%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a | 15/17 [00:08<00:01,  1.70it/s]\rLoading checkpoint shards:  94%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258d| 16/17 [00:09<00:00,  1.70it/s]\rLoading checkpoint shards: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 17/17 [00:09<00:00,  1.82it/s]\rLoading checkpoint shards: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 17/17 [00:09<00:00,  1.72it/s]\n{\"event\": \"target-capture\", \"id\": \"052d645cc42ec9d092f82af0\", \"file\": \"records/000000-052d645cc42ec9d092f82af0-974ef05b8eca.pt\"}\n{\"event\": \"target-capture\", \"id\": \"de85c606e2334f9a37fe241d\", \"file\": \"records/000001-de85c606e2334f9a37fe241d-a92df7305892.pt\"}\n{\"event\": \"target-capture\", \"id\": \"b5343a81c571077b998cc3ae\", \"file\": \"records/000002-b5343a81c571077b998cc3ae-9b171b434885.pt\"}\n{\"event\": \"target-capture\", \"id\": \"39e29cae741ba2940033f393\", \"file\": \"records/000003-39e29cae741ba2940033f393-28363286c077.pt\"}\n{\"event\": \"target-capture\", \"id\": \"5d680c4d618de6948b69e22f\", \"file\": \"records/000004-5d680c4d618de6948b69e22f-04e65fc29f02.pt\"}\n{\"event\": \"target-capture\", \"id\": \"b2fe757a4ff660e02365ab47\", \"file\": \"records/000005-b2fe757a4ff660e02365ab47-2b4d37111d5f.pt\"}\n{\"capture_index\": \"/home/ubuntu/kv-domain-ablation-20261006/captures/smoke-v1/index.json\", \"records\": 6, \"status\": \"complete\"}\n[W1006 20:56:00.161425183 AllocatorConfig.cpp:28] Warning: PYTORCH_CUDA_ALLOC_CONF is deprecated, use PYTORCH_ALLOC_CONF instead (function operator())\n",
+        "01.log": "`torch_dtype` is deprecated! Use `dtype` instead!\n\rLoading checkpoint shards:   0%|          | 0/17 [00:00<?, ?it/s]\rLoading checkpoint shards:   6%|\u258c         | 1/17 [00:00<00:09,  1.65it/s]\rLoading checkpoint shards:  12%|\u2588\u258f        | 2/17 [00:01<00:08,  1.67it/s]\rLoading checkpoint shards:  18%|\u2588\u258a        | 3/17 [00:01<00:08,  1.68it/s]\rLoading checkpoint shards:  24%|\u2588\u2588\u258e       | 4/17 [00:02<00:07,  1.69it/s]\rLoading checkpoint shards:  29%|\u2588\u2588\u2589       | 5/17 [00:02<00:07,  1.69it/s]\rLoading checkpoint shards:  35%|\u2588\u2588\u2588\u258c      | 6/17 [00:03<00:06,  1.69it/s]\rLoading checkpoint shards:  41%|\u2588\u2588\u2588\u2588      | 7/17 [00:04<00:05,  1.70it/s]\rLoading checkpoint shards:  47%|\u2588\u2588\u2588\u2588\u258b     | 8/17 [00:04<00:05,  1.70it/s]\rLoading checkpoint shards:  53%|\u2588\u2588\u2588\u2588\u2588\u258e    | 9/17 [00:05<00:04,  1.70it/s]\rLoading checkpoint shards:  59%|\u2588\u2588\u2588\u2588\u2588\u2589    | 10/17 [00:05<00:04,  1.70it/s]\rLoading checkpoint shards:  65%|\u2588\u2588\u2588\u2588\u2588\u2588\u258d   | 11/17 [00:06<00:03,  1.70it/s]\rLoading checkpoint shards:  71%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588   | 12/17 [00:07<00:02,  1.69it/s]\rLoading checkpoint shards:  76%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b  | 13/17 [00:07<00:02,  1.69it/s]\rLoading checkpoint shards:  82%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258f | 14/17 [00:08<00:01,  1.69it/s]\rLoading checkpoint shards:  88%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a | 15/17 [00:08<00:01,  1.69it/s]\rLoading checkpoint shards:  94%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258d| 16/17 [00:09<00:00,  1.69it/s]\rLoading checkpoint shards: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 17/17 [00:09<00:00,  1.81it/s]\rLoading checkpoint shards: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 17/17 [00:09<00:00,  1.71it/s]\nTraceback (most recent call last):\n  File \"/home/ubuntu/kv-domain-ablation-20261006/repo/demos/onetriangle-transfer/domain_ablation_train.py\", line 1177, in <module>\n    main()\n  File \"/home/ubuntu/kv-domain-ablation-20261006/repo/demos/onetriangle-transfer/domain_ablation_train.py\", line 1172, in main\n    result = args.func(args)\n  File \"/home/ubuntu/kv-domain-ablation-20261006/repo/demos/onetriangle-transfer/domain_ablation_train.py\", line 752, in run_smoke\n    raise RuntimeError(\nRuntimeError: smoke gate failed: training loss must remain finite and improve\n[W1006 20:56:26.181535775 AllocatorConfig.cpp:28] Warning: PYTORCH_CUDA_ALLOC_CONF is deprecated, use PYTORCH_ALLOC_CONF instead (function operator())\n"
+      },
+      "full-model-smoke-v2": {
+        "launch.json": {
+          "pid": 9235,
+          "started_unix": 1791320492.3107336,
+          "queue_sha256": "f6d691f514715b74aa46fe63e422e20d7461655b42efcadd3908cb6d0595efb2",
+          "gpus": [
+            0,
+            1
+          ],
+          "inventory": "0, NVIDIA H100 80GB HBM3, 0\n1, NVIDIA H100 80GB HBM3, 0\n",
+          "initial_compute_owners": "",
+          "commands": [
+            {
+              "argv": [
+                "/home/ubuntu/kv-domain-ablation-20261006/.venv/bin/python",
+                "demos/onetriangle-transfer/domain_ablation_train.py",
+                "smoke",
+                "--target",
+                "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-32B/snapshots/9216db5781bf21249d130ec9da846c4624c16137",
+                "--captures",
+                "/home/ubuntu/kv-domain-ablation-20261006/captures/smoke-v1",
+                "--output",
+                "/home/ubuntu/kv-domain-ablation-20261006/runs/smoke-v2",
+                "--record-id",
+                "de85c606e2334f9a37fe241d",
+                "--smoke-steps",
+                "12",
+                "--lr",
+                "0.000001"
+              ],
+              "timeout_seconds": 1800
+            }
+          ]
+        },
+        "status.json": {
+          "phase": "complete",
+          "finished_unix": 1791320524.1955905,
+          "commands_completed": 1
+        },
+        "00.log": "oss\": 1.0630594491958618, \"max_gradient_norm\": 1.0, \"normalized_cache_mse\": 1.000824213027954, \"step\": 5, \"supervised_tokens\": 128, \"target_forward_lengths\": [128, 128], \"teacher_kl\": 1.0430430173873901}, {\"cache_tensor_stats\": {\"native_abs_max\": 124.0, \"native_channel_scale_max\": 92.47115325927734, \"native_channel_scale_min\": 0.00018723886751104146, \"native_rms\": 2.123033285140991, \"prediction_abs_max\": 0.025800205767154694, \"prediction_rms\": 0.009264183230698109, \"source_abs_max\": 236.0, \"source_rms\": 2.613339424133301}, \"continuation_nll\": 2.2670013904571533, \"gradient_norm_after_clip\": 0.9999998807907104, \"gradient_norm_before_clip\": 211.8094024658203, \"loss\": 0.992748498916626, \"max_gradient_norm\": 1.0, \"normalized_cache_mse\": 0.9985553622245789, \"step\": 6, \"supervised_tokens\": 128, \"target_forward_lengths\": [128, 128], \"teacher_kl\": 0.9727773666381836}, {\"cache_tensor_stats\": {\"native_abs_max\": 124.0, \"native_channel_scale_max\": 92.47115325927734, \"native_channel_scale_min\": 0.00018723886751104146, \"native_rms\": 2.123033285140991, \"prediction_abs_max\": 0.030892064794898033, \"prediction_rms\": 0.011112812906503677, \"source_abs_max\": 236.0, \"source_rms\": 2.613339424133301}, \"continuation_nll\": 2.2248268127441406, \"gradient_norm_after_clip\": 1.0, \"gradient_norm_before_clip\": 148.9280548095703, \"loss\": 0.9350706934928894, \"max_gradient_norm\": 1.0, \"normalized_cache_mse\": 1.000598669052124, \"step\": 7, \"supervised_tokens\": 128, \"target_forward_lengths\": [128, 128], \"teacher_kl\": 0.9150587320327759}, {\"cache_tensor_stats\": {\"native_abs_max\": 124.0, \"native_channel_scale_max\": 92.47115325927734, \"native_channel_scale_min\": 0.00018723886751104146, \"native_rms\": 2.123033285140991, \"prediction_abs_max\": 0.03612571954727173, \"prediction_rms\": 0.012936538085341454, \"source_abs_max\": 236.0, \"source_rms\": 2.613339424133301}, \"continuation_nll\": 2.1720681190490723, \"gradient_norm_after_clip\": 0.9999998807907104, \"gradient_norm_before_clip\": 161.69171142578125, \"loss\": 0.8873401880264282, \"max_gradient_norm\": 1.0, \"normalized_cache_mse\": 1.000132441520691, \"step\": 8, \"supervised_tokens\": 128, \"target_forward_lengths\": [128, 128], \"teacher_kl\": 0.8673375248908997}, {\"cache_tensor_stats\": {\"native_abs_max\": 124.0, \"native_channel_scale_max\": 92.47115325927734, \"native_channel_scale_min\": 0.00018723886751104146, \"native_rms\": 2.123033285140991, \"prediction_abs_max\": 0.0413578636944294, \"prediction_rms\": 0.014739985577762127, \"source_abs_max\": 236.0, \"source_rms\": 2.613339424133301}, \"continuation_nll\": 2.1379730701446533, \"gradient_norm_after_clip\": 0.9999998807907104, \"gradient_norm_before_clip\": 139.60385131835938, \"loss\": 0.8482953310012817, \"max_gradient_norm\": 1.0, \"normalized_cache_mse\": 0.999467134475708, \"step\": 9, \"supervised_tokens\": 128, \"target_forward_lengths\": [128, 128], \"teacher_kl\": 0.8283060193061829}, {\"cache_tensor_stats\": {\"native_abs_max\": 124.0, \"native_channel_scale_max\": 92.47115325927734, \"native_channel_scale_min\": 0.00018723886751104146, \"native_rms\": 2.123033285140991, \"prediction_abs_max\": 0.04665946587920189, \"prediction_rms\": 0.016513297334313393, \"source_abs_max\": 236.0, \"source_rms\": 2.613339424133301}, \"continuation_nll\": 2.1094768047332764, \"gradient_norm_after_clip\": 0.9999997615814209, \"gradient_norm_before_clip\": 166.6808624267578, \"loss\": 0.8074643611907959, \"max_gradient_norm\": 1.0, \"normalized_cache_mse\": 1.0002187490463257, \"step\": 10, \"supervised_tokens\": 128, \"target_forward_lengths\": [128, 128], \"teacher_kl\": 0.7874599695205688}, {\"cache_tensor_stats\": {\"native_abs_max\": 124.0, \"native_channel_scale_max\": 92.47115325927734, \"native_channel_scale_min\": 0.00018723886751104146, \"native_rms\": 2.123033285140991, \"prediction_abs_max\": 0.052089955657720566, \"prediction_rms\": 0.018256843090057373, \"source_abs_max\": 236.0, \"source_rms\": 2.613339424133301}, \"continuation_nll\": 2.0596683025360107, \"gradient_norm_after_clip\": 0.9999998807907104, \"gradient_norm_before_clip\": 155.4601593017578, \"loss\": 0.7684900164604187, \"max_gradient_norm\": 1.0, \"normalized_cache_mse\": 1.0012013912200928, \"step\": 11, \"supervised_tokens\": 128, \"target_forward_lengths\": [128, 128], \"teacher_kl\": 0.7484660148620605}, {\"cache_tensor_stats\": {\"native_abs_max\": 124.0, \"native_channel_scale_max\": 92.47115325927734, \"native_channel_scale_min\": 0.00018723886751104146, \"native_rms\": 2.123033285140991, \"prediction_abs_max\": 0.057551123201847076, \"prediction_rms\": 0.01997360587120056, \"source_abs_max\": 236.0, \"source_rms\": 2.613339424133301}, \"continuation_nll\": 2.0193850994110107, \"gradient_norm_after_clip\": 1.0, \"gradient_norm_before_clip\": 185.37167358398438, \"loss\": 0.7303535342216492, \"max_gradient_norm\": 1.0, \"normalized_cache_mse\": 1.0011392831802368, \"step\": 12, \"supervised_tokens\": 128, \"target_forward_lengths\": [128, 128], \"teacher_kl\": 0.7103307247161865}]}\n[W1006 21:02:03.336452319 AllocatorConfig.cpp:28] Warning: PYTORCH_CUDA_ALLOC_CONF is deprecated, use PYTORCH_ALLOC_CONF instead (function operator())\n"
+      },
+      "pilot-screen-v1": {
+        "launch.json": {
+          "pid": 9580,
+          "started_unix": 1791320865.811373,
+          "queue_sha256": "abc073c6b60ac671f5fdfbf56b32f2c36c1081b6df11db17b104f93b30ea74d2",
+          "gpus": [
+            0,
+            1
+          ],
+          "inventory": "0, NVIDIA H100 80GB HBM3, 0\n1, NVIDIA H100 80GB HBM3, 0\n",
+          "initial_compute_owners": "",
+          "commands": [
+            {
+              "argv": [
+                "/home/ubuntu/kv-domain-ablation-20261006/.venv/bin/python",
+                "demos/onetriangle-transfer/domain_ablation_train.py",
+                "capture",
+                "--source",
+                "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218",
+                "--target",
+                "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-32B/snapshots/9216db5781bf21249d130ec9da846c4624c16137",
+                "--output",
+                "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-C",
+                "--manifest",
+                "/home/ubuntu/kv-domain-ablation-20261006/repo/results/kv-mapper-domain-ablation-20261006/data/pilot-v1/manifests/C.train.jsonl",
+                "--manifest",
+                "/home/ubuntu/kv-domain-ablation-20261006/repo/results/kv-mapper-domain-ablation-20261006/data/pilot-v1/manifests/G.dev.jsonl",
+                "--manifest",
+                "/home/ubuntu/kv-domain-ablation-20261006/repo/results/kv-mapper-domain-ablation-20261006/data/pilot-v1/manifests/D.dev.jsonl",
+                "--manifest",
+                "/home/ubuntu/kv-domain-ablation-20261006/repo/results/kv-mapper-domain-ablation-20261006/data/pilot-v1/manifests/C.dev.jsonl"
+              ],
+              "timeout_seconds": 1800
+            },
+            {
+              "argv": [
+                "/home/ubuntu/kv-domain-ablation-20261006/.venv/bin/python",
+                "demos/onetriangle-transfer/domain_ablation_train.py",
+                "train",
+                "--target",
+                "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-32B/snapshots/9216db5781bf21249d130ec9da846c4624c16137",
+                "--captures",
+                "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-C",
+                "--output",
+                "/home/ubuntu/kv-domain-ablation-20261006/runs/pilot-v1-C-20261006",
+                "--seed",
+                "20261006",
+                "--steps",
+                "192",
+                "--lr",
+                "0.000001",
+                "--max-grad-norm",
+                "1",
+                "--eval-every",
+                "48",
+                "--checkpoint-every",
+                "48"
+              ],
+              "timeout_seconds": 3600
+            },
+            {
+              "argv": [
+                "/home/ubuntu/kv-domain-ablation-20261006/.venv/bin/python",
+                "demos/onetriangle-transfer/domain_ablation_train.py",
+                "capture",
+                "--source",
+                "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218",
+                "--target",
+                "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-32B/snapshots/9216db5781bf21249d130ec9da846c4624c16137",
+                "--output",
+                "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M",
+                "--manifest",
+                "/home/ubuntu/kv-domain-ablation-20261006/repo/results/kv-mapper-domain-ablation-20261006/data/pilot-v1/manifests/M.train.jsonl",
+                "--manifest",
+                "/home/ubuntu/kv-domain-ablation-20261006/repo/results/kv-mapper-domain-ablation-20261006/data/pilot-v1/manifests/G.dev.jsonl",
+                "--manifest",
+                "/home/ubuntu/kv-domain-ablation-20261006/repo/results/kv-mapper-domain-ablation-20261006/data/pilot-v1/manifests/D.dev.jsonl",
+                "--manifest",
+                "/home/ubuntu/kv-domain-ablation-20261006/repo/results/kv-mapper-domain-ablation-20261006/data/pilot-v1/manifests/C.dev.jsonl"
+              ],
+              "timeout_seconds": 1800
+            },
+            {
+              "argv": [
+                "/home/ubuntu/kv-domain-ablation-20261006/.venv/bin/python",
+                "demos/onetriangle-transfer/domain_ablation_train.py",
+                "train",
+                "--target",
+                "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-32B/snapshots/9216db5781bf21249d130ec9da846c4624c16137",
+                "--captures",
+                "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M",
+                "--output",
+                "/home/ubuntu/kv-domain-ablation-20261006/runs/pilot-v1-M-20261006",
+                "--seed",
+                "20261006",
+                "--steps",
+                "192",
+                "--lr",
+                "0.000001",
+                "--max-grad-norm",
+                "1",
+                "--eval-every",
+                "48",
+                "--checkpoint-every",
+                "48"
+              ],
+              "timeout_seconds": 3600
+            }
+          ]
+        },
+        "status.json": {
+          "phase": "running",
+          "index": 2,
+          "pid": 9863,
+          "started_unix": 1791321695.319235,
+          "argv": [
+            "/home/ubuntu/kv-domain-ablation-20261006/.venv/bin/python",
+            "demos/onetriangle-transfer/domain_ablation_train.py",
+            "capture",
+            "--source",
+            "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218",
+            "--target",
+            "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-32B/snapshots/9216db5781bf21249d130ec9da846c4624c16137",
+            "--output",
+            "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M",
+            "--manifest",
+            "/home/ubuntu/kv-domain-ablation-20261006/repo/results/kv-mapper-domain-ablation-20261006/data/pilot-v1/manifests/M.train.jsonl",
+            "--manifest",
+            "/home/ubuntu/kv-domain-ablation-20261006/repo/results/kv-mapper-domain-ablation-20261006/data/pilot-v1/manifests/G.dev.jsonl",
+            "--manifest",
+            "/home/ubuntu/kv-domain-ablation-20261006/repo/results/kv-mapper-domain-ablation-20261006/data/pilot-v1/manifests/D.dev.jsonl",
+            "--manifest",
+            "/home/ubuntu/kv-domain-ablation-20261006/repo/results/kv-mapper-domain-ablation-20261006/data/pilot-v1/manifests/C.dev.jsonl"
+          ]
+        },
+        "01.log": "53574562073}\n{\"continuation_nll\": 2.340186595916748, \"domain\": \"C\", \"event\": \"train\", \"gradient_norm_before_clip\": 152.55276489257812, \"id\": \"18e0d3ef024adac5abb41af7\", \"loss\": 0.6314409971237183, \"normalized_cache_mse\": 1.0540684461593628, \"step\": 180, \"supervised_tokens\": 128, \"target_forward_lengths\": [128, 128], \"teacher_kl\": 0.6103596091270447}\n{\"continuation_nll\": 2.2668027877807617, \"domain\": \"C\", \"event\": \"train\", \"gradient_norm_before_clip\": 187.2466278076172, \"id\": \"63474937539ad10abdea98cc\", \"loss\": 0.6193814873695374, \"normalized_cache_mse\": 1.0344486236572266, \"step\": 181, \"supervised_tokens\": 128, \"target_forward_lengths\": [128, 128], \"teacher_kl\": 0.5986925363540649}\n{\"continuation_nll\": 2.9602651596069336, \"domain\": \"C\", \"event\": \"train\", \"gradient_norm_before_clip\": 109.89725494384766, \"id\": \"ac49d6f3df14cb6fa894b6c6\", \"loss\": 0.7243610620498657, \"normalized_cache_mse\": 1.0383821725845337, \"step\": 182, \"supervised_tokens\": 128, \"target_forward_lengths\": [128, 128], \"teacher_kl\": 0.7035934329032898}\n{\"continuation_nll\": 1.9249292612075806, \"domain\": \"C\", \"event\": \"train\", \"gradient_norm_before_clip\": 176.3653106689453, \"id\": \"e6038360dfb8ff55ec430982\", \"loss\": 1.0047773122787476, \"normalized_cache_mse\": 1.0368834733963013, \"step\": 183, \"supervised_tokens\": 128, \"target_forward_lengths\": [128, 128], \"teacher_kl\": 0.9840396046638489}\n{\"continuation_nll\": 0.9102926254272461, \"domain\": \"C\", \"event\": \"train\", \"gradient_norm_before_clip\": 1826.7998046875, \"id\": \"1b8dcf4f6af77e667300efa7\", \"loss\": 0.650973916053772, \"normalized_cache_mse\": 1.04404616355896, \"step\": 184, \"supervised_tokens\": 128, \"target_forward_lengths\": [128, 128], \"teacher_kl\": 0.630092978477478}\n{\"continuation_nll\": 2.2470366954803467, \"domain\": \"C\", \"event\": \"train\", \"gradient_norm_before_clip\": 106.52859497070312, \"id\": \"b14589d047723c84d73ce4cf\", \"loss\": 0.47980809211730957, \"normalized_cache_mse\": 1.0373626947402954, \"step\": 185, \"supervised_tokens\": 128, \"target_forward_lengths\": [128, 128], \"teacher_kl\": 0.4590608477592468}\n{\"continuation_nll\": 0.9753255844116211, \"domain\": \"C\", \"event\": \"train\", \"gradient_norm_before_clip\": 145.98707580566406, \"id\": \"5bf55dc9af934d800c2980a5\", \"loss\": 0.7104209065437317, \"normalized_cache_mse\": 1.0398341417312622, \"step\": 186, \"supervised_tokens\": 128, \"target_forward_lengths\": [128, 128], \"teacher_kl\": 0.6896242499351501}\n{\"continuation_nll\": 2.470363140106201, \"domain\": \"C\", \"event\": \"train\", \"gradient_norm_before_clip\": 221.505859375, \"id\": \"137e2606b4af350e9b5217e4\", \"loss\": 0.9307647347450256, \"normalized_cache_mse\": 1.037647008895874, \"step\": 187, \"supervised_tokens\": 128, \"target_forward_lengths\": [128, 128], \"teacher_kl\": 0.9100117683410645}\n{\"continuation_nll\": 1.7447104454040527, \"domain\": \"C\", \"event\": \"train\", \"gradient_norm_before_clip\": 115.1810302734375, \"id\": \"5f1a410a0cf224c9212d5072\", \"loss\": 0.5635091066360474, \"normalized_cache_mse\": 1.0383771657943726, \"step\": 188, \"supervised_tokens\": 128, \"target_forward_lengths\": [128, 128], \"teacher_kl\": 0.5427415370941162}\n{\"continuation_nll\": 2.5434234142303467, \"domain\": \"C\", \"event\": \"train\", \"gradient_norm_before_clip\": 168.2490234375, \"id\": \"0e0091fc3fe118f90b9d3fa8\", \"loss\": 0.8022165894508362, \"normalized_cache_mse\": 1.0399365425109863, \"step\": 189, \"supervised_tokens\": 128, \"target_forward_lengths\": [128, 128], \"teacher_kl\": 0.7814178466796875}\n{\"continuation_nll\": 2.9052846431732178, \"domain\": \"C\", \"event\": \"train\", \"gradient_norm_before_clip\": 210.00306701660156, \"id\": \"7cab7a0890eb450a47f82803\", \"loss\": 1.053122878074646, \"normalized_cache_mse\": 1.0397517681121826, \"step\": 190, \"supervised_tokens\": 128, \"target_forward_lengths\": [128, 128], \"teacher_kl\": 1.0323278903961182}\n{\"continuation_nll\": 2.211456775665283, \"domain\": \"C\", \"event\": \"train\", \"gradient_norm_before_clip\": 95.79789733886719, \"id\": \"314e3533b378b4ed8dbd1e6b\", \"loss\": 0.4927022457122803, \"normalized_cache_mse\": 1.0399423837661743, \"step\": 191, \"supervised_tokens\": 128, \"target_forward_lengths\": [128, 128], \"teacher_kl\": 0.47190341353416443}\n{\"continuation_nll\": 1.261780858039856, \"domain\": \"C\", \"event\": \"train\", \"gradient_norm_before_clip\": 123.76535034179688, \"id\": \"5ccf25552e11fff74aa387e2\", \"loss\": 0.6584715843200684, \"normalized_cache_mse\": 1.0397807359695435, \"step\": 192, \"supervised_tokens\": 128, \"target_forward_lengths\": [128, 128], \"teacher_kl\": 0.637675940990448}\n{\"best_dev_loss\": 1.0207210050688849, \"best_is_untrained\": false, \"best_step\": 144, \"checkpoint\": \"/home/ubuntu/kv-domain-ablation-20261006/runs/pilot-v1-C-20261006/best.pt\", \"init_state_sha256\": \"4cef0ecfe62115b4f0797bf0054e5a4cf181bd92d1ff35dfea148662caa342f4\", \"rank\": 64, \"resumed_from_step\": 0, \"schedule_sha256\": \"d61c70be6123d41086be598d145014648c8e4fa41c8595bef059b165769617e2\", \"seed\": 20261006, \"status\": \"complete\", \"steps\": 192}\n[W1006 21:21:34.467201333 AllocatorConfig.cpp:28] Warning: PYTORCH_CUDA_ALLOC_CONF is deprecated, use PYTORCH_ALLOC_CONF instead (function operator())\n",
+        "02.log": "        | 1/17 [00:00<00:09,  1.61it/s]\rLoading checkpoint shards:  12%|\u2588\u258f        | 2/17 [00:01<00:09,  1.66it/s]\rLoading checkpoint shards:  18%|\u2588\u258a        | 3/17 [00:01<00:08,  1.69it/s]\rLoading checkpoint shards:  24%|\u2588\u2588\u258e       | 4/17 [00:02<00:07,  1.71it/s]\rLoading checkpoint shards:  29%|\u2588\u2588\u2589       | 5/17 [00:02<00:06,  1.72it/s]\rLoading checkpoint shards:  35%|\u2588\u2588\u2588\u258c      | 6/17 [00:03<00:06,  1.73it/s]\rLoading checkpoint shards:  41%|\u2588\u2588\u2588\u2588      | 7/17 [00:04<00:05,  1.74it/s]\rLoading checkpoint shards:  47%|\u2588\u2588\u2588\u2588\u258b     | 8/17 [00:04<00:05,  1.71it/s]\rLoading checkpoint shards:  53%|\u2588\u2588\u2588\u2588\u2588\u258e    | 9/17 [00:05<00:04,  1.71it/s]\rLoading checkpoint shards:  59%|\u2588\u2588\u2588\u2588\u2588\u2589    | 10/17 [00:05<00:04,  1.72it/s]\rLoading checkpoint shards:  65%|\u2588\u2588\u2588\u2588\u2588\u2588\u258d   | 11/17 [00:06<00:03,  1.73it/s]\rLoading checkpoint shards:  71%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588   | 12/17 [00:07<00:02,  1.72it/s]\rLoading checkpoint shards:  76%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b  | 13/17 [00:07<00:02,  1.71it/s]\rLoading checkpoint shards:  82%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258f | 14/17 [00:08<00:01,  1.72it/s]\rLoading checkpoint shards:  88%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a | 15/17 [00:08<00:01,  1.71it/s]\rLoading checkpoint shards:  94%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258d| 16/17 [00:09<00:00,  1.70it/s]\rLoading checkpoint shards: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 17/17 [00:09<00:00,  1.83it/s]\rLoading checkpoint shards: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 17/17 [00:09<00:00,  1.73it/s]\n{\"event\": \"target-capture\", \"id\": \"eb601fb4faf175b0da8531a7\", \"file\": \"records/000000-eb601fb4faf175b0da8531a7-7a6524bccd73.pt\"}\n{\"event\": \"target-capture\", \"id\": \"9bc9f2b630c4e2cebdca617b\", \"file\": \"records/000001-9bc9f2b630c4e2cebdca617b-2b588bfe0eac.pt\"}\n{\"event\": \"target-capture\", \"id\": \"3700bd086e18820a5a8e1919\", \"file\": \"records/000002-3700bd086e18820a5a8e1919-1c718cfd2398.pt\"}\n{\"event\": \"target-capture\", \"id\": \"e7399d08f027feb13147b00b\", \"file\": \"records/000003-e7399d08f027feb13147b00b-d0cd73ca920b.pt\"}\n{\"event\": \"target-capture\", \"id\": \"d5dfb69609e664eac5158a85\", \"file\": \"records/000004-d5dfb69609e664eac5158a85-71cec739e06e.pt\"}\n{\"event\": \"target-capture\", \"id\": \"a5bde3b01d08f33cac89cb8a\", \"file\": \"records/000005-a5bde3b01d08f33cac89cb8a-97277600c4a3.pt\"}\n{\"event\": \"target-capture\", \"id\": \"f2a6e40b226e98fbfbb1a00b\", \"file\": \"records/000006-f2a6e40b226e98fbfbb1a00b-a2c362ca5b2d.pt\"}\n{\"event\": \"target-capture\", \"id\": \"916d521912c211cb5f972402\", \"file\": \"records/000007-916d521912c211cb5f972402-b23b1977d120.pt\"}\n{\"event\": \"target-capture\", \"id\": \"2287c34d450758bf0e2acf14\", \"file\": \"records/000008-2287c34d450758bf0e2acf14-db55976a177f.pt\"}\n{\"event\": \"target-capture\", \"id\": \"89c1ef4d0a843c03567d8b2e\", \"file\": \"records/000009-89c1ef4d0a843c03567d8b2e-86da0d00b370.pt\"}\n{\"event\": \"target-capture\", \"id\": \"c7d210b8f598dbdbc93b9523\", \"file\": \"records/000010-c7d210b8f598dbdbc93b9523-0708a5b7cc51.pt\"}\n{\"event\": \"target-capture\", \"id\": \"712a5381989c7d9ca347c839\", \"file\": \"records/000011-712a5381989c7d9ca347c839-726be59e17e1.pt\"}\n{\"event\": \"target-capture\", \"id\": \"19fb472ab2f5a809702b21ab\", \"file\": \"records/000012-19fb472ab2f5a809702b21ab-582c0ba89cfa.pt\"}\n{\"event\": \"target-capture\", \"id\": \"bd6a022b4aaa3885027dba6d\", \"file\": \"records/000013-bd6a022b4aaa3885027dba6d-c6e44da94a94.pt\"}\n{\"event\": \"target-capture\", \"id\": \"cde1b3273b8df7f0a476386a\", \"file\": \"records/000014-cde1b3273b8df7f0a476386a-478c2f4442b8.pt\"}\n{\"event\": \"target-capture\", \"id\": \"5b79758fe2354d1d3e4222df\", \"file\": \"records/000015-5b79758fe2354d1d3e4222df-fb61fbfcaf95.pt\"}\n{\"event\": \"target-capture\", \"id\": \"03c5103d7c4717f367693814\", \"file\": \"records/000016-03c5103d7c4717f367693814-e94be8830ef3.pt\"}\n{\"event\": \"target-capture\", \"id\": \"eabe43ed6a8d019d46042a4e\", \"file\": \"records/000017-eabe43ed6a8d019d46042a4e-21c71b76fac8.pt\"}\n{\"event\": \"target-capture\", \"id\": \"d31d4a5911c31cf2d4ddf9e7\", \"file\": \"records/000018-d31d4a5911c31cf2d4ddf9e7-c894483ff714.pt\"}\n{\"event\": \"target-capture\", \"id\": \"e6cb5c87cb90ab68344be7e4\", \"file\": \"records/000019-e6cb5c87cb90ab68344be7e4-a1cbdabda8bf.pt\"}\n{\"event\": \"target-capture\", \"id\": \"07db9aa1828a79ae080e83ad\", \"file\": \"records/000020-07db9aa1828a79ae080e83ad-31b84e4ec81f.pt\"}\n{\"event\": \"target-capture\", \"id\": \"3d2724d21ee23963281322b3\", \"file\": \"records/000021-3d2724d21ee23963281322b3-b0e3514cade7.pt\"}\n{\"event\": \"target-capture\", \"id\": \"55be2c919cca1ae00f37687c\", \"file\": \"records/000022-55be2c919cca1ae00f37687c-acc03d50c561.pt\"}\n{\"event\": \"target-capture\", \"id\": \"3030cd683d390017b3ae0485\", \"file\": \"records/000023-3030cd683d390017b3ae0485-9bd595998b5a.pt\"}\n{\"event\": \"target-capture\", \"id\": \"30ea3f4bcd6938037be37417\", \"file\": \"records/000024-30ea3f4bcd6938037be37417-935ccfe55fdc.pt\"}\n{\"event\": \"target-capture\", \"id\": \"f316b9a505198a582b85b3f2\", \"file\": \"records/000025-f316b9a505198a582b85b3f2-8bfb49798105.pt\"}\n{\"event\": \"target-capture\", \"id\": \"05ad135900bab6722b861bb8\", \"file\": \"records/000026-05ad135900bab6722b861bb8-e087dadc4247.pt\"}\n"
+      },
+      "runtime-validation-v1": {
+        "launch.json": {
+          "pid": 8490,
+          "started_unix": 1791319692.6720765,
+          "queue_sha256": "63a4b0c354228631780c9fd859624683193c23307590b980e875e2ccbe144e98",
+          "gpus": [
+            0,
+            1
+          ],
+          "inventory": "0, NVIDIA H100 80GB HBM3, 0\n1, NVIDIA H100 80GB HBM3, 0\n",
+          "commands": [
+            {
+              "argv": [
+                "/home/ubuntu/kv-domain-ablation-20261006/.venv/bin/python",
+                "-m",
+                "pytest",
+                "-q",
+                "demos/onetriangle-transfer/tests/test_train_nemotron_continuation.py::test_tiny_two_gpu_sharded_receiver_backpropagates_to_mapper",
+                "demos/onetriangle-transfer/tests/test_domain_ablation_train.py",
+                "demos/onetriangle-transfer/tests/test_reasoning_distillation.py",
+                "demos/onetriangle-transfer/tests/test_learned_mapper.py"
+              ],
+              "timeout_seconds": 300
+            }
+          ]
+        },
+        "status.json": {
+          "phase": "complete",
+          "finished_unix": 1791319698.2994096,
+          "commands_completed": 1
+        },
+        "00.log": "........................                                                 [100%]\n24 passed in 4.72s\n[W1006 20:48:17.649741055 AllocatorConfig.cpp:28] Warning: PYTORCH_CUDA_ALLOC_CONF is deprecated, use PYTORCH_ALLOC_CONF instead (function operator())\n"
+      }
+    },
+    "runs": {
+      "pilot-v1-C-20261006": {
+        "DONE.json": {
+          "best_dev_loss": 1.0207210050688849,
+          "best_is_untrained": false,
+          "best_step": 144,
+          "checkpoint": "/home/ubuntu/kv-domain-ablation-20261006/runs/pilot-v1-C-20261006/best.pt",
+          "init_state_sha256": "4cef0ecfe62115b4f0797bf0054e5a4cf181bd92d1ff35dfea148662caa342f4",
+          "rank": 64,
+          "resumed_from_step": 0,
+          "schedule_sha256": "d61c70be6123d41086be598d145014648c8e4fa41c8595bef059b165769617e2",
+          "seed": 20261006,
+          "status": "complete",
+          "steps": 192
+        },
+        "training-metrics.jsonl": {
+          "lines": 192,
+          "last": "{\"continuation_nll\": 1.261780858039856, \"domain\": \"C\", \"gradient_norm_before_clip\": 123.76535034179688, \"id\": \"5ccf25552e11fff74aa387e2\", \"loss\": 0.6584715843200684, \"normalized_cache_mse\": 1.0397807359695435, \"step\": 192, \"supervised_tokens\": 128, \"target_forward_lengths\": [128, 128], \"teacher_kl\": 0.637675940990448}"
+        }
+      },
+      "smoke-v1": {
+        "SMOKE.json": {
+          "all_step_losses_finite": true,
+          "capture_index_sha256": "a3dfe38abaf698ee6237333c660132dd43665085bc0a4de6ff4693e4ea6cb339",
+          "final": {
+            "continuation_nll": 8.441540718078613,
+            "loss": 7.259242057800293,
+            "normalized_cache_mse": 2.328524351119995,
+            "supervised_tokens": 128,
+            "target_forward_lengths": [
+              128,
+              128
+            ],
+            "teacher_kl": 7.212671756744385
+          },
+          "init_state_sha256": "4cef0ecfe62115b4f0797bf0054e5a4cf181bd92d1ff35dfea148662caa342f4",
+          "initial": {
+            "continuation_nll": 2.7694225311279297,
+            "loss": 1.4676344394683838,
+            "normalized_cache_mse": 1.0,
+            "supervised_tokens": 128,
+            "target_forward_lengths": [
+              128,
+              128
+            ],
+            "teacher_kl": 1.4476344585418701
+          },
+          "initial_gradient_norm": 2384.9384765625,
+          "objective": {
+            "gold_ce": 0.0,
+            "normalized_cache_mse": 0.02,
+            "teacher_kl": 1.0
+          },
+          "rank": 64,
+          "record_id": "de85c606e2334f9a37fe241d",
+          "seed": 20261006,
+          "status": "failed-no-finite-improvement",
+          "trained_state_sha256": "603c27ef3740f5681d58210ba6c08cd6481eae790530ccc87768a2664e93f763",
+          "training_loss_improved": false,
+          "training_started": false,
+          "updates": [
+            {
+              "continuation_nll": 2.7694225311279297,
+              "loss": 1.4676344394683838,
+              "normalized_cache_mse": 1.0,
+              "supervised_tokens": 128,
+              "target_forward_lengths": [
+                128,
+                128
+              ],
+              "teacher_kl": 1.4476344585418701
+            },
+            {
+              "continuation_nll": 2.425389051437378,
+              "loss": 1.1969958543777466,
+              "normalized_cache_mse": 3.03086519241333,
+              "supervised_tokens": 128,
+              "target_forward_lengths": [
+                128,
+                128
+              ],
+              "teacher_kl": 1.136378526687622
+            },
+            {
+              "continuation_nll": 2.1980738639831543,
+              "loss": 0.9443879723548889,
+              "normalized_cache_mse": 1.1848084926605225,
+              "supervised_tokens": 128,
+              "target_forward_lengths": [
+                128,
+                128
+              ],
+              "teacher_kl": 0.9206917881965637
+            },
+            {
+              "continuation_nll": 8.769922256469727,
+              "loss": 7.527917385101318,
+              "normalized_cache_mse": 1.8244987726211548,
+              "supervised_tokens": 128,
+              "target_forward_lengths": [
+                128,
+                128
+              ],
+              "teacher_kl": 7.491427421569824
+            }
+          ]
+        }
+      },
+      "smoke-v2": {
+        "SMOKE.json": {
+          "all_step_losses_finite": true,
+          "capture_index_sha256": "a3dfe38abaf698ee6237333c660132dd43665085bc0a4de6ff4693e4ea6cb339",
+          "cuda_peak_allocated_bytes": {
+            "cuda:0": 52315331072,
+            "cuda:1": 36792492544
+          },
+          "cuda_peak_reserved_bytes": {
+            "cuda:0": 52628029440,
+            "cuda:1": 36893097984
+          },
+          "final": {
+            "cache_tensor_stats": {
+              "native_abs_max": 124.0,
+              "native_channel_scale_max": 92.47115325927734,
+              "native_channel_scale_min": 0.00018723886751104146,
+              "native_rms": 2.123033285140991,
+              "prediction_abs_max": 0.06298980861902237,
+              "prediction_rms": 0.02164638042449951,
+              "source_abs_max": 236.0,
+              "source_rms": 2.613339424133301
+            },
+            "continuation_nll": 1.990723729133606,
+            "loss": 0.6915377974510193,
+            "normalized_cache_mse": 1.0014030933380127,
+            "supervised_tokens": 128,
+            "target_forward_lengths": [
+              128,
+              128
+            ],
+            "teacher_kl": 0.6715097427368164
+          },
+          "init_state_sha256": "4cef0ecfe62115b4f0797bf0054e5a4cf181bd92d1ff35dfea148662caa342f4",
+          "initial": {
+            "cache_tensor_stats": {
+              "native_abs_max": 124.0,
+              "native_channel_scale_max": 92.47115325927734,
+              "native_channel_scale_min": 0.00018723886751104146,
+              "native_rms": 2.123033285140991,
+              "prediction_abs_max": 0.0,
+              "prediction_rms": 0.0,
+              "source_abs_max": 236.0,
+              "source_rms": 2.613339424133301
+            },
+            "continuation_nll": 2.7694225311279297,
+            "loss": 1.4676344394683838,
+            "normalized_cache_mse": 1.0,
+            "supervised_tokens": 128,
+            "target_forward_lengths": [
+              128,
+              128
+            ],
+            "teacher_kl": 1.4476344585418701
+          },
+          "initial_gradient_norm": 2297.676513671875,
+          "learning_rate": 1e-06,
+          "max_gradient_norm": 1.0,
+          "objective": {
+            "gold_ce": 0.0,
+            "normalized_cache_mse": 0.02,
+            "teacher_kl": 1.0
+          },
+          "rank": 64,
+          "record_id": "de85c606e2334f9a37fe241d",
+          "seed": 20261006,
+          "status": "passed",
+          "trained_state_sha256": "e433fbe584583a223f7e18e0bff92f376925d50a602af8f12aaf45e601460cc8",
+          "training_loss_improved": true,
+          "training_started": false,
+          "updates": [
+            {
+              "cache_tensor_stats": {
+                "native_abs_max": 124.0,
+                "native_channel_scale_max": 92.47115325927734,
+                "native_channel_scale_min": 0.00018723886751104146,
+                "native_rms": 2.123033285140991,
+                "prediction_abs_max": 0.0,
+                "prediction_rms": 0.0,
+                "source_abs_max": 236.0,
+                "source_rms": 2.613339424133301
+              },
+              "continuation_nll": 2.7694225311279297,
+              "gradient_norm_after_clip": 0.9999999403953552,
+              "gradient_norm_before_clip": 2297.676513671875,
+              "loss": 1.4676344394683838,
+              "max_gradient_norm": 1.0,
+              "normalized_cache_mse": 1.0,
+              "step": 1,
+              "supervised_tokens": 128,
+              "target_forward_lengths": [
+                128,
+                128
+              ],
+              "teacher_kl": 1.4476344585418701
+            },
+            {
+              "cache_tensor_stats": {
+                "native_abs_max": 124.0,
+                "native_channel_scale_max": 92.47115325927734,
+                "native_channel_scale_min": 0.00018723886751104146,
+                "native_rms": 2.123033285140991,
+                "prediction_abs_max": 0.007532729301601648,
+                "prediction_rms": 0.0023979786783456802,
+                "source_abs_max": 236.0,
+                "source_rms": 2.613339424133301
+              },
+              "continuation_nll": 2.616429328918457,
+              "gradient_norm_after_clip": 0.9999999403953552,
+              "gradient_norm_before_clip": 432.5064697265625,
+              "loss": 1.3692409992218018,
+              "max_gradient_norm": 1.0,
+              "normalized_cache_mse": 1.0097628831863403,
+              "step": 2,
+              "supervised_tokens": 128,
+              "target_forward_lengths": [
+                128,
+                128
+              ],
+              "teacher_kl": 1.349045753479004
+            },
+            {
+              "cache_tensor_stats": {
+                "native_abs_max": 124.0,
+                "native_channel_scale_max": 92.47115325927734,
+                "native_channel_scale_min": 0.00018723886751104146,
+                "native_rms": 2.123033285140991,
+                "prediction_abs_max": 0.010420620441436768,
+                "prediction_rms": 0.003829091554507613,
+                "source_abs_max": 236.0,
+                "source_rms": 2.613339424133301
+              },
+              "continuation_nll": 2.5144824981689453,
+              "gradient_norm_after_clip": 1.0,
+              "gradient_norm_before_clip": 329.8125305175781,
+              "loss": 1.254996657371521,
+              "max_gradient_norm": 1.0,
+              "normalized_cache_mse": 0.9985319972038269,
+              "step": 3,
+              "supervised_tokens": 128,
+              "target_forward_lengths": [
+                128,
+                128
+              ],
+              "teacher_kl": 1.2350260019302368
+            },
+            {
+              "cache_tensor_stats": {
+                "native_abs_max": 124.0,
+                "native_channel_scale_max": 92.47115325927734,
+                "native_channel_scale_min": 0.00018723886751104146,
+                "native_rms": 2.123033285140991,
+                "prediction_abs_max": 0.015478722751140594,
+                "prediction_rms": 0.005536658689379692,
+                "source_abs_max": 236.0,
+                "source_rms": 2.613339424133301
+              },
+              "continuation_nll": 2.414405345916748,
+              "gradient_norm_after_clip": 1.0,
+              "gradient_norm_before_clip": 267.7601013183594,
+              "loss": 1.151747226715088,
+              "max_gradient_norm": 1.0,
+              "normalized_cache_mse": 1.003859281539917,
+              "step": 4,
+              "supervised_tokens": 128,
+              "target_forward_lengths": [
+                128,
+                128
+              ],
+              "teacher_kl": 1.1316699981689453
+            },
+            {
+              "cache_tensor_stats": {
+                "native_abs_max": 124.0,
+                "native_channel_scale_max": 92.47115325927734,
+                "native_channel_scale_min": 0.00018723886751104146,
+                "native_rms": 2.123033285140991,
+                "prediction_abs_max": 0.02063940279185772,
+                "prediction_rms": 0.007374507840722799,
+                "source_abs_max": 236.0,
+                "source_rms": 2.613339424133301
+              },
+              "continuation_nll": 2.332000970840454,
+              "gradient_norm_after_clip": 0.9999998807907104,
+              "gradient_norm_before_clip": 219.96568298339844,
+              "loss": 1.0630594491958618,
+              "max_gradient_norm": 1.0,
+              "normalized_cache_mse": 1.000824213027954,
+              "step": 5,
+              "supervised_tokens": 128,
+              "target_forward_lengths": [
+                128,
+                128
+              ],
+              "teacher_kl": 1.0430430173873901
+            },
+            {
+              "cache_tensor_stats": {
+                "native_abs_max": 124.0,
+                "native_channel_scale_max": 92.47115325927734,
+                "native_channel_scale_min": 0.00018723886751104146,
+                "native_rms": 2.123033285140991,
+                "prediction_abs_max": 0.025800205767154694,
+                "prediction_rms": 0.009264183230698109,
+                "source_abs_max": 236.0,
+                "source_rms": 2.613339424133301
+              },
+              "continuation_nll": 2.2670013904571533,
+              "gradient_norm_after_clip": 0.9999998807907104,
+              "gradient_norm_before_clip": 211.8094024658203,
+              "loss": 0.992748498916626,
+              "max_gradient_norm": 1.0,
+              "normalized_cache_mse": 0.9985553622245789,
+              "step": 6,
+              "supervised_tokens": 128,
+              "target_forward_lengths": [
+                128,
+                128
+              ],
+              "teacher_kl": 0.9727773666381836
+            },
+            {
+              "cache_tensor_stats": {
+                "native_abs_max": 124.0,
+                "native_channel_scale_max": 92.47115325927734,
+                "native_channel_scale_min": 0.00018723886751104146,
+                "native_rms": 2.123033285140991,
+                "prediction_abs_max": 0.030892064794898033,
+                "prediction_rms": 0.011112812906503677,
+                "source_abs_max": 236.0,
+                "source_rms": 2.613339424133301
+              },
+              "continuation_nll": 2.2248268127441406,
+              "gradient_norm_after_clip": 1.0,
+              "gradient_norm_before_clip": 148.9280548095703,
+              "loss": 0.9350706934928894,
+              "max_gradient_norm": 1.0,
+              "normalized_cache_mse": 1.000598669052124,
+              "step": 7,
+              "supervised_tokens": 128,
+              "target_forward_lengths": [
+                128,
+                128
+              ],
+              "teacher_kl": 0.9150587320327759
+            },
+            {
+              "cache_tensor_stats": {
+                "native_abs_max": 124.0,
+                "native_channel_scale_max": 92.47115325927734,
+                "native_channel_scale_min": 0.00018723886751104146,
+                "native_rms": 2.123033285140991,
+                "prediction_abs_max": 0.03612571954727173,
+                "prediction_rms": 0.012936538085341454,
+                "source_abs_max": 236.0,
+                "source_rms": 2.613339424133301
+              },
+              "continuation_nll": 2.1720681190490723,
+              "gradient_norm_after_clip": 0.9999998807907104,
+              "gradient_norm_before_clip": 161.69171142578125,
+              "loss": 0.8873401880264282,
+              "max_gradient_norm": 1.0,
+              "normalized_cache_mse": 1.000132441520691,
+              "step": 8,
+              "supervised_tokens": 128,
+              "target_forward_lengths": [
+                128,
+                128
+              ],
+              "teacher_kl": 0.8673375248908997
+            },
+            {
+              "cache_tensor_stats": {
+                "native_abs_max": 124.0,
+                "native_channel_scale_max": 92.47115325927734,
+                "native_channel_scale_min": 0.00018723886751104146,
+                "native_rms": 2.123033285140991,
+                "prediction_abs_max": 0.0413578636944294,
+                "prediction_rms": 0.014739985577762127,
+                "source_abs_max": 236.0,
+                "source_rms": 2.613339424133301
+              },
+              "continuation_nll": 2.1379730701446533,
+              "gradient_norm_after_clip": 0.9999998807907104,
+              "gradient_norm_before_clip": 139.60385131835938,
+              "loss": 0.8482953310012817,
+              "max_gradient_norm": 1.0,
+              "normalized_cache_mse": 0.999467134475708,
+              "step": 9,
+              "supervised_tokens": 128,
+              "target_forward_lengths": [
+                128,
+                128
+              ],
+              "teacher_kl": 0.8283060193061829
+            },
+            {
+              "cache_tensor_stats": {
+                "native_abs_max": 124.0,
+                "native_channel_scale_max": 92.47115325927734,
+                "native_channel_scale_min": 0.00018723886751104146,
+                "native_rms": 2.123033285140991,
+                "prediction_abs_max": 0.04665946587920189,
+                "prediction_rms": 0.016513297334313393,
+                "source_abs_max": 236.0,
+                "source_rms": 2.613339424133301
+              },
+              "continuation_nll": 2.1094768047332764,
+              "gradient_norm_after_clip": 0.9999997615814209,
+              "gradient_norm_before_clip": 166.6808624267578,
+              "loss": 0.8074643611907959,
+              "max_gradient_norm": 1.0,
+              "normalized_cache_mse": 1.0002187490463257,
+              "step": 10,
+              "supervised_tokens": 128,
+              "target_forward_lengths": [
+                128,
+                128
+              ],
+              "teacher_kl": 0.7874599695205688
+            },
+            {
+              "cache_tensor_stats": {
+                "native_abs_max": 124.0,
+                "native_channel_scale_max": 92.47115325927734,
+                "native_channel_scale_min": 0.00018723886751104146,
+                "native_rms": 2.123033285140991,
+                "prediction_abs_max": 0.052089955657720566,
+                "prediction_rms": 0.018256843090057373,
+                "source_abs_max": 236.0,
+                "source_rms": 2.613339424133301
+              },
+              "continuation_nll": 2.0596683025360107,
+              "gradient_norm_after_clip": 0.9999998807907104,
+              "gradient_norm_before_clip": 155.4601593017578,
+              "loss": 0.7684900164604187,
+              "max_gradient_norm": 1.0,
+              "normalized_cache_mse": 1.0012013912200928,
+              "step": 11,
+              "supervised_tokens": 128,
+              "target_forward_lengths": [
+                128,
+                128
+              ],
+              "teacher_kl": 0.7484660148620605
+            },
+            {
+              "cache_tensor_stats": {
+                "native_abs_max": 124.0,
+                "native_channel_scale_max": 92.47115325927734,
+                "native_channel_scale_min": 0.00018723886751104146,
+                "native_rms": 2.123033285140991,
+                "prediction_abs_max": 0.057551123201847076,
+                "prediction_rms": 0.01997360587120056,
+                "source_abs_max": 236.0,
+                "source_rms": 2.613339424133301
+              },
+              "continuation_nll": 2.0193850994110107,
+              "gradient_norm_after_clip": 1.0,
+              "gradient_norm_before_clip": 185.37167358398438,
+              "loss": 0.7303535342216492,
+              "max_gradient_norm": 1.0,
+              "normalized_cache_mse": 1.0011392831802368,
+              "step": 12,
+              "supervised_tokens": 128,
+              "target_forward_lengths": [
+                128,
+                128
+              ],
+              "teacher_kl": 0.7103307247161865
+            }
+          ]
+        }
+      }
+    },
+    "captures": {
+      "pilot-v1-C": {
+        "pt_files": 84,
+        "complete": true
+      },
+      "pilot-v1-M": {
+        "pt_files": 28,
+        "complete": false
+      },
+      "smoke-v1": {
+        "pt_files": 6,
+        "complete": true
+      }
+    },
+    "gpu_inventory": "0, NVIDIA H100 80GB HBM3, 32643, 48437, 0\n1, NVIDIA H100 80GB HBM3, 32621, 48459, 0\n",
+    "gpu_owners": "GPU-960126d8-8a7b-27c2-c572-a0d4c94bec60, 9863, 32634\nGPU-13f1427c-47cf-ce2b-5d56-bf7cb73bd62d, 9863, 32612\n"
+  }
+]

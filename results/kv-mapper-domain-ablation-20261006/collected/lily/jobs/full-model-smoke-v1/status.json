@@ -1,0 +1,25 @@
+{
+  "phase": "failed",
+  "index": 1,
+  "exit_code": 1,
+  "timed_out": false,
+  "started_unix": 1791320161.050936,
+  "finished_unix": 1791320187.0732603,
+  "argv": [
+    "/home/ubuntu/kv-domain-ablation-20261006/.venv/bin/python",
+    "demos/onetriangle-transfer/domain_ablation_train.py",
+    "smoke",
+    "--target",
+    "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-32B/snapshots/9216db5781bf21249d130ec9da846c4624c16137",
+    "--captures",
+    "/home/ubuntu/kv-domain-ablation-20261006/captures/smoke-v1",
+    "--output",
+    "/home/ubuntu/kv-domain-ablation-20261006/runs/smoke-v1",
+    "--record-id",
+    "de85c606e2334f9a37fe241d",
+    "--smoke-steps",
+    "4",
+    "--lr",
+    "0.00001"
+  ]
+}

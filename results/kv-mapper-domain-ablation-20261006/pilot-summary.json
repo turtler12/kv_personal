@@ -1,0 +1,617 @@
+{
+  "command_timings": [
+    {
+      "argv": [
+        "/home/ubuntu/kv-domain-ablation-20261006/.venv/bin/python",
+        "demos/onetriangle-transfer/domain_ablation_train.py",
+        "capture",
+        "--source",
+        "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218",
+        "--target",
+        "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-32B/snapshots/9216db5781bf21249d130ec9da846c4624c16137",
+        "--output",
+        "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-G",
+        "--manifest",
+        "/home/ubuntu/kv-domain-ablation-20261006/repo/results/kv-mapper-domain-ablation-20261006/data/pilot-v1/manifests/G.train.jsonl",
+        "--manifest",
+        "/home/ubuntu/kv-domain-ablation-20261006/repo/results/kv-mapper-domain-ablation-20261006/data/pilot-v1/manifests/G.dev.jsonl",
+        "--manifest",
+        "/home/ubuntu/kv-domain-ablation-20261006/repo/results/kv-mapper-domain-ablation-20261006/data/pilot-v1/manifests/D.dev.jsonl",
+        "--manifest",
+        "/home/ubuntu/kv-domain-ablation-20261006/repo/results/kv-mapper-domain-ablation-20261006/data/pilot-v1/manifests/C.dev.jsonl"
+      ],
+      "arm": "G",
+      "exit_code": 0,
+      "finished_unix": 1791321039.128054,
+      "host": "experiments",
+      "index": 0,
+      "receipt": "/Users/medha/Desktop/yc/kv_cache/results/kv-mapper-domain-ablation-20261006/collected/experiments/jobs/pilot-screen-v1/00.exit.json",
+      "stage": "capture",
+      "started_unix": 1791320866.784891,
+      "timed_out": false,
+      "wall_seconds": 172.34316301345825
+    },
+    {
+      "argv": [
+        "/home/ubuntu/kv-domain-ablation-20261006/.venv/bin/python",
+        "demos/onetriangle-transfer/domain_ablation_train.py",
+        "capture",
+        "--source",
+        "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218",
+        "--target",
+        "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-32B/snapshots/9216db5781bf21249d130ec9da846c4624c16137",
+        "--output",
+        "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-C",
+        "--manifest",
+        "/home/ubuntu/kv-domain-ablation-20261006/repo/results/kv-mapper-domain-ablation-20261006/data/pilot-v1/manifests/C.train.jsonl",
+        "--manifest",
+        "/home/ubuntu/kv-domain-ablation-20261006/repo/results/kv-mapper-domain-ablation-20261006/data/pilot-v1/manifests/G.dev.jsonl",
+        "--manifest",
+        "/home/ubuntu/kv-domain-ablation-20261006/repo/results/kv-mapper-domain-ablation-20261006/data/pilot-v1/manifests/D.dev.jsonl",
+        "--manifest",
+        "/home/ubuntu/kv-domain-ablation-20261006/repo/results/kv-mapper-domain-ablation-20261006/data/pilot-v1/manifests/C.dev.jsonl"
+      ],
+      "arm": "C",
+      "exit_code": 0,
+      "finished_unix": 1791321033.953097,
+      "host": "lily",
+      "index": 0,
+      "receipt": "/Users/medha/Desktop/yc/kv_cache/results/kv-mapper-domain-ablation-20261006/collected/lily/jobs/pilot-screen-v1/00.exit.json",
+      "stage": "capture",
+      "started_unix": 1791320865.8115792,
+      "timed_out": false,
+      "wall_seconds": 168.14151787757874
+    },
+    {
+      "argv": [
+        "/home/ubuntu/kv-domain-ablation-20261006/.venv/bin/python",
+        "demos/onetriangle-transfer/domain_ablation_train.py",
+        "train",
+        "--target",
+        "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-32B/snapshots/9216db5781bf21249d130ec9da846c4624c16137",
+        "--captures",
+        "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-C",
+        "--output",
+        "/home/ubuntu/kv-domain-ablation-20261006/runs/pilot-v1-C-20261006",
+        "--seed",
+        "20261006",
+        "--steps",
+        "192",
+        "--lr",
+        "0.000001",
+        "--max-grad-norm",
+        "1",
+        "--eval-every",
+        "48",
+        "--checkpoint-every",
+        "48"
+      ],
+      "arm": "C",
+      "exit_code": 0,
+      "finished_unix": 1791321695.3188882,
+      "host": "lily",
+      "index": 1,
+      "receipt": "/Users/medha/Desktop/yc/kv_cache/results/kv-mapper-domain-ablation-20261006/collected/lily/jobs/pilot-screen-v1/01.exit.json",
+      "stage": "train",
+      "started_unix": 1791321033.9534016,
+      "timed_out": false,
+      "wall_seconds": 661.3654866218567
+    }
+  ],
+  "complete": false,
+  "interpretation_limits": [
+    "All reported quality metrics are from the shared development set; sealed test data is not summarized.",
+    "The selected-best step is chosen on this same development set and is not an unbiased estimate of generalization.",
+    "This pilot uses one seed and reports descriptive values without confidence intervals or significance claims.",
+    "Teacher KL and continuation NLL are cache-transfer diagnostics, not end-task quality or product-value measurements.",
+    "Raw NLL differs with intrinsic domain difficulty; compare mapped NLL with its paired native-target NLL and gap before comparing domains.",
+    "Per-domain rows share model checkpoints and corpus construction choices; treat them as descriptive slices, not independent experiments.",
+    "Command wall times include the complete queued command and host conditions; they are operational durations, not isolated training throughput benchmarks."
+  ],
+  "runs": [
+    {
+      "arm": "G",
+      "done": {
+        "best_dev_loss": 1.0595864769485261,
+        "best_is_untrained": false,
+        "best_step": 144,
+        "checkpoint": "/home/ubuntu/kv-domain-ablation-20261006/runs/pilot-v1-G-20261006/best.pt",
+        "init_state_sha256": "4cef0ecfe62115b4f0797bf0054e5a4cf181bd92d1ff35dfea148662caa342f4",
+        "rank": 64,
+        "resumed_from_step": 0,
+        "schedule_sha256": "3f29978a87dbb8bd709d0707a79fa09994eced3695fe707bd9ed38d0a600b60c",
+        "seed": 20261006,
+        "status": "complete",
+        "steps": 192
+      },
+      "errors": [],
+      "evaluations": [
+        {
+          "by_domain": {
+            "C": {
+              "mapped_minus_native_nll": 0.8913053644723801,
+              "mapped_nll": 2.322417548614823,
+              "native_nll": 1.431112184142443,
+              "records": 12,
+              "supervised_tokens": 1536,
+              "teacher_kl": 1.1041237860918045
+            },
+            "D": {
+              "mapped_minus_native_nll": 1.4668260674278952,
+              "mapped_nll": 2.982940920901435,
+              "native_nll": 1.5161148534735396,
+              "records": 12,
+              "supervised_tokens": 1536,
+              "teacher_kl": 1.633706306417783
+            },
+            "G": {
+              "mapped_minus_native_nll": 0.883474999407138,
+              "mapped_nll": 3.1258378904138824,
+              "native_nll": 2.2423628910067444,
+              "records": 12,
+              "supervised_tokens": 1536,
+              "teacher_kl": 1.0507611533006032
+            }
+          },
+          "checkpoint_labels": [
+            "untrained"
+          ],
+          "mapped_minus_native_nll": 1.0805354771024718,
+          "mapped_nll": 2.810398786643381,
+          "native_nll": 1.729863309540909,
+          "objective_loss": 1.2828637311855953,
+          "records": 36,
+          "step": 0,
+          "supervised_tokens": 4608,
+          "teacher_kl": 1.262863748603397
+        },
+        {
+          "by_domain": {
+            "C": {
+              "mapped_minus_native_nll": 0.8506446200268878,
+              "mapped_nll": 2.281756804169331,
+              "native_nll": 1.431112184142443,
+              "records": 12,
+              "supervised_tokens": 1536,
+              "teacher_kl": 1.0656180034081142
+            },
+            "D": {
+              "mapped_minus_native_nll": 1.116561224588929,
+              "mapped_nll": 2.6326760780624685,
+              "native_nll": 1.5161148534735396,
+              "records": 12,
+              "supervised_tokens": 1536,
+              "teacher_kl": 1.3164682139952977
+            },
+            "G": {
+              "mapped_minus_native_nll": 1.0512798605831093,
+              "mapped_nll": 3.2936427515898536,
+              "native_nll": 2.2423628910067444,
+              "records": 12,
+              "supervised_tokens": 1536,
+              "teacher_kl": 1.2378153602282207
+            }
+          },
+          "checkpoint_labels": [],
+          "mapped_minus_native_nll": 1.0061619017329753,
+          "mapped_nll": 2.7360252112738843,
+          "native_nll": 1.729863309540909,
+          "objective_loss": 1.2268983705176248,
+          "records": 36,
+          "step": 48,
+          "supervised_tokens": 4608,
+          "teacher_kl": 1.2066338592105441
+        },
+        {
+          "by_domain": {
+            "C": {
+              "mapped_minus_native_nll": 0.8010642373081793,
+              "mapped_nll": 2.2321764214506223,
+              "native_nll": 1.431112184142443,
+              "records": 12,
+              "supervised_tokens": 1536,
+              "teacher_kl": 1.0351001272598903
+            },
+            "D": {
+              "mapped_minus_native_nll": 1.0453139564893459,
+              "mapped_nll": 2.5614288099628855,
+              "native_nll": 1.5161148534735396,
+              "records": 12,
+              "supervised_tokens": 1536,
+              "teacher_kl": 1.2536912212769191
+            },
+            "G": {
+              "mapped_minus_native_nll": 0.6915702143510787,
+              "mapped_nll": 2.933933105357823,
+              "native_nll": 2.2423628910067444,
+              "records": 12,
+              "supervised_tokens": 1536,
+              "teacher_kl": 0.8773291359345118
+            }
+          },
+          "checkpoint_labels": [],
+          "mapped_minus_native_nll": 0.8459828027162011,
+          "mapped_nll": 2.57584611225711,
+          "native_nll": 1.729863309540909,
+          "objective_loss": 1.0757030066516664,
+          "records": 36,
+          "step": 96,
+          "supervised_tokens": 4608,
+          "teacher_kl": 1.0553734948237736
+        },
+        {
+          "by_domain": {
+            "C": {
+              "mapped_minus_native_nll": 0.7838373433211772,
+              "mapped_nll": 2.21494952746362,
+              "native_nll": 1.431112184142443,
+              "records": 12,
+              "supervised_tokens": 1536,
+              "teacher_kl": 1.0239489177862804
+            },
+            "D": {
+              "mapped_minus_native_nll": 1.032646598712841,
+              "mapped_nll": 2.5487614521863806,
+              "native_nll": 1.5161148534735396,
+              "records": 12,
+              "supervised_tokens": 1536,
+              "teacher_kl": 1.2433722764253616
+            },
+            "G": {
+              "mapped_minus_native_nll": 0.6642570167163475,
+              "mapped_nll": 2.906619907723092,
+              "native_nll": 2.2423628910067444,
+              "records": 12,
+              "supervised_tokens": 1536,
+              "teacher_kl": 0.8504099448521932
+            }
+          },
+          "checkpoint_labels": [
+            "selected_best"
+          ],
+          "mapped_minus_native_nll": 0.8269136529167886,
+          "mapped_nll": 2.5567769624576977,
+          "native_nll": 1.729863309540909,
+          "objective_loss": 1.0595864769485261,
+          "records": 36,
+          "step": 144,
+          "supervised_tokens": 4608,
+          "teacher_kl": 1.0392437130212784
+        },
+        {
+          "by_domain": {
+            "C": {
+              "mapped_minus_native_nll": 0.797507439161653,
+              "mapped_nll": 2.228619623304096,
+              "native_nll": 1.431112184142443,
+              "records": 12,
+              "supervised_tokens": 1536,
+              "teacher_kl": 1.0536757161219914
+            },
+            "D": {
+              "mapped_minus_native_nll": 1.0503244786900676,
+              "mapped_nll": 2.566439332163607,
+              "native_nll": 1.5161148534735396,
+              "records": 12,
+              "supervised_tokens": 1536,
+              "teacher_kl": 1.2747410088777542
+            },
+            "G": {
+              "mapped_minus_native_nll": 0.6653434934797011,
+              "mapped_nll": 2.9077063844864455,
+              "native_nll": 2.2423628910067444,
+              "records": 12,
+              "supervised_tokens": 1536,
+              "teacher_kl": 0.8503148704767227
+            }
+          },
+          "checkpoint_labels": [
+            "final"
+          ],
+          "mapped_minus_native_nll": 0.8377251371104737,
+          "mapped_nll": 2.5675884466513827,
+          "native_nll": 1.729863309540909,
+          "objective_loss": 1.0801665749814775,
+          "records": 36,
+          "step": 192,
+          "supervised_tokens": 4608,
+          "teacher_kl": 1.059577198492156
+        }
+      ],
+      "host": "experiments",
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/kv-mapper-domain-ablation-20261006/collected/experiments/runs/pilot-v1-G-20261006",
+      "selection": {
+        "best_is_untrained": false,
+        "best_step": 144,
+        "final_observed_step": 192,
+        "source": "DONE.json"
+      },
+      "state": "complete",
+      "training": {
+        "first_step": 1,
+        "gradient_norm_max": 34622.77734375,
+        "last_step": 192,
+        "loss_first": 0.6423971652984619,
+        "loss_last": 0.5195131301879883,
+        "loss_min": 0.3160710036754608,
+        "rows": 192,
+        "teacher_kl_first": 0.6223971843719482,
+        "teacher_kl_last": 0.4989255964756012
+      }
+    },
+    {
+      "arm": "D",
+      "done": null,
+      "errors": [],
+      "evaluations": [],
+      "host": null,
+      "path": null,
+      "selection": null,
+      "state": "missing",
+      "training": {
+        "first_step": null,
+        "gradient_norm_max": null,
+        "last_step": null,
+        "loss_first": null,
+        "loss_last": null,
+        "loss_min": null,
+        "rows": 0,
+        "teacher_kl_first": null,
+        "teacher_kl_last": null
+      }
+    },
+    {
+      "arm": "C",
+      "done": {
+        "best_dev_loss": 1.0207210050688849,
+        "best_is_untrained": false,
+        "best_step": 144,
+        "checkpoint": "/home/ubuntu/kv-domain-ablation-20261006/runs/pilot-v1-C-20261006/best.pt",
+        "init_state_sha256": "4cef0ecfe62115b4f0797bf0054e5a4cf181bd92d1ff35dfea148662caa342f4",
+        "rank": 64,
+        "resumed_from_step": 0,
+        "schedule_sha256": "d61c70be6123d41086be598d145014648c8e4fa41c8595bef059b165769617e2",
+        "seed": 20261006,
+        "status": "complete",
+        "steps": 192
+      },
+      "errors": [],
+      "evaluations": [
+        {
+          "by_domain": {
+            "C": {
+              "mapped_minus_native_nll": 0.8913053644723801,
+              "mapped_nll": 2.322417548614823,
+              "native_nll": 1.431112184142443,
+              "records": 12,
+              "supervised_tokens": 1536,
+              "teacher_kl": 1.1041237860918045
+            },
+            "D": {
+              "mapped_minus_native_nll": 1.4668260674278952,
+              "mapped_nll": 2.982940920901435,
+              "native_nll": 1.5161148534735396,
+              "records": 12,
+              "supervised_tokens": 1536,
+              "teacher_kl": 1.633706306417783
+            },
+            "G": {
+              "mapped_minus_native_nll": 0.883474999407138,
+              "mapped_nll": 3.1258378904138824,
+              "native_nll": 2.2423628910067444,
+              "records": 12,
+              "supervised_tokens": 1536,
+              "teacher_kl": 1.0507611533006032
+            }
+          },
+          "checkpoint_labels": [
+            "untrained"
+          ],
+          "mapped_minus_native_nll": 1.0805354771024718,
+          "mapped_nll": 2.810398786643381,
+          "native_nll": 1.729863309540909,
+          "objective_loss": 1.2828637311855953,
+          "records": 36,
+          "step": 0,
+          "supervised_tokens": 4608,
+          "teacher_kl": 1.262863748603397
+        },
+        {
+          "by_domain": {
+            "C": {
+              "mapped_minus_native_nll": 1.5475025024085338,
+              "mapped_nll": 2.978614686550977,
+              "native_nll": 1.431112184142443,
+              "records": 12,
+              "supervised_tokens": 1536,
+              "teacher_kl": 1.7661285152037938
+            },
+            "D": {
+              "mapped_minus_native_nll": 2.7674972091045777,
+              "mapped_nll": 4.2836120625781176,
+              "native_nll": 1.5161148534735396,
+              "records": 12,
+              "supervised_tokens": 1536,
+              "teacher_kl": 3.0188889503479004
+            },
+            "G": {
+              "mapped_minus_native_nll": 1.7882492659299332,
+              "mapped_nll": 4.0306121569366775,
+              "native_nll": 2.2423628910067444,
+              "records": 12,
+              "supervised_tokens": 1536,
+              "teacher_kl": 1.9883922388156254
+            }
+          },
+          "checkpoint_labels": [],
+          "mapped_minus_native_nll": 2.034416325814348,
+          "mapped_nll": 3.7642796353552574,
+          "native_nll": 1.729863309540909,
+          "objective_loss": 2.2779718389113746,
+          "records": 36,
+          "step": 48,
+          "supervised_tokens": 4608,
+          "teacher_kl": 2.2578032347891064
+        },
+        {
+          "by_domain": {
+            "C": {
+              "mapped_minus_native_nll": 0.6914094115193208,
+              "mapped_nll": 2.122521595661764,
+              "native_nll": 1.431112184142443,
+              "records": 12,
+              "supervised_tokens": 1536,
+              "teacher_kl": 0.9042041351397833
+            },
+            "D": {
+              "mapped_minus_native_nll": 0.9985427909988986,
+              "mapped_nll": 2.5146576444724382,
+              "native_nll": 1.5161148534735396,
+              "records": 12,
+              "supervised_tokens": 1536,
+              "teacher_kl": 1.2278464883565903
+            },
+            "G": {
+              "mapped_minus_native_nll": 0.7374078809931497,
+              "mapped_nll": 2.979770771999894,
+              "native_nll": 2.2423628910067444,
+              "records": 12,
+              "supervised_tokens": 1536,
+              "teacher_kl": 0.9160930812358856
+            }
+          },
+          "checkpoint_labels": [],
+          "mapped_minus_native_nll": 0.8091200278371236,
+          "mapped_nll": 2.5389833373780326,
+          "native_nll": 1.729863309540909,
+          "objective_loss": 1.0364200671513875,
+          "records": 36,
+          "step": 96,
+          "supervised_tokens": 4608,
+          "teacher_kl": 1.0160479015774198
+        },
+        {
+          "by_domain": {
+            "C": {
+              "mapped_minus_native_nll": 0.6489621112742101,
+              "mapped_nll": 2.080074295416653,
+              "native_nll": 1.431112184142443,
+              "records": 12,
+              "supervised_tokens": 1536,
+              "teacher_kl": 0.8672817995150884
+            },
+            "D": {
+              "mapped_minus_native_nll": 0.9761443485496881,
+              "mapped_nll": 2.4922592020232277,
+              "native_nll": 1.5161148534735396,
+              "records": 12,
+              "supervised_tokens": 1536,
+              "teacher_kl": 1.2087734987338383
+            },
+            "G": {
+              "mapped_minus_native_nll": 0.744918746678958,
+              "mapped_nll": 2.9872816376857023,
+              "native_nll": 2.2423628910067444,
+              "records": 12,
+              "supervised_tokens": 1536,
+              "teacher_kl": 0.9242798835039139
+            }
+          },
+          "checkpoint_labels": [
+            "selected_best"
+          ],
+          "mapped_minus_native_nll": 0.7900084021676184,
+          "mapped_nll": 2.5198717117085274,
+          "native_nll": 1.729863309540909,
+          "objective_loss": 1.0207210050688849,
+          "records": 36,
+          "step": 144,
+          "supervised_tokens": 4608,
+          "teacher_kl": 1.000111727250947
+        },
+        {
+          "by_domain": {
+            "C": {
+              "mapped_minus_native_nll": 0.6432546353603581,
+              "mapped_nll": 2.074366819502801,
+              "native_nll": 1.431112184142443,
+              "records": 12,
+              "supervised_tokens": 1536,
+              "teacher_kl": 0.8661487450202306
+            },
+            "D": {
+              "mapped_minus_native_nll": 0.9897098919343505,
+              "mapped_nll": 2.50582474540789,
+              "native_nll": 1.5161148534735396,
+              "records": 12,
+              "supervised_tokens": 1536,
+              "teacher_kl": 1.2245509227116902
+            },
+            "G": {
+              "mapped_minus_native_nll": 0.8079596110287088,
+              "mapped_nll": 3.050322502035453,
+              "native_nll": 2.2423628910067444,
+              "records": 12,
+              "supervised_tokens": 1536,
+              "teacher_kl": 0.9908549984296163
+            }
+          },
+          "checkpoint_labels": [
+            "final"
+          ],
+          "mapped_minus_native_nll": 0.8136413794411392,
+          "mapped_nll": 2.5435046889820483,
+          "native_nll": 1.729863309540909,
+          "objective_loss": 1.0480005989472072,
+          "records": 36,
+          "step": 192,
+          "supervised_tokens": 4608,
+          "teacher_kl": 1.0271848887205124
+        }
+      ],
+      "host": "lily",
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/kv-mapper-domain-ablation-20261006/collected/lily/runs/pilot-v1-C-20261006",
+      "selection": {
+        "best_is_untrained": false,
+        "best_step": 144,
+        "final_observed_step": 192,
+        "source": "DONE.json"
+      },
+      "state": "complete",
+      "training": {
+        "first_step": 1,
+        "gradient_norm_max": 2011044.0,
+        "last_step": 192,
+        "loss_first": 1.7851366996765137,
+        "loss_last": 0.6584715843200684,
+        "loss_min": 0.43341323733329773,
+        "rows": 192,
+        "teacher_kl_first": 1.76513671875,
+        "teacher_kl_last": 0.637675940990448
+      }
+    },
+    {
+      "arm": "M",
+      "done": null,
+      "errors": [],
+      "evaluations": [],
+      "host": null,
+      "path": null,
+      "selection": null,
+      "state": "missing",
+      "training": {
+        "first_step": null,
+        "gradient_norm_max": null,
+        "last_step": null,
+        "loss_first": null,
+        "loss_last": null,
+        "loss_min": null,
+        "rows": 0,
+        "teacher_kl_first": null,
+        "teacher_kl_last": null
+      }
+    }
+  ],
+  "schema": "onetriangle.domain-ablation-pilot-summary.v1",
+  "scope": "development-only held-out continuation diagnostics"
+}

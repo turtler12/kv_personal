@@ -1,0 +1,42 @@
+{
+  "artifacts": {
+    "prepare/DONE.json": {
+      "bytes": 9352,
+      "sha256": "ef9b3382e2a4c4914696d54772e108932cc67364253e2c69d430a58950bd3029"
+    },
+    "smoke/DONE.json": {
+      "bytes": 1991,
+      "sha256": "37cd5e69461c371c3719879a10138512c874cc98cdf077cab97ad10aeb997dbd"
+    }
+  },
+  "campaign": "context-extension-v1",
+  "gpu_compute": "GPU-f8302f61-3a57-df07-2e7b-f7b6b28a89d7, 2759925\nGPU-01546b89-6962-883d-f7ba-1f9cf415857f, 2759925\nGPU-b4b39a16-29bd-a4b2-319f-2972dbf09d01, 2759925\nGPU-6256d5d8-157e-8e41-85e2-8b2ff6dcd06b, 2759925\nGPU-ea009b3e-2d3e-9919-80ab-32f9d9c9643f, 2509666\nGPU-1eb2f5ea-1cb6-f9c0-dd7e-623b52618563, 2509666\nGPU-780a85bb-fa82-8b95-d13c-f974ec48477b, 2509666\nGPU-1376d956-093f-18f2-7bed-cdb5f616ad61, 2518292\n",
+  "inspector_pid": 2764915,
+  "output_exists": true,
+  "pid_present": true,
+  "rows": {
+    "measured": {
+      "bytes": 1553121,
+      "complete_lines": 1003
+    },
+    "smoke": {
+      "bytes": 70002,
+      "complete_lines": 45
+    }
+  },
+  "supervisor": {
+    "error_sha256": null,
+    "error_type": null,
+    "finished": null,
+    "lock_inode": 26062851,
+    "pid": 2758895,
+    "source_manifest_sha256": "af8dea922885e04a458917f6b35c88ec7b98a52a166d2b8b578726b5fe80972f",
+    "stage": "measured",
+    "stage_started": 1791330788.067668,
+    "started": 1791330261.49866,
+    "status": "running",
+    "worker_pid": 2759925
+  },
+  "time": 1791332239.2704184,
+  "worker_pid_present": true
+}

@@ -1,0 +1,10 @@
+{
+  "all_logits_finite": true,
+  "all_terminal_tokens_captured": true,
+  "all_timing_logits_finite": true,
+  "dense_sparse_generated_token_eos_exact": true,
+  "native_split_native_output_exact": true,
+  "row_count_exact": true,
+  "row_product_unique": true,
+  "token_budget_geometry_present": true
+}

@@ -3,7 +3,6 @@
 from __future__ import annotations
 import argparse
 from collections import Counter
-import fcntl
 import hashlib
 import importlib.util
 import json
@@ -104,17 +103,21 @@ def _audit_helper(root: Path) -> Any:
     directory = helper.resolve().parent
     manifest = read(directory / "deployment-manifest.json")
     if (
-        directory != root / AUDIT_SOURCE
+        helper.resolve() != helper
+        or directory != root / AUDIT_SOURCE
+        or set(path.name for path in directory.iterdir())
+        != AUDIT_FILES | {"deployment-manifest.json"}
         or manifest.get("version") != AUDIT_SOURCE
         or set(manifest.get("files", {})) != AUDIT_FILES
         or any(
             (
-                digest(directory / name) != expected
+                (directory / name).resolve() != directory / name
+                or digest(directory / name) != expected
                 for name, expected in manifest["files"].items()
             )
         )
     ):
-        raise ValueError("completed record-order audit source differs")
+        raise ValueError("completed expanded audit source differs")
     spec = importlib.util.spec_from_file_location(
         "length_adaptation_completed_audits", helper
     )
@@ -475,6 +478,8 @@ def model_bindings(
 
 def audit_completed(root: Path, tokenizer: Any) -> dict[str, Any]:
     helper = _audit_helper(root)
+    helper.require_evaluation_pin()
+    helper.require_cpu_admission(root)
     admission = helper.terminal_evaluation(root)
     source_binding = helper.verify_audit_source(root)
     evaluation, train = (admission["evaluation"], root / TRAIN)
@@ -491,16 +496,16 @@ def audit_completed(root: Path, tokenizer: Any) -> dict[str, Any]:
     if (evaluation / "audits-v1/completed-cpu-audits-FAILED.json").exists():
         raise ValueError("completed CPU audit has a failed attempt")
     for artifact in (completed_cpu, tokenizer_audit, checkpoint_audit):
-        if (
-            any((artifact.get(name) != value for name, value in source_binding.items()))
-            or artifact.get("attempt_reservation_sha256") != digest(cpu_reservation)
-            or artifact.get("expanded_training_preparation_validation")
-            != augmentation_validation
-        ):
+        helper.exact(
+            artifact.get("expanded_training_preparation_validation"),
+            augmentation_validation,
+            "completed CPU expanded preparation proof differs",
+        )
+        if any(
+            (artifact.get(name) != value for name, value in source_binding.items())
+        ) or artifact.get("attempt_reservation_sha256") != digest(cpu_reservation):
             raise ValueError("completed CPU audit source/reservation binding differs")
-    training_preparation = completed_cpu.get(
-        "expanded_facts_training_preparation"
-    )
+    training_preparation = completed_cpu.get("expanded_facts_training_preparation")
     if (
         completed_cpu.get("schema_version")
         != "scale72-expanded-facts-completed-cpu-audits/v1"
@@ -565,7 +570,7 @@ def audit_completed(root: Path, tokenizer: Any) -> dict[str, Any]:
             != augmentation_validation["augmentation_policy_sha256"]
         )
     ):
-        raise ValueError("record-order completed CPU audit binding differs")
+        raise ValueError("expanded completed CPU audit binding differs")
     target, bindings, terminal_ids = model_bindings(root, config)
     selection_path = evaluation / "development/selection.json"
     selection = read(selection_path)
@@ -647,6 +652,19 @@ def audit_completed(root: Path, tokenizer: Any) -> dict[str, Any]:
             "record_order_augmentation_audit_sha256"
         ],
     }
+    artifacts.update(
+        {
+            key.removesuffix("_sha256"): augmentation_validation[key]
+            for key in (
+                *helper.ARTIFACTS,
+                "registry_sha256",
+                "registry_done_sha256",
+                "prepare_done_sha256",
+                "preparation_audit_sha256",
+            )
+        }
+    )
+    helper.require_cpu_admission(root)
     return {
         "schema_version": "scale72-expanded-facts-generated-token-decode-audit/v1",
         "campaign": EVALUATION,
@@ -688,68 +706,66 @@ def main(argv: list[str] | None = None) -> None:
         raise ValueError(
             "decode audit output must be the canonical development audit artifact"
         )
-    if os.environ.get("CUDA_VISIBLE_DEVICES") != "":
-        raise RuntimeError("decode audit requires hidden CUDA")
-    lock = (root / "h100-campaign.lock").open("a+")
-    fcntl.flock(lock.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
     helper = _audit_helper(root)
-    admission = helper.terminal_evaluation(root)
-    source_binding = helper.verify_audit_source(root)
-    reservation = output.with_name("generated-token-decode-audit-RESERVED.json")
-    failure = output.with_name("generated-token-decode-audit-FAILED.json")
-    if any((path.exists() for path in (output, reservation, failure))):
-        raise FileExistsError("decode audit already attempted; preserve all evidence")
-    started = {
-        "schema_version": "scale72-expanded-facts-decode-audit-attempt/v1",
-        "status": "reserved",
-        "campaign": EVALUATION,
-        "cpu_only": True,
-        "pid": os.getpid(),
-        "started": time.time(),
-        **source_binding,
-        "development_supervisor_sha256": admission["development_receipt_sha256"],
-        "lock_inode": os.fstat(lock.fileno()).st_ino,
-    }
-    write(reservation, started)
-    try:
-        config = read(root / TRAIN / "config.json")
-        from transformers import AutoTokenizer  # pyright: ignore[reportMissingImports]
-        import torch
-
-        if torch.cuda.is_initialized():
-            raise RuntimeError("decode audit initialized CUDA")
-        tokenizer = AutoTokenizer.from_pretrained(
-            config["target"], local_files_only=True
-        )
-        result = audit_completed(root, tokenizer)
-        if torch.cuda.is_initialized():
-            raise RuntimeError("decode audit initialized CUDA")
-        if (
-            helper.verify_audit_source(root) != source_binding
-            or helper.terminal_evaluation(root) != admission
-        ):
-            raise ValueError(
-                "audit source or terminal development evidence changed during decode audit"
+    with helper.cpu_lock(root) as inode:
+        admission = helper.terminal_evaluation(root)
+        source_binding = helper.verify_audit_source(root)
+        reservation = output.with_name("generated-token-decode-audit-RESERVED.json")
+        failure = output.with_name("generated-token-decode-audit-FAILED.json")
+        if any(path.exists() for path in (output, reservation, failure)):
+            raise FileExistsError(
+                "decode audit already attempted; preserve all evidence"
             )
-        result.update(
-            source_binding,
-            attempt_reservation_sha256=digest(reservation),
-            script_sha256=digest(Path(__file__)),
-        )
-        write(output, result)
-        print(json.dumps({"validation_passed": True, "sha256": digest(output)}))
-    except BaseException as exc:
-        write(
-            failure,
-            {
-                **started,
-                "status": "failed",
-                "finished": time.time(),
-                "error": repr(exc),
-                "traceback": traceback.format_exc(),
-            },
-        )
-        raise
+        started = {
+            "schema_version": "scale72-expanded-facts-decode-audit-attempt/v1",
+            "status": "reserved",
+            "campaign": EVALUATION,
+            "cpu_only": True,
+            "pid": os.getpid(),
+            "started": time.time(),
+            **source_binding,
+            "development_supervisor_sha256": admission["development_receipt_sha256"],
+            "lock_inode": inode,
+        }
+        write(reservation, started)
+        try:
+            config = read(root / TRAIN / "config.json")
+            from transformers import AutoTokenizer  # pyright: ignore[reportMissingImports]
+            import torch
+
+            if torch.cuda.is_initialized():
+                raise RuntimeError("decode audit initialized CUDA")
+            tokenizer = AutoTokenizer.from_pretrained(
+                config["target"], local_files_only=True
+            )
+            result = audit_completed(root, tokenizer)
+            helper.require_cpu_admission(root)
+            if (
+                helper.verify_audit_source(root) != source_binding
+                or helper.terminal_evaluation(root) != admission
+            ):
+                raise ValueError(
+                    "audit source or terminal development evidence changed during decode audit"
+                )
+            result.update(
+                source_binding,
+                attempt_reservation_sha256=digest(reservation),
+                script_sha256=digest(Path(__file__)),
+            )
+            write(output, result)
+            print(json.dumps({"validation_passed": True, "sha256": digest(output)}))
+        except BaseException as error:
+            write(
+                failure,
+                {
+                    **started,
+                    "status": "failed",
+                    "finished": time.time(),
+                    "error_type": type(error).__name__,
+                    "error_sha256": hashlib.sha256(str(error).encode()).hexdigest(),
+                },
+            )
+            raise
 
 
 if __name__ == "__main__":

@@ -1,0 +1,25 @@
+{
+  "archive": {
+    "bytes": 344734,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/fresh-dev-capture-v1/code-config-data-v1.tar.gz",
+    "sha256": "60f21283848400374384f43aedd4670f81ef206e1f63c3ec11b2959995a946e2"
+  },
+  "config": {
+    "bytes": 6655,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/fresh-dev-capture-v1/protocol-gh200-v1.json",
+    "sha256": "13c91dae2030993abb23ac2194ec9428d8e8688d6a107ddd1c5fbefedc258759"
+  },
+  "files": 20,
+  "manifest": {
+    "bytes": 5970,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/fresh-dev-capture-v1/upload-manifest-v1.json",
+    "sha256": "da111656b00ffe1015b347eda7b96682204df717673babc26a46a88bdc3ea673"
+  },
+  "new_tensor_bytes": 0,
+  "new_tensor_files": 0,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "winner_selected": false
+}

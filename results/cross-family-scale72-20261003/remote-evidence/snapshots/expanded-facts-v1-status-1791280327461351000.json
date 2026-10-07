@@ -1,0 +1,126 @@
+{
+  "complete": true,
+  "hardware": {
+    "compute": "2509666, GPU-ea009b3e-2d3e-9919-80ab-32f9d9c9643f, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n2509666, GPU-1eb2f5ea-1cb6-f9c0-dd7e-623b52618563, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n2509666, GPU-780a85bb-fa82-8b95-d13c-f974ec48477b, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n2518292, GPU-1376d956-093f-18f2-7bed-cdb5f616ad61, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n",
+    "gpus": "0, 0, 0\n1, 0, 0\n2, 0, 0\n3, 0, 0\n4, 17965, 0\n5, 33545, 0\n6, 33563, 0\n7, 64149, 0\n"
+  },
+  "kind": "training",
+  "logs": {
+    "expanded-facts-v1-audit.log": {
+      "bytes": 178,
+      "sha256": "7b85b1d9892771299ef18e106fbcc1ea1696fb23f56c1789ef3c4f4c3fea3828"
+    },
+    "expanded-facts-v1-launcher.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "expanded-facts-v1-prepare.log": {
+      "bytes": 160,
+      "sha256": "60ae88698aaade27e2e403d44203385dced8ccc8c652131fc9605e81f85ebad5"
+    },
+    "expanded-facts-v1-registry.log": {
+      "bytes": 144,
+      "sha256": "a4d1f0494d80bcfbf7a5311d25765187bb4164beee6f97e2353e347383431ef3"
+    },
+    "expanded-facts-v1-smoke.log": {
+      "bytes": 3971,
+      "sha256": "21b53292c29fb332880b1223fbfc91c6d04f6d9b79932e0776494b0ac80e233d"
+    },
+    "expanded-facts-v1-train.log": {
+      "bytes": 3971,
+      "sha256": "cf247eaf2398351d98c1e8afee0ee7d2aa5b3683de5299552b305598d0a008ba"
+    }
+  },
+  "progress": {
+    "train_updates": {
+      "bytes": 891946,
+      "count": 512,
+      "maximum": 512,
+      "sha256": "c6e8aae40f0fcaffd9e5c66fe7aed1db61c64d7ea7b446385e7e7bc8ec755de8"
+    }
+  },
+  "remote_root": "/home/ubuntu/cross-family-scale72-20261003",
+  "retrieved_sha256": {
+    "expanded-facts-src-v1-deployment.json": "a079ade2c1635651b9171d464e0a7f6432f4d38b9da8b15b2a8dbb88dffdb2ba",
+    "expanded-facts-src-v1/deployment-manifest.json": "2e81e7de48f46cd1b499b685cb3e27645bcde69fe276d73ac3e2c4b18409740d",
+    "expanded-facts-v1-audit-exit.json": "07df5f42d0bd12bc01aec9106caf6f2359a1a6fed8b23e706a5dc33e81f48589",
+    "expanded-facts-v1-launch-RESERVED.json": "bba6438fc4f867c81e19b04c9abfed38a74fe42ecdd2f023bb9d85deb79be825",
+    "expanded-facts-v1-launch.json": "16d36d4aee39fa836365a49dda06bfb6010aaaf948fd5e5cf73af111b2d8b36b",
+    "expanded-facts-v1-prepare-exit.json": "b0def0fde10ef3665572d107c4bdd6982cf0def66755f6f8d34a9b8173dd34c7",
+    "expanded-facts-v1-registry-exit.json": "ecfb6d2f37ab91269f2f3a20cd445b4f2abefc8b2ba635b40072e6a4b3c129d0",
+    "expanded-facts-v1-smoke-exit.json": "80b4bfa2095234f930cba4f6696f789d67d3b5c5d7a546cecd072bb87c435893",
+    "expanded-facts-v1-supervisor.json": "71c3edabebf98ef0cdebcf97f7fec282112796717ff9be578063df1836fa5845",
+    "expanded-facts-v1-train-exit.json": "edfce4c8cb4482c4dbe7c5f94934ed3416bdf6269d856a1db358cc51cf83cd22",
+    "expanded-facts-v1/config.json": "8500fad33f853f4480bc009a8cc34079d3a4e6c0e16cd2e21f9bb7d9abfcf1dd",
+    "expanded-facts-v1/prepare/DONE.json": "74b0b54341003c9663d697bbd6b5e2526aa9edf6b7baef784f49873557c89581",
+    "expanded-facts-v1/prepare/RESERVED.json": "b508792b8dbcaa3653b5bc1914eeca28860dcae59cd9b5410930cfe010a2fdd7",
+    "expanded-facts-v1/prepare/audit-RESERVED.json": "eb75e9272ee9760dc339b989341f16ad56a435c338964b102553c16ed0a46d90",
+    "expanded-facts-v1/prepare/hardest-color-negative-audit.json": "80a5739cdca10df50acc3c6ee32362860e64c6fe1fba355a280033999955ac16",
+    "expanded-facts-v1/prepare/independent-audit.json": "732dc13731405c1d97351c24e56ca963d6c430505f8f3c70be9ea4b526d26195",
+    "expanded-facts-v1/prepare/record-order-augmentation-audit.json": "7c0de074769b17ff13d0d93ccace846484abae07e538f16ac8bd25faff5f82a4",
+    "expanded-facts-v1/smoke/DONE.json": "224674027ccabeb652101604354b8e64623667eb8d234dcbd0583b3f53638722",
+    "expanded-facts-v1/smoke/result.json": "789ea03d232bd224961220ed84eefc4b9671733aa2cf3f4cd2dd8886fcd9a45c",
+    "expanded-facts-v1/train/DONE.json": "67788263f74a529f0074b7763c1c5d168695da89095c649603ecdaaf020da524",
+    "expanded-facts-v1/train/state-proof.json": "50c586de50b9e85c3b1cde1f9d82a59fbc645d4ddc734f45e889a8eb3aa33a03",
+    "training-identity-registry-v1/DONE.json": "8be4c834cb8673314864dc25d866c0c4dfb070545639c28b2825ce2d158318bf",
+    "training-identity-registry-v1/RESERVED.json": "37afb8e728949e8f774024eea090ff2c5fc7d68a7cbe513e80eae5785ed6866c"
+  },
+  "states": {
+    "expanded-facts-v1-audit-exit.json": {
+      "has_error": false,
+      "sha256": "07df5f42d0bd12bc01aec9106caf6f2359a1a6fed8b23e706a5dc33e81f48589",
+      "stage": "audit",
+      "worker_pid": 2657073
+    },
+    "expanded-facts-v1-launch-RESERVED.json": {
+      "has_error": false,
+      "phase": "launch",
+      "sha256": "bba6438fc4f867c81e19b04c9abfed38a74fe42ecdd2f023bb9d85deb79be825",
+      "source_version": "expanded-facts-src-v1"
+    },
+    "expanded-facts-v1-launch.json": {
+      "has_error": false,
+      "phase": "launch",
+      "pid": 2655757,
+      "sha256": "16d36d4aee39fa836365a49dda06bfb6010aaaf948fd5e5cf73af111b2d8b36b",
+      "source_version": "expanded-facts-src-v1",
+      "status": "launched"
+    },
+    "expanded-facts-v1-prepare-exit.json": {
+      "has_error": false,
+      "sha256": "b0def0fde10ef3665572d107c4bdd6982cf0def66755f6f8d34a9b8173dd34c7",
+      "stage": "prepare",
+      "worker_pid": 2655759
+    },
+    "expanded-facts-v1-registry-exit.json": {
+      "has_error": false,
+      "sha256": "ecfb6d2f37ab91269f2f3a20cd445b4f2abefc8b2ba635b40072e6a4b3c129d0",
+      "stage": "registry",
+      "worker_pid": 2655758
+    },
+    "expanded-facts-v1-smoke-exit.json": {
+      "has_error": false,
+      "sha256": "80b4bfa2095234f930cba4f6696f789d67d3b5c5d7a546cecd072bb87c435893",
+      "stage": "smoke",
+      "worker_pid": 2658267
+    },
+    "expanded-facts-v1-train-exit.json": {
+      "has_error": false,
+      "sha256": "edfce4c8cb4482c4dbe7c5f94934ed3416bdf6269d856a1db358cc51cf83cd22",
+      "stage": "train",
+      "worker_pid": 2658519
+    }
+  },
+  "supervisor": {
+    "candidate": "expanded-facts-v1",
+    "has_error": false,
+    "pid": 2655757,
+    "sha256": "71c3edabebf98ef0cdebcf97f7fec282112796717ff9be578063df1836fa5845",
+    "source_version": "expanded-facts-src-v1",
+    "stage": "complete",
+    "status": "training_complete_evaluation_pending",
+    "worker_pid": 2658519
+  },
+  "time": 1791280326.99963,
+  "transfer_manifest": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-scale72-20261003/remote-evidence/expanded-facts-v1-completed-transfer.json"
+}

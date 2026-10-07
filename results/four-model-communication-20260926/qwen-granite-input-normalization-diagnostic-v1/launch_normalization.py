@@ -14,7 +14,9 @@ REFERENCE_SHA256 = "f4ceaa563fa57632077b8bdb52e2d5f4746b09fd5fad82e59edf8a957fcf
 OLD_ROOT = (
     "/home/ubuntu/model-mesh-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1"
 )
-NEW_ROOT = "/home/ubuntu/model-mesh-20260926/qwen-granite-input-normalization-diagnostic-v1"
+NEW_ROOT = (
+    "/home/ubuntu/model-mesh-20260926/qwen-granite-input-normalization-diagnostic-v1"
+)
 OLD_SCHEMA = "qwen-granite-direct-map-quality-evaluation-"
 NEW_SCHEMA = "qwen-granite-input-normalization-diagnostic-"
 REMOTE_REFERENCE = Path(OLD_ROOT) / "code-v1/launch_evaluation.py"

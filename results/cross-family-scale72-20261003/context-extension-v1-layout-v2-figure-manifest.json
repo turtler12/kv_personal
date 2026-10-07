@@ -1,0 +1,17 @@
+{
+  "canonical_validation_sha256": "c67986965acd053dc6749fd98811393107a5a3ce10b50114d8726243265f5ed5",
+  "checkpoint_sha256": "6862f4c1a5b83dfe325a73ba066155d4b8ba02c0af4d4667dcfe47124f03cad2",
+  "files": {
+    "context-extension-v1-layout-v2-latency.pdf": "8612574cedf1dbfbb416df7e0fd1788174d34f1b4a140c08e2d500b76225d208",
+    "context-extension-v1-layout-v2-latency.png": "394053b7c56524187b10c1b1a058024c3c9612aebedc7145260385880db0ec04",
+    "context-extension-v1-layout-v2-plot-data.json": "325fac646881e97f60ad8124d8dfee72ca48c78ccfcbdf240f1ecf2ab39f84da",
+    "context-extension-v1-layout-v2-quality.pdf": "85cecd08728cdc459f214b5873a0b0b534b053243b8f110ac3dff4c2d9b1e94e",
+    "context-extension-v1-layout-v2-quality.png": "333c8b12714beab2e1c540c4246fdbf19438d3bda943aa82842a1931c1be9bf8"
+  },
+  "plotter_sha256": "c9760e75269410c37f7e1fb63d4c1511892337988c33ad20d0f483f97c3681bf",
+  "quality_acceptance_passed": false,
+  "quality_gate_count": 60,
+  "scope": "Synthetic eight-record recall with repeated filler; 64 dependent fact sets across three total-token budgets; trained through8K;16K/32K extrapolation",
+  "validator_sha256": "beb23eace4a3bf0730d9aeab1a8313e39240f9b6e9b13396e0daec97296c4084",
+  "visual_review_pending": true
+}

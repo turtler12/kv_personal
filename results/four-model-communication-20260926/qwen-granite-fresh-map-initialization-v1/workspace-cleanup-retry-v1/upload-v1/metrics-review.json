@@ -1,0 +1,38 @@
+{
+  "approved": true,
+  "files": {
+    "cache_error_metrics.py": {
+      "bytes": 10700,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-error-decomposition-v1/cache_error_metrics.py",
+      "sha256": "927114cdba9d407e70b21de80f9a76252570519f69a229be4533f68a862d48b1"
+    },
+    "collect_decomposition.py": {
+      "bytes": 66434,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-error-decomposition-v1/collect_decomposition.py",
+      "sha256": "147320845d584e7142e57d0dc4613671d27fe58bfc707c2e175fdae85096983a"
+    },
+    "decompose_cache.py": {
+      "bytes": 49173,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-error-decomposition-v1/decompose_cache.py",
+      "sha256": "541205fe82602d26cc4252dc6167d15cfa09d7826faf8fcc4f27b1d35569b01f"
+    },
+    "launch_decomposition.py": {
+      "bytes": 2752,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-error-decomposition-v1/launch_decomposition.py",
+      "sha256": "4228f50a3654e2bc01d6cd4bc0a7d094aae5e3befec52dbb0bab4e39231428da"
+    },
+    "operate_decomposition.py": {
+      "bytes": 31604,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-cache-error-decomposition-v1/operate_decomposition.py",
+      "sha256": "f108f1c9101bdb9aa4427b4143f333aeccd4065dbeade12f6c6f16310c12bdd3"
+    }
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reviewed_by": "/root/local_probe_review",
+  "route_qualified": false,
+  "schema": "qwen-granite-cache-error-decomposition-code-review/v1",
+  "verdict": "APPROVE_FIXED_E64_CACHE_ERROR_DIAGNOSTIC_CODE",
+  "winner_selected": false
+}

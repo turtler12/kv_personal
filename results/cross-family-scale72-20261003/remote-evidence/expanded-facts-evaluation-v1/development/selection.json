@@ -1,0 +1,51 @@
+{
+  "accuracy": 0.974609375,
+  "candidates": [
+    {
+      "accuracy": 0.962890625,
+      "checkpoint": "/home/ubuntu/cross-family-scale72-20261003/expanded-facts-v1/train/checkpoints/step-00000.pt",
+      "checkpoint_sha256": "98c81b9346a094b091bb262bd2dbfbd2eb8d124d13dfe983893945f1a1b4e21c",
+      "mean_gold_first_token_nll": 0.22185129282684435,
+      "step": 0,
+      "validation_errors": []
+    },
+    {
+      "accuracy": 0.96875,
+      "checkpoint": "/home/ubuntu/cross-family-scale72-20261003/expanded-facts-v1/train/checkpoints/step-00128.pt",
+      "checkpoint_sha256": "9027ed70c790ab3ac624c08c50b1fe8e39f3ab7c1af7e66c8cf6d2aaa77f52fe",
+      "mean_gold_first_token_nll": 0.11517964692012087,
+      "step": 128,
+      "validation_errors": []
+    },
+    {
+      "accuracy": 0.970703125,
+      "checkpoint": "/home/ubuntu/cross-family-scale72-20261003/expanded-facts-v1/train/checkpoints/step-00256.pt",
+      "checkpoint_sha256": "315091c912b3af01d31628e1baa330a04890409d7b91c47758c3f2c3c53f3fd3",
+      "mean_gold_first_token_nll": 0.09825649430404941,
+      "step": 256,
+      "validation_errors": []
+    },
+    {
+      "accuracy": 0.96875,
+      "checkpoint": "/home/ubuntu/cross-family-scale72-20261003/expanded-facts-v1/train/checkpoints/step-00384.pt",
+      "checkpoint_sha256": "d6f03bba085f611f434e4fabfee25946bb2c44c0934d564bfca98c3b195922f8",
+      "mean_gold_first_token_nll": 0.08603989093220497,
+      "step": 384,
+      "validation_errors": []
+    },
+    {
+      "accuracy": 0.974609375,
+      "checkpoint": "/home/ubuntu/cross-family-scale72-20261003/expanded-facts-v1/train/checkpoints/step-00512.pt",
+      "checkpoint_sha256": "6862f4c1a5b83dfe325a73ba066155d4b8ba02c0af4d4667dcfe47124f03cad2",
+      "mean_gold_first_token_nll": 0.08485680854769762,
+      "step": 512,
+      "validation_errors": []
+    }
+  ],
+  "checkpoint": "/home/ubuntu/cross-family-scale72-20261003/expanded-facts-v1/train/checkpoints/step-00512.pt",
+  "checkpoint_sha256": "6862f4c1a5b83dfe325a73ba066155d4b8ba02c0af4d4667dcfe47124f03cad2",
+  "mean_gold_first_token_nll": 0.08485680854769762,
+  "rule": "highest development exact-answer accuracy, then lower first-token NLL, then earliest step",
+  "step": 512,
+  "validation_errors": []
+}

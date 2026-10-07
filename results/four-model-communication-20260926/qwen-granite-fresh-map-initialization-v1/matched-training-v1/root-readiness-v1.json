@@ -1,0 +1,34 @@
+{
+  "approved": true,
+  "capacity": {
+    "bytes": 2540,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/matched-training-v1/root-capacity-v1.json",
+    "sha256": "2d9ab6a742621a846e32895e8b34d0e5f3c0ae664038bb104bb809cc267ae8fb"
+  },
+  "config_sha256": "62416e5c5823a69e5ce930b113be9414baa682a68c5a4413b88d4ffd5d5f8e3a",
+  "cpu_validation": {
+    "bytes": 3058,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/matched-training-v1/root-validate-v1.json",
+    "sha256": "2f4aac3e4c0fc2a204aca849c38117e68c4c55c2922b3ca16ebba59e25c4b364"
+  },
+  "fresh_dev": {
+    "acceptance": {
+      "bytes": 714,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/cohort-v1/cohort-independent-acceptance-v1.json",
+      "sha256": "9e676db5e629060dd5fead36a46070a4a753d9714ddb8bf7ac28904568d98223"
+    },
+    "cohort": {
+      "bytes": 600046,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/cohort-v1/data-v1/cases-v1.json",
+      "sha256": "c66dd295ce08778905c9a1b8a4f02f56137e8402960dbdcab9c44c5316ac6962"
+    }
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reviewed_by": "/root",
+  "route_qualified": false,
+  "schema": "qwen-granite-fresh-map-initialization-paired-training-root-readiness/v1",
+  "verdict": "APPROVE_ONE_FIXED_PAIRED_TRAINING",
+  "winner_selected": false
+}

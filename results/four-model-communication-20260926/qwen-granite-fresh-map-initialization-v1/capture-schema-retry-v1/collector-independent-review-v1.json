@@ -1,0 +1,21 @@
+{
+  "approved": true,
+  "collector": {
+    "bytes": 67089,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/capture-schema-retry-v1/collect_screen.py",
+    "sha256": "a212729690fd6b8dfe4aa40fc05c88c6b4b59f7765a5d8d6609799e3fc98fce6"
+  },
+  "evidence": "Independently verified namespace-only diff against approved isolated stat-loader retry. Exact protocol, collector replay and controls unchanged;15 targeted testsPASS, Ruff and Pyright clean.",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reviewed_by": "/root/local_probe_review",
+  "route_qualified": false,
+  "schema": "qwen-granite-fresh-map-initialization-screen-code-review/v1",
+  "tests": {
+    "bytes": 32470,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/capture-schema-retry-v1/test_collect_screen.py",
+    "sha256": "7bb42271e39c4f34335710c5c51b36843e5877e5267b73ff989eb50702c63596"
+  },
+  "winner_selected": false
+}

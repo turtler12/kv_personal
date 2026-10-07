@@ -8,11 +8,9 @@ import inspect
 import json
 from pathlib import Path
 import re
+import subprocess
 import time
 from typing import Any
-
-import retrieve_record_order_training_v1 as transfer
-
 
 HERE = Path(__file__).resolve().parent
 ROOT = "/home/ubuntu/cross-family-scale72-20261003"
@@ -24,24 +22,31 @@ TRAIN_OUTPUT = "expanded-facts-v1"
 LOCK_ENV = "EXPANDED_FACTS_LOCK_FD"
 MACHINE_ID_SHA256 = "02e63247dd0a532eb1774786341c0e480ebcd2e6afa38b85acdc9eb57c70e251"
 TRAINING_SOURCE_SHA256 = "2e81e7de48f46cd1b499b685cb3e27645bcde69fe276d73ac3e2c4b18409740d"
-MANIFEST_SHA256: str | None = None
+MANIFEST_SHA256: str | None = "d9a79e658128c45d30eb6d66d928b7465dd17eb163ea62a422ffa983e26d2128"
 SOURCE_HASHES: dict[str, str | None] = {
-    "evaluate_expanded_facts_v1.py": None,
-    "supervise_expanded_facts_evaluation_v1.py": None,
+    "evaluate_expanded_facts_v1.py": "eb7d24f62c372b61dca9267aa5aeaa068c2746225474bb791b0e0b3b94c523a2",
+    "supervise_expanded_facts_evaluation_v1.py": "b5e52683191d912384219a88bb2fd6163e84c1ce7a4098981fda4747f060caa8",
 }
-TRAINING_CONFIG_SHA256: str | None = None
-TRAINING_DONE_SHA256: str | None = None
+TRAINING_CONFIG_SHA256: str | None = "8500fad33f853f4480bc009a8cc34079d3a4e6c0e16cd2e21f9bb7d9abfcf1dd"
+TRAINING_DONE_SHA256: str | None = "67788263f74a529f0074b7763c1c5d168695da89095c649603ecdaaf020da524"
 TRAINING_CHECKPOINT_SHA256: dict[str, str | None] = {
-    f"step-{step:05d}.pt": None for step in (0, 128, 256, 384, 512)
+    "step-00000.pt": "98c81b9346a094b091bb262bd2dbfbd2eb8d124d13dfe983893945f1a1b4e21c",
+    "step-00128.pt": "9027ed70c790ab3ac624c08c50b1fe8e39f3ab7c1af7e66c8cf6d2aaa77f52fe",
+    "step-00256.pt": "315091c912b3af01d31628e1baa330a04890409d7b91c47758c3f2c3c53f3fd3",
+    "step-00384.pt": "d6f03bba085f611f434e4fabfee25946bb2c44c0934d564bfca98c3b195922f8",
+    "step-00512.pt": "6862f4c1a5b83dfe325a73ba066155d4b8ba02c0af4d4667dcfe47124f03cad2",
 }
 TRAINING_PROOF_SHA256: dict[str, str | None] = {
-    "training-identity-registry-v1/DONE.json": None,
-    "expanded-facts-v1/prepare/DONE.json": None,
-    "expanded-facts-v1/prepare/independent-audit.json": None,
-    "expanded-facts-v1/smoke/DONE.json": None,
-    "expanded-facts-v1-supervisor.json": None,
-    **{f"expanded-facts-v1-{stage}-exit.json": None
-       for stage in ("registry", "prepare", "audit", "smoke", "train")},
+    "training-identity-registry-v1/DONE.json": "8be4c834cb8673314864dc25d866c0c4dfb070545639c28b2825ce2d158318bf",
+    "expanded-facts-v1/prepare/DONE.json": "74b0b54341003c9663d697bbd6b5e2526aa9edf6b7baef784f49873557c89581",
+    "expanded-facts-v1/prepare/independent-audit.json": "732dc13731405c1d97351c24e56ca963d6c430505f8f3c70be9ea4b526d26195",
+    "expanded-facts-v1/smoke/DONE.json": "224674027ccabeb652101604354b8e64623667eb8d234dcbd0583b3f53638722",
+    "expanded-facts-v1-supervisor.json": "71c3edabebf98ef0cdebcf97f7fec282112796717ff9be578063df1836fa5845",
+    "expanded-facts-v1-registry-exit.json": "ecfb6d2f37ab91269f2f3a20cd445b4f2abefc8b2ba635b40072e6a4b3c129d0",
+    "expanded-facts-v1-prepare-exit.json": "b0def0fde10ef3665572d107c4bdd6982cf0def66755f6f8d34a9b8173dd34c7",
+    "expanded-facts-v1-audit-exit.json": "07df5f42d0bd12bc01aec9106caf6f2359a1a6fed8b23e706a5dc33e81f48589",
+    "expanded-facts-v1-smoke-exit.json": "80b4bfa2095234f930cba4f6696f789d67d3b5c5d7a546cecd072bb87c435893",
+    "expanded-facts-v1-train-exit.json": "edfce4c8cb4482c4dbe7c5f94934ed3416bdf6269d856a1db358cc51cf83cd22",
 }
 MANIFEST_FILE = HERE / "deployment-manifest-expanded-facts-evaluation-v1.json"
 LOCAL_FILES = {name: HERE / name for name in SOURCE_HASHES}
@@ -314,6 +319,29 @@ def render_remote(payload: dict[str, Any]) -> str:
     return script
 
 
+def run_remote(script: str, phase: str) -> dict[str, Any]:
+    timeouts = {"deploy": 180, "preflight": 900, "development": 900}
+    if phase not in timeouts:
+        raise ValueError("only development evaluation phases are authorized")
+    call = subprocess.run(
+        ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=15",
+         "-o", "ServerAliveInterval=20", "-o", "ServerAliveCountMax=3",
+         HOST, f"{ROOT}/runtime-v2/bin/python", "-"],
+        input=script, text=True, capture_output=True, timeout=timeouts[phase], check=False,
+    )
+    if call.returncode:
+        stderr_sha = hashlib.sha256(call.stderr.encode()).hexdigest()
+        raise RuntimeError(f"evaluation remote phase failed with exit {call.returncode}; stderr_sha256={stderr_sha}")
+    try:
+        value = json.loads(call.stdout)
+    except json.JSONDecodeError as error:
+        stdout_sha = hashlib.sha256(call.stdout.encode()).hexdigest()
+        raise RuntimeError(f"evaluation remote phase returned invalid JSON; stdout_sha256={stdout_sha}") from error
+    if not isinstance(value, dict):
+        raise RuntimeError("evaluation remote phase returned a non-object receipt")
+    return value
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("phase", choices=("deploy", "preflight", "development"))
@@ -327,7 +355,7 @@ def main(argv: list[str] | None = None) -> None:
         raise FileExistsError("evaluation client phase already attempted")
     write(reserved, {"phase": args.phase, "started": time.time(), "manifest_sha256": MANIFEST_SHA256})
     try:
-        result = transfer.run_remote(render_remote(payload))
+        result = run_remote(render_remote(payload), args.phase)
         write(receipt, result)
     except BaseException as error:
         write(failed, {"error_type": type(error).__name__,

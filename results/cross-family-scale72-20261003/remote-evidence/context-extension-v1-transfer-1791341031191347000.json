@@ -1,0 +1,121 @@
+{
+  "campaign": "context-extension-v1",
+  "failure_markers_absent": true,
+  "files": {
+    "context-extension-src-v1-deployment.json": {
+      "bytes": 691,
+      "sha256": "d1e3bb7706ca62b1f2cc0b1aaac72942a77128f450913dadcabc4410b0fe5988"
+    },
+    "context-extension-src-v1/deployment-manifest.json": {
+      "bytes": 490,
+      "sha256": "af8dea922885e04a458917f6b35c88ec7b98a52a166d2b8b578726b5fe80972f"
+    },
+    "context-extension-v1-launch-RESERVED.json": {
+      "bytes": 1282,
+      "sha256": "331fc8faab537ae6c42f1cea24fd7ee065bfe751900ae4f36b26c521a4b53780"
+    },
+    "context-extension-v1-launch.json": {
+      "bytes": 1357,
+      "sha256": "37c25bdf58368d83b8ce4cb47c4887c960efe71e9fed05d732ad8599841f091d"
+    },
+    "context-extension-v1/DONE.json": {
+      "bytes": 606,
+      "sha256": "e29b8c7ec51e1d675dea235d8ff7c2430bd9ced4fc19ba226d9fe406593fd158"
+    },
+    "context-extension-v1/audit-exit.json": {
+      "bytes": 241,
+      "sha256": "b87bcc82864df3f1cae0f10dc853e1ab0c7e93bb7b2619e6b8aabe9833ad3ade"
+    },
+    "context-extension-v1/audit/CPU-proof.json": {
+      "bytes": 284980,
+      "sha256": "4a2d1738423886740a75523fb7138fb1d8f4bca65f46af1079e9e1962110d248"
+    },
+    "context-extension-v1/audit/DONE.json": {
+      "bytes": 638,
+      "sha256": "7b81514ee251e085916a96e4a3809f6584cf6a7d03a83ce35f4a531faab86603"
+    },
+    "context-extension-v1/audit/RESERVED.json": {
+      "bytes": 3106,
+      "sha256": "3560713ee6e72ef6f4ed123dd1693e4551354adb63dc1830b9072346999f69e4"
+    },
+    "context-extension-v1/measured-exit.json": {
+      "bytes": 788,
+      "sha256": "f5c1f586a873c00fb787e7a6bd081c33f03199b3df5a8ad9df0baaf9a2ac2c45"
+    },
+    "context-extension-v1/measured/DONE.json": {
+      "bytes": 1900,
+      "sha256": "ab3f0a6c436f4b626a1d8e1858a6b022f5aac43f36ae0e6655dbdbdc5a23af34"
+    },
+    "context-extension-v1/measured/protocol-gates.json": {
+      "bytes": 300,
+      "sha256": "88c82ed2d157af005ee42850449d6226b0a31df1457a73177e63bae6c145eb13"
+    },
+    "context-extension-v1/measured/provenance.json": {
+      "bytes": 10121,
+      "sha256": "7256e181edad6f5a7931adc2c312f4602d6cb49a91aca4cee4622d3a493f8e6a"
+    },
+    "context-extension-v1/measured/rows.jsonl": {
+      "bytes": 4473492,
+      "sha256": "53399408e066b158261ed2da1621452103365adce7a9b1c978b86f55fe1d6a64"
+    },
+    "context-extension-v1/measured/summary.json": {
+      "bytes": 12815,
+      "sha256": "28b10cf974b8c2de8639599c9788236ca5b035546ba10bbd4a6a301df9c18729"
+    },
+    "context-extension-v1/measured/warmup-8k.json": {
+      "bytes": 973,
+      "sha256": "4f29da41f2e8d0643a53a6c987dc02e91d59ef9299036764208ad0d666fc4f55"
+    },
+    "context-extension-v1/prepare-exit.json": {
+      "bytes": 245,
+      "sha256": "937573f5f20ee587c88f239bf0dc33b34fcdda619c61da75af847ae333cada3a"
+    },
+    "context-extension-v1/prepare/DONE.json": {
+      "bytes": 9352,
+      "sha256": "ef9b3382e2a4c4914696d54772e108932cc67364253e2c69d430a58950bd3029"
+    },
+    "context-extension-v1/prepare/RESERVED.json": {
+      "bytes": 1781,
+      "sha256": "77f99f7e124525452d9501c6f025e4b750b3b1fe812e3de99eba8655bfb2761b"
+    },
+    "context-extension-v1/prepare/generation-audit.json": {
+      "bytes": 286480,
+      "sha256": "50c262591e18259d13fdab57e5c17cb648a8a040d660221b34510dc63bb9a0f4"
+    },
+    "context-extension-v1/smoke-exit.json": {
+      "bytes": 787,
+      "sha256": "703b61696819ee5ac9d4d346063c3c3a8f213461043877bd3a51e88721b8f043"
+    },
+    "context-extension-v1/smoke/DONE.json": {
+      "bytes": 1991,
+      "sha256": "37cd5e69461c371c3719879a10138512c874cc98cdf077cab97ad10aeb997dbd"
+    },
+    "context-extension-v1/smoke/protocol-gates.json": {
+      "bytes": 300,
+      "sha256": "88c82ed2d157af005ee42850449d6226b0a31df1457a73177e63bae6c145eb13"
+    },
+    "context-extension-v1/smoke/provenance.json": {
+      "bytes": 10112,
+      "sha256": "977e43dd06ede7716b4fda437b87ecc745f0ca5cbfd37894fa5c6ba5f560edd1"
+    },
+    "context-extension-v1/smoke/rows.jsonl": {
+      "bytes": 70002,
+      "sha256": "a0f91f20f98c80a996e187a0c33c86d407f9b6385a5b50e7008761846dd19b89"
+    },
+    "context-extension-v1/smoke/summary.json": {
+      "bytes": 12543,
+      "sha256": "a4c76ffdad65558b3bedf09f50d76f845d11826963c96983d727803ce65f1489"
+    },
+    "context-extension-v1/smoke/warmup-8k.json": {
+      "bytes": 972,
+      "sha256": "d891b3c3641dd45736909f32df64d0d1136f27107e288e62c5c71ce8062f8a5d"
+    },
+    "context-extension-v1/supervisor.json": {
+      "bytes": 3866,
+      "sha256": "763a1aa5c12708076163a638835cf71aa3a3a6c2158e7fc8af834835b0cb852d"
+    }
+  },
+  "private_cases_or_token_arrays_exported": false,
+  "retrieved_at": 1791341031.1914508,
+  "terminal_graph_verified": true
+}

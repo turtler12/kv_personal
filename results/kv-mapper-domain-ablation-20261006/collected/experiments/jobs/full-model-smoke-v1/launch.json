@@ -1,0 +1,53 @@
+{
+  "pid": 1863773,
+  "started_unix": 1791320123.6523216,
+  "queue_sha256": "86ea6f46f8a161604d499b66a4f5140721607b2f7d1117b952febc0bcdbf430e",
+  "gpus": [
+    0,
+    1
+  ],
+  "inventory": "0, NVIDIA H100 80GB HBM3, 1\n1, NVIDIA H100 80GB HBM3, 1\n",
+  "initial_compute_owners": "",
+  "commands": [
+    {
+      "argv": [
+        "/home/ubuntu/kv-domain-ablation-20261006/.venv/bin/python",
+        "demos/onetriangle-transfer/domain_ablation_train.py",
+        "capture",
+        "--source",
+        "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218",
+        "--target",
+        "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-32B/snapshots/9216db5781bf21249d130ec9da846c4624c16137",
+        "--output",
+        "/home/ubuntu/kv-domain-ablation-20261006/captures/smoke-v1",
+        "--manifest",
+        "/home/ubuntu/kv-domain-ablation-20261006/repo/results/kv-mapper-domain-ablation-20261006/data/smoke/manifests/G.train.jsonl",
+        "--manifest",
+        "/home/ubuntu/kv-domain-ablation-20261006/repo/results/kv-mapper-domain-ablation-20261006/data/smoke/manifests/D.train.jsonl",
+        "--manifest",
+        "/home/ubuntu/kv-domain-ablation-20261006/repo/results/kv-mapper-domain-ablation-20261006/data/smoke/manifests/C.train.jsonl"
+      ],
+      "timeout_seconds": 1800
+    },
+    {
+      "argv": [
+        "/home/ubuntu/kv-domain-ablation-20261006/.venv/bin/python",
+        "demos/onetriangle-transfer/domain_ablation_train.py",
+        "smoke",
+        "--target",
+        "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-32B/snapshots/9216db5781bf21249d130ec9da846c4624c16137",
+        "--captures",
+        "/home/ubuntu/kv-domain-ablation-20261006/captures/smoke-v1",
+        "--output",
+        "/home/ubuntu/kv-domain-ablation-20261006/runs/smoke-v1",
+        "--record-id",
+        "052d645cc42ec9d092f82af0",
+        "--smoke-steps",
+        "4",
+        "--lr",
+        "0.00001"
+      ],
+      "timeout_seconds": 1800
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "free_disk_bytes": 2330009280512,
+  "gpu": {
+    "free_bytes": 63507005440,
+    "total_bytes": 102625181696,
+    "uuid": "GPU-6921986c-762e-7cca-b03f-abc354e13109"
+  },
+  "host_memory": {
+    "available_bytes": 516738449408,
+    "process_rss_bytes": 491454464
+  },
+  "own_bytes": 0,
+  "processes": [],
+  "schema": "qwen-granite-fresh-map-initialization-source-capture-admission/v1",
+  "unix": 1791275855.3785267
+}

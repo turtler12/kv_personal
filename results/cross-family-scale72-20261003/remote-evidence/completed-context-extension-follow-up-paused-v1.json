@@ -1,0 +1,8 @@
+{
+  "automation_id": "finish-llama-to-qwen-scaling-runs",
+  "completion_receipt": "completed-context-extension-delivery-v1.json",
+  "prompt_sha256": "b7fa05b94215113056c3fb6104c465eef74e16ab1b4d3b7becf9e45881515c09",
+  "reason": "User-requested extension completed and validated report, raw JSON and figures delivered; scientific failures retained.",
+  "status": "PAUSED",
+  "verified_at": "2026-10-07T02:49:20.901825+00:00"
+}

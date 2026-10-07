@@ -1,0 +1,3 @@
+........................                                                 [100%]
+24 passed in 4.72s
+[W1006 20:48:17.649741055 AllocatorConfig.cpp:28] Warning: PYTORCH_CUDA_ALLOC_CONF is deprecated, use PYTORCH_ALLOC_CONF instead (function operator())

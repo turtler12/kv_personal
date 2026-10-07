@@ -1,0 +1,61 @@
+{
+  "bundle": {
+    "bytes": 1151,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/stat-loader-retry-v1/bundle-v1.json",
+    "sha256": "7ea282e8ffe8afad90d5e748af0f838682c665cc631ef554b49b5953252232ad"
+  },
+  "code_review": {
+    "bytes": 1121,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/stat-loader-retry-v1/operator-independent-review-v1.json",
+    "sha256": "69ac293e4e3a5542984b7430ac94382253381831a222df0aff16526aa59204a0"
+  },
+  "config": {
+    "bytes": 7696,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/stat-loader-retry-v1/protocol-gh200-v1.json",
+    "sha256": "09cddd3d2253cb3fb514e6b18ee05d22982a369dbec0e9c3234b961040e498f3"
+  },
+  "config_sha256": "09cddd3d2253cb3fb514e6b18ee05d22982a369dbec0e9c3234b961040e498f3",
+  "error": null,
+  "error_type": null,
+  "evidence": [
+    {
+      "action": "capacity",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/stat-loader-retry-v1/capacity-v1.capacity.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 375,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/stat-loader-retry-v1/capacity-v1.capacity.stdout",
+        "sha256": "32e5022a1a41827b3a6b71cec72d5c17de6beae3ebebfd55e8287e841cdefe10"
+      }
+    }
+  ],
+  "finished_unix": 1791268630.686444,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "result": {
+    "attempt_absent": true,
+    "disk_free_bytes": 2330600120320,
+    "free_bytes": 63507005440,
+    "gpu_owners": "",
+    "gpu_uuid": "GPU-6921986c-762e-7cca-b03f-abc354e13109",
+    "host_available_bytes": 516398448640,
+    "lock": {
+      "device": 64769,
+      "inode": 19190451,
+      "path": "/home/ubuntu/model-mesh-20260926/.counterfactual-cuda-fp32.lock"
+    },
+    "lock_free": true,
+    "observed_unix": 1791268630.6805923
+  },
+  "route_qualified": false,
+  "schema": "qwen-granite-fresh-map-initialization-screen-operator-receipt/v1",
+  "stage": "capacity",
+  "started_unix": 1791268629.386112,
+  "success": true,
+  "winner_selected": false
+}

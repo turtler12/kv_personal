@@ -1,0 +1,25 @@
+{
+  "augmentation_records_sha256": "3a5f3146fc14e038203dec15df2f33e5ca9fbc3804fa4b467f08332fc35b7846",
+  "augmentation_seed": 202610052,
+  "captures_persisted": false,
+  "cpu_only": true,
+  "development_or_final_text_used": false,
+  "fixed_positions": 0,
+  "non_fact_bytes_preserved": true,
+  "permutation_draws": {
+    "max": 46,
+    "min": 1
+  },
+  "preserved_directed_adjacencies": 0,
+  "qa_mapping_preserved": true,
+  "questions": 16384,
+  "record_order_augmentations_sha256": "40b28d1422515bbd834d7bca9d6592c4ad4dd5abbca8e661280910dabef5b271",
+  "records_per_context": 8,
+  "schema_version": "scale72-record-order-augmentation-audit/v1",
+  "source_target_token_geometry_preserved": true,
+  "supervised_tokens": 32768,
+  "total_contexts": 2048,
+  "unique_base_ids": 512,
+  "unique_factual_identities": 1024,
+  "updates": 512
+}

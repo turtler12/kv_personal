@@ -1,0 +1,23 @@
+{
+  "approved": true,
+  "cases": 32,
+  "forwards": 416,
+  "inner_timeout_seconds": 480,
+  "native_ram_bytes": 402710528,
+  "promotion_allowed": false,
+  "proposal": {
+    "bytes": 5517,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/fresh-dev-evaluation-manifest-repair-v1/NEXT-DIAGNOSTIC.md",
+    "sha256": "bca3f4ff87ec5da82fd7ea96f73cbf5ef68fcc24e261c2ab1bc516eaadadaf70"
+  },
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "resource_rows": 102,
+  "reviewed_by": "/root/local_probe_review",
+  "route_qualified": false,
+  "schema": "fixed-endpoint-film-block-bypass-plan-review/v1",
+  "scope": "TRAIN-only whole-block directional contribution at one co-adapted fixed endpoint; no mechanism or quality-certification claims",
+  "timeout_seconds": 600,
+  "verdict": "APPROVE",
+  "winner_selected": false
+}

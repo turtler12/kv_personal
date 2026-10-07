@@ -1,0 +1,71 @@
+{
+  "approved": true,
+  "files": {
+    "build_capture_bundle.py": {
+      "bytes": 19781,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/fresh-dev-capture-v1/build_capture_bundle.py",
+      "sha256": "1eff1630493f2481daed80ebafa7deb5fed7d94d70dcb70e8bfd2103e425d090"
+    },
+    "build_capture_runtime.py": {
+      "bytes": 18008,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/fresh-dev-capture-v1/build_capture_runtime.py",
+      "sha256": "8a36b6761dea7eb3a3586ce9c22191f1f2caf554e5a19ad3300156449d9c1a7d"
+    },
+    "collect_capture.py": {
+      "bytes": 102695,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/fresh-dev-capture-v1/collect_capture.py",
+      "sha256": "5bc1da1eec2a964d2c2fbb083610405d60719f739204fe755f276d09d1f6afa9"
+    },
+    "dispatch_capture.py": {
+      "bytes": 24683,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/fresh-dev-capture-v1/dispatch_capture.py",
+      "sha256": "e03c9a3d472de50dd67836c4a32f3069beafd78e2d9348be12c4deb46e33ccfa"
+    },
+    "operate_capture.py": {
+      "bytes": 1210,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/fresh-dev-capture-v1/operate_capture.py",
+      "sha256": "fde393a2de729bba40bf1a6867438df72e8c35b22ae867d7bebb8c1039854e0f"
+    },
+    "publish_bundle.py": {
+      "bytes": 5456,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/fresh-dev-capture-v1/publish_bundle.py",
+      "sha256": "d1cee8d3ceecd68211fe8352f53a04a19ff4cf579748af61bbdb255331ea6fd8"
+    },
+    "test_build_capture_bundle.py": {
+      "bytes": 9065,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/fresh-dev-capture-v1/test_build_capture_bundle.py",
+      "sha256": "cc30b7e4d09b2df066fa52874471296c6f5212eb51ae5167dc40d6ad7edf73b9"
+    },
+    "test_build_capture_runtime.py": {
+      "bytes": 14020,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/fresh-dev-capture-v1/test_build_capture_runtime.py",
+      "sha256": "ed05c96c7d2fd1ff1a4d49404848bcff5bf1aea875991d86a2334f282351aafc"
+    },
+    "test_collect_capture.py": {
+      "bytes": 6026,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/fresh-dev-capture-v1/test_collect_capture.py",
+      "sha256": "0227f479b1353c557904a2d92a245ffb1032df728ebf7dfb6b6994f38d3786aa"
+    },
+    "test_dispatch_capture.py": {
+      "bytes": 14243,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/fresh-dev-capture-v1/test_dispatch_capture.py",
+      "sha256": "85d0dc8ea7e894e4d7306cb9b6f02adfb76b532d297d7f6837ce074d280908b0"
+    },
+    "test_publish_bundle.py": {
+      "bytes": 1939,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/fresh-dev-capture-v1/test_publish_bundle.py",
+      "sha256": "aa888ddcb876fd941b91878cf0d0d4cf19e51f330b3a8253a035695406036a73"
+    }
+  },
+  "promotion_allowed": false,
+  "pyright_errors": 0,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reviewed_by": "/root/local_probe_review",
+  "route_qualified": false,
+  "ruff_passed": true,
+  "schema": "fresh-map-dev-source-capture-code-review/v1",
+  "tests_passed": 39,
+  "verdict": "APPROVE_SOURCE_ONLY_CAPTURE_PAYLOAD",
+  "winner_selected": false
+}

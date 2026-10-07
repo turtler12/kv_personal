@@ -1,0 +1,31 @@
+{
+  "campaign_processes": {
+    "exit_code": 1,
+    "rows": []
+  },
+  "gpu_capacity": {
+    "exit_code": 0,
+    "rows": [
+      "0, GPU-f8302f61-3a57-df07-2e7b-f7b6b28a89d7, 81080, 0",
+      "1, GPU-01546b89-6962-883d-f7ba-1f9cf415857f, 81080, 0",
+      "2, GPU-b4b39a16-29bd-a4b2-319f-2972dbf09d01, 81080, 0",
+      "3, GPU-6256d5d8-157e-8e41-85e2-8b2ff6dcd06b, 81080, 0",
+      "4, GPU-ea009b3e-2d3e-9919-80ab-32f9d9c9643f, 63115, 0",
+      "5, GPU-1eb2f5ea-1cb6-f9c0-dd7e-623b52618563, 47535, 0",
+      "6, GPU-780a85bb-fa82-8b95-d13c-f974ec48477b, 47517, 0",
+      "7, GPU-1376d956-093f-18f2-7bed-cdb5f616ad61, 16931, 0"
+    ]
+  },
+  "gpu_processes": {
+    "exit_code": 0,
+    "rows": [
+      "2509666, GPU-ea009b3e-2d3e-9919-80ab-32f9d9c9643f, 17956",
+      "2509666, GPU-1eb2f5ea-1cb6-f9c0-dd7e-623b52618563, 33536",
+      "2509666, GPU-780a85bb-fa82-8b95-d13c-f974ec48477b, 33554",
+      "2518292, GPU-1376d956-093f-18f2-7bed-cdb5f616ad61, 64140"
+    ]
+  },
+  "host": "209.20.157.40",
+  "protected_host_accessed": false,
+  "time": 1791325107.1162589
+}

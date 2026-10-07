@@ -1,0 +1,52 @@
+{
+  "approved": true,
+  "files": {
+    "mechanism-source-citations.json": {
+      "bytes": 2361,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/user-results-20261006/mechanism-source-citations.json",
+      "sha256": "56a7b934c936ddc195cd20e3d382facba62a432514f46a9833792e87fdb1f97a"
+    },
+    "mechanism.pdf": {
+      "bytes": 36817,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/user-results-20261006/mechanism.pdf",
+      "sha256": "1c840170f1764103c41619be73efd531aba401cb88182bfb9a000dd72485054d"
+    },
+    "mechanism.png": {
+      "bytes": 479314,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/user-results-20261006/mechanism.png",
+      "sha256": "df5c9773ef2d657112c05e898695c00d4ff64a38d7d3ba30c12e8b4eebf7e390"
+    },
+    "plot_results.py": {
+      "bytes": 10673,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/user-results-20261006/plot_results.py",
+      "sha256": "3406b7b89218fa6b91a0f3e1e7e891d8dced75beba6e130f49453b7e3e13a19c"
+    },
+    "qualification-status-snapshot.json": {
+      "bytes": 524,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/user-results-20261006/qualification-status-snapshot.json",
+      "sha256": "703037923d89ff5609ef06802f895eeb74a09a86ba226243bc15adc2d8079a5a"
+    },
+    "results-data.json": {
+      "bytes": 4569,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/user-results-20261006/results-data.json",
+      "sha256": "a964a71a91798fcf10e5d952ab0cec46498f31db64b33e0e8165c5c751e8451d"
+    },
+    "results-overview.pdf": {
+      "bytes": 45503,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/user-results-20261006/results-overview.pdf",
+      "sha256": "0ef73edd19b00b387ee98ea75b5bc49048846c916274ad2d10fb7cda9ab67dcd"
+    },
+    "results-overview.png": {
+      "bytes": 392638,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/user-results-20261006/results-overview.png",
+      "sha256": "d5a5d5f4f46ab6750cd31a0a92154fbd12f4a5c5b6de4363f7a3b81720a67fc7"
+    }
+  },
+  "numerical_recomputation_exact": true,
+  "quality_certified": false,
+  "recorded_by": "/root",
+  "reviewed_by": "/root/local_probe_review",
+  "schema": "cross-model-user-graph-review/v1",
+  "source_bindings_checked": true,
+  "visual_review_passed": true
+}

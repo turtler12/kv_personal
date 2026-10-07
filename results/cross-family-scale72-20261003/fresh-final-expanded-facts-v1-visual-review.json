@@ -1,0 +1,58 @@
+{
+  "canonical_validation_sha256": "95ed1757972c13601fe4544726913eb216619ad412a553c92d5b09138a243ca9",
+  "checks": {
+    "eos_and_generalization_limits_disclosed": true,
+    "labels_legible": true,
+    "latency_values_and_paired_savings_match_canonical": true,
+    "legends_and_axes_complete": true,
+    "no_clipped_or_overlapping_text": true,
+    "png_pdf_content_consistent": true,
+    "quality_values_match_canonical": true,
+    "sample_size_and_shared_bases_disclosed": true,
+    "timing_boundary_and_3_vs_4_gpu_placement_disclosed": true
+  },
+  "figure_manifest_sha256": "c6fd0c82b13ea0b6da122b2c2f465c2712dd56b52e39714e0fa2462e875aca27",
+  "files": {
+    "fresh-final-expanded-facts-v1-latency.pdf": "ff143e3e3e22f9199c289920d0d610b914a0661abfc3e049f3be6d619bd7218d",
+    "fresh-final-expanded-facts-v1-latency.png": "b75c85aea6dd480b299674a102f53bf503947b7718e6c93b2914326633bc2d26",
+    "fresh-final-expanded-facts-v1-quality.pdf": "871a63d5f8c979586429eca92ebe8f3abeb095b1c28754a7ecf9bf97fb3423be",
+    "fresh-final-expanded-facts-v1-quality.png": "45a603b54e9950d1d85dbb3ceef3a3290bf24bacd31805fcb2b78c71135a5bdb"
+  },
+  "inspected_images": {
+    "fresh-final-expanded-facts-v1-latency.png": {
+      "sha256": "b75c85aea6dd480b299674a102f53bf503947b7718e6c93b2914326633bc2d26",
+      "size_pixels": [
+        2068,
+        1584
+      ]
+    },
+    "fresh-final-expanded-facts-v1-quality.png": {
+      "sha256": "45a603b54e9950d1d85dbb3ceef3a3290bf24bacd31805fcb2b78c71135a5bdb",
+      "size_pixels": [
+        2068,
+        1584
+      ]
+    },
+    "tmp/pdfs/fresh-final-v1/latency.png": {
+      "sha256": "adb9785726201cec1a2b3d4874024c61e8e6fe42a5f335a8a2e3913f2b3a9f38",
+      "size_pixels": [
+        1128,
+        864
+      ]
+    },
+    "tmp/pdfs/fresh-final-v1/quality.png": {
+      "sha256": "e7cd2b07483485fe14f86f95d5f73c37d5071b616207b83f92e1c3a5499d5a53",
+      "size_pixels": [
+        1128,
+        864
+      ]
+    }
+  },
+  "issues": [],
+  "pdf_pages_each": 1,
+  "pdf_renderer": "Poppler pdftoppm at120dpi",
+  "reviewer": "root visual inspection",
+  "schema_version": "expanded-facts-fresh-final-figure-visual-review/v1",
+  "status": "passed",
+  "time": 1791325066.6741068
+}

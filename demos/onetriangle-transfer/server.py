@@ -274,6 +274,7 @@ class StudioServer(ThreadingHTTPServer):
         results=DEFAULT_RESULTS,
         qasper_results_path=DEFAULT_QASPER_RESULTS,
         musique_results_path=DEFAULT_QASPER_RESULTS,
+        chat_enabled=False,
     ):
         super().__init__(address, Handler)
         self.backend = backend
@@ -281,27 +282,34 @@ class StudioServer(ThreadingHTTPServer):
         self.results = Path(results)
         self.qasper_results = Path(qasper_results_path)
         self.musique_results = Path(musique_results_path)
+        self.chat_enabled = bool(chat_enabled)
         self.operation_lock = threading.Lock()
         self.log_lock = threading.Lock()
 
+    def _backend_request(self, path, payload=None):
+        raw = None if payload is None else json.dumps(payload).encode()
+        request = Request(
+            self.backend + path,
+            data=raw,
+            headers={"Content-Type": "application/json"},
+        )
+        try:
+            with urlopen(request, timeout=600) as response:
+                return json.load(response)
+        except HTTPError as exc:
+            body = json.loads(exc.read())
+            error = body.get("error", str(exc))
+            if isinstance(error, dict):
+                error = error.get("message", str(exc))
+            raise APIError(exc.code, error) from exc
+        except (URLError, TimeoutError) as exc:
+            raise APIError(
+                503, "GPU worker unavailable. Start the worker and SSH tunnel."
+            ) from exc
+
     def execute(self, action, payload=None):
         if self.backend:
-            raw = None if payload is None else json.dumps(payload).encode()
-            request = Request(
-                self.backend + "/api/" + action,
-                data=raw,
-                headers={"Content-Type": "application/json"},
-            )
-            try:
-                with urlopen(request, timeout=600) as response:
-                    return json.load(response)
-            except HTTPError as exc:
-                body = json.loads(exc.read())
-                raise APIError(exc.code, body.get("error", str(exc))) from exc
-            except (URLError, TimeoutError) as exc:
-                raise APIError(
-                    503, "GPU worker unavailable. Start the worker and SSH tunnel."
-                ) from exc
+            return self._backend_request("/api/" + action, payload)
         if self.engine is None:
             raise APIError(503, "GPU worker is not configured.")
         if action == "health":
@@ -327,6 +335,78 @@ class StudioServer(ThreadingHTTPServer):
         finally:
             self.operation_lock.release()
 
+    def chat_health(self):
+        if not self.chat_enabled:
+            raise APIError(404, "Chat endpoint is not enabled.")
+        if self.backend:
+            return self._backend_request("/health")
+        if self.engine is None:
+            raise APIError(503, "GPU worker is not configured.")
+        health = self.engine.health()
+        registry = self.engine.models()
+        edges = registry.get("mapped_edges", [])
+        mapped_ready = bool(edges) and all(edge.get("loaded") for edge in edges)
+        ready = bool(health.get("ready")) and mapped_ready
+        return {
+            "status": (
+                "ready" if ready else ("error" if health.get("error") else "loading")
+            ),
+            "ready": ready,
+            "models_loaded": sorted(health.get("loaded_models", [])),
+            "mappers_loaded": sorted(health.get("loaded_mappers", [])),
+            "error": health.get("error"),
+        }
+
+    def chat_models(self):
+        if not self.chat_enabled:
+            raise APIError(404, "Chat endpoint is not enabled.")
+        if self.backend:
+            return self._backend_request("/v1/models")
+        if self.engine is None:
+            raise APIError(503, "GPU worker is not configured.")
+        models = self.engine.models().get("models", [])
+        return {
+            "object": "list",
+            "data": [
+                {
+                    "id": item["id"] if isinstance(item, dict) else item,
+                    "object": "model",
+                    "created": 0,
+                    "owned_by": "onetriangle",
+                }
+                for item in models
+            ],
+        }
+
+    def chat_completion(self, payload):
+        if not self.chat_enabled:
+            raise APIError(404, "Chat endpoint is not enabled.")
+        if not self.operation_lock.acquire(blocking=False):
+            raise APIError(429, "GPU worker is busy; retry the request shortly.")
+        try:
+            if self.backend:
+                result = self._backend_request("/v1/chat/completions", payload)
+            else:
+                if self.engine is None:
+                    raise APIError(503, "GPU worker is not configured.")
+                result = self.engine.chat_completion(payload)
+            event = {
+                "time": time.time(),
+                "action": "chat.completion",
+                "model": result.get("model"),
+                "usage": result.get("usage"),
+            }
+            diagnostics = result.get("onetriangle")
+            if isinstance(diagnostics, dict):
+                event["mode"] = diagnostics.get("mode")
+                event["timing_ms"] = diagnostics.get("timing_ms")
+            self.results.mkdir(parents=True, exist_ok=True)
+            with self.log_lock, (self.results / "events.jsonl").open("a") as stream:
+                stream.write(json.dumps(event) + "\n")
+            return result
+        finally:
+            self.operation_lock.release()
+
 
 class APIError(Exception):
     def __init__(self, status, message):
@@ -335,6 +415,8 @@ class APIError(Exception):
 
 
 class Handler(BaseHTTPRequestHandler):
+    # StudioServer is the only constructor for this request handler.
+    server: StudioServer  # pyright: ignore[reportIncompatibleVariableOverride]
     server_version = "OneTriangleLocal/1"
 
     def log_message(self, format, *args):
@@ -367,7 +449,26 @@ class Handler(BaseHTTPRequestHandler):
             if parsed.scheme != "http" or parsed.netloc != self.headers.get("Host"):
                 raise APIError(403, "Cross-origin requests are disabled.")
 
-    def handle_error(self, exc):
+    def handle_error(self, exc, *, openai=False):
+        if openai:
+            status = exc.status if isinstance(exc, APIError) else 400
+            if not isinstance(
+                exc, (APIError, ValueError, TypeError, json.JSONDecodeError)
+            ):
+                status = 500
+            param = getattr(exc, "param", None)
+            code = "server_error" if status >= 500 else "invalid_request_error"
+            return self.send(
+                status,
+                {
+                    "error": {
+                        "message": "Inference failed; inspect the worker." if status == 500 else str(exc),
+                        "type": code,
+                        "param": param,
+                        "code": code,
+                    }
+                },
+            )
         if isinstance(exc, APIError):
             self.send(exc.status, {"error": str(exc)})
         elif isinstance(exc, KeyError):
@@ -381,6 +482,11 @@ class Handler(BaseHTTPRequestHandler):
         try:
             self.validate_origin()
             path = urlparse(self.path).path
+            if path == "/health":
+                health = self.server.chat_health()
+                return self.send(200 if health.get("ready") else 503, health)
+            if path == "/v1/models":
+                return self.send(200, self.server.chat_models())
             if path in {"/", "/index.html"}:
                 return self.send(
                     200, (HERE / "index.html").read_bytes(), "text/html; charset=utf-8"
@@ -482,12 +588,32 @@ class Handler(BaseHTTPRequestHandler):
                 )
             raise APIError(404, "Route not found.")
         except Exception as exc:
-            self.handle_error(exc)
+            request_path = urlparse(self.path).path
+            self.handle_error(
+                exc,
+                openai=request_path.startswith("/v1/") or request_path == "/health",
+            )
 
     def do_POST(self):
         try:
             self.validate_origin()
             path = urlparse(self.path).path
+            openai = path == "/v1/chat/completions"
+            if openai:
+                if (
+                    self.headers.get("Content-Type", "").split(";")[0]
+                    != "application/json"
+                ):
+                    raise APIError(415, "Content-Type must be application/json.")
+                length = int(self.headers.get("Content-Length", "0"))
+                if not 0 < length <= 1_000_000:
+                    raise APIError(
+                        413, "JSON body must be between 1 and 1,000,000 bytes."
+                    )
+                payload = json.loads(self.rfile.read(length))
+                if not isinstance(payload, dict):
+                    raise ValueError("JSON body must be an object.")
+                return self.send(200, self.server.chat_completion(payload))
             action = path.removeprefix("/api/")
             if path != "/api/" + action or action not in ACTIONS:
                 raise APIError(404, "Route not found.")
@@ -501,7 +627,9 @@ class Handler(BaseHTTPRequestHandler):
                 raise ValueError("JSON body must be an object.")
             return self.send(200, self.server.execute(action, payload))
         except Exception as exc:
-            self.handle_error(exc)
+            self.handle_error(
+                exc, openai=urlparse(self.path).path == "/v1/chat/completions"
+            )
 
 
 def main():
@@ -512,6 +640,11 @@ def main():
         "--engine",
         action="store_true",
         help="Load actual Qwen checkpoints on this machine",
+    )
+    parser.add_argument(
+        "--chat",
+        action="store_true",
+        help="Enable OpenAI-compatible chat routes and validate chat models at startup",
     )
     parser.add_argument("--results", type=Path, default=DEFAULT_RESULTS)
     parser.add_argument("--qasper-results", type=Path, default=DEFAULT_QASPER_RESULTS)
@@ -528,6 +661,8 @@ def main():
         from engine import TransferEngine
 
         engine = TransferEngine()
+        if args.chat:
+            engine.prepare_chat()
     server = StudioServer(
         ("127.0.0.1", args.port),
         backend=args.backend,
@@ -535,6 +670,7 @@ def main():
         results=args.results,
         qasper_results_path=args.qasper_results,
         musique_results_path=args.musique_results,
+        chat_enabled=args.chat,
     )
     print(f"OneTriangle Cache Studio: http://127.0.0.1:{args.port}", flush=True)
     try:

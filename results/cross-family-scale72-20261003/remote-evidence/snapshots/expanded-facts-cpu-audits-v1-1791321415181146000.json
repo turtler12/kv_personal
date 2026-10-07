@@ -1,0 +1,27 @@
+{
+  "complete": false,
+  "hardware": {
+    "compute": "2509666, GPU-ea009b3e-2d3e-9919-80ab-32f9d9c9643f, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n2509666, GPU-1eb2f5ea-1cb6-f9c0-dd7e-623b52618563, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n2509666, GPU-780a85bb-fa82-8b95-d13c-f974ec48477b, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n2518292, GPU-1376d956-093f-18f2-7bed-cdb5f616ad61, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n",
+    "gpus": "0, 0, 0\n1, 0, 0\n2, 0, 0\n3, 0, 0\n4, 17965, 0\n5, 33545, 0\n6, 33563, 0\n7, 64149, 0\n"
+  },
+  "kind": "completed_cpu_audits",
+  "logs": {},
+  "logs_transferred": false,
+  "private_payloads_transferred": false,
+  "receipts": {
+    "launch.json": {
+      "completed_evaluation_supervisor_sha256": "21c1506f71e06a48165fa83c2ceb52c4120942e404e7a7b75ae8ecf5d22709d0",
+      "cpu_only": true,
+      "inherited_campaign_lock": true,
+      "lock_inode": 26062851,
+      "phase": "post-development-cpu-audits",
+      "pid": 2745510,
+      "runner_sha256": "79def3a8f785ed3989cf675401e9d3b80d7d8801729eb506ddae3d17f3afe957",
+      "source_manifest_sha256": "089c19556dc6d3d7705ee4154183c0b70791927a5610df9fb0a97bed070635f5",
+      "started": 1791321234.2464066
+    }
+  },
+  "remote_root": "/home/ubuntu/cross-family-scale72-20261003",
+  "retrieved_files": [],
+  "time": 1791321414.7758899
+}

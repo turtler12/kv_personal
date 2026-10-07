@@ -1,0 +1,10 @@
+{
+  "pid": 2908842,
+  "supervisor_pid": 2908834,
+  "gpus": "0,1,2",
+  "command": [
+    "/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python",
+    "results/onetriangle-inference-endpoint-20261007/probe_boundaries.py"
+  ],
+  "started": 1791412822.8914125
+}

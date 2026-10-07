@@ -1,0 +1,27 @@
+{
+  "exit.json": null,
+  "failure": null,
+  "fresh_evaluated_direct_primary_monotone_2ff7d727": {
+    "last": null,
+    "updates": 0
+  },
+  "fresh_normalized_depth": {
+    "last": null,
+    "updates": 0
+  },
+  "gpu_owners": "581229, /home/ubuntu/model-mesh-20260926/runtime/bin/python, 32186 MiB\n",
+  "launch.json": {
+    "config_sha256": "62416e5c5823a69e5ce930b113be9414baa682a68c5a4413b88d4ffd5d5f8e3a",
+    "cublas_workspace_config": ":4096:8",
+    "monitor_pid": 581228,
+    "pid": 581229,
+    "promotion_allowed": false,
+    "qualification_allowed": false,
+    "quality_certified": false,
+    "route_qualified": false,
+    "started_unix": 1791273030.1971226,
+    "timeout_seconds": 3600,
+    "winner_selected": false
+  },
+  "observed_unix": 1791273079.988473
+}

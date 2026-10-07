@@ -1,0 +1,26 @@
+{
+  "approved": true,
+  "availability_result_read": false,
+  "contract": {
+    "bytes": 2908,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/prospective-selection-contract-candidate-v1.json",
+    "sha256": "cd724c51ddf2aa848dda705723f092bf9af11be4a166364d7ab793e528e45a82"
+  },
+  "fixed_counts": "64 cases,32/bucket,8/quartile; case and article disjoint; no fallback",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "recorded_by": "/root",
+  "reviewed_at_utc": "2026-10-06T05:56:05.013997+00:00",
+  "reviewed_by": "/root/local_probe_review",
+  "route_qualified": false,
+  "schema": "qwen-granite-fresh-map-initialization-selection-contract-review/v1",
+  "seeds": {
+    "bytes": 1399,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/selection-seeds-candidate-v1.json",
+    "sha256": "c4363280048b62181c260e72456a12ff49b3912e8b5065a7e136d8c09fca5572"
+  },
+  "selection_performed": false,
+  "verdict": "APPROVE_PROSPECTIVE_OUTCOME_BLIND_DEV64_CONTRACT",
+  "winner_selected": false
+}

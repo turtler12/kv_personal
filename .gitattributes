@@ -2,3 +2,4 @@
 results/** binary
 # Preserve pinned upstream model-metadata bytes and their recorded hashes.
 data/public-four-model-dependencies-20261005/** binary
+results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/matched-training-v1/raw-metadata-collection-v1.stdout filter=lfs diff=lfs merge=lfs -text

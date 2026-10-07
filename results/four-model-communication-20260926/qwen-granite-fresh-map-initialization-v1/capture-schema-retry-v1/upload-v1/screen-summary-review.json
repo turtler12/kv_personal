@@ -1,0 +1,30 @@
+{
+  "approved": true,
+  "numeric_only_not_training_authorization": true,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "recorded_by": "/root",
+  "reference_summary": {
+    "bytes": 22152,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-input-normalization-diagnostic-v1/summarize_normalization.py",
+    "sha256": "175baa462769897cde7ad48972350c10ff9fde63dc7d17dca4f33f71548d7f62"
+  },
+  "reviewed_at_utc": "2026-10-06T05:55:02.384290+00:00",
+  "reviewed_by": "/root/local_probe_review",
+  "route_qualified": false,
+  "schema": "qwen-granite-fresh-map-initialization-screen-summary-review/v1",
+  "summary": {
+    "bytes": 7082,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/summarize_screen.py",
+    "sha256": "1382eb68eebdd1b8e33269c767e776fd0f2188ff9e43dbfd95185e3713e9784c"
+  },
+  "tests": {
+    "bytes": 4938,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/test_summarize_screen.py",
+    "sha256": "7d855481604c3c3a8d82a6c9101f475dffaf4cdc18da232a5dd6b25782c833d3"
+  },
+  "tests_passed": 20,
+  "verdict": "APPROVE_FIXED_FRESH_MAP_SCREEN_SUMMARY",
+  "winner_selected": false
+}

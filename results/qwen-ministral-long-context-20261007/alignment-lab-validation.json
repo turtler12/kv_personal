@@ -1,0 +1,19 @@
+{
+  "timestamp": "2026-10-07T19:33:47.803537+00:00",
+  "event": "local_sparse_alignment_prototype_verified",
+  "files": {
+    "alignment_lab.py": "243167999252adf0545ed936c9f7ecd92aff36bf72a9d0c6be0ed8d6005c6910",
+    "test_alignment_lab.py": "2f483a348de29887763de855914b09fc61fc823ab118bd4db276bbaa90bf98b2"
+  },
+  "pytest": "126 passed, 1 skipped in 7.65s",
+  "compile": "passed",
+  "whitespace": "passed",
+  "pending_v004_hashes": "all seven unchanged",
+  "remote_actions": false,
+  "gpu_actions": false,
+  "new_model_outcomes": false,
+  "prototype_scope": "lab-only; not integrated into calibration/train/evaluate",
+  "cpu_benchmark": "alignment-lab-cpu-benchmark.json",
+  "acceptance_gates_unchanged": true,
+  "source_upload_approval": "pending"
+}

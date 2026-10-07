@@ -25,19 +25,26 @@ LOCK_ENV = "EXPANDED_FACTS_LOCK_FD"
 SOURCE_FILES = {"evaluate_expanded_facts_v1.py", "supervise_expanded_facts_evaluation_v1.py"}
 TRAINING_SOURCE_SHA256 = "2e81e7de48f46cd1b499b685cb3e27645bcde69fe276d73ac3e2c4b18409740d"
 PRODUCTION_MANIFEST_SHA256 = "58a3d5c807d21be5fff3a0a279b2fb6935fda5df1f11e59f19dd7d5463e951f6"
-TRAINING_CONFIG_SHA256: str | None = None
-TRAINING_DONE_SHA256: str | None = None
+TRAINING_CONFIG_SHA256: str | None = "8500fad33f853f4480bc009a8cc34079d3a4e6c0e16cd2e21f9bb7d9abfcf1dd"
+TRAINING_DONE_SHA256: str | None = "67788263f74a529f0074b7763c1c5d168695da89095c649603ecdaaf020da524"
 TRAINING_CHECKPOINT_SHA256: dict[str, str | None] = {
-    f"step-{step:05d}.pt": None for step in (0, 128, 256, 384, 512)
+    "step-00000.pt": "98c81b9346a094b091bb262bd2dbfbd2eb8d124d13dfe983893945f1a1b4e21c",
+    "step-00128.pt": "9027ed70c790ab3ac624c08c50b1fe8e39f3ab7c1af7e66c8cf6d2aaa77f52fe",
+    "step-00256.pt": "315091c912b3af01d31628e1baa330a04890409d7b91c47758c3f2c3c53f3fd3",
+    "step-00384.pt": "d6f03bba085f611f434e4fabfee25946bb2c44c0934d564bfca98c3b195922f8",
+    "step-00512.pt": "6862f4c1a5b83dfe325a73ba066155d4b8ba02c0af4d4667dcfe47124f03cad2",
 }
 TRAINING_PROOF_SHA256: dict[str, str | None] = {
-    "training-identity-registry-v1/DONE.json": None,
-    "expanded-facts-v1/prepare/DONE.json": None,
-    "expanded-facts-v1/prepare/independent-audit.json": None,
-    "expanded-facts-v1/smoke/DONE.json": None,
-    "expanded-facts-v1-supervisor.json": None,
-    **{f"expanded-facts-v1-{stage}-exit.json": None
-       for stage in ("registry", "prepare", "audit", "smoke", "train")},
+    "training-identity-registry-v1/DONE.json": "8be4c834cb8673314864dc25d866c0c4dfb070545639c28b2825ce2d158318bf",
+    "expanded-facts-v1/prepare/DONE.json": "74b0b54341003c9663d697bbd6b5e2526aa9edf6b7baef784f49873557c89581",
+    "expanded-facts-v1/prepare/independent-audit.json": "732dc13731405c1d97351c24e56ca963d6c430505f8f3c70be9ea4b526d26195",
+    "expanded-facts-v1/smoke/DONE.json": "224674027ccabeb652101604354b8e64623667eb8d234dcbd0583b3f53638722",
+    "expanded-facts-v1-supervisor.json": "71c3edabebf98ef0cdebcf97f7fec282112796717ff9be578063df1836fa5845",
+    "expanded-facts-v1-registry-exit.json": "ecfb6d2f37ab91269f2f3a20cd445b4f2abefc8b2ba635b40072e6a4b3c129d0",
+    "expanded-facts-v1-prepare-exit.json": "b0def0fde10ef3665572d107c4bdd6982cf0def66755f6f8d34a9b8173dd34c7",
+    "expanded-facts-v1-audit-exit.json": "07df5f42d0bd12bc01aec9106caf6f2359a1a6fed8b23e706a5dc33e81f48589",
+    "expanded-facts-v1-smoke-exit.json": "80b4bfa2095234f930cba4f6696f789d67d3b5c5d7a546cecd072bb87c435893",
+    "expanded-facts-v1-train-exit.json": "edfce4c8cb4482c4dbe7c5f94934ed3416bdf6269d856a1db358cc51cf83cd22",
 }
 ACCEPTANCE_GATE_COUNT = 79
 
@@ -265,8 +272,13 @@ def require_fresh() -> None:
 
 def validate_done(path: Path, code: int) -> tuple[dict[str, Any], dict[str, Any], bool]:
     done = read(path)
-    accepted = done.get("accepted") is True
+    if type(code) is not int or type(done.get("exit_code")) is not int or type(done.get("accepted")) is not bool:
+        raise RuntimeError("development DONE scalar types differ")
+    accepted = done["accepted"]
     verdict = "ACCEPTED.json" if accepted else "REJECTED.json"
+    other_verdict = "REJECTED.json" if accepted else "ACCEPTED.json"
+    if not (path.parent / verdict).is_file() or (path.parent / other_verdict).exists():
+        raise RuntimeError("development verdict markers are not mutually exclusive")
     verdict_value = read(path.parent / verdict)
     gates = verdict_value.get("acceptance_gates")
     if (done.get("schema_version") != "scale72-length-adaptation-evaluation/v1"
@@ -309,6 +321,8 @@ def verify_development(evaluator: Any, checkpoints: dict[str, str], code: int) -
     if (len(rows) != 3840 or verdict.get("acceptance_gates") != recomputed
             or not isinstance(candidates, list)
             or [row.get("step") for row in candidates] != [0, 128, 256, 384, 512]
+            or selected.parent != TRAIN_OUTPUT / "train/checkpoints"
+            or selected != TRAIN_OUTPUT / "train/checkpoints" / selected.name
             or selected.name not in checkpoints or not selected.is_file()
             or checkpoints[selected.name] != selection.get("checkpoint_sha256")
             or sha(selected) != selection.get("checkpoint_sha256")

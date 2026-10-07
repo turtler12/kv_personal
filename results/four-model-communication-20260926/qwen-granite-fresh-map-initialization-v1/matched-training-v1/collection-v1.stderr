@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "<string>", line 13, in <module>
+  File "/home/ubuntu/model-mesh-20260926/qwen-granite-fresh-map-initialization-v1/matched-training-v1/code-v1/collect_training.py", line 1733, in <module>
+    raise SystemExit(main())
+  File "/home/ubuntu/model-mesh-20260926/qwen-granite-fresh-map-initialization-v1/matched-training-v1/code-v1/collect_training.py", line 1711, in main
+    metadata, physical = collect(
+  File "/home/ubuntu/model-mesh-20260926/qwen-granite-fresh-map-initialization-v1/matched-training-v1/code-v1/collect_training.py", line 1611, in collect
+    validate_collected(metadata, physical, config=config)
+  File "/home/ubuntu/model-mesh-20260926/qwen-granite-fresh-map-initialization-v1/matched-training-v1/code-v1/collect_training.py", line 1693, in validate_collected
+    _validate_payloads(payloads, config, physical, context)
+  File "/home/ubuntu/model-mesh-20260926/qwen-granite-fresh-map-initialization-v1/matched-training-v1/code-v1/collect_training.py", line 1272, in _validate_payloads
+    raise TrainingCollectionError("endpoint receipt changed")
+__main__.TrainingCollectionError: endpoint receipt changed

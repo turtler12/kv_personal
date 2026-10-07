@@ -1,0 +1,56 @@
+{
+  "artifact_sha256": {
+    "protocol_gates": "88c82ed2d157af005ee42850449d6226b0a31df1457a73177e63bae6c145eb13",
+    "provenance": "977e43dd06ede7716b4fda437b87ecc745f0ca5cbfd37894fa5c6ba5f560edd1",
+    "rows": "a0f91f20f98c80a996e187a0c33c86d407f9b6385a5b50e7008761846dd19b89",
+    "summary": "a4c76ffdad65558b3bedf09f50d76f845d11826963c96983d727803ce65f1489",
+    "warmup": "d891b3c3641dd45736909f32df64d0d1136f27107e288e62c5c71ce8062f8a5d"
+  },
+  "cases": 3,
+  "checkpoint_sha256": "6862f4c1a5b83dfe325a73ba066155d4b8ba02c0af4d4667dcfe47124f03cad2",
+  "dense_sparse_generated_token_eos_exact": true,
+  "peak_memory_outside_timing": {
+    "0": {
+      "max_memory_allocated_bytes": 62492802560,
+      "max_memory_reserved_bytes": 80117497856
+    },
+    "1": {
+      "max_memory_allocated_bytes": 61519688192,
+      "max_memory_reserved_bytes": 66131591168
+    },
+    "2": {
+      "max_memory_allocated_bytes": 58491518976,
+      "max_memory_reserved_bytes": 63120080896
+    },
+    "3": {
+      "max_memory_allocated_bytes": 59093397504,
+      "max_memory_reserved_bytes": 63854084096
+    }
+  },
+  "protocol_gates": {
+    "all_logits_finite": true,
+    "all_terminal_tokens_captured": true,
+    "all_timing_logits_finite": true,
+    "dense_sparse_generated_token_eos_exact": true,
+    "native_split_native_output_exact": true,
+    "row_count_exact": true,
+    "row_product_unique": true,
+    "token_budget_geometry_present": true
+  },
+  "protocol_passed": true,
+  "quality_is_descriptive_only": true,
+  "raw_rows": 45,
+  "required_protocol_gates": {
+    "all_logits_finite": true,
+    "all_terminal_tokens_captured": true,
+    "all_timing_logits_finite": true,
+    "dense_sparse_generated_token_eos_exact": true,
+    "native_split_native_output_exact": true,
+    "row_count_exact": true,
+    "row_product_unique": true,
+    "token_budget_geometry_present": true
+  },
+  "schema_version": "scale72-context-extension-stage/v1",
+  "stage": "context_extension_smoke",
+  "status": "complete"
+}

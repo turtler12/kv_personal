@@ -1,0 +1,46 @@
+{
+  "phase": "read_only_existing_generator_validation",
+  "source_version": "src-v003",
+  "cases": 512,
+  "seed": 20261007,
+  "reserve": 160,
+  "index_range": [
+    60,
+    571
+  ],
+  "budget_cycle": [
+    2048,
+    4096,
+    2048,
+    8192,
+    2048,
+    16384,
+    4096,
+    32768
+  ],
+  "failures": [
+    {
+      "step": 123,
+      "index": 183,
+      "budget": 8192
+    },
+    {
+      "step": 288,
+      "index": 348,
+      "budget": 2048
+    },
+    {
+      "step": 387,
+      "index": 447,
+      "budget": 8192
+    },
+    {
+      "step": 445,
+      "index": 505,
+      "budget": 16384
+    }
+  ],
+  "error": "counterfactual facts exceed the requested token budget",
+  "model_outcomes_used": false,
+  "final_data_used": false
+}

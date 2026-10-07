@@ -1,0 +1,13 @@
+{
+  "acceptance_gates_nonempty": true,
+  "accepted": true,
+  "exit_code": 0,
+  "paired_cases_sha256": "1f3d307234328bbae1c896b86d05c44cd1a1a0bc590e2d1a74e61a9c794c80e1",
+  "paired_rows_sha256": "5b01d6d9a85cb90e52787377496158714b6cfb8fb26b94f24cb7d505141bff37",
+  "paired_summary_sha256": "d6e956c52b9bac68b15e7bbc5eba9d57f3b5d6657d6270798149ff0f3b0e6240",
+  "raw_rows": 3840,
+  "schema_version": "scale72-length-adaptation-evaluation/v1",
+  "selection_sha256": "ca4ce445be48413837f8c29c3c4c00f975cc57dd0401b073e66f46e9a24011c6",
+  "verdict": "ACCEPTED.json",
+  "verdict_sha256": "971b8494fc01c84a1973b191e238019d7ea6d1b52db0c3b3912411d05a16e99c"
+}

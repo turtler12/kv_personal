@@ -1,0 +1,47 @@
+{
+  "bundle": {
+    "bytes": 1120,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/fresh-dev-evaluation-v1/bundle-receipt-v1.json",
+    "sha256": "9fb47e95405bae5e5ddefc6719dbb810090b06c07b99a344ec3557a16218007a"
+  },
+  "config": {
+    "bytes": 11208,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/fresh-dev-evaluation-v1/protocol-gh200-v1.json",
+    "sha256": "1cbb806247242a7d9a4c80e70ecb7aa1416da03960080379b68a482305b8217c"
+  },
+  "config_sha256": "1cbb806247242a7d9a4c80e70ecb7aa1416da03960080379b68a482305b8217c",
+  "dispatch_review": {
+    "bytes": 1047,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/fresh-dev-evaluation-v1/dispatch-code-review-v1.json",
+    "sha256": "43a020aa56ef20635af257e89d4fff00ec15a1dac889b8e05f82266d0f75ff77"
+  },
+  "error": null,
+  "error_type": null,
+  "finished_unix": 1791277004.022621,
+  "operator": {
+    "bytes": 30792,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/fresh-dev-evaluation-v1/operate_evaluation.py",
+    "sha256": "7d6a2d560027c874726745d24be262a94bb82ec0e453b1ed5222f81064a57b6c"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "raw_stderr": {
+    "bytes": 0,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/fresh-dev-evaluation-v1/root-upload-v1.json.raw.stderr",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "raw_stdout": {
+    "bytes": 216,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/fresh-dev-evaluation-v1/root-upload-v1.json.raw.stdout",
+    "sha256": "3709069da20327748bf5bded1d7b1e403c915bb12e5c22279f6db9a8e105818d"
+  },
+  "returncode": 0,
+  "route_qualified": false,
+  "schema": "qwen-granite-fresh-map-initialization-fresh-dev-evaluation-upload-observation/v1",
+  "stage": "upload",
+  "started_unix": 1791276999.293678,
+  "stderr": "",
+  "stdout": "{\"installed_files\": 24, \"archive_sha256\": \"11626669b40f955c827ae79faba18f97d8b77541f7be2a332a3e451257e15a57\", \"manifest_sha256\": \"77913be61dbbcccf5802c22f808bb17559b3d95d7931f8f7542165a5ba034f1f\", \"tensor_files\": 0}\n",
+  "winner_selected": false
+}

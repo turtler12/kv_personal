@@ -1,0 +1,12 @@
+{
+  "finished": 1791340713.9499125,
+  "phase_done_sha256": {
+    "audit": "7b81514ee251e085916a96e4a3809f6584cf6a7d03a83ce35f4a531faab86603",
+    "measured": "ab3f0a6c436f4b626a1d8e1858a6b022f5aac43f36ae0e6655dbdbdc5a23af34",
+    "prepare": "ef9b3382e2a4c4914696d54772e108932cc67364253e2c69d430a58950bd3029",
+    "smoke": "37cd5e69461c371c3719879a10138512c874cc98cdf077cab97ad10aeb997dbd"
+  },
+  "source_manifest_sha256": "af8dea922885e04a458917f6b35c88ec7b98a52a166d2b8b578726b5fe80972f",
+  "status": "complete",
+  "supervisor_sha256": "763a1aa5c12708076163a638835cf71aa3a3a6c2158e7fc8af834835b0cb852d"
+}

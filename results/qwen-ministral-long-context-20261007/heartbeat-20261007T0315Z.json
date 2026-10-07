@@ -1,0 +1,25 @@
+{
+  "time": "2026-10-07T03:11:35.762556+00:00",
+  "stage": "gpu_attempts_finished_upload_approval_pending",
+  "calibration_complete": true,
+  "checkpoint_sha256": "314e09209b0e91550409b528fa8244246638084ef4903a9fef4a66032b9a4c16",
+  "quality_only_completed": {
+    "2048": {
+      "mapped": 2,
+      "n": 12
+    },
+    "16384": {
+      "mapped": 0,
+      "n": 12
+    },
+    "32768": {
+      "mapped": 0,
+      "n": 3
+    }
+  },
+  "failure": "growing receiver memory, root cause not yet proven",
+  "local_memory_candidate": "tested on CPU; GPU validation pending upload approval",
+  "local_tests": "74 passed, 1 skipped",
+  "active_gpu_jobs": [],
+  "final_evaluated": false
+}

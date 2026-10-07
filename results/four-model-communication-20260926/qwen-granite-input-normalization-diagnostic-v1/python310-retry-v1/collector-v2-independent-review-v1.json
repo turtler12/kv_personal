@@ -1,0 +1,53 @@
+{
+  "approved": true,
+  "config": {
+    "bytes": 6599,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-input-normalization-diagnostic-v1/python310-retry-v1/protocol-gh200-v1.json",
+    "sha256": "9f706b792b6d7dc897dbfaaf2a3831ac3ecafbd06b99f7017d90bcfb64bf40ee"
+  },
+  "files": {
+    "collector": {
+      "bytes": 59844,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-input-normalization-diagnostic-v1/python310-retry-v1/collect_normalization_v2.py",
+      "sha256": "270b36aa929342c31643f1f69d8c75afa656e0904a915217cf820cdd1d10179d"
+    },
+    "tests": {
+      "bytes": 29501,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-input-normalization-diagnostic-v1/python310-retry-v1/test_collect_normalization_v2.py",
+      "sha256": "e79f86340d1995e50481ca4dc51de8e3012d9b2f122a156762482bc3266d80ef"
+    }
+  },
+  "fresh_heldout_efficacy": false,
+  "latency_certified": false,
+  "optimal_layer_map_claim": false,
+  "original_frozen_collector_unchanged": {
+    "bytes": 54365,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-input-normalization-diagnostic-v1/python310-retry-v1/collect_normalization.py",
+    "sha256": "d53dd24f11b7612a58ccc08cfbf9ad2feec4771e4ba183a94d87ec0d13ad4a76"
+  },
+  "quality_certified": false,
+  "raw_response": {
+    "bytes": 9344551,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-input-normalization-diagnostic-v1/python310-retry-v1/raw-capture-v1.stdout",
+    "sha256": "fcc0d5feb5c787c773f17517cbb0c913a3834a7fc9a764176b2a55b82e1f7143"
+  },
+  "recorded_by": "/root",
+  "repair_scope": [
+    "Exact native-full proof cache_tokens_consumed=0; cached proof prefix count retained",
+    "Cross-check helper state manifest against runtime manifest by names/shapes/dtypes and exact allowed arm differences",
+    "Recompute runtime canonical manifest hash; require sorted tensor names and count=product(shape)"
+  ],
+  "reviewed_at_utc": "2026-10-06T05:07:07.780782+00:00",
+  "reviewed_by": "/root/local_probe_review",
+  "route_qualified": false,
+  "schema": "input-normalization-collector-compatibility-independent-review/v2",
+  "validation": {
+    "independent_actual_saved_response_replay": "pass",
+    "py_compile": "pass",
+    "pyright_errors": 0,
+    "ruff_check": "pass",
+    "ruff_format": "pass",
+    "tests_passed": 17
+  },
+  "verdict": "APPROVE"
+}

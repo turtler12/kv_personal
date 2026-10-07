@@ -1,0 +1,640 @@
+{
+  "schema": "domain-runtime.v1",
+  "files": [
+    {
+      "path": "demos/onetriangle-transfer/dataset.py",
+      "bytes": 13098,
+      "sha256": "a034803720d8749a71c0d4c676b9b40b9eaf24483dd6f3e92b1248614ebdb182"
+    },
+    {
+      "path": "demos/onetriangle-transfer/domain_ablation_data.py",
+      "bytes": 31367,
+      "sha256": "e9878dba9e6f84400b3b79d5aaf48ee9fa6da34aac6933d385ca447a0781adea"
+    },
+    {
+      "path": "demos/onetriangle-transfer/domain_ablation_qa.py",
+      "bytes": 37045,
+      "sha256": "a9dabefedf6ab46923c3d37b4cdb495f7b877493b2b63755caaedeae4253d558"
+    },
+    {
+      "path": "demos/onetriangle-transfer/domain_ablation_train.py",
+      "bytes": 57927,
+      "sha256": "978e72f036e0fb0f62adede2126a486c3ba7d485a4877e7dc3c6c99c8b4a4c76"
+    },
+    {
+      "path": "demos/onetriangle-transfer/engine.py",
+      "bytes": 50672,
+      "sha256": "962952889ae7d4a83773021a13a5bbe6a6fe13a3793677f1c873a437f64b20e2"
+    },
+    {
+      "path": "demos/onetriangle-transfer/learned_mapper.py",
+      "bytes": 8835,
+      "sha256": "6f1ad76a81bedeeadb2a9528af859636708b680c4a41a47a5e389d3b345747cc"
+    },
+    {
+      "path": "demos/onetriangle-transfer/nemotron_continuation_data.py",
+      "bytes": 25807,
+      "sha256": "b0d000c12abb32c1dc7fc38f41f0d2bdee9a99a94489d6a83d1653864d390575"
+    },
+    {
+      "path": "demos/onetriangle-transfer/reasoning_distillation.py",
+      "bytes": 3658,
+      "sha256": "67cfddad5e5db262504359074703751b8efb94faae6f451032ef92a32ddf32fb"
+    },
+    {
+      "path": "demos/onetriangle-transfer/reasoning_loss.py",
+      "bytes": 4299,
+      "sha256": "81152415215a2a3699fc6ece3570dd7c985c30a5e560e3d09317a20a161ac693"
+    },
+    {
+      "path": "demos/onetriangle-transfer/tests/test_domain_ablation_train.py",
+      "bytes": 19648,
+      "sha256": "76ca17fbb5fd476d366b94af7db61bff35df9049b1f713486fe4a64b805cb1c1"
+    },
+    {
+      "path": "demos/onetriangle-transfer/tests/test_learned_mapper.py",
+      "bytes": 4769,
+      "sha256": "96271da38fb477b57364ac7ec1ad50f547c7726b5c79edea714d98aa5f9b7d09"
+    },
+    {
+      "path": "demos/onetriangle-transfer/tests/test_reasoning_distillation.py",
+      "bytes": 4802,
+      "sha256": "9791665bcc634f09bca01687f65b91b9283b4cd05954ed8085a0f1c76fa6df71"
+    },
+    {
+      "path": "demos/onetriangle-transfer/tests/test_train_nemotron_continuation.py",
+      "bytes": 15466,
+      "sha256": "c33c063c1328ef1a3439af92a3a7073929059d9449f420a9571cd58de3b269cc"
+    },
+    {
+      "path": "demos/onetriangle-transfer/train_mapper.py",
+      "bytes": 37728,
+      "sha256": "199614557b1ed43de62bb53f3d06bad97599f21da3d9d47cb3fdca224567782f"
+    },
+    {
+      "path": "demos/onetriangle-transfer/train_nemotron_continuation.py",
+      "bytes": 36952,
+      "sha256": "f8da9ac6a5f9dff0435aa3142553d5baa7292e8a49bb7f45c5b66d9b901d5f7a"
+    },
+    {
+      "path": "research/router/__init__.py",
+      "bytes": 33,
+      "sha256": "48194831d3d5270e7c49054fad2560ceaf51d9d0749ca20eb933d986120e595a"
+    },
+    {
+      "path": "research/router/research/__init__.py",
+      "bytes": 37,
+      "sha256": "457b7e12d0a12bb8f8447b9351945831c98dd357a947fb705dc9576837c96593"
+    },
+    {
+      "path": "research/router/research/real_kv_transfer/__init__.py",
+      "bytes": 1643,
+      "sha256": "145c977ab0b336b9034637bb809789f7a66e2382b82cb3028a579b529c749a33"
+    },
+    {
+      "path": "research/router/research/real_kv_transfer/artifacts.py",
+      "bytes": 8007,
+      "sha256": "f5b0aff26243205d08155cf9225ad62e77d7d1fd232095176fb17dff20dd0604"
+    },
+    {
+      "path": "research/router/research/real_kv_transfer/cache_adapter.py",
+      "bytes": 11059,
+      "sha256": "aed9de1789341979a1483633b2e9b62f840f9713ac7ca5eadb04929bad8fbd72"
+    },
+    {
+      "path": "research/router/research/real_kv_transfer/cache_capture.py",
+      "bytes": 10157,
+      "sha256": "4926d517807394c14d7db0475912ede246ea109cd61877100295e34a20c832b6"
+    },
+    {
+      "path": "research/router/research/real_kv_transfer/cross_family_alignment.py",
+      "bytes": 9372,
+      "sha256": "bad4875b73f36da606e8fc2e037740bf1d9e918fe1b7d1cd016649cfa7bc900e"
+    },
+    {
+      "path": "research/router/research/real_kv_transfer/cross_family_alignment_fast.py",
+      "bytes": 16790,
+      "sha256": "112e25621400919c1a8bbd1d37f13d37ff84c8191d3c7385f413e03c3e8f8bf2"
+    },
+    {
+      "path": "research/router/research/real_kv_transfer/cross_family_multigpu.py",
+      "bytes": 20279,
+      "sha256": "0b8b851da77f2a998543ebca55f967644cf02cd5f64e72e743db9f1b003186d6"
+    },
+    {
+      "path": "research/router/research/real_kv_transfer/cross_family_optimized.py",
+      "bytes": 21363,
+      "sha256": "e8569000e0697d73706a160a71a287d121f3e8a14a8b8a190a4b4a8c3e03630d"
+    },
+    {
+      "path": "research/router/research/real_kv_transfer/cross_family_prefill.py",
+      "bytes": 48738,
+      "sha256": "7d806b59b98a90b94541538e634229170243e12e37adcd428eba36df53b1d32c"
+    },
+    {
+      "path": "research/router/research/real_kv_transfer/cross_family_preprocessing.py",
+      "bytes": 9273,
+      "sha256": "8d2c3cda88936532a31da7cb2b50f605ba1498fef2339559c477f52cba6a78aa"
+    },
+    {
+      "path": "research/router/research/real_kv_transfer/cross_family_training.py",
+      "bytes": 5047,
+      "sha256": "1930673d7430f5f818bdf00a8a88591aa31265b2373e0bb9907e8e36a9c6ed29"
+    },
+    {
+      "path": "research/router/research/real_kv_transfer/cross_family_transport.py",
+      "bytes": 9264,
+      "sha256": "c21001fccb4a1e3c2839d6bb1d3bbf31fe1ce334a7bd5dcbebd6950b944eba20"
+    },
+    {
+      "path": "research/router/research/real_kv_transfer/layer_selection.py",
+      "bytes": 9866,
+      "sha256": "2bc8755846c822bc94a4c8678def5650e13988928b67edf5dd18a1dc9ab962cf"
+    },
+    {
+      "path": "research/router/research/real_kv_transfer/mapper.py",
+      "bytes": 37993,
+      "sha256": "ae501c9fc4c23a0ea7ea762dfa665b773d1221151882506d2d2e10a96bcf52f8"
+    },
+    {
+      "path": "research/router/research/real_kv_transfer/ridge.py",
+      "bytes": 7368,
+      "sha256": "5549f148fc109349b3f789a371df86906fd78d1118293c76c73b8023a7fec31a"
+    },
+    {
+      "path": "research/router/research/real_kv_transfer/ultravox_transfer.py",
+      "bytes": 19816,
+      "sha256": "739071ce2bd5d5a22f7b39057868c6f19c75d3c77b1a31c61f7b3f470d3fe64b"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/pilot-v1/FILE_SHA256.json",
+      "bytes": 12928,
+      "sha256": "f62d46cd097ff10bed7a1c24e6b9a8a57e6d2ade0e26c8ebb08ef4bfd6ed07a8"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/pilot-v1/document_index.jsonl",
+      "bytes": 52080,
+      "sha256": "5ff963bcf97ca94211e5305e4c2ab2ec2282361b5c4b38f2b46d0a48153c6e26"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/pilot-v1/manifests/C.dev.jsonl",
+      "bytes": 94735,
+      "sha256": "a4ffdab306c0b1d4cb8d5aadae5a4be77e423a4c20700ab8845e3090f1da7a13"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/pilot-v1/manifests/C.test.jsonl",
+      "bytes": 93866,
+      "sha256": "1a8689fa75282b2259cb439f910d8f2ba6ca82694be3eb3af070c6e44c73a6d1"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/pilot-v1/manifests/C.train.jsonl",
+      "bytes": 376298,
+      "sha256": "d07fd6d4497bce33b2e0a6fe4de3cc9c0ff75d19bf8b4e051b252e644de49c39"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/pilot-v1/manifests/D.dev.jsonl",
+      "bytes": 95404,
+      "sha256": "8cf973aedad15c16f0a99a7d8b636c3fb2953c40c5184a79c1296e4de2670d10"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/pilot-v1/manifests/D.test.jsonl",
+      "bytes": 95069,
+      "sha256": "1a97d77e69f00d81f9d7dae0a50408f099968e0701bef252b7f5f9a93658633d"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/pilot-v1/manifests/D.train.jsonl",
+      "bytes": 382385,
+      "sha256": "b3e73dc35c7f7db86bc65bd45fc3f645595a3c3032e2975953aff5849b4d304b"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/pilot-v1/manifests/G.dev.jsonl",
+      "bytes": 95703,
+      "sha256": "b156ec04e6f2da29af67cf87b32c8098b65930b3a611a032e773a07ee8ac2322"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/pilot-v1/manifests/G.test.jsonl",
+      "bytes": 94730,
+      "sha256": "2d71f6b0cdfc47fd92b3b85f270b5901b9be9d09a73d58e0a0ad467245dc3fe4"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/pilot-v1/manifests/G.train.jsonl",
+      "bytes": 379615,
+      "sha256": "d1e5cffa68cb70685651707f788a64fb72738795ab6cd1293df8072681092dca"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/pilot-v1/manifests/M.dev.jsonl",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/pilot-v1/manifests/M.test.jsonl",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/pilot-v1/manifests/M.train.jsonl",
+      "bytes": 378185,
+      "sha256": "6d2cd72289b5696738928de4db52752a3d91ec35dcc94313ecfd1a67e5bfd8bf"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/pilot-v1/metadata.json",
+      "bytes": 555981,
+      "sha256": "4713f12c26a89295b1ae3a5ba31ba48d690df5673ae0577ed2d22ab82636c460"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/pilot-v1/sealed_documents/C/036092adc95ee59c9e103873c6b20f1fb1a942a348ba2b75a07d43655d8ae769.txt",
+      "bytes": 12441,
+      "sha256": "e967b67a355513a6b880b622b99a4a4eb2a61cb8b1e3e8e47d24fad834bb20c2"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/pilot-v1/sealed_documents/C/084c5f5b372a8319b224e172ce29d1ab2a630a910d5fe5da51dfc79a795d6194.txt",
+      "bytes": 31241,
+      "sha256": "8b9d65647c164c5a81415400ead83a51f9a322db57589bfb49a7116a16d576be"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/pilot-v1/sealed_documents/C/087456beda2f1b5109fef4f190ed8a89013069c26b65a50730b3e8889eb231f3.txt",
+      "bytes": 53650,
+      "sha256": "003c7209fffe4ac8f597645bcbe74f4759072128091da454d5a6c68029e8fd65"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/pilot-v1/sealed_documents/C/183c2b79e99c4df7abe5d1292ab2fdca9c63c28953b7b32daf5fb37a3a6f20d2.txt",
+      "bytes": 10616,
+      "sha256": "b45a15eb3669850aa54affe479e6f7889148d2b865e6e93cfdd89df7acf3506b"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/pilot-v1/sealed_documents/C/246a89657272d3096938bcf0600c5add95e2946ac3f16c0e476ccff942acd94e.txt",
+      "bytes": 8559,
+      "sha256": "3543eb18512ee988cd80b1a67ebd295233b7fba289795ddc6f402dee0ae47b64"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/pilot-v1/sealed_documents/C/406f21e3ba70be417b543044752c2aa95a4f1d55145caffb04168c174a84e8a5.txt",
+      "bytes": 6697,
+      "sha256": "bce7bccc880dd9f2f7a1ef6d4b6fd92c683749c2e321378a33aa5569077a713c"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/pilot-v1/sealed_documents/C/44aede786d9d931ea3ce7613e023c0986dbfb0cefb40d5a181bd95d6a244df4a.txt",
+      "bytes": 214358,
+      "sha256": "5b351a588488f72f87af2c7f295b879f11d78fb163e08dcf779f29adc6880204"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/pilot-v1/sealed_documents/C/4701e43cdff5e85db4567ca30202f18c68f362e5f4942f0899a903fdadccda64.txt",
+      "bytes": 8728,
+      "sha256": "e968fa62a7ca407f54b1b9bf51899a86c0f71cc26352e3c41e5a141d8f1d1b0b"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/pilot-v1/sealed_documents/C/477c12372a5d1b34fcb226cd2c88527d6fece354e8a988cf0c15e85e4027a25a.txt",
+      "bytes": 4329,
+      "sha256": "8d5148896afca628a74f62bf0f72856d2f7b8db6a47addb101e3c4b9f4a397a6"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/pilot-v1/sealed_documents/C/4c89526dc909e6868e80e6c5e4b9956b4a1550aa725dec57e73839f299a58abd.txt",
+      "bytes": 76625,
+      "sha256": "9885d905889d962ccacb5d9345a7f8795bebc7a1c8a8ef4057606de109e79170"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/pilot-v1/sealed_documents/C/572d92173262cd3be4eb757e8f18d2b1a865a66987d45cac1a60fbc749e299e8.txt",
+      "bytes": 7151,
+      "sha256": "e002682f623e84fa23c23bb98014345bd16a783e1d71cc0f30855ca50232d668"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/pilot-v1/sealed_documents/C/6bac20440a9dc77c51d6d0c3ebc322eaad6826e71fa3eca98984c8bf8aa3301f.txt",
+      "bytes": 48951,
+      "sha256": "f526580f5bfa7142b662efd089ca94d44fceee6b2c6326a6c4dad491141ba71f"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/pilot-v1/sealed_documents/C/74ae3d491e9e4a1b23d70f16daeebde14398bfa26cc4c7e8e45c0efebb7c1f87.txt",
+      "bytes": 9110,
+      "sha256": "ff97df6f2fedc170bb8563da85fa3c17b14c11fad5734a9947fdbf1e1f6763cf"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/pilot-v1/sealed_documents/C/7f190e5db7ea3db0deda9d80c62a73b9cb225cb991def2a8ca3f9bfcd1adafa4.txt",
+      "bytes": 38570,
+      "sha256": "647b135d2c586adcd2c1b0213d763255f776bf95ee9436dc6b776c1af69098bc"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/pilot-v1/sealed_documents/C/7f8213cc490b365a56668d6ecdd6bc9061409ba13363b8dc935b4863693bb55f.txt",
+      "bytes": 72160,
+      "sha256": "0262bd5a733bd7199297fb65fa6afa9a4d9603800b973c17f9e2aa2c74b7b9d7"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/pilot-v1/sealed_documents/C/9b7eb0e65e30d7b45d3acdb7107a42545ba1b623850a26ba1255079bccf17505.txt",
+      "bytes": 20935,
+      "sha256": "6827e4a740c048ccbb6aa568741f49e9313a161a91d7b38927f654fb016aa5e8"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/pilot-v1/sealed_documents/C/a566098cf4b71123838d224f0e18434cfbda9c3b0c75d005a01d889abbaec42c.txt",
+      "bytes": 6936,
+      "sha256": "5b821cbce8417340492a0fbfa9bd9ee172dd411288f5f6549f7dc7a31a59a057"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/pilot-v1/sealed_documents/C/b433d141fbab6e7e8d69e0cdf8de1d87b63657f5cf4fef2dfd6a2681ab01dc5f.txt",
+      "bytes": 5462,
+      "sha256": "b99717a2b588dee488312f354416c074b59b18597d569d56d2170e4d1515a857"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/pilot-v1/sealed_documents/C/b7b099050d686cf48c7d1513b456e95c8bc5d8e82784b4857cbeafef287c1cc2.txt",
+      "bytes": 13126,
+      "sha256": "41151b408e98d8771aff21257097856632e3dce79e5050d0340382539206ab2a"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/pilot-v1/sealed_documents/C/ba90d2cfa4c049ebc6cc53debe32d3702b31214ae3fe32ee2d9bf916e39b92bc.txt",
+      "bytes": 5473,
+      "sha256": "46ca8417e34a7e8b59250274c65453f6d8a4dbbac436ce4b675a43ccd24c0970"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/pilot-v1/sealed_documents/C/ce64b28850543553782aacd50aa36dc4d89f82ed38c0b51fe64796e344faa8d5.txt",
+      "bytes": 28146,
+      "sha256": "35a3010b29851af5f3937b0ec15f40c7ec47a7de050afc0e95ffe43c69067d7a"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/pilot-v1/sealed_documents/C/e69b289626c8723c910ece6712bd011bd3d7213165892c4d9b3c68a2165e6efa.txt",
+      "bytes": 41436,
+      "sha256": "c1707113568c426bc38f14ceb72172a701088e80660cb881c41fc6ebfa7283aa"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/pilot-v1/sealed_documents/C/e7326ee09896ba108184a90d8788ddff60ab6954f9cff87b7ef24dd6a63e5ed4.txt",
+      "bytes": 25142,
+      "sha256": "4d41bc7a02ea8b0dc6dac53e3cefbd3d5d1c58a2254eb122e609a08f34aee81a"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/pilot-v1/sealed_documents/C/f1c11b640d9dcf83cb474ec2ae299e9bcc886914e87099a42b4739b960c5ff3e.txt",
+      "bytes": 63707,
+      "sha256": "871e5c7b95b92f5f9d9936a94b9f4882345137c42b304d1c2d9b49c821d4e3a8"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/pilot-v1/sealed_documents/D/07965193ac9bfad6d52653e772c0ab37bc46bdab9a8f85050bc37590c3b8bcb1.txt",
+      "bytes": 62086,
+      "sha256": "61b073aab698f3fb932f5da49e9c777657e6f84d8243d3def7aac94aba9100fb"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/pilot-v1/sealed_documents/D/10e13e2aa6edb646c745a185e1c9cc827dd99911f91dd29c513b01c0f03fe63d.txt",
+      "bytes": 31587,
+      "sha256": "69900904e6c7e6bc556fca76cb60bc13cbd562b16d9287742fbfcdf9e620e834"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/pilot-v1/sealed_documents/D/18b80c657156d85fc224a5136f32a87322900a48e827370d97825a3e69347291.txt",
+      "bytes": 63847,
+      "sha256": "61d44b14a07ef8b58b82d008d0acb02ee672dc39d0cc8aba76e5e9d4c5060103"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/pilot-v1/sealed_documents/D/1ada272ec364391ceb8c7d538b4b487c9d60c40b2b4bc4a3551fe23cb63aebb7.txt",
+      "bytes": 36740,
+      "sha256": "106bc814ae0899344e62e29ca989cfe8355b3a0deaa4b80d931291bdbab49f8b"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/pilot-v1/sealed_documents/D/235ed1b5d0e23b603f59bba0749b5aad2de811648801b12c093f5051a117083e.txt",
+      "bytes": 57089,
+      "sha256": "59373ebf969d37709eb61dc95496952758fcb7f183f8e893fec11925a9238b0f"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/pilot-v1/sealed_documents/D/2e021d86331b98679cc9487a42cc5084d7027a08b69b43632b76e54a8788fcf1.txt",
+      "bytes": 48103,
+      "sha256": "dae93107ac661e36fb867ad9aa30a913efbe5a56c26e0e5ab57eb33fa9744bc7"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/pilot-v1/sealed_documents/D/31189c429edfbceb04f7fb46d54632385b30a1c741756ad059345b0701c0dd17.txt",
+      "bytes": 68407,
+      "sha256": "59a2e27f105a42942b55854878e7b1e3ec15d8d2f62f3a6df8be174971de685f"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/pilot-v1/sealed_documents/D/3e6778b80548a0be5f809201c344a2d8ad0d64ba4cf235e4b4c5e5c42f1b99e0.txt",
+      "bytes": 23350,
+      "sha256": "93ba3271716e646ae3f88a6e0f6b580cf44aa70ef1af47b5f63bdda62277b9d4"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/pilot-v1/sealed_documents/D/41f39a00a58c4cf449c4946adf23201c6492a5c39bef4098485b5cdb8f3140c5.txt",
+      "bytes": 13522,
+      "sha256": "7cb24668634c14711621dcf9d600920556fbc998b8ad7f707face55f9cb79e4b"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/pilot-v1/sealed_documents/D/529fbf11769be0c269a085d0ca97bbc281ee6e3ca9c8c13646062a0891996cca.txt",
+      "bytes": 21620,
+      "sha256": "0e89ff90509e3317646599042c7872f27d69fe8ccffe728f869c4d4da9edf779"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/pilot-v1/sealed_documents/D/59c61c77d605ea384121d69e6feb3d2539f765b3593e6a4888217f97a159edf7.txt",
+      "bytes": 13935,
+      "sha256": "6ba345ff1e61de9d72387f17024c8166ed518acfc46bf4b756a628367085121b"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/pilot-v1/sealed_documents/D/5bf26d76430736a033f57f88c5ac1b1b7615ee31965f6370403a0ac8fc7981f8.txt",
+      "bytes": 102359,
+      "sha256": "16acab01467832933cc44cd4c065878f96a792c61df63355711d77fc89427bcb"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/pilot-v1/sealed_documents/D/627b4fe6dea2c97bda42cdab92203092d505bddedc31d9d6a416ebc93956ca17.txt",
+      "bytes": 6514,
+      "sha256": "2d75868ea438e830ab8dbddcf63b124c6855aaf0dc0b5ff275e2de5c45b257b5"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/pilot-v1/sealed_documents/D/6c6f4e6a9bb211a47c84bb74eea9953d05117e9301c7bfc60edf6c5202fbf499.txt",
+      "bytes": 16855,
+      "sha256": "96940bfae4216f223a5dae03f8fa38e7ab27512b84bc5216ba3dc4ad7b09e9d9"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/pilot-v1/sealed_documents/D/7f4071ef10dce91b0f2519a9e870475332d776f880753588b95222249bb7b7bb.txt",
+      "bytes": 49726,
+      "sha256": "29eca466a6bd7f6459cfbaf48431f0180d53c90c4776662ddbf681f810cc4ad5"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/pilot-v1/sealed_documents/D/7f5c5603b7d74eb80206e97afe2bdaa0997966d1703a7417201234807a961693.txt",
+      "bytes": 6205,
+      "sha256": "01f6057f8ac54a4e6c82803551d5953fb6e8808865951d7904790e0d682ed8e3"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/pilot-v1/sealed_documents/D/959f9840396885dd766ecd20256f5f5517b55b56e298bd9e41becb0cbff15164.txt",
+      "bytes": 33229,
+      "sha256": "74e7e444784f8a27c7ac2a77aaa9fa7a9cfe772aa1c1818c9eb20613dcef075b"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/pilot-v1/sealed_documents/D/a9541588036ee4926f37a196c502ace84350223a5f0c8578f725afd32befac0a.txt",
+      "bytes": 62841,
+      "sha256": "9f79a62144e5f2fc94cebc14ba70dcf22f5617986d842b1a9246967c671ad86a"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/pilot-v1/sealed_documents/D/b3d7d5a2a9d82e9dec9a92fc568a791d7ed9cb6da659442b39bd92101401f0f6.txt",
+      "bytes": 56821,
+      "sha256": "ca3e69c24d1dd36ee5ad8c169981a7ef0b878eb3267ef4567013356d0e4e6e8c"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/pilot-v1/sealed_documents/D/bc08b4b22497461a19bb37440997ef5bfd7ee06d29da9a112fbeee691a8beb49.txt",
+      "bytes": 5712,
+      "sha256": "eca8a12be4ac9624e8000f685ee332645b1d8c2489e9658bd25a7681d07d6c57"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/pilot-v1/sealed_documents/D/ca98281c62151b3767fc9bc80cdf6ba724d1e9eb4133cd8b5f702a3ddc5ffdba.txt",
+      "bytes": 50230,
+      "sha256": "4384e2d441c88d29a48d3884d6dba4f751dcaa91ff81176e573b41e715b62d1f"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/pilot-v1/sealed_documents/D/cb82bb6920a9c0a685b649253e444ede6063e8ddced9f0d3ddb709b7a946d66f.txt",
+      "bytes": 44363,
+      "sha256": "487ebcaaf6784b98a5ef285d7df0b5b66a8400b796ee5ffd04a74567c4f80e40"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/pilot-v1/sealed_documents/D/d470923ae9a3564c4d07fa44b0520e823e4f9337bb55a6ad3b3b552f23dab69e.txt",
+      "bytes": 8937,
+      "sha256": "29b92e941ba5cfdc0ca7afdaa57f39bb01aa8a17941de279c0c40896536503a4"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/pilot-v1/sealed_documents/D/de9c8925d71f61e154dd27d46263a93abecfcdbb9fcb605d5ab89d187b177a17.txt",
+      "bytes": 68200,
+      "sha256": "a75336820d7064b2c1ac7a592ed29fafa5e01ca07b6a6093408bf0b76b558fe2"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/pilot-v1/sealed_documents/G/1908c9ecfaccb15c3db07f10c88666aed4dbc21cf892ac85b2abb788be390147.txt",
+      "bytes": 68047,
+      "sha256": "6e01cbd924f202a259ef0d595b84a7c8ac73160aa872c0192f7fd1b9b3a270c5"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/pilot-v1/sealed_documents/G/1e371b1094312752a08ddc647243534d76d6b602e50917d634f87d408b167264.txt",
+      "bytes": 5864,
+      "sha256": "db76e95c409f6e9813b4f78672ff903703ee0afecca9350038230f3c6022efa3"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/pilot-v1/sealed_documents/G/2700803e07d818ee95fc9b010a433d1717e054a11cf063328dae22dd885cd396.txt",
+      "bytes": 68725,
+      "sha256": "fe07c022e24509f1726d1356e47bef20fe3e9c110a594c3c56a9edc82a59cdd0"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/pilot-v1/sealed_documents/G/3385aabfe5594677987f66f00943bf0f4d31262e1da152da5dd70ead5c7985eb.txt",
+      "bytes": 13794,
+      "sha256": "5714321e76b0c6af85aaceb2db9e5c3f2d4f7b4a4a17e3abcb8910f49c5d45a4"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/pilot-v1/sealed_documents/G/3fe1e6821e4da94796ba7a49973e2ee789f6dc66a9efb2ab9759cef0dd7ada00.txt",
+      "bytes": 11141,
+      "sha256": "522ddfa1364688e3f3f86ecc910606995524249182d911f5143e31a7f739dfe6"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/pilot-v1/sealed_documents/G/44a99a60e4f7dbc654079e34f009ce0e8eecb85cb04f0a32eb21372104bfb205.txt",
+      "bytes": 14014,
+      "sha256": "cd79a12e7c4fc6850f8c02fd8a03c833a5da22f0f05ca42a231781547c36cdd0"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/pilot-v1/sealed_documents/G/4e941290d500065c44bcdf097173b79574cfd1e92fa3f7ab5725cdead7b78617.txt",
+      "bytes": 13540,
+      "sha256": "3bf79fe764476981e29f6a2bdf497fa167ab2647e355cf7e412684ea4dfd6902"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/pilot-v1/sealed_documents/G/4ea0e4de3ae3ac10d43c5915b0b8f1a23798192747805ef361f630c59ef71fb6.txt",
+      "bytes": 35839,
+      "sha256": "b232c1a535f33882ffd5af9c1d3137735a1e9a4e65cf62efa0f2639692dd38ca"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/pilot-v1/sealed_documents/G/53c228451014b44e636b3ab40f0e569d3c0e46af2c2f0edbff2d470be00cb74d.txt",
+      "bytes": 47941,
+      "sha256": "26454c5411e5fbcdd5cf1f8ddf6a5ee6a8cb88bf053539b4211d488dcda4116f"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/pilot-v1/sealed_documents/G/5a06743505500d464eb3b05df462a8ff7c0fc1b6bba3d176d02abb452af9d726.txt",
+      "bytes": 27682,
+      "sha256": "a0297878cf7003641a04907dbdfef0a5b2dd62ae029f5230dae0ec5fef9d1bff"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/pilot-v1/sealed_documents/G/6785ff6325571d8843624ac8c6ea840390ff1db10594b3dab700b0eb7cc0c8f2.txt",
+      "bytes": 66745,
+      "sha256": "e251b1dcf19f924dbff04fb4c62374027e147e3fbe2d500476e0df69511b6197"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/pilot-v1/sealed_documents/G/6de51082be712bfafa482ad64230fd6cc21e81c8e6ba5dde875fba0308464b0f.txt",
+      "bytes": 44613,
+      "sha256": "43cf8ab1d3c8e64718ff08543a56ba71b9db373379e98385ee04afe4f45b3d2c"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/pilot-v1/sealed_documents/G/79dbddd389caf724e13725458a32e876522e87a8a40cb533f8e966d9abed2fc1.txt",
+      "bytes": 17693,
+      "sha256": "3abe4c8cef2cec45fdaa74a535980f9ba1db811249f395cddf3d6a8eac99ae0b"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/pilot-v1/sealed_documents/G/80543c71d22da322887010f379fecf4d72cd2398e55c4de3e3638cadf5ef02b2.txt",
+      "bytes": 5699,
+      "sha256": "d876143d6f8063b5a2f4952f6e72dc2dacab5f50f2c7e6e6b6291e33216cec1e"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/pilot-v1/sealed_documents/G/958f219988834bf7a0ca8f0a83b060471a56b4e9a9a513677cb5f92748c122f6.txt",
+      "bytes": 99298,
+      "sha256": "d836890708d29d0153cc1ab0c87397de1158ba6b197d61d6dc61266c6eba7840"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/pilot-v1/sealed_documents/G/bd2c787d93ce3c683bcdd575c2070b2a9ad02a8dae648e51c071b36ca7e1c4ec.txt",
+      "bytes": 6477,
+      "sha256": "f32eaa093d0b368646078adc3493b41ac59022f8621f6933b27d9e6e6cefa313"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/pilot-v1/sealed_documents/G/c5004935dcf3d3f1ec5553e055b8173c906181ccba04daca37157924434028b7.txt",
+      "bytes": 5508,
+      "sha256": "4b6d37f2db7ac968c0ef202341488b8da60c3bfc004af2c7501ddbb3c2356f69"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/pilot-v1/sealed_documents/G/d7821c618da9e8f5b9835336f5c893f3b6ca4e39656860311a1be2b0accbe06b.txt",
+      "bytes": 11996,
+      "sha256": "f8a62fec4439873d4536f9b59c879a767789112665c9017aa741856976310b1d"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/pilot-v1/sealed_documents/G/d83cfc463359258b5630fd2722a9ea06fef8ac7b4842a7c762da3cf96c6e6a1f.txt",
+      "bytes": 61211,
+      "sha256": "b251edb66c8bab546a315ccf79f8a992abcd0bceecc665bff12903dad814052a"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/pilot-v1/sealed_documents/G/d94e348b3c403c7b8ab0d78a190aae201029e5ad7bebed3cb59c559face29012.txt",
+      "bytes": 4987,
+      "sha256": "b18e3f92764936959f37a40cc7adda4908c3adf04088d4b5a12680b13cc7bf94"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/pilot-v1/sealed_documents/G/e11d66a25786ae2ccc9dd85455d2a996f0358045c5d84d5aa821334174c79dd6.txt",
+      "bytes": 4993,
+      "sha256": "acd68c98b2f84eb47463ab62a74f2e96aed8884e9827007eb7df6c7d4ef49d28"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/pilot-v1/sealed_documents/G/e8b4bbba75d0b7aea2603894f939c191c8b8043ed8a804b21d29b0cbd2df4d88.txt",
+      "bytes": 20639,
+      "sha256": "c4f6c58ff32d6d3f2d2f977c93568c960bacf1dc5c9845d57cee1efd52f13fa2"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/pilot-v1/sealed_documents/G/e8b878f8b8c0238b7d195b35bec556f5dddf02b47fd93b99a45d741acfd699c3.txt",
+      "bytes": 19593,
+      "sha256": "96b1464f384abfe1e0e2bd5aaa917d22739e2537522c6f9c680d661b573579de"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/pilot-v1/sealed_documents/G/eb5b4a8605793c1cc0bc6802166bd05818c305d1ab80003beca8966335abd0c0.txt",
+      "bytes": 10944,
+      "sha256": "18f28eeeed9cae17f4e26f01ff0b377a504ccbe20cfa2f719ef589f8a8571b04"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/smoke/FILE_SHA256.json",
+      "bytes": 381,
+      "sha256": "867b8bb127614d47128441f3348dfa609b8cbfd0d190b9e4b531ac7a6ba3e163"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/smoke/manifests/C.train.jsonl",
+      "bytes": 15766,
+      "sha256": "42ec60e4bcdb1aa74a392ae4b7a419320c28cea098de6a419478485bc471da82"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/smoke/manifests/D.train.jsonl",
+      "bytes": 16275,
+      "sha256": "fb0d4affe844ddc08af44ae139df8abfbce97f9bac89c523a8e011ec151ed663"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/smoke/manifests/G.train.jsonl",
+      "bytes": 16098,
+      "sha256": "2f9aaf6c891f6b644f1c988b92b20efd1683f9ea481370cfaaec294ca55f4d44"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/data/smoke/metadata.json",
+      "bytes": 998,
+      "sha256": "7d0748542f7021249aaba6303c2ed89fed313c0f85c49f444fe03619f7d19063"
+    },
+    {
+      "path": "results/kv-mapper-domain-ablation-20261006/pilot-protocol-v1.json",
+      "bytes": 3357,
+      "sha256": "f2ddcbb6fe32a79feb26917b450e185b51f649bf65d3c6fb44a73aaf10c77402"
+    },
+    {
+      "path": "tests/test_domain_ablation_qa.py",
+      "bytes": 10481,
+      "sha256": "ae1fe5257c8a92a15b42093908325c0bf52876680f8c2af28fb99c352d9ed9e7"
+    }
+  ]
+}

@@ -36,16 +36,26 @@ PREPARATION_AUDITOR_SHA256 = "f17508eeb65d3d6c99a9c55afcae1e5c8a0e16758dc08ff8bd
 OBJECTIVE_SHA256 = "7cf537fddec68c75c2d48d9552636bbf7f5e886864a634de60abf9a4ec1f0def"
 PRODUCTION_MANIFEST_SHA256 = "58a3d5c807d21be5fff3a0a279b2fb6935fda5df1f11e59f19dd7d5463e951f6"
 PARENT_CHECKPOINT_SHA256 = "3129108a3321e101227efcaa7806a0ce9b7090ba60d7c34edb483ecb51a73fa5"
-TRAINING_CONFIG_SHA256: str | None = None
-TRAINING_DONE_SHA256: str | None = None
-TRAINING_CHECKPOINT_SHA256: dict[str, str | None] = {f"step-{step:05d}.pt": None for step in STEPS}
+TRAINING_CONFIG_SHA256: str | None = '8500fad33f853f4480bc009a8cc34079d3a4e6c0e16cd2e21f9bb7d9abfcf1dd'
+TRAINING_DONE_SHA256: str | None = '67788263f74a529f0074b7763c1c5d168695da89095c649603ecdaaf020da524'
+TRAINING_CHECKPOINT_SHA256: dict[str, str | None] = {
+    "step-00000.pt": "98c81b9346a094b091bb262bd2dbfbd2eb8d124d13dfe983893945f1a1b4e21c",
+    "step-00128.pt": "9027ed70c790ab3ac624c08c50b1fe8e39f3ab7c1af7e66c8cf6d2aaa77f52fe",
+    "step-00256.pt": "315091c912b3af01d31628e1baa330a04890409d7b91c47758c3f2c3c53f3fd3",
+    "step-00384.pt": "d6f03bba085f611f434e4fabfee25946bb2c44c0934d564bfca98c3b195922f8",
+    "step-00512.pt": "6862f4c1a5b83dfe325a73ba066155d4b8ba02c0af4d4667dcfe47124f03cad2"
+}
 TRAINING_PROOF_SHA256: dict[str, str | None] = {
-    "training-identity-registry-v1/DONE.json": None,
-    "expanded-facts-v1/prepare/DONE.json": None,
-    "expanded-facts-v1/prepare/independent-audit.json": None,
-    "expanded-facts-v1/smoke/DONE.json": None,
-    "expanded-facts-v1-supervisor.json": None,
-    **{f"expanded-facts-v1-{phase}-exit.json": None for phase in ("registry", "prepare", "audit", "smoke", "train")},
+    "training-identity-registry-v1/DONE.json": "8be4c834cb8673314864dc25d866c0c4dfb070545639c28b2825ce2d158318bf",
+    "expanded-facts-v1/prepare/DONE.json": "74b0b54341003c9663d697bbd6b5e2526aa9edf6b7baef784f49873557c89581",
+    "expanded-facts-v1/prepare/independent-audit.json": "732dc13731405c1d97351c24e56ca963d6c430505f8f3c70be9ea4b526d26195",
+    "expanded-facts-v1/smoke/DONE.json": "224674027ccabeb652101604354b8e64623667eb8d234dcbd0583b3f53638722",
+    "expanded-facts-v1-supervisor.json": "71c3edabebf98ef0cdebcf97f7fec282112796717ff9be578063df1836fa5845",
+    "expanded-facts-v1-registry-exit.json": "ecfb6d2f37ab91269f2f3a20cd445b4f2abefc8b2ba635b40072e6a4b3c129d0",
+    "expanded-facts-v1-prepare-exit.json": "b0def0fde10ef3665572d107c4bdd6982cf0def66755f6f8d34a9b8173dd34c7",
+    "expanded-facts-v1-audit-exit.json": "07df5f42d0bd12bc01aec9106caf6f2359a1a6fed8b23e706a5dc33e81f48589",
+    "expanded-facts-v1-smoke-exit.json": "80b4bfa2095234f930cba4f6696f789d67d3b5c5d7a546cecd072bb87c435893",
+    "expanded-facts-v1-train-exit.json": "edfce4c8cb4482c4dbe7c5f94934ed3416bdf6269d856a1db358cc51cf83cd22"
 }
 TRAINING_SOURCE_FILES = {
     "prepare_expanded_facts_v1.py", "build_expanded_facts_policy_v1.py",

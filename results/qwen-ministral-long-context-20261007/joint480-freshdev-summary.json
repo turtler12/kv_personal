@@ -1,0 +1,103 @@
+{
+  "timestamp": "2026-10-07T05:46:26.346107+00:00",
+  "checkpoint_sha256": "4f137a80c474dc411d902b360cfe30bee5fa0f9a7cec02423d0049aba485b4b3",
+  "evaluation": "fresh_development_only",
+  "seeds": [
+    20261009,
+    20261010,
+    20261011,
+    20261013
+  ],
+  "input_fit_rejected_seeds": [
+    20261008,
+    20261012
+  ],
+  "final_data_used": false,
+  "success_gates_passed": false,
+  "budgets": {
+    "2048": {
+      "n": 16,
+      "mapped_correct": 12,
+      "native_correct": 12,
+      "mapped_accuracy": 0.75,
+      "wilson_95": [
+        0.5050123107060135,
+        0.8981809801576265
+      ],
+      "by_task": {
+        "lookup": {
+          "n": 8,
+          "mapped_correct": 5,
+          "native_correct": 8
+        },
+        "composition": {
+          "n": 4,
+          "mapped_correct": 3,
+          "native_correct": 4
+        },
+        "prose": {
+          "n": 4,
+          "mapped_correct": 4,
+          "native_correct": 0
+        }
+      },
+      "mapped_no_context_prefill": true
+    },
+    "16384": {
+      "n": 16,
+      "mapped_correct": 8,
+      "native_correct": 14,
+      "mapped_accuracy": 0.5,
+      "wilson_95": [
+        0.2799923761135083,
+        0.7200076238864916
+      ],
+      "by_task": {
+        "lookup": {
+          "n": 8,
+          "mapped_correct": 2,
+          "native_correct": 8
+        },
+        "composition": {
+          "n": 4,
+          "mapped_correct": 2,
+          "native_correct": 4
+        },
+        "prose": {
+          "n": 4,
+          "mapped_correct": 4,
+          "native_correct": 2
+        }
+      },
+      "mapped_no_context_prefill": true
+    },
+    "32768": {
+      "n": 16,
+      "mapped_correct": 8,
+      "native_correct": 12,
+      "mapped_accuracy": 0.5,
+      "wilson_95": [
+        0.2799923761135083,
+        0.7200076238864916
+      ],
+      "by_task": {
+        "lookup": {
+          "n": 8,
+          "mapped_correct": 4,
+          "native_correct": 8
+        },
+        "composition": {
+          "n": 4,
+          "mapped_correct": 0,
+          "native_correct": 4
+        },
+        "prose": {
+          "n": 4,
+          "mapped_correct": 4,
+          "native_correct": 0
+        }
+      },
+      "mapped_no_context_prefill": true
+    }
+  }
+}

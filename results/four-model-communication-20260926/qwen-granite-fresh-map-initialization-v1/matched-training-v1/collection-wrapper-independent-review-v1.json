@@ -1,0 +1,23 @@
+{
+  "approved": true,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reviewed_by": "/root",
+  "route_qualified": false,
+  "schema": "qwen-granite-fresh-map-matched-training-collection-wrapper-review/v1",
+  "scope": "One post-exit metadata-only collection; explicit local/remote collector aliases, same-FD reviewed operator, current frozen bundle, exclusive claim, raw bytes durable before replay. No execution performed.",
+  "tests": {
+    "bytes": 9062,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/matched-training-v1/test_collect_once.py",
+    "sha256": "15b1a38ad114353038ae9714f00f499acc8b2b5d36d86d2ac3393d272d1e2894"
+  },
+  "tests_passed": 5,
+  "verdict": "APPROVE",
+  "winner_selected": false,
+  "wrapper": {
+    "bytes": 7088,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/matched-training-v1/collect_once.py",
+    "sha256": "8aa5228d64e3596ed428926d55ebe0b80e3675599adddee9d3b21bb6c92d600a"
+  }
+}

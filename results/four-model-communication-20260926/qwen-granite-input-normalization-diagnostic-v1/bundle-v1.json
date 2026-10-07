@@ -1,0 +1,25 @@
+{
+  "archive": {
+    "bytes": 608432,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-input-normalization-diagnostic-v1/code-config-data-v1.tar.gz",
+    "sha256": "b8e2259c4b87aef0ea696657604924be70cc020de3eaa30b523885a58faf52d6"
+  },
+  "config": {
+    "bytes": 6295,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-input-normalization-diagnostic-v1/protocol-gh200-v1.json",
+    "sha256": "8919ac516cceff2be7e8b099bdb064d6304c7d212e9677a40527f7f3c5cb388c"
+  },
+  "files": 19,
+  "manifest": {
+    "bytes": 5443,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-input-normalization-diagnostic-v1/upload-manifest-v1.json",
+    "sha256": "7e24e7e76fde0ba8c68b4db27c0f07a5dd284b74d741cf5d4a26cf1cc1c800f8"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-granite-input-normalization-bundle/v1",
+  "tensor_files": 0,
+  "winner_selected": false
+}

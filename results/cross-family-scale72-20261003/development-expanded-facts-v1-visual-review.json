@@ -1,0 +1,20 @@
+{
+  "acceptance_gates_passed": 79,
+  "audit_sha256": "6f9dcd8ffad1b918bc0eb6a63e4bd72582c6496094b60ea625874796de96352b",
+  "created_utc": "2026-10-06T21:24:05.893342+00:00",
+  "figure_manifest_sha256": "131cd81a7ebb9922f1b784f144b38df13926f68ba4f982adbee9b3277110fa8e",
+  "files_sha256": {
+    "development-expanded-facts-v1-latency.pdf": "3be610498d5f963a64b280fc055f0770f413f9d90f88753277f8bd76c4f6d1f6",
+    "development-expanded-facts-v1-latency.png": "c67300625b8d23f524200cff682d221f975b5d0e176667003fd9497c5b7f1624",
+    "development-expanded-facts-v1-quality.pdf": "004607c415b4d3fe1dc377534e114111afc1c4ea8099c05949b1c403674486ed",
+    "development-expanded-facts-v1-quality.png": "3a7af0f494a4eb5068afff1af0500c5e378a558bdd06697b392cc9001e9e7b53"
+  },
+  "final_data_bytes_read": false,
+  "final_unused_at_development_validation": true,
+  "passed": true,
+  "pdf_visual_review": "Both PDFs rendered with Poppler at 120dpi and visually inspected; complete, readable labels and caveats, no clipping or missing glyphs.",
+  "png_visual_review": "Both original PNGs inspected; readable axes, legends, annotations, complete caveats and no clipping. Values match independently validated metrics.",
+  "scientific_acceptance_passed": true,
+  "source_evidence_or_figure_files_changed": false,
+  "validator_sha256": "7d083e0865b4da9fad9e306d3cc2d216a9ceb4e1b73ebae425e6c689730b85f4"
+}

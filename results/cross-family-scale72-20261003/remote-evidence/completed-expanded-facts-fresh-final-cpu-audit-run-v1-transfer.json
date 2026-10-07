@@ -1,0 +1,42 @@
+{
+  "artifact_bytes": {
+    "completed-expanded-facts-fresh-final-audit-src-v1-deploy-RESERVED.json": 2366,
+    "completed-expanded-facts-fresh-final-audit-src-v1-deployment.json": 2657,
+    "completed-expanded-facts-fresh-final-audit-src-v1/deployment-manifest.json": 214,
+    "completed-expanded-facts-fresh-final-audit-src-v1/run_completed_expanded_facts_fresh_final_audit_v1.py": 29428,
+    "completed-expanded-facts-fresh-final-cpu-audit-run-v1/DONE.json": 2661,
+    "completed-expanded-facts-fresh-final-cpu-audit-run-v1/RESERVED.json": 2623,
+    "completed-expanded-facts-fresh-final-cpu-audit-run-v1/auditor-exit.json": 2799,
+    "completed-expanded-facts-fresh-final-cpu-audit-run-v1/auditor-launch.json": 2748,
+    "completed-expanded-facts-fresh-final-cpu-audit-run-v1/launch.json": 2844,
+    "expanded-facts-fresh-final-v1/audits-v1/DONE.json": 605,
+    "expanded-facts-fresh-final-v1/audits-v1/final-cpu-audit-RESERVED.json": 1330,
+    "expanded-facts-fresh-final-v1/audits-v1/final-cpu-audit.json": 105889
+  },
+  "artifact_sha256": {
+    "completed-expanded-facts-fresh-final-audit-src-v1-deploy-RESERVED.json": "361fd6890e841145535b7ecaa3519a6dc93536fa13e6f098683f2e9244bdb868",
+    "completed-expanded-facts-fresh-final-audit-src-v1-deployment.json": "d87c4ca59d1de85fa8c8cc58200f4e276a61687751cab038891ef97ce090403a",
+    "completed-expanded-facts-fresh-final-audit-src-v1/deployment-manifest.json": "68718058cd5dc4f5a62b7b6eada9272ae34d16bb446501d163ba3e6bedabd42d",
+    "completed-expanded-facts-fresh-final-audit-src-v1/run_completed_expanded_facts_fresh_final_audit_v1.py": "0946052a3342da591ee96d0de71b01c00ca29138d954c1a2c2e372af911951d6",
+    "completed-expanded-facts-fresh-final-cpu-audit-run-v1/DONE.json": "5943a4318c48d905deace3a98b6912665341134d1663a30b5a972635798b825f",
+    "completed-expanded-facts-fresh-final-cpu-audit-run-v1/RESERVED.json": "8dc2fe03238757a123dedd2aad0a4c1a47d70b31d2e1aac01dfda21c5da0c93d",
+    "completed-expanded-facts-fresh-final-cpu-audit-run-v1/auditor-exit.json": "86c5e191e9f6714103921177640b1e1d70477389f76f20e15e6149816f0fc8ef",
+    "completed-expanded-facts-fresh-final-cpu-audit-run-v1/auditor-launch.json": "5c5dae3810d35f3623e089303b98da7a918d19030fb8d8640a484c185c01b1b6",
+    "completed-expanded-facts-fresh-final-cpu-audit-run-v1/launch.json": "169ddc7f4236fbb71036e8806013ed186de7a15e4b6d156d429453319d9c6c39",
+    "expanded-facts-fresh-final-v1/audits-v1/DONE.json": "4bccad5bbfafaaeb75428577409eeb3cec5e3377f357e6f3cb20b2c4abf3e630",
+    "expanded-facts-fresh-final-v1/audits-v1/final-cpu-audit-RESERVED.json": "a6bf36b104c97ca076f66df2e88196608e114ca68083f8fa94a502e6cc99459a",
+    "expanded-facts-fresh-final-v1/audits-v1/final-cpu-audit.json": "5f2ad433d05cadc13b12e245eb9f4987ce1c503c45300719d1260e25d9901a5e"
+  },
+  "case_ids_already_in_final_results_transferred": true,
+  "checkpoint_or_tensor_payloads_transferred": false,
+  "collector_sha256": "388f1dd10282138dc6a57b33983bb2f4061c75d8b1d15803245940e8fb9ab91d",
+  "kind": "completed_fresh_final_cpu_audit",
+  "logs_transferred": false,
+  "one_way_base_and_identity_hashes_transferred": true,
+  "operations_utility_sha256": "215653b720ceaa95502aa03f85853ae1ef2e2dd6cb2ddde4e7f7d19f688dc726",
+  "private_final_text_transferred": false,
+  "private_token_arrays_transferred": false,
+  "public_auditor_source_transferred": true,
+  "remote_root": "/home/ubuntu/cross-family-scale72-20261003",
+  "schema_version": "scale72-expanded-facts-fresh-final-cpu-transfer/v1"
+}

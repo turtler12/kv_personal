@@ -1,0 +1,30 @@
+2026-10-07 22:40:27.739799: I tensorflow/core/util/port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+2026-10-07 22:40:27.757016: E external/local_xla/xla/stream_executor/cuda/cuda_fft.cc:467] Unable to register cuFFT factory: Attempting to register factory for plugin cuFFT when one has already been registered
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+E0000 00:00:1791412827.770603 2908842 cuda_dnn.cc:8579] Unable to register cuDNN factory: Attempting to register factory for plugin cuDNN when one has already been registered
+E0000 00:00:1791412827.774782 2908842 cuda_blas.cc:1407] Unable to register cuBLAS factory: Attempting to register factory for plugin cuBLAS when one has already been registered
+W0000 00:00:1791412827.785584 2908842 computation_placer.cc:177] computation placer already registered. Please check linkage and avoid linking the same target more than once.
+W0000 00:00:1791412827.785602 2908842 computation_placer.cc:177] computation placer already registered. Please check linkage and avoid linking the same target more than once.
+W0000 00:00:1791412827.785603 2908842 computation_placer.cc:177] computation placer already registered. Please check linkage and avoid linking the same target more than once.
+W0000 00:00:1791412827.785604 2908842 computation_placer.cc:177] computation placer already registered. Please check linkage and avoid linking the same target more than once.
+2026-10-07 22:40:27.788489: I tensorflow/core/platform/cpu_feature_guard.cc:210] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: AVX512F AVX512_VNNI AVX512_BF16 AVX512_FP16 AVX_VNNI, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+Loading checkpoint shards:   0%|          | 0/5 [00:00<?, ?it/s]Loading checkpoint shards: 100%|██████████| 5/5 [00:00<00:00, 175.91it/s]
+Loading checkpoint shards:   0%|          | 0/17 [00:00<?, ?it/s]Loading checkpoint shards:   6%|▌         | 1/17 [00:00<00:09,  1.63it/s]Loading checkpoint shards:  12%|█▏        | 2/17 [00:01<00:08,  1.68it/s]Loading checkpoint shards:  18%|█▊        | 3/17 [00:01<00:08,  1.68it/s]Loading checkpoint shards:  24%|██▎       | 4/17 [00:02<00:07,  1.68it/s]Loading checkpoint shards:  29%|██▉       | 5/17 [00:02<00:07,  1.69it/s]Loading checkpoint shards:  35%|███▌      | 6/17 [00:03<00:06,  1.70it/s]Loading checkpoint shards:  41%|████      | 7/17 [00:04<00:05,  1.69it/s]Loading checkpoint shards:  47%|████▋     | 8/17 [00:04<00:05,  1.68it/s]Loading checkpoint shards:  53%|█████▎    | 9/17 [00:05<00:04,  1.68it/s]Loading checkpoint shards:  59%|█████▉    | 10/17 [00:05<00:04,  1.68it/s]Loading checkpoint shards:  65%|██████▍   | 11/17 [00:06<00:03,  1.68it/s]Loading checkpoint shards:  71%|███████   | 12/17 [00:07<00:02,  1.68it/s]Loading checkpoint shards:  76%|███████▋  | 13/17 [00:07<00:02,  1.68it/s]Loading checkpoint shards:  82%|████████▏ | 14/17 [00:08<00:01,  1.68it/s]Loading checkpoint shards:  88%|████████▊ | 15/17 [00:08<00:01,  1.67it/s]Loading checkpoint shards:  94%|█████████▍| 16/17 [00:09<00:00,  1.67it/s]Loading checkpoint shards: 100%|██████████| 17/17 [00:10<00:00,  1.78it/s]Loading checkpoint shards: 100%|██████████| 17/17 [00:10<00:00,  1.70it/s]
+{"id": "dev-v4-document-00001-cd59c6f5a0", "question": 0, "correct": {"last_token": false, "completed_user": false, "context": true}}
+{"id": "dev-v4-document-00001-cd59c6f5a0", "question": 1, "correct": {"last_token": false, "completed_user": false, "context": true}}
+{"id": "dev-v4-document-00001-cd59c6f5a0", "question": 2, "correct": {"last_token": false, "completed_user": false, "context": true}}
+{"id": "dev-v4-document-00001-cd59c6f5a0", "question": 3, "correct": {"last_token": false, "completed_user": false, "context": true}}
+{"id": "dev-v4-document-00002-70f03da31b", "question": 0, "correct": {"last_token": false, "completed_user": false, "context": true}}
+{"id": "dev-v4-document-00002-70f03da31b", "question": 1, "correct": {"last_token": false, "completed_user": false, "context": true}}
+{"id": "dev-v4-document-00002-70f03da31b", "question": 2, "correct": {"last_token": false, "completed_user": false, "context": true}}
+{"id": "dev-v4-document-00002-70f03da31b", "question": 3, "correct": {"last_token": false, "completed_user": false, "context": true}}
+{"id": "dev-v4-document-00003-5d39e8bb25", "question": 0, "correct": {"last_token": false, "completed_user": false, "context": true}}
+{"id": "dev-v4-document-00003-5d39e8bb25", "question": 1, "correct": {"last_token": false, "completed_user": false, "context": true}}
+{"id": "dev-v4-document-00003-5d39e8bb25", "question": 2, "correct": {"last_token": false, "completed_user": false, "context": true}}
+{"id": "dev-v4-document-00003-5d39e8bb25", "question": 3, "correct": {"last_token": false, "completed_user": false, "context": true}}
+{"id": "dev-v4-document-00004-7eff58f502", "question": 0, "correct": {"last_token": false, "completed_user": false, "context": true}}
+{"id": "dev-v4-document-00004-7eff58f502", "question": 1, "correct": {"last_token": false, "completed_user": false, "context": true}}
+{"id": "dev-v4-document-00004-7eff58f502", "question": 2, "correct": {"last_token": false, "completed_user": false, "context": true}}
+{"id": "dev-v4-document-00004-7eff58f502", "question": 3, "correct": {"last_token": false, "completed_user": false, "context": true}}
+{"last_token": 0, "completed_user": 0, "context": 16}

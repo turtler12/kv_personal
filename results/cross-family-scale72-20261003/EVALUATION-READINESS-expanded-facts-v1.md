@@ -1,3 +1,24 @@
+# Development active after successful CPU preflight
+
+The frozen bundle was deployed once. Original-host CPU preflight passed, and
+fixed development launched at2026-10-06 20:10:34UTC (supervisor2739647,
+worker2739866). The subsequent records below preserve earlier phases; do not
+repeat them. Exact receipts and current status are in CONTINUATION.md.
+
+# Actual training pins bound; development code deployed
+
+The 17 completed-training pins are now populated from the rehashed actual
+terminal metadata. Evaluator SHA eb7d24f62c372b61dca9267aa5aeaa068c2746225474bb791b0e0b3b94c523a2.
+The two-file source manifest is d9a79e658128c45d30eb6d66d928b7465dd17eb163ea62a422ffa983e26d2128;
+source deployment completed under lock inode26062851. CPU preflight is running;
+GPU development has not launched. Independent local metadata adapters pass.
+93 evaluator/retriever tests pass with missing-pin tests explicitly injecting
+None; scientific functions and all79gates are unchanged. Runtime tensor checks
+remain on the original host. Final remains disabled. Exact review evidence:
+remote-evidence/expanded-facts-actual-training-binding-review-v1.json.
+
+The original draft-readiness record below is preserved history.
+
 # Expanded-facts evaluation draft readiness
 
 This is a local draft for `expanded-facts-evaluation-v1`, using prospective source name `expanded-facts-evaluation-src-v1`. It has not been deployed, admitted, or run. It produces no results until the completed training pins below are resolved and the separate evaluation supervisor and operations are reviewed. No acceptance is claimed.

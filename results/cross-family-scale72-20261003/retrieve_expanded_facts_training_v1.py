@@ -19,10 +19,14 @@ import retrieve_record_order_training_v1 as transfer
 HERE = Path(__file__).resolve().parent
 CANDIDATE = "expanded-facts-v1"
 SOURCE_MANIFEST_SHA256 = "2e81e7de48f46cd1b499b685cb3e27645bcde69fe276d73ac3e2c4b18409740d"
-TRAIN_CONFIG_SHA256: str | None = None
-TRAIN_DONE_SHA256: str | None = None
+TRAIN_CONFIG_SHA256: str | None = '8500fad33f853f4480bc009a8cc34079d3a4e6c0e16cd2e21f9bb7d9abfcf1dd'
+TRAIN_DONE_SHA256: str | None = '67788263f74a529f0074b7763c1c5d168695da89095c649603ecdaaf020da524'
 CHECKPOINT_SHA256: dict[str, str | None] = {
-    f"step-{step:05d}.pt": None for step in (0, 128, 256, 384, 512)
+    "step-00000.pt": "98c81b9346a094b091bb262bd2dbfbd2eb8d124d13dfe983893945f1a1b4e21c",
+    "step-00128.pt": "9027ed70c790ab3ac624c08c50b1fe8e39f3ab7c1af7e66c8cf6d2aaa77f52fe",
+    "step-00256.pt": "315091c912b3af01d31628e1baa330a04890409d7b91c47758c3f2c3c53f3fd3",
+    "step-00384.pt": "d6f03bba085f611f434e4fabfee25946bb2c44c0934d564bfca98c3b195922f8",
+    "step-00512.pt": "6862f4c1a5b83dfe325a73ba066155d4b8ba02c0af4d4667dcfe47124f03cad2"
 }
 TRAIN_ARTIFACTS = {
     "events_sha256": f"{CANDIDATE}/train/events.jsonl",

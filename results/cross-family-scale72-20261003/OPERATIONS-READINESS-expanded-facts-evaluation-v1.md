@@ -1,6 +1,6 @@
 # Expanded-facts evaluation operations readiness v1
 
-Status: local draft only. These utilities have not been frozen, deployed, or run remotely.
+Status: locally pinned and verified. These utilities have not been deployed or run remotely.
 
 ## Scope and contract
 
@@ -35,35 +35,34 @@ verdict metadata, paired result rows and summary, warmup metadata, aggregate sel
 five selector row/summary pairs. The completed paired and selector rows are authorized
 evaluation outputs; the private paired-case input is excluded.
 
-## Unresolved immutable pins
+## Immutable pins
 
-All completion-dependent values remain deliberately unresolved and fail before any remote
-call:
+The completed training evidence is now bound from independently rehashed local retrieval:
 
-- evaluation source manifest;
-- final evaluator and evaluation-supervisor source hashes;
-- training `config.json` and `train/DONE.json`;
-- checkpoint hashes for steps 0, 128, 256, 384, and 512; and
-- the registry, preparation, independent preparation audit, smoke, training supervisor,
-  and five stage-exit proof hashes.
+- config: `8500fad33f853f4480bc009a8cc34079d3a4e6c0e16cd2e21f9bb7d9abfcf1dd`;
+- train DONE: `67788263f74a529f0074b7763c1c5d168695da89095c649603ecdaaf020da524`;
+- checkpoints: exact steps 0, 128, 256, 384, and 512 from the train-DONE checkpoint map; and
+- registry, preparation, independent preparation audit, smoke, training supervisor, and
+  five stage-exit metadata hashes.
 
-The current evaluator hash `15265716d09ebd225d52579ebb157ca3d19b5dabac425fca5ff4e6e598ce8a01`
-is a draft review hash. It must change when the 17 training completion pins are populated.
-Only after the evaluator and supervisor are reviewed with actual terminal values may the
-two-file deployment manifest and external deployer/inspector pins be generated.
+The evaluator is reviewed at
+`eb7d24f62c372b61dca9267aa5aeaa068c2746225474bb791b0e0b3b94c523a2` and the supervisor at
+`b5e52683191d912384219a88bb2fd6163e84c1ce7a4098981fda4747f060caa8`.
+Their exact two-file manifest is pinned at
+`d9a79e658128c45d30eb6d66d928b7465dd17eb163ea62a422ffa983e26d2128`.
 
 ## Local verification
 
 Current draft hashes:
 
-- supervisor: `c3020d48447f944b9a5b3fd0bf64903ba7c7568f21280d3dc73ab1d974c6015d`
-- deployer: `7307508480ebc976120ada1c2129411e52e3caa9f8c9cc42f361a6b8c05f67ed`
-- inspector: `7c0e2c44a2539c5cbdee5ff39c26ad954798f6a05ea590db4e0ec377e6f7da60`
-- focused tests: `9cdfe8c240ac4baa4323bfa04fd7d7c63dbb2aa1cec1a3f17b0e6c47a45ee1c8`
+- supervisor: `b5e52683191d912384219a88bb2fd6163e84c1ce7a4098981fda4747f060caa8`
+- deployer: `6840ebb3109ba0c6c8b4d33594582cea1ecdbaa7f75f6e1dc9308269ccd581ce`
+- inspector: `6d9d0b7523fefa925dfed1033a3d6122c3c1c1e20e8823240753ee063d7ec732`
+- focused tests: `d13d0c80b8a65ac86a3cfaff303a9ac74f6ca8d8e234324fe43d63597a039c84`
 
-Local checks on 2026-10-05:
+Local checks on 2026-10-06:
 
-- `pytest -q test_expanded_facts_evaluation_operations_v1.py`: 16 passed;
+- `pytest -q test_expanded_facts_evaluation_operations_v1.py`: 28 passed;
 - `ruff check` on the three utilities and focused tests: passed; and
 - Pyright on the three utilities and focused tests: 0 errors, 0 warnings.
 
@@ -72,10 +71,14 @@ inventories, development-only phase exposure, inherited-lock enforcement, GPU 0-
 without interference with GPU 4, safe incomplete receipts and log hashes, final/failure
 conflicts, exact completed retrieval, real evaluator DONE gate placement, selector-product
 hashes, and compilation plus local execution of the generated deployment script.
+The deployer uses a three-minute deployment timeout and 15-minute CPU-preflight/development
+admission timeouts instead of the predecessor retriever's 90-second limit; remote failure
+text is represented only by a SHA-256 digest in local failure evidence. All remote phases run
+under the pinned `runtime-v2/bin/python`, which is required by preparation admission and the
+CPU tensor-verification dependencies.
 
 ## Integration stop condition
 
-This draft is ready for integrated review only. Deployment readiness requires the completed
-five-stage training receipt, actual terminal hashes, a freshly pinned evaluator, a reviewed
-supervisor, the exact two-file evaluation source manifest, external pin population, and a
-repeat of the focused and integrated checks. No remote action is authorized by this document.
+The source and external operations pins are ready for root's independent metadata audit and
+live admission. Root retains ownership of deployment, CPU preflight, and development launch.
+No remote action was performed while preparing this document.

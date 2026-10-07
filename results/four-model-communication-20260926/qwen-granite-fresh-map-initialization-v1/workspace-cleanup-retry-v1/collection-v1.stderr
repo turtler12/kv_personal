@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "<string>", line 13, in <module>
+  File "/home/ubuntu/model-mesh-20260926/qwen-granite-fresh-map-initialization-v1/screen-workspace-cleanup-retry-v1/code-v1/collect_screen.py", line 1774, in <module>
+    raise SystemExit(main())
+  File "/home/ubuntu/model-mesh-20260926/qwen-granite-fresh-map-initialization-v1/screen-workspace-cleanup-retry-v1/code-v1/collect_screen.py", line 1761, in main
+    metadata, physical = collect(args.root, context)
+  File "/home/ubuntu/model-mesh-20260926/qwen-granite-fresh-map-initialization-v1/screen-workspace-cleanup-retry-v1/code-v1/collect_screen.py", line 1553, in collect
+    _validate_config(config, root)
+  File "/home/ubuntu/model-mesh-20260926/qwen-granite-fresh-map-initialization-v1/screen-workspace-cleanup-retry-v1/code-v1/collect_screen.py", line 299, in _validate_config
+    raise ScreenCollectionError("config collection contract changed")
+__main__.ScreenCollectionError: config collection contract changed

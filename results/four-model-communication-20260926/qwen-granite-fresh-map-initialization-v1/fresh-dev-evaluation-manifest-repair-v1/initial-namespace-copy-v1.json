@@ -1,0 +1,82 @@
+{
+  "derivation": "exact namespace replacement only; evaluator manifest repair pending",
+  "files": {
+    "bounded_launcher.py": {
+      "derived_sha256": "63a8d85b308e9a200c5091a04c9aed518d7d46002d587e514de0672daa5af023",
+      "namespace_replacement_count": 1,
+      "source_sha256": "b018b6f999ddb7dad725810dde7b5fb7837a8c672c0abfd401960a408bd08b9a"
+    },
+    "build_evaluation_bundle.py": {
+      "derived_sha256": "98e815bbc07c2791400e47749e21ef0ce5abccde93902657968fc2bbb86f04ac",
+      "namespace_replacement_count": 1,
+      "source_sha256": "f7138f20f6061c60157ddfd92de996f084d0a6bc3382f2a37663e335111226df"
+    },
+    "collect_evaluation.py": {
+      "derived_sha256": "77d016efbe170562264726fd8afdcc83a35b733b1fa7f07ca45ede95d2717d2a",
+      "namespace_replacement_count": 0,
+      "source_sha256": "77d016efbe170562264726fd8afdcc83a35b733b1fa7f07ca45ede95d2717d2a"
+    },
+    "compare_fresh_map.py": {
+      "derived_sha256": "5b9fca8855764f4ff9b1c23e9d835293b462e32251993b04904bfe3540b34fdf",
+      "namespace_replacement_count": 0,
+      "source_sha256": "5b9fca8855764f4ff9b1c23e9d835293b462e32251993b04904bfe3540b34fdf"
+    },
+    "evaluate_phase.py": {
+      "derived_sha256": "2a6a8b58db7836c92dd95877cf85f22eb9453d66f43a638fef706f7e246d3a72",
+      "namespace_replacement_count": 1,
+      "source_sha256": "507e06d87196b613cc084923330fe020844f907e20ea38df5ac7e90a9db3bb29"
+    },
+    "freeze_evaluation_payload.py": {
+      "derived_sha256": "0c7a1669743a5cd406ef0febccee643ff6f093ca9d89e1bc87eda9461a8e3c34",
+      "namespace_replacement_count": 0,
+      "source_sha256": "0c7a1669743a5cd406ef0febccee643ff6f093ca9d89e1bc87eda9461a8e3c34"
+    },
+    "operate_evaluation.py": {
+      "derived_sha256": "4d89d132b563e9655a2f24e7a7f5f938acc035a8d5b634cfb029ae08a8c5629e",
+      "namespace_replacement_count": 1,
+      "source_sha256": "7d6a2d560027c874726745d24be262a94bb82ec0e453b1ed5222f81064a57b6c"
+    },
+    "plot_comparison.py": {
+      "derived_sha256": "a3b46ee1548352e8a01ffe3dd348c19f778472eb6edaef76380db730bbe9af17",
+      "namespace_replacement_count": 0,
+      "source_sha256": "a3b46ee1548352e8a01ffe3dd348c19f778472eb6edaef76380db730bbe9af17"
+    },
+    "test_bounded_launcher.py": {
+      "derived_sha256": "9a168b7dbf99bb628cc57de7f99839578ccbcd3da3b0ea01fcd5bed81b851988",
+      "namespace_replacement_count": 0,
+      "source_sha256": "9a168b7dbf99bb628cc57de7f99839578ccbcd3da3b0ea01fcd5bed81b851988"
+    },
+    "test_build_evaluation_bundle.py": {
+      "derived_sha256": "a49039951aa0e1eb54b8920193d4ae4799b35bf7af1e222844394d53aac72348",
+      "namespace_replacement_count": 0,
+      "source_sha256": "a49039951aa0e1eb54b8920193d4ae4799b35bf7af1e222844394d53aac72348"
+    },
+    "test_collect_evaluation.py": {
+      "derived_sha256": "b5835d16f09a79713bb42e36ac9b4dc5ddaafeaba87ea4ae84d95a87b39c4a55",
+      "namespace_replacement_count": 0,
+      "source_sha256": "b5835d16f09a79713bb42e36ac9b4dc5ddaafeaba87ea4ae84d95a87b39c4a55"
+    },
+    "test_compare_fresh_map.py": {
+      "derived_sha256": "d15786ca833329852e2237c6e535a52bb06646b49b1d42d3bf3201141d4bfeb3",
+      "namespace_replacement_count": 0,
+      "source_sha256": "d15786ca833329852e2237c6e535a52bb06646b49b1d42d3bf3201141d4bfeb3"
+    },
+    "test_evaluate_phase.py": {
+      "derived_sha256": "c71b2b0d98a86c326e22c2eca79673a438db16c91c58cc430a7cafd4939c4dcc",
+      "namespace_replacement_count": 0,
+      "source_sha256": "c71b2b0d98a86c326e22c2eca79673a438db16c91c58cc430a7cafd4939c4dcc"
+    },
+    "test_freeze_resource_projection.py": {
+      "derived_sha256": "19104603bbcc1fe2141f5c554a15a2ef1eca18393c35ccf9dc89e1f1690ea5ca",
+      "namespace_replacement_count": 0,
+      "source_sha256": "19104603bbcc1fe2141f5c554a15a2ef1eca18393c35ccf9dc89e1f1690ea5ca"
+    },
+    "test_operate_evaluation.py": {
+      "derived_sha256": "a3818ca5ec79afb268fb1390c5a2be2cbc6b829264605416094831454be71a96",
+      "namespace_replacement_count": 0,
+      "source_sha256": "a3818ca5ec79afb268fb1390c5a2be2cbc6b829264605416094831454be71a96"
+    }
+  },
+  "quality_certified": false,
+  "source": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/fresh-dev-evaluation-v1"
+}

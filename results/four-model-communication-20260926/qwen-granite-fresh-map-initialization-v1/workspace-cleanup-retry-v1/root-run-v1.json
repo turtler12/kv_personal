@@ -1,0 +1,119 @@
+{
+  "bundle": {
+    "bytes": 1169,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/workspace-cleanup-retry-v1/bundle-v1.json",
+    "sha256": "180f9295684d8c993bfed49a9e6aad1eddf780bfc11c8bbbf565ebb88f122f52"
+  },
+  "code_review": {
+    "bytes": 1054,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/workspace-cleanup-retry-v1/operator-independent-review-v1.json",
+    "sha256": "ecbc14c1261868bb4def2c45661851a85a4b420507388f2b4f233574d105760b"
+  },
+  "config": {
+    "bytes": 7916,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/workspace-cleanup-retry-v1/protocol-gh200-v1.json",
+    "sha256": "b991b32a5e352fbf91d80a1e3eaa3fc3f5cf28bd9329e41eed32bc0f1e88022d"
+  },
+  "config_sha256": "b991b32a5e352fbf91d80a1e3eaa3fc3f5cf28bd9329e41eed32bc0f1e88022d",
+  "error": null,
+  "error_type": null,
+  "evidence": [
+    {
+      "action": "run",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/workspace-cleanup-retry-v1/run-v1.run.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 485,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/workspace-cleanup-retry-v1/run-v1.run.stdout",
+        "sha256": "193f41a4ad4e9cc48133238d430eb51aa9e5055a018363ade101e23cad6be836"
+      }
+    },
+    {
+      "action": "monitor-proof",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/workspace-cleanup-retry-v1/run-v1.monitor-proof.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 1847,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/workspace-cleanup-retry-v1/run-v1.monitor-proof.stdout",
+        "sha256": "41447023a4209810fbc6ecf44fb5ccd7cd9c31465ea54c1fb491ee4400c92478"
+      }
+    }
+  ],
+  "finished_unix": 1791270199.022062,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "result": {
+    "dispatch": {
+      "config_sha256": "b991b32a5e352fbf91d80a1e3eaa3fc3f5cf28bd9329e41eed32bc0f1e88022d",
+      "monitor_pid": 580531,
+      "output": "/home/ubuntu/model-mesh-20260926/qwen-granite-fresh-map-initialization-v1/screen-workspace-cleanup-retry-v1/attempt-v1/run-v1",
+      "promotion_allowed": false,
+      "qualification_allowed": false,
+      "quality_certified": false,
+      "route_qualified": false,
+      "schema": "qwen-granite-fresh-map-initialization-screen-dispatch/v1",
+      "unix": 1791270197.781986,
+      "winner_selected": false
+    },
+    "proof": {
+      "dispatch": {
+        "config_sha256": "b991b32a5e352fbf91d80a1e3eaa3fc3f5cf28bd9329e41eed32bc0f1e88022d",
+        "monitor_pid": 580531,
+        "output": "/home/ubuntu/model-mesh-20260926/qwen-granite-fresh-map-initialization-v1/screen-workspace-cleanup-retry-v1/attempt-v1/run-v1",
+        "promotion_allowed": false,
+        "qualification_allowed": false,
+        "quality_certified": false,
+        "route_qualified": false,
+        "schema": "qwen-granite-fresh-map-initialization-screen-dispatch/v1",
+        "unix": 1791270197.781986,
+        "winner_selected": false
+      },
+      "monitor_alive": true,
+      "monitor_launch": {
+        "arguments": [
+          "/home/ubuntu/model-mesh-20260926/runtime/bin/python",
+          "/home/ubuntu/model-mesh-20260926/qwen-granite-fresh-map-initialization-v1/screen-workspace-cleanup-retry-v1/code-v1/launch_evaluation.py",
+          "--config",
+          "/home/ubuntu/model-mesh-20260926/qwen-granite-fresh-map-initialization-v1/screen-workspace-cleanup-retry-v1/code-v1/protocol-gh200-v1.json",
+          "--config-sha256",
+          "b991b32a5e352fbf91d80a1e3eaa3fc3f5cf28bd9329e41eed32bc0f1e88022d",
+          "--monitor"
+        ],
+        "config_sha256": "b991b32a5e352fbf91d80a1e3eaa3fc3f5cf28bd9329e41eed32bc0f1e88022d",
+        "monitor_pid": 580531,
+        "output": "/home/ubuntu/model-mesh-20260926/qwen-granite-fresh-map-initialization-v1/screen-workspace-cleanup-retry-v1/attempt-v1/run-v1",
+        "promotion_allowed": false,
+        "qualification_allowed": false,
+        "quality_certified": false,
+        "route_qualified": false,
+        "schema": "qwen-granite-fresh-map-initialization-screen-monitor-launch/v1",
+        "unix": 1791270197.781986,
+        "winner_selected": false
+      },
+      "process_arguments": [
+        "/home/ubuntu/model-mesh-20260926/runtime/bin/python",
+        "/proc/self/fd/4",
+        "--config",
+        "/home/ubuntu/model-mesh-20260926/qwen-granite-fresh-map-initialization-v1/screen-workspace-cleanup-retry-v1/code-v1/protocol-gh200-v1.json",
+        "--config-sha256",
+        "b991b32a5e352fbf91d80a1e3eaa3fc3f5cf28bd9329e41eed32bc0f1e88022d",
+        "--monitor"
+      ]
+    }
+  },
+  "route_qualified": false,
+  "schema": "qwen-granite-fresh-map-initialization-screen-operator-receipt/v1",
+  "stage": "run",
+  "started_unix": 1791270196.4438798,
+  "success": true,
+  "winner_selected": false
+}

@@ -1,0 +1,9 @@
+{
+  "done_sha256": "7b81514ee251e085916a96e4a3809f6584cf6a7d03a83ce35f4a531faab86603",
+  "exit_code": 0,
+  "finished": 1791340713.9481523,
+  "gpu_admission": null,
+  "stage": "audit",
+  "started": 1791340657.97516,
+  "worker_pid": 2781714
+}

@@ -1,0 +1,1 @@
+{"seed": 20261012, "valid_cases": 10, "failures": [{"budget": 2048, "index": 0, "error": "counterfactual facts exceed the requested token budget"}, {"budget": 16384, "index": 3, "error": "counterfactual facts exceed the requested token budget"}], "final_data_used": false}

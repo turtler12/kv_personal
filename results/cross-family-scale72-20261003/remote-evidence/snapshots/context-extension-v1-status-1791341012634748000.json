@@ -1,0 +1,54 @@
+{
+  "artifacts": {
+    "DONE.json": {
+      "bytes": 606,
+      "sha256": "e29b8c7ec51e1d675dea235d8ff7c2430bd9ced4fc19ba226d9fe406593fd158"
+    },
+    "audit/DONE.json": {
+      "bytes": 638,
+      "sha256": "7b81514ee251e085916a96e4a3809f6584cf6a7d03a83ce35f4a531faab86603"
+    },
+    "measured/DONE.json": {
+      "bytes": 1900,
+      "sha256": "ab3f0a6c436f4b626a1d8e1858a6b022f5aac43f36ae0e6655dbdbdc5a23af34"
+    },
+    "prepare/DONE.json": {
+      "bytes": 9352,
+      "sha256": "ef9b3382e2a4c4914696d54772e108932cc67364253e2c69d430a58950bd3029"
+    },
+    "smoke/DONE.json": {
+      "bytes": 1991,
+      "sha256": "37cd5e69461c371c3719879a10138512c874cc98cdf077cab97ad10aeb997dbd"
+    }
+  },
+  "campaign": "context-extension-v1",
+  "gpu_compute": "GPU-ea009b3e-2d3e-9919-80ab-32f9d9c9643f, 2509666\nGPU-1eb2f5ea-1cb6-f9c0-dd7e-623b52618563, 2509666\nGPU-780a85bb-fa82-8b95-d13c-f974ec48477b, 2509666\nGPU-1376d956-093f-18f2-7bed-cdb5f616ad61, 2518292\n",
+  "inspector_pid": 2782595,
+  "output_exists": true,
+  "pid_present": false,
+  "rows": {
+    "measured": {
+      "bytes": 4473492,
+      "complete_lines": 2880
+    },
+    "smoke": {
+      "bytes": 70002,
+      "complete_lines": 45
+    }
+  },
+  "supervisor": {
+    "error_sha256": null,
+    "error_type": null,
+    "finished": 1791340713.9499125,
+    "lock_inode": 26062851,
+    "pid": 2758895,
+    "source_manifest_sha256": "af8dea922885e04a458917f6b35c88ec7b98a52a166d2b8b578726b5fe80972f",
+    "stage": "audit",
+    "stage_started": 1791340657.97516,
+    "started": 1791330261.49866,
+    "status": "complete",
+    "worker_pid": 2781714
+  },
+  "time": 1791341012.4643934,
+  "worker_pid_present": false
+}

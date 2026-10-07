@@ -1,0 +1,33 @@
+{
+  "budgets": [
+    8192,
+    16384,
+    32768
+  ],
+  "data_generated": false,
+  "focused_tests_passed": 109,
+  "generation_seed": 202610067,
+  "independent_reviews": {
+    "auditor": "hardest_evaluation_operations: required stored metadata, strict exit types and terminal lock recheck fixed",
+    "evaluator": "validator_schema_review: decorated EOS ABI and both smoke parity findings fixed",
+    "preparation": "hardest_evaluation_operations: actual frozen generator,2196 exclusions,balanced queries/geometry reviewed"
+  },
+  "measured_cases": 192,
+  "model_outcomes_observed": false,
+  "policy_sha256": "022a36a9f189b734686e0e38e4fbe95edc471c76939ef438e27f853b27c7b72b",
+  "prepared_at": "2026-10-06T23:43:50.859374+00:00",
+  "pyright": "0 errors,0 warnings",
+  "ruff": "pass",
+  "selected_checkpoint_sha256": "6862f4c1a5b83dfe325a73ba066155d4b8ba02c0af4d4667dcfe47124f03cad2",
+  "source": {
+    "files": {
+      "audit_context_extension_v1.py": "c570dd5abcc9d6a77465e9e3c6ebf1e2a49db916b8e3e71019db3fa7dfab56b6",
+      "evaluate_context_extension_v1.py": "6b64fe2b9cc014fa6b21807f41c42fbbdc8f5083dee5c5f94329b58d67645ace",
+      "prepare_context_extension_v1.py": "610326680143221f72b8f184519716ca846684b228ceb403f2fd16e5e5d6a759",
+      "supervise_context_extension_v1.py": "a31273ec765293fdb226af5e46dd203e87c2e79a85ed1952e30fe79b042c172d"
+    },
+    "version": "context-extension-src-v1"
+  },
+  "source_manifest_sha256": "af8dea922885e04a458917f6b35c88ec7b98a52a166d2b8b578726b5fe80972f",
+  "status": "reviewed_before_first_extension_outcome"
+}

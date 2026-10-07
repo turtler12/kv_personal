@@ -1,0 +1,11 @@
+{
+  "blocked_key_locations": [
+    {
+      "path": "expanded-facts-evaluation-v1/audits-v1/generated-token-decode-audit.json/artifact_sha256/schedule",
+      "sha256": "cb0800f2149aeebfb6d8a0f110647cb82df51cca0374b9527e30a4a072ff2bc0",
+      "type": "str"
+    }
+  ],
+  "wrapper_done": true,
+  "wrapper_failed": false
+}

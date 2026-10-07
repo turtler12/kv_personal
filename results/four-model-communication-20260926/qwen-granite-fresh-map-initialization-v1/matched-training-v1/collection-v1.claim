@@ -1,0 +1,29 @@
+{
+  "collector": {
+    "bytes": 66411,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/matched-training-v1/collect_training.py",
+    "sha256": "e12429c43ab23fe7a97d9fb927e4ecdf9a0c80e0b776fc4fa00f209d28cb3edf"
+  },
+  "config": {
+    "bytes": 13148,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/matched-training-v1/protocol-gh200-v1.json",
+    "sha256": "62416e5c5823a69e5ce930b113be9414baa682a68c5a4413b88d4ffd5d5f8e3a"
+  },
+  "installed_collector": {
+    "bytes": 66411,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-fresh-map-initialization-v1/matched-training-v1/code-v1/collect_training.py",
+    "sha256": "e12429c43ab23fe7a97d9fb927e4ecdf9a0c80e0b776fc4fa00f209d28cb3edf"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "run_receipt": {
+    "bytes": 5512,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/matched-training-v1/root-run-v1.json",
+    "sha256": "afaa81fb7aca43042e0e35ff5153380713ff8be8cdcd6f03cf7f0780a891bc5e"
+  },
+  "schema": "qwen-granite-fresh-map-initialization-paired-training-collection-claim/v1",
+  "unix": 1791275202.836489,
+  "winner_selected": false
+}

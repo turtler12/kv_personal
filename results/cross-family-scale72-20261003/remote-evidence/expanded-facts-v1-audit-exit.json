@@ -1,0 +1,11 @@
+{
+  "admission": {
+    "cpu_only": true
+  },
+  "exit_code": 0,
+  "finished": 1791260861.470932,
+  "stage": "audit",
+  "started": 1791260050.1842916,
+  "terminal_sha256": "732dc13731405c1d97351c24e56ca963d6c430505f8f3c70be9ea4b526d26195",
+  "worker_pid": 2657073
+}

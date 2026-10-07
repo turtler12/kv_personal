@@ -123,6 +123,79 @@ def test_selection_is_balanced_disjoint_and_stat_bound(tmp_path: Path) -> None:
         driver._validate_selection(selection)
 
 
+def test_resource_projection_uses_reviewed_exact_fields_and_vocab_bound() -> None:
+    projection = json.loads((ROOT / "resource-projection-v2.json").read_bytes())
+    driver._validate_projection(projection)
+    driver._validate_target_vocab(
+        SimpleNamespace(
+            model=SimpleNamespace(config=SimpleNamespace(vocab_size=49159))
+        ),
+        projection,
+    )
+    changed = json.loads(json.dumps(projection))
+    changed["shapes"]["calibration_sampled_rows"] += 1
+    with pytest.raises(driver.NormalizationDiagnosticError, match="projection changed"):
+        driver._validate_projection(changed)
+    with pytest.raises(
+        driver.NormalizationDiagnosticError, match="vocabulary exceeds projection"
+    ):
+        driver._validate_target_vocab(
+            SimpleNamespace(
+                model=SimpleNamespace(config=SimpleNamespace(vocab_size=262145))
+            ),
+            projection,
+        )
+
+
+def test_cpu_resource_row_rejects_initialized_cuda(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(torch.cuda, "is_initialized", lambda: True)
+    with pytest.raises(
+        driver.NormalizationDiagnosticError, match="CUDA initialized during CPU"
+    ):
+        driver.cpu_resource_row("calibration-start", torch)
+
+
+def test_append_json_rejects_zero_length_write(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    class Stream:
+        def __enter__(self) -> Stream:
+            return self
+
+        def __exit__(self, *_args: Any) -> None:
+            return None
+
+        def write(self, _raw: Any) -> int:
+            return 0
+
+        def flush(self) -> None:
+            raise AssertionError("flush must not follow a short write")
+
+        def fileno(self) -> int:
+            return -1
+
+    monkeypatch.setattr(Path, "open", lambda *_args, **_kwargs: Stream())
+    with pytest.raises(driver.NormalizationDiagnosticError, match="short metadata"):
+        driver.append_json(tmp_path / "rows.jsonl", {"row": 1})
+
+
+def test_cleanup_preserves_primary_without_python311_add_note() -> None:
+    class Python310Error(RuntimeError):
+        pass
+
+    primary = Python310Error("primary")
+    setattr(primary, "add_note", None)
+
+    def fail_cleanup() -> None:
+        raise RuntimeError("secondary")
+
+    failures = driver._run_cleanup_steps(primary, [("cleanup", fail_cleanup)])
+    assert failures == ["cleanup: RuntimeError: secondary"]
+    assert getattr(primary, "cleanup_notes") == ["cleanup: RuntimeError: secondary"]
+
+
 class _RuntimeAPI:
     def continuation_logits(
         self,
@@ -215,7 +288,7 @@ def test_measurement_freezes_native_before_three_arms(
             "prefix_bucket": "approximately-256",
         },
         source_record={
-            "source": SimpleNamespace(to=lambda _device: "source"),
+            "source": SimpleNamespace(to=lambda _device: torch.ones((36, 2, 4))),
             "source_geometry": {},
         },
         arms={name: _Adapter() for name in driver.ARMS},
@@ -230,7 +303,7 @@ def test_measurement_freezes_native_before_three_arms(
 
 
 def test_arm_case_executes_only_mapped_and_physical_zero_cached_suffixes() -> None:
-    runtime = SimpleNamespace(trace=[], model=object())
+    runtime = SimpleNamespace(trace=[], model=_frozen_model())
     calls: list[str] = []
 
     class Runtime(_RuntimeAPI):
@@ -273,7 +346,7 @@ def test_arm_case_executes_only_mapped_and_physical_zero_cached_suffixes() -> No
     }
     result = driver._arm_case(
         arm=driver.ARMS[1],
-        adapter=object(),
+        adapter=_Adapter(),
         source=torch.ones((40, 2, 4)),
         plan=object(),
         native=torch.ones((40, 2, 4)),
@@ -377,7 +450,7 @@ def test_arm_failure_releases_active_adapter_and_preserves_primary(
                 "prefix_bucket": "approximately-256",
             },
             source_record={
-                "source": SimpleNamespace(to=lambda _device: "source"),
+                "source": SimpleNamespace(to=lambda _device: torch.ones((36, 2, 4))),
                 "source_geometry": {},
             },
             arms=adapters,
@@ -391,6 +464,59 @@ def test_arm_failure_releases_active_adapter_and_preserves_primary(
         (driver.ARMS[1], "cuda:0"),
         (driver.ARMS[1], "cpu"),
     ]
+
+
+def test_adapter_cleanup_failure_does_not_replace_primary(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(torch.cuda, "synchronize", lambda: None)
+    monkeypatch.setattr(torch.cuda, "empty_cache", lambda: None)
+
+    class CleanupFailureAdapter(_Adapter):
+        def to(self, device: Any, *_args: Any, **_kwargs: Any) -> CleanupFailureAdapter:
+            if str(device) == "cpu":
+                raise RuntimeError("cleanup-failure")
+            return self
+
+    def fail_arm(**_kwargs: Any) -> dict[str, Any]:
+        raise ValueError("primary-arm-failure")
+
+    monkeypatch.setattr(driver, "_arm_case", fail_arm)
+    modules = {
+        "fit_probe": SimpleNamespace(
+            _render=lambda *_: {
+                "prefix_ids": [1, 2],
+                "continuation_ids": list(range(65)),
+                "target_ids": list(range(64)),
+                "geometry": {},
+            }
+        ),
+        "mesh_rendering": SimpleNamespace(
+            alignment_plan=lambda *_args, **_kwargs: "plan"
+        ),
+        "mesh_architectures": SimpleNamespace(
+            cache_to_content=lambda *_: torch.zeros((40, 2, 4))
+        ),
+        "continuation_scoring": _Scoring(),
+        "transfer_runtime": _RuntimeAPI(),
+    }
+    with pytest.raises(ValueError, match="primary-arm-failure") as caught:
+        driver.measure_case(
+            case={
+                "id": "case",
+                "article_sha256": "a" * 64,
+                "prefix_bucket": "approximately-256",
+            },
+            source_record={
+                "source": SimpleNamespace(to=lambda _device: torch.ones((36, 2, 4))),
+                "source_geometry": {},
+            },
+            arms={name: CleanupFailureAdapter() for name in driver.ARMS},
+            runtime=SimpleNamespace(trace=[], model=_frozen_model()),
+            modules=modules,
+            torch=torch,
+        )
+    assert any("cleanup-failure" in note for note in caught.value.__notes__)
 
 
 def test_summary_reports_fixed_conditional_contrasts_only() -> None:

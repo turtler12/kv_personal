@@ -1,0 +1,36 @@
+{
+  "complete": true,
+  "kind": "fresh_final",
+  "progress": {
+    "completed": 256,
+    "stage": "fresh_final",
+    "total": 256
+  },
+  "quality_passed": true,
+  "remote_root": "/home/ubuntu/cross-family-scale72-20261003",
+  "retrieved_sha256": {
+    "expanded-facts-fresh-final-src-v1-deploy-RESERVED.json": "1c2127dc3ab0ff05a1d3765e6ffa9c729840de81888a6986ae0e0242691402da",
+    "expanded-facts-fresh-final-src-v1-deployment.json": "a080b1d73fcd3cec52bca83b85c41245230c829d727136da3dcca59101d4f655",
+    "expanded-facts-fresh-final-src-v1/deployment-manifest.json": "3c8daec236fba00a8ee661e6a5e9f62519698650d600307348e8a5e009f4075d",
+    "expanded-facts-fresh-final-v1-final-exit.json": "6104c7ef6384f577454d2657e171f768f107b400d186a1a4069ddf1e16239e21",
+    "expanded-facts-fresh-final-v1-final-launch-RESERVED.json": "8b86d22c7c62f5d452906b734905ef7ea7d025820633baf680eb87c7b9644b93",
+    "expanded-facts-fresh-final-v1-final-launch.json": "7b968d45bc85ab6024b4c85a7aa9eb4e3368ce88858f563de555cbd762cb1aca",
+    "expanded-facts-fresh-final-v1-final-supervisor.json": "ba5478fa5fed8b1bed1d531ad1746d36fcdc78f9fefd9fb97e8b808e697d16b1",
+    "expanded-facts-fresh-final-v1-preflight-RESERVED.json": "3bd06170e53baf64de69fb5293e11a26c29efe751bb6b0859ef16b4d38959b6b",
+    "expanded-facts-fresh-final-v1-preflight.json": "063da4cfe23746258fa85d433a098f96b421543bf77284d7c1b440d59d103883",
+    "expanded-facts-fresh-final-v1/final/DONE.json": "75c3cf4b9d2523a1c947a30671a53477c4f81a73030ee16b97444f061bd75373",
+    "expanded-facts-fresh-final-v1/final/rows.jsonl": "6a18d671b876d7748d81e20144592398f413b825f15e0e79344659987d2c4177",
+    "expanded-facts-fresh-final-v1/final/summary.json": "ed8f85fd125daf212e197224dfd99c3b4b8cfeaa32ffbaad7475a042b713fb81",
+    "expanded-facts-fresh-final-v1/final/warmup-8k.json": "b42cfe3a9ed8e907acc95610d61a097fa8bcda055908785e606f7aeffe7b131e",
+    "expanded-facts-fresh-final-v1/provenance.json": "18dc43a5e503cec5021f5f832c39e22ed19baba0870a9c07f83d880935b23210"
+  },
+  "supervisor": {
+    "has_error": false,
+    "phase": "final",
+    "pid": 2746995,
+    "status": "complete",
+    "worker_pid": 2747142
+  },
+  "time": 1791324789.17836,
+  "transfer_manifest": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-scale72-20261003/remote-evidence/expanded-facts-fresh-final-v1-completed-transfer.json"
+}

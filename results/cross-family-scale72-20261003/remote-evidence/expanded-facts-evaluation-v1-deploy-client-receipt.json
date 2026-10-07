@@ -1,0 +1,17 @@
+{
+  "checkpoint_payloads_transferred": false,
+  "final_artifacts_transferred": false,
+  "finished": 1791317103.1380575,
+  "lock_inode": 26062851,
+  "phase": "deploy",
+  "private_data_transferred": false,
+  "reservation_sha256": "2092418228d7bc73e7e6b3338a017a890d9b133f0573bccfad392be32d9293eb",
+  "source_files_sha256": {
+    "evaluate_expanded_facts_v1.py": "eb7d24f62c372b61dca9267aa5aeaa068c2746225474bb791b0e0b3b94c523a2",
+    "supervise_expanded_facts_evaluation_v1.py": "b5e52683191d912384219a88bb2fd6163e84c1ce7a4098981fda4747f060caa8"
+  },
+  "source_manifest_sha256": "d9a79e658128c45d30eb6d66d928b7465dd17eb163ea62a422ffa983e26d2128",
+  "source_version": "expanded-facts-evaluation-src-v1",
+  "started": 1791317103.1366467,
+  "status": "deployed"
+}

@@ -1,0 +1,15 @@
+{
+  "cpu_only": true,
+  "cuda_initialized": false,
+  "finished_at": 1791340713.3819704,
+  "proof_sha256": "4a2d1738423886740a75523fb7138fb1d8f4bca65f46af1079e9e1962110d248",
+  "reservation_sha256": "3560713ee6e72ef6f4ed123dd1693e4551354adb63dc1830b9072346999f69e4",
+  "schema_version": "scale72-context-extension-cpu-audit/v1",
+  "source": {
+    "auditor_sha256": "c570dd5abcc9d6a77465e9e3c6ebf1e2a49db916b8e3e71019db3fa7dfab56b6",
+    "source_manifest_sha256": "af8dea922885e04a458917f6b35c88ec7b98a52a166d2b8b578726b5fe80972f",
+    "source_version": "context-extension-src-v1"
+  },
+  "status": "complete",
+  "validation_passed": true
+}

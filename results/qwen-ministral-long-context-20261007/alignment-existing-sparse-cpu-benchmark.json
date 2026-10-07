@@ -1,0 +1,61 @@
+{
+  "utc": "2026-10-07T19:29:06.460934+00:00",
+  "cpu_only": true,
+  "torch": "2.9.1",
+  "threads": 4,
+  "implementation_sha256": "112e25621400919c1a8bbd1d37f13d37ff84c8191d3c7385f413e03c3e8f8bf2",
+  "scope": "existing sparse helper only; regular toy spans, not tokenizer/model/task/transport/GPU validation",
+  "rows": [
+    {
+      "target_tokens": 16384,
+      "source_tokens": 24576,
+      "edges": 32768,
+      "plan_storage_bytes": 1048576,
+      "dense_float32_equivalent_bytes": 1610612736,
+      "build_ms": 86.28612500615418,
+      "apply_ms": [
+        3.991957986727357,
+        2.9808750841766596,
+        2.91616702452302
+      ],
+      "median_apply_ms": 2.9808750841766596,
+      "feature_width": 16,
+      "edge_chunk_size": 512,
+      "finite_forward_and_gradient": true
+    },
+    {
+      "target_tokens": 32768,
+      "source_tokens": 49152,
+      "edges": 65536,
+      "plan_storage_bytes": 2097152,
+      "dense_float32_equivalent_bytes": 6442450944,
+      "build_ms": 142.10816693957895,
+      "apply_ms": [
+        5.139040993526578,
+        6.273707957006991,
+        6.273208069615066
+      ],
+      "median_apply_ms": 6.273208069615066,
+      "feature_width": 16,
+      "edge_chunk_size": 512,
+      "finite_forward_and_gradient": true
+    },
+    {
+      "target_tokens": 65536,
+      "source_tokens": 98304,
+      "edges": 131072,
+      "plan_storage_bytes": 4194304,
+      "dense_float32_equivalent_bytes": 25769803776,
+      "build_ms": 273.3105419902131,
+      "apply_ms": [
+        33.49133406300098,
+        12.009041965939105,
+        11.757208965718746
+      ],
+      "median_apply_ms": 12.009041965939105,
+      "feature_width": 16,
+      "edge_chunk_size": 512,
+      "finite_forward_and_gradient": true
+    }
+  ]
+}

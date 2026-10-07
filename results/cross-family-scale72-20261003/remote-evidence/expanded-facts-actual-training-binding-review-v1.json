@@ -1,0 +1,55 @@
+{
+  "evidence_sha256": {
+    "expanded-facts-evaluation-v1-deploy-client-receipt.json": "995091e9380439340d0302536b340942e46109d9759aa8659b8fd01a6d6e1172",
+    "expanded-facts-v1-completed-transfer.json": "61b0ebc35420d861f360b655389ed509cf41f6e6e2ba90349320723d56c9cf7b",
+    "expanded-facts-v1-training-aggregates-transfer.json": "2edf53819fc775492f45bf0f7429aeb648054e43d317b4df56ace502a82456f9",
+    "snapshots/expanded-facts-v1-status-1791280327461351000.json": "0b8902f1f51633c4dd54f06d23df95279acc567f00149409b1a8feeb5612d82a"
+  },
+  "files_sha256": {
+    "deploy_expanded_facts_evaluation_v1.py": "6840ebb3109ba0c6c8b4d33594582cea1ecdbaa7f75f6e1dc9308269ccd581ce",
+    "deployment-manifest-expanded-facts-evaluation-v1.json": "d9a79e658128c45d30eb6d66d928b7465dd17eb163ea62a422ffa983e26d2128",
+    "evaluate_expanded_facts_v1.py": "eb7d24f62c372b61dca9267aa5aeaa068c2746225474bb791b0e0b3b94c523a2",
+    "inspect_expanded_facts_evaluation_v1.py": "6d9d0b7523fefa925dfed1033a3d6122c3c1c1e20e8823240753ee063d7ec732",
+    "retrieve_expanded_facts_training_v1.py": "f1c6afd46abd4d60094517fd97abeb89028dc10fa8c2445e0503737fb384c15d",
+    "supervise_expanded_facts_evaluation_v1.py": "b5e52683191d912384219a88bb2fd6163e84c1ce7a4098981fda4747f060caa8",
+    "test_evaluate_expanded_facts_v1.py": "856b9754f8f642964a9aa3d9f0b3b3e3759f6fc66d791370bf5efe7eb7c169da",
+    "test_expanded_facts_evaluation_operations_v1.py": "d13d0c80b8a65ac86a3cfaff303a9ac74f6ca8d8e234324fe43d63597a039c84",
+    "test_retrieve_expanded_facts_training_v1.py": "1b16ecab586c3f3fe7eebccd1970d6b4bc7b6774af33e382bc2c9dce3d85e5a0",
+    "test_validate_expanded_facts_development_v1.py": "355789dfeb8d8b698b53cd7d2586ab58769820730059f348740b58fd21cb415f",
+    "validate_expanded_facts_development_v1.py": "1f66048dbbb4b143357e729f43f7dcf2fa2faa4667d2a527015659f2680ba733"
+  },
+  "final_data_accessed": false,
+  "gpu_evaluation_launched": false,
+  "independent_metadata_adapter": {
+    "checkpoint_digests_from_actual_done": true,
+    "checkpoint_payloads_rehashed_locally": false,
+    "contexts": 2048,
+    "negative_candidates": 68960,
+    "questions": 16384,
+    "smoke_selected_update": 11,
+    "supervised_tokens": 32768,
+    "training_receipts_rehashed": 13,
+    "updates": 512
+  },
+  "local_checks": {
+    "all_actual_training_pins_equal_across_modules": true,
+    "all_remote_phase_scripts_compile": true,
+    "evaluation_operations_tests": 28,
+    "evaluation_source_two_files_match_manifest": true,
+    "evaluator_and_retriever_tests": 93,
+    "local_validator_tests": 65,
+    "pyright_errors": 0,
+    "pyright_warnings": 0,
+    "ruff": "passed",
+    "training_source_nine_files_unchanged": true
+  },
+  "original_host_cpu_preflight": "running",
+  "private_payloads_transferred": false,
+  "runtime_corrections_before_any_evaluation_attempt": [
+    "Original-host pinned runtime interpreter",
+    "180-second deployment and 900-second CPU admission timeouts"
+  ],
+  "schema_version": "scale72-expanded-facts-actual-training-binding-review/v1",
+  "scientific_acceptance_claimed": false,
+  "time": 1791317327.0334442
+}

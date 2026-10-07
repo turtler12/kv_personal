@@ -1,0 +1,13 @@
+{
+  "certified_routes": 0,
+  "qualified_paths": 0,
+  "quality_preservation_established": false,
+  "recorded_at_utc": "2026-10-06T04:52:07.197890+00:00",
+  "required_routes": 48,
+  "scope": "Campaign qualification as recorded; 48 architecture-pair/transport paths. Not 48 measured successes.",
+  "source_status": {
+    "bytes": 840098,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/status.json",
+    "sha256": "f0957cdadc438710270d98df769afc417d2536cdb7e19d8fd758f1c2b68aa04e"
+  }
+}

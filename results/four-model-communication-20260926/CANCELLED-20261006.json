@@ -1,0 +1,53 @@
+{
+  "schema": "four-model-research-user-cancellation/v1",
+  "cancelled_at_utc": "2026-10-06T20:36:49.694558+00:00",
+  "request": "stop your expeirment completely",
+  "automation_id": "continue-four-model-cache-communication",
+  "automation_status": "PAUSED",
+  "subagents_interrupted": [
+    "direct_map_init",
+    "cache_eval_infra",
+    "local_probe_review"
+  ],
+  "local_task_processes": 0,
+  "gh200_task_processes": 0,
+  "h100_task_processes": 0,
+  "verification": "Fresh process inspection after cancellation; only cancellation-inspection commands matched locally, neither remote host had task processes. No task GPU job was active. Unrelated H100 service preserved.",
+  "latest_diagnostic_gpu_launched": false,
+  "research_complete": false,
+  "qualified_paths": 0,
+  "required_paths": 48,
+  "results_preserved": true,
+  "prior_scoped_workflow_state": {
+    ".omx/state/sessions/01a0e689-1126-7e02-8d2b-d58b0aebbe77/ralph-state.json": {
+      "active": false,
+      "mode": "ralph",
+      "current_phase": "cancelled",
+      "started_at": "2026-09-28T05:50:01.300Z",
+      "updated_at": "2026-10-06T20:36:49.694558+00:00",
+      "session_id": "01a0e689-1126-7e02-8d2b-d58b0aebbe77",
+      "owner_codex_session_id": "01a0e689-1126-7e02-8d2b-d58b0aebbe77",
+      "thread_id": "01a0daee-64ef-7d52-a11c-a16b4920f496",
+      "turn_id": "01a0e674-0ef4-7833-81b3-22b12098c3a4",
+      "iteration": 4,
+      "max_iterations": 50,
+      "owner_omx_session_id": "01a0e689-1126-7e02-8d2b-d58b0aebbe77",
+      "last_turn_at": "2026-09-28T06:38:07.004Z",
+      "completed_at": "2026-10-06T20:36:49.694558+00:00",
+      "cancellation_reason": "User explicitly requested complete stop."
+    },
+    ".omx/state/sessions/01a0e689-1126-7e02-8d2b-d58b0aebbe77/skill-active-state.json": {
+      "version": 1,
+      "active": false,
+      "skill": "ralph",
+      "keyword": "keep going",
+      "phase": "cancelled",
+      "activated_at": "2026-09-28T05:50:01.300Z",
+      "updated_at": "2026-10-06T20:36:49.694558+00:00",
+      "source": "keyword-detector",
+      "owner_codex_session_id": "01a0e689-1126-7e02-8d2b-d58b0aebbe77",
+      "input_lock": null,
+      "completed_at": "2026-10-06T20:36:49.694558+00:00"
+    }
+  }
+}

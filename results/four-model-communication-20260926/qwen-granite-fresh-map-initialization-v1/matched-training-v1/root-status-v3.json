@@ -1,0 +1,55 @@
+{
+  "config_sha256": "62416e5c5823a69e5ce930b113be9414baa682a68c5a4413b88d4ffd5d5f8e3a",
+  "exit.json": null,
+  "failure": null,
+  "fresh_evaluated_direct_primary_monotone_2ff7d727": {
+    "last_step": null,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-fresh-map-initialization-v1/matched-training-v1/attempt-v1/run-v1/fresh_evaluated_direct_primary_monotone_2ff7d727/updates.jsonl",
+    "updates": 0
+  },
+  "fresh_normalized_depth": {
+    "last_step": 648,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-granite-fresh-map-initialization-v1/matched-training-v1/attempt-v1/run-v1/fresh_normalized_depth/updates.jsonl",
+    "updates": 648
+  },
+  "gpu_owners": "581229, /home/ubuntu/model-mesh-20260926/runtime/bin/python, 33660 MiB\n",
+  "last_resource": {
+    "allocated_bytes": 33941032448,
+    "free_disk_bytes": 2330579918848,
+    "gpu": {
+      "free_bytes": 26353860608,
+      "total_bytes": 102625181696,
+      "uuid": "GPU-6921986c-762e-7cca-b03f-abc354e13109"
+    },
+    "host_memory": {
+      "available_bytes": 477984849920,
+      "process_rss_bytes": 3648847872
+    },
+    "own_bytes": 37144756224,
+    "peak_allocated_bytes": 36943941120,
+    "peak_reserved_bytes": 37706792960,
+    "processes": [
+      {
+        "pid": 581229,
+        "used_bytes": 37144756224
+      }
+    ],
+    "reserved_bytes": 36230397952,
+    "stage": "fresh_normalized_depth-update-648",
+    "unix": 1791273655.7353303
+  },
+  "launch.json": {
+    "config_sha256": "62416e5c5823a69e5ce930b113be9414baa682a68c5a4413b88d4ffd5d5f8e3a",
+    "cublas_workspace_config": ":4096:8",
+    "monitor_pid": 581228,
+    "pid": 581229,
+    "promotion_allowed": false,
+    "qualification_allowed": false,
+    "quality_certified": false,
+    "route_qualified": false,
+    "started_unix": 1791273030.1971226,
+    "timeout_seconds": 3600,
+    "winner_selected": false
+  },
+  "observed_unix": 1791273656.0501919
+}

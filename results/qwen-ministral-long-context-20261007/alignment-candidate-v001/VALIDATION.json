@@ -1,0 +1,46 @@
+{
+  "timestamp": "2026-10-07T20:00:00.474267+00:00",
+  "status": "local_unpublished_candidate_cpu_verified",
+  "pytest_root": "129 passed, 1 skipped in 9.71s",
+  "pytest_candidate_and_original_sparse_helper": "30 passed in 2.51s",
+  "candidate_unique_tests": 9,
+  "source_files_sha256": {
+    "alignment_lab.py": "f397713ecc1ae290beba30601e57c6d8f05a50e63e15f8bb467f59300f528510",
+    "chat_protocol.py": "5f71ecbf59d7b09620e7f8fa558331d4952ab37a4ab049395e675994647c03f7",
+    "data.py": "1380f4daed27b16178a97427b9cca4f2b59cee9b0db8d4b28c42e14dd0a2aaee",
+    "experiment.py": "0a9806ea6654bef38d6bd7246fc88510f4f54f8eaba16385f97dee022e4bb63c",
+    "modeling.py": "022e2a1a48b2db2e6dbefa69cc4d85afd79930744d4d964881b04d9c49fc5011",
+    "natural_data.py": "3e829632fd1f9def0edeb0dba6b8bdb56c3a787467a9e51e1e698e10f8e7159b",
+    "test_alignment_candidate.py": "18f7e550f42684a094d60aa4de6fc020bb93e00cb1517139a123a9892f44c527",
+    "tokenization.py": "b30cf9307a1b8139a11bd46a13200cffd1aa6a2b64d9740b1e91d9ffe8945677"
+  },
+  "base_provenance_file_sha256": "7f7a55dfabfc80b421329cfbb615ac3bcafed6667caf5613c7c30f4c8023b082",
+  "external_helper_sha256": {
+    "research/router/research/real_kv_transfer/cross_family_alignment_fast.py": "112e25621400919c1a8bbd1d37f13d37ff84c8191d3c7385f413e03c3e8f8bf2"
+  },
+  "plan_sha256": "fa9c89abf59eaa5b9cbc4137005618dded87ece24f2d9ad56bb48f4e0b68cf85",
+  "scope": [
+    "explicit boundary-v1/overlap-v1 across calibration/train/evaluate",
+    "independent policy-specific ridge checkpoint required",
+    "implementation and semantic identity bound to checkpoints; legacy checkpoints rejected",
+    "full/chunk sparse outputs and raw/mapper gradients match tiny dense oracle",
+    "tiny frozen source/receiver: translated cache, suffix-only receiver, mapper gradients only",
+    "boundary and overlap crossings/zero-width diagnostics"
+  ],
+  "reviews": [
+    "root review: stronger mapper gradient and mapped receiver tests added; boundary crossing diagnostics corrected",
+    "independent review: no sparse/checkpoint correctness blocker; full mapped KV/autograd storage remains; exactly two logical GPU placement required"
+  ],
+  "limitations": [
+    "no production tokenizer or production LM validation",
+    "no GPU execution or memory-growth fix validation",
+    "no 16K/32K quality result and no final outcomes",
+    "external helper dependency requires explicit deployment/provenance handling",
+    "local Transformers 4 fixture uses compatibility import symbol shim; real runtime requires Transformers 5"
+  ],
+  "pending_v004_seven_files": "unchanged; explicit upload approval still pending",
+  "outside_pending_v004_payload": true,
+  "remote_actions": false,
+  "gpu_actions": false,
+  "acceptance_thresholds_changed": false
+}

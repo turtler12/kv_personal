@@ -1,0 +1,40 @@
+{
+  "affine": {
+    "updates": 8,
+    "budgets": [
+      2048,
+      4096,
+      2048,
+      8192,
+      2048,
+      16384,
+      4096,
+      32768
+    ],
+    "all_losses_and_gradients_finite": true,
+    "mean_training_loss": 2.5507421419024467,
+    "last_32k_training_loss": 4.836129188537598,
+    "development_probe_correct": 0,
+    "development_probe_count": 3,
+    "promotable": false
+  },
+  "residual": {
+    "updates": 8,
+    "budgets": [
+      2048,
+      4096,
+      2048,
+      8192,
+      2048,
+      16384,
+      4096,
+      32768
+    ],
+    "all_losses_and_gradients_finite": true,
+    "mean_training_loss": 2.12712873890996,
+    "last_32k_training_loss": 4.80866813659668,
+    "development_probe_correct": 0,
+    "development_probe_count": 3,
+    "promotable": false
+  }
+}

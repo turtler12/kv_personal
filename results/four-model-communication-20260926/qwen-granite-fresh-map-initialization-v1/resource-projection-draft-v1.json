@@ -1,0 +1,182 @@
+{
+  "approved": false,
+  "authoritative_proposal": {
+    "bytes": 16767,
+    "path": "results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/PROPOSAL.md",
+    "sha256": "5890b84c99221e567396f51ac9f245aecf51a075f6391cce77e914c041102759"
+  },
+  "candidate_order": [
+    "fresh_normalized_depth_endpoint_00960",
+    "fresh_evaluated_direct_primary_monotone_2ff7d727_endpoint_00960"
+  ],
+  "deadline_projection": {
+    "accepted_elapsed_seconds": 279.2838089466095,
+    "accepted_fraction_of_inner": 0.5818412686387698,
+    "inner_deadline_seconds": 480,
+    "inner_headroom_seconds": 200.7161910533905,
+    "outer_deadline_seconds": 600,
+    "timeout_extension_allowed": false
+  },
+  "evidence": {
+    "accepted_direct_map_evaluation": {
+      "acceptance": {
+        "path": "results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/evaluation-independent-acceptance-v1.json",
+        "sha256": "cf15aafed5e8600c45c33c490f2cfcbe51ab87517590956d9b16f19f763c83c4"
+      },
+      "driver": {
+        "path": "results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/evaluate_phase.py",
+        "sha256": "44b9729ff8246d1ebdf72d7b366fc75c396aefa5aa3350a8cdc433f6f19396e6"
+      },
+      "physical_closure": {
+        "path": "results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/evaluation-physical-closure-v1.json",
+        "sha256": "43de5c37bf03ef8bfd9eb81734603492cfcd21de78f59863b3c0a5cb572f6808"
+      },
+      "resources": {
+        "path": "results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/retrieved-evaluation-v1/run-v1/resources.jsonl",
+        "sha256": "a50cdfdc3585c312a513742c37580c9b0b3b98e7bde5f0eccd779df948c68338"
+      },
+      "result": {
+        "path": "results/four-model-communication-20260926/qwen-granite-direct-map-quality-v1/evaluation-v1/retrieved-evaluation-v1/run-v1/result.json",
+        "sha256": "f264b85d2234128e358f48d816a981016b0045b4b4a39499d2075a7f81480d83"
+      }
+    },
+    "accepted_fresh_dev64": {
+      "acceptance": {
+        "path": "results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/cohort-v1/cohort-independent-acceptance-v1.json",
+        "sha256": "9e676db5e629060dd5fead36a46070a4a753d9714ddb8bf7ac28904568d98223"
+      },
+      "cases": {
+        "path": "results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/cohort-v1/data-v1/cases-v1.json",
+        "sha256": "c66dd295ce08778905c9a1b8a4f02f56137e8402960dbdcab9c44c5316ac6962"
+      },
+      "cases_total": 64,
+      "per_bucket": 32
+    },
+    "accepted_fresh_screen": {
+      "acceptance_sha256": "8114d11bc5d03ea200cd80ac855ea62272b7d8a18245198eb48833eac74bef08",
+      "physical_closure_sha256": "cdf4c8abe9bdda6c5bcebc949dea7c1e853ee65d8735dc0f8516d211446e6e07",
+      "result_sha256": "1a5e12b53d47b8eab31a338f23b8e12a40929ed1c6ecb58e7d26a19ffe340638",
+      "summary_sha256": "f73510023340802c996a0ac892183b95b32bd85509b88a620e3e1a22375158bc"
+    },
+    "exact_route_initializer": {
+      "path": "results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/exact_map_initializer.py",
+      "sha256": "777a0c7a30d859b2ae2ae11e221a417bc1edd8cee1a2d505ad4564e521cff562"
+    }
+  },
+  "fixed_controls": [
+    "native_cached",
+    "mapped_correct_source",
+    "physical_source_zero",
+    "wrong_source",
+    "seeded_untrained_route_matched"
+  ],
+  "fixed_relative_gates": {
+    "direct_beats_each_control_both_metrics_minimum": 20,
+    "direct_kl_wins_minimum": 20,
+    "maximum_nll_degradation_cases": 8,
+    "maximum_nll_degradation_threshold": 0.1,
+    "mean_direct_minus_normalized_nll_maximum": 0.05,
+    "mean_normalized_minus_direct_kl_minimum": 0.1,
+    "native_parity_argmax_matches": 64,
+    "native_parity_cases_per_bucket": 32,
+    "native_parity_kl_maximum": 1e-05,
+    "native_parity_nll_absolute_maximum": 0.0001
+  },
+  "flags": {
+    "dev_outcomes_observed": false,
+    "gpu_executed": false,
+    "historical_tensors_hashed": false,
+    "native_reference_tensors_persisted": false,
+    "tensor_values_loaded": false
+  },
+  "observed_resource_envelope": {
+    "allocator_cap_bytes": 47244640256,
+    "allocator_headroom_vs_peak_reserved_bytes": 11718885376,
+    "disk_headroom_bytes": 2298425946112,
+    "disk_reserve_bytes": 32212254720,
+    "gpu_total_bytes": 102625181696,
+    "host_available_floor_bytes": 68719476736,
+    "host_available_headroom_bytes": 409320816640,
+    "maximum_allocator_peak_allocated_bytes": 34589432832,
+    "maximum_allocator_peak_reserved_bytes": 35525754880,
+    "maximum_own_gpu_bytes": 36236689408,
+    "maximum_process_rss_bytes": 4291887104,
+    "minimum_disk_free_bytes": 2330638200832,
+    "minimum_gpu_free_bytes": 27261927424,
+    "minimum_host_available_bytes": 478040293376,
+    "process_gpu_cap_bytes": 46170898432,
+    "process_gpu_headroom_bytes": 9934209024,
+    "rss_ceiling_bytes": 68719476736,
+    "rss_headroom_bytes": 64427589632
+  },
+  "pending_prerequisites": {
+    "fresh_dev64_source_capture": {
+      "acceptance": null,
+      "maximum_source_payload_bytes": null,
+      "physical_closure": null,
+      "result": null,
+      "source_manifest": null,
+      "stat_inventory": null
+    },
+    "fresh_paired_training": {
+      "direct_endpoint_00960": null,
+      "independent_acceptance": null,
+      "normalized_endpoint_00960": null,
+      "physical_closure": null,
+      "result": null
+    }
+  },
+  "projection_conditions": {
+    "all_64_native_references_frozen_before_candidate_scoring": true,
+    "candidate_native_cached_parity_runs_during_candidate_scoring": true,
+    "candidates_sequential": true,
+    "correct_and_wrong_source_payloads_resident_per_case_maximum": 2,
+    "future_source_pair_residency_must_be_projected_before_freeze": true,
+    "native_bank_retained_across_both_candidates": true,
+    "native_bank_cached_prefix_forwards": 0,
+    "native_bank_content_digest_in_memory_permitted": true,
+    "native_bank_full_forwards": 64,
+    "seeded_controls_byte_identical_floating_state": true,
+    "seeded_controls_constructed_without_checkpoint": true,
+    "unchanged_hard_caps": true,
+    "unmeasured_lower_peak_assumed": false
+  },
+  "ready_to_freeze": false,
+  "residency_and_storage": {
+    "historical_tensor_files_hashed": 0,
+    "native_reference_cpu_cap_bytes": 1073741824,
+    "native_reference_dtype": "float32",
+    "native_reference_shape": [
+      1,
+      64,
+      49159
+    ],
+    "native_reference_tensor_bytes_each": 12584704,
+    "native_reference_tensor_bytes_total": 805421056,
+    "native_reference_file_hashes": 0,
+    "native_reference_tensor_files": 0,
+    "new_tensor_files_written": 0,
+    "persisted_native_reference_bytes": 0,
+    "target_id_bytes_total": 32768,
+    "target_id_dtype": "int64"
+  },
+  "resource_rows": {
+    "candidate_rows": 132,
+    "completed_rows": 1,
+    "native_bank_frozen_rows": 1,
+    "native_generation_rows": 64,
+    "target_model_loaded_rows": 1,
+    "total": 199
+  },
+  "schema": "qwen-granite-fresh-map-initialization-fresh-dev-evaluation-resource-projection-draft/v1",
+  "verdict": "DRAFT_BLOCKED_PENDING_ACCEPTED_FRESH_ENDPOINTS_AND_CAPTURE",
+  "workload": {
+    "candidate_case_evaluations": 128,
+    "candidates": 2,
+    "cases": 64,
+    "cases_per_bucket": 32,
+    "native_references": 64,
+    "scored_tokens_per_case": 64,
+    "vocabulary_size": 49159
+  }
+}

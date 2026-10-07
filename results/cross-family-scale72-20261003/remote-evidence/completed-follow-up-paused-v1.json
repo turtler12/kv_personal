@@ -1,0 +1,7 @@
+{
+  "automation_id": "finish-llama-to-qwen-scaling-runs",
+  "completion_receipt_sha256": "3ae35362c5a03ca9cb10e8586b1d6d8f81a2179efcf41eddb18050564b647c62",
+  "reason": "Requested experiment and independently validated raw JSON, PNG/PDF figures and RESULTS.md delivered.",
+  "status": "PAUSED",
+  "time": 1791325318.529495
+}

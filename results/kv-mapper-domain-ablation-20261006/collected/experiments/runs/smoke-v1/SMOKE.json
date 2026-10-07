@@ -1,0 +1,86 @@
+{
+  "all_step_losses_finite": true,
+  "capture_index_sha256": "16529715c9f0362667407d0109d94c77805bca9e080cd1f060e54287eb3633b4",
+  "final": {
+    "continuation_nll": 2.7145028114318848,
+    "loss": 0.764604389667511,
+    "normalized_cache_mse": 2.408360481262207,
+    "supervised_tokens": 128,
+    "target_forward_lengths": [
+      128,
+      128
+    ],
+    "teacher_kl": 0.7164371609687805
+  },
+  "init_state_sha256": "4cef0ecfe62115b4f0797bf0054e5a4cf181bd92d1ff35dfea148662caa342f4",
+  "initial": {
+    "continuation_nll": 2.657026529312134,
+    "loss": 0.6999738216400146,
+    "normalized_cache_mse": 1.0,
+    "supervised_tokens": 128,
+    "target_forward_lengths": [
+      128,
+      128
+    ],
+    "teacher_kl": 0.679973840713501
+  },
+  "initial_gradient_norm": 161.65301513671875,
+  "objective": {
+    "gold_ce": 0.0,
+    "normalized_cache_mse": 0.02,
+    "teacher_kl": 1.0
+  },
+  "rank": 64,
+  "record_id": "052d645cc42ec9d092f82af0",
+  "seed": 20261006,
+  "status": "failed-no-finite-improvement",
+  "trained_state_sha256": "1394f8806f67f264fae4f084f3ca8d78a426865cac15985f293ad3041fd80f09",
+  "training_loss_improved": false,
+  "training_started": false,
+  "updates": [
+    {
+      "continuation_nll": 2.657026529312134,
+      "loss": 0.6999738216400146,
+      "normalized_cache_mse": 1.0,
+      "supervised_tokens": 128,
+      "target_forward_lengths": [
+        128,
+        128
+      ],
+      "teacher_kl": 0.679973840713501
+    },
+    {
+      "continuation_nll": 2.5471878051757812,
+      "loss": 0.5698826909065247,
+      "normalized_cache_mse": 3.205413579940796,
+      "supervised_tokens": 128,
+      "target_forward_lengths": [
+        128,
+        128
+      ],
+      "teacher_kl": 0.5057744383811951
+    },
+    {
+      "continuation_nll": 6.732298851013184,
+      "loss": 5.124242305755615,
+      "normalized_cache_mse": 1.2121903896331787,
+      "supervised_tokens": 128,
+      "target_forward_lengths": [
+        128,
+        128
+      ],
+      "teacher_kl": 5.099998474121094
+    },
+    {
+      "continuation_nll": 2.4930429458618164,
+      "loss": 0.5269830822944641,
+      "normalized_cache_mse": 1.8131200075149536,
+      "supervised_tokens": 128,
+      "target_forward_lengths": [
+        128,
+        128
+      ],
+      "teacher_kl": 0.4907206892967224
+    }
+  ]
+}

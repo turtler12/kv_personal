@@ -1,0 +1,24 @@
+{
+  "artifact_bytes": {
+    "expanded-facts-v1/train/coverage.json": 108951,
+    "expanded-facts-v1/train/events.jsonl": 891946,
+    "expanded-facts-v1/train/models.json": 12164,
+    "expanded-facts-v1/train/training-policy.json": 687
+  },
+  "artifact_sha256": {
+    "expanded-facts-v1/train/coverage.json": "cbd1598ef26cf3c99e8c1c5f7a869bbfef68754abe71988401c2b4221478ee9b",
+    "expanded-facts-v1/train/events.jsonl": "c6e8aae40f0fcaffd9e5c66fe7aed1db61c64d7ea7b446385e7e7bc8ec755de8",
+    "expanded-facts-v1/train/models.json": "d5d701c6459cb2e378bcc6750e62f18d3b418dd15e49734bd7bb30ad21486067",
+    "expanded-facts-v1/train/training-policy.json": "177ea9b9b9ed933c231c06c245eae55c0ca8eba50b90235bdc51d489c284ae04"
+  },
+  "checkpoint_or_tensor_payloads_transferred": false,
+  "collector_sha256": "f1c6afd46abd4d60094517fd97abeb89028dc10fa8c2445e0503737fb384c15d",
+  "final_artifacts_transferred": false,
+  "frozen_dataset_contents_transferred": false,
+  "host": "ubuntu@209.20.157.40",
+  "kind": "training",
+  "private_training_arrays_transferred": false,
+  "remote_root": "/home/ubuntu/cross-family-scale72-20261003",
+  "schema_version": "scale72-record-order-transfer-receipt/v1",
+  "transfer_utility_sha256": "ffe1a9b87ba7025d1f6f320b62ca7883952027a8a1d89e85441cc123faf6a567"
+}

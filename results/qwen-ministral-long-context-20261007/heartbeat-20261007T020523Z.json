@@ -1,0 +1,23 @@
+{
+  "checked_at_utc": "2026-10-07T02:05:23Z",
+  "supervisor_pid": 2774292,
+  "source_version": "src-v003",
+  "stage": "waiting-for-existing-campaign",
+  "queue_owner_worker_pid": 2759925,
+  "queue_owner_measured_rows": 2572,
+  "queue_owner_total_rows": 2880,
+  "natural_freeze_complete": true,
+  "natural_final_cases_per_budget": 64,
+  "natural_final_distinct_documents_total": 80,
+  "follow_on_upload_approval": "pending; no retry performed",
+  "local_work": {
+    "files": [
+      "audit_results.py",
+      "test_audit_results.py",
+      "PLAN.md"
+    ],
+    "validation": "6 audit tests passed",
+    "purpose": "Reject incomplete, duplicated, non-final, mis-scored, context-prefilling or failed-control evidence; distinguish cold and warm latency."
+  },
+  "next_action": "Let the existing GPU owner finish; inspect src-v003 when the shared lease is acquired. Continue already-deployed code only until explicit upload approval."
+}

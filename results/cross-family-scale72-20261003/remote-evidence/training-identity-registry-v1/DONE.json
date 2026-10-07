@@ -1,0 +1,136 @@
+{
+  "cpu_only": true,
+  "cuda_initialized": false,
+  "current_identities": 424,
+  "final_coverage_basis": "Pinned V10 preparation source and independent proof; current stored identities reproduce all424 existing identities.",
+  "final_data_bytes_read": false,
+  "final_file_bytes_read": 0,
+  "final_file_hash_from_metadata_only": "97f8b615d45791e67a40ee88943d4314c6b2feedd3b017c7f502f7fcb5ab57eb",
+  "final_file_rehashed": false,
+  "final_identities_covered_by_test_superset": true,
+  "finished_at": 1791259209.202687,
+  "held_out_based_ranking": false,
+  "held_out_development_file_bytes_read_for_exclusion": 940966,
+  "held_out_identities_used_only_for_exclusion": true,
+  "held_out_test_file_bytes_read_for_exclusion": 3757134,
+  "held_out_text_fields_inspected": false,
+  "held_out_text_materialized_by_json_parser": true,
+  "historical_current_overlap": 0,
+  "historical_identities": 1004,
+  "input_artifacts": {
+    "campaign-v10/config.json": {
+      "bytes_read": 12118,
+      "file_bytes": 6059,
+      "read_passes": 2,
+      "sha256": "a922615518cfe66e3a5dc36a6b71eda60514b68daa5b7651a18f23a7cb73305e"
+    },
+    "campaign-v10/data/dev.json": {
+      "bytes_read": 940966,
+      "file_bytes": 470483,
+      "read_passes": 2,
+      "sha256": "0c806a4250870c3581b17b45514d98fc4c0d87b704102d7759349e90063cdd91"
+    },
+    "campaign-v10/data/hashes.json": {
+      "bytes_read": 842,
+      "file_bytes": 421,
+      "read_passes": 2,
+      "sha256": "daee76ef45f1bc1b1232f35165afd1d85fcc7d7edb2967d413fc3eee5ffe8f06"
+    },
+    "campaign-v10/data/test.json": {
+      "bytes_read": 3757134,
+      "file_bytes": 1878567,
+      "read_passes": 2,
+      "sha256": "f6a463750e86d046ef26911a99892f30de88e7a5d40ab57062d95101424fbe4a"
+    },
+    "campaign-v10/data/train.json": {
+      "bytes_read": 7520294,
+      "file_bytes": 3760147,
+      "read_passes": 2,
+      "sha256": "81895b15a43d7ab86b35f4481ab68c0ef997263927502900dbbd586d8e994856"
+    },
+    "campaign-v10/data/warmup.json": {
+      "bytes_read": 235462,
+      "file_bytes": 117731,
+      "read_passes": 2,
+      "sha256": "97d26a6349050249e01a41f795f8f1cbc2fbb4cd379d55faec43919da54de832"
+    },
+    "campaign-v10/prepare/DONE.json": {
+      "bytes_read": 2410,
+      "file_bytes": 1205,
+      "read_passes": 2,
+      "sha256": "ab747b98d44992bdf032702c6ea5f5853669fa9375d4a2c7193da0d4535b2d3e"
+    },
+    "campaign-v10/prepare/independent-tokenizer-audit.json": {
+      "bytes_read": 19060,
+      "file_bytes": 9530,
+      "read_passes": 2,
+      "sha256": "ad9a20efdc4c947edeb333469912531b5fee828778fb6fe625fa43d6e779c5ec"
+    },
+    "src-v9/deployment-manifest.json": {
+      "bytes_read": 31900,
+      "file_bytes": 15950,
+      "read_passes": 2,
+      "sha256": "1d36e5c8b4902213ce48499c7dd96ead8ac412a5070c43a6161a9ba9c276428e"
+    },
+    "src-v9/historical-excluded-identities.json": {
+      "bytes_read": 140566,
+      "file_bytes": 70283,
+      "read_passes": 2,
+      "sha256": "405afc5dfd4b4fd265725df1b7787c3d6a08bc77ad082e38af2e622255c85f5b"
+    },
+    "src-v9/research/router/research/real_kv_transfer/cross_family_scale72.py": {
+      "bytes_read": 124684,
+      "file_bytes": 62342,
+      "read_passes": 2,
+      "sha256": "2c2c37359a591ae4ebb49f7d5c76e83775fb77325321a81578719695291e78db"
+    },
+    "src-v9/research/router/research/real_kv_transfer/cross_family_speed_experiments.py": {
+      "bytes_read": 82292,
+      "file_bytes": 41146,
+      "read_passes": 2,
+      "sha256": "81887e2e7e807995012123fba9f712e0cc4f2257e972a6632a9c7f03601ea15d"
+    },
+    "src-v9/validate_prepared_v8.py": {
+      "bytes_read": 30568,
+      "file_bytes": 15284,
+      "read_passes": 2,
+      "sha256": "15b281e50f02418ad0ba55420cbbbab3c209821b6be5b2ddeef9cce32a6dd808"
+    }
+  },
+  "model_inference_performed": false,
+  "model_outcomes_accessed": false,
+  "prefixes_answers_tokens_or_raw_ids_emitted": false,
+  "private_payloads_exported": false,
+  "registry_identities": 1428,
+  "registry_must_remain_on_original_host": true,
+  "registry_sha256": "b2b7cb031e4647e5e821153d5bb7a8895bfc690acc438c75d352cda6c02fcf62",
+  "reservation_sha256": "37afb8e728949e8f774024eea090ff2c5fc7d68a7cbe513e80eae5785ed6866c",
+  "schema_version": "scale72-training-identity-registry/v1",
+  "script_sha256": "a468f072cf4a66bbf6c7a4ef5c06bf4c41af64a22c9586ef3cc7fd926483200e",
+  "splits": {
+    "dev": {
+      "bases": 16,
+      "identities": 32,
+      "rows": 64
+    },
+    "test": {
+      "bases": 64,
+      "identities": 128,
+      "rows": 256
+    },
+    "train": {
+      "bases": 128,
+      "identities": 256,
+      "rows": 512
+    },
+    "warmup": {
+      "bases": 4,
+      "identities": 8,
+      "rows": 16
+    }
+  },
+  "status": "complete",
+  "stored_identity_fields_only": true,
+  "training_on_held_out_examples": false,
+  "validation_passed": true
+}

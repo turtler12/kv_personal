@@ -1,0 +1,23 @@
+{
+  "approved": true,
+  "files": {
+    "operate_evaluation.py": {
+      "bytes": 30808,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/fresh-dev-evaluation-manifest-repair-v1/operate_evaluation.py",
+      "sha256": "4d89d132b563e9655a2f24e7a7f5f938acc035a8d5b634cfb029ae08a8c5629e"
+    },
+    "test_operate_evaluation.py": {
+      "bytes": 21938,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/fresh-dev-evaluation-manifest-repair-v1/test_operate_evaluation.py",
+      "sha256": "a3818ca5ec79afb268fb1390c5a2be2cbc6b829264605416094831454be71a96"
+    }
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reviewed_by": "/root/local_probe_review",
+  "route_qualified": false,
+  "schema": "qwen-granite-fresh-map-initialization-fresh-dev-evaluation-operator-code-review/v1",
+  "verdict": "APPROVE_BOUND_FRESH_MAP_EVALUATION_OPERATOR",
+  "winner_selected": false
+}

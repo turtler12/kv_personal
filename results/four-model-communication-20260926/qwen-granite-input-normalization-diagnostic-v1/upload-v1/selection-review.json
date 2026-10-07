@@ -1,0 +1,44 @@
+{
+  "approved": true,
+  "calibration_cases": 32,
+  "groups_disjoint": true,
+  "measurement_cases": 32,
+  "new_dev_cases": 0,
+  "per_group_per_bucket": 16,
+  "promotion_allowed": false,
+  "proposal": {
+    "bytes": 8564,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-input-normalization-diagnostic-v1/PROPOSAL.md",
+    "sha256": "22cec049f1aecfb9b1e6c607b23d052acaa60a3af8138e89de6ae9b6b89769ac"
+  },
+  "pyright_errors": 0,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "recorded_at_utc": "2026-10-06T04:30:50.769510+00:00",
+  "recorded_by": "/root",
+  "replay_byte_identical": true,
+  "reviewed_by": "/root/local_probe_review",
+  "route_qualified": false,
+  "ruff_clean": true,
+  "schema": "qwen-granite-input-normalization-proposal-selection-review/v1",
+  "selection": {
+    "bytes": 4755278,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-input-normalization-diagnostic-v1/selection-v1.json",
+    "sha256": "eaba567368f9e483433f78741a4dedbf922afd04afc607e45620b61612dd4eed"
+  },
+  "selector": {
+    "bytes": 6132,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-input-normalization-diagnostic-v1/select_cases.py",
+    "sha256": "a393a5e899aede8ae43a0a4947bb2ed6f2713b4df234ade0f328a113ccb1ab5a"
+  },
+  "selector_tests": {
+    "bytes": 2605,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-input-normalization-diagnostic-v1/test_select_cases.py",
+    "sha256": "8bf87503b5f84956b176cb5ea780d2a582261ba891d822740e01f13668aa1a3a"
+  },
+  "tensor_values_read": false,
+  "tests_passed": 7,
+  "unique_cases_articles_paths": 64,
+  "verdict": "APPROVE_FIXED_TRAIN_NORMALIZATION_DIAGNOSTIC",
+  "winner_selected": false
+}

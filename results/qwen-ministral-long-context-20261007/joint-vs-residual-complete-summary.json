@@ -1,0 +1,85 @@
+{
+  "timestamp": "2026-10-07T05:24:00.507866+00:00",
+  "exit": {
+    "status": "complete",
+    "segments": 5,
+    "lineage_updates": 480,
+    "development_only": true
+  },
+  "development_only": true,
+  "final_data_used": false,
+  "modes": {
+    "joint": {
+      "new_updates": 232,
+      "lineage_updates": 480,
+      "checkpoint": {
+        "name": "step-00064.pt",
+        "metadata": {
+          "step": 64,
+          "dev_score": 1.0
+        },
+        "sha256": "4f137a80c474dc411d902b360cfe30bee5fa0f9a7cec02423d0049aba485b4b3"
+      },
+      "last8_mean_loss": 0.5531915866304189,
+      "probes": [
+        {
+          "budget": 2048,
+          "native_exact": true,
+          "mapped_exact": true,
+          "answer": "NONCE-O74B87DUY3UT",
+          "expected": "NONCE-O74B87DUY3UT"
+        },
+        {
+          "budget": 16384,
+          "native_exact": true,
+          "mapped_exact": true,
+          "answer": "NONCE-PZM72IF2JPP7",
+          "expected": "NONCE-PZM72IF2JPP7"
+        },
+        {
+          "budget": 32768,
+          "native_exact": true,
+          "mapped_exact": true,
+          "answer": "NONCE-3RQLPOJPRDW2",
+          "expected": "NONCE-3RQLPOJPRDW2"
+        }
+      ]
+    },
+    "residual": {
+      "new_updates": 232,
+      "lineage_updates": 480,
+      "checkpoint": {
+        "name": "step-00064.pt",
+        "metadata": {
+          "step": 64,
+          "dev_score": 0.6666666666666666
+        },
+        "sha256": "d743b15848769c666659a9fd38afbdd41d2951217bdcbfb2605af670264036e5"
+      },
+      "last8_mean_loss": 0.43313887086696923,
+      "probes": [
+        {
+          "budget": 2048,
+          "native_exact": true,
+          "mapped_exact": true,
+          "answer": "NONCE-O74B87DUY3UT",
+          "expected": "NONCE-O74B87DUY3UT"
+        },
+        {
+          "budget": 16384,
+          "native_exact": true,
+          "mapped_exact": true,
+          "answer": "NONCE-PZM72IF2JPP7",
+          "expected": "NONCE-PZM72IF2JPP7"
+        },
+        {
+          "budget": 32768,
+          "native_exact": true,
+          "mapped_exact": false,
+          "answer": "NONCE-0VNBX88IYMB0",
+          "expected": "NONCE-3RQLPOJPRDW2"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "approved": true,
+  "execution_precondition": "Producer must release init captures/temporaries then assert allocated==reserved==0 before target-model load; runtime caps remain enforced.",
+  "generator": {
+    "bytes": 5275,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/project_resources.py",
+    "sha256": "7a4767e2f437a61784098f13dcc07057224eecd474a6644c8a727f02299e8ee8"
+  },
+  "independent_recomputation": "exact match",
+  "projection": {
+    "bytes": 3026,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/resource-projection-v1.json",
+    "sha256": "73b6c34cbf953e081dd15ff2e8afea7e2ded5899ad9a1c85eb0be59a4d28c1e2"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "recorded_by": "/root",
+  "reviewed_at_utc": "2026-10-06T05:55:02.384290+00:00",
+  "reviewed_by": "/root/local_probe_review",
+  "route_qualified": false,
+  "schema": "fresh-map-initialization-resource-review/v1",
+  "verdict": "APPROVE_PLANNING_PROJECTION_WITH_ENFORCED_PHASE_BARRIER",
+  "winner_selected": false
+}

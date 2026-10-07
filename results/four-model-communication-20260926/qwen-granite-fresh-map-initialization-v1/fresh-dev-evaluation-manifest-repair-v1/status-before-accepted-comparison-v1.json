@@ -1,0 +1,71 @@
+{
+  "stage": "RepairedDEV64 GPUrun COMPLETE273.277s at09:09UTC; metadata collected20:01UTC aftersessionresumed; independentacceptance/comparisonpending.0/48qualified.",
+  "current_stage": "RepairedDEV64 GPUrun COMPLETE273.277s at09:09UTC; metadata collected20:01UTC aftersessionresumed; independentacceptance/comparisonpending.0/48qualified.",
+  "latest_execution_summary": "Sole J monitor581228/child581229 healthy at648/1920updates; config62416e5c. Futurecapturebuilder8a36b676/tested05c96c approved10PASS/receipt314cf57b; futureevalplan5ce10323/projection1ae9f17b approvedprospective/receipt8223021f, notreadytofreeze untilbothendpoints+freshsourcecaptureaccepted. Jcode/payloadimmutable, noDEVtensorread.0/48qualified;graphscomplete.",
+  "next_diagnostic": "results/four-model-communication-20260926/qwen-granite-cache-error-decomposition-v1/PROPOSAL.md",
+  "next_training": "The fixed paired960+960run is already active; never launch a duplicate.",
+  "fresh_dev_preparation": {
+    "capture": {
+      "acceptance": {
+        "bytes": 2953,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/fresh-dev-capture-v1/capture-independent-acceptance-v1.json",
+        "sha256": "2a2e37c76cbec276cdaa3bde5aae216618ea03cba3b96c8c50af8fc90324584d"
+      },
+      "cases": 64,
+      "child_reaped": true,
+      "config": {
+        "bytes": 6655,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/fresh-dev-capture-v1/protocol-gh200-v1.json",
+        "sha256": "13c91dae2030993abb23ac2194ec9428d8e8688d6a107ddd1c5fbefedc258759"
+      },
+      "gpu": "GH200",
+      "host": "192.222.58.253",
+      "monitor_pid": 589569,
+      "no_repeat": true,
+      "physical": {
+        "bytes": 48272,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/fresh-dev-capture-v1/capture-physical-closure-v1.json",
+        "sha256": "46bacfce42aafd28653c6fbe656bfca14c6a81fa331ec05f707b3febdf9f583c"
+      },
+      "pid": 589570,
+      "quality_certified": false,
+      "returncode": 0,
+      "runtime_seconds": 60.10737271839753,
+      "source_only": true,
+      "state": "COMPLETE_INDEPENDENTLY_ACCEPTED_SOURCE_CAPTURE"
+    },
+    "capture_accepted": true,
+    "capture_builder": {
+      "bytes": 18008,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/fresh-dev-capture-v1/build_capture_runtime.py",
+      "sha256": "8a36b6761dea7eb3a3586ce9c22191f1f2caf554e5a19ad3300156449d9c1a7d"
+    },
+    "capture_review": {
+      "bytes": 1065,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/fresh-dev-capture-v1/runtime-independent-review-v1.json",
+      "sha256": "314cf57be198b9a482c61ae1d78dfa06f4bfee37e387ac1d14a5b1cb70392827"
+    },
+    "dev_answer_outcomes_read": false,
+    "dev_source_captures_created": true,
+    "dev_tensors_read": false,
+    "evaluation_gpu_launched": false,
+    "evaluation_plan": {
+      "bytes": 7960,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/fresh-dev-evaluation-plan-v1.md",
+      "sha256": "5ce1032349a53b11278e43da852d7e07758d5c035bab122a709b1f38980d4c95"
+    },
+    "gpu_launched": true,
+    "payload_created": true,
+    "plan_review": {
+      "bytes": 1051,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/fresh-dev-evaluation-plan-independent-review-v1.json",
+      "sha256": "8223021f7d56e1db94c4aeb63a39b0e1161dfc102c0eeb583e03418893e7295d"
+    },
+    "quality_certified": false,
+    "resource_projection": {
+      "bytes": 7470,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/resource-projection-draft-v1.json",
+      "sha256": "1ae9f17b7ee11f1e856ed6fece6778c7eba630d674d9cb11bd11add1f60eb922"
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "best_dev_loss": 1.0207210050688849,
+  "best_is_untrained": false,
+  "best_step": 144,
+  "checkpoint": "/home/ubuntu/kv-domain-ablation-20261006/runs/pilot-v1-C-20261006/best.pt",
+  "init_state_sha256": "4cef0ecfe62115b4f0797bf0054e5a4cf181bd92d1ff35dfea148662caa342f4",
+  "rank": 64,
+  "resumed_from_step": 0,
+  "schedule_sha256": "d61c70be6123d41086be598d145014648c8e4fa41c8595bef059b165769617e2",
+  "seed": 20261006,
+  "status": "complete",
+  "steps": 192
+}

@@ -1,0 +1,147 @@
+{
+  "files": {
+    "deploy_completed_expanded_facts_fresh_final_audit_v1.py": {
+      "allowed_later_digest_bindings": [
+        "FINAL_ARTIFACT_SHA256",
+        "AUDITOR_SHA256",
+        "MANIFEST_SHA256"
+      ],
+      "function_ast_sha256": {
+        "auditor_command": "dbf624c3d58800f43a4b4f601b2d08ee3e69400fb54508bc6d6062bd16b5a7e3",
+        "build_payload": "ee8a65637b0b9d3d586d1a13613a4a52d1e362af8908d5efac01835fec1ad869",
+        "cpu_environment": "4b0a5e2de4f1f5ea0330de89f690ab28f56c2817c77e03165d3c7f37211d74e6",
+        "inherited_lock": "f5e90b710aef45df63b0a3dfa5f8fe517ef487ce98958fb10fad7fd188570fe6",
+        "main": "dfa6078031832f9fd0aa7701caf77c95100f116079ac8297b9e54db56afe6917",
+        "read": "2752b53cc63d714e888aec861b06ced06bc2b1f72bba70512dd5d87f75ae3c8c",
+        "remote_action": "5ca9763d746bf32da6eba5c35d509b18a296c8561caea300edafbd512316372d",
+        "remote_prelude": "0d7e4c50b4ca4bf9ffde21f667fdf1701d4700f710ad5ec501aac2d451cdc5a4",
+        "render_remote": "02d5d8e3c3ed7dbe40050f0e575bfff4bb998fe5e5be691dc73e056cac623c69",
+        "render_runner": "282c664984df74e7bfb0ab13c74ed7cdf1d187494f832708e04e691a26f96ccb",
+        "require_host": "325cc165c0ce010a3e103806f9026de963ae02d98fed9a059578ba9eecdbf23e",
+        "require_pins": "14d9b150b03e76a9ce4e6aa4fd5bbc50c381ec3c067cd639b124e8ffadf044e9",
+        "run_wrapper": "ef5b04fbd112f0c806c0259fd47f0f624ea9c439658a306e170f12d12886c531",
+        "safe": "08fc6e3348ea1c4aa91bed00e0495e6447d1342ee69e82f25a57c69ed0fc329c",
+        "sha": "96db79c1f3411e08da09afd9f603799ee30caa5c63823a062cfd52c9425ce50e",
+        "source_binding": "a470cd710661a797c54bb538093546af3a2a0cb120097b20c1316f27b0f902a7",
+        "verify_final": "05303a2ebcaa8cae3d5b64b23e15e81ed574d6c2fa889ae411e1c13c97a6ffe1",
+        "write": "e6c274ed469a54256fd434984d20db1a82e7e20ac169dfe8b1776af32c88344d"
+      },
+      "normalized_ast_sha256": "e06eea8ec5916d60343a731760bf18e17dda8168489d15c1de6b8457831fd3ff",
+      "sha256": "f9586dec3ac67f3038325c9ec92c4d0ebbbd3107dad7790660748ca3f2f49f60"
+    },
+    "plot_expanded_facts_fresh_final_v1.py": {
+      "allowed_later_digest_bindings": [
+        "VALIDATOR_SHA256"
+      ],
+      "function_ast_sha256": {
+        "figures": "dce8ef4a08c9d55a1709c8787aabbd27e2e41cf7f46d0474c1efd9310c8686d7",
+        "load": "191ef80f0ba7467c927fb5394a4aff863cac004de8c2f6a4e2f6de48881dfe76",
+        "main": "0a667743a50ed8759f25569775dd4bf8bc799444a8f717e4b58208a937d4b51f",
+        "sha": "96db79c1f3411e08da09afd9f603799ee30caa5c63823a062cfd52c9425ce50e"
+      },
+      "normalized_ast_sha256": "70b7e8b46f2d67081e38250a1de178f98491c2cec3edeba7c4948635e48efe60",
+      "sha256": "488e25efc02cfaf4fa226c0a67c2af8b163ff147b24bbbd0b8a2fbb423659cda"
+    },
+    "retrieve_completed_expanded_facts_fresh_final_audit_v1.py": {
+      "allowed_later_digest_bindings": [],
+      "function_ast_sha256": {
+        "allowed_files": "cb4cb7ab6852eba3c1c90d4ca33e8c706b3ea75d76363fbd478c11f2276008c4",
+        "collect": "67f11a7fc2308d976e5849e65f759775f4d13fa401f50cd56e2c8ead37e82ce4",
+        "existing_case_ids": "7af358334853255ef5fe2255269f021a01b3cf9508b9a0986497c2f250d5157e",
+        "finite_time": "fec0a8bf31ecbc7ef31bcd322af82308f750b1b82f6c620a807b15c974ea46f0",
+        "install_bundle": "a558ba7d844a8844393a825bfad78384997e16c4e58e74e14eb114fa9e9d31b4",
+        "is_sha": "7befa486229ef4a6a8de2104dc79be520f616492aa0b647acd9b361340f167e4",
+        "main": "86011d5d15065e4f08eb6094bf152ac670b385c3d22d0b4d739d358e0fce0478",
+        "metadata_only": "9ffd3a40db0561bb67e9e2b92c73cc8c6d2fb3adef74c47ad6c2f0d94df3cdd6",
+        "remote_script": "4348f38e5dacf7f6b85aec2cdb493f508876af60a616d85c78bfe9e7352fb76c",
+        "safe_receipt_summary": "b59493ff9e6f6e6774249b1413be6e92f8fe988e95de4ad0b008b7d16327f569",
+        "verify_proof": "3125b9483d41f2bc9fe569894f3e72281126a27ff5864d916b3cdfe9d1a355b7"
+      },
+      "normalized_ast_sha256": "a0723b869431359d4e345b84c890d9ee9d6d59ba4293afc9334858b57d37342a",
+      "sha256": "388f1dd10282138dc6a57b33983bb2f4061c75d8b1d15803245940e8fb9ab91d"
+    },
+    "run_completed_expanded_facts_fresh_final_audit_v1.py": {
+      "allowed_later_digest_bindings": [
+        "FINAL_ARTIFACT_SHA256"
+      ],
+      "function_ast_sha256": {
+        "_module": "3223dbac6e6bae749da48d8bdc6352b0ce1431341dc8854a5ff43bc72bc8ef5c",
+        "audit": "c62e880997a8e697c77e2124ce1ffc86d98815e9a796e911ca171733ac261d17",
+        "digest": "ed74f0b7edeeb39d2c49869445c6b9bb7aaa57d91fed6e44ee9b65dae7e5aeb4",
+        "hash_json": "75c8a761cefe1b89c43fcc482f25e17bfaea608c87c121df316985b1dd954294",
+        "jsonl": "d6d4fefcdb49a3baf2d5a50727555767fa78182fbfd8a171f961cfe40aa77317",
+        "load_helpers": "1e3230f60b2e36a7d6135e40c3aad44f7079aef20567a4aa03ba5d3fc809b02b",
+        "main": "77ef6d6445602b573910994dc1445a726361e2eb30d4132ce11e94390513121d",
+        "private_case_audit": "d295847e694540096f03bfa707aee78d30b0d7c2311d2a669e121a6455b01061",
+        "read": "a95edfdc9f38ca8629362afb9589aafc8f8ca4d953526eb44d448307152d4a37",
+        "require_cpu_admission": "c219884c2b5d9cf72babd698efca356ab3926ae90f3414030a791cee511f580c",
+        "require_pins": "442c850cf4cf2a459b2b6a811f9e3db001741067c266245b3b6e80d233c99ec0",
+        "verify_frozen_private_inputs": "366ece3e077f6f64f51a53ee9b70f25835b6b09b83942a1bc15d006e165422c7",
+        "verify_initial_trace": "e151e08d17df612cdb3b5378bd0d22066a351c731c6903f2ed61a4121663df48",
+        "verify_source": "598275ab3dd4fe569a8f1291ad65b30eeb7f454838709bc003fe1ae95a6c9be2",
+        "verify_terminal": "88876ffe04128cbec83fde1343ce697e821cec394267035aa1dedc2e9be813d3",
+        "write_new": "38e4d9229410b853825134b8bb4f663d370a0f1a77784007254399ecf5861304"
+      },
+      "normalized_ast_sha256": "d4cdaf2392be7c203e34667cec8948c808854361d02ec60246e69da647676e5d",
+      "sha256": "f52b4faad3ffdba1e61140c63534bc8096bc2de1bec8ed25e89b750d53ff4661"
+    },
+    "validate_expanded_facts_fresh_final_v1.py": {
+      "allowed_later_digest_bindings": [
+        "FINAL_ARTIFACT_SHA256",
+        "CPU_AUDIT_SHA256"
+      ],
+      "function_ast_sha256": {
+        "_module": "3094e9cba7375554ae7c28dce7c6e865b40c94dcf2a3b56dbc51ba2bb6653a64",
+        "audit": "afb4e0f66a5ea2cc1919e0867f6ccedf0b30d62cc57b7006edf66fdf0874681c",
+        "digest": "ed74f0b7edeeb39d2c49869445c6b9bb7aaa57d91fed6e44ee9b65dae7e5aeb4",
+        "hash_json": "75c8a761cefe1b89c43fcc482f25e17bfaea608c87c121df316985b1dd954294",
+        "jsonl": "d6d4fefcdb49a3baf2d5a50727555767fa78182fbfd8a171f961cfe40aa77317",
+        "main": "a613ad9e859a6a5e1327fafb98f715820d41b3718095896442b6d2776c8485c2",
+        "projected_cases": "b4081e5270e2598075cf2b452e28360c0ec8936fc2d9e3b10e38c31034cb02e9",
+        "read": "a95edfdc9f38ca8629362afb9589aafc8f8ca4d953526eb44d448307152d4a37",
+        "require_pins": "ef866371de6f7f0d0fa8afca1c10d906acf8e3c216ed2b1a1236de518e805ebc",
+        "reviewed_contract": "39db9fc0a74c9bfb3997e74ce40ac99e6332c517bdcff6f9ea8dec4ef8b27a29",
+        "verify_hashes": "8a245c1572539fc5825e711e60631106228501d7063e0e7d8a13cd1290da56dd",
+        "verify_lineage": "8bd0693f50d55357341d87f7abf345a00e746be2d4ce3d07cdab9cbab767cda3"
+      },
+      "normalized_ast_sha256": "891afd14834b163bffa3f2cbee64e59b627956195d4a423c2922d50bc3eb8640",
+      "sha256": "23c934f00b8a4eddbd624b87775ce5534944c20ba2b675c5c6e9471fa0d4a731"
+    }
+  },
+  "final_outputs_retrieved": false,
+  "independent_review_findings_closed": [
+    "manifest-only final source retrieval aliases",
+    "native/split/no-context full-prefill geometry",
+    "frozen tokenizer/split/exclusion hashes",
+    "canonical figure evidence replacement during recomputation"
+  ],
+  "latest_progress": {
+    "completed": 59,
+    "supervisor_pid": 2746995,
+    "total": 256,
+    "worker_pid": 2747142
+  },
+  "normalization_python": "def normalized_ast(source, allowed):\n    tree = ast.parse(source)\n    seen = set()\n    for node in tree.body:\n        target = node.target if isinstance(node, ast.AnnAssign) else node.targets[0] if isinstance(node, ast.Assign) and len(node.targets) == 1 else None\n        if isinstance(target, ast.Name) and target.id in allowed:\n            seen.add(target.id)\n            if isinstance(node.value, ast.Dict):\n                node.value.values = [ast.Constant(value=\"DIGEST_BINDING\") for _ in node.value.values]\n            else:\n                node.value = ast.Constant(value=\"DIGEST_BINDING\")\n    assert seen == set(allowed)\n    return ast.dump(tree, include_attributes=False)\n",
+  "pending": "Actual completed final hashes, original-host CPU proof, canonical independent validation, and real figure visual inspection.",
+  "private_final_inputs_read_locally": false,
+  "pyright": {
+    "errors": 0,
+    "warnings": 0
+  },
+  "review_before_final_results_retrieval": true,
+  "root_review": [
+    "original host and pinned interpreter only",
+    "continuous inherited campaign lock",
+    "CUDA hidden and no GPU/model execution",
+    "exclusive one-file auditor deployment and immutable attempts",
+    "exact12-artifact completed-only retrieval",
+    "public-case-ID/digest projection only, no private inputs/tensors/logs",
+    "scientific rejection remains reportable",
+    "independent raw recomputation and terminal chain",
+    "no changes to frozen GPU final source"
+  ],
+  "ruff": "passed",
+  "schema_version": "expanded-facts-post-final-validation-source-review/v1",
+  "tests_passed": 79,
+  "time": 1791322546.2208698
+}

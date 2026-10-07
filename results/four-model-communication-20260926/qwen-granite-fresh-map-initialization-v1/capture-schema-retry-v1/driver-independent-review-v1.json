@@ -1,0 +1,21 @@
+{
+  "approved": true,
+  "driver": {
+    "bytes": 66265,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/capture-schema-retry-v1/initialize_screen.py",
+    "sha256": "4a49bf42682129602582e2dc32dbae85cb17c4c5bd264cd8b6d8dba531acf529"
+  },
+  "evidence": "Exact historical writer-contract repair independently approved:8/10payload and11/8metadata keysets checked against hash-bound89c3931fwriterAST; source identity in manifest and target identity in payload; same-FD/case/article/geometry/trace/proof/tensor guards retained. Alignment arithmetic unchanged with finite-shape validation. Real bound execution and physicalzero regression,10PASS/Ruff/Pyright0. No API callsite mutation.",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reviewed_by": "/root/local_probe_review",
+  "route_qualified": false,
+  "schema": "qwen-granite-fresh-map-initialization-screen-code-review/v1",
+  "tests": {
+    "bytes": 33298,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/capture-schema-retry-v1/test_initialize_screen.py",
+    "sha256": "17e3b21e074684994533e5f81418c956aaa4b9d59a5f7afb9b735193e92efae2"
+  },
+  "winner_selected": false
+}

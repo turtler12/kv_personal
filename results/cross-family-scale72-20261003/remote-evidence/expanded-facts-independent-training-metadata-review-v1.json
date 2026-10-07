@@ -1,0 +1,194 @@
+{
+  "all_event_metrics_finite": true,
+  "artifact_sha256": {
+    "expanded-facts-src-v1-deployment.json": "a079ade2c1635651b9171d464e0a7f6432f4d38b9da8b15b2a8dbb88dffdb2ba",
+    "expanded-facts-src-v1/deployment-manifest.json": "2e81e7de48f46cd1b499b685cb3e27645bcde69fe276d73ac3e2c4b18409740d",
+    "expanded-facts-v1-audit-exit.json": "07df5f42d0bd12bc01aec9106caf6f2359a1a6fed8b23e706a5dc33e81f48589",
+    "expanded-facts-v1-launch-RESERVED.json": "bba6438fc4f867c81e19b04c9abfed38a74fe42ecdd2f023bb9d85deb79be825",
+    "expanded-facts-v1-launch.json": "16d36d4aee39fa836365a49dda06bfb6010aaaf948fd5e5cf73af111b2d8b36b",
+    "expanded-facts-v1-prepare-exit.json": "b0def0fde10ef3665572d107c4bdd6982cf0def66755f6f8d34a9b8173dd34c7",
+    "expanded-facts-v1-registry-exit.json": "ecfb6d2f37ab91269f2f3a20cd445b4f2abefc8b2ba635b40072e6a4b3c129d0",
+    "expanded-facts-v1-smoke-exit.json": "80b4bfa2095234f930cba4f6696f789d67d3b5c5d7a546cecd072bb87c435893",
+    "expanded-facts-v1-supervisor.json": "71c3edabebf98ef0cdebcf97f7fec282112796717ff9be578063df1836fa5845",
+    "expanded-facts-v1-train-exit.json": "edfce4c8cb4482c4dbe7c5f94934ed3416bdf6269d856a1db358cc51cf83cd22",
+    "expanded-facts-v1/config.json": "8500fad33f853f4480bc009a8cc34079d3a4e6c0e16cd2e21f9bb7d9abfcf1dd",
+    "expanded-facts-v1/prepare/DONE.json": "74b0b54341003c9663d697bbd6b5e2526aa9edf6b7baef784f49873557c89581",
+    "expanded-facts-v1/prepare/RESERVED.json": "b508792b8dbcaa3653b5bc1914eeca28860dcae59cd9b5410930cfe010a2fdd7",
+    "expanded-facts-v1/prepare/audit-RESERVED.json": "eb75e9272ee9760dc339b989341f16ad56a435c338964b102553c16ed0a46d90",
+    "expanded-facts-v1/prepare/hardest-color-negative-audit.json": "80a5739cdca10df50acc3c6ee32362860e64c6fe1fba355a280033999955ac16",
+    "expanded-facts-v1/prepare/independent-audit.json": "732dc13731405c1d97351c24e56ca963d6c430505f8f3c70be9ea4b526d26195",
+    "expanded-facts-v1/prepare/record-order-augmentation-audit.json": "7c0de074769b17ff13d0d93ccace846484abae07e538f16ac8bd25faff5f82a4",
+    "expanded-facts-v1/smoke/DONE.json": "224674027ccabeb652101604354b8e64623667eb8d234dcbd0583b3f53638722",
+    "expanded-facts-v1/smoke/result.json": "789ea03d232bd224961220ed84eefc4b9671733aa2cf3f4cd2dd8886fcd9a45c",
+    "expanded-facts-v1/train/DONE.json": "67788263f74a529f0074b7763c1c5d168695da89095c649603ecdaaf020da524",
+    "expanded-facts-v1/train/coverage.json": "cbd1598ef26cf3c99e8c1c5f7a869bbfef68754abe71988401c2b4221478ee9b",
+    "expanded-facts-v1/train/events.jsonl": "c6e8aae40f0fcaffd9e5c66fe7aed1db61c64d7ea7b446385e7e7bc8ec755de8",
+    "expanded-facts-v1/train/models.json": "d5d701c6459cb2e378bcc6750e62f18d3b418dd15e49734bd7bb30ad21486067",
+    "expanded-facts-v1/train/state-proof.json": "50c586de50b9e85c3b1cde1f9d82a59fbc645d4ddc734f45e889a8eb3aa33a03",
+    "expanded-facts-v1/train/training-policy.json": "177ea9b9b9ed933c231c06c245eae55c0ca8eba50b90235bdc51d489c284ae04",
+    "training-identity-registry-v1/DONE.json": "8be4c834cb8673314864dc25d866c0c4dfb070545639c28b2825ce2d158318bf",
+    "training-identity-registry-v1/RESERVED.json": "37afb8e728949e8f774024eea090ff2c5fc7d68a7cbe513e80eae5785ed6866c"
+  },
+  "artifacts_checked": 27,
+  "candidate": "expanded-facts-v1",
+  "checkpoint_payloads_read_locally": false,
+  "checkpoint_sha256": {
+    "step-00000.pt": "98c81b9346a094b091bb262bd2dbfbd2eb8d124d13dfe983893945f1a1b4e21c",
+    "step-00128.pt": "9027ed70c790ab3ac624c08c50b1fe8e39f3ab7c1af7e66c8cf6d2aaa77f52fe",
+    "step-00256.pt": "315091c912b3af01d31628e1baa330a04890409d7b91c47758c3f2c3c53f3fd3",
+    "step-00384.pt": "d6f03bba085f611f434e4fabfee25946bb2c44c0934d564bfca98c3b195922f8",
+    "step-00512.pt": "6862f4c1a5b83dfe325a73ba066155d4b8ba02c0af4d4667dcfe47124f03cad2"
+  },
+  "checkpoint_steps": [
+    0,
+    128,
+    256,
+    384,
+    512
+  ],
+  "chronology_monotone": true,
+  "complete_config_matches_exact_prospective_delta": true,
+  "config_sha256": "8500fad33f853f4480bc009a8cc34079d3a4e6c0e16cd2e21f9bb7d9abfcf1dd",
+  "counts": {
+    "added_bases": 384,
+    "assigned_length_counts": {
+      "1024": 128,
+      "2048": 128,
+      "4096": 128,
+      "8192": 128
+    },
+    "contexts": 2048,
+    "eligible_questions": 16384,
+    "maximum_negatives_per_question": 6,
+    "minimum_negatives_per_question": 2,
+    "negative_candidates": 68960,
+    "questions": 16384,
+    "retained_bases": 128,
+    "supervised_answer_eos_labels": 32768,
+    "unique_hashed_bases": 512,
+    "updates": 512
+  },
+  "final_data_bytes_read": false,
+  "frozen_parameter_count": 671252480,
+  "gpu0_to3_empty_at_smoke_and_train_admission": true,
+  "limitations": [
+    "Checkpoint payloads and private training arrays were not transferred or read locally; their contents are validated by the independently hash-bound original-host preparation audit and CPU preflight.",
+    "Training metadata establishes execution consistency; held-out quality and scientific acceptance require completed development results and postrun proofs."
+  ],
+  "loss_arithmetic": "CE + 0.05 * MSE + 0.1 * hardest_color_hinge",
+  "material_issues": [],
+  "maximum_loss_arithmetic_error": 0.0,
+  "original_host_cpu_preflight": {
+    "cpu_only": true,
+    "cuda_initialized": false,
+    "evaluator_training_provenance_field_count": 55,
+    "evaluator_training_provenance_matches_independent_local_assembly": true,
+    "five_checkpoint_tensor_check_asserted_by_hash_bound_evaluator": true,
+    "receipt_sha256": "096903f8b314b9cc0866fa51dbf913a8e848e8c9f28b22a2931c08a7e307b251",
+    "source_files_sha256": {
+      "evaluate_expanded_facts_v1.py": "eb7d24f62c372b61dca9267aa5aeaa068c2746225474bb791b0e0b3b94c523a2",
+      "supervise_expanded_facts_evaluation_v1.py": "b5e52683191d912384219a88bb2fd6163e84c1ce7a4098981fda4747f060caa8"
+    },
+    "source_manifest_sha256": "d9a79e658128c45d30eb6d66d928b7465dd17eb163ea62a422ffa983e26d2128",
+    "verified_training_matches_local_metadata": true
+  },
+  "placement": {
+    "model_dtype": "bfloat16",
+    "source_and_mapper": "cuda:0",
+    "target_embeddings": "cuda:1",
+    "target_layer_counts": {
+      "cuda:1": 27,
+      "cuda:2": 27,
+      "cuda:3": 26
+    },
+    "target_norm_and_lm_head": "cuda:3",
+    "tf32_enabled": false
+  },
+  "private_arrays_read_locally": false,
+  "registry": {
+    "current_identities": 424,
+    "development_bytes_read_for_exclusion_per_registry_and_preparation_audit": 940966,
+    "final_coverage_from_pinned_test_superset": true,
+    "final_file_bytes_read": 0,
+    "held_out_based_ranking": false,
+    "held_out_text_fields_inspected": false,
+    "held_out_text_materialized_by_json_parser": true,
+    "historical_identities": 1004,
+    "overlap": 0,
+    "test_bytes_read_for_exclusion_per_registry_and_preparation_audit": 3757134,
+    "training_on_held_out_examples": false,
+    "union": 1428
+  },
+  "remote_actions_by_reviewer": false,
+  "residual_state_changed_after_step0_in_all_reports": true,
+  "retained128_identity_length_token_permutation_metadata_matches_predecessor": true,
+  "review_scope": "Local aggregate metadata and declared checkpoint hashes; checkpoint tensors remain on original host. Original-host CPU preflight receipt is independently linked below.",
+  "reviewed_at_unix": 1791317456.310136,
+  "schema_version": "scale72-expanded-facts-independent-training-metadata-review/v1",
+  "scientific_acceptance_assessed": false,
+  "seven_frozen_state_hashes_identical_in_all_five_reports": true,
+  "smoke_maximum_target_tokens": 8199,
+  "smoke_selected_update": 11,
+  "smoke_selection_rule_recomputed": "largest_8k_max_target_tokens_then_earliest_update",
+  "smoke_state_not_reused_for_train": true,
+  "snapshot_sha256": "0b8902f1f51633c4dd54f06d23df95279acc567f00149409b1a8feeb5612d82a",
+  "source_files_checked": 9,
+  "source_manifest_sha256": "2e81e7de48f46cd1b499b685cb3e27645bcde69fe276d73ac3e2c4b18409740d",
+  "state_proof_sha256": "50c586de50b9e85c3b1cde1f9d82a59fbc645d4ddc734f45e889a8eb3aa33a03",
+  "terminal_stages": [
+    {
+      "exit_code": 0,
+      "finished": 1791259209.21388,
+      "stage": "registry",
+      "started": 1791259209.0901706,
+      "terminal_sha256": "8be4c834cb8673314864dc25d866c0c4dfb070545639c28b2825ce2d158318bf",
+      "worker_pid": 2655758
+    },
+    {
+      "exit_code": 0,
+      "finished": 1791260050.1818025,
+      "stage": "prepare",
+      "started": 1791259209.2163317,
+      "terminal_sha256": "74b0b54341003c9663d697bbd6b5e2526aa9edf6b7baef784f49873557c89581",
+      "worker_pid": 2655759
+    },
+    {
+      "exit_code": 0,
+      "finished": 1791260861.470932,
+      "stage": "audit",
+      "started": 1791260050.1842916,
+      "terminal_sha256": "732dc13731405c1d97351c24e56ca963d6c430505f8f3c70be9ea4b526d26195",
+      "worker_pid": 2657073
+    },
+    {
+      "exit_code": 0,
+      "finished": 1791260989.71516,
+      "stage": "smoke",
+      "started": 1791260861.724223,
+      "terminal_sha256": "224674027ccabeb652101604354b8e64623667eb8d234dcbd0583b3f53638722",
+      "worker_pid": 2658267
+    },
+    {
+      "exit_code": 0,
+      "finished": 1791278264.4941633,
+      "stage": "train",
+      "started": 1791260989.9334526,
+      "terminal_sha256": "67788263f74a529f0074b7763c1c5d168695da89095c649603ecdaaf020da524",
+      "worker_pid": 2658519
+    }
+  ],
+  "train_done_sha256": "67788263f74a529f0074b7763c1c5d168695da89095c649603ecdaaf020da524",
+  "trainable_parameter_count": 31457280,
+  "trainable_parameters": [
+    "down",
+    "up"
+  ],
+  "training_elapsed_seconds": 17274.560710668564,
+  "training_mode": "residual-only",
+  "training_supervisor_sha256": "71c3edabebf98ef0cdebcf97f7fec282112796717ff9be578063df1836fa5845",
+  "transfer_receipt_sha256": {
+    "expanded-facts-v1-completed-transfer.json": "61b0ebc35420d861f360b655389ed509cf41f6e6e2ba90349320723d56c9cf7b",
+    "expanded-facts-v1-training-aggregates-transfer.json": "2edf53819fc775492f45bf0f7429aeb648054e43d317b4df56ace502a82456f9"
+  },
+  "validation_passed": true
+}

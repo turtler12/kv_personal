@@ -1,0 +1,58 @@
+{
+  "utc": "2026-10-07T19:32:25.315533+00:00",
+  "cpu_only": true,
+  "semantic_identity": {
+    "name": "weighted-character-span-overlap",
+    "version": 1,
+    "offset_unit": "unicode-codepoint",
+    "base_implementation": "router.research.real_kv_transfer.cross_family_alignment_fast:token_overlap_plan/apply_alignment",
+    "ordinary_source_zero_width_policy": "excluded",
+    "zero_width_target_policy": "preceding-shared-end-boundary-fallback",
+    "crossing_source_state_policy": "allowed-and-diagnosed",
+    "weighting": "row-normalized-character-overlap",
+    "scope": "laboratory-only"
+  },
+  "hashes": {
+    "results/qwen-ministral-long-context-20261007/alignment_lab.py": "243167999252adf0545ed936c9f7ecd92aff36bf72a9d0c6be0ed8d6005c6910",
+    "research/router/research/real_kv_transfer/cross_family_alignment_fast.py": "112e25621400919c1a8bbd1d37f13d37ff84c8191d3c7385f413e03c3e8f8bf2"
+  },
+  "scope": "regular synthetic spans, CPU feature_width16, no LM/task/GPU/transport validation",
+  "rows": [
+    {
+      "target_tokens": 16384,
+      "source_tokens": 24576,
+      "edges": 32768,
+      "max_degree": 2,
+      "crossing_rows": 8192,
+      "build_ms": 123.59141593333334,
+      "select_all_512_row_chunks_ms": 9.724417002871633,
+      "apply_all_chunks_ms": 2.5354999816045165,
+      "feature_width": 16,
+      "chunked_output_identical": true
+    },
+    {
+      "target_tokens": 32768,
+      "source_tokens": 49152,
+      "edges": 65536,
+      "max_degree": 2,
+      "crossing_rows": 16384,
+      "build_ms": 222.1382079878822,
+      "select_all_512_row_chunks_ms": 19.843332935124636,
+      "apply_all_chunks_ms": 5.034082918427885,
+      "feature_width": 16,
+      "chunked_output_identical": true
+    },
+    {
+      "target_tokens": 65536,
+      "source_tokens": 98304,
+      "edges": 131072,
+      "max_degree": 2,
+      "crossing_rows": 32768,
+      "build_ms": 455.6505410000682,
+      "select_all_512_row_chunks_ms": 39.75429106503725,
+      "apply_all_chunks_ms": 10.250916937366128,
+      "feature_width": 16,
+      "chunked_output_identical": true
+    }
+  ]
+}

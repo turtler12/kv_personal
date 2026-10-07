@@ -1,0 +1,86 @@
+{
+  "all_raw_bytes_roundtrip_exact": true,
+  "all_report_links_resolve": true,
+  "cases": 192,
+  "completed_at": "2026-10-07T02:48:26.487993+00:00",
+  "failed_quality_gates": [
+    "length_16384_native_sparse_gap_at_most_5pp",
+    "length_16384_sparse_accuracy_at_least_95pct",
+    "length_32768_changed_wrong_source_accuracy_at_least_90pct",
+    "length_32768_native_sparse_gap_at_most_5pp",
+    "length_32768_sparse_accuracy_at_least_95pct",
+    "length_32768_wrong_source_counterfactual_at_least_90pct"
+  ],
+  "figures_match_canonical_metrics": true,
+  "files": {
+    "CONTEXT-EXTENSION-RESULTS.md": {
+      "bytes": 7664,
+      "sha256": "0bf1aaa231f8ba409593e0777dc1eb06a9a8e8b173608caf4823decfff264bb0"
+    },
+    "context-extension-v1-layout-v2-figure-manifest.json": {
+      "bytes": 1245,
+      "sha256": "ca09205f7f043cc51fe7c74e3d9294d270810fca0b20cb69ff6da464042a4440"
+    },
+    "context-extension-v1-layout-v2-latency.pdf": {
+      "bytes": 18907,
+      "sha256": "8612574cedf1dbfbb416df7e0fd1788174d34f1b4a140c08e2d500b76225d208"
+    },
+    "context-extension-v1-layout-v2-latency.png": {
+      "bytes": 277545,
+      "sha256": "394053b7c56524187b10c1b1a058024c3c9612aebedc7145260385880db0ec04"
+    },
+    "context-extension-v1-layout-v2-plot-data.json": {
+      "bytes": 22596,
+      "sha256": "325fac646881e97f60ad8124d8dfee72ca48c78ccfcbdf240f1ecf2ab39f84da"
+    },
+    "context-extension-v1-layout-v2-quality.pdf": {
+      "bytes": 18958,
+      "sha256": "85cecd08728cdc459f214b5873a0b0b534b053243b8f110ac3dff4c2d9b1e94e"
+    },
+    "context-extension-v1-layout-v2-quality.png": {
+      "bytes": 261279,
+      "sha256": "333c8b12714beab2e1c540c4246fdbf19438d3bda943aa82842a1931c1be9bf8"
+    },
+    "context-extension-v1-layout-v2-visual-review.json": {
+      "bytes": 1874,
+      "sha256": "e0cc6694e6d6fa5acb2cb6ebdf3368292243d58634b6f4383cd9940b025fb6fb"
+    },
+    "context-extension-v1-raw-delivery-check.json": {
+      "bytes": 16570,
+      "sha256": "25abff57bddd77a8174f52a5bfcf6caab5a9b2c2c7aa0c434bbde354e3cc9a1f"
+    },
+    "context-extension-v1-raw.json": {
+      "bytes": 12672171,
+      "sha256": "b34513e454d8a0ff7e85e5d8e824fdf5d8578e1b84f806a9d7617cd1c9cf658b"
+    },
+    "remote-evidence/context-extension-layout-v2-review.json": {
+      "bytes": 3288,
+      "sha256": "f6e092ccef79098e40d8f318d8b0a1130c20815fc47e96ec9752840cc25284fa"
+    },
+    "remote-evidence/context-extension-v1/independent-context-extension-validation.json": {
+      "bytes": 29202,
+      "sha256": "c67986965acd053dc6749fd98811393107a5a3ce10b50114d8726243265f5ed5"
+    },
+    "remote-evidence/independent-context-extension-delivery-review-v1.json": {
+      "bytes": 17750,
+      "sha256": "1dd662d8ff6c2f80002343fec26b6c85108a92ed219bed9cd4b9d4bd542a4952"
+    }
+  },
+  "layout_v2_only_presentation_changed": true,
+  "original_final_artifacts_preserved": true,
+  "post_binding_plotter_tests_passed": 29,
+  "protocol_valid": true,
+  "pyright_passed": true,
+  "quality_acceptance_passed": false,
+  "quality_gates_passed": 54,
+  "quality_gates_total": 60,
+  "raw_rows": 2880,
+  "remote_terminal_snapshot": "remote-evidence/snapshots/context-extension-v1-status-1791341012634748000.json",
+  "ruff_passed": true,
+  "schema_version": "scale72-context-extension-delivery/v1",
+  "shared_bases": 64,
+  "smoke_rows": 45,
+  "source_fingerprint_review": "remote-evidence/independent-context-extension-delivery-review-v1.json",
+  "status": "complete",
+  "visual_review_passed": true
+}

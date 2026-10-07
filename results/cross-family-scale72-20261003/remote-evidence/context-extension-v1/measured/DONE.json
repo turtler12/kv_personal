@@ -1,0 +1,54 @@
+{
+  "artifact_sha256": {
+    "protocol_gates": "88c82ed2d157af005ee42850449d6226b0a31df1457a73177e63bae6c145eb13",
+    "provenance": "7256e181edad6f5a7931adc2c312f4602d6cb49a91aca4cee4622d3a493f8e6a",
+    "rows": "53399408e066b158261ed2da1621452103365adce7a9b1c978b86f55fe1d6a64",
+    "summary": "28b10cf974b8c2de8639599c9788236ca5b035546ba10bbd4a6a301df9c18729",
+    "warmup": "4f29da41f2e8d0643a53a6c987dc02e91d59ef9299036764208ad0d666fc4f55"
+  },
+  "cases": 192,
+  "checkpoint_sha256": "6862f4c1a5b83dfe325a73ba066155d4b8ba02c0af4d4667dcfe47124f03cad2",
+  "dense_sparse_generated_token_eos_exact": true,
+  "peak_memory_outside_timing": {
+    "0": {
+      "max_memory_allocated_bytes": 62495882752,
+      "max_memory_reserved_bytes": 80117497856
+    },
+    "1": {
+      "max_memory_allocated_bytes": 61519688192,
+      "max_memory_reserved_bytes": 66131591168
+    },
+    "2": {
+      "max_memory_allocated_bytes": 58491518976,
+      "max_memory_reserved_bytes": 63120080896
+    },
+    "3": {
+      "max_memory_allocated_bytes": 59093397504,
+      "max_memory_reserved_bytes": 63854084096
+    }
+  },
+  "protocol_gates": {
+    "all_logits_finite": true,
+    "all_terminal_tokens_captured": true,
+    "all_timing_logits_finite": true,
+    "dense_sparse_generated_token_eos_exact": true,
+    "native_split_native_output_exact": true,
+    "row_count_exact": true,
+    "row_product_unique": true,
+    "token_budget_geometry_present": true
+  },
+  "protocol_passed": true,
+  "quality_is_descriptive_only": true,
+  "raw_rows": 2880,
+  "required_protocol_gates": {
+    "all_logits_finite": true,
+    "all_terminal_tokens_captured": true,
+    "all_timing_logits_finite": true,
+    "row_count_exact": true,
+    "row_product_unique": true,
+    "token_budget_geometry_present": true
+  },
+  "schema_version": "scale72-context-extension-stage/v1",
+  "stage": "context_extension_measured",
+  "status": "complete"
+}

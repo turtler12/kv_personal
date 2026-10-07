@@ -1,0 +1,16 @@
+[
+  {
+    "host": "68.209.74.213",
+    "job": "full-model-smoke-v1",
+    "code": 0,
+    "stdout": "{\"pid\": 1863773, \"unix\": 1791320123.5747392, \"queue_sha256\": \"86ea6f46f8a161604d499b66a4f5140721607b2f7d1117b952febc0bcdbf430e\"}\n",
+    "stderr": ""
+  },
+  {
+    "host": "68.209.73.165",
+    "job": "full-model-smoke-v1",
+    "code": 0,
+    "stdout": "{\"pid\": 8866, \"unix\": 1791320123.773054, \"queue_sha256\": \"7c347d7c7c62e3b6ee019d464082dfd99f197e96b05ba5613bd5d05d4a1dc38a\"}\n",
+    "stderr": ""
+  }
+]

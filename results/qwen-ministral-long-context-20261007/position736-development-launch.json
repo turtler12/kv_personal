@@ -1,0 +1,31 @@
+{
+  "timestamp": "2026-10-07T06:16:03.890475+00:00",
+  "event": "position736_comparison_launched",
+  "remote_run": "runs/position736-development-v003-20261007T0615",
+  "controller_pid": 2814642,
+  "shared_lock_pid": 2814643,
+  "seed09_workers": [
+    2814661,
+    2814662
+  ],
+  "train_completed": {
+    "new_updates_per_candidate": 256,
+    "lineage_updates": 736,
+    "all_ten_segment_exits": 0
+  },
+  "fixed_checkpoints": {
+    "lr1e5": "7c42dc0484b30d5936db32080946b69cc0ebe56fad30205095c1a8376a70d4b4",
+    "lr3e5": "f58634f421f396d041d6f6c5a49193c362e80fe6d6adccb6dd8e1d57ad50bfe8"
+  },
+  "seeds": [
+    20261009,
+    20261010,
+    20261011,
+    20261013
+  ],
+  "dev_cases_per_budget": 16,
+  "optimizer_updates": 0,
+  "source_version": "src-v003",
+  "new_source_exported": false,
+  "final_data_used": false
+}

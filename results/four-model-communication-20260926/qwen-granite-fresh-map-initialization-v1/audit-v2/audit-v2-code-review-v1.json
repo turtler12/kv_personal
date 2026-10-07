@@ -1,0 +1,28 @@
+{
+  "approved": true,
+  "files": {
+    "prepare_availability.py": {
+      "bytes": 14985,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/audit-v2/prepare_availability.py",
+      "sha256": "d53de23c9e9f7045ea62eb7d61c4862186509124a6c0a1d08337623c93b3e7f7"
+    },
+    "test_prepare_availability.py": {
+      "bytes": 7016,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/audit-v2/test_prepare_availability.py",
+      "sha256": "cfa270dab8938d6fd0be6231f0c19226e0b0bb17a3932649c794ab479a50ddb8"
+    }
+  },
+  "preserved_failure": {
+    "bytes": 520,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/audit-v1/availability-audit-failure-v1.json",
+    "sha256": "5873a43f36ba3cc8d034fe27439b244518c8f19915dc4f752817e618936ce289"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reviewed_by": "/root/local_probe_review",
+  "route_qualified": false,
+  "schema": "qwen-granite-fresh-map-initialization-audit-v2-code-review/v1",
+  "verdict": "APPROVE_EXACT_AUDIT_ONLY_SCHEMA_COMPATIBILITY",
+  "winner_selected": false
+}

@@ -1,0 +1,72 @@
+{
+  "complete": true,
+  "hardware": {
+    "compute": "2509666, GPU-ea009b3e-2d3e-9919-80ab-32f9d9c9643f, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n2509666, GPU-1eb2f5ea-1cb6-f9c0-dd7e-623b52618563, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n2509666, GPU-780a85bb-fa82-8b95-d13c-f974ec48477b, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n2518292, GPU-1376d956-093f-18f2-7bed-cdb5f616ad61, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n",
+    "gpus": "0, 0, 0\n1, 0, 0\n2, 0, 0\n3, 0, 0\n4, 17965, 0\n5, 33545, 0\n6, 33563, 0\n7, 64149, 0\n"
+  },
+  "kind": "development",
+  "logs": {
+    "expanded-facts-evaluation-v1-development-supervisor.log": {
+      "bytes": 29720,
+      "sha256": "d60c5a6fa9e2659ed9e9cde03c4ee8f68c7299a4c550b80f0089f78443d780cb"
+    },
+    "expanded-facts-evaluation-v1-launcher.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "progress": [
+    {
+      "completed": 254,
+      "sha256": "f7ddef5f93de5674d8d08eef14e02e5290bf14cb513bec943816cb157097dcf1",
+      "stage": "development_paired",
+      "total": 256
+    },
+    {
+      "completed": 255,
+      "sha256": "c43b892cde4e63a32e83c0b3b42c31a224580e7ab411e5664498866d9ccf20f6",
+      "stage": "development_paired",
+      "total": 256
+    },
+    {
+      "completed": 256,
+      "sha256": "4140e84bbbf7f74528a4c372675adbd7e7ef787079aa9fcf986e67686e74df02",
+      "stage": "development_paired",
+      "total": 256
+    }
+  ],
+  "remote_root": "/home/ubuntu/cross-family-scale72-20261003",
+  "retrieved_sha256": {
+    "expanded-facts-evaluation-src-v1/deployment-manifest.json": "d9a79e658128c45d30eb6d66d928b7465dd17eb163ea62a422ffa983e26d2128",
+    "expanded-facts-evaluation-v1-development-exit.json": "30badf977702e1bd125bb7c4170a0c95a83e163b7c6d8863d184feeb4843a6db",
+    "expanded-facts-evaluation-v1-development-supervisor.json": "21c1506f71e06a48165fa83c2ceb52c4120942e404e7a7b75ae8ecf5d22709d0",
+    "expanded-facts-evaluation-v1/development/ACCEPTED.json": "971b8494fc01c84a1973b191e238019d7ea6d1b52db0c3b3912411d05a16e99c",
+    "expanded-facts-evaluation-v1/development/DONE.json": "3be3637a2eb3cd58cba5aeebf5874bd6c24f20adeee12a2151e9d566b5726f65",
+    "expanded-facts-evaluation-v1/development/paired-rows.jsonl": "5b01d6d9a85cb90e52787377496158714b6cfb8fb26b94f24cb7d505141bff37",
+    "expanded-facts-evaluation-v1/development/paired-summary.json": "d6e956c52b9bac68b15e7bbc5eba9d57f3b5d6657d6270798149ff0f3b0e6240",
+    "expanded-facts-evaluation-v1/development/selection-step-00000.jsonl": "9c35cf3e0739346a8c8be3248672d3d94be7d96e9061b043b7335faaf13f9486",
+    "expanded-facts-evaluation-v1/development/selection-step-00000.summary.json": "c004f0360042e14147080b619b084b7f32491b61aece8e9ff50ebed1125fe198",
+    "expanded-facts-evaluation-v1/development/selection-step-00128.jsonl": "b0e0f3e825457e87be5521462cae220f9d36c64aa5a83c9a964bf4ed9065e8fd",
+    "expanded-facts-evaluation-v1/development/selection-step-00128.summary.json": "9ef17ac274f8526b7d31b4b9573a5f4eda4f27e7f8598cf2f9487ce17929baa9",
+    "expanded-facts-evaluation-v1/development/selection-step-00256.jsonl": "b55b8fbb179adb15135018cbe5bfdc65fb4be4474a818947c2267758d1734bbc",
+    "expanded-facts-evaluation-v1/development/selection-step-00256.summary.json": "f9bee7a664e9ef1de1e995b4424247ca5aba95a1a6c61f190b6c421355e72d8b",
+    "expanded-facts-evaluation-v1/development/selection-step-00384.jsonl": "9320466b0a3b320961f809ef687c67ce249c35f0030356a98d77c92d3a9fd149",
+    "expanded-facts-evaluation-v1/development/selection-step-00384.summary.json": "fc1d615c9779fd47761ac6241da30254f65204e9a00cee03cb11fcf0f249306d",
+    "expanded-facts-evaluation-v1/development/selection-step-00512.jsonl": "b1e4e66b246bbb07ad2411f5a506cac33983343fd80f5b3c5f1bd2b6024220a2",
+    "expanded-facts-evaluation-v1/development/selection-step-00512.summary.json": "c9c0e38af3757499185ea42d1308ed27845620f2f698ecec49405bdff2de775b",
+    "expanded-facts-evaluation-v1/development/selection.json": "ca4ce445be48413837f8c29c3c4c00f975cc57dd0401b073e66f46e9a24011c6",
+    "expanded-facts-evaluation-v1/development/warmup-8k.json": "d8ac0911c053e4802bc6b808cc14431e198ac5e6133cd8b24dc7b5d4d40ff95a",
+    "expanded-facts-evaluation-v1/provenance.json": "8ec5f9d5211a8127bf3de3a1fd53386d458560cd2d8e5f6a22f53f83f62ae1af"
+  },
+  "supervisor": {
+    "has_error": false,
+    "phase": "development",
+    "pid": 2739647,
+    "sha256": "21c1506f71e06a48165fa83c2ceb52c4120942e404e7a7b75ae8ecf5d22709d0",
+    "status": "development_complete_independent_audit_pending",
+    "worker_pid": 2739866
+  },
+  "time": 1791320921.497708,
+  "transfer_manifest": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-scale72-20261003/remote-evidence/expanded-facts-evaluation-v1-completed-transfer.json",
+  "verdict": "ACCEPTED.json"
+}

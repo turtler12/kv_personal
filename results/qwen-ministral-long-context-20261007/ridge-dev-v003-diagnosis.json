@@ -1,0 +1,20 @@
+{
+  "attempt": "ridge-dev-v003-20261007T0303",
+  "status": "failed_oom",
+  "completed_cases": 2,
+  "budget": 16384,
+  "mapped_correct": 0,
+  "native_correct": 2,
+  "target_peaks_bytes": [
+    52090731008,
+    75968080384
+  ],
+  "preliminary_warm_mean_ms": 323.0939321219921,
+  "preliminary_native_mean_ms": 1001.1723589462539,
+  "preliminary_cold_mean_ms": 1029.509359272197,
+  "quality_pass": false,
+  "latency_sample_insufficient": true,
+  "oom_diagnosis": "Growth ~24GB per completed case, latency cache lifetime suspected, cause not proven",
+  "transport": "local CUDA copies GPU0 to GPU1; physical link NV18 from nvidia-smi topo -m",
+  "checkpoint_sha256": "314e09209b0e91550409b528fa8244246638084ef4903a9fef4a66032b9a4c16"
+}

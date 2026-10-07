@@ -1,0 +1,24 @@
+{
+  "cpu_only": true,
+  "input_sha256": {
+    "campaign-v10/config.json": "a922615518cfe66e3a5dc36a6b71eda60514b68daa5b7651a18f23a7cb73305e",
+    "campaign-v10/data/dev.json": "0c806a4250870c3581b17b45514d98fc4c0d87b704102d7759349e90063cdd91",
+    "campaign-v10/data/hashes.json": "daee76ef45f1bc1b1232f35165afd1d85fcc7d7edb2967d413fc3eee5ffe8f06",
+    "campaign-v10/data/test.json": "f6a463750e86d046ef26911a99892f30de88e7a5d40ab57062d95101424fbe4a",
+    "campaign-v10/data/train.json": "81895b15a43d7ab86b35f4481ab68c0ef997263927502900dbbd586d8e994856",
+    "campaign-v10/data/warmup.json": "97d26a6349050249e01a41f795f8f1cbc2fbb4cd379d55faec43919da54de832",
+    "campaign-v10/prepare/DONE.json": "ab747b98d44992bdf032702c6ea5f5853669fa9375d4a2c7193da0d4535b2d3e",
+    "campaign-v10/prepare/independent-tokenizer-audit.json": "ad9a20efdc4c947edeb333469912531b5fee828778fb6fe625fa43d6e779c5ec",
+    "src-v9/deployment-manifest.json": "1d36e5c8b4902213ce48499c7dd96ead8ac412a5070c43a6161a9ba9c276428e",
+    "src-v9/historical-excluded-identities.json": "405afc5dfd4b4fd265725df1b7787c3d6a08bc77ad082e38af2e622255c85f5b",
+    "src-v9/research/router/research/real_kv_transfer/cross_family_scale72.py": "2c2c37359a591ae4ebb49f7d5c76e83775fb77325321a81578719695291e78db",
+    "src-v9/research/router/research/real_kv_transfer/cross_family_speed_experiments.py": "81887e2e7e807995012123fba9f712e0cc4f2257e972a6632a9c7f03601ea15d",
+    "src-v9/validate_prepared_v8.py": "15b281e50f02418ad0ba55420cbbbab3c209821b6be5b2ddeef9cce32a6dd808"
+  },
+  "lock_inode": 26062851,
+  "machine_id_sha256": "02e63247dd0a532eb1774786341c0e480ebcd2e6afa38b85acdc9eb57c70e251",
+  "schema_version": "scale72-training-identity-registry/v1",
+  "script_sha256": "a468f072cf4a66bbf6c7a4ef5c06bf4c41af64a22c9586ef3cc7fd926483200e",
+  "started_at": 1791259209.142031,
+  "status": "reserved"
+}

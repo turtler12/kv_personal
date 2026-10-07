@@ -1,0 +1,65 @@
+{
+  "schema": "onetriangle.endpoint-verification.v1",
+  "evidence_sha256": "e3533e6182bf10adfeecfd62c6e56c5dae56f346f1c7e8710c37d5725ce421b7",
+  "checks": {
+    "all_512_questions_each_mode": true,
+    "usage_forward_boundary_and_mapper_identity": true,
+    "mapped_accuracy_at_least_95_percent": true,
+    "mapped_within_5_points_of_native": true,
+    "all_recorded_controls_pass": true,
+    "all_latency_calls_succeeded": true
+  },
+  "passed": true,
+  "correct_out_of_512": {
+    "normal": 494,
+    "onetriangle": 498
+  },
+  "latency": {
+    "4096": {
+      "normal": {
+        "prompt_tokens": 3904,
+        "internal_first_token_ms": 546.1213453672826,
+        "client_full_response_ms": 994.1252898424864,
+        "correct": 3
+      },
+      "onetriangle": {
+        "prompt_tokens": 3904,
+        "internal_first_token_ms": 252.56976718083024,
+        "client_full_response_ms": 699.341706931591,
+        "correct": 3
+      },
+      "internal_first_token_speedup": 2.162259368819391
+    },
+    "8192": {
+      "normal": {
+        "prompt_tokens": 8000,
+        "internal_first_token_ms": 1180.7887931354344,
+        "client_full_response_ms": 1630.4990942589939,
+        "correct": 3
+      },
+      "onetriangle": {
+        "prompt_tokens": 8000,
+        "internal_first_token_ms": 483.90515707433224,
+        "client_full_response_ms": 929.4507908634841,
+        "correct": 3
+      },
+      "internal_first_token_speedup": 2.4401244249481193
+    },
+    "16000": {
+      "normal": {
+        "prompt_tokens": 15808,
+        "internal_first_token_ms": 2737.8350710496306,
+        "client_full_response_ms": 3192.141880746931,
+        "correct": 3
+      },
+      "onetriangle": {
+        "prompt_tokens": 15808,
+        "internal_first_token_ms": 985.7989568263292,
+        "client_full_response_ms": 1438.6220462620258,
+        "correct": 3
+      },
+      "internal_first_token_speedup": 2.777275277165831
+    }
+  },
+  "scope": "V4 synthetic operational QA only. Four-document causal controls; three timing repetitions per length. No general-chat equivalence claim."
+}

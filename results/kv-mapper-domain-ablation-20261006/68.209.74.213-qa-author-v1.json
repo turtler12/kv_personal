@@ -1,0 +1,43 @@
+{
+  "id": "qa-author-v1",
+  "commands": [
+    {
+      "argv": [
+        "/home/ubuntu/kv-domain-ablation-20261006/.venv/bin/python",
+        "demos/onetriangle-transfer/domain_ablation_qa.py",
+        "generate",
+        "--manifest",
+        "/home/ubuntu/kv-domain-ablation-20261006/qa-dev-v1/dev-36.jsonl",
+        "--output",
+        "/home/ubuntu/kv-domain-ablation-20261006/qa-dev-v1/candidates.jsonl",
+        "--model-cache",
+        "/home/ubuntu/.cache/huggingface/hub",
+        "--split",
+        "dev",
+        "--per-domain",
+        "12",
+        "--target-split-layer",
+        "32"
+      ],
+      "timeout_seconds": 3600
+    },
+    {
+      "argv": [
+        "/home/ubuntu/kv-domain-ablation-20261006/.venv/bin/python",
+        "demos/onetriangle-transfer/domain_ablation_qa.py",
+        "prepare",
+        "--manifest",
+        "/home/ubuntu/kv-domain-ablation-20261006/qa-dev-v1/dev-36.jsonl",
+        "--candidates",
+        "/home/ubuntu/kv-domain-ablation-20261006/qa-dev-v1/candidates.jsonl",
+        "--output",
+        "/home/ubuntu/kv-domain-ablation-20261006/qa-dev-v1/fixtures.jsonl",
+        "--rejections",
+        "/home/ubuntu/kv-domain-ablation-20261006/qa-dev-v1/rejections.jsonl",
+        "--tokenizer",
+        "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218"
+      ],
+      "timeout_seconds": 300
+    }
+  ]
+}

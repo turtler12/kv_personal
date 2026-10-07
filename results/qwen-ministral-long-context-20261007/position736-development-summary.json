@@ -1,0 +1,185 @@
+{
+  "utc": "2026-10-07T06:19:26.130555+00:00",
+  "scope": "paired development only; no final promotion",
+  "all_rows_present": true,
+  "worker_completion_pending": false,
+  "final_data_used": false,
+  "success": false,
+  "candidates": {
+    "lr1e5": {
+      "2048": {
+        "n": 16,
+        "mapped_correct": 13,
+        "native_correct": 12,
+        "parent_correct": 12,
+        "gains": 1,
+        "regressions": 0,
+        "wilson_95": [
+          0.5699064013154177,
+          0.9340852122641324
+        ],
+        "tasks": {
+          "lookup": {
+            "n": 8,
+            "correct": 6
+          },
+          "composition": {
+            "n": 4,
+            "correct": 3
+          },
+          "prose": {
+            "n": 4,
+            "correct": 4
+          }
+        },
+        "mapped_no_context_prefill": true,
+        "max_target_peak_GB": 28.579156992
+      },
+      "16384": {
+        "n": 16,
+        "mapped_correct": 10,
+        "native_correct": 14,
+        "parent_correct": 8,
+        "gains": 2,
+        "regressions": 0,
+        "wilson_95": [
+          0.3864064709793481,
+          0.815190174452472
+        ],
+        "tasks": {
+          "lookup": {
+            "n": 8,
+            "correct": 3
+          },
+          "composition": {
+            "n": 4,
+            "correct": 3
+          },
+          "prose": {
+            "n": 4,
+            "correct": 4
+          }
+        },
+        "mapped_no_context_prefill": true,
+        "max_target_peak_GB": 41.470363136
+      },
+      "32768": {
+        "n": 16,
+        "mapped_correct": 7,
+        "native_correct": 12,
+        "parent_correct": 8,
+        "gains": 1,
+        "regressions": 2,
+        "wilson_95": [
+          0.2309836333518552,
+          0.6682180439322347
+        ],
+        "tasks": {
+          "lookup": {
+            "n": 8,
+            "correct": 3
+          },
+          "composition": {
+            "n": 4,
+            "correct": 0
+          },
+          "prose": {
+            "n": 4,
+            "correct": 4
+          }
+        },
+        "mapped_no_context_prefill": true,
+        "max_target_peak_GB": 65.765822976
+      }
+    },
+    "lr3e5": {
+      "2048": {
+        "n": 16,
+        "mapped_correct": 11,
+        "native_correct": 12,
+        "parent_correct": 12,
+        "gains": 1,
+        "regressions": 2,
+        "wilson_95": [
+          0.4440393186673406,
+          0.8583556494803894
+        ],
+        "tasks": {
+          "lookup": {
+            "n": 8,
+            "correct": 6
+          },
+          "composition": {
+            "n": 4,
+            "correct": 1
+          },
+          "prose": {
+            "n": 4,
+            "correct": 4
+          }
+        },
+        "mapped_no_context_prefill": true,
+        "max_target_peak_GB": 28.579156992
+      },
+      "16384": {
+        "n": 16,
+        "mapped_correct": 6,
+        "native_correct": 14,
+        "parent_correct": 8,
+        "gains": 1,
+        "regressions": 3,
+        "wilson_95": [
+          0.18480982554752806,
+          0.613593529020652
+        ],
+        "tasks": {
+          "lookup": {
+            "n": 8,
+            "correct": 2
+          },
+          "composition": {
+            "n": 4,
+            "correct": 0
+          },
+          "prose": {
+            "n": 4,
+            "correct": 4
+          }
+        },
+        "mapped_no_context_prefill": true,
+        "max_target_peak_GB": 41.470363136
+      },
+      "32768": {
+        "n": 16,
+        "mapped_correct": 4,
+        "native_correct": 12,
+        "parent_correct": 8,
+        "gains": 0,
+        "regressions": 4,
+        "wilson_95": [
+          0.10181901984237346,
+          0.49498768929398645
+        ],
+        "tasks": {
+          "lookup": {
+            "n": 8,
+            "correct": 0
+          },
+          "composition": {
+            "n": 4,
+            "correct": 0
+          },
+          "prose": {
+            "n": 4,
+            "correct": 4
+          }
+        },
+        "mapped_no_context_prefill": true,
+        "max_target_peak_GB": 65.765822976
+      }
+    }
+  },
+  "next_parent": "joint480, chosen for higher minimum 16K/32K development exactness; scientific/final selection still pending",
+  "complete": true,
+  "source_hashes_valid": true
+}

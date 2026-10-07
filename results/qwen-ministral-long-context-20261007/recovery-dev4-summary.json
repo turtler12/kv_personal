@@ -1,0 +1,99 @@
+{
+  "timestamp": "2026-10-07T05:05:42.768965+00:00",
+  "development_only": true,
+  "final_data_used": false,
+  "success_gates_passed": false,
+  "optimizer_updates_in_probe": 0,
+  "lineage_updates": 248,
+  "probe_cases_per_budget": 4,
+  "modes": {
+    "affine": {
+      "2048": {
+        "cases": 4,
+        "native_correct": 3,
+        "mapped_correct": 2,
+        "mapped_receiver_context_prefill_flags": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "mapped_max_forward_tokens": 57,
+        "min_actual_target_prefix_tokens": 1827,
+        "max_target_peak_bytes": 28881671168
+      },
+      "16384": {
+        "cases": 4,
+        "native_correct": 3,
+        "mapped_correct": 1,
+        "mapped_receiver_context_prefill_flags": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "mapped_max_forward_tokens": 56,
+        "min_actual_target_prefix_tokens": 16165,
+        "max_target_peak_bytes": 41765808128
+      },
+      "32768": {
+        "cases": 4,
+        "native_correct": 4,
+        "mapped_correct": 1,
+        "mapped_receiver_context_prefill_flags": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "mapped_max_forward_tokens": 59,
+        "min_actual_target_prefix_tokens": 32543,
+        "max_target_peak_bytes": 66059341312
+      }
+    },
+    "residual": {
+      "2048": {
+        "cases": 4,
+        "native_correct": 3,
+        "mapped_correct": 4,
+        "mapped_receiver_context_prefill_flags": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "mapped_max_forward_tokens": 57,
+        "min_actual_target_prefix_tokens": 1827,
+        "max_target_peak_bytes": 28580631552
+      },
+      "16384": {
+        "cases": 4,
+        "native_correct": 3,
+        "mapped_correct": 3,
+        "mapped_receiver_context_prefill_flags": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "mapped_max_forward_tokens": 56,
+        "min_actual_target_prefix_tokens": 16165,
+        "max_target_peak_bytes": 41464768512
+      },
+      "32768": {
+        "cases": 4,
+        "native_correct": 4,
+        "mapped_correct": 0,
+        "mapped_receiver_context_prefill_flags": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "mapped_max_forward_tokens": 59,
+        "min_actual_target_prefix_tokens": 32543,
+        "max_target_peak_bytes": 65758301696
+      }
+    }
+  }
+}

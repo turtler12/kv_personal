@@ -1,0 +1,49 @@
+{
+  "complete": false,
+  "hardware": {
+    "compute": "2739866, GPU-f8302f61-3a57-df07-2e7b-f7b6b28a89d7, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n2739866, GPU-01546b89-6962-883d-f7ba-1f9cf415857f, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n2739866, GPU-b4b39a16-29bd-a4b2-319f-2972dbf09d01, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n2739866, GPU-6256d5d8-157e-8e41-85e2-8b2ff6dcd06b, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n2509666, GPU-ea009b3e-2d3e-9919-80ab-32f9d9c9643f, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n2509666, GPU-1eb2f5ea-1cb6-f9c0-dd7e-623b52618563, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n2509666, GPU-780a85bb-fa82-8b95-d13c-f974ec48477b, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n2518292, GPU-1376d956-093f-18f2-7bed-cdb5f616ad61, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n",
+    "gpus": "0, 31553, 0\n1, 53053, 24\n2, 50675, 21\n3, 51373, 28\n4, 17965, 0\n5, 33545, 0\n6, 33563, 0\n7, 64149, 0\n"
+  },
+  "kind": "development",
+  "logs": {
+    "expanded-facts-evaluation-v1-development-supervisor.log": {
+      "bytes": 18989,
+      "sha256": "c96811db232a5581a2e7040d052c5adb55e1dc277119ff12cfb3805e03a5952e"
+    },
+    "expanded-facts-evaluation-v1-launcher.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "progress": [
+    {
+      "completed": 137,
+      "sha256": "146f73d39c3b853ab27cde8ae3b11c612aea0b20e3058b5cd51133562b2559d0",
+      "stage": "development_paired",
+      "total": 256
+    },
+    {
+      "completed": 138,
+      "sha256": "30d9a4f3f8894afbcd4a078c4cb6e6ec04251afdcb9c6a2b6084c185c3cc611e",
+      "stage": "development_paired",
+      "total": 256
+    },
+    {
+      "completed": 139,
+      "sha256": "28a6d774846ae2b235df4b9a38bb7c21c8b9a67d7fd944d2c37039c29c58a0ad",
+      "stage": "development_paired",
+      "total": 256
+    }
+  ],
+  "remote_root": "/home/ubuntu/cross-family-scale72-20261003",
+  "retrieved_sha256": {},
+  "supervisor": {
+    "has_error": false,
+    "phase": "development",
+    "pid": 2739647,
+    "sha256": "ff517be28f769cb72fbb07b40d028903c5893e214d8f7f0be22ce2cbaa5d39c4",
+    "status": "running",
+    "worker_pid": 2739866
+  },
+  "time": 1791318922.8911602
+}
