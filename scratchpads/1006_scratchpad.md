@@ -662,3 +662,22 @@ Paired vs d500: d200 LH −.022 (n.s.), needle +.010; d1000 LH −.013, needle �
 ⇒ PLATEAU from 200 docs (shape rule: cheapest) ⇒ KVLingo is NOT limited by distillation data; the 2000-doc point is NOT run (gate).
 KV vs Recolor: KV wins LongHealth (−.142 vs −.200 for Recolor n200) and HellaSwag (+.094 vs +.084), but loses 32k needle
 (.70 vs .95) — open question whether KV's 50-doc relative-depth BASE limits 32k (the KB point, 200-doc base, tests it next).
+
+### HOURLY SUMMARY 16:21 UTC 10-07
+- **Finished since 15:22:** 6 jobs, all rc=0: KV d1000_s800 HellaSwag (15:27), then KV d200_s160 fit (15:27–15:46, 19 min) + n2/LH/CNLI/HS (2–4 min each, done 15:59). 359 lines in done.txt. Line K is now complete (see the 16:05 entry).
+- **Failures:** none new.
+- **Current:** Recolor n300 fit (`hf_d50_nocal@fineweb-16k-s16-n300__fit__1.7B-8B`), started 15:59:45, 22 min in. It is in the CPU solve phase: 530% CPU, RSS 121 GB, 101 GB still available on the node, GPU0 at 4 GB and 0% (expected for this phase; not idle). The log only shows model loads so far. Timeout 4 h. Expect it to finish ~16:40–17:00 (n100 took ~16 min).
+- **Pending:** 77 jobs including the current one = 14 fits (n300, KB n200 with a CPU fit, calib ×3, Phase B ×7, ridge, rwridge) + 56 evals on 1.7B→8B + 7 evals on 1.7B→4B. ETA 9–15 h, so done ~01:30–07:30 UTC 10-08. The unknowns are the KB CPU fit (timeout 3 h) and the Phase B per-layer and L4k fits (timeout 3 h each).
+- **New numbers (1.7B→8B):** KV d200_s160 has the full set now. Needle is pooled over 160 rows; QA is Δ vs the 1.7B native with 95% CI.
+| config | needle acc / log p | 16k / 32k | HellaSwag | LongHealth | ContractNLI | held-out KL |
+|---|---|---|---|---|---|---|
+| KV d200_s160 | .906 / −.287 | .90 / .72 | +.098 [+.06,+.13] | −.165 [−.20,−.14] | +.102 [−.02,+.24] | .1498 @149 |
+| KV d200 − d500 (paired) | Δacc 0, Δlog p +.010 | | +.004 [−.01,+.02] | −.022 [−.05,+.00] | −.022 [−.06,+.02] | |
+  The LONG stratified pool for d200 − d500 is −.022 [−.046,+.002] (p=.08). The plateau call from the 16:05 entry stands.
+- **Phase B fit logs:** none have started yet, so there are no held-out KL or layer-term lines to report.
+- **Flags:**
+  - (1) GPU is busy with a CPU-bound fit phase, which is expected. Queue ≥ 3 h.
+  - (2) One-knob check passes. n300 uses the same window and stride and is a superset of n200's docs. The KB fit has `--fit-device cpu` as planned.
+  - (3) n300 memory: RSS is 121 GB of 221 GB. Watch it for OOM, since the cat peak is still ahead.
+  - (4) Shape rule: no new decision is possible until n300's evals finish (~17:15 UTC). Whatever n300 shows, n400 is infeasible (the pool has only 324 docs ≥16k), so n300 ends line R. The calibration line has not started.
+  - (5) The 7 tail evals on 1.7B→4B include kv_r16_d2000_s1600. That is the existing 4B point, so it does not violate the 8B gate.
