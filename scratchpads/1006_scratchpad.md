@@ -402,3 +402,12 @@ so the per-doc RAM at 4→8 ≈ 1.7→4. The debate's hidden-size-scaling worry 
   Lower held-out KL (.115) but worse needle.
 - nocal@16k-s8 .950 (−.235) vs s16 .969: Δlog p −.087 [−.173, −.021] → stride 16 optimal for base-only too.
 - Report written and audited (13 fixes applied): reports/1006_hetero_kvlingo.md.
+#### 00:50 UTC (user: +1–2 h; run 1.7B→8B on winners)
+- Fillers done:
+  - HF calib docs on the dense base (cs1k): d50 .956 → d200 .881 → d500 .575, monotone DOWN, although held-out
+    calibration loss improves (objective mismatch). nocal (0 docs) is best.
+  - KV rank on the dense base: r4 .875 < r16 .912 ≈ r64 .925 → saturates at 16.
+  - KV base-only (dense) .394 → distillation +.52.
+- Queued 1.7B→8B: hf_d50_nocal@16k-s16, kv_r16_d500@16k-s16, ridge (1k), each fit + short + long.
+  Natives are cached (1.7B, 8B).
+- Plots: bench_plot adds 1.7B→8B as hollow markers right of the 8B group; new needle_1.7B-4B_ntrain_sweep.png.

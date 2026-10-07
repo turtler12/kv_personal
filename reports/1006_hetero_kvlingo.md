@@ -21,7 +21,8 @@ Every needle number below is labelled with its set. Natives score 1.00 on both.
    confirm. HeteroFold base-only − dense ridge: confirm Δacc **+.133 [+.067, +.200]**, Δlog p +.46
    [+.24, +.71].
 3. **For KVLingo, distillation does matter.** On the same dense base, KVLingo improves monotonically with
-   distillation docs up to 500, then drops: screen .894 (50) → .912 (200) → **.925 (500)** → .894 (1000). On 16k bases, distillation beats the
+   distillation docs up to 500, then drops: screen .894 (50) → .912 (200) → **.925 (500)** → .894 (1000).
+   HeteroFold is the opposite: more calibration docs hurt (.956 → .881 → .575 at 50/200/500), and 0 is best. On 16k bases, distillation beats the
    best undistilled ridge maps by +.10 to +.18 (iter-4 audit). Adapter rank was flat (4/16/64), but that
    was tested only on the 1k base.
    - **Needle:** KVLingo-dense (500) is behind HeteroFold base-only on confirm: Δacc −.050 [−.100, −.008].
@@ -103,9 +104,15 @@ checkpoint was always the ridge init, so the trained map equalled its base.
   - Part of the 1k→4k jump is fit-sample volume: 1k with 4× docs gives .719.
   - So the claim is "**dense sampling over long docs**", not "longer is always better".
 - **HeteroFold learned stage:** base-only .969 vs +4k calib .963 (Δlog p −.023 [−.075, +.023]).
-  - The planned HeteroFold calibration-docs sweep (50/200/500) ran after the finals and was not finished by morning (last section).
-  - With calibration adding nothing on the dense base, more calibration docs are unlikely to matter for
-    needle.
+- **HeteroFold calibration docs (dense base, 1k-token calibration docs):** base-only (0) .969 → **d50 .956 → d200 .881 →
+  d500 .575**. More calibration docs *hurt*, monotonically:
+  - d200 − d50: Δacc −.075 [−.125, −.031].
+  - d500 − d50: Δacc −.381 [−.475, −.281].
+  - The calibration objective still improves on held-out FineWeb (layer 35 best held-out loss .773 → .744 → .661),
+    so this is an **objective mismatch**, not a broken fit. The objective is attention-output error on 64-token
+    tails of 1k docs. Optimising it harder trades away long-range retrieval.
+  - d50 vs base-only: Δacc −.013 [−.044, +.019]. Best number of calibration docs = 0.
+  - Plot: `plots/needle_1.7B-4B_ntrain_sweep.png`.
 - **Density for HeteroFold base-only:** stride 16 .969 vs stride 8 .950 (Δlog p −.087 [−.173, −.021]).
   Stride 16 is the optimum; stride 8 is no better.
 - **KVLingo distillation docs (dense base, rank 16, 400 steps fixed):**
@@ -114,11 +121,13 @@ checkpoint was always the ridge init, so the trained map equalled its base.
   - Monotone through 500, so it continued to d1000: **d1000 .894 (−.344)**, d1000 − d500 Δlog p **−.141 [−.214, −.076]**.
     → **bump at 500; stop.** d1000 reaches a lower held-out KL (.115 vs .142) but worse needle: with steps fixed at 400,
     more docs means fewer passes per doc, and the distillation objective is not retrieval.
-- **KVLingo rank (1k base, d200):** r4 .731 / r16 .713 / r64 .719 (flat).
-  - Distillation KL improves (base .249 → .13–.14) without a needle gain.
-  - Dense-base rank points are queued as fillers.
-- **KVLingo base without distillation:** 16k stride-64 relative-depth base scores .456, vs .900 distilled on
-  the same base.
+- **KVLingo rank:**
+  - 1k base (d200): r4 .731 / r16 .713 / r64 .719 (flat).
+  - Dense base (d200): **r4 .875 < r16 .912 ≈ r64 .925**. r4 − r16 Δlog p −.090 [−.189, −.007];
+    r64 − r16 +.047 [−.013, +.121] (n.s.).
+  - It saturates at rank 16, so rank 16 is kept.
+- **KVLingo base without distillation:** the dense-base relative-depth ridge scores **.394**, vs .912 distilled
+  (Δacc −.519 [−.613, −.425]). The 16k stride-64 base gives .456 vs .900.
   - That +.44 is against a weak, uncentered base.
   - Against the best undistilled maps on the same docs, distillation adds +.10 to +.18 (paired).
 
@@ -211,12 +220,3 @@ All CIs below are **benchmark-stratified bootstraps**: questions for short QA, w
   - "position drift explains failures": error is flat with position.
   - "base length is the lever": it is dense sampling over long docs; ridge is non-monotone in length.
   - "+.44 from distillation": +.10 to +.18 vs the best undistilled maps.
-
-## Not finished by morning (fillers, still in the queue)
-
-- HeteroFold calibration-docs sweep on the dense base (cs1k: d50/200/500; d200 was fitting at 22:50 UTC).
-- KVLingo rank r4/r64 on the dense base.
-- KVLingo base-only on the dense base.
-
-These don't change the recommendation: calibration adds nothing on the dense base, and rank was flat
-on the 1k base. Read them with `python tools/sweep1006.py n2 <cfg>` on the node.
