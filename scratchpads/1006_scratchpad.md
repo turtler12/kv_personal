@@ -704,3 +704,7 @@ KV vs Recolor: KV wins LongHealth (−.142 vs −.200 for Recolor n200) and Hell
   The KB point shows the KVLingo base IS data-limited (32k .70 → .80; Δlog p +.075 [+.03,+.12]) → KV base line extended
   to 50/100/200/300 (`kv_r16_d500_v2@fineweb-16k-s16-n100|-n300`, same 500 distill docs/400 steps, CPU ridge base), queued
   before the calibration line.
+#### 17:35 UTC: KB point (KVLingo, base 200 docs, distill 500) on 1.7B→8B, vs the 1.7B native:
+HellaSwag **+.106** [+.07,+.14] (best so far), LongHealth **−.135** (best so far), ContractNLI +.136; needle .931, 32k .80.
+vs the KV 50-doc base: QA +.012 / +.007 / +.012 (n.s.), needle Δlog p +.075 [+.03,+.12] ⇒ the base mostly helps long-range retrieval.
+vs Recolor n200: LongHealth **+.065 [+.02,+.11]**, HellaSwag +.022 (borderline), ContractNLI +.024 (n.s.); needle 32k .80 vs .95.
