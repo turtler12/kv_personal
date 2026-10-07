@@ -492,7 +492,11 @@ def distill_artifact(
     hooks = plc.hooks if plc else []
     _layer_terms = plc.loss if plc else None
 
-    def _doc_kl(doc: list[int], di: int) -> Any:
+    terms_log: dict[str, float] = {}
+
+    def _doc_kl(doc: list[int], di: int, pure_kl: bool = False) -> Any:
+        """Training loss for one doc. pure_kl=True returns the plain final-logit KL instead (checkpoint
+        selection uses it for EVERY objective, so runs differ only in what they train on)."""
         _prefix, _cont, split = split_prefix_continuation(doc, cont_len)
         prefix_ids = torch.tensor([doc[:split]], device=src_dev, dtype=torch.long)
         with torch.no_grad():
@@ -530,15 +534,16 @@ def distill_artifact(
                     t_out = target.model(input_ids=full_doc, use_cache=False)
             finally:
                 t_capt = plc.stop() if per_layer else None
-            loss = torch.zeros((), device=train_dev)
-            if cfg.loss_kl > 0:
-                if teacher is None:
-                    teacher_logits = t_out.logits[0, split:split + cont_len, :].to(train_dev)
-                    loss = loss + cfg.loss_kl * full_forward_kl(teacher_logits, student_logits)
-                else:
-                    top_i, top_p = teacher[di]
-                    loss = loss + cfg.loss_kl * topk_forward_kl(top_i.to(train_dev), top_p.to(train_dev),
-                                                                student_logits)
+            if teacher is None:
+                kl = full_forward_kl(t_out.logits[0, split:split + cont_len, :].to(train_dev), student_logits)
+            else:
+                top_i, top_p = teacher[di]
+                kl = topk_forward_kl(top_i.to(train_dev), top_p.to(train_dev), student_logits)
+            if pure_kl:
+                if per_layer:  # log the per-layer term on held-out docs too
+                    terms_log["layer"] = terms_log.get("layer", 0.0) + float(_layer_terms(t_capt, s_capt))
+                return kl
+            loss = cfg.loss_kl * kl if cfg.loss_kl > 0 else torch.zeros((), device=train_dev)
             if per_layer:
                 loss = loss + _layer_terms(t_capt, s_capt)
             return loss
@@ -548,8 +553,11 @@ def distill_artifact(
     def _heldout_kl() -> float:
         if len(heldout_docs) == 0:
             return float("nan")
+        terms_log.clear()
         with torch.no_grad():
-            vals = [float(_doc_kl(all_docs[n_train + j], n_train + j)) for j in range(len(heldout_docs))]
+            vals = [float(_doc_kl(all_docs[n_train + j], n_train + j, pure_kl=True)) for j in range(len(heldout_docs))]
+        if "layer" in terms_log:
+            terms_log["layer"] /= len(heldout_docs)
         return sum(vals) / len(vals)
 
     def _snapshot() -> dict[tuple[int, str], Any]:
@@ -586,8 +594,9 @@ def distill_artifact(
         opt.step()
         if (step + 1) % cfg.eval_every == 0 or step == cfg.steps - 1:
             _maybe_checkpoint(step)
+            extra = f" heldout layer-term={terms_log['layer']:.4f}" if "layer" in terms_log else ""
             print(f"distill {prefill}->{decode}: step {step+1}/{cfg.steps} "
-                  f"lr={_cosine_lr(step, cfg):.2e} best heldout KL={best['loss']:.4f} @ step {best['step']}",
+                  f"lr={_cosine_lr(step, cfg):.2e} best heldout KL={best['loss']:.4f} @ step {best['step']}{extra}",
                   flush=True)
 
     # ---- restore the best held-out checkpoint and write trained coef back per head ----
@@ -622,6 +631,7 @@ def distill_artifact(
         "distill_improved": "true" if improved else "false",
         "distill_loss": (f"kl={cfg.loss_kl},attn_out={cfg.loss_attn_out},attn_map={cfg.loss_attn_map},"
                          f"hidden={cfg.loss_hidden},every={every}"),
+        "distill_selection": "held-out final-logit KL (all objectives)",
     })
     return TransferMapArtifact(
         source_model_id=base.source_model_id,
