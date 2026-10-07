@@ -52,8 +52,11 @@ Every needle number below is labelled with its set. Natives score 1.00 on both.
    - There is no clean QA winner between them.
 
 **Recommendation.**
-- **For QA transfer, use KVLingo-dense (500 distillation docs).** It is the best or tied-best map on QA in
-  every pair and the largest win on 1.7B→8B (beats HeteroFold base-only on short QA by +.035).
+- **For QA transfer, use KVLingo-dense (500 distillation docs).**
+  - It has the highest short-QA gain in every pair, and the largest win on 1.7B→8B (+.035 short QA over
+    HeteroFold base-only).
+  - On long QA it ties HeteroFold, except 4B→8B without ContractNLI, where HeteroFold base-only is ahead
+    by .026 [.005, .047].
 - **For long-context retrieval, or the simplest pipeline, use HeteroFold base-only on a dense 16k FineWeb
   fit.** It has the best needle (.975 vs .925) and no gradient stage, and is a close second on QA.
 - Both need the dense 16k FineWeb base. The 1k-base maps never beat A→A.
@@ -212,7 +215,7 @@ best whether the transfer adds the big model's ability.
   Ridge-1k does not gain.
 - **Head-to-head, KVLingo − HeteroFold base-only:** SHORT **+.035 [+.020, +.051]**; LONG +.022 [−.002, +.047] (n.s.).
 - **Gap closed:** KVLingo-dense recovers QuALITY .658 vs .586 (1.7B) / .756 (8B), and BAMBOO .798 vs .679 / .869.
-  Roughly 40–60% of the small-to-big gap on long QA.
+  That closes 42% (QuALITY) and 63% (BAMBOO) of the small-to-big gap. HeteroFold base-only: .642 / .774.
 - **These are the night's clearest wins over the small native.** They hold without ContractNLI, and they
   are not at the 4B→8B ceiling.
 
