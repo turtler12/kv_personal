@@ -553,3 +553,6 @@ KV (d150 vs d500) −.029 (w/o −.045).
 Archived (not deleted) to /lambda/nfs/OT/kvt/archive_multipass_20261007/: 47 mapper selections (every calibrated HF at 4 passes,
 every KVLingo at ≥6.4 passes, eval-matched included) + 46,680 cached rows; re-check = 0 left. Plots regenerated; report banner
 withdraws every KVLingo / HF+calib number until 1-pass re-runs exist.
+#### 10:10 UTC (user: "epochs are fine"): archive REVERTED
+All 94 files, 47 manifest rows and 46,680 cached rows were restored from archive_multipass_20261007/ (now empty); verified.
+Multi-pass learned stages (calibration 4 epochs; KVLingo 400 steps) are acceptable for the main results.
