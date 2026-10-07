@@ -655,3 +655,10 @@ Best checkpoint (held-out KL): d500 .1381 at step 149; d1000 .1300 at step 449 (
   - (2) One-knob check passes: d200/d500/d1000 differ only in docs and steps, at 0.8 steps/doc = 6.4 passes. d500_v2 uses the default of 400 steps. Known caveat: checkpoints every 50 steps, so d1000 had more candidates. The d1000 fit job id appears twice in jobs.txt; this is harmless because done.txt skips it.
   - (3) **KVLingo 2000-doc gate:** leaning NO. d1000 is not ≥ d500 on any finished eval: point estimates ≤ 0, CIs include 0, needle 16k is significantly worse. Decide once d1000 CNLI and HellaSwag finish (~15:35 UTC). If still no, do NOT add kv_r16_d2000_s1600 for 1.7B→8B (none is queued now).
   - (4) LongHealth is still well below the 1.7B native for every point (best −.142, KV d500).
+#### 16:05 UTC: Phase A line K done (1.7B→8B). KVLingo distillation docs 200 / 500 / 1000 at 6.4 passes (base 50×16k):
+needle .906 / .906 / .906 (32k .72 / .70 / .70; log p −.287 / −.298 / −.331); vs the 1.7B native: HellaSwag +.098 / +.094 / +.094,
+LongHealth −.165 / −.142 / −.155, ContractNLI +.102 / +.124 / +.122. Held-out KL .150 / .138 / .130 (keeps falling).
+Paired vs d500: d200 LH −.022 (n.s.), needle +.010; d1000 LH −.013, needle Δlog p −.033 [−.074,+.003]; HellaSwag 0.
+⇒ PLATEAU from 200 docs (shape rule: cheapest) ⇒ KVLingo is NOT limited by distillation data; the 2000-doc point is NOT run (gate).
+KV vs Recolor: KV wins LongHealth (−.142 vs −.200 for Recolor n200) and HellaSwag (+.094 vs +.084), but loses 32k needle
+(.70 vs .95) — open question whether KV's 50-doc relative-depth BASE limits 32k (the KB point, 200-doc base, tests it next).
