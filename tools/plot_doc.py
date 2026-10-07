@@ -104,6 +104,8 @@ PLOT_INDEX = [
     ("needle_1.7B-to-4B.png", "needle retrieval vs context length (1k–32k), frozen confirmation set, final methods"),
     ("needle_1.7B-4B_ntrain_sweep.png", "OLD learned-stage docs sweeps (KVLingo at fixed 400 steps: passes per doc "
      "shrink as docs grow); superseded by scaling_1.7B-4B.png"),
+    ("scaling_evals_1.7B-4B.png", "do more docs help the EVALS? The same scaling-sweep mappers scored on HellaSwag "
+     "and ContractNLI (1.7B→4B), one column per stage; grey dashed = natives"),
     ("scaling_1.7B-4B.png", "does MORE DATA help? Left: Recolor base needle vs total fit samples (more docs at 16k, "
      "more docs at 4k, longer docs; stride 16 fixed). Middle: HeteroFold calibration docs at the same 4 epochs. "
      "Right: KVLingo distillation docs at the same 6.4 passes/doc. Grey = old fixed-step KVLingo sweep"),

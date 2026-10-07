@@ -672,6 +672,77 @@ def scaling_plot(a: str, b: str) -> None:
     print(f"wrote {out}")
 
 
+def scaling_evals_plot(a: str, b: str) -> None:
+    """scaling_evals_<A>-<B>.png: do MORE DOCS help the EVALS? The same scaling-sweep mappers as scaling_plot,
+    scored on HellaSwag (short QA, full arm) and ContractNLI (long QA, ctx arm). Rows = benchmark, cols = stage:
+    Recolor base (total fit samples, stride 16) | HeteroFold calibration (docs, 4 epochs) | KVLingo distillation
+    (docs, 6.4 passes/doc). Accuracy with 95% CI (ContractNLI: document-clustered); grey = native A->A / B->B."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    PLOTS.mkdir(parents=True, exist_ok=True)
+    D = "@fineweb-16k-s16"
+    cols = [
+        ("Recolor base: more docs (stride 16)", "total fit samples (thousands)", [
+            ("more docs, 16k each", "#7209b7", "o", [(51.2, f"hf_d50_nocal{D}"), (102.4, f"hf_d50_nocal{D}-n100"),
+                                                     (204.8, f"hf_d50_nocal{D}-n200")]),
+            ("more docs, 4k each", "#f77f00", "s", [(12.8, "hf_d50_nocal@fineweb-4k"), (51.2, "hf_d50_nocal@fineweb-4k-n200")]),
+        ], [12.8, 51.2, 102.4, 204.8], ["12.8k", "51k", "102k", "205k"]),
+        ("HeteroFold calibration: more docs, same 4 epochs", "calibration docs (1k tokens; base Recolor 50x16k)", [
+            ("calibration docs", "#118ab2", "o", [(50, f"hf_d50_cs1k{D}"), (200, f"hf_d200_cs1k{D}"), (500, f"hf_d500_cs1k{D}")]),
+        ], [50, 200, 500], ["50", "200", "500"]),
+        ("KVLingo distillation: more docs, same 6.4 passes/doc", "distillation docs (1k tokens; base 50x16k)", [
+            ("distillation docs", "#06d6a0", "D", [(200, f"kv_r16_d200_s160{D}"), (500, f"kv_r16_d500_v2{D}"),
+                                                   (1000, f"kv_r16_d1000_s800{D}"), (2000, f"kv_r16_d2000_s1600{D}")]),
+        ], [200, 500, 1000, 2000], ["200", "500", "1000", "2000"]),
+    ]
+    benches = [("hellaswag", False, "HellaSwag (short QA)"), ("contractnli", True, "ContractNLI (long QA)")]
+    fig, axes = plt.subplots(2, 3, figsize=(20, 9.5))
+    for r, (bench, split, btitle) in enumerate(benches):
+        clusters = doc_clusters([bench]) if split else None
+        nat = {w: qa_rows(w, a, b, bench, split) for w in ("A", "B")}
+        for c, (title, xlab, lines, ticks, tlabels) in enumerate(cols):
+            ax = axes[r][c]
+            for w, shade in (("A", "0.55"), ("B", "0.15")):
+                if nat[w]:
+                    ax.axhline(np.mean([v[0] for v in nat[w].values()]), color=shade, ls="--", lw=1.3,
+                               label=f"{a if w == 'A' else b} native")
+            for lbl, color, mk, pts in lines:
+                xs, ys, lo, hi = [], [], [], []
+                for x, cfg in pts:
+                    rows = qa_rows(cfg, a, b, bench, split)
+                    if len(rows) < 400:
+                        continue
+                    v = np.array([q[0] for q in rows.values()], dtype=float)
+                    if clusters:  # document-clustered bootstrap
+                        groups = {}
+                        for k, q in rows.items():
+                            groups.setdefault(clusters.get(k, k), []).append(q[0])
+                        g = list(groups.values()); rng = np.random.default_rng(0)
+                        boots = [np.mean(sum((g[i] for i in rng.integers(0, len(g), len(g))), [])) for _ in range(2000)]
+                        l, h = np.percentile(boots, [2.5, 97.5])
+                    else:
+                        l, h = ci(v)
+                    m = float(v.mean())
+                    xs.append(x); ys.append(m); lo.append(m - l); hi.append(h - m)
+                if xs:
+                    ax.errorbar(xs, ys, yerr=[lo, hi], fmt=("-" if len(xs) > 1 else "") + mk, color=color, ms=8,
+                                capsize=3, lw=1.8, label=lbl)
+                    for x_, y_ in zip(xs, ys):
+                        ax.annotate(f"{y_:.3f}", (x_, y_), textcoords="offset points", xytext=(6, 5), fontsize=7,
+                                    color=color)
+            ax.set_xscale("log"); ax.set_xticks(ticks); ax.set_xticklabels(tlabels); ax.grid(True, alpha=0.25)
+            ax.set_xlabel(xlab); ax.set_ylabel(f"{btitle} accuracy")
+            if r == 0:
+                ax.set_title(title, fontsize=10)
+            ax.legend(fontsize=7.5, loc="best")
+    fig.suptitle(f"Do more docs help the evals? {a}→{b} (same mappers as scaling_{a}-{b}.png)", fontsize=12)
+    out = PLOTS / f"scaling_evals_{a}-{b}.png"
+    fig.tight_layout(); fig.savefig(out, dpi=140, bbox_inches="tight"); plt.close(fig)
+    print(f"wrote {out}")
+
+
 def docs_plot(a: str, b: str) -> None:
     """needle_<A>-<B>_ntrain_sweep.png: learned-stage n_docs sweeps on the dense 16k base (screen set,
     pooled over 1k/8k/16k/32k). KVLingo: distillation docs (rank 16, 400 steps). HeteroFold: attention-
@@ -784,7 +855,7 @@ def default_cfgs() -> list[str]:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["jobs", "require", "summary", "plots", "delta", "abspos", "qadelta", "n2", "n2c", "qonly", "final_needle", "docs_plot", "scaling_plot"])
+    ap.add_argument("cmd", choices=["jobs", "require", "summary", "plots", "delta", "abspos", "qadelta", "n2", "n2c", "qonly", "final_needle", "docs_plot", "scaling_plot", "scaling_evals_plot"])
     ap.add_argument("cfgs", nargs="*")
     ap.add_argument("--pair", default="1.7B-4B")
     ap.add_argument("--what", default="fit,needle")
@@ -810,6 +881,8 @@ def main() -> None:
         delta_cmd(args.cfgs[0], args.cfgs[1], a, b, NEEDLE2 if args.set == "n2" else NEEDLE2C)
     elif args.cmd in ("n2", "n2c"):
         print("\n".join(needle2_table(a, b, args.cfgs, NEEDLE2 if args.cmd == "n2" else NEEDLE2C)))
+    elif args.cmd == "scaling_evals_plot":
+        scaling_evals_plot(a, b)
     elif args.cmd == "scaling_plot":
         scaling_plot(a, b)
     elif args.cmd == "docs_plot":
