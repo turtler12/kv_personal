@@ -634,3 +634,24 @@ making the Recolor fit stream/preallocate. LongHealth still far below the 1.7B n
 - 15:25 UTC: the memory-refactor push succeeded after GitHub 500s; the node is at 8a0c253. The n400 pool FAILS (only 324 docs
   ≥16k tokens in the fixed 160k-row window; widening it risks the needle2 haystacks at ≥200k). Recolor line extended to
   **n300** instead (same window, superset of n200's docs, stride 16), queued after the KVLingo line.
+
+### HOURLY SUMMARY 15:22 UTC 10-07
+- **Finished since 14:45:** 6 jobs, all rc=0. KVLingo d500_v2 (1.7B→8B) fit + n2/LH/CNLI/HS (fit 25 min, evals 2–4 min each); d1000_s800 n2. 352 done in total.
+- **Failures:** no new ones. Old ones are known: smoke_rwridge rc=1 (fixed in aa446cf, smoke_rwridge2 passed), selfxfer_ridge 8B-8B rc=1 (08:31), evalmatched-quality fit rc=143 (04:17).
+- **Current:** kv_r16_d1000_s800 CNLI on 1.7B→8B, started 15:19 (361/500 rows cached). GPU0 at 21.6 GB; utilization reads 0% between batches but the cache keeps growing.
+- **Pending:** 77 jobs = 13 fits (KV d200, KB n200 with a CPU fit, calib ×3, Phase B ×7, ridge, rwridge) + 57 evals on 1.7B→8B + 7 evals on 1.7B→4B. Rough ETA 8–12 h, so done around 23:30–03:30 UTC. Phase B fits are the big unknown (per-layer losses; L4k uses 4k context).
+- **New numbers (1.7B→8B):** pooled needle (160 rows); Δ vs the 1.7B native for QA, with 95% CI.
+| config | needle acc / log p | 32k | HellaSwag | LongHealth | ContractNLI |
+|---|---|---|---|---|---|
+| Recolor n50 (ref) | .931 / −.259 | .72 | +.052 | −.312 | +.108 |
+| KV d500_v2 | .906 / −.298 | .70 | +.094 [+.06,+.13] | −.142 [−.18,−.11] | +.124 [+.03,+.23] |
+| KV d1000_s800 | .906 / −.331 | .70 | pending | −.155 [−.20,−.12] | +.063* (331/500 rows) |
+Best checkpoint (held-out KL): d500 .1381 at step 149; d1000 .1300 at step 449 (start .3216).
+- **Paired deltas:**
+  - KV d500 − Recolor n50: LongHealth **+.170 [+.12,+.21]**, HellaSwag +.042 [+.02,+.07], CNLI +.016 (n.s.), needle Δlog p −.039 [−.15,+.06]. KVLingo on the 50-doc base also beats Recolor n200 on LongHealth (−.142 vs −.200 vs native).
+  - d1000 − d500: needle Δlog p −.033 [−.074,+.003] (16k −.048 [−.10,−.002]); LongHealth −.013 [−.04,+.01]; CNLI −.006 (partial). Δacc 0.
+- **Flags:**
+  - (1) GPU is not idle. Queue ≥ 3 h.
+  - (2) One-knob check passes: d200/d500/d1000 differ only in docs and steps, at 0.8 steps/doc = 6.4 passes. d500_v2 uses the default of 400 steps. Known caveat: checkpoints every 50 steps, so d1000 had more candidates. The d1000 fit job id appears twice in jobs.txt; this is harmless because done.txt skips it.
+  - (3) **KVLingo 2000-doc gate:** leaning NO. d1000 is not ≥ d500 on any finished eval: point estimates ≤ 0, CIs include 0, needle 16k is significantly worse. Decide once d1000 CNLI and HellaSwag finish (~15:35 UTC). If still no, do NOT add kv_r16_d2000_s1600 for 1.7B→8B (none is queued now).
+  - (4) LongHealth is still well below the 1.7B native for every point (best −.142, KV d500).
