@@ -52,7 +52,7 @@ SERIES = [
 EVALMATCHED = [
     ("Ridge, eval-matched", "ridge", "evalmatched-longqa", "#f4a261", 0.07),
     ("HeteroFold base only, eval-matched", "heterofold", "evalmatched-longqa-hf-d50-nocal", "#7209b7", 0.21),
-    ("KVLingo (500), eval-matched", "ridge_distill", "evalmatched-longqa-kv-r16-d500", "#06d6a0", 0.49),
+    ("KVLingo (150 docs), eval-matched", "ridge_distill", "evalmatched-longqa-kv-r16-d150", "#06d6a0", 0.49),
 ]
 B = 4000
 RNG = np.random.default_rng(0)
