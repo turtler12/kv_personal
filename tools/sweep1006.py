@@ -498,11 +498,11 @@ def summary(a: str, b: str, cfgs: list[str]) -> str:
 
 
 FINAL_LABELS = {
-    "ridge": ("Ridge-1k", "#eb6834", ":"), "hf_d50": ("HeteroFold-1k", "#b5179e", ":"),
-    "kv_r16_d200": ("KVLingo-1k", "#1b9e77", ":"), "ridge16k_s16": ("Ridge-dense16k", "#f4a261", "-"),
-    "hf_d50_nocal@fineweb-16k-s16": ("HeteroFold-dense16k (base only)", "#7209b7", "-"),
-    "hf_d50_cs4k@fineweb-16k-s16": ("HeteroFold-dense16k (+4k calib)", "#118ab2", "-"),
-    "kv_r16_d500@fineweb-16k-s16": ("KVLingo-dense16k (500 docs)", "#06d6a0", "-"),
+    "ridge": ("ridge-50x1k", "#eb6834", ":"), "hf_d50": ("heterofold-recolor-50x1k-calib-50x1k", "#b5179e", ":"),
+    "kv_r16_d200": ("kvlingo-ridge-50x1k-distill-200x1k", "#1b9e77", ":"), "ridge16k_s16": ("ridge-50x16k", "#f4a261", "-"),
+    "hf_d50_nocal@fineweb-16k-s16": ("heterofold-recolor-50x16k", "#7209b7", "-"),
+    "hf_d50_cs4k@fineweb-16k-s16": ("heterofold-recolor-50x16k-calib-50x4k", "#118ab2", "-"),
+    "kv_r16_d500@fineweb-16k-s16": ("kvlingo-ridge-50x16k-distill-500x1k", "#06d6a0", "-"),
 }
 
 
@@ -540,7 +540,8 @@ def final_needle(a: str, b: str, cfgs: list[str]) -> None:
     ax1.axhline(0.1, ls=":", color="0.6", lw=1); ax1.set_ylim(-0.03, 1.05)
     ax1.set_title(f"needle {a}→{b} (frozen confirmation set: 20 variations per length, depths 10/50/90%)")
     ax2.set_title("same, continuous metric")
-    ax2.legend(loc="center left", bbox_to_anchor=(1.01, 0.5), fontsize=8)
+    ax2.legend(loc="center left", bbox_to_anchor=(1.01, 0.5), fontsize=8, title_fontsize=8,
+               title="stage-<docs>x<tokens per doc>, all FineWeb\n16k fits use every 16th token, 1k every 4th")
     out = PLOTS / f"needle_{a}-to-{b}.png"
     fig.tight_layout(); fig.savefig(out, dpi=140, bbox_inches="tight"); plt.close(fig)
     print(f"wrote {out}")
@@ -555,8 +556,8 @@ def docs_plot(a: str, b: str) -> None:
     import matplotlib.pyplot as plt
 
     D = "@fineweb-16k-s16"
-    series = [("KVLingo-dense16k (distill docs)", "#06d6a0", "D", {n: f"kv_r16_d{n}{D}" for n in (50, 200, 500, 1000)}),
-              ("HeteroFold-dense16k (1k calib docs)", "#118ab2", "o", {n: f"hf_d{n}_cs1k{D}" for n in (50, 200, 500)})]
+    series = [("kvlingo-ridge-50x16k-distill-Nx1k", "#06d6a0", "D", {n: f"kv_r16_d{n}{D}" for n in (50, 200, 500, 1000)}),
+              ("heterofold-recolor-50x16k-calib-Nx1k", "#118ab2", "o", {n: f"hf_d{n}_cs1k{D}" for n in (50, 200, 500)})]
     fig, axes = plt.subplots(1, 2, figsize=(13, 5))
     for ax, idx, yl in ((axes[0], 0, "needle accuracy (screen, pooled 1k–32k)"), (axes[1], 1, "mean log p(correct digit)")):
         ax.axhline(np.mean([v[idx] for v in _pool([rows_native(b, x) for x in NEEDLE2]).values()]), color="0.1",
@@ -564,11 +565,11 @@ def docs_plot(a: str, b: str) -> None:
         base = _pool([rows_transfer(f"hf_d50_nocal{D}", a, b, x) for x in NEEDLE2])
         if base:
             ax.axhline(np.mean([v[idx] for v in base.values()]), color="#7209b7", ls="--", lw=1.5,
-                       label="HeteroFold-dense16k base only (0 calib docs)")
+                       label="heterofold-recolor-50x16k (no calib, N=0)")
         rl = _pool([rows_transfer("ridge16k_s16", a, b, x) for x in NEEDLE2])
         if rl:
             ax.axhline(np.mean([v[idx] for v in rl.values()]), color="#f4a261", ls=":", lw=1.5,
-                       label="Ridge-dense16k (no learned stage)")
+                       label="ridge-50x16k (no learned stage)")
         for label, color, marker, pts in series:
             xs, ys, err = [], [], [[], []]
             for n, cfg in pts.items():
@@ -584,7 +585,7 @@ def docs_plot(a: str, b: str) -> None:
                     ax.annotate(f"{y_:.3f}" if idx == 0 else f"{y_:.2f}", (x_, y_), textcoords="offset points",
                                 xytext=(6, 5), fontsize=7, color=color)
         ax.set_xscale("log"); ax.set_xticks([50, 200, 500, 1000]); ax.set_xticklabels(["50", "200", "500", "1000"])
-        ax.set_xlabel("documents in the learned stage (FineWeb)"); ax.set_ylabel(yl); ax.grid(True, alpha=0.25)
+        ax.set_xlabel("N = documents in the learned stage (FineWeb, 1k tokens each)"); ax.set_ylabel(yl); ax.grid(True, alpha=0.25)
     axes[0].set_title(f"needle {a}→{b}: learned-stage docs sweep (dense 16k base, 50 base docs)")
     axes[1].legend(loc="lower left", fontsize=8)
     out = PLOTS / f"needle_{a}-{b}_ntrain_sweep.png"

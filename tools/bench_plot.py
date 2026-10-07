@@ -38,21 +38,21 @@ SIZES = {"1.7B": 1.7, "4B": 4.0, "8B": 8.0}
 PAIRS = [("1.7B", "4B", 0.0, True), ("4B", "8B", 0.0, True), ("1.7B", "8B", 1.25, False)]
 # label, method, calibration preset, colour, x-jitter
 SERIES = [
-    ("Ridge-1k", "ridge", "fineweb-1k", "#eb6834", -0.42),
-    ("HeteroFold-1k", "heterofold", "fineweb-1k", "#b5179e", -0.28),
-    ("KVLingo-1k", "ridge_distill", "fineweb-1k", "#1b9e77", -0.14),
-    ("Ridge-dense16k", "ridge", "fineweb-16k-s16", "#f4a261", 0.0),
-    ("HeteroFold-dense16k (base only)", "heterofold", "fineweb-16k-s16-hf-d50-nocal", "#7209b7", 0.14),
-    ("HeteroFold-dense16k (+4k calib)", "heterofold", "fineweb-16k-s16-hf-d50-cs4k", "#118ab2", 0.28),
-    ("KVLingo-dense16k (500 docs)", "ridge_distill", "fineweb-16k-s16-kv-r16-d500", "#06d6a0", 0.42),
+    ("ridge-50x1k", "ridge", "fineweb-1k", "#eb6834", -0.42),
+    ("heterofold-recolor-50x1k-calib-50x1k", "heterofold", "fineweb-1k", "#b5179e", -0.28),
+    ("kvlingo-ridge-50x1k-distill-200x1k", "ridge_distill", "fineweb-1k", "#1b9e77", -0.14),
+    ("ridge-50x16k", "ridge", "fineweb-16k-s16", "#f4a261", 0.0),
+    ("heterofold-recolor-50x16k", "heterofold", "fineweb-16k-s16-hf-d50-nocal", "#7209b7", 0.14),
+    ("heterofold-recolor-50x16k-calib-50x4k", "heterofold", "fineweb-16k-s16-hf-d50-cs4k", "#118ab2", 0.28),
+    ("kvlingo-ridge-50x16k-distill-500x1k", "ridge_distill", "fineweb-16k-s16-kv-r16-d500", "#06d6a0", 0.42),
 ]
 # EVAL-MATCHED fits (opt-in experiment, kvt/evalmatched.py): mappers fit on the long-QA benchmarks' own
 # NON-eval documents; same test rows. Long-context benchmarks only, plotted as crosses next to the
 # matching FineWeb-dense series (same colour).
 EVALMATCHED = [
-    ("Ridge, eval-matched", "ridge", "evalmatched-longqa", "#f4a261", 0.07),
-    ("HeteroFold base only, eval-matched", "heterofold", "evalmatched-longqa-hf-d50-nocal", "#7209b7", 0.21),
-    ("KVLingo (150 docs), eval-matched", "ridge_distill", "evalmatched-longqa-kv-r16-d150", "#06d6a0", 0.49),
+    ("ridge-evalmatched-50x2k", "ridge", "evalmatched-longqa", "#f4a261", 0.07),
+    ("heterofold-recolor-evalmatched-50x2k", "heterofold", "evalmatched-longqa-hf-d50-nocal", "#7209b7", 0.21),
+    ("kvlingo-ridge-evalmatched-50x2k-distill-150x1k", "ridge_distill", "evalmatched-longqa-kv-r16-d150", "#06d6a0", 0.49),
 ]
 B = 4000
 RNG = np.random.default_rng(0)
@@ -166,7 +166,11 @@ def plot_benchmark(name: str, *, split: bool, out_dir: Path) -> None:
     ax.set_title(f"{name}  (transfer A→B vs native; 1.7B→8B hollow)")
     ax.grid(True, axis="y", alpha=0.25)
     if seen:
-        ax.legend(loc="center left", bbox_to_anchor=(1.01, 0.5), fontsize=8, title="transfer method")
+        ax.legend(loc="center left", bbox_to_anchor=(1.01, 0.5), fontsize=8, title_fontsize=8,
+                  title="transfer method: stage-<docs>x<tokens per doc>\n"
+                        "FineWeb text unless 'evalmatched' (long-QA train docs)\n"
+                        "16k base fits use every 16th token; 1k every 4th; 2k every 2nd\n"
+                        "diamond = FineWeb fit, x = evalmatched fit, hollow = 1.7B->8B")
     out = out_dir / f"{name}_1.7B-4B-8B.png"
     fig.tight_layout()
     fig.savefig(out, dpi=140, bbox_inches="tight")
