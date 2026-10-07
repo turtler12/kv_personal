@@ -625,3 +625,9 @@ Comparison: `rwridge16k_s16` vs `ridge16k_s16` (identical 50×16k-s16 docs) on 1
 - 14:25 UTC: the rwridge GPU smoke first failed with NaN maps (float32 solve breakdown: dual path, 1024 samples < up to 4096
   features, weights 0.1–10). Fixed with a float64 re-solve on non-finite (aa446cf); the rerun passes end to end (selected k=4).
   The smoke k=1 NRMSE of 48 is ill-conditioning of the toy config; check NRMSE in the real 16k-s16 fit (51k samples).
+#### 14:45 UTC: Phase A line R done (1.7B→8B). Recolor base docs 50 / 100 / 200 × 16k, stride 16:
+needle pooled .931 / .988 / .988 (32k .72 / .95 / .95; log p −.259 / −.129 / −.094); vs A→A (1.7B):
+HellaSwag +.052 / +.072 / +.084, LongHealth −.312 / −.278 / −.200, ContractNLI +.108 / +.098 / +.112.
+n200 − n50: needle Δlog p +.165 [+.10,+.24], HellaSwag +.032 [+.016,+.050], LongHealth +.113 [+.07,+.16], ContractNLI +.004.
+⇒ still RISING (shape rule: continue) → n400 needs a memory refactor (~107 GB captures + 2× cat peak); a subagent is
+making the Recolor fit stream/preallocate. LongHealth still far below the 1.7B native.
