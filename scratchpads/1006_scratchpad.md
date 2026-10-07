@@ -433,3 +433,7 @@ Per benchmark: hellaswag +.052 (Holm .012); quality +.056; cnli +.108; bamboo +.
 SHORT **+.075 [+.055,+.095]**; LONG **+.105 [+.051,+.164]**; w/o CNLI **+.079 [+.038,+.119]**. All six benchmarks survive Holm
 (hellaswag +.100, piqa +.032, arc +.094, quality +.072, cnli +.136, bamboo +.119).
 KV − HF base-only on 1.7→8: SHORT +.035 [+.020,+.051]; LONG +.022 [−.002,+.047] (n.s.).
+#### 02:00 UTC: eval-matched ridge (1.7→4)
+vs A→A: LONG +.012 [−.046,+.080], w/o CNLI −.033 (n.s.).
+Paired vs ridge16k_s16 (FineWeb dense): LONG +.018 [−.014,+.054], w/o CNLI −.003. vs ridge-1k: +.020 [−.005,+.045].
+⇒ in-domain fit text does not help ridge (only a small n.s. ContractNLI bump, +.04).
