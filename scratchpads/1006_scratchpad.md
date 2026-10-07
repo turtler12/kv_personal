@@ -451,3 +451,17 @@ KV-EM distill: best held-out KL .1375 @ step 249 (in-domain held-out, not compar
 HF EM − HF FineWeb-2k-s2 (same length): LONG +.048, CNLI +.106, BAMBOO −.095, QuALITY +.014, w/o CNLI −.002.
 4→8 HF EM vs HF dense: w/o CNLI −.021 [−.039,−.003]. KV EM 4→8 vs KV dense: exact tie (27/27, 48/48 discordant; verified not a bug).
 ⇒ Eval-matched fitting helps only ContractNLI; it is not a general lever. Report §2b. Legends renamed to method-stage-<docs>x<tokens>.
+
+### Iter 14 (03:40 UTC): "do we need more total samples?" (user: one factor at a time, stride fixed; more samples OK)
+Debate-agent plan, adopted. Recolor = hf_d50_nocal, stride 16 everywhere, 1.7→4 needle2 screen; metric = paired Δlog p vs 16k-n50;
+noise floor = |reseed Δ|. Doc sets are nested (n100 ⊃ n50), so contrasts are paired on docs.
+1. docs@16k: n50 (have) → -n100 (102k samples) → -n200 (205k)
+2. docs@4k: fineweb-4k (12.8k) → -n200 (51k) → -n800 (205k)   [equal-sample crossings with line 1 at 51k and 205k]
+3. length@50: 4k → fineweb-8k-s16 (25.6k) → 16k (have)
+4. KVLingo docs at 6.4 passes/doc: d200_s160 → d500 (have) → d1000_s800 (+ existing d1000_s400 = steps-only contrast)
+5. KVLingo distill length: d500_L4k (same docs and steps)
+Correction to earlier claims:
+- the fineweb-{1,4,8,16}k presets use stride = L/256, so the old "length" sweep was an equal-sample, varying-stride sweep;
+- the HF calib-docs sweep was passes-fixed (4 epochs), so "more calib docs hurt" is a clean result;
+- KVLingo d500 "best" is confounded by fixed steps.
+Step 0: CPU pool check (16k n200 in the 160k-row window; 4k n800 in 40k rows).
