@@ -305,12 +305,13 @@ def calibrate_artifact(
 
     # ---- capture ---------------------------------------------------------------------------
     src = load_model(prefill, device=device, dtype=dtype)
-    # Calibration docs: disjoint BY IDENTITY from the base fit's train+selection docs (same corpus). At the
-    # base's own length this is exactly the old "skip the mapper's docs" split.
+    # Calibration docs: disjoint BY IDENTITY from the base fit's train+selection docs (same corpus).
+    # (Mappers fitted before 2026-10-07 14:00 UTC used train-block-first; their stored artifacts are unaffected.)
     from .calibration import disjoint_docs
 
+    # Held-out block FIRST so the checkpoint-selection docs stay fixed as cal_train grows (docs sweeps nest).
     train_docs, heldout_docs = disjoint_docs(spec, src.tokenizer, length=cfg.cal_seq_len or spec.sequence_length,
-                                             n_train=cfg.cal_train, n_heldout=cfg.cal_heldout)
+                                             n_train=cfg.cal_train, n_heldout=cfg.cal_heldout, heldout_first=True)
     if cfg.max_train_docs is not None:
         train_docs = train_docs[: cfg.max_train_docs]
     n_train = len(train_docs)

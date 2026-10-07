@@ -236,3 +236,60 @@ class TestConfig(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestPerLayerCapture(unittest.TestCase):
+    """New-method losses: with the student's prefix cache EXACTLY the native one, every per-layer term is ~0;
+    with a perturbed cache they are positive; shapes of teacher/student captures match."""
+
+    def _model(self):
+        import torch
+        from transformers import Qwen3Config, Qwen3ForCausalLM
+
+        torch.manual_seed(0)
+        cfg = Qwen3Config(vocab_size=97, hidden_size=64, intermediate_size=128, num_hidden_layers=4,
+                          num_attention_heads=4, num_key_value_heads=2, head_dim=16, max_position_embeddings=256)
+        cfg._attn_implementation = "sdpa"
+        return Qwen3ForCausalLM(cfg).eval()
+
+    def _losses(self, perturb: float, **w):
+        import torch
+        from kvt.cache_adapter import create_dynamic_cache, to_legacy_cache
+        from kvt.distill import DistillConfig, PerLayerCapture
+
+        model = self._model()
+        cfg = DistillConfig(**w)
+        plc = PerLayerCapture(model, cfg, torch.device("cpu"))
+        ids = torch.randint(0, 97, (1, 40))
+        split, m = 32, 8
+        with torch.no_grad():
+            pre = model(input_ids=ids[:, :split], use_cache=True)
+            legacy = [(k + perturb * torch.randn_like(k), v + perturb * torch.randn_like(v))
+                      for k, v in to_legacy_cache(pre.past_key_values)]
+            pos = torch.arange(split, split + m)
+            plc.start(slice(0, m))
+            model(input_ids=ids[:, split:], past_key_values=create_dynamic_cache(legacy), cache_position=pos,
+                  position_ids=pos.unsqueeze(0), use_cache=True)
+            sc = plc.stop()
+            plc.start(slice(split, split + m))
+            model(input_ids=ids, use_cache=False)
+            tc = plc.stop()
+        for key in ("ao", "aw", "hs"):
+            for i in sc[key]:
+                self.assertEqual(tuple(sc[key][i].shape), tuple(tc[key][i].shape))
+        plc.remove()
+        return float(plc.loss(tc, sc)), plc.layers
+
+    def test_zero_when_cache_is_native(self) -> None:
+        for w in ({"loss_attn_out": 1.0}, {"loss_hidden": 1.0}, {"loss_attn_map": 1.0}):
+            loss, _ = self._losses(0.0, **w)
+            self.assertLess(loss, 1e-4, w)
+
+    def test_positive_when_cache_perturbed(self) -> None:
+        for w in ({"loss_attn_out": 1.0}, {"loss_hidden": 1.0}, {"loss_attn_map": 1.0}):
+            loss, _ = self._losses(0.5, **w)
+            self.assertGreater(loss, 1e-3, w)
+
+    def test_every_n_layers_includes_last(self) -> None:
+        _, layers = self._losses(0.0, loss_attn_out=1.0, loss_every=3)
+        self.assertEqual(layers, [2, 3])

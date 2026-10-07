@@ -73,6 +73,20 @@ class DistillConfig:
     eval_every: int = 50              # steps between held-out KL evaluations / checkpoints
     train_means: bool = False         # also train the centering means (default: freeze them)
     max_train_docs: int | None = None # cap train docs (smoke); None = all distill_docs
+    # ---- training objective (new methods; defaults = paper KVLingo: final-logit KL only) ----
+    # The adapters, base map, docs, steps and two-pass setup are unchanged; only WHAT is matched changes.
+    # Every per-layer term compares the student pass (target on the continuation over the MAPPED prefix
+    # cache) with the teacher pass (target on the full doc, native cache) at the continuation positions:
+    #   loss_attn_out : relative MSE of each layer's attention output (o_proj output = what attention adds
+    #                   to the residual stream)
+    #   loss_attn_map : KL(teacher || student) of each layer's attention distribution (needs eager attention)
+    #   loss_hidden   : relative MSE of each decoder layer's output hidden state (residual stream)
+    # loss_every = N applies the per-layer terms to every N-th layer (always including the last layer).
+    loss_kl: float = 1.0
+    loss_attn_out: float = 0.0
+    loss_attn_map: float = 0.0
+    loss_hidden: float = 0.0
+    loss_every: int = 1
 
     @staticmethod
     def resolve(config: Any) -> "DistillConfig":
@@ -251,6 +265,81 @@ def _cosine_lr(step: int, cfg: DistillConfig) -> float:
 # Model-driven self-distillation.
 # --------------------------------------------------------------------------------------------
 
+class PerLayerCapture:
+    """Forward hooks on a decoder model that record, for selected layers, the attention output (o_proj
+    output, i.e. what attention adds to the residual stream), the attention distribution (eager only) and
+    the decoder-layer output hidden state, at a slice of positions. ``loss(teacher, student)`` turns two
+    captures into the weighted per-layer objective of DistillConfig (relative MSE / KL)."""
+
+    def __init__(self, model: Any, cfg: "DistillConfig", device: Any) -> None:
+        import torch
+        self.torch, self.cfg, self.device = torch, cfg, device
+        layers = model.model.layers
+        n = len(layers)
+        self.every = max(1, int(cfg.loss_every))
+        self.layers = sorted({i for i in range(n) if (i + 1) % self.every == 0} | {n - 1})
+        self.capt: dict[str, Any] = {"on": False, "sl": None, "ao": {}, "aw": {}, "hs": {}}
+        self.hooks: list[Any] = []
+        if cfg.loss_attn_map > 0:  # attention weights are only returned by the eager implementation
+            model.config._attn_implementation = "eager"
+        for i in self.layers:
+            if cfg.loss_attn_out > 0 or cfg.loss_attn_map > 0:
+                self.hooks.append(layers[i].self_attn.register_forward_hook(self._attn_hook(i)))
+            if cfg.loss_hidden > 0:
+                self.hooks.append(layers[i].register_forward_hook(self._layer_hook(i)))
+
+    def _attn_hook(self, i: int) -> Any:
+        def hook(_mod: Any, _inp: Any, out: Any) -> None:
+            c = self.capt
+            if not c["on"]:
+                return
+            o, w = (out[0], out[1]) if isinstance(out, tuple) else (out, None)
+            if self.cfg.loss_attn_out > 0:
+                c["ao"][i] = o[0, c["sl"]]
+            if self.cfg.loss_attn_map > 0 and w is not None:
+                c["aw"][i] = w[0, :, c["sl"]]  # [heads, positions, keys]
+        return hook
+
+    def _layer_hook(self, i: int) -> Any:
+        def hook(_mod: Any, _inp: Any, out: Any) -> None:
+            c = self.capt
+            if c["on"]:
+                h = out[0] if isinstance(out, tuple) else out
+                c["hs"][i] = h[0, c["sl"]]
+        return hook
+
+    def start(self, sl: slice) -> None:
+        self.capt.update(on=True, sl=sl, ao={}, aw={}, hs={})
+
+    def stop(self) -> dict[str, dict]:
+        self.capt["on"] = False
+        return {"ao": self.capt["ao"], "aw": self.capt["aw"], "hs": self.capt["hs"]}
+
+    def _rel_mse(self, s_: Any, t_: Any) -> Any:
+        s_, t_ = s_.float().to(self.device), t_.float().to(self.device)
+        return ((s_ - t_) ** 2).sum() / ((t_ ** 2).sum() + 1e-6)
+
+    def loss(self, tc: dict[str, dict], sc: dict[str, dict]) -> Any:
+        torch, cfg, L = self.torch, self.cfg, self.layers
+        total = torch.zeros((), device=self.device)
+        if cfg.loss_attn_out > 0:
+            total = total + cfg.loss_attn_out * sum(self._rel_mse(sc["ao"][i], tc["ao"][i]) for i in L) / len(L)
+        if cfg.loss_hidden > 0:
+            total = total + cfg.loss_hidden * sum(self._rel_mse(sc["hs"][i], tc["hs"][i]) for i in L) / len(L)
+        if cfg.loss_attn_map > 0:
+            am = torch.zeros((), device=self.device)
+            for i in L:
+                t_ = tc["aw"][i].float().to(self.device).clamp_min(1e-12)
+                s_ = sc["aw"][i].float().to(self.device).clamp_min(1e-12)
+                am = am + (t_ * (t_.log() - s_.log())).sum(-1).mean()
+            total = total + cfg.loss_attn_map * am / len(L)
+        return total
+
+    def remove(self) -> None:
+        for h in self.hooks:
+            h.remove()
+
+
 def distill_artifact(
     prefill: str,
     decode: str,
@@ -397,6 +486,12 @@ def distill_artifact(
             legacy.append((out_kv["key"], out_kv["value"]))
         return legacy
 
+    per_layer = (cfg.loss_attn_out > 0) or (cfg.loss_attn_map > 0) or (cfg.loss_hidden > 0)
+    plc = PerLayerCapture(target.model, cfg, train_dev) if per_layer else None
+    every = plc.every if plc else max(1, int(cfg.loss_every))
+    hooks = plc.hooks if plc else []
+    _layer_terms = plc.loss if plc else None
+
     def _doc_kl(doc: list[int], di: int) -> Any:
         _prefix, _cont, split = split_prefix_continuation(doc, cont_len)
         prefix_ids = torch.tensor([doc[:split]], device=src_dev, dtype=torch.long)
@@ -416,17 +511,37 @@ def distill_artifact(
         cache = create_dynamic_cache([(k.to(tgt_dev), v.to(tgt_dev)) for k, v in mapped])
         cont_tokens = torch.tensor([doc[split:split + cont_len]], device=tgt_dev, dtype=torch.long)
         cont_positions = torch.arange(split, split + cont_len, device=tgt_dev)
-        student = target.model(
-            input_ids=cont_tokens, past_key_values=cache,
-            cache_position=cont_positions, position_ids=cont_positions.unsqueeze(0), use_cache=True,
-        )
+        if per_layer:
+            plc.start(slice(0, cont_len))
+        try:
+            student = target.model(
+                input_ids=cont_tokens, past_key_values=cache,
+                cache_position=cont_positions, position_ids=cont_positions.unsqueeze(0), use_cache=True,
+            )
+        finally:
+            s_capt = plc.stop() if per_layer else None
         student_logits = student.logits[0].to(train_dev)  # [m, vocab]
-        if teacher is None:  # exact full-vocab KL: teacher computed on the fly (no storage)
+        if teacher is None or per_layer:  # teacher pass on the fly (exact KL and/or per-layer targets)
             full_doc = torch.tensor([doc], device=tgt_dev, dtype=torch.long)
-            with torch.no_grad():
-                t_out = target.model(input_ids=full_doc, use_cache=False)
-            teacher_logits = t_out.logits[0, split:split + cont_len, :].to(train_dev)
-            return full_forward_kl(teacher_logits, student_logits)
+            if per_layer:
+                plc.start(slice(split, split + cont_len))
+            try:
+                with torch.no_grad():
+                    t_out = target.model(input_ids=full_doc, use_cache=False)
+            finally:
+                t_capt = plc.stop() if per_layer else None
+            loss = torch.zeros((), device=train_dev)
+            if cfg.loss_kl > 0:
+                if teacher is None:
+                    teacher_logits = t_out.logits[0, split:split + cont_len, :].to(train_dev)
+                    loss = loss + cfg.loss_kl * full_forward_kl(teacher_logits, student_logits)
+                else:
+                    top_i, top_p = teacher[di]
+                    loss = loss + cfg.loss_kl * topk_forward_kl(top_i.to(train_dev), top_p.to(train_dev),
+                                                                student_logits)
+            if per_layer:
+                loss = loss + _layer_terms(t_capt, s_capt)
+            return loss
         top_i, top_p = teacher[di]
         return topk_forward_kl(top_i.to(train_dev), top_p.to(train_dev), student_logits)
 
@@ -493,6 +608,8 @@ def distill_artifact(
             value_maps=reslice_layer_affine(lm.value_maps, _eff_coef((layer, "value")), yv, head_dim),
         ))
 
+    for h in hooks:
+        h.remove()
     del source, target
     empty_cuda()
 
@@ -503,6 +620,8 @@ def distill_artifact(
         "distill_continuation": str(cont_len), "distill_teacher_topk": str(cfg.teacher_topk),
         "distill_rank": str(rank), "distill_best_step": str(best["step"]),
         "distill_improved": "true" if improved else "false",
+        "distill_loss": (f"kl={cfg.loss_kl},attn_out={cfg.loss_attn_out},attn_map={cfg.loss_attn_map},"
+                         f"hidden={cfg.loss_hidden},every={every}"),
     })
     return TransferMapArtifact(
         source_model_id=base.source_model_id,

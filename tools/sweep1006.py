@@ -94,6 +94,13 @@ def parse(cfg: str) -> dict:
     # optional _ctr: centered ridge base (--center-ridge; the paper's map is uncentered/no-bias)
     # optional _D<k>k: pick distill docs among those reaching <k>k tokens, then truncate (same docs across _L)
     # optional _v<N>: store-key version tag (forces a fresh fit under the current doc-selection code)
+    # optional loss tokens (new methods; weights use p for a decimal point, e.g. ao0p5):
+    #   _k<w> final-logit KL weight (default 1), _ao<w> per-layer attention-output MSE, _am<w> per-layer
+    #   attention-map KL, _hs<w> per-layer hidden-state MSE, _e<N> per-layer terms on every N-th layer
+    lossm = re.search(r"((?:_(?:k|ao|am|hs|e)\d+(?:p\d+)?)+)$", cfg)
+    loss_toks = re.findall(r"_(k|ao|am|hs|e)(\d+(?:p\d+)?)", lossm.group(1)) if lossm and cfg.startswith("kv_") else []
+    if loss_toks:
+        cfg = cfg[: lossm.start()]
     m = re.fullmatch(r"kv_r(\d+)_d(\d+)(?:_B(\d+)k)?(?:_L(\d+)k)?(?:_D(\d+)k)?(?:_c(\d+))?(?:_s(\d+))?(_ctr)?(_nod)?"
                      r"(?:_v(\d+))?", cfg)
     if m:
@@ -103,12 +110,15 @@ def parse(cfg: str) -> dict:
         ctr, nod, ver = bool(m[8]), bool(m[9]), m[10]
         extra = (f"-L{L}k" if L != 1 else "") + (f"-D{Dk}k" if Dk else "") + (f"-c{c}" if c != 128 else "") \
             + (f"-s{st}" if st != 400 else "") + ("-ctr" if ctr else "") + ("-nod" if nod else "") \
-            + (f"-v{ver}" if ver else "")
+            + (f"-v{ver}" if ver else "") + "".join(f"-{k}{v}" for k, v in loss_toks)
         default = (r, d) == (16, 200) and not extra and B == 1
         learn = [] if default else ["--distill-rank", str(r), "--distill-docs", str(d)]
         learn += (["--distill-seq-len", str(L * 1024)] if L != 1 else []) + \
                  (["--distill-cont", str(c)] if c != 128 else []) + (["--distill-steps", str(st)] if st != 400 else []) + \
-                 (["--distill-draw-len", str(Dk * 1024)] if Dk else [])
+                 (["--distill-draw-len", str(Dk * 1024)] if Dk else []) + \
+                 [x for k, v in loss_toks for x in ({"k": "--distill-loss-kl", "ao": "--distill-loss-attn-out",
+                  "am": "--distill-loss-attn-map", "hs": "--distill-loss-hidden", "e": "--distill-loss-every"}[k],
+                  v.replace("p", "."))]
         if ctr:
             learn = learn + ["--center-ridge"]
         if nod:

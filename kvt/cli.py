@@ -57,6 +57,16 @@ def build_parser() -> argparse.ArgumentParser:
     p_learn.add_argument("--distill-seq-len", type=int, default=None,
                          help="ridge_distill: FineWeb doc length (tokens) for Stage-2 self-distillation "
                               "(paper trains on up to 16k-token prefixes); default 1024.")
+    p_learn.add_argument("--distill-loss-kl", type=float, default=None,
+                         help="ridge_distill: weight of the final-logit KL (default 1 = KVLingo)")
+    p_learn.add_argument("--distill-loss-attn-out", type=float, default=None,
+                         help="ridge_distill: weight of per-layer attention-output relative MSE (default 0)")
+    p_learn.add_argument("--distill-loss-attn-map", type=float, default=None,
+                         help="ridge_distill: weight of per-layer attention-distribution KL (default 0; eager attn)")
+    p_learn.add_argument("--distill-loss-hidden", type=float, default=None,
+                         help="ridge_distill: weight of per-layer hidden-state relative MSE (default 0)")
+    p_learn.add_argument("--distill-loss-every", type=int, default=None,
+                         help="ridge_distill: apply per-layer losses to every N-th layer (+ the last); default 1")
     p_learn.add_argument("--distill-draw-len", type=int, default=None,
                          help="ridge_distill: select distill docs among those reaching this many tokens, then "
                               "truncate to --distill-seq-len (same docs across distill lengths).")
@@ -285,6 +295,11 @@ def main(argv: list[str] | None = None) -> int:
                     _distill_over["steps"] = args.distill_steps
                 if args.distill_seq_len is not None:
                     _distill_over["distill_seq_len"] = args.distill_seq_len
+                for _flag, _key in (("distill_loss_kl", "loss_kl"), ("distill_loss_attn_out", "loss_attn_out"),
+                                    ("distill_loss_attn_map", "loss_attn_map"), ("distill_loss_hidden", "loss_hidden"),
+                                    ("distill_loss_every", "loss_every")):
+                    if getattr(args, _flag) is not None:
+                        _distill_over[_key] = getattr(args, _flag)
                 if args.distill_draw_len is not None:
                     _distill_over["distill_draw_len"] = args.distill_draw_len
                 if args.distill_cont is not None:
