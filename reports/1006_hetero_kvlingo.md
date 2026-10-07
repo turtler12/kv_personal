@@ -295,6 +295,14 @@ ridge −.020 (n.s.), heterofold −.095.
 | gold answer contains a number | 161 | .66 | .75 | .26 | .21 | .36 |
 | no number in the answer | 239 | .66 | .81 | .45 | .44 | .64 |
 
+**Pipeline controls (rule out a bug):**
+- **Exact identity mapper, 8B→8B** (`tools/identity_mapper.py`): each layer mapped to itself, run through the normal
+  transfer path. It scores **.790 vs the 8B native .7875**, with the same predicted letter on 399/400 questions, so the
+  transfer machinery and scoring are clean on LongHealth.
+- **4B→8B** with the same three mappers (4B native .770, 8B native .788): ridge .612, heterofold-recolor .688,
+  **kvlingo .772** (= the 4B native). From a closer source model, transfer carries the record over fully, numbers
+  included.
+
 **Diagnosis: the mapped cache keeps the gist of the record but loses exact numeric details.** On numeric questions
 (doses, durations, sizes, lab values in dense tables) transfers are near chance (.20). On the rest, kvlingo matches
 the 1.7B native. LongHealth hinges on exact numbers in 40% of its questions; QuALITY and BAMBOO rarely do.

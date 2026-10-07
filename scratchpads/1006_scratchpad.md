@@ -531,3 +531,7 @@ KV (d150 vs d500) −.029 (w/o −.045).
 - Eval-matched 2-fold −.285 / −.312; FineWeb 43×2k sibling −.265 / −.217. → none explains it (rule: +.10 for 2 of 3).
 - By type: numeric-gold questions (161) 1.7B .66 / 8B .75 / ridge .26 / HF .21 / KV .36; non-numeric (239) .66 / .81 / .45 / .44 / .64.
   ⇒ the transfers lose exact numbers in dense tables; the gist survives. Not a bug. Next: 1.7B→8B needle; number-dense distillation.
+#### 09:45 UTC: LongHealth controls
+- Identity mapper 8B→8B: .790 vs native .7875, same letter 399/400 → the pipeline is clean (no bug).
+- 4B→8B: 4B native .770; ridge .612, HF .688, KV .772 (= 4B native). ⇒ the 1.7B→8B drop is 1.7B→8B mapping fidelity
+  (exact numbers lost), not a LongHealth problem.
