@@ -10,6 +10,14 @@ Every needle number below is labelled with its set. Natives score 1.00 on both.
 
 ## TL;DR
 
+0. **Headline (1.7B→8B, added last):** with a big target, the dense maps clearly beat the small native on
+   both short and long QA, with ContractNLI excluded, after Holm.
+   - **KVLingo-dense (500):** SHORT **+.075**, LONG **+.105** (w/o CNLI +.079); all six benchmarks survive Holm.
+   - **HeteroFold base-only:** SHORT **+.040**, LONG **+.083** (w/o CNLI +.062).
+   - **Ridge-1k** does not gain: LONG w/o CNLI −.086.
+   - The 1.7B→4B and 4B→8B gains below are small because the native gap there is small (4B→8B) or
+     1.7B→4B fidelity is limited.
+
 1. **For HeteroFold, the lever is the closed-form base fit, not the learned stage.** Fit the Recolor base
    on long FineWeb docs (16k tokens, 50 docs) sampled densely (every 16th position).
    - **Result:** .975 confirm (1.00 up to 8k, .95 at 16k, .90 at 32k). HeteroFold-1k scores .842.
@@ -43,10 +51,12 @@ Every needle number below is labelled with its set. Natives score 1.00 on both.
    - 4B→8B: SHORT +.010 (n.s.), LONG w/o ContractNLI −.026 [−.047, −.005].
    - There is no clean QA winner between them.
 
-**Recommendation.** Use **HeteroFold base-only on a dense 16k FineWeb fit**. It is the simplest pipeline
-(closed form, no gradient stage) with the best needle. On QA it is ≥ A→A on both pairs, with the nominal
-short-QA gain on 4B→8B. **KVLingo-dense (500)** is the alternative when short QA matters more than 16–32k
-retrieval: it has the only Holm-surviving pooled gain, but lower needle accuracy.
+**Recommendation.**
+- **For QA transfer, use KVLingo-dense (500 distillation docs).** It is the best or tied-best map on QA in
+  every pair and the largest win on 1.7B→8B (beats HeteroFold base-only on short QA by +.035).
+- **For long-context retrieval, or the simplest pipeline, use HeteroFold base-only on a dense 16k FineWeb
+  fit.** It has the best needle (.975 vs .925) and no gradient stage, and is a close second on QA.
+- Both need the dense 16k FineWeb base. The 1k-base maps never beat A→A.
 
 ## Methods compared (final configs)
 
@@ -186,6 +196,25 @@ All CIs below are **benchmark-stratified bootstraps**: questions for short QA, w
   both dense HeteroFold maps keep A→A.
 - The dense Recolor/KVLingo maps keep A→A on long QA, and all three nominally beat it on short QA.
 - Long-QA headroom (B→B − A→A) is only ~.03 here, so holding A→A is the meaningful outcome.
+
+### 1.7B→8B: winners only, plus Ridge-1k reference (A→A 1.7B: short .571, long .582 · B→B 8B: long .756/.660/.869)
+
+Added after the 4B→8B finals; same configs, no sweeping. This pair has the largest native gap, so it shows
+best whether the transfer adds the big model's ability.
+
+| config | SHORT Δ | LONG Δ | LONG w/o CNLI Δ | per-benchmark, Holm-surviving |
+|---|---|---|---|---|
+| Ridge-1k | +.010 [−.011,+.031] | −.077 [−.159,+.006] | **−.086 [−.137,−.035]** | HellaSwag +.054; BAMBOO −.167 |
+| HeteroFold-dense base only | **+.040 [+.021,+.061]** | **+.083 [+.031,+.142]** | **+.062 [+.019,+.101]** | HellaSwag +.052 |
+| KVLingo-dense (500) | **+.075 [+.055,+.095]** | **+.105 [+.051,+.164]** | **+.079 [+.038,+.119]** | all six (HellaSwag +.100, PIQA +.032, ARC-C +.094, QuALITY +.072, CNLI +.136, BAMBOO +.119) |
+
+- **Finals Holm** (3 configs × {SHORT, LONG}): all four HeteroFold/KVLingo gains survive (largest p .003, adj ≤ .009).
+  Ridge-1k does not gain.
+- **Head-to-head, KVLingo − HeteroFold base-only:** SHORT **+.035 [+.020, +.051]**; LONG +.022 [−.002, +.047] (n.s.).
+- **Gap closed:** KVLingo-dense recovers QuALITY .658 vs .586 (1.7B) / .756 (8B), and BAMBOO .798 vs .679 / .869.
+  Roughly 40–60% of the small-to-big gap on long QA.
+- **These are the night's clearest wins over the small native.** They hold without ContractNLI, and they
+  are not at the 4B→8B ceiling.
 
 ## 3. Controls and caveats
 
