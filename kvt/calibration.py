@@ -97,7 +97,7 @@ def select_calibration_tokens(
     extra = {}
     count = min(requested * oversample, spec.scan_limit)
     if evalmatched.is_evalmatched(spec.dataset):  # local eval-matched long-QA corpus (opt-in experiment)
-        pool = evalmatched.records()
+        pool = evalmatched.records(evalmatched.corpus_name(spec.dataset))
         extra = {"dataset_loader": lambda *a, **k: pool}
         count = min(count, len(pool))  # small finite corpus: rank ALL of it, then the length filter
     manifest = load_and_select_dataset_samples(
@@ -218,10 +218,10 @@ def fineweb_at(length: int, *, train_sequences: int = 50, selection_prompts: int
     )
 
 
-def _evalmatched_pin() -> DatasetPin:
+def _evalmatched_pin(name: str = "longqa") -> DatasetPin:
     from .evalmatched import pin
 
-    return pin()
+    return pin(name)
 
 
 class _Calibrations(dict):
@@ -299,5 +299,11 @@ CALIBRATIONS: dict[str, CalibrationSpec] = _Calibrations({
     # the exact prefill-span text, stride 2 -> 1024 fitted positions/doc x 50 docs (= fineweb-16k-s16's
     # sample count). Test documents = the unchanged eval documents (none of them is in the corpus).
     "evalmatched-longqa": CalibrationSpec(dataset=_evalmatched_pin(), sequence_length=2048, capture_stride=2),
+    # PER-BENCHMARK eval-matched corpora (the intended design): each long-QA benchmark's mapper is fit only on
+    # that benchmark's own non-eval documents (kvt/evalmatched.py). Same 2048-token prefixes, stride 2.
+    "evalmatched-quality": CalibrationSpec(dataset=_evalmatched_pin("quality"), sequence_length=2048, capture_stride=2),
+    "evalmatched-contractnli": CalibrationSpec(dataset=_evalmatched_pin("contractnli"), sequence_length=2048,
+                                               capture_stride=2),
+    "evalmatched-bamboo": CalibrationSpec(dataset=_evalmatched_pin("bamboo"), sequence_length=2048, capture_stride=2),
 })
 DEFAULT_CALIBRATION = "fineweb-1k"
