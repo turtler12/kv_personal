@@ -788,6 +788,83 @@ def scaling_evals_plot(a: str, b: str) -> None:
     print(f"wrote {out}")
 
 
+METHODS_1_7_8 = [  # (label, cfg, colour); baselines first. Same base/adapters/docs/steps within the KVLingo family.
+    ("heterofold-recolor-50x16k", "hf_d50_nocal@fineweb-16k-s16", "#7209b7"),
+    ("kvlingo (final-logit KL) [baseline]", "kv_r16_d500_v2@fineweb-16k-s16", "#06d6a0"),
+    ("+ attn-output, all layers", "kv_r16_d500_v2_ao1@fineweb-16k-s16", "#ef476f"),
+    ("attn-output only (no KL)", "kv_r16_d500_v2_k0_ao1@fineweb-16k-s16", "#ffd166"),
+    ("+ attn-output, every 4 layers", "kv_r16_d500_v2_ao1_e4@fineweb-16k-s16", "#f78c6b"),
+    ("+ attn-map KL, every 4", "kv_r16_d500_v2_am1_e4@fineweb-16k-s16", "#118ab2"),
+    ("+ hidden-state, every 4", "kv_r16_d500_v2_hs10_e4@fineweb-16k-s16", "#073b4c"),
+    ("kvlingo, 1k ctx (>=4k doc pool)", "kv_r16_d500_D4k_v2@fineweb-16k-s16", "#8ecae6"),
+    ("kvlingo, 4k ctx (same docs)", "kv_r16_d500_L4k_D4k_v2@fineweb-16k-s16", "#219ebc"),
+    ("ridge-50x16k", "ridge16k_s16", "#f4a261"),
+    ("retrieval-weighted ridge-50x16k", "rwridge16k_s16", "#e76f51"),
+]
+
+
+def methods_plot(a: str, b: str) -> None:
+    """methods_<A>-<B>.png: new methods vs baselines. Left: needle accuracy by context length (screen set);
+    right: QA accuracy (LongHealth, ContractNLI, HellaSwag) with 95% CIs, natives as dashed lines.
+    Only fully-scored methods are drawn."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    PLOTS.mkdir(parents=True, exist_ok=True)
+    lens = [int(x.split("_")[1][:-1]) for x in NEEDLE2]
+    benches = [("longhealth", True, "LongHealth"), ("contractnli", True, "ContractNLI"), ("hellaswag", False, "HellaSwag")]
+    fig, axes = plt.subplots(1, 1 + len(benches), figsize=(6.5 + 4.2 * len(benches), 5.8),
+                             gridspec_kw={"width_ratios": [1.6] + [1] * len(benches)})
+    ax = axes[0]
+    for tag, model, shade in (("1.7B native", a, "0.6"), ("8B native", b, "0.1")):
+        per = [rows_native(model, x) for x in NEEDLE2]
+        ax.plot(lens, [np.mean([v[0] for v in d.values()]) if d else np.nan for d in per], "--", color=shade, lw=2, label=tag)
+    drawn = []
+    for label, cfg, color in METHODS_1_7_8:
+        try:
+            per = [rows_transfer(cfg, a, b, x) for x in NEEDLE2]
+        except SystemExit:
+            continue
+        if not all(len(d) >= 38 for d in per):
+            continue
+        drawn.append(label)
+        pooled = _pool(per)
+        ax.plot(lens, [np.mean([v[0] for v in d.values()]) for d in per], "-o", color=color, lw=1.8, ms=5,
+                label=f"{label} ({np.mean([v[0] for v in pooled.values()]):.2f})")
+    ax.set_xscale("log", base=2); ax.set_xticks(lens); ax.set_xticklabels([f"{l}k" for l in lens])
+    ax.set_ylim(-0.03, 1.05); ax.grid(True, alpha=0.25); ax.set_xlabel("context length")
+    ax.set_ylabel("needle accuracy (screen set, 40/length)"); ax.set_title(f"needle {a}→{b}")
+    ax.legend(fontsize=7, loc="lower left")
+    for j, (bench, split, title) in enumerate(benches, start=1):
+        ax = axes[j]
+        nat = {w: qa_rows(w, a, b, bench, split) for w in ("A", "B")}
+        for w, shade in (("A", "0.6"), ("B", "0.1")):
+            if nat[w]:
+                ax.axhline(np.mean([v[0] for v in nat[w].values()]), color=shade, ls="--", lw=1.5)
+        need = int(0.98 * max(1, len(nat["A"])))
+        xs = 0
+        for label, cfg, color in METHODS_1_7_8:
+            try:
+                rows = qa_rows(cfg, a, b, bench, split)
+            except SystemExit:
+                continue
+            if len(rows) < need:
+                continue
+            v = np.array([q[0] for q in rows.values()], dtype=float)
+            m = float(v.mean()); lo, hi = ci(v)
+            ax.errorbar([xs], [m], yerr=[[m - lo], [hi - m]], fmt="o", color=color, ms=7, capsize=3)
+            ax.annotate(f"{m:.3f}", (xs, m), textcoords="offset points", xytext=(6, -3), fontsize=7, color=color)
+            xs += 1
+        ax.set_xticks([]); ax.set_title(f"{title} (dashed: {a} / {b} native)", fontsize=10)
+        ax.set_ylabel("accuracy"); ax.grid(True, axis="y", alpha=0.25)
+    fig.suptitle(f"New methods vs baselines, {a}→{b}: KVLingo family = same base, adapters, 500 docs, 400 steps; "
+                 f"only the training target differs", fontsize=11, y=1.02)
+    out = PLOTS / f"methods_{a}-{b}.png"
+    fig.tight_layout(); fig.savefig(out, dpi=140, bbox_inches="tight"); plt.close(fig)
+    print(f"wrote {out}  methods drawn: {drawn}")
+
+
 def docs_plot(a: str, b: str) -> None:
     """needle_<A>-<B>_ntrain_sweep.png: learned-stage n_docs sweeps on the dense 16k base (screen set,
     pooled over 1k/8k/16k/32k). KVLingo: distillation docs (rank 16, 400 steps). HeteroFold: attention-
@@ -900,7 +977,7 @@ def default_cfgs() -> list[str]:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["jobs", "require", "summary", "plots", "delta", "abspos", "qadelta", "n2", "n2c", "qonly", "final_needle", "docs_plot", "scaling_plot", "scaling_evals_plot"])
+    ap.add_argument("cmd", choices=["jobs", "require", "summary", "plots", "delta", "abspos", "qadelta", "n2", "n2c", "qonly", "final_needle", "docs_plot", "scaling_plot", "methods_plot", "scaling_evals_plot"])
     ap.add_argument("cfgs", nargs="*")
     ap.add_argument("--pair", default="1.7B-4B")
     ap.add_argument("--what", default="fit,needle")
@@ -926,6 +1003,8 @@ def main() -> None:
         delta_cmd(args.cfgs[0], args.cfgs[1], a, b, NEEDLE2 if args.set == "n2" else NEEDLE2C)
     elif args.cmd in ("n2", "n2c"):
         print("\n".join(needle2_table(a, b, args.cfgs, NEEDLE2 if args.cmd == "n2" else NEEDLE2C)))
+    elif args.cmd == "methods_plot":
+        methods_plot(a, b)
     elif args.cmd == "scaling_evals_plot":
         scaling_evals_plot(a, b)
     elif args.cmd == "scaling_plot":
