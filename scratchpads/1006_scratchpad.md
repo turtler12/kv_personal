@@ -481,3 +481,13 @@ Corrections from the debate:
 vs A→A: ridge-EM +.020 / w/o CNLI −.021; HF-EM **+.126 / +.075**; KV-EM +.077 / +.034.
 EM − FineWeb sibling: ridge (vs 50x1k) +.098 (w/o +.065; confounded with 1k vs 2k-dense); HF +.043 (w/o +.014 n.s.);
 KV (d150 vs d500) −.029 (w/o −.045).
+
+### Iter 15 (04:20 UTC): eval-matched REDONE PER BENCHMARK (user: the mixed pool defeated the purpose)
+- Purged every mixed `evalmatched-longqa*` artifact: 24 mapper/selection files, 15 manifest rows, 13,756 cached rows;
+  removed the corpus, preset and builder.
+- New corpora = all HF splits minus the evaluated documents: QuALITY 237 (excl. 28 eval), ContractNLI 576
+  (excl. 29 eval + 1 dup), BAMBOO 25 (paperqa_16k's 22 are all eval).
+- Docs = min(avail, sibling): base 50 + 6 sel × 2048 tok, stride 2 (BAMBOO 20 + 4); KV distill = all remaining (156 / 404; none for BAMBOO).
+  Same base docs across methods within a benchmark.
+- Each mapper is scored only on its own benchmark (job kind long_<bench>). Pairs 1.7→4, 4→8, 1.7→8.
+  Queued AHEAD of the scaling sweep.
