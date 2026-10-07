@@ -585,3 +585,20 @@ never remove results without confirming scope (the archive was restored); eval-m
 2. 1.7B→8B short scaling run: Recolor 16k n50/n100/n200 and KVLingo d500_v2 / d1000_s800 on LongHealth + ContractNLI + HellaSwag
    → `plots/scaling_evals_1.7B-8B.png`.
 `tools/refresh_plots.sh` regenerates all plots + doc.md.
+
+### Iter 19 (14:30 UTC 10-07; overnight /goal): conclusive scaling on 1.7B→8B, then new methods
+**Phase A grid (audited):** one knob per line; stride 16, base length 16k, learned-stage doc length 1k, epochs/passes fixed.
+Every point gets n2 (needle 1k/8k/16k/32k), HellaSwag, ContractNLI, LongHealth. "Works" = beats the 1.7B native on QA;
+needle ≈ native.
+- R  Recolor base docs 50/100/200 (`hf_d50_nocal@fineweb-16k-s16[-n100|-n200]`).
+- C  HF calibration docs 50/200/500 × 1k, 4 epochs, on the 50×16k base (`hf_d{N}_cs1k_v2`). _v2 forces fresh fits: the
+     held-out block is now first and fixed across N (attn_calib heldout_first); old fits used train-first.
+- K  KVLingo distill docs 200/500/1000 at 6.4 passes (`kv_r16_d200_s160`, `kv_r16_d500_v2`, `kv_r16_d1000_s800`);
+     2000 (`_s1600`) only if 1000 ≥ 500 (gate; needs timeout > 80 min on 8B).
+- KB KVLingo base docs 50 vs 200 (`kv_r16_d500_v2@fineweb-16k-s16-n200`, `--fit-device cpu`: the GPU fit would OOM at ~80 GB).
+  Same 500 distill docs (identity-disjoint; the extra base docs lie outside the 1k distill window).
+Audit caveats: KV checkpoints every 50 steps regardless of size (d200 has 4 candidates, d1000 16); the 1.7B→4B
+calibration points (.956/.881/.575) used the old held-out order.
+**Phase B (new methods, code done, CPU-tested):** per-layer distillation targets on the same adapters/docs/steps as
+kv_r16_d500_v2 — `_ao` attention output (user's idea), `_am` attention map KL, `_hs` hidden state, `_e<N>` every N layers,
+`_k0` drops the final-logit KL. A critic subagent is choosing the run list.
