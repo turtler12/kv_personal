@@ -7,6 +7,10 @@ fit only on that benchmark's own kind of document:
   - ``quality``      : QuALITY articles (train + validation splits),
   - ``contractnli``  : ContractNLI contracts (contractnli_b train + validation + test),
   - ``bamboo``       : BAMBOO PaperQA papers (paperqa_4k + paperqa_16k raw files, every parseable line).
+  - ``longhealth_f1`` / ``longhealth_f2``: LongHealth has only 20 patients and ALL are evaluated, so it uses a
+    2-FOLD PATIENT SPLIT: f1 = records of patients 01-10 (scores patients 11-20), f2 = patients 11-20 (scores
+    01-10). Each patient record is cut into consecutive ~2048-token windows (one record ~10-13k tokens).
+    The fold mapper is only ever scored on the OTHER fold's patients (enforced in tools/sweep1006.qa_rows).
 
 Each corpus holds the prefill-span text (exactly the benchmark's ``context``, e.g. "Contract:\\n<premise>\\n\\n")
 of every document of that benchmark EXCEPT the documents the eval actually scores (the 500 evaluated rows'
@@ -34,6 +38,15 @@ SPLIT = "train"
 EVAL_EXAMPLES = 500  # the long-QA evals score --examples 500 (BAMBOO has fewer rows -> all of them)
 # corpus name -> the benchmark whose evaluated documents are excluded
 BENCH = {"quality": "quality", "contractnli": "contractnli", "bamboo": "bamboo_paperqa_16k"}
+LONGHEALTH_FOLDS = {"longhealth_f1": [f"patient_{i:02d}" for i in range(1, 11)],
+                    "longhealth_f2": [f"patient_{i:02d}" for i in range(11, 21)]}
+LH_WINDOW = 2100  # tokens per window before re-tokenisation (selection then clips to the preset's 2048)
+
+
+def longhealth_test_patients(fold: str) -> set[str]:
+    """Patients a fold's mapper may be scored on: exactly the OTHER fold's patients."""
+    train = set(LONGHEALTH_FOLDS[fold])
+    return {p for f, ps in LONGHEALTH_FOLDS.items() for p in ps} - train
 
 
 def dataset_id(name: str) -> str:
@@ -121,6 +134,26 @@ def _bamboo_candidates() -> list[tuple[str, str]]:
     return out
 
 
+def _longhealth_windows(fold: str) -> list[tuple[str, str]]:
+    """Consecutive non-overlapping ~LH_WINDOW-token windows of the training fold's patient records."""
+    from transformers import AutoTokenizer
+
+    from .benchmarks.longhealth import _records
+    from .registry import resolve
+
+    p = resolve("1.7B")
+    tok = AutoTokenizer.from_pretrained(p.model_id, revision=p.revision)
+    records = {}
+    for r in _records():
+        records.setdefault(str(r["patient_id"]), r["context_text"])
+    out = []
+    for pid in LONGHEALTH_FOLDS[fold]:
+        ids = tok.encode(records[pid], add_special_tokens=False)
+        for w in range(len(ids) // LH_WINDOW):
+            out.append((f"{pid}-w{w:02d}", tok.decode(ids[w * LH_WINDOW:(w + 1) * LH_WINDOW])))
+    return out
+
+
 CANDIDATES = {"quality": _quality_candidates, "contractnli": _contractnli_candidates, "bamboo": _bamboo_candidates}
 
 
@@ -136,6 +169,12 @@ def _write(path: Path, rows: list[dict[str, Any]]) -> None:
 def build(name: str, force: bool = False) -> Path:
     path = corpus_path(name)
     if path.exists() and not force:
+        return path
+    if name in LONGHEALTH_FOLDS:  # patient split instead of eval-document exclusion (all patients are evaluated)
+        rows = [{"id": i, "source": name, "text": t} for i, t in _longhealth_windows(name)]
+        print(f"[evalmatched] {name}: {len(rows)} windows from patients {LONGHEALTH_FOLDS[name][0]}.."
+              f"{LONGHEALTH_FOLDS[name][-1]} (scored only on the other fold)", flush=True)
+        _write(path, rows)
         return path
     test = eval_doc_keys(BENCH[name])
     rows, dropped = [], 0
