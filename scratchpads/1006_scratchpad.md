@@ -549,3 +549,7 @@ KV (d150 vs d500) −.029 (w/o −.045).
 - Partial: Recolor 16k n100 Δlog p +.05 [+.02, +.08] vs n50 (above the ±.03 reseed noise); n200 +.04 n.s.;
   4k n50 −.25; stride 8 −.09.
 - A waiter refreshes all plots when the sweep ends (last job kv_r16_d500_L4k_v2 n2).
+#### 10:00 UTC (user): REMOVE all repeated-data results
+Archived (not deleted) to /lambda/nfs/OT/kvt/archive_multipass_20261007/: 47 mapper selections (every calibrated HF at 4 passes,
+every KVLingo at ≥6.4 passes, eval-matched included) + 46,680 cached rows; re-check = 0 left. Plots regenerated; report banner
+withdraws every KVLingo / HF+calib number until 1-pass re-runs exist.
