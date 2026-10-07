@@ -622,3 +622,6 @@ Same features, targets, k grid and canonical selection as ridge, but the least s
 KV head. The weight is B's own attention mass on that token from queries ≥1024 positions later (every 64th query; GQA groups
 summed; sinks t<4 excluded), aggregated to the stride window, normalised to mean 1, tempered (^0.5) and clipped to [0.1, 10].
 Comparison: `rwridge16k_s16` vs `ridge16k_s16` (identical 50×16k-s16 docs) on 1.7B→8B, queued after Phase B; GPU smoke first.
+- 14:25 UTC: the rwridge GPU smoke first failed with NaN maps (float32 solve breakdown: dual path, 1024 samples < up to 4096
+  features, weights 0.1–10). Fixed with a float64 re-solve on non-finite (aa446cf); the rerun passes end to end (selected k=4).
+  The smoke k=1 NRMSE of 48 is ill-conditioning of the toy config; check NRMSE in the real 16k-s16 fit (51k samples).
