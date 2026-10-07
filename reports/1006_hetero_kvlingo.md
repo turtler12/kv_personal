@@ -246,6 +246,9 @@ best whether the transfer adds the big model's ability.
 | ridge, 4→8: EM vs FineWeb 50×16k | **+.041 [+.013,+.068]** | +.002 | **+.092** | −.036 | −.003 |
 | heterofold-recolor, 4→8: EM vs FineWeb 50×16k | +.021 [−.001,+.046] | −.018 | **+.070** | −.036 | **−.021 [−.039,−.003]** |
 | kvlingo, 4→8: EM vs FineWeb 50×16k + 500 distill | .000 [−.021,+.021] | .000 | .000 | .000 | .000 |
+| ridge, 1.7→8: EM vs FineWeb 50×1k (the only FineWeb ridge run on 1.7→8) | **+.098 [+.070,+.126]** | **+.064** | **+.136** | +.071 | **+.065 [+.036,+.095]** |
+| heterofold-recolor, 1.7→8: EM vs FineWeb 50×16k | **+.043 [+.017,+.070]** | +.016 | **+.078** | .000 | +.014 [−.019,+.047] |
+| kvlingo, 1.7→8: EM (150 distill) vs FineWeb 50×16k + 500 distill | **−.029 [−.052,−.005]** | **−.038** | −.010 | **−.083** | **−.045 [−.079,−.011]** |
 
 **Reading.**
 - **No general gain.** Excluding ContractNLI, eval-matched fitting is ≈0 or slightly negative in every
@@ -261,6 +264,14 @@ best whether the transfer adds the big model's ability.
   outputs, and disagree on 27 QuALITY / 48 ContractNLI questions. The disagreements cancel exactly.
 - **vs A→A:** eval-matched heterofold-recolor on 1.7→4 is LONG +.077 [+.023, +.143], but only +.034 (n.s.)
   without ContractNLI. On 4→8 it is +.025 / −.009.
+- **1.7B→8B (added later).**
+  - Eval-matched heterofold-recolor vs A→A (1.7B): LONG **+.126 [+.070, +.188]**, w/o CNLI **+.075 [+.033, +.118]**.
+    That is the largest long-QA number here; KVLingo-50×16k FineWeb is +.105 / +.079.
+  - vs its FineWeb sibling, though, the gain is again mostly ContractNLI (+.078; w/o CNLI +.014, n.s.).
+  - Eval-matched ridge beats ridge-50x1k by +.098 (+.065 w/o CNLI). But its sibling is the weak 1k fit;
+    ridge-50x16k was not run on 1.7→8, so this mixes domain with the 16k-vs-1k base effect.
+  - Eval-matched KVLingo is *worse* than FineWeb KVLingo (−.029; −.045 w/o CNLI). It has only 150 distillation
+    docs vs 500, so this mixes domain with distillation volume.
 - **Conclusion:** matching the fit distribution to the eval mostly helps the out-of-domain, degenerate-baseline
   benchmark (ContractNLI). It is not a lever for transfer quality in general. Generic dense FineWeb remains
   the better default, and the user's FineWeb-only rule loses nothing.

@@ -477,3 +477,7 @@ Corrections from the debate:
 - the old fineweb-4k/8k/16k presets use stride L/256, so they were equal-sample sweeps that also changed stride;
 - the HF calib docs sweep already had fixed passes per doc (4 epochs), so "more calib docs hurt" is clean;
 - the KV distill docs sweep had fixed steps, so it is confounded (rerun above).
+#### 04:00 UTC: eval-matched 1.7B→8B
+vs A→A: ridge-EM +.020 / w/o CNLI −.021; HF-EM **+.126 / +.075**; KV-EM +.077 / +.034.
+EM − FineWeb sibling: ridge (vs 50x1k) +.098 (w/o +.065; confounded with 1k vs 2k-dense); HF +.043 (w/o +.014 n.s.);
+KV (d150 vs d500) −.029 (w/o −.045).
