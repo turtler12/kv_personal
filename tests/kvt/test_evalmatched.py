@@ -142,3 +142,22 @@ def test_draw_length_truncates_same_docs_and_resolver_tokens(tmp_path, monkeypat
     assert (s2.sequence_length, s2.capture_stride, s2.train_sequences, s2.selection_prompts) == (2048, 2, 20, 4)
     # an existing key is unchanged by the new fields
     assert CALIBRATIONS["fineweb-1k"].key() == "dcd8e69dec64"
+
+
+def test_identity_mapper_reproduces_cache_exactly():
+    import sys
+    from pathlib import Path
+
+    import torch
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
+    from identity_mapper import identity_artifact
+
+    from kvt.mapper import map_source_cache_to_target_cache
+
+    layers, heads, d = 3, 2, 4
+    art = identity_artifact("m", "r", layers, heads, d)
+    cache = [(torch.randn(1, heads, 5, d), torch.randn(1, heads, 5, d)) for _ in range(layers)]
+    out = map_source_cache_to_target_cache(cache, art)
+    for (k, v), layer in zip(cache, out):
+        assert torch.equal(layer.keys, k) and torch.equal(layer.values, v)

@@ -339,6 +339,8 @@ CALIBRATIONS: dict[str, CalibrationSpec] = _Calibrations({
     # Same 800 FineWeb docs as fineweb-16x, chat-wrapped -> isolates the effect of the format.
     "fineweb-chat-16x": CalibrationSpec(train_sequences=800, selection_prompts=10, chat_wrap=True),
     "chat-smoke": CalibrationSpec(train_sequences=6, selection_prompts=2, chat_wrap=True),
+    # Pipeline control only (tools/identity_mapper.py): store slot for an exact identity mapper A == A.
+    "identity-control": CalibrationSpec(tag="identity-control"),
     # PER-BENCHMARK eval-matched corpora (the intended design): each long-QA benchmark's mapper is fit only on
     # that benchmark's own non-eval documents (kvt/evalmatched.py). Same 2048-token prefixes, stride 2.
     # Docs = min(available, FineWeb sibling's 50 base + 6 selection); 2048 tokens at stride 2 = 1024 samples/doc,
