@@ -535,3 +535,12 @@ KV (d150 vs d500) −.029 (w/o −.045).
 - Identity mapper 8B→8B: .790 vs native .7875, same letter 399/400 → the pipeline is clean (no bug).
 - 4B→8B: 4B native .770; ridge .612, HF .688, KV .772 (= 4B native). ⇒ the 1.7B→8B drop is 1.7B→8B mapping fidelity
   (exact numbers lost), not a LongHealth problem.
+
+### Iter 17 (09:00 UTC): scaling sweep, clean versions; plots for the user's return
+- Queued after the audit: length line = the same 50×16k docs truncated to 4k/8k (-t4/-t8, stride 16);
+  KV d500_v2 (identity-disjoint docs, fixed held-out, 6.4 passes); KV distill context: d500_D4k (1k ctx) vs
+  d500_L4k_v2 (4k ctx), same docs (≥4k-token pool).
+- New `scaling_plot` → plots/scaling_1.7B-4B.png. `tools/refresh_plots.sh` regenerates every plot + doc.md (with a plot index).
+- Partial: Recolor 16k n100 Δlog p +.05 [+.02, +.08] vs n50 (above the ±.03 reseed noise); n200 +.04 n.s.;
+  4k n50 −.25; stride 8 −.09.
+- A waiter refreshes all plots when the sweep ends (last job kv_r16_d500_L4k_v2 n2).
