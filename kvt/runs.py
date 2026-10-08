@@ -9,7 +9,7 @@ from typing import Any
 
 from .artifacts import write_json_atomic
 
-RUN_ROOT = Path(os.environ.get("KVT_RUN_ROOT", "/workspace/kvt/runs"))
+RUN_ROOT = Path(os.environ.get("KVT_RUN_ROOT", str(Path(os.environ.get("KVT_ROOT", "/workspace/lambda_OT/kvt")) / "runs")))
 
 
 def new_run_dir(command: str, *, root: Path | None = None) -> Path:

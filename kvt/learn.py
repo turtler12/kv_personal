@@ -89,6 +89,7 @@ def learn(
     calibrate: bool = True,
     attn_calib_config: Any = None,
     distill_config: Any = None,
+    seed: int | None = None,
 ) -> LearnedMapper:
     """Fit (or reuse) a mapper for prefill(A)->decode(B), selecting k on held-out FineWeb.
 
@@ -106,6 +107,16 @@ def learn(
     if map_method not in {"ridge", "heterofold", "ridge_distill", "rwridge"}:
         raise ValueError("map_method must be 'ridge', 'heterofold', 'ridge_distill', or 'rwridge'")
     spec = calibration  # required: the base documents and their stride are never assumed
+    if seed is not None:  # reproducible learned stages (adapter init, batch order); None = legacy unseeded behaviour
+        import random
+
+        import numpy as np
+
+        torch_ = _torch()
+        random.seed(seed)
+        np.random.seed(seed)
+        torch_.manual_seed(seed)
+        torch_.cuda.manual_seed_all(seed)
     if map_method == "heterofold":
         if k is not None:
             raise ValueError("heterofold uses the paper's fixed 3-layer neighborhood; --k does not apply")

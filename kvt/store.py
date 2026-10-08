@@ -10,7 +10,9 @@ from typing import Any
 
 from .artifacts import cached_sha256, write_json_atomic
 
-MAPPER_ROOT = Path(os.environ.get("KVT_MAPPER_ROOT", "/workspace/kvt/mappers"))
+# Artifact roots: $KVT_<X>_ROOT, else $KVT_ROOT/<x> (KVT_ROOT default = the campaign volume layout on RunPod).
+KVT_ROOT = Path(os.environ.get("KVT_ROOT", "/workspace/lambda_OT/kvt"))
+MAPPER_ROOT = Path(os.environ.get("KVT_MAPPER_ROOT", str(KVT_ROOT / "mappers")))
 
 
 @dataclass(frozen=True, slots=True)

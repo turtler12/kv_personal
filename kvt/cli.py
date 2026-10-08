@@ -176,12 +176,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_front = sub.add_parser("frontier", help="accuracy-vs-latency frontier plot per benchmark")
     p_front.add_argument("--benchmarks", nargs="+", required=True)
     p_front.add_argument("--models", nargs="+", default=["0.6B", "1.7B", "4B", "8B"])
-    p_front.add_argument("--out-dir", default="/workspace/kvt/plots")
+    p_front.add_argument("--out-dir", default=None, help="default: $KVT_PLOT_ROOT, else $KVT_ROOT/plots")
 
     p_plot = sub.add_parser("plot", help="heatmap of (prefill x decode) accuracy per benchmark")
     p_plot.add_argument("--benchmarks", nargs="+", default=["piqa", "hellaswag"])
     p_plot.add_argument("--models", nargs="+", default=["0.6B", "1.7B", "4B"])
-    p_plot.add_argument("--out-dir", default="/workspace/kvt/plots")
+    p_plot.add_argument("--out-dir", default=None, help="default: $KVT_PLOT_ROOT, else $KVT_ROOT/plots")
     return parser
 
 
@@ -323,6 +323,10 @@ def learn_stage_configs(args: Any) -> tuple[Any, Any]:
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
+    if getattr(args, "out_dir", "x") is None:  # plots: explicit env, never a stale hard-coded path
+        import os
+
+        args.out_dir = os.environ.get("KVT_PLOT_ROOT") or str(Path(os.environ.get("KVT_ROOT", "/workspace/lambda_OT/kvt")) / "plots")
     # imports deferred so `kvt --help` / unit tests don't require torch
     if args.command == "learn":
         from .learn import learn
@@ -388,7 +392,7 @@ def main(argv: list[str] | None = None) -> int:
                     lm = learn(args.prefill, decode, k=args.k, device=args.device, dtype=args.dtype,
                                calibration=rc.calibration_spec(), fit_device=args.fit_device,
                                map_method=rc.method, calibrate=rc.calibrate, k_candidates=rc.k_candidates,
-                               ridge_lambda=rc.ridge_lambda,
+                               ridge_lambda=rc.ridge_lambda, seed=rc.seed,
                                attn_calib_config=attn_cfg, distill_config=distill_cfg)
                 else:
                     attn_cfg, distill_cfg = learn_stage_configs(args)

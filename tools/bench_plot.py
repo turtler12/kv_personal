@@ -33,8 +33,8 @@ from kvt import cache as C  # noqa: E402
 from kvt import store  # noqa: E402
 from kvt.calibration import CALIBRATIONS  # noqa: E402
 from kvt.registry import resolve  # noqa: E402
+from kvt.analysis import B, DTYPE, RNG, arm_label, ci, correct, native_vals, sel_digest, transfer_vals  # noqa: E402,F401
 
-DTYPE = "bfloat16"
 SIZES = {"1.7B": 1.7, "4B": 4.0, "8B": 8.0}
 # (prefill, decode, extra x-shift, filled marker): 1.7B->8B sits right of the 4B->8B group, hollow markers
 PAIRS = [("1.7B", "4B", 0.0, True), ("4B", "8B", 0.0, True), ("1.7B", "8B", 1.25, False)]
@@ -72,56 +72,18 @@ EVALMATCHED = [
      {"quality": "evalmatched-quality-kv-r16-d156-s125", "contractnli": "evalmatched-contractnli-kv-r16-d404-s323"},
      "#06d6a0", 0.49),
 ]
-B = 4000
-RNG = np.random.default_rng(0)
 
 
-def correct(path: Path, want: dict) -> dict:
-    """exact_id -> 0/1 for rows whose components match every key in `want` (needle_plot pattern)."""
-    rows = json.loads(path.read_text()).values() if path.exists() else []
-    out = {}
-    for r in rows:
-        if all(r["components"].get(k) == v for k, v in want.items()):
-            v = r["value"].get("correct")
-            if v is not None:
-                out[r["components"]["exact_id"]] = float(v)
-    return out
 
 
-def ci(vals: np.ndarray) -> tuple[float, float]:
-    if len(vals) < 2:
-        return (float("nan"), float("nan"))
-    boots = vals[RNG.integers(0, len(vals), (B, len(vals)))].mean(1)
-    return float(np.percentile(boots, 2.5)), float(np.percentile(boots, 97.5))
 
 
-def sel_digest(prefill: str, decode: str, method: str, calib: str) -> str | None:
-    spec = CALIBRATIONS[calib]
-    path = store.selection_path(prefill, decode, lam=0.01, stride=spec.capture_stride,
-                                standardize=False, calib_key=spec.key(), method=method)
-    return json.loads(path.read_text()).get("selected_digest") if path.exists() else None
 
 
-def arm_label(base: str, calib: str) -> str:
-    return base if calib == "fineweb-1k" else f"{base}@{calib}"
 
 
-def native_vals(model: str, bench_key: str, split: bool) -> np.ndarray:
-    want = {"benchmark": bench_key, "dtype": DTYPE, "arm": "native", "model_id": resolve(model).model_id}
-    if split:
-        want["prefill"] = "amortized-ctx-v1"
-    return np.array(list(correct(C.native_cache(model, bench_key).path, want).values()))
 
 
-def transfer_vals(prefill, decode, method, calib, bench_key, base_arm, split) -> np.ndarray:
-    digest = sel_digest(prefill, decode, method, calib)
-    if digest is None:
-        return np.array([])
-    want = {"benchmark": bench_key, "dtype": DTYPE, "arm": arm_label(base_arm, calib),
-            "mapper_digest": digest}
-    if split:
-        want["prefill"] = "amortized-ctx-v1"
-    return np.array(list(correct(C.transfer_cache(prefill, decode, bench_key).path, want).values()))
 
 
 def fold_union_vals(prefill: str, decode: str, method: str, suffix: str, bench_key: str) -> np.ndarray:
@@ -224,7 +186,7 @@ def plot_benchmark(name: str, *, split: bool, out_dir: Path) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--out-dir", default=os.environ.get("KVT_PLOT_ROOT", "/lambda/nfs/OT/kvt/plots"))
+    ap.add_argument("--out-dir", default=os.environ.get("KVT_PLOT_ROOT", "plots"))
     ap.add_argument("--short", nargs="*", default=["hellaswag", "piqa", "arc_challenge"])
     ap.add_argument("--long", nargs="*", default=["quality", "contractnli", "bamboo_paperqa_16k", "longhealth"])
     args = ap.parse_args()

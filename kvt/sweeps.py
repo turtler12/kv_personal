@@ -62,7 +62,7 @@ def leaves(rc: RunConfig) -> dict[str, Any]:
     out = {f"base.{k}": v for k, v in dataclasses.asdict(rc.base).items()}
     if rc.learned is not None:
         out.update({f"learned.{k}": v for k, v in dataclasses.asdict(rc.learned).items()})
-    for k in ("method", "ridge_lambda", "k_candidates", "kv_nu", "kv_center_ridge", "legacy_v1_doc_order"):
+    for k in ("method", "ridge_lambda", "k_candidates", "kv_nu", "kv_center_ridge", "legacy_v1_doc_order", "seed"):
         out[k] = getattr(rc, k)
     return out
 

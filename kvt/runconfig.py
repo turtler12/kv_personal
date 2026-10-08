@@ -160,6 +160,7 @@ class RunConfig:
     store_tag: str | None = None      # None -> canonical_tag(); legacy runs carry their historical text
     legacy_id: str = ""               # the campaign id this was parsed from (provenance only)
     legacy_v1_doc_order: bool = False  # see LEGACY_V1_NOTE
+    seed: int | None = None           # RNG seed for the fit (adapter init, shuffles); None = unseeded (all legacy runs)
     _preset: str = field(default="", compare=False, repr=False)  # legacy preset name (exact replay)
     _flags: tuple[str, ...] = field(default=(), compare=False, repr=False)
 
@@ -229,6 +230,8 @@ class RunConfig:
                 "kv_nu": self.kv_nu, "kv_center_ridge": self.kv_center_ridge}
         if self.legacy_v1_doc_order:  # different documents than a current fit -> a different run
             core["legacy_v1_doc_order"] = True
+        if self.seed is not None:  # only when set: legacy (unseeded) run hashes are unchanged
+            core["seed"] = self.seed
         return core
 
     def run_hash(self) -> str:
@@ -248,6 +251,10 @@ class RunConfig:
             parts.append(self.learned.slug())
         elif self.method in ("heterofold", "ridge_distill"):
             parts.append("no learned stage")
+        if self.seed is not None:
+            parts.append(f"seed{self.seed}")
+        if self.legacy_v1_doc_order:
+            parts.append("OLD learned-stage doc order")
         return " · ".join(parts)
 
     def to_dict(self) -> dict[str, Any]:
@@ -267,7 +274,8 @@ class RunConfig:
         rc = RunConfig(method=d["method"], base=BaseFit(**d["base"]), learned=learned,
                        ridge_lambda=d["ridge_lambda"], k_candidates=tuple(d["k_candidates"]),
                        kv_nu=d["kv_nu"], kv_center_ridge=d["kv_center_ridge"], store_tag=d["store_tag"],
-                       legacy_id=d.get("legacy_id", ""), legacy_v1_doc_order=d.get("legacy_v1_doc_order", False))
+                       legacy_id=d.get("legacy_id", ""), legacy_v1_doc_order=d.get("legacy_v1_doc_order", False),
+                       seed=d.get("seed"))
         for k, got in (("calib_key", rc.calib_key()), ("run_hash", rc.run_hash())):
             if d.get(k) and d[k] != got:  # a record that no longer rebuilds to itself must never be replayed
                 raise ValueError(f"run config does not rebuild: stored {k} {d[k]} != rebuilt {got} ({d.get('slug')})")

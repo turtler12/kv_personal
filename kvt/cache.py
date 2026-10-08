@@ -29,7 +29,7 @@ from typing import Any
 
 from .artifacts import shared_write_lock, write_json_atomic
 
-CACHE_ROOT = Path(os.environ.get("KVT_CACHE_ROOT", "/workspace/kvt/cache"))
+CACHE_ROOT = Path(os.environ.get("KVT_CACHE_ROOT", str(Path(os.environ.get("KVT_ROOT", "/workspace/lambda_OT/kvt")) / "cache")))
 # Bump when scoring logic changes in a way that invalidates stored results.
 SCORER_VERSION = "1"
 

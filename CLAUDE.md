@@ -65,7 +65,7 @@ A **run** = method + BASE fit + optional LEARNED stage, all fields explicit:
 | `BaseFit` | `corpus` (`fineweb` \| `domain:<pool>` \| `evalmatched:<corpus>`), `n_train`, `n_select`, `context_len`, `stride`, `draw_len` (0 = docs reach `context_len`; N = docs reach N, truncated), `scan_limit`, `extra_pool`, `reseed`, `chat_wrap`, `dedupe`; `samples` = n_train × ⌈context_len/stride⌉ |
 | `CalibStage` (HeteroFold) | `n_train`, `n_heldout`, `context_len`, `epochs`, `rank`, `tail_window`, `lr`, `weight_decay`, `grad_clip`, `init_std`, KL/out weights, `value_eps` |
 | `DistillStage` (KVLingo) | `n_train`, `n_heldout`, `context_len`, `draw_len`, `steps`, `rank`, `continuation`, `eff_batch`, `lr`, … , loss weights; `passes_per_doc` = steps × eff_batch / n_train |
-| `RunConfig` | `method` (`ridge` \| `rwridge` \| `heterofold` \| `ridge_distill`), `base`, `learned`, `ridge_lambda`, `k_candidates`, `kv_nu`, `kv_center_ridge`, `store_tag` |
+| `RunConfig` | `method` (`ridge` \| `rwridge` \| `heterofold` \| `ridge_distill`), `base`, `learned`, `ridge_lambda`, `k_candidates`, `kv_nu`, `kv_center_ridge`, `store_tag`, `seed` (None = unseeded, all legacy runs; set it for new runs) |
 
 * `rc.slug()` — the human name, every knob visible, e.g.
   `heterofold · fineweb n200+6 L16384 s16 scan160000 · calib n200+25 L1024 ep4 rank16 tail64`.
@@ -182,6 +182,9 @@ Arms: A→A / B→B natives, A→B(ctx), A→B(full). Long documents are amortiz
 * Learned-stage settings lived only in a free-text tag → same key could hold different runs. Now: config records,
   collision guard, typed tags.
 * A self-imposed scan window was mistaken for a dataset limit — check that limits are real (`-x` pool).
+* GPU fits are NOT bitwise reproducible run to run, even with `RunConfig.seed` set (backward kernels are
+  non-deterministic; verified 2026-10-09). Compare runs statistically (paired CIs), never by digest; the inference
+  forward IS deterministic (the teacher memo relies on that).
 * Per-prompt cache flushes on network storage under one global lock starved 4 GPUs; HF Hub rate limits (429) killed
   evals; 4 parallel CPU-heavy fits oversubscribed 224 cores. Now: throttled flushes, offline datasets, thread caps.
 

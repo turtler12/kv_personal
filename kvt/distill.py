@@ -490,6 +490,9 @@ class DocObjective:
         # Teacher memo: the teacher pass (target over the whole doc, no grad) is the same every time a doc is
         # revisited (~6.4 passes/doc), so its continuation logits are kept in host RAM within the run, up to
         # $KVT_TEACHER_MEMO_GB (default 24; 0 disables). Exact KL objective only (top-k / per-layer unaffected).
+        # Exactness: the teacher forward (no grad, logits_to_keep) is bitwise deterministic (verified on an A5000 at
+        # 256/1k/4k tokens, 2026-10-09), so replaying the first pass == recomputing it. (Whole-run GPU digests still
+        # differ run to run, memo or not, even seeded: the BACKWARD kernels are non-deterministic.)
         import os
 
         self.teacher_memo: dict[int, Any] = {}
