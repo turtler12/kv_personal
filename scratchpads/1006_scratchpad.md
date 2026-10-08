@@ -733,3 +733,7 @@ Combined ceiling queued: `hf_d200_cs1k_v2@fineweb-16k-s16-n200` (Recolor 200 + c
 ⇒ So far no per-layer objective significantly beats final-logit KL. `ao1` is the best for needle (32k +.05), and `k0_ao1` has the
 best LongHealth of any 50-base KV (−.125) but loses needle. Queued: `ao1` and `k0_ao1` on the n200 KV ceiling base.
 Remaining: hs10_e4 (running), D4k/L4k, ridge/rwridge, ceilings, 1.7B→4B tail. 47 pending (~6–7 h).
+- 00:50 UTC (user): "are the methods additions to KVLingo?" Yes, except `k0_ao1` (attention output only = the user's original
+  idea): needle .875 (32k .60), Δlog p −.074 [−.13,−.03] vs KVLingo; QA tied or better (LH +.018, CNLI +.022, HS −.008; all n.s.);
+  held-out final KL .170 without training on it. Queued the replace-not-add variants for all three objectives:
+  `k0_ao1_e4`, `k0_am1_e4`, `k0_hs10_e4` (after D4k/L4k). Scaling plot now also has Recolor n300 and the KVLingo base line.
