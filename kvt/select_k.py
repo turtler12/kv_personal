@@ -47,6 +47,7 @@ def select_k(
     device: str = "cuda:0",
     dtype: str = "bfloat16",
     map_method: str = "ridge",
+    force: bool = False,
 ) -> dict[str, Any]:
     if map_method not in {"ridge", "rwridge"}:  # rwridge = weighted ridge, same k rule
         raise ValueError(
@@ -62,9 +63,26 @@ def select_k(
     for k in candidates:  # every candidate must be fitted (fit any that are missing)
         rec = store.find(prefill, decode, k=k, **find_kw)
         if rec is None:
+            print(f"select_k {prefill}->{decode}: candidate k={k} is not fitted -> FITTING it now ({map_method}, "
+                  f"calib {spec.key()})", flush=True)
             learn(prefill, decode, k=k, calibration=spec, device=device, dtype=dtype, map_method=map_method)
             rec = store.find(prefill, decode, k=k, **find_kw)
         recs[k] = rec
+
+    # The canonical decision is a pure function of the candidate mappers (+ the fixed selection docs): if the stored
+    # selection was made over exactly these candidates (same k set, same digests), reuse it without loading any
+    # model. (Recomputing could only flip an exact tie via the wall-clock mapping-time tie-break.)
+    sel_path = store.selection_path(prefill, decode, **find_kw)
+    if not force and sel_path.exists():
+        try:
+            prior = json.loads(sel_path.read_text())
+            stored = {int(c["k"]): c.get("digest") for c in prior.get("candidates", [])}
+            if stored == {k: r.digest for k, r in recs.items()} and prior.get("selected_k") in stored:
+                print(f"select_k {prefill}->{decode}: reusing stored decision k={prior['selected_k']} "
+                      f"(same {len(stored)} candidates)", flush=True)
+                return prior
+        except (OSError, json.JSONDecodeError, KeyError, TypeError, ValueError):
+            pass
 
     src = load_model(prefill, device=device, dtype=dtype)
     _, selection = select_calibration_tokens(spec, src.tokenizer)

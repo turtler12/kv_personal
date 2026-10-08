@@ -167,6 +167,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_sel.add_argument("--decode", required=True, action="append")
     p_sel.add_argument("--candidates", nargs="+", type=int, default=[1, 2, 4])
     p_sel.add_argument("--calibration", required=True, help="calibration preset of the fitted candidates")
+    p_sel.add_argument("--force", action="store_true",
+                       help="recompute the canonical decision even if the stored one covers the same candidates")
     p_sel.add_argument("--map-method", choices=["ridge", "heterofold", "ridge_distill", "rwridge"], default="ridge")
 
     p_front = sub.add_parser("frontier", help="accuracy-vs-latency frontier plot per benchmark")
@@ -492,7 +494,7 @@ def main(argv: list[str] | None = None) -> int:
 
         for decode in args.decode:
             res = select_k(args.prefill, decode, candidates=args.candidates, calibration=args.calibration,
-                           device=args.device, dtype=args.dtype, map_method=args.map_method)
+                           device=args.device, dtype=args.dtype, map_method=args.map_method, force=args.force)
             print(json.dumps({k: res[k] for k in ("selected_k", "selection_rule")}))
         return 0
     if args.command == "frontier":
