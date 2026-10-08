@@ -987,3 +987,41 @@ Next: 16k distillation context, and 8k on the n200 base (RunPod, 4×H100).
 - Gutenberg 16k base docs skew to Victorian juvenile adventure novels (with title pages); its 1k calibration docs are mostly magazine sci-fi.
 - EDGAR keeps the hard 80-char line wraps; ContractNLI premises are unwrapped.
 **Also:** Recolor fits switched to `--fit-device cuda` at 08:29 after CPU-stat fits took >50 min under contention. On GPU they take ~10 min.
+
+### HOURLY SUMMARY Thu Oct  8 09:31 UTC 2026
+**Queue:** 124 pending, down from 137. Done since 08:32: 21 jobs, all rc 0 (13 fits, 8 Recolor n2c). The `ridge@32k-s16-n25-x` rerun on CPU (gpu1, started 09:03) is still running: k=2 held-out NRMSE .398, not finished yet.
+- Running: gpu0 `hf_d50@16k-n100` n2c (10 min, log idle 8 min, 0% GPU, 2000% CPU); gpu1 `ridge@32k-n25-x` fit (CPU); gpu2 `ridge@32k-s16-x` fit (CPU, log idle 24 min); gpu3 `hf_d50@16k-s16` n2c (all 6 lengths).
+**Matched-data needle n2c, Recolor `hf_d50_nocal` (1k / 8k / 32k | pooled acc | pooled log p):**
+- 51.2k samples: 25×32k-x 1.00/.95/.80 | .917 | −.343. 50×16k is running. 100×8k 1.00/1.00/.80 | .933 | −.205. 200×4k 1.00/1.00/.85 | .950 | −.152. 800×1k 1.00/1.00/.90 | .967 | −.115.
+- 102.4k samples: 50×32k-x is pending. 100×16k is running. 200×8k 1.00/1.00/.80 | .933 | −.185. 400×4k 1.00/1.00/.85 | .950 | −.138. 1600×1k 1.00/1.00/.85 | .950 | −.151.
+- Ridge: no n2c rows yet. 8 ridge fits plus `ridge16k_s16` are done, but their n2c jobs sit at the head of the queue waiting for a GPU slot.
+**Paired deltas (log p / acc at 32k):**
+- 51.2k, 25×32k − 800×1k: 32k Δlog p **−.50 [−1.09,−.08]**, Δacc −.10 [−.25,0]; pooled Δlog p **−.23 [−.42,−.08]**.
+- 51.2k, 100×8k − 800×1k: 32k Δlog p −.23 [−.54,−.003], Δacc −.10 [−.25,0].
+- 51.2k, 25×32k − 100×8k: 32k −.27 [−.79,+.18], n.s.
+- 102.4k, 200×8k − 1600×1k: 32k −.10 [−.43,+.13], n.s.
+- 1k only, 1600 − 800 docs (twice the samples): 32k −.10 [−.29,+.04], n.s.
+- **Verdict:** at equal samples, longer docs do not help the 32k needle. At 51.2k they hurt log p (monotone, CI excludes 0), but accuracy ties (every acc CI touches 0; n=20 per length). At 102.4k the result is a tie so far. Doubling samples does nothing. Pending: 16k rows, 32k-x@102.4k, all ridge.
+**Domain-matched / KVLingo n200 L8k vs D8k:** nothing new. No domain fits and no n200 n2/QA jobs have run yet.
+**Flags:**
+- Failures: none.
+- GPUs: 2 of 4 GPU slots are held by CPU-only ridge fits at 0% util, which blocks the ridge n2c jobs. `ridge@32k-s16-x` is quiet, and its 4800 s timeout means it could be killed at ~10:25.
+- Both 16k n2c evals hit a map-cache miss: gpu3 is redoing "Recolor base fit" + a calibrate pass inside the eval; gpu0 is likely doing the same (CPU-bound). Node load is 135 on 224 cores.
+- Device mix (believed to be float tolerance, see 08:50): the 8k/4k/1k Recolor fits (after 08:29) and 25×32k-x were fit with stats on GPU (cuda); 50×32k-x, 16k-s16 and 16k-n100 used stats on CPU.
+- Drain: ~21/h, but that was mostly short fits and evals. 124 remain, including KVLingo fits with 4–13 h timeouts, so drain is likely ≥15:00 UTC.
+- Clear winners: none.
+#### 09:45 UTC INCIDENT: Lambda-fitted mappers were invisible on RunPod → 2 evals silently refit (fixed)
+- **Cause:** manifest rows store ABSOLUTE paths (`/lambda/nfs/OT/kvt/mappers/...`). On RunPod, `store.find` saw "file missing" for every
+  Lambda-fitted mapper, so `evaluate-benchmark` refit inside the eval.
+  - `require` only checked the selection JSON, so it passed.
+  - The two Recolor n2c evals for `hf_d50_nocal@fineweb-16k-s16` and `-n100` (1.7B→8B) refit the base map and overwrote the mapper
+    files in place (NRMSE .45689 vs Lambda .45691; new digests). They were killed during the calibration pass, so no calibrated map was saved.
+  - Lambda was already shut down, so the original files are gone.
+- **Fix (commits dde7420, + require):**
+  - `store._row_to_record` re-roots rows under `MAPPER_ROOT` (sha256 still verified; test added).
+  - `sweep1006 require` now also needs `store.find` to return the selected digest.
+  - Holds released. Only those 2 evals refit (all eval logs since 06:40 checked).
+- **Consequence:** the canonical `hf_d50_nocal@fineweb-16k-s16` / `-n100` (1.7B→8B) maps are now the RunPod refits. Their n2/LH/CNLI/HS
+  are re-run as `*rp` job ids, plus n2c. Older numbers for those two configs (Lambda maps) are superseded.
+- **Also at ~09:00:** `ridge@32k-n25-x` hit a GPU OOM in k-selection. Both 32k ridge fits now use `--fit-device cpu` (other ridge points
+  are GPU fits; equal to float tolerance). All pending jobs are capped at `OMP_NUM_THREADS=56` (load was 370 on 224 cores).
