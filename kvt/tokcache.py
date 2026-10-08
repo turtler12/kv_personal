@@ -28,7 +28,7 @@ tokens, ...) + class name; tokenizers without one are not cached (unless they de
 Location: ``$KVT_TOKCACHE_DIR`` (default ``~/.cache/kvt-tokcache``; use LOCAL disk); ``KVT_TOKCACHE_DIR=off``
 disables the cache. Writes are atomic (temp file + fsync + rename) and one builder per entry holds an
 ``fcntl`` lock while other workers wait for it. Building counts uses ``$KVT_TOKCACHE_PROCS`` (default
-min(16, cpus)) spawned processes running the backend tokenizer (cross-checked against the caller's).
+min(16, cpus)) worker subprocesses running the backend tokenizer (cross-checked against the caller's).
 
 Per-doc token ids: the docs a selection returns are also stored (``<entry>.kvtok.ids/<content sha256>.u32``,
 a prefix of the doc's full encoding at least as long as the eligibility length it was produced for), so a
@@ -46,6 +46,7 @@ import json
 import mmap
 import os
 import struct
+import subprocess
 import sys
 import time
 from collections.abc import Callable, Iterable
@@ -101,19 +102,16 @@ def tokenizer_id(tokenizer: Any) -> str | None:
 
 # ---- token counting (parallel, backend tokenizer; cross-checked against the caller's tokenizer) ----
 
-_WORKER_TOK: Any = None
-
-
-def _worker_init(blob: str) -> None:
-    global _WORKER_TOK
-    os.environ["TOKENIZERS_PARALLELISM"] = "false"
-    from tokenizers import Tokenizer
-
-    _WORKER_TOK = Tokenizer.from_str(blob)
-
-
-def _worker_count(texts: list[str]) -> list[int]:
-    return [len(_WORKER_TOK.encode(t, add_special_tokens=False).ids) for t in texts]
+# Self-contained worker (no kvt / __main__ import, unlike multiprocessing spawn, which would re-run an
+# unguarded calling script): backend tokenizer from a JSON file, texts as a JSON list on stdin.
+_WORKER = """
+import json, os, sys
+os.environ["TOKENIZERS_PARALLELISM"] = "false"
+from tokenizers import Tokenizer
+tok = Tokenizer.from_file(sys.argv[1])
+texts = json.loads(sys.stdin.buffer.read())
+sys.stdout.write(json.dumps([len(tok.encode(t, add_special_tokens=False).ids) for t in texts]))
+"""
 
 
 def _encode_len(tokenizer: Any, text: str) -> int:
@@ -128,19 +126,35 @@ def count_tokens(texts: list[str], tokenizer: Any, *, procs: int | None = None) 
     procs = procs or int(os.environ.get("KVT_TOKCACHE_PROCS", 0) or min(16, os.cpu_count() or 1))
     if blob is None or procs <= 1 or len(texts) < 256:
         return [_encode_len(tokenizer, t) for t in texts]
-    import multiprocessing as mp
+    import tempfile
+    from concurrent.futures import ThreadPoolExecutor
 
-    # chunks by characters so long docs don't serialize one worker
-    chunks: list[list[str]] = [[]]
-    size = 0
-    for t in texts:
-        if size >= 2_000_000 and chunks[-1]:
-            chunks.append([])
-            size = 0
-        chunks[-1].append(t)
+    # ~8 contiguous chunks per worker, balanced by characters
+    per = sum(map(len, texts)) / (8 * procs) + 1
+    bounds, size = [0], 0
+    for i, t in enumerate(texts):
         size += len(t)
-    with mp.get_context("spawn").Pool(procs, initializer=_worker_init, initargs=(blob,)) as pool:
-        counts = [n for part in pool.imap(_worker_count, chunks) for n in part]
+        if size >= per:
+            bounds.append(i + 1)
+            size = 0
+    if bounds[-1] != len(texts):
+        bounds.append(len(texts))
+    env = dict(os.environ, TOKENIZERS_PARALLELISM="false", RAYON_NUM_THREADS="1", OMP_NUM_THREADS="1")
+    with tempfile.TemporaryDirectory(prefix="kvt-tokcount-") as tmp:
+        tok_file = Path(tmp) / "tokenizer.json"
+        tok_file.write_text(blob, encoding="utf-8")
+
+        def run(lo_hi: tuple[int, int]) -> list[int]:
+            lo, hi = lo_hi
+            res = subprocess.run([sys.executable, "-I", "-c", _WORKER, str(tok_file)], env=env, check=True,
+                                 input=json.dumps(texts[lo:hi]).encode(), stdout=subprocess.PIPE)
+            out = json.loads(res.stdout)
+            if len(out) != hi - lo:
+                raise RuntimeError("token-count worker returned a wrong number of counts")
+            return out
+
+        with ThreadPoolExecutor(procs) as ex:
+            counts = [n for part in ex.map(run, zip(bounds, bounds[1:])) for n in part]
     # cross-check the backend against the caller's tokenizer (first, longest and a spread of docs)
     probe = set(range(min(64, len(texts))))
     probe |= set(sorted(range(len(texts)), key=lambda i: -len(texts[i]))[:16])
@@ -457,7 +471,8 @@ def _guard(fn: Callable[[], Any]) -> Any:
     """Run a cached selection; infrastructure failures -> None (caller falls back to the original path)."""
     try:
         return fn()
-    except (_Inconsistent, OSError, RuntimeError, KeyError, struct.error, json.JSONDecodeError) as exc:
+    except (_Inconsistent, OSError, RuntimeError, KeyError, struct.error, json.JSONDecodeError,
+            subprocess.SubprocessError) as exc:
         _log(f"disabled for this call ({type(exc).__name__}: {exc}); using the uncached path")
         return None
 
