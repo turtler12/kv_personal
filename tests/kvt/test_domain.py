@@ -283,3 +283,54 @@ def test_stored_token_counts_select_exactly_what_full_tokenisation_selects(tmp_p
         lrn = disjoint_docs(spec, tok, length=128, n_train=40, n_heldout=10, dataset=p, heldout_first=True)
         picks.append([[tok.inv[d[0]] for d in x] for x in (*base, *lrn)])
     assert picks[0] == picks[1]
+
+
+# ---- the shape the domain runs use: best FineWeb HeteroFold on 1.7B->8B (Recolor 200x16k s16 [+ calib 200x1k]) ----
+
+def _hf_calib_call(kw, monkeypatch):
+    """calibrate_artifact up to its doc draw: the exact disjoint_docs call HeteroFold's calibration makes."""
+    import types
+
+    import kvt.calibration
+    import kvt.registry
+    from kvt.attn_calib import calibrate_artifact
+
+    seen = {}
+
+    def fake_disjoint(spec, tok, **k):
+        seen.update(k, spec=spec)
+        raise _Stop
+
+    monkeypatch.setattr(kvt.registry, "load_model", lambda *a, **k: types.SimpleNamespace(tokenizer=None))
+    monkeypatch.setattr(kvt.calibration, "disjoint_docs", fake_disjoint)
+    with pytest.raises(_Stop):
+        calibrate_artifact("1.7B", "8B", None, k=1, calibration=kw["calibration"], device="cpu",
+                           config=kw["attn_calib_config"])
+    return seen
+
+
+@pytest.mark.parametrize("pool", ("gutenberg-fiction", "atticus-contracts"))
+@pytest.mark.parametrize("inner", ("hf_d50_nocal", "hf_d200_cs1k_v2"))
+def test_n200_heterofold_matches_best_fineweb_field_for_field(pool, inner, monkeypatch):
+    pytest.importorskip("torch")
+    from kvt.registry import FINEWEB
+
+    kd = _learn_kwargs(f"{inner}@domain-{pool}-16k-s16-n200", monkeypatch)
+    kf = _learn_kwargs(f"{inner}@fineweb-16k-s16-n200", monkeypatch)
+    sd, sf = kd["calibration"], kf["calibration"]
+    assert _shape_fields(sd) == _shape_fields(sf)
+    assert (sd.train_sequences, sd.selection_prompts, sd.sequence_length, sd.capture_stride, sd.draw_length) == \
+        (200, 6, 16384, 16, 0)
+    assert sf.dataset == FINEWEB and sf.extra_pool == "" and sd.extra_pool == ""
+    assert sd.dataset.dataset_id == f"kvt-domain/{pool}-v1"
+    assert {k: v for k, v in kd.items() if k != "calibration"} == {k: v for k, v in kf.items() if k != "calibration"}
+    assert kd["map_method"] == "heterofold" and kd["calibrate"] == (inner != "hf_d50_nocal")
+    if inner == "hf_d200_cs1k_v2":
+        cd, cf = _hf_calib_call(kd, monkeypatch), _hf_calib_call(kf, monkeypatch)
+        assert {k: v for k, v in cd.items() if k != "spec"} == {k: v for k, v in cf.items() if k != "spec"}
+        assert (cd["length"], cd["n_train"], cd["n_heldout"], cd["heldout_first"]) == (1024, 200, 25, True)
+        assert cd.get("dataset") is None  # -> spec.dataset: the SAME domain pool as the base docs
+        assert cd["spec"] == sd and cf["spec"] == sf
+        from kvt.attn_calib import AttnCalibConfig
+
+        assert AttnCalibConfig.resolve(kd["attn_calib_config"]).epochs == 4
