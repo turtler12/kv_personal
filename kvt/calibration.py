@@ -434,7 +434,7 @@ CALIBRATIONS: dict[str, CalibrationSpec] = _Calibrations({
     # held-out NRMSE rises from k=2 on (overfitting), i.e. the ridge map is data-limited. 10
     # selection docs keep the stride-1 held-out capture small enough to fit beside 4x train data.
     # n_train doc-count sweep at the default 1024 context (same FineWeb corpus, stride 4): vary only
-    # the number of training documents. fineweb-1k == n50. Used by tools/ntrain_sweep.
+    # the number of training documents. fineweb-1k == n50. (Used by the archived archive/tools/ntrain_sweep.py.)
     "fineweb-n100": replace(FINEWEB_1K, train_sequences=100),
     "fineweb-n200": replace(FINEWEB_1K, train_sequences=200),
     "fineweb-n400": replace(FINEWEB_1K, train_sequences=400, scan_limit=20_000),

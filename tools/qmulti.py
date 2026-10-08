@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Multi-GPU job queue: one worker per GPU, same jobs.txt / done.txt format as tools/q1006_runner.sh.
+"""Multi-GPU job queue: one worker per GPU, same jobs.txt / done.txt format as the retired archive/tools/q1006_runner.sh.
 
     python tools/qmulti.py run [--gpus 0,1,2,3]      # start workers (foreground; use nohup)
     python tools/qmulti.py status                     # running / pending summary
