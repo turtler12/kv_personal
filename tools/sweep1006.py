@@ -627,19 +627,20 @@ def matched_plot(a: str, b: str, method: str = "recolor") -> None:
     import matplotlib.pyplot as plt
 
     PLOTS.mkdir(parents=True, exist_ok=True)
-    lens = [int(x.split("_")[1][:-1]) for x in NEEDLE2C]
+    benches = ["needle2c_1k", "needle2c_8k", "needle2c_32k"]  # matched runs are scored at 3 lengths only
+    lens = [int(x.split("_")[1][:-1]) for x in benches]
     cols = ["#03045e", "#0077b6", "#00b4d8", "#f4a261", "#e76f51"]  # long docs = dark blue ... short docs = orange
     fig, axes = plt.subplots(2, len(MATCHED), figsize=(7 * len(MATCHED), 9), squeeze=False)
     for ci_, (samples, lines) in enumerate(MATCHED.items()):
         top, bot = axes[0][ci_], axes[1][ci_]
         for model, shade in ((a, "0.6"), (b, "0.1")):
-            per = [rows_native(model, x) for x in NEEDLE2C]
+            per = [rows_native(model, x) for x in benches]
             for ax, idx in ((top, 0), (bot, 1)):
                 ax.plot(lens, [np.nanmean([v[idx] for v in d.values()]) if d else np.nan for d in per], "-",
                         color=shade, lw=2.2, label=f"native {model}")
         for (label, preset), color in zip(lines, cols):
             cfg = prefix + preset
-            per = [rows_transfer(cfg, a, b, x) for x in NEEDLE2C]
+            per = [rows_transfer(cfg, a, b, x) for x in benches]
             if not any(per):
                 print(f"[skip] {cfg}: no needle2c rows"); continue
             pooled = _pool(per)
