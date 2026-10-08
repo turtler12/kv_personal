@@ -548,7 +548,15 @@ FINAL_LABELS = {
     "hf_d50_nocal@fineweb-16k-s16": ("heterofold-recolor-50x16k", "#7209b7", "-"),
     "hf_d50_cs4k@fineweb-16k-s16": ("heterofold-recolor-50x16k-calib-50x4k", "#118ab2", "-"),
     "kv_r16_d500@fineweb-16k-s16": ("kvlingo-ridge-50x16k-distill-500x1k", "#06d6a0", "-"),
+    # 32k-token base fits (same 50 docs x 32k, every 16th token): one knob vs the 50x16k lines above
+    "hf_d50_nocal@fineweb-32k-s16-x": ("heterofold-recolor-50x32k", "#3a0ca3", "--"),
+    "kv_r16_d500_v2@fineweb-32k-s16-x": ("kvlingo-ridge-50x32k-distill-500x1k", "#2a9d8f", "--"),
 }
+FINAL_4B = list(FINAL_LABELS)
+FINAL_8B = ["ridge16k_s16", "hf_d50_nocal@fineweb-16k-s16", "hf_d50_nocal@fineweb-32k-s16-x", "kv_r16_d500_v2@fineweb-16k-s16",
+            "kv_r16_d500_v2@fineweb-32k-s16-x", "kv_r16_d500_D8k_v2@fineweb-16k-s16"]
+FINAL_LABELS.update({"kv_r16_d500_v2@fineweb-16k-s16": ("kvlingo-ridge-50x16k-distill-500x1k", "#06d6a0", "-"),
+                     "kv_r16_d500_D8k_v2@fineweb-16k-s16": ("kvlingo-ridge-50x16k-distill-500x8k", "#ef476f", "-")})
 
 
 def final_needle(a: str, b: str, cfgs: list[str]) -> None:
@@ -566,7 +574,7 @@ def final_needle(a: str, b: str, cfgs: list[str]) -> None:
         for ax, idx in ((ax1, 0), (ax2, 1)):
             ax.plot(lens, [np.nanmean([v[idx] for v in d.values()]) if d else np.nan for d in per], "-",
                     color=shade, lw=2.6, label=f"{tag} {model}")
-    for cfg in cfgs or list(FINAL_LABELS):
+    for cfg in cfgs or (FINAL_8B if b == "8B" else FINAL_4B):
         per = [rows_transfer(cfg, a, b, x) for x in NEEDLE2C]
         if not any(per):
             print(f"[skip] {cfg}: no needle2c rows"); continue
