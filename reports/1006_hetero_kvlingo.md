@@ -443,3 +443,36 @@ The vs-1.7B-native gains shrink accordingly:
   - The domain fits use GPU statistics while the FineWeb siblings used CPU (float tolerance).
   - Gutenberg's 16k docs skew to Victorian adventure novels, and EDGAR keeps hard 80-character line wraps that ContractNLI lacks.
     A format mismatch could explain part of the contracts loss.
+
+## HeteroFold long-context ceilings: calibration at 16k / 32k (1.7B→8B, 11:20 UTC)
+**Design.**
+- Base: Recolor 50 docs × 16k or × 32k (stride 16).
+- Calibration: ± attention calibration on 50 docs at the SAME context as the base (16k or 32k), 4 epochs. This uses the new
+  memory-lean `attn_calib` (layer groups; bitwise equal to the old code on CPU).
+- Needle: confirmation set 1k–32k. QA: Δ vs the 1.7B native, doc/patient-clustered CI.
+
+| config | needle pooled / 32k | HellaSwag | LongHealth | ContractNLI |
+|---|---|---|---|---|
+| Recolor 50×16k | .950 / .80 | +.056 | −.318 | +.116 |
+| + calibration 50×16k | .942 / .85 | +.068 | −.270 | +.112 |
+| Recolor 50×32k | .975 / .85 | +.066 | −.223 | +.078 |
+| + calibration 50×32k | .958 / .80 | +.074 | −.230 | +.058 |
+| *ref:* Recolor 200×16k + calibration 200×1k (best HeteroFold) | — | +.074 | **−.142** | **+.136** |
+| *ref:* KVLingo ceiling (200-doc base, distillation 500×1k) | — | **+.106** | **−.135** | **+.136** |
+
+**Paired comparisons.**
+- Calibration at matched context is basically a no-op:
+  - 16k: LongHealth +.048 [+.01,+.09], everything else n.s.;
+  - 32k: all n.s. (LongHealth −.007, ContractNLI −.020, HellaSwag +.008).
+- The 32k ceiling vs the best HeteroFold: LongHealth **−.087 [−.13,−.04]**, long-QA pooled **−.082 [−.13,−.03]**.
+- The 32k ceiling vs the KVLingo ceiling: HellaSwag −.032, LongHealth −.095, ContractNLI −.078 (all CIs exclude 0).
+
+**Conclusion.**
+- **Training at 32k is not the answer for HeteroFold.**
+  - With the 50-doc base, 32k context lifts 32k needle and LongHealth over 50×16k, but that is the "more data" effect from the
+    matched-data grid: 50×32k ≈ 100×16k at equal samples.
+  - Long-context calibration adds nothing on top.
+  - Both 32k ceilings are clearly worse on QA than the 200-doc-base HeteroFold with 1k calibration, and worse than the KVLingo ceiling.
+- **The lever for HeteroFold is the number of docs** (plateau at 200 × 16k), not context length.
+- Recolor 100/200 × 32k (plateau at 32k) and the KVLingo 16k/32k-context distillation runs are still in the queue. KVLingo is the
+  one family where context length (distillation context) did help needle.
