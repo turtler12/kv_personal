@@ -807,6 +807,10 @@ METHODS_1_7_8 = [  # (label, cfg, colour); baselines first. Same base/adapters/d
     ("hidden-state only, every 4 (no KL)", "kv_r16_d500_v2_k0_hs10_e4@fineweb-16k-s16", "#6d597a"),
     ("kvlingo, 1k ctx (>=4k doc pool)", "kv_r16_d500_D4k_v2@fineweb-16k-s16", "#8ecae6"),
     ("kvlingo, 4k ctx (same docs)", "kv_r16_d500_L4k_D4k_v2@fineweb-16k-s16", "#219ebc"),
+    ("kvlingo, 1k ctx (>=8k doc pool)", "kv_r16_d500_D8k_v2@fineweb-16k-s16", "#adb5bd"),
+    ("kvlingo, 8k ctx (same docs)", "kv_r16_d500_L8k_D8k_v2@fineweb-16k-s16", "#023047"),
+    ("kvlingo 200-doc base, 1k ctx (>=4k pool)", "kv_r16_d500_D4k_v2@fineweb-16k-s16-n200", "#ffb4a2"),
+    ("kvlingo 200-doc base, 4k ctx (same docs)", "kv_r16_d500_L4k_D4k_v2@fineweb-16k-s16-n200", "#d00000"),
     ("ridge-50x16k", "ridge16k_s16", "#f4a261"),
     ("retrieval-weighted ridge-50x16k", "rwridge16k_s16", "#e76f51"),
 ]

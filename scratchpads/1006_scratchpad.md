@@ -809,3 +809,12 @@ ETA ~5–6 h, so the queue drains **~07:30–08:30 UTC**.
 - Winners: none. HF ceiling ≤ KVLingo ceiling; D4k = baseline.
 - One-knob check OK: D4k vs baseline changes only the doc pool; L4k vs D4k will change only the distill ctx.
 - L4k vs D4k is pending, so there is no 8k recommendation yet.
+#### 03:35 UTC: DISTILLATION CONTEXT LENGTH helps long-range transfer (1.7B→8B; L4k vs D4k = same 500 docs, same steps, only the ctx)
+| | needle (32k) | log p | LongHealth vs 1.7B | HellaSwag | ContractNLI |
+|---|---|---|---|---|---|
+| D4k (1k ctx) | .894 (.68) | −.313 | −.137 | +.100 | +.158 |
+| L4k (4k ctx) | **.931 (.80)** | **−.208** | **−.100 (best of any method)** | +.080 | +.126 |
+Paired L4k − D4k: needle Δlog p **+.105 [+.04,+.18]** (32k +.281 [+.06,+.52]); LongHealth +.037 [.00,+.07];
+HellaSwag −.020 [−.04,−.00]; ContractNLI −.032 (n.s.). ⇒ supports the objective-mismatch hypothesis (short distill context limits
+long-range transfer). Not yet a clear win over KVLingo (small short-QA cost). Queued: 8k pair `kv_r16_d500_D8k_v2` vs
+`kv_r16_d500_L8k_D8k_v2` (next) and the 4k pair on the n200 ceiling base (after ridge/rwridge).
