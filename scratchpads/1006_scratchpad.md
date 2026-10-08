@@ -1102,3 +1102,32 @@ _Correction to the 10:36 Queue line:_ gpu2 is still running the `hf_d50_nocal@32
 - 12:40 action: queued one-knob refs `kv_r16_d500_D16k_v2@fineweb-16k-s16-x` (GPU) and `kv_r16_d500_D32k_v2@fineweb-32k-s16-x` (--fit-device cpu),
   fit + n2/n2c/LH/CNLI/HS each, timeout 14400. Each differs from L16k / L32k ONLY in --distill-seq-len (same >=Lk doc pool, same
   base, steps and device), like the D4k/D8k refs. They also fill the 3-idle-GPU tail while L32k runs.
+
+### HOURLY SUMMARY Thu Oct  8 13:35 UTC 2026
+**Queue:** 20 pending, including 4 running (was 43). 33 done since 12:33, all rc 0, no failures. Running: gpu0 D8k@16k-s16 n2c (8B, just started). gpu1 L32k_D32k fit (2 h). gpu2 Recolor 32k-n200-x fit (started 13:22). gpu3 `kv_r16_d500_v2@16k-s16` 4B hellaswag. Already finished: D16k and D32k refs (all 5 jobs each), L16k_D16k (all 5), Recolor 4k-n200 and 4k-n400 (all), 32k-n100-x (all).
+**L32k_D32k fit:** step 50/400 logged at 12:45. Best heldout KL .236 @49 (base .521). Peak alloc 32.5 GiB, reserved 33.7. It runs about 65 min per 50 steps, so the fit ends around 20:15–21:00 and its 5 evals end around 21:30. The 48000 s timeout is OK (00:56). The log has been idle 45 min, which is consistent with step 100 landing around 13:50.
+**Drain:** the rest is short: n200-x n2/LH/CNLI/HS after its fit, about 6 4B evals (d200/d500/d1000/d2000 CNLI/HS), and D8k n2c. **gpu0, gpu2 and gpu3 go idle around 14:30–15:00.** After that only L32k runs, so 3 GPUs sit idle for about 6 h. The D16k and D32k refs meant to fill this tail are already done (the D32k CPU fit finished fast).
+**Recolor 32k plateau, 1.7B→8B.** Needle n2 at 1k/8k/16k/32k, with pooled log p:
+- 32k-x (n50) 1/1/1/.95 (−.119). 32k-n100-x 1/1/1/.90 (−.111). 16k-n100 1/1/1/.95 (−.123). 16k-n200 1/1/1/.95 (−.094). n200-x is still fitting.
+- vs A (HS / LH / CNLI / LONG): 32k-x +.066/−.223/+.078/−.056. 32k-n100-x +.068/**−.185**/+.082/−.037. 16k-n100 +.076/−.253/+.096/−.059. 16k-n200 +.084/**−.200**/+.112/−.027.
+- 32k-n100-x − 32k-x: HS +.002, LH +.037 [+.01,+.07] (Holm .08), CNLI +.004, LONG +.019 [.000,+.038] (p .06). A small LongHealth gain from 2× docs, similar to the 16k n100→n200 step (+.053 unpaired). **Not a clear win.**
+- **Equal samples (204.8k), 32k-n100-x − 16k-n200:** HS −.016, LH +.015 [−.04,+.07], CNLI −.030 [−.06,.00], LONG −.010. **A tie.** Neither length plateaus yet on LongHealth. At a fixed sample count, doc length is a wash.
+**Recolor 4k (new, closes the matched set).** Needle n2: 4k-n200 1/1/1/.90 (−.107). 4k-n400 1/1/1/.95 (−.067).
+- vs A: 4k-n200 +.078/−.165/+.066/−.037. 4k-n400 +.092/−.165/+.092/−.022.
+- 4k-n200 − 1k-n800 (51.2k): every Δ is ≤ .012 and all Holm p are 1.0. **A tie.**
+- 4k-n400 − 1k-n1600 (102.4k): HS +.014 [.00,+.03], LH +.005, CNLI +.038 [+.01,+.07] (Holm .045), LONG +.023 [+.001,+.048]. **Only a marginal edge.**
+- 4k-n400 − 4k-n200: a tie (LONG +.014 n.s.).
+- **Matched-data picture on LongHealth:** 1k ≈ 4k (−.165 to −.170) > 8k > 16k/32k (−.19 to −.27). Short docs (≤4k) stay best for Recolor. The best Recolor result is still −.165 vs A.
+**Not read:** the 4B-pair runs and the excluded L16k/D16k/D32k/v2@32k-x.
+**Flags:**
+- No failures.
+- **Tail-idle:** 3 GPUs idle from about 14:30 to about 21:00 with nothing queued.
+- One-knob is OK. The 4k cfg names lack "s16", but their sample counts match (256/doc), so this is just naming.
+- No clear winner. Every Recolor config is still −.165 or worse vs A on LongHealth.
+- 13:40 action (fill 3-GPU tail until L32k ends ~21:00), all 1.7B→8B, each one knob vs an existing point:
+  - Recolor at 204.8k samples, short docs: `hf_d50_nocal@fineweb-4k-n800` and `@fineweb-1k-s16-n3200-sel6`, vs 16k-n200 / 32k-n100-x
+    (same samples, stride 16, 6 sel). Fits use GPU stats; n2c at 1k/8k/32k.
+  - Best HeteroFold with a short-doc base: `hf_d200_cs1k_v2@fineweb-4k-n800` vs `hf_d200_cs1k_v2@fineweb-16k-s16-n200`. Same 204.8k base
+    samples, same calibration 200×1k; only the base split changes.
+  - KVLingo on the 200-doc base: `kv_r16_d500_L16k_D16k_v2@fineweb-16k-s16-n200-x` vs its ref `kv_r16_d500_D16k_v2@fineweb-16k-s16-n200-x`.
+    `--fit-device cpu` like the n200 KV ceiling; only --distill-seq-len differs.
