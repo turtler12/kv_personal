@@ -180,14 +180,12 @@ def fig_domain() -> None:
                      f"non-eval docs, 50 docs × 2k (stride 2) + calib 50×2k", fontsize=9)
         ax.set_ylim(0, 1.0)
         ax.grid(True, axis="y", alpha=0.25)
-    fig.suptitle(f"Training-text distribution, {A}→{B}: domain-matched corpora and the benchmark's OWN documents vs FineWeb, "
-                 "each compared with a FineWeb run of the IDENTICAL shape (only the corpus differs).\n"
-                 "Left group: external domain pools, decontaminated (198 / 215 near-copies removed). Right group: the "
-                 "benchmark's own documents minus every evaluated document. They are too short for the 16k shape "
-                 "(ContractNLI: median 1.9k tokens, 0 docs ≥16k), so the comparison uses 2k docs at stride 2 "
-                 "(same 1,024 samples per doc).\nΔ = paired, document-clustered bootstrap (green = significant gain, "
-                 "red = significant loss).", fontsize=9.5)
-    fig.tight_layout(rect=(0, 0, 1, 0.88))
+    fig.suptitle(f"Training-text distribution, {A}→{B}: each corpus vs a FineWeb run of the IDENTICAL shape (only the corpus differs).\n"
+                 "Left group: external domain pools (decontaminated: 198 / 215 near-copies removed), 200 docs × 16k + calib 200×1k.\n"
+                 "Right group: the benchmark's OWN docs minus every evaluated doc. Too short for 16k (ContractNLI median 1.9k tokens, "
+                 "0 docs ≥16k), so 50 docs × 2k at stride 2 (same 1,024 samples per doc).\n"
+                 "Δ = paired, document-clustered bootstrap (green = significant gain, red = significant loss).", fontsize=9.5)
+    fig.tight_layout(rect=(0, 0, 1, 0.85))
     out = PLOTS / f"domain_matched_{A}-{B}.png"
     fig.savefig(out, dpi=130)
     plt.close(fig)
