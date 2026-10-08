@@ -369,3 +369,36 @@ the next thing to try. 1.7B→8B needle fidelity has not been measured.
   - "position drift explains failures": error is flat with position.
   - "base length is the lever": it is dense sampling over long docs; ridge is non-monotone in length.
   - "+.44 from distillation": +.10 to +.18 vs the best undistilled maps.
+
+## Matched data: is it context length or just more data? (1.7B→8B, 08–10 UTC 10-08; PARTIAL)
+**Design.** Closed-form base maps at EQUAL total fit samples (docs × tokens per doc ÷ stride 16): 51.2k and 102.4k. Only the split
+between few long docs and many short docs changes; stride 16 and 6 held-out selection docs are fixed. Scored on the frozen needle
+confirmation set at 1k / 8k / 32k (20 variations per length). Plots: `plots/needle_matched_{recolor,ridge}_1.7B-8B.png`.
+
+| samples | docs × tokens | Recolor 32k / pooled | ridge 32k / pooled |
+|---|---|---|---|
+| 51.2k | 25 × 32k | .80 / .917 | **.50 / .783** |
+| | 50 × 16k | rerun pending | pending |
+| | 100 × 8k | .80 / .933 | .55 / .800 |
+| | 200 × 4k | .85 / .950 | .30 / .717 |
+| | 800 × 1k | **.90 / .967** | .30 / .717 |
+| 102.4k | 50 × 32k | pending (n2c) | fit running |
+| | 100 × 16k | .80 / .933 | .45 / .783 |
+| | 200 × 8k | .80 / .933 | .60 / .833 |
+| | 400 × 4k | .85 / .950 | .35 / .733 |
+| | 1600 × 1k | .85 / .950 | pending |
+All maps score 1.00 at 1k and 8k (except where noted in the plots), so 32k carries the differences.
+
+**Reading so far.**
+- **Recolor: context length does NOT matter, data does.** At equal samples, many short docs tie or beat few long docs. At 51.2k,
+  800×1k vs 25×32k gives 32k log p +.50 [+.08, +1.09] (pooled +.23 [+.08, +.42]); accuracy differences are n.s. (n=20). Recolor's
+  statistics are position-free, so long documents add nothing beyond more tokens.
+- **Ridge: context length DOES matter.** At 51.2k, 25×32k vs 800×1k: 32k accuracy **+.20 [+.05, +.40]**, log p +.52 [+.13, +.99]
+  (pooled Δlog p +.28 [+.09, +.52]). The 8k-docs points sit in between. Ridge fits the target KV directly, so its map depends on
+  which positions it sees; long-range keys only show up in long documents.
+- Recolor is far better than ridge at 32k in every cell (.80–.90 vs .30–.60), so the "long docs help" effect only applies to the
+  weaker map.
+- **Device caveat:** the new Recolor fits use GPU statistics and the older 16k/32k ones used CPU. The two 32k ridge fits are CPU fits
+  (a GPU fit ran out of memory), the other ridge fits are GPU fits. They agree to float tolerance.
+- **Still pending:** Recolor 50×16k and 50×32k needle (reruns on the refit 16k maps; see the 09:45 incident in the scratchpad),
+  ridge 50×16k, 50×32k and 1600×1k.
