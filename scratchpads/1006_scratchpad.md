@@ -1054,3 +1054,24 @@ Next: 16k distillation context, and 8k on the n200 base (RunPod, 4×H100).
 - One-knob caveats: Recolor 16k maps are RunPod refits (stats on CPU, like 32k-x), while 1k–8k stats were on GPU. Ridge 32k fits ran on CPU, the other ridge fits on GPU. Both believed to be float tolerance.
 - Clear winner: ridge favours long docs (+.20–.25 32k acc). Nothing beats the baseline for Recolor.
 _Correction to the 10:36 Queue line:_ gpu2 is still running the `hf_d50_nocal@32k-x` **n2c** (started 10:30). gpu3 is the one that started `hf_d50_nocal@32k-x` hellaswag, at 10:34, after the d200 contracts fit and CNLI eval finished (10:32 / 10:34).
+
+### HOURLY SUMMARY Thu Oct  8 11:34 UTC 2026
+**Queue:** 59 pending, including 4 running (was 104). 40 done since 10:36, all rc 0. The HF-429 reruns with `HF_DATASETS_OFFLINE=1` all finished rc 0: cs32k ×5, 1k-n800 HS, 8k-n200 ×3, 1k-n1600 ×3, L8k HS, ridge16k ×4.
+**Running:** gpu0 L16k_D16k fit (55m in, step 100/400). gpu1 `hf_d50_nocal@32k-x` 1.7B-4B fit (5m). gpu2 D4k-n200 fit (9m). gpu3 L4k_D4k-n200 fit (8m). Util was 0 on gpu1/gpu3 at the snapshot, but both were just loading models (logs active). No GPU is idle.
+**Drain:**
+- Left: 5 fits not yet started (v2@32k-x 8B and 4B, nocal 32k-n100-x, nocal 32k-n200-x, L32k_D32k) plus about 50 evals. That is about 17 GPU-h of fits and 7 GPU-h of evals.
+- L16k should finish around 13:30–14:00. D4k and L4k around 12:20–12:50.
+- L32k_D32k (7–9 h) is the critical path. It is near the end of jobs.txt, so it probably starts around 13:00–14:00, and the queue drains around 22:00–24:00 UTC.
+- All 4 GPUs stay busy for the next 3 h. Expect a tail of about 4 h from about 18:00 where only L32k runs and 3 GPUs sit idle.
+**KVLingo n200, 1.7B→8B, D8k vs L8k_D8k (one knob: L):**
+- n2 (1k/8k/16k/32k): both 1.00/1.00/.90/.80. Pooled log p −.246 vs −.237.
+- L8k − D8k: HS −.012 [−.03,.00], LH +.030 [.00,+.06] (Holm p .20), CNLI +.002, LONG +.014 [−.004,+.033]. **A tie.**
+- vs A: D8k HS +.092, LH **−.122**, CNLI +.126, LONG +.016 n.s. L8k HS +.080, LH **−.092**, CNLI +.128, LONG +.030 n.s.
+- L4k/D4k n200 and L16k_D16k are not done, so no numbers yet. L16k fit `gpu_peak alloc=54.0GiB reserved=54.7GiB` (steps 50 and 100). Heldout KL .537 at base, .236 at step 100.
+**Recolor matched-data QA vs A (HS / LH / CNLI / LONG). The 4k-n200 and 4k-n400 evals are still pending:**
+- 51.2k: 32k-n25-x +.048/−.265/+.084/−.071. 8k-n100 +.070/−.207/+.098/−.038. 1k-n800 +.076/−.170/+.054/−.046.
+- 102.4k: 32k-x +.066/−.223/+.078/−.056. 16k-n100 +.076/−.253/+.096/−.059. 8k-n200 +.076/−.168/+.038/−.053. 1k-n1600 +.078/−.170/+.054/−.046.
+- **Paired, long − 1k:** 51.2k 32k: HS **−.028 [−.05,−.00]**, LH **−.095 [−.14,−.05]**, CNLI +.030 n.s., LONG −.026 n.s. 102.4k 32k-x: LH **−.052 [−.09,−.01]**, CNLI +.024 n.s., LONG −.010 n.s., HS tie. 102.4k 16k: LH **−.083 [−.12,−.04]**, CNLI **+.042 [+.01,+.07]**, LONG tie.
+- **Verdict:** yes, QA moves with doc length for Recolor. Longer docs hurt LongHealth, CNLI shows a small gain, and pooled LONG is a tie. This matches the Recolor needle trend (flat or worse with long docs).
+- 102.4k n2c is now in: 32k-x 1.00/1.00/1.00/1.00/1.00/.85 (pooled −.141) vs 1k-n1600 1.00/1.00/.85 (pooled −.151, its own lengths). 32k acc is equal, so a tie.
+**Flags:** no failures and no idle GPUs. Drain is more than 3 h. One-knob is OK (D8k→L8k changes only L; Recolor matched pairs change only doc length × count). No clear winner: L8k vs D8k is a tie. Every config is still well below A on LongHealth (−.09 to −.27). Tail-idle risk: L32k_D32k sits last in the queue.
