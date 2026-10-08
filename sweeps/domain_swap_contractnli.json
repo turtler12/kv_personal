@@ -1,0 +1,11 @@
+{
+  "name": "domain-vs-fineweb",
+  "notes": "Corpus-only ablation: best FineWeb HeteroFold shape (Recolor 200x16k + calibration 200x1k) on FineWeb vs EDGAR contracts. Evaluate each ONLY on its own benchmark (ContractNLI).",
+  "base": {"legacy_id": "hf_d200_cs1k_v2@fineweb-16k-s16-n200"},
+  "axis": "base.corpus",
+  "values": ["fineweb", "domain:atticus-contracts"],
+  "couplings": [],
+  "pairs": ["1.7B-8B"],
+  "evals": ["long_contractnli"],
+  "examples": 500
+}

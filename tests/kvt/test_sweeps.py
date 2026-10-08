@@ -62,3 +62,19 @@ class TestSweeps(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestExampleSpecs(unittest.TestCase):
+    def test_every_example_spec_validates(self) -> None:
+        import contextlib
+        import io
+
+        from kvt.sweeps import main
+
+        specs = sorted((Path(__file__).resolve().parents[2] / "sweeps").glob("*.json"))
+        self.assertGreaterEqual(len(specs), 3)
+        for spec in specs:
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                self.assertEqual(main(["show", str(spec)]), 0)
+            self.assertIn("held fixed:", buf.getvalue())
