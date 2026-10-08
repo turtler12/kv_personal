@@ -19,6 +19,7 @@ Subcommands (run on the node, from ~/kv_cache, inside the kvt venv):
 from __future__ import annotations
 
 import argparse
+import os
 import re
 import sys
 from pathlib import Path
@@ -31,7 +32,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from bench_plot import ci, native_vals, sel_digest, transfer_vals  # noqa: E402
 
 Q = Path("/lambda/nfs/OT/kvt/q1006")
-PLOTS = Path("/lambda/nfs/OT/kvt/plots")
+PLOTS = Path(os.environ.get("KVT_PLOT_ROOT", "/lambda/nfs/OT/kvt/plots"))
 BASELINES = ["ridge", "hf_d50", "hf4k_d50"]
 NEEDLE = ["needle_1k", "needle_8k", "needle_32k"]  # screening lengths
 NEEDLE_ALL = ["needle_1k", "needle_2k", "needle_4k", "needle_8k", "needle_16k", "needle_32k"]

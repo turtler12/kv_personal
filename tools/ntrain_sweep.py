@@ -17,6 +17,7 @@ Reads whatever caches exist; missing points are skipped.
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 from pathlib import Path
 
@@ -135,7 +136,7 @@ def needle_plot(a: str, b: str, out_dir: Path) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--out-dir", default="/lambda/nfs/OT/kvt/plots")
+    ap.add_argument("--out-dir", default=os.environ.get("KVT_PLOT_ROOT", "/lambda/nfs/OT/kvt/plots"))
     ap.add_argument("--pairs", nargs="*", default=["1.7B-4B"])
     ap.add_argument("--short", nargs="*", default=["hellaswag", "piqa", "arc_challenge"])
     ap.add_argument("--long", nargs="*", default=["quality", "contractnli", "bamboo_paperqa_16k"])

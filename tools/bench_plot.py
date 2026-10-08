@@ -15,6 +15,7 @@ Writes <out-dir>/<benchmark>_1.7B-4B-8B.png.
 from __future__ import annotations
 
 import argparse
+import os
 import json
 import sys
 from pathlib import Path
@@ -223,7 +224,7 @@ def plot_benchmark(name: str, *, split: bool, out_dir: Path) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--out-dir", default="/lambda/nfs/OT/kvt/plots")
+    ap.add_argument("--out-dir", default=os.environ.get("KVT_PLOT_ROOT", "/lambda/nfs/OT/kvt/plots"))
     ap.add_argument("--short", nargs="*", default=["hellaswag", "piqa", "arc_challenge"])
     ap.add_argument("--long", nargs="*", default=["quality", "contractnli", "bamboo_paperqa_16k", "longhealth"])
     args = ap.parse_args()

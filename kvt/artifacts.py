@@ -66,6 +66,32 @@ def sha256_file(path: str | Path, *, chunk_size: int = 1024 * 1024) -> str:
     return digest.hexdigest()
 
 
+class shared_write_lock:
+    """Optional cross-process lock for read-modify-write of shared JSON files (eval caches, mapper
+    manifests). Active only when env KVT_SHARED_LOCK names a file on a LOCAL filesystem (fcntl locks are
+    unreliable on NFS/geesefs); several queue workers on one machine then serialise their merges.
+    Unset (default) = no-op, i.e. the previous single-runner behaviour."""
+
+    def __enter__(self) -> "shared_write_lock":
+        import os
+
+        self._fh = None
+        lock = os.environ.get("KVT_SHARED_LOCK")
+        if lock:
+            import fcntl
+
+            self._fh = open(lock, "a")
+            fcntl.flock(self._fh, fcntl.LOCK_EX)
+        return self
+
+    def __exit__(self, *exc: Any) -> None:
+        if self._fh is not None:
+            import fcntl
+
+            fcntl.flock(self._fh, fcntl.LOCK_UN)
+            self._fh.close()
+
+
 def write_json_atomic(path: str | Path, payload: Any) -> Path:
     """Atomically write deterministic JSON to ``path``."""
 

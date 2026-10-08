@@ -461,3 +461,39 @@ class TestMultiGpuSharding(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestSharedWriteLock(unittest.TestCase):
+    """Concurrent ResultCache flushes from separate processes must not lose rows when KVT_SHARED_LOCK is set."""
+
+    def test_concurrent_flushes_keep_all_rows(self) -> None:
+        import multiprocessing as mp
+        import os
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "bench.json")
+            lock = os.path.join(d, "lock")
+            ctx = mp.get_context("fork")
+            procs = [ctx.Process(target=_flush_worker, args=(path, lock, w)) for w in range(4)]
+            for p in procs:
+                p.start()
+            for p in procs:
+                p.join()
+            import json
+
+            rows = json.load(open(path))
+            self.assertEqual(len(rows), 4 * 50)
+
+
+def _flush_worker(path: str, lock: str, w: int) -> None:
+    import os
+    from pathlib import Path
+
+    os.environ["KVT_SHARED_LOCK"] = lock
+    from kvt.cache import ResultCache
+
+    for i in range(50):
+        c = ResultCache(Path(path))
+        c.put(f"w{w}-{i}", {"w": w}, {"correct": 1})
+        c.flush()

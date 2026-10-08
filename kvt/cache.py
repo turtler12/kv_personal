@@ -26,7 +26,7 @@ import os
 from pathlib import Path
 from typing import Any
 
-from .artifacts import write_json_atomic
+from .artifacts import shared_write_lock, write_json_atomic
 
 CACHE_ROOT = Path(os.environ.get("KVT_CACHE_ROOT", "/workspace/kvt/cache"))
 # Bump when scoring logic changes in a way that invalidates stored results.
@@ -76,8 +76,9 @@ class ResultCache:
         if self.shard:
             write_json_atomic(shard_path(self.path, self.shard), self._new)
         else:
-            self.data = {**_read(self.path), **self.data}
-            write_json_atomic(self.path, self.data)
+            with shared_write_lock():  # no-op unless KVT_SHARED_LOCK is set (multi-worker queues)
+                self.data = {**_read(self.path), **self.data}
+                write_json_atomic(self.path, self.data)
         self._dirty = False
 
 
@@ -91,12 +92,13 @@ def merge_shards(run: str, root: Path | None = None) -> int:
         main = shard.with_name(shard.name.split(".shard-")[0] + shard.suffix)
         by_main.setdefault(main, []).append(shard)
     for main, shards in by_main.items():
-        data = _read(main)
-        for shard in shards:
-            rows = _read(shard)
-            merged += sum(key not in data for key in rows)
-            data.update(rows)
-        write_json_atomic(main, data)
+        with shared_write_lock():
+            data = _read(main)
+            for shard in shards:
+                rows = _read(shard)
+                merged += sum(key not in data for key in rows)
+                data.update(rows)
+            write_json_atomic(main, data)
         for shard in shards:
             shard.unlink()
     return merged
