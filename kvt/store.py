@@ -79,10 +79,13 @@ def _load_manifest(prefill: str, decode: str) -> list[dict]:
 
 def _row_to_record(row: dict) -> MapperRecord | None:
     path = Path(row["path"])
+    if not path.exists():  # rows store absolute paths; a store copied to another machine/root re-roots here
+        path = MAPPER_ROOT / path.parent.name / path.name
     if not path.exists() or sha256_file(path) != row.get("sha256"):
         return None
     # ``method`` was added later; rows written before it default to the dataclass's "ridge".
-    return MapperRecord(**{key: row[key] for key in MapperRecord.__dataclass_fields__ if key in row})
+    fields = {key: row[key] for key in MapperRecord.__dataclass_fields__ if key in row}
+    return MapperRecord(**{**fields, "path": str(path)})
 
 
 def find(

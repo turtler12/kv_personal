@@ -65,6 +65,31 @@ class TestStorePaths(unittest.TestCase):
                               calib_key="abc123")
         self.assertTrue(str(p).endswith("0.6B-to-1.7B/mapper-k4-l0.01-s4-std0-abc123.safetensors"))
 
+    def test_find_reroots_rows_from_another_machine(self) -> None:
+        """Manifest rows written on another machine carry its absolute paths; find() re-roots them under
+        MAPPER_ROOT (same pair dir + filename) and still verifies the sha256."""
+        import tempfile
+        from unittest import mock
+
+        from kvt.artifacts import sha256_file
+
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(store, "MAPPER_ROOT", Path(tmp)):
+            kw = dict(lam=0.01, stride=16, standardize=False, calib_key="abc123", method="heterofold")
+            p = store.mapper_path("1.7B", "8B", k=0, **kw)
+            p.parent.mkdir(parents=True)
+            p.write_bytes(b"weights")
+            store.selection_path("1.7B", "8B", **kw).write_text(json.dumps({"selected_k": 0}))
+            row = dict(prefill="1.7B", decode="8B", k=0, nrmse=0.4, ridge_lambda=0.01, capture_stride=16,
+                       standardize=False, calib_key="abc123", source_model_id="s", source_revision="r",
+                       target_model_id="t", target_revision="r", path=f"/elsewhere/mappers/1.7B-to-8B/{p.name}",
+                       sha256=sha256_file(p), digest="d", method="heterofold")
+            store.manifest_path("1.7B", "8B").write_text(json.dumps([row]))
+            rec = store.find("1.7B", "8B", **kw)
+            self.assertIsNotNone(rec)
+            self.assertEqual(rec.path, str(p))
+            store.manifest_path("1.7B", "8B").write_text(json.dumps([dict(row, sha256="stale")]))
+            self.assertIsNone(store.find("1.7B", "8B", **kw))
+
 
 class TestBenchmarkLoading(unittest.TestCase):
     def test_list_and_specs(self) -> None:
