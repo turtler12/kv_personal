@@ -608,6 +608,58 @@ def final_needle(a: str, b: str, cfgs: list[str]) -> None:
     print(f"wrote {out}")
 
 
+MATCHED = {  # Recolor base (no calibration), stride 16, 6 held-out selection docs: equal total samples per panel
+    51200: [("25 docs × 32k", "hf_d50_nocal@fineweb-32k-s16-n25-x"), ("50 × 16k", "hf_d50_nocal@fineweb-16k-s16"),
+            ("100 × 8k", "hf_d50_nocal@fineweb-8k-s16-n100"), ("200 × 4k", "hf_d50_nocal@fineweb-4k-n200"),
+            ("800 × 1k", "hf_d50_nocal@fineweb-1k-s16-n800-sel6")],
+    102400: [("50 docs × 32k", "hf_d50_nocal@fineweb-32k-s16-x"), ("100 × 16k", "hf_d50_nocal@fineweb-16k-s16-n100"),
+             ("200 × 8k", "hf_d50_nocal@fineweb-8k-s16-n200"), ("400 × 4k", "hf_d50_nocal@fineweb-4k-n400"),
+             ("1600 × 1k", "hf_d50_nocal@fineweb-1k-s16-n1600-sel6")],
+}
+
+
+def matched_plot(a: str, b: str) -> None:
+    """needle_matched_<A>-<B>.png: is it context length or just data? Recolor fits with the SAME total samples
+    (docs × tokens/doc ÷ stride 16) split as few long docs vs many short docs; frozen needle confirmation set."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    PLOTS.mkdir(parents=True, exist_ok=True)
+    lens = [int(x.split("_")[1][:-1]) for x in NEEDLE2C]
+    cols = ["#03045e", "#0077b6", "#00b4d8", "#f4a261", "#e76f51"]  # long docs = dark blue ... short docs = orange
+    fig, axes = plt.subplots(2, len(MATCHED), figsize=(7 * len(MATCHED), 9), squeeze=False)
+    for ci_, (samples, lines) in enumerate(MATCHED.items()):
+        top, bot = axes[0][ci_], axes[1][ci_]
+        for model, shade in ((a, "0.6"), (b, "0.1")):
+            per = [rows_native(model, x) for x in NEEDLE2C]
+            for ax, idx in ((top, 0), (bot, 1)):
+                ax.plot(lens, [np.nanmean([v[idx] for v in d.values()]) if d else np.nan for d in per], "-",
+                        color=shade, lw=2.2, label=f"native {model}")
+        for (label, cfg), color in zip(lines, cols):
+            per = [rows_transfer(cfg, a, b, x) for x in NEEDLE2C]
+            if not any(per):
+                print(f"[skip] {cfg}: no needle2c rows"); continue
+            pooled = _pool(per)
+            lab = f"{label}  (pooled {np.mean([v[0] for v in pooled.values()]):.3f})"
+            accs = [np.mean([v[0] for v in d.values()]) if d else np.nan for d in per]
+            cis = [ci(np.array([v[0] for v in d.values()])) if len(d) > 1 else (np.nan, np.nan) for d in per]
+            top.errorbar(lens, accs, yerr=[[m - l for m, (l, h) in zip(accs, cis)], [h - m for m, (l, h) in zip(accs, cis)]],
+                         fmt="-o", color=color, lw=1.8, ms=5, capsize=2, label=lab, alpha=0.9)
+            bot.plot(lens, [np.nanmean([v[1] for v in d.values()]) if d else np.nan for d in per], "-o",
+                     color=color, lw=1.8, ms=5, label=lab)
+        top.set_title(f"{samples / 1000:.1f}k fit samples (docs × tokens ÷ 16), Recolor {a}→{b}")
+        for ax, yl in ((top, "needle accuracy (ctx arm)"), (bot, "mean log p(correct digit)")):
+            ax.set_xscale("log", base=2); ax.set_xticks(lens); ax.set_xticklabels([f"{l}k" for l in lens])
+            ax.set_xlabel("needle context length (tokens)"); ax.set_ylabel(yl); ax.grid(True, alpha=0.25)
+        top.set_ylim(-0.03, 1.05); top.legend(fontsize=8, loc="lower left")
+    fig.suptitle("Context length or data? Same samples, stride 16, 6 selection docs; only docs × tokens-per-doc changes "
+                 "(frozen confirmation set, 20 variations per length)", fontsize=11)
+    out = PLOTS / f"needle_matched_{a}-{b}.png"
+    fig.tight_layout(); fig.savefig(out, dpi=140, bbox_inches="tight"); plt.close(fig)
+    print(f"wrote {out}")
+
+
 def scaling_plot(a: str, b: str) -> None:
     """scaling_<A>-<B>.png: does more data help? (needle2 SCREEN, pooled 1k/8k/16k/32k)
     Left column: heterofold-recolor (no calib) vs TOTAL fit samples (docs x tokens / stride), stride 16 fixed,
@@ -1007,7 +1059,7 @@ def default_cfgs() -> list[str]:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["jobs", "require", "summary", "plots", "delta", "abspos", "qadelta", "n2", "n2c", "qonly", "final_needle", "docs_plot", "scaling_plot", "methods_plot", "scaling_evals_plot"])
+    ap.add_argument("cmd", choices=["jobs", "require", "summary", "plots", "delta", "abspos", "qadelta", "n2", "n2c", "qonly", "final_needle", "docs_plot", "scaling_plot", "methods_plot", "scaling_evals_plot", "matched_plot"])
     ap.add_argument("cfgs", nargs="*")
     ap.add_argument("--pair", default="1.7B-4B")
     ap.add_argument("--what", default="fit,needle")
@@ -1033,6 +1085,8 @@ def main() -> None:
         delta_cmd(args.cfgs[0], args.cfgs[1], a, b, NEEDLE2 if args.set == "n2" else NEEDLE2C)
     elif args.cmd in ("n2", "n2c"):
         print("\n".join(needle2_table(a, b, args.cfgs, NEEDLE2 if args.cmd == "n2" else NEEDLE2C)))
+    elif args.cmd == "matched_plot":
+        matched_plot(a, b)
     elif args.cmd == "methods_plot":
         methods_plot(a, b)
     elif args.cmd == "scaling_evals_plot":
