@@ -909,3 +909,9 @@ The drain ETA is still **~12:30–13:30 UTC**.
   ~18% long; NDAs rare) = general contracts feasible, NDA-only borderline; needs 13-gram filter vs ContractNLI. LongHealth →
   `AGBonnet/augmented-clinical-notes` (30k case reports, 0 long) = concatenation only, structure differs. Caveat: wherever
   concatenation is used, concatenate the FineWeb control the same way. Waiting on subagent 2 (embedding retrieval) to synthesise.
+#### 06:40 UTC: 8k DISTILLATION CONTEXT = clear needle win, QA tied (1.7B→8B; L8k vs D8k: same 500 docs from the ≥8k pool, same steps)
+needle .887 → **.956** (32k .62 → **.90**; Δacc 32k +.275 [+.15,+.43], Δlog p +.508; pooled Δacc +.069 [+.04,+.11], Δlog p +.150 [+.09,+.22]);
+QA L8k − D8k: HellaSwag −.006, LongHealth −.005, ContractNLI +.004 (all n.s.). vs 1.7B: HS +.078, LH −.125, CNLI +.138.
+Context line (50-doc base): 1k ≈ D4k/D8k (32k .68/.62) → 4k (.80) → 8k (.90). Long-range retrieval scales with distillation context.
+vs the KVLingo ceiling (n200 base, 1k ctx): HellaSwag −.028 [−.05,−.01], LH +.010, CNLI +.002; 32k .90 vs .80.
+Next: 16k distillation context, and 8k on the n200 base (RunPod, 4×H100).

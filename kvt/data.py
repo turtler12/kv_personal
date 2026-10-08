@@ -229,6 +229,7 @@ def tokenize_samples(
     sequence_length: int,
     add_special_tokens: bool = False,
     require_exact_length: bool = True,
+    allow_empty: bool = False,
 ) -> tuple[TokenizedSample, ...]:
     """Tokenize selected examples while preserving exact IDs and content hashes."""
 
@@ -249,7 +250,7 @@ def tokenize_samples(
                 sequence_length=len(clipped),
             )
         )
-    if not tokenized:
+    if not tokenized and not allow_empty:
         raise ValueError("no samples remained after tokenization")
     return tuple(tokenized)
 

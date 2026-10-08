@@ -49,7 +49,10 @@ slower). Short names are used everywhere (`--prefill 1.7B --decode 4B`).
   `fineweb_at(length)` — the knob for sweeping HeteroFold calibration length; never calibrate on a
   narrow domain), `fineweb-4x` (200 docs), `fineweb-16x` (800 docs), `fineweb-chat-16x`
   (chat-wrapped). Non-default presets get their own mapper
-  records and their arms are labelled `A->B...@<preset>`.
+  records and their arms are labelled `A->B...@<preset>`. FineWeb rows [200k, 250k) are needle2's
+  haystacks (`registry.NEEDLE_PROTECTED_ROWS`): primary scans stay in [0, 160k); the `-x` preset token
+  (e.g. `fineweb-16k-s16-n400-x`, `fineweb-32k-s16-x`) appends long docs from rows [250k, 2.25M)
+  (`kvt/fineweb_long.py`, built once with `python -m kvt.fineweb_long build`) AFTER the primary docs.
 - Captured keys are Qwen3's cached keys `RoPE(k_norm(k))` with RoPE stripped (post-k_norm,
   position-free); values as-is.
 - Per target layer: rank source layers by single-source ridge R² (head-averaged, (K+V)/2) and take

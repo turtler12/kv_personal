@@ -50,6 +50,11 @@ class CalibrationSpec:
     # selected among those reaching draw_length and then truncated to sequence_length -- so a shorter
     # context uses the SAME documents as the longer one (one-variable length contrasts).
     draw_length: int = 0
+    # Opt-in SECOND scan window (kvt/fineweb_long.py, e.g. "rows250k-2250k"): cached long FineWeb docs
+    # from rows past needle2's protected rows. Its eligible docs are appended AFTER every eligible doc of
+    # the primary window [0, scan_limit), ranked by the same selection key -> the first docs are exactly
+    # the plain spec's. Empty = primary window only (old behaviour and keys).
+    extra_pool: str = ""
 
     def key(self) -> str:
         payload = {
@@ -72,6 +77,8 @@ class CalibrationSpec:
             payload["tag"] = self.tag
         if self.draw_length:
             payload["draw_length"] = self.draw_length
+        if self.extra_pool:
+            payload["extra_pool"] = self.extra_pool
         return hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()[:12]
 
     def to_dict(self) -> dict[str, Any]:
@@ -89,6 +96,11 @@ def select_calibration_tokens(
     Overscan (requested*8 candidates), tokenize to exact length, take the first
     `requested` = train+selection eligible docs, then split: first train_sequences for
     fitting, next selection_prompts held out for k-selection.
+
+    With ``spec.extra_pool``, a primary window short of `requested` eligible docs is first ranked in
+    FULL (all scan_limit rows; its eligible order extends the overscanned one, so earlier docs are
+    unchanged), then the pool's docs are appended as a second tier in selection-key order (docs whose
+    content duplicates a primary-window row are skipped). The pool is only read when needed.
     """
 
     requested = spec.train_sequences + spec.selection_prompts
@@ -107,30 +119,44 @@ def select_calibration_tokens(
         pool = evalmatched.records(evalmatched.corpus_name(spec.dataset))
         extra = {"dataset_loader": lambda *a, **k: pool}
         count = min(count, len(pool))  # small finite corpus: rank ALL of it, then the length filter
-    manifest = load_and_select_dataset_samples(
-        **extra,
-        path=spec.dataset.dataset_id,
-        name=spec.dataset.name,
-        split=spec.dataset.split,
-        count=count,
-        text_key=spec.dataset.text_key,
-        id_key=spec.dataset.id_key,
-        namespace=spec.namespace,
-        streaming=True,
-        loader_kwargs={"revision": spec.dataset.revision},
-        max_rows=spec.scan_limit,
-    )
-    samples = manifest.samples
-    if spec.dedupe:
-        seen: set[str] = set()
-        samples = tuple(x for x in samples if not (x.content_hash in seen or seen.add(x.content_hash)))
-    tokenized = tokenize_samples(
-        samples,
-        tokenizer,
-        sequence_length=elig,
-        add_special_tokens=False,
-        require_exact_length=True,
-    )
+    if spec.extra_pool and (extra or spec.dataset != FINEWEB):
+        raise ValueError(f"extra_pool {spec.extra_pool!r} is a FineWeb-Edu pool; dataset is {spec.dataset.dataset_id}")
+
+    def primary(count: int) -> tuple[tuple[Any, ...], tuple[Any, ...]]:
+        manifest = load_and_select_dataset_samples(
+            **extra,
+            path=spec.dataset.dataset_id,
+            name=spec.dataset.name,
+            split=spec.dataset.split,
+            count=count,
+            text_key=spec.dataset.text_key,
+            id_key=spec.dataset.id_key,
+            namespace=spec.namespace,
+            streaming=True,
+            loader_kwargs={"revision": spec.dataset.revision},
+            max_rows=spec.scan_limit,
+        )
+        samples = manifest.samples
+        if spec.dedupe:
+            seen: set[str] = set()
+            samples = tuple(x for x in samples if not (x.content_hash in seen or seen.add(x.content_hash)))
+        tokenized = tokenize_samples(
+            samples,
+            tokenizer,
+            sequence_length=elig,
+            add_special_tokens=False,
+            require_exact_length=True,
+            allow_empty=bool(spec.extra_pool),
+        )
+        return samples, tokenized
+
+    samples, tokenized = primary(count)
+    if spec.extra_pool and len(tokenized) < requested:
+        if count < spec.scan_limit:  # exhaust the whole primary window before the second tier
+            samples, tokenized = primary(spec.scan_limit)
+        if len(tokenized) < requested:
+            tokenized = tokenized + _extra_tier(spec, tokenizer, elig, requested - len(tokenized),
+                                                exclude={x.content_hash for x in samples})
     docs = [list(sample.token_ids)[: spec.sequence_length] for sample in tokenized[:requested]]
     if spec.chat_wrap:  # keep length exact: header + document[:L - header - footer] + footer
         from .benchmarks.spec import CHAT_CLOSE, CHAT_OPEN
@@ -142,9 +168,38 @@ def select_calibration_tokens(
     if len(docs) < requested:
         raise ValueError(
             f"only {len(docs)} calibration docs reached {elig} tokens; "
-            f"needed {requested} (raise scan_limit)"
+            f"needed {requested} (raise scan_limit{' or extend the extra pool' if spec.extra_pool else ''})"
         )
     return docs[: spec.train_sequences], docs[spec.train_sequences : requested]
+
+
+def _extra_tier(spec: CalibrationSpec, tokenizer: Any, elig: int, need: int,
+                exclude: set[str]) -> tuple[Any, ...]:
+    """Up to ``need`` eligible docs of ``spec.extra_pool`` in selection-key order (lazy tokenization)."""
+    from .fineweb_long import examples
+
+    out: list[Any] = []
+    seen = set(exclude)
+    chunk: list[Any] = []
+
+    def flush() -> None:
+        out.extend(tokenize_samples(chunk, tokenizer, sequence_length=elig, add_special_tokens=False,
+                                    require_exact_length=True, allow_empty=True))
+        chunk.clear()
+
+    for ex in examples(spec.extra_pool, dataset=spec.dataset, namespace=spec.namespace, min_tokens=elig):
+        if ex.content_hash in seen:
+            continue
+        if spec.dedupe:
+            seen.add(ex.content_hash)
+        chunk.append(ex)
+        if len(chunk) == 32:
+            flush()
+            if len(out) >= need:
+                break
+    if chunk:
+        flush()
+    return tuple(out[:need])
 
 
 IDENTITY_TOKENS = 256  # a learned-stage doc is "the same document" as a base doc if these prefix tokens match
@@ -168,7 +223,8 @@ def disjoint_docs(spec: CalibrationSpec, tokenizer: Any, *, length: int, n_train
     base_keys = {tuple(d[:k]) for d in (*base_tr, *base_sel)}
     n_base = len(base_tr) + len(base_sel)
     big = replace(spec, dataset=dataset or spec.dataset, sequence_length=length, draw_length=draw_length,
-                  train_sequences=n_base + n_train + n_heldout, selection_prompts=0)
+                  train_sequences=n_base + n_train + n_heldout, selection_prompts=0,
+                  extra_pool=spec.extra_pool if (dataset or spec.dataset) == FINEWEB else "")
     head, _ = select_calibration_tokens(big, tokenizer)
     pool = [d for d in head if tuple(d[:k]) not in base_keys]
     need = n_train + n_heldout
@@ -289,7 +345,8 @@ class _Calibrations(dict):
         # no tag of its own): same base docs as P, store-key-only tag.
         # Leading STRUCTURAL tokens right after the base change the docs for real (and the key):
         #   -s<N> capture stride, -n<N> train docs, -sel<N> selection docs, -ns<N> re-seeded doc set
-        #   (namespace), -t<N> truncate the same docs to N k tokens.
+        #   (namespace), -t<N> truncate the same docs to N k tokens, -x append the long-doc extra pool
+        #   (kvt/fineweb_long.py DEFAULT_POOL) as a second tier after the primary window.
         # Everything from the first non-structural token on is the store-key-only tag.
         if isinstance(name, str):
             bases = [k for k in list(self) if name.startswith(k + "-") and not self[k].tag]
@@ -298,6 +355,12 @@ class _Calibrations(dict):
                 spec = self[base]
                 toks = name[len(base) + 1:].split("-")
                 while toks:
+                    if toks[0] == "x":
+                        from .fineweb_long import DEFAULT_POOL
+
+                        spec = replace(spec, extra_pool=DEFAULT_POOL)
+                        toks.pop(0)
+                        continue
                     m = re.fullmatch(r"(sel|ns|s|n|t)(\d+)", toks[0])
                     if not m:
                         break
@@ -330,6 +393,10 @@ CALIBRATIONS: dict[str, CalibrationSpec] = _Calibrations({
     "fineweb-16k": fineweb_at(16384, selection_prompts=6),
     # stride control: same 16k docs, 4x denser capture (1024 fitted positions/doc, 64 under 1k tokens)
     "fineweb-16k-s16": replace(fineweb_at(16384, selection_prompts=6), capture_stride=16),
+    # 32k: primary scan capped at 160k rows (fineweb_at's default 320k would cross needle2's protected
+    # rows [200k, 250k)); [0, 160k) holds 64 docs >= 32,768 tokens. Use with -x (e.g. fineweb-32k-s16-x,
+    # 2,048 fitted positions/doc) so larger doc counts draw from the long-doc extra pool.
+    "fineweb-32k": fineweb_at(32768, selection_prompts=6, scan_limit=160_000),
     # sample-count control at 4k: 200 docs at stride 16 -> ~51k fitted positions (= fineweb-16k-s16)
     "fineweb-4k-n200": fineweb_at(4096, train_sequences=200, selection_prompts=6),
     # 4x the default's fitted positions (200 vs 50 FineWeb docs, same length/stride): the k-sweep's
