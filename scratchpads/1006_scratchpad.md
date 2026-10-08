@@ -1075,3 +1075,30 @@ _Correction to the 10:36 Queue line:_ gpu2 is still running the `hf_d50_nocal@32
 - **Verdict:** yes, QA moves with doc length for Recolor. Longer docs hurt LongHealth, CNLI shows a small gain, and pooled LONG is a tie. This matches the Recolor needle trend (flat or worse with long docs).
 - 102.4k n2c is now in: 32k-x 1.00/1.00/1.00/1.00/1.00/.85 (pooled −.141) vs 1k-n1600 1.00/1.00/.85 (pooled −.151, its own lengths). 32k acc is equal, so a tie.
 **Flags:** no failures and no idle GPUs. Drain is more than 3 h. One-knob is OK (D8k→L8k changes only L; Recolor matched pairs change only doc length × count). No clear winner: L8k vs D8k is a tie. Every config is still well below A on LongHealth (−.09 to −.27). Tail-idle risk: L32k_D32k sits last in the queue.
+
+### HOURLY SUMMARY Thu Oct  8 12:33 UTC 2026
+**Queue:** 43 pending, including 4 running (was 59). 16 done since 11:34, all rc 0. Running: gpu0 L16k_D16k fit (115m). gpu1 L32k_D32k fit (54m; log idle 44m, still before step 50). gpu2 `v2@32k-x` 8B n2c. gpu3 `v2@32k-x` 1.7B-4B fit (21m). No GPU is idle.
+**L32k_D32k fit (claimed 11:36):** only the base line so far, heldout KL .521, no step or gpu_peak line yet. nvidia-smi shows 35.2 GB in use. L16k ran about 20 min per 50 steps. L32k is already past 44 min for its first 50, so the 400-step fit likely ends around 18:30–21:00.
+**L16k_D16k fit:** step 250/400, best heldout KL .212 @149 (flat since step 150), peak 54.0 GiB. Should finish around 13:20–13:30.
+**Drain:**
+- Everything except L32k is short. The 2 Recolor 32k fits (n100-x, n200-x) take about 15–30 min each. The `v2@32k-x` 4B fit takes about 25 min. Evals take about 2–5 min each, and there are about 30 of them. The L16k evals start after about 13:30.
+- **Gpu0, gpu2 and gpu3 likely drain by about 14:00–14:30.** After that only L32k runs, plus its 5 evals at the end. **All 4 GPUs will NOT stay busy for 3 h.** Expect about 5–7 h with 3 GPUs idle.
+**KVLingo n200, D4k vs L4k_D4k (one knob: L), 1.7B→8B:**
+- n2 (1k/8k/16k/32k): D4k 1.00/1.00/.93/.65 (log p −.308). L4k 1.00/1.00/.93/.85 (log p −.161). There is no CI because the tool has no paired n2 delta, and it is 40 rows per length.
+- L4k − D4k: HS −.010 [−.03,+.01], LH +.015 [−.01,+.04], CNLI −.026 [−.06,.00], LONG −.008 [−.03,+.015]. **QA is a tie.** The needle lean toward L4k matches L8k, also a tie.
+- vs A: D4k HS +.102, LH **−.113**, CNLI +.166, LONG +.042 n.s. L4k HS +.092, LH **−.098**, CNLI +.140, LONG +.034 n.s.
+**KVLingo `v2@32k-x` vs `v2@16k-s16` (one knob: base doc length 16k→32k at 50 docs):**
+- n2: 32k-x 1.00/1.00/.93/.85 (log p −.170) vs 16k 1.00/1.00/.93/.70 (log p −.298). No CI.
+- QA, 32k-x − 16k: HS +.008 [−.01,+.02], LH +.015 [−.02,+.05], CNLI −.006 [−.04,+.03], LONG +.003 [−.02,+.03]. **A tie**, all Holm p 1.0.
+- vs A: 32k-x HS +.102, LH **−.128**, CNLI +.118, LONG +.009. 16k HS +.094, LH **−.142**, CNLI +.124, LONG +.006.
+- The ridge base gain from long docs (+.25 32k acc) mostly washes out after 1k distillation: needle 32k +.15 without a CI, QA ties.
+**Other new 1.7B→8B results:** none. The `v2@32k-x` n2c is running. Recolor `@32k-x` 1.7B-4B fit and n2c finished rc 0 (4B pair, not read).
+**Flags:**
+- No failures.
+- **Tail-idle:** 3 GPUs are expected to idle from about 14:00 until L32k ends (about 19–21h).
+- L32k step rate is unconfirmed (no step-50 line after 44 min). Check at the next hourly.
+- One-knob caveat: the 32k-x ridge base was fit on CPU and the 16k base on GPU (believed to be float tolerance).
+- No clear winner. Every KVLingo config is still about −.10 to −.14 vs A on LongHealth.
+- 12:40 action: queued one-knob refs `kv_r16_d500_D16k_v2@fineweb-16k-s16-x` (GPU) and `kv_r16_d500_D32k_v2@fineweb-32k-s16-x` (--fit-device cpu),
+  fit + n2/n2c/LH/CNLI/HS each, timeout 14400. Each differs from L16k / L32k ONLY in --distill-seq-len (same >=Lk doc pool, same
+  base, steps and device), like the D4k/D8k refs. They also fill the 3-idle-GPU tail while L32k runs.
