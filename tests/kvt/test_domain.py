@@ -14,7 +14,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 SIBLING = {16: "fineweb-16k-s16", 32: "fineweb-32k-s16-x"}
-POOLS = ("gutenberg-scifi", "gutenberg-sff", "contracts")
+POOLS = ("gutenberg-fiction", "atticus-contracts", "gutenberg-scifi", "gutenberg-sff", "contracts")
 CORPUS_FIELDS = {"dataset", "extra_pool"}  # the ONLY fields a domain preset may change
 
 
@@ -72,6 +72,8 @@ def test_domain_preset_equals_fineweb_sibling_except_corpus(pool, L):
 
     d, f = CALIBRATIONS[f"domain-{pool}-{L}k-s16"], CALIBRATIONS[SIBLING[L]]
     assert _shape_fields(d) == _shape_fields(f)  # every non-corpus field, incl. namespace/scan_limit/draw_length/tag
+    # fineweb-16k-s16-x (same base docs + FineWeb's long-doc tier, needed for 581 FineWeb docs >= 16k) is a sibling too
+    assert _shape_fields(d) == _shape_fields(CALIBRATIONS[f"fineweb-{L}k-s16-x"])
     assert (d.train_sequences, d.selection_prompts, d.sequence_length, d.capture_stride, d.draw_length, d.tag) == \
         (50, 6, L * 1024, 16, 0, "")
     assert f.dataset == FINEWEB and f.extra_pool == (DEFAULT_POOL if L == 32 else "")
@@ -88,8 +90,8 @@ def test_existing_preset_keys_unchanged_by_domain_presets():
     assert {n: CALIBRATIONS[n].key() for n in expected} == expected
 
 
-@pytest.mark.parametrize("inner", ["hf_d50_nocal", "kv_r16_d500_L32k_D32k_v2", "kv_r16_d500_L16k_D16k_v2",
-                                   "hf_d200_cs1k_v2"])
+@pytest.mark.parametrize("inner", ["hf_d50_nocal", "hf_d50_cs32k", "hf_d50_cs16k", "kv_r16_d500_L32k_D32k_v2",
+                                   "kv_r16_d500_L16k_D16k_v2", "hf_d200_cs1k_v2"])
 @pytest.mark.parametrize("L", (16, 32))
 def test_sweep_ids_resolve_like_fineweb_sibling(inner, L):
     sw = _sweep()
@@ -178,7 +180,7 @@ def test_heterofold_calibration_docs_come_from_domain_pool(monkeypatch):
     import kvt.registry
     from kvt.attn_calib import calibrate_artifact
 
-    kw = _learn_kwargs("hf_d200_cs1k_v2@domain-contracts-16k-s16", monkeypatch)
+    kw = _learn_kwargs("hf_d50_cs32k@domain-atticus-contracts-32k-s16", monkeypatch)
     seen = {}
 
     def fake_disjoint(spec, tok, **k):
@@ -191,19 +193,23 @@ def test_heterofold_calibration_docs_come_from_domain_pool(monkeypatch):
         calibrate_artifact("1.7B", "8B", None, k=1, calibration=kw["calibration"], device="cpu",
                            config=kw["attn_calib_config"])
     assert seen.get("dataset") in (None, seen["spec"].dataset)  # default = the base corpus = the domain pool
-    assert seen["spec"].dataset.dataset_id.startswith("kvt-domain/") and seen["length"] == 1024
+    assert seen["spec"].dataset.dataset_id.startswith("kvt-domain/") and seen["length"] == 32768
+    assert (seen["n_train"], seen["n_heldout"]) == (50, 25)
 
 
 # ---- selection on a small synthetic pool (no network) ----
 
-def _write_pool(tmp_path, monkeypatch, name="contracts", n=150):
+def _write_pool(tmp_path, monkeypatch, name="contracts", n=150, n_tokens=True):
     monkeypatch.setenv("HF_HOME", str(tmp_path))
     from kvt import domain
 
     rows = [{"row": i, "id": f"r{i}", "text": f"dom{i} " + "w " * (60 if i % 5 == 0 else 400)} for i in range(n)]
-    rows[1]["text"] += "line\u2028sep\x85nel"  # unicode line breaks json.dumps keeps raw: must not split a row
+    rows[1]["text"] += " line\u2028sep\x85nel"  # unicode line breaks json.dumps keeps raw: must not split a row
+    if n_tokens:
+        for r in rows:
+            r["n_tokens"] = len(r["text"].split())  # what _WordTok counts
     payload = "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows).encode()
-    domain.pool_dir().mkdir(parents=True)
+    domain.pool_dir().mkdir(parents=True, exist_ok=True)
     domain.pool_path(name).write_bytes(payload)
     domain.meta_path(name).write_text(json.dumps({"docs": n, "sha256": hashlib.sha256(payload).hexdigest()}))
     return domain
@@ -260,3 +266,20 @@ def test_ngram_overlap_and_truncate():
     assert ngram_hashes(s.upper().replace(" ", ",  ")) == ngram_hashes(s) != set()  # case/punctuation-insensitive
     t = truncate("ab " * 100, max_chars=50)
     assert len(t) <= 50 and not t.endswith(" ")
+
+
+def test_stored_token_counts_select_exactly_what_full_tokenisation_selects(tmp_path, monkeypatch):
+    """Blanking docs below the eligibility length (stored n_tokens) must not change any selected doc."""
+    from kvt.calibration import CALIBRATIONS, disjoint_docs, select_calibration_tokens
+
+    picks = []
+    for exact in (True, False):
+        domain = _write_pool(tmp_path, monkeypatch, n_tokens=exact)
+        p = domain.pin("contracts")
+        assert domain.eligible_records("contracts", p.revision, 256)[2] is exact
+        spec = dataclasses.replace(CALIBRATIONS["domain-contracts-16k-s16"], dataset=p, sequence_length=256)
+        tok = _WordTok()
+        base = select_calibration_tokens(spec, tok)
+        lrn = disjoint_docs(spec, tok, length=128, n_train=40, n_heldout=10, dataset=p, heldout_first=True)
+        picks.append([[tok.inv[d[0]] for d in x] for x in (*base, *lrn)])
+    assert picks[0] == picks[1]

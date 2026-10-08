@@ -116,11 +116,17 @@ def select_calibration_tokens(
     extra = {}
     count = min(requested * oversample, spec.scan_limit)
     if domain.is_domain(spec.dataset):  # local domain-matched pool (kvt/domain.py; opt-in experiment)
-        pool = domain.records(domain.pool_name(spec.dataset), spec.dataset.revision)
+        name = domain.pool_name(spec.dataset)
+        pool, n_elig, exact = domain.eligible_records(name, spec.dataset.revision, elig)
         if len(pool) > spec.scan_limit:
             raise ValueError(f"domain pool {spec.dataset.dataset_id} has {len(pool)} docs > scan_limit {spec.scan_limit}")
+        if exact and n_elig < requested:
+            raise ValueError(f"only {n_elig} docs of domain pool {name} reach {elig} tokens; needed {requested}")
         extra = {"dataset_loader": lambda *a, **k: pool}
-        count = min(count, len(pool))  # finite pool: the whole pool is ranked whenever the overscan covers it
+        # Docs below `elig` are blanked (kept rows -> unchanged selection keys), so with exact stored token counts
+        # every candidate is eligible: the first `requested` by key ARE the selection (a 2x margin only guards a
+        # tokenizer mismatch). This equals ranking the whole pool and length-filtering, minus the tokenisation.
+        count = min(2 * requested, n_elig) if exact else min(count, len(pool))
     elif evalmatched.is_evalmatched(spec.dataset):  # local eval-matched long-QA corpus (opt-in experiment)
         pool = evalmatched.records(evalmatched.corpus_name(spec.dataset))
         extra = {"dataset_loader": lambda *a, **k: pool}
@@ -457,7 +463,8 @@ CALIBRATIONS: dict[str, CalibrationSpec] = _Calibrations({
 # tokens per doc, eligibility length, capture stride, namespace and scan_limit; extra_pool (a FineWeb-only
 # second tier) is dropped. Learned stages (HeteroFold calibration, KVLingo distillation; sweep suffixes
 # `-hf-...` / `-kv-...` via the resolver) draw from the SAME domain pool (evalmatched.is_evalmatched admits it).
-DOMAIN_POOLS = ("gutenberg-scifi", "gutenberg-sff", "contracts")
+DOMAIN_POOLS = ("gutenberg-fiction", "atticus-contracts",  # the experiment's pools
+                "gutenberg-scifi", "gutenberg-sff", "contracts")  # earlier, narrower pools (unused)
 DOMAIN_SIBLINGS = {16: "fineweb-16k-s16", 32: "fineweb-32k-s16-x"}
 for _pool in DOMAIN_POOLS:
     for _L, _sib in DOMAIN_SIBLINGS.items():

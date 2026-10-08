@@ -68,20 +68,28 @@ class Source:
     revision: str
     files: tuple[str, ...]
     bench: str
-    rows: tuple[int, int] | None = None   # absolute rows over the concatenated files
-    match: tuple[str, ...] = ()   # gutenberg: keep a book iff METADATA subjects/bookshelves contain any of these
+    rows: tuple[int, int] | None = None   # absolute rows over the concatenated files (None = all)
+    match: str = ""               # gutenberg: keep a book iff this regex matches its lowercased subjects;bookshelves
     note: str = ""
 
 
 _GUTENBERG = ("sedthh/gutenberg_english", "28973b04f28fd7be4a6186a042bc26159d4366ca", ("data/*.parquet",), "quality")
-_SFF = ("science fiction", "fantasy fiction", "fantasy literature", "utopias", "utopian fiction", "dystopias")
+_ATTICUS = ("pile-of-law/pile-of-law", "2e96169e7e4b43f8ea36230515ebb44b27423b94")
 SOURCES: dict[str, Source] = {
-    "gutenberg-scifi": Source("gutenberg", *_GUTENBERG, match=("science fiction",),
+    # The pools used by the experiment (fiction in general / EDGAR contracts in general):
+    "gutenberg-fiction": Source("gutenberg", *_GUTENBERG, match=r"(?<!non)fiction|short stories",
+                                note="regex (?<!non)fiction|short stories on METADATA 'subjects;bookshelves' (lowercased)"),
+    "atticus-contracts": Source("contracts", *_ATTICUS, ("data/train.atticus_contracts.0.jsonl.xz",), "contractnli",
+                                note="atticus_contracts (EDGAR material contracts), every row of train shard 0"),
+    # Earlier, narrower pools (kept for reference, not used): built 2026-10-08 with the first, strict
+    # decontamination rule (any shared 13-gram); their sidecars record that build. A rebuild applies the current rule.
+    "gutenberg-scifi": Source("gutenberg", *_GUTENBERG, match="science fiction",
                               note="METADATA.subjects or METADATA.bookshelves contains 'science fiction'"),
-    "gutenberg-sff": Source("gutenberg", *_GUTENBERG, match=_SFF,
-                            note=f"METADATA.subjects or METADATA.bookshelves contains any of {list(_SFF)}"),
+    "gutenberg-sff": Source("gutenberg", *_GUTENBERG,
+                            match="science fiction|fantasy fiction|fantasy literature|utopias|utopian fiction|dystopias",
+                            note="science fiction OR fantasy fiction/literature OR utopias/dystopias"),
     "contracts": Source(
-        "contracts", "pile-of-law/pile-of-law", "2e96169e7e4b43f8ea36230515ebb44b27423b94",
+        "contracts", *_ATTICUS,
         ("data/train.atticus_contracts.0.jsonl.xz", "data/train.atticus_contracts.1.jsonl.xz"), "contractnli",
         rows=(0, CONTRACT_ROWS),
         note="atticus_contracts (EDGAR material contracts), rows [0, CONTRACT_ROWS) of shards 0+1 concatenated"),
@@ -144,6 +152,26 @@ def records(name: str, revision: str | None = None) -> list[dict[str, Any]]:
         _RECORDS.clear()  # keep one pool resident at a time
         _RECORDS[key] = rows
     return _RECORDS[key]
+
+
+_BLANK = {"text": ""}
+
+
+def eligible_records(name: str, revision: str | None, min_tokens: int) -> tuple[list[dict[str, Any]], int, bool]:
+    """(rows, n_eligible, exact) for selection at eligibility ``min_tokens``.
+
+    Rows whose stored Qwen3 token count (``n_tokens``, written by the build) is below ``min_tokens`` are BLANKED
+    (text "") rather than removed, so every doc keeps its absolute row index -- and thus its selection key -- and
+    the deterministic order is the same at every length. The exact-length filter would drop those docs anyway;
+    blanking only skips tokenising them. ``exact`` = every row carries ``n_tokens`` (pools built before it did not:
+    then nothing is blanked and selection tokenises the whole pool, as before).
+    """
+    rows = records(name, revision)
+    exact = all("n_tokens" in r for r in rows)
+    if not exact:
+        return rows, len(rows), False
+    out = [r if r["n_tokens"] >= min_tokens else _BLANK for r in rows]
+    return out, sum(r["n_tokens"] >= min_tokens for r in rows), True
 
 
 # ---- cleaning ----
@@ -234,59 +262,73 @@ def _raw(name: str) -> Iterator[dict[str, Any]]:
             for text, meta in zip(texts, metas):
                 m = json.loads(meta)
                 tags = f"{m.get('subjects', '')};{m.get('bookshelves', '')}".lower()
-                if any(x in tags for x in src.match):
+                if re.search(src.match, tags):
                     yield {"row": row, "id": f"pg{m['text_id']}", "text": text,
                            "title": str(m.get("title", "")), "authors": str(m.get("authors", ""))}
                 row += 1
     elif src.kind == "contracts":
         import lzma
 
-        start, end = src.rows
+        start, end = src.rows or (0, None)
         row = 0
         for f in _files(src):
             shard = re.search(r"\.(\d+)\.jsonl", f.name).group(1)
             with lzma.open(f, "rt", encoding="utf-8") as fh:
                 for i, line in enumerate(fh):
-                    if row >= end:
+                    if end is not None and row >= end:
                         return
                     if row >= start:
                         yield {"row": row, "id": f"atticus{shard}-{i}", "text": json.loads(line)["text"]}
                     row += 1
-        if row < end:
+        if end is not None and row < end:
             raise RuntimeError(f"{name}: source ended at row {row}, expected {end}")
     else:
         raise KeyError(name)
 
 
 def benchmark_docs(bench: str) -> list[tuple[str, str]]:
-    """Every document of the matched benchmark, all splits of the pinned mirror (the eval-matched candidates)."""
+    """Every document of the matched benchmark, all splits of the pinned mirror (the eval-matched candidates):
+    QuALITY = tasksource/QuALITY train + validation articles (the mirror's only splits); ContractNLI =
+    contractnli_b train + validation + test contracts (contractnli_a only holds evidence SPANS of the same
+    contracts, which would double-count n-grams in the benchmark document frequency)."""
     from . import evalmatched
 
     if bench == "quality":
-        return evalmatched._quality_candidates()  # tasksource/QuALITY train + validation (the mirror's splits)
+        return evalmatched._quality_candidates()
     if bench == "contractnli":
-        from datasets import load_dataset
-
-        from .benchmarks.contractnli import _REV
-
-        out, seen = list(evalmatched._contractnli_candidates()), set()  # contractnli_b train/validation/test
-        seen = {t for _, t in out}
-        for split in ("train", "validation", "test"):  # contractnli_a: the same corpus in another layout
-            url = (f"https://huggingface.co/datasets/kiddothe2b/contract-nli/resolve/{_REV}/"
-                   f"contractnli_a/{split}/0000.parquet")
-            for r in load_dataset("parquet", data_files={split: url}, split=split):
-                t = str(r["premise"])
-                if t not in seen:
-                    seen.add(t)
-                    out.append((f"contractnli_a-{hashlib.sha256(t.encode()).hexdigest()[:16]}", t))
-        return out
+        return evalmatched._contractnli_candidates()
     raise KeyError(bench)
 
 
 # ---- build ----
+# Decontamination targets REAL overlap, not shared boilerplate. A benchmark 13-gram is BOILERPLATE if it occurs in
+# >= BENCH_COMMON benchmark documents or in >= POOL_COMMON pool documents (standard legal clauses, the Gutenberg
+# transcriber's note, stock phrases); the rest are the benchmark documents' DISTINCTIVE 13-grams. A pool doc is
+# dropped iff, for some benchmark doc b, it contains >= DROP_FRAC of b's distinctive 13-grams or >= DROP_COUNT of
+# them (a ~DROP_COUNT-word verbatim passage) -- or >= COPY_FRAC of b's 13-grams that are rare in the BENCHMARK
+# (bench-df < BENCH_COMMON, pool frequency ignored), so a benchmark document copied into many pool docs (which makes
+# its n-grams pool-common) is still caught.
+BENCH_COMMON = 3
+POOL_COMMON = 10
+DROP_FRAC = 0.03
+DROP_COUNT = 100
+COPY_FRAC = 0.3
 
 _BENCH: set[int] = set()   # benchmark n-gram hashes, inherited by forked workers
 _CLEAN = {"gutenberg": clean_gutenberg, "contracts": clean_contract}
+_TOK: Any = None
+
+
+def _tok_init() -> None:
+    global _TOK
+    from transformers import AutoTokenizer
+    from transformers.utils import logging as hf_logging
+
+    from .registry import resolve
+
+    hf_logging.set_verbosity_error()  # "sequence longer than max length" warnings: we only count
+    p = resolve("1.7B")
+    _TOK = AutoTokenizer.from_pretrained(p.model_id, revision=p.revision)
 
 
 def _work(args: tuple[str, dict[str, Any]]) -> dict[str, Any]:
@@ -295,8 +337,8 @@ def _work(args: tuple[str, dict[str, Any]]) -> dict[str, Any]:
     out = {k: v for k, v in rec.items() if k != "text"} | {"chars": len(text)}
     if len(text) < MIN_CHARS:
         return out | {"short": True}
-    hits = ngram_hashes(text) & _BENCH
-    return out | {"text": text, "key": _norm_key(text), "hits": sorted(hits)}
+    return out | {"text": text, "key": _norm_key(text), "hits": sorted(ngram_hashes(text) & _BENCH),
+                  "n_tokens": len(_TOK.encode(text.strip(), add_special_tokens=False))}
 
 
 def _write_json(path: Path, payload: dict[str, Any]) -> None:
@@ -306,14 +348,30 @@ def _write_json(path: Path, payload: dict[str, Any]) -> None:
 
 
 def _params(name: str) -> dict[str, Any]:
-    s = SOURCES[name]
+    from .registry import resolve
+
+    s, tok = SOURCES[name], resolve("1.7B")
     return {"pool": name, "version": VERSION, "source": s.dataset_id, "source_revision": s.revision,
             "source_files": list(s.files), "source_rows": list(s.rows) if s.rows else None, "filter": s.note,
-            "bench": s.bench, "match": list(s.match), "min_chars": MIN_CHARS, "max_chars": MAX_CHARS, "ngram": NGRAM}
+            "bench": s.bench, "match": s.match, "min_chars": MIN_CHARS, "max_chars": MAX_CHARS, "ngram": NGRAM,
+            "decontam": {"bench_common": BENCH_COMMON, "pool_common": POOL_COMMON, "drop_frac": DROP_FRAC,
+                         "drop_count": DROP_COUNT, "copy_frac": COPY_FRAC},
+            "n_tokens_tokenizer": [tok.model_id, tok.revision]}
+
+
+def _span(text: str, grams: set[int], width: int = 40) -> str:
+    """The first stretch of ``text`` whose 13-grams are in ``grams`` (for the drop examples)."""
+    w = words(text)
+    hs = [int.from_bytes(hashlib.blake2b(" ".join(w[i:i + NGRAM]).encode(), digest_size=8).digest(), "little")
+          for i in range(len(w) - NGRAM + 1)]
+    for i, h in enumerate(hs):
+        if h in grams:
+            return " ".join(w[i:i + width])
+    return ""
 
 
 def build(name: str, *, procs: int = 16, log: Any = print) -> dict[str, Any]:
-    """Clean, length-filter, truncate, dedupe and 13-gram-decontaminate one pool; idempotent."""
+    """Clean, length-filter, truncate, dedupe, decontaminate and token-count one pool; idempotent."""
     import multiprocessing as mp
 
     params = _params(name)
@@ -324,24 +382,21 @@ def build(name: str, *, procs: int = 16, log: Any = print) -> dict[str, Any]:
             log(f"{out} already built ({done['docs']} docs)")
             return done
     t0 = time.time()
-    bench = benchmark_docs(SOURCES[name].bench)
-    bench_grams: dict[int, set[str]] = {}
-    for doc_id, text in bench:
-        for h in ngram_hashes(text):
-            bench_grams.setdefault(h, set()).add(doc_id)
+    bench = dict(benchmark_docs(SOURCES[name].bench))
+    bench_grams = {b: ngram_hashes(t) for b, t in bench.items()}
+    bench_df: Counter = Counter(h for g in bench_grams.values() for h in g)
     _BENCH.clear()
-    _BENCH.update(bench_grams)
+    _BENCH.update(bench_df)
     log(f"[domain] {name}: {len(bench)} {SOURCES[name].bench} docs -> {len(_BENCH):,d} distinct {NGRAM}-grams")
     counts: Counter = Counter()
-    kept: list[dict[str, Any]] = []
+    cand: list[dict[str, Any]] = []
     seen_keys: set[str] = set()
     seen_titles: set[str] = set()
-    removed: list[dict[str, Any]] = []
-    hit_df: Counter = Counter()  # benchmark n-gram -> number of pool docs containing it (boilerplate diagnostic)
-    ctx = mp.get_context("fork")
-    with ctx.Pool(procs) as pool:
+    with mp.get_context("fork").Pool(procs, initializer=_tok_init) as pool:
         for r in pool.imap(_work, ((name, rec) for rec in _raw(name)), chunksize=4):
             counts["source_docs"] += 1
+            if counts["source_docs"] % 5000 == 0:
+                log(f"  {counts['source_docs']:,d} source docs, {len(cand):,d} candidates ({time.time() - t0:.0f}s)")
             if r.get("short"):
                 counts["dropped_short"] += 1
                 continue
@@ -352,83 +407,79 @@ def build(name: str, *, procs: int = 16, log: Any = print) -> dict[str, Any]:
                 continue
             seen_keys.add(r["key"])
             seen_titles.add(title)
-            if r["hits"]:
-                counts["dropped_13gram"] += 1
-                hit_df.update(r["hits"])
-                docs = sorted({d for h in r["hits"] for d in bench_grams[h]})
-                removed.append({"id": r["id"], "chars": r["chars"], "n_hits": len(r["hits"]), "bench_docs": docs[:5],
-                                "n_bench_docs": len(docs), "hits": r["hits"]})
-                continue
-            kept.append({"row": r["row"], "id": r["id"], "text": r["text"]})
-            if counts["source_docs"] % 2000 == 0:
-                log(f"  {counts['source_docs']:,d} source docs, kept {len(kept):,d}  ({time.time() - t0:.0f}s)")
-    # diagnostic: removals explained ONLY by n-grams found in >= 20 pool docs (generic boilerplate) vs specific
-    common = {h for h, c in hit_df.items() if c >= 20}
-    counts["dropped_13gram_only_common"] = sum(not (set(r["hits"]) - common) for r in removed)
-    counts["dropped_13gram_ge_100_hits"] = sum(r["n_hits"] >= 100 for r in removed)
+            cand.append(r)
+    # ---- decontamination (needs the pool-wide document frequency of every benchmark n-gram) ----
+    pool_df: Counter = Counter(h for r in cand for h in r["hits"])
+    boiler = {h for h in _BENCH if bench_df[h] >= BENCH_COMMON or pool_df[h] >= POOL_COMMON}
+    distinct = {b: g - boiler for b, g in bench_grams.items()}
+    rare = {b: {h for h in g if bench_df[h] < BENCH_COMMON} for b, g in bench_grams.items()}
+    owners: dict[int, list[str]] = {}
+    for b, g in rare.items():
+        for h in g:
+            owners.setdefault(h, []).append(b)
+    kept, dropped, near = [], [], []
+    for r in cand:
+        per_b = Counter(b for h in r["hits"] if h not in boiler for b in owners.get(h, ()))
+        best = max(per_b, key=lambda b: (per_b[b] / max(len(distinct[b]), 1), per_b[b]), default=None)
+        n, frac = (per_b[best], per_b[best] / max(len(distinct[best]), 1)) if best else (0, 0.0)
+        per_rare = Counter(b for h in r["hits"] for b in owners.get(h, ()))
+        copy_doc = max(per_rare, key=lambda b: per_rare[b] / max(len(rare[b]), 1), default=None)
+        copy = per_rare[copy_doc] / max(len(rare[copy_doc]), 1) if copy_doc else 0.0
+        info = {"id": r["id"], "bench_doc": best, "shared": n, "frac": round(frac, 4), "copy_doc": copy_doc,
+                "copy_frac": round(copy, 4), "n_tokens": r["n_tokens"]}
+        if r["hits"]:
+            counts["any_shared_13gram"] += 1
+        if frac >= DROP_FRAC or n >= DROP_COUNT or copy >= COPY_FRAC:
+            counts["dropped_by_copy_only"] += not (frac >= DROP_FRAC or n >= DROP_COUNT)
+            dropped.append(info | {"_r": r})
+        else:
+            if n:
+                near.append(info)
+            kept.append({"row": r["row"], "id": r["id"], "n_tokens": r["n_tokens"], "text": r["text"]})
+    counts["dropped_overlap"] = len(dropped)
     counts["docs"] = len(kept)
+    examples = []
+    for d in sorted(dropped, key=lambda d: -d["frac"])[:3] + sorted(dropped, key=lambda d: d["frac"])[:2]:
+        b = d["bench_doc"] or d["copy_doc"]
+        g = distinct[b] if d["bench_doc"] else rare[b]
+        examples.append({k: v for k, v in d.items() if k != "_r"} | {
+            "pool_span": _span(d["_r"]["text"], g), "bench_span": _span(bench[b], set(d["_r"]["hits"]) & g)})
     out.parent.mkdir(parents=True, exist_ok=True)
     payload = "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in kept).encode("utf-8")
     tmp = out.with_name(f".{out.name}.tmp")
     tmp.write_bytes(payload)
     os.replace(tmp, out)
-    sample = [{k: v for k, v in r.items() if k != "hits"} for r in sorted(removed, key=lambda r: -r["n_hits"])[:40]]
+    ntok = [r["n_tokens"] for r in kept]
+    hist = lambda xs: dict(sorted(Counter(min(int(x * 100), 20) if isinstance(x, float) else min(x // 10 * 10, 200)
+                                          for x in xs).items()))
     done = params | dict(counts) | {
         "sha256": hashlib.sha256(payload).hexdigest(), "bench_docs": len(bench), "bench_ngrams": len(_BENCH),
-        "removed_13gram_sample": sample,
-        "removed_13gram_hit_hist": dict(Counter(min(r["n_hits"], 100) // 10 * 10 for r in removed)),
+        "bench_ngrams_boilerplate": len(boiler),
+        "qwen3_docs_reaching_tokens": {str(n): sum(t >= n for t in ntok) for n in LENGTHS},
+        "qwen3_tokens_total": sum(ntok),
+        "truncated_below_32k": sum(len(r["text"]) >= MAX_CHARS - 1000 and r["n_tokens"] < 32_768 for r in kept),
+        "dropped_examples": examples,
+        "dropped_frac_pct_hist": hist([d["frac"] for d in dropped]),
+        "kept_with_overlap_frac_pct_hist": hist([d["frac"] for d in near]),
+        "kept_with_overlap_shared_hist": hist([d["shared"] for d in near]),
+        "kept_closest": sorted(near, key=lambda d: (-d["frac"], -d["shared"]))[:10],
+        "dropped_all": [{k: v for k, v in d.items() if k != "_r"} for d in dropped][:2000],
         "built_seconds": round(time.time() - t0)}
     _write_json(meta, done)
-    log(f"[domain] {name}: {json.dumps({k: v for k, v in done.items() if k not in ('removed_13gram_sample',)})}")
+    log(f"[domain] {name}: " + json.dumps({k: v for k, v in done.items() if k not in (
+        "dropped_examples", "dropped_all", "kept_closest")}))
     return done
-
-
-def stats(name: str, *, procs: int = 16, lengths: tuple[int, ...] = LENGTHS) -> dict[str, Any]:
-    """Qwen3 token counts of every pool doc -> docs reaching each length (+ chars/token range) -> sidecar."""
-    import multiprocessing as mp
-
-    rows = records(name)
-    with mp.get_context("fork").Pool(procs, initializer=_tok_init) as pool:
-        ntok = pool.map(_ntok, [r["text"] for r in rows], chunksize=8)
-    cpt = [len(r["text"]) / n for r, n in zip(rows, ntok) if n]
-    info = {"qwen3_docs_reaching_tokens": {str(n): sum(t >= n for t in ntok) for n in lengths},
-            "qwen3_tokens_total": sum(ntok), "chars_per_token_min": round(min(cpt), 3),
-            "chars_per_token_max": round(max(cpt), 3),
-            # truncated docs that still fall short of 32k tokens (would have been eligible untruncated?)
-            "truncated_below_32k": sum(len(r["text"]) >= MAX_CHARS - 1000 and t < 32_768 for r, t in zip(rows, ntok))}
-    meta = meta_path(name)
-    _write_json(meta, json.loads(meta.read_text()) | info)
-    return info
-
-
-_TOK: Any = None
-
-
-def _tok_init() -> None:
-    global _TOK
-    from transformers import AutoTokenizer
-
-    from .registry import resolve
-
-    p = resolve("1.7B")
-    _TOK = AutoTokenizer.from_pretrained(p.model_id, revision=p.revision)
-
-
-def _ntok(text: str) -> int:
-    return len(_TOK.encode(text.strip(), add_special_tokens=False))
 
 
 if __name__ == "__main__":
     import argparse
 
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["build", "stats"])
-    ap.add_argument("pools", nargs="*", default=list(SOURCES))
+    ap.add_argument("cmd", choices=["build"])
+    ap.add_argument("pools", nargs="*", default=["gutenberg-fiction", "atticus-contracts"])
     ap.add_argument("--procs", type=int, default=16)
     a = ap.parse_args()
     for p in a.pools:
-        if a.cmd == "build":
-            build(p, procs=a.procs, log=lambda m: print(m, flush=True))
-        print(json.dumps({p: stats(p, procs=a.procs)}), flush=True)  # Qwen3 length counts -> sidecar
+        build(p, procs=a.procs, log=lambda m: print(m, flush=True))
     sys.stdout.flush()
     os._exit(0)  # HF download threads can hang interpreter exit
