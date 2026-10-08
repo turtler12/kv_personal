@@ -135,6 +135,14 @@ def select_calibration_tokens(
         raise ValueError(f"extra_pool {spec.extra_pool!r} is a FineWeb-Edu pool; dataset is {spec.dataset.dataset_id}")
 
     def primary(count: int) -> tuple[tuple[Any, ...], tuple[Any, ...]]:
+        if not extra:  # HF-streamed corpus (FineWeb): persistent token-count cache, same docs (kvt/tokcache.py)
+            from .tokcache import select_primary
+
+            hit = select_primary(spec.dataset, tokenizer, count=count, max_rows=spec.scan_limit,
+                                 namespace=spec.namespace, dedupe=spec.dedupe, elig=elig, limit=requested,
+                                 allow_empty=bool(spec.extra_pool))
+            if hit is not None:
+                return hit
         manifest = load_and_select_dataset_samples(
             **extra,
             path=spec.dataset.dataset_id,
@@ -189,6 +197,12 @@ def _extra_tier(spec: CalibrationSpec, tokenizer: Any, elig: int, need: int,
                 exclude: set[str]) -> tuple[Any, ...]:
     """Up to ``need`` eligible docs of ``spec.extra_pool`` in selection-key order (lazy tokenization)."""
     from .fineweb_long import examples
+    from .tokcache import select_pool
+
+    hit = select_pool(spec.extra_pool, spec.dataset, tokenizer, namespace=spec.namespace, elig=elig, need=need,
+                      exclude=exclude, dedupe=spec.dedupe)
+    if hit is not None:
+        return hit
 
     out: list[Any] = []
     seen = set(exclude)
