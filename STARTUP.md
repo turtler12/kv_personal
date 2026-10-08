@@ -2,7 +2,7 @@
 
 A get-oriented-fast guide for a new engineer. Goal of this doc: explain what this
 codebase *is*, give you the **simplest possible way to see a KV-cache transfer
-run end to end**, and lay out where that runs (Lambda).
+run end to end**, and lay out where that runs (RunPod).
 
 > **Which code do I use?** The current, clean toolkit is **`kvt/`** — one CLI
 > (`python -m kvt <learn|evaluate-benchmark|…>`) that fits a mapper and scores the
@@ -12,11 +12,11 @@ run end to end**, and lay out where that runs (Lambda).
 > `kvt`.** Day-1 reading pair: this file + [`CLAUDE.md`](CLAUDE.md).
 
 > TL;DR for day 1: run the **no-GPU probe** first (works anywhere with NumPy),
-> then on the **Lambda node** fit the **0.6B → 1.7B** mapper with `kvt learn` and
+> then on a **RunPod pod** fit the **0.6B → 1.7B** mapper with `kvt learn` and
 > score it with `kvt evaluate-benchmark` — a real small→big transfer with a
-> paired, CI'd benchmark in two commands. All GPU work runs on Lambda; follow
-> [`docs/lambda-setup.md`](docs/lambda-setup.md) verbatim.
-> See [§5](#5-simplest-way-to-test-a-transfer-three-tiers) and [§6](#6-infra-lambda).
+> paired, CI'd benchmark in two commands. All GPU work runs on RunPod (shared
+> `/workspace` volume); see [`CLAUDE.md`](CLAUDE.md) §2 and [`docs/runpod-setup.md`](docs/runpod-setup.md).
+> See [§5](#5-simplest-way-to-test-a-transfer-three-tiers) and [§6](#6-infra-runpod).
 
 ---
 
@@ -184,7 +184,7 @@ transfers the cache, and prints direct-vs-mapped quality. It's the fastest way t
 *see the mechanism and the numbers* without downloading a model.
 
 ```bash
-cd kv_cache            # repo root — anywhere with NumPy (ORCD login, Mac, or the Lambda node)
+cd kv_cache            # repo root — anywhere with NumPy (ORCD login, Mac, or a pod)
 export PYTHONPATH="$PWD/research"
 python3 -m router.research.kv_transfer          # human-readable
 python3 -m router.research.kv_transfer --json   # machine-readable; exits nonzero if a control fails
@@ -209,53 +209,39 @@ degrades as layers diverge; the learned map (`mapped`) claws most of it back —
 python3 -m router.research.kv_transfer_economics --tokens 100000 --json
 ```
 
-### Tier 1 — Real small→big with `kvt` on Lambda (your day-1 deliverable)
+### Tier 1 — Real small→big with `kvt` on RunPod (your day-1 deliverable)
 
-Pair: **`Qwen3-0.6B` (small, A) → `Qwen3-1.7B` (big, B)**. This is the full
-small→big transfer with a paired, document-clustered, CI'd benchmark — in two
-`kvt` commands. **All GPU work is on Lambda; read
-[`docs/lambda-setup.md`](docs/lambda-setup.md) first** (git push → `setup-node.sh`
-pull on the node → run → plots auto-sync). Get onto the node and set the env:
+Pair: **`Qwen3-0.6B` (small, A) → `Qwen3-1.7B` (big, B)**. Full small→big transfer with a paired,
+document-clustered, CI'd benchmark — in two `kvt` commands. Get onto a pod (CLAUDE.md §2) and set the env:
 
 ```bash
-ssh -A ubuntu@<lambda-ip>                 # IP from the Lambda dashboard; -A forwards your GitHub key
-source /lambda/nfs/OT/kvenv.sh && cd ~/kv_cache
-KV="uv run --project research/kv-transfer python -m kvt"
+ssh -A root@<pod-ip> -p <port> -i ~/.ssh/id_ed25519   # -A forwards your GitHub key for `git pull`
+source /workspace/kvenv-cpu.sh && cd /root/kv_cache   # (campaign pod: /workspace/kvenv-1006.sh, /opt/kv_cache)
+KV="uv run -q --project research/kv-transfer python -m kvt"
 ```
 
-**0. CPU exactness test first** (torch-free, <1 s — the pre-GPU gate from CLAUDE.md rule 4):
+**0. CPU tests first** (the pre-GPU gate, CLAUDE.md rule 7):
 
 ```bash
-uv run --project research/kv-transfer python -m pytest tests/kvt/test_core.py -q
+uv run --project research/kv-transfer python -m pytest tests/kvt -q
 ```
 
-**1. Two-example smoke** (cheapest possible end-to-end; uses the throwaway
-`stream-smoke` calibration so it finishes in ~2 min incl. model download):
+**1. The mapper + benchmark.** Nothing is defaulted: name the method and the calibration preset (its docs, length and
+stride are spelled out in `kvt/calibration.py`; `fineweb-1k` = the original 50+25 FineWeb docs × 1024 @ stride 4).
+`learn` fits the canonical grid (k = 1, 2, 4) and selects k by the held-out boundary-NLL rule; `evaluate-benchmark`
+shards questions over every visible GPU and prints a paired table (A→A vs A→B vs B→B, 95 % bootstrap CIs over docs):
 
 ```bash
-$KV learn --prefill 0.6B --decode 1.7B --calibration stream-smoke --stream
-$KV evaluate-benchmark --prefill 0.6B --decode 1.7B --benchmarks piqa --examples 2 --gpus 1
+$KV learn --prefill 0.6B --decode 1.7B --map-method ridge --calibration fineweb-1k
+$KV evaluate-benchmark --prefill 0.6B --decode 1.7B --map-method ridge --calibration fineweb-1k \
+    --benchmarks hellaswag piqa arc_challenge --examples 500
+$KV timing --prefill 0.6B --decode 1.7B --map-method ridge --calibration fineweb-1k --benchmarks piqa --examples 500
 ```
 
-**2. The real mapper + benchmark.** `learn` fits the canonical grid (k = 1, 2, 4
-on 50 FineWeb train docs) and selects k by the held-out boundary-NLL rule;
-`evaluate-benchmark` shards its questions over **every visible GPU by default** and
-prints a paired table (A→A vs A→B vs B→B with 95 % bootstrap CIs over documents):
-
-```bash
-$KV learn --prefill 0.6B --decode 1.7B                   # fit + canonical k-selection (writes the mapper)
-$KV evaluate-benchmark --prefill 0.6B --decode 1.7B \
-    --benchmarks hellaswag piqa arc_challenge --examples 500          # ← the benchmark
-$KV timing --prefill 0.6B --decode 1.7B --benchmarks piqa --examples 500   # ← TTFT, same rows
-```
-
-Results cache per question under `/lambda/nfs/OT/kvt/cache/...` keyed by the mapper
-digest, so re-runs are instant and a re-selected k recomputes automatically. The
-`evaluate-benchmark` table **is** your "native-small (A→A) vs mapped (A→B) vs
-native-big / oracle (B→B)" comparison; `retention` = A→B / B→B. Add
-`--include-direct` to also print the raw no-map control **A→B(direct)** (§2).
-Analysis/plots: `kvt plot` / `kvt frontier` / `tools/needle_plot.py` — write them
-under `/lambda/nfs/OT/kvt/plots` and they rsync to `./plots/` via `tools/lambda.sh`.
+For anything beyond a preset, write a typed run config (`kvt/runconfig.py`) and use `--run-config run.json` for both
+commands; for sweeps use `kvt/sweeps.py` (CLAUDE.md §3, §7). Results cache per question under
+`$KVT_CACHE_ROOT/...` keyed by the mapper digest, so re-runs are instant; `python -m kvt.index build` lists every
+mapper with its full config. `retention` = A→B / B→B; `--include-direct` adds the raw no-map control A→B(direct).
 
 > Direction note: this pair is **small→big** (what you were asked for). The reverse
 > (e.g. `4B→1.7B`, big prefill → small decode) is a *different* question — "does
@@ -276,31 +262,16 @@ and token alignment. Expect more setup and, per current results, no speedup yet.
 
 ---
 
-## 6. Infra: Lambda
+## 6. Infra: RunPod
 
-**Lambda is the GPU platform; [`docs/lambda-setup.md`](docs/lambda-setup.md) is
-authoritative — follow it verbatim.** Nothing is provider-locked (it's just SSH +
-a cloned repo + the `uv`-pinned CUDA env on an Ubuntu H100 host), but the workflow,
-paths, and multi-GPU behavior are all pinned there. The essentials:
+See [`CLAUDE.md`](CLAUDE.md) §2 (authoritative) and [`docs/runpod-setup.md`](docs/runpod-setup.md). Essentials:
 
-- **Git is the only code channel; branch `lily`.** Edit locally → commit →
-  `git push ssh://git@ssh.github.com:443/TrustAI-Inc/kv_cache.git lily` →
-  `ssh -A ubuntu@<ip> 'bash /lambda/nfs/OT/setup-node.sh'` (pulls + syncs the venv).
-  Never edit code on the node; never sync machine↔machine.
-- **Storage split:** code + venv on the node's local disk (`~/kv_cache`,
-  `~/kv-venv`, wiped on terminate); models, mappers, caches, runs on the persistent
-  NFS `/lambda/nfs/OT` (`kvenv.sh` sets every `KVT_*` root). Artifacts never go in git.
-- **The IP changes per instance** — take it from the Lambda dashboard. If you drive
-  this from the ORCD login node (no ssh-agent there), wrap node pulls in a one-shot
-  agent so the node can reach GitHub:
-  `ssh-agent bash -c 'ssh-add ~/.ssh/id_ed25519_github; ssh -A ubuntu@<ip> "bash /lambda/nfs/OT/setup-node.sh"'`,
-  and pass `KVT_NODE=ubuntu@<ip>` to `tools/lambda.sh` (its default IP is stale).
-- **Every eval uses all visible GPUs** (`--gpus all`); plots written under
-  `/lambda/nfs/OT/kvt/plots` rsync back to `./plots/` through `tools/lambda.sh`.
-
-> **RunPod is legacy** ([`docs/runpod-setup.md`](docs/runpod-setup.md)). Older notes
-> and reports say `/workspace/...`; on Lambda that maps to `/lambda/nfs/OT`. Never
-> mix caches/mappers across GPU types (RunPod 4090 vs Lambda H100) in one comparison.
+- **Git is the only code channel; branch `lily`.** Edit locally → commit → `git push
+  ssh://git@ssh.github.com:443/TrustAI-Inc/kv_cache.git lily` → on the pod `git pull` (agent-forwarded GitHub key).
+- **Storage:** every artifact (mappers, caches, runs, plots, corpora) is on the persistent `/workspace` network volume
+  (geesefs; survives pod stop/terminate); code, venv, model weights and the queue state are on the pod's local disk.
+- **Queue:** `tools/qmulti.py` (one worker per GPU). Lambda Labs was used until 2026-10-08 (`docs/lambda-setup.md`,
+  historical); its artifacts were copied to `/workspace/lambda_OT`.
 
 ---
 
@@ -308,9 +279,9 @@ paths, and multi-GPU behavior are all pinned there. The essentials:
 
 1. `python3 -m router.research.kv_transfer` (anywhere with NumPy) — see the
    mechanism & the 79% → 98% direct-vs-mapped jump. *(No GPU; ~10s.)* ✅ verified.
-2. Read [`docs/lambda-setup.md`](docs/lambda-setup.md), get on the **Lambda node**,
+2. Read [`CLAUDE.md`](CLAUDE.md) §1–§3, get on a **RunPod pod** ([`docs/runpod-setup.md`](docs/runpod-setup.md)),
    and run the **Tier-1** `kvt learn` → `kvt evaluate-benchmark` flow for
-   `0.6B → 1.7B` (small→big). Run the CPU test + 2-example smoke first.
+   `0.6B → 1.7B` (small→big). Run the CPU tests first.
 3. Read the `evaluate-benchmark` table: **A→A (native small) vs A→B (mapped) vs
    B→B (native big / oracle)** with paired CIs and `retention` = A→B / B→B. Expect
    it to *not* clear the quality bar at modest sample counts — that's the known

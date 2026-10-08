@@ -1,5 +1,12 @@
 # GPU runs on RunPod — the exact workflow
 
+> **Current layout (since 2026-10-08):** the campaign artifacts live under `/workspace/lambda_OT/` (copied from
+> Lambda): `KVT_MAPPER_ROOT=/workspace/lambda_OT/kvt/mappers`, `KVT_CACHE_ROOT=/workspace/lambda_OT/kvt/cache`,
+> `HF_HOME=/workspace/lambda_OT/hf`, index in `/workspace/lambda_OT/kvt/index/`. Env scripts:
+> `/workspace/kvenv-1006.sh` (4×H100 campaign pod, code in `/opt/kv_cache`) and `/workspace/kvenv-cpu.sh`
+> (CPU/A5000 analysis pod, code in `/root/kv_cache`); template `tools/runpod_env.sh`. Queue: `tools/qmulti.py`.
+> Run configs, caches and naming: `CLAUDE.md` §3–§6. The `/workspace/kvt/...` roots below are the older layout.
+
 Authoritative guide for running this repo's GPU work on RunPod. Any agent: follow this
 verbatim. It covers connecting, running `kvt`, getting results back, and the non-obvious
 gotchas that will otherwise waste an hour each.

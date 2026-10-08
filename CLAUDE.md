@@ -1,128 +1,191 @@
 # CLAUDE.md — guidance for agents in this repo
 
-Cross-model **KV-cache transfer** research inside the Qwen3 family: model **A** prefills a prompt,
-its KV cache is **mapped** into model **B**'s KV space by a learned linear map, and **B** answers
-without prefilling. The clean toolkit is **`kvt/`**; the original staged research pipeline is
-`research/router/research/real_kv_transfer/` (kvt lifts its math and must match its protocol).
+Cross-model **KV-cache transfer** inside the Qwen3 family: model **A** prefills a prompt, its KV cache is
+**mapped** into model **B**'s KV space by a learned linear map, and **B** answers without prefilling. The toolkit is
+**`kvt/`**; `research/router/research/real_kv_transfer/` is the original staged pipeline (kvt must match its protocol).
 
-**Edit in the main checkout — never a git worktree.** Agents (including background sessions)
-work directly in the `lily` working copy; do not call `EnterWorktree` or isolate edits into a
-worktree. This is pinned durably via `.claude/settings.local.json` (`worktree.bgIsolation: none`,
-gitignored/per-machine); recreate that file if a fresh checkout re-enables worktree isolation.
+**Edit in the main checkout — never a git worktree** (pinned via `.claude/settings.local.json`,
+`worktree.bgIsolation: none`; recreate it if a fresh checkout re-enables worktree isolation).
 
-## Hard rules (do not deviate without the user saying so)
+---------------------------------------------------------------------------------------------------------------------
+## 1. Hard rules (do not deviate without the user saying so)
 
-1. **k selection = the CANONICAL rule only** (original `pipeline.py:657-818`, `kvt/select_k.py`):
-   fit EVERY candidate k (default grid **1, 2, 4**; **no early stopping**), then on the **25
-   held-out FineWeb selection docs** (disjoint from the 50 training docs; never eval benchmarks):
-   map A's RoPE-free cache of tokens `[0, L-2)` into B (B's RoPE re-applied), let **B decode token
-   L-2**, take the **NLL of token L-1**; lowest mean NLL wins, ties → higher last-position
-   attention-output cosine vs B's native forward → lower mapping time → smaller k. A non-finite NLL
-   marks a candidate invalid. The decision is written to
-   `mappers/<A>-to-<B>/selection-<settings>.json`; `store.find()` returns ONLY that selected mapper.
-   - **NEVER select k by reconstruction NRMSE/R²** (an earlier kvt port invented this and
-     mislabeled it "original"; it was removed). NRMSE is recorded as a diagnostic only.
-   - **NEVER select k on the evaluation benchmarks** (the NVIDIA paper does; we don't — it is
-     selection-on-test).
-2. **Timing always times exactly the prompts that are scored** (`kvt timing` takes the eval's
-   `--benchmarks/--option-format/--examples`; same rows, same tokenization, same A/B hand-off).
-   No synthetic-length or random-token timing. Speedup is always vs running the **bigger** model
-   end to end ("always-big").
-3. **Compare fairly:** all arms (A→A, A→B, B→B) score the identical token sequences of the
-   identical questions; report **paired** differences with **95% bootstrap CIs that resample whole
-   documents** (questions sharing a document are not independent). Don't over-read noise.
-4. Validate every new code path before the GPU queue consumes it: a CPU exactness test against a
-   reference, then a 2-example GPU smoke run. Pull on the pod by hand after every push (see below).
+1. **Nothing about a run is ever assumed.** Every run-defining parameter is explicit: corpus, train docs, held-out
+   docs, tokens per doc, **capture stride**, draw length, scan window, pool, method, every learned-stage
+   hyperparameter. Build runs as typed configs (`kvt/runconfig.py`, §3). `kvt learn` / `evaluate-benchmark` require
+   `--map-method` + `--calibration` (or `--run-config`); `CalibrationSpec` has no defaults for docs/length/stride/scan.
+2. **One knob at a time.** A contrast changes exactly one field (plus couplings the design requires, declared and
+   printed): more docs ⇒ same epochs / passes per doc (KVLingo steps scale with docs); same stride; same context.
+   Use `kvt/sweeps.py` (`Sweep.check()` refuses multi-knob points). Before queueing, list the held-fixed settings.
+3. **k selection = the CANONICAL rule only** (`kvt/select_k.py`, original `pipeline.py:657-818`): fit every candidate
+   k (default grid **1, 2, 4**; no early stopping), then on the held-out selection docs (disjoint from the training
+   docs; never eval benchmarks) map A's RoPE-free cache of `[0, L-2)`, let B decode token L-2, take the NLL of token
+   L-1; lowest mean NLL wins, ties → higher attention-output cosine → lower mapping time → smaller k. **Never** select
+   k by NRMSE/R² (diagnostic only) and **never** on eval benchmarks. The decision is stored in the selection JSON and
+   reused while the candidate set (k's + digests) is unchanged.
+4. **Compare fairly:** all arms (A→A, A→B, B→B) score identical token sequences of identical questions; report
+   **paired** differences with 95% bootstrap CIs that resample **whole documents** (needle: variations). Small /
+   n.s. differences are ties ("winning = clearly winning").
+5. **Eval-matched / domain data is per eval.** Never pool benchmarks into one training corpus. A domain or dataset
+   ablation swaps ONLY the corpus (`base.corpus`), against the best FineWeb run of the identical shape.
+6. **Timing** times exactly the prompts that are scored and exactly the evaluated mapper (`--calibration`,
+   `--map-method`); speedup is vs the bigger model end to end.
+7. **Validate every new code path** before the GPU queue uses it: a CPU exactness test against a reference, then a
+   2-example GPU smoke. Pull on the pod by hand after every push.
+8. **Never delete results — archive them** (`python -m kvt.index archive`, §6). Never mix GPU types / fit devices
+   in one comparison without saying so (bf16 kernels and CPU-vs-GPU statistics agree only to float tolerance).
 
-## How the pipeline works
+---------------------------------------------------------------------------------------------------------------------
+## 2. Where things run (RunPod) and the git flow
 
-**Models** (`kvt/registry.py`): `Qwen/Qwen3-{0.6B,1.7B,4B,8B,14B,32B}` at pinned revisions — the
-**post-trained (chat) checkpoints**, not `-Base`. All share the tokenizer, 8 KV heads and head_dim
-128 (only layer counts differ), which is what makes the transfer geometry valid. Models that don't
-fit beside a partner can be partly CPU-offloaded with `KVT_MAX_GPU_GB="8B=12,14B=18"` (bit-exact,
-slower). Short names are used everywhere (`--prefill 1.7B --decode 4B`).
+* **Pods share one network volume** mounted at `/workspace` (RunPod volume `0fcc31fd…`, `fuse.geesefs`, S3-backed,
+  persists when pods stop/terminate). The 10-06/10-08 campaign data lives under `/workspace/lambda_OT/`
+  (copied from Lambda, retired 2026-10-08). Campaign pod: 4×H100 (code in `/opt/kv_cache`, env
+  `/workspace/kvenv-1006.sh`); analysis pod: CPU + 1×A5000 (code in `/root/kv_cache`, env `/workspace/kvenv-cpu.sh`).
+  Both env scripts set every root: `HF_HOME=$LOT/hf`, `KVT_MAPPER_ROOT=$LOT/kvt/mappers`, `KVT_CACHE_ROOT=$LOT/kvt/cache`,
+  `KVT_RUN_ROOT`, `KVT_PLOT_ROOT`, `KVT_QUEUE_DIR=/root/q1006` (local disk), `HF_HUB_CACHE=/root/hf-hub` (local),
+  venv `/opt/kv-venv` (local; geesefs can't link). `tools/runpod_env.sh` is the template.
+* **geesefs limits:** no chmod/chown/utime/hardlinks (rsync with `-rl --no-perms --no-owner --no-group
+  --omit-dir-times --inplace`; `shutil.copyfile`, not `copy2`); renames of big files are copies; listing is slow.
+  fcntl locks only on LOCAL disk (`KVT_SHARED_LOCK=$KVT_QUEUE_DIR/shared.lock`).
+* **Git is the single source of truth; branch `lily`.** Edit locally → commit → `git push
+  ssh://git@ssh.github.com:443/TrustAI-Inc/kv_cache.git lily` → on the pod (agent forwarding with the GitHub key:
+  `ssh-add ~/.ssh/id_ed25519_github; ssh -A ...`) `git pull`. Never sync code machine↔machine. Artifacts never in git.
+* **Run:** `source /workspace/kvenv-*.sh; cd <repo>; uv run -q --project research/kv-transfer python -m kvt <cmd>`.
+  Evals load benchmarks from the local datasets cache: export `HF_DATASETS_OFFLINE=1` (the Hub rate-limits the pod).
+  Cap CPU threads per job (`OMP_NUM_THREADS`, e.g. 56 on a 224-core pod with 4 workers).
 
-**Mapper fit** (`kvt/learn.py`, `kvt/learn_stream.py`, `kvt/calibration.py`):
-- Calibration text: FineWeb-Edu sample-10BT (pinned), default preset `fineweb-1k` = 50 train +
-  25 held-out selection docs × 1024 tokens, capture stride 4 (identical to the original pipeline).
-  Other presets: `fineweb-{2k,4k,8k}` (same FineWeb corpus at longer sequence lengths, via
-  `fineweb_at(length)` — the knob for sweeping HeteroFold calibration length; never calibrate on a
-  narrow domain), `fineweb-4x` (200 docs), `fineweb-16x` (800 docs), `fineweb-chat-16x`
-  (chat-wrapped). Non-default presets get their own mapper
-  records and their arms are labelled `A->B...@<preset>`. FineWeb rows [200k, 250k) are needle2's
-  haystacks (`registry.NEEDLE_PROTECTED_ROWS`): primary scans stay in [0, 160k); the `-x` preset token
-  (e.g. `fineweb-16k-s16-n400-x`, `fineweb-32k-s16-x`) appends long docs from rows [250k, 2.25M)
-  (`kvt/fineweb_long.py`, built once with `python -m kvt.fineweb_long build`) AFTER the primary docs.
-- Captured keys are Qwen3's cached keys `RoPE(k_norm(k))` with RoPE stripped (post-k_norm,
-  position-free); values as-is.
-- Per target layer: rank source layers by single-source ridge R² (head-averaged, (K+V)/2) and take
-  the **top-k**; features = all source KV heads of those k layers concatenated (k·8·128); a
-  **centered ridge** (λ = 0.01, fp32/fp64 solve, bias) maps them to the target layer's K and V.
-- `kvt learn --prefill A --decode B` fits the grid and runs canonical selection.
-  `kvt learn --stream --calibration <preset> --k-candidates ...` does ONE optimized sweep (capture
-  once, per-layer k_max statistics, every k solved from the leading sub-block — top-k layer sets are
-  score-ordered prefixes) and then canonical selection. `kvt select-k` re-selects among fitted maps.
-- Each **direction is a separate mapper**: small→big (e.g. 1.7B→4B) and big→small (4B→1.7B) are
-  fit and selected independently. The code is direction-agnostic.
+---------------------------------------------------------------------------------------------------------------------
+## 3. Run configuration and naming (`kvt/runconfig.py`)
 
-**Transfer arms** (`kvt/arm.py`, `kvt/evaluate_benchmark.py`):
-- **A→A** / **B→B**: native small / big model (cached per model, reused across pairs).
-- **A→B (full)**: A prefills all but the last prompt token (chat format: the whole user turn),
-  cache is mapped, B decodes the rest and answers.
-- **A→B(ctx)** (context+question benchmarks): A prefills only the document/context, B processes
-  the question (tail) itself on the mapped cache and answers.
-- **small→big** (A small, B big) asks: does A→B beat A→A (the small model alone)?
-  **big→small** (A big, B small) asks: does A→B keep most of A→A (the big model's native score)
-  without falling below B→B (the small model alone)?
-- Long documents are **amortized**: one context prefill per document serves all its questions,
-  in every arm (verified numerically identical to per-question prefill).
-- Optional, off by default: `--key-renorm` (re-apply B's k_norm to mapped keys), `--native-sink`,
-  `--native-window`, `--k K` (force a specific fitted k — diagnostics only).
+A **run** = method + BASE fit + optional LEARNED stage, all fields explicit:
 
-**Benchmarks** (`kvt/benchmarks/`, drop-in files): short — HellaSwag, PIQA, ARC-C/E (option-text
-continuation, mean token NLL, argmin; reproduces the original pipeline's 0.6B→1.7B numbers on the
-identical rows); long — QuALITY, ContractNLI, BAMBOO PaperQA/MeetingQA {4k,16k} (context/tail
-split, whole-document sampling). Formats: `--option-format text|letters|chat` (`letters` = options
-A–D in the prompt, score the single letter token — use for long context; `chat` = Qwen3 chat
-template + generative answer parsing). Results cache per question under
-`/workspace/kvt/cache/{native,transfer}/...`, keyed by everything incl. the **mapper digest** — a
-re-selected k recomputes automatically; nothing stale mixes in. (`/workspace/kvt/...` = RunPod;
-on Lambda the roots are under `/lambda/nfs/OT/kvt/`.)
+| class | fields |
+|---|---|
+| `BaseFit` | `corpus` (`fineweb` \| `domain:<pool>` \| `evalmatched:<corpus>`), `n_train`, `n_select`, `context_len`, `stride`, `draw_len` (0 = docs reach `context_len`; N = docs reach N, truncated), `scan_limit`, `extra_pool`, `reseed`, `chat_wrap`, `dedupe`; `samples` = n_train × ⌈context_len/stride⌉ |
+| `CalibStage` (HeteroFold) | `n_train`, `n_heldout`, `context_len`, `epochs`, `rank`, `tail_window`, `lr`, `weight_decay`, `grad_clip`, `init_std`, KL/out weights, `value_eps` |
+| `DistillStage` (KVLingo) | `n_train`, `n_heldout`, `context_len`, `draw_len`, `steps`, `rank`, `continuation`, `eff_batch`, `lr`, … , loss weights; `passes_per_doc` = steps × eff_batch / n_train |
+| `RunConfig` | `method` (`ridge` \| `rwridge` \| `heterofold` \| `ridge_distill`), `base`, `learned`, `ridge_lambda`, `k_candidates`, `kv_nu`, `kv_center_ridge`, `store_tag` |
 
-**Analysis**: `kvt plot` (heatmaps), `kvt frontier` (accuracy vs latency), and
-`/workspace/kvt/{analyze,grid_report,doclen}.py` (paired, document-clustered CIs). Reports go in
-`reports/`, scratch notes in `scratchpads/`.
+* `rc.slug()` — the human name, every knob visible, e.g.
+  `heterofold · fineweb n200+6 L16384 s16 scan160000 · calib n200+25 L1024 ep4 rank16 tail64`.
+  Use slugs (not legacy ids) in reports, tables and plots.
+* `rc.run_hash()` — hash of every run-defining field; `rc.calib_key()` — the store key (§4); `rc.to_dict()` /
+  `RunConfig.from_dict()` (refuses a record that does not rebuild to the same key/hash).
+* **New runs:** build a `RunConfig` (or `kvt.sweeps.vary(base, "base.n_train", 400)`), save `rc.to_dict()` as JSON,
+  `kvt learn --prefill A --decode B --run-config run.json` (registers **`rc-<run_hash>`** under
+  `$KVT_RUNCONFIG_ROOT`, default `<mappers>/../runconfigs`), then `kvt evaluate-benchmark ... --run-config run.json`
+  (or `--calibration rc-<hash> --map-method <m>`; arm labels `@rc-<hash>`). New configs get a collision-proof store
+  tag (readable summary + hash of the whole learned stage).
+* **Legacy names (frozen; read, don't extend):**
+  * preset names (`kvt/calibration.py` `CALIBRATIONS`): `fineweb-<L>k` + structural tokens `-s<stride>`, `-n<docs>`,
+    `-sel<docs>`, `-ns<seed>`, `-t<Lk>` (truncate same docs), `-x` (long-doc pool rows 250k–2.25M after the primary
+    window), then a free-text store tag. Every preset spells out docs/length/stride/scan (`fineweb_at(L, stride=…, …)`,
+    `FINEWEB_1K` = the original 50+25 × 1024 @ stride 4, 10k rows). Note `fineweb-16k` is stride **64**;
+    `fineweb-16k-s16` stride 16; `fineweb-4k-n200` stride 16.
+  * campaign ids (`kvt/legacy_ids.py`, e.g. `kv_r16_d500_L8k_D8k_v2@fineweb-16k-s16-n200`): grammar and its hidden
+    defaults are documented in that module. `from_legacy_id(id)` gives the typed config with the identical key
+    (all 158 campaign fits pinned in `tests/kvt/data/legacy_fits_1006.tsv`).
+  * `_v<N>` / `-v<N>` = "fit with the current learned-stage document order" (see `legacy-v1-doc-order`, §6).
 
-## GPU runs → read `docs/lambda-setup.md` FIRST (and follow it exactly)
+---------------------------------------------------------------------------------------------------------------------
+## 4. Methods (`kvt learn --map-method ...`)
 
-All GPU work runs on **Lambda** (multi-GPU node, e.g. `ssh -A ubuntu@192.222.55.85`, 2× H100);
-**[docs/lambda-setup.md](docs/lambda-setup.md)** is authoritative. RunPod is legacy
-([docs/runpod-setup.md](docs/runpod-setup.md)) — its `/workspace` paths in older notes/reports map
-to `/lambda/nfs/OT` on Lambda. Essentials:
-- **Git is the single source of truth; branch `lily`.** Edit locally → commit → push →
-  `bash /lambda/nfs/OT/setup-node.sh` on the node (pulls + syncs the venv). Never sync
-  machine↔machine. Artifacts never go in git.
-- **Push over port 443**: `git push ssh://git@ssh.github.com:443/TrustAI-Inc/kv_cache.git lily`.
-  Connect with **`ssh -A`** so the node can pull.
-- **Storage:** code + venv on local disk (`~/kv_cache`, `~/kv-venv`); models, mappers, caches,
-  runs, queue on the persistent NFS `/lambda/nfs/OT` (`kvenv.sh` sets every `KVT_*` root).
-- **Run:** `source /lambda/nfs/OT/kvenv.sh && cd ~/kv_cache` then
-  `uv run --project research/kv-transfer python -m kvt <learn|select-k|evaluate-benchmark|evaluate-lm|timing|frontier|plot> …`.
-- **All GPUs per eval:** `evaluate-benchmark` shards its questions (whole documents) over every
-  visible GPU by default (`--gpus all`; `--gpus 1` = single process). Workers write private cache
-  shards that the parent merges, then the normal report pass runs fully cached — results are
-  per-question identical to one GPU. Don't run two queues/evals side by side to "use" GPUs.
-- **GPU type changes numbers slightly** (bf16 kernels; the λ=0.01 ridge amplifies it): never mix
-  caches/mappers from different GPU types (RunPod 4090 vs Lambda H100) in one comparison.
-- **Overnight queue:** `/lambda/nfs/OT/kvt/queue.sh` runs `/lambda/nfs/OT/kvt/queue.txt` line by
-  line (append anytime; success → `queue.done`, failure → `queue.failed`, both skipped on rerun;
-  log `queue.log`). **`git pull` inside a queue line does NOT work** — pull by hand after every push.
-- **Killing procs:** bracket trick (`pkill -f '[k]vt evaluate'`).
-- Progress: poll cache counts (and `*.shard-*.json` during a multi-GPU eval), not nohup stdout.
+* **ridge** — per target layer: rank source layers by single-source ridge R², take the top-k layers' KV heads as
+  features, centered ridge (λ=0.01) to K and V; canonical k selection (§1.3). Keys are RoPE-free (`RoPE(k_norm(k))`
+  with RoPE stripped), B's RoPE re-applied.
+* **heterofold** — Recolor (moment-matched) base on a fixed 3-layer neighbourhood {π-4, π, π+4} (no k sweep; k=0),
+  then (unless `--no-calibrate`) rank-16 attention-output calibration on `CalibStage` docs drawn disjoint (by
+  identity) from the base docs. `--fit-device cuda` streams the Recolor statistics on the GPU (float-tolerance equal
+  to the CPU fit).
+* **ridge_distill (KVLingo)** — relative-depth ridge base (band `nu`), then (unless `--no-calibrate`) a rank-r
+  low-rank adapter distilled by final-logit forward KL over a continuation (two passes of B: teacher on the whole
+  doc, student on the mapped prefix). Memory-lean at 16k/32k context (bitwise-equal to the old objective on CPU).
+* **rwridge** — retrieval-weighted ridge (archived method; see `reports/1006_methods_archive.md`).
+* Archived methods (per-layer distillation losses, rwridge) stay importable but are not part of current sweeps.
+
+---------------------------------------------------------------------------------------------------------------------
+## 5. Caches: what is stored where, keyed by which settings
+
+| what | where | keyed by |
+|---|---|---|
+| mapper weights | `$KVT_MAPPER_ROOT/<A>-to-<B>/mapper-k<k>-l<λ>-s<stride>-std<0/1>-<calib_key>[-<method>].safetensors` | pair, k, λ, stride, standardize, `calib_key` = hash(base docs fields + store tag; **not** scan_limit), method |
+| canonical decision | `selection-l<λ>-s<stride>-std<0/1>-<calib_key>[-<method>].json` | same slot; records every candidate's k + digest, `calibrated` / `distilled` |
+| **run config record** | `selection-…config.json` next to the selection | the FULL typed config + run_hash, fit device / GPU / dtype / git commit, source (`kvt learn` at fit time, or `backfill: queue history`) |
+| manifest | `<pair>/manifest.json` | one row per mapper file (path, sha256, digest, nrmse); rows carry absolute paths of the machine that wrote them — `store.find` re-roots them |
+| shared base fits | `<pair>/_base_cache/<kind>-<hash>.safetensors` + `.json` | `kvt/basecache.py`: exact selected token ids, stride, λ, method base knobs, model revisions, dtype, fit-device type, capture GPU, torch, SCHEME |
+| eval results | `$KVT_CACHE_ROOT/{native,transfer}/<pair>/<bench>.json` | one row per question, components include benchmark, dtype, arm label, **mapper digest** (a re-fit never mixes in) |
+| run-config registry | `$KVT_RUNCONFIG_ROOT/rc-<run_hash>.json` | run_hash |
+| doc-selection token counts | `~/.cache/kvt-tokcache` (`kvt/tokcache.py`) | dataset pin, rows, tokenizer digest |
+| mapper sha256 memo | `$KVT_SHA_CACHE` (default `~/.cache/kvt/sha256.json`) | path, size, mtime |
+
+**Arm labels** (cache-key convention): `A->B(ctx)` / `A->B` for `fineweb-1k` (historical, unlabelled), `…@<preset>`
+for other presets, `…@rc-<hash>` for typed configs, `…@k<k>` for forced-k diagnostics.
+
+**Guards:** `kvt learn` refuses a slot whose recorded config differs (`StoreCollisionError`); HeteroFold/KVLingo
+`--no-calibrate` refuses a calibrated/distilled slot; evaluations **never fit** a learned-stage mapper
+(`MissingMapperError`; closed-form ridge only with `--fit-missing`).
+
+**Speedups that are always on:** shared base fits (`KVT_BASE_CACHE=off` disables), token-count cache, sha memo,
+stored k decisions, tokenizer-only loads, result-cache flushes at most every 60 s (`KVT_FLUSH_EVERY_S`), in-run
+teacher-logit memo for KVLingo distillation (`KVT_TEACHER_MEMO_GB`, default 24; exact).
+
+---------------------------------------------------------------------------------------------------------------------
+## 6. Index, provenance and archive (`python -m kvt.index ...`)
+
+* `build` → `<mappers>/../index/{mappers.jsonl,results.jsonl,INDEX.md}`: every mapper slot with its explicit config
+  (source: record > queue history > preset inference), status, digest and eval rows; every eval result set.
+* Statuses: `current`; `legacy-v1-doc-order` (learned stage fitted before the 10-07 doc-order changes — the same key
+  would now draw different docs; do not compare against current fits); `doc-order-uncertain`; `ambiguous-config`;
+  `unknown-config`; `archived`.
+* `backfill [--apply]` writes records for old mappers from the queue history; `repair-records [--apply]` rebuilds
+  backfilled records; `archive [--apply]` MOVES stale mappers to `<pair>/_archive/<reason>/` and superseded eval rows
+  to `$KVT_CACHE_ROOT/_archive/` (dry run by default; never deletes; old-doc-order mappers stay live, labelled).
+* Retired code lives in `archive/` (see `archive/README.md`).
+
+---------------------------------------------------------------------------------------------------------------------
+## 7. Workflow: sweeps, queue, analysis
+
+1. **Define the sweep** (typed, validated):
+   ```python
+   from kvt.runconfig import from_legacy_id
+   from kvt.sweeps import Sweep
+   base = from_legacy_id("kv_r16_d500_v2@fineweb-16k-s16")      # or a RunConfig built field by field
+   sw = Sweep("kv-docs", base, "learned.n_train", [200, 500, 1000], couplings=("fixed_passes_per_doc",))
+   print(sw.table())                                             # slugs, samples, passes/doc, held-fixed settings
+   jobs = sw.jobs(pairs=["1.7B-8B"], evals=["n2", "n2c", "long_longhealth", "long_contractnli", "short_hellaswag"])
+   ```
+   Couplings: `fixed_passes_per_doc`, `fixed_base_samples` (equal-data context grid), `draw_equals_context`.
+   CLI: `python -m kvt.sweeps show|jobs sweep.json`.
+2. **Queue** (`tools/qmulti.py`, one worker per GPU): append `id<TAB>timeout<TAB>cmd` lines to
+   `$KVT_QUEUE_DIR/jobs.txt` (job ids `<cfg>__<kind>__<pair>`; evals wait for their fit). `run` / `status`;
+   STOP file stops after the current jobs. Kill a job by its process group from a script file (never `pkill`
+   patterns inside an ssh command line). Copy queue state to `/workspace` before stopping a pod.
+3. **Analyse** with paired, document-clustered CIs: `tools/sweep1006.py n2|n2c|qadelta|delta <cfgs> --pair A-B`
+   (cfgs before options), summary figures `tools/summary_1008.py`, plots `bash tools/refresh_plots.sh` (on the pod).
+   Reports in `reports/`, running notes in `scratchpads/`.
+
+---------------------------------------------------------------------------------------------------------------------
+## 8. Benchmarks and arms (`kvt/benchmarks/`, `kvt/evaluate_benchmark.py`)
+
+Short QA (HellaSwag, PIQA, ARC; option-text continuation, mean token NLL) and long QA (QuALITY, ContractNLI,
+LongHealth, BAMBOO; `--option-format letters`, `--transfer-split ctx`: A prefills the document, B processes the
+question). Needle: `needle2s_*` (screen, 40/length at 1k/8k/16k/32k), `needle2c_*` (frozen confirmation set,
+20/length at 1k–32k); FineWeb rows [200k, 250k) are needle haystacks (`registry.NEEDLE_PROTECTED_ROWS`).
+Arms: A→A / B→B natives, A→B(ctx), A→B(full). Long documents are amortized (one context prefill per document).
+
+---------------------------------------------------------------------------------------------------------------------
+## 9. Lessons (incidents that shaped the rules)
+
+* Manifest rows store absolute paths → after moving stores, every lookup missed and evals **silently refit** with
+  default settings (10-08). Now: re-rooting, `require` checks, evals never fit.
+* Learned-stage settings lived only in a free-text tag → same key could hold different runs. Now: config records,
+  collision guard, typed tags.
+* A self-imposed scan window was mistaken for a dataset limit — check that limits are real (`-x` pool).
+* Per-prompt cache flushes on network storage under one global lock starved 4 GPUs; HF Hub rate limits (429) killed
+  evals; 4 parallel CPU-heavy fits oversubscribed 224 cores. Now: throttled flushes, offline datasets, thread caps.
 
 ## Other docs
-- **[STARTUP.md](STARTUP.md)** — what the repo/kvt is, the arms, simplest ways to test.
-- **[kvt/benchmarks/README.md](kvt/benchmarks/README.md)** — add a benchmark by dropping one file.
-- `papers/` — NVIDIA (closed-form ridge, same family) and HeteroFold (cross-family, moment-matched
-  + attention-calibrated maps) papers for context; our k rule follows the ORIGINAL pipeline, not
-  either paper.
+* `STARTUP.md` (what kvt is, simplest tests), `kvt/benchmarks/README.md` (add a benchmark), `docs/runpod-setup.md`.
+* `docs/lambda-setup.md` is historical (Lambda retired 2026-10-08).
+* `papers/` — NVIDIA (closed-form ridge), HeteroFold and KVLingo papers; our k rule follows the ORIGINAL pipeline.
