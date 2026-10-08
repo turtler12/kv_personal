@@ -76,13 +76,15 @@ def _preset_configs() -> dict[tuple[str, str], dict]:
 
     out = {}
     for name in list(CALIBRATIONS):
-        for method, flags in (("ridge", []), ("rwridge", []), ("heterofold", ["--no-calibrate"])):
+        # closed-form runs, plus ridge_distill with ALL-default flags (the bare legacy "kv_r16_d200" slot)
+        for method, flags in (("ridge", []), ("rwridge", []), ("heterofold", ["--no-calibrate"]),
+                              ("ridge_distill", [])):
             try:
                 rc = from_learn_args(method, name, flags)
             except Exception:
                 continue
             out.setdefault((method, rc.calib_key()), {**rc.to_dict(), "calibration_preset": name,
-                                                       "inferred_from": "registered preset"})
+                                                       "inferred_from": "registered preset + default flags"})
     return out
 
 
@@ -112,8 +114,8 @@ def build(mapper_root: Path, cache_root: Path, history: list[str], out_dir: Path
                 cfg, source = json.loads(side.read_text()), "sidecar"
             elif (pair, method, key) in hist:
                 cfg, source = hist[(pair, method, key)], "queue history"
-            elif (method, key) in presets and method != "ridge_distill":
-                cfg, source = presets[(method, key)], "registered preset (closed-form)"
+            elif (method, key) in presets:
+                cfg, source = presets[(method, key)], "registered preset + default flags (inferred)"
             archived = "_archive" in sel.parts
             status = ("archived" if archived else "unknown-config" if cfg is None else
                       "legacy-v1-doc-order" if cfg.get("legacy_v1_doc_order") else "current")

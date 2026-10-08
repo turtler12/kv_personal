@@ -6,7 +6,7 @@ and every learned-stage hyperparameter -- so nothing is silently assumed (in par
 
     from kvt.runconfig import from_legacy_id, RunConfig
     rc = from_legacy_id("hf_d200_cs1k_v2@fineweb-16k-s16-n200")
-    rc.slug()          # 'heterofold | fineweb n200+6 L16384 s16 scan160000 | calib n200+25 L1024 ep4 rank16 tail64'
+    rc.slug()          # 'heterofold · fineweb n200+6 L16384 s16 scan160000 · calib n200+25 L1024 ep4 rank16 tail64'
     rc.to_dict()       # every field, JSON-serialisable (saved next to the mapper as <selection>.config.json)
     rc.learn_args()    # ('heterofold', 'fineweb-16k-s16-n200-hf-d200-cs1k-v2', [...flags])  -> `kvt learn`
     rc.calibration_spec().key()   # == the store key the run was / will be saved under
@@ -235,14 +235,14 @@ class RunConfig:
                 "ridge_distill": "kvlingo"}[self.method]
         parts = [name, self.base.slug()]
         if self.method in ("ridge", "rwridge"):
-            parts.append(f"lambda{self.ridge_lambda:g} k{'|'.join(map(str, self.k_candidates))}")
+            parts.append(f"lambda{self.ridge_lambda:g} k{','.join(map(str, self.k_candidates))}")
         if self.method == "ridge_distill":
             parts.append(f"base nu{self.kv_nu} {'centered' if self.kv_center_ridge else 'uncentered'}")
         if self.learned is not None:
             parts.append(self.learned.slug())
         elif self.method in ("heterofold", "ridge_distill"):
             parts.append("no learned stage")
-        return " | ".join(parts)
+        return " · ".join(parts)
 
     def to_dict(self) -> dict[str, Any]:
         out = {**self._core(), "store_tag": self.tag(), "legacy_id": self.legacy_id,
