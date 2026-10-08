@@ -708,3 +708,28 @@ KV vs Recolor: KV wins LongHealth (−.142 vs −.200 for Recolor n200) and Hell
 HellaSwag **+.106** [+.07,+.14] (best so far), LongHealth **−.135** (best so far), ContractNLI +.136; needle .931, 32k .80.
 vs the KV 50-doc base: QA +.012 / +.007 / +.012 (n.s.), needle Δlog p +.075 [+.03,+.12] ⇒ the base mostly helps long-range retrieval.
 vs Recolor n200: LongHealth **+.065 [+.02,+.11]**, HellaSwag +.022 (borderline), ContractNLI +.024 (n.s.); needle 32k .80 vs .95.
+
+### 00:35 UTC 10-08: PHASE A COMPLETE (1.7B→8B) + Phase B 4/7 (session was down 17:33–00:20; the GPU queue kept running, 47 jobs rc=0)
+**Line KB — KVLingo base docs 50/100/200/300 (distill 500, 400 steps):** needle .906/.906/.931/.925 (32k .70/.70/.80/.78);
+HellaSwag +.094/+.104/+.106/+.102; LongHealth −.142/−.155/−.135/−.135; ContractNLI +.124/+.094/+.136/+.124.
+n300 − n200 ≈ 0 everywhere ⇒ **plateau at n200**.
+**Line C — HF calibration docs 50/200/500 × 1k, 4 epochs, on the 50×16k Recolor base:** needle .931/.950/.825
+(32k .72/.80/.57); vs the 1.7B native: HellaSwag +.078/+.052/+.060, LongHealth −.275/−.155/−.215, ContractNLI +.124/+.056/+.000.
+vs Recolor only: d200 LongHealth **+.158 [+.11,+.21]** (needle +.026 n.s.; ContractNLI −.052 n.s.); d500 needle −.330 (hurts)
+⇒ **bump at 200** (calibration helps LongHealth a lot at 200; 500 over-fits the local objective).
+**Ceilings (1.7B→8B):**
+- Recolor n200: needle .988 (32k .95), HellaSwag +.084, LongHealth −.200, ContractNLI +.112.
+- KVLingo n200 base + distill 500: needle .931 (32k .80), HellaSwag **+.106**, LongHealth −.135, ContractNLI +.136.
+- HF calibration d200 (50 base): LongHealth −.155.
+Combined ceiling queued: `hf_d200_cs1k_v2@fineweb-16k-s16-n200` (Recolor 200 + calibration 200; two knobs at their best, not a contrast).
+**Phase B vs baseline KV d500 (50-doc base), 1.7B→8B, paired:**
+| method | needle acc (32k) / Δlog p | HellaSwag Δ | LongHealth Δ | ContractNLI Δ | held-out KL |
+|---|---|---|---|---|---|
+| baseline final KL | .906 (.70) | — | — | — | .138 |
+| + attn-out all layers (`ao1`) | .919 (.75) / +.035 n.s. | −.008 | −.003 | +.006 | .131 |
+| attn-out only, no KL (`k0_ao1`) | .875 (.60) / **−.074 [−.13,−.03]** | −.008 | +.018 n.s. | +.022 n.s. | .170 |
+| + attn-out every 4 (`ao1_e4`) | .919 (.75) / +.009 | −.002 | −.005 | +.018 | .138 |
+| + attn-map KL every 4 (`am1_e4`) | .881 (.62) / −.057 n.s. | −.002 | −.010 | +.008 | .147 |
+⇒ So far no per-layer objective significantly beats final-logit KL. `ao1` is the best for needle (32k +.05), and `k0_ao1` has the
+best LongHealth of any 50-base KV (−.125) but loses needle. Queued: `ao1` and `k0_ao1` on the n200 KV ceiling base.
+Remaining: hs10_e4 (running), D4k/L4k, ridge/rwridge, ceilings, 1.7B→4B tail. 47 pending (~6–7 h).
