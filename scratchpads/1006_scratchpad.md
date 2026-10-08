@@ -744,3 +744,23 @@ Remaining: hs10_e4 (running), D4k/L4k, ridge/rwridge, ceilings, 1.7B→4B tail. 
 - 00:45 UTC (user rule): a new method only WINS if it is clearly better (significant, ~≥.03 on a key metric, no significant loss
   elsewhere); otherwise "basically KVLingo". Under this rule ao1, k0_ao1, ao1_e4 and am1_e4 are all = KVLingo.
   Cancelled: the noise-floor reseed and ao1 / k0_ao1 on the n200 base.
+
+### HOURLY SUMMARY Thu Oct  8 01:21 UTC 2026
+**Queue:** done since 00:35: hs10_e4 n2/LH/CNLI/HS (rc 0), then `hf_d200_cs1k_v2@…-n200` fit (rc 0, 01:21; calib best heldout loss .3364 @ epoch 3, k=0).
+10 ns2/n200-ao1 lines `cancelled-user-ties-are-kvlingo` (ignored). **No failures.** Running: HF ceiling n2 (GPU busy, not idle).
+Pending **47**: HF ceiling evals ×4 → D4k, L4k_D4k (fit+4 each) → k0_{ao1,am1,hs10}_e4 (fit+4 each) → ridge16k_s16, rwridge16k_s16
+(fit+4 each) → 7 1.7B→4B tail evals. That is 7 fits + 39 evals. ETA ~6.5–7.5 h, so the queue drains at **~08:00–09:00 UTC** (D4k/L4k fits are the uncertainty).
+**New point: `hs10_e4` (KVLingo + hidden-state loss every 4 layers, w=10), 1.7B→8B.** Held-out KL .1338 (baseline .138).
+- needle .919 (1k/8k/16k/32k 1.00/1.00/.93/.75).
+- vs the 1.7B native: HellaSwag +.100 [+.07,+.13], LongHealth −.113 [−.15,−.07], ContractNLI +.146 [+.04,+.27].
+- vs KVLingo baseline (`kv_r16_d500_v2@fineweb-16k-s16`), paired:
+  - needle Δlog p **+.062 [+.02,+.11]** (32k +.161 n.s.), Δacc +.013 n.s.
+  - HellaSwag +.006 n.s.; LongHealth **+.030 [+.00,+.06]** (Holm p .15); ContractNLI +.022 n.s.; LONG stratified +.026 [+.002,+.049] p=.04.
+⇒ Under the user rule this is **basically KVLingo, but it is the strongest Phase B candidate so far**:
+  - every sign is positive, the needle log p gain is significant and there are no losses;
+  - LongHealth +.03 sits at the threshold, with a CI touching 0 and n.s. after Holm, and the needle accuracy gain is n.s. Not a clear win.
+Phase B best held-out KL (last fit-log line): ao1 .131 | hs10_e4 .1338 (@399) | ao1_e4 .1378 (@149) | baseline .138 | am1_e4 .1471 (@149) | k0_ao1 .170.
+**Flags:** no failures; GPU busy; queue ≥ 3 h (drains ~08–09 UTC); no clear winner over KVLingo. One-knob check OK: hs10_e4 changes only
+the added layer loss. The HF ceiling is two knobs by design (labelled a ceiling, not a contrast). Stale NFS handle on the first
+`delta` read during a live eval write; a retry succeeded, so it is harmless.
+Not yet available: HF ceiling, D4k/L4k, k0_*_e4, ridge/rwridge (fits/evals pending).
