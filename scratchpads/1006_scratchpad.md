@@ -841,3 +841,28 @@ The L4k-vs-D4k result is in the 03:35 entry above.
 - One-knob check OK: D8k vs L8k differ only in `--distill-seq-len 8192` (same 500 docs from the ≥8k pool, same draw-len 8192, same steps). The same holds for L4k/D4k at 4096.
 - L8k vs L4k is a loose comparison only (different doc pools: ≥8k vs ≥4k).
 - Next check (~04:35): the D8k fit should be done; confirm the L8k fit starts.
+
+### HOURLY SUMMARY Thu Oct  8 04:36 UTC 2026
+**Queue:** done since 03:35 (all rc 0): `k0_ao1_e4` fit (03:54), then for `D8k_v2` the fit (04:26), n2 (04:28) and LongHealth (04:33).
+No failures. The only log warning is the usual "token indices > 131072".
+Running: `D8k_v2` ContractNLI eval (pid 215384, started 04:33). It is loading models, so the GPU reads 0% / 21.6 GB. That is not idle.
+Pending **47** (incl. the running job): 7 fits + 40 evals. Order:
+- D8k CNLI/HS, then the L8k fit+4 evals, then the ao1_e4 evals
+- am1_e4, hs10_e4, ridge16k_s16 and rwridge16k_s16
+- the n200 D4k and L4k pairs, then the 7-eval 1.7B→4B tail
+ETA ~8–9 h, so the queue drains **~12:30–13:30 UTC**.
+**8k distill fit (`L8k_D8k_v2`):** not started yet, so there is no step line and no OOM/timeout to check.
+- It should start ~04:50. Its timeout is 4 h; the L4k fit took 42 min.
+- The cmd is confirmed to have `--distill-seq-len 8192 --distill-draw-len 8192`.
+- For reference, the D8k fit (1k ctx) ran 400/400 steps: KL .4649 → .2058 @399. That held-out set is 8k-pool docs, so the KL is not comparable to the baseline's .1381.
+**New numbers: `D8k_v2` (1k ctx, docs from the ≥8k pool) vs baseline `kv_r16_d500_v2`, partial (CNLI and HS still pending):**
+- needle .887 vs .906 (1k/8k/16k/32k 1.00/1.00/.93/.62 vs .70). Pooled Δlog p −.010 [−.08,+.05] and Δacc −.019 [−.04,+.01], both n.s. (tiny significant gains at 1k/8k).
+- LongHealth, paired: +.022 [−.01,+.05] (Holm .18, n.s.); vs 1.7B it is −.120 (baseline −.142, L4k −.100).
+- ⇒ So far a tie with the baseline, just as D4k was: the doc pool alone does not matter. It is a clean reference for L8k.
+- `k0_ao1_e4`: fit only (best KL .1663 @299, with layer-term). Its evals are queued after the 8k pair, so there are no numbers yet.
+**Not yet available:** `L8k_D8k` (fit pending), `k0_{am1,hs10}_e4`, `ridge16k_s16` / `rwridge16k_s16`.
+**Flags:**
+- no failures/OOM; GPU busy (eval loading, not idle); queue ≥ 3 h.
+- Winners: none. D8k = baseline.
+- One-knob check OK: D8k vs baseline changes only the doc pool; L8k vs D8k will change only the distill ctx (8192).
+- Next check: confirm the L8k fit is stepping, and look at its GPU memory and step rate.
