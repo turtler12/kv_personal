@@ -566,3 +566,25 @@ class TestPerFileLock(unittest.TestCase):
                 os.environ.pop("KVT_LOCK_PER_FILE", None)
             self.assertEqual(len(json.load(open(path))), 4 * 50)
             self.assertTrue(any(n.startswith("lock.") for n in os.listdir(d)))  # a per-file lock was used
+
+
+class TestCachedSha256(unittest.TestCase):
+    def test_memo_hits_and_rehash_on_change(self) -> None:
+        import os
+        import tempfile
+        import time
+        from unittest import mock
+
+        from kvt import artifacts
+
+        with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, {"KVT_SHA_CACHE": f"{d}/memo.json"}):
+            f = Path(d) / "m.safetensors"
+            f.write_bytes(b"abc")
+            first = artifacts.cached_sha256(f)
+            self.assertEqual(first, artifacts.sha256_file(f))
+            with mock.patch.object(artifacts, "sha256_file", side_effect=AssertionError("re-hashed")):
+                self.assertEqual(artifacts.cached_sha256(f), first)  # memo hit: no read
+            time.sleep(0.01)
+            f.write_bytes(b"abcd")  # size + mtime change -> recomputed
+            self.assertEqual(artifacts.cached_sha256(f), artifacts.sha256_file(f))
+            self.assertNotEqual(artifacts.cached_sha256(f), first)

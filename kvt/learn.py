@@ -568,5 +568,7 @@ def _calibrate_selected(
 
 
 def _tokenizer(name: str, device: str, dtype: str) -> Any:
-    # The tokenizer is tiny; load just it for calibration selection without holding the model.
-    return load_model(name, device=device, dtype=dtype).tokenizer
+    # Only the tokenizer (no weights) for calibration selection: the same pinned files load_model uses.
+    from .registry import load_tokenizer
+
+    return load_tokenizer(name)

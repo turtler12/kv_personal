@@ -108,6 +108,14 @@ def gpu_budget_gb(name: str) -> float | None:
     return None
 
 
+def load_tokenizer(name: str) -> Any:
+    """The pinned tokenizer alone (same files/revision as load_model's), without loading any weights."""
+    from transformers import AutoTokenizer  # lazy
+
+    spec = resolve(name)
+    return AutoTokenizer.from_pretrained(spec.model_id, revision=spec.revision, trust_remote_code=False)
+
+
 def load_model(
     name: str,
     *,

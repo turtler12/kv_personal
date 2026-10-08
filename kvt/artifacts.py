@@ -66,6 +66,32 @@ def sha256_file(path: str | Path, *, chunk_size: int = 1024 * 1024) -> str:
     return digest.hexdigest()
 
 
+def cached_sha256(path: str | Path) -> str:
+    """sha256 of a (large, immutable-once-written) file, memoised by (absolute path, size, mtime_ns) in a small local
+    JSON ($KVT_SHA_CACHE, default ~/.cache/kvt/sha256.json). A changed file (size or mtime) is re-hashed, so the
+    integrity check is kept; only the repeated multi-GB reads over network storage (every store lookup) go away."""
+    import os
+
+    p = Path(path).resolve()
+    st = p.stat()
+    key = f"{p}|{st.st_size}|{st.st_mtime_ns}"
+    memo_path = Path(os.environ.get("KVT_SHA_CACHE", str(Path.home() / ".cache" / "kvt" / "sha256.json")))
+    try:
+        memo = json.loads(memo_path.read_text()) if memo_path.exists() else {}
+    except (OSError, json.JSONDecodeError):
+        memo = {}
+    if key in memo:
+        return memo[key]
+    digest = sha256_file(p)
+    try:  # best effort: a lost race only costs a re-hash later
+        memo[key] = digest
+        memo_path.parent.mkdir(parents=True, exist_ok=True)
+        write_json_atomic(memo_path, memo)
+    except OSError:
+        pass
+    return digest
+
+
 class shared_write_lock:
     """Optional cross-process lock for read-modify-write of shared JSON files (eval caches, mapper
     manifests). Active only when env KVT_SHARED_LOCK names a file on a LOCAL filesystem (fcntl locks are

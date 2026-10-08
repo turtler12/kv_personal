@@ -8,7 +8,7 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
 
-from .artifacts import sha256_file, write_json_atomic
+from .artifacts import cached_sha256, write_json_atomic
 
 MAPPER_ROOT = Path(os.environ.get("KVT_MAPPER_ROOT", "/workspace/kvt/mappers"))
 
@@ -126,7 +126,7 @@ def _row_to_record(row: dict) -> MapperRecord | None:
     path = Path(row["path"])
     if not path.exists():  # rows store absolute paths; a store copied to another machine/root re-roots here
         path = MAPPER_ROOT / path.parent.name / path.name
-    if not path.exists() or sha256_file(path) != row.get("sha256"):
+    if not path.exists() or cached_sha256(path) != row.get("sha256"):
         return None
     # ``method`` was added later; rows written before it default to the dataclass's "ridge".
     fields = {key: row[key] for key in MapperRecord.__dataclass_fields__ if key in row}
