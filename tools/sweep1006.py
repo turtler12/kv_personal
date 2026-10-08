@@ -715,10 +715,14 @@ def scaling_evals_plot(a: str, b: str) -> None:
     benches = [("hellaswag", False, "HellaSwag (short QA)"), ("contractnli", True, "ContractNLI (long QA)")]
     if (a, b) == ("1.7B", "8B"):  # Phase A grid (scratchpad iter 19): needle + 3 QA rows; R / C / K(+KB) columns
         cols = [
-            ("Recolor base: more docs (16k each, stride 16)", "base docs (16k tokens each)", [
+            ("Base map: more docs (16k each, stride 16)", "base docs (16k tokens each)", [
                 ("Recolor base docs", "#7209b7", "o", [(50, f"hf_d50_nocal{D}"), (100, f"hf_d50_nocal{D}-n100"),
-                                                       (200, f"hf_d50_nocal{D}-n200")]),
-            ], [50, 100, 200], ["50", "100", "200"]),
+                                                       (200, f"hf_d50_nocal{D}-n200"), (300, f"hf_d50_nocal{D}-n300")]),
+                ("KVLingo base docs (distill 500)", "#e63946", "^", [(50, f"kv_r16_d500_v2{D}"),
+                                                                     (100, f"kv_r16_d500_v2{D}-n100"),
+                                                                     (200, f"kv_r16_d500_v2{D}-n200"),
+                                                                     (300, f"kv_r16_d500_v2{D}-n300")]),
+            ], [50, 100, 200, 300], ["50", "100", "200", "300"]),
             ("HeteroFold calibration: more docs, same 4 epochs", "calibration docs (1k tokens; base Recolor 50x16k)", [
                 ("calibration docs", "#118ab2", "o", [(50, f"hf_d50_cs1k_v2{D}"), (200, f"hf_d200_cs1k_v2{D}"),
                                                       (500, f"hf_d500_cs1k_v2{D}")]),
@@ -728,7 +732,6 @@ def scaling_evals_plot(a: str, b: str) -> None:
                 ("distill docs (base 50x16k)", "#06d6a0", "D", [(200, f"kv_r16_d200_s160{D}"), (500, f"kv_r16_d500_v2{D}"),
                                                                 (1000, f"kv_r16_d1000_s800{D}"),
                                                                 (2000, f"kv_r16_d2000_s1600{D}")]),
-                ("base 200x16k (distill 500)", "#e63946", "^", [(500, f"kv_r16_d500_v2{D}-n200")]),
             ], [200, 500, 1000, 2000], ["200", "500", "1000", "2000"]),
         ]
         benches = [("needle", False, "Needle (screen, 1k-32k pooled)"), ("longhealth", True, "LongHealth (long QA)"),
