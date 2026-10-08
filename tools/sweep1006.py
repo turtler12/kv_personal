@@ -1039,8 +1039,21 @@ def plots(a: str, b: str, cfgs: list[str]) -> None:
 
 def require(cfg: str, a: str, b: str) -> None:
     c = parse(cfg)
-    if sel_digest(a, b, c["method"], c["calib"]) is None:
+    digest = sel_digest(a, b, c["method"], c["calib"])
+    if digest is None:
         print(f"REQUIRE FAILED: no selected {c['method']} mapper for {cfg} ({c['calib']}) {a}->{b}", flush=True)
+        raise SystemExit(1)
+    # the selection file alone is not enough: the eval must FIND that mapper (file present, sha256 ok, same
+    # digest), otherwise evaluate-benchmark silently refits it (happened after the Lambda->RunPod move)
+    from kvt import store
+    from kvt.calibration import CALIBRATIONS
+
+    spec = CALIBRATIONS[c["calib"]]
+    rec = store.find(a, b, lam=0.01, stride=spec.capture_stride, standardize=False, calib_key=spec.key(),
+                     method=c["method"])
+    if rec is None or rec.digest != digest:
+        print(f"REQUIRE FAILED: selected mapper for {cfg} {a}->{b} not loadable from the store "
+              f"({'missing/stale' if rec is None else 'digest ' + rec.digest[:12] + ' != ' + digest[:12]})", flush=True)
         raise SystemExit(1)
 
 
