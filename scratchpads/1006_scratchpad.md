@@ -931,3 +931,27 @@ QA L8k − D8k: HellaSwag −.006, LongHealth −.005, ContractNLI +.004 (all n.
 Context line (50-doc base): 1k ≈ D4k/D8k (32k .68/.62) → 4k (.80) → 8k (.90). Long-range retrieval scales with distillation context.
 vs the KVLingo ceiling (n200 base, 1k ctx): HellaSwag −.028 [−.05,−.01], LH +.010, CNLI +.002; 32k .90 vs .80.
 Next: 16k distillation context, and 8k on the n200 base (RunPod, 4×H100).
+
+### HOURLY SUMMARY Thu Oct  8 07:33 UTC 2026
+**Queue (RunPod 4×H100):** runner restarted at 06:41/06:44, which killed the `k0_ao1_e4` LH/CNLI evals (rc=143). They are not in done.txt, so they stay pending.
+- Done since 06:40: `am1_e4` fit rc=143 (killed on purpose). Everything else rc 0: `hf_d50_nocal@fineweb-32k-s16-x` fit/n2/LH; `ridge16k_s16` fit (1.7B→8B, selected k=4).
+- Running: gpu0 `hf_d50_nocal@32k-s16-n25-x` fit (07:30, CPU stage); gpu1 n200 `D8k_v2` fit at step 150/400 (KL .5112→.1979); gpu2 n200 `L8k_D8k_v2` fit (still no step line after 48 min, base KL .5112); gpu3 `32k-s16-x` CNLI.
+- Pending: **138** (incl. running). Drain ~13:00–14:00 UTC.
+**Memory-lean fits** (L32k_D32k, L16k_D16k, cs32k, cs16k): none started yet; they sit at pending positions 37–60 of the 1.7B→8B list. No gpu_peak yet.
+**Needle n2, 1.7B→8B** (screen set; values are 32k acc / pooled acc / pooled log p):
+- `hf_d50_nocal@32k-s16-x` (50×32k): .95 / .988 / −.119
+- `@16k-s16-n100` (equal samples): .95 / .988 / −.129. **Tie.**
+- `@16k-s16`: .72 / .931 / −.259. `@16k-n200`: .95 / .988 / −.094.
+- KV refs: `kv_r16_d500_v2` .70 / .906; n200 ceiling .80 / .931.
+- Recolor at ≥102.4k samples beats the KV ceiling on 32k.
+**Matched-data needle (n2c):** no rows yet. Next jobs: Recolor fits/n2c for 32k-n25-x, 8k-n100, 1k-n800, 8k-n200, 1k-n1600, 4k-n200/400, then the 16k-n100, 32k-x and 16k n2c, then the ridge set and `ridge16k_s16` n2c (pos 36).
+**QA, `hf_d50_nocal@32k-s16-x`** (CNLI PARTIAL: eval running, ~207/500 rows):
+- vs 16k-n100 (equal samples): LH **+.055 [+.01,+.10]** (Holm p .015); CNLI −.010 (partial); LONG +.033 [−.002,+.068].
+- vs 50×16k: LH +.090 [+.05,+.13]; LONG +.057 [+.023,+.090].
+- So 32k-x vs equal-sample 16k-n100: needle ties, LH is up. Provisional until CNLI and HellaSwag (HS) land.
+**Flags:**
+- Failures: none, apart from the intentional and restart kills.
+- Idle GPUs: none. gpu0 is at 0% during fit CPU prep (normal). gpu3 is at 0%, ~21 GB, 31% CPU, 10 min into the CNLI eval: watch it.
+- Watch the gpu2 L8k n200 fit: no step-50 line after 48 min (timeout 4 h → ~10:45).
+- One-knob check OK: the n200 L8k vs D8k cmds differ only in `--distill-seq-len 8192`.
+- Drain is not < 3 h. Winners: no clear winner yet (the 32k-x LH gain is on one benchmark, CNLI is pending).
