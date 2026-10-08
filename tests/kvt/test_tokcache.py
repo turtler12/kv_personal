@@ -258,3 +258,41 @@ def test_backend_counts_match_real_tokenizer(monkeypatch):
     monkeypatch.setenv("KVT_TOKCACHE_PROCS", "2")
     assert tokcache.count_tokens(texts, tok) == [len(_encode(tok, t, add_special_tokens=False)) for t in texts]
     assert tokcache.tokenizer_id(tok) and tokcache.tokenizer_id(tok) == tokcache.tokenizer_id(tok)
+
+
+def test_learn_args_parsing():
+    from kvt.tokcache import _learn_args
+
+    line = ("job\t3600\tuv run -q --project research/kv-transfer python tools/x.py require a && uv run -q "
+            "--project research/kv-transfer python -m kvt learn --prefill 1.7B --decode 4B --map-method "
+            "ridge_distill --calibration fineweb-1k-kv-r4-d200 --distill-docs 200 && echo done")
+    assert _learn_args(line) == ["learn", "--prefill", "1.7B", "--decode", "4B", "--map-method", "ridge_distill",
+                                 "--calibration", "fineweb-1k-kv-r4-d200", "--distill-docs", "200"]
+    assert _learn_args("uv run python -m kvt evaluate-benchmark --calibration fineweb-1k") is None
+
+
+@pytest.mark.parametrize("job,draw", [
+    ("--map-method ridge_distill --calibration fineweb-16k-s16-kv-r16-d100 --distill-docs 100 "
+     "--distill-seq-len 4096 --distill-draw-len 8192",
+     dict(length=4096, n_train=100, n_heldout=25, draw_length=8192)),
+    ("--map-method heterofold --calibration fineweb-1k-hf-d200 --attn-cal-train 200 --attn-cal-heldout 10",
+     dict(length=1024, n_train=200, n_heldout=10)),
+])
+def test_warm_learn_then_fit_tokenizes_nothing(env, monkeypatch, job, draw):
+    """`python -m kvt.tokcache warm --learn ...` fills everything the fit's selection + learned-stage draw needs."""
+    import shlex
+
+    from kvt import tokcache
+    from kvt.calibration import CALIBRATIONS, disjoint_docs, select_calibration_tokens
+    from kvt.registry import FINEWEB
+
+    tok = _LenTok()
+    monkeypatch.setattr(tokcache, "_tokenizer_for", lambda model: tok)
+    assert tokcache.main(["warm", "--learn", "--prefill 1.7B --decode 4B " + job]) == 0
+    spec = CALIBRATIONS[shlex.split(job)[3]]
+    tok.calls = 0
+    select_calibration_tokens(spec, tok)
+    got = disjoint_docs(spec, tok, dataset=FINEWEB, heldout_first=True, **draw)
+    assert tok.calls == 0
+    monkeypatch.setenv("KVT_TOKCACHE_DIR", "off")
+    assert disjoint_docs(spec, tok, dataset=FINEWEB, heldout_first=True, **draw) == got

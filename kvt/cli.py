@@ -252,6 +252,50 @@ def _run_shards(argv: list[str] | None, args: argparse.Namespace, gpus: int) -> 
               f"{args.device} now", flush=True)
 
 
+def learn_stage_configs(args: Any) -> tuple[Any, Any]:
+    """(attn_calib_config, distill_config) of a parsed `kvt learn` command (also used by `kvt.tokcache warm`)."""
+    if args.attn_smoke:
+        attn_cfg: Any = {"cal_train": 4, "cal_heldout": 2, "epochs": 1, "tail_window": 16,
+                         "max_train_docs": 4}
+    else:
+        overrides = {}
+        if args.attn_tail is not None:
+            overrides["tail_window"] = args.attn_tail
+        if args.attn_cal_train is not None:
+            overrides["cal_train"] = args.attn_cal_train
+        if args.attn_cal_epochs is not None:
+            overrides["epochs"] = args.attn_cal_epochs
+        if args.attn_cal_heldout is not None:
+            overrides["cal_heldout"] = args.attn_cal_heldout
+        if args.attn_cal_seq_len is not None:
+            overrides["cal_seq_len"] = args.attn_cal_seq_len
+        attn_cfg = overrides or None
+    import dataclasses as _dc
+
+    from .distill import DISTILL_CONFIGS, DistillConfig
+    base_distill = DISTILL_CONFIGS["distill-smoke"] if args.distill_smoke else DistillConfig()
+    _distill_over = {"center_ridge": args.center_ridge}
+    if args.distill_docs is not None:
+        _distill_over["distill_docs"] = args.distill_docs
+    if args.distill_rank is not None:
+        _distill_over["distill_rank"] = args.distill_rank
+    if args.distill_steps is not None:
+        _distill_over["steps"] = args.distill_steps
+    if args.distill_seq_len is not None:
+        _distill_over["distill_seq_len"] = args.distill_seq_len
+    for _flag, _key in (("distill_loss_kl", "loss_kl"), ("distill_loss_attn_out", "loss_attn_out"),
+                        ("distill_loss_attn_map", "loss_attn_map"), ("distill_loss_hidden", "loss_hidden"),
+                        ("distill_loss_every", "loss_every")):
+        if getattr(args, _flag) is not None:
+            _distill_over[_key] = getattr(args, _flag)
+    if args.distill_draw_len is not None:
+        _distill_over["distill_draw_len"] = args.distill_draw_len
+    if args.distill_cont is not None:
+        _distill_over["continuation_len"] = args.distill_cont
+    distill_cfg: Any = _dc.replace(base_distill, **_distill_over)
+    return attn_cfg, distill_cfg
+
+
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     # imports deferred so `kvt --help` / unit tests don't require torch
@@ -270,45 +314,7 @@ def main(argv: list[str] | None = None) -> int:
                 lm = learn_streamed(args.prefill, decode, calibration=CALIBRATIONS[args.calibration],
                                     k_candidates=args.k_candidates, device=args.device, dtype=args.dtype)
             else:
-                if args.attn_smoke:
-                    attn_cfg: Any = {"cal_train": 4, "cal_heldout": 2, "epochs": 1, "tail_window": 16,
-                                     "max_train_docs": 4}
-                else:
-                    overrides = {}
-                    if args.attn_tail is not None:
-                        overrides["tail_window"] = args.attn_tail
-                    if args.attn_cal_train is not None:
-                        overrides["cal_train"] = args.attn_cal_train
-                    if args.attn_cal_epochs is not None:
-                        overrides["epochs"] = args.attn_cal_epochs
-                    if args.attn_cal_heldout is not None:
-                        overrides["cal_heldout"] = args.attn_cal_heldout
-                    if args.attn_cal_seq_len is not None:
-                        overrides["cal_seq_len"] = args.attn_cal_seq_len
-                    attn_cfg = overrides or None
-                import dataclasses as _dc
-
-                from .distill import DISTILL_CONFIGS, DistillConfig
-                base_distill = DISTILL_CONFIGS["distill-smoke"] if args.distill_smoke else DistillConfig()
-                _distill_over = {"center_ridge": args.center_ridge}
-                if args.distill_docs is not None:
-                    _distill_over["distill_docs"] = args.distill_docs
-                if args.distill_rank is not None:
-                    _distill_over["distill_rank"] = args.distill_rank
-                if args.distill_steps is not None:
-                    _distill_over["steps"] = args.distill_steps
-                if args.distill_seq_len is not None:
-                    _distill_over["distill_seq_len"] = args.distill_seq_len
-                for _flag, _key in (("distill_loss_kl", "loss_kl"), ("distill_loss_attn_out", "loss_attn_out"),
-                                    ("distill_loss_attn_map", "loss_attn_map"), ("distill_loss_hidden", "loss_hidden"),
-                                    ("distill_loss_every", "loss_every")):
-                    if getattr(args, _flag) is not None:
-                        _distill_over[_key] = getattr(args, _flag)
-                if args.distill_draw_len is not None:
-                    _distill_over["distill_draw_len"] = args.distill_draw_len
-                if args.distill_cont is not None:
-                    _distill_over["continuation_len"] = args.distill_cont
-                distill_cfg: Any = _dc.replace(base_distill, **_distill_over)
+                attn_cfg, distill_cfg = learn_stage_configs(args)
                 lm = learn(args.prefill, decode, k=args.k, device=args.device, dtype=args.dtype,
                            calibration=CALIBRATIONS[args.calibration], fit_device=args.fit_device,
                            map_method=args.map_method, calibrate=args.calibrate,

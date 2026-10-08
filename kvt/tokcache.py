@@ -28,14 +28,17 @@ tokens, ...) + class name; tokenizers without one are not cached (unless they de
 Location: ``$KVT_TOKCACHE_DIR`` (default ``~/.cache/kvt-tokcache``; use LOCAL disk); ``KVT_TOKCACHE_DIR=off``
 disables the cache. Writes are atomic (temp file + fsync + rename) and one builder per entry holds an
 ``fcntl`` lock while other workers wait for it. Building counts uses ``$KVT_TOKCACHE_PROCS`` (default
-min(16, cpus)) worker subprocesses running the backend tokenizer (cross-checked against the caller's).
+min(8, cpus)) worker subprocesses running the backend tokenizer (cross-checked against the caller's).
 
 Per-doc token ids: the docs a selection returns are also stored (``<entry>.kvtok.ids/<content sha256>.u32``,
 a prefix of the doc's full encoding at least as long as the eligibility length it was produced for), so a
 repeated selection tokenizes nothing.
 
-Warm (CPU only):  python -m kvt.tokcache warm <preset> [<preset> ...]
-(base selection of each preset; learned-stage draws reuse the same entries, tokenizing only their new docs)
+Warm (CPU only, a separate step before the GPU fits; never loads a model):
+  python -m kvt.tokcache warm --calibration <preset> [<preset> ...]      # base selections
+  python -m kvt.tokcache warm --learn "<kvt learn args>"                  # + HeteroFold/KVLingo draw (repeatable)
+  python -m kvt.tokcache warm --jobs-file jobs.txt                         # every `kvt learn` in a queue file
+Runs at nice 19, sequentially (one builder); counting uses $KVT_TOKCACHE_PROCS (default 8) subprocesses.
 """
 
 from __future__ import annotations
@@ -123,7 +126,7 @@ def _encode_len(tokenizer: Any, text: str) -> int:
 def count_tokens(texts: list[str], tokenizer: Any, *, procs: int | None = None) -> list[int]:
     """len(encode(text, add_special_tokens=False)) for every text, identical to ``data._encode``."""
     blob = _backend_json(tokenizer)
-    procs = procs or int(os.environ.get("KVT_TOKCACHE_PROCS", 0) or min(16, os.cpu_count() or 1))
+    procs = procs or int(os.environ.get("KVT_TOKCACHE_PROCS", 0) or min(8, os.cpu_count() or 1))
     if blob is None or procs <= 1 or len(texts) < 256:
         return [_encode_len(tokenizer, t) for t in texts]
     import tempfile
@@ -457,13 +460,25 @@ def _tokenize(entry: Entry, idx: list[int], keys: list[str], tokenizer: Any, *, 
         examples.append(DatasetExample(dataset_name=dataset_name, split=split, row_index=entry.row[i],
                                        example_id=entry.ids[i], content_hash=entry.digest[i],
                                        selection_key=keys[i], text=entry.text(i)))
-    fresh = tokenize_samples(examples, tokenizer, sequence_length=elig, add_special_tokens=False,
-                             require_exact_length=True, allow_empty=True) if examples else ()
-    if len(fresh) != len(examples):
-        raise _Inconsistent(f"{entry.path.name}: cached token counts disagree with the tokenizer")
-    for j, sample in zip(slots, fresh):
-        out[j] = sample
-        _write_ids(entry, sample.content_hash, sample.token_ids)
+    if not examples:
+        return tuple(out)
+    # one tokenizer per entry at a time: a concurrent worker needing the same docs waits, then reads them
+    with _locked(entry.path.with_name(entry.path.name + ".ids")):
+        todo = []
+        for j, ex in zip(slots, examples):
+            ids = _read_ids(entry, ex.content_hash, elig)
+            if ids is None:
+                todo.append((j, ex))
+            else:
+                out[j] = TokenizedSample(exact_id=ex.exact_id, content_hash=ex.content_hash,
+                                         token_hash=token_sha256(ids), token_ids=ids, sequence_length=len(ids))
+        fresh = tokenize_samples([ex for _, ex in todo], tokenizer, sequence_length=elig, add_special_tokens=False,
+                                 require_exact_length=True, allow_empty=True) if todo else ()
+        if len(fresh) != len(todo):
+            raise _Inconsistent(f"{entry.path.name}: cached token counts disagree with the tokenizer")
+        for (j, _), sample in zip(todo, fresh):
+            out[j] = sample
+            _write_ids(entry, sample.content_hash, sample.token_ids)
     return tuple(out)
 
 
@@ -544,25 +559,120 @@ def select_pool(name: str, dataset: Any, tokenizer: Any, *, namespace: str, elig
                                     split=dataset.split, elig=elig))
 
 
-# ---- CLI: pre-warm entries for presets ----
+# ---- CLI: pre-warm (CPU only, a separate step before the GPU fits) ----
 
-def warm(presets: list[str], *, model: str = "1.7B") -> None:
-    from transformers import AutoTokenizer
+def _learn_args(cmd: str) -> list[str] | None:
+    """The `kvt learn` arguments of a shell command line (None if it runs no `kvt learn`)."""
+    import shlex
 
-    from .calibration import CALIBRATIONS, select_calibration_tokens
-    from .registry import resolve
+    words = shlex.split(cmd)
+    for i in range(len(words) - 1):
+        if words[i] == "kvt" and words[i + 1] == "learn":
+            rest = words[i + 1:]
+            for j, w in enumerate(rest):
+                if w in ("&&", "||", ";", "|"):
+                    return rest[:j]
+            return rest
+    return None
 
-    pin = resolve(model)
-    tok = AutoTokenizer.from_pretrained(pin.model_id, revision=pin.revision)
-    for name in presets:
-        t0 = time.time()
-        tr, sel = select_calibration_tokens(CALIBRATIONS[name], tok)
-        _log(f"{name}: {len(tr)} train + {len(sel)} selection docs in {time.time() - t0:.1f}s")
+
+_TOKENIZERS: dict[str, Any] = {}
+
+
+def _tokenizer_for(model: str) -> Any:
+    if model not in _TOKENIZERS:
+        from transformers import AutoTokenizer
+
+        from .registry import resolve
+
+        pin = resolve(model)  # same loader as registry.load_model's tokenizer (AutoTokenizer, pinned revision)
+        _TOKENIZERS[model] = AutoTokenizer.from_pretrained(pin.model_id, revision=pin.revision,
+                                                           trust_remote_code=False)
+    return _TOKENIZERS[model]
+
+
+def warm_learn(argv: list[str]) -> None:
+    """Fill the cache for one `kvt learn` command (``argv`` starts with "learn"): its base selection and, for HeteroFold attention
+    calibration / KVLingo distillation, the learned stage's ``disjoint_docs`` draw (same arguments)."""
+    from .calibration import CALIBRATIONS, disjoint_docs, select_calibration_tokens
+    from .cli import build_parser, learn_stage_configs
+
+    args = build_parser().parse_args(argv)
+    spec = CALIBRATIONS[args.calibration]
+    tok = _tokenizer_for(args.prefill)
+    t0 = time.time()
+    tr, sel = select_calibration_tokens(spec, tok)
+    msg = f"{args.calibration}: base {len(tr)}+{len(sel)} docs"
+    if not args.stream and args.calibrate and args.map_method in ("heterofold", "ridge_distill"):
+        attn_cfg, distill_cfg = learn_stage_configs(args)
+        if args.map_method == "heterofold":
+            from .attn_calib import AttnCalibConfig
+
+            cfg = AttnCalibConfig.resolve(attn_cfg)
+            a, b = disjoint_docs(spec, tok, length=cfg.cal_seq_len or spec.sequence_length, n_train=cfg.cal_train,
+                                 n_heldout=cfg.cal_heldout, heldout_first=True)
+        else:
+            from .distill import DistillConfig
+            from .evalmatched import is_evalmatched
+            from .registry import FINEWEB
+
+            cfg = DistillConfig.resolve(distill_cfg)
+            a, b = disjoint_docs(spec, tok, length=cfg.distill_seq_len, n_train=cfg.distill_docs,
+                                 n_heldout=cfg.heldout_docs, draw_length=cfg.distill_draw_len, heldout_first=True,
+                                 dataset=spec.dataset if is_evalmatched(spec.dataset) else FINEWEB)
+        msg += f", {args.map_method} draw {len(a)}+{len(b)} docs"
+    _log(f"warm {msg} in {time.time() - t0:.1f}s")
+
+
+def main(argv: list[str]) -> int:
+    import argparse
+    import traceback
+
+    ap = argparse.ArgumentParser(prog="python -m kvt.tokcache",
+                                 description="Pre-warm the calibration token cache (CPU only; no GPU, no models).")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    w = sub.add_parser("warm")
+    w.add_argument("--calibration", nargs="+", default=[], help="presets: base selection only")
+    w.add_argument("--learn", action="append", default=[], metavar="ARGS",
+                   help="a quoted `kvt learn` argument string (base + learned-stage draw), repeatable")
+    w.add_argument("--jobs-file", help="file of shell commands (tab-separated ok): every `kvt learn` in it")
+    w.add_argument("--model", default="1.7B", help="tokenizer for --calibration (all Qwen3 sizes share one)")
+    a = ap.parse_args(argv)
+    with contextlib.suppress(OSError):
+        os.nice(max(0, 19 - os.nice(0)))  # never compete with the fits
+    jobs: list[list[str]] = [["learn", "--prefill", a.model, "--decode", a.model, "--calibration", c,
+                              "--no-calibrate"] for c in a.calibration]
+    import shlex
+
+    jobs += [["learn", *shlex.split(x)] for x in a.learn]
+    if a.jobs_file:
+        for line in Path(a.jobs_file).read_text().splitlines():
+            if line.strip() and not line.lstrip().startswith("#"):
+                found = _learn_args(line)
+                if found:
+                    jobs.append(found)
+    seen: set[tuple[str, ...]] = set()
+    failed = 0
+    for job in jobs:
+        # the decode model never affects the docs: dedupe jobs that differ only by it (and by fit flags)
+        keyed = list(job)
+        if "--decode" in keyed:
+            i = keyed.index("--decode")
+            keyed[i + 1] = "*"
+        if tuple(keyed) in seen:
+            continue
+        seen.add(tuple(keyed))
+        try:
+            warm_learn(job)
+        except (Exception, SystemExit):  # noqa: BLE001 -- keep warming the other presets
+            failed += 1
+            _log(f"warm FAILED for {' '.join(job)}:\n{traceback.format_exc()}")
+    _log(f"warm done: {len(seen)} distinct jobs, {failed} failed")
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":
-    if sys.argv[1:2] != ["warm"] or len(sys.argv) < 3:
-        sys.exit("usage: python -m kvt.tokcache warm <preset> [<preset> ...]")
-    warm(sys.argv[2:])
+    code = main(sys.argv[1:])
     sys.stdout.flush()
-    os._exit(0)  # HF streaming threads can hang interpreter exit
+    sys.stderr.flush()
+    os._exit(code)  # HF streaming threads can hang interpreter exit
