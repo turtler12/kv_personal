@@ -436,6 +436,7 @@ def _learn_heterofold(
     if stats_device is not None:
         empty_cuda()
     nrmse = _heldout_nrmse(artifact, src_sel_k, src_sel_v, tgt_sel_k, tgt_sel_v)
+    del src_sel_k, src_sel_v, tgt_sel_k, tgt_sel_v  # host RAM for the calibration captures (48 GiB at 32k)
     path = store.mapper_path(prefill, decode, k=_HETEROFOLD_K, **find_kw)
     save_mapper_artifact(artifact, path)
     store.record(store.MapperRecord(
