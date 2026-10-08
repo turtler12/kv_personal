@@ -325,6 +325,10 @@ def _learn_ridge_distill(
     base = dataclasses.replace(base, metadata={**base.metadata, "layer_scheme": "relative-depth",
                                                "nu": str(nu), "center_ridge": str(cfg.center_ridge)})
     nrmse = _heldout_nrmse(base, src_sel_k, src_sel_v, tgt_sel_k, tgt_sel_v)
+    # Stage 1 is done with its captures: free them (on --fit-device, default the GPU) before Stage 2 loads
+    # both models -- at a 16k/32k base they are tens of GB (selection docs are captured at stride 1).
+    del src_train_k, src_train_v, tgt_train_k, tgt_train_v, src_sel_k, src_sel_v, tgt_sel_k, tgt_sel_v
+    empty_cuda()
 
     # Stage 2: self-distil the relative-depth ridge base (unless --no-calibrate -> keep the base).
     if calibrate:
