@@ -45,6 +45,8 @@ Cross-model **KV-cache transfer** inside the Qwen3 family: model **A** prefills 
   Both env scripts set every root: `HF_HOME=$LOT/hf`, `KVT_MAPPER_ROOT=$LOT/kvt/mappers`, `KVT_CACHE_ROOT=$LOT/kvt/cache`,
   `KVT_RUN_ROOT`, `KVT_PLOT_ROOT`, `KVT_QUEUE_DIR=/root/q1006` (local disk), `HF_HUB_CACHE=/root/hf-hub` (local),
   venv `/opt/kv-venv` (local; geesefs can't link). `tools/runpod_env.sh` is the template.
+* **Local disk is small on the analysis pod** (30 GB container disk: venv ~7 GB, HF weights, uv cache): keep scratch
+  stores / base caches on `/workspace`, delete `/root/uv-cache` after the venv is built.
 * **geesefs limits:** no chmod/chown/utime/hardlinks (rsync with `-rl --no-perms --no-owner --no-group
   --omit-dir-times --inplace`; `shutil.copyfile`, not `copy2`); renames of big files are copies; listing is slow.
   fcntl locks only on LOCAL disk (`KVT_SHARED_LOCK=$KVT_QUEUE_DIR/shared.lock`).
