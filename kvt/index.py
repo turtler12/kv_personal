@@ -182,31 +182,56 @@ def build(mapper_root: Path, cache_root: Path, history: list[str], out_dir: Path
                             "selection_file": str(sel), "status": status, "config_source": source,
                             "slug": (cfg or {}).get("slug", ""), "legacy_ids": (cfg or {}).get("legacy_ids", []),
                             "config": cfg})
-    # ---- eval results: (pair, benchmark, digest, arm) -> rows / accuracy
-    results: dict[tuple, list[float]] = defaultdict(list)
+    # ---- eval results: (pair, benchmark, digest, arm) -> (n, correct sum). Per-file aggregates are memoised by
+    # (path, size, mtime) in <out>/_parse_cache.json: only cache files that changed since the last build are parsed.
+    memo_path = out_dir / "_parse_cache.json"
+    try:
+        memo = json.loads(memo_path.read_text()) if memo_path.exists() else {}
+    except (OSError, json.JSONDecodeError):
+        memo = {}
+    new_memo: dict[str, Any] = {}
+    results: dict[tuple, list[float]] = defaultdict(lambda: [0, 0.0])
     for f in sorted((cache_root / "transfer").glob("*/*.json")):
         if ".shard-" in f.name:
             continue
-        try:
-            rows = json.loads(f.read_text())
-        except (OSError, json.JSONDecodeError):
-            continue
-        for r in rows.values():
-            comp, val = r.get("components", {}), r.get("value", {})
-            if not isinstance(val, dict) or val.get("correct") is None:
+        st = f.stat()
+        stamp = [st.st_size, st.st_mtime_ns]
+        hit = memo.get(str(f))
+        if hit and hit["stamp"] == stamp:
+            agg = hit["agg"]
+        else:
+            try:
+                rows = json.loads(f.read_text())
+            except (OSError, json.JSONDecodeError):
                 continue
-            results[(f.parent.name, comp.get("benchmark", f.stem), comp.get("mapper_digest", ""),
-                      comp.get("arm", ""))].append(float(val["correct"]))
+            acc: dict[str, list[float]] = defaultdict(lambda: [0, 0.0])
+            for r in rows.values():
+                comp, val = r.get("components", {}), r.get("value", {})
+                if not isinstance(val, dict) or val.get("correct") is None:
+                    continue
+                k = "\t".join((comp.get("benchmark", f.stem), comp.get("mapper_digest", ""), comp.get("arm", "")))
+                acc[k][0] += 1
+                acc[k][1] += float(val["correct"])
+            agg = dict(acc)
+        new_memo[str(f)] = {"stamp": stamp, "agg": agg}
+        for k, (n, tot) in agg.items():
+            bench, digest, arm = k.split("\t")
+            cell = results[(f.parent.name, bench, digest, arm)]
+            cell[0] += n
+            cell[1] += tot
     by_digest = {m["digest"]: m for m in mappers if m["digest"]}
     res_rows = []
-    for (pair, bench, digest, arm), v in sorted(results.items()):
+    for (pair, bench, digest, arm), (n, tot) in sorted(results.items()):
         m = by_digest.get(digest)
         res_rows.append({"pair": pair.replace("-to-", "->"), "benchmark": bench, "arm": arm, "mapper_digest": digest,
-                         "n": len(v), "accuracy": sum(v) / len(v),
+                         "n": n, "accuracy": tot / n,
                          "status": "current" if digest in current_digests else
                                    (m["status"] if m else "superseded"),
                          "slug": m["slug"] if m else ""})
     out_dir.mkdir(parents=True, exist_ok=True)
+    from .artifacts import write_json_atomic
+
+    write_json_atomic(memo_path, new_memo)
     (out_dir / "mappers.jsonl").write_text("".join(json.dumps(r) + "\n" for r in mappers))
     (out_dir / "results.jsonl").write_text("".join(json.dumps(r) + "\n" for r in res_rows))
     _write_md(out_dir / "INDEX.md", mappers, res_rows)
