@@ -36,7 +36,6 @@ def _history_configs(files: list[str]) -> dict[tuple[str, str, str], dict]:
     from .runconfig import from_learn_args
 
     out: dict[tuple[str, str, str], dict] = {}
-    seen: set[tuple[str, str]] = set()
     for f in files:
         for line in Path(f).read_text(errors="ignore").splitlines():
             line = line.removeprefix("#HOLD ")
@@ -44,7 +43,9 @@ def _history_configs(files: list[str]) -> dict[tuple[str, str, str], dict]:
             if len(parts) < 3 or "kvt learn" not in parts[2]:
                 continue
             jid, cmd = parts[0], parts[2]
-            toks = shlex.split(cmd[cmd.index("kvt learn") + len("kvt learn"):])
+            tail = cmd[cmd.index("kvt learn") + len("kvt learn"):]
+            tail = re.split(r"&&|;|\|\|", tail)[0]  # chained commands: keep only the learn part
+            toks = shlex.split(tail)
             try:
                 a, b = toks[toks.index("--prefill") + 1], toks[toks.index("--decode") + 1]
                 method = toks[toks.index("--map-method") + 1] if "--map-method" in toks else "ridge"
@@ -53,11 +54,9 @@ def _history_configs(files: list[str]) -> dict[tuple[str, str, str], dict]:
                 continue
             drop = {"--prefill", "--decode", "--map-method", "--calibration", "--fit-device"}
             flags = [t for i, t in enumerate(toks) if t not in drop and not (i and toks[i - 1] in drop)]
-            if (calib, " ".join(flags) + method) in seen and False:
-                continue
             try:
                 rc = from_learn_args(method, calib, flags, legacy_id=jid.split("__")[0])
-            except Exception as e:  # removed presets (e.g. the pooled evalmatched-longqa corpus)
+            except (Exception, SystemExit) as e:  # removed presets (e.g. pooled evalmatched-longqa), bad flags
                 out.setdefault((f"{a}->{b}", method, f"unresolved:{calib}"),
                                {"error": repr(e)[:200], "calibration_preset": calib, "legacy_ids": [jid]})
                 continue
