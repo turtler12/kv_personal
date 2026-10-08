@@ -25,7 +25,19 @@ import os
 from pathlib import Path
 from typing import Any
 
-SCHEME = {"ridge_distill_base": "relative-depth-v1", "heterofold_base": "recolor-radius4-v1"}
+SCHEME = {"ridge_distill_base": "relative-depth-v2", "heterofold_base": "recolor-radius4-v2"}  # v2: token-digest key
+
+
+def tokens_digest(train_tokens: Any, selection_tokens: Any) -> str:
+    """sha256 of the EXACT selected token ids (train docs, then held-out docs): the base fit's data identity, robust to
+    anything that changes which documents are chosen (scan window, oversampling, selection code, corpus files)."""
+    h = hashlib.sha256()
+    for block in (train_tokens, selection_tokens):
+        h.update(b"|block|")
+        for doc in block:
+            h.update(len(doc).to_bytes(4, "little"))
+            h.update(b"".join(int(t).to_bytes(4, "little") for t in doc))
+    return h.hexdigest()
 
 
 def enabled() -> bool:
@@ -33,9 +45,9 @@ def enabled() -> bool:
 
 
 def base_key(kind: str, prefill: str, decode: str, spec: Any, *, ridge_lambda: float, standardize: bool,
-             dtype: str, fit_device_type: str, **knobs: Any) -> tuple[str, dict[str, Any]]:
-    """(hash, key fields) of a base fit. ``spec`` is the run's CalibrationSpec; its store tag is ignored (the tag
-    only names the learned stage, which does not affect the base)."""
+             dtype: str, fit_device_type: str, tokens_sha: str, **knobs: Any) -> tuple[str, dict[str, Any]]:
+    """(hash, key fields) of a base fit. ``spec`` is the run's CalibrationSpec (its store tag is ignored: it only names
+    the learned stage); ``tokens_sha`` = tokens_digest(train, selection) pins the exact documents."""
     import torch
 
     from .registry import resolve
@@ -44,7 +56,7 @@ def base_key(kind: str, prefill: str, decode: str, spec: Any, *, ridge_lambda: f
     a, b = resolve(prefill), resolve(decode)
     fields = {"kind": kind, "scheme": SCHEME[kind], "pair": f"{prefill}->{decode}",
               "source_revision": a.revision, "target_revision": b.revision,
-              "base_calib_key": untagged.key(), "scan_limit": spec.scan_limit,  # scan_limit is not in the legacy key
+              "base_calib_key": untagged.key(), "scan_limit": spec.scan_limit, "tokens_sha": tokens_sha,
               "capture_stride": spec.capture_stride, "ridge_lambda": ridge_lambda, "standardize": standardize,
               "dtype": dtype, "fit_device_type": fit_device_type, "torch": torch.__version__.split("+")[0],
               # captures run on the GPU in `dtype` even for a CPU fit: never mix GPU models (bf16 kernels differ)

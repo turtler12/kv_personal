@@ -487,6 +487,15 @@ class DocObjective:
         self.n_kv, self.head_dim = base.source_kv_heads, base.head_dim
         self.per_layer = plc is not None
         self.terms_log: dict[str, float] = {}
+        # Teacher memo: the teacher pass (target over the whole doc, no grad) is the same every time a doc is
+        # revisited (~6.4 passes/doc), so its continuation logits are kept in host RAM within the run, up to
+        # $KVT_TEACHER_MEMO_GB (default 24; 0 disables). Exact KL objective only (top-k / per-layer unaffected).
+        import os
+
+        self.teacher_memo: dict[int, Any] = {}
+        self.teacher_memo_budget = float(os.environ.get("KVT_TEACHER_MEMO_GB", "24")) * 2**30
+        self.teacher_memo_bytes = 0
+        self.teacher_memo_hits = 0
 
     def map_layer(self, lm: TargetLayerMap, src_layers: list[CacheLayer], positions: Any) -> tuple[Any, Any]:
         """One target layer's mapped (key, value) [1, n_kv, s, d] from the source content cache (keys get
@@ -569,6 +578,10 @@ class DocObjective:
             s_capt = plc.stop() if per_layer else None
         student_logits = student.logits[0].to(train_dev)  # [m, vocab]
         del student, cache
+        if teacher is None and not per_layer and di in self.teacher_memo:  # exact KL from the memoised teacher
+            self.teacher_memo_hits += 1
+            kl = full_forward_kl(self.teacher_memo[di].to(train_dev), student_logits)
+            return kl if pure_kl else (cfg.loss_kl * kl if cfg.loss_kl > 0 else torch.zeros((), device=train_dev))
         if teacher is None or per_layer:  # teacher pass on the fly (exact KL and/or per-layer targets)
             full_doc = torch.tensor([doc], device=tgt_dev, dtype=torch.long)
             if per_layer:
@@ -579,7 +592,13 @@ class DocObjective:
             finally:
                 t_capt = plc.stop() if per_layer else None
             if teacher is None:  # logits of positions [split, split + cont_len) = the last cont_len
-                kl = full_forward_kl(t_out.logits[0, -cont_len:, :].to(train_dev), student_logits)
+                t_logits = t_out.logits[0, -cont_len:, :]
+                if not per_layer and self.teacher_memo_budget > 0:
+                    nbytes = t_logits.numel() * t_logits.element_size()
+                    if self.teacher_memo_bytes + nbytes <= self.teacher_memo_budget:
+                        self.teacher_memo[di] = t_logits.detach().to("cpu", copy=True)
+                        self.teacher_memo_bytes += nbytes
+                kl = full_forward_kl(t_logits.to(train_dev), student_logits)
             else:
                 top_i, top_p = teacher[di]
                 kl = topk_forward_kl(top_i.to(train_dev), top_p.to(train_dev), student_logits)

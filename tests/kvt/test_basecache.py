@@ -73,7 +73,7 @@ class TestBaseCache(unittest.TestCase):
 
         spec = CALIBRATIONS["fineweb-16k-s16"]
         kw = dict(ridge_lambda=0.01, standardize=False, dtype="bfloat16", fit_device_type="cuda", nu=2,
-                  center_ridge=False)
+                  center_ridge=False, tokens_sha=basecache.tokens_digest([[1, 2, 3]], [[4, 5]]))
         h0, _ = basecache.base_key("ridge_distill_base", "1.7B", "8B", spec, **kw)
         same = basecache.base_key("ridge_distill_base", "1.7B", "8B", dataclasses.replace(spec, tag="kv-x"), **kw)[0]
         self.assertEqual(h0, same)  # the learned-stage tag never affects the base
@@ -81,7 +81,7 @@ class TestBaseCache(unittest.TestCase):
             other = basecache.base_key("ridge_distill_base", "1.7B", "8B", dataclasses.replace(spec, **change), **kw)[0]
             self.assertNotEqual(h0, other, change)
         for k, v in (("nu", 3), ("center_ridge", True), ("fit_device_type", "cpu"), ("ridge_lambda", 0.1),
-                     ("dtype", "float32")):
+                     ("dtype", "float32"), ("tokens_sha", basecache.tokens_digest([[1, 2, 3]], [[4, 6]]))):
             self.assertNotEqual(h0, basecache.base_key("ridge_distill_base", "1.7B", "8B", spec, **{**kw, k: v})[0], k)
         self.assertNotEqual(h0, basecache.base_key("ridge_distill_base", "1.7B", "4B", spec, **kw)[0])
 
@@ -100,7 +100,9 @@ class TestBaseCache(unittest.TestCase):
             return art, 0.42
 
         spec = CALIBRATIONS["fineweb-16k-s16"]
-        with mock.patch.object(L, "_fit_recolor_stage", side_effect=fake_fit):
+        with mock.patch.object(L, "_fit_recolor_stage", side_effect=fake_fit), \
+                mock.patch.object(L, "select_calibration_tokens", return_value=([[1, 2, 3]], [[4, 5]])), \
+                mock.patch.object(L, "_tokenizer", return_value=None):
             for tag in ("hf-d50-nocal", "hf-d200-cs1k-v2"):
                 out = L._learn_heterofold("1.7B", "8B", spec=dataclasses.replace(spec, tag=tag), ridge_lambda=0.01,
                                           standardize=False, reuse=False, device="cpu", dtype="bfloat16",
@@ -125,7 +127,9 @@ class TestBaseCache(unittest.TestCase):
             return art, 0.3
 
         spec = CALIBRATIONS["fineweb-16k-s16"]
-        with mock.patch.object(L, "_fit_relative_depth_stage", side_effect=fake_fit):
+        with mock.patch.object(L, "_fit_relative_depth_stage", side_effect=fake_fit), \
+                mock.patch.object(L, "select_calibration_tokens", return_value=([[1, 2, 3]], [[4, 5]])), \
+                mock.patch.object(L, "_tokenizer", return_value=None):
             for tag, nu in (("kv-r16-d500-v2", 2), ("kv-r16-d500-L8k-D8k-v2", 2), ("kv-nu3", 3)):
                 L._learn_ridge_distill("1.7B", "8B", spec=dataclasses.replace(spec, tag=tag), ridge_lambda=0.01,
                                        standardize=False, reuse=False, device="cpu", dtype="bfloat16",
@@ -144,8 +148,8 @@ BASE_SOURCES = {
                         "kvt.learn:_heldout_nrmse", "kvt.moment_match:"],
 }
 PINNED = {  # kind -> (SCHEME it was pinned with, source hash)
-    "ridge_distill_base": ("relative-depth-v1", "5b22455172e3ed54"),
-    "heterofold_base": ("recolor-radius4-v1", "5c427431dcceb349"),
+    "ridge_distill_base": ("relative-depth-v2", "13ef2c363854720f"),
+    "heterofold_base": ("recolor-radius4-v2", "4a21178de7a0fcaf"),
 }
 
 
@@ -164,6 +168,14 @@ def _source_hash(kind: str) -> str:
 
 @unittest.skipUnless(HAVE_TORCH, "torch required")
 class TestBaseCacheSchemePinned(unittest.TestCase):
+    def test_tokens_digest_is_order_and_boundary_sensitive(self) -> None:
+        from kvt.basecache import tokens_digest
+
+        a = tokens_digest([[1, 2], [3]], [[4]])
+        self.assertNotEqual(a, tokens_digest([[1], [2, 3]], [[4]]))  # same tokens, different doc boundaries
+        self.assertNotEqual(a, tokens_digest([[3], [1, 2]], [[4]]))  # same docs, different order
+        self.assertNotEqual(a, tokens_digest([[1, 2], [3], [4]], []))  # a held-out doc is not a train doc
+
     def test_base_fit_code_unchanged_or_scheme_bumped(self) -> None:
         from kvt import basecache
 

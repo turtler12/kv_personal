@@ -299,9 +299,11 @@ def _learn_ridge_distill(
 
     torch = _torch()
     source_pin, target_pin = resolve(prefill), resolve(decode)
+    train_tokens, selection_tokens = select_calibration_tokens(spec, _tokenizer(prefill, device, dtype))
     bkey, bfields = basecache.base_key("ridge_distill_base", prefill, decode, spec, ridge_lambda=ridge_lambda,
                                        standardize=standardize, dtype=dtype,
                                        fit_device_type=torch.device(fit_device or device).type,
+                                       tokens_sha=basecache.tokens_digest(train_tokens, selection_tokens),
                                        nu=nu, center_ridge=cfg.center_ridge)
     cached = basecache.load("ridge_distill_base", prefill, decode, bkey)
     if cached is not None:
@@ -311,7 +313,8 @@ def _learn_ridge_distill(
     else:
         base, nrmse = _fit_relative_depth_stage(prefill, decode, spec=spec, cfg=cfg, nu=nu, ridge_lambda=ridge_lambda,
                                                 standardize=standardize, device=device, dtype=dtype,
-                                                fit_device=fit_device, source_pin=source_pin, target_pin=target_pin)
+                                                fit_device=fit_device, source_pin=source_pin, target_pin=target_pin,
+                                                train_tokens=train_tokens, selection_tokens=selection_tokens)
         basecache.save("ridge_distill_base", prefill, decode, bkey, base, bfields, heldout_nrmse=nrmse)
 
     # Stage 2: self-distil the relative-depth ridge base (unless --no-calibrate -> keep the base).
@@ -353,14 +356,14 @@ def _learn_ridge_distill(
 
 def _fit_relative_depth_stage(prefill: str, decode: str, *, spec: CalibrationSpec, cfg: Any, nu: int,
                               ridge_lambda: float, standardize: bool, device: str, dtype: str,
-                              fit_device: str | None, source_pin: Any, target_pin: Any) -> tuple[Any, float]:
-    """KVLingo stage 1: capture both models on the base docs and fit the relative-depth ridge base.
-    Returns (base artifact, held-out NRMSE). Frees every capture before returning."""
+                              fit_device: str | None, source_pin: Any, target_pin: Any, train_tokens: Any,
+                              selection_tokens: Any) -> tuple[Any, float]:
+    """KVLingo stage 1: capture both models on the (already selected) base docs and fit the relative-depth ridge
+    base. Returns (base artifact, held-out NRMSE). Frees every capture before returning."""
     from .distill import fit_relative_depth_base
     from .layer_selection import relative_depth_scores
 
     torch = _torch()
-    train_tokens, selection_tokens = select_calibration_tokens(spec, _tokenizer(prefill, device, dtype))
     source = load_model(prefill, device=device, dtype=dtype)
     src_train_k, src_train_v = capture_content_cache(source.model, train_tokens, stride=spec.capture_stride, dtype=dtype)
     src_sel_k, src_sel_v = capture_content_cache(source.model, selection_tokens, stride=1, dtype=dtype)
@@ -453,9 +456,11 @@ def _learn_heterofold(
     if fit_device is not None and torch.device(fit_device).type != "cpu":
         stats_device = torch.device(fit_device)
     # The Recolor base is shared by every calibration variant on the same base docs -> kvt/basecache.py.
+    train_tokens, selection_tokens = select_calibration_tokens(spec, _tokenizer(prefill, device, dtype))
     bkey, bfields = basecache.base_key("heterofold_base", prefill, decode, spec, ridge_lambda=ridge_lambda,
                                        standardize=standardize, dtype=dtype,
                                        fit_device_type="cpu" if stats_device is None else stats_device.type,
+                                       tokens_sha=basecache.tokens_digest(train_tokens, selection_tokens),
                                        radius=4, solve_dtype="float32")
     cached = basecache.load("heterofold_base", prefill, decode, bkey)
     if cached is not None:
@@ -464,7 +469,8 @@ def _learn_heterofold(
         print(f"learn {prefill}->{decode}: heterofold Recolor base from cache {bkey} (held-out NRMSE={nrmse:.4f})")
     else:
         artifact, nrmse = _fit_recolor_stage(prefill, decode, spec=spec, device=device, dtype=dtype,
-                                             stats_device=stats_device, source_pin=source_pin, target_pin=target_pin)
+                                             stats_device=stats_device, source_pin=source_pin, target_pin=target_pin,
+                                             train_tokens=train_tokens, selection_tokens=selection_tokens)
         basecache.save("heterofold_base", prefill, decode, bkey, artifact, bfields, heldout_nrmse=nrmse)
     path = store.mapper_path(prefill, decode, k=_HETEROFOLD_K, **find_kw)
     save_mapper_artifact(artifact, path)
@@ -494,10 +500,10 @@ def _learn_heterofold(
 
 
 def _fit_recolor_stage(prefill: str, decode: str, *, spec: CalibrationSpec, device: str, dtype: str,
-                       stats_device: Any, source_pin: Any, target_pin: Any) -> tuple[Any, float]:
-    """HeteroFold stage 1: capture both models on the base docs and fit the Recolor base.
+                       stats_device: Any, source_pin: Any, target_pin: Any, train_tokens: Any,
+                       selection_tokens: Any) -> tuple[Any, float]:
+    """HeteroFold stage 1: capture both models on the (already selected) base docs and fit the Recolor base.
     Returns (base artifact, held-out NRMSE); frees every capture before returning."""
-    train_tokens, selection_tokens = select_calibration_tokens(spec, _tokenizer(prefill, device, dtype))
     source = load_model(prefill, device=device, dtype=dtype)
     src_train_k, src_train_v = capture_content_cache(source.model, train_tokens, stride=spec.capture_stride, dtype=dtype)
     src_sel_k, src_sel_v = capture_content_cache(source.model, selection_tokens, stride=1, dtype=dtype)
