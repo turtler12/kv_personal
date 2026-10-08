@@ -311,9 +311,23 @@ def archive(index_dir: Path, mapper_root: Path, cache_root: Path, *, dry_run: bo
             dest.mkdir(parents=True, exist_ok=True)
             for f in files:
                 shutil.move(str(f), str(dest / f.name))
-    # superseded eval rows: digests that are not the selected digest of any live mapper
-    live = {json.loads(l)["digest"] for l in (index_dir / "mappers.jsonl").read_text().splitlines()
-            if json.loads(l)["status"] not in ("archived",)}
+    # superseded eval rows: digests of NO mapper file still live in the store (any k candidate counts as live, so
+    # `--k` diagnostic arms stay; overwritten / archived mappers' rows move). Computed AFTER the mapper moves.
+    live: set[str] = set()
+    for man in mapper_root.glob("*/manifest.json"):
+        try:
+            rows_m = json.loads(man.read_text())
+        except (OSError, json.JSONDecodeError):
+            continue
+        for r in rows_m:
+            p = Path(r.get("path", ""))
+            p = p if p.exists() else man.parent / p.name  # rows carry the machine's absolute path
+            if p.exists() and "_archive" not in p.parts:
+                live.add(r.get("digest", ""))
+    if dry_run:  # the mappers that WOULD move are not live either
+        doomed = {json.loads(l)["digest"] for l in (index_dir / "mappers.jsonl").read_text().splitlines()
+                  if next((r for r, pred in ARCHIVE_RULES if pred(json.loads(l))), None)}
+        live -= doomed
     for f in sorted((cache_root / "transfer").glob("*/*.json")):
         if ".shard-" in f.name:
             continue
