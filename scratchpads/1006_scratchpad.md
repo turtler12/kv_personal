@@ -764,3 +764,26 @@ Phase B best held-out KL (last fit-log line): ao1 .131 | hs10_e4 .1338 (@399) | 
 the added layer loss. The HF ceiling is two knobs by design (labelled a ceiling, not a contrast). Stale NFS handle on the first
 `delta` read during a live eval write; a retry succeeded, so it is harmless.
 Not yet available: HF ceiling, D4k/L4k, k0_*_e4, ridge/rwridge (fits/evals pending).
+
+### HOURLY SUMMARY Thu Oct  8 01:36 UTC 2026
+**Queue:** done since 01:21: HF ceiling `hf_d200_cs1k_v2@…-n200` n2 (01:23), LongHealth (01:28) and ContractNLI (01:34), all rc 0. **No failures**
+(the fit log has only the usual "token indices > 131072" tokenizer warning). Running: HF ceiling HellaSwag (since 01:34). The GPU is not idle:
+util read 0% during model load, then 29–39%. Pending **43** (incl. the running job): 7 fits (D4k, L4k_D4k, k0_{ao1,am1,hs10}_e4, ridge, rwridge)
++ 36 evals (7 are the 1.7B→4B tail). ETA ~6–7 h, so the queue drains **~08:00–09:00 UTC**. The D4k/L4k fit lengths are the main uncertainty.
+**HF ceiling (Recolor n200 + calibration d200), 1.7B→8B:** needle .963 (1k/8k/16k/32k 1.00/1.00/.97/.88); 36/36 layers beat base.
+- vs the 1.7B native: LongHealth −.142 [−.20,−.08], ContractNLI +.136 [+.06,+.21], HellaSwag +.089 (PARTIAL, n≈146, eval still running).
+- vs the KVLingo ceiling `kv_r16_d500_v2@…-n200`: everything ties.
+  - QA: LH −.007, CNLI +.000, HS −.025 (partial); all n.s.
+  - needle: Δacc +.031 [−.01,+.08], Δlog p +.070 [−.03,+.18] (32k +.257 n.s.); tiny significant losses at 1k/8k (−.02/−.06).
+  ⇒ **The best HF equals the best KVLingo** (LH −.142 vs −.135).
+- vs Recolor n200 `hf_d50_nocal@…-n200` (one-knob: + calibration d200):
+  - LongHealth **+.058 [+.01,+.10]** (Holm .021); CNLI +.024 n.s.; HS +.000 (partial).
+  - needle: Δlog p **−.059 [−.11,−.003]**, Δacc −.025 n.s. (32k .88 vs .95).
+  ⇒ On the n200 base, calibration still buys ~+.06 LongHealth for a small needle cost (on the 50 base it was +.158).
+**Not yet available:** D4k / L4k_D4k (fits not started; no L4k KL steps yet), k0_{ao1,am1,hs10}_e4, ridge / rwridge.
+**Flags:**
+- no failures; GPU busy; queue ≥ 3 h.
+- Winners: none. HF ceiling = KVLingo ceiling (a tie, not a win, in either direction).
+- One-knob check OK: the HF ceiling vs Recolor n200 changes only the calibration; the HF vs KVLingo ceiling comparison is cross-method,
+  labelled a ceiling.
+- L4k vs D4k: pending, so there is no 8k follow-up recommendation yet.
