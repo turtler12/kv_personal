@@ -48,6 +48,17 @@ consistently strong transfer: needle ≈ S→S (≈1.0), QA A→B > A→A (beats
    paths (`git add <files>`); review `git status` before every commit.
 
 ## Infra & conventions (READ before submitting/stopping jobs)
+- **RunPod (since 06:45 UTC 10-08; Lambda's runner stopped 06:34).** Pod `ssh -p 13961 -i ~/.ssh/id_ed25519 root@103.207.149.126`
+  (add `-A` with id_ed25519_github loaded for git). 4×H100 80GB, 2 TB RAM, 224 CPUs.
+  - Env: `source /workspace/kvenv-1006.sh` (= tools/runpod_env.sh). Artifacts are copied from Lambda to `/workspace/lambda_OT/{kvt,hf}`
+    (S3-backed geesefs: no chmod/times/hardlinks; symlinks OK). Code `/opt/kv_cache` (git pull), venv `/opt/kv-venv`,
+    model weights on local `/root/hf-hub` (pinned, re-downloadable).
+  - Queue: `tools/qmulti.py` = one worker per GPU. State is on LOCAL `/root/q1006` (jobs.txt/done.txt format as before, claims/,
+    logs/, current.<gpu>, STOP, SEEDED_AT, ARTIFACTS_READY). Evals wait for their fit; evals of Lambda-fitted mappers wait for
+    ARTIFACTS_READY; KVT_SHARED_LOCK serialises cache/manifest merges. Status: `python tools/qmulti.py status`.
+    Restart workers: `bash /root/restart_q.sh` (a script file — a `pkill` pattern inside an ssh command line killed its own shell
+    AGAIN at 06:44).
+
 - Node: `ubuntu@192.222.54.176` (1× H100 80GB, 221 GB RAM). From ORCD every ssh/git push needs:
   `eval "$(ssh-agent -s)" >/dev/null && ssh-add ~/.ssh/id_ed25519_github` then `ssh -A ...`
   (docs/lambda-setup.md §1b). Code: edit locally → commit → push over 443 → `git pull` on node
