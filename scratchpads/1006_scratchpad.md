@@ -818,3 +818,26 @@ Paired L4k − D4k: needle Δlog p **+.105 [+.04,+.18]** (32k +.281 [+.06,+.52])
 HellaSwag −.020 [−.04,−.00]; ContractNLI −.032 (n.s.). ⇒ supports the objective-mismatch hypothesis (short distill context limits
 long-range transfer). Not yet a clear win over KVLingo (small short-QA cost). Queued: 8k pair `kv_r16_d500_D8k_v2` vs
 `kv_r16_d500_L8k_D8k_v2` (next) and the 4k pair on the n200 ceiling base (after ridge/rwridge).
+
+### HOURLY SUMMARY Thu Oct  8 03:35 UTC 2026
+**Queue:** done since 03:30: none (the last completion was `L4k_D4k_v2` HellaSwag at 03:29, rc 0). No failures; the only log warning is the usual "token indices > 131072".
+Running: `kv_r16_d500_v2_k0_ao1_e4@fineweb-16k-s16` fit (pid 213167) since 03:29, timeout 3 h. At 03:35 it had loaded the models and was in pre-distill prep.
+The GPU went from 0% / 4.4 GB to 39% / 11.6 GB, so it is not idle. Earlier e4 fits took ~26 min, so this one should finish ~03:55.
+Pending **52** (incl. the running job), in this order:
+- the ao1_e4 fit
+- the D8k fit+4 evals, then the L8k fit+4 evals
+- the ao1_e4 evals (queued AFTER the 8k pair; just the order, no problem)
+- am1_e4, hs10_e4, ridge16k_s16 and rwridge16k_s16 (5 jobs each)
+- the n200 D4k and L4k pairs, then the 7-eval 1.7B→4B tail
+That is 9 fits + 43 evals. ETA ~8 h, so the queue drains **~11:00–13:00 UTC**.
+**8k distill fit (`L8k_D8k_v2`):** not started yet, so there is no "distill … step" line and no OOM/timeout to check.
+- It should start ~04:45 (after the D8k fit+evals). Its timeout is 14400 s (4 h). For reference, the L4k fit took 42 min (400 steps, best KL .1529 @349).
+- At 8k ctx, check GPU memory and the step rate once it is running.
+**New numbers:** none. `k0_ao1_e4`, `D8k_v2` and `L8k_D8k_v2` have no evals yet (the ao1_e4 fit is still running, and the 8k pair has not started).
+The L4k-vs-D4k result is in the 03:35 entry above.
+**Flags:**
+- no failures/OOM; GPU busy (not idle); queue ≥ 3 h.
+- Winners: none new. L4k is promising but not a clear win (HellaSwag −.020 significant, LongHealth +.037 borderline).
+- One-knob check OK: D8k vs L8k differ only in `--distill-seq-len 8192` (same 500 docs from the ≥8k pool, same draw-len 8192, same steps). The same holds for L4k/D4k at 4096.
+- L8k vs L4k is a loose comparison only (different doc pools: ≥8k vs ≥4k).
+- Next check (~04:35): the D8k fit should be done; confirm the L8k fit starts.
