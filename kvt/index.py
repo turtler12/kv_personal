@@ -405,7 +405,7 @@ def repair_records(index_dir: Path, *, dry_run: bool = True) -> dict[str, int]:
         if not dry_run:
             arch = sel.parent / "_archive" / "records"
             arch.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(side, arch / f"{side.name}.{int(time.time())}")
+            shutil.copyfile(side, arch / f"{side.name}.{int(time.time())}")  # geesefs: no utime -> no copy2
             write_json_atomic(side, fixed)
     return counts
 
