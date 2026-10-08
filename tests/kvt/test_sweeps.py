@@ -1,0 +1,62 @@
+"""kvt/sweeps.py: one-knob sweeps are validated and couplings are explicit."""
+
+from __future__ import annotations
+
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
+from kvt.runconfig import from_legacy_id  # noqa: E402
+from kvt.sweeps import Sweep, diff, vary  # noqa: E402
+
+
+class TestSweeps(unittest.TestCase):
+    def test_docs_sweep_keeps_passes_per_doc(self) -> None:
+        base = from_legacy_id("kv_r16_d500_v2@fineweb-16k-s16")
+        sw = Sweep("kv-docs", base, "learned.n_train", [200, 500, 1000], couplings=("fixed_passes_per_doc",))
+        sw.check()
+        self.assertEqual([rc.learned.steps for rc in sw.points()], [160, 400, 800])
+        self.assertEqual({round(rc.learned.passes_per_doc, 3) for rc in sw.points()}, {6.4})
+        self.assertIs(sw.points()[1], base)  # the base value reuses the base run (and its legacy store slot)
+        self.assertEqual(len({rc.calib_key() for rc in sw.points()}), 3)
+
+    def test_uncoupled_docs_sweep_is_detected_as_two_knobs(self) -> None:
+        base = from_legacy_id("kv_r16_d500_v2@fineweb-16k-s16")
+        pt = vary(vary(base, "learned.n_train", 1000), "learned.steps", 800)
+        self.assertEqual(set(diff(base, pt)), {"learned.n_train", "learned.steps"})
+        sw = Sweep("bad", base, "learned.n_train", [1000])
+        sw._points = [pt]  # a hand-made point that also moved steps
+        with self.assertRaises(ValueError):
+            sw.check()
+
+    def test_equal_sample_context_sweep(self) -> None:
+        base = from_legacy_id("hf_d50_nocal@fineweb-16k-s16")  # 50 docs x 16k @ s16 = 51.2k samples
+        sw = Sweep("matched", base, "base.context_len", [4096, 8192, 16384, 32768], couplings=("fixed_base_samples",))
+        sw.check()
+        self.assertEqual([rc.base.n_train for rc in sw.points()], [200, 100, 50, 25])
+        self.assertEqual({rc.base.samples for rc in sw.points()}, {51200})
+        self.assertEqual({rc.base.stride for rc in sw.points()}, {16})  # stride never moves
+
+    def test_corpus_swap_changes_only_the_corpus(self) -> None:
+        base = from_legacy_id("hf_d200_cs1k_v2@fineweb-16k-s16-n200")
+        sw = Sweep("domain", base, "base.corpus", ["fineweb", "domain:gutenberg-fiction"])
+        sw.check()
+        self.assertEqual(set(diff(base, sw.points()[1])), {"base.corpus"})
+
+    def test_jobs_use_registered_run_configs(self) -> None:
+        import os
+        import tempfile
+        from unittest import mock
+
+        base = from_legacy_id("hf_d50_nocal@fineweb-16k-s16")
+        with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, {"KVT_RUNCONFIG_ROOT": d}):
+            jobs = Sweep("s", base, "base.stride", [16, 8]).jobs(["1.7B-8B"], ["n2", "long_longhealth"])
+        self.assertEqual(len(jobs), 2 * 3)
+        self.assertTrue(all("--run-config" in j for j in jobs))
+        self.assertTrue(jobs[0].split("\t")[0].endswith("__fit__1.7B-8B"))
+
+
+if __name__ == "__main__":
+    unittest.main()
