@@ -21,6 +21,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_learn.add_argument("--prefill", required=True)
     p_learn.add_argument("--decode", required=True, action="append")
     p_learn.add_argument("--k", type=int, default=None, help="fix k (skip held-out selection)")
+    p_learn.add_argument("--run-config", default=None,
+                         help="JSON file with a full typed run config (kvt/runconfig.py RunConfig.to_dict()); "
+                              "replaces --map-method/--calibration/stage flags")
     p_learn.add_argument("--calibration", default="fineweb-1k",
                          help="calibration preset (kvt.calibration.CALIBRATIONS), e.g. quality-4k")
     p_learn.add_argument("--stream", action="store_true",
@@ -314,11 +317,32 @@ def main(argv: list[str] | None = None) -> int:
                 lm = learn_streamed(args.prefill, decode, calibration=CALIBRATIONS[args.calibration],
                                     k_candidates=args.k_candidates, device=args.device, dtype=args.dtype)
             else:
-                attn_cfg, distill_cfg = learn_stage_configs(args)
-                lm = learn(args.prefill, decode, k=args.k, device=args.device, dtype=args.dtype,
-                           calibration=CALIBRATIONS[args.calibration], fit_device=args.fit_device,
-                           map_method=args.map_method, calibrate=args.calibrate,
-                           attn_calib_config=attn_cfg, distill_config=distill_cfg)
+                from . import store
+                from .runconfig import RunConfig, from_parsed_args
+
+                if args.run_config:  # typed config: every knob explicit (kvt/runconfig.py)
+                    import json as _json
+
+                    rc = RunConfig.from_dict(_json.loads(open(args.run_config).read()))
+                    attn_cfg, distill_cfg = rc.stage_configs()
+                    lm = learn(args.prefill, decode, k=args.k, device=args.device, dtype=args.dtype,
+                               calibration=rc.calibration_spec(), fit_device=args.fit_device,
+                               map_method=rc.method, calibrate=rc.calibrate, k_candidates=rc.k_candidates,
+                               attn_calib_config=attn_cfg, distill_config=distill_cfg)
+                else:
+                    rc = from_parsed_args(args)
+                    attn_cfg, distill_cfg = learn_stage_configs(args)
+                    lm = learn(args.prefill, decode, k=args.k, device=args.device, dtype=args.dtype,
+                               calibration=CALIBRATIONS[args.calibration], fit_device=args.fit_device,
+                               map_method=args.map_method, calibrate=args.calibrate,
+                               attn_calib_config=attn_cfg, distill_config=distill_cfg)
+                # provenance next to the selection file: full typed config + how it was computed
+                import torch as _torch
+
+                gpu = _torch.cuda.get_device_name(0) if _torch.cuda.is_available() else "cpu"
+                store.write_run_config(args.prefill, decode, rc, extra={
+                    "selected_k": lm.selected_k, "mapper_path": lm.path, "fit_device": args.fit_device or args.device,
+                    "dtype": args.dtype, "gpu": gpu, "calibration_preset": args.calibration if not args.run_config else ""})
             records.append({"prefill": args.prefill, "decode": decode, "k": lm.selected_k, "path": lm.path})
             print(f"{args.prefill} -> {decode}: k={lm.selected_k} {lm.path}")
         _emit({"command": "learn", "mappers": records}, None, as_json=args.json, command="learn")

@@ -6,6 +6,7 @@ import json
 import os
 from dataclasses import asdict, dataclass
 from pathlib import Path
+from typing import Any
 
 from .artifacts import sha256_file, write_json_atomic
 
@@ -61,6 +62,23 @@ def selection_path(prefill: str, decode: str, *, lam: float, stride: int, standa
     """Canonical k decision (kvt.select_k: lowest held-out boundary NLL, ...) for these settings."""
     std = "std1" if standardize else "std0"
     return pair_dir(prefill, decode) / f"selection-l{lam}-s{stride}-{std}-{calib_key}{_method_suffix(method)}.json"
+
+
+def config_path(prefill: str, decode: str, *, lam: float, stride: int, standardize: bool, calib_key: str,
+                method: str = "ridge") -> Path:
+    """<selection>.config.json: the full typed run config (kvt/runconfig.py) of the mapper(s) under these settings."""
+    sel = selection_path(prefill, decode, lam=lam, stride=stride, standardize=standardize, calib_key=calib_key,
+                         method=method)
+    return sel.with_name(sel.stem + ".config.json")
+
+
+def write_run_config(prefill: str, decode: str, rc: Any, *, extra: dict | None = None) -> Path:
+    """Save the run config next to the selection file (atomic). ``rc`` is a kvt.runconfig.RunConfig."""
+    spec = rc.calibration_spec()
+    path = config_path(prefill, decode, lam=rc.ridge_lambda, stride=spec.capture_stride, standardize=False,
+                       calib_key=spec.key(), method=rc.method)
+    write_json_atomic(path, {**rc.to_dict(), "pair": f"{prefill}->{decode}", **(extra or {})})
+    return path
 
 
 def manifest_path(prefill: str, decode: str) -> Path:

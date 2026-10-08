@@ -1,0 +1,419 @@
+"""Typed, fully explicit run configurations for every mapper we fit.
+
+A run = (method, BASE fit, optional LEARNED stage). Every run-defining number is an explicit field -- corpus,
+docs, held-out docs, tokens per doc, eligibility (draw) length, capture stride, scan window, extra pool, re-seed,
+and every learned-stage hyperparameter -- so nothing is silently assumed (in particular the capture stride).
+
+    from kvt.runconfig import from_legacy_id, RunConfig
+    rc = from_legacy_id("hf_d200_cs1k_v2@fineweb-16k-s16-n200")
+    rc.slug()          # 'heterofold | fineweb n200+6 L16384 s16 scan160000 | calib n200+25 L1024 ep4 rank16 tail64'
+    rc.to_dict()       # every field, JSON-serialisable (saved next to the mapper as <selection>.config.json)
+    rc.learn_args()    # ('heterofold', 'fineweb-16k-s16-n200-hf-d200-cs1k-v2', [...flags])  -> `kvt learn`
+    rc.calibration_spec().key()   # == the store key the run was / will be saved under
+
+STORE IDENTITY. A mapper is stored under (model pair, lambda, capture stride, standardize, calib_key, method, k)
+(kvt/store.py). ``calib_key`` hashes the base-fit fields plus ``store_tag``. Historically the learned-stage
+hyperparameters entered the key ONLY through ``store_tag`` (free text such as "kv-r16-d500-L8k-D8k-v2"), so two
+runs with the same tag but different flags would have collided. Configs built here therefore come in two kinds:
+
+* ``from_legacy_id`` -- reproduces a historical run EXACTLY (same preset name, flags and key; tested against
+  every fit in the campaign's queue history). ``store_tag`` is the legacy text.
+* ``RunConfig(...)`` built directly -- ``store_tag`` defaults to ``canonical_tag()``: a readable summary plus a
+  hash of the WHOLE learned-stage config, so any hyperparameter change gets its own key (no collisions).
+"""
+
+from __future__ import annotations
+
+import dataclasses
+import hashlib
+import json
+from dataclasses import asdict, dataclass, field, replace
+from typing import Any
+
+METHODS = ("ridge", "rwridge", "heterofold", "ridge_distill")
+LEGACY_V1_NOTE = ("learned-stage docs drawn with the pre-2026-10-07 order (held-out block NOT first); the current code "
+                  "draws them differently under the SAME key, so a re-fit would not reproduce this mapper")
+
+
+def _k(n: int) -> str:
+    return f"{n // 1024}k" if n % 1024 == 0 else str(n)
+
+
+# ----------------------------------------------------------------------------------------------- documents
+@dataclass(frozen=True)
+class BaseFit:
+    """Documents + capture of the closed-form BASE fit (ridge / Recolor / KVLingo's ridge base)."""
+
+    corpus: str           # "fineweb" | "domain:<pool>" | "evalmatched:<corpus>"
+    n_train: int          # fit documents
+    n_select: int         # held-out documents for canonical k-selection / NRMSE
+    context_len: int      # tokens per document
+    stride: int           # capture stride (every stride-th position is a fit sample) -- never implicit
+    draw_len: int         # eligibility length: docs must reach this many tokens (== context_len unless longer)
+    scan_limit: int       # rows of the primary corpus window scanned for eligible docs
+    extra_pool: str = ""  # second-tier long-doc pool after the primary window ("" = none)
+    reseed: int = 0       # 0 = canonical doc order; N = re-seeded selection namespace (-ns<N>)
+    chat_wrap: bool = False
+    dedupe: bool = False
+
+    @property
+    def samples(self) -> int:
+        """Fit samples (positions) = n_train x ceil(context_len / stride)."""
+        return self.n_train * len(range(0, self.context_len, self.stride))
+
+    def slug(self) -> str:
+        s = (f"{self.corpus} n{self.n_train}+{self.n_select} L{self.context_len} s{self.stride} "
+             f"scan{self.scan_limit}")
+        if self.draw_len != self.context_len:
+            s += f" draw{self.draw_len}"
+        if self.extra_pool:
+            s += f" pool:{self.extra_pool}"
+        if self.reseed:
+            s += f" reseed{self.reseed}"
+        if self.chat_wrap:
+            s += " chat"
+        if self.dedupe:
+            s += " dedupe"
+        return s
+
+
+@dataclass(frozen=True)
+class CalibStage:
+    """HeteroFold attention-output calibration (kvt/attn_calib.py AttnCalibConfig), all fields explicit."""
+
+    n_train: int
+    n_heldout: int
+    context_len: int
+    epochs: int
+    rank: int
+    tail_window: int
+    lr: float
+    weight_decay: float
+    grad_clip: float
+    init_std: float
+    key_kl_weight: float
+    key_out_weight: float
+    value_eps: float
+    max_train_docs: int | None = None
+
+    def slug(self) -> str:
+        return (f"calib n{self.n_train}+{self.n_heldout} L{self.context_len} ep{self.epochs} rank{self.rank} "
+                f"tail{self.tail_window}")
+
+
+@dataclass(frozen=True)
+class DistillStage:
+    """KVLingo stage-2 self-distillation (kvt/distill.py DistillConfig), all fields explicit."""
+
+    n_train: int
+    n_heldout: int
+    context_len: int
+    draw_len: int
+    steps: int
+    rank: int
+    continuation: int
+    eff_batch: int
+    lr: float
+    weight_decay: float
+    warmup_frac: float
+    grad_clip: float
+    init_std: float
+    eval_every: int
+    train_means: bool
+    teacher_topk: int | None
+    loss_kl: float
+    loss_attn_out: float
+    loss_attn_map: float
+    loss_hidden: float
+    loss_every: int
+    max_train_docs: int | None = None
+
+    @property
+    def passes_per_doc(self) -> float:
+        return self.steps * self.eff_batch / self.n_train
+
+    def slug(self) -> str:
+        s = (f"distill n{self.n_train}+{self.n_heldout} L{self.context_len}"
+             + (f" draw{self.draw_len}" if self.draw_len != self.context_len else "")
+             + f" steps{self.steps} ({self.passes_per_doc:.1f} passes/doc) rank{self.rank} cont{self.continuation}")
+        losses = [f"{n}{v:g}" for n, v in (("kl", self.loss_kl), ("attn_out", self.loss_attn_out),
+                                           ("attn_map", self.loss_attn_map), ("hidden", self.loss_hidden)) if v]
+        s += " loss:" + "+".join(losses or ["none"])
+        if self.loss_every != 1 and (self.loss_attn_out or self.loss_attn_map or self.loss_hidden):
+            s += f" every{self.loss_every}"
+        return s
+
+
+# ----------------------------------------------------------------------------------------------- run
+@dataclass(frozen=True)
+class RunConfig:
+    """One mapper fit. ``learned`` is None for closed-form runs (ridge, Recolor-only, KVLingo ridge base only)."""
+
+    method: str                       # one of METHODS
+    base: BaseFit
+    learned: CalibStage | DistillStage | None = None
+    ridge_lambda: float = 0.01
+    k_candidates: tuple[int, ...] = (1, 2, 4)   # ridge family only (heterofold uses its fixed neighbourhood)
+    kv_nu: int | None = None          # ridge_distill: relative-depth band (source layers per target layer)
+    kv_center_ridge: bool | None = None
+    store_tag: str | None = None      # None -> canonical_tag(); legacy runs carry their historical text
+    legacy_id: str = ""               # the campaign id this was parsed from (provenance only)
+    legacy_v1_doc_order: bool = False  # see LEGACY_V1_NOTE
+    _preset: str = field(default="", compare=False, repr=False)  # legacy preset name (exact replay)
+    _flags: tuple[str, ...] = field(default=(), compare=False, repr=False)
+
+    def __post_init__(self) -> None:
+        if self.method not in METHODS:
+            raise ValueError(f"method must be one of {METHODS}, got {self.method!r}")
+        if self.method == "ridge_distill" and (self.kv_nu is None or self.kv_center_ridge is None):
+            raise ValueError("ridge_distill needs explicit kv_nu and kv_center_ridge")
+        if self.learned is not None:
+            want = CalibStage if self.method == "heterofold" else DistillStage
+            if not isinstance(self.learned, want):
+                raise ValueError(f"{self.method} takes a {want.__name__} learned stage")
+
+    # -- identity -----------------------------------------------------------------------------------------
+    def canonical_tag(self) -> str:
+        """Store tag for NEW runs: readable summary + hash of the full learned-stage config."""
+        if self.learned is None and self.method in ("ridge", "rwridge"):
+            return ""
+        body = {"method": self.method, "learned": asdict(self.learned) if self.learned else None,
+                "kv_nu": self.kv_nu, "kv_center_ridge": self.kv_center_ridge}
+        h = hashlib.sha256(json.dumps(body, sort_keys=True).encode()).hexdigest()[:8]
+        if self.learned is None:
+            return f"{'hf' if self.method == 'heterofold' else 'kv'}-base-{h}"
+        if isinstance(self.learned, CalibStage):
+            return f"hf-n{self.learned.n_train}-L{_k(self.learned.context_len)}-ep{self.learned.epochs}-{h}"
+        return f"kv-n{self.learned.n_train}-L{_k(self.learned.context_len)}-st{self.learned.steps}-{h}"
+
+    def tag(self) -> str:
+        return self.canonical_tag() if self.store_tag is None else self.store_tag
+
+    def calibration_spec(self) -> Any:
+        """The CalibrationSpec (base docs + store tag) the mapper is keyed by."""
+        from .calibration import CALIBRATIONS, CalibrationSpec
+        from .registry import FINEWEB
+
+        if self._preset:  # exact legacy replay: resolve the historical preset name
+            return CALIBRATIONS[self._preset]
+        b = self.base
+        if b.corpus == "fineweb":
+            dataset = FINEWEB
+        elif b.corpus.startswith("domain:"):
+            from .domain import pin
+            dataset = pin(b.corpus.split(":", 1)[1])
+        elif b.corpus.startswith("evalmatched:"):
+            from .evalmatched import pin
+            dataset = pin(b.corpus.split(":", 1)[1])
+        else:
+            raise ValueError(f"unknown corpus {b.corpus!r}")
+        ns = CalibrationSpec().namespace + (f"-ns{b.reseed}" if b.reseed else "")
+        return CalibrationSpec(dataset=dataset, train_sequences=b.n_train, selection_prompts=b.n_select,
+                               sequence_length=b.context_len, capture_stride=b.stride, scan_limit=b.scan_limit,
+                               namespace=ns, dedupe=b.dedupe, chat_wrap=b.chat_wrap, tag=self.tag(),
+                               draw_length=0 if b.draw_len == b.context_len else b.draw_len,
+                               extra_pool=b.extra_pool)
+
+    def calib_key(self) -> str:
+        return self.calibration_spec().key()
+
+    def _core(self) -> dict[str, Any]:
+        """Every run-defining field (no provenance, no derived keys)."""
+        return {"method": self.method, "base": asdict(self.base),
+                "learned_kind": type(self.learned).__name__ if self.learned else None,
+                "learned": asdict(self.learned) if self.learned else None,
+                "ridge_lambda": self.ridge_lambda, "k_candidates": list(self.k_candidates),
+                "kv_nu": self.kv_nu, "kv_center_ridge": self.kv_center_ridge}
+
+    def run_hash(self) -> str:
+        """Hash of every run-defining field (method, base, learned, lambda, k grid, KVLingo base knobs)."""
+        return hashlib.sha256(json.dumps(self._core(), sort_keys=True).encode()).hexdigest()[:12]
+
+    # -- presentation ----------------------------------------------------------------------------------------
+    def slug(self) -> str:
+        name = {"ridge": "ridge", "rwridge": "rwridge", "heterofold": "heterofold",
+                "ridge_distill": "kvlingo"}[self.method]
+        parts = [name, self.base.slug()]
+        if self.method in ("ridge", "rwridge"):
+            parts.append(f"lambda{self.ridge_lambda:g} k{'|'.join(map(str, self.k_candidates))}")
+        if self.method == "ridge_distill":
+            parts.append(f"base nu{self.kv_nu} {'centered' if self.kv_center_ridge else 'uncentered'}")
+        if self.learned is not None:
+            parts.append(self.learned.slug())
+        elif self.method in ("heterofold", "ridge_distill"):
+            parts.append("no learned stage")
+        return " | ".join(parts)
+
+    def to_dict(self) -> dict[str, Any]:
+        out = {**self._core(), "store_tag": self.tag(), "legacy_id": self.legacy_id,
+               "legacy_v1_doc_order": self.legacy_v1_doc_order, "base_samples": self.base.samples}
+        out["slug"] = self.slug()
+        out["calib_key"] = self.calib_key()
+        out["run_hash"] = self.run_hash()
+        return out
+
+    @staticmethod
+    def from_dict(d: dict[str, Any]) -> "RunConfig":
+        learned = None
+        if d.get("learned"):
+            cls = CalibStage if d["learned_kind"] == "CalibStage" else DistillStage
+            learned = cls(**d["learned"])
+        return RunConfig(method=d["method"], base=BaseFit(**d["base"]), learned=learned,
+                         ridge_lambda=d["ridge_lambda"], k_candidates=tuple(d["k_candidates"]),
+                         kv_nu=d["kv_nu"], kv_center_ridge=d["kv_center_ridge"], store_tag=d["store_tag"],
+                         legacy_id=d.get("legacy_id", ""), legacy_v1_doc_order=d.get("legacy_v1_doc_order", False))
+
+    # -- execution -------------------------------------------------------------------------------------------
+    def stage_configs(self) -> tuple[Any, Any]:
+        """(AttnCalibConfig | None, DistillConfig | None) exactly as `kvt learn` would build them."""
+        from .attn_calib import AttnCalibConfig
+        from .distill import DistillConfig
+
+        attn = distill = None
+        if isinstance(self.learned, CalibStage):
+            c = self.learned
+            attn = AttnCalibConfig(rank=c.rank, lr=c.lr, weight_decay=c.weight_decay, epochs=c.epochs,
+                                   grad_clip=c.grad_clip, tail_window=c.tail_window, init_std=c.init_std,
+                                   key_kl_weight=c.key_kl_weight, key_out_weight=c.key_out_weight,
+                                   value_eps=c.value_eps, cal_train=c.n_train, cal_heldout=c.n_heldout,
+                                   cal_seq_len=c.context_len, max_train_docs=c.max_train_docs)
+        if self.method == "ridge_distill":
+            d = self.learned
+            base = DistillConfig(nu=self.kv_nu, center_ridge=self.kv_center_ridge)
+            if d is not None:
+                distill = replace(base, distill_rank=d.rank, distill_init_std=d.init_std, steps=d.steps, lr=d.lr,
+                                  weight_decay=d.weight_decay, warmup_frac=d.warmup_frac, grad_clip=d.grad_clip,
+                                  eff_batch=d.eff_batch, distill_docs=d.n_train, heldout_docs=d.n_heldout,
+                                  distill_seq_len=d.context_len,
+                                  distill_draw_len=0 if d.draw_len == d.context_len else d.draw_len,
+                                  continuation_len=d.continuation, teacher_topk=d.teacher_topk,
+                                  eval_every=d.eval_every, train_means=d.train_means,
+                                  max_train_docs=d.max_train_docs, loss_kl=d.loss_kl,
+                                  loss_attn_out=d.loss_attn_out, loss_attn_map=d.loss_attn_map,
+                                  loss_hidden=d.loss_hidden, loss_every=d.loss_every)
+            else:
+                distill = base
+        return attn, distill
+
+    @property
+    def calibrate(self) -> bool:
+        """`kvt learn --no-calibrate` is the negation: run the learned stage iff one is configured."""
+        return self.learned is not None
+
+
+# ----------------------------------------------------------------------------------------------- resolution
+def base_from_spec(spec: Any) -> BaseFit:
+    """BaseFit with every field explicit, from a resolved CalibrationSpec."""
+    from . import domain, evalmatched
+    from .calibration import CalibrationSpec
+    from .registry import FINEWEB
+
+    if spec.dataset == FINEWEB:
+        corpus = "fineweb"
+    elif domain.is_domain(spec.dataset):
+        corpus = f"domain:{domain.pool_name(spec.dataset)}"
+    elif evalmatched.is_evalmatched(spec.dataset):
+        corpus = f"evalmatched:{evalmatched.corpus_name(spec.dataset)}"
+    else:
+        raise ValueError(f"unknown corpus pin {spec.dataset}")
+    root = CalibrationSpec().namespace
+    reseed = 0
+    if spec.namespace != root:
+        if not spec.namespace.startswith(root + "-ns"):
+            raise ValueError(f"unrecognised namespace {spec.namespace!r}")
+        reseed = int(spec.namespace[len(root) + 3:])
+    return BaseFit(corpus=corpus, n_train=spec.train_sequences, n_select=spec.selection_prompts,
+                   context_len=spec.sequence_length, stride=spec.capture_stride,
+                   draw_len=max(spec.draw_length, spec.sequence_length) if spec.draw_length else spec.sequence_length,
+                   scan_limit=spec.scan_limit, extra_pool=spec.extra_pool, reseed=reseed,
+                   chat_wrap=spec.chat_wrap, dedupe=spec.dedupe)
+
+
+def _calib_stage(attn_cfg: Any, base: BaseFit) -> CalibStage:
+    from .attn_calib import AttnCalibConfig
+
+    c = AttnCalibConfig.resolve(attn_cfg)
+    return CalibStage(n_train=c.cal_train, n_heldout=c.cal_heldout,
+                      context_len=c.cal_seq_len if c.cal_seq_len is not None else base.context_len,
+                      epochs=c.epochs, rank=c.rank, tail_window=c.tail_window, lr=c.lr,
+                      weight_decay=c.weight_decay, grad_clip=c.grad_clip, init_std=c.init_std,
+                      key_kl_weight=c.key_kl_weight, key_out_weight=c.key_out_weight, value_eps=c.value_eps,
+                      max_train_docs=c.max_train_docs)
+
+
+def _distill_stage(d: Any) -> DistillStage:
+    return DistillStage(n_train=d.distill_docs, n_heldout=d.heldout_docs, context_len=d.distill_seq_len,
+                        draw_len=max(d.distill_draw_len, d.distill_seq_len), steps=d.steps, rank=d.distill_rank,
+                        continuation=d.continuation_len, eff_batch=d.eff_batch, lr=d.lr,
+                        weight_decay=d.weight_decay, warmup_frac=d.warmup_frac, grad_clip=d.grad_clip,
+                        init_std=d.distill_init_std, eval_every=d.eval_every, train_means=d.train_means,
+                        teacher_topk=d.teacher_topk, loss_kl=d.loss_kl, loss_attn_out=d.loss_attn_out,
+                        loss_attn_map=d.loss_attn_map, loss_hidden=d.loss_hidden, loss_every=d.loss_every,
+                        max_train_docs=d.max_train_docs)
+
+
+def from_learn_args(map_method: str, calibration: str, flags: list[str] | tuple[str, ...] = (),
+                    legacy_id: str = "") -> RunConfig:
+    """RunConfig of a `kvt learn --map-method M --calibration P <flags>` command, resolved by the SAME code
+    `kvt learn` uses (cli.learn_stage_configs + CALIBRATIONS), so the key is identical by construction."""
+    from .cli import build_parser
+
+    args = build_parser().parse_args(["learn", "--prefill", "A", "--decode", "B", "--map-method", map_method,
+                                      "--calibration", calibration, *flags])
+    return from_parsed_args(args, flags=flags, legacy_id=legacy_id)
+
+
+def from_parsed_args(args: Any, *, flags: list[str] | tuple[str, ...] = (), legacy_id: str = "") -> RunConfig:
+    """RunConfig of an already-parsed `kvt learn` namespace (used by the CLI to save <selection>.config.json)."""
+    from .calibration import CALIBRATIONS
+    from .cli import learn_stage_configs
+
+    map_method, calibration = args.map_method, args.calibration
+    spec = CALIBRATIONS[calibration]
+    base = base_from_spec(spec)
+    attn_cfg, distill_cfg = learn_stage_configs(args)
+    learned: CalibStage | DistillStage | None = None
+    nu = center = None
+    if map_method == "heterofold" and args.calibrate:
+        learned = _calib_stage(attn_cfg, base)
+    if map_method == "ridge_distill":
+        nu, center = distill_cfg.nu, distill_cfg.center_ridge
+        if args.calibrate:
+            learned = _distill_stage(distill_cfg)
+    k_grid = (args.k,) if args.k is not None else (1, 2, 4)
+    v1 = learned is not None and not _has_v2(spec.tag)
+    return RunConfig(method=map_method, base=base, learned=learned, k_candidates=k_grid, kv_nu=nu,
+                     kv_center_ridge=center, store_tag=spec.tag, legacy_id=legacy_id, legacy_v1_doc_order=v1,
+                     _preset=calibration, _flags=tuple(flags))
+
+
+def _has_v2(tag: str) -> bool:
+    import re
+
+    return bool(re.search(r"(^|-)v\d+($|-)", tag or ""))
+
+
+def from_legacy_id(cfg: str) -> RunConfig:
+    """Typed config of a campaign id such as ``kv_r16_d500_L8k_D8k_v2@fineweb-16k-s16-n200``."""
+    from .legacy_ids import parse
+
+    try:
+        c = parse(cfg)
+    except SystemExit as e:  # the legacy parser exits on unknown ids
+        raise ValueError(str(e)) from None
+    return from_learn_args(c["method"], c["calib"], c["learn"], legacy_id=cfg)
+
+
+def learn_args(rc: RunConfig) -> tuple[str, str, list[str]]:
+    """(map_method, calibration preset, flags) for `kvt learn`. Legacy configs replay their historical command;
+    new configs go through `kvt learn --run-config <json>` (see cli)."""
+    if rc._preset:
+        return rc.method, rc._preset, list(rc._flags)
+    raise ValueError("new-style configs are run with `kvt learn --run-config <file.json>`")
+
+
+RunConfig.learn_args = learn_args  # type: ignore[attr-defined]
+
+
+def with_store_tag(rc: RunConfig, tag: str | None) -> RunConfig:
+    return dataclasses.replace(rc, store_tag=tag)
