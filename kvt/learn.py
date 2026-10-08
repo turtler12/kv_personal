@@ -292,43 +292,25 @@ def _learn_ridge_distill(
 
     # Stage 1: capture content caches (as the ridge path does) and fit the base with RELATIVE-DEPTH
     # source-layer assignment (band width nu). Reuses fit_transfer_map / the centered-ridge solver.
+    # The base is shared by every learned-stage variant on the same base docs -> kvt/basecache.py.
+    from . import basecache
+
     torch = _torch()
     source_pin, target_pin = resolve(prefill), resolve(decode)
-    train_tokens, selection_tokens = select_calibration_tokens(spec, _tokenizer(prefill, device, dtype))
-    source = load_model(prefill, device=device, dtype=dtype)
-    src_train_k, src_train_v = capture_content_cache(source.model, train_tokens, stride=spec.capture_stride, dtype=dtype)
-    src_sel_k, src_sel_v = capture_content_cache(source.model, selection_tokens, stride=1, dtype=dtype)
-    del source
-    empty_cuda()
-    target = load_model(decode, device=device, dtype=dtype)
-    tgt_train_k, tgt_train_v = capture_content_cache(target.model, train_tokens, stride=spec.capture_stride, dtype=dtype)
-    tgt_sel_k, tgt_sel_v = capture_content_cache(target.model, selection_tokens, stride=1, dtype=dtype)
-    del target
-    empty_cuda()
-
-    dev = torch.device(fit_device or device)
-    src_train_k, src_train_v = src_train_k.to(dev), src_train_v.to(dev)
-    tgt_train_k, tgt_train_v = tgt_train_k.to(dev), tgt_train_v.to(dev)
-    src_sel_k, src_sel_v = src_sel_k.to(dev), src_sel_v.to(dev)
-    tgt_sel_k, tgt_sel_v = tgt_sel_k.to(dev), tgt_sel_v.to(dev)
-
-    n_src, n_tgt = int(src_train_k.shape[0]), int(tgt_train_k.shape[0])
-    if not 1 <= nu <= n_src:
-        raise ValueError(f"DistillConfig.nu must satisfy 1 <= nu <= {n_src} (source layers), got {nu}")
-    scores = relative_depth_scores(n_src, n_tgt)
-    base = fit_relative_depth_base(
-        src_train_k, src_train_v, tgt_train_k, tgt_train_v, layer_scores=scores, k=nu,
-        ridge_lambda=ridge_lambda, standardize=standardize, center=cfg.center_ridge,
-        source_model_id=source_pin.model_id, source_revision=source_pin.revision,
-        target_model_id=target_pin.model_id, target_revision=target_pin.revision,
-    )
-    base = dataclasses.replace(base, metadata={**base.metadata, "layer_scheme": "relative-depth",
-                                               "nu": str(nu), "center_ridge": str(cfg.center_ridge)})
-    nrmse = _heldout_nrmse(base, src_sel_k, src_sel_v, tgt_sel_k, tgt_sel_v)
-    # Stage 1 is done with its captures: free them (on --fit-device, default the GPU) before Stage 2 loads
-    # both models -- at a 16k/32k base they are tens of GB (selection docs are captured at stride 1).
-    del src_train_k, src_train_v, tgt_train_k, tgt_train_v, src_sel_k, src_sel_v, tgt_sel_k, tgt_sel_v
-    empty_cuda()
+    bkey, bfields = basecache.base_key("ridge_distill_base", prefill, decode, spec, ridge_lambda=ridge_lambda,
+                                       standardize=standardize, dtype=dtype,
+                                       fit_device_type=torch.device(fit_device or device).type,
+                                       nu=nu, center_ridge=cfg.center_ridge)
+    cached = basecache.load("ridge_distill_base", prefill, decode, bkey)
+    if cached is not None:
+        base, bmeta = cached
+        nrmse = float(bmeta["heldout_nrmse"])
+        print(f"learn {prefill}->{decode}: ridge_distill base from cache {bkey} (held-out NRMSE={nrmse:.4f})")
+    else:
+        base, nrmse = _fit_relative_depth_stage(prefill, decode, spec=spec, cfg=cfg, nu=nu, ridge_lambda=ridge_lambda,
+                                                standardize=standardize, device=device, dtype=dtype,
+                                                fit_device=fit_device, source_pin=source_pin, target_pin=target_pin)
+        basecache.save("ridge_distill_base", prefill, decode, bkey, base, bfields, heldout_nrmse=nrmse)
 
     # Stage 2: self-distil the relative-depth ridge base (unless --no-calibrate -> keep the base).
     if calibrate:
@@ -366,6 +348,53 @@ def _learn_ridge_distill(
     return LearnedMapper(artifact, prefill, decode, nu, str(path))
 
 
+
+def _fit_relative_depth_stage(prefill: str, decode: str, *, spec: CalibrationSpec, cfg: Any, nu: int,
+                              ridge_lambda: float, standardize: bool, device: str, dtype: str,
+                              fit_device: str | None, source_pin: Any, target_pin: Any) -> tuple[Any, float]:
+    """KVLingo stage 1: capture both models on the base docs and fit the relative-depth ridge base.
+    Returns (base artifact, held-out NRMSE). Frees every capture before returning."""
+    from .distill import fit_relative_depth_base
+    from .layer_selection import relative_depth_scores
+
+    torch = _torch()
+    train_tokens, selection_tokens = select_calibration_tokens(spec, _tokenizer(prefill, device, dtype))
+    source = load_model(prefill, device=device, dtype=dtype)
+    src_train_k, src_train_v = capture_content_cache(source.model, train_tokens, stride=spec.capture_stride, dtype=dtype)
+    src_sel_k, src_sel_v = capture_content_cache(source.model, selection_tokens, stride=1, dtype=dtype)
+    del source
+    empty_cuda()
+    target = load_model(decode, device=device, dtype=dtype)
+    tgt_train_k, tgt_train_v = capture_content_cache(target.model, train_tokens, stride=spec.capture_stride, dtype=dtype)
+    tgt_sel_k, tgt_sel_v = capture_content_cache(target.model, selection_tokens, stride=1, dtype=dtype)
+    del target
+    empty_cuda()
+
+    dev = torch.device(fit_device or device)
+    src_train_k, src_train_v = src_train_k.to(dev), src_train_v.to(dev)
+    tgt_train_k, tgt_train_v = tgt_train_k.to(dev), tgt_train_v.to(dev)
+    src_sel_k, src_sel_v = src_sel_k.to(dev), src_sel_v.to(dev)
+    tgt_sel_k, tgt_sel_v = tgt_sel_k.to(dev), tgt_sel_v.to(dev)
+
+    n_src, n_tgt = int(src_train_k.shape[0]), int(tgt_train_k.shape[0])
+    if not 1 <= nu <= n_src:
+        raise ValueError(f"DistillConfig.nu must satisfy 1 <= nu <= {n_src} (source layers), got {nu}")
+    scores = relative_depth_scores(n_src, n_tgt)
+    base = fit_relative_depth_base(
+        src_train_k, src_train_v, tgt_train_k, tgt_train_v, layer_scores=scores, k=nu,
+        ridge_lambda=ridge_lambda, standardize=standardize, center=cfg.center_ridge,
+        source_model_id=source_pin.model_id, source_revision=source_pin.revision,
+        target_model_id=target_pin.model_id, target_revision=target_pin.revision,
+    )
+    base = dataclasses.replace(base, metadata={**base.metadata, "layer_scheme": "relative-depth",
+                                               "nu": str(nu), "center_ridge": str(cfg.center_ridge)})
+    nrmse = _heldout_nrmse(base, src_sel_k, src_sel_v, tgt_sel_k, tgt_sel_v)
+    # Stage 1 is done with its captures: free them (on --fit-device, default the GPU) before Stage 2 loads
+    # both models -- at a 16k/32k base they are tens of GB (selection docs are captured at stride 1).
+    del src_train_k, src_train_v, tgt_train_k, tgt_train_v, src_sel_k, src_sel_v, tgt_sel_k, tgt_sel_v
+    empty_cuda()
+    return base, nrmse
+
 _HETEROFOLD_K = 0  # sentinel k for the single fixed-neighborhood heterofold map (no sweep)
 
 
@@ -399,44 +428,42 @@ def _learn_heterofold(
         existing = store.find(prefill, decode, **find_kw)  # reads selection JSON -> k=0
         sel_path = store.selection_path(prefill, decode, **find_kw)
         done = existing is not None
-        if done and calibrate:  # don't reuse a base that was never calibrated (e.g. a crashed run)
+        if done:
             try:
-                done = bool(json.loads(sel_path.read_text()).get("calibrated"))
+                stored_calibrated = bool(json.loads(sel_path.read_text()).get("calibrated"))
             except (json.JSONDecodeError, OSError):
-                done = False
+                stored_calibrated = False
+            if calibrate:  # don't reuse a base that was never calibrated (e.g. a crashed run)
+                done = stored_calibrated
+            elif stored_calibrated:  # Recolor-only requested, but this key holds a CALIBRATED mapper
+                raise ValueError(
+                    f"{prefill}->{decode} heterofold slot {spec.key()} holds a calibrated mapper but --no-calibrate "
+                    "was requested (same key, different run). Use a store tag that names the Recolor-only run "
+                    "(e.g. hf_d50_nocal@<preset>) or a typed RunConfig.")
         if done:
             art = load_mapper_artifact(existing.path, device=device)
             return LearnedMapper(art, prefill, decode, existing.k, existing.path)
 
-    train_tokens, selection_tokens = select_calibration_tokens(spec, _tokenizer(prefill, device, dtype))
-    source = load_model(prefill, device=device, dtype=dtype)
-    src_train_k, src_train_v = capture_content_cache(source.model, train_tokens, stride=spec.capture_stride, dtype=dtype)
-    src_sel_k, src_sel_v = capture_content_cache(source.model, selection_tokens, stride=1, dtype=dtype)
-    del source
-    empty_cuda()
-    target = load_model(decode, device=device, dtype=dtype)
-    tgt_train_k, tgt_train_v = capture_content_cache(target.model, train_tokens, stride=spec.capture_stride, dtype=dtype)
-    tgt_sel_k, tgt_sel_v = capture_content_cache(target.model, selection_tokens, stride=1, dtype=dtype)
-    del target
-    empty_cuda()
+    from . import basecache
 
     torch = _torch()
     stats_device = None
     if fit_device is not None and torch.device(fit_device).type != "cpu":
         stats_device = torch.device(fit_device)
-    artifact = fit_heterofold_map(
-        src_train_k, src_train_v, tgt_train_k, tgt_train_v, radius=4, solve_dtype="float32",
-        stats_device=stats_device,
-        source_model_id=source_pin.model_id, source_revision=source_pin.revision,
-        target_model_id=target_pin.model_id, target_revision=target_pin.revision,
-    )
-    # The train captures are not used past the base fit (calibration recaptures its own docs):
-    # free them before the held-out scoring so its transients don't stack on ~100 GB of captures.
-    del src_train_k, src_train_v, tgt_train_k, tgt_train_v
-    if stats_device is not None:
-        empty_cuda()
-    nrmse = _heldout_nrmse(artifact, src_sel_k, src_sel_v, tgt_sel_k, tgt_sel_v)
-    del src_sel_k, src_sel_v, tgt_sel_k, tgt_sel_v  # host RAM for the calibration captures (48 GiB at 32k)
+    # The Recolor base is shared by every calibration variant on the same base docs -> kvt/basecache.py.
+    bkey, bfields = basecache.base_key("heterofold_base", prefill, decode, spec, ridge_lambda=ridge_lambda,
+                                       standardize=standardize, dtype=dtype,
+                                       fit_device_type="cpu" if stats_device is None else stats_device.type,
+                                       radius=4, solve_dtype="float32")
+    cached = basecache.load("heterofold_base", prefill, decode, bkey)
+    if cached is not None:
+        artifact, bmeta = cached
+        nrmse = float(bmeta["heldout_nrmse"])
+        print(f"learn {prefill}->{decode}: heterofold Recolor base from cache {bkey} (held-out NRMSE={nrmse:.4f})")
+    else:
+        artifact, nrmse = _fit_recolor_stage(prefill, decode, spec=spec, device=device, dtype=dtype,
+                                             stats_device=stats_device, source_pin=source_pin, target_pin=target_pin)
+        basecache.save("heterofold_base", prefill, decode, bkey, artifact, bfields, heldout_nrmse=nrmse)
     path = store.mapper_path(prefill, decode, k=_HETEROFOLD_K, **find_kw)
     save_mapper_artifact(artifact, path)
     store.record(store.MapperRecord(
@@ -462,6 +489,38 @@ def _learn_heterofold(
         )
     return selected
 
+
+
+def _fit_recolor_stage(prefill: str, decode: str, *, spec: CalibrationSpec, device: str, dtype: str,
+                       stats_device: Any, source_pin: Any, target_pin: Any) -> tuple[Any, float]:
+    """HeteroFold stage 1: capture both models on the base docs and fit the Recolor base.
+    Returns (base artifact, held-out NRMSE); frees every capture before returning."""
+    train_tokens, selection_tokens = select_calibration_tokens(spec, _tokenizer(prefill, device, dtype))
+    source = load_model(prefill, device=device, dtype=dtype)
+    src_train_k, src_train_v = capture_content_cache(source.model, train_tokens, stride=spec.capture_stride, dtype=dtype)
+    src_sel_k, src_sel_v = capture_content_cache(source.model, selection_tokens, stride=1, dtype=dtype)
+    del source
+    empty_cuda()
+    target = load_model(decode, device=device, dtype=dtype)
+    tgt_train_k, tgt_train_v = capture_content_cache(target.model, train_tokens, stride=spec.capture_stride, dtype=dtype)
+    tgt_sel_k, tgt_sel_v = capture_content_cache(target.model, selection_tokens, stride=1, dtype=dtype)
+    del target
+    empty_cuda()
+
+    artifact = fit_heterofold_map(
+        src_train_k, src_train_v, tgt_train_k, tgt_train_v, radius=4, solve_dtype="float32",
+        stats_device=stats_device,
+        source_model_id=source_pin.model_id, source_revision=source_pin.revision,
+        target_model_id=target_pin.model_id, target_revision=target_pin.revision,
+    )
+    # The train captures are not used past the base fit (calibration recaptures its own docs):
+    # free them before the held-out scoring so its transients don't stack on ~100 GB of captures.
+    del src_train_k, src_train_v, tgt_train_k, tgt_train_v
+    if stats_device is not None:
+        empty_cuda()
+    nrmse = _heldout_nrmse(artifact, src_sel_k, src_sel_v, tgt_sel_k, tgt_sel_v)
+    del src_sel_k, src_sel_v, tgt_sel_k, tgt_sel_v  # host RAM for the calibration captures (48 GiB at 32k)
+    return artifact, nrmse
 
 def _calibrate_selected(
     prefill: str,

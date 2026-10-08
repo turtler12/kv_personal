@@ -49,7 +49,8 @@ class BaseFit:
     n_select: int         # held-out documents for canonical k-selection / NRMSE
     context_len: int      # tokens per document
     stride: int           # capture stride (every stride-th position is a fit sample) -- never implicit
-    draw_len: int         # eligibility length: docs must reach this many tokens (== context_len unless longer)
+    draw_len: int         # CalibrationSpec.draw_length verbatim: 0 = docs must reach context_len; N > 0 = docs must
+                          # reach max(N, context_len) and are truncated to context_len (enters the key when > 0)
     scan_limit: int       # rows of the primary corpus window scanned for eligible docs
     extra_pool: str = ""  # second-tier long-doc pool after the primary window ("" = none)
     reseed: int = 0       # 0 = canonical doc order; N = re-seeded selection namespace (-ns<N>)
@@ -64,7 +65,7 @@ class BaseFit:
     def slug(self) -> str:
         s = (f"{self.corpus} n{self.n_train}+{self.n_select} L{self.context_len} s{self.stride} "
              f"scan{self.scan_limit}")
-        if self.draw_len != self.context_len:
+        if self.draw_len:
             s += f" draw{self.draw_len}"
         if self.extra_pool:
             s += f" pool:{self.extra_pool}"
@@ -108,7 +109,7 @@ class DistillStage:
     n_train: int
     n_heldout: int
     context_len: int
-    draw_len: int
+    draw_len: int         # DistillConfig.distill_draw_len verbatim (0 = docs must reach context_len)
     steps: int
     rank: int
     continuation: int
@@ -130,11 +131,11 @@ class DistillStage:
 
     @property
     def passes_per_doc(self) -> float:
-        return self.steps * self.eff_batch / self.n_train
+        return self.steps * self.eff_batch / self.n_train if self.n_train else float("nan")
 
     def slug(self) -> str:
         s = (f"distill n{self.n_train}+{self.n_heldout} L{self.context_len}"
-             + (f" draw{self.draw_len}" if self.draw_len != self.context_len else "")
+             + (f" draw{self.draw_len}" if self.draw_len else "")
              + f" steps{self.steps} ({self.passes_per_doc:.1f} passes/doc) rank{self.rank} cont{self.continuation}")
         losses = [f"{n}{v:g}" for n, v in (("kl", self.loss_kl), ("attn_out", self.loss_attn_out),
                                            ("attn_map", self.loss_attn_map), ("hidden", self.loss_hidden)) if v]
@@ -167,6 +168,8 @@ class RunConfig:
             raise ValueError(f"method must be one of {METHODS}, got {self.method!r}")
         if self.method == "ridge_distill" and (self.kv_nu is None or self.kv_center_ridge is None):
             raise ValueError("ridge_distill needs explicit kv_nu and kv_center_ridge")
+        if self.learned is not None and self.method in ("ridge", "rwridge"):
+            raise ValueError(f"{self.method} is closed-form: it takes no learned stage")
         if self.learned is not None:
             want = CalibStage if self.method == "heterofold" else DistillStage
             if not isinstance(self.learned, want):
@@ -211,7 +214,7 @@ class RunConfig:
         return CalibrationSpec(dataset=dataset, train_sequences=b.n_train, selection_prompts=b.n_select,
                                sequence_length=b.context_len, capture_stride=b.stride, scan_limit=b.scan_limit,
                                namespace=ns, dedupe=b.dedupe, chat_wrap=b.chat_wrap, tag=self.tag(),
-                               draw_length=0 if b.draw_len == b.context_len else b.draw_len,
+                               draw_length=b.draw_len,
                                extra_pool=b.extra_pool)
 
     def calib_key(self) -> str:
@@ -219,11 +222,14 @@ class RunConfig:
 
     def _core(self) -> dict[str, Any]:
         """Every run-defining field (no provenance, no derived keys)."""
-        return {"method": self.method, "base": asdict(self.base),
+        core = {"method": self.method, "base": asdict(self.base),
                 "learned_kind": type(self.learned).__name__ if self.learned else None,
                 "learned": asdict(self.learned) if self.learned else None,
                 "ridge_lambda": self.ridge_lambda, "k_candidates": list(self.k_candidates),
                 "kv_nu": self.kv_nu, "kv_center_ridge": self.kv_center_ridge}
+        if self.legacy_v1_doc_order:  # different documents than a current fit -> a different run
+            core["legacy_v1_doc_order"] = True
+        return core
 
     def run_hash(self) -> str:
         """Hash of every run-defining field (method, base, learned, lambda, k grid, KVLingo base knobs)."""
@@ -258,10 +264,14 @@ class RunConfig:
         if d.get("learned"):
             cls = CalibStage if d["learned_kind"] == "CalibStage" else DistillStage
             learned = cls(**d["learned"])
-        return RunConfig(method=d["method"], base=BaseFit(**d["base"]), learned=learned,
-                         ridge_lambda=d["ridge_lambda"], k_candidates=tuple(d["k_candidates"]),
-                         kv_nu=d["kv_nu"], kv_center_ridge=d["kv_center_ridge"], store_tag=d["store_tag"],
-                         legacy_id=d.get("legacy_id", ""), legacy_v1_doc_order=d.get("legacy_v1_doc_order", False))
+        rc = RunConfig(method=d["method"], base=BaseFit(**d["base"]), learned=learned,
+                       ridge_lambda=d["ridge_lambda"], k_candidates=tuple(d["k_candidates"]),
+                       kv_nu=d["kv_nu"], kv_center_ridge=d["kv_center_ridge"], store_tag=d["store_tag"],
+                       legacy_id=d.get("legacy_id", ""), legacy_v1_doc_order=d.get("legacy_v1_doc_order", False))
+        for k, got in (("calib_key", rc.calib_key()), ("run_hash", rc.run_hash())):
+            if d.get(k) and d[k] != got:  # a record that no longer rebuilds to itself must never be replayed
+                raise ValueError(f"run config does not rebuild: stored {k} {d[k]} != rebuilt {got} ({d.get('slug')})")
+        return rc
 
     # -- execution -------------------------------------------------------------------------------------------
     def stage_configs(self) -> tuple[Any, Any]:
@@ -285,7 +295,7 @@ class RunConfig:
                                   weight_decay=d.weight_decay, warmup_frac=d.warmup_frac, grad_clip=d.grad_clip,
                                   eff_batch=d.eff_batch, distill_docs=d.n_train, heldout_docs=d.n_heldout,
                                   distill_seq_len=d.context_len,
-                                  distill_draw_len=0 if d.draw_len == d.context_len else d.draw_len,
+                                  distill_draw_len=d.draw_len,
                                   continuation_len=d.continuation, teacher_topk=d.teacher_topk,
                                   eval_every=d.eval_every, train_means=d.train_means,
                                   max_train_docs=d.max_train_docs, loss_kl=d.loss_kl,
@@ -324,7 +334,7 @@ def base_from_spec(spec: Any) -> BaseFit:
         reseed = int(spec.namespace[len(root) + 3:])
     return BaseFit(corpus=corpus, n_train=spec.train_sequences, n_select=spec.selection_prompts,
                    context_len=spec.sequence_length, stride=spec.capture_stride,
-                   draw_len=max(spec.draw_length, spec.sequence_length) if spec.draw_length else spec.sequence_length,
+                   draw_len=spec.draw_length,
                    scan_limit=spec.scan_limit, extra_pool=spec.extra_pool, reseed=reseed,
                    chat_wrap=spec.chat_wrap, dedupe=spec.dedupe)
 
@@ -343,7 +353,7 @@ def _calib_stage(attn_cfg: Any, base: BaseFit) -> CalibStage:
 
 def _distill_stage(d: Any) -> DistillStage:
     return DistillStage(n_train=d.distill_docs, n_heldout=d.heldout_docs, context_len=d.distill_seq_len,
-                        draw_len=max(d.distill_draw_len, d.distill_seq_len), steps=d.steps, rank=d.distill_rank,
+                        draw_len=d.distill_draw_len, steps=d.steps, rank=d.distill_rank,
                         continuation=d.continuation_len, eff_batch=d.eff_batch, lr=d.lr,
                         weight_decay=d.weight_decay, warmup_frac=d.warmup_frac, grad_clip=d.grad_clip,
                         init_std=d.distill_init_std, eval_every=d.eval_every, train_means=d.train_means,
@@ -381,16 +391,9 @@ def from_parsed_args(args: Any, *, flags: list[str] | tuple[str, ...] = (), lega
         if args.calibrate:
             learned = _distill_stage(distill_cfg)
     k_grid = (args.k,) if args.k is not None else (1, 2, 4)
-    v1 = learned is not None and not _has_v2(spec.tag)
     return RunConfig(method=map_method, base=base, learned=learned, k_candidates=k_grid, kv_nu=nu,
-                     kv_center_ridge=center, store_tag=spec.tag, legacy_id=legacy_id, legacy_v1_doc_order=v1,
+                     kv_center_ridge=center, store_tag=spec.tag, legacy_id=legacy_id,
                      _preset=calibration, _flags=tuple(flags))
-
-
-def _has_v2(tag: str) -> bool:
-    import re
-
-    return bool(re.search(r"(^|-)v\d+($|-)", tag or ""))
 
 
 def from_legacy_id(cfg: str) -> RunConfig:

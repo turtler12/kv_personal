@@ -2,161 +2,161 @@
 # calibration preset, flags, and the store calib_key / run_hash they resolved to (pinned: a refactor that
 # changes any of these orphans stored mappers).
 legacy_id	method	calibration	flags	calib_key	run_hash
-hf16k_d200_cs1k	heterofold	fineweb-16k-hf-d200-cs1k	--attn-cal-train 200 --attn-cal-seq-len 1024	c4092807fa69	26c03ed8b70a
-hf16k_d50_cs4k	heterofold	fineweb-16k-hf-d50-cs4k	--attn-cal-seq-len 4096	e43f8cb5aa25	10b9ca7f7fb7
-hf4k_d200_cs1k	heterofold	fineweb-4k-hf-d200-cs1k	--attn-cal-train 200 --attn-cal-seq-len 1024	f81b7fd0e48f	21e54371c761
-hf4k_d500_cs1k	heterofold	fineweb-4k-hf-d500-cs1k	--attn-cal-train 500 --attn-cal-seq-len 1024	61a4e57b96b3	abda0a870f3d
-hf4k_d50_cs1k	heterofold	fineweb-4k-hf-d50-cs1k	--attn-cal-seq-len 1024	ea52520988a3	1adb0452f0e6
-hf4k_d50_t256	heterofold	fineweb-4k-hf-d50-t256	--attn-tail 256	1e99501a9d9d	140762589446
-hf8k_d50_h10	heterofold	fineweb-8k-hf-d50-h10	--attn-cal-heldout 10	8fef88cf4337	eae4d4614728
-hf_d200_cs1k@fineweb-16k-s16	heterofold	fineweb-16k-s16-hf-d200-cs1k	--attn-cal-train 200 --attn-cal-seq-len 1024	9d7f25bcb9bb	ab399a904a1a
-hf_d200_cs1k_v2@domain-atticus-contracts-16k-s16-n200	heterofold	domain-atticus-contracts-16k-s16-n200-hf-d200-cs1k-v2	--attn-cal-train 200 --attn-cal-seq-len 1024	247036f3db13	6ded6ef68c7b
-hf_d200_cs1k_v2@domain-gutenberg-fiction-16k-s16-n200	heterofold	domain-gutenberg-fiction-16k-s16-n200-hf-d200-cs1k-v2	--attn-cal-train 200 --attn-cal-seq-len 1024	32f4f03e78d7	ff1e4df0b898
-hf_d200_cs1k_v2@fineweb-16k-s16	heterofold	fineweb-16k-s16-hf-d200-cs1k-v2	--attn-cal-train 200 --attn-cal-seq-len 1024	36f3c3b9b888	ab399a904a1a
-hf_d200_cs1k_v2@fineweb-16k-s16-n200	heterofold	fineweb-16k-s16-n200-hf-d200-cs1k-v2	--attn-cal-train 200 --attn-cal-seq-len 1024	dc88800e9ba2	2ee8dce90d66
-hf_d200_cs1k_v2@fineweb-4k-n800	heterofold	fineweb-4k-n800-hf-d200-cs1k-v2	--attn-cal-train 200 --attn-cal-seq-len 1024	fa5ed8fc18f6	bec5fa3ade54
-hf_d200_cs2k@fineweb-16k-s16	heterofold	fineweb-16k-s16-hf-d200-cs2k	--attn-cal-train 200 --attn-cal-seq-len 2048	6ef963f4a18e	8fe33b14ae51
-hf_d200_cs2k_e1@fineweb-16k-s16	heterofold	fineweb-16k-s16-hf-d200-cs2k-e1	--attn-cal-train 200 --attn-cal-seq-len 2048 --attn-cal-epochs 1	10ad92e54cb1	4121f192818e
-hf_d400_cs2k_e1@fineweb-16k-s16	heterofold	fineweb-16k-s16-hf-d400-cs2k-e1	--attn-cal-train 400 --attn-cal-seq-len 2048 --attn-cal-epochs 1	a487d5a63f64	a77c0ea1362a
-hf_d500_cs1k@fineweb-16k-s16	heterofold	fineweb-16k-s16-hf-d500-cs1k	--attn-cal-train 500 --attn-cal-seq-len 1024	63ab636204bc	735595accc31
-hf_d500_cs1k_v2@fineweb-16k-s16	heterofold	fineweb-16k-s16-hf-d500-cs1k-v2	--attn-cal-train 500 --attn-cal-seq-len 1024	a5525212f850	735595accc31
-hf_d50_cs16k@fineweb-16k-s16	heterofold	fineweb-16k-s16-hf-d50-cs16k	--attn-cal-seq-len 16384	d2341ca49592	50fa55125083
-hf_d50_cs1k@fineweb-16k-s16	heterofold	fineweb-16k-s16-hf-d50-cs1k	--attn-cal-seq-len 1024	12fb1f88eb24	cf27f54812c5
-hf_d50_cs1k_v2@fineweb-16k-s16	heterofold	fineweb-16k-s16-hf-d50-cs1k-v2	--attn-cal-seq-len 1024	87518450b287	cf27f54812c5
-hf_d50_cs2k@evalmatched-contractnli	heterofold	evalmatched-contractnli-hf-d50-cs2k	--attn-cal-seq-len 2048	507a701762ab	bfc84fbdcf3d
-hf_d50_cs2k@evalmatched-quality	heterofold	evalmatched-quality-hf-d50-cs2k	--attn-cal-seq-len 2048	273bd3f5a8e4	9b4eb3a38d16
-hf_d50_cs2k@fineweb-16k-s16	heterofold	fineweb-16k-s16-hf-d50-cs2k	--attn-cal-seq-len 2048	4f489680369a	53415ad48777
-hf_d50_cs2k@fineweb-2k-s2-sel6	heterofold	fineweb-2k-s2-sel6-hf-d50-cs2k	--attn-cal-seq-len 2048	a93440671055	90b2ffb01582
-hf_d50_cs2k_e1@fineweb-16k-s16	heterofold	fineweb-16k-s16-hf-d50-cs2k-e1	--attn-cal-seq-len 2048 --attn-cal-epochs 1	73ee6956cbef	6cd6ecdeae4e
-hf_d50_cs32k@fineweb-32k-s16-x	heterofold	fineweb-32k-s16-x-hf-d50-cs32k	--attn-cal-seq-len 32768	3df8773d4dd0	e0effd4c4142
-hf_d50_cs4k	heterofold	fineweb-1k-hf-d50-cs4k	--attn-cal-seq-len 4096	9f5bf71b354f	e440abae4bff
-hf_d50_cs4k@fineweb-16k-s16	heterofold	fineweb-16k-s16-hf-d50-cs4k	--attn-cal-seq-len 4096	aa2ed4917fc9	f8d3b48e008f
-hf_d50_cs4k@fineweb-16k-s16-ns2	heterofold	fineweb-16k-s16-ns2-hf-d50-cs4k	--attn-cal-seq-len 4096	172e5b35d067	543807ae7172
-hf_d50_cs4k@fineweb-16k-s8	heterofold	fineweb-16k-s8-hf-d50-cs4k	--attn-cal-seq-len 4096	549781848584	397f3dcd7bbe
-hf_d50_nocal@domain-atticus-contracts-16k-s16-n200	heterofold	domain-atticus-contracts-16k-s16-n200-hf-d50-nocal	--no-calibrate	b12a52dbcd27	3e753f2febbf
-hf_d50_nocal@domain-gutenberg-fiction-16k-s16-n200	heterofold	domain-gutenberg-fiction-16k-s16-n200-hf-d50-nocal	--no-calibrate	08ca5b1a4aaf	4792c9ca4ad6
-hf_d50_nocal@evalmatched-bamboo	heterofold	evalmatched-bamboo-hf-d50-nocal	--no-calibrate	c1fab046e331	0c3dc785dc44
-hf_d50_nocal@evalmatched-contractnli	heterofold	evalmatched-contractnli-hf-d50-nocal	--no-calibrate	2eeea7e5a379	8daf54486c35
-hf_d50_nocal@evalmatched-longhealth_f1	heterofold	evalmatched-longhealth_f1-hf-d50-nocal	--no-calibrate	c804facb4273	433575a93d7d
-hf_d50_nocal@evalmatched-longhealth_f2	heterofold	evalmatched-longhealth_f2-hf-d50-nocal	--no-calibrate	0c48a7caf1c0	03c0e808cac6
-hf_d50_nocal@evalmatched-quality	heterofold	evalmatched-quality-hf-d50-nocal	--no-calibrate	464bb77503e3	866252efd30c
-hf_d50_nocal@fineweb-16k-s16	heterofold	fineweb-16k-s16-hf-d50-nocal	--no-calibrate	9c160d2f367d	1385d30c4b00
-hf_d50_nocal@fineweb-16k-s16-n100	heterofold	fineweb-16k-s16-n100-hf-d50-nocal	--no-calibrate	e7169de0bc4b	552dd75075e4
-hf_d50_nocal@fineweb-16k-s16-n200	heterofold	fineweb-16k-s16-n200-hf-d50-nocal	--no-calibrate	471b94181f2d	edb05a8231a6
-hf_d50_nocal@fineweb-16k-s16-n300	heterofold	fineweb-16k-s16-n300-hf-d50-nocal	--no-calibrate	629c3e1c221e	f22c19835c96
-hf_d50_nocal@fineweb-16k-s16-ns2	heterofold	fineweb-16k-s16-ns2-hf-d50-nocal	--no-calibrate	a3ac61d87617	771e72bbadfc
+hf16k_d200_cs1k	heterofold	fineweb-16k-hf-d200-cs1k	--attn-cal-train 200 --attn-cal-seq-len 1024	c4092807fa69	812c60aa501d
+hf16k_d50_cs4k	heterofold	fineweb-16k-hf-d50-cs4k	--attn-cal-seq-len 4096	e43f8cb5aa25	a924685b59dd
+hf4k_d200_cs1k	heterofold	fineweb-4k-hf-d200-cs1k	--attn-cal-train 200 --attn-cal-seq-len 1024	f81b7fd0e48f	00fc8c85f6e8
+hf4k_d500_cs1k	heterofold	fineweb-4k-hf-d500-cs1k	--attn-cal-train 500 --attn-cal-seq-len 1024	61a4e57b96b3	ccbe0812f848
+hf4k_d50_cs1k	heterofold	fineweb-4k-hf-d50-cs1k	--attn-cal-seq-len 1024	ea52520988a3	a24e6b73af94
+hf4k_d50_t256	heterofold	fineweb-4k-hf-d50-t256	--attn-tail 256	1e99501a9d9d	7599d48fcfe9
+hf8k_d50_h10	heterofold	fineweb-8k-hf-d50-h10	--attn-cal-heldout 10	8fef88cf4337	3a44a5d09e25
+hf_d200_cs1k@fineweb-16k-s16	heterofold	fineweb-16k-s16-hf-d200-cs1k	--attn-cal-train 200 --attn-cal-seq-len 1024	9d7f25bcb9bb	abd7d1aea1cd
+hf_d200_cs1k_v2@domain-atticus-contracts-16k-s16-n200	heterofold	domain-atticus-contracts-16k-s16-n200-hf-d200-cs1k-v2	--attn-cal-train 200 --attn-cal-seq-len 1024	247036f3db13	0ec7ec6e6a14
+hf_d200_cs1k_v2@domain-gutenberg-fiction-16k-s16-n200	heterofold	domain-gutenberg-fiction-16k-s16-n200-hf-d200-cs1k-v2	--attn-cal-train 200 --attn-cal-seq-len 1024	32f4f03e78d7	1c5b5a0f975d
+hf_d200_cs1k_v2@fineweb-16k-s16	heterofold	fineweb-16k-s16-hf-d200-cs1k-v2	--attn-cal-train 200 --attn-cal-seq-len 1024	36f3c3b9b888	abd7d1aea1cd
+hf_d200_cs1k_v2@fineweb-16k-s16-n200	heterofold	fineweb-16k-s16-n200-hf-d200-cs1k-v2	--attn-cal-train 200 --attn-cal-seq-len 1024	dc88800e9ba2	9dec05f1e85f
+hf_d200_cs1k_v2@fineweb-4k-n800	heterofold	fineweb-4k-n800-hf-d200-cs1k-v2	--attn-cal-train 200 --attn-cal-seq-len 1024	fa5ed8fc18f6	89b2fb30e895
+hf_d200_cs2k@fineweb-16k-s16	heterofold	fineweb-16k-s16-hf-d200-cs2k	--attn-cal-train 200 --attn-cal-seq-len 2048	6ef963f4a18e	d31eb30c0527
+hf_d200_cs2k_e1@fineweb-16k-s16	heterofold	fineweb-16k-s16-hf-d200-cs2k-e1	--attn-cal-train 200 --attn-cal-seq-len 2048 --attn-cal-epochs 1	10ad92e54cb1	ecc2435e1fc2
+hf_d400_cs2k_e1@fineweb-16k-s16	heterofold	fineweb-16k-s16-hf-d400-cs2k-e1	--attn-cal-train 400 --attn-cal-seq-len 2048 --attn-cal-epochs 1	a487d5a63f64	dbb486072998
+hf_d500_cs1k@fineweb-16k-s16	heterofold	fineweb-16k-s16-hf-d500-cs1k	--attn-cal-train 500 --attn-cal-seq-len 1024	63ab636204bc	164a55ea8ed9
+hf_d500_cs1k_v2@fineweb-16k-s16	heterofold	fineweb-16k-s16-hf-d500-cs1k-v2	--attn-cal-train 500 --attn-cal-seq-len 1024	a5525212f850	164a55ea8ed9
+hf_d50_cs16k@fineweb-16k-s16	heterofold	fineweb-16k-s16-hf-d50-cs16k	--attn-cal-seq-len 16384	d2341ca49592	2005604a4bfc
+hf_d50_cs1k@fineweb-16k-s16	heterofold	fineweb-16k-s16-hf-d50-cs1k	--attn-cal-seq-len 1024	12fb1f88eb24	cd20779175a8
+hf_d50_cs1k_v2@fineweb-16k-s16	heterofold	fineweb-16k-s16-hf-d50-cs1k-v2	--attn-cal-seq-len 1024	87518450b287	cd20779175a8
+hf_d50_cs2k@evalmatched-contractnli	heterofold	evalmatched-contractnli-hf-d50-cs2k	--attn-cal-seq-len 2048	507a701762ab	69fddf70e40b
+hf_d50_cs2k@evalmatched-quality	heterofold	evalmatched-quality-hf-d50-cs2k	--attn-cal-seq-len 2048	273bd3f5a8e4	85960c4011bf
+hf_d50_cs2k@fineweb-16k-s16	heterofold	fineweb-16k-s16-hf-d50-cs2k	--attn-cal-seq-len 2048	4f489680369a	3eed8e275575
+hf_d50_cs2k@fineweb-2k-s2-sel6	heterofold	fineweb-2k-s2-sel6-hf-d50-cs2k	--attn-cal-seq-len 2048	a93440671055	b6e8eacdd969
+hf_d50_cs2k_e1@fineweb-16k-s16	heterofold	fineweb-16k-s16-hf-d50-cs2k-e1	--attn-cal-seq-len 2048 --attn-cal-epochs 1	73ee6956cbef	085dc53fd280
+hf_d50_cs32k@fineweb-32k-s16-x	heterofold	fineweb-32k-s16-x-hf-d50-cs32k	--attn-cal-seq-len 32768	3df8773d4dd0	63d4a6810198
+hf_d50_cs4k	heterofold	fineweb-1k-hf-d50-cs4k	--attn-cal-seq-len 4096	9f5bf71b354f	d468a0783227
+hf_d50_cs4k@fineweb-16k-s16	heterofold	fineweb-16k-s16-hf-d50-cs4k	--attn-cal-seq-len 4096	aa2ed4917fc9	94d5692a001c
+hf_d50_cs4k@fineweb-16k-s16-ns2	heterofold	fineweb-16k-s16-ns2-hf-d50-cs4k	--attn-cal-seq-len 4096	172e5b35d067	27163bcb635c
+hf_d50_cs4k@fineweb-16k-s8	heterofold	fineweb-16k-s8-hf-d50-cs4k	--attn-cal-seq-len 4096	549781848584	9208916f1247
+hf_d50_nocal@domain-atticus-contracts-16k-s16-n200	heterofold	domain-atticus-contracts-16k-s16-n200-hf-d50-nocal	--no-calibrate	b12a52dbcd27	9cfaab9ff97a
+hf_d50_nocal@domain-gutenberg-fiction-16k-s16-n200	heterofold	domain-gutenberg-fiction-16k-s16-n200-hf-d50-nocal	--no-calibrate	08ca5b1a4aaf	34cbbb9b960a
+hf_d50_nocal@evalmatched-bamboo	heterofold	evalmatched-bamboo-hf-d50-nocal	--no-calibrate	c1fab046e331	2bead743ca95
+hf_d50_nocal@evalmatched-contractnli	heterofold	evalmatched-contractnli-hf-d50-nocal	--no-calibrate	2eeea7e5a379	7cc201ce5d5e
+hf_d50_nocal@evalmatched-longhealth_f1	heterofold	evalmatched-longhealth_f1-hf-d50-nocal	--no-calibrate	c804facb4273	a30ec301d08a
+hf_d50_nocal@evalmatched-longhealth_f2	heterofold	evalmatched-longhealth_f2-hf-d50-nocal	--no-calibrate	0c48a7caf1c0	c26329bb5ca5
+hf_d50_nocal@evalmatched-quality	heterofold	evalmatched-quality-hf-d50-nocal	--no-calibrate	464bb77503e3	da31585b9c72
+hf_d50_nocal@fineweb-16k-s16	heterofold	fineweb-16k-s16-hf-d50-nocal	--no-calibrate	9c160d2f367d	cbb76607d3ac
+hf_d50_nocal@fineweb-16k-s16-n100	heterofold	fineweb-16k-s16-n100-hf-d50-nocal	--no-calibrate	e7169de0bc4b	4a70f88807db
+hf_d50_nocal@fineweb-16k-s16-n200	heterofold	fineweb-16k-s16-n200-hf-d50-nocal	--no-calibrate	471b94181f2d	95a4931ebda3
+hf_d50_nocal@fineweb-16k-s16-n300	heterofold	fineweb-16k-s16-n300-hf-d50-nocal	--no-calibrate	629c3e1c221e	7855b0a2e541
+hf_d50_nocal@fineweb-16k-s16-ns2	heterofold	fineweb-16k-s16-ns2-hf-d50-nocal	--no-calibrate	a3ac61d87617	df8611614989
 hf_d50_nocal@fineweb-16k-s16-t4	heterofold	fineweb-16k-s16-t4-hf-d50-nocal	--no-calibrate	cac5257df0e0	c1d8ea282828
 hf_d50_nocal@fineweb-16k-s16-t8	heterofold	fineweb-16k-s16-t8-hf-d50-nocal	--no-calibrate	de47363a7532	bd3956c5cf46
-hf_d50_nocal@fineweb-16k-s8	heterofold	fineweb-16k-s8-hf-d50-nocal	--no-calibrate	e5510920f8ad	2c06d9843ae6
-hf_d50_nocal@fineweb-1k-s16-n1600-sel6	heterofold	fineweb-1k-s16-n1600-sel6-hf-d50-nocal	--no-calibrate	1b943e0b4d0b	861feb0c7ad3
-hf_d50_nocal@fineweb-1k-s16-n3200-sel6	heterofold	fineweb-1k-s16-n3200-sel6-hf-d50-nocal	--no-calibrate	07ae00629921	dd0efb92a61e
-hf_d50_nocal@fineweb-1k-s16-n800-sel6	heterofold	fineweb-1k-s16-n800-sel6-hf-d50-nocal	--no-calibrate	28a45dfe6a44	5b070df4d47f
-hf_d50_nocal@fineweb-2k-s2	heterofold	fineweb-2k-s2-hf-d50-nocal	--no-calibrate	08a25799d9f8	0a43a724e011
-hf_d50_nocal@fineweb-2k-s2-n20-sel4	heterofold	fineweb-2k-s2-n20-sel4-hf-d50-nocal	--no-calibrate	ae263b910986	e71a19e1681a
-hf_d50_nocal@fineweb-2k-s2-n43-sel6	heterofold	fineweb-2k-s2-n43-sel6-hf-d50-nocal	--no-calibrate	2696730a45af	df3615b73925
-hf_d50_nocal@fineweb-32k-s16-n100-x	heterofold	fineweb-32k-s16-n100-x-hf-d50-nocal	--no-calibrate	e0900f1a6501	4f677f53c351
-hf_d50_nocal@fineweb-32k-s16-n200-x	heterofold	fineweb-32k-s16-n200-x-hf-d50-nocal	--no-calibrate	327cdb75d753	81c131181dae
-hf_d50_nocal@fineweb-32k-s16-n25-x	heterofold	fineweb-32k-s16-n25-x-hf-d50-nocal	--no-calibrate	1db3f87a15ab	e18319c1066e
-hf_d50_nocal@fineweb-32k-s16-x	heterofold	fineweb-32k-s16-x-hf-d50-nocal	--no-calibrate	330760980bf7	c4412583b45b
-hf_d50_nocal@fineweb-4k	heterofold	fineweb-4k-hf-d50-nocal	--no-calibrate	b59939fdabf9	930373b13060
-hf_d50_nocal@fineweb-4k-n200	heterofold	fineweb-4k-n200-hf-d50-nocal	--no-calibrate	b9ccde11cb73	8943187cd53f
-hf_d50_nocal@fineweb-4k-n400	heterofold	fineweb-4k-n400-hf-d50-nocal	--no-calibrate	6dd67f152205	b773bcca8ce7
-hf_d50_nocal@fineweb-4k-n800	heterofold	fineweb-4k-n800-hf-d50-nocal	--no-calibrate	92f9f611f28c	ffcad53f1850
-hf_d50_nocal@fineweb-8k-s16	heterofold	fineweb-8k-s16-hf-d50-nocal	--no-calibrate	4bfb651c9966	948da1be5e1d
-hf_d50_nocal@fineweb-8k-s16-n100	heterofold	fineweb-8k-s16-n100-hf-d50-nocal	--no-calibrate	3e541e6f8643	b58c85624528
-hf_d50_nocal@fineweb-8k-s16-n200	heterofold	fineweb-8k-s16-n200-hf-d50-nocal	--no-calibrate	8d80acefceb7	931cb845d9e2
-kv_r16_d1000@fineweb-16k-s16	ridge_distill	fineweb-16k-s16-kv-r16-d1000	--distill-rank 16 --distill-docs 1000	853d918f1e72	9a7fdd112bd6
-kv_r16_d1000_B16k	ridge_distill	fineweb-16k-kv-r16-d1000	--distill-rank 16 --distill-docs 1000	dc1c40926606	05d454165dee
-kv_r16_d1000_s125@fineweb-16k-s16	ridge_distill	fineweb-16k-s16-kv-r16-d1000-s125	--distill-rank 16 --distill-docs 1000 --distill-steps 125	1c207842fd18	be38403dc2ff
-kv_r16_d1000_s800@fineweb-16k-s16	ridge_distill	fineweb-16k-s16-kv-r16-d1000-s800	--distill-rank 16 --distill-docs 1000 --distill-steps 800	ae2618d39c62	53cf7f75c968
-kv_r16_d156@evalmatched-quality	ridge_distill	evalmatched-quality-kv-r16-d156	--distill-rank 16 --distill-docs 156	196f34220662	195ff4de6ecb
-kv_r16_d156_s125@evalmatched-quality	ridge_distill	evalmatched-quality-kv-r16-d156-s125	--distill-rank 16 --distill-docs 156 --distill-steps 125	b806aa66f62b	308aed4fe7a0
-kv_r16_d156_s125@fineweb-2k-s2-sel6	ridge_distill	fineweb-2k-s2-sel6-kv-r16-d156-s125	--distill-rank 16 --distill-docs 156 --distill-steps 125	683f1a32a425	8b6bbdacfae9
-kv_r16_d200	ridge_distill	fineweb-1k		dcd8e69dec64	4a8e50da21cf
-kv_r16_d2000_s1600@fineweb-16k-s16	ridge_distill	fineweb-16k-s16-kv-r16-d2000-s1600	--distill-rank 16 --distill-docs 2000 --distill-steps 1600	3bbc15009555	46e3873b48db
-kv_r16_d2000_s250@fineweb-16k-s16	ridge_distill	fineweb-16k-s16-kv-r16-d2000-s250	--distill-rank 16 --distill-docs 2000 --distill-steps 250	8167b64b2f42	621484f9ca90
-kv_r16_d200@fineweb-16k-s16	ridge_distill	fineweb-16k-s16-kv-r16-d200		a72ec8d32240	512f2c808453
-kv_r16_d200_B16k	ridge_distill	fineweb-16k-kv-r16-d200	--distill-rank 16 --distill-docs 200	ce0b414e2d02	3ac155c9c54d
-kv_r16_d200_B16k_ctr	ridge_distill	fineweb-16k-kv-r16-d200-ctr	--distill-rank 16 --distill-docs 200 --center-ridge	820db707b7c7	326b5491c510
-kv_r16_d200_B16k_nod	ridge_distill	fineweb-16k-kv-r16-d200-nod	--distill-rank 16 --distill-docs 200 --no-calibrate	70aa8b96e827	1b9fa794449d
-kv_r16_d200_ctr@fineweb-16k-s16	ridge_distill	fineweb-16k-s16-kv-r16-d200-ctr	--distill-rank 16 --distill-docs 200 --center-ridge	547b26e647eb	20343e35bd3c
-kv_r16_d200_nod@fineweb-16k-s16	ridge_distill	fineweb-16k-s16-kv-r16-d200-nod	--distill-rank 16 --distill-docs 200 --no-calibrate	638648744c1f	69b851c929c0
-kv_r16_d200_s160@fineweb-16k-s16	ridge_distill	fineweb-16k-s16-kv-r16-d200-s160	--distill-rank 16 --distill-docs 200 --distill-steps 160	fbbff6d11008	2a266e381f1b
-kv_r16_d4000_s500@fineweb-16k-s16	ridge_distill	fineweb-16k-s16-kv-r16-d4000-s500	--distill-rank 16 --distill-docs 4000 --distill-steps 500	657cf6193956	9ea51379a8fc
-kv_r16_d404@evalmatched-contractnli	ridge_distill	evalmatched-contractnli-kv-r16-d404	--distill-rank 16 --distill-docs 404	8383b196aec1	83f8ed72de53
-kv_r16_d404_s323@evalmatched-contractnli	ridge_distill	evalmatched-contractnli-kv-r16-d404-s323	--distill-rank 16 --distill-docs 404 --distill-steps 323	0cf91c0fcad7	6543a6d0600f
-kv_r16_d404_s323@fineweb-2k-s2-sel6	ridge_distill	fineweb-2k-s2-sel6-kv-r16-d404-s323	--distill-rank 16 --distill-docs 404 --distill-steps 323	2be8c38a43cc	8d19b466f08e
-kv_r16_d500@fineweb-16k-s16	ridge_distill	fineweb-16k-s16-kv-r16-d500	--distill-rank 16 --distill-docs 500	ab1a085f2d34	e54fbda48618
-kv_r16_d500_B16k	ridge_distill	fineweb-16k-kv-r16-d500	--distill-rank 16 --distill-docs 500	3fe6774c6ebd	b159b6ab835e
-kv_r16_d500_D16k_v2@fineweb-16k-s16-n200-x	ridge_distill	fineweb-16k-s16-n200-x-kv-r16-d500-D16k-v2	--distill-rank 16 --distill-docs 500 --distill-draw-len 16384	c63f9a75e52e	598e21ad3977
-kv_r16_d500_D16k_v2@fineweb-16k-s16-x	ridge_distill	fineweb-16k-s16-x-kv-r16-d500-D16k-v2	--distill-rank 16 --distill-docs 500 --distill-draw-len 16384	595d9d4ce8db	ed99770b2eca
-kv_r16_d500_D32k_v2@fineweb-32k-s16-x	ridge_distill	fineweb-32k-s16-x-kv-r16-d500-D32k-v2	--distill-rank 16 --distill-docs 500 --distill-draw-len 32768	ce56a2637f65	37c1a1e09723
-kv_r16_d500_D4k@fineweb-16k-s16	ridge_distill	fineweb-16k-s16-kv-r16-d500-D4k	--distill-rank 16 --distill-docs 500 --distill-draw-len 4096	f17d5876ad5c	e960a8458a3d
-kv_r16_d500_D4k_v2@fineweb-16k-s16	ridge_distill	fineweb-16k-s16-kv-r16-d500-D4k-v2	--distill-rank 16 --distill-docs 500 --distill-draw-len 4096	dac7b96e341b	e960a8458a3d
-kv_r16_d500_D4k_v2@fineweb-16k-s16-n200	ridge_distill	fineweb-16k-s16-n200-kv-r16-d500-D4k-v2	--distill-rank 16 --distill-docs 500 --distill-draw-len 4096	3c3a11bbf71c	af79e82d9da0
-kv_r16_d500_D8k_v2@fineweb-16k-s16	ridge_distill	fineweb-16k-s16-kv-r16-d500-D8k-v2	--distill-rank 16 --distill-docs 500 --distill-draw-len 8192	84c5146fafa5	a5d081209207
-kv_r16_d500_D8k_v2@fineweb-16k-s16-n200	ridge_distill	fineweb-16k-s16-n200-kv-r16-d500-D8k-v2	--distill-rank 16 --distill-docs 500 --distill-draw-len 8192	1861e05cfd35	991a86aeb481
-kv_r16_d500_L16k_D16k_v2@fineweb-16k-s16-n200-x	ridge_distill	fineweb-16k-s16-n200-x-kv-r16-d500-L16k-D16k-v2	--distill-rank 16 --distill-docs 500 --distill-seq-len 16384 --distill-draw-len 16384	9349c7a0749b	7d374709e043
-kv_r16_d500_L16k_D16k_v2@fineweb-16k-s16-x	ridge_distill	fineweb-16k-s16-x-kv-r16-d500-L16k-D16k-v2	--distill-rank 16 --distill-docs 500 --distill-seq-len 16384 --distill-draw-len 16384	4498437b0933	9001947dc899
-kv_r16_d500_L32k_D32k_v2@fineweb-32k-s16-x	ridge_distill	fineweb-32k-s16-x-kv-r16-d500-L32k-D32k-v2	--distill-rank 16 --distill-docs 500 --distill-seq-len 32768 --distill-draw-len 32768	80f020e546f1	151b6e49b498
-kv_r16_d500_L4k@fineweb-16k-s16	ridge_distill	fineweb-16k-s16-kv-r16-d500-L4k	--distill-rank 16 --distill-docs 500 --distill-seq-len 4096	d9710d8b7c0b	6ee7ea15955e
-kv_r16_d500_L4k_D4k_v2@fineweb-16k-s16	ridge_distill	fineweb-16k-s16-kv-r16-d500-L4k-D4k-v2	--distill-rank 16 --distill-docs 500 --distill-seq-len 4096 --distill-draw-len 4096	f47d8f072b42	6ee7ea15955e
-kv_r16_d500_L4k_D4k_v2@fineweb-16k-s16-n200	ridge_distill	fineweb-16k-s16-n200-kv-r16-d500-L4k-D4k-v2	--distill-rank 16 --distill-docs 500 --distill-seq-len 4096 --distill-draw-len 4096	19990746d1c1	759a050b32e1
-kv_r16_d500_L4k_v2@fineweb-16k-s16	ridge_distill	fineweb-16k-s16-kv-r16-d500-L4k-v2	--distill-rank 16 --distill-docs 500 --distill-seq-len 4096	9d354733f874	6ee7ea15955e
-kv_r16_d500_L8k_D8k_v2@fineweb-16k-s16	ridge_distill	fineweb-16k-s16-kv-r16-d500-L8k-D8k-v2	--distill-rank 16 --distill-docs 500 --distill-seq-len 8192 --distill-draw-len 8192	6ad46599d665	293eb7861156
-kv_r16_d500_L8k_D8k_v2@fineweb-16k-s16-n200	ridge_distill	fineweb-16k-s16-n200-kv-r16-d500-L8k-D8k-v2	--distill-rank 16 --distill-docs 500 --distill-seq-len 8192 --distill-draw-len 8192	2d9fa18b9747	b3563531c865
-kv_r16_d500_s63@fineweb-16k-s16	ridge_distill	fineweb-16k-s16-kv-r16-d500-s63	--distill-rank 16 --distill-docs 500 --distill-steps 63	7417709609e5	1c4ce6900e3e
-kv_r16_d500_v2@fineweb-16k-s16	ridge_distill	fineweb-16k-s16-kv-r16-d500-v2	--distill-rank 16 --distill-docs 500	5ccd4d90af29	e54fbda48618
-kv_r16_d500_v2@fineweb-16k-s16-n100	ridge_distill	fineweb-16k-s16-n100-kv-r16-d500-v2	--distill-rank 16 --distill-docs 500	90b83fc8ea0f	c7a15f046be1
-kv_r16_d500_v2@fineweb-16k-s16-n200	ridge_distill	fineweb-16k-s16-n200-kv-r16-d500-v2	--distill-rank 16 --distill-docs 500	744d615c907a	3f6421557cf3
-kv_r16_d500_v2@fineweb-16k-s16-n300	ridge_distill	fineweb-16k-s16-n300-kv-r16-d500-v2	--distill-rank 16 --distill-docs 500	b2cef5950b0a	9eccec1a47b9
-kv_r16_d500_v2@fineweb-16k-s16-ns2	ridge_distill	fineweb-16k-s16-ns2-kv-r16-d500-v2	--distill-rank 16 --distill-docs 500	55bd53fe08fe	bc6d7483029e
-kv_r16_d500_v2@fineweb-32k-s16-x	ridge_distill	fineweb-32k-s16-x-kv-r16-d500-v2	--distill-rank 16 --distill-docs 500	c25d91bc817c	600605b14fbd
-kv_r16_d500_v2_am1_e4@fineweb-16k-s16	ridge_distill	fineweb-16k-s16-kv-r16-d500-v2-am1-e4	--distill-rank 16 --distill-docs 500 --distill-loss-attn-map 1 --distill-loss-every 4	8fcd8d44aacc	4fa3c0665711
-kv_r16_d500_v2_ao1@fineweb-16k-s16	ridge_distill	fineweb-16k-s16-kv-r16-d500-v2-ao1	--distill-rank 16 --distill-docs 500 --distill-loss-attn-out 1	2c4cc139de86	54334994a34b
-kv_r16_d500_v2_ao1@fineweb-16k-s16-n200	ridge_distill	fineweb-16k-s16-n200-kv-r16-d500-v2-ao1	--distill-rank 16 --distill-docs 500 --distill-loss-attn-out 1	f74a7b0eace6	02f839e2ab60
-kv_r16_d500_v2_ao1_e4@fineweb-16k-s16	ridge_distill	fineweb-16k-s16-kv-r16-d500-v2-ao1-e4	--distill-rank 16 --distill-docs 500 --distill-loss-attn-out 1 --distill-loss-every 4	c9313dde6e5c	78df92a75119
-kv_r16_d500_v2_hs10_e4@fineweb-16k-s16	ridge_distill	fineweb-16k-s16-kv-r16-d500-v2-hs10-e4	--distill-rank 16 --distill-docs 500 --distill-loss-hidden 10 --distill-loss-every 4	d844d8005c5c	85aea454b8c6
-kv_r16_d500_v2_k0_am1_e4@fineweb-16k-s16	ridge_distill	fineweb-16k-s16-kv-r16-d500-v2-k0-am1-e4	--distill-rank 16 --distill-docs 500 --distill-loss-kl 0 --distill-loss-attn-map 1 --distill-loss-every 4	5438193e8a28	3fc96495f60b
-kv_r16_d500_v2_k0_ao1@fineweb-16k-s16	ridge_distill	fineweb-16k-s16-kv-r16-d500-v2-k0-ao1	--distill-rank 16 --distill-docs 500 --distill-loss-kl 0 --distill-loss-attn-out 1	bb4693bcc832	a6fda21ef9e4
-kv_r16_d500_v2_k0_ao1@fineweb-16k-s16-n200	ridge_distill	fineweb-16k-s16-n200-kv-r16-d500-v2-k0-ao1	--distill-rank 16 --distill-docs 500 --distill-loss-kl 0 --distill-loss-attn-out 1	2432b0f2eee7	a8e1ee9decf4
-kv_r16_d500_v2_k0_ao1_e4@fineweb-16k-s16	ridge_distill	fineweb-16k-s16-kv-r16-d500-v2-k0-ao1-e4	--distill-rank 16 --distill-docs 500 --distill-loss-kl 0 --distill-loss-attn-out 1 --distill-loss-every 4	82a833f013c2	58ce7eb0fe94
-kv_r16_d500_v2_k0_hs10_e4@fineweb-16k-s16	ridge_distill	fineweb-16k-s16-kv-r16-d500-v2-k0-hs10-e4	--distill-rank 16 --distill-docs 500 --distill-loss-kl 0 --distill-loss-hidden 10 --distill-loss-every 4	293df8d1e497	448704a89b7d
-kv_r16_d50@fineweb-16k-s16	ridge_distill	fineweb-16k-s16-kv-r16-d50	--distill-rank 16 --distill-docs 50	e13123c398b7	11ee28c79f30
-kv_r16_d50_B16k	ridge_distill	fineweb-16k-kv-r16-d50	--distill-rank 16 --distill-docs 50	3ecc2ec72578	4cd463b5d13f
-kv_r4_d200	ridge_distill	fineweb-1k-kv-r4-d200	--distill-rank 4 --distill-docs 200	d17d1dc10140	264059ddd514
-kv_r4_d200@fineweb-16k-s16	ridge_distill	fineweb-16k-s16-kv-r4-d200	--distill-rank 4 --distill-docs 200	d7bab36367f3	4619180f8e42
-kv_r64_d200	ridge_distill	fineweb-1k-kv-r64-d200	--distill-rank 64 --distill-docs 200	d255ee0093c7	5eb8bad025a5
-kv_r64_d200@fineweb-16k-s16	ridge_distill	fineweb-16k-s16-kv-r64-d200	--distill-rank 64 --distill-docs 200	fa868382c28c	fbb45ef0b922
-ridge	ridge	fineweb-1k		dcd8e69dec64	dc959dc3482f
-ridge16k	ridge	fineweb-16k		4a1b6e9ae820	c1e8b5197d30
-ridge16k_s16	ridge	fineweb-16k-s16		a8a207ad3331	5b8eacc5dcd8
-ridge4k	ridge	fineweb-4k		308c7b5bcbf4	37ad42251ac6
-ridge8k	ridge	fineweb-8k		15a640acf463	6ba7cda2c758
-ridge@evalmatched-bamboo	ridge	evalmatched-bamboo		d11cb91ef47e	d3e6fb54ad1a
-ridge@evalmatched-contractnli	ridge	evalmatched-contractnli		368bee969f0e	0a037bf2f523
-ridge@evalmatched-longhealth_f1	ridge	evalmatched-longhealth_f1		fc4326b16d58	fdd150bcbfef
-ridge@evalmatched-longhealth_f2	ridge	evalmatched-longhealth_f2		85cf7123595f	80e21ba4c984
-ridge@evalmatched-quality	ridge	evalmatched-quality		a7b16b40301d	720f54648bfb
-ridge@fineweb-16k-s16-n100	ridge	fineweb-16k-s16-n100		7f9a32560e2d	060fe2379ea0
-ridge@fineweb-16k-s8	ridge	fineweb-16k-s8		628178f938b6	c51693ce5f4b
-ridge@fineweb-1k-ns2	ridge	fineweb-1k-ns2		397e9f00684e	703885e2f6a3
-ridge@fineweb-1k-s16-n1600-sel6	ridge	fineweb-1k-s16-n1600-sel6		7be40f160df8	0dbb85a92800
-ridge@fineweb-1k-s16-n800-sel6	ridge	fineweb-1k-s16-n800-sel6		5e174838a46e	8d17dbb425f2
-ridge@fineweb-2k-s2	ridge	fineweb-2k-s2		11db27297055	f29f3497a7e2
-ridge@fineweb-2k-s2-n20-sel4	ridge	fineweb-2k-s2-n20-sel4		a763ffbe825b	f44cb02eb8cb
-ridge@fineweb-2k-s2-n43-sel6	ridge	fineweb-2k-s2-n43-sel6		a8d60791281c	a1e058d46f33
-ridge@fineweb-2k-s2-sel6	ridge	fineweb-2k-s2-sel6		7eac7dc0f38f	99e2b6dbd767
-ridge@fineweb-32k-s16-n25-x	ridge	fineweb-32k-s16-n25-x		cbe617f13485	4e054165758b
-ridge@fineweb-32k-s16-x	ridge	fineweb-32k-s16-x		d36c223455cd	324c819f11e3
-ridge@fineweb-4k-n200	ridge	fineweb-4k-n200		2b119f52114b	7f0326260172
-ridge@fineweb-4k-n400	ridge	fineweb-4k-n400		17d8033925ec	9216d1fa4a70
-ridge@fineweb-4k-ns2	ridge	fineweb-4k-ns2		b15d69996350	2af83e9c0a42
-ridge@fineweb-4k-ns3	ridge	fineweb-4k-ns3		7762d6056d36	e7f7329d5172
-ridge@fineweb-4x	ridge	fineweb-4x		9e66d209a2d3	0d3abb69bef4
-ridge@fineweb-8k-ns2	ridge	fineweb-8k-ns2		7ecd46f2dacd	bd3f9b5874de
-ridge@fineweb-8k-s16-n100	ridge	fineweb-8k-s16-n100		4a7546ad1bfa	a775ba7bc970
-ridge@fineweb-8k-s16-n200	ridge	fineweb-8k-s16-n200		681f00018bb0	2e86d2d84376
-ridge@fineweb-8k-s8	ridge	fineweb-8k-s8		d4816d0bfb23	c1209280b430
-rwridge16k_s16	rwridge	fineweb-16k-s16		a8a207ad3331	fc43feb95df9
-selfxfer_ridge	ridge	fineweb-1k		dcd8e69dec64	dc959dc3482f
+hf_d50_nocal@fineweb-16k-s8	heterofold	fineweb-16k-s8-hf-d50-nocal	--no-calibrate	e5510920f8ad	950aeb5f7401
+hf_d50_nocal@fineweb-1k-s16-n1600-sel6	heterofold	fineweb-1k-s16-n1600-sel6-hf-d50-nocal	--no-calibrate	1b943e0b4d0b	082f7f18cd66
+hf_d50_nocal@fineweb-1k-s16-n3200-sel6	heterofold	fineweb-1k-s16-n3200-sel6-hf-d50-nocal	--no-calibrate	07ae00629921	ce15ed3cdfee
+hf_d50_nocal@fineweb-1k-s16-n800-sel6	heterofold	fineweb-1k-s16-n800-sel6-hf-d50-nocal	--no-calibrate	28a45dfe6a44	70afdae91633
+hf_d50_nocal@fineweb-2k-s2	heterofold	fineweb-2k-s2-hf-d50-nocal	--no-calibrate	08a25799d9f8	76031948ee6c
+hf_d50_nocal@fineweb-2k-s2-n20-sel4	heterofold	fineweb-2k-s2-n20-sel4-hf-d50-nocal	--no-calibrate	ae263b910986	1a5f43b7342c
+hf_d50_nocal@fineweb-2k-s2-n43-sel6	heterofold	fineweb-2k-s2-n43-sel6-hf-d50-nocal	--no-calibrate	2696730a45af	917ad420098e
+hf_d50_nocal@fineweb-32k-s16-n100-x	heterofold	fineweb-32k-s16-n100-x-hf-d50-nocal	--no-calibrate	e0900f1a6501	bca029763780
+hf_d50_nocal@fineweb-32k-s16-n200-x	heterofold	fineweb-32k-s16-n200-x-hf-d50-nocal	--no-calibrate	327cdb75d753	81b44df96b18
+hf_d50_nocal@fineweb-32k-s16-n25-x	heterofold	fineweb-32k-s16-n25-x-hf-d50-nocal	--no-calibrate	1db3f87a15ab	db76190aa3e6
+hf_d50_nocal@fineweb-32k-s16-x	heterofold	fineweb-32k-s16-x-hf-d50-nocal	--no-calibrate	330760980bf7	20e2cdb8a0d5
+hf_d50_nocal@fineweb-4k	heterofold	fineweb-4k-hf-d50-nocal	--no-calibrate	b59939fdabf9	5e98d02bb014
+hf_d50_nocal@fineweb-4k-n200	heterofold	fineweb-4k-n200-hf-d50-nocal	--no-calibrate	b9ccde11cb73	c153cd019b2a
+hf_d50_nocal@fineweb-4k-n400	heterofold	fineweb-4k-n400-hf-d50-nocal	--no-calibrate	6dd67f152205	2918aaa36bae
+hf_d50_nocal@fineweb-4k-n800	heterofold	fineweb-4k-n800-hf-d50-nocal	--no-calibrate	92f9f611f28c	89ad02fbbe27
+hf_d50_nocal@fineweb-8k-s16	heterofold	fineweb-8k-s16-hf-d50-nocal	--no-calibrate	4bfb651c9966	bca4d23c524f
+hf_d50_nocal@fineweb-8k-s16-n100	heterofold	fineweb-8k-s16-n100-hf-d50-nocal	--no-calibrate	3e541e6f8643	77c5d0fe3ab8
+hf_d50_nocal@fineweb-8k-s16-n200	heterofold	fineweb-8k-s16-n200-hf-d50-nocal	--no-calibrate	8d80acefceb7	b76d6f3cd659
+kv_r16_d1000@fineweb-16k-s16	ridge_distill	fineweb-16k-s16-kv-r16-d1000	--distill-rank 16 --distill-docs 1000	853d918f1e72	31e3ab797265
+kv_r16_d1000_B16k	ridge_distill	fineweb-16k-kv-r16-d1000	--distill-rank 16 --distill-docs 1000	dc1c40926606	ca78c3dc5479
+kv_r16_d1000_s125@fineweb-16k-s16	ridge_distill	fineweb-16k-s16-kv-r16-d1000-s125	--distill-rank 16 --distill-docs 1000 --distill-steps 125	1c207842fd18	347a391e5c44
+kv_r16_d1000_s800@fineweb-16k-s16	ridge_distill	fineweb-16k-s16-kv-r16-d1000-s800	--distill-rank 16 --distill-docs 1000 --distill-steps 800	ae2618d39c62	a2111beb10a5
+kv_r16_d156@evalmatched-quality	ridge_distill	evalmatched-quality-kv-r16-d156	--distill-rank 16 --distill-docs 156	196f34220662	4ce3986e2cee
+kv_r16_d156_s125@evalmatched-quality	ridge_distill	evalmatched-quality-kv-r16-d156-s125	--distill-rank 16 --distill-docs 156 --distill-steps 125	b806aa66f62b	b9d7ee734011
+kv_r16_d156_s125@fineweb-2k-s2-sel6	ridge_distill	fineweb-2k-s2-sel6-kv-r16-d156-s125	--distill-rank 16 --distill-docs 156 --distill-steps 125	683f1a32a425	81b33d415907
+kv_r16_d200	ridge_distill	fineweb-1k		dcd8e69dec64	22e3f420b53b
+kv_r16_d2000_s1600@fineweb-16k-s16	ridge_distill	fineweb-16k-s16-kv-r16-d2000-s1600	--distill-rank 16 --distill-docs 2000 --distill-steps 1600	3bbc15009555	cccce6d2b2c1
+kv_r16_d2000_s250@fineweb-16k-s16	ridge_distill	fineweb-16k-s16-kv-r16-d2000-s250	--distill-rank 16 --distill-docs 2000 --distill-steps 250	8167b64b2f42	5811d8f8a4f4
+kv_r16_d200@fineweb-16k-s16	ridge_distill	fineweb-16k-s16-kv-r16-d200		a72ec8d32240	eac5a51d2670
+kv_r16_d200_B16k	ridge_distill	fineweb-16k-kv-r16-d200	--distill-rank 16 --distill-docs 200	ce0b414e2d02	273087841d04
+kv_r16_d200_B16k_ctr	ridge_distill	fineweb-16k-kv-r16-d200-ctr	--distill-rank 16 --distill-docs 200 --center-ridge	820db707b7c7	186a0544a8bf
+kv_r16_d200_B16k_nod	ridge_distill	fineweb-16k-kv-r16-d200-nod	--distill-rank 16 --distill-docs 200 --no-calibrate	70aa8b96e827	e67d9e204fe2
+kv_r16_d200_ctr@fineweb-16k-s16	ridge_distill	fineweb-16k-s16-kv-r16-d200-ctr	--distill-rank 16 --distill-docs 200 --center-ridge	547b26e647eb	48f3834fc869
+kv_r16_d200_nod@fineweb-16k-s16	ridge_distill	fineweb-16k-s16-kv-r16-d200-nod	--distill-rank 16 --distill-docs 200 --no-calibrate	638648744c1f	c29212e8422c
+kv_r16_d200_s160@fineweb-16k-s16	ridge_distill	fineweb-16k-s16-kv-r16-d200-s160	--distill-rank 16 --distill-docs 200 --distill-steps 160	fbbff6d11008	eea41885874f
+kv_r16_d4000_s500@fineweb-16k-s16	ridge_distill	fineweb-16k-s16-kv-r16-d4000-s500	--distill-rank 16 --distill-docs 4000 --distill-steps 500	657cf6193956	4f511dd1b2f1
+kv_r16_d404@evalmatched-contractnli	ridge_distill	evalmatched-contractnli-kv-r16-d404	--distill-rank 16 --distill-docs 404	8383b196aec1	b7fc0d842e17
+kv_r16_d404_s323@evalmatched-contractnli	ridge_distill	evalmatched-contractnli-kv-r16-d404-s323	--distill-rank 16 --distill-docs 404 --distill-steps 323	0cf91c0fcad7	0e56222cd239
+kv_r16_d404_s323@fineweb-2k-s2-sel6	ridge_distill	fineweb-2k-s2-sel6-kv-r16-d404-s323	--distill-rank 16 --distill-docs 404 --distill-steps 323	2be8c38a43cc	36c7a75eacd1
+kv_r16_d500@fineweb-16k-s16	ridge_distill	fineweb-16k-s16-kv-r16-d500	--distill-rank 16 --distill-docs 500	ab1a085f2d34	bf3c8dd5a533
+kv_r16_d500_B16k	ridge_distill	fineweb-16k-kv-r16-d500	--distill-rank 16 --distill-docs 500	3fe6774c6ebd	aaddb7ce14fe
+kv_r16_d500_D16k_v2@fineweb-16k-s16-n200-x	ridge_distill	fineweb-16k-s16-n200-x-kv-r16-d500-D16k-v2	--distill-rank 16 --distill-docs 500 --distill-draw-len 16384	c63f9a75e52e	5016a73ab02c
+kv_r16_d500_D16k_v2@fineweb-16k-s16-x	ridge_distill	fineweb-16k-s16-x-kv-r16-d500-D16k-v2	--distill-rank 16 --distill-docs 500 --distill-draw-len 16384	595d9d4ce8db	a4da79d8067f
+kv_r16_d500_D32k_v2@fineweb-32k-s16-x	ridge_distill	fineweb-32k-s16-x-kv-r16-d500-D32k-v2	--distill-rank 16 --distill-docs 500 --distill-draw-len 32768	ce56a2637f65	800a1d39dbd0
+kv_r16_d500_D4k@fineweb-16k-s16	ridge_distill	fineweb-16k-s16-kv-r16-d500-D4k	--distill-rank 16 --distill-docs 500 --distill-draw-len 4096	f17d5876ad5c	e9674b975585
+kv_r16_d500_D4k_v2@fineweb-16k-s16	ridge_distill	fineweb-16k-s16-kv-r16-d500-D4k-v2	--distill-rank 16 --distill-docs 500 --distill-draw-len 4096	dac7b96e341b	e9674b975585
+kv_r16_d500_D4k_v2@fineweb-16k-s16-n200	ridge_distill	fineweb-16k-s16-n200-kv-r16-d500-D4k-v2	--distill-rank 16 --distill-docs 500 --distill-draw-len 4096	3c3a11bbf71c	94730f2b39bd
+kv_r16_d500_D8k_v2@fineweb-16k-s16	ridge_distill	fineweb-16k-s16-kv-r16-d500-D8k-v2	--distill-rank 16 --distill-docs 500 --distill-draw-len 8192	84c5146fafa5	d915591d6a7d
+kv_r16_d500_D8k_v2@fineweb-16k-s16-n200	ridge_distill	fineweb-16k-s16-n200-kv-r16-d500-D8k-v2	--distill-rank 16 --distill-docs 500 --distill-draw-len 8192	1861e05cfd35	6bcb4046a15b
+kv_r16_d500_L16k_D16k_v2@fineweb-16k-s16-n200-x	ridge_distill	fineweb-16k-s16-n200-x-kv-r16-d500-L16k-D16k-v2	--distill-rank 16 --distill-docs 500 --distill-seq-len 16384 --distill-draw-len 16384	9349c7a0749b	0eea691e465d
+kv_r16_d500_L16k_D16k_v2@fineweb-16k-s16-x	ridge_distill	fineweb-16k-s16-x-kv-r16-d500-L16k-D16k-v2	--distill-rank 16 --distill-docs 500 --distill-seq-len 16384 --distill-draw-len 16384	4498437b0933	ca52abdb51ce
+kv_r16_d500_L32k_D32k_v2@fineweb-32k-s16-x	ridge_distill	fineweb-32k-s16-x-kv-r16-d500-L32k-D32k-v2	--distill-rank 16 --distill-docs 500 --distill-seq-len 32768 --distill-draw-len 32768	80f020e546f1	6c09160e9088
+kv_r16_d500_L4k@fineweb-16k-s16	ridge_distill	fineweb-16k-s16-kv-r16-d500-L4k	--distill-rank 16 --distill-docs 500 --distill-seq-len 4096	d9710d8b7c0b	596ba2391233
+kv_r16_d500_L4k_D4k_v2@fineweb-16k-s16	ridge_distill	fineweb-16k-s16-kv-r16-d500-L4k-D4k-v2	--distill-rank 16 --distill-docs 500 --distill-seq-len 4096 --distill-draw-len 4096	f47d8f072b42	a809cbe897ce
+kv_r16_d500_L4k_D4k_v2@fineweb-16k-s16-n200	ridge_distill	fineweb-16k-s16-n200-kv-r16-d500-L4k-D4k-v2	--distill-rank 16 --distill-docs 500 --distill-seq-len 4096 --distill-draw-len 4096	19990746d1c1	8bd71b2e3822
+kv_r16_d500_L4k_v2@fineweb-16k-s16	ridge_distill	fineweb-16k-s16-kv-r16-d500-L4k-v2	--distill-rank 16 --distill-docs 500 --distill-seq-len 4096	9d354733f874	596ba2391233
+kv_r16_d500_L8k_D8k_v2@fineweb-16k-s16	ridge_distill	fineweb-16k-s16-kv-r16-d500-L8k-D8k-v2	--distill-rank 16 --distill-docs 500 --distill-seq-len 8192 --distill-draw-len 8192	6ad46599d665	363e905ca2de
+kv_r16_d500_L8k_D8k_v2@fineweb-16k-s16-n200	ridge_distill	fineweb-16k-s16-n200-kv-r16-d500-L8k-D8k-v2	--distill-rank 16 --distill-docs 500 --distill-seq-len 8192 --distill-draw-len 8192	2d9fa18b9747	25d1d3a14541
+kv_r16_d500_s63@fineweb-16k-s16	ridge_distill	fineweb-16k-s16-kv-r16-d500-s63	--distill-rank 16 --distill-docs 500 --distill-steps 63	7417709609e5	7dec101c5c93
+kv_r16_d500_v2@fineweb-16k-s16	ridge_distill	fineweb-16k-s16-kv-r16-d500-v2	--distill-rank 16 --distill-docs 500	5ccd4d90af29	bf3c8dd5a533
+kv_r16_d500_v2@fineweb-16k-s16-n100	ridge_distill	fineweb-16k-s16-n100-kv-r16-d500-v2	--distill-rank 16 --distill-docs 500	90b83fc8ea0f	423acb816c6e
+kv_r16_d500_v2@fineweb-16k-s16-n200	ridge_distill	fineweb-16k-s16-n200-kv-r16-d500-v2	--distill-rank 16 --distill-docs 500	744d615c907a	12f886c70bda
+kv_r16_d500_v2@fineweb-16k-s16-n300	ridge_distill	fineweb-16k-s16-n300-kv-r16-d500-v2	--distill-rank 16 --distill-docs 500	b2cef5950b0a	282db8eb1a53
+kv_r16_d500_v2@fineweb-16k-s16-ns2	ridge_distill	fineweb-16k-s16-ns2-kv-r16-d500-v2	--distill-rank 16 --distill-docs 500	55bd53fe08fe	a000d614df35
+kv_r16_d500_v2@fineweb-32k-s16-x	ridge_distill	fineweb-32k-s16-x-kv-r16-d500-v2	--distill-rank 16 --distill-docs 500	c25d91bc817c	80a850520c8c
+kv_r16_d500_v2_am1_e4@fineweb-16k-s16	ridge_distill	fineweb-16k-s16-kv-r16-d500-v2-am1-e4	--distill-rank 16 --distill-docs 500 --distill-loss-attn-map 1 --distill-loss-every 4	8fcd8d44aacc	f0bff3f0daf2
+kv_r16_d500_v2_ao1@fineweb-16k-s16	ridge_distill	fineweb-16k-s16-kv-r16-d500-v2-ao1	--distill-rank 16 --distill-docs 500 --distill-loss-attn-out 1	2c4cc139de86	70473a69d412
+kv_r16_d500_v2_ao1@fineweb-16k-s16-n200	ridge_distill	fineweb-16k-s16-n200-kv-r16-d500-v2-ao1	--distill-rank 16 --distill-docs 500 --distill-loss-attn-out 1	f74a7b0eace6	8b6b4b249dbb
+kv_r16_d500_v2_ao1_e4@fineweb-16k-s16	ridge_distill	fineweb-16k-s16-kv-r16-d500-v2-ao1-e4	--distill-rank 16 --distill-docs 500 --distill-loss-attn-out 1 --distill-loss-every 4	c9313dde6e5c	fd7ca28ea8fc
+kv_r16_d500_v2_hs10_e4@fineweb-16k-s16	ridge_distill	fineweb-16k-s16-kv-r16-d500-v2-hs10-e4	--distill-rank 16 --distill-docs 500 --distill-loss-hidden 10 --distill-loss-every 4	d844d8005c5c	24d09678dcb9
+kv_r16_d500_v2_k0_am1_e4@fineweb-16k-s16	ridge_distill	fineweb-16k-s16-kv-r16-d500-v2-k0-am1-e4	--distill-rank 16 --distill-docs 500 --distill-loss-kl 0 --distill-loss-attn-map 1 --distill-loss-every 4	5438193e8a28	456748eea8e7
+kv_r16_d500_v2_k0_ao1@fineweb-16k-s16	ridge_distill	fineweb-16k-s16-kv-r16-d500-v2-k0-ao1	--distill-rank 16 --distill-docs 500 --distill-loss-kl 0 --distill-loss-attn-out 1	bb4693bcc832	89a6490a9125
+kv_r16_d500_v2_k0_ao1@fineweb-16k-s16-n200	ridge_distill	fineweb-16k-s16-n200-kv-r16-d500-v2-k0-ao1	--distill-rank 16 --distill-docs 500 --distill-loss-kl 0 --distill-loss-attn-out 1	2432b0f2eee7	8e0d54633a40
+kv_r16_d500_v2_k0_ao1_e4@fineweb-16k-s16	ridge_distill	fineweb-16k-s16-kv-r16-d500-v2-k0-ao1-e4	--distill-rank 16 --distill-docs 500 --distill-loss-kl 0 --distill-loss-attn-out 1 --distill-loss-every 4	82a833f013c2	87a59063dc3a
+kv_r16_d500_v2_k0_hs10_e4@fineweb-16k-s16	ridge_distill	fineweb-16k-s16-kv-r16-d500-v2-k0-hs10-e4	--distill-rank 16 --distill-docs 500 --distill-loss-kl 0 --distill-loss-hidden 10 --distill-loss-every 4	293df8d1e497	94b9d7158783
+kv_r16_d50@fineweb-16k-s16	ridge_distill	fineweb-16k-s16-kv-r16-d50	--distill-rank 16 --distill-docs 50	e13123c398b7	c675a441800a
+kv_r16_d50_B16k	ridge_distill	fineweb-16k-kv-r16-d50	--distill-rank 16 --distill-docs 50	3ecc2ec72578	74b9481afccb
+kv_r4_d200	ridge_distill	fineweb-1k-kv-r4-d200	--distill-rank 4 --distill-docs 200	d17d1dc10140	819c404f4f11
+kv_r4_d200@fineweb-16k-s16	ridge_distill	fineweb-16k-s16-kv-r4-d200	--distill-rank 4 --distill-docs 200	d7bab36367f3	230fa46428b7
+kv_r64_d200	ridge_distill	fineweb-1k-kv-r64-d200	--distill-rank 64 --distill-docs 200	d255ee0093c7	0605e22147aa
+kv_r64_d200@fineweb-16k-s16	ridge_distill	fineweb-16k-s16-kv-r64-d200	--distill-rank 64 --distill-docs 200	fa868382c28c	02ea45b71c29
+ridge	ridge	fineweb-1k		dcd8e69dec64	8b7b2dd83c89
+ridge16k	ridge	fineweb-16k		4a1b6e9ae820	1053a65982af
+ridge16k_s16	ridge	fineweb-16k-s16		a8a207ad3331	1dc8571fe43a
+ridge4k	ridge	fineweb-4k		308c7b5bcbf4	b6c9d86508c2
+ridge8k	ridge	fineweb-8k		15a640acf463	50cb12012fd3
+ridge@evalmatched-bamboo	ridge	evalmatched-bamboo		d11cb91ef47e	b98288c7b59f
+ridge@evalmatched-contractnli	ridge	evalmatched-contractnli		368bee969f0e	f2fe7d81a20e
+ridge@evalmatched-longhealth_f1	ridge	evalmatched-longhealth_f1		fc4326b16d58	b8ec319d2c7e
+ridge@evalmatched-longhealth_f2	ridge	evalmatched-longhealth_f2		85cf7123595f	97e4160e96c1
+ridge@evalmatched-quality	ridge	evalmatched-quality		a7b16b40301d	f6084474730f
+ridge@fineweb-16k-s16-n100	ridge	fineweb-16k-s16-n100		7f9a32560e2d	bdb1b2b6daed
+ridge@fineweb-16k-s8	ridge	fineweb-16k-s8		628178f938b6	a47c383cc029
+ridge@fineweb-1k-ns2	ridge	fineweb-1k-ns2		397e9f00684e	f3f9ed496024
+ridge@fineweb-1k-s16-n1600-sel6	ridge	fineweb-1k-s16-n1600-sel6		7be40f160df8	4b552e55ffbf
+ridge@fineweb-1k-s16-n800-sel6	ridge	fineweb-1k-s16-n800-sel6		5e174838a46e	658e73d5381f
+ridge@fineweb-2k-s2	ridge	fineweb-2k-s2		11db27297055	bfd63f99503c
+ridge@fineweb-2k-s2-n20-sel4	ridge	fineweb-2k-s2-n20-sel4		a763ffbe825b	c22262944536
+ridge@fineweb-2k-s2-n43-sel6	ridge	fineweb-2k-s2-n43-sel6		a8d60791281c	ab9d95a3385f
+ridge@fineweb-2k-s2-sel6	ridge	fineweb-2k-s2-sel6		7eac7dc0f38f	e38081b4ac1f
+ridge@fineweb-32k-s16-n25-x	ridge	fineweb-32k-s16-n25-x		cbe617f13485	e0034fa2e503
+ridge@fineweb-32k-s16-x	ridge	fineweb-32k-s16-x		d36c223455cd	532e0bae15e1
+ridge@fineweb-4k-n200	ridge	fineweb-4k-n200		2b119f52114b	16031487ab5e
+ridge@fineweb-4k-n400	ridge	fineweb-4k-n400		17d8033925ec	fbdf15b93ac9
+ridge@fineweb-4k-ns2	ridge	fineweb-4k-ns2		b15d69996350	dd810f2467fb
+ridge@fineweb-4k-ns3	ridge	fineweb-4k-ns3		7762d6056d36	1cb4da84fa14
+ridge@fineweb-4x	ridge	fineweb-4x		9e66d209a2d3	3b80380ce43a
+ridge@fineweb-8k-ns2	ridge	fineweb-8k-ns2		7ecd46f2dacd	b005631e0893
+ridge@fineweb-8k-s16-n100	ridge	fineweb-8k-s16-n100		4a7546ad1bfa	963b197397e0
+ridge@fineweb-8k-s16-n200	ridge	fineweb-8k-s16-n200		681f00018bb0	9bb2accefdde
+ridge@fineweb-8k-s8	ridge	fineweb-8k-s8		d4816d0bfb23	d03b02f4d698
+rwridge16k_s16	rwridge	fineweb-16k-s16		a8a207ad3331	f247ce0b3cbe
+selfxfer_ridge	ridge	fineweb-1k		dcd8e69dec64	8b7b2dd83c89

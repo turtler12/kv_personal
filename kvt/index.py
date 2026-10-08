@@ -13,7 +13,11 @@ Where each mapper's config comes from, in order of trust:
 Mappers matching none of these are listed as ``unknown-config``.
 
 Status of a mapper (``status``): ``current``; ``legacy-v1-doc-order`` (learned stage drawn with the pre-10-07 doc
-order; a re-fit would differ under the same key); ``unknown-config``; ``archived`` (under ``<pair>/_archive``).
+order -- decided from the fit's completion time in the queue done files vs DOC_ORDER_CUTOFF; a re-fit would differ
+under the same key); ``doc-order-uncertain`` (no fit time, or within GRACE_HOURS of the cutoff);
+``ambiguous-config`` (the history holds two different configs for this key); ``unknown-config``; ``archived``.
+
+    python -m kvt.index backfill [--apply]   # write <selection>.config.json records from queue history
 Result sets whose digest matches no current selection are ``superseded`` (their mapper was re-fit/overwritten).
 """
 
@@ -62,11 +66,52 @@ def _history_configs(files: list[str]) -> dict[tuple[str, str, str], dict]:
                 continue
             key = (f"{a}->{b}", method, rc.calib_key())
             row = out.setdefault(key, {**rc.to_dict(), "calibration_preset": calib, "flags": flags,
-                                       "legacy_ids": [], "fit_device": None})
+                                       "legacy_ids": [], "fit_job_ids": [], "fit_device": None,
+                                       "all_run_hashes": []})
             row["legacy_ids"] = sorted(set(row["legacy_ids"]) | {jid.split("__")[0]})
+            row["fit_job_ids"] = sorted(set(row["fit_job_ids"]) | {jid})
+            row["all_run_hashes"] = sorted(set(row["all_run_hashes"]) | {rc.run_hash()})
             if "--fit-device" in toks:
                 row["fit_device"] = toks[toks.index("--fit-device") + 1]
     return out
+
+
+# Code changes that altered WHICH documents a learned stage uses without changing the store key (UTC; commit times
+# b4b6abcd = KVLingo distillation docs drawn held-out-first / disjoint by identity, db99f09e = HeteroFold
+# calibration held-out block first). A fit that finished before the cutoff ran the old order; within GRACE after it
+# the node may not have pulled the new code yet -> "uncertain". A "-v<N>" store tag forced a post-change refit.
+DOC_ORDER_CUTOFF = {"ridge_distill": "2026-10-07T04:48:03Z", "heterofold": "2026-10-07T13:44:25Z"}
+GRACE_HOURS = 2
+
+
+def _done_times(files: list[str]) -> dict[str, str]:
+    """job id -> latest successful (rc 0) completion time from queue done files."""
+    out: dict[str, str] = {}
+    for f in files:
+        for line in Path(f).read_text(errors="ignore").splitlines():
+            p = line.split("\t")
+            if len(p) > 2 and p[1] == "0" and p[2] > out.get(p[0], ""):
+                out[p[0]] = p[2]
+    return out
+
+
+def _doc_order(cfg: dict, method: str, pair: str, done: dict[str, str]) -> str:
+    """'current' | 'v1' | 'uncertain' for a learned-stage run (closed-form runs are always 'current')."""
+    import re
+    from datetime import datetime, timedelta
+
+    if not cfg.get("learned") or method not in DOC_ORDER_CUTOFF:
+        return "current"
+    if re.search(r"(^|-)v\d+($|-)", cfg.get("store_tag") or ""):
+        return "current"
+    times = [done[j] for j in cfg.get("fit_job_ids", []) if j in done and j.endswith("__" + pair.replace("->", "-"))]
+    if not times:
+        return "uncertain"
+    t = datetime.strptime(min(times), "%Y-%m-%dT%H:%M:%SZ")
+    cut = datetime.strptime(DOC_ORDER_CUTOFF[method], "%Y-%m-%dT%H:%M:%SZ")
+    if t < cut:
+        return "v1"
+    return "uncertain" if t < cut + timedelta(hours=GRACE_HOURS) else "current"
 
 
 def _preset_configs() -> dict[tuple[str, str], dict]:
@@ -88,8 +133,10 @@ def _preset_configs() -> dict[tuple[str, str], dict]:
     return out
 
 
-def build(mapper_root: Path, cache_root: Path, history: list[str], out_dir: Path) -> dict[str, int]:
+def build(mapper_root: Path, cache_root: Path, history: list[str], out_dir: Path,
+          done_files: list[str] | None = None) -> dict[str, int]:
     hist = _history_configs(history)
+    done = _done_times(done_files or [])
     presets = _preset_configs()
     mappers: list[dict[str, Any]] = []
     current_digests: set[str] = set()
@@ -117,8 +164,14 @@ def build(mapper_root: Path, cache_root: Path, history: list[str], out_dir: Path
             elif (method, key) in presets:
                 cfg, source = presets[(method, key)], "registered preset + default flags (inferred)"
             archived = "_archive" in sel.parts
+            order = _doc_order(cfg, method, pair, done) if cfg is not None and source != "sidecar" else (
+                "v1" if cfg and cfg.get("legacy_v1_doc_order") else "current")
+            if cfg is not None and source == "queue history":
+                cfg = {**cfg, "legacy_v1_doc_order": order == "v1", "doc_order": order}
             status = ("archived" if archived else "unknown-config" if cfg is None else
-                      "legacy-v1-doc-order" if cfg.get("legacy_v1_doc_order") else "current")
+                      "ambiguous-config" if len((cfg or {}).get("all_run_hashes", [])) > 1 else
+                      "legacy-v1-doc-order" if order == "v1" else
+                      "doc-order-uncertain" if order == "uncertain" else "current")
             if status == "current":
                 current_digests.add(digest)
             mappers.append({"pair": pair, "method": method, "lambda": lam, "stride": stride, "standardize": std,
@@ -170,9 +223,9 @@ def _write_md(path: Path, mappers: list[dict], results: list[dict]) -> None:
         n_res[r["mapper_digest"]][r["benchmark"]] += r["n"]
     lines = [f"# Mapper + result index", "", f"_Generated by `python -m kvt.index build` "
              f"({datetime.now(timezone.utc):%Y-%m-%d %H:%M} UTC). Do not edit by hand._", "",
-             "Status: `current` | `legacy-v1-doc-order` (learned stage drawn with the pre-10-07 doc order; a re-fit "
-             "would differ under the same key -- do not compare against current fits) | `unknown-config` | "
-             "`archived`. Config source: sidecar (saved at fit time) > queue history (exact replayed command) > "
+             "Status: `current` | `legacy-v1-doc-order` (learned stage drawn with the pre-10-07 doc order, decided from "
+             "the fit time; a re-fit would differ under the same key -- do not compare against current fits) | "
+             "`doc-order-uncertain` | `ambiguous-config` | `unknown-config` | `archived`. Config source: sidecar (saved at fit time) > queue history (exact replayed command) > "
              "registered preset (closed-form only).", ""]
     for pair in sorted({m["pair"] for m in mappers}):
         lines += [f"## {pair}", "", "| status | config (explicit) | method | key | k | digest | eval rows | ids |",
@@ -194,7 +247,8 @@ def main(argv: list[str] | None = None) -> int:
     import os
 
     ap = argparse.ArgumentParser(prog="python -m kvt.index")
-    ap.add_argument("cmd", choices=["build"])
+    ap.add_argument("cmd", choices=["build", "backfill"])
+    ap.add_argument("--apply", action="store_true", help="backfill: actually write (default: dry run)")
     ap.add_argument("--history", nargs="*", default=None,
                     help="queue job files (default: $KVT_CACHE_ROOT/../q1006*/jobs*)")
     ap.add_argument("--out", default=None)
@@ -204,10 +258,40 @@ def main(argv: list[str] | None = None) -> int:
 
     history = args.history if args.history is not None else sorted(
         glob.glob(str(CACHE_ROOT.parent / "q1006*" / "jobs*")))
+    done_files = sorted(glob.glob(str(CACHE_ROOT.parent / "q1006*" / "done*")))
     out = Path(args.out) if args.out else MAPPER_ROOT.parent / "index"
-    print(json.dumps(build(MAPPER_ROOT, CACHE_ROOT, history, out), indent=1))
-    print(f"wrote {out}/INDEX.md")
+    if args.cmd == "build":
+        print(json.dumps(build(MAPPER_ROOT, CACHE_ROOT, history, out, done_files), indent=1))
+        print(f"wrote {out}/INDEX.md")
+    elif args.cmd == "backfill":
+        print(json.dumps(backfill(out, dry_run=not args.apply), indent=1))
     return 0
+
+
+def backfill(index_dir: Path, *, dry_run: bool = True) -> dict[str, int]:
+    """Write <selection>.config.json for every indexed mapper that has none, from its queue-history config
+    (never from preset inference, never for ambiguous/unknown). Existing records are never touched."""
+    from .artifacts import write_json_atomic
+
+    counts = {"written": 0, "exists": 0, "skipped": 0}
+    for line in (index_dir / "mappers.jsonl").read_text().splitlines():
+        m = json.loads(line)
+        sel = Path(m["selection_file"])
+        side = sel.with_name(sel.stem + ".config.json")
+        if side.exists():
+            counts["exists"] += 1
+            continue
+        if m["config_source"] != "queue history" or m["status"] not in (
+                "current", "legacy-v1-doc-order", "doc-order-uncertain"):
+            counts["skipped"] += 1
+            continue
+        rec = {**m["config"], "pair": m["pair"], "selected_k": m["selected_k"], "digest": m["digest"],
+               "source": "backfill: queue history (exact queued command, resolved by kvt.runconfig)",
+               "status_at_backfill": m["status"]}
+        if not dry_run:
+            write_json_atomic(side, rec)
+        counts["written"] += 1
+    return counts
 
 
 if __name__ == "__main__":

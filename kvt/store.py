@@ -72,6 +72,33 @@ def config_path(prefill: str, decode: str, *, lam: float, stride: int, standardi
     return sel.with_name(sel.stem + ".config.json")
 
 
+def read_run_config(prefill: str, decode: str, rc: Any) -> dict | None:
+    """The stored config record for the store slot ``rc`` resolves to (None if no record)."""
+    spec = rc.calibration_spec()
+    path = config_path(prefill, decode, lam=rc.ridge_lambda, stride=spec.capture_stride, standardize=False,
+                       calib_key=spec.key(), method=rc.method)
+    try:
+        return json.loads(path.read_text()) if path.exists() else None
+    except (OSError, json.JSONDecodeError):
+        return None
+
+
+class StoreCollisionError(RuntimeError):
+    """A requested run resolves to a store slot whose recorded config differs (same key, different settings)."""
+
+
+def check_run_config(prefill: str, decode: str, rc: Any) -> dict | None:
+    """Raise StoreCollisionError if the slot's recorded config differs from ``rc`` (run_hash); return the record."""
+    rec = read_run_config(prefill, decode, rc)
+    if rec is not None and rec.get("run_hash") and rec["run_hash"] != rc.run_hash():
+        raise StoreCollisionError(
+            f"store slot {rc.calib_key()} ({rc.method}, {prefill}->{decode}) already holds a DIFFERENT run:\n"
+            f"  stored:    {rec.get('slug')}\n  requested: {rc.slug()}\n"
+            "Same key, different settings (a learned-stage knob, scan_limit, ... not in the legacy key). Use a new "
+            "config (typed RunConfig -> collision-proof tag) instead of reusing this preset/tag.")
+    return rec
+
+
 def write_run_config(prefill: str, decode: str, rc: Any, *, extra: dict | None = None) -> Path:
     """Save the run config next to the selection file (atomic). ``rc`` is a kvt.runconfig.RunConfig."""
     spec = rc.calibration_spec()

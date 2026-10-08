@@ -176,16 +176,32 @@ def shard_rows(rows: Sequence[BenchmarkRow], index: int, count: int) -> list[Ben
     return [row for row, key in zip(rows, keys) if owner[key] == index]
 
 
+class MissingMapperError(RuntimeError):
+    """The requested mapper is not in the store. Evaluation never fits learned-stage mappers itself: `kvt learn`
+    with the run's full config must run first (an eval-side fit would silently use DEFAULT learned-stage settings
+    and save them under the requested key -- the 2026-10-08 incident)."""
+
+
+def _missing(prefill: str, decode: str, calibration: str, map_method: str) -> MissingMapperError:
+    return MissingMapperError(
+        f"no selected {map_method} mapper for {prefill}->{decode} @ {calibration}. Fit it first with the run's "
+        f"full config: `kvt learn --prefill {prefill} --decode {decode} --map-method {map_method} "
+        f"--calibration {calibration} <stage flags>` (or `--run-config <json>`). Only closed-form ridge may be "
+        "fitted from an eval, and only with --fit-missing.")
+
+
 def ensure_mappers(prefill_name: str, decode_names: Sequence[str], *, calibration: str = DEFAULT_CALIBRATION,
                    k: int | None = None, device: str = "cuda:0", dtype: str = "bfloat16",
-                   map_method: str = "ridge") -> None:
-    """Fit (canonical sweep + selection) any missing mapper up front, so parallel shard workers
-    only ever read the mapper store and never race on `learn`."""
+                   map_method: str = "ridge", fit_missing: bool = False) -> None:
+    """Check every mapper exists before sharding (parallel workers only ever READ the store). A missing mapper
+    raises MissingMapperError, except closed-form ridge with ``fit_missing`` (no learned stage to get wrong)."""
 
     calib = CALIBRATIONS[calibration]
     for decode_name in decode_names:
         if store.find(prefill_name, decode_name, lam=_LAMBDA, stride=calib.capture_stride,
                       standardize=_STANDARDIZE, calib_key=calib.key(), method=map_method, k=k) is None:
+            if not (fit_missing and map_method == "ridge"):
+                raise _missing(prefill_name, decode_name, calibration, map_method)
             learn(prefill_name, decode_name, ridge_lambda=_LAMBDA, calibration=calib,
                   device=device, dtype=dtype, k=k, map_method=map_method)
 
@@ -367,6 +383,7 @@ def evaluate_benchmark(
     shard: tuple[int, int] | None = None,
     latency: bool = False,
     map_method: str = "ridge",
+    fit_missing: bool = False,
 ) -> dict[str, Any]:
     """`latency`: also time every scored prompt in the same pass (`_Clock`, time-to-first-token:
     everything up to the next-token logits, never the option scoring), per arm, cached per GPU
@@ -449,7 +466,9 @@ def evaluate_benchmark(
                 if rec is not None:
                     _dst["artifact"] = load_mapper_artifact(rec.path, device=device)
                     _dst["digest"] = rec.digest
-                else:
+                else:  # never fit a learned-stage mapper from an eval (see MissingMapperError)
+                    if not (fit_missing and map_method == "ridge"):
+                        raise _missing(prefill_name, decode_name, calibration, map_method)
                     lm = learn(prefill_name, decode_name, ridge_lambda=_LAMBDA, calibration=calib,
                                device=device, dtype=dtype, k=k, map_method=map_method)
                     _dst["artifact"] = lm.artifact

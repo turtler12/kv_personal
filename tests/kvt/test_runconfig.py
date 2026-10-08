@@ -47,6 +47,25 @@ class TestLegacyKeysPinned(unittest.TestCase):
             self.assertEqual(again.calib_key(), key, lid)
             self.assertEqual(again.run_hash(), rc.run_hash(), lid)
 
+    def test_every_preset_and_structural_token_round_trips(self) -> None:
+        """from_dict(to_dict()) rebuilds the exact key for every registered preset and -t/-x/-ns/-sel/-n/-s combos
+        (incl. -t<N> with N*1024 >= the base length, where draw_length > 0 but <= sequence_length)."""
+        from kvt.calibration import CALIBRATIONS
+
+        names = [n for n in list(CALIBRATIONS) if not n.startswith(("chat-", "identity"))]
+        names += ["fineweb-16k-s16-t16", "fineweb-8k-t16", "fineweb-16k-s16-t4", "fineweb-16k-s16-n200-x",
+                  "fineweb-32k-s16-x", "fineweb-16k-s16-ns2", "fineweb-1k-sel6", "fineweb-4k-s8-n50"]
+        for name in names:
+            for method, flags in (("ridge", []), ("heterofold", ["--no-calibrate"])):
+                rc = from_learn_args(method, name, flags)
+                self.assertEqual(RunConfig.from_dict(rc.to_dict()).calib_key(), rc.calib_key(), name)
+
+    def test_from_dict_refuses_a_record_that_does_not_rebuild(self) -> None:
+        d = from_learn_args("ridge", "fineweb-16k-s16", []).to_dict()
+        d["base"]["scan_limit"] += 1  # e.g. a record edited by hand / from a different code version
+        with self.assertRaises(ValueError):
+            RunConfig.from_dict(d)
+
     def test_stage_configs_equal_what_kvt_learn_builds(self) -> None:
         from kvt.attn_calib import AttnCalibConfig
         from kvt.cli import build_parser, learn_stage_configs
@@ -71,7 +90,7 @@ class TestLegacyKeysPinned(unittest.TestCase):
 
 
 class TestNewConfigs(unittest.TestCase):
-    BASE = BaseFit(corpus="fineweb", n_train=200, n_select=6, context_len=16384, stride=16, draw_len=16384,
+    BASE = BaseFit(corpus="fineweb", n_train=200, n_select=6, context_len=16384, stride=16, draw_len=0,
                    scan_limit=160_000)
     CAL = CalibStage(n_train=200, n_heldout=25, context_len=1024, epochs=4, rank=16, tail_window=64, lr=3e-4,
                      weight_decay=1e-4, grad_clip=1.0, init_std=0.02, key_kl_weight=1.0, key_out_weight=1.0,

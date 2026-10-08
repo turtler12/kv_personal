@@ -122,6 +122,9 @@ def build_parser() -> argparse.ArgumentParser:
                          help="mapper calibration preset; non-default arms are labelled A->B...@<name>")
     p_bench.add_argument("--k", type=int, default=None,
                          help="use this cached k instead of the held-out-NRMSE selection (arms get '@k<k>')")
+    p_bench.add_argument("--fit-missing", action="store_true",
+                         help="closed-form ridge only: fit a missing mapper instead of failing (learned-stage "
+                              "mappers must always be fitted by `kvt learn` with their full config)")
     p_bench.add_argument("--map-method", choices=["ridge", "heterofold", "ridge_distill", "rwridge"], default="ridge",
                          help="which mapper family to evaluate (its own canonical selection/digest)")
     p_bench.add_argument("--key-renorm", action="store_true",
@@ -229,7 +232,7 @@ def _run_shards(argv: list[str] | None, args: argparse.Namespace, gpus: int) -> 
     from .evaluate_benchmark import ensure_mappers
 
     ensure_mappers(args.prefill, args.decode, calibration=args.calibration, k=args.k,
-                   device=args.device, dtype=args.dtype, map_method=args.map_method)
+                   device=args.device, dtype=args.dtype, map_method=args.map_method, fit_missing=args.fit_missing)
     run = uuid.uuid4().hex[:8]
     log_dir = runs.new_run_dir(f"evaluate-benchmark-shards-{run}")
     base = _strip_flags(list(sys.argv[1:] if argv is None else argv),
@@ -320,29 +323,52 @@ def main(argv: list[str] | None = None) -> int:
                 from . import store
                 from .runconfig import RunConfig, from_parsed_args
 
-                if args.run_config:  # typed config: every knob explicit (kvt/runconfig.py)
+                if args.run_config:  # typed config: every knob explicit (kvt/runconfig.py); strict
                     import json as _json
 
                     rc = RunConfig.from_dict(_json.loads(open(args.run_config).read()))
+                else:  # legacy preset + flags: resolving the typed config must never block a fit
+                    try:
+                        rc = from_parsed_args(args)
+                    except Exception as e:  # noqa: BLE001
+                        print(f"[warn] could not resolve a typed run config ({e!r}); no record/guard", flush=True)
+                        rc = None
+                prior = store.check_run_config(args.prefill, decode, rc) if rc is not None else None
+                sel = None
+                if rc is not None:  # the selection file's mtime tells whether this call actually fitted
+                    _spec = rc.calibration_spec()
+                    sel = store.selection_path(args.prefill, decode, lam=rc.ridge_lambda,
+                                               stride=_spec.capture_stride, standardize=False,
+                                               calib_key=_spec.key(), method=rc.method)
+                sel_before = sel.stat().st_mtime if sel is not None and sel.exists() else None
+                if args.run_config:
                     attn_cfg, distill_cfg = rc.stage_configs()
                     lm = learn(args.prefill, decode, k=args.k, device=args.device, dtype=args.dtype,
                                calibration=rc.calibration_spec(), fit_device=args.fit_device,
                                map_method=rc.method, calibrate=rc.calibrate, k_candidates=rc.k_candidates,
+                               ridge_lambda=rc.ridge_lambda,
                                attn_calib_config=attn_cfg, distill_config=distill_cfg)
                 else:
-                    rc = from_parsed_args(args)
                     attn_cfg, distill_cfg = learn_stage_configs(args)
                     lm = learn(args.prefill, decode, k=args.k, device=args.device, dtype=args.dtype,
                                calibration=CALIBRATIONS[args.calibration], fit_device=args.fit_device,
                                map_method=args.map_method, calibrate=args.calibrate,
                                attn_calib_config=attn_cfg, distill_config=distill_cfg)
-                # provenance next to the selection file: full typed config + how it was computed
-                import torch as _torch
+                # provenance next to the selection file (first writer wins: a reused mapper keeps its record).
+                # Never let bookkeeping fail a finished fit.
+                fitted = sel is not None and sel.exists() and (sel_before is None or sel.stat().st_mtime != sel_before)
+                if rc is not None and prior is None and fitted:
+                    try:
+                        import torch as _torch
 
-                gpu = _torch.cuda.get_device_name(0) if _torch.cuda.is_available() else "cpu"
-                store.write_run_config(args.prefill, decode, rc, extra={
-                    "selected_k": lm.selected_k, "mapper_path": lm.path, "fit_device": args.fit_device or args.device,
-                    "dtype": args.dtype, "gpu": gpu, "calibration_preset": args.calibration if not args.run_config else ""})
+                        gpu = _torch.cuda.get_device_name(0) if _torch.cuda.is_available() else "cpu"
+                        store.write_run_config(args.prefill, decode, rc, extra={
+                            "selected_k": lm.selected_k, "mapper_path": lm.path, "digest": lm.artifact.digest(),
+                            "fit_device": args.fit_device or args.device, "dtype": args.dtype, "gpu": gpu,
+                            "calibration_preset": "" if args.run_config else args.calibration,
+                            "source": "kvt learn"})
+                    except Exception as e:  # noqa: BLE001
+                        print(f"[warn] could not write run config record: {e!r}", flush=True)
             records.append({"prefill": args.prefill, "decode": decode, "k": lm.selected_k, "path": lm.path})
             print(f"{args.prefill} -> {decode}: k={lm.selected_k} {lm.path}")
         _emit({"command": "learn", "mappers": records}, None, as_json=args.json, command="learn")
@@ -368,7 +394,7 @@ def main(argv: list[str] | None = None) -> int:
             option_format=args.option_format,
             native_sink=args.native_sink, native_window=args.native_window,
             calibration=args.calibration, key_renorm=args.key_renorm, k=args.k, latency=args.latency,
-            map_method=args.map_method,
+            map_method=args.map_method, fit_missing=args.fit_missing,
         )
         if args.shard:  # worker: compute + cache this shard's rows, report nothing
             index, count = (int(x) for x in args.shard.split("/"))
