@@ -476,3 +476,30 @@ The vs-1.7B-native gains shrink accordingly:
 - **The lever for HeteroFold is the number of docs** (plateau at 200 × 16k), not context length.
 - Recolor 100/200 × 32k (plateau at 32k) and the KVLingo 16k/32k-context distillation runs are still in the queue. KVLingo is the
   one family where context length (distillation context) did help needle.
+
+## KVLingo distillation context, now including 16k (1.7B→8B, 13:30 UTC)
+**Design.**
+- Each context L is paired with a reference `D<L>`: the same 500 docs drawn from the ≥L-token pool, same base, steps and device,
+  but distilled at 1k context. So L − D isolates the distillation context.
+- Base: 50 docs × 16k ridge. The 16k pair uses `fineweb-16k-s16-x` (same 56 base docs; the pool is needed for 525 docs ≥16k).
+- 16k distillation runs on the memory-lean code: peak 54 GiB on an 80 GB H100.
+
+| distill ctx | 32k needle L / D | pooled acc L / D | 32k Δacc L − D | LONG QA L − D | HellaSwag L − D |
+|---|---|---|---|---|---|
+| 1k (baseline) | .70 | .906 | — | — | — |
+| 4k | .80 / .68 | .931 / .894 | (n.s.) | tie | tie |
+| 8k | **.90** / .62 | **.956** / .887 | +.275 [+.15,+.43] | tie | tie |
+| 16k | .72 / .62 | .919 / .875 | +.10 [+.025,+.20] | **+.030 [+.010,+.049]** (CNLI +.030 [+.01,+.05]) | −.006 n.s. |
+| 32k | running (step 50/400 at 12:45, ETA ~19:45) | | | | |
+
+**Paired 16k − 8k** (different doc pool, so indicative): 32k needle −.175 [−.30,−.075], LONG QA +.024 [+.006,+.043].
+
+**vs the 1.7B native.** 16k-context KVLingo: HellaSwag +.086, LongHealth −.115, ContractNLI **+.174**, LONG +.046 (n.s.).
+That is the best ContractNLI and LONG of any 50-doc-base map, but LongHealth is still below the small model.
+
+**Reading.**
+- Distillation context helps long-range retrieval, but **not monotonically**: 32k needle peaks at 8k context (.90) and falls back at 16k (.72).
+- 16k context adds a small long-QA gain (+.03) instead. HellaSwag is never hurt.
+- The 32k context fit and its D32k reference will close the line.
+- D32k (1k distillation with docs from the ≥32k pool, on the 32k ridge base) ≈ the plain 1k distillation on the 32k base (32k needle .82 vs .85):
+  the doc pool alone doesn't matter, the same as at 4k / 8k / 16k.
