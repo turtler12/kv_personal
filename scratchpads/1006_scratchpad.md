@@ -955,3 +955,21 @@ Next: 16k distillation context, and 8k on the n200 base (RunPod, 4×H100).
 - Watch the gpu2 L8k n200 fit: no step-50 line after 48 min (timeout 4 h → ~10:45).
 - One-knob check OK: the n200 L8k vs D8k cmds differ only in `--distill-seq-len 8192`.
 - Drain is not < 3 h. Winners: no clear winner yet (the 32k-x LH gain is on one benchmark, CNLI is pending).
+
+### HOURLY SUMMARY Thu Oct  8 08:32 UTC 2026
+**Queue:** 137 pending (incl. running), down from 138. Done since 07:33 (all rc 0): n200 `D8k_v2` fit (07:37), n200 `L8k_D8k_v2` fit (08:29), `32k-s16-x` CNLI (07:41). The 3 rc=143 kills at 08:29 were intentional (refit with `--fit-device cuda`); they are not in done.txt, so they stay pending.
+- Running (all started 08:29, ~3 min in, CPU prep/model load): gpu0 `hf_d50@8k-n100` fit (cuda); gpu1 `ridge@8k-n100` fit; gpu2 `hf_d50@8k-n200` fit (cuda); gpu3 `ridge@32k-n25-x` fit.
+- The ridge fits have no `--fit-device` flag (CPU). That matches `ridge16k_s16`, so it is OK within ridge.
+**Matched-data needle (n2c):** still no rows for any Recolor or ridge preset at 51.2k or 102.4k. The first n2c rows land after the current fits finish.
+**n200 KVLingo context pair (L8k vs D8k):** both fits done, n2/QA not run yet. Best held-out KL: L8k .1997 @249, D8k .1835 @299. Probably not comparable, since held-out is likely measured at each run's own distill length.
+**`hf_d50_nocal@32k-s16-x` QA, now with full CNLI:**
+- vs `16k-n100` (equal samples): LH **+.055 [+.01,+.10]** (Holm p .015); CNLI −.020 [−.06,+.02] (p .38); LONG +.013 [−.017,+.043] (n.s.).
+- vs 50×16k: LH +.090 [+.05,+.13] (p<.001); CNLI −.030 (n.s.); LONG +.023 [−.011,+.056] (n.s.).
+- Verdict: vs equal-sample 16k-n100, needle ties (.95/.988 both) and pooled LONG ties. The LH gain is single-benchmark and CNLI leans the other way, so **not a clear winner**.
+**`ridge16k_s16` (1.7B→8B):** fit done 07:23 (k=4), but no n2/QA rows yet.
+**Flags:**
+- Failures: none, apart from the intentional kills.
+- Idle GPUs: none. All 4 show 0% / 4.4 GB, but all 4 have jobs in model load (~3 min); recheck next hour.
+- Two `/root/tokcache-dev/verify.py` processes have been running 15 min (~50–60% CPU each, 3–4 GB RSS). They are not queue jobs; they compete with fit CPU prep.
+- Drain: 137 pending and only ~3 completions this hour (fits are slow), so not < 3 h. Likely ≥14:00 UTC.
+- One-knob violations: none seen.
