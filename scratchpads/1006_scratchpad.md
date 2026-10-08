@@ -787,3 +787,25 @@ util read 0% during model load, then 29–39%. Pending **43** (incl. the running
 - One-knob check OK: the HF ceiling vs Recolor n200 changes only the calibration; the HF vs KVLingo ceiling comparison is cross-method,
   labelled a ceiling.
 - L4k vs D4k: pending, so there is no 8k follow-up recommendation yet.
+
+### HOURLY SUMMARY Thu Oct  8 02:38 UTC 2026
+**Queue:** done since 01:36: HF ceiling HellaSwag (01:39), then `kv_r16_d500_D4k_v2` fit (02:08) and n2/LH/CNLI/HS (02:27), all rc 0. **No failures**
+(the logs have only the usual "token indices > 131072" warning). Running: `kv_r16_d500_L4k_D4k_v2` fit since 02:27. At 02:38 it was still in the CPU-bound pre-distill phase:
+one core at 100%, GPU 0% with 57 GB held, no "distill" step line yet. D4k's log shows the same phase. The whole D4k fit took 28 min, and L4k uses 4k ctx, so it should be slower (timeout 3 h).
+If there is still no distill line by ~03:15, check it. Pending **37** (incl. the running job): 6 fits + 31 evals (7 are the 1.7B→4B tail). A Phase B fit+4 evals has been taking ~45 min.
+ETA ~5–6 h, so the queue drains **~07:30–08:30 UTC**.
+**HF ceiling (`hf_d200_cs1k_v2@…-n200`) HellaSwag, now full n=500:** vs the 1.7B native +.074 [+.04,+.11].
+- vs the KVLingo ceiling `kv_r16_d500_v2@…-n200`: **−.032 [−.06,−.01]** (Holm .051, SHORT p .017). LH −.007 and CNLI +.000 are n.s.
+- ⇒ The HF ceiling ties KVLingo on long QA and is slightly worse on HellaSwag. The best KVLingo is ≥ the best HF.
+**`D4k_v2` (1k ctx, docs from the ≥4k pool; the noise-floor row for L4k) vs baseline `kv_r16_d500_v2@fineweb-16k-s16`:**
+- needle .894 vs .906 (1k/8k/16k/32k 1.00/1.00/.90/.68). Δlog p −.016 [−.08,+.06], Δacc −.013 n.s. (tiny significant gains at 1k/8k).
+- QA, paired: HellaSwag +.006, LongHealth +.005, ContractNLI +.034 [+.00,+.07] (Holm .19), LONG stratified +.021 [.000,+.043] p=.06.
+- Held-out KL: best .1400 @299 vs .1381. Its base KL is .363 vs .322, so the held-out sets differ; read the KL loosely.
+- ⇒ A tie. Changing only the doc pool moves CNLI by ~.03, which is a useful noise-floor reading.
+**Not yet available:** `L4k_D4k` (fit running), `k0_{ao1,am1,hs10}_e4`, `ridge16k_s16` / `rwridge16k_s16` (fits pending).
+**Flags:**
+- no failures; queue ≥ 3 h (drains ~07:30–08:30).
+- The GPU shows 0% only because the L4k fit is in CPU prep; it is not idle. Watch the item above.
+- Winners: none. HF ceiling ≤ KVLingo ceiling; D4k = baseline.
+- One-knob check OK: D4k vs baseline changes only the doc pool; L4k vs D4k will change only the distill ctx.
+- L4k vs D4k is pending, so there is no 8k recommendation yet.
