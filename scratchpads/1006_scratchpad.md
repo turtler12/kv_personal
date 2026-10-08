@@ -866,3 +866,26 @@ ETA ~8–9 h, so the queue drains **~12:30–13:30 UTC**.
 - Winners: none. D8k = baseline.
 - One-knob check OK: D8k vs baseline changes only the doc pool; L8k vs D8k will change only the distill ctx (8192).
 - Next check: confirm the L8k fit is stepping, and look at its GPU memory and step rate.
+
+### HOURLY SUMMARY Thu Oct  8 05:35 UTC 2026
+**Queue:** done since 04:36 (all rc 0): the `D8k_v2` CNLI eval (04:39) and HS eval (04:45), so `D8k_v2` is now complete. No failures; the logs show only the usual "token indices > 131072" warning.
+Running: the `L8k_D8k_v2` fit (pid 216134, started 04:45:50). Pending **46** (incl. the running job): the L8k evals, ao1_e4 evals, am1/hs10, ridge16k/rwridge16k, the n200 D4k/L4k pairs, and the 7-eval 1.7B→4B tail.
+The drain ETA is still **~12:30–13:30 UTC**.
+**8k distill fit (`L8k_D8k_v2`):** no OOM, no timeout, no traceback.
+- Latest step line: `step 200/400 lr=1.64e-04 best heldout KL=0.2118 @ step 149` (05:35). The base KL was .5296.
+- Rate: ~200 steps in ~45 min, so the fit should finish ~06:20–06:30. That is far inside the 4 h timeout (08:45).
+- GPU: 100% util, **77.8 / 81.6 GB**. That is tight (~3.7 GB headroom) but stable at the halfway point.
+- Its KL is not comparable with D8k's .2058: the held-out ctx differs (base .5296 vs .4649).
+**New numbers: `D8k_v2` (1k ctx, ≥8k doc pool) vs baseline `kv_r16_d500_v2`, now complete (1.7B→8B):**
+- HellaSwag −.010 [−.03,+.00]; SHORT −.010 [−.026,+.004] p=.24.
+- LongHealth +.022 [−.01,+.05]; ContractNLI +.010 [−.01,+.03]. LONG +.016 [−.002,+.034] p=.10. Holm p is .53 for all three.
+- vs 1.7B: HS +.084 (baseline +.094), LH −.120 (−.142), CNLI +.134 (+.124).
+- Needle (from 04:36): .887 vs .906, n.s.
+- ⇒ **Tie with the baseline (basically KVLingo).** The ≥8k doc pool alone changes nothing, same as D4k. D8k is a clean paired reference for L8k.
+**Not yet available:** `L8k_D8k` (fit at 200/400), `k0_ao1_e4` (evals queued after the L8k evals, ~06:45–07:05), `k0_{am1,hs10}_e4`, `ridge16k_s16` / `rwridge16k_s16`.
+**Flags:**
+- no failures/OOM; GPU busy (not idle); queue ≥ 3 h.
+- Watch the L8k GPU memory: 77.8 GB used of 81.6 GB.
+- Winners: none. D8k = baseline.
+- One-knob check OK: D8k vs baseline changes only the doc pool; the running L8k fit's cmd differs from D8k only in `--distill-seq-len 8192`.
+- Next check (~06:35): the L8k fit should be done and n2/LH running. Get the L8k-vs-D8k paired numbers as the evals land.
