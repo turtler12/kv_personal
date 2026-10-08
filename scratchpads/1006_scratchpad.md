@@ -737,3 +737,7 @@ Remaining: hs10_e4 (running), D4k/L4k, ridge/rwridge, ceilings, 1.7B→4B tail. 
   idea): needle .875 (32k .60), Δlog p −.074 [−.13,−.03] vs KVLingo; QA tied or better (LH +.018, CNLI +.022, HS −.008; all n.s.);
   held-out final KL .170 without training on it. Queued the replace-not-add variants for all three objectives:
   `k0_ao1_e4`, `k0_am1_e4`, `k0_hs10_e4` (after D4k/L4k). Scaling plot now also has Recolor n300 and the KVLingo base line.
+- 00:40 UTC priority reorder (user asked): hs10_e4 evals → **HF ceiling (Recolor n200 + calibration d200)** → **1k vs 4k distill
+  ctx (D4k / L4k)** → **KVLingo noise-floor reseed `kv_r16_d500_v2@fineweb-16k-s16-ns2`** (new; reseeds base + distill doc draws)
+  → no-KL variants ×3 → ridge vs rwridge → ao1 / k0_ao1 on the n200 base → 1.7B→4B leftover evals (last).
+  Rationale: single-seed comparisons with QA deltas ≤ .02 are uninterpretable without a noise floor.
