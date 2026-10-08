@@ -18,6 +18,7 @@ under the same key); ``doc-order-uncertain`` (no fit time, or within GRACE_HOURS
 ``ambiguous-config`` (the history holds two different configs for this key); ``unknown-config``; ``archived``.
 
     python -m kvt.index backfill [--apply]   # write <selection>.config.json records from queue history
+    python -m kvt.index archive [--apply]    # MOVE stale mappers / superseded eval rows to _archive (dry run first)
 Result sets whose digest matches no current selection are ``superseded`` (their mapper was re-fit/overwritten).
 """
 
@@ -247,7 +248,7 @@ def main(argv: list[str] | None = None) -> int:
     import os
 
     ap = argparse.ArgumentParser(prog="python -m kvt.index")
-    ap.add_argument("cmd", choices=["build", "backfill"])
+    ap.add_argument("cmd", choices=["build", "backfill", "archive"])
     ap.add_argument("--apply", action="store_true", help="backfill: actually write (default: dry run)")
     ap.add_argument("--history", nargs="*", default=None,
                     help="queue job files (default: $KVT_CACHE_ROOT/../q1006*/jobs*)")
@@ -265,7 +266,76 @@ def main(argv: list[str] | None = None) -> int:
         print(f"wrote {out}/INDEX.md")
     elif args.cmd == "backfill":
         print(json.dumps(backfill(out, dry_run=not args.apply), indent=1))
+    elif args.cmd == "archive":
+        print(json.dumps(archive(out, MAPPER_ROOT, CACHE_ROOT, dry_run=not args.apply), indent=1))
     return 0
+
+
+ARCHIVE_RULES = (  # (reason, predicate on an index row) -- first match wins; everything else stays live
+    ("unknown-config", lambda m: m["status"] == "unknown-config"),
+    ("pooled-evalmatched-longqa", lambda m: "evalmatched-longqa" in json.dumps(m.get("legacy_ids", []))),
+    ("smoke-test", lambda m: any(x in json.dumps(m.get("legacy_ids", [])) + (m.get("slug") or "")
+                                 for x in ("smoke", " n6+2 "))),
+    ("methods-archive", lambda m: any(re.search(r"(_k0_|_ao\d|_am\d|_hs\d|^rwridge)", i)
+                                      for i in m.get("legacy_ids", [])) or m["method"] == "rwridge"),
+)
+
+
+def archive(index_dir: Path, mapper_root: Path, cache_root: Path, *, dry_run: bool = True) -> dict[str, Any]:
+    """MOVE (never delete) stale mappers to ``<pair>/_archive/<reason>/`` (all k candidates + selection + config
+    record) and superseded eval rows to ``$KVT_CACHE_ROOT/_archive/transfer/<pair>/<bench>.json`` (same row
+    format). Live analysis only ever reads selected mappers' digests, so nothing current changes. Old-doc-order
+    (v1) mappers are NOT archived: existing reports are built on them; they stay labelled in the index."""
+    import shutil
+
+    from .artifacts import shared_write_lock, write_json_atomic
+
+    moved: dict[str, Any] = {"mappers": defaultdict(int), "files": 0, "rows": 0}
+    for line in (index_dir / "mappers.jsonl").read_text().splitlines():
+        m = json.loads(line)
+        if m["status"] == "archived":
+            continue
+        reason = next((r for r, pred in ARCHIVE_RULES if pred(m)), None)
+        if reason is None:
+            continue
+        sel = Path(m["selection_file"])
+        dest = sel.parent / "_archive" / reason
+        stem = sel.name[len("selection-"):-len(".json")]  # l<lam>-s<S>-std<0|1>-<key>[-method]
+        lam_s_std, rest = stem.split("-", 3)[:3], stem.split("-", 3)[3]
+        pattern = f"mapper-k*-{'-'.join(lam_s_std)}-{rest}.safetensors"
+        files = [sel, sel.with_name(sel.stem + ".config.json"), *sel.parent.glob(pattern)]
+        files = [f for f in files if f.exists()]
+        moved["mappers"][reason] += 1
+        moved["files"] += len(files)
+        if not dry_run:
+            dest.mkdir(parents=True, exist_ok=True)
+            for f in files:
+                shutil.move(str(f), str(dest / f.name))
+    # superseded eval rows: digests that are not the selected digest of any live mapper
+    live = {json.loads(l)["digest"] for l in (index_dir / "mappers.jsonl").read_text().splitlines()
+            if json.loads(l)["status"] not in ("archived",)}
+    for f in sorted((cache_root / "transfer").glob("*/*.json")):
+        if ".shard-" in f.name:
+            continue
+        rows = json.loads(f.read_text())
+        old = {k: r for k, r in rows.items() if r.get("components", {}).get("mapper_digest") not in live
+               and r.get("components", {}).get("mapper_digest")}
+        if not old:
+            continue
+        moved["rows"] += len(old)
+        if dry_run:
+            continue
+        arch = cache_root / "_archive" / "transfer" / f.parent.name / f.name
+        with shared_write_lock(f):
+            cur = json.loads(f.read_text())
+            gone = {k: cur[k] for k in old if k in cur}
+            prev = json.loads(arch.read_text()) if arch.exists() else {}
+            arch.parent.mkdir(parents=True, exist_ok=True)
+            write_json_atomic(arch, {**prev, **gone})  # archive first, then drop from the live file
+            write_json_atomic(f, {k: r for k, r in cur.items() if k not in gone})
+    moved["mappers"] = dict(moved["mappers"])
+    moved["dry_run"] = dry_run
+    return moved
 
 
 def backfill(index_dir: Path, *, dry_run: bool = True) -> dict[str, int]:
