@@ -503,3 +503,23 @@ That is the best ContractNLI and LONG of any 50-doc-base map, but LongHealth is 
 - The 32k context fit and its D32k reference will close the line.
 - D32k (1k distillation with docs from the ≥32k pool, on the 32k ridge base) ≈ the plain 1k distillation on the 32k base (32k needle .82 vs .85):
   the doc pool alone doesn't matter, the same as at 4k / 8k / 16k.
+
+### Addendum: the benchmark's OWN documents (14:00 UTC)
+- **Can't match the 16k shape.** ContractNLI's own non-eval contracts have a median of 1.9k tokens: 251 reach 2k, 54 reach 4k, 2 reach 8k,
+  0 reach 16k. So the own-docs comparison uses the existing matched pair at 50 + 6 docs × 2k, stride 2, + calibration 50 × 2k. Its
+  FineWeb sibling has the identical shape (`fineweb-2k-s2-sel6`).
+- Own − FineWeb, paired and document-clustered:
+
+  | benchmark | ridge | Recolor + calibration |
+  |---|---|---|
+  | ContractNLI | **+.096 [+.052, +.146]** | +.044 [+.000, +.085] (borderline) |
+  | QuALITY | +.026 n.s. | −.002 n.s. |
+
+- So the benchmark's own contracts help ContractNLI, while general EDGAR contracts hurt it (−.044 / −.058). Being "in-domain" isn't
+  enough. The gain appears only with the exact document distribution (NDAs written like ContractNLI's), and it's smaller for the stronger map.
+- Figure: `plots/domain_matched_1.7B-8B.png`.
+- **GPU stopped at 13:45 UTC on user request.** These four were cancelled:
+  - KVLingo 32k distillation fit (past step 100/400);
+  - QA evals for Recolor 200 × 32k.
+
+  These queued runs never ran: the 204.8k short-doc Recolor runs, HeteroFold with the 4k-n800 base, and the KVLingo 200-doc L16k/D16k pair.
