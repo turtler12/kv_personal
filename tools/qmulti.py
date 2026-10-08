@@ -13,8 +13,8 @@ Rules:
   - each worker pins CUDA_VISIBLE_DEVICES=<gpu>; `--gpus all` inside a job then means that one GPU;
   - an eval job `<cfg>__<kind>__<pair>` waits until `<cfg>__fit__<pair>` (if that fit id is in jobs.txt) is done
     with rc 0; a failed / cancelled fit marks its evals `skipped-dep`;
-  - an eval whose fit is NOT in this queue (fitted elsewhere, e.g. copied from Lambda) waits for the file
-    $KVT_QUEUE_DIR/ARTIFACTS_READY (created once the artifact copy has finished);
+  - an eval whose fit is NOT in this queue, or whose fit finished before $KVT_QUEUE_DIR/SEEDED_AT (UTC, i.e. on
+    another machine, e.g. Lambda), waits for $KVT_QUEUE_DIR/ARTIFACTS_READY (created once the artifact copy finished);
   - KVT_SHARED_LOCK is set for every job, so concurrent cache/manifest merges serialise (kvt/artifacts.py).
 """
 
@@ -86,14 +86,30 @@ def fit_of(job_id: str) -> str | None:
     return None
 
 
+def read_done_at() -> dict[str, str]:
+    path = Q / "done.txt"
+    out: dict[str, str] = {}
+    if path.exists():
+        for line in path.read_text().splitlines():
+            p = line.split("\t")
+            if len(p) > 2:
+                out[p[0]] = p[2]
+    return out
+
+
 def pick(jobs: list[tuple[str, int, str]], done: dict[str, str]) -> tuple[str, int, str] | None:
     """First eligible job in file order; marks dependents of failed fits as skipped."""
+    done_at = read_done_at()
     ids = {j[0] for j in jobs}
     artifacts_ready = (Q / "ARTIFACTS_READY").exists()
+    seeded = (Q / "SEEDED_AT").read_text().strip() if (Q / "SEEDED_AT").exists() else ""
     for job_id, timeout, cmd in jobs:
         if job_id in done or (Q / "claims" / safe(job_id)).exists():
             continue
         fit = fit_of(job_id)
+        if fit and fit in ids and seeded and done_at.get(fit, "") < seeded and done.get(fit) == "0" \
+                and not artifacts_ready:
+            continue  # fit finished before this queue was seeded (other machine): wait for the artifact copy
         if fit and fit in ids:
             st = done.get(fit)
             if st is None:
