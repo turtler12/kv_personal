@@ -23,6 +23,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import time
 from pathlib import Path
 from typing import Any
 
@@ -61,6 +62,7 @@ class ResultCache:
         self.data: dict[str, dict[str, Any]] = _read(path)
         self._new: dict[str, dict[str, Any]] = {}  # entries computed by this process
         self._dirty = False
+        self._last_flush = time.monotonic()
 
     def get(self, key: str) -> Any | None:
         row = self.data.get(key)
@@ -76,10 +78,17 @@ class ResultCache:
         if self.shard:
             write_json_atomic(shard_path(self.path, self.shard), self._new)
         else:
-            with shared_write_lock():  # no-op unless KVT_SHARED_LOCK is set (multi-worker queues)
+            with shared_write_lock(self.path):  # no-op unless KVT_SHARED_LOCK is set (multi-worker queues)
                 self.data = {**_read(self.path), **self.data}
                 write_json_atomic(self.path, self.data)
         self._dirty = False
+        self._last_flush = time.monotonic()
+
+    def maybe_flush(self, min_interval_s: float) -> None:
+        """flush() at most every ``min_interval_s`` seconds (each flush re-reads and rewrites the whole file);
+        the caller must still call flush() at the end."""
+        if self._dirty and time.monotonic() - self._last_flush >= min_interval_s:
+            self.flush()
 
 
 def merge_shards(run: str, root: Path | None = None) -> int:
@@ -92,7 +101,7 @@ def merge_shards(run: str, root: Path | None = None) -> int:
         main = shard.with_name(shard.name.split(".shard-")[0] + shard.suffix)
         by_main.setdefault(main, []).append(shard)
     for main, shards in by_main.items():
-        with shared_write_lock():
+        with shared_write_lock(main):
             data = _read(main)
             for shard in shards:
                 rows = _read(shard)

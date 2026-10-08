@@ -522,3 +522,47 @@ def _flush_worker(path: str, lock: str, w: int) -> None:
         c = ResultCache(Path(path))
         c.put(f"w{w}-{i}", {"w": w}, {"correct": 1})
         c.flush()
+
+
+class TestCacheFlushThrottle(unittest.TestCase):
+    def test_maybe_flush_throttles_and_flush_writes(self) -> None:
+        import tempfile
+
+        from kvt.cache import ResultCache
+
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "bench.json"
+            c = ResultCache(path)
+            c.put("a", {"x": 1}, {"correct": 1})
+            c.maybe_flush(3600)  # interval not reached -> nothing written yet
+            self.assertFalse(path.exists())
+            c.maybe_flush(0)
+            self.assertEqual(set(json.loads(path.read_text())), {"a"})
+            c.put("b", {"x": 2}, {"correct": 0})
+            c.flush()  # the explicit final flush always writes
+            self.assertEqual(set(json.loads(path.read_text())), {"a", "b"})
+
+
+class TestPerFileLock(unittest.TestCase):
+    """KVT_LOCK_PER_FILE=1: concurrent writers of the SAME file still serialise (no lost rows)."""
+
+    def test_per_file_lock_keeps_all_rows(self) -> None:
+        import multiprocessing as mp
+        import os
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "bench.json")
+            lock = os.path.join(d, "lock")
+            os.environ["KVT_LOCK_PER_FILE"] = "1"
+            try:
+                ctx = mp.get_context("fork")
+                procs = [ctx.Process(target=_flush_worker, args=(path, lock, w)) for w in range(4)]
+                for p in procs:
+                    p.start()
+                for p in procs:
+                    p.join()
+            finally:
+                os.environ.pop("KVT_LOCK_PER_FILE", None)
+            self.assertEqual(len(json.load(open(path))), 4 * 50)
+            self.assertTrue(any(n.startswith("lock.") for n in os.listdir(d)))  # a per-file lock was used

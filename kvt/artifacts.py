@@ -72,11 +72,20 @@ class shared_write_lock:
     unreliable on NFS/geesefs); several queue workers on one machine then serialise their merges.
     Unset (default) = no-op, i.e. the previous single-runner behaviour."""
 
+    def __init__(self, key: Any = None) -> None:
+        # KVT_LOCK_PER_FILE=1: one lock per target file (``key``) instead of one global lock, so writers of
+        # different caches/manifests never wait on each other (opt-in: every process sharing a file must agree)
+        self._key = key
+
     def __enter__(self) -> "shared_write_lock":
         import os
 
         self._fh = None
         lock = os.environ.get("KVT_SHARED_LOCK")
+        if lock and self._key is not None and os.environ.get("KVT_LOCK_PER_FILE"):
+            import hashlib
+
+            lock = f"{lock}.{hashlib.sha1(str(self._key).encode()).hexdigest()[:16]}"
         if lock:
             import fcntl
 

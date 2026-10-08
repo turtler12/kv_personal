@@ -37,6 +37,7 @@ from .registry import gpu_budget_gb, load_model, resolve
 
 _K = 1
 _LAMBDA = 0.01
+_FLUSH_EVERY_S = float(__import__("os").environ.get("KVT_FLUSH_EVERY_S", "60"))
 _STRIDE = 4
 _STANDARDIZE = False
 
@@ -593,12 +594,16 @@ def evaluate_benchmark(
                     correct.setdefault(arm_label, []).append(float(val["correct"]))
                     record_latency(arm_label, ab_lat, comp, lat)
 
-                # Per-prompt durability -> resumable.
+                # Durability -> resumable, at most every KVT_FLUSH_EVERY_S seconds (default 60): each flush
+                # re-reads + rewrites the whole cache file, which on network storage dominated the eval.
                 for st in (aa_store, bb_store, ab_store, aa_lat, bb_lat, ab_lat):
                     if st is not None:
-                        st.flush()
+                        st.maybe_flush(_FLUSH_EVERY_S)
                 if clock is None:  # timing: keep the allocator warm (an emptied cache would put
                     empty_cuda()   # cudaMalloc inside the next prompt's timed region)
+            for st in (aa_store, bb_store, ab_store, aa_lat, bb_lat, ab_lat):  # final flush of this benchmark
+                if st is not None:
+                    st.flush()
             prefixes.clear()
             if clock is not None:
                 empty_cuda()

@@ -144,7 +144,7 @@ def record(rec: MapperRecord) -> None:
 
     from .artifacts import shared_write_lock
 
-    with shared_write_lock():  # no-op unless KVT_SHARED_LOCK is set (multi-worker queues)
+    with shared_write_lock(manifest_path(rec.prefill, rec.decode)):  # no-op unless KVT_SHARED_LOCK is set
         rows = [r for r in _load_manifest(rec.prefill, rec.decode) if r.get("path") != rec.path]
         rows.append(asdict(rec))
         write_json_atomic(manifest_path(rec.prefill, rec.decode), rows)
