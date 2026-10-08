@@ -137,7 +137,8 @@ def records(name: str, revision: str | None = None) -> list[dict[str, Any]]:
         raise ValueError(f"domain pool {name}: preset pins revision {revision}, sidecar has {info.get('sha256')}")
     key = (name, info["sha256"])
     if key not in _RECORDS:
-        rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+        # split on b"\n" only: str.splitlines() also breaks on U+2028/U+0085, which json.dumps leaves unescaped
+        rows = [json.loads(line) for line in path.read_bytes().split(b"\n") if line.strip()]
         if len(rows) != info["docs"]:
             raise ValueError(f"domain pool {name}: {len(rows)} docs on disk, sidecar says {info['docs']}")
         _RECORDS.clear()  # keep one pool resident at a time

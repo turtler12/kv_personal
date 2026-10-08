@@ -201,7 +201,8 @@ def _write_pool(tmp_path, monkeypatch, name="contracts", n=150):
     from kvt import domain
 
     rows = [{"row": i, "id": f"r{i}", "text": f"dom{i} " + "w " * (60 if i % 5 == 0 else 400)} for i in range(n)]
-    payload = "".join(json.dumps(r) + "\n" for r in rows).encode()
+    rows[1]["text"] += "line\u2028sep\x85nel"  # unicode line breaks json.dumps keeps raw: must not split a row
+    payload = "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows).encode()
     domain.pool_dir().mkdir(parents=True)
     domain.pool_path(name).write_bytes(payload)
     domain.meta_path(name).write_text(json.dumps({"docs": n, "sha256": hashlib.sha256(payload).hexdigest()}))
