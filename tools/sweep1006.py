@@ -148,6 +148,8 @@ def job_lines(cfg: str, a: str, b: str, what: list[str]) -> list[str]:
             cmd, t = f"{KV} learn {base} {' '.join(c['learn'])}".rstrip(), 4800
             if c["method"] == "ridge_distill" and c.get("L", 1) >= 16:  # 16k/32k distill ctx: ~3 h / ~7 h on an H100
                 t = 1500 * c["L"]
+            if "--attn-cal-seq-len" in c["learn"]:  # 16k/32k HeteroFold calibration ctx: ~1-2 h incl. the base fit
+                t = max(t, int(c["learn"][c["learn"].index("--attn-cal-seq-len") + 1]) // 2)
         elif w == "needle":
             cmd, t = guard + f"{KV} evaluate-benchmark {base} --benchmarks {' '.join(NEEDLE)} --transfer-split ctx --gpus all", 3600
         elif w == "needleall":
