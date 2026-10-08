@@ -42,6 +42,11 @@ consistently strong transfer: needle ≈ S→S (≈1.0), QA A→B > A→A (beats
    - Rule: when a resource looks scarce, check whether the limit is real (dataset size) or self-imposed (scan window,
      cap, preset default) before concluding "infeasible".
 
+6. **Never `git commit -a` while subagents edit the tree** (06:45 UTC 10-08). Several `git commit -qam "scratchpad: ..."`
+   commits swept a subagent's in-progress kvt/calibration.py / registry.py / CLAUDE.md edits into unrelated commits (without its
+   new module). It was harmless only because the import was lazy; keys were verified unchanged afterwards. Rule: stage explicit
+   paths (`git add <files>`); review `git status` before every commit.
+
 ## Infra & conventions (READ before submitting/stopping jobs)
 - Node: `ubuntu@192.222.54.176` (1× H100 80GB, 221 GB RAM). From ORCD every ssh/git push needs:
   `eval "$(ssh-agent -s)" >/dev/null && ssh-add ~/.ssh/id_ed25519_github` then `ssh -A ...`
