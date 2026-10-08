@@ -63,6 +63,12 @@ FINEWEB = DatasetPin(
     id_key="id",
 )
 
+# FineWeb rows [start, end) reserved for needle2's haystacks (kvt/benchmarks/needle2.py streams from
+# SKIP_ROWS = 200,000; measured with the Qwen3 tokenizer, build_rows consumes rows 200,000..202,288).
+# Calibration must never read these rows: primary scan windows stay below `start` (fineweb-16k scans
+# [0, 160k)) and the long-doc extra pool (kvt/fineweb_long.py) starts at `end`.
+NEEDLE_PROTECTED_ROWS = (200_000, 250_000)
+
 # WikiText-2 for the LM-metric prompts.
 WIKITEXT = DatasetPin(
     dataset_id="Salesforce/wikitext",

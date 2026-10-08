@@ -903,3 +903,9 @@ The drain ETA is still **~12:30–13:30 UTC**.
   Mistake 5 logged. A subagent is building the long-doc pool (rows 250k–2.25M, ≥32,768 chars) + opt-in `extra_pool` presets
   (existing keys unchanged; tier 1 = old window, so lines stay nested). Next GPU priority once it is ready: Recolor 50×32k s16
   (`hf_d50_nocal@fineweb-32k-s16-x`) vs 50×16k, then n400×16k.
+- 06:10 UTC: domain-matched HF datasets (subagent 1): QuALITY → `sedthh/gutenberg_english`@28973b04 sci-fi subset (~1,150 docs
+  ≥16k tokens; drop QuALITY's 204 Gutenberg ids + title match) = FEASIBLE directly. BAMBOO → `allenai/qasper`@fdc9d821 (1,585
+  2019–20 NLP papers, ~1% ≥16k) = needs concatenation (3–4 papers/doc). ContractNLI → `pile-of-law` atticus_contracts (EDGAR,
+  ~18% long; NDAs rare) = general contracts feasible, NDA-only borderline; needs 13-gram filter vs ContractNLI. LongHealth →
+  `AGBonnet/augmented-clinical-notes` (30k case reports, 0 long) = concatenation only, structure differs. Caveat: wherever
+  concatenation is used, concatenate the FineWeb control the same way. Waiting on subagent 2 (embedding retrieval) to synthesise.
