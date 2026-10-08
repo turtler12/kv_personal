@@ -1025,3 +1025,32 @@ Next: 16k distillation context, and 8k on the n200 base (RunPod, 4×H100).
   are re-run as `*rp` job ids, plus n2c. Older numbers for those two configs (Lambda maps) are superseded.
 - **Also at ~09:00:** `ridge@32k-n25-x` hit a GPU OOM in k-selection. Both 32k ridge fits now use `--fit-device cpu` (other ridge points
   are GPU fits; equal to float tolerance). All pending jobs are capped at `OMP_NUM_THREADS=56` (load was 370 on 224 cores).
+
+### HOURLY SUMMARY Thu Oct  8 10:36 UTC 2026
+**Queue:** 104 pending (was 124). 30 done since 09:31, all rc 0, so no failure tails needed. Running: gpu0 `hf_d200@gutenberg-n200` quality; gpu1 `hf_d50_cs32k@32k-x` fit; gpu2 `hf_d50_nocal@32k-x` hellaswag (its n2c finished during this check); gpu3 next job. No idle GPUs.
+**Matched-data n2c 1.7B→8B (1k/8k/32k | pooled log p over the 3 shared lengths). Recolor `hf_d50_nocal`:**
+- 51.2k: 25×32k-x 1.00/.95/.80 −.343; 50×16k(RunPod refit) 1.00/.90/.80 ≈−.28; 100×8k 1.00/1.00/.80 −.205; 200×4k 1.00/1.00/.85 −.152; 800×1k 1.00/1.00/.90 −.115.
+- 102.4k: 50×32k-x NOT IN (only partial rows were in the table when read, so not used); 100×16k(RunPod refit) 1.00/1.00/.80 −.183; 200×8k 1.00/1.00/.80 −.185; 400×4k 1.00/1.00/.85 −.138; 1600×1k 1.00/1.00/.85 −.151.
+**Ridge:**
+- 51.2k: 25×32k-x 1.00/.85/.50 −.685; 50×16k 1.00/.95/.45 ≈−.63; 100×8k 1.00/.85/.55 −.617; 200×4k 1.00/.85/.30 −.901; 800×1k 1.00/.85/.30 −.962.
+- 102.4k: 50×32k-x 1.00/.90/.55 −.595; 100×16k 1.00/.90/.45 −.585; 200×8k 1.00/.90/.60 −.549; 400×4k 1.00/.85/.35 −.812; 1600×1k 1.00/.80/.30 −.996.
+**Paired longest − shortest within each budget (32k Δacc, 32k Δlog p, pooled Δlog p):**
+- Ridge 51.2k (32k-x − 1k): **+.20 [+.05,+.40]**, **+.52 [+.13,+.99]**, **+.28 [+.09,+.52]**.
+- Ridge 102.4k (32k-x − 1k): **+.25 [+.05,+.45]**, **+.78 [+.31,+1.32]**, **+.40 [+.18,+.66]**. Ridge 16k − 1k also helps: pooled +.33 / +.41, CI excludes 0 at both budgets.
+- Recolor 51.2k (32k-x − 1k, from the 09:31 summary): −.10 [−.25,0], **−.50 [−1.09,−.08]**, **−.23 [−.42,−.08]**. 16k − 1k: −.10 [−.25,0], **−.32 [−.67,−.03]**, **−.17 [−.30,−.05]**.
+- Recolor 102.4k: 32k-x − 1k is pending. 16k − 1k: −.05 [−.15,0], −.09 [−.43,+.17], −.03 [−.15,+.05], a tie.
+- **Verdict:** method × doc-length interaction. Ridge clearly gains from longer docs at equal samples. Recolor is flat or worse. Recolor ≥ ridge at every cell (not tested as a paired delta).
+**Domain-matched, 16k-s16-n200, doc-clustered CI:**
+- Gutenberg→QuALITY, Recolor: vs fineweb −.026 [−.059,+.006], a tie. vs A +.084 [+.03,+.13]; fineweb vs A was +.110. hf_d200 gutenberg quality is still running.
+- Contracts→CNLI, Recolor: vs fineweb **−.044 [−.078,−.010]**; vs A +.068 [−.05,+.19].
+- Contracts→CNLI, hf_d200_cs1k_v2: vs fineweb **−.058 [−.097,−.022]**; vs A +.078 [.00,+.17]; fineweb vs A +.136.
+- An earlier n=255 read was a partial eval and has been superseded. Domain-matched data does NOT help: it ties or hurts.
+**16k RunPod re-runs, Recolor (assumes sweep picks the `*rp` rows):**
+- n100 vs n50: LH **+.065 [+.01,+.11]**, CNLI −.020 [−.05,+.01], LONG +.018 n.s., hellaswag +.020 [.00,+.04].
+- vs A: n50 LH −.318, CNLI +.116; n100 LH −.253, CNLI +.096. Both still have a big LongHealth deficit.
+**Flags:**
+- Failures: none.
+- Drain: ~30/h last hour, but long KVLingo fits remain, so still ≥14:00–15:00 UTC.
+- One-knob caveats: Recolor 16k maps are RunPod refits (stats on CPU, like 32k-x), while 1k–8k stats were on GPU. Ridge 32k fits ran on CPU, the other ridge fits on GPU. Both believed to be float tolerance.
+- Clear winner: ridge favours long docs (+.20–.25 32k acc). Nothing beats the baseline for Recolor.
+_Correction to the 10:36 Queue line:_ gpu2 is still running the `hf_d50_nocal@32k-x` **n2c** (started 10:30). gpu3 is the one that started `hf_d50_nocal@32k-x` hellaswag, at 10:34, after the d200 contracts fit and CNLI eval finished (10:32 / 10:34).

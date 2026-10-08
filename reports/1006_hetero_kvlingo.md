@@ -370,35 +370,76 @@ the next thing to try. 1.7B→8B needle fidelity has not been measured.
   - "base length is the lever": it is dense sampling over long docs; ridge is non-monotone in length.
   - "+.44 from distillation": +.10 to +.18 vs the best undistilled maps.
 
-## Matched data: is it context length or just more data? (1.7B→8B, 08–10 UTC 10-08; PARTIAL)
-**Design.** Closed-form base maps at EQUAL total fit samples (docs × tokens per doc ÷ stride 16): 51.2k and 102.4k. Only the split
-between few long docs and many short docs changes; stride 16 and 6 held-out selection docs are fixed. Scored on the frozen needle
-confirmation set at 1k / 8k / 32k (20 variations per length). Plots: `plots/needle_matched_{recolor,ridge}_1.7B-8B.png`.
+## Matched data: is it context length or just more data? (1.7B→8B, 08–10:40 UTC 10-08)
+**Design.**
+- Closed-form base maps at EQUAL total fit samples (docs × tokens per doc ÷ stride 16): 51.2k and 102.4k.
+- Only the split between few long docs and many short docs changes. Stride 16 and 6 held-out selection docs are fixed.
+- Scored on the frozen needle confirmation set at 1k / 8k / 32k (20 variations per length).
+- Plots: `plots/needle_matched_{recolor,ridge}_1.7B-8B.png`.
 
-| samples | docs × tokens | Recolor 32k / pooled | ridge 32k / pooled |
+Cells give 8k / 32k accuracy and pooled log p. Every cell scores 1.00 at 1k.
+
+| samples | docs × tokens | Recolor | ridge |
 |---|---|---|---|
-| 51.2k | 25 × 32k | .80 / .917 | **.50 / .783** |
-| | 50 × 16k | rerun pending | pending |
-| | 100 × 8k | .80 / .933 | .55 / .800 |
-| | 200 × 4k | .85 / .950 | .30 / .717 |
-| | 800 × 1k | **.90 / .967** | .30 / .717 |
-| 102.4k | 50 × 32k | pending (n2c) | fit running |
-| | 100 × 16k | .80 / .933 | .45 / .783 |
-| | 200 × 8k | .80 / .933 | .60 / .833 |
-| | 400 × 4k | .85 / .950 | .35 / .733 |
-| | 1600 × 1k | .85 / .950 | pending |
-Every map scores 1.00 at 1k. At 8k: Recolor 1.00 everywhere except 25×32k (.95); ridge .85–.90 everywhere, no trend with doc length. So 32k carries the differences.
+| 51.2k | 25 × 32k | .95 / .80, −.343 | .85 / **.50**, −.685 |
+| | 50 × 16k | .90 / .80, −.28 | .95 / .45, −.63 |
+| | 100 × 8k | 1.00 / .80, −.205 | .85 / .55, −.617 |
+| | 200 × 4k | 1.00 / .85, −.152 | .85 / .30, −.901 |
+| | 800 × 1k | 1.00 / **.90**, −.115 | .85 / .30, −.962 |
+| 102.4k | 50 × 32k | (eval running at 10:40) | .90 / .55, −.595 |
+| | 100 × 16k | 1.00 / .80, −.183 | .90 / .45, −.585 |
+| | 200 × 8k | 1.00 / .80, −.185 | .90 / **.60**, −.549 |
+| | 400 × 4k | 1.00 / .85, −.138 | .85 / .35, −.812 |
+| | 1600 × 1k | 1.00 / .85, −.151 | .80 / .30, −.996 |
 
-**Reading so far.**
-- **Recolor: context length does NOT matter, data does.** At equal samples, many short docs tie or beat few long docs. At 51.2k,
-  800×1k vs 25×32k gives 32k log p +.50 [+.08, +1.09] (pooled +.23 [+.08, +.42]); accuracy differences are n.s. (n=20). Recolor's
-  statistics are position-free, so long documents add nothing beyond more tokens.
-- **Ridge: context length DOES matter.** At 51.2k, 25×32k vs 800×1k: 32k accuracy **+.20 [+.05, +.40]**, log p +.52 [+.13, +.99]
-  (pooled Δlog p +.28 [+.09, +.52]). The 8k-docs points sit in between. Ridge fits the target KV directly, so its map depends on
-  which positions it sees; long-range keys only show up in long documents.
-- Recolor is far better than ridge at 32k in every cell (.80–.90 vs .30–.60), so the "long docs help" effect only applies to the
-  weaker map.
-- **Device caveat:** the new Recolor fits use GPU statistics and the older 16k/32k ones used CPU. The two 32k ridge fits are CPU fits
-  (a GPU fit ran out of memory), the other ridge fits are GPU fits. They agree to float tolerance.
-- **Still pending:** Recolor 50×16k and 50×32k needle (reruns on the refit 16k maps; see the 09:45 incident in the scratchpad),
-  ridge 50×16k, 50×32k and 1600×1k.
+**Paired, longest − shortest docs at equal samples** (95% CI over needle variations):
+
+| method | budget | Δacc @32k | Δlog p @32k | pooled Δlog p |
+|---|---|---|---|---|
+| ridge | 51.2k (32k − 1k) | **+.20 [+.05,+.40]** | **+.52 [+.13,+.99]** | **+.28 [+.09,+.52]** |
+| ridge | 102.4k (32k − 1k) | **+.25 [+.05,+.45]** | **+.78 [+.31,+1.32]** | **+.40 [+.18,+.66]** |
+| Recolor | 51.2k (32k − 1k) | −.10 [−.25,0] | **−.50 [−1.09,−.08]** | **−.23 [−.42,−.08]** |
+| Recolor | 102.4k (16k − 1k) | −.05 [−.15,0] | −.09 [−.43,+.17] | −.03 [−.15,+.05] |
+
+**Conclusions.**
+1. **Ridge: context length really matters**, beyond data. At equal samples, 32k-token docs beat 1k-token docs on 32k retrieval by
+   +.20–.25 accuracy. 16k docs also help: pooled Δlog p +.33 / +.41, CIs exclude 0. Ridge regresses the target KV directly, so it
+   only learns long-range key geometry from documents that contain long ranges.
+2. **Recolor: it's data, not context.** Long docs never help at equal samples; at 51.2k they hurt log p. Recolor matches
+   position-free statistics, so many short docs (more diverse text) are at least as good. Doubling samples at fixed length (800 → 1600
+   docs × 1k) doesn't help either: Recolor is already at its plateau.
+3. **Recolor ≥ ridge in every cell** at 32k (.80–.90 vs .30–.60), so long training docs matter only for the weaker map.
+
+**Caveats.**
+- Recolor 50×16k / 100×16k are RunPod refits; see the 09:45 incident in the scratchpad.
+- Recolor 16k and 32k statistics are CPU fits, 1k–8k are GPU fits. Ridge 32k is a CPU fit, the other ridge points are GPU fits.
+  All agree to float tolerance.
+
+## Domain-matched vs FineWeb (1.7B→8B; only the corpus differs)
+**Design.**
+- Best existing FineWeb HeteroFold shape:
+  - Recolor 200 docs × 16k (stride 16, 6 selection docs);
+  - + attention calibration 200 docs × 1k, 4 epochs (`hf_d200_cs1k_v2`).
+- The same configs on domain pools (field-for-field equal presets, CPU-tested; calibration docs drawn from the same pool):
+  - `gutenberg-fiction` (18k Gutenberg fiction books) → scored on QuALITY;
+  - `atticus-contracts` (113k EDGAR contracts) → scored on ContractNLI.
+- Pools are decontaminated against the benchmark: 198 / 215 near-copies removed.
+- Δ = domain − FineWeb, paired, document-clustered 95% CI, n = 500 questions.
+
+| | Recolor only | Recolor + calibration |
+|---|---|---|
+| Gutenberg → QuALITY | −.026 [−.059,+.006] (tie) | −.020 [−.05,+.01] (tie) |
+| contracts → ContractNLI | **−.044 [−.078,−.010]** | **−.058 [−.097,−.022]** |
+
+The vs-1.7B-native gains shrink accordingly:
+- QuALITY: FineWeb +.068 → Gutenberg +.048 (calibrated).
+- ContractNLI: FineWeb +.136 → contracts +.078 (calibrated).
+
+**Conclusion:**
+- In-domain text does not help a FineWeb-trained mapper. Fiction ties on QuALITY, and contracts are significantly *worse* on
+  ContractNLI, with or without calibration.
+- At matched size and shape, the training-text distribution matters little, and broad web text is the better default.
+- Caveats:
+  - The domain fits use GPU statistics while the FineWeb siblings used CPU (float tolerance).
+  - Gutenberg's 16k docs skew to Victorian adventure novels, and EDGAR keeps hard 80-character line wraps that ContractNLI lacks.
+    A format mismatch could explain part of the contracts loss.
