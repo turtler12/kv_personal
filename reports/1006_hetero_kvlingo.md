@@ -312,6 +312,11 @@ the next thing to try. 1.7B→8B needle fidelity has not been measured.
 
 ## 3. Controls and caveats
 
+- **Correction (FineWeb scan window).** Long-doc presets only scanned FineWeb-Edu rows 0–160k, to stay clear of the
+  needle haystacks at 200k+. That made 16k-token docs look scarce (324) and 32k fits look impossible. The needle uses only
+  ~2–3k rows, so only rows 200k–250k are now protected. Longer and larger base fits (32k tokens, 400+ docs) now draw from
+  a pool cached from rows 250k–2.25M.
+
 - **DocFinQA** was not added: its 10-K contexts run 40k–400k tokens (beyond Qwen3's 32k window) and its answers
   are free-form numbers.
 - **Correction (scaling design).** Data-scaling sweeps must keep each method's canonical epochs and only add docs.

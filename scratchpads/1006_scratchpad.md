@@ -33,6 +33,15 @@ consistently strong transfer: needle ≈ S→S (≈1.0), QA A→B > A→A (beats
    - Rule: for every contrast, write down what changes and what is held fixed (docs, length, stride,
      selection docs, steps or passes/doc) BEFORE queueing. Total samples may grow; stride may not.
 
+5. **Don't treat a scan window as a dataset limit** (user, 05:50 UTC 10-08).
+   - What went wrong: long-doc presets only scanned FineWeb-Edu rows [0, 160k), because the needle haystacks start at
+     row 200k. I then reported "only 324 docs reach 16k tokens", called Recolor n400 "infeasible", and never tested 32k-token
+     base fits. But FineWeb-Edu sample-10BT has ~9.7M rows, and the needle uses only ~2–3k rows from 200k.
+   - Fix: protect only the needle's rows (200k–250k) and use the rest of FineWeb through a cached long-doc pool
+     (rows 250k–2.25M); 32k-token fits and n400+ are now in the scaling sweep.
+   - Rule: when a resource looks scarce, check whether the limit is real (dataset size) or self-imposed (scan window,
+     cap, preset default) before concluding "infeasible".
+
 ## Infra & conventions (READ before submitting/stopping jobs)
 - Node: `ubuntu@192.222.54.176` (1× H100 80GB, 221 GB RAM). From ORCD every ssh/git push needs:
   `eval "$(ssh-agent -s)" >/dev/null && ssh-add ~/.ssh/id_ed25519_github` then `ssh -A ...`
@@ -889,3 +898,8 @@ The drain ETA is still **~12:30–13:30 UTC**.
 - Winners: none. D8k = baseline.
 - One-knob check OK: D8k vs baseline changes only the doc pool; the running L8k fit's cmd differs from D8k only in `--distill-seq-len 8192`.
 - Next check (~06:35): the L8k fit should be done and n2/LH running. Get the L8k-vs-D8k paired numbers as the evals land.
+
+- 05:50 UTC (user): use the WHOLE FineWeb except the needle's protected rows; test 32k-token base fits first, as part of scaling.
+  Mistake 5 logged. A subagent is building the long-doc pool (rows 250k–2.25M, ≥32,768 chars) + opt-in `extra_pool` presets
+  (existing keys unchanged; tier 1 = old window, so lines stay nested). Next GPU priority once it is ready: Recolor 50×32k s16
+  (`hf_d50_nocal@fineweb-32k-s16-x`) vs 50×16k, then n400×16k.
