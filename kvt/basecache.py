@@ -36,10 +36,19 @@ def base_key(kind: str, prefill: str, decode: str, spec: Any, *, ridge_lambda: f
              dtype: str, fit_device_type: str, **knobs: Any) -> tuple[str, dict[str, Any]]:
     """(hash, key fields) of a base fit. ``spec`` is the run's CalibrationSpec; its store tag is ignored (the tag
     only names the learned stage, which does not affect the base)."""
+    import torch
+
+    from .registry import resolve
+
     untagged = dataclasses.replace(spec, tag="")
-    fields = {"kind": kind, "scheme": SCHEME[kind], "pair": f"{prefill}->{decode}", "base_calib_key": untagged.key(),
+    a, b = resolve(prefill), resolve(decode)
+    fields = {"kind": kind, "scheme": SCHEME[kind], "pair": f"{prefill}->{decode}",
+              "source_revision": a.revision, "target_revision": b.revision,
+              "base_calib_key": untagged.key(), "scan_limit": spec.scan_limit,  # scan_limit is not in the legacy key
               "capture_stride": spec.capture_stride, "ridge_lambda": ridge_lambda, "standardize": standardize,
-              "dtype": dtype, "fit_device_type": fit_device_type, **knobs}
+              "dtype": dtype, "fit_device_type": fit_device_type, "torch": torch.__version__.split("+")[0],
+              # captures run on the GPU in `dtype` even for a CPU fit: never mix GPU models (bf16 kernels differ)
+              "capture_gpu": torch.cuda.get_device_name(0) if torch.cuda.is_available() else "cpu", **knobs}
     h = hashlib.sha256(json.dumps(fields, sort_keys=True).encode()).hexdigest()[:16]
     return h, fields
 
@@ -63,7 +72,7 @@ def load(kind: str, prefill: str, decode: str, h: str, *, device: str = "cpu") -
     try:
         meta = json.loads(js.read_text())
         art = load_mapper_artifact(str(st), device=device)
-    except (OSError, json.JSONDecodeError, ValueError):
+    except Exception:  # noqa: BLE001  torn / partial file (safetensors raises a plain Exception): refit
         return None
     if art.digest() != meta.get("digest"):
         return None  # torn / foreign file: refit
@@ -75,12 +84,17 @@ def save(kind: str, prefill: str, decode: str, h: str, artifact: Any, fields: di
     """Atomically store a freshly fitted base (tmp + rename; concurrent writers write identical content)."""
     if not enabled():
         return
+    import socket
+
     from .artifacts import write_json_atomic
     from .mapper import save_mapper_artifact
 
     st, js = _paths(prefill, decode, kind, h)
-    st.parent.mkdir(parents=True, exist_ok=True)
-    tmp = st.with_name(f".{st.name}.{os.getpid()}.tmp")
-    save_mapper_artifact(artifact, tmp)
-    os.replace(tmp, st)
-    write_json_atomic(js, {**fields, "digest": artifact.digest(), **extra})
+    try:  # a cache write must never fail the (expensive) fit that produced the base
+        st.parent.mkdir(parents=True, exist_ok=True)
+        tmp = st.with_name(f".{st.name}.{socket.gethostname()}.{os.getpid()}.tmp")
+        save_mapper_artifact(artifact, tmp)
+        os.replace(tmp, st)
+        write_json_atomic(js, {**fields, "digest": artifact.digest(), **extra})
+    except Exception as e:  # noqa: BLE001
+        print(f"[warn] base cache write failed ({e!r}); continuing without caching", flush=True)

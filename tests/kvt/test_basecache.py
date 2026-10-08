@@ -133,5 +133,46 @@ class TestBaseCache(unittest.TestCase):
         self.assertEqual([c[1] for c in calls], [2, 3])  # nu=2 fitted once (shared), nu=3 separately
 
 
+# Source pins for the code that produces a cached base. If any of it changes, cached bases may no longer equal a
+# fresh fit: bump kvt.basecache.SCHEME[kind] (invalidates the cache) and then update the pin here.
+BASE_SOURCES = {
+    "ridge_distill_base": ["kvt.learn:_fit_relative_depth_stage", "kvt.distill:fit_relative_depth_base",
+                           "kvt.layer_selection:relative_depth_scores", "kvt.calibration:capture_content_cache",
+                           "kvt.calibration:select_calibration_tokens", "kvt.learn:_heldout_nrmse", "kvt.ridge:"],
+    "heterofold_base": ["kvt.learn:_fit_recolor_stage", "kvt.mapper:fit_heterofold_map",
+                        "kvt.calibration:capture_content_cache", "kvt.calibration:select_calibration_tokens",
+                        "kvt.learn:_heldout_nrmse", "kvt.moment_match:"],
+}
+PINNED = {  # kind -> (SCHEME it was pinned with, source hash)
+    "ridge_distill_base": ("relative-depth-v1", "5b22455172e3ed54"),
+    "heterofold_base": ("recolor-radius4-v1", "5c427431dcceb349"),
+}
+
+
+def _source_hash(kind: str) -> str:
+    import hashlib
+    import importlib
+    import inspect
+
+    h = hashlib.sha256()
+    for ref in BASE_SOURCES[kind]:
+        mod, name = ref.split(":")
+        m = importlib.import_module(mod)
+        h.update(inspect.getsource(getattr(m, name) if name else m).encode())
+    return h.hexdigest()[:16]
+
+
+@unittest.skipUnless(HAVE_TORCH, "torch required")
+class TestBaseCacheSchemePinned(unittest.TestCase):
+    def test_base_fit_code_unchanged_or_scheme_bumped(self) -> None:
+        from kvt import basecache
+
+        for kind, (scheme, src) in PINNED.items():
+            got = _source_hash(kind)
+            if basecache.SCHEME[kind] == scheme:
+                self.assertEqual(got, src, f"{kind}: base-fit code changed -> bump kvt.basecache.SCHEME[{kind!r}] "
+                                           f"and re-pin (new source hash {got})")
+
+
 if __name__ == "__main__":
     unittest.main()

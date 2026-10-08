@@ -23,7 +23,6 @@ from .evaluate import (
     bootstrap_ci, clamp_cosine_roundoff, kl_divergence_from_logits, mean_cosine_similarity,
     perplexity_from_nll, top1_agreement, top_k_overlap,
 )
-from .learn import learn
 from .mapper import load_mapper_artifact
 from .modeling import QwenRotaryAdapter
 from .registry import WIKITEXT, load_model, resolve
@@ -101,9 +100,9 @@ def evaluate_lm(
         if rec is not None:
             _state["artifact"] = load_mapper_artifact(rec.path, device=device)
             _state["digest"] = rec.digest
-        else:
-            lm = learn(prefill_name, decode_name, ridge_lambda=_LAMBDA,
-                       calibration=CALIBRATIONS["fineweb-1k"], device=device, dtype=dtype)
+        else:  # never fit silently from an eval (kvt.evaluate_benchmark.MissingMapperError)
+            raise RuntimeError(f"no fineweb-1k ridge mapper for {prefill_name}->{decode_name}; fit it first: "
+                               f"kvt learn --prefill {prefill_name} --decode {decode_name} --calibration fineweb-1k")
             _state["artifact"] = lm.artifact
             _state["digest"] = lm.artifact.digest()
 

@@ -257,8 +257,7 @@ def _learn_ridge_distill(
     ``ridge_distill`` store namespace with its own selection JSON (``selected_k = nu``). With
     ``calibrate=False`` the relative-depth ridge base is kept as-is (no Stage 2)."""
 
-    from .distill import DistillConfig, distill_artifact, fit_relative_depth_base
-    from .layer_selection import relative_depth_scores
+    from .distill import DistillConfig, distill_artifact
 
     # ridge_distill always calibrates (both the ridge base and the self-distillation) on FineWeb
     # generic text -- never an eval-adjacent dataset (e.g. the QuALITY-train 'quality-4k' preset).
@@ -279,12 +278,16 @@ def _learn_ridge_distill(
     if reuse:  # reuse a completed ridge_distill run (distilled, or base-only if --no-calibrate)
         existing = store.find(prefill, decode, **find_kw)
         if existing is not None:
-            done = True
-            if calibrate:
-                try:
-                    done = bool(json.loads(sel_path.read_text()).get("distilled"))
-                except (json.JSONDecodeError, OSError):
-                    done = False
+            try:
+                stored_distilled = bool(json.loads(sel_path.read_text()).get("distilled"))
+            except (json.JSONDecodeError, OSError):
+                stored_distilled = False
+            done = stored_distilled if calibrate else True
+            if not calibrate and stored_distilled:  # base-only requested, but this key holds a DISTILLED mapper
+                raise ValueError(
+                    f"{prefill}->{decode} ridge_distill slot {spec.key()} holds a distilled mapper but --no-calibrate "
+                    "was requested (same key, different run). Use a store tag naming the base-only run "
+                    "(e.g. kv_..._nod) or a typed RunConfig.")
             if done:
                 art = load_mapper_artifact(existing.path, device=device)
                 return LearnedMapper(art, prefill, decode, existing.k, existing.path)

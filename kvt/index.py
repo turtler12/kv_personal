@@ -165,8 +165,10 @@ def build(mapper_root: Path, cache_root: Path, history: list[str], out_dir: Path
             elif (method, key) in presets:
                 cfg, source = presets[(method, key)], "registered preset + default flags (inferred)"
             archived = "_archive" in sel.parts
-            order = _doc_order(cfg, method, pair, done) if cfg is not None and source != "sidecar" else (
-                "v1" if cfg and cfg.get("legacy_v1_doc_order") else "current")
+            if cfg is not None and source == "sidecar":  # the record's own classification (set at fit / backfill)
+                order = cfg.get("doc_order") or ("v1" if cfg.get("legacy_v1_doc_order") else "current")
+            else:
+                order = _doc_order(cfg, method, pair, done) if cfg is not None else "current"
             if cfg is not None and source == "queue history":
                 cfg = {**cfg, "legacy_v1_doc_order": order == "v1", "doc_order": order}
             status = ("archived" if archived else "unknown-config" if cfg is None else
@@ -248,7 +250,7 @@ def main(argv: list[str] | None = None) -> int:
     import os
 
     ap = argparse.ArgumentParser(prog="python -m kvt.index")
-    ap.add_argument("cmd", choices=["build", "backfill", "archive"])
+    ap.add_argument("cmd", choices=["build", "backfill", "repair-records", "archive"])
     ap.add_argument("--apply", action="store_true", help="backfill: actually write (default: dry run)")
     ap.add_argument("--history", nargs="*", default=None,
                     help="queue job files (default: $KVT_CACHE_ROOT/../q1006*/jobs*)")
@@ -266,6 +268,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"wrote {out}/INDEX.md")
     elif args.cmd == "backfill":
         print(json.dumps(backfill(out, dry_run=not args.apply), indent=1))
+    elif args.cmd == "repair-records":
+        print(json.dumps(repair_records(out, dry_run=not args.apply), indent=1))
     elif args.cmd == "archive":
         print(json.dumps(archive(out, MAPPER_ROOT, CACHE_ROOT, dry_run=not args.apply), indent=1))
     return 0
@@ -352,6 +356,60 @@ def archive(index_dir: Path, mapper_root: Path, cache_root: Path, *, dry_run: bo
     return moved
 
 
+def _rebuilt_record(cfg: dict, m: dict) -> dict:
+    """A config record whose run_hash / calib_key are RECOMPUTED from the typed config (incl. the old-doc-order flag,
+    which changes run_hash), so `RunConfig.from_dict` rebuilds it and the collision guard compares the right hash."""
+    import dataclasses as _dc
+
+    from .runconfig import RunConfig
+
+    core = {k: v for k, v in cfg.items() if k not in ("run_hash", "calib_key", "slug")}
+    rc = _dc.replace(RunConfig.from_dict(core), legacy_v1_doc_order=cfg.get("doc_order") == "v1")
+    provenance = {k: cfg[k] for k in ("calibration_preset", "flags", "legacy_ids", "fit_job_ids", "fit_device",
+                                      "all_run_hashes", "doc_order") if k in cfg}
+    return {**rc.to_dict(), **provenance, "pair": m["pair"], "selected_k": m["selected_k"], "digest": m["digest"],
+            "source": "backfill: queue history (exact queued command, resolved by kvt.runconfig)",
+            "status_at_backfill": m["status"]}
+
+
+def repair_records(index_dir: Path, *, dry_run: bool = True) -> dict[str, int]:
+    """Rebuild every BACKFILLED record from its own typed fields; records that do not round-trip (e.g. the first
+    backfill wrote old-doc-order runs with the current-order run_hash) are moved to <pair>/_archive/records/ and
+    rewritten. Records written by `kvt learn` at fit time are never touched."""
+    import shutil
+    import time
+
+    from .artifacts import write_json_atomic
+    from .runconfig import RunConfig
+
+    counts = {"ok": 0, "repaired": 0, "not_backfill": 0}
+    for line in (index_dir / "mappers.jsonl").read_text().splitlines():
+        m = json.loads(line)
+        sel = Path(m["selection_file"])
+        side = sel.with_name(sel.stem + ".config.json")
+        if not side.exists():
+            continue
+        rec = json.loads(side.read_text())
+        if not str(rec.get("source", "")).startswith("backfill"):
+            counts["not_backfill"] += 1
+            continue
+        try:
+            RunConfig.from_dict(rec)
+            counts["ok"] += 1
+            continue
+        except ValueError:
+            pass
+        fixed = _rebuilt_record(rec, m)
+        RunConfig.from_dict(fixed)  # must round-trip now
+        counts["repaired"] += 1
+        if not dry_run:
+            arch = sel.parent / "_archive" / "records"
+            arch.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(side, arch / f"{side.name}.{int(time.time())}")
+            write_json_atomic(side, fixed)
+    return counts
+
+
 def backfill(index_dir: Path, *, dry_run: bool = True) -> dict[str, int]:
     """Write <selection>.config.json for every indexed mapper that has none, from its queue-history config
     (never from preset inference, never for ambiguous/unknown). Existing records are never touched."""
@@ -369,9 +427,7 @@ def backfill(index_dir: Path, *, dry_run: bool = True) -> dict[str, int]:
                 "current", "legacy-v1-doc-order", "doc-order-uncertain"):
             counts["skipped"] += 1
             continue
-        rec = {**m["config"], "pair": m["pair"], "selected_k": m["selected_k"], "digest": m["digest"],
-               "source": "backfill: queue history (exact queued command, resolved by kvt.runconfig)",
-               "status_at_backfill": m["status"]}
+        rec = _rebuilt_record(m["config"], m)
         if not dry_run:
             write_json_atomic(side, rec)
         counts["written"] += 1

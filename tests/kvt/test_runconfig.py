@@ -60,6 +60,17 @@ class TestLegacyKeysPinned(unittest.TestCase):
                 rc = from_learn_args(method, name, flags)
                 self.assertEqual(RunConfig.from_dict(rc.to_dict()).calib_key(), rc.calib_key(), name)
 
+    def test_old_doc_order_record_rebuilds_with_its_own_hash(self) -> None:
+        from kvt.index import _rebuilt_record
+
+        cfg = {**from_learn_args("ridge_distill", "fineweb-16k-s16-kv-r16-d500", ["--distill-rank", "16",
+                                                                                 "--distill-docs", "500"]).to_dict(),
+               "doc_order": "v1"}
+        rec = _rebuilt_record(cfg, {"pair": "1.7B->8B", "selected_k": 2, "digest": "d", "status": "x"})
+        rc = RunConfig.from_dict(rec)  # round-trips
+        self.assertTrue(rc.legacy_v1_doc_order)
+        self.assertNotEqual(rec["run_hash"], cfg["run_hash"])  # old-order run != current-order run
+
     def test_from_dict_refuses_a_record_that_does_not_rebuild(self) -> None:
         d = from_learn_args("ridge", "fineweb-16k-s16", []).to_dict()
         d["base"]["scan_limit"] += 1  # e.g. a record edited by hand / from a different code version

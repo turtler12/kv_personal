@@ -261,6 +261,18 @@ def _run_shards(argv: list[str] | None, args: argparse.Namespace, gpus: int) -> 
               f"{args.device} now", flush=True)
 
 
+def _git_commit() -> str:
+    """HEAD of the checkout this kvt runs from ('' if unavailable) -- recorded with every fit."""
+    import subprocess
+    from pathlib import Path
+
+    try:
+        return subprocess.run(["git", "-C", str(Path(__file__).resolve().parent), "rev-parse", "HEAD"],
+                              capture_output=True, text=True, timeout=10).stdout.strip()
+    except Exception:  # noqa: BLE001
+        return ""
+
+
 def learn_stage_configs(args: Any) -> tuple[Any, Any]:
     """(attn_calib_config, distill_config) of a parsed `kvt learn` command (also used by `kvt.tokcache warm`)."""
     if args.attn_smoke:
@@ -314,6 +326,13 @@ def main(argv: list[str] | None = None) -> int:
         if not args.run_config and not args.calibration:
             raise SystemExit("kvt learn: pass --calibration <preset> (e.g. fineweb-16k-s16) or --run-config <json>; "
                              "the base documents and their stride are never assumed")
+        if args.run_config:  # the config is the whole run: refuse anything that would be silently ignored
+            stage_flags = [f for f in vars(args) if f.startswith(("distill_", "attn_")) and getattr(args, f) not in (None, False)]
+            conflicts = (["--calibration"] * bool(args.calibration) + ["--stream"] * args.stream
+                         + ["--no-calibrate"] * (not args.calibrate) + ["--center-ridge"] * args.center_ridge
+                         + ["--map-method"] * (args.map_method != "ridge") + [f"--{f.replace('_', '-')}" for f in stage_flags])
+            if conflicts:
+                raise SystemExit(f"kvt learn --run-config: remove {conflicts} (the config defines the whole run)")
 
         records = []
         for decode in args.decode:
@@ -350,7 +369,14 @@ def main(argv: list[str] | None = None) -> int:
                     sel = store.selection_path(args.prefill, decode, lam=rc.ridge_lambda,
                                                stride=_spec.capture_stride, standardize=False,
                                                calib_key=_spec.key(), method=rc.method)
-                sel_before = sel.stat().st_mtime if sel is not None and sel.exists() else None
+                def _mapper_mtimes() -> dict[str, float]:  # did THIS call write a mapper file for the slot?
+                    if sel is None:
+                        return {}
+                    stem = sel.name[len("selection-"):-len(".json")]
+                    head, rest = "-".join(stem.split("-", 3)[:3]), stem.split("-", 3)[3]
+                    return {str(f): f.stat().st_mtime for f in sel.parent.glob(f"mapper-k*-{head}-{rest}.safetensors")}
+
+                mappers_before = _mapper_mtimes()
                 if args.run_config:
                     attn_cfg, distill_cfg = rc.stage_configs()
                     lm = learn(args.prefill, decode, k=args.k, device=args.device, dtype=args.dtype,
@@ -366,7 +392,7 @@ def main(argv: list[str] | None = None) -> int:
                                attn_calib_config=attn_cfg, distill_config=distill_cfg)
                 # provenance next to the selection file (first writer wins: a reused mapper keeps its record).
                 # Never let bookkeeping fail a finished fit.
-                fitted = sel is not None and sel.exists() and (sel_before is None or sel.stat().st_mtime != sel_before)
+                fitted = _mapper_mtimes() != mappers_before  # a reuse only rewrites selection files (ridge select_k)
                 if rc is not None and prior is None and fitted:
                     try:
                         import torch as _torch
@@ -376,7 +402,7 @@ def main(argv: list[str] | None = None) -> int:
                             "selected_k": lm.selected_k, "mapper_path": lm.path, "digest": lm.artifact.digest(),
                             "fit_device": args.fit_device or args.device, "dtype": args.dtype, "gpu": gpu,
                             "calibration_preset": "" if args.run_config else args.calibration,
-                            "source": "kvt learn"})
+                            "git_commit": _git_commit(), "source": "kvt learn"})
                     except Exception as e:  # noqa: BLE001
                         print(f"[warn] could not write run config record: {e!r}", flush=True)
             records.append({"prefill": args.prefill, "decode": decode, "k": lm.selected_k, "path": lm.path})
