@@ -608,19 +608,20 @@ def final_needle(a: str, b: str, cfgs: list[str]) -> None:
     print(f"wrote {out}")
 
 
-MATCHED = {  # Recolor base (no calibration), stride 16, 6 held-out selection docs: equal total samples per panel
-    51200: [("25 docs × 32k", "hf_d50_nocal@fineweb-32k-s16-n25-x"), ("50 × 16k", "hf_d50_nocal@fineweb-16k-s16"),
-            ("100 × 8k", "hf_d50_nocal@fineweb-8k-s16-n100"), ("200 × 4k", "hf_d50_nocal@fineweb-4k-n200"),
-            ("800 × 1k", "hf_d50_nocal@fineweb-1k-s16-n800-sel6")],
-    102400: [("50 docs × 32k", "hf_d50_nocal@fineweb-32k-s16-x"), ("100 × 16k", "hf_d50_nocal@fineweb-16k-s16-n100"),
-             ("200 × 8k", "hf_d50_nocal@fineweb-8k-s16-n200"), ("400 × 4k", "hf_d50_nocal@fineweb-4k-n400"),
-             ("1600 × 1k", "hf_d50_nocal@fineweb-1k-s16-n1600-sel6")],
+MATCHED = {  # equal total samples per panel (docs × tokens/doc ÷ stride 16), 6 held-out selection docs; only the split changes
+    51200: [("25 docs × 32k", "fineweb-32k-s16-n25-x"), ("50 × 16k", "fineweb-16k-s16"), ("100 × 8k", "fineweb-8k-s16-n100"),
+            ("200 × 4k", "fineweb-4k-n200"), ("800 × 1k", "fineweb-1k-s16-n800-sel6")],
+    102400: [("50 docs × 32k", "fineweb-32k-s16-x"), ("100 × 16k", "fineweb-16k-s16-n100"), ("200 × 8k", "fineweb-8k-s16-n200"),
+             ("400 × 4k", "fineweb-4k-n400"), ("1600 × 1k", "fineweb-1k-s16-n1600-sel6")],
 }
+MATCHED_METHODS = {"recolor": ("Recolor", "hf_d50_nocal@"), "ridge": ("ridge", "ridge@")}  # closed-form base maps
 
 
-def matched_plot(a: str, b: str) -> None:
-    """needle_matched_<A>-<B>.png: is it context length or just data? Recolor fits with the SAME total samples
-    (docs × tokens/doc ÷ stride 16) split as few long docs vs many short docs; frozen needle confirmation set."""
+def matched_plot(a: str, b: str, method: str = "recolor") -> None:
+    """needle_matched_<method>_<A>-<B>.png: is it context length or just data? Closed-form fits (Recolor or ridge) with
+    the SAME total samples (docs × tokens/doc ÷ stride 16) split as few long docs vs many short docs; frozen needle
+    confirmation set."""
+    mname, prefix = MATCHED_METHODS[method]
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -636,7 +637,8 @@ def matched_plot(a: str, b: str) -> None:
             for ax, idx in ((top, 0), (bot, 1)):
                 ax.plot(lens, [np.nanmean([v[idx] for v in d.values()]) if d else np.nan for d in per], "-",
                         color=shade, lw=2.2, label=f"native {model}")
-        for (label, cfg), color in zip(lines, cols):
+        for (label, preset), color in zip(lines, cols):
+            cfg = prefix + preset
             per = [rows_transfer(cfg, a, b, x) for x in NEEDLE2C]
             if not any(per):
                 print(f"[skip] {cfg}: no needle2c rows"); continue
@@ -648,14 +650,14 @@ def matched_plot(a: str, b: str) -> None:
                          fmt="-o", color=color, lw=1.8, ms=5, capsize=2, label=lab, alpha=0.9)
             bot.plot(lens, [np.nanmean([v[1] for v in d.values()]) if d else np.nan for d in per], "-o",
                      color=color, lw=1.8, ms=5, label=lab)
-        top.set_title(f"{samples / 1000:.1f}k fit samples (docs × tokens ÷ 16), Recolor {a}→{b}")
+        top.set_title(f"{samples / 1000:.1f}k fit samples (docs × tokens ÷ 16), {mname} {a}→{b}")
         for ax, yl in ((top, "needle accuracy (ctx arm)"), (bot, "mean log p(correct digit)")):
             ax.set_xscale("log", base=2); ax.set_xticks(lens); ax.set_xticklabels([f"{l}k" for l in lens])
             ax.set_xlabel("needle context length (tokens)"); ax.set_ylabel(yl); ax.grid(True, alpha=0.25)
         top.set_ylim(-0.03, 1.05); top.legend(fontsize=8, loc="lower left")
     fig.suptitle("Context length or data? Same samples, stride 16, 6 selection docs; only docs × tokens-per-doc changes "
                  "(frozen confirmation set, 20 variations per length)", fontsize=11)
-    out = PLOTS / f"needle_matched_{a}-{b}.png"
+    out = PLOTS / f"needle_matched_{method}_{a}-{b}.png"
     fig.tight_layout(); fig.savefig(out, dpi=140, bbox_inches="tight"); plt.close(fig)
     print(f"wrote {out}")
 
@@ -1086,7 +1088,8 @@ def main() -> None:
     elif args.cmd in ("n2", "n2c"):
         print("\n".join(needle2_table(a, b, args.cfgs, NEEDLE2 if args.cmd == "n2" else NEEDLE2C)))
     elif args.cmd == "matched_plot":
-        matched_plot(a, b)
+        for method in MATCHED_METHODS:
+            matched_plot(a, b, method)
     elif args.cmd == "methods_plot":
         methods_plot(a, b)
     elif args.cmd == "scaling_evals_plot":
