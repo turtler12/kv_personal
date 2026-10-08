@@ -111,11 +111,17 @@ def select_calibration_tokens(
     elig = max(spec.sequence_length, spec.draw_length)  # docs must reach this length to be eligible
     factor = max(1, elig // 1024)
     oversample = 8 if factor == 1 else 8 * factor * factor
-    from . import evalmatched
+    from . import domain, evalmatched
 
     extra = {}
     count = min(requested * oversample, spec.scan_limit)
-    if evalmatched.is_evalmatched(spec.dataset):  # local eval-matched long-QA corpus (opt-in experiment)
+    if domain.is_domain(spec.dataset):  # local domain-matched pool (kvt/domain.py; opt-in experiment)
+        pool = domain.records(domain.pool_name(spec.dataset), spec.dataset.revision)
+        if len(pool) > spec.scan_limit:
+            raise ValueError(f"domain pool {spec.dataset.dataset_id} has {len(pool)} docs > scan_limit {spec.scan_limit}")
+        extra = {"dataset_loader": lambda *a, **k: pool}
+        count = min(count, len(pool))  # finite pool: the whole pool is ranked whenever the overscan covers it
+    elif evalmatched.is_evalmatched(spec.dataset):  # local eval-matched long-QA corpus (opt-in experiment)
         pool = evalmatched.records(evalmatched.corpus_name(spec.dataset))
         extra = {"dataset_loader": lambda *a, **k: pool}
         count = min(count, len(pool))  # small finite corpus: rank ALL of it, then the length filter
@@ -335,6 +341,12 @@ def _evalmatched_pin(name: str) -> DatasetPin:
     return pin(name)
 
 
+def _domain_pin(name: str) -> DatasetPin:
+    from .domain import pin
+
+    return pin(name)
+
+
 class _Calibrations(dict):
     """Preset table that also resolves ``fineweb-<L>k-<tag>`` on demand: the named preset's base
     docs with a store-key-only ``tag`` (CalibrationSpec.tag), so learned-stage variants (e.g. KVLingo
@@ -439,4 +451,16 @@ CALIBRATIONS: dict[str, CalibrationSpec] = _Calibrations({
     "evalmatched-longhealth_f2": CalibrationSpec(dataset=_evalmatched_pin("longhealth_f2"), sequence_length=2048,
                                                  capture_stride=2, train_sequences=43, selection_prompts=6),
 })
+
+# DOMAIN-MATCHED corpora (kvt/domain.py; opt-in experiment "does the training-document distribution matter?"):
+# each preset is its FineWeb sibling with ONLY the corpus swapped -- identical doc counts (50 train + 6 selection),
+# tokens per doc, eligibility length, capture stride, namespace and scan_limit; extra_pool (a FineWeb-only
+# second tier) is dropped. Learned stages (HeteroFold calibration, KVLingo distillation; sweep suffixes
+# `-hf-...` / `-kv-...` via the resolver) draw from the SAME domain pool (evalmatched.is_evalmatched admits it).
+DOMAIN_POOLS = ("gutenberg-scifi", "gutenberg-sff", "contracts")
+DOMAIN_SIBLINGS = {16: "fineweb-16k-s16", 32: "fineweb-32k-s16-x"}
+for _pool in DOMAIN_POOLS:
+    for _L, _sib in DOMAIN_SIBLINGS.items():
+        CALIBRATIONS[f"domain-{_pool}-{_L}k-s16"] = replace(CALIBRATIONS[_sib], dataset=_domain_pin(_pool),
+                                                            extra_pool="")
 DEFAULT_CALIBRATION = "fineweb-1k"

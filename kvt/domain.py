@@ -10,13 +10,17 @@ Pools (each matched to one long-QA benchmark, built from a pinned HF revision):
 
   - ``gutenberg-scifi`` (QuALITY: pulp sci-fi stories): ``sedthh/gutenberg_english`` books whose Gutenberg
     metadata marks science fiction -- LCSH ``subjects`` containing "Science fiction" OR the ``bookshelves``
-    "Science Fiction" shelf. sedthh already strips the PG header/footer; any remaining ``*** START/END OF``
+    "Science Fiction" shelf. Only ~450 such works reach 32k tokens (most are magazine short stories), too few
+    for KVLingo at 32k (56 base + 525 distillation docs), hence also
+  - ``gutenberg-sff`` (same source/cleaning): science fiction OR fantasy fiction/literature OR utopias/dystopias
+    (speculative fiction), which supports 32k.
+    sedthh already strips the PG header/footer; any remaining ``*** START/END OF``
     blocks, "End of (the) Project Gutenberg ..." tails and paragraphs mentioning Project Gutenberg (license
     text) are removed, page/illustration markers dropped, and sedthh's line format (soft wrap = 2 CRLFs,
     paragraph = 1 CRLF) is unwrapped to plain paragraphs.
   - ``contracts`` (ContractNLI: NDAs from EDGAR): ``pile-of-law/pile-of-law`` ``atticus_contracts`` (EDGAR
-    material contracts), rows [0, CONTRACT_ROWS) of shard ``train.atticus_contracts.0``; NBSPs/space runs and
-    image references normalised.
+    material contracts), rows [0, CONTRACT_ROWS) of shards ``train.atticus_contracts.{0,1}`` (concatenated);
+    NBSPs/space runs and image references normalised.
 
 Filters, in order: clean -> keep docs with >= MIN_CHARS chars -> truncate to MAX_CHARS chars (at a space) ->
 dedupe (normalised-prefix key; for Gutenberg also normalised title+author) -> DECONTAMINATE: drop every doc
@@ -27,7 +31,7 @@ Files: ``$HF_HOME/kvt-raw/domain/<pool>-v1.jsonl`` (``{row, id, text}`` per kept
 sidecar ``<pool>-v1.json`` (source pin, filter counts, decontamination details, sha256, Qwen3 length counts).
 The pool's DatasetPin revision is the jsonl sha256 (from the sidecar), so a rebuilt pool changes every key.
 
-Build (CPU; run on the pod):  python -m kvt.domain build <pool> [--procs 16]   (idempotent; then `stats`)
+Build (CPU; run on the pod):  python -m kvt.domain build [pool ...] [--procs 16]   (idempotent; + length stats)
 """
 
 from __future__ import annotations
@@ -50,31 +54,37 @@ from .registry import DatasetPin
 PREFIX = "kvt-domain/"
 VERSION = "v1"
 SPLIT = "train"
-MIN_CHARS = 2_048            # complete for >= 1,024-token eligibility at >= 2 chars/token (checked by `stats`)
+MIN_CHARS = 1_024            # complete for >= 1,024-token eligibility (a token spans >= 1 char outside rare unicode)
 MAX_CHARS = 6 * 32_768       # 196,608 chars: >= 32,768 tokens for any doc under 6 chars/token (checked by `stats`)
 NGRAM = 13
-CONTRACT_ROWS = 40_000
+CONTRACT_ROWS = 200_000
 LENGTHS = (1_024, 16_384, 32_768)
 
 
 @dataclass(frozen=True)
 class Source:
+    kind: str                     # "gutenberg" | "contracts" (reader + cleaner)
     dataset_id: str
     revision: str
     files: tuple[str, ...]
     bench: str
-    rows: tuple[int, int] | None = None
+    rows: tuple[int, int] | None = None   # absolute rows over the concatenated files
+    match: tuple[str, ...] = ()   # gutenberg: keep a book iff METADATA subjects/bookshelves contain any of these
     note: str = ""
 
 
+_GUTENBERG = ("sedthh/gutenberg_english", "28973b04f28fd7be4a6186a042bc26159d4366ca", ("data/*.parquet",), "quality")
+_SFF = ("science fiction", "fantasy fiction", "fantasy literature", "utopias", "utopian fiction", "dystopias")
 SOURCES: dict[str, Source] = {
-    "gutenberg-scifi": Source(
-        "sedthh/gutenberg_english", "28973b04f28fd7be4a6186a042bc26159d4366ca", ("data/*.parquet",), "quality",
-        note="METADATA.subjects contains 'science fiction' OR METADATA.bookshelves contains 'science fiction'"),
+    "gutenberg-scifi": Source("gutenberg", *_GUTENBERG, match=("science fiction",),
+                              note="METADATA.subjects or METADATA.bookshelves contains 'science fiction'"),
+    "gutenberg-sff": Source("gutenberg", *_GUTENBERG, match=_SFF,
+                            note=f"METADATA.subjects or METADATA.bookshelves contains any of {list(_SFF)}"),
     "contracts": Source(
-        "pile-of-law/pile-of-law", "2e96169e7e4b43f8ea36230515ebb44b27423b94",
-        ("data/train.atticus_contracts.0.jsonl.xz",), "contractnli", rows=(0, CONTRACT_ROWS),
-        note="atticus_contracts (EDGAR material contracts), shard 0 rows [0, CONTRACT_ROWS)"),
+        "contracts", "pile-of-law/pile-of-law", "2e96169e7e4b43f8ea36230515ebb44b27423b94",
+        ("data/train.atticus_contracts.0.jsonl.xz", "data/train.atticus_contracts.1.jsonl.xz"), "contractnli",
+        rows=(0, CONTRACT_ROWS),
+        note="atticus_contracts (EDGAR material contracts), rows [0, CONTRACT_ROWS) of shards 0+1 concatenated"),
 }
 
 
@@ -212,7 +222,7 @@ def _files(src: Source) -> list[Path]:
 def _raw(name: str) -> Iterator[dict[str, Any]]:
     """(row, id, text, extra) in source order; ``row`` = absolute row of the source file(s)."""
     src = SOURCES[name]
-    if name == "gutenberg-scifi":
+    if src.kind == "gutenberg":
         import pyarrow.parquet as pq
 
         row = 0
@@ -222,22 +232,27 @@ def _raw(name: str) -> Iterator[dict[str, Any]]:
             del t
             for text, meta in zip(texts, metas):
                 m = json.loads(meta)
-                if ("science fiction" in str(m.get("subjects", "")).lower()
-                        or "science fiction" in str(m.get("bookshelves", "")).lower()):
+                tags = f"{m.get('subjects', '')};{m.get('bookshelves', '')}".lower()
+                if any(x in tags for x in src.match):
                     yield {"row": row, "id": f"pg{m['text_id']}", "text": text,
                            "title": str(m.get("title", "")), "authors": str(m.get("authors", ""))}
                 row += 1
-    elif name == "contracts":
+    elif src.kind == "contracts":
         import lzma
 
         start, end = src.rows
-        (f,) = _files(src)
-        with lzma.open(f, "rt", encoding="utf-8") as fh:
-            for row, line in enumerate(fh):
-                if row >= end:
-                    break
-                if row >= start:
-                    yield {"row": row, "id": f"atticus0-{row}", "text": json.loads(line)["text"]}
+        row = 0
+        for f in _files(src):
+            shard = re.search(r"\.(\d+)\.jsonl", f.name).group(1)
+            with lzma.open(f, "rt", encoding="utf-8") as fh:
+                for i, line in enumerate(fh):
+                    if row >= end:
+                        return
+                    if row >= start:
+                        yield {"row": row, "id": f"atticus{shard}-{i}", "text": json.loads(line)["text"]}
+                    row += 1
+        if row < end:
+            raise RuntimeError(f"{name}: source ended at row {row}, expected {end}")
     else:
         raise KeyError(name)
 
@@ -270,12 +285,12 @@ def benchmark_docs(bench: str) -> list[tuple[str, str]]:
 # ---- build ----
 
 _BENCH: set[int] = set()   # benchmark n-gram hashes, inherited by forked workers
-_CLEAN = {"gutenberg-scifi": clean_gutenberg, "contracts": clean_contract}
+_CLEAN = {"gutenberg": clean_gutenberg, "contracts": clean_contract}
 
 
 def _work(args: tuple[str, dict[str, Any]]) -> dict[str, Any]:
     name, rec = args
-    text = truncate(_CLEAN[name](rec["text"]))
+    text = truncate(_CLEAN[SOURCES[name].kind](rec["text"]))
     out = {k: v for k, v in rec.items() if k != "text"} | {"chars": len(text)}
     if len(text) < MIN_CHARS:
         return out | {"short": True}
@@ -293,7 +308,7 @@ def _params(name: str) -> dict[str, Any]:
     s = SOURCES[name]
     return {"pool": name, "version": VERSION, "source": s.dataset_id, "source_revision": s.revision,
             "source_files": list(s.files), "source_rows": list(s.rows) if s.rows else None, "filter": s.note,
-            "bench": s.bench, "min_chars": MIN_CHARS, "max_chars": MAX_CHARS, "ngram": NGRAM}
+            "bench": s.bench, "match": list(s.match), "min_chars": MIN_CHARS, "max_chars": MAX_CHARS, "ngram": NGRAM}
 
 
 def build(name: str, *, procs: int = 16, log: Any = print) -> dict[str, Any]:
@@ -331,7 +346,7 @@ def build(name: str, *, procs: int = 16, log: Any = print) -> dict[str, Any]:
                 continue
             counts["truncated"] += r["chars"] >= MAX_CHARS - 1000
             title = re.sub(r"\W+", " ", f"{r.get('title', '')}|{r.get('authors', '')}".lower()).strip()
-            if r["key"] in seen_keys or (name == "gutenberg-scifi" and title in seen_titles):
+            if r["key"] in seen_keys or (SOURCES[name].kind == "gutenberg" and title in seen_titles):
                 counts["dropped_duplicate"] += 1
                 continue
             seen_keys.add(r["key"])
@@ -411,8 +426,8 @@ if __name__ == "__main__":
     ap.add_argument("--procs", type=int, default=16)
     a = ap.parse_args()
     for p in a.pools:
-        res = build(p, procs=a.procs, log=lambda m: print(m, flush=True)) if a.cmd == "build" else stats(p, procs=a.procs)
-        if a.cmd == "stats":
-            print(json.dumps({p: res}), flush=True)
+        if a.cmd == "build":
+            build(p, procs=a.procs, log=lambda m: print(m, flush=True))
+        print(json.dumps({p: stats(p, procs=a.procs)}), flush=True)  # Qwen3 length counts -> sidecar
     sys.stdout.flush()
     os._exit(0)  # HF download threads can hang interpreter exit

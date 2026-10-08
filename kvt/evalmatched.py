@@ -210,7 +210,12 @@ def pin(name: str) -> DatasetPin:
 
 
 def is_evalmatched(dataset: DatasetPin) -> bool:
-    return dataset.dataset_id.startswith(PREFIX)
+    """True for an opt-in LOCAL calibration corpus: an eval-matched corpus (this module) or a domain-matched pool
+    (kvt/domain.py). learn's FineWeb-only ridge_distill guard admits these, and KVLingo distillation draws its
+    docs from the SAME corpus instead of FineWeb (kvt/distill.py). Selection dispatches on kvt.domain.is_domain."""
+    from .domain import is_domain
+
+    return dataset.dataset_id.startswith(PREFIX) or is_domain(dataset)
 
 
 if __name__ == "__main__":
