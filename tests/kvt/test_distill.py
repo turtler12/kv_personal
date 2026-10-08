@@ -137,11 +137,11 @@ class TestFineWebGuard(unittest.TestCase):
         """ridge_distill must refuse an eval-adjacent (non-FineWeb) calibration before loading models."""
         from dataclasses import replace
 
-        from kvt.calibration import CalibrationSpec
+        from kvt.calibration import FINEWEB_1K
         from kvt.learn import _learn_ridge_distill
         from kvt.registry import WIKITEXT
 
-        non_fineweb = replace(CalibrationSpec(), dataset=WIKITEXT)
+        non_fineweb = replace(FINEWEB_1K, dataset=WIKITEXT)
         with self.assertRaises(ValueError) as ctx:
             _learn_ridge_distill(
                 "1.7B", "4B", spec=non_fineweb, ridge_lambda=0.01, standardize=False, reuse=False,

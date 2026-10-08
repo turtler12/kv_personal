@@ -194,7 +194,7 @@ class RunConfig:
 
     def calibration_spec(self) -> Any:
         """The CalibrationSpec (base docs + store tag) the mapper is keyed by."""
-        from .calibration import CALIBRATIONS, CalibrationSpec
+        from .calibration import CALIBRATIONS, NAMESPACE, CalibrationSpec
         from .registry import FINEWEB
 
         if self._preset:  # exact legacy replay: resolve the historical preset name
@@ -210,7 +210,7 @@ class RunConfig:
             dataset = pin(b.corpus.split(":", 1)[1])
         else:
             raise ValueError(f"unknown corpus {b.corpus!r}")
-        ns = CalibrationSpec().namespace + (f"-ns{b.reseed}" if b.reseed else "")
+        ns = NAMESPACE + (f"-ns{b.reseed}" if b.reseed else "")
         return CalibrationSpec(dataset=dataset, train_sequences=b.n_train, selection_prompts=b.n_select,
                                sequence_length=b.context_len, capture_stride=b.stride, scan_limit=b.scan_limit,
                                namespace=ns, dedupe=b.dedupe, chat_wrap=b.chat_wrap, tag=self.tag(),
@@ -315,7 +315,7 @@ class RunConfig:
 def base_from_spec(spec: Any) -> BaseFit:
     """BaseFit with every field explicit, from a resolved CalibrationSpec."""
     from . import domain, evalmatched
-    from .calibration import CalibrationSpec
+    from .calibration import NAMESPACE
     from .registry import FINEWEB
 
     if spec.dataset == FINEWEB:
@@ -326,7 +326,7 @@ def base_from_spec(spec: Any) -> BaseFit:
         corpus = f"evalmatched:{evalmatched.corpus_name(spec.dataset)}"
     else:
         raise ValueError(f"unknown corpus pin {spec.dataset}")
-    root = CalibrationSpec().namespace
+    root = NAMESPACE
     reseed = 0
     if spec.namespace != root:
         if not spec.namespace.startswith(root + "-ns"):
@@ -420,3 +420,36 @@ RunConfig.learn_args = learn_args  # type: ignore[attr-defined]
 
 def with_store_tag(rc: RunConfig, tag: str | None) -> RunConfig:
     return dataclasses.replace(rc, store_tag=tag)
+
+
+# ----------------------------------------------------------------------------------------------- registry
+def registry_root() -> "Path":
+    """Directory of registered run configs (``rc-<run_hash>.json``): $KVT_RUNCONFIG_ROOT, default
+    $KVT_MAPPER_ROOT/../runconfigs."""
+    import os
+    from pathlib import Path
+
+    from .store import MAPPER_ROOT
+
+    return Path(os.environ.get("KVT_RUNCONFIG_ROOT", str(MAPPER_ROOT.parent / "runconfigs")))
+
+
+def register(rc: RunConfig) -> str:
+    """Save ``rc`` as ``rc-<run_hash>`` (idempotent) and return that name. The name works everywhere a calibration
+    preset name does (``kvt evaluate-benchmark --calibration rc-<hash>``, store lookups, arm labels)."""
+    from .artifacts import write_json_atomic
+
+    name = f"rc-{rc.run_hash()}"
+    path = registry_root() / f"{name}.json"
+    if not path.exists():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        write_json_atomic(path, rc.to_dict())
+    return name
+
+
+def load_registered(name: str) -> RunConfig:
+    path = registry_root() / f"{name}.json"
+    if not path.exists():
+        raise KeyError(f"run config {name} is not registered under {registry_root()} (kvt learn --run-config "
+                       "registers it)")
+    return RunConfig.from_dict(json.loads(path.read_text()))

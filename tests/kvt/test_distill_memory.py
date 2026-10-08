@@ -272,7 +272,7 @@ class TestDistillMemoryExactness(unittest.TestCase):
         from types import SimpleNamespace
         from unittest import mock
 
-        from kvt.calibration import CalibrationSpec
+        from kvt.calibration import FINEWEB_1K
         from kvt.distill import DistillConfig, distill_artifact
 
         models = {"S": _model(3, seed=1, hidden=48), "T": _model(4, seed=2, hidden=64)}
@@ -283,7 +283,7 @@ class TestDistillMemoryExactness(unittest.TestCase):
                             distill_seq_len=40, continuation_len=8, distill_rank=4, lr=1e-2)
         with mock.patch("kvt.registry.load_model", lambda name, **kw: SimpleNamespace(model=models[name], tokenizer=None)), \
                 mock.patch("kvt.calibration.disjoint_docs", lambda *a, **kw: (docs[2:], docs[:2])):
-            art = distill_artifact("S", "T", base, k=2, calibration=CalibrationSpec(), device="cpu",
+            art = distill_artifact("S", "T", base, k=2, calibration=FINEWEB_1K, device="cpu",
                                    dtype="float32", config=cfg)
         self.assertEqual(art.metadata["stage"], "distilled")
         self.assertEqual(len(art.layer_maps), 4)

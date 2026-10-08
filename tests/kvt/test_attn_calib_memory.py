@@ -77,7 +77,7 @@ def _reference_module():
 
 
 def _run(mod, seq: int = 48):
-    from kvt.calibration import CalibrationSpec
+    from kvt.calibration import FINEWEB_1K
 
     models = {"S": _model(3, seed=1, hidden=48), "T": _model(4, seed=2, hidden=64)}
     g = torch.Generator().manual_seed(7)
@@ -87,7 +87,7 @@ def _run(mod, seq: int = 48):
     torch.manual_seed(123)
     with mock.patch("kvt.registry.load_model", lambda name, **kw: SimpleNamespace(model=models[name], tokenizer=None)), \
             mock.patch("kvt.calibration.disjoint_docs", lambda *a, **kw: (docs[2:], docs[:2])):
-        return mod.calibrate_artifact("S", "T", base, k=0, calibration=CalibrationSpec(), device="cpu",
+        return mod.calibrate_artifact("S", "T", base, k=0, calibration=FINEWEB_1K, device="cpu",
                                       dtype="float32", config=cfg)
 
 

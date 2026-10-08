@@ -43,7 +43,7 @@ def select_k(
     decode: str,
     *,
     candidates: Sequence[int] = (1, 2, 4),
-    calibration: Any = DEFAULT_CALIBRATION,
+    calibration: Any,
     device: str = "cuda:0",
     dtype: str = "bfloat16",
     map_method: str = "ridge",

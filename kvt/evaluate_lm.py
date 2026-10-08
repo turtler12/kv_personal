@@ -15,7 +15,7 @@ import numpy as np
 from . import arm as arm_mod
 from . import cache as cache_mod
 from . import store
-from .calibration import CalibrationSpec
+from .calibration import CALIBRATIONS, CalibrationSpec
 from .decode import (
     _torch, empty_cuda, greedy_rollout, model_device, score_continuation, token_agreement,
 )
@@ -81,7 +81,7 @@ def evaluate_lm(
     torch = _torch()
     source_pin = resolve(prefill_name)
     target_pin = resolve(decode_name)
-    calib_key = CalibrationSpec(capture_stride=_STRIDE).key()
+    calib_key = CALIBRATIONS["fineweb-1k"].key()
     rec = store.find(prefill_name, decode_name, lam=_LAMBDA, stride=_STRIDE,
                      standardize=_STANDARDIZE, calib_key=calib_key)
     digest = rec.digest if rec else None
@@ -103,7 +103,7 @@ def evaluate_lm(
             _state["digest"] = rec.digest
         else:
             lm = learn(prefill_name, decode_name, ridge_lambda=_LAMBDA,
-                       capture_stride=_STRIDE, device=device, dtype=dtype)
+                       calibration=CALIBRATIONS["fineweb-1k"], device=device, dtype=dtype)
             _state["artifact"] = lm.artifact
             _state["digest"] = lm.artifact.digest()
 

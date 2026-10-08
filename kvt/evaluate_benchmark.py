@@ -190,7 +190,7 @@ def _missing(prefill: str, decode: str, calibration: str, map_method: str) -> Mi
         "fitted from an eval, and only with --fit-missing.")
 
 
-def ensure_mappers(prefill_name: str, decode_names: Sequence[str], *, calibration: str = DEFAULT_CALIBRATION,
+def ensure_mappers(prefill_name: str, decode_names: Sequence[str], *, calibration: str,
                    k: int | None = None, device: str = "cuda:0", dtype: str = "bfloat16",
                    map_method: str = "ridge", fit_missing: bool = False) -> None:
     """Check every mapper exists before sharding (parallel workers only ever READ the store). A missing mapper
@@ -375,7 +375,7 @@ def evaluate_benchmark(
     option_format: str = "text",
     native_sink: int = 0,
     native_window: int = 0,
-    calibration: str = DEFAULT_CALIBRATION,
+    calibration: str,
     key_renorm: bool = False,
     k: int | None = None,
     device: str = "cuda:0",

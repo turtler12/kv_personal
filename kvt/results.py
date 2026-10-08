@@ -14,7 +14,7 @@ import numpy as np
 
 from . import cache as cache_mod
 from . import store
-from .calibration import CalibrationSpec
+from .calibration import CALIBRATIONS, CalibrationSpec
 from .registry import resolve
 
 _AMORTIZED = "amortized-ctx-v1"
@@ -23,7 +23,7 @@ _LAMBDA, _STRIDE, _STANDARDIZE = 0.01, 4, False
 
 def selected_digest(prefill: str, decode: str) -> str | None:
     rec = store.find(prefill, decode, lam=_LAMBDA, stride=_STRIDE, standardize=_STANDARDIZE,
-                     calib_key=CalibrationSpec(capture_stride=_STRIDE).key())
+                     calib_key=CALIBRATIONS["fineweb-1k"].key())
     return rec.digest if rec else None
 
 

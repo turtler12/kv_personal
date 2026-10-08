@@ -24,7 +24,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_learn.add_argument("--run-config", default=None,
                          help="JSON file with a full typed run config (kvt/runconfig.py RunConfig.to_dict()); "
                               "replaces --map-method/--calibration/stage flags")
-    p_learn.add_argument("--calibration", default="fineweb-1k",
+    p_learn.add_argument("--calibration", default=None,
                          help="calibration preset (kvt.calibration.CALIBRATIONS), e.g. quality-4k")
     p_learn.add_argument("--stream", action="store_true",
                          help="streamed sufficient-statistics fit (any amount of calibration data, constant "
@@ -118,10 +118,13 @@ def build_parser() -> argparse.ArgumentParser:
                          help="ctx mode: B computes the first S context tokens natively (attention sink)")
     p_bench.add_argument("--native-window", type=int, default=0,
                          help="ctx mode: B natively processes the last W context tokens (earlier hand-off)")
-    p_bench.add_argument("--calibration", default="fineweb-1k",
+    p_bench.add_argument("--calibration", default=None,
                          help="mapper calibration preset; non-default arms are labelled A->B...@<name>")
     p_bench.add_argument("--k", type=int, default=None,
                          help="use this cached k instead of the held-out-NRMSE selection (arms get '@k<k>')")
+    p_bench.add_argument("--run-config", default=None,
+                         help="JSON run config (kvt/runconfig.py): evaluates its mapper (sets --calibration "
+                              "rc-<run_hash> and --map-method from the config)")
     p_bench.add_argument("--fit-missing", action="store_true",
                          help="closed-form ridge only: fit a missing mapper instead of failing (learned-stage "
                               "mappers must always be fitted by `kvt learn` with their full config)")
@@ -163,7 +166,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_sel.add_argument("--prefill", required=True)
     p_sel.add_argument("--decode", required=True, action="append")
     p_sel.add_argument("--candidates", nargs="+", type=int, default=[1, 2, 4])
-    p_sel.add_argument("--calibration", default="fineweb-1k")
+    p_sel.add_argument("--calibration", required=True, help="calibration preset of the fitted candidates")
     p_sel.add_argument("--map-method", choices=["ridge", "heterofold", "ridge_distill", "rwridge"], default="ridge")
 
     p_front = sub.add_parser("frontier", help="accuracy-vs-latency frontier plot per benchmark")
@@ -308,6 +311,10 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "learn":
         from .learn import learn
 
+        if not args.run_config and not args.calibration:
+            raise SystemExit("kvt learn: pass --calibration <preset> (e.g. fineweb-16k-s16) or --run-config <json>; "
+                             "the base documents and their stride are never assumed")
+
         records = []
         for decode in args.decode:
             from .calibration import CALIBRATIONS
@@ -327,6 +334,9 @@ def main(argv: list[str] | None = None) -> int:
                     import json as _json
 
                     rc = RunConfig.from_dict(_json.loads(open(args.run_config).read()))
+                    from .runconfig import register
+
+                    print(f"run config {register(rc)}: {rc.slug()}", flush=True)
                 else:  # legacy preset + flags: resolving the typed config must never block a fit
                     try:
                         rc = from_parsed_args(args)
@@ -383,6 +393,15 @@ def main(argv: list[str] | None = None) -> int:
         _emit(report, tables.render_lm_table(report), as_json=args.json, command="evaluate-lm")
         return 0
     if args.command == "evaluate-benchmark":
+        if args.run_config:  # typed config -> its registered name + method (overrides --calibration/--map-method)
+            import json as _json
+
+            from .runconfig import RunConfig, register
+
+            _rc = RunConfig.from_dict(_json.loads(open(args.run_config).read()))
+            args.calibration, args.map_method = register(_rc), _rc.method
+        if not args.calibration:
+            raise SystemExit("kvt evaluate-benchmark: pass --calibration <preset | rc-<hash>> or --run-config <json>")
         from .evaluate_benchmark import evaluate_benchmark
 
         unknown = [b for b in args.benchmarks if b not in list_benchmarks()]

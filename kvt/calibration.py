@@ -24,27 +24,27 @@ from .registry import FINEWEB, DatasetPin
 
 @dataclass(frozen=True, slots=True)
 class CalibrationSpec:
-    """Calibration selection matching the original config (configs/kv-transfer/*.yaml).
+    """The documents (and their capture) a mapper's BASE fit uses. Every doc-defining field is REQUIRED -- nothing
+    about the data is ever assumed (in particular not the capture stride). Prefer building runs through the typed
+    ``kvt.runconfig.RunConfig``; this spec is what the mapper store keys on (``key()``).
 
-    Defaults reproduce the research fit: 50 train docs (train_prompts) selected from a
-    600-candidate deterministic window (requested = train+selection = 75, candidate = 75*8)
-    under the DEFAULT namespace, tokenized to exactly 1024 tokens, strided by 4.
+    Historical note: the original research config was 50 train + 25 selection FineWeb docs x 1024 tokens at
+    stride 4 from a 10k-row window (preset ``fineweb-1k`` / ``FINEWEB_1K``).
     """
 
+    train_sequences: int               # fit documents
+    selection_prompts: int             # held-out documents for k-selection / NRMSE (also widens the candidate window)
+    sequence_length: int               # tokens per document
+    capture_stride: int                # every stride-th position of a document is a fit sample
+    scan_limit: int                    # rows of the corpus window scanned for eligible documents (NOT in the key)
     dataset: DatasetPin = FINEWEB
-    train_sequences: int = 50          # counts.train_prompts
-    selection_prompts: int = 25        # data.selection_prompts (affects candidate window)
-    sequence_length: int = 1024        # data.calibration_sequence_length
-    capture_stride: int = 4            # transfer.capture_stride
-    scan_limit: int = 10_000           # data.scan_limit
-    namespace: str = "qwen3-kv-transfer-v1"  # data.py default (original passed none)
+    namespace: str = "qwen3-kv-transfer-v1"  # selection namespace (re-seeding appends "-ns<N>")
     dedupe: bool = False               # drop repeated documents (datasets with one row per question)
     # Chat-format calibration: each sequence = user-turn header + document + end-of-turn + assistant
     # header (Qwen3 template, thinking off), so the mapper sees every chat special token.
     chat_wrap: bool = False
-    # Store-key tag ONLY: distinguishes runs that share the SAME base calibration docs but differ in a
-    # learned-stage knob (HeteroFold --attn-cal-train / KVLingo --distill-docs), so their mappers and
-    # selections don't overwrite each other. Does not affect document selection; empty = old keys.
+    # Store-key tag ONLY: names the LEARNED stage of runs that share these base docs (legacy free text such as
+    # "kv-r16-d500-L8k-D8k-v2"; typed RunConfigs generate a collision-proof one). Does not affect the documents.
     tag: str = ""
     # Eligibility length for document selection (0 = sequence_length). When > sequence_length, docs are
     # selected among those reaching draw_length and then truncated to sequence_length -- so a shorter
@@ -333,26 +333,18 @@ def capture_content_cache(
     return keys, values
 
 
-def fineweb_at(length: int, *, train_sequences: int = 50, selection_prompts: int = 25,
-               scan_limit: int | None = None) -> CalibrationSpec:
-    """FineWeb-Edu calibration at an arbitrary sequence length (the SAME corpus as fineweb-1k).
+def fineweb_at(length: int, *, stride: int, train_sequences: int, selection_prompts: int,
+               scan_limit: int) -> CalibrationSpec:
+    """FineWeb-Edu documents at ``length`` tokens. Every field explicit (the old version derived the stride as
+    length // 256 and the scan window as length // 1024 * 10k silently; the presets below spell those out)."""
 
-    ``capture_stride`` scales with ``length`` to keep ~256 fitted positions per document (matching
-    fineweb-1k's 1024/4), and ``scan_limit`` scales up because fewer FineWeb documents reach a
-    longer target length (shorter docs are skipped by the exact-length filter). This is the knob for
-    sweeping the HeteroFold calibration context length on one consistent, broad-domain corpus --
-    never a narrow-domain set. ``fineweb_at(1024)`` is identical to the default ``CalibrationSpec()``.
-    """
+    return CalibrationSpec(sequence_length=length, capture_stride=stride, train_sequences=train_sequences,
+                           selection_prompts=selection_prompts, scan_limit=scan_limit)
 
-    if length % 256 != 0:
-        raise ValueError("length must be a multiple of 256 to keep an integer capture stride")
-    return CalibrationSpec(
-        sequence_length=length,
-        capture_stride=length // 256,
-        train_sequences=train_sequences,
-        selection_prompts=selection_prompts,
-        scan_limit=scan_limit if scan_limit is not None else max(10_000, (length // 1024) * 10_000),
-    )
+
+# The original research calibration: 50 train + 25 selection FineWeb-Edu docs x 1024 tokens, stride 4, 10k rows.
+FINEWEB_1K = fineweb_at(1024, stride=4, train_sequences=50, selection_prompts=25, scan_limit=10_000)
+NAMESPACE = FINEWEB_1K.namespace
 
 
 def _evalmatched_pin(name: str) -> DatasetPin:
@@ -373,6 +365,13 @@ class _Calibrations(dict):
     rank/doc sweeps ``fineweb-1k-kv-r4-d200``) get their own mapper slot without a code edit."""
 
     def __missing__(self, name: str) -> CalibrationSpec:
+        # Registered typed run configs (kvt/runconfig.py register): "rc-<run_hash>" -> that run's spec.
+        if isinstance(name, str) and name.startswith("rc-"):
+            from .runconfig import load_registered
+
+            spec = load_registered(name).calibration_spec()
+            self[name] = spec
+            return spec
         # Longest existing preset P with name == P + "-" + tag (P is a base fineweb-* preset that has
         # no tag of its own): same base docs as P, store-key-only tag.
         # Leading STRUCTURAL tokens right after the base change the docs for real (and the key):
@@ -413,62 +412,62 @@ class _Calibrations(dict):
 
 
 CALIBRATIONS: dict[str, CalibrationSpec] = _Calibrations({
-    "fineweb-1k": CalibrationSpec(),
+    "fineweb-1k": FINEWEB_1K,
     # FineWeb-Edu at longer contexts (same corpus) -- sweep the HeteroFold calibration length by
     # picking a longer preset: `kvt learn --map-method heterofold --calibration fineweb-4k ...`.
     # Longer presets scan more documents to find enough that reach the target length; very long
     # presets may run out of eligible FineWeb docs (learn raises a clear error if so).
-    "fineweb-2k": fineweb_at(2048, selection_prompts=12),
-    "fineweb-4k": fineweb_at(4096, selection_prompts=6),
-    "fineweb-8k": fineweb_at(8192, selection_prompts=6),
+    "fineweb-2k": fineweb_at(2048, stride=8, train_sequences=50, selection_prompts=12, scan_limit=20_000),
+    "fineweb-4k": fineweb_at(4096, stride=16, train_sequences=50, selection_prompts=6, scan_limit=40_000),
+    "fineweb-8k": fineweb_at(8192, stride=32, train_sequences=50, selection_prompts=6, scan_limit=80_000),
     # 16k scans up to 160k FineWeb rows -- still below needle2's 200k haystack offset (no overlap).
-    "fineweb-16k": fineweb_at(16384, selection_prompts=6),
+    "fineweb-16k": fineweb_at(16384, stride=64, train_sequences=50, selection_prompts=6, scan_limit=160_000),
     # stride control: same 16k docs, 4x denser capture (1024 fitted positions/doc, 64 under 1k tokens)
-    "fineweb-16k-s16": replace(fineweb_at(16384, selection_prompts=6), capture_stride=16),
+    "fineweb-16k-s16": fineweb_at(16384, stride=16, train_sequences=50, selection_prompts=6, scan_limit=160_000),
     # 32k: primary scan capped at 160k rows (fineweb_at's default 320k would cross needle2's protected
     # rows [200k, 250k)); [0, 160k) holds 64 docs >= 32,768 tokens. Use with -x (e.g. fineweb-32k-s16-x,
     # 2,048 fitted positions/doc) so larger doc counts draw from the long-doc extra pool.
-    "fineweb-32k": fineweb_at(32768, selection_prompts=6, scan_limit=160_000),
+    "fineweb-32k": fineweb_at(32768, stride=128, train_sequences=50, selection_prompts=6, scan_limit=160_000),
     # sample-count control at 4k: 200 docs at stride 16 -> ~51k fitted positions (= fineweb-16k-s16)
-    "fineweb-4k-n200": fineweb_at(4096, train_sequences=200, selection_prompts=6),
+    "fineweb-4k-n200": fineweb_at(4096, stride=16, train_sequences=200, selection_prompts=6, scan_limit=40_000),
     # 4x the default's fitted positions (200 vs 50 FineWeb docs, same length/stride): the k-sweep's
     # held-out NRMSE rises from k=2 on (overfitting), i.e. the ridge map is data-limited. 10
     # selection docs keep the stride-1 held-out capture small enough to fit beside 4x train data.
     # n_train doc-count sweep at the default 1024 context (same FineWeb corpus, stride 4): vary only
     # the number of training documents. fineweb-1k == n50. Used by tools/ntrain_sweep.
-    "fineweb-n100": CalibrationSpec(train_sequences=100, selection_prompts=25),
-    "fineweb-n200": CalibrationSpec(train_sequences=200, selection_prompts=25),
-    "fineweb-n400": CalibrationSpec(train_sequences=400, selection_prompts=25, scan_limit=20_000),
+    "fineweb-n100": replace(FINEWEB_1K, train_sequences=100),
+    "fineweb-n200": replace(FINEWEB_1K, train_sequences=200),
+    "fineweb-n400": replace(FINEWEB_1K, train_sequences=400, scan_limit=20_000),
     # Learned-stage doc-count sweep on the standard fineweb-1k base (same 50 base docs, 1024 ctx);
     # only the store key differs. Pair with --attn-cal-train N (heterofold) / --distill-docs N.
-    "fineweb-1k-docs200": CalibrationSpec(tag="docs200"),
-    "fineweb-1k-docs500": CalibrationSpec(tag="docs500"),
-    "fineweb-1k-docs1000": CalibrationSpec(tag="docs1000"),
-    "fineweb-n500": CalibrationSpec(train_sequences=500, selection_prompts=25, scan_limit=20_000),
-    "fineweb-n1000": CalibrationSpec(train_sequences=1000, selection_prompts=25, scan_limit=40_000),
-    "fineweb-4x": CalibrationSpec(train_sequences=200, selection_prompts=10),
+    "fineweb-1k-docs200": replace(FINEWEB_1K, tag="docs200"),
+    "fineweb-1k-docs500": replace(FINEWEB_1K, tag="docs500"),
+    "fineweb-1k-docs1000": replace(FINEWEB_1K, tag="docs1000"),
+    "fineweb-n500": replace(FINEWEB_1K, train_sequences=500, scan_limit=20_000),
+    "fineweb-n1000": replace(FINEWEB_1K, train_sequences=1000, scan_limit=40_000),
+    "fineweb-4x": replace(FINEWEB_1K, train_sequences=200, selection_prompts=10),
     # 16x: only practical with the streamed fit (`kvt learn --stream`).
-    "fineweb-16x": CalibrationSpec(train_sequences=800, selection_prompts=10),
-    "stream-smoke": CalibrationSpec(train_sequences=6, selection_prompts=2),  # end-to-end test only
+    "fineweb-16x": replace(FINEWEB_1K, train_sequences=800, selection_prompts=10),
+    "stream-smoke": replace(FINEWEB_1K, train_sequences=6, selection_prompts=2),  # end-to-end test only
     # Same 800 FineWeb docs as fineweb-16x, chat-wrapped -> isolates the effect of the format.
-    "fineweb-chat-16x": CalibrationSpec(train_sequences=800, selection_prompts=10, chat_wrap=True),
-    "chat-smoke": CalibrationSpec(train_sequences=6, selection_prompts=2, chat_wrap=True),
+    "fineweb-chat-16x": replace(FINEWEB_1K, train_sequences=800, selection_prompts=10, chat_wrap=True),
+    "chat-smoke": replace(FINEWEB_1K, train_sequences=6, selection_prompts=2, chat_wrap=True),
     # Pipeline control only (tools/identity_mapper.py): store slot for an exact identity mapper A == A.
-    "identity-control": CalibrationSpec(tag="identity-control"),
+    "identity-control": replace(FINEWEB_1K, tag="identity-control"),
     # PER-BENCHMARK eval-matched corpora (the intended design): each long-QA benchmark's mapper is fit only on
     # that benchmark's own non-eval documents (kvt/evalmatched.py). Same 2048-token prefixes, stride 2.
     # Docs = min(available, FineWeb sibling's 50 base + 6 selection); 2048 tokens at stride 2 = 1024 samples/doc,
     # the same per-doc and total sample count as the fineweb-16k-s16 sibling. BAMBOO has only 24 eligible papers.
-    "evalmatched-quality": CalibrationSpec(dataset=_evalmatched_pin("quality"), sequence_length=2048, capture_stride=2,
+    "evalmatched-quality": CalibrationSpec(dataset=_evalmatched_pin("quality"), scan_limit=10_000, sequence_length=2048, capture_stride=2,
                                            train_sequences=50, selection_prompts=6),
-    "evalmatched-contractnli": CalibrationSpec(dataset=_evalmatched_pin("contractnli"), sequence_length=2048,
+    "evalmatched-contractnli": CalibrationSpec(dataset=_evalmatched_pin("contractnli"), scan_limit=10_000, sequence_length=2048,
                                                capture_stride=2, train_sequences=50, selection_prompts=6),
-    "evalmatched-bamboo": CalibrationSpec(dataset=_evalmatched_pin("bamboo"), sequence_length=2048, capture_stride=2,
+    "evalmatched-bamboo": CalibrationSpec(dataset=_evalmatched_pin("bamboo"), scan_limit=10_000, sequence_length=2048, capture_stride=2,
                                           train_sequences=20, selection_prompts=4),
     # LongHealth 2-fold patient split (kvt/evalmatched.py): 49 / 54 windows of 2048 tokens -> 43 + 6 for BOTH folds.
-    "evalmatched-longhealth_f1": CalibrationSpec(dataset=_evalmatched_pin("longhealth_f1"), sequence_length=2048,
+    "evalmatched-longhealth_f1": CalibrationSpec(dataset=_evalmatched_pin("longhealth_f1"), scan_limit=10_000, sequence_length=2048,
                                                  capture_stride=2, train_sequences=43, selection_prompts=6),
-    "evalmatched-longhealth_f2": CalibrationSpec(dataset=_evalmatched_pin("longhealth_f2"), sequence_length=2048,
+    "evalmatched-longhealth_f2": CalibrationSpec(dataset=_evalmatched_pin("longhealth_f2"), scan_limit=10_000, sequence_length=2048,
                                                  capture_stride=2, train_sequences=43, selection_prompts=6),
 })
 
@@ -484,4 +483,7 @@ for _pool in DOMAIN_POOLS:
     for _L, _sib in DOMAIN_SIBLINGS.items():
         CALIBRATIONS[f"domain-{_pool}-{_L}k-s16"] = replace(CALIBRATIONS[_sib], dataset=_domain_pin(_pool),
                                                             extra_pool="")
+# The one preset whose eval arms are UNLABELLED ("A->B" instead of "A->B@<preset>") in the result caches -- a
+# historical cache-key convention (kvt/evaluate_benchmark.py arm labels), NOT a default: every entry point requires
+# an explicit --calibration / RunConfig.
 DEFAULT_CALIBRATION = "fineweb-1k"

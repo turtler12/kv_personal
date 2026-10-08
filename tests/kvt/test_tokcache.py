@@ -137,7 +137,7 @@ def test_cached_dedupe_identical(env, monkeypatch):
 
     tmp_path, _ = env
     tok = _LenTok()
-    spec = CalibrationSpec(train_sequences=30, selection_prompts=5, dedupe=True, scan_limit=N_ROWS)  # + blank rows
+    spec = CalibrationSpec(train_sequences=30, selection_prompts=5, sequence_length=1024, capture_stride=4, dedupe=True, scan_limit=N_ROWS)  # + blank rows
     ref, cold, warm = _both(lambda: select_calibration_tokens(spec, tok), monkeypatch, tmp_path)
     assert cold == ref and warm == ref
 

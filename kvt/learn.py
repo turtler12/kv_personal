@@ -79,12 +79,11 @@ def learn(
     k: int | None = None,
     k_candidates: Sequence[int] = _DEFAULT_K_CANDIDATES,
     ridge_lambda: float = 0.01,
-    capture_stride: int = 4,
     standardize: bool = False,
     reuse: bool = True,
     device: str = "cuda:0",
     dtype: str = "bfloat16",
-    calibration: CalibrationSpec | None = None,
+    calibration: CalibrationSpec,
     fit_device: str | None = None,
     map_method: str = "ridge",
     calibrate: bool = True,
@@ -106,7 +105,7 @@ def learn(
         raise ValueError("learn() needs distinct prefill and decode models (A != B)")
     if map_method not in {"ridge", "heterofold", "ridge_distill", "rwridge"}:
         raise ValueError("map_method must be 'ridge', 'heterofold', 'ridge_distill', or 'rwridge'")
-    spec = calibration or CalibrationSpec(capture_stride=capture_stride)
+    spec = calibration  # required: the base documents and their stride are never assumed
     if map_method == "heterofold":
         if k is not None:
             raise ValueError("heterofold uses the paper's fixed 3-layer neighborhood; --k does not apply")

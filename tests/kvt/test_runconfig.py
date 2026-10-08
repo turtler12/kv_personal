@@ -119,6 +119,30 @@ class TestNewConfigs(unittest.TestCase):
         for part in ("n200+6", "L16384", "s16", "scan160000", "calib n200+25", "L1024", "ep4"):
             self.assertIn(part, s)
 
+    def test_registry_name_resolves_like_a_preset(self) -> None:
+        import os
+        import tempfile
+        from unittest import mock
+
+        from kvt import runconfig
+        from kvt.calibration import CALIBRATIONS
+
+        rc = RunConfig(method="heterofold", base=self.BASE, learned=self.CAL)
+        with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, {"KVT_RUNCONFIG_ROOT": d}):
+            name = runconfig.register(rc)
+            self.assertEqual(name, f"rc-{rc.run_hash()}")
+            self.assertEqual(runconfig.register(rc), name)  # idempotent
+            self.assertEqual(CALIBRATIONS[name].key(), rc.calib_key())
+            self.assertEqual(runconfig.load_registered(name).run_hash(), rc.run_hash())
+
+    def test_cli_requires_explicit_calibration(self) -> None:
+        from kvt.cli import main
+
+        with self.assertRaises(SystemExit):
+            main(["learn", "--prefill", "1.7B", "--decode", "8B"])
+        with self.assertRaises(SystemExit):
+            main(["evaluate-benchmark", "--prefill", "1.7B", "--decode", "8B", "--benchmarks", "piqa"])
+
     def test_method_stage_mismatch_rejected(self) -> None:
         with self.assertRaises(ValueError):
             RunConfig(method="ridge_distill", base=self.BASE, kv_nu=2, kv_center_ridge=False, learned=self.CAL)

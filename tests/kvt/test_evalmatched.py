@@ -33,9 +33,9 @@ def test_selection_disjoint_exact_length_and_keyed(tmp_path, monkeypatch):
     em = _write_corpus(tmp_path, monkeypatch)
     from dataclasses import replace
 
-    from kvt.calibration import CalibrationSpec, select_calibration_tokens
+    from kvt.calibration import FINEWEB_1K, CalibrationSpec, select_calibration_tokens
 
-    spec = CalibrationSpec(dataset=em.pin("quality"), sequence_length=2048, capture_stride=2)
+    spec = CalibrationSpec(dataset=em.pin("quality"), sequence_length=2048, capture_stride=2, train_sequences=50, selection_prompts=25, scan_limit=10_000)
     tok = _WordTok()
     train, sel = select_calibration_tokens(spec, tok)
     assert len(train) == 50 and len(sel) == 25
@@ -43,7 +43,7 @@ def test_selection_disjoint_exact_length_and_keyed(tmp_path, monkeypatch):
     firsts = [d[0] for d in train + sel]  # first token = id of "doc<i>" -> distinct docs
     assert len(set(firsts)) == 75
     # the corpus revision (file sha256) enters the store key, and the key differs from FineWeb's
-    assert spec.key() != CalibrationSpec().key()
+    assert spec.key() != FINEWEB_1K.key()
     assert em.pin("quality").revision != "unbuilt"
     # deterministic
     assert select_calibration_tokens(spec, tok)[0] == train
@@ -91,7 +91,7 @@ def test_disjoint_docs_by_identity_across_lengths(tmp_path, monkeypatch):
     from kvt.calibration import CalibrationSpec, disjoint_docs, select_calibration_tokens
 
     tok = _WordTok()
-    spec = CalibrationSpec(dataset=em.pin("quality"), sequence_length=2048, capture_stride=2,
+    spec = CalibrationSpec(dataset=em.pin("quality"), sequence_length=2048, capture_stride=2, scan_limit=10_000,
                            train_sequences=20, selection_prompts=5)
     base = [d[0] for d in sum(select_calibration_tokens(spec, tok), [])]
     tr, he = disjoint_docs(spec, tok, length=1024, n_train=40, n_heldout=10, heldout_first=True)
@@ -114,7 +114,7 @@ def test_disjoint_docs_same_length_reproduces_skip_by_count(tmp_path, monkeypatc
     from kvt.calibration import CalibrationSpec, disjoint_docs, select_calibration_tokens
 
     tok = _WordTok()
-    spec = CalibrationSpec(dataset=em.pin("quality"), sequence_length=2048, capture_stride=2,
+    spec = CalibrationSpec(dataset=em.pin("quality"), sequence_length=2048, capture_stride=2, scan_limit=10_000,
                            train_sequences=20, selection_prompts=5)
     big = replace(spec, train_sequences=25 + 30, selection_prompts=10)
     head, held = select_calibration_tokens(big, tok)
@@ -130,7 +130,7 @@ def test_draw_length_truncates_same_docs_and_resolver_tokens(tmp_path, monkeypat
     from kvt.calibration import CALIBRATIONS, CalibrationSpec, select_calibration_tokens
 
     tok = _WordTok()
-    long_ = CalibrationSpec(dataset=em.pin("quality"), sequence_length=2048, capture_stride=2,
+    long_ = CalibrationSpec(dataset=em.pin("quality"), sequence_length=2048, capture_stride=2, scan_limit=10_000,
                             train_sequences=20, selection_prompts=5)
     short = replace(long_, sequence_length=1024, draw_length=2048)
     a, _ = select_calibration_tokens(long_, tok)

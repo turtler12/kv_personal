@@ -40,7 +40,7 @@ from . import cache as cache_mod
 from . import store
 from .benchmarks import get_specs, load_benchmark_rows
 from .benchmarks.spec import with_chat_options, with_letter_options
-from .calibration import CalibrationSpec
+from .calibration import CALIBRATIONS, CalibrationSpec
 from .decode import _torch, decode_boundary, empty_cuda
 from .device import cache_to_device, source_cache_rope_for_device
 from .latency import synchronized_benchmark
@@ -170,7 +170,7 @@ def run_timing(
             raise ValueError(f"{name} has a KVT_MAX_GPU_GB offload budget; offloaded timings are meaningless")
     torch = _torch()
     rec = store.find(prefill_name, decode_name, lam=_LAMBDA, stride=_STRIDE, standardize=_STANDARDIZE,
-                     calib_key=CalibrationSpec(capture_stride=_STRIDE).key())
+                     calib_key=CALIBRATIONS["fineweb-1k"].key())
     if rec is None:
         raise RuntimeError(f"no cached mapper for {prefill_name}->{decode_name}; run `kvt learn` first")
     pair = f"{prefill_name}->{decode_name}@{rec.digest[:12]}"
