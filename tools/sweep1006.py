@@ -49,7 +49,7 @@ KV = "uv run -q --project research/kv-transfer python -m kvt"
 PY = "uv run -q --project research/kv-transfer python"
 
 
-from kvt.legacy_ids import parse  # noqa: E402  (legacy id grammar; see kvt/runconfig.py)
+from kvt.analysis import parse  # noqa: E402  (legacy ids + typed rc-<hash> names)
 
 
 def job_lines(cfg: str, a: str, b: str, what: list[str]) -> list[str]:

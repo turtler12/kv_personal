@@ -654,10 +654,11 @@ def distill_artifact(
     from .calibration import disjoint_docs
     from .evalmatched import is_evalmatched
 
-    tok = load_model(prefill, device=device, dtype=dtype)
+    from .registry import load_tokenizer
+
     stream = spec.dataset if is_evalmatched(spec.dataset) else FINEWEB
     train_docs, heldout_docs = disjoint_docs(
-        spec, tok.tokenizer, length=cfg.distill_seq_len, n_train=cfg.distill_docs, n_heldout=cfg.heldout_docs,
+        spec, load_tokenizer(prefill), length=cfg.distill_seq_len, n_train=cfg.distill_docs, n_heldout=cfg.heldout_docs,
         dataset=stream, draw_length=cfg.distill_draw_len, heldout_first=True)
     if cfg.max_train_docs is not None:
         train_docs = train_docs[: cfg.max_train_docs]

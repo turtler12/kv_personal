@@ -20,8 +20,9 @@ Couplings (the owner's sweep rules):
   ``learned.n_train`` (HeteroFold epochs are already per doc, so nothing changes there).
 * ``fixed_base_samples`` -- equal-data context sweeps: ``base.n_train`` = base samples / samples per doc, so only the
   split between documents and tokens per document changes (the "context length or more data?" grid).
-* ``draw_equals_context`` -- learned-stage docs are drawn among docs reaching the context (D<k> references).
-Corpus swaps (``base.corpus``) carry the learned stage's corpus along by construction (it always uses the base corpus).
+* ``draw_equals_context`` -- KVLingo distillation docs are drawn among docs reaching the context (D<k> references).
+Corpus swaps (``base.corpus``) move the learned stage too: HeteroFold calibrates on the base corpus, KVLingo distils on
+the base corpus for domain / eval-matched pools and on FineWeb otherwise (``RunConfig.learned_corpus``, in the slug).
 """
 
 from __future__ import annotations
@@ -102,11 +103,10 @@ class Sweep:
     def point(self, value: Any) -> RunConfig:
         rc = vary(self.base, self.axis, value)
         if "fixed_passes_per_doc" in self.couplings and rc.method == "ridge_distill" and rc.learned is not None:
-            b = self.base.learned
-            steps = b.steps * rc.learned.n_train / b.n_train
-            if steps != int(steps):
+            steps = self.base.learned.passes_per_doc * rc.learned.n_train / rc.learned.eff_batch
+            if abs(steps - round(steps)) > 1e-9:
                 raise ValueError(f"{self.axis}={value}: fixed passes/doc needs {steps} steps (not an integer)")
-            rc = vary(rc, "learned.steps", int(steps))
+            rc = vary(rc, "learned.steps", int(round(steps)))
         if "fixed_base_samples" in self.couplings:
             samples = self.base.base.samples
             per_doc = len(range(0, rc.base.context_len, rc.base.stride))
@@ -114,7 +114,9 @@ class Sweep:
                 raise ValueError(f"{self.axis}={value}: {samples} samples is not a whole number of "
                                  f"{per_doc}-sample docs")
             rc = vary(rc, "base.n_train", samples // per_doc)
-        if "draw_equals_context" in self.couplings and rc.learned is not None:
+        if "draw_equals_context" in self.couplings:
+            if not hasattr(rc.learned, "draw_len"):
+                raise ValueError("draw_equals_context applies to KVLingo distillation only")
             rc = vary(rc, "learned.draw_len", rc.learned.context_len)
         return self.base if not diff(self.base, rc) else rc  # the base's own point keeps its (legacy) store slot
 
@@ -153,35 +155,52 @@ class Sweep:
         return "\n".join(lines)
 
     # -- execution ----------------------------------------------------------------------------------------------
-    def jobs(self, pairs: list[str], evals: list[str], *, python: str = "uv run -q --project research/kv-transfer python",
-             fit_timeout: int = 14400, eval_timeout: int = 3600) -> list[str]:
-        """tools/qmulti.py job lines (``id\\ttimeout\\tcmd``): one fit per point and pair (via the registered run
-        config), then the requested evals of that point. Eval kinds: n2 (needle screen), n2c (needle confirm),
-        long_<bench> (letters, ctx split), short_<bench> (option text)."""
+    def jobs(self, pairs: list[str], evals: list[str], *, examples: int, eval_timeout: int = 3600,
+             python: str = "uv run -q --project research/kv-transfer python") -> list[str]:
+        """tools/qmulti.py job lines (``id<TAB>timeout<TAB>cmd``): one fit per point and pair, then the requested evals
+        of that point (``examples`` questions per QA benchmark). Eval kinds: n2 (needle screen), n2c (needle confirm),
+        long_<bench> (letters, ctx split), short_<bench> (option text). A point that IS the base run (a legacy config)
+        keeps its legacy command + preset name, so its existing mapper AND eval rows (arm labels) are reused; new
+        points run through their registered typed config (rc-<run_hash>). Generate the lines on the machine that
+        runs them (they embed the registry path)."""
         self.check()
         out = []
         for rc in self.points():
-            name = register(rc)
-            cfg_path = registry_root() / f"{name}.json"
+            if rc._preset:  # legacy slot: replay its historical form (same key, same arm labels -> cached rows)
+                method, preset, flags = rc.learn_args()
+                fit_args = f"--map-method {method} --calibration {preset} {' '.join(flags)}".strip()
+                eval_args = f"--map-method {method} --calibration {preset}"
+                name = rc.legacy_id or preset
+            else:
+                name = register(rc)
+                fit_args = eval_args = f"--run-config {registry_root() / (name + '.json')}"
             for pair in pairs:
                 a, b = pair.split("-")
                 pre = f"export HF_DATASETS_OFFLINE=1; {python} -m kvt"
-                out.append(f"{name}__fit__{pair}\t{fit_timeout}\t{pre} learn --prefill {a} --decode {b} "
-                           f"--run-config {cfg_path}")
+                out.append(f"{name}__fit__{pair}\t{fit_timeout(rc)}\t{pre} learn --prefill {a} --decode {b} {fit_args}")
                 for e in evals:
                     if e == "n2":
                         tail = f"--benchmarks {' '.join(NEEDLE_SCREEN)} --transfer-split ctx"
                     elif e == "n2c":
                         tail = f"--benchmarks {' '.join(NEEDLE_CONFIRM)} --transfer-split ctx"
                     elif e.startswith("long_"):
-                        tail = f"--benchmarks {e[5:]} --option-format letters --transfer-split ctx --examples 500"
+                        tail = f"--benchmarks {e[5:]} --option-format letters --transfer-split ctx --examples {examples}"
                     elif e.startswith("short_"):
-                        tail = f"--benchmarks {e[6:]} --option-format text --examples 500"
+                        tail = f"--benchmarks {e[6:]} --option-format text --examples {examples}"
                     else:
                         raise ValueError(f"unknown eval kind {e!r}")
                     out.append(f"{name}__{e}__{pair}\t{eval_timeout}\t{pre} evaluate-benchmark --prefill {a} "
-                               f"--decode {b} --run-config {cfg_path} {tail} --gpus all")
+                               f"--decode {b} {eval_args} {tail} --gpus all")
         return out
+
+
+def fit_timeout(rc: RunConfig) -> int:
+    """Queue timeout (s) for one fit, scaled like the campaign's: KVLingo distillation >= 16k context ~1500 s per k
+    tokens of context (32k -> ~13 h ceiling); HeteroFold calibration >= 16k ~ context/2 s; otherwise 4 h."""
+    if rc.learned is not None and rc.learned.context_len >= 16384:
+        per_k = rc.learned.context_len // 1024
+        return max(14400, 1500 * per_k) if rc.method == "ridge_distill" else max(14400, rc.learned.context_len // 2)
+    return 14400
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -201,7 +220,10 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "show":
         print(sw.table())
     else:
-        print("\n".join(sw.jobs(d.get("pairs", ["1.7B-8B"]), d.get("evals", ["n2"]))))
+        missing = [k for k in ("pairs", "evals", "examples") if k not in d]
+        if missing:
+            raise SystemExit(f"sweep spec needs {missing} (no defaults)")
+        print("\n".join(sw.jobs(d["pairs"], d["evals"], examples=d["examples"])))
     return 0
 
 

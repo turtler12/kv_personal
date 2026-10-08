@@ -598,13 +598,23 @@ def warm_learn(argv: list[str]) -> None:
     from .cli import build_parser, learn_stage_configs
 
     args = build_parser().parse_args(argv)
-    spec = CALIBRATIONS[args.calibration]
+    rc = None
+    if getattr(args, "run_config", None):  # typed config: its spec + stage configs, exactly as `kvt learn` uses them
+        import json as _json
+
+        from .runconfig import RunConfig
+
+        rc = RunConfig.from_dict(_json.loads(open(args.run_config).read()))
+        args.map_method, args.calibrate = rc.method, rc.calibrate
+        spec = rc.calibration_spec()
+    else:
+        spec = CALIBRATIONS[args.calibration]
     tok = _tokenizer_for(args.prefill)
     t0 = time.time()
     tr, sel = select_calibration_tokens(spec, tok)
-    msg = f"{args.calibration}: base {len(tr)}+{len(sel)} docs"
+    msg = f"{args.calibration or args.run_config}: base {len(tr)}+{len(sel)} docs"
     if not args.stream and args.calibrate and args.map_method in ("heterofold", "ridge_distill"):
-        attn_cfg, distill_cfg = learn_stage_configs(args)
+        attn_cfg, distill_cfg = rc.stage_configs() if rc is not None else learn_stage_configs(args)
         if args.map_method == "heterofold":
             from .attn_calib import AttnCalibConfig
 

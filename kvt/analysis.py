@@ -19,12 +19,22 @@ import numpy as np
 from kvt import cache as C
 from kvt import store
 from kvt.calibration import CALIBRATIONS
-from kvt.legacy_ids import parse
+from kvt.legacy_ids import parse as _legacy_parse
 from kvt.registry import resolve
 
 DTYPE = "bfloat16"
 B = 4000
 RNG = np.random.default_rng(0)
+def parse(cfg: str) -> dict:
+    """{'method', 'calib', ...} of a config name: a typed run config "rc-<run_hash>" (kvt/runconfig.py registry) or
+    a legacy campaign id (kvt/legacy_ids.py)."""
+    if cfg.startswith("rc-"):
+        from kvt.runconfig import load_registered
+
+        return {"method": load_registered(cfg).method, "calib": cfg}
+    return _legacy_parse(cfg)
+
+
 def correct(path: Path, want: dict) -> dict:
     """exact_id -> 0/1 for rows whose components match every key in `want` (needle_plot pattern)."""
     rows = json.loads(path.read_text()).values() if path.exists() else []

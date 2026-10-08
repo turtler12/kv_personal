@@ -77,7 +77,8 @@ def select_k(
         try:
             prior = json.loads(sel_path.read_text())
             stored = {int(c["k"]): c.get("digest") for c in prior.get("candidates", [])}
-            if stored == {k: r.digest for k, r in recs.items()} and prior.get("selected_k") in stored:
+            same_rule = prior.get("selection_rule") == SELECTION_RULE and prior.get("dtype", dtype) == dtype
+            if same_rule and stored == {k: r.digest for k, r in recs.items()} and prior.get("selected_k") in stored:
                 print(f"select_k {prefill}->{decode}: reusing stored decision k={prior['selected_k']} "
                       f"(same {len(stored)} candidates)", flush=True)
                 return prior
@@ -147,7 +148,8 @@ def select_k(
         raise RuntimeError(f"no valid k candidate for {prefill}->{decode}")
     chosen = min(valid, key=lambda m: (m["mean_selection_nll"], -m["mean_attention_output_cosine"],
                                        m["mean_mapping_ms"], m["k"]))
-    result = {"selection_rule": SELECTION_RULE, "calibration": calibration, "selection_docs": len(selection),
+    result = {"selection_rule": SELECTION_RULE, "dtype": dtype, "calibration": calibration,
+              "selection_docs": len(selection),
               "candidates": metrics, "selected_k": chosen["k"], "selected_path": chosen["path"],
               "selected_digest": chosen["digest"]}
     path = store.selection_path(prefill, decode, **find_kw)

@@ -52,9 +52,11 @@ class TestSweeps(unittest.TestCase):
 
         base = from_legacy_id("hf_d50_nocal@fineweb-16k-s16")
         with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, {"KVT_RUNCONFIG_ROOT": d}):
-            jobs = Sweep("s", base, "base.stride", [16, 8]).jobs(["1.7B-8B"], ["n2", "long_longhealth"])
+            jobs = Sweep("s", base, "base.stride", [16, 8]).jobs(["1.7B-8B"], ["n2", "long_longhealth"], examples=500)
         self.assertEqual(len(jobs), 2 * 3)
-        self.assertTrue(all("--run-config" in j for j in jobs))
+        legacy, new = jobs[:3], jobs[3:]
+        self.assertTrue(all("--calibration fineweb-16k-s16-hf-d50-nocal" in j for j in legacy))  # base keeps its slot
+        self.assertTrue(all("--run-config" in j for j in new))
         self.assertTrue(jobs[0].split("\t")[0].endswith("__fit__1.7B-8B"))
 
 

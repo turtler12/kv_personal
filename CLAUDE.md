@@ -101,6 +101,10 @@ A **run** = method + BASE fit + optional LEARNED stage, all fields explicit:
 * **ridge_distill (KVLingo)** — relative-depth ridge base (band `nu`), then (unless `--no-calibrate`) a rank-r
   low-rank adapter distilled by final-logit forward KL over a continuation (two passes of B: teacher on the whole
   doc, student on the mapped prefix). Memory-lean at 16k/32k context (bitwise-equal to the old objective on CPU).
+* **Learned-stage corpus (derived, shown in the slug as `on <corpus>`):** HeteroFold calibration always draws from the
+  base corpus; KVLingo distillation draws from the base corpus for domain / eval-matched pools and from **FineWeb**
+  otherwise (`RunConfig.learned_corpus`). Learned-stage docs are disjoint from the base docs by identity.
+* **λ = 0.01 only** (`RunConfig` refuses others): k-selection, evals and timing all look mappers up at λ=0.01.
 * **rwridge** — retrieval-weighted ridge (archived method; see `reports/1006_methods_archive.md`).
 * Archived methods (per-layer distillation losses, rwridge) stay importable but are not part of current sweeps.
 
@@ -114,9 +118,9 @@ A **run** = method + BASE fit + optional LEARNED stage, all fields explicit:
 | **run config record** | `selection-…config.json` next to the selection | the FULL typed config + run_hash, fit device / GPU / dtype / git commit, source (`kvt learn` at fit time, or `backfill: queue history`) |
 | manifest | `<pair>/manifest.json` | one row per mapper file (path, sha256, digest, nrmse); rows carry absolute paths of the machine that wrote them — `store.find` re-roots them |
 | shared base fits | `<pair>/_base_cache/<kind>-<hash>.safetensors` + `.json` | `kvt/basecache.py`: exact selected token ids, stride, λ, method base knobs, model revisions, dtype, fit-device type, capture GPU, torch, SCHEME |
-| eval results | `$KVT_CACHE_ROOT/{native,transfer}/<pair>/<bench>.json` | one row per question, components include benchmark, dtype, arm label, **mapper digest** (a re-fit never mixes in) |
+| eval results | `$KVT_CACHE_ROOT/transfer/<A>-to-<B>/<bench>.json`, `$KVT_CACHE_ROOT/native/<model>/<bench>.json` | one row per question, components include benchmark, dtype, arm label, **mapper digest** (a re-fit never mixes in) |
 | run-config registry | `$KVT_RUNCONFIG_ROOT/rc-<run_hash>.json` | run_hash |
-| doc-selection token counts | `~/.cache/kvt-tokcache` (`kvt/tokcache.py`) | dataset pin, rows, tokenizer digest |
+| doc-selection token counts | `$KVT_TOKCACHE_DIR` (default `~/.cache/kvt-tokcache`, local disk; `python -m kvt.tokcache warm --jobs-file jobs.txt` pre-warms a queue, incl. `--run-config` lines) | dataset pin, rows, tokenizer digest |
 | mapper sha256 memo | `$KVT_SHA_CACHE` (default `~/.cache/kvt/sha256.json`) | path, size, mtime |
 
 **Arm labels** (cache-key convention): `A->B(ctx)` / `A->B` for `fineweb-1k` (historical, unlabelled), `…@<preset>`
@@ -159,8 +163,12 @@ teacher-logit memo for KVLingo distillation (`KVT_TEACHER_MEMO_GB`, default 24; 
    CLI: `python -m kvt.sweeps show|jobs sweep.json`.
 2. **Queue** (`tools/qmulti.py`, one worker per GPU): append `id<TAB>timeout<TAB>cmd` lines to
    `$KVT_QUEUE_DIR/jobs.txt` (job ids `<cfg>__<kind>__<pair>`; evals wait for their fit). `run` / `status`;
-   STOP file stops after the current jobs. Kill a job by its process group from a script file (never `pkill`
-   patterns inside an ssh command line). Copy queue state to `/workspace` before stopping a pod.
+   STOP file stops after the current jobs. **Gates:** an eval whose fit is NOT in this queue (or finished before
+   `$KVT_QUEUE_DIR/SEEDED_AT`) waits until `$KVT_QUEUE_DIR/ARTIFACTS_READY` exists — on a fresh queue `touch` it, or
+   the eval waits forever. Fit timeouts: `kvt.sweeps.fit_timeout` (KVLingo ≥16k context ≈1500 s per k tokens).
+   Each KVLingo fit may hold up to `KVT_TEACHER_MEMO_GB` (24) of host RAM for the teacher memo — size it × the
+   number of concurrent fits. Kill a job by its process group from a script file (never `pkill` patterns inside an
+   ssh command line). Copy queue state to `/workspace` before stopping a pod.
 3. **Analyse** with paired, document-clustered CIs: `tools/sweep1006.py n2|n2c|qadelta|delta <cfgs> --pair A-B`
    (cfgs before options), summary figures `tools/summary_1008.py`, plots `bash tools/refresh_plots.sh` (on the pod).
    Reports in `reports/`, running notes in `scratchpads/`.
@@ -191,4 +199,5 @@ Arms: A→A / B→B natives, A→B(ctx), A→B(full). Long documents are amortiz
 ## Other docs
 * `STARTUP.md` (what kvt is, simplest tests), `kvt/benchmarks/README.md` (add a benchmark), `docs/runpod-setup.md`.
 * `docs/lambda-setup.md` is historical (Lambda retired 2026-10-08).
-* `papers/` — NVIDIA (closed-form ridge), HeteroFold and KVLingo papers; our k rule follows the ORIGINAL pipeline.
+* `papers/` (local only, not tracked in git) — NVIDIA (closed-form ridge), HeteroFold and KVLingo papers; our k rule
+  follows the ORIGINAL pipeline.

@@ -11,5 +11,7 @@ export KVT_RUN_ROOT=$LOT/kvt/runs
 export KVT_PLOT_ROOT=$LOT/kvt/plots
 export KVT_QUEUE_DIR=/root/q1006               # queue state on LOCAL disk (atomic appends/claims); mirrored to $LOT/kvt/q1006_runpod
 export TOKENIZERS_PARALLELISM=false
+export HF_DATASETS_OFFLINE=1                # evals read benchmarks from the local cache (Hub rate-limits pods); unset to stream FineWeb on a fresh pod
+export KVT_ROOT=$LOT/kvt
 export PYTORCH_ALLOC_CONF=expandable_segments:True
 export PYTHONPATH=/opt/kv_cache/research

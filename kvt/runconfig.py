@@ -167,6 +167,8 @@ class RunConfig:
     def __post_init__(self) -> None:
         if self.method not in METHODS:
             raise ValueError(f"method must be one of {METHODS}, got {self.method!r}")
+        if self.ridge_lambda != 0.01:  # k-selection, evals and timing all look mappers up at lambda = 0.01
+            raise ValueError("ridge_lambda must be 0.01 (the only value supported end to end: select_k, evals, timing)")
         if self.method == "ridge_distill" and (self.kv_nu is None or self.kv_center_ridge is None):
             raise ValueError("ridge_distill needs explicit kv_nu and kv_center_ridge")
         if self.learned is not None and self.method in ("ridge", "rwridge"):
@@ -179,10 +181,12 @@ class RunConfig:
     # -- identity -----------------------------------------------------------------------------------------
     def canonical_tag(self) -> str:
         """Store tag for NEW runs: readable summary + hash of the full learned-stage config."""
-        if self.learned is None and self.method in ("ridge", "rwridge"):
-            return ""
         body = {"method": self.method, "learned": asdict(self.learned) if self.learned else None,
                 "kv_nu": self.kv_nu, "kv_center_ridge": self.kv_center_ridge}
+        if self.seed is not None:  # seed variants are different runs -> different store slots
+            body["seed"] = self.seed
+        if self.learned is None and self.method in ("ridge", "rwridge"):
+            return "" if self.seed is None else f"seed{self.seed}"
         h = hashlib.sha256(json.dumps(body, sort_keys=True).encode()).hexdigest()[:8]
         if self.learned is None:
             return f"{'hf' if self.method == 'heterofold' else 'kv'}-base-{h}"
@@ -248,7 +252,8 @@ class RunConfig:
         if self.method == "ridge_distill":
             parts.append(f"base nu{self.kv_nu} {'centered' if self.kv_center_ridge else 'uncentered'}")
         if self.learned is not None:
-            parts.append(self.learned.slug())
+            parts.append(self.learned.slug() + (f" on {self.learned_corpus}" if self.learned_corpus != self.base.corpus
+                                                else ""))
         elif self.method in ("heterofold", "ridge_distill"):
             parts.append("no learned stage")
         if self.seed is not None:
@@ -259,6 +264,7 @@ class RunConfig:
 
     def to_dict(self) -> dict[str, Any]:
         out = {**self._core(), "store_tag": self.tag(), "legacy_id": self.legacy_id,
+               "learned_corpus": self.learned_corpus,
                "legacy_v1_doc_order": self.legacy_v1_doc_order, "base_samples": self.base.samples}
         out["slug"] = self.slug()
         out["calib_key"] = self.calib_key()
@@ -312,6 +318,17 @@ class RunConfig:
             else:
                 distill = base
         return attn, distill
+
+    @property
+    def learned_corpus(self) -> str | None:
+        """Corpus the learned stage draws its docs from (derived, never a free knob): HeteroFold calibration always
+        uses the base corpus; KVLingo distillation uses the base corpus for eval-matched / domain pools and FineWeb
+        otherwise (kvt/distill.py)."""
+        if self.learned is None:
+            return None
+        if self.method == "heterofold" or not self.base.corpus.startswith("fineweb"):
+            return self.base.corpus
+        return "fineweb"
 
     @property
     def calibrate(self) -> bool:
