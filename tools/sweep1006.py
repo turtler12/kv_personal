@@ -146,6 +146,8 @@ def job_lines(cfg: str, a: str, b: str, what: list[str]) -> list[str]:
         jid = f"{cfg}__{w}__{a}-{b}"
         if w == "fit":
             cmd, t = f"{KV} learn {base} {' '.join(c['learn'])}".rstrip(), 4800
+            if c["method"] == "ridge_distill" and c.get("L", 1) >= 16:  # 16k/32k distill ctx: ~3 h / ~7 h on an H100
+                t = 1500 * c["L"]
         elif w == "needle":
             cmd, t = guard + f"{KV} evaluate-benchmark {base} --benchmarks {' '.join(NEEDLE)} --transfer-split ctx --gpus all", 3600
         elif w == "needleall":
@@ -551,10 +553,14 @@ FINAL_LABELS = {
     # 32k-token base fits (same 50 docs x 32k, every 16th token): one knob vs the 50x16k lines above
     "hf_d50_nocal@fineweb-32k-s16-x": ("heterofold-recolor-50x32k", "#3a0ca3", "--"),
     "kv_r16_d500_v2@fineweb-32k-s16-x": ("kvlingo-ridge-50x32k-distill-500x1k", "#2a9d8f", "--"),
+    # 32k ceilings: every stage at 32k context (calibration / distillation context = base tokens per doc)
+    "hf_d50_cs32k@fineweb-32k-s16-x": ("heterofold-recolor-50x32k-calib-50x32k", "#d00000", "-"),
+    "kv_r16_d500_L32k_D32k_v2@fineweb-32k-s16-x": ("kvlingo-ridge-50x32k-distill-500x32k", "#000000", "-."),
 }
 FINAL_4B = list(FINAL_LABELS)
 FINAL_8B = ["ridge16k_s16", "hf_d50_nocal@fineweb-16k-s16", "hf_d50_nocal@fineweb-32k-s16-x", "kv_r16_d500_v2@fineweb-16k-s16",
-            "kv_r16_d500_v2@fineweb-32k-s16-x", "kv_r16_d500_D8k_v2@fineweb-16k-s16"]
+            "kv_r16_d500_v2@fineweb-32k-s16-x", "kv_r16_d500_D8k_v2@fineweb-16k-s16",
+            "hf_d50_cs32k@fineweb-32k-s16-x", "kv_r16_d500_L32k_D32k_v2@fineweb-32k-s16-x"]
 FINAL_LABELS.update({"kv_r16_d500_v2@fineweb-16k-s16": ("kvlingo-ridge-50x16k-distill-500x1k", "#06d6a0", "-"),
                      "kv_r16_d500_D8k_v2@fineweb-16k-s16": ("kvlingo-ridge-50x16k-distill-500x8k", "#ef476f", "-")})
 
