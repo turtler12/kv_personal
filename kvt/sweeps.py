@@ -155,29 +155,40 @@ class Sweep:
         return "\n".join(lines)
 
     # -- execution ----------------------------------------------------------------------------------------------
-    def jobs(self, pairs: list[str], evals: list[str], *, examples: int, eval_timeout: int = 3600,
+    def jobs(self, pairs: list[str], evals: list[str], *, examples: int, fit_device: str, eval_timeout: int = 3600,
              python: str = "uv run -q --project research/kv-transfer python") -> list[str]:
         """tools/qmulti.py job lines (``id<TAB>timeout<TAB>cmd``): one fit per point and pair, then the requested evals
         of that point (``examples`` questions per QA benchmark). Eval kinds: n2 (needle screen), n2c (needle confirm),
-        long_<bench> (letters, ctx split), short_<bench> (option text). A point that IS the base run (a legacy config)
-        keeps its legacy command + preset name, so its existing mapper AND eval rows (arm labels) are reused; new
-        points run through their registered typed config (rc-<run_hash>). Generate the lines on the machine that
-        runs them (they embed the registry path)."""
+        long_<bench> (letters, ctx split), short_<bench> (option text). ``fit_device`` (e.g. "cuda:0" or "cpu") is
+        passed to every fit: never mix CPU and GPU statistics inside one sweep.
+
+        A point identical to an EXISTING run of the pair (same run_hash as a live config record in the store, e.g. the
+        base point or any campaign fit) replays that run's legacy command + preset name, so its mapper AND eval rows
+        (arm labels) are reused; other points run through their registered typed config (rc-<run_hash>). Generate
+        the lines on the machine that runs them (they read the store and embed the registry path)."""
         self.check()
         out = []
-        for rc in self.points():
-            if rc._preset:  # legacy slot: replay its historical form (same key, same arm labels -> cached rows)
-                method, preset, flags = rc.learn_args()
-                fit_args = f"--map-method {method} --calibration {preset} {' '.join(flags)}".strip()
-                eval_args = f"--map-method {method} --calibration {preset}"
-                name = rc.legacy_id or preset
-            else:
-                name = register(rc)
-                fit_args = eval_args = f"--run-config {registry_root() / (name + '.json')}"
-            for pair in pairs:
-                a, b = pair.split("-")
+        for pair in pairs:
+            a, b = pair.split("-")
+            existing = _live_records(a, b)
+            for rc in self.points():
+                rec = existing.get(rc.run_hash())
+                if rec is not None and rec.get("calibration_preset"):  # reuse the stored run's slot + labels
+                    flags = " ".join(rec.get("flags") or [])
+                    fit_args = f"--map-method {rec['method']} --calibration {rec['calibration_preset']} {flags}".strip()
+                    eval_args = f"--map-method {rec['method']} --calibration {rec['calibration_preset']}"
+                    name = (rec.get("legacy_ids") or [rec["calibration_preset"]])[0]
+                elif rc._preset:  # the legacy base, not fitted for this pair yet: keep its historical slot
+                    method, preset, flags = rc.learn_args()
+                    fit_args = f"--map-method {method} --calibration {preset} {' '.join(flags)}".strip()
+                    eval_args = f"--map-method {method} --calibration {preset}"
+                    name = rc.legacy_id or preset
+                else:
+                    name = register(rc)
+                    fit_args = eval_args = f"--run-config {registry_root() / (name + '.json')}"
                 pre = f"export HF_DATASETS_OFFLINE=1; {python} -m kvt"
-                out.append(f"{name}__fit__{pair}\t{fit_timeout(rc)}\t{pre} learn --prefill {a} --decode {b} {fit_args}")
+                out.append(f"{name}__fit__{pair}\t{fit_timeout(rc)}\t{pre} learn --prefill {a} --decode {b} {fit_args} "
+                           f"--fit-device {fit_device}")
                 for e in evals:
                     if e == "n2":
                         tail = f"--benchmarks {' '.join(NEEDLE_SCREEN)} --transfer-split ctx"
@@ -192,6 +203,24 @@ class Sweep:
                     out.append(f"{name}__{e}__{pair}\t{eval_timeout}\t{pre} evaluate-benchmark --prefill {a} "
                                f"--decode {b} {eval_args} {tail} --gpus all")
         return out
+
+
+def _live_records(prefill: str, decode: str) -> dict[str, dict]:
+    """run_hash -> config record of every LIVE (not archived) mapper slot of the pair (kvt/store.py config_path)."""
+    from .store import pair_dir
+
+    out: dict[str, dict] = {}
+    d = pair_dir(prefill, decode)
+    if not d.exists():
+        return out
+    for f in d.glob("selection-*.config.json"):
+        try:
+            rec = json.loads(f.read_text())
+        except (OSError, json.JSONDecodeError):
+            continue
+        if rec.get("run_hash") and not rec.get("legacy_v1_doc_order"):
+            out.setdefault(rec["run_hash"], rec)
+    return out
 
 
 def fit_timeout(rc: RunConfig) -> int:
@@ -220,10 +249,10 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "show":
         print(sw.table())
     else:
-        missing = [k for k in ("pairs", "evals", "examples") if k not in d]
+        missing = [k for k in ("pairs", "evals", "examples", "fit_device") if k not in d]
         if missing:
             raise SystemExit(f"sweep spec needs {missing} (no defaults)")
-        print("\n".join(sw.jobs(d["pairs"], d["evals"], examples=d["examples"])))
+        print("\n".join(sw.jobs(d["pairs"], d["evals"], examples=d["examples"], fit_device=d["fit_device"])))
     return 0
 
 

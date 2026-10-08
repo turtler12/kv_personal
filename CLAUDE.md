@@ -157,10 +157,13 @@ teacher-logit memo for KVLingo distillation (`KVT_TEACHER_MEMO_GB`, default 24; 
    base = from_legacy_id("kv_r16_d500_v2@fineweb-16k-s16")      # or a RunConfig built field by field
    sw = Sweep("kv-docs", base, "learned.n_train", [200, 500, 1000], couplings=("fixed_passes_per_doc",))
    print(sw.table())                                             # slugs, samples, passes/doc, held-fixed settings
-   jobs = sw.jobs(pairs=["1.7B-8B"], evals=["n2", "n2c", "long_longhealth", "long_contractnli", "short_hellaswag"])
+   jobs = sw.jobs(pairs=["1.7B-8B"], evals=["n2", "n2c", "long_longhealth", "long_contractnli", "short_hellaswag"],
+                  examples=500, fit_device="cuda:0")             # run ON the pod: reuses identical stored runs
    ```
    Couplings: `fixed_passes_per_doc`, `fixed_base_samples` (equal-data context grid), `draw_equals_context`.
-   CLI: `python -m kvt.sweeps show|jobs sweep.json`.
+   `fit_device` is explicit per sweep (never mix CPU and GPU statistics in one sweep); points identical to a live
+   stored run (same run_hash) replay that run's legacy command, so its mapper and eval rows are reused.
+   CLI: `python -m kvt.sweeps show|jobs sweep.json` (examples in `sweeps/`).
 2. **Queue** (`tools/qmulti.py`, one worker per GPU): append `id<TAB>timeout<TAB>cmd` lines to
    `$KVT_QUEUE_DIR/jobs.txt` (job ids `<cfg>__<kind>__<pair>`; evals wait for their fit). `run` / `status`;
    STOP file stops after the current jobs. **Gates:** an eval whose fit is NOT in this queue (or finished before

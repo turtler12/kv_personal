@@ -1,11 +1,25 @@
 {
   "name": "recolor-context-vs-data",
   "notes": "Is it context length or more data? Recolor base at EQUAL samples (51.2k = docs x tokens / 16): 200x4k, 100x8k, 50x16k, 25x32k (docs coupled). Stride 16 and 6 selection docs fixed. NB a 32k point needs a preset with the -x long-doc pool (scan window) -- check feasibility before queueing.",
-  "base": {"legacy_id": "hf_d50_nocal@fineweb-16k-s16"},
+  "base": {
+    "legacy_id": "hf_d50_nocal@fineweb-16k-s16"
+  },
   "axis": "base.context_len",
-  "values": [4096, 8192, 16384],
-  "couplings": ["fixed_base_samples"],
-  "pairs": ["1.7B-8B"],
-  "evals": ["n2c", "long_longhealth"],
-  "examples": 500
+  "values": [
+    4096,
+    8192,
+    16384
+  ],
+  "couplings": [
+    "fixed_base_samples"
+  ],
+  "pairs": [
+    "1.7B-8B"
+  ],
+  "evals": [
+    "n2c",
+    "long_longhealth"
+  ],
+  "examples": 500,
+  "fit_device": "cuda:0"
 }

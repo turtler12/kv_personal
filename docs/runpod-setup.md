@@ -103,15 +103,16 @@ Always: `source /workspace/kvenv.sh && cd /opt/kv_cache`, then prefix with
 ```bash
 KV="uv run --project research/kv-transfer python -m kvt"
 
-# Learn a mapper (sweeps k candidates, selects best on held-out FineWeb, caches every k).
-$KV learn --prefill 0.6B --decode 1.7B
+# Learn a mapper (sweeps k candidates, selects best on held-out FineWeb, caches every k). Method + preset are required.
+$KV learn --prefill 0.6B --decode 1.7B --map-method ridge --calibration fineweb-1k
 
 # QA benchmarks: native-small (A-A) / transfer (A-B) / native-big (B-B), with bootstrap CIs.
-$KV evaluate-benchmark --prefill 0.6B --decode 1.7B --benchmarks hellaswag piqa arc_challenge --examples 500
+$KV evaluate-benchmark --prefill 0.6B --decode 1.7B --map-method ridge --calibration fineweb-1k \
+    --benchmarks hellaswag piqa arc_challenge --examples 500
 
 # LM metrics (A-B vs B-B on WikiText); latency (CUDA-synced transfer vs baseline prefill).
 $KV evaluate-lm --prefill 0.6B --decode 1.7B --prompts 50
-$KV timing     --prefill 0.6B --decode 1.7B --benchmarks piqa   # TTFT on exactly the scored prompts
+$KV timing --prefill 0.6B --decode 1.7B --map-method ridge --calibration fineweb-1k --benchmarks piqa   # TTFT, same rows + mapper
 
 # Heatmaps (prefill x decode accuracy per benchmark), read from the cache.
 $KV plot --benchmarks hellaswag piqa arc_challenge --models 0.6B 1.7B 4B

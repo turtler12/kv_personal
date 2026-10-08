@@ -1,11 +1,27 @@
 {
   "name": "kv-distill-docs",
   "notes": "KVLingo distillation docs 200/500/1000 at the SAME 6.4 passes/doc (steps scale with docs); base 50x16k @ s16 fixed.",
-  "base": {"legacy_id": "kv_r16_d500_v2@fineweb-16k-s16"},
+  "base": {
+    "legacy_id": "kv_r16_d500_v2@fineweb-16k-s16"
+  },
   "axis": "learned.n_train",
-  "values": [200, 500, 1000],
-  "couplings": ["fixed_passes_per_doc"],
-  "pairs": ["1.7B-8B"],
-  "evals": ["n2", "long_longhealth", "long_contractnli", "short_hellaswag"],
-  "examples": 500
+  "values": [
+    200,
+    500,
+    1000
+  ],
+  "couplings": [
+    "fixed_passes_per_doc"
+  ],
+  "pairs": [
+    "1.7B-8B"
+  ],
+  "evals": [
+    "n2",
+    "long_longhealth",
+    "long_contractnli",
+    "short_hellaswag"
+  ],
+  "examples": 500,
+  "fit_device": "cuda:0"
 }

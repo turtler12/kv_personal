@@ -52,12 +52,38 @@ class TestSweeps(unittest.TestCase):
 
         base = from_legacy_id("hf_d50_nocal@fineweb-16k-s16")
         with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, {"KVT_RUNCONFIG_ROOT": d}):
-            jobs = Sweep("s", base, "base.stride", [16, 8]).jobs(["1.7B-8B"], ["n2", "long_longhealth"], examples=500)
+            jobs = Sweep("s", base, "base.stride", [16, 8]).jobs(["1.7B-8B"], ["n2", "long_longhealth"], examples=500,
+                                                                   fit_device="cuda:0")
         self.assertEqual(len(jobs), 2 * 3)
         legacy, new = jobs[:3], jobs[3:]
         self.assertTrue(all("--calibration fineweb-16k-s16-hf-d50-nocal" in j for j in legacy))  # base keeps its slot
         self.assertTrue(all("--run-config" in j for j in new))
         self.assertTrue(jobs[0].split("\t")[0].endswith("__fit__1.7B-8B"))
+        self.assertTrue(all("--fit-device cuda:0" in j for j in jobs if "__fit__" in j))
+
+    def test_points_identical_to_stored_runs_reuse_them(self) -> None:
+        """A non-base point that equals a live stored run (same run_hash) replays that run's legacy command."""
+        import json
+        import os
+        import tempfile
+        from unittest import mock
+
+        from kvt import store
+
+        base = from_legacy_id("kv_r16_d500_v2@fineweb-16k-s16")
+        twin = from_legacy_id("kv_r16_d200_s160@fineweb-16k-s16")  # = base with 200 docs at the same passes/doc
+        sw = Sweep("kv-docs", base, "learned.n_train", [200, 500], couplings=("fixed_passes_per_doc",))
+        self.assertEqual(sw.points()[0].run_hash(), twin.run_hash())
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(store, "MAPPER_ROOT", Path(d)), \
+                mock.patch.dict(os.environ, {"KVT_RUNCONFIG_ROOT": d}):
+            rec_path = store.config_path("1.7B", "8B", lam=0.01, stride=16, standardize=False,
+                                         calib_key=twin.calib_key(), method=twin.method)
+            rec_path.parent.mkdir(parents=True)
+            rec_path.write_text(json.dumps({**twin.to_dict(), "calibration_preset": twin._preset,
+                                            "flags": list(twin._flags), "legacy_ids": [twin.legacy_id]}))
+            jobs = sw.jobs(["1.7B-8B"], ["n2"], examples=500, fit_device="cuda:0")
+        self.assertTrue(jobs[0].startswith("kv_r16_d200_s160@fineweb-16k-s16__fit__"))
+        self.assertIn(f"--calibration {twin._preset}", jobs[0])
 
 
 if __name__ == "__main__":
