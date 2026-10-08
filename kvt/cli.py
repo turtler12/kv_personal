@@ -35,7 +35,7 @@ def build_parser() -> argparse.ArgumentParser:
                          help="device for the ridge fit (default: --device); 'cpu' for large calibration sets. "
                               "heterofold: captures stay in host RAM; default/'cpu' = original CPU Recolor "
                               "fit, 'cuda:N' = chunk-streamed float64 moments on that GPU (fast, equal to float tol.)")
-    p_learn.add_argument("--map-method", choices=["ridge", "heterofold", "ridge_distill", "rwridge"], default="ridge",
+    p_learn.add_argument("--map-method", choices=["ridge", "heterofold", "ridge_distill", "rwridge"], default=None,
                          help="mapping method: 'ridge' (reconstruction), 'heterofold' (moment match "
                               "+ attention-output calibration), 'ridge_distill' (KV-Lingo: ridge "
                               "init + logit-KL self-distillation), or 'rwridge' (ridge with per-sample, "
@@ -128,7 +128,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_bench.add_argument("--fit-missing", action="store_true",
                          help="closed-form ridge only: fit a missing mapper instead of failing (learned-stage "
                               "mappers must always be fitted by `kvt learn` with their full config)")
-    p_bench.add_argument("--map-method", choices=["ridge", "heterofold", "ridge_distill", "rwridge"], default="ridge",
+    p_bench.add_argument("--map-method", choices=["ridge", "heterofold", "ridge_distill", "rwridge"], default=None,
                          help="which mapper family to evaluate (its own canonical selection/digest)")
     p_bench.add_argument("--key-renorm", action="store_true",
                          help="re-apply the decode model's per-head key RMSNorm (k_norm) to mapped keys "
@@ -154,6 +154,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_time.add_argument("--decode", required=True, action="append")
     p_time.add_argument("--benchmarks", nargs="+", required=True,
                         help="time exactly the prompts evaluate-benchmark scores for these benchmarks")
+    p_time.add_argument("--calibration", required=True, help="calibration preset / rc-<hash> of the timed mapper")
+    p_time.add_argument("--map-method", required=True, choices=["ridge", "heterofold", "ridge_distill", "rwridge"])
     p_time.add_argument("--option-format", choices=["text", "letters", "chat"], default="text")
     p_time.add_argument("--examples", type=int, default=None, help="same as evaluate-benchmark --examples")
     p_time.add_argument("--samples", type=int, default=12, help="scored prompts timed per benchmark")
@@ -169,7 +171,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_sel.add_argument("--calibration", required=True, help="calibration preset of the fitted candidates")
     p_sel.add_argument("--force", action="store_true",
                        help="recompute the canonical decision even if the stored one covers the same candidates")
-    p_sel.add_argument("--map-method", choices=["ridge", "heterofold", "ridge_distill", "rwridge"], default="ridge")
+    p_sel.add_argument("--map-method", choices=["ridge", "rwridge"], required=True)
 
     p_front = sub.add_parser("frontier", help="accuracy-vs-latency frontier plot per benchmark")
     p_front.add_argument("--benchmarks", nargs="+", required=True)
@@ -325,14 +327,16 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "learn":
         from .learn import learn
 
-        if not args.run_config and not args.calibration:
-            raise SystemExit("kvt learn: pass --calibration <preset> (e.g. fineweb-16k-s16) or --run-config <json>; "
-                             "the base documents and their stride are never assumed")
+        if not args.run_config and not (args.calibration and args.map_method):
+            raise SystemExit("kvt learn: pass --map-method and --calibration <preset> (e.g. fineweb-16k-s16), or "
+                             "--run-config <json>; neither the method nor the base documents/stride are ever assumed")
         if args.run_config:  # the config is the whole run: refuse anything that would be silently ignored
             stage_flags = [f for f in vars(args) if f.startswith(("distill_", "attn_")) and getattr(args, f) not in (None, False)]
             conflicts = (["--calibration"] * bool(args.calibration) + ["--stream"] * args.stream
                          + ["--no-calibrate"] * (not args.calibrate) + ["--center-ridge"] * args.center_ridge
-                         + ["--map-method"] * (args.map_method != "ridge") + [f"--{f.replace('_', '-')}" for f in stage_flags])
+                         + ["--map-method"] * bool(args.map_method) + ["--k"] * (args.k is not None)
+                         + ["--k-candidates"] * (args.k_candidates != [1, 2, 4, 8, 12, 16, 20])
+                         + [f"--{f.replace('_', '-')}" for f in stage_flags])
             if conflicts:
                 raise SystemExit(f"kvt learn --run-config: remove {conflicts} (the config defines the whole run)")
 
@@ -421,15 +425,23 @@ def main(argv: list[str] | None = None) -> int:
         _emit(report, tables.render_lm_table(report), as_json=args.json, command="evaluate-lm")
         return 0
     if args.command == "evaluate-benchmark":
-        if args.run_config:  # typed config -> its registered name + method (overrides --calibration/--map-method)
+        if args.run_config:  # typed config -> its registered name + method
             import json as _json
 
             from .runconfig import RunConfig, register
 
             _rc = RunConfig.from_dict(_json.loads(open(args.run_config).read()))
-            args.calibration, args.map_method = register(_rc), _rc.method
-        if not args.calibration:
-            raise SystemExit("kvt evaluate-benchmark: pass --calibration <preset | rc-<hash>> or --run-config <json>")
+            name = register(_rc)
+            if (args.calibration and args.calibration != name) or (args.map_method and args.map_method != _rc.method):
+                raise SystemExit("kvt evaluate-benchmark --run-config: drop --calibration/--map-method (the config "
+                                 f"defines them: {name}, {_rc.method})")
+            if _rc.ridge_lambda != 0.01:
+                raise SystemExit("kvt evaluate-benchmark: evals look mappers up at lambda=0.01; this config has "
+                                 f"lambda={_rc.ridge_lambda}")
+            args.calibration, args.map_method = name, _rc.method
+        if not (args.calibration and args.map_method):
+            raise SystemExit("kvt evaluate-benchmark: pass --map-method and --calibration <preset | rc-<hash>>, or "
+                             "--run-config <json>")
         from .evaluate_benchmark import evaluate_benchmark
 
         unknown = [b for b in args.benchmarks if b not in list_benchmarks()]
@@ -472,7 +484,8 @@ def main(argv: list[str] | None = None) -> int:
                     print(f"[timing] skipped {args.prefill}->{decode}: {offloaded} CPU-offloaded "
                           f"(rerun `kvt timing` without KVT_MAX_GPU_GB)")
                     continue
-                timing = run_timing(args.prefill, decode, args.benchmarks, option_format=args.option_format,
+                timing = run_timing(args.prefill, decode, args.benchmarks, calibration=args.calibration,
+                                    map_method=args.map_method, option_format=args.option_format,
                                     examples=args.examples, samples=args.timing_samples,
                                     dtype=args.dtype)  # split-GPU: cuda:0 (A) + cuda:1 (B)
                 _emit(timing, tables.render_timing_table(timing), as_json=args.json, command="timing")
@@ -482,7 +495,8 @@ def main(argv: list[str] | None = None) -> int:
 
         for decode in args.decode:
             report = run_timing(
-                args.prefill, decode, args.benchmarks, option_format=args.option_format,
+                args.prefill, decode, args.benchmarks, calibration=args.calibration, map_method=args.map_method,
+                option_format=args.option_format,
                 examples=args.examples, samples=args.samples,
                 warmups=args.warmups, repetitions=args.repetitions, source_device=args.source_device,
                 target_device=args.target_device, dtype=args.dtype,

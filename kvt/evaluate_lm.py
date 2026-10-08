@@ -83,7 +83,10 @@ def evaluate_lm(
     calib_key = CALIBRATIONS["fineweb-1k"].key()
     rec = store.find(prefill_name, decode_name, lam=_LAMBDA, stride=_STRIDE,
                      standardize=_STANDARDIZE, calib_key=calib_key)
-    digest = rec.digest if rec else None
+    if rec is None:  # never fit silently from an eval (kvt.evaluate_benchmark.MissingMapperError)
+        raise RuntimeError(f"no fineweb-1k ridge mapper for {prefill_name}->{decode_name}; fit it first: kvt learn "
+                           f"--prefill {prefill_name} --decode {decode_name} --map-method ridge --calibration fineweb-1k")
+    digest = rec.digest
 
     _state: dict[str, Any] = {}
 
@@ -97,19 +100,8 @@ def evaluate_lm(
         _state["source_rope"] = QwenRotaryAdapter(_state["prefill"])
         _state["target_rope"] = QwenRotaryAdapter(_state["decode"])
         _state["chunks"] = _wikitext_chunks(decode.tokenizer, count=prompts)
-        if rec is not None:
-            _state["artifact"] = load_mapper_artifact(rec.path, device=device)
-            _state["digest"] = rec.digest
-        else:  # never fit silently from an eval (kvt.evaluate_benchmark.MissingMapperError)
-            raise RuntimeError(f"no fineweb-1k ridge mapper for {prefill_name}->{decode_name}; fit it first: "
-                               f"kvt learn --prefill {prefill_name} --decode {decode_name} --calibration fineweb-1k")
-            _state["artifact"] = lm.artifact
-            _state["digest"] = lm.artifact.digest()
-
-    # If no mapper is cached we must fit it (so A->B keys use a stable digest).
-    if digest is None:
-        ensure_loaded()
-        digest = _state["digest"]
+        _state["artifact"] = load_mapper_artifact(rec.path, device=device)
+        _state["digest"] = rec.digest
 
     store_cache = cache_mod.lm_cache(prefill_name, decode_name)
     keys = ["ppl_bb", "ppl_ab", "top1_ab", "kl_ab", "top5_ab", "attn_ab", "rollout_ab"]

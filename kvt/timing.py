@@ -152,6 +152,8 @@ def run_timing(
     decode_name: str,
     benchmarks: Sequence[str],
     *,
+    calibration: str,
+    map_method: str,
     option_format: str = "text",
     examples: int | None = None,
     samples: int = 12,
@@ -169,15 +171,18 @@ def run_timing(
         if gpu_budget_gb(name) is not None:
             raise ValueError(f"{name} has a KVT_MAX_GPU_GB offload budget; offloaded timings are meaningless")
     torch = _torch()
-    rec = store.find(prefill_name, decode_name, lam=_LAMBDA, stride=_STRIDE, standardize=_STANDARDIZE,
-                     calib_key=CALIBRATIONS["fineweb-1k"].key())
+    spec = CALIBRATIONS[calibration]  # time EXACTLY the mapper that was evaluated (its calibration + method)
+    rec = store.find(prefill_name, decode_name, lam=_LAMBDA, stride=spec.capture_stride, standardize=_STANDARDIZE,
+                     calib_key=spec.key(), method=map_method)
     if rec is None:
-        raise RuntimeError(f"no cached mapper for {prefill_name}->{decode_name}; run `kvt learn` first")
+        raise RuntimeError(f"no selected {map_method} mapper for {prefill_name}->{decode_name} @ {calibration}; "
+                           "run `kvt learn` first")
     pair = f"{prefill_name}->{decode_name}@{rec.digest[:12]}"
     devices = (source_device, target_device)
     tok = _tokenizer(decode_name)
     report: dict[str, Any] = {"command": "timing", "protocol": _PROTOCOL, "prefill": prefill_name,
-                              "decode": decode_name, "mapper_k": rec.k, "mapper_digest": rec.digest,
+                              "decode": decode_name, "calibration": calibration, "map_method": map_method,
+                              "mapper_k": rec.k, "mapper_digest": rec.digest,
                               "warmups": warmups, "repetitions": repetitions,
                               "source_device": source_device, "target_device": target_device, "suites": {}}
     models: dict[str, Any] = {}

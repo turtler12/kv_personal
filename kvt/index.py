@@ -115,22 +115,24 @@ def _doc_order(cfg: dict, method: str, pair: str, done: dict[str, str]) -> str:
     return "uncertain" if t < cut + timedelta(hours=GRACE_HOURS) else "current"
 
 
-def _preset_configs() -> dict[tuple[str, str], dict]:
+def _preset_configs() -> dict[tuple[str, str, bool], dict]:
     """(method, calib_key) -> config for closed-form runs of every REGISTERED preset."""
     from .calibration import CALIBRATIONS
     from .runconfig import from_learn_args
 
     out = {}
     for name in list(CALIBRATIONS):
-        # closed-form runs, plus ridge_distill with ALL-default flags (the bare legacy "kv_r16_d200" slot)
-        for method, flags in (("ridge", []), ("rwridge", []), ("heterofold", ["--no-calibrate"]),
-                              ("ridge_distill", [])):
+        # (method, learned stage present?) -> the default flags that produce it. The selection file says whether the
+        # stored mapper went through its learned stage ("calibrated" / "distilled"), which picks the variant.
+        for method, learned, flags in (("ridge", False, []), ("rwridge", False, []),
+                                       ("heterofold", False, ["--no-calibrate"]), ("heterofold", True, []),
+                                       ("ridge_distill", False, ["--no-calibrate"]), ("ridge_distill", True, [])):
             try:
                 rc = from_learn_args(method, name, flags)
             except Exception:
                 continue
-            out.setdefault((method, rc.calib_key()), {**rc.to_dict(), "calibration_preset": name,
-                                                       "inferred_from": "registered preset + default flags"})
+            out.setdefault((method, rc.calib_key(), learned), {**rc.to_dict(), "calibration_preset": name,
+                                                                "inferred_from": "registered preset + default flags"})
     return out
 
 
@@ -162,8 +164,9 @@ def build(mapper_root: Path, cache_root: Path, history: list[str], out_dir: Path
                 cfg, source = json.loads(side.read_text()), "sidecar"
             elif (pair, method, key) in hist:
                 cfg, source = hist[(pair, method, key)], "queue history"
-            elif (method, key) in presets:
-                cfg, source = presets[(method, key)], "registered preset + default flags (inferred)"
+            elif (method, key, bool(js.get("calibrated") or js.get("distilled"))) in presets:
+                cfg = presets[(method, key, bool(js.get("calibrated") or js.get("distilled")))]
+                source = "registered preset + default flags (inferred)"
             archived = "_archive" in sel.parts
             if cfg is not None and source == "sidecar":  # the record's own classification (set at fit / backfill)
                 order = cfg.get("doc_order") or ("v1" if cfg.get("legacy_v1_doc_order") else "current")
@@ -348,10 +351,11 @@ def archive(index_dir: Path, mapper_root: Path, cache_root: Path, *, dry_run: bo
             rows_m = json.loads(man.read_text())
         except (OSError, json.JSONDecodeError):
             continue
-        for r in rows_m:
-            p = Path(r.get("path", ""))
-            p = p if p.exists() else man.parent / p.name  # rows carry the machine's absolute path
-            if p.exists() and "_archive" not in p.parts:
+        latest: dict[str, dict] = {}  # store.record dedupes by ABSOLUTE path, so a refit on another machine leaves the
+        for r in rows_m:              # old row behind: the last row per file name is the file's current content
+            latest[Path(r.get("path", "")).name] = r
+        for name, r in latest.items():
+            if (man.parent / name).exists():
                 live.add(r.get("digest", ""))
     if dry_run:  # the mappers that WOULD move are not live either
         doomed = {json.loads(l)["digest"] for l in (index_dir / "mappers.jsonl").read_text().splitlines()
