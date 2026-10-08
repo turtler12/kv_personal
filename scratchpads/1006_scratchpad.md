@@ -973,3 +973,17 @@ Next: 16k distillation context, and 8k on the n200 base (RunPod, 4×H100).
 - Two `/root/tokcache-dev/verify.py` processes have been running 15 min (~50–60% CPU each, 3–4 GB RSS). They are not queue jobs; they compete with fit CPU prep.
 - Drain: 137 pending and only ~3 completions this hour (fits are slow), so not < 3 h. Likely ≥14:00 UTC.
 - One-knob violations: none seen.
+#### 08:50 UTC: domain-matched block queued (1.7B→8B), ahead of the HeteroFold ceilings
+**Pools:** `gutenberg-fiction` (18,103 docs; 15,062 ≥16k) and `atticus-contracts` (EDGAR, 113,453; 18,037 ≥16k).
+- Softened decontamination: 13-grams in ≥3 benchmark docs or ≥10 pool docs count as boilerplate. A pool doc is dropped at
+  ≥3% / ≥100 shared distinctive 13-grams; drops were 198 and 215.
+**Runs.** Presets `domain-<pool>-16k-s16-n200`, field-for-field = `fineweb-16k-s16-n200` (CPU test). The fits use `--fit-device cuda`.
+- Gutenberg is scored on QuALITY: `hf_d50_nocal@` (Recolor 200×16k) and `hf_d200_cs1k_v2@` (+ calibration 200×1k from the same pool).
+- Contracts are scored on ContractNLI: the same two configs.
+- FineWeb siblings: `hf_d50_nocal@fineweb-16k-s16-n200` and `hf_d200_cs1k_v2@fineweb-16k-s16-n200`. Both are CPU-stat fits (Lambda);
+  their QuALITY evals are queued.
+**Caveats.**
+- Device: domain fits use GPU stats, the siblings used CPU stats. They are equal to float tolerance, not bit-identical.
+- Gutenberg 16k base docs skew to Victorian juvenile adventure novels (with title pages); its 1k calibration docs are mostly magazine sci-fi.
+- EDGAR keeps the hard 80-char line wraps; ContractNLI premises are unwrapped.
+**Also:** Recolor fits switched to `--fit-device cuda` at 08:29 after CPU-stat fits took >50 min under contention. On GPU they take ~10 min.
