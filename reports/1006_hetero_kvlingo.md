@@ -387,7 +387,7 @@ confirmation set at 1k / 8k / 32k (20 variations per length). Plots: `plots/need
 | | 200 × 8k | .80 / .933 | .60 / .833 |
 | | 400 × 4k | .85 / .950 | .35 / .733 |
 | | 1600 × 1k | .85 / .950 | pending |
-All maps score 1.00 at 1k and 8k (except where noted in the plots), so 32k carries the differences.
+Every map scores 1.00 at 1k. At 8k: Recolor 1.00 everywhere except 25×32k (.95); ridge .85–.90 everywhere, no trend with doc length. So 32k carries the differences.
 
 **Reading so far.**
 - **Recolor: context length does NOT matter, data does.** At equal samples, many short docs tie or beat few long docs. At 51.2k,
