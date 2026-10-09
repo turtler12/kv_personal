@@ -1,6 +1,6 @@
 {
   "name": "kvlingo-ceiling-D16k-base-docs",
-  "notes": "KVLingo ceiling: the 16k-context distillation (D16k; D16k = same docs distilled at 1k, the doc-pool reference) on the 200-doc ridge base (the best base) instead of 50 docs. Only base.n_train changes.",
+  "notes": "KVLingo ceiling: the 16k-context distillation (D16k; D16k = same docs distilled at 1k, the doc-pool reference) on the 200-doc ridge base (the best base) instead of 50 docs. Only base.n_train changes. Base fit on CPU like the campaign's 200-doc KVLingo runs (kv_r16_d500*_v2@fineweb-16k-s16-n200: --fit-device cpu); a 200 x 16k ridge base does not fit in 80 GB on GPU.",
   "base": {
     "legacy_id": "kv_r16_d500_D16k_v2@fineweb-16k-s16-x"
   },
@@ -21,5 +21,5 @@
     "short_hellaswag"
   ],
   "examples": 500,
-  "fit_device": "cuda:0"
+  "fit_device": "cpu"
 }
