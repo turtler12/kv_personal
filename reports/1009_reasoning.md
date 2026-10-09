@@ -43,3 +43,30 @@ repeated ≥3×, stops the row, scored wrong; loops are never a training signal)
 - **Harness check (identity control):** 8B→8B through the exact identity mapper (`ridge@identity-control`) on the
   same split-prefill/bridge/static-cache path: **.781** vs 8B native .844 (n=32, sampling noise; 0 loops). The pipeline
   is sound; the failure is the maps.
+
+### Iteration 1: copy test, where exactly is the information lost? (`kvt/reason_copytest.py`, 32 dev items)
+B is teacher-forced to restate the puzzle verbatim over each prefix cache; top-1 accuracy on re-emitted tokens, split
+into VALUE tokens (names / attribute values, wherever they occur) and other tokens. Oracle swaps replace parts of the
+mapped cache with B's native cache.
+
+| value-token top-1 (other) | ridge 200×16k | Recolor+calib 200×16k | KVLingo 200×16k (FineWeb distill) |
+|---|---|---|---|
+| B native prefix | 1.000 (.992) | 1.000 | 1.000 |
+| no context | .400 (.712) | .400 | .400 |
+| **mapped** | .538 (.786) | .829 (.901) | **.927** (.947) |
+| mapped + key renorm (inference) | **.902** (.965) | .182 | .189 |
+| **native K + mapped V** | **.999** | **.996** | **.999** |
+| mapped K + native V | .734 | .831 | .888 |
+| sink (pos 0) native | .560 | .830 | .930 |
+| layers 0–8 native | .727 | .861 | .943 |
+| layers 9–17 native | .949 | .947 | .983 |
+| layers 18–26 native | .865 | .998 | 1.000 |
+| layers 27–35 native | .577 | .866 | .942 |
+
+**Findings.** (1) **Keys (addressing) are the bottleneck for every method**: with B's native keys, every map's VALUES
+already carry essentially all the information (≥.996). (2) Ridge's keys break B's k_norm invariant (we map RoPE-free
+keys AFTER k_norm; KVLingo/HeteroFold map before): re-imposing B's key RMS norm at inference, with no training, lifts
+ridge's exact recall .54 → .90. The learned maps (KVLingo, Recolor+calib) already learned their own key scale, so
+forcing the norm on them destroys recall (.18). (3) The damage is in the middle–late layers (9–26). (4) Teacher-forced,
+the FineWeb KVLingo already restates the puzzle well (.93) -- so for it, reasoning must fail through COMPOUNDING small
+errors during free generation, which is what on-policy trace distillation targets.
