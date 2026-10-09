@@ -22,6 +22,7 @@ from bench_plot import ci  # noqa: E402
 from sweep1006 import PLOTS, _pool, doc_clusters, paired_delta, qa_rows, rows_native, rows_transfer  # noqa: E402
 
 A, B = "1.7B", "8B"
+SWEEPS = Path(__file__).resolve().parents[1] / "sweeps"
 LENS = [1, 4, 8, 16, 32]
 QA = [("longhealth", True, "LongHealth"), ("contractnli", True, "ContractNLI"), ("hellaswag", False, "HellaSwag")]
 
@@ -73,6 +74,9 @@ MATCHED = {  # samples -> {tokens/doc (k): preset}; stride 16, 6 selection docs
     204.8: {32: "fineweb-32k-s16-n100-x", 16: "fineweb-16k-s16-n200", 4: "fineweb-4k-n800", 1: "fineweb-1k-s16-n3200-sel6"},
 }
 N3 = ["needle2c_1k", "needle2c_8k", "needle2c_32k"]
+# KVLingo distillation at EQUAL distinct distillation tokens (docs x context), equal passes/doc, same 50 x 16k base
+KV_MATCHED = {"2M": "kvlingo_distill_matched_2M.json", "1M": "kvlingo_distill_matched_1M.json"}
+KV_COL = {"2M": "#f72585", "1M": "#4361ee"}
 BUDGET_COL = {51.2: "#4361ee", 102.4: "#f72585", 204.8: "#2a9d8f"}
 
 
@@ -80,7 +84,7 @@ def fig_matched() -> None:
     import matplotlib.pyplot as plt
 
     methods = [("Recolor (HeteroFold base)", "hf_d50_nocal@"), ("ridge", "ridge@")]
-    fig, axes = plt.subplots(2, 3, figsize=(17, 9.5))
+    fig, axes = plt.subplots(3, 3, figsize=(17, 14))
     for r, (mname, pre) in enumerate(methods):
         a32, alp, alh = axes[r]
         for samples, grid in MATCHED.items():
@@ -111,10 +115,40 @@ def fig_matched() -> None:
             logx(ax)
         a32.legend(fontsize=8, loc="lower left")
         alh.legend(fontsize=8, loc="lower left") if pre.startswith("hf") else alh.set_yticks([])
-    fig.suptitle(f"Context length or more data? Closed-form base maps {A}→{B} at EQUAL total samples (same line = same "
-                 "samples; only docs × tokens/doc changes; stride 16, 6 selection docs).\nRidge gains from long docs at "
-                 "equal samples; Recolor does not (short docs are as good or better, esp. LongHealth).", fontsize=11)
-    fig.tight_layout(rect=(0, 0, 1, 0.93))
+    a32, alp, alh = axes[2]
+    for budget, spec_file in KV_MATCHED.items():
+        try:
+            pts = sweep_names(spec_file)
+        except Exception as e:  # noqa: BLE001
+            print(f"[skip] KVLingo {budget}: {e!r}")
+            continue
+        xs, s32, slp, slh = [], [], [], []
+        for L, cfg in pts:
+            pooled, per = needle(cfg, N3)
+            xs.append(L // 1024)
+            s32.append(acc_ci(per[2]) if per[2] else None)
+            lp = np.array([v[1] for v in pooled.values()], float) if pooled else np.array([])
+            slp.append((lp.mean(), *ci(lp)) if len(lp) else None)
+            r = qa_rows(cfg, A, B, "longhealth", True)
+            slh.append(acc_ci(r) if r else None)
+        kw = dict(color=KV_COL[budget], marker="s", label=f"{budget} distillation tokens (docs × context)")
+        errplot(a32, xs, s32, **kw)
+        errplot(alp, xs, slp, **kw)
+        errplot(alh, xs, slh, **kw)
+    a32.set_title("KVLingo distillation: needle accuracy at 32k")
+    a32.set_ylim(0, 1.05)
+    alp.set_title("KVLingo distillation: needle log p(correct), pooled 1k/8k/32k")
+    alh.set_title("KVLingo distillation: LongHealth accuracy")
+    natives(alh, "longhealth", True)
+    for ax in (a32, alp, alh):
+        logx(ax, label="distillation context (k tokens per doc)")
+    a32.legend(fontsize=8, loc="lower left")
+    alh.legend(fontsize=8, loc="lower left")
+    fig.suptitle(f"Context length or more data? {A}→{B} at EQUAL data (same line = same data; only docs × tokens/doc "
+                 "changes).\nRows 1-2: closed-form base maps at equal samples (stride 16, 6 selection docs). Row 3: "
+                 "KVLingo distillation stage at equal distinct tokens and equal passes/doc (same 50×16k ridge base; "
+                 "docs drawn among docs reaching the context).", fontsize=11)
+    fig.tight_layout(rect=(0, 0, 1, 0.94))
     out = PLOTS / f"matched_data_{A}-{B}.png"
     fig.savefig(out, dpi=130)
     plt.close(fig)
@@ -126,7 +160,6 @@ def fig_matched() -> None:
 # docs (light); each group holds ONE method at ONE shape, so neighbouring bars differ only in the corpus.
 # Groups backed by a sweep spec (sweeps/*.json) take their bar configs from it (Sweep.jobs: the slot each value
 # resolves to -- a reused legacy run or rc-<hash>), so the figure can never drift from what was run.
-SWEEPS = Path(__file__).resolve().parents[1] / "sweeps"
 CORPUS_COLOURS = {"fineweb": "#7209b7", "domain": "#c77dff", "own": "#e0c3fc"}
 # Ridge own-docs bars: the campaign's ridge@evalmatched-<b> (scan window 10000). The sweep's own point (window 20000)
 # maps to the SAME store slot (ridge has no learned-stage tag) and selects byte-identical docs (both windows rank
@@ -158,8 +191,8 @@ DOMAIN = [  # (benchmark, title, [(group label, {corpus: cfg} or sweep spec file
 ]
 
 
-def sweep_cfgs(spec_file: str, pair: str = f"{A}-{B}") -> dict[str, str]:
-    """{fineweb|domain|own: cfg name} of a corpus sweep spec, exactly as its queue jobs name them."""
+def sweep_names(spec_file: str, pair: str = f"{A}-{B}") -> list[tuple]:
+    """[(value, cfg name)] of a sweep spec, exactly as its queue jobs name them (reused legacy run or rc-<hash>)."""
     import json
 
     from kvt.sweeps import load_spec
@@ -167,9 +200,13 @@ def sweep_cfgs(spec_file: str, pair: str = f"{A}-{B}") -> dict[str, str]:
     spec = json.loads((SWEEPS / spec_file).read_text())
     sw = load_spec(spec)
     fits = [j.split("\t")[0] for j in sw.jobs([pair], [], examples=spec["examples"], fit_device=spec["fit_device"])]
-    names = [f.split("__fit__")[0] for f in fits]
+    return list(zip(sw.values, [f.split("__fit__")[0] for f in fits]))
+
+
+def sweep_cfgs(spec_file: str, pair: str = f"{A}-{B}") -> dict[str, str]:
+    """{fineweb|domain|own: cfg name} of a corpus sweep spec."""
     kind = lambda v: "fineweb" if v == "fineweb" else ("domain" if v.startswith("domain:") else "own")
-    return {kind(v): n for v, n in zip(sw.values, names)}
+    return {kind(v): n for v, n in sweep_names(spec_file, pair)}
 
 
 def fig_domain() -> None:
