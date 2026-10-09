@@ -245,6 +245,46 @@ def test_selection_and_disjoint_docs_stay_in_domain_pool(tmp_path, monkeypatch):
         select_calibration_tokens(dataclasses.replace(spec, extra_pool="rows250k-2250k"), tok)
 
 
+def test_disjoint_docs_keeps_drawing_past_identity_collisions(tmp_path, monkeypatch):
+    """Docs sharing their first IDENTITY_TOKENS tokens with a base doc count as that doc (boilerplate openings, e.g.
+    filings). When that leaves fewer than `need` docs in the first n_base + need, disjoint_docs extends the draw
+    instead of failing. Oracle: the first `need` non-colliding docs of the learned stage's full key order."""
+    import kvt.calibration as cal
+
+    monkeypatch.setenv("HF_HOME", str(tmp_path))
+    from kvt import domain
+
+    # docs 2j and 2j+1 share a 256-token opening -> a base doc hides its partner
+    rows = [{"row": i, "id": f"r{i}", "text": f"g{i // 2} " * cal.IDENTITY_TOKENS + f"dom{i} " + "w " * 300}
+            for i in range(150)]
+    for r in rows:
+        r["n_tokens"] = len(r["text"].split())
+    payload = "".join(json.dumps(r) + "\n" for r in rows).encode()
+    domain.pool_dir().mkdir(parents=True, exist_ok=True)
+    domain.pool_path("contracts").write_bytes(payload)
+    domain.meta_path("contracts").write_text(json.dumps({"docs": 150, "sha256": hashlib.sha256(payload).hexdigest()}))
+    tok = _WordTok()
+    spec = dataclasses.replace(cal.CALIBRATIONS["domain-contracts-16k-s16"], dataset=domain.pin("contracts"),
+                               sequence_length=500)
+    k = cal.IDENTITY_TOKENS
+    base = {tuple(d[:k]) for d in sum(cal.select_calibration_tokens(spec, tok), [])}
+    full = cal.select_calibration_tokens(dataclasses.replace(spec, sequence_length=300, train_sequences=150,
+                                                             selection_prompts=0), tok)[0]
+    oracle = [d for d in full if tuple(d[:k]) not in base]
+    calls = []
+    real = cal.select_calibration_tokens
+    monkeypatch.setattr(cal, "select_calibration_tokens", lambda s, t: calls.append(1) or real(s, t))
+    extended = False
+    for need in (5, 10, 20, 30, len(oracle)):
+        calls.clear()
+        got = cal.disjoint_docs(spec, tok, length=300, n_train=need, n_heldout=0, dataset=spec.dataset)[0]
+        assert got == oracle[:need], need
+        extended |= len(calls) > 2
+    assert extended  # at least one size needed the extension (the old code raised there)
+    with pytest.raises(ValueError, match="only"):  # more than the corpus holds
+        cal.disjoint_docs(spec, tok, length=300, n_train=len(oracle) + 1, n_heldout=0, dataset=spec.dataset)
+
+
 def test_scan_limit_is_a_window_over_the_domain_pool(tmp_path, monkeypatch):
     """A pool larger than scan_limit is scanned over its first scan_limit rows (FineWeb semantics): selection is
     exactly the selection from a pool truncated to those rows."""

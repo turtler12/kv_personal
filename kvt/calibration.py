@@ -249,12 +249,23 @@ def disjoint_docs(spec: CalibrationSpec, tokenizer: Any, *, length: int, n_train
     k = IDENTITY_TOKENS
     base_keys = {tuple(d[:k]) for d in (*base_tr, *base_sel)}
     n_base = len(base_tr) + len(base_sel)
+    need = n_train + n_heldout
     big = replace(spec, dataset=dataset or spec.dataset, sequence_length=length, draw_length=draw_length,
-                  train_sequences=n_base + n_train + n_heldout, selection_prompts=0,
+                  train_sequences=n_base + need, selection_prompts=0,
                   extra_pool=spec.extra_pool if (dataset or spec.dataset) == FINEWEB else "")
     head, _ = select_calibration_tokens(big, tokenizer)
     pool = [d for d in head if tuple(d[:k]) not in base_keys]
-    need = n_train + n_heldout
+    # Fewer than n_base base docs fall in the head when the learned stage's eligibility order differs from the base's
+    # (e.g. 16k base, 1k calibration on a small corpus): extend the request until `need` non-base docs are found.
+    # A larger request only APPENDS to the head (selection takes a prefix of one key order), so runs that never
+    # reached this branch select exactly as before.
+    while len(pool) < need:
+        big = replace(big, train_sequences=big.train_sequences + need - len(pool))
+        try:
+            head, _ = select_calibration_tokens(big, tokenizer)
+        except ValueError:  # corpus exhausted
+            break
+        pool = [d for d in head if tuple(d[:k]) not in base_keys]
     if len(pool) < need:
         raise ValueError(f"only {len(pool)} docs disjoint from the base fit; need {n_train} train + {n_heldout} held-out")
     pool = pool[:need]
