@@ -254,20 +254,26 @@ def fit_timeout(rc: RunConfig) -> int:
     return 14400
 
 
+def load_spec(d: dict[str, Any]) -> Sweep:
+    """The Sweep of a spec dict (sweeps/*.json: name, base = {"legacy_id": ...} or a RunConfig dict, axis, values,
+    couplings, notes)."""
+    from .runconfig import from_legacy_id
+
+    base = from_legacy_id(d["base"]["legacy_id"]) if "legacy_id" in d["base"] else RunConfig.from_dict(d["base"])
+    return Sweep(d["name"], base, d["axis"], d["values"], tuple(d.get("couplings", ())), d.get("notes", ""))
+
+
 def main(argv: list[str] | None = None) -> int:
     """python -m kvt.sweeps show|jobs <sweep.json>  (JSON: name, base (RunConfig dict or {"legacy_id": ...}),
     axis, values, couplings, pairs, evals)."""
     import argparse
-
-    from .runconfig import from_legacy_id
 
     ap = argparse.ArgumentParser(prog="python -m kvt.sweeps")
     ap.add_argument("cmd", choices=["show", "jobs"])
     ap.add_argument("spec")
     args = ap.parse_args(argv)
     d = json.loads(Path(args.spec).read_text())
-    base = from_legacy_id(d["base"]["legacy_id"]) if "legacy_id" in d["base"] else RunConfig.from_dict(d["base"])
-    sw = Sweep(d["name"], base, d["axis"], d["values"], tuple(d.get("couplings", ())), d.get("notes", ""))
+    sw = load_spec(d)
     if args.cmd == "show":
         print(sw.table())
     else:
@@ -282,4 +288,4 @@ if __name__ == "__main__":
     raise SystemExit(main())
 
 
-__all__ = ["Sweep", "BaseFit", "vary", "diff", "leaves", "COUPLINGS"]
+__all__ = ["Sweep", "BaseFit", "vary", "diff", "leaves", "load_spec", "COUPLINGS"]

@@ -1,0 +1,22 @@
+{
+  "name": "findver-corpus-recolor_calib_16k",
+  "notes": "Corpus-only ablation for FinDVer (finance claim verification) at 200+6 docs x 16k, stride 16 + calibration 200x1k: FineWeb vs the generic EDGAR 10-K pool (domain:edgar-10k, decontaminated against all 600 FinDVer filings) vs FinDVer's OWN non-eval filings (evalmatched:findver). Evaluate ONLY on findver.",
+  "base": {
+    "legacy_id": "hf_d200_cs1k_v2@fineweb-16k-s16-n200"
+  },
+  "axis": "base.corpus",
+  "values": [
+    "fineweb",
+    "domain:edgar-10k",
+    "evalmatched:findver"
+  ],
+  "couplings": [],
+  "pairs": [
+    "1.7B-8B"
+  ],
+  "evals": [
+    "long_findver"
+  ],
+  "examples": 500,
+  "fit_device": "cuda:0"
+}

@@ -2,7 +2,7 @@
 """Three summary figures for the 10-08 runs (1.7B->8B), written to $KVT_PLOT_ROOT:
 
   matched_data_1.7B-8B.png       context length vs more data: closed-form base maps at EQUAL samples
-  domain_matched_1.7B-8B.png     domain-matched corpora vs FineWeb (same shapes), bars + paired deltas
+  domain_matched_1.7B-8B.png     FineWeb vs domain pool vs own docs per benchmark (same shapes), bars + paired deltas
   long_context_ceiling_1.7B-8B.png  training/distillation/calibration context length vs needle + QA
 
     python tools/summary_1008.py
@@ -122,70 +122,107 @@ def fig_matched() -> None:
 
 
 # ---------------------------------------------------------------- 2. domain matched
-DOMAIN = [  # (benchmark, label, domain pool)
-    ("quality", "QuALITY  ←  Gutenberg fiction (18k books)", "domain-gutenberg-fiction-16k-s16-n200"),
-    ("contractnli", "ContractNLI  ←  EDGAR contracts (113k)", "domain-atticus-contracts-16k-s16-n200"),
+# One panel per benchmark. Bars per corpus: FineWeb (dark) / generic domain pool (mid) / the benchmark's OWN non-eval
+# docs (light); each group holds ONE method at ONE shape, so neighbouring bars differ only in the corpus.
+# Groups backed by a sweep spec (sweeps/*.json) take their bar configs from it (Sweep.jobs: the slot each value
+# resolves to -- a reused legacy run or rc-<hash>), so the figure can never drift from what was run.
+SWEEPS = Path(__file__).resolve().parents[1] / "sweeps"
+CORPUS_COLOURS = {"fineweb": "#7209b7", "domain": "#c77dff", "own": "#e0c3fc"}
+DOMAIN = [  # (benchmark, title, [(group label, {corpus: cfg} or sweep spec file)])
+    ("quality", "QuALITY  ←  Gutenberg fiction (18k books)", [
+        ("Recolor 200×16k", {"fineweb": "hf_d50_nocal@fineweb-16k-s16-n200",
+                             "domain": "hf_d50_nocal@domain-gutenberg-fiction-16k-s16-n200"}),
+        ("+calib 200×1k", {"fineweb": "hf_d200_cs1k_v2@fineweb-16k-s16-n200",
+                           "domain": "hf_d200_cs1k_v2@domain-gutenberg-fiction-16k-s16-n200"}),
+        ("ridge 50×2k", "domain_vs_own_2k_ridge_fiction.json"),
+        ("Recolor+calib 50×2k", "domain_vs_own_2k_recolor_calib_fiction.json")]),
+    ("contractnli", "ContractNLI  ←  EDGAR contracts (113k)", [
+        ("Recolor 200×16k", {"fineweb": "hf_d50_nocal@fineweb-16k-s16-n200",
+                             "domain": "hf_d50_nocal@domain-atticus-contracts-16k-s16-n200"}),
+        ("+calib 200×1k", {"fineweb": "hf_d200_cs1k_v2@fineweb-16k-s16-n200",
+                           "domain": "hf_d200_cs1k_v2@domain-atticus-contracts-16k-s16-n200"}),
+        ("ridge 50×2k", "domain_vs_own_2k_ridge_contracts.json"),
+        ("Recolor+calib 50×2k", "domain_vs_own_2k_recolor_calib_contracts.json")]),
+    ("findver", "FinDVer  ←  EDGAR 10-K filings (2020)", [
+        ("Recolor 200×16k", "findver_corpus_recolor_16k.json"),
+        ("+calib 200×1k", "findver_corpus_recolor_calib_16k.json"),
+        ("ridge 50×2k", "findver_corpus_ridge_2k.json"),
+        ("Recolor+calib 50×2k", "findver_corpus_recolor_calib_2k.json")]),
 ]
+
+
+def sweep_cfgs(spec_file: str, pair: str = f"{A}-{B}") -> dict[str, str]:
+    """{fineweb|domain|own: cfg name} of a corpus sweep spec, exactly as its queue jobs name them."""
+    import json
+
+    from kvt.sweeps import load_spec
+
+    spec = json.loads((SWEEPS / spec_file).read_text())
+    sw = load_spec(spec)
+    fits = [j.split("\t")[0] for j in sw.jobs([pair], [], examples=spec["examples"], fit_device=spec["fit_device"])]
+    names = [f.split("__fit__")[0] for f in fits]
+    kind = lambda v: "fineweb" if v == "fineweb" else ("domain" if v.startswith("domain:") else "own")
+    return {kind(v): n for v, n in zip(sw.values, names)}
 
 
 def fig_domain() -> None:
     import matplotlib.pyplot as plt
 
-    fig, axes = plt.subplots(1, 2, figsize=(21, 7))
-    for ax, (bench, title, pool) in zip(axes, DOMAIN):
+    fig, axes = plt.subplots(1, len(DOMAIN), figsize=(10 * len(DOMAIN), 7.5))
+    for ax, (bench, title, groups) in zip(axes, DOMAIN):
         clusters = doc_clusters([bench])
-        own = "evalmatched-quality" if bench == "quality" else "evalmatched-contractnli"
-        # (label, cfg, colour); None = gap between the two shape groups
-        bars = [("1.7B\nalone", "A", "0.6"),
-                ("Recolor\nFineWeb", "hf_d50_nocal@fineweb-16k-s16-n200", "#7209b7"),
-                ("Recolor\ndomain", f"hf_d50_nocal@{pool}", "#c77dff"),
-                ("+calib\nFineWeb", "hf_d200_cs1k_v2@fineweb-16k-s16-n200", "#118ab2"),
-                ("+calib\ndomain", f"hf_d200_cs1k_v2@{pool}", "#8ecae6"),
-                None,
-                ("ridge\nFineWeb 2k", "ridge@fineweb-2k-s2-sel6", "#f4a261"),
-                ("ridge\nOWN docs", f"ridge@{own}", "#ffd6a5"),
-                ("Recolor+calib\nFineWeb 2k", "hf_d50_cs2k@fineweb-2k-s2-sel6", "#118ab2"),
-                ("Recolor+calib\nOWN docs", f"hf_d50_cs2k@{own}", "#8ecae6"),
-                None,
-                ("8B\nalone", "B", "0.2")]
-        xs, rows = {}, {}
-        x = 0.0
-        for b in bars:
-            if b is None:
-                x += 0.6
-                continue
-            lab, who, col = b
+        xs, labels, x = [], [], 0.0
+        for lab, who, col in [("1.7B\nalone", "A", "0.6"), ("8B\nalone", "B", "0.2")]:
             r = qa_rows(who, A, B, bench, True)
-            if not r:
-                print(f"[skip] {bench} {who}: no rows")
-                x += 1
-                continue
-            rows[lab], xs[lab] = r, x
-            m, lo, hi = acc_ci(r)
-            ax.bar(x, m, color=col, yerr=[[m - lo], [hi - m]], capsize=3)
-            ax.text(x, hi + 0.01, f"{m:.3f}", ha="center", fontsize=8)
+            if r:
+                m, lo, hi = acc_ci(r)
+                ax.bar(x, m, color=col, yerr=[[m - lo], [hi - m]], capsize=3)
+                ax.text(x, hi + 0.01, f"{m:.3f}", ha="center", fontsize=8)
+                xs.append(x), labels.append(lab)
             x += 1
-        for fw, dom in (("Recolor\nFineWeb", "Recolor\ndomain"), ("+calib\nFineWeb", "+calib\ndomain"),
-                        ("ridge\nFineWeb 2k", "ridge\nOWN docs"), ("Recolor+calib\nFineWeb 2k", "Recolor+calib\nOWN docs")):
-            if fw in rows and dom in rows:
-                d, lo, hi, n = paired_delta(rows[dom], rows[fw], 0, cluster_of=clusters)
-                ax.annotate(f"{'own' if 'OWN' in dom else 'domain'} − FW\n{d:+.3f}\n[{lo:+.3f}, {hi:+.3f}]",
-                            ((xs[fw] + xs[dom]) / 2, 0.04), ha="center", fontsize=8,
-                            color="darkred" if hi < 0 else ("darkgreen" if lo > 0 else "black"),
-                            bbox=dict(fc="white", ec="0.7"))
-        ax.set_xticks(list(xs.values()))
-        ax.set_xticklabels(list(xs), fontsize=8)
-        ax.set_ylabel("accuracy (500 questions; 95% CI)")
-        ax.set_title(f"{title}\nleft group: 200 docs × 16k (stride 16) + calib 200×1k  |  right group: benchmark's OWN "
-                     f"non-eval docs, 50 docs × 2k (stride 2) + calib 50×2k", fontsize=9)
+        for glab, cfgs in groups:
+            x += 0.6
+            try:
+                cfgs = sweep_cfgs(cfgs) if isinstance(cfgs, str) else cfgs
+            except Exception as e:  # noqa: BLE001  spec not runnable here (e.g. pool not built yet)
+                print(f"[skip] {bench} {glab}: {e!r}")
+                continue
+            rows, gx = {}, {}
+            for corpus in ("fineweb", "domain", "own"):
+                if corpus not in cfgs:
+                    continue
+                r = qa_rows(cfgs[corpus], A, B, bench, True)
+                if not r:
+                    print(f"[skip] {bench} {glab} {corpus} {cfgs[corpus]}: no rows")
+                    x += 1
+                    continue
+                m, lo, hi = acc_ci(r)
+                ax.bar(x, m, color=CORPUS_COLOURS[corpus], yerr=[[m - lo], [hi - m]], capsize=3, edgecolor="0.3")
+                ax.text(x, hi + 0.01, f"{m:.3f}", ha="center", fontsize=8)
+                rows[corpus], gx[corpus] = r, x
+                xs.append(x), labels.append(f"{glab}\n{corpus}")
+                x += 1
+            for k, (c1, c0) in enumerate((("domain", "fineweb"), ("own", "fineweb"), ("own", "domain"))):
+                if c1 in rows and c0 in rows:
+                    d, lo, hi, n = paired_delta(rows[c1], rows[c0], 0, cluster_of=clusters)
+                    ax.annotate(f"{c1}−{'FW' if c0 == 'fineweb' else c0}\n{d:+.3f}\n[{lo:+.3f},{hi:+.3f}]",
+                                ((gx[c1] + gx[c0]) / 2, 0.03 + 0.13 * k), ha="center", fontsize=7,
+                                color="darkred" if hi < 0 else ("darkgreen" if lo > 0 else "black"),
+                                bbox=dict(fc="white", ec="0.7"))
+        ax.set_xticks(xs)
+        ax.set_xticklabels(labels, fontsize=7)
+        ax.set_ylabel("accuracy (all scored questions; 95% CI)")
+        ax.set_title(title, fontsize=10)
         ax.set_ylim(0, 1.0)
         ax.grid(True, axis="y", alpha=0.25)
-    fig.suptitle(f"Training-text distribution, {A}→{B}: each corpus vs a FineWeb run of the IDENTICAL shape (only the corpus differs).\n"
-                 "Left group: external domain pools (decontaminated: 198 / 215 near-copies removed), 200 docs × 16k + calib 200×1k.\n"
-                 "Right group: the benchmark's OWN docs minus every evaluated doc. Too short for 16k (ContractNLI median 1.9k tokens, "
-                 "0 docs ≥16k), so 50 docs × 2k at stride 2 (same 1,024 samples per doc).\n"
-                 "Δ = paired, document-clustered bootstrap (green = significant gain, red = significant loss).", fontsize=9.5)
-    fig.tight_layout(rect=(0, 0, 1, 0.85))
+    fig.suptitle(f"Training-text distribution, {A}→{B}: FineWeb (dark) vs a generic domain pool (mid) vs the benchmark's OWN "
+                 "non-eval docs (light); within a group ONLY the corpus differs.\n"
+                 "200×16k groups: stride 16 (+calib 200×1k). 50×2k groups: 50+6 docs × 2k, stride 2 (+calib 50×2k). "
+                 "QuALITY / ContractNLI own docs are too short for 16k (ContractNLI median 1.9k tokens), so their own-docs "
+                 "bars exist only at 2k; FinDVer (filings, median ~52k tokens) has both.\n"
+                 "Domain pools decontaminated against the benchmark (13-gram rule). Δ = paired, document-clustered bootstrap "
+                 "(green = significant gain, red = significant loss).", fontsize=9.5)
+    fig.tight_layout(rect=(0, 0, 1, 0.88))
     out = PLOTS / f"domain_matched_{A}-{B}.png"
     fig.savefig(out, dpi=130)
     plt.close(fig)
