@@ -7,6 +7,9 @@
 > (CPU/A5000 analysis pod, code in `/root/kv_cache`); template `tools/runpod_env.sh`. Queue: `tools/qmulti.py`.
 > Run configs, caches and naming: `CLAUDE.md` §3–§6. The `/workspace/kvt/...` roots below are the older layout.
 
+> **Fresh pod, 2026-10-09 on:** `bash tools/setup_pod.sh 1.7B 8B` on the pod (env `/workspace/kvenv-gpu.sh`, weights in
+> `/dev/shm/hf-hub`, venv `/opt/kv-venv`). See CLAUDE.md §2 for the why; §2 below is the older recipe.
+
 Authoritative guide for running this repo's GPU work on RunPod. Any agent: follow this
 verbatim. It covers connecting, running `kvt`, getting results back, and the non-obvious
 gotchas that will otherwise waste an hour each.

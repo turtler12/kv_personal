@@ -45,6 +45,13 @@ Cross-model **KV-cache transfer** inside the Qwen3 family: model **A** prefills 
   Both env scripts set every root: `HF_HOME=$LOT/hf`, `KVT_MAPPER_ROOT=$LOT/kvt/mappers`, `KVT_CACHE_ROOT=$LOT/kvt/cache`,
   `KVT_RUN_ROOT`, `KVT_PLOT_ROOT`, `KVT_QUEUE_DIR=/root/q1006` (local disk), `HF_HUB_CACHE=/root/hf-hub` (local),
   venv `/opt/kv-venv` (local; geesefs can't link). `tools/runpod_env.sh` is the template.
+* **New GPU pod (do exactly this):** `ssh-add ~/.ssh/id_ed25519_github; ssh -A -p <PORT> -i ~/.ssh/id_ed25519
+  root@<IP>`, then on the pod either `bash /opt/kv_cache/tools/setup_pod.sh 1.7B 8B` (if already cloned) or paste
+  the script from `tools/setup_pod.sh`. It writes `/workspace/kvenv-gpu.sh` (all roots; weights in
+  `HF_HUB_CACHE=/dev/shm/hf-hub`, queue `/root/q`), clones `lily` to `/opt/kv_cache`, builds `/opt/kv-venv`
+  with a LOCAL uv cache (a geesefs uv cache fails "Operation not permitted") and deletes that cache, then downloads the
+  PINNED model revisions into `/dev/shm` (RAM; re-run after a pod restart). Do NOT use or copy `$HF_HOME/hub` on the
+  volume for weights: geesefs stored its snapshot symlinks as 0-byte files. Then `touch $KVT_QUEUE_DIR/ARTIFACTS_READY`.
 * **Local disk is small on the analysis pod** (30 GB container disk: venv ~7 GB, HF weights, uv cache): keep scratch
   stores / base caches on `/workspace`, delete `/root/uv-cache` after the venv is built.
 * **geesefs limits:** no chmod/chown/utime/hardlinks (rsync with `-rl --no-perms --no-owner --no-group
