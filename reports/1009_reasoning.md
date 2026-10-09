@@ -96,3 +96,6 @@ renorm.)
   answer must be unique" and re-reads the prompt (23 re-read phrases / 10k chars vs 1.0 native) until the budget ends.
   Ridge+renorm loops repeat CORRECT content without committing, and invents positional clues where KVLingo drops them.
   → Restatement (copy) items should directly penalise omissions (iteration 3).
+- **R0 trained (best step 219, held-out trace KL 0.185 → 0.0345). Copy test: value-token top-1 .927 → .994**
+  (other tokens .947 → .974; native 1.000 / .992). Training on B's own reasoning traces -- never on copying -- closed
+  almost all of the exact-recall gap; native keys now add only +.002 (the keys are fixed), native values −.026.
