@@ -106,6 +106,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", required=True)
     ap.add_argument("--device", default="cuda:0")
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--eval-only", action="store_true", help="print the base mapper's held-out KL and exit (no training)")
     a = ap.parse_args(argv)
     torch.manual_seed(a.seed)
     out = R.reason_mapper_path(a.out)
@@ -151,6 +152,11 @@ def main(argv: list[str] | None = None) -> int:
     print(f"[reason_distill] {a.out}: base held-out KL {best['loss']:.4f}; {nt} train / {len(heldout)} held-out items, "
           f"mean prefix {sum(s for _, s in train) / nt:.0f} tok, mean continuation "
           f"{sum(len(i) - s for i, s in train) / nt:.0f} tok", flush=True)
+    if a.eval_only:
+        rec = {"base": a.base, "heldout_kl": best["loss"], "n_heldout": len(heldout), "trace_tokens": a.trace_tokens,
+               "traces": a.traces}
+        print("[reason_distill] EVAL-ONLY " + json.dumps(rec), flush=True)
+        return 0
     t0 = time.time()
     for step in range(a.steps):
         for g in opt.param_groups:
