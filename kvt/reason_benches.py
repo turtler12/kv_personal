@@ -52,3 +52,155 @@ register(ReasonBench(
     check=lambda pred, it: pred is not None and abs(pred - it.answer) < 1e-6, max_new=4096,
     note="synthetic sanity check: chained integer assignments (depth 6) among 30 distractors",
 ))
+
+
+# ---------------------------------------------------------------- real benchmarks (pinned HF files, raw download)
+import hashlib  # noqa: E402
+import os  # noqa: E402
+import re  # noqa: E402
+import urllib.request  # noqa: E402
+from functools import lru_cache  # noqa: E402
+from pathlib import Path  # noqa: E402
+
+from .reason import final_part  # noqa: E402,F401
+
+
+def _hf_file(repo: str, rev: str, path: str) -> Path:
+    root = Path(os.environ.get("HF_HOME", Path.home() / ".cache" / "huggingface"))
+    out = root / "kvt-raw" / "reason" / repo.replace("/", "__") / rev[:12] / path
+    if not out.exists():
+        out.parent.mkdir(parents=True, exist_ok=True)
+        with urllib.request.urlopen(f"https://huggingface.co/datasets/{repo}/resolve/{rev}/{path}", timeout=600) as r:
+            data = r.read()
+        tmp = out.with_name(out.name + ".part")
+        tmp.write_bytes(data)
+        os.replace(tmp, out)
+    return out
+
+
+def _parquet(repo: str, rev: str, path: str) -> list[dict]:
+    import pyarrow.parquet as pq
+
+    return pq.read_table(_hf_file(repo, rev, path)).to_pylist()
+
+
+def _order(key: str, salt: str) -> str:
+    return hashlib.sha256(f"{salt}\0{key}".encode()).hexdigest()
+
+
+def _letter(pattern: str):
+    def extract(text: str):
+        m = re.findall(pattern, text, flags=re.I)
+        if m:
+            return m[-1].upper()
+        b = boxed(text)
+        return b.strip().strip("()").upper()[:1] if b else None
+    return extract
+
+
+# ZebraLogic (WildEval/ZebraLogic mc_mode; Qwen3 report: thinking 8B 84.8 vs 1.7B 63.2 on grid mode). Medium + Large
+# sizes (ZebraLogic paper buckets; X-Large excluded: thinking runs past the budget), ONE question per puzzle (the
+# question with the smallest hash of its id) so items are independent. Context = instruction + puzzle; question tail
+# = question + lettered options + answer format. Question-only = chance (fictional attribute values).
+_ZEBRA = ("WildEval/ZebraLogic", "0a473f5a0054835754ed156d5a79c6ce27178bb1", "mc_mode/test-00000-of-00001.parquet")
+_ZEBRA_SIZES = {"3x4", "3x5", "3x6", "4x3", "4x4", "4x5", "4x6", "5x2", "5x3", "5x4", "6x2", "6x3"}
+
+
+def _zebra_items() -> list[ReasonItem]:
+    by_puzzle: dict[str, dict] = {}
+    for r in _parquet(*_ZEBRA):
+        size = re.search(r"test-(\d+x\d+)-", r["id"]).group(1)
+        if size not in _ZEBRA_SIZES:
+            continue
+        p = r["id"].split("#")[0]
+        if p not in by_puzzle or _order(r["id"], "zebra") < _order(by_puzzle[p]["id"], "zebra"):
+            by_puzzle[p] = r
+    items = []
+    for p, r in by_puzzle.items():
+        ch = list(r["choices"])
+        opts = "".join(f"\n{'ABCDEFGHIJ'[i]}. {c}" for i, c in enumerate(ch))
+        items.append(ReasonItem(
+            id=r["id"], context="Solve the following logic puzzle.\n\n" + r["puzzle"].rstrip(),
+            question=f"Question: {r['question']}{opts}\n\nAnswer with the letter of the correct option, in the form "
+                     '"Answer: X".',
+            answer="ABCDEFGHIJ"[ch.index(r["answer"])], meta={"size": re.search(r"test-(\d+x\d+)-", r["id"]).group(1),
+                                                            "n_choices": len(ch)}))
+    return sorted(items, key=lambda it: _order(it.id, "zebra-items"))
+
+
+register(ReasonBench(
+    name="zebralogic", load=_zebra_items, extract=_letter(r"Answer:\s*\**\s*\(?([A-J])\b"),
+    check=lambda pred, it: pred == it.answer, max_new=8192,
+    note="ZebraLogic mc_mode, Medium+Large sizes, one question per puzzle (474 puzzles); context ~330 tokens",
+))
+
+
+# GSM-Infinite "medium" at 16k (InfiniAILab/gsm_infinite_medium_16k, split ops_<N>): a grade-school-math dependency
+# graph hidden among distractor equations (~10k tokens); integer answers. Context = the dataset's own instruction +
+# "Problem: <problem>"; question tail = "Question: <q>" + answer format. Gold = last "Answer: <int>" of the solution.
+_GSMINF = ("InfiniAILab/gsm_infinite_medium_16k", "8cb9273adcd16c648ce38de6e98dbe89b9c3cc55")
+
+
+@lru_cache(maxsize=None)
+def _gsminf_items(op: int) -> tuple[ReasonItem, ...]:
+    rows = _parquet(*_GSMINF, f"data/ops_{op}-00000-of-00001.parquet")
+    items = []
+    for i, r in enumerate(rows):
+        msgs = r["messages"]
+        if isinstance(msgs, str):
+            import ast
+
+            msgs = ast.literal_eval(msgs.replace("}\n {", "}, {"))
+        user = [m for m in msgs if m["role"] == "user"][0]["content"]
+        ins = user.split("\n\nProblem:")[0] if "\n\nProblem:" in user else user.split(r["problem"][:50])[0].rstrip()
+        gold = re.findall(r"Answer:\s*(-?\d+)", r["solution"])
+        if not gold:
+            continue
+        items.append(ReasonItem(
+            id=f"op{op}-{i}", context=f"{ins.strip()}\n\nProblem: {r['problem'].rstrip()}",
+            question=f"Question: {r['question']}\nPresent the final answer as 'Answer: xxx'.",
+            answer=int(gold[-1]), meta={"template": r["template"], "mode": r["mode"]}))
+    return tuple(sorted(items, key=lambda it: _order(it.id, "gsminf")))
+
+
+def _gsminf_extract(text: str):
+    m = re.findall(r"Answer:\s*\**\s*(-?\d+)", text)
+    if m:
+        return int(m[-1])
+    b = boxed(text)
+    x = last_number(b) if b else None
+    return int(x) if x is not None and float(x).is_integer() else None
+
+
+for _op in range(2, 9):
+    register(ReasonBench(
+        name=f"gsminf16k_op{_op}", load=lambda op=_op: list(_gsminf_items(op)), extract=_gsminf_extract,
+        check=lambda pred, it: pred is not None and pred == it.answer, max_new=8192,
+        note=f"GSM-Infinite medium 16k, {_op} operations; context ~10k tokens",
+    ))
+
+
+# LongReason (lz1bytedance/LongReason, CC-BY-4.0; the 2025-05-22 answer fix): multi-step reasoning questions (reading
+# comprehension / logical inference / math) expanded into long backgrounds; MC A-D(E). The dataset ships the split:
+# prompt = "### Background Information\n<background>\n\n### Question about the Background Information\n<inquiry +
+# instructions>". Context = the background part; question tail = the question part. ``expanded`` (~430 tokens) and
+# ``16k`` (~11.8k) hold the SAME questions (example_idx). Caveat: some inquiries are near self-contained (run Bq).
+_LONGREASON = ("lz1bytedance/LongReason", "2b080b67248d3faa575a143c2d300e6fa1bb21c9")
+_LR_SPLIT = "\n\n### Question about the Background Information\n"
+
+
+def _longreason_items(split: str) -> list[ReasonItem]:
+    items = []
+    for r in _parquet(*_LONGREASON, f"data/{split}-00000-of-00001.parquet"):
+        i = r["prompt"].index(_LR_SPLIT)
+        items.append(ReasonItem(id=r["example_idx"], context=r["prompt"][:i], question=r["prompt"][i + 2:],
+                                answer=r["answer"].strip().upper()[:1]))
+    return sorted(items, key=lambda it: _order(it.id, "longreason"))
+
+
+for _split in ("expanded", "16k"):
+    register(ReasonBench(
+        name=f"longreason_{_split}", load=lambda s=_split: _longreason_items(s),
+        extract=_letter(r"answer is\W*\(?([A-E])\b"), check=lambda pred, it: pred == it.answer, max_new=8192,
+        note=f"LongReason {_split} (794 questions; same questions in every split)",
+    ))
