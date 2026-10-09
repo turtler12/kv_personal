@@ -22,9 +22,16 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 ORDER = ["Aq", "A", "Bq", "B"]
 COL = {"A": "0.6", "Aq": "0.8", "B": "0.2", "Bq": "0.45"}
 LABEL = {"A": "1.7B alone", "Aq": "1.7B\nquestion only", "B": "8B alone", "Bq": "8B\nquestion only"}
-CFG_LABEL = {"kv_r16_d500_v2@fineweb-16k-s16-n200": "KVLingo\n200×16k + distill",
-             "hf_d200_cs1k_v2@fineweb-16k-s16-n200": "Recolor+calib\n200×16k",
-             "ridge@fineweb-16k-s16-n200": "ridge\n200×16k"}
+CFG_LABEL = {"kv_r16_d500_v2@fineweb-16k-s16-n200": "KVLingo\n(FineWeb distill)",
+             "hf_d200_cs1k_v2@fineweb-16k-s16-n200": "Recolor+calib\n(FineWeb)",
+             "ridge@fineweb-16k-s16-n200": "ridge\n(FineWeb)",
+             "file:it5_C0_kvfw_copyonly_r16": "KVLingo +\ncopy only (C0)",
+             "file:it6_G0_kvfw_generic_r16": "KVLingo +\ngeneric traces (G0)",
+             "file:it2_R0_kvfw_traces_r16": "KVLingo +\nreasoning traces (R0)",
+             "file:it2_K1_ridgekn_traces_r16": "ridge+keynorm +\nreasoning traces (K1)",
+             "file:it3_R1_kvfw_traces_copy_b4_r16": "KVLingo + traces\n+ copy (R1)",
+             "file:it7_H0_hf_traces_kl_r16": "Recolor+calib +\ntraces, KL (H0)",
+             "file:it7_H1_hf_traces_attnout_r16": "Recolor+calib +\ntraces, attn-out (H1)"}
 
 
 def load(bench: str, pair: str) -> dict[str, dict[str, dict]]:
@@ -60,9 +67,15 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("bench")
     ap.add_argument("--pair", default="1.7B-8B")
+    ap.add_argument("--arms", nargs="*", default=None, help="arms to show, in order (default: all)")
+    ap.add_argument("--min-n", type=int, default=0, help="drop arms with fewer items than this")
     a = ap.parse_args()
     res = load(a.bench, a.pair)
-    arms = [x for x in ORDER if x in res] + sorted(x for x in res if x.startswith("A->B@"))
+    res = {k: v for k, v in res.items() if len(v) >= a.min_n}
+    if a.arms:
+        arms = [x for x in a.arms if x in res]
+    else:
+        arms = [x for x in ORDER if x in res] + sorted(x for x in res if x.startswith("A->B@"))
     ids = sorted(set.intersection(*(set(res[x]) for x in arms))) if arms else []
     if not ids:
         raise SystemExit(f"no common items for {a.bench} {a.pair}: {[(x, len(res[x])) for x in res]}")
