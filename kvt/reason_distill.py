@@ -1,0 +1,206 @@
+"""Reasoning distillation of a KV map (a KVLingo variant): train the map on what reasoning actually needs.
+
+KVLingo's stage 2 (kvt/distill.py) matches the decode model's next-token distributions on the last 128 tokens of
+plain FineWeb text. Reasoning evals (kvt/reason.py) instead hand the mapped cache a CHAT-formatted context, then the
+decode model reads the question and generates a long thinking trace that must recall the context EXACTLY. This module
+trains on that situation directly. One training item =
+
+    prefix       = <|im_start|>user\\n{context}\\n\\n                      (prefilled by A, mapped -> B)
+    continuation = {question}<|im_end|>\\n<|im_start|>assistant\\n{B's own native thinking trace, first T tokens}
+
+with the SAME loss as KVLingo (exact full-vocab forward KL between B over the mapped prefix and B over its native
+cache, at every continuation position) via :class:`kvt.distill.DocObjective`; only the per-item handoff point differs
+(the context/question boundary of each item instead of "last 128 tokens"). The trace is the teacher's own sampled
+output (``kvt.reason`` arm ``B`` on the training items), re-tokenised; correctness of the trace is irrelevant (it is
+teacher-forced), it only has to be text the decode model would produce.
+
+Starts from an existing mapper (``--base``: a campaign config id like ``kv_r16_d500_v2@fineweb-16k-s16-n200`` or a
+reasoning-store name ``file:<name>``) and trains a low-rank residual on top of it (rank 0 = full weights). The best
+checkpoint by held-out KL (step -1 = the unchanged base) is saved to the reasoning store
+(``kvt.reason.reason_mapper_path``) with a ``.json`` record of every setting, plus ``.sample.txt`` with two decoded
+training items (the boundary marked) so a reader can verify the chat/thinking format.
+
+    python -m kvt.reason_distill --base kv_r16_d500_v2@fineweb-16k-s16-n200 --train-bench zebralogic_train \\
+        --traces <arm-B results jsonl> --n-train 450 --n-heldout 40 --trace-tokens 1536 --rank 16 --steps 240 \\
+        --eff-batch 8 --lr 3e-4 --out kvr_zebra_r16
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import time
+from pathlib import Path
+from typing import Any
+
+from .distill import DistillConfig, DocObjective, _cosine_lr, init_trainable, reslice_layer_affine
+
+
+class SplitObjective(DocObjective):
+    """DocObjective with a per-item handoff: docs are (token ids, split) and the continuation is ids[split:]."""
+
+    def loss(self, doc: Any, di: int, pure_kl: bool = False) -> Any:  # type: ignore[override]
+        ids, split = doc
+        self.cont_len = len(ids) - split
+        return super().loss(ids, di, pure_kl)
+
+
+def build_docs(tok: Any, bench_name: str, traces: Path, trace_tokens: int) -> tuple[list[tuple[list[int], int]], list[str]]:
+    from . import reason as R
+    from . import reason_benches  # noqa: F401
+
+    bench = R.REASON_BENCHES[bench_name]
+    items = {it.id: it for it in bench.load()}
+    rows = R.read_results(traces)
+    docs, ids_ = [], []
+    for iid in sorted(rows, key=lambda k: list(items).index(k) if k in items else 10**9):
+        if iid not in items:
+            continue
+        ids, split = R.build_ids(tok, items[iid])
+        trace = tok.encode(rows[iid]["text"], add_special_tokens=False)[:trace_tokens]
+        if len(trace) < 32:
+            continue
+        docs.append((ids + trace, split))
+        ids_.append(iid)
+    return docs, ids_
+
+
+def load_base(base: str, prefill: str, decode: str, device: str) -> Any:
+    from . import reason as R
+    from . import store
+    from .evaluate_benchmark import _LAMBDA, _STANDARDIZE
+    from .mapper import load_mapper_artifact
+
+    if base.startswith("file:"):
+        return load_mapper_artifact(str(R.reason_mapper_path(base[5:])), device="cpu")
+    method, _preset, spec = R.resolve_cfg(base)
+    rec = store.find(prefill, decode, lam=_LAMBDA, stride=spec.capture_stride, standardize=_STANDARDIZE,
+                     calib_key=spec.key(), method=method, k=None)
+    if rec is None:
+        raise SystemExit(f"no stored mapper for {base}")
+    return load_mapper_artifact(rec.path, device="cpu")
+
+
+def main(argv: list[str] | None = None) -> int:
+    import torch
+
+    from . import reason as R
+    from .decode import runtime_dtype
+    from .mapper import TargetLayerMap, TransferMapArtifact, save_mapper_artifact
+    from .registry import load_model
+
+    ap = argparse.ArgumentParser(prog="python -m kvt.reason_distill")
+    ap.add_argument("--base", required=True)
+    ap.add_argument("--prefill", default="1.7B")
+    ap.add_argument("--decode", default="8B")
+    ap.add_argument("--train-bench", required=True)
+    ap.add_argument("--traces", required=True, help="kvt.reason results jsonl of the decode model (arm B) on the train bench")
+    ap.add_argument("--n-train", type=int, required=True)
+    ap.add_argument("--n-heldout", type=int, required=True)
+    ap.add_argument("--trace-tokens", type=int, required=True)
+    ap.add_argument("--rank", type=int, required=True)
+    ap.add_argument("--steps", type=int, required=True)
+    ap.add_argument("--eff-batch", type=int, required=True)
+    ap.add_argument("--lr", type=float, required=True)
+    ap.add_argument("--eval-every", type=int, default=20)
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--device", default="cuda:0")
+    ap.add_argument("--seed", type=int, default=0)
+    a = ap.parse_args(argv)
+    torch.manual_seed(a.seed)
+    out = R.reason_mapper_path(a.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+
+    src = load_model(a.prefill, device=a.device, dtype="bfloat16")
+    tgt = load_model(a.decode, device=a.device, dtype="bfloat16")
+    for p in (*src.model.parameters(), *tgt.model.parameters()):
+        p.requires_grad_(False)
+    docs, doc_ids = build_docs(tgt.tokenizer, a.train_bench, Path(a.traces), a.trace_tokens)
+    need = a.n_train + a.n_heldout
+    if len(docs) < need:
+        raise SystemExit(f"only {len(docs)} training items with traces; need {need}")
+    heldout, train = docs[:a.n_heldout], docs[a.n_heldout:need]
+    with open(out.with_suffix(".sample.txt"), "w") as f:  # for the independent reader: is it really chat + thinking?
+        for ids, split in train[:2]:
+            f.write("=== PREFIX (A prefills, mapped) ===\n" + tgt.tokenizer.decode(ids[:split]) +
+                    "\n=== CONTINUATION (B, supervised) ===\n" + tgt.tokenizer.decode(ids[split:]) + "\n\n")
+    base = load_base(a.base, a.prefill, a.decode, a.device)
+    cfg = DistillConfig(distill_rank=a.rank, steps=a.steps, lr=a.lr, eff_batch=a.eff_batch, eval_every=a.eval_every,
+                        continuation_len=1)
+    train_dev = torch.device(a.device)
+    params, coefs, lora, means = init_trainable(base, cfg, train_dev)
+    opt = torch.optim.AdamW(params, lr=cfg.lr, weight_decay=cfg.weight_decay)
+    obj = SplitObjective(src.model, tgt.model, base, cfg, coefs=coefs, lora=lora, means=means, teacher=None, plc=None,
+                         train_dev=train_dev, rt_dtype=runtime_dtype("bfloat16"))
+    all_docs = [*train, *heldout]
+    nt = len(train)
+
+    def heldout_kl() -> float:
+        with torch.no_grad():
+            v = [float(obj.loss(all_docs[nt + j], nt + j, pure_kl=True)) for j in range(len(heldout))]
+        return sum(v) / len(v)
+
+    def snapshot() -> dict:
+        if a.rank > 0:
+            return {k: (x.detach().clone(), y.detach().clone()) for k, (x, y) in lora.items()}
+        return {k: c.detach().clone() for k, c in coefs.items()}
+
+    curve = []
+    best = {"loss": heldout_kl(), "step": -1, "state": snapshot()}
+    curve.append((-1, best["loss"]))
+    print(f"[reason_distill] {a.out}: base held-out KL {best['loss']:.4f}; {nt} train / {len(heldout)} held-out items, "
+          f"mean prefix {sum(s for _, s in train) / nt:.0f} tok, mean continuation "
+          f"{sum(len(i) - s for i, s in train) / nt:.0f} tok", flush=True)
+    t0 = time.time()
+    for step in range(a.steps):
+        for g in opt.param_groups:
+            g["lr"] = _cosine_lr(step, cfg)
+        opt.zero_grad()
+        tot = 0.0
+        for j in range(a.eff_batch):
+            di = (step * a.eff_batch + j) % nt
+            loss = obj.loss(train[di], di) / a.eff_batch
+            loss.backward()
+            tot += float(loss)
+        torch.nn.utils.clip_grad_norm_(params, cfg.grad_clip)
+        opt.step()
+        if (step + 1) % a.eval_every == 0 or step == a.steps - 1:
+            hk = heldout_kl()
+            curve.append((step, hk))
+            if hk < best["loss"]:
+                best.update(loss=hk, step=step, state=snapshot())
+            print(f"[reason_distill] step {step + 1}/{a.steps} train KL {tot:.4f} held-out KL {hk:.4f} "
+                  f"(best {best['loss']:.4f} @ {best['step']}) {time.time() - t0:.0f}s "
+                  f"gpu_peak {torch.cuda.max_memory_allocated(train_dev) / 2**30:.1f}GiB", flush=True)
+
+    def eff(key: tuple) -> Any:
+        if a.rank > 0:
+            x, y = best["state"][key]
+            return coefs[key] + x @ y
+        return best["state"][key]
+
+    layer_maps = []
+    for li, lm in enumerate(base.layer_maps):
+        _xk, yk = means[(li, "key")]
+        _xv, yv = means[(li, "value")]
+        layer_maps.append(TargetLayerMap(target_layer=lm.target_layer, source_layers=lm.source_layers,
+                                         key_maps=reslice_layer_affine(lm.key_maps, eff((li, "key")), yk, base.head_dim),
+                                         value_maps=reslice_layer_affine(lm.value_maps, eff((li, "value")), yv,
+                                                                         base.head_dim)))
+    meta = {**base.metadata, "stage": "reason_distilled", "reason_distill": json.dumps(vars(a)),
+            "reason_distill_best_step": str(best["step"])}
+    art = TransferMapArtifact(source_model_id=base.source_model_id, source_revision=base.source_revision,
+                              target_model_id=base.target_model_id, target_revision=base.target_revision,
+                              layer_maps=tuple(layer_maps), source_kv_heads=base.source_kv_heads,
+                              head_dim=base.head_dim, metadata=meta)
+    save_mapper_artifact(art, out)
+    record = {"args": vars(a), "best_step": best["step"], "best_heldout_kl": best["loss"], "curve": curve,
+              "n_train": nt, "n_heldout": len(heldout), "train_ids": doc_ids[a.n_heldout:need],
+              "heldout_ids": doc_ids[:a.n_heldout], "digest": art.digest(), "base_digest": base.digest()}
+    out.with_suffix(".json").write_text(json.dumps(record, indent=1))
+    print(f"[reason_distill] saved {out} (best step {best['step']}, held-out KL {best['loss']:.4f})", flush=True)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

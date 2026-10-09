@@ -244,3 +244,34 @@ for _task in ("qa2", "qa3"):
         check=lambda pred, it: pred == it.answer, max_new=8192,
         note=f"BABILong {_task} at 16k (999 items; context ~15.4k tokens)",
     ))
+
+
+# ZebraLogic TRAINING items for reasoning-distilled mappers (kvt/reason_distill.py): puzzles of the sizes NOT in the
+# eval buckets (_ZEBRA_SIZES = Medium + Large), so no eval puzzle (context) is ever trained on; one question per
+# puzzle, same prompt format as ``zebralogic``.
+def _zebra_train_items() -> list[ReasonItem]:
+    by_puzzle: dict[str, dict] = {}
+    for r in _parquet(*_ZEBRA):
+        size = re.search(r"test-(\d+x\d+)-", r["id"]).group(1)
+        if size in _ZEBRA_SIZES:
+            continue
+        p = r["id"].split("#")[0]
+        if p not in by_puzzle or _order(r["id"], "zebra") < _order(by_puzzle[p]["id"], "zebra"):
+            by_puzzle[p] = r
+    items = []
+    for r in by_puzzle.values():
+        ch = list(r["choices"])
+        opts = "".join(f"\n{'ABCDEFGHIJ'[i]}. {c}" for i, c in enumerate(ch))
+        items.append(ReasonItem(
+            id=r["id"], context="Solve the following logic puzzle.\n\n" + r["puzzle"].rstrip(),
+            question=f"Question: {r['question']}{opts}\n\nAnswer with the letter of the correct option, in the form "
+                     '"Answer: X".', answer="ABCDEFGHIJ"[ch.index(r["answer"])],
+            meta={"size": re.search(r"test-(\d+x\d+)-", r["id"]).group(1)}))
+    return sorted(items, key=lambda it: _order(it.id, "zebra-train"))
+
+
+register(ReasonBench(
+    name="zebralogic_train", load=_zebra_train_items, extract=_letter(r"Answer:\s*\**\s*\(?([A-J])\b"),
+    check=lambda pred, it: pred == it.answer, max_new=8192,
+    note="ZebraLogic mc_mode, sizes OUTSIDE the eval buckets (Small + X-Large): training items for reasoning maps",
+))

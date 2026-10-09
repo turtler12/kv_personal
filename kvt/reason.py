@@ -16,7 +16,9 @@ context/question boundary is a token boundary and EVERY arm sees identical token
 Generation: sampled (Qwen3's recommended thinking settings: temperature 0.6, top-p 0.95, top-k 20; greedy decoding
 loops in thinking mode), seeded, batched with per-row positions over left-padded caches in ONE preallocated
 StaticCache (written once, one slot per step), the per-token forward CUDA-graph compiled (``--no-compile`` for eager;
-greedy outputs match the eager decoder token for token, compiled up to bf16 kernel numerics). A row stops at <|im_end|> / <|endoftext|> or after ``max_new`` tokens (then ``finished`` = False).
+greedy outputs match the eager decoder token for token, compiled up to bf16 kernel numerics). A row stops at <|im_end|> / <|endoftext|> or after ``max_new`` tokens (then ``finished`` = False), or early when it
+LOOPS (``is_looping``: the tail is one 4-256-token block repeated >= 3x; checked every 256 tokens; ``looped`` = True,
+scored wrong). Loops are a diagnostic of a damaged cache only -- never a training signal.
 
 Results (one JSON line per item, resumable): ``$KVT_ROOT/reason/<bench>/<A>-to-<B>/<arm>-<settings hash>.jsonl``
 with the full generated text, the extracted answer, correctness, generated / thinking token counts.
@@ -127,6 +129,21 @@ def build_ids(tok: Any, item: ReasonItem, *, with_context: bool = True) -> tuple
 
 
 # ---- generation ----
+
+LOOP_MIN_PERIOD, LOOP_MAX_PERIOD, LOOP_REPEATS, LOOP_CHECK_EVERY = 4, 256, 3, 256
+
+
+def is_looping(tokens: list[int]) -> bool:
+    """DIAGNOSTIC (never a training signal): the tail is one block of p tokens repeated >= LOOP_REPEATS times
+    back to back (4 <= p <= 256) -- a degenerate generation that would otherwise burn the whole budget."""
+    n = len(tokens)
+    for p in range(LOOP_MIN_PERIOD, min(LOOP_MAX_PERIOD, n // LOOP_REPEATS) + 1):
+        block = tokens[n - p:]
+        if all(tokens[n - (r + 1) * p:n - r * p] == block for r in range(1, LOOP_REPEATS)):
+            return True
+    return False
+
+
 
 def _sample(logits: Any, gen: Any) -> Any:
     import torch
@@ -244,6 +261,10 @@ def _decode(model: Any, cache: Any, mask: Any, pos: Any, starts: list, *, L: int
                     done[b], live[b] = True, False
                 elif len(out[b]) >= max_new:
                     live[b] = False
+        if (step + 1) % LOOP_CHECK_EVERY == 0:  # stop degenerate rows early (flagged by the caller via is_looping)
+            for b in range(nb):
+                if live[b] and is_looping(out[b]):
+                    live[b] = False
         if not any(live) or step == max_new - 1:
             break
         mask[:, L + step] = 1
@@ -279,6 +300,13 @@ def read_results(path: Path, bench: ReasonBench | None = None, items: dict[str, 
                 r = {**r, "pred": pred, "correct": bool(r["finished"] and bench.check(pred, items[r["id"]]))}
             out[r["id"]] = r
     return out
+
+
+def reason_mapper_path(name: str) -> Path:
+    """Mappers trained for reasoning (kvt/reason_distill.py) live outside the campaign store, with a .json record."""
+    root = Path(os.environ.get("KVT_REASON_MAPPER_ROOT",
+                               Path(os.environ.get("KVT_ROOT", "/workspace/lambda_OT/kvt")) / "reason_mappers"))
+    return root / f"{name}.safetensors"
 
 
 def resolve_cfg(cfg: str) -> tuple[str, str, Any]:
@@ -324,7 +352,11 @@ def run(bench_name: str, prefill: str, decode: str, arms: list[str], *, examples
         settings = {"bench": bench_name, "arm": arm, "version": REASON_VERSION, "sampling": SAMPLING, "seed": seed,
                     "max_new": max_new}
         artifact = None
-        if cfg:
+        if cfg and cfg.startswith("file:"):  # a mapper file from the reasoning store (kvt/reason_distill.py)
+            fpath = reason_mapper_path(cfg[len("file:"):])
+            artifact = load_mapper_artifact(str(fpath), device=device)
+            settings["mapper_digest"] = artifact.digest()
+        elif cfg:
             method, _preset, spec = resolve_cfg(cfg)
             rec = store.find(prefill, decode, lam=_LAMBDA, stride=spec.capture_stride, standardize=_STANDARDIZE,
                              calib_key=spec.key(), method=method, k=None)
@@ -371,6 +403,7 @@ def run(bench_name: str, prefill: str, decode: str, arms: list[str], *, examples
                         think = text.find("</think>")
                         row = {"id": it.id, "arm": arm, "pred": pred, "gold": it.answer,
                                "correct": bool(fin and bench.check(pred, it)), "finished": fin,
+                               "looped": (not fin) and is_looping(g),
                                "gen_tokens": len(g), "think_closed": think >= 0,
                                "think_tokens": len(tok.encode(text[:think], add_special_tokens=False)) if think >= 0 else len(g),
                                "prompt_tokens": len(ids), "context_tokens": split if arm not in ("Bq", "Aq") else 0,
@@ -385,7 +418,8 @@ def run(bench_name: str, prefill: str, decode: str, arms: list[str], *, examples
         acc = sum(r["correct"] for r in rows) / max(len(rows), 1)
         fin = sum(r["finished"] for r in rows) / max(len(rows), 1)
         summary[arm] = acc
-        print(f"[reason] {bench_name} {arm}: acc {acc:.3f} (n={len(rows)}), finished {fin:.2f}, mean gen "
+        loop = sum(bool(r.get("looped")) for r in rows) / max(len(rows), 1)
+        print(f"[reason] {bench_name} {arm}: acc {acc:.3f} (n={len(rows)}), finished {fin:.2f}, looped {loop:.2f}, mean gen "
               f"{sum(r['gen_tokens'] for r in rows) / max(len(rows), 1):.0f} tok", flush=True)
         for r in rows[:show]:  # eyeball the outputs (sanity check)
             print(f"  --- {r['id']} gold={r['gold']!r} pred={r['pred']!r} correct={r['correct']} "
