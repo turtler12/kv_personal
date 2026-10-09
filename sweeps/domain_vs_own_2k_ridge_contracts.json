@@ -1,13 +1,14 @@
 {
   "name": "domain-vs-own-2k-ridge-contracts",
-  "notes": "Corpus-only ablation at the OWN-docs shape (50+6 docs x 2k, stride 2): FineWeb vs the external domain pool atticus-contracts; the third bar (the benchmark's own non-eval docs) is the existing ridge@evalmatched-contractnli. Evaluate ONLY on contractnli.",
+  "notes": "Corpus-only ablation at the OWN-docs shape (50+6 docs x 2k, stride 2): FineWeb vs the external domain pool atticus-contracts; Third value: the benchmark's OWN non-eval docs (evalmatched:contractnli), re-fitted here so all three share the current doc order and scan window (the campaign's own-docs fits used scan 10000 and, for Recolor+calib, the pre-10-07 doc order). Evaluate ONLY on contractnli.",
   "base": {
     "legacy_id": "ridge@fineweb-2k-s2-sel6"
   },
   "axis": "base.corpus",
   "values": [
     "fineweb",
-    "domain:atticus-contracts"
+    "domain:atticus-contracts",
+    "evalmatched:contractnli"
   ],
   "couplings": [],
   "pairs": [

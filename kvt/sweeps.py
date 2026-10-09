@@ -164,14 +164,20 @@ class Sweep:
 
         A point identical to an EXISTING run of the pair (same run_hash as a live config record in the store, e.g. the
         base point or any campaign fit) replays that run's legacy command + preset name, so its mapper AND eval rows
-        (arm labels) are reused; other points run through their registered typed config (rc-<run_hash>). Generate
-        the lines on the machine that runs them (they read the store and embed the registry path)."""
+        (arm labels) are reused; other points run through their registered typed config (rc-<run_hash>). A legacy
+        base whose historical slot holds a LEGACY-V1-DOC-ORDER fit (learned stage drawn before the 10-07 doc-order
+        change) is re-fitted under the current order in a fresh rc- slot: replaying its preset would reuse (or collide
+        with) the old-order mapper and silently add a second varied setting. Generate the lines on the machine that
+        runs them (they read the store and embed the registry path)."""
         self.check()
         out = []
         for pair in pairs:
             a, b = pair.split("-")
             existing = _live_records(a, b)
+            v1_presets = _v1_presets(a, b)
             for rc in self.points():
+                if rc._preset and rc._preset in v1_presets:
+                    rc = dataclasses.replace(rc, store_tag=None, legacy_id="", _preset="", _flags=())
                 rec = existing.get(rc.run_hash())
                 if rec is not None and rec.get("calibration_preset"):  # reuse the stored run's slot + labels
                     flags = " ".join(rec.get("flags") or [])
@@ -220,6 +226,22 @@ def _live_records(prefill: str, decode: str) -> dict[str, dict]:
             continue
         if rec.get("run_hash") and not rec.get("legacy_v1_doc_order"):
             out.setdefault(rec["run_hash"], rec)
+    return out
+
+
+def _v1_presets(prefill: str, decode: str) -> set[str]:
+    """Preset names of live slots of the pair holding a legacy-v1-doc-order fit (kvt/index.py statuses)."""
+    from .store import pair_dir
+
+    out: set[str] = set()
+    d = pair_dir(prefill, decode)
+    for f in (d.glob("selection-*.config.json") if d.exists() else ()):
+        try:
+            rec = json.loads(f.read_text())
+        except (OSError, json.JSONDecodeError):
+            continue
+        if rec.get("legacy_v1_doc_order") and rec.get("calibration_preset"):
+            out.add(rec["calibration_preset"])
     return out
 
 

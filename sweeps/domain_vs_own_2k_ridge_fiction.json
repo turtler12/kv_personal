@@ -1,13 +1,14 @@
 {
   "name": "domain-vs-own-2k-ridge-fiction",
-  "notes": "Corpus-only ablation at the OWN-docs shape (50+6 docs x 2k, stride 2): FineWeb vs the external domain pool gutenberg-fiction; the third bar (the benchmark's own non-eval docs) is the existing ridge@evalmatched-quality. Evaluate ONLY on quality.",
+  "notes": "Corpus-only ablation at the OWN-docs shape (50+6 docs x 2k, stride 2): FineWeb vs the external domain pool gutenberg-fiction; Third value: the benchmark's OWN non-eval docs (evalmatched:quality), re-fitted here so all three share the current doc order and scan window (the campaign's own-docs fits used scan 10000 and, for Recolor+calib, the pre-10-07 doc order). Evaluate ONLY on quality.",
   "base": {
     "legacy_id": "ridge@fineweb-2k-s2-sel6"
   },
   "axis": "base.corpus",
   "values": [
     "fineweb",
-    "domain:gutenberg-fiction"
+    "domain:gutenberg-fiction",
+    "evalmatched:quality"
   ],
   "couplings": [],
   "pairs": [

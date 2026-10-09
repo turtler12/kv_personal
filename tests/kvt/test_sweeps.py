@@ -85,6 +85,32 @@ class TestSweeps(unittest.TestCase):
         self.assertTrue(jobs[0].startswith("kv_r16_d200_s160@fineweb-16k-s16__fit__"))
         self.assertIn(f"--calibration {twin._preset}", jobs[0])
 
+    def test_legacy_v1_base_slot_is_refitted_not_replayed(self) -> None:
+        """A legacy base whose slot holds an old-doc-order fit gets a fresh rc- slot (current order), never the
+        historical preset (which would reuse the v1 mapper while the other points use the current order)."""
+        import json
+        import os
+        import tempfile
+        from unittest import mock
+
+        from kvt import store
+
+        import dataclasses
+
+        base = from_legacy_id("hf_d50_cs2k@fineweb-2k-s2-sel6")
+        sw = Sweep("s", base, "base.corpus", ["fineweb", "domain:atticus-contracts"])
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(store, "MAPPER_ROOT", Path(d)), \
+                mock.patch.dict(os.environ, {"KVT_RUNCONFIG_ROOT": d}):
+            rec_path = store.config_path("1.7B", "8B", lam=0.01, stride=2, standardize=False,
+                                         calib_key=base.calib_key(), method=base.method)
+            rec_path.parent.mkdir(parents=True)
+            v1 = dataclasses.replace(base, legacy_v1_doc_order=True)
+            rec_path.write_text(json.dumps({**v1.to_dict(), "calibration_preset": base._preset,
+                                            "flags": list(base._flags), "legacy_ids": [base.legacy_id]}))
+            jobs = sw.jobs(["1.7B-8B"], ["long_contractnli"], examples=500, fit_device="cuda:0")
+        self.assertTrue(all("--run-config" in j for j in jobs), jobs)
+        self.assertEqual(len({j.split("__")[0] for j in jobs}), 2)  # two distinct rc- slots
+
 
 if __name__ == "__main__":
     unittest.main()
