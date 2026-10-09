@@ -70,3 +70,21 @@ ridge's exact recall .54 → .90. The learned maps (KVLingo, Recolor+calib) alre
 forcing the norm on them destroys recall (.18). (3) The damage is in the middle–late layers (9–26). (4) Teacher-forced,
 the FineWeb KVLingo already restates the puzzle well (.93) -- so for it, reasoning must fail through COMPOUNDING small
 errors during free generation, which is what on-policy trace distillation targets.
+
+### Iteration 2: does better recall carry over to free reasoning? (64 dev items)
+| arm | acc | finished | looped | copy-test value top-1 |
+|---|---|---|---|---|
+| KVLingo 200×16k (FineWeb distill) | .156 | .16 | .03 | .927 |
+| ridge 200×16k + key renorm (inference) | .031 | .03 | **.45** | .902 |
+
+- Teacher-forced recall of .93 per value token is NOT enough: a puzzle has ~40 value tokens, so a free restatement
+  carries ~3 wrong names/values; one wrong clue makes the puzzle inconsistent and the model re-checks until the budget
+  ends. **The bar is near-perfect recall (≥.99, what native keys give), not "good" recall.**
+- Key renorm fixed ridge's recall but its reasoning degenerates into exact loops (45%) -- the renormed keys are
+  addressable for copying but something in long generation breaks (attention sharpness / over-confident retrieval?).
+- New targets: copy-test value top-1 → ≥.99 and finished-rate → native.
+
+**Training on reasoning traces (R0, `kvt/reason_distill.py`):** FineWeb KVLingo map + rank-16 residual distilled on
+the 8B's own thinking traces (chat prefix | question + first 1536 trace tokens), 460 ZebraLogic-train puzzles (disjoint
+sizes), 240 steps × 8. Held-out trace KL **0.185 (FineWeb KVLingo) → 0.040** by step 100. (K1: same on ridge + key
+renorm.)
