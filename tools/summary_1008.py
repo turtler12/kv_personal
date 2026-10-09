@@ -145,10 +145,10 @@ def fig_matched() -> None:
     a32.legend(fontsize=8, loc="lower left")
     alh.legend(fontsize=8, loc="lower left")
     fig.suptitle(f"Context length or more data? {A}→{B} at EQUAL data (same line = same data; only docs × tokens/doc "
-                 "changes).\nRows 1-2: closed-form base maps at equal samples (stride 16, 6 selection docs). Row 3: "
-                 "KVLingo distillation stage at equal distinct tokens and equal passes/doc (same 50×16k ridge base; "
-                 "docs drawn among docs reaching the context).", fontsize=11)
-    fig.tight_layout(rect=(0, 0, 1, 0.94))
+                 "changes).\nRows 1-2: closed-form base maps at equal samples (stride 16, 6 selection docs).\nRow 3: "
+                 "KVLingo distillation stage at equal distinct tokens and equal passes/doc (6.4)\n(same 50×16k ridge "
+                 "base; distillation docs drawn among docs reaching the context).", fontsize=11)
+    fig.tight_layout(rect=(0, 0, 1, 0.92))
     out = PLOTS / f"matched_data_{A}-{B}.png"
     fig.savefig(out, dpi=130)
     plt.close(fig)
