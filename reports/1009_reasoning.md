@@ -170,3 +170,15 @@ R1 = R0 + restatement (copy) items interleaved with the trace items + copy-weigh
 context 4-gram weigh 5×). Copy test value top-1 .997; held-out trace KL .0436 (R0 .0345 -- half the trace passes).
 **ZebraLogic .781** (64; finished .80, 0 loops) vs R0 .672, C0 (copy only) .562, A native .531, B native .859:
 recall training and reasoning-trace distillation are complementary; together they recover ~76% of the A→B gap.
+
+### Iteration 10: K1 base + R1 objective (KR) -- under-trained
+ridge+key-renorm base + traces + copy items + β=4, 240 steps: ZebraLogic **.516**, held-out trace KL .085 (K1 .045,
+R1 .044). The ridge base starts far from B (trace KL .21 vs KVLingo's .185 → after 240 steps K1 .045) and the copy
+items halve the trace passes, so it did not converge: **training budget is a live constraint** → re-run at 480 steps
+(it11, with R1 at 480 for the same budget). Held-out trace KL broadly tracks accuracy across maps
+(FineWeb .185 → .156; C0 .159 → .562; KR .085 → .516; K1 .045 → .719; R1 .044 → .781; R0 .035 → .672 is the outlier).
+
+### BABILong qa2 16k: not usable as a transfer benchmark (fails the native sanity check)
+48 items: B native .333 < A native .375 (the 8B over-thinks the 15k-token haystack), so there is no A→B gap to recover.
+Transfers: G0 (generic) .312 (10% loops), R1 .229, R0 .208, K1 .188 (25% loops), FineWeb KVLingo .167. The
+ZebraLogic-trained maps do NOT carry over to 16k haystacks (17–25% loops); the generic map degrades least.
