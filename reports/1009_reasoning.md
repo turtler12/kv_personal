@@ -132,3 +132,18 @@ half of the A→B gap up to the 8B. Next: is it the domain (ZebraLogic-train con
   are almost all budget exhaustion: ~1/3 (R0) to ~1/2 (K1) start from ONE swapped / dropped / invented clue (e.g.
   tennis→basketball, Peter↔Arnold), the rest are logic errors like native A's. Paired: on the 30 items native A gets
   wrong, R0 is right on 18 and K1 on 19. **Remaining gap = rare single-token recall errors (~1 per 50 clues).**
+
+### Iteration 5: is exact recall enough? (copy-only ablation C0)
+Same base / items / steps as R0, but trained ONLY on restatement items (B re-emits the context verbatim over the mapped
+prefix); held-out selection still on reasoning traces.
+| map | copy value top-1 | held-out trace KL | ZebraLogic acc (64) |
+|---|---|---|---|
+| FineWeb KVLingo | .927 | .185 | .156 |
+| C0 copy-only | **.998** | .159 | .562 |
+| R0 reasoning traces | .994 | **.0345** | **.672** |
+| K1 ridge+renorm + traces | .995 | – | **.719** |
+
+**Recall is necessary but not sufficient.** Restatement training alone fixes verbatim recall (.998) and lifts reasoning
+from .156 to .562 (≈ 1.7B native .531), but leaves the trace KL high (.159): the mapped cache supports copying yet B
+still reasons differently over it. Distilling on B's own reasoning traces matches B's behaviour while it REASONS over
+the context (KL .0345) and adds +.11 on top.
