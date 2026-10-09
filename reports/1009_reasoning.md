@@ -111,3 +111,18 @@ renorm.)
 One change -- the distillation data: the 8B's OWN thinking traces on chat-formatted ZebraLogic-train puzzles (disjoint
 sizes) instead of FineWeb continuations -- takes A→B from .156 to .672, above the 1.7B's native accuracy on this set,
 with no loops. (Same-item native rows for the 64 items are being completed for the paired comparison.)
+
+**Same 64 items (paired):**
+| arm | acc | finished | looped |
+|---|---|---|---|
+| B native (8B) | .859 | .86 | 0 |
+| **A→B ridge+key-renorm + reasoning-trace distill (K1)** | **.719** | .73 | 0 |
+| **A→B KVLingo + reasoning-trace distill (R0)** | **.672** | .67 | 0 |
+| A native (1.7B) -- target | .531 | .64 | 0 |
+| A→B KVLingo FineWeb | .156 | .16 | .03 |
+| B question-only | .156 | 1.00 | 0 |
+| A→B ridge + key renorm (no distill) | .031 | .03 | .45 |
+
+Both reasoning-distilled maps clearly exceed the 1.7B's native accuracy (target met on the dev set); K1 recovers about
+half of the A→B gap up to the 8B. Next: is it the domain (ZebraLogic-train contexts) or reasoning traces in general?
+→ generic maps trained ONLY on HotpotQA + GSM8K traces (iteration 6), evaluated on ZebraLogic and LongReason 16k.
