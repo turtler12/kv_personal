@@ -147,7 +147,7 @@ DOMAIN = [  # (benchmark, title, [(group label, {corpus: cfg} or sweep spec file
                            "domain": "hf_d200_cs1k_v2@domain-atticus-contracts-16k-s16-n200"}),
         ("ridge 50×2k", "domain_vs_own_2k_ridge_contracts.json", OWN_RIDGE["contractnli"]),
         ("Recolor+calib 50×2k", "domain_vs_own_2k_recolor_calib_contracts.json")]),
-    ("findver", "FinDVer  ←  EDGAR 10-K filings (2020)", [
+    ("findver", "FinDVer  ←  EDGAR 10-K filings (FY2019–2020)", [
         ("Recolor 200×16k", "findver_corpus_recolor_16k.json"),
         ("+calib 200×1k", "findver_corpus_recolor_calib_16k.json"),
         ("ridge 50×2k", "findver_corpus_ridge_2k.json"),
@@ -172,7 +172,7 @@ def sweep_cfgs(spec_file: str, pair: str = f"{A}-{B}") -> dict[str, str]:
 def fig_domain() -> None:
     import matplotlib.pyplot as plt
 
-    fig, axes = plt.subplots(1, len(DOMAIN), figsize=(10 * len(DOMAIN), 7.5))
+    fig, axes = plt.subplots(1, len(DOMAIN), figsize=(9 * len(DOMAIN), 8))
     for ax, (bench, title, groups) in zip(axes, DOMAIN):
         clusters = doc_clusters([bench])
         xs, labels, x = [], [], 0.0
@@ -204,8 +204,11 @@ def fig_domain() -> None:
                 ax.bar(x, m, color=CORPUS_COLOURS[corpus], yerr=[[m - lo], [hi - m]], capsize=3, edgecolor="0.3")
                 ax.text(x, hi + 0.01, f"{m:.3f}", ha="center", fontsize=8)
                 rows[corpus], gx[corpus] = r, x
-                xs.append(x), labels.append(f"{glab}\n{corpus}")
+                xs.append(x), labels.append({"fineweb": "FW", "domain": "domain", "own": "own"}[corpus])
                 x += 1
+            if gx:
+                ax.text(sum(gx.values()) / len(gx), -0.09, glab, ha="center", va="top", fontsize=8,
+                        transform=ax.get_xaxis_transform())
             for k, (c1, c0) in enumerate((("domain", "fineweb"), ("own", "fineweb"), ("own", "domain"))):
                 if c1 in rows and c0 in rows:
                     d, lo, hi, n = paired_delta(rows[c1], rows[c0], 0, cluster_of=clusters)
@@ -214,7 +217,7 @@ def fig_domain() -> None:
                                 color="darkred" if hi < 0 else ("darkgreen" if lo > 0 else "black"),
                                 bbox=dict(fc="white", ec="0.7"))
         ax.set_xticks(xs)
-        ax.set_xticklabels(labels, fontsize=7)
+        ax.set_xticklabels(labels, fontsize=8)
         ax.set_ylabel("accuracy (all scored questions; 95% CI)")
         ax.set_title(title, fontsize=10)
         ax.set_ylim(0, 1.0)
@@ -226,7 +229,7 @@ def fig_domain() -> None:
                  "bars exist only at 2k; FinDVer (filings, median ~52k tokens) has both.\n"
                  "Domain pools decontaminated against the benchmark (13-gram rule). Δ = paired, document-clustered bootstrap "
                  "(green = significant gain, red = significant loss).", fontsize=9.5)
-    fig.tight_layout(rect=(0, 0, 1, 0.88))
+    fig.tight_layout(rect=(0, 0.03, 1, 0.9))
     out = PLOTS / f"domain_matched_{A}-{B}.png"
     fig.savefig(out, dpi=130)
     plt.close(fig)
