@@ -1,0 +1,21 @@
+{
+  "name": "domain-vs-own-2k-ridge-contracts",
+  "notes": "Corpus-only ablation at the OWN-docs shape (50+6 docs x 2k, stride 2): FineWeb vs the external domain pool atticus-contracts; the third bar (the benchmark's own non-eval docs) is the existing ridge@evalmatched-contractnli. Evaluate ONLY on contractnli.",
+  "base": {
+    "legacy_id": "ridge@fineweb-2k-s2-sel6"
+  },
+  "axis": "base.corpus",
+  "values": [
+    "fineweb",
+    "domain:atticus-contracts"
+  ],
+  "couplings": [],
+  "pairs": [
+    "1.7B-8B"
+  ],
+  "evals": [
+    "long_contractnli"
+  ],
+  "examples": 500,
+  "fit_device": "cuda:0"
+}
