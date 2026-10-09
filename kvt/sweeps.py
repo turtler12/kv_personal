@@ -198,7 +198,7 @@ class Sweep:
                     flags = " ".join(rec.get("flags") or [])
                     fit_args = f"--map-method {rec['method']} --calibration {rec['calibration_preset']} {flags}".strip()
                     eval_args = f"--map-method {rec['method']} --calibration {rec['calibration_preset']}"
-                    name = (rec.get("legacy_ids") or [rec["calibration_preset"]])[0]
+                    name = (rec.get("legacy_ids") or [rec.get("legacy_id") or rc.legacy_id or rec["calibration_preset"]])[0]
                 elif rc._preset:  # the legacy base, not fitted for this pair yet: keep its historical slot
                     method, preset, flags = rc.learn_args()
                     fit_args = f"--map-method {method} --calibration {preset} {' '.join(flags)}".strip()
