@@ -147,6 +147,9 @@ DOMAIN = [  # (benchmark, title, [(group label, {corpus: cfg} or sweep spec file
                            "domain": "hf_d200_cs1k_v2@domain-atticus-contracts-16k-s16-n200"}),
         ("ridge 50×2k", "domain_vs_own_2k_ridge_contracts.json", OWN_RIDGE["contractnli"]),
         ("Recolor+calib 50×2k", "domain_vs_own_2k_recolor_calib_contracts.json")]),
+    ("marathon_wiki", "Marathon-Wiki  ←  English Wikipedia (2023-11 dump)", [
+        ("Recolor 50×16k", "marathon_wiki_corpus_recolor_16k.json"),
+        ("ridge 50×2k", "marathon_wiki_corpus_ridge_2k.json")]),
     ("findver", "FinDVer  ←  EDGAR 10-K filings (FY2019–2020)", [
         ("Recolor 200×16k", "findver_corpus_recolor_16k.json"),
         ("+calib 200×1k", "findver_corpus_recolor_calib_16k.json"),
@@ -226,7 +229,7 @@ def fig_domain() -> None:
                  "non-eval docs (light); within a group ONLY the corpus differs.\n"
                  "200×16k groups: stride 16 (+calib 200×1k). 50×2k groups: 50+6 docs × 2k, stride 2 (+calib 50×2k). "
                  "QuALITY / ContractNLI own docs are too short for 16k (ContractNLI median 1.9k tokens), so their own-docs "
-                 "bars exist only at 2k; FinDVer (filings, median ~52k tokens) has both.\n"
+                 "bars exist only at 2k; Marathon-Wiki (56 own articles >= 16k) and FinDVer (filings, median ~52k tokens) have both.\n"
                  "Domain pools decontaminated against the benchmark (13-gram rule). Δ = paired, document-clustered bootstrap "
                  "(green = significant gain, red = significant loss).", fontsize=9.5)
     fig.tight_layout(rect=(0, 0.03, 1, 0.9))
