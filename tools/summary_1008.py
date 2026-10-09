@@ -128,20 +128,24 @@ def fig_matched() -> None:
 # resolves to -- a reused legacy run or rc-<hash>), so the figure can never drift from what was run.
 SWEEPS = Path(__file__).resolve().parents[1] / "sweeps"
 CORPUS_COLOURS = {"fineweb": "#7209b7", "domain": "#c77dff", "own": "#e0c3fc"}
-DOMAIN = [  # (benchmark, title, [(group label, {corpus: cfg} or sweep spec file)])
+# Ridge own-docs bars: the campaign's ridge@evalmatched-<b> (scan window 10000). The sweep's own point (window 20000)
+# maps to the SAME store slot (ridge has no learned-stage tag) and selects byte-identical docs (both windows rank
+# the whole corpus; verified 2026-10-09 via tokens_digest), so it is not refitted (StoreCollisionError otherwise).
+OWN_RIDGE = {b: {"own": f"ridge@evalmatched-{b}"} for b in ("quality", "contractnli")}
+DOMAIN = [  # (benchmark, title, [(group label, {corpus: cfg} or sweep spec file[, {corpus: cfg} overrides])])
     ("quality", "QuALITY  ←  Gutenberg fiction (18k books)", [
         ("Recolor 200×16k", {"fineweb": "hf_d50_nocal@fineweb-16k-s16-n200",
                              "domain": "hf_d50_nocal@domain-gutenberg-fiction-16k-s16-n200"}),
         ("+calib 200×1k", {"fineweb": "hf_d200_cs1k_v2@fineweb-16k-s16-n200",
                            "domain": "hf_d200_cs1k_v2@domain-gutenberg-fiction-16k-s16-n200"}),
-        ("ridge 50×2k", "domain_vs_own_2k_ridge_fiction.json"),
+        ("ridge 50×2k", "domain_vs_own_2k_ridge_fiction.json", OWN_RIDGE["quality"]),
         ("Recolor+calib 50×2k", "domain_vs_own_2k_recolor_calib_fiction.json")]),
     ("contractnli", "ContractNLI  ←  EDGAR contracts (113k)", [
         ("Recolor 200×16k", {"fineweb": "hf_d50_nocal@fineweb-16k-s16-n200",
                              "domain": "hf_d50_nocal@domain-atticus-contracts-16k-s16-n200"}),
         ("+calib 200×1k", {"fineweb": "hf_d200_cs1k_v2@fineweb-16k-s16-n200",
                            "domain": "hf_d200_cs1k_v2@domain-atticus-contracts-16k-s16-n200"}),
-        ("ridge 50×2k", "domain_vs_own_2k_ridge_contracts.json"),
+        ("ridge 50×2k", "domain_vs_own_2k_ridge_contracts.json", OWN_RIDGE["contractnli"]),
         ("Recolor+calib 50×2k", "domain_vs_own_2k_recolor_calib_contracts.json")]),
     ("findver", "FinDVer  ←  EDGAR 10-K filings (2020)", [
         ("Recolor 200×16k", "findver_corpus_recolor_16k.json"),
@@ -180,10 +184,10 @@ def fig_domain() -> None:
                 ax.text(x, hi + 0.01, f"{m:.3f}", ha="center", fontsize=8)
                 xs.append(x), labels.append(lab)
             x += 1
-        for glab, cfgs in groups:
+        for glab, cfgs, *over in groups:
             x += 0.6
             try:
-                cfgs = sweep_cfgs(cfgs) if isinstance(cfgs, str) else cfgs
+                cfgs = {**(sweep_cfgs(cfgs) if isinstance(cfgs, str) else cfgs), **(over[0] if over else {})}
             except Exception as e:  # noqa: BLE001  spec not runnable here (e.g. pool not built yet)
                 print(f"[skip] {bench} {glab}: {e!r}")
                 continue
