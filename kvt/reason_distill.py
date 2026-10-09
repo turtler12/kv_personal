@@ -79,23 +79,33 @@ def copy_weights(ids: list[int], split: int, beta: float, n: int = 4) -> Any:
     return w
 
 
-def build_docs(tok: Any, bench_name: str, traces: Path, trace_tokens: int) -> tuple[list[tuple[list[int], int]], list[str]]:
+def build_docs(tok: Any, bench_name: str, traces: list[Path], trace_tokens: int,
+               drop_looped: bool = True) -> tuple[list[tuple[list[int], int]], list[str]]:
+    """One doc per item and trace file: (chat prefix + question + trace[:trace_tokens], split). Several trace files
+    (e.g. B's native traces and on-policy traces sampled through a mapped cache) are INTERLEAVED per item; the item
+    order is the benchmark's, so the held-out block (first items) is the same whatever the files. Looped rows are
+    skipped (loops are never a training signal)."""
     from . import reason as R
     from . import reason_benches  # noqa: F401
 
     bench = R.REASON_BENCHES[bench_name]
     items = {it.id: it for it in bench.load()}
-    rows = R.read_results(traces)
+    order = {k: i for i, k in enumerate(items)}
+    files = [R.read_results(Path(t)) for t in traces]
     docs, ids_ = [], []
-    for iid in sorted(rows, key=lambda k: list(items).index(k) if k in items else 10**9):
+    for iid in sorted(set().union(*files), key=lambda k: order.get(k, 10**9)):
         if iid not in items:
             continue
         ids, split = R.build_ids(tok, items[iid])
-        trace = tok.encode(rows[iid]["text"], add_special_tokens=False)[:trace_tokens]
-        if len(trace) < 32:
-            continue
-        docs.append((ids + trace, split))
-        ids_.append(iid)
+        for rows in files:
+            row = rows.get(iid)
+            if row is None or (drop_looped and row.get("looped")):
+                continue
+            trace = tok.encode(row["text"], add_special_tokens=False)[:trace_tokens]
+            if len(trace) < 32:
+                continue
+            docs.append((ids + trace, split))
+            ids_.append(iid)
     return docs, ids_
 
 
@@ -128,7 +138,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--prefill", default="1.7B")
     ap.add_argument("--decode", default="8B")
     ap.add_argument("--train-bench", required=True)
-    ap.add_argument("--traces", required=True, help="kvt.reason results jsonl of the decode model (arm B) on the train bench")
+    ap.add_argument("--traces", required=True, nargs="+",
+                    help="kvt.reason results jsonl(s) on the train bench: B's native traces and/or on-policy traces "
+                         "sampled through a mapped cache (interleaved per item)")
     ap.add_argument("--n-train", type=int, required=True)
     ap.add_argument("--n-heldout", type=int, required=True)
     ap.add_argument("--trace-tokens", type=int, required=True)
@@ -160,17 +172,28 @@ def main(argv: list[str] | None = None) -> int:
     tgt = load_model(a.decode, device=a.device, dtype="bfloat16")
     for p in (*src.model.parameters(), *tgt.model.parameters()):
         p.requires_grad_(False)
-    docs, doc_ids = build_docs(tgt.tokenizer, a.train_bench, Path(a.traces), a.trace_tokens)
+    docs, doc_ids = build_docs(tgt.tokenizer, a.train_bench, [Path(t) for t in a.traces], a.trace_tokens)
     need = a.n_train + a.n_heldout
     if len(docs) < need:
         raise SystemExit(f"only {len(docs)} training items with traces; need {need}")
-    heldout, train = docs[:a.n_heldout], docs[a.n_heldout:need]
+    # held-out = whole ITEMS (all of an item's traces) from the front until >= n_heldout docs; never split an item
+    ho_ids: list[str] = []
+    for iid in doc_ids:
+        if sum(i in ho_ids for i in doc_ids) >= a.n_heldout:
+            break
+        if iid not in ho_ids:
+            ho_ids.append(iid)
+    ho = set(ho_ids)
+    heldout = [d for d, i in zip(docs, doc_ids) if i in ho]
+    rest = [(d, i) for d, i in zip(docs, doc_ids) if i not in ho][:a.n_train]
+    train, train_ids = [d for d, _ in rest], [i for _, i in rest]
+    doc_ids = [i for i in doc_ids if i in ho] + train_ids
     if a.copy_docs or a.copy_only:  # trace, copy, trace, copy, ... (same steps: each trace doc gets half the passes)
         from . import reason as R
         from . import reason_benches  # noqa: F401
 
         items = {it.id: it for it in R.REASON_BENCHES[a.train_bench].load()}
-        copies = [copy_doc(tgt.tokenizer, items[i]) for i in doc_ids[a.n_heldout:need]]
+        copies = [copy_doc(tgt.tokenizer, items[i]) for i in train_ids]
         train = copies if a.copy_only else [d for pair in zip(train, copies) for d in pair]
     with open(out.with_suffix(".sample.txt"), "w") as f:  # for the independent reader: is it really chat + thinking?
         for ids, split in train[:3]:
@@ -260,8 +283,8 @@ def main(argv: list[str] | None = None) -> int:
                               head_dim=base.head_dim, metadata=meta)
     save_mapper_artifact(art, out)
     record = {"args": vars(a), "best_step": best["step"], "best_heldout_kl": best["loss"], "curve": curve,
-              "n_train": nt, "n_heldout": len(heldout), "train_ids": doc_ids[a.n_heldout:need],
-              "heldout_ids": doc_ids[:a.n_heldout], "digest": art.digest(), "base_digest": base.digest()}
+              "n_train": nt, "n_heldout": len(heldout), "train_ids": train_ids, "heldout_ids": sorted(ho),
+              "digest": art.digest(), "base_digest": base.digest()}
     out.with_suffix(".json").write_text(json.dumps(record, indent=1))
     print(f"[reason_distill] saved {out} (best step {best['step']}, held-out KL {best['loss']:.4f})", flush=True)
     return 0
