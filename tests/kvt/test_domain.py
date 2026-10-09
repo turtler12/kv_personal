@@ -245,6 +245,23 @@ def test_selection_and_disjoint_docs_stay_in_domain_pool(tmp_path, monkeypatch):
         select_calibration_tokens(dataclasses.replace(spec, extra_pool="rows250k-2250k"), tok)
 
 
+def test_scan_limit_is_a_window_over_the_domain_pool(tmp_path, monkeypatch):
+    """A pool larger than scan_limit is scanned over its first scan_limit rows (FineWeb semantics): selection is
+    exactly the selection from a pool truncated to those rows."""
+    from kvt.calibration import CALIBRATIONS, select_calibration_tokens
+
+    tok = _WordTok()
+    picks = []
+    for n, scan in ((150, 100), (100, 10_000)):
+        domain = _write_pool(tmp_path, monkeypatch, n=n)
+        spec = dataclasses.replace(CALIBRATIONS["domain-contracts-16k-s16"], dataset=domain.pin("contracts"),
+                                   sequence_length=256, scan_limit=scan)
+        picks.append([[tok.inv[d[0]] for d in x] for x in select_calibration_tokens(spec, tok)])
+    assert picks[0] == picks[1] and all(int(w[3:]) < 100 for x in picks[0] for w in x)
+    with pytest.raises(ValueError):  # 80 eligible rows in the window < 50 + 6 ... + 40 more
+        select_calibration_tokens(dataclasses.replace(spec, scan_limit=50), tok)
+
+
 # ---- cleaning / decontamination helpers ----
 
 def test_clean_gutenberg_unwraps_sedthh_format_and_drops_boilerplate():

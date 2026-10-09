@@ -118,8 +118,9 @@ def select_calibration_tokens(
     if domain.is_domain(spec.dataset):  # local domain-matched pool (kvt/domain.py; opt-in experiment)
         name = domain.pool_name(spec.dataset)
         pool, n_elig, exact = domain.eligible_records(name, spec.dataset.revision, elig)
-        if len(pool) > spec.scan_limit:
-            raise ValueError(f"domain pool {spec.dataset.dataset_id} has {len(pool)} docs > scan_limit {spec.scan_limit}")
+        if len(pool) > spec.scan_limit:  # the window = the pool's first scan_limit rows (source order), as for
+            pool = pool[:spec.scan_limit]  # FineWeb's streamed window; the selection keys of those rows are unchanged
+            n_elig = sum(bool(r["text"]) for r in pool) if exact else len(pool)
         if exact and n_elig < requested:
             raise ValueError(f"only {n_elig} docs of domain pool {name} reach {elig} tokens; needed {requested}")
         extra = {"dataset_loader": lambda *a, **k: pool}
