@@ -135,6 +135,38 @@ def _sample(logits: Any, gen: Any) -> Any:
 
 
 _COMPILED: dict[int, Any] = {}
+GQA_IMPL = "kvt_gqa_decode"
+
+
+def _gqa_attention(module: Any, query: Any, key: Any, value: Any, attention_mask: Any, scaling: float | None = None,
+                   dropout: float = 0.0, **_: Any) -> tuple[Any, None]:
+    """Masked grouped-query attention WITHOUT repeating the KV heads. HF's sdpa path repeats K/V to every query head
+    whenever a mask is passed (4x copies of the whole cache per layer per step for Qwen3-8B) and falls back to the
+    math kernel; here the query heads are grouped onto their KV head instead. query [B, Hq, Q, D], key/value
+    [B, Hk, T, D], attention_mask bool [B, 1, Q, T] (True = attend). Returns [B, Q, Hq, D] like sdpa_attention_forward."""
+    import torch
+
+    b, hq, q, d = query.shape
+    hk, t = key.shape[1], key.shape[2]
+    g = hq // hk
+    qg = query.reshape(b, hk, g * q, d)
+    scores = torch.matmul(qg, key.transpose(-1, -2)).float() * (scaling if scaling is not None else d ** -0.5)
+    scores = scores.reshape(b, hk, g, q, t)
+    m = attention_mask[:, :, :, :t].unsqueeze(1)  # [B, 1, 1, Q, T]
+    scores = scores.masked_fill(~m, float("-inf")) if m.dtype == torch.bool else scores + m.float()
+    probs = torch.softmax(scores, dim=-1).to(value.dtype).reshape(b, hk, g * q, t)
+    out = torch.matmul(probs, value).reshape(b, hq, q, d)
+    return out.transpose(1, 2).contiguous(), None
+
+
+def _register_gqa() -> None:
+    from transformers.masking_utils import ALL_MASK_ATTENTION_FUNCTIONS, sdpa_mask
+    from transformers.modeling_utils import ALL_ATTENTION_FUNCTIONS
+
+    if GQA_IMPL not in ALL_ATTENTION_FUNCTIONS:
+        ALL_ATTENTION_FUNCTIONS.register(GQA_IMPL, _gqa_attention)
+        # always materialise the boolean mask: unwritten StaticCache slots must stay masked
+        ALL_MASK_ATTENTION_FUNCTIONS.register(GQA_IMPL, lambda *a, **k: sdpa_mask(*a, **{**k, "allow_is_causal_skip": False}))
 
 
 def _step_fn(model: Any, compiled: bool) -> Any:
@@ -175,7 +207,22 @@ def generate_batch(model: Any, starts: list[tuple[Any, tuple]], *, max_new: int,
     for b, n in enumerate(lens):
         mask[b, L - n:L] = 1
     pos = torch.tensor(lens, device=dev)
-    step_fn = _step_fn(model, compiled)
+    _register_gqa()
+    prev_impl = model.config._attn_implementation
+    model.config._attn_implementation = GQA_IMPL  # decode steps only; prefill keeps the model's own attention
+    try:
+        return _decode(model, cache, mask, pos, starts, L=L, max_new=max_new, stop_ids=stop_ids, seed=seed,
+                       greedy=greedy, step_fn=_step_fn(model, compiled))
+    finally:
+        model.config._attn_implementation = prev_impl
+        del cache
+
+
+def _decode(model: Any, cache: Any, mask: Any, pos: Any, starts: list, *, L: int, max_new: int, stop_ids: set[int],
+            seed: int, greedy: bool, step_fn: Any) -> list[tuple[list[int], bool]]:
+    import torch
+
+    dev, nb = mask.device, mask.shape[0]
     gen = torch.Generator(device=dev).manual_seed(seed)
     pick = (lambda lg: lg.float().argmax(-1, keepdim=True)) if greedy else (lambda lg: _sample(lg, gen))
     tok = pick(torch.stack([lg.reshape(-1) for lg, _ in starts]))
@@ -198,7 +245,6 @@ def generate_batch(model: Any, starts: list[tuple[Any, tuple]], *, max_new: int,
                         position_ids=pos[:, None], cache_position=torch.tensor([L + step], device=dev), use_cache=True)
         pos = pos + 1
         tok = pick(o.logits[:, -1, :])
-    del cache
     return [(o_, d) for o_, d in zip(out, done)]
 
 
