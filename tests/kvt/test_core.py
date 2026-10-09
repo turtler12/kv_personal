@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import dataclasses
 import json
+import os
 import sys
 import types
 import unittest
@@ -92,6 +93,41 @@ class TestStorePaths(unittest.TestCase):
 
 
 class TestBenchmarkLoading(unittest.TestCase):
+    def test_findver_eval_set_and_own_docs_split(self) -> None:
+        """FinDVer scores exactly the claims on filings <= MAX_CONTEXT_TOKENS; every other filing (incl. ones without
+        claims) is an own-docs candidate, and none of the scored filings is."""
+        import json
+        import tempfile
+        from unittest import mock
+
+        from kvt import evalmatched
+        from kvt.benchmarks import findver as F
+
+        with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, {"HF_HOME": d}):
+            raw = F.raw_dir()
+            (raw / "data").mkdir(parents=True)
+            (raw / "financial_reports").mkdir()
+            for name, n in (("S-1_10-Q.json", 3), ("L-1_10-K.json", 2), ("N-1_10-K.json", 1)):
+                paras = [{"id": i, "context": f"{name} paragraph {i}"} for i in range(n)]
+                (raw / "financial_reports" / name).write_text(json.dumps({"context": paras}))
+            claims = [{"example_id": f"ie-test-{i}", "subset": "ie", "split": "test", "statement": f"claim {i}",
+                       "entailment_label": i % 2 == 0, "report": r} for i, r in
+                      enumerate(["S-1_10-Q.json", "S-1_10-Q.json", "L-1_10-K.json"])]
+            (raw / "data" / "test.json").write_text(json.dumps(claims))
+            (raw / "data" / "testmini.json").write_text("[]")
+            (raw / "COMPLETE").write_text("test")
+            toks = {"S-1_10-Q.json": 100, "L-1_10-K.json": F.MAX_CONTEXT_TOKENS + 1, "N-1_10-K.json": 50}
+            with mock.patch.object(F, "report_tokens", return_value=toks):
+                self.assertEqual(F.eval_reports(), {"S-1_10-Q.json"})  # long filing + claim-less filing excluded
+                rows = F._records()
+                self.assertEqual([(r["example_id"], r["label"]) for r in rows], [("ie-test-0", 1), ("ie-test-1", 0)])
+                self.assertEqual(F._context(rows[0]), "Report:\nS-1_10-Q.json paragraph 0\n\nS-1_10-Q.json "
+                                                      "paragraph 1\n\nS-1_10-Q.json paragraph 2\n\n")
+                test = evalmatched.eval_doc_keys("findver")
+                cands = dict(evalmatched._findver_candidates())
+                own = [k for k, t in cands.items() if evalmatched._norm_key(evalmatched._body(t)) not in test]
+                self.assertEqual(sorted(own), ["findver-L-1_10-K", "findver-N-1_10-K"])
+
     def test_list_and_specs(self) -> None:
         self.assertEqual(
             set(list_benchmarks()),
@@ -99,7 +135,7 @@ class TestBenchmarkLoading(unittest.TestCase):
              "bamboo_paperqa_16k", "bamboo_meetingqa_16k", "bamboo_paperqa_4k",
              "bamboo_meetingqa_4k", "needle_1k", "needle_2k", "needle_4k", "needle_8k", "needle_16k",
              "needle_32k", "quality_qonly", "contractnli_qonly", "bamboo_paperqa_16k_qonly", "longhealth",
-             "longhealth_plain", "longhealth_rec"}
+             "longhealth_plain", "longhealth_rec", "findver", "findver_qonly"}
             | {f"needle2{t}_{n}k" for t in "sc" for n in (1, 2, 4, 8, 16, 32)},
         )
         self.assertEqual([s.name for s in get_specs(["piqa"])], ["piqa"])

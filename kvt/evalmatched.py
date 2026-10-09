@@ -7,6 +7,8 @@ fit only on that benchmark's own kind of document:
   - ``quality``      : QuALITY articles (train + validation splits),
   - ``contractnli``  : ContractNLI contracts (contractnli_b train + validation + test),
   - ``bamboo``       : BAMBOO PaperQA papers (paperqa_4k + paperqa_16k raw files, every parseable line).
+  - ``findver``      : FinDVer filings (all 600; the eval scores the 111 filings <= 28k tokens, so 489 remain:
+    483 reach 16k tokens -> also supports the large 200 + 6 x 16k shape).
   - ``longhealth_f1`` / ``longhealth_f2``: LongHealth has only 20 patients and ALL are evaluated, so it uses a
     2-FOLD PATIENT SPLIT: f1 = records of patients 01-10 (scores patients 11-20), f2 = patients 11-20 (scores
     01-10). Each patient record is cut into consecutive ~2048-token windows (one record ~10-13k tokens).
@@ -37,7 +39,7 @@ PREFIX = "kvt-evalmatched/"
 SPLIT = "train"
 EVAL_EXAMPLES = 500  # the long-QA evals score --examples 500 (BAMBOO has fewer rows -> all of them)
 # corpus name -> the benchmark whose evaluated documents are excluded
-BENCH = {"quality": "quality", "contractnli": "contractnli", "bamboo": "bamboo_paperqa_16k"}
+BENCH = {"quality": "quality", "contractnli": "contractnli", "bamboo": "bamboo_paperqa_16k", "findver": "findver"}
 LONGHEALTH_FOLDS = {"longhealth_f1": [f"patient_{i:02d}" for i in range(1, 11)],
                     "longhealth_f2": [f"patient_{i:02d}" for i in range(11, 21)]}
 LH_WINDOW = 2100  # tokens per window before re-tokenisation (selection then clips to the preset's 2048)
@@ -66,7 +68,7 @@ def _norm_key(text: str) -> str:
 
 def _body(text: str) -> str:
     """Strip the benchmark's context header so overlap keys compare document bodies."""
-    for head in ("Contract:\n", "Paper:\n"):
+    for head in ("Contract:\n", "Paper:\n", "Report:\n"):
         if text.startswith(head):
             return text[len(head):]
     return text
@@ -134,6 +136,13 @@ def _bamboo_candidates() -> list[tuple[str, str]]:
     return out
 
 
+def _findver_candidates() -> list[tuple[str, str]]:
+    """Every FinDVer filing (with or without claims), in the benchmark's prefill-span format."""
+    from .benchmarks.findver import _context, report_names, report_text
+
+    return [(f"findver-{n.removesuffix('.json')}", _context({"document": report_text(n)})) for n in report_names()]
+
+
 def _longhealth_windows(fold: str) -> list[tuple[str, str]]:
     """Consecutive non-overlapping ~LH_WINDOW-token windows of the training fold's patient records."""
     from transformers import AutoTokenizer
@@ -154,7 +163,8 @@ def _longhealth_windows(fold: str) -> list[tuple[str, str]]:
     return out
 
 
-CANDIDATES = {"quality": _quality_candidates, "contractnli": _contractnli_candidates, "bamboo": _bamboo_candidates}
+CANDIDATES = {"quality": _quality_candidates, "contractnli": _contractnli_candidates, "bamboo": _bamboo_candidates,
+              "findver": _findver_candidates}
 
 
 def _write(path: Path, rows: list[dict[str, Any]]) -> None:

@@ -22,10 +22,15 @@ Pools (each matched to one long-QA benchmark, built from a pinned HF revision):
     material contracts), rows [0, CONTRACT_ROWS) of shards ``train.atticus_contracts.{0,1}`` (concatenated);
     NBSPs/space runs and image references normalised.
 
+  - ``edgar-10k`` (FinDVer: 10-K / 10-Q filings of 2024): ``eloukas/edgar-corpus`` 10-K filings of fiscal year
+    2020 (the repo's ``2020/test.jsonl`` file), items 1..15 concatenated in item order (whitespace normalised).
+    Plain extracted text: FinDVer's filings keep their tables as markdown, these do not (format caveat).
+
 Filters, in order: clean -> keep docs with >= MIN_CHARS chars -> truncate to MAX_CHARS chars (at a space) ->
 dedupe (normalised-prefix key; for Gutenberg also normalised title+author) -> DECONTAMINATE: drop every doc
 sharing ANY word-level 13-gram with ANY document of the matched benchmark (QuALITY: every article of every
-split of the pinned mirror; ContractNLI: every contract of contractnli_a + contractnli_b, all splits).
+split of the pinned mirror; ContractNLI: every contract of contractnli_a + contractnli_b, all splits; FinDVer:
+all 600 filings) -- refined to distinctive n-grams, see the decontamination rule above ``build``.
 
 Files: ``$HF_HOME/kvt-raw/domain/<pool>-v1.jsonl`` (``{row, id, text}`` per kept doc, source order) and the
 sidecar ``<pool>-v1.json`` (source pin, filter counts, decontamination details, sha256, Qwen3 length counts).
@@ -63,7 +68,7 @@ LENGTHS = (1_024, 16_384, 32_768)
 
 @dataclass(frozen=True)
 class Source:
-    kind: str                     # "gutenberg" | "contracts" (reader + cleaner)
+    kind: str                     # "gutenberg" | "contracts" | "edgar" (reader + cleaner)
     dataset_id: str
     revision: str
     files: tuple[str, ...]
@@ -81,6 +86,9 @@ SOURCES: dict[str, Source] = {
                                 note="regex (?<!non)fiction|short stories on METADATA 'subjects;bookshelves' (lowercased)"),
     "atticus-contracts": Source("contracts", *_ATTICUS, ("data/train.atticus_contracts.0.jsonl.xz",), "contractnli",
                                 note="atticus_contracts (EDGAR material contracts), every row of train shard 0"),
+    "edgar-10k": Source("edgar", "eloukas/edgar-corpus", "7e90f0f342569b35213445f809cfaf3b91f9964f",
+                        ("2020/test.jsonl",), "findver",
+                        note="EDGAR-CORPUS 10-K filings, fiscal year 2020 (2020/test.jsonl), items 1..15 in item order"),
     # Earlier, narrower pools (kept for reference, not used): built 2026-10-08 with the first, strict
     # decontamination rule (any shared 13-gram); their sidecars record that build. A rebuild applies the current rule.
     "gutenberg-scifi": Source("gutenberg", *_GUTENBERG, match="science fiction",
@@ -282,8 +290,21 @@ def _raw(name: str) -> Iterator[dict[str, Any]]:
                     row += 1
         if end is not None and row < end:
             raise RuntimeError(f"{name}: source ended at row {row}, expected {end}")
+    elif src.kind == "edgar":
+        row = 0
+        for f in _files(src):
+            with f.open(encoding="utf-8") as fh:
+                for line in fh:
+                    r = json.loads(line)
+                    text = "\n\n".join(str(r[k]).strip() for k in _EDGAR_ITEMS if str(r.get(k) or "").strip())
+                    yield {"row": row, "id": f"edgar-{r['filename']}", "text": text}
+                    row += 1
     else:
         raise KeyError(name)
+
+
+_EDGAR_ITEMS = tuple(f"section_{s}" for s in ("1", "1A", "1B", "2", "3", "4", "5", "6", "7", "7A", "8", "9", "9A", "9B",
+                                              "10", "11", "12", "13", "14", "15"))
 
 
 def benchmark_docs(bench: str) -> list[tuple[str, str]]:
@@ -297,6 +318,8 @@ def benchmark_docs(bench: str) -> list[tuple[str, str]]:
         return evalmatched._quality_candidates()
     if bench == "contractnli":
         return evalmatched._contractnli_candidates()
+    if bench == "findver":
+        return evalmatched._findver_candidates()
     raise KeyError(bench)
 
 
@@ -315,7 +338,7 @@ DROP_COUNT = 100
 COPY_FRAC = 0.3
 
 _BENCH: set[int] = set()   # benchmark n-gram hashes, inherited by forked workers
-_CLEAN = {"gutenberg": clean_gutenberg, "contracts": clean_contract}
+_CLEAN = {"gutenberg": clean_gutenberg, "contracts": clean_contract, "edgar": clean_contract}
 _TOK: Any = None
 
 
