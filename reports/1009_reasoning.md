@@ -182,3 +182,20 @@ items halve the trace passes, so it did not converge: **training budget is a liv
 48 items: B native .333 < A native .375 (the 8B over-thinks the 15k-token haystack), so there is no A→B gap to recover.
 Transfers: G0 (generic) .312 (10% loops), R1 .229, R0 .208, K1 .188 (25% loops), FineWeb KVLingo .167. The
 ZebraLogic-trained maps do NOT carry over to 16k haystacks (17–25% loops); the generic map degrades least.
+
+### Iterations 8, 9, 11: what is NOT the constraint (ZebraLogic, 64 items; SE ≈ ±.055)
+| map | change vs its reference | held-out trace KL | acc |
+|---|---|---|---|
+| R1 (KVLingo + traces + copy, 240 steps) | reference | .044 | .781 |
+| R1b | 2× steps (480) | .036 | .750 |
+| K1 (ridge+renorm + traces, 240) | reference | .045 | .719 |
+| it8a | K1 at 2× steps | .039 | (eval running) |
+| it8b | K1 at 2× steps, rank 64 | .057 | (eval running) |
+| P1 | K1 recipe + ON-POLICY student traces (sampled through K1), 480 steps | .053 | .719 |
+| KRb | ridge+renorm + traces + copy, 480 steps | .068 | .578 |
+
+- **Training budget is not the constraint** once converged (R1b ≈ R1); **on-policy traces add nothing** (P1 = K1):
+  exposure bias is not what limits the remaining gap.
+- Copy items help the KVLingo base (R0 .672 → R1 .781) but hurt the ridge+renorm base (K1 .719 → KRb .578, still
+  under-converged at KL .068): the ridge base needs its trace passes to repair the keys/values first.
+- A 200-item confirmation (R1, K1, natives) is queued for the final numbers.
