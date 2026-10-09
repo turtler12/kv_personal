@@ -40,3 +40,6 @@ repeated ≥3×, stops the row, scored wrong; loops are never a training signal)
 - **Principle for the iterations:** the mapped prefill must retain the information B actually READS during reasoning
   (exact clue relations at every position), not just the distributional gist that next-token prediction on FineWeb
   rewards. A cheap proxy for that is the per-clue verbatim recall above / the held-out KL on B's own reasoning traces.
+- **Harness check (identity control):** 8B→8B through the exact identity mapper (`ridge@identity-control`) on the
+  same split-prefill/bridge/static-cache path: **.781** vs 8B native .844 (n=32, sampling noise; 0 loops). The pipeline
+  is sound; the failure is the maps.

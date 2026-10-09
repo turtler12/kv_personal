@@ -37,12 +37,46 @@ from .distill import DistillConfig, DocObjective, _cosine_lr, init_trainable, re
 
 
 class SplitObjective(DocObjective):
-    """DocObjective with a per-item handoff: docs are (token ids, split) and the continuation is ids[split:]."""
+    """DocObjective with a per-item handoff: docs are (token ids, split) and the continuation is ids[split:].
+    ``weights[di]`` (optional) = per-continuation-position KL weights for TRAINING (selection stays unweighted)."""
+
+    weights: dict = {}
 
     def loss(self, doc: Any, di: int, pure_kl: bool = False) -> Any:  # type: ignore[override]
         ids, split = doc
         self.cont_len = len(ids) - split
+        self.pos_weight = None if pure_kl else self.weights.get(di)
         return super().loss(ids, di, pure_kl)
+
+
+COPY_INSTR = "Repeat the puzzle above exactly, word for word."
+
+
+def copy_doc(tok: Any, item: Any) -> tuple[list[int], int]:
+    """Restatement item: prefix = the chat-formatted context; continuation = B re-emitting it verbatim (non-thinking
+    answer format: empty think block) -- trains the map to keep what exact recall needs."""
+    from . import reason as R
+
+    ids, split = R.build_ids(tok, item)
+    cont = tok.encode(COPY_INSTR + R.TAIL + "<think>\n\n</think>\n\n" + item.context.strip() + "<|im_end|>",
+                      add_special_tokens=False)
+    return ids[:split] + cont, split
+
+
+def copy_weights(ids: list[int], split: int, beta: float, n: int = 4) -> Any:
+    """KL weight per continuation row (row j predicts ids[split + j + 1]): 1 + beta where that token completes an n-gram
+    that occurs in the prefix (a COPY from the context), else 1."""
+    import torch
+
+    pre = ids[:split]
+    grams = {tuple(pre[i:i + n]) for i in range(len(pre) - n + 1)}
+    m = len(ids) - split
+    w = torch.ones(m)
+    for j in range(m - 1):
+        t = split + j + 1
+        if t - n + 1 >= split and tuple(ids[t - n + 1:t + 1]) in grams:
+            w[j] = 1 + beta
+    return w
 
 
 def build_docs(tok: Any, bench_name: str, traces: Path, trace_tokens: int) -> tuple[list[tuple[list[int], int]], list[str]]:
@@ -107,6 +141,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--device", default="cuda:0")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--eval-only", action="store_true", help="print the base mapper's held-out KL and exit (no training)")
+    ap.add_argument("--key-renorm", action="store_true", help="re-impose B's key RMS-norm on mapped keys (train + infer)")
+    ap.add_argument("--copy-docs", action="store_true", help="interleave restatement (copy) items with the trace items")
+    ap.add_argument("--copy-beta", type=float, default=0.0, help="KL weight 1+beta on continuation tokens that copy a "
+                    "4-gram of the context (training only)")
     a = ap.parse_args(argv)
     torch.manual_seed(a.seed)
     out = R.reason_mapper_path(a.out)
@@ -121,13 +159,20 @@ def main(argv: list[str] | None = None) -> int:
     if len(docs) < need:
         raise SystemExit(f"only {len(docs)} training items with traces; need {need}")
     heldout, train = docs[:a.n_heldout], docs[a.n_heldout:need]
+    if a.copy_docs:  # trace, copy, trace, copy, ... (same steps: each item's trace doc gets half the passes)
+        from . import reason as R
+        from . import reason_benches  # noqa: F401
+
+        items = {it.id: it for it in R.REASON_BENCHES[a.train_bench].load()}
+        copies = [copy_doc(tgt.tokenizer, items[i]) for i in doc_ids[a.n_heldout:need]]
+        train = [d for pair in zip(train, copies) for d in pair]
     with open(out.with_suffix(".sample.txt"), "w") as f:  # for the independent reader: is it really chat + thinking?
-        for ids, split in train[:2]:
+        for ids, split in train[:3]:
             f.write("=== PREFIX (A prefills, mapped) ===\n" + tgt.tokenizer.decode(ids[:split]) +
                     "\n=== CONTINUATION (B, supervised) ===\n" + tgt.tokenizer.decode(ids[split:]) + "\n\n")
     base = load_base(a.base, a.prefill, a.decode, a.device)
     cfg = DistillConfig(distill_rank=a.rank, steps=a.steps, lr=a.lr, eff_batch=a.eff_batch, eval_every=a.eval_every,
-                        continuation_len=1)
+                        continuation_len=1, key_renorm=a.key_renorm)
     train_dev = torch.device(a.device)
     params, coefs, lora, means = init_trainable(base, cfg, train_dev)
     opt = torch.optim.AdamW(params, lr=cfg.lr, weight_decay=cfg.weight_decay)
@@ -135,6 +180,10 @@ def main(argv: list[str] | None = None) -> int:
                          train_dev=train_dev, rt_dtype=runtime_dtype("bfloat16"))
     all_docs = [*train, *heldout]
     nt = len(train)
+    if a.copy_beta > 0:
+        obj.weights = {di: copy_weights(ids, split, a.copy_beta) for di, (ids, split) in enumerate(train)}
+        frac = sum(float((w > 1).float().mean()) for w in obj.weights.values()) / nt
+        print(f"[reason_distill] copy-weighted KL: beta {a.copy_beta}, {frac:.3f} of continuation positions copy", flush=True)
 
     def heldout_kl() -> float:
         with torch.no_grad():
@@ -194,7 +243,7 @@ def main(argv: list[str] | None = None) -> int:
                                          value_maps=reslice_layer_affine(lm.value_maps, eff((li, "value")), yv,
                                                                          base.head_dim)))
     meta = {**base.metadata, "stage": "reason_distilled", "reason_distill": json.dumps(vars(a)),
-            "reason_distill_best_step": str(best["step"])}
+            "reason_distill_best_step": str(best["step"]), "key_renorm": "1" if a.key_renorm else "0"}
     art = TransferMapArtifact(source_model_id=base.source_model_id, source_revision=base.source_revision,
                               target_model_id=base.target_model_id, target_revision=base.target_revision,
                               layer_maps=tuple(layer_maps), source_kv_heads=base.source_kv_heads,

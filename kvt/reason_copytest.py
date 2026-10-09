@@ -63,6 +63,9 @@ def main(argv: list[str] | None = None) -> int:
     srope, trope = QwenRotaryAdapter(pm), QwenRotaryAdapter(dm)
     if a.cfg.startswith("file:"):
         artifact = load_mapper_artifact(str(R.reason_mapper_path(a.cfg[5:])), device=a.device)
+        if artifact.metadata.get("key_renorm") == "1":  # trained with key renorm: "mapped" must use it too
+            a.conds = [c for c in a.conds if c != "mapped_kn"]
+            print("[copytest] mapper trained with key_renorm: 'mapped' = mapped + key renorm", flush=True)
     else:
         from . import store
         from .evaluate_benchmark import _LAMBDA, _STANDARDIZE
@@ -85,7 +88,8 @@ def main(argv: list[str] | None = None) -> int:
         with torch.inference_mode():
             native = arm_mod.run_native(dm, torch.tensor([prefix])).cache
             src = pm(input_ids=torch.tensor([prefix], device=a.device), use_cache=True, logits_to_keep=1).past_key_values
-            mapped = arm_mod.bridge_cache(pm, dm, artifact, src, bridge="mapped", source_rope=srope, target_rope=trope)
+            mapped = arm_mod.bridge_cache(pm, dm, artifact, src, bridge="mapped", source_rope=srope, target_rope=trope,
+                                          key_renorm=artifact.metadata.get("key_renorm") == "1")
             mapped_kn = arm_mod.bridge_cache(pm, dm, artifact, src, bridge="mapped", source_rope=srope,
                                              target_rope=trope, key_renorm=True)
             noctx = arm_mod.run_native(dm, torch.tensor([head])).cache

@@ -358,6 +358,8 @@ def run(bench_name: str, prefill: str, decode: str, arms: list[str], *, examples
             fpath = reason_mapper_path(cfg[len("file:"):])
             artifact = load_mapper_artifact(str(fpath), device=device)
             settings["mapper_digest"] = artifact.digest()
+            if artifact.metadata.get("key_renorm") == "1":  # trained with B's key norm re-imposed -> apply it here too
+                settings["key_renorm"] = True
         elif cfg:
             method, _preset, spec = resolve_cfg(cfg)
             rec = store.find(prefill, decode, lam=_LAMBDA, stride=spec.capture_stride, standardize=_STANDARDIZE,

@@ -89,6 +89,9 @@ class DistillConfig:
     loss_attn_map: float = 0.0
     loss_hidden: float = 0.0
     loss_every: int = 1
+    # Re-impose the decode model's key RMS-norm invariant on mapped keys BEFORE its RoPE, in training and inference
+    # (kvt.arm.renorm_keys; KVLingo/HeteroFold map keys before k_norm, ours after -- this restores B's invariant).
+    key_renorm: bool = False
 
     @staticmethod
     def resolve(config: Any) -> "DistillConfig":
@@ -169,14 +172,19 @@ def topk_forward_kl(teacher_idx: Any, teacher_prob: Any, student_logits: Any) ->
     return (teacher_prob * (torch.log(teacher_prob + eps) - student_logp)).sum(-1).mean()
 
 
-def full_forward_kl(teacher_logits: Any, student_logits: Any) -> Any:
-    """Exact forward KL(teacher || student) over the full vocab, averaged over positions."""
+def full_forward_kl(teacher_logits: Any, student_logits: Any, weights: Any = None) -> Any:
+    """Exact forward KL(teacher || student) over the full vocab, averaged over positions (weighted mean when
+    ``weights`` [positions] is given -- kvt/reason_distill.py up-weights positions that copy from the context)."""
 
     import torch
 
     tp = torch.log_softmax(teacher_logits.float(), dim=-1)
     sp = torch.log_softmax(student_logits.float(), dim=-1)
-    return (tp.exp() * (tp - sp)).sum(-1).mean()
+    per_pos = (tp.exp() * (tp - sp)).sum(-1)
+    if weights is None:
+        return per_pos.mean()
+    w = weights.to(per_pos.device, per_pos.dtype)
+    return (w * per_pos).sum() / w.sum()
 
 
 def _fit_kind_uncentered(
@@ -519,6 +527,12 @@ class DocObjective:
                 flat = flat + (centered @ a) @ b
             s = flat.shape[1]
             heads = flat.view(1, s, self.n_kv, self.head_dim).permute(0, 2, 1, 3)  # [1, n_kv, s, d]
+            if kind == "key" and self.cfg.key_renorm:  # same math as kvt.arm.renorm_keys (before B's RoPE)
+                norm = self.target_model.model.layers[layer].self_attn.k_norm
+                g = norm.weight.to(heads.device, torch.float32)
+                g = torch.where(g.abs() < 1e-4, torch.full_like(g, 1e-4), g)
+                u = heads.float() / g
+                heads = u * torch.rsqrt(u.pow(2).mean(-1, keepdim=True) + norm.variance_epsilon) * g
             if kind == "key":
                 heads = self.tgt_rotary.apply_keys(heads.to(self.rt_dtype), positions, layer).to(self.train_dev)
             out_kv[kind] = heads.to(self.rt_dtype)
@@ -583,7 +597,8 @@ class DocObjective:
         del student, cache
         if teacher is None and not per_layer and di in self.teacher_memo:  # exact KL from the memoised teacher
             self.teacher_memo_hits += 1
-            kl = full_forward_kl(self.teacher_memo[di].to(train_dev), student_logits)
+            kl = full_forward_kl(self.teacher_memo[di].to(train_dev), student_logits,
+                                 None if pure_kl else getattr(self, "pos_weight", None))
             return kl if pure_kl else (cfg.loss_kl * kl if cfg.loss_kl > 0 else torch.zeros((), device=train_dev))
         if teacher is None or per_layer:  # teacher pass on the fly (exact KL and/or per-layer targets)
             full_doc = torch.tensor([doc], device=tgt_dev, dtype=torch.long)
@@ -601,7 +616,8 @@ class DocObjective:
                     if self.teacher_memo_bytes + nbytes <= self.teacher_memo_budget:
                         self.teacher_memo[di] = t_logits.detach().to("cpu", copy=True)
                         self.teacher_memo_bytes += nbytes
-                kl = full_forward_kl(t_logits.to(train_dev), student_logits)
+                kl = full_forward_kl(t_logits.to(train_dev), student_logits,
+                                     None if pure_kl else getattr(self, "pos_weight", None))
             else:
                 top_i, top_p = teacher[di]
                 kl = topk_forward_kl(top_i.to(train_dev), top_p.to(train_dev), student_logits)
