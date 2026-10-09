@@ -14,8 +14,9 @@ context/question boundary is a token boundary and EVERY arm sees identical token
               generates the whole reasoning trace and answer itself.
 
 Generation: sampled (Qwen3's recommended thinking settings: temperature 0.6, top-p 0.95, top-k 20; greedy decoding
-loops in thinking mode), seeded, batched with per-row positions over left-padded caches; finished rows leave the
-batch. A row stops at <|im_end|> / <|endoftext|> or after ``max_new`` tokens (then ``finished`` = False).
+loops in thinking mode), seeded, batched with per-row positions over left-padded caches in ONE preallocated
+StaticCache (written once, one slot per step), the per-token forward CUDA-graph compiled (``--no-compile`` for eager;
+greedy outputs match the eager decoder token for token, compiled up to bf16 kernel numerics). A row stops at <|im_end|> / <|endoftext|> or after ``max_new`` tokens (then ``finished`` = False).
 
 Results (one JSON line per item, resumable): ``$KVT_ROOT/reason/<bench>/<A>-to-<B>/<arm>-<settings hash>.jsonl``
 with the full generated text, the extracted answer, correctness, generated / thinking token counts.
@@ -133,59 +134,71 @@ def _sample(logits: Any, gen: Any) -> Any:
     return top.indices.gather(-1, order.gather(-1, pick))
 
 
-def generate_batch(model: Any, starts: list[tuple[Any, tuple]], *, max_new: int, stop_ids: set[int],
-                   seed: int) -> list[tuple[list[int], bool]]:
-    """Decode every (next-token logits, legacy cache) start in one batch -> [(generated ids, finished)]."""
-    import torch
+_COMPILED: dict[int, Any] = {}
 
-    from .cache_adapter import create_dynamic_cache
+
+def _step_fn(model: Any, compiled: bool) -> Any:
+    """The per-token forward; with ``compiled`` a CUDA-graph (torch.compile reduce-overhead) version, built once per
+    model. Shapes are static (fixed batch, fixed cache length, full-length mask), so it compiles once per shape."""
+    if not compiled:
+        return model.forward
+    if id(model) not in _COMPILED:
+        import torch
+
+        _COMPILED[id(model)] = torch.compile(model.forward, mode="reduce-overhead", fullgraph=True)
+    return _COMPILED[id(model)]
+
+
+def generate_batch(model: Any, starts: list[tuple[Any, tuple]], *, max_new: int, stop_ids: set[int],
+                   seed: int, greedy: bool = False, prefix_len: int | None = None,
+                   compiled: bool = False) -> list[tuple[list[int], bool]]:
+    """Decode every (next-token logits, legacy cache) start in one batch -> [(generated ids, finished)].
+
+    One preallocated StaticCache [batch, heads, max_prefix + max_new, dim]: the left-padded prefix caches are written
+    once and every step writes one slot in place (a DynamicCache re-concatenates the whole cache each step -- tens of
+    GB per step at these batch sizes). Rows keep their own positions (left padding is masked out); finished rows stay
+    in the batch (static shapes) but their tokens are ignored; the loop stops when every row has finished."""
+    import torch
+    from transformers import StaticCache
 
     dev = starts[0][0].device
     lens = [int(c[0][0].shape[2]) for _, c in starts]
-    L = max(lens)
-    layers = []
+    L, nb = max(max(lens), prefix_len or 0), len(starts)  # prefix_len: one padded length for every batch
+    cache = StaticCache(config=model.config, max_cache_len=L + max_new)
+    prefix_pos = torch.arange(L, device=dev)
     for li in range(len(starts[0][1])):
-        ks, vs = [], []
-        for (_, c), n in zip(starts, lens):
-            k, v = c[li]
-            pad = L - n
-            ks.append(torch.nn.functional.pad(k.to(dev), (0, 0, pad, 0)))
-            vs.append(torch.nn.functional.pad(v.to(dev), (0, 0, pad, 0)))
-        layers.append((torch.cat(ks), torch.cat(vs)))
-    cache = create_dynamic_cache(layers)
-    del layers
-    mask = torch.zeros(len(starts), L, dtype=torch.long, device=dev)
-    for i, n in enumerate(lens):
-        mask[i, L - n:] = 1
+        ks = torch.cat([torch.nn.functional.pad(c[li][0].to(dev), (0, 0, L - n, 0)) for (_, c), n in zip(starts, lens)])
+        vs = torch.cat([torch.nn.functional.pad(c[li][1].to(dev), (0, 0, L - n, 0)) for (_, c), n in zip(starts, lens)])
+        cache.update(ks, vs, li, {"cache_position": prefix_pos})
+        del ks, vs
+    mask = torch.zeros(nb, L + max_new, dtype=torch.long, device=dev)
+    for b, n in enumerate(lens):
+        mask[b, L - n:L] = 1
     pos = torch.tensor(lens, device=dev)
+    step_fn = _step_fn(model, compiled)
     gen = torch.Generator(device=dev).manual_seed(seed)
-    tok = _sample(torch.cat([lg.reshape(1, -1) for lg, _ in starts]), gen)
-    rows = list(range(len(starts)))  # original index of each live batch row
+    pick = (lambda lg: lg.float().argmax(-1, keepdim=True)) if greedy else (lambda lg: _sample(lg, gen))
+    tok = pick(torch.stack([lg.reshape(-1) for lg, _ in starts]))
     out: list[list[int]] = [[] for _ in starts]
-    done: list[bool] = [False] * len(starts)
-    for _step in range(max_new):
-        ids = tok[:, 0].tolist()
-        keep = []
-        for b, (r, t) in enumerate(zip(rows, ids)):
-            out[r].append(t)
-            if t in stop_ids:
-                done[r] = True
-            elif len(out[r]) < max_new:
-                keep.append(b)
-        if not keep:
+    done = [False] * nb
+    live = [True] * nb
+    for step in range(max_new):
+        for b, t in enumerate(tok[:, 0].tolist()):
+            if live[b]:
+                out[b].append(t)
+                if t in stop_ids:
+                    done[b], live[b] = True, False
+                elif len(out[b]) >= max_new:
+                    live[b] = False
+        if not any(live) or step == max_new - 1:
             break
-        if len(keep) < len(rows):
-            idx = torch.tensor(keep, device=dev)
-            cache.batch_select_indices(idx)
-            mask, pos, tok = mask[idx], pos[idx], tok[idx]
-            rows = [rows[b] for b in keep]
-        mask = torch.cat([mask, torch.ones(len(rows), 1, dtype=mask.dtype, device=dev)], dim=1)
+        mask[:, L + step] = 1
         with torch.inference_mode():
-            o = model(input_ids=tok, past_key_values=cache, attention_mask=mask, position_ids=pos[:, None],
-                      use_cache=True)
-        cache = o.past_key_values
+            o = step_fn(input_ids=tok, past_key_values=cache, attention_mask=mask,
+                        position_ids=pos[:, None], cache_position=torch.tensor([L + step], device=dev), use_cache=True)
         pos = pos + 1
-        tok = _sample(o.logits[:, -1, :], gen)
+        tok = pick(o.logits[:, -1, :])
+    del cache
     return [(o_, d) for o_, d in zip(out, done)]
 
 
@@ -223,7 +236,7 @@ def resolve_cfg(cfg: str) -> tuple[str, str, Any]:
 
 def run(bench_name: str, prefill: str, decode: str, arms: list[str], *, examples: int, batch: int,
         max_new: int | None, seed: int, device: str = "cuda:0", dtype: str = "bfloat16",
-        show: int = 2) -> dict[str, float]:
+        show: int = 2, compiled: bool = True) -> dict[str, float]:
     import torch
 
     from . import arm as arm_mod
@@ -275,6 +288,7 @@ def run(bench_name: str, prefill: str, decode: str, arms: list[str], *, examples
                 ids, split = build_ids(tok, it, with_context=arm not in ("Bq", "Aq"))
                 prepared.append((it, ids, split))
             prepared.sort(key=lambda x: len(x[1]))  # similar lengths share a batch (less padding)
+            pad_to = max(len(x[1]) for x in prepared)  # one cache shape for every batch -> one compile
             for b0 in range(0, len(prepared), batch):
                 chunk = prepared[b0:b0 + batch]
                 t0 = time.time()
@@ -288,7 +302,8 @@ def run(bench_name: str, prefill: str, decode: str, arms: list[str], *, examples
                     else:
                         res = arm_mod.run_native(gm, t)
                     starts.append((res.logits[0], res.cache))
-                gens = generate_batch(gm, starts, max_new=max_new, stop_ids=stop, seed=seed + b0)
+                gens = generate_batch(gm, starts, max_new=max_new, stop_ids=stop, seed=seed + b0, prefix_len=pad_to,
+                                      compiled=compiled)
                 del starts
                 with path.open("a") as f:
                     for (it, ids, split), (g, fin) in zip(chunk, gens):
@@ -336,10 +351,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--max-new", type=int, default=None)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--device", default="cuda:0")
+    ap.add_argument("--no-compile", action="store_true", help="eager per-token forward (no CUDA graphs)")
     a = ap.parse_args(argv)
     arms = a.arms + [f"A->B@{c}" for c in a.cfg]
     print(json.dumps(mod.run(a.bench, a.prefill, a.decode, arms, examples=a.examples, batch=a.batch,
-                             max_new=a.max_new, seed=a.seed, device=a.device)))
+                             max_new=a.max_new, seed=a.seed, device=a.device, compiled=not a.no_compile)))
     return 0
 
 
