@@ -193,6 +193,17 @@ LongHealth, BAMBOO; `--option-format letters`, `--transfer-split ctx`: A prefill
 question). Needle: `needle2s_*` (screen, 40/length at 1k/8k/16k/32k), `needle2c_*` (frozen confirmation set,
 20/length at 1k–32k); FineWeb rows [200k, 250k) are needle haystacks (`registry.NEEDLE_PROTECTED_ROWS`).
 Arms: A→A / B→B natives, A→B(ctx), A→B(full). Long documents are amortized (one context prefill per document).
+`<bench>_qonly` = the same rows with the document replaced by a placeholder (the floor a context gain must clear).
+
+**Per-benchmark corpora (corpus ablations).** Each long-QA benchmark has its OWN-docs corpus (`evalmatched:<b>`:
+every document of the benchmark minus the documents the eval scores; `python -m kvt.evalmatched <b>`) and a generic
+domain pool (`domain:<pool>`, decontaminated against the benchmark by the 13-gram rule; `python -m kvt.domain build
+<pool>`): QuALITY ↔ `gutenberg-fiction`, ContractNLI ↔ `atticus-contracts`, FinDVer ↔ `edgar-10k`. Only FinDVer's
+own docs are long enough for the 200 × 16k shape (QuALITY / ContractNLI own docs: 2k shape only). Specs:
+`sweeps/domain_vs_own_2k_*.json`, `sweeps/findver_corpus_*.json`; figure `tools/summary_1008.py` (domain panel).
+**FinDVer** (`kvt/benchmarks/findver.py`): finance claim verification (Yes/No) over 10-K/10-Q filings; the eval is
+fixed to the 485 claims on the 111 filings whose prefill span is ≤ 28k Qwen3 tokens; 1.7B native = majority
+baseline (.555), 8B .649 (question-only .565).
 
 ---------------------------------------------------------------------------------------------------------------------
 ## 9. Lessons (incidents that shaped the rules)
