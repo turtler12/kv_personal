@@ -207,3 +207,40 @@ for _split in ("expanded", "16k"):
         extract=_letter(r"answer is\W*\(?([A-E])\b"), check=lambda pred, it: pred == it.answer, max_new=8192,
         note=f"LongReason {_split} (794 questions; same questions in every split)",
     ))
+
+
+# BABILong (RMT-team/babilong-1k-samples, 16k config; Apache-2.0 code, bAbI + PG-19 text): bAbI fact chains hidden in
+# ~15k tokens of book text. qa2 = two supporting facts, qa3 = three ("where was X before Y"). The answer is one of 6
+# locations (question-only floor ~1/6). Context = the official BABILong instruction + <context>haystack</context>;
+# question tail = the question + an "Answer: <location>" format line.
+_BABILONG = ("RMT-team/babilong-1k-samples", "fc4d1a584dfc498c37578753bee4cdd91b987ae2")
+_BABI_LOCS = ("bathroom", "bedroom", "garden", "hallway", "kitchen", "office")
+_BABI_INS = ("I will give you context with the facts about locations and actions of different persons hidden in some "
+             "random text and a question. You need to answer the question based only on the information from the facts.")
+
+
+def _babilong_items(task: str) -> list[ReasonItem]:
+    rows = _parquet(*_BABILONG, f"16k/{task}-00000-of-00001.parquet")
+    items = [ReasonItem(id=f"{task}-{i}", context=f"{_BABI_INS}\n\n<context>\n{r['input'].strip()}\n</context>",
+                        question=f"Question: {r['question'].strip()}\nAnswer with the location name only, in the form "
+                                 f"'Answer: <location>'.", answer=r["target"].strip().lower())
+             for i, r in enumerate(rows)]
+    return sorted(items, key=lambda it: _order(it.id, "babilong"))
+
+
+def _babi_extract(text: str):
+    a = answer_line(text) or (unwrap_tex(boxed(text)) if boxed(text) else None)
+    if a:
+        hit = [w for w in _BABI_LOCS if re.search(rf"\b{w}\b", a.lower())]
+        if len(hit) == 1:
+            return hit[0]
+    hit = {w for w in _BABI_LOCS if re.search(rf"\b{w}\b", text[-300:].lower())}
+    return hit.pop() if len(hit) == 1 else None
+
+
+for _task in ("qa2", "qa3"):
+    register(ReasonBench(
+        name=f"babilong_{_task}_16k", load=lambda t=_task: _babilong_items(t), extract=_babi_extract,
+        check=lambda pred, it: pred == it.answer, max_new=8192,
+        note=f"BABILong {_task} at 16k (999 items; context ~15.4k tokens)",
+    ))
