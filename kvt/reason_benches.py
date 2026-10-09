@@ -275,3 +275,38 @@ register(ReasonBench(
     check=lambda pred, it: pred == it.answer, max_new=8192,
     note="ZebraLogic mc_mode, sizes OUTSIDE the eval buckets (Small + X-Large): training items for reasoning maps",
 ))
+
+
+# ---------------------------------------------------------------- GENERIC reasoning training items (no eval overlap)
+# For a reasoning map that is NOT trained on any eval benchmark (kvt/reason_distill.py --train-bench generic_reason):
+# the HeteroFold paper's calibration mix in spirit -- multi-hop reading over paragraphs (HotpotQA distractor, train)
+# and math word problems (GSM8K main, train). Context = the passage / the problem; question = the question / a solve
+# instruction. Only B's thinking traces on them are used (teacher-forced), never their labels.
+_HOTPOT = ("hotpotqa/hotpot_qa", "1908d6afbbead072334abe2965f91bd2709910ab")
+_GSM8K = ("openai/gsm8k", "740312add88f781978c0658806c59bc2815b9866")
+
+
+def _generic_items(n_each: int = 400) -> list[ReasonItem]:
+    items = []
+    rows = _parquet(*_HOTPOT, "distractor/train-00000-of-00002.parquet")
+    rows = sorted(rows, key=lambda r: _order(r["id"], "hotpot"))[:n_each]
+    for r in rows:
+        ctx = r["context"]
+        paras = [f"{t}: {''.join(s)}" for t, s in zip(ctx["title"], ctx["sentences"])]
+        items.append(ReasonItem(id=f"hotpot-{r['id']}", context="Read the following paragraphs.\n\n" + "\n\n".join(paras),
+                                question=f"Question: {r['question']}\nAnswer briefly, in the form 'Answer: <answer>'.",
+                                answer=r["answer"]))
+    rows = _parquet(*_GSM8K, "main/train-00000-of-00001.parquet")
+    rows = sorted(rows, key=lambda r: _order(r["question"], "gsm8k"))[:n_each]
+    for i, r in enumerate(rows):
+        items.append(ReasonItem(id=f"gsm8k-{_order(r['question'], 'id')[:12]}", context="Problem: " + r["question"].strip(),
+                                question="Solve the problem above step by step. Give the final answer as \\boxed{N}.",
+                                answer=r["answer"].split("####")[-1].strip()))
+    return sorted(items, key=lambda it: _order(it.id, "generic"))
+
+
+register(ReasonBench(
+    name="generic_reason", load=_generic_items, extract=lambda t: answer_line(t) or boxed(t),
+    check=lambda pred, it: pred is not None and str(it.answer).lower() in str(pred).lower(), max_new=4096,
+    note="GENERIC training items: 400 HotpotQA-distractor (train) + 400 GSM8K (train); not an eval",
+))

@@ -143,6 +143,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--eval-only", action="store_true", help="print the base mapper's held-out KL and exit (no training)")
     ap.add_argument("--key-renorm", action="store_true", help="re-impose B's key RMS-norm on mapped keys (train + infer)")
     ap.add_argument("--copy-docs", action="store_true", help="interleave restatement (copy) items with the trace items")
+    ap.add_argument("--copy-only", action="store_true", help="train ONLY on restatement items (no traces); held-out "
+                    "selection still on trace items (ablation: is recall training alone enough?)")
     ap.add_argument("--copy-beta", type=float, default=0.0, help="KL weight 1+beta on continuation tokens that copy a "
                     "4-gram of the context (training only)")
     a = ap.parse_args(argv)
@@ -159,13 +161,13 @@ def main(argv: list[str] | None = None) -> int:
     if len(docs) < need:
         raise SystemExit(f"only {len(docs)} training items with traces; need {need}")
     heldout, train = docs[:a.n_heldout], docs[a.n_heldout:need]
-    if a.copy_docs:  # trace, copy, trace, copy, ... (same steps: each item's trace doc gets half the passes)
+    if a.copy_docs or a.copy_only:  # trace, copy, trace, copy, ... (same steps: each trace doc gets half the passes)
         from . import reason as R
         from . import reason_benches  # noqa: F401
 
         items = {it.id: it for it in R.REASON_BENCHES[a.train_bench].load()}
         copies = [copy_doc(tgt.tokenizer, items[i]) for i in doc_ids[a.n_heldout:need]]
-        train = [d for pair in zip(train, copies) for d in pair]
+        train = copies if a.copy_only else [d for pair in zip(train, copies) for d in pair]
     with open(out.with_suffix(".sample.txt"), "w") as f:  # for the independent reader: is it really chat + thinking?
         for ids, split in train[:3]:
             f.write("=== PREFIX (A prefills, mapped) ===\n" + tgt.tokenizer.decode(ids[:split]) +
