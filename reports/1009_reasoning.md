@@ -99,3 +99,15 @@ renorm.)
 - **R0 trained (best step 219, held-out trace KL 0.185 → 0.0345). Copy test: value-token top-1 .927 → .994**
   (other tokens .947 → .974; native 1.000 / .992). Training on B's own reasoning traces -- never on copying -- closed
   almost all of the exact-recall gap; native keys now add only +.002 (the keys are fixed), native values −.026.
+
+### ✅ Iteration 2 result: reasoning-trace distillation WORKS (R0)
+| arm (ZebraLogic dev, 64 items unless noted) | acc | finished | looped | copy value top-1 |
+|---|---|---|---|---|
+| A→B KVLingo FineWeb distill | .156 | .16 | .03 | .927 |
+| **A→B KVLingo + reasoning-trace distill (R0)** | **.672** | .67 | .00 | **.994** |
+| A native (1.7B) | .583 (48) | .65 | – | – |
+| B native (8B) | .875 (48) | .88 | – | 1.000 |
+
+One change -- the distillation data: the 8B's OWN thinking traces on chat-formatted ZebraLogic-train puzzles (disjoint
+sizes) instead of FineWeb continuations -- takes A→B from .156 to .672, above the 1.7B's native accuracy on this set,
+with no loops. (Same-item native rows for the 64 items are being completed for the paired comparison.)
