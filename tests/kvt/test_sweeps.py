@@ -85,6 +85,22 @@ class TestSweeps(unittest.TestCase):
         self.assertTrue(jobs[0].startswith("kv_r16_d200_s160@fineweb-16k-s16__fit__"))
         self.assertIn(f"--calibration {twin._preset}", jobs[0])
 
+    def test_fixed_learned_tokens_distill_context_grid(self) -> None:
+        """Equal distillation tokens: docs x context constant, passes/doc constant, docs drawn at the context; the
+        base point keeps its slot and the 4k point IS the campaign's 500 x 4k run."""
+        base = from_legacy_id("kv_r16_d2000_s1600@fineweb-16k-s16")
+        sw = Sweep("kv-matched", base, "learned.context_len", [1024, 4096, 8192, 16384],
+                   couplings=("fixed_learned_tokens", "fixed_passes_per_doc", "draw_equals_context"))
+        sw.check()
+        pts = sw.points()
+        self.assertIs(pts[0], base)
+        self.assertEqual([(p.learned.n_train, p.learned.steps, p.learned.draw_len) for p in pts],
+                         [(2000, 1600, 0), (500, 400, 4096), (250, 200, 8192), (125, 100, 16384)])
+        self.assertEqual(pts[1].run_hash(), from_legacy_id("kv_r16_d500_L4k_D4k_v2@fineweb-16k-s16").run_hash())
+        with self.assertRaises(ValueError):  # 1000 x 1024 tokens is 62.5 docs of 16k
+            Sweep("x", from_legacy_id("kv_r16_d1000_s800@fineweb-16k-s16"), "learned.context_len", [16384],
+                  couplings=("fixed_learned_tokens", "fixed_passes_per_doc", "draw_equals_context")).points()
+
     def test_legacy_v1_base_slot_is_refitted_not_replayed(self) -> None:
         """A legacy base whose slot holds an old-doc-order fit gets a fresh rc- slot (current order), never the
         historical preset (which would reuse the v1 mapper while the other points use the current order)."""

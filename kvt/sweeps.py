@@ -21,6 +21,10 @@ Couplings (the owner's sweep rules):
 * ``fixed_base_samples`` -- equal-data context sweeps: ``base.n_train`` = base samples / samples per doc, so only the
   split between documents and tokens per document changes (the "context length or more data?" grid).
 * ``draw_equals_context`` -- KVLingo distillation docs are drawn among docs reaching the context (D<k> references).
+  At the base's own context a base with ``draw_len`` 0 keeps 0 (same eligibility, same docs -> its stored slot).
+* ``fixed_learned_tokens`` -- equal-data learned-stage context sweeps: ``learned.n_train`` = the base's learned
+  docs x context / the point's context (must divide exactly), so only docs vs tokens per doc changes. Combine with
+  ``fixed_passes_per_doc`` (KVLingo: equal total distillation tokens processed) and ``draw_equals_context``.
 Corpus swaps (``base.corpus``) move the learned stage too: HeteroFold calibrates on the base corpus, KVLingo distils on
 the base corpus for domain / eval-matched pools and on FineWeb otherwise (``RunConfig.learned_corpus``, in the slug).
 """
@@ -37,7 +41,7 @@ from .runconfig import BaseFit, RunConfig, register, registry_root
 
 NEEDLE_SCREEN = ["needle2s_1k", "needle2s_8k", "needle2s_16k", "needle2s_32k"]
 NEEDLE_CONFIRM = ["needle2c_1k", "needle2c_2k", "needle2c_4k", "needle2c_8k", "needle2c_16k", "needle2c_32k"]
-COUPLINGS = ("fixed_passes_per_doc", "fixed_base_samples", "draw_equals_context")
+COUPLINGS = ("fixed_passes_per_doc", "fixed_base_samples", "draw_equals_context", "fixed_learned_tokens")
 
 
 def get(rc: RunConfig, path: str) -> Any:
@@ -98,10 +102,20 @@ class Sweep:
             out.add("base.n_train")
         if "draw_equals_context" in self.couplings:
             out.add("learned.draw_len")
+        if "fixed_learned_tokens" in self.couplings:
+            out.add("learned.n_train")
         return out
 
     def point(self, value: Any) -> RunConfig:
         rc = vary(self.base, self.axis, value)
+        if "fixed_learned_tokens" in self.couplings:
+            if rc.learned is None:
+                raise ValueError("fixed_learned_tokens needs a learned stage")
+            tokens = self.base.learned.n_train * self.base.learned.context_len
+            if tokens % rc.learned.context_len:
+                raise ValueError(f"{self.axis}={value}: {tokens} learned tokens is not a whole number of "
+                                 f"{rc.learned.context_len}-token docs")
+            rc = vary(rc, "learned.n_train", tokens // rc.learned.context_len)
         if "fixed_passes_per_doc" in self.couplings and rc.method == "ridge_distill" and rc.learned is not None:
             steps = self.base.learned.passes_per_doc * rc.learned.n_train / rc.learned.eff_batch
             if abs(steps - round(steps)) > 1e-9:
@@ -117,7 +131,8 @@ class Sweep:
         if "draw_equals_context" in self.couplings:
             if not hasattr(rc.learned, "draw_len"):
                 raise ValueError("draw_equals_context applies to KVLingo distillation only")
-            rc = vary(rc, "learned.draw_len", rc.learned.context_len)
+            same = rc.learned.context_len == self.base.learned.context_len and self.base.learned.draw_len == 0
+            rc = vary(rc, "learned.draw_len", 0 if same else rc.learned.context_len)
         return self.base if not diff(self.base, rc) else rc  # the base's own point keeps its (legacy) store slot
 
     def points(self) -> list[RunConfig]:
