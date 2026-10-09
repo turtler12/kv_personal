@@ -164,3 +164,9 @@ the context (KL .0345) and adds +.11 on top.
 - LongReason 16k cannot separate methods: B question-only reaches .656 (the questions are largely self-contained).
   Useful only as a sanity check: R0 (trained on ~330-token puzzles) does not hurt at 16k contexts (.688).
 - BABILong qa2 16k (question-only 0, A .417) is the context-dependent long benchmark → evals queued.
+
+### Iteration 3 result: recall items + reasoning traces together (R1) -- best so far
+R1 = R0 + restatement (copy) items interleaved with the trace items + copy-weighted KL (β=4: positions that copy a
+context 4-gram weigh 5×). Copy test value top-1 .997; held-out trace KL .0436 (R0 .0345 -- half the trace passes).
+**ZebraLogic .781** (64; finished .80, 0 loops) vs R0 .672, C0 (copy only) .562, A native .531, B native .859:
+recall training and reasoning-trace distillation are complementary; together they recover ~76% of the A→B gap.
