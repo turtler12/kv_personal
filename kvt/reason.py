@@ -323,7 +323,7 @@ def resolve_cfg(cfg: str) -> tuple[str, str, Any]:
 
 def run(bench_name: str, prefill: str, decode: str, arms: list[str], *, examples: int, batch: int,
         max_new: int | None, seed: int, device: str = "cuda:0", dtype: str = "bfloat16",
-        show: int = 2, compiled: bool = True) -> dict[str, float]:
+        show: int = 2, compiled: bool = True, key_renorm: bool = False) -> dict[str, float]:
     import torch
 
     from . import arm as arm_mod
@@ -351,6 +351,8 @@ def run(bench_name: str, prefill: str, decode: str, arms: list[str], *, examples
         gen_name = decode if arm in ("B", "Bq") or cfg else prefill
         settings = {"bench": bench_name, "arm": arm, "version": REASON_VERSION, "sampling": SAMPLING, "seed": seed,
                     "max_new": max_new}
+        if cfg and key_renorm:  # transfer arms only: re-impose B's key RMS-norm invariant on mapped keys
+            settings["key_renorm"] = True
         artifact = None
         if cfg and cfg.startswith("file:"):  # a mapper file from the reasoning store (kvt/reason_distill.py)
             fpath = reason_mapper_path(cfg[len("file:"):])
@@ -392,7 +394,8 @@ def run(bench_name: str, prefill: str, decode: str, arms: list[str], *, examples
                     if cfg:
                         pm, _, srope = model(prefill)
                         res = arm_mod.run_bridged(pm, gm, artifact, t, bridge="mapped", source_rope=srope,
-                                                  target_rope=trope, prefix_len=split)
+                                                  target_rope=trope, prefix_len=split,
+                                                  key_renorm=bool(settings.get("key_renorm")))
                     else:
                         res = arm_mod.run_native(gm, t)
                     starts.append((res.logits[0], res.cache))
@@ -448,10 +451,12 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--device", default="cuda:0")
     ap.add_argument("--no-compile", action="store_true", help="eager per-token forward (no CUDA graphs)")
+    ap.add_argument("--key-renorm", action="store_true", help="transfer arms: re-impose B's k_norm invariant (arm.renorm_keys)")
     a = ap.parse_args(argv)
     arms = a.arms + [f"A->B@{c}" for c in a.cfg]
     print(json.dumps(mod.run(a.bench, a.prefill, a.decode, arms, examples=a.examples, batch=a.batch,
-                             max_new=a.max_new, seed=a.seed, device=a.device, compiled=not a.no_compile)))
+                             max_new=a.max_new, seed=a.seed, device=a.device, compiled=not a.no_compile,
+                             key_renorm=a.key_renorm)))
     return 0
 
 
