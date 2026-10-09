@@ -28,12 +28,18 @@ CFG_LABEL = {"kv_r16_d500_v2@fineweb-16k-s16-n200": "KVLingo\n200×16k + distill
 
 
 def load(bench: str, pair: str) -> dict[str, dict[str, dict]]:
+    """arm -> {item id: row}, answers re-extracted from the stored text with the CURRENT extractor."""
+    from kvt import reason as R
+    from kvt import reason_benches  # noqa: F401
+
+    b = R.REASON_BENCHES[bench]
+    items = {it.id: it for it in b.load()}
     root = Path(os.environ.get("KVT_REASON_ROOT", Path(os.environ.get("KVT_ROOT", "/workspace/lambda_OT/kvt")) / "reason"))
     out: dict[str, dict[str, dict]] = {}
     for f in sorted((root / bench / pair.replace("-", "-to-", 1)).glob("*.jsonl")):
         lines = f.read_text().splitlines()
         arm = json.loads(lines[0])["settings"]["arm"]
-        rows = {r["id"]: r for r in map(json.loads, lines[1:])}
+        rows = R.read_results(f, b, items)
         if len(rows) > len(out.get(arm, {})):  # several settings of one arm: keep the largest run
             out[arm] = rows
     return out

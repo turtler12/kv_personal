@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import random
 
-from .reason import ReasonBench, ReasonItem, answer_line, boxed, last_number, register
+from .reason import ReasonBench, ReasonItem, answer_line, boxed, last_number, register, unwrap_tex
 
 
 def _vartrack_items(n: int = 500, depth: int = 6, distractors: int = 30) -> list[ReasonItem]:
@@ -94,7 +94,10 @@ def _letter(pattern: str):
         if m:
             return m[-1].upper()
         b = boxed(text)
-        return b.strip().strip("()").upper()[:1] if b else None
+        if b is None:
+            return None
+        m2 = re.match(r"\(?\s*([A-J])\b", unwrap_tex(b), flags=re.I)
+        return m2.group(1).upper() if m2 else None
     return extract
 
 

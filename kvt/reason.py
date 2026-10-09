@@ -94,6 +94,13 @@ def boxed(text: str) -> str | None:
     return None
 
 
+def unwrap_tex(s: str) -> str:
+    """Strip LaTeX text wrappers the model puts inside \\boxed{} (\\text{C}, \\mathrm{C}, \\textbf{C}, $...$)."""
+    for _ in range(3):
+        s = re.sub(r"\\(?:text|mathrm|textbf|mathbf|mbox)\s*\{([^{}]*)\}", r"\1", s)
+    return s.replace("$", "").strip()
+
+
 def answer_line(text: str) -> str | None:
     m = re.findall(r"(?im)^\s*\**\s*(?:final\s+)?answer\s*\**\s*[:：]\s*\**\s*(.+?)\s*\**\s*$", text)
     return m[-1].strip() if m else None
@@ -257,13 +264,19 @@ def results_path(bench: str, prefill: str, decode: str, arm: str, settings: dict
     return root / bench / f"{prefill}-to-{decode}" / f"{safe}-{h}.jsonl"
 
 
-def read_results(path: Path) -> dict[str, dict]:
+def read_results(path: Path, bench: ReasonBench | None = None, items: dict[str, ReasonItem] | None = None
+                 ) -> dict[str, dict]:
+    """Stored rows by item id. With ``bench`` (+ ``items``) the answer is RE-EXTRACTED and re-checked from the stored
+    text, so an extraction fix applies to every result without re-generating."""
     if not path.exists():
         return {}
     out = {}
     for line in path.read_text().splitlines():
         r = json.loads(line)
         if "id" in r:
+            if bench is not None and items is not None and r["id"] in items:
+                pred = bench.extract(final_part(r["text"])) if r["finished"] else None
+                r = {**r, "pred": pred, "correct": bool(r["finished"] and bench.check(pred, items[r["id"]]))}
             out[r["id"]] = r
     return out
 
@@ -367,7 +380,7 @@ def run(bench_name: str, prefill: str, decode: str, arms: list[str], *, examples
                       f"{len(chunk)} items, max gen {max(len(g) for g, _ in gens)} tok, {time.time() - t0:.0f}s",
                       flush=True)
                 torch.cuda.empty_cache()
-        res = read_results(path)
+        res = read_results(path, bench, {it.id: it for it in items})
         rows = [res[it.id] for it in items if it.id in res]
         acc = sum(r["correct"] for r in rows) / max(len(rows), 1)
         fin = sum(r["finished"] for r in rows) / max(len(rows), 1)
