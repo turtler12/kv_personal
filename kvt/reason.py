@@ -378,7 +378,10 @@ def run(bench_name: str, prefill: str, decode: str, arms: list[str], *, examples
             for it in todo:
                 ids, split = build_ids(tok, it, with_context=arm not in ("Bq", "Aq"))
                 prepared.append((it, ids, split))
-            prepared.sort(key=lambda x: len(x[1]))  # similar lengths share a batch (less padding)
+            # Keep the benchmark's (hashed) item order so a PARTIAL run is an unbiased sample; sort by length only
+            # inside windows of 4 batches (less padding) -- a global length sort made partial runs = shortest items.
+            win = 4 * batch
+            prepared = [x for w in range(0, len(prepared), win) for x in sorted(prepared[w:w + win], key=lambda x: len(x[1]))]
             pad_to = max(len(x[1]) for x in prepared)  # one cache shape for every batch -> one compile
             for b0 in range(0, len(prepared), batch):
                 chunk = prepared[b0:b0 + batch]
