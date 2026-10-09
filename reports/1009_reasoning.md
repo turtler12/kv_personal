@@ -147,3 +147,20 @@ prefix); held-out selection still on reasoning traces.
 from .156 to .562 (≈ 1.7B native .531), but leaves the trace KL high (.159): the mapped cache supports copying yet B
 still reasons differently over it. Distilling on B's own reasoning traces matches B's behaviour while it REASONS over
 the context (KL .0345) and adds +.11 on top.
+
+### Iteration 6: a GENERIC reasoning map? (trained only on HotpotQA + GSM8K traces, no eval-benchmark data)
+| map | ZebraLogic (64) | LongReason 16k (64) |
+|---|---|---|
+| B native / A native / B question-only | .859 / .531 / .156 | .734 / .547 / **.656** |
+| FineWeb KVLingo | .156 | .641 |
+| G0 = KVLingo + generic traces | .328 | .656 |
+| G1 = ridge+renorm + generic traces | .078 | .625 |
+| R0 = KVLingo + ZebraLogic-train traces | .672 | .688 |
+| K1 = ridge+renorm + ZebraLogic-train traces | .719 | – |
+
+- Generic reasoning traces help (.156 → .328 on the KVLingo base) but far less than in-distribution traces (.672):
+  the traces must come from contexts that carry the KIND of exact information the task needs (dense name/value/
+  relation tables here; HotpotQA paragraphs + short GSM8K problems put little pressure on exact retention).
+- LongReason 16k cannot separate methods: B question-only reaches .656 (the questions are largely self-contained).
+  Useful only as a sanity check: R0 (trained on ~330-token puzzles) does not hurt at 16k contexts (.688).
+- BABILong qa2 16k (question-only 0, A .417) is the context-dependent long benchmark → evals queued.
