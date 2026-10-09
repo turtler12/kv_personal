@@ -143,6 +143,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--eval-only", action="store_true", help="print the base mapper's held-out KL and exit (no training)")
     ap.add_argument("--key-renorm", action="store_true", help="re-impose B's key RMS-norm on mapped keys (train + infer)")
     ap.add_argument("--copy-docs", action="store_true", help="interleave restatement (copy) items with the trace items")
+    ap.add_argument("--loss-kl", type=float, default=1.0, help="weight of the final-logit KL (KVLingo objective)")
+    ap.add_argument("--loss-attn-out", type=float, default=0.0,
+                    help="weight of per-layer attention-output relative MSE (HeteroFold's calibration objective)")
+    ap.add_argument("--loss-every", type=int, default=1, help="per-layer terms on every N-th layer (+ the last)")
     ap.add_argument("--copy-only", action="store_true", help="train ONLY on restatement items (no traces); held-out "
                     "selection still on trace items (ablation: is recall training alone enough?)")
     ap.add_argument("--copy-beta", type=float, default=0.0, help="KL weight 1+beta on continuation tokens that copy a "
@@ -174,11 +178,15 @@ def main(argv: list[str] | None = None) -> int:
                     "\n=== CONTINUATION (B, supervised) ===\n" + tgt.tokenizer.decode(ids[split:]) + "\n\n")
     base = load_base(a.base, a.prefill, a.decode, a.device)
     cfg = DistillConfig(distill_rank=a.rank, steps=a.steps, lr=a.lr, eff_batch=a.eff_batch, eval_every=a.eval_every,
-                        continuation_len=1, key_renorm=a.key_renorm)
+                        continuation_len=1, key_renorm=a.key_renorm, loss_kl=a.loss_kl,
+                        loss_attn_out=a.loss_attn_out, loss_every=a.loss_every)
     train_dev = torch.device(a.device)
     params, coefs, lora, means = init_trainable(base, cfg, train_dev)
     opt = torch.optim.AdamW(params, lr=cfg.lr, weight_decay=cfg.weight_decay)
-    obj = SplitObjective(src.model, tgt.model, base, cfg, coefs=coefs, lora=lora, means=means, teacher=None, plc=None,
+    from .distill import PerLayerCapture
+
+    plc = PerLayerCapture(tgt.model, cfg, train_dev) if a.loss_attn_out > 0 else None
+    obj = SplitObjective(src.model, tgt.model, base, cfg, coefs=coefs, lora=lora, means=means, teacher=None, plc=plc,
                          train_dev=train_dev, rt_dtype=runtime_dtype("bfloat16"))
     all_docs = [*train, *heldout]
     nt = len(train)
