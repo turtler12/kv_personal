@@ -135,7 +135,8 @@ class TestBenchmarkLoading(unittest.TestCase):
              "bamboo_paperqa_16k", "bamboo_meetingqa_16k", "bamboo_paperqa_4k",
              "bamboo_meetingqa_4k", "needle_1k", "needle_2k", "needle_4k", "needle_8k", "needle_16k",
              "needle_32k", "quality_qonly", "contractnli_qonly", "bamboo_paperqa_16k_qonly", "longhealth",
-             "longhealth_plain", "longhealth_rec", "findver", "findver_qonly"}
+             "longhealth_plain", "longhealth_rec", "findver", "findver_qonly",
+             "marathon_wiki", "marathon_wiki_qonly", "evidence_inference", "evidence_inference_qonly"}
             | {f"needle2{t}_{n}k" for t in "sc" for n in (1, 2, 4, 8, 16, 32)},
         )
         self.assertEqual([s.name for s in get_specs(["piqa"])], ["piqa"])
