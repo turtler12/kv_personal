@@ -320,10 +320,13 @@ def run(bench_name: str, prefill: str, decode: str, arms: list[str], *, examples
 
 
 def main(argv: list[str] | None = None) -> int:
-    from . import reason_benches  # noqa: F401  (registers the benchmarks)
+    import importlib
+
+    importlib.import_module("kvt.reason_benches")  # registers into kvt.reason (NOT this __main__ copy)
+    mod = importlib.import_module("kvt.reason")
 
     ap = argparse.ArgumentParser(prog="python -m kvt.reason")
-    ap.add_argument("--bench", required=True, choices=sorted(REASON_BENCHES))
+    ap.add_argument("--bench", required=True, choices=sorted(mod.REASON_BENCHES))
     ap.add_argument("--prefill", required=True)
     ap.add_argument("--decode", required=True)
     ap.add_argument("--arms", nargs="*", default=[], help="B A Bq Aq")
@@ -335,8 +338,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--device", default="cuda:0")
     a = ap.parse_args(argv)
     arms = a.arms + [f"A->B@{c}" for c in a.cfg]
-    print(json.dumps(run(a.bench, a.prefill, a.decode, arms, examples=a.examples, batch=a.batch, max_new=a.max_new,
-                         seed=a.seed, device=a.device)))
+    print(json.dumps(mod.run(a.bench, a.prefill, a.decode, arms, examples=a.examples, batch=a.batch,
+                             max_new=a.max_new, seed=a.seed, device=a.device)))
     return 0
 
 
