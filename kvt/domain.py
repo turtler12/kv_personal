@@ -22,8 +22,10 @@ Pools (each matched to one long-QA benchmark, built from a pinned HF revision):
     material contracts), rows [0, CONTRACT_ROWS) of shards ``train.atticus_contracts.{0,1}`` (concatenated);
     NBSPs/space runs and image references normalised.
 
-  - ``edgar-10k`` (FinDVer: 10-K / 10-Q filings of 2024): ``eloukas/edgar-corpus`` 10-K filings of fiscal year
-    2020 (the repo's ``2020/test.jsonl`` file), items 1..15 concatenated in item order (whitespace normalised).
+  - ``edgar-10k`` (FinDVer: 10-K / 10-Q filings of 2024): ``eloukas/edgar-corpus`` 10-K filings of fiscal years
+    2019-2020 (the repo's ``{2019,2020}/{test,validate}.jsonl`` files), items 1..15 concatenated in item order
+    (whitespace normalised). Decontamination drops ~60% (the same companies' earlier 10-Ks share their business
+    descriptions with FinDVer's filings); 2020/test alone left only 198 docs >= 16k tokens.
     Plain extracted text: FinDVer's filings keep their tables as markdown, these do not (format caveat).
 
 Filters, in order: clean -> keep docs with >= MIN_CHARS chars -> truncate to MAX_CHARS chars (at a space) ->
@@ -87,8 +89,9 @@ SOURCES: dict[str, Source] = {
     "atticus-contracts": Source("contracts", *_ATTICUS, ("data/train.atticus_contracts.0.jsonl.xz",), "contractnli",
                                 note="atticus_contracts (EDGAR material contracts), every row of train shard 0"),
     "edgar-10k": Source("edgar", "eloukas/edgar-corpus", "7e90f0f342569b35213445f809cfaf3b91f9964f",
-                        ("2020/test.jsonl",), "findver",
-                        note="EDGAR-CORPUS 10-K filings, fiscal year 2020 (2020/test.jsonl), items 1..15 in item order"),
+                        ("2019/test.jsonl", "2019/validate.jsonl", "2020/test.jsonl", "2020/validate.jsonl"), "findver",
+                        note="EDGAR-CORPUS 10-K filings, fiscal years 2019-2020 (test + validate files), items 1..15 in "
+                             "item order"),
     # Earlier, narrower pools (kept for reference, not used): built 2026-10-08 with the first, strict
     # decontamination rule (any shared 13-gram); their sidecars record that build. A rebuild applies the current rule.
     "gutenberg-scifi": Source("gutenberg", *_GUTENBERG, match="science fiction",
