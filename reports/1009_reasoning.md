@@ -126,3 +126,9 @@ with no loops. (Same-item native rows for the 64 items are being completed for t
 Both reasoning-distilled maps clearly exceed the 1.7B's native accuracy (target met on the dev set); K1 recovers about
 half of the A→B gap up to the 8B. Next: is it the domain (ZebraLogic-train contexts) or reasoning traces in general?
 → generic maps trained ONLY on HotpotQA + GSM8K traces (iteration 6), evaluated on ZebraLogic and LongReason 16k.
+- **Independent reader on R0 / K1 outputs:** no loops, garbage, prompt echo or lucky guesses; extraction exact (0
+  mismatches on re-score). Clue restatement (9 items, 95 clues): **R0 93/95, K1 93/95, native B 95/95** (old FineWeb
+  KVLingo 38/45 with 7 dropped). Doubt phrases per 10k chars: R0 1.8, K1 2.0 vs native 1.1–1.4 (old 9.4). Failures
+  are almost all budget exhaustion: ~1/3 (R0) to ~1/2 (K1) start from ONE swapped / dropped / invented clue (e.g.
+  tennis→basketball, Peter↔Arnold), the rest are logic errors like native A's. Paired: on the 30 items native A gets
+  wrong, R0 is right on 18 and K1 on 19. **Remaining gap = rare single-token recall errors (~1 per 50 clues).**
