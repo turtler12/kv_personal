@@ -88,3 +88,11 @@ errors during free generation, which is what on-policy trace distillation target
 the 8B's own thinking traces (chat prefix | question + first 1536 trace tokens), 460 ZebraLogic-train puzzles (disjoint
 sizes), 240 steps × 8. Held-out trace KL **0.185 (FineWeb KVLingo) → 0.040** by step 100. (K1: same on ridge + key
 renorm.)
+- **Independent reader (training data + eval traces):** chat template, context/question boundary and train/eval size
+  split all correct; teacher traces 100% `<think>`, coherent, no loops (68% hit the 1536-token cap = supervision is
+  mostly clue restatement + early deduction, exactly the failing phase). **FineWeb-KVLingo restatement errors are
+  OMISSIONS, not substitutions**: 38/45 clues correct, 0 with a wrong value, 7 DROPPED (mid-list identity / position
+  clues) over 6 puzzles. With clues missing the puzzle is underdetermined; B finds several solutions, insists "the
+  answer must be unique" and re-reads the prompt (23 re-read phrases / 10k chars vs 1.0 native) until the budget ends.
+  Ridge+renorm loops repeat CORRECT content without committing, and invents positional clues where KVLingo drops them.
+  → Restatement (copy) items should directly penalise omissions (iteration 3).
