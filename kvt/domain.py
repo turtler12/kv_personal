@@ -27,6 +27,8 @@ Pools (each matched to one long-QA benchmark, built from a pinned HF revision):
     (whitespace normalised). Decontamination drops ~60% (the same companies' earlier 10-Ks share their business
     descriptions with FinDVer's filings); 2020/test alone left only 198 docs >= 16k tokens.
     Plain extracted text: FinDVer's filings keep their tables as markdown, these do not (format caveat).
+  - ``wikipedia`` (Marathon-Wiki: long Wikipedia articles from LooGLE): ``wikimedia/wikipedia`` ``20231101.en``,
+    first parquet shard (articles in dump order); whitespace normalised.
 
 Filters, in order: clean -> keep docs with >= MIN_CHARS chars -> truncate to MAX_CHARS chars (at a space) ->
 dedupe (normalised-prefix key; for Gutenberg also normalised title+author) -> DECONTAMINATE: drop every doc
@@ -70,7 +72,7 @@ LENGTHS = (1_024, 16_384, 32_768)
 
 @dataclass(frozen=True)
 class Source:
-    kind: str                     # "gutenberg" | "contracts" | "edgar" (reader + cleaner)
+    kind: str                     # "gutenberg" | "contracts" | "edgar" | "wikipedia" (reader + cleaner)
     dataset_id: str
     revision: str
     files: tuple[str, ...]
@@ -92,6 +94,9 @@ SOURCES: dict[str, Source] = {
                         ("2019/test.jsonl", "2019/validate.jsonl", "2020/test.jsonl", "2020/validate.jsonl"), "findver",
                         note="EDGAR-CORPUS 10-K filings, fiscal years 2019-2020 (test + validate files), items 1..15 in "
                              "item order"),
+    "wikipedia": Source("wikipedia", "wikimedia/wikipedia", "b04c8d1ceb2f5cd4588862100d08de323dccfbaa",
+                        ("20231101.en/train-00000-of-00041.parquet",), "marathon_wiki",
+                        note="English Wikipedia 2023-11-01 dump, shard 0 of 41 (dump order)"),
     # Earlier, narrower pools (kept for reference, not used): built 2026-10-08 with the first, strict
     # decontamination rule (any shared 13-gram); their sidecars record that build. A rebuild applies the current rule.
     "gutenberg-scifi": Source("gutenberg", *_GUTENBERG, match="science fiction",
@@ -293,6 +298,17 @@ def _raw(name: str) -> Iterator[dict[str, Any]]:
                     row += 1
         if end is not None and row < end:
             raise RuntimeError(f"{name}: source ended at row {row}, expected {end}")
+    elif src.kind == "wikipedia":
+        import pyarrow.parquet as pq
+
+        row = 0
+        for f in _files(src):
+            t = pq.read_table(f, columns=["id", "title", "text"])
+            ids, titles, texts = (t.column(c).to_pylist() for c in ("id", "title", "text"))
+            del t
+            for i, title, text in zip(ids, titles, texts):
+                yield {"row": row, "id": f"wiki{i}", "text": text, "title": str(title)}
+                row += 1
     elif src.kind == "edgar":
         row = 0
         for f in _files(src):
@@ -323,6 +339,8 @@ def benchmark_docs(bench: str) -> list[tuple[str, str]]:
         return evalmatched._contractnli_candidates()
     if bench == "findver":
         return evalmatched._findver_candidates()
+    if bench == "marathon_wiki":
+        return evalmatched._marathon_wiki_candidates()
     raise KeyError(bench)
 
 
@@ -341,7 +359,7 @@ DROP_COUNT = 100
 COPY_FRAC = 0.3
 
 _BENCH: set[int] = set()   # benchmark n-gram hashes, inherited by forked workers
-_CLEAN = {"gutenberg": clean_gutenberg, "contracts": clean_contract, "edgar": clean_contract}
+_CLEAN = {"gutenberg": clean_gutenberg, "contracts": clean_contract, "edgar": clean_contract, "wikipedia": clean_contract}
 _TOK: Any = None
 
 
