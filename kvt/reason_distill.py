@@ -96,7 +96,7 @@ def build_docs(tok: Any, bench_name: str, traces: list[Path], trace_tokens: int,
     for iid in sorted(set().union(*files), key=lambda k: order.get(k, 10**9)):
         if iid not in items:
             continue
-        ids, split = R.build_ids(tok, items[iid])
+        ids, split = R.build_ids(tok, items[iid], thinking=bench.thinking)  # same template as the eval
         for rows in files:
             row = rows.get(iid)
             if row is None or (drop_looped and row.get("looped")):

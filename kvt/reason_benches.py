@@ -531,6 +531,24 @@ def _longhealth_think_items() -> list[ReasonItem]:
     return sorted(items, key=lambda it: _order(it.id, "longhealth-think"))
 
 
+# 2-fold PATIENT split (kvt.evalmatched.LONGHEALTH_FOLDS): longhealth_think_p1 = patients 01-10, _p2 = 11-20, same
+# item order as longhealth_think (so the fold's items among longhealth_think[:N] are a prefix of the fold bench). A map
+# trained on one fold's items is scored only on the other fold's.
+def _longhealth_fold(fold: str) -> list[ReasonItem]:
+    from .evalmatched import LONGHEALTH_FOLDS
+
+    keep = set(LONGHEALTH_FOLDS[fold])
+    return [it for it in _longhealth_think_items() if it.meta["patient"] in keep]
+
+
+for _f in ("1", "2"):
+    register(ReasonBench(
+        name=f"longhealth_think_p{_f}", load=lambda f=_f: _longhealth_fold(f"longhealth_f{f}"),
+        extract=_letter(r"Answer:\s*\**\s*\(?([A-E])\b"), check=lambda pred, it: pred == it.answer, max_new=4096,
+        note=f"LongHealth with thinking, fold {_f} patients only (2-fold patient split)",
+    ))
+
+
 register(ReasonBench(
     name="longhealth_think", load=_longhealth_think_items, extract=_letter(r"Answer:\s*\**\s*\(?([A-E])\b"),
     check=lambda pred, it: pred == it.answer, max_new=4096,
