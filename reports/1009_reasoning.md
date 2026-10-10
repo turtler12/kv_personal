@@ -279,3 +279,7 @@ Figures: `plots/reasoning_zebralogic_1.7B-to-8B_final200.png` (200 items) and `.
   grids / tables / variable tracking, not HotpotQA+GSM8K); (2) long contexts: the ZebraLogic-trained maps loop on 16k
   haystacks -- train on long-context reasoning traces; (3) why the HeteroFold base (H0) ends best: lowest held-out trace
   KL (.033) from a richer base (Recolor's 3-layer neighbourhood + calibration).
+- **it14 data-size curve (R1 recipe, 64 dev items; queued by the parallel session):** 115 training puzzles .453,
+  230 → .641, 460 → .781 (R1). **The number of training puzzles is still a live constraint** → it12 (all 1,695
+  questions of the training puzzles, traces at the 1536-token cap: B .261) queued at R1's passes per trace (836 steps),
+  evaluated on the 64 dev and the 200 confirmation items.
