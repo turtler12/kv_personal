@@ -51,6 +51,9 @@ class DistillConfig:
     # from a modest number of docs (the reason the full-weight distill never beat its ridge base).
     distill_rank: int = 16
     distill_init_std: float = 0.02
+    # LoRA-style scaling of the low-rank residual: W = W0 + (alpha / r) * A @ B (None = no scaling, the historical
+    # behaviour). With alpha = r_ref the residual's effective step size stays that of rank r_ref as the rank grows.
+    distill_alpha: float | None = None
     # Stage-2 (self-distillation) knobs. Scaled to MATCH the repo's frugal ridge/heterofold regime
     # (heterofold calibrates on 50 train + 25 held-out FineWeb docs, tail 64) -- NOT the paper's
     # 2000-doc / 5000-step chat-SFT regime. The loss, schedule, and no-bias map stay paper-faithful;
@@ -92,6 +95,9 @@ class DistillConfig:
     # Re-impose the decode model's key RMS-norm invariant on mapped keys BEFORE its RoPE, in training and inference
     # (kvt.arm.renorm_keys; KVLingo/HeteroFold map keys before k_norm, ours after -- this restores B's invariant).
     key_renorm: bool = False
+    # LoRA-style scaling of the low-rank residual: W = W0 + (alpha / rank) * A @ B. None = no scaling (all campaign
+    # runs; the residual is A @ B). With alpha set, ranks are comparable at equal lr (standard LoRA practice).
+    lora_alpha: float | None = None
 
     @staticmethod
     def resolve(config: Any) -> "DistillConfig":
@@ -522,9 +528,10 @@ class DocObjective:
             x_mean, y_mean = self.means[(layer, kind)]
             centered = feats.to(self.train_dev, torch.float32) - x_mean
             flat = centered @ self.coefs[(layer, kind)] + y_mean  # W0 (frozen if rank>0)
-            if rank > 0:  # + low-rank residual A@B (differentiable)
+            if rank > 0:  # + low-rank residual A@B (differentiable), optionally scaled alpha / r
                 a, b = self.lora[(layer, kind)]
-                flat = flat + (centered @ a) @ b
+                scale = 1.0 if self.cfg.distill_alpha is None else self.cfg.distill_alpha / rank
+                flat = flat + scale * ((centered @ a) @ b)
             s = flat.shape[1]
             heads = flat.view(1, s, self.n_kv, self.head_dim).permute(0, 2, 1, 3)  # [1, n_kv, s, d]
             if kind == "key" and self.cfg.key_renorm:  # same math as kvt.arm.renorm_keys (before B's RoPE)

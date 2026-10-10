@@ -310,3 +310,27 @@ register(ReasonBench(
     check=lambda pred, it: pred is not None and str(it.answer).lower() in str(pred).lower(), max_new=4096,
     note="GENERIC training items: 400 HotpotQA-distractor (train) + 400 GSM8K (train); not an eval",
 ))
+
+
+# ALL questions of the ZebraLogic-train puzzles (~3 per puzzle): more reasoning traces over the SAME training contexts
+# (data-scale iteration); still no eval puzzle.
+def _zebra_train_all_items() -> list[ReasonItem]:
+    items = []
+    for r in _parquet(*_ZEBRA):
+        size = re.search(r"test-(\d+x\d+)-", r["id"]).group(1)
+        if size in _ZEBRA_SIZES:
+            continue
+        ch = list(r["choices"])
+        opts = "".join(f"\n{'ABCDEFGHIJ'[i]}. {c}" for i, c in enumerate(ch))
+        items.append(ReasonItem(
+            id=r["id"], context="Solve the following logic puzzle.\n\n" + r["puzzle"].rstrip(),
+            question=f"Question: {r['question']}{opts}\n\nAnswer with the letter of the correct option, in the form "
+                     '"Answer: X".', answer="ABCDEFGHIJ"[ch.index(r["answer"])], meta={"size": size}))
+    return sorted(items, key=lambda it: _order(it.id.split("#")[0], "zebra-train") + it.id)
+
+
+register(ReasonBench(
+    name="zebralogic_train_all", load=_zebra_train_all_items, extract=_letter(r"Answer:\s*\**\s*\(?([A-J])\b"),
+    check=lambda pred, it: pred == it.answer, max_new=8192,
+    note="ALL questions of the ZebraLogic-train puzzles (sizes outside the eval buckets): data-scale traces",
+))

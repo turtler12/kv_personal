@@ -155,6 +155,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--eval-only", action="store_true", help="print the base mapper's held-out KL and exit (no training)")
     ap.add_argument("--key-renorm", action="store_true", help="re-impose B's key RMS-norm on mapped keys (train + infer)")
     ap.add_argument("--copy-docs", action="store_true", help="interleave restatement (copy) items with the trace items")
+    ap.add_argument("--alpha", type=float, default=None, help="LoRA scaling alpha (residual x alpha/rank); default none")
     ap.add_argument("--loss-kl", type=float, default=1.0, help="weight of the final-logit KL (KVLingo objective)")
     ap.add_argument("--loss-attn-out", type=float, default=0.0,
                     help="weight of per-layer attention-output relative MSE (HeteroFold's calibration objective)")
@@ -201,7 +202,7 @@ def main(argv: list[str] | None = None) -> int:
                     "\n=== CONTINUATION (B, supervised) ===\n" + tgt.tokenizer.decode(ids[split:]) + "\n\n")
     base = load_base(a.base, a.prefill, a.decode, a.device)
     cfg = DistillConfig(distill_rank=a.rank, steps=a.steps, lr=a.lr, eff_batch=a.eff_batch, eval_every=a.eval_every,
-                        continuation_len=1, key_renorm=a.key_renorm, loss_kl=a.loss_kl,
+                        continuation_len=1, key_renorm=a.key_renorm, loss_kl=a.loss_kl, distill_alpha=a.alpha,
                         loss_attn_out=a.loss_attn_out, loss_every=a.loss_every)
     train_dev = torch.device(a.device)
     params, coefs, lora, means = init_trainable(base, cfg, train_dev)
@@ -264,7 +265,7 @@ def main(argv: list[str] | None = None) -> int:
     def eff(key: tuple) -> Any:
         if a.rank > 0:
             x, y = best["state"][key]
-            return coefs[key] + x @ y
+            return coefs[key] + (1.0 if a.alpha is None else a.alpha / a.rank) * (x @ y)
         return best["state"][key]
 
     layer_maps = []

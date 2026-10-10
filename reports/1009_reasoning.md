@@ -20,8 +20,9 @@ reasons at **.72–.78** on the 64-item dev set (best: R1 .781, H0 .750, K1 .719
    best (R1 .781).
 4. *The traces must come from contexts like the task's.* A generic map (HotpotQA + GSM8K traces) only reaches .328 on
    ZebraLogic: little pressure to retain dense name/value/relation tables.
-5. *Not the constraints:* training budget (2× steps: tie), adapter capacity (rank 64 overfits: .328), exposure bias
+5. *Not the constraints:* training budget (2× steps: tie), exposure bias
    (on-policy student traces: tie), key-norm alone (fixes recall .54 → .90 for ridge but reasoning loops 45%).
+   Rank 64 without alpha/r scaling is under-optimised (.328) -- capacity is not yet ruled out (it13).
 6. *Caveats:* the reasoning maps are trained on ZebraLogic-train puzzles (disjoint sizes; eval-matched, per the
    per-eval rule) -- they do not transfer to 16k-token haystacks (BABILong: 17–25% loops) and LongReason cannot
    separate methods (question-only .656). Generic reasoning transfer needs information-dense generic training data.
