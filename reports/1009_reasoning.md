@@ -422,3 +422,9 @@ against brute force in `tests/kvt/test_zebra_synth.py`), clues pruned to a minim
 eval puzzle. 2,400 built; the 8B's traces (1536-token cap, coherent `<think>` restatement + deduction, read by hand).
 Contrast at H0's 4.2 passes/puzzle: H0 recipe on 1,000 and 2,000 synthetic puzzles, and the tuned-1.7B control
 (LoRA r32) on the same 2,000 -- all scored on the same 200 real ZebraLogic eval items.
+**Result (200 real eval items):** H0 recipe on 1,000 synthetic puzzles **.750** (held-out KL .0207), on 2,000 **.745**
+(KL .0166) -- same as H0 on the 460 real training puzzles (.750, KL .033). (1) **Data is no longer the constraint**:
+4× more distinct training puzzles keep lowering the trace KL but accuracy has plateaued at .75 (~5 points under the 8B's
+.800); the earlier 115→230→460 curve was the R1 recipe on 64 items, H0 was already at its plateau. (2) **No real
+training data is needed**: a map trained only on generated puzzles transfers to the real eval puzzles equally well.
+(Tuned-1.7B control on the same 2,000 synthetic puzzles: re-queued after an external kill.)
