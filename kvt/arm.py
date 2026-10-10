@@ -10,6 +10,8 @@ cross-device cache move are preserved verbatim (load-bearing for correct positio
 
 from __future__ import annotations
 
+import os
+
 from dataclasses import dataclass
 from typing import Any, Literal
 
@@ -96,6 +98,10 @@ def bridge_cache(
     target_device = model_device(decode_model)
     layers = cache_to_device(source_cache, target_device)
     source = tuple((layer.keys, layer.values) for layer in layers)
+    out_dtype = source[0][0].dtype
+    if bridge == "mapped" and os.environ.get("KVT_MAP_FP32") == "1":
+        # diagnostic: apply the map (RoPE strip, linear maps, adapters, RoPE) in fp32 -- maps are TRAINED in fp32
+        source = tuple((k.float(), v.float()) for k, v in source)
 
     if bridge == "mapped":
         positions = torch.arange(source[0][0].shape[2], device=target_device)
@@ -112,8 +118,10 @@ def bridge_cache(
             source_rope=mapping_rope, target_rope=None if key_renorm else target_rope,
         )
         if key_renorm:  # re-impose B's own k_norm invariant, then B's RoPE
-            return renorm_keys(decode_model, [(l.keys, l.values) for l in mapped], positions, target_rope)
-        return tuple((layer.keys, layer.values) for layer in mapped)
+            out = renorm_keys(decode_model, [(l.keys, l.values) for l in mapped], positions, target_rope)
+        else:
+            out = tuple((layer.keys, layer.values) for layer in mapped)
+        return tuple((k.to(out_dtype), v.to(out_dtype)) for k, v in out)
     if bridge == "direct":
         copied = nearest_layer_copy(source, decode_model.config.num_hidden_layers)
         return tuple((layer.keys, layer.values) for layer in copied)
