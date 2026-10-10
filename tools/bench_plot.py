@@ -86,6 +86,32 @@ EVALMATCHED = [
 
 
 
+# ON-POLICY distillation (kvt/qa_onpolicy.py, 2026-10-10): every map CONTINUES training the same canonical KVLingo map
+# (200×16k base + FineWeb distill 500×1k) with the same rank / steps / lr; only the training docs differ. 1.7B->8B
+# only, drawn in the hollow (1.7B->8B) column. label, {bench: mapper} ("*" = all benchmarks; "campaign:<method>:<preset>"
+# = a campaign-store mapper, "file:<name>" = a reasoning-store mapper), colour, x-jitter, marker.
+ONPOLICY = [
+    ("kvlingo-200x16k-distill-500x1k (canonical start)", {"*": "campaign:ridge_distill:fineweb-16k-s16-n200-kv-r16-d500-v2"},
+     "#2d6a4f", -0.30, "s"),
+    ("  + more FineWeb distill, REAL continuation (control)", {"*": "file:qa_Qoff_kv_fwreal"}, "#74c69d", -0.10, "s"),
+    ("  + FineWeb prefixes, 8B ON-POLICY continuation", {"*": "file:qa_Qon_kv_fwpolicy"}, "#e76f51", 0.10, "*"),
+    ("  + own-docs QA, 8B ON-POLICY responses (per benchmark)",
+     {"quality": "file:qa_Qeval_kv_quality", "contractnli": "file:qa_Qeval_kv_contractnli"}, "#9d0208", 0.30, "P"),
+]
+
+
+def file_mapper_vals(prefill: str, decode: str, name: str, bench_key: str) -> np.ndarray:
+    """Rows of a reasoning-store mapper evaluated with `kvt evaluate-benchmark --mapper-file <name>`."""
+    from kvt.reason import reason_mapper_path
+
+    rec = reason_mapper_path(name).with_suffix(".json")
+    if not rec.exists():
+        return np.array([])
+    want = {"benchmark": bench_key, "dtype": DTYPE, "arm": f"A->B(ctx)@file:{name}",
+            "mapper_digest": json.loads(rec.read_text())["digest"], "prefill": "amortized-ctx-v1"}
+    return np.array(list(correct(C.transfer_cache(prefill, decode, bench_key).path, want).values()))
+
+
 def fold_union_vals(prefill: str, decode: str, method: str, suffix: str, bench_key: str) -> np.ndarray:
     """LongHealth 2-fold patient split: f1 mapper on f1's held-out patients + f2 mapper on f2's (all 400 rows)."""
     import re
@@ -163,6 +189,27 @@ def plot_benchmark(name: str, *, split: bool, out_dir: Path) -> None:
                             ecolor=color, capsize=3, elinewidth=1, label=None if label in seen else label,
                             zorder=5)
                 seen.add(label)
+    if split:
+        for label, mappers, color, jit, marker in ONPOLICY:
+            m = mappers.get(name, mappers.get("*"))
+            if m is None:
+                continue
+            if m.startswith("file:"):
+                v = file_mapper_vals("1.7B", "8B", m[5:], bench_key)
+            else:
+                _, method, calib = m.split(":", 2)
+                try:
+                    v = transfer_vals("1.7B", "8B", method, calib, bench_key, base_arm, split)
+                except (FileNotFoundError, KeyError):
+                    v = np.array([])
+            if not len(v):
+                continue
+            acc, (lo, hi) = float(v.mean()), ci(v)
+            x = SIZES["8B"] + 1.25 + 0.9 + jit
+            ax.errorbar(x, acc, yerr=[[acc - lo], [hi - acc]], fmt=marker, ms=11, color=color, ecolor=color,
+                        capsize=3, label=None if label in seen else label, zorder=6)
+            seen.add(label)
+    ax.axvspan(SIZES["8B"] + 1.25 + 0.5, SIZES["8B"] + 1.25 + 1.3, color="#fff3e0", zorder=0)
     ax.set_xticks(list(SIZES.values()) + [SIZES["8B"] + 1.25])
     ax.set_xticklabels(list(SIZES) + ["8B\n(from 1.7B,\nhollow)"])
     ax.set_xlabel("decode (answering) model — native in grey; transfers sit at their target size")
@@ -175,7 +222,8 @@ def plot_benchmark(name: str, *, split: bool, out_dir: Path) -> None:
                         "FineWeb text unless 'matched' (this benchmark's own non-eval docs;\n"
                         "  bamboo: 20x2k; kvlingo distill-rest = 156 (quality) / 404 (contractnli) docs, 6.4 passes/doc)\n"
                         "16k base fits use every 16th token; 1k every 4th; 2k every 2nd\n"
-                        "diamond = FineWeb fit, x = matched fit, hollow = 1.7B->8B")
+                        "diamond = FineWeb fit, x = matched fit, hollow = 1.7B->8B\n"
+                        "shaded column = ON-POLICY test (1.7B->8B): same canonical KVLingo start, same extra steps")
     out = out_dir / f"{name}_1.7B-4B-8B.png"
     fig.tight_layout()
     fig.savefig(out, dpi=140, bbox_inches="tight")
