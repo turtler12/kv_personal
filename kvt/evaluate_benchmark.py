@@ -384,6 +384,7 @@ def evaluate_benchmark(
     latency: bool = False,
     map_method: str = "ridge",
     fit_missing: bool = False,
+    mapper_file: str | None = None,
 ) -> dict[str, Any]:
     """`latency`: also time every scored prompt in the same pass (`_Clock`, time-to-first-token:
     everything up to the next-token logits, never the option scoring), per arm, cached per GPU
@@ -407,6 +408,8 @@ def evaluate_benchmark(
     # Native-anchored ctx variants get their own arm label (and so their own cache entries).
     # Transfer arms from a non-default calibration get an "@name" suffix: own labels, own results.
     at = "" if calibration == DEFAULT_CALIBRATION else f"@{calibration}"
+    if mapper_file:  # a mapper from the reasoning store (kvt/reason_distill.py), not the campaign store
+        at = f"@file:{mapper_file}"
     if k is not None:  # a specific cached k instead of the NRMSE-selected one: own arm labels
         at += f"@k{k}"
     anchors = ([f"sink{native_sink}"] * bool(native_sink) + [f"win{native_window}"] * bool(native_window)
@@ -447,9 +450,18 @@ def evaluate_benchmark(
         if gpu and offloaded:
             print(f"[latency] skipped {prefill_name}->{decode_name}: {offloaded} CPU-offloaded")
         clock = _Clock(device) if gpu and not offloaded else None
-        rec = store.find(prefill_name, decode_name, lam=_LAMBDA, stride=calib.capture_stride,
-                         standardize=_STANDARDIZE, calib_key=calib_key, method=map_method, k=k)
-        _dst: dict[str, Any] = {"digest": rec.digest if rec else None}
+        if mapper_file:
+            from .reason import reason_mapper_path
+
+            _file_art = load_mapper_artifact(str(reason_mapper_path(mapper_file)), device=device)
+            if _file_art.metadata.get("key_renorm") == "1" and not key_renorm:
+                raise SystemExit(f"{mapper_file} was trained with key renorm: pass --key-renorm")
+            rec = None
+            _dst: dict[str, Any] = {"digest": _file_art.digest(), "artifact": _file_art}
+        else:
+            rec = store.find(prefill_name, decode_name, lam=_LAMBDA, stride=calib.capture_stride,
+                             standardize=_STANDARDIZE, calib_key=calib_key, method=map_method, k=k)
+            _dst = {"digest": rec.digest if rec else None}
 
         def get_decode() -> tuple[Any, Any, Any]:
             if "model" not in _dst:

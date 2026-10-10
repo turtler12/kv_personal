@@ -145,14 +145,15 @@ def is_looping(tokens: list[int]) -> bool:
 
 
 
-def _sample(logits: Any, gen: Any) -> Any:
+def _sample(logits: Any, gen: Any, sampling: dict | None = None) -> Any:
     import torch
 
-    x = logits.float() / SAMPLING["temperature"]
-    top = torch.topk(x, SAMPLING["top_k"], dim=-1)
+    sp = sampling or SAMPLING
+    x = logits.float() / sp["temperature"]
+    top = torch.topk(x, sp["top_k"], dim=-1)
     probs = torch.softmax(top.values, dim=-1)
     sorted_p, order = torch.sort(probs, dim=-1, descending=True)
-    keep = torch.cumsum(sorted_p, dim=-1) - sorted_p < SAMPLING["top_p"]
+    keep = torch.cumsum(sorted_p, dim=-1) - sorted_p < sp["top_p"]
     sorted_p = sorted_p * keep
     pick = torch.multinomial(sorted_p / sorted_p.sum(-1, keepdim=True), 1, generator=gen)
     return top.indices.gather(-1, order.gather(-1, pick))
@@ -207,7 +208,7 @@ def _step_fn(model: Any, compiled: bool) -> Any:
 
 def generate_batch(model: Any, starts: list[tuple[Any, tuple]], *, max_new: int, stop_ids: set[int],
                    seed: int, greedy: bool = False, prefix_len: int | None = None,
-                   compiled: bool = False) -> list[tuple[list[int], bool]]:
+                   compiled: bool = False, sampling: dict | None = None) -> list[tuple[list[int], bool]]:
     """Decode every (next-token logits, legacy cache) start in one batch -> [(generated ids, finished)].
 
     One preallocated StaticCache [batch, heads, max_prefix + max_new, dim]: the left-padded prefix caches are written
@@ -236,19 +237,19 @@ def generate_batch(model: Any, starts: list[tuple[Any, tuple]], *, max_new: int,
     model.config._attn_implementation = GQA_IMPL  # decode steps only; prefill keeps the model's own attention
     try:
         return _decode(model, cache, mask, pos, starts, L=L, max_new=max_new, stop_ids=stop_ids, seed=seed,
-                       greedy=greedy, step_fn=_step_fn(model, compiled))
+                       greedy=greedy, step_fn=_step_fn(model, compiled), sampling=sampling)
     finally:
         model.config._attn_implementation = prev_impl
         del cache
 
 
 def _decode(model: Any, cache: Any, mask: Any, pos: Any, starts: list, *, L: int, max_new: int, stop_ids: set[int],
-            seed: int, greedy: bool, step_fn: Any) -> list[tuple[list[int], bool]]:
+            seed: int, greedy: bool, step_fn: Any, sampling: dict | None = None) -> list[tuple[list[int], bool]]:
     import torch
 
     dev, nb = mask.device, mask.shape[0]
     gen = torch.Generator(device=dev).manual_seed(seed)
-    pick = (lambda lg: lg.float().argmax(-1, keepdim=True)) if greedy else (lambda lg: _sample(lg, gen))
+    pick = (lambda lg: lg.float().argmax(-1, keepdim=True)) if greedy else (lambda lg: _sample(lg, gen, sampling))
     tok = pick(torch.stack([lg.reshape(-1) for lg, _ in starts]))
     out: list[list[int]] = [[] for _ in starts]
     done = [False] * nb

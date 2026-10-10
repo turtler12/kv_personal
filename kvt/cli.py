@@ -131,6 +131,9 @@ def build_parser() -> argparse.ArgumentParser:
                               "mappers must always be fitted by `kvt learn` with their full config)")
     p_bench.add_argument("--map-method", choices=["ridge", "heterofold", "ridge_distill", "rwridge"], default=None,
                          help="which mapper family to evaluate (its own canonical selection/digest)")
+    p_bench.add_argument("--mapper-file", default=None,
+                         help="evaluate a mapper from the reasoning store (kvt/reason_distill.py) by name; arm label "
+                              "A->B(ctx)@file:<name>, rows keyed by its digest (no store lookup)")
     p_bench.add_argument("--key-renorm", action="store_true",
                          help="re-apply the decode model's per-head key RMSNorm (k_norm) to mapped keys "
                               "before its RoPE (undoes ridge shrinkage of key norms); arms get '+kn'")
@@ -444,6 +447,12 @@ def main(argv: list[str] | None = None) -> int:
                 raise SystemExit("kvt evaluate-benchmark: evals look mappers up at lambda=0.01; this config has "
                                  f"lambda={_rc.ridge_lambda}")
             args.calibration, args.map_method = name, _rc.method
+        if args.mapper_file:
+            if args.calibration or args.run_config:
+                raise SystemExit("kvt evaluate-benchmark --mapper-file: drop --calibration/--run-config")
+            args.calibration = "fineweb-1k"  # unused for the lookup; the arm is labelled @file:<name>
+            args.map_method = args.map_method or "ridge_distill"
+            args.gpus = "1"  # single process (the file mapper is loaded in-process, not via ensure_mappers)
         if not (args.calibration and args.map_method):
             raise SystemExit("kvt evaluate-benchmark: pass --map-method and --calibration <preset | rc-<hash>>, or "
                              "--run-config <json>")
@@ -458,7 +467,7 @@ def main(argv: list[str] | None = None) -> int:
             option_format=args.option_format,
             native_sink=args.native_sink, native_window=args.native_window,
             calibration=args.calibration, key_renorm=args.key_renorm, k=args.k, latency=args.latency,
-            map_method=args.map_method, fit_missing=args.fit_missing,
+            map_method=args.map_method, fit_missing=args.fit_missing, mapper_file=args.mapper_file,
         )
         if args.shard:  # worker: compute + cache this shard's rows, report nothing
             index, count = (int(x) for x in args.shard.split("/"))

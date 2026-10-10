@@ -137,8 +137,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--base", required=True)
     ap.add_argument("--prefill", default="1.7B")
     ap.add_argument("--decode", default="8B")
-    ap.add_argument("--train-bench", required=True)
-    ap.add_argument("--traces", required=True, nargs="+",
+    ap.add_argument("--train-bench", default=None)
+    ap.add_argument("--docs-jsonl", default=None, nargs="+",
+                    help="pre-built docs (kvt/qa_onpolicy.py: rows id/split/ids, first n_heldout = held-out); "
+                         "replaces --train-bench/--traces")
+    ap.add_argument("--traces", default=None, nargs="+",
                     help="kvt.reason results jsonl(s) on the train bench: B's native traces and/or on-policy traces "
                          "sampled through a mapped cache (interleaved per item)")
     ap.add_argument("--n-train", type=int, required=True)
@@ -173,7 +176,17 @@ def main(argv: list[str] | None = None) -> int:
     tgt = load_model(a.decode, device=a.device, dtype="bfloat16")
     for p in (*src.model.parameters(), *tgt.model.parameters()):
         p.requires_grad_(False)
-    docs, doc_ids = build_docs(tgt.tokenizer, a.train_bench, [Path(t) for t in a.traces], a.trace_tokens)
+    if a.docs_jsonl:
+        docs, doc_ids = [], []
+        for fp in a.docs_jsonl:
+            for line in Path(fp).read_text().splitlines()[1:]:
+                r = json.loads(line)
+                docs.append((r["ids"], r["split"]))
+                doc_ids.append(r["id"])
+    else:
+        if not (a.train_bench and a.traces):
+            raise SystemExit("pass --train-bench + --traces, or --docs-jsonl")
+        docs, doc_ids = build_docs(tgt.tokenizer, a.train_bench, [Path(t) for t in a.traces], a.trace_tokens)
     need = a.n_train + a.n_heldout
     if len(docs) < need:
         raise SystemExit(f"only {len(docs)} training items with traces; need {need}")
