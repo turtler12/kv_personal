@@ -283,3 +283,22 @@ Figures: `plots/reasoning_zebralogic_1.7B-to-8B_final200.png` (200 items) and `.
   230 → .641, 460 → .781 (R1). **The number of training puzzles is still a live constraint** → it12 (all 1,695
   questions of the training puzzles, traces at the 1536-token cap: B .261) queued at R1's passes per trace (836 steps),
   evaluated on the 64 dev and the 200 confirmation items.
+
+### Iteration 12–14: data amount, capacity, and the CONTROL (64 dev items)
+| arm | acc |
+|---|---|
+| R1 recipe, 115 training puzzles (4.2 passes/item) | .453 |
+| R1 recipe, 230 training puzzles | .641 |
+| R1 recipe, 460 training puzzles (= R1) | .781 |
+| R1 at rank 64, alpha 16 (properly scaled) | .688 (tie with R1 → capacity is not the limit) |
+| **CONTROL: 1.7B + LoRA rank 3 (3.3M params ≈ the map adapter), same traces + KL, generating ALONE** | **.719** |
+| **CONTROL: 1.7B + LoRA rank 32 (35M params)** | **.781** |
+| 1.7B alone / 8B alone | .531 / .859 |
+
+- **More training puzzles help monotonically** (115 → 230 → 460: .45 → .64 → .78); the run on all questions of the
+  460 puzzles (it12) is queued.
+- **The control matches the maps.** Distilling the SAME 8B traces with the SAME loss into the 1.7B's own weights
+  (parameter-matched LoRA) reaches .719 -- the same as K1, and the rank-32 LoRA .781 = R1. So on ZebraLogic most of
+  the gain over the 1.7B alone is task tuning on the 8B's reasoning traces, and the tuned 1.7B decodes ~5× cheaper
+  than the 8B. The maps do fix something real (FineWeb maps sat at .16, far BELOW the 1.7B), but "KV transfer beats
+  the small model" does not hold against a fairly tuned small model on this task. 200-item control evals queued.
