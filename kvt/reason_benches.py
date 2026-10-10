@@ -556,11 +556,11 @@ register(ReasonBench(
 ))
 
 
-# QuALITY / BAMBOO-PaperQA WITH thinking: the SAME rows (same exact ids, same order: whole documents, the letters
-# eval's first N) as `kvt evaluate-benchmark --option-format letters`, so results pair row by row with the letter-scored
-# arms. Context = the document; question = the tail with lettered options, answer cue replaced by a think-then-answer
-# instruction. These are the benchmarks where FineWeb maps already beat the 1.7B on single-letter scoring; here the 8B
-# reasons over the transferred document before answering.
+# QuALITY / BAMBOO-PaperQA WITH thinking: the SAME 500 rows (same exact ids) as `kvt evaluate-benchmark --option-format
+# letters`, so results pair row by row with the letter-scored arms; items are round-robin over the eval's documents so a
+# first-N prefix spans many documents. Context = the document; question = the tail with lettered options, the answer
+# cue replaced by a think-then-answer instruction. These are the benchmarks where FineWeb maps already beat the 1.7B on
+# single-letter scoring; here the 8B reasons over the transferred document before answering.
 def _letters_think_items(bench: str) -> list[ReasonItem]:
     from .benchmarks import get_specs, load_benchmark_rows
     from .benchmarks.spec import _ANSWER_CUE, with_letter_options
@@ -574,12 +574,16 @@ def _letters_think_items(bench: str) -> list[ReasonItem]:
             question=tail.strip() + '\n\nThink it through, then answer with the letter of the correct option, in the '
                                     'form "Answer: X".',
             answer="ABCDEFGHIJ"[row.label], meta={"bench": bench}))
-    return items
+    by_doc: dict[str, list[ReasonItem]] = {}
+    for it in items:
+        by_doc.setdefault(it.context, []).append(it)
+    docs = list(by_doc)  # eval order of documents; round-robin so the first N items span many documents
+    return [by_doc[d][r] for r in range(max(map(len, by_doc.values()))) for d in docs if r < len(by_doc[d])]
 
 
 for _qb in ("quality", "bamboo_paperqa_16k"):
     register(ReasonBench(
         name=f"{_qb}_think", load=lambda b=_qb: _letters_think_items(b),
         extract=_letter(r"Answer:\s*\**\s*\(?([A-J])\b"), check=lambda pred, it: pred == it.answer, max_new=4096,
-        note=f"{_qb} with thinking (same rows/ids as the letters eval; first N = whole documents)",
+        note=f"{_qb} with thinking (same rows/ids as the letters eval, round-robin over its documents)",
     ))
