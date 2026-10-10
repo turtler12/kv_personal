@@ -62,8 +62,12 @@ capacity over that tuned-1.7B baseline -- the fair bar for future work is the tu
 5. *What is and isn't the constraint.* Not: training steps (2×: tie), adapter capacity (rank 64 with alpha/r scaling:
    tie), exposure bias (on-policy student traces: tie), key-norm alone (fixes ridge recall .54 → .90 but reasoning
    loops 45%) -- all on the 64 dev items. More traces on the same puzzles helps at most slightly (it12 − R1 +.050
-   [.000, +.105] on 200). The number of DISTINCT training puzzles is the live constraint (R1 recipe, 64 dev items:
-   115 → 230 → 460 puzzles = .453 → .641 → .781) -- the next lever is more (synthetic) puzzles.
+   [.000, +.105] on 200). The number of distinct training puzzles mattered up to ~460 (R1 recipe, 64 dev items:
+   115 → 230 → 460 = .453 → .641 → .781) but is NOT a constraint beyond it: with unlimited synthetic puzzles
+   (`kvt/zebra_synth.py`, iteration 15) the best recipe (H0) stays at .750 / .745 on 1,000 / 2,000 puzzles (200 real
+   eval items) while its trace KL keeps falling (.033 → .021 → .017) -- the remaining ~5-point gap to the 8B is not a
+   data, step, capacity or exposure-bias limit. A map trained ONLY on generated puzzles transfers to the real
+   puzzles as well as one trained on real ones.
 6. *Caveats.* The reasoning maps are trained on ZebraLogic-train puzzles (sizes disjoint from the eval; eval-matched
    per the per-eval rule). They do not transfer to 16k-token haystacks (BABILong qa2: 17–25% loops; and there the 8B
    is no better than the 1.7B) and LongReason cannot separate methods (8B question-only .656). A general reasoning map
@@ -427,4 +431,4 @@ Contrast at H0's 4.2 passes/puzzle: H0 recipe on 1,000 and 2,000 synthetic puzzl
 4× more distinct training puzzles keep lowering the trace KL but accuracy has plateaued at .75 (~5 points under the 8B's
 .800); the earlier 115→230→460 curve was the R1 recipe on 64 items, H0 was already at its plateau. (2) **No real
 training data is needed**: a map trained only on generated puzzles transfers to the real eval puzzles equally well.
-(Tuned-1.7B control on the same 2,000 synthetic puzzles: re-queued after an external kill.)
+(Tuned-1.7B control on the same 2,000 synthetic puzzles: NOT run -- killed, re-queued, then cancelled by the parallel session to prioritise its joint replications; the open comparison is whether, with data no longer limiting, transfer pulls ahead of the tuned 1.7B (.715 at 460 puzzles).)
