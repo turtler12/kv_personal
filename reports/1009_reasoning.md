@@ -15,11 +15,21 @@ reasoning on its own context:
 | **K1** ridge + key-norm + reasoning traces | **.695** | **+.110 [+.035, +.180]** | −.105 |
 | **R1** KVLingo + reasoning traces + copy items | **.680** | **+.095 [+.020, +.170]** | −.120 |
 | 1.7B alone (target) | .585 | – | −.215 |
+| **CONTROL: 1.7B + LoRA r32 tuned on the SAME 8B traces, alone** | **.715** | **+.130 [+.060, +.205]** | −.085 |
+| **CONTROL: 1.7B + LoRA r3 (≈ map-adapter size), alone** | **.690** | **+.105 [+.035, +.175]** | −.110 |
 | 8B, question only | .210 | −.375 | −.590 |
 | KVLingo trained on FineWeb (before) | .160 | −.425 | −.640 |
 
 Up from .016–.160 for every FineWeb-trained map; the best (H0) recovers 77% of the 1.7B→8B gap. The reasoning-trained
 maps do not differ significantly from each other (H0 − K1 +.055 [−.005, +.120]; R1 − R0 −.030 [−.090, +.030]).
+
+**⚠ Important control (`kvt/reason_sft.py`, same traces / KL / steps):** fine-tuning the 1.7B ALONE on the same 8B
+reasoning traces gets about as far as the transfer maps -- H0 − tuned-1.7B(r32) = +.035 [−.020, +.090] (n.s.),
+H0 − tuned-1.7B(r3) = +.060 [+.005, +.120] (marginal), R0 − tuned-1.7B(r32) = −.005 (tie). So most of the gain over the
+UNTUNED 1.7B comes from the in-domain reasoning data, which helps a fine-tuned small model just as much. What is
+established: KV transfer with reasoning went from broken (.16) to at least as good as a 1.7B trained on the same data
+(and, nominally, slightly better for H0). What is NOT yet shown: a clear advantage from the 8B's larger reasoning
+capacity over that tuned-1.7B baseline -- the fair bar for future work is the tuned 1.7B (.69–.72), not .585.
 
 **What makes reasoning work -- the mapped prefill must keep the information the big model READS while it reasons:**
 1. *The failure was exact recall, through the KEYS* (copy test, 32 items). FineWeb maps keep the gist (number of houses,
