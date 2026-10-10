@@ -1,10 +1,15 @@
 #!/usr/bin/env python3
-"""reasoning_<bench>_<A>-to-<B>.png from kvt/reason.py results ($KVT_ROOT/reason/<bench>/<A>-to-<B>/*.jsonl).
+"""reasoning_<bench>_<A>-to-<B>[_<tag>].png from kvt/reason.py results ($KVT_ROOT/reason/<bench>/<A>-to-<B>/*.jsonl).
 
-Left: accuracy per arm (95% bootstrap CI over items) with the paired transfer - A delta annotated. Right: thinking
-tokens per arm (box) and the fraction of generations that finished within the budget.
+MATCHED by construction: every bar is scored on the SAME items -- the first ``--examples`` items in the benchmark's
+fixed (hashed) order; an arm that lacks any of them is dropped from the figure and named in the footnote. Answers are
+re-extracted from the stored text with the current extractor.
 
-    python tools/reason_plot.py <bench> [--pair 1.7B-8B]
+One horizontal bar per arm, grouped (colour = group): accuracy with 95% bootstrap CI over items, the PAIRED
+difference vs the small model alone (bootstrap CI; green / red = significant), finish rate and loop rate.
+
+    python tools/reason_plot.py zebralogic --examples 64  --tag dev64
+    python tools/reason_plot.py zebralogic --examples 200 --tag final200
 """
 
 from __future__ import annotations
@@ -19,42 +24,67 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-ORDER = ["Aq", "A", "Bq", "B"]
-COL = {"A": "0.6", "Aq": "0.8", "B": "0.2", "Bq": "0.45"}
-LABEL = {"A": "1.7B alone", "Aq": "1.7B\nquestion only", "B": "8B alone", "Bq": "8B\nquestion only",
-         "A@lora:sft_A_r3": "CONTROL: 1.7B +\nLoRA r3 (3.3M, matched)\non same traces",
-         "A@lora:sft_A_r32": "CONTROL: 1.7B +\nLoRA r32 (35M)\non same traces"}
-CFG_LABEL = {"kv_r16_d500_v2@fineweb-16k-s16-n200": "KVLingo\n(FineWeb distill)",
-             "hf_d200_cs1k_v2@fineweb-16k-s16-n200": "Recolor+calib\n(FineWeb)",
-             "ridge@fineweb-16k-s16-n200": "ridge\n(FineWeb)",
-             "file:it5_C0_kvfw_copyonly_r16": "KVLingo +\ncopy only (C0)",
-             "file:it6_G0_kvfw_generic_r16": "KVLingo +\ngeneric traces (G0)",
-             "file:it2_R0_kvfw_traces_r16": "KVLingo +\nreasoning traces (R0)",
-             "file:it2_K1_ridgekn_traces_r16": "ridge+keynorm +\nreasoning traces (K1)",
-             "file:it3_R1_kvfw_traces_copy_b4_r16": "KVLingo + traces\n+ copy (R1)",
-             "file:it7_H0_hf_traces_kl_r16": "Recolor+calib +\ntraces, KL (H0)",
-             "file:it7_H1_hf_traces_attnout_r16": "Recolor+calib +\ntraces, attn-out (H1)"}
+KV = "kv_r16_d500_v2@fineweb-16k-s16-n200"
+HF = "hf_d200_cs1k_v2@fineweb-16k-s16-n200"
+RG = "ridge@fineweb-16k-s16-n200"
+T = "A->B@"
+# (group title, colour, [(arm, label)])
+GROUPS = [
+    ("No transfer (natives)", "#6c757d", [
+        ("B", "8B alone (full prompt)"),
+        ("A", "1.7B alone (full prompt) -- TARGET"),
+        ("Bq", "8B, question only (no context)")]),
+    ("Transfer, maps trained on FineWeb (before)", "#d62828", [
+        (T + RG, "ridge 200×16k"),
+        (T + HF, "HeteroFold Recolor+calib 200×16k"),
+        (T + KV, "KVLingo 200×16k (FineWeb distill)")]),
+    ("KVLingo: WHAT the distillation is trained on (same base, rank 16, 240 steps)", "#7209b7", [
+        (T + "file:it6_G0_kvfw_generic_r16", "+ 8B traces on GENERIC reasoning (HotpotQA+GSM8K)"),
+        (T + "file:it5_C0_kvfw_copyonly_r16", "+ copy/restatement only (no traces)"),
+        (T + "file:it2_R0_kvfw_traces_r16", "+ 8B reasoning traces (ZebraLogic-train)"),
+        (T + "file:it3_R1_kvfw_traces_copy_b4_r16", "+ 8B reasoning traces + copy (R1)")]),
+    ("Same fix on other bases (8B reasoning traces, ZebraLogic-train)", "#0077b6", [
+        (T + "file:it2_K1_ridgekn_traces_r16", "ridge + key-norm + traces (K1)"),
+        (T + "file:it7_H0_hf_traces_kl_r16", "HeteroFold + traces, logit KL (H0)"),
+        (T + "file:it7_H1_hf_traces_attnout_r16", "HeteroFold + traces, attention-output loss (H1)")]),
+    ("Ablations: not the constraint?", "#2a9d8f", [
+        (T + RG + "+kn", "ridge + key-norm, no distillation"),
+        (T + "file:it11_R1b_kvfw_traces_copy_b4_r16_s480", "R1 at 2× steps"),
+        (T + "file:it8a_ridgekn_traces_r16_s480", "K1 at 2× steps"),
+        (T + "file:it9_P1_ridgekn_native_student_r16_s480", "K1 recipe + on-policy student traces"),
+        (T + "file:it8b_ridgekn_traces_r64_s480", "K1 at rank 64 (unscaled, under-optimised)"),
+        (T + "file:it13_R1_r64_a16", "R1 at rank 64 (alpha 16)"),
+        (T + "file:it10_KR_ridgekn_traces_copy_b4_r16", "ridge+key-norm + traces + copy"),
+        (T + "file:it11_KRb_ridgekn_traces_copy_b4_r16_s480", "  ... at 2× steps"),
+        (T + "file:it6_G1_ridgekn_generic_r16", "ridge+key-norm + GENERIC traces")]),
+    ("CONTROL: the 1.7B itself fine-tuned on the same traces/loss, generating ALONE", "#f77f00", [
+        ("A@lora:sft_A_r3", "1.7B + LoRA rank 3 (3.3M params ≈ the map adapter)"),
+        ("A@lora:sft_A_r32", "1.7B + LoRA rank 32 (35M params)")]),
+]
 
 
-def load(bench: str, pair: str) -> dict[str, dict[str, dict]]:
-    """arm -> {item id: row}, answers re-extracted from the stored text with the CURRENT extractor."""
+def load(bench: str, pair: str) -> tuple[dict[str, dict[str, dict]], list[str]]:
+    """(arm -> {item id: row}, benchmark item order); key-renorm arms are suffixed '+kn'."""
     from kvt import reason as R
     from kvt import reason_benches  # noqa: F401
 
     b = R.REASON_BENCHES[bench]
-    items = {it.id: it for it in b.load()}
+    items = b.load()
+    by_id = {it.id: it for it in items}
     root = Path(os.environ.get("KVT_REASON_ROOT", Path(os.environ.get("KVT_ROOT", "/workspace/lambda_OT/kvt")) / "reason"))
     out: dict[str, dict[str, dict]] = {}
     for f in sorted((root / bench / pair.replace("-", "-to-", 1)).glob("*.jsonl")):
-        lines = f.read_text().splitlines()
-        arm = json.loads(lines[0])["settings"]["arm"]
-        rows = R.read_results(f, b, items)
+        settings = json.loads(f.read_text().split("\n", 1)[0])["settings"]
+        arm = settings["arm"]
+        if settings.get("key_renorm") and not arm.startswith("A->B@file:"):
+            arm += "+kn"
+        rows = R.read_results(f, b, by_id)
         if len(rows) > len(out.get(arm, {})):  # several settings of one arm: keep the largest run
             out[arm] = rows
-    return out
+    return out, [it.id for it in items]
 
 
-def boot(v: np.ndarray, n: int = 2000, seed: int = 0) -> tuple[float, float]:
+def boot(v: np.ndarray, n: int = 4000, seed: int = 0) -> tuple[float, float]:
     rng = np.random.default_rng(seed)
     m = v[rng.integers(0, len(v), (n, len(v)))].mean(1)
     return float(np.percentile(m, 2.5)), float(np.percentile(m, 97.5))
@@ -69,63 +99,78 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("bench")
     ap.add_argument("--pair", default="1.7B-8B")
-    ap.add_argument("--arms", nargs="*", default=None, help="arms to show, in order (default: all)")
-    ap.add_argument("--min-n", type=int, default=0, help="drop arms with fewer items than this")
+    ap.add_argument("--examples", type=int, required=True, help="score the first N items (same for every arm)")
+    ap.add_argument("--tag", default="")
     a = ap.parse_args()
-    res = load(a.bench, a.pair)
-    res = {k: v for k, v in res.items() if len(v) >= a.min_n}
-    if a.arms:
-        arms = [x for x in a.arms if x in res]
-    else:
-        arms = [x for x in ORDER if x in res] + sorted(x for x in res if x.startswith("A->B@"))
-    ids = sorted(set.intersection(*(set(res[x]) for x in arms))) if arms else []
-    if not ids:
-        raise SystemExit(f"no common items for {a.bench} {a.pair}: {[(x, len(res[x])) for x in res]}")
+    res, order = load(a.bench, a.pair)
+    ids = order[:a.examples]
     A, B = a.pair.split("-")
-    fig, (ax, ax2) = plt.subplots(1, 2, figsize=(7 + 1.6 * len(arms), 6), gridspec_kw={"width_ratios": [3, 2]})
-    acc = {}
-    for i, arm in enumerate(arms):
-        v = np.array([res[arm][k]["correct"] for k in ids], float)
-        acc[arm] = v
-        lo, hi = boot(v)
-        cfg = arm.split("@", 1)[1] if "@" in arm else None
-        ax.bar(i, v.mean(), yerr=[[v.mean() - lo], [hi - v.mean()]], capsize=3,
-               color=COL.get(arm, "#7209b7"), edgecolor="0.3")
-        ax.text(i, hi + 0.01, f"{v.mean():.3f}", ha="center", fontsize=8)
-        if cfg and "A" in acc:
-            d = v - acc["A"]
-            dlo, dhi = boot(d)
-            ax.annotate(f"−{A}: {d.mean():+.3f}\n[{dlo:+.3f},{dhi:+.3f}]", (i, 0.03), ha="center", fontsize=7,
-                        color="darkred" if dhi < 0 else ("darkgreen" if dlo > 0 else "black"),
-                        bbox=dict(fc="white", ec="0.7"))
-    ax.set_xticks(range(len(arms)))
-    ax.set_xticklabels([LABEL.get(x) or (f"{A}→{B}\n" + CFG_LABEL.get(x.split('@', 1)[1], x.split('@', 1)[1]))
-                        for x in arms], fontsize=8)
-    ax.set_ylim(0, 1.05)
-    ax.set_ylabel(f"accuracy (n={len(ids)} items; 95% bootstrap CI)")
-    ax.grid(True, axis="y", alpha=0.25)
-    think = [[res[x][k]["think_tokens"] for k in ids] for x in arms]
-    ax2.boxplot(think, showfliers=False)
-    for i, x in enumerate(arms):
-        fin = np.mean([res[x][k]["finished"] for k in ids])
-        ax2.text(i + 1, ax2.get_ylim()[1] * 0.97 if i == 0 else ax2.get_ylim()[1] * 0.97, f"fin {fin:.2f}",
-                 ha="center", fontsize=7, va="top")
-    ax2.set_xticks(range(1, len(arms) + 1))
-    ax2.set_xticklabels([x.replace("A->B@", "").split("@")[0][:14] for x in arms], fontsize=7, rotation=30)
-    ax2.set_ylabel("thinking tokens per item (box: quartiles); fin = finished within budget")
-    ax2.grid(True, axis="y", alpha=0.25)
-    any_row = next(iter(res[arms[0]].values()))
-    fig.suptitle(f"{a.bench}: reasoning WITH KV-cache transfer {A}→{B} (Qwen3 thinking mode on; {A} prefills the context, "
-                 f"{B} reads the question, thinks and answers)\nsampled t=0.6 top-p 0.95 top-k 20; paired Δ vs {A} alone "
-                 f"(bootstrap over items). Mean context {np.mean([res['B'][k]['context_tokens'] for k in ids]) if 'B' in res else 0:.0f} tokens.",
-                 fontsize=10)
-    fig.tight_layout(rect=(0, 0, 1, 0.9))
+    rows, dropped = [], []
+    for title, col, arms in GROUPS:
+        keep = []
+        for arm, lab in arms:
+            if arm not in res:
+                continue
+            missing = [k for k in ids if k not in res[arm]]
+            if missing:
+                dropped.append(f"{lab} ({len(res[arm])} items)")
+                continue
+            keep.append((arm, lab))
+        if keep:
+            rows.append((title, col, keep))
+    if not any(r for r in rows) or "A" not in res or any(k not in res["A"] for k in ids):
+        raise SystemExit(f"need the A arm on the first {a.examples} items; have {[(k, len(v)) for k, v in res.items()]}")
+    base = np.array([res["A"][k]["correct"] for k in ids], float)
+    n_bars = sum(len(k) for _, _, k in rows)
+    fig, ax = plt.subplots(figsize=(15, 0.42 * n_bars + 0.6 * len(rows) + 2.2))
+    y, yt, yl = 0.0, [], []
+    for title, col, keep in rows:
+        ax.text(-0.01, y - 0.35, title, transform=ax.get_yaxis_transform(), ha="right", va="center", fontsize=9,
+                fontweight="bold", color=col)
+        y -= 0.7
+        for arm, lab in keep:
+            v = np.array([res[arm][k]["correct"] for k in ids], float)
+            fin = np.mean([res[arm][k]["finished"] for k in ids])
+            loop = np.mean([bool(res[arm][k].get("looped")) for k in ids])
+            lo, hi = boot(v)
+            ax.barh(y, v.mean(), xerr=[[v.mean() - lo], [hi - v.mean()]], color=col, alpha=0.85, capsize=3,
+                    edgecolor="0.25", height=0.75)
+            txt = f"{v.mean():.3f}"
+            if arm != "A":
+                d = v - base
+                dlo, dhi = boot(d)
+                txt += f"   Δ vs {A} {d.mean():+.3f} [{dlo:+.3f}, {dhi:+.3f}]"
+                c = "darkgreen" if dlo > 0 else ("darkred" if dhi < 0 else "black")
+            else:
+                c = "black"
+            txt += f"   finished {fin:.2f}" + (f"   loops {loop:.2f}" if loop > 0 else "")
+            ax.text(1.01, y, txt, va="center", fontsize=8, color=c, transform=ax.get_yaxis_transform())
+            yt.append(y)
+            yl.append(lab)
+            y -= 1
+        y -= 0.3
+    ax.axvline(base.mean(), color="0.4", ls="--", lw=1)
+    ax.text(base.mean(), 0.6, f" {A} alone {base.mean():.3f}", fontsize=8, color="0.3", va="bottom")
+    ax.set_yticks(yt)
+    ax.set_yticklabels(yl, fontsize=8.5)
+    ax.set_xlim(0, 1)
+    ax.set_ylim(y + 0.3, 1.2)
+    ax.set_xlabel(f"accuracy on the SAME {len(ids)} items (95% bootstrap CI over items)")
+    ax.grid(True, axis="x", alpha=0.25)
+    ctx = np.mean([res["B"][k]["context_tokens"] for k in ids]) if "B" in res and all(k in res["B"] for k in ids) else 0
+    foot = ("Dropped (not run on all these items): " + "; ".join(dropped)) if dropped else "All listed arms run on every item."
+    fig.suptitle(f"{a.bench}: reasoning WITH KV-cache transfer {A}→{B}. {A} prefills ONLY the context (~{ctx:.0f} tokens); "
+                 f"{B} reads the question, thinks (Qwen3 thinking mode) and answers -- every token generated by {B}.\n"
+                 f"Sampled t=0.6 / top-p 0.95 / top-k 20, 8192-token thinking budget; loops (a block repeated ≥3×) are "
+                 f"stopped and scored wrong. Δ = paired difference vs {A} alone on the same items.",
+                 fontsize=10, x=0.5)
+    fig.text(0.01, 0.005, foot, fontsize=7.5, color="0.35")
+    fig.subplots_adjust(left=0.36, right=0.68, top=1 - 1.1 / fig.get_figheight(), bottom=0.6 / fig.get_figheight())
     plots = Path(os.environ.get("KVT_PLOT_ROOT", Path(os.environ.get("KVT_ROOT", "/workspace/lambda_OT/kvt")) / "plots"))
     plots.mkdir(parents=True, exist_ok=True)
-    out = plots / f"reasoning_{a.bench}_{A}-to-{B}.png"
+    out = plots / f"reasoning_{a.bench}_{A}-to-{B}{'_' + a.tag if a.tag else ''}.png"
     fig.savefig(out, dpi=130)
-    print(f"wrote {out}")
-    del any_row
+    print(f"wrote {out} ({n_bars} arms, {len(ids)} items; dropped {len(dropped)})")
     return 0
 
 
