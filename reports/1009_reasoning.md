@@ -225,17 +225,27 @@ ZebraLogic-trained maps do NOT carry over to 16k haystacks (17–25% loops); the
 - Copy items help the KVLingo base (R0 .672 → R1 .781) but hurt the ridge+renorm base (K1 .719 → KRb .578, still
   under-converged at KL .068): the ridge base needs its trace passes to repair the keys/values first.
 - A 200-item confirmation (R1, K1, natives) is queued for the final numbers.
-- **Capacity is not the constraint; data is.** Rank 64 OVERFITS the 460 training puzzles (held-out trace KL .057 vs
-  .039 at rank 16, copy recall .976, accuracy .328).
+- **Rank 64 is UNDER-optimised, not overfit** (independent reader): its held-out KL never rises and it fits train AND
+  held-out worse than rank 16 (train KL .028 vs .020; held-out .057 vs .039). The adapter has no rank scaling (no
+  alpha/r; A ~ N(0, .02), B = 0, same lr), so rank 64 is effectively a different step size / init, not just more
+  capacity. Capacity is therefore NOT ruled out as a constraint -- an alpha/r-scaled rank-64 run is the follow-up.
 
 ### Iteration 7: HeteroFold on reasoning (Recolor+calib 200×16k base, same 460 ZebraLogic-train traces)
 | map | objective on the reasoning traces | held-out trace KL | copy value top-1 | acc (64) |
 |---|---|---|---|---|
 | Recolor+calib (FineWeb) | – | .262 | .829 | .016 |
 | **H0** | final-logit KL (KVLingo objective) | **.033** | .996 | **.750** |
-| **H1** | attention-output relative MSE (HeteroFold's calibration objective), every 4th layer | .095 | .983 | **.609** (5% loops) |
+| **H1** | attention-output relative MSE (HeteroFold's calibration objective), every 4th layer -- NB two knobs vs H0 (objective AND loss_every 4) | .095 | .983 | **.609** (5% loops) |
 
 Reasoning transfer is not specific to KVLingo: the SAME fix (train the learned stage on the 8B's reasoning traces
 over chat-formatted context) takes HeteroFold from .016 to .750. HeteroFold's own attention-output calibration, run on
 reasoning traces, also clears the 1.7B (.609) but trails the logit KL: matching attention outputs layer by layer is a
 weaker proxy for "B continues its reasoning identically" than matching B's next-token distribution.
+- **Independent reader (H0 / H1 / it8b):** no garbage, prompt echo, wrong language or leakage; chat template correct.
+  When an arm commits to an answer it is right 98% of the time (H0, H1, K1; it8b 84%), so **the remaining gap is
+  budget exhaustion caused by recall errors** (a swapped entity, a dropped clue → contradiction or an under-determined
+  puzzle → re-checking until 8192 tokens), not wrong reasoning. Clue lines restated correctly (all 64 items, out of
+  679): B 612 (matcher ceiling), it8a 616, K1 600, H0 574, H1 512, it8b 416. H1's loops (3 items) are failed attempts
+  to recall an attribute VALUE LIST verbatim ("black, blonde, red, and..." ×100). One B row is correct but cut at the
+  budget (B ≈ .875); scoring is equally strict for all arms. The copy-test recall (.976 for it8b) under-states
+  clue-level errors: per-token teacher-forced recall is necessary but not a sufficient proxy.
