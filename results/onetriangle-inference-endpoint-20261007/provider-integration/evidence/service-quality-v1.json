@@ -1,0 +1,2890 @@
+{
+  "cases_per_mode": 32,
+  "correct": {
+    "normal": 31,
+    "onetriangle": 32
+  },
+  "quality_smoke_pass": true,
+  "requests": [
+    {
+      "case": 0,
+      "document_id": "test-v4-document-00001-4f7790f470",
+      "mode": "normal",
+      "expected": "rev-7197.744",
+      "status": 200,
+      "http_ms": 1220.0980824418366,
+      "response": {
+        "id": "chatcmpl-965fa351e6a24a989b4cbf6b3e27c3fb",
+        "object": "chat.completion",
+        "created": 1791419492,
+        "model": "qwen3-32b",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "rev-7197.744"
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 2328,
+          "total_tokens": 2339,
+          "completion_tokens": 11,
+          "prompt_tokens_details": null,
+          "completion_tokens_details": null
+        },
+        "onetriangle": {
+          "context_tokens": 2277,
+          "imported_prefix_tokens": 0,
+          "target_prompt_tokens": 2328,
+          "mode": "normal",
+          "decoder_engine": "vllm-0.31.0",
+          "transport": "private-shared-filesystem-reference",
+          "decoder_request_ms": 1204.549912828952,
+          "request_ms": 1213.050635997206
+        }
+      },
+      "correct": true
+    },
+    {
+      "case": 0,
+      "document_id": "test-v4-document-00001-4f7790f470",
+      "mode": "onetriangle",
+      "expected": "rev-7197.744",
+      "status": 200,
+      "http_ms": 4426.4839589595795,
+      "response": {
+        "id": "chatcmpl-e10445116aa5417e9e8aaa3c621655f0",
+        "object": "chat.completion",
+        "created": 1791419496,
+        "model": "qwen3-32b",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "rev-7197.744"
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 2328,
+          "total_tokens": 2339,
+          "completion_tokens": 11,
+          "prompt_tokens_details": null,
+          "completion_tokens_details": null
+        },
+        "onetriangle": {
+          "context_tokens": 2277,
+          "imported_prefix_tokens": 2272,
+          "target_prompt_tokens": 56,
+          "context_tail_tokens": 5,
+          "source_prefill_ms": 367.56158620119095,
+          "map_ms": 61.143433675169945,
+          "publish_ms": 1535.4484729468822,
+          "target_weights_loaded": false,
+          "mapper_sha256": "f57dc3d14946fa30189ff340c080fd22fc450d874479af4e6e04417a56f57e8c",
+          "mode": "onetriangle",
+          "decoder_engine": "vllm-0.31.0",
+          "transport": "private-shared-filesystem-reference",
+          "decoder_request_ms": 2450.242989230901,
+          "request_ms": 4422.541832085699
+        }
+      },
+      "correct": true
+    },
+    {
+      "case": 1,
+      "document_id": "test-v4-document-00001-4f7790f470",
+      "mode": "onetriangle",
+      "expected": "Ari Cho",
+      "status": 200,
+      "http_ms": 2905.282231979072,
+      "response": {
+        "id": "chatcmpl-8d540e7607334fe68f68fc9ed22aeec9",
+        "object": "chat.completion",
+        "created": 1791419499,
+        "model": "qwen3-32b",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "Ari Cho"
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 2331,
+          "total_tokens": 2335,
+          "completion_tokens": 4,
+          "prompt_tokens_details": null,
+          "completion_tokens_details": null
+        },
+        "onetriangle": {
+          "context_tokens": 2277,
+          "imported_prefix_tokens": 2272,
+          "target_prompt_tokens": 59,
+          "context_tail_tokens": 5,
+          "source_prefill_ms": 81.72729378566146,
+          "map_ms": 27.26634591817856,
+          "publish_ms": 1274.8598442412913,
+          "target_weights_loaded": false,
+          "mapper_sha256": "f57dc3d14946fa30189ff340c080fd22fc450d874479af4e6e04417a56f57e8c",
+          "mode": "onetriangle",
+          "decoder_engine": "vllm-0.31.0",
+          "transport": "private-shared-filesystem-reference",
+          "decoder_request_ms": 1509.8244743421674,
+          "request_ms": 2900.999778881669
+        }
+      },
+      "correct": true
+    },
+    {
+      "case": 1,
+      "document_id": "test-v4-document-00001-4f7790f470",
+      "mode": "normal",
+      "expected": "Ari Cho",
+      "status": 200,
+      "http_ms": 348.3509588986635,
+      "response": {
+        "id": "chatcmpl-5101b562b96a4138b336194cae394b8b",
+        "object": "chat.completion",
+        "created": 1791419499,
+        "model": "qwen3-32b",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "Ari Cho"
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 2331,
+          "total_tokens": 2335,
+          "completion_tokens": 4,
+          "prompt_tokens_details": null,
+          "completion_tokens_details": null
+        },
+        "onetriangle": {
+          "context_tokens": 2277,
+          "imported_prefix_tokens": 0,
+          "target_prompt_tokens": 2331,
+          "mode": "normal",
+          "decoder_engine": "vllm-0.31.0",
+          "transport": "private-shared-filesystem-reference",
+          "decoder_request_ms": 338.20913592353463,
+          "request_ms": 344.37181474640965
+        }
+      },
+      "correct": true
+    },
+    {
+      "case": 2,
+      "document_id": "test-v4-document-00001-4f7790f470",
+      "mode": "normal",
+      "expected": "RB-356490-6490",
+      "status": 200,
+      "http_ms": 630.4238121956587,
+      "response": {
+        "id": "chatcmpl-b86936d551d64323acd6ad6880412495",
+        "object": "chat.completion",
+        "created": 1791419500,
+        "model": "qwen3-32b",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "RB-356490-6490"
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 2333,
+          "total_tokens": 2347,
+          "completion_tokens": 14,
+          "prompt_tokens_details": null,
+          "completion_tokens_details": null
+        },
+        "onetriangle": {
+          "context_tokens": 2277,
+          "imported_prefix_tokens": 0,
+          "target_prompt_tokens": 2333,
+          "mode": "normal",
+          "decoder_engine": "vllm-0.31.0",
+          "transport": "private-shared-filesystem-reference",
+          "decoder_request_ms": 622.4357346072793,
+          "request_ms": 627.7021300047636
+        }
+      },
+      "correct": true
+    },
+    {
+      "case": 2,
+      "document_id": "test-v4-document-00001-4f7790f470",
+      "mode": "onetriangle",
+      "expected": "RB-356490-6490",
+      "status": 200,
+      "http_ms": 2664.0656972303987,
+      "response": {
+        "id": "chatcmpl-017110dbe0d94379b3205d3bf9a8d4a5",
+        "object": "chat.completion",
+        "created": 1791419503,
+        "model": "qwen3-32b",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "RB-356490-6490"
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 2333,
+          "total_tokens": 2347,
+          "completion_tokens": 14,
+          "prompt_tokens_details": null,
+          "completion_tokens_details": null
+        },
+        "onetriangle": {
+          "context_tokens": 2277,
+          "imported_prefix_tokens": 2272,
+          "target_prompt_tokens": 61,
+          "context_tail_tokens": 5,
+          "source_prefill_ms": 81.69941697269678,
+          "map_ms": 24.418022949248552,
+          "publish_ms": 747.4110368639231,
+          "target_weights_loaded": false,
+          "mapper_sha256": "f57dc3d14946fa30189ff340c080fd22fc450d874479af4e6e04417a56f57e8c",
+          "mode": "onetriangle",
+          "decoder_engine": "vllm-0.31.0",
+          "transport": "private-shared-filesystem-reference",
+          "decoder_request_ms": 1800.8282748050988,
+          "request_ms": 2660.650336649269
+        }
+      },
+      "correct": true
+    },
+    {
+      "case": 3,
+      "document_id": "test-v4-document-00001-4f7790f470",
+      "mode": "onetriangle",
+      "expected": "26",
+      "status": 200,
+      "http_ms": 3009.7385249100626,
+      "response": {
+        "id": "chatcmpl-ee69e50f191e489aaabc3a50b201115a",
+        "object": "chat.completion",
+        "created": 1791419506,
+        "model": "qwen3-32b",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "26"
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 2332,
+          "total_tokens": 2335,
+          "completion_tokens": 3,
+          "prompt_tokens_details": null,
+          "completion_tokens_details": null
+        },
+        "onetriangle": {
+          "context_tokens": 2277,
+          "imported_prefix_tokens": 2272,
+          "target_prompt_tokens": 60,
+          "context_tail_tokens": 5,
+          "source_prefill_ms": 82.10248732939363,
+          "map_ms": 27.620048727840185,
+          "publish_ms": 1416.7777369730175,
+          "target_weights_loaded": false,
+          "mapper_sha256": "f57dc3d14946fa30189ff340c080fd22fc450d874479af4e6e04417a56f57e8c",
+          "mode": "onetriangle",
+          "decoder_engine": "vllm-0.31.0",
+          "transport": "private-shared-filesystem-reference",
+          "decoder_request_ms": 1472.865667194128,
+          "request_ms": 3005.9090619906783
+        }
+      },
+      "correct": true
+    },
+    {
+      "case": 3,
+      "document_id": "test-v4-document-00001-4f7790f470",
+      "mode": "normal",
+      "expected": "26",
+      "status": 200,
+      "http_ms": 321.5367440134287,
+      "response": {
+        "id": "chatcmpl-5be653e349da46fb8c6192b6f82e43d4",
+        "object": "chat.completion",
+        "created": 1791419506,
+        "model": "qwen3-32b",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "26"
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 2332,
+          "total_tokens": 2335,
+          "completion_tokens": 3,
+          "prompt_tokens_details": null,
+          "completion_tokens_details": null
+        },
+        "onetriangle": {
+          "context_tokens": 2277,
+          "imported_prefix_tokens": 0,
+          "target_prompt_tokens": 2332,
+          "mode": "normal",
+          "decoder_engine": "vllm-0.31.0",
+          "transport": "private-shared-filesystem-reference",
+          "decoder_request_ms": 311.0463940538466,
+          "request_ms": 317.508976906538
+        }
+      },
+      "correct": true
+    },
+    {
+      "case": 4,
+      "document_id": "test-v4-document-00002-11e6c1ddfb",
+      "mode": "normal",
+      "expected": "rev-6564.929",
+      "status": 200,
+      "http_ms": 547.6815896108747,
+      "response": {
+        "id": "chatcmpl-8fd40979fca6446eab9f561ce961b61a",
+        "object": "chat.completion",
+        "created": 1791419506,
+        "model": "qwen3-32b",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "rev-6564.929"
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 2335,
+          "total_tokens": 2346,
+          "completion_tokens": 11,
+          "prompt_tokens_details": null,
+          "completion_tokens_details": null
+        },
+        "onetriangle": {
+          "context_tokens": 2284,
+          "imported_prefix_tokens": 0,
+          "target_prompt_tokens": 2335,
+          "mode": "normal",
+          "decoder_engine": "vllm-0.31.0",
+          "transport": "private-shared-filesystem-reference",
+          "decoder_request_ms": 537.9675272852182,
+          "request_ms": 544.1251290030777
+        }
+      },
+      "correct": true
+    },
+    {
+      "case": 4,
+      "document_id": "test-v4-document-00002-11e6c1ddfb",
+      "mode": "onetriangle",
+      "expected": "rev-6564.929",
+      "status": 200,
+      "http_ms": 2569.2912628874183,
+      "response": {
+        "id": "chatcmpl-7dd00bcb6cb94c2a8b3ec53fe0b56449",
+        "object": "chat.completion",
+        "created": 1791419509,
+        "model": "qwen3-32b",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "rev-6564.929"
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 2335,
+          "total_tokens": 2346,
+          "completion_tokens": 11,
+          "prompt_tokens_details": null,
+          "completion_tokens_details": null
+        },
+        "onetriangle": {
+          "context_tokens": 2284,
+          "imported_prefix_tokens": 2272,
+          "target_prompt_tokens": 63,
+          "context_tail_tokens": 12,
+          "source_prefill_ms": 82.40291802212596,
+          "map_ms": 24.648048914968967,
+          "publish_ms": 755.3553958423436,
+          "target_weights_loaded": false,
+          "mapper_sha256": "f57dc3d14946fa30189ff340c080fd22fc450d874479af4e6e04417a56f57e8c",
+          "mode": "onetriangle",
+          "decoder_engine": "vllm-0.31.0",
+          "transport": "private-shared-filesystem-reference",
+          "decoder_request_ms": 1697.7247786708176,
+          "request_ms": 2565.7090679742396
+        }
+      },
+      "correct": true
+    },
+    {
+      "case": 5,
+      "document_id": "test-v4-document-00002-11e6c1ddfb",
+      "mode": "onetriangle",
+      "expected": "Mina Frost",
+      "status": 200,
+      "http_ms": 2373.761888127774,
+      "response": {
+        "id": "chatcmpl-6de8a5d962f4474195c737a6918ddc87",
+        "object": "chat.completion",
+        "created": 1791419511,
+        "model": "qwen3-32b",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "Mina Frost"
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 2338,
+          "total_tokens": 2342,
+          "completion_tokens": 4,
+          "prompt_tokens_details": null,
+          "completion_tokens_details": null
+        },
+        "onetriangle": {
+          "context_tokens": 2284,
+          "imported_prefix_tokens": 2272,
+          "target_prompt_tokens": 66,
+          "context_tail_tokens": 12,
+          "source_prefill_ms": 81.49045193567872,
+          "map_ms": 24.174421094357967,
+          "publish_ms": 744.4116552360356,
+          "target_weights_loaded": false,
+          "mapper_sha256": "f57dc3d14946fa30189ff340c080fd22fc450d874479af4e6e04417a56f57e8c",
+          "mode": "onetriangle",
+          "decoder_engine": "vllm-0.31.0",
+          "transport": "private-shared-filesystem-reference",
+          "decoder_request_ms": 1514.7997727617621,
+          "request_ms": 2369.8451700620353
+        }
+      },
+      "correct": true
+    },
+    {
+      "case": 5,
+      "document_id": "test-v4-document-00002-11e6c1ddfb",
+      "mode": "normal",
+      "expected": "Mina Frost",
+      "status": 200,
+      "http_ms": 349.3293058127165,
+      "response": {
+        "id": "chatcmpl-3fb33bf816bd4810be388f709efe9d3f",
+        "object": "chat.completion",
+        "created": 1791419512,
+        "model": "qwen3-32b",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "Mina Frost"
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 2338,
+          "total_tokens": 2342,
+          "completion_tokens": 4,
+          "prompt_tokens_details": null,
+          "completion_tokens_details": null
+        },
+        "onetriangle": {
+          "context_tokens": 2284,
+          "imported_prefix_tokens": 0,
+          "target_prompt_tokens": 2338,
+          "mode": "normal",
+          "decoder_engine": "vllm-0.31.0",
+          "transport": "private-shared-filesystem-reference",
+          "decoder_request_ms": 340.81008983775973,
+          "request_ms": 345.5703309737146
+        }
+      },
+      "correct": true
+    },
+    {
+      "case": 6,
+      "document_id": "test-v4-document-00002-11e6c1ddfb",
+      "mode": "normal",
+      "expected": "RB-838969-8980",
+      "status": 200,
+      "http_ms": 628.7777773104608,
+      "response": {
+        "id": "chatcmpl-170f64ea9d154082b2bbcacd9cae8318",
+        "object": "chat.completion",
+        "created": 1791419512,
+        "model": "qwen3-32b",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "RB-838969-8980"
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 2340,
+          "total_tokens": 2354,
+          "completion_tokens": 14,
+          "prompt_tokens_details": null,
+          "completion_tokens_details": null
+        },
+        "onetriangle": {
+          "context_tokens": 2284,
+          "imported_prefix_tokens": 0,
+          "target_prompt_tokens": 2340,
+          "mode": "normal",
+          "decoder_engine": "vllm-0.31.0",
+          "transport": "private-shared-filesystem-reference",
+          "decoder_request_ms": 619.5356557145715,
+          "request_ms": 625.2451459877193
+        }
+      },
+      "correct": true
+    },
+    {
+      "case": 6,
+      "document_id": "test-v4-document-00002-11e6c1ddfb",
+      "mode": "onetriangle",
+      "expected": "RB-838969-8980",
+      "status": 200,
+      "http_ms": 2650.3823599778116,
+      "response": {
+        "id": "chatcmpl-a2a0b8ac97d74cf7ac5e15818a220e29",
+        "object": "chat.completion",
+        "created": 1791419515,
+        "model": "qwen3-32b",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "RB-838969-8980"
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 2340,
+          "total_tokens": 2354,
+          "completion_tokens": 14,
+          "prompt_tokens_details": null,
+          "completion_tokens_details": null
+        },
+        "onetriangle": {
+          "context_tokens": 2284,
+          "imported_prefix_tokens": 2272,
+          "target_prompt_tokens": 68,
+          "context_tail_tokens": 12,
+          "source_prefill_ms": 81.63673803210258,
+          "map_ms": 24.048733059316874,
+          "publish_ms": 742.0025761239231,
+          "target_weights_loaded": false,
+          "mapper_sha256": "f57dc3d14946fa30189ff340c080fd22fc450d874479af4e6e04417a56f57e8c",
+          "mode": "onetriangle",
+          "decoder_engine": "vllm-0.31.0",
+          "transport": "private-shared-filesystem-reference",
+          "decoder_request_ms": 1796.8091517686844,
+          "request_ms": 2647.9680417105556
+        }
+      },
+      "correct": true
+    },
+    {
+      "case": 7,
+      "document_id": "test-v4-document-00002-11e6c1ddfb",
+      "mode": "onetriangle",
+      "expected": "11",
+      "status": 200,
+      "http_ms": 2764.815035276115,
+      "response": {
+        "id": "chatcmpl-7cdc0bb3ca0f479dbe9cdd71fc09c76e",
+        "object": "chat.completion",
+        "created": 1791419518,
+        "model": "qwen3-32b",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "11"
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 2339,
+          "total_tokens": 2342,
+          "completion_tokens": 3,
+          "prompt_tokens_details": null,
+          "completion_tokens_details": null
+        },
+        "onetriangle": {
+          "context_tokens": 2284,
+          "imported_prefix_tokens": 2272,
+          "target_prompt_tokens": 67,
+          "context_tail_tokens": 12,
+          "source_prefill_ms": 81.8054941482842,
+          "map_ms": 27.108927723020315,
+          "publish_ms": 1144.7630473412573,
+          "target_weights_loaded": false,
+          "mapper_sha256": "f57dc3d14946fa30189ff340c080fd22fc450d874479af4e6e04417a56f57e8c",
+          "mode": "onetriangle",
+          "decoder_engine": "vllm-0.31.0",
+          "transport": "private-shared-filesystem-reference",
+          "decoder_request_ms": 1498.5201768577099,
+          "request_ms": 2761.062669567764
+        }
+      },
+      "correct": true
+    },
+    {
+      "case": 7,
+      "document_id": "test-v4-document-00002-11e6c1ddfb",
+      "mode": "normal",
+      "expected": "11",
+      "status": 200,
+      "http_ms": 331.67309407144785,
+      "response": {
+        "id": "chatcmpl-05499c0b5d674b19bcc46626f787f0a9",
+        "object": "chat.completion",
+        "created": 1791419518,
+        "model": "qwen3-32b",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "21"
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 2339,
+          "total_tokens": 2342,
+          "completion_tokens": 3,
+          "prompt_tokens_details": null,
+          "completion_tokens_details": null
+        },
+        "onetriangle": {
+          "context_tokens": 2284,
+          "imported_prefix_tokens": 0,
+          "target_prompt_tokens": 2339,
+          "mode": "normal",
+          "decoder_engine": "vllm-0.31.0",
+          "transport": "private-shared-filesystem-reference",
+          "decoder_request_ms": 320.35247702151537,
+          "request_ms": 327.6979620568454
+        }
+      },
+      "correct": false
+    },
+    {
+      "case": 8,
+      "document_id": "test-v4-document-00003-486a297618",
+      "mode": "normal",
+      "expected": "rev-7953.765",
+      "status": 200,
+      "http_ms": 439.9400521069765,
+      "response": {
+        "id": "chatcmpl-46002bdd5ef3499d821ce6a5173c16b8",
+        "object": "chat.completion",
+        "created": 1791419519,
+        "model": "qwen3-32b",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "rev-7953.765"
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 1264,
+          "total_tokens": 1275,
+          "completion_tokens": 11,
+          "prompt_tokens_details": null,
+          "completion_tokens_details": null
+        },
+        "onetriangle": {
+          "context_tokens": 1211,
+          "imported_prefix_tokens": 0,
+          "target_prompt_tokens": 1264,
+          "mode": "normal",
+          "decoder_engine": "vllm-0.31.0",
+          "transport": "private-shared-filesystem-reference",
+          "decoder_request_ms": 431.91436771303415,
+          "request_ms": 436.3937466405332
+        }
+      },
+      "correct": true
+    },
+    {
+      "case": 8,
+      "document_id": "test-v4-document-00003-486a297618",
+      "mode": "onetriangle",
+      "expected": "rev-7953.765",
+      "status": 200,
+      "http_ms": 1572.8205409832299,
+      "response": {
+        "id": "chatcmpl-89e31925b78b440786771cce5ef31f8e",
+        "object": "chat.completion",
+        "created": 1791419520,
+        "model": "qwen3-32b",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "rev-7953.765"
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 1264,
+          "total_tokens": 1275,
+          "completion_tokens": 11,
+          "prompt_tokens_details": null,
+          "completion_tokens_details": null
+        },
+        "onetriangle": {
+          "context_tokens": 1211,
+          "imported_prefix_tokens": 1200,
+          "target_prompt_tokens": 64,
+          "context_tail_tokens": 11,
+          "source_prefill_ms": 50.62125064432621,
+          "map_ms": 19.10145115107298,
+          "publish_ms": 416.55702888965607,
+          "target_weights_loaded": false,
+          "mapper_sha256": "f57dc3d14946fa30189ff340c080fd22fc450d874479af4e6e04417a56f57e8c",
+          "mode": "onetriangle",
+          "decoder_engine": "vllm-0.31.0",
+          "transport": "private-shared-filesystem-reference",
+          "decoder_request_ms": 1080.0156532786787,
+          "request_ms": 1570.1567470096052
+        }
+      },
+      "correct": true
+    },
+    {
+      "case": 9,
+      "document_id": "test-v4-document-00003-486a297618",
+      "mode": "onetriangle",
+      "expected": "Drew Shah",
+      "status": 200,
+      "http_ms": 1380.438924767077,
+      "response": {
+        "id": "chatcmpl-6288aee32cb048389257a0519107fde6",
+        "object": "chat.completion",
+        "created": 1791419522,
+        "model": "qwen3-32b",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "Drew Shah"
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 1267,
+          "total_tokens": 1271,
+          "completion_tokens": 4,
+          "prompt_tokens_details": null,
+          "completion_tokens_details": null
+        },
+        "onetriangle": {
+          "context_tokens": 1211,
+          "imported_prefix_tokens": 1200,
+          "target_prompt_tokens": 67,
+          "context_tail_tokens": 11,
+          "source_prefill_ms": 44.120948761701584,
+          "map_ms": 15.172020997852087,
+          "publish_ms": 418.2714750058949,
+          "target_weights_loaded": false,
+          "mapper_sha256": "f57dc3d14946fa30189ff340c080fd22fc450d874479af4e6e04417a56f57e8c",
+          "mode": "onetriangle",
+          "decoder_engine": "vllm-0.31.0",
+          "transport": "private-shared-filesystem-reference",
+          "decoder_request_ms": 894.5677550509572,
+          "request_ms": 1375.337873119861
+        }
+      },
+      "correct": true
+    },
+    {
+      "case": 9,
+      "document_id": "test-v4-document-00003-486a297618",
+      "mode": "normal",
+      "expected": "Drew Shah",
+      "status": 200,
+      "http_ms": 240.19737215712667,
+      "response": {
+        "id": "chatcmpl-88adfde88b254cf6ba3ee473ce7ecac4",
+        "object": "chat.completion",
+        "created": 1791419522,
+        "model": "qwen3-32b",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "Drew Shah"
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 1267,
+          "total_tokens": 1271,
+          "completion_tokens": 4,
+          "prompt_tokens_details": null,
+          "completion_tokens_details": null
+        },
+        "onetriangle": {
+          "context_tokens": 1211,
+          "imported_prefix_tokens": 0,
+          "target_prompt_tokens": 1267,
+          "mode": "normal",
+          "decoder_engine": "vllm-0.31.0",
+          "transport": "private-shared-filesystem-reference",
+          "decoder_request_ms": 228.53208100423217,
+          "request_ms": 233.8372371159494
+        }
+      },
+      "correct": true
+    },
+    {
+      "case": 10,
+      "document_id": "test-v4-document-00003-486a297618",
+      "mode": "normal",
+      "expected": "RB-638669-8691",
+      "status": 200,
+      "http_ms": 512.7784060314298,
+      "response": {
+        "id": "chatcmpl-74d34d8971d34fe4b84bc9248a853a27",
+        "object": "chat.completion",
+        "created": 1791419522,
+        "model": "qwen3-32b",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "RB-638669-8691"
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 1267,
+          "total_tokens": 1281,
+          "completion_tokens": 14,
+          "prompt_tokens_details": null,
+          "completion_tokens_details": null
+        },
+        "onetriangle": {
+          "context_tokens": 1211,
+          "imported_prefix_tokens": 0,
+          "target_prompt_tokens": 1267,
+          "mode": "normal",
+          "decoder_engine": "vllm-0.31.0",
+          "transport": "private-shared-filesystem-reference",
+          "decoder_request_ms": 506.26889476552606,
+          "request_ms": 509.6338866278529
+        }
+      },
+      "correct": true
+    },
+    {
+      "case": 10,
+      "document_id": "test-v4-document-00003-486a297618",
+      "mode": "onetriangle",
+      "expected": "RB-638669-8691",
+      "status": 200,
+      "http_ms": 1629.4101779349148,
+      "response": {
+        "id": "chatcmpl-071c16b059f64aef907d2cf0131edfce",
+        "object": "chat.completion",
+        "created": 1791419524,
+        "model": "qwen3-32b",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "RB-638669-8691"
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 1267,
+          "total_tokens": 1281,
+          "completion_tokens": 14,
+          "prompt_tokens_details": null,
+          "completion_tokens_details": null
+        },
+        "onetriangle": {
+          "context_tokens": 1211,
+          "imported_prefix_tokens": 1200,
+          "target_prompt_tokens": 67,
+          "context_tail_tokens": 11,
+          "source_prefill_ms": 44.58477906882763,
+          "map_ms": 15.045066829770803,
+          "publish_ms": 411.3355162553489,
+          "target_weights_loaded": false,
+          "mapper_sha256": "f57dc3d14946fa30189ff340c080fd22fc450d874479af4e6e04417a56f57e8c",
+          "mode": "onetriangle",
+          "decoder_engine": "vllm-0.31.0",
+          "transport": "private-shared-filesystem-reference",
+          "decoder_request_ms": 1152.3777828551829,
+          "request_ms": 1626.7890422604978
+        }
+      },
+      "correct": true
+    },
+    {
+      "case": 11,
+      "document_id": "test-v4-document-00003-486a297618",
+      "mode": "onetriangle",
+      "expected": "10",
+      "status": 200,
+      "http_ms": 1501.2976313009858,
+      "response": {
+        "id": "chatcmpl-d936c383c5444e45a3c21edacb6161a2",
+        "object": "chat.completion",
+        "created": 1791419525,
+        "model": "qwen3-32b",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "10"
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 1268,
+          "total_tokens": 1271,
+          "completion_tokens": 3,
+          "prompt_tokens_details": null,
+          "completion_tokens_details": null
+        },
+        "onetriangle": {
+          "context_tokens": 1211,
+          "imported_prefix_tokens": 1200,
+          "target_prompt_tokens": 68,
+          "context_tail_tokens": 11,
+          "source_prefill_ms": 44.78538176044822,
+          "map_ms": 19.498415291309357,
+          "publish_ms": 578.293623868376,
+          "target_weights_loaded": false,
+          "mapper_sha256": "f57dc3d14946fa30189ff340c080fd22fc450d874479af4e6e04417a56f57e8c",
+          "mode": "onetriangle",
+          "decoder_engine": "vllm-0.31.0",
+          "transport": "private-shared-filesystem-reference",
+          "decoder_request_ms": 847.9025918059051,
+          "request_ms": 1496.2639980949461
+        }
+      },
+      "correct": true
+    },
+    {
+      "case": 11,
+      "document_id": "test-v4-document-00003-486a297618",
+      "mode": "normal",
+      "expected": "10",
+      "status": 200,
+      "http_ms": 211.1857971176505,
+      "response": {
+        "id": "chatcmpl-faa1568273bd45679403a2679cf735e3",
+        "object": "chat.completion",
+        "created": 1791419526,
+        "model": "qwen3-32b",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "10"
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 1268,
+          "total_tokens": 1271,
+          "completion_tokens": 3,
+          "prompt_tokens_details": null,
+          "completion_tokens_details": null
+        },
+        "onetriangle": {
+          "context_tokens": 1211,
+          "imported_prefix_tokens": 0,
+          "target_prompt_tokens": 1268,
+          "mode": "normal",
+          "decoder_engine": "vllm-0.31.0",
+          "transport": "private-shared-filesystem-reference",
+          "decoder_request_ms": 201.4472670853138,
+          "request_ms": 206.06197603046894
+        }
+      },
+      "correct": true
+    },
+    {
+      "case": 12,
+      "document_id": "test-v4-document-00004-c3f33b1340",
+      "mode": "normal",
+      "expected": "rev-4642.877",
+      "status": 200,
+      "http_ms": 363.5098710656166,
+      "response": {
+        "id": "chatcmpl-39e42e47325e43c9b1e9338e6e50566d",
+        "object": "chat.completion",
+        "created": 1791419526,
+        "model": "qwen3-32b",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "rev-4642.877"
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 712,
+          "total_tokens": 723,
+          "completion_tokens": 11,
+          "prompt_tokens_details": null,
+          "completion_tokens_details": null
+        },
+        "onetriangle": {
+          "context_tokens": 660,
+          "imported_prefix_tokens": 0,
+          "target_prompt_tokens": 712,
+          "mode": "normal",
+          "decoder_engine": "vllm-0.31.0",
+          "transport": "private-shared-filesystem-reference",
+          "decoder_request_ms": 359.48375845327973,
+          "request_ms": 361.03468481451273
+        }
+      },
+      "correct": true
+    },
+    {
+      "case": 12,
+      "document_id": "test-v4-document-00004-c3f33b1340",
+      "mode": "onetriangle",
+      "expected": "rev-4642.877",
+      "status": 200,
+      "http_ms": 1047.9478761553764,
+      "response": {
+        "id": "chatcmpl-dd8ab93c415f4d7ca895599d10440310",
+        "object": "chat.completion",
+        "created": 1791419527,
+        "model": "qwen3-32b",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "rev-4642.877"
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 712,
+          "total_tokens": 723,
+          "completion_tokens": 11,
+          "prompt_tokens_details": null,
+          "completion_tokens_details": null
+        },
+        "onetriangle": {
+          "context_tokens": 660,
+          "imported_prefix_tokens": 656,
+          "target_prompt_tokens": 56,
+          "context_tail_tokens": 4,
+          "source_prefill_ms": 37.3931429348886,
+          "map_ms": 15.699455980211496,
+          "publish_ms": 241.11222429201007,
+          "target_weights_loaded": false,
+          "mapper_sha256": "f57dc3d14946fa30189ff340c080fd22fc450d874479af4e6e04417a56f57e8c",
+          "mode": "onetriangle",
+          "decoder_engine": "vllm-0.31.0",
+          "transport": "private-shared-filesystem-reference",
+          "decoder_request_ms": 749.4151550345123,
+          "request_ms": 1045.4429686069489
+        }
+      },
+      "correct": true
+    },
+    {
+      "case": 13,
+      "document_id": "test-v4-document-00004-c3f33b1340",
+      "mode": "onetriangle",
+      "expected": "Nora West",
+      "status": 200,
+      "http_ms": 849.3083473294973,
+      "response": {
+        "id": "chatcmpl-f755806672b8488b83f5311a89af3422",
+        "object": "chat.completion",
+        "created": 1791419528,
+        "model": "qwen3-32b",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "Nora West"
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 715,
+          "total_tokens": 719,
+          "completion_tokens": 4,
+          "prompt_tokens_details": null,
+          "completion_tokens_details": null
+        },
+        "onetriangle": {
+          "context_tokens": 660,
+          "imported_prefix_tokens": 656,
+          "target_prompt_tokens": 59,
+          "context_tail_tokens": 4,
+          "source_prefill_ms": 28.638903982937336,
+          "map_ms": 12.05576490610838,
+          "publish_ms": 243.8172921538353,
+          "target_weights_loaded": false,
+          "mapper_sha256": "f57dc3d14946fa30189ff340c080fd22fc450d874479af4e6e04417a56f57e8c",
+          "mode": "onetriangle",
+          "decoder_engine": "vllm-0.31.0",
+          "transport": "private-shared-filesystem-reference",
+          "decoder_request_ms": 554.7676561400294,
+          "request_ms": 844.9982651509345
+        }
+      },
+      "correct": true
+    },
+    {
+      "case": 13,
+      "document_id": "test-v4-document-00004-c3f33b1340",
+      "mode": "normal",
+      "expected": "Nora West",
+      "status": 200,
+      "http_ms": 177.17194790020585,
+      "response": {
+        "id": "chatcmpl-e22f94ba916b426badc687f5731cf63e",
+        "object": "chat.completion",
+        "created": 1791419528,
+        "model": "qwen3-32b",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "Nora West"
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 715,
+          "total_tokens": 719,
+          "completion_tokens": 4,
+          "prompt_tokens_details": null,
+          "completion_tokens_details": null
+        },
+        "onetriangle": {
+          "context_tokens": 660,
+          "imported_prefix_tokens": 0,
+          "target_prompt_tokens": 715,
+          "mode": "normal",
+          "decoder_engine": "vllm-0.31.0",
+          "transport": "private-shared-filesystem-reference",
+          "decoder_request_ms": 168.36978821083903,
+          "request_ms": 172.26218385621905
+        }
+      },
+      "correct": true
+    },
+    {
+      "case": 14,
+      "document_id": "test-v4-document-00004-c3f33b1340",
+      "mode": "normal",
+      "expected": "RB-758373-8406",
+      "status": 200,
+      "http_ms": 444.8903608135879,
+      "response": {
+        "id": "chatcmpl-61563bc2981c4d7e9297e514c48bfc8d",
+        "object": "chat.completion",
+        "created": 1791419529,
+        "model": "qwen3-32b",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "RB-758373-8406"
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 716,
+          "total_tokens": 730,
+          "completion_tokens": 14,
+          "prompt_tokens_details": null,
+          "completion_tokens_details": null
+        },
+        "onetriangle": {
+          "context_tokens": 660,
+          "imported_prefix_tokens": 0,
+          "target_prompt_tokens": 716,
+          "mode": "normal",
+          "decoder_engine": "vllm-0.31.0",
+          "transport": "private-shared-filesystem-reference",
+          "decoder_request_ms": 439.7315923124552,
+          "request_ms": 441.7754001915455
+        }
+      },
+      "correct": true
+    },
+    {
+      "case": 14,
+      "document_id": "test-v4-document-00004-c3f33b1340",
+      "mode": "onetriangle",
+      "expected": "RB-758373-8406",
+      "status": 200,
+      "http_ms": 1118.298321031034,
+      "response": {
+        "id": "chatcmpl-4db6339727ef4956b3d89615d38f8c06",
+        "object": "chat.completion",
+        "created": 1791419530,
+        "model": "qwen3-32b",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "RB-758373-8406"
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 716,
+          "total_tokens": 730,
+          "completion_tokens": 14,
+          "prompt_tokens_details": null,
+          "completion_tokens_details": null
+        },
+        "onetriangle": {
+          "context_tokens": 660,
+          "imported_prefix_tokens": 656,
+          "target_prompt_tokens": 60,
+          "context_tail_tokens": 4,
+          "source_prefill_ms": 28.46332686021924,
+          "map_ms": 11.46979397162795,
+          "publish_ms": 240.98576419055462,
+          "target_weights_loaded": false,
+          "mapper_sha256": "f57dc3d14946fa30189ff340c080fd22fc450d874479af4e6e04417a56f57e8c",
+          "mode": "onetriangle",
+          "decoder_engine": "vllm-0.31.0",
+          "transport": "private-shared-filesystem-reference",
+          "decoder_request_ms": 831.3692486844957,
+          "request_ms": 1114.831309299916
+        }
+      },
+      "correct": true
+    },
+    {
+      "case": 15,
+      "document_id": "test-v4-document-00004-c3f33b1340",
+      "mode": "onetriangle",
+      "expected": "11",
+      "status": 200,
+      "http_ms": 818.6951447278261,
+      "response": {
+        "id": "chatcmpl-2b66523413744dcc80121825a8cea5f1",
+        "object": "chat.completion",
+        "created": 1791419531,
+        "model": "qwen3-32b",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "11"
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 716,
+          "total_tokens": 719,
+          "completion_tokens": 3,
+          "prompt_tokens_details": null,
+          "completion_tokens_details": null
+        },
+        "onetriangle": {
+          "context_tokens": 660,
+          "imported_prefix_tokens": 656,
+          "target_prompt_tokens": 60,
+          "context_tail_tokens": 4,
+          "source_prefill_ms": 28.529122937470675,
+          "map_ms": 11.141193099319935,
+          "publish_ms": 241.2784742191434,
+          "target_weights_loaded": false,
+          "mapper_sha256": "f57dc3d14946fa30189ff340c080fd22fc450d874479af4e6e04417a56f57e8c",
+          "mode": "onetriangle",
+          "decoder_engine": "vllm-0.31.0",
+          "transport": "private-shared-filesystem-reference",
+          "decoder_request_ms": 530.6827109307051,
+          "request_ms": 814.4318428821862
+        }
+      },
+      "correct": true
+    },
+    {
+      "case": 15,
+      "document_id": "test-v4-document-00004-c3f33b1340",
+      "mode": "normal",
+      "expected": "11",
+      "status": 200,
+      "http_ms": 148.64380098879337,
+      "response": {
+        "id": "chatcmpl-45c04664a13a4947a9c42ff96086b8dc",
+        "object": "chat.completion",
+        "created": 1791419531,
+        "model": "qwen3-32b",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "11"
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 716,
+          "total_tokens": 719,
+          "completion_tokens": 3,
+          "prompt_tokens_details": null,
+          "completion_tokens_details": null
+        },
+        "onetriangle": {
+          "context_tokens": 660,
+          "imported_prefix_tokens": 0,
+          "target_prompt_tokens": 716,
+          "mode": "normal",
+          "decoder_engine": "vllm-0.31.0",
+          "transport": "private-shared-filesystem-reference",
+          "decoder_request_ms": 141.36237697675824,
+          "request_ms": 143.7577181495726
+        }
+      },
+      "correct": true
+    },
+    {
+      "case": 16,
+      "document_id": "test-v4-document-00005-0c44806136",
+      "mode": "normal",
+      "expected": "rev-7544.548",
+      "status": 200,
+      "http_ms": 535.4376141913235,
+      "response": {
+        "id": "chatcmpl-c827910f700945119a5546c9addb03fe",
+        "object": "chat.completion",
+        "created": 1791419531,
+        "model": "qwen3-32b",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "rev-7544.548"
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 2303,
+          "total_tokens": 2314,
+          "completion_tokens": 11,
+          "prompt_tokens_details": null,
+          "completion_tokens_details": null
+        },
+        "onetriangle": {
+          "context_tokens": 2252,
+          "imported_prefix_tokens": 0,
+          "target_prompt_tokens": 2303,
+          "mode": "normal",
+          "decoder_engine": "vllm-0.31.0",
+          "transport": "private-shared-filesystem-reference",
+          "decoder_request_ms": 527.3997257463634,
+          "request_ms": 532.8533612191677
+        }
+      },
+      "correct": true
+    },
+    {
+      "case": 16,
+      "document_id": "test-v4-document-00005-0c44806136",
+      "mode": "onetriangle",
+      "expected": "rev-7544.548",
+      "status": 200,
+      "http_ms": 2822.6366620510817,
+      "response": {
+        "id": "chatcmpl-6677c872c87d4e4d8374b49be951f2ec",
+        "object": "chat.completion",
+        "created": 1791419534,
+        "model": "qwen3-32b",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "rev-7544.548"
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 2303,
+          "total_tokens": 2314,
+          "completion_tokens": 11,
+          "prompt_tokens_details": null,
+          "completion_tokens_details": null
+        },
+        "onetriangle": {
+          "context_tokens": 2252,
+          "imported_prefix_tokens": 2240,
+          "target_prompt_tokens": 63,
+          "context_tail_tokens": 12,
+          "source_prefill_ms": 83.61331792548299,
+          "map_ms": 26.396281085908413,
+          "publish_ms": 1014.5688089542091,
+          "target_weights_loaded": false,
+          "mapper_sha256": "f57dc3d14946fa30189ff340c080fd22fc450d874479af4e6e04417a56f57e8c",
+          "mode": "onetriangle",
+          "decoder_engine": "vllm-0.31.0",
+          "transport": "private-shared-filesystem-reference",
+          "decoder_request_ms": 1689.9284259416163,
+          "request_ms": 2819.882187061012
+        }
+      },
+      "correct": true
+    },
+    {
+      "case": 17,
+      "document_id": "test-v4-document-00005-0c44806136",
+      "mode": "onetriangle",
+      "expected": "Pia Frost",
+      "status": 200,
+      "http_ms": 2328.5876656882465,
+      "response": {
+        "id": "chatcmpl-5c033da298c6499bb655d703818ba7c3",
+        "object": "chat.completion",
+        "created": 1791419536,
+        "model": "qwen3-32b",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "Pia Frost"
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 2306,
+          "total_tokens": 2310,
+          "completion_tokens": 4,
+          "prompt_tokens_details": null,
+          "completion_tokens_details": null
+        },
+        "onetriangle": {
+          "context_tokens": 2252,
+          "imported_prefix_tokens": 2240,
+          "target_prompt_tokens": 66,
+          "context_tail_tokens": 12,
+          "source_prefill_ms": 80.86058218032122,
+          "map_ms": 23.78020714968443,
+          "publish_ms": 735.2914228104055,
+          "target_weights_loaded": false,
+          "mapper_sha256": "f57dc3d14946fa30189ff340c080fd22fc450d874479af4e6e04417a56f57e8c",
+          "mode": "onetriangle",
+          "decoder_engine": "vllm-0.31.0",
+          "transport": "private-shared-filesystem-reference",
+          "decoder_request_ms": 1480.1873657852411,
+          "request_ms": 2325.318163726479
+        }
+      },
+      "correct": true
+    },
+    {
+      "case": 17,
+      "document_id": "test-v4-document-00005-0c44806136",
+      "mode": "normal",
+      "expected": "Pia Frost",
+      "status": 200,
+      "http_ms": 342.2170407138765,
+      "response": {
+        "id": "chatcmpl-2e148dca2ee9456e9b9463c0b75bcb1d",
+        "object": "chat.completion",
+        "created": 1791419537,
+        "model": "qwen3-32b",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "Pia Frost"
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 2306,
+          "total_tokens": 2310,
+          "completion_tokens": 4,
+          "prompt_tokens_details": null,
+          "completion_tokens_details": null
+        },
+        "onetriangle": {
+          "context_tokens": 2252,
+          "imported_prefix_tokens": 0,
+          "target_prompt_tokens": 2306,
+          "mode": "normal",
+          "decoder_engine": "vllm-0.31.0",
+          "transport": "private-shared-filesystem-reference",
+          "decoder_request_ms": 335.80405032262206,
+          "request_ms": 339.828884229064
+        }
+      },
+      "correct": true
+    },
+    {
+      "case": 18,
+      "document_id": "test-v4-document-00005-0c44806136",
+      "mode": "normal",
+      "expected": "RB-333064-3108",
+      "status": 200,
+      "http_ms": 624.4954159483314,
+      "response": {
+        "id": "chatcmpl-1c5701e287504832b5f6fd3010fa9233",
+        "object": "chat.completion",
+        "created": 1791419537,
+        "model": "qwen3-32b",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "RB-333064-3108"
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 2308,
+          "total_tokens": 2322,
+          "completion_tokens": 14,
+          "prompt_tokens_details": null,
+          "completion_tokens_details": null
+        },
+        "onetriangle": {
+          "context_tokens": 2252,
+          "imported_prefix_tokens": 0,
+          "target_prompt_tokens": 2308,
+          "mode": "normal",
+          "decoder_engine": "vllm-0.31.0",
+          "transport": "private-shared-filesystem-reference",
+          "decoder_request_ms": 618.388470262289,
+          "request_ms": 622.1356461755931
+        }
+      },
+      "correct": true
+    },
+    {
+      "case": 18,
+      "document_id": "test-v4-document-00005-0c44806136",
+      "mode": "onetriangle",
+      "expected": "RB-333064-3108",
+      "status": 200,
+      "http_ms": 2613.703474868089,
+      "response": {
+        "id": "chatcmpl-5534878c09fc465ba70ccd55796d80d3",
+        "object": "chat.completion",
+        "created": 1791419540,
+        "model": "qwen3-32b",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "RB-333064-3108"
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 2308,
+          "total_tokens": 2322,
+          "completion_tokens": 14,
+          "prompt_tokens_details": null,
+          "completion_tokens_details": null
+        },
+        "onetriangle": {
+          "context_tokens": 2252,
+          "imported_prefix_tokens": 2240,
+          "target_prompt_tokens": 68,
+          "context_tail_tokens": 12,
+          "source_prefill_ms": 80.94838913530111,
+          "map_ms": 23.926873225718737,
+          "publish_ms": 729.2121658101678,
+          "target_weights_loaded": false,
+          "mapper_sha256": "f57dc3d14946fa30189ff340c080fd22fc450d874479af4e6e04417a56f57e8c",
+          "mode": "onetriangle",
+          "decoder_engine": "vllm-0.31.0",
+          "transport": "private-shared-filesystem-reference",
+          "decoder_request_ms": 1773.884111084044,
+          "request_ms": 2611.5920040756464
+        }
+      },
+      "correct": true
+    },
+    {
+      "case": 19,
+      "document_id": "test-v4-document-00005-0c44806136",
+      "mode": "onetriangle",
+      "expected": "15",
+      "status": 200,
+      "http_ms": 2298.711450304836,
+      "response": {
+        "id": "chatcmpl-0869862af2c64e2bb919f2c36584423e",
+        "object": "chat.completion",
+        "created": 1791419542,
+        "model": "qwen3-32b",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "15"
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 2307,
+          "total_tokens": 2310,
+          "completion_tokens": 3,
+          "prompt_tokens_details": null,
+          "completion_tokens_details": null
+        },
+        "onetriangle": {
+          "context_tokens": 2252,
+          "imported_prefix_tokens": 2240,
+          "target_prompt_tokens": 67,
+          "context_tail_tokens": 12,
+          "source_prefill_ms": 80.93353314325213,
+          "map_ms": 24.024201557040215,
+          "publish_ms": 734.7565144300461,
+          "target_weights_loaded": false,
+          "mapper_sha256": "f57dc3d14946fa30189ff340c080fd22fc450d874479af4e6e04417a56f57e8c",
+          "mode": "onetriangle",
+          "decoder_engine": "vllm-0.31.0",
+          "transport": "private-shared-filesystem-reference",
+          "decoder_request_ms": 1450.0215603038669,
+          "request_ms": 2295.025233179331
+        }
+      },
+      "correct": true
+    },
+    {
+      "case": 19,
+      "document_id": "test-v4-document-00005-0c44806136",
+      "mode": "normal",
+      "expected": "15",
+      "status": 200,
+      "http_ms": 319.16650012135506,
+      "response": {
+        "id": "chatcmpl-fbf102c2bb574908b57f079197d18137",
+        "object": "chat.completion",
+        "created": 1791419543,
+        "model": "qwen3-32b",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "15"
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 2307,
+          "total_tokens": 2310,
+          "completion_tokens": 3,
+          "prompt_tokens_details": null,
+          "completion_tokens_details": null
+        },
+        "onetriangle": {
+          "context_tokens": 2252,
+          "imported_prefix_tokens": 0,
+          "target_prompt_tokens": 2307,
+          "mode": "normal",
+          "decoder_engine": "vllm-0.31.0",
+          "transport": "private-shared-filesystem-reference",
+          "decoder_request_ms": 310.1597740314901,
+          "request_ms": 315.3276848606765
+        }
+      },
+      "correct": true
+    },
+    {
+      "case": 20,
+      "document_id": "test-v4-document-00006-49a5f123f3",
+      "mode": "normal",
+      "expected": "rev-9003.919",
+      "status": 200,
+      "http_ms": 437.7305652014911,
+      "response": {
+        "id": "chatcmpl-f37df1b1b0c24eb789c15cbdd04bcbef",
+        "object": "chat.completion",
+        "created": 1791419543,
+        "model": "qwen3-32b",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "rev-9003.919"
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 1334,
+          "total_tokens": 1345,
+          "completion_tokens": 11,
+          "prompt_tokens_details": null,
+          "completion_tokens_details": null
+        },
+        "onetriangle": {
+          "context_tokens": 1282,
+          "imported_prefix_tokens": 0,
+          "target_prompt_tokens": 1334,
+          "mode": "normal",
+          "decoder_engine": "vllm-0.31.0",
+          "transport": "private-shared-filesystem-reference",
+          "decoder_request_ms": 432.60845029726624,
+          "request_ms": 435.3926768526435
+        }
+      },
+      "correct": true
+    },
+    {
+      "case": 20,
+      "document_id": "test-v4-document-00006-49a5f123f3",
+      "mode": "onetriangle",
+      "expected": "rev-9003.919",
+      "status": 200,
+      "http_ms": 1643.4612581506371,
+      "response": {
+        "id": "chatcmpl-e3f2a5edda3e437b8dedf50f5a0b23c1",
+        "object": "chat.completion",
+        "created": 1791419545,
+        "model": "qwen3-32b",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "rev-9003.919"
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 1334,
+          "total_tokens": 1345,
+          "completion_tokens": 11,
+          "prompt_tokens_details": null,
+          "completion_tokens_details": null
+        },
+        "onetriangle": {
+          "context_tokens": 1282,
+          "imported_prefix_tokens": 1280,
+          "target_prompt_tokens": 54,
+          "context_tail_tokens": 2,
+          "source_prefill_ms": 54.169578012079,
+          "map_ms": 20.148866809904575,
+          "publish_ms": 437.2847359627485,
+          "target_weights_loaded": false,
+          "mapper_sha256": "f57dc3d14946fa30189ff340c080fd22fc450d874479af4e6e04417a56f57e8c",
+          "mode": "onetriangle",
+          "decoder_engine": "vllm-0.31.0",
+          "transport": "private-shared-filesystem-reference",
+          "decoder_request_ms": 1125.318021979183,
+          "request_ms": 1640.8134899102151
+        }
+      },
+      "correct": true
+    },
+    {
+      "case": 21,
+      "document_id": "test-v4-document-00006-49a5f123f3",
+      "mode": "onetriangle",
+      "expected": "Omar Ives",
+      "status": 200,
+      "http_ms": 1534.8607101477683,
+      "response": {
+        "id": "chatcmpl-7b543b36b8b842b587d5a8b6d171f259",
+        "object": "chat.completion",
+        "created": 1791419546,
+        "model": "qwen3-32b",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "Omar Ives"
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 1337,
+          "total_tokens": 1342,
+          "completion_tokens": 5,
+          "prompt_tokens_details": null,
+          "completion_tokens_details": null
+        },
+        "onetriangle": {
+          "context_tokens": 1282,
+          "imported_prefix_tokens": 1280,
+          "target_prompt_tokens": 57,
+          "context_tail_tokens": 2,
+          "source_prefill_ms": 48.766384832561016,
+          "map_ms": 19.75186401978135,
+          "publish_ms": 494.6030271239579,
+          "target_weights_loaded": false,
+          "mapper_sha256": "f57dc3d14946fa30189ff340c080fd22fc450d874479af4e6e04417a56f57e8c",
+          "mode": "onetriangle",
+          "decoder_engine": "vllm-0.31.0",
+          "transport": "private-shared-filesystem-reference",
+          "decoder_request_ms": 962.5211041420698,
+          "request_ms": 1530.8082550764084
+        }
+      },
+      "correct": true
+    },
+    {
+      "case": 21,
+      "document_id": "test-v4-document-00006-49a5f123f3",
+      "mode": "normal",
+      "expected": "Omar Ives",
+      "status": 200,
+      "http_ms": 270.73099883273244,
+      "response": {
+        "id": "chatcmpl-bff9c0fc10284060b47c4d7915c98870",
+        "object": "chat.completion",
+        "created": 1791419547,
+        "model": "qwen3-32b",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "Omar Ives"
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 1337,
+          "total_tokens": 1342,
+          "completion_tokens": 5,
+          "prompt_tokens_details": null,
+          "completion_tokens_details": null
+        },
+        "onetriangle": {
+          "context_tokens": 1282,
+          "imported_prefix_tokens": 0,
+          "target_prompt_tokens": 1337,
+          "mode": "normal",
+          "decoder_engine": "vllm-0.31.0",
+          "transport": "private-shared-filesystem-reference",
+          "decoder_request_ms": 262.6401539891958,
+          "request_ms": 267.0492702163756
+        }
+      },
+      "correct": true
+    },
+    {
+      "case": 22,
+      "document_id": "test-v4-document-00006-49a5f123f3",
+      "mode": "normal",
+      "expected": "RB-756480-6535",
+      "status": 200,
+      "http_ms": 519.635088276118,
+      "response": {
+        "id": "chatcmpl-33b6b2606f364e5696685d986ed06151",
+        "object": "chat.completion",
+        "created": 1791419547,
+        "model": "qwen3-32b",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "RB-756480-6535"
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 1338,
+          "total_tokens": 1352,
+          "completion_tokens": 14,
+          "prompt_tokens_details": null,
+          "completion_tokens_details": null
+        },
+        "onetriangle": {
+          "context_tokens": 1282,
+          "imported_prefix_tokens": 0,
+          "target_prompt_tokens": 1338,
+          "mode": "normal",
+          "decoder_engine": "vllm-0.31.0",
+          "transport": "private-shared-filesystem-reference",
+          "decoder_request_ms": 512.6240681856871,
+          "request_ms": 516.408952884376
+        }
+      },
+      "correct": true
+    },
+    {
+      "case": 22,
+      "document_id": "test-v4-document-00006-49a5f123f3",
+      "mode": "onetriangle",
+      "expected": "RB-756480-6535",
+      "status": 200,
+      "http_ms": 1733.8237161748111,
+      "response": {
+        "id": "chatcmpl-733ba8acc6644b319f3f3dc54af4ea3b",
+        "object": "chat.completion",
+        "created": 1791419549,
+        "model": "qwen3-32b",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "RB-756480-6535"
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 1338,
+          "total_tokens": 1352,
+          "completion_tokens": 14,
+          "prompt_tokens_details": null,
+          "completion_tokens_details": null
+        },
+        "onetriangle": {
+          "context_tokens": 1282,
+          "imported_prefix_tokens": 1280,
+          "target_prompt_tokens": 58,
+          "context_tail_tokens": 2,
+          "source_prefill_ms": 48.1974808499217,
+          "map_ms": 15.380342956632376,
+          "publish_ms": 442.8620128892362,
+          "target_weights_loaded": false,
+          "mapper_sha256": "f57dc3d14946fa30189ff340c080fd22fc450d874479af4e6e04417a56f57e8c",
+          "mode": "onetriangle",
+          "decoder_engine": "vllm-0.31.0",
+          "transport": "private-shared-filesystem-reference",
+          "decoder_request_ms": 1221.8369548209012,
+          "request_ms": 1731.0293386690319
+        }
+      },
+      "correct": true
+    },
+    {
+      "case": 23,
+      "document_id": "test-v4-document-00006-49a5f123f3",
+      "mode": "onetriangle",
+      "expected": "5",
+      "status": 200,
+      "http_ms": 1398.3779749833047,
+      "response": {
+        "id": "chatcmpl-a3a76aa769794cd8995ab880dd5f5652",
+        "object": "chat.completion",
+        "created": 1791419550,
+        "model": "qwen3-32b",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "5"
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 1338,
+          "total_tokens": 1340,
+          "completion_tokens": 2,
+          "prompt_tokens_details": null,
+          "completion_tokens_details": null
+        },
+        "onetriangle": {
+          "context_tokens": 1282,
+          "imported_prefix_tokens": 1280,
+          "target_prompt_tokens": 58,
+          "context_tail_tokens": 2,
+          "source_prefill_ms": 48.048737924546,
+          "map_ms": 15.94766229391098,
+          "publish_ms": 440.7407189719379,
+          "target_weights_loaded": false,
+          "mapper_sha256": "f57dc3d14946fa30189ff340c080fd22fc450d874479af4e6e04417a56f57e8c",
+          "mode": "onetriangle",
+          "decoder_engine": "vllm-0.31.0",
+          "transport": "private-shared-filesystem-reference",
+          "decoder_request_ms": 884.6886847168207,
+          "request_ms": 1394.151512067765
+        }
+      },
+      "correct": true
+    },
+    {
+      "case": 23,
+      "document_id": "test-v4-document-00006-49a5f123f3",
+      "mode": "normal",
+      "expected": "5",
+      "status": 200,
+      "http_ms": 186.26636127009988,
+      "response": {
+        "id": "chatcmpl-bc69b615f8844f3484445339e48d4d71",
+        "object": "chat.completion",
+        "created": 1791419550,
+        "model": "qwen3-32b",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "5"
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 1338,
+          "total_tokens": 1340,
+          "completion_tokens": 2,
+          "prompt_tokens_details": null,
+          "completion_tokens_details": null
+        },
+        "onetriangle": {
+          "context_tokens": 1282,
+          "imported_prefix_tokens": 0,
+          "target_prompt_tokens": 1338,
+          "mode": "normal",
+          "decoder_engine": "vllm-0.31.0",
+          "transport": "private-shared-filesystem-reference",
+          "decoder_request_ms": 177.27249907329679,
+          "request_ms": 182.67108919098973
+        }
+      },
+      "correct": true
+    },
+    {
+      "case": 24,
+      "document_id": "test-v4-document-00007-7b87c2f3f5",
+      "mode": "normal",
+      "expected": "rev-0338.812",
+      "status": 200,
+      "http_ms": 478.0828636139631,
+      "response": {
+        "id": "chatcmpl-36d405281afa44178760892c3e18de82",
+        "object": "chat.completion",
+        "created": 1791419551,
+        "model": "qwen3-32b",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "rev-0338.812"
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 1774,
+          "total_tokens": 1785,
+          "completion_tokens": 11,
+          "prompt_tokens_details": null,
+          "completion_tokens_details": null
+        },
+        "onetriangle": {
+          "context_tokens": 1722,
+          "imported_prefix_tokens": 0,
+          "target_prompt_tokens": 1774,
+          "mode": "normal",
+          "decoder_engine": "vllm-0.31.0",
+          "transport": "private-shared-filesystem-reference",
+          "decoder_request_ms": 469.80402199551463,
+          "request_ms": 474.74231803789735
+        }
+      },
+      "correct": true
+    },
+    {
+      "case": 24,
+      "document_id": "test-v4-document-00007-7b87c2f3f5",
+      "mode": "onetriangle",
+      "expected": "rev-0338.812",
+      "status": 200,
+      "http_ms": 2050.514983944595,
+      "response": {
+        "id": "chatcmpl-967d23c75afd4fb78a1392366a318ff8",
+        "object": "chat.completion",
+        "created": 1791419553,
+        "model": "qwen3-32b",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "rev-0338.812"
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 1774,
+          "total_tokens": 1785,
+          "completion_tokens": 11,
+          "prompt_tokens_details": null,
+          "completion_tokens_details": null
+        },
+        "onetriangle": {
+          "context_tokens": 1722,
+          "imported_prefix_tokens": 1712,
+          "target_prompt_tokens": 62,
+          "context_tail_tokens": 10,
+          "source_prefill_ms": 69.18267393484712,
+          "map_ms": 23.79902731627226,
+          "publish_ms": 573.5717928037047,
+          "target_weights_loaded": false,
+          "mapper_sha256": "f57dc3d14946fa30189ff340c080fd22fc450d874479af4e6e04417a56f57e8c",
+          "mode": "onetriangle",
+          "decoder_engine": "vllm-0.31.0",
+          "transport": "private-shared-filesystem-reference",
+          "decoder_request_ms": 1377.3793065920472,
+          "request_ms": 2047.7864700369537
+        }
+      },
+      "correct": true
+    },
+    {
+      "case": 25,
+      "document_id": "test-v4-document-00007-7b87c2f3f5",
+      "mode": "onetriangle",
+      "expected": "Lena Stone",
+      "status": 200,
+      "http_ms": 1859.3693948350847,
+      "response": {
+        "id": "chatcmpl-e3543148b3e34a75ac59e55017dc46c8",
+        "object": "chat.completion",
+        "created": 1791419555,
+        "model": "qwen3-32b",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "Lena Stone"
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 1777,
+          "total_tokens": 1781,
+          "completion_tokens": 4,
+          "prompt_tokens_details": null,
+          "completion_tokens_details": null
+        },
+        "onetriangle": {
+          "context_tokens": 1722,
+          "imported_prefix_tokens": 1712,
+          "target_prompt_tokens": 65,
+          "context_tail_tokens": 10,
+          "source_prefill_ms": 62.06395057961345,
+          "map_ms": 19.203680101782084,
+          "publish_ms": 571.6552729718387,
+          "target_weights_loaded": false,
+          "mapper_sha256": "f57dc3d14946fa30189ff340c080fd22fc450d874479af4e6e04417a56f57e8c",
+          "mode": "onetriangle",
+          "decoder_engine": "vllm-0.31.0",
+          "transport": "private-shared-filesystem-reference",
+          "decoder_request_ms": 1191.4654639549553,
+          "request_ms": 1855.3773928433657
+        }
+      },
+      "correct": true
+    },
+    {
+      "case": 25,
+      "document_id": "test-v4-document-00007-7b87c2f3f5",
+      "mode": "normal",
+      "expected": "Lena Stone",
+      "status": 200,
+      "http_ms": 285.8374807983637,
+      "response": {
+        "id": "chatcmpl-a789fa030fb74266bc85d040d994d4a0",
+        "object": "chat.completion",
+        "created": 1791419555,
+        "model": "qwen3-32b",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "Lena Stone"
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 1777,
+          "total_tokens": 1781,
+          "completion_tokens": 4,
+          "prompt_tokens_details": null,
+          "completion_tokens_details": null
+        },
+        "onetriangle": {
+          "context_tokens": 1722,
+          "imported_prefix_tokens": 0,
+          "target_prompt_tokens": 1777,
+          "mode": "normal",
+          "decoder_engine": "vllm-0.31.0",
+          "transport": "private-shared-filesystem-reference",
+          "decoder_request_ms": 276.2561161071062,
+          "request_ms": 281.91629564389586
+        }
+      },
+      "correct": true
+    },
+    {
+      "case": 26,
+      "document_id": "test-v4-document-00007-7b87c2f3f5",
+      "mode": "normal",
+      "expected": "RB-173033-3099",
+      "status": 200,
+      "http_ms": 566.9069322757423,
+      "response": {
+        "id": "chatcmpl-7537af83b1b04494b3694942fd5e43fa",
+        "object": "chat.completion",
+        "created": 1791419556,
+        "model": "qwen3-32b",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "RB-173033-3099"
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 1778,
+          "total_tokens": 1792,
+          "completion_tokens": 14,
+          "prompt_tokens_details": null,
+          "completion_tokens_details": null
+        },
+        "onetriangle": {
+          "context_tokens": 1722,
+          "imported_prefix_tokens": 0,
+          "target_prompt_tokens": 1778,
+          "mode": "normal",
+          "decoder_engine": "vllm-0.31.0",
+          "transport": "private-shared-filesystem-reference",
+          "decoder_request_ms": 559.843233320862,
+          "request_ms": 563.4734039194882
+        }
+      },
+      "correct": true
+    },
+    {
+      "case": 26,
+      "document_id": "test-v4-document-00007-7b87c2f3f5",
+      "mode": "onetriangle",
+      "expected": "RB-173033-3099",
+      "status": 200,
+      "http_ms": 2122.021131683141,
+      "response": {
+        "id": "chatcmpl-235af16bd3b442ff90421161a56ff278",
+        "object": "chat.completion",
+        "created": 1791419558,
+        "model": "qwen3-32b",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "RB-173033-3099"
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 1778,
+          "total_tokens": 1792,
+          "completion_tokens": 14,
+          "prompt_tokens_details": null,
+          "completion_tokens_details": null
+        },
+        "onetriangle": {
+          "context_tokens": 1722,
+          "imported_prefix_tokens": 1712,
+          "target_prompt_tokens": 66,
+          "context_tail_tokens": 10,
+          "source_prefill_ms": 61.34951626881957,
+          "map_ms": 19.10166861489415,
+          "publish_ms": 570.6773553974926,
+          "target_weights_loaded": false,
+          "mapper_sha256": "f57dc3d14946fa30189ff340c080fd22fc450d874479af4e6e04417a56f57e8c",
+          "mode": "onetriangle",
+          "decoder_engine": "vllm-0.31.0",
+          "transport": "private-shared-filesystem-reference",
+          "decoder_request_ms": 1465.4175429604948,
+          "request_ms": 2119.42264996469
+        }
+      },
+      "correct": true
+    },
+    {
+      "case": 27,
+      "document_id": "test-v4-document-00007-7b87c2f3f5",
+      "mode": "onetriangle",
+      "expected": "8",
+      "status": 200,
+      "http_ms": 2251.2614890001714,
+      "response": {
+        "id": "chatcmpl-67b266976a1e4c69945366334e36d204",
+        "object": "chat.completion",
+        "created": 1791419560,
+        "model": "qwen3-32b",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "8"
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 1778,
+          "total_tokens": 1780,
+          "completion_tokens": 2,
+          "prompt_tokens_details": null,
+          "completion_tokens_details": null
+        },
+        "onetriangle": {
+          "context_tokens": 1722,
+          "imported_prefix_tokens": 1712,
+          "target_prompt_tokens": 66,
+          "context_tail_tokens": 10,
+          "source_prefill_ms": 61.976064927875996,
+          "map_ms": 22.74641813710332,
+          "publish_ms": 1028.5432250238955,
+          "target_weights_loaded": false,
+          "mapper_sha256": "f57dc3d14946fa30189ff340c080fd22fc450d874479af4e6e04417a56f57e8c",
+          "mode": "onetriangle",
+          "decoder_engine": "vllm-0.31.0",
+          "transport": "private-shared-filesystem-reference",
+          "decoder_request_ms": 1127.3101391270757,
+          "request_ms": 2247.2255169413984
+        }
+      },
+      "correct": true
+    },
+    {
+      "case": 27,
+      "document_id": "test-v4-document-00007-7b87c2f3f5",
+      "mode": "normal",
+      "expected": "8",
+      "status": 200,
+      "http_ms": 229.94831716641784,
+      "response": {
+        "id": "chatcmpl-1bff7f067a3b49e683b19dce8d5da437",
+        "object": "chat.completion",
+        "created": 1791419560,
+        "model": "qwen3-32b",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "8"
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 1778,
+          "total_tokens": 1780,
+          "completion_tokens": 2,
+          "prompt_tokens_details": null,
+          "completion_tokens_details": null
+        },
+        "onetriangle": {
+          "context_tokens": 1722,
+          "imported_prefix_tokens": 0,
+          "target_prompt_tokens": 1778,
+          "mode": "normal",
+          "decoder_engine": "vllm-0.31.0",
+          "transport": "private-shared-filesystem-reference",
+          "decoder_request_ms": 221.8832396902144,
+          "request_ms": 226.3124119490385
+        }
+      },
+      "correct": true
+    },
+    {
+      "case": 28,
+      "document_id": "test-v4-document-00008-dca2d49df9",
+      "mode": "normal",
+      "expected": "rev-3249.823",
+      "status": 200,
+      "http_ms": 474.52762397006154,
+      "response": {
+        "id": "chatcmpl-54aeab24f3c244db9badde58b18d98f9",
+        "object": "chat.completion",
+        "created": 1791419561,
+        "model": "qwen3-32b",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "rev-3249.823"
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 1755,
+          "total_tokens": 1766,
+          "completion_tokens": 11,
+          "prompt_tokens_details": null,
+          "completion_tokens_details": null
+        },
+        "onetriangle": {
+          "context_tokens": 1703,
+          "imported_prefix_tokens": 0,
+          "target_prompt_tokens": 1755,
+          "mode": "normal",
+          "decoder_engine": "vllm-0.31.0",
+          "transport": "private-shared-filesystem-reference",
+          "decoder_request_ms": 467.4011506140232,
+          "request_ms": 471.8358009122312
+        }
+      },
+      "correct": true
+    },
+    {
+      "case": 28,
+      "document_id": "test-v4-document-00008-dca2d49df9",
+      "mode": "onetriangle",
+      "expected": "rev-3249.823",
+      "status": 200,
+      "http_ms": 2029.5179192908108,
+      "response": {
+        "id": "chatcmpl-be448a6b6e1c47eda13cecd0e671b21b",
+        "object": "chat.completion",
+        "created": 1791419563,
+        "model": "qwen3-32b",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "rev-3249.823"
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 1755,
+          "total_tokens": 1766,
+          "completion_tokens": 11,
+          "prompt_tokens_details": null,
+          "completion_tokens_details": null
+        },
+        "onetriangle": {
+          "context_tokens": 1703,
+          "imported_prefix_tokens": 1696,
+          "target_prompt_tokens": 59,
+          "context_tail_tokens": 7,
+          "source_prefill_ms": 63.324983697384596,
+          "map_ms": 19.263437017798424,
+          "publish_ms": 567.0678429305553,
+          "target_weights_loaded": false,
+          "mapper_sha256": "f57dc3d14946fa30189ff340c080fd22fc450d874479af4e6e04417a56f57e8c",
+          "mode": "onetriangle",
+          "decoder_engine": "vllm-0.31.0",
+          "transport": "private-shared-filesystem-reference",
+          "decoder_request_ms": 1374.2849249392748,
+          "request_ms": 2026.9605088979006
+        }
+      },
+      "correct": true
+    },
+    {
+      "case": 29,
+      "document_id": "test-v4-document-00008-dca2d49df9",
+      "mode": "onetriangle",
+      "expected": "Toby Bell",
+      "status": 200,
+      "http_ms": 1852.8963150456548,
+      "response": {
+        "id": "chatcmpl-81715638ffe5497e8ccaf8ec4d3ce326",
+        "object": "chat.completion",
+        "created": 1791419565,
+        "model": "qwen3-32b",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "Toby Bell"
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 1758,
+          "total_tokens": 1762,
+          "completion_tokens": 4,
+          "prompt_tokens_details": null,
+          "completion_tokens_details": null
+        },
+        "onetriangle": {
+          "context_tokens": 1703,
+          "imported_prefix_tokens": 1696,
+          "target_prompt_tokens": 62,
+          "context_tail_tokens": 7,
+          "source_prefill_ms": 61.08241202309728,
+          "map_ms": 19.14886711165309,
+          "publish_ms": 592.7945338189602,
+          "target_weights_loaded": false,
+          "mapper_sha256": "f57dc3d14946fa30189ff340c080fd22fc450d874479af4e6e04417a56f57e8c",
+          "mode": "onetriangle",
+          "decoder_engine": "vllm-0.31.0",
+          "transport": "private-shared-filesystem-reference",
+          "decoder_request_ms": 1171.1935508064926,
+          "request_ms": 1848.8145503215492
+        }
+      },
+      "correct": true
+    },
+    {
+      "case": 29,
+      "document_id": "test-v4-document-00008-dca2d49df9",
+      "mode": "normal",
+      "expected": "Toby Bell",
+      "status": 200,
+      "http_ms": 283.01486605778337,
+      "response": {
+        "id": "chatcmpl-1a7c13273db44989a33f9a1f3a348e0d",
+        "object": "chat.completion",
+        "created": 1791419565,
+        "model": "qwen3-32b",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "Toby Bell"
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 1758,
+          "total_tokens": 1762,
+          "completion_tokens": 4,
+          "prompt_tokens_details": null,
+          "completion_tokens_details": null
+        },
+        "onetriangle": {
+          "context_tokens": 1703,
+          "imported_prefix_tokens": 0,
+          "target_prompt_tokens": 1758,
+          "mode": "normal",
+          "decoder_engine": "vllm-0.31.0",
+          "transport": "private-shared-filesystem-reference",
+          "decoder_request_ms": 273.9538848400116,
+          "request_ms": 279.3251262046397
+        }
+      },
+      "correct": true
+    },
+    {
+      "case": 30,
+      "document_id": "test-v4-document-00008-dca2d49df9",
+      "mode": "normal",
+      "expected": "RB-780678-0755",
+      "status": 200,
+      "http_ms": 560.9209891408682,
+      "response": {
+        "id": "chatcmpl-38700ace31144a4f83392c97cdd77ed4",
+        "object": "chat.completion",
+        "created": 1791419565,
+        "model": "qwen3-32b",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "RB-780678-0755"
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 1759,
+          "total_tokens": 1773,
+          "completion_tokens": 14,
+          "prompt_tokens_details": null,
+          "completion_tokens_details": null
+        },
+        "onetriangle": {
+          "context_tokens": 1703,
+          "imported_prefix_tokens": 0,
+          "target_prompt_tokens": 1759,
+          "mode": "normal",
+          "decoder_engine": "vllm-0.31.0",
+          "transport": "private-shared-filesystem-reference",
+          "decoder_request_ms": 552.4830548092723,
+          "request_ms": 557.2059736587107
+        }
+      },
+      "correct": true
+    },
+    {
+      "case": 30,
+      "document_id": "test-v4-document-00008-dca2d49df9",
+      "mode": "onetriangle",
+      "expected": "RB-780678-0755",
+      "status": 200,
+      "http_ms": 2251.92209193483,
+      "response": {
+        "id": "chatcmpl-872fb38e38f94c2e9bfa1801934ff314",
+        "object": "chat.completion",
+        "created": 1791419568,
+        "model": "qwen3-32b",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "RB-780678-0755"
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 1759,
+          "total_tokens": 1773,
+          "completion_tokens": 14,
+          "prompt_tokens_details": null,
+          "completion_tokens_details": null
+        },
+        "onetriangle": {
+          "context_tokens": 1703,
+          "imported_prefix_tokens": 1696,
+          "target_prompt_tokens": 63,
+          "context_tail_tokens": 7,
+          "source_prefill_ms": 61.01482780650258,
+          "map_ms": 19.18776100501418,
+          "publish_ms": 565.4925317503512,
+          "target_weights_loaded": false,
+          "mapper_sha256": "f57dc3d14946fa30189ff340c080fd22fc450d874479af4e6e04417a56f57e8c",
+          "mode": "onetriangle",
+          "decoder_engine": "vllm-0.31.0",
+          "transport": "private-shared-filesystem-reference",
+          "decoder_request_ms": 1596.7350816354156,
+          "request_ms": 2248.423879034817
+        }
+      },
+      "correct": true
+    },
+    {
+      "case": 31,
+      "document_id": "test-v4-document-00008-dca2d49df9",
+      "mode": "onetriangle",
+      "expected": "25",
+      "status": 200,
+      "http_ms": 2114.784415345639,
+      "response": {
+        "id": "chatcmpl-a55fe7ed4e1b47758c2b2c0c43ce5a9b",
+        "object": "chat.completion",
+        "created": 1791419570,
+        "model": "qwen3-32b",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "25"
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 1759,
+          "total_tokens": 1762,
+          "completion_tokens": 3,
+          "prompt_tokens_details": null,
+          "completion_tokens_details": null
+        },
+        "onetriangle": {
+          "context_tokens": 1703,
+          "imported_prefix_tokens": 1696,
+          "target_prompt_tokens": 63,
+          "context_tail_tokens": 7,
+          "source_prefill_ms": 61.378790996968746,
+          "map_ms": 19.198803696781397,
+          "publish_ms": 584.8555429838598,
+          "target_weights_loaded": false,
+          "mapper_sha256": "f57dc3d14946fa30189ff340c080fd22fc450d874479af4e6e04417a56f57e8c",
+          "mode": "onetriangle",
+          "decoder_engine": "vllm-0.31.0",
+          "transport": "private-shared-filesystem-reference",
+          "decoder_request_ms": 1440.8770590089262,
+          "request_ms": 2110.7958359643817
+        }
+      },
+      "correct": true
+    },
+    {
+      "case": 31,
+      "document_id": "test-v4-document-00008-dca2d49df9",
+      "mode": "normal",
+      "expected": "25",
+      "status": 200,
+      "http_ms": 256.7879776470363,
+      "response": {
+        "id": "chatcmpl-75fb7e2e66bf435aadd0e6052cffee00",
+        "object": "chat.completion",
+        "created": 1791419570,
+        "model": "qwen3-32b",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "25"
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 1759,
+          "total_tokens": 1762,
+          "completion_tokens": 3,
+          "prompt_tokens_details": null,
+          "completion_tokens_details": null
+        },
+        "onetriangle": {
+          "context_tokens": 1703,
+          "imported_prefix_tokens": 0,
+          "target_prompt_tokens": 1759,
+          "mode": "normal",
+          "decoder_engine": "vllm-0.31.0",
+          "transport": "private-shared-filesystem-reference",
+          "decoder_request_ms": 246.89688393846154,
+          "request_ms": 253.03047569468617
+        }
+      },
+      "correct": true
+    }
+  ]
+}

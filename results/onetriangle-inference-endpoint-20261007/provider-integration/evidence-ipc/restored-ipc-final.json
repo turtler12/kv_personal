@@ -1,0 +1,101 @@
+{
+  "health": {
+    "status": "ready",
+    "ready": true,
+    "models_loaded": [
+      "qwen3-32b",
+      "qwen3-8b"
+    ],
+    "mappers_loaded": [
+      "qwen3-8b->qwen3-32b"
+    ],
+    "error": null
+  },
+  "response": {
+    "id": "chatcmpl-0bafa80a6405441d94ae095c451e6e20",
+    "object": "chat.completion",
+    "created": 1791444559,
+    "model": "qwen3-32b",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "rev-7197.744"
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 2328,
+      "completion_tokens": 11,
+      "total_tokens": 2339
+    },
+    "onetriangle": {
+      "mode": "onetriangle",
+      "token_ids": [
+        7282,
+        12,
+        22,
+        16,
+        24,
+        22,
+        13,
+        22,
+        19,
+        19,
+        151645
+      ],
+      "target_forward_lengths": [
+        51,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "forward_audit": "model_forward_pre_hook",
+      "sampling_policy": {
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_p": 1.0,
+        "top_k": 0,
+        "seed": null
+      },
+      "timing_ms": {
+        "tokenization": 10.45200601220131,
+        "source_prefill": 576.6120636835694,
+        "map": 549.3104020133615,
+        "cache_prepare": 3.5892222076654434,
+        "first_target_forward": 457.3600608855486,
+        "first_token": 1608.5527348332107,
+        "target_decode": 940.2319653891027,
+        "after_first_token": 471.0846529342234,
+        "total": 2066.1544310860336,
+        "request": 2079.637387767434
+      },
+      "mapper": {
+        "source": "qwen3-8b",
+        "target": "qwen3-32b",
+        "sha256": "f57dc3d14946fa30189ff340c080fd22fc450d874479af4e6e04417a56f57e8c",
+        "format": "learned-cache-translator-v1"
+      },
+      "prompt_profile": "v4_context_query",
+      "prefill_boundary": "context",
+      "mapped_prefix_tokens": 2277,
+      "source_prefill_tokens": 2277,
+      "target_prompt_tokens": 51,
+      "saved_target_prefill_tokens": 2277
+    }
+  },
+  "status": 200,
+  "run": "server-provider-ipc-final-restore-v1",
+  "verified_at": 1791444559.5213041,
+  "gpu_state": "0, 16933 MiB, 0 %\n1, 38281 MiB, 18 %\n2, 32675 MiB, 0 %\n3, 0 MiB, 0 %\n4, 17965 MiB, 0 %\n5, 33545 MiB, 0 %\n6, 33563 MiB, 0 %\n7, 64149 MiB, 0 %\n",
+  "containers": "deepseek-gateway Up 4 weeks\n"
+}

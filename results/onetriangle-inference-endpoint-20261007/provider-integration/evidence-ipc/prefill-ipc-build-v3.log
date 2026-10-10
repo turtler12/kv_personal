@@ -1,0 +1,45 @@
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from prefill.Dockerfile
+#1 transferring dockerfile: 1.06kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.10-slim-bookworm
+#2 DONE 0.5s
+
+#3 [1/6] FROM docker.io/library/python:3.10-slim-bookworm@sha256:5be5aaecb962a41567bc8041f1e9e3432cb085b037fe057f9a562630b2e4b370
+#3 resolve docker.io/library/python:3.10-slim-bookworm@sha256:5be5aaecb962a41567bc8041f1e9e3432cb085b037fe057f9a562630b2e4b370 0.1s done
+#3 DONE 0.1s
+
+#4 [internal] load build context
+#4 transferring context: 25B
+#4 transferring context: 14.78kB 1.0s done
+#4 DONE 1.0s
+
+#5 [2/6] RUN pip install --no-cache-dir torch==2.7.0 transformers==4.57.3 accelerate==1.14.0 safetensors==0.6.2 numpy==2.2.6
+#5 CACHED
+
+#6 [3/6] WORKDIR /opt/onetriangle
+#6 CACHED
+
+#7 [4/6] COPY demos/onetriangle-transfer/*.py demos/onetriangle-transfer/
+#7 CACHED
+
+#8 [5/6] COPY demos/onetriangle-transfer/provider/*.py demos/onetriangle-transfer/provider/
+#8 DONE 0.1s
+
+#9 [6/6] COPY research/router/ research/router/
+#9 DONE 0.1s
+
+#10 exporting to image
+#10 exporting layers
+#10 exporting layers 0.3s done
+#10 exporting manifest sha256:daf84812150887f528e15abffdd2dfe5fc6b2f3bed4c46b8bebfd4caa1082e85 0.0s done
+#10 exporting config sha256:ae52b55972a704035078fd964c44ce43358ce0211e2672ba72cf57bf7039a4d6 0.0s done
+#10 exporting attestation manifest sha256:94aa21c3d30ed0a7e8a52f36e9e08f922cf46f90842faf8f541ab16d4bcb897d
+#10 exporting attestation manifest sha256:94aa21c3d30ed0a7e8a52f36e9e08f922cf46f90842faf8f541ab16d4bcb897d 0.1s done
+#10 exporting manifest list sha256:1e789a4f838d9f26bc1cb3187c6f9150826b72bd5100558c3507ad5053cd7b22 0.1s done
+#10 naming to docker.io/library/onetriangle-prefill:ipc-20261008
+#10 naming to docker.io/library/onetriangle-prefill:ipc-20261008 done
+#10 unpacking to docker.io/library/onetriangle-prefill:ipc-20261008 0.2s done
+#10 DONE 0.9s

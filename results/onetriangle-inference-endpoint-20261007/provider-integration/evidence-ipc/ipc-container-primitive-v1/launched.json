@@ -1,0 +1,14 @@
+{
+  "pid": 2968653,
+  "supervisor_pid": 2968650,
+  "gpus": "3",
+  "command": [
+    "/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python",
+    "demos/onetriangle-transfer/provider/diagnose_cuda_ipc.py",
+    "--consumer-container",
+    "onetriangle-decoder:ipc-20261008",
+    "--consumer-visible-devices",
+    "GPU-6256d5d8-157e-8e41-85e2-8b2ff6dcd06b"
+  ],
+  "started": 1791443649.9164474
+}

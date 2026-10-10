@@ -1,0 +1,15 @@
+{
+  "pid": 2973589,
+  "supervisor_pid": 2973584,
+  "gpus": "0,3",
+  "command": [
+    "/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python",
+    "demos/onetriangle-transfer/provider/run_container_validation.py",
+    "--run-dir",
+    "runs/provider-integration/ipc-boundary-v1/evidence",
+    "--name",
+    "boundary-v1",
+    "--boundary-only"
+  ],
+  "started": 1791444339.3263817
+}

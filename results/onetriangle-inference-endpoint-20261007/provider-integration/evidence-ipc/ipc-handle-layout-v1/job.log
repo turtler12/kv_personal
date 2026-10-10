@@ -1,0 +1,2 @@
+{"types": ["int", "bytes", "int", "int", "bytes", "int", "bytes", "bool"], "byte_lengths": [0, 66, 4194304, 0, 27, 0, 64, true]}
+[W1008 07:07:31.792695020 CudaIPCTypes.cpp:16] Producer process has been terminated before all shared CUDA tensors released. See Note [Sharing CUDA tensors]

@@ -1,0 +1,11 @@
+{
+  "pid": 2966126,
+  "supervisor_pid": 2966123,
+  "gpus": "3",
+  "command": [
+    "/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python",
+    "-c",
+    "import os; os.environ.pop(\"PYTORCH_CUDA_ALLOC_CONF\",None); import torch,json; t=torch.zeros(2097152,device=\"cuda\",dtype=torch.bfloat16); x=t._typed_storage()._share_cuda_(); print(json.dumps({\"types\":[type(v).__name__ for v in x],\"byte_lengths\":[len(v) if isinstance(v,bytes) else v for v in x]}))"
+  ],
+  "started": 1791443249.4171553
+}

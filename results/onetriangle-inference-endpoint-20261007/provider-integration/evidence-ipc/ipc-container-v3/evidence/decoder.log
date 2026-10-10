@@ -1,0 +1,578 @@
+(APIServer pid=57) INFO 10-08 07:16:28 [api_utils.py:347] 
+(APIServer pid=57) INFO 10-08 07:16:28 [api_utils.py:347]        █     █     █▄   ▄█
+(APIServer pid=57) INFO 10-08 07:16:28 [api_utils.py:347]  ▄▄ ▄█ █     █     █ ▀▄▀ █  version 0.31.0
+(APIServer pid=57) INFO 10-08 07:16:28 [api_utils.py:347]   █▄█▀ █     █     █     █  model   Qwen/Qwen3-32B
+(APIServer pid=57) INFO 10-08 07:16:28 [api_utils.py:347]    ▀▀  ▀▀▀▀▀ ▀▀▀▀▀ ▀     ▀
+(APIServer pid=57) INFO 10-08 07:16:28 [api_utils.py:347] 
+(APIServer pid=57) INFO 10-08 07:16:28 [api_utils.py:286] non-default args: {'model_tag': 'Qwen/Qwen3-32B', 'host': '127.0.0.1', 'port': 8791, 'model': 'Qwen/Qwen3-32B', 'dtype': 'bfloat16', 'revision': '9216db5781bf21249d130ec9da846c4624c16137', 'max_model_len': 16384, 'enforce_eager': True, 'served_model_name': ['qwen3-32b'], 'attention_backend': 'FLASH_ATTN', 'block_size': 16, 'gpu_memory_utilization': 0.93, 'enable_prefix_caching': False, 'max_num_batched_tokens': 16384, 'max_num_seqs': 1, 'async_scheduling': False, 'kv_transfer_config': KVTransferConfig(kv_connector='OneTriangleConnector', engine_id='d3940471-3cb0-44ef-a53b-8220655a6c19', kv_buffer_device='cuda', kv_buffer_size=1000000000.0, kv_role='kv_consumer', kv_rank=None, kv_parallel_size=1, kv_ip='127.0.0.1', kv_port=14579, kv_connector_extra_config={'shared_storage_path': '/exchange', 'allow_cuda_ipc': True}, kv_connector_module_path='onetriangle_connector', enable_permute_local_kv=False, kv_load_failure_policy='fail')}
+(APIServer pid=57) INFO 10-08 07:16:28 [arg_utils.py:901] HF_HUB_OFFLINE is True, replace model_id [Qwen/Qwen3-32B] to model_path [/model-cache/hub/models--Qwen--Qwen3-32B/snapshots/9216db5781bf21249d130ec9da846c4624c16137]
+(APIServer pid=57) INFO 10-08 07:16:44 [model.py:699] Resolved architecture: Qwen3ForCausalLM
+(APIServer pid=57) INFO 10-08 07:16:44 [model.py:2109] Using max model len 16384
+(APIServer pid=57) INFO 10-08 07:16:44 [scheduler.py:308] Chunked prefill is enabled with max_num_batched_tokens=16384.
+(APIServer pid=57) WARNING 10-08 07:16:44 [vllm.py:1706] Enforce eager set, disabling torch.compile, CUDAGraphs, and JIT kernel warmup. This is equivalent to setting -cc.mode=none -cc.cudagraph_mode=none and --kernel_config.enable_jit_warmup=False
+(APIServer pid=57) WARNING 10-08 07:16:44 [vllm.py:1750] Inductor compilation was disabled by user settings, optimizations settings that are only active during inductor compilation will be ignored.
+(APIServer pid=57) INFO 10-08 07:16:44 [kernel.py:408] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native'], gelu_and_mul_sparse=['triton', 'native'])
+(APIServer pid=57) INFO 10-08 07:16:44 [vllm.py:1968] Cudagraph is disabled under eager mode
+(APIServer pid=57) WARNING 10-08 07:16:44 [vllm.py:2260] Turning off hybrid kv cache manager because `--kv-transfer-config` selects a KV connector that does not support it. Impact: hybrid SSM models (e.g. Jamba, Bamba) require HMA and will fail at startup without it; models with sliding window attention will run with reduced performance. To add HMA support to a KV connector, subclass `SupportsHMA` defined in kv_connector/v1/base.py (for MultiConnector, all child connectors must support HMA).
+(APIServer pid=57) INFO 10-08 07:16:44 [compilation.py:331] Enabled custom fusions: norm_quant, act_quant
+(EngineCore pid=519) INFO 10-08 07:17:01 [core.py:129] Initializing a V1 LLM engine (v0.31.0) with config: model='/model-cache/hub/models--Qwen--Qwen3-32B/snapshots/9216db5781bf21249d130ec9da846c4624c16137', speculative_config=None, tokenizer='/model-cache/hub/models--Qwen--Qwen3-32B/snapshots/9216db5781bf21249d130ec9da846c4624c16137', skip_tokenizer_init=False, tokenizer_mode=auto, revision=9216db5781bf21249d130ec9da846c4624c16137, tokenizer_revision=9216db5781bf21249d130ec9da846c4624c16137, trust_remote_code=False, dtype=torch.bfloat16, max_seq_len=16384, download_dir=None, load_format=auto, tensor_parallel_size=1, pipeline_parallel_size=1, data_parallel_size=1, decode_context_parallel_size=1, dcp_comm_backend=ag_rs, disable_custom_all_reduce=False, quantization=None, quantization_config=None, enforce_eager=True, aux_output_config=AuxOutputConfig(enable_return_routed_experts=False, max_bytes=None), kv_cache_dtype=auto, device_config=cuda, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser='', reasoning_parser_plugin='', enable_in_reasoning=False), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None, per_request_spec_decode_metrics='none', kv_cache_metrics=False, kv_cache_metrics_sample=0.01, cudagraph_metrics=False, enable_layerwise_nvtx_tracing=False, enable_mfu_metrics=False, enable_mm_processor_stats=False, enable_logging_iteration_details=False, jit_monitor_mode='warn', jit_monitor_verbose=False), seed=0, served_model_name=qwen3-32b, enable_prefix_caching=False, enable_chunked_prefill=True, pooler_config=None, compilation_config={'mode': <CompilationMode.NONE: 0>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': ['all'], 'ir_enable_torch_wrap': False, 'splitting_ops': [], 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'compile_sizes': [], 'compile_ranges_endpoints': [16384], 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.NONE: 0>, 'cudagraph_num_of_warmups': 0, 'cudagraph_capture_sizes': [], 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': False, 'pass_config': {'fuse_norm_quant': True, 'fuse_act_quant': True, 'fuse_attn_quant': False, 'enable_sp': False, 'fuse_gemm_comms': False, 'fuse_allreduce_rms': False, 'enable_qk_norm_rope_fusion': False, 'fuse_rope_kvcache_cat_mla': False, 'fuse_act_padding': False, 'fuse_qk_norm_rope_kvcache': False}, 'max_cudagraph_capture_size': 0, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': False, 'static_all_moe_layers': []}, kernel_config=KernelConfig(ir_op_priority=IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native'], gelu_and_mul_sparse=['triton', 'native']), enable_flashinfer_autotune=True, enable_cutedsl_warmup=True, enable_jit_warmup=False, moe_backend='auto', sparse_indexer_topk_backend='auto', linear_backend='auto', linear_backend_per_quant=None)
+(EngineCore pid=519) INFO 10-08 07:17:03 [parallel_state.py:1825] world_size=1 rank=0 local_rank=0 distributed_init_method=file:///tmp/vllm_dist_549e89f5b3c943efa9ed1e20b3593cf3 backend=nccl
+(EngineCore pid=519) INFO 10-08 07:17:03 [parallel_state.py:2269] rank 0 in world size 1 is assigned as DP rank 0, PP rank 0, PCP rank 0, TP rank 0, ETP rank 0, EP rank N/A, EPLB rank N/A
+(EngineCore pid=519) INFO 10-08 07:17:03 [gpu_worker.py:479] Using V2 Model Runner
+(EngineCore pid=519) INFO 10-08 07:17:04 [model_runner.py:375] Loading model from scratch...
+(EngineCore pid=519) INFO 10-08 07:17:04 [cuda.py:466] Using AttentionBackendEnum.FLASH_ATTN backend.
+(EngineCore pid=519) INFO 10-08 07:17:04 [flash_attn.py:1167] Using FlashAttention version 3
+(EngineCore pid=519) INFO 10-08 07:17:04 [weight_utils.py:1063] Filesystem type for checkpoints: TMPFS. Checkpoint size: 61.02 GiB. Available RAM: 1652.69 GiB.
+(EngineCore pid=519) INFO 10-08 07:17:04 [weight_utils.py:1086] Auto-prefetch is disabled because the filesystem (TMPFS) is not a recognized network FS (NFS/Lustre). If you want to force prefetching, start vLLM with --safetensors-load-strategy=prefetch.
+Loading safetensors checkpoint shards:   0% Completed | 0/17 [00:00<?, ?it/s]
+Loading safetensors checkpoint shards:   6% Completed | 1/17 [00:00<00:11,  1.34it/s]
+Loading safetensors checkpoint shards:  12% Completed | 2/17 [00:01<00:12,  1.20it/s]
+Loading safetensors checkpoint shards:  18% Completed | 3/17 [00:02<00:11,  1.25it/s]
+Loading safetensors checkpoint shards:  24% Completed | 4/17 [00:03<00:10,  1.26it/s]
+Loading safetensors checkpoint shards:  29% Completed | 5/17 [00:03<00:09,  1.26it/s]
+Loading safetensors checkpoint shards:  35% Completed | 6/17 [00:04<00:08,  1.28it/s]
+Loading safetensors checkpoint shards:  41% Completed | 7/17 [00:05<00:07,  1.28it/s]
+Loading safetensors checkpoint shards:  47% Completed | 8/17 [00:06<00:07,  1.28it/s]
+Loading safetensors checkpoint shards:  53% Completed | 9/17 [00:07<00:06,  1.27it/s]
+Loading safetensors checkpoint shards:  59% Completed | 10/17 [00:07<00:05,  1.27it/s]
+Loading safetensors checkpoint shards:  65% Completed | 11/17 [00:08<00:04,  1.27it/s]
+Loading safetensors checkpoint shards:  71% Completed | 12/17 [00:09<00:03,  1.27it/s]
+Loading safetensors checkpoint shards:  76% Completed | 13/17 [00:10<00:02,  1.36it/s]
+Loading safetensors checkpoint shards:  82% Completed | 14/17 [00:10<00:02,  1.45it/s]
+Loading safetensors checkpoint shards:  88% Completed | 15/17 [00:11<00:01,  1.50it/s]
+Loading safetensors checkpoint shards:  94% Completed | 16/17 [00:11<00:00,  1.55it/s]
+Loading safetensors checkpoint shards: 100% Completed | 17/17 [00:12<00:00,  1.68it/s]
+Loading safetensors checkpoint shards: 100% Completed | 17/17 [00:12<00:00,  1.38it/s]
+
+(EngineCore pid=519) INFO 10-08 07:17:16 [default_loader.py:484] Loading weights took 12.39 seconds
+(EngineCore pid=519) INFO 10-08 07:17:17 [model_runner.py:407] Model loading took 61.03 GiB memory and 13.537611 seconds
+(EngineCore pid=519) INFO 10-08 07:17:19 [topk_topp_sampler.py:124] Using FlashInfer for top-p & top-k sampling.
+(EngineCore pid=519) INFO 10-08 07:17:19 [torch_utils.py:286] Reducing Torch threads from 104 to 1 for serving. Set OMP_NUM_THREADS in the external environment to override.
+(EngineCore pid=519) INFO 10-08 07:17:19 [utils.py:343] Using LBNHC KV cache layout.
+(EngineCore pid=519) INFO 10-08 07:17:23 [gpu_worker.py:692] Available KV cache memory: 9.37 GiB
+(EngineCore pid=519) INFO 10-08 07:17:23 [kv_cache_utils.py:2464] GPU KV cache size: 38,384 tokens, Maximum concurrency for 16,384 tokens per request: 2.34x
+(EngineCore pid=519) INFO 10-08 07:17:23 [factory.py:62] Creating v1 connector with name: OneTriangleConnector and engine_id: d3940471-3cb0-44ef-a53b-8220655a6c19
+(EngineCore pid=519) WARNING 10-08 07:17:23 [base.py:209] Initializing KVConnectorBase_V1. This API is experimental and subject to change in the future as we iterate the design.
+(EngineCore pid=519) INFO 10-08 07:17:23 [kernel_warmup.py:437] Using FlashInfer autotune cache file: /tmp/vllm-cache/flashinfer_autotune_cache/0.7.0.post1/90a/5be8fc9c9b72c288f5a7e6ffc6ddb3f44f70ee70bf44443cc1df7d61dcc8bb77/autotune_configs.json
+2026-10-08 07:17:23,684 - INFO - autotuner.py:1046 - flashinfer.jit: [Autotuner]: Autotuning process starts ...
+(EngineCore pid=519) INFO 10-08 07:17:23 [kernel_warmup.py:359] Running FlashInfer autotune with 16384 tokens and token buckets (1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 768, 1024, 1280, 1536, 1792, 2048, 2560, 3072, 3584, 4096, 8192, 16384).
+2026-10-08 07:17:23,806 - INFO - autotuner.py:1069 - flashinfer.jit: [Autotuner]: Autotuning process ends
+2026-10-08 07:17:23,868 - INFO - autotuner.py:3554 - flashinfer.jit: [Autotuner]: Saved 0 configs to /tmp/vllm-cache/flashinfer_autotune_cache/0.7.0.post1/90a/5be8fc9c9b72c288f5a7e6ffc6ddb3f44f70ee70bf44443cc1df7d61dcc8bb77/autotune_configs.json (0 new, 0 from previous config)
+(EngineCore pid=519) INFO 10-08 07:17:23 [gpu_worker.py:955] Free memory on device (78.66/79.18 GiB) on startup. Desired GPU memory utilization is (0.93, 73.64 GiB). Actual usage is 61.29 GiB for consumed memory (weights + non-torch), 2.97 GiB for peak activation, and 0.0 GiB for CUDAGraph memory. Replace gpu_memory_utilization config with `--kv-cache-memory=9908607304` (9.23 GiB) to fit into requested memory, or `--kv-cache-memory=15307438080` (14.26 GiB) to fully utilize gpu memory. Current kv cache memory in use is 9.37 GiB.
+(EngineCore pid=519) INFO 10-08 07:17:24 [core.py:380] init engine (profile, create kv cache, warmup model) took 4.34 s
+(EngineCore pid=519) INFO 10-08 07:17:24 [factory.py:62] Creating v1 connector with name: OneTriangleConnector and engine_id: d3940471-3cb0-44ef-a53b-8220655a6c19
+(EngineCore pid=519) WARNING 10-08 07:17:24 [base.py:209] Initializing KVConnectorBase_V1. This API is experimental and subject to change in the future as we iterate the design.
+(EngineCore pid=519) WARNING 10-08 07:17:24 [vllm.py:1706] Enforce eager set, disabling torch.compile, CUDAGraphs, and JIT kernel warmup. This is equivalent to setting -cc.mode=none -cc.cudagraph_mode=none and --kernel_config.enable_jit_warmup=False
+(EngineCore pid=519) WARNING 10-08 07:17:24 [vllm.py:1750] Inductor compilation was disabled by user settings, optimizations settings that are only active during inductor compilation will be ignored.
+(EngineCore pid=519) INFO 10-08 07:17:24 [kernel.py:408] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native'], gelu_and_mul_sparse=['triton', 'native'])
+(EngineCore pid=519) INFO 10-08 07:17:24 [vllm.py:1968] Cudagraph is disabled under eager mode
+(EngineCore pid=519) INFO 10-08 07:17:24 [compilation.py:331] Enabled custom fusions: norm_quant, act_quant
+(APIServer pid=57) INFO 10-08 07:17:24 [entry.py:132] Supported tasks: ['generate']
+(APIServer pid=57) INFO 10-08 07:17:24 [factories.py:76] Scale-out endpoints are disabled. Set --enable-scale-out to enable them.
+(APIServer pid=57) INFO 10-08 07:17:25 [hf.py:646] Detected the chat template content format to be 'string'. You can set `--chat-template-content-format` to override this.
+(APIServer pid=57) WARNING 10-08 07:17:25 [model.py:1850] Default vLLM sampling parameters have been overridden by the model's `generation_config.json`: `{'temperature': 0.6, 'top_k': 20, 'top_p': 0.95}`. If this is not intended, please relaunch vLLM instance with `--generation-config vllm`.
+(APIServer pid=57) INFO 10-08 07:17:25 [entry.py:136] Starting vLLM server on http://127.0.0.1:8791
+(APIServer pid=57) INFO 10-08 07:17:25 [launcher.py:60] Available routes are:
+(APIServer pid=57) INFO 10-08 07:17:25 [launcher.py:69] Route: /openapi.json, Methods: GET, HEAD
+(APIServer pid=57) INFO 10-08 07:17:25 [launcher.py:69] Route: /docs, Methods: GET, HEAD
+(APIServer pid=57) INFO 10-08 07:17:25 [launcher.py:69] Route: /docs/oauth2-redirect, Methods: GET, HEAD
+(APIServer pid=57) INFO 10-08 07:17:25 [launcher.py:69] Route: /redoc, Methods: GET, HEAD
+(APIServer pid=57) INFO 10-08 07:17:25 [launcher.py:69] Route: /load, Methods: GET
+(APIServer pid=57) INFO 10-08 07:17:25 [launcher.py:69] Route: /version, Methods: GET
+(APIServer pid=57) INFO 10-08 07:17:25 [launcher.py:69] Route: /kv_event_sources, Methods: GET
+(APIServer pid=57) INFO 10-08 07:17:25 [launcher.py:69] Route: /health, Methods: GET
+(APIServer pid=57) INFO 10-08 07:17:25 [launcher.py:69] Route: /metrics, Methods: GET
+(APIServer pid=57) INFO 10-08 07:17:25 [launcher.py:69] Route: /tokenize, Methods: POST
+(APIServer pid=57) INFO 10-08 07:17:25 [launcher.py:69] Route: /detokenize, Methods: POST
+(APIServer pid=57) INFO 10-08 07:17:25 [launcher.py:69] Route: /v1/models, Methods: GET
+(APIServer pid=57) INFO 10-08 07:17:25 [launcher.py:69] Route: /ping, Methods: GET
+(APIServer pid=57) INFO 10-08 07:17:25 [launcher.py:69] Route: /ping, Methods: POST
+(APIServer pid=57) INFO 10-08 07:17:25 [launcher.py:69] Route: /invocations, Methods: POST
+(APIServer pid=57) INFO 10-08 07:17:25 [launcher.py:69] Route: /v1/chat/completions, Methods: POST
+(APIServer pid=57) INFO 10-08 07:17:25 [launcher.py:69] Route: /v1/chat/completions/batch, Methods: POST
+(APIServer pid=57) INFO 10-08 07:17:25 [launcher.py:69] Route: /v1/responses, Methods: POST
+(APIServer pid=57) INFO 10-08 07:17:25 [launcher.py:69] Route: /v1/responses/{response_id}, Methods: GET
+(APIServer pid=57) INFO 10-08 07:17:25 [launcher.py:69] Route: /v1/responses/{response_id}/cancel, Methods: POST
+(APIServer pid=57) INFO 10-08 07:17:25 [launcher.py:69] Route: /v1/completions, Methods: POST
+(APIServer pid=57) INFO 10-08 07:17:25 [launcher.py:69] Route: /v1/messages, Methods: POST
+(APIServer pid=57) INFO 10-08 07:17:25 [launcher.py:69] Route: /v1/messages/count_tokens, Methods: POST
+(APIServer pid=57) INFO 10-08 07:17:25 [launcher.py:69] Route: /generative_scoring, Methods: POST
+(APIServer pid=57) INFO 10-08 07:17:25 [launcher.py:69] Route: /scale_elastic_ep, Methods: POST
+(APIServer pid=57) INFO 10-08 07:17:25 [launcher.py:69] Route: /is_scaling_elastic_ep, Methods: POST
+INFO:     Started server process [57]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     127.0.0.1:45948 - "GET /health HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:17:29 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-8fd4ca43d19c5ba0-0-a089cd7b prefix=32 target_scheduled=1 prompt=33
+(EngineCore pid=519) ERROR 10-08 07:17:30 [onetriangle_connector.py:319] ONETRIANGLE_IMPORT_FAILED request=cmpl-8fd4ca43d19c5ba0-0-a089cd7b error=non-finite cache values
+(EngineCore pid=519) ERROR 10-08 07:17:30 [scheduler.py:3340] Failing 1 request(s) due to KV load failure (failure_policy=fail, 32 tokens affected). Request IDs: {'cmpl-8fd4ca43d19c5ba0-0-a089cd7b'}
+(APIServer pid=57) ERROR 10-08 07:17:30 [serving.py:208] Request cmpl-8fd4ca43d19c5ba0 failed with an internal error during generation
+INFO:     127.0.0.1:45958 - "POST /v1/completions HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:45968 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45978 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:17:30 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-ba36e055471f56b3-0-b4692939 prefix=32 target_scheduled=1 prompt=33
+(EngineCore pid=519) INFO 10-08 07:17:30 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-ba36e055471f56b3-0-b4692939 cache=78e390098c5a4b158d912f846ed8e5d7 rank=0 tokens=32 layers=64 ms=45.696
+INFO:     127.0.0.1:45990 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:17:30 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-b58b0be90e4e088e-0-beac0dbf prefix=32 target_scheduled=1 prompt=33
+(EngineCore pid=519) ERROR 10-08 07:17:30 [onetriangle_connector.py:319] ONETRIANGLE_IMPORT_FAILED request=cmpl-b58b0be90e4e088e-0-beac0dbf error=[Errno 17] File exists: '/exchange/78e390098c5a4b158d912f846ed8e5d7/ipc-consumer.claim'
+(EngineCore pid=519) ERROR 10-08 07:17:30 [scheduler.py:3340] Failing 1 request(s) due to KV load failure (failure_policy=fail, 32 tokens affected). Request IDs: {'cmpl-b58b0be90e4e088e-0-beac0dbf'}
+(APIServer pid=57) ERROR 10-08 07:17:30 [serving.py:208] Request cmpl-b58b0be90e4e088e failed with an internal error during generation
+INFO:     127.0.0.1:45998 - "POST /v1/completions HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:46004 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46014 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46026 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:17:31 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-bb9289d749566aed-0-a235f04e prefix=2272 target_scheduled=56 prompt=2328
+(EngineCore pid=519) INFO 10-08 07:17:31 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-bb9289d749566aed-0-a235f04e cache=566ace177a0b4510a40d82799cf53765 rank=0 tokens=2272 layers=64 ms=29.054
+INFO:     127.0.0.1:46030 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:17:32 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-88a99caa8d6d9f34-0-99c89e9b prefix=2272 target_scheduled=59 prompt=2331
+(EngineCore pid=519) INFO 10-08 07:17:32 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-88a99caa8d6d9f34-0-99c89e9b cache=c9c5aa4fabe7425c9b1d90aa2ac58d5b rank=0 tokens=2272 layers=64 ms=27.446
+INFO:     127.0.0.1:46032 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46036 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46052 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:17:33 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-a616a8aee23322fe-0-80b9d0f4 prefix=2272 target_scheduled=61 prompt=2333
+(EngineCore pid=519) INFO 10-08 07:17:33 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-a616a8aee23322fe-0-80b9d0f4 cache=fabc95538ba5403f9cf60d223dba3938 rank=0 tokens=2272 layers=64 ms=27.459
+INFO:     127.0.0.1:46066 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:17:34 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-8937656c51ce667e-0-862faa79 prefix=2272 target_scheduled=60 prompt=2332
+(EngineCore pid=519) INFO 10-08 07:17:34 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-8937656c51ce667e-0-862faa79 cache=bf912bb54dfe4f34be0dc4e900212e1e rank=0 tokens=2272 layers=64 ms=28.031
+INFO:     127.0.0.1:46074 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46076 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46078 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:17:35 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-98a1c7f30f936b59-0-bcfb46f5 prefix=2272 target_scheduled=63 prompt=2335
+(EngineCore pid=519) INFO 10-08 07:17:35 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-98a1c7f30f936b59-0-bcfb46f5 cache=167aa5e3c16243e68b5e9c1c02a38030 rank=0 tokens=2272 layers=64 ms=27.385
+(APIServer pid=57) INFO 10-08 07:17:35 [loggers.py:320] Engine 000: Avg prompt throughput: 1086.5 tokens/s, Avg generation throughput: 7.8 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 6.1%, External prefix cache hit rate: 48.8%
+INFO:     127.0.0.1:46088 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:17:35 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-9b583351ce1c99c6-0-be2839b7 prefix=2272 target_scheduled=66 prompt=2338
+(EngineCore pid=519) INFO 10-08 07:17:35 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-9b583351ce1c99c6-0-be2839b7 cache=971938f96caa46b89ed569a31ec6a86e rank=0 tokens=2272 layers=64 ms=26.990
+INFO:     127.0.0.1:46098 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53124 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53140 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:17:37 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-bee6b492ec2460cd-0-a59973ce prefix=2272 target_scheduled=68 prompt=2340
+(EngineCore pid=519) INFO 10-08 07:17:37 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-bee6b492ec2460cd-0-a59973ce cache=e942a8edc6244422a2d0619463b2837c rank=0 tokens=2272 layers=64 ms=27.403
+INFO:     127.0.0.1:53144 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:17:37 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-933ed934739cc386-0-876bb908 prefix=2272 target_scheduled=67 prompt=2339
+(EngineCore pid=519) INFO 10-08 07:17:37 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-933ed934739cc386-0-876bb908 cache=187bd75539414f1bbde1ff6b78711b82 rank=0 tokens=2272 layers=64 ms=27.011
+INFO:     127.0.0.1:53160 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53168 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53176 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:17:38 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-b7f92dd13c611627-0-a72d7010 prefix=1200 target_scheduled=64 prompt=1264
+(EngineCore pid=519) INFO 10-08 07:17:38 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-b7f92dd13c611627-0-a72d7010 cache=b95d5ab35e2b4d32af0b422ca9d9326b rank=0 tokens=1200 layers=64 ms=31.919
+INFO:     127.0.0.1:53182 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:17:39 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-b421c9ea88e05078-0-b7836efd prefix=1200 target_scheduled=67 prompt=1267
+(EngineCore pid=519) INFO 10-08 07:17:39 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-b421c9ea88e05078-0-b7836efd cache=91db2c1021954197aa03d5386f9c8515 rank=0 tokens=1200 layers=64 ms=25.238
+INFO:     127.0.0.1:53196 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53210 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53220 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:17:40 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-90b13c6f49e9f349-0-a612b7f8 prefix=1200 target_scheduled=67 prompt=1267
+(EngineCore pid=519) INFO 10-08 07:17:40 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-90b13c6f49e9f349-0-a612b7f8 cache=4026c480e0e948c59dbd955d2d0fad28 rank=0 tokens=1200 layers=64 ms=26.793
+INFO:     127.0.0.1:53222 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:17:40 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-b1c61d172cf7ff0d-0-ae436219 prefix=1200 target_scheduled=68 prompt=1268
+(EngineCore pid=519) INFO 10-08 07:17:40 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-b1c61d172cf7ff0d-0-ae436219 cache=4152c6be5c3d4a8f9815d1f4aeb4e0bc rank=0 tokens=1200 layers=64 ms=25.115
+INFO:     127.0.0.1:53236 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53250 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53254 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:17:41 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-9538f94cdba778f1-0-986ac422 prefix=656 target_scheduled=56 prompt=712
+(EngineCore pid=519) INFO 10-08 07:17:41 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-9538f94cdba778f1-0-986ac422 cache=c2cd3f7f0f9a46eca7a57aaa67905296 rank=0 tokens=656 layers=64 ms=24.242
+INFO:     127.0.0.1:53256 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:17:41 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-931ca594e3db4f7e-0-ac7ae9e1 prefix=656 target_scheduled=59 prompt=715
+(EngineCore pid=519) INFO 10-08 07:17:41 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-931ca594e3db4f7e-0-ac7ae9e1 cache=59b658ed46c64a1cb5c7eac74b807ac5 rank=0 tokens=656 layers=64 ms=24.126
+INFO:     127.0.0.1:53262 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53272 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53274 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:17:42 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-a2e45b6942c52d4c-0-807544be prefix=656 target_scheduled=60 prompt=716
+(EngineCore pid=519) INFO 10-08 07:17:42 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-a2e45b6942c52d4c-0-807544be cache=35a197f0f7cd480485036357c0a405ef rank=0 tokens=656 layers=64 ms=24.389
+INFO:     127.0.0.1:53290 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:17:43 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-9b6b5cc4f124feaf-0-87b6b469 prefix=656 target_scheduled=60 prompt=716
+(EngineCore pid=519) INFO 10-08 07:17:43 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-9b6b5cc4f124feaf-0-87b6b469 cache=21777ac4b7f6474a84688af324eacd76 rank=0 tokens=656 layers=64 ms=23.886
+INFO:     127.0.0.1:53298 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53302 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53306 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:17:44 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-984444be626d7c50-0-8fe0a226 prefix=2240 target_scheduled=63 prompt=2303
+(EngineCore pid=519) INFO 10-08 07:17:44 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-984444be626d7c50-0-8fe0a226 cache=f09ca835e1d6450e8ca8e42e35c13a82 rank=0 tokens=2240 layers=64 ms=27.892
+INFO:     127.0.0.1:53322 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:17:44 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-8d712cb829e8b767-0-9b20abee prefix=2240 target_scheduled=66 prompt=2306
+(EngineCore pid=519) INFO 10-08 07:17:44 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-8d712cb829e8b767-0-9b20abee cache=0f450e1980b94e27a369133d8b75641c rank=0 tokens=2240 layers=64 ms=27.753
+INFO:     127.0.0.1:53338 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53344 - "POST /v1/completions HTTP/1.1" 200 OK
+(APIServer pid=57) INFO 10-08 07:17:45 [loggers.py:320] Engine 000: Avg prompt throughput: 2268.7 tokens/s, Avg generation throughput: 21.4 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 6.0%, External prefix cache hit rate: 46.5%
+INFO:     127.0.0.1:53354 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:17:45 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-b96225ff946c403a-0-b3ca7b1f prefix=2240 target_scheduled=68 prompt=2308
+(EngineCore pid=519) INFO 10-08 07:17:45 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-b96225ff946c403a-0-b3ca7b1f cache=07f0fdd4540a4e7ea7fd785c3dfa3b41 rank=0 tokens=2240 layers=64 ms=27.621
+INFO:     127.0.0.1:53360 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:17:46 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-8c7f301994bc0931-0-a31b191d prefix=2240 target_scheduled=67 prompt=2307
+(EngineCore pid=519) INFO 10-08 07:17:46 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-8c7f301994bc0931-0-a31b191d cache=10b9fb0a647742389924e8ad79434178 rank=0 tokens=2240 layers=64 ms=27.381
+INFO:     127.0.0.1:40642 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40652 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40658 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:17:47 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-bfa05cf00823e615-0-a2834b0b prefix=1280 target_scheduled=54 prompt=1334
+(EngineCore pid=519) INFO 10-08 07:17:47 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-bfa05cf00823e615-0-a2834b0b cache=07092990ceea4db7b853ac5dbe80ad8e rank=0 tokens=1280 layers=64 ms=25.164
+INFO:     127.0.0.1:40668 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:17:47 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-a854022cc804be79-0-b9e0e03d prefix=1280 target_scheduled=57 prompt=1337
+(EngineCore pid=519) INFO 10-08 07:17:47 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-a854022cc804be79-0-b9e0e03d cache=16acf70288dd4576841a2af75e1a3780 rank=0 tokens=1280 layers=64 ms=25.070
+INFO:     127.0.0.1:40684 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40690 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40694 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:17:48 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-8f7c9c44204ff1be-0-b022c1e5 prefix=1280 target_scheduled=58 prompt=1338
+(EngineCore pid=519) INFO 10-08 07:17:48 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-8f7c9c44204ff1be-0-b022c1e5 cache=7b4932327e8b4f8c84eadcfd03f9636f rank=0 tokens=1280 layers=64 ms=25.257
+INFO:     127.0.0.1:40706 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:17:49 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-8ff4c5c816859129-0-9e8f9282 prefix=1280 target_scheduled=58 prompt=1338
+(EngineCore pid=519) INFO 10-08 07:17:49 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-8ff4c5c816859129-0-9e8f9282 cache=dab9f179297145c4a410fedf52dc62a6 rank=0 tokens=1280 layers=64 ms=25.680
+INFO:     127.0.0.1:40708 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40716 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40730 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:17:50 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-b0f0d64b62f298de-0-bbb3d45f prefix=1712 target_scheduled=62 prompt=1774
+(EngineCore pid=519) INFO 10-08 07:17:50 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-b0f0d64b62f298de-0-bbb3d45f cache=0036bb7b719a46f8984b862d8202e656 rank=0 tokens=1712 layers=64 ms=26.549
+INFO:     127.0.0.1:40732 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:17:50 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-b3d198f58eb84e45-0-bb088211 prefix=1712 target_scheduled=65 prompt=1777
+(EngineCore pid=519) INFO 10-08 07:17:50 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-b3d198f58eb84e45-0-bb088211 cache=5648e59b208b4db3909c7583b500d2af rank=0 tokens=1712 layers=64 ms=26.316
+INFO:     127.0.0.1:40738 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40750 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40756 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:17:51 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-b5d98b45a1518241-0-8bb6d6d3 prefix=1712 target_scheduled=66 prompt=1778
+(EngineCore pid=519) INFO 10-08 07:17:51 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-b5d98b45a1518241-0-8bb6d6d3 cache=45842771398842389d774e4ad6ce34d2 rank=0 tokens=1712 layers=64 ms=26.532
+INFO:     127.0.0.1:40768 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:17:52 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-ad06a533009989e7-0-b0dd7c73 prefix=1712 target_scheduled=66 prompt=1778
+(EngineCore pid=519) INFO 10-08 07:17:52 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-ad06a533009989e7-0-b0dd7c73 cache=6f4a22a7ebfd40c9be3eb156012bec28 rank=0 tokens=1712 layers=64 ms=25.734
+INFO:     127.0.0.1:40780 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40796 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40800 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:17:53 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-b7e24a12bc41b217-0-bd6ff119 prefix=1696 target_scheduled=59 prompt=1755
+(EngineCore pid=519) INFO 10-08 07:17:53 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-b7e24a12bc41b217-0-bd6ff119 cache=60b9d6700cf34ac9b320baa1e3be4045 rank=0 tokens=1696 layers=64 ms=26.308
+INFO:     127.0.0.1:40804 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:17:53 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-a7b1a82d1829c4af-0-8ac26e68 prefix=1696 target_scheduled=62 prompt=1758
+(EngineCore pid=519) INFO 10-08 07:17:53 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-a7b1a82d1829c4af-0-8ac26e68 cache=de7b15d0d68e496f85ca7a5b16b1c3b8 rank=0 tokens=1696 layers=64 ms=25.904
+INFO:     127.0.0.1:40812 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40818 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40832 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:17:54 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-811a9b4cba763c74-0-8acee04c prefix=1696 target_scheduled=63 prompt=1759
+(EngineCore pid=519) INFO 10-08 07:17:54 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-811a9b4cba763c74-0-8acee04c cache=fd23833107a441438f1834a21fd4722c rank=0 tokens=1696 layers=64 ms=26.276
+INFO:     127.0.0.1:40844 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:17:55 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-a0d57cd12bb2166d-0-bcf849e1 prefix=1696 target_scheduled=63 prompt=1759
+(EngineCore pid=519) INFO 10-08 07:17:55 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-a0d57cd12bb2166d-0-bcf849e1 cache=c24aed22395c4edb951c068c5bead2bb rank=0 tokens=1696 layers=64 ms=26.510
+INFO:     127.0.0.1:40852 - "POST /v1/completions HTTP/1.1" 200 OK
+(APIServer pid=57) INFO 10-08 07:17:55 [loggers.py:320] Engine 000: Avg prompt throughput: 2090.1 tokens/s, Avg generation throughput: 21.0 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, External prefix cache hit rate: 49.0%
+INFO:     127.0.0.1:40858 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48656 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:17:59 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-bfa261ee907121ca-0-9f4b539f prefix=3968 target_scheduled=63 prompt=4031
+(EngineCore pid=519) INFO 10-08 07:17:59 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-bfa261ee907121ca-0-9f4b539f cache=114a1a3ea8784392b3174e941cef18f0 rank=0 tokens=3968 layers=64 ms=33.179
+INFO:     127.0.0.1:48662 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:17:59 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-9584098b1e6f87ba-0-a68c5f4b prefix=3968 target_scheduled=63 prompt=4031
+(EngineCore pid=519) INFO 10-08 07:17:59 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-9584098b1e6f87ba-0-a68c5f4b cache=0cb8b66c04db4108a2795d264b95fe8b rank=0 tokens=3968 layers=64 ms=32.480
+INFO:     127.0.0.1:48664 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48672 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48676 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:18:01 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-a0aeefcb6de18cc5-0-98b98066 prefix=3968 target_scheduled=63 prompt=4031
+(EngineCore pid=519) INFO 10-08 07:18:01 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-a0aeefcb6de18cc5-0-98b98066 cache=68b2e050a6c248429a054c0cc643aad2 rank=0 tokens=3968 layers=64 ms=34.287
+INFO:     127.0.0.1:48678 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:18:01 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-96e23efcf1650453-0-a45f768b prefix=3968 target_scheduled=63 prompt=4031
+(EngineCore pid=519) INFO 10-08 07:18:01 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-96e23efcf1650453-0-a45f768b cache=0116dc496f7b4e68afbf7190e91f254f rank=0 tokens=3968 layers=64 ms=33.808
+INFO:     127.0.0.1:48692 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48706 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48722 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:18:03 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-9eea34c883337321-0-a82d4072 prefix=3968 target_scheduled=63 prompt=4031
+(EngineCore pid=519) INFO 10-08 07:18:03 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-9eea34c883337321-0-a82d4072 cache=4b41a70d9275444d956337cb1557cccd rank=0 tokens=3968 layers=64 ms=31.974
+INFO:     127.0.0.1:48730 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:18:03 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-a8ebdc5453393330-0-ac330e4c prefix=3968 target_scheduled=63 prompt=4031
+(EngineCore pid=519) INFO 10-08 07:18:03 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-a8ebdc5453393330-0-ac330e4c cache=29b5803e7f644655a1f13af8758fddb5 rank=0 tokens=3968 layers=64 ms=31.580
+INFO:     127.0.0.1:48746 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48754 - "POST /v1/completions HTTP/1.1" 200 OK
+(APIServer pid=57) INFO 10-08 07:18:05 [loggers.py:320] Engine 000: Avg prompt throughput: 2632.0 tokens/s, Avg generation throughput: 7.5 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, External prefix cache hit rate: 48.5%
+INFO:     127.0.0.1:48760 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:18:06 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-9078f42da411da5e-0-b6c2d6a5 prefix=7856 target_scheduled=66 prompt=7922
+(EngineCore pid=519) INFO 10-08 07:18:06 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-9078f42da411da5e-0-b6c2d6a5 cache=196c717391d24701b5a02d9ca9c7cf24 rank=0 tokens=7856 layers=64 ms=44.982
+INFO:     127.0.0.1:52982 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:18:06 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-8e66d6181329bec4-0-b01ed235 prefix=7856 target_scheduled=66 prompt=7922
+(EngineCore pid=519) INFO 10-08 07:18:06 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-8e66d6181329bec4-0-b01ed235 cache=5149800688a742149e92fcfa150c0a4d rank=0 tokens=7856 layers=64 ms=44.548
+INFO:     127.0.0.1:52984 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52994 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53010 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:18:09 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-ac1a2df74693ab82-0-9fd7c79c prefix=7856 target_scheduled=66 prompt=7922
+(EngineCore pid=519) INFO 10-08 07:18:09 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-ac1a2df74693ab82-0-9fd7c79c cache=3d4b2e23096d43e5929336c21e4906cc rank=0 tokens=7856 layers=64 ms=43.997
+INFO:     127.0.0.1:53018 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:18:09 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-b580f6d8e35a369c-0-91197f3f prefix=7856 target_scheduled=66 prompt=7922
+(EngineCore pid=519) INFO 10-08 07:18:09 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-b580f6d8e35a369c-0-91197f3f cache=3f27e8aa47e847958855d9b5f5f0b6e2 rank=0 tokens=7856 layers=64 ms=44.399
+INFO:     127.0.0.1:53026 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53028 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53032 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:18:12 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-a0e598f65f9cd308-0-9cf8ecb8 prefix=7856 target_scheduled=66 prompt=7922
+(EngineCore pid=519) INFO 10-08 07:18:13 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-a0e598f65f9cd308-0-9cf8ecb8 cache=387ba756834d4666a5b0ee7a1b63fde8 rank=0 tokens=7856 layers=64 ms=41.999
+INFO:     127.0.0.1:53036 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:18:13 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-aa46aa62e51171ff-0-948737eb prefix=7856 target_scheduled=66 prompt=7922
+(EngineCore pid=519) INFO 10-08 07:18:13 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-aa46aa62e51171ff-0-948737eb cache=e304d281f540466c910d59200fc427d6 rank=0 tokens=7856 layers=64 ms=41.421
+INFO:     127.0.0.1:53038 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53050 - "POST /v1/completions HTTP/1.1" 200 OK
+(APIServer pid=57) INFO 10-08 07:18:15 [loggers.py:320] Engine 000: Avg prompt throughput: 4793.0 tokens/s, Avg generation throughput: 7.2 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, External prefix cache hit rate: 48.9%
+INFO:     127.0.0.1:53054 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:18:18 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-877d579a20ef194d-0-a5f219da prefix=14672 target_scheduled=60 prompt=14732
+[rank0]:[W1008 07:18:18.904166130 CUDACachingAllocator.cpp:3933] memory allocation failed with OOM on device 0 while trying to allocate 3846176768 bytes (free: 2579824640, total: 85017624576).
+(EngineCore pid=519) INFO 10-08 07:18:18 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-877d579a20ef194d-0-a5f219da cache=db2240c74ae84cdeb8fba6000be96e84 rank=0 tokens=14672 layers=64 ms=79.859
+INFO:     127.0.0.1:58958 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:18:19 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-930ad962073c1df6-0-9dfad83c prefix=14672 target_scheduled=60 prompt=14732
+(EngineCore pid=519) INFO 10-08 07:18:19 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-930ad962073c1df6-0-9dfad83c cache=b44ca5503bb94e0ca45a1b7e69a7df4c rank=0 tokens=14672 layers=64 ms=58.718
+INFO:     127.0.0.1:58964 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58966 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58972 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:18:23 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-9548f65989002e7e-0-b6470fe0 prefix=14672 target_scheduled=60 prompt=14732
+(EngineCore pid=519) INFO 10-08 07:18:23 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-9548f65989002e7e-0-b6470fe0 cache=a7282c7837c241b69f89e5fa8545ac75 rank=0 tokens=14672 layers=64 ms=62.485
+INFO:     127.0.0.1:58976 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:18:24 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-ac911185fcd56b03-0-bf894e1a prefix=14672 target_scheduled=60 prompt=14732
+(EngineCore pid=519) INFO 10-08 07:18:24 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-ac911185fcd56b03-0-bf894e1a cache=ffb24d7b05164d6b9f1189499e70c10c rank=0 tokens=14672 layers=64 ms=58.744
+INFO:     127.0.0.1:58986 - "POST /v1/completions HTTP/1.1" 200 OK
+(APIServer pid=57) INFO 10-08 07:18:25 [loggers.py:320] Engine 000: Avg prompt throughput: 4443.0 tokens/s, Avg generation throughput: 1.7 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, External prefix cache hit rate: 51.2%
+INFO:     127.0.0.1:58994 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46168 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:18:30 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-ae1634b0d7a1613e-0-9dffec4e prefix=14672 target_scheduled=60 prompt=14732
+(EngineCore pid=519) INFO 10-08 07:18:30 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-ae1634b0d7a1613e-0-9dffec4e cache=37dd9fff757a416cb96036323069df94 rank=0 tokens=14672 layers=64 ms=74.767
+INFO:     127.0.0.1:46176 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:18:31 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-9c9a41532047a0b5-0-baec0dca prefix=14672 target_scheduled=60 prompt=14732
+(EngineCore pid=519) INFO 10-08 07:18:32 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-9c9a41532047a0b5-0-baec0dca cache=59887b9f47e94c4faf048f359301c07e rank=0 tokens=14672 layers=64 ms=75.004
+INFO:     127.0.0.1:46184 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46196 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46208 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:18:35 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-a39aebb9063cf37c-0-869a20a0 prefix=3968 target_scheduled=64 prompt=4032
+(APIServer pid=57) INFO 10-08 07:18:35 [loggers.py:320] Engine 000: Avg prompt throughput: 4833.9 tokens/s, Avg generation throughput: 5.6 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, External prefix cache hit rate: 48.8%
+(EngineCore pid=519) INFO 10-08 07:18:35 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-a39aebb9063cf37c-0-869a20a0 cache=51939b01b5924434bf496fe1b57e8a7c rank=0 tokens=3968 layers=64 ms=41.379
+INFO:     127.0.0.1:46224 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:18:35 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-b757fd1b7f75660a-0-bd0c390a prefix=3968 target_scheduled=64 prompt=4032
+(EngineCore pid=519) INFO 10-08 07:18:35 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-b757fd1b7f75660a-0-bd0c390a cache=3330b671d94a42aaabae74dced7a7a6a rank=0 tokens=3968 layers=64 ms=39.586
+INFO:     127.0.0.1:46230 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53022 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53024 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:18:37 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-becdaac36d5453b2-0-ad5ae328 prefix=3968 target_scheduled=64 prompt=4032
+(EngineCore pid=519) INFO 10-08 07:18:37 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-becdaac36d5453b2-0-ad5ae328 cache=8e18f66603fe480b89fc64ea3a83b85c rank=0 tokens=3968 layers=64 ms=39.351
+INFO:     127.0.0.1:53036 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:18:37 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-9975a2e9bf474736-0-b45f1690 prefix=3968 target_scheduled=64 prompt=4032
+(EngineCore pid=519) INFO 10-08 07:18:37 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-9975a2e9bf474736-0-b45f1690 cache=59a7d689dd834f8f9251a8abb74b2b16 rank=0 tokens=3968 layers=64 ms=39.031
+INFO:     127.0.0.1:53048 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53058 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53060 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:18:40 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-a19724ad4ee576ef-0-94ef45d7 prefix=3968 target_scheduled=64 prompt=4032
+(EngineCore pid=519) INFO 10-08 07:18:40 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-a19724ad4ee576ef-0-94ef45d7 cache=ecc9a585ad20484fafd6fb67053affed rank=0 tokens=3968 layers=64 ms=43.590
+INFO:     127.0.0.1:53074 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:18:40 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-b3b13218e72d9fd2-0-a64fa31a prefix=3968 target_scheduled=64 prompt=4032
+(EngineCore pid=519) INFO 10-08 07:18:40 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-b3b13218e72d9fd2-0-a64fa31a cache=71705eeb5b514a8ca0fcb64f47209edd rank=0 tokens=3968 layers=64 ms=40.127
+INFO:     127.0.0.1:53078 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53080 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53094 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:18:43 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-abba0e1f5fe0e89f-0-936a22c9 prefix=7856 target_scheduled=67 prompt=7923
+(EngineCore pid=519) INFO 10-08 07:18:43 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-abba0e1f5fe0e89f-0-936a22c9 cache=bebedeb2084f4460ba6612af78bd2e5f rank=0 tokens=7856 layers=64 ms=52.678
+INFO:     127.0.0.1:53102 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:18:44 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-ac4b88f323cf08dc-0-8ee186e9 prefix=7856 target_scheduled=67 prompt=7923
+(EngineCore pid=519) INFO 10-08 07:18:44 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-ac4b88f323cf08dc-0-8ee186e9 cache=3cfeac50866f4a7baefe205002da6148 rank=0 tokens=7856 layers=64 ms=51.976
+INFO:     127.0.0.1:53106 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53116 - "POST /v1/completions HTTP/1.1" 200 OK
+(APIServer pid=57) INFO 10-08 07:18:45 [loggers.py:320] Engine 000: Avg prompt throughput: 3652.4 tokens/s, Avg generation throughput: 7.5 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, External prefix cache hit rate: 49.3%
+INFO:     127.0.0.1:53128 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:18:46 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-bbfa324342343ca3-0-b8fc4cba prefix=7856 target_scheduled=67 prompt=7923
+(EngineCore pid=519) INFO 10-08 07:18:46 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-bbfa324342343ca3-0-b8fc4cba cache=46dc862af7294c959daf7174d3543463 rank=0 tokens=7856 layers=64 ms=55.976
+INFO:     127.0.0.1:52438 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:18:47 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-83e8a81c13b13213-0-b2448ec3 prefix=7856 target_scheduled=67 prompt=7923
+(EngineCore pid=519) INFO 10-08 07:18:47 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-83e8a81c13b13213-0-b2448ec3 cache=c39ca3db7b6e4df5a0a4f8e8ced60f7f rank=0 tokens=7856 layers=64 ms=55.330
+INFO:     127.0.0.1:52442 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52458 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52462 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:18:50 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-af91e65bf8e4ded0-0-82b23f8a prefix=7856 target_scheduled=67 prompt=7923
+(EngineCore pid=519) INFO 10-08 07:18:50 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-af91e65bf8e4ded0-0-82b23f8a cache=b3af4ae40b844edabfcec997d2653e9c rank=0 tokens=7856 layers=64 ms=52.115
+INFO:     127.0.0.1:52464 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:18:51 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-8ce9b6ff22b5e430-0-aa98b68b prefix=7856 target_scheduled=67 prompt=7923
+(EngineCore pid=519) INFO 10-08 07:18:51 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-8ce9b6ff22b5e430-0-aa98b68b cache=ce4f62d9914a4bedabe1731285f0d777 rank=0 tokens=7856 layers=64 ms=41.560
+INFO:     127.0.0.1:52478 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52494 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52500 - "POST /v1/completions HTTP/1.1" 200 OK
+(APIServer pid=57) INFO 10-08 07:18:55 [loggers.py:320] Engine 000: Avg prompt throughput: 4669.0 tokens/s, Avg generation throughput: 6.9 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, External prefix cache hit rate: 48.1%
+(EngineCore pid=519) INFO 10-08 07:18:56 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-b6908c1715a24ec2-0-9e86a5d5 prefix=14672 target_scheduled=60 prompt=14732
+(EngineCore pid=519) INFO 10-08 07:18:56 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-b6908c1715a24ec2-0-9e86a5d5 cache=64572cf7fb12423a8b74f97f8a6ec33b rank=0 tokens=14672 layers=64 ms=61.163
+INFO:     127.0.0.1:55264 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:18:57 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-b03971c5ab42adb4-0-8ec14586 prefix=14672 target_scheduled=60 prompt=14732
+(EngineCore pid=519) INFO 10-08 07:18:57 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-b03971c5ab42adb4-0-8ec14586 cache=10c81a3aca3446cd8bf128128d33cba0 rank=0 tokens=14672 layers=64 ms=58.401
+INFO:     127.0.0.1:55268 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55278 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55292 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:19:01 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-b728bb3cc84d5951-0-ab950ee2 prefix=14672 target_scheduled=60 prompt=14732
+(EngineCore pid=519) INFO 10-08 07:19:01 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-b728bb3cc84d5951-0-ab950ee2 cache=7b6f52fd50ee48d994b4d42ae8b8d16b rank=0 tokens=14672 layers=64 ms=59.150
+INFO:     127.0.0.1:55308 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:19:02 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-b19577dffe7e6b1c-0-810f8f4c prefix=14672 target_scheduled=60 prompt=14732
+(EngineCore pid=519) INFO 10-08 07:19:02 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-b19577dffe7e6b1c-0-810f8f4c cache=b20eb805cfbc421f8521edce5b7c5e8f rank=0 tokens=14672 layers=64 ms=60.505
+INFO:     127.0.0.1:55314 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55316 - "POST /v1/completions HTTP/1.1" 200 OK
+(APIServer pid=57) INFO 10-08 07:19:05 [loggers.py:320] Engine 000: Avg prompt throughput: 4443.5 tokens/s, Avg generation throughput: 2.7 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, External prefix cache hit rate: 49.4%
+INFO:     127.0.0.1:55326 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:19:08 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-83cef986f0d8c527-0-94404d91 prefix=14672 target_scheduled=60 prompt=14732
+(EngineCore pid=519) INFO 10-08 07:19:08 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-83cef986f0d8c527-0-94404d91 cache=6fc9739f18fa496bbf62c97939bcd71d rank=0 tokens=14672 layers=64 ms=58.844
+INFO:     127.0.0.1:39498 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:19:09 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-b3c66312abfdce2a-0-88f657fc prefix=14672 target_scheduled=60 prompt=14732
+(EngineCore pid=519) INFO 10-08 07:19:09 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-b3c66312abfdce2a-0-88f657fc cache=126597614aed48c6801c058b20dbb343 rank=0 tokens=14672 layers=64 ms=58.745
+INFO:     127.0.0.1:39508 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39516 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39518 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:19:12 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-9a58c57aff29a3ec-0-a7f92382 prefix=3952 target_scheduled=58 prompt=4010
+(EngineCore pid=519) INFO 10-08 07:19:12 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-9a58c57aff29a3ec-0-a7f92382 cache=3842bd0da8984d6bba62f069a772b7ec rank=0 tokens=3952 layers=64 ms=33.001
+INFO:     127.0.0.1:39528 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:19:12 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-bcc6e579702bb58a-0-9ab6dabe prefix=3952 target_scheduled=58 prompt=4010
+(EngineCore pid=519) INFO 10-08 07:19:12 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-bcc6e579702bb58a-0-9ab6dabe cache=ec9c6613549c461e902ed24713e384f6 rank=0 tokens=3952 layers=64 ms=34.325
+INFO:     127.0.0.1:39534 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39544 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39556 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:19:14 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-bd4ab51434af89c0-0-9d0d1654 prefix=3952 target_scheduled=58 prompt=4010
+(EngineCore pid=519) INFO 10-08 07:19:14 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-bd4ab51434af89c0-0-9d0d1654 cache=84b4fa7f30ec4ee584789a580a842a30 rank=0 tokens=3952 layers=64 ms=33.947
+INFO:     127.0.0.1:39570 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:19:14 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-a73f63e9cf1f4f1c-0-bd843b9e prefix=3952 target_scheduled=58 prompt=4010
+(EngineCore pid=519) INFO 10-08 07:19:14 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-a73f63e9cf1f4f1c-0-bd843b9e cache=45430f51aed34e828e24ef9daf8d7b1d rank=0 tokens=3952 layers=64 ms=34.351
+INFO:     127.0.0.1:39584 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39600 - "POST /v1/completions HTTP/1.1" 200 OK
+(APIServer pid=57) INFO 10-08 07:19:15 [loggers.py:320] Engine 000: Avg prompt throughput: 4584.9 tokens/s, Avg generation throughput: 7.2 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, External prefix cache hit rate: 49.4%
+INFO:     127.0.0.1:39608 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:19:16 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-9584b9e79a2139ed-0-9cd31275 prefix=3952 target_scheduled=58 prompt=4010
+(EngineCore pid=519) INFO 10-08 07:19:16 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-9584b9e79a2139ed-0-9cd31275 cache=c21643c84f4043bda413f87b7be7a1b0 rank=0 tokens=3952 layers=64 ms=31.434
+INFO:     127.0.0.1:51570 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:19:17 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-8d39d203e15982bb-0-b6a101c9 prefix=3952 target_scheduled=58 prompt=4010
+(EngineCore pid=519) INFO 10-08 07:19:17 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-8d39d203e15982bb-0-b6a101c9 cache=7459c02a253b4c2b9bb33039bc4f9163 rank=0 tokens=3952 layers=64 ms=31.772
+INFO:     127.0.0.1:51574 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51590 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51600 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:19:19 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-8f921c2da661ab69-0-9ba26088 prefix=7840 target_scheduled=61 prompt=7901
+(EngineCore pid=519) INFO 10-08 07:19:19 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-8f921c2da661ab69-0-9ba26088 cache=4633e0169b444425a341afa4c5cf4eee rank=0 tokens=7840 layers=64 ms=43.990
+INFO:     127.0.0.1:51610 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:19:20 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-bb8213b52953211f-0-911d197e prefix=7840 target_scheduled=61 prompt=7901
+(EngineCore pid=519) INFO 10-08 07:19:20 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-bb8213b52953211f-0-911d197e cache=f71cd2b3d5ae4072b963dacb1d9730d2 rank=0 tokens=7840 layers=64 ms=43.637
+INFO:     127.0.0.1:51626 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51632 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51634 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:19:22 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-b13109f0f73e76e9-0-aa27d383 prefix=7840 target_scheduled=61 prompt=7901
+(EngineCore pid=519) INFO 10-08 07:19:22 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-b13109f0f73e76e9-0-aa27d383 cache=ae1737d0556e422eb10fed0f03b44e83 rank=0 tokens=7840 layers=64 ms=45.279
+INFO:     127.0.0.1:51646 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:19:22 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-87ac9bcf9c874274-0-910bb57f prefix=7840 target_scheduled=61 prompt=7901
+(EngineCore pid=519) INFO 10-08 07:19:22 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-87ac9bcf9c874274-0-910bb57f cache=e2b2b1f8ffa3427fa586c5f6c54ac066 rank=0 tokens=7840 layers=64 ms=45.729
+INFO:     127.0.0.1:51660 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51670 - "POST /v1/completions HTTP/1.1" 200 OK
+(APIServer pid=57) INFO 10-08 07:19:25 [loggers.py:320] Engine 000: Avg prompt throughput: 4788.5 tokens/s, Avg generation throughput: 7.8 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 20.6%, External prefix cache hit rate: 49.0%
+INFO:     127.0.0.1:51686 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:19:26 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-ada28fe5df655c1f-0-b98d28c8 prefix=7840 target_scheduled=61 prompt=7901
+(EngineCore pid=519) INFO 10-08 07:19:26 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-ada28fe5df655c1f-0-b98d28c8 cache=c2dcf2e923c0483082a78791b2414b76 rank=0 tokens=7840 layers=64 ms=55.521
+INFO:     127.0.0.1:50244 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:19:27 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-ae26ccd41b92de71-0-bade48dd prefix=7840 target_scheduled=61 prompt=7901
+(EngineCore pid=519) INFO 10-08 07:19:27 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-ae26ccd41b92de71-0-bade48dd cache=6e95bb2ce4cf4001b57b6aea49f6d3a8 rank=0 tokens=7840 layers=64 ms=54.833
+INFO:     127.0.0.1:50260 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50268 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50280 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:19:31 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-b586c33225e7ae92-0-94e72840 prefix=14656 target_scheduled=54 prompt=14710
+(EngineCore pid=519) INFO 10-08 07:19:32 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-b586c33225e7ae92-0-94e72840 cache=5b87384adb764cf5abeab8c3ecd1af00 rank=0 tokens=14656 layers=64 ms=78.610
+INFO:     127.0.0.1:50292 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:19:33 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-9f3dfa6ce02de496-0-857409cd prefix=14656 target_scheduled=54 prompt=14710
+(EngineCore pid=519) INFO 10-08 07:19:33 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-9f3dfa6ce02de496-0-857409cd cache=c0e18522a02b4605be33afe8e3bc4234 rank=0 tokens=14656 layers=64 ms=77.819
+INFO:     127.0.0.1:50294 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50298 - "POST /v1/completions HTTP/1.1" 200 OK
+(APIServer pid=57) INFO 10-08 07:19:35 [loggers.py:320] Engine 000: Avg prompt throughput: 3754.6 tokens/s, Avg generation throughput: 4.2 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, External prefix cache hit rate: 49.5%
+INFO:     127.0.0.1:50314 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:19:37 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-b93964fda6dd2fe5-0-841d5ee3 prefix=14656 target_scheduled=54 prompt=14710
+(EngineCore pid=519) INFO 10-08 07:19:37 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-b93964fda6dd2fe5-0-841d5ee3 cache=6fd8cb2660a244aca949bda1aab7039e rank=0 tokens=14656 layers=64 ms=77.868
+INFO:     127.0.0.1:36176 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:19:38 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-a755be904fb641f2-0-8ff4d8a9 prefix=14656 target_scheduled=54 prompt=14710
+(EngineCore pid=519) INFO 10-08 07:19:38 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-a755be904fb641f2-0-8ff4d8a9 cache=e46376d925554ebab45eeae7f8493154 rank=0 tokens=14656 layers=64 ms=77.554
+INFO:     127.0.0.1:36184 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36186 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36190 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:19:44 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-b7472242b45fc798-0-a972605e prefix=14656 target_scheduled=54 prompt=14710
+(EngineCore pid=519) INFO 10-08 07:19:44 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-b7472242b45fc798-0-a972605e cache=f2c1d8ecc0a1485d8a9cecf41685e5e2 rank=0 tokens=14656 layers=64 ms=78.986
+INFO:     127.0.0.1:36200 - "POST /v1/completions HTTP/1.1" 200 OK
+(APIServer pid=57) INFO 10-08 07:19:45 [loggers.py:320] Engine 000: Avg prompt throughput: 4428.6 tokens/s, Avg generation throughput: 4.6 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, External prefix cache hit rate: 49.5%
+(EngineCore pid=519) INFO 10-08 07:19:46 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-856a7f205fead4cd-0-aec520a2 prefix=14656 target_scheduled=54 prompt=14710
+(EngineCore pid=519) INFO 10-08 07:19:46 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-856a7f205fead4cd-0-aec520a2 cache=058213b80ceb42fca62d54232a5cb7ad rank=0 tokens=14656 layers=64 ms=61.846
+INFO:     127.0.0.1:35070 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35076 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35082 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:19:49 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-a80d962ebaa5ee08-0-80ce36e8 prefix=4000 target_scheduled=57 prompt=4057
+(EngineCore pid=519) INFO 10-08 07:19:49 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-a80d962ebaa5ee08-0-80ce36e8 cache=0c791d983877416abeddeb28a8d16bab rank=0 tokens=4000 layers=64 ms=31.782
+INFO:     127.0.0.1:35098 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:19:49 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-bc89f8654ca122b1-0-951bca78 prefix=4000 target_scheduled=57 prompt=4057
+(EngineCore pid=519) INFO 10-08 07:19:49 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-bc89f8654ca122b1-0-951bca78 cache=be459286f97046ba9f1df5eb0b43e3f5 rank=0 tokens=4000 layers=64 ms=31.457
+INFO:     127.0.0.1:35100 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35112 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35128 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:19:51 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-95d5f607937d31ac-0-a9413b82 prefix=4000 target_scheduled=57 prompt=4057
+(EngineCore pid=519) INFO 10-08 07:19:51 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-95d5f607937d31ac-0-a9413b82 cache=b1633d9e13124a65b13e31cf166c8d25 rank=0 tokens=4000 layers=64 ms=31.482
+INFO:     127.0.0.1:35136 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:19:51 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-87916ad99e8f9166-0-b886515a prefix=4000 target_scheduled=57 prompt=4057
+(EngineCore pid=519) INFO 10-08 07:19:51 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-87916ad99e8f9166-0-b886515a cache=8ad9ede6221d4ea6b6871068567f17e5 rank=0 tokens=4000 layers=64 ms=31.523
+INFO:     127.0.0.1:35138 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35152 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35166 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:19:53 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-ab3acbaddcaa03b6-0-baaaeacc prefix=4000 target_scheduled=57 prompt=4057
+(EngineCore pid=519) INFO 10-08 07:19:53 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-ab3acbaddcaa03b6-0-baaaeacc cache=03d8ada288004eb9a9b1cd66bf1f141c rank=0 tokens=4000 layers=64 ms=31.720
+INFO:     127.0.0.1:35174 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:19:53 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-9d70b0302fe75033-0-b3c7f132 prefix=4000 target_scheduled=57 prompt=4057
+(EngineCore pid=519) INFO 10-08 07:19:53 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-9d70b0302fe75033-0-b3c7f132 cache=ae62cb0b40d44bc6b88d365147b29a98 rank=0 tokens=4000 layers=64 ms=31.775
+INFO:     127.0.0.1:35184 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35200 - "POST /v1/completions HTTP/1.1" 200 OK
+(APIServer pid=57) INFO 10-08 07:19:55 [loggers.py:320] Engine 000: Avg prompt throughput: 3944.7 tokens/s, Avg generation throughput: 9.4 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, External prefix cache hit rate: 49.5%
+INFO:     127.0.0.1:35212 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:19:56 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-8d625ae7650da244-0-954b9413 prefix=7888 target_scheduled=60 prompt=7948
+(EngineCore pid=519) INFO 10-08 07:19:56 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-8d625ae7650da244-0-954b9413 cache=96835df5b5564767923f30208564c171 rank=0 tokens=7888 layers=64 ms=41.882
+INFO:     127.0.0.1:48574 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:19:56 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-a38e0d8572c5168e-0-9f50e5d8 prefix=7888 target_scheduled=60 prompt=7948
+(EngineCore pid=519) INFO 10-08 07:19:56 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-a38e0d8572c5168e-0-9f50e5d8 cache=d7b26f3c94234150a74c0c40fb42436f rank=0 tokens=7888 layers=64 ms=40.843
+INFO:     127.0.0.1:48590 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48596 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48602 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:19:59 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-9ea2bbda78450ee3-0-8b9c7393 prefix=7888 target_scheduled=60 prompt=7948
+(EngineCore pid=519) INFO 10-08 07:19:59 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-9ea2bbda78450ee3-0-8b9c7393 cache=6a1a696652e14349990d973856cbd9d8 rank=0 tokens=7888 layers=64 ms=41.246
+INFO:     127.0.0.1:48610 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:19:59 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-80b057ec3691ff65-0-b3dfc723 prefix=7888 target_scheduled=60 prompt=7948
+(EngineCore pid=519) INFO 10-08 07:19:59 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-80b057ec3691ff65-0-b3dfc723 cache=4c74d6c1ef8e4120bab349d75bb52a20 rank=0 tokens=7888 layers=64 ms=41.377
+INFO:     127.0.0.1:48614 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48630 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48646 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:20:02 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-9a195923c1cf7459-0-b086614d prefix=7888 target_scheduled=60 prompt=7948
+(EngineCore pid=519) INFO 10-08 07:20:02 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-9a195923c1cf7459-0-b086614d cache=abe37778450b4eeca29d61f651333f0d rank=0 tokens=7888 layers=64 ms=42.376
+INFO:     127.0.0.1:48654 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:20:03 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-8c89ebb0fd0b4218-0-b512d0f7 prefix=7888 target_scheduled=60 prompt=7948
+(EngineCore pid=519) INFO 10-08 07:20:03 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-8c89ebb0fd0b4218-0-b512d0f7 cache=9d8ec6218106437ba64ff4f5c3c7e240 rank=0 tokens=7888 layers=64 ms=41.491
+INFO:     127.0.0.1:48666 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48672 - "POST /v1/completions HTTP/1.1" 200 OK
+(APIServer pid=57) INFO 10-08 07:20:05 [loggers.py:320] Engine 000: Avg prompt throughput: 4804.0 tokens/s, Avg generation throughput: 7.2 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, External prefix cache hit rate: 49.5%
+INFO:     127.0.0.1:48680 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:20:08 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-95206cb99cd192ef-0-99f706da prefix=14704 target_scheduled=54 prompt=14758
+(EngineCore pid=519) INFO 10-08 07:20:08 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-95206cb99cd192ef-0-99f706da cache=7c25e0752dba4ff28ab0cff147efa454 rank=0 tokens=14704 layers=64 ms=62.390
+INFO:     127.0.0.1:54056 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:20:08 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-86d0f1d41c40000d-0-86f88b3a prefix=14704 target_scheduled=54 prompt=14758
+(EngineCore pid=519) INFO 10-08 07:20:09 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-86d0f1d41c40000d-0-86f88b3a cache=eb35563d8d8744fcbda31d468bb13167 rank=0 tokens=14704 layers=64 ms=65.647
+INFO:     127.0.0.1:54058 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54070 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54076 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:20:13 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-a96db3d8f33e1546-0-b3ac5dec prefix=14704 target_scheduled=54 prompt=14758
+(EngineCore pid=519) INFO 10-08 07:20:13 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-a96db3d8f33e1546-0-b3ac5dec cache=5cca147c667247ec9b7f2b82110ad3bd rank=0 tokens=14704 layers=64 ms=59.098
+INFO:     127.0.0.1:54080 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:20:14 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-a818da420461c204-0-8d3ad8a1 prefix=14704 target_scheduled=54 prompt=14758
+(EngineCore pid=519) INFO 10-08 07:20:14 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-a818da420461c204-0-8d3ad8a1 cache=95c09be63b964df78b768bba9662a310 rank=0 tokens=14704 layers=64 ms=58.924
+INFO:     127.0.0.1:54086 - "POST /v1/completions HTTP/1.1" 200 OK
+(APIServer pid=57) INFO 10-08 07:20:15 [loggers.py:320] Engine 000: Avg prompt throughput: 4448.9 tokens/s, Avg generation throughput: 1.7 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, External prefix cache hit rate: 50.1%
+INFO:     127.0.0.1:54102 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54758 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:20:20 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-946aa1506ebe5207-0-b2b7ef4a prefix=14704 target_scheduled=54 prompt=14758
+(EngineCore pid=519) INFO 10-08 07:20:20 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-946aa1506ebe5207-0-b2b7ef4a cache=007d5de264d04aa88aa74376cd359d93 rank=0 tokens=14704 layers=64 ms=62.004
+INFO:     127.0.0.1:54768 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=519) INFO 10-08 07:20:21 [onetriangle_connector.py:228] ONETRIANGLE_SCHEDULE request=cmpl-8ad7c83ad862367f-0-b254ae9d prefix=14704 target_scheduled=54 prompt=14758
+(EngineCore pid=519) INFO 10-08 07:20:21 [onetriangle_connector.py:325] ONETRIANGLE_IMPORT request=cmpl-8ad7c83ad862367f-0-b254ae9d cache=49a179f87d4841d5905461d378063a01 rank=0 tokens=14704 layers=64 ms=58.761
+INFO:     127.0.0.1:54780 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54784 - "POST /v1/completions HTTP/1.1" 200 OK
+(APIServer pid=57) INFO 10-08 07:20:25 [launcher.py:128] [shutdown] API server: shutdown triggered
+(APIServer pid=57) INFO 10-08 07:20:25 [launcher.py:144] [shutdown] API server: stopping engine client mode=abort timeout=0s
+(APIServer pid=57) INFO 10-08 07:20:25 [core_client.py:762] [shutdown] MPClient: start timeout=0s
+(APIServer pid=57) INFO 10-08 07:20:25 [core_client.py:764] [shutdown] MPClient: stopping engine manager
+(APIServer pid=57) INFO 10-08 07:20:25 [utils.py:638] [shutdown] Process manager: send sigterm to process EngineCore
+(APIServer pid=57) WARNING 10-08 07:20:25 [utils.py:658] [shutdown] Process manager: force killing remaining processes count=1
+(APIServer pid=57) WARNING 10-08 07:20:25 [utils.py:663] [shutdown] Process manager: force killing remaining process EngineCore pid 519
+(EngineCore pid=519) INFO 10-08 07:20:25 [core.py:1409] [shutdown] EngineCore: trigger received signal=SIGTERM
+(EngineCore pid=519) INFO 10-08 07:20:25 [core.py:1558] [shutdown] EngineCore: start mode=abort timeout=0s
+(EngineCore pid=519) INFO 10-08 07:20:25 [core.py:1589] [shutdown] EngineCore: request processing complete; starting resource teardown
+(EngineCore pid=519) INFO 10-08 07:20:25 [core.py:1422] [shutdown] EngineCore: exiting busy loop
+(APIServer pid=57) INFO 10-08 07:20:25 [core_client.py:766] [shutdown] MPClient: engine manager stopped
+(APIServer pid=57) INFO 10-08 07:20:25 [core_client.py:767] [shutdown] MPClient: cleaning up background resources
+(APIServer pid=57) INFO 10-08 07:20:25 [core_client.py:769] [shutdown] MPClient: complete
+(APIServer pid=57) INFO 10-08 07:20:25 [launcher.py:153] [shutdown] API server: engine client stopped
+(APIServer pid=57) INFO 10-08 07:20:25 [launcher.py:156] [shutdown] API server: signalling HTTP server shutdown
+(APIServer pid=57) INFO 10-08 07:20:25 [launcher.py:178] [shutdown] API server: shutting down FastAPI HTTP server
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+/usr/lib/python3.12/multiprocessing/resource_tracker.py:254: UserWarning: resource_tracker: There appear to be 1 leaked semaphore objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '

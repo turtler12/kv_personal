@@ -1,0 +1,12 @@
+{
+  "pid": 2961510,
+  "supervisor_pid": 2961506,
+  "gpus": "3",
+  "command": [
+    "/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python",
+    "demos/onetriangle-transfer/provider/diagnose_cuda_ipc.py",
+    "--consumer-python",
+    "/home/ubuntu/onetriangle-inference-endpoint-20261007/runtime-vllm031/bin/python"
+  ],
+  "started": 1791442406.1112776
+}

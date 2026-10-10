@@ -1,0 +1,15 @@
+{
+  "demos/onetriangle-transfer/provider/cache_exchange.py": "954ba47baff91886a8442c3d16dfe92ca03c38941ec7a4120ae29d2f48ea36dc",
+  "demos/onetriangle-transfer/provider/decoder.Dockerfile": "bc7eaaa711dbb2396191652b697a09c242b55cdabcb8f6cc2b2e3ac38cc15b58",
+  "demos/onetriangle-transfer/provider/decoder.Dockerfile.dockerignore": "2767e4ca828cafdc7b5b1723d977296df36ee5f7ecef100030fc16493063f967",
+  "demos/onetriangle-transfer/provider/launch_decoder.py": "a8862aa10be06d27f15d95890dc77fcff156a6cd1acac06f5a963caf4ece5245",
+  "demos/onetriangle-transfer/provider/onetriangle_connector.py": "1d18803d8c8867686b0d01463d16d7d2baec78082111d19c292ce43dbf30a9b9",
+  "demos/onetriangle-transfer/provider/prefill.Dockerfile": "db43eba4da7b50f1316b695c1f0bcfebcd73f1e4484eadcd02f8200211a684b8",
+  "demos/onetriangle-transfer/provider/prefill.Dockerfile.dockerignore": "844ea8eccffa04a05cc6d14482f2888611cb9a0faa199b223fa62428300758e6",
+  "demos/onetriangle-transfer/provider/prefill_worker.py": "33f31025d950fc0afbc1bafbf53f41fdcdd3a887a385a9308b087f655102612f",
+  "demos/onetriangle-transfer/provider/service.py": "fbc5511fabf501c905ff9c52b8a544ac1b86326b8d4140dae22260dc3bd5e7e8",
+  "demos/onetriangle-transfer/provider/test_cache_exchange.py": "edfedba9c8b7130622ea0f8bd24648575e5a2ce835767e2c62e244863afabf2b",
+  "demos/onetriangle-transfer/provider/test_connector.py": "89c999e7e031a3742e92793649b45361f91b072cc733799d0f6e46d7f8744001",
+  "demos/onetriangle-transfer/provider/validate_decoder.py": "c3c281497e41dda801f99ff9d5f09db6a4c701e67e4ee37650d8e6d531642ebb",
+  "demos/onetriangle-transfer/provider/validate_failure.py": "073fe17e4a25167e1dd9e160183d705a371921638a35724a410b6ee5dd964d46"
+}

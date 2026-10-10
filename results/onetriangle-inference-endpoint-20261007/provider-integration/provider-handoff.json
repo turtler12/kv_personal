@@ -1,0 +1,61 @@
+{
+  "schema": "onetriangle.provider-handoff.v1",
+  "created_date": "2026-10-08",
+  "state": "GPU-tested reference; provider-managed decoder integration blocked",
+  "source_model": "Qwen/Qwen3-8B",
+  "source_revision": "b968826d9c46dd6066d109eabc6255188de91218",
+  "target_model": "Qwen/Qwen3-32B",
+  "target_revision": "9216db5781bf21249d130ec9da846c4624c16137",
+  "mapper_sha256": "f57dc3d14946fa30189ff340c080fd22fc450d874479af4e6e04417a56f57e8c",
+  "target_geometry": {
+    "layers": 64,
+    "kv_heads": 8,
+    "head_dim": 128,
+    "dtype": "bfloat16",
+    "block_tokens": 16,
+    "rope_theta": 1000000
+  },
+  "runtime": {
+    "decoder": "vllm 0.31.0",
+    "decoder_torch": "2.13.0",
+    "prefill_torch": "2.7.0",
+    "tested_tp": 1
+  },
+  "container_images": {
+    "prefill": {
+      "tag": "onetriangle-prefill:ipc-20261008",
+      "id": "sha256:298355c0f02a8329d3c02a216bd64e8cd32e4bfeb0fe6507b579e9bb3f9be482"
+    },
+    "decoder": {
+      "tag": "onetriangle-decoder:ipc-20261008",
+      "id": "sha256:90fc824225a250357a67ed6af4ab0f1111a2e0857efc6f4ce8dd35c7a0025cdd"
+    }
+  },
+  "transport_contract": {
+    "implemented": [
+      "private safetensors reference",
+      "same-host CUDA IPC"
+    ],
+    "tested_topology": "two peer-accessible H100 80GB GPUs, one GPU per model",
+    "consumer_count": 1,
+    "same_uid_and_ipc_namespace": true,
+    "receiver_ack_required_for_release": true,
+    "gpu_payloads_exposed_to_client": false
+  },
+  "provider_requirements": [
+    "Supported external approximate KV import receiver/API and engine version",
+    "Permission to install the connector or an equivalent supported receiver",
+    "Provider transport, cache layout/sharding and request lifetime contract",
+    "Account feature enablement and approved deployment cost",
+    "Real provider HTTPS request and native/mapped validation"
+  ],
+  "provider_support_issue": "Baseten #37274",
+  "published_to_registry": false,
+  "baseten_deployed": false,
+  "evidence_archive_sha256": "5acf62f2865130d4e2fa2c23a745073e4031c2516f7fe862eaf0e0a6956d6752",
+  "performance_summary": "evidence-ipc/ipc-container-v3/evidence/summary.json",
+  "boundary_evidence_archive_sha256": "ee6196290bdca4beffe91883f3011be1caa9dda3922d087b18f7a437d4f77ec7",
+  "maximum_tested_context_tokens": 16243,
+  "original_endpoint_restored": true,
+  "temporary_split_services_running": false
+}

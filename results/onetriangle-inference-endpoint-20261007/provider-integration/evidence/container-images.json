@@ -1,0 +1,24 @@
+[
+  {
+    "Id": "sha256:9daaa8d463e0425af5487859dcc1d9c1025323e81d1c455c667fe1019539f260",
+    "RepoTags": [
+      "onetriangle-prefill:integration-20261007"
+    ],
+    "RepoDigests": [
+      "onetriangle-prefill@sha256:9daaa8d463e0425af5487859dcc1d9c1025323e81d1c455c667fe1019539f260"
+    ],
+    "Created": "2026-10-08T00:27:26.613787029Z",
+    "Size": 3186984838
+  },
+  {
+    "Id": "sha256:c4dc1d8f588105722efcfe3f53acf86be0af6b500d6edcd1dec8850438e8d525",
+    "RepoTags": [
+      "onetriangle-decoder:integration-20261007"
+    ],
+    "RepoDigests": [
+      "onetriangle-decoder@sha256:c4dc1d8f588105722efcfe3f53acf86be0af6b500d6edcd1dec8850438e8d525"
+    ],
+    "Created": "2026-10-08T00:27:29.014565754Z",
+    "Size": 9035276701
+  }
+]

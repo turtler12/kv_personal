@@ -1,0 +1,17 @@
+{
+  "sha256": "d83f04d0a1aabda349c80749ae07f1b918445716ba72b37763526aa361576e01",
+  "bytes": 15282,
+  "files": [
+    "demos/onetriangle-transfer/provider/prefill_worker.py",
+    "demos/onetriangle-transfer/provider/service.py",
+    "demos/onetriangle-transfer/provider/test_cache_exchange.py",
+    "demos/onetriangle-transfer/provider/decoder.Dockerfile.dockerignore",
+    "demos/onetriangle-transfer/provider/launch_decoder.py",
+    "demos/onetriangle-transfer/provider/test_service.py",
+    "demos/onetriangle-transfer/provider/prefill.Dockerfile.dockerignore",
+    "demos/onetriangle-transfer/provider/decoder.Dockerfile",
+    "demos/onetriangle-transfer/provider/prefill.Dockerfile",
+    "demos/onetriangle-transfer/provider/onetriangle_connector.py",
+    "demos/onetriangle-transfer/provider/cache_exchange.py"
+  ]
+}

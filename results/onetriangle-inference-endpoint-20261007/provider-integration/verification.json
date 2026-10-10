@@ -1,0 +1,26 @@
+{
+  "passed": true,
+  "identical_workspace_files": [
+    "demos/onetriangle-transfer/provider/cache_exchange.py",
+    "demos/onetriangle-transfer/provider/decoder.Dockerfile",
+    "demos/onetriangle-transfer/provider/decoder.Dockerfile.dockerignore",
+    "demos/onetriangle-transfer/provider/launch_decoder.py",
+    "demos/onetriangle-transfer/provider/onetriangle_connector.py",
+    "demos/onetriangle-transfer/provider/prefill.Dockerfile",
+    "demos/onetriangle-transfer/provider/prefill.Dockerfile.dockerignore",
+    "demos/onetriangle-transfer/provider/prefill_worker.py",
+    "demos/onetriangle-transfer/provider/service.py",
+    "demos/onetriangle-transfer/provider/test_connector.py",
+    "demos/onetriangle-transfer/provider/validate_decoder.py",
+    "demos/onetriangle-transfer/provider/validate_failure.py"
+  ],
+  "test_only_format_difference": [
+    "demos/onetriangle-transfer/provider/test_cache_exchange.py"
+  ],
+  "test_ast_equivalent": true,
+  "actual_64_layer_imports": 32,
+  "imported_tokens": 53312,
+  "scheduled_target_prompt_tokens": 1998,
+  "original_endpoint_restored": true,
+  "evidence_archive_sha256": "37e5a093b18f9e05d72e0d02102615a26c0bf15bbef7ba7a25f0f0771d84e67f"
+}

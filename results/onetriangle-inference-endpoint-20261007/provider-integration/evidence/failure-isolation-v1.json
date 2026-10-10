@@ -1,0 +1,44 @@
+{
+  "passed": true,
+  "corrupt_request": {
+    "status": 500,
+    "decoder_http_ms": 721.2181673385203,
+    "response": "{\"error\":{\"message\":\"Internal server error\",\"type\":\"InternalServerError\",\"param\":null,\"code\":500}}"
+  },
+  "health_after": 200,
+  "native_after": {
+    "status": 200,
+    "decoder_http_ms": 523.1210901401937,
+    "response": {
+      "id": "cmpl-9b2edbcc00e94fea",
+      "object": "text_completion",
+      "created": 1791418466,
+      "model": "qwen3-32b",
+      "choices": [
+        {
+          "index": 0,
+          "text": "rev-7197.744",
+          "logprobs": null,
+          "finish_reason": "stop",
+          "stop_reason": null,
+          "token_ids": null,
+          "prompt_logprobs": null,
+          "prompt_token_ids": null,
+          "routed_experts": null
+        }
+      ],
+      "service_tier": null,
+      "system_fingerprint": "vllm-0.31.0-99b275fc",
+      "usage": {
+        "prompt_tokens": 2328,
+        "total_tokens": 2339,
+        "completion_tokens": 11,
+        "prompt_tokens_details": null,
+        "completion_tokens_details": null
+      },
+      "kv_transfer_params": null,
+      "ec_transfer_params": null,
+      "metrics": null
+    }
+  }
+}

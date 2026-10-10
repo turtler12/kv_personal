@@ -1,0 +1,41 @@
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from decoder.Dockerfile
+#1 transferring dockerfile: 751B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/vllm/vllm-openai:v0.31.0
+#2 DONE 0.5s
+
+#3 [internal] load build context
+#3 transferring context: 354B done
+#3 DONE 0.0s
+
+#4 [1/5] FROM docker.io/vllm/vllm-openai:v0.31.0@sha256:c1c9f6fd5c109ba7f0546a59f5b2f15fb87f64c77782e90a27b648b42a8e67c3
+#4 resolve docker.io/vllm/vllm-openai:v0.31.0@sha256:c1c9f6fd5c109ba7f0546a59f5b2f15fb87f64c77782e90a27b648b42a8e67c3 0.1s done
+#4 DONE 0.1s
+
+#5 [2/5] WORKDIR /opt/onetriangle/provider
+#5 CACHED
+
+#6 [3/5] COPY demos/onetriangle-transfer/provider/cache_exchange.py ./
+#6 CACHED
+
+#7 [4/5] COPY demos/onetriangle-transfer/provider/onetriangle_connector.py ./
+#7 DONE 0.1s
+
+#8 [5/5] COPY demos/onetriangle-transfer/provider/launch_decoder.py ./
+#8 DONE 0.1s
+
+#9 exporting to image
+#9 exporting layers
+#9 exporting layers 0.3s done
+#9 exporting manifest sha256:505143331df86572ba5f463d08bf7346b1ff71886f1fb985227b286711b1ca5c 0.0s done
+#9 exporting config sha256:494325484e58dcdf207565f5eae9125df02c9da327e3caa3fd4a5e458a5a916a 0.0s done
+#9 exporting attestation manifest sha256:8ee559d0a8a3177256699c5cd87c4cfeb6e005318a68d5dcaa4771b9c5d48401 0.1s done
+#9 exporting manifest list sha256:c4dc1d8f588105722efcfe3f53acf86be0af6b500d6edcd1dec8850438e8d525
+#9 exporting manifest list sha256:c4dc1d8f588105722efcfe3f53acf86be0af6b500d6edcd1dec8850438e8d525 0.1s done
+#9 naming to docker.io/library/onetriangle-decoder:integration-20261007 done
+#9 unpacking to docker.io/library/onetriangle-decoder:integration-20261007
+#9 unpacking to docker.io/library/onetriangle-decoder:integration-20261007 0.2s done
+#9 DONE 1.1s

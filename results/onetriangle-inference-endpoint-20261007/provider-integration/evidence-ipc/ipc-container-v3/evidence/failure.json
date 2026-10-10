@@ -1,0 +1,133 @@
+{
+  "passed": true,
+  "checks": {
+    "nonfinite": {
+      "first": {
+        "status": 500,
+        "decoder_http_ms": 657.0781799964607,
+        "response": "{\"error\":{\"message\":\"Internal server error\",\"type\":\"InternalServerError\",\"param\":null,\"code\":500}}"
+      },
+      "rejected": {
+        "status": 500,
+        "decoder_http_ms": 657.0781799964607,
+        "response": "{\"error\":{\"message\":\"Internal server error\",\"type\":\"InternalServerError\",\"param\":null,\"code\":500}}"
+      },
+      "native_after": {
+        "status": 200,
+        "decoder_http_ms": 44.316675048321486,
+        "response": {
+          "id": "cmpl-be9ffcd951adeba6",
+          "object": "text_completion",
+          "created": 1791443850,
+          "model": "qwen3-32b",
+          "choices": [
+            {
+              "index": 0,
+              "text": ":",
+              "logprobs": null,
+              "finish_reason": "length",
+              "stop_reason": null,
+              "token_ids": null,
+              "prompt_logprobs": null,
+              "prompt_token_ids": null,
+              "routed_experts": null
+            }
+          ],
+          "service_tier": null,
+          "system_fingerprint": "vllm-0.31.0-b46bc3ce",
+          "usage": {
+            "prompt_tokens": 33,
+            "total_tokens": 34,
+            "completion_tokens": 1,
+            "prompt_tokens_details": null,
+            "completion_tokens_details": null
+          },
+          "kv_transfer_params": null,
+          "ec_transfer_params": null,
+          "metrics": null
+        }
+      },
+      "released": true,
+      "health": 200
+    },
+    "replay": {
+      "first": {
+        "status": 200,
+        "decoder_http_ms": 82.24300295114517,
+        "response": {
+          "id": "cmpl-ba36e055471f56b3",
+          "object": "text_completion",
+          "created": 1791443850,
+          "model": "qwen3-32b",
+          "choices": [
+            {
+              "index": 0,
+              "text": ":",
+              "logprobs": null,
+              "finish_reason": "length",
+              "stop_reason": null,
+              "token_ids": null,
+              "prompt_logprobs": null,
+              "prompt_token_ids": null,
+              "routed_experts": null
+            }
+          ],
+          "service_tier": null,
+          "system_fingerprint": "vllm-0.31.0-b46bc3ce",
+          "usage": {
+            "prompt_tokens": 33,
+            "total_tokens": 34,
+            "completion_tokens": 1,
+            "prompt_tokens_details": null,
+            "completion_tokens_details": null
+          },
+          "kv_transfer_params": null,
+          "ec_transfer_params": null,
+          "metrics": null
+        }
+      },
+      "rejected": {
+        "status": 500,
+        "decoder_http_ms": 38.76273101195693,
+        "response": "{\"error\":{\"message\":\"Internal server error\",\"type\":\"InternalServerError\",\"param\":null,\"code\":500}}"
+      },
+      "native_after": {
+        "status": 200,
+        "decoder_http_ms": 37.24296065047383,
+        "response": {
+          "id": "cmpl-bf5029344d5d921e",
+          "object": "text_completion",
+          "created": 1791443850,
+          "model": "qwen3-32b",
+          "choices": [
+            {
+              "index": 0,
+              "text": ":",
+              "logprobs": null,
+              "finish_reason": "length",
+              "stop_reason": null,
+              "token_ids": null,
+              "prompt_logprobs": null,
+              "prompt_token_ids": null,
+              "routed_experts": null
+            }
+          ],
+          "service_tier": null,
+          "system_fingerprint": "vllm-0.31.0-b46bc3ce",
+          "usage": {
+            "prompt_tokens": 33,
+            "total_tokens": 34,
+            "completion_tokens": 1,
+            "prompt_tokens_details": null,
+            "completion_tokens_details": null
+          },
+          "kv_transfer_params": null,
+          "ec_transfer_params": null,
+          "metrics": null
+        }
+      },
+      "released": true,
+      "health": 200
+    }
+  }
+}

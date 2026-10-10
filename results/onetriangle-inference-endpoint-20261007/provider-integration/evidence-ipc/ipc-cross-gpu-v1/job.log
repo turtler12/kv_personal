@@ -1,0 +1,1 @@
+{"producer_torch": "2.7.0", "consumer_returncode": 0, "stdout": "{\"consumer_torch\": \"2.13.0+cu130\", \"copy_ms\": 45.38883501663804, \"bytes\": 134217728, \"correct\": true}\n", "stderr": ""}

@@ -1,0 +1,17 @@
+/home/ubuntu/onetriangle-inference-endpoint-20261007/demos/onetriangle-transfer/provider/cuda_ipc.py:65: UserWarning: TypedStorage is deprecated. It will be removed in the future and UntypedStorage will be the only storage class. This should only matter to you if you are using storages directly.  To access UntypedStorage directly, use tensor.untyped_storage() instead of tensor.storage()
+  if tensor.storage_offset() or tensor._typed_storage().size() != tensor.numel():
+Traceback (most recent call last):
+  File "/home/ubuntu/onetriangle-inference-endpoint-20261007/demos/onetriangle-transfer/provider/validate_ipc_failure.py", line 77, in <module>
+    main()
+  File "/home/ubuntu/onetriangle-inference-endpoint-20261007/demos/onetriangle-transfer/provider/validate_ipc_failure.py", line 33, in main
+    manifest = publish_cache(args.exchange, [42] * 32, pairs, ipc_owners=owners)
+  File "/home/ubuntu/onetriangle-inference-endpoint-20261007/demos/onetriangle-transfer/provider/cache_exchange.py", line 172, in publish_cache
+    manifest["ipc"] = export_tensor(packed)
+  File "/home/ubuntu/onetriangle-inference-endpoint-20261007/demos/onetriangle-transfer/provider/cuda_ipc.py", line 76, in export_tensor
+    validate_descriptor(result, tuple(tensor.shape))
+  File "/home/ubuntu/onetriangle-inference-endpoint-20261007/demos/onetriangle-transfer/provider/cuda_ipc.py", line 51, in validate_descriptor
+    _bytes(shared[1], exact=64)
+  File "/home/ubuntu/onetriangle-inference-endpoint-20261007/demos/onetriangle-transfer/provider/cuda_ipc.py", line 25, in _bytes
+    raise ValueError("invalid CUDA IPC handle length")
+ValueError: invalid CUDA IPC handle length
+[W1008 07:06:27.568689735 CudaIPCTypes.cpp:16] Producer process has been terminated before all shared CUDA tensors released. See Note [Sharing CUDA tensors]

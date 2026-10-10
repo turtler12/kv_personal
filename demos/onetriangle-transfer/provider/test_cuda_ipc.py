@@ -1,0 +1,167 @@
+"""CPU tests for opt-in, request binding, one-shot use and safe GPU ownership."""
+
+import base64
+import json
+import math
+import os
+import time
+from unittest.mock import patch
+
+import pytest
+import torch
+
+from cache_exchange import (
+    IDENTITY,
+    ipc_released,
+    load_ipc_cache,
+    publish_cache,
+    read_manifest,
+)
+from cuda_ipc import validate_descriptor
+from service import PrefillService
+from test_service import FakeWorker, PAYLOAD, response
+
+
+def descriptor(shape):
+    handle = base64.b64encode(bytes(64)).decode()
+    return {
+        "producer_torch": "2.7.0",
+        "shape": list(shape),
+        "consumer_count": 1,
+        "shared": [
+            0,
+            base64.b64encode(bytes(66)).decode(),
+            math.prod(shape) * 2,
+            0,
+            base64.b64encode(b"/test-counter").decode(),
+            0,
+            handle,
+            False,
+        ],
+    }
+
+
+@pytest.fixture
+def published(tmp_path):
+    identity = {**IDENTITY, "layers": 2, "kv_heads": 4, "head_dim": 8}
+    pairs = [
+        (torch.randn(1, 4, 35, 8).bfloat16(), torch.randn(1, 4, 35, 8).bfloat16())
+        for _ in range(2)
+    ]
+    owners = {}
+    with patch(
+        "cuda_ipc.export_tensor", side_effect=lambda tensor: descriptor(tensor.shape)
+    ):
+        manifest = publish_cache(
+            tmp_path, list(range(35)), pairs, identity=identity, ipc_owners=owners
+        )
+    return tmp_path, identity, pairs, owners, manifest
+
+
+def test_packed_cache_is_exact_and_receiver_requires_explicit_opt_in(published):
+    root, identity, pairs, owners, manifest = published
+    packed = owners[manifest["cache_id"]]
+    for index, (key, value) in enumerate(pairs):
+        assert torch.equal(packed[index, ..., :8], key[0, :, :32])
+        assert torch.equal(packed[index, ..., 8:], value[0, :, :32])
+    with pytest.raises(ValueError, match="not enabled"):
+        read_manifest(root, manifest["cache_id"], identity=identity)
+    read_manifest(
+        root,
+        manifest["cache_id"],
+        identity=identity,
+        allow_cuda_ipc=True,
+        prompt_ids=list(range(36)),
+    )
+    with pytest.raises(ValueError, match="token prefix"):
+        read_manifest(
+            root,
+            manifest["cache_id"],
+            identity=identity,
+            allow_cuda_ipc=True,
+            prompt_ids=[77] * 36,
+        )
+
+
+def test_one_shot_import_acknowledges_only_after_copy(published):
+    root, _, _, owners, manifest = published
+    cache_id = manifest["cache_id"]
+    assert not ipc_released(root, cache_id)
+    with patch("cuda_ipc.copy_tensor", return_value=owners[cache_id].clone()):
+        imported = load_ipc_cache(root, manifest)
+        assert torch.equal(imported, owners[cache_id])
+        assert ipc_released(root, cache_id)
+        with pytest.raises(FileExistsError):
+            load_ipc_cache(root, manifest)
+
+
+def test_copy_failure_never_acknowledges_release(published):
+    root, _, _, _, manifest = published
+    with patch("cuda_ipc.copy_tensor", side_effect=RuntimeError("CUDA failure")):
+        with pytest.raises(RuntimeError):
+            load_ipc_cache(root, manifest)
+    assert not ipc_released(root, manifest["cache_id"])
+
+
+def test_receiver_rejects_nonfinite_values_after_releasing_shared_allocation(published):
+    root, _, _, owners, manifest = published
+    corrupted = owners[manifest["cache_id"]].clone()
+    corrupted[0, 0, 0, 0] = float("nan")
+    with patch("cuda_ipc.copy_tensor", return_value=corrupted):
+        with pytest.raises(ValueError, match="non-finite"):
+            load_ipc_cache(root, manifest)
+    assert ipc_released(root, manifest["cache_id"])
+
+
+@pytest.mark.parametrize("mutation", ["shape", "size", "handle", "count", "offset"])
+def test_corrupt_descriptors_rejected_before_cuda_open(mutation):
+    shape = (2, 4, 32, 16)
+    data = descriptor(shape)
+    if mutation == "shape":
+        data["shape"][0] += 1
+    elif mutation == "size":
+        data["shared"][2] -= 2
+    elif mutation == "handle":
+        data["shared"][1] = "!invalid!"
+    elif mutation == "count":
+        data["consumer_count"] = 2
+    else:
+        data["shared"][3] = -2
+    with pytest.raises(ValueError):
+        validate_descriptor(data, shape)
+
+
+def test_aging_does_not_release_live_gpu_ownership(tmp_path):
+    cache_id = "a" * 32
+    entry = tmp_path / cache_id
+    entry.mkdir()
+    worker = FakeWorker()
+    owner = object()
+    worker.ipc_owners = {cache_id: owner}
+    service = PrefillService(worker, tmp_path, "http://127.0.0.1:8791")
+    os.utime(entry, (time.time() - 7200, time.time() - 7200))
+    service.cleanup_expired()
+    assert entry.exists() and worker.ipc_owners[cache_id] is owner
+    (entry / "ipc-consumer.released").write_text(cache_id)
+    service.cleanup_expired()
+    assert not worker.ipc_owners
+
+
+def test_http_success_without_gpu_release_is_rejected_and_keeps_owner(tmp_path):
+    worker = FakeWorker()
+    worker.ipc_owners = {"a" * 32: object()}
+    service = PrefillService(worker, tmp_path, "http://127.0.0.1:8791")
+    service._decoder = lambda *args: response()
+    with pytest.raises(RuntimeError, match="without releasing"):
+        service.complete(PAYLOAD)
+    assert worker.ipc_owners and (tmp_path / ("a" * 32)).exists()
+
+
+def test_manifest_does_not_accept_mixed_payloads(published):
+    root, identity, _, _, manifest = published
+    manifest["files"] = [{}]
+    (root / manifest["cache_id"] / "manifest.json").write_text(json.dumps(manifest))
+    with pytest.raises(ValueError, match="mixed payloads"):
+        read_manifest(
+            root, manifest["cache_id"], identity=identity, allow_cuda_ipc=True
+        )

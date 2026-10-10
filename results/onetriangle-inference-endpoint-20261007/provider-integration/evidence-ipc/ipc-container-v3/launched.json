@@ -1,0 +1,14 @@
+{
+  "pid": 2969721,
+  "supervisor_pid": 2969715,
+  "gpus": "0,3",
+  "command": [
+    "/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python",
+    "demos/onetriangle-transfer/provider/run_container_validation.py",
+    "--run-dir",
+    "runs/provider-integration/ipc-container-v3/evidence",
+    "--name",
+    "v3"
+  ],
+  "started": 1791443761.023038
+}

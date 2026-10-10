@@ -1,0 +1,95 @@
+{
+  "passed": true,
+  "requests": [
+    {
+      "requested_context_tokens": 16240,
+      "mode": "normal",
+      "status": 200,
+      "response": {
+        "id": "chatcmpl-d21ecb44f74e418193f988c717b6758c",
+        "object": "chat.completion",
+        "created": 1791444421,
+        "model": "qwen3-32b",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "rev-7197.744"
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 16294,
+          "total_tokens": 16305,
+          "completion_tokens": 11,
+          "prompt_tokens_details": null,
+          "completion_tokens_details": null
+        },
+        "onetriangle": {
+          "context_tokens": 16243,
+          "imported_prefix_tokens": 0,
+          "target_prompt_tokens": 16294,
+          "mode": "normal",
+          "decoder_engine": "vllm-0.31.0",
+          "transport": "cuda-ipc",
+          "decoder_request_ms": 2821.009958162904,
+          "request_ms": 2879.199414048344
+        }
+      }
+    },
+    {
+      "requested_context_tokens": 16240,
+      "mode": "onetriangle",
+      "status": 200,
+      "response": {
+        "id": "chatcmpl-0284bbfaa71347fcbf8445ace1aad03c",
+        "object": "chat.completion",
+        "created": 1791444423,
+        "model": "qwen3-32b",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "rev-7197.744"
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 16294,
+          "total_tokens": 16305,
+          "completion_tokens": 11,
+          "prompt_tokens_details": null,
+          "completion_tokens_details": null
+        },
+        "onetriangle": {
+          "context_tokens": 16243,
+          "imported_prefix_tokens": 16240,
+          "target_prompt_tokens": 54,
+          "context_tail_tokens": 3,
+          "source_prefill_ms": 983.4295241162181,
+          "map_ms": 159.87697802484035,
+          "publish_ms": 30.75277805328369,
+          "target_weights_loaded": false,
+          "mapper_sha256": "f57dc3d14946fa30189ff340c080fd22fc450d874479af4e6e04417a56f57e8c",
+          "mode": "onetriangle",
+          "decoder_engine": "vllm-0.31.0",
+          "transport": "cuda-ipc",
+          "decoder_request_ms": 497.4358221516013,
+          "request_ms": 1717.4252476543188
+        }
+      }
+    },
+    {
+      "requested_context_tokens": 16400,
+      "mode": "onetriangle",
+      "status": 400,
+      "response": {
+        "error": "request exceeds the 16384-token budget"
+      }
+    }
+  ]
+}

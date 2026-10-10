@@ -1,0 +1,8 @@
+**
+!demos/
+!demos/onetriangle-transfer/
+!demos/onetriangle-transfer/provider/
+!demos/onetriangle-transfer/provider/cache_exchange.py
+!demos/onetriangle-transfer/provider/cuda_ipc.py
+!demos/onetriangle-transfer/provider/onetriangle_connector.py
+!demos/onetriangle-transfer/provider/launch_decoder.py

@@ -1,0 +1,65 @@
+{"case": 0, "document_id": "test-v4-document-00001-4f7790f470", "mode": "normal", "expected": "rev-7197.744", "status": 200, "http_ms": 556.6559038124979, "correct": true}
+{"case": 0, "document_id": "test-v4-document-00001-4f7790f470", "mode": "onetriangle", "expected": "rev-7197.744", "status": 200, "http_ms": 820.0491983443499, "correct": true}
+{"case": 1, "document_id": "test-v4-document-00001-4f7790f470", "mode": "onetriangle", "expected": "Ari Cho", "status": 200, "http_ms": 286.6764827631414, "correct": true}
+{"case": 1, "document_id": "test-v4-document-00001-4f7790f470", "mode": "normal", "expected": "Ari Cho", "status": 200, "http_ms": 344.9300439096987, "correct": true}
+{"case": 2, "document_id": "test-v4-document-00001-4f7790f470", "mode": "normal", "expected": "RB-356490-6490", "status": 200, "http_ms": 631.0274400748312, "correct": true}
+{"case": 2, "document_id": "test-v4-document-00001-4f7790f470", "mode": "onetriangle", "expected": "RB-356490-6490", "status": 200, "http_ms": 562.6233881339431, "correct": true}
+{"case": 3, "document_id": "test-v4-document-00001-4f7790f470", "mode": "onetriangle", "expected": "26", "status": 200, "http_ms": 255.7237041182816, "correct": true}
+{"case": 3, "document_id": "test-v4-document-00001-4f7790f470", "mode": "normal", "expected": "26", "status": 200, "http_ms": 323.71059618890285, "correct": true}
+{"case": 4, "document_id": "test-v4-document-00002-11e6c1ddfb", "mode": "normal", "expected": "rev-6564.929", "status": 200, "http_ms": 550.2880439162254, "correct": true}
+{"case": 4, "document_id": "test-v4-document-00002-11e6c1ddfb", "mode": "onetriangle", "expected": "rev-6564.929", "status": 200, "http_ms": 485.3115533478558, "correct": true}
+{"case": 5, "document_id": "test-v4-document-00002-11e6c1ddfb", "mode": "onetriangle", "expected": "Mina Frost", "status": 200, "http_ms": 287.800095975399, "correct": true}
+{"case": 5, "document_id": "test-v4-document-00002-11e6c1ddfb", "mode": "normal", "expected": "Mina Frost", "status": 200, "http_ms": 350.0626157037914, "correct": true}
+{"case": 6, "document_id": "test-v4-document-00002-11e6c1ddfb", "mode": "normal", "expected": "RB-838969-8980", "status": 200, "http_ms": 630.2641150541604, "correct": true}
+{"case": 6, "document_id": "test-v4-document-00002-11e6c1ddfb", "mode": "onetriangle", "expected": "RB-838969-8980", "status": 200, "http_ms": 575.037831440568, "correct": true}
+{"case": 7, "document_id": "test-v4-document-00002-11e6c1ddfb", "mode": "onetriangle", "expected": "11", "status": 200, "http_ms": 253.4676413051784, "correct": true}
+{"case": 7, "document_id": "test-v4-document-00002-11e6c1ddfb", "mode": "normal", "expected": "11", "status": 200, "http_ms": 324.7677902691066, "correct": false}
+{"case": 8, "document_id": "test-v4-document-00003-486a297618", "mode": "normal", "expected": "rev-7953.765", "status": 200, "http_ms": 436.9819196872413, "correct": true}
+{"case": 8, "document_id": "test-v4-document-00003-486a297618", "mode": "onetriangle", "expected": "rev-7953.765", "status": 200, "http_ms": 450.7787707261741, "correct": true}
+{"case": 9, "document_id": "test-v4-document-00003-486a297618", "mode": "onetriangle", "expected": "Drew Shah", "status": 200, "http_ms": 227.88142412900925, "correct": true}
+{"case": 9, "document_id": "test-v4-document-00003-486a297618", "mode": "normal", "expected": "Drew Shah", "status": 200, "http_ms": 233.58761612325907, "correct": true}
+{"case": 10, "document_id": "test-v4-document-00003-486a297618", "mode": "normal", "expected": "RB-638669-8691", "status": 200, "http_ms": 511.84519473463297, "correct": true}
+{"case": 10, "document_id": "test-v4-document-00003-486a297618", "mode": "onetriangle", "expected": "RB-638669-8691", "status": 200, "http_ms": 506.12326618283987, "correct": true}
+{"case": 11, "document_id": "test-v4-document-00003-486a297618", "mode": "onetriangle", "expected": "10", "status": 200, "http_ms": 200.63104201108217, "correct": true}
+{"case": 11, "document_id": "test-v4-document-00003-486a297618", "mode": "normal", "expected": "10", "status": 200, "http_ms": 205.57963801547885, "correct": true}
+{"case": 12, "document_id": "test-v4-document-00004-c3f33b1340", "mode": "normal", "expected": "rev-4642.877", "status": 200, "http_ms": 366.187347099185, "correct": true}
+{"case": 12, "document_id": "test-v4-document-00004-c3f33b1340", "mode": "onetriangle", "expected": "rev-4642.877", "status": 200, "http_ms": 425.7266214117408, "correct": true}
+{"case": 13, "document_id": "test-v4-document-00004-c3f33b1340", "mode": "onetriangle", "expected": "Nora West", "status": 200, "http_ms": 210.08771797642112, "correct": true}
+{"case": 13, "document_id": "test-v4-document-00004-c3f33b1340", "mode": "normal", "expected": "Nora West", "status": 200, "http_ms": 171.89849726855755, "correct": true}
+{"case": 14, "document_id": "test-v4-document-00004-c3f33b1340", "mode": "normal", "expected": "RB-758373-8406", "status": 200, "http_ms": 444.89374570548534, "correct": true}
+{"case": 14, "document_id": "test-v4-document-00004-c3f33b1340", "mode": "onetriangle", "expected": "RB-758373-8406", "status": 200, "http_ms": 487.294752150774, "correct": true}
+{"case": 15, "document_id": "test-v4-document-00004-c3f33b1340", "mode": "onetriangle", "expected": "11", "status": 200, "http_ms": 183.02187882363796, "correct": true}
+{"case": 15, "document_id": "test-v4-document-00004-c3f33b1340", "mode": "normal", "expected": "11", "status": 200, "http_ms": 142.4334980547428, "correct": true}
+{"case": 16, "document_id": "test-v4-document-00005-0c44806136", "mode": "normal", "expected": "rev-7544.548", "status": 200, "http_ms": 545.6656548194587, "correct": true}
+{"case": 16, "document_id": "test-v4-document-00005-0c44806136", "mode": "onetriangle", "expected": "rev-7544.548", "status": 200, "http_ms": 476.0996871627867, "correct": true}
+{"case": 17, "document_id": "test-v4-document-00005-0c44806136", "mode": "onetriangle", "expected": "Pia Frost", "status": 200, "http_ms": 282.0574692450464, "correct": true}
+{"case": 17, "document_id": "test-v4-document-00005-0c44806136", "mode": "normal", "expected": "Pia Frost", "status": 200, "http_ms": 349.3876657448709, "correct": true}
+{"case": 18, "document_id": "test-v4-document-00005-0c44806136", "mode": "normal", "expected": "RB-333064-3108", "status": 200, "http_ms": 629.5603923499584, "correct": true}
+{"case": 18, "document_id": "test-v4-document-00005-0c44806136", "mode": "onetriangle", "expected": "RB-333064-3108", "status": 200, "http_ms": 562.2675651684403, "correct": true}
+{"case": 19, "document_id": "test-v4-document-00005-0c44806136", "mode": "onetriangle", "expected": "15", "status": 200, "http_ms": 251.54888024553657, "correct": true}
+{"case": 19, "document_id": "test-v4-document-00005-0c44806136", "mode": "normal", "expected": "15", "status": 200, "http_ms": 319.04583191499114, "correct": true}
+{"case": 20, "document_id": "test-v4-document-00006-49a5f123f3", "mode": "normal", "expected": "rev-9003.919", "status": 200, "http_ms": 442.32944631949067, "correct": true}
+{"case": 20, "document_id": "test-v4-document-00006-49a5f123f3", "mode": "onetriangle", "expected": "rev-9003.919", "status": 200, "http_ms": 449.26596200093627, "correct": true}
+{"case": 21, "document_id": "test-v4-document-00006-49a5f123f3", "mode": "onetriangle", "expected": "Omar Ives", "status": 200, "http_ms": 261.26556005328894, "correct": true}
+{"case": 21, "document_id": "test-v4-document-00006-49a5f123f3", "mode": "normal", "expected": "Omar Ives", "status": 200, "http_ms": 271.71202935278416, "correct": true}
+{"case": 22, "document_id": "test-v4-document-00006-49a5f123f3", "mode": "normal", "expected": "RB-756480-6535", "status": 200, "http_ms": 522.9003690183163, "correct": true}
+{"case": 22, "document_id": "test-v4-document-00006-49a5f123f3", "mode": "onetriangle", "expected": "RB-756480-6535", "status": 200, "http_ms": 509.9490461871028, "correct": true}
+{"case": 23, "document_id": "test-v4-document-00006-49a5f123f3", "mode": "onetriangle", "expected": "5", "status": 200, "http_ms": 177.36555403098464, "correct": true}
+{"case": 23, "document_id": "test-v4-document-00006-49a5f123f3", "mode": "normal", "expected": "5", "status": 200, "http_ms": 181.16080900654197, "correct": true}
+{"case": 24, "document_id": "test-v4-document-00007-7b87c2f3f5", "mode": "normal", "expected": "rev-0338.812", "status": 200, "http_ms": 486.01100081577897, "correct": true}
+{"case": 24, "document_id": "test-v4-document-00007-7b87c2f3f5", "mode": "onetriangle", "expected": "rev-0338.812", "status": 200, "http_ms": 470.8855631761253, "correct": true}
+{"case": 25, "document_id": "test-v4-document-00007-7b87c2f3f5", "mode": "onetriangle", "expected": "Lena Stone", "status": 200, "http_ms": 251.43980607390404, "correct": true}
+{"case": 25, "document_id": "test-v4-document-00007-7b87c2f3f5", "mode": "normal", "expected": "Lena Stone", "status": 200, "http_ms": 284.85056292265654, "correct": true}
+{"case": 26, "document_id": "test-v4-document-00007-7b87c2f3f5", "mode": "normal", "expected": "RB-173033-3099", "status": 200, "http_ms": 565.7334658317268, "correct": true}
+{"case": 26, "document_id": "test-v4-document-00007-7b87c2f3f5", "mode": "onetriangle", "expected": "RB-173033-3099", "status": 200, "http_ms": 540.4827930033207, "correct": true}
+{"case": 27, "document_id": "test-v4-document-00007-7b87c2f3f5", "mode": "onetriangle", "expected": "8", "status": 200, "http_ms": 195.38588682189584, "correct": true}
+{"case": 27, "document_id": "test-v4-document-00007-7b87c2f3f5", "mode": "normal", "expected": "8", "status": 200, "http_ms": 227.3531500250101, "correct": true}
+{"case": 28, "document_id": "test-v4-document-00008-dca2d49df9", "mode": "normal", "expected": "rev-3249.823", "status": 200, "http_ms": 476.33581794798374, "correct": true}
+{"case": 28, "document_id": "test-v4-document-00008-dca2d49df9", "mode": "onetriangle", "expected": "rev-3249.823", "status": 200, "http_ms": 452.14961376041174, "correct": true}
+{"case": 29, "document_id": "test-v4-document-00008-dca2d49df9", "mode": "onetriangle", "expected": "Toby Bell", "status": 200, "http_ms": 253.67327500134706, "correct": true}
+{"case": 29, "document_id": "test-v4-document-00008-dca2d49df9", "mode": "normal", "expected": "Toby Bell", "status": 200, "http_ms": 281.9012822583318, "correct": true}
+{"case": 30, "document_id": "test-v4-document-00008-dca2d49df9", "mode": "normal", "expected": "RB-780678-0755", "status": 200, "http_ms": 562.8870869986713, "correct": true}
+{"case": 30, "document_id": "test-v4-document-00008-dca2d49df9", "mode": "onetriangle", "expected": "RB-780678-0755", "status": 200, "http_ms": 529.6791139990091, "correct": true}
+{"case": 31, "document_id": "test-v4-document-00008-dca2d49df9", "mode": "onetriangle", "expected": "25", "status": 200, "http_ms": 228.9430438540876, "correct": true}
+{"case": 31, "document_id": "test-v4-document-00008-dca2d49df9", "mode": "normal", "expected": "25", "status": 200, "http_ms": 255.32754324376583, "correct": true}
+{"cases_per_mode": 32, "correct": {"normal": 31, "onetriangle": 32}, "quality_smoke_pass": true}

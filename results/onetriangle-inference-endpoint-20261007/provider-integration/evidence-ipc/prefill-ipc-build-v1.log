@@ -1,0 +1,46 @@
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from prefill.Dockerfile
+#1 transferring dockerfile: 1.06kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.10-slim-bookworm
+#2 DONE 0.6s
+
+#3 [1/6] FROM docker.io/library/python:3.10-slim-bookworm@sha256:5be5aaecb962a41567bc8041f1e9e3432cb085b037fe057f9a562630b2e4b370
+#3 resolve docker.io/library/python:3.10-slim-bookworm@sha256:5be5aaecb962a41567bc8041f1e9e3432cb085b037fe057f9a562630b2e4b370 0.1s done
+#3 DONE 0.1s
+
+#4 [internal] load build context
+#4 transferring context: 25B
+#4 transferring context: 807.79kB 1.0s done
+#4 DONE 1.0s
+
+#5 [2/6] RUN pip install --no-cache-dir torch==2.7.0 transformers==4.57.3 accelerate==1.14.0 safetensors==0.6.2 numpy==2.2.6
+#5 CACHED
+
+#6 [3/6] WORKDIR /opt/onetriangle
+#6 CACHED
+
+#7 [4/6] COPY demos/onetriangle-transfer/*.py demos/onetriangle-transfer/
+#7 CACHED
+
+#8 [5/6] COPY demos/onetriangle-transfer/provider/*.py demos/onetriangle-transfer/provider/
+#8 DONE 0.2s
+
+#9 [6/6] COPY research/router/ research/router/
+#9 DONE 0.1s
+
+#10 exporting to image
+#10 exporting layers
+#10 exporting layers 0.4s done
+#10 exporting manifest sha256:ed6bc73b8d6599d4d20b0b9dc1250734604e1520c6dedb3e8954a819376ed6d6 0.1s done
+#10 exporting config sha256:cf1b7eaed13e342e08c3878b54ed5aeab48c252dbf3fedc8a63598d4bb6f1b63 0.1s done
+#10 exporting attestation manifest sha256:72225769e79555d03a462cb6a1d3d98e5c0ff47114ad11d1fda6a726c249c96a
+#10 exporting attestation manifest sha256:72225769e79555d03a462cb6a1d3d98e5c0ff47114ad11d1fda6a726c249c96a 0.3s done
+#10 exporting manifest list sha256:e3afad147adc8c5523a4e3bd5cde41d1e3f23346d19964b9e53f5f0d61721430
+#10 exporting manifest list sha256:e3afad147adc8c5523a4e3bd5cde41d1e3f23346d19964b9e53f5f0d61721430 0.1s done
+#10 naming to docker.io/library/onetriangle-prefill:ipc-20261008 0.0s done
+#10 unpacking to docker.io/library/onetriangle-prefill:ipc-20261008
+#10 unpacking to docker.io/library/onetriangle-prefill:ipc-20261008 0.2s done
+#10 DONE 1.3s

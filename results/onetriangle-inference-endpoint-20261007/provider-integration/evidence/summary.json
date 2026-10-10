@@ -1,0 +1,30 @@
+{
+  "cases_per_mode": 32,
+  "correct": {
+    "normal": 31,
+    "onetriangle": 32
+  },
+  "all_http_200": true,
+  "quality_smoke_pass": true,
+  "median_end_to_end_http_ms": {
+    "normal": 356.41958843916655,
+    "onetriangle": 2082.649699645117
+  },
+  "mapped_totals": {
+    "imported_prefix_tokens": 53312,
+    "decoder_prompt_tokens": 1998
+  },
+  "source_only_all": true,
+  "median_stages_ms": {
+    "source_prefill_ms": 61.67742796242237,
+    "map_ms": 19.625139655545354,
+    "publish_ms": 575.9327083360404,
+    "decoder_request_ms": 1375.832115765661
+  },
+  "limitations": [
+    "32-case synthetic integration smoke, not a general quality benchmark",
+    "Two H100 80GB GPUs; decoder TP=1",
+    "Private filesystem handoff; mapped is slower in this end-to-end probe",
+    "No Baseten account or provider deployment"
+  ]
+}

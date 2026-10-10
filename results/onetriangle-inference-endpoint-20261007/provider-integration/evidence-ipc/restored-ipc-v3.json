@@ -1,0 +1,100 @@
+{
+  "health": {
+    "status": "ready",
+    "ready": true,
+    "models_loaded": [
+      "qwen3-32b",
+      "qwen3-8b"
+    ],
+    "mappers_loaded": [
+      "qwen3-8b->qwen3-32b"
+    ],
+    "error": null
+  },
+  "status": 200,
+  "response": {
+    "id": "chatcmpl-6bc9e78e5c9b4ee1b09092c7f24d55ab",
+    "object": "chat.completion",
+    "created": 1791444113,
+    "model": "qwen3-32b",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "rev-7197.744"
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 2328,
+      "completion_tokens": 11,
+      "total_tokens": 2339
+    },
+    "onetriangle": {
+      "mode": "onetriangle",
+      "token_ids": [
+        7282,
+        12,
+        22,
+        16,
+        24,
+        22,
+        13,
+        22,
+        19,
+        19,
+        151645
+      ],
+      "target_forward_lengths": [
+        51,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "forward_audit": "model_forward_pre_hook",
+      "sampling_policy": {
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_p": 1.0,
+        "top_k": 0,
+        "seed": null
+      },
+      "timing_ms": {
+        "tokenization": 10.441085789352655,
+        "source_prefill": 556.4134577289224,
+        "map": 297.22266318276525,
+        "cache_prepare": 1.7602168954908848,
+        "first_target_forward": 241.15064507350326,
+        "first_token": 1117.0670981518924,
+        "target_decode": 711.0538389533758,
+        "after_first_token": 461.2109698355198,
+        "total": 1564.6899598650634,
+        "request": 1578.2780679874122
+      },
+      "mapper": {
+        "source": "qwen3-8b",
+        "target": "qwen3-32b",
+        "sha256": "f57dc3d14946fa30189ff340c080fd22fc450d874479af4e6e04417a56f57e8c",
+        "format": "learned-cache-translator-v1"
+      },
+      "prompt_profile": "v4_context_query",
+      "prefill_boundary": "context",
+      "mapped_prefix_tokens": 2277,
+      "source_prefill_tokens": 2277,
+      "target_prompt_tokens": 51,
+      "saved_target_prefill_tokens": 2277
+    }
+  },
+  "verified_at": 1791444113.7894192,
+  "run": "server-provider-ipc-campaign-restore-v3",
+  "gpu_state": "0, 16933 MiB, 0 %\n1, 38281 MiB, 7 %\n2, 32675 MiB, 30 %\n3, 0 MiB, 0 %\n4, 17965 MiB, 0 %\n5, 33545 MiB, 0 %\n6, 33563 MiB, 0 %\n7, 64149 MiB, 0 %\n"
+}

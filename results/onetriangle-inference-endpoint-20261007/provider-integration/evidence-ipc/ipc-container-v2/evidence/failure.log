@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "/home/ubuntu/onetriangle-inference-endpoint-20261007/demos/onetriangle-transfer/provider/validate_ipc_failure.py", line 77, in <module>
+    main()
+  File "/home/ubuntu/onetriangle-inference-endpoint-20261007/demos/onetriangle-transfer/provider/validate_ipc_failure.py", line 53, in main
+    assert rejected["status"] >= 400 and ipc_released(args.exchange, cache_id)
+AssertionError
+[W1008 07:12:06.358561599 CudaIPCTypes.cpp:16] Producer process has been terminated before all shared CUDA tensors released. See Note [Sharing CUDA tensors]

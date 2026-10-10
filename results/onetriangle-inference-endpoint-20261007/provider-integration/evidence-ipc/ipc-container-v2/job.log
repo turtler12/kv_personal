@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/home/ubuntu/onetriangle-inference-endpoint-20261007/demos/onetriangle-transfer/provider/run_container_validation.py", line 191, in <module>
+    main()
+  File "/home/ubuntu/onetriangle-inference-endpoint-20261007/demos/onetriangle-transfer/provider/run_container_validation.py", line 115, in main
+    subprocess.run(
+  File "/usr/lib/python3.10/subprocess.py", line 526, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python', '/home/ubuntu/onetriangle-inference-endpoint-20261007/demos/onetriangle-transfer/provider/validate_ipc_failure.py', '--exchange', '/home/ubuntu/onetriangle-inference-endpoint-20261007/runs/provider-integration/ipc-container-v2/evidence/exchange', '--output', '/home/ubuntu/onetriangle-inference-endpoint-20261007/runs/provider-integration/ipc-container-v2/evidence/failure.json']' returned non-zero exit status 1.
