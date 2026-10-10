@@ -51,7 +51,7 @@ GROUPS = [
         (T + "file:it14_R1_n115", "115 training puzzles"),
         (T + "file:it14_R1_n230", "230 training puzzles"),
         (T + "file:it3_R1_kvfw_traces_copy_b4_r16", "460 training puzzles (= R1)"),
-        (T + "file:it12_R1_trainall", "460 puzzles × ALL their questions")]),
+        (T + "file:it12_R1_allq_s836", "460 puzzles × ALL their questions")]),
     ("Ablations", "#2a9d8f", [
         (T + RG + "+kn", "ridge + key-norm, no distillation"),
         (T + "file:it11_R1b_kvfw_traces_copy_b4_r16_s480", "R1 at 2× steps"),
