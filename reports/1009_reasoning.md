@@ -9,7 +9,7 @@ reasoning traces, which the map delivers through B's context and a tuned small m
 DISTINCT training contexts help (115 → 460 puzzles: .45 → .78); more questions on the same contexts do not; capacity
 (rank 64) and budget (2× steps) do not. Non-reasoning long-context QA (Part 2): on-policy distillation helps only a
 little and only on ContractNLI (+.036 on-policy FineWeb continuations, +.072 eval-specific, above the 8B alone);
-QuALITY / LongHealth unchanged. Figures: `plots/reasoning_zebralogic_1.7B-to-8B_{dev64,final200}.png` (every arm on
+eval-specific on-policy also +.077 on LongHealth; QuALITY unchanged. Figures: `plots/reasoning_zebralogic_1.7B-to-8B_{dev64,final200}.png` (every arm on
 the same items) and the shaded ON-POLICY column in `plots/{quality,contractnli,longhealth}_1.7B-4B-8B.png`.**
  -- checked against the final 200-item results
 
@@ -382,18 +382,20 @@ token is the scored letter); ContractNLI responses are short label + explanation
 | canonical start (KVLingo 200×16k, FineWeb distill) | .674 | .618 | .527 |
 | Q-off: + more FineWeb distill, real continuation | .674 | .614 | .527 |
 | Q-on: + FineWeb prefixes, 8B ON-POLICY continuation | .670 | .650 | .535 |
-| Q-eval: + own docs/questions, 8B ON-POLICY responses | .680 | **.686** | – |
+| Q-eval: + own docs/questions, 8B ON-POLICY responses | .680 | **.686** | **.605** (2-fold patient split, union) |
 
 | paired Δ | QuALITY | ContractNLI | LongHealth |
 |---|---|---|---|
 | Q-off − canonical ("just more training") | .000 | −.004 [−.018, +.010] | .000 [−.013, +.010] |
 | **Q-on − Q-off** (on-policy continuation, same prefixes) | −.004 [−.022, +.017] | **+.036 [+.012, +.061]** | +.007 [−.020, +.033] |
-| **Q-eval − Q-off** (eval-specific on-policy) | +.006 [−.025, +.040] | **+.072 [+.034, +.110]** | – |
+| **Q-eval − Q-off** (eval-specific on-policy) | +.006 [−.025, +.040] | **+.072 [+.034, +.110]** | **+.077 [+.043, +.110]** |
 
-**Verdict (non-reasoning): on-policy helps a little, not dramatically, and not everywhere.** More training on real
-FineWeb does nothing (Q-off = canonical), so any gain is the data. ContractNLI gains from on-policy FineWeb
-continuations (+.036) and twice that from eval-specific on-policy QA (+.072, now above the 8B alone: .686 vs .660);
-QuALITY and LongHealth do not move. As expected: a small, benchmark-dependent help.
+**Verdict (non-reasoning): on-policy helps modestly, not dramatically.** More training on real FineWeb does nothing
+(Q-off = canonical), so any gain is the data. GENERIC on-policy (FineWeb prefixes + the 8B's own continuation) helps
+only ContractNLI (+.036). EVAL-SPECIFIC on-policy (the benchmark's own documents + questions + the 8B's own answers)
+gives a consistent ~+.07 on ContractNLI (+.072, .686, above the 8B alone .660) and LongHealth (+.077, .605 -- via the
+2-fold patient split; still below the 1.7B alone .662), and nothing on QuALITY. Versus reasoning (+.5–.6): a small,
+benchmark-dependent help, as expected.
 
 ### Why does on-policy help SO much more for reasoning? (both parts together)
 1. **Answering MC QA needs gist; reasoning needs exact recall, repeatedly.** For letter-scored QA the 8B reads the
