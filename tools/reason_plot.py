@@ -34,20 +34,20 @@ GROUPS = [
         ("B", "8B alone (full prompt)"),
         ("A", "1.7B alone (full prompt) -- TARGET"),
         ("Bq", "8B, question only (no context)")]),
-    ("Transfer, maps trained on FineWeb (before)", "#d62828", [
+    ("Maps trained on FineWeb (before)", "#d62828", [
         (T + RG, "ridge 200×16k"),
         (T + HF, "HeteroFold Recolor+calib 200×16k"),
         (T + KV, "KVLingo 200×16k (FineWeb distill)")]),
-    ("KVLingo: WHAT the distillation is trained on (same base, rank 16, 240 steps)", "#7209b7", [
+    ("KVLingo: what it is trained on (same base/rank/steps)", "#7209b7", [
         (T + "file:it6_G0_kvfw_generic_r16", "+ 8B traces on GENERIC reasoning (HotpotQA+GSM8K)"),
         (T + "file:it5_C0_kvfw_copyonly_r16", "+ copy/restatement only (no traces)"),
         (T + "file:it2_R0_kvfw_traces_r16", "+ 8B reasoning traces (ZebraLogic-train)"),
         (T + "file:it3_R1_kvfw_traces_copy_b4_r16", "+ 8B reasoning traces + copy (R1)")]),
-    ("Same fix on other bases (8B reasoning traces, ZebraLogic-train)", "#0077b6", [
+    ("Same fix (8B traces) on other bases", "#0077b6", [
         (T + "file:it2_K1_ridgekn_traces_r16", "ridge + key-norm + traces (K1)"),
         (T + "file:it7_H0_hf_traces_kl_r16", "HeteroFold + traces, logit KL (H0)"),
         (T + "file:it7_H1_hf_traces_attnout_r16", "HeteroFold + traces, attention-output loss (H1)")]),
-    ("Ablations: not the constraint?", "#2a9d8f", [
+    ("Ablations", "#2a9d8f", [
         (T + RG + "+kn", "ridge + key-norm, no distillation"),
         (T + "file:it11_R1b_kvfw_traces_copy_b4_r16_s480", "R1 at 2× steps"),
         (T + "file:it8a_ridgekn_traces_r16_s480", "K1 at 2× steps"),
@@ -57,7 +57,7 @@ GROUPS = [
         (T + "file:it10_KR_ridgekn_traces_copy_b4_r16", "ridge+key-norm + traces + copy"),
         (T + "file:it11_KRb_ridgekn_traces_copy_b4_r16_s480", "  ... at 2× steps"),
         (T + "file:it6_G1_ridgekn_generic_r16", "ridge+key-norm + GENERIC traces")]),
-    ("CONTROL: the 1.7B itself fine-tuned on the same traces/loss, generating ALONE", "#f77f00", [
+    ("CONTROL: 1.7B tuned on same traces, ALONE", "#f77f00", [
         ("A@lora:sft_A_r3", "1.7B + LoRA rank 3 (3.3M params ≈ the map adapter)"),
         ("A@lora:sft_A_r32", "1.7B + LoRA rank 32 (35M params)")]),
 ]
@@ -165,7 +165,7 @@ def main() -> int:
                  f"stopped and scored wrong. Δ = paired difference vs {A} alone on the same items.",
                  fontsize=10, x=0.5)
     fig.text(0.01, 0.005, foot, fontsize=7.5, color="0.35")
-    fig.subplots_adjust(left=0.36, right=0.68, top=1 - 1.1 / fig.get_figheight(), bottom=0.6 / fig.get_figheight())
+    fig.subplots_adjust(left=0.38, right=0.68, top=1 - 1.1 / fig.get_figheight(), bottom=0.6 / fig.get_figheight())
     plots = Path(os.environ.get("KVT_PLOT_ROOT", Path(os.environ.get("KVT_ROOT", "/workspace/lambda_OT/kvt")) / "plots"))
     plots.mkdir(parents=True, exist_ok=True)
     out = plots / f"reasoning_{a.bench}_{A}-to-{B}{'_' + a.tag if a.tag else ''}.png"
