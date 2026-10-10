@@ -23,7 +23,8 @@ FineWeb-trained map. The best map recovers 77% of the 1.7B→8B gap.
    ZebraLogic: little pressure to retain dense name/value/relation tables.
 5. *Not the constraints:* training budget (2× steps: tie), exposure bias
    (on-policy student traces: tie), key-norm alone (fixes recall .54 → .90 for ridge but reasoning loops 45%).
-   Rank 64 without alpha/r scaling is under-optimised (.328) -- capacity is not yet ruled out (it13).
+   Adapter capacity (rank 64 with alpha/r scaling: tie) and more traces on the same puzzles (3.7×: tie) are not it
+   either; the number of DISTINCT training puzzles is (115 → 230 → 460: .453 → .641 → .781).
 6. *Caveats:* the reasoning maps are trained on ZebraLogic-train puzzles (disjoint sizes; eval-matched, per the
    per-eval rule) -- they do not transfer to 16k-token haystacks (BABILong: 17–25% loops) and LongReason cannot
    separate methods (question-only .656). Generic reasoning transfer needs information-dense generic training data.
@@ -302,3 +303,9 @@ Figures: `plots/reasoning_zebralogic_1.7B-to-8B_final200.png` (200 items) and `.
   the gain over the 1.7B alone is task tuning on the 8B's reasoning traces, and the tuned 1.7B decodes ~5× cheaper
   than the 8B. The maps do fix something real (FineWeb maps sat at .16, far BELOW the 1.7B), but "KV transfer beats
   the small model" does not hold against a fairly tuned small model on this task. 200-item control evals queued.
+- **it13 capacity, done right:** R1 recipe at rank 64 with alpha/r scaling (= rank-16 step size): .688 (64), held-out
+  KL .0438 (R1 .0436) → **adapter capacity is not the constraint.**
+- **it12 more traces on the SAME contexts:** R1 recipe on all 1,695 questions of the 517 training puzzles (3,200 docs,
+  836 steps = R1's passes per trace): .734 (64), held-out KL .0359 → tie with R1. Together with it14 (115 → 230 → 460
+  puzzles: .453 → .641 → .781), **the live constraint is the number of DISTINCT training contexts, not traces per
+  context** -- the next lever is more (e.g. synthetic) puzzles. (200-item eval of it12 re-queued.)
