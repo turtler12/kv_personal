@@ -46,17 +46,36 @@ class SplitObjective(DocObjective):
     def source_layers(self, prefix: list[int]) -> list:  # type: ignore[override]
         if not self.src_trainable:
             return super().source_layers(prefix)
-        from .cache_adapter import to_legacy_cache
         from .distill import CacheLayer
+
+        # Memory-lean, WITH grad (A's LoRA trains): no cache in the graph. Hooks take each layer's RoPE-free key
+        # (= k_norm output, exactly what strip_keys recovers from the cached RoPE'd key) and value (v_proj output);
+        # every decoder layer is recomputed in backward (a 1.7B prefill of an 11k-token record otherwise OOMs).
+        from .distill import recompute_layers_in_backward
 
         torch = self.torch
         prefix_ids = torch.tensor([prefix], device=self.src_dev, dtype=torch.long)
-        src_out = self.source_model(input_ids=prefix_ids, use_cache=True, logits_to_keep=1)  # grad -> A's LoRA
-        legacy = to_legacy_cache(src_out.past_key_values)
-        del src_out
-        positions = torch.arange(len(prefix), device=self.src_dev)
-        return [CacheLayer(keys=self.src_rotary.strip_keys(key.float(), positions).to(self.train_dev, self.rt_dtype),
-                           values=value.to(self.train_dev, self.rt_dtype)) for key, value in legacy]
+        n_kv, d = self.n_kv, self.head_dim
+        caps: dict = {}
+        hooks = []
+        for li, layer in enumerate(self.source_model.model.layers):
+            att = layer.self_attn
+            hooks.append(att.k_norm.register_forward_hook(lambda m, i, o, li=li: caps.__setitem__((li, "k"), o)))
+            hooks.append(att.v_proj.register_forward_hook(lambda m, i, o, li=li: caps.__setitem__((li, "v"), o)))
+        try:
+            with recompute_layers_in_backward(self.source_model):
+                self.source_model(input_ids=prefix_ids, use_cache=False, logits_to_keep=1)
+        finally:
+            for h in hooks:  # removed before backward: the recompute must not overwrite the captured tensors
+                h.remove()
+        s = len(prefix)
+        out = []
+        for li in range(len(self.source_model.model.layers)):
+            k = caps[(li, "k")].view(1, s, n_kv, d).transpose(1, 2)
+            v = caps[(li, "v")].view(1, s, n_kv, d).transpose(1, 2)
+            out.append(CacheLayer(keys=k.float().to(self.train_dev, self.rt_dtype),
+                                  values=v.to(self.train_dev, self.rt_dtype)))
+        return out
 
     def loss(self, doc: Any, di: int, pure_kl: bool = False) -> Any:  # type: ignore[override]
         ids, split = doc
