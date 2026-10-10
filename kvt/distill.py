@@ -95,9 +95,6 @@ class DistillConfig:
     # Re-impose the decode model's key RMS-norm invariant on mapped keys BEFORE its RoPE, in training and inference
     # (kvt.arm.renorm_keys; KVLingo/HeteroFold map keys before k_norm, ours after -- this restores B's invariant).
     key_renorm: bool = False
-    # LoRA-style scaling of the low-rank residual: W = W0 + (alpha / rank) * A @ B. None = no scaling (all campaign
-    # runs; the residual is A @ B). With alpha set, ranks are comparable at equal lr (standard LoRA practice).
-    lora_alpha: float | None = None
 
     @staticmethod
     def resolve(config: Any) -> "DistillConfig":
