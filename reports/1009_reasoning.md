@@ -1,33 +1,53 @@
 # Reasoning with KV transfer (1.7B → 8B, Qwen3 thinking on): iterations and findings (2026-10-09/10)
 
-## Summary (read this first)
+## Summary (read this first) -- checked against the final 200-item results
 
-**Result.** KV-cache transfer 1.7B → 8B now works WITH reasoning (Qwen3 thinking mode) on ZebraLogic. On 200 items
-(paired CIs): the mapped 8B reasons at **.750 (H0, HeteroFold base) / .695 (K1, ridge base) / .680 (R1, KVLingo base)**
-vs **.585 for the 1.7B alone** (+.095 to +.165, all CIs above 0) and .800 for the 8B alone -- up from .016–.160 for every
-FineWeb-trained map. The best map recovers 77% of the 1.7B→8B gap.
+**Result.** KV-cache transfer 1.7B → 8B now works WITH reasoning (Qwen3 thinking mode) on ZebraLogic. On the same 200
+items (paired 95% bootstrap CIs), every map whose learned stage was trained on the 8B's reasoning traces beats the 1.7B
+reasoning on its own context:
+
+| arm (200 items) | acc | vs 1.7B alone | vs 8B alone |
+|---|---|---|---|
+| 8B alone | .800 | +.215 [+.145, +.285] | – |
+| **H0** HeteroFold (Recolor+calib) + reasoning traces | **.750** | **+.165 [+.095, +.235]** | −.050 [−.100, .000] |
+| **it12** KVLingo + reasoning traces (all 1,695 questions) + copy items | **.730** | **+.145 [+.075, +.215]** | −.070 |
+| **R0** KVLingo + reasoning traces | **.710** | **+.125 [+.050, +.200]** | −.090 |
+| **K1** ridge + key-norm + reasoning traces | **.695** | **+.110 [+.035, +.180]** | −.105 |
+| **R1** KVLingo + reasoning traces + copy items | **.680** | **+.095 [+.020, +.170]** | −.120 |
+| 1.7B alone (target) | .585 | – | −.215 |
+| 8B, question only | .210 | −.375 | −.590 |
+| KVLingo trained on FineWeb (before) | .160 | −.425 | −.640 |
+
+Up from .016–.160 for every FineWeb-trained map; the best (H0) recovers 77% of the 1.7B→8B gap. The reasoning-trained
+maps do not differ significantly from each other (H0 − K1 +.055 [−.005, +.120]; R1 − R0 −.030 [−.090, +.030]).
 
 **What makes reasoning work -- the mapped prefill must keep the information the big model READS while it reasons:**
-1. *The failure was exact recall, through the KEYS.* FineWeb maps keep the gist (number of houses, which values exist)
-   but drop or invent individual clues; with B's native keys every map's values already carry the information
-   (copy test ≥ .996), so the loss is in addressing. Recall must be near-perfect: 93% per-token recall still leaves
-   ~3 wrong names per puzzle, enough to make it unsolvable, and the model then re-checks until the budget ends.
-2. *Train the learned stage on the big model's own REASONING traces over chat-formatted context.* KVLingo's
-   distillation (and HeteroFold's calibration) were fit on FineWeb next-token prediction; switching ONLY the data to
-   (chat prefix | question + B's own thinking trace) -- same KL loss, same rank-16 adapter -- takes held-out trace KL
-   .185 → .035, copy-test recall .93 → .99, and reasoning .156 → .67–.75 (KVLingo R0 / ridge+key-norm K1 / HeteroFold H0).
-3. *Exact recall alone is not enough; matching B while it reasons is.* Restatement (copy) training alone reaches .998
-   recall but only .562 (= the 1.7B); trace distillation adds what copying cannot (KL .159 → .035). Both together are
-   best (R1 .781).
-4. *The traces must come from contexts like the task's.* A generic map (HotpotQA + GSM8K traces) only reaches .328 on
-   ZebraLogic: little pressure to retain dense name/value/relation tables.
-5. *Not the constraints:* training budget (2× steps: tie), exposure bias
-   (on-policy student traces: tie), key-norm alone (fixes recall .54 → .90 for ridge but reasoning loops 45%).
-   Adapter capacity (rank 64 with alpha/r scaling: tie) and more traces on the same puzzles (3.7×: tie) are not it
-   either; the number of DISTINCT training puzzles is (115 → 230 → 460: .453 → .641 → .781).
-6. *Caveats:* the reasoning maps are trained on ZebraLogic-train puzzles (disjoint sizes; eval-matched, per the
-   per-eval rule) -- they do not transfer to 16k-token haystacks (BABILong: 17–25% loops) and LongReason cannot
-   separate methods (question-only .656). Generic reasoning transfer needs information-dense generic training data.
+1. *The failure was exact recall, through the KEYS* (copy test, 32 items). FineWeb maps keep the gist (number of houses,
+   which values exist) but drop or invent individual clues; with the 8B's native keys every map's values already carry
+   the information (value-token recall ≥ .996), so the loss is in addressing. Recall must be near-perfect: 93% per-token
+   recall leaves ~3 wrong names per puzzle -- enough to make it unsolvable, and the model then re-checks until the
+   budget ends (independent readers: dropped clues → under-determined puzzle; invented clues → contradictions).
+2. *Train the learned stage on the 8B's own REASONING traces over chat-formatted context* -- this is the fix. Same
+   loss (full-vocab KL), same rank-16 adapter, only the data changes from FineWeb continuations to (chat prefix |
+   question + the 8B's thinking trace): held-out trace KL .185 → .035, value recall .93 → .99, and on 200 items
+   reasoning .160 → .710 (KVLingo R0). The same data fix works on all three map families (HeteroFold H0 .750, ridge
+   K1 .695). HeteroFold's own attention-output calibration run on the traces also beats the 1.7B on the dev set
+   (H1 .609, 64 items; two knobs vs H0) but trails the logit KL.
+3. *Exact recall alone is not enough.* Training only to restate the context gives the best recall (.998) but only
+   1.7B-level reasoning (C0 .562 vs R0 .672 on the same 64 dev items). Adding restatement items on top of the traces
+   does NOT help (R1 − R0 = −.030 [−.090, +.030] on 200 items; the +.11 seen on the 64 dev items was noise).
+4. *The traces must come from contexts like the task's.* A map trained on generic HotpotQA + GSM8K traces reaches only
+   .328 (64 dev items): little pressure to retain dense name/value/relation tables.
+5. *What is and isn't the constraint.* Not: training steps (2×: tie), adapter capacity (rank 64 with alpha/r scaling:
+   tie), exposure bias (on-policy student traces: tie), key-norm alone (fixes ridge recall .54 → .90 but reasoning
+   loops 45%) -- all on the 64 dev items. More traces on the same puzzles helps at most slightly (it12 − R1 +.050
+   [.000, +.105] on 200). The number of DISTINCT training puzzles is the live constraint (R1 recipe, 64 dev items:
+   115 → 230 → 460 puzzles = .453 → .641 → .781) -- the next lever is more (synthetic) puzzles.
+6. *Caveats.* The reasoning maps are trained on ZebraLogic-train puzzles (sizes disjoint from the eval; eval-matched
+   per the per-eval rule). They do not transfer to 16k-token haystacks (BABILong qa2: 17–25% loops; and there the 8B
+   is no better than the 1.7B) and LongReason cannot separate methods (8B question-only .656). A general reasoning map
+   needs information-dense generic training contexts. Loops are a diagnostic only (never trained on); all reasoning-
+   trained maps loop ≤1% on ZebraLogic.
 
 Goal: A→B with reasoning at ≈ A-native accuracy. Dev set: ZebraLogic (mc_mode, Medium+Large, one question per puzzle),
 first 64 items in `kvt.reason_benches` order; context ~330 tokens; 8192-token thinking budget; sampled (t 0.6 / p 0.95 /
@@ -308,7 +328,7 @@ Figures: `plots/reasoning_zebralogic_1.7B-to-8B_final200.png` (200 items) and `.
 - **it12 more traces on the SAME contexts:** R1 recipe on all 1,695 questions of the 517 training puzzles (3,200 docs,
   836 steps = R1's passes per trace): .734 (64), held-out KL .0359 → tie with R1. Together with it14 (115 → 230 → 460
   puzzles: .453 → .641 → .781), **the live constraint is the number of DISTINCT training contexts, not traces per
-  context** -- the next lever is more (e.g. synthetic) puzzles. (200-item eval of it12 re-queued.)
+  context** -- the next lever is more (e.g. synthetic) puzzles. On 200 items: it12 .730 vs R1 .680 (+.050 [.000, +.105]), vs R0 .710.
 - **200-item controls:** 1.7B + LoRA rank 3 (parameter-matched) **.690**, rank 32 **.715** -- vs maps H0 .750, K1 .695,
   R1 .680; 1.7B alone .585, 8B .800. A fairly tuned 1.7B matches the maps; only HeteroFold H0 is nominally above it
   (within CI).
