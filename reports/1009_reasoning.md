@@ -315,3 +315,21 @@ Figures: `plots/reasoning_zebralogic_1.7B-to-8B_final200.png` (200 items) and `.
 - **More questions on the SAME puzzles does not help:** all 3,200 questions of the 460 training puzzles (R1 recipe,
   same passes/item) .734 vs R1 .781 (64 items, tie). More DISTINCT puzzles did (115 → 230 → 460: .45 → .64 → .78):
   what matters is the number of distinct contexts.
+
+## Part 2: does on-policy distillation help NON-reasoning long-context QA? (kvt/qa_onpolicy.py)
+Matched design: every map CONTINUES training the same canonical KVLingo map (kv_r16_d500_v2@fineweb-16k-s16-n200:
+200×16k base + FineWeb distill 500×1k) with the same rank 16 / 240 steps × 8 / lr 3e-4; only the training docs differ.
+Evaluated with the original long-QA setup (`evaluate-benchmark --mapper-file`, letters, ctx split, 500 questions,
+1.7B→8B) and added to the original long-QA plots (shaded "on-policy" column).
+| map | training docs |
+|---|---|
+| canonical start | (none: the campaign map) |
+| Q-off (control: "just more training") | the canonical 500 FineWeb distill docs, REAL last-128-token continuation |
+| Q-on (variant 1) | the SAME 896-token FineWeb prefixes, continuation = 128 tokens SAMPLED from the 8B |
+| Q-eval (variant 2, per benchmark) | the benchmark's OWN non-eval docs + questions in the exact eval format, continuation = question + 64 tokens sampled from the 8B after "Answer:" |
+
+Independent reader on the training data: formats byte-identical to the eval (500/500), no eval-document leakage, 8B
+continuations fluent (~2% repetitive). Caveats: QuALITY has only 237 usable non-eval docs, so the own-QuALITY held-out
+block shares documents with its training rows (affects only checkpoint selection); the 8B's QuALITY responses are 59%
+"Okay, let me try to figure out ..." monologue after the letter (its genuine non-thinking behaviour; only the first
+token is the scored letter); ContractNLI responses are short label + explanation.
