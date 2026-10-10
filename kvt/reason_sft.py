@@ -73,8 +73,10 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="python -m kvt.reason_sft")
     ap.add_argument("--student", default="1.7B")
     ap.add_argument("--teacher", default="8B")
-    ap.add_argument("--train-bench", required=True)
-    ap.add_argument("--traces", required=True, nargs="+")
+    ap.add_argument("--train-bench", default=None)
+    ap.add_argument("--traces", default=None, nargs="+")
+    ap.add_argument("--docs-jsonl", default=None, nargs="+",
+                    help="pre-built (ids, split) docs (kvt.qa_onpolicy): the same docs a --docs-jsonl map is trained on")
     ap.add_argument("--n-train", type=int, required=True)
     ap.add_argument("--n-heldout", type=int, required=True)
     ap.add_argument("--trace-tokens", type=int, required=True)
@@ -101,7 +103,17 @@ def main(argv: list[str] | None = None) -> int:
     # non-reentrant: with every base weight frozen, reentrant checkpointing returns no grad path to the LoRA params
     st.model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
     st.model.config.use_cache = False
-    docs, doc_ids = build_docs(te.tokenizer, a.train_bench, [Path(t) for t in a.traces], a.trace_tokens)
+    if a.docs_jsonl:  # identical doc list / order / held-out rule as kvt.reason_distill --docs-jsonl
+        docs, doc_ids = [], []
+        for fp in a.docs_jsonl:
+            for line in Path(fp).read_text().splitlines()[1:]:
+                r = json.loads(line)
+                docs.append((r["ids"], r["split"]))
+                doc_ids.append(r["id"])
+    elif a.train_bench and a.traces:
+        docs, doc_ids = build_docs(te.tokenizer, a.train_bench, [Path(t) for t in a.traces], a.trace_tokens)
+    else:
+        raise SystemExit("pass --train-bench + --traces, or --docs-jsonl")
     ho = list(dict.fromkeys(doc_ids))
     ho_ids: list[str] = []
     for iid in ho:

@@ -208,6 +208,12 @@ def qa_rows(who: str, a: str, b: str, bench: str, split: bool) -> dict:
     from kvt.registry import resolve
 
     key = f"{bench}_abcd" if split else bench
+    if who.startswith("A@lora:"):  # 1.7B + LoRA control scored alone (kvt/lora_native.py)
+        from kvt.lora_native import lora_cache_model
+
+        lora = who.split(":", 1)[1]
+        return _rowvals(C.native_cache(lora_cache_model(a, lora), key).path,
+                        _want(key, split, arm="native", model_id=resolve(a).model_id, lora=lora))
     if who in ("A", "B"):
         model = a if who == "A" else b
         return _rowvals(C.native_cache(model, key).path,
