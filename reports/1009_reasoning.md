@@ -189,8 +189,8 @@ ZebraLogic-trained maps do NOT carry over to 16k haystacks (17–25% loops); the
 | R1 (KVLingo + traces + copy, 240 steps) | reference | .044 | .781 |
 | R1b | 2× steps (480) | .036 | .750 |
 | K1 (ridge+renorm + traces, 240) | reference | .045 | .719 |
-| it8a | K1 at 2× steps | .039 | (eval running) |
-| it8b | K1 at 2× steps, rank 64 | .057 | (eval running) |
+| it8a | K1 at 2× steps | .039 | .703 |
+| it8b | K1 at 2× steps, rank 64 | .057 | .328 |
 | P1 | K1 recipe + ON-POLICY student traces (sampled through K1), 480 steps | .053 | .719 |
 | KRb | ridge+renorm + traces + copy, 480 steps | .068 | .578 |
 
@@ -199,3 +199,17 @@ ZebraLogic-trained maps do NOT carry over to 16k haystacks (17–25% loops); the
 - Copy items help the KVLingo base (R0 .672 → R1 .781) but hurt the ridge+renorm base (K1 .719 → KRb .578, still
   under-converged at KL .068): the ridge base needs its trace passes to repair the keys/values first.
 - A 200-item confirmation (R1, K1, natives) is queued for the final numbers.
+- **Capacity is not the constraint; data is.** Rank 64 OVERFITS the 460 training puzzles (held-out trace KL .057 vs
+  .039 at rank 16, copy recall .976, accuracy .328).
+
+### Iteration 7: HeteroFold on reasoning (Recolor+calib 200×16k base, same 460 ZebraLogic-train traces)
+| map | objective on the reasoning traces | held-out trace KL | copy value top-1 | acc (64) |
+|---|---|---|---|---|
+| Recolor+calib (FineWeb) | – | .262 | .829 | .016 |
+| **H0** | final-logit KL (KVLingo objective) | **.033** | .996 | **.750** |
+| **H1** | attention-output relative MSE (HeteroFold's calibration objective), every 4th layer | .095 | .983 | **.609** (5% loops) |
+
+Reasoning transfer is not specific to KVLingo: the SAME fix (train the learned stage on the 8B's reasoning traces
+over chat-formatted context) takes HeteroFold from .016 to .750. HeteroFold's own attention-output calibration, run on
+reasoning traces, also clears the 1.7B (.609) but trails the logit KL: matching attention outputs layer by layer is a
+weaker proxy for "B continues its reasoning identically" than matching B's next-token distribution.
