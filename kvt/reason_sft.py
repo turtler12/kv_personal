@@ -98,7 +98,8 @@ def main(argv: list[str] | None = None) -> int:
     te = load_model(a.teacher, device=a.device, dtype="bfloat16")
     for p in (*st.model.parameters(), *te.model.parameters()):
         p.requires_grad_(False)
-    st.model.gradient_checkpointing_enable()
+    # non-reentrant: with every base weight frozen, reentrant checkpointing returns no grad path to the LoRA params
+    st.model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
     st.model.config.use_cache = False
     docs, doc_ids = build_docs(te.tokenizer, a.train_bench, [Path(t) for t in a.traces], a.trace_tokens)
     ho = list(dict.fromkeys(doc_ids))
