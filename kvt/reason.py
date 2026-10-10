@@ -339,9 +339,15 @@ def run(bench_name: str, prefill: str, decode: str, arms: list[str], *, examples
     models: dict[str, Any] = {}
 
     def model(name: str) -> tuple[Any, Any, Any]:
+        """``name`` = a registry model, or "<model>+lora:<file>" = that model with a kvt/reason_sft.py LoRA merged in."""
         if name not in models:
-            b = load_model(name, device=device, dtype=dtype)
+            base_name, _, lora = name.partition("+lora:")
+            b = load_model(base_name, device=device, dtype=dtype)
             m = b.model.eval()
+            if lora:
+                from .reason_sft import merge_lora
+
+                merge_lora(m, reason_mapper_path(lora).with_suffix(".lora.safetensors"))
             models[name] = (m, b.tokenizer, QwenRotaryAdapter(m))
         return models[name]
 
@@ -349,6 +355,8 @@ def run(bench_name: str, prefill: str, decode: str, arms: list[str], *, examples
     for arm in arms:
         cfg = arm.split("@", 1)[1] if arm.startswith("A->B@") else None
         gen_name = decode if arm in ("B", "Bq") or cfg else prefill
+        if arm.startswith("A@lora:"):  # CONTROL: A itself fine-tuned (kvt/reason_sft.py), generating alone
+            gen_name = f"{prefill}+lora:{arm[len('A@lora:'):]}"
         settings = {"bench": bench_name, "arm": arm, "version": REASON_VERSION, "sampling": SAMPLING, "seed": seed,
                     "max_new": max_new}
         if cfg and key_renorm:  # transfer arms only: re-impose B's key RMS-norm invariant on mapped keys

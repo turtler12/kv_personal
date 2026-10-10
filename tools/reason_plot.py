@@ -21,7 +21,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 ORDER = ["Aq", "A", "Bq", "B"]
 COL = {"A": "0.6", "Aq": "0.8", "B": "0.2", "Bq": "0.45"}
-LABEL = {"A": "1.7B alone", "Aq": "1.7B\nquestion only", "B": "8B alone", "Bq": "8B\nquestion only"}
+LABEL = {"A": "1.7B alone", "Aq": "1.7B\nquestion only", "B": "8B alone", "Bq": "8B\nquestion only",
+         "A@lora:sft_A_r3": "CONTROL: 1.7B +\nLoRA r3 (3.3M, matched)\non same traces",
+         "A@lora:sft_A_r32": "CONTROL: 1.7B +\nLoRA r32 (35M)\non same traces"}
 CFG_LABEL = {"kv_r16_d500_v2@fineweb-16k-s16-n200": "KVLingo\n(FineWeb distill)",
              "hf_d200_cs1k_v2@fineweb-16k-s16-n200": "Recolor+calib\n(FineWeb)",
              "ridge@fineweb-16k-s16-n200": "ridge\n(FineWeb)",
