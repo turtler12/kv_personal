@@ -2,9 +2,10 @@
 
 ## Summary (read this first)
 
-**Result.** KV-cache transfer 1.7B → 8B now works WITH reasoning (Qwen3 thinking mode) on ZebraLogic: the mapped 8B
-reasons at **.72–.78** on the 64-item dev set (best: R1 .781, H0 .750, K1 .719) vs **.531 for the 1.7B alone** and
-.859 for the 8B alone -- up from **.016–.156** for every FineWeb-trained map. 200-item confirmation: see the end.
+**Result.** KV-cache transfer 1.7B → 8B now works WITH reasoning (Qwen3 thinking mode) on ZebraLogic. On 200 items
+(paired CIs): the mapped 8B reasons at **.750 (H0, HeteroFold base) / .695 (K1, ridge base) / .680 (R1, KVLingo base)**
+vs **.585 for the 1.7B alone** (+.095 to +.165, all CIs above 0) and .800 for the 8B alone -- up from .016–.160 for every
+FineWeb-trained map. The best map recovers 77% of the 1.7B→8B gap.
 
 **What makes reasoning work -- the mapped prefill must keep the information the big model READS while it reasons:**
 1. *The failure was exact recall, through the KEYS.* FineWeb maps keep the gist (number of houses, which values exist)
@@ -250,3 +251,33 @@ weaker proxy for "B continues its reasoning identically" than matching B's next-
   to recall an attribute VALUE LIST verbatim ("black, blonde, red, and..." ×100). One B row is correct but cut at the
   budget (B ≈ .875); scoring is equally strict for all arms. The copy-test recall (.976 for it8b) under-states
   clue-level errors: per-token teacher-forced recall is necessary but not a sufficient proxy.
+
+## Confirmation: 200 ZebraLogic items (same items for every arm; paired bootstrap 95% CI, 4000 resamples)
+| arm | acc | vs A native | vs B native | finished |
+|---|---|---|---|---|
+| B native (8B) | .800 [.745, .855] | +.215 | – | .80 |
+| **H0: Recolor+calib + reasoning traces (KL)** | **.750 [.685, .810]** | **+.165 [+.095, +.235]** | −.050 [−.100, .000] | .76 |
+| **K1: ridge+key-norm + reasoning traces** | **.695 [.630, .760]** | **+.110 [+.035, +.180]** | −.105 [−.165, −.045] | .70 |
+| **R1: KVLingo + traces + copy** | **.680 [.615, .745]** | **+.095 [+.020, +.170]** | −.120 [−.180, −.060] | .70 |
+| A native (1.7B) -- target | .585 [.515, .655] | – | −.215 | .64 |
+| B question-only | .210 | −.375 | −.590 | 1.00 |
+| KVLingo (FineWeb distill) | .160 | −.425 | −.640 | .17 |
+
+**All three reasoning-trained maps clearly beat the 1.7B's native accuracy; the best (HeteroFold base + reasoning-trace
+KL, H0) recovers 77% of the A→B gap and is within 5 points of the 8B reasoning natively (CI touches 0).** The 64-item
+dev ranking (R1 > H0 > K1) was within noise; on 200 items H0 leads.
+
+### 200-item confirmation (ZebraLogic, first 200 items; figure `reasoning_zebralogic_1.7B-to-8B_final200.png`)
+| arm | acc | Δ vs 1.7B alone [95% CI] | finished |
+|---|---|---|---|
+| 8B alone | .800 | +.215 [+.140, +.285] | .80 |
+| **H0 HeteroFold + reasoning traces** | **.750** | **+.165 [+.095, +.235]** | .76 |
+| **K1 ridge+key-norm + reasoning traces** | **.695** | **+.110 [+.035, +.185]** | .70 |
+| **R1 KVLingo + reasoning traces + copy** | **.680** | **+.095 [+.025, +.170]** | .70 |
+| 1.7B alone (target) | .585 | – | .64 |
+| 8B question only | .210 | −.375 | 1.00 |
+| KVLingo FineWeb (before) | .160 | −.425 | .17 |
+
+**Confirmed on 200 items: all three reasoning-distilled maps clearly beat the 1.7B alone**; the best (HeteroFold H0)
+recovers 77% of the 1.7B→8B gap. (The 64-item dev ranking R1 > H0 > K1 was noise; on 200 items they are within
+each other's CIs, H0 nominally best.)

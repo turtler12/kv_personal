@@ -169,8 +169,10 @@ def main() -> int:
                  f"Sampled t=0.6 / top-p 0.95 / top-k 20, 8192-token thinking budget; loops (a block repeated ≥3×) are "
                  f"stopped and scored wrong. Δ = paired difference vs {A} alone on the same items.",
                  fontsize=10, x=0.5)
-    fig.text(0.01, 0.005, foot, fontsize=7.5, color="0.35")
-    fig.subplots_adjust(left=0.38, right=0.68, top=1 - 1.1 / fig.get_figheight(), bottom=0.6 / fig.get_figheight())
+    import textwrap
+
+    fig.text(0.01, 0.005, "\n".join(textwrap.wrap(foot, 230)), fontsize=7.5, color="0.35", va="bottom")
+    fig.subplots_adjust(left=0.38, right=0.68, top=1 - 1.1 / fig.get_figheight(), bottom=1.0 / fig.get_figheight())
     plots = Path(os.environ.get("KVT_PLOT_ROOT", Path(os.environ.get("KVT_ROOT", "/workspace/lambda_OT/kvt")) / "plots"))
     plots.mkdir(parents=True, exist_ok=True)
     out = plots / f"reasoning_{a.bench}_{A}-to-{B}{'_' + a.tag if a.tag else ''}.png"
