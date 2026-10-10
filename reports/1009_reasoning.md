@@ -268,3 +268,14 @@ KL, H0) recovers 77% of the A→B gap and is within 5 points of the 8B reasoning
 dev ranking (R1 > H0 > K1) was within noise; on 200 items H0 leads.
 
 Figures: `plots/reasoning_zebralogic_1.7B-to-8B_final200.png` (200 items) and `..._dev64.png` (all iterations, 64 dev items).
+
+## Status at 03:00 UTC and follow-ups (queue on the pod keeps running: `python tools/qmulti.py status`)
+- **Still landing:** it14 data-size curve (R1 recipe on 115 / 230 training puzzles vs 460), it12 data scale (traces
+  for ALL 1,695 questions of the training puzzles → R1 recipe at equal passes per trace), it13 capacity done right
+  (R1 recipe at rank 64 with alpha/r scaling = rank-16 step size), plus the parallel session's `reason_sft` control
+  (distil the 8B into the 1.7B with the same data) and on-policy QA maps. Read results with
+  `python /root/rescore.py zebralogic` on the pod; plot with `python tools/reason_plot.py zebralogic`.
+- **Open questions:** (1) a GENERIC reasoning map needs information-dense generic training contexts (synthetic logic
+  grids / tables / variable tracking, not HotpotQA+GSM8K); (2) long contexts: the ZebraLogic-trained maps loop on 16k
+  haystacks -- train on long-context reasoning traces; (3) why the HeteroFold base (H0) ends best: lowest held-out trace
+  KL (.033) from a richer base (Recolor's 3-layer neighbourhood + calibration).
