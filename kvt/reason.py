@@ -43,6 +43,7 @@ from typing import Any
 HEAD = "<|im_start|>user\n"
 TAIL = "<|im_end|>\n<|im_start|>assistant\n"
 SAMPLING = {"temperature": 0.6, "top_p": 0.95, "top_k": 20}
+SAMPLING_NOTHINK = {"temperature": 0.7, "top_p": 0.8, "top_k": 20}  # Qwen3's recommended non-thinking settings
 REASON_VERSION = "v1"
 
 
@@ -65,6 +66,9 @@ class ReasonBench:
     check: Callable[[Any, ReasonItem], bool]
     max_new: int = 8192
     note: str = ""
+    # graded metric (e.g. token F1, row F1) on the post-thinking text -> float, averaged as "score"; None = binary only
+    score: Callable[[str, ReasonItem], float] | None = None
+    thinking: bool = True  # False = Qwen3 non-thinking template (empty think block appended to the prompt)
 
 
 REASON_BENCHES: dict[str, ReasonBench] = {}
@@ -120,11 +124,14 @@ def last_number(text: str) -> float | None:
 
 # ---- prompt / ids ----
 
-def build_ids(tok: Any, item: ReasonItem, *, with_context: bool = True) -> tuple[list[int], int]:
+NO_THINK = "<think>\n\n</think>\n\n"  # Qwen3 chat template with enable_thinking=False appends this to the prompt
+
+
+def build_ids(tok: Any, item: ReasonItem, *, with_context: bool = True, thinking: bool = True) -> tuple[list[int], int]:
     """(token ids, split) -- split = number of leading tokens that belong to the context span (A prefills them)."""
     first = HEAD + (item.context.strip() + "\n\n" if with_context else "")
     a = tok.encode(first, add_special_tokens=False)
-    b = tok.encode(item.question.strip() + TAIL, add_special_tokens=False)
+    b = tok.encode(item.question.strip() + TAIL + ("" if thinking else NO_THINK), add_special_tokens=False)
     return a + b, len(a)
 
 
@@ -299,6 +306,8 @@ def read_results(path: Path, bench: ReasonBench | None = None, items: dict[str, 
             if bench is not None and items is not None and r["id"] in items:
                 pred = bench.extract(final_part(r["text"])) if r["finished"] else None
                 r = {**r, "pred": pred, "correct": bool(r["finished"] and bench.check(pred, items[r["id"]]))}
+                if bench.score is not None:
+                    r["score"] = float(bench.score(final_part(r["text"]), items[r["id"]]))
             out[r["id"]] = r
     return out
 
@@ -360,6 +369,9 @@ def run(bench_name: str, prefill: str, decode: str, arms: list[str], *, examples
             gen_name = f"{prefill}+lora:{arm[len('A@lora:'):]}"
         settings = {"bench": bench_name, "arm": arm, "version": REASON_VERSION, "sampling": SAMPLING, "seed": seed,
                     "max_new": max_new}
+        if not bench.thinking:
+            settings["thinking"] = False
+            settings["sampling"] = SAMPLING_NOTHINK
         if cfg and key_renorm:  # transfer arms only: re-impose B's key RMS-norm invariant on mapped keys
             settings["key_renorm"] = True
         artifact = None
@@ -389,7 +401,7 @@ def run(bench_name: str, prefill: str, decode: str, arms: list[str], *, examples
             stop = {tok.convert_tokens_to_ids("<|im_end|>"), tok.convert_tokens_to_ids("<|endoftext|>")}
             prepared = []
             for it in todo:
-                ids, split = build_ids(tok, it, with_context=arm not in ("Bq", "Aq"))
+                ids, split = build_ids(tok, it, with_context=arm not in ("Bq", "Aq"), thinking=bench.thinking)
                 prepared.append((it, ids, split))
             # Keep the benchmark's (hashed) item order so a PARTIAL run is an unbiased sample; sort by length only
             # inside windows of 4 batches (less padding) -- a global length sort made partial runs = shortest items.
@@ -411,7 +423,7 @@ def run(bench_name: str, prefill: str, decode: str, arms: list[str], *, examples
                         res = arm_mod.run_native(gm, t)
                     starts.append((res.logits[0], res.cache))
                 gens = generate_batch(gm, starts, max_new=max_new, stop_ids=stop, seed=seed + b0, prefix_len=pad_to,
-                                      compiled=compiled)
+                                      compiled=compiled, sampling=None if bench.thinking else SAMPLING_NOTHINK)
                 del starts
                 with path.open("a") as f:
                     for (it, ids, split), (g, fin) in zip(chunk, gens):
@@ -420,6 +432,7 @@ def run(bench_name: str, prefill: str, decode: str, arms: list[str], *, examples
                         think = text.find("</think>")
                         row = {"id": it.id, "arm": arm, "pred": pred, "gold": it.answer,
                                "correct": bool(fin and bench.check(pred, it)), "finished": fin,
+                               "score": (float(bench.score(final_part(text), it)) if bench.score is not None else None),
                                "looped": (not fin) and is_looping(g),
                                "gen_tokens": len(g), "think_closed": think >= 0,
                                "think_tokens": len(tok.encode(text[:think], add_special_tokens=False)) if think >= 0 else len(g),
@@ -433,6 +446,9 @@ def run(bench_name: str, prefill: str, decode: str, arms: list[str], *, examples
         res = read_results(path, bench, {it.id: it for it in items})
         rows = [res[it.id] for it in items if it.id in res]
         acc = sum(r["correct"] for r in rows) / max(len(rows), 1)
+        if bench.score is not None:
+            print(f"[reason] {bench_name} {arm}: mean score {sum(r['score'] for r in rows) / max(len(rows), 1):.3f}",
+                  flush=True)
         fin = sum(r["finished"] for r in rows) / max(len(rows), 1)
         summary[arm] = acc
         loop = sum(bool(r.get("looped")) for r in rows) / max(len(rows), 1)

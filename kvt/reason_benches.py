@@ -360,3 +360,179 @@ register(ReasonBench(
     check=lambda pred, it: pred == it.answer, max_new=8192,
     note="SYNTHETIC ZebraLogic-style training puzzles (eval size buckets, unique solutions), kvt/zebra_synth.py",
 ))
+
+
+# ---------------------------------------------------------------- LONG-CONTEXT, LONGER-OUTPUT benchmarks (transfer regime)
+import string as _string  # noqa: E402
+import zipfile  # noqa: E402
+from collections import Counter as _Counter  # noqa: E402
+
+
+def _ctx_tokens_ok(text: str, max_tokens: int) -> bool:
+    from .registry import load_tokenizer
+
+    global _TOK17
+    try:
+        _TOK17
+    except NameError:
+        _TOK17 = load_tokenizer("1.7B")
+    return len(_TOK17.encode(text, add_special_tokens=False)) <= max_tokens
+
+
+# LongProc HTML->TSV (PrincetonPLI/LongProc, Apache-2.0): extract a table of properties from a raw web page; output
+# 0.5k (or 2k) tokens of TSV, NON-thinking. Context = the generic task header + the HTML page; question = the
+# task-specific target / format / notes. Score = the OFFICIAL row-level F1 (longproc/html_to_tsv_evaluator.py,
+# reimplemented without pandas): normalise every cell (lowercase, strip punctuation, articles, all whitespace),
+# precision = predicted rows that equal some gold row, recall = gold rows found (unordered), F1. Items whose context
+# exceeds 24k Qwen3 tokens are dropped (32k window incl. the output).
+_LONGPROC = ("PrincetonPLI/LongProc", "44680d434edc994c0ebac7f6eaa214c3a2fbdc88")
+_HTML_END = "</html>\n```\n"
+
+
+def _lp_norm(s: str) -> str:
+    s = "".join(ch for ch in s.lower() if ch not in set(_string.punctuation))
+    s = re.sub(r"\b(a|an|the)\b", " ", s)
+    return "".join(s.split())
+
+
+def _lp_rows(text: str) -> tuple[list[str], list[tuple[str, ...]]] | None:
+    import csv
+
+    lines = text.strip().split("\n")
+    data = list(csv.reader(lines, delimiter="\t"))
+    if not data:
+        return None
+    header, rows = data[0], data[1:]
+    if rows and len(rows[-1]) != len(header):
+        rows = rows[:-1]
+    rows = [r if len(r) == len(header) else ["N/A"] * len(header) for r in rows]
+    return header, [tuple(_lp_norm(c) for c in r) for r in rows]
+
+
+def _lp_tsv_block(text: str) -> str:
+    m = re.findall(r"```tsv\s*\n(.*?)(?:```|$)", text, flags=re.S)
+    return m[-1] if m else text
+
+
+def lp_row_f1(pred_text: str, gold_text: str) -> float:
+    g, p = _lp_rows(gold_text), _lp_rows(_lp_tsv_block(pred_text))
+    if not g or not p or not p[1] or not g[1]:
+        return 0.0
+    gold, pred = g[1], p[1]
+    prec = sum(r in set(gold) for r in pred) / len(pred)
+    rec = sum(r in set(pred) for r in gold) / len(gold)
+    return 0.0 if prec + rec == 0 else 2 * prec * rec / (prec + rec)
+
+
+def _longproc_items(level: str) -> list[ReasonItem]:
+    rows = _parquet(*_LONGPROC, f"html_to_tsv_{level}/test-00000-of-00001.parquet")
+    items = []
+    for r in rows:
+        p = r["input_prompt"]
+        i = p.find(_HTML_END)
+        if i < 0:
+            continue
+        ctx, q = p[:i + len(_HTML_END)], p[i + len(_HTML_END):]
+        if not _ctx_tokens_ok(ctx, 24_000):
+            continue
+        meta = r["metadata"] if isinstance(r["metadata"], dict) else {}
+        items.append(ReasonItem(id=str(r["id"]), context=ctx, question=q, answer=r["reference_output"],
+                                meta={"website": str(meta.get("website_id", ""))}))
+    return sorted(items, key=lambda it: _order(it.id, "longproc"))
+
+
+for _lvl, _mn in (("0.5k", 2560), ("2k", 4096)):
+    register(ReasonBench(
+        name=f"longproc_tsv_{_lvl}", load=lambda l=_lvl: _longproc_items(l), extract=lambda t: t,
+        check=lambda pred, it: lp_row_f1(pred or "", it.answer) >= 0.999, max_new=_mn, thinking=False,
+        score=lambda text, it: lp_row_f1(text, it.answer),
+        note=f"LongProc HTML->TSV {_lvl} (official row F1; context <= 24k tokens; non-thinking)",
+    ))
+
+
+# LongBench (zai-org/LongBench) multi-hop QA over ~10 full Wikipedia articles (~15-17k tokens), WITH thinking. Context =
+# LongBench's own instruction + "The following are given passages." + passages; question = the question + a
+# reason-then-answer format line. Score = the OFFICIAL qa_f1_score (SQuAD normalisation, token F1, max over gold
+# answers) on the "Answer:" line after </think>; correct = exact match after normalisation. Eval items are from the
+# original DEV sets (train sets are clean for task-specific training).
+_LONGBENCH = ("zai-org/LongBench", "5e628be450b7e67fb7ae6e201bd6d8f7056f7672")
+
+
+def _sq_norm(s: str) -> str:
+    s = s.lower()
+    s = "".join(ch for ch in s if ch not in set(_string.punctuation))
+    s = re.sub(r"\b(a|an|the)\b", " ", s)
+    return " ".join(s.split())
+
+
+def qa_f1(pred: str, gold: str) -> float:
+    p, g = _sq_norm(pred).split(), _sq_norm(gold).split()
+    common = sum((_Counter(p) & _Counter(g)).values())
+    if common == 0:
+        return 0.0
+    pr, rc = common / len(p), common / len(g)
+    return 2 * pr * rc / (pr + rc)
+
+
+def _lb_answer(text: str) -> str:
+    a = answer_line(text)
+    if a:
+        return a
+    lines = [x for x in text.strip().split("\n") if x.strip()]
+    return lines[-1] if lines else ""
+
+
+@lru_cache(maxsize=None)
+def _longbench_rows(name: str) -> tuple:
+    z = _hf_file(*_LONGBENCH, "data.zip")
+    with zipfile.ZipFile(z) as f:
+        return tuple(json.loads(x) for x in f.read(f"data/{name}.jsonl").decode().splitlines() if x.strip())
+
+
+def _longbench_items(name: str) -> list[ReasonItem]:
+    items = []
+    for r in _longbench_rows(name):
+        ctx = ("Answer the question based on the given passages.\n\nThe following are given passages.\n" + r["context"])
+        if not _ctx_tokens_ok(ctx, 24_000):
+            continue
+        items.append(ReasonItem(
+            id=r["_id"], context=ctx,
+            question=(f"Answer the question based on the given passages.\n\nQuestion: {r['input']}\n"
+                      "Think it through, then give the final answer (a short phrase) on the last line in the form "
+                      "'Answer: <answer>'."),
+            answer=list(r["answers"])))
+    return sorted(items, key=lambda it: _order(it.id, "longbench"))
+
+
+import json  # noqa: E402
+
+for _lb in ("musique", "hotpotqa", "2wikimqa"):
+    register(ReasonBench(
+        name=f"longbench_{_lb}", load=lambda n=_lb: _longbench_items(n), extract=_lb_answer,
+        check=lambda pred, it: pred is not None and any(_sq_norm(pred) == _sq_norm(g) for g in it.answer),
+        score=lambda text, it: max(qa_f1(_lb_answer(text), g) for g in it.answer), max_new=4096,
+        note=f"LongBench {_lb} (official qa F1 on the answer line; thinking on; context <= 24k tokens)",
+    ))
+
+
+# LongHealth WITH thinking: ~11.6k-token fictional patient records, 5-option clinical questions; the 8B reasons, then
+# answers with a letter. Same records / questions as kvt/benchmarks/longhealth.py; context = the instruction + record.
+def _longhealth_think_items() -> list[ReasonItem]:
+    from .benchmarks.longhealth import _LETTERS, _records
+
+    items = []
+    for r in _records():
+        opts = "".join(f"\n{L}. {str(r[L]).strip()}" for L in _LETTERS)
+        items.append(ReasonItem(
+            id=f"longhealth-{r['patient_id']}-q{int(r['question_no']):02d}", context=str(r["context_text"]),
+            question=(f"Question: {r['question_text']}{opts}\n\nAnswer with the letter of the correct option, in the "
+                      'form "Answer: X".'),
+            answer=str(r["answer"]).strip(), meta={"patient": str(r["patient_id"])}))
+    return sorted(items, key=lambda it: _order(it.id, "longhealth-think"))
+
+
+register(ReasonBench(
+    name="longhealth_think", load=_longhealth_think_items, extract=_letter(r"Answer:\s*\**\s*\(?([A-E])\b"),
+    check=lambda pred, it: pred == it.answer, max_new=4096,
+    note="LongHealth with thinking (400 questions, 20 patients; ~11.6k-token records)",
+))
