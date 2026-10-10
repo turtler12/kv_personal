@@ -363,3 +363,40 @@ continuations fluent (~2% repetitive). Caveats: QuALITY has only 237 usable non-
 block shares documents with its training rows (affects only checkpoint selection); the 8B's QuALITY responses are 59%
 "Okay, let me try to figure out ..." monologue after the letter (its genuine non-thinking behaviour; only the first
 token is the scored letter); ContractNLI responses are short label + explanation.
+
+### Part 2 results (1.7B→8B, 500 questions, paired document-clustered CIs)
+| map | QuALITY | ContractNLI | LongHealth |
+|---|---|---|---|
+| 1.7B alone / 8B alone | .586 / .756 | .482 / .660 | .662 / .787 |
+| canonical start (KVLingo 200×16k, FineWeb distill) | (eval queued) | .618 | .527 |
+| Q-off: + more FineWeb distill, real continuation | .674 | .614 | .527 |
+| Q-on: + FineWeb prefixes, 8B ON-POLICY continuation | .670 | .650 | .535 |
+| Q-eval: + own docs/questions, 8B ON-POLICY responses | .680 | **.686** | – |
+
+| paired Δ | QuALITY | ContractNLI | LongHealth |
+|---|---|---|---|
+| Q-off − canonical ("just more training") | – | −.004 [−.018, +.010] | .000 [−.013, +.010] |
+| **Q-on − Q-off** (on-policy continuation, same prefixes) | −.004 [−.022, +.017] | **+.036 [+.012, +.061]** | +.007 [−.020, +.033] |
+| **Q-eval − Q-off** (eval-specific on-policy) | +.006 [−.025, +.040] | **+.072 [+.034, +.110]** | – |
+
+**Verdict (non-reasoning): on-policy helps a little, not dramatically, and not everywhere.** More training on real
+FineWeb does nothing (Q-off = canonical), so any gain is the data. ContractNLI gains from on-policy FineWeb
+continuations (+.036) and twice that from eval-specific on-policy QA (+.072, now above the 8B alone: .686 vs .660);
+QuALITY and LongHealth do not move. As expected: a small, benchmark-dependent help.
+
+### Why does on-policy help SO much more for reasoning? (both parts together)
+1. **Answering MC QA needs gist; reasoning needs exact recall, repeatedly.** For letter-scored QA the 8B reads the
+   question and emits one token -- the FineWeb-distilled map already carries enough (KVLingo was ABOVE the 1.7B on
+   QuALITY/ContractNLI before any of this). In reasoning, the 8B re-reads the context dozens of times over thousands of
+   self-generated tokens; one wrong or missing clue makes the puzzle inconsistent and the trace never converges. Recall
+   that is "93% per token" is fine for gist QA and fatal for reasoning -- so the reasoning failure was much larger
+   (.16 vs 1.7B .59) and so was the room to fix it.
+2. **The distribution shift was much larger for reasoning.** FineWeb plain-text continuations vs chat template +
+   thinking mode + dense name/value/relation tables: the reasoning maps were applied far out of their training
+   distribution; the QA maps (plain text, letters) were not. On-policy reasoning traces close that shift; for QA there
+   is little shift to close (ContractNLI -- contracts, the text least like FineWeb -- is where it helped).
+3. **Part of the reasoning gain is task tuning, not transfer.** The parameter-matched control (the 1.7B LoRA-tuned on
+   the same 8B traces, generating alone) reaches .690 on 200 items vs the maps' .68–.75: training on in-domain 8B
+   reasoning traces teaches the task itself. The map captures that same benefit through B's context, but a fairly
+   tuned small model gets most of it too.
+4. **Data:** more DISTINCT contexts help (115 → 460 puzzles: .45 → .78); more questions on the same contexts do not.
