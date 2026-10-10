@@ -386,6 +386,8 @@ def run(bench_name: str, prefill: str, decode: str, arms: list[str], *, examples
             settings["mapper_digest"] = artifact.digest()
             if artifact.metadata.get("key_renorm") == "1":  # trained with B's key norm re-imposed -> apply it here too
                 settings["key_renorm"] = True
+            if artifact.metadata.get("prefill_lora"):  # map trained jointly with a LoRA on A: A prefills with it
+                settings["prefill_lora"] = artifact.metadata["prefill_lora"]
         elif cfg:
             method, _preset, spec = resolve_cfg(cfg)
             rec = store.find(prefill, decode, lam=_LAMBDA, stride=spec.capture_stride, standardize=_STANDARDIZE,
@@ -420,7 +422,8 @@ def run(bench_name: str, prefill: str, decode: str, arms: list[str], *, examples
                 for it, ids, split in chunk:
                     t = torch.tensor([ids], dtype=torch.long)
                     if cfg:
-                        pm, _, srope = model(prefill)
+                        pm, _, srope = model(prefill + (f"+lora:{settings['prefill_lora']}"
+                                                        if settings.get("prefill_lora") else ""))
                         res = arm_mod.run_bridged(pm, gm, artifact, t, bridge="mapped", source_rope=srope,
                                                   target_rope=trope, prefix_len=split,
                                                   key_renorm=bool(settings.get("key_renorm")))

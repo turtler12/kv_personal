@@ -41,6 +41,22 @@ class SplitObjective(DocObjective):
     ``weights[di]`` (optional) = per-continuation-position KL weights for TRAINING (selection stays unweighted)."""
 
     weights: dict = {}
+    src_trainable: bool = False  # True: A carries a trainable LoRA (--prefill-lora-rank) -> prefill WITH grad
+
+    def source_layers(self, prefix: list[int]) -> list:  # type: ignore[override]
+        if not self.src_trainable:
+            return super().source_layers(prefix)
+        from .cache_adapter import to_legacy_cache
+        from .distill import CacheLayer
+
+        torch = self.torch
+        prefix_ids = torch.tensor([prefix], device=self.src_dev, dtype=torch.long)
+        src_out = self.source_model(input_ids=prefix_ids, use_cache=True, logits_to_keep=1)  # grad -> A's LoRA
+        legacy = to_legacy_cache(src_out.past_key_values)
+        del src_out
+        positions = torch.arange(len(prefix), device=self.src_dev)
+        return [CacheLayer(keys=self.src_rotary.strip_keys(key.float(), positions).to(self.train_dev, self.rt_dtype),
+                           values=value.to(self.train_dev, self.rt_dtype)) for key, value in legacy]
 
     def loss(self, doc: Any, di: int, pure_kl: bool = False) -> Any:  # type: ignore[override]
         ids, split = doc
@@ -165,6 +181,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--loss-every", type=int, default=1, help="per-layer terms on every N-th layer (+ the last)")
     ap.add_argument("--copy-only", action="store_true", help="train ONLY on restatement items (no traces); held-out "
                     "selection still on trace items (ablation: is recall training alone enough?)")
+    ap.add_argument("--prefill-lora-rank", type=int, default=0,
+                    help="ALSO train a LoRA on A (every linear layer, alpha = rank) jointly with the map, through the frozen "
+                         "B: A learns to write a cache B can read (KV-Prediction style). Saved as <out>.prefill.lora.*; "
+                         "kvt.reason transfer arms merge it into A automatically (mapper metadata prefill_lora)")
     ap.add_argument("--copy-beta", type=float, default=0.0, help="KL weight 1+beta on continuation tokens that copy a "
                     "4-gram of the context (training only)")
     a = ap.parse_args(argv)
@@ -219,12 +239,21 @@ def main(argv: list[str] | None = None) -> int:
                         loss_attn_out=a.loss_attn_out, loss_every=a.loss_every)
     train_dev = torch.device(a.device)
     params, coefs, lora, means = init_trainable(base, cfg, train_dev)
+    src_lora: dict = {}
+    if a.prefill_lora_rank > 0:
+        from .reason_sft import add_lora
+
+        src_lora = add_lora(src.model, a.prefill_lora_rank, float(a.prefill_lora_rank), 0.02, train_dev)
+        params = params + [t for ab in src_lora.values() for t in ab]
+        print(f"[reason_distill] + prefill LoRA on A: rank {a.prefill_lora_rank}, "
+              f"{sum(t.numel() for ab in src_lora.values() for t in ab) / 1e6:.2f}M params", flush=True)
     opt = torch.optim.AdamW(params, lr=cfg.lr, weight_decay=cfg.weight_decay)
     from .distill import PerLayerCapture
 
     plc = PerLayerCapture(tgt.model, cfg, train_dev) if a.loss_attn_out > 0 else None
     obj = SplitObjective(src.model, tgt.model, base, cfg, coefs=coefs, lora=lora, means=means, teacher=None, plc=plc,
                          train_dev=train_dev, rt_dtype=runtime_dtype("bfloat16"))
+    obj.src_trainable = bool(src_lora)
     all_docs = [*train, *heldout]
     nt = len(train)
     if a.copy_beta > 0:
@@ -238,9 +267,10 @@ def main(argv: list[str] | None = None) -> int:
         return sum(v) / len(v)
 
     def snapshot() -> dict:
+        src = {("src", k): (x.detach().clone(), y.detach().clone()) for k, (x, y) in src_lora.items()}
         if a.rank > 0:
-            return {k: (x.detach().clone(), y.detach().clone()) for k, (x, y) in lora.items()}
-        return {k: c.detach().clone() for k, c in coefs.items()}
+            return {**src, **{k: (x.detach().clone(), y.detach().clone()) for k, (x, y) in lora.items()}}
+        return {**src, **{k: c.detach().clone() for k, c in coefs.items()}}
 
     curve = []
     best = {"loss": heldout_kl(), "step": -1, "state": snapshot()}
@@ -291,6 +321,18 @@ def main(argv: list[str] | None = None) -> int:
                                                                          base.head_dim)))
     meta = {**base.metadata, "stage": "reason_distilled", "reason_distill": json.dumps(vars(a)),
             "reason_distill_best_step": str(best["step"]), "key_renorm": "1" if a.key_renorm else "0"}
+    if src_lora:  # A's LoRA (best step), in kvt/reason_sft.py's format so merge_lora folds it into A at eval
+        from safetensors.torch import save_file
+
+        pl = R.reason_mapper_path(f"{a.out}.prefill").with_suffix(".lora.safetensors")
+        tensors = {}
+        for (_tag, k), (x, y) in [(k, v) for k, v in best["state"].items() if isinstance(k, tuple) and k[0] == "src"]:
+            tensors[f"{k}.A"], tensors[f"{k}.B"] = x.contiguous().cpu(), y.contiguous().cpu()
+        save_file(tensors, str(pl))
+        pl.with_suffix(".json").write_text(json.dumps({"args": {"rank": a.prefill_lora_rank,
+                                                                "alpha": float(a.prefill_lora_rank)},
+                                                       "trained_with_map": a.out, "best_step": best["step"]}))
+        meta["prefill_lora"] = f"{a.out}.prefill"
     art = TransferMapArtifact(source_model_id=base.source_model_id, source_revision=base.source_revision,
                               target_model_id=base.target_model_id, target_revision=base.target_revision,
                               layer_maps=tuple(layer_maps), source_kv_heads=base.source_kv_heads,
