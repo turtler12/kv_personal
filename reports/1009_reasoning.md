@@ -1,5 +1,31 @@
 # Reasoning with KV transfer (1.7B → 8B, Qwen3 thinking on): iterations and findings (2026-10-09/10)
 
+## Summary (read this first)
+
+**Result.** KV-cache transfer 1.7B → 8B now works WITH reasoning (Qwen3 thinking mode) on ZebraLogic: the mapped 8B
+reasons at **.72–.78** on the 64-item dev set (best: R1 .781, H0 .750, K1 .719) vs **.531 for the 1.7B alone** and
+.859 for the 8B alone -- up from **.016–.156** for every FineWeb-trained map. 200-item confirmation: see the end.
+
+**What makes reasoning work -- the mapped prefill must keep the information the big model READS while it reasons:**
+1. *The failure was exact recall, through the KEYS.* FineWeb maps keep the gist (number of houses, which values exist)
+   but drop or invent individual clues; with B's native keys every map's values already carry the information
+   (copy test ≥ .996), so the loss is in addressing. Recall must be near-perfect: 93% per-token recall still leaves
+   ~3 wrong names per puzzle, enough to make it unsolvable, and the model then re-checks until the budget ends.
+2. *Train the learned stage on the big model's own REASONING traces over chat-formatted context.* KVLingo's
+   distillation (and HeteroFold's calibration) were fit on FineWeb next-token prediction; switching ONLY the data to
+   (chat prefix | question + B's own thinking trace) -- same KL loss, same rank-16 adapter -- takes held-out trace KL
+   .185 → .035, copy-test recall .93 → .99, and reasoning .156 → .67–.75 (KVLingo R0 / ridge+key-norm K1 / HeteroFold H0).
+3. *Exact recall alone is not enough; matching B while it reasons is.* Restatement (copy) training alone reaches .998
+   recall but only .562 (= the 1.7B); trace distillation adds what copying cannot (KL .159 → .035). Both together are
+   best (R1 .781).
+4. *The traces must come from contexts like the task's.* A generic map (HotpotQA + GSM8K traces) only reaches .328 on
+   ZebraLogic: little pressure to retain dense name/value/relation tables.
+5. *Not the constraints:* training budget (2× steps: tie), adapter capacity (rank 64 overfits: .328), exposure bias
+   (on-policy student traces: tie), key-norm alone (fixes recall .54 → .90 for ridge but reasoning loops 45%).
+6. *Caveats:* the reasoning maps are trained on ZebraLogic-train puzzles (disjoint sizes; eval-matched, per the
+   per-eval rule) -- they do not transfer to 16k-token haystacks (BABILong: 17–25% loops) and LongReason cannot
+   separate methods (question-only .656). Generic reasoning transfer needs information-dense generic training data.
+
 Goal: A→B with reasoning at ≈ A-native accuracy. Dev set: ZebraLogic (mc_mode, Medium+Large, one question per puzzle),
 first 64 items in `kvt.reason_benches` order; context ~330 tokens; 8192-token thinking budget; sampled (t 0.6 / p 0.95 /
 k 20). Harness: `kvt/reason.py` (StaticCache + grouped-query decode attention + CUDA graphs; loop diagnostic: tail block
