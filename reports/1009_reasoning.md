@@ -267,17 +267,4 @@ weaker proxy for "B continues its reasoning identically" than matching B's next-
 KL, H0) recovers 77% of the A→B gap and is within 5 points of the 8B reasoning natively (CI touches 0).** The 64-item
 dev ranking (R1 > H0 > K1) was within noise; on 200 items H0 leads.
 
-### 200-item confirmation (ZebraLogic, first 200 items; figure `reasoning_zebralogic_1.7B-to-8B_final200.png`)
-| arm | acc | Δ vs 1.7B alone [95% CI] | finished |
-|---|---|---|---|
-| 8B alone | .800 | +.215 [+.140, +.285] | .80 |
-| **H0 HeteroFold + reasoning traces** | **.750** | **+.165 [+.095, +.235]** | .76 |
-| **K1 ridge+key-norm + reasoning traces** | **.695** | **+.110 [+.035, +.185]** | .70 |
-| **R1 KVLingo + reasoning traces + copy** | **.680** | **+.095 [+.025, +.170]** | .70 |
-| 1.7B alone (target) | .585 | – | .64 |
-| 8B question only | .210 | −.375 | 1.00 |
-| KVLingo FineWeb (before) | .160 | −.425 | .17 |
-
-**Confirmed on 200 items: all three reasoning-distilled maps clearly beat the 1.7B alone**; the best (HeteroFold H0)
-recovers 77% of the 1.7B→8B gap. (The 64-item dev ranking R1 > H0 > K1 was noise; on 200 items they are within
-each other's CIs, H0 nominally best.)
+Figures: `plots/reasoning_zebralogic_1.7B-to-8B_final200.png` (200 items) and `..._dev64.png` (all iterations, 64 dev items).
