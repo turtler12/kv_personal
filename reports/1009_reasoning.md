@@ -413,3 +413,12 @@ benchmark-dependent help, as expected.
    reasoning traces teaches the task itself. The map captures that same benefit through B's context, but a fairly
    tuned small model gets most of it too.
 4. **Data:** more DISTINCT contexts help (115 → 460 puzzles: .45 → .78); more questions on the same contexts do not.
+
+### Iteration 15: removing the data constraint -- SYNTHETIC puzzles (`kvt/zebra_synth.py`)
+The live constraint was the number of distinct training puzzles (only 517 non-eval ZebraLogic puzzles exist). New
+generator: fresh puzzles in ZebraLogic's exact format (25 attribute families, value sets, entity phrases, the 8 clue
+relations at ZebraLogic's kind mix) in the EVAL size buckets, each with a UNIQUE solution (CSP solver, verified
+against brute force in `tests/kvt/test_zebra_synth.py`), clues pruned to a minimal set (~10 per puzzle); none is an
+eval puzzle. 2,400 built; the 8B's traces (1536-token cap, coherent `<think>` restatement + deduction, read by hand).
+Contrast at H0's 4.2 passes/puzzle: H0 recipe on 1,000 and 2,000 synthetic puzzles, and the tuned-1.7B control
+(LoRA r32) on the same 2,000 -- all scored on the same 200 real ZebraLogic eval items.
