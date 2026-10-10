@@ -1,6 +1,17 @@
 # Reasoning with KV transfer (1.7B → 8B, Qwen3 thinking on): iterations and findings (2026-10-09/10)
 
-## Summary (read this first) -- checked against the final 200-item results
+## Summary (read this first)
+
+**Final numbers (200 ZebraLogic items, matched): H0 HeteroFold + reasoning traces .750, K1 .695, R1 .680 vs 1.7B alone
+.585 and 8B alone .800 (all three significantly above the 1.7B). CONTROL: the 1.7B itself LoRA-tuned on the same 8B
+traces (parameter-matched, generating alone) .690 (rank 32: .715) -- most of the gain is task tuning on in-domain 8B
+reasoning traces, which the map delivers through B's context and a tuned small model gets on its own. Data: more
+DISTINCT training contexts help (115 → 460 puzzles: .45 → .78); more questions on the same contexts do not; capacity
+(rank 64) and budget (2× steps) do not. Non-reasoning long-context QA (Part 2): on-policy distillation helps only a
+little and only on ContractNLI (+.036 on-policy FineWeb continuations, +.072 eval-specific, above the 8B alone);
+QuALITY / LongHealth unchanged. Figures: `plots/reasoning_zebralogic_1.7B-to-8B_{dev64,final200}.png` (every arm on
+the same items) and the shaded ON-POLICY column in `plots/{quality,contractnli,longhealth}_1.7B-4B-8B.png`.**
+ -- checked against the final 200-item results
 
 **Result.** KV-cache transfer 1.7B → 8B now works WITH reasoning (Qwen3 thinking mode) on ZebraLogic. On the same 200
 items (paired 95% bootstrap CIs), every map whose learned stage was trained on the 8B's reasoning traces beats the 1.7B
@@ -368,14 +379,14 @@ token is the scored letter); ContractNLI responses are short label + explanation
 | map | QuALITY | ContractNLI | LongHealth |
 |---|---|---|---|
 | 1.7B alone / 8B alone | .586 / .756 | .482 / .660 | .662 / .787 |
-| canonical start (KVLingo 200×16k, FineWeb distill) | (eval queued) | .618 | .527 |
+| canonical start (KVLingo 200×16k, FineWeb distill) | .674 | .618 | .527 |
 | Q-off: + more FineWeb distill, real continuation | .674 | .614 | .527 |
 | Q-on: + FineWeb prefixes, 8B ON-POLICY continuation | .670 | .650 | .535 |
 | Q-eval: + own docs/questions, 8B ON-POLICY responses | .680 | **.686** | – |
 
 | paired Δ | QuALITY | ContractNLI | LongHealth |
 |---|---|---|---|
-| Q-off − canonical ("just more training") | – | −.004 [−.018, +.010] | .000 [−.013, +.010] |
+| Q-off − canonical ("just more training") | .000 | −.004 [−.018, +.010] | .000 [−.013, +.010] |
 | **Q-on − Q-off** (on-policy continuation, same prefixes) | −.004 [−.022, +.017] | **+.036 [+.012, +.061]** | +.007 [−.020, +.033] |
 | **Q-eval − Q-off** (eval-specific on-policy) | +.006 [−.025, +.040] | **+.072 [+.034, +.110]** | – |
 
