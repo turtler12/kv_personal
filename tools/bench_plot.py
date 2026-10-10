@@ -135,7 +135,7 @@ def fold_union_vals(prefill: str, decode: str, method: str, suffix: str, bench_k
 def plot_benchmark(name: str, *, split: bool, out_dir: Path) -> None:
     bench_key = f"{name}_abcd" if split else name
     base_arm = "A->B(ctx)" if split else "A->B"
-    fig, ax = plt.subplots(figsize=(9.5, 5.6))
+    fig, ax = plt.subplots(figsize=(12.5, 6.2))
     missing = []
     for model, x in SIZES.items():
         v = native_vals(model, bench_key, split)
@@ -205,13 +205,20 @@ def plot_benchmark(name: str, *, split: bool, out_dir: Path) -> None:
             if not len(v):
                 continue
             acc, (lo, hi) = float(v.mean()), ci(v)
-            x = SIZES["8B"] + 1.25 + 0.9 + jit
+            x = SIZES["8B"] + 3.2 + 1.6 * jit
             ax.errorbar(x, acc, yerr=[[acc - lo], [hi - acc]], fmt=marker, ms=11, color=color, ecolor=color,
                         capsize=3, label=None if label in seen else label, zorder=6)
+            ax.annotate(f"{acc:.3f}", (x, hi), textcoords="offset points", xytext=(0, 3), ha="center", fontsize=7,
+                        color=color)
             seen.add(label)
-    ax.axvspan(SIZES["8B"] + 1.25 + 0.5, SIZES["8B"] + 1.25 + 1.3, color="#fff3e0", zorder=0)
-    ax.set_xticks(list(SIZES.values()) + [SIZES["8B"] + 1.25])
-    ax.set_xticklabels(list(SIZES) + ["8B\n(from 1.7B,\nhollow)"])
+    onp = SIZES["8B"] + 3.2
+    if split:
+        ax.axvspan(onp - 0.75, onp + 0.75, color="#fff3e0", zorder=0)
+        v = native_vals("1.7B", bench_key, split)
+        if len(v):
+            ax.hlines(v.mean(), onp - 0.75, onp + 0.75, colors="0.55", linestyles="--", lw=1.2, zorder=2)
+    ax.set_xticks(list(SIZES.values()) + [SIZES["8B"] + 1.25] + ([onp] if split else []))
+    ax.set_xticklabels(list(SIZES) + ["8B\n(from 1.7B,\nhollow)"] + (["ON-POLICY\n(1.7B→8B)"] if split else []))
     ax.set_xlabel("decode (answering) model — native in grey; transfers sit at their target size")
     ax.set_ylabel("accuracy")
     ax.set_title(f"{name}  (transfer A→B vs native; 1.7B→8B hollow)")
