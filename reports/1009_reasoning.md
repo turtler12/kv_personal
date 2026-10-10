@@ -309,3 +309,9 @@ Figures: `plots/reasoning_zebralogic_1.7B-to-8B_final200.png` (200 items) and `.
   836 steps = R1's passes per trace): .734 (64), held-out KL .0359 → tie with R1. Together with it14 (115 → 230 → 460
   puzzles: .453 → .641 → .781), **the live constraint is the number of DISTINCT training contexts, not traces per
   context** -- the next lever is more (e.g. synthetic) puzzles. (200-item eval of it12 re-queued.)
+- **200-item controls:** 1.7B + LoRA rank 3 (parameter-matched) **.690**, rank 32 **.715** -- vs maps H0 .750, K1 .695,
+  R1 .680; 1.7B alone .585, 8B .800. A fairly tuned 1.7B matches the maps; only HeteroFold H0 is nominally above it
+  (within CI).
+- **More questions on the SAME puzzles does not help:** all 3,200 questions of the 460 training puzzles (R1 recipe,
+  same passes/item) .734 vs R1 .781 (64 items, tie). More DISTINCT puzzles did (115 → 230 → 460: .45 → .64 → .78):
+  what matters is the number of distinct contexts.
