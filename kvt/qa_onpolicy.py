@@ -10,6 +10,8 @@ ids[split:].
                                 896: continuation = the doc's REAL last 128 tokens (the original KVLingo objective).
   fineweb --continuation policy VARIANT 1: the SAME 896-token prefixes, continuation = 128 tokens SAMPLED from B
                                 (native) -- off-policy prompt, on-policy continuation.
+  own --bench longhealth_f1|_f2 VARIANT 2 for LongHealth (all 20 patients are evaluated): the 2-fold PATIENT split
+                                of kvt/evalmatched.py -- train on one fold's patients, score only the other fold's.
   own --bench <b>               VARIANT 2 (eval-specific): the benchmark's OWN non-eval documents and questions in the
                                 EXACT eval format (letters; ``kvt.evalmatched`` exclusion of every evaluated document),
                                 split at the context; continuation = question tail + 64 tokens SAMPLED from B after
@@ -63,7 +65,7 @@ def own_items(bench: str, n: int) -> list[tuple[str, str, str]]:
     from . import evalmatched as em
     from .benchmarks.spec import _letter_options
 
-    test = em.eval_doc_keys(bench)
+    test = em.eval_doc_keys(bench) if bench not in em.LONGHEALTH_FOLDS else set()
     rows: list[tuple[str, str, str, str]] = []  # (doc key, id, context, tail)
     if bench == "quality":
         from .benchmarks.quality import _REV, _choices, _context, _tail
@@ -89,6 +91,16 @@ def own_items(bench: str, n: int) -> list[tuple[str, str, str]]:
                     continue
                 tail, _ = _letter_options(_tail(r), list(_CHOICES))
                 rows.append((k, f"contractnli-{split}-{i}", ctx, tail))
+    elif bench in em.LONGHEALTH_FOLDS:  # every patient is evaluated: 2-fold PATIENT split (train on this fold's patients;
+        # the map is scored only on the other fold's patients -- kvt/evalmatched.longhealth_test_patients)
+        from .benchmarks.longhealth import _LETTERS, _context, _records, _tail
+
+        train_patients = set(em.LONGHEALTH_FOLDS[bench])
+        for r in _records():
+            if str(r["patient_id"]) not in train_patients:
+                continue
+            tail, _ = _letter_options(_tail(r), [" " + str(r[c]) for c in _LETTERS])
+            rows.append((str(r["patient_id"]), f"longhealth-{r['patient_id']}-q{r['question_no']}", _context(r), tail))
     else:
         raise KeyError(bench)
     by_doc: dict[str, list] = {}
@@ -134,7 +146,7 @@ def main(argv: list[str] | None = None) -> int:
     f = sub.add_parser("fineweb")
     f.add_argument("--continuation", choices=["real", "policy"], required=True)
     o = sub.add_parser("own")
-    o.add_argument("--bench", required=True, choices=["quality", "contractnli"])
+    o.add_argument("--bench", required=True, choices=["quality", "contractnli", "longhealth_f1", "longhealth_f2"])
     o.add_argument("--n", type=int, required=True)
     o.add_argument("--n-heldout", type=int, required=True)
     for p in (f, o):

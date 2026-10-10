@@ -96,20 +96,25 @@ ONPOLICY = [
     ("  + more FineWeb distill, REAL continuation (control)", {"*": "file:qa_Qoff_kv_fwreal"}, "#74c69d", -0.10, "s"),
     ("  + FineWeb prefixes, 8B ON-POLICY continuation", {"*": "file:qa_Qon_kv_fwpolicy"}, "#e76f51", 0.10, "*"),
     ("  + own-docs QA, 8B ON-POLICY responses (per benchmark)",
-     {"quality": "file:qa_Qeval_kv_quality", "contractnli": "file:qa_Qeval_kv_contractnli"}, "#9d0208", 0.30, "P"),
+     {"quality": "file:qa_Qeval_kv_quality", "contractnli": "file:qa_Qeval_kv_contractnli",
+      "longhealth": "folds:qa_Qeval_kv_longhealth"}, "#9d0208", 0.30, "P"),
 ]
 
 
-def file_mapper_vals(prefill: str, decode: str, name: str, bench_key: str) -> np.ndarray:
-    """Rows of a reasoning-store mapper evaluated with `kvt evaluate-benchmark --mapper-file <name>`."""
+def file_mapper_rows(prefill: str, decode: str, name: str, bench_key: str) -> dict:
+    """exact_id -> correct for a reasoning-store mapper evaluated with `evaluate-benchmark --mapper-file <name>`."""
     from kvt.reason import reason_mapper_path
 
     rec = reason_mapper_path(name).with_suffix(".json")
     if not rec.exists():
-        return np.array([])
+        return {}
     want = {"benchmark": bench_key, "dtype": DTYPE, "arm": f"A->B(ctx)@file:{name}",
             "mapper_digest": json.loads(rec.read_text())["digest"], "prefill": "amortized-ctx-v1"}
-    return np.array(list(correct(C.transfer_cache(prefill, decode, bench_key).path, want).values()))
+    return correct(C.transfer_cache(prefill, decode, bench_key).path, want)
+
+
+def file_mapper_vals(prefill: str, decode: str, name: str, bench_key: str) -> np.ndarray:
+    return np.array(list(file_mapper_rows(prefill, decode, name, bench_key).values()))
 
 
 def fold_union_vals(prefill: str, decode: str, method: str, suffix: str, bench_key: str) -> np.ndarray:
@@ -194,7 +199,18 @@ def plot_benchmark(name: str, *, split: bool, out_dir: Path) -> None:
             m = mappers.get(name, mappers.get("*"))
             if m is None:
                 continue
-            if m.startswith("file:"):
+            if m.startswith("folds:"):  # LongHealth 2-fold patient split: each fold map on the OTHER fold's patients
+                import re
+
+                from kvt.evalmatched import longhealth_test_patients
+
+                vals = []
+                for fold in ("longhealth_f1", "longhealth_f2"):
+                    rows = file_mapper_rows("1.7B", "8B", f"{m[6:]}_{fold[-2:]}", bench_key)
+                    test = longhealth_test_patients(fold)
+                    vals += [x for k, x in rows.items() if re.search(r"(patient_\d+)-q", k)[1] in test]
+                v = np.array(vals) if len(vals) == 400 else np.array([])
+            elif m.startswith("file:"):
                 v = file_mapper_vals("1.7B", "8B", m[5:], bench_key)
             else:
                 _, method, calib = m.split(":", 2)
