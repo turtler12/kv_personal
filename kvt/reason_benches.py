@@ -334,3 +334,29 @@ register(ReasonBench(
     check=lambda pred, it: pred == it.answer, max_new=8192,
     note="ALL questions of the ZebraLogic-train puzzles (sizes outside the eval buckets): data-scale traces",
 ))
+
+
+# SYNTHETIC ZebraLogic-style puzzles (kvt/zebra_synth.py): unlimited distinct TRAINING contexts in the eval size
+# buckets, same prompt format as ``zebralogic``; never an eval puzzle. Built once: python -m kvt.zebra_synth 2400.
+ZEBRA_SYNTH_N = 2400
+
+
+def _zebra_synth_items() -> list[ReasonItem]:
+    from .zebra_synth import items as synth_items
+
+    out = []
+    for r in synth_items(ZEBRA_SYNTH_N):
+        ch = list(r["choices"])
+        opts = "".join(f"\n{'ABCDEFGHIJ'[i]}. {c}" for i, c in enumerate(ch))
+        out.append(ReasonItem(
+            id=r["id"], context="Solve the following logic puzzle.\n\n" + r["puzzle"].rstrip(),
+            question=f"Question: {r['question']}{opts}\n\nAnswer with the letter of the correct option, in the form "
+                     '"Answer: X".', answer="ABCDEFGHIJ"[ch.index(r["answer"])], meta={"size": r["size"]}))
+    return out  # generation order (seeded) = a random order
+
+
+register(ReasonBench(
+    name="zebra_synth", load=_zebra_synth_items, extract=_letter(r"Answer:\s*\**\s*\(?([A-J])\b"),
+    check=lambda pred, it: pred == it.answer, max_new=8192,
+    note="SYNTHETIC ZebraLogic-style training puzzles (eval size buckets, unique solutions), kvt/zebra_synth.py",
+))
