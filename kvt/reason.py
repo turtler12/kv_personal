@@ -84,7 +84,10 @@ def register(bench: ReasonBench) -> ReasonBench:
 def final_part(text: str) -> str:
     """The text after the LAST </think> (the visible answer); the whole text if thinking never closed."""
     i = text.rfind("</think>")
-    return text[i + len("</think>"):] if i >= 0 else text
+    out = text[i + len("</think>"):] if i >= 0 else text
+    for special in ("<|im_end|>", "<|endoftext|>"):  # stored text keeps the stop token; never part of the answer
+        out = out.replace(special, "")
+    return out
 
 
 def boxed(text: str) -> str | None:
