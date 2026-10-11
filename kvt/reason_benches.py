@@ -587,3 +587,28 @@ for _qb in ("quality", "bamboo_paperqa_16k"):
         extract=_letter(r"Answer:\s*\**\s*\(?([A-J])\b"), check=lambda pred, it: pred == it.answer, max_new=4096,
         note=f"{_qb} with thinking (same rows/ids as the letters eval, round-robin over its documents)",
     ))
+
+
+# QuALITY-with-thinking TRAINING items: questions on QuALITY documents the eval never scores (kvt.qa_onpolicy.own_items:
+# kvt.evalmatched exclusion of every evaluated document; round-robin over documents -> many distinct contexts), in the
+# EXACT quality_think format. For task-specific map / LoRA training on the 8B's own thinking traces; no gold labels.
+def _quality_think_train_items() -> list[ReasonItem]:
+    from .benchmarks.spec import _ANSWER_CUE
+    from .qa_onpolicy import own_items
+
+    items = []
+    for iid, ctx, tail in own_items("quality", 800):
+        tail = tail[: -len(_ANSWER_CUE)] if tail.endswith(_ANSWER_CUE) else tail
+        items.append(ReasonItem(
+            id=iid, context=ctx,
+            question=tail.strip() + '\n\nThink it through, then answer with the letter of the correct option, in the '
+                                    'form "Answer: X".',
+            answer=""))
+    return items
+
+
+register(ReasonBench(
+    name="quality_think_train", load=_quality_think_train_items, extract=_letter(r"Answer:\s*\**\s*\(?([A-J])\b"),
+    check=lambda pred, it: False, max_new=1600,
+    note="QuALITY non-eval documents, quality_think format (training traces only; unlabelled)",
+))
