@@ -81,8 +81,24 @@ def collect(cfgs: dict, pair: str, examples: int | None) -> dict:
             if regime == "off":
                 d[f"{pair}/off/{bench}"] = R.analyze_off(bench, pair, gmaps)
             else:
-                d[f"{pair}/on/{bench}"] = RC.analyze_think(bench, pair, RC.maps_from_cfgs(cfgs, pair, bench),
-                                                           examples=examples)
+                maps = RC.maps_from_cfgs(cfgs, pair, bench)
+                if examples is not None:
+                    d[f"{pair}/on/{bench}"] = RC.analyze_think(bench, pair, maps, examples=examples)
+                    continue
+                # every arm at the largest set it has scored: the full eval set where complete, else the n=100
+                # screen (e.g. the LoRA arms are screen-only by spec); each bar states its own n
+                full = RC.analyze_think(bench, pair, maps, examples=10**6)
+                scr = RC.analyze_think(bench, pair, maps, examples=RC.SCREEN)
+                if full.get("status") != "ok" or not full.get("rows"):
+                    d[f"{pair}/on/{bench}"] = scr
+                    continue
+                have = {r["label"] for r in full["rows"]}
+                full["rows"] += [r for r in scr.get("rows", []) if r["label"] not in have]
+                have = {r["label"] for r in full["rows"]}
+                full["pending"] = ([pe for pe in full.get("pending", []) if pe.get("label") not in have]
+                                   + [pe for pe in scr.get("pending", []) if pe.get("label") not in have
+                                      and pe.get("label") not in {q.get("label") for q in full.get("pending", [])}])
+                d[f"{pair}/on/{bench}"] = full
     a, b = RC.split_pair(pair)
     block = next((v for k, v in cfgs.items() if RC.split_pair(k) == (a, b)), {}) or {}
     for method, kinds in block.items():
@@ -142,7 +158,8 @@ def main(argv: list[str] | None = None) -> int:
                 lora_seen.update(lm)
             bars += [("native", "B", f"{B} native", "black", 1.0)]
             g0 = x
-            n = None
+            n = max((rr["acc"].get("n") or 0 for rr in e["rows"] if isinstance(rr.get("acc"), dict)), default=0) or None
+            short_n = set()
             for kind, m, lab, color, alpha in bars:
                 key = ("native", None) if (kind == "native" and m is None) else (kind, m)
                 r = None
@@ -152,7 +169,9 @@ def main(argv: list[str] | None = None) -> int:
                     r = rows.get(key)
                 if r and isinstance(r.get("acc"), dict):
                     acc = r["acc"]
-                    n = n or acc.get("n")
+                    if n and acc.get("n") and acc["n"] < n:  # this arm has fewer scored questions (e.g. screen only)
+                        lab = f"{lab} (n={acc['n']})"
+                        short_n.add(acc["n"])
                     ax.bar(x, acc["est"], width=w, color=color, alpha=alpha, edgecolor="black", linewidth=0.8,
                            zorder=3)
                     if alpha < 1:  # keep the outline fully opaque on the lighter task bars
@@ -174,6 +193,8 @@ def main(argv: list[str] | None = None) -> int:
                 ax.hlines(ch, g0 - 0.5, x - 0.5, colors="#b0b0b0", linewidth=2.0, zorder=6)
                 print(f"{bench:28s} {'chance':20s} {ch:.3f} (n={n})")
             label = f"{pretty(bench)}\nn={n} questions" if n else pretty(bench)
+            if short_n:
+                label += " (bars marked n=" + "/".join(map(str, sorted(short_n))) + ": fewer)"
             if task:
                 note = train_note(task)
                 label += f"\n{note}" if note else ""
