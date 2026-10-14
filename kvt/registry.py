@@ -155,8 +155,18 @@ def load_model(
 ) -> LoadedCheckpoint:
     """Load a registered model pinned to one GPU, sharded over several
     (``device="cuda:0,1"``: balanced split over the listed GPUs, needed for q25-72B
-    on 80 GB cards), or GPU+CPU-offloaded if it has a ``KVT_MAX_GPU_GB`` budget."""
+    on 80 GB cards), or GPU+CPU-offloaded if it has a ``KVT_MAX_GPU_GB`` budget.
 
+    ``KVT_SHARD="q25-72B=cuda:0,1;other=cuda:2,3"`` overrides ``device`` per model, so a
+    pipeline that threads one device string everywhere (captures, fits, evals) can still
+    place one big model on several GPUs. Cache tensors follow each layer's own device
+    (kvt.arm._per_layer_devices / kvt.decode.decode_boundary)."""
+
+    for item in os.environ.get("KVT_SHARD", "").split(";"):
+        model, _, spec_dev = item.partition("=")
+        if model.strip() == name and spec_dev.strip():
+            device = spec_dev.strip()
+            break
     if "," in device:
         import torch  # lazy
 
