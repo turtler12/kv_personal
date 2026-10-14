@@ -1,0 +1,3883 @@
+{
+  "/home/ubuntu/apps/onetriangle/releases/34c2d9499979f51008fabbc713827da00abef82a/backend_top": [
+    ".env.example",
+    "smoke_redis_admission.py",
+    "Dockerfile",
+    "video-worker-ca.pem",
+    "tests",
+    "Makefile",
+    ".gitignore",
+    ".env",
+    "README.md",
+    ".dockerignore",
+    "pyproject.toml",
+    "smoke_batch_inference.py",
+    "alembic",
+    "alembic.ini",
+    "smoke_live_developer_api.py",
+    ".venv",
+    "src",
+    "uv.lock",
+    "examples"
+  ],
+  "/home/ubuntu/apps/onetriangle/releases/34c2d9499979f51008fabbc713827da00abef82a/backend_persistence": {
+    "smoke_batch_inference.py": [
+      {
+        "line": 7,
+        "text": "in shell history or the process list."
+      }
+    ],
+    "smoke_live_developer_api.py": [
+      {
+        "line": 5,
+        "text": "temporary SQLite database, never reads or writes the configured production database, and removes"
+      },
+      {
+        "line": 18,
+        "text": "from sqlalchemy.orm import Session, sessionmaker"
+      },
+      {
+        "line": 26,
+        "text": "from chat_backend.database import Base, build_engine, get_db"
+      },
+      {
+        "line": 54,
+        "text": "        database_url=f\"sqlite:///{db_name}\","
+      },
+      {
+        "line": 78,
+        "text": "    engine = build_engine(settings.database_url)"
+      },
+      {
+        "line": 80,
+        "text": "    factory = sessionmaker(bind=engine, expire_on_commit=False, autoflush=False)"
+      },
+      {
+        "line": 102,
+        "text": "    def override_db() -> Generator[Session, None, None]:"
+      }
+    ],
+    "tests/conftest.py": [
+      {
+        "line": 6,
+        "text": "from sqlalchemy.orm import Session, sessionmaker"
+      },
+      {
+        "line": 9,
+        "text": "from chat_backend.database import Base, build_engine, get_db"
+      },
+      {
+        "line": 85,
+        "text": "        database_url=f\"sqlite:///{tmp_path / 'test.db'}\","
+      },
+      {
+        "line": 109,
+        "text": "def session_factory(settings: Settings):"
+      },
+      {
+        "line": 110,
+        "text": "    engine = build_engine(settings.database_url)"
+      },
+      {
+        "line": 112,
+        "text": "    factory = sessionmaker(bind=engine, expire_on_commit=False, autoflush=False)"
+      },
+      {
+        "line": 121,
+        "text": "    session_factory,"
+      },
+      {
+        "line": 125,
+        "text": "    engine, factory = session_factory"
+      },
+      {
+        "line": 128,
+        "text": "    def override_db() -> Generator[Session, None, None]:"
+      },
+      {
+        "line": 129,
+        "text": "        with factory() as session:"
+      },
+      {
+        "line": 130,
+        "text": "            yield session"
+      }
+    ],
+    "tests/test_internal_metrics.py": [
+      {
+        "line": 9,
+        "text": "def test_internal_metrics_requires_configured_token(settings: Settings, session_factory) -> None:"
+      },
+      {
+        "line": 10,
+        "text": "    engine, _factory = session_factory"
+      },
+      {
+        "line": 20,
+        "text": "    settings: Settings, session_factory"
+      },
+      {
+        "line": 22,
+        "text": "    engine, _factory = session_factory"
+      },
+      {
+        "line": 35,
+        "text": "def test_internal_metrics_exports_prometheus_text(settings: Settings, session_factory) -> None:"
+      },
+      {
+        "line": 36,
+        "text": "    engine, _factory = session_factory"
+      },
+      {
+        "line": 67,
+        "text": "        database_url=\"postgresql+psycopg://app:pass@db.example:5432/inference\","
+      }
+    ],
+    "tests/test_actions_api.py": [
+      {
+        "line": 7,
+        "text": "from chat_backend.database import get_db"
+      },
+      {
+        "line": 13,
+        "text": "SESSION_ID = \"9c6ce7d8-332c-4807-a5fe-49941bd801a2\""
+      },
+      {
+        "line": 16,
+        "text": "def _actions_client(settings, session_factory, handler, *, restricted=False, scope=\"all\"):"
+      },
+      {
+        "line": 21,
+        "text": "    engine, factory = session_factory"
+      },
+      {
+        "line": 52,
+        "text": "def test_actions_require_unrestricted_api_key(settings, session_factory):"
+      },
+      {
+        "line": 54,
+        "text": "        settings, session_factory, lambda _request: httpx.Response(500), restricted=True"
+      },
+      {
+        "line": 62,
+        "text": "def test_actions_allow_vision_keys_and_reject_text_keys(settings, session_factory):"
+      },
+      {
+        "line": 68,
+        "text": "        settings, session_factory, worker, scope=\"vision\""
+      },
+      {
+        "line": 74,
+        "text": "    text_client, text_headers, _ = _actions_client(settings, session_factory, worker, scope=\"text\")"
+      },
+      {
+        "line": 81,
+        "text": "def test_actions_session_prediction_cache_and_close_proxy_to_private_worker("
+      },
+      {
+        "line": 82,
+        "text": "    settings, session_factory"
+      },
+      {
+        "line": 93,
+        "text": "            return httpx.Response(200, json={\"id\": SESSION_ID, \"status\": \"closed\"})"
+      },
+      {
+        "line": 94,
+        "text": "        if request.url.path.endswith(\"/sessions\"):"
+      },
+      {
+        "line": 97,
+        "text": "                json={\"id\": SESSION_ID, \"model\": MODEL, \"status\": \"active\", \"expires_at\": 1},"
+      },
+      {
+        "line": 113,
+        "text": "    client, headers, company_id = _actions_client(settings, session_factory, worker)"
+      },
+      {
+        "line": 118,
+        "text": "            \"/v1/actions/sessions\","
+      },
+      {
+        "line": 123,
+        "text": "            f\"/v1/actions/sessions/{SESSION_ID}/predictions\","
+      },
+      {
+        "line": 128,
+        "text": "            f\"/v1/actions/sessions/{SESSION_ID}/cache\","
+      },
+      {
+        "line": 132,
+        "text": "        closed = client.delete(f\"/v1/actions/sessions/{SESSION_ID}\", headers=headers)"
+      },
+      {
+        "line": 148,
+        "text": "def test_actions_validation_and_worker_failures_are_safe(settings, session_factory):"
+      },
+      {
+        "line": 150,
+        "text": "        settings, session_factory, lambda _request: httpx.Response(409, json={\"error\": \"busy\"})"
+      },
+      {
+        "line": 154,
+        "text": "            \"/v1/actions/sessions\", json={\"model\": \"other\", \"prompt\": \"x\"}, headers=headers"
+      },
+      {
+        "line": 157,
+        "text": "            f\"/v1/actions/sessions/{SESSION_ID}/predictions\","
+      },
+      {
+        "line": 162,
+        "text": "            f\"/v1/actions/sessions/{SESSION_ID}/cache\","
+      },
+      {
+        "line": 172,
+        "text": "            \"/v1/actions/sessions\", json={\"model\": MODEL, \"prompt\": \"x\"}, headers=headers"
+      },
+      {
+        "line": 186,
+        "text": "def test_actions_worker_connection_error_returns_503(settings, session_factory):"
+      },
+      {
+        "line": 190,
+        "text": "    client, headers, _ = _actions_client(settings, session_factory, unavailable)"
+      },
+      {
+        "line": 198,
+        "text": "def test_enabling_lingbot_does_not_enable_text_api(settings, session_factory):"
+      },
+      {
+        "line": 202,
+        "text": "        settings, session_factory, lambda _request: httpx.Response(200, json={})"
+      }
+    ],
+    "tests/test_auth.py": [
+      {
+        "line": 12,
+        "text": "    RefreshSession,"
+      },
+      {
+        "line": 42,
+        "text": "    client: TestClient, admin_payload: dict[str, str], session_factory, recording_email_sender"
+      },
+      {
+        "line": 79,
+        "text": "    _, factory = session_factory"
+      },
+      {
+        "line": 122,
+        "text": "    client: TestClient, settings, session_factory, monkeypatch"
+      },
+      {
+        "line": 157,
+        "text": "    _, factory = session_factory"
+      },
+      {
+        "line": 167,
+        "text": "    client: TestClient, settings, admin_auth: dict, session_factory, monkeypatch"
+      },
+      {
+        "line": 180,
+        "text": "    _, factory = session_factory"
+      },
+      {
+        "line": 209,
+        "text": "def test_refresh_session_rotates_rejects_replay_and_logout_revokes("
+      },
+      {
+        "line": 210,
+        "text": "    client: TestClient, admin_payload: dict[str, str], admin_auth: dict, session_factory"
+      },
+      {
+        "line": 228,
+        "text": "    _, factory = session_factory"
+      },
+      {
+        "line": 230,
+        "text": "        sessions = db.scalars("
+      },
+      {
+        "line": 231,
+        "text": "            select(RefreshSession).where(RefreshSession.user_id == admin_auth[\"user\"][\"id\"])"
+      },
+      {
+        "line": 233,
+        "text": "        assert len(sessions) >= 3  # registration, login, and rotated login session"
+      },
+      {
+        "line": 234,
+        "text": "        assert all(first_refresh != session.token_digest for session in sessions)"
+      },
+      {
+        "line": 235,
+        "text": "        assert any(session.revoked_at is not None for session in sessions)"
+      },
+      {
+        "line": 249,
+        "text": "def test_login_does_not_cap_active_refresh_sessions_per_user("
+      },
+      {
+        "line": 250,
+        "text": "    client: TestClient, admin_payload: dict[str, str], admin_auth: dict, settings, session_factory"
+      },
+      {
+        "line": 252,
+        "text": "    settings.max_active_refresh_sessions_per_user = 2"
+      },
+      {
+        "line": 264,
+        "text": "    _, factory = session_factory"
+      },
+      {
+        "line": 266,
+        "text": "        sessions = list("
+      },
+      {
+        "line": 268,
+        "text": "                select(RefreshSession).where(RefreshSession.user_id == admin_auth[\"user\"][\"id\"])"
+      },
+      {
+        "line": 271,
+        "text": "        active = [session for session in sessions if session.revoked_at is None]"
+      },
+      {
+        "line": 284,
+        "text": "    client: TestClient, admin_auth: dict, session_factory, recording_email_sender"
+      },
+      {
+        "line": 322,
+        "text": "    _, factory = session_factory"
+      },
+      {
+        "line": 349,
+        "text": "def test_expired_code_cannot_be_used(client: TestClient, admin_auth: dict, session_factory) -> None:"
+      },
+      {
+        "line": 355,
+        "text": "    _, factory = session_factory"
+      },
+      {
+        "line": 369,
+        "text": "    client: TestClient, admin_auth: dict, session_factory, recording_email_sender"
+      },
+      {
+        "line": 386,
+        "text": "    _, factory = session_factory"
+      },
+      {
+        "line": 403,
+        "text": "    client: TestClient, admin_auth: dict, session_factory, recording_email_sender"
+      },
+      {
+        "line": 409,
+        "text": "    _, factory = session_factory"
+      },
+      {
+        "line": 427,
+        "text": "    client: TestClient, admin_auth: dict, session_factory, recording_email_sender"
+      },
+      {
+        "line": 441,
+        "text": "    _, factory = session_factory"
+      },
+      {
+        "line": 457,
+        "text": "    client: TestClient, admin_auth: dict, session_factory, recording_email_sender"
+      },
+      {
+        "line": 465,
+        "text": "    _, factory = session_factory"
+      },
+      {
+        "line": 484,
+        "text": "    session_factory,"
+      }
+    ],
+    "tests/test_readiness_endpoints.py": [
+      {
+        "line": 12,
+        "text": "def test_liveness_endpoint_does_not_require_database(client) -> None:"
+      },
+      {
+        "line": 25,
+        "text": "        \"database\": {\"status\": \"ok\"},"
+      },
+      {
+        "line": 40,
+        "text": "        \"database\": {\"status\": \"ok\"},"
+      },
+      {
+        "line": 54,
+        "text": "    assert payload[\"database\"] == {\"status\": \"ok\"}"
+      }
+    ],
+    "tests/test_payg_billing.py": [
+      {
+        "line": 18,
+        "text": "from chat_backend.database import build_engine"
+      },
+      {
+        "line": 33,
+        "text": "def _company(session, company_id=\"co-payg\"):"
+      },
+      {
+        "line": 34,
+        "text": "    session.add(Company(id=company_id, name=\"PAYG Co\"))"
+      },
+      {
+        "line": 35,
+        "text": "    session.commit()"
+      },
+      {
+        "line": 39,
+        "text": "def _payg_ready(session, company_id, settings):"
+      },
+      {
+        "line": 44,
+        "text": "    session.add("
+      },
+      {
+        "line": 47,
+        "text": "    session.add("
+      },
+      {
+        "line": 57,
+        "text": "    session.commit()"
+      },
+      {
+        "line": 60,
+        "text": "def test_duplicate_payg_enqueue_does_not_rollback_settlement(session_factory, settings):"
+      },
+      {
+        "line": 61,
+        "text": "    _engine, factory = session_factory"
+      },
+      {
+        "line": 62,
+        "text": "    with factory() as session:"
+      },
+      {
+        "line": 63,
+        "text": "        company_id = _company(session)"
+      },
+      {
+        "line": 64,
+        "text": "        _payg_ready(session, company_id, settings)"
+      },
+      {
+        "line": 66,
+        "text": "            session, company_id=company_id, settings=settings, reason=\"existing\""
+      },
+      {
+        "line": 79,
+        "text": "        session.add(usage)"
+      },
+      {
+        "line": 80,
+        "text": "        session.commit()"
+      },
+      {
+        "line": 83,
+        "text": "            session,"
+      },
+      {
+        "line": 93,
+        "text": "    with factory() as session:"
+      },
+      {
+        "line": 94,
+        "text": "        attempts = list(session.scalars(select(BillingPaymentAttempt)))"
+      },
+      {
+        "line": 96,
+        "text": "        refreshed_usage = session.get(ApiUsageRecord, usage.id)"
+      },
+      {
+        "line": 99,
+        "text": "        debit = session.scalar("
+      },
+      {
+        "line": 106,
+        "text": "    session_factory, settings"
+      },
+      {
+        "line": 108,
+        "text": "    _engine, factory = session_factory"
+      },
+      {
+        "line": 109,
+        "text": "    with factory() as session:"
+      },
+      {
+        "line": 110,
+        "text": "        company_id = _company(session)"
+      },
+      {
+        "line": 111,
+        "text": "        _payg_ready(session, company_id, settings)"
+      },
+      {
+        "line": 113,
+        "text": "            session, company_id=company_id, settings=settings, reason=\"reservation\""
+      },
+      {
+        "line": 116,
+        "text": "        session.commit()"
+      },
+      {
+        "line": 118,
+        "text": "    with factory() as session:"
+      },
+      {
+        "line": 119,
+        "text": "        attempt = session.scalar(select(BillingPaymentAttempt))"
+      },
+      {
+        "line": 145,
+        "text": "def _saved_card(session, company_id, settings, *, balance=Decimal(\"0\"), enabled=True):"
+      },
+      {
+        "line": 146,
+        "text": "    session.add(BillingAccount(company_id=company_id, balance_nano_usd=usd_to_nano_usd(balance)))"
+      },
+      {
+        "line": 147,
+        "text": "    session.add("
+      },
+      {
+        "line": 161,
+        "text": "    session.commit()"
+      },
+      {
+        "line": 189,
+        "text": "    client, admin_auth, employee_auth, settings, session_factory"
+      }
+    ],
+    "tests/test_hardening.py": [
+      {
+        "line": 15,
+        "text": "from chat_backend.database import build_engine"
+      },
+      {
+        "line": 25,
+        "text": "    database_path = tmp_path / \"migration.db\""
+      },
+      {
+        "line": 26,
+        "text": "    database_url = f\"sqlite:///{database_path}\""
+      },
+      {
+        "line": 30,
+        "text": "    monkeypatch.setenv(\"DATABASE_URL\", database_url)"
+      },
+      {
+        "line": 35,
+        "text": "        engine = build_engine(database_url)"
+      },
+      {
+        "line": 42,
+        "text": "            \"conversations\","
+      },
+      {
+        "line": 48,
+        "text": "            \"refresh_sessions\","
+      },
+      {
+        "line": 78,
+        "text": "    database_path = tmp_path / \"populated-migration.db\""
+      },
+      {
+        "line": 79,
+        "text": "    database_url = f\"sqlite:///{database_path}\""
+      },
+      {
+        "line": 83,
+        "text": "    monkeypatch.setenv(\"DATABASE_URL\", database_url)"
+      },
+      {
+        "line": 89,
+        "text": "        engine = build_engine(database_url)"
+      },
+      {
+        "line": 193,
+        "text": "    database_path = tmp_path / \"api-key-scope-migration.db\""
+      },
+      {
+        "line": 194,
+        "text": "    database_url = f\"sqlite:///{database_path}\""
+      },
+      {
+        "line": 198,
+        "text": "    monkeypatch.setenv(\"DATABASE_URL\", database_url)"
+      },
+      {
+        "line": 204,
+        "text": "        engine = build_engine(database_url)"
+      },
+      {
+        "line": 329,
+        "text": "    database_path = tmp_path / \"cached-billing-migration.db\""
+      },
+      {
+        "line": 330,
+        "text": "    database_url = f\"sqlite:///{database_path}\""
+      },
+      {
+        "line": 334,
+        "text": "    monkeypatch.setenv(\"DATABASE_URL\", database_url)"
+      },
+      {
+        "line": 340,
+        "text": "        engine = build_engine(database_url)"
+      },
+      {
+        "line": 407,
+        "text": "    database_path = tmp_path / \"cache-metrics-reported-migration.db\""
+      },
+      {
+        "line": 408,
+        "text": "    database_url = f\"sqlite:///{database_path}\""
+      },
+      {
+        "line": 412,
+        "text": "    monkeypatch.setenv(\"DATABASE_URL\", database_url)"
+      },
+      {
+        "line": 418,
+        "text": "        engine = build_engine(database_url)"
+      },
+      {
+        "line": 621,
+        "text": "    client: TestClient, admin_auth: dict, session_factory"
+      },
+      {
+        "line": 623,
+        "text": "    _, factory = session_factory"
+      }
+    ],
+    "tests/test_tenant_isolation.py": [
+      {
+        "line": 12,
+        "text": "    session_factory,"
+      },
+      {
+        "line": 21,
+        "text": "    conversation_id = chat.json()[\"conversation\"][\"id\"]"
+      },
+      {
+        "line": 38,
+        "text": "    _, factory = session_factory"
+      },
+      {
+        "line": 43,
+        "text": "                conversation_id=conversation_id,"
+      },
+      {
+        "line": 59,
+        "text": "        f\"/api/v1/admin/conversations/{conversation_id}\","
+      },
+      {
+        "line": 65,
+        "text": "        f\"/api/v1/chat/conversations/{conversation_id}\","
+      },
+      {
+        "line": 95,
+        "text": "        f\"/api/v1/chat/conversations/{conversation_id}\","
+      }
+    ],
+    "tests/test_queued_result_storage.py": [
+      {
+        "line": 11,
+        "text": "from chat_backend.queued_result_storage import ("
+      },
+      {
+        "line": 12,
+        "text": "    LocalQueuedResultStorage,"
+      },
+      {
+        "line": 22,
+        "text": "def queued_storage_settings(settings, tmp_path):"
+      },
+      {
+        "line": 24,
+        "text": "    settings.queued_inference_object_storage_local_path = str(tmp_path / \"queued-results\")"
+      },
+      {
+        "line": 43,
+        "text": "    client, admin_auth, session_factory, settings"
+      },
+      {
+        "line": 52,
+        "text": "    _engine, factory = session_factory"
+      },
+      {
+        "line": 61,
+        "text": "            Path(settings.queued_inference_object_storage_local_path) / job.result_object_key"
+      },
+      {
+        "line": 79,
+        "text": "    client, admin_auth, session_factory, settings"
+      },
+      {
+        "line": 88,
+        "text": "    _engine, factory = session_factory"
+      },
+      {
+        "line": 93,
+        "text": "            Path(settings.queued_inference_object_storage_local_path) / job.result_object_key"
+      },
+      {
+        "line": 129,
+        "text": "def test_local_queued_result_storage_rejects_path_escape(tmp_path):"
+      },
+      {
+        "line": 130,
+        "text": "    storage = LocalQueuedResultStorage(str(tmp_path / \"objects\"))"
+      },
+      {
+        "line": 132,
+        "text": "        storage.put(\"../escape.bin\", b\"nope\")"
+      }
+    ],
+    "tests/test_queued_inference.py": [
+      {
+        "line": 95,
+        "text": "def test_queue_api_persists_tags_and_rejects_unsafe_or_oversized_metadata("
+      },
+      {
+        "line": 167,
+        "text": "    client, admin_auth, employee_auth, session_factory, fake_chat_provider, settings"
+      },
+      {
+        "line": 236,
+        "text": "    _engine, factory = session_factory"
+      },
+      {
+        "line": 320,
+        "text": "    client, admin_auth, session_factory, fake_chat_provider, settings"
+      },
+      {
+        "line": 333,
+        "text": "    _engine, factory = session_factory"
+      },
+      {
+        "line": 349,
+        "text": "    client, admin_auth, session_factory, settings"
+      },
+      {
+        "line": 361,
+        "text": "    _engine, factory = session_factory"
+      },
+      {
+        "line": 377,
+        "text": "    client, admin_auth, session_factory, settings"
+      },
+      {
+        "line": 389,
+        "text": "    _engine, factory = session_factory"
+      },
+      {
+        "line": 398,
+        "text": "    client, admin_auth, session_factory, settings"
+      },
+      {
+        "line": 418,
+        "text": "    _engine, factory = session_factory"
+      },
+      {
+        "line": 448,
+        "text": "    client, admin_auth, session_factory, settings"
+      },
+      {
+        "line": 459,
+        "text": "    _engine, factory = session_factory"
+      },
+      {
+        "line": 470,
+        "text": "    client, admin_auth, session_factory, settings"
+      },
+      {
+        "line": 477,
+        "text": "    engine, factory = session_factory"
+      },
+      {
+        "line": 597,
+        "text": "    # The console session sees the same jobs because the key acts for its creator."
+      },
+      {
+        "line": 773,
+        "text": "    client, admin_auth, session_factory, fake_chat_provider, settings"
+      },
+      {
+        "line": 789,
+        "text": "    _engine, factory = session_factory"
+      },
+      {
+        "line": 849,
+        "text": "def test_queued_job_requires_available_credit(client, admin_auth, session_factory):"
+      },
+      {
+        "line": 852,
+        "text": "    _engine, factory = session_factory"
+      },
+      {
+        "line": 871,
+        "text": "    client, admin_auth, settings, session_factory"
+      },
+      {
+        "line": 878,
+        "text": "    _engine, factory = session_factory"
+      },
+      {
+        "line": 908,
+        "text": "    client, admin_auth, session_factory"
+      },
+      {
+        "line": 924,
+        "text": "    _engine, factory = session_factory"
+      },
+      {
+        "line": 935,
+        "text": "    client, admin_auth, session_factory, settings"
+      },
+      {
+        "line": 948,
+        "text": "    _engine, factory = session_factory"
+      },
+      {
+        "line": 964,
+        "text": "    client, admin_auth, session_factory, settings"
+      },
+      {
+        "line": 990,
+        "text": "    _engine, factory = session_factory"
+      },
+      {
+        "line": 1013,
+        "text": "    client, admin_auth, session_factory, fake_chat_provider, settings"
+      },
+      {
+        "line": 1023,
+        "text": "    _engine, factory = session_factory"
+      },
+      {
+        "line": 1045,
+        "text": "    client, admin_auth, session_factory, settings"
+      },
+      {
+        "line": 1058,
+        "text": "    _engine, factory = session_factory"
+      }
+    ],
+    "tests/test_queue_worker_leases.py": [
+      {
+        "line": 6,
+        "text": "from sqlalchemy.orm import Session"
+      },
+      {
+        "line": 30,
+        "text": "    client, admin_auth, session_factory, settings"
+      },
+      {
+        "line": 37,
+        "text": "    _engine, factory = session_factory"
+      },
+      {
+        "line": 61,
+        "text": "def test_completion_is_guarded_by_worker_ownership(client, admin_auth, session_factory, settings):"
+      },
+      {
+        "line": 84,
+        "text": "    _engine, factory = session_factory"
+      },
+      {
+        "line": 95,
+        "text": "    client, admin_auth, session_factory, settings"
+      },
+      {
+        "line": 114,
+        "text": "    _engine, factory = session_factory"
+      },
+      {
+        "line": 124,
+        "text": "def test_lease_heartbeat_renews_and_fails_closed_on_uncertain_ownership(session_factory, settings):"
+      },
+      {
+        "line": 125,
+        "text": "    engine, _factory = session_factory"
+      },
+      {
+        "line": 133,
+        "text": "        raise RuntimeError(\"database unavailable\")"
+      },
+      {
+        "line": 135,
+        "text": "    with Session(engine) as db:"
+      },
+      {
+        "line": 182,
+        "text": "    session_factory, settings"
+      },
+      {
+        "line": 184,
+        "text": "    _engine, factory = session_factory"
+      },
+      {
+        "line": 200,
+        "text": "    client, admin_auth, session_factory, settings"
+      },
+      {
+        "line": 230,
+        "text": "    _engine, factory = session_factory"
+      },
+      {
+        "line": 241,
+        "text": "    monkeypatch, session_factory, settings"
+      },
+      {
+        "line": 250,
+        "text": "    engine, _factory = session_factory"
+      }
+    ],
+    "tests/test_cached_input_billing.py": [
+      {
+        "line": 141,
+        "text": "def test_cached_input_billing_persists_rate_and_discount("
+      },
+      {
+        "line": 142,
+        "text": "    client, admin_auth, settings, session_factory"
+      },
+      {
+        "line": 163,
+        "text": "    engine, factory = session_factory"
+      },
+      {
+        "line": 187,
+        "text": "def test_stream_cached_usage_settles_discounted_cost(client, admin_auth, settings, session_factory):"
+      },
+      {
+        "line": 207,
+        "text": "    _engine, factory = session_factory"
+      },
+      {
+        "line": 217,
+        "text": "    client, admin_auth, settings, session_factory"
+      },
+      {
+        "line": 235,
+        "text": "    _engine, factory = session_factory"
+      },
+      {
+        "line": 244,
+        "text": "def test_queued_cached_usage_persists_discount(client, admin_auth, settings, session_factory):"
+      },
+      {
+        "line": 272,
+        "text": "    _engine, factory = session_factory"
+      }
+    ],
+    "tests/test_video_api.py": [
+      {
+        "line": 5,
+        "text": "from chat_backend.database import get_db"
+      },
+      {
+        "line": 14,
+        "text": "def _video_client(settings, session_factory, handler, *, restricted=False, scope=\"all\", fal=False):"
+      },
+      {
+        "line": 21,
+        "text": "    engine, factory = session_factory"
+      },
+      {
+        "line": 58,
+        "text": "def test_video_models_rejects_restricted_keys(settings, session_factory):"
+      },
+      {
+        "line": 60,
+        "text": "        settings, session_factory, lambda _request: httpx.Response(500), restricted=True"
+      },
+      {
+        "line": 68,
+        "text": "def test_video_models_allow_vision_keys_and_reject_text_keys(settings, session_factory):"
+      },
+      {
+        "line": 70,
+        "text": "        settings, session_factory, lambda _request: httpx.Response(500), scope=\"vision\""
+      },
+      {
+        "line": 77,
+        "text": "        settings, session_factory, lambda _request: httpx.Response(500), scope=\"text\""
+      },
+      {
+        "line": 85,
+        "text": "def test_video_create_idempotency_status_content_and_cancel(settings, session_factory):"
+      },
+      {
+        "line": 101,
+        "text": "    client, headers, _ = _video_client(settings, session_factory, worker)"
+      },
+      {
+        "line": 123,
+        "text": "def test_wan3_fal_create_status_content_and_cancel(settings, session_factory):"
+      },
+      {
+        "line": 161,
+        "text": "    client, headers, _ = _video_client(settings, session_factory, fal, fal=True)"
+      },
+      {
+        "line": 199,
+        "text": "def test_wan3_rejects_untrusted_provider_media_url(settings, session_factory):"
+      },
+      {
+        "line": 213,
+        "text": "    client, headers, _ = _video_client(settings, session_factory, fal, fal=True)"
+      },
+      {
+        "line": 228,
+        "text": "def test_video_validation_cap_and_worker_failure(settings, session_factory):"
+      },
+      {
+        "line": 231,
+        "text": "        settings, session_factory, lambda _request: httpx.Response(202, json={\"status\": \"queued\"})"
+      },
+      {
+        "line": 268,
+        "text": "def test_company_can_submit_multiple_active_video_generations(settings, session_factory):"
+      },
+      {
+        "line": 275,
+        "text": "    client, headers, _ = _video_client(settings, session_factory, worker)"
+      },
+      {
+        "line": 298,
+        "text": "def test_video_worker_failure_does_not_persist_job(settings, session_factory):"
+      },
+      {
+        "line": 302,
+        "text": "    client, headers, factory = _video_client(settings, session_factory, failure)"
+      },
+      {
+        "line": 317,
+        "text": "    settings, session_factory"
+      },
+      {
+        "line": 326,
+        "text": "    client, headers, _ = _video_client(settings, session_factory, worker)"
+      }
+    ],
+    "tests/test_settings.py": [
+      {
+        "line": 7,
+        "text": "    install_account_export_bootstrap,"
+      },
+      {
+        "line": 80,
+        "text": "        \"LINGBOT_SESSION_TTL_SECONDS=900\\n\""
+      },
+      {
+        "line": 95,
+        "text": "    assert \"LINGBOT_SESSION_TTL_SECONDS=900\" in installed"
+      },
+      {
+        "line": 124,
+        "text": "def test_stripe_bootstrap_updates_persistent_symlink_target_once(tmp_path: Path) -> None:"
+      },
+      {
+        "line": 213,
+        "text": "def test_operator_bootstrap_installs_distinct_export_and_billing_tokens(tmp_path: Path) -> None:"
+      },
+      {
+        "line": 216,
+        "text": "        \"JWT_SECRET=keep-me\\nACCOUNT_EXPORT_TOKEN=old-export\\nBILLING_OPERATOR_TOKEN=old-billing\\n\""
+      },
+      {
+        "line": 221,
+        "text": "    bootstrap = tmp_path / \".account-export-bootstrap.env\""
+      },
+      {
+        "line": 223,
+        "text": "        \"ACCOUNT_EXPORT_TOKEN=new-export-token-that-is-long-enough\\n\""
+      },
+      {
+        "line": 228,
+        "text": "    assert install_account_export_bootstrap(bootstrap, env_path) is True"
+      },
+      {
+        "line": 232,
+        "text": "    assert \"ACCOUNT_EXPORT_TOKEN=new-export-token-that-is-long-enough\" in installed"
+      },
+      {
+        "line": 234,
+        "text": "    assert \"old-export\" not in installed"
+      },
+      {
+        "line": 241,
+        "text": "def test_google_oauth_bootstrap_updates_persistent_environment_once(tmp_path: Path) -> None:"
+      }
+    ],
+    "tests/test_chat_and_logs.py": [
+      {
+        "line": 215,
+        "text": "    conversation_id = result[\"conversation\"][\"id\"]"
+      },
+      {
+        "line": 218,
+        "text": "        f\"/api/v1/chat/conversations/{conversation_id}\","
+      },
+      {
+        "line": 226,
+        "text": "    conversation_list = client.get("
+      },
+      {
+        "line": 227,
+        "text": "        \"/api/v1/chat/conversations\", headers=auth_headers(employee_auth)"
+      },
+      {
+        "line": 229,
+        "text": "    assert conversation_list.status_code == 200"
+      },
+      {
+        "line": 230,
+        "text": "    assert conversation_list.json()[0][\"id\"] == conversation_id"
+      },
+      {
+        "line": 231,
+        "text": "    assert conversation_list.json()[0][\"message_count\"] == 2"
+      },
+      {
+        "line": 236,
+        "text": "    assert users.json()[\"items\"][0][\"conversation_count\"] == 1"
+      },
+      {
+        "line": 273,
+        "text": "    conversations = client.get(\"/api/v1/admin/conversations\", headers=auth_headers(admin_auth))"
+      },
+      {
+        "line": 274,
+        "text": "    assert conversations.status_code == 200"
+      },
+      {
+        "line": 275,
+        "text": "    assert conversations.json()[\"items\"][0][\"user_name\"] == \"Eli Employee\""
+      },
+      {
+        "line": 278,
+        "text": "        f\"/api/v1/admin/conversations/{conversation_id}\","
+      },
+      {
+        "line": 331,
+        "text": "    conversation_id = first.json()[\"conversation\"][\"id\"]"
+      },
+      {
+        "line": 336,
+        "text": "            \"conversation_id\": conversation_id,"
+      },
+      {
+        "line": 345,
+        "text": "    assert second.json()[\"conversation\"][\"id\"] == conversation_id"
+      },
+      {
+        "line": 358,
+        "text": "    conversations = client.get("
+      },
+      {
+        "line": 359,
+        "text": "        \"/api/v1/admin/conversations\", headers=auth_headers(admin_auth)"
+      },
+      {
+        "line": 361,
+        "text": "    assert conversations[\"total\"] == 1"
+      },
+      {
+        "line": 362,
+        "text": "    assert conversations[\"items\"][0][\"message_count\"] == 4"
+      },
+      {
+        "line": 363,
+        "text": "    assert conversations[\"items\"][0][\"title\"] == \"Vacation policy\""
+      },
+      {
+        "line": 368,
+        "text": "            \"conversation_id\": conversation_id,"
+      },
+      {
+        "line": 380,
+        "text": "        \"/api/v1/chat/conversations\","
+      },
+      {
+        "line": 387,
+        "text": "        f\"/api/v1/chat/conversations/{created.json()['id']}/messages\","
+      },
+      {
+        "line": 398,
+        "text": "def test_chat_validates_length_and_conversation_ownership("
+      },
+      {
+        "line": 408,
+        "text": "    admin_conversation = client.post("
+      },
+      {
+        "line": 409,
+        "text": "        \"/api/v1/chat/conversations\", json={}, headers=auth_headers(admin_auth)"
+      },
+      {
+        "line": 412,
+        "text": "        f\"/api/v1/chat/conversations/{admin_conversation['id']}\","
+      },
+      {
+        "line": 419,
+        "text": "    client: TestClient, employee_auth: dict, session_factory"
+      },
+      {
+        "line": 434,
+        "text": "    _, factory = session_factory"
+      }
+    ],
+    "tests/test_operator_export.py": [
+      {
+        "line": 11,
+        "text": "EXPORT_TOKEN = \"owner-export-token-that-is-long-enough-2026\""
+      },
+      {
+        "line": 15,
+        "text": "def test_export_is_hidden_when_unconfigured(client: TestClient) -> None:"
+      },
+      {
+        "line": 20,
+        "text": "def test_export_requires_token_and_returns_accounts_across_companies("
+      },
+      {
+        "line": 26,
+        "text": "    settings.account_export_token = EXPORT_TOKEN"
+      },
+      {
+        "line": 50,
+        "text": "        headers={\"Authorization\": f\"Bearer {EXPORT_TOKEN}\"},"
+      },
+      {
+        "line": 70,
+        "text": "def test_export_reports_paid_topups_and_metered_usage_separately("
+      },
+      {
+        "line": 71,
+        "text": "    client: TestClient, settings, session_factory, admin_auth: dict"
+      },
+      {
+        "line": 73,
+        "text": "    settings.account_export_token = EXPORT_TOKEN"
+      },
+      {
+        "line": 74,
+        "text": "    _, factory = session_factory"
+      },
+      {
+        "line": 84,
+        "text": "                    external_reference=\"stripe-checkout-session:paid-1\","
+      },
+      {
+        "line": 106,
+        "text": "        headers={\"Authorization\": f\"Bearer {EXPORT_TOKEN}\"},"
+      },
+      {
+        "line": 118,
+        "text": "    client: TestClient, settings, session_factory, admin_auth: dict"
+      },
+      {
+        "line": 120,
+        "text": "    settings.account_export_token = EXPORT_TOKEN"
+      },
+      {
+        "line": 133,
+        "text": "            headers={\"Authorization\": f\"Bearer {EXPORT_TOKEN}\"},"
+      },
+      {
+        "line": 157,
+        "text": "    _, factory = session_factory"
+      }
+    ],
+    "tests/test_model_interest.py": [
+      {
+        "line": 48,
+        "text": "def test_model_interest_persists_and_sends_notification("
+      },
+      {
+        "line": 49,
+        "text": "    client, employee_auth, recording_email_sender, session_factory"
+      },
+      {
+        "line": 67,
+        "text": "    _, factory = session_factory"
+      },
+      {
+        "line": 68,
+        "text": "    with factory() as session:"
+      },
+      {
+        "line": 69,
+        "text": "        submission = session.scalar(select(ModelInterestSubmission))"
+      },
+      {
+        "line": 90,
+        "text": "def test_model_interest_email_failure_still_persists("
+      },
+      {
+        "line": 91,
+        "text": "    client, admin_auth, recording_email_sender, session_factory"
+      },
+      {
+        "line": 105,
+        "text": "    _, factory = session_factory"
+      },
+      {
+        "line": 106,
+        "text": "    with factory() as session:"
+      },
+      {
+        "line": 107,
+        "text": "        submissions = list(session.scalars(select(ModelInterestSubmission)))"
+      }
+    ],
+    "tests/test_developer_api.py": [
+      {
+        "line": 10,
+        "text": "from sqlalchemy.orm import Session"
+      },
+      {
+        "line": 152,
+        "text": "    client: TestClient, admin_payload: dict, recording_email_sender, settings, session_factory"
+      },
+      {
+        "line": 225,
+        "text": "        \"type\": \"checkout.session.completed\","
+      },
+      {
+        "line": 301,
+        "text": "            \"type\": \"checkout.session.completed\","
+      },
+      {
+        "line": 334,
+        "text": "def test_checkout_session_uses_authenticated_company_and_validated_amount("
+      },
+      {
+        "line": 345,
+        "text": "        return SimpleNamespace(id=\"cs_test_created\", url=\"https://checkout.stripe.test/session\")"
+      },
+      {
+        "line": 347,
+        "text": "    monkeypatch.setattr(\"chat_backend.routers.developer.stripe.checkout.Session.create\", create)"
+      },
+      {
+        "line": 349,
+        "text": "        \"/api/v1/developer/billing/checkout-sessions\","
+      },
+      {
+        "line": 357,
+        "text": "    assert response.json()[\"checkout_session_id\"] == \"cs_test_created\""
+      },
+      {
+        "line": 362,
+        "text": "        \"https://example.test/success?session_id={CHECKOUT_SESSION_ID}\""
+      },
+      {
+        "line": 370,
+        "text": "def test_checkout_return_confirms_credit_and_history_without_waiting_for_webhook("
+      },
+      {
+        "line": 378,
+        "text": "    session = {"
+      },
+      {
+        "line": 387,
+        "text": "    def retrieve(session_id, **kwargs):"
+      },
+      {
+        "line": 388,
+        "text": "        assert session_id == \"cs_return_confirmed\""
+      },
+      {
+        "line": 390,
+        "text": "        return session"
+      },
+      {
+        "line": 392,
+        "text": "    monkeypatch.setattr(\"chat_backend.routers.developer.stripe.checkout.Session.retrieve\", retrieve)"
+      },
+      {
+        "line": 393,
+        "text": "    endpoint = \"/api/v1/developer/billing/checkout-sessions/cs_return_confirmed/confirm\""
+      },
+      {
+        "line": 592,
+        "text": "    client: TestClient, admin_auth: dict, settings, session_factory"
+      },
+      {
+        "line": 603,
+        "text": "    _engine, factory = session_factory"
+      },
+      {
+        "line": 1256,
+        "text": "    admin_auth: dict, settings, session_factory"
+      },
+      {
+        "line": 1259,
+        "text": "    engine, _factory = session_factory"
+      },
+      {
+        "line": 1261,
+        "text": "    with Session(engine) as db:"
+      },
+      {
+        "line": 1286,
+        "text": "    admin_auth: dict, settings, session_factory"
+      },
+      {
+        "line": 1289,
+        "text": "    engine, _factory = session_factory"
+      },
+      {
+        "line": 1291,
+        "text": "    with Session(engine) as db:"
+      }
+    ],
+    "tests/test_account_activity_report.py": [
+      {
+        "line": 2,
+        "text": "import sqlite3"
+      },
+      {
+        "line": 12,
+        "text": "def create_database(path: Path) -> None:"
+      },
+      {
+        "line": 13,
+        "text": "    connection = sqlite3.connect(path)"
+      },
+      {
+        "line": 41,
+        "text": "            'stripe-checkout-session:paid-1', '2026-08-24 10:30:00'"
+      },
+      {
+        "line": 50,
+        "text": "    database = tmp_path / \"accounts.db\""
+      },
+      {
+        "line": 52,
+        "text": "    create_database(database)"
+      },
+      {
+        "line": 54,
+        "text": "    REPORT.write_report(database, output)"
+      },
+      {
+        "line": 92,
+        "text": "def test_database_url_parsing_rejects_non_sqlite_databases(tmp_path: Path) -> None:"
+      },
+      {
+        "line": 93,
+        "text": "    assert REPORT.database_path(str(tmp_path / \"accounts.db\")) == tmp_path / \"accounts.db\""
+      },
+      {
+        "line": 94,
+        "text": "    assert REPORT.database_path(f\"sqlite:///{tmp_path}/accounts.db\") == tmp_path / \"accounts.db\""
+      },
+      {
+        "line": 97,
+        "text": "        REPORT.database_path(\"postgresql://example.invalid/accounts\")"
+      },
+      {
+        "line": 99,
+        "text": "        assert \"Only SQLite\" in str(error)"
+      },
+      {
+        "line": 101,
+        "text": "        raise AssertionError(\"non-SQLite database URL was accepted\")"
+      }
+    ],
+    "tests/test_audio_lab_route.py": [
+      {
+        "line": 71,
+        "text": "        database_url=\"sqlite:///:memory:\","
+      }
+    ],
+    "tests/test_billing_reconciliation.py": [
+      {
+        "line": 13,
+        "text": "    session_factory,"
+      },
+      {
+        "line": 16,
+        "text": "    _engine, factory = session_factory"
+      },
+      {
+        "line": 63,
+        "text": "    session_factory,"
+      },
+      {
+        "line": 66,
+        "text": "    _engine, factory = session_factory"
+      }
+    ],
+    "tests/test_billing_exact_once.py": [
+      {
+        "line": 47,
+        "text": "    session_factory,"
+      },
+      {
+        "line": 50,
+        "text": "    _engine, factory = session_factory"
+      },
+      {
+        "line": 97,
+        "text": "    session_factory,"
+      },
+      {
+        "line": 100,
+        "text": "    _engine, factory = session_factory"
+      }
+    ],
+    "tests/test_safety_customer_bootstrap.py": [
+      {
+        "line": 5,
+        "text": "from sqlalchemy.orm import Session"
+      },
+      {
+        "line": 26,
+        "text": "        \"sqlite://\","
+      },
+      {
+        "line": 40,
+        "text": "    with Session(engine) as db:"
+      },
+      {
+        "line": 56,
+        "text": "    with Session(engine) as db:"
+      }
+    ],
+    "tests/test_inference_runtime.py": [
+      {
+        "line": 87,
+        "text": "def _api_key_for_admin(session_factory, settings, email: str) -> str:"
+      },
+      {
+        "line": 88,
+        "text": "    _engine, factory = session_factory"
+      },
+      {
+        "line": 90,
+        "text": "    with factory() as session:"
+      },
+      {
+        "line": 91,
+        "text": "        user = session.scalar(select(User).where(User.email == email))"
+      },
+      {
+        "line": 94,
+        "text": "            session,"
+      },
+      {
+        "line": 102,
+        "text": "            session,"
+      },
+      {
+        "line": 108,
+        "text": "        session.commit()"
+      },
+      {
+        "line": 113,
+        "text": "    client: TestClient, admin_auth: dict, admin_payload: dict, session_factory, settings"
+      },
+      {
+        "line": 118,
+        "text": "    api_key = _api_key_for_admin(session_factory, settings, admin_payload[\"email\"])"
+      },
+      {
+        "line": 232,
+        "text": "    client: TestClient, admin_auth: dict, admin_payload: dict, session_factory, settings"
+      },
+      {
+        "line": 237,
+        "text": "    api_key = _api_key_for_admin(session_factory, settings, admin_payload[\"email\"])"
+      }
+    ],
+    "tests/test_demo_seed.py": [
+      {
+        "line": 7,
+        "text": "from sqlalchemy.orm import Session"
+      },
+      {
+        "line": 9,
+        "text": "from chat_backend.database import get_db"
+      },
+      {
+        "line": 12,
+        "text": "from chat_backend.models import Conversation, Message, User"
+      },
+      {
+        "line": 38,
+        "text": "def _demo_client(settings: Settings, session_factory) -> tuple[TestClient, object]:"
+      },
+      {
+        "line": 39,
+        "text": "    engine, factory = session_factory"
+      },
+      {
+        "line": 42,
+        "text": "    def override_db() -> Generator[Session, None, None]:"
+      },
+      {
+        "line": 43,
+        "text": "        with factory() as session:"
+      },
+      {
+        "line": 44,
+        "text": "            yield session"
+      },
+      {
+        "line": 56,
+        "text": "    settings: Settings, session_factory"
+      },
+      {
+        "line": 58,
+        "text": "    demo_client, _factory = _demo_client(_demo_settings(settings), session_factory)"
+      },
+      {
+        "line": 70,
+        "text": "        assert 'data-view=\"conversations\"' not in frontend.text"
+      },
+      {
+        "line": 91,
+        "text": "        assert \"request(`${apiBase}/admin/conversations/\" in public_script.text"
+      },
+      {
+        "line": 92,
+        "text": "        assert 'sessionStorage.setItem(\"trust-ai:auth:v1\"' in public_script.text"
+      },
+      {
+        "line": 121,
+        "text": "        employee_conversations = client.get("
+      },
+      {
+        "line": 122,
+        "text": "            \"/ingomoney/api/v1/chat/conversations\", headers=auth_headers(employee_auth)"
+      },
+      {
+        "line": 124,
+        "text": "        assert employee_conversations.status_code == 200"
+      },
+      {
+        "line": 125,
+        "text": "        assert employee_conversations.json()"
+      },
+      {
+        "line": 138,
+        "text": "        conversations = client.get(\"/api/v1/admin/conversations\", headers=headers)"
+      },
+      {
+        "line": 139,
+        "text": "        assert conversations.status_code == 200"
+      },
+      {
+        "line": 140,
+        "text": "        assert conversations.json()[\"total\"] == 7"
+      },
+      {
+        "line": 141,
+        "text": "        assert \"Database migration rollout\" in {"
+      },
+      {
+        "line": 142,
+        "text": "            item[\"title\"] for item in conversations.json()[\"items\"]"
+      },
+      {
+        "line": 175,
+        "text": "        assert admin_chat.json()[\"conversation\"][\"user_id\"] == auth[\"user\"][\"id\"]"
+      },
+      {
+        "line": 179,
+        "text": "        own_conversations = client.get(\"/ingomoney/api/v1/chat/conversations\", headers=headers)"
+      },
+      {
+        "line": 180,
+        "text": "        assert own_conversations.status_code == 200"
+      },
+      {
+        "line": 181,
+        "text": "        assert own_conversations.json()[0][\"id\"] == admin_chat.json()[\"conversation\"][\"id\"]"
+      },
+      {
+        "line": 184,
+        "text": "def test_demo_seed_is_idempotent_across_app_restarts(settings: Settings, session_factory) -> None:"
+      },
+      {
+        "line": 186,
+        "text": "    first_client, factory = _demo_client(demo_settings, session_factory)"
+      },
+      {
+        "line": 190,
+        "text": "    second_client, _ = _demo_client(demo_settings, session_factory)"
+      },
+      {
+        "line": 199,
+        "text": "        assert client.get(\"/api/v1/admin/conversations\", headers=headers).json()[\"total\"] == 7"
+      },
+      {
+        "line": 203,
+        "text": "        assert db.scalar(select(func.count(Conversation.id))) == 7"
+      },
+      {
+        "line": 208,
+        "text": "    settings: Settings, session_factory"
+      },
+      {
+        "line": 210,
+        "text": "    demo_client, _factory = _demo_client(_demo_settings(settings), session_factory)"
+      },
+      {
+        "line": 225,
+        "text": "        assert client.get(\"/api/v1/admin/conversations\", headers=headers).json()[\"total\"] == 0"
+      }
+    ],
+    "tests/test_database_readiness.py": [
+      {
+        "line": 4,
+        "text": "from chat_backend.database import build_engine"
+      },
+      {
+        "line": 5,
+        "text": "from chat_backend.database_readiness import ("
+      },
+      {
+        "line": 6,
+        "text": "    DatabaseRuntimeConfig,"
+      },
+      {
+        "line": 10,
+        "text": "    redact_database_url,"
+      },
+      {
+        "line": 11,
+        "text": "    validate_database_runtime,"
+      },
+      {
+        "line": 15,
+        "text": "def test_sqlite_remains_supported_for_local_tests() -> None:"
+      },
+      {
+        "line": 16,
+        "text": "    engine = build_engine(\"sqlite:///:memory:\")"
+      },
+      {
+        "line": 24,
+        "text": "def test_production_sqlite_fails_clearly() -> None:"
+      },
+      {
+        "line": 25,
+        "text": "    config = DatabaseRuntimeConfig(url=\"sqlite:///./company_chat.db\", environment=\"production\")"
+      },
+      {
+        "line": 27,
+        "text": "    with pytest.raises(RuntimeError, match=\"Production DATABASE_URL must use PostgreSQL\"):"
+      },
+      {
+        "line": 28,
+        "text": "        validate_database_runtime(config)"
+      },
+      {
+        "line": 32,
+        "text": "    config = DatabaseRuntimeConfig("
+      },
+      {
+        "line": 56,
+        "text": "        DatabaseRuntimeConfig("
+      },
+      {
+        "line": 72,
+        "text": "def test_migration_command_redacts_database_password() -> None:"
+      },
+      {
+        "line": 75,
+        "text": "    assert redact_database_url(url) == \"postgresql+psycopg://app:***@db.internal:5432/app\""
+      },
+      {
+        "line": 77,
+        "text": "        \"DATABASE_URL='postgresql+psycopg://app:***@db.internal:5432/app' alembic upgrade head\""
+      }
+    ],
+    "alembic/env.py": [
+      {
+        "line": 7,
+        "text": "from chat_backend.database import Base"
+      },
+      {
+        "line": 14,
+        "text": "config.set_main_option(\"sqlalchemy.url\", get_settings().database_url.replace(\"%\", \"%%\"))"
+      }
+    ],
+    "alembic/versions/d69210b5213e_initial_company_chat_schema.py": [
+      {
+        "line": 73,
+        "text": "        \"conversations\","
+      },
+      {
+        "line": 85,
+        "text": "        \"ix_conversation_company_updated\","
+      },
+      {
+        "line": 86,
+        "text": "        \"conversations\","
+      },
+      {
+        "line": 91,
+        "text": "        \"ix_conversation_user_updated\", \"conversations\", [\"user_id\", \"updated_at\"], unique=False"
+      },
+      {
+        "line": 94,
+        "text": "        op.f(\"ix_conversations_company_id\"), \"conversations\", [\"company_id\"], unique=False"
+      },
+      {
+        "line": 96,
+        "text": "    op.create_index(op.f(\"ix_conversations_user_id\"), \"conversations\", [\"user_id\"], unique=False)"
+      },
+      {
+        "line": 129,
+        "text": "        sa.Column(\"conversation_id\", sa.String(length=36), nullable=False),"
+      },
+      {
+        "line": 137,
+        "text": "        sa.ForeignKeyConstraint([\"conversation_id\"], [\"conversations.id\"], ondelete=\"CASCADE\"),"
+      },
+      {
+        "line": 144,
+        "text": "        \"ix_message_conversation_created\","
+      },
+      {
+        "line": 146,
+        "text": "        [\"conversation_id\", \"created_at\"],"
+      },
+      {
+        "line": 151,
+        "text": "        op.f(\"ix_messages_conversation_id\"), \"messages\", [\"conversation_id\"], unique=False"
+      },
+      {
+        "line": 158,
+        "text": "    op.drop_index(op.f(\"ix_messages_conversation_id\"), table_name=\"messages\")"
+      },
+      {
+        "line": 160,
+        "text": "    op.drop_index(\"ix_message_conversation_created\", table_name=\"messages\")"
+      },
+      {
+        "line": 167,
+        "text": "    op.drop_index(op.f(\"ix_conversations_user_id\"), table_name=\"conversations\")"
+      },
+      {
+        "line": 168,
+        "text": "    op.drop_index(op.f(\"ix_conversations_company_id\"), table_name=\"conversations\")"
+      },
+      {
+        "line": 169,
+        "text": "    op.drop_index(\"ix_conversation_user_updated\", table_name=\"conversations\")"
+      },
+      {
+        "line": 170,
+        "text": "    op.drop_index(\"ix_conversation_company_updated\", table_name=\"conversations\")"
+      },
+      {
+        "line": 171,
+        "text": "    op.drop_table(\"conversations\")"
+      }
+    ],
+    "alembic/versions/0f4b2d7a9c11_add_payg_billing.py": [
+      {
+        "line": 93,
+        "text": "        sqlite_where=sa.text(\"status IN ('pending', 'processing')\"),"
+      }
+    ],
+    "alembic/versions/a7d3e9f21b64_add_refresh_sessions.py": [
+      {
+        "line": 1,
+        "text": "\"\"\"add refresh sessions"
+      },
+      {
+        "line": 22,
+        "text": "        \"refresh_sessions\","
+      },
+      {
+        "line": 34,
+        "text": "    op.create_index(\"ix_refresh_sessions_user_id\", \"refresh_sessions\", [\"user_id\"])"
+      },
+      {
+        "line": 36,
+        "text": "        \"ix_refresh_sessions_user_active\", \"refresh_sessions\", [\"user_id\", \"revoked_at\"]"
+      },
+      {
+        "line": 41,
+        "text": "    op.drop_index(\"ix_refresh_sessions_user_active\", table_name=\"refresh_sessions\")"
+      },
+      {
+        "line": 42,
+        "text": "    op.drop_index(\"ix_refresh_sessions_user_id\", table_name=\"refresh_sessions\")"
+      },
+      {
+        "line": 43,
+        "text": "    op.drop_table(\"refresh_sessions\")"
+      }
+    ],
+    "alembic/versions/e4c6f9a2b1d3_add_model_scope_to_developer_api_keys.py": [
+      {
+        "line": 24,
+        "text": "    # Batch mode recreates the table on SQLite, where ALTER COLUMN is not"
+      },
+      {
+        "line": 37,
+        "text": "    # Combining this with add_column causes SQLite's table recreation to copy"
+      }
+    ],
+    "alembic/versions/7b3e1f9a4c62_add_api_key_scope.py": [
+      {
+        "line": 21,
+        "text": "    # The persistent default both backfills existing keys as unrestricted and"
+      }
+    ],
+    "src/chat_backend/inference_observability.py": [
+      {
+        "line": 58,
+        "text": "    The registry exports Prometheus text and a structured snapshot. Histograms"
+      }
+    ],
+    "src/chat_backend/queued_result_storage.py": [
+      {
+        "line": 22,
+        "text": "class QueuedResultStorage(Protocol):"
+      },
+      {
+        "line": 63,
+        "text": "class LocalQueuedResultStorage:"
+      },
+      {
+        "line": 72,
+        "text": "            raise ValueError(\"Queued result object key escapes storage root\") from exc"
+      },
+      {
+        "line": 92,
+        "text": "class S3QueuedResultStorage:"
+      },
+      {
+        "line": 96,
+        "text": "        session = boto3.session.Session()"
+      },
+      {
+        "line": 97,
+        "text": "        self.client = session.client("
+      },
+      {
+        "line": 123,
+        "text": "def get_queued_result_storage(settings: Settings) -> QueuedResultStorage:"
+      },
+      {
+        "line": 124,
+        "text": "    if settings.queued_inference_object_storage_backend == \"s3\":"
+      },
+      {
+        "line": 125,
+        "text": "        return S3QueuedResultStorage(settings)"
+      },
+      {
+        "line": 126,
+        "text": "    return LocalQueuedResultStorage(settings.queued_inference_object_storage_local_path)"
+      },
+      {
+        "line": 141,
+        "text": "    stored = get_queued_result_storage(settings).put(queued_result_object_key(job), encrypted)"
+      },
+      {
+        "line": 156,
+        "text": "    encrypted = get_queued_result_storage(settings).get(job.result_object_key)"
+      }
+    ],
+    "src/chat_backend/billing_credit.py": [
+      {
+        "line": 4,
+        "text": "from sqlalchemy.orm import Session"
+      },
+      {
+        "line": 7,
+        "text": "from .database import engine"
+      },
+      {
+        "line": 26,
+        "text": "    with Session(engine) as db:"
+      }
+    ],
+    "src/chat_backend/models.py": [
+      {
+        "line": 24,
+        "text": "from .database import Base"
+      },
+      {
+        "line": 91,
+        "text": "    conversations: Mapped[list[\"Conversation\"]] = relationship(back_populates=\"user\")"
+      },
+      {
+        "line": 121,
+        "text": "class RefreshSession(Base):"
+      },
+      {
+        "line": 122,
+        "text": "    __tablename__ = \"refresh_sessions\""
+      },
+      {
+        "line": 123,
+        "text": "    __table_args__ = (Index(\"ix_refresh_sessions_user_active\", \"user_id\", \"revoked_at\"),)"
+      },
+      {
+        "line": 243,
+        "text": "class Conversation(Base):"
+      },
+      {
+        "line": 244,
+        "text": "    __tablename__ = \"conversations\""
+      },
+      {
+        "line": 246,
+        "text": "        Index(\"ix_conversation_company_updated\", \"company_id\", \"updated_at\"),"
+      },
+      {
+        "line": 247,
+        "text": "        Index(\"ix_conversation_user_updated\", \"user_id\", \"updated_at\"),"
+      },
+      {
+        "line": 255,
+        "text": "    title: Mapped[str] = mapped_column(String(160), default=\"New conversation\")"
+      },
+      {
+        "line": 263,
+        "text": "    user: Mapped[User] = relationship(back_populates=\"conversations\")"
+      },
+      {
+        "line": 265,
+        "text": "        back_populates=\"conversation\", cascade=\"all, delete-orphan\", order_by=\"Message.created_at\""
+      },
+      {
+        "line": 274,
+        "text": "        Index(\"ix_message_conversation_created\", \"conversation_id\", \"created_at\"),"
+      },
+      {
+        "line": 281,
+        "text": "    conversation_id: Mapped[str] = mapped_column("
+      },
+      {
+        "line": 282,
+        "text": "        ForeignKey(\"conversations.id\", ondelete=\"CASCADE\"), index=True"
+      },
+      {
+        "line": 292,
+        "text": "    conversation: Mapped[Conversation] = relationship(back_populates=\"messages\")"
+      },
+      {
+        "line": 392,
+        "text": "    # Keep a database default for compatibility with older application versions"
+      },
+      {
+        "line": 393,
+        "text": "    # writing to a database that has already received the scope migration."
+      },
+      {
+        "line": 494,
+        "text": "            sqlite_where=sql_text(\"status IN ('pending', 'processing')\"),"
+      }
+    ],
+    "src/chat_backend/secret_bootstrap.py": [
+      {
+        "line": 21,
+        "text": "ACCOUNT_EXPORT_BOOTSTRAP_KEYS = (\"ACCOUNT_EXPORT_TOKEN\", \"BILLING_OPERATOR_TOKEN\")"
+      },
+      {
+        "line": 27,
+        "text": "    \"LINGBOT_SESSION_TTL_SECONDS\","
+      },
+      {
+        "line": 50,
+        "text": "_ENV_ASSIGNMENT = re.compile(r\"^\\s*(?:export\\s+)?([A-Za-z_][A-Za-z0-9_]*)\\s*=\")"
+      },
+      {
+        "line": 57,
+        "text": "    \"\"\"Install a deployment-only Stripe bundle into the persistent environment once.\"\"\""
+      },
+      {
+        "line": 101,
+        "text": "def install_account_export_bootstrap("
+      },
+      {
+        "line": 102,
+        "text": "    bootstrap_path: Path = Path(\".account-export-bootstrap.env\"),"
+      },
+      {
+        "line": 105,
+        "text": "    \"\"\"Install private account-export and billing-operator tokens once.\"\"\""
+      },
+      {
+        "line": 109,
+        "text": "        raise RuntimeError(\"Account export bootstrap configuration must be a private regular file\")"
+      },
+      {
+        "line": 112,
+        "text": "    unexpected = set(values) - set(ACCOUNT_EXPORT_BOOTSTRAP_KEYS)"
+      },
+      {
+        "line": 113,
+        "text": "    missing = [key for key in ACCOUNT_EXPORT_BOOTSTRAP_KEYS if not values.get(key)]"
+      },
+      {
+        "line": 115,
+        "text": "        raise RuntimeError(\"Account export bootstrap configuration is invalid\")"
+      },
+      {
+        "line": 122,
+        "text": "        if match and match.group(1) in ACCOUNT_EXPORT_BOOTSTRAP_KEYS:"
+      },
+      {
+        "line": 130,
+        "text": "    retained.extend(f\"{key}={values[key]}\" for key in ACCOUNT_EXPORT_BOOTSTRAP_KEYS)"
+      },
+      {
+        "line": 135,
+        "text": "    temporary = target.with_name(f\".{target.name}.account-export-{os.getpid()}\")"
+      }
+    ],
+    "src/chat_backend/safety_customer_bootstrap.py": [
+      {
+        "line": 7,
+        "text": "from sqlalchemy.orm import Session"
+      },
+      {
+        "line": 26,
+        "text": "    db: Session,"
+      }
+    ],
+    "src/chat_backend/demo_frontend.py": [
+      {
+        "line": 24,
+        "text": "def _dashboard_page(path: str, mode: str, token_storage_key: str) -> HTMLResponse:"
+      },
+      {
+        "line": 30,
+        "text": "    page = page.replace(\"{{TOKEN_STORAGE_KEY}}\", token_storage_key)"
+      }
+    ],
+    "src/chat_backend/security.py": [
+      {
+        "line": 14,
+        "text": "from sqlalchemy.orm import Session"
+      },
+      {
+        "line": 16,
+        "text": "from .database import get_db"
+      },
+      {
+        "line": 107,
+        "text": "    db: Session = Depends(get_db),"
+      }
+    ],
+    "src/chat_backend/queue_result_purge.py": [
+      {
+        "line": 5,
+        "text": "from sqlalchemy.orm import Session"
+      },
+      {
+        "line": 7,
+        "text": "from .database import build_engine"
+      },
+      {
+        "line": 9,
+        "text": "from .queued_result_storage import get_queued_result_storage"
+      },
+      {
+        "line": 13,
+        "text": "def purge_expired_queued_results(db: Session, settings=None, *, now: datetime | None = None) -> int:"
+      },
+      {
+        "line": 16,
+        "text": "    storage = get_queued_result_storage(settings)"
+      },
+      {
+        "line": 29,
+        "text": "            storage.delete(job.result_object_key)"
+      },
+      {
+        "line": 43,
+        "text": "    engine = build_engine(settings.database_url)"
+      },
+      {
+        "line": 45,
+        "text": "        with Session(engine, expire_on_commit=False) as db:"
+      }
+    ],
+    "src/chat_backend/api_billing.py": [
+      {
+        "line": 18,
+        "text": "from sqlalchemy.orm import Session"
+      },
+      {
+        "line": 20,
+        "text": "from .database import get_db"
+      },
+      {
+        "line": 139,
+        "text": "    # Older application instances do not write ``scope``. The persistent database"
+      },
+      {
+        "line": 150,
+        "text": "def create_billing_account(db: Session, company_id: str, settings: Settings) -> BillingAccount:"
+      },
+      {
+        "line": 218,
+        "text": "    db: Session,"
+      },
+      {
+        "line": 257,
+        "text": "    db: Session,"
+      },
+      {
+        "line": 322,
+        "text": "    db: Session, company_id: str, settings: Settings"
+      },
+      {
+        "line": 336,
+        "text": "def payg_overdraft_nano_usd(db: Session, company_id: str, settings: Settings) -> int:"
+      },
+      {
+        "line": 348,
+        "text": "    db: Session, company_id: str, amount_nano_usd: int, *, overdraft_nano_usd: int = 0"
+      },
+      {
+        "line": 368,
+        "text": "    db: Session,"
+      },
+      {
+        "line": 439,
+        "text": "def release_reservation(db: Session, usage: ApiUsageRecord, *, error_code: str) -> None:"
+      },
+      {
+        "line": 461,
+        "text": "def recover_stale_reservations(db: Session, *, timeout_seconds: int) -> int:"
+      },
+      {
+        "line": 485,
+        "text": "            .execution_options(synchronize_session=False)"
+      },
+      {
+        "line": 529,
+        "text": "    db: Session,"
+      },
+      {
+        "line": 551,
+        "text": "        .execution_options(synchronize_session=False)"
+      },
+      {
+        "line": 637,
+        "text": "    db: Session,"
+      },
+      {
+        "line": 644,
+        "text": "    \"\"\"Persist a durable PAYG recharge claim without committing or calling Stripe.\"\"\""
+      },
+      {
+        "line": 704,
+        "text": "    db: Session, attempt: BillingPaymentAttempt, settings: Settings"
+      },
+      {
+        "line": 732,
+        "text": "            off_session=True,"
+      },
+      {
+        "line": 762,
+        "text": "def reconcile_stale_payg_attempts(db: Session) -> int:"
+      },
+      {
+        "line": 799,
+        "text": "        from sqlalchemy.orm import Session"
+      },
+      {
+        "line": 803,
+        "text": "                with Session(self.engine) as db:"
+      },
+      {
+        "line": 843,
+        "text": "    db: Session, intent: dict[str, Any], settings: Settings"
+      },
+      {
+        "line": 961,
+        "text": "    db: Session = Depends(get_db),"
+      }
+    ],
+    "src/chat_backend/schemas.py": [
+      {
+        "line": 225,
+        "text": "class ConversationCreateRequest(BaseModel):"
+      },
+      {
+        "line": 231,
+        "text": "class ConversationPublic(APIModel):"
+      },
+      {
+        "line": 253,
+        "text": "    conversation_id: str | None = None"
+      },
+      {
+        "line": 261,
+        "text": "    conversation_id: str"
+      },
+      {
+        "line": 270,
+        "text": "    conversation: ConversationPublic"
+      },
+      {
+        "line": 379,
+        "text": "    conversation_id: str | None = None"
+      },
+      {
+        "line": 395,
+        "text": "class ConversationTranscript(BaseModel):"
+      },
+      {
+        "line": 396,
+        "text": "    conversation: ConversationPublic"
+      },
+      {
+        "line": 402,
+        "text": "    conversation_count: int"
+      },
+      {
+        "line": 413,
+        "text": "class AdminConversationItem(ConversationPublic):"
+      },
+      {
+        "line": 419,
+        "text": "class PaginatedConversations(BaseModel):"
+      },
+      {
+        "line": 420,
+        "text": "    items: list[AdminConversationItem]"
+      },
+      {
+        "line": 427,
+        "text": "    conversation_title: str"
+      },
+      {
+        "line": 549,
+        "text": "    checkout_session_id: str"
+      },
+      {
+        "line": 597,
+        "text": "    checkout_session_id: str"
+      }
+    ],
+    "src/chat_backend/queue_worker.py": [
+      {
+        "line": 11,
+        "text": "from .database import build_engine"
+      },
+      {
+        "line": 28,
+        "text": "    engine = build_engine(settings.database_url)"
+      }
+    ],
+    "src/chat_backend/main.py": [
+      {
+        "line": 12,
+        "text": "from sqlalchemy.orm import Session"
+      },
+      {
+        "line": 19,
+        "text": "from .database import Base, get_db"
+      },
+      {
+        "line": 20,
+        "text": "from .database import engine as default_engine"
+      },
+      {
+        "line": 21,
+        "text": "from .database_readiness import check_database_readiness"
+      },
+      {
+        "line": 44,
+        "text": "    install_account_export_bootstrap,"
+      },
+      {
+        "line": 61,
+        "text": "            | install_account_export_bootstrap()"
+      },
+      {
+        "line": 78,
+        "text": "            with Session(app_engine) as session:"
+      },
+      {
+        "line": 79,
+        "text": "                seed_demo_data(session, settings)"
+      },
+      {
+        "line": 80,
+        "text": "        with Session(app_engine) as session:"
+      },
+      {
+        "line": 81,
+        "text": "            install_safety_customer_bootstrap(session, settings)"
+      },
+      {
+        "line": 83,
+        "text": "                session,"
+      },
+      {
+        "line": 87,
+        "text": "                recover_interrupted_jobs(session)"
+      },
+      {
+        "line": 203,
+        "text": "    def health(db: Session = Depends(get_db)) -> StatusResponse:"
+      },
+      {
+        "line": 213,
+        "text": "        database = check_database_readiness(request.app.state.engine)"
+      },
+      {
+        "line": 239,
+        "text": "            \"database\": database,"
+      }
+    ],
+    "src/chat_backend/demo_seed.py": [
+      {
+        "line": 7,
+        "text": "from sqlalchemy.orm import Session"
+      },
+      {
+        "line": 12,
+        "text": "    Conversation,"
+      },
+      {
+        "line": 36,
+        "text": "    conversations: int"
+      },
+      {
+        "line": 53,
+        "text": "_CONVERSATIONS = ("
+      },
+      {
+        "line": 159,
+        "text": "                \"Capture the reviewer, review date, system scope, exported access list, exceptions \""
+      },
+      {
+        "line": 194,
+        "text": "        \"Database migration rollout\","
+      },
+      {
+        "line": 229,
+        "text": "    db: Session,"
+      },
+      {
+        "line": 262,
+        "text": "def _upsert_conversation("
+      },
+      {
+        "line": 263,
+        "text": "    db: Session,"
+      },
+      {
+        "line": 265,
+        "text": "    conversation_id: str,"
+      },
+      {
+        "line": 270,
+        "text": ") -> Conversation:"
+      },
+      {
+        "line": 271,
+        "text": "    conversation = db.get(Conversation, conversation_id)"
+      },
+      {
+        "line": 272,
+        "text": "    if conversation is not None and conversation.company_id != DEMO_COMPANY_ID:"
+      },
+      {
+        "line": 274,
+        "text": "            f\"Demo conversation ID {conversation_id!r} belongs to another company\""
+      },
+      {
+        "line": 276,
+        "text": "    if conversation is None:"
+      },
+      {
+        "line": 277,
+        "text": "        conversation = Conversation(id=conversation_id, company_id=DEMO_COMPANY_ID)"
+      },
+      {
+        "line": 278,
+        "text": "        db.add(conversation)"
+      },
+      {
+        "line": 279,
+        "text": "    conversation.user_id = user_id"
+      },
+      {
+        "line": 280,
+        "text": "    conversation.title = title"
+      },
+      {
+        "line": 281,
+        "text": "    conversation.created_at = created_at"
+      },
+      {
+        "line": 282,
+        "text": "    conversation.updated_at = updated_at"
+      },
+      {
+        "line": 283,
+        "text": "    return conversation"
+      },
+      {
+        "line": 287,
+        "text": "    db: Session,"
+      },
+      {
+        "line": 290,
+        "text": "    conversation_id: str,"
+      },
+      {
+        "line": 302,
+        "text": "    message.conversation_id = conversation_id"
+      },
+      {
+        "line": 312,
+        "text": "    db: Session,"
+      },
+      {
+        "line": 333,
+        "text": "def seed_demo_data(db: Session, settings: Settings) -> DemoSeedSummary:"
+      },
+      {
+        "line": 417,
+        "text": "    for conversation_key, employee_key, title, days_ago, messages in _CONVERSATIONS:"
+      },
+      {
+        "line": 418,
+        "text": "        conversation_id = _seed_id(f\"conversation:{conversation_key}\")"
+      },
+      {
+        "line": 421,
+        "text": "        _upsert_conversation("
+      },
+      {
+        "line": 423,
+        "text": "            conversation_id=conversation_id,"
+      },
+      {
+        "line": 435,
+        "text": "                message_id=_seed_id(f\"message:{conversation_key}:{index}\"),"
+      },
+      {
+        "line": 436,
+        "text": "                conversation_id=conversation_id,"
+      },
+      {
+        "line": 445,
+        "text": "            event_id=_seed_id(f\"audit:conversation:{conversation_key}:completed\"),"
+      },
+      {
+        "line": 449,
+        "text": "                \"conversation_id\": conversation_id,"
+      }
+    ],
+    "src/chat_backend/queued_inference.py": [
+      {
+        "line": 12,
+        "text": "from sqlalchemy.orm import Session"
+      },
+      {
+        "line": 31,
+        "text": "from .queued_result_storage import store_large_queued_result"
+      },
+      {
+        "line": 179,
+        "text": "def recover_interrupted_jobs(db: Session) -> int:"
+      },
+      {
+        "line": 206,
+        "text": "def _fair_company_ids(db: Session, company_ids: list[str], now) -> list[str]:"
+      },
+      {
+        "line": 231,
+        "text": "    db: Session, settings: Settings, worker_token: str | None = None"
+      },
+      {
+        "line": 287,
+        "text": "def renew_job_lease(db: Session, job_id: str, worker_token: str, settings: Settings) -> bool:"
+      },
+      {
+        "line": 307,
+        "text": "        db: Session,"
+      },
+      {
+        "line": 312,
+        "text": "        renew: Callable[[Session, str, str, Settings], bool] = renew_job_lease,"
+      },
+      {
+        "line": 342,
+        "text": "                with Session(self._bind, expire_on_commit=False) as heartbeat_db:"
+      },
+      {
+        "line": 376,
+        "text": "    db: Session,"
+      },
+      {
+        "line": 426,
+        "text": "    db: Session,"
+      },
+      {
+        "line": 636,
+        "text": "        with Session(self.engine, expire_on_commit=False) as db:"
+      }
+    ],
+    "src/chat_backend/database.py": [
+      {
+        "line": 4,
+        "text": "from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker"
+      },
+      {
+        "line": 6,
+        "text": "from .database_readiness import ("
+      },
+      {
+        "line": 7,
+        "text": "    DatabaseRuntimeConfig,"
+      },
+      {
+        "line": 19,
+        "text": "def build_engine(database_url: str, config: DatabaseRuntimeConfig | None = None) -> Engine:"
+      },
+      {
+        "line": 20,
+        "text": "    runtime_config = config or DatabaseRuntimeConfig(url=database_url)"
+      },
+      {
+        "line": 21,
+        "text": "    normalized_url = normalize_postgresql_url(database_url)"
+      },
+      {
+        "line": 24,
+        "text": "    if runtime_config.is_sqlite:"
+      },
+      {
+        "line": 27,
+        "text": "        def enable_sqlite_foreign_keys(dbapi_connection, _connection_record) -> None:"
+      },
+      {
+        "line": 36,
+        "text": "engine = build_engine(_settings.database_url, runtime_config_from_settings(_settings))"
+      },
+      {
+        "line": 37,
+        "text": "SessionLocal = sessionmaker(bind=engine, expire_on_commit=False, autoflush=False)"
+      },
+      {
+        "line": 40,
+        "text": "def get_db() -> Generator[Session, None, None]:"
+      },
+      {
+        "line": 41,
+        "text": "    with SessionLocal() as session:"
+      },
+      {
+        "line": 42,
+        "text": "        yield session"
+      }
+    ],
+    "src/chat_backend/settings.py": [
+      {
+        "line": 24,
+        "text": "        \"## Autonomy and persistence\","
+      },
+      {
+        "line": 26,
+        "text": "        \"Have autonomy. Persist to completing a task.\","
+      },
+      {
+        "line": 34,
+        "text": "            \"Completing a payment, deleting a database, sending an email.\""
+      },
+      {
+        "line": 80,
+        "text": "    database_url: str = \"sqlite:///./company_chat.db\""
+      },
+      {
+        "line": 87,
+        "text": "    # Deprecated compatibility setting. Refresh sessions are no longer capped."
+      },
+      {
+        "line": 88,
+        "text": "    max_active_refresh_sessions_per_user: int = Field(default=5, ge=1, le=100)"
+      },
+      {
+        "line": 111,
+        "text": "    account_export_token: str | None = Field(default=None, min_length=32)"
+      },
+      {
+        "line": 124,
+        "text": "    chat_history_messages: int = Field(default=50, ge=1, le=500)"
+      },
+      {
+        "line": 134,
+        "text": "    queued_inference_object_storage_backend: Literal[\"local\", \"s3\"] = \"local\""
+      },
+      {
+        "line": 135,
+        "text": "    queued_inference_object_storage_local_path: str = \"./queued-results\""
+      },
+      {
+        "line": 169,
+        "text": "    lingbot_session_ttl_seconds: int = Field(default=900, ge=60, le=3600)"
+      }
+    ],
+    "src/chat_backend/database_readiness.py": [
+      {
+        "line": 1,
+        "text": "\"\"\"Database readiness helpers for horizontally scaled deployments.\"\"\""
+      },
+      {
+        "line": 14,
+        "text": "class DatabaseRuntimeConfig:"
+      },
+      {
+        "line": 24,
+        "text": "    def is_sqlite(self) -> bool:"
+      },
+      {
+        "line": 25,
+        "text": "        return make_url(self.url).drivername.startswith(\"sqlite\")"
+      },
+      {
+        "line": 32,
+        "text": "def runtime_config_from_settings(settings: Any) -> DatabaseRuntimeConfig:"
+      },
+      {
+        "line": 33,
+        "text": "    return DatabaseRuntimeConfig("
+      },
+      {
+        "line": 34,
+        "text": "        url=settings.database_url,"
+      },
+      {
+        "line": 37,
+        "text": "        pool_size=int(getattr(settings, \"database_pool_size\", 5)),"
+      },
+      {
+        "line": 38,
+        "text": "        max_overflow=int(getattr(settings, \"database_max_overflow\", 10)),"
+      },
+      {
+        "line": 39,
+        "text": "        pool_timeout=int(getattr(settings, \"database_pool_timeout_seconds\", 30)),"
+      },
+      {
+        "line": 40,
+        "text": "        pool_recycle=int(getattr(settings, \"database_pool_recycle_seconds\", 1800)),"
+      },
+      {
+        "line": 44,
+        "text": "def validate_database_runtime(config: DatabaseRuntimeConfig) -> None:"
+      },
+      {
+        "line": 46,
+        "text": "        if config.is_sqlite:"
+      },
+      {
+        "line": 48,
+        "text": "                \"Production DATABASE_URL must use PostgreSQL for horizontal API/worker scale. \""
+      },
+      {
+        "line": 49,
+        "text": "                \"SQLite is only supported for local development and tests.\""
+      },
+      {
+        "line": 52,
+        "text": "            raise RuntimeError(\"Production DATABASE_URL must use a PostgreSQL driver.\")"
+      },
+      {
+        "line": 54,
+        "text": "        raise RuntimeError(\"Database pool settings must be non-negative integers.\")"
+      },
+      {
+        "line": 57,
+        "text": "def engine_kwargs(config: DatabaseRuntimeConfig) -> dict[str, Any]:"
+      },
+      {
+        "line": 58,
+        "text": "    validate_database_runtime(config)"
+      },
+      {
+        "line": 59,
+        "text": "    if config.is_sqlite:"
+      },
+      {
+        "line": 70,
+        "text": "def redact_database_url(url: str) -> str:"
+      },
+      {
+        "line": 82,
+        "text": "def migration_command(database_url: str, *, revision: str = \"head\") -> str:"
+      },
+      {
+        "line": 83,
+        "text": "    safe_url = redact_database_url(database_url)"
+      },
+      {
+        "line": 84,
+        "text": "    return f\"DATABASE_URL='{safe_url}' alembic upgrade {revision}\""
+      },
+      {
+        "line": 101,
+        "text": "def check_database_readiness(engine: Engine) -> dict[str, str]:"
+      }
+    ],
+    "src/chat_backend/billing_reconciliation.py": [
+      {
+        "line": 10,
+        "text": "from sqlalchemy.orm import Session"
+      },
+      {
+        "line": 51,
+        "text": "def reconcile_billing(db: Session) -> ReconciliationReport:"
+      }
+    ],
+    "src/chat_backend/routers/playground.py": [
+      {
+        "line": 8,
+        "text": "from sqlalchemy.orm import Session"
+      },
+      {
+        "line": 20,
+        "text": "from ..database import get_db"
+      },
+      {
+        "line": 110,
+        "text": "    db: Session = Depends(get_db),"
+      }
+    ],
+    "src/chat_backend/routers/video.py": [
+      {
+        "line": 14,
+        "text": "from sqlalchemy.orm import Session"
+      },
+      {
+        "line": 22,
+        "text": "from ..database import get_db"
+      },
+      {
+        "line": 129,
+        "text": "def _owned(db: Session, api_key: DeveloperApiKey, job_id: str) -> VideoGenerationJob:"
+      },
+      {
+        "line": 189,
+        "text": "        # A database record can outlive a worker restart. There is no remote"
+      },
+      {
+        "line": 316,
+        "text": "    db: Session = Depends(get_db),"
+      },
+      {
+        "line": 469,
+        "text": "    db: Session = Depends(get_db),"
+      },
+      {
+        "line": 486,
+        "text": "    db: Session = Depends(get_db),"
+      },
+      {
+        "line": 508,
+        "text": "    db: Session = Depends(get_db),"
+      },
+      {
+        "line": 579,
+        "text": "    db: Session = Depends(get_db),"
+      }
+    ],
+    "src/chat_backend/routers/actions.py": [
+      {
+        "line": 32,
+        "text": "class SessionRequest(StrictModel):"
+      },
+      {
+        "line": 111,
+        "text": "    allowed = {\"invalid_session_state\", \"lingbot_busy\", \"session_not_found\"}"
+      },
+      {
+        "line": 138,
+        "text": "            404: \"session_not_found\","
+      },
+      {
+        "line": 189,
+        "text": "                    \"exclusive_session_seconds\": settings.lingbot_session_ttl_seconds,"
+      },
+      {
+        "line": 196,
+        "text": "@router.post(\"/sessions\", status_code=status.HTTP_201_CREATED)"
+      },
+      {
+        "line": 197,
+        "text": "async def create_session("
+      },
+      {
+        "line": 198,
+        "text": "    payload: SessionRequest,"
+      },
+      {
+        "line": 215,
+        "text": "        \"/v1/lingbot/sessions\","
+      },
+      {
+        "line": 220,
+        "text": "@router.post(\"/sessions/{session_id}/predictions\")"
+      },
+      {
+        "line": 222,
+        "text": "    session_id: UUID,"
+      },
+      {
+        "line": 233,
+        "text": "        f\"/v1/lingbot/sessions/{str(session_id)}/predictions\","
+      },
+      {
+        "line": 238,
+        "text": "@router.post(\"/sessions/{session_id}/cache\")"
+      },
+      {
+        "line": 240,
+        "text": "    session_id: UUID,"
+      },
+      {
+        "line": 251,
+        "text": "        f\"/v1/lingbot/sessions/{str(session_id)}/cache\","
+      },
+      {
+        "line": 256,
+        "text": "@router.delete(\"/sessions/{session_id}\")"
+      },
+      {
+        "line": 257,
+        "text": "async def close_session("
+      },
+      {
+        "line": 258,
+        "text": "    session_id: UUID,"
+      },
+      {
+        "line": 268,
+        "text": "        f\"/v1/lingbot/sessions/{str(session_id)}\","
+      }
+    ],
+    "src/chat_backend/routers/openai_api.py": [
+      {
+        "line": 12,
+        "text": "from sqlalchemy.orm import Session"
+      },
+      {
+        "line": 29,
+        "text": "from ..database import get_db"
+      },
+      {
+        "line": 178,
+        "text": "    db: Session,"
+      },
+      {
+        "line": 343,
+        "text": "    db: Session = Depends(get_db),"
+      }
+    ],
+    "src/chat_backend/routers/operator.py": [
+      {
+        "line": 6,
+        "text": "from sqlalchemy.orm import Session"
+      },
+      {
+        "line": 14,
+        "text": "from ..database import get_db"
+      },
+      {
+        "line": 24,
+        "text": "def require_export_token("
+      },
+      {
+        "line": 28,
+        "text": "    configured = settings.account_export_token"
+      },
+      {
+        "line": 35,
+        "text": "        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=\"Invalid export token\")"
+      },
+      {
+        "line": 62,
+        "text": "    db: Session = Depends(get_db),"
+      },
+      {
+        "line": 109,
+        "text": "@router.get(\"/account-activity\", dependencies=[Depends(require_export_token)])"
+      },
+      {
+        "line": 110,
+        "text": "def account_activity_export(db: Session = Depends(get_db)) -> dict:"
+      },
+      {
+        "line": 118,
+        "text": "            BillingLedgerEntry.external_reference.like(\"stripe-checkout-session:%\"),"
+      },
+      {
+        "line": 140,
+        "text": "            BillingLedgerEntry.external_reference.like(\"stripe-checkout-session:%\"),"
+      }
+    ],
+    "src/chat_backend/routers/chat.py": [
+      {
+        "line": 6,
+        "text": "from sqlalchemy.orm import Session"
+      },
+      {
+        "line": 10,
+        "text": "from ..database import get_db"
+      },
+      {
+        "line": 12,
+        "text": "from ..models import AuditEvent, Conversation, Message, MessageRole, User, utc_now"
+      },
+      {
+        "line": 16,
+        "text": "    ConversationCreateRequest,"
+      },
+      {
+        "line": 17,
+        "text": "    ConversationPublic,"
+      },
+      {
+        "line": 18,
+        "text": "    ConversationTranscript,"
+      },
+      {
+        "line": 30,
+        "text": "def _owned_conversation(db: Session, conversation_id: str, user: User) -> Conversation:"
+      },
+      {
+        "line": 31,
+        "text": "    conversation = db.scalar("
+      },
+      {
+        "line": 32,
+        "text": "        select(Conversation).where("
+      },
+      {
+        "line": 33,
+        "text": "            Conversation.id == conversation_id,"
+      },
+      {
+        "line": 34,
+        "text": "            Conversation.user_id == user.id,"
+      },
+      {
+        "line": 35,
+        "text": "            Conversation.company_id == user.company_id,"
+      },
+      {
+        "line": 38,
+        "text": "    if conversation is None:"
+      },
+      {
+        "line": 39,
+        "text": "        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=\"Conversation not found\")"
+      },
+      {
+        "line": 40,
+        "text": "    return conversation"
+      },
+      {
+        "line": 43,
+        "text": "def _new_conversation(db: Session, user: User, title: str | None = None) -> Conversation:"
+      },
+      {
+        "line": 44,
+        "text": "    conversation = Conversation("
+      },
+      {
+        "line": 45,
+        "text": "        company_id=user.company_id, user_id=user.id, title=title or \"New conversation\""
+      },
+      {
+        "line": 47,
+        "text": "    db.add(conversation)"
+      },
+      {
+        "line": 49,
+        "text": "    return conversation"
+      },
+      {
+        "line": 54,
+        "text": "    db: Session,"
+      },
+      {
+        "line": 56,
+        "text": "    conversation: Conversation,"
+      },
+      {
+        "line": 71,
+        "text": "                Message.conversation_id == conversation.id,"
+      },
+      {
+        "line": 77,
+        "text": "    if previous_count == 0 and conversation.title == \"New conversation\":"
+      },
+      {
+        "line": 78,
+        "text": "        conversation.title = content[:80] + (\"\u2026\" if len(content) > 80 else \"\")"
+      },
+      {
+        "line": 82,
+        "text": "        conversation_id=conversation.id,"
+      },
+      {
+        "line": 86,
+        "text": "    conversation.updated_at = utc_now()"
+      },
+      {
+        "line": 90,
+        "text": "    history_rows = list("
+      },
+      {
+        "line": 94,
+        "text": "                Message.conversation_id == conversation.id,"
+      },
+      {
+        "line": 98,
+        "text": "            .limit(settings.chat_history_messages)"
+      },
+      {
+        "line": 101,
+        "text": "    history = ["
+      },
+      {
+        "line": 103,
+        "text": "        *[{\"role\": message.role, \"content\": message.content} for message in reversed(history_rows)],"
+      },
+      {
+        "line": 108,
+        "text": "        reply = provider.generate(history, model=model)"
+      },
+      {
+        "line": 110,
+        "text": "        logger.exception(\"Chat provider failed for conversation %s\", conversation.id)"
+      },
+      {
+        "line": 116,
+        "text": "                details={\"conversation_id\": conversation.id},"
+      }
+    ],
+    "src/chat_backend/routers/model_interest.py": [
+      {
+        "line": 4,
+        "text": "from sqlalchemy.orm import Session"
+      },
+      {
+        "line": 6,
+        "text": "from ..database import get_db"
+      },
+      {
+        "line": 43,
+        "text": "    db: Session = Depends(get_db),"
+      }
+    ],
+    "src/chat_backend/routers/developer.py": [
+      {
+        "line": 9,
+        "text": "from sqlalchemy.orm import Session"
+      },
+      {
+        "line": 25,
+        "text": "from ..database import get_db"
+      },
+      {
+        "line": 164,
+        "text": "    db: Session = Depends(get_db),"
+      },
+      {
+        "line": 225,
+        "text": "    query[\"session_id\"] = \"{CHECKOUT_SESSION_ID}\""
+      },
+      {
+        "line": 228,
+        "text": "    encoded_query = urlencode(query).replace(\"%7BCHECKOUT_SESSION_ID%7D\", \"{CHECKOUT_SESSION_ID}\")"
+      },
+      {
+        "line": 232,
+        "text": "def _stripe_session_dict(session: object) -> dict:"
+      },
+      {
+        "line": 233,
+        "text": "    if hasattr(session, \"to_dict\"):"
+      },
+      {
+        "line": 234,
+        "text": "        session = session.to_dict()"
+      },
+      {
+        "line": 235,
+        "text": "    if not isinstance(session, dict):"
+      },
+      {
+        "line": 236,
+        "text": "        raise HTTPException(status_code=400, detail=\"Stripe checkout session is invalid\")"
+      },
+      {
+        "line": 237,
+        "text": "    return session"
+      },
+      {
+        "line": 240,
+        "text": "def _credit_paid_stripe_session("
+      },
+      {
+        "line": 241,
+        "text": "    db: Session,"
+      },
+      {
+        "line": 242,
+        "text": "    session: dict,"
+      },
+      {
+        "line": 247,
+        "text": "    if session.get(\"payment_status\") != \"paid\":"
+      },
+      {
+        "line": 249,
+        "text": "    company_id = (session.get(\"metadata\") or {}).get(\"company_id\") or session.get("
+      },
+      {
+        "line": 252,
+        "text": "    amount_total = session.get(\"amount_total\")"
+      },
+      {
+        "line": 253,
+        "text": "    currency = session.get(\"currency\")"
+      },
+      {
+        "line": 254,
+        "text": "    session_id = session.get(\"id\")"
+      },
+      {
+        "line": 256,
+        "text": "        raise HTTPException(status_code=404, detail=\"Checkout session not found\")"
+      },
+      {
+        "line": 259,
+        "text": "        or not session_id"
+      },
+      {
+        "line": 266,
+        "text": "            detail=\"Stripe checkout session is missing trusted payment data\","
+      },
+      {
+        "line": 272,
+        "text": "        external_reference=f\"stripe-checkout-session:{session_id}\","
+      },
+      {
+        "line": 273,
+        "text": "        description=f\"Stripe Checkout top-up {session_id}\","
+      },
+      {
+        "line": 279,
+        "text": "    payg, settings: Settings, *, user: User | None = None, db: Session | None = None"
+      },
+      {
+        "line": 345,
+        "text": "@router.post(\"/billing/checkout-sessions\", response_model=CheckoutTopUpResponse)"
+      },
+      {
+        "line": 346,
+        "text": "def create_checkout_session("
+      },
+      {
+        "line": 361,
+        "text": "        session = stripe.checkout.Session.create("
+      },
+      {
+        "line": 383,
+        "text": "            status_code=502, detail=\"Stripe checkout session could not be created\""
+      },
+      {
+        "line": 385,
+        "text": "    return CheckoutTopUpResponse(checkout_session_id=session.id, checkout_url=session.url)"
+      },
+      {
+        "line": 388,
+        "text": "@router.post(\"/billing/checkout-sessions/{session_id}/confirm\")"
+      },
+      {
+        "line": 389,
+        "text": "def confirm_checkout_session("
+      },
+      {
+        "line": 390,
+        "text": "    session_id: str,"
+      },
+      {
+        "line": 392,
+        "text": "    db: Session = Depends(get_db),"
+      },
+      {
+        "line": 399,
+        "text": "        session = stripe.checkout.Session.retrieve(session_id, api_key=settings.stripe_secret_key)"
+      }
+    ],
+    "src/chat_backend/routers/queued_inference.py": [
+      {
+        "line": 9,
+        "text": "from sqlalchemy.orm import Session"
+      },
+      {
+        "line": 19,
+        "text": "from ..database import get_db"
+      },
+      {
+        "line": 29,
+        "text": "from ..queued_result_storage import load_queued_result"
+      },
+      {
+        "line": 55,
+        "text": "    db: Session = Depends(get_db),"
+      },
+      {
+        "line": 108,
+        "text": "    \"\"\"SQLite drops timezone metadata, so restore the API's UTC-aware contract on read.\"\"\""
+      },
+      {
+        "line": 127,
+        "text": "def _owned_job(db: Session, job_id: str, actor: QueueActor) -> QueuedInferenceJob:"
+      },
+      {
+        "line": 192,
+        "text": "    db: Session,"
+      },
+      {
+        "line": 228,
+        "text": "def _enforce_queue_caps(db: Session, company_id: str, new_jobs: int, settings: Settings) -> None:"
+      },
+      {
+        "line": 262,
+        "text": "            detail=\"Queued inference result storage limit exceeded for this workspace.\","
+      },
+      {
+        "line": 266,
+        "text": "def _require_shared_result_storage(settings: Settings) -> None:"
+      },
+      {
+        "line": 270,
+        "text": "        and settings.queued_inference_object_storage_backend != \"s3\""
+      },
+      {
+        "line": 275,
+        "text": "                \"Queued inference requires shared S3-compatible result storage \""
+      },
+      {
+        "line": 285,
+        "text": "    db: Session = Depends(get_db),"
+      },
+      {
+        "line": 290,
+        "text": "    _require_shared_result_storage(settings)"
+      },
+      {
+        "line": 325,
+        "text": "    db: Session = Depends(get_db),"
+      },
+      {
+        "line": 331,
+        "text": "    _require_shared_result_storage(settings)"
+      },
+      {
+        "line": 390,
+        "text": "    db: Session = Depends(get_db),"
+      },
+      {
+        "line": 423,
+        "text": "    db: Session = Depends(get_db),"
+      },
+      {
+        "line": 450,
+        "text": "    db: Session = Depends(get_db),"
+      },
+      {
+        "line": 512,
+        "text": "    db: Session = Depends(get_db),"
+      }
+    ],
+    "src/chat_backend/routers/admin.py": [
+      {
+        "line": 5,
+        "text": "from sqlalchemy.orm import Session"
+      },
+      {
+        "line": 7,
+        "text": "from ..database import get_db"
+      },
+      {
+        "line": 8,
+        "text": "from ..models import AuditEvent, Conversation, InviteCode, Message, User, UserRole, utc_now"
+      },
+      {
+        "line": 10,
+        "text": "    AdminConversationItem,"
+      },
+      {
+        "line": 12,
+        "text": "    ConversationPublic,"
+      },
+      {
+        "line": 13,
+        "text": "    ConversationTranscript,"
+      },
+      {
+        "line": 21,
+        "text": "    PaginatedConversations,"
+      },
+      {
+        "line": 65,
+        "text": "    db: Session = Depends(get_db),"
+      },
+      {
+        "line": 111,
+        "text": "    db: Session = Depends(get_db),"
+      },
+      {
+        "line": 127,
+        "text": "    db: Session = Depends(get_db),"
+      },
+      {
+        "line": 157,
+        "text": "    db: Session = Depends(get_db),"
+      },
+      {
+        "line": 175,
+        "text": "            func.count(func.distinct(Conversation.id)).label(\"conversation_count\"),"
+      },
+      {
+        "line": 179,
+        "text": "            Conversation,"
+      },
+      {
+        "line": 181,
+        "text": "                Conversation.user_id == User.id,"
+      },
+      {
+        "line": 182,
+        "text": "                Conversation.company_id == admin.company_id,"
+      },
+      {
+        "line": 188,
+        "text": "                Message.conversation_id == Conversation.id,"
+      },
+      {
+        "line": 202,
+        "text": "                conversation_count=conversation_count,"
+      },
+      {
+        "line": 205,
+        "text": "            for user, conversation_count, message_count in rows"
+      },
+      {
+        "line": 213,
+        "text": "@router.get(\"/conversations\", response_model=PaginatedConversations)"
+      },
+      {
+        "line": 214,
+        "text": "def list_company_conversations("
+      },
+      {
+        "line": 220,
+        "text": "    db: Session = Depends(get_db),"
+      },
+      {
+        "line": 221,
+        "text": ") -> PaginatedConversations:"
+      },
+      {
+        "line": 222,
+        "text": "    filters = [Conversation.company_id == admin.company_id]"
+      },
+      {
+        "line": 224,
+        "text": "        filters.append(Conversation.user_id == user_id)"
+      },
+      {
+        "line": 227,
+        "text": "        filters.append(Conversation.title.ilike(f\"%{escaped}%\", escape=\"\\\\\"))"
+      },
+      {
+        "line": 231,
+        "text": "            select(func.count(Conversation.id))"
+      },
+      {
+        "line": 232,
+        "text": "            .join(User, User.id == Conversation.user_id)"
+      },
+      {
+        "line": 238,
+        "text": "        select(Conversation, User, func.count(Message.id).label(\"message_count\"))"
+      },
+      {
+        "line": 239,
+        "text": "        .join(User, User.id == Conversation.user_id)"
+      },
+      {
+        "line": 243,
+        "text": "                Message.conversation_id == Conversation.id,"
+      },
+      {
+        "line": 248,
+        "text": "        .group_by(Conversation.id, User.id)"
+      },
+      {
+        "line": 249,
+        "text": "        .order_by(Conversation.updated_at.desc())"
+      },
+      {
+        "line": 253,
+        "text": "    return PaginatedConversations("
+      },
+      {
+        "line": 255,
+        "text": "            AdminConversationItem("
+      },
+      {
+        "line": 256,
+        "text": "                **ConversationPublic.model_validate(conversation).model_dump("
+      }
+    ],
+    "src/chat_backend/routers/auth.py": [
+      {
+        "line": 9,
+        "text": "from sqlalchemy.orm import Session"
+      },
+      {
+        "line": 16,
+        "text": "from ..database import get_db"
+      },
+      {
+        "line": 26,
+        "text": "    RefreshSession,"
+      },
+      {
+        "line": 97,
+        "text": "def _issue_refresh_session(db: Session, user: User, response: Response, settings: Settings) -> None:"
+      },
+      {
+        "line": 100,
+        "text": "        delete(RefreshSession)"
+      },
+      {
+        "line": 101,
+        "text": "        .where(RefreshSession.expires_at <= now)"
+      },
+      {
+        "line": 102,
+        "text": "        .execution_options(synchronize_session=False)"
+      },
+      {
+        "line": 107,
+        "text": "        RefreshSession("
+      },
+      {
+        "line": 148,
+        "text": "def _cleanup_challenges(db: Session, now: datetime, settings: Settings) -> None:"
+      },
+      {
+        "line": 177,
+        "text": "    db: Session = Depends(get_db),"
+      },
+      {
+        "line": 209,
+        "text": "        .execution_options(synchronize_session=False)"
+      },
+      {
+        "line": 246,
+        "text": "    db: Session = Depends(get_db),"
+      },
+      {
+        "line": 315,
+        "text": "    _issue_refresh_session(db, admin, response, settings)"
+      },
+      {
+        "line": 326,
+        "text": "    db: Session = Depends(get_db),"
+      },
+      {
+        "line": 375,
+        "text": "        .execution_options(synchronize_session=False)"
+      },
+      {
+        "line": 404,
+        "text": "        # The challenge was persisted before delivery so a sent code can never race a"
+      },
+      {
+        "line": 421,
+        "text": "    db: Session = Depends(get_db),"
+      },
+      {
+        "line": 475,
+        "text": "    # Conditional UPDATE makes one-time codes safe even on databases where"
+      },
+      {
+        "line": 476,
+        "text": "    # SELECT ... FOR UPDATE is unavailable (notably local SQLite)."
+      },
+      {
+        "line": 486,
+        "text": "        .execution_options(synchronize_session=False)"
+      },
+      {
+        "line": 520,
+        "text": "    _issue_refresh_session(db, employee, response, settings)"
+      },
+      {
+        "line": 531,
+        "text": "    db: Session = Depends(get_db),"
+      },
+      {
+        "line": 565,
+        "text": "        .execution_options(synchronize_session=False)"
+      },
+      {
+        "line": 613,
+        "text": "    db: Session = Depends(get_db),"
+      },
+      {
+        "line": 649,
+        "text": "        .execution_options(synchronize_session=False)"
+      },
+      {
+        "line": 659,
+        "text": "        update(RefreshSession)"
+      },
+      {
+        "line": 660,
+        "text": "        .where(RefreshSession.user_id == user.id, RefreshSession.revoked_at.is_(None))"
+      },
+      {
+        "line": 662,
+        "text": "        .execution_options(synchronize_session=False)"
+      },
+      {
+        "line": 674,
+        "text": "    _issue_refresh_session(db, user, response, settings)"
+      },
+      {
+        "line": 688,
+        "text": "    db: Session = Depends(get_db),"
+      },
+      {
+        "line": 810,
+        "text": "    _issue_refresh_session(db, user, response, settings)"
+      },
+      {
+        "line": 818,
+        "text": "    db: Session = Depends(get_db),"
+      },
+      {
+        "line": 846,
+        "text": "    _issue_refresh_session(db, user, response, settings)"
+      },
+      {
+        "line": 851,
+        "text": "def refresh_session("
+      },
+      {
+        "line": 854,
+        "text": "    db: Session = Depends(get_db),"
+      }
+    ],
+    "src/chat_backend/routers/feedback.py": [
+      {
+        "line": 4,
+        "text": "from sqlalchemy.orm import Session"
+      },
+      {
+        "line": 6,
+        "text": "from ..database import get_db"
+      },
+      {
+        "line": 41,
+        "text": "    db: Session = Depends(get_db),"
+      }
+    ],
+    "src/chat_backend/demo_static/demo.js": [
+      {
+        "line": 8,
+        "text": "  const tokenStorageKey = document.body.dataset.tokenStorageKey || \"trustai-demo-token\";"
+      },
+      {
+        "line": 28,
+        "text": "    const dashboardToken = sessionStorage.getItem(tokenStorageKey) || \"\";"
+      },
+      {
+        "line": 32,
+        "text": "      const productSession = JSON.parse(sessionStorage.getItem(\"trust-ai:auth:v1\") || \"null\");"
+      },
+      {
+        "line": 33,
+        "text": "      if (productSession?.user?.role === \"admin\" && typeof productSession.accessToken === \"string\") {"
+      },
+      {
+        "line": 34,
+        "text": "        return productSession.accessToken;"
+      },
+      {
+        "line": 37,
+        "text": "      // Fall back to the dashboard-specific token if the product session is malformed."
+      },
+      {
+        "line": 46,
+        "text": "    conversations: [],"
+      },
+      {
+        "line": 57,
+        "text": "  // but hide it synchronously when an existing session is being restored."
+      },
+      {
+        "line": 75,
+        "text": "    logs: [\"Chat logs\", \"Chat logs by team member\", \"Choose a team member to review all of their conversations.\"],"
+      },
+      {
+        "line": 129,
+        "text": "      throw new Error(\"Your administrator session expired. Please sign in again.\");"
+      },
+      {
+        "line": 160,
+        "text": "      const [users, conversations, logs, invites, activity] = await Promise.all(["
+      },
+      {
+        "line": 162,
+        "text": "        request(`${apiBase}/admin/conversations?limit=100`),"
+      },
+      {
+        "line": 170,
+        "text": "      state.conversations = conversations.items;"
+      },
+      {
+        "line": 204,
+        "text": "  function prepareAiChatSession() {"
+      },
+      {
+        "line": 206,
+        "text": "    sessionStorage.setItem(\"trust-ai:auth:v1\", JSON.stringify({"
+      },
+      {
+        "line": 211,
+        "text": "    if (isDemoMode) sessionStorage.setItem(\"trustai-demo-chat-mode\", state.token);"
+      },
+      {
+        "line": 212,
+        "text": "    else sessionStorage.removeItem(\"trustai-demo-chat-mode\");"
+      },
+      {
+        "line": 216,
+        "text": "    sessionStorage.removeItem(tokenStorageKey);"
+      },
+      {
+        "line": 224,
+        "text": "    sessionStorage.removeItem(tokenStorageKey);"
+      },
+      {
+        "line": 225,
+        "text": "    sessionStorage.removeItem(\"trustai-admin-token\");"
+      },
+      {
+        "line": 226,
+        "text": "    sessionStorage.removeItem(\"trustai-demo-token\");"
+      },
+      {
+        "line": 227,
+        "text": "    sessionStorage.removeItem(\"trustai-demo-chat-mode\");"
+      },
+      {
+        "line": 228,
+        "text": "    sessionStorage.removeItem(\"trust-ai:auth:v1\");"
+      },
+      {
+        "line": 250,
+        "text": "  function logsTable(logs, includeConversation = true) {"
+      },
+      {
+        "line": 252,
+        "text": "    return `<div class=\"table-scroll\"><table><thead><tr><th>Team member</th>${includeConversation ? \"<th>Conversation</th>\" : \"\"}<th>Role</th><th>Message preview</th><th>Time</th></tr></thead><tbody>${logs.map((log) => `"
+      },
+      {
+        "line": 255,
+        "text": "        ${includeConversation ? `<td>${escapeHtml(log.conversation_title)}</td>` : \"\"}"
+      },
+      {
+        "line": 266,
+        "text": "      .map((user) => `<div class=\"activity-row\"><span class=\"activity-avatar\">${escapeHtml(initials(user.name))}</span><span><strong>${escapeHtml(user.name)}</strong><small>${escapeHtml(user.conversation_count)} conversations \u00b7 ${escapeHtml(user.message_count)} messages</small></span><small>${escape"
+      },
+      {
+        "line": 272,
+        "text": "        ${metricCard(\"Conversations\", state.conversations.length, \"\u25eb\", \"Across product, security, and engineering\")}"
+      },
+      {
+        "line": 273,
+        "text": "        ${metricCard(\"Logged messages\", state.logs.length, \"\u25a4\", \"Complete, company-scoped history\")}"
+      },
+      {
+        "line": 277,
+        "text": "        <article class=\"panel\"><header class=\"panel-header\"><div><h2>Team adoption</h2><p>Conversation and message volume</p></div><button data-jump=\"users\">View team \u2192</button></header><div class=\"activity-list\">${userActivity}</div></article>"
+      },
+      {
+        "line": 287,
+        "text": "    state.conversations.forEach((conversation) => {"
+      },
+      {
+        "line": 288,
+        "text": "      const member = members.get(conversation.user_id) || {"
+      },
+      {
+        "line": 289,
+        "text": "        id: conversation.user_id,"
+      },
+      {
+        "line": 290,
+        "text": "        name: conversation.user_name,"
+      },
+      {
+        "line": 291,
+        "text": "        email: conversation.user_email,"
+      }
+    ]
+  },
+  "/home/ubuntu/apps/onetriangle/releases/34c2d9499979f51008fabbc713827da00abef82a/frontend_top": [],
+  "/home/ubuntu/apps/onetriangle/releases/34c2d9499979f51008fabbc713827da00abef82a/frontend_persistence": {},
+  "/home/ubuntu/deepseek-gateway_top": [],
+  "/home/ubuntu/deepseek-gateway_persistence": {},
+  "/home/ubuntu/onetriangle-inference-endpoint-20261007/demos/onetriangle-transfer/server.py_event_logic": [
+    {
+      "line": 327,
+      "text": "            raise APIError(\n                409, \"GPU worker is busy. Retry after the current operation completes.\"\n            )\n        try:\n            result = getattr(self.engine, action)(**(payload or {}))\n            self.results.mkdir(parents=True, exist_ok=True)\n            with self.log_lock, (self.results / \"events.jsonl\").open(\"a\") as stream:\n                stream.write(\n                    json.dumps(\n                        {\"time\": time.time(), \"action\": action, \"result\": result}\n                    )\n                    + \"\\n\"\n                )\n            return result\n        finally:\n            self.operation_lock.release()\n\n    def chat_health(self):\n        if not self.chat_enabled:\n            raise APIError(404, \"Chat endpoint is not enabled.\")\n        if self.backend:\n            return self._backend_request(\"/health\")\n        if self.engine is None:\n            raise APIError(503, \"GPU worker is not configured.\")"
+    },
+    {
+      "line": 404,
+      "text": "            }\n            diagnostics = result.get(\"onetriangle\")\n            if isinstance(diagnostics, dict):\n                event[\"mode\"] = diagnostics.get(\"mode\")\n                event[\"timing_ms\"] = diagnostics.get(\"timing_ms\")\n            self.results.mkdir(parents=True, exist_ok=True)\n            with self.log_lock, (self.results / \"events.jsonl\").open(\"a\") as stream:\n                stream.write(json.dumps(event) + \"\\n\")\n            return result\n        finally:\n            self.operation_lock.release()\n\n\nclass APIError(Exception):\n    def __init__(self, status, message):\n        self.status = status\n        super().__init__(message)\n\n\nclass Handler(BaseHTTPRequestHandler):\n    # StudioServer is the only constructor for this request handler.\n    server: StudioServer  # pyright: ignore[reportIncompatibleVariableOverride]\n    server_version = \"OneTriangleLocal/1\"\n"
+    }
+  ],
+  "/home/ubuntu/onetriangle-qwen-generalization-20261004/demos/onetriangle-transfer/server.py_event_logic": [
+    {
+      "line": 231,
+      "text": "            raise APIError(\n                409, \"GPU worker is busy. Retry after the current operation completes.\"\n            )\n        try:\n            result = getattr(self.engine, action)(**(payload or {}))\n            self.results.mkdir(parents=True, exist_ok=True)\n            with self.log_lock, (self.results / \"events.jsonl\").open(\"a\") as stream:\n                stream.write(\n                    json.dumps(\n                        {\"time\": time.time(), \"action\": action, \"result\": result}\n                    )\n                    + \"\\n\"\n                )\n            return result\n        finally:\n            self.operation_lock.release()\n\n\nclass APIError(Exception):\n    def __init__(self, status, message):\n        self.status = status\n        super().__init__(message)\n\n"
+    }
+  ],
+  "custom_unit_files": "/etc/systemd/system/cloudflared-deepseek-api.service\n/etc/systemd/system/deepseek-v4.service.pre-next-opt\n/etc/systemd/system/deepseek-v4.service.pre-opt-20260821T214057Z\n/etc/systemd/system/lambda-jupyter.service\n/etc/systemd/system/snap-core22-2955.mount\n/etc/systemd/system/snap.lxd.user-daemon.unix.socket\n/etc/systemd/system/snap-core22-2437.mount\n/etc/systemd/system/deepseek-gateway.service\n/etc/systemd/system/snap-google\\x2dcloud\\x2dsdk-722.mount\n/etc/systemd/system/deepseek-v4.service.bak-20260821T0248Z\n/etc/systemd/system/snap-snapd-28254.mount\n/etc/systemd/system/snap-google\\x2dcloud\\x2dsdk-724.mount\n/etc/systemd/system/snap-core20-2866.mount\n/etc/systemd/system/snap.lxd.daemon.unix.socket\n/etc/systemd/system/snap-core24-1643.mount\n/etc/systemd/system/snap-aws\\x2dcli-1977.mount\n/etc/systemd/system/mlnx_interface_mgr@.service\n/etc/systemd/system/snap-snapd-27738.mount\n/etc/systemd/system/cloudflared-update.service\n/etc/systemd/system/onetriangle-frontend.service\n/etc/systemd/system/onetriangle-backend.service\n/etc/systemd/system/deepseek-v4.service.pre-greedy\n/etc/systemd/system/deepseek-v4.service\n/etc/systemd/system/snap-core20-2922.mount\n/etc/systemd/system/deepseek-v4.service.pre-dp8\n/etc/systemd/system/deepseek-v4.service.pre-tp2dp4\n/etc/systemd/system/snap.lxd.daemon.service\n/etc/systemd/system/video-worker-tunnel.service\n/etc/systemd/system/cloudflared.service\n/etc/systemd/system/snap-lxd-40911.mount\n/etc/systemd/system/snap-core24-2124.mount\n/etc/systemd/system/snap-aws\\x2dcli-2312.mount\n/etc/systemd/system/snap.lxd.activate.service\n/etc/systemd/system/deepseek-v4.service.bak-20260821T0236Z\n/etc/systemd/system/deepseek-v4.service.bak-kvtransfer-20260904\n/etc/systemd/system/cloudflared-update.timer\n/etc/systemd/system/snap.lxd.user-daemon.service\n/etc/systemd/system/snap-lxd-40575.mount\n",
+  "gateway_dirs": "/home/ubuntu/deepseek_latency_campaign/e07-gateway-prefix-cache\n/home/ubuntu/deepseek-gateway-65321b3\n"
+}

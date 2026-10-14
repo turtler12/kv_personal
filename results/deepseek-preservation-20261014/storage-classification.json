@@ -1,0 +1,852 @@
+{
+  "utc": "2026-10-14T20:13:13.381343+00:00",
+  "targeted_sizes": {
+    "/home/ubuntu/cross-family-scale72-20261003/campaign-v11/train": {
+      "exit": 0,
+      "output": "25333092352\t/home/ubuntu/cross-family-scale72-20261003/campaign-v11/train/checkpoints\n226753486848\t/home/ubuntu/cross-family-scale72-20261003/campaign-v11/train/captures\n252087336960\t/home/ubuntu/cross-family-scale72-20261003/campaign-v11/train\n",
+      "error": ""
+    },
+    "/home/ubuntu/cross-family-scale72-20261003/campaign-v5/train": {
+      "exit": 0,
+      "output": "14073942016\t/home/ubuntu/cross-family-scale72-20261003/campaign-v5/train/checkpoints\n226753482752\t/home/ubuntu/cross-family-scale72-20261003/campaign-v5/train/captures\n240828125184\t/home/ubuntu/cross-family-scale72-20261003/campaign-v5/train\n",
+      "error": ""
+    },
+    "/home/ubuntu/qwen-ministral-long-context-20261007/runs/lower-lr512-v003-20261007T0621": {
+      "exit": 0,
+      "output": "4375568384\t/home/ubuntu/qwen-ministral-long-context-20261007/runs/lower-lr512-v003-20261007T0621/segment7/lr3e6\n4375568384\t/home/ubuntu/qwen-ministral-long-context-20261007/runs/lower-lr512-v003-20261007T0621/segment7/lr1e6\n8751206400\t/home/ubuntu/qwen-ministral-long-context-20261007/runs/lower-lr512-v003-20261007T0621/segment7\n4375568384\t/home/ubuntu/qwen-ministral-long-context-20261007/runs/lower-lr512-v003-20261007T0621/segment4/lr3e6\n4375568384\t/home/ubuntu/qwen-ministral-long-context-20261007/runs/lower-lr512-v003-20261007T0621/segment4/lr1e6\n8751206400\t/home/ubuntu/qwen-ministral-long-context-20261007/runs/lower-lr512-v003-20261007T0621/segment4\n4375568384\t/home/ubuntu/qwen-ministral-long-context-20261007/runs/lower-lr512-v003-20261007T0621/segment6/lr3e6\n4375568384\t/home/ubuntu/qwen-ministral-long-context-20261007/runs/lower-lr512-v003-20261007T0621/segment6/lr1e6\n8751206400\t/home/ubuntu/qwen-ministral-long-context-20261007/runs/lower-lr512-v003-20261007T0621/segment6\n5469548544\t/home/ubuntu/qwen-ministral-long-context-20261007/runs/lower-lr512-v003-20261007T0621/segment3/lr3e6\n5469548544\t/home/ubuntu/qwen-ministral-long-context-20261007/runs/lower-lr512-v003-20261007T0621/segment3/lr1e6\n10939183104\t/home/ubuntu/qwen-ministral-long-context-20261007/runs/lower-lr512-v003-20261007T0621/segment3\n6563528704\t/home/ubuntu/qwen-ministral-long-context-20261007/runs/lower-lr512-v003-20261007T0621/segment9/lr3e6\n6563528704\t/home/ubuntu/qwen-ministral-long-context-20261007/runs/lower-lr512-v003-20261007T0621/segment9/lr1e6\n13127176192\t/home/ubuntu/qwen-ministral-long-context-20261007/runs/lower-lr512-v003-20261007T0621/segment9\n5469544448\t/home/ubuntu/qwen-ministral-long-context-20261007/runs/lower-lr512-v003-20261007T0621/segment8/lr3e6\n5469544448\t/home/ubuntu/qwen-ministral-long-context-20261007/runs/lower-lr512-v003-20261007T0621/segment8/lr1e6\n10939166720\t/home/ubuntu/qwen-ministral-long-context-20261007/runs/lower-lr512-v003-20261007T0621/segment8\n3281584128\t/home/ubuntu/qwen-ministral-long-context-20261007/runs/lower-lr512-v003-20261007T0621/segment1/lr3e6\n3281584128\t/home/ubuntu/qwen-ministral-long-context-20261007/runs/lower-lr512-v003-20261007T0621/segment1/lr1e6\n6563196928\t/home/ubuntu/qwen-ministral-long-context-20261007/runs/lower-lr512-v003-20261007T0621/segment1\n4375564288\t/home/ubuntu/qwen-ministral-long-context-20261007/runs/lower-lr512-v003-20261007T0621/segment2/lr3e6\n4375564288\t/home/ubuntu/qwen-ministral-long-context-20261007/runs/lower-lr512-v003-20261007T0621/segment2/lr1e6\n8751173632\t/home/ubuntu/qwen-ministral-long-context-20261007/runs/lower-lr512-v003-20261007T0621/segment2\n3281584128\t/home/ubuntu/qwen-ministral-long-context-20261007/runs/lower-lr512-v003-20261007T0621/segment5/lr3e6\n3281584128\t/home/ubuntu/qwen-ministral-long-context-20261007/runs/lower-lr512-v003-20261007T0621/segment5/lr1e6\n6563196928\t/home/ubuntu/qwen-ministral-long-context-20261007/runs/lower-lr512-v003-20261007T0621/segment5\n83136720896\t/home/ubuntu/qwen-ministral-long-context-20261007/runs/lower-lr512-v003-20261007T0621\n",
+      "error": ""
+    },
+    "/home/ubuntu/onetriangle-model-images-20261010/handoff": {
+      "exit": 0,
+      "output": "20471435264\t/home/ubuntu/onetriangle-model-images-20261010/handoff\n",
+      "error": ""
+    },
+    "/home/ubuntu/dense-latent-replication-20261008/cache": {
+      "exit": 0,
+      "output": "851968\t/home/ubuntu/dense-latent-replication-20261008/cache/datasets/allenai___ai2_arc\n11268096\t/home/ubuntu/dense-latent-replication-20261008/cache/datasets/GBaker___med_qa-usmle-4-options-hf\n1630208\t/home/ubuntu/dense-latent-replication-20261008/cache/datasets/EleutherAI___hendrycks_math\n425984\t/home/ubuntu/dense-latent-replication-20261008/cache/datasets/HuggingFaceH4___math-500\n3846144\t/home/ubuntu/dense-latent-replication-20261008/cache/datasets/edinburgh-dawg___mmlu-redux-2.0\n1685385216\t/home/ubuntu/dense-latent-replication-20261008/cache/datasets/teknium___open_hermes-2.5\n1114112\t/home/ubuntu/dense-latent-replication-20261008/cache/datasets/allenai___openbookqa\n4706304\t/home/ubuntu/dense-latent-replication-20261008/cache/datasets/openai___gsm8k\n1709248512\t/home/ubuntu/dense-latent-replication-20261008/cache/datasets\n29552701440\t/home/ubuntu/dense-latent-replication-20261008/cache/hub/models--Qwen--Qwen3-14B\n1936318464\t/home/ubuntu/dense-latent-replication-20261008/cache/hub/datasets--teknium--OpenHermes-2.5\n12271616\t/home/ubuntu/dense-latent-replication-20261008/cache/hub/datasets--GBaker--MedQA-USMLE-4-options-hf\n8060960768\t/home/ubuntu/dense-latent-replication-20261008/cache/hub/models--Qwen--Qwen3-4B\n3473408\t/home/ubuntu/dense-latent-replication-20261008/cache/hub/datasets--edinburgh-dawg--mmlu-redux-2.0\n905216\t/home/ubuntu/dense-latent-replication-20261008/cache/hub/datasets--EleutherAI--hendrycks_math\n53248\t/home/ubuntu/dense-latent-replication-20261008/cache/hub/.locks\n507904\t/home/ubuntu/dense-latent-replication-20261008/cache/hub/datasets--allenai--ai2_arc\n671744\t/home/ubuntu/dense-latent-replication-20261008/cache/hub/datasets--allenai--openbookqa\n2777088\t/home/ubuntu/dense-latent-replication-20261008/cache/hub/datasets--openai--gsm8k\n479232\t/home/ubuntu/dense-latent-replication-20261008/cache/hub/datasets--HuggingFaceH4--MATH-500\n39571124224\t/home/ubuntu/dense-latent-replication-20261008/cache/hub\n2252800\t/home/ubuntu/dense-latent-replication-20261008/cache/xet/logs\n8192\t/home/ubuntu/dense-latent-replication-20261008/cache/xet/https___cas_serv-tGqkUaZf_CBPHQ6h\n2265088\t/home/ubuntu/dense-latent-replication-20261008/cache/xet\n41282641920\t/home/ubuntu/dense-latent-replication-20261008/cache\n",
+      "error": ""
+    },
+    "/dev/shm/onetriangle-qwen-cache/hub": {
+      "exit": 0,
+      "output": "8192\t/dev/shm/onetriangle-qwen-cache/hub/models--Qwen--Qwen3-32B/trees\n0\t/dev/shm/onetriangle-qwen-cache/hub/models--Qwen--Qwen3-32B/.no_exist\n0\t/dev/shm/onetriangle-qwen-cache/hub/models--Qwen--Qwen3-32B/snapshots\n65540308992\t/dev/shm/onetriangle-qwen-cache/hub/models--Qwen--Qwen3-32B/blobs\n65540317184\t/dev/shm/onetriangle-qwen-cache/hub/models--Qwen--Qwen3-32B\n0\t/dev/shm/onetriangle-qwen-cache/hub/.locks/models--Qwen--Qwen3-32B\n0\t/dev/shm/onetriangle-qwen-cache/hub/.locks/models--Qwen--Qwen3-8B\n0\t/dev/shm/onetriangle-qwen-cache/hub/.locks\n0\t/dev/shm/onetriangle-qwen-cache/hub/models--Qwen--Qwen3-8B/snapshots\n16397463552\t/dev/shm/onetriangle-qwen-cache/hub/models--Qwen--Qwen3-8B/blobs\n16397463552\t/dev/shm/onetriangle-qwen-cache/hub/models--Qwen--Qwen3-8B\n81937780736\t/dev/shm/onetriangle-qwen-cache/hub\n",
+      "error": ""
+    }
+  },
+  "shm_model_names": [
+    "models--Qwen--Qwen3-32B",
+    ".locks",
+    "models--Qwen--Qwen3-8B"
+  ],
+  "research_file_groups": {
+    "cross-family-scale72-20261003": {
+      "groups": {
+        "other": {
+          "files": 2363,
+          "bytes": 797986609,
+          "largest": [
+            {
+              "path": "/home/ubuntu/cross-family-scale72-20261003/expanded-facts-v1/prepare/schedule.json",
+              "bytes": 56163703
+            },
+            {
+              "path": "/home/ubuntu/cross-family-scale72-20261003/context-extension-v1/prepare/measured-cases.json",
+              "bytes": 51571174
+            },
+            {
+              "path": "/home/ubuntu/cross-family-scale72-20261003/neighbor-margin-v1/prepare/schedule.json",
+              "bytes": 14041311
+            },
+            {
+              "path": "/home/ubuntu/cross-family-scale72-20261003/length-adaptation-v1/prepare/schedule.json",
+              "bytes": 14041311
+            },
+            {
+              "path": "/home/ubuntu/cross-family-scale72-20261003/record-order-v1/prepare/schedule.json",
+              "bytes": 14041311
+            },
+            {
+              "path": "/home/ubuntu/cross-family-scale72-20261003/length-adaptation-v2/prepare/schedule.json",
+              "bytes": 14041311
+            },
+            {
+              "path": "/home/ubuntu/cross-family-scale72-20261003/attention-response-v1/prepare/schedule.json",
+              "bytes": 14041311
+            },
+            {
+              "path": "/home/ubuntu/cross-family-scale72-20261003/hardest-record-color-v1/prepare/schedule.json",
+              "bytes": 14041311
+            },
+            {
+              "path": "/home/ubuntu/cross-family-scale72-20261003/campaign-v3/data/final.json",
+              "bytes": 13999975
+            },
+            {
+              "path": "/home/ubuntu/cross-family-scale72-20261003/campaign-v10/data/final.json",
+              "bytes": 13999975
+            }
+          ]
+        },
+        "checkpoints": {
+          "files": 83,
+          "bytes": 226016694822,
+          "largest": [
+            {
+              "path": "/home/ubuntu/cross-family-scale72-20261003/campaign-v9/train/checkpoints/step-00512.pt",
+              "bytes": 2940610422
+            },
+            {
+              "path": "/home/ubuntu/cross-family-scale72-20261003/campaign-v9/train/checkpoints/step-00128.pt",
+              "bytes": 2940610422
+            },
+            {
+              "path": "/home/ubuntu/cross-family-scale72-20261003/campaign-v9/train/checkpoints/step-00000.pt",
+              "bytes": 2940610422
+            },
+            {
+              "path": "/home/ubuntu/cross-family-scale72-20261003/campaign-v9/train/checkpoints/step-00384.pt",
+              "bytes": 2940610422
+            },
+            {
+              "path": "/home/ubuntu/cross-family-scale72-20261003/campaign-v9/train/checkpoints/step-00256.pt",
+              "bytes": 2940610422
+            },
+            {
+              "path": "/home/ubuntu/cross-family-scale72-20261003/campaign-v10/train/checkpoints/step-00512.pt",
+              "bytes": 2814781686
+            },
+            {
+              "path": "/home/ubuntu/cross-family-scale72-20261003/campaign-v10/train/checkpoints/step-00128.pt",
+              "bytes": 2814781686
+            },
+            {
+              "path": "/home/ubuntu/cross-family-scale72-20261003/campaign-v10/train/checkpoints/step-00000.pt",
+              "bytes": 2814781686
+            },
+            {
+              "path": "/home/ubuntu/cross-family-scale72-20261003/campaign-v10/train/checkpoints/step-00384.pt",
+              "bytes": 2814781686
+            },
+            {
+              "path": "/home/ubuntu/cross-family-scale72-20261003/campaign-v10/train/checkpoints/step-00256.pt",
+              "bytes": 2814781686
+            }
+          ]
+        },
+        "captures": {
+          "files": 6912,
+          "bytes": 1530507362048,
+          "largest": [
+            {
+              "path": "/home/ubuntu/cross-family-scale72-20261003/campaign-v10/train/captures/0115-counterfactual.pt",
+              "bytes": 472975429
+            },
+            {
+              "path": "/home/ubuntu/cross-family-scale72-20261003/campaign-v10/train/captures/0243-counterfactual.pt",
+              "bytes": 472975429
+            },
+            {
+              "path": "/home/ubuntu/cross-family-scale72-20261003/campaign-v10/train/captures/0351-counterfactual.pt",
+              "bytes": 472975429
+            },
+            {
+              "path": "/home/ubuntu/cross-family-scale72-20261003/campaign-v10/train/captures/0211-counterfactual.pt",
+              "bytes": 472975429
+            },
+            {
+              "path": "/home/ubuntu/cross-family-scale72-20261003/campaign-v10/train/captures/0283-counterfactual.pt",
+              "bytes": 472975429
+            },
+            {
+              "path": "/home/ubuntu/cross-family-scale72-20261003/campaign-v10/train/captures/0499-counterfactual.pt",
+              "bytes": 472975429
+            },
+            {
+              "path": "/home/ubuntu/cross-family-scale72-20261003/campaign-v10/train/captures/0247-counterfactual.pt",
+              "bytes": 472975429
+            },
+            {
+              "path": "/home/ubuntu/cross-family-scale72-20261003/campaign-v10/train/captures/0467-counterfactual.pt",
+              "bytes": 472975429
+            },
+            {
+              "path": "/home/ubuntu/cross-family-scale72-20261003/campaign-v10/train/captures/0507-counterfactual.pt",
+              "bytes": 472975429
+            },
+            {
+              "path": "/home/ubuntu/cross-family-scale72-20261003/campaign-v10/train/captures/0003-counterfactual.pt",
+              "bytes": 472975429
+            }
+          ]
+        }
+      },
+      "excluded_from_classification": [
+        "/home/ubuntu/cross-family-scale72-20261003/runtime",
+        "/home/ubuntu/cross-family-scale72-20261003/models",
+        "/home/ubuntu/cross-family-scale72-20261003/runtime-v2",
+        "/home/ubuntu/cross-family-scale72-20261003/neighbor-margin-src-v1/__pycache__",
+        "/home/ubuntu/cross-family-scale72-20261003/length-adaptation-evaluation-src-v3/__pycache__",
+        "/home/ubuntu/cross-family-scale72-20261003/src-v8/research/router/__pycache__",
+        "/home/ubuntu/cross-family-scale72-20261003/src-v8/research/router/research/__pycache__",
+        "/home/ubuntu/cross-family-scale72-20261003/src-v8/research/router/research/real_kv_transfer/__pycache__",
+        "/home/ubuntu/cross-family-scale72-20261003/neighbor-margin-evaluation-src-v1/__pycache__",
+        "/home/ubuntu/cross-family-scale72-20261003/src-v4/research/router/__pycache__",
+        "/home/ubuntu/cross-family-scale72-20261003/src-v4/research/router/research/__pycache__",
+        "/home/ubuntu/cross-family-scale72-20261003/src-v4/research/router/research/real_kv_transfer/__pycache__",
+        "/home/ubuntu/cross-family-scale72-20261003/src-v9/__pycache__",
+        "/home/ubuntu/cross-family-scale72-20261003/src-v9/research/router/__pycache__",
+        "/home/ubuntu/cross-family-scale72-20261003/src-v9/research/router/research/__pycache__",
+        "/home/ubuntu/cross-family-scale72-20261003/src-v9/research/router/research/real_kv_transfer/__pycache__",
+        "/home/ubuntu/cross-family-scale72-20261003/src-v10/__pycache__",
+        "/home/ubuntu/cross-family-scale72-20261003/src-v10/research/router/__pycache__",
+        "/home/ubuntu/cross-family-scale72-20261003/src-v10/research/router/research/__pycache__",
+        "/home/ubuntu/cross-family-scale72-20261003/src-v10/research/router/research/real_kv_transfer/__pycache__",
+        "/home/ubuntu/cross-family-scale72-20261003/completed-attention-response-audit-src-v1/__pycache__",
+        "/home/ubuntu/cross-family-scale72-20261003/src-v2/research/router/__pycache__",
+        "/home/ubuntu/cross-family-scale72-20261003/src-v2/research/router/research/__pycache__",
+        "/home/ubuntu/cross-family-scale72-20261003/src-v2/research/router/research/real_kv_transfer/__pycache__",
+        "/home/ubuntu/cross-family-scale72-20261003/completed-hardest-record-color-audit-src-v1/__pycache__",
+        "/home/ubuntu/cross-family-scale72-20261003/completed-record-order-audit-src-v2/__pycache__",
+        "/home/ubuntu/cross-family-scale72-20261003/src-v1/research/router/__pycache__",
+        "/home/ubuntu/cross-family-scale72-20261003/src-v1/research/router/research/__pycache__",
+        "/home/ubuntu/cross-family-scale72-20261003/src-v1/research/router/research/real_kv_transfer/__pycache__",
+        "/home/ubuntu/cross-family-scale72-20261003/src-v5/research/router/__pycache__",
+        "/home/ubuntu/cross-family-scale72-20261003/src-v5/research/router/research/__pycache__",
+        "/home/ubuntu/cross-family-scale72-20261003/src-v5/research/router/research/real_kv_transfer/__pycache__",
+        "/home/ubuntu/cross-family-scale72-20261003/src-v3/research/router/__pycache__",
+        "/home/ubuntu/cross-family-scale72-20261003/src-v3/research/router/research/__pycache__",
+        "/home/ubuntu/cross-family-scale72-20261003/src-v3/research/router/research/real_kv_transfer/__pycache__",
+        "/home/ubuntu/cross-family-scale72-20261003/src-v6/research/router/__pycache__",
+        "/home/ubuntu/cross-family-scale72-20261003/src-v6/research/router/research/__pycache__",
+        "/home/ubuntu/cross-family-scale72-20261003/src-v6/research/router/research/real_kv_transfer/__pycache__"
+      ]
+    },
+    "qwen-ministral-long-context-20261007": {
+      "groups": {
+        "other": {
+          "files": 1327,
+          "bytes": 107462366,
+          "largest": [
+            {
+              "path": "/home/ubuntu/qwen-ministral-long-context-20261007/natural-data-v001/final.json",
+              "bytes": 11470022
+            },
+            {
+              "path": "/home/ubuntu/qwen-ministral-long-context-20261007/natural-data-v001/train.json",
+              "bytes": 9526689
+            },
+            {
+              "path": "/home/ubuntu/qwen-ministral-long-context-20261007/natural-data-v001/dev.json",
+              "bytes": 3863422
+            },
+            {
+              "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/src-v003/native-smoke/native-smoke-cases.jsonl",
+              "bytes": 3851868
+            },
+            {
+              "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/ridge-quality-v003-20261007T0310/dev-step-00000-cases.jsonl",
+              "bytes": 2181299
+            },
+            {
+              "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/lower992-development-v003-20261007T0743/seed20261010/lr3e6/dev-step-00000-cases.jsonl",
+              "bytes": 1250466
+            },
+            {
+              "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/lower992-development-v003-20261007T0743/seed20261010/lr1e6/dev-step-00000-cases.jsonl",
+              "bytes": 1250466
+            },
+            {
+              "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/position736-development-v003-20261007T0615/seed20261010/lr3e5/dev-step-00000-cases.jsonl",
+              "bytes": 1250466
+            },
+            {
+              "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/position736-development-v003-20261007T0615/seed20261010/lr1e5/dev-step-00000-cases.jsonl",
+              "bytes": 1250466
+            },
+            {
+              "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/joint480-freshdev-wave1-v003-20261007T0540/seed10/dev-step-00000-cases.jsonl",
+              "bytes": 1250466
+            }
+          ]
+        },
+        "checkpoints": {
+          "files": 241,
+          "bytes": 263568648059,
+          "largest": [
+            {
+              "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/recovery-dev4-v003-20261007T0502/residual/step-00000.pt",
+              "bytes": 1093659793
+            },
+            {
+              "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/recovery-dev4-v003-20261007T0502/affine/step-00000.pt",
+              "bytes": 1093659793
+            },
+            {
+              "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/position-coverage-v003-20261007T0550/segment4/lr3e5/step-00000.pt",
+              "bytes": 1093659793
+            },
+            {
+              "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/position-coverage-v003-20261007T0550/segment4/lr3e5/step-00032.pt",
+              "bytes": 1093659793
+            },
+            {
+              "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/position-coverage-v003-20261007T0550/segment4/lr3e5/step-00048.pt",
+              "bytes": 1093659793
+            },
+            {
+              "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/position-coverage-v003-20261007T0550/segment4/lr1e5/step-00000.pt",
+              "bytes": 1093659793
+            },
+            {
+              "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/position-coverage-v003-20261007T0550/segment4/lr1e5/step-00032.pt",
+              "bytes": 1093659793
+            },
+            {
+              "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/position-coverage-v003-20261007T0550/segment4/lr1e5/step-00048.pt",
+              "bytes": 1093659793
+            },
+            {
+              "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/position-coverage-v003-20261007T0550/segment3/lr3e5/step-00064.pt",
+              "bytes": 1093659793
+            },
+            {
+              "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/position-coverage-v003-20261007T0550/segment3/lr3e5/step-00000.pt",
+              "bytes": 1093659793
+            }
+          ]
+        },
+        "datasets": {
+          "files": 1,
+          "bytes": 446555232,
+          "largest": [
+            {
+              "path": "/home/ubuntu/qwen-ministral-long-context-20261007/public-data/THUDM___long_bench-v2/default/0.0.0/2b48e494f2c7a2f0af81aae178e05c7e1dde0fe9/long_bench-v2-train.arrow",
+              "bytes": 446555232
+            }
+          ]
+        }
+      },
+      "excluded_from_classification": [
+        "/home/ubuntu/qwen-ministral-long-context-20261007/runtime",
+        "/home/ubuntu/qwen-ministral-long-context-20261007/models",
+        "/home/ubuntu/qwen-ministral-long-context-20261007/source64-v001/__pycache__",
+        "/home/ubuntu/qwen-ministral-long-context-20261007/src-v003/__pycache__",
+        "/home/ubuntu/qwen-ministral-long-context-20261007/src-v001/__pycache__",
+        "/home/ubuntu/qwen-ministral-long-context-20261007/data-src-v001/__pycache__",
+        "/home/ubuntu/qwen-ministral-long-context-20261007/src-v002/__pycache__"
+      ]
+    },
+    "dense-ladder-20261008": {
+      "groups": {
+        "other": {
+          "files": 389,
+          "bytes": 25011905,
+          "largest": [
+            {
+              "path": "/home/ubuntu/dense-ladder-20261008/campaign-pilot-v004/evaluation/B1.7-to-B0.6.jsonl",
+              "bytes": 395451
+            },
+            {
+              "path": "/home/ubuntu/dense-ladder-20261008/campaign-pilot-v004/evaluation/B0.6-to-B1.7.jsonl",
+              "bytes": 395431
+            },
+            {
+              "path": "/home/ubuntu/dense-ladder-20261008/campaign-pilot-v004/evaluation/H0.6-to-B1.7.jsonl",
+              "bytes": 395416
+            },
+            {
+              "path": "/home/ubuntu/dense-ladder-20261008/campaign-pilot-v004/evaluation/H1.7-to-B0.6.jsonl",
+              "bytes": 395341
+            },
+            {
+              "path": "/home/ubuntu/dense-ladder-20261008/campaign-pilot-v004/evaluation/B1.7-to-H0.6.jsonl",
+              "bytes": 395255
+            },
+            {
+              "path": "/home/ubuntu/dense-ladder-20261008/campaign-pilot-v004/evaluation/B0.6-to-H1.7.jsonl",
+              "bytes": 394987
+            },
+            {
+              "path": "/home/ubuntu/dense-ladder-20261008/campaign-pilot-v004/evaluation/H4-to-B1.7.jsonl",
+              "bytes": 393895
+            },
+            {
+              "path": "/home/ubuntu/dense-ladder-20261008/campaign-pilot-v004/evaluation/I4-to-B1.7.jsonl",
+              "bytes": 393886
+            },
+            {
+              "path": "/home/ubuntu/dense-ladder-20261008/campaign-pilot-v004/evaluation/B1.7-to-B4.jsonl",
+              "bytes": 393881
+            },
+            {
+              "path": "/home/ubuntu/dense-ladder-20261008/campaign-pilot-v004/evaluation/B4-to-B1.7.jsonl",
+              "bytes": 393804
+            }
+          ]
+        },
+        "checkpoints": {
+          "files": 48,
+          "bytes": 115368090176,
+          "largest": [
+            {
+              "path": "/home/ubuntu/dense-ladder-20261008/campaign-pilot-v004/adapters/H14-to-H32/phase2-latest.pt",
+              "bytes": 6469222413
+            },
+            {
+              "path": "/home/ubuntu/dense-ladder-20261008/campaign-pilot-v004/adapters/H14-to-H32/phase1-latest.pt",
+              "bytes": 6469219149
+            },
+            {
+              "path": "/home/ubuntu/dense-ladder-20261008/campaign-pilot-v004/adapters/H32-to-H14/phase2-latest.pt",
+              "bytes": 4043273661
+            },
+            {
+              "path": "/home/ubuntu/dense-ladder-20261008/campaign-pilot-v004/adapters/H8-to-H14/phase2-latest.pt",
+              "bytes": 4043273661
+            },
+            {
+              "path": "/home/ubuntu/dense-ladder-20261008/campaign-pilot-v004/adapters/H32-to-H14/phase1-latest.pt",
+              "bytes": 4043270461
+            },
+            {
+              "path": "/home/ubuntu/dense-ladder-20261008/campaign-pilot-v004/adapters/H8-to-H14/phase1-latest.pt",
+              "bytes": 4043270461
+            },
+            {
+              "path": "/home/ubuntu/dense-ladder-20261008/campaign-pilot-v004/adapters/H4-to-H8/phase2-latest.pt",
+              "bytes": 3638948925
+            },
+            {
+              "path": "/home/ubuntu/dense-ladder-20261008/campaign-pilot-v004/adapters/H1.7-to-H4/phase2-latest.pt",
+              "bytes": 3638948925
+            },
+            {
+              "path": "/home/ubuntu/dense-ladder-20261008/campaign-pilot-v004/adapters/H14-to-H8/phase2-latest.pt",
+              "bytes": 3638948925
+            },
+            {
+              "path": "/home/ubuntu/dense-ladder-20261008/campaign-pilot-v004/adapters/H8-to-H4/phase2-latest.pt",
+              "bytes": 3638948925
+            }
+          ]
+        },
+        "captures": {
+          "files": 4745,
+          "bytes": 126238483012,
+          "largest": [
+            {
+              "path": "/home/ubuntu/dense-ladder-20261008/campaign-pilot-v004/caches/H32/eval/15601616fdf8e30fba5f9b03c3de5ce5eaa3037a91b615cc038d1eb432a51403.pt",
+              "bytes": 191253891
+            },
+            {
+              "path": "/home/ubuntu/dense-ladder-20261008/campaign-pilot-v004/caches/H32/eval/1d330d95b69ee8d6f9084bb092ee163563aea7bb6b39b044ea49c1bd03fb0c3d.pt",
+              "bytes": 180609219
+            },
+            {
+              "path": "/home/ubuntu/dense-ladder-20261008/campaign-pilot-v004/caches/H32/eval/5a02d569c1b8ab44f0af8941c0a94254b67a2446459396a128a40984520106f5.pt",
+              "bytes": 146310147
+            },
+            {
+              "path": "/home/ubuntu/dense-ladder-20261008/campaign-pilot-v004/caches/H32/eval/70ebc788e3f1340492a57de03336fe8ada28dbf35ea7411c2d6c2d0e75fe09a5.pt",
+              "bytes": 141184899
+            },
+            {
+              "path": "/home/ubuntu/dense-ladder-20261008/campaign-pilot-v004/caches/H32/eval/1bfbfe3f36447f1e9fc6b8e51db601de8cffc9d39e9127ae4121c72c80506510.pt",
+              "bytes": 139213699
+            },
+            {
+              "path": "/home/ubuntu/dense-ladder-20261008/campaign-pilot-v004/caches/H32/eval/a1efa78e8c8ef0adf97715acde6edb9f8b49d78b648b6271fc65e16aaee1c14d.pt",
+              "bytes": 138819523
+            },
+            {
+              "path": "/home/ubuntu/dense-ladder-20261008/campaign-pilot-v004/caches/H32/eval/4d5a36c02f1f300698bc0d32a746f46f4fc3392256bbec27cadc84df4ba1fcb5.pt",
+              "bytes": 138425219
+            },
+            {
+              "path": "/home/ubuntu/dense-ladder-20261008/campaign-pilot-v004/caches/H32/eval/ad701f095dee45746241bf94eb12e251059a01276d9a647b47ea01ad28758297.pt",
+              "bytes": 132905859
+            },
+            {
+              "path": "/home/ubuntu/dense-ladder-20261008/campaign-pilot-v004/caches/H32/eval/90ae148c23e305eb02fc4fb130ecea24300624b0427d7d84094300e8b5953b59.pt",
+              "bytes": 124626755
+            },
+            {
+              "path": "/home/ubuntu/dense-ladder-20261008/campaign-pilot-v004/caches/H32/eval/916e7e8125bd7ebfd5f474245464a9f8922d1ca054a87a09b0dad201f4c71d20.pt",
+              "bytes": 122655555
+            }
+          ]
+        }
+      },
+      "excluded_from_classification": [
+        "/home/ubuntu/dense-ladder-20261008/model-cache",
+        "/home/ubuntu/dense-ladder-20261008/bootstrap-source/research/dense_ladder/__pycache__",
+        "/home/ubuntu/dense-ladder-20261008/source-v001/tests/__pycache__",
+        "/home/ubuntu/dense-ladder-20261008/source-v001/research/dense_ladder/__pycache__",
+        "/home/ubuntu/dense-ladder-20261008/source-v003/tests/__pycache__",
+        "/home/ubuntu/dense-ladder-20261008/source-v003/research/dense_ladder/__pycache__",
+        "/home/ubuntu/dense-ladder-20261008/source-v004/tests/__pycache__",
+        "/home/ubuntu/dense-ladder-20261008/source-v004/research/dense_ladder/__pycache__",
+        "/home/ubuntu/dense-ladder-20261008/source-v005/tests/__pycache__",
+        "/home/ubuntu/dense-ladder-20261008/source-v005/research/dense_ladder/__pycache__",
+        "/home/ubuntu/dense-ladder-20261008/source-v002/tests/__pycache__",
+        "/home/ubuntu/dense-ladder-20261008/source-v002/research/dense_ladder/__pycache__"
+      ]
+    },
+    "onetriangle-model-images-20261010": {
+      "groups": {
+        "other": {
+          "files": 549,
+          "bytes": 17674818971,
+          "largest": [
+            {
+              "path": "/home/ubuntu/onetriangle-model-images-20261010/handoff/onetriangle-model-images-20261010.tar",
+              "bytes": 17655642112
+            },
+            {
+              "path": "/home/ubuntu/onetriangle-model-images-20261010/sparse-build-v1/gpu-validation-v2/paired-http-benchmark.json",
+              "bytes": 3355874
+            },
+            {
+              "path": "/home/ubuntu/onetriangle-model-images-20261010/mapped-v2/qwen72b-final-v1/benchmark/requests.jsonl",
+              "bytes": 1785912
+            },
+            {
+              "path": "/home/ubuntu/onetriangle-model-images-20261010/mapped-v2/qwen72b-ipc-v1/benchmark/requests.jsonl",
+              "bytes": 1785884
+            },
+            {
+              "path": "/home/ubuntu/onetriangle-model-images-20261010/handoff/onetriangle-model-images-source-20261010.tar.gz",
+              "bytes": 976331
+            },
+            {
+              "path": "/home/ubuntu/onetriangle-model-images-20261010/mapped-v2/qwen72b-ipc-v1/benchmark/cases.json",
+              "bytes": 559640
+            },
+            {
+              "path": "/home/ubuntu/onetriangle-model-images-20261010/mapped-v2/qwen72b-final-v1/benchmark/cases.json",
+              "bytes": 559640
+            },
+            {
+              "path": "/home/ubuntu/onetriangle-model-images-20261010/qwen14b-cpu/prepared/cases.json",
+              "bytes": 559640
+            },
+            {
+              "path": "/home/ubuntu/onetriangle-model-images-20261010/sparse-build-v1/gpu-validation-v2/cases.jsonl",
+              "bytes": 424774
+            },
+            {
+              "path": "/home/ubuntu/onetriangle-model-images-20261010/mapped-v2/research/router/research/real_kv_transfer/residual_rollout.py",
+              "bytes": 105388
+            }
+          ]
+        },
+        "checkpoints": {
+          "files": 1,
+          "bytes": 2814780726,
+          "largest": [
+            {
+              "path": "/home/ubuntu/onetriangle-model-images-20261010/handoff/llama8b-to-qwen72b-step512.pt",
+              "bytes": 2814780726
+            }
+          ]
+        }
+      },
+      "excluded_from_classification": [
+        "/home/ubuntu/onetriangle-model-images-20261010/public-models",
+        "/home/ubuntu/onetriangle-model-images-20261010/mapped-v2/demos/onetriangle-transfer/provider/__pycache__"
+      ]
+    },
+    "dense-latent-replication-20261008": {
+      "groups": {
+        "other": {
+          "files": 5834,
+          "bytes": 1279408661,
+          "largest": [
+            {
+              "path": "/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/pairs/qwen3-4b-to-8b/evaluation-rows.jsonl",
+              "bytes": 413562982
+            },
+            {
+              "path": "/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/pairs/qwen3-8b-to-4b/evaluation-rows.jsonl",
+              "bytes": 408925700
+            },
+            {
+              "path": "/home/ubuntu/dense-latent-replication-20261008/data-v004/phase1/train.jsonl",
+              "bytes": 57772050
+            },
+            {
+              "path": "/home/ubuntu/dense-latent-replication-20261008/data-v002/phase1/train.jsonl",
+              "bytes": 54609009
+            },
+            {
+              "path": "/home/ubuntu/dense-latent-replication-20261008/data-v003/phase1/train.jsonl",
+              "bytes": 54354995
+            },
+            {
+              "path": "/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/pairs/qwen3-8b-to-4b/wrong-cache-control.json",
+              "bytes": 19520651
+            },
+            {
+              "path": "/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/pairs/qwen3-4b-to-8b/wrong-cache-control.json",
+              "bytes": 18782483
+            },
+            {
+              "path": "/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/pairs/qwen3-4b-to-14b/evaluation-rows.jsonl",
+              "bytes": 14452550
+            },
+            {
+              "path": "/home/ubuntu/dense-latent-replication-20261008/data-v003/exclusions.jsonl",
+              "bytes": 9022849
+            },
+            {
+              "path": "/home/ubuntu/dense-latent-replication-20261008/data-v004/exclusions.jsonl",
+              "bytes": 9022849
+            }
+          ]
+        },
+        "checkpoints": {
+          "files": 30,
+          "bytes": 62670729666,
+          "largest": [
+            {
+              "path": "/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/pairs/qwen3-4b-to-14b/latest.pt",
+              "bytes": 4043271557
+            },
+            {
+              "path": "/home/ubuntu/dense-latent-replication-20261008/campaign-engineering-six-v005/pairs/qwen3-8b-to-14b/latest.pt",
+              "bytes": 4043270597
+            },
+            {
+              "path": "/home/ubuntu/dense-latent-replication-20261008/campaign-engineering-six-v005/pairs/qwen3-4b-to-14b/latest.pt",
+              "bytes": 4043270597
+            },
+            {
+              "path": "/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/pairs/qwen3-4b-to-8b/latest.pt",
+              "bytes": 3638946821
+            },
+            {
+              "path": "/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/pairs/qwen3-8b-to-4b/latest.pt",
+              "bytes": 3638946757
+            },
+            {
+              "path": "/home/ubuntu/dense-latent-replication-20261008/campaign-engineering-six-v005/pairs/qwen3-14b-to-4b/latest.pt",
+              "bytes": 3638945861
+            },
+            {
+              "path": "/home/ubuntu/dense-latent-replication-20261008/campaign-engineering-six-v005/pairs/qwen3-14b-to-8b/latest.pt",
+              "bytes": 3638945861
+            },
+            {
+              "path": "/home/ubuntu/dense-latent-replication-20261008/campaign-engineering-six-v005/pairs/qwen3-4b-to-8b/latest.pt",
+              "bytes": 3638945861
+            },
+            {
+              "path": "/home/ubuntu/dense-latent-replication-20261008/campaign-engineering-six-v005/pairs/qwen3-8b-to-4b/latest.pt",
+              "bytes": 3638945861
+            },
+            {
+              "path": "/home/ubuntu/dense-latent-replication-20261008/engineering-v002/latest.pt",
+              "bytes": 3638944965
+            }
+          ]
+        }
+      },
+      "excluded_from_classification": [
+        "/home/ubuntu/dense-latent-replication-20261008/runtime",
+        "/home/ubuntu/dense-latent-replication-20261008/cache",
+        "/home/ubuntu/dense-latent-replication-20261008/pinned-models",
+        "/home/ubuntu/dense-latent-replication-20261008/source-v001/tests/__pycache__",
+        "/home/ubuntu/dense-latent-replication-20261008/source-v001/research/dense_latent_replication/__pycache__",
+        "/home/ubuntu/dense-latent-replication-20261008/source-v001/.pytest_cache/v/cache",
+        "/home/ubuntu/dense-latent-replication-20261008/data-src-v003/__pycache__",
+        "/home/ubuntu/dense-latent-replication-20261008/data-src-v001/research/dense_latent_replication/__pycache__",
+        "/home/ubuntu/dense-latent-replication-20261008/source-v003/tests/__pycache__",
+        "/home/ubuntu/dense-latent-replication-20261008/source-v003/research/dense_latent_replication/__pycache__",
+        "/home/ubuntu/dense-latent-replication-20261008/source-v003/.pytest_cache/v/cache",
+        "/home/ubuntu/dense-latent-replication-20261008/source-v004/tests/__pycache__",
+        "/home/ubuntu/dense-latent-replication-20261008/source-v004/research/dense_latent_replication/__pycache__",
+        "/home/ubuntu/dense-latent-replication-20261008/source-v004/.pytest_cache/v/cache",
+        "/home/ubuntu/dense-latent-replication-20261008/source-v005/tests/__pycache__",
+        "/home/ubuntu/dense-latent-replication-20261008/source-v005/research/dense_latent_replication/__pycache__",
+        "/home/ubuntu/dense-latent-replication-20261008/source-v005/.pytest_cache/v/cache",
+        "/home/ubuntu/dense-latent-replication-20261008/source-v002/tests/__pycache__",
+        "/home/ubuntu/dense-latent-replication-20261008/source-v002/research/dense_latent_replication/__pycache__",
+        "/home/ubuntu/dense-latent-replication-20261008/source-v002/.pytest_cache/v/cache",
+        "/home/ubuntu/dense-latent-replication-20261008/source-v006/tests/__pycache__",
+        "/home/ubuntu/dense-latent-replication-20261008/source-v006/research/dense_latent_replication/__pycache__",
+        "/home/ubuntu/dense-latent-replication-20261008/source-v006/.pytest_cache/v/cache"
+      ]
+    },
+    "onetriangle-qwen-generalization-20261004": {
+      "groups": {
+        "other": {
+          "files": 176,
+          "bytes": 16066973537,
+          "largest": [
+            {
+              "path": "/home/ubuntu/onetriangle-qwen-generalization-20261004/data/nemotron/reasoning_on.jsonl",
+              "bytes": 10059294013
+            },
+            {
+              "path": "/home/ubuntu/onetriangle-qwen-generalization-20261004/data/nemotron/reasoning_off.jsonl",
+              "bytes": 5950367329
+            },
+            {
+              "path": "/home/ubuntu/onetriangle-qwen-generalization-20261004/results/onetriangle-qwen-generalization-20261004/data/musique-selection.json",
+              "bytes": 23855250
+            },
+            {
+              "path": "/home/ubuntu/onetriangle-qwen-generalization-20261004/results/onetriangle-qwen-generalization-20261004/musique-native-baseline-remote-v1.json",
+              "bytes": 11604442
+            },
+            {
+              "path": "/home/ubuntu/onetriangle-qwen-generalization-20261004/nemotron-continuation-prep/results/onetriangle-qwen-generalization-20261004/data/nemotron-continuation-selection.json",
+              "bytes": 9178544
+            },
+            {
+              "path": "/home/ubuntu/onetriangle-qwen-generalization-20261004/results/onetriangle-qwen-generalization-20261004/musique-no-context-control.json",
+              "bytes": 4571056
+            },
+            {
+              "path": "/home/ubuntu/onetriangle-qwen-generalization-20261004/results/events.jsonl",
+              "bytes": 3102523
+            },
+            {
+              "path": "/home/ubuntu/onetriangle-qwen-generalization-20261004/no-context-results/events.jsonl",
+              "bytes": 901416
+            },
+            {
+              "path": "/home/ubuntu/onetriangle-qwen-generalization-20261004/nemotron-continuation-prep/results/onetriangle-qwen-generalization-20261004/data/nemotron/eval-overlap-questions.json",
+              "bytes": 315565
+            },
+            {
+              "path": "/home/ubuntu/onetriangle-qwen-generalization-20261004/results/onetriangle-qwen-generalization-20261004/data/musique-no-context-manifest.json",
+              "bytes": 145366
+            }
+          ]
+        },
+        "checkpoints": {
+          "files": 1,
+          "bytes": 2251823395,
+          "largest": [
+            {
+              "path": "/home/ubuntu/onetriangle-qwen-generalization-20261004/weights/best.pt",
+              "bytes": 2251823395
+            }
+          ]
+        }
+      },
+      "excluded_from_classification": [
+        "/home/ubuntu/onetriangle-qwen-generalization-20261004/runtime",
+        "/home/ubuntu/onetriangle-qwen-generalization-20261004/results/onetriangle-qwen-generalization-20261004/runtime",
+        "/home/ubuntu/onetriangle-qwen-generalization-20261004/research/router/__pycache__",
+        "/home/ubuntu/onetriangle-qwen-generalization-20261004/research/router/research/__pycache__",
+        "/home/ubuntu/onetriangle-qwen-generalization-20261004/research/router/research/real_kv_transfer/__pycache__",
+        "/home/ubuntu/onetriangle-qwen-generalization-20261004/demos/onetriangle-transfer/__pycache__"
+      ]
+    },
+    "onetriangle-inference-endpoint-20261007": {
+      "groups": {
+        "other": {
+          "files": 280,
+          "bytes": 17161536,
+          "largest": [
+            {
+              "path": "/home/ubuntu/onetriangle-inference-endpoint-20261007/results/onetriangle-qwen-studio-20261003/datasets-v4.json",
+              "bytes": 8514392
+            },
+            {
+              "path": "/home/ubuntu/onetriangle-inference-endpoint-20261007/runs/endpoint-http-v3.json",
+              "bytes": 2876173
+            },
+            {
+              "path": "/home/ubuntu/onetriangle-inference-endpoint-20261007/runs/benchmark-v2.json",
+              "bytes": 1262575
+            },
+            {
+              "path": "/home/ubuntu/onetriangle-inference-endpoint-20261007/runs/http-events/events.jsonl",
+              "bytes": 664581
+            },
+            {
+              "path": "/home/ubuntu/onetriangle-inference-endpoint-20261007/endpoint-v3.tar.gz",
+              "bytes": 475997
+            },
+            {
+              "path": "/home/ubuntu/onetriangle-inference-endpoint-20261007/endpoint-v2.tar.gz",
+              "bytes": 475062
+            },
+            {
+              "path": "/home/ubuntu/onetriangle-inference-endpoint-20261007/demos/onetriangle-transfer/index.html",
+              "bytes": 296007
+            },
+            {
+              "path": "/home/ubuntu/onetriangle-inference-endpoint-20261007/runs/provider-integration/service-cases.json",
+              "bytes": 211864
+            },
+            {
+              "path": "/home/ubuntu/onetriangle-inference-endpoint-20261007/runs/provider-integration/ipc-container-v3/evidence/latency.json",
+              "bytes": 204363
+            },
+            {
+              "path": "/home/ubuntu/onetriangle-inference-endpoint-20261007/runs/provider-integration/vllm-help.txt",
+              "bytes": 140076
+            }
+          ]
+        },
+        "checkpoints": {
+          "files": 64,
+          "bytes": 595601408,
+          "largest": [
+            {
+              "path": "/home/ubuntu/onetriangle-inference-endpoint-20261007/runs/provider-integration/exchange/588556baa82a4a7bb296e16a8d805919/layer_048.safetensors",
+              "bytes": 9306272
+            },
+            {
+              "path": "/home/ubuntu/onetriangle-inference-endpoint-20261007/runs/provider-integration/exchange/588556baa82a4a7bb296e16a8d805919/layer_006.safetensors",
+              "bytes": 9306272
+            },
+            {
+              "path": "/home/ubuntu/onetriangle-inference-endpoint-20261007/runs/provider-integration/exchange/588556baa82a4a7bb296e16a8d805919/layer_043.safetensors",
+              "bytes": 9306272
+            },
+            {
+              "path": "/home/ubuntu/onetriangle-inference-endpoint-20261007/runs/provider-integration/exchange/588556baa82a4a7bb296e16a8d805919/layer_027.safetensors",
+              "bytes": 9306272
+            },
+            {
+              "path": "/home/ubuntu/onetriangle-inference-endpoint-20261007/runs/provider-integration/exchange/588556baa82a4a7bb296e16a8d805919/layer_009.safetensors",
+              "bytes": 9306272
+            },
+            {
+              "path": "/home/ubuntu/onetriangle-inference-endpoint-20261007/runs/provider-integration/exchange/588556baa82a4a7bb296e16a8d805919/layer_035.safetensors",
+              "bytes": 9306272
+            },
+            {
+              "path": "/home/ubuntu/onetriangle-inference-endpoint-20261007/runs/provider-integration/exchange/588556baa82a4a7bb296e16a8d805919/layer_055.safetensors",
+              "bytes": 9306272
+            },
+            {
+              "path": "/home/ubuntu/onetriangle-inference-endpoint-20261007/runs/provider-integration/exchange/588556baa82a4a7bb296e16a8d805919/layer_052.safetensors",
+              "bytes": 9306272
+            },
+            {
+              "path": "/home/ubuntu/onetriangle-inference-endpoint-20261007/runs/provider-integration/exchange/588556baa82a4a7bb296e16a8d805919/layer_010.safetensors",
+              "bytes": 9306272
+            },
+            {
+              "path": "/home/ubuntu/onetriangle-inference-endpoint-20261007/runs/provider-integration/exchange/588556baa82a4a7bb296e16a8d805919/layer_054.safetensors",
+              "bytes": 9306272
+            }
+          ]
+        }
+      },
+      "excluded_from_classification": [
+        "/home/ubuntu/onetriangle-inference-endpoint-20261007/runtime-vllm031",
+        "/home/ubuntu/onetriangle-inference-endpoint-20261007/research/router/__pycache__",
+        "/home/ubuntu/onetriangle-inference-endpoint-20261007/research/router/research/__pycache__",
+        "/home/ubuntu/onetriangle-inference-endpoint-20261007/research/router/research/real_kv_transfer/__pycache__",
+        "/home/ubuntu/onetriangle-inference-endpoint-20261007/demos/onetriangle-transfer/__pycache__",
+        "/home/ubuntu/onetriangle-inference-endpoint-20261007/demos/onetriangle-transfer/provider/__pycache__"
+      ]
+    }
+  }
+}

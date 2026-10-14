@@ -1,0 +1,32 @@
+{
+  "created_unique": 33,
+  "deleted_event_count": 13,
+  "reconstructed_live_count": 20,
+  "reconstructed_live_bytes": 1452130304,
+  "live_by_model": {
+    "qwen3-8b": 11,
+    "qwen3-32b": 9
+  },
+  "live_origin_actions_inferred": {
+    "prefill": 11,
+    "transfer": 9
+  },
+  "has_full_input_ids_or_text": false,
+  "production_sqlite": {
+    "path": "/home/ubuntu/apps/onetriangle/shared/data/onetriangle.db",
+    "bytes": 593920,
+    "table_counts": {
+      "conversations": 0,
+      "messages": 0,
+      "queued_inference_jobs": 0,
+      "users": 15,
+      "audit_events": 50
+    },
+    "sidecars": [
+      {
+        "name": "onetriangle.db",
+        "bytes": 593920
+      }
+    ]
+  }
+}

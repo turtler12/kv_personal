@@ -1,0 +1,477 @@
+{
+  "observed_utc": "2026-10-14T20:12:28.345407+00:00",
+  "read_only": true,
+  "project_roots": [
+    {
+      "path": "/home/ubuntu/onetriangle-model-images-20261010",
+      "allocated_MiB_rounded_up": 154149,
+      "preservation": "preserve full research tree before deletion",
+      "exclusion_advice": "Do not exclude folders named caches within campaigns; they contain generated activations."
+    },
+    {
+      "path": "/home/ubuntu/batch-token-experiment-20260823T204217Z",
+      "allocated_MiB_rounded_up": 1,
+      "preservation": "preserve full research tree before deletion",
+      "exclusion_advice": "Do not exclude folders named caches within campaigns; they contain generated activations."
+    },
+    {
+      "path": "/home/ubuntu/deepseek_fullkv_image",
+      "allocated_MiB_rounded_up": 1,
+      "preservation": "preserve full research tree before deletion",
+      "exclusion_advice": "Do not exclude folders named caches within campaigns; they contain generated activations."
+    },
+    {
+      "path": "/home/ubuntu/deepseek_latency_campaign",
+      "allocated_MiB_rounded_up": 4,
+      "preservation": "preserve full research tree before deletion",
+      "exclusion_advice": "Do not exclude folders named caches within campaigns; they contain generated activations."
+    },
+    {
+      "path": "/home/ubuntu/cross-family-scale72-20261003",
+      "allocated_MiB_rounded_up": 1830305,
+      "preservation": "preserve full research tree before deletion",
+      "exclusion_advice": "Do not exclude folders named caches within campaigns; they contain generated activations."
+    },
+    {
+      "path": "/home/ubuntu/onetriangle-qwen-generalization-20261004",
+      "allocated_MiB_rounded_up": 17496,
+      "preservation": "preserve full research tree before deletion",
+      "exclusion_advice": "Do not exclude folders named caches within campaigns; they contain generated activations."
+    },
+    {
+      "path": "/home/ubuntu/onetriangle-inference-endpoint-20261007",
+      "allocated_MiB_rounded_up": 8880,
+      "preservation": "preserve full research tree before deletion",
+      "exclusion_advice": "Do not exclude folders named caches within campaigns; they contain generated activations."
+    },
+    {
+      "path": "/home/ubuntu/deepseek-gateway-65321b3",
+      "allocated_MiB_rounded_up": 1,
+      "preservation": "preserve full research tree before deletion",
+      "exclusion_advice": "Do not exclude folders named caches within campaigns; they contain generated activations."
+    },
+    {
+      "path": "/home/ubuntu/qwen-ministral-long-context-20261007",
+      "allocated_MiB_rounded_up": 305894,
+      "preservation": "preserve full research tree before deletion",
+      "exclusion_advice": "Do not exclude folders named caches within campaigns; they contain generated activations."
+    },
+    {
+      "path": "/home/ubuntu/musique-structured-calibration-v1",
+      "allocated_MiB_rounded_up": 1,
+      "preservation": "preserve full research tree before deletion",
+      "exclusion_advice": "Do not exclude folders named caches within campaigns; they contain generated activations."
+    },
+    {
+      "path": "/home/ubuntu/onetriangle-recovery",
+      "allocated_MiB_rounded_up": 1,
+      "preservation": "preserve full research tree before deletion",
+      "exclusion_advice": "Do not exclude folders named caches within campaigns; they contain generated activations."
+    },
+    {
+      "path": "/home/ubuntu/dense-kv-ablation-20261009",
+      "allocated_MiB_rounded_up": 4,
+      "preservation": "preserve full research tree before deletion",
+      "exclusion_advice": "Do not exclude folders named caches within campaigns; they contain generated activations."
+    },
+    {
+      "path": "/home/ubuntu/deepseek_fullkv_patch",
+      "allocated_MiB_rounded_up": 1,
+      "preservation": "preserve full research tree before deletion",
+      "exclusion_advice": "Do not exclude folders named caches within campaigns; they contain generated activations."
+    },
+    {
+      "path": "/home/ubuntu/deepseek_kv_transfer_campaign",
+      "allocated_MiB_rounded_up": 2,
+      "preservation": "preserve full research tree before deletion",
+      "exclusion_advice": "Do not exclude folders named caches within campaigns; they contain generated activations."
+    },
+    {
+      "path": "/home/ubuntu/deepseek_ssm_campaign",
+      "allocated_MiB_rounded_up": 17,
+      "preservation": "preserve full research tree before deletion",
+      "exclusion_advice": "Do not exclude folders named caches within campaigns; they contain generated activations."
+    },
+    {
+      "path": "/home/ubuntu/dense-latent-replication-20261008",
+      "allocated_MiB_rounded_up": 123242,
+      "preservation": "preserve full research tree before deletion",
+      "exclusion_advice": "Do not exclude folders named caches within campaigns; they contain generated activations."
+    },
+    {
+      "path": "/home/ubuntu/batch-token-32768-experiment-20260823T210551Z",
+      "allocated_MiB_rounded_up": 1,
+      "preservation": "preserve full research tree before deletion",
+      "exclusion_advice": "Do not exclude folders named caches within campaigns; they contain generated activations."
+    },
+    {
+      "path": "/home/ubuntu/apps",
+      "allocated_MiB_rounded_up": 560,
+      "preservation": "preserve full research tree before deletion",
+      "exclusion_advice": "Do not exclude folders named caches within campaigns; they contain generated activations."
+    },
+    {
+      "path": "/home/ubuntu/dense-ladder-20261008",
+      "allocated_MiB_rounded_up": 304319,
+      "preservation": "preserve full research tree before deletion",
+      "exclusion_advice": "Do not exclude folders named caches within campaigns; they contain generated activations."
+    }
+  ],
+  "home_top_level_research_files": [
+    {
+      "name": "retest-openrouter-proxy-optimized-20260821.json",
+      "bytes": 63363,
+      "symlink": false
+    },
+    {
+      "name": "deepseek-v4-prob-k7.service",
+      "bytes": 1473,
+      "symlink": false
+    },
+    {
+      "name": "fullkv_sitecustomize.py",
+      "bytes": 4751,
+      "symlink": false
+    },
+    {
+      "name": "deepseek-v4.service.lmcache-mp-low-timeout",
+      "bytes": 1757,
+      "symlink": false
+    },
+    {
+      "name": "tp2dp4-warmup.json",
+      "bytes": 23017,
+      "symlink": false
+    },
+    {
+      "name": "greedy-warmup.log",
+      "bytes": 2486,
+      "symlink": false
+    },
+    {
+      "name": "dp8.json",
+      "bytes": 23047,
+      "symlink": false
+    },
+    {
+      "name": "warm_deepseek.py",
+      "bytes": 2884,
+      "symlink": false
+    },
+    {
+      "name": "dp8-warmup.log",
+      "bytes": 2492,
+      "symlink": false
+    },
+    {
+      "name": "tp2dp4-warmup.log",
+      "bytes": 2486,
+      "symlink": false
+    },
+    {
+      "name": "deepseek-v4-candidate.service",
+      "bytes": 1487,
+      "symlink": false
+    },
+    {
+      "name": "deepseek-v4.service.lmcache-mp-canary",
+      "bytes": 1754,
+      "symlink": false
+    },
+    {
+      "name": "run_deepseek_confirmation.sh",
+      "bytes": 5055,
+      "symlink": false
+    },
+    {
+      "name": "deepseek-v4.tp2dp4.service",
+      "bytes": 1422,
+      "symlink": false
+    },
+    {
+      "name": "deepseek_v4_teacher_probe.py",
+      "bytes": 6155,
+      "symlink": false
+    },
+    {
+      "name": "deepseek-gateway-65321b3.tar.gz",
+      "bytes": 72982,
+      "symlink": false
+    },
+    {
+      "name": "scheduler-32768.json",
+      "bytes": 23063,
+      "symlink": false
+    },
+    {
+      "name": "greedy-warmup.json",
+      "bytes": 23026,
+      "symlink": false
+    },
+    {
+      "name": "baseline-next-optimizations-20260821.json",
+      "bytes": 23032,
+      "symlink": false
+    },
+    {
+      "name": "deepseek-v4.execstart.pre-kvtransfer.txt",
+      "bytes": 1114,
+      "symlink": false
+    },
+    {
+      "name": "candidate-prob-k7-20260821.json",
+      "bytes": 23032,
+      "symlink": false
+    },
+    {
+      "name": "run_deepseek_ssm_e01.sh",
+      "bytes": 1606,
+      "symlink": false
+    },
+    {
+      "name": "cloudflared-config.candidate.yml",
+      "bytes": 499,
+      "symlink": false
+    },
+    {
+      "name": "benchmark_openrouter_proxy.py",
+      "bytes": 8936,
+      "symlink": false
+    },
+    {
+      "name": "onetriangle-dist-ingomoney.tar.gz",
+      "bytes": 526674,
+      "symlink": false
+    },
+    {
+      "name": "deepseek-v4.service.lmcache-mp-timeout10",
+      "bytes": 1758,
+      "symlink": false
+    },
+    {
+      "name": "deepseek-v4.dp8.service",
+      "bytes": 1421,
+      "symlink": false
+    },
+    {
+      "name": "start_fullkv_candidate.sh",
+      "bytes": 2891,
+      "symlink": false
+    },
+    {
+      "name": "Dockerfile.deepseek-probe-kernel-v2",
+      "bytes": 172,
+      "symlink": false
+    },
+    {
+      "name": "dense-ladder-bootstrap.tgz",
+      "bytes": 2980,
+      "symlink": false
+    },
+    {
+      "name": "benchmark_openai_sse.py",
+      "bytes": 12977,
+      "symlink": false
+    },
+    {
+      "name": "greedy.json",
+      "bytes": 23064,
+      "symlink": false
+    },
+    {
+      "name": "dense-ladder-source-v002.tgz",
+      "bytes": 39344,
+      "symlink": false
+    },
+    {
+      "name": "baseline-full.json",
+      "bytes": 23044,
+      "symlink": false
+    },
+    {
+      "name": "onetriangle-frontend.service",
+      "bytes": 474,
+      "symlink": false
+    },
+    {
+      "name": "deepseek-v4.service.pre-kvtransfer.txt",
+      "bytes": 1508,
+      "symlink": false
+    },
+    {
+      "name": "onetriangle-backend.service",
+      "bytes": 533,
+      "symlink": false
+    },
+    {
+      "name": "post-experiment-chat.json",
+      "bytes": 651,
+      "symlink": false
+    },
+    {
+      "name": "run-freeze.pid",
+      "bytes": 8,
+      "symlink": false
+    },
+    {
+      "name": "scheduler-32768-repeat.json",
+      "bytes": 23061,
+      "symlink": false
+    },
+    {
+      "name": "benchmark_deepseek.py",
+      "bytes": 7896,
+      "symlink": false
+    },
+    {
+      "name": "deepseek-v4.service",
+      "bytes": 1466,
+      "symlink": false
+    },
+    {
+      "name": "deepseek-v4.greedy.service",
+      "bytes": 1399,
+      "symlink": false
+    },
+    {
+      "name": "candidate-tp4-dp2-20260821.json",
+      "bytes": 23048,
+      "symlink": false
+    },
+    {
+      "name": "candidate-prob-k5-20260821.json",
+      "bytes": 23016,
+      "symlink": false
+    },
+    {
+      "name": "onetriangle-models-mapped-build-v2.tar.gz",
+      "bytes": 930260,
+      "symlink": false
+    },
+    {
+      "name": "onetriangle-prod-e861dee.tar.gz",
+      "bytes": 1246768,
+      "symlink": false
+    },
+    {
+      "name": "benchmark_deepseek_campaign.py",
+      "bytes": 8056,
+      "symlink": false
+    },
+    {
+      "name": "benchmark_ttfa.py",
+      "bytes": 11932,
+      "symlink": false
+    },
+    {
+      "name": "run_deepseek_fine_sweep.sh",
+      "bytes": 4739,
+      "symlink": false
+    },
+    {
+      "name": "tp2dp4.json",
+      "bytes": 23045,
+      "symlink": false
+    },
+    {
+      "name": "deepseek-v4.service.lmcache-mp-timeout30",
+      "bytes": 1759,
+      "symlink": false
+    },
+    {
+      "name": "baseline.json",
+      "bytes": 17728,
+      "symlink": false
+    },
+    {
+      "name": "deepseek_batch_token_suite.py",
+      "bytes": 4330,
+      "symlink": false
+    },
+    {
+      "name": "run_deepseek_batch_32768_experiment.sh",
+      "bytes": 2946,
+      "symlink": false
+    },
+    {
+      "name": "dp8-warmup.json",
+      "bytes": 23043,
+      "symlink": false
+    },
+    {
+      "name": "gateway-health-post-exp.json",
+      "bytes": 74,
+      "symlink": false
+    },
+    {
+      "name": "run_deepseek_exact_sweep.sh",
+      "bytes": 4742,
+      "symlink": false
+    },
+    {
+      "name": "deepseek-v4.candidate.service",
+      "bytes": 1406,
+      "symlink": false
+    },
+    {
+      "name": "deepseek-v4.service.lmcache-mp-recompute",
+      "bytes": 1759,
+      "symlink": false
+    },
+    {
+      "name": "run_deepseek_batch_token_experiment.sh",
+      "bytes": 3316,
+      "symlink": false
+    },
+    {
+      "name": "performance-prompts.json",
+      "bytes": 299869,
+      "symlink": false
+    },
+    {
+      "name": "dense-ladder-source-v001.tgz",
+      "bytes": 34255,
+      "symlink": false
+    }
+  ],
+  "additional_roots": [
+    "/opt/deepseek-gateway"
+  ],
+  "shared_backup_candidate": {
+    "path": "/lambda/nfs/host-deepseek-flash",
+    "source": "8bda2cef-42ed-4795-95a0-2521e0ed8885",
+    "filesystem": "virtiofs",
+    "mount_options": "rw,nosuid,nodev,relatime",
+    "advertised_available_bytes": 1968234261643264,
+    "owner": "ubuntu:ubuntu",
+    "write_test_performed": false,
+    "quota_verified": false
+  },
+  "classification_metadata": "storage-classification.json",
+  "shm": {
+    "model_cache": "/dev/shm/onetriangle-qwen-cache",
+    "models": [
+      "Qwen/Qwen3-8B",
+      "Qwen/Qwen3-32B"
+    ],
+    "allocated_cache_bytes": 81940004864,
+    "preservation_advice": "Public model cache is regenerable; retain pinned snapshot/refs/trees/config metadata. Other IPC objects are not classified as unique research data."
+  },
+  "baseline_exclusions": [
+    "/home/ubuntu/.ssh",
+    "/home/ubuntu/.jupyter",
+    "/home/ubuntu/.local/pipx",
+    "/root/.ssh",
+    "/root/.docker",
+    "provider OS/CUDA/network/runtime paths"
+  ],
+  "backup_gate": [
+    "No deletion until full planned coverage copied and verified",
+    "Quiesce active file writers or snapshot then final sync/checksum before relying on backup",
+    "Preserve relative symlinks and hardlinks; do not dereference external links",
+    "Compare file counts, logical sizes, checksums for unique research data; do not rely on directory size alone",
+    "Record missing/unreadable/changed files and resolve them before cleanup",
+    "Shared storage advertised capacity is not proof of write/quota success; backup worker must verify destination and fsync/verification"
+  ],
+  "remote_mutations_performed": false
+}

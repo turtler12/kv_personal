@@ -1,0 +1,14 @@
+{
+  "destination": "/lambda/nfs/host-deepseek-flash/preserved-deepseek-host-20261014",
+  "mount": {
+    "target": "/lambda/nfs/host-deepseek-flash",
+    "source": "8bda2cef-42ed-4795-95a0-2521e0ed8885",
+    "fstype": "virtiofs"
+  },
+  "mode": "0o700",
+  "probe_bytes": 16777216,
+  "probe_sha256": "c68d90d3d19c1ec65a805a9c940aa9a68bd34cf75c3502e8d0e6f84e974f74a5",
+  "fsync_write_seconds": 0.07374786492437124,
+  "probe_read_back": true,
+  "statvfs_available_bytes": 1968234395860992
+}

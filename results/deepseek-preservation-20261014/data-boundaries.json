@@ -1,0 +1,401 @@
+{
+  "DATABASE_URL": {
+    "scheme": "sqlite",
+    "host": null,
+    "port": null,
+    "path": "//home/ubuntu/apps/onetriangle/shared/data/onetriangle.db",
+    "has_credentials": false
+  },
+  "QUEUED_INFERENCE_OBJECT_STORAGE_LOCAL_PATH": "/home/ubuntu/apps/onetriangle/shared/queued-results",
+  "models.py": [
+    {
+      "line": 54,
+      "text": "    __tablename__ = \"companies\""
+    },
+    {
+      "line": 56,
+      "text": "    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)"
+    },
+    {
+      "line": 58,
+      "text": "    is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)"
+    },
+    {
+      "line": 60,
+      "text": "        DateTime(timezone=True), default=utc_now, nullable=False"
+    },
+    {
+      "line": 67,
+      "text": "    __tablename__ = \"users\""
+    },
+    {
+      "line": 73,
+      "text": "    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)"
+    },
+    {
+      "line": 82,
+      "text": "    is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)"
+    },
+    {
+      "line": 84,
+      "text": "        DateTime(timezone=True), default=utc_now, nullable=False"
+    },
+    {
+      "line": 88,
+      "text": "    auth_version: Mapped[int] = mapped_column(Integer, default=0, nullable=False)"
+    },
+    {
+      "line": 95,
+      "text": "    __tablename__ = \"model_interest_submissions\""
+    },
+    {
+      "line": 107,
+      "text": "    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)"
+    },
+    {
+      "line": 117,
+      "text": "        DateTime(timezone=True), default=utc_now, nullable=False"
+    },
+    {
+      "line": 122,
+      "text": "    __tablename__ = \"refresh_sessions\""
+    },
+    {
+      "line": 125,
+      "text": "    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)"
+    },
+    {
+      "line": 134,
+      "text": "        DateTime(timezone=True), default=utc_now, nullable=False"
+    },
+    {
+      "line": 139,
+      "text": "    __tablename__ = \"invite_codes\""
+    },
+    {
+      "line": 146,
+      "text": "    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)"
+    },
+    {
+      "line": 154,
+      "text": "    max_uses: Mapped[int] = mapped_column(Integer, default=1, nullable=False)"
+    },
+    {
+      "line": 155,
+      "text": "    use_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)"
+    },
+    {
+      "line": 159,
+      "text": "        DateTime(timezone=True), default=utc_now, nullable=False"
+    },
+    {
+      "line": 164,
+      "text": "    __tablename__ = \"employee_registration_challenges\""
+    },
+    {
+      "line": 173,
+      "text": "    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)"
+    },
+    {
+      "line": 180,
+      "text": "    attempt_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)"
+    },
+    {
+      "line": 184,
+      "text": "        DateTime(timezone=True), default=utc_now, nullable=False"
+    },
+    {
+      "line": 187,
+      "text": "        DateTime(timezone=True), default=utc_now, nullable=False"
+    },
+    {
+      "line": 192,
+      "text": "    __tablename__ = \"admin_registration_challenges\""
+    },
+    {
+      "line": 199,
+      "text": "    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)"
+    },
+    {
+      "line": 205,
+      "text": "    attempt_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)"
+    },
+    {
+      "line": 209,
+      "text": "        DateTime(timezone=True), default=utc_now, nullable=False"
+    },
+    {
+      "line": 212,
+      "text": "        DateTime(timezone=True), default=utc_now, nullable=False"
+    },
+    {
+      "line": 217,
+      "text": "    __tablename__ = \"password_reset_challenges\""
+    },
+    {
+      "line": 225,
+      "text": "    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)"
+    },
+    {
+      "line": 232,
+      "text": "    attempt_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)"
+    },
+    {
+      "line": 236,
+      "text": "        DateTime(timezone=True), default=utc_now, nullable=False"
+    },
+    {
+      "line": 239,
+      "text": "        DateTime(timezone=True), default=utc_now, nullable=False"
+    },
+    {
+      "line": 244,
+      "text": "    __tablename__ = \"conversations\""
+    },
+    {
+      "line": 250,
+      "text": "    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)"
+    },
+    {
+      "line": 255,
+      "text": "    title: Mapped[str] = mapped_column(String(160), default=\"New conversation\")"
+    },
+    {
+      "line": 257,
+      "text": "        DateTime(timezone=True), default=utc_now, nullable=False"
+    },
+    {
+      "line": 260,
+      "text": "        DateTime(timezone=True), default=utc_now, onupdate=utc_now, nullable=False"
+    },
+    {
+      "line": 270,
+      "text": "    __tablename__ = \"messages\""
+    },
+    {
+      "line": 277,
+      "text": "    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)"
+    },
+    {
+      "line": 289,
+      "text": "        DateTime(timezone=True), default=utc_now, nullable=False"
+    },
+    {
+      "line": 296,
+      "text": "    __tablename__ = \"queued_inference_jobs\""
+    },
+    {
+      "line": 316,
+      "text": "    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)"
+    },
+    {
+      "line": 325,
+      "text": "    model: Mapped[str] = mapped_column(String(32), default=\"deepseek-v4-flash\", nullable=False)"
+    },
+    {
+      "line": 326,
+      "text": "    service_tier: Mapped[str] = mapped_column(String(16), default=\"flex\", nullable=False)"
+    },
+    {
+      "line": 332,
+      "text": "    tags: Mapped[dict[str, str]] = mapped_column(JSON, default=dict, nullable=False)"
+    },
+    {
+      "line": 334,
+      "text": "        String(16), default=QueuedInferenceStatus.QUEUED.value, nullable=False, index=True"
+    },
+    {
+      "line": 344,
+      "text": "    attempt_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)"
+    },
+    {
+      "line": 349,
+      "text": "        DateTime(timezone=True), default=utc_now, nullable=False"
+    },
+    {
+      "line": 356,
+      "text": "    __tablename__ = \"audit_events\""
+    },
+    {
+      "line": 359,
+      "text": "    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)"
+    },
+    {
+      "line": 367,
+      "text": "    details: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)"
+    },
+    {
+      "line": 369,
+      "text": "        DateTime(timezone=True), default=utc_now, nullable=False"
+    },
+    {
+      "line": 374,
+      "text": "    __tablename__ = \"developer_api_keys\""
+    },
+    {
+      "line": 380,
+      "text": "    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)"
+    },
+    {
+      "line": 395,
+      "text": "        String(16), default=\"all\", server_default=\"all\", nullable=False"
+    },
+    {
+      "line": 400,
+      "text": "        DateTime(timezone=True), default=utc_now, nullable=False"
+    },
+    {
+      "line": 408,
+      "text": "    __tablename__ = \"video_generation_jobs\""
+    },
+    {
+      "line": 415,
+      "text": "    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)"
+    },
+    {
+      "line": 428,
+      "text": "        DateTime(timezone=True), default=utc_now, nullable=False"
+    },
+    {
+      "line": 431,
+      "text": "        DateTime(timezone=True), default=utc_now, onupdate=utc_now, nullable=False"
+    },
+    {
+      "line": 437,
+      "text": "    __tablename__ = \"billing_accounts\""
+    },
+    {
+      "line": 445,
+      "text": "    balance_nano_usd: Mapped[int] = mapped_column(BigInteger, default=0, nullable=False)"
+    },
+    {
+      "line": 446,
+      "text": "    reserved_nano_usd: Mapped[int] = mapped_column(BigInteger, default=0, nullable=False)"
+    },
+    {
+      "line": 448,
+      "text": "        DateTime(timezone=True), default=utc_now, nullable=False"
+    },
+    {
+      "line": 451,
+      "text": "        DateTime(timezone=True), default=utc_now, onupdate=utc_now, nullable=False"
+    },
+    {
+      "line": 456,
+      "text": "    __tablename__ = \"billing_payg_settings\""
+    },
+    {
+      "line": 464,
+      "text": "    enabled: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)"
+    },
+    {
+      "line": 472,
+      "text": "    saved_card_valid: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)"
+    },
+    {
+      "line": 476,
+      "text": "        DateTime(timezone=True), default=utc_now, nullable=False"
+    },
+    {
+      "line": 479,
+      "text": "        DateTime(timezone=True), default=utc_now, onupdate=utc_now, nullable=False"
+    },
+    {
+      "line": 484,
+      "text": "    __tablename__ = \"billing_payment_attempts\""
+    },
+    {
+      "line": 494,
+      "text": "            sqlite_where=sql_text(\"status IN ('pending', 'processing')\"),"
+    }
+  ],
+  "database.py": [
+    {
+      "line": 19,
+      "text": "def build_engine(database_url: str, config: DatabaseRuntimeConfig | None = None) -> Engine:"
+    },
+    {
+      "line": 24,
+      "text": "    if runtime_config.is_sqlite:"
+    },
+    {
+      "line": 27,
+      "text": "        def enable_sqlite_foreign_keys(dbapi_connection, _connection_record) -> None:"
+    }
+  ],
+  "queued_result_storage.py": [
+    {
+      "line": 124,
+      "text": "    if settings.queued_inference_object_storage_backend == \"s3\":"
+    },
+    {
+      "line": 126,
+      "text": "    return LocalQueuedResultStorage(settings.queued_inference_object_storage_local_path)"
+    }
+  ],
+  "events": {
+    "path": "/home/ubuntu/onetriangle-inference-endpoint-20261007/runs/http-events/events.jsonl",
+    "bytes": 664581,
+    "rows": 1147,
+    "actions": {
+      "chat.completion": 1081,
+      "prefill": 15,
+      "decode": 20,
+      "transfer": 18,
+      "delete": 13
+    },
+    "top_keys": {
+      "time": 1147,
+      "action": 1147,
+      "model": 1081,
+      "usage": 1081,
+      "mode": 1081,
+      "timing_ms": 1081,
+      "result": 66
+    },
+    "result_keys": {
+      "id": 66,
+      "model": 53,
+      "context_tokens": 33,
+      "cache_bytes": 33,
+      "prefill_ms": 15,
+      "forward_lengths": 15,
+      "forward_audit": 53,
+      "context_sha256": 15,
+      "token_sha256": 33,
+      "text": 20,
+      "generated_tokens": 20,
+      "generation_token_ids": 20,
+      "decode_ms": 20,
+      "first_token_ms": 20,
+      "prepare_ms": 20,
+      "tokens_per_second": 20,
+      "finish_reason": 20,
+      "query_tokens": 20,
+      "suffix_token_ids": 20,
+      "suffix_token_sha256": 20,
+      "cache_tokens": 20,
+      "target_prefill_tokens": 38,
+      "target_forward_tokens": 20,
+      "target_forward_lengths": 38,
+      "approximate": 38,
+      "thinking": 20,
+      "sampling_policy": 20,
+      "source_id": 18,
+      "source_model": 18,
+      "mode": 18,
+      "transfer_ms": 18,
+      "transfer_core_ms": 18,
+      "refresh_ms": 18,
+      "refreshed_tokens": 18,
+      "saved_prefill_tokens": 18,
+      "mapper": 18,
+      "deleted": 13
+    },
+    "unique_possible_session_ids": 33,
+    "contains_request_payload_key": false
+  },
+  "chat_event_code": "                result = self._backend_request(\"/v1/chat/completions\", payload)\n            else:\n                if self.engine is None:\n                    raise APIError(503, \"GPU worker is not configured.\")\n                result = self.engine.chat_completion(payload)\n            event = {\n                \"time\": time.time(),\n                \"action\": \"chat.completion\",\n                \"model\": result.get(\"model\"),\n                \"usage\": result.get(\"usage\"),\n            }\n            diagnostics = result.get(\"onetriangle\")\n            if isinstance(diagnostics, dict):\n                event[\"mode\"] = diagnostics.get(\"mode\")\n                event[\"timing_ms\"] = diagnostics.get(\"timing_ms\")\n            self.results.mkdir(parents=True, exist_ok=True)\n            with self.log_lock, (self.results / \"events.jsonl\").open(\"a\") as stream:\n                stream.write(json.dumps(event) + \"\\n\")",
+  "prefill_result_code": "            self._ensure_loaded()\n            runtime = self._runtimes[alias]\n            ids = _canonical_context_ids(runtime.tokenizer, context)\n            self._validate_context_length(len(ids))\n            self._reserve_bytes(_estimated_cache_bytes(runtime, len(ids)))\n            _synchronize_runtime(runtime)\n            started = time.perf_counter()\n            with _trace_forward_lengths(runtime.model) as forwarded:\n                pairs = self._run_prefill(runtime, ids, phase=\"prefill_tokens\")\n            _synchronize_runtime(runtime)\n            elapsed_ms = (time.perf_counter() - started) * 1000.0\n            session = CacheSession(\n                id=str(uuid.uuid4()),\n                model=alias,\n                input_ids=tuple(ids),\n                pairs=pairs,\n                context_sha256=_context_hash(context),\n                token_sha256=_token_hash(ids),\n                approximate=False,\n            )\n            self._insert(session)\n            return {\n                \"id\": session.id,\n                \"model\": alias,\n                \"context_tokens\": session.context_tokens,\n                \"cache_bytes\": session.cache_bytes,\n                \"prefill_ms\": elapsed_ms,\n                \"forward_lengths\": forwarded,\n                \"forward_audit\": \"model_forward_pre_hook\",\n                \"context_sha256\": session.context_sha256,\n                \"token_sha256\": session.token_sha256,\n            }\n\n    def transfer(\n        self,\n        source: str,\n        target: str,\n        mode: str = \"direct\",",
+  "session_code": "\n@dataclass(frozen=True, slots=True)\nclass CacheSession:\n    id: str\n    model: str\n    input_ids: tuple[int, ...]\n    pairs: tuple[tuple[torch.Tensor, torch.Tensor], ...]\n    context_sha256: str\n    token_sha256: str\n    approximate: bool\n\n    @property\n    def context_tokens(self) -> int:\n        return len(self.input_ids)\n\n    @property"
+}

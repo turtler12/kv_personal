@@ -1,0 +1,116 @@
+{
+  "utc": "2026-10-14T20:11:32Z",
+  "hostname": {
+    "rc": 0,
+    "out": "209-20-157-40\n",
+    "err": ""
+  },
+  "gpu": {
+    "rc": 0,
+    "out": "index, uuid, utilization.gpu [%], memory.used [MiB]\n0, GPU-f8302f61-3a57-df07-2e7b-f7b6b28a89d7, 0 %, 17183 MiB\n1, GPU-01546b89-6962-883d-f7ba-1f9cf415857f, 0 %, 38409 MiB\n2, GPU-b4b39a16-29bd-a4b2-319f-2972dbf09d01, 0 %, 33321 MiB\n3, GPU-6256d5d8-157e-8e41-85e2-8b2ff6dcd06b, 74 %, 42063 MiB\n4, GPU-ea009b3e-2d3e-9919-80ab-32f9d9c9643f, 0 %, 17965 MiB\n5, GPU-1eb2f5ea-1cb6-f9c0-dd7e-623b52618563, 0 %, 33545 MiB\n6, GPU-780a85bb-fa82-8b95-d13c-f974ec48477b, 0 %, 33563 MiB\n7, GPU-1376d956-093f-18f2-7bed-cdb5f616ad61, 0 %, 64149 MiB\n",
+    "err": ""
+  },
+  "compute": {
+    "rc": 0,
+    "out": "pid, gpu_uuid, used_gpu_memory [MiB]\n3391547, GPU-f8302f61-3a57-df07-2e7b-f7b6b28a89d7, 17174 MiB\n3391547, GPU-01546b89-6962-883d-f7ba-1f9cf415857f, 38400 MiB\n3391547, GPU-b4b39a16-29bd-a4b2-319f-2972dbf09d01, 33312 MiB\n3797915, GPU-6256d5d8-157e-8e41-85e2-8b2ff6dcd06b, 42054 MiB\n2509666, GPU-ea009b3e-2d3e-9919-80ab-32f9d9c9643f, 17956 MiB\n2509666, GPU-1eb2f5ea-1cb6-f9c0-dd7e-623b52618563, 33536 MiB\n2509666, GPU-780a85bb-fa82-8b95-d13c-f974ec48477b, 33554 MiB\n2518292, GPU-1376d956-093f-18f2-7bed-cdb5f616ad61, 64140 MiB\n",
+    "err": ""
+  },
+  "df": {
+    "rc": 0,
+    "out": "Filesystem                           Type      Size  Used Avail Use% Mounted on\n/dev/vda1                            ext4       26T  3.0T   23T  12% /\n8bda2cef-42ed-4795-95a0-2521e0ed8885 virtiofs  1.8P     0  1.8P   0% /lambda/nfs/host-deepseek-flash\ntmpfs                                tmpfs     886G   77G  810G   9% /dev/shm\n",
+    "err": ""
+  },
+  "mount": {
+    "rc": 0,
+    "out": "{\n   \"filesystems\": [\n      {\n         \"target\": \"/lambda/nfs/host-deepseek-flash\",\n         \"source\": \"8bda2cef-42ed-4795-95a0-2521e0ed8885\",\n         \"fstype\": \"virtiofs\",\n         \"options\": \"rw,nosuid,nodev,relatime\"\n      }\n   ]\n}\n",
+    "err": ""
+  },
+  "volume_entries": {
+    "rc": 0,
+    "out": "",
+    "err": ""
+  },
+  "home": {
+    "rc": 0,
+    "out": "1\t/home/ubuntu/.config\n1\t/home/ubuntu/.ipython\n154149\t/home/ubuntu/onetriangle-model-images-20261010\n1\t/home/ubuntu/batch-token-experiment-20260823T204217Z\n1\t/home/ubuntu/.keras\n1\t/home/ubuntu/deepseek_fullkv_image\n4\t/home/ubuntu/deepseek_latency_campaign\n1830305\t/home/ubuntu/cross-family-scale72-20261003\n1\t/home/ubuntu/.nv\n2\t/home/ubuntu/.triton\n1\t/home/ubuntu/__pycache__\n1\t/home/ubuntu/.pytest_cache\n17496\t/home/ubuntu/onetriangle-qwen-generalization-20261004\n8880\t/home/ubuntu/onetriangle-inference-endpoint-20261007\n1\t/home/ubuntu/deepseek-gateway-65321b3\n305894\t/home/ubuntu/qwen-ministral-long-context-20261007\n1\t/home/ubuntu/musique-structured-calibration-v1\n1\t/home/ubuntu/onetriangle-recovery\n4\t/home/ubuntu/dense-kv-ablation-20261009\n1\t/home/ubuntu/deepseek_fullkv_patch\n2\t/home/ubuntu/deepseek_kv_transfer_campaign\n1\t/home/ubuntu/.jupyter\n14\t/home/ubuntu/.npm\n17\t/home/ubuntu/deepseek_ssm_campaign\n1\t/home/ubuntu/.ssh\n123242\t/home/ubuntu/dense-latent-replication-20261008\n1\t/home/ubuntu/batch-token-32768-experiment-20260823T210551Z\n560\t/home/ubuntu/apps\n304319\t/home/ubuntu/dense-ladder-20261008\n1\t/home/ubuntu/.humming\n5764\t/home/ubuntu/.cache\n611\t/home/ubuntu/.local\n2751261\t/home/ubuntu\n",
+    "err": ""
+  },
+  "top_paths": {
+    "rc": 0,
+    "out": "1\t/root/.ssh\n1\t/root/snap\n1\t/root/.docker\n1\t/root\n639\t/opt/az\n1\t/opt/deepseek-gateway\n1\t/opt/hpcx\n25\t/opt/nvidia\n25\t/opt/mellanox\n1\t/opt/knem-1.1.4.90mlnx3\n1\t/opt/containerd\n690\t/opt\n1\t/srv\n1\t/tmp/tmpz0p8f29i\n1\t/tmp/systemd-private-285b9894b4dc482b9278ca20a7e502a1-systemd-resolved.service-o2rAGM\n1\t/tmp/tmpoylxu4n7\n1\t/tmp/tmpxpix5ru3\n1\t/tmp/tmux-1000\n1\t/tmp/tmpc9d2_ehr\n1\t/tmp/systemd-private-285b9894b4dc482b9278ca20a7e502a1-video-worker-tunnel.service-OD6rZV\n1\t/tmp/systemd-private-285b9894b4dc482b9278ca20a7e502a1-cloudflared-deepseek-api.service-tZrTRc\n1\t/tmp/tmpkzkwb_kf\n1\t/tmp/tmpgmwnk6ps\n1\t/tmp/tmp_x38gqf6\n1\t/tmp/tmp8l4lct2y\n1\t/tmp/.ICE-unix\n1\t/tmp/tmp9mf4lj3y\n3\t/tmp/node-compile-cache\n1\t/tmp/__pycache__\n1\t/tmp/systemd-private-285b9894b4dc482b9278ca20a7e502a1-onetriangle-backend.service-N2LlaJ\n1\t/tmp/.X11-unix\n1\t/tmp/tmptblm96s8\n1\t/tmp/.Test-unix\n1\t/tmp/tmpavi5k6i6\n1\t/tmp/tmpus46gs46\n1\t/tmp/tmpufrk47jp\n1\t/tmp/systemd-private-285b9894b4dc482b9278ca20a7e502a1-chrony.service-iivIsz\n1\t/tmp/tmpewvjvsqd\n4\t/tmp/pytest-of-ubuntu\n1\t/tmp/tmpvomnhno5\n1\t/tmp/.font-unix\n1\t/tmp/snap-private-tmp\n1\t/tmp/tmp3_lzj6kp\n1\t/tmp/torchinductor_ubuntu\n1\t/tmp/systemd-private-285b9894b4dc482b9278ca20a7e502a1-onetriangle-frontend.service-nmUpHF\n1\t/tmp/tmpcvxh0bp4\n1\t/tmp/tmpx5tgs0tg\n1\t/tmp/tmp23jm5tg_\n1\t/tmp/ubuntu\n1\t/tmp/tmpw_ra5ku8\n1\t/tmp/.XIM-unix\n1\t/tmp/systemd-private-285b9894b4dc482b9278ca20a7e502a1-systemd-logind.service-UpY9Ri\n1\t/tmp/tmpx32yyl51\n8\t/tmp\n1\t/var/lib/docker/network\n1\t/var/lib/docker/containers\n1\t/var/lib/docker/plugins\n1\t/var/lib/docker/swarm\n1\t/var/lib/docker/tmp\n1\t/var/lib/docker/runtimes\n1\t/var/lib/docker/volumes\n1\t/var/lib/docker/rootfs\n4\t/var/lib/docker/buildkit\n5\t/var/lib/docker\n1\t/var/lib/containerd/io.containerd.snapshotter.v1.blockfile\n79147\t/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs\n1\t/var/lib/containerd/io.containerd.sandbox.controller.v1.shim\n1\t/var/lib/containerd/io.containerd.grpc.v1.introspection\n1\t/var/lib/containerd/io.containerd.snapshotter.v1.btrfs\n28607\t/var/lib/containerd/io.containerd.content.v1.content\n1\t/var/lib/containerd/tmpmounts\n7\t/var/lib/containerd/io.containerd.metadata.v1.bolt\n1\t/var/lib/containerd/io.containerd.snapshotter.v1.erofs\n1\t/var/lib/containerd/io.containerd.runtime.v2.task\n1\t/var/lib/containerd/io.containerd.snapshotter.v1.native\n107759\t/var/lib/containerd\n",
+    "err": ""
+  },
+  "gpu_process_details": [
+    {
+      "pid": "3797915",
+      "cwd": "/home/ubuntu",
+      "cmd": "/home/ubuntu/dense-latent-replication-20261008/runtime/bin/python -m dense_latent_replication.train --models /home/ubuntu/dense-latent-replication-20261008/models-scientific.json --data /home/ubuntu/dense-latent-replication-20261008/data-v004 --output /home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/pairs/qwen3-4b-to-14b --source Qwen/Qwen3-4B --target Qwen/Qwen3-14B --device cuda:0 ",
+      "status": [
+        "Name:\tpython",
+        "Umask:\t0002",
+        "State:\tR (running)",
+        "Tgid:\t3797915",
+        "Ngid:\t0",
+        "Pid:\t3797915",
+        "PPid:\t3797910"
+      ]
+    },
+    {
+      "pid": "3391547",
+      "cwd": "/home/ubuntu/onetriangle-inference-endpoint-20261007",
+      "cmd": "/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python demos/onetriangle-transfer/server.py --engine --chat --port 8780 --results /home/ubuntu/onetriangle-inference-endpoint-20261007/runs/http-events ",
+      "status": [
+        "Name:\tpython",
+        "Umask:\t0002",
+        "State:\tS (sleeping)",
+        "Tgid:\t3391547",
+        "Ngid:\t3391547",
+        "Pid:\t3391547",
+        "PPid:\t3391537"
+      ]
+    },
+    {
+      "pid": "2509666",
+      "cwd": "/home/ubuntu/onetriangle-qwen-generalization-20261004",
+      "cmd": "/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python demos/onetriangle-transfer/server.py --engine --port 8776 --results /home/ubuntu/onetriangle-qwen-generalization-20261004/results ",
+      "status": [
+        "Name:\tpython",
+        "Umask:\t0002",
+        "State:\tS (sleeping)",
+        "Tgid:\t2509666",
+        "Ngid:\t2509666",
+        "Pid:\t2509666",
+        "PPid:\t2509659"
+      ]
+    },
+    {
+      "pid": "2518292",
+      "cwd": "/home/ubuntu/onetriangle-qwen-generalization-20261004",
+      "cmd": "/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python demos/onetriangle-transfer/server.py --engine --port 8777 --results /home/ubuntu/onetriangle-qwen-generalization-20261004/no-context-results ",
+      "status": [
+        "Name:\tpython",
+        "Umask:\t0002",
+        "State:\tS (sleeping)",
+        "Tgid:\t2518292",
+        "Ngid:\t2530443",
+        "Pid:\t2518292",
+        "PPid:\t2518288"
+      ]
+    }
+  ],
+  "free": {
+    "rc": 0,
+    "out": "               total        used        free      shared  buff/cache   available\nMem:           1.7Ti        29Gi       8.5Gi        76Gi       1.7Ti       1.6Ti\nSwap:             0B          0B          0B\n",
+    "err": ""
+  },
+  "sudo": {
+    "rc": 0,
+    "out": "",
+    "err": ""
+  },
+  "rsync": {
+    "rc": 0,
+    "out": "rsync  version 3.2.7  protocol version 31\nCopyright (C) 1996-2022 by Andrew Tridgell, Wayne Davison, and others.\nWeb site: https://rsync.samba.org/\nCapabilities:\n    64-bit files, 64-bit inums, 64-bit timestamps, 64-bit long ints,\n    socketpairs, symlinks, symtimes, hardlinks, hardlink-specials,\n    hardlink-symlinks, IPv6, atimes, batchfiles, inplace, append, ACLs,\n    xattrs, optional secluded-args, iconv, prealloc, stop-at, no crtimes\nOptimizations:\n    SIMD-roll, no asm-roll, openssl-crypto, no asm-MD5\nChecksum list:\n    xxh128 xxh3 xxh64 (xxhash) md5 md4 sha1 none\nCompress list:\n    zstd lz4 zlibx zlib none\nDaemon auth list:\n    sha512 sha256 sha1 md5 md4\n\nrsync comes with ABSOLUTELY NO WARRANTY.  This is free software, and you\nare welcome to redistribute it under certain conditions.  See the GNU\nGeneral Public Licence for details.\n",
+    "err": ""
+  }
+}

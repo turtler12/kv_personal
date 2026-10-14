@@ -1,0 +1,340 @@
+{
+  "observed_utc": "2026-10-14T20:27:32.192962+00:00",
+  "host": "209.20.157.40",
+  "destination": "/lambda/nfs/host-deepseek-flash/preserved-deepseek-host-20261014",
+  "status.json": {
+    "phase": "copying_initial_live_snapshot",
+    "started_utc": "2026-10-14T20:25:51.830077+00:00",
+    "completed": [],
+    "exclusions": [
+      "tests/test_proxy_mode.py",
+      ".ssh/",
+      ".cloudflared/",
+      ".env",
+      ".env.*",
+      "*.env",
+      "*.pem",
+      "*.key",
+      "credentials",
+      "credentials.json",
+      "token",
+      "stored_tokens",
+      ".git/",
+      "*.tar.gz",
+      "*.tgz",
+      "*.zip",
+      "*.tar",
+      "*.db",
+      "*.db-wal",
+      "*.db-shm"
+    ],
+    "no_cleanup_performed": true,
+    "verification_pending": true,
+    "current_root": "/home/ubuntu/dense-latent-replication-20261008",
+    "updated_utc": "2026-10-14T20:25:51.973761+00:00"
+  },
+  "supplement-status.json": {
+    "phase": "copying_reviewed_research_files",
+    "verified_files": [
+      {
+        "path": "/home/ubuntu/retest-openrouter-proxy-optimized-20260821.json",
+        "size": 63363,
+        "sha256": "eed1ee826ea326bd415b0c62e3549e581c14913d5437cb8c4c7bf72c91119494"
+      },
+      {
+        "path": "/home/ubuntu/deepseek-v4-prob-k7.service",
+        "size": 1473,
+        "sha256": "549f7077cb93a5e963e6fb138a07f442a1edab09df30e049984b5d6b175a66ee"
+      },
+      {
+        "path": "/home/ubuntu/fullkv_sitecustomize.py",
+        "size": 4751,
+        "sha256": "8c5d8601fa30294803674956dfc37e3558d69554c53063423e6b301e2d05a051"
+      },
+      {
+        "path": "/home/ubuntu/deepseek-v4.service.lmcache-mp-low-timeout",
+        "size": 1757,
+        "sha256": "7cf2b71b891987b583e39cc6a82b214fe084f95c4f40ebbad226befa0ccaae33"
+      },
+      {
+        "path": "/home/ubuntu/tp2dp4-warmup.json",
+        "size": 23017,
+        "sha256": "4b4bae1599fa062ef20b7a11213f748543b34b9b159ef67cf8f746b9665f1630"
+      },
+      {
+        "path": "/home/ubuntu/greedy-warmup.log",
+        "size": 2486,
+        "sha256": "ac1a35606f321deb02e2e33fe051ddef9189d7fab53e42e89c3a5e0879b6fc44"
+      },
+      {
+        "path": "/home/ubuntu/dp8.json",
+        "size": 23047,
+        "sha256": "7f40a7d7eb3659f82db616654efb2b2af63d3e7238aeecaddd0dfa694bcca5d8"
+      },
+      {
+        "path": "/home/ubuntu/warm_deepseek.py",
+        "size": 2884,
+        "sha256": "6455cf426078594fcc25ab0bf141e9abe686299f3dabcd05730f11aece59c17a"
+      },
+      {
+        "path": "/home/ubuntu/dp8-warmup.log",
+        "size": 2492,
+        "sha256": "0fd72d3976806568d9ac7c005d3a0dd8b6db2b4f6f80393e87ed5a8308143318"
+      },
+      {
+        "path": "/home/ubuntu/tp2dp4-warmup.log",
+        "size": 2486,
+        "sha256": "e38244393b52bf9d26f27b48ae38d373169ddbea0c9f721efa87b50ff32a0dc5"
+      },
+      {
+        "path": "/home/ubuntu/deepseek-v4-candidate.service",
+        "size": 1487,
+        "sha256": "94a651df045b989fcd208613ef027aea084d2441428b4374de049fc1b6686879"
+      },
+      {
+        "path": "/home/ubuntu/deepseek-v4.service.lmcache-mp-canary",
+        "size": 1754,
+        "sha256": "63582e72ffd502344d463b5dda968efdc60e8894d0d6198de56ff7ff9fb48f36"
+      },
+      {
+        "path": "/home/ubuntu/run_deepseek_confirmation.sh",
+        "size": 5055,
+        "sha256": "bd9f32b7f4c00822b6bd857fc514b9d11e11096284d370d5ddb413f82642cb12"
+      },
+      {
+        "path": "/home/ubuntu/deepseek-v4.tp2dp4.service",
+        "size": 1422,
+        "sha256": "0ae22a443c213756ce0dbaae530435a7eeade83bb42110207573aa9c172e051c"
+      },
+      {
+        "path": "/home/ubuntu/deepseek_v4_teacher_probe.py",
+        "size": 6155,
+        "sha256": "197dd5936e89c9050ac4597064cdd68e6b04490a51ac92cc1117155138308adf"
+      },
+      {
+        "path": "/home/ubuntu/scheduler-32768.json",
+        "size": 23063,
+        "sha256": "866f17b818f0905014964249f1b836357ac30a8708fcc56bed02aaba11cfc7b1"
+      },
+      {
+        "path": "/home/ubuntu/greedy-warmup.json",
+        "size": 23026,
+        "sha256": "7c899785c2b1860b4ec3ce1bae154d14f29e7e16dfc5c3cd5b39caeb438c4836"
+      },
+      {
+        "path": "/home/ubuntu/baseline-next-optimizations-20260821.json",
+        "size": 23032,
+        "sha256": "030a23e8b15555da8d7b35340ed6465415be602c08045b5298fb80443498f138"
+      },
+      {
+        "path": "/home/ubuntu/deepseek-v4.execstart.pre-kvtransfer.txt",
+        "size": 1114,
+        "sha256": "ed8592bc1da83ed7fcde426212090542a8ea704756090789afb2eb167791df0f"
+      },
+      {
+        "path": "/home/ubuntu/candidate-prob-k7-20260821.json",
+        "size": 23032,
+        "sha256": "e855acbf2de4d7a440d8579eb569c0d6860c4d242c72b78a0441477ccdf015d9"
+      },
+      {
+        "path": "/home/ubuntu/run_deepseek_ssm_e01.sh",
+        "size": 1606,
+        "sha256": "e62676988fb4e525eda94ea9326f2f0bcfa68408e16ec6f5c572a40d7c3a2898"
+      },
+      {
+        "path": "/home/ubuntu/cloudflared-config.candidate.yml",
+        "size": 499,
+        "sha256": "6bacbb1833205d3697c816d4e81116626efd0ce6aff9536fa1c278d438505154"
+      },
+      {
+        "path": "/home/ubuntu/benchmark_openrouter_proxy.py",
+        "size": 8936,
+        "sha256": "5509a878ff591711b3d5b26a0d846a3ed5908253f109567706e55f0065fc2c95"
+      },
+      {
+        "path": "/home/ubuntu/deepseek-v4.service.lmcache-mp-timeout10",
+        "size": 1758,
+        "sha256": "8f047bae11fa42c0c21f8ff0317b2631d00246e608088fe8bf131031c4b01204"
+      },
+      {
+        "path": "/home/ubuntu/deepseek-v4.dp8.service",
+        "size": 1421,
+        "sha256": "4be241ab7e0cf57011afe8fd783aeb6a82d7770cf7e6dd3108a6d24cf0b9a4e3"
+      },
+      {
+        "path": "/home/ubuntu/start_fullkv_candidate.sh",
+        "size": 2891,
+        "sha256": "94b0239b39478490c25d1c45ecca33900174e1bb4c47d670d968c26168ddaf91"
+      },
+      {
+        "path": "/home/ubuntu/Dockerfile.deepseek-probe-kernel-v2",
+        "size": 172,
+        "sha256": "06f311c2400631d275d4f5b9a6219ad4dccdcb1a909c204a189a6bd1c8eff8ac"
+      },
+      {
+        "path": "/home/ubuntu/benchmark_openai_sse.py",
+        "size": 12977,
+        "sha256": "0599e2ae0f119285a499ba48980845ca0e096f6c44b480e671afec1fcb9599f3"
+      },
+      {
+        "path": "/home/ubuntu/greedy.json",
+        "size": 23064,
+        "sha256": "50db09572720c973c07ea7889318966e04b9768bb68413f2218bf90631204058"
+      },
+      {
+        "path": "/home/ubuntu/baseline-full.json",
+        "size": 23044,
+        "sha256": "194c33c170fd71265ea5c7d38cd1592e2d4fda47b35cd10c47610b54aab92df9"
+      },
+      {
+        "path": "/home/ubuntu/onetriangle-frontend.service",
+        "size": 474,
+        "sha256": "abf13b09e97791bd90474ed1e1e5389d6837cc002be29d700563afdf6151ac48"
+      },
+      {
+        "path": "/home/ubuntu/deepseek-v4.service.pre-kvtransfer.txt",
+        "size": 1508,
+        "sha256": "6bf8fd414444c9287048072874cf4939406530a3cda9a5bdd389e90c69ab784b"
+      },
+      {
+        "path": "/home/ubuntu/onetriangle-backend.service",
+        "size": 533,
+        "sha256": "aaaa2071bfda7f5c2245a639508fa517e30cb07f4696b3660723f437f57eb26c"
+      },
+      {
+        "path": "/home/ubuntu/post-experiment-chat.json",
+        "size": 651,
+        "sha256": "ee276afcc14c83201bc55f3ac672accfc17cd9cc6948e12302ed4b4597b36cfc"
+      },
+      {
+        "path": "/home/ubuntu/run-freeze.pid",
+        "size": 8,
+        "sha256": "c5dcbad2ea3594fc8dcbeb6001118ca52fb6d588311a09801936cdf7c93345d6"
+      },
+      {
+        "path": "/home/ubuntu/scheduler-32768-repeat.json",
+        "size": 23061,
+        "sha256": "d5eb8e4bc9182bbb5aac0c599f67ecbbc278ea8a08bb945b7480bab148988a2f"
+      },
+      {
+        "path": "/home/ubuntu/benchmark_deepseek.py",
+        "size": 7896,
+        "sha256": "1c27ff4d57f0e07b65cdad8aaf6c7810f4d002c256114844ec2cdf32bd0ca650"
+      },
+      {
+        "path": "/home/ubuntu/deepseek-v4.service",
+        "size": 1466,
+        "sha256": "422eb8b9b36e1f26fed83d81093e97fc55a5d25ef584b100c848dc66ca615ec8"
+      },
+      {
+        "path": "/home/ubuntu/deepseek-v4.greedy.service",
+        "size": 1399,
+        "sha256": "352c5f9ebac6b56b778fd3eb29cf377689063f479eb8c489a8ddfd9c7fe6e0fc"
+      },
+      {
+        "path": "/home/ubuntu/candidate-tp4-dp2-20260821.json",
+        "size": 23048,
+        "sha256": "18d35a36321dfac5fa612c24373aefc656191348a79c5f0276d731c82b9b6ee0"
+      },
+      {
+        "path": "/home/ubuntu/candidate-prob-k5-20260821.json",
+        "size": 23016,
+        "sha256": "be93686912b6399879ca663a3e2966b9c0a1a6dc2b595a2e9e78a9027904285c"
+      },
+      {
+        "path": "/home/ubuntu/benchmark_deepseek_campaign.py",
+        "size": 8056,
+        "sha256": "5607f76a12762e4c9e965d16ec27a1a747dfb1fc2992a1db437391f34adbc303"
+      },
+      {
+        "path": "/home/ubuntu/benchmark_ttfa.py",
+        "size": 11932,
+        "sha256": "215746214ae7142146cfd2663bf1342ac8fe834646feb03a84578773391d6015"
+      },
+      {
+        "path": "/home/ubuntu/run_deepseek_fine_sweep.sh",
+        "size": 4739,
+        "sha256": "0d43e71e3f9319ad2d7f4af5b66f8264236cd18d9fdd6a8867921ef593289452"
+      },
+      {
+        "path": "/home/ubuntu/tp2dp4.json",
+        "size": 23045,
+        "sha256": "f8848cc3aef1cc91c95648ea8e8799b31aa2e819bc51b7cf5e2b138a7e2858e7"
+      },
+      {
+        "path": "/home/ubuntu/deepseek-v4.service.lmcache-mp-timeout30",
+        "size": 1759,
+        "sha256": "6fb446b06fc6a97c08bab72a829c8d4fc4ac4c3b11f852b24e8b71f609494883"
+      },
+      {
+        "path": "/home/ubuntu/baseline.json",
+        "size": 17728,
+        "sha256": "82b4551e8d6ce3b4ca50d9e05ff39f3a2ef94d857bcbecc27fe688d46afc0d8b"
+      },
+      {
+        "path": "/home/ubuntu/deepseek_batch_token_suite.py",
+        "size": 4330,
+        "sha256": "9562551187ffba408bea6a1b4894b3c13928e8647e7a59e53c2341cdcb2ac391"
+      },
+      {
+        "path": "/home/ubuntu/run_deepseek_batch_32768_experiment.sh",
+        "size": 2946,
+        "sha256": "cf765259f1b116eccedf178c33666ce36d9ebc9ed01c382c27c28c090f389d92"
+      },
+      {
+        "path": "/home/ubuntu/dp8-warmup.json",
+        "size": 23043,
+        "sha256": "c29ef7870915f4c3893fc675fd59776bf3d9a62d38f7d39bf7215292889f6c20"
+      },
+      {
+        "path": "/home/ubuntu/gateway-health-post-exp.json",
+        "size": 74,
+        "sha256": "4ec81b50e511e0f6299f19492c86837af2f7daf94ba9d565839bee5335271cda"
+      },
+      {
+        "path": "/home/ubuntu/run_deepseek_exact_sweep.sh",
+        "size": 4742,
+        "sha256": "c1d6bfca011a9d3598ec63010ce8b77e0f97a04adfb907a521766d38e7c1e849"
+      },
+      {
+        "path": "/home/ubuntu/deepseek-v4.candidate.service",
+        "size": 1406,
+        "sha256": "66b25a62c077399f7bdaf5ad17b885ca90361ecca5f342bbf8e70b00cc48811d"
+      },
+      {
+        "path": "/home/ubuntu/deepseek-v4.service.lmcache-mp-recompute",
+        "size": 1759,
+        "sha256": "6fb446b06fc6a97c08bab72a829c8d4fc4ac4c3b11f852b24e8b71f609494883"
+      },
+      {
+        "path": "/home/ubuntu/run_deepseek_batch_token_experiment.sh",
+        "size": 3316,
+        "sha256": "e81c2faa04d16bed10852966a1e231c547d2c00233277b12c085d226d09bfb57"
+      },
+      {
+        "path": "/home/ubuntu/performance-prompts.json",
+        "size": 299869,
+        "sha256": "df703623975d49a0f73db1b9e911950b309536e972a341ae2cca28b3f3ef8a66"
+      }
+    ],
+    "no_cleanup_performed": true,
+    "apps_and_opt_excluded": true,
+    "current": "/home/ubuntu/onetriangle-model-images-20261010/handoff/onetriangle-model-images-20261010.tar"
+  },
+  "database-initial.json": {
+    "integrity_check": "ok",
+    "created_utc": "2026-10-14T20:25:51.957888+00:00",
+    "sha256": "13b4ce96d0b61c13a684ae610c92fdf66ae5573f383a503871d3ffb4425c11d5",
+    "consistent_online_backup": true,
+    "final_snapshot_pending": true
+  },
+  "write-read-verification.json": {
+    "sha256": "9386fb340e66e5b6be2faff45b19e255c387dd38e9a0b519f2725dce8033dca8",
+    "bytes": 1048576,
+    "verified_utc": "2026-10-14T20:25:51.861031+00:00"
+  },
+  "units": {
+    "codex-preserve-deepseek-20261014.service": "MainPID=3839085\nActiveState=active\nSubState=running\n",
+    "codex-preserve-deepseek-supplement-20261014.service": "MainPID=3839211\nActiveState=active\nSubState=running\n"
+  }
+}

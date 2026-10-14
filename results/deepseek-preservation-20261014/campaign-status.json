@@ -1,0 +1,1372 @@
+{
+  "utc": "2026-10-14T20:12:02.179855+00:00",
+  "host": "209-20-157-40",
+  "gpu": {
+    "exit": 0,
+    "output": "gpu_uuid, pid, process_name, used_gpu_memory [MiB]\nGPU-f8302f61-3a57-df07-2e7b-f7b6b28a89d7, 3391547, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python, 17174 MiB\nGPU-01546b89-6962-883d-f7ba-1f9cf415857f, 3391547, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python, 38400 MiB\nGPU-b4b39a16-29bd-a4b2-319f-2972dbf09d01, 3391547, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python, 33312 MiB\nGPU-6256d5d8-157e-8e41-85e2-8b2ff6dcd06b, 3797915, /home/ubuntu/dense-latent-replication-20261008/runtime/bin/python, 42054 MiB\nGPU-ea009b3e-2d3e-9919-80ab-32f9d9c9643f, 2509666, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python, 17956 MiB\nGPU-1eb2f5ea-1cb6-f9c0-dd7e-623b52618563, 2509666, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python, 33536 MiB\nGPU-780a85bb-fa82-8b95-d13c-f974ec48477b, 2509666, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python, 33554 MiB\nGPU-1376d956-093f-18f2-7bed-cdb5f616ad61, 2518292, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python, 64140 MiB\n",
+    "stderr": ""
+  },
+  "processes": {
+    "exit": 0,
+    "output": "    PID    PPID    PGID                  STARTED     ELAPSED COMMAND\n   4126       1    4126 Fri Aug 21 02:13:59 2026 54-17:58:03 /home/ubuntu/.local/pipx/venvs/jupyter-core/bin/python /home/ubuntu/.local/pipx/venvs/jupyter-core/bin/jupyter-lab --config /home/ubuntu/.jupyter/jupyter_config.py\n1237381       1 1237381 Fri Sep 25 02:14:27 2026 19-17:57:35 /usr/bin/ssh -NT -o BatchMode=yes -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 -o ServerAliveCountMax=3 -o StrictHostKeyChecking=yes -o UserKnownHostsFile=/etc/inference/video-worker-known-hosts -i /home/ubuntu/.ssh/video_worker_tunnel -L 127.0.0.1:29443:127.0.0.1:29443 ubuntu@192.222.58.253\n1403233       1 1403233 Sat Sep 26 09:39:43 2026 18-10:32:19 /lib/systemd/systemd --user\n1403234 1403233 1403233 Sat Sep 26 09:39:43 2026 18-10:32:19 (sd-pam)\n1403242 1403233 1403242 Sat Sep 26 09:39:43 2026 18-10:32:19 /usr/bin/pipewire\n1403243 1403233 1403243 Sat Sep 26 09:39:43 2026 18-10:32:19 /usr/bin/pipewire-media-session\n1403262 1403233 1403262 Sat Sep 26 09:39:43 2026 18-10:32:19 /usr/bin/dbus-daemon --session --address=systemd: --nofork --nopidfile --systemd-activation --syslog-only\n1403305 1403233 1403304 Sat Sep 26 09:39:44 2026 18-10:32:18 /usr/bin/podman\n2509659       1 2509609 Mon Oct  5 02:03:52 2026  9-18:08:10 /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python demos/onetriangle-transfer/gpu_job.py --run-dir runtime/server-run-v3 --gpus 4,5,6 -- env ONETRIANGLE_LOCAL_FILES_ONLY=true ONETRIANGLE_MAX_CONTEXT_TOKENS=16384 ONETRIANGLE_MAX_SESSIONS=8 ONETRIANGLE_MAX_CACHE_BYTES=17179869184 ONETRIANGLE_MAPPER_PATHS={\"qwen3-8b->qwen3-32b\":\"/home/ubuntu/onetriangle-qwen-generalization-20261004/weights/best.pt\"} /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python demos/onetriangle-transfer/server.py --engine --port 8776 --results /home/ubuntu/onetriangle-qwen-generalization-20261004/results\n2509666 2509659 2509609 Mon Oct  5 02:03:52 2026  9-18:08:10 /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python demos/onetriangle-transfer/server.py --engine --port 8776 --results /home/ubuntu/onetriangle-qwen-generalization-20261004/results\n2518288       1 2518279 Mon Oct  5 03:33:09 2026  9-16:38:53 /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python demos/onetriangle-transfer/gpu_job.py --run-dir runtime/no-context-server-run-v3 --gpus 7 -- env ONETRIANGLE_LOCAL_FILES_ONLY=true ONETRIANGLE_DTYPE=bfloat16 ONETRIANGLE_ATTENTION_IMPLEMENTATION=sdpa ONETRIANGLE_MAX_CONTEXT_TOKENS=16384 ONETRIANGLE_MAX_SESSIONS=4 ONETRIANGLE_MAX_CACHE_BYTES=4294967296 ONETRIANGLE_MODELS={\"qwen3-8b\":{\"model_id\":\"Qwen/Qwen3-8B\",\"revision\":\"b968826d9c46dd6066d109eabc6255188de91218\",\"device\":\"cpu\",\"thinking\":true,\"label\":\"Qwen3 8B CPU source\"},\"qwen3-32b\":{\"model_id\":\"Qwen/Qwen3-32B\",\"revision\":\"9216db5781bf21249d130ec9da846c4624c16137\",\"device\":\"cuda:0\",\"thinking\":true,\"label\":\"Qwen3 32B no-context target\"}} /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python demos/onetriangle-transfer/server.py --engine --port 8777 --results /home/ubuntu/onetriangle-qwen-generalization-20261004/no-context-results\n2518292 2518288 2518279 Mon Oct  5 03:33:09 2026  9-16:38:53 /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python demos/onetriangle-transfer/server.py --engine --port 8777 --results /home/ubuntu/onetriangle-qwen-generalization-20261004/no-context-results\n3208322       1 3207691 Sat Oct 10 01:58:00 2026  4-18:14:02 /home/ubuntu/dense-latent-replication-20261008/runtime/bin/python -u -m dense_latent_replication.campaign --models /home/ubuntu/dense-latent-replication-20261008/models-scientific.json --data /home/ubuntu/dense-latent-replication-20261008/data-v004 --output /home/ubuntu/dense-latent-replication-20261008/campaign-full-v001 --gpu-job /home/ubuntu/dense-latent-replication-20261008/source-v006/research/paper_replication/gpu_job.py --gpu 3 --max-hours-per-pair 72 --resume\n3391533       1 3389390 Sun Oct 11 06:44:23 2026  3-13:27:39 flock -n /home/ubuntu/cross-family-scale72-20261003/h100-campaign.lock /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python demos/onetriangle-transfer/gpu_job.py --gpus 0,1,2 --run-dir /home/ubuntu/onetriangle-inference-endpoint-20261007/runs/server-llama70-restore-v2 -- /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python demos/onetriangle-transfer/server.py --engine --chat --port 8780 --results /home/ubuntu/onetriangle-inference-endpoint-20261007/runs/http-events\n3391537 3391533 3389390 Sun Oct 11 06:44:23 2026  3-13:27:39 /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python demos/onetriangle-transfer/gpu_job.py --gpus 0,1,2 --run-dir /home/ubuntu/onetriangle-inference-endpoint-20261007/runs/server-llama70-restore-v2 -- /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python demos/onetriangle-transfer/server.py --engine --chat --port 8780 --results /home/ubuntu/onetriangle-inference-endpoint-20261007/runs/http-events\n3391547 3391537 3389390 Sun Oct 11 06:44:23 2026  3-13:27:39 /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python demos/onetriangle-transfer/server.py --engine --chat --port 8780 --results /home/ubuntu/onetriangle-inference-endpoint-20261007/runs/http-events\n3724143       1 3724143 Tue Oct 13 22:36:43 2026    21:35:19 /home/ubuntu/apps/onetriangle/releases/34c2d9499979f51008fabbc713827da00abef82a/backend/.venv/bin/python /home/ubuntu/apps/onetriangle/current/backend/.venv/bin/uvicorn chat_backend.main:app --host 127.0.0.1 --port 8001\n3724216       1 3724216 Tue Oct 13 22:36:47 2026    21:35:15 /home/ubuntu/.local/node-v22.13.1/bin/node server.mjs\n3797910 3208322 3207691 Wed Oct 14 12:29:00 2026    07:43:02 /home/ubuntu/dense-latent-replication-20261008/runtime/bin/python /home/ubuntu/dense-latent-replication-20261008/source-v006/research/paper_replication/gpu_job.py --gpus 3 --run-dir /home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/leases/qwen3-4b-to-14b-attempt-0001 --max-hours 72.0 -- /home/ubuntu/dense-latent-replication-20261008/runtime/bin/python -m dense_latent_replication.train --models /home/ubuntu/dense-latent-replication-20261008/models-scientific.json --data /home/ubuntu/dense-latent-replication-20261008/data-v004 --output /home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/pairs/qwen3-4b-to-14b --source Qwen/Qwen3-4B --target Qwen/Qwen3-14B --device cuda:0\n3797915 3797910 3797915 Wed Oct 14 12:29:01 2026    07:43:01 /home/ubuntu/dense-latent-replication-20261008/runtime/bin/python -m dense_latent_replication.train --models /home/ubuntu/dense-latent-replication-20261008/models-scientific.json --data /home/ubuntu/dense-latent-replication-20261008/data-v004 --output /home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/pairs/qwen3-4b-to-14b --source Qwen/Qwen3-4B --target Qwen/Qwen3-14B --device cuda:0\n3826726 3826708 3826708 Wed Oct 14 18:10:17 2026    02:01:45 sshd: ubuntu\n3832636 3832619 3832619 Wed Oct 14 19:18:21 2026       53:41 sshd: ubuntu\n3837405 3837388 3837388 Wed Oct 14 20:12:01 2026       00:01 sshd: ubuntu@notty\n3837407 3837405 3837407 Wed Oct 14 20:12:01 2026       00:01 python3 -\n3837410 3837407 3837407 Wed Oct 14 20:12:02 2026       00:00 ps -u ubuntu -o pid,ppid,pgid,lstart,etime,args\n",
+    "stderr": ""
+  },
+  "campaign": {
+    "campaign-status.json": "{\n  \"child_pid\": 3797910,\n  \"command\": [\n    \"/home/ubuntu/dense-latent-replication-20261008/runtime/bin/python\",\n    \"/home/ubuntu/dense-latent-replication-20261008/source-v006/research/paper_replication/gpu_job.py\",\n    \"--gpus\",\n    \"3\",\n    \"--run-dir\",\n    \"/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/leases/qwen3-4b-to-14b-attempt-0001\",\n    \"--max-hours\",\n    \"72.0\",\n    \"--\",\n    \"/home/ubuntu/dense-latent-replication-20261008/runtime/bin/python\",\n    \"-m\",\n    \"dense_latent_replication.train\",\n    \"--models\",\n    \"/home/ubuntu/dense-latent-replication-20261008/models-scientific.json\",\n    \"--data\",\n    \"/home/ubuntu/dense-latent-replication-20261008/data-v004\",\n    \"--output\",\n    \"/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/pairs/qwen3-4b-to-14b\",\n    \"--source\",\n    \"Qwen/Qwen3-4B\",\n    \"--target\",\n    \"Qwen/Qwen3-14B\",\n    \"--device\",\n    \"cuda:0\"\n  ],\n  \"index\": 2,\n  \"pair\": \"qwen3-4b-to-14b\",\n  \"phase\": \"pair-running\",\n  \"pid\": 3208322,\n  \"schema\": \"dense-latent-six-direction-campaign.v1\",\n  \"time\": 1791980941.195213\n}\n",
+    "campaign-events.jsonl": " \"--\", \"/home/ubuntu/dense-latent-replication-20261008/runtime/bin/python\", \"-m\", \"dense_latent_replication.train\", \"--models\", \"/home/ubuntu/dense-latent-replication-20261008/models-scientific.json\", \"--data\", \"/home/ubuntu/dense-latent-replication-20261008/data-v004\", \"--output\", \"/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/pairs/qwen3-8b-to-4b\", \"--source\", \"Qwen/Qwen3-8B\", \"--target\", \"Qwen/Qwen3-4B\", \"--device\", \"cuda:0\", \"--resume\"], \"index\": 0, \"pair\": \"qwen3-8b-to-4b\", \"phase\": \"pair-running\", \"pid\": 3069668, \"schema\": \"dense-latent-six-direction-campaign.v1\", \"time\": 1791503863.1200147}\n{\"child_pid\": 3069801, \"phase\": \"termination-requested\", \"pid\": 3069668, \"schema\": \"dense-latent-six-direction-campaign.v1\", \"signal\": 15, \"time\": 1791504082.6382024}\n{\"error\": \"CampaignError('campaign terminated by signal 15')\", \"phase\": \"failed\", \"pid\": 3069668, \"schema\": \"dense-latent-six-direction-campaign.v1\", \"time\": 1791504090.0171726}\n{\"manifest\": {\"data\": {\"manifest_sha256\": \"c8838a70acb8fa939d7f1e80db4bb23cd16a07a3ca1d8ed523a1d05fbc04f747\", \"path\": \"/home/ubuntu/dense-latent-replication-20261008/data-v004\"}, \"engineering\": false, \"eval_limit_per_task\": null, \"gpu\": 3, \"gpu_job\": {\"path\": \"/home/ubuntu/dense-latent-replication-20261008/source-v006/research/paper_replication/gpu_job.py\", \"sha256\": \"02adc7da13e2425f6f9bdefd5328b9b09ba85e6b040dee83af1405d95a14ce28\"}, \"max_hours_per_pair\": 72.0, \"models\": {\"path\": \"/home/ubuntu/dense-latent-replication-20261008/models-scientific.json\", \"sha256\": \"5b0b2fba56905baaed9db154c03e8b56ff6afb1abd691514d64df5ace9233a12\"}, \"pairs\": [[\"8\", \"4\"], [\"4\", \"8\"], [\"4\", \"14\"], [\"8\", \"14\"], [\"14\", \"4\"], [\"14\", \"8\"]], \"phase1_steps\": null, \"phase2_steps\": null, \"python\": \"/home/ubuntu/dense-latent-replication-20261008/runtime/bin/python\", \"schema\": \"dense-latent-six-direction-campaign.v1\", \"source_sha256\": {\"__init__.py\": \"718007b6416be276cc6c5fa624d8f3792d28d063356740cac058b2b84302760e\", \"bootstrap.py\": \"bef5f59251cfca85c08d001b18e6f052f3cf3189db23eeef1287cfc73e90995b\", \"campaign.py\": \"9920c54e52ea5b3db0dc3b892f6f61743aa09864469e45bd68092012afa1855f\", \"capacity.py\": \"6e826cbd2b0f7652278b275bfe3896df2b931b1b122fe8e85cc122ea48bb6df3\", \"data.py\": \"b2f6254be9f74464f3e9591e02b4d588dc40708951498ea74a5f8338ff8855ae\", \"modeling.py\": \"de3dfe9acdcf3c4b03de15b8a7dd843743c85d0e43e6ebc61e50814e4f8ec594\", \"prepare_data.py\": \"5d9fec83ea24fafceb58dda68337dd26f6b1d479766e8e923e643e915a3d05df\", \"runtime.py\": \"d5212ce65225b773d41e9cbf3ff826e5cbbff44c9e04215b4dc1d69889e7ef53\", \"train.py\": \"f204c8dc6fc063e6d8a4720dbcc0651be4e60070701cc082d45bde27fc3f1aa5\"}}, \"phase\": \"campaign-started\", \"pid\": 3076036, \"schema\": \"dense-latent-six-direction-campaign.v1\", \"time\": 1791506864.7955115}\n{\"command\": [\"/home/ubuntu/dense-latent-replication-20261008/runtime/bin/python\", \"/home/ubuntu/dense-latent-replication-20261008/source-v006/research/paper_replication/gpu_job.py\", \"--gpus\", \"3\", \"--run-dir\", \"/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/leases/qwen3-8b-to-4b-attempt-0004\", \"--max-hours\", \"72.0\", \"--\", \"/home/ubuntu/dense-latent-replication-20261008/runtime/bin/python\", \"-m\", \"dense_latent_replication.train\", \"--models\", \"/home/ubuntu/dense-latent-replication-20261008/models-scientific.json\", \"--data\", \"/home/ubuntu/dense-latent-replication-20261008/data-v004\", \"--output\", \"/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/pairs/qwen3-8b-to-4b\", \"--source\", \"Qwen/Qwen3-8B\", \"--target\", \"Qwen/Qwen3-4B\", \"--device\", \"cuda:0\", \"--resume\"], \"index\": 0, \"lease\": \"/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/leases/qwen3-8b-to-4b-attempt-0004\", \"pair\": \"qwen3-8b-to-4b\", \"phase\": \"pair-launching\", \"pid\": 3076036, \"resume_pair\": true, \"schema\": \"dense-latent-six-direction-campaign.v1\", \"time\": 1791506864.7971275, \"training_command\": [\"/home/ubuntu/dense-latent-replication-20261008/runtime/bin/python\", \"-m\", \"dense_latent_replication.train\", \"--models\", \"/home/ubuntu/dense-latent-replication-20261008/models-scientific.json\", \"--data\", \"/home/ubuntu/dense-latent-replication-20261008/data-v004\", \"--output\", \"/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/pairs/qwen3-8b-to-4b\", \"--source\", \"Qwen/Qwen3-8B\", \"--target\", \"Qwen/Qwen3-4B\", \"--device\", \"cuda:0\", \"--resume\"]}\n{\"child_pid\": 3076170, \"command\": [\"/home/ubuntu/dense-latent-replication-20261008/runtime/bin/python\", \"/home/ubuntu/dense-latent-replication-20261008/source-v006/research/paper_replication/gpu_job.py\", \"--gpus\", \"3\", \"--run-dir\", \"/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/leases/qwen3-8b-to-4b-attempt-0004\", \"--max-hours\", \"72.0\", \"--\", \"/home/ubuntu/dense-latent-replication-20261008/runtime/bin/python\", \"-m\", \"dense_latent_replication.train\", \"--models\", \"/home/ubuntu/dense-latent-replication-20261008/models-scientific.json\", \"--data\", \"/home/ubuntu/dense-latent-replication-20261008/data-v004\", \"--output\", \"/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/pairs/qwen3-8b-to-4b\", \"--source\", \"Qwen/Qwen3-8B\", \"--target\", \"Qwen/Qwen3-4B\", \"--device\", \"cuda:0\", \"--resume\"], \"index\": 0, \"pair\": \"qwen3-8b-to-4b\", \"phase\": \"pair-running\", \"pid\": 3076036, \"schema\": \"dense-latent-six-direction-campaign.v1\", \"time\": 1791506864.798952}\n{\"child_pid\": 3076170, \"phase\": \"termination-requested\", \"pid\": 3076036, \"schema\": \"dense-latent-six-direction-campaign.v1\", \"signal\": 15, \"time\": 1791596808.539156}\n{\"error\": \"CampaignError('campaign terminated by signal 15')\", \"phase\": \"failed\", \"pid\": 3076036, \"schema\": \"dense-latent-six-direction-campaign.v1\", \"time\": 1791596822.2044334}\n{\"manifest\": {\"data\": {\"manifest_sha256\": \"c8838a70acb8fa939d7f1e80db4bb23cd16a07a3ca1d8ed523a1d05fbc04f747\", \"path\": \"/home/ubuntu/dense-latent-replication-20261008/data-v004\"}, \"engineering\": false, \"eval_limit_per_task\": null, \"gpu\": 3, \"gpu_job\": {\"path\": \"/home/ubuntu/dense-latent-replication-20261008/source-v006/research/paper_replication/gpu_job.py\", \"sha256\": \"02adc7da13e2425f6f9bdefd5328b9b09ba85e6b040dee83af1405d95a14ce28\"}, \"max_hours_per_pair\": 72.0, \"models\": {\"path\": \"/home/ubuntu/dense-latent-replication-20261008/models-scientific.json\", \"sha256\": \"5b0b2fba56905baaed9db154c03e8b56ff6afb1abd691514d64df5ace9233a12\"}, \"pairs\": [[\"8\", \"4\"], [\"4\", \"8\"], [\"4\", \"14\"], [\"8\", \"14\"], [\"14\", \"4\"], [\"14\", \"8\"]], \"phase1_steps\": null, \"phase2_steps\": null, \"python\": \"/home/ubuntu/dense-latent-replication-20261008/runtime/bin/python\", \"schema\": \"dense-latent-six-direction-campaign.v1\", \"source_sha256\": {\"__init__.py\": \"718007b6416be276cc6c5fa624d8f3792d28d063356740cac058b2b84302760e\", \"bootstrap.py\": \"bef5f59251cfca85c08d001b18e6f052f3cf3189db23eeef1287cfc73e90995b\", \"campaign.py\": \"9920c54e52ea5b3db0dc3b892f6f61743aa09864469e45bd68092012afa1855f\", \"capacity.py\": \"6e826cbd2b0f7652278b275bfe3896df2b931b1b122fe8e85cc122ea48bb6df3\", \"data.py\": \"b2f6254be9f74464f3e9591e02b4d588dc40708951498ea74a5f8338ff8855ae\", \"modeling.py\": \"de3dfe9acdcf3c4b03de15b8a7dd843743c85d0e43e6ebc61e50814e4f8ec594\", \"prepare_data.py\": \"5d9fec83ea24fafceb58dda68337dd26f6b1d479766e8e923e643e915a3d05df\", \"runtime.py\": \"d5212ce65225b773d41e9cbf3ff826e5cbbff44c9e04215b4dc1d69889e7ef53\", \"train.py\": \"f204c8dc6fc063e6d8a4720dbcc0651be4e60070701cc082d45bde27fc3f1aa5\"}}, \"phase\": \"campaign-started\", \"pid\": 3206334, \"schema\": \"dense-latent-six-direction-campaign.v1\", \"time\": 1791596837.8463402}\n{\"command\": [\"/home/ubuntu/dense-latent-replication-20261008/runtime/bin/python\", \"/home/ubuntu/dense-latent-replication-20261008/source-v006/research/paper_replication/gpu_job.py\", \"--gpus\", \"3\", \"--run-dir\", \"/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/leases/qwen3-8b-to-4b-attempt-0005\", \"--max-hours\", \"72.0\", \"--\", \"/home/ubuntu/dense-latent-replication-20261008/runtime/bin/python\", \"-m\", \"dense_latent_replication.train\", \"--models\", \"/home/ubuntu/dense-latent-replication-20261008/models-scientific.json\", \"--data\", \"/home/ubuntu/dense-latent-replication-20261008/data-v004\", \"--output\", \"/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/pairs/qwen3-8b-to-4b\", \"--source\", \"Qwen/Qwen3-8B\", \"--target\", \"Qwen/Qwen3-4B\", \"--device\", \"cuda:0\", \"--resume\"], \"index\": 0, \"lease\": \"/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/leases/qwen3-8b-to-4b-attempt-0005\", \"pair\": \"qwen3-8b-to-4b\", \"phase\": \"pair-launching\", \"pid\": 3206334, \"resume_pair\": true, \"schema\": \"dense-latent-six-direction-campaign.v1\", \"time\": 1791596837.8469343, \"training_command\": [\"/home/ubuntu/dense-latent-replication-20261008/runtime/bin/python\", \"-m\", \"dense_latent_replication.train\", \"--models\", \"/home/ubuntu/dense-latent-replication-20261008/models-scientific.json\", \"--data\", \"/home/ubuntu/dense-latent-replication-20261008/data-v004\", \"--output\", \"/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/pairs/qwen3-8b-to-4b\", \"--source\", \"Qwen/Qwen3-8B\", \"--target\", \"Qwen/Qwen3-4B\", \"--device\", \"cuda:0\", \"--resume\"]}\n{\"child_pid\": 3206467, \"command\": [\"/home/ubuntu/dense-latent-replication-20261008/runtime/bin/python\", \"/home/ubuntu/dense-latent-replication-20261008/source-v006/research/paper_replication/gpu_job.py\", \"--gpus\", \"3\", \"--run-dir\", \"/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/leases/qwen3-8b-to-4b-attempt-0005\", \"--max-hours\", \"72.0\", \"--\", \"/home/ubuntu/dense-latent-replication-20261008/runtime/bin/python\", \"-m\", \"dense_latent_replication.train\", \"--models\", \"/home/ubuntu/dense-latent-replication-20261008/models-scientific.json\", \"--data\", \"/home/ubuntu/dense-latent-replication-20261008/data-v004\", \"--output\", \"/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/pairs/qwen3-8b-to-4b\", \"--source\", \"Qwen/Qwen3-8B\", \"--target\", \"Qwen/Qwen3-4B\", \"--device\", \"cuda:0\", \"--resume\"], \"index\": 0, \"pair\": \"qwen3-8b-to-4b\", \"phase\": \"pair-running\", \"pid\": 3206334, \"schema\": \"dense-latent-six-direction-campaign.v1\", \"time\": 1791596837.8489041}\n{\"child_pid\": 3206467, \"phase\": \"termination-requested\", \"pid\": 3206334, \"schema\": \"dense-latent-six-direction-campaign.v1\", \"signal\": 15, \"time\": 1791596963.1560805}\n{\"error\": \"CampaignError('campaign terminated by signal 15')\", \"phase\": \"failed\", \"pid\": 3206334, \"schema\": \"dense-latent-six-direction-campaign.v1\", \"time\": 1791596982.592957}\n{\"manifest\": {\"data\": {\"manifest_sha256\": \"c8838a70acb8fa939d7f1e80db4bb23cd16a07a3ca1d8ed523a1d05fbc04f747\", \"path\": \"/home/ubuntu/dense-latent-replication-20261008/data-v004\"}, \"engineering\": false, \"eval_limit_per_task\": null, \"gpu\": 3, \"gpu_job\": {\"path\": \"/home/ubuntu/dense-latent-replication-20261008/source-v006/research/paper_replication/gpu_job.py\", \"sha256\": \"02adc7da13e2425f6f9bdefd5328b9b09ba85e6b040dee83af1405d95a14ce28\"}, \"max_hours_per_pair\": 72.0, \"models\": {\"path\": \"/home/ubuntu/dense-latent-replication-20261008/models-scientific.json\", \"sha256\": \"5b0b2fba56905baaed9db154c03e8b56ff6afb1abd691514d64df5ace9233a12\"}, \"pairs\": [[\"8\", \"4\"], [\"4\", \"8\"], [\"4\", \"14\"], [\"8\", \"14\"], [\"14\", \"4\"], [\"14\", \"8\"]], \"phase1_steps\": null, \"phase2_steps\": null, \"python\": \"/home/ubuntu/dense-latent-replication-20261008/runtime/bin/python\", \"schema\": \"dense-latent-six-direction-campaign.v1\", \"source_sha256\": {\"__init__.py\": \"718007b6416be276cc6c5fa624d8f3792d28d063356740cac058b2b84302760e\", \"bootstrap.py\": \"bef5f59251cfca85c08d001b18e6f052f3cf3189db23eeef1287cfc73e90995b\", \"campaign.py\": \"9920c54e52ea5b3db0dc3b892f6f61743aa09864469e45bd68092012afa1855f\", \"capacity.py\": \"6e826cbd2b0f7652278b275bfe3896df2b931b1b122fe8e85cc122ea48bb6df3\", \"data.py\": \"b2f6254be9f74464f3e9591e02b4d588dc40708951498ea74a5f8338ff8855ae\", \"modeling.py\": \"de3dfe9acdcf3c4b03de15b8a7dd843743c85d0e43e6ebc61e50814e4f8ec594\", \"prepare_data.py\": \"5d9fec83ea24fafceb58dda68337dd26f6b1d479766e8e923e643e915a3d05df\", \"runtime.py\": \"d5212ce65225b773d41e9cbf3ff826e5cbbff44c9e04215b4dc1d69889e7ef53\", \"train.py\": \"f204c8dc6fc063e6d8a4720dbcc0651be4e60070701cc082d45bde27fc3f1aa5\"}}, \"phase\": \"campaign-started\", \"pid\": 3207048, \"schema\": \"dense-latent-six-direction-campaign.v1\", \"time\": 1791596992.0179935}\n{\"command\": [\"/home/ubuntu/dense-latent-replication-20261008/runtime/bin/python\", \"/home/ubuntu/dense-latent-replication-20261008/source-v006/research/paper_replication/gpu_job.py\", \"--gpus\", \"3\", \"--run-dir\", \"/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/leases/qwen3-8b-to-4b-attempt-0006\", \"--max-hours\", \"72.0\", \"--\", \"/home/ubuntu/dense-latent-replication-20261008/runtime/bin/python\", \"-m\", \"dense_latent_replication.train\", \"--models\", \"/home/ubuntu/dense-latent-replication-20261008/models-scientific.json\", \"--data\", \"/home/ubuntu/dense-latent-replication-20261008/data-v004\", \"--output\", \"/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/pairs/qwen3-8b-to-4b\", \"--source\", \"Qwen/Qwen3-8B\", \"--target\", \"Qwen/Qwen3-4B\", \"--device\", \"cuda:0\", \"--resume\"], \"index\": 0, \"lease\": \"/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/leases/qwen3-8b-to-4b-attempt-0006\", \"pair\": \"qwen3-8b-to-4b\", \"phase\": \"pair-launching\", \"pid\": 3207048, \"resume_pair\": true, \"schema\": \"dense-latent-six-direction-campaign.v1\", \"time\": 1791596992.0186193, \"training_command\": [\"/home/ubuntu/dense-latent-replication-20261008/runtime/bin/python\", \"-m\", \"dense_latent_replication.train\", \"--models\", \"/home/ubuntu/dense-latent-replication-20261008/models-scientific.json\", \"--data\", \"/home/ubuntu/dense-latent-replication-20261008/data-v004\", \"--output\", \"/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/pairs/qwen3-8b-to-4b\", \"--source\", \"Qwen/Qwen3-8B\", \"--target\", \"Qwen/Qwen3-4B\", \"--device\", \"cuda:0\", \"--resume\"]}\n{\"child_pid\": 3207182, \"command\": [\"/home/ubuntu/dense-latent-replication-20261008/runtime/bin/python\", \"/home/ubuntu/dense-latent-replication-20261008/source-v006/research/paper_replication/gpu_job.py\", \"--gpus\", \"3\", \"--run-dir\", \"/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/leases/qwen3-8b-to-4b-attempt-0006\", \"--max-hours\", \"72.0\", \"--\", \"/home/ubuntu/dense-latent-replication-20261008/runtime/bin/python\", \"-m\", \"dense_latent_replication.train\", \"--models\", \"/home/ubuntu/dense-latent-replication-20261008/models-scientific.json\", \"--data\", \"/home/ubuntu/dense-latent-replication-20261008/data-v004\", \"--output\", \"/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/pairs/qwen3-8b-to-4b\", \"--source\", \"Qwen/Qwen3-8B\", \"--target\", \"Qwen/Qwen3-4B\", \"--device\", \"cuda:0\", \"--resume\"], \"index\": 0, \"pair\": \"qwen3-8b-to-4b\", \"phase\": \"pair-running\", \"pid\": 3207048, \"schema\": \"dense-latent-six-direction-campaign.v1\", \"time\": 1791596992.020718}\n{\"child_pid\": 3207182, \"phase\": \"termination-requested\", \"pid\": 3207048, \"schema\": \"dense-latent-six-direction-campaign.v1\", \"signal\": 15, \"time\": 1791597125.421181}\n{\"error\": \"CampaignError('campaign terminated by signal 15')\", \"phase\": \"failed\", \"pid\": 3207048, \"schema\": \"dense-latent-six-direction-campaign.v1\", \"time\": 1791597149.7656372}\n{\"manifest\": {\"data\": {\"manifest_sha256\": \"c8838a70acb8fa939d7f1e80db4bb23cd16a07a3ca1d8ed523a1d05fbc04f747\", \"path\": \"/home/ubuntu/dense-latent-replication-20261008/data-v004\"}, \"engineering\": false, \"eval_limit_per_task\": null, \"gpu\": 3, \"gpu_job\": {\"path\": \"/home/ubuntu/dense-latent-replication-20261008/source-v006/research/paper_replication/gpu_job.py\", \"sha256\": \"02adc7da13e2425f6f9bdefd5328b9b09ba85e6b040dee83af1405d95a14ce28\"}, \"max_hours_per_pair\": 72.0, \"models\": {\"path\": \"/home/ubuntu/dense-latent-replication-20261008/models-scientific.json\", \"sha256\": \"5b0b2fba56905baaed9db154c03e8b56ff6afb1abd691514d64df5ace9233a12\"}, \"pairs\": [[\"8\", \"4\"], [\"4\", \"8\"], [\"4\", \"14\"], [\"8\", \"14\"], [\"14\", \"4\"], [\"14\", \"8\"]], \"phase1_steps\": null, \"phase2_steps\": null, \"python\": \"/home/ubuntu/dense-latent-replication-20261008/runtime/bin/python\", \"schema\": \"dense-latent-six-direction-campaign.v1\", \"source_sha256\": {\"__init__.py\": \"718007b6416be276cc6c5fa624d8f3792d28d063356740cac058b2b84302760e\", \"bootstrap.py\": \"bef5f59251cfca85c08d001b18e6f052f3cf3189db23eeef1287cfc73e90995b\", \"campaign.py\": \"9920c54e52ea5b3db0dc3b892f6f61743aa09864469e45bd68092012afa1855f\", \"capacity.py\": \"6e826cbd2b0f7652278b275bfe3896df2b931b1b122fe8e85cc122ea48bb6df3\", \"data.py\": \"b2f6254be9f74464f3e9591e02b4d588dc40708951498ea74a5f8338ff8855ae\", \"modeling.py\": \"de3dfe9acdcf3c4b03de15b8a7dd843743c85d0e43e6ebc61e50814e4f8ec594\", \"prepare_data.py\": \"5d9fec83ea24fafceb58dda68337dd26f6b1d479766e8e923e643e915a3d05df\", \"runtime.py\": \"d5212ce65225b773d41e9cbf3ff826e5cbbff44c9e04215b4dc1d69889e7ef53\", \"train.py\": \"f204c8dc6fc063e6d8a4720dbcc0651be4e60070701cc082d45bde27fc3f1aa5\"}}, \"phase\": \"campaign-started\", \"pid\": 3208322, \"schema\": \"dense-latent-six-direction-campaign.v1\", \"time\": 1791597483.9092693}\n{\"command\": [\"/home/ubuntu/dense-latent-replication-20261008/runtime/bin/python\", \"/home/ubuntu/dense-latent-replication-20261008/source-v006/research/paper_replication/gpu_job.py\", \"--gpus\", \"3\", \"--run-dir\", \"/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/leases/qwen3-8b-to-4b-attempt-0007\", \"--max-hours\", \"72.0\", \"--\", \"/home/ubuntu/dense-latent-replication-20261008/runtime/bin/python\", \"-m\", \"dense_latent_replication.train\", \"--models\", \"/home/ubuntu/dense-latent-replication-20261008/models-scientific.json\", \"--data\", \"/home/ubuntu/dense-latent-replication-20261008/data-v004\", \"--output\", \"/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/pairs/qwen3-8b-to-4b\", \"--source\", \"Qwen/Qwen3-8B\", \"--target\", \"Qwen/Qwen3-4B\", \"--device\", \"cuda:0\", \"--resume\"], \"index\": 0, \"lease\": \"/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/leases/qwen3-8b-to-4b-attempt-0007\", \"pair\": \"qwen3-8b-to-4b\", \"phase\": \"pair-launching\", \"pid\": 3208322, \"resume_pair\": true, \"schema\": \"dense-latent-six-direction-campaign.v1\", \"time\": 1791597483.911374, \"training_command\": [\"/home/ubuntu/dense-latent-replication-20261008/runtime/bin/python\", \"-m\", \"dense_latent_replication.train\", \"--models\", \"/home/ubuntu/dense-latent-replication-20261008/models-scientific.json\", \"--data\", \"/home/ubuntu/dense-latent-replication-20261008/data-v004\", \"--output\", \"/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/pairs/qwen3-8b-to-4b\", \"--source\", \"Qwen/Qwen3-8B\", \"--target\", \"Qwen/Qwen3-4B\", \"--device\", \"cuda:0\", \"--resume\"]}\n{\"child_pid\": 3208477, \"command\": [\"/home/ubuntu/dense-latent-replication-20261008/runtime/bin/python\", \"/home/ubuntu/dense-latent-replication-20261008/source-v006/research/paper_replication/gpu_job.py\", \"--gpus\", \"3\", \"--run-dir\", \"/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/leases/qwen3-8b-to-4b-attempt-0007\", \"--max-hours\", \"72.0\", \"--\", \"/home/ubuntu/dense-latent-replication-20261008/runtime/bin/python\", \"-m\", \"dense_latent_replication.train\", \"--models\", \"/home/ubuntu/dense-latent-replication-20261008/models-scientific.json\", \"--data\", \"/home/ubuntu/dense-latent-replication-20261008/data-v004\", \"--output\", \"/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/pairs/qwen3-8b-to-4b\", \"--source\", \"Qwen/Qwen3-8B\", \"--target\", \"Qwen/Qwen3-4B\", \"--device\", \"cuda:0\", \"--resume\"], \"index\": 0, \"pair\": \"qwen3-8b-to-4b\", \"phase\": \"pair-running\", \"pid\": 3208322, \"schema\": \"dense-latent-six-direction-campaign.v1\", \"time\": 1791597483.913135}\n{\"index\": 0, \"lease\": \"/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/leases/qwen3-8b-to-4b-attempt-0007\", \"pair\": \"qwen3-8b-to-4b\", \"phase\": \"pair-complete\", \"pid\": 3208322, \"schema\": \"dense-latent-six-direction-campaign.v1\", \"time\": 1791741128.2146888}\n{\"command\": [\"/home/ubuntu/dense-latent-replication-20261008/runtime/bin/python\", \"/home/ubuntu/dense-latent-replication-20261008/source-v006/research/paper_replication/gpu_job.py\", \"--gpus\", \"3\", \"--run-dir\", \"/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/leases/qwen3-4b-to-8b-attempt-0001\", \"--max-hours\", \"72.0\", \"--\", \"/home/ubuntu/dense-latent-replication-20261008/runtime/bin/python\", \"-m\", \"dense_latent_replication.train\", \"--models\", \"/home/ubuntu/dense-latent-replication-20261008/models-scientific.json\", \"--data\", \"/home/ubuntu/dense-latent-replication-20261008/data-v004\", \"--output\", \"/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/pairs/qwen3-4b-to-8b\", \"--source\", \"Qwen/Qwen3-4B\", \"--target\", \"Qwen/Qwen3-8B\", \"--device\", \"cuda:0\"], \"index\": 1, \"lease\": \"/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/leases/qwen3-4b-to-8b-attempt-0001\", \"pair\": \"qwen3-4b-to-8b\", \"phase\": \"pair-launching\", \"pid\": 3208322, \"resume_pair\": false, \"schema\": \"dense-latent-six-direction-campaign.v1\", \"time\": 1791741128.2158864, \"training_command\": [\"/home/ubuntu/dense-latent-replication-20261008/runtime/bin/python\", \"-m\", \"dense_latent_replication.train\", \"--models\", \"/home/ubuntu/dense-latent-replication-20261008/models-scientific.json\", \"--data\", \"/home/ubuntu/dense-latent-replication-20261008/data-v004\", \"--output\", \"/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/pairs/qwen3-4b-to-8b\", \"--source\", \"Qwen/Qwen3-4B\", \"--target\", \"Qwen/Qwen3-8B\", \"--device\", \"cuda:0\"]}\n{\"child_pid\": 3450920, \"command\": [\"/home/ubuntu/dense-latent-replication-20261008/runtime/bin/python\", \"/home/ubuntu/dense-latent-replication-20261008/source-v006/research/paper_replication/gpu_job.py\", \"--gpus\", \"3\", \"--run-dir\", \"/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/leases/qwen3-4b-to-8b-attempt-0001\", \"--max-hours\", \"72.0\", \"--\", \"/home/ubuntu/dense-latent-replication-20261008/runtime/bin/python\", \"-m\", \"dense_latent_replication.train\", \"--models\", \"/home/ubuntu/dense-latent-replication-20261008/models-scientific.json\", \"--data\", \"/home/ubuntu/dense-latent-replication-20261008/data-v004\", \"--output\", \"/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/pairs/qwen3-4b-to-8b\", \"--source\", \"Qwen/Qwen3-4B\", \"--target\", \"Qwen/Qwen3-8B\", \"--device\", \"cuda:0\"], \"index\": 1, \"pair\": \"qwen3-4b-to-8b\", \"phase\": \"pair-running\", \"pid\": 3208322, \"schema\": \"dense-latent-six-direction-campaign.v1\", \"time\": 1791741128.218448}\n{\"index\": 1, \"lease\": \"/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/leases/qwen3-4b-to-8b-attempt-0001\", \"pair\": \"qwen3-4b-to-8b\", \"phase\": \"pair-complete\", \"pid\": 3208322, \"schema\": \"dense-latent-six-direction-campaign.v1\", \"time\": 1791980941.1918266}\n{\"command\": [\"/home/ubuntu/dense-latent-replication-20261008/runtime/bin/python\", \"/home/ubuntu/dense-latent-replication-20261008/source-v006/research/paper_replication/gpu_job.py\", \"--gpus\", \"3\", \"--run-dir\", \"/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/leases/qwen3-4b-to-14b-attempt-0001\", \"--max-hours\", \"72.0\", \"--\", \"/home/ubuntu/dense-latent-replication-20261008/runtime/bin/python\", \"-m\", \"dense_latent_replication.train\", \"--models\", \"/home/ubuntu/dense-latent-replication-20261008/models-scientific.json\", \"--data\", \"/home/ubuntu/dense-latent-replication-20261008/data-v004\", \"--output\", \"/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/pairs/qwen3-4b-to-14b\", \"--source\", \"Qwen/Qwen3-4B\", \"--target\", \"Qwen/Qwen3-14B\", \"--device\", \"cuda:0\"], \"index\": 2, \"lease\": \"/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/leases/qwen3-4b-to-14b-attempt-0001\", \"pair\": \"qwen3-4b-to-14b\", \"phase\": \"pair-launching\", \"pid\": 3208322, \"resume_pair\": false, \"schema\": \"dense-latent-six-direction-campaign.v1\", \"time\": 1791980941.193338, \"training_command\": [\"/home/ubuntu/dense-latent-replication-20261008/runtime/bin/python\", \"-m\", \"dense_latent_replication.train\", \"--models\", \"/home/ubuntu/dense-latent-replication-20261008/models-scientific.json\", \"--data\", \"/home/ubuntu/dense-latent-replication-20261008/data-v004\", \"--output\", \"/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/pairs/qwen3-4b-to-14b\", \"--source\", \"Qwen/Qwen3-4B\", \"--target\", \"Qwen/Qwen3-14B\", \"--device\", \"cuda:0\"]}\n{\"child_pid\": 3797910, \"command\": [\"/home/ubuntu/dense-latent-replication-20261008/runtime/bin/python\", \"/home/ubuntu/dense-latent-replication-20261008/source-v006/research/paper_replication/gpu_job.py\", \"--gpus\", \"3\", \"--run-dir\", \"/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/leases/qwen3-4b-to-14b-attempt-0001\", \"--max-hours\", \"72.0\", \"--\", \"/home/ubuntu/dense-latent-replication-20261008/runtime/bin/python\", \"-m\", \"dense_latent_replication.train\", \"--models\", \"/home/ubuntu/dense-latent-replication-20261008/models-scientific.json\", \"--data\", \"/home/ubuntu/dense-latent-replication-20261008/data-v004\", \"--output\", \"/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/pairs/qwen3-4b-to-14b\", \"--source\", \"Qwen/Qwen3-4B\", \"--target\", \"Qwen/Qwen3-14B\", \"--device\", \"cuda:0\"], \"index\": 2, \"pair\": \"qwen3-4b-to-14b\", \"phase\": \"pair-running\", \"pid\": 3208322, \"schema\": \"dense-latent-six-direction-campaign.v1\", \"time\": 1791980941.195213}\n",
+    "campaign-manifest.json": "{\n  \"data\": {\n    \"manifest_sha256\": \"c8838a70acb8fa939d7f1e80db4bb23cd16a07a3ca1d8ed523a1d05fbc04f747\",\n    \"path\": \"/home/ubuntu/dense-latent-replication-20261008/data-v004\"\n  },\n  \"engineering\": false,\n  \"eval_limit_per_task\": null,\n  \"gpu\": 3,\n  \"gpu_job\": {\n    \"path\": \"/home/ubuntu/dense-latent-replication-20261008/source-v006/research/paper_replication/gpu_job.py\",\n    \"sha256\": \"02adc7da13e2425f6f9bdefd5328b9b09ba85e6b040dee83af1405d95a14ce28\"\n  },\n  \"max_hours_per_pair\": 72.0,\n  \"models\": {\n    \"path\": \"/home/ubuntu/dense-latent-replication-20261008/models-scientific.json\",\n    \"sha256\": \"5b0b2fba56905baaed9db154c03e8b56ff6afb1abd691514d64df5ace9233a12\"\n  },\n  \"pairs\": [\n    [\n      \"8\",\n      \"4\"\n    ],\n    [\n      \"4\",\n      \"8\"\n    ],\n    [\n      \"4\",\n      \"14\"\n    ],\n    [\n      \"8\",\n      \"14\"\n    ],\n    [\n      \"14\",\n      \"4\"\n    ],\n    [\n      \"14\",\n      \"8\"\n    ]\n  ],\n  \"phase1_steps\": null,\n  \"phase2_steps\": null,\n  \"python\": \"/home/ubuntu/dense-latent-replication-20261008/runtime/bin/python\",\n  \"schema\": \"dense-latent-six-direction-campaign.v1\",\n  \"source_sha256\": {\n    \"__init__.py\": \"718007b6416be276cc6c5fa624d8f3792d28d063356740cac058b2b84302760e\",\n    \"bootstrap.py\": \"bef5f59251cfca85c08d001b18e6f052f3cf3189db23eeef1287cfc73e90995b\",\n    \"campaign.py\": \"9920c54e52ea5b3db0dc3b892f6f61743aa09864469e45bd68092012afa1855f\",\n    \"capacity.py\": \"6e826cbd2b0f7652278b275bfe3896df2b931b1b122fe8e85cc122ea48bb6df3\",\n    \"data.py\": \"b2f6254be9f74464f3e9591e02b4d588dc40708951498ea74a5f8338ff8855ae\",\n    \"modeling.py\": \"de3dfe9acdcf3c4b03de15b8a7dd843743c85d0e43e6ebc61e50814e4f8ec594\",\n    \"prepare_data.py\": \"5d9fec83ea24fafceb58dda68337dd26f6b1d479766e8e923e643e915a3d05df\",\n    \"runtime.py\": \"d5212ce65225b773d41e9cbf3ff826e5cbbff44c9e04215b4dc1d69889e7ef53\",\n    \"train.py\": \"f204c8dc6fc063e6d8a4720dbcc0651be4e60070701cc082d45bde27fc3f1aa5\"\n  }\n}\n"
+  },
+  "pairs": {
+    "qwen3-4b-to-14b": {
+      "entries": [
+        {
+          "name": "evaluation-rows.jsonl",
+          "bytes": 14345366,
+          "mtime": "2026-10-14T20:11:53.008405+00:00",
+          "is_dir": false
+        },
+        {
+          "name": "rejected-traces.jsonl",
+          "bytes": 1978771,
+          "mtime": "2026-10-14T17:38:33.117981+00:00",
+          "is_dir": false
+        },
+        {
+          "name": "metrics.jsonl",
+          "bytes": 3900636,
+          "mtime": "2026-10-14T17:40:32.800782+00:00",
+          "is_dir": false
+        },
+        {
+          "name": "latest.pt",
+          "bytes": 4043271557,
+          "mtime": "2026-10-14T17:40:38.384680+00:00",
+          "is_dir": false
+        },
+        {
+          "name": "progress.json",
+          "bytes": 180,
+          "mtime": "2026-10-14T20:10:31.849892+00:00",
+          "is_dir": false
+        },
+        {
+          "name": "phase1-final.pt",
+          "bytes": 1347757908,
+          "mtime": "2026-10-14T13:44:50.560093+00:00",
+          "is_dir": false
+        },
+        {
+          "name": "native-controls.json",
+          "bytes": 834,
+          "mtime": "2026-10-14T12:29:15.972607+00:00",
+          "is_dir": false
+        },
+        {
+          "name": "manifest.json",
+          "bytes": 4822,
+          "mtime": "2026-10-14T12:29:03.250841+00:00",
+          "is_dir": false
+        },
+        {
+          "name": "skipped-phase2.jsonl",
+          "bytes": 12967,
+          "mtime": "2026-10-14T17:38:33.117981+00:00",
+          "is_dir": false
+        },
+        {
+          "name": "development.jsonl",
+          "bytes": 1842,
+          "mtime": "2026-10-14T13:44:42.458242+00:00",
+          "is_dir": false
+        },
+        {
+          "name": "checkpoint.json",
+          "bytes": 203,
+          "mtime": "2026-10-14T17:40:39.719655+00:00",
+          "is_dir": false
+        },
+        {
+          "name": "phase2-final.pt",
+          "bytes": 1347757908,
+          "mtime": "2026-10-14T17:40:42.153610+00:00",
+          "is_dir": false
+        },
+        {
+          "name": "events.jsonl",
+          "bytes": 829332,
+          "mtime": "2026-10-14T20:10:31.849892+00:00",
+          "is_dir": false
+        },
+        {
+          "name": "receiver-traces",
+          "bytes": 212992,
+          "mtime": "2026-10-14T17:40:32.363790+00:00",
+          "is_dir": true
+        }
+      ],
+      "status": {
+        "progress.json": "{\n  \"time\": 1792008631.8510385,\n  \"phase\": \"evaluating\",\n  \"source\": \"Qwen/Qwen3-4B\",\n  \"target\": \"Qwen/Qwen3-14B\",\n  \"benchmark\": \"arc_challenge\",\n  \"row\": 451,\n  \"total\": 1172\n}\n",
+        "manifest.json": "{\n  \"schema\": \"dense-latent-independent-replication.v1\",\n  \"paper\": \"https://arxiv.org/html/2606.13594v2\",\n  \"protocol\": {\n    \"source\": \"Qwen/Qwen3-4B\",\n    \"target\": \"Qwen/Qwen3-14B\",\n    \"phase1_steps\": 30000,\n    \"phase2_steps\": 2000,\n    \"phase1_lr\": 0.001,\n    \"phase2_lr\": 0.0001,\n    \"phase1_warmup\": 1000,\n    \"max_source_tokens\": 1024,\n    \"max_trace_tokens\": 2048,\n    \"max_eval_tokens\": 2048,\n    \"effective_batch\": 1,\n    \"seed\": 20261008,\n    \"checkpoint_every\": 1000,\n    \"dev_every\": 1000,\n    \"dev_examples\": 16,\n    \"eval_limit_per_task\": 0,\n    \"engineering\": false,\n    \"phase1_loss_reduction\": \"sum\",\n    \"phase2_loss_reduction\": \"sum\",\n    \"receiver_checkpointing\": true\n  },\n  \"models\": {\n    \"Qwen/Qwen3-4B\": {\n      \"revision\": \"1cfa9a7208912126459214e8b04321603b3df60c\",\n      \"path\": \"/home/ubuntu/dense-latent-replication-20261008/cache/hub/models--Qwen--Qwen3-4B/snapshots/1cfa9a7208912126459214e8b04321603b3df60c\",\n      \"shared_cache_read_only\": false\n    },\n    \"Qwen/Qwen3-8B\": {\n      \"revision\": \"b968826d9c46dd6066d109eabc6255188de91218\",\n      \"path\": \"/home/ubuntu/dense-latent-replication-20261008/pinned-models/Qwen3-8B/b968826d9c46dd6066d109eabc6255188de91218\",\n      \"shared_cache_read_only\": false,\n      \"copied_from_pinned_cache\": \"/dev/shm/onetriangle-qwen-cache/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218\"\n    },\n    \"Qwen/Qwen3-14B\": {\n      \"revision\": \"40c069824f4251a91eefaf281ebe4c544efd3e18\",\n      \"path\": \"/home/ubuntu/dense-latent-replication-20261008/cache/hub/models--Qwen--Qwen3-14B/snapshots/40c069824f4251a91eefaf281ebe4c544efd3e18\",\n      \"shared_cache_read_only\": false\n    }\n  },\n  \"data_sha256\": {\n    \"manifest.json\": \"c8838a70acb8fa939d7f1e80db4bb23cd16a07a3ca1d8ed523a1d05fbc04f747\",\n    \"eval/arc_challenge.jsonl\": \"f764ab1de6294796921e8fe23d07663f85ec4eae5116fe0fd3135acdd3ed849a\",\n    \"eval/gsm8k.jsonl\": \"659c2d29098e495de2ee64146525423ab3286858265403c4b04155fae3edbda5\",\n    \"eval/math500.jsonl\": \"bf00ecfe601bda4b014f371973f6f5b93fb7654a601e1c3bd43b5fcba7e3904c\",\n    \"eval/medqa.jsonl\": \"78205ef20be9c20ddbf9ddf3de18c7b6d45b392bdf6ebbcb3ec08be4efcb147d\",\n    \"eval/mmlu_redux.jsonl\": \"ac9eff832ed32fc07e7ca2198b022b74e4ee92b066f33fc8f9ff676e154aaf04\",\n    \"eval/openbookqa.jsonl\": \"9c4806802d141356881fa0ecf4b7ca3586547a34742824269bbb9cea3cb4cf6a\",\n    \"exclusions.jsonl\": \"b9625146b3fb6a91e00d36645cd38d01d67e3263d2f58e1a09461e590c97ad28\",\n    \"phase1/dev.jsonl\": \"efb932373dd7d2b5371ed6b4a44bb6943eb0625045724aa16fd2734dfc4bbd89\",\n    \"phase1/train.jsonl\": \"8425ad907331436da365eda8875421d5ee0305d38b7b6bab78e04242c3613daf\",\n    \"phase2/dev.jsonl\": \"d4dee6593804d7b33c5705a68bd3e1fd727703f50c61b589e7a9758191ed4702\",\n    \"phase2/train.jsonl\": \"e18cbc18deac26cd770a0db62237376bb53597e32201882879a4092089b95ae4\",\n    \"phase2_dev/arc_challenge.jsonl\": \"960a21d041969df9e47847e0b2d7523e06e2846c2ff9d5a50867fa1ba86e7916\",\n    \"phase2_dev/gsm8k.jsonl\": \"ee6e06affe32d06653a7efb8cf8fbc35b37c8601b53d4836005318848b810074\",\n    \"phase2_dev/math_algebra.jsonl\": \"df7e4567dbda24892c101ce01b0de2f916bc0da69a2de5013d32ca4f2a3bf8ff\",\n    \"phase2_train/arc_challenge.jsonl\": \"66f181087b34129a69bc5614320963c9764c058bb80cb69480825a73f9df2745\",\n    \"phase2_train/gsm8k.jsonl\": \"e94159b0c69686c784884ce31d73aa355ce672c575c6ba794307ed1d28739b53\",\n    \"phase2_train/math_algebra.jsonl\": \"a3b56a88792f20ba0cc0f087649d2c6fd252bd72b889a8f66b6dc6dc72eb069d\"\n  },\n  \"versions\": {\n    \"torch\": \"2.9.1+cu128\",\n    \"transformers\": \"4.57.3\",\n    \"numpy\": \"2.2.6\",\n    \"sympy\": \"1.14.0\"\n  },\n  \"implementation_choices\": [\n    \"batch/optimizer/lengths/prompts not in paper\",\n    \"sigmoid gates initialized .5\",\n    \"round-to-even depth mapping\",\n    \"SDPA BF16, FP32 master adapter\",\n    \"non-reentrant receiver-layer activation checkpointing during Phase II\",\n    \"final checkpoint, no test selection\"\n  ],\n  \"answer_scoring\": \"strict final extraction; exact rationals and bounded restricted SymPy grammar; not author-grader parity\",\n  \"source_sha256\": {\n    \"__init__.py\": \"718007b6416be276cc6c5fa624d8f3792d28d063356740cac058b2b84302760e\",\n    \"bootstrap.py\": \"bef5f59251cfca85c08d001b18e6f052f3cf3189db23eeef1287cfc73e90995b\",\n    \"campaign.py\": \"9920c54e52ea5b3db0dc3b892f6f61743aa09864469e45bd68092012afa1855f\",\n    \"capacity.py\": \"6e826cbd2b0f7652278b275bfe3896df2b931b1b122fe8e85cc122ea48bb6df3\",\n    \"data.py\": \"b2f6254be9f74464f3e9591e02b4d588dc40708951498ea74a5f8338ff8855ae\",\n    \"modeling.py\": \"de3dfe9acdcf3c4b03de15b8a7dd843743c85d0e43e6ebc61e50814e4f8ec594\",\n    \"prepare_data.py\": \"5d9fec83ea24fafceb58dda68337dd26f6b1d479766e8e923e643e915a3d05df\",\n    \"runtime.py\": \"d5212ce65225b773d41e9cbf3ff826e5cbbff44c9e04215b4dc1d69889e7ef53\",\n    \"train.py\": \"f204c8dc6fc063e6d8a4720dbcc0651be4e60070701cc082d45bde27fc3f1aa5\"\n  }\n}\n",
+        "checkpoint.json": "{\n  \"stage\": \"phase2\",\n  \"step\": 2000,\n  \"file\": \"/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/pairs/qwen3-4b-to-14b/latest.pt\",\n  \"bytes\": 4043271557,\n  \"time\": 1791999639.720979\n}\n"
+      }
+    },
+    "qwen3-4b-to-8b": {
+      "entries": [
+        {
+          "name": "evaluation-rows.jsonl",
+          "bytes": 413562982,
+          "mtime": "2026-10-14T12:28:53.302023+00:00",
+          "is_dir": false
+        },
+        {
+          "name": "evaluation.json",
+          "bytes": 12355,
+          "mtime": "2026-10-14T12:28:59.975901+00:00",
+          "is_dir": false
+        },
+        {
+          "name": "evaluation-exclusions.json",
+          "bytes": 11843,
+          "mtime": "2026-10-14T12:28:59.887902+00:00",
+          "is_dir": false
+        },
+        {
+          "name": "rejected-traces.jsonl",
+          "bytes": 3335584,
+          "mtime": "2026-10-11T22:31:46.724609+00:00",
+          "is_dir": false
+        },
+        {
+          "name": "metrics.jsonl",
+          "bytes": 3884569,
+          "mtime": "2026-10-11T22:32:05.646262+00:00",
+          "is_dir": false
+        },
+        {
+          "name": "latest.pt",
+          "bytes": 3638946821,
+          "mtime": "2026-10-11T22:32:10.389175+00:00",
+          "is_dir": false
+        },
+        {
+          "name": "progress.json",
+          "bytes": 7452,
+          "mtime": "2026-10-14T12:28:59.975901+00:00",
+          "is_dir": false
+        },
+        {
+          "name": "phase1-final.pt",
+          "bytes": 1212982932,
+          "mtime": "2026-10-11T19:00:30.820518+00:00",
+          "is_dir": false
+        },
+        {
+          "name": "native-controls.json",
+          "bytes": 833,
+          "mtime": "2026-10-11T17:52:20.408635+00:00",
+          "is_dir": false
+        },
+        {
+          "name": "manifest.json",
+          "bytes": 4821,
+          "mtime": "2026-10-11T17:52:10.612815+00:00",
+          "is_dir": false
+        },
+        {
+          "name": "skipped-phase2.jsonl",
+          "bytes": 22579,
+          "mtime": "2026-10-11T22:31:46.724609+00:00",
+          "is_dir": false
+        },
+        {
+          "name": "development.jsonl",
+          "bytes": 1842,
+          "mtime": "2026-10-11T19:00:23.106660+00:00",
+          "is_dir": false
+        },
+        {
+          "name": "checkpoint.json",
+          "bytes": 203,
+          "mtime": "2026-10-11T22:32:11.804149+00:00",
+          "is_dir": false
+        },
+        {
+          "name": "phase2-final.pt",
+          "bytes": 1212982932,
+          "mtime": "2026-10-11T22:32:13.313121+00:00",
+          "is_dir": false
+        },
+        {
+          "name": "wrong-cache-control.json",
+          "bytes": 18782483,
+          "mtime": "2026-10-14T12:28:59.966901+00:00",
+          "is_dir": false
+        },
+        {
+          "name": "events.jsonl",
+          "bytes": 987950,
+          "mtime": "2026-10-14T12:28:59.975901+00:00",
+          "is_dir": false
+        },
+        {
+          "name": "receiver-traces",
+          "bytes": 217088,
+          "mtime": "2026-10-11T22:32:05.353267+00:00",
+          "is_dir": true
+        }
+      ],
+      "status": {
+        "progress.json": "{\n  \"time\": 1791980939.9767418,\n  \"phase\": \"complete\",\n  \"source\": \"Qwen/Qwen3-4B\",\n  \"target\": \"Qwen/Qwen3-8B\",\n  \"results\": {\n    \"arc_challenge\": {\n      \"native\": {\n        \"correct\": 1096,\n        \"total\": 1172,\n        \"truncated\": 0,\n        \"invalid_answer\": 0,\n        \"median_source_inclusive_ttft_ms\": 22.064675576984882,\n        \"median_source_inclusive_total_ms\": 2389.6613041870296\n      },\n      \"mapped_aware\": {\n        \"correct\": 1095,\n        \"total\": 1172,\n        \"truncated\": 4,\n        \"invalid_answer\": 2,\n        \"median_source_inclusive_ttft_ms\": 66.08769716694951,\n        \"median_source_inclusive_total_ms\": 6372.747081331909\n      },\n      \"mapped_unaware\": {\n        \"correct\": 1077,\n        \"total\": 1172,\n        \"truncated\": 5,\n        \"invalid_answer\": 4,\n        \"median_source_inclusive_ttft_ms\": 66.25061063095927,\n        \"median_source_inclusive_total_ms\": 6208.102453034371\n      },\n      \"no_source\": {\n        \"correct\": 0,\n        \"total\": 1172,\n        \"truncated\": 0,\n        \"invalid_answer\": 0,\n        \"median_source_inclusive_ttft_ms\": 22.87791296839714,\n        \"median_source_inclusive_total_ms\": 2235.722044482827\n      },\n      \"wrong_cache_unaware\": {\n        \"correct\": 261,\n        \"total\": 1172,\n        \"method\": \"cyclic derangement; reuse identical greedy unaware inference\"\n      }\n    },\n    \"gsm8k\": {\n      \"native\": {\n        \"correct\": 1192,\n        \"total\": 1319,\n        \"truncated\": 0,\n        \"invalid_answer\": 0,\n        \"median_source_inclusive_ttft_ms\": 22.023282013833523,\n        \"median_source_inclusive_total_ms\": 2714.4685816019773\n      },\n      \"mapped_aware\": {\n        \"correct\": 1217,\n        \"total\": 1319,\n        \"truncated\": 2,\n        \"invalid_answer\": 2,\n        \"median_source_inclusive_ttft_ms\": 65.88701158761978,\n        \"median_source_inclusive_total_ms\": 4468.97451300174\n      },\n      \"mapped_unaware\": {\n        \"correct\": 1188,\n        \"total\": 1319,\n        \"truncated\": 0,\n        \"invalid_answer\": 0,\n        \"median_source_inclusive_ttft_ms\": 65.93670323491096,\n        \"median_source_inclusive_total_ms\": 4402.243503369391\n      },\n      \"no_source\": {\n        \"correct\": 0,\n        \"total\": 1319,\n        \"truncated\": 0,\n        \"invalid_answer\": 0,\n        \"median_source_inclusive_ttft_ms\": 22.633332759141922,\n        \"median_source_inclusive_total_ms\": 3153.5445880144835\n      },\n      \"wrong_cache_unaware\": {\n        \"correct\": 14,\n        \"total\": 1319,\n        \"method\": \"cyclic derangement; reuse identical greedy unaware inference\"\n      }\n    },\n    \"math500\": {\n      \"native\": {\n        \"correct\": 253,\n        \"total\": 500,\n        \"truncated\": 24,\n        \"invalid_answer\": 26,\n        \"median_source_inclusive_ttft_ms\": 22.15581014752388,\n        \"median_source_inclusive_total_ms\": 8060.9017834067345\n      },\n      \"mapped_aware\": {\n        \"correct\": 330,\n        \"total\": 500,\n        \"truncated\": 27,\n        \"invalid_answer\": 26,\n        \"median_source_inclusive_ttft_ms\": 68.03114898502827,\n        \"median_source_inclusive_total_ms\": 11508.767729159445\n      },\n      \"mapped_unaware\": {\n        \"correct\": 322,\n        \"total\": 500,\n        \"truncated\": 27,\n        \"invalid_answer\": 28,\n        \"median_source_inclusive_ttft_ms\": 67.88301235064864,\n        \"median_source_inclusive_total_ms\": 11515.640990342945\n      },\n      \"no_source\": {\n        \"correct\": 0,\n        \"total\": 500,\n        \"truncated\": 0,\n        \"invalid_answer\": 0,\n        \"median_source_inclusive_ttft_ms\": 22.074095904827118,\n        \"median_source_inclusive_total_ms\": 2826.1289866641164\n      },\n      \"wrong_cache_unaware\": {\n        \"correct\": 4,\n        \"total\": 500,\n        \"method\": \"cyclic derangement; reuse identical greedy unaware inference\"\n      }\n    },\n    \"medqa\": {\n      \"native\": {\n        \"correct\": 889,\n        \"total\": 1273,\n        \"truncated\": 1,\n        \"invalid_answer\": 6,\n        \"median_source_inclusive_ttft_ms\": 22.019068710505962,\n        \"median_source_inclusive_total_ms\": 4254.733882844448\n      },\n      \"mapped_aware\": {\n        \"correct\": 892,\n        \"total\": 1273,\n        \"truncated\": 62,\n        \"invalid_answer\": 10,\n        \"median_source_inclusive_ttft_ms\": 69.78845223784447,\n        \"median_source_inclusive_total_ms\": 13401.763225905597\n      },\n      \"mapped_unaware\": {\n        \"correct\": 839,\n        \"total\": 1273,\n        \"truncated\": 31,\n        \"invalid_answer\": 14,\n        \"median_source_inclusive_ttft_ms\": 70.1859537512064,\n        \"median_source_inclusive_total_ms\": 12185.639721341431\n      },\n      \"no_source\": {\n        \"correct\": 0,\n        \"total\": 1273,\n        \"truncated\": 0,\n        \"invalid_answer\": 0,\n        \"median_source_inclusive_ttft_ms\": 22.035013884305954,\n        \"median_source_inclusive_total_ms\": 2108.238651417196\n      },\n      \"wrong_cache_unaware\": {\n        \"correct\": 336,\n        \"total\": 1273,\n        \"method\": \"cyclic derangement; reuse identical greedy unaware inference\"\n      }\n    },\n    \"mmlu_redux\": {\n      \"native\": {\n        \"correct\": 4521,\n        \"total\": 5620,\n        \"truncated\": 8,\n        \"invalid_answer\": 7,\n        \"median_source_inclusive_ttft_ms\": 22.16249518096447,\n        \"median_source_inclusive_total_ms\": 2974.8639916069806\n      },\n      \"mapped_aware\": {\n        \"correct\": 4564,\n        \"total\": 5620,\n        \"truncated\": 63,\n        \"invalid_answer\": 37,\n        \"median_source_inclusive_ttft_ms\": 67.14318785816431,\n        \"median_source_inclusive_total_ms\": 7796.297575812787\n      },\n      \"mapped_unaware\": {\n        \"correct\": 4429,\n        \"total\": 5620,\n        \"truncated\": 44,\n        \"invalid_answer\": 33,\n        \"median_source_inclusive_ttft_ms\": 67.09373416379094,\n        \"median_source_inclusive_total_ms\": 7504.9565769732\n      },\n      \"no_source\": {\n        \"correct\": 0,\n        \"total\": 5620,\n        \"truncated\": 0,\n        \"invalid_answer\": 0,\n        \"median_source_inclusive_ttft_ms\": 22.568288259208202,\n        \"median_source_inclusive_total_ms\": 2131.347338669002\n      },\n      \"wrong_cache_unaware\": {\n        \"correct\": 1445,\n        \"total\": 5620,\n        \"method\": \"cyclic derangement; reuse identical greedy unaware inference\"\n      }\n    },\n    \"openbookqa\": {\n      \"native\": {\n        \"correct\": 457,\n        \"total\": 500,\n        \"truncated\": 0,\n        \"invalid_answer\": 1,\n        \"median_source_inclusive_ttft_ms\": 22.082544397562742,\n        \"median_source_inclusive_total_ms\": 2054.9365105107427\n      },\n      \"mapped_aware\": {\n        \"correct\": 455,\n        \"total\": 500,\n        \"truncated\": 2,\n        \"invalid_answer\": 2,\n        \"median_source_inclusive_ttft_ms\": 65.60282688587904,\n        \"median_source_inclusive_total_ms\": 5179.389629047364\n      },\n      \"mapped_unaware\": {\n        \"correct\": 446,\n        \"total\": 500,\n        \"truncated\": 2,\n        \"invalid_answer\": 2,\n        \"median_source_inclusive_ttft_ms\": 65.81762572750449,\n        \"median_source_inclusive_total_ms\": 4918.667416088283\n      },\n      \"no_source\": {\n        \"correct\": 0,\n        \"total\": 500,\n        \"truncated\": 0,\n        \"invalid_answer\": 0,\n        \"median_source_inclusive_ttft_ms\": 21.961835213005543,\n        \"median_source_inclusive_total_ms\": 1371.709080412984\n      },\n      \"wrong_cache_unaware\": {\n        \"correct\": 116,\n        \"total\": 500,\n        \"method\": \"cyclic derangement; reuse identical greedy unaware inference\"\n      }\n    }\n  },\n  \"engineering\": false\n}\n",
+        "manifest.json": "{\n  \"schema\": \"dense-latent-independent-replication.v1\",\n  \"paper\": \"https://arxiv.org/html/2606.13594v2\",\n  \"protocol\": {\n    \"source\": \"Qwen/Qwen3-4B\",\n    \"target\": \"Qwen/Qwen3-8B\",\n    \"phase1_steps\": 30000,\n    \"phase2_steps\": 2000,\n    \"phase1_lr\": 0.001,\n    \"phase2_lr\": 0.0001,\n    \"phase1_warmup\": 1000,\n    \"max_source_tokens\": 1024,\n    \"max_trace_tokens\": 2048,\n    \"max_eval_tokens\": 2048,\n    \"effective_batch\": 1,\n    \"seed\": 20261008,\n    \"checkpoint_every\": 1000,\n    \"dev_every\": 1000,\n    \"dev_examples\": 16,\n    \"eval_limit_per_task\": 0,\n    \"engineering\": false,\n    \"phase1_loss_reduction\": \"sum\",\n    \"phase2_loss_reduction\": \"sum\",\n    \"receiver_checkpointing\": true\n  },\n  \"models\": {\n    \"Qwen/Qwen3-4B\": {\n      \"revision\": \"1cfa9a7208912126459214e8b04321603b3df60c\",\n      \"path\": \"/home/ubuntu/dense-latent-replication-20261008/cache/hub/models--Qwen--Qwen3-4B/snapshots/1cfa9a7208912126459214e8b04321603b3df60c\",\n      \"shared_cache_read_only\": false\n    },\n    \"Qwen/Qwen3-8B\": {\n      \"revision\": \"b968826d9c46dd6066d109eabc6255188de91218\",\n      \"path\": \"/home/ubuntu/dense-latent-replication-20261008/pinned-models/Qwen3-8B/b968826d9c46dd6066d109eabc6255188de91218\",\n      \"shared_cache_read_only\": false,\n      \"copied_from_pinned_cache\": \"/dev/shm/onetriangle-qwen-cache/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218\"\n    },\n    \"Qwen/Qwen3-14B\": {\n      \"revision\": \"40c069824f4251a91eefaf281ebe4c544efd3e18\",\n      \"path\": \"/home/ubuntu/dense-latent-replication-20261008/cache/hub/models--Qwen--Qwen3-14B/snapshots/40c069824f4251a91eefaf281ebe4c544efd3e18\",\n      \"shared_cache_read_only\": false\n    }\n  },\n  \"data_sha256\": {\n    \"manifest.json\": \"c8838a70acb8fa939d7f1e80db4bb23cd16a07a3ca1d8ed523a1d05fbc04f747\",\n    \"eval/arc_challenge.jsonl\": \"f764ab1de6294796921e8fe23d07663f85ec4eae5116fe0fd3135acdd3ed849a\",\n    \"eval/gsm8k.jsonl\": \"659c2d29098e495de2ee64146525423ab3286858265403c4b04155fae3edbda5\",\n    \"eval/math500.jsonl\": \"bf00ecfe601bda4b014f371973f6f5b93fb7654a601e1c3bd43b5fcba7e3904c\",\n    \"eval/medqa.jsonl\": \"78205ef20be9c20ddbf9ddf3de18c7b6d45b392bdf6ebbcb3ec08be4efcb147d\",\n    \"eval/mmlu_redux.jsonl\": \"ac9eff832ed32fc07e7ca2198b022b74e4ee92b066f33fc8f9ff676e154aaf04\",\n    \"eval/openbookqa.jsonl\": \"9c4806802d141356881fa0ecf4b7ca3586547a34742824269bbb9cea3cb4cf6a\",\n    \"exclusions.jsonl\": \"b9625146b3fb6a91e00d36645cd38d01d67e3263d2f58e1a09461e590c97ad28\",\n    \"phase1/dev.jsonl\": \"efb932373dd7d2b5371ed6b4a44bb6943eb0625045724aa16fd2734dfc4bbd89\",\n    \"phase1/train.jsonl\": \"8425ad907331436da365eda8875421d5ee0305d38b7b6bab78e04242c3613daf\",\n    \"phase2/dev.jsonl\": \"d4dee6593804d7b33c5705a68bd3e1fd727703f50c61b589e7a9758191ed4702\",\n    \"phase2/train.jsonl\": \"e18cbc18deac26cd770a0db62237376bb53597e32201882879a4092089b95ae4\",\n    \"phase2_dev/arc_challenge.jsonl\": \"960a21d041969df9e47847e0b2d7523e06e2846c2ff9d5a50867fa1ba86e7916\",\n    \"phase2_dev/gsm8k.jsonl\": \"ee6e06affe32d06653a7efb8cf8fbc35b37c8601b53d4836005318848b810074\",\n    \"phase2_dev/math_algebra.jsonl\": \"df7e4567dbda24892c101ce01b0de2f916bc0da69a2de5013d32ca4f2a3bf8ff\",\n    \"phase2_train/arc_challenge.jsonl\": \"66f181087b34129a69bc5614320963c9764c058bb80cb69480825a73f9df2745\",\n    \"phase2_train/gsm8k.jsonl\": \"e94159b0c69686c784884ce31d73aa355ce672c575c6ba794307ed1d28739b53\",\n    \"phase2_train/math_algebra.jsonl\": \"a3b56a88792f20ba0cc0f087649d2c6fd252bd72b889a8f66b6dc6dc72eb069d\"\n  },\n  \"versions\": {\n    \"torch\": \"2.9.1+cu128\",\n    \"transformers\": \"4.57.3\",\n    \"numpy\": \"2.2.6\",\n    \"sympy\": \"1.14.0\"\n  },\n  \"implementation_choices\": [\n    \"batch/optimizer/lengths/prompts not in paper\",\n    \"sigmoid gates initialized .5\",\n    \"round-to-even depth mapping\",\n    \"SDPA BF16, FP32 master adapter\",\n    \"non-reentrant receiver-layer activation checkpointing during Phase II\",\n    \"final checkpoint, no test selection\"\n  ],\n  \"answer_scoring\": \"strict final extraction; exact rationals and bounded restricted SymPy grammar; not author-grader parity\",\n  \"source_sha256\": {\n    \"__init__.py\": \"718007b6416be276cc6c5fa624d8f3792d28d063356740cac058b2b84302760e\",\n    \"bootstrap.py\": \"bef5f59251cfca85c08d001b18e6f052f3cf3189db23eeef1287cfc73e90995b\",\n    \"campaign.py\": \"9920c54e52ea5b3db0dc3b892f6f61743aa09864469e45bd68092012afa1855f\",\n    \"capacity.py\": \"6e826cbd2b0f7652278b275bfe3896df2b931b1b122fe8e85cc122ea48bb6df3\",\n    \"data.py\": \"b2f6254be9f74464f3e9591e02b4d588dc40708951498ea74a5f8338ff8855ae\",\n    \"modeling.py\": \"de3dfe9acdcf3c4b03de15b8a7dd843743c85d0e43e6ebc61e50814e4f8ec594\",\n    \"prepare_data.py\": \"5d9fec83ea24fafceb58dda68337dd26f6b1d479766e8e923e643e915a3d05df\",\n    \"runtime.py\": \"d5212ce65225b773d41e9cbf3ff826e5cbbff44c9e04215b4dc1d69889e7ef53\",\n    \"train.py\": \"f204c8dc6fc063e6d8a4720dbcc0651be4e60070701cc082d45bde27fc3f1aa5\"\n  }\n}\n",
+        "checkpoint.json": "{\n  \"stage\": \"phase2\",\n  \"step\": 2000,\n  \"file\": \"/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/pairs/qwen3-4b-to-8b/latest.pt\",\n  \"bytes\": 3638946821,\n  \"time\": 1791757931.8050463\n}\n"
+      }
+    },
+    "qwen3-8b-to-4b": {
+      "entries": [
+        {
+          "name": "evaluation-rows.jsonl",
+          "bytes": 408925700,
+          "mtime": "2026-10-11T17:52:01.178989+00:00",
+          "is_dir": false
+        },
+        {
+          "name": "evaluation.json",
+          "bytes": 12362,
+          "mtime": "2026-10-11T17:52:07.096880+00:00",
+          "is_dir": false
+        },
+        {
+          "name": "evaluation-exclusions.json",
+          "bytes": 11843,
+          "mtime": "2026-10-11T17:52:07.009881+00:00",
+          "is_dir": false
+        },
+        {
+          "name": "rejected-traces.jsonl",
+          "bytes": 7675842,
+          "mtime": "2026-10-09T05:36:54.732564+00:00",
+          "is_dir": false
+        },
+        {
+          "name": "metrics.jsonl",
+          "bytes": 3883572,
+          "mtime": "2026-10-09T05:36:58.708492+00:00",
+          "is_dir": false
+        },
+        {
+          "name": "latest.pt",
+          "bytes": 3638946757,
+          "mtime": "2026-10-09T05:37:04.700382+00:00",
+          "is_dir": false
+        },
+        {
+          "name": "progress.json",
+          "bytes": 7459,
+          "mtime": "2026-10-11T17:52:07.096880+00:00",
+          "is_dir": false
+        },
+        {
+          "name": "phase1-final.pt",
+          "bytes": 1212982932,
+          "mtime": "2026-10-09T01:25:18.571434+00:00",
+          "is_dir": false
+        },
+        {
+          "name": "native-controls.json",
+          "bytes": 835,
+          "mtime": "2026-10-10T01:58:18.087166+00:00",
+          "is_dir": false
+        },
+        {
+          "name": "manifest.json",
+          "bytes": 4821,
+          "mtime": "2026-10-08T22:54:08.621227+00:00",
+          "is_dir": false
+        },
+        {
+          "name": "skipped-phase2.jsonl",
+          "bytes": 61672,
+          "mtime": "2026-10-09T05:36:54.732564+00:00",
+          "is_dir": false
+        },
+        {
+          "name": "development.jsonl",
+          "bytes": 1845,
+          "mtime": "2026-10-09T01:25:09.118607+00:00",
+          "is_dir": false
+        },
+        {
+          "name": "checkpoint.json",
+          "bytes": 202,
+          "mtime": "2026-10-09T05:37:06.083356+00:00",
+          "is_dir": false
+        },
+        {
+          "name": "phase2-final.pt",
+          "bytes": 1212982932,
+          "mtime": "2026-10-09T05:37:08.077320+00:00",
+          "is_dir": false
+        },
+        {
+          "name": "wrong-cache-control.json",
+          "bytes": 19520651,
+          "mtime": "2026-10-11T17:52:07.087880+00:00",
+          "is_dir": false
+        },
+        {
+          "name": "events.jsonl",
+          "bytes": 998392,
+          "mtime": "2026-10-11T17:52:07.096880+00:00",
+          "is_dir": false
+        },
+        {
+          "name": "receiver-traces",
+          "bytes": 217088,
+          "mtime": "2026-10-09T05:36:58.380497+00:00",
+          "is_dir": true
+        }
+      ],
+      "status": {
+        "progress.json": "{\n  \"time\": 1791741127.0976808,\n  \"phase\": \"complete\",\n  \"source\": \"Qwen/Qwen3-8B\",\n  \"target\": \"Qwen/Qwen3-4B\",\n  \"results\": {\n    \"arc_challenge\": {\n      \"native\": {\n        \"correct\": 1069,\n        \"total\": 1172,\n        \"truncated\": 0,\n        \"invalid_answer\": 0,\n        \"median_source_inclusive_ttft_ms\": 21.65238279849291,\n        \"median_source_inclusive_total_ms\": 1608.1525539048016\n      },\n      \"mapped_aware\": {\n        \"correct\": 1086,\n        \"total\": 1172,\n        \"truncated\": 3,\n        \"invalid_answer\": 3,\n        \"median_source_inclusive_ttft_ms\": 65.80428685992956,\n        \"median_source_inclusive_total_ms\": 5999.115387909114\n      },\n      \"mapped_unaware\": {\n        \"correct\": 1072,\n        \"total\": 1172,\n        \"truncated\": 3,\n        \"invalid_answer\": 3,\n        \"median_source_inclusive_ttft_ms\": 65.87621476501226,\n        \"median_source_inclusive_total_ms\": 5717.654960695654\n      },\n      \"no_source\": {\n        \"correct\": 0,\n        \"total\": 1172,\n        \"truncated\": 0,\n        \"invalid_answer\": 0,\n        \"median_source_inclusive_ttft_ms\": 21.509739570319653,\n        \"median_source_inclusive_total_ms\": 2380.5349227041006\n      },\n      \"wrong_cache_unaware\": {\n        \"correct\": 281,\n        \"total\": 1172,\n        \"method\": \"cyclic derangement; reuse identical greedy unaware inference\"\n      }\n    },\n    \"gsm8k\": {\n      \"native\": {\n        \"correct\": 1154,\n        \"total\": 1319,\n        \"truncated\": 0,\n        \"invalid_answer\": 0,\n        \"median_source_inclusive_ttft_ms\": 21.593314595520496,\n        \"median_source_inclusive_total_ms\": 2345.3392265364528\n      },\n      \"mapped_aware\": {\n        \"correct\": 1150,\n        \"total\": 1319,\n        \"truncated\": 1,\n        \"invalid_answer\": 1,\n        \"median_source_inclusive_ttft_ms\": 65.64318295568228,\n        \"median_source_inclusive_total_ms\": 5547.275939024985\n      },\n      \"mapped_unaware\": {\n        \"correct\": 1159,\n        \"total\": 1319,\n        \"truncated\": 5,\n        \"invalid_answer\": 6,\n        \"median_source_inclusive_ttft_ms\": 65.76075870543718,\n        \"median_source_inclusive_total_ms\": 5613.599422387779\n      },\n      \"no_source\": {\n        \"correct\": 20,\n        \"total\": 1319,\n        \"truncated\": 0,\n        \"invalid_answer\": 0,\n        \"median_source_inclusive_ttft_ms\": 21.800349466502666,\n        \"median_source_inclusive_total_ms\": 2201.8518149852753\n      },\n      \"wrong_cache_unaware\": {\n        \"correct\": 13,\n        \"total\": 1319,\n        \"method\": \"cyclic derangement; reuse identical greedy unaware inference\"\n      }\n    },\n    \"math500\": {\n      \"native\": {\n        \"correct\": 236,\n        \"total\": 500,\n        \"truncated\": 26,\n        \"invalid_answer\": 32,\n        \"median_source_inclusive_ttft_ms\": 21.684426348656416,\n        \"median_source_inclusive_total_ms\": 6959.711374714971\n      },\n      \"mapped_aware\": {\n        \"correct\": 178,\n        \"total\": 500,\n        \"truncated\": 46,\n        \"invalid_answer\": 44,\n        \"median_source_inclusive_ttft_ms\": 67.23562488332391,\n        \"median_source_inclusive_total_ms\": 10813.328340649605\n      },\n      \"mapped_unaware\": {\n        \"correct\": 211,\n        \"total\": 500,\n        \"truncated\": 35,\n        \"invalid_answer\": 34,\n        \"median_source_inclusive_ttft_ms\": 67.08225142210722,\n        \"median_source_inclusive_total_ms\": 10764.026675373316\n      },\n      \"no_source\": {\n        \"correct\": 0,\n        \"total\": 500,\n        \"truncated\": 0,\n        \"invalid_answer\": 500,\n        \"median_source_inclusive_ttft_ms\": 21.567377261817455,\n        \"median_source_inclusive_total_ms\": 976.2881947681308\n      },\n      \"wrong_cache_unaware\": {\n        \"correct\": 3,\n        \"total\": 500,\n        \"method\": \"cyclic derangement; reuse identical greedy unaware inference\"\n      }\n    },\n    \"medqa\": {\n      \"native\": {\n        \"correct\": 805,\n        \"total\": 1273,\n        \"truncated\": 2,\n        \"invalid_answer\": 4,\n        \"median_source_inclusive_ttft_ms\": 21.90994005650282,\n        \"median_source_inclusive_total_ms\": 3177.905977703631\n      },\n      \"mapped_aware\": {\n        \"correct\": 838,\n        \"total\": 1273,\n        \"truncated\": 8,\n        \"invalid_answer\": 10,\n        \"median_source_inclusive_ttft_ms\": 69.71568800508976,\n        \"median_source_inclusive_total_ms\": 12691.996754147112\n      },\n      \"mapped_unaware\": {\n        \"correct\": 820,\n        \"total\": 1273,\n        \"truncated\": 19,\n        \"invalid_answer\": 15,\n        \"median_source_inclusive_ttft_ms\": 69.87114995718002,\n        \"median_source_inclusive_total_ms\": 12098.57785794884\n      },\n      \"no_source\": {\n        \"correct\": 0,\n        \"total\": 1273,\n        \"truncated\": 0,\n        \"invalid_answer\": 1273,\n        \"median_source_inclusive_ttft_ms\": 21.509433165192604,\n        \"median_source_inclusive_total_ms\": 662.8355942666531\n      },\n      \"wrong_cache_unaware\": {\n        \"correct\": 333,\n        \"total\": 1273,\n        \"method\": \"cyclic derangement; reuse identical greedy unaware inference\"\n      }\n    },\n    \"mmlu_redux\": {\n      \"native\": {\n        \"correct\": 4290,\n        \"total\": 5620,\n        \"truncated\": 8,\n        \"invalid_answer\": 11,\n        \"median_source_inclusive_ttft_ms\": 21.834872663021088,\n        \"median_source_inclusive_total_ms\": 2351.973097771406\n      },\n      \"mapped_aware\": {\n        \"correct\": 4441,\n        \"total\": 5620,\n        \"truncated\": 52,\n        \"invalid_answer\": 68,\n        \"median_source_inclusive_ttft_ms\": 66.71317666769028,\n        \"median_source_inclusive_total_ms\": 8151.378774549812\n      },\n      \"mapped_unaware\": {\n        \"correct\": 4369,\n        \"total\": 5620,\n        \"truncated\": 55,\n        \"invalid_answer\": 61,\n        \"median_source_inclusive_ttft_ms\": 66.71777926385403,\n        \"median_source_inclusive_total_ms\": 7793.664923869073\n      },\n      \"no_source\": {\n        \"correct\": 0,\n        \"total\": 5620,\n        \"truncated\": 0,\n        \"invalid_answer\": 0,\n        \"median_source_inclusive_ttft_ms\": 21.91068511456251,\n        \"median_source_inclusive_total_ms\": 2254.8466892912984\n      },\n      \"wrong_cache_unaware\": {\n        \"correct\": 1435,\n        \"total\": 5620,\n        \"method\": \"cyclic derangement; reuse identical greedy unaware inference\"\n      }\n    },\n    \"openbookqa\": {\n      \"native\": {\n        \"correct\": 432,\n        \"total\": 500,\n        \"truncated\": 0,\n        \"invalid_answer\": 0,\n        \"median_source_inclusive_ttft_ms\": 21.636396180838346,\n        \"median_source_inclusive_total_ms\": 2078.185012098402\n      },\n      \"mapped_aware\": {\n        \"correct\": 442,\n        \"total\": 500,\n        \"truncated\": 0,\n        \"invalid_answer\": 0,\n        \"median_source_inclusive_ttft_ms\": 64.37910394743085,\n        \"median_source_inclusive_total_ms\": 5512.097342405468\n      },\n      \"mapped_unaware\": {\n        \"correct\": 443,\n        \"total\": 500,\n        \"truncated\": 2,\n        \"invalid_answer\": 2,\n        \"median_source_inclusive_ttft_ms\": 64.59703203290701,\n        \"median_source_inclusive_total_ms\": 5197.772161103785\n      },\n      \"no_source\": {\n        \"correct\": 0,\n        \"total\": 500,\n        \"truncated\": 0,\n        \"invalid_answer\": 0,\n        \"median_source_inclusive_ttft_ms\": 21.92631457000971,\n        \"median_source_inclusive_total_ms\": 1810.7843715697527\n      },\n      \"wrong_cache_unaware\": {\n        \"correct\": 123,\n        \"total\": 500,\n        \"method\": \"cyclic derangement; reuse identical greedy unaware inference\"\n      }\n    }\n  },\n  \"engineering\": false\n}\n",
+        "manifest.json": "{\n  \"schema\": \"dense-latent-independent-replication.v1\",\n  \"paper\": \"https://arxiv.org/html/2606.13594v2\",\n  \"protocol\": {\n    \"source\": \"Qwen/Qwen3-8B\",\n    \"target\": \"Qwen/Qwen3-4B\",\n    \"phase1_steps\": 30000,\n    \"phase2_steps\": 2000,\n    \"phase1_lr\": 0.001,\n    \"phase2_lr\": 0.0001,\n    \"phase1_warmup\": 1000,\n    \"max_source_tokens\": 1024,\n    \"max_trace_tokens\": 2048,\n    \"max_eval_tokens\": 2048,\n    \"effective_batch\": 1,\n    \"seed\": 20261008,\n    \"checkpoint_every\": 1000,\n    \"dev_every\": 1000,\n    \"dev_examples\": 16,\n    \"eval_limit_per_task\": 0,\n    \"engineering\": false,\n    \"phase1_loss_reduction\": \"sum\",\n    \"phase2_loss_reduction\": \"sum\",\n    \"receiver_checkpointing\": true\n  },\n  \"models\": {\n    \"Qwen/Qwen3-4B\": {\n      \"revision\": \"1cfa9a7208912126459214e8b04321603b3df60c\",\n      \"path\": \"/home/ubuntu/dense-latent-replication-20261008/cache/hub/models--Qwen--Qwen3-4B/snapshots/1cfa9a7208912126459214e8b04321603b3df60c\",\n      \"shared_cache_read_only\": false\n    },\n    \"Qwen/Qwen3-8B\": {\n      \"revision\": \"b968826d9c46dd6066d109eabc6255188de91218\",\n      \"path\": \"/home/ubuntu/dense-latent-replication-20261008/pinned-models/Qwen3-8B/b968826d9c46dd6066d109eabc6255188de91218\",\n      \"shared_cache_read_only\": false,\n      \"copied_from_pinned_cache\": \"/dev/shm/onetriangle-qwen-cache/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218\"\n    },\n    \"Qwen/Qwen3-14B\": {\n      \"revision\": \"40c069824f4251a91eefaf281ebe4c544efd3e18\",\n      \"path\": \"/home/ubuntu/dense-latent-replication-20261008/cache/hub/models--Qwen--Qwen3-14B/snapshots/40c069824f4251a91eefaf281ebe4c544efd3e18\",\n      \"shared_cache_read_only\": false\n    }\n  },\n  \"data_sha256\": {\n    \"manifest.json\": \"c8838a70acb8fa939d7f1e80db4bb23cd16a07a3ca1d8ed523a1d05fbc04f747\",\n    \"eval/arc_challenge.jsonl\": \"f764ab1de6294796921e8fe23d07663f85ec4eae5116fe0fd3135acdd3ed849a\",\n    \"eval/gsm8k.jsonl\": \"659c2d29098e495de2ee64146525423ab3286858265403c4b04155fae3edbda5\",\n    \"eval/math500.jsonl\": \"bf00ecfe601bda4b014f371973f6f5b93fb7654a601e1c3bd43b5fcba7e3904c\",\n    \"eval/medqa.jsonl\": \"78205ef20be9c20ddbf9ddf3de18c7b6d45b392bdf6ebbcb3ec08be4efcb147d\",\n    \"eval/mmlu_redux.jsonl\": \"ac9eff832ed32fc07e7ca2198b022b74e4ee92b066f33fc8f9ff676e154aaf04\",\n    \"eval/openbookqa.jsonl\": \"9c4806802d141356881fa0ecf4b7ca3586547a34742824269bbb9cea3cb4cf6a\",\n    \"exclusions.jsonl\": \"b9625146b3fb6a91e00d36645cd38d01d67e3263d2f58e1a09461e590c97ad28\",\n    \"phase1/dev.jsonl\": \"efb932373dd7d2b5371ed6b4a44bb6943eb0625045724aa16fd2734dfc4bbd89\",\n    \"phase1/train.jsonl\": \"8425ad907331436da365eda8875421d5ee0305d38b7b6bab78e04242c3613daf\",\n    \"phase2/dev.jsonl\": \"d4dee6593804d7b33c5705a68bd3e1fd727703f50c61b589e7a9758191ed4702\",\n    \"phase2/train.jsonl\": \"e18cbc18deac26cd770a0db62237376bb53597e32201882879a4092089b95ae4\",\n    \"phase2_dev/arc_challenge.jsonl\": \"960a21d041969df9e47847e0b2d7523e06e2846c2ff9d5a50867fa1ba86e7916\",\n    \"phase2_dev/gsm8k.jsonl\": \"ee6e06affe32d06653a7efb8cf8fbc35b37c8601b53d4836005318848b810074\",\n    \"phase2_dev/math_algebra.jsonl\": \"df7e4567dbda24892c101ce01b0de2f916bc0da69a2de5013d32ca4f2a3bf8ff\",\n    \"phase2_train/arc_challenge.jsonl\": \"66f181087b34129a69bc5614320963c9764c058bb80cb69480825a73f9df2745\",\n    \"phase2_train/gsm8k.jsonl\": \"e94159b0c69686c784884ce31d73aa355ce672c575c6ba794307ed1d28739b53\",\n    \"phase2_train/math_algebra.jsonl\": \"a3b56a88792f20ba0cc0f087649d2c6fd252bd72b889a8f66b6dc6dc72eb069d\"\n  },\n  \"versions\": {\n    \"torch\": \"2.9.1+cu128\",\n    \"transformers\": \"4.57.3\",\n    \"numpy\": \"2.2.6\",\n    \"sympy\": \"1.14.0\"\n  },\n  \"implementation_choices\": [\n    \"batch/optimizer/lengths/prompts not in paper\",\n    \"sigmoid gates initialized .5\",\n    \"round-to-even depth mapping\",\n    \"SDPA BF16, FP32 master adapter\",\n    \"non-reentrant receiver-layer activation checkpointing during Phase II\",\n    \"final checkpoint, no test selection\"\n  ],\n  \"answer_scoring\": \"strict final extraction; exact rationals and bounded restricted SymPy grammar; not author-grader parity\",\n  \"source_sha256\": {\n    \"__init__.py\": \"718007b6416be276cc6c5fa624d8f3792d28d063356740cac058b2b84302760e\",\n    \"bootstrap.py\": \"bef5f59251cfca85c08d001b18e6f052f3cf3189db23eeef1287cfc73e90995b\",\n    \"campaign.py\": \"9920c54e52ea5b3db0dc3b892f6f61743aa09864469e45bd68092012afa1855f\",\n    \"capacity.py\": \"6e826cbd2b0f7652278b275bfe3896df2b931b1b122fe8e85cc122ea48bb6df3\",\n    \"data.py\": \"b2f6254be9f74464f3e9591e02b4d588dc40708951498ea74a5f8338ff8855ae\",\n    \"modeling.py\": \"de3dfe9acdcf3c4b03de15b8a7dd843743c85d0e43e6ebc61e50814e4f8ec594\",\n    \"prepare_data.py\": \"5d9fec83ea24fafceb58dda68337dd26f6b1d479766e8e923e643e915a3d05df\",\n    \"runtime.py\": \"d5212ce65225b773d41e9cbf3ff826e5cbbff44c9e04215b4dc1d69889e7ef53\",\n    \"train.py\": \"f204c8dc6fc063e6d8a4720dbcc0651be4e60070701cc082d45bde27fc3f1aa5\"\n  }\n}\n",
+        "checkpoint.json": "{\n  \"stage\": \"phase2\",\n  \"step\": 2000,\n  \"file\": \"/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/pairs/qwen3-8b-to-4b/latest.pt\",\n  \"bytes\": 3638946757,\n  \"time\": 1791524226.083387\n}\n"
+      }
+    }
+  },
+  "source": {
+    "/home/ubuntu/dense-latent-replication-20261008/source-v006/research/dense_latent_replication/campaign.py": "\"\"\"Durably supervise the six directed Dense Latent Qwen training runs.\n\nThis module is intentionally sequential and fail-closed.  Every pair is\nlaunched through the repository's shared ``gpu_job.py`` lock wrapper, and a\nfailed or unverifiable pair stops the campaign without retrying or selecting a\ndifferent GPU.\n\"\"\"\n\nfrom __future__ import annotations\n\nimport argparse\nfrom dataclasses import dataclass\nimport hashlib\nimport json\nimport os\nfrom pathlib import Path\nimport signal\nimport subprocess\nimport sys\nimport time\nfrom typing import Any\n\n\nSCHEMA = \"dense-latent-six-direction-campaign.v1\"\nMODEL_IDS = {\n    \"4\": \"Qwen/Qwen3-4B\",\n    \"8\": \"Qwen/Qwen3-8B\",\n    \"14\": \"Qwen/Qwen3-14B\",\n}\nDEFAULT_PAIRS = ((\"8\", \"4\"), (\"4\", \"8\"), (\"4\", \"14\"),\n                 (\"8\", \"14\"), (\"14\", \"4\"), (\"14\", \"8\"))\n\n\nclass CampaignError(RuntimeError):\n    \"\"\"A fail-closed campaign validation or child-process failure.\"\"\"\n\n\n@dataclass(frozen=True)\nclass CampaignConfig:\n    models: Path\n    data: Path\n    output: Path\n    gpu_job: Path\n    python: Path\n    gpu: int\n    max_hours_per_pair: float\n    pairs: tuple[tuple[str, str], ...]\n    resume: bool = False\n    engineering: bool = False\n    phase1_steps: int | None = None\n    phase2_steps: int | None = None\n    eval_limit_per_task: int | None = None\n\n\ndef sha256(path: Path) -> str:\n    digest = hashlib.sha256()\n    with path.open(\"rb\") as handle:\n        for block in iter(lambda: handle.read(1 << 20), b\"\"):\n            digest.update(block)\n    return digest.hexdigest()\n\n\ndef write_json(path: Path, value: Any) -> None:\n    temporary = path.with_suffix(path.suffix + \".tmp\")\n    temporary.write_text(json.dumps(value, indent=2, sort_keys=True) + \"\\n\")\n    temporary.replace(path)\n\n\ndef append_jsonl(path: Path, value: Any) -> None:\n    with path.open(\"a\") as handle:\n        handle.write(json.dumps(value, sort_keys=True) + \"\\n\")\n\n\ndef parse_pairs(value: str) -> tuple[tuple[str, str], ...]:\n    if value.strip().casefold() in {\"all\", \"allsix\", \"six\"}:\n        return DEFAULT_PAIRS\n    result: list[tuple[str, str]] = []\n    for item in value.split(\",\"):\n        pieces = item.strip().split(\":\")\n        if len(pieces) != 2 or any(piece not in MODEL_IDS for piece in pieces):\n            raise argparse.ArgumentTypeError(\n                \"pairs must be 'all' or comma-separated source:target sizes from 4,8,14\"\n            )\n        pair = (pieces[0], pieces[1])\n        if pair[0] == pair[1]:\n            raise argparse.ArgumentTypeError(\"source and target sizes must differ\")\n        if pair in result:\n            raise argparse.ArgumentTypeError(f\"duplicate pair: {item}\")\n        result.append(pair)\n    if not result:\n        raise argparse.ArgumentTypeError(\"at least one pair is required\")\n    return tuple(result)\n\n\ndef _resolved_file(path: Path, name: str) -> Path:\n    try:\n        result = path.expanduser().resolve(strict=True)\n    except FileNotFoundError as exc:\n        raise CampaignError(f\"{name} does not exist: {path}\") from exc\n    if not result.is_file():\n        raise CampaignError(f\"{name} must be a file: {result}\")\n    return result\n\n\ndef _invoked_executable(path: Path, name: str) -> Path:\n    \"\"\"Validate an executable while preserving its absolute symlink path.\"\"\"\n    result = path.expanduser()\n    if not result.is_absolute():\n        result = Path.cwd() / result\n    # exists/is_file intentionally follow the link for validation, but unlike\n    # resolve() the returned path retains a venv's runtime/bin/python symlink.\n    if not result.exists() or not result.is_file():\n        raise CampaignError(f\"{name} must be an existing file: {result}\")\n    if not os.access(result, os.X_OK):\n        raise CampaignError(f\"{name} is not executable: {result}\")\n    return result\n\n\ndef _resolved_directory(path: Path, name: str) -> Path:\n    try:\n        result = path.expanduser().resolve(strict=True)\n    except FileNotFoundError as exc:\n        raise CampaignError(f\"{name} does not exist: {path}\") from exc\n    if not result.is_dir():\n        raise CampaignError(f\"{name} must be a directory: {result}\")\n    return result\n\n\ndef normalized(config: CampaignConfig) -> CampaignConfig:\n    if config.gpu < 0 or config.max_hours_per_pair <= 0:\n        raise CampaignError(\"GPU must be non-negative and max hours must be positive\")\n    if not config.pairs:\n        raise CampaignError(\"campaign requires at least one pair\")\n    for source, target in config.pairs:\n        if source not in MODEL_IDS or target not in MODEL_IDS or source == target:\n            raise CampaignError(f\"invalid pair {source}:{target}\")\n    if not config.engineering and any(\n        value is not None\n        for value in (config.phase1_steps, config.phase2_steps, config.eval_limit_per_task)\n    ):\n        raise CampaignError(\"reduced steps/evaluation require --engineering\")\n    if config.engineering:\n        for name, value in (\n            (\"phase1_steps\", config.phase1_steps),\n            (\"phase2_steps\", config.phase2_steps),\n            (\"eval_limit_per_task\", config.eval_limit_per_task),\n        ):\n            if value is not None and value <= 0:\n                raise CampaignError(f\"{name} must be positive\")\n    models = _resolved_file(config.models, \"models manifest\")\n    try:\n        model_records = json.loads(models.read_text())\n    except json.JSONDecodeError as exc:\n        raise CampaignError(f\"models manifest is invalid JSON: {models}\") from exc\n    for size in {size for pair in config.pairs for size in pair}:\n        model_id = MODEL_IDS[size]\n        record = model_records.get(model_id) if isinstance(model_records, dict) else None\n        if not isinstance(record, dict) or not record.get(\"revision\") or not record.get(\"path\"):\n            raise CampaignError(f\"models manifest lacks pinned revision/path for {model_id}\")\n        checkpoint = _resolved_directory(Path(str(record[\"path\"])), f\"checkpoint for {model_id}\")\n        if checkpoint.name != str(record[\"revision\"]):\n            raise CampaignError(\n                f\"checkpoint path for {model_id} does not end in revision {record['revision']!r}\"\n            )\n    data = _resolved_directory(config.data, \"data directory\")\n    _resolved_file(data / \"manifest.json\", \"data manifest\")\n    gpu_job = _resolved_file(config.gpu_job, \"GPU job wrapper\")\n    python = _invoked_executable(config.python, \"Python executable\")\n    output = config.output.expanduser().resolve()\n    return CampaignConfig(\n        **{\n            **config.__dict__,\n            \"models\": models,\n            \"data\": data,\n            \"output\": output,\n            \"gpu_job\": gpu_job,\n            \"python\": python,\n        }\n    )\n\n\ndef campaign_manifest(config: CampaignConfig) -> dict[str, Any]:\n    source_dir = Path(__file__).resolve().parent\n    source_hashes = {\n        path.name: sha256(path) for path in sorted(source_dir.glob(\"*.py\"))\n    }\n    return {\n        \"schema\": SCHEMA,\n        \"models\": {\"path\": str(config.models), \"sha256\": sha256(config.models)},\n        \"data\": {\n            \"path\": str(config.data),\n            \"manifest_sha256\": sha256(config.data / \"manifest.json\"),\n        },\n        \"gpu_job\": {\"path\": str(config.gpu_job), \"sha256\": sha256(config.gpu_job)},\n        \"python\": str(config.python),\n        \"gpu\": config.gpu,\n        \"max_hours_per_pair\": config.max_hours_per_pair,\n        \"pairs\": [list(pair) for pair in config.pairs],\n        \"engineering\": config.engineering,\n        \"phase1_steps\": config.phase1_steps,\n        \"phase2_steps\": config.phase2_steps,\n        \"eval_limit_per_task\": config.eval_limit_per_task,\n        \"source_sha256\": source_hashes,\n    }\n\n\ndef prepare_campaign(config: CampaignConfig) -> dict[str, Any]:\n    config.output.mkdir(parents=True, exist_ok=True)\n    manifest = campaign_manifest(config)\n    path = config.output / \"campaign-manifest.json\"\n    if path.exists():\n        previous = json.loads(path.read_text())\n        if not config.resume:\n            raise CampaignError(\"existing campaign requires --resume\")\n        if previous != manifest:\n            raise CampaignError(\"resume requires an identical campaign manifest\")\n    else:\n        if config.resume:\n            raise CampaignError(\"cannot resume a campaign without its manifest\")\n        write_json(path, manifest)\n    return manifest\n\n\ndef pair_name(pair: tuple[str, str]) -> str:\n    return f\"qwen3-{pair[0]}b-to-{pair[1]}b\"\n\n\ndef completion_state(pair_output: Path, *, engineering: bool) -> str:\n    \"\"\"Return ``complete``, ``incomplete``, or ``invalid`` for a pair output.\"\"\"\n    progress_path = pair_output / \"progress.json\"\n    evaluation_path = pair_output / \"evaluation.json\"\n    if not progress_path.exists() and not evaluation_path.exists():\n        return \"incomplete\"\n    try:\n        progress = json.loads(progress_path.read_text())\n    except (FileNotFoundError, json.JSONDecodeError):\n        return \"invalid\"\n    if progress.get(\"phase\") != \"complete\":\n        return \"incomplete\"\n    try:\n        evaluation = json.loads(evaluation_path.read_text())\n    except (FileNotFoundError, json.JSONDecodeError):\n        return \"invalid\"\n    if evaluation.get(\"engineering\") is not engineering:\n        return \"invalid\"\n    if not engineering and evaluation.get(\"engineering\") is not False:\n        return \"invalid\"\n    if not isinstance(evaluation.get(\"results\"), dict) or not evaluation[\"results\"]:\n        return \"invalid\"\n    return \"complete\"\n\n\ndef next_lease_dir(output: Path, name: str) -> Path:\n    lease_root = output / \"leases\"\n    lease_root.mkdir(parents=True, exist_ok=True)\n    attempts = []\n    prefix = name + \"-attempt-\"\n    for path in lease_root.glob(prefix + \"*\"):\n        try:\n            attempts.append(int(path.name.removeprefix(prefix)))\n        except ValueError:\n            continue\n    attempt = max(attempts, default=0) + 1\n    result = lease_root / f\"{prefix}{attempt:04d}\"\n    result.mkdir()\n    return result\n\n\ndef training_command(\n    config: CampaignConfig,\n    pair: tuple[str, str],\n    pair_output: Path,\n    *,\n    resume_pair: bool,\n) -> list[str]:\n    command = [\n        str(config.python),\n        \"-m\",\n        \"dense_latent_replication.train\",\n        \"--models\",\n        str(config.models),\n        \"--data\",\n        str(config.data),\n        \"--output\",\n        str(pair_output),\n        \"--source\",\n        MODEL_IDS[pair[0]],\n        \"--target\",\n        MODEL_IDS[pair[1]],\n        \"--device\",\n        \"cuda:0\",\n    ]\n    if resume_pair:\n        command.append(\"--resume\")\n    if config.engineering:\n        command.append(\"--engineering\")\n        if config.phase1_steps is not None:\n            command.extend((\"--phase1-steps\", str(config.phase1_steps)))\n        if config.phase2_steps is not None:\n            command.extend((\"--phase2-steps\", str(config.phase2_steps)))\n        if config.eval_limit_per_task is not None:\n            command.extend((\"--eval-limit-per-task\", str(config.eval_limit_per_task)))\n    return command\n\n\ndef wrapper_command(config: CampaignConfig, lease: Path, training: list[str]) -> list[str]:\n    return [\n        str(config.python),\n        str(config.gpu_job),\n        \"--gpus\",\n        str(config.gpu),\n        \"--run-dir\",\n        str(lease),\n        \"--max-hours\",\n        str(config.max_hours_per_pair),\n        \"--\",\n        *training,\n    ]\n\n\ndef run_campaign(config: CampaignConfig) -> None:\n    config = normalized(config)\n    manifest = prepare_campaign(config)\n    status_path = config.output / \"campaign-status.json\"\n    events_path = config.output / \"campaign-events.jsonl\"\n    child: subprocess.Popen[Any] | None = None\n    termination_signal: int | None = None\n\n    def status(phase: str, **values: Any) -> None:\n        row = {\n            \"schema\": SCHEMA,\n            \"phase\": phase,\n            \"time\": time.time(),\n            \"pid\": os.getpid(),\n            **values,\n        }\n        write_json(status_path, row)\n        append_jsonl(events_path, row)\n\n    previous_handlers = {\n        signum: signal.getsignal(signum) for signum in (signal.SIGTERM, signal.SIGINT)\n    }\n\n    def terminate(signum: int, _frame: Any) -> None:\n        nonlocal termination_signal\n        termination_signal = signum\n        status(\"termination-requested\", signal=signum, child_pid=child.pid if child else None)\n        if child is not None and child.poll() is None:\n            child.terminate()\n\n    for signum in previous_handlers:\n        signal.signal(signum, terminate)\n    try:\n        status(\"campaign-started\", manifest=manifest)\n        pair_root = config.output / \"pairs\"\n        pair_root.mkdir(exist_ok=True)\n        for index, pair in enumerate(config.pairs):\n            if termination_signal is not None:\n                raise CampaignError(f\"campaign terminated by signal {termination_signal}\")\n            name = pair_name(pair)\n            pair_output = pair_root / name\n            state = completion_state(pair_output, engineering=config.engineering)\n            if state == \"complete\":\n                status(\"pair-skipped-complete\", pair=name, index=index)\n                continue\n            if state == \"invalid\":\n                raise CampaignError(f\"pair has invalid completion artifacts: {name}\")\n            resume_pair = (pair_output / \"latest.pt\").is_file()\n            if pair_output.exists() and any(pair_output.iterdir()) and not resume_pair:\n                raise CampaignError(\n                    f\"incomplete pair has no resumable latest.pt; refusing retry: {name}\"\n                )\n            pair_output.mkdir(parents=True, exist_ok=True)\n            lease = next_lease_dir(config.output, name)\n            training = training_command(config, pair, pair_output, resume_pair=resume_pair)\n            command = wrapper_command(config, lease, training)\n            status(\n                \"pair-launching\",\n                pair=name,\n                index=index,\n                lease=str(lease),\n                resume_pair=resume_pair,\n                command=command,\n                training_command=training,\n            )\n            child = subprocess.Popen(command)\n            status(\"pair-running\", pair=name, index=index, child_pid=child.pid, command=command)\n            code = child.wait()\n            child = None\n            if termination_signal is not None:\n                raise CampaignError(f\"campaign terminated by signal {termination_signal}\")\n            if code != 0:\n                status(\"pair-failed\", pair=name, index=index, exit_code=code, lease=str(lease))\n                raise CampaignError(f\"pair {name} failed with exit code {code}\")\n            if completion_state(pair_output, engineering=config.engineering) != \"complete\":\n                status(\"pair-unverifiable\", pair=name, index=index, lease=str(lease))\n                raise CampaignError(f\"pair {name} exited zero without valid completion artifacts\")\n            status(\"pair-complete\", pair=name, index=index, lease=str(lease))\n        status(\"complete\", pairs=[pair_name(pair) for pair in config.pairs])\n    except BaseException as error:\n        status(\"failed\", error=repr(error))\n        raise\n    finally:\n        if child is not None and child.poll() is None:\n            child.terminate()\n            child.wait()\n        for signum, handler in previous_handlers.items():\n            signal.signal(signum, handler)\n\n\ndef parser() -> argparse.ArgumentParser:\n    result = argparse.ArgumentParser(description=__doc__)\n    result.add_argument(\"--models\", type=Path, required=True)\n    result.add_argument(\"--data\", type=Path, required=True)\n    result.add_argument(\"--output\", type=Path, required=True)\n    result.add_argument(\"--gpu-job\", type=Path, required=True)\n    result.add_argument(\"--gpu\", type=int, default=3)\n    result.add_argument(\"--python\", type=Path, default=Path(sys.executable))\n    result.add_argument(\"--max-hours-per-pair\", type=float, required=True)\n    result.add_argument(\"--pairs\", type=parse_pairs, default=DEFAULT_PAIRS)\n    result.add_argument(\"--resume\", action=\"store_true\")\n    result.add_argument(\"--engineering\", action=\"store_true\")\n    result.add_argument(\"--phase1-steps\", type=int)\n    result.add_argument(\"--phase2-steps\", type=int)\n    result.add_argument(\"--eval-limit-per-task\", type=int)\n    return result\n\n\ndef main() -> None:\n    args = parser().parse_args()\n    config = CampaignConfig(\n        models=args.models,\n        data=args.data,\n        output=args.output,\n        gpu_job=args.gpu_job,\n        python=args.python,\n        gpu=args.gpu,\n        max_hours_per_pair=args.max_hours_per_pair,\n        pairs=args.pairs,\n        resume=args.resume,\n        engineering=args.engineering,\n        phase1_steps=args.phase1_steps,\n        phase2_steps=args.phase2_steps,\n        eval_limit_per_task=args.eval_limit_per_task,\n    )\n    try:\n        run_campaign(config)\n    except CampaignError as error:\n        print(f\"campaign failed: {error}\", file=sys.stderr)\n        raise SystemExit(1) from error\n\n\nif __name__ == \"__main__\":\n    main()\n",
+    "/home/ubuntu/dense-latent-replication-20261008/source-v006/research/dense_latent_replication/train.py": "\"\"\"Resumable two-phase independent replication of arXiv:2606.13594v2.\n\nThe scientific budget is 30,000 reconstruction and 2,000 generation updates.\nEngineering runs explicitly use a separate directory and never seed those runs.\nUnspecified optimizer, prompt and batch choices are stored with every checkpoint.\n\"\"\"\nfrom __future__ import annotations\n\nimport argparse\nimport copy\nfrom contextlib import nullcontext\nfrom dataclasses import asdict, dataclass\nimport hashlib\nimport importlib.metadata\nimport json\nfrom pathlib import Path\nimport random\nimport signal\nimport statistics\nimport time\nfrom typing import Any\n\nimport torch\nimport torch.nn.functional as F\n\nfrom .data import extract_final_answer, score_answer\nfrom .modeling import DenseLatentAdapter, DenseLatentGeometry, apply_rope\nfrom .runtime import (content_to_cache, greedy_generate, load_model, native_controls,\n                      prefill_content, receiver_ids, source_ids, suffix_hidden,\n                      trace_prompt_ids)\n\n\nREQUIRED_EVAL_TASKS = {'gsm8k', 'math500', 'arc_challenge', 'mmlu_redux',\n                       'medqa', 'openbookqa'}\nEVAL_MODES = ('native', 'mapped_aware', 'mapped_unaware', 'no_source')\n\n\n@dataclass(frozen=True)\nclass Protocol:\n    source: str = 'Qwen/Qwen3-8B'\n    target: str = 'Qwen/Qwen3-4B'\n    phase1_steps: int = 30000\n    phase2_steps: int = 2000\n    phase1_lr: float = 1e-3\n    phase2_lr: float = 1e-4\n    phase1_warmup: int = 1000\n    max_source_tokens: int = 1024\n    max_trace_tokens: int = 2048\n    max_eval_tokens: int = 2048\n    effective_batch: int = 1\n    seed: int = 20261008\n    checkpoint_every: int = 1000\n    dev_every: int = 1000\n    dev_examples: int = 16\n    eval_limit_per_task: int = 0\n    engineering: bool = False\n    phase1_loss_reduction: str = 'sum'\n    phase2_loss_reduction: str = 'sum'\n    receiver_checkpointing: bool = True\n\n\nclass IneligibleExample(ValueError):\n    \"\"\"An explicit training-data rejection, distinct from implementation errors.\"\"\"\n\n\ndef sha256(path: Path) -> str:\n    digest = hashlib.sha256()\n    with path.open('rb') as handle:\n        for block in iter(lambda: handle.read(1 << 20), b''):\n            digest.update(block)\n    return digest.hexdigest()\n\n\ndef write_json(path: Path, value: Any) -> None:\n    temporary = path.with_suffix(path.suffix + '.tmp')\n    temporary.write_text(json.dumps(value, indent=2, default=str) + '\\n')\n    temporary.replace(path)\n\n\ndef append(path: Path, value: dict[str, Any]) -> None:\n    with path.open('a') as handle:\n        handle.write(json.dumps(value, default=str) + '\\n')\n\n\ndef read_rows(path: Path) -> list[dict[str, Any]]:\n    with path.open() as handle:\n        rows = [json.loads(line) for line in handle if line.strip()]\n    if not rows:\n        raise ValueError(f'empty dataset: {path}')\n    ids = [row['id'] for row in rows]\n    if len(set(ids)) != len(ids):\n        raise ValueError(f'duplicate row IDs: {path}')\n    return rows\n\n\ndef validate_data(data: Path, *, engineering: bool) -> dict[str, str]:\n    \"\"\"Bind all actual data bytes and enforce the paper evaluation contract.\"\"\"\n    manifest_path = data / 'manifest.json'\n    manifest = json.loads(manifest_path.read_text())\n    expected = {}\n    for item in manifest.get('artifacts', []):\n        path = Path(item['path'])\n        name = str(path.relative_to(data.resolve()) if path.is_absolute() else path)\n        expected[name] = item['sha256']\n    expected.update({name: item['sha256'] for name, item in manifest.get('files', {}).items()})\n    paths = sorted(data.rglob('*.jsonl'))\n    hashes = {str(path.relative_to(data)): sha256(path) for path in paths}\n    for name, digest in expected.items():\n        if hashes.get(name) != digest:\n            raise ValueError(f'dataset artifact missing or modified: {name}')\n    for name in ['phase1/train.jsonl', 'phase1/dev.jsonl',\n                 'phase2/train.jsonl', 'phase2/dev.jsonl']:\n        if name not in hashes:\n            raise ValueError(f'required dataset missing: {name}')\n    eval_paths = sorted((data / 'eval').glob('*.jsonl'))\n    if not eval_paths:\n        raise ValueError('evaluation data is missing')\n    tasks = {row['task'] for path in eval_paths for row in read_rows(path)}\n    if not engineering:\n        if set(hashes) - set(expected):\n            raise ValueError('all paper-run data files require manifest hashes')\n        if not REQUIRED_EVAL_TASKS <= tasks:\n            raise ValueError(f'missing paper evaluation tasks: {sorted(REQUIRED_EVAL_TASKS - tasks)}')\n        if 'engineering' in str(manifest.get('purpose', '')).lower():\n            raise ValueError('engineering fixtures cannot seed a paper run')\n    return {'manifest.json': sha256(manifest_path), **hashes}\n\n\ndef token_tensor(ids: list[int], device: torch.device) -> torch.Tensor:\n    if not ids:\n        raise ValueError('empty prompt')\n    return torch.tensor([ids], dtype=torch.long, device=device)\n\n\ndef autocast(device: torch.device):\n    return (torch.autocast('cuda', dtype=torch.bfloat16)\n            if device.type == 'cuda' else nullcontext())\n\n\ndef geometry(source: Any, target: Any) -> DenseLatentGeometry:\n    sc, tc = source.config, target.config\n    return DenseLatentGeometry(sc.num_hidden_layers, tc.num_hidden_layers,\n                              sc.num_key_value_heads, tc.num_key_value_heads,\n                              sc.head_dim, tc.head_dim)\n\n\ndef reconstruction_loss(mapped: Any, native: Any, target: Any,\n                        reduction: str = 'mean') -> torch.Tensor:\n    \"\"\"Equation 7 raw sum, with a mean option for scale diagnostics.\"\"\"\n    key = mapped[0][0]\n    positions = torch.arange(key.shape[-2], device=key.device)[None]\n    cos, sin = target.model.rotary_emb(\n        torch.zeros(1, key.shape[-2], target.config.hidden_size,\n                    device=key.device, dtype=torch.float32), positions)\n    total = torch.zeros((), device=key.device)\n    count = 0\n    for (mk, mv), (nk, nv) in zip(mapped, native, strict=True):\n        total = total + (apply_rope(mk.float(), cos, sin) -\n                         apply_rope(nk.float(), cos, sin)).square().sum()\n        total = total + (mv.float() - nv.float()).square().sum()\n        count += mk.numel() + mv.numel()\n    if reduction not in {'sum', 'mean'}:\n        raise ValueError('unknown reconstruction loss reduction')\n    return total if reduction == 'sum' else total / count\n\n\ndef trace_cross_entropy(target: Any, hidden: torch.Tensor, prompt_length: int,\n                        trace_ids: list[int], chunk_size: int = 64,\n                        reduction: str = 'mean') -> torch.Tensor:\n    \"\"\"Supervise only trace+EOS; chunk the large Qwen vocabulary projection.\"\"\"\n    if len(trace_ids) == 0 or prompt_length < 1:\n        raise ValueError('trace and receiver prompt must be non-empty')\n    start = prompt_length - 1\n    if hidden.shape[1] != prompt_length + len(trace_ids) - 1:\n        raise ValueError('teacher forcing position mismatch')\n    total = torch.zeros((), device=hidden.device)\n    labels = torch.tensor(trace_ids, device=hidden.device, dtype=torch.long)\n    for offset in range(0, len(trace_ids), chunk_size):\n        end = min(offset + chunk_size, len(trace_ids))\n        logits = target.lm_head(hidden[:, start + offset:start + end]).float()\n        total = total + F.cross_entropy(logits[0], labels[offset:end], reduction='sum')\n    if reduction not in {'sum', 'mean'}:\n        raise ValueError('unknown generation loss reduction')\n    return total if reduction == 'sum' else total / len(trace_ids)\n\n\ndef phase1_lr(step: int, base: float, warmup: int) -> float:\n    return base * min(1.0, step / max(1, warmup))\n\n\ndef _sync(device: torch.device) -> None:\n    if device.type == 'cuda':\n        torch.cuda.synchronize(device)\n\n\nclass Experiment:\n    def __init__(self, args: argparse.Namespace, protocol: Protocol) -> None:\n        self.args, self.protocol = args, protocol\n        self.root = Path(args.output)\n        self.root.mkdir(parents=True, exist_ok=True)\n        self.device = torch.device(args.device)\n        self.stop = False\n        self.rng = random.Random(protocol.seed)\n        torch.manual_seed(protocol.seed)\n        if self.device.type == 'cuda':\n            torch.cuda.manual_seed_all(protocol.seed)\n        self.models = json.loads(Path(args.models).read_text())\n        self.data = Path(args.data)\n        self.inputs = validate_data(self.data, engineering=protocol.engineering)\n        self.train1 = read_rows(self.data / 'phase1/train.jsonl')\n        self.dev1 = read_rows(self.data / 'phase1/dev.jsonl')\n        self.train2 = read_rows(self.data / 'phase2/train.jsonl')\n        self.dev2 = read_rows(self.data / 'phase2/dev.jsonl')\n        self.metadata = {\n            'schema': 'dense-latent-independent-replication.v1',\n            'paper': 'https://arxiv.org/html/2606.13594v2',\n            'protocol': asdict(protocol), 'models': self.models,\n            'data_sha256': self.inputs,\n            'versions': {name: importlib.metadata.version(name)\n                         for name in ['torch', 'transformers', 'numpy', 'sympy']},\n            'implementation_choices': ['batch/optimizer/lengths/prompts not in paper',\n                'sigmoid gates initialized .5', 'round-to-even depth mapping',\n                'SDPA BF16, FP32 master adapter',\n                'non-reentrant receiver-layer activation checkpointing during Phase II',\n                'final checkpoint, no test selection'],\n            'answer_scoring': 'strict final extraction; exact rationals and bounded restricted SymPy grammar; not author-grader parity',\n            'source_sha256': {path.name: sha256(path)\n                             for path in sorted(Path(__file__).parent.glob('*.py'))},\n        }\n        metadata_path = self.root / 'manifest.json'\n        if metadata_path.exists():\n            previous = json.loads(metadata_path.read_text())\n            if not args.resume or previous != self.metadata:\n                raise ValueError('existing run requires --resume and identical inputs/code/protocol')\n        else:\n            if args.resume:\n                raise ValueError('cannot resume a missing run')\n            write_json(metadata_path, self.metadata)\n        self.event('loading-frozen-models')\n        self.source, self.source_tokenizer = load_model(self.models, protocol.source, args.device)\n        self.target, self.tokenizer = load_model(self.models, protocol.target, args.device)\n        if self.source_tokenizer.get_vocab() != self.tokenizer.get_vocab():\n            raise ValueError('this Qwen replication requires identical tokenizer vocabularies')\n        self.adapter = DenseLatentAdapter(geometry(self.source, self.target),\n                                         layer_chunk_size=4).to(self.device)\n        self.trace_dir = self.root / 'receiver-traces'\n        self.trace_dir.mkdir(exist_ok=True)\n        self.event('models-loaded', adapter_parameters=sum(p.numel() for p in self.adapter.parameters()),\n                   geometry=asdict(self.adapter.geometry))\n        signal.signal(signal.SIGTERM, self.request_stop)\n        signal.signal(signal.SIGINT, self.request_stop)\n\n    def request_stop(self, signum: int, _frame: Any) -> None:\n        self.stop = True\n        self.event('stop-requested', signum=signum)\n\n    def event(self, phase: str, **values: Any) -> None:\n        row = {'time': time.time(), 'phase': phase, 'source': self.protocol.source,\n               'target': self.protocol.target, **values}\n        append(self.root / 'events.jsonl', row)\n        write_json(self.root / 'progress.json', row)\n        print(json.dumps(row, default=str), flush=True)\n\n    def save(self, stage: str, step: int, optimizer: Any) -> None:\n        payload = dict(stage=stage, step=step, metadata=self.metadata,\n            adapter=self.adapter.state_dict(), optimizer=optimizer.state_dict(),\n            rng=self.rng.getstate(), torch_rng=torch.get_rng_state(),\n            cuda_rng=torch.cuda.get_rng_state_all() if self.device.type == 'cuda' else [])\n        path = self.root / 'latest.pt'\n        torch.save(payload, path.with_suffix('.tmp'))\n        path.with_suffix('.tmp').replace(path)\n        write_json(self.root / 'checkpoint.json', dict(stage=stage, step=step,\n                   file=str(path), bytes=path.stat().st_size, time=time.time()))\n\n    def load_resume(self) -> dict[str, Any] | None:\n        if not self.args.resume:\n            return None\n        value = torch.load(self.root / 'latest.pt', map_location=self.device, weights_only=False)\n        # Only locally generated, manifest-bound experiment checkpoints are loaded.\n        if value['metadata'] != self.metadata:\n            raise ValueError('checkpoint metadata mismatch')\n        self.adapter.load_state_dict(value['adapter'], strict=True)\n        self.rng.setstate(value['rng'])\n        torch.set_rng_state(value['torch_rng'].cpu())\n        if self.device.type == 'cuda':\n            torch.cuda.set_rng_state_all([state.cpu() for state in value['cuda_rng']])\n        return value\n\n    def preflight(self) -> None:\n        self.event('native-controls')\n        controls = native_controls(self.target, self.tokenizer)\n        write_json(self.root / 'native-controls.json', controls)\n        if controls.get('passed') is not True or controls.get('finite') is not True:\n            raise RuntimeError('native cache numerical controls failed; see native-controls.json')\n        if not all(not p.requires_grad for model in (self.source, self.target)\n                   for p in model.parameters()):\n            raise RuntimeError('base models are not frozen')\n        self.event('native-controls-complete', controls=controls)\n\n    def phase1_example(self, row: dict[str, Any], *, reduction: str | None = None) -> torch.Tensor:\n        ids = self.tokenizer.encode(row['text'], add_special_tokens=False)\n        if len(ids) < 2:\n            raise ValueError('phase1 context has fewer than two tokens')\n        inputs = token_tensor(ids[:self.protocol.max_source_tokens], self.device)\n        source = prefill_content(self.source, inputs)\n        native = prefill_content(self.target, inputs)\n        with autocast(self.device):\n            prediction = self.adapter(source)\n        return reconstruction_loss(prediction, native, self.target,\n                                   reduction or self.protocol.phase1_loss_reduction)\n\n    @torch.no_grad()\n    def dev_reconstruction(self) -> float:\n        count = min(self.protocol.dev_examples, len(self.dev1))\n        return sum(float(self.phase1_example(row, reduction='mean'))\n                   for row in self.dev1[:count]) / count\n\n    def receiver_trace(self, row: dict[str, Any]) -> list[int]:\n        path = self.trace_dir / (hashlib.sha256(row['id'].encode()).hexdigest() + '.json')\n        if path.exists():\n            record = json.loads(path.read_text())\n            if record['row'] != row or record['receiver_revision'] != self.models[self.protocol.target]['revision']:\n                raise ValueError('trace provenance mismatch')\n            return record['token_ids']\n        prompt = trace_prompt_ids(self.tokenizer, row)\n        generated = greedy_generate(self.target, self.tokenizer, None, prompt,\n                                    self.protocol.max_trace_tokens)\n        if generated['truncated'] or not generated['eos']:\n            append(self.root / 'rejected-traces.jsonl', dict(id=row['id'], reason='truncated',\n                                                          result=generated))\n            raise IneligibleExample('teacher trace truncated')\n        text = generated['text']\n        if not score_answer(text, row):\n            append(self.root / 'rejected-traces.jsonl', dict(id=row['id'], reason='wrong-or-invalid-final-answer',\n                                                          result=generated))\n            raise IneligibleExample('raw teacher trace final answer does not match training gold')\n        # ARC canonical answer relabeling is expressly part of Appendix C.\n        if row['task'] in {'arc', 'arc_c', 'arc_challenge', 'ARC-Challenge'}:\n            text = text.rstrip() + '\\nAnswer: ' + str(row['gold_answer'])\n        ids = self.tokenizer.encode(text, add_special_tokens=False) + [self.tokenizer.eos_token_id]\n        record = dict(row=row, receiver=self.protocol.target,\n                      receiver_revision=self.models[self.protocol.target]['revision'],\n                      trace_mode='receiver-self-gold-guided-greedy',\n                      prompt_ids=prompt, text=text, token_ids=ids, generated=generated)\n        write_json(path, record)\n        return ids\n\n    def phase2_example(self, row: dict[str, Any], *, aware: bool) -> torch.Tensor:\n        ids = source_ids(self.source_tokenizer, row['question'])\n        if len(ids) > self.protocol.max_source_tokens:\n            raise IneligibleExample('phase2 source exceeds source-token cap; never truncate question')\n        trace = self.receiver_trace(row)\n        source = prefill_content(self.source, token_tensor(ids, self.device))\n        prompt = receiver_ids(self.tokenizer, row['question'] if aware else None, row['task'])\n        teacher_ids = token_tensor(prompt + trace[:-1], self.device)\n        with autocast(self.device):\n            cache = content_to_cache(self.target, self.adapter(source))\n            hidden = suffix_hidden(self.target, teacher_ids, cache,\n                                   checkpoint_layers=self.protocol.receiver_checkpointing)\n            return trace_cross_entropy(self.target, hidden, len(prompt), trace,\n                                       reduction=self.protocol.phase2_loss_reduction)\n\n    def optimize(self, stage: str, resume: dict[str, Any] | None) -> None:\n        p = self.protocol\n        limit = p.phase1_steps if stage == 'phase1' else p.phase2_steps\n        base_lr = p.phase1_lr if stage == 'phase1' else p.phase2_lr\n        optimizer = torch.optim.AdamW(self.adapter.parameters(), lr=base_lr,\n                                      weight_decay=0, betas=(0.9, 0.999))\n        start = 0\n        if resume is not None and resume['stage'] == stage:\n            optimizer.load_state_dict(resume['optimizer'])\n            start = resume['step']\n        rows = self.train1 if stage == 'phase1' else self.train2\n        if stage == 'phase1' and start == 0:\n            self.event('phase1-initial-dev', mse=self.dev_reconstruction())\n        self.adapter.train()\n        began = time.monotonic()\n        for step in range(start + 1, limit + 1):\n            if self.stop:\n                self.save(stage, step - 1, optimizer)\n                raise InterruptedError('checkpoint saved after stop request')\n            if stage == 'phase1':\n                lr = phase1_lr(step, base_lr, p.phase1_warmup)\n                for group in optimizer.param_groups:\n                    group['lr'] = lr\n            optimizer.zero_grad(set_to_none=True)\n            loss_value = 0.0\n            for _ in range(p.effective_batch):\n                for attempt in range(64):\n                    row = self.rng.choice(rows)\n                    try:\n                        loss = (self.phase1_example(row) if stage == 'phase1' else\n                                self.phase2_example(row, aware=self.rng.random() < .5))\n                        break\n                    except IneligibleExample as error:\n                        append(self.root / 'skipped-phase2.jsonl',\n                               dict(step=step, id=row['id'], reason=str(error)))\n                else:\n                    raise RuntimeError('64 consecutive ineligible phase2 samples')\n                if not bool(torch.isfinite(loss)):\n                    raise FloatingPointError(f'{stage} loss is not finite')\n                (loss / p.effective_batch).backward()\n                loss_value += float(loss.detach()) / p.effective_batch\n                del loss\n            norm = float(torch.nn.utils.clip_grad_norm_(self.adapter.parameters(), 1.0,\n                                                        error_if_nonfinite=True))\n            if norm <= 0:\n                raise RuntimeError('adapter gradients are zero')\n            optimizer.step()\n            metric = dict(stage=stage, step=step, loss=loss_value, grad_norm=norm,\n                          lr=optimizer.param_groups[0]['lr'], time=time.time())\n            append(self.root / 'metrics.jsonl', metric)\n            if step <= 3 or step % 10 == 0 or step == limit:\n                _sync(self.device)\n                elapsed = time.monotonic() - began\n                self.event(stage, **{k: v for k, v in metric.items() if k != 'stage'},\n                           seconds_per_step=elapsed / (step - start),\n                           peak_allocated_bytes=torch.cuda.max_memory_allocated(self.device)\n                               if self.device.type == 'cuda' else 0)\n            if stage == 'phase1' and (step % p.dev_every == 0 or step == limit):\n                dev = self.dev_reconstruction()\n                append(self.root / 'development.jsonl', dict(stage=stage, step=step, mse=dev))\n                self.event('phase1-dev', step=step, mse=dev)\n            if step % p.checkpoint_every == 0 or step == limit:\n                self.save(stage, step, optimizer)\n        snapshot = self.root / (stage + '-final.pt')\n        if not snapshot.exists():\n            temporary = snapshot.with_suffix('.tmp')\n            torch.save(dict(adapter=self.adapter.state_dict(), metadata=self.metadata,\n                            stage=stage, step=limit), temporary)\n            temporary.replace(snapshot)\n        del optimizer\n        if self.device.type == 'cuda':\n            torch.cuda.empty_cache()\n\n    @torch.no_grad()\n    def evaluate(self) -> None:\n        self.adapter.eval()\n        self.event('evaluating')\n        output = self.root / 'evaluation-rows.jsonl'\n        seen = set()\n        no_source_results = {}\n        if output.exists():\n            with output.open() as handle:\n                for line in handle:\n                    if line.strip():\n                        completed = json.loads(line)\n                        seen.add(completed['id'])\n                        no_source_results[completed['task']] = completed['arms']['no_source']\n        exclusions = []\n        for path in sorted((self.data / 'eval').glob('*.jsonl')):\n            rows = read_rows(path)\n            exclusions.extend(dict(id=row['id'], task=row['task'],\n                                   reason='benchmark annotation has no unique valid answer')\n                              for row in rows\n                              if not row.get('benchmark_labels', {}).get('single_choice_scorable', True))\n            rows = [row for row in rows\n                    if row.get('benchmark_labels', {}).get('single_choice_scorable', True)]\n            if self.protocol.eval_limit_per_task:\n                rows = rows[:self.protocol.eval_limit_per_task]\n            for index, row in enumerate(rows):\n                if row['id'] in seen:\n                    continue\n                if self.stop:\n                    raise InterruptedError('evaluation interrupted; rows are resumable')\n                ids = source_ids(self.source_tokenizer, row['question'])\n                _sync(self.device)\n                begin = time.perf_counter()\n                source = prefill_content(self.source, token_tensor(ids, self.device))\n                _sync(self.device)\n                prefill_ms = (time.perf_counter() - begin) * 1000\n                begin = time.perf_counter()\n                with autocast(self.device):\n                    mapped_content = self.adapter(source)\n                _sync(self.device)\n                mapping_ms = (time.perf_counter() - begin) * 1000\n                arms = {}\n                for mode in EVAL_MODES:\n                    aware = mode in {'native', 'mapped_aware'}\n                    prompt = receiver_ids(self.tokenizer, row['question'] if aware else None,\n                                          row['task'])\n                    begin = time.perf_counter()\n                    cache = content_to_cache(self.target, mapped_content) if mode.startswith('mapped') else None\n                    _sync(self.device)\n                    build_ms = (time.perf_counter() - begin) * 1000\n                    if mode == 'no_source' and row['task'] in no_source_results:\n                        # Same target, task-only prompt, greedy decode: identical inputs.\n                        result = copy.deepcopy(no_source_results[row['task']])\n                        result['reused_identical_prompt'] = True\n                    else:\n                        result = greedy_generate(self.target, self.tokenizer, cache, prompt,\n                                                 self.protocol.max_eval_tokens)\n                        if mode == 'no_source':\n                            no_source_results[row['task']] = copy.deepcopy(result)\n                    extracted = extract_final_answer(result['text'])\n                    result.update(correct=bool(score_answer(result['text'], row)),\n                                  extracted_answer=extracted, valid_answer=extracted is not None,\n                                  receiver_prompt_tokens=len(prompt), cache_build_ms=build_ms)\n                    overhead_ms = (prefill_ms + mapping_ms + build_ms\n                                   if mode.startswith('mapped') else 0)\n                    result['source_inclusive_ttft_ms'] = (overhead_ms +\n                        result['timing']['first_token_seconds'] * 1000)\n                    result['source_inclusive_total_ms'] = (overhead_ms +\n                        result['timing']['total_seconds'] * 1000)\n                    arms[mode] = result\n                append(output, dict(id=row['id'], task=row['task'], question=row['question'],\n                                    gold_answer=row['gold_answer'], source_tokens=len(ids),\n                                    source_prefill_ms=prefill_ms, adapter_ms=mapping_ms, arms=arms))\n                if index % 10 == 0:\n                    self.event('evaluating', benchmark=path.stem, row=index + 1, total=len(rows))\n        rows = [json.loads(line) for line in output.read_text().splitlines() if line.strip()]\n        summary = {}\n        wrong_cache_rows = []\n        for task in sorted({row['task'] for row in rows}):\n            selected = [row for row in rows if row['task'] == task]\n            summary[task] = {mode: {\n                'correct': sum(row['arms'][mode]['correct'] for row in selected),\n                'total': len(selected),\n                'truncated': sum(row['arms'][mode]['truncated'] for row in selected),\n                'invalid_answer': sum(not row['arms'][mode]['valid_answer'] for row in selected),\n                'median_source_inclusive_ttft_ms': statistics.median(\n                    row['arms'][mode]['source_inclusive_ttft_ms'] for row in selected),\n                'median_source_inclusive_total_ms': statistics.median(\n                    row['arms'][mode]['source_inclusive_total_ms'] for row in selected),\n            } for mode in EVAL_MODES}\n            if len(selected) > 1:\n                for index, row in enumerate(selected):\n                    other = selected[(index + 1) % len(selected)]\n                    # For task-only unaware prompts this is precisely the result\n                    # of injecting the next example's cache, without rerunning\n                    # identical deterministic inference or consulting gold labels.\n                    result = other['arms']['mapped_unaware']\n                    wrong_cache_rows.append(dict(id=row['id'], task=task,\n                        wrong_source_id=other['id'], text=result['text'],\n                        correct=bool(score_answer(result['text'], row))))\n                matched = [row for row in wrong_cache_rows if row['task'] == task]\n                summary[task]['wrong_cache_unaware'] = dict(\n                    correct=sum(row['correct'] for row in matched), total=len(matched),\n                    method='cyclic derangement; reuse identical greedy unaware inference')\n            elif not self.protocol.engineering:\n                raise ValueError('wrong-cache control requires at least two rows per task')\n        write_json(self.root / 'evaluation-exclusions.json', exclusions)\n        write_json(self.root / 'wrong-cache-control.json', wrong_cache_rows)\n        write_json(self.root / 'evaluation.json', dict(results=summary,\n                   engineering=self.protocol.engineering, metadata=self.metadata))\n        self.event('complete', results=summary, engineering=self.protocol.engineering)\n\n    def run(self) -> None:\n        resume = self.load_resume()\n        self.preflight()\n        if resume is None or resume['stage'] == 'phase1':\n            self.optimize('phase1', resume)\n            resume = None\n        self.optimize('phase2', resume)\n        self.evaluate()\n\n\ndef main() -> None:\n    parser = argparse.ArgumentParser(description=__doc__)\n    parser.add_argument('--models', required=True)\n    parser.add_argument('--data', required=True)\n    parser.add_argument('--output', required=True)\n    parser.add_argument('--source', default='Qwen/Qwen3-8B')\n    parser.add_argument('--target', default='Qwen/Qwen3-4B')\n    parser.add_argument('--device', default='cuda:0')\n    parser.add_argument('--resume', action='store_true')\n    parser.add_argument('--engineering', action='store_true')\n    parser.add_argument('--phase1-steps', type=int, default=30000)\n    parser.add_argument('--phase2-steps', type=int, default=2000)\n    parser.add_argument('--eval-limit-per-task', type=int, default=0)\n    args = parser.parse_args()\n    if args.phase1_steps < 1 or args.phase2_steps < 1:\n        parser.error('both stages require a positive update count')\n    if not args.engineering and (args.phase1_steps != 30000 or args.phase2_steps != 2000):\n        parser.error('reduced update budgets require --engineering')\n    if not args.engineering and args.eval_limit_per_task:\n        parser.error('partial evaluation requires --engineering')\n    kwargs = dict(source=args.source, target=args.target,\n                  phase1_steps=args.phase1_steps, phase2_steps=args.phase2_steps,\n                  eval_limit_per_task=args.eval_limit_per_task, engineering=args.engineering)\n    if args.engineering:\n        kwargs.update(checkpoint_every=2, dev_every=2, dev_examples=2,\n                      max_eval_tokens=128, max_source_tokens=256, max_trace_tokens=1024,\n                      phase1_warmup=1)\n    protocol = Protocol(**kwargs)\n    experiment = Experiment(args, protocol)\n    try:\n        experiment.run()\n    except BaseException as error:\n        experiment.event('failed', error=repr(error))\n        raise\n\n\nif __name__ == '__main__':\n    main()\n",
+    "/home/ubuntu/dense-latent-replication-20261008/source-v006/research/paper_replication/gpu_job.py": "\"\"\"Run one bounded experiment while holding the host's existing GPU locks.\"\"\"\nfrom __future__ import annotations\n\nimport argparse\nimport fcntl\nimport json\nimport os\nfrom pathlib import Path\nimport signal\nimport subprocess\nimport time\n\n\ndef acquire(gpus):\n    locks = []\n    try:\n        return _acquire(gpus, locks)\n    except BaseException:\n        for handle in locks:\n            handle.close()\n        raise\n\n\ndef _acquire(gpus, locks):\n    for gpu in sorted(set(gpus)):\n        handle = open(f'/tmp/onetriangle-gpu-{gpu}.lock', 'a')\n        try:\n            fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)\n        except BaseException:\n            handle.close()\n            raise\n        locks.append(handle)\n        used = subprocess.check_output([\n            'nvidia-smi', '-i', str(gpu), '--query-gpu=memory.used,name',\n            '--format=csv,noheader,nounits'], text=True).strip()\n        memory, name = used.split(',', 1)\n        processes = subprocess.check_output([\n            'nvidia-smi', '-i', str(gpu), '--query-compute-apps=pid',\n            '--format=csv,noheader,nounits'], text=True).strip()\n        if processes or int(memory) > 256 or 'H100' not in name:\n            raise RuntimeError(f'GPU {gpu} unavailable: {used}, processes={processes}')\n    return locks\n\n\ndef main():\n    parser = argparse.ArgumentParser(description=__doc__)\n    parser.add_argument('--gpus', required=True)\n    parser.add_argument('--run-dir', type=Path, required=True)\n    parser.add_argument('--max-hours', type=float, default=12)\n    parser.add_argument('command', nargs=argparse.REMAINDER)\n    args = parser.parse_args()\n    command = args.command[1:] if args.command[:1] == ['--'] else args.command\n    gpus = [int(value) for value in args.gpus.split(',')]\n    if not command or args.max_hours <= 0 or len(set(gpus)) != len(gpus):\n        parser.error('command, positive deadline and distinct GPU IDs required')\n    args.run_dir.mkdir(parents=True, exist_ok=True)\n    # O_EXCL prevents two launchers from starting the same run before a receipt exists.\n    marker = args.run_dir / 'launch-claim.json'\n    with marker.open('x') as handle:\n        json.dump({'supervisor_pid': os.getpid(), 'time': time.time()}, handle)\n    locks = []\n    child = None\n    try:\n        locks = acquire(gpus)\n        environment = {**os.environ, 'CUDA_VISIBLE_DEVICES': args.gpus,\n                       'TOKENIZERS_PARALLELISM': 'false', 'OMP_NUM_THREADS': '8',\n                       'PYTORCH_CUDA_ALLOC_CONF': 'expandable_segments:True'}\n        with (args.run_dir / 'job.log').open('w') as log:\n            child = subprocess.Popen(command, env=environment, stdout=log,\n                                     stderr=subprocess.STDOUT, start_new_session=True)\n            receipt = {'pid': child.pid, 'supervisor_pid': os.getpid(), 'gpus': gpus,\n                       'command': command, 'started': time.time(),\n                       'max_hours': args.max_hours}\n            (args.run_dir / 'launched.json').write_text(json.dumps(receipt, indent=2))\n\n            def terminate(_signum, _frame):\n                if child.poll() is None:\n                    os.killpg(child.pid, signal.SIGTERM)\n\n            signal.signal(signal.SIGTERM, terminate)\n            signal.signal(signal.SIGINT, terminate)\n            try:\n                code = child.wait(timeout=args.max_hours * 3600)\n                reason = 'child-exited'\n            except subprocess.TimeoutExpired:\n                terminate(None, None)\n                try:\n                    child.wait(timeout=45)\n                except subprocess.TimeoutExpired:\n                    os.killpg(child.pid, signal.SIGKILL)\n                    child.wait()\n                code, reason = 124, 'deadline'\n        (args.run_dir / 'exit.json').write_text(json.dumps({\n            'exit_code': code, 'reason': reason, 'finished': time.time()}, indent=2))\n    except BaseException as error:\n        (args.run_dir / 'launch-error.json').write_text(json.dumps({'error': repr(error)}))\n        raise\n    finally:\n        if child is not None and child.poll() is None:\n            os.killpg(child.pid, signal.SIGTERM)\n            child.wait()\n        for handle in locks:\n            handle.close()\n    raise SystemExit(code)\n\n\nif __name__ == '__main__':\n    main()\n"
+  },
+  "leases": {
+    "qwen3-4b-to-14b-attempt-0001": {
+      "launched.json": "{\n  \"pid\": 3797915,\n  \"supervisor_pid\": 3797910,\n  \"gpus\": [\n    3\n  ],\n  \"command\": [\n    \"/home/ubuntu/dense-latent-replication-20261008/runtime/bin/python\",\n    \"-m\",\n    \"dense_latent_replication.train\",\n    \"--models\",\n    \"/home/ubuntu/dense-latent-replication-20261008/models-scientific.json\",\n    \"--data\",\n    \"/home/ubuntu/dense-latent-replication-20261008/data-v004\",\n    \"--output\",\n    \"/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/pairs/qwen3-4b-to-14b\",\n    \"--source\",\n    \"Qwen/Qwen3-4B\",\n    \"--target\",\n    \"Qwen/Qwen3-14B\",\n    \"--device\",\n    \"cuda:0\"\n  ],\n  \"started\": 1791980941.439941,\n  \"max_hours\": 72.0\n}"
+    },
+    "qwen3-4b-to-8b-attempt-0001": {
+      "exit.json": "{\n  \"exit_code\": 0,\n  \"reason\": \"child-exited\",\n  \"finished\": 1791980941.1755126\n}",
+      "launched.json": "{\n  \"pid\": 3450926,\n  \"supervisor_pid\": 3450920,\n  \"gpus\": [\n    3\n  ],\n  \"command\": [\n    \"/home/ubuntu/dense-latent-replication-20261008/runtime/bin/python\",\n    \"-m\",\n    \"dense_latent_replication.train\",\n    \"--models\",\n    \"/home/ubuntu/dense-latent-replication-20261008/models-scientific.json\",\n    \"--data\",\n    \"/home/ubuntu/dense-latent-replication-20261008/data-v004\",\n    \"--output\",\n    \"/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/pairs/qwen3-4b-to-8b\",\n    \"--source\",\n    \"Qwen/Qwen3-4B\",\n    \"--target\",\n    \"Qwen/Qwen3-8B\",\n    \"--device\",\n    \"cuda:0\"\n  ],\n  \"started\": 1791741128.469272,\n  \"max_hours\": 72.0\n}"
+    },
+    "qwen3-8b-to-4b-attempt-0001": {
+      "exit.json": "{\n  \"exit_code\": 1,\n  \"reason\": \"child-exited\",\n  \"finished\": 1791501956.0254126\n}",
+      "launched.json": "{\n  \"pid\": 3059571,\n  \"supervisor_pid\": 3059566,\n  \"gpus\": [\n    3\n  ],\n  \"command\": [\n    \"/home/ubuntu/dense-latent-replication-20261008/runtime/bin/python\",\n    \"-m\",\n    \"dense_latent_replication.train\",\n    \"--models\",\n    \"/home/ubuntu/dense-latent-replication-20261008/models-scientific.json\",\n    \"--data\",\n    \"/home/ubuntu/dense-latent-replication-20261008/data-v004\",\n    \"--output\",\n    \"/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/pairs/qwen3-8b-to-4b\",\n    \"--source\",\n    \"Qwen/Qwen3-8B\",\n    \"--target\",\n    \"Qwen/Qwen3-4B\",\n    \"--device\",\n    \"cuda:0\"\n  ],\n  \"started\": 1791500046.4555774,\n  \"max_hours\": 72.0\n}"
+    },
+    "qwen3-8b-to-4b-attempt-0002": {
+      "exit.json": "{\n  \"exit_code\": 1,\n  \"reason\": \"child-exited\",\n  \"finished\": 1791503378.8318477\n}",
+      "launched.json": "{\n  \"pid\": 3068109,\n  \"supervisor_pid\": 3068104,\n  \"gpus\": [\n    3\n  ],\n  \"command\": [\n    \"/home/ubuntu/dense-latent-replication-20261008/runtime/bin/python\",\n    \"-m\",\n    \"dense_latent_replication.train\",\n    \"--models\",\n    \"/home/ubuntu/dense-latent-replication-20261008/models-scientific.json\",\n    \"--data\",\n    \"/home/ubuntu/dense-latent-replication-20261008/data-v004\",\n    \"--output\",\n    \"/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/pairs/qwen3-8b-to-4b\",\n    \"--source\",\n    \"Qwen/Qwen3-8B\",\n    \"--target\",\n    \"Qwen/Qwen3-4B\",\n    \"--device\",\n    \"cuda:0\",\n    \"--resume\"\n  ],\n  \"started\": 1791503294.372275,\n  \"max_hours\": 72.0\n}"
+    },
+    "qwen3-8b-to-4b-attempt-0003": {
+      "exit.json": "{\n  \"exit_code\": 1,\n  \"reason\": \"child-exited\",\n  \"finished\": 1791504090.0079665\n}",
+      "launched.json": "{\n  \"pid\": 3069807,\n  \"supervisor_pid\": 3069801,\n  \"gpus\": [\n    3\n  ],\n  \"command\": [\n    \"/home/ubuntu/dense-latent-replication-20261008/runtime/bin/python\",\n    \"-m\",\n    \"dense_latent_replication.train\",\n    \"--models\",\n    \"/home/ubuntu/dense-latent-replication-20261008/models-scientific.json\",\n    \"--data\",\n    \"/home/ubuntu/dense-latent-replication-20261008/data-v004\",\n    \"--output\",\n    \"/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/pairs/qwen3-8b-to-4b\",\n    \"--source\",\n    \"Qwen/Qwen3-8B\",\n    \"--target\",\n    \"Qwen/Qwen3-4B\",\n    \"--device\",\n    \"cuda:0\",\n    \"--resume\"\n  ],\n  \"started\": 1791503863.3786592,\n  \"max_hours\": 72.0\n}"
+    },
+    "qwen3-8b-to-4b-attempt-0004": {
+      "exit.json": "{\n  \"exit_code\": 1,\n  \"reason\": \"child-exited\",\n  \"finished\": 1791596822.190378\n}",
+      "launched.json": "{\n  \"pid\": 3076175,\n  \"supervisor_pid\": 3076170,\n  \"gpus\": [\n    3\n  ],\n  \"command\": [\n    \"/home/ubuntu/dense-latent-replication-20261008/runtime/bin/python\",\n    \"-m\",\n    \"dense_latent_replication.train\",\n    \"--models\",\n    \"/home/ubuntu/dense-latent-replication-20261008/models-scientific.json\",\n    \"--data\",\n    \"/home/ubuntu/dense-latent-replication-20261008/data-v004\",\n    \"--output\",\n    \"/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/pairs/qwen3-8b-to-4b\",\n    \"--source\",\n    \"Qwen/Qwen3-8B\",\n    \"--target\",\n    \"Qwen/Qwen3-4B\",\n    \"--device\",\n    \"cuda:0\",\n    \"--resume\"\n  ],\n  \"started\": 1791506865.0573862,\n  \"max_hours\": 72.0\n}"
+    },
+    "qwen3-8b-to-4b-attempt-0005": {
+      "exit.json": "{\n  \"exit_code\": 1,\n  \"reason\": \"child-exited\",\n  \"finished\": 1791596982.5841541\n}",
+      "launched.json": "{\n  \"pid\": 3206472,\n  \"supervisor_pid\": 3206467,\n  \"gpus\": [\n    3\n  ],\n  \"command\": [\n    \"/home/ubuntu/dense-latent-replication-20261008/runtime/bin/python\",\n    \"-m\",\n    \"dense_latent_replication.train\",\n    \"--models\",\n    \"/home/ubuntu/dense-latent-replication-20261008/models-scientific.json\",\n    \"--data\",\n    \"/home/ubuntu/dense-latent-replication-20261008/data-v004\",\n    \"--output\",\n    \"/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/pairs/qwen3-8b-to-4b\",\n    \"--source\",\n    \"Qwen/Qwen3-8B\",\n    \"--target\",\n    \"Qwen/Qwen3-4B\",\n    \"--device\",\n    \"cuda:0\",\n    \"--resume\"\n  ],\n  \"started\": 1791596838.104079,\n  \"max_hours\": 72.0\n}"
+    },
+    "qwen3-8b-to-4b-attempt-0006": {
+      "exit.json": "{\n  \"exit_code\": 1,\n  \"reason\": \"child-exited\",\n  \"finished\": 1791597149.7557511\n}",
+      "launched.json": "{\n  \"pid\": 3207188,\n  \"supervisor_pid\": 3207182,\n  \"gpus\": [\n    3\n  ],\n  \"command\": [\n    \"/home/ubuntu/dense-latent-replication-20261008/runtime/bin/python\",\n    \"-m\",\n    \"dense_latent_replication.train\",\n    \"--models\",\n    \"/home/ubuntu/dense-latent-replication-20261008/models-scientific.json\",\n    \"--data\",\n    \"/home/ubuntu/dense-latent-replication-20261008/data-v004\",\n    \"--output\",\n    \"/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/pairs/qwen3-8b-to-4b\",\n    \"--source\",\n    \"Qwen/Qwen3-8B\",\n    \"--target\",\n    \"Qwen/Qwen3-4B\",\n    \"--device\",\n    \"cuda:0\",\n    \"--resume\"\n  ],\n  \"started\": 1791596992.2593377,\n  \"max_hours\": 72.0\n}"
+    },
+    "qwen3-8b-to-4b-attempt-0007": {
+      "exit.json": "{\n  \"exit_code\": 0,\n  \"reason\": \"child-exited\",\n  \"finished\": 1791741128.2048073\n}",
+      "launched.json": "{\n  \"pid\": 3208482,\n  \"supervisor_pid\": 3208477,\n  \"gpus\": [\n    3\n  ],\n  \"command\": [\n    \"/home/ubuntu/dense-latent-replication-20261008/runtime/bin/python\",\n    \"-m\",\n    \"dense_latent_replication.train\",\n    \"--models\",\n    \"/home/ubuntu/dense-latent-replication-20261008/models-scientific.json\",\n    \"--data\",\n    \"/home/ubuntu/dense-latent-replication-20261008/data-v004\",\n    \"--output\",\n    \"/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/pairs/qwen3-8b-to-4b\",\n    \"--source\",\n    \"Qwen/Qwen3-8B\",\n    \"--target\",\n    \"Qwen/Qwen3-4B\",\n    \"--device\",\n    \"cuda:0\",\n    \"--resume\"\n  ],\n  \"started\": 1791597484.1664364,\n  \"max_hours\": 72.0\n}"
+    }
+  },
+  "followup": {
+    "utc": "2026-10-14T20:12:37.352594+00:00",
+    "proc": {
+      "3208322": {
+        "start_ticks": "431911664",
+        "state": "S",
+        "ppid": "1",
+        "pgid": "3207691",
+        "cwd": "/home/ubuntu"
+      },
+      "3797910": {
+        "start_ticks": "470257698",
+        "state": "S",
+        "ppid": "3208322",
+        "pgid": "3207691",
+        "cwd": "/home/ubuntu"
+      },
+      "3797915": {
+        "start_ticks": "470257723",
+        "state": "R",
+        "ppid": "3797910",
+        "pgid": "3797915",
+        "cwd": "/home/ubuntu"
+      },
+      "2509659": {
+        "start_ticks": "388746822",
+        "state": "S",
+        "ppid": "1",
+        "pgid": "2509609",
+        "cwd": "/home/ubuntu/onetriangle-qwen-generalization-20261004"
+      },
+      "2509666": {
+        "start_ticks": "388746859",
+        "state": "S",
+        "ppid": "2509659",
+        "pgid": "2509609",
+        "cwd": "/home/ubuntu/onetriangle-qwen-generalization-20261004"
+      },
+      "2518288": {
+        "start_ticks": "389282528",
+        "state": "S",
+        "ppid": "1",
+        "pgid": "2518279",
+        "cwd": "/home/ubuntu/onetriangle-qwen-generalization-20261004"
+      },
+      "2518292": {
+        "start_ticks": "389282546",
+        "state": "S",
+        "ppid": "2518288",
+        "pgid": "2518279",
+        "cwd": "/home/ubuntu/onetriangle-qwen-generalization-20261004"
+      },
+      "3391533": {
+        "start_ticks": "442269959",
+        "state": "S",
+        "ppid": "1",
+        "pgid": "3389390",
+        "cwd": "/home/ubuntu/onetriangle-inference-endpoint-20261007"
+      },
+      "3391537": {
+        "start_ticks": "442269960",
+        "state": "S",
+        "ppid": "3391533",
+        "pgid": "3389390",
+        "cwd": "/home/ubuntu/onetriangle-inference-endpoint-20261007"
+      },
+      "3391547": {
+        "start_ticks": "442269996",
+        "state": "S",
+        "ppid": "3391537",
+        "pgid": "3389390",
+        "cwd": "/home/ubuntu/onetriangle-inference-endpoint-20261007"
+      }
+    },
+    "evidence": {
+      "/home/ubuntu/dense-latent-replication-20261008/models-scientific.json": {
+        "Qwen/Qwen3-4B": {
+          "revision": "1cfa9a7208912126459214e8b04321603b3df60c",
+          "path": "/home/ubuntu/dense-latent-replication-20261008/cache/hub/models--Qwen--Qwen3-4B/snapshots/1cfa9a7208912126459214e8b04321603b3df60c",
+          "shared_cache_read_only": false
+        },
+        "Qwen/Qwen3-8B": {
+          "revision": "b968826d9c46dd6066d109eabc6255188de91218",
+          "path": "/home/ubuntu/dense-latent-replication-20261008/pinned-models/Qwen3-8B/b968826d9c46dd6066d109eabc6255188de91218",
+          "shared_cache_read_only": false,
+          "copied_from_pinned_cache": "/dev/shm/onetriangle-qwen-cache/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218"
+        },
+        "Qwen/Qwen3-14B": {
+          "revision": "40c069824f4251a91eefaf281ebe4c544efd3e18",
+          "path": "/home/ubuntu/dense-latent-replication-20261008/cache/hub/models--Qwen--Qwen3-14B/snapshots/40c069824f4251a91eefaf281ebe4c544efd3e18",
+          "shared_cache_read_only": false
+        }
+      },
+      "/home/ubuntu/dense-latent-replication-20261008/data-v004/manifest.json": {
+        "artifacts": [
+          {
+            "bytes": 707221,
+            "path": "eval/arc_challenge.jsonl",
+            "rows": 1172,
+            "sha256": "f764ab1de6294796921e8fe23d07663f85ec4eae5116fe0fd3135acdd3ed849a"
+          },
+          {
+            "bytes": 1135998,
+            "path": "eval/gsm8k.jsonl",
+            "rows": 1319,
+            "sha256": "659c2d29098e495de2ee64146525423ab3286858265403c4b04155fae3edbda5"
+          },
+          {
+            "bytes": 561850,
+            "path": "eval/math500.jsonl",
+            "rows": 500,
+            "sha256": "bf00ecfe601bda4b014f371973f6f5b93fb7654a601e1c3bd43b5fcba7e3904c"
+          },
+          {
+            "bytes": 1626140,
+            "path": "eval/medqa.jsonl",
+            "rows": 1273,
+            "sha256": "78205ef20be9c20ddbf9ddf3de18c7b6d45b392bdf6ebbcb3ec08be4efcb147d"
+          },
+          {
+            "bytes": 6515575,
+            "path": "eval/mmlu_redux.jsonl",
+            "rows": 5700,
+            "sha256": "ac9eff832ed32fc07e7ca2198b022b74e4ee92b066f33fc8f9ff676e154aaf04"
+          },
+          {
+            "bytes": 231759,
+            "path": "eval/openbookqa.jsonl",
+            "rows": 500,
+            "sha256": "9c4806802d141356881fa0ecf4b7ca3586547a34742824269bbb9cea3cb4cf6a"
+          },
+          {
+            "bytes": 157522,
+            "path": "phase2/dev.jsonl",
+            "rows": 192,
+            "sha256": "d4dee6593804d7b33c5705a68bd3e1fd727703f50c61b589e7a9758191ed4702"
+          },
+          {
+            "bytes": 8423573,
+            "path": "phase2/train.jsonl",
+            "rows": 10142,
+            "sha256": "e18cbc18deac26cd770a0db62237376bb53597e32201882879a4092089b95ae4"
+          },
+          {
+            "bytes": 38800,
+            "path": "phase2_dev/arc_challenge.jsonl",
+            "rows": 64,
+            "sha256": "960a21d041969df9e47847e0b2d7523e06e2846c2ff9d5a50867fa1ba86e7916"
+          },
+          {
+            "bytes": 55979,
+            "path": "phase2_dev/gsm8k.jsonl",
+            "rows": 64,
+            "sha256": "ee6e06affe32d06653a7efb8cf8fbc35b37c8601b53d4836005318848b810074"
+          },
+          {
+            "bytes": 62743,
+            "path": "phase2_dev/math_algebra.jsonl",
+            "rows": 64,
+            "sha256": "df7e4567dbda24892c101ce01b0de2f916bc0da69a2de5013d32ca4f2a3bf8ff"
+          },
+          {
+            "bytes": 628341,
+            "path": "phase2_train/arc_challenge.jsonl",
+            "rows": 1054,
+            "sha256": "66f181087b34129a69bc5614320963c9764c058bb80cb69480825a73f9df2745"
+          },
+          {
+            "bytes": 6311765,
+            "path": "phase2_train/gsm8k.jsonl",
+            "rows": 7409,
+            "sha256": "e94159b0c69686c784884ce31d73aa355ce672c575c6ba794307ed1d28739b53"
+          },
+          {
+            "bytes": 1483467,
+            "path": "phase2_train/math_algebra.jsonl",
+            "rows": 1679,
+            "sha256": "a3b56a88792f20ba0cc0f087649d2c6fd252bd72b889a8f66b6dc6dc72eb069d"
+          },
+          {
+            "bytes": 57772050,
+            "path": "phase1/train.jsonl",
+            "rows": 30000,
+            "sha256": "8425ad907331436da365eda8875421d5ee0305d38b7b6bab78e04242c3613daf"
+          },
+          {
+            "bytes": 494659,
+            "path": "phase1/dev.jsonl",
+            "rows": 256,
+            "sha256": "efb932373dd7d2b5371ed6b4a44bb6943eb0625045724aa16fd2734dfc4bbd89"
+          },
+          {
+            "bytes": 9022849,
+            "path": "exclusions.jsonl",
+            "rows": 57500,
+            "sha256": "b9625146b3fb6a91e00d36645cd38d01d67e3263d2f58e1a09461e590c97ad28"
+          }
+        ],
+        "choices": {
+          "answer_equivalence": "restricted arithmetic grammar: numbers, named symbols, pi, + - * /, integer or rational powers, parentheses, and LaTeX frac/sqrt; 256 characters, 128 AST nodes, 250ms simplify timeout; no implicit multiplication or general LaTeX parsing",
+          "benchmark_dev_count": 64,
+          "decontamination": "normalized exact benchmark-question substring; bounded, not complete",
+          "include_ood": true,
+          "mmlu_redux_gold_policy": "use parseable Redux correction for wrong_groundtruth; retain original and corrected labels; filter single_choice_scorable=false",
+          "openhermes_dev_count": 256,
+          "openhermes_mode": "conversation",
+          "openhermes_train_count": 30000,
+          "seed": 42
+        },
+        "datasets_version": "4.4.1",
+        "phase": "all",
+        "schema_version": 1,
+        "sources": {
+          "arc_challenge": {
+            "config": "ARC-Challenge",
+            "repo": "allenai/ai2_arc",
+            "revision": "210d026faf9955653af8916fad021475a3f00453"
+          },
+          "gsm8k": {
+            "config": "main",
+            "repo": "openai/gsm8k",
+            "revision": "740312add88f781978c0658806c59bc2815b9866"
+          },
+          "math500": {
+            "config": null,
+            "repo": "HuggingFaceH4/MATH-500",
+            "revision": "6e4ed1a2a79af7d8630a6b768ec859cb5af4d3be"
+          },
+          "math_algebra": {
+            "config": "algebra",
+            "repo": "EleutherAI/hendrycks_math",
+            "revision": "21a5633873b6a120296cce3e2df9d5550074f4a3"
+          },
+          "medqa": {
+            "config": "default",
+            "repo": "GBaker/MedQA-USMLE-4-options-hf",
+            "revision": "17af9355ef89fba60de966eabaeba797c695f86e"
+          },
+          "mmlu_redux": {
+            "config": null,
+            "configs": [
+              "abstract_algebra",
+              "anatomy",
+              "astronomy",
+              "business_ethics",
+              "clinical_knowledge",
+              "college_biology",
+              "college_chemistry",
+              "college_computer_science",
+              "college_mathematics",
+              "college_medicine",
+              "college_physics",
+              "computer_security",
+              "conceptual_physics",
+              "econometrics",
+              "electrical_engineering",
+              "elementary_mathematics",
+              "formal_logic",
+              "global_facts",
+              "high_school_biology",
+              "high_school_chemistry",
+              "high_school_computer_science",
+              "high_school_european_history",
+              "high_school_geography",
+              "high_school_government_and_politics",
+              "high_school_macroeconomics",
+              "high_school_mathematics",
+              "high_school_microeconomics",
+              "high_school_physics",
+              "high_school_psychology",
+              "high_school_statistics",
+              "high_school_us_history",
+              "high_school_world_history",
+              "human_aging",
+              "human_sexuality",
+              "international_law",
+              "jurisprudence",
+              "logical_fallacies",
+              "machine_learning",
+              "management",
+              "marketing",
+              "medical_genetics",
+              "miscellaneous",
+              "moral_disputes",
+              "moral_scenarios",
+              "nutrition",
+              "philosophy",
+              "prehistory",
+              "professional_accounting",
+              "professional_law",
+              "professional_medicine",
+              "professional_psychology",
+              "public_relations",
+              "security_studies",
+              "sociology",
+              "us_foreign_policy",
+              "virology",
+              "world_religions"
+            ],
+            "repo": "edinburgh-dawg/mmlu-redux-2.0",
+            "revision": "372ea425445d51e1ba1188c56e5e893f8138621f"
+          },
+          "openbookqa": {
+            "config": "main",
+            "repo": "allenai/openbookqa",
+            "revision": "388097ea7776314e93a529163e0fea805b8a6454"
+          },
+          "openhermes": {
+            "config": null,
+            "repo": "teknium/OpenHermes-2.5",
+            "revision": "b82037821055c377bed0d495e72e46de3bc72e84"
+          }
+        }
+      },
+      "/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/pairs/qwen3-4b-to-8b/evaluation.json": {
+        "results": {
+          "arc_challenge": {
+            "native": {
+              "correct": 1096,
+              "total": 1172,
+              "truncated": 0,
+              "invalid_answer": 0,
+              "median_source_inclusive_ttft_ms": 22.064675576984882,
+              "median_source_inclusive_total_ms": 2389.6613041870296
+            },
+            "mapped_aware": {
+              "correct": 1095,
+              "total": 1172,
+              "truncated": 4,
+              "invalid_answer": 2,
+              "median_source_inclusive_ttft_ms": 66.08769716694951,
+              "median_source_inclusive_total_ms": 6372.747081331909
+            },
+            "mapped_unaware": {
+              "correct": 1077,
+              "total": 1172,
+              "truncated": 5,
+              "invalid_answer": 4,
+              "median_source_inclusive_ttft_ms": 66.25061063095927,
+              "median_source_inclusive_total_ms": 6208.102453034371
+            },
+            "no_source": {
+              "correct": 0,
+              "total": 1172,
+              "truncated": 0,
+              "invalid_answer": 0,
+              "median_source_inclusive_ttft_ms": 22.87791296839714,
+              "median_source_inclusive_total_ms": 2235.722044482827
+            },
+            "wrong_cache_unaware": {
+              "correct": 261,
+              "total": 1172,
+              "method": "cyclic derangement; reuse identical greedy unaware inference"
+            }
+          },
+          "gsm8k": {
+            "native": {
+              "correct": 1192,
+              "total": 1319,
+              "truncated": 0,
+              "invalid_answer": 0,
+              "median_source_inclusive_ttft_ms": 22.023282013833523,
+              "median_source_inclusive_total_ms": 2714.4685816019773
+            },
+            "mapped_aware": {
+              "correct": 1217,
+              "total": 1319,
+              "truncated": 2,
+              "invalid_answer": 2,
+              "median_source_inclusive_ttft_ms": 65.88701158761978,
+              "median_source_inclusive_total_ms": 4468.97451300174
+            },
+            "mapped_unaware": {
+              "correct": 1188,
+              "total": 1319,
+              "truncated": 0,
+              "invalid_answer": 0,
+              "median_source_inclusive_ttft_ms": 65.93670323491096,
+              "median_source_inclusive_total_ms": 4402.243503369391
+            },
+            "no_source": {
+              "correct": 0,
+              "total": 1319,
+              "truncated": 0,
+              "invalid_answer": 0,
+              "median_source_inclusive_ttft_ms": 22.633332759141922,
+              "median_source_inclusive_total_ms": 3153.5445880144835
+            },
+            "wrong_cache_unaware": {
+              "correct": 14,
+              "total": 1319,
+              "method": "cyclic derangement; reuse identical greedy unaware inference"
+            }
+          },
+          "math500": {
+            "native": {
+              "correct": 253,
+              "total": 500,
+              "truncated": 24,
+              "invalid_answer": 26,
+              "median_source_inclusive_ttft_ms": 22.15581014752388,
+              "median_source_inclusive_total_ms": 8060.9017834067345
+            },
+            "mapped_aware": {
+              "correct": 330,
+              "total": 500,
+              "truncated": 27,
+              "invalid_answer": 26,
+              "median_source_inclusive_ttft_ms": 68.03114898502827,
+              "median_source_inclusive_total_ms": 11508.767729159445
+            },
+            "mapped_unaware": {
+              "correct": 322,
+              "total": 500,
+              "truncated": 27,
+              "invalid_answer": 28,
+              "median_source_inclusive_ttft_ms": 67.88301235064864,
+              "median_source_inclusive_total_ms": 11515.640990342945
+            },
+            "no_source": {
+              "correct": 0,
+              "total": 500,
+              "truncated": 0,
+              "invalid_answer": 0,
+              "median_source_inclusive_ttft_ms": 22.074095904827118,
+              "median_source_inclusive_total_ms": 2826.1289866641164
+            },
+            "wrong_cache_unaware": {
+              "correct": 4,
+              "total": 500,
+              "method": "cyclic derangement; reuse identical greedy unaware inference"
+            }
+          },
+          "medqa": {
+            "native": {
+              "correct": 889,
+              "total": 1273,
+              "truncated": 1,
+              "invalid_answer": 6,
+              "median_source_inclusive_ttft_ms": 22.019068710505962,
+              "median_source_inclusive_total_ms": 4254.733882844448
+            },
+            "mapped_aware": {
+              "correct": 892,
+              "total": 1273,
+              "truncated": 62,
+              "invalid_answer": 10,
+              "median_source_inclusive_ttft_ms": 69.78845223784447,
+              "median_source_inclusive_total_ms": 13401.763225905597
+            },
+            "mapped_unaware": {
+              "correct": 839,
+              "total": 1273,
+              "truncated": 31,
+              "invalid_answer": 14,
+              "median_source_inclusive_ttft_ms": 70.1859537512064,
+              "median_source_inclusive_total_ms": 12185.639721341431
+            },
+            "no_source": {
+              "correct": 0,
+              "total": 1273,
+              "truncated": 0,
+              "invalid_answer": 0,
+              "median_source_inclusive_ttft_ms": 22.035013884305954,
+              "median_source_inclusive_total_ms": 2108.238651417196
+            },
+            "wrong_cache_unaware": {
+              "correct": 336,
+              "total": 1273,
+              "method": "cyclic derangement; reuse identical greedy unaware inference"
+            }
+          },
+          "mmlu_redux": {
+            "native": {
+              "correct": 4521,
+              "total": 5620,
+              "truncated": 8,
+              "invalid_answer": 7,
+              "median_source_inclusive_ttft_ms": 22.16249518096447,
+              "median_source_inclusive_total_ms": 2974.8639916069806
+            },
+            "mapped_aware": {
+              "correct": 4564,
+              "total": 5620,
+              "truncated": 63,
+              "invalid_answer": 37,
+              "median_source_inclusive_ttft_ms": 67.14318785816431,
+              "median_source_inclusive_total_ms": 7796.297575812787
+            },
+            "mapped_unaware": {
+              "correct": 4429,
+              "total": 5620,
+              "truncated": 44,
+              "invalid_answer": 33,
+              "median_source_inclusive_ttft_ms": 67.09373416379094,
+              "median_source_inclusive_total_ms": 7504.9565769732
+            },
+            "no_source": {
+              "correct": 0,
+              "total": 5620,
+              "truncated": 0,
+              "invalid_answer": 0,
+              "median_source_inclusive_ttft_ms": 22.568288259208202,
+              "median_source_inclusive_total_ms": 2131.347338669002
+            },
+            "wrong_cache_unaware": {
+              "correct": 1445,
+              "total": 5620,
+              "method": "cyclic derangement; reuse identical greedy unaware inference"
+            }
+          },
+          "openbookqa": {
+            "native": {
+              "correct": 457,
+              "total": 500,
+              "truncated": 0,
+              "invalid_answer": 1,
+              "median_source_inclusive_ttft_ms": 22.082544397562742,
+              "median_source_inclusive_total_ms": 2054.9365105107427
+            },
+            "mapped_aware": {
+              "correct": 455,
+              "total": 500,
+              "truncated": 2,
+              "invalid_answer": 2,
+              "median_source_inclusive_ttft_ms": 65.60282688587904,
+              "median_source_inclusive_total_ms": 5179.389629047364
+            },
+            "mapped_unaware": {
+              "correct": 446,
+              "total": 500,
+              "truncated": 2,
+              "invalid_answer": 2,
+              "median_source_inclusive_ttft_ms": 65.81762572750449,
+              "median_source_inclusive_total_ms": 4918.667416088283
+            },
+            "no_source": {
+              "correct": 0,
+              "total": 500,
+              "truncated": 0,
+              "invalid_answer": 0,
+              "median_source_inclusive_ttft_ms": 21.961835213005543,
+              "median_source_inclusive_total_ms": 1371.709080412984
+            },
+            "wrong_cache_unaware": {
+              "correct": 116,
+              "total": 500,
+              "method": "cyclic derangement; reuse identical greedy unaware inference"
+            }
+          }
+        },
+        "engineering": false,
+        "metadata": {
+          "schema": "dense-latent-independent-replication.v1",
+          "paper": "https://arxiv.org/html/2606.13594v2",
+          "protocol": {
+            "source": "Qwen/Qwen3-4B",
+            "target": "Qwen/Qwen3-8B",
+            "phase1_steps": 30000,
+            "phase2_steps": 2000,
+            "phase1_lr": 0.001,
+            "phase2_lr": 0.0001,
+            "phase1_warmup": 1000,
+            "max_source_tokens": 1024,
+            "max_trace_tokens": 2048,
+            "max_eval_tokens": 2048,
+            "effective_batch": 1,
+            "seed": 20261008,
+            "checkpoint_every": 1000,
+            "dev_every": 1000,
+            "dev_examples": 16,
+            "eval_limit_per_task": 0,
+            "engineering": false,
+            "phase1_loss_reduction": "sum",
+            "phase2_loss_reduction": "sum",
+            "receiver_checkpointing": true
+          },
+          "models": {
+            "Qwen/Qwen3-4B": {
+              "revision": "1cfa9a7208912126459214e8b04321603b3df60c",
+              "path": "/home/ubuntu/dense-latent-replication-20261008/cache/hub/models--Qwen--Qwen3-4B/snapshots/1cfa9a7208912126459214e8b04321603b3df60c",
+              "shared_cache_read_only": false
+            },
+            "Qwen/Qwen3-8B": {
+              "revision": "b968826d9c46dd6066d109eabc6255188de91218",
+              "path": "/home/ubuntu/dense-latent-replication-20261008/pinned-models/Qwen3-8B/b968826d9c46dd6066d109eabc6255188de91218",
+              "shared_cache_read_only": false,
+              "copied_from_pinned_cache": "/dev/shm/onetriangle-qwen-cache/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218"
+            },
+            "Qwen/Qwen3-14B": {
+              "revision": "40c069824f4251a91eefaf281ebe4c544efd3e18",
+              "path": "/home/ubuntu/dense-latent-replication-20261008/cache/hub/models--Qwen--Qwen3-14B/snapshots/40c069824f4251a91eefaf281ebe4c544efd3e18",
+              "shared_cache_read_only": false
+            }
+          },
+          "data_sha256": {
+            "manifest.json": "c8838a70acb8fa939d7f1e80db4bb23cd16a07a3ca1d8ed523a1d05fbc04f747",
+            "eval/arc_challenge.jsonl": "f764ab1de6294796921e8fe23d07663f85ec4eae5116fe0fd3135acdd3ed849a",
+            "eval/gsm8k.jsonl": "659c2d29098e495de2ee64146525423ab3286858265403c4b04155fae3edbda5",
+            "eval/math500.jsonl": "bf00ecfe601bda4b014f371973f6f5b93fb7654a601e1c3bd43b5fcba7e3904c",
+            "eval/medqa.jsonl": "78205ef20be9c20ddbf9ddf3de18c7b6d45b392bdf6ebbcb3ec08be4efcb147d",
+            "eval/mmlu_redux.jsonl": "ac9eff832ed32fc07e7ca2198b022b74e4ee92b066f33fc8f9ff676e154aaf04",
+            "eval/openbookqa.jsonl": "9c4806802d141356881fa0ecf4b7ca3586547a34742824269bbb9cea3cb4cf6a",
+            "exclusions.jsonl": "b9625146b3fb6a91e00d36645cd38d01d67e3263d2f58e1a09461e590c97ad28",
+            "phase1/dev.jsonl": "efb932373dd7d2b5371ed6b4a44bb6943eb0625045724aa16fd2734dfc4bbd89",
+            "phase1/train.jsonl": "8425ad907331436da365eda8875421d5ee0305d38b7b6bab78e04242c3613daf",
+            "phase2/dev.jsonl": "d4dee6593804d7b33c5705a68bd3e1fd727703f50c61b589e7a9758191ed4702",
+            "phase2/train.jsonl": "e18cbc18deac26cd770a0db62237376bb53597e32201882879a4092089b95ae4",
+            "phase2_dev/arc_challenge.jsonl": "960a21d041969df9e47847e0b2d7523e06e2846c2ff9d5a50867fa1ba86e7916",
+            "phase2_dev/gsm8k.jsonl": "ee6e06affe32d06653a7efb8cf8fbc35b37c8601b53d4836005318848b810074",
+            "phase2_dev/math_algebra.jsonl": "df7e4567dbda24892c101ce01b0de2f916bc0da69a2de5013d32ca4f2a3bf8ff",
+            "phase2_train/arc_challenge.jsonl": "66f181087b34129a69bc5614320963c9764c058bb80cb69480825a73f9df2745",
+            "phase2_train/gsm8k.jsonl": "e94159b0c69686c784884ce31d73aa355ce672c575c6ba794307ed1d28739b53",
+            "phase2_train/math_algebra.jsonl": "a3b56a88792f20ba0cc0f087649d2c6fd252bd72b889a8f66b6dc6dc72eb069d"
+          },
+          "versions": {
+            "torch": "2.9.1+cu128",
+            "transformers": "4.57.3",
+            "numpy": "2.2.6",
+            "sympy": "1.14.0"
+          },
+          "implementation_choices": [
+            "batch/optimizer/lengths/prompts not in paper",
+            "sigmoid gates initialized .5",
+            "round-to-even depth mapping",
+            "SDPA BF16, FP32 master adapter",
+            "non-reentrant receiver-layer activation checkpointing during Phase II",
+            "final checkpoint, no test selection"
+          ],
+          "answer_scoring": "strict final extraction; exact rationals and bounded restricted SymPy grammar; not author-grader parity",
+          "source_sha256": {
+            "__init__.py": "718007b6416be276cc6c5fa624d8f3792d28d063356740cac058b2b84302760e",
+            "bootstrap.py": "bef5f59251cfca85c08d001b18e6f052f3cf3189db23eeef1287cfc73e90995b",
+            "campaign.py": "9920c54e52ea5b3db0dc3b892f6f61743aa09864469e45bd68092012afa1855f",
+            "capacity.py": "6e826cbd2b0f7652278b275bfe3896df2b931b1b122fe8e85cc122ea48bb6df3",
+            "data.py": "b2f6254be9f74464f3e9591e02b4d588dc40708951498ea74a5f8338ff8855ae",
+            "modeling.py": "de3dfe9acdcf3c4b03de15b8a7dd843743c85d0e43e6ebc61e50814e4f8ec594",
+            "prepare_data.py": "5d9fec83ea24fafceb58dda68337dd26f6b1d479766e8e923e643e915a3d05df",
+            "runtime.py": "d5212ce65225b773d41e9cbf3ff826e5cbbff44c9e04215b4dc1d69889e7ef53",
+            "train.py": "f204c8dc6fc063e6d8a4720dbcc0651be4e60070701cc082d45bde27fc3f1aa5"
+          }
+        }
+      },
+      "/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/pairs/qwen3-8b-to-4b/evaluation.json": {
+        "results": {
+          "arc_challenge": {
+            "native": {
+              "correct": 1069,
+              "total": 1172,
+              "truncated": 0,
+              "invalid_answer": 0,
+              "median_source_inclusive_ttft_ms": 21.65238279849291,
+              "median_source_inclusive_total_ms": 1608.1525539048016
+            },
+            "mapped_aware": {
+              "correct": 1086,
+              "total": 1172,
+              "truncated": 3,
+              "invalid_answer": 3,
+              "median_source_inclusive_ttft_ms": 65.80428685992956,
+              "median_source_inclusive_total_ms": 5999.115387909114
+            },
+            "mapped_unaware": {
+              "correct": 1072,
+              "total": 1172,
+              "truncated": 3,
+              "invalid_answer": 3,
+              "median_source_inclusive_ttft_ms": 65.87621476501226,
+              "median_source_inclusive_total_ms": 5717.654960695654
+            },
+            "no_source": {
+              "correct": 0,
+              "total": 1172,
+              "truncated": 0,
+              "invalid_answer": 0,
+              "median_source_inclusive_ttft_ms": 21.509739570319653,
+              "median_source_inclusive_total_ms": 2380.5349227041006
+            },
+            "wrong_cache_unaware": {
+              "correct": 281,
+              "total": 1172,
+              "method": "cyclic derangement; reuse identical greedy unaware inference"
+            }
+          },
+          "gsm8k": {
+            "native": {
+              "correct": 1154,
+              "total": 1319,
+              "truncated": 0,
+              "invalid_answer": 0,
+              "median_source_inclusive_ttft_ms": 21.593314595520496,
+              "median_source_inclusive_total_ms": 2345.3392265364528
+            },
+            "mapped_aware": {
+              "correct": 1150,
+              "total": 1319,
+              "truncated": 1,
+              "invalid_answer": 1,
+              "median_source_inclusive_ttft_ms": 65.64318295568228,
+              "median_source_inclusive_total_ms": 5547.275939024985
+            },
+            "mapped_unaware": {
+              "correct": 1159,
+              "total": 1319,
+              "truncated": 5,
+              "invalid_answer": 6,
+              "median_source_inclusive_ttft_ms": 65.76075870543718,
+              "median_source_inclusive_total_ms": 5613.599422387779
+            },
+            "no_source": {
+              "correct": 20,
+              "total": 1319,
+              "truncated": 0,
+              "invalid_answer": 0,
+              "median_source_inclusive_ttft_ms": 21.800349466502666,
+              "median_source_inclusive_total_ms": 2201.8518149852753
+            },
+            "wrong_cache_unaware": {
+              "correct": 13,
+              "total": 1319,
+              "method": "cyclic derangement; reuse identical greedy unaware inference"
+            }
+          },
+          "math500": {
+            "native": {
+              "correct": 236,
+              "total": 500,
+              "truncated": 26,
+              "invalid_answer": 32,
+              "median_source_inclusive_ttft_ms": 21.684426348656416,
+              "median_source_inclusive_total_ms": 6959.711374714971
+            },
+            "mapped_aware": {
+              "correct": 178,
+              "total": 500,
+              "truncated": 46,
+              "invalid_answer": 44,
+              "median_source_inclusive_ttft_ms": 67.23562488332391,
+              "median_source_inclusive_total_ms": 10813.328340649605
+            },
+            "mapped_unaware": {
+              "correct": 211,
+              "total": 500,
+              "truncated": 35,
+              "invalid_answer": 34,
+              "median_source_inclusive_ttft_ms": 67.08225142210722,
+              "median_source_inclusive_total_ms": 10764.026675373316
+            },
+            "no_source": {
+              "correct": 0,
+              "total": 500,
+              "truncated": 0,
+              "invalid_answer": 500,
+              "median_source_inclusive_ttft_ms": 21.567377261817455,
+              "median_source_inclusive_total_ms": 976.2881947681308
+            },
+            "wrong_cache_unaware": {
+              "correct": 3,
+              "total": 500,
+              "method": "cyclic derangement; reuse identical greedy unaware inference"
+            }
+          },
+          "medqa": {
+            "native": {
+              "correct": 805,
+              "total": 1273,
+              "truncated": 2,
+              "invalid_answer": 4,
+              "median_source_inclusive_ttft_ms": 21.90994005650282,
+              "median_source_inclusive_total_ms": 3177.905977703631
+            },
+            "mapped_aware": {
+              "correct": 838,
+              "total": 1273,
+              "truncated": 8,
+              "invalid_answer": 10,
+              "median_source_inclusive_ttft_ms": 69.71568800508976,
+              "median_source_inclusive_total_ms": 12691.996754147112
+            },
+            "mapped_unaware": {
+              "correct": 820,
+              "total": 1273,
+              "truncated": 19,
+              "invalid_answer": 15,
+              "median_source_inclusive_ttft_ms": 69.87114995718002,
+              "median_source_inclusive_total_ms": 12098.57785794884
+            },
+            "no_source": {
+              "correct": 0,
+              "total": 1273,
+              "truncated": 0,
+              "invalid_answer": 1273,
+              "median_source_inclusive_ttft_ms": 21.509433165192604,
+              "median_source_inclusive_total_ms": 662.8355942666531
+            },
+            "wrong_cache_unaware": {
+              "correct": 333,
+              "total": 1273,
+              "method": "cyclic derangement; reuse identical greedy unaware inference"
+            }
+          },
+          "mmlu_redux": {
+            "native": {
+              "correct": 4290,
+              "total": 5620,
+              "truncated": 8,
+              "invalid_answer": 11,
+              "median_source_inclusive_ttft_ms": 21.834872663021088,
+              "median_source_inclusive_total_ms": 2351.973097771406
+            },
+            "mapped_aware": {
+              "correct": 4441,
+              "total": 5620,
+              "truncated": 52,
+              "invalid_answer": 68,
+              "median_source_inclusive_ttft_ms": 66.71317666769028,
+              "median_source_inclusive_total_ms": 8151.378774549812
+            },
+            "mapped_unaware": {
+              "correct": 4369,
+              "total": 5620,
+              "truncated": 55,
+              "invalid_answer": 61,
+              "median_source_inclusive_ttft_ms": 66.71777926385403,
+              "median_source_inclusive_total_ms": 7793.664923869073
+            },
+            "no_source": {
+              "correct": 0,
+              "total": 5620,
+              "truncated": 0,
+              "invalid_answer": 0,
+              "median_source_inclusive_ttft_ms": 21.91068511456251,
+              "median_source_inclusive_total_ms": 2254.8466892912984
+            },
+            "wrong_cache_unaware": {
+              "correct": 1435,
+              "total": 5620,
+              "method": "cyclic derangement; reuse identical greedy unaware inference"
+            }
+          },
+          "openbookqa": {
+            "native": {
+              "correct": 432,
+              "total": 500,
+              "truncated": 0,
+              "invalid_answer": 0,
+              "median_source_inclusive_ttft_ms": 21.636396180838346,
+              "median_source_inclusive_total_ms": 2078.185012098402
+            },
+            "mapped_aware": {
+              "correct": 442,
+              "total": 500,
+              "truncated": 0,
+              "invalid_answer": 0,
+              "median_source_inclusive_ttft_ms": 64.37910394743085,
+              "median_source_inclusive_total_ms": 5512.097342405468
+            },
+            "mapped_unaware": {
+              "correct": 443,
+              "total": 500,
+              "truncated": 2,
+              "invalid_answer": 2,
+              "median_source_inclusive_ttft_ms": 64.59703203290701,
+              "median_source_inclusive_total_ms": 5197.772161103785
+            },
+            "no_source": {
+              "correct": 0,
+              "total": 500,
+              "truncated": 0,
+              "invalid_answer": 0,
+              "median_source_inclusive_ttft_ms": 21.92631457000971,
+              "median_source_inclusive_total_ms": 1810.7843715697527
+            },
+            "wrong_cache_unaware": {
+              "correct": 123,
+              "total": 500,
+              "method": "cyclic derangement; reuse identical greedy unaware inference"
+            }
+          }
+        },
+        "engineering": false,
+        "metadata": {
+          "schema": "dense-latent-independent-replication.v1",
+          "paper": "https://arxiv.org/html/2606.13594v2",
+          "protocol": {
+            "source": "Qwen/Qwen3-8B",
+            "target": "Qwen/Qwen3-4B",
+            "phase1_steps": 30000,
+            "phase2_steps": 2000,
+            "phase1_lr": 0.001,
+            "phase2_lr": 0.0001,
+            "phase1_warmup": 1000,
+            "max_source_tokens": 1024,
+            "max_trace_tokens": 2048,
+            "max_eval_tokens": 2048,
+            "effective_batch": 1,
+            "seed": 20261008,
+            "checkpoint_every": 1000,
+            "dev_every": 1000,
+            "dev_examples": 16,
+            "eval_limit_per_task": 0,
+            "engineering": false,
+            "phase1_loss_reduction": "sum",
+            "phase2_loss_reduction": "sum",
+            "receiver_checkpointing": true
+          },
+          "models": {
+            "Qwen/Qwen3-4B": {
+              "revision": "1cfa9a7208912126459214e8b04321603b3df60c",
+              "path": "/home/ubuntu/dense-latent-replication-20261008/cache/hub/models--Qwen--Qwen3-4B/snapshots/1cfa9a7208912126459214e8b04321603b3df60c",
+              "shared_cache_read_only": false
+            },
+            "Qwen/Qwen3-8B": {
+              "revision": "b968826d9c46dd6066d109eabc6255188de91218",
+              "path": "/home/ubuntu/dense-latent-replication-20261008/pinned-models/Qwen3-8B/b968826d9c46dd6066d109eabc6255188de91218",
+              "shared_cache_read_only": false,
+              "copied_from_pinned_cache": "/dev/shm/onetriangle-qwen-cache/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218"
+            },
+            "Qwen/Qwen3-14B": {
+              "revision": "40c069824f4251a91eefaf281ebe4c544efd3e18",
+              "path": "/home/ubuntu/dense-latent-replication-20261008/cache/hub/models--Qwen--Qwen3-14B/snapshots/40c069824f4251a91eefaf281ebe4c544efd3e18",
+              "shared_cache_read_only": false
+            }
+          },
+          "data_sha256": {
+            "manifest.json": "c8838a70acb8fa939d7f1e80db4bb23cd16a07a3ca1d8ed523a1d05fbc04f747",
+            "eval/arc_challenge.jsonl": "f764ab1de6294796921e8fe23d07663f85ec4eae5116fe0fd3135acdd3ed849a",
+            "eval/gsm8k.jsonl": "659c2d29098e495de2ee64146525423ab3286858265403c4b04155fae3edbda5",
+            "eval/math500.jsonl": "bf00ecfe601bda4b014f371973f6f5b93fb7654a601e1c3bd43b5fcba7e3904c",
+            "eval/medqa.jsonl": "78205ef20be9c20ddbf9ddf3de18c7b6d45b392bdf6ebbcb3ec08be4efcb147d",
+            "eval/mmlu_redux.jsonl": "ac9eff832ed32fc07e7ca2198b022b74e4ee92b066f33fc8f9ff676e154aaf04",
+            "eval/openbookqa.jsonl": "9c4806802d141356881fa0ecf4b7ca3586547a34742824269bbb9cea3cb4cf6a",
+            "exclusions.jsonl": "b9625146b3fb6a91e00d36645cd38d01d67e3263d2f58e1a09461e590c97ad28",
+            "phase1/dev.jsonl": "efb932373dd7d2b5371ed6b4a44bb6943eb0625045724aa16fd2734dfc4bbd89",
+            "phase1/train.jsonl": "8425ad907331436da365eda8875421d5ee0305d38b7b6bab78e04242c3613daf",
+            "phase2/dev.jsonl": "d4dee6593804d7b33c5705a68bd3e1fd727703f50c61b589e7a9758191ed4702",
+            "phase2/train.jsonl": "e18cbc18deac26cd770a0db62237376bb53597e32201882879a4092089b95ae4",
+            "phase2_dev/arc_challenge.jsonl": "960a21d041969df9e47847e0b2d7523e06e2846c2ff9d5a50867fa1ba86e7916",
+            "phase2_dev/gsm8k.jsonl": "ee6e06affe32d06653a7efb8cf8fbc35b37c8601b53d4836005318848b810074",
+            "phase2_dev/math_algebra.jsonl": "df7e4567dbda24892c101ce01b0de2f916bc0da69a2de5013d32ca4f2a3bf8ff",
+            "phase2_train/arc_challenge.jsonl": "66f181087b34129a69bc5614320963c9764c058bb80cb69480825a73f9df2745",
+            "phase2_train/gsm8k.jsonl": "e94159b0c69686c784884ce31d73aa355ce672c575c6ba794307ed1d28739b53",
+            "phase2_train/math_algebra.jsonl": "a3b56a88792f20ba0cc0f087649d2c6fd252bd72b889a8f66b6dc6dc72eb069d"
+          },
+          "versions": {
+            "torch": "2.9.1+cu128",
+            "transformers": "4.57.3",
+            "numpy": "2.2.6",
+            "sympy": "1.14.0"
+          },
+          "implementation_choices": [
+            "batch/optimizer/lengths/prompts not in paper",
+            "sigmoid gates initialized .5",
+            "round-to-even depth mapping",
+            "SDPA BF16, FP32 master adapter",
+            "non-reentrant receiver-layer activation checkpointing during Phase II",
+            "final checkpoint, no test selection"
+          ],
+          "answer_scoring": "strict final extraction; exact rationals and bounded restricted SymPy grammar; not author-grader parity",
+          "source_sha256": {
+            "__init__.py": "718007b6416be276cc6c5fa624d8f3792d28d063356740cac058b2b84302760e",
+            "bootstrap.py": "bef5f59251cfca85c08d001b18e6f052f3cf3189db23eeef1287cfc73e90995b",
+            "campaign.py": "9920c54e52ea5b3db0dc3b892f6f61743aa09864469e45bd68092012afa1855f",
+            "capacity.py": "6e826cbd2b0f7652278b275bfe3896df2b931b1b122fe8e85cc122ea48bb6df3",
+            "data.py": "b2f6254be9f74464f3e9591e02b4d588dc40708951498ea74a5f8338ff8855ae",
+            "modeling.py": "de3dfe9acdcf3c4b03de15b8a7dd843743c85d0e43e6ebc61e50814e4f8ec594",
+            "prepare_data.py": "5d9fec83ea24fafceb58dda68337dd26f6b1d479766e8e923e643e915a3d05df",
+            "runtime.py": "d5212ce65225b773d41e9cbf3ff826e5cbbff44c9e04215b4dc1d69889e7ef53",
+            "train.py": "f204c8dc6fc063e6d8a4720dbcc0651be4e60070701cc082d45bde27fc3f1aa5"
+          }
+        }
+      },
+      "/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/pairs/qwen3-4b-to-14b/evaluation-rows.jsonl_tail": "536461, 0.024188748560845852, 0.024078690446913242, 0.023937830701470375, 0.023983069695532322, 0.0241569047793746, 0.024093438871204853, 0.024306412786245346, 0.023954649455845356, 0.02415494155138731, 0.024113329127430916, 0.024289445020258427, 0.024195456877350807, 0.024365904740989208, 0.02416212484240532, 0.024284948594868183, 0.02416058909147978, 0.024117938242852688, 0.02411117684096098, 0.024302475154399872, 0.024231082759797573, 0.024585722014307976, 0.024182765744626522, 0.02418381255120039, 0.024445882067084312, 0.024862690828740597, 0.024043518118560314, 0.02442871406674385, 0.024145503528416157, 0.024924117140471935, 0.027672123163938522, 0.02543683722615242, 0.025592547841370106, 0.025876359082758427, 0.024418537504971027, 0.024245555512607098, 0.02403924148529768, 0.024101910181343555, 0.024002338759601116, 0.0241859033703804, 0.024056402035057545, 0.02409189846366644, 0.024113410152494907, 0.023908418603241444, 0.024034143425524235, 0.02408319991081953, 0.02399608399719, 0.024028757587075233, 0.024006220512092113, 0.024060464464128017, 0.024134201928973198, 0.024122072383761406, 0.024233616888523102, 0.024327092804014683, 0.024213658645749092, 0.024144898168742657, 0.02423958946019411, 0.024043068289756775, 0.024203662760555744, 0.02433494571596384, 0.024150106124579906, 0.024436218664050102, 0.02438924089074135, 0.024382916279137135, 0.02411329746246338, 0.02419078443199396, 0.024597548879683018, 0.02452019788324833, 0.024501831270754337, 0.024220277555286884, 0.024193542078137398, 0.02421591989696026, 0.024231147952377796, 0.024140480905771255, 0.024105808697640896, 0.024187633767724037, 0.024155572056770325, 0.02417860645800829, 0.024130461737513542, 0.024212435819208622, 0.024105777963995934, 0.024193265475332737, 0.024045358411967754, 0.024102408438920975, 0.024091605097055435, 0.02406592946499586, 0.02433188445866108, 0.024163500405848026, 0.02407640591263771, 0.02408873289823532, 0.024077508598566055, 0.024127913638949394, 0.02421554457396269, 0.024112512357532978, 0.02416315581649542, 0.024097591638565063, 0.02409243118017912, 0.02408816944807768, 0.02401559054851532, 0.02400833833962679, 0.024120142683386803, 0.023997759446501732, 0.024119227193295956, 0.024407432414591312, 0.02423574961721897, 0.023978604935109615, 0.024166210554540157, 0.02412986010313034, 0.02417925465852022, 0.024080678820610046, 0.02404143288731575, 0.024227967485785484, 0.024072453379631042, 0.02408158965408802, 0.024208945222198963, 0.024056145921349525, 0.024224775843322277, 0.02418428845703602, 0.024156778119504452, 0.024198112078011036, 0.024487079121172428, 0.024254238232970238, 0.024080196395516396, 0.024290348403155804, 0.024092172272503376, 0.024138281121850014, 0.024104111827909946, 0.024217979051172733, 0.024439186789095402, 0.024228384718298912, 0.024105235002934933, 0.024167129769921303, 0.0241473987698555, 0.02406400255858898, 0.02425057627260685, 0.02416777890175581, 0.024134565144777298, 0.024384329095482826, 0.024186729453504086, 0.02421804517507553, 0.02410141844302416, 0.024161989800632, 0.024134356528520584, 0.02406501118093729, 0.024228211492300034, 0.02458386216312647, 0.024197060614824295, 0.0239870622754097, 0.02519743051379919, 0.02443879283964634, 0.024186985567212105, 0.02413247525691986, 0.024098239839076996, 0.024700776673853397, 0.02423281781375408, 0.024125293828547, 0.024217133410274982, 0.024202260188758373, 0.024141629226505756, 0.02408837340772152, 0.024098179303109646, 0.024192504584789276, 0.024456634186208248, 0.02413232158869505, 0.024276872165501118, 0.0240480937063694, 0.024164301343262196, 0.02420337963849306, 0.023989605717360973, 0.02410273440182209, 0.024614104069769382, 0.024092629551887512, 0.02411719784140587, 0.02419477514922619, 0.024243749678134918, 0.02410735934972763, 0.024048123508691788, 0.02406463213264942, 0.024385289289057255, 0.024558646604418755, 0.02417225856333971, 0.024168269708752632, 0.023942365311086178, 0.02435263153165579, 0.024047709070146084, 0.02450607903301716, 0.024533339776098728, 0.024493238888680935]}, \"correct\": true, \"extracted_answer\": \"D\", \"valid_answer\": true, \"receiver_prompt_tokens\": 61, \"cache_build_ms\": 5.18700759857893, \"source_inclusive_ttft_ms\": 71.59119099378586, \"source_inclusive_total_ms\": 6471.855971030891}, \"no_source\": {\"text\": \"Answer: <answer>\", \"token_ids\": [16141, 25, 366, 9217, 29, 151645], \"eos\": true, \"truncated\": false, \"forward_lengths\": [61, 1, 1, 1, 1, 1], \"timing\": {\"total_seconds\": 0.14317498821765184, \"first_token_seconds\": 0.02477188128978014, \"cache_clone_seconds\": 4.727859050035477e-05, \"forward_seconds\": [0.02470038365572691, 0.023690879344940186, 0.02362358197569847, 0.023507329635322094, 0.02376352995634079, 0.023595829494297504]}, \"reused_identical_prompt\": true, \"correct\": false, \"extracted_answer\": \"<answer>\", \"valid_answer\": true, \"receiver_prompt_tokens\": 61, \"cache_build_ms\": 0.07939059287309647, \"source_inclusive_ttft_ms\": 24.77188128978014, \"source_inclusive_total_ms\": 143.17498821765184}}}\n",
+      "/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/leases/qwen3-4b-to-14b-attempt-0001/job.log_tail": "target\": \"Qwen/Qwen3-14B\", \"benchmark\": \"arc_challenge\", \"row\": 151, \"total\": 1172}\n{\"time\": 1792002816.3713439, \"phase\": \"evaluating\", \"source\": \"Qwen/Qwen3-4B\", \"target\": \"Qwen/Qwen3-14B\", \"benchmark\": \"arc_challenge\", \"row\": 161, \"total\": 1172}\n{\"time\": 1792003007.9519973, \"phase\": \"evaluating\", \"source\": \"Qwen/Qwen3-4B\", \"target\": \"Qwen/Qwen3-14B\", \"benchmark\": \"arc_challenge\", \"row\": 171, \"total\": 1172}\n{\"time\": 1792003227.4297016, \"phase\": \"evaluating\", \"source\": \"Qwen/Qwen3-4B\", \"target\": \"Qwen/Qwen3-14B\", \"benchmark\": \"arc_challenge\", \"row\": 181, \"total\": 1172}\n{\"time\": 1792003420.343841, \"phase\": \"evaluating\", \"source\": \"Qwen/Qwen3-4B\", \"target\": \"Qwen/Qwen3-14B\", \"benchmark\": \"arc_challenge\", \"row\": 191, \"total\": 1172}\n{\"time\": 1792003600.3897443, \"phase\": \"evaluating\", \"source\": \"Qwen/Qwen3-4B\", \"target\": \"Qwen/Qwen3-14B\", \"benchmark\": \"arc_challenge\", \"row\": 201, \"total\": 1172}\n{\"time\": 1792003851.0347762, \"phase\": \"evaluating\", \"source\": \"Qwen/Qwen3-4B\", \"target\": \"Qwen/Qwen3-14B\", \"benchmark\": \"arc_challenge\", \"row\": 211, \"total\": 1172}\n{\"time\": 1792004022.3862343, \"phase\": \"evaluating\", \"source\": \"Qwen/Qwen3-4B\", \"target\": \"Qwen/Qwen3-14B\", \"benchmark\": \"arc_challenge\", \"row\": 221, \"total\": 1172}\n{\"time\": 1792004267.8086216, \"phase\": \"evaluating\", \"source\": \"Qwen/Qwen3-4B\", \"target\": \"Qwen/Qwen3-14B\", \"benchmark\": \"arc_challenge\", \"row\": 231, \"total\": 1172}\n{\"time\": 1792004426.9909127, \"phase\": \"evaluating\", \"source\": \"Qwen/Qwen3-4B\", \"target\": \"Qwen/Qwen3-14B\", \"benchmark\": \"arc_challenge\", \"row\": 241, \"total\": 1172}\n{\"time\": 1792004611.6630967, \"phase\": \"evaluating\", \"source\": \"Qwen/Qwen3-4B\", \"target\": \"Qwen/Qwen3-14B\", \"benchmark\": \"arc_challenge\", \"row\": 251, \"total\": 1172}\n{\"time\": 1792004804.7623358, \"phase\": \"evaluating\", \"source\": \"Qwen/Qwen3-4B\", \"target\": \"Qwen/Qwen3-14B\", \"benchmark\": \"arc_challenge\", \"row\": 261, \"total\": 1172}\n{\"time\": 1792004975.4311805, \"phase\": \"evaluating\", \"source\": \"Qwen/Qwen3-4B\", \"target\": \"Qwen/Qwen3-14B\", \"benchmark\": \"arc_challenge\", \"row\": 271, \"total\": 1172}\n{\"time\": 1792005142.7085478, \"phase\": \"evaluating\", \"source\": \"Qwen/Qwen3-4B\", \"target\": \"Qwen/Qwen3-14B\", \"benchmark\": \"arc_challenge\", \"row\": 281, \"total\": 1172}\n{\"time\": 1792005364.3745718, \"phase\": \"evaluating\", \"source\": \"Qwen/Qwen3-4B\", \"target\": \"Qwen/Qwen3-14B\", \"benchmark\": \"arc_challenge\", \"row\": 291, \"total\": 1172}\n{\"time\": 1792005583.1109138, \"phase\": \"evaluating\", \"source\": \"Qwen/Qwen3-4B\", \"target\": \"Qwen/Qwen3-14B\", \"benchmark\": \"arc_challenge\", \"row\": 301, \"total\": 1172}\n{\"time\": 1792005756.9670894, \"phase\": \"evaluating\", \"source\": \"Qwen/Qwen3-4B\", \"target\": \"Qwen/Qwen3-14B\", \"benchmark\": \"arc_challenge\", \"row\": 311, \"total\": 1172}\n{\"time\": 1792005943.1370232, \"phase\": \"evaluating\", \"source\": \"Qwen/Qwen3-4B\", \"target\": \"Qwen/Qwen3-14B\", \"benchmark\": \"arc_challenge\", \"row\": 321, \"total\": 1172}\n{\"time\": 1792006152.9997284, \"phase\": \"evaluating\", \"source\": \"Qwen/Qwen3-4B\", \"target\": \"Qwen/Qwen3-14B\", \"benchmark\": \"arc_challenge\", \"row\": 331, \"total\": 1172}\n{\"time\": 1792006318.7515159, \"phase\": \"evaluating\", \"source\": \"Qwen/Qwen3-4B\", \"target\": \"Qwen/Qwen3-14B\", \"benchmark\": \"arc_challenge\", \"row\": 341, \"total\": 1172}\n{\"time\": 1792006476.0599723, \"phase\": \"evaluating\", \"source\": \"Qwen/Qwen3-4B\", \"target\": \"Qwen/Qwen3-14B\", \"benchmark\": \"arc_challenge\", \"row\": 351, \"total\": 1172}\n{\"time\": 1792006754.3007545, \"phase\": \"evaluating\", \"source\": \"Qwen/Qwen3-4B\", \"target\": \"Qwen/Qwen3-14B\", \"benchmark\": \"arc_challenge\", \"row\": 361, \"total\": 1172}\n{\"time\": 1792006972.23671, \"phase\": \"evaluating\", \"source\": \"Qwen/Qwen3-4B\", \"target\": \"Qwen/Qwen3-14B\", \"benchmark\": \"arc_challenge\", \"row\": 371, \"total\": 1172}\n{\"time\": 1792007157.582736, \"phase\": \"evaluating\", \"source\": \"Qwen/Qwen3-4B\", \"target\": \"Qwen/Qwen3-14B\", \"benchmark\": \"arc_challenge\", \"row\": 381, \"total\": 1172}\n{\"time\": 1792007405.9274492, \"phase\": \"evaluating\", \"source\": \"Qwen/Qwen3-4B\", \"target\": \"Qwen/Qwen3-14B\", \"benchmark\": \"arc_challenge\", \"row\": 391, \"total\": 1172}\n{\"time\": 1792007593.4756773, \"phase\": \"evaluating\", \"source\": \"Qwen/Qwen3-4B\", \"target\": \"Qwen/Qwen3-14B\", \"benchmark\": \"arc_challenge\", \"row\": 401, \"total\": 1172}\n{\"time\": 1792007771.3483562, \"phase\": \"evaluating\", \"source\": \"Qwen/Qwen3-4B\", \"target\": \"Qwen/Qwen3-14B\", \"benchmark\": \"arc_challenge\", \"row\": 411, \"total\": 1172}\n{\"time\": 1792007952.6331909, \"phase\": \"evaluating\", \"source\": \"Qwen/Qwen3-4B\", \"target\": \"Qwen/Qwen3-14B\", \"benchmark\": \"arc_challenge\", \"row\": 421, \"total\": 1172}\n{\"time\": 1792008159.1026168, \"phase\": \"evaluating\", \"source\": \"Qwen/Qwen3-4B\", \"target\": \"Qwen/Qwen3-14B\", \"benchmark\": \"arc_challenge\", \"row\": 431, \"total\": 1172}\n{\"time\": 1792008377.3947213, \"phase\": \"evaluating\", \"source\": \"Qwen/Qwen3-4B\", \"target\": \"Qwen/Qwen3-14B\", \"benchmark\": \"arc_challenge\", \"row\": 441, \"total\": 1172}\n{\"time\": 1792008631.8510385, \"phase\": \"evaluating\", \"source\": \"Qwen/Qwen3-4B\", \"target\": \"Qwen/Qwen3-14B\", \"benchmark\": \"arc_challenge\", \"row\": 451, \"total\": 1172}\n",
+      "/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/pairs/qwen3-4b-to-8b_row_integrity": {
+        "lines": 10384,
+        "valid_json": 10384,
+        "invalid_json": 0,
+        "bytes": 413562982
+      },
+      "/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/pairs/qwen3-4b-to-14b_row_integrity": {
+        "lines": 457,
+        "valid_json": 457,
+        "invalid_json": 0,
+        "bytes": 14368873
+      },
+      "/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/pairs/qwen3-8b-to-4b_row_integrity": {
+        "lines": 10384,
+        "valid_json": 10384,
+        "invalid_json": 0,
+        "bytes": 408925700
+      }
+    }
+  }
+}

@@ -1,0 +1,529 @@
+{
+  "3391547": {
+    "config": {
+      "ONETRIANGLE_MAPPER_PATHS": "{\"qwen3-8b->qwen3-32b\": \"/home/ubuntu/onetriangle-qwen-generalization-20261004/weights/best.pt\"}",
+      "CUDA_VISIBLE_DEVICES": "0,1,2",
+      "HF_HOME": "/dev/shm/onetriangle-qwen-cache"
+    },
+    "source": {
+      "demos/onetriangle-transfer/server.py": {
+        "sha256": "1e986659068612617d9eaadcc170b54d80f0cfccd30c0b7422a61c4eef997bbc",
+        "selected_lines": [
+          {
+            "line": 23,
+            "text": "ACTIONS = {\"prefill\", \"transfer\", \"decode\", \"delete\"}"
+          },
+          {
+            "line": 327,
+            "text": "            with self.log_lock, (self.results / \"events.jsonl\").open(\"a\") as stream:"
+          },
+          {
+            "line": 404,
+            "text": "            with self.log_lock, (self.results / \"events.jsonl\").open(\"a\") as stream:"
+          },
+          {
+            "line": 481,
+            "text": "    def do_GET(self):"
+          },
+          {
+            "line": 485,
+            "text": "            if path == \"/health\":"
+          },
+          {
+            "line": 488,
+            "text": "            if path == \"/v1/models\":"
+          },
+          {
+            "line": 490,
+            "text": "            if path in {\"/\", \"/index.html\"}:"
+          },
+          {
+            "line": 494,
+            "text": "            if path in {\"/api/health\", \"/api/models\"}:"
+          },
+          {
+            "line": 496,
+            "text": "            if path == \"/api/results\":"
+          },
+          {
+            "line": 534,
+            "text": "            if path == \"/api/qasper\":"
+          },
+          {
+            "line": 536,
+            "text": "            if path == \"/api/musique\":"
+          },
+          {
+            "line": 594,
+            "text": "                openai=request_path.startswith(\"/v1/\") or request_path == \"/health\","
+          },
+          {
+            "line": 601,
+            "text": "            openai = path == \"/v1/chat/completions\""
+          },
+          {
+            "line": 631,
+            "text": "                exc, openai=urlparse(self.path).path == \"/v1/chat/completions\""
+          }
+        ]
+      },
+      "demos/onetriangle-transfer/engine.py": {
+        "sha256": "9194b5b3ed3e3a2e85744217e461e3075f07412a8e12d805a159d4f329545912",
+        "selected_lines": [
+          {
+            "line": 4,
+            "text": "``transfer``, ``decode``, and ``delete``.  Sessions are immutable snapshots;"
+          },
+          {
+            "line": 64,
+            "text": "class CacheSession:"
+          },
+          {
+            "line": 78,
+            "text": "    def cache_bytes(self) -> int:"
+          },
+          {
+            "line": 158,
+            "text": "        max_total_cache_bytes: int | None = None,"
+          },
+          {
+            "line": 190,
+            "text": "        self._max_total_cache_bytes = _positive_limit("
+          },
+          {
+            "line": 191,
+            "text": "            \"max_total_cache_bytes\","
+          },
+          {
+            "line": 192,
+            "text": "            max_total_cache_bytes,"
+          },
+          {
+            "line": 200,
+            "text": "        self._sessions: dict[str, CacheSession] = {}"
+          },
+          {
+            "line": 229,
+            "text": "                \"sessions\": len(self._sessions),"
+          },
+          {
+            "line": 230,
+            "text": "                \"cache_bytes\": sum("
+          },
+          {
+            "line": 231,
+            "text": "                    item.cache_bytes for item in self._sessions.values()"
+          },
+          {
+            "line": 352,
+            "text": "            self._reserve_bytes(_estimated_cache_bytes(target, total_budget))"
+          },
+          {
+            "line": 376,
+            "text": "                        2 * _estimated_cache_bytes(source, boundary_length)"
+          },
+          {
+            "line": 377,
+            "text": "                        + 2 * _estimated_cache_bytes(target, total_budget)"
+          },
+          {
+            "line": 533,
+            "text": "            self._reserve_bytes(_estimated_cache_bytes(runtime, len(ids)))"
+          },
+          {
+            "line": 554,
+            "text": "                \"cache_bytes\": session.cache_bytes,"
+          },
+          {
+            "line": 603,
+            "text": "            predicted_bytes = _estimated_cache_bytes("
+          },
+          {
+            "line": 609,
+            "text": "                self._reserve_bytes(2 * original.cache_bytes + 2 * predicted_bytes)"
+          },
+          {
+            "line": 701,
+            "text": "                \"cache_bytes\": session.cache_bytes,"
+          },
+          {
+            "line": 759,
+            "text": "            self._reserve_bytes(_estimated_cache_bytes(runtime, total_budget))"
+          },
+          {
+            "line": 839,
+            "text": "            del self._sessions[session.id]"
+          },
+          {
+            "line": 1069,
+            "text": "        for edge, path in raw.items():"
+          },
+          {
+            "line": 1085,
+            "text": "        if len(self._sessions) >= self._max_sessions:"
+          },
+          {
+            "line": 1089,
+            "text": "        resident = sum(item.cache_bytes for item in self._sessions.values())"
+          },
+          {
+            "line": 1090,
+            "text": "        if resident + session.cache_bytes > self._max_total_cache_bytes:"
+          },
+          {
+            "line": 1095,
+            "text": "        self._sessions[session.id] = session"
+          },
+          {
+            "line": 1098,
+            "text": "        resident = sum(item.cache_bytes for item in self._sessions.values())"
+          },
+          {
+            "line": 1099,
+            "text": "        if resident + requested > self._max_total_cache_bytes:"
+          },
+          {
+            "line": 1112,
+            "text": "            return self._sessions[cache]"
+          },
+          {
+            "line": 1420,
+            "text": "def _estimated_cache_bytes(runtime: _Runtime, tokens: int) -> int:"
+          }
+        ]
+      }
+    }
+  },
+  "2509666": {
+    "config": {
+      "CUDA_VISIBLE_DEVICES": "4,5,6",
+      "HF_HOME": "/dev/shm/onetriangle-qwen-cache",
+      "ONETRIANGLE_MAX_SESSIONS": "8",
+      "ONETRIANGLE_MAX_CACHE_BYTES": "17179869184",
+      "ONETRIANGLE_MAPPER_PATHS": "{\"qwen3-8b->qwen3-32b\":\"/home/ubuntu/onetriangle-qwen-generalization-20261004/weights/best.pt\"}"
+    },
+    "source": {
+      "demos/onetriangle-transfer/server.py": {
+        "sha256": "9ea0684546f88f82fb1bfc7ee8781ba90ff135695b4d2cc5cb35d8a5c54c6fd5",
+        "selected_lines": [
+          {
+            "line": 23,
+            "text": "ACTIONS = {\"prefill\", \"transfer\", \"decode\", \"delete\"}"
+          },
+          {
+            "line": 231,
+            "text": "            with self.log_lock, (self.results / \"events.jsonl\").open(\"a\") as stream:"
+          },
+          {
+            "line": 292,
+            "text": "    def do_GET(self):"
+          },
+          {
+            "line": 296,
+            "text": "            if path in {\"/\", \"/index.html\"}:"
+          },
+          {
+            "line": 300,
+            "text": "            if path in {\"/api/health\", \"/api/models\"}:"
+          },
+          {
+            "line": 302,
+            "text": "            if path == \"/api/results\":"
+          },
+          {
+            "line": 340,
+            "text": "            if path == \"/api/qasper\":"
+          }
+        ]
+      },
+      "demos/onetriangle-transfer/engine.py": {
+        "sha256": "962952889ae7d4a83773021a13a5bbe6a6fe13a3793677f1c873a437f64b20e2",
+        "selected_lines": [
+          {
+            "line": 4,
+            "text": "``transfer``, ``decode``, and ``delete``.  Sessions are immutable snapshots;"
+          },
+          {
+            "line": 64,
+            "text": "class CacheSession:"
+          },
+          {
+            "line": 78,
+            "text": "    def cache_bytes(self) -> int:"
+          },
+          {
+            "line": 156,
+            "text": "        max_total_cache_bytes: int | None = None,"
+          },
+          {
+            "line": 188,
+            "text": "        self._max_total_cache_bytes = _positive_limit("
+          },
+          {
+            "line": 189,
+            "text": "            \"max_total_cache_bytes\","
+          },
+          {
+            "line": 190,
+            "text": "            max_total_cache_bytes,"
+          },
+          {
+            "line": 198,
+            "text": "        self._sessions: dict[str, CacheSession] = {}"
+          },
+          {
+            "line": 227,
+            "text": "                \"sessions\": len(self._sessions),"
+          },
+          {
+            "line": 228,
+            "text": "                \"cache_bytes\": sum("
+          },
+          {
+            "line": 229,
+            "text": "                    item.cache_bytes for item in self._sessions.values()"
+          },
+          {
+            "line": 278,
+            "text": "            self._reserve_bytes(_estimated_cache_bytes(runtime, len(ids)))"
+          },
+          {
+            "line": 299,
+            "text": "                \"cache_bytes\": session.cache_bytes,"
+          },
+          {
+            "line": 348,
+            "text": "            predicted_bytes = _estimated_cache_bytes("
+          },
+          {
+            "line": 354,
+            "text": "                self._reserve_bytes(2 * original.cache_bytes + 2 * predicted_bytes)"
+          },
+          {
+            "line": 445,
+            "text": "                \"cache_bytes\": session.cache_bytes,"
+          },
+          {
+            "line": 503,
+            "text": "            self._reserve_bytes(_estimated_cache_bytes(runtime, total_budget))"
+          },
+          {
+            "line": 583,
+            "text": "            del self._sessions[session.id]"
+          },
+          {
+            "line": 813,
+            "text": "        for edge, path in raw.items():"
+          },
+          {
+            "line": 829,
+            "text": "        if len(self._sessions) >= self._max_sessions:"
+          },
+          {
+            "line": 833,
+            "text": "        resident = sum(item.cache_bytes for item in self._sessions.values())"
+          },
+          {
+            "line": 834,
+            "text": "        if resident + session.cache_bytes > self._max_total_cache_bytes:"
+          },
+          {
+            "line": 839,
+            "text": "        self._sessions[session.id] = session"
+          },
+          {
+            "line": 842,
+            "text": "        resident = sum(item.cache_bytes for item in self._sessions.values())"
+          },
+          {
+            "line": 843,
+            "text": "        if resident + requested > self._max_total_cache_bytes:"
+          },
+          {
+            "line": 856,
+            "text": "            return self._sessions[cache]"
+          },
+          {
+            "line": 1112,
+            "text": "def _estimated_cache_bytes(runtime: _Runtime, tokens: int) -> int:"
+          }
+        ]
+      }
+    }
+  },
+  "2518292": {
+    "config": {
+      "CUDA_VISIBLE_DEVICES": "7",
+      "HF_HOME": "/dev/shm/onetriangle-qwen-cache",
+      "ONETRIANGLE_MAX_SESSIONS": "4",
+      "ONETRIANGLE_MAX_CACHE_BYTES": "4294967296",
+      "ONETRIANGLE_MODELS": "{\"qwen3-8b\":{\"model_id\":\"Qwen/Qwen3-8B\",\"revision\":\"b968826d9c46dd6066d109eabc6255188de91218\",\"device\":\"cpu\",\"thinking\":true,\"label\":\"Qwen3 8B CPU source\"},\"qwen3-32b\":{\"model_id\":\"Qwen/Qwen3-32B\",\"revision\":\"9216db5781bf21249d130ec9da846c4624c16137\",\"device\":\"cuda:0\",\"thinking\":true,\"label\":\"Qwen3 32B no-context target\"}}"
+    },
+    "source": {
+      "demos/onetriangle-transfer/server.py": {
+        "sha256": "9ea0684546f88f82fb1bfc7ee8781ba90ff135695b4d2cc5cb35d8a5c54c6fd5",
+        "selected_lines": [
+          {
+            "line": 23,
+            "text": "ACTIONS = {\"prefill\", \"transfer\", \"decode\", \"delete\"}"
+          },
+          {
+            "line": 231,
+            "text": "            with self.log_lock, (self.results / \"events.jsonl\").open(\"a\") as stream:"
+          },
+          {
+            "line": 292,
+            "text": "    def do_GET(self):"
+          },
+          {
+            "line": 296,
+            "text": "            if path in {\"/\", \"/index.html\"}:"
+          },
+          {
+            "line": 300,
+            "text": "            if path in {\"/api/health\", \"/api/models\"}:"
+          },
+          {
+            "line": 302,
+            "text": "            if path == \"/api/results\":"
+          },
+          {
+            "line": 340,
+            "text": "            if path == \"/api/qasper\":"
+          }
+        ]
+      },
+      "demos/onetriangle-transfer/engine.py": {
+        "sha256": "962952889ae7d4a83773021a13a5bbe6a6fe13a3793677f1c873a437f64b20e2",
+        "selected_lines": [
+          {
+            "line": 4,
+            "text": "``transfer``, ``decode``, and ``delete``.  Sessions are immutable snapshots;"
+          },
+          {
+            "line": 64,
+            "text": "class CacheSession:"
+          },
+          {
+            "line": 78,
+            "text": "    def cache_bytes(self) -> int:"
+          },
+          {
+            "line": 156,
+            "text": "        max_total_cache_bytes: int | None = None,"
+          },
+          {
+            "line": 188,
+            "text": "        self._max_total_cache_bytes = _positive_limit("
+          },
+          {
+            "line": 189,
+            "text": "            \"max_total_cache_bytes\","
+          },
+          {
+            "line": 190,
+            "text": "            max_total_cache_bytes,"
+          },
+          {
+            "line": 198,
+            "text": "        self._sessions: dict[str, CacheSession] = {}"
+          },
+          {
+            "line": 227,
+            "text": "                \"sessions\": len(self._sessions),"
+          },
+          {
+            "line": 228,
+            "text": "                \"cache_bytes\": sum("
+          },
+          {
+            "line": 229,
+            "text": "                    item.cache_bytes for item in self._sessions.values()"
+          },
+          {
+            "line": 278,
+            "text": "            self._reserve_bytes(_estimated_cache_bytes(runtime, len(ids)))"
+          },
+          {
+            "line": 299,
+            "text": "                \"cache_bytes\": session.cache_bytes,"
+          },
+          {
+            "line": 348,
+            "text": "            predicted_bytes = _estimated_cache_bytes("
+          },
+          {
+            "line": 354,
+            "text": "                self._reserve_bytes(2 * original.cache_bytes + 2 * predicted_bytes)"
+          },
+          {
+            "line": 445,
+            "text": "                \"cache_bytes\": session.cache_bytes,"
+          },
+          {
+            "line": 503,
+            "text": "            self._reserve_bytes(_estimated_cache_bytes(runtime, total_budget))"
+          },
+          {
+            "line": 583,
+            "text": "            del self._sessions[session.id]"
+          },
+          {
+            "line": 813,
+            "text": "        for edge, path in raw.items():"
+          },
+          {
+            "line": 829,
+            "text": "        if len(self._sessions) >= self._max_sessions:"
+          },
+          {
+            "line": 833,
+            "text": "        resident = sum(item.cache_bytes for item in self._sessions.values())"
+          },
+          {
+            "line": 834,
+            "text": "        if resident + session.cache_bytes > self._max_total_cache_bytes:"
+          },
+          {
+            "line": 839,
+            "text": "        self._sessions[session.id] = session"
+          },
+          {
+            "line": 842,
+            "text": "        resident = sum(item.cache_bytes for item in self._sessions.values())"
+          },
+          {
+            "line": 843,
+            "text": "        if resident + requested > self._max_total_cache_bytes:"
+          },
+          {
+            "line": 856,
+            "text": "            return self._sessions[cache]"
+          },
+          {
+            "line": 1112,
+            "text": "def _estimated_cache_bytes(runtime: _Runtime, tokens: int) -> int:"
+          }
+        ]
+      }
+    }
+  },
+  "app_release": "/home/ubuntu/apps/onetriangle/releases/34c2d9499979f51008fabbc713827da00abef82a",
+  "backend_files": [],
+  "persistence_code": {},
+  "/etc/cloudflared/config.yml": [
+    "  - hostname: a0649c8d374d49fe9e9d1b536d0cdd9b-0.lambdaspaces.com",
+    "    path: ^/ingomoney.*",
+    "    service: http://127.0.0.1:4173",
+    "  - hostname: a0649c8d374d49fe9e9d1b536d0cdd9b-0.lambdaspaces.com",
+    "    path: ^/v1/.*",
+    "    service: http://127.0.0.1:8080",
+    "  - hostname: a0649c8d374d49fe9e9d1b536d0cdd9b-0.lambdaspaces.com",
+    "    service: http://localhost:7000",
+    "  - service: http_status:404"
+  ],
+  "/etc/cloudflared/deepseek-api.yml": [],
+  "/etc/inference_files": "/etc/inference/video-worker-known-hosts 157 bytes\n",
+  "/etc/cloudflared_files": "/etc/cloudflared/config.yml.pre-api-trytrust 374 bytes\n/etc/cloudflared/config.yml 499 bytes\n/etc/cloudflared/config.yml.pre-onetriangle-20260925 374 bytes\n/etc/cloudflared/config.yml.pre-remove-api-conflict 439 bytes\n/etc/cloudflared/deepseek-api.yml 16 bytes\n/etc/cloudflared/jupyter-tunnel.json 265 bytes\n/etc/cloudflared/deepseek-api.token 185 bytes\n/etc/cloudflared/config.yml.pre-deepseek-gateway 255 bytes\n",
+  "/home/ubuntu/apps/onetriangle_files": "/home/ubuntu/apps/onetriangle/shared/frontend.env 292 bytes\n/home/ubuntu/apps/onetriangle/shared/deploy.lock 0 bytes\n/home/ubuntu/apps/onetriangle/shared/current-revision 41 bytes\n/home/ubuntu/apps/onetriangle/shared/backend.env 3640 bytes\n"
+}

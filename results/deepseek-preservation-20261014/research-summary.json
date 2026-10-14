@@ -1,0 +1,785 @@
+{
+  "schema": "dense-latent-preserved-research-summary/v1",
+  "evidence": "campaign-status.json",
+  "evidence_sha256": "b9a262712859674a410b5eed966cb4447251e0307b3ffa748d24e0642258ba5e",
+  "observation_utc": "2026-10-14T20:12:37.352594+00:00",
+  "fresh_remote_check": false,
+  "completed_pairs": [
+    {
+      "pair": "qwen3-4b-to-8b",
+      "source": "Qwen/Qwen3-4B",
+      "target": "Qwen/Qwen3-8B",
+      "state_at_snapshot": "complete",
+      "engineering": false,
+      "protocol": {
+        "source": "Qwen/Qwen3-4B",
+        "target": "Qwen/Qwen3-8B",
+        "phase1_steps": 30000,
+        "phase2_steps": 2000,
+        "phase1_lr": 0.001,
+        "phase2_lr": 0.0001,
+        "phase1_warmup": 1000,
+        "max_source_tokens": 1024,
+        "max_trace_tokens": 2048,
+        "max_eval_tokens": 2048,
+        "effective_batch": 1,
+        "seed": 20261008,
+        "checkpoint_every": 1000,
+        "dev_every": 1000,
+        "dev_examples": 16,
+        "eval_limit_per_task": 0,
+        "engineering": false,
+        "phase1_loss_reduction": "sum",
+        "phase2_loss_reduction": "sum",
+        "receiver_checkpointing": true
+      },
+      "answer_scoring": "strict final extraction; exact rationals and bounded restricted SymPy grammar; not author-grader parity",
+      "models": {
+        "Qwen/Qwen3-4B": {
+          "revision": "1cfa9a7208912126459214e8b04321603b3df60c",
+          "path": "/home/ubuntu/dense-latent-replication-20261008/cache/hub/models--Qwen--Qwen3-4B/snapshots/1cfa9a7208912126459214e8b04321603b3df60c",
+          "shared_cache_read_only": false
+        },
+        "Qwen/Qwen3-8B": {
+          "revision": "b968826d9c46dd6066d109eabc6255188de91218",
+          "path": "/home/ubuntu/dense-latent-replication-20261008/pinned-models/Qwen3-8B/b968826d9c46dd6066d109eabc6255188de91218",
+          "shared_cache_read_only": false,
+          "copied_from_pinned_cache": "/dev/shm/onetriangle-qwen-cache/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218"
+        },
+        "Qwen/Qwen3-14B": {
+          "revision": "40c069824f4251a91eefaf281ebe4c544efd3e18",
+          "path": "/home/ubuntu/dense-latent-replication-20261008/cache/hub/models--Qwen--Qwen3-14B/snapshots/40c069824f4251a91eefaf281ebe4c544efd3e18",
+          "shared_cache_read_only": false
+        }
+      },
+      "benchmarks": {
+        "arc_challenge": {
+          "native": {
+            "correct": 1096,
+            "total": 1172,
+            "truncated": 0,
+            "invalid_answer": 0,
+            "median_source_inclusive_ttft_ms": 22.064675576984882,
+            "median_source_inclusive_total_ms": 2389.6613041870296,
+            "accuracy_percent": 93.51535836177474
+          },
+          "mapped_aware": {
+            "correct": 1095,
+            "total": 1172,
+            "truncated": 4,
+            "invalid_answer": 2,
+            "median_source_inclusive_ttft_ms": 66.08769716694951,
+            "median_source_inclusive_total_ms": 6372.747081331909,
+            "accuracy_percent": 93.43003412969283
+          },
+          "mapped_unaware": {
+            "correct": 1077,
+            "total": 1172,
+            "truncated": 5,
+            "invalid_answer": 4,
+            "median_source_inclusive_ttft_ms": 66.25061063095927,
+            "median_source_inclusive_total_ms": 6208.102453034371,
+            "accuracy_percent": 91.89419795221843
+          },
+          "no_source": {
+            "correct": 0,
+            "total": 1172,
+            "truncated": 0,
+            "invalid_answer": 0,
+            "median_source_inclusive_ttft_ms": 22.87791296839714,
+            "median_source_inclusive_total_ms": 2235.722044482827,
+            "accuracy_percent": 0.0
+          },
+          "wrong_cache_unaware": {
+            "correct": 261,
+            "total": 1172,
+            "method": "cyclic derangement; reuse identical greedy unaware inference",
+            "accuracy_percent": 22.269624573378838
+          }
+        },
+        "gsm8k": {
+          "native": {
+            "correct": 1192,
+            "total": 1319,
+            "truncated": 0,
+            "invalid_answer": 0,
+            "median_source_inclusive_ttft_ms": 22.023282013833523,
+            "median_source_inclusive_total_ms": 2714.4685816019773,
+            "accuracy_percent": 90.37149355572403
+          },
+          "mapped_aware": {
+            "correct": 1217,
+            "total": 1319,
+            "truncated": 2,
+            "invalid_answer": 2,
+            "median_source_inclusive_ttft_ms": 65.88701158761978,
+            "median_source_inclusive_total_ms": 4468.97451300174,
+            "accuracy_percent": 92.26686884003033
+          },
+          "mapped_unaware": {
+            "correct": 1188,
+            "total": 1319,
+            "truncated": 0,
+            "invalid_answer": 0,
+            "median_source_inclusive_ttft_ms": 65.93670323491096,
+            "median_source_inclusive_total_ms": 4402.243503369391,
+            "accuracy_percent": 90.06823351023503
+          },
+          "no_source": {
+            "correct": 0,
+            "total": 1319,
+            "truncated": 0,
+            "invalid_answer": 0,
+            "median_source_inclusive_ttft_ms": 22.633332759141922,
+            "median_source_inclusive_total_ms": 3153.5445880144835,
+            "accuracy_percent": 0.0
+          },
+          "wrong_cache_unaware": {
+            "correct": 14,
+            "total": 1319,
+            "method": "cyclic derangement; reuse identical greedy unaware inference",
+            "accuracy_percent": 1.061410159211524
+          }
+        },
+        "math500": {
+          "native": {
+            "correct": 253,
+            "total": 500,
+            "truncated": 24,
+            "invalid_answer": 26,
+            "median_source_inclusive_ttft_ms": 22.15581014752388,
+            "median_source_inclusive_total_ms": 8060.9017834067345,
+            "accuracy_percent": 50.6
+          },
+          "mapped_aware": {
+            "correct": 330,
+            "total": 500,
+            "truncated": 27,
+            "invalid_answer": 26,
+            "median_source_inclusive_ttft_ms": 68.03114898502827,
+            "median_source_inclusive_total_ms": 11508.767729159445,
+            "accuracy_percent": 66.0
+          },
+          "mapped_unaware": {
+            "correct": 322,
+            "total": 500,
+            "truncated": 27,
+            "invalid_answer": 28,
+            "median_source_inclusive_ttft_ms": 67.88301235064864,
+            "median_source_inclusive_total_ms": 11515.640990342945,
+            "accuracy_percent": 64.4
+          },
+          "no_source": {
+            "correct": 0,
+            "total": 500,
+            "truncated": 0,
+            "invalid_answer": 0,
+            "median_source_inclusive_ttft_ms": 22.074095904827118,
+            "median_source_inclusive_total_ms": 2826.1289866641164,
+            "accuracy_percent": 0.0
+          },
+          "wrong_cache_unaware": {
+            "correct": 4,
+            "total": 500,
+            "method": "cyclic derangement; reuse identical greedy unaware inference",
+            "accuracy_percent": 0.8
+          }
+        },
+        "medqa": {
+          "native": {
+            "correct": 889,
+            "total": 1273,
+            "truncated": 1,
+            "invalid_answer": 6,
+            "median_source_inclusive_ttft_ms": 22.019068710505962,
+            "median_source_inclusive_total_ms": 4254.733882844448,
+            "accuracy_percent": 69.83503534956795
+          },
+          "mapped_aware": {
+            "correct": 892,
+            "total": 1273,
+            "truncated": 62,
+            "invalid_answer": 10,
+            "median_source_inclusive_ttft_ms": 69.78845223784447,
+            "median_source_inclusive_total_ms": 13401.763225905597,
+            "accuracy_percent": 70.07069913589945
+          },
+          "mapped_unaware": {
+            "correct": 839,
+            "total": 1273,
+            "truncated": 31,
+            "invalid_answer": 14,
+            "median_source_inclusive_ttft_ms": 70.1859537512064,
+            "median_source_inclusive_total_ms": 12185.639721341431,
+            "accuracy_percent": 65.90730557737628
+          },
+          "no_source": {
+            "correct": 0,
+            "total": 1273,
+            "truncated": 0,
+            "invalid_answer": 0,
+            "median_source_inclusive_ttft_ms": 22.035013884305954,
+            "median_source_inclusive_total_ms": 2108.238651417196,
+            "accuracy_percent": 0.0
+          },
+          "wrong_cache_unaware": {
+            "correct": 336,
+            "total": 1273,
+            "method": "cyclic derangement; reuse identical greedy unaware inference",
+            "accuracy_percent": 26.394344069128046
+          }
+        },
+        "mmlu_redux": {
+          "native": {
+            "correct": 4521,
+            "total": 5620,
+            "truncated": 8,
+            "invalid_answer": 7,
+            "median_source_inclusive_ttft_ms": 22.16249518096447,
+            "median_source_inclusive_total_ms": 2974.8639916069806,
+            "accuracy_percent": 80.44483985765125
+          },
+          "mapped_aware": {
+            "correct": 4564,
+            "total": 5620,
+            "truncated": 63,
+            "invalid_answer": 37,
+            "median_source_inclusive_ttft_ms": 67.14318785816431,
+            "median_source_inclusive_total_ms": 7796.297575812787,
+            "accuracy_percent": 81.20996441281139
+          },
+          "mapped_unaware": {
+            "correct": 4429,
+            "total": 5620,
+            "truncated": 44,
+            "invalid_answer": 33,
+            "median_source_inclusive_ttft_ms": 67.09373416379094,
+            "median_source_inclusive_total_ms": 7504.9565769732,
+            "accuracy_percent": 78.80782918149467
+          },
+          "no_source": {
+            "correct": 0,
+            "total": 5620,
+            "truncated": 0,
+            "invalid_answer": 0,
+            "median_source_inclusive_ttft_ms": 22.568288259208202,
+            "median_source_inclusive_total_ms": 2131.347338669002,
+            "accuracy_percent": 0.0
+          },
+          "wrong_cache_unaware": {
+            "correct": 1445,
+            "total": 5620,
+            "method": "cyclic derangement; reuse identical greedy unaware inference",
+            "accuracy_percent": 25.71174377224199
+          }
+        },
+        "openbookqa": {
+          "native": {
+            "correct": 457,
+            "total": 500,
+            "truncated": 0,
+            "invalid_answer": 1,
+            "median_source_inclusive_ttft_ms": 22.082544397562742,
+            "median_source_inclusive_total_ms": 2054.9365105107427,
+            "accuracy_percent": 91.4
+          },
+          "mapped_aware": {
+            "correct": 455,
+            "total": 500,
+            "truncated": 2,
+            "invalid_answer": 2,
+            "median_source_inclusive_ttft_ms": 65.60282688587904,
+            "median_source_inclusive_total_ms": 5179.389629047364,
+            "accuracy_percent": 91.0
+          },
+          "mapped_unaware": {
+            "correct": 446,
+            "total": 500,
+            "truncated": 2,
+            "invalid_answer": 2,
+            "median_source_inclusive_ttft_ms": 65.81762572750449,
+            "median_source_inclusive_total_ms": 4918.667416088283,
+            "accuracy_percent": 89.2
+          },
+          "no_source": {
+            "correct": 0,
+            "total": 500,
+            "truncated": 0,
+            "invalid_answer": 0,
+            "median_source_inclusive_ttft_ms": 21.961835213005543,
+            "median_source_inclusive_total_ms": 1371.709080412984,
+            "accuracy_percent": 0.0
+          },
+          "wrong_cache_unaware": {
+            "correct": 116,
+            "total": 500,
+            "method": "cyclic derangement; reuse identical greedy unaware inference",
+            "accuracy_percent": 23.2
+          }
+        }
+      },
+      "micro": {
+        "native": {
+          "correct": 8408,
+          "total": 10384,
+          "accuracy_percent": 80.97072419106317
+        },
+        "mapped_aware": {
+          "correct": 8553,
+          "total": 10384,
+          "accuracy_percent": 82.36710323574731
+        },
+        "mapped_unaware": {
+          "correct": 8301,
+          "total": 10384,
+          "accuracy_percent": 79.94029275808937
+        },
+        "no_source": {
+          "correct": 0,
+          "total": 10384,
+          "accuracy_percent": 0.0
+        },
+        "wrong_cache_unaware": {
+          "correct": 2176,
+          "total": 10384,
+          "accuracy_percent": 20.955315870570107
+        }
+      },
+      "raw_row_integrity": {
+        "lines": 10384,
+        "valid_json": 10384,
+        "invalid_json": 0,
+        "bytes": 413562982
+      }
+    },
+    {
+      "pair": "qwen3-8b-to-4b",
+      "source": "Qwen/Qwen3-8B",
+      "target": "Qwen/Qwen3-4B",
+      "state_at_snapshot": "complete",
+      "engineering": false,
+      "protocol": {
+        "source": "Qwen/Qwen3-8B",
+        "target": "Qwen/Qwen3-4B",
+        "phase1_steps": 30000,
+        "phase2_steps": 2000,
+        "phase1_lr": 0.001,
+        "phase2_lr": 0.0001,
+        "phase1_warmup": 1000,
+        "max_source_tokens": 1024,
+        "max_trace_tokens": 2048,
+        "max_eval_tokens": 2048,
+        "effective_batch": 1,
+        "seed": 20261008,
+        "checkpoint_every": 1000,
+        "dev_every": 1000,
+        "dev_examples": 16,
+        "eval_limit_per_task": 0,
+        "engineering": false,
+        "phase1_loss_reduction": "sum",
+        "phase2_loss_reduction": "sum",
+        "receiver_checkpointing": true
+      },
+      "answer_scoring": "strict final extraction; exact rationals and bounded restricted SymPy grammar; not author-grader parity",
+      "models": {
+        "Qwen/Qwen3-4B": {
+          "revision": "1cfa9a7208912126459214e8b04321603b3df60c",
+          "path": "/home/ubuntu/dense-latent-replication-20261008/cache/hub/models--Qwen--Qwen3-4B/snapshots/1cfa9a7208912126459214e8b04321603b3df60c",
+          "shared_cache_read_only": false
+        },
+        "Qwen/Qwen3-8B": {
+          "revision": "b968826d9c46dd6066d109eabc6255188de91218",
+          "path": "/home/ubuntu/dense-latent-replication-20261008/pinned-models/Qwen3-8B/b968826d9c46dd6066d109eabc6255188de91218",
+          "shared_cache_read_only": false,
+          "copied_from_pinned_cache": "/dev/shm/onetriangle-qwen-cache/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218"
+        },
+        "Qwen/Qwen3-14B": {
+          "revision": "40c069824f4251a91eefaf281ebe4c544efd3e18",
+          "path": "/home/ubuntu/dense-latent-replication-20261008/cache/hub/models--Qwen--Qwen3-14B/snapshots/40c069824f4251a91eefaf281ebe4c544efd3e18",
+          "shared_cache_read_only": false
+        }
+      },
+      "benchmarks": {
+        "arc_challenge": {
+          "native": {
+            "correct": 1069,
+            "total": 1172,
+            "truncated": 0,
+            "invalid_answer": 0,
+            "median_source_inclusive_ttft_ms": 21.65238279849291,
+            "median_source_inclusive_total_ms": 1608.1525539048016,
+            "accuracy_percent": 91.21160409556315
+          },
+          "mapped_aware": {
+            "correct": 1086,
+            "total": 1172,
+            "truncated": 3,
+            "invalid_answer": 3,
+            "median_source_inclusive_ttft_ms": 65.80428685992956,
+            "median_source_inclusive_total_ms": 5999.115387909114,
+            "accuracy_percent": 92.66211604095564
+          },
+          "mapped_unaware": {
+            "correct": 1072,
+            "total": 1172,
+            "truncated": 3,
+            "invalid_answer": 3,
+            "median_source_inclusive_ttft_ms": 65.87621476501226,
+            "median_source_inclusive_total_ms": 5717.654960695654,
+            "accuracy_percent": 91.46757679180887
+          },
+          "no_source": {
+            "correct": 0,
+            "total": 1172,
+            "truncated": 0,
+            "invalid_answer": 0,
+            "median_source_inclusive_ttft_ms": 21.509739570319653,
+            "median_source_inclusive_total_ms": 2380.5349227041006,
+            "accuracy_percent": 0.0
+          },
+          "wrong_cache_unaware": {
+            "correct": 281,
+            "total": 1172,
+            "method": "cyclic derangement; reuse identical greedy unaware inference",
+            "accuracy_percent": 23.976109215017065
+          }
+        },
+        "gsm8k": {
+          "native": {
+            "correct": 1154,
+            "total": 1319,
+            "truncated": 0,
+            "invalid_answer": 0,
+            "median_source_inclusive_ttft_ms": 21.593314595520496,
+            "median_source_inclusive_total_ms": 2345.3392265364528,
+            "accuracy_percent": 87.49052312357847
+          },
+          "mapped_aware": {
+            "correct": 1150,
+            "total": 1319,
+            "truncated": 1,
+            "invalid_answer": 1,
+            "median_source_inclusive_ttft_ms": 65.64318295568228,
+            "median_source_inclusive_total_ms": 5547.275939024985,
+            "accuracy_percent": 87.18726307808946
+          },
+          "mapped_unaware": {
+            "correct": 1159,
+            "total": 1319,
+            "truncated": 5,
+            "invalid_answer": 6,
+            "median_source_inclusive_ttft_ms": 65.76075870543718,
+            "median_source_inclusive_total_ms": 5613.599422387779,
+            "accuracy_percent": 87.86959818043972
+          },
+          "no_source": {
+            "correct": 20,
+            "total": 1319,
+            "truncated": 0,
+            "invalid_answer": 0,
+            "median_source_inclusive_ttft_ms": 21.800349466502666,
+            "median_source_inclusive_total_ms": 2201.8518149852753,
+            "accuracy_percent": 1.5163002274450341
+          },
+          "wrong_cache_unaware": {
+            "correct": 13,
+            "total": 1319,
+            "method": "cyclic derangement; reuse identical greedy unaware inference",
+            "accuracy_percent": 0.9855951478392722
+          }
+        },
+        "math500": {
+          "native": {
+            "correct": 236,
+            "total": 500,
+            "truncated": 26,
+            "invalid_answer": 32,
+            "median_source_inclusive_ttft_ms": 21.684426348656416,
+            "median_source_inclusive_total_ms": 6959.711374714971,
+            "accuracy_percent": 47.2
+          },
+          "mapped_aware": {
+            "correct": 178,
+            "total": 500,
+            "truncated": 46,
+            "invalid_answer": 44,
+            "median_source_inclusive_ttft_ms": 67.23562488332391,
+            "median_source_inclusive_total_ms": 10813.328340649605,
+            "accuracy_percent": 35.6
+          },
+          "mapped_unaware": {
+            "correct": 211,
+            "total": 500,
+            "truncated": 35,
+            "invalid_answer": 34,
+            "median_source_inclusive_ttft_ms": 67.08225142210722,
+            "median_source_inclusive_total_ms": 10764.026675373316,
+            "accuracy_percent": 42.2
+          },
+          "no_source": {
+            "correct": 0,
+            "total": 500,
+            "truncated": 0,
+            "invalid_answer": 500,
+            "median_source_inclusive_ttft_ms": 21.567377261817455,
+            "median_source_inclusive_total_ms": 976.2881947681308,
+            "accuracy_percent": 0.0
+          },
+          "wrong_cache_unaware": {
+            "correct": 3,
+            "total": 500,
+            "method": "cyclic derangement; reuse identical greedy unaware inference",
+            "accuracy_percent": 0.6
+          }
+        },
+        "medqa": {
+          "native": {
+            "correct": 805,
+            "total": 1273,
+            "truncated": 2,
+            "invalid_answer": 4,
+            "median_source_inclusive_ttft_ms": 21.90994005650282,
+            "median_source_inclusive_total_ms": 3177.905977703631,
+            "accuracy_percent": 63.236449332285936
+          },
+          "mapped_aware": {
+            "correct": 838,
+            "total": 1273,
+            "truncated": 8,
+            "invalid_answer": 10,
+            "median_source_inclusive_ttft_ms": 69.71568800508976,
+            "median_source_inclusive_total_ms": 12691.996754147112,
+            "accuracy_percent": 65.82875098193244
+          },
+          "mapped_unaware": {
+            "correct": 820,
+            "total": 1273,
+            "truncated": 19,
+            "invalid_answer": 15,
+            "median_source_inclusive_ttft_ms": 69.87114995718002,
+            "median_source_inclusive_total_ms": 12098.57785794884,
+            "accuracy_percent": 64.41476826394344
+          },
+          "no_source": {
+            "correct": 0,
+            "total": 1273,
+            "truncated": 0,
+            "invalid_answer": 1273,
+            "median_source_inclusive_ttft_ms": 21.509433165192604,
+            "median_source_inclusive_total_ms": 662.8355942666531,
+            "accuracy_percent": 0.0
+          },
+          "wrong_cache_unaware": {
+            "correct": 333,
+            "total": 1273,
+            "method": "cyclic derangement; reuse identical greedy unaware inference",
+            "accuracy_percent": 26.158680282796542
+          }
+        },
+        "mmlu_redux": {
+          "native": {
+            "correct": 4290,
+            "total": 5620,
+            "truncated": 8,
+            "invalid_answer": 11,
+            "median_source_inclusive_ttft_ms": 21.834872663021088,
+            "median_source_inclusive_total_ms": 2351.973097771406,
+            "accuracy_percent": 76.33451957295374
+          },
+          "mapped_aware": {
+            "correct": 4441,
+            "total": 5620,
+            "truncated": 52,
+            "invalid_answer": 68,
+            "median_source_inclusive_ttft_ms": 66.71317666769028,
+            "median_source_inclusive_total_ms": 8151.378774549812,
+            "accuracy_percent": 79.02135231316726
+          },
+          "mapped_unaware": {
+            "correct": 4369,
+            "total": 5620,
+            "truncated": 55,
+            "invalid_answer": 61,
+            "median_source_inclusive_ttft_ms": 66.71777926385403,
+            "median_source_inclusive_total_ms": 7793.664923869073,
+            "accuracy_percent": 77.74021352313167
+          },
+          "no_source": {
+            "correct": 0,
+            "total": 5620,
+            "truncated": 0,
+            "invalid_answer": 0,
+            "median_source_inclusive_ttft_ms": 21.91068511456251,
+            "median_source_inclusive_total_ms": 2254.8466892912984,
+            "accuracy_percent": 0.0
+          },
+          "wrong_cache_unaware": {
+            "correct": 1435,
+            "total": 5620,
+            "method": "cyclic derangement; reuse identical greedy unaware inference",
+            "accuracy_percent": 25.533807829181494
+          }
+        },
+        "openbookqa": {
+          "native": {
+            "correct": 432,
+            "total": 500,
+            "truncated": 0,
+            "invalid_answer": 0,
+            "median_source_inclusive_ttft_ms": 21.636396180838346,
+            "median_source_inclusive_total_ms": 2078.185012098402,
+            "accuracy_percent": 86.4
+          },
+          "mapped_aware": {
+            "correct": 442,
+            "total": 500,
+            "truncated": 0,
+            "invalid_answer": 0,
+            "median_source_inclusive_ttft_ms": 64.37910394743085,
+            "median_source_inclusive_total_ms": 5512.097342405468,
+            "accuracy_percent": 88.4
+          },
+          "mapped_unaware": {
+            "correct": 443,
+            "total": 500,
+            "truncated": 2,
+            "invalid_answer": 2,
+            "median_source_inclusive_ttft_ms": 64.59703203290701,
+            "median_source_inclusive_total_ms": 5197.772161103785,
+            "accuracy_percent": 88.6
+          },
+          "no_source": {
+            "correct": 0,
+            "total": 500,
+            "truncated": 0,
+            "invalid_answer": 0,
+            "median_source_inclusive_ttft_ms": 21.92631457000971,
+            "median_source_inclusive_total_ms": 1810.7843715697527,
+            "accuracy_percent": 0.0
+          },
+          "wrong_cache_unaware": {
+            "correct": 123,
+            "total": 500,
+            "method": "cyclic derangement; reuse identical greedy unaware inference",
+            "accuracy_percent": 24.6
+          }
+        }
+      },
+      "micro": {
+        "native": {
+          "correct": 7986,
+          "total": 10384,
+          "accuracy_percent": 76.90677966101696
+        },
+        "mapped_aware": {
+          "correct": 8135,
+          "total": 10384,
+          "accuracy_percent": 78.34167950693374
+        },
+        "mapped_unaware": {
+          "correct": 8074,
+          "total": 10384,
+          "accuracy_percent": 77.7542372881356
+        },
+        "no_source": {
+          "correct": 20,
+          "total": 10384,
+          "accuracy_percent": 0.1926040061633282
+        },
+        "wrong_cache_unaware": {
+          "correct": 2188,
+          "total": 10384,
+          "accuracy_percent": 21.070878274268104
+        }
+      },
+      "raw_row_integrity": {
+        "lines": 10384,
+        "valid_json": 10384,
+        "invalid_json": 0,
+        "bytes": 408925700
+      }
+    }
+  ],
+  "partial_pair": {
+    "pair": "qwen3-4b-to-14b",
+    "source": "Qwen/Qwen3-4B",
+    "target": "Qwen/Qwen3-14B",
+    "state_at_snapshot": "evaluating",
+    "last_progress": {
+      "time": 1792008631.8510385,
+      "phase": "evaluating",
+      "source": "Qwen/Qwen3-4B",
+      "target": "Qwen/Qwen3-14B",
+      "benchmark": "arc_challenge",
+      "row": 451,
+      "total": 1172
+    },
+    "last_progress_utc": "2026-10-14T20:10:31.851038+00:00",
+    "checkpoint": {
+      "stage": "phase2",
+      "step": 2000,
+      "file": "/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/pairs/qwen3-4b-to-14b/latest.pt",
+      "bytes": 4043271557,
+      "time": 1791999639.720979
+    },
+    "raw_row_integrity": {
+      "lines": 457,
+      "valid_json": 457,
+      "invalid_json": 0,
+      "bytes": 14368873
+    },
+    "checkpoint_files": [
+      {
+        "name": "latest.pt",
+        "bytes": 4043271557,
+        "mtime": "2026-10-14T17:40:38.384680+00:00",
+        "is_dir": false
+      },
+      {
+        "name": "phase1-final.pt",
+        "bytes": 1347757908,
+        "mtime": "2026-10-14T13:44:50.560093+00:00",
+        "is_dir": false
+      },
+      {
+        "name": "phase2-final.pt",
+        "bytes": 1347757908,
+        "mtime": "2026-10-14T17:40:42.153610+00:00",
+        "is_dir": false
+      }
+    ],
+    "quality_result": null,
+    "reason": "No completed aggregate report exists; no partial quality estimate derived from incomplete JSONL tail."
+  },
+  "not_started_at_snapshot": [
+    "Qwen/Qwen3-8B -> Qwen/Qwen3-14B",
+    "Qwen/Qwen3-14B -> Qwen/Qwen3-4B",
+    "Qwen/Qwen3-14B -> Qwen/Qwen3-8B"
+  ],
+  "caveats": [
+    "Counts copied from saved remote evaluation reports; original answers were not independently rescored in this extraction.",
+    "One training seed, 20261008; no confidence intervals or seed variability estimated here.",
+    "Full-budget generation protocol (30000 reconstruction + 2000 generation updates) differs from the 128-question/256+32-update dense ladder pilot.",
+    "Mapped-aware and native receiver prompts include the question; mapped-unaware receiver prompts do not. Scores from aware versus unaware do not isolate identical receiver inputs.",
+    "Wrong-cache unaware control reuses another question's deterministic unaware generation via a cyclic derangement; this is not a separately rerun inference condition.",
+    "MMLU Redux denominator is 5620 scorable cases; 80 ambiguous rows excluded from 5700 original records.",
+    "No-source uses task-only greedy prompting and reuses identical outputs within each task; low no-source counts are specific to this protocol.",
+    "Micro averages weight questions, so MMLU Redux dominates; repeated arms are not independent questions.",
+    "Source-inclusive latency medians are reported per task and arm; no endpoint throughput or common-answer-length speedup is established.",
+    "Training checkpoints and JSONL resume are source-supported; preservation snapshot did not test checkpoint restore or backup completeness.",
+    "This historical snapshot is not a claim that work remains running now."
+  ],
+  "resume_references": {
+    "review": "campaign-review.md",
+    "remote_root_at_snapshot": "/home/ubuntu/dense-latent-replication-20261008",
+    "important_relative_paths": [
+      "campaign-full-v001",
+      "source-v006",
+      "data-v004",
+      "models-scientific.json",
+      "pinned-models/Qwen3-8B",
+      "cache/hub"
+    ],
+    "status": "Requires post-stop backup/checksum and restore verification; original absolute paths may later be cleaned."
+  }
+}

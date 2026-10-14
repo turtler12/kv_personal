@@ -1,0 +1,25 @@
+{
+  "destination": "/lambda/nfs/host-deepseek-flash/preserved-deepseek-host-20261014",
+  "initial_roots": [
+    "/home/ubuntu/dense-latent-replication-20261008",
+    "/home/ubuntu/onetriangle-model-images-20261010",
+    "/home/ubuntu/batch-token-experiment-20260823T204217Z",
+    "/home/ubuntu/deepseek_fullkv_image",
+    "/home/ubuntu/deepseek_latency_campaign",
+    "/home/ubuntu/onetriangle-qwen-generalization-20261004",
+    "/home/ubuntu/onetriangle-inference-endpoint-20261007",
+    "/home/ubuntu/deepseek-gateway-65321b3",
+    "/home/ubuntu/qwen-ministral-long-context-20261007",
+    "/home/ubuntu/musique-structured-calibration-v1",
+    "/home/ubuntu/onetriangle-recovery",
+    "/home/ubuntu/dense-kv-ablation-20261009",
+    "/home/ubuntu/deepseek_fullkv_patch",
+    "/home/ubuntu/deepseek_kv_transfer_campaign",
+    "/home/ubuntu/deepseek_ssm_campaign",
+    "/home/ubuntu/batch-token-32768-experiment-20260823T210551Z",
+    "/home/ubuntu/dense-ladder-20261008",
+    "/home/ubuntu/cross-family-scale72-20261003"
+  ],
+  "status": "prepared; no deletion authorized by this script",
+  "scope": "Research trees excluding credentials, Git metadata, archives and database files pending separate review; consistent SQLite backup is separate."
+}

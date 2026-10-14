@@ -1,6 +1,6 @@
 # Experiment progress — start here
 
-Updated 2026-10-14 after the seven-host cleanup. This is the entry point for the next research iteration. Read the relevant study note and its primary evidence before choosing a new run.
+Updated 2026-10-14 after the seven-host cleanup and during DeepSeek host preservation. This is the entry point for the next research iteration. Read the relevant study note and its primary evidence before choosing a new run.
 
 ## Research history
 
@@ -9,6 +9,10 @@ Updated 2026-10-14 after the seven-host cleanup. This is the entry point for the
 - [Earlier Qwen/MoE, Ultravox audio, Llama/Minitron and DeepSeek studies](experiment-memory/qwen-audio-and-early-studies.md)
 
 These notes distinguish measured findings, intermediate diagnostics, failed or invalid comparisons, and proposed next experiments. A completed process is not evidence that a scientific hypothesis passed. Compare quality and latency only within a matching dataset, split, sample count, context length, precision and timing protocol.
+
+## DeepSeek preservation in progress
+
+The eight-H100 host now has an explicitly approved private backup in progress; no cleanup has occurred there. See the [preservation status and remaining gates](../results/deepseek-preservation-20261014/README.md). The [new dense-latent findings](../results/deepseek-preservation-20261014/research-summary.md) preserve both completed 4B↔8B directions and the timestamped partial 4B→14B evaluation. Bulk checkpoints and captures are being copied outside Git; initial copy completion alone is not verification.
 
 ## What survived
 
