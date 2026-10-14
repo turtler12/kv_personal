@@ -15,6 +15,47 @@ Everything below is decided. If something is genuinely impossible as written, do
 what you changed and why in the report, and do not silently substitute.
 
 ---------------------------------------------------------------------------------------------------------------------
+## 0. Pod access (RunPod) — FILL IN BEFORE HANDING OFF
+
+```
+# ===== paste the pod's connection info here =====
+GPUs:                      7 × H200
+SSH via RunPod proxy:      ssh <POD_ID>-<NUM>@ssh.runpod.io -i ~/.ssh/id_ed25519
+SSH over exposed TCP:      ssh root@<IP> -p <PORT> -i ~/.ssh/id_ed25519
+Network volume mount:      /workspace            (fresh, empty)
+# ================================================
+```
+
+How to work with the pod (you run on a separate machine and drive the pod over SSH):
+- **Use the exposed-TCP command** for everything (it supports `scp`/`rsync`; the RunPod proxy does not, and the proxy
+  needs a TTY: `ssh -tt`). Add `-o BatchMode=yes -o ServerAliveInterval=60` to non-interactive commands.
+- **If the TCP login is refused ("Permission denied (publickey)")** while the proxy login works, the pod's
+  `~/.ssh/authorized_keys` lacks your key: log in through the proxy (`ssh -tt … @ssh.runpod.io`) and append the contents
+  of `~/.ssh/id_ed25519.pub` to `/root/.ssh/authorized_keys`, then retry TCP.
+- **Git on the pod** (GitHub key never leaves this machine): `eval $(ssh-agent -s); ssh-add ~/.ssh/id_ed25519_github;
+  ssh -A -p <PORT> -i ~/.ssh/id_ed25519 root@<IP> 'cd /opt/kv_cache && git pull --ff-only
+  ssh://git@ssh.github.com:443/TrustAI-Inc/kv_cache.git lily'`; kill the agent afterwards (`ssh-agent -k`). Commit and
+  push from this machine, then pull on the pod. Never edit code on the pod.
+- **Setup** (once; also after any pod restart, because `/dev/shm` is wiped): pipe the script from this checkout:
+  `ssh -A … 'KVT_ENV=/workspace/kvenv-gpu.sh bash -s 1.7B 8B 32B' < tools/setup_pod.sh` — clones `lily` to `/opt/kv_cache`,
+  builds the venv in `/opt/kv-venv`, downloads the pinned weights to `/dev/shm/hf-hub`, writes the env file
+  (`source /workspace/kvenv-gpu.sh` before every command on the pod). Check `df -h / /workspace /dev/shm`, `nproc`,
+  `free -g`, `nvidia-smi` and record them in the report.
+- **Long jobs:** start them detached on the pod (`nohup … > log 2>&1 < /dev/null & disown`) or through the queue
+  (`tools/qmulti.py run --gpus 0,1,2,3,4,5,6` under nohup); never rely on an SSH session staying open. Poll with short
+  SSH commands that read logs / `done.txt`; do not stream large outputs back.
+- **Stopping a job:** by PID (`pgrep -fa <pattern>` to find it, then `kill <pid>`), or via the queue's STOP file. Never
+  put `pkill -f <pattern>` inside an `ssh '...'` command line — the pattern matches the remote shell itself and kills
+  your own command; if you must, use a bracketed pattern (`pkill -f "[t]ools/trajectory.py"`).
+- **Where things live:** code `/opt/kv_cache` and venv `/opt/kv-venv` (local disk, 30 GB container disk — keep it
+  small); model weights `/dev/shm` (RAM); results, mappers, corpora on the network volume `/workspace` (persistent);
+  queue state `/root/q` (local; copy to `/workspace` before the pod stops). `/workspace` is a FUSE network volume: slow
+  listing, no hard links/chmod (see CLAUDE.md §2); large scratch belongs in `/dev/shm` only if RAM allows.
+- **Data out:** copy reports/small result files back with `scp -P <PORT>` (TCP only); large artifacts stay on `/workspace`.
+- **Before the pod stops:** copy the queue state and logs to `/workspace`, make sure every result is on `/workspace`,
+  commit + push code and the report.
+
+---------------------------------------------------------------------------------------------------------------------
 ## 1. What the sweep measures
 
 A **mapper** turns the small model's KV cache of a document into the big model's KV space; the big model then reads the
