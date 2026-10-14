@@ -69,7 +69,9 @@ MAX_DOC_TOKENS = 32_768
 # §3.2 table (approximate sizes of the whole pool = train + val): items, documents, tokens
 EXPECTED = {"zebralogic": (517, 517, 150_000), "quality": (3700, 215, 1_400_000), "contractnli": (8000, 480, 1_000_000),
             "longhealth": (200, 10, 110_000), "bamboo": (74, 25, 70_000), "longbench2": (19, 19, None),
-            "logiqa2": (12300, 11300, None), **{f"gsminf16k_op{op}": (None, None, None) for op in GSMINF_TASK_OPS}}
+            "logiqa2": (11594, 11434, 1_008_000), "gsminf16k_op8": (1017, 1017, 9_647_000),
+            "gsminf16k_op12": (504, 504, 4_707_000), "gsminf16k_op16": (478, 478, 4_229_000),
+            "gsminf16k_op20": (600, 600, 5_048_000)}
 _HEADERS = ("Contract:\n", "Paper:\n", "Document:\n", "Report:\n", "Article:\n", "Solve the following logic puzzle.\n\n")
 
 

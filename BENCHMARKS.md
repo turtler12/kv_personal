@@ -279,3 +279,128 @@ Answer:                                       <- reasoning off (then the letter 
 
 Think it through, then answer with the letter of the correct option, in the form "Answer: X".   <- reasoning on
 ```
+
+## 8B→32B suite (2026-10-14)
+
+A separate, small suite for the **8B→32B** pair: the benchmarks above leave 8B→32B no headroom
+(`reports/1014_8b32b_headroom_and_benchmarks.md`). Exactly three benchmarks; natives first, maps only for those that
+pass the native gate. Sweep spec (eval sets, regimes, budgets, batch sizes, gate, pilot, map recipe):
+**`instructions/1014_8b32b_suite.md`**.
+
+| benchmark | what it adds | regimes (ids) | eval set | clusters |
+|---|---|---|---|---|
+| **GSM-Infinite medium 16k** | multi-step arithmetic **over** a ~9k-token context of distractor equations (the answer must be computed, not looked up) | on: `gsminf16k_op<N>` (N\* chosen by the pilot from 8 / 12 / 16 / 20) | first 400 items of op level N\* (400 problems) | problems (= items) |
+| **LogiQA 2.0** | 4-option logical reasoning over a short passage (Qwen3 report MLogiQA 8B→32B: +11.5 off / +7.3 on) | off: `logiqa2` (letters), floor `logiqa2_qonly`; on: `logiqa2_think` | 500 test passages × 1 question | passages (= items) |
+| **LongBench v2 ≤28k** | hard real long-document QA at 10–28k tokens (the only 1013 benchmark with an unresolved 8B→32B gap: +.07 [−.04, +.18] thinking on) | off: `longbench2_28k`; on: `longbench2_28k_think` | all 97 (96 documents), as defined above | documents |
+
+Not in this suite: HellaSwag / PIQA / ARC, NeedleBench, and the other long-QA benchmarks (they remain the 1.7B→8B suite).
+
+**32B and thinking off.** With the raw `Answer:` cue the 32B puts only 6–51% of its next-token probability on the option
+letters (8B 73–96%; report 1014 §1.2), and its thinking-off LongBench v2 score (.42) is below its thinking-on score
+(.53). For 32B, thinking on is the primary regime; its thinking-off letter scores are lower bounds.
+
+### GSM-Infinite medium 16k (`gsminf16k_op<N>`)
+
+| field | value |
+|---|---|
+| what it tests | GSM-Infinite (Zhou et al., 2025, arXiv 2502.05252) "realistic, medium": a grade-school word problem generated from a computation graph with N operations (animals in zoos `crazy_zootopia`, schools/teachers `teachers_in_school`, film festivals `movie_festival_awards`; forward or reverse mode), its sentences mixed into ~9k tokens of other, equally plausible equations about the same entities (the "16k" length bucket of the generator). The model must find the relevant equations and compute the queried quantity — reasoning over the context, not retrieval |
+| source | `InfiniAILab/gsm_infinite_medium_16k` @ `8cb9273adcd16c648ce38de6e98dbe89b9c3cc55` (= the latest revision), one parquet per op level `data/ops_<N>-00000-of-00001.parquet`, N = 2…30; **license: not stated on the dataset card**. Leaderboard: `InfiniAILab/GSM-Infinite-Leaderboard` (no Qwen3, no thinking models at 16k) |
+| original splits | no train/val/test: one split per op level (rows: op 8 1,417, op 12 904, op 16 878, op 20 1,000); every row is its own problem with its own context (no context is shared; all solutions distinct); every row has a gold answer, and the gold (last `Answer: <int>` of the reference solution) equals the solution's last computed value on every row of ops 8 / 12 / 16 / 20 (`tools/suite32_stats.py gsminf`) |
+| eval set | `gsminf16k_op<N>` = the **first 400 items** of the level in the fixed hash order (sha256 of `"gsminf\0op<N>-<row>"`), i.e. a uniform pseudo-random sample of 400 independent problems; a first-N prefix (the n=100 pilot) is the first N of that order. Registered for N = 2…30; the op level N\* of the suite is chosen by the native pilot (spec §2) |
+| task pool | the level's items after the first 400 (`gsminf_pool(N)`; `kvt/taskdata.py` `gsminf16k_op<N>` for N ∈ {8, 12, 16, 20}): val = 10% (≥ 4, ≤ 100) by problem, train = the rest in a seed-0 order; op 8: 917 train / 100 val, op 12: 454 / 50, op 16: 430 / 48, op 20: 540 / 60; no pool problem shares a document key with the eval |
+| answer | a non-negative integer (eval answers: op 8 1–104, op 12 1–320, op 16 1–448, op 20 1–801); small values dominate: the most frequent eval answer covers .168 (op 8, "3") / .147 (op 12, "4") / .175 (op 16, "2") / .165 (op 20, "4") of items — the guess-the-mode floor |
+| document length (Qwen3 tokens, eval prefill span min / median / max) | op 8: 7,749 / 9,470 / 10,986; op 12: 7,084 / 9,354 / 10,424; op 16: 7,478 / 8,805 / 10,019; op 20: 6,855 / 8,403 / 9,617 (whole prompt +29 tokens; question-only prompt 29–36) |
+| questions per document | 1 |
+| regimes | thinking on only (free-form numeric answer; no letter scoring) |
+
+**Prompt, exactly as fed to the model** (Qwen3 chat template, thinking on). The context span (A prefills it) is the
+dataset's own instruction — its first user message, which also asks for step-by-step work and the `Answer: xxx`
+format — then `Problem:` and the problem; the tail (B) is the question and a format line. The dataset's system
+message ("You are a helpful assistant") is not used; its instruction and problem messages are joined into one turn.
+```
+<|im_start|>user
+Answer the questions below. Note: the total number of adult animals in one location refers to sum of all types of adult animals ever mentioned for the specific location throughout the problem EXCLUDING their number of newborn children. IMPORTANT: if the a type of animal is never mentioned for a location for that specific problem, assume its INEXISTENCE in that location (number in the location = 0). … Explain your calculation in the detailed step-by-step manner. Please first give out the arguments then the answer. Final answer needs to be presented in the format 'Answer: xxx', where xxx is the number you calculated.The following questions might be easier to solve by equations.
+
+Problem: The number of adult brown recluse spider in Moonlit Grotto equals the number of adult bear in Oakridge Riverside. The number of adult rainbow lorikeet in Gleaming Hollows equals the number of adult bear in Oakridge Riverside. The number of adult african bush elephant in Gleaming Hollows equals the difference between the number of adult bear in Cedar Valley and the number of adult racoon in Oakridge Riverside. …
+ … The number of adult parrotfish in Radiant Hollow equals the difference between the number of adult racoon in Cedar Valley and the number of adult racoon in Oakridge Riverside. The number of adult dragonfly in Aurora Depths equals the total number of adult animals in Oakridge Riverside.
+
+Question: How many adult racoon does Cedar Valley have?
+Present the final answer as 'Answer: xxx'.<|im_end|>
+<|im_start|>assistant
+```
+(`gsminf16k_op12` row 1 = `op12-186`, `crazy_zootopia`, reverse mode, gold **2**; problem cut for display. The
+instruction differs slightly by template and mode — reverse-mode problems add "The following questions might be easier
+to solve by equations.")
+
+| step | GSM-Infinite scoring (thinking on) |
+|---|---|
+| 1. generate | as the long-QA thinking-on scoring above: temperature 0.6, top-p 0.95, top-k 20, seed 0, one sample; first pass 4,096 new tokens, then the out-of-budget items once more at min(8,192, 32,768 − prompt); stop at `<\|im_end\|>` / `<\|endoftext\|>`; loop check every 256 tokens |
+| 2. answer text | the text after the last `</think>` (special tokens removed) |
+| 3. parse | the **last** match of `answer\s*(?:is)?\s*\**\s*[:：]\s*[*$\s]*(?:\\boxed\{\s*)?(?:\\text\{\s*)?(-?\d[\d,]*)` not followed by more digits / a decimal part (case-insensitive; `Answer: 11`, `**Answer:** 11`, `**Answer: 11**`, `Final Answer: $42$`, `answer: 1,234` → 1234, `Answer: \boxed{5}`); else the last `\boxed{…}` holding an integer; else no answer. `Answer: 3.5`, `The answer is 11` (no colon) → no answer (`tests/kvt/test_suite32.py`) |
+| 4. outcome / accuracy | `correct` iff the parsed integer equals the gold exactly; outcome classes and accuracy as the long-QA thinking-on table above |
+
+**Question-only floor (Bq).** The problem (context span) is dropped; the 32B sees only the question and the format
+line, so it can at best guess; the guess-the-mode rate above (.15–.18) is the expected ceiling of the floor.
+
+**How it differs from the other benchmarks:** exact integer answers (no options, no letter calibration), one
+independent context per item (clusters = items), difficulty tunable by the op count, unlimited disjoint training
+items from the same generator, and the context is needed by construction.
+
+### LogiQA 2.0 (`logiqa2`, `logiqa2_qonly`, `logiqa2_think`)
+
+| field | value |
+|---|---|
+| what it tests | LogiQA 2.0 (Liu et al., IEEE/ACM TASLP 31, 2023), MRC part: logical-reasoning multiple-choice questions from the Chinese Civil Service Entrance Examination and practice sets, re-translated to English by professional translators; each question asks what follows from, weakens, strengthens or summarises the reasoning of a short passage. Eval-set reasoning types (multi-label): sufficient-conditional 472, conjunctive 417, categorical 279, necessary-conditional 205, disjunctive 118 |
+| source | `datatune/LogiQA2.0` @ `edbf6440d36a03f715c0c9d479f421f2ece87d6a` (Hub mirror of github.com/csitfun/LogiQA2.0), raw JSON-lines files `MRC/{train,dev,test}.txt` (fields `id`, `text`, `question`, `options`, `answer` 0–3, `type`); **license: CC BY-NC-SA 4.0** per the official repository (the mirror's card says MIT) |
+| original splits | train 12,567 questions / 11,494 passages · dev 1,569 / 1,553 · test 1,572 / 1,547 (≤ 3 questions per passage); 4 options always; answers A/B/C/D test 347/384/417/424. The official train split repeats **205 test items verbatim** (and 222 test passages) |
+| eval set | `logiqa2` = **500 test passages × 1 question**: test questions grouped by passage, passages in the stable hash order of the selection namespace (`qwen3-kv-transfer-logiqa2_test-v1`), the first 500 passages, the first question of each by selection key (`with_doc_sampling(logiqa2_test, 500, 1)`) → 500 independent items; `--examples N` = a prefix. `logiqa2_test` = all 1,572 (not used by the suite) |
+| options / chance | 4 (chance .25); eval answers A/B/C/D = 104/121/142/133, majority .284 |
+| task pool | `kvt/taskdata.py` `logiqa2`: the native **train** split minus every passage that is an eval passage (72 dropped, both document keys), duplicates of (passage, question) removed: 11,594 items / 11,434 passages; val = 100 items (96 passages), train = 11,494 items (11,338 passages; the first 1,280 of the seed-0 order are used); max passage 345 tokens |
+| document length (Qwen3 tokens, eval) | passage (thinking-off prefill span `Passage:\n…\n\n`): 14 / 75 / 222 (min / median / max); whole prompt off: 64 / 186 / 380; thinking on: prefill 17 / 78 / 225, prompt 92 / 214 / 408, question-only prompt 56 / 130 / 310 |
+| questions per document | 1 (eval) |
+| regimes | thinking off (letters, all 500) and thinking on (the same 500 rows / ids / gold; pilot = first 100) |
+
+**Prompts, exactly as fed to the model** (eval row 1; gold D). Thinking off (`logiqa2_abcd`; A prefills the
+`Passage:` span, B the rest; the letter logits after `Answer:` are compared):
+```
+Passage:
+People generally think that left-handed people are more likely to have operational accidents than right-handed people, which is a misunderstanding.In fact, most household chores range from fire burns to cut fingers from right-handed people.
+
+Question: Which of the following best summarizes the loopholes in the above argument?
+A. Make a substantive distinction between two types of phenomena without substantive distinction
+B. Analogy between two types of objects that are not comparable
+C. The proportion of domestic accidents in the whole operation accidents is not considered
+D. The proportion of left-handed people in all people is not considered            ✔
+Answer:
+```
+Question-only floor (`logiqa2_qonly_abcd`): the same, with the passage span replaced by `(document omitted)` + a blank
+line. Thinking on (`logiqa2_think`; Qwen3 chat template; the context span = `<|im_start|>user\nPassage:\n…\n\n`):
+```
+<|im_start|>user
+Passage:
+People generally think that left-handed people are more likely to have operational accidents than right-handed people, which is a misunderstanding.In fact, most household chores range from fire burns to cut fingers from right-handed people.
+
+Question: Which of the following best summarizes the loopholes in the above argument?
+A. Make a substantive distinction between two types of phenomena without substantive distinction
+B. Analogy between two types of objects that are not comparable
+C. The proportion of domestic accidents in the whole operation accidents is not considered
+D. The proportion of left-handed people in all people is not considered
+
+Think it through, then answer with the letter of the correct option, in the form "Answer: X".<|im_end|>
+<|im_start|>assistant
+```
+**Scoring:** thinking off = the long-QA letter scoring above (single-token letters ` A`…` D`, argmax, `option_mass`
+diagnostic); thinking on = the long-QA thinking-on scoring above (last `Answer:\s*\**\s*\(?([A-J])\b`, `\boxed{}`
+fallback; 4,096 tokens then the out-of-budget retry at 8,192). Question-only floor thinking on (`Bq`): the passage span
+is dropped and the chat turn starts at `Question:`.
+
+**How it differs from the long-QA benchmarks:** the "document" is a ~75-token passage (the prefill saves little; it
+tests whether the map carries the premises a multi-step logical inference needs), every item has its own passage
+(clusters = items), and the published Qwen3 8B→32B gap is large (MLogiQA +11.5 thinking off, +7.3 thinking on).
+
+### LongBench v2 ≤28k in this suite
+
+`longbench2_28k` / `longbench2_28k_think` exactly as defined in the long-QA sections above (97 questions, 96
+documents, every prefill span ≤ 28,000 tokens; task pool `longbench2`, 15 + 4 items, tiny). The 8B and 32B natives
+(A, B, Bq; thinking off all 97, thinking on all 97 with the 8,192 retry) were measured in the 1013 sweep and are
+reused. Use the thinking-on regime as primary for the 32B (option-mass caveat above).
