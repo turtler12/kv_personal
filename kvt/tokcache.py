@@ -620,7 +620,7 @@ def warm_learn(argv: list[str]) -> None:
 
             cfg = AttnCalibConfig.resolve(attn_cfg)
             a, b = disjoint_docs(spec, tok, length=cfg.cal_seq_len or spec.sequence_length, n_train=cfg.cal_train,
-                                 n_heldout=cfg.cal_heldout, heldout_first=True)
+                                 n_heldout=cfg.cal_heldout, heldout_first=True, overlap=cfg.doc_overlap)
         else:
             from .distill import DistillConfig
             from .evalmatched import is_evalmatched
@@ -629,6 +629,7 @@ def warm_learn(argv: list[str]) -> None:
             cfg = DistillConfig.resolve(distill_cfg)
             a, b = disjoint_docs(spec, tok, length=cfg.distill_seq_len, n_train=cfg.distill_docs,
                                  n_heldout=cfg.heldout_docs, draw_length=cfg.distill_draw_len, heldout_first=True,
+                                 overlap=cfg.doc_overlap,
                                  dataset=spec.dataset if is_evalmatched(spec.dataset) else FINEWEB)
         msg += f", {args.map_method} draw {len(a)}+{len(b)} docs"
     _log(f"warm {msg} in {time.time() - t0:.1f}s")

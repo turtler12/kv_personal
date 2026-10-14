@@ -232,9 +232,12 @@ def _extra_tier(spec: CalibrationSpec, tokenizer: Any, elig: int, need: int,
 IDENTITY_TOKENS = 256  # a learned-stage doc is "the same document" as a base doc if these prefix tokens match
 
 
+DOC_OVERLAP = ("exclude", "allow")  # learned-stage docs vs the base fit's docs (see disjoint_docs)
+
+
 def disjoint_docs(spec: CalibrationSpec, tokenizer: Any, *, length: int, n_train: int, n_heldout: int,
                   dataset: DatasetPin | None = None, draw_length: int = 0,
-                  heldout_first: bool = False) -> tuple[list[list[int]], list[list[int]]]:
+                  heldout_first: bool = False, overlap: str = "exclude") -> tuple[list[list[int]], list[list[int]]]:
     """(train, held-out) docs for a LEARNED stage (HeteroFold calibration / KVLingo distillation), disjoint
     BY IDENTITY from the base fit's train+selection docs (``spec``), drawn from ``dataset`` (default: the
     base corpus) at ``length`` tokens (eligibility ``max(length, draw_length)``, deterministic order).
@@ -244,12 +247,27 @@ def disjoint_docs(spec: CalibrationSpec, tokenizer: Any, *, length: int, n_train
     orders differ and base docs leak into the learned stage.) With the base's own length this reproduces
     the old skip-by-count split exactly. ``heldout_first`` puts the held-out block before the train block,
     so the held-out set stays fixed as n_train varies (a docs sweep then nests its training sets).
+
+    ``overlap="allow"`` (opt-in; 1013 sweep §4.1): NO exclusion -- the first n_train + n_heldout docs of the corpus
+    in selection-key order at ``length`` (eligibility ``max(length, draw_length)``), whether or not they are base
+    docs; the base selection is not even computed. Same order / split as the exclude path otherwise.
     """
+    if overlap not in DOC_OVERLAP:
+        raise ValueError(f"overlap must be one of {DOC_OVERLAP}, got {overlap!r}")
+    need = n_train + n_heldout
+    if overlap == "allow":
+        ds = dataset or spec.dataset
+        big = replace(spec, dataset=ds, sequence_length=length, draw_length=draw_length,
+                      train_sequences=need, selection_prompts=0, extra_pool=spec.extra_pool if ds == FINEWEB else "")
+        pool, _ = select_calibration_tokens(big, tokenizer)
+        pool = pool[:need]
+        if heldout_first:
+            return pool[n_heldout:], pool[:n_heldout]
+        return pool[:n_train], pool[n_train:]
     base_tr, base_sel = select_calibration_tokens(spec, tokenizer)
     k = IDENTITY_TOKENS
     base_keys = {tuple(d[:k]) for d in (*base_tr, *base_sel)}
     n_base = len(base_tr) + len(base_sel)
-    need = n_train + n_heldout
     big = replace(spec, dataset=dataset or spec.dataset, sequence_length=length, draw_length=draw_length,
                   train_sequences=n_base + need, selection_prompts=0,
                   extra_pool=spec.extra_pool if (dataset or spec.dataset) == FINEWEB else "")

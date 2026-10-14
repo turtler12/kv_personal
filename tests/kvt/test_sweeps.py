@@ -139,7 +139,11 @@ class TestExampleSpecs(unittest.TestCase):
 
         from kvt.sweeps import main
 
-        specs = sorted((Path(__file__).resolve().parents[2] / "sweeps").glob("*.json"))
+        import json
+
+        # sweeps/1013_*.json are single RunConfig records (kvt/task_configs.py), not sweep specs
+        specs = [p for p in sorted((Path(__file__).resolve().parents[2] / "sweeps").glob("*.json"))
+                 if "run_hash" not in json.loads(p.read_text())]
         self.assertGreaterEqual(len(specs), 3)
         for spec in specs:
             buf = io.StringIO()

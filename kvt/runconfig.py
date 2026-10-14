@@ -103,10 +103,13 @@ class CalibStage:
     es_min_delta: float = 0.0         # early_stop: a new best needs kl < best * (1 - es_min_delta)
     es_eval_every: int = 80           # early_stop: per-layer optimizer steps between whole-map checks
     es_continuation: int = 128        # early_stop: continuation tokens of the end-to-end held-out KL
+    doc_overlap: str = "exclude"      # "exclude" (docs disjoint from the base docs by identity) | "allow" (key order)
+    warmup_frac: float = 0.0          # linear lr warmup over this fraction of the per-layer budget (0 = none)
 
     def slug(self) -> str:
         return (f"calib n{self.n_train}+{self.n_heldout} L{self.context_len} ep{self.epochs} rank{self.rank} "
-                f"tail{self.tail_window}")
+                f"tail{self.tail_window}" + (f" warmup{self.warmup_frac:g}" if self.warmup_frac else "")
+                + (" docs:overlap-base" if self.doc_overlap != "exclude" else ""))
 
     def stop_slug(self) -> str:
         """'' for fixed_best; e.g. 'stop:early(p3,every80,cont128)' for early_stop."""
@@ -147,6 +150,7 @@ class DistillStage:
     stopping: str = "fixed_best"      # "fixed_best" (best held-out checkpoint over the whole budget) | "early_stop"
     es_patience: int = 3              # early_stop: consecutive non-improving held-out checks (every eval_every steps)
     es_min_delta: float = 0.0         # early_stop: a new best needs kl < best * (1 - es_min_delta)
+    doc_overlap: str = "exclude"      # "exclude" (docs disjoint from the base docs by identity) | "allow" (key order)
 
     def stop_slug(self) -> str:
         """'' for fixed_best; e.g. 'stop:early(p3,every10)' for early_stop."""
@@ -170,12 +174,15 @@ class DistillStage:
             s += f" every{self.loss_every}"
         if self.lr_schedule != "cosine":
             s += f" lr:{self.lr_schedule}"
+        if self.doc_overlap != "exclude":
+            s += " docs:overlap-base"
         return s
 
 
 # Learned-stage fields added after records existed: they enter hashes / records only when set away from their
 # default, so a config with every one at its default hashes exactly as before they existed (like RunConfig.seed).
-_HASH_IF_SET = ("lr_schedule", "stopping", "es_patience", "es_min_delta", "es_eval_every", "es_continuation")
+_HASH_IF_SET = ("lr_schedule", "stopping", "es_patience", "es_min_delta", "es_eval_every", "es_continuation",
+                "doc_overlap", "warmup_frac")  # warmup_frac: CalibStage only (DistillStage's has no default: always kept)
 
 
 def _learned_dict(learned: "CalibStage | DistillStage") -> dict[str, Any]:
@@ -346,7 +353,8 @@ class RunConfig:
                                    value_eps=c.value_eps, cal_train=c.n_train, cal_heldout=c.n_heldout,
                                    cal_seq_len=c.context_len, max_train_docs=c.max_train_docs,
                                    stopping=c.stopping, es_patience=c.es_patience, es_min_delta=c.es_min_delta,
-                                   es_eval_every=c.es_eval_every, es_continuation=c.es_continuation)
+                                   es_eval_every=c.es_eval_every, es_continuation=c.es_continuation,
+                                   doc_overlap=c.doc_overlap, warmup_frac=c.warmup_frac)
         if self.method == "ridge_distill":
             d = self.learned
             base = DistillConfig(nu=self.kv_nu, center_ridge=self.kv_center_ridge)
@@ -362,7 +370,7 @@ class RunConfig:
                                   loss_attn_out=d.loss_attn_out, loss_attn_map=d.loss_attn_map,
                                   loss_hidden=d.loss_hidden, loss_every=d.loss_every,
                                   lr_schedule=d.lr_schedule, stopping=d.stopping, es_patience=d.es_patience,
-                                  es_min_delta=d.es_min_delta)
+                                  es_min_delta=d.es_min_delta, doc_overlap=d.doc_overlap)
             else:
                 distill = base
         return attn, distill
@@ -423,7 +431,7 @@ def _calib_stage(attn_cfg: Any, base: BaseFit) -> CalibStage:
                       key_kl_weight=c.key_kl_weight, key_out_weight=c.key_out_weight, value_eps=c.value_eps,
                       max_train_docs=c.max_train_docs, stopping=c.stopping, es_patience=c.es_patience,
                       es_min_delta=c.es_min_delta, es_eval_every=c.es_eval_every,
-                      es_continuation=c.es_continuation)
+                      es_continuation=c.es_continuation, doc_overlap=c.doc_overlap, warmup_frac=c.warmup_frac)
 
 
 def _distill_stage(d: Any) -> DistillStage:
@@ -435,7 +443,7 @@ def _distill_stage(d: Any) -> DistillStage:
                         teacher_topk=d.teacher_topk, loss_kl=d.loss_kl, loss_attn_out=d.loss_attn_out,
                         loss_attn_map=d.loss_attn_map, loss_hidden=d.loss_hidden, loss_every=d.loss_every,
                         max_train_docs=d.max_train_docs, lr_schedule=d.lr_schedule, stopping=d.stopping,
-                        es_patience=d.es_patience, es_min_delta=d.es_min_delta)
+                        es_patience=d.es_patience, es_min_delta=d.es_min_delta, doc_overlap=d.doc_overlap)
 
 
 def from_learn_args(map_method: str, calibration: str, flags: list[str] | tuple[str, ...] = (),

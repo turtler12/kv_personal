@@ -66,6 +66,12 @@ class AttnCalibConfig:
     es_min_delta: float = 0.0
     es_eval_every: int = 80
     es_continuation: int = 128
+    # Learned-stage docs vs the base fit's docs (kvt.calibration.disjoint_docs): "exclude" (historical: disjoint by
+    # identity) | "allow" (the first docs of the corpus in key order, base docs included; 1013 sweep).
+    doc_overlap: str = "exclude"
+    # Linear lr warmup over the first warmup_frac of each layer's per-layer step budget (n_train x epochs), then
+    # constant lr (KVLingo's "constant" schedule). 0 = no warmup (historical: constant lr from step 0, untouched).
+    warmup_frac: float = 0.0
     # Captured activations are stored in their native (bf16) dtype and upcast to fp32 at use --
     # bit-identical to storing fp32, at half the host RAM (needed for cal_train ~500 docs).
     # FLAG (future): calibrating on longer contexts (e.g. a 4096-tok preset + larger tail_window)
@@ -80,6 +86,12 @@ class AttnCalibConfig:
                  values={k: getattr(self, k) for k in es})
         if self.stopping == "early_stop" and (self.es_eval_every < 1 or self.es_continuation < 1):
             raise ValueError("AttnCalibConfig: es_eval_every and es_continuation must be >= 1")
+        from .calibration import DOC_OVERLAP
+
+        if self.doc_overlap not in DOC_OVERLAP:
+            raise ValueError(f"AttnCalibConfig: doc_overlap must be one of {DOC_OVERLAP}, got {self.doc_overlap!r}")
+        if not 0.0 <= float(self.warmup_frac) < 1.0:
+            raise ValueError(f"AttnCalibConfig: warmup_frac must be in [0, 1), got {self.warmup_frac}")
 
     @staticmethod
     def resolve(config: Any) -> "AttnCalibConfig":
@@ -508,7 +520,8 @@ def calibrate_artifact(
 
     # Held-out block FIRST so the checkpoint-selection docs stay fixed as cal_train grows (docs sweeps nest).
     train_docs, heldout_docs = disjoint_docs(spec, src.tokenizer, length=cfg.cal_seq_len or spec.sequence_length,
-                                             n_train=cfg.cal_train, n_heldout=cfg.cal_heldout, heldout_first=True)
+                                             n_train=cfg.cal_train, n_heldout=cfg.cal_heldout, heldout_first=True,
+                                             overlap=cfg.doc_overlap)
     if cfg.max_train_docs is not None:
         train_docs = train_docs[: cfg.max_train_docs]
     n_train = len(train_docs)
@@ -703,8 +716,12 @@ def calibrate_artifact(
                                    ym_v.detach().cpu())
                 _snap(0)
             n_steps = 0
+            warm = max(1, int(cfg.warmup_frac * n_train * cfg.epochs)) if cfg.warmup_frac > 0 else 0
             for epoch in range(cfg.epochs):
                 for di in range(n_train):
+                    if warm:  # linear warmup, then constant (== distill._cosine_lr with lr_schedule="constant")
+                        for group_ in opt.param_groups:
+                            group_["lr"] = cfg.lr * min(1.0, (n_steps + 1) / warm)
                     loss = doc_loss(di)
                     opt.zero_grad()
                     loss.backward()

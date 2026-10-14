@@ -107,9 +107,16 @@ class DistillConfig:
     # Re-impose the decode model's key RMS-norm invariant on mapped keys BEFORE its RoPE, in training and inference
     # (kvt.arm.renorm_keys; KVLingo/HeteroFold map keys before k_norm, ours after -- this restores B's invariant).
     key_renorm: bool = False
+    # Distill docs vs the base fit's docs (kvt.calibration.disjoint_docs): "exclude" (historical: disjoint by
+    # identity) | "allow" (the first docs of the stream in key order, base docs included; 1013 sweep).
+    doc_overlap: str = "exclude"
 
     def __post_init__(self) -> None:
+        from .calibration import DOC_OVERLAP
         from .early_stop import validate
+
+        if self.doc_overlap not in DOC_OVERLAP:
+            raise ValueError(f"DistillConfig: doc_overlap must be one of {DOC_OVERLAP}, got {self.doc_overlap!r}")
 
         es = ("es_patience", "es_min_delta")
         validate("DistillConfig", self.stopping, self.es_patience, self.es_min_delta,
@@ -747,7 +754,7 @@ def distill_artifact(
     stream = spec.dataset if is_evalmatched(spec.dataset) else FINEWEB
     train_docs, heldout_docs = disjoint_docs(
         spec, tok.tokenizer, length=cfg.distill_seq_len, n_train=cfg.distill_docs, n_heldout=cfg.heldout_docs,
-        dataset=stream, draw_length=cfg.distill_draw_len, heldout_first=True)
+        dataset=stream, draw_length=cfg.distill_draw_len, heldout_first=True, overlap=cfg.doc_overlap)
     if cfg.max_train_docs is not None:
         train_docs = train_docs[: cfg.max_train_docs]
     n_train = len(train_docs)
