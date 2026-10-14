@@ -1,0 +1,256 @@
+"""Native headroom pilot for GENERATION benchmarks (code: DevEval; summarization: QMSum) -- no transfer, natives only.
+
+Item selection (the ONLY criterion besides answerability): items in a fixed hash order (sha256("gen-pilot-v1" + id)),
+keep those whose full prompt fits ``--max-prompt`` Qwen3 tokens, take the first ``--n``. DevEval items whose GOLD body
+fails its tests in our harness are unscorable and skipped (logged) -- that is a harness check, not a model filter.
+
+Prompts (one user turn, Qwen3 chat template; ``--thinking off`` = enable_thinking=False). The context / question split
+is recorded per item for later transfer runs (context = what the small model would prefill):
+  DevEval (local-file completion, the official instruction prompt of Experiments/prompt/local_completion):
+    context  = "Please complete the <f> function based on the contexts above the function.\\n\\nThe contexts above the
+               function are:\\n```Python\\n<file above the target>\\n```\\n\\n"
+    question = "The code to be completed is:\\n```Python\\n<signature + docstring>\\n```\\n\\nCompleted code:"
+    noctx arm = "Please complete the <f> function.\\n\\n" + question
+  QMSum (SCROLLS validation; input = query + "\\n\\n" + transcript):
+    context  = "<transcript>\\n\\n"
+    question = "Answer the following query about the meeting above in about 80 words.\\nQuery: <query>"
+    noctx arm = question with "about the meeting above" -> "about a meeting"
+
+    python tools/gen_pilot.py select --bench deveval --root /root/pilot --n 20
+    python tools/gen_pilot.py gen --bench deveval --root /root/pilot --model 8B --arm native --device cuda:0
+    python tools/gen_pilot.py score --bench deveval --root /root/pilot
+"""
+
+from __future__ import annotations
+
+import argparse
+import ast
+import hashlib
+import json
+import re
+import subprocess
+import sys
+import textwrap
+import zipfile
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+SALT = "gen-pilot-v1"
+
+
+def _order(key: str) -> str:
+    return hashlib.sha256(f"{SALT}{key}".encode()).hexdigest()
+
+
+def _tok():
+    from kvt.registry import load_tokenizer
+    return load_tokenizer("8B")
+
+
+# ------------------------------------------------------------------------------------------------ DevEval
+def deveval_items(root: Path) -> list[dict]:
+    d = root / "deveval"
+    prompts = {}
+    for line in open(d / "gpt4_local_completion_prompt.jsonl"):
+        r = json.loads(line)
+        prompts[r["namespace"]] = r["prompt"]
+    out = []
+    for line in open(d / "data.jsonl"):
+        r = json.loads(line)
+        p = prompts.get(r["namespace"])
+        if p is None:
+            continue
+        cut = p.index("The code to be completed is:")
+        name = r["namespace"].split(".")[-1]
+        q = p[cut:]
+        out.append({"id": r["namespace"], "context": p[:cut], "question": q,
+                    "noctx": f"Please complete the {name} function.\n\n" + q, "meta": r})
+    return out
+
+
+def gold_body(root: Path, r: dict) -> str:
+    lines = (root / "deveval" / "Source_Code" / r["completion_path"]).read_text().splitlines(keepends=True)
+    s, e = r["body_position"]
+    return "".join(lines[s - 1:e])
+
+
+def run_pass_k(root: Path, completions: list[dict], tag: str) -> dict[str, str]:
+    """DevEval's own pass_k.py (sequential; restores files). Returns namespace -> Pass / Error / OOM / Timeout."""
+    d = root / "deveval"
+    out, log = d / f"completion_{tag}.jsonl", d / f"test_output_{tag}.jsonl"
+    out.write_text("".join(json.dumps({"namespace": c["namespace"], "completion": c["completion"]}) + "\n"
+                           for c in completions))
+    if log.exists():
+        log.unlink()
+    py = root / "deveval-venv" / "bin" / "python"
+    env = {"PATH": f"{root / 'deveval-venv' / 'bin'}:/usr/bin:/bin", "HOME": "/root"}
+    subprocess.run([str(py), "pass_k.py", "--output_file", str(out), "--log_file", str(log), "--source_code_root",
+                    str(d / "Source_Code"), "--data_file", str(d / "data.jsonl"), "--n", "1", "--k", "1"],
+                   cwd=d, env=env, check=False, capture_output=True, text=True)
+    res = {}
+    if log.exists():
+        for line in open(log):
+            r = json.loads(line)
+            res[r["namespace"]] = r.get("Result") or r.get("result") or str(r)
+    return res
+
+
+def extract_body(text: str, name: str) -> str:
+    """Function body from a model reply: the fenced code (or the whole reply), the def of ``name`` if present
+    (docstring dropped), else the code as-is (taken to be the body)."""
+    blocks = re.findall(r"```(?:[Pp]ython|py)?\n(.*?)```", text, flags=re.S)
+    code = max(blocks, key=len) if blocks else text
+    try:
+        tree = ast.parse(textwrap.dedent(code))
+    except SyntaxError:
+        return code if code.strip() else "    pass\n"
+    src = textwrap.dedent(code).splitlines(keepends=True)
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name == name:
+            body = node.body
+            if body and isinstance(body[0], ast.Expr) and isinstance(getattr(body[0], "value", None), ast.Constant) \
+                    and isinstance(body[0].value.value, str) and len(body) > 1:
+                body = body[1:]
+            return "".join(src[body[0].lineno - 1:node.end_lineno])
+    return textwrap.dedent(code)
+
+
+# ------------------------------------------------------------------------------------------------ QMSum
+def qmsum_items(root: Path) -> list[dict]:
+    z = root / "qmsum" / "qmsum.zip"
+    if not z.exists():
+        from huggingface_hub import hf_hub_download
+        z.parent.mkdir(parents=True, exist_ok=True)
+        p = hf_hub_download("tau/scrolls", "qmsum.zip", repo_type="dataset", local_dir=str(z.parent))
+        z = Path(p)
+    out = []
+    with zipfile.ZipFile(z) as zf:
+        name = next(n for n in zf.namelist() if n.endswith("validation.jsonl"))
+        for line in zf.read(name).decode().splitlines():
+            r = json.loads(line)
+            query, _, transcript = r["input"].partition("\n\n")
+            q = f"Answer the following query about the meeting above in about 80 words.\nQuery: {query.strip()}"
+            out.append({"id": r["id"], "context": transcript.strip() + "\n\n", "question": q,
+                        "noctx": q.replace("about the meeting above", "about a meeting"),
+                        "meta": {"pid": r.get("pid"), "reference": r["output"], "query": query.strip()}})
+    return out
+
+
+# ------------------------------------------------------------------------------------------------ commands
+def cmd_select(a) -> None:
+    root = Path(a.root)
+    tok = _tok()
+    items = deveval_items(root) if a.bench == "deveval" else qmsum_items(root)
+    items.sort(key=lambda it: _order(it["id"]))
+    fits = [it for it in items if len(tok.encode(it["context"] + it["question"], add_special_tokens=False)) <= a.max_prompt]
+    print(f"[select] {a.bench}: {len(items)} items, {len(fits)} fit <= {a.max_prompt} tokens", flush=True)
+    chosen, skipped = [], []
+    if a.bench == "deveval":
+        for start in range(0, len(fits), 10):
+            batch = fits[start:start + 10]
+            res = run_pass_k(root, [{"namespace": it["id"], "completion": gold_body(root, it["meta"])} for it in batch],
+                             "gold")
+            for it in batch:
+                (chosen if res.get(it["id"]) == "Pass" else skipped).append(it if res.get(it["id"]) == "Pass" else
+                                                                            {"id": it["id"], "gold": res.get(it["id"])})
+                if len(chosen) == a.n:
+                    break
+            print(f"[select] gold-checked {start + len(batch)}: {len(chosen)} scorable, {len(skipped)} unscorable",
+                  flush=True)
+            if len(chosen) == a.n:
+                break
+    else:
+        chosen = fits[:a.n]
+    for it in chosen:
+        it["context_tokens"] = len(tok.encode(it["context"], add_special_tokens=False))
+    (root / f"{a.bench}_items.json").write_text(json.dumps({"salt": SALT, "max_prompt": a.max_prompt, "items": chosen,
+                                                             "unscorable": skipped}, indent=1))
+    ctx = sorted(it["context_tokens"] for it in chosen)
+    print(f"[select] {a.bench}: {len(chosen)} items; context tokens min/median/max {ctx[0]}/{ctx[len(ctx)//2]}/{ctx[-1]}; "
+          f"unscorable skipped {len(skipped)}", flush=True)
+
+
+def cmd_gen(a) -> None:
+    import torch
+    from kvt.registry import load_model
+
+    root = Path(a.root)
+    data = json.loads((root / f"{a.bench}_items.json").read_text())
+    bundle = load_model(a.model, device=a.device, dtype="bfloat16")
+    model, tok = bundle.model.eval(), bundle.tokenizer
+    tok.padding_side = "left"
+    out_path = root / "gen" / f"{a.bench}_{a.model}_{a.arm}_think{a.thinking}.jsonl"
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    done = {json.loads(l)["id"] for l in open(out_path)} if out_path.exists() else set()
+    todo = [it for it in data["items"] if it["id"] not in done]
+    texts = []
+    for it in todo:
+        user = it["context"] + it["question"] if a.arm == "native" else it["noctx"]
+        texts.append(tok.apply_chat_template([{"role": "user", "content": user}], tokenize=False,
+                                             add_generation_prompt=True, enable_thinking=a.thinking == "on"))
+    order = sorted(range(len(todo)), key=lambda i: -len(texts[i]))
+    with open(out_path, "a") as f:
+        for b0 in range(0, len(order), a.batch):
+            idx = order[b0:b0 + a.batch]
+            enc = tok([texts[i] for i in idx], return_tensors="pt", padding=True, add_special_tokens=False).to(a.device)
+            with torch.inference_mode():
+                gen = model.generate(**enc, max_new_tokens=a.max_new, do_sample=False, temperature=None, top_p=None,
+                                     top_k=None, pad_token_id=tok.pad_token_id)
+            for j, i in enumerate(idx):
+                new = gen[j, enc["input_ids"].shape[1]:]
+                text = tok.decode(new, skip_special_tokens=True)
+                f.write(json.dumps({"id": todo[i]["id"], "text": text, "new_tokens": int((new != tok.pad_token_id).sum()),
+                                    "prompt_tokens": int(enc["attention_mask"][j].sum())}) + "\n")
+            f.flush()
+            print(f"[gen] {out_path.name}: {min(b0 + a.batch, len(order))}/{len(order)}", flush=True)
+
+
+def cmd_score(a) -> None:
+    root = Path(a.root)
+    data = json.loads((root / f"{a.bench}_items.json").read_text())
+    items = {it["id"]: it for it in data["items"]}
+    rows = {}
+    for f in sorted((root / "gen").glob(f"{a.bench}_*.jsonl")):
+        arm = f.stem[len(a.bench) + 1:]
+        gens = {json.loads(l)["id"]: json.loads(l) for l in open(f)}
+        if a.bench == "deveval":
+            comps = [{"namespace": k, "completion": extract_body(g["text"], k.split(".")[-1])} for k, g in gens.items()]
+            res = run_pass_k(root, comps, arm)
+            rows[arm] = {k: {"pass": res.get(k) == "Pass", "result": res.get(k), "new_tokens": g["new_tokens"]}
+                         for k, g in gens.items()}
+        else:
+            from rouge_score import rouge_scorer
+            sc = rouge_scorer.RougeScorer(["rougeL"], use_stemmer=True)
+            rows[arm] = {k: {"rougeL": sc.score(items[k]["meta"]["reference"], g["text"])["rougeL"].fmeasure,
+                             "words": len(g["text"].split()), "new_tokens": g["new_tokens"]} for k, g in gens.items()}
+    (root / f"{a.bench}_scores.json").write_text(json.dumps(rows, indent=1))
+    for arm, r in rows.items():
+        n = len(r)
+        if a.bench == "deveval":
+            print(f"[score] {arm:28s} n={n} pass@1={sum(v['pass'] for v in r.values()) / n:.3f}", flush=True)
+        else:
+            print(f"[score] {arm:28s} n={n} ROUGE-L={sum(v['rougeL'] for v in r.values()) / n:.3f} "
+                  f"mean words={sum(v['words'] for v in r.values()) / n:.0f}", flush=True)
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(prog="tools/gen_pilot.py")
+    ap.add_argument("cmd", choices=["select", "gen", "score"])
+    ap.add_argument("--bench", choices=["deveval", "qmsum"], required=True)
+    ap.add_argument("--root", required=True)
+    ap.add_argument("--n", type=int, default=20)
+    ap.add_argument("--max-prompt", type=int, default=28_000)
+    ap.add_argument("--model", default="8B")
+    ap.add_argument("--arm", choices=["native", "noctx"], default="native")
+    ap.add_argument("--thinking", choices=["off", "on"], default="off")
+    ap.add_argument("--max-new", type=int, default=1024)
+    ap.add_argument("--batch", type=int, default=4)
+    ap.add_argument("--device", default="cuda:0")
+    a = ap.parse_args(argv)
+    {"select": cmd_select, "gen": cmd_gen, "score": cmd_score}[a.cmd](a)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
