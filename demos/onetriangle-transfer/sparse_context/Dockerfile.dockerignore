@@ -1,0 +1,14 @@
+**
+!research/
+!research/router/
+!research/router/**/
+!research/router/**/*.py
+!demos/
+!demos/onetriangle-transfer/
+!demos/onetriangle-transfer/sparse_context/
+!demos/onetriangle-transfer/sparse_context/*.py
+!demos/onetriangle-transfer/sparse_context/Dockerfile
+!demos/onetriangle-transfer/sparse_context/*.md
+!demos/onetriangle-transfer/sparse_context/baseten/
+!demos/onetriangle-transfer/sparse_context/baseten/*.md
+!demos/onetriangle-transfer/sparse_context/baseten/*.template

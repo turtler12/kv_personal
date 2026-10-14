@@ -1,0 +1,1 @@
+/home/ubuntu/onetriangle-model-images-20261010/public-models/hub/models--mlx-community--Llama-3.3-70B-Instruct-bf16/snapshots/7ced2d99aa416177f4a9b582bb1d7f6f45457e44

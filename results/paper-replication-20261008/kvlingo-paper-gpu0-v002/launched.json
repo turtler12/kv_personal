@@ -1,0 +1,18 @@
+{
+  "pid": 1916159,
+  "supervisor_pid": 1916154,
+  "gpus": [
+    0
+  ],
+  "command": [
+    "/home/ubuntu/kv-paper-replication-20261008/runtime/bin/python",
+    "-u",
+    "/home/ubuntu/kv-paper-replication-20261008/benchmark-v003/run_pipeline.py",
+    "--spec",
+    "/home/ubuntu/kv-paper-replication-20261008/specs/kvlingo-paper-gpu0-v002.json",
+    "--output",
+    "/home/ubuntu/kv-paper-replication-20261008/runs/kvlingo-paper-gpu0-v002"
+  ],
+  "started": 1791499475.2989447,
+  "max_hours": 36.0
+}

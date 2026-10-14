@@ -1,0 +1,13 @@
+...........................                                              [100%]
+=============================== warnings summary ===============================
+../../../../usr/lib/python3/dist-packages/joblib/backports.py:7
+  /usr/lib/python3/dist-packages/joblib/backports.py:7: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+    from distutils.version import LooseVersion
+
+../../../../usr/lib/python3/dist-packages/sklearn/utils/multiclass.py:13
+  /usr/lib/python3/dist-packages/sklearn/utils/multiclass.py:13: DeprecationWarning: Please import `spmatrix` from the `scipy.sparse` namespace; the `scipy.sparse.base` namespace is deprecated and will be removed in SciPy 2.0.0.
+    from scipy.sparse.base import spmatrix
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+27 passed, 2 warnings in 4.26s
+

@@ -1,0 +1,105 @@
+{
+  "schema": "paper-replication-run-after-spec.v1",
+  "timeout_seconds": 172800,
+  "poll_seconds": 60,
+  "prerequisites": [
+    {
+      "path": "/home/ubuntu/kv-paper-replication-20261008/kvlingo-reschedule-v001.json",
+      "expected": {
+        "seed42_training_completed": true,
+        "seed42_training_updates": 5000,
+        "original_future_seed44_disabled": true
+      },
+      "failure_conditions": []
+    },
+    {
+      "path": "/home/ubuntu/kv-paper-replication-20261008/runs/kvlingo-seed42-arc-v003/pipeline.json",
+      "expected": {
+        "complete": true
+      },
+      "failure_conditions": [
+        {
+          "json_path": "phases.*.exit_code",
+          "op": "not_equals",
+          "value": 0
+        }
+      ]
+    },
+    {
+      "path": "/home/ubuntu/kv-paper-replication-20261008/jobs/kvlingo-seed42-arc-v003/exit.json",
+      "expected": {
+        "exit_code": 0
+      },
+      "failure_conditions": [
+        {
+          "json_path": "exit_code",
+          "op": "not_equals",
+          "value": 0
+        }
+      ]
+    },
+    {
+      "path": "/home/ubuntu/kv-paper-replication-20261008/runs/kvlingo-paper-gpu1-v002/pipeline.json",
+      "expected": {
+        "complete": true
+      },
+      "failure_conditions": [
+        {
+          "json_path": "phases.*.exit_code",
+          "op": "not_equals",
+          "value": 0
+        }
+      ]
+    },
+    {
+      "path": "/home/ubuntu/kv-paper-replication-20261008/jobs/kvlingo-paper-gpu1-v002/exit.json",
+      "expected": {
+        "exit_code": 0
+      },
+      "failure_conditions": [
+        {
+          "json_path": "exit_code",
+          "op": "not_equals",
+          "value": 0
+        }
+      ]
+    },
+    {
+      "path": "/home/ubuntu/kv-paper-replication-20261008/imports/kvlingo-seed44-host165-v001/receipt.json",
+      "expected": {
+        "complete": true,
+        "source_job_exit_code": 0,
+        "source_pipeline_complete": true,
+        "file_hashes_verified": true,
+        "training_updates": 5000,
+        "source_host": "68.209.73.165"
+      },
+      "failure_conditions": [
+        {
+          "json_path": "failed",
+          "op": "equals",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "required_files": [
+    "/home/ubuntu/kv-paper-replication-20261008/runs/kvlingo-paper-seed42-v002/arc-report.json",
+    "/home/ubuntu/kv-paper-replication-20261008/runs/kvlingo-paper-seed43-v002/arc-report.json",
+    "/home/ubuntu/kv-paper-replication-20261008/runs/kvlingo-paper-seed44-v002/arc-report.json"
+  ],
+  "cwd": "/home/ubuntu/kv-paper-replication-20261008",
+  "command": [
+    "/home/ubuntu/kv-paper-replication-20261008/runtime/bin/python",
+    "-u",
+    "/home/ubuntu/kv-paper-replication-20261008/benchmark-v003/benchmark_arc.py",
+    "aggregate",
+    "--reports",
+    "/home/ubuntu/kv-paper-replication-20261008/runs/kvlingo-paper-seed42-v002/arc-report.json",
+    "/home/ubuntu/kv-paper-replication-20261008/runs/kvlingo-paper-seed43-v002/arc-report.json",
+    "/home/ubuntu/kv-paper-replication-20261008/runs/kvlingo-paper-seed44-v002/arc-report.json",
+    "--output",
+    "/home/ubuntu/kv-paper-replication-20261008/runs/kvlingo-three-seed-arc-v002.json"
+  ],
+  "rescheduling_note": "Supersedes the combined GPU0 queue only after the verified seed42 training-to-ARC handoff; requires verified import of the same seed44 experiment from host165."
+}

@@ -1,0 +1,258 @@
+{
+  "authorization": {
+    "user_experiment_request": "can you test it out but train on 16k, 32k, 48k etc (larger sizes) i want to see how it scales. you can use the free gpus",
+    "user_host_reply": "theres 8 a100, is that okay? ssh ubuntu@82.70.210.241",
+    "destination": "ubuntu@82.70.210.241",
+    "remote_directory": "/home/ubuntu/cross-family-long-context-training-20261009",
+    "scope": "Public-model capacity prerequisite for the requested long-context mapper experiment on the user-supplied free GPU host."
+  },
+  "payload": [
+    {
+      "name": "NUMERICAL-METHOD-v2.md",
+      "bytes": 3666,
+      "sha256": "c496d155fc9fbc0c56ecc13a0378502463d1ff5ed8f08792e28386633f26b51a"
+    },
+    {
+      "name": "attention_recompute_v1.py",
+      "bytes": 6002,
+      "sha256": "1e6054688156ebcd0cbe54ba07aaab5e0174e24ac588be1e161f3b809981dde3"
+    },
+    {
+      "name": "canonical_mapper.py",
+      "bytes": 15249,
+      "sha256": "986de00fe88b40fa877a22658ac3bfb3be717fa048e8d845bbf0b0dc934d45dd"
+    },
+    {
+      "name": "canonical_qualification_policy.json",
+      "bytes": 5903,
+      "sha256": "e6b21307e7dd4d8858913cfc6d92333f3287d43f53e0324da5919a21793ee290"
+    },
+    {
+      "name": "canonical_qualification_policy_v2.json",
+      "bytes": 10224,
+      "sha256": "71d84212e2e7b71cdb902f08fa8533981c66e9304503a1fa94e2b300c34251f3"
+    },
+    {
+      "name": "canonical_qualification_policy_v3.json",
+      "bytes": 19985,
+      "sha256": "0680967e52cbaad281b2fcd7861a17f8652cb3645cc378ff095c2874307f2498"
+    },
+    {
+      "name": "canonical_qualification_runner.py",
+      "bytes": 30416,
+      "sha256": "d92b3f29abe973588a4c487c8afeeccddd2e3ad3bde90b026b14476bc0f4f2e2"
+    },
+    {
+      "name": "canonical_qualification_runner_v2.py",
+      "bytes": 37135,
+      "sha256": "40986a6c3308587a2c6fa84dbb5f2558e13ac0647dff338399b23393bfe7feef"
+    },
+    {
+      "name": "canonical_qualification_runner_v3.py",
+      "bytes": 44199,
+      "sha256": "4e90a729b26b582b35e3a5f3839a6602414478c1e69f26d6b5e75bfb6f7c5f69"
+    },
+    {
+      "name": "cross_family_prefill.py",
+      "bytes": 48738,
+      "sha256": "7d806b59b98a90b94541538e634229170243e12e37adcd428eba36df53b1d32c"
+    },
+    {
+      "name": "diagnose_sdpa_checkpoint_v1.py",
+      "bytes": 21972,
+      "sha256": "edd5de4c43051d3ad85fa7a166d99e30f362cb769f924113e76857b43d52e51d"
+    },
+    {
+      "name": "gpu_lease_supervisor.py",
+      "bytes": 7099,
+      "sha256": "ff98ab1b33f5f10673b1950451e18dfbef04ca687323bd3e62fe420bec94feb2"
+    },
+    {
+      "name": "gpu_mapper_crossing.py",
+      "bytes": 18715,
+      "sha256": "00d7d77fd46a50f0e3b529147cb35e5a22ac03f003f52f0a796fcfd4330018af"
+    },
+    {
+      "name": "gpu_parity_diagnostic.py",
+      "bytes": 20566,
+      "sha256": "a7eda431b6bca3c17dcd5a69cb4a4b3915b6686eafd1fc1bb4f2f912dcf09c0b"
+    },
+    {
+      "name": "gpu_parity_smoke.py",
+      "bytes": 30576,
+      "sha256": "a4ba35a735af48ed78bc6443ee23f07a3e7461474dd8428ddb1da6311ad3c354"
+    },
+    {
+      "name": "hardest_record_color_objective_v1.py",
+      "bytes": 16637,
+      "sha256": "7cf537fddec68c75c2d48d9552636bbf7f5e886864a634de60abf9a4ec1f0def"
+    },
+    {
+      "name": "long_context_runtime.py",
+      "bytes": 23726,
+      "sha256": "b429213ddcdeaba563968e7efcf7d8af379984235769e44521699a91f0c0c31e"
+    },
+    {
+      "name": "long_context_runtime_v2.py",
+      "bytes": 23727,
+      "sha256": "10ed1dba10a61a3df2e3a45f2b3eefcdd914ee55754c325dd9ae190c70eeb9a6"
+    },
+    {
+      "name": "long_context_runtime_v3.py",
+      "bytes": 24820,
+      "sha256": "b60182c27abfe925aa36f2d3e9a80fd9a6ffe5afa149a772df564fe48fb9bc65"
+    },
+    {
+      "name": "numerical_qualification_policy.json",
+      "bytes": 1816,
+      "sha256": "2cb76314ea8c401b8fc0403622ab7653939142c4f7aaa29b49790e19c53c7d61"
+    },
+    {
+      "name": "numerical_qualification_runner.py",
+      "bytes": 30449,
+      "sha256": "37ffd92db15d0aeb1571d8655dad894fdad7506e2753062ec8fcc3b3d7f15dfb"
+    },
+    {
+      "name": "prepare_campaign.py",
+      "bytes": 24143,
+      "sha256": "b4534aacd9215af22be91ec5d78f8c7674725867804009312661dac2b4006e25"
+    },
+    {
+      "name": "prepare_cases.py",
+      "bytes": 16476,
+      "sha256": "21c7d8b2b102a09130288c80d055a3c78206854397f385f90768cf09ab95616c"
+    },
+    {
+      "name": "research/router/__init__.py",
+      "bytes": 33,
+      "sha256": "48194831d3d5270e7c49054fad2560ceaf51d9d0749ca20eb933d986120e595a"
+    },
+    {
+      "name": "research/router/research/__init__.py",
+      "bytes": 37,
+      "sha256": "457b7e12d0a12bb8f8447b9351945831c98dd357a947fb705dc9576837c96593"
+    },
+    {
+      "name": "research/router/research/real_kv_transfer/__init__.py",
+      "bytes": 1643,
+      "sha256": "145c977ab0b336b9034637bb809789f7a66e2382b82cb3028a579b529c749a33"
+    },
+    {
+      "name": "research/router/research/real_kv_transfer/artifacts.py",
+      "bytes": 8007,
+      "sha256": "f5b0aff26243205d08155cf9225ad62e77d7d1fd232095176fb17dff20dd0604"
+    },
+    {
+      "name": "research/router/research/real_kv_transfer/cache_adapter.py",
+      "bytes": 11059,
+      "sha256": "aed9de1789341979a1483633b2e9b62f840f9713ac7ca5eadb04929bad8fbd72"
+    },
+    {
+      "name": "research/router/research/real_kv_transfer/cache_capture.py",
+      "bytes": 10157,
+      "sha256": "4926d517807394c14d7db0475912ede246ea109cd61877100295e34a20c832b6"
+    },
+    {
+      "name": "research/router/research/real_kv_transfer/cross_family_alignment.py",
+      "bytes": 9372,
+      "sha256": "bad4875b73f36da606e8fc2e037740bf1d9e918fe1b7d1cd016649cfa7bc900e"
+    },
+    {
+      "name": "research/router/research/real_kv_transfer/cross_family_alignment_fast.py",
+      "bytes": 16790,
+      "sha256": "112e25621400919c1a8bbd1d37f13d37ff84c8191d3c7385f413e03c3e8f8bf2"
+    },
+    {
+      "name": "research/router/research/real_kv_transfer/cross_family_multigpu.py",
+      "bytes": 20279,
+      "sha256": "0b8b851da77f2a998543ebca55f967644cf02cd5f64e72e743db9f1b003186d6"
+    },
+    {
+      "name": "research/router/research/real_kv_transfer/cross_family_prefill.py",
+      "bytes": 48738,
+      "sha256": "7d806b59b98a90b94541538e634229170243e12e37adcd428eba36df53b1d32c"
+    },
+    {
+      "name": "research/router/research/real_kv_transfer/cross_family_training.py",
+      "bytes": 5047,
+      "sha256": "1930673d7430f5f818bdf00a8a88591aa31265b2373e0bb9907e8e36a9c6ed29"
+    },
+    {
+      "name": "research/router/research/real_kv_transfer/cross_family_transport.py",
+      "bytes": 9264,
+      "sha256": "c21001fccb4a1e3c2839d6bb1d3bbf31fe1ce334a7bd5dcbebd6950b944eba20"
+    },
+    {
+      "name": "research/router/research/real_kv_transfer/layer_selection.py",
+      "bytes": 9866,
+      "sha256": "2bc8755846c822bc94a4c8678def5650e13988928b67edf5dd18a1dc9ab962cf"
+    },
+    {
+      "name": "research/router/research/real_kv_transfer/mapper.py",
+      "bytes": 37993,
+      "sha256": "ae501c9fc4c23a0ea7ea762dfa665b773d1221151882506d2d2e10a96bcf52f8"
+    },
+    {
+      "name": "research/router/research/real_kv_transfer/modeling.py",
+      "bytes": 11249,
+      "sha256": "00448a18caafc5ef32fc254f18b3e302e0ef277379f1187339720992ce4b44ea"
+    },
+    {
+      "name": "research/router/research/real_kv_transfer/ridge.py",
+      "bytes": 7368,
+      "sha256": "5549f148fc109349b3f789a371df86906fd78d1118293c76c73b8023a7fec31a"
+    },
+    {
+      "name": "research/router/research/real_kv_transfer/rope.py",
+      "bytes": 5155,
+      "sha256": "01f2a75e728a09262a014ef475982e07105203b909c1215127a4abcba4de5c3d"
+    },
+    {
+      "name": "research/router/research/real_kv_transfer/ultravox_transfer.py",
+      "bytes": 19816,
+      "sha256": "739071ce2bd5d5a22f7b39057868c6f19c75d3c77b1a31c61f7b3f470d3fe64b"
+    },
+    {
+      "name": "run_public_capacity.py",
+      "bytes": 55107,
+      "sha256": "fd7dc59397aee523bfb07b8e96242f945fc6e3d9dac2182b5c68bfc2ef98d033"
+    },
+    {
+      "name": "run_public_capacity_v2.py",
+      "bytes": 53906,
+      "sha256": "1ba348f89694b117bde7be61193efa3cae2dc55485e5b5c7f98443edacdd3164"
+    },
+    {
+      "name": "run_public_capacity_v3.py",
+      "bytes": 58147,
+      "sha256": "909f0a2a85b402c33ea30948393d29d659c2f6a6066c6fc228a01bae2d7d0263"
+    },
+    {
+      "name": "run_training.py",
+      "bytes": 35281,
+      "sha256": "fd2f639d4159aa20755a2fe86173bd4869a8f618c46c64e04876e63b2a54c08b"
+    },
+    {
+      "name": "source-manifest.json",
+      "bytes": 5428,
+      "sha256": "046693ee164ff2e629dfaa69e2ad0253e90bdb75ac2d7ad83d396e610d6cfb27"
+    },
+    {
+      "name": "streamed_mapper.py",
+      "bytes": 13669,
+      "sha256": "b1324b61b5f1897c73a8a62c94a342ef40386631306cf080673e875b94088bf1"
+    },
+    {
+      "name": "test_hardest_record_color_objective_v1.py",
+      "bytes": 17617,
+      "sha256": "b33a03672242cd89f50887f28d5a134703502285e28be8564d28667d3888f6ed"
+    }
+  ],
+  "total_utf8_bytes": 953267,
+  "source_manifest_sha256": "046693ee164ff2e629dfaa69e2ad0253e90bdb75ac2d7ad83d396e610d6cfb27",
+  "no_private_checkpoint_or_dataset_payload": true,
+  "no_service_stop_or_existing_file_overwrite": true,
+  "acquires_all_eight_nonblocking_gpu_leases_and_checks_idle": true,
+  "prior_qualification_done_sha256": "d13f7b00a96dd3f2c1e31e58541c45a8d98b47886d6a58e4e711d62ffeced644",
+  "blocked_attempt_executed": false
+}

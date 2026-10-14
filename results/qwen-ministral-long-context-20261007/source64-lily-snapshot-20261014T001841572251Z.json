@@ -1,0 +1,1409 @@
+{
+  "time": 1791937121.3102496,
+  "launch": {
+    "host": "ubuntu@68.209.73.165",
+    "time": 1791937038.4465094,
+    "attempt": "source64-v001-lily-cachepath-20261014T001718Z",
+    "bundle": "source64-v001",
+    "command": [
+      "/usr/bin/python3",
+      "-u",
+      "-c",
+      "\nimport json,subprocess\nfrom pathlib import Path\nfrom source64_queue import run_queue\nROOT=Path('/home/ubuntu/qwen-ministral-long-context-20261007')\nATTEMPT='source64-v001-lily-cachepath-20261014T001718Z'\nMODEL='/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218'\ndef launch_worker(command, **kwargs):\n    assert Path(command[2]).name=='source64_feasibility.py'\n    bootstrap=\"import sys; import source64_feasibility as run; run.SOURCE_PATH=\"+repr(MODEL)+\"; sys.argv=['source64_feasibility.py']+sys.argv[1:]; raise SystemExit(run.main())\"\n    actual=[command[0],'-u','-c',bootstrap]+command[3:]\n    budget=command[command.index('--budgets')+1]\n    receipt=dict(requested_command=command,actual_command=actual,source_path_override=MODEL,reason='Use durable existing public cache; shared-memory alias disappeared after deployment session')\n    with (ROOT/'runs'/ATTEMPT/('worker-command-'+budget+'.json')).open('x') as f: json.dump(receipt,f,indent=2)\n    return subprocess.Popen(actual, **kwargs)\nrun_queue(ROOT,'source64-v001',ATTEMPT,shared_lock=ROOT/'source64-resource.lock',popen_factory=launch_worker)\n"
+    ],
+    "shared_lock": "/home/ubuntu/qwen-ministral-long-context-20261007/source64-resource.lock",
+    "status": "started",
+    "pid": 67982,
+    "development_only": true,
+    "transfer_validated": false,
+    "source_path_override": "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218",
+    "tokenizer_check": {
+      "tokenizer": "Qwen2Tokenizer",
+      "size": 151669
+    },
+    "previous_attempt": "source64-v001-lily-20261014T001500Z"
+  },
+  "status": {
+    "stage": "running",
+    "time": 1791937091.3261824,
+    "supervisor_pid": 67982,
+    "bundle": "source64-v001",
+    "attempt": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/source64-v001-lily-cachepath-20261014T001718Z",
+    "gpu_devices": [
+      0
+    ],
+    "gpu_uuid": "GPU-960126d8-8a7b-27c2-c572-a0d4c94bec60",
+    "admission_policy": "any_unoccupied_reserved_gpu",
+    "preserve_all_existing_processes": true,
+    "development_only": true,
+    "transfer_validated": false,
+    "budget": 65536,
+    "child_pid": 68085,
+    "command": [
+      "/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python",
+      "-u",
+      "/home/ubuntu/qwen-ministral-long-context-20261007/source64-v001/source64_feasibility.py",
+      "--root",
+      "/home/ubuntu/qwen-ministral-long-context-20261007",
+      "--output",
+      "/home/ubuntu/qwen-ministral-long-context-20261007/runs/source64-v001-lily-cachepath-20261014T001718Z/budget-65536",
+      "--budgets",
+      "65536",
+      "--count",
+      "12",
+      "--seed",
+      "20261013",
+      "--index-start",
+      "10000"
+    ]
+  },
+  "processes": {
+    "67982": {
+      "alive": true,
+      "state": "S",
+      "command": "/usr/bin/python3 -u -c \nimport json,subprocess\nfrom pathlib import Path\nfrom source64_queue import run_queue\nROOT=Path('/home/ubuntu/qwen-ministral-long-context-20261007')\nATTEMPT='source64-v001-lily-cachepath-20261014T001718Z'\nMODEL='/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218'\ndef launch_worker(command, **kwargs):\n    assert Path(command[2]).name=='source64_feasibility.py'\n    bootstrap=\"import sys; import source64_feasibility as run; run.SOURCE_PATH=\"+repr(MODEL)+\"; sys.argv=['source64_feasibility.py']+sys.argv[1:]; raise SystemExit(run.main())\"\n    actual=[command[0],'-u','-c',bootstrap]+command[3:]\n    budget=command[command.index('--budgets')+1]\n    receipt=dict(requested_command=command,actual_command=actual,source_path_override=MODEL,reason='Use durable existing public cache; shared-memory alias disappeared after deployment session')\n    with (ROOT/'runs'/ATTEMPT/('worker-command-'+budget+'.json')).open('x') as f: json.dump(receipt,f,indent=2)\n    return subprocess.Popen(actual, **kwargs)\nrun_queue(ROOT,'source64-v001',ATTEMPT,shared_lock=ROOT/'source64-resource.lock',popen_factory=launch_worker)\n "
+    },
+    "68085": {
+      "alive": true,
+      "state": "R",
+      "command": "/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python -u -c import sys; import source64_feasibility as run; run.SOURCE_PATH='/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218'; sys.argv=['source64_feasibility.py']+sys.argv[1:]; raise SystemExit(run.main()) --root /home/ubuntu/qwen-ministral-long-context-20261007 --output /home/ubuntu/qwen-ministral-long-context-20261007/runs/source64-v001-lily-cachepath-20261014T001718Z/budget-65536 --budgets 65536 --count 12 --seed 20261013 --index-start 10000 "
+    }
+  },
+  "files": {
+    "source64-v001-launch.json": "{\n  \"host\": \"ubuntu@68.209.73.165\",\n  \"time\": 1791937038.4465094,\n  \"attempt\": \"source64-v001-lily-cachepath-20261014T001718Z\",\n  \"bundle\": \"source64-v001\",\n  \"command\": [\n    \"/usr/bin/python3\",\n    \"-u\",\n    \"-c\",\n    \"\\nimport json,subprocess\\nfrom pathlib import Path\\nfrom source64_queue import run_queue\\nROOT=Path('/home/ubuntu/qwen-ministral-long-context-20261007')\\nATTEMPT='source64-v001-lily-cachepath-20261014T001718Z'\\nMODEL='/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218'\\ndef launch_worker(command, **kwargs):\\n    assert Path(command[2]).name=='source64_feasibility.py'\\n    bootstrap=\\\"import sys; import source64_feasibility as run; run.SOURCE_PATH=\\\"+repr(MODEL)+\\\"; sys.argv=['source64_feasibility.py']+sys.argv[1:]; raise SystemExit(run.main())\\\"\\n    actual=[command[0],'-u','-c',bootstrap]+command[3:]\\n    budget=command[command.index('--budgets')+1]\\n    receipt=dict(requested_command=command,actual_command=actual,source_path_override=MODEL,reason='Use durable existing public cache; shared-memory alias disappeared after deployment session')\\n    with (ROOT/'runs'/ATTEMPT/('worker-command-'+budget+'.json')).open('x') as f: json.dump(receipt,f,indent=2)\\n    return subprocess.Popen(actual, **kwargs)\\nrun_queue(ROOT,'source64-v001',ATTEMPT,shared_lock=ROOT/'source64-resource.lock',popen_factory=launch_worker)\\n\"\n  ],\n  \"shared_lock\": \"/home/ubuntu/qwen-ministral-long-context-20261007/source64-resource.lock\",\n  \"status\": \"started\",\n  \"pid\": 67982,\n  \"development_only\": true,\n  \"transfer_validated\": false,\n  \"source_path_override\": \"/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218\",\n  \"tokenizer_check\": {\n    \"tokenizer\": \"Qwen2Tokenizer\",\n    \"size\": 151669\n  },\n  \"previous_attempt\": \"source64-v001-lily-20261014T001500Z\"\n}",
+    "source64-v001-remote-cpu-tests.json": "{\n  \"returncode\": 0,\n  \"seconds\": 4.124101638793945,\n  \"versions\": {\n    \"python\": \"3.10.12\",\n    \"torch\": \"2.9.1+cu128\",\n    \"transformers\": \"5.0.0\",\n    \"pytest\": \"8.4.2\"\n  },\n  \"files\": {\n    \"source64_feasibility.py\": \"b1e24a5b0fb0b653408feb8ef6c1318dbfe11f937308126d03114b77844baf5f\",\n    \"source64_queue.py\": \"de61d57aa3b545a470a2d7ca7e389483be9afa0dd72305883c4fdd0b08466262\",\n    \"modeling.py\": \"2ed695dd932ba244f2c7253c54b40c6598cc3f38fd4c722edec64f1024862905\",\n    \"data.py\": \"1380f4daed27b16178a97427b9cca4f2b59cee9b0db8d4b28c42e14dd0a2aaee\",\n    \"chat_protocol.py\": \"5f71ecbf59d7b09620e7f8fa558331d4952ab37a4ab049395e675994647c03f7\",\n    \"tokenization.py\": \"b30cf9307a1b8139a11bd46a13200cffd1aa6a2b64d9740b1e91d9ffe8945677\",\n    \"test_source64_feasibility.py\": \"5cc46d37292e1c8c72849af6c22a9d65f372dbfe7875707bd8a2a23f2f66563f\",\n    \"test_source64_queue.py\": \"ce3dbf3f3b7ce9f87eb76de64145d10aa3bcd578c715d5dd15df1b876349dddf\"\n  },\n  \"gpu_used\": false,\n  \"host\": \"ubuntu@68.209.73.165\",\n  \"command\": [\n    \"/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python\",\n    \"-m\",\n    \"pytest\",\n    \"-q\",\n    \"test_source64_feasibility.py\",\n    \"test_source64_queue.py\"\n  ]\n}",
+    "source64-v001-remote-cpu-tests.log": "...........................                                              [100%]\n=============================== warnings summary ===============================\n<frozen importlib._bootstrap>:241\n  <frozen importlib._bootstrap>:241: DeprecationWarning: builtin type SwigPyPacked has no __module__ attribute\n\n<frozen importlib._bootstrap>:241\n  <frozen importlib._bootstrap>:241: DeprecationWarning: builtin type SwigPyObject has no __module__ attribute\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n27 passed, 2 warnings in 3.26s\nsys:1: DeprecationWarning: builtin type swigvarlink has no __module__ attribute\n",
+    "runs/source64-v001-lily-cachepath-20261014T001718Z/budget-32768/32768/manifest.json": "{\n  \"notice\": \"development-only source-native feasibility; NOT a transfer pass\",\n  \"source\": \"Qwen/Qwen3-8B\",\n  \"source_revision\": \"b968826d9c46dd6066d109eabc6255188de91218\",\n  \"source_path\": \"/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218\",\n  \"resolved_config\": {\n    \"vocab_size\": 151936,\n    \"max_position_embeddings\": 32768,\n    \"hidden_size\": 4096,\n    \"intermediate_size\": 12288,\n    \"num_hidden_layers\": 36,\n    \"num_attention_heads\": 32,\n    \"use_sliding_window\": false,\n    \"sliding_window\": null,\n    \"max_window_layers\": 36,\n    \"num_key_value_heads\": 8,\n    \"head_dim\": 128,\n    \"hidden_act\": \"silu\",\n    \"initializer_range\": 0.02,\n    \"rms_norm_eps\": 1e-06,\n    \"use_cache\": true,\n    \"attention_bias\": false,\n    \"attention_dropout\": 0.0,\n    \"layer_types\": [\n      \"full_attention\",\n      \"full_attention\",\n      \"full_attention\",\n      \"full_attention\",\n      \"full_attention\",\n      \"full_attention\",\n      \"full_attention\",\n      \"full_attention\",\n      \"full_attention\",\n      \"full_attention\",\n      \"full_attention\",\n      \"full_attention\",\n      \"full_attention\",\n      \"full_attention\",\n      \"full_attention\",\n      \"full_attention\",\n      \"full_attention\",\n      \"full_attention\",\n      \"full_attention\",\n      \"full_attention\",\n      \"full_attention\",\n      \"full_attention\",\n      \"full_attention\",\n      \"full_attention\",\n      \"full_attention\",\n      \"full_attention\",\n      \"full_attention\",\n      \"full_attention\",\n      \"full_attention\",\n      \"full_attention\",\n      \"full_attention\",\n      \"full_attention\",\n      \"full_attention\",\n      \"full_attention\",\n      \"full_attention\",\n      \"full_attention\"\n    ],\n    \"pad_token_id\": null,\n    \"bos_token_id\": 151643,\n    \"eos_token_id\": 151645,\n    \"tie_word_embeddings\": false,\n    \"rope_parameters\": {\n      \"rope_theta\": 1000000,\n      \"rope_type\": \"default\"\n    },\n    \"return_dict\": true,\n    \"output_hidden_states\": false,\n    \"dtype\": \"bfloat16\",\n    \"chunk_size_feed_forward\": 0,\n    \"is_encoder_decoder\": false,\n    \"architectures\": [\n      \"Qwen3ForCausalLM\"\n    ],\n    \"id2label\": {\n      \"0\": \"LABEL_0\",\n      \"1\": \"LABEL_1\"\n    },\n    \"label2id\": {\n      \"LABEL_0\": 0,\n      \"LABEL_1\": 1\n    },\n    \"problem_type\": null,\n    \"_name_or_path\": \"/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218\",\n    \"transformers_version\": \"5.0.0\",\n    \"model_type\": \"qwen3\",\n    \"output_attentions\": false\n  },\n  \"config_sha256\": \"809ac62ee494d6f7503ce98b3e4f1e807f714cb8a9be9e9ad7751cd30ba68aeb\",\n  \"budget\": 32768,\n  \"dtype\": \"bfloat16\",\n  \"attention\": \"sdpa\",\n  \"placement\": {\n    \"source\": \"cuda:0\"\n  },\n  \"visible_devices\": \"GPU-960126d8-8a7b-27c2-c572-a0d4c94bec60\",\n  \"torch\": \"2.9.1+cu128\",\n  \"transformers\": \"5.0.0\",\n  \"freeze_verification\": {\n    \"trainable_parameters\": 0,\n    \"total_parameters\": 8190735360,\n    \"training\": false\n  },\n  \"runtime_dtype\": \"torch.bfloat16\",\n  \"runtime_devices\": [\n    \"cuda:0\"\n  ],\n  \"gpu\": {\n    \"name\": \"NVIDIA H100 80GB HBM3\",\n    \"total_memory_bytes\": 85017624576\n  },\n  \"load_seconds\": 16.03609610698186\n}\n",
+    "runs/source64-v001-lily-cachepath-20261014T001718Z/budget-32768/32768/rows.jsonl": "{\"index\": 10000, \"task\": \"lookup\", \"budget\": 32768, \"split\": \"dev\", \"placement_stratum\": 0, \"input_sha256\": \"68d77bdeb3e590b137c271f0cf4ab7af19d069285ded96dcab01b3c256e9b93d\", \"notice\": \"development-only source-native feasibility; NOT a transfer pass\", \"config_sha256\": \"809ac62ee494d6f7503ce98b3e4f1e807f714cb8a9be9e9ad7751cd30ba68aeb\", \"exact\": true, \"memory_before\": {\"allocated_bytes\": 16381490176, \"reserved_bytes\": 16401825792, \"peak_allocated_bytes\": 16381490176, \"peak_reserved_bytes\": 16401825792}, \"answer_ids\": [29563, 2104, 12, 4835, 54, 53, 90814, 15, 48, 15, 49, 26319, 151645], \"decoded_answer\": \"NONCE-MAWVZF0Q0RNR\", \"expected_answer\": \"NONCE-MAWVZF0Q0RNR\", \"ended\": true, \"termination\": \"eos\", \"eos_ids\": [151645, 151643], \"forward_lengths\": [32640, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], \"first_logits_finite\": true, \"actual_prompt_plus_generated\": 32653, \"status\": \"scored\", \"memory_after\": {\"allocated_bytes\": 16415044608, \"reserved_bytes\": 25235030016, \"peak_allocated_bytes\": 24721271808, \"peak_reserved_bytes\": 25235030016}, \"elapsed_seconds\": 2.6443107750965282}\n{\"index\": 10001, \"task\": \"composition\", \"budget\": 32768, \"split\": \"dev\", \"placement_stratum\": 1, \"input_sha256\": \"a1811e1fb881e6f474c03d4f9f142efd663f6f339dba9495892e97eae475ff17\", \"notice\": \"development-only source-native feasibility; NOT a transfer pass\", \"config_sha256\": \"809ac62ee494d6f7503ce98b3e4f1e807f714cb8a9be9e9ad7751cd30ba68aeb\", \"exact\": true, \"memory_before\": {\"allocated_bytes\": 16415044608, \"reserved_bytes\": 16443768832, \"peak_allocated_bytes\": 16415044608, \"peak_reserved_bytes\": 16443768832}, \"answer_ids\": [43, 19, 22, 59450, 16, 41, 16, 10911, 17, 19, 57, 34, 52821, 17, 151645], \"decoded_answer\": \"L47XA1J1-R24ZCXR2\", \"expected_answer\": \"L47XA1J1-R24ZCXR2\", \"ended\": true, \"termination\": \"eos\", \"eos_ids\": [151645, 151643], \"forward_lengths\": [32664, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], \"first_logits_finite\": true, \"actual_prompt_plus_generated\": 32679, \"status\": \"scored\", \"memory_after\": {\"allocated_bytes\": 16415044608, \"reserved_bytes\": 25235030016, \"peak_allocated_bytes\": 24727379968, \"peak_reserved_bytes\": 25235030016}, \"elapsed_seconds\": 2.3769014850258827}\n{\"index\": 10002, \"task\": \"prose\", \"budget\": 32768, \"split\": \"dev\", \"placement_stratum\": 2, \"input_sha256\": \"6274303f1284a13a6a1c08dc4a260e8e0498c8c401013a519ac5e727c10f40a6\", \"notice\": \"development-only source-native feasibility; NOT a transfer pass\", \"config_sha256\": \"809ac62ee494d6f7503ce98b3e4f1e807f714cb8a9be9e9ad7751cd30ba68aeb\", \"exact\": true, \"memory_before\": {\"allocated_bytes\": 16415044608, \"reserved_bytes\": 16443768832, \"peak_allocated_bytes\": 16415044608, \"peak_reserved_bytes\": 16443768832}, \"answer_ids\": [84138, 15206, 304, 220, 17, 15, 22, 16, 151645], \"decoded_answer\": \"Bellweather in 2071\", \"expected_answer\": \"Bellweather in 2071\", \"ended\": true, \"termination\": \"eos\", \"eos_ids\": [151645, 151643], \"forward_lengths\": [32648, 1, 1, 1, 1, 1, 1, 1, 1], \"first_logits_finite\": true, \"actual_prompt_plus_generated\": 32657, \"status\": \"scored\", \"memory_after\": {\"allocated_bytes\": 16415044608, \"reserved_bytes\": 25235030016, \"peak_allocated_bytes\": 24723308544, \"peak_reserved_bytes\": 25235030016}, \"elapsed_seconds\": 2.2495584819698706}\n{\"index\": 10003, \"task\": \"lookup\", \"budget\": 32768, \"split\": \"dev\", \"placement_stratum\": 3, \"input_sha256\": \"01b991ae640b6ad8686d8897bcb2dce68e84e400f2e8ecbca9036a9857176eaf\", \"notice\": \"development-only source-native feasibility; NOT a transfer pass\", \"config_sha256\": \"809ac62ee494d6f7503ce98b3e4f1e807f714cb8a9be9e9ad7751cd30ba68aeb\", \"exact\": true, \"memory_before\": {\"allocated_bytes\": 16415044608, \"reserved_bytes\": 16443768832, \"peak_allocated_bytes\": 16415044608, \"peak_reserved_bytes\": 16443768832}, \"answer_ids\": [29563, 2104, 12010, 50, 17, 54, 57, 98582, 3124, 37, 41, 15, 151645], \"decoded_answer\": \"NONCE-GS2WZTUUPFJ0\", \"expected_answer\": \"NONCE-GS2WZTUUPFJ0\", \"ended\": true, \"termination\": \"eos\", \"eos_ids\": [151645, 151643], \"forward_lengths\": [32669, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], \"first_logits_finite\": true, \"actual_prompt_plus_generated\": 32682, \"status\": \"scored\", \"memory_after\": {\"allocated_bytes\": 16415044608, \"reserved_bytes\": 25360859136, \"peak_allocated_bytes\": 24728652800, \"peak_reserved_bytes\": 25360859136}, \"elapsed_seconds\": 2.3236365279881284}\n{\"index\": 10004, \"task\": \"composition\", \"budget\": 32768, \"split\": \"dev\", \"placement_stratum\": 0, \"input_sha256\": \"57c96c12ca3db61196225f102be798441293b8c21ec151ade90ec429070fce06\", \"notice\": \"development-only source-native feasibility; NOT a transfer pass\", \"config_sha256\": \"809ac62ee494d6f7503ce98b3e4f1e807f714cb8a9be9e9ad7751cd30ba68aeb\", \"exact\": true, \"memory_before\": {\"allocated_bytes\": 16415044608, \"reserved_bytes\": 16443768832, \"peak_allocated_bytes\": 16415044608, \"peak_reserved_bytes\": 16443768832}, \"answer_ids\": [43, 17, 4826, 39, 22254, 53, 10911, 37, 18, 98117, 23, 40, 21, 151645], \"decoded_answer\": \"L2MSHGGV-RF3YW8I6\", \"expected_answer\": \"L2MSHGGV-RF3YW8I6\", \"ended\": true, \"termination\": \"eos\", \"eos_ids\": [151645, 151643], \"forward_lengths\": [32643, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], \"first_logits_finite\": true, \"actual_prompt_plus_generated\": 32657, \"status\": \"scored\", \"memory_after\": {\"allocated_bytes\": 16415044608, \"reserved_bytes\": 25339887616, \"peak_allocated_bytes\": 24722036736, \"peak_reserved_bytes\": 25339887616}, \"elapsed_seconds\": 2.3576082000508904}\n{\"index\": 10005, \"task\": \"prose\", \"budget\": 32768, \"split\": \"dev\", \"placement_stratum\": 1, \"input_sha256\": \"d020c189600192d6a61ef579d65b1256f23793b436df3f381d4037a29ffe3e29\", \"notice\": \"development-only source-native feasibility; NOT a transfer pass\", \"config_sha256\": \"809ac62ee494d6f7503ce98b3e4f1e807f714cb8a9be9e9ad7751cd30ba68aeb\", \"exact\": true, \"memory_before\": {\"allocated_bytes\": 16415044608, \"reserved_bytes\": 16443768832, \"peak_allocated_bytes\": 16415044608, \"peak_reserved_bytes\": 16443768832}, \"answer_ids\": [32, 76869, 21188, 304, 220, 17, 15, 20, 20, 151645], \"decoded_answer\": \"Alderwick in 2055\", \"expected_answer\": \"Alderwick in 2055\", \"ended\": true, \"termination\": \"eos\", \"eos_ids\": [151645, 151643], \"forward_lengths\": [32665, 1, 1, 1, 1, 1, 1, 1, 1, 1], \"first_logits_finite\": true, \"actual_prompt_plus_generated\": 32675, \"status\": \"scored\", \"memory_after\": {\"allocated_bytes\": 16415044608, \"reserved_bytes\": 25360859136, \"peak_allocated_bytes\": 24727634944, \"peak_reserved_bytes\": 25360859136}, \"elapsed_seconds\": 2.3095539450878277}\n{\"index\": 10006, \"task\": \"lookup\", \"budget\": 32768, \"split\": \"dev\", \"placement_stratum\": 2, \"input_sha256\": \"c313a35525fb2ec39efd2c69ff16dc51329f434ffdd460b221c9fcf0daa388e3\", \"notice\": \"development-only source-native feasibility; NOT a transfer pass\", \"config_sha256\": \"809ac62ee494d6f7503ce98b3e4f1e807f714cb8a9be9e9ad7751cd30ba68aeb\", \"exact\": true, \"memory_before\": {\"allocated_bytes\": 16415044608, \"reserved_bytes\": 16443768832, \"peak_allocated_bytes\": 16415044608, \"peak_reserved_bytes\": 16443768832}, \"answer_ids\": [29563, 2104, 12, 16, 57, 19, 21, 33, 58412, 48, 16, 16, 16, 151645], \"decoded_answer\": \"NONCE-1Z46BFTAQ111\", \"expected_answer\": \"NONCE-1Z46BFTAQ111\", \"ended\": true, \"termination\": \"eos\", \"eos_ids\": [151645, 151643], \"forward_lengths\": [32653, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], \"first_logits_finite\": true, \"actual_prompt_plus_generated\": 32667, \"status\": \"scored\", \"memory_after\": {\"allocated_bytes\": 16415044608, \"reserved_bytes\": 25339887616, \"peak_allocated_bytes\": 24724581376, \"peak_reserved_bytes\": 25339887616}, \"elapsed_seconds\": 2.382668321020901}\n{\"index\": 10007, \"task\": \"composition\", \"budget\": 32768, \"split\": \"dev\", \"placement_stratum\": 3, \"input_sha256\": \"14c377559ebcf309d5e9641a3171e439dbb60f401b015884e56c650f8c67d1bf\", \"notice\": \"development-only source-native feasibility; NOT a transfer pass\", \"config_sha256\": \"809ac62ee494d6f7503ce98b3e4f1e807f714cb8a9be9e9ad7751cd30ba68aeb\", \"exact\": true, \"memory_before\": {\"allocated_bytes\": 16415044608, \"reserved_bytes\": 16443768832, \"peak_allocated_bytes\": 16415044608, \"peak_reserved_bytes\": 16443768832}, \"answer_ids\": [43, 15, 13880, 10777, 15469, 10911, 52, 48, 10060, 20, 36, 21, 151645], \"decoded_answer\": \"L0SOGEAI-RUQYY5E6\", \"expected_answer\": \"L0SOGEAI-RUQYY5E6\", \"ended\": true, \"termination\": \"eos\", \"eos_ids\": [151645, 151643], \"forward_lengths\": [32662, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], \"first_logits_finite\": true, \"actual_prompt_plus_generated\": 32675, \"status\": \"scored\", \"memory_after\": {\"allocated_bytes\": 16415044608, \"reserved_bytes\": 25235030016, \"peak_allocated_bytes\": 24726871040, \"peak_reserved_bytes\": 25235030016}, \"elapsed_seconds\": 2.364663226995617}\n{\"index\": 10008, \"task\": \"prose\", \"budget\": 32768, \"split\": \"dev\", \"placement_stratum\": 0, \"input_sha256\": \"69477cdc945d8828764ad5ccf654dd523c04f0a553f214a9c37fac420422ca38\", \"notice\": \"development-only source-native feasibility; NOT a transfer pass\", \"config_sha256\": \"809ac62ee494d6f7503ce98b3e4f1e807f714cb8a9be9e9ad7751cd30ba68aeb\", \"exact\": false, \"memory_before\": {\"allocated_bytes\": 16415044608, \"reserved_bytes\": 16443768832, \"peak_allocated_bytes\": 16415044608, \"peak_reserved_bytes\": 16443768832}, \"answer_ids\": [23306, 8187, 304, 220, 17, 15, 19, 22, 151645], \"decoded_answer\": \"Westford in 2047\", \"expected_answer\": \"Bellweather in 2047\", \"ended\": true, \"termination\": \"eos\", \"eos_ids\": [151645, 151643], \"forward_lengths\": [32667, 1, 1, 1, 1, 1, 1, 1, 1], \"first_logits_finite\": true, \"actual_prompt_plus_generated\": 32676, \"status\": \"scored\", \"memory_after\": {\"allocated_bytes\": 16415044608, \"reserved_bytes\": 25360859136, \"peak_allocated_bytes\": 24728143872, \"peak_reserved_bytes\": 25360859136}, \"elapsed_seconds\": 2.2838519288925454}\n{\"index\": 10009, \"task\": \"lookup\", \"budget\": 32768, \"split\": \"dev\", \"placement_stratum\": 1, \"input_sha256\": \"674d928e6d7bad7d1b22ca0bdb85fbb9ac072a47f36b2206b48ae26545acafd4\", \"notice\": \"development-only source-native feasibility; NOT a transfer pass\", \"config_sha256\": \"809ac62ee494d6f7503ce98b3e4f1e807f714cb8a9be9e9ad7751cd30ba68aeb\", \"exact\": false, \"memory_before\": {\"allocated_bytes\": 16415044608, \"reserved_bytes\": 16443768832, \"peak_allocated_bytes\": 16415044608, \"peak_reserved_bytes\": 16443768832}, \"answer_ids\": [29563, 2104, 12, 16, 7064, 23, 20, 19, 56, 16012, 16, 24, 151645], \"decoded_answer\": \"NONCE-1BA854YANK19\", \"expected_answer\": \"NONCE-FYUGAMAER83K\", \"ended\": true, \"termination\": \"eos\", \"eos_ids\": [151645, 151643], \"forward_lengths\": [32675, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], \"first_logits_finite\": true, \"actual_prompt_plus_generated\": 32688, \"status\": \"scored\", \"memory_after\": {\"allocated_bytes\": 16415044608, \"reserved_bytes\": 25360859136, \"peak_allocated_bytes\": 24730179584, \"peak_reserved_bytes\": 25360859136}, \"elapsed_seconds\": 2.363910707994364}\n{\"index\": 10010, \"task\": \"composition\", \"budget\": 32768, \"split\": \"dev\", \"placement_stratum\": 2, \"input_sha256\": \"a22d36e17d9db20a9e70fb4e56329193a1b9feb8557417a2c8b322b972420c9d\", \"notice\": \"development-only source-native feasibility; NOT a transfer pass\", \"config_sha256\": \"809ac62ee494d6f7503ce98b3e4f1e807f714cb8a9be9e9ad7751cd30ba68aeb\", \"exact\": true, \"memory_before\": {\"allocated_bytes\": 16415044608, \"reserved_bytes\": 16443768832, \"peak_allocated_bytes\": 16415044608, \"peak_reserved_bytes\": 16443768832}, \"answer_ids\": [43, 23, 1867, 45, 17155, 33, 10911, 16, 48, 41, 13401, 2446, 151645], \"decoded_answer\": \"L8ABNKNB-R1QJUXTE\", \"expected_answer\": \"L8ABNKNB-R1QJUXTE\", \"ended\": true, \"termination\": \"eos\", \"eos_ids\": [151645, 151643], \"forward_lengths\": [32670, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], \"first_logits_finite\": true, \"actual_prompt_plus_generated\": 32683, \"status\": \"scored\", \"memory_after\": {\"allocated_bytes\": 16415044608, \"reserved_bytes\": 25256001536, \"peak_allocated_bytes\": 24728906752, \"peak_reserved_bytes\": 25256001536}, \"elapsed_seconds\": 2.3217076889704913}\n{\"index\": 10011, \"task\": \"prose\", \"budget\": 32768, \"split\": \"dev\", \"placement_stratum\": 3, \"input_sha256\": \"0c20b51ab92a028433483cbd01ff025302745cb17bc8133232a527c36c3ec86f\", \"notice\": \"development-only source-native feasibility; NOT a transfer pass\", \"config_sha256\": \"809ac62ee494d6f7503ce98b3e4f1e807f714cb8a9be9e9ad7751cd30ba68aeb\", \"exact\": true, \"memory_before\": {\"allocated_bytes\": 16415044608, \"reserved_bytes\": 16443768832, \"peak_allocated_bytes\": 16415044608, \"peak_reserved_bytes\": 16443768832}, \"answer_ids\": [84138, 15206, 304, 220, 17, 15, 22, 15, 151645], \"decoded_answer\": \"Bellweather in 2070\", \"expected_answer\": \"Bellweather in 2070\", \"ended\": true, \"termination\": \"eos\", \"eos_ids\": [151645, 151643], \"forward_lengths\": [32678, 1, 1, 1, 1, 1, 1, 1, 1], \"first_logits_finite\": true, \"actual_prompt_plus_generated\": 32687, \"status\": \"scored\", \"memory_after\": {\"allocated_bytes\": 16415044608, \"reserved_bytes\": 25256001536, \"peak_allocated_bytes\": 24730942464, \"peak_reserved_bytes\": 25256001536}, \"elapsed_seconds\": 2.233647156972438}\n",
+    "runs/source64-v001-lily-cachepath-20261014T001718Z/budget-32768/32768/status.json": "{\n  \"stage\": \"complete\",\n  \"time\": 1791937090.7713065,\n  \"notice\": \"development-only source-native feasibility; NOT a transfer pass\",\n  \"transfer_pass\": false,\n  \"requested\": 12,\n  \"recorded\": 12,\n  \"scored\": 12,\n  \"correct\": 10,\n  \"accuracy_scored\": 0.8333333333333334,\n  \"correct_fraction_of_all_requested\": 0.8333333333333334,\n  \"errors\": 0,\n  \"invalid\": 0,\n  \"terminated\": 12\n}\n",
+    "runs/source64-v001-lily-cachepath-20261014T001718Z/budget-32768/32768/summary.json": "{\n  \"notice\": \"development-only source-native feasibility; NOT a transfer pass\",\n  \"transfer_pass\": false,\n  \"requested\": 12,\n  \"recorded\": 12,\n  \"scored\": 12,\n  \"correct\": 10,\n  \"accuracy_scored\": 0.8333333333333334,\n  \"correct_fraction_of_all_requested\": 0.8333333333333334,\n  \"errors\": 0,\n  \"invalid\": 0,\n  \"terminated\": 12\n}\n",
+    "runs/source64-v001-lily-cachepath-20261014T001718Z/budget-32768/inputs-manifest.json": "{\n  \"notice\": \"development-only source-native feasibility; NOT a transfer pass\",\n  \"frozen_before_model_load\": true,\n  \"files\": {\n    \"32768\": \"818cfa8b4548b1a94d8886363f89f9f6d53cb1757df1667758384319a324dfde\"\n  },\n  \"row_hashes\": {\n    \"32768\": [\n      \"68d77bdeb3e590b137c271f0cf4ab7af19d069285ded96dcab01b3c256e9b93d\",\n      \"a1811e1fb881e6f474c03d4f9f142efd663f6f339dba9495892e97eae475ff17\",\n      \"6274303f1284a13a6a1c08dc4a260e8e0498c8c401013a519ac5e727c10f40a6\",\n      \"01b991ae640b6ad8686d8897bcb2dce68e84e400f2e8ecbca9036a9857176eaf\",\n      \"57c96c12ca3db61196225f102be798441293b8c21ec151ade90ec429070fce06\",\n      \"d020c189600192d6a61ef579d65b1256f23793b436df3f381d4037a29ffe3e29\",\n      \"c313a35525fb2ec39efd2c69ff16dc51329f434ffdd460b221c9fcf0daa388e3\",\n      \"14c377559ebcf309d5e9641a3171e439dbb60f401b015884e56c650f8c67d1bf\",\n      \"69477cdc945d8828764ad5ccf654dd523c04f0a553f214a9c37fac420422ca38\",\n      \"674d928e6d7bad7d1b22ca0bdb85fbb9ac072a47f36b2206b48ae26545acafd4\",\n      \"a22d36e17d9db20a9e70fb4e56329193a1b9feb8557417a2c8b322b972420c9d\",\n      \"0c20b51ab92a028433483cbd01ff025302745cb17bc8133232a527c36c3ec86f\"\n    ]\n  }\n}\n",
+    "runs/source64-v001-lily-cachepath-20261014T001718Z/budget-32768/manifest.json": "{\n  \"notice\": \"development-only source-native feasibility; NOT a transfer pass\",\n  \"args\": {\n    \"root\": \"/home/ubuntu/qwen-ministral-long-context-20261007\",\n    \"output\": \"/home/ubuntu/qwen-ministral-long-context-20261007/runs/source64-v001-lily-cachepath-20261014T001718Z/budget-32768\",\n    \"budgets\": [\n      32768\n    ],\n    \"count\": 12,\n    \"seed\": 20261013,\n    \"index_start\": 10000\n  },\n  \"protocol\": {\n    \"front\": [\n      151644,\n      872,\n      198\n    ],\n    \"back\": [\n      151645,\n      198,\n      151644,\n      77091,\n      198,\n      151667,\n      271,\n      151668,\n      271\n    ],\n    \"thinking_disabled\": true\n  },\n  \"source_files\": {\n    \"source64_feasibility.py\": \"b1e24a5b0fb0b653408feb8ef6c1318dbfe11f937308126d03114b77844baf5f\",\n    \"data.py\": \"1380f4daed27b16178a97427b9cca4f2b59cee9b0db8d4b28c42e14dd0a2aaee\",\n    \"modeling.py\": \"2ed695dd932ba244f2c7253c54b40c6598cc3f38fd4c722edec64f1024862905\",\n    \"chat_protocol.py\": \"5f71ecbf59d7b09620e7f8fa558331d4952ab37a4ab049395e675994647c03f7\",\n    \"tokenization.py\": \"b30cf9307a1b8139a11bd46a13200cffd1aa6a2b64d9740b1e91d9ffe8945677\"\n  }\n}\n",
+    "runs/source64-v001-lily-cachepath-20261014T001718Z/budget-32768/status.json": "{\n  \"stage\": \"complete\",\n  \"notice\": \"development-only source-native feasibility; NOT a transfer pass\",\n  \"time\": 1791937090.859519,\n  \"computationally_complete\": true\n}\n",
+    "runs/source64-v001-lily-cachepath-20261014T001718Z/budget-32768/summary.json": "{\n  \"notice\": \"development-only source-native feasibility; NOT a transfer pass\",\n  \"transfer_pass\": false,\n  \"budgets\": {\n    \"32768\": {\n      \"notice\": \"development-only source-native feasibility; NOT a transfer pass\",\n      \"transfer_pass\": false,\n      \"requested\": 12,\n      \"recorded\": 12,\n      \"scored\": 12,\n      \"correct\": 10,\n      \"accuracy_scored\": 0.8333333333333334,\n      \"correct_fraction_of_all_requested\": 0.8333333333333334,\n      \"errors\": 0,\n      \"invalid\": 0,\n      \"terminated\": 12\n    }\n  },\n  \"computationally_complete\": true\n}\n",
+    "runs/source64-v001-lily-cachepath-20261014T001718Z/budget-32768-exit.json": "{\n  \"returncode\": 0,\n  \"pid\": 67991,\n  \"time\": 1791937091.3230925\n}",
+    "runs/source64-v001-lily-cachepath-20261014T001718Z/budget-32768.log": " weights:  95%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258d| 379/399 [00:14<00:00, 33.44it/s, Materializing param=model.layers.34.mlp.gate_proj.weight]\nLoading weights:  95%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258d| 379/399 [00:14<00:00, 33.44it/s, Materializing param=model.layers.34.mlp.gate_proj.weight]\nLoading weights:  95%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c| 380/399 [00:14<00:00, 33.44it/s, Materializing param=model.layers.34.mlp.up_proj.weight]  \nLoading weights:  95%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c| 380/399 [00:14<00:00, 33.44it/s, Materializing param=model.layers.34.mlp.up_proj.weight]\nLoading weights:  95%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c| 381/399 [00:14<00:00, 33.44it/s, Materializing param=model.layers.34.post_attention_layernorm.weight]\nLoading weights:  95%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c| 381/399 [00:14<00:00, 33.44it/s, Materializing param=model.layers.34.post_attention_layernorm.weight]\nLoading weights:  96%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c| 382/399 [00:14<00:00, 33.44it/s, Materializing param=model.layers.34.self_attn.k_norm.weight]        \nLoading weights:  96%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c| 382/399 [00:14<00:00, 33.44it/s, Materializing param=model.layers.34.self_attn.k_norm.weight]\nLoading weights:  96%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c| 383/399 [00:14<00:00, 30.31it/s, Materializing param=model.layers.34.self_attn.k_norm.weight]\nLoading weights:  96%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c| 383/399 [00:14<00:00, 30.31it/s, Materializing param=model.layers.34.self_attn.k_proj.weight]\nLoading weights:  96%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c| 383/399 [00:14<00:00, 30.31it/s, Materializing param=model.layers.34.self_attn.k_proj.weight]\nLoading weights:  96%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c| 384/399 [00:14<00:00, 30.31it/s, Materializing param=model.layers.34.self_attn.o_proj.weight]\nLoading weights:  96%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c| 384/399 [00:14<00:00, 30.31it/s, Materializing param=model.layers.34.self_attn.o_proj.weight]\nLoading weights:  96%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 385/399 [00:14<00:00, 30.31it/s, Materializing param=model.layers.34.self_attn.q_norm.weight]\nLoading weights:  96%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 385/399 [00:14<00:00, 30.31it/s, Materializing param=model.layers.34.self_attn.q_norm.weight]\nLoading weights:  97%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 386/399 [00:14<00:00, 30.31it/s, Materializing param=model.layers.34.self_attn.q_proj.weight]\nLoading weights:  97%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 386/399 [00:14<00:00, 30.31it/s, Materializing param=model.layers.34.self_attn.q_proj.weight]\nLoading weights:  97%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 387/399 [00:14<00:00, 30.31it/s, Materializing param=model.layers.34.self_attn.v_proj.weight]\nLoading weights:  97%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 387/399 [00:14<00:00, 30.31it/s, Materializing param=model.layers.34.self_attn.v_proj.weight]\nLoading weights:  97%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 388/399 [00:14<00:00, 30.31it/s, Materializing param=model.layers.35.input_layernorm.weight] \nLoading weights:  97%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 388/399 [00:14<00:00, 30.31it/s, Materializing param=model.layers.35.input_layernorm.weight]\nLoading weights:  97%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 389/399 [00:14<00:00, 30.31it/s, Materializing param=model.layers.35.mlp.down_proj.weight]  \nLoading weights:  97%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 389/399 [00:14<00:00, 30.31it/s, Materializing param=model.layers.35.mlp.down_proj.weight]\nLoading weights:  98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 390/399 [00:14<00:00, 33.66it/s, Materializing param=model.layers.35.mlp.down_proj.weight]\nLoading weights:  98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 390/399 [00:14<00:00, 33.66it/s, Materializing param=model.layers.35.mlp.gate_proj.weight]\nLoading weights:  98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 390/399 [00:14<00:00, 33.66it/s, Materializing param=model.layers.35.mlp.gate_proj.weight]\nLoading weights:  98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 391/399 [00:15<00:00, 33.66it/s, Materializing param=model.layers.35.mlp.up_proj.weight]  \nLoading weights:  98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 391/399 [00:15<00:00, 33.66it/s, Materializing param=model.layers.35.mlp.up_proj.weight]\nLoading weights:  98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 392/399 [00:15<00:00, 33.66it/s, Materializing param=model.layers.35.post_attention_layernorm.weight]\nLoading weights:  98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 392/399 [00:15<00:00, 33.66it/s, Materializing param=model.layers.35.post_attention_layernorm.weight]\nLoading weights:  98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 393/399 [00:15<00:00, 33.66it/s, Materializing param=model.layers.35.self_attn.k_norm.weight]        \nLoading weights:  98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 393/399 [00:15<00:00, 33.66it/s, Materializing param=model.layers.35.self_attn.k_norm.weight]\nLoading weights:  99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 394/399 [00:15<00:00, 29.82it/s, Materializing param=model.layers.35.self_attn.k_norm.weight]\nLoading weights:  99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 394/399 [00:15<00:00, 29.82it/s, Materializing param=model.layers.35.self_attn.k_proj.weight]\nLoading weights:  99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 394/399 [00:15<00:00, 29.82it/s, Materializing param=model.layers.35.self_attn.k_proj.weight]\nLoading weights:  99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 395/399 [00:15<00:00, 29.82it/s, Materializing param=model.layers.35.self_attn.o_proj.weight]\nLoading weights:  99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 395/399 [00:15<00:00, 29.82it/s, Materializing param=model.layers.35.self_attn.o_proj.weight]\nLoading weights:  99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 396/399 [00:15<00:00, 29.82it/s, Materializing param=model.layers.35.self_attn.q_norm.weight]\nLoading weights:  99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 396/399 [00:15<00:00, 29.82it/s, Materializing param=model.layers.35.self_attn.q_norm.weight]\nLoading weights:  99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 397/399 [00:15<00:00, 29.82it/s, Materializing param=model.layers.35.self_attn.q_proj.weight]\nLoading weights:  99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 397/399 [00:15<00:00, 29.82it/s, Materializing param=model.layers.35.self_attn.q_proj.weight]\nLoading weights: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 398/399 [00:15<00:00, 29.82it/s, Materializing param=model.layers.35.self_attn.v_proj.weight]\nLoading weights: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 398/399 [00:15<00:00, 29.82it/s, Materializing param=model.layers.35.self_attn.v_proj.weight]\nLoading weights: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 399/399 [00:15<00:00, 29.82it/s, Materializing param=model.norm.weight]                      \nLoading weights: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 399/399 [00:15<00:00, 29.82it/s, Materializing param=model.norm.weight]\nLoading weights: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 399/399 [00:15<00:00, 26.15it/s, Materializing param=model.norm.weight]\n[W1014 00:18:11.788452233 AllocatorConfig.cpp:28] Warning: PYTORCH_CUDA_ALLOC_CONF is deprecated, use PYTORCH_ALLOC_CONF instead (function operator())\n",
+    "runs/source64-v001-lily-cachepath-20261014T001718Z/budget-65536/65536/manifest.json": "{\n  \"notice\": \"development-only source-native feasibility; NOT a transfer pass\",\n  \"source\": \"Qwen/Qwen3-8B\",\n  \"source_revision\": \"b968826d9c46dd6066d109eabc6255188de91218\",\n  \"source_path\": \"/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218\",\n  \"resolved_config\": {\n    \"vocab_size\": 151936,\n    \"max_position_embeddings\": 65536,\n    \"hidden_size\": 4096,\n    \"intermediate_size\": 12288,\n    \"num_hidden_layers\": 36,\n    \"num_attention_heads\": 32,\n    \"use_sliding_window\": false,\n    \"sliding_window\": null,\n    \"max_window_layers\": 36,\n    \"num_key_value_heads\": 8,\n    \"head_dim\": 128,\n    \"hidden_act\": \"silu\",\n    \"initializer_range\": 0.02,\n    \"rms_norm_eps\": 1e-06,\n    \"use_cache\": true,\n    \"attention_bias\": false,\n    \"attention_dropout\": 0.0,\n    \"layer_types\": [\n      \"full_attention\",\n      \"full_attention\",\n      \"full_attention\",\n      \"full_attention\",\n      \"full_attention\",\n      \"full_attention\",\n      \"full_attention\",\n      \"full_attention\",\n      \"full_attention\",\n      \"full_attention\",\n      \"full_attention\",\n      \"full_attention\",\n      \"full_attention\",\n      \"full_attention\",\n      \"full_attention\",\n      \"full_attention\",\n      \"full_attention\",\n      \"full_attention\",\n      \"full_attention\",\n      \"full_attention\",\n      \"full_attention\",\n      \"full_attention\",\n      \"full_attention\",\n      \"full_attention\",\n      \"full_attention\",\n      \"full_attention\",\n      \"full_attention\",\n      \"full_attention\",\n      \"full_attention\",\n      \"full_attention\",\n      \"full_attention\",\n      \"full_attention\",\n      \"full_attention\",\n      \"full_attention\",\n      \"full_attention\",\n      \"full_attention\"\n    ],\n    \"pad_token_id\": null,\n    \"bos_token_id\": 151643,\n    \"eos_token_id\": 151645,\n    \"tie_word_embeddings\": false,\n    \"rope_parameters\": {\n      \"rope_type\": \"yarn\",\n      \"factor\": 2.0,\n      \"original_max_position_embeddings\": 32768,\n      \"rope_theta\": 1000000\n    },\n    \"return_dict\": true,\n    \"output_hidden_states\": false,\n    \"dtype\": \"bfloat16\",\n    \"chunk_size_feed_forward\": 0,\n    \"is_encoder_decoder\": false,\n    \"architectures\": [\n      \"Qwen3ForCausalLM\"\n    ],\n    \"id2label\": {\n      \"0\": \"LABEL_0\",\n      \"1\": \"LABEL_1\"\n    },\n    \"label2id\": {\n      \"LABEL_0\": 0,\n      \"LABEL_1\": 1\n    },\n    \"problem_type\": null,\n    \"_name_or_path\": \"/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218\",\n    \"transformers_version\": \"5.0.0\",\n    \"model_type\": \"qwen3\",\n    \"output_attentions\": false\n  },\n  \"config_sha256\": \"a97baa6497120c182c23a66a09489df51636f52a8120b9b16095d6ffac402623\",\n  \"budget\": 65536,\n  \"dtype\": \"bfloat16\",\n  \"attention\": \"sdpa\",\n  \"placement\": {\n    \"source\": \"cuda:0\"\n  },\n  \"visible_devices\": \"GPU-960126d8-8a7b-27c2-c572-a0d4c94bec60\",\n  \"torch\": \"2.9.1+cu128\",\n  \"transformers\": \"5.0.0\",\n  \"freeze_verification\": {\n    \"trainable_parameters\": 0,\n    \"total_parameters\": 8190735360,\n    \"training\": false\n  },\n  \"runtime_dtype\": \"torch.bfloat16\",\n  \"runtime_devices\": [\n    \"cuda:0\"\n  ],\n  \"gpu\": {\n    \"name\": \"NVIDIA H100 80GB HBM3\",\n    \"total_memory_bytes\": 85017624576\n  },\n  \"load_seconds\": 3.1024718809640035\n}\n",
+    "runs/source64-v001-lily-cachepath-20261014T001718Z/budget-65536/65536/rows.jsonl": "{\"index\": 10000, \"task\": \"lookup\", \"budget\": 65536, \"split\": \"dev\", \"placement_stratum\": 0, \"input_sha256\": \"38eab680a461f3de57c9ee19bf39eaae638d04af37ad4d8f81eaf5c6d82cec97\", \"notice\": \"development-only source-native feasibility; NOT a transfer pass\", \"config_sha256\": \"a97baa6497120c182c23a66a09489df51636f52a8120b9b16095d6ffac402623\", \"exact\": false, \"memory_before\": {\"allocated_bytes\": 16381490176, \"reserved_bytes\": 16401825792, \"peak_allocated_bytes\": 16381490176, \"peak_reserved_bytes\": 16401825792}, \"answer_ids\": [29563, 2104, 19625, 22, 40, 24, 54007, 33, 9548, 15204, 24, 151645], \"decoded_answer\": \"NONCE-V7I9EQBBDTA9\", \"expected_answer\": \"NONCE-WNV1TWQNIIHW\", \"ended\": true, \"termination\": \"eos\", \"eos_ids\": [151645, 151643], \"forward_lengths\": [65444, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], \"first_logits_finite\": true, \"actual_prompt_plus_generated\": 65456, \"status\": \"scored\", \"memory_after\": {\"allocated_bytes\": 16415044608, \"reserved_bytes\": 34061942784, \"peak_allocated_bytes\": 33069234176, \"peak_reserved_bytes\": 34061942784}, \"elapsed_seconds\": 6.410541274002753}\n{\"index\": 10001, \"task\": \"composition\", \"budget\": 65536, \"split\": \"dev\", \"placement_stratum\": 1, \"input_sha256\": \"f71e5c2e9791c178475eb4497f9fc3134f57d44d2f121d589a84e0b09ab4180a\", \"notice\": \"development-only source-native feasibility; NOT a transfer pass\", \"config_sha256\": \"a97baa6497120c182c23a66a09489df51636f52a8120b9b16095d6ffac402623\", \"exact\": false, \"memory_before\": {\"allocated_bytes\": 16415044608, \"reserved_bytes\": 16464740352, \"peak_allocated_bytes\": 16415044608, \"peak_reserved_bytes\": 16464740352}, \"answer_ids\": [43, 24, 58487, 10060, 23, 10911, 48, 16381, 22, 51, 22, 42, 151645], \"decoded_answer\": \"L9GANYY8-RQFX7T7K\", \"expected_answer\": \"L9GAN16E-RWM4CSX0\", \"ended\": true, \"termination\": \"eos\", \"eos_ids\": [151645, 151643], \"forward_lengths\": [65441, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], \"first_logits_finite\": true, \"actual_prompt_plus_generated\": 65454, \"status\": \"scored\", \"memory_after\": {\"allocated_bytes\": 16415044608, \"reserved_bytes\": 34292629504, \"peak_allocated_bytes\": 33068471296, \"peak_reserved_bytes\": 34292629504}, \"elapsed_seconds\": 6.158123482950032}\n",
+    "runs/source64-v001-lily-cachepath-20261014T001718Z/budget-65536/65536/status.json": "{\n  \"stage\": \"running\",\n  \"completed\": 2,\n  \"requested\": 12,\n  \"time\": 1791937119.6986177\n}\n",
+    "runs/source64-v001-lily-cachepath-20261014T001718Z/budget-65536/inputs-manifest.json": "{\n  \"notice\": \"development-only source-native feasibility; NOT a transfer pass\",\n  \"frozen_before_model_load\": true,\n  \"files\": {\n    \"65536\": \"aca1aced57f25c08bdc087fbcd0f7a7524d38023aea72b07f562acb3a9e0bdb9\"\n  },\n  \"row_hashes\": {\n    \"65536\": [\n      \"38eab680a461f3de57c9ee19bf39eaae638d04af37ad4d8f81eaf5c6d82cec97\",\n      \"f71e5c2e9791c178475eb4497f9fc3134f57d44d2f121d589a84e0b09ab4180a\",\n      \"fb1d3ef59a49b160bae9f77f9a79d62c837c0db7ea5c61991895f85d6c5f2d9e\",\n      \"c00eb74468d4fecc07c13f1f38987ec000207dd9977eb80126f8eaf97df803f3\",\n      \"e404016db5d3b30cd77e50c3a0759faa5262141c3ace122e9244ae78360b1e53\",\n      \"a3df2fbba93325c91b787ec370131c699854c335acbe61a808400ba7e80beacf\",\n      \"6d8479883d49f3331600c51c858c9afebd019e36e94e1a186f185a81da1b712a\",\n      \"f813d5277f3e09c5332794f6c089c4c8825ea1f5032c7dc4d3bc13f4afcb9119\",\n      \"9ef8f0d2d3936a5a9152526f001ffedaba5f0975cab06b9c5f123dac72c9cf62\",\n      \"9c69104f8fae8d1003af2debabcd50399028d9596ce67ee593bc3aefad02bbc0\",\n      \"c683466cf07601432a3a1d21547f6afe73d5597a70493e94b433e63c9900bfdb\",\n      \"25e2fc52d3432dc345408c23d3e6679d83d5e8b97b423789811922c9250ac94b\"\n    ]\n  }\n}\n",
+    "runs/source64-v001-lily-cachepath-20261014T001718Z/budget-65536/manifest.json": "{\n  \"notice\": \"development-only source-native feasibility; NOT a transfer pass\",\n  \"args\": {\n    \"root\": \"/home/ubuntu/qwen-ministral-long-context-20261007\",\n    \"output\": \"/home/ubuntu/qwen-ministral-long-context-20261007/runs/source64-v001-lily-cachepath-20261014T001718Z/budget-65536\",\n    \"budgets\": [\n      65536\n    ],\n    \"count\": 12,\n    \"seed\": 20261013,\n    \"index_start\": 10000\n  },\n  \"protocol\": {\n    \"front\": [\n      151644,\n      872,\n      198\n    ],\n    \"back\": [\n      151645,\n      198,\n      151644,\n      77091,\n      198,\n      151667,\n      271,\n      151668,\n      271\n    ],\n    \"thinking_disabled\": true\n  },\n  \"source_files\": {\n    \"source64_feasibility.py\": \"b1e24a5b0fb0b653408feb8ef6c1318dbfe11f937308126d03114b77844baf5f\",\n    \"data.py\": \"1380f4daed27b16178a97427b9cca4f2b59cee9b0db8d4b28c42e14dd0a2aaee\",\n    \"modeling.py\": \"2ed695dd932ba244f2c7253c54b40c6598cc3f38fd4c722edec64f1024862905\",\n    \"chat_protocol.py\": \"5f71ecbf59d7b09620e7f8fa558331d4952ab37a4ab049395e675994647c03f7\",\n    \"tokenization.py\": \"b30cf9307a1b8139a11bd46a13200cffd1aa6a2b64d9740b1e91d9ffe8945677\"\n  }\n}\n",
+    "runs/source64-v001-lily-cachepath-20261014T001718Z/budget-65536/status.json": "{\n  \"stage\": \"evaluating\",\n  \"budget\": 65536,\n  \"time\": 1791937104.02022\n}\n",
+    "runs/source64-v001-lily-cachepath-20261014T001718Z/budget-65536.log": "\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258d| 377/399 [00:02<00:00, 205.40it/s, Materializing param=model.layers.34.input_layernorm.weight]\nLoading weights:  95%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258d| 378/399 [00:02<00:00, 205.40it/s, Materializing param=model.layers.34.mlp.down_proj.weight]  \nLoading weights:  95%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258d| 378/399 [00:02<00:00, 205.40it/s, Materializing param=model.layers.34.mlp.down_proj.weight]\nLoading weights:  95%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258d| 379/399 [00:02<00:00, 205.40it/s, Materializing param=model.layers.34.mlp.gate_proj.weight]\nLoading weights:  95%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258d| 379/399 [00:02<00:00, 205.40it/s, Materializing param=model.layers.34.mlp.gate_proj.weight]\nLoading weights:  95%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c| 380/399 [00:02<00:00, 205.40it/s, Materializing param=model.layers.34.mlp.up_proj.weight]  \nLoading weights:  95%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c| 380/399 [00:02<00:00, 205.40it/s, Materializing param=model.layers.34.mlp.up_proj.weight]\nLoading weights:  95%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c| 381/399 [00:02<00:00, 205.40it/s, Materializing param=model.layers.34.post_attention_layernorm.weight]\nLoading weights:  95%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c| 381/399 [00:02<00:00, 205.40it/s, Materializing param=model.layers.34.post_attention_layernorm.weight]\nLoading weights:  96%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c| 382/399 [00:02<00:00, 205.40it/s, Materializing param=model.layers.34.self_attn.k_norm.weight]        \nLoading weights:  96%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c| 382/399 [00:02<00:00, 205.40it/s, Materializing param=model.layers.34.self_attn.k_norm.weight]\nLoading weights:  96%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c| 383/399 [00:02<00:00, 205.40it/s, Materializing param=model.layers.34.self_attn.k_proj.weight]\nLoading weights:  96%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c| 383/399 [00:02<00:00, 205.40it/s, Materializing param=model.layers.34.self_attn.k_proj.weight]\nLoading weights:  96%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c| 384/399 [00:02<00:00, 205.40it/s, Materializing param=model.layers.34.self_attn.o_proj.weight]\nLoading weights:  96%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c| 384/399 [00:02<00:00, 205.40it/s, Materializing param=model.layers.34.self_attn.o_proj.weight]\nLoading weights:  96%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 385/399 [00:02<00:00, 205.40it/s, Materializing param=model.layers.34.self_attn.q_norm.weight]\nLoading weights:  96%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 385/399 [00:02<00:00, 205.40it/s, Materializing param=model.layers.34.self_attn.q_norm.weight]\nLoading weights:  97%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 386/399 [00:02<00:00, 205.40it/s, Materializing param=model.layers.34.self_attn.q_proj.weight]\nLoading weights:  97%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 386/399 [00:02<00:00, 205.40it/s, Materializing param=model.layers.34.self_attn.q_proj.weight]\nLoading weights:  97%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 387/399 [00:02<00:00, 205.40it/s, Materializing param=model.layers.34.self_attn.v_proj.weight]\nLoading weights:  97%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 387/399 [00:02<00:00, 205.40it/s, Materializing param=model.layers.34.self_attn.v_proj.weight]\nLoading weights:  97%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 388/399 [00:02<00:00, 205.40it/s, Materializing param=model.layers.35.input_layernorm.weight] \nLoading weights:  97%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 388/399 [00:02<00:00, 205.40it/s, Materializing param=model.layers.35.input_layernorm.weight]\nLoading weights:  97%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 389/399 [00:02<00:00, 205.40it/s, Materializing param=model.layers.35.mlp.down_proj.weight]  \nLoading weights:  97%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 389/399 [00:02<00:00, 205.40it/s, Materializing param=model.layers.35.mlp.down_proj.weight]\nLoading weights:  98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 390/399 [00:02<00:00, 205.40it/s, Materializing param=model.layers.35.mlp.gate_proj.weight]\nLoading weights:  98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 390/399 [00:02<00:00, 205.40it/s, Materializing param=model.layers.35.mlp.gate_proj.weight]\nLoading weights:  98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 391/399 [00:02<00:00, 205.40it/s, Materializing param=model.layers.35.mlp.up_proj.weight]  \nLoading weights:  98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 391/399 [00:02<00:00, 205.40it/s, Materializing param=model.layers.35.mlp.up_proj.weight]\nLoading weights:  98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 392/399 [00:02<00:00, 205.08it/s, Materializing param=model.layers.35.mlp.up_proj.weight]\nLoading weights:  98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 392/399 [00:02<00:00, 205.08it/s, Materializing param=model.layers.35.post_attention_layernorm.weight]\nLoading weights:  98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 392/399 [00:02<00:00, 205.08it/s, Materializing param=model.layers.35.post_attention_layernorm.weight]\nLoading weights:  98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 393/399 [00:02<00:00, 205.08it/s, Materializing param=model.layers.35.self_attn.k_norm.weight]        \nLoading weights:  98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 393/399 [00:02<00:00, 205.08it/s, Materializing param=model.layers.35.self_attn.k_norm.weight]\nLoading weights:  99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 394/399 [00:02<00:00, 205.08it/s, Materializing param=model.layers.35.self_attn.k_proj.weight]\nLoading weights:  99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 394/399 [00:02<00:00, 205.08it/s, Materializing param=model.layers.35.self_attn.k_proj.weight]\nLoading weights:  99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 395/399 [00:02<00:00, 205.08it/s, Materializing param=model.layers.35.self_attn.o_proj.weight]\nLoading weights:  99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 395/399 [00:02<00:00, 205.08it/s, Materializing param=model.layers.35.self_attn.o_proj.weight]\nLoading weights:  99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 396/399 [00:02<00:00, 205.08it/s, Materializing param=model.layers.35.self_attn.q_norm.weight]\nLoading weights:  99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 396/399 [00:02<00:00, 205.08it/s, Materializing param=model.layers.35.self_attn.q_norm.weight]\nLoading weights:  99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 397/399 [00:02<00:00, 205.08it/s, Materializing param=model.layers.35.self_attn.q_proj.weight]\nLoading weights:  99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 397/399 [00:02<00:00, 205.08it/s, Materializing param=model.layers.35.self_attn.q_proj.weight]\nLoading weights: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 398/399 [00:02<00:00, 205.08it/s, Materializing param=model.layers.35.self_attn.v_proj.weight]\nLoading weights: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 398/399 [00:02<00:00, 205.08it/s, Materializing param=model.layers.35.self_attn.v_proj.weight]\nLoading weights: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 399/399 [00:02<00:00, 205.08it/s, Materializing param=model.norm.weight]                      \nLoading weights: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 399/399 [00:02<00:00, 205.08it/s, Materializing param=model.norm.weight]\nLoading weights: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 399/399 [00:02<00:00, 173.97it/s, Materializing param=model.norm.weight]\n",
+    "runs/source64-v001-lily-cachepath-20261014T001718Z/source-manifest.json": "{\n  \"version\": \"source64-v001\",\n  \"created_at\": \"2026-10-13T22:05:28.550227+00:00\",\n  \"files\": {\n    \"source64_feasibility.py\": \"b1e24a5b0fb0b653408feb8ef6c1318dbfe11f937308126d03114b77844baf5f\",\n    \"source64_queue.py\": \"de61d57aa3b545a470a2d7ca7e389483be9afa0dd72305883c4fdd0b08466262\",\n    \"modeling.py\": \"2ed695dd932ba244f2c7253c54b40c6598cc3f38fd4c722edec64f1024862905\",\n    \"data.py\": \"1380f4daed27b16178a97427b9cca4f2b59cee9b0db8d4b28c42e14dd0a2aaee\",\n    \"chat_protocol.py\": \"5f71ecbf59d7b09620e7f8fa558331d4952ab37a4ab049395e675994647c03f7\",\n    \"tokenization.py\": \"b30cf9307a1b8139a11bd46a13200cffd1aa6a2b64d9740b1e91d9ffe8945677\",\n    \"test_source64_feasibility.py\": \"5cc46d37292e1c8c72849af6c22a9d65f372dbfe7875707bd8a2a23f2f66563f\",\n    \"test_source64_queue.py\": \"ce3dbf3f3b7ce9f87eb76de64145d10aa3bcd578c715d5dd15df1b876349dddf\"\n  },\n  \"purpose\": \"Qwen3-8B native 32K versus explicit YaRN 64K source-only development feasibility\",\n  \"destination_host\": \"ubuntu@209.20.157.40\",\n  \"destination_directory\": \"/home/ubuntu/qwen-ministral-long-context-20261007/source64-v001\",\n  \"uploaded\": false,\n  \"transfer_validated\": false,\n  \"authorization\": \"Prepared locally; exact payload export still awaits explicit approval after automatic review rejection.\"\n}",
+    "runs/source64-v001-lily-cachepath-20261014T001718Z/status.json": "{\n  \"stage\": \"running\",\n  \"time\": 1791937091.3261824,\n  \"supervisor_pid\": 67982,\n  \"bundle\": \"source64-v001\",\n  \"attempt\": \"/home/ubuntu/qwen-ministral-long-context-20261007/runs/source64-v001-lily-cachepath-20261014T001718Z\",\n  \"gpu_devices\": [\n    0\n  ],\n  \"gpu_uuid\": \"GPU-960126d8-8a7b-27c2-c572-a0d4c94bec60\",\n  \"admission_policy\": \"any_unoccupied_reserved_gpu\",\n  \"preserve_all_existing_processes\": true,\n  \"development_only\": true,\n  \"transfer_validated\": false,\n  \"budget\": 65536,\n  \"child_pid\": 68085,\n  \"command\": [\n    \"/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python\",\n    \"-u\",\n    \"/home/ubuntu/qwen-ministral-long-context-20261007/source64-v001/source64_feasibility.py\",\n    \"--root\",\n    \"/home/ubuntu/qwen-ministral-long-context-20261007\",\n    \"--output\",\n    \"/home/ubuntu/qwen-ministral-long-context-20261007/runs/source64-v001-lily-cachepath-20261014T001718Z/budget-65536\",\n    \"--budgets\",\n    \"65536\",\n    \"--count\",\n    \"12\",\n    \"--seed\",\n    \"20261013\",\n    \"--index-start\",\n    \"10000\"\n  ]\n}",
+    "runs/source64-v001-lily-cachepath-20261014T001718Z/worker-command-32768.json": "{\n  \"requested_command\": [\n    \"/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python\",\n    \"-u\",\n    \"/home/ubuntu/qwen-ministral-long-context-20261007/source64-v001/source64_feasibility.py\",\n    \"--root\",\n    \"/home/ubuntu/qwen-ministral-long-context-20261007\",\n    \"--output\",\n    \"/home/ubuntu/qwen-ministral-long-context-20261007/runs/source64-v001-lily-cachepath-20261014T001718Z/budget-32768\",\n    \"--budgets\",\n    \"32768\",\n    \"--count\",\n    \"12\",\n    \"--seed\",\n    \"20261013\",\n    \"--index-start\",\n    \"10000\"\n  ],\n  \"actual_command\": [\n    \"/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python\",\n    \"-u\",\n    \"-c\",\n    \"import sys; import source64_feasibility as run; run.SOURCE_PATH='/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218'; sys.argv=['source64_feasibility.py']+sys.argv[1:]; raise SystemExit(run.main())\",\n    \"--root\",\n    \"/home/ubuntu/qwen-ministral-long-context-20261007\",\n    \"--output\",\n    \"/home/ubuntu/qwen-ministral-long-context-20261007/runs/source64-v001-lily-cachepath-20261014T001718Z/budget-32768\",\n    \"--budgets\",\n    \"32768\",\n    \"--count\",\n    \"12\",\n    \"--seed\",\n    \"20261013\",\n    \"--index-start\",\n    \"10000\"\n  ],\n  \"source_path_override\": \"/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218\",\n  \"reason\": \"Use durable existing public cache; shared-memory alias disappeared after deployment session\"\n}",
+    "runs/source64-v001-lily-cachepath-20261014T001718Z/worker-command-65536.json": "{\n  \"requested_command\": [\n    \"/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python\",\n    \"-u\",\n    \"/home/ubuntu/qwen-ministral-long-context-20261007/source64-v001/source64_feasibility.py\",\n    \"--root\",\n    \"/home/ubuntu/qwen-ministral-long-context-20261007\",\n    \"--output\",\n    \"/home/ubuntu/qwen-ministral-long-context-20261007/runs/source64-v001-lily-cachepath-20261014T001718Z/budget-65536\",\n    \"--budgets\",\n    \"65536\",\n    \"--count\",\n    \"12\",\n    \"--seed\",\n    \"20261013\",\n    \"--index-start\",\n    \"10000\"\n  ],\n  \"actual_command\": [\n    \"/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python\",\n    \"-u\",\n    \"-c\",\n    \"import sys; import source64_feasibility as run; run.SOURCE_PATH='/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218'; sys.argv=['source64_feasibility.py']+sys.argv[1:]; raise SystemExit(run.main())\",\n    \"--root\",\n    \"/home/ubuntu/qwen-ministral-long-context-20261007\",\n    \"--output\",\n    \"/home/ubuntu/qwen-ministral-long-context-20261007/runs/source64-v001-lily-cachepath-20261014T001718Z/budget-65536\",\n    \"--budgets\",\n    \"65536\",\n    \"--count\",\n    \"12\",\n    \"--seed\",\n    \"20261013\",\n    \"--index-start\",\n    \"10000\"\n  ],\n  \"source_path_override\": \"/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218\",\n  \"reason\": \"Use durable existing public cache; shared-memory alias disappeared after deployment session\"\n}"
+  },
+  "input_audits": {
+    "runs/source64-v001-lily-cachepath-20261014T001718Z/budget-32768/32768/inputs.jsonl": {
+      "file_sha256": "818cfa8b4548b1a94d8886363f89f9f6d53cb1757df1667758384319a324dfde",
+      "rows": [
+        {
+          "id": "dev-b32768-lookup-10000-E9F536065E",
+          "split": "dev",
+          "task": "lookup",
+          "index": 10000,
+          "budget": 32768,
+          "seed": 20261013,
+          "placement_stratum": 0,
+          "placement_strata": [
+            0
+          ],
+          "question": "\n\nQuestion: What is the exact retrieval value for KEY-E687CE112B87? Answer:\nGive only the exact answer, with no explanation.",
+          "expected_answer": "NONCE-MAWVZF0Q0RNR",
+          "source_prefix_tokens": 32594,
+          "prompt_tokens": 32640,
+          "max_new_tokens": 64,
+          "fact_positions": [
+            {
+              "fact_index": 0,
+              "record_index": 93,
+              "char_start": 9167,
+              "char_end": 9249,
+              "token_start": 3206,
+              "token_end": 3239,
+              "source_prefix_token_start": 3206,
+              "source_prefix_token_end": 3239,
+              "full_prompt_token_start": 3209,
+              "full_prompt_token_end": 3242
+            }
+          ],
+          "generation_metadata": {
+            "namespace": "kvx-v1:20261013:dev:b32768:i10000:lookup",
+            "identity_keys": [
+              "KEY-E687CE112B87"
+            ],
+            "placement_stratum": 0,
+            "placement_strata": [
+              0
+            ],
+            "target_fact_count": 1,
+            "distractor_count": 941,
+            "record_count": 942,
+            "wrong_prefix_tokens": 32593,
+            "prefix_fill_ratio": 0.9985600931344015
+          },
+          "validation_error": null,
+          "input_sha256": "68d77bdeb3e590b137c271f0cf4ab7af19d069285ded96dcab01b3c256e9b93d",
+          "hash_valid": true
+        },
+        {
+          "id": "dev-b32768-composition-10001-2A2D0B2012",
+          "split": "dev",
+          "task": "composition",
+          "index": 10001,
+          "budget": 32768,
+          "seed": 20261013,
+          "placement_stratum": 1,
+          "placement_strata": [
+            1,
+            3
+          ],
+          "question": "\n\nQuestion: Join the first code word for LEFT-A76D3A2F36AE and the second code word for RIGHT-C38BE662F1D6 with a hyphen. Answer:\nGive only the exact answer, with no explanation.",
+          "expected_answer": "L47XA1J1-R24ZCXR2",
+          "source_prefix_tokens": 32597,
+          "prompt_tokens": 32664,
+          "max_new_tokens": 64,
+          "fact_positions": [
+            {
+              "fact_index": 0,
+              "record_index": 329,
+              "char_start": 29349,
+              "char_end": 29409,
+              "token_start": 10299,
+              "token_end": 10326,
+              "source_prefix_token_start": 10299,
+              "source_prefix_token_end": 10326,
+              "full_prompt_token_start": 10302,
+              "full_prompt_token_end": 10329
+            },
+            {
+              "fact_index": 1,
+              "record_index": 936,
+              "char_start": 83451,
+              "char_end": 83513,
+              "token_start": 29207,
+              "token_end": 29234,
+              "source_prefix_token_start": 29207,
+              "source_prefix_token_end": 29234,
+              "full_prompt_token_start": 29210,
+              "full_prompt_token_end": 29237
+            }
+          ],
+          "generation_metadata": {
+            "namespace": "kvx-v1:20261013:dev:b32768:i10001:composition",
+            "identity_keys": [
+              "LEFT-A76D3A2F36AE",
+              "RIGHT-C38BE662F1D6"
+            ],
+            "placement_stratum": 1,
+            "placement_strata": [
+              1,
+              3
+            ],
+            "target_fact_count": 2,
+            "distractor_count": 1043,
+            "record_count": 1045,
+            "wrong_prefix_tokens": 32595,
+            "prefix_fill_ratio": 0.9992949110974862
+          },
+          "validation_error": null,
+          "input_sha256": "a1811e1fb881e6f474c03d4f9f142efd663f6f339dba9495892e97eae475ff17",
+          "hash_valid": true
+        },
+        {
+          "id": "dev-b32768-prose-10002-CE2CF242DE",
+          "split": "dev",
+          "task": "prose",
+          "index": 10002,
+          "budget": 32768,
+          "seed": 20261013,
+          "placement_stratum": 2,
+          "placement_strata": [
+            2
+          ],
+          "question": "\n\nQuestion: Where and when did Project E87386D3 first open its research office? Answer using exactly this format: <city> in <year>. Do not add punctuation or other words. Answer:\nGive only the exact answer, with no explanation.",
+          "expected_answer": "Bellweather in 2071",
+          "source_prefix_tokens": 32582,
+          "prompt_tokens": 32648,
+          "max_new_tokens": 64,
+          "fact_positions": [
+            {
+              "fact_index": 0,
+              "record_index": 540,
+              "char_start": 88130,
+              "char_end": 88285,
+              "token_start": 22712,
+              "token_end": 22749,
+              "source_prefix_token_start": 22712,
+              "source_prefix_token_end": 22749,
+              "full_prompt_token_start": 22715,
+              "full_prompt_token_end": 22752
+            }
+          ],
+          "generation_metadata": {
+            "namespace": "kvx-v1:20261013:dev:b32768:i10002:prose",
+            "identity_keys": [
+              "Project E87386D3"
+            ],
+            "placement_stratum": 2,
+            "placement_strata": [
+              2
+            ],
+            "target_fact_count": 1,
+            "distractor_count": 772,
+            "record_count": 773,
+            "wrong_prefix_tokens": 32582,
+            "prefix_fill_ratio": 0.9988044511204439
+          },
+          "validation_error": null,
+          "input_sha256": "6274303f1284a13a6a1c08dc4a260e8e0498c8c401013a519ac5e727c10f40a6",
+          "hash_valid": true
+        },
+        {
+          "id": "dev-b32768-lookup-10003-39136D340E",
+          "split": "dev",
+          "task": "lookup",
+          "index": 10003,
+          "budget": 32768,
+          "seed": 20261013,
+          "placement_stratum": 3,
+          "placement_strata": [
+            3
+          ],
+          "question": "\n\nQuestion: What is the exact retrieval value for KEY-8ADDAC43A5F4? Answer:\nGive only the exact answer, with no explanation.",
+          "expected_answer": "NONCE-GS2WZTUUPFJ0",
+          "source_prefix_tokens": 32624,
+          "prompt_tokens": 32669,
+          "max_new_tokens": 64,
+          "fact_positions": [
+            {
+              "fact_index": 0,
+              "record_index": 843,
+              "char_start": 84200,
+              "char_end": 84282,
+              "token_start": 29216,
+              "token_end": 29248,
+              "source_prefix_token_start": 29216,
+              "source_prefix_token_end": 29248,
+              "full_prompt_token_start": 29219,
+              "full_prompt_token_end": 29251
+            }
+          ],
+          "generation_metadata": {
+            "namespace": "kvx-v1:20261013:dev:b32768:i10003:lookup",
+            "identity_keys": [
+              "KEY-8ADDAC43A5F4"
+            ],
+            "placement_stratum": 3,
+            "placement_strata": [
+              3
+            ],
+            "target_fact_count": 1,
+            "distractor_count": 940,
+            "record_count": 941,
+            "wrong_prefix_tokens": 32623,
+            "prefix_fill_ratio": 0.9994485632007842
+          },
+          "validation_error": null,
+          "input_sha256": "01b991ae640b6ad8686d8897bcb2dce68e84e400f2e8ecbca9036a9857176eaf",
+          "hash_valid": true
+        },
+        {
+          "id": "dev-b32768-composition-10004-3D1C23B268",
+          "split": "dev",
+          "task": "composition",
+          "index": 10004,
+          "budget": 32768,
+          "seed": 20261013,
+          "placement_stratum": 0,
+          "placement_strata": [
+            0,
+            2
+          ],
+          "question": "\n\nQuestion: Join the first code word for LEFT-47E0381D465B and the second code word for RIGHT-0C35CFF9D546 with a hyphen. Answer:\nGive only the exact answer, with no explanation.",
+          "expected_answer": "L2MSHGGV-RF3YW8I6",
+          "source_prefix_tokens": 32573,
+          "prompt_tokens": 32643,
+          "max_new_tokens": 64,
+          "fact_positions": [
+            {
+              "fact_index": 0,
+              "record_index": 61,
+              "char_start": 5587,
+              "char_end": 5647,
+              "token_start": 1940,
+              "token_end": 1968,
+              "source_prefix_token_start": 1940,
+              "source_prefix_token_end": 1968,
+              "full_prompt_token_start": 1943,
+              "full_prompt_token_end": 1971
+            },
+            {
+              "fact_index": 1,
+              "record_index": 755,
+              "char_start": 67503,
+              "char_end": 67565,
+              "token_start": 23674,
+              "token_end": 23701,
+              "source_prefix_token_start": 23674,
+              "source_prefix_token_end": 23701,
+              "full_prompt_token_start": 23677,
+              "full_prompt_token_end": 23704
+            }
+          ],
+          "generation_metadata": {
+            "namespace": "kvx-v1:20261013:dev:b32768:i10004:composition",
+            "identity_keys": [
+              "LEFT-47E0381D465B",
+              "RIGHT-0C35CFF9D546"
+            ],
+            "placement_stratum": 0,
+            "placement_strata": [
+              0,
+              2
+            ],
+            "target_fact_count": 2,
+            "distractor_count": 1037,
+            "record_count": 1039,
+            "wrong_prefix_tokens": 32573,
+            "prefix_fill_ratio": 0.9986510102094001
+          },
+          "validation_error": null,
+          "input_sha256": "57c96c12ca3db61196225f102be798441293b8c21ec151ade90ec429070fce06",
+          "hash_valid": true
+        },
+        {
+          "id": "dev-b32768-prose-10005-1E4D995AF9",
+          "split": "dev",
+          "task": "prose",
+          "index": 10005,
+          "budget": 32768,
+          "seed": 20261013,
+          "placement_stratum": 1,
+          "placement_strata": [
+            1
+          ],
+          "question": "\n\nQuestion: Where and when did Project Faf72B38 first open its research office? Answer using exactly this format: <city> in <year>. Do not add punctuation or other words. Answer:\nGive only the exact answer, with no explanation.",
+          "expected_answer": "Alderwick in 2055",
+          "source_prefix_tokens": 32600,
+          "prompt_tokens": 32665,
+          "max_new_tokens": 64,
+          "fact_positions": [
+            {
+              "fact_index": 0,
+              "record_index": 283,
+              "char_start": 46513,
+              "char_end": 46666,
+              "token_start": 11952,
+              "token_end": 11989,
+              "source_prefix_token_start": 11952,
+              "source_prefix_token_end": 11989,
+              "full_prompt_token_start": 11955,
+              "full_prompt_token_end": 11992
+            }
+          ],
+          "generation_metadata": {
+            "namespace": "kvx-v1:20261013:dev:b32768:i10005:prose",
+            "identity_keys": [
+              "Project Faf72B38"
+            ],
+            "placement_stratum": 1,
+            "placement_strata": [
+              1
+            ],
+            "target_fact_count": 1,
+            "distractor_count": 771,
+            "record_count": 772,
+            "wrong_prefix_tokens": 32599,
+            "prefix_fill_ratio": 0.9993256084850715
+          },
+          "validation_error": null,
+          "input_sha256": "d020c189600192d6a61ef579d65b1256f23793b436df3f381d4037a29ffe3e29",
+          "hash_valid": true
+        },
+        {
+          "id": "dev-b32768-lookup-10006-41B8379ED0",
+          "split": "dev",
+          "task": "lookup",
+          "index": 10006,
+          "budget": 32768,
+          "seed": 20261013,
+          "placement_stratum": 2,
+          "placement_strata": [
+            2
+          ],
+          "question": "\n\nQuestion: What is the exact retrieval value for KEY-6FDA86A5AA94? Answer:\nGive only the exact answer, with no explanation.",
+          "expected_answer": "NONCE-1Z46BFTAQ111",
+          "source_prefix_tokens": 32608,
+          "prompt_tokens": 32653,
+          "max_new_tokens": 64,
+          "fact_positions": [
+            {
+              "fact_index": 0,
+              "record_index": 593,
+              "char_start": 59415,
+              "char_end": 59497,
+              "token_start": 20494,
+              "token_end": 20527,
+              "source_prefix_token_start": 20494,
+              "source_prefix_token_end": 20527,
+              "full_prompt_token_start": 20497,
+              "full_prompt_token_end": 20530
+            }
+          ],
+          "generation_metadata": {
+            "namespace": "kvx-v1:20261013:dev:b32768:i10006:lookup",
+            "identity_keys": [
+              "KEY-6FDA86A5AA94"
+            ],
+            "placement_stratum": 2,
+            "placement_strata": [
+              2
+            ],
+            "target_fact_count": 1,
+            "distractor_count": 941,
+            "record_count": 942,
+            "wrong_prefix_tokens": 32607,
+            "prefix_fill_ratio": 0.9989583971570369
+          },
+          "validation_error": null,
+          "input_sha256": "c313a35525fb2ec39efd2c69ff16dc51329f434ffdd460b221c9fcf0daa388e3",
+          "hash_valid": true
+        },
+        {
+          "id": "dev-b32768-composition-10007-83657E0A7C",
+          "split": "dev",
+          "task": "composition",
+          "index": 10007,
+          "budget": 32768,
+          "seed": 20261013,
+          "placement_stratum": 3,
+          "placement_strata": [
+            3,
+            1
+          ],
+          "question": "\n\nQuestion: Join the first code word for LEFT-72B0A71DDA2C and the second code word for RIGHT-E620F7570FBA with a hyphen. Answer:\nGive only the exact answer, with no explanation.",
+          "expected_answer": "L0SOGEAI-RUQYY5E6",
+          "source_prefix_tokens": 32594,
+          "prompt_tokens": 32662,
+          "max_new_tokens": 64,
+          "fact_positions": [
+            {
+              "fact_index": 0,
+              "record_index": 967,
+              "char_start": 86449,
+              "char_end": 86509,
+              "token_start": 30331,
+              "token_end": 30357,
+              "source_prefix_token_start": 30331,
+              "source_prefix_token_end": 30357,
+              "full_prompt_token_start": 30334,
+              "full_prompt_token_end": 30360
+            },
+            {
+              "fact_index": 1,
+              "record_index": 248,
+              "char_start": 22205,
+              "char_end": 22267,
+              "token_start": 7801,
+              "token_end": 7827,
+              "source_prefix_token_start": 7801,
+              "source_prefix_token_end": 7827,
+              "full_prompt_token_start": 7804,
+              "full_prompt_token_end": 7830
+            }
+          ],
+          "generation_metadata": {
+            "namespace": "kvx-v1:20261013:dev:b32768:i10007:composition",
+            "identity_keys": [
+              "LEFT-72B0A71DDA2C",
+              "RIGHT-E620F7570FBA"
+            ],
+            "placement_stratum": 3,
+            "placement_strata": [
+              3,
+              1
+            ],
+            "target_fact_count": 2,
+            "distractor_count": 1038,
+            "record_count": 1040,
+            "wrong_prefix_tokens": 32596,
+            "prefix_fill_ratio": 0.9992335755234679
+          },
+          "validation_error": null,
+          "input_sha256": "14c377559ebcf309d5e9641a3171e439dbb60f401b015884e56c650f8c67d1bf",
+          "hash_valid": true
+        },
+        {
+          "id": "dev-b32768-prose-10008-26A61631F5",
+          "split": "dev",
+          "task": "prose",
+          "index": 10008,
+          "budget": 32768,
+          "seed": 20261013,
+          "placement_stratum": 0,
+          "placement_strata": [
+            0
+          ],
+          "question": "\n\nQuestion: Where and when did Project Fb401A4A first open its research office? Answer using exactly this format: <city> in <year>. Do not add punctuation or other words. Answer:\nGive only the exact answer, with no explanation.",
+          "expected_answer": "Bellweather in 2047",
+          "source_prefix_tokens": 32601,
+          "prompt_tokens": 32667,
+          "max_new_tokens": 64,
+          "fact_positions": [
+            {
+              "fact_index": 0,
+              "record_index": 42,
+              "char_start": 6907,
+              "char_end": 7062,
+              "token_start": 1772,
+              "token_end": 1809,
+              "source_prefix_token_start": 1772,
+              "source_prefix_token_end": 1809,
+              "full_prompt_token_start": 1775,
+              "full_prompt_token_end": 1812
+            }
+          ],
+          "generation_metadata": {
+            "namespace": "kvx-v1:20261013:dev:b32768:i10008:prose",
+            "identity_keys": [
+              "Project Fb401A4A"
+            ],
+            "placement_stratum": 0,
+            "placement_strata": [
+              0
+            ],
+            "target_fact_count": 1,
+            "distractor_count": 773,
+            "record_count": 774,
+            "wrong_prefix_tokens": 32601,
+            "prefix_fill_ratio": 0.9993868980104841
+          },
+          "validation_error": null,
+          "input_sha256": "69477cdc945d8828764ad5ccf654dd523c04f0a553f214a9c37fac420422ca38",
+          "hash_valid": true
+        },
+        {
+          "id": "dev-b32768-lookup-10009-082B4413E8",
+          "split": "dev",
+          "task": "lookup",
+          "index": 10009,
+          "budget": 32768,
+          "seed": 20261013,
+          "placement_stratum": 1,
+          "placement_strata": [
+            1
+          ],
+          "question": "\n\nQuestion: What is the exact retrieval value for KEY-AB81DD26277C? Answer:\nGive only the exact answer, with no explanation.",
+          "expected_answer": "NONCE-FYUGAMAER83K",
+          "source_prefix_tokens": 32629,
+          "prompt_tokens": 32675,
+          "max_new_tokens": 64,
+          "fact_positions": [
+            {
+              "fact_index": 0,
+              "record_index": 328,
+              "char_start": 32814,
+              "char_end": 32896,
+              "token_start": 11367,
+              "token_end": 11398,
+              "source_prefix_token_start": 11367,
+              "source_prefix_token_end": 11398,
+              "full_prompt_token_start": 11370,
+              "full_prompt_token_end": 11401
+            }
+          ],
+          "generation_metadata": {
+            "namespace": "kvx-v1:20261013:dev:b32768:i10009:lookup",
+            "identity_keys": [
+              "KEY-AB81DD26277C"
+            ],
+            "placement_stratum": 1,
+            "placement_strata": [
+              1
+            ],
+            "target_fact_count": 1,
+            "distractor_count": 942,
+            "record_count": 943,
+            "wrong_prefix_tokens": 32629,
+            "prefix_fill_ratio": 0.9996323642045281
+          },
+          "validation_error": null,
+          "input_sha256": "674d928e6d7bad7d1b22ca0bdb85fbb9ac072a47f36b2206b48ae26545acafd4",
+          "hash_valid": true
+        },
+        {
+          "id": "dev-b32768-composition-10010-5DCF3E91EF",
+          "split": "dev",
+          "task": "composition",
+          "index": 10010,
+          "budget": 32768,
+          "seed": 20261013,
+          "placement_stratum": 2,
+          "placement_strata": [
+            2,
+            0
+          ],
+          "question": "\n\nQuestion: Join the first code word for LEFT-53AE7AC2217D and the second code word for RIGHT-5882D2A1526B with a hyphen. Answer:\nGive only the exact answer, with no explanation.",
+          "expected_answer": "L8ABNKNB-R1QJUXTE",
+          "source_prefix_tokens": 32601,
+          "prompt_tokens": 32670,
+          "max_new_tokens": 64,
+          "fact_positions": [
+            {
+              "fact_index": 0,
+              "record_index": 658,
+              "char_start": 58804,
+              "char_end": 58864,
+              "token_start": 20576,
+              "token_end": 20602,
+              "source_prefix_token_start": 20576,
+              "source_prefix_token_end": 20602,
+              "full_prompt_token_start": 20579,
+              "full_prompt_token_end": 20605
+            },
+            {
+              "fact_index": 1,
+              "record_index": 61,
+              "char_start": 5600,
+              "char_end": 5662,
+              "token_start": 1935,
+              "token_end": 1963,
+              "source_prefix_token_start": 1935,
+              "source_prefix_token_end": 1963,
+              "full_prompt_token_start": 1938,
+              "full_prompt_token_end": 1966
+            }
+          ],
+          "generation_metadata": {
+            "namespace": "kvx-v1:20261013:dev:b32768:i10010:composition",
+            "identity_keys": [
+              "LEFT-53AE7AC2217D",
+              "RIGHT-5882D2A1526B"
+            ],
+            "placement_stratum": 2,
+            "placement_strata": [
+              2,
+              0
+            ],
+            "target_fact_count": 2,
+            "distractor_count": 1040,
+            "record_count": 1042,
+            "wrong_prefix_tokens": 32603,
+            "prefix_fill_ratio": 0.9994788153780121
+          },
+          "validation_error": null,
+          "input_sha256": "a22d36e17d9db20a9e70fb4e56329193a1b9feb8557417a2c8b322b972420c9d",
+          "hash_valid": true
+        },
+        {
+          "id": "dev-b32768-prose-10011-4137B93D71",
+          "split": "dev",
+          "task": "prose",
+          "index": 10011,
+          "budget": 32768,
+          "seed": 20261013,
+          "placement_stratum": 3,
+          "placement_strata": [
+            3
+          ],
+          "question": "\n\nQuestion: Where and when did Project 75405F07 first open its research office? Answer using exactly this format: <city> in <year>. Do not add punctuation or other words. Answer:\nGive only the exact answer, with no explanation.",
+          "expected_answer": "Bellweather in 2070",
+          "source_prefix_tokens": 32611,
+          "prompt_tokens": 32678,
+          "max_new_tokens": 64,
+          "fact_positions": [
+            {
+              "fact_index": 0,
+              "record_index": 745,
+              "char_start": 121983,
+              "char_end": 122138,
+              "token_start": 31417,
+              "token_end": 31455,
+              "source_prefix_token_start": 31417,
+              "source_prefix_token_end": 31455,
+              "full_prompt_token_start": 31420,
+              "full_prompt_token_end": 31458
+            }
+          ],
+          "generation_metadata": {
+            "namespace": "kvx-v1:20261013:dev:b32768:i10011:prose",
+            "identity_keys": [
+              "Project 75405F07"
+            ],
+            "placement_stratum": 3,
+            "placement_strata": [
+              3
+            ],
+            "target_fact_count": 1,
+            "distractor_count": 773,
+            "record_count": 774,
+            "wrong_prefix_tokens": 32611,
+            "prefix_fill_ratio": 0.9997240956468424
+          },
+          "validation_error": null,
+          "input_sha256": "0c20b51ab92a028433483cbd01ff025302745cb17bc8133232a527c36c3ec86f",
+          "hash_valid": true
+        }
+      ]
+    },
+    "runs/source64-v001-lily-cachepath-20261014T001718Z/budget-65536/65536/inputs.jsonl": {
+      "file_sha256": "aca1aced57f25c08bdc087fbcd0f7a7524d38023aea72b07f562acb3a9e0bdb9",
+      "rows": [
+        {
+          "id": "dev-b65536-lookup-10000-104A7EBB6B",
+          "split": "dev",
+          "task": "lookup",
+          "index": 10000,
+          "budget": 65536,
+          "seed": 20261013,
+          "placement_stratum": 0,
+          "placement_strata": [
+            0
+          ],
+          "question": "\n\nQuestion: What is the exact retrieval value for KEY-3E85A8C05AE6? Answer:\nGive only the exact answer, with no explanation.",
+          "expected_answer": "NONCE-WNV1TWQNIIHW",
+          "source_prefix_tokens": 65397,
+          "prompt_tokens": 65444,
+          "max_new_tokens": 64,
+          "fact_positions": [
+            {
+              "fact_index": 0,
+              "record_index": 123,
+              "char_start": 12168,
+              "char_end": 12250,
+              "token_start": 4247,
+              "token_end": 4278,
+              "source_prefix_token_start": 4247,
+              "source_prefix_token_end": 4278,
+              "full_prompt_token_start": 4250,
+              "full_prompt_token_end": 4281
+            }
+          ],
+          "generation_metadata": {
+            "namespace": "kvx-v1:20261013:dev:b65536:i10000:lookup",
+            "identity_keys": [
+              "KEY-3E85A8C05AE6"
+            ],
+            "placement_stratum": 0,
+            "placement_strata": [
+              0
+            ],
+            "target_fact_count": 1,
+            "distractor_count": 1891,
+            "record_count": 1892,
+            "wrong_prefix_tokens": 65398,
+            "prefix_fill_ratio": 0.999831824853229
+          },
+          "validation_error": null,
+          "input_sha256": "38eab680a461f3de57c9ee19bf39eaae638d04af37ad4d8f81eaf5c6d82cec97",
+          "hash_valid": true
+        },
+        {
+          "id": "dev-b65536-composition-10001-8FB21718F2",
+          "split": "dev",
+          "task": "composition",
+          "index": 10001,
+          "budget": 65536,
+          "seed": 20261013,
+          "placement_stratum": 1,
+          "placement_strata": [
+            1,
+            3
+          ],
+          "question": "\n\nQuestion: Join the first code word for LEFT-3150511CAF92 and the second code word for RIGHT-557DA6421E11 with a hyphen. Answer:\nGive only the exact answer, with no explanation.",
+          "expected_answer": "L9GAN16E-RWM4CSX0",
+          "source_prefix_tokens": 65373,
+          "prompt_tokens": 65441,
+          "max_new_tokens": 64,
+          "fact_positions": [
+            {
+              "fact_index": 0,
+              "record_index": 722,
+              "char_start": 64736,
+              "char_end": 64796,
+              "token_start": 22626,
+              "token_end": 22652,
+              "source_prefix_token_start": 22626,
+              "source_prefix_token_end": 22652,
+              "full_prompt_token_start": 22629,
+              "full_prompt_token_end": 22655
+            },
+            {
+              "fact_index": 1,
+              "record_index": 1870,
+              "char_start": 167118,
+              "char_end": 167180,
+              "token_start": 58519,
+              "token_end": 58546,
+              "source_prefix_token_start": 58519,
+              "source_prefix_token_end": 58546,
+              "full_prompt_token_start": 58522,
+              "full_prompt_token_end": 58549
+            }
+          ],
+          "generation_metadata": {
+            "namespace": "kvx-v1:20261013:dev:b65536:i10001:composition",
+            "identity_keys": [
+              "LEFT-3150511CAF92",
+              "RIGHT-557DA6421E11"
+            ],
+            "placement_stratum": 1,
+            "placement_strata": [
+              1,
+              3
+            ],
+            "target_fact_count": 2,
+            "distractor_count": 2087,
+            "record_count": 2089,
+            "wrong_prefix_tokens": 65374,
+            "prefix_fill_ratio": 0.999785890161653
+          },
+          "validation_error": null,
+          "input_sha256": "f71e5c2e9791c178475eb4497f9fc3134f57d44d2f121d589a84e0b09ab4180a",
+          "hash_valid": true
+        },
+        {
+          "id": "dev-b65536-prose-10002-33D122B8BA",
+          "split": "dev",
+          "task": "prose",
+          "index": 10002,
+          "budget": 65536,
+          "seed": 20261013,
+          "placement_stratum": 2,
+          "placement_strata": [
+            2
+          ],
+          "question": "\n\nQuestion: Where and when did Project 836F25Cf first open its research office? Answer using exactly this format: <city> in <year>. Do not add punctuation or other words. Answer:\nGive only the exact answer, with no explanation.",
+          "expected_answer": "Bellweather in 2094",
+          "source_prefix_tokens": 65380,
+          "prompt_tokens": 65447,
+          "max_new_tokens": 64,
+          "fact_positions": [
+            {
+              "fact_index": 0,
+              "record_index": 1207,
+              "char_start": 197097,
+              "char_end": 197252,
+              "token_start": 50867,
+              "token_end": 50905,
+              "source_prefix_token_start": 50867,
+              "source_prefix_token_end": 50905,
+              "full_prompt_token_start": 50870,
+              "full_prompt_token_end": 50908
+            }
+          ],
+          "generation_metadata": {
+            "namespace": "kvx-v1:20261013:dev:b65536:i10002:prose",
+            "identity_keys": [
+              "Project 836F25Cf"
+            ],
+            "placement_stratum": 2,
+            "placement_strata": [
+              2
+            ],
+            "target_fact_count": 1,
+            "distractor_count": 1550,
+            "record_count": 1551,
+            "wrong_prefix_tokens": 65380,
+            "prefix_fill_ratio": 0.9998776533920597
+          },
+          "validation_error": null,
+          "input_sha256": "fb1d3ef59a49b160bae9f77f9a79d62c837c0db7ea5c61991895f85d6c5f2d9e",
+          "hash_valid": true
+        },
+        {
+          "id": "dev-b65536-lookup-10003-19D2C04A60",
+          "split": "dev",
+          "task": "lookup",
+          "index": 10003,
+          "budget": 65536,
+          "seed": 20261013,
+          "placement_stratum": 3,
+          "placement_strata": [
+            3
+          ],
+          "question": "\n\nQuestion: What is the exact retrieval value for KEY-2F0EC12CF3A7? Answer:\nGive only the exact answer, with no explanation.",
+          "expected_answer": "NONCE-51ESII2QM99M",
+          "source_prefix_tokens": 65386,
+          "prompt_tokens": 65432,
+          "max_new_tokens": 64,
+          "fact_positions": [
+            {
+              "fact_index": 0,
+              "record_index": 1689,
+              "char_start": 167882,
+              "char_end": 167964,
+              "token_start": 58448,
+              "token_end": 58481,
+              "source_prefix_token_start": 58448,
+              "source_prefix_token_end": 58481,
+              "full_prompt_token_start": 58451,
+              "full_prompt_token_end": 58484
+            }
+          ],
+          "generation_metadata": {
+            "namespace": "kvx-v1:20261013:dev:b65536:i10003:lookup",
+            "identity_keys": [
+              "KEY-2F0EC12CF3A7"
+            ],
+            "placement_stratum": 3,
+            "placement_strata": [
+              3
+            ],
+            "target_fact_count": 1,
+            "distractor_count": 1888,
+            "record_count": 1889,
+            "wrong_prefix_tokens": 65384,
+            "prefix_fill_ratio": 0.9996483664327539
+          },
+          "validation_error": null,
+          "input_sha256": "c00eb74468d4fecc07c13f1f38987ec000207dd9977eb80126f8eaf97df803f3",
+          "hash_valid": true
+        },
+        {
+          "id": "dev-b65536-composition-10004-A6796FE5B2",
+          "split": "dev",
+          "task": "composition",
+          "index": 10004,
+          "budget": 65536,
+          "seed": 20261013,
+          "placement_stratum": 0,
+          "placement_strata": [
+            0,
+            2
+          ],
+          "question": "\n\nQuestion: Join the first code word for LEFT-181B574AC235 and the second code word for RIGHT-E3844FBA3650 with a hyphen. Answer:\nGive only the exact answer, with no explanation.",
+          "expected_answer": "LF4JA1J4-RIWDZZF3",
+          "source_prefix_tokens": 65385,
+          "prompt_tokens": 65453,
+          "max_new_tokens": 64,
+          "fact_positions": [
+            {
+              "fact_index": 0,
+              "record_index": 220,
+              "char_start": 19546,
+              "char_end": 19606,
+              "token_start": 6881,
+              "token_end": 6908,
+              "source_prefix_token_start": 6881,
+              "source_prefix_token_end": 6908,
+              "full_prompt_token_start": 6884,
+              "full_prompt_token_end": 6911
+            },
+            {
+              "fact_index": 1,
+              "record_index": 1440,
+              "char_start": 128234,
+              "char_end": 128296,
+              "token_start": 44959,
+              "token_end": 44984,
+              "source_prefix_token_start": 44959,
+              "source_prefix_token_end": 44984,
+              "full_prompt_token_start": 44962,
+              "full_prompt_token_end": 44987
+            }
+          ],
+          "generation_metadata": {
+            "namespace": "kvx-v1:20261013:dev:b65536:i10004:composition",
+            "identity_keys": [
+              "LEFT-181B574AC235",
+              "RIGHT-E3844FBA3650"
+            ],
+            "placement_stratum": 0,
+            "placement_strata": [
+              0,
+              2
+            ],
+            "target_fact_count": 2,
+            "distractor_count": 2092,
+            "record_count": 2094,
+            "wrong_prefix_tokens": 65385,
+            "prefix_fill_ratio": 0.9999694128802361
+          },
+          "validation_error": null,
+          "input_sha256": "e404016db5d3b30cd77e50c3a0759faa5262141c3ace122e9244ae78360b1e53",
+          "hash_valid": true
+        },
+        {
+          "id": "dev-b65536-prose-10005-F17C6BA796",
+          "split": "dev",
+          "task": "prose",
+          "index": 10005,
+          "budget": 65536,
+          "seed": 20261013,
+          "placement_stratum": 1,
+          "placement_strata": [
+            1
+          ],
+          "question": "\n\nQuestion: Where and when did Project 489B0Aa9 first open its research office? Answer using exactly this format: <city> in <year>. Do not add punctuation or other words. Answer:\nGive only the exact answer, with no explanation.",
+          "expected_answer": "Bellweather in 2071",
+          "source_prefix_tokens": 65352,
+          "prompt_tokens": 65419,
+          "max_new_tokens": 64,
+          "fact_positions": [
+            {
+              "fact_index": 0,
+              "record_index": 457,
+              "char_start": 75081,
+              "char_end": 75236,
+              "token_start": 19330,
+              "token_end": 19368,
+              "source_prefix_token_start": 19330,
+              "source_prefix_token_end": 19368,
+              "full_prompt_token_start": 19333,
+              "full_prompt_token_end": 19371
+            }
+          ],
+          "generation_metadata": {
+            "namespace": "kvx-v1:20261013:dev:b65536:i10005:prose",
+            "identity_keys": [
+              "Project 489B0Aa9"
+            ],
+            "placement_stratum": 1,
+            "placement_strata": [
+              1
+            ],
+            "target_fact_count": 1,
+            "distractor_count": 1547,
+            "record_count": 1548,
+            "wrong_prefix_tokens": 65352,
+            "prefix_fill_ratio": 0.9994494402642686
+          },
+          "validation_error": null,
+          "input_sha256": "a3df2fbba93325c91b787ec370131c699854c335acbe61a808400ba7e80beacf",
+          "hash_valid": true
+        },
+        {
+          "id": "dev-b65536-lookup-10006-FD7711D6C2",
+          "split": "dev",
+          "task": "lookup",
+          "index": 10006,
+          "budget": 65536,
+          "seed": 20261013,
+          "placement_stratum": 2,
+          "placement_strata": [
+            2
+          ],
+          "question": "\n\nQuestion: What is the exact retrieval value for KEY-B898B24C8668? Answer:\nGive only the exact answer, with no explanation.",
+          "expected_answer": "NONCE-BLILPRDLXP80",
+          "source_prefix_tokens": 65380,
+          "prompt_tokens": 65427,
+          "max_new_tokens": 64,
+          "fact_positions": [
+            {
+              "fact_index": 0,
+              "record_index": 1284,
+              "char_start": 127927,
+              "char_end": 128009,
+              "token_start": 44307,
+              "token_end": 44339,
+              "source_prefix_token_start": 44307,
+              "source_prefix_token_end": 44339,
+              "full_prompt_token_start": 44310,
+              "full_prompt_token_end": 44342
+            }
+          ],
+          "generation_metadata": {
+            "namespace": "kvx-v1:20261013:dev:b65536:i10006:lookup",
+            "identity_keys": [
+              "KEY-B898B24C8668"
+            ],
+            "placement_stratum": 2,
+            "placement_strata": [
+              2
+            ],
+            "target_fact_count": 1,
+            "distractor_count": 1892,
+            "record_count": 1893,
+            "wrong_prefix_tokens": 65382,
+            "prefix_fill_ratio": 0.9995719178082192
+          },
+          "validation_error": null,
+          "input_sha256": "6d8479883d49f3331600c51c858c9afebd019e36e94e1a186f185a81da1b712a",
+          "hash_valid": true
+        },
+        {
+          "id": "dev-b65536-composition-10007-FC75AA04DD",
+          "split": "dev",
+          "task": "composition",
+          "index": 10007,
+          "budget": 65536,
+          "seed": 20261013,
+          "placement_stratum": 3,
+          "placement_strata": [
+            3,
+            1
+          ],
+          "question": "\n\nQuestion: Join the first code word for LEFT-6B5124D801C7 and the second code word for RIGHT-B1CBA8073BCB with a hyphen. Answer:\nGive only the exact answer, with no explanation.",
+          "expected_answer": "LFB305PK-RZ7A9095",
+          "source_prefix_tokens": 65385,
+          "prompt_tokens": 65453,
+          "max_new_tokens": 64,
+          "fact_positions": [
+            {
+              "fact_index": 0,
+              "record_index": 1914,
+              "char_start": 169937,
+              "char_end": 169997,
+              "token_start": 59624,
+              "token_end": 59652,
+              "source_prefix_token_start": 59624,
+              "source_prefix_token_end": 59652,
+              "full_prompt_token_start": 59627,
+              "full_prompt_token_end": 59655
+            },
+            {
+              "fact_index": 1,
+              "record_index": 735,
+              "char_start": 65354,
+              "char_end": 65416,
+              "token_start": 22883,
+              "token_end": 22910,
+              "source_prefix_token_start": 22883,
+              "source_prefix_token_end": 22910,
+              "full_prompt_token_start": 22886,
+              "full_prompt_token_end": 22913
+            }
+          ],
+          "generation_metadata": {
+            "namespace": "kvx-v1:20261013:dev:b65536:i10007:composition",
+            "identity_keys": [
+              "LEFT-6B5124D801C7",
+              "RIGHT-B1CBA8073BCB"
+            ],
+            "placement_stratum": 3,
+            "placement_strata": [
+              3,
+              1
+            ],
+            "target_fact_count": 2,
+            "distractor_count": 2097,
+            "record_count": 2099,
+            "wrong_prefix_tokens": 65384,
+            "prefix_fill_ratio": 0.9999694128802361
+          },
+          "validation_error": null,
+          "input_sha256": "f813d5277f3e09c5332794f6c089c4c8825ea1f5032c7dc4d3bc13f4afcb9119",
+          "hash_valid": true
+        },
+        {
+          "id": "dev-b65536-prose-10008-ED49E1EB40",
+          "split": "dev",
+          "task": "prose",
+          "index": 10008,
+          "budget": 65536,
+          "seed": 20261013,
+          "placement_stratum": 0,
+          "placement_strata": [
+            0
+          ],
+          "question": "\n\nQuestion: Where and when did Project 6Ba8Fd61 first open its research office? Answer using exactly this format: <city> in <year>. Do not add punctuation or other words. Answer:\nGive only the exact answer, with no explanation.",
+          "expected_answer": "Alderwick in 2057",
+          "source_prefix_tokens": 65383,
+          "prompt_tokens": 65448,
+          "max_new_tokens": 64,
+          "fact_positions": [
+            {
+              "fact_index": 0,
+              "record_index": 56,
+              "char_start": 9128,
+              "char_end": 9281,
+              "token_start": 2345,
+              "token_end": 2382,
+              "source_prefix_token_start": 2345,
+              "source_prefix_token_end": 2382,
+              "full_prompt_token_start": 2348,
+              "full_prompt_token_end": 2385
+            }
+          ],
+          "generation_metadata": {
+            "namespace": "kvx-v1:20261013:dev:b65536:i10008:prose",
+            "identity_keys": [
+              "Project 6Ba8Fd61"
+            ],
+            "placement_stratum": 0,
+            "placement_strata": [
+              0
+            ],
+            "target_fact_count": 1,
+            "distractor_count": 1551,
+            "record_count": 1552,
+            "wrong_prefix_tokens": 65382,
+            "prefix_fill_ratio": 0.9998929499923536
+          },
+          "validation_error": null,
+          "input_sha256": "9ef8f0d2d3936a5a9152526f001ffedaba5f0975cab06b9c5f123dac72c9cf62",
+          "hash_valid": true
+        },
+        {
+          "id": "dev-b65536-lookup-10009-70ACB897C8",
+          "split": "dev",
+          "task": "lookup",
+          "index": 10009,
+          "budget": 65536,
+          "seed": 20261013,
+          "placement_stratum": 1,
+          "placement_strata": [
+            1
+          ],
+          "question": "\n\nQuestion: What is the exact retrieval value for KEY-6CAD1C7BB274? Answer:\nGive only the exact answer, with no explanation.",
+          "expected_answer": "NONCE-W7030BXL5J4Y",
+          "source_prefix_tokens": 65379,
+          "prompt_tokens": 65424,
+          "max_new_tokens": 64,
+          "fact_positions": [
+            {
+              "fact_index": 0,
+              "record_index": 672,
+              "char_start": 67023,
+              "char_end": 67105,
+              "token_start": 23199,
+              "token_end": 23232,
+              "source_prefix_token_start": 23199,
+              "source_prefix_token_end": 23232,
+              "full_prompt_token_start": 23202,
+              "full_prompt_token_end": 23235
+            }
+          ],
+          "generation_metadata": {
+            "namespace": "kvx-v1:20261013:dev:b65536:i10009:lookup",
+            "identity_keys": [
+              "KEY-6CAD1C7BB274"
+            ],
+            "placement_stratum": 1,
+            "placement_strata": [
+              1
+            ],
+            "target_fact_count": 1,
+            "distractor_count": 1893,
+            "record_count": 1894,
+            "wrong_prefix_tokens": 65377,
+            "prefix_fill_ratio": 0.999526066350711
+          },
+          "validation_error": null,
+          "input_sha256": "9c69104f8fae8d1003af2debabcd50399028d9596ce67ee593bc3aefad02bbc0",
+          "hash_valid": true
+        },
+        {
+          "id": "dev-b65536-composition-10010-7B439A3A59",
+          "split": "dev",
+          "task": "composition",
+          "index": 10010,
+          "budget": 65536,
+          "seed": 20261013,
+          "placement_stratum": 2,
+          "placement_strata": [
+            2,
+            0
+          ],
+          "question": "\n\nQuestion: Join the first code word for LEFT-69F6FFD6DE86 and the second code word for RIGHT-862CF0476D98 with a hyphen. Answer:\nGive only the exact answer, with no explanation.",
+          "expected_answer": "LVJVY3J9-R9A186Y4",
+          "source_prefix_tokens": 65364,
+          "prompt_tokens": 65432,
+          "max_new_tokens": 64,
+          "fact_positions": [
+            {
+              "fact_index": 0,
+              "record_index": 1466,
+              "char_start": 131537,
+              "char_end": 131597,
+              "token_start": 45925,
+              "token_end": 45951,
+              "source_prefix_token_start": 45925,
+              "source_prefix_token_end": 45951,
+              "full_prompt_token_start": 45928,
+              "full_prompt_token_end": 45954
+            },
+            {
+              "fact_index": 1,
+              "record_index": 63,
+              "char_start": 5637,
+              "char_end": 5699,
+              "token_start": 1982,
+              "token_end": 2011,
+              "source_prefix_token_start": 1982,
+              "source_prefix_token_end": 2011,
+              "full_prompt_token_start": 1985,
+              "full_prompt_token_end": 2014
+            }
+          ],
+          "generation_metadata": {
+            "namespace": "kvx-v1:20261013:dev:b65536:i10010:composition",
+            "identity_keys": [
+              "LEFT-69F6FFD6DE86",
+              "RIGHT-862CF0476D98"
+            ],
+            "placement_stratum": 2,
+            "placement_strata": [
+              2,
+              0
+            ],
+            "target_fact_count": 2,
+            "distractor_count": 2087,
+            "record_count": 2089,
+            "wrong_prefix_tokens": 65360,
+            "prefix_fill_ratio": 0.9996482481227156
+          },
+          "validation_error": null,
+          "input_sha256": "c683466cf07601432a3a1d21547f6afe73d5597a70493e94b433e63c9900bfdb",
+          "hash_valid": true
+        },
+        {
+          "id": "dev-b65536-prose-10011-BEE22C7ED4",
+          "split": "dev",
+          "task": "prose",
+          "index": 10011,
+          "budget": 65536,
+          "seed": 20261013,
+          "placement_stratum": 3,
+          "placement_strata": [
+            3
+          ],
+          "question": "\n\nQuestion: Where and when did Project 4952677D first open its research office? Answer using exactly this format: <city> in <year>. Do not add punctuation or other words. Answer:\nGive only the exact answer, with no explanation.",
+          "expected_answer": "Alderwick in 2081",
+          "source_prefix_tokens": 65365,
+          "prompt_tokens": 65432,
+          "max_new_tokens": 64,
+          "fact_positions": [
+            {
+              "fact_index": 0,
+              "record_index": 1409,
+              "char_start": 230123,
+              "char_end": 230276,
+              "token_start": 59257,
+              "token_end": 59296,
+              "source_prefix_token_start": 59257,
+              "source_prefix_token_end": 59296,
+              "full_prompt_token_start": 59260,
+              "full_prompt_token_end": 59299
+            }
+          ],
+          "generation_metadata": {
+            "namespace": "kvx-v1:20261013:dev:b65536:i10011:prose",
+            "identity_keys": [
+              "Project 4952677D"
+            ],
+            "placement_stratum": 3,
+            "placement_strata": [
+              3
+            ],
+            "target_fact_count": 1,
+            "distractor_count": 1552,
+            "record_count": 1553,
+            "wrong_prefix_tokens": 65364,
+            "prefix_fill_ratio": 0.9996482535021717
+          },
+          "validation_error": null,
+          "input_sha256": "25e2fc52d3432dc345408c23d3e6679d83d5e8b97b423789811922c9250ac94b",
+          "hash_valid": true
+        }
+      ]
+    }
+  },
+  "gpus": "0, GPU-960126d8-8a7b-27c2-c572-a0d4c94bec60, 30591 MiB, 100 %\n1, GPU-13f1427c-47cf-ce2b-5d56-bf7cb73bd62d, 0 MiB, 0 %\n",
+  "gpu_processes": "GPU-960126d8-8a7b-27c2-c572-a0d4c94bec60, 68085, /home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python, 30582 MiB\n",
+  "host": "ubuntu@68.209.73.165"
+}

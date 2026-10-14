@@ -1,0 +1,14 @@
+{
+  "pairs": [
+    "qwen3-8b-to-4b",
+    "qwen3-4b-to-8b",
+    "qwen3-4b-to-14b",
+    "qwen3-8b-to-14b",
+    "qwen3-14b-to-4b",
+    "qwen3-14b-to-8b"
+  ],
+  "phase": "complete",
+  "pid": 3057055,
+  "schema": "dense-latent-six-direction-campaign.v1",
+  "time": 1791499977.0705771
+}

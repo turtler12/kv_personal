@@ -1,0 +1,5 @@
+{
+  "error": "phase tiny-gpu-parity failed with exit 1",
+  "failed": 1791516966.085569,
+  "type": "RuntimeError"
+}

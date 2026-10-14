@@ -1,0 +1,16 @@
+{
+  "canonical_method_only": true,
+  "capacity_only": true,
+  "experiment_split_read": false,
+  "finished": 1791521140.024439,
+  "kind": "zero_gradient_optimizer_priming",
+  "legacy_parity_claimed": false,
+  "parent_checkpoint_loaded": false,
+  "reservation_sha256": "afb5271dacaf42d79e968a7f751520ab1225d6b369e26ee1ebf2dbac5d0595a6",
+  "result_sha256": "2e65dc4e201e36e3cbb09c52a7450cdd405b45520f4c73f95fba02376cce2263",
+  "schema_version": "long-context-public-capacity/v2",
+  "scientific_quality_result": false,
+  "status": "complete",
+  "synthetic_cases_from_this_script_only": true,
+  "update": 1
+}

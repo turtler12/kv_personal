@@ -1,0 +1,26 @@
+{
+  "pid": 3059571,
+  "supervisor_pid": 3059566,
+  "gpus": [
+    3
+  ],
+  "command": [
+    "/home/ubuntu/dense-latent-replication-20261008/runtime/bin/python",
+    "-m",
+    "dense_latent_replication.train",
+    "--models",
+    "/home/ubuntu/dense-latent-replication-20261008/models-scientific.json",
+    "--data",
+    "/home/ubuntu/dense-latent-replication-20261008/data-v004",
+    "--output",
+    "/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/pairs/qwen3-8b-to-4b",
+    "--source",
+    "Qwen/Qwen3-8B",
+    "--target",
+    "Qwen/Qwen3-4B",
+    "--device",
+    "cuda:0"
+  ],
+  "started": 1791500046.4555774,
+  "max_hours": 72.0
+}

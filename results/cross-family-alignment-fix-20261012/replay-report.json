@@ -1,0 +1,921 @@
+{
+  "cases": 90,
+  "fixed_pass": 90,
+  "reproduced_and_resolved_errors": 22,
+  "bitwise_unchanged_legacy_plans": 68,
+  "by_dataset": {
+    "qasper": 32,
+    "hotpotqa": 26,
+    "longbench_v2": 32
+  },
+  "offset_archive_sha256": "2ec30ebae6ede333dd911e2b31db605dbf8271788824306fef9a57d57ef1a388",
+  "cases_sha256": "f0d6408c740660a98a53dd8fc40e9abb482661aa7147a7ef1b02399f484cc580",
+  "patched_source_sha256": {
+    "research/router/research/real_kv_transfer/cross_family_alignment_fast.py": "32f6dfacb7d2284c9baa40b50b681f1151181586b64d484a670e98c9ef5f4a45",
+    "research/router/research/real_kv_transfer/cross_family_alignment.py": "90d5ddee23964b5e81c871d6e5ce25e07f8d575bbcebf9ac02b1ba4ae9eea090",
+    "research/router/research/real_kv_transfer/cross_family_preprocessing.py": "ac3f495abdfb5324527fea97c7c5b0882da7da9649865f6bbedcfed4e8e3cf48"
+  },
+  "scope": "CPU token alignment/preprocessing replay; no language model decoding or new quality score",
+  "rows": [
+    {
+      "case": "qasper:f3aba3579b9e3373ce708f10b33510d6a198c3bae58c5ad7",
+      "legacy_error": null,
+      "fixed_pass": true,
+      "unchanged_legacy_plan": true,
+      "source_tokens": 2511,
+      "target_tokens": 2532,
+      "edges": 2562,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "qasper:894a0e08b526f2093c854d91c680190c898ae6acbc1ba131",
+      "legacy_error": null,
+      "fixed_pass": true,
+      "unchanged_legacy_plan": true,
+      "source_tokens": 6566,
+      "target_tokens": 6653,
+      "edges": 6683,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "qasper:d0c52dceef7d3b347e2f4543e601576d4d68324e7c543a6d",
+      "legacy_error": null,
+      "fixed_pass": true,
+      "unchanged_legacy_plan": true,
+      "source_tokens": 2687,
+      "target_tokens": 2715,
+      "edges": 2745,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "qasper:0b90a0a4b2cdceda62a9e2b165f0cfa1a34d34d800a46086",
+      "legacy_error": null,
+      "fixed_pass": true,
+      "unchanged_legacy_plan": true,
+      "source_tokens": 4315,
+      "target_tokens": 4371,
+      "edges": 4401,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "qasper:6f949074854fa472b5be66cc1c3cf9d2c3dfe301bd437515",
+      "legacy_error": null,
+      "fixed_pass": true,
+      "unchanged_legacy_plan": true,
+      "source_tokens": 5078,
+      "target_tokens": 5092,
+      "edges": 5122,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "qasper:c6bf18dbbe6ad2c777f3b2db9f35a1b23c9e3ec2d138b186",
+      "legacy_error": null,
+      "fixed_pass": true,
+      "unchanged_legacy_plan": true,
+      "source_tokens": 6267,
+      "target_tokens": 6368,
+      "edges": 6398,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "qasper:d7fcca67f5487a55282f8217e4f05bc54ee67e2ddb578e73",
+      "legacy_error": null,
+      "fixed_pass": true,
+      "unchanged_legacy_plan": true,
+      "source_tokens": 3047,
+      "target_tokens": 3068,
+      "edges": 3098,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "qasper:c3dc6e575eeee19145547b339ae1c7af914dfde59a652000",
+      "legacy_error": null,
+      "fixed_pass": true,
+      "unchanged_legacy_plan": true,
+      "source_tokens": 7161,
+      "target_tokens": 7330,
+      "edges": 7360,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "qasper:8595332098adaabcfd8ae199f754a9b06cdde08cdd4cc64a",
+      "legacy_error": null,
+      "fixed_pass": true,
+      "unchanged_legacy_plan": true,
+      "source_tokens": 3107,
+      "target_tokens": 3141,
+      "edges": 3171,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "qasper:93004cdb0e6d24f5de0568ed952fd50655e42900dc9dbfdb",
+      "legacy_error": null,
+      "fixed_pass": true,
+      "unchanged_legacy_plan": true,
+      "source_tokens": 2631,
+      "target_tokens": 2703,
+      "edges": 2733,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "qasper:4a244628cbffa02d2240d412aeeed45c53fec95e66595a00",
+      "legacy_error": null,
+      "fixed_pass": true,
+      "unchanged_legacy_plan": true,
+      "source_tokens": 6684,
+      "target_tokens": 6767,
+      "edges": 6797,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "qasper:bae15e10e0f414a92fb0e943871ed25c3fc16183a3028012",
+      "legacy_error": null,
+      "fixed_pass": true,
+      "unchanged_legacy_plan": true,
+      "source_tokens": 3345,
+      "target_tokens": 3437,
+      "edges": 3467,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "qasper:78224546bfb859e5412a0d5ef1b030ea0b3844c9987c79ff",
+      "legacy_error": null,
+      "fixed_pass": true,
+      "unchanged_legacy_plan": true,
+      "source_tokens": 6067,
+      "target_tokens": 6173,
+      "edges": 6203,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "qasper:0012658ce252037bf12bb47de21ea785b1ee2731e5bd809f",
+      "legacy_error": null,
+      "fixed_pass": true,
+      "unchanged_legacy_plan": true,
+      "source_tokens": 4634,
+      "target_tokens": 4707,
+      "edges": 4737,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "qasper:8fa5af6a36dd0b6b73900b2ec6f6e43a652a3e7d2b827a58",
+      "legacy_error": null,
+      "fixed_pass": true,
+      "unchanged_legacy_plan": true,
+      "source_tokens": 6473,
+      "target_tokens": 6609,
+      "edges": 6639,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "qasper:901f735b1582acacb606002ab77c6c7a3fe6017d38349aa2",
+      "legacy_error": null,
+      "fixed_pass": true,
+      "unchanged_legacy_plan": true,
+      "source_tokens": 3985,
+      "target_tokens": 4024,
+      "edges": 4054,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "qasper:df3b5e07ec132472a8fc5b7f30b6ce3d942c8488a3d8ff7c",
+      "legacy_error": null,
+      "fixed_pass": true,
+      "unchanged_legacy_plan": true,
+      "source_tokens": 4636,
+      "target_tokens": 4673,
+      "edges": 4703,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "qasper:39352d304bd452de69fcc492ad458b72614e329b4509eb48",
+      "legacy_error": null,
+      "fixed_pass": true,
+      "unchanged_legacy_plan": true,
+      "source_tokens": 2789,
+      "target_tokens": 2849,
+      "edges": 2879,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "qasper:b72f9154e71c03d0403e06e50063325961ea2ad27c245763",
+      "legacy_error": null,
+      "fixed_pass": true,
+      "unchanged_legacy_plan": true,
+      "source_tokens": 4653,
+      "target_tokens": 4720,
+      "edges": 4750,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "qasper:b96a5e2e8d4b32aff5401e97c66942bf33f6c3c62a43609d",
+      "legacy_error": null,
+      "fixed_pass": true,
+      "unchanged_legacy_plan": true,
+      "source_tokens": 3789,
+      "target_tokens": 3854,
+      "edges": 3884,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "qasper:b3d9af44008c13b316e929ad00b8eeea477fdbf5aa50eab7",
+      "legacy_error": null,
+      "fixed_pass": true,
+      "unchanged_legacy_plan": true,
+      "source_tokens": 5471,
+      "target_tokens": 5533,
+      "edges": 5563,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "qasper:6a78dbe4f8e30d35c13ea1f80e52df286f9e1f664f9c3d98",
+      "legacy_error": null,
+      "fixed_pass": true,
+      "unchanged_legacy_plan": true,
+      "source_tokens": 2088,
+      "target_tokens": 2080,
+      "edges": 2110,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "qasper:9694f6b846301d401e87c4d0456a400913361db16c05503c",
+      "legacy_error": null,
+      "fixed_pass": true,
+      "unchanged_legacy_plan": true,
+      "source_tokens": 2903,
+      "target_tokens": 2915,
+      "edges": 2945,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "qasper:d5280384a4496ef3358dc45dc0199b9198bd0d927be302ef",
+      "legacy_error": null,
+      "fixed_pass": true,
+      "unchanged_legacy_plan": true,
+      "source_tokens": 2442,
+      "target_tokens": 2447,
+      "edges": 2477,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "qasper:06feabc1e5ca23dbfd79cbb2ea42b436c85bf6ac6a8d4b14",
+      "legacy_error": null,
+      "fixed_pass": true,
+      "unchanged_legacy_plan": true,
+      "source_tokens": 5102,
+      "target_tokens": 5192,
+      "edges": 5222,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "qasper:6eec5b0ef38f64f6a545677f730b4ea1c980db6d380de966",
+      "legacy_error": null,
+      "fixed_pass": true,
+      "unchanged_legacy_plan": true,
+      "source_tokens": 2226,
+      "target_tokens": 2231,
+      "edges": 2261,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "qasper:6b9d0c1e63714067fc0b54c024dc065e63f64cbaf44ab4d0",
+      "legacy_error": null,
+      "fixed_pass": true,
+      "unchanged_legacy_plan": true,
+      "source_tokens": 3229,
+      "target_tokens": 3279,
+      "edges": 3309,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "qasper:d17f6335089f3dd922f3d5400e3fc2ad1ca15202f4ac6467",
+      "legacy_error": null,
+      "fixed_pass": true,
+      "unchanged_legacy_plan": true,
+      "source_tokens": 2449,
+      "target_tokens": 2459,
+      "edges": 2489,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "qasper:ec83bdfec205fe7374404faa05fe5420a2a7922e251c573d",
+      "legacy_error": null,
+      "fixed_pass": true,
+      "unchanged_legacy_plan": true,
+      "source_tokens": 3320,
+      "target_tokens": 3374,
+      "edges": 3404,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "qasper:34e4bb298d4e2c19c2fce8670a00196cddd9f361eeb09a9a",
+      "legacy_error": null,
+      "fixed_pass": true,
+      "unchanged_legacy_plan": true,
+      "source_tokens": 5132,
+      "target_tokens": 5175,
+      "edges": 5205,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "qasper:c6aff9577f2b48117cc4b4d11e8acfc1ffb55ec48717b69b",
+      "legacy_error": null,
+      "fixed_pass": true,
+      "unchanged_legacy_plan": true,
+      "source_tokens": 6550,
+      "target_tokens": 6693,
+      "edges": 6723,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "qasper:aaaf5a6e22afc0f84ee63ab9e8dfe9484462ef105aa44ec6",
+      "legacy_error": null,
+      "fixed_pass": true,
+      "unchanged_legacy_plan": true,
+      "source_tokens": 3365,
+      "target_tokens": 3434,
+      "edges": 3467,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "hotpotqa:f536646dd72a8a4f5ebddec61a67b8319dc9187d47bb7fc6",
+      "legacy_error": "target_offsets must be monotonic and non-overlapping; only identical duplicate spans may overlap",
+      "fixed_pass": true,
+      "unchanged_legacy_plan": false,
+      "source_tokens": 5678,
+      "target_tokens": 6136,
+      "edges": 6172,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "hotpotqa:de85aaa5c535ba20bdcad5fbabfe13a03687374265a57b44",
+      "legacy_error": null,
+      "fixed_pass": true,
+      "unchanged_legacy_plan": true,
+      "source_tokens": 5145,
+      "target_tokens": 5459,
+      "edges": 5489,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "hotpotqa:5da42038bb9d29bb30e4094504ad06dc2d43afa373568686",
+      "legacy_error": "source_offsets must be monotonic and non-overlapping; only identical duplicate spans may overlap",
+      "fixed_pass": true,
+      "unchanged_legacy_plan": false,
+      "source_tokens": 6350,
+      "target_tokens": 6585,
+      "edges": 6686,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "hotpotqa:4d6aafffd109cb61fd543f44bda770fda0cf1e1c3798548b",
+      "legacy_error": null,
+      "fixed_pass": true,
+      "unchanged_legacy_plan": true,
+      "source_tokens": 4482,
+      "target_tokens": 4717,
+      "edges": 4747,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "hotpotqa:c274ce731f680eb107c70386e2e341615378165ecc22799e",
+      "legacy_error": null,
+      "fixed_pass": true,
+      "unchanged_legacy_plan": true,
+      "source_tokens": 6509,
+      "target_tokens": 6774,
+      "edges": 6804,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "hotpotqa:ab016faac478c4acc6e9ed3ed87f9e29dbed47fd946be244",
+      "legacy_error": null,
+      "fixed_pass": true,
+      "unchanged_legacy_plan": true,
+      "source_tokens": 6201,
+      "target_tokens": 6637,
+      "edges": 6682,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "hotpotqa:d3b197d5b4da1198fc9c232524faced0f528b89f919b8061",
+      "legacy_error": "target_offsets must be monotonic and non-overlapping; only identical duplicate spans may overlap",
+      "fixed_pass": true,
+      "unchanged_legacy_plan": false,
+      "source_tokens": 5361,
+      "target_tokens": 5743,
+      "edges": 5773,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "hotpotqa:3acb0cc0a04a3f71078ee120e1b7ca4f089548b7cc8a8056",
+      "legacy_error": null,
+      "fixed_pass": true,
+      "unchanged_legacy_plan": true,
+      "source_tokens": 6204,
+      "target_tokens": 6318,
+      "edges": 6359,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "hotpotqa:3a75aba6bc2496016339474aef28ffdc9dbebdc00ccc166b",
+      "legacy_error": null,
+      "fixed_pass": true,
+      "unchanged_legacy_plan": true,
+      "source_tokens": 5153,
+      "target_tokens": 5372,
+      "edges": 5402,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "hotpotqa:3dd1ade26fd583844dd2af051d61eb20856ccc8e23abae59",
+      "legacy_error": null,
+      "fixed_pass": true,
+      "unchanged_legacy_plan": true,
+      "source_tokens": 2266,
+      "target_tokens": 2284,
+      "edges": 2314,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "hotpotqa:1fd7df3ba224e985f87e976c7a4a67ddc1012a249a542bea",
+      "legacy_error": null,
+      "fixed_pass": true,
+      "unchanged_legacy_plan": true,
+      "source_tokens": 3514,
+      "target_tokens": 3590,
+      "edges": 3620,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "hotpotqa:4670f2a542ac06d27e47a74a042cf57f743fba34722a7dc5",
+      "legacy_error": null,
+      "fixed_pass": true,
+      "unchanged_legacy_plan": true,
+      "source_tokens": 4183,
+      "target_tokens": 4626,
+      "edges": 4656,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "hotpotqa:c1cfe7334235bf4a9ef11293d8be2d4055a70ac89334be2c",
+      "legacy_error": null,
+      "fixed_pass": true,
+      "unchanged_legacy_plan": true,
+      "source_tokens": 6977,
+      "target_tokens": 7334,
+      "edges": 7365,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "hotpotqa:c9f8b2166f7c44bf2e0843b2c77fb9fa5738af275555ca73",
+      "legacy_error": null,
+      "fixed_pass": true,
+      "unchanged_legacy_plan": true,
+      "source_tokens": 3513,
+      "target_tokens": 3540,
+      "edges": 3570,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "hotpotqa:c5d6aa8cb0ad17a88eb66d578e86f783e3ac1f3684df9425",
+      "legacy_error": null,
+      "fixed_pass": true,
+      "unchanged_legacy_plan": true,
+      "source_tokens": 7635,
+      "target_tokens": 8043,
+      "edges": 8073,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "hotpotqa:302ee593ca790dfb2dcbfd4341817fc64f8d106f65f61867",
+      "legacy_error": "source_offsets must be monotonic and non-overlapping; only identical duplicate spans may overlap",
+      "fixed_pass": true,
+      "unchanged_legacy_plan": false,
+      "source_tokens": 6405,
+      "target_tokens": 6751,
+      "edges": 6800,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "hotpotqa:4567b6935bf5c64a1974b1089d67d176d9acac6b29836cb7",
+      "legacy_error": null,
+      "fixed_pass": true,
+      "unchanged_legacy_plan": true,
+      "source_tokens": 4255,
+      "target_tokens": 4525,
+      "edges": 4559,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "hotpotqa:c5f1f53de09eb82eae93ae68a9581141a8cc8f3df6851926",
+      "legacy_error": null,
+      "fixed_pass": true,
+      "unchanged_legacy_plan": true,
+      "source_tokens": 7183,
+      "target_tokens": 7506,
+      "edges": 7545,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "hotpotqa:78e73e15102e688a5b5f43155b11658907db8caa30fdb16e",
+      "legacy_error": "source_offsets must be monotonic and non-overlapping; only identical duplicate spans may overlap",
+      "fixed_pass": true,
+      "unchanged_legacy_plan": false,
+      "source_tokens": 1815,
+      "target_tokens": 1880,
+      "edges": 1935,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "hotpotqa:b6352c61b4a748448ce38882861cd5ae5f7f2869a81e92a1",
+      "legacy_error": null,
+      "fixed_pass": true,
+      "unchanged_legacy_plan": true,
+      "source_tokens": 3122,
+      "target_tokens": 3369,
+      "edges": 3403,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "hotpotqa:d7d92c85b8becc33e60fc03507933f8eaf53b5e1067286de",
+      "legacy_error": null,
+      "fixed_pass": true,
+      "unchanged_legacy_plan": true,
+      "source_tokens": 5001,
+      "target_tokens": 5174,
+      "edges": 5204,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "hotpotqa:90caafc7fe51eee4143874971f67bb3e0107d26179c437f7",
+      "legacy_error": null,
+      "fixed_pass": true,
+      "unchanged_legacy_plan": true,
+      "source_tokens": 5926,
+      "target_tokens": 6264,
+      "edges": 6294,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "hotpotqa:5e7675388334946fc508c4c8ac4ab0c491910fcc0e048bfd",
+      "legacy_error": "target_offsets must be monotonic and non-overlapping; only identical duplicate spans may overlap",
+      "fixed_pass": true,
+      "unchanged_legacy_plan": false,
+      "source_tokens": 5328,
+      "target_tokens": 5473,
+      "edges": 5503,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "hotpotqa:3faa54c1f192293c709684aa60c6e2e8cfe34ff55c8b6248",
+      "legacy_error": "target_offsets must be monotonic and non-overlapping; only identical duplicate spans may overlap",
+      "fixed_pass": true,
+      "unchanged_legacy_plan": false,
+      "source_tokens": 7206,
+      "target_tokens": 7282,
+      "edges": 7312,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "hotpotqa:670498f9d7fd2582c5791cad2fe212f580d316fa49a8a984",
+      "legacy_error": null,
+      "fixed_pass": true,
+      "unchanged_legacy_plan": true,
+      "source_tokens": 5059,
+      "target_tokens": 5239,
+      "edges": 5269,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "hotpotqa:9dc6d234e2406aef691ea02ddc2064f343fc30cbc534c937",
+      "legacy_error": "target_offsets must be monotonic and non-overlapping; only identical duplicate spans may overlap",
+      "fixed_pass": true,
+      "unchanged_legacy_plan": false,
+      "source_tokens": 5798,
+      "target_tokens": 5845,
+      "edges": 5879,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "longbench_v2:66ec1db2821e116aacb1ad69",
+      "legacy_error": null,
+      "fixed_pass": true,
+      "unchanged_legacy_plan": true,
+      "source_tokens": 24795,
+      "target_tokens": 26127,
+      "edges": 26161,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "longbench_v2:66ebed525a08c7b9b35e1cb4",
+      "legacy_error": null,
+      "fixed_pass": true,
+      "unchanged_legacy_plan": true,
+      "source_tokens": 23779,
+      "target_tokens": 24044,
+      "edges": 24074,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "longbench_v2:66ec0d51821e116aacb19b0f",
+      "legacy_error": "source_offsets must be monotonic and non-overlapping; only identical duplicate spans may overlap",
+      "fixed_pass": true,
+      "unchanged_legacy_plan": false,
+      "source_tokens": 23235,
+      "target_tokens": 24540,
+      "edges": 25590,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "longbench_v2:66f96115bb02136c067c541c",
+      "legacy_error": "source_offsets must be monotonic and non-overlapping; only identical duplicate spans may overlap",
+      "fixed_pass": true,
+      "unchanged_legacy_plan": false,
+      "source_tokens": 21424,
+      "target_tokens": 22090,
+      "edges": 22275,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "longbench_v2:66f37eb9821e116aacb2d295",
+      "legacy_error": null,
+      "fixed_pass": true,
+      "unchanged_legacy_plan": true,
+      "source_tokens": 10109,
+      "target_tokens": 10150,
+      "edges": 10180,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "longbench_v2:66f56c9c821e116aacb33a45",
+      "legacy_error": null,
+      "fixed_pass": true,
+      "unchanged_legacy_plan": true,
+      "source_tokens": 24390,
+      "target_tokens": 25204,
+      "edges": 25234,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "longbench_v2:66fcf2f2bb02136c067c9169",
+      "legacy_error": null,
+      "fixed_pass": true,
+      "unchanged_legacy_plan": true,
+      "source_tokens": 22266,
+      "target_tokens": 22625,
+      "edges": 22655,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "longbench_v2:66ebe0fb5a08c7b9b35e14f5",
+      "legacy_error": null,
+      "fixed_pass": true,
+      "unchanged_legacy_plan": true,
+      "source_tokens": 14730,
+      "target_tokens": 15781,
+      "edges": 15811,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "longbench_v2:66eefe85821e116aacb228dc",
+      "legacy_error": "source_offsets must be monotonic and non-overlapping; only identical duplicate spans may overlap",
+      "fixed_pass": true,
+      "unchanged_legacy_plan": false,
+      "source_tokens": 29205,
+      "target_tokens": 30060,
+      "edges": 30342,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "longbench_v2:66ebb0e55a08c7b9b35ddd6a",
+      "legacy_error": "source_offsets must be monotonic and non-overlapping; only identical duplicate spans may overlap",
+      "fixed_pass": true,
+      "unchanged_legacy_plan": false,
+      "source_tokens": 19132,
+      "target_tokens": 19655,
+      "edges": 19998,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "longbench_v2:66ebd0825a08c7b9b35dfe9d",
+      "legacy_error": null,
+      "fixed_pass": true,
+      "unchanged_legacy_plan": true,
+      "source_tokens": 22516,
+      "target_tokens": 23186,
+      "edges": 23219,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "longbench_v2:67062fbfbb02136c067cf66a",
+      "legacy_error": null,
+      "fixed_pass": true,
+      "unchanged_legacy_plan": true,
+      "source_tokens": 19969,
+      "target_tokens": 21038,
+      "edges": 21068,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "longbench_v2:66fb6d71bb02136c067c7c34",
+      "legacy_error": null,
+      "fixed_pass": true,
+      "unchanged_legacy_plan": true,
+      "source_tokens": 25893,
+      "target_tokens": 27500,
+      "edges": 27530,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "longbench_v2:66fbab85bb02136c067c81dc",
+      "legacy_error": "source_offsets must be monotonic and non-overlapping; only identical duplicate spans may overlap",
+      "fixed_pass": true,
+      "unchanged_legacy_plan": false,
+      "source_tokens": 11284,
+      "target_tokens": 11404,
+      "edges": 11442,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "longbench_v2:66eae4de5a08c7b9b35dd12d",
+      "legacy_error": "source_offsets must be monotonic and non-overlapping; only identical duplicate spans may overlap",
+      "fixed_pass": true,
+      "unchanged_legacy_plan": false,
+      "source_tokens": 14677,
+      "target_tokens": 15216,
+      "edges": 15316,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "longbench_v2:66ebd22e5a08c7b9b35e0126",
+      "legacy_error": "source_offsets must be monotonic and non-overlapping; only identical duplicate spans may overlap",
+      "fixed_pass": true,
+      "unchanged_legacy_plan": false,
+      "source_tokens": 17554,
+      "target_tokens": 18291,
+      "edges": 18431,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "longbench_v2:66f14c70821e116aacb271ee",
+      "legacy_error": "source_offsets must be monotonic and non-overlapping; only identical duplicate spans may overlap",
+      "fixed_pass": true,
+      "unchanged_legacy_plan": false,
+      "source_tokens": 22987,
+      "target_tokens": 24437,
+      "edges": 24548,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "longbench_v2:66ece958821e116aacb1df04",
+      "legacy_error": null,
+      "fixed_pass": true,
+      "unchanged_legacy_plan": true,
+      "source_tokens": 28554,
+      "target_tokens": 29827,
+      "edges": 29857,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "longbench_v2:66fab4bfbb02136c067c754c",
+      "legacy_error": null,
+      "fixed_pass": true,
+      "unchanged_legacy_plan": true,
+      "source_tokens": 15972,
+      "target_tokens": 16747,
+      "edges": 16777,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "longbench_v2:6708a096bb02136c067d1789",
+      "legacy_error": "source_offsets must be monotonic and non-overlapping; only identical duplicate spans may overlap",
+      "fixed_pass": true,
+      "unchanged_legacy_plan": false,
+      "source_tokens": 23721,
+      "target_tokens": 24423,
+      "edges": 24522,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "longbench_v2:66ebe68d5a08c7b9b35e190b",
+      "legacy_error": "source_offsets must be monotonic and non-overlapping; only identical duplicate spans may overlap",
+      "fixed_pass": true,
+      "unchanged_legacy_plan": false,
+      "source_tokens": 16429,
+      "target_tokens": 16998,
+      "edges": 17049,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "longbench_v2:671b1335bb02136c067d4e88",
+      "legacy_error": null,
+      "fixed_pass": true,
+      "unchanged_legacy_plan": true,
+      "source_tokens": 25154,
+      "target_tokens": 25972,
+      "edges": 26002,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "longbench_v2:66ebcc1e5a08c7b9b35df87d",
+      "legacy_error": "source_offsets must be monotonic and non-overlapping; only identical duplicate spans may overlap",
+      "fixed_pass": true,
+      "unchanged_legacy_plan": false,
+      "source_tokens": 24050,
+      "target_tokens": 25214,
+      "edges": 25786,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "longbench_v2:66f245cc821e116aacb28698",
+      "legacy_error": "source_offsets must be monotonic and non-overlapping; only identical duplicate spans may overlap",
+      "fixed_pass": true,
+      "unchanged_legacy_plan": false,
+      "source_tokens": 9974,
+      "target_tokens": 10012,
+      "edges": 10051,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "longbench_v2:66ec25a5821e116aacb1b5d1",
+      "legacy_error": null,
+      "fixed_pass": true,
+      "unchanged_legacy_plan": true,
+      "source_tokens": 13750,
+      "target_tokens": 14617,
+      "edges": 14647,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "longbench_v2:66f91f2cbb02136c067c4b1e",
+      "legacy_error": null,
+      "fixed_pass": true,
+      "unchanged_legacy_plan": true,
+      "source_tokens": 12586,
+      "target_tokens": 12564,
+      "edges": 12594,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "longbench_v2:66ed2c87821e116aacb1f149",
+      "legacy_error": null,
+      "fixed_pass": true,
+      "unchanged_legacy_plan": true,
+      "source_tokens": 16450,
+      "target_tokens": 18924,
+      "edges": 18956,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "longbench_v2:66ebc7445a08c7b9b35df155",
+      "legacy_error": "source_offsets must be monotonic and non-overlapping; only identical duplicate spans may overlap",
+      "fixed_pass": true,
+      "unchanged_legacy_plan": false,
+      "source_tokens": 26141,
+      "target_tokens": 26978,
+      "edges": 27062,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "longbench_v2:66fb5f73bb02136c067c7ae7",
+      "legacy_error": null,
+      "fixed_pass": true,
+      "unchanged_legacy_plan": true,
+      "source_tokens": 20678,
+      "target_tokens": 22907,
+      "edges": 22937,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "longbench_v2:671b3d9fbb02136c067d52b2",
+      "legacy_error": null,
+      "fixed_pass": true,
+      "unchanged_legacy_plan": true,
+      "source_tokens": 29606,
+      "target_tokens": 30390,
+      "edges": 30420,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "longbench_v2:66ec41d3821e116aacb1c874",
+      "legacy_error": null,
+      "fixed_pass": true,
+      "unchanged_legacy_plan": true,
+      "source_tokens": 18918,
+      "target_tokens": 19184,
+      "edges": 19286,
+      "max_row_sum_error": 0.0
+    },
+    {
+      "case": "longbench_v2:66fcfb5fbb02136c067c93ae",
+      "legacy_error": "source_offsets must be monotonic and non-overlapping; only identical duplicate spans may overlap",
+      "fixed_pass": true,
+      "unchanged_legacy_plan": false,
+      "source_tokens": 29666,
+      "target_tokens": 29976,
+      "edges": 30012,
+      "max_row_sum_error": 0.0
+    }
+  ]
+}

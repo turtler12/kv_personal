@@ -1,0 +1,46 @@
+{
+  "schema": "scale72-long-context-evaluation-case-policy/v1",
+  "frozen_at_utc": "2026-10-09T03:41:17.370645+00:00",
+  "outcomes_seen": false,
+  "lengths": [
+    8192,
+    16384,
+    32768,
+    49152,
+    65536
+  ],
+  "mapper_configurations": [
+    "untouched-parent",
+    "train-8192",
+    "train-16384",
+    "train-32768",
+    "train-49152",
+    "train-65536"
+  ],
+  "splits": {
+    "development": 64,
+    "final": 64
+  },
+  "case_policy": "Use original context and the original generator-selected question (case.suffix/answer), one per base. Selection is frozen before any development/final model output. Training retains all four contexts and eight questions. Counterfactual/wrong-source controls retain their established semantics.",
+  "shared_bases_across_lengths_and_arms": true,
+  "rows_per_case": 15,
+  "paired_modes": [
+    "native",
+    "dense",
+    "sparse"
+  ],
+  "paired_repeats": 3,
+  "controls_once": [
+    "split_native",
+    "wrong_source",
+    "wrong_native",
+    "source_zero",
+    "target_zero",
+    "no_context"
+  ],
+  "logical_cases_per_split": 1920,
+  "raw_rows_per_split": 28800,
+  "all_questions_or_all_contexts_quality_claim": false,
+  "uncertainty_unit": "base identity; expanded lengths/arms/repeats are dependent",
+  "lineage_gate": "Selected mapper remains contingent on pending user authorization; a fresh-baseline choice requires a new lineage/protocol version before model outcomes."
+}

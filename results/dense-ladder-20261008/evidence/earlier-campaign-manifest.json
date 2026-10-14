@@ -1,0 +1,140 @@
+{
+  "schema": "dense-ladder-campaign.v1",
+  "study_type": "pilot",
+  "nodes": {
+    "H0.6": {
+      "name": "H0.6",
+      "model_id": "Qwen/Qwen3-0.6B",
+      "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+      "size_b": 0.6,
+      "variant": "hybrid-posttrained",
+      "layers": 28,
+      "rope_theta": 1000000.0
+    },
+    "H1.7": {
+      "name": "H1.7",
+      "model_id": "Qwen/Qwen3-1.7B",
+      "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+      "size_b": 1.7,
+      "variant": "hybrid-posttrained",
+      "layers": 28,
+      "rope_theta": 1000000.0
+    },
+    "H4": {
+      "name": "H4",
+      "model_id": "Qwen/Qwen3-4B",
+      "revision": "1cfa9a7208912126459214e8b04321603b3df60c",
+      "size_b": 4,
+      "variant": "hybrid-posttrained",
+      "layers": 36,
+      "rope_theta": 1000000.0
+    },
+    "H8": {
+      "name": "H8",
+      "model_id": "Qwen/Qwen3-8B",
+      "revision": "b968826d9c46dd6066d109eabc6255188de91218",
+      "size_b": 8,
+      "variant": "hybrid-posttrained",
+      "layers": 36,
+      "rope_theta": 1000000.0
+    },
+    "H14": {
+      "name": "H14",
+      "model_id": "Qwen/Qwen3-14B",
+      "revision": "40c069824f4251a91eefaf281ebe4c544efd3e18",
+      "size_b": 14,
+      "variant": "hybrid-posttrained",
+      "layers": 40,
+      "rope_theta": 1000000.0
+    },
+    "H32": {
+      "name": "H32",
+      "model_id": "Qwen/Qwen3-32B",
+      "revision": "9216db5781bf21249d130ec9da846c4624c16137",
+      "size_b": 32,
+      "variant": "hybrid-posttrained",
+      "layers": 64,
+      "rope_theta": 1000000.0
+    },
+    "B0.6": {
+      "name": "B0.6",
+      "model_id": "Qwen/Qwen3-0.6B-Base",
+      "revision": "da87bfb608c14b7cf20ba1ce41287e8de496c0cd",
+      "size_b": 0.6,
+      "variant": "base",
+      "layers": 28,
+      "rope_theta": 1000000.0
+    },
+    "B1.7": {
+      "name": "B1.7",
+      "model_id": "Qwen/Qwen3-1.7B-Base",
+      "revision": "ea980cb0a6c2ae4b936e82123acc929f1cec04c1",
+      "size_b": 1.7,
+      "variant": "base",
+      "layers": 28,
+      "rope_theta": 1000000.0
+    },
+    "B4": {
+      "name": "B4",
+      "model_id": "Qwen/Qwen3-4B-Base",
+      "revision": "906bfd4b4dc7f14ee4320094d8b41684abff8539",
+      "size_b": 4,
+      "variant": "base",
+      "layers": 36,
+      "rope_theta": 1000000.0
+    },
+    "B8": {
+      "name": "B8",
+      "model_id": "Qwen/Qwen3-8B-Base",
+      "revision": "49e3418fbbbca6ecbdf9608b4d22e5a407081db4",
+      "size_b": 8,
+      "variant": "base",
+      "layers": 36,
+      "rope_theta": 1000000.0
+    },
+    "B14": {
+      "name": "B14",
+      "model_id": "Qwen/Qwen3-14B-Base",
+      "revision": "0b0bd3732e2c374d483664439ea334928b65f304",
+      "size_b": 14,
+      "variant": "base",
+      "layers": 40,
+      "rope_theta": 1000000.0
+    },
+    "I4": {
+      "name": "I4",
+      "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+      "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+      "size_b": 4,
+      "variant": "instruct-2507",
+      "layers": 36,
+      "rope_theta": 5000000.0
+    }
+  },
+  "phase1_steps": 256,
+  "phase2_steps": 32,
+  "eval_per_task": 32,
+  "models_sha256": "2bd223a6ae7b5aac486a1c4b04623059d2f83ea2531488a2326e1253b6460b70",
+  "code_sha256": {
+    ".___init__.py": "e72b12326bcee50ee78f4f2bbfdeb70732061abccdbd3821a5d87b347d8e6af7",
+    "._bootstrap.py": "e72b12326bcee50ee78f4f2bbfdeb70732061abccdbd3821a5d87b347d8e6af7",
+    "._cache.py": "e72b12326bcee50ee78f4f2bbfdeb70732061abccdbd3821a5d87b347d8e6af7",
+    "._campaign.py": "e72b12326bcee50ee78f4f2bbfdeb70732061abccdbd3821a5d87b347d8e6af7",
+    "._data.py": "e72b12326bcee50ee78f4f2bbfdeb70732061abccdbd3821a5d87b347d8e6af7",
+    "._evaluate.py": "e72b12326bcee50ee78f4f2bbfdeb70732061abccdbd3821a5d87b347d8e6af7",
+    "._overview.py": "e72b12326bcee50ee78f4f2bbfdeb70732061abccdbd3821a5d87b347d8e6af7",
+    "._plot.py": "e72b12326bcee50ee78f4f2bbfdeb70732061abccdbd3821a5d87b347d8e6af7",
+    "._registry.py": "e72b12326bcee50ee78f4f2bbfdeb70732061abccdbd3821a5d87b347d8e6af7",
+    "._train.py": "e72b12326bcee50ee78f4f2bbfdeb70732061abccdbd3821a5d87b347d8e6af7",
+    "__init__.py": "241073574af712f90c0c68d05ca39f7be8d601764b1e38b44de3b34029369037",
+    "bootstrap.py": "67021be8068aba0388975561a9d4fb8b6419a3654f578be0ab3d4dfe51ff93ef",
+    "cache.py": "6f66c4b28d3b4b2e8deb3b849e4984e300657935e62f9f3ddf7f69fc02f0d4a1",
+    "campaign.py": "c58f8f1aa5da2f766fa69b7f2714504c299805deb60912978d70664ee43e3e4d",
+    "data.py": "9214bf1fdb6774b91e789933d1461c6b41686d1311b9db4b7c2ae6d7c1ad83be",
+    "evaluate.py": "a52e37141eb5beed715f5b938eea178bd7cb674ed4008ee90d647d04dbdbd5a3",
+    "overview.py": "c0319a765aa7c367d549ff629ac78201bf800b4a6f72c31331c12f04a3c9faad",
+    "plot.py": "06946a3964441a6a74bc26ebd08c1255b635012a49026b873e21e65d09c8229c",
+    "registry.py": "851419e80371e409e9193569b1696ccb3a3ea457ae4b974f57fdb6a7ad54a451",
+    "train.py": "5592d5259fd26b856b9be77d3eb7f9e0ba844a2432aa452b1ae971bb3417126c"
+  }
+}

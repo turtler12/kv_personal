@@ -1,0 +1,250 @@
+{
+  "checkpoint": "/home/ubuntu/kv-paper-replication-20261008/runs/kvlingo-engineering-v003/stage2-last.pt",
+  "examples": 2,
+  "metadata": {
+    "attention_backend": "sdpa",
+    "capture": "pre-k_norm K, pre-RoPE; V projection output",
+    "dataset": "/home/ubuntu/kv-paper-replication-20261008/data/kvlingo-engineering.jsonl",
+    "deviations": [
+      "--smoke is an explicitly reduced functional check, not a full paper replication",
+      "fit_conversations: paper=400, run=2",
+      "updates: paper=5000, run=2",
+      "effective_batch: paper=8, run=1",
+      "prefix_cap: paper=16384, run=128",
+      "continuation_cap: paper=2048, run=16",
+      "heldout: paper=64, run=2",
+      "single training seed (42); paper reports the mean of seeds 42, 43 and 44",
+      "uses the published S->L learning rate 1e-4 (or explicit override) without reproducing the paper's learning-rate sweep",
+      "timings use PyTorch sdpa rather than a production serving engine such as vLLM",
+      "evaluation currently covers held-out continuation KL/PPL and cache controls, not the paper's downstream QA suite"
+    ],
+    "direction": "Qwen3-0.6B -> Qwen3-1.7B",
+    "hashes": {
+      "dataset": "dc631c60604d9a838ce27b673b154be3c7804329b82b509acce892d5643ffd8c",
+      "dev": "7716428a94ca528ead5ca5c9edff773337d1ea1f5f8f80ca0cfbd7276a536486",
+      "eval": "599b7918e90407e3c0e469e3b1680dd13778200fa2ec19bc3d595da53d32b1b3",
+      "train": "d908d8e3b547cc16d07348e32952f1054ff025b5b61213ad0e83cd05d0f1cede"
+    },
+    "native_sanity_calibration": "BF16 empirical control: four measured short-prefix native full/split KLs ranged 0.000610189-0.002953267 with identical first-token argmax; gate requires KL <= 0.01 and identical first-token argmax",
+    "native_sanity_examples": 4,
+    "native_sanity_kl_threshold": 0.01,
+    "native_sanity_min_prefix": 0,
+    "paper": "https://arxiv.org/abs/2609.32610v1",
+    "prefix_truncation": "left truncation preserves final chat-template generation boundary",
+    "protocol": {
+      "continuation_cap": 16,
+      "effective_batch": 1,
+      "fit_conversations": 2,
+      "heldout": 2,
+      "learning_rate": 0.0001,
+      "max_grad_norm": 1.0,
+      "pinv_rtol": 1e-08,
+      "prefix_cap": 128,
+      "updates": 2,
+      "warmup_fraction": 0.05,
+      "weight_decay": 0.0
+    },
+    "scope": "shape-preserving head-mixing Qwen3-0.6B -> Qwen3-1.7B continuation replication",
+    "seed": 42,
+    "source_model": "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-0.6B/snapshots/c1899de289a04d12100db370d81485cdf75e47ca",
+    "target_model": "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-1.7B/snapshots/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+    "translator": "separate corresponding-layer full-head linear K/V maps, no bias"
+  },
+  "raw": {
+    "continuation_tokens": 6,
+    "full_native_nll_example_mean": 12.44874382019043,
+    "full_native_ppl_example_mean": 271893.9140625,
+    "full_native_split_kl": 0.0007031963639292371,
+    "kl": 1.0260480642318726,
+    "native_nll_example_mean": 12.423197269439697,
+    "native_nll_token_weighted": 12.423197269439697,
+    "native_ppl": 248499.78751292874,
+    "native_ppl_example_mean": 266558.90625,
+    "native_ppl_from_example_mean_nll": 248499.78751292874,
+    "native_reinjection_kl": 0.0,
+    "translated_nll_example_mean": 12.364657402038574,
+    "translated_nll_token_weighted": 12.364657402038574,
+    "translated_ppl": 234370.24840717297,
+    "translated_ppl_example_mean": 283307.98046875,
+    "translated_ppl_from_example_mean_nll": 234370.24840717297
+  },
+  "records": [
+    {
+      "cache_consumed": true,
+      "effective_continuation_tokens": 3,
+      "effective_prefix_tokens": 42,
+      "full_native_ppl": 177357.921875,
+      "full_native_split_first_token_top1_agreement": 1.0,
+      "full_native_split_kl": 5.138984761288157e-06,
+      "full_native_split_max_abs_logit_delta": 0.5,
+      "full_native_split_top1_agreement": 1.0,
+      "id": "engineering-eval-0",
+      "kl": 1.107317566871643,
+      "native_ppl": 170114.59375,
+      "native_reinjection_kl": 0.0,
+      "original_tokens": {
+        "continuation": 3,
+        "prefix": 42
+      },
+      "timing_ms": {
+        "cold_target_ms": [
+          15.195031184703112,
+          15.146579127758741,
+          15.33499639481306
+        ],
+        "fresh_source_inclusive_ms": [
+          35.71486007422209,
+          35.87786573916674,
+          35.890488885343075
+        ],
+        "handoff_ms": [
+          20.052310079336166,
+          19.938262179493904,
+          20.164533983916044
+        ],
+        "source_prefill_ms": [
+          15.836548991501331,
+          15.829094219952822,
+          15.876550693064928
+        ],
+        "target_boundary_ms": [
+          15.309004113078117,
+          15.332458075135946,
+          15.228385105729103
+        ],
+        "translation_norm_rope_cache_ms": [
+          5.198447033762932,
+          5.182238761335611,
+          5.190100986510515
+        ]
+      },
+      "translated_ppl": 124141.3984375
+    },
+    {
+      "cache_consumed": true,
+      "effective_continuation_tokens": 3,
+      "effective_prefix_tokens": 42,
+      "full_native_ppl": 366429.90625,
+      "full_native_split_first_token_top1_agreement": 1.0,
+      "full_native_split_kl": 0.001401253743097186,
+      "full_native_split_max_abs_logit_delta": 0.4375,
+      "full_native_split_top1_agreement": 1.0,
+      "id": "engineering-eval-1",
+      "kl": 0.944778561592102,
+      "native_ppl": 363003.21875,
+      "native_reinjection_kl": 0.0,
+      "original_tokens": {
+        "continuation": 3,
+        "prefix": 42
+      },
+      "timing_ms": {
+        "cold_target_ms": [
+          15.527511015534401,
+          15.282906126230955,
+          15.409056097269058
+        ],
+        "fresh_source_inclusive_ms": [
+          36.04462603107095,
+          36.15390229970217,
+          35.94694705680013
+        ],
+        "handoff_ms": [
+          20.131145138293505,
+          19.980542827397585,
+          20.141984801739454
+        ],
+        "source_prefill_ms": [
+          15.912914648652077,
+          16.125493217259645,
+          16.04400621727109
+        ],
+        "target_boundary_ms": [
+          15.309795271605253,
+          15.359603799879551,
+          15.415065921843052
+        ],
+        "translation_norm_rope_cache_ms": [
+          5.252188071608543,
+          5.233032163232565,
+          5.283194128423929
+        ]
+      },
+      "translated_ppl": 442474.5625
+    }
+  ],
+  "sanity": {
+    "all_full_native_split_first_token_top1_agree": true,
+    "all_suffix_calls_consumed_cache": true,
+    "full_native_split_max_abs_logit_delta": 0.5,
+    "full_native_split_max_kl": 0.001401253743097186,
+    "full_native_split_top1_agreement": 1.0,
+    "native_reinjection_max_kl": 0.0,
+    "native_split_kl_threshold": 0.01
+  },
+  "schema": "kvlingo.paper-replication.qwen3-0.6b-to-1.7b.v1",
+  "timing_mean_ms": {
+    "cold_target_ms": 15.316013324384889,
+    "fresh_source_inclusive_ms": 35.93811501438419,
+    "handoff_ms": 20.068129835029442,
+    "source_prefill_ms": 15.937434664616982,
+    "target_boundary_ms": 15.32571871454517,
+    "translation_norm_rope_cache_ms": 5.223200190812349
+  },
+  "timing_protocol": {
+    "fresh_source_inclusive_includes_source_prefill": true,
+    "handoff_excludes_source_prefill": true,
+    "repetitions": 3,
+    "synchronized": true,
+    "warmups": 1
+  },
+  "timing_raw_ms": {
+    "cold_target_ms": [
+      15.195031184703112,
+      15.146579127758741,
+      15.33499639481306,
+      15.527511015534401,
+      15.282906126230955,
+      15.409056097269058
+    ],
+    "fresh_source_inclusive_ms": [
+      35.71486007422209,
+      35.87786573916674,
+      35.890488885343075,
+      36.04462603107095,
+      36.15390229970217,
+      35.94694705680013
+    ],
+    "handoff_ms": [
+      20.052310079336166,
+      19.938262179493904,
+      20.164533983916044,
+      20.131145138293505,
+      19.980542827397585,
+      20.141984801739454
+    ],
+    "source_prefill_ms": [
+      15.836548991501331,
+      15.829094219952822,
+      15.876550693064928,
+      15.912914648652077,
+      16.125493217259645,
+      16.04400621727109
+    ],
+    "target_boundary_ms": [
+      15.309004113078117,
+      15.332458075135946,
+      15.228385105729103,
+      15.309795271605253,
+      15.359603799879551,
+      15.415065921843052
+    ],
+    "translation_norm_rope_cache_ms": [
+      5.198447033762932,
+      5.182238761335611,
+      5.190100986510515,
+      5.252188071608543,
+      5.233032163232565,
+      5.283194128423929
+    ]
+  }
+}

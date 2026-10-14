@@ -1,0 +1,22 @@
+{
+  "allocator_expandable_segments": true,
+  "attention_recompute_enabled": true,
+  "budget": 49152,
+  "canonical_method_only": true,
+  "capacity_only": true,
+  "error_sha256": "76e0c3448422455c08127c3e0b9d1b8279e6eb9ea432e3a98b1c2a7410261c41",
+  "error_type": "OutOfMemoryError",
+  "experiment_split_read": false,
+  "finished": 1791605166.2763941,
+  "fixed_qwen_mlp_chunking": false,
+  "legacy_parity_claimed": false,
+  "out_of_memory": true,
+  "parent_checkpoint_loaded": false,
+  "rebalanced_receiver_placement": true,
+  "reservation_sha256": "36820e647e0e9c923304349b86ce21b959264eafa5cfad44da261bd9799175ba",
+  "schema_version": "long-context-public-capacity/v7",
+  "scientific_quality_result": false,
+  "status": "failed",
+  "synthetic_cases_from_this_script_only": true,
+  "training_admissible": false
+}

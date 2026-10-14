@@ -1,0 +1,82 @@
+{
+  "all12_bf16_strict": true,
+  "all12_passed": true,
+  "capacity_verified": false,
+  "done_sha256": "e16e5720ff26e6e4230b5b13bbe1b08a36ee559c975c4a146e19df12ffbea4bd",
+  "max_bf16_adamw_relative_l2": 7.205339130372119e-06,
+  "max_bf16_gradient_relative_l2": 1.2697707661279167e-07,
+  "rows": [
+    {
+      "bf16_delta_max": 4.655586564924153e-06,
+      "bf16_grad_max": 1.0272581280074598e-07,
+      "bf16_strict": true,
+      "i": 0
+    },
+    {
+      "bf16_delta_max": 1.0686746901286013e-06,
+      "bf16_grad_max": 3.701361576600014e-08,
+      "bf16_strict": true,
+      "i": 1
+    },
+    {
+      "bf16_delta_max": 6.309631608641803e-06,
+      "bf16_grad_max": 1.2209137695741568e-07,
+      "bf16_strict": true,
+      "i": 2
+    },
+    {
+      "bf16_delta_max": 4.677798687000891e-06,
+      "bf16_grad_max": 1.0301235885951174e-07,
+      "bf16_strict": true,
+      "i": 3
+    },
+    {
+      "bf16_delta_max": 6.964946110018793e-06,
+      "bf16_grad_max": 1.0478609348575104e-07,
+      "bf16_strict": true,
+      "i": 4
+    },
+    {
+      "bf16_delta_max": 7.432152839563529e-07,
+      "bf16_grad_max": 3.783464149191007e-08,
+      "bf16_strict": true,
+      "i": 5
+    },
+    {
+      "bf16_delta_max": 7.205339130372119e-06,
+      "bf16_grad_max": 1.2697707661279167e-07,
+      "bf16_strict": true,
+      "i": 6
+    },
+    {
+      "bf16_delta_max": 3.980557852358822e-06,
+      "bf16_grad_max": 1.0597412097425951e-07,
+      "bf16_strict": true,
+      "i": 7
+    },
+    {
+      "bf16_delta_max": 5.941730190966792e-06,
+      "bf16_grad_max": 1.004790896084844e-07,
+      "bf16_strict": true,
+      "i": 8
+    },
+    {
+      "bf16_delta_max": 1.4724499994796456e-06,
+      "bf16_grad_max": 3.7993046943256965e-08,
+      "bf16_strict": true,
+      "i": 9
+    },
+    {
+      "bf16_delta_max": 3.87876429276434e-06,
+      "bf16_grad_max": 1.2607674894422152e-07,
+      "bf16_strict": true,
+      "i": 10
+    },
+    {
+      "bf16_delta_max": 5.378198152806198e-06,
+      "bf16_grad_max": 1.0630122379618725e-07,
+      "bf16_strict": true,
+      "i": 11
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "attestation_sha256": "1f69057f430843d1fef2dd1d8ee18868e2b31c582f78ae34b85b48de25072ce4",
+  "finished_at": 1791520002.395115,
+  "preparation_done_sha256": "e227513d619722561e8a7685f934a05fd37a010c499cdc4b65b362b170f70fd4",
+  "projection_sha256": "80a3bf7d0a28568f5344169618151f3a75fa9ca3f6d7e538155ffe52534bd2f6",
+  "reservation_sha256": "9f5d1a623035e98150c60e0c369612717f1cf7b8c622ce38af97274b09e0c350",
+  "schema_version": "scale72-long-context-original-host-freshness/v1",
+  "status": "passed",
+  "validation_passed": true
+}

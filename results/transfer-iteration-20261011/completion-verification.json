@@ -1,0 +1,30 @@
+{
+  "remote_host": "ubuntu@68.209.73.165",
+  "downloaded_artifact_hashes_match_remote": true,
+  "sha256": {
+    "development-v002/report.json": "cc3bb48ca3cc172faf6e753fbd33cd76add554b41acb7de6abb2264b0f2a07cc",
+    "development-v002/selection.json": "23a7056bd14112dbc637b12292e48f1cc62e8f70ecd87ab26c30d6430b5f500a",
+    "development-v002/predictions.jsonl": "5c1e51bd7e4c21289030b7e9cf5fc1fdbe0f3273cfa267013b9f317830bcd93a",
+    "confirmation-v002/report.json": "86302302b9ce958e5e57d5e6eb43251b458c5e8aafbdf32cadc05d4933144ace",
+    "confirmation-v002/predictions.jsonl": "559639bfd4a81af7679808bcc42495cfcc1f5ba4caa5e5484945a96f00108e64",
+    "latency-v002/timing.json": "631c06e8fa18f6ef33a78eb46dec1688b521b21e77d1c379362bea049221746b",
+    "latency-v002/fixture.jsonl": "c1fe5b96045b54b0daf630a6d1626e7020e4b1c7dc1c2293ec1cf533b21c1ad8",
+    "confirmation-fa2-existing-v002/report.json": "937c8604508752ac42938d6a495345032d1e4a4e7c69a130c4265ff947e17c76",
+    "confirmation-fa2-existing-v002/predictions.jsonl": "5746faac093afded7664682caf7f13a24a7e5c62b64f6d5a1b02deb1ecf0a775"
+  },
+  "primary_job_exit_code": 0,
+  "backend_confirmation_job_exit_code": 0,
+  "h100_release_verified": {
+    "both_lock_files_acquirable": true,
+    "gpu_memory_mib": [
+      0,
+      0
+    ],
+    "gpu_utilization_pct": [
+      0,
+      0
+    ]
+  },
+  "v004_uploaded": false,
+  "v004_blocker": "Automatic approval review requires explicit code transfer approval for the remote destination; request pending"
+}

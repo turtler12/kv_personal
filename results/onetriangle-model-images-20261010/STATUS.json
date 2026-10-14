@@ -1,0 +1,63 @@
+{
+  "task": "Additional prefill model Docker images and validation",
+  "qwen72b": {
+    "image_built": true,
+    "gpu_validation": "passed",
+    "decoder_gpus": 2,
+    "source_gpus": 1,
+    "distinct_synthetic_cases": 12,
+    "measured_requests": 72,
+    "all_correct": true,
+    "long_context_http_speedup": 1.820689960523064,
+    "evidence": "qwen72b-final-v1/benchmark/summary.json"
+  },
+  "qwen14b": {
+    "images_built": true,
+    "real_tokenizer_preparation": "passed",
+    "gpu_validation": "blocked",
+    "blocker": "Accepted mapper exists only on protected192.222.52.111; checkpoint-only copy approval pending."
+  },
+  "llama70b": {
+    "image_built": true,
+    "container_cpu_tests": 14,
+    "public_model_files_ready": true,
+    "gpu_validation": "passed",
+    "first_gpu_failure": "Triton/bitsandbytes requires a C compiler, absent from CUDA runtime image",
+    "failure_evidence": "llama70b/gpu-validation-v1/service.log",
+    "original_endpoint_restored": true,
+    "corrected_image_id": "sha256:e35eb95b64c633ff4846df2a040e997bfdf501a64fc80ce8230fcd16583551c6",
+    "measured_requests": 36,
+    "warmup_requests": 12,
+    "distinct_synthetic_cases": 6,
+    "all_correct": true,
+    "long_context_http_speedup": 2.24594131983998,
+    "evidence": "llama70b/gpu-validation-v2/independent-audit.json",
+    "gpu_tested_image_id": "sha256:1e0007e6fc39f8557f307b67111b47a88ad29dc2ad4fd92e6647f75c1842d7b3",
+    "runtime_identity_verified": true
+  },
+  "baseten": {
+    "deployed": false,
+    "managed_kv_interface_confirmed": false,
+    "image_registry_published": false
+  },
+  "limitations": [
+    "Synthetic sequential request benchmarks; no general customer-quality or cost claim.",
+    "GPU measurements require the exact pinned images/models and same-host topology."
+  ],
+  "overall": "GPU validation passed for two paths; Qwen14B GPU validation and provider deployment remain blocked on external prerequisites",
+  "handoff": {
+    "source_archive": "onetriangle-model-images-source-20261010.tar.gz",
+    "image_export": "complete and verified on build host",
+    "image_archive": {
+      "path": "/home/ubuntu/onetriangle-model-images-20261010/handoff/onetriangle-model-images-20261010.tar",
+      "bytes": 17655642112,
+      "sha256": "c8227ccb8196b9ded0fb807822b0446c50cb0f256622dce187b1807e0cdaea56"
+    },
+    "mapper": {
+      "path": "/home/ubuntu/onetriangle-model-images-20261010/handoff/llama8b-to-qwen72b-step512.pt",
+      "bytes": 2814780726,
+      "sha256": "6862f4c1a5b83dfe325a73ba066155d4b8ba02c0af4d4667dcfe47124f03cad2"
+    },
+    "archive_verification": "archive-validation.json"
+  }
+}

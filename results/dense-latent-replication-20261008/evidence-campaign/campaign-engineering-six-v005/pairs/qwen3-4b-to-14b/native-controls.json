@@ -1,0 +1,32 @@
+{
+  "prompt_version": "dense-latent-qwen-v1",
+  "tokens": 16,
+  "split": 8,
+  "dtype": "bfloat16",
+  "hidden_report_tolerance": 0.005,
+  "errors": {
+    "full_split_hidden_max_abs": 1.0,
+    "native_reinsert_hidden_max_abs": 0.0,
+    "strip_reapply_key_max_abs": 1.1920928955078125e-07,
+    "strip_reapply_hidden_max_abs": 0.0
+  },
+  "native_reinsert_cache_max_abs": 0.0,
+  "strip_reapply_key_relative_max": 9.167706593871117e-10,
+  "native_full_split_kl": 0.006873389706015587,
+  "native_reinsertion_kl": 1.4901161193847656e-08,
+  "exact_reinsertion_kl_tolerance": 0.0001,
+  "restoration_full_kl": 0.006873389706015587,
+  "restoration_kl_margin": 0.001,
+  "restoration_kl_bound": 0.007873389706015588,
+  "forward_audit": {
+    "full": [
+      16
+    ],
+    "split": [
+      8,
+      8
+    ]
+  },
+  "finite": true,
+  "passed": true
+}

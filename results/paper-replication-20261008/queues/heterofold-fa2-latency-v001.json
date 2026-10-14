@@ -1,0 +1,88 @@
+{
+  "command": [
+    "/home/ubuntu/kv-paper-replication-20261008/runtime/bin/python",
+    "/home/ubuntu/kv-paper-replication-20261008/src-v006/gpu_job.py",
+    "--gpus",
+    "0,1",
+    "--run-dir",
+    "/home/ubuntu/kv-paper-replication-20261008/jobs/heterofold-fa2-latency-v001",
+    "--max-hours",
+    "2",
+    "--",
+    "/home/ubuntu/kv-paper-replication-20261008/runtime-fa2/bin/python",
+    "-u",
+    "/home/ubuntu/kv-paper-replication-20261008/latency-v001/benchmark_latency.py",
+    "--source-model",
+    "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-4B/snapshots/1cfa9a7208912126459214e8b04321603b3df60c",
+    "--receiver-model",
+    "/home/ubuntu/.cache/huggingface/hub/models--mistralai--Ministral-3-14B-Instruct-2512-BF16/snapshots/62fe147ff09274aafff903249ac86f3e6c827a85",
+    "--folded-checkpoint",
+    "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v002/heterofold-folded.pt",
+    "--public-data",
+    "/home/ubuntu/kv-paper-replication-20261008/data/heterofold-v001.jsonl",
+    "--output-dir",
+    "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-fa2-latency-v001"
+  ],
+  "created": 1791499169.2123148,
+  "last_inspection": {
+    "failed": false,
+    "json_prerequisites": [
+      {
+        "exists": true,
+        "expected": [
+          {
+            "json_path": "complete",
+            "matched": false,
+            "observed": [],
+            "value": true
+          }
+        ],
+        "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v002/pipeline.json",
+        "ready": false
+      },
+      {
+        "exists": false,
+        "expected": [],
+        "path": "/home/ubuntu/kv-paper-replication-20261008/jobs/heterofold-paper-v002/exit.json",
+        "ready": false
+      },
+      {
+        "exists": true,
+        "expected": [
+          {
+            "json_path": "phase",
+            "matched": false,
+            "observed": [
+              "build-fa2"
+            ],
+            "value": "complete"
+          }
+        ],
+        "path": "/home/ubuntu/kv-paper-replication-20261008/setup-fa2-status.json",
+        "ready": false
+      }
+    ],
+    "known_failures": [],
+    "ready": false,
+    "required_files": [
+      {
+        "exists": false,
+        "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v002/heterofold-folded.pt"
+      },
+      {
+        "exists": true,
+        "path": "/home/ubuntu/kv-paper-replication-20261008/runtime-fa2/bin/python"
+      },
+      {
+        "exists": false,
+        "path": "/home/ubuntu/kv-paper-replication-20261008/setup-fa2-manifest.json"
+      }
+    ]
+  },
+  "phase": "waiting",
+  "polls": 24,
+  "schema": "paper-replication-run-after.v1",
+  "spec_path": "/home/ubuntu/kv-paper-replication-20261008/specs/heterofold-fa2-latency-after-v001.json",
+  "spec_sha256": "d315cf9042406ce3d3a13365ad35c7063f1c2bba1738a17c90e4c15c75ca7682",
+  "updated": 1791499863.7778547
+}

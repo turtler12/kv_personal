@@ -1,0 +1,17 @@
+{
+  "source": "H1.7",
+  "target": "H4",
+  "geometry": {
+    "source_layers": 28,
+    "target_layers": 36,
+    "source_kv_groups": 8,
+    "target_kv_groups": 8,
+    "source_head_dim": 128,
+    "target_head_dim": 128,
+    "expansion": 16
+  },
+  "phase1_steps": 256,
+  "phase2_steps": 32,
+  "checkpoint_sha": "3a8aa8dfbc7addd84e9cdf6de1728e4fc7655ed29631d80393ef1ee09daaec85",
+  "finished": 1791504516.762339
+}

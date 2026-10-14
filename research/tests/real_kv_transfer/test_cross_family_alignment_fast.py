@@ -45,6 +45,8 @@ def test_plan_matches_dense_reference_for_adversarial_offsets() -> None:
         ([(0, 2), (2, 4)], [(0, 4)], 4),
         ([(0, 4)], [(0, 1), (1, 4)], 4),
         ([(0, 2), (0, 2), (2, 4)], [(0, 4), (0, 4)], 4),
+        ([(0, 3), (2, 4)], [(0, 4), (2, 4)], 4),
+        ([(0, 2), (0, 2), (1, 2)], [(0, 2), (1, 2)], 2),
         (
             [(0, 0), (0, 1), (1, 1), (1, 3), (1, 3), (3, 3)],
             [(0, 0), (0, 2), (2, 2), (2, 3), (3, 3)],
@@ -110,11 +112,12 @@ def test_randomized_plans_outputs_and_input_gradients_match_dense_reference() ->
 @pytest.mark.parametrize(
     ("source", "target", "text_length", "message"),
     [
-        ([(0, 3), (2, 4)], [(0, 4)], 4, "non-overlapping"),
+        ([(0, 3), (1, 2)], [(0, 3)], 3, "monotonic"),
         ([(2, 4), (0, 2)], [(0, 4)], 4, "monotonic"),
         ([(0, 5)], [(0, 4)], 4, "outside"),
         ([(0, 2)], [(0, 3)], 3, "not completely covered"),
         ([(0, 1), (2, 3)], [(0, 3)], 3, "not completely covered"),
+        ([(0, 2), (1, 2), (3, 4)], [(0, 4)], 4, "not completely covered"),
         ([(0, 2)], [(0, 0), (0, 2)], 2, "same number.*special-token"),
         ([], [], 1, "non-empty text"),
     ],
@@ -134,7 +137,7 @@ def test_plan_preserves_dense_reference_validation(
         ([(0, 1, 2)], [(0, 1)], 2),
         ([(False, 1)], [(0, 1)], 1),
         ([(0, 1.5)], [(0, 1)], 2),
-        ([(0, 2)], [(0, 2), (1, 2)], 2),
+        ([(0, 2)], [(0, 2), (0, 1)], 2),
     ],
 )
 def test_plan_and_dense_reference_reject_the_same_invalid_geometry(
@@ -145,6 +148,46 @@ def test_plan_and_dense_reference_reject_the_same_invalid_geometry(
     with pytest.raises(ValueError) as sparse_error:
         token_overlap_plan(source, target, text_length=text_length)
     assert str(sparse_error.value) == str(dense_error.value)
+
+
+def test_random_overlaps_match_independent_character_mass_oracle_and_gradients() -> None:
+    rng = random.Random(727)
+    for _ in range(50):
+        length = rng.randint(2, 18)
+        source = [(0, 0)]
+        end = 0
+        for start in range(length):
+            end = rng.randint(max(end, start + 1), length)
+            source.extend([(start, end)] * rng.randint(1, 3))
+        source.insert(len(source) // 2, (0, 0))
+        target = [(0, 0)]
+        end = 0
+        for start in range(length):
+            end = rng.randint(max(end, start + 1), length)
+            target.append((start, end))
+        target.append((length, length))
+
+        # Independent, deliberately slow character-wise oracle for small spans.
+        oracle = torch.zeros(len(target), len(source), dtype=torch.float64)
+        source_special = iter(i for i, (a, b) in enumerate(source) if a == b)
+        for row, (a, b) in enumerate(target):
+            if a == b:
+                oracle[row, next(source_special)] = 1
+                continue
+            for char in range(a, b):
+                covering = [i for i, (s, e) in enumerate(source) if s <= char < e]
+                for i in covering:
+                    oracle[row, i] += 1 / len(covering) / (b - a)
+        plan = token_overlap_plan(source, target, text_length=length)
+        torch.testing.assert_close(plan.to_dense().double(), oracle, rtol=1e-6, atol=1e-7)
+        torch.testing.assert_close(_reference(source, target, length), plan.to_dense(), rtol=0, atol=0)
+        features = torch.randn(2, len(source), 3, dtype=torch.float64, requires_grad=True)
+        actual = apply_alignment(features, plan, edge_chunk_size=7)
+        expected = torch.einsum("ts,bsf->btf", oracle, features)
+        torch.testing.assert_close(actual, expected, rtol=1e-6, atol=1e-7)
+        actual_grad, = torch.autograd.grad(actual.sum(), features)
+        expected_grad, = torch.autograd.grad(expected.sum(), features)
+        torch.testing.assert_close(actual_grad, expected_grad, rtol=1e-6, atol=1e-7)
 
 
 def test_apply_alignment_supports_empty_target_and_validates_inputs() -> None:

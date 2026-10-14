@@ -1,0 +1,38 @@
+{
+  "completed_failure_only": true,
+  "tensor_or_private_case_transfer": false,
+  "files": [
+    {
+      "path": "public-prefill-rebalanced-probe-v1/FAILED.json",
+      "sha256": "32cbf7fc0a53c7e466b42495ecac1c47b5575ab5dff1ce8840908fa9e7271879"
+    },
+    {
+      "path": "public-prefill-rebalanced-probe-v1/RESERVED.json",
+      "sha256": "635ac53332224832e008325ae8693251e06299a82f1653a3b6730b0045859c39"
+    },
+    {
+      "path": "public-prefill-rebalanced-probe-v1/GEOMETRY.json",
+      "sha256": "7d9c8b88f830c60d47abccc95fa8c475d330425926eccd155ec2538d454e3e97"
+    },
+    {
+      "path": "public-prefill-rebalanced-probe-v1/PUBLIC-INVENTORY.json",
+      "sha256": "3e9697dca36a63c3adad07126a0d7ce4a6c6ef33964bdfa195dfcd6f60af40b9"
+    },
+    {
+      "path": "public-prefill-rebalanced-probe-supervisor-v1/FAILED.json",
+      "sha256": "919c9733f73abd06afbd73a5226a82d0c8ff94b7a345600429bc1254c05cbc87"
+    },
+    {
+      "path": "public-prefill-rebalanced-probe-supervisor-v1/native-capture-exit.json",
+      "sha256": "f094a1b1a31776c445377a9c535f03953371099a9bee2d50b34a1d81c0b45e42"
+    },
+    {
+      "path": "public-prefill-rebalanced-probe-supervisor-v1/native-capture-started.json",
+      "sha256": "0e5d7d2663b6edbdee64b54289283017b52ec6f9cefb7829fe50fe55dc6e044b"
+    },
+    {
+      "path": "public-prefill-rebalanced-probe-supervisor-v1/ADMITTED.json",
+      "sha256": "8d86bba7f318ffd792520f5a807f6decf45d18dca948d73368aa12283380a09e"
+    }
+  ]
+}

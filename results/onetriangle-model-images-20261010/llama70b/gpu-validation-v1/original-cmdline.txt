@@ -1,0 +1,1 @@
+/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python demos/onetriangle-transfer/server.py --engine --chat --port 8780 --results /home/ubuntu/onetriangle-inference-endpoint-20261007/runs/http-events 

@@ -1,0 +1,65 @@
+Tue Oct 13 21:43:00 UTC 2026
+209-20-157-40
+index, uuid, name, utilization.gpu [%], memory.used [MiB], memory.total [MiB]
+0, GPU-f8302f61-3a57-df07-2e7b-f7b6b28a89d7, NVIDIA H100 80GB HBM3, 0 %, 16171 MiB, 81559 MiB
+1, GPU-01546b89-6962-883d-f7ba-1f9cf415857f, NVIDIA H100 80GB HBM3, 0 %, 38215 MiB, 81559 MiB
+2, GPU-b4b39a16-29bd-a4b2-319f-2972dbf09d01, NVIDIA H100 80GB HBM3, 0 %, 31791 MiB, 81559 MiB
+3, GPU-6256d5d8-157e-8e41-85e2-8b2ff6dcd06b, NVIDIA H100 80GB HBM3, 60 %, 29157 MiB, 81559 MiB
+4, GPU-ea009b3e-2d3e-9919-80ab-32f9d9c9643f, NVIDIA H100 80GB HBM3, 0 %, 17965 MiB, 81559 MiB
+5, GPU-1eb2f5ea-1cb6-f9c0-dd7e-623b52618563, NVIDIA H100 80GB HBM3, 0 %, 33545 MiB, 81559 MiB
+6, GPU-780a85bb-fa82-8b95-d13c-f974ec48477b, NVIDIA H100 80GB HBM3, 0 %, 33563 MiB, 81559 MiB
+7, GPU-1376d956-093f-18f2-7bed-cdb5f616ad61, NVIDIA H100 80GB HBM3, 0 %, 64149 MiB, 81559 MiB
+gpu_uuid, pid, process_name, used_gpu_memory [MiB]
+GPU-f8302f61-3a57-df07-2e7b-f7b6b28a89d7, 3391547, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python, 16162 MiB
+GPU-01546b89-6962-883d-f7ba-1f9cf415857f, 3391547, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python, 38206 MiB
+GPU-b4b39a16-29bd-a4b2-319f-2972dbf09d01, 3391547, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python, 31782 MiB
+GPU-6256d5d8-157e-8e41-85e2-8b2ff6dcd06b, 3450926, /home/ubuntu/dense-latent-replication-20261008/runtime/bin/python, 29148 MiB
+GPU-ea009b3e-2d3e-9919-80ab-32f9d9c9643f, 2509666, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python, 17956 MiB
+GPU-1eb2f5ea-1cb6-f9c0-dd7e-623b52618563, 2509666, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python, 33536 MiB
+GPU-780a85bb-fa82-8b95-d13c-f974ec48477b, 2509666, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python, 33554 MiB
+GPU-1376d956-093f-18f2-7bed-cdb5f616ad61, 2518292, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python, 64140 MiB
+    PID    PPID                  STARTED     ELAPSED %CPU %MEM COMMAND
+3450926 3450920 Sun Oct 11 17:52:08 2026  2-03:50:52  100  0.1 /home/ubuntu/dense-latent-replication-20261008/runtime/bin/python -m dense_latent_replication.train --models /home/ubuntu/dense-latent-replication-20261008/models-scientific.json --data /home/ubuntu/dense-latent-replication-20261008/data-v004 --output /home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/pairs/qwen3-4b-to-8b --source Qwen/Qwen3-4B --target Qwen/Qwen3-8B --device cuda:0
+3718738    3990 Tue Oct 13 21:42:59 2026       00:01  3.0  0.0 sshd: ubuntu [priv]
+1236909       1 Fri Sep 25 02:12:58 2026 18-19:30:02  1.2  0.0 /home/ubuntu/apps/onetriangle/releases/bb67420f59f831cfaa7d3e09b5ea0401519b30a7/backend/.venv/bin/python /home/ubuntu/apps/onetriangle/current/backend/.venv/bin/uvicorn chat_backend.main:app --host 127.0.0.1 --port 8001
+2509666 2509659 Mon Oct  5 02:03:52 2026  8-19:39:08  1.1  0.1 /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python demos/onetriangle-transfer/server.py --engine --port 8776 --results /home/ubuntu/onetriangle-qwen-generalization-20261004/results
+   2072       2 Fri Aug 21 02:13:11 2026 53-19:29:49  0.4  0.0 [nvswi1]
+   2074       2 Fri Aug 21 02:13:19 2026 53-19:29:41  0.4  0.0 [nvswi2]
+2518292 2518288 Mon Oct  5 03:33:09 2026  8-18:09:51  0.4  0.1 /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python demos/onetriangle-transfer/server.py --engine --port 8777 --results /home/ubuntu/onetriangle-qwen-generalization-20261004/no-context-results
+   2070       2 Fri Aug 21 02:13:04 2026 53-19:29:56  0.3  0.0 [nvswi0]
+   2076       2 Fri Aug 21 02:13:25 2026 53-19:29:35  0.3  0.0 [nvswi3]
+   3182       1 Fri Aug 21 02:13:48 2026 53-19:29:12  0.3  0.0 /usr/sbin/irqbalance --foreground
+3391547 3391537 Sun Oct 11 06:44:23 2026  2-14:58:37  0.3  0.1 /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python demos/onetriangle-transfer/server.py --engine --chat --port 8780 --results /home/ubuntu/onetriangle-inference-endpoint-20261007/runs/http-events
+   3352       1 Fri Aug 21 02:13:48 2026 53-19:29:12  0.2  0.0 /usr/bin/containerd
+   3516       1 Fri Aug 21 02:13:48 2026 53-19:29:12  0.2  0.0 /usr/bin/nv-fabricmanager -c /usr/share/nvidia/nvswitch/fabricmanager.cfg
+2259895 2259871 Fri Sep  4 02:10:45 2026 39-19:32:15  0.2  0.0 /app/.venv/bin/python /app/.venv/bin/uvicorn deepseek_gateway.app:app --host 127.0.0.1 --port 8080
+3450920 3208322 Sun Oct 11 17:52:08 2026  2-03:50:52  0.2  0.0 /home/ubuntu/dense-latent-replication-20261008/runtime/bin/python /home/ubuntu/dense-latent-replication-20261008/source-v006/research/paper_replication/gpu_job.py --gpus 3 --run-dir /home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/leases/qwen3-4b-to-8b-attempt-0001 --max-hours 72.0 -- /home/ubuntu/dense-latent-replication-20261008/runtime/bin/python -m dense_latent_replication.train --models /home/ubuntu/dense-latent-replication-20261008/models-scientific.json --data /home/ubuntu/dense-latent-replication-20261008/data-v004 --output /home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/pairs/qwen3-4b-to-8b --source Qwen/Qwen3-4B --target Qwen/Qwen3-8B --device cuda:0
+   3502       1 Fri Aug 21 02:13:48 2026 53-19:29:12  0.1  0.0 /usr/bin/dockerd -H fd:// --containerd=/run/containerd/containerd.sock
+      1       0 Fri Aug 21 02:12:53 2026 53-19:30:07  0.0  0.0 /sbin/init
+      2       0 Fri Aug 21 02:12:53 2026 53-19:30:07  0.0  0.0 [kthreadd]
+      3       2 Fri Aug 21 02:12:53 2026 53-19:30:07  0.0  0.0 [pool_workqueue_release]
+      4       2 Fri Aug 21 02:12:53 2026 53-19:30:07  0.0  0.0 [kworker/R-rcu_g]
+      5       2 Fri Aug 21 02:12:53 2026 53-19:30:07  0.0  0.0 [kworker/R-rcu_p]
+      6       2 Fri Aug 21 02:12:53 2026 53-19:30:07  0.0  0.0 [kworker/R-slub_]
+      7       2 Fri Aug 21 02:12:53 2026 53-19:30:07  0.0  0.0 [kworker/R-netns]
+      9       2 Fri Aug 21 02:12:53 2026 53-19:30:07  0.0  0.0 [kworker/0:0H-events_highpri]
+     12       2 Fri Aug 21 02:12:53 2026 53-19:30:07  0.0  0.0 [kworker/R-mm_pe]
+     13       2 Fri Aug 21 02:12:53 2026 53-19:30:07  0.0  0.0 [rcu_tasks_kthread]
+     14       2 Fri Aug 21 02:12:53 2026 53-19:30:07  0.0  0.0 [rcu_tasks_rude_kthread]
+     15       2 Fri Aug 21 02:12:53 2026 53-19:30:07  0.0  0.0 [rcu_tasks_trace_kthread]
+     16       2 Fri Aug 21 02:12:53 2026 53-19:30:07  0.0  0.0 [ksoftirqd/0]
+     17       2 Fri Aug 21 02:12:53 2026 53-19:30:07  0.0  0.0 [rcu_preempt]
+     18       2 Fri Aug 21 02:12:53 2026 53-19:30:07  0.0  0.0 [migration/0]
+     19       2 Fri Aug 21 02:12:53 2026 53-19:30:07  0.0  0.0 [idle_inject/0]
+     20       2 Fri Aug 21 02:12:53 2026 53-19:30:07  0.0  0.0 [cpuhp/0]
+     21       2 Fri Aug 21 02:12:53 2026 53-19:30:07  0.0  0.0 [cpuhp/2]
+     22       2 Fri Aug 21 02:12:53 2026 53-19:30:07  0.0  0.0 [idle_inject/2]
+     23       2 Fri Aug 21 02:12:53 2026 53-19:30:07  0.0  0.0 [migration/2]
+     24       2 Fri Aug 21 02:12:53 2026 53-19:30:07  0.0  0.0 [ksoftirqd/2]
+     26       2 Fri Aug 21 02:12:53 2026 53-19:30:07  0.0  0.0 [kworker/2:0H-events_highpri]
+     27       2 Fri Aug 21 02:12:53 2026 53-19:30:07  0.0  0.0 [cpuhp/4]
+     28       2 Fri Aug 21 02:12:53 2026 53-19:30:07  0.0  0.0 [idle_inject/4]
+     29       2 Fri Aug 21 02:12:53 2026 53-19:30:07  0.0  0.0 [migration/4]
+     30       2 Fri Aug 21 02:12:53 2026 53-19:30:07  0.0  0.0 [ksoftirqd/4]
+     32       2 Fri Aug 21 02:12:53 2026 53-19:30:07  0.0  0.0 [kworker/4:0H-events_highpri]
+     33       2 Fri Aug 21 02:12:53 2026 53-19:30:07  0.0  0.0 [cpuhp/6]

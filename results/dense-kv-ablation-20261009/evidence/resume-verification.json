@@ -1,0 +1,50 @@
+{
+  "verified_at": 1791597548.7015336,
+  "campaign": {
+    "child_pid": 3208477,
+    "command": [
+      "/home/ubuntu/dense-latent-replication-20261008/runtime/bin/python",
+      "/home/ubuntu/dense-latent-replication-20261008/source-v006/research/paper_replication/gpu_job.py",
+      "--gpus",
+      "3",
+      "--run-dir",
+      "/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/leases/qwen3-8b-to-4b-attempt-0007",
+      "--max-hours",
+      "72.0",
+      "--",
+      "/home/ubuntu/dense-latent-replication-20261008/runtime/bin/python",
+      "-m",
+      "dense_latent_replication.train",
+      "--models",
+      "/home/ubuntu/dense-latent-replication-20261008/models-scientific.json",
+      "--data",
+      "/home/ubuntu/dense-latent-replication-20261008/data-v004",
+      "--output",
+      "/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/pairs/qwen3-8b-to-4b",
+      "--source",
+      "Qwen/Qwen3-8B",
+      "--target",
+      "Qwen/Qwen3-4B",
+      "--device",
+      "cuda:0",
+      "--resume"
+    ],
+    "index": 0,
+    "pair": "qwen3-8b-to-4b",
+    "phase": "pair-running",
+    "pid": 3208322,
+    "schema": "dense-latent-six-direction-campaign.v1",
+    "time": 1791597483.913135
+  },
+  "verified_command": "/home/ubuntu/dense-latent-replication-20261008/runtime/bin/python -u -m dense_latent_replication.campaign --models /home/ubuntu/dense-latent-replication-20261008/models-scientific.json --data /home/ubuntu/dense-latent-replication-20261008/data-v004 --output /home/ubuntu/dense-latent-replication-20261008/campaign-full-v001 --gpu-job /home/ubuntu/dense-latent-replication-20261008/source-v006/research/paper_replication/gpu_job.py --gpu 3 --max-hours-per-pair 72 --resume ",
+  "progress": {
+    "time": 1791597498.092246,
+    "phase": "evaluating",
+    "source": "Qwen/Qwen3-8B",
+    "target": "Qwen/Qwen3-4B"
+  },
+  "evaluation_rows": 3560,
+  "evaluation_file_modified": 1791597522.1777248,
+  "handoff_time": 1791597480.8785148,
+  "new_rows_written_after_resume": true
+}

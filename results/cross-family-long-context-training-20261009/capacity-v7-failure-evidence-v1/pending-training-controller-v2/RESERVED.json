@@ -1,0 +1,12 @@
+{
+  "capacity_launch_receipt_sha256": "f7c716ca514c2d5a73097ba930bbce3e77f22c27fb96786fcfe6bea85b3512ee",
+  "deployment_config_sha256": "6e8e618a5a6ef247239617552c31a0120a4fc26beee1720d05a841615480e094",
+  "gpu_work_launched": false,
+  "pid": 61435,
+  "poll_seconds": 30,
+  "schema": "pending-long-context-training-controller/v2",
+  "started": 1791602948.9116168,
+  "status": "waiting_for_recorded_capacity",
+  "template_manifest_sha256": "8d0f8eb2d7ad1563fdbd6847ca5827738b2ea97c2c28a1383604847f1f9ff77f",
+  "wait_timeout_seconds": 21600
+}

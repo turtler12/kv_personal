@@ -1,0 +1,120 @@
+{
+  "case_count": 1172,
+  "classification": "paper-aligned proxy, not exact Table 9 replication",
+  "deviations": [
+    "versioned zero-shot prompt arc-challenge-zero-shot-label-v1; paper prompt/few-shot protocol unspecified",
+    "conservative explicit-label parser; paper parser unspecified"
+  ],
+  "mapped_minus_native": {
+    "item_mean": -0.17633674630261661,
+    "item_standard_error": 0.01652760441892149,
+    "paired_item_bootstrap_95_ci": [
+      -0.20819112627986347,
+      -0.14334470989761106
+    ]
+  },
+  "paper_reference": {
+    "mapped_item_standard_error": 0.012,
+    "mapped_mean": 0.509,
+    "native_target_item_standard_error": 0.012,
+    "native_target_mean": 0.77
+  },
+  "protocol": {
+    "attention_backend": "sdpa",
+    "decoding": "greedy",
+    "limit": null,
+    "max_new_tokens": 1024,
+    "prompt_budget": 3072,
+    "prompt_version": "arc-challenge-zero-shot-label-v1"
+  },
+  "runs": [
+    {
+      "checkpoint": {
+        "bytes": 704755451,
+        "path": "/home/ubuntu/kv-paper-replication-20261008/runs/kvlingo-paper-seed42-v002/stage2-last.pt",
+        "sha256": "ff63a5e8957eab15582d180b55c974acb5f2cf664be1dcff60619f2495c2fef9",
+        "training_seed": 42
+      },
+      "predictions": {
+        "bytes": 781621,
+        "path": "/home/ubuntu/kv-paper-replication-20261008/runs/kvlingo-paper-seed42-v002/arc-predictions.jsonl",
+        "sha256": "6ac844b4318351aaa68a733ea7fb7dea9303a2f054a3ef70091d3aaa16ff9743"
+      },
+      "report": {
+        "bytes": 6879,
+        "path": "/home/ubuntu/kv-paper-replication-20261008/runs/kvlingo-paper-seed42-v002/arc-report.json",
+        "sha256": "7ed5662c3de1c7aa1b245bce20843206d9c817b170cb86e7c63ff9742adefbdc"
+      },
+      "training_seed": 42
+    },
+    {
+      "checkpoint": {
+        "bytes": 704755515,
+        "path": "/home/ubuntu/kv-paper-replication-20261008/runs/kvlingo-paper-seed43-v002/stage2-last.pt",
+        "sha256": "a0d86a492ac4c79b2352e7149ea0ad9c070532e6079df4cc28f5beb371066b3c",
+        "training_seed": 43
+      },
+      "predictions": {
+        "bytes": 781633,
+        "path": "/home/ubuntu/kv-paper-replication-20261008/runs/kvlingo-paper-seed43-v002/arc-predictions.jsonl",
+        "sha256": "cdff156df5ce5c80bfc3fd81a51abead2b577f7a236eac9c867358199ecc3101"
+      },
+      "report": {
+        "bytes": 6878,
+        "path": "/home/ubuntu/kv-paper-replication-20261008/runs/kvlingo-paper-seed43-v002/arc-report.json",
+        "sha256": "ea0142d91803a3888cb6fd8cd5bf1ed29b7af2a4a1fd758c705d5fda72d0f971"
+      },
+      "training_seed": 43
+    },
+    {
+      "checkpoint": {
+        "bytes": 704755515,
+        "path": "/home/ubuntu/kv-paper-replication-20261008/runs/kvlingo-paper-seed44-v002/stage2-last.pt",
+        "sha256": "23776d6da6635508e94e3ca7e43ec91baa64839e547b26bec728415f6ce5055b",
+        "training_seed": 44
+      },
+      "predictions": {
+        "bytes": 781642,
+        "path": "/home/ubuntu/kv-paper-replication-20261008/runs/kvlingo-paper-seed44-v002/arc-predictions.jsonl",
+        "sha256": "554822ee63c250c7e7db0b0c07005f5741e47764964b52e0e9541e176f97749f"
+      },
+      "report": {
+        "bytes": 6877,
+        "path": "/home/ubuntu/kv-paper-replication-20261008/runs/kvlingo-paper-seed44-v002/arc-report.json",
+        "sha256": "b5edb4e7afc582a2eb5535336871294bfffe1f2570a1cc6d601e27976e74c726"
+      },
+      "training_seed": 44
+    }
+  ],
+  "schema": "kvlingo-arc-challenge-three-seed-aggregate.v1",
+  "scores": {
+    "mapped": {
+      "item_mean_accuracy": 0.49004550625711035,
+      "item_standard_error": 0.013556422466878727,
+      "per_seed_accuracy": {
+        "42": 0.4991467576791809,
+        "43": 0.507679180887372,
+        "44": 0.46331058020477817
+      },
+      "seed_accuracy_sample_sd": 0.0235428920211318,
+      "seed_mean_accuracy": 0.49004550625711035
+    },
+    "native": {
+      "item_mean_accuracy": 0.6663822525597269,
+      "item_standard_error": 0.013778687054176652,
+      "per_seed_accuracy": {
+        "42": 0.6663822525597269,
+        "43": 0.6663822525597269,
+        "44": 0.6663822525597269
+      },
+      "seed_accuracy_sample_sd": 0.0,
+      "seed_mean_accuracy": 0.6663822525597269
+    }
+  },
+  "training_seeds": [
+    42,
+    43,
+    44
+  ],
+  "uncertainty_definition": "average correctness for each evaluation item across seeds 42/43/44, then sample standard deviation across item means divided by sqrt(number of items)"
+}

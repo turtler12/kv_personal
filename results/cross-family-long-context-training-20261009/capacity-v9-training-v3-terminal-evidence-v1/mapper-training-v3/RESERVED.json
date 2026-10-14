@@ -1,0 +1,20 @@
+{
+  "created": 1791632581.3994417,
+  "expected_child_outputs": [
+    "smoke-08192",
+    "smoke-16384",
+    "smoke-32768",
+    "smoke-49152",
+    "smoke-65536",
+    "train-08192",
+    "train-16384",
+    "train-32768",
+    "train-49152",
+    "train-65536"
+  ],
+  "one_attempt_only": true,
+  "phase_manifest_sha256": "f4cf5e1bf69328155a5cae1124d41f7fa2d46eae93a9ef126cd21160c749eb90",
+  "schema": "pending-long-context-training-controller/v3",
+  "source_manifest_sha256": "19153de4541399c41b4ecb4ff848e4dadb584788d2b8b76aa9d970a844b6ff58",
+  "status": "parent_namespace_reserved_before_supervisor_launch"
+}

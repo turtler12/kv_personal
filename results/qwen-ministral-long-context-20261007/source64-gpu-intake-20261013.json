@@ -1,0 +1,103 @@
+{
+  "recorded_at": "2026-10-13T22:05:28.550227+00:00",
+  "observation": "Read-only nvidia-smi and lslocks snapshot earlier in this turn; utilization is instantaneous.",
+  "host": "ubuntu@209.20.157.40",
+  "gpus": [
+    {
+      "index": 0,
+      "name": "NVIDIA H100 80GB HBM3",
+      "total_MiB": 81559,
+      "used_MiB": 16171,
+      "free_MiB": 64909,
+      "utilization_percent": 0,
+      "compute_pid": 3391547,
+      "reservation": "/tmp/onetriangle-gpu-0.lock"
+    },
+    {
+      "index": 1,
+      "name": "NVIDIA H100 80GB HBM3",
+      "total_MiB": 81559,
+      "used_MiB": 38215,
+      "free_MiB": 42865,
+      "utilization_percent": 0,
+      "compute_pid": 3391547,
+      "reservation": "/tmp/onetriangle-gpu-1.lock"
+    },
+    {
+      "index": 2,
+      "name": "NVIDIA H100 80GB HBM3",
+      "total_MiB": 81559,
+      "used_MiB": 31791,
+      "free_MiB": 49289,
+      "utilization_percent": 0,
+      "compute_pid": 3391547,
+      "reservation": "/tmp/onetriangle-gpu-2.lock"
+    },
+    {
+      "index": 3,
+      "name": "NVIDIA H100 80GB HBM3",
+      "total_MiB": 81559,
+      "used_MiB": 29157,
+      "free_MiB": 51923,
+      "utilization_percent": 58,
+      "compute_pid": 3450926,
+      "reservation": "/tmp/onetriangle-gpu-3.lock"
+    },
+    {
+      "index": 4,
+      "name": "NVIDIA H100 80GB HBM3",
+      "total_MiB": 81559,
+      "used_MiB": 17965,
+      "free_MiB": 63115,
+      "utilization_percent": 0,
+      "compute_pid": 2509666,
+      "reservation": "/tmp/onetriangle-gpu-4.lock"
+    },
+    {
+      "index": 5,
+      "name": "NVIDIA H100 80GB HBM3",
+      "total_MiB": 81559,
+      "used_MiB": 33545,
+      "free_MiB": 47535,
+      "utilization_percent": 0,
+      "compute_pid": 2509666,
+      "reservation": "/tmp/onetriangle-gpu-5.lock"
+    },
+    {
+      "index": 6,
+      "name": "NVIDIA H100 80GB HBM3",
+      "total_MiB": 81559,
+      "used_MiB": 33563,
+      "free_MiB": 47517,
+      "utilization_percent": 0,
+      "compute_pid": 2509666,
+      "reservation": "/tmp/onetriangle-gpu-6.lock"
+    },
+    {
+      "index": 7,
+      "name": "NVIDIA H100 80GB HBM3",
+      "total_MiB": 81559,
+      "used_MiB": 64149,
+      "free_MiB": 16931,
+      "utilization_percent": 0,
+      "compute_pid": 2518292,
+      "reservation": "/tmp/onetriangle-gpu-7.lock"
+    }
+  ],
+  "shared_lock": {
+    "path": "/home/ubuntu/cross-family-scale72-20261003/h100-campaign.lock",
+    "pid": 3391533,
+    "mode": "WRITE"
+  },
+  "GPU_reservation_pids": {
+    "0": 3391537,
+    "1": 3391537,
+    "2": 3391537,
+    "3": 3450920,
+    "4": 2509659,
+    "5": 2509659,
+    "6": 2509659,
+    "7": 2518288
+  },
+  "actions": "Read only. Existing processes and reservations preserved. No job started."
+}

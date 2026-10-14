@@ -1,0 +1,118 @@
+{
+  "all_predeclared_configurations_passed": true,
+  "bitwise_equivalence_claimed": false,
+  "canonical_method_only": true,
+  "capacity_verified": false,
+  "diagnostic_only": true,
+  "finished": 1791519921.1074197,
+  "legacy_failed_qualification_preserved": true,
+  "legacy_parity_claimed": false,
+  "no_private_input_read": true,
+  "no_public_checkpoint_loaded": true,
+  "numerical_qualification_only": true,
+  "policy_sha256": "71d84212e2e7b71cdb902f08fa8533981c66e9304503a1fa94e2b300c34251f3",
+  "prior_canonical_failure_preserved": true,
+  "reference_tie_subgradient_corrected": true,
+  "reports_sha256": {
+    "configuration-00.json": "ea0d048473d16684a3bfbaeb06a978a5349c7a0c6e6d451fc28a2edf7dcb9861",
+    "configuration-01.json": "4231afb025e4475df9c9e2a30a14802fb07a4c9776be3c9f7fa8821ee327bdc3",
+    "configuration-02.json": "18930f4bfd69b61e0766f5a6bc916189f4ea10d39cbcdeea2489e46f94c56412",
+    "configuration-03.json": "ff9e66321032a1198770f2acaaede645bd8e26f5ffcffaa3e4b043858902be2b",
+    "configuration-04.json": "c8d074fa11221cef634744c67238169c65953eb754fcb68b058dfa033e8d4789",
+    "configuration-05.json": "9945311ac16dd3e0b5021c95381c9654daff8e733598fd71cc53e41af024c470",
+    "configuration-06.json": "52fd41a1d20139c97d6ee75392c6e950392a883148e9a6d8bf2241a7266a9eb1",
+    "configuration-07.json": "32bba9cfb56048234d9ab1bf87c90e7f31aca7b442a9f1aeaefd5ef48df4534c",
+    "configuration-08.json": "0672e479bff6c38bf7510c83b1e398568a8b574597d95685720d5ec3d9a1024f",
+    "configuration-09.json": "ae70f4580ed7a8d90b7ce52a5f611143affb9f0567c4852bb410e8773c5a1ddf",
+    "configuration-10.json": "65b3bd8bb8c3e9ff02e4d629cd5560da6963bc382fce2acdd0deb1983c1759b3",
+    "configuration-11.json": "fa91d049243bca9745d74c97960c2715892f59c54678fb8c33e852a2765db1d0"
+  },
+  "reservation_sha256": "0f30d0cbe27f398042f3b0e72b649f212396e45934d29bea2b4c70568b9ae276",
+  "result_sha256": "923810c41c6f5a1909be2613ac3f49fe161b73b023d9aa45a316d55651d7b005",
+  "schema_version": "long-context-canonical-qualification/v2",
+  "scientific_quality_result": false,
+  "source_sha256": {
+    "NUMERICAL-METHOD-v2.md": {
+      "path": "/home/ubuntu/cross-family-long-context-training-20261009/canonical-qualification-src-v2/NUMERICAL-METHOD-v2.md",
+      "sha256": "c496d155fc9fbc0c56ecc13a0378502463d1ff5ed8f08792e28386633f26b51a"
+    },
+    "canonical_mapper.py": {
+      "path": "/home/ubuntu/cross-family-long-context-training-20261009/canonical-qualification-src-v2/canonical_mapper.py",
+      "sha256": "986de00fe88b40fa877a22658ac3bfb3be717fa048e8d845bbf0b0dc934d45dd"
+    },
+    "canonical_qualification_policy.json": {
+      "path": "/home/ubuntu/cross-family-long-context-training-20261009/canonical-qualification-src-v2/canonical_qualification_policy.json",
+      "sha256": "e6b21307e7dd4d8858913cfc6d92333f3287d43f53e0324da5919a21793ee290"
+    },
+    "canonical_qualification_policy_v2.json": {
+      "path": "/home/ubuntu/cross-family-long-context-training-20261009/canonical-qualification-src-v2/canonical_qualification_policy_v2.json",
+      "sha256": "71d84212e2e7b71cdb902f08fa8533981c66e9304503a1fa94e2b300c34251f3"
+    },
+    "canonical_qualification_runner.py": {
+      "path": "/home/ubuntu/cross-family-long-context-training-20261009/canonical-qualification-src-v2/canonical_qualification_runner.py",
+      "sha256": "d92b3f29abe973588a4c487c8afeeccddd2e3ad3bde90b026b14476bc0f4f2e2"
+    },
+    "canonical_qualification_runner_v2.py": {
+      "path": "/home/ubuntu/cross-family-long-context-training-20261009/canonical-qualification-src-v2/canonical_qualification_runner_v2.py",
+      "sha256": "40986a6c3308587a2c6fa84dbb5f2558e13ac0647dff338399b23393bfe7feef"
+    },
+    "cross_family_alignment_fast.py": {
+      "path": "/home/ubuntu/cross-family-long-context-training-20261009/canonical-qualification-src-v2/research/router/research/real_kv_transfer/cross_family_alignment_fast.py",
+      "sha256": "112e25621400919c1a8bbd1d37f13d37ff84c8191d3c7385f413e03c3e8f8bf2"
+    },
+    "cross_family_multigpu.py": {
+      "path": "/home/ubuntu/cross-family-long-context-training-20261009/canonical-qualification-src-v2/research/router/research/real_kv_transfer/cross_family_multigpu.py",
+      "sha256": "0b8b851da77f2a998543ebca55f967644cf02cd5f64e72e743db9f1b003186d6"
+    },
+    "cross_family_prefill.py": {
+      "path": "/home/ubuntu/cross-family-long-context-training-20261009/canonical-qualification-src-v2/research/router/research/real_kv_transfer/cross_family_prefill.py",
+      "sha256": "7d806b59b98a90b94541538e634229170243e12e37adcd428eba36df53b1d32c"
+    },
+    "cross_family_training.py": {
+      "path": "/home/ubuntu/cross-family-long-context-training-20261009/canonical-qualification-src-v2/research/router/research/real_kv_transfer/cross_family_training.py",
+      "sha256": "1930673d7430f5f818bdf00a8a88591aa31265b2373e0bb9907e8e36a9c6ed29"
+    },
+    "gpu_parity_diagnostic.py": {
+      "path": "/home/ubuntu/cross-family-long-context-training-20261009/canonical-qualification-src-v2/gpu_parity_diagnostic.py",
+      "sha256": "a7eda431b6bca3c17dcd5a69cb4a4b3915b6686eafd1fc1bb4f2f912dcf09c0b"
+    },
+    "gpu_parity_smoke.py": {
+      "path": "/home/ubuntu/cross-family-long-context-training-20261009/canonical-qualification-src-v2/gpu_parity_smoke.py",
+      "sha256": "a4ba35a735af48ed78bc6443ee23f07a3e7461474dd8428ddb1da6311ad3c354"
+    },
+    "hardest_record_color_objective_v1.py": {
+      "path": "/home/ubuntu/cross-family-long-context-training-20261009/canonical-qualification-src-v2/hardest_record_color_objective_v1.py",
+      "sha256": "7cf537fddec68c75c2d48d9552636bbf7f5e886864a634de60abf9a4ec1f0def"
+    },
+    "long_context_runtime.py": {
+      "path": "/home/ubuntu/cross-family-long-context-training-20261009/canonical-qualification-src-v2/long_context_runtime.py",
+      "sha256": "b429213ddcdeaba563968e7efcf7d8af379984235769e44521699a91f0c0c31e"
+    },
+    "long_context_runtime_v2.py": {
+      "path": "/home/ubuntu/cross-family-long-context-training-20261009/canonical-qualification-src-v2/long_context_runtime_v2.py",
+      "sha256": "10ed1dba10a61a3df2e3a45f2b3eefcdd914ee55754c325dd9ae190c70eeb9a6"
+    },
+    "numerical_qualification_policy.json": {
+      "path": "/home/ubuntu/cross-family-long-context-training-20261009/canonical-qualification-src-v2/numerical_qualification_policy.json",
+      "sha256": "2cb76314ea8c401b8fc0403622ab7653939142c4f7aaa29b49790e19c53c7d61"
+    },
+    "numerical_qualification_runner.py": {
+      "path": "/home/ubuntu/cross-family-long-context-training-20261009/canonical-qualification-src-v2/numerical_qualification_runner.py",
+      "sha256": "37ffd92db15d0aeb1571d8655dad894fdad7506e2753062ec8fcc3b3d7f15dfb"
+    },
+    "run_training.py": {
+      "path": "/home/ubuntu/cross-family-long-context-training-20261009/canonical-qualification-src-v2/run_training.py",
+      "sha256": "fd2f639d4159aa20755a2fe86173bd4869a8f618c46c64e04876e63b2a54c08b"
+    },
+    "streamed_mapper.py": {
+      "path": "/home/ubuntu/cross-family-long-context-training-20261009/canonical-qualification-src-v2/streamed_mapper.py",
+      "sha256": "b1324b61b5f1897c73a8a62c94a342ef40386631306cf080673e875b94088bf1"
+    },
+    "test_hardest_record_color_objective_v1.py": {
+      "path": "/home/ubuntu/cross-family-long-context-training-20261009/canonical-qualification-src-v2/test_hardest_record_color_objective_v1.py",
+      "sha256": "b33a03672242cd89f50887f28d5a134703502285e28be8564d28667d3888f6ed"
+    }
+  },
+  "status": "qualified_canonical_one_step_numerically",
+  "trajectory_equivalence_claimed": false
+}

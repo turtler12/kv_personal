@@ -1,0 +1,12 @@
+{
+  "finished_at": 1791700061.8986187,
+  "gpu_work_launched": false,
+  "import_preflight_performed": false,
+  "reservation_sha256": "36ff00c4faf4431c3ed58337ecd39d75e896a1f39deb045991c4190bd03a7802",
+  "schema": "evaluation-source-deployment/v3",
+  "scientific_cases_read": false,
+  "separate_cpu_only_job": false,
+  "source_files": 95,
+  "source_manifest_sha256": "c8ee62eb26f131afd730c05997c6c8e867400c463b3dfdb1d58dd66cff9a5e87",
+  "status": "source_installed_gpu_worker_admission_required"
+}

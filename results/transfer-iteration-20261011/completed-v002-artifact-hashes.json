@@ -1,0 +1,11 @@
+{
+  "development-v002/report.json": "cc3bb48ca3cc172faf6e753fbd33cd76add554b41acb7de6abb2264b0f2a07cc",
+  "development-v002/selection.json": "23a7056bd14112dbc637b12292e48f1cc62e8f70ecd87ab26c30d6430b5f500a",
+  "development-v002/predictions.jsonl": "5c1e51bd7e4c21289030b7e9cf5fc1fdbe0f3273cfa267013b9f317830bcd93a",
+  "confirmation-v002/report.json": "86302302b9ce958e5e57d5e6eb43251b458c5e8aafbdf32cadc05d4933144ace",
+  "confirmation-v002/predictions.jsonl": "559639bfd4a81af7679808bcc42495cfcc1f5ba4caa5e5484945a96f00108e64",
+  "latency-v002/timing.json": "631c06e8fa18f6ef33a78eb46dec1688b521b21e77d1c379362bea049221746b",
+  "latency-v002/fixture.jsonl": "c1fe5b96045b54b0daf630a6d1626e7020e4b1c7dc1c2293ec1cf533b21c1ad8",
+  "round1-v002/exit.json": "2564823dfedfec0f0f1dd8db29cb3d42e58aecf6899f8bbf168c8084b8d09cf8",
+  "source-v002.tgz": "9e9095f8b67aeafbf77dd6a2649c2b3915faeb25a2c2d7fb8c5fbd2ffaa834d3"
+}

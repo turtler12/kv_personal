@@ -1,5 +1,209 @@
 # Active campaign — latest state below
 
+## Main transfer package ready on idle lily host — 2026-10-14 01:00 UTC
+
+No new GPU job or source export this continuation. Main host209.20.157.40 still
+has3391547 onGPUs0–2 and3450926 on3, with shared lock3391533; protected4–7 jobs
+unchanged. No campaign supervisor is active. Already-deployedv003 can add bounded
+lower992 causal diagnostics if original resources free, but cannot repair the
+native-format/memory/source/natural prerequisites. Do not rerun completedsource64.
+
+Lily68.209.73.165 has two idle H100s and BOTH exact public models cached. CPU-only
+preflight verified all indexed shards, compatible model configs and both chat
+protocols onTF5.0.0/mistral-common1.12.0. No new download or rental is required.
+Prepared an immutable main-transfer package:deployment-bundles/src-v004-lily.tar.gz,
+SHA25680aeda8d86608575ee0b9645b6d0fa6678dc47bea2eb16471c26b4c74fe4811a.
+Seven unchangedv004 files plus manifest; see src-v004-lily-prepared.json and
+TRANSFER-LILY-READY.md for exact files, host, paths and staged run. Fresh local
+suite156passed/1version-skip. Installerdeploy_transfer_lily.py is prepared and
+syntax/Ruff checked but NOT executed. No private checkpoint transfer is proposed.
+
+The historical mainv004 export rejection still needs explicit approval for this
+exact package to lily; source64-only approval covers a different payload. No new
+export attempt or bypass occurred. Ask once for this concrete upload-and-run,
+then remain quiet on unchanged pending state; do not repeatedly ask or retry.
+After approval, inspect again, deploy once and run corrected native/split/no-context
+prerequisites at2K/16K/32K onlilyGPU0/1 under campaign,host-local and per-GPUlocks.
+Seed20261016,12DEVcases/budget,chunk512. Use durablecachedmodelpaths. All original
+scientific success gates and final-data protections stay fixed. Source64 remains
+complete10/12native32K vs3/12YaRN64K; fulltransfer success is unverified.
+
+## Source64 finished and audited — 2026-10-14 00:20 UTC
+
+The user-approved upload and run on lily (ubuntu@68.209.73.165) are COMPLETE.
+Do not request that approval again or relaunch this completed diagnostic.
+Attempt: source64-v001-lily-cachepath-20261014T001718Z. Supervisor67982 exited;
+physical H100 GPU0 was released and both lily GPUs were idle at final collection.
+Original waiting queue3730785 was cancelled without GPU children; all unrelated
+jobs and the original shared lock were preserved. The source bundle is unchanged.
+
+Measured source-only development outcomes, twelve cases per budget:
+- Native32K:10/12 exact (83.3%); lookup3/4, composition4/4, templated prose3/4.
+- YaRN64K:3/12 exact (25.0%); lookup1/4, composition0/4, templated prose2/4.
+- All24 scored without errors/invalid rows, finite first logits and EOS termination.
+- Actual full prompts:32,640–32,678 and65,419–65,453 tokens respectively; first
+  forward lengths match the frozen prompts exactly. All input/config hashes verified.
+- BF16/SDPA, one H100;0trainable of8,190,735,360 parameters, evaluation mode.
+- Native default RoPE versus explicit YaRNfactor2/original32768; theta1,000,000
+  preserved. Peak allocated23.0325GiB/30.8003GiB, reserved23.6191GiB/31.9570GiB.
+- Median per-case elapsed2.341s/6.161s includes generation and cleanup, excludes
+  loading/input preparation. These are not TTFT or handoff latency measurements.
+
+Evidence: source64-v001-lily-verified-results.json and
+source64-lily-snapshot-20261014T001959127966Z.json retain the audited metrics,
+raw rows, source/config manifests, frozen-input audits and process evidence.
+An independent verifier agreed. All27remoteCPUtests passed before launch; local
+operational helpers passed Ruff/compile/diff checks. The initial lily attempt
+source64-v001-lily-20261014T001500Z failed before model load because its /dev/shm
+alias disappeared. Preserve it; the successful retry only configures the same
+public revision through its durable existing cache path, with exact worker receipts.
+
+Interpretation:65K execution fits readily on one H100, but this small synthetic
+DEV set shows weak64K answer quality. Do not claim reliable64K performance or
+attribute the whole difference to YaRN: cases differ between budgets. This did
+not evaluate Ministral, a mapper, reconstruction, transfer controls, real natural
+documents, cold-source-inclusive handoff or warm-handoff latency. No final data used.
+The full16K/32Kcampaign remains unverified; all fixed gates stay unchanged.
+
+Next continuation: reuse these results; do not duplicate any source64 launch.
+Continue primary16K/32Kdevelopment and native/task-contract diagnostics under
+existing approvals and resource reservations. Treat64K as characterized for
+source execution only; quality needs development evidence before transfer claims.
+The source64 eight-file approval does not cover the separately blocked v004
+seven-file payload. The campaign heartbeat remains active until the full objective
+is verified or the user cancels. Read older sections below only as history.
+
+## Lily migration approved and deployed — 2026-10-14 00:18 UTC
+
+The user explicitly answered yes to the exact source64 eight-file bundle and
+manifest being uploaded to ubuntu@68.209.73.165 and run there. This resolves the
+historical new-host export rejection below. DO NOT ask for that approval again.
+The unchanged archive was deployed with all hashes matching. Lily's 27 CPU tests
+passed (Torch2.9.1+cu128, Transformers5.0.0); two dependency warnings only.
+
+Original waiting supervisor3730785 was safely cancelled after freezing that exact
+process and verifying no children and waiting-for-shared-lock state. No unrelated
+process was touched. Receipt: source64-v001-original-cancelled-for-lily.json.
+Do not restart that old queue. The first lily attempt, source64-v001-lily-20261014T001500Z,
+failed before model loading because its /dev/shm public-model alias disappeared.
+All files/logs remain preserved; no model outcome was observed. Retry invokes the
+same approved module using its exact revision in the durable existing public
+cache. This is a path configuration change; code, cases, scoring and gates stay fixed.
+
+Read the latest launch-source64-v001-lily-cachepath-*.json and lily snapshot for
+the active attempt. Use collect_source64.py to inspect before any further launch.
+The host-local source64-resource.lock plus existing per-device reservation protects
+lily's GPU; the old host's lock remains untouched. Source64 is development-only
+source feasibility, not cross-model transfer or full campaign success.
+
+## Idle H100 host found; relocation export rejected — 2026-10-13
+
+The user pointed out additional available H100s. Fresh fleet inspection found
+lily68.209.73.165 has two completely idle H100s, no held reservations, exact
+Qwen3-8B weights cached, and compatible existing TF5.0.0/Torch2.9.1 runtime.
+Experiments68.209.74.213 also has two idle H100s with full-size MIG; exp_2
+192.222.53.65 is documented as four idle H100s but this connection failed host-key
+verification. No host-key setting was changed. Do not infer fleet scarcity from
+the occupied original209.20.157.40 host.
+
+The SAME immutable source64 archive was prepared for lily. Automatic approval
+review rejected the transfer BEFORE execution, saying the earlier exact-payload
+approval named a different host and "any GPU" did not specifically authorize
+private source export to68.209.73.165. No lily file/GPU operation occurred and
+the original queue3730785 was not cancelled. Do not retry or bypass this rejection.
+See SOURCE64-LILY-MOVE.md and source64-lily-relocation-block.json for the exact
+payload/destination and proposed migration. Explicit approval for this same
+bundle to ubuntu@68.209.73.165 is pending. The original approved source64 queue
+still needs monitoring; latest verified state below is waiting-for-shared-lock.
+
+After that host approval: deploy unchanged bundle, verify27CPUtests on lily,
+cancel only the original owned waiting supervisor after proving no GPU child,
+then launch exactly one lily run under its host-local and per-device GPU locks.
+Do not cancel unrelated jobs or create duplicate runs. Source64's configuration,
+inputs and the full campaign acceptance gates remain unchanged.
+
+## Source64 deployed, tested and queued — 2026-10-13 23:47 UTC
+
+The user explicitly approved: "Yes, upload that bundle to that server and run it".
+The exact eight-file source64-v001 bundle plus manifest was uploaded to
+ubuntu@209.20.157.40:/home/ubuntu/qwen-ministral-long-context-20261007/source64-v001.
+All hashes match approved archive
+ad0833601b0f602dc5478fddab89683e808d66696cab6cfd317dc2acaa0b71ae.
+DO NOT request the same approval again. Original seven-file v004 is a separate
+payload and was not included in this upload/approval.
+
+Remote CPU tests: 27 passed in 4.26s on Python3.10.12, Torch2.7.0,
+Transformers5.0.0, with CUDA hidden. Public cached model shard paths were checked.
+Only two unrelated dependency deprecation warnings. No full-model GPU outcome.
+
+ONE detached queue is LIVE, PID3730785, started 2026-10-13T23:46:49Z.
+Attempt: source64-v001-20261013T234649Z.
+Remote status: runs/source64-v001-20261013T234649Z/status.json.
+Remote log: source64-v001-supervisor.log.
+Remote launch receipt: source64-v001-launch.json.
+Verified after SSH exited: waiting-for-shared-lock, no GPU worker started.
+Reuse/monitor this supervisor; DO NOT launch a duplicate or re-upload the bundle.
+See local source64-v001-queue-snapshot-20261013T234728Z.json, launch receipt,
+remote-cpu-tests.json/log, deployment-receipt.json and user-approval.json.
+
+At23:44UTC all eight GPUs still had existing jobs/reservations. Shared lock is
+held by3391533 for the persistent service3391547 on0–2. Dense-latent3450926
+is on3;2509666 on4–6 and2518292 on7 remain untouched. The approved source64
+queue may choose any unoccupied GPU after the shared and per-device locks are
+available; it does not stop or share with a reserved job. It will automatically
+run native32K then explicit YaRN64K, twelve development cases each. A persistent
+shared-lock holder may leave it waiting indefinitely; do not bypass that lock.
+
+Next heartbeat: inspect the above supervisor/status and collect any new outcome.
+Stay quiet on unchanged waiting state. On failure preserve this attempt and
+diagnose it; on completion report actual source accuracy/length/config/memory
+evidence. Source feasibility is not learned transfer or a campaign success.
+No final outcomes used; primary16K/32K gates unchanged and still unmet.
+
+## Source 64K diagnostic prepared; export blocked — 2026-10-13 22:05 UTC
+
+The user explicitly asked to run the Qwen YaRN 64K check now, then authorized
+using any GPU. The source64 queue therefore considers all GPUs on the known
+host, preserving every existing job and reservation. It still requires the
+existing shared campaign lock and the selected per-GPU reservation lock.
+This is a source-only development diagnostic; the Qwen→Ministral campaign's
+fixed 16K/32K quality, controls, reconstruction and latency gates are unchanged.
+
+Read `SOURCE64-RUN.md` and `source64-v001-local-readiness.json` for the concrete
+run and exact eight-source-file payload plus hash manifest. Immutable LOCAL
+bundle: `deployment-bundles/source64-v001.tar.gz`, SHA256
+ad0833601b0f602dc5478fddab89683e808d66696cab6cfd317dc2acaa0b71ae.
+Destination proposed: ubuntu@209.20.157.40,
+/home/ubuntu/qwen-ministral-long-context-20261007/source64-v001.
+Twenty-seven focused CPU tests, Ruff and compilation passed. Tiny Qwen tests
+verified native/YaRN configurations and frozen weights under local TF4.57.3
+and TF5.1.0. Remote TF5.0.0/full weights remain to be tested.
+
+Read-only remote inspection found all eight H100s occupied and reserved:
+3391547 on0–2 (persistent chat server),3450926 on3 (dense-latent training),
+2509666 on4–6,2518292 on7. Shared lock held by3391533; all eight per-device
+locks held. See `source64-gpu-intake-20261013.json`. Zero instantaneous compute
+utilization does not make an existing service's GPU reservation available.
+No process was stopped, no queue or GPU worker launched, no code uploaded.
+
+Automatic approval review REJECTED the attempted original seven-file v004
+upload again, before execution. It said the request to run did not explicitly
+authorize the exact private-source payload/destination after the prior rejection.
+Do not bypass via source64, inline reconstruction, or an alternative transfer
+tool. Source64 is fully prepared locally for explicit approval of its exact
+eight files plus manifest to the named destination. V004 remains separately
+pending and its seven hashes are unchanged. No source64 upload was attempted.
+
+After explicit export approval, inspect supervisors/receipts again, deploy once,
+test on remote CPU, then launch one recorded source64 queue. It sequentially
+runs native32K and YaRN64K (factor2/original32768/theta1000000), twelve new
+development cases each with full prompt length at least95% of budget and64
+tokens reserved for generation. Input/config/source hashes, fact locations,
+answers, traces, errors, timing and memory are retained. A scored wrong answer
+does not count as success; errors/invalid/missing rows fail the computation.
+No full-scale 64K result, transfer result, or new final outcome exists.
+Main campaign best development remains10/16 at16K and9/16 at32K; objective unmet.
+
 ## Local candidate integrated and auditor repaired — 2026-10-07 20:00 UTC
 
 No remote actions, upload retry or GPU launch occurred in this continuation.

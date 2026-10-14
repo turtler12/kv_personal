@@ -1,0 +1,14 @@
+{
+  "status": "passed",
+  "reviewed_at_utc": "2026-10-09T01:02:03.709151+00:00",
+  "raw_metrics": "All plotted native/sparse accuracies, medians and paired reduction values reproduced from hash-checked completed output rows.",
+  "independent_review": "hybrid_diagnostic_review passed factual/source/manifest review of v1. V2 changes only latency annotation placement; plot-data is equal and quality PNG is byte-identical.",
+  "visual_review": "Root inspected both PNG designs and both v2 PDF pages rendered by Poppler. Latency labels no longer overlap context ticks. All axes, cohorts and scope captions are visible.",
+  "files": {
+    "best-results-latency.pdf": "e3ab94f7c5587055c12af544b4c2b67b8077de34774204b4d5e2477602b05385",
+    "best-results-latency.png": "5bd7c2a031efa09846193a9f881a2551e7b895f95fba8a56578c82325a6fc0d1",
+    "best-results-quality.png": "81a12087d832769b6369c375720f7c88beef1a44c7de55f5191a83b2f6f7070d",
+    "best-results-quality.pdf": "388a1a828606b93b2ad73dd5b02c69e29a3a6ac197f90cab7d4967c44b31de88"
+  },
+  "prior_artifacts_preserved": true
+}

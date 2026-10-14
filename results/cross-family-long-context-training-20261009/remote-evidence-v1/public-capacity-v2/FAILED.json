@@ -1,0 +1,60 @@
+{
+  "canonical_method_only": true,
+  "capacity_only": true,
+  "completed_budget_done_sha256": {
+    "16384": "106cb057772f0f2787c032a02fe21efd9d20a9a82a116595ae9a689ca3760017",
+    "8192": "26852a246d4c8313cfde46e8c2039e384a8ea3518c3c5898450303488835948a"
+  },
+  "cuda_peak_memory": {
+    "0": {
+      "allocated_bytes": 27349253632,
+      "reserved_bytes": 34854666240
+    },
+    "1": {
+      "allocated_bytes": 39070847488,
+      "reserved_bytes": 41477472256
+    },
+    "2": {
+      "allocated_bytes": 37118861824,
+      "reserved_bytes": 41611689984
+    },
+    "3": {
+      "allocated_bytes": 37118861824,
+      "reserved_bytes": 41611689984
+    },
+    "4": {
+      "allocated_bytes": 34116317696,
+      "reserved_bytes": 40093351936
+    },
+    "5": {
+      "allocated_bytes": 34116317696,
+      "reserved_bytes": 40093351936
+    },
+    "6": {
+      "allocated_bytes": 34116317696,
+      "reserved_bytes": 40093351936
+    },
+    "7": {
+      "allocated_bytes": 36607750656,
+      "reserved_bytes": 41511026688
+    }
+  },
+  "error_sha256": "ac5a577a7c707a8decf62255f2c471797bcbe53b99cab84bce5078c78c726822",
+  "error_type": "OutOfMemoryError",
+  "experiment_split_read": false,
+  "finished": 1791521228.1910772,
+  "legacy_parity_claimed": false,
+  "out_of_memory": true,
+  "parent_checkpoint_loaded": false,
+  "phase": {
+    "budget": 32768,
+    "context": 0,
+    "stage": "four_context_backward",
+    "update": 2
+  },
+  "reservation_sha256": "38d1733f8cf42e0342a5cf53f2cd888ec2639db78f362f2a3888e0fb42660048",
+  "schema_version": "long-context-public-capacity/v2",
+  "scientific_quality_result": false,
+  "status": "failed",
+  "synthetic_cases_from_this_script_only": true
+}

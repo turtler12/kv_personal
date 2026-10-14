@@ -1,0 +1,17 @@
+ONETRIANGLE_MAPPER_PATHS={"qwen3-8b->qwen3-32b": "/home/ubuntu/onetriangle-qwen-generalization-20261004/weights/best.pt"}
+CUDA_VISIBLE_DEVICES=0,1,2
+TASK arc_challenge first {'time': 1791757949.7698257, 'phase': 'evaluating', 'source': 'Qwen/Qwen3-4B', 'target': 'Qwen/Qwen3-8B', 'benchmark': 'arc_challenge', 'row': 1, 'total': 1172} last {'time': 1791776838.4877248, 'phase': 'evaluating', 'source': 'Qwen/Qwen3-4B', 'target': 'Qwen/Qwen3-8B', 'benchmark': 'arc_challenge', 'row': 1171, 'total': 1172}
+TASK gsm8k first {'time': 1791776864.987587, 'phase': 'evaluating', 'source': 'Qwen/Qwen3-4B', 'target': 'Qwen/Qwen3-8B', 'benchmark': 'gsm8k', 'row': 1, 'total': 1319} last {'time': 1791793129.2237957, 'phase': 'evaluating', 'source': 'Qwen/Qwen3-4B', 'target': 'Qwen/Qwen3-8B', 'benchmark': 'gsm8k', 'row': 1311, 'total': 1319}
+TASK math500 first {'time': 1791793234.5733948, 'phase': 'evaluating', 'source': 'Qwen/Qwen3-4B', 'target': 'Qwen/Qwen3-8B', 'benchmark': 'math500', 'row': 1, 'total': 500} last {'time': 1791813434.8609726, 'phase': 'evaluating', 'source': 'Qwen/Qwen3-4B', 'target': 'Qwen/Qwen3-8B', 'benchmark': 'math500', 'row': 491, 'total': 500}
+TASK medqa first {'time': 1791813976.0099607, 'phase': 'evaluating', 'source': 'Qwen/Qwen3-4B', 'target': 'Qwen/Qwen3-8B', 'benchmark': 'medqa', 'row': 1, 'total': 1273} last {'time': 1791855738.1566648, 'phase': 'evaluating', 'source': 'Qwen/Qwen3-4B', 'target': 'Qwen/Qwen3-8B', 'benchmark': 'medqa', 'row': 1271, 'total': 1273}
+TASK mmlu_redux first {'time': 1791855869.5923488, 'phase': 'evaluating', 'source': 'Qwen/Qwen3-4B', 'target': 'Qwen/Qwen3-8B', 'benchmark': 'mmlu_redux', 'row': 1, 'total': 5620} last {'time': 1791927733.0826826, 'phase': 'evaluating', 'source': 'Qwen/Qwen3-4B', 'target': 'Qwen/Qwen3-8B', 'benchmark': 'mmlu_redux', 'row': 3081, 'total': 5620}
+MMLU recent seconds_per_row 23.37036298274994
+index, utilization.gpu [%], memory.used [MiB]
+0, 0 %, 16171 MiB
+1, 0 %, 38215 MiB
+2, 0 %, 31791 MiB
+3, 62 %, 29157 MiB
+4, 0 %, 17965 MiB
+5, 0 %, 33545 MiB
+6, 0 %, 33563 MiB
+7, 0 %, 64149 MiB

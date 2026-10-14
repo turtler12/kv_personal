@@ -1,0 +1,5 @@
+{
+  "error": "phase public-capacity failed with exit 1",
+  "failed": 1791599092.4612136,
+  "type": "RuntimeError"
+}

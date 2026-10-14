@@ -1,0 +1,67 @@
+{
+  "completed": 1791798240.6693878,
+  "phases": 10
+}
+{"status": "complete", "mode": "train", "budget": 8192, "updates": 8, "finished_at": 1791714948.4026823}
+{"status": "complete", "mode": "train", "budget": 16384, "updates": 8, "finished_at": 1791722188.0297606}
+{"status": "complete", "mode": "train", "budget": 32768, "updates": 8, "finished_at": 1791738594.88273}
+{"status": "complete", "mode": "train", "budget": 49152, "updates": 8, "finished_at": 1791763624.2564242}
+{"status": "complete", "mode": "train", "budget": 65536, "updates": 8, "finished_at": 1791798231.457186}
+/home/ubuntu/cross-family-long-context-training-20261009/evaluation-source-deployment-reserved-v1.json
+/home/ubuntu/cross-family-long-context-training-20261009/evaluation-source-deployment-reserved-v3.json
+/home/ubuntu/cross-family-long-context-training-20261009/evaluation-source-deployment-v1.json
+/home/ubuntu/cross-family-long-context-training-20261009/evaluation-source-deployment-v3.json
+/home/ubuntu/cross-family-long-context-training-20261009/evaluation-source-preflight-v1.json
+/home/ubuntu/cross-family-long-context-training-20261009/evaluation-src-v1
+/home/ubuntu/cross-family-long-context-training-20261009/evaluation-src-v3
+total 132
+-r-------- 1 ubuntu ubuntu  5348 Oct 12 09:43 DONE.json
+drwxrwxr-x 2 ubuntu ubuntu  4096 Oct 12 09:43 updates
+drwxrwxr-x 2 ubuntu ubuntu  4096 Oct 12 09:43 checkpoints
+-r-------- 1 ubuntu ubuntu 22124 Oct 12 00:10 MODELS.json
+-r-------- 1 ubuntu ubuntu 92034 Oct 12 00:09 RESERVED.json
+{
+  "parent_metadata": {
+    "alignment": "overlap",
+    "rank": 64,
+    "source": "/home/ubuntu/cross-family-scale72-20261003/models/models--NousResearch--Meta-Llama-3.1-8B-Instruct/snapshots/d10aef7999a2b5ba950ab3974312feeedbfe0b77",
+    "step": 512,
+    "target": "/home/ubuntu/cross-family-scale72-20261003/models/models--Qwen--Qwen2.5-72B-Instruct/snapshots/1793d8dc84ca3da170f80213bdb82b082f9a65c0"
+  },
+  "reservation_sha256": "a33eb15e2769e0ae4a76431f578bc698581f767b1ef1c529d40274b68acf0ee5",
+  "runtime_binding": {
+    "actual_target_device_map": {
+      "lm_head": 7,
+      "model.embed_tokens": 1,
+      "model.layers.0": 1,
+      "model.layers.1": 1,
+      "model.layers.10": 2,
+      "model.layers.11": 2,
+      "model.layers.12": 2,
+      "model.layers.13": 2,
+      "model.layers.14": 2,
+      "model.layers.15": 2,
+      "model.layers.16": 2,
+      "model.layers.17": 2,
+      "model.layers.18": 2,
+      "model.layers.19": 2,
+      "model.layers.2": 1,
+      "model.layers.20": 2,
+      "model.layers.21": 2,
+      "model.layers.22": 3,
+      "model.layers.23": 3,
+      "model.layers.24": 3,
+      "model.layers.25": 3,
+      "model.layers.26": 3,
+      "model.layers.27": 3,
+      "model.layers.28": 3,
+      "model.layers.29": 3,
+      "model.layers.3": 1,
+      "model.layers.30": 3,
+      "model.layers.31": 3,
+      "model.layers.32": 3,
+      "model.layers.33": 3,
+      "model.layers.34": 4,
+      "model.layers.35": 4,
+      "model.layers.36": 4,
+      "model.layers.37": 4,

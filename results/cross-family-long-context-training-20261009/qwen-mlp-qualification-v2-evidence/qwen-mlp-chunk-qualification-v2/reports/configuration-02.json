@@ -1,0 +1,625 @@
+{
+  "bf16_reduced_precision_reductions_disabled": true,
+  "chunked": {
+    "actual_execution_devices": {
+      "lm_head": [
+        "cuda:2",
+        "cuda:2"
+      ],
+      "model.layers.0.mlp": [
+        "cuda:1",
+        "cuda:1"
+      ],
+      "model.layers.1.mlp": [
+        "cuda:2",
+        "cuda:2"
+      ]
+    },
+    "allocator_cache_cleared": false,
+    "cache_devices": [
+      [
+        "cuda:1",
+        "cuda:1"
+      ],
+      [
+        "cuda:2",
+        "cuda:2"
+      ]
+    ],
+    "cache_shapes": [
+      [
+        [
+          1,
+          1,
+          1025,
+          128
+        ],
+        [
+          1,
+          1,
+          1025,
+          128
+        ]
+      ],
+      [
+        [
+          1,
+          1,
+          1025,
+          128
+        ],
+        [
+          1,
+          1,
+          1025,
+          128
+        ]
+      ]
+    ],
+    "cuda_memory_measured": true,
+    "frozen_model_state_unchanged": true,
+    "frozen_parameter_gradients_absent": true,
+    "gradient_chunk_counters": {
+      "calls": 2,
+      "chunked_grad_calls": 2,
+      "chunked_no_grad_calls": 0,
+      "delegated_short_calls": 0,
+      "max_sequence_tokens": 1025,
+      "original_forward_calls": 4,
+      "tokens": 2050
+    },
+    "input_sha256": {
+      "embeddings": "9dda22681ecc5c2b99a3a9f2399fef760ac45349c5aa386defb5264b05e6b742",
+      "labels": "730e15db869e8b1caeb4f8d2eaa7bddde15ce3d5578a05087ecda9c486fb0e9b",
+      "mask": "179115a7df1be6e423e38ba8f78916f29e0abc7b3ca01a9fb09eeee7ad03d6d1",
+      "positions": "72d72914af43f338a6e7598cfd291938bc73016bdb8e7d0967a4b91a2e9b96b7"
+    },
+    "installation": {
+      "chunk_tokens": 1024,
+      "class_patch_used": false,
+      "core_class_source_sha256": "b730c73312e802d9d8b7234a5bf789ee8b1737bd85909f6d910550f51fcedbbf",
+      "core_forward_sha256": "03df2d7685cf8446594448cbd33ef676a2b088779d99d9803abe3bed2ec7ad9b",
+      "gradient_long_sequence_mode": "chunk outputs concatenated to retain autograd",
+      "hooked_modules": 2,
+      "installed_forward_sha256": "af34d9efbb9b022160d5fff76849274b2c72873b78378629fabca0aae2f90c90",
+      "module_source_sha256": "ce90353213b4c27ea1a155a80bd76a7d5893e0639e822718dffcd2e73686c3d8",
+      "modules": 2,
+      "no_grad_long_sequence_mode": "one full output preallocated; chunk outputs filled then released",
+      "parameter_metadata_sha256": "d63051fa58d43ccf3720a954fee9f464c3296da5aee7ade6027dd3f1188f6c60",
+      "parameters_unchanged": true,
+      "placement_unchanged": true,
+      "public_runtime_memory_fix": true,
+      "schema": "qwen2-mlp-fixed-sequence-chunking/v1",
+      "scientific_tuning": false,
+      "status": "verified",
+      "transformers_version": "4.57.3"
+    },
+    "logits_device": "cuda:1",
+    "memory": {
+      "after_gradient": {
+        "cuda:1": {
+          "allocated": 24673792,
+          "max_allocated": 54095872,
+          "max_reserved": 73400320,
+          "reserved": 73400320
+        },
+        "cuda:2": {
+          "allocated": 20453376,
+          "max_allocated": 51974144,
+          "max_reserved": 73400320,
+          "reserved": 73400320
+        }
+      },
+      "after_no_grad": {
+        "cuda:1": {
+          "allocated": 21519872,
+          "max_allocated": 36215296,
+          "max_reserved": 50331648,
+          "reserved": 50331648
+        },
+        "cuda:2": {
+          "allocated": 20453376,
+          "max_allocated": 36207104,
+          "max_reserved": 50331648,
+          "reserved": 50331648
+        }
+      },
+      "before_gradient": {
+        "cuda:1": {
+          "allocated": 22569472,
+          "max_allocated": 22569472,
+          "max_reserved": 50331648,
+          "reserved": 50331648
+        },
+        "cuda:2": {
+          "allocated": 20453376,
+          "max_allocated": 20453376,
+          "max_reserved": 50331648,
+          "reserved": 50331648
+        }
+      },
+      "before_no_grad": {
+        "cuda:1": {
+          "allocated": 21519872,
+          "max_allocated": 21519872,
+          "max_reserved": 46137344,
+          "reserved": 46137344
+        },
+        "cuda:2": {
+          "allocated": 20453376,
+          "max_allocated": 20453376,
+          "max_reserved": 46137344,
+          "reserved": 46137344
+        }
+      }
+    },
+    "model_config_sha256": "881b1d631e14a862672c536c6705a21b53e1b24300afa0732f34b2fccc7f2b1f",
+    "model_state_sha256": "b75158afc26055726b367f03e4fbac5e009b8f69288086d4e7937a552aea2c20",
+    "no_grad_chunk_counters": {
+      "calls": 2,
+      "chunked_grad_calls": 0,
+      "chunked_no_grad_calls": 2,
+      "delegated_short_calls": 0,
+      "max_sequence_tokens": 1025,
+      "original_forward_calls": 4,
+      "tokens": 2050
+    },
+    "placement": {
+      "lm_head": {
+        "execution_device": "cuda:2",
+        "hook": "AlignDevicesHook",
+        "parameter_devices": [
+          "cuda:2"
+        ]
+      },
+      "model.embed_tokens": {
+        "execution_device": "cuda:1",
+        "hook": "AlignDevicesHook",
+        "parameter_devices": [
+          "cuda:1"
+        ]
+      },
+      "model.layers.0": {
+        "execution_device": "cuda:1",
+        "hook": "AlignDevicesHook",
+        "parameter_devices": [
+          "cuda:1"
+        ]
+      },
+      "model.layers.1": {
+        "execution_device": "cuda:2",
+        "hook": "AlignDevicesHook",
+        "parameter_devices": [
+          "cuda:2"
+        ]
+      },
+      "model.norm": {
+        "execution_device": "cuda:2",
+        "hook": "AlignDevicesHook",
+        "parameter_devices": [
+          "cuda:2"
+        ]
+      },
+      "model.rotary_emb": {
+        "execution_device": "cuda:1",
+        "hook": "AlignDevicesHook",
+        "parameter_devices": []
+      }
+    },
+    "variant": "chunked",
+    "verified_installation": {
+      "chunk_tokens": 1024,
+      "class_patch_used": false,
+      "core_class_source_sha256": "b730c73312e802d9d8b7234a5bf789ee8b1737bd85909f6d910550f51fcedbbf",
+      "core_forward_sha256": "03df2d7685cf8446594448cbd33ef676a2b088779d99d9803abe3bed2ec7ad9b",
+      "gradient_long_sequence_mode": "chunk outputs concatenated to retain autograd",
+      "hooked_modules": 2,
+      "installed_forward_sha256": "af34d9efbb9b022160d5fff76849274b2c72873b78378629fabca0aae2f90c90",
+      "module_source_sha256": "ce90353213b4c27ea1a155a80bd76a7d5893e0639e822718dffcd2e73686c3d8",
+      "modules": 2,
+      "no_grad_long_sequence_mode": "one full output preallocated; chunk outputs filled then released",
+      "parameter_metadata_sha256": "d63051fa58d43ccf3720a954fee9f464c3296da5aee7ade6027dd3f1188f6c60",
+      "parameters_unchanged": true,
+      "placement_unchanged": true,
+      "public_runtime_memory_fix": true,
+      "schema": "qwen2-mlp-fixed-sequence-chunking/v1",
+      "scientific_tuning": false,
+      "status": "verified",
+      "transformers_version": "4.57.3"
+    }
+  },
+  "comparisons": {
+    "cache": [
+      {
+        "key": {
+          "dtype": "torch.float32",
+          "elements": 131200,
+          "elementwise_passed": true,
+          "error_l2_norm": 0.0,
+          "exact_equal": true,
+          "finite": true,
+          "max_abs_error": 0.0,
+          "mismatched_elements": 0,
+          "passed": true,
+          "reference_l2_norm": 123.29155435859438,
+          "relative_l2_error": 0.0,
+          "relative_l2_passed": true,
+          "shape": [
+            1,
+            1,
+            1025,
+            128
+          ],
+          "tolerance": {
+            "atol": 0.0005,
+            "relative_l2": 0.005,
+            "rtol": 0.01
+          }
+        },
+        "layer": 0,
+        "value": {
+          "dtype": "torch.float32",
+          "elements": 131200,
+          "elementwise_passed": true,
+          "error_l2_norm": 0.0,
+          "exact_equal": true,
+          "finite": true,
+          "max_abs_error": 0.0,
+          "mismatched_elements": 0,
+          "passed": true,
+          "reference_l2_norm": 116.32197782212225,
+          "relative_l2_error": 0.0,
+          "relative_l2_passed": true,
+          "shape": [
+            1,
+            1,
+            1025,
+            128
+          ],
+          "tolerance": {
+            "atol": 0.0005,
+            "relative_l2": 0.005,
+            "rtol": 0.01
+          }
+        }
+      },
+      {
+        "key": {
+          "dtype": "torch.float32",
+          "elements": 131200,
+          "elementwise_passed": true,
+          "error_l2_norm": 7.823264845659268e-07,
+          "exact_equal": false,
+          "finite": true,
+          "max_abs_error": 2.384185791015625e-07,
+          "mismatched_elements": 0,
+          "passed": true,
+          "reference_l2_norm": 123.94766850228928,
+          "relative_l2_error": 6.31174828876654e-09,
+          "relative_l2_passed": true,
+          "shape": [
+            1,
+            1,
+            1025,
+            128
+          ],
+          "tolerance": {
+            "atol": 0.0005,
+            "relative_l2": 0.005,
+            "rtol": 0.01
+          }
+        },
+        "layer": 1,
+        "value": {
+          "dtype": "torch.float32",
+          "elements": 131200,
+          "elementwise_passed": true,
+          "error_l2_norm": 5.887019576360779e-07,
+          "exact_equal": false,
+          "finite": true,
+          "max_abs_error": 1.9371509552001953e-07,
+          "mismatched_elements": 0,
+          "passed": true,
+          "reference_l2_norm": 115.76143050695617,
+          "relative_l2_error": 5.085475836450573e-09,
+          "relative_l2_passed": true,
+          "shape": [
+            1,
+            1,
+            1025,
+            128
+          ],
+          "tolerance": {
+            "atol": 0.0005,
+            "relative_l2": 0.005,
+            "rtol": 0.01
+          }
+        }
+      }
+    ],
+    "gradient_logits": {
+      "dtype": "torch.float32",
+      "elements": 263425,
+      "elementwise_passed": true,
+      "error_l2_norm": 1.1869683377963523e-06,
+      "exact_equal": false,
+      "finite": true,
+      "max_abs_error": 2.384185791015625e-07,
+      "mismatched_elements": 0,
+      "passed": true,
+      "reference_l2_norm": 164.79333107193685,
+      "relative_l2_error": 7.202769250887997e-09,
+      "relative_l2_passed": true,
+      "shape": [
+        1,
+        1025,
+        257
+      ],
+      "tolerance": {
+        "atol": 0.002,
+        "relative_l2": 0.005,
+        "rtol": 0.02
+      }
+    },
+    "input_gradient": {
+      "dtype": "torch.float32",
+      "elements": 262400,
+      "elementwise_passed": true,
+      "error_l2_norm": 3.4051908198055177e-09,
+      "exact_equal": false,
+      "finite": true,
+      "max_abs_error": 1.0186340659856796e-10,
+      "mismatched_elements": 0,
+      "passed": true,
+      "reference_l2_norm": 0.06974146040748173,
+      "relative_l2_error": 4.882591789603842e-08,
+      "relative_l2_passed": true,
+      "shape": [
+        1,
+        1025,
+        256
+      ],
+      "tolerance": {
+        "atol": 2e-06,
+        "relative_l2": 0.02,
+        "rtol": 0.03
+      }
+    },
+    "loss": {
+      "dtype": "torch.float32",
+      "elements": 1,
+      "elementwise_passed": true,
+      "error_l2_norm": 0.0,
+      "exact_equal": true,
+      "finite": true,
+      "max_abs_error": 0.0,
+      "mismatched_elements": 0,
+      "passed": true,
+      "reference_l2_norm": 5.587133407592773,
+      "relative_l2_error": 0.0,
+      "relative_l2_passed": true,
+      "shape": [],
+      "tolerance": {
+        "atol": 0.0002,
+        "relative_l2": 0.003,
+        "rtol": 0.003
+      }
+    },
+    "no_grad_logits": {
+      "dtype": "torch.float32",
+      "elements": 263425,
+      "elementwise_passed": true,
+      "error_l2_norm": 1.1143044010065262e-06,
+      "exact_equal": false,
+      "finite": true,
+      "max_abs_error": 2.384185791015625e-07,
+      "mismatched_elements": 0,
+      "passed": true,
+      "reference_l2_norm": 164.79300197605534,
+      "relative_l2_error": 6.761842964475131e-09,
+      "relative_l2_passed": true,
+      "shape": [
+        1,
+        1025,
+        257
+      ],
+      "tolerance": {
+        "atol": 0.002,
+        "relative_l2": 0.005,
+        "rtol": 0.02
+      }
+    }
+  },
+  "comparisons_passed": true,
+  "config": {
+    "length": 1025,
+    "precision": "fp32",
+    "seed": 2026101015
+  },
+  "full_training_objective_qualified": false,
+  "mlp_operation_only": true,
+  "native": {
+    "actual_execution_devices": {
+      "lm_head": [
+        "cuda:2",
+        "cuda:2"
+      ],
+      "model.layers.0.mlp": [
+        "cuda:1",
+        "cuda:1"
+      ],
+      "model.layers.1.mlp": [
+        "cuda:2",
+        "cuda:2"
+      ]
+    },
+    "allocator_cache_cleared": false,
+    "cache_devices": [
+      [
+        "cuda:1",
+        "cuda:1"
+      ],
+      [
+        "cuda:2",
+        "cuda:2"
+      ]
+    ],
+    "cache_shapes": [
+      [
+        [
+          1,
+          1,
+          1025,
+          128
+        ],
+        [
+          1,
+          1,
+          1025,
+          128
+        ]
+      ],
+      [
+        [
+          1,
+          1,
+          1025,
+          128
+        ],
+        [
+          1,
+          1,
+          1025,
+          128
+        ]
+      ]
+    ],
+    "cuda_memory_measured": true,
+    "frozen_model_state_unchanged": true,
+    "frozen_parameter_gradients_absent": true,
+    "gradient_chunk_counters": null,
+    "input_sha256": {
+      "embeddings": "9dda22681ecc5c2b99a3a9f2399fef760ac45349c5aa386defb5264b05e6b742",
+      "labels": "730e15db869e8b1caeb4f8d2eaa7bddde15ce3d5578a05087ecda9c486fb0e9b",
+      "mask": "179115a7df1be6e423e38ba8f78916f29e0abc7b3ca01a9fb09eeee7ad03d6d1",
+      "positions": "72d72914af43f338a6e7598cfd291938bc73016bdb8e7d0967a4b91a2e9b96b7"
+    },
+    "installation": null,
+    "logits_device": "cuda:1",
+    "memory": {
+      "after_gradient": {
+        "cuda:1": {
+          "allocated": 24673792,
+          "max_allocated": 53064704,
+          "max_reserved": 71303168,
+          "reserved": 71303168
+        },
+        "cuda:2": {
+          "allocated": 20453376,
+          "max_allocated": 50942976,
+          "max_reserved": 71303168,
+          "reserved": 71303168
+        }
+      },
+      "after_no_grad": {
+        "cuda:1": {
+          "allocated": 21519872,
+          "max_allocated": 36224512,
+          "max_reserved": 50331648,
+          "reserved": 50331648
+        },
+        "cuda:2": {
+          "allocated": 20453376,
+          "max_allocated": 36216320,
+          "max_reserved": 50331648,
+          "reserved": 50331648
+        }
+      },
+      "before_gradient": {
+        "cuda:1": {
+          "allocated": 22569472,
+          "max_allocated": 22569472,
+          "max_reserved": 50331648,
+          "reserved": 50331648
+        },
+        "cuda:2": {
+          "allocated": 20453376,
+          "max_allocated": 20453376,
+          "max_reserved": 50331648,
+          "reserved": 50331648
+        }
+      },
+      "before_no_grad": {
+        "cuda:1": {
+          "allocated": 21519872,
+          "max_allocated": 21519872,
+          "max_reserved": 46137344,
+          "reserved": 46137344
+        },
+        "cuda:2": {
+          "allocated": 20453376,
+          "max_allocated": 20453376,
+          "max_reserved": 46137344,
+          "reserved": 46137344
+        }
+      }
+    },
+    "model_config_sha256": "881b1d631e14a862672c536c6705a21b53e1b24300afa0732f34b2fccc7f2b1f",
+    "model_state_sha256": "b75158afc26055726b367f03e4fbac5e009b8f69288086d4e7937a552aea2c20",
+    "no_grad_chunk_counters": null,
+    "placement": {
+      "lm_head": {
+        "execution_device": "cuda:2",
+        "hook": "AlignDevicesHook",
+        "parameter_devices": [
+          "cuda:2"
+        ]
+      },
+      "model.embed_tokens": {
+        "execution_device": "cuda:1",
+        "hook": "AlignDevicesHook",
+        "parameter_devices": [
+          "cuda:1"
+        ]
+      },
+      "model.layers.0": {
+        "execution_device": "cuda:1",
+        "hook": "AlignDevicesHook",
+        "parameter_devices": [
+          "cuda:1"
+        ]
+      },
+      "model.layers.1": {
+        "execution_device": "cuda:2",
+        "hook": "AlignDevicesHook",
+        "parameter_devices": [
+          "cuda:2"
+        ]
+      },
+      "model.norm": {
+        "execution_device": "cuda:2",
+        "hook": "AlignDevicesHook",
+        "parameter_devices": [
+          "cuda:2"
+        ]
+      },
+      "model.rotary_emb": {
+        "execution_device": "cuda:1",
+        "hook": "AlignDevicesHook",
+        "parameter_devices": []
+      }
+    },
+    "variant": "native",
+    "verified_installation": null
+  },
+  "optimizer_qualified": false,
+  "pretrained_parameters_loaded": false,
+  "private_inputs_read": false,
+  "public_model_capacity_verified": false,
+  "schema_version": "long-context-qwen-mlp-chunk-qualification/v2",
+  "scientific_quality_result": false,
+  "tensor_values_exported": false,
+  "tiny_random_models_only": true,
+  "tolerance_relaxation": false,
+  "training_admissible": false
+}

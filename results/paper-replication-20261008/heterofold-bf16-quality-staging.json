@@ -1,0 +1,33 @@
+{
+  "utc": "2026-10-09T01:19:04.339822+00:00",
+  "host": "68.209.73.165",
+  "snapshot": "/home/ubuntu/kv-paper-replication-20261008/quality-bf16-v001",
+  "spec": "/home/ubuntu/kv-paper-replication-20261008/specs/heterofold-bf16-quality-v001.json",
+  "source_hashes": "match local immutable manifest",
+  "cpu_import": "FoldedBatchMapper imported without CUDA initialization",
+  "launch_state": "complete",
+  "automatic_approval_review": "Initial source upload rejected; evidence established destination already runs authorized replication, three modules identical to existing deployment, no credential patterns in exact four-file payload. Named-file upload then approved.",
+  "supervisor_pid": 36977,
+  "pipeline_pid": 36986,
+  "started_unix": 1791511180.1801848,
+  "initial_gpu_validation": {
+    "observed_utc": "2026-10-09T02:02:56Z",
+    "completed_cases": 33,
+    "native_answers_changed": 0,
+    "no_context_answers_changed": 0,
+    "failure": null,
+    "runtime_parameter_bytes": 503480480,
+    "runtime_map_dtype": "torch.bfloat16",
+    "runtime_map_device": "cuda:1"
+  },
+  "updated_utc": "2026-10-09T03:14:08.947409+00:00",
+  "gpu_job_exit": {
+    "exit_code": 0,
+    "reason": "child-exited",
+    "finished": 1791515308.3784945
+  },
+  "final_case_count": 400,
+  "local_verification": "heterofold-bf16-quality-v001/local-verification.json",
+  "gpu_release_observed_utc": "2026-10-09T03:08:34Z",
+  "gpu_release_observation": "GPU 0 and GPU 1 each reported 0 MiB used after the successful job exit"
+}

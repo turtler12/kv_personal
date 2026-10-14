@@ -1,0 +1,495 @@
+{
+  "bf16_reduced_precision_reductions_disabled": true,
+  "full_training_objective_qualified": false,
+  "mlp_operation_only": true,
+  "optimizer_qualified": false,
+  "pretrained_parameters_loaded": false,
+  "private_inputs_read": false,
+  "progress": {
+    "completed_configurations": [
+      {
+        "comparisons_passed": true,
+        "config": {
+          "length": 1023,
+          "precision": "fp32",
+          "seed": 2026101013
+        }
+      },
+      {
+        "comparisons_passed": true,
+        "config": {
+          "length": 1024,
+          "precision": "fp32",
+          "seed": 2026101014
+        }
+      },
+      {
+        "comparisons_passed": true,
+        "config": {
+          "length": 1025,
+          "precision": "fp32",
+          "seed": 2026101015
+        }
+      },
+      {
+        "comparisons_passed": true,
+        "config": {
+          "length": 2053,
+          "precision": "fp32",
+          "seed": 2026101016
+        }
+      },
+      {
+        "comparisons_passed": true,
+        "config": {
+          "length": 1023,
+          "precision": "bf16",
+          "seed": 2026101017
+        }
+      },
+      {
+        "comparisons_passed": true,
+        "config": {
+          "length": 1024,
+          "precision": "bf16",
+          "seed": 2026101018
+        }
+      },
+      {
+        "comparisons_passed": true,
+        "config": {
+          "length": 1025,
+          "precision": "bf16",
+          "seed": 2026101019
+        }
+      },
+      {
+        "comparisons_passed": false,
+        "config": {
+          "length": 2053,
+          "precision": "bf16",
+          "seed": 2026101020
+        }
+      }
+    ],
+    "completed_variants": {
+      "chunked": {
+        "actual_execution_devices": {
+          "lm_head": [
+            "cuda:2",
+            "cuda:2"
+          ],
+          "model.layers.0.mlp": [
+            "cuda:1",
+            "cuda:1"
+          ],
+          "model.layers.1.mlp": [
+            "cuda:2",
+            "cuda:2"
+          ]
+        },
+        "allocator_cache_cleared": false,
+        "cache_devices": [
+          [
+            "cuda:1",
+            "cuda:1"
+          ],
+          [
+            "cuda:2",
+            "cuda:2"
+          ]
+        ],
+        "cache_shapes": [
+          [
+            [
+              1,
+              1,
+              2053,
+              128
+            ],
+            [
+              1,
+              1,
+              2053,
+              128
+            ]
+          ],
+          [
+            [
+              1,
+              1,
+              2053,
+              128
+            ],
+            [
+              1,
+              1,
+              2053,
+              128
+            ]
+          ]
+        ],
+        "cuda_memory_measured": true,
+        "frozen_model_state_unchanged": true,
+        "frozen_parameter_gradients_absent": true,
+        "gradient_chunk_counters": {
+          "calls": 2,
+          "chunked_grad_calls": 2,
+          "chunked_no_grad_calls": 0,
+          "delegated_short_calls": 0,
+          "max_sequence_tokens": 2053,
+          "original_forward_calls": 6,
+          "tokens": 4106
+        },
+        "input_sha256": {
+          "embeddings": "af488fda09b7a71a6a9a4bada790c63c54d5c68e63cd4f8da346cabce166f03b",
+          "labels": "5664182687a410ffca588b3b838e245bc0e6d562ac1d43e0f663b3e318e8ef55",
+          "mask": "180cc090afe0a20ad8c38bc43848a78324fd80ccd72f21e53ba8a6769a071e79",
+          "positions": "0b8168fb087fb06f5465cc7137b6af7a8254fad44748afe289545b0524ad892d"
+        },
+        "installation": {
+          "chunk_tokens": 1024,
+          "class_patch_used": false,
+          "core_class_source_sha256": "b730c73312e802d9d8b7234a5bf789ee8b1737bd85909f6d910550f51fcedbbf",
+          "core_forward_sha256": "03df2d7685cf8446594448cbd33ef676a2b088779d99d9803abe3bed2ec7ad9b",
+          "gradient_long_sequence_mode": "chunk outputs concatenated to retain autograd",
+          "hooked_modules": 2,
+          "installed_forward_sha256": "af34d9efbb9b022160d5fff76849274b2c72873b78378629fabca0aae2f90c90",
+          "module_source_sha256": "ce90353213b4c27ea1a155a80bd76a7d5893e0639e822718dffcd2e73686c3d8",
+          "modules": 2,
+          "no_grad_long_sequence_mode": "one full output preallocated; chunk outputs filled then released",
+          "parameter_metadata_sha256": "014aad88c18b19609d485f16f7f8af2452c27ebfe07e1d0a105a22078bad3cbf",
+          "parameters_unchanged": true,
+          "placement_unchanged": true,
+          "public_runtime_memory_fix": true,
+          "schema": "qwen2-mlp-fixed-sequence-chunking/v1",
+          "scientific_tuning": false,
+          "status": "verified",
+          "transformers_version": "4.57.3"
+        },
+        "logits_device": "cuda:1",
+        "memory": {
+          "after_gradient": {
+            "cuda:1": {
+              "allocated": 22990336,
+              "max_allocated": 56162816,
+              "max_reserved": 69206016,
+              "reserved": 69206016
+            },
+            "cuda:2": {
+              "allocated": 18746880,
+              "max_allocated": 57707520,
+              "max_reserved": 69206016,
+              "reserved": 69206016
+            }
+          },
+          "after_no_grad": {
+            "cuda:1": {
+              "allocated": 19831808,
+              "max_allocated": 45142016,
+              "max_reserved": 69206016,
+              "reserved": 69206016
+            },
+            "cuda:2": {
+              "allocated": 18746880,
+              "max_allocated": 45125120,
+              "max_reserved": 69206016,
+              "reserved": 69206016
+            }
+          },
+          "before_gradient": {
+            "cuda:1": {
+              "allocated": 20882944,
+              "max_allocated": 20882944,
+              "max_reserved": 69206016,
+              "reserved": 69206016
+            },
+            "cuda:2": {
+              "allocated": 18746880,
+              "max_allocated": 18746880,
+              "max_reserved": 69206016,
+              "reserved": 69206016
+            }
+          },
+          "before_no_grad": {
+            "cuda:1": {
+              "allocated": 19831808,
+              "max_allocated": 19831808,
+              "max_reserved": 44040192,
+              "reserved": 44040192
+            },
+            "cuda:2": {
+              "allocated": 18746880,
+              "max_allocated": 18746880,
+              "max_reserved": 44040192,
+              "reserved": 44040192
+            }
+          }
+        },
+        "model_config_sha256": "881b1d631e14a862672c536c6705a21b53e1b24300afa0732f34b2fccc7f2b1f",
+        "model_state_sha256": "9367500396264647926dbdc3b1ede227b1698fea8e5d003f8b27fdcf4c3ffd03",
+        "no_grad_chunk_counters": {
+          "calls": 2,
+          "chunked_grad_calls": 0,
+          "chunked_no_grad_calls": 2,
+          "delegated_short_calls": 0,
+          "max_sequence_tokens": 2053,
+          "original_forward_calls": 6,
+          "tokens": 4106
+        },
+        "placement": {
+          "lm_head": {
+            "execution_device": "cuda:2",
+            "hook": "AlignDevicesHook",
+            "parameter_devices": [
+              "cuda:2"
+            ]
+          },
+          "model.embed_tokens": {
+            "execution_device": "cuda:1",
+            "hook": "AlignDevicesHook",
+            "parameter_devices": [
+              "cuda:1"
+            ]
+          },
+          "model.layers.0": {
+            "execution_device": "cuda:1",
+            "hook": "AlignDevicesHook",
+            "parameter_devices": [
+              "cuda:1"
+            ]
+          },
+          "model.layers.1": {
+            "execution_device": "cuda:2",
+            "hook": "AlignDevicesHook",
+            "parameter_devices": [
+              "cuda:2"
+            ]
+          },
+          "model.norm": {
+            "execution_device": "cuda:2",
+            "hook": "AlignDevicesHook",
+            "parameter_devices": [
+              "cuda:2"
+            ]
+          },
+          "model.rotary_emb": {
+            "execution_device": "cuda:1",
+            "hook": "AlignDevicesHook",
+            "parameter_devices": []
+          }
+        },
+        "variant": "chunked",
+        "verified_installation": {
+          "chunk_tokens": 1024,
+          "class_patch_used": false,
+          "core_class_source_sha256": "b730c73312e802d9d8b7234a5bf789ee8b1737bd85909f6d910550f51fcedbbf",
+          "core_forward_sha256": "03df2d7685cf8446594448cbd33ef676a2b088779d99d9803abe3bed2ec7ad9b",
+          "gradient_long_sequence_mode": "chunk outputs concatenated to retain autograd",
+          "hooked_modules": 2,
+          "installed_forward_sha256": "af34d9efbb9b022160d5fff76849274b2c72873b78378629fabca0aae2f90c90",
+          "module_source_sha256": "ce90353213b4c27ea1a155a80bd76a7d5893e0639e822718dffcd2e73686c3d8",
+          "modules": 2,
+          "no_grad_long_sequence_mode": "one full output preallocated; chunk outputs filled then released",
+          "parameter_metadata_sha256": "014aad88c18b19609d485f16f7f8af2452c27ebfe07e1d0a105a22078bad3cbf",
+          "parameters_unchanged": true,
+          "placement_unchanged": true,
+          "public_runtime_memory_fix": true,
+          "schema": "qwen2-mlp-fixed-sequence-chunking/v1",
+          "scientific_tuning": false,
+          "status": "verified",
+          "transformers_version": "4.57.3"
+        }
+      },
+      "native": {
+        "actual_execution_devices": {
+          "lm_head": [
+            "cuda:2",
+            "cuda:2"
+          ],
+          "model.layers.0.mlp": [
+            "cuda:1",
+            "cuda:1"
+          ],
+          "model.layers.1.mlp": [
+            "cuda:2",
+            "cuda:2"
+          ]
+        },
+        "allocator_cache_cleared": false,
+        "cache_devices": [
+          [
+            "cuda:1",
+            "cuda:1"
+          ],
+          [
+            "cuda:2",
+            "cuda:2"
+          ]
+        ],
+        "cache_shapes": [
+          [
+            [
+              1,
+              1,
+              2053,
+              128
+            ],
+            [
+              1,
+              1,
+              2053,
+              128
+            ]
+          ],
+          [
+            [
+              1,
+              1,
+              2053,
+              128
+            ],
+            [
+              1,
+              1,
+              2053,
+              128
+            ]
+          ]
+        ],
+        "cuda_memory_measured": true,
+        "frozen_model_state_unchanged": true,
+        "frozen_parameter_gradients_absent": true,
+        "gradient_chunk_counters": null,
+        "input_sha256": {
+          "embeddings": "af488fda09b7a71a6a9a4bada790c63c54d5c68e63cd4f8da346cabce166f03b",
+          "labels": "5664182687a410ffca588b3b838e245bc0e6d562ac1d43e0f663b3e318e8ef55",
+          "mask": "180cc090afe0a20ad8c38bc43848a78324fd80ccd72f21e53ba8a6769a071e79",
+          "positions": "0b8168fb087fb06f5465cc7137b6af7a8254fad44748afe289545b0524ad892d"
+        },
+        "installation": null,
+        "logits_device": "cuda:1",
+        "memory": {
+          "after_gradient": {
+            "cuda:1": {
+              "allocated": 22990336,
+              "max_allocated": 58798080,
+              "max_reserved": 69206016,
+              "reserved": 69206016
+            },
+            "cuda:2": {
+              "allocated": 18746880,
+              "max_allocated": 57707520,
+              "max_reserved": 69206016,
+              "reserved": 69206016
+            }
+          },
+          "after_no_grad": {
+            "cuda:1": {
+              "allocated": 19831808,
+              "max_allocated": 45142016,
+              "max_reserved": 69206016,
+              "reserved": 69206016
+            },
+            "cuda:2": {
+              "allocated": 18746880,
+              "max_allocated": 45125120,
+              "max_reserved": 69206016,
+              "reserved": 69206016
+            }
+          },
+          "before_gradient": {
+            "cuda:1": {
+              "allocated": 20882944,
+              "max_allocated": 20882944,
+              "max_reserved": 69206016,
+              "reserved": 69206016
+            },
+            "cuda:2": {
+              "allocated": 18746880,
+              "max_allocated": 18746880,
+              "max_reserved": 69206016,
+              "reserved": 69206016
+            }
+          },
+          "before_no_grad": {
+            "cuda:1": {
+              "allocated": 19831808,
+              "max_allocated": 19831808,
+              "max_reserved": 44040192,
+              "reserved": 44040192
+            },
+            "cuda:2": {
+              "allocated": 18746880,
+              "max_allocated": 18746880,
+              "max_reserved": 44040192,
+              "reserved": 44040192
+            }
+          }
+        },
+        "model_config_sha256": "881b1d631e14a862672c536c6705a21b53e1b24300afa0732f34b2fccc7f2b1f",
+        "model_state_sha256": "9367500396264647926dbdc3b1ede227b1698fea8e5d003f8b27fdcf4c3ffd03",
+        "no_grad_chunk_counters": null,
+        "placement": {
+          "lm_head": {
+            "execution_device": "cuda:2",
+            "hook": "AlignDevicesHook",
+            "parameter_devices": [
+              "cuda:2"
+            ]
+          },
+          "model.embed_tokens": {
+            "execution_device": "cuda:1",
+            "hook": "AlignDevicesHook",
+            "parameter_devices": [
+              "cuda:1"
+            ]
+          },
+          "model.layers.0": {
+            "execution_device": "cuda:1",
+            "hook": "AlignDevicesHook",
+            "parameter_devices": [
+              "cuda:1"
+            ]
+          },
+          "model.layers.1": {
+            "execution_device": "cuda:2",
+            "hook": "AlignDevicesHook",
+            "parameter_devices": [
+              "cuda:2"
+            ]
+          },
+          "model.norm": {
+            "execution_device": "cuda:2",
+            "hook": "AlignDevicesHook",
+            "parameter_devices": [
+              "cuda:2"
+            ]
+          },
+          "model.rotary_emb": {
+            "execution_device": "cuda:1",
+            "hook": "AlignDevicesHook",
+            "parameter_devices": []
+          }
+        },
+        "variant": "native",
+        "verified_installation": null
+      }
+    },
+    "config": {
+      "length": 2053,
+      "precision": "bf16",
+      "seed": 2026101020
+    },
+    "configuration": 7,
+    "stage": "fixed_matrix"
+  },
+  "public_model_capacity_verified": false,
+  "schema_version": "long-context-qwen-mlp-chunk-qualification/v2",
+  "scientific_quality_result": false,
+  "status": "partial",
+  "tensor_values_exported": false,
+  "tiny_random_models_only": true,
+  "tolerance_relaxation": false,
+  "training_admissible": false
+}

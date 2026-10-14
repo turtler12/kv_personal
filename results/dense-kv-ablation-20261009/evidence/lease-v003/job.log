@@ -1,0 +1,104 @@
+{"time": 1791597153.8846996, "phase": "loading-receiver", "target": "H0.6"}
+`torch_dtype` is deprecated! Use `dtype` instead!
+{"time": 1791597161.10061, "phase": "evaluating", "pair": "H1.7-to-H0.6", "row": 16, "total": 128}
+{"time": 1791597163.7240624, "phase": "evaluating", "pair": "H1.7-to-H0.6", "row": 32, "total": 128}
+{"time": 1791597166.3934407, "phase": "evaluating", "pair": "H1.7-to-H0.6", "row": 48, "total": 128}
+{"time": 1791597169.460402, "phase": "evaluating", "pair": "H1.7-to-H0.6", "row": 64, "total": 128}
+{"time": 1791597174.1485405, "phase": "evaluating", "pair": "H1.7-to-H0.6", "row": 80, "total": 128}
+{"time": 1791597178.3720045, "phase": "evaluating", "pair": "H1.7-to-H0.6", "row": 96, "total": 128}
+{"time": 1791597180.8080914, "phase": "evaluating", "pair": "H1.7-to-H0.6", "row": 112, "total": 128}
+{"time": 1791597183.2932146, "phase": "evaluating", "pair": "H1.7-to-H0.6", "row": 128, "total": 128}
+{"time": 1791597183.3943362, "phase": "pair-complete", "pair": "H1.7-to-H0.6"}
+{"time": 1791597183.48822, "phase": "loading-receiver", "target": "H1.7"}
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards: 100%|██████████| 2/2 [00:00<00:00, 90.43it/s]
+{"time": 1791597190.4501595, "phase": "evaluating", "pair": "H0.6-to-H1.7", "row": 16, "total": 128}
+{"time": 1791597192.8628657, "phase": "evaluating", "pair": "H0.6-to-H1.7", "row": 32, "total": 128}
+{"time": 1791597195.3501635, "phase": "evaluating", "pair": "H0.6-to-H1.7", "row": 48, "total": 128}
+{"time": 1791597198.0799391, "phase": "evaluating", "pair": "H0.6-to-H1.7", "row": 64, "total": 128}
+{"time": 1791597201.6742458, "phase": "evaluating", "pair": "H0.6-to-H1.7", "row": 80, "total": 128}
+{"time": 1791597204.9511166, "phase": "evaluating", "pair": "H0.6-to-H1.7", "row": 96, "total": 128}
+{"time": 1791597207.126699, "phase": "evaluating", "pair": "H0.6-to-H1.7", "row": 112, "total": 128}
+{"time": 1791597209.3492932, "phase": "evaluating", "pair": "H0.6-to-H1.7", "row": 128, "total": 128}
+{"time": 1791597209.4332166, "phase": "pair-complete", "pair": "H0.6-to-H1.7"}
+{"time": 1791597213.73924, "phase": "evaluating", "pair": "H4-to-H1.7", "row": 16, "total": 128}
+{"time": 1791597215.6368082, "phase": "evaluating", "pair": "H4-to-H1.7", "row": 32, "total": 128}
+{"time": 1791597217.5709286, "phase": "evaluating", "pair": "H4-to-H1.7", "row": 48, "total": 128}
+{"time": 1791597219.742643, "phase": "evaluating", "pair": "H4-to-H1.7", "row": 64, "total": 128}
+{"time": 1791597222.6635816, "phase": "evaluating", "pair": "H4-to-H1.7", "row": 80, "total": 128}
+{"time": 1791597225.3636699, "phase": "evaluating", "pair": "H4-to-H1.7", "row": 96, "total": 128}
+{"time": 1791597227.0949929, "phase": "evaluating", "pair": "H4-to-H1.7", "row": 112, "total": 128}
+{"time": 1791597228.8769965, "phase": "evaluating", "pair": "H4-to-H1.7", "row": 128, "total": 128}
+{"time": 1791597228.9789186, "phase": "pair-complete", "pair": "H4-to-H1.7"}
+{"time": 1791597229.0843563, "phase": "loading-receiver", "target": "H4"}
+Loading checkpoint shards:   0%|          | 0/3 [00:00<?, ?it/s]Loading checkpoint shards: 100%|██████████| 3/3 [00:00<00:00, 120.60it/s]
+{"time": 1791597237.3248196, "phase": "evaluating", "pair": "H1.7-to-H4", "row": 16, "total": 128}
+{"time": 1791597240.2647173, "phase": "evaluating", "pair": "H1.7-to-H4", "row": 32, "total": 128}
+{"time": 1791597243.2406602, "phase": "evaluating", "pair": "H1.7-to-H4", "row": 48, "total": 128}
+{"time": 1791597246.5598333, "phase": "evaluating", "pair": "H1.7-to-H4", "row": 64, "total": 128}
+{"time": 1791597250.9100447, "phase": "evaluating", "pair": "H1.7-to-H4", "row": 80, "total": 128}
+{"time": 1791597254.9440916, "phase": "evaluating", "pair": "H1.7-to-H4", "row": 96, "total": 128}
+{"time": 1791597257.6421697, "phase": "evaluating", "pair": "H1.7-to-H4", "row": 112, "total": 128}
+{"time": 1791597260.3762987, "phase": "evaluating", "pair": "H1.7-to-H4", "row": 128, "total": 128}
+{"time": 1791597260.4795544, "phase": "pair-complete", "pair": "H1.7-to-H4"}
+{"time": 1791597265.9136643, "phase": "evaluating", "pair": "H8-to-H4", "row": 16, "total": 128}
+{"time": 1791597268.2034276, "phase": "evaluating", "pair": "H8-to-H4", "row": 32, "total": 128}
+{"time": 1791597270.5301945, "phase": "evaluating", "pair": "H8-to-H4", "row": 48, "total": 128}
+{"time": 1791597273.061141, "phase": "evaluating", "pair": "H8-to-H4", "row": 64, "total": 128}
+{"time": 1791597276.4284582, "phase": "evaluating", "pair": "H8-to-H4", "row": 80, "total": 128}
+{"time": 1791597279.5679293, "phase": "evaluating", "pair": "H8-to-H4", "row": 96, "total": 128}
+{"time": 1791597281.6789558, "phase": "evaluating", "pair": "H8-to-H4", "row": 112, "total": 128}
+{"time": 1791597283.8183606, "phase": "evaluating", "pair": "H8-to-H4", "row": 128, "total": 128}
+{"time": 1791597283.9122562, "phase": "pair-complete", "pair": "H8-to-H4"}
+{"time": 1791597284.039142, "phase": "loading-receiver", "target": "H8"}
+Loading checkpoint shards:   0%|          | 0/5 [00:00<?, ?it/s]Loading checkpoint shards: 100%|██████████| 5/5 [00:00<00:00, 196.59it/s]
+{"time": 1791597293.868375, "phase": "evaluating", "pair": "H4-to-H8", "row": 16, "total": 128}
+{"time": 1791597296.9069638, "phase": "evaluating", "pair": "H4-to-H8", "row": 32, "total": 128}
+{"time": 1791597299.982733, "phase": "evaluating", "pair": "H4-to-H8", "row": 48, "total": 128}
+{"time": 1791597303.4479635, "phase": "evaluating", "pair": "H4-to-H8", "row": 64, "total": 128}
+{"time": 1791597308.0862284, "phase": "evaluating", "pair": "H4-to-H8", "row": 80, "total": 128}
+{"time": 1791597312.4121487, "phase": "evaluating", "pair": "H4-to-H8", "row": 96, "total": 128}
+{"time": 1791597315.2000735, "phase": "evaluating", "pair": "H4-to-H8", "row": 112, "total": 128}
+{"time": 1791597318.020029, "phase": "evaluating", "pair": "H4-to-H8", "row": 128, "total": 128}
+{"time": 1791597318.1242301, "phase": "pair-complete", "pair": "H4-to-H8"}
+{"time": 1791597323.560143, "phase": "evaluating", "pair": "H14-to-H8", "row": 16, "total": 128}
+{"time": 1791597325.8813248, "phase": "evaluating", "pair": "H14-to-H8", "row": 32, "total": 128}
+{"time": 1791597328.2427995, "phase": "evaluating", "pair": "H14-to-H8", "row": 48, "total": 128}
+{"time": 1791597330.8644776, "phase": "evaluating", "pair": "H14-to-H8", "row": 64, "total": 128}
+{"time": 1791597334.4082344, "phase": "evaluating", "pair": "H14-to-H8", "row": 80, "total": 128}
+{"time": 1791597337.673816, "phase": "evaluating", "pair": "H14-to-H8", "row": 96, "total": 128}
+{"time": 1791597339.8145697, "phase": "evaluating", "pair": "H14-to-H8", "row": 112, "total": 128}
+{"time": 1791597341.9951427, "phase": "evaluating", "pair": "H14-to-H8", "row": 128, "total": 128}
+{"time": 1791597342.0904822, "phase": "pair-complete", "pair": "H14-to-H8"}
+{"time": 1791597342.2260373, "phase": "loading-receiver", "target": "H14"}
+Loading checkpoint shards:   0%|          | 0/8 [00:00<?, ?it/s]Loading checkpoint shards: 100%|██████████| 8/8 [00:00<00:00, 273.21it/s]
+{"time": 1791597355.3905947, "phase": "evaluating", "pair": "H8-to-H14", "row": 16, "total": 128}
+{"time": 1791597358.6759605, "phase": "evaluating", "pair": "H8-to-H14", "row": 32, "total": 128}
+{"time": 1791597362.0029051, "phase": "evaluating", "pair": "H8-to-H14", "row": 48, "total": 128}
+{"time": 1791597365.701914, "phase": "evaluating", "pair": "H8-to-H14", "row": 64, "total": 128}
+{"time": 1791597370.641694, "phase": "evaluating", "pair": "H8-to-H14", "row": 80, "total": 128}
+{"time": 1791597375.3212173, "phase": "evaluating", "pair": "H8-to-H14", "row": 96, "total": 128}
+{"time": 1791597378.3156672, "phase": "evaluating", "pair": "H8-to-H14", "row": 112, "total": 128}
+{"time": 1791597381.3562346, "phase": "evaluating", "pair": "H8-to-H14", "row": 128, "total": 128}
+{"time": 1791597381.4454062, "phase": "pair-complete", "pair": "H8-to-H14"}
+{"time": 1791597387.7643752, "phase": "evaluating", "pair": "H32-to-H14", "row": 16, "total": 128}
+{"time": 1791597390.5262246, "phase": "evaluating", "pair": "H32-to-H14", "row": 32, "total": 128}
+{"time": 1791597393.3587773, "phase": "evaluating", "pair": "H32-to-H14", "row": 48, "total": 128}
+{"time": 1791597396.518538, "phase": "evaluating", "pair": "H32-to-H14", "row": 64, "total": 128}
+{"time": 1791597401.0757515, "phase": "evaluating", "pair": "H32-to-H14", "row": 80, "total": 128}
+{"time": 1791597405.232773, "phase": "evaluating", "pair": "H32-to-H14", "row": 96, "total": 128}
+{"time": 1791597407.6921856, "phase": "evaluating", "pair": "H32-to-H14", "row": 112, "total": 128}
+{"time": 1791597410.195758, "phase": "evaluating", "pair": "H32-to-H14", "row": 128, "total": 128}
+{"time": 1791597410.3010786, "phase": "pair-complete", "pair": "H32-to-H14"}
+{"time": 1791597410.5012362, "phase": "loading-receiver", "target": "H32"}
+Loading checkpoint shards:   0%|          | 0/17 [00:00<?, ?it/s]Loading checkpoint shards: 100%|██████████| 17/17 [00:00<00:00, 338.84it/s]
+{"time": 1791597441.7386096, "phase": "evaluating", "pair": "H14-to-H32", "row": 16, "total": 128}
+{"time": 1791597446.5782616, "phase": "evaluating", "pair": "H14-to-H32", "row": 32, "total": 128}
+{"time": 1791597451.4680376, "phase": "evaluating", "pair": "H14-to-H32", "row": 48, "total": 128}
+{"time": 1791597456.8708024, "phase": "evaluating", "pair": "H14-to-H32", "row": 64, "total": 128}
+{"time": 1791597463.9885535, "phase": "evaluating", "pair": "H14-to-H32", "row": 80, "total": 128}
+{"time": 1791597470.7412832, "phase": "evaluating", "pair": "H14-to-H32", "row": 96, "total": 128}
+{"time": 1791597475.180043, "phase": "evaluating", "pair": "H14-to-H32", "row": 112, "total": 128}
+{"time": 1791597479.7827427, "phase": "evaluating", "pair": "H14-to-H32", "row": 128, "total": 128}
+{"time": 1791597479.8866746, "phase": "pair-complete", "pair": "H14-to-H32"}
+{"time": 1791597480.2367785, "phase": "complete", "pairs": 10}
+[W1010 01:58:00.315729138 AllocatorConfig.cpp:28] Warning: PYTORCH_CUDA_ALLOC_CONF is deprecated, use PYTORCH_ALLOC_CONF instead (function operator())

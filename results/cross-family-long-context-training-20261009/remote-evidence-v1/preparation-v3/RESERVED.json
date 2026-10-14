@@ -1,0 +1,12 @@
+{
+  "config_content_sha256": "20268455a22117559638212d1e3cd4e0c1bcf2fbb9a1f7258fdfc0bba2defda7",
+  "runtime": {
+    "maximum_pending_tasks": 32,
+    "preparation_workers": 16,
+    "process_start_method": "spawn",
+    "shared_tokenizer_threads": false
+  },
+  "schema_version": "scale72-long-context-preparation/v1",
+  "source_manifest_sha256": "719d430ea264803290f37aedf75d81483265aba867bf70ce4099a6e319de9b3d",
+  "started_at": 1791517215.7176154
+}

@@ -1,0 +1,39 @@
+{
+  "checks": {
+    "amplitude_max_abs_error": 2.384185791015625e-07,
+    "dense_selected_cos_max_abs_error": 0.0,
+    "dense_selected_sin_max_abs_error": 0.0,
+    "direct_key_roundtrip_max_abs_error": 2.384185791015625e-07,
+    "native_rebuilt_suffix_logits_max_abs_error": 5.364418029785156e-07
+  },
+  "limitations": [
+    "Random tiny CPU geometry validates RoPE/cache reconstruction mechanics only.",
+    "It does not establish Qwen2.5-72B long-context accuracy, capacity, training quality, or mapper generalization.",
+    "No model checkpoint, remote artifact, GPU, or 64K model forward was used."
+  ],
+  "runtime": {
+    "device": "cpu",
+    "torch": "2.9.1",
+    "transformers": "4.57.3"
+  },
+  "sources": [
+    "https://huggingface.co/Qwen/Qwen2.5-72B-Instruct/blob/1793d8dc84ca3da170f80213bdb82b082f9a65c0/config.json",
+    "https://huggingface.co/Qwen/Qwen2.5-72B-Instruct#processing-long-texts",
+    "https://huggingface.co/docs/transformers/internal/rope_utils"
+  ],
+  "status": "pass",
+  "tiny_geometry": {
+    "head_dim": 128,
+    "hidden_size": 256,
+    "kv_heads": 1,
+    "layers": 2,
+    "q_heads": 2
+  },
+  "yarn": {
+    "attention_scaling": 1.0693147180559945,
+    "factor": 2.0,
+    "max_position_embeddings": 65536,
+    "original_max_position_embeddings": 32768,
+    "tested_max_position": 65535
+  }
+}

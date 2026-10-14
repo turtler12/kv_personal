@@ -1,0 +1,19 @@
+{
+  "named_new_cases": 100,
+  "passed": 100,
+  "failed": 0,
+  "skipped": 0,
+  "real_tokenizer_cases": 50,
+  "constructed_valid_cases": 30,
+  "invalid_input_cases": 20,
+  "real_cases_with_partial_overlap": 37,
+  "original_failure_snippets_with_partial_overlap": 22,
+  "runtime_suite_passed": 330,
+  "runtime_suite_skipped": 2,
+  "sha256": {
+    "research/tests/real_kv_transfer/fixtures/cross_family_unicode_offsets.json": "c6a4b0b4dfadb9ae7fc8a8aef78b5a346aa022bafe7381b7668a9cb15deb7cd3",
+    "research/tests/real_kv_transfer/test_cross_family_alignment_cases100.py": "dfdda14dbd95e95bf79b12c7cc5230c86c5ca94406f3a5bd07d334b65d405232",
+    "results/cross-family-alignment-fix-20261012/tests100/junit.xml": "d0db0707f11312d55d8144476b6167b40f9d5d272516eb2cae69d0421c855b9d",
+    "results/cross-family-alignment-fix-20261012/tests100/runtime-junit.xml": "8b82d480b11813f5b7768e2aee56bba0ca001b9505fd143970697015d040e06a"
+  }
+}

@@ -1,0 +1,232 @@
+{
+  "arc": {
+    "frozen_parser_sha256": "33fd877792162df82e3c359289cae320b9cd034dd438bae94559ffa8791f79be",
+    "identity": {
+      "checkpoint": {
+        "bytes": 704755515,
+        "path": "/home/ubuntu/kv-paper-replication-20261008/runs/kvlingo-paper-seed44-v002/stage2-last.pt",
+        "sha256": "23776d6da6635508e94e3ca7e43ec91baa64839e547b26bec728415f6ce5055b",
+        "training_seed": 44
+      },
+      "code": {
+        "benchmark_arc_sha256": "33fd877792162df82e3c359289cae320b9cd034dd438bae94559ffa8791f79be",
+        "kvlingo_helpers_sha256": "fc71d49c019f3e812fa46e89bae2792021de50eb59cc83aea88af36f65d1d163"
+      },
+      "data": {
+        "cases": {
+          "bytes": 784571,
+          "path": "/home/ubuntu/kv-paper-replication-20261008/data/arc-challenge-v002.jsonl",
+          "sha256": "93aeb4002ab739c518c084f6cfe339bc2dd0d0a16706cc6ba7df32e08278041a"
+        },
+        "manifest_sha256": "0a04546accbc39abc8c40143b51ed56805101d2ac4cba74db02ca4c7183bdcc9",
+        "resolved_revision": "210d026faf9955653af8916fad021475a3f00453"
+      },
+      "models": {
+        "source": {
+          "files": [
+            {
+              "bytes": 1570,
+              "path": ".gitattributes",
+              "sha256": "34448b82c17d60fec9b65b1f093c115ddbaadc04beb1b0140b6bfed2e012a930"
+            },
+            {
+              "bytes": 11343,
+              "path": "LICENSE",
+              "sha256": "832dd9e00a68dd83b3c3fb9f5588dad7dcf337a0db50f7d9483f310cd292e92e"
+            },
+            {
+              "bytes": 13965,
+              "path": "README.md",
+              "sha256": "1ab64a26fcb3b461423b89a433a8c858f1bf8d4086f979cbb3ff878d47cf20e9"
+            },
+            {
+              "bytes": 726,
+              "path": "config.json",
+              "sha256": "660db3b73d788119c04535e48cf9be5f55bc3100841a718637ae695b442f27dd"
+            },
+            {
+              "bytes": 239,
+              "path": "generation_config.json",
+              "sha256": "2325da0f15bb848e018c5ae071b7943332e9f871d6b60e2ed22ca97d4cb993d2"
+            },
+            {
+              "bytes": 1671853,
+              "path": "merges.txt",
+              "sha256": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5"
+            },
+            {
+              "bytes": 1503300328,
+              "path": "model.safetensors",
+              "sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"
+            },
+            {
+              "bytes": 11422654,
+              "path": "tokenizer.json",
+              "sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4"
+            },
+            {
+              "bytes": 9732,
+              "path": "tokenizer_config.json",
+              "sha256": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101"
+            },
+            {
+              "bytes": 2776833,
+              "path": "vocab.json",
+              "sha256": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+            }
+          ],
+          "resolved_path": "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-0.6B/snapshots/c1899de289a04d12100db370d81485cdf75e47ca",
+          "tree_sha256": "46da97b16354744e00bbaf5a705eb3d9e5ba22d003a50420ce2a2378601178d5"
+        },
+        "target": {
+          "files": [
+            {
+              "bytes": 726,
+              "path": "config.json",
+              "sha256": "1ddb5b89ebc90dcb417a45c213d818577e65976454d29385c8f6140771d95197"
+            },
+            {
+              "bytes": 239,
+              "path": "generation_config.json",
+              "sha256": "2325da0f15bb848e018c5ae071b7943332e9f871d6b60e2ed22ca97d4cb993d2"
+            },
+            {
+              "bytes": 1671853,
+              "path": "merges.txt",
+              "sha256": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5"
+            },
+            {
+              "bytes": 3441185608,
+              "path": "model-00001-of-00002.safetensors",
+              "sha256": "169ad53ec313c3a34b06c0809216e4fc072cce444a5d4ff2b59690d064130ed5"
+            },
+            {
+              "bytes": 622329984,
+              "path": "model-00002-of-00002.safetensors",
+              "sha256": "912becff8d60672aa8628ef08c05898d9adf17c2ad4ae3caf99b065622fdeff9"
+            },
+            {
+              "bytes": 25605,
+              "path": "model.safetensors.index.json",
+              "sha256": "0d660e94b165eb912669a5249dff44b83188c4777a07ddb9611fb78d91b0578d"
+            },
+            {
+              "bytes": 11422654,
+              "path": "tokenizer.json",
+              "sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4"
+            },
+            {
+              "bytes": 9732,
+              "path": "tokenizer_config.json",
+              "sha256": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101"
+            },
+            {
+              "bytes": 2776833,
+              "path": "vocab.json",
+              "sha256": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+            }
+          ],
+          "resolved_path": "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-1.7B/snapshots/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+          "tree_sha256": "7234322057d3d007cd8876d714e836e4849c56b00b5d9763f322603b05e7e8ec"
+        }
+      },
+      "protocol": {
+        "attention_backend": "sdpa",
+        "decoding": "greedy",
+        "evaluation_seed": 42,
+        "limit": null,
+        "max_new_tokens": 1024,
+        "prompt_budget": 3072,
+        "prompt_version": "arc-challenge-zero-shot-label-v1"
+      },
+      "schema": "kvlingo-arc-run-identity.v1"
+    },
+    "metadata": {
+      "bytes": 5303,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/paper-replication-20261008/kvlingo-paper-seed44-v002/arc-predictions.jsonl.metadata.json",
+      "sha256": "261cad89a61c18e371d197fc97bf81d3cf172ca864fa0404a0fabe6b91db7b45"
+    },
+    "predictions": {
+      "bytes": 781642,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/paper-replication-20261008/kvlingo-paper-seed44-v002/arc-predictions.jsonl",
+      "sha256": "554822ee63c250c7e7db0b0c07005f5741e47764964b52e0e9541e176f97749f"
+    },
+    "report": {
+      "bytes": 6877,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/paper-replication-20261008/kvlingo-paper-seed44-v002/arc-report.json",
+      "sha256": "b5edb4e7afc582a2eb5535336871294bfffe1f2570a1cc6d601e27976e74c726"
+    },
+    "reported_scores_match": true,
+    "rescored": {
+      "accuracy": {
+        "mapped": 0.46331058020477817,
+        "native": 0.6663822525597269
+      },
+      "bootstrap": {
+        "samples": 10000,
+        "seed": 42
+      },
+      "correct": {
+        "mapped": 543,
+        "native": 781
+      },
+      "count": 1172,
+      "mapped_minus_native": -0.2030716723549488,
+      "mapped_minus_native_paired_bootstrap_95_ci": [
+        -0.2363481228668942,
+        -0.1680887372013652
+      ],
+      "mapped_receiver_context_prefill_tokens": 0,
+      "parse_status": {
+        "mapped": {
+          "parsed": 1172
+        },
+        "native": {
+          "parsed": 1172
+        }
+      }
+    }
+  },
+  "cases": {
+    "bytes": 784571,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/paper-replication-20261008/arc-challenge-v002.jsonl",
+    "sha256": "93aeb4002ab739c518c084f6cfe339bc2dd0d0a16706cc6ba7df32e08278041a"
+  },
+  "checkpoint": {
+    "bytes": 704755515,
+    "cuda_initialized": false,
+    "dataset_sha256": "e0d2aa8223ec6e43ca137e81336678ab7d652ade92e23ba2cc3b2823e3889779",
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/paper-replication-20261008/checkpoints/kvlingo-seed44.pt",
+    "sha256": "23776d6da6635508e94e3ca7e43ec91baa64839e547b26bec728415f6ce5055b",
+    "stage": "stage2",
+    "training_seed": 44,
+    "training_update": 5000,
+    "validation_examples": 64,
+    "validation_split": "dev"
+  },
+  "evaluation": {
+    "bytes": 192048,
+    "cache_controls": {
+      "all_native_and_reconstructed_caches_advanced": true,
+      "all_native_cache_controls_passed": true,
+      "all_reconstructed_caches_exact": true,
+      "all_reconstructed_suffix_logits_exact": true,
+      "all_suffix_calls_consumed_cache": true
+    },
+    "examples": 64,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/paper-replication-20261008/kvlingo-paper-seed44-v002/evaluation.json",
+    "sha256": "072db4643439536f29f8a06d6c6fbe7822d4c33618f35552e893dd8fb62f36a2"
+  },
+  "protocol_qualification": {
+    "decoding": "greedy",
+    "mapped_receiver_context_prefill_tokens": 0,
+    "max_new_tokens": 1024,
+    "native_accuracy_preserved_as_observed_baseline": 0.6663822525597269,
+    "no_post_hoc_protocol_tuning": true,
+    "prompt_budget_tokens": 3072
+  },
+  "schema": "kvlingo-seed-artifact-verification.v1",
+  "scope": "full-arc-challenge-test",
+  "seed": 44,
+  "verified": true
+}

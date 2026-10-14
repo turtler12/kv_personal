@@ -1,0 +1,41 @@
+{
+  "version": "src-v004",
+  "prepared_at": "2026-10-14T00:57:04.670565+00:00",
+  "destination_host": "ubuntu@68.209.73.165",
+  "destination_directory": "/home/ubuntu/qwen-ministral-long-context-20261007/src-v004",
+  "files": {
+    "experiment.py": "4c0198735b97aa9535a6d06ca0bfd64107dd04fa946c47a8328fc410aa167993",
+    "modeling.py": "2ed695dd932ba244f2c7253c54b40c6598cc3f38fd4c722edec64f1024862905",
+    "tokenization.py": "b30cf9307a1b8139a11bd46a13200cffd1aa6a2b64d9740b1e91d9ffe8945677",
+    "chat_protocol.py": "5f71ecbf59d7b09620e7f8fa558331d4952ab37a4ab049395e675994647c03f7",
+    "data.py": "1380f4daed27b16178a97427b9cca4f2b59cee9b0db8d4b28c42e14dd0a2aaee",
+    "natural_data.py": "3e829632fd1f9def0edeb0dba6b8bdb56c3a787467a9e51e1e698e10f8e7159b",
+    "run_stage.py": "a8a16dafb083479597526314bc3b0c702820f32024fbc41556f7772277b11670"
+  },
+  "purpose": "paired-context budget and native answer-format fixes; inference-memory instrumentation; natural-document controls and source baseline; independent synthetic budget/index schedules and mixed natural/synthetic sampling",
+  "uploaded": false,
+  "approval_required": "New main-transfer payload; historical rejection unresolved by source64-only approval.",
+  "archive": "results/qwen-ministral-long-context-20261007/deployment-bundles/src-v004-lily.tar.gz",
+  "archive_bytes": 31363,
+  "archive_sha256": "80aeda8d86608575ee0b9645b6d0fa6678dc47bea2eb16471c26b4c74fe4811a",
+  "new_files_relative_to_source64": [
+    "experiment.py",
+    "natural_data.py",
+    "run_stage.py"
+  ],
+  "shared_files_identical_to_source64": [
+    "modeling.py",
+    "tokenization.py",
+    "chat_protocol.py",
+    "data.py"
+  ],
+  "local_validation": {
+    "pytest_passed": 156,
+    "skipped": 1,
+    "seconds": 13.2,
+    "skip_reason": "Ministral model version unavailable in local Transformers4; remote Transformers5 supports it"
+  },
+  "checkpoint_exported": false,
+  "models_or_data_included": false,
+  "gpu_job_launched": false
+}

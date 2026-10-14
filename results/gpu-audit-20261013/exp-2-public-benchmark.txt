@@ -1,0 +1,112 @@
+total 2751984
+drwxrwxr-x 3 ubuntu ubuntu       4096 Oct 13 03:46 preparation-timing-fixed
+-rw-r--r-- 1 ubuntu ubuntu      11596 Oct 13 03:45 preparation-timing-package.tar.gz
+-rw-rw-r-- 1 ubuntu ubuntu      11030 Oct 12 01:04 offset-diagnostics.json
+-rw-rw-r-- 1 ubuntu ubuntu    2290599 Oct 12 01:03 evidence.tar.gz
+-rw-rw-r-- 1 ubuntu ubuntu       1853 Oct 12 01:03 evidence-sha256.json
+-rw-rw-r-- 1 ubuntu ubuntu         16 Oct 12 01:03 launcher-exit-v2.json
+drwxrwxr-x 2 ubuntu ubuntu       4096 Oct 12 01:03 gpu-run-v2
+drwxrwxr-x 2 ubuntu ubuntu       4096 Oct 12 01:03 evaluation-v2
+-rw-r--r-- 1 ubuntu ubuntu       2260 Oct 12 01:02 diagnose_offsets.py
+-rw-r--r-- 1 ubuntu ubuntu       1524 Oct 12 00:57 collect_results.py
+-rw-rw-r-- 1 ubuntu ubuntu       1321 Oct 12 00:52 launch-v2.json
+-rw-rw-r-- 1 ubuntu ubuntu       3255 Oct 12 00:52 runtime-versions-v2.txt
+-rw-rw-r-- 1 ubuntu ubuntu          0 Oct 12 00:52 launcher-v2.log
+-rw-r--r-- 1 ubuntu ubuntu       2342 Oct 12 00:52 run_benchmark.py
+-rw-rw-r-- 1 ubuntu ubuntu         16 Oct 12 00:50 launcher-exit.json
+drwxrwxr-x 2 ubuntu ubuntu       4096 Oct 12 00:50 gpu-run-v1
+drwxrwxr-x 2 ubuntu ubuntu       4096 Oct 12 00:50 evaluation-v1
+-rw-rw-r-- 1 ubuntu ubuntu       1285 Oct 12 00:50 launch.json
+-rw-rw-r-- 1 ubuntu ubuntu       3254 Oct 12 00:50 runtime-versions.txt
+-rw-rw-r-- 1 ubuntu ubuntu          0 Oct 12 00:50 launcher.log
+drwxrwxr-x 2 ubuntu ubuntu       4096 Oct 12 00:50 prepared-final
+-rw-r--r-- 1 ubuntu ubuntu       2197 Oct 12 00:50 finalize_freeze.py
+-rw-r--r-- 1 ubuntu ubuntu      31737 Oct 12 00:50 evaluator-final.py
+-rw-rw-r-- 1 ubuntu ubuntu        546 Oct 12 00:50 prepare-parallel.log
+drwxrwxr-x 2 ubuntu ubuntu       4096 Oct 12 00:50 prepared-v2
+-rw-r--r-- 1 ubuntu ubuntu      31118 Oct 12 00:49 preparation-evaluator.py
+-rw-rw-r-- 1 ubuntu ubuntu       1433 Oct 12 00:46 prepare-v2.log
+-rw-rw-r-- 1 ubuntu ubuntu        159 Oct 12 00:46 prepare-v1-stopped.json
+-rw-r--r-- 1 ubuntu ubuntu       4757 Oct 12 00:42 PROTOCOL.md
+drwx------ 2 ubuntu ubuntu       4096 Oct 12 00:42 transfer-access
+-rw------- 1 ubuntu ubuntu         91 Oct 12 00:41 mapper.direct-v2.sha256
+-rw------- 1 ubuntu ubuntu 2814780726 Oct 12 00:41 mapper.pt
+-rw-rw-r-- 1 ubuntu ubuntu          0 Oct 12 00:40 direct-transfer-v2.log
+-rw-rw-r-- 1 ubuntu ubuntu       6520 Oct 12 00:39 transfer-auth-debug.log
+-rw-rw-r-- 1 ubuntu ubuntu        126 Oct 12 00:38 direct-transfer.log
+-rw-rw-r-- 1 ubuntu ubuntu       2889 Oct 12 00:37 prepare-v1.log
+drwxrwxr-x 4 ubuntu ubuntu       4096 Oct 12 00:36 source
+-rw-r--r-- 1 ubuntu ubuntu      16951 Oct 12 00:36 runtime-source-manifest.json
+-rw-r--r-- 1 ubuntu ubuntu     679953 Oct 12 00:36 runtime-source.tar.gz
+-rw------- 1 ubuntu ubuntu        643 Oct 12 00:35 assets.json
+-rw-rw-r-- 1 ubuntu ubuntu       7319 Oct 12 00:35 bootstrap.log
+drwx------ 5 ubuntu ubuntu       4096 Oct 12 00:35 datasets
+drwx------ 5 ubuntu ubuntu       4096 Oct 12 00:34 models
+drwx------ 5 ubuntu ubuntu       4096 Oct 12 00:33 runtime
+-rw-r--r-- 1 ubuntu ubuntu        494 Oct 12 00:33 bootstrap.sh
+-rw-r--r-- 1 ubuntu ubuntu       1574 Oct 12 00:33 bootstrap.py
+2026-10-13 03:46:28.0767530600 6036 /home/ubuntu/kv-public-benchmarks-20261012/preparation-timing-fixed/report.json
+2026-10-13 03:46:28.0767530600 4913 /home/ubuntu/kv-public-benchmarks-20261012/preparation-timing-fixed/job.log
+2026-10-13 03:46:28.0737530910 107184 /home/ubuntu/kv-public-benchmarks-20261012/preparation-timing-fixed/observations.jsonl
+2026-10-13 03:45:53.3931107820 2170 /home/ubuntu/kv-public-benchmarks-20261012/preparation-timing-fixed/run.json
+2026-10-13 03:45:52.7411175060 11036 /home/ubuntu/kv-public-benchmarks-20261012/preparation-timing-fixed/benchmark_alignment/__pycache__/cross_family_alignment_fast.cpython-310.pyc
+2026-10-13 03:45:52.7391175270 8127 /home/ubuntu/kv-public-benchmarks-20261012/preparation-timing-fixed/benchmark_alignment/__pycache__/cross_family_alignment.cpython-310.pyc
+2026-10-13 03:45:52.7381175370 10293 /home/ubuntu/kv-public-benchmarks-20261012/preparation-timing-fixed/benchmark_alignment/__pycache__/cross_family_preprocessing.cpython-310.pyc
+2026-10-13 03:45:52.7361175580 192 /home/ubuntu/kv-public-benchmarks-20261012/preparation-timing-fixed/benchmark_alignment/__pycache__/__init__.cpython-310.pyc
+2026-10-13 03:45:39.2022571460 11596 /home/ubuntu/kv-public-benchmarks-20261012/preparation-timing-package.tar.gz
+2026-10-12 01:04:03.1056412230 11030 /home/ubuntu/kv-public-benchmarks-20261012/offset-diagnostics.json
+2026-10-12 01:03:50.9347681120 2290599 /home/ubuntu/kv-public-benchmarks-20261012/evidence.tar.gz
+2026-10-12 01:03:50.4067736160 1853 /home/ubuntu/kv-public-benchmarks-20261012/evidence-sha256.json
+2026-10-12 01:03:45.0288296850 16 /home/ubuntu/kv-public-benchmarks-20261012/launcher-exit-v2.json
+2026-10-12 01:03:45.0238297370 49 /home/ubuntu/kv-public-benchmarks-20261012/gpu-run-v2/exit.json
+2026-10-12 01:03:43.3438472520 4389 /home/ubuntu/kv-public-benchmarks-20261012/evaluation-v2/report.json
+2026-10-12 01:03:43.3198475020 45579 /home/ubuntu/kv-public-benchmarks-20261012/gpu-run-v2/job.log
+2026-10-12 01:03:43.3188475130 421486 /home/ubuntu/kv-public-benchmarks-20261012/evaluation-v2/predictions.jsonl
+2026-10-12 01:02:47.9874271270 2260 /home/ubuntu/kv-public-benchmarks-20261012/diagnose_offsets.py
+2026-10-12 00:57:33.9687175630 1524 /home/ubuntu/kv-public-benchmarks-20261012/collect_results.py
+2026-10-12 00:53:54.1850195880 14405 /home/ubuntu/kv-public-benchmarks-20261012/evaluation-v2/controls.jsonl
+2026-10-12 00:53:54.1820196200 12068 /home/ubuntu/kv-public-benchmarks-20261012/evaluation-v2/control-arms.jsonl
+2026-10-12 00:52:30.0399000270 4461 /home/ubuntu/kv-public-benchmarks-20261012/evaluation-v2/run.json
+2026-10-12 00:52:24.6089568530 908 /home/ubuntu/kv-public-benchmarks-20261012/gpu-run-v2/launched.json
+2026-10-12 00:52:24.3739593120 1321 /home/ubuntu/kv-public-benchmarks-20261012/launch-v2.json
+2026-10-12 00:52:24.3309597610 3255 /home/ubuntu/kv-public-benchmarks-20261012/runtime-versions-v2.txt
+2026-10-12 00:52:21.5019893610 0 /home/ubuntu/kv-public-benchmarks-20261012/launcher-v2.log
+2026-10-12 00:52:16.0860460310 2342 /home/ubuntu/kv-public-benchmarks-20261012/run_benchmark.py
+2026-10-12 00:50:59.3188492730 16 /home/ubuntu/kv-public-benchmarks-20261012/launcher-exit.json
+2026-10-12 00:50:59.3138493260 49 /home/ubuntu/kv-public-benchmarks-20261012/gpu-run-v1/exit.json
+2026-10-12 00:50:58.6498562730 3259 /home/ubuntu/kv-public-benchmarks-20261012/gpu-run-v1/job.log
+2026-10-12 00:50:56.6658770330 4461 /home/ubuntu/kv-public-benchmarks-20261012/evaluation-v1/run.json
+2026-10-12 00:50:51.2489337120 908 /home/ubuntu/kv-public-benchmarks-20261012/gpu-run-v1/launched.json
+2026-10-12 00:50:51.0159361490 1285 /home/ubuntu/kv-public-benchmarks-20261012/launch.json
+2026-10-12 00:50:50.9719366100 3254 /home/ubuntu/kv-public-benchmarks-20261012/runtime-versions.txt
+2026-10-12 00:50:48.1439662010 0 /home/ubuntu/kv-public-benchmarks-20261012/launcher.log
+2026-10-12 00:50:40.4330468820 9957 /home/ubuntu/kv-public-benchmarks-20261012/prepared-final/manifest.json
+2026-10-12 00:50:40.4320468920 8478607 /home/ubuntu/kv-public-benchmarks-20261012/prepared-final/cases.jsonl
+2026-10-12 00:50:40.4320468920 389211 /home/ubuntu/kv-public-benchmarks-20261012/prepared-final/admissions.jsonl
+2026-10-12 00:50:40.1790495400 25467 /home/ubuntu/kv-public-benchmarks-20261012/source/research/__pycache__/public_cross_family_benchmark.cpython-310.pyc
+2026-10-12 00:50:40.1290500640 31737 /home/ubuntu/kv-public-benchmarks-20261012/source/research/public_cross_family_benchmark.py
+2026-10-12 00:50:32.3431313740 2197 /home/ubuntu/kv-public-benchmarks-20261012/finalize_freeze.py
+2026-10-12 00:50:29.3321627940 31737 /home/ubuntu/kv-public-benchmarks-20261012/evaluator-final.py
+2026-10-12 00:50:13.2243308780 546 /home/ubuntu/kv-public-benchmarks-20261012/prepare-parallel.log
+2026-10-12 00:50:13.1233319320 6126 /home/ubuntu/kv-public-benchmarks-20261012/prepared-v2/manifest.json
+2026-10-12 00:50:13.0973322030 389211 /home/ubuntu/kv-public-benchmarks-20261012/prepared-v2/admissions.jsonl
+2026-10-12 00:50:13.0863323180 8478607 /home/ubuntu/kv-public-benchmarks-20261012/prepared-v2/cases.jsonl
+2026-10-12 00:49:26.8638146470 31118 /home/ubuntu/kv-public-benchmarks-20261012/preparation-evaluator.py
+2026-10-12 00:46:23.3657294350 1433 /home/ubuntu/kv-public-benchmarks-20261012/prepare-v2.log
+2026-10-12 00:46:23.2287308650 159 /home/ubuntu/kv-public-benchmarks-20261012/prepare-v1-stopped.json
+2026-10-12 00:42:57.5328704740 4757 /home/ubuntu/kv-public-benchmarks-20261012/PROTOCOL.md
+2026-10-12 00:41:36.4547140960 91 /home/ubuntu/kv-public-benchmarks-20261012/mapper.direct-v2.sha256
+2026-10-12 00:41:26.3818189950 2814780726 /home/ubuntu/kv-public-benchmarks-20261012/mapper.pt
+2026-10-12 00:40:45.2112477480 0 /home/ubuntu/kv-public-benchmarks-20261012/direct-transfer-v2.log
+2026-10-12 00:39:49.2198308450 6520 /home/ubuntu/kv-public-benchmarks-20261012/transfer-auth-debug.log
+2026-10-12 00:38:36.6595864910 261 /home/ubuntu/kv-public-benchmarks-20261012/runtime/bin/f2py3.10
+2026-10-12 00:38:36.6595864910 261 /home/ubuntu/kv-public-benchmarks-20261012/runtime/bin/f2py3
+2026-10-12 00:38:36.6595864910 261 /home/ubuntu/kv-public-benchmarks-20261012/runtime/bin/f2py
+2026-10-12 00:38:30.2146536100 126 /home/ubuntu/kv-public-benchmarks-20261012/direct-transfer.log
+2026-10-12 00:38:15.3708081920 951 /home/ubuntu/kv-public-benchmarks-20261012/transfer-access/known_hosts
+2026-10-12 00:37:49.7450750600 2889 /home/ubuntu/kv-public-benchmarks-20261012/prepare-v1.log
+2026-10-12 00:36:30.9448951490 16951 /home/ubuntu/kv-public-benchmarks-20261012/runtime-source-manifest.json
+2026-10-12 00:36:30.5608991450 679953 /home/ubuntu/kv-public-benchmarks-20261012/runtime-source.tar.gz
+2026-10-12 00:35:54.6582727610 7319 /home/ubuntu/kv-public-benchmarks-20261012/bootstrap.log
+2026-10-12 00:35:54.6582727610 643 /home/ubuntu/kv-public-benchmarks-20261012/assets.json
+2026-10-12 00:35:53.9732798900 465490535 /home/ubuntu/kv-public-benchmarks-20261012/datasets/datasets--THUDM--LongBench-v2/blobs/15d61c22d92c96900b3c4948b6aeea218d3214b676a65df48e7b8555604c7fe2

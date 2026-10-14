@@ -1,0 +1,45 @@
+{
+  "timestamp": "2026-10-11T06:41:04.067946+00:00",
+  "status": "installation_repaired_activation_requires_genuine_session_restart",
+  "before_version": "0.20.2",
+  "installed_version": "0.21.8",
+  "backup_directory": "/Users/medha/.omx/backups/native-session-repair/20261011T063725Z",
+  "commands": [
+    "npm install -g oh-my-codex@0.21.8",
+    "omx setup --scope user",
+    "omx doctor"
+  ],
+  "config_preservation": {
+    "restored_namespaces": [
+      "projects",
+      "plugins",
+      "desktop",
+      "marketplaces",
+      "mcp_servers"
+    ],
+    "all_restored_values_match_backup": true,
+    "restored_outside_omx_marker": true,
+    "config_sha256": "7801a8804023662de9dbaba8fe4db9c7f21cbff83ff0dd12c23ccb82399f6449",
+    "intended_other_changes": [
+      "OMX notify/developer_instructions refreshed",
+      "obsolete features.child_agents_md removed",
+      "ephemeral tui.model_availability_nux removed"
+    ]
+  },
+  "hooks_json_unchanged": true,
+  "selected_pointer_unchanged": true,
+  "selected_session_id": "01a12986-e9c2-70c2-b7d6-e92d2a03783f",
+  "current_session_id": "01a11d71-54b6-7820-8a89-8454100d56fb",
+  "current_session_owner_exists": false,
+  "tests": {
+    "name": "upstream concurrent-session Stop ownership regressions",
+    "passed": 8,
+    "failed": 0
+  },
+  "prohibitions_observed": [
+    "No selected pointer edits",
+    "No fabricated owner sidecar or lifecycle event",
+    "No app restart or unrelated task interruption",
+    "No GPU experiments relaunched"
+  ]
+}

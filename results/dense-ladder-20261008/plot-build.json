@@ -1,0 +1,36 @@
+{
+  "cohorts": [
+    {
+      "artifacts": [
+        "summary.json",
+        "cells.csv",
+        "matrix-trained_pair-accuracy.png",
+        "matrix-trained_pair-accuracy.svg",
+        "matrix-trained_pair-delta-native.png",
+        "matrix-trained_pair-delta-native.svg",
+        "matrix-trained_pair-recovered-signal.png",
+        "matrix-trained_pair-recovered-signal.svg",
+        "matrix-zero_shot_weight_variant-accuracy.png",
+        "matrix-zero_shot_weight_variant-accuracy.svg",
+        "matrix-zero_shot_weight_variant-delta-native.png",
+        "matrix-zero_shot_weight_variant-delta-native.svg",
+        "matrix-zero_shot_weight_variant-recovered-signal.png",
+        "matrix-zero_shot_weight_variant-recovered-signal.svg",
+        "native-controls.png",
+        "native-controls.svg"
+      ],
+      "cohort": {
+        "metric_protocol": "teacher-forced-summed-logprob-v2",
+        "phase1_steps": 256,
+        "phase2_steps": 32,
+        "prompt_protocol": "qwen3-hybrid-canonical-chat-wire-v1",
+        "sample_manifest_sha": "d299a4d7153d3b96e21747ca64516c3d2c6238e9e329585e499669b367859463",
+        "study_type": "pilot"
+      },
+      "directory": "pilot__qwen3-hybrid-canonical-chat-wire-v1__teacher-forced-summed-logprob-v2__p1-256__p2-32__d299a4d7153d",
+      "schema": "dense-ladder-artifacts.v1",
+      "summary_sha256": "3984d4b0f851fcb5f9f771269345ae8aa378c9642508a9fbc291eb8fa93e52e7"
+    }
+  ],
+  "schema": "dense-ladder-build.v1"
+}

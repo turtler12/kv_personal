@@ -1,0 +1,45 @@
+# Linux, two peer-accessible GPUs on ONE host. Populate the required variables.
+# This is an operator reference, not a Baseten-managed decoder configuration.
+services:
+  decoder:
+    image: onetriangle-decoder-qwen14b:20261010
+    init: true
+    network_mode: host
+    ipc: host
+    user: "${RUN_UID:-1000}:${RUN_GID:-1000}"
+    environment:
+      CUDA_VISIBLE_DEVICES: "${DECODER_GPU_UUID:?set decoder GPU UUID}"
+      VLLM_CACHE_ROOT: /tmp/vllm-cache
+      TRITON_CACHE_DIR: /tmp/triton-cache
+    volumes:
+      - "${MODEL_HUB:?set pinned HF hub directory}:/model-cache/hub:ro"
+      - "${EXCHANGE:?set private empty exchange directory}:/exchange"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["${SOURCE_GPU_UUID}", "${DECODER_GPU_UUID}"]
+              capabilities: [gpu]
+    command: ["--exchange", "/exchange", "--tp", "1", "--allow-cuda-ipc"]
+  prefill:
+    image: onetriangle-prefill-qwen14b:20261010
+    init: true
+    network_mode: host
+    ipc: host
+    user: "${RUN_UID:-1000}:${RUN_GID:-1000}"
+    environment:
+      CUDA_VISIBLE_DEVICES: "${SOURCE_GPU_UUID:?set source GPU UUID}"
+      ONETRIANGLE_PD_API_KEY: "${ONETRIANGLE_PD_API_KEY:?set private endpoint key}"
+    volumes:
+      - "${MODEL_HUB}:/model-cache/hub:ro"
+      - "${EXCHANGE}:/exchange"
+      - "${MAPPER:?set pinned mapper checkpoint file}:/weights/mapper.pt:ro"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["${SOURCE_GPU_UUID}", "${DECODER_GPU_UUID}"]
+              capabilities: [gpu]
+    command: ["--checkpoint", "/weights/mapper.pt", "--exchange", "/exchange", "--decoder-url", "http://127.0.0.1:8791", "--transport", "cuda-ipc", "--decoder-tp", "1", "--host", "0.0.0.0"]

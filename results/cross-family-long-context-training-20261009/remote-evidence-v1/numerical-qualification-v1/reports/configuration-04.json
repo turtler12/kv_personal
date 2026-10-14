@@ -1,0 +1,3422 @@
+{
+  "bitwise_equivalence_claimed": false,
+  "capacity_verified": false,
+  "diagnostic_only": true,
+  "no_private_input_read": true,
+  "no_public_checkpoint_loaded": true,
+  "numerical_qualification_only": true,
+  "report": {
+    "bf16": {
+      "capture_checks": [
+        {
+          "capture_sha256": {
+            "source": "bf65b67db872016b771ef6367451864ae5f04c4d14aafb1dc408303ca9f12a62",
+            "target": "c47d2cb6e4c35544bd9a51a9b3500b59cc1d39c6d1575874507079852328cbbd"
+          },
+          "context": 0,
+          "source": {
+            "max_abs_error": 0.001953125,
+            "relative_l2_error": 0.00015096960273417164,
+            "shape": [
+              3,
+              7,
+              256
+            ],
+            "tolerance": {
+              "atol": 0.0001,
+              "relative_l2": 0.003,
+              "rtol": 0.01
+            }
+          },
+          "source_sparse_no_dense_verified": true,
+          "source_tokens": 11,
+          "sparse_edges": 14,
+          "target": {
+            "max_abs_error": 0.0,
+            "relative_l2_error": 0.0,
+            "shape": [
+              2,
+              7,
+              256
+            ],
+            "tolerance": {
+              "atol": 0.0001,
+              "relative_l2": 0.003,
+              "rtol": 0.01
+            }
+          },
+          "target_tokens": 7
+        },
+        {
+          "capture_sha256": {
+            "source": "b5ad631eb60a1b16d6f0b43f978606e84e4f199225ed055956c6c1057910126f",
+            "target": "21025611bdb14a62c5b315f7dade7656977650973018119a01c59c5cef8206b8"
+          },
+          "context": 1,
+          "source": {
+            "max_abs_error": 0.00390625,
+            "relative_l2_error": 0.0001916110317974954,
+            "shape": [
+              3,
+              9,
+              256
+            ],
+            "tolerance": {
+              "atol": 0.0001,
+              "relative_l2": 0.003,
+              "rtol": 0.01
+            }
+          },
+          "source_sparse_no_dense_verified": true,
+          "source_tokens": 14,
+          "sparse_edges": 18,
+          "target": {
+            "max_abs_error": 0.0,
+            "relative_l2_error": 0.0,
+            "shape": [
+              2,
+              9,
+              256
+            ],
+            "tolerance": {
+              "atol": 0.0001,
+              "relative_l2": 0.003,
+              "rtol": 0.01
+            }
+          },
+          "target_tokens": 9
+        },
+        {
+          "capture_sha256": {
+            "source": "56acb0fc43e60cd92d62d5c38b2e0b6d71a252186002b7f1f8c4a0c23ea07b7f",
+            "target": "9a240ab06ea8bdef81239b3083c6bff274af7abf03561cf38d3097dea1d7121c"
+          },
+          "context": 2,
+          "source": {
+            "max_abs_error": 0.0009765625,
+            "relative_l2_error": 5.821213915681654e-05,
+            "shape": [
+              3,
+              6,
+              256
+            ],
+            "tolerance": {
+              "atol": 0.0001,
+              "relative_l2": 0.003,
+              "rtol": 0.01
+            }
+          },
+          "source_sparse_no_dense_verified": true,
+          "source_tokens": 9,
+          "sparse_edges": 12,
+          "target": {
+            "max_abs_error": 0.0,
+            "relative_l2_error": 0.0,
+            "shape": [
+              2,
+              6,
+              256
+            ],
+            "tolerance": {
+              "atol": 0.0001,
+              "relative_l2": 0.003,
+              "rtol": 0.01
+            }
+          },
+          "target_tokens": 6
+        },
+        {
+          "capture_sha256": {
+            "source": "094cc6faf7433d2ac6a58145bcaf56549f5f950796fe63d75f126e73a892ed85",
+            "target": "68523917bd5d81cf31e12e7e97fec0387954efebd8a578aa10dba3ec3852f0ac"
+          },
+          "context": 3,
+          "source": {
+            "max_abs_error": 0.0001220703125,
+            "relative_l2_error": 5.257542620576177e-06,
+            "shape": [
+              3,
+              8,
+              256
+            ],
+            "tolerance": {
+              "atol": 0.0001,
+              "relative_l2": 0.003,
+              "rtol": 0.01
+            }
+          },
+          "source_sparse_no_dense_verified": true,
+          "source_tokens": 12,
+          "sparse_edges": 16,
+          "target": {
+            "max_abs_error": 0.0,
+            "relative_l2_error": 0.0,
+            "shape": [
+              2,
+              8,
+              256
+            ],
+            "tolerance": {
+              "atol": 0.0001,
+              "relative_l2": 0.003,
+              "rtol": 0.01
+            }
+          },
+          "target_tokens": 8
+        }
+      ],
+      "capture_checks_passed": true,
+      "config": {
+        "chunk_tokens": 3,
+        "prefix_tokens": [
+          7,
+          9,
+          6,
+          8
+        ],
+        "seed": 2026101002
+      },
+      "dtype_evidence": {
+        "cache_probe": {
+          "key_devices": [
+            "cuda:1",
+            "cuda:7"
+          ],
+          "key_dtypes": [
+            "torch.bfloat16"
+          ],
+          "layers": 2,
+          "use_checkpoint": false,
+          "uses_actual_chunked_cache_builder": true,
+          "value_devices": [
+            "cuda:1",
+            "cuda:7"
+          ],
+          "value_dtypes": [
+            "torch.bfloat16"
+          ]
+        },
+        "capture": {
+          "devices": [
+            "cpu"
+          ],
+          "source_dtypes": [
+            "torch.bfloat16"
+          ],
+          "target_dtypes": [
+            "torch.bfloat16"
+          ]
+        },
+        "frozen_receiver": {
+          "buffer_dtypes": [
+            "torch.float32"
+          ],
+          "parameter_dtypes": [
+            "torch.bfloat16"
+          ]
+        },
+        "frozen_source": {
+          "buffer_dtypes": [
+            "torch.float32"
+          ],
+          "parameter_dtypes": [
+            "torch.bfloat16"
+          ]
+        },
+        "mapper": {
+          "buffer_dtypes": [
+            "torch.float32",
+            "torch.int64"
+          ],
+          "parameter_dtypes": [
+            "torch.float32"
+          ]
+        },
+        "not_end_to_end_fp32": true
+      },
+      "fresh_full_control": {
+        "adamw_deltas": {
+          "down": {
+            "absolute_error_quantiles": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "absolute_reference_quantiles": [
+              1.9383151084184647e-08,
+              3.7401914596557617e-06,
+              3.7476420402526855e-06,
+              3.7490390241146088e-06,
+              3.749527422769461e-06
+            ],
+            "cosine_similarity": 1.0000000000000002,
+            "elements": 65536,
+            "elementwise_passed": true,
+            "error_l2_norm": 0.0,
+            "finite": true,
+            "left_l2_norm": 0.0009505554373102379,
+            "left_nonfinite": 0,
+            "max_abs_error": 0.0,
+            "max_relative_error_denominator_floor_1e_minus_30": 0.0,
+            "mean_abs_error": 0.0,
+            "mismatch_fraction": 0.0,
+            "mismatched_elements": 0,
+            "near_zero_reference_mismatches": 0,
+            "original_thresholds_passed": true,
+            "quantile_probabilities": [
+              0.0,
+              0.5,
+              0.9,
+              0.99,
+              1.0
+            ],
+            "reference_l2_norm": 0.0009505554373102379,
+            "reference_zero_elements": 0,
+            "relative_l2_error": 0.0,
+            "relative_l2_passed": true,
+            "right_nonfinite": 0,
+            "rmse": 0.0,
+            "shape": [
+              2,
+              512,
+              64
+            ],
+            "sign_disagreements_above_atol": 0,
+            "tolerance": {
+              "atol": 2e-07,
+              "relative_l2": 0.03,
+              "rtol": 0.03
+            }
+          },
+          "up": {
+            "absolute_error_quantiles": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "absolute_reference_quantiles": [
+              5.587935447692871e-09,
+              3.6903657019138336e-06,
+              3.7476420402526855e-06,
+              3.7495046854019165e-06,
+              3.7513673305511475e-06
+            ],
+            "cosine_similarity": 0.9999999999999994,
+            "elements": 32768,
+            "elementwise_passed": true,
+            "error_l2_norm": 0.0,
+            "finite": true,
+            "left_l2_norm": 0.0006459432957094684,
+            "left_nonfinite": 0,
+            "max_abs_error": 0.0,
+            "max_relative_error_denominator_floor_1e_minus_30": 0.0,
+            "mean_abs_error": 0.0,
+            "mismatch_fraction": 0.0,
+            "mismatched_elements": 0,
+            "near_zero_reference_mismatches": 0,
+            "original_thresholds_passed": true,
+            "quantile_probabilities": [
+              0.0,
+              0.5,
+              0.9,
+              0.99,
+              1.0
+            ],
+            "reference_l2_norm": 0.0006459432957094684,
+            "reference_zero_elements": 0,
+            "relative_l2_error": 0.0,
+            "relative_l2_passed": true,
+            "right_nonfinite": 0,
+            "rmse": 0.0,
+            "shape": [
+              2,
+              64,
+              256
+            ],
+            "sign_disagreements_above_atol": 0,
+            "tolerance": {
+              "atol": 2e-07,
+              "relative_l2": 0.03,
+              "rtol": 0.03
+            }
+          }
+        },
+        "clipped_gradients": {
+          "down": {
+            "absolute_error_quantiles": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "absolute_reference_quantiles": [
+              5.198671715334058e-09,
+              0.0003739965468412265,
+              0.0013840831816196442,
+              0.003396406408865005,
+              0.011910964734852314
+            ],
+            "cosine_similarity": 0.9999999999999868,
+            "elements": 65536,
+            "elementwise_passed": true,
+            "error_l2_norm": 0.0,
+            "finite": true,
+            "left_l2_norm": 0.23605657986532189,
+            "left_nonfinite": 0,
+            "max_abs_error": 0.0,
+            "max_relative_error_denominator_floor_1e_minus_30": 0.0,
+            "mean_abs_error": 0.0,
+            "mismatch_fraction": 0.0,
+            "mismatched_elements": 0,
+            "near_zero_reference_mismatches": 0,
+            "original_thresholds_passed": true,
+            "quantile_probabilities": [
+              0.0,
+              0.5,
+              0.9,
+              0.99,
+              1.0
+            ],
+            "reference_l2_norm": 0.23605657986532189,
+            "reference_zero_elements": 0,
+            "relative_l2_error": 0.0,
+            "relative_l2_passed": true,
+            "right_nonfinite": 0,
+            "rmse": 0.0,
+            "shape": [
+              2,
+              512,
+              64
+            ],
+            "sign_disagreements_above_atol": 0,
+            "tolerance": {
+              "atol": 2e-06,
+              "relative_l2": 0.02,
+              "rtol": 0.03
+            }
+          },
+          "up": {
+            "absolute_error_quantiles": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "absolute_reference_quantiles": [
+              1.4947545423638076e-09,
+              6.201377618708648e-05,
+              0.0018632661667652424,
+              0.005455489004962143,
+              0.01304149255156517
+            ],
+            "cosine_similarity": 0.9999999999999974,
+            "elements": 32768,
+            "elementwise_passed": true,
+            "error_l2_norm": 0.0,
+            "finite": true,
+            "left_l2_norm": 0.23187856806045373,
+            "left_nonfinite": 0,
+            "max_abs_error": 0.0,
+            "max_relative_error_denominator_floor_1e_minus_30": 0.0,
+            "mean_abs_error": 0.0,
+            "mismatch_fraction": 0.0,
+            "mismatched_elements": 0,
+            "near_zero_reference_mismatches": 0,
+            "original_thresholds_passed": true,
+            "quantile_probabilities": [
+              0.0,
+              0.5,
+              0.9,
+              0.99,
+              1.0
+            ],
+            "reference_l2_norm": 0.23187856806045373,
+            "reference_zero_elements": 0,
+            "relative_l2_error": 0.0,
+            "relative_l2_passed": true,
+            "right_nonfinite": 0,
+            "rmse": 0.0,
+            "shape": [
+              2,
+              64,
+              256
+            ],
+            "sign_disagreements_above_atol": 0,
+            "tolerance": {
+              "atol": 2e-06,
+              "relative_l2": 0.02,
+              "rtol": 0.03
+            }
+          }
+        },
+        "gradient_by_layer": {
+          "down": [
+            {
+              "absolute_error_quantiles": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "absolute_reference_quantiles": [
+                1.0026269592344761e-08,
+                0.0004257823311490938,
+                0.0012856642832048235,
+                0.002596884346567094,
+                0.00793947372585535
+              ],
+              "cosine_similarity": 0.9999999999999878,
+              "elements": 32768,
+              "elementwise_passed": true,
+              "error_l2_norm": 0.0,
+              "finite": true,
+              "left_l2_norm": 0.14566275077242505,
+              "left_nonfinite": 0,
+              "max_abs_error": 0.0,
+              "max_relative_error_denominator_floor_1e_minus_30": 0.0,
+              "mean_abs_error": 0.0,
+              "mismatch_fraction": 0.0,
+              "mismatched_elements": 0,
+              "near_zero_reference_mismatches": 0,
+              "original_thresholds_passed": true,
+              "quantile_probabilities": [
+                0.0,
+                0.5,
+                0.9,
+                0.99,
+                1.0
+              ],
+              "reference_l2_norm": 0.14566275077242505,
+              "reference_zero_elements": 0,
+              "relative_l2_error": 0.0,
+              "relative_l2_passed": true,
+              "right_nonfinite": 0,
+              "rmse": 0.0,
+              "shape": [
+                512,
+                64
+              ],
+              "sign_disagreements_above_atol": 0,
+              "tolerance": {
+                "atol": 2e-06,
+                "relative_l2": 0.02,
+                "rtol": 0.03
+              }
+            },
+            {
+              "absolute_error_quantiles": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "absolute_reference_quantiles": [
+                5.198671715334058e-09,
+                0.0003158288018312305,
+                0.001521979190874844,
+                0.0040376752708107195,
+                0.011910964734852314
+              ],
+              "cosine_similarity": 0.9999999999999921,
+              "elements": 32768,
+              "elementwise_passed": true,
+              "error_l2_norm": 0.0,
+              "finite": true,
+              "left_l2_norm": 0.18575540889870015,
+              "left_nonfinite": 0,
+              "max_abs_error": 0.0,
+              "max_relative_error_denominator_floor_1e_minus_30": 0.0,
+              "mean_abs_error": 0.0,
+              "mismatch_fraction": 0.0,
+              "mismatched_elements": 0,
+              "near_zero_reference_mismatches": 0,
+              "original_thresholds_passed": true,
+              "quantile_probabilities": [
+                0.0,
+                0.5,
+                0.9,
+                0.99,
+                1.0
+              ],
+              "reference_l2_norm": 0.18575540889870015,
+              "reference_zero_elements": 0,
+              "relative_l2_error": 0.0,
+              "relative_l2_passed": true,
+              "right_nonfinite": 0,
+              "rmse": 0.0,
+              "shape": [
+                512,
+                64
+              ],
+              "sign_disagreements_above_atol": 0,
+              "tolerance": {
+                "atol": 2e-06,
+                "relative_l2": 0.02,
+                "rtol": 0.03
+              }
+            }
+          ],
+          "up": [
+            {
+              "absolute_error_quantiles": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "absolute_reference_quantiles": [
+                1.4947545423638076e-09,
+                6.125377331045456e-05,
+                0.0016317663714289679,
+                0.004172957553528251,
+                0.01304149255156517
+              ],
+              "cosine_similarity": 0.9999999999999992,
+              "elements": 16384,
+              "elementwise_passed": true,
+              "error_l2_norm": 0.0,
+              "finite": true,
+              "left_l2_norm": 0.13716767804315355,
+              "left_nonfinite": 0,
+              "max_abs_error": 0.0,
+              "max_relative_error_denominator_floor_1e_minus_30": 0.0,
+              "mean_abs_error": 0.0,
+              "mismatch_fraction": 0.0,
+              "mismatched_elements": 0,
+              "near_zero_reference_mismatches": 0,
+              "original_thresholds_passed": true,
+              "quantile_probabilities": [
+                0.0,
+                0.5,
+                0.9,
+                0.99,
+                1.0
+              ],
+              "reference_l2_norm": 0.13716767804315355,
+              "reference_zero_elements": 0,
+              "relative_l2_error": 0.0,
+              "relative_l2_passed": true,
+              "right_nonfinite": 0,
+              "rmse": 0.0,
+              "shape": [
+                64,
+                256
+              ],
+              "sign_disagreements_above_atol": 0,
+              "tolerance": {
+                "atol": 2e-06,
+                "relative_l2": 0.02,
+                "rtol": 0.03
+              }
+            },
+            {
+              "absolute_error_quantiles": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "absolute_reference_quantiles": [
+                4.303501555114053e-09,
+                6.290668534347787e-05,
+                0.0021472872234880925,
+                0.006141271470114591,
+                0.012010235339403152
+              ],
+              "cosine_similarity": 0.9999999999999986,
+              "elements": 16384,
+              "elementwise_passed": true,
+              "error_l2_norm": 0.0,
+              "finite": true,
+              "left_l2_norm": 0.18695640782282957,
+              "left_nonfinite": 0,
+              "max_abs_error": 0.0,
+              "max_relative_error_denominator_floor_1e_minus_30": 0.0,
+              "mean_abs_error": 0.0,
+              "mismatch_fraction": 0.0,
+              "mismatched_elements": 0,
+              "near_zero_reference_mismatches": 0,
+              "original_thresholds_passed": true,
+              "quantile_probabilities": [
+                0.0,
+                0.5,
+                0.9,
+                0.99,
+                1.0
+              ],
+              "reference_l2_norm": 0.18695640782282957,
+              "reference_zero_elements": 0,
+              "relative_l2_error": 0.0,
+              "relative_l2_passed": true,
+              "right_nonfinite": 0,
+              "rmse": 0.0,
+              "shape": [
+                64,
+                256
+              ],
+              "sign_disagreements_above_atol": 0,
+              "tolerance": {
+                "atol": 2e-06,
+                "relative_l2": 0.02,
+                "rtol": 0.03
+              }
+            }
+          ]
+        },
+        "metrics": {
+          "ce": {
+            "absolute_error_quantiles": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "absolute_reference_quantiles": [
+              5.477790415287018,
+              5.477790415287018,
+              5.477790415287018,
+              5.477790415287018,
+              5.477790415287018
+            ],
+            "cosine_similarity": 1.0,
+            "elements": 1,
+            "elementwise_passed": true,
+            "error_l2_norm": 0.0,
+            "finite": true,
+            "left_l2_norm": 5.477790415287018,
+            "left_nonfinite": 0,
+            "max_abs_error": 0.0,
+            "max_relative_error_denominator_floor_1e_minus_30": 0.0,
+            "mean_abs_error": 0.0,
+            "mismatch_fraction": 0.0,
+            "mismatched_elements": 0,
+            "near_zero_reference_mismatches": 0,
+            "original_thresholds_passed": true,
+            "quantile_probabilities": [
+              0.0,
+              0.5,
+              0.9,
+              0.99,
+              1.0
+            ],
+            "reference_l2_norm": 5.477790415287018,
+            "reference_zero_elements": 0,
+            "relative_l2_error": 0.0,
+            "relative_l2_passed": true,
+            "right_nonfinite": 0,
+            "rmse": 0.0,
+            "shape": [],
+            "sign_disagreements_above_atol": 0,
+            "tolerance": {
+              "atol": 0.0002,
+              "relative_l2": 0.003,
+              "rtol": 0.003
+            }
+          },
+          "gradient_norm": {
+            "absolute_error_quantiles": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "absolute_reference_quantiles": [
+              0.33089330792427063,
+              0.33089330792427063,
+              0.33089330792427063,
+              0.33089330792427063,
+              0.33089330792427063
+            ],
+            "cosine_similarity": 1.0,
+            "elements": 1,
+            "elementwise_passed": true,
+            "error_l2_norm": 0.0,
+            "finite": true,
+            "left_l2_norm": 0.33089330792427063,
+            "left_nonfinite": 0,
+            "max_abs_error": 0.0,
+            "max_relative_error_denominator_floor_1e_minus_30": 0.0,
+            "mean_abs_error": 0.0,
+            "mismatch_fraction": 0.0,
+            "mismatched_elements": 0,
+            "near_zero_reference_mismatches": 0,
+            "original_thresholds_passed": true,
+            "quantile_probabilities": [
+              0.0,
+              0.5,
+              0.9,
+              0.99,
+              1.0
+            ],
+            "reference_l2_norm": 0.33089330792427063,
+            "reference_zero_elements": 0,
+            "relative_l2_error": 0.0,
+            "relative_l2_passed": true,
+            "right_nonfinite": 0,
+            "rmse": 0.0,
+            "shape": [],
+            "sign_disagreements_above_atol": 0,
+            "tolerance": {
+              "atol": 0.0002,
+              "relative_l2": 0.003,
+              "rtol": 0.003
+            }
+          },
+          "hinge": {
+            "absolute_error_quantiles": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "absolute_reference_quantiles": [
+              1.4583816528320312,
+              1.4583816528320312,
+              1.4583816528320312,
+              1.4583816528320312,
+              1.4583816528320312
+            ],
+            "cosine_similarity": 1.0,
+            "elements": 1,
+            "elementwise_passed": true,
+            "error_l2_norm": 0.0,
+            "finite": true,
+            "left_l2_norm": 1.4583816528320312,
+            "left_nonfinite": 0,
+            "max_abs_error": 0.0,
+            "max_relative_error_denominator_floor_1e_minus_30": 0.0,
+            "mean_abs_error": 0.0,
+            "mismatch_fraction": 0.0,
+            "mismatched_elements": 0,
+            "near_zero_reference_mismatches": 0,
+            "original_thresholds_passed": true,
+            "quantile_probabilities": [
+              0.0,
+              0.5,
+              0.9,
+              0.99,
+              1.0
+            ],
+            "reference_l2_norm": 1.4583816528320312,
+            "reference_zero_elements": 0,
+            "relative_l2_error": 0.0,
+            "relative_l2_passed": true,
+            "right_nonfinite": 0,
+            "rmse": 0.0,
+            "shape": [],
+            "sign_disagreements_above_atol": 0,
+            "tolerance": {
+              "atol": 0.0002,
+              "relative_l2": 0.003,
+              "rtol": 0.003
+            }
+          },
+          "loss": {
+            "absolute_error_quantiles": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "absolute_reference_quantiles": [
+              5.629484045691789,
+              5.629484045691789,
+              5.629484045691789,
+              5.629484045691789,
+              5.629484045691789
+            ],
+            "cosine_similarity": 1.0,
+            "elements": 1,
+            "elementwise_passed": true,
+            "error_l2_norm": 0.0,
+            "finite": true,
+            "left_l2_norm": 5.629484045691789,
+            "left_nonfinite": 0,
+            "max_abs_error": 0.0,
+            "max_relative_error_denominator_floor_1e_minus_30": 0.0,
+            "mean_abs_error": 0.0,
+            "mismatch_fraction": 0.0,
+            "mismatched_elements": 0,
+            "near_zero_reference_mismatches": 0,
+            "original_thresholds_passed": true,
+            "quantile_probabilities": [
+              0.0,
+              0.5,
+              0.9,
+              0.99,
+              1.0
+            ],
+            "reference_l2_norm": 5.629484045691789,
+            "reference_zero_elements": 0,
+            "relative_l2_error": 0.0,
+            "relative_l2_passed": true,
+            "right_nonfinite": 0,
+            "rmse": 0.0,
+            "shape": [],
+            "sign_disagreements_above_atol": 0,
+            "tolerance": {
+              "atol": 0.0002,
+              "relative_l2": 0.003,
+              "rtol": 0.003
+            }
+          },
+          "mse": {
+            "absolute_error_quantiles": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "absolute_reference_quantiles": [
+              0.11710930243134499,
+              0.11710930243134499,
+              0.11710930243134499,
+              0.11710930243134499,
+              0.11710930243134499
+            ],
+            "cosine_similarity": 1.0,
+            "elements": 1,
+            "elementwise_passed": true,
+            "error_l2_norm": 0.0,
+            "finite": true,
+            "left_l2_norm": 0.11710930243134499,
+            "left_nonfinite": 0,
+            "max_abs_error": 0.0,
+            "max_relative_error_denominator_floor_1e_minus_30": 0.0,
+            "mean_abs_error": 0.0,
+            "mismatch_fraction": 0.0,
+            "mismatched_elements": 0,
+            "near_zero_reference_mismatches": 0,
+            "original_thresholds_passed": true,
+            "quantile_probabilities": [
+              0.0,
+              0.5,
+              0.9,
+              0.99,
+              1.0
+            ],
+            "reference_l2_norm": 0.11710930243134499,
+            "reference_zero_elements": 0,
+            "relative_l2_error": 0.0,
+            "relative_l2_passed": true,
+            "right_nonfinite": 0,
+            "rmse": 0.0,
+            "shape": [],
+            "sign_disagreements_above_atol": 0,
+            "tolerance": {
+              "atol": 0.0002,
+              "relative_l2": 0.003,
+              "rtol": 0.003
+            }
+          }
+        }
+      },
+      "fresh_full_control_elementwise_failures": [],
+      "fresh_full_control_original_strict_passed": true,
+      "frozen_mapper_state_sha256": {
+        "fresh_full_control": {
+          "after": "23f47d49c25d46c021ff0ca304db6daef8fd2acbee544b7493d69fef71464081",
+          "before": "23f47d49c25d46c021ff0ca304db6daef8fd2acbee544b7493d69fef71464081"
+        },
+        "fresh_full_reference": {
+          "after": "23f47d49c25d46c021ff0ca304db6daef8fd2acbee544b7493d69fef71464081",
+          "before": "23f47d49c25d46c021ff0ca304db6daef8fd2acbee544b7493d69fef71464081"
+        },
+        "streamed": {
+          "after": "23f47d49c25d46c021ff0ca304db6daef8fd2acbee544b7493d69fef71464081",
+          "before": "23f47d49c25d46c021ff0ca304db6daef8fd2acbee544b7493d69fef71464081"
+        }
+      },
+      "frozen_mapper_state_unchanged": true,
+      "frozen_model_gradients_absent": true,
+      "frozen_models_sha256_after": {
+        "source": "effbec8693c31ff8f34731a73ff063f83e443ec3ddd3504bee68e51c210699cc",
+        "target": "47eabab342f81e8eb830ccad94249edd8a81d92980c021f6a700f6af3a35e6d0"
+      },
+      "frozen_models_sha256_before": {
+        "source": "effbec8693c31ff8f34731a73ff063f83e443ec3ddd3504bee68e51c210699cc",
+        "target": "47eabab342f81e8eb830ccad94249edd8a81d92980c021f6a700f6af3a35e6d0"
+      },
+      "precision": "bf16",
+      "receiver_modules": {
+        "lm_head": {
+          "hook": "AlignDevicesHook",
+          "hook_execution_device": "7",
+          "hook_io_same_device": false,
+          "tensor_devices": [
+            "cuda:7"
+          ]
+        },
+        "model.embed_tokens": {
+          "hook": "AlignDevicesHook",
+          "hook_execution_device": "1",
+          "hook_io_same_device": false,
+          "tensor_devices": [
+            "cuda:1"
+          ]
+        },
+        "model.layers.0": {
+          "hook": "AlignDevicesHook",
+          "hook_execution_device": "1",
+          "hook_io_same_device": false,
+          "tensor_devices": [
+            "cuda:1"
+          ]
+        },
+        "model.layers.1": {
+          "hook": "AlignDevicesHook",
+          "hook_execution_device": "7",
+          "hook_io_same_device": false,
+          "tensor_devices": [
+            "cuda:7"
+          ]
+        },
+        "model.norm": {
+          "hook": "AlignDevicesHook",
+          "hook_execution_device": "7",
+          "hook_io_same_device": false,
+          "tensor_devices": [
+            "cuda:7"
+          ]
+        },
+        "model.rotary_emb": {
+          "hook": "AlignDevicesHook",
+          "hook_execution_device": "1",
+          "hook_io_same_device": false,
+          "tensor_devices": [
+            "cuda:1"
+          ]
+        }
+      },
+      "streamed_vs_fresh_full": {
+        "adamw_deltas": {
+          "down": {
+            "absolute_error_quantiles": [
+              0.0,
+              0.0,
+              3.725290298461914e-09,
+              2.8312206268310547e-07,
+              7.322058081626892e-06
+            ],
+            "absolute_reference_quantiles": [
+              1.9383151084184647e-08,
+              3.7401914596557617e-06,
+              3.7476420402526855e-06,
+              3.7490390241146088e-06,
+              3.749527422769461e-06
+            ],
+            "cosine_similarity": 0.9965671844882878,
+            "elements": 65536,
+            "elementwise_passed": false,
+            "error_l2_norm": 7.876056658545298e-05,
+            "finite": true,
+            "left_l2_norm": 0.000950516471266907,
+            "left_nonfinite": 0,
+            "max_abs_error": 7.322058081626892e-06,
+            "max_relative_error_denominator_floor_1e_minus_30": 149.03903903903904,
+            "mean_abs_error": 2.4923655830150215e-08,
+            "mismatch_fraction": 0.009796142578125,
+            "mismatched_elements": 642,
+            "near_zero_reference_mismatches": 10,
+            "original_thresholds_passed": false,
+            "quantile_probabilities": [
+              0.0,
+              0.5,
+              0.9,
+              0.99,
+              1.0
+            ],
+            "reference_l2_norm": 0.0009505554373102379,
+            "reference_zero_elements": 0,
+            "relative_l2_error": 0.08285741524799407,
+            "relative_l2_passed": false,
+            "right_nonfinite": 0,
+            "rmse": 3.076584632244257e-07,
+            "shape": [
+              2,
+              512,
+              64
+            ],
+            "sign_disagreements_above_atol": 198,
+            "tolerance": {
+              "atol": 2e-07,
+              "relative_l2": 0.03,
+              "rtol": 0.03
+            }
+          },
+          "up": {
+            "absolute_error_quantiles": [
+              0.0,
+              1.1641532182693481e-10,
+              2.1653249859809875e-08,
+              5.814386531710528e-07,
+              7.317401468753815e-06
+            ],
+            "absolute_reference_quantiles": [
+              5.587935447692871e-09,
+              3.6903657019138336e-06,
+              3.7476420402526855e-06,
+              3.7495046854019165e-06,
+              3.7513673305511475e-06
+            ],
+            "cosine_similarity": 0.9964876020128686,
+            "elements": 32768,
+            "elementwise_passed": false,
+            "error_l2_norm": 5.414088570828588e-05,
+            "finite": true,
+            "left_l2_norm": 0.0006459848698595395,
+            "left_nonfinite": 0,
+            "max_abs_error": 7.317401468753815e-06,
+            "max_relative_error_denominator_floor_1e_minus_30": 164.33333333333334,
+            "mean_abs_error": 3.329911733851443e-08,
+            "mismatch_fraction": 0.019500732421875,
+            "mismatched_elements": 639,
+            "near_zero_reference_mismatches": 31,
+            "original_thresholds_passed": false,
+            "quantile_probabilities": [
+              0.0,
+              0.5,
+              0.9,
+              0.99,
+              1.0
+            ],
+            "reference_l2_norm": 0.0006459432957094684,
+            "reference_zero_elements": 0,
+            "relative_l2_error": 0.08381677783159051,
+            "relative_l2_passed": false,
+            "right_nonfinite": 0,
+            "rmse": 2.990889642482405e-07,
+            "shape": [
+              2,
+              64,
+              256
+            ],
+            "sign_disagreements_above_atol": 126,
+            "tolerance": {
+              "atol": 2e-07,
+              "relative_l2": 0.03,
+              "rtol": 0.03
+            }
+          }
+        },
+        "clipped_gradients": {
+          "down": {
+            "absolute_error_quantiles": [
+              1.1641532182693481e-10,
+              3.249675501137972e-06,
+              1.366709329886362e-05,
+              3.448745119385422e-05,
+              0.00011744536459445953
+            ],
+            "absolute_reference_quantiles": [
+              5.198671715334058e-09,
+              0.0003739965468412265,
+              0.0013840831816196442,
+              0.003396406408865005,
+              0.011910964734852314
+            ],
+            "cosine_similarity": 0.9999505980516699,
+            "elements": 65536,
+            "elementwise_passed": false,
+            "error_l2_norm": 0.0023465219180938855,
+            "finite": true,
+            "left_l2_norm": 0.23601883495375578,
+            "left_nonfinite": 0,
+            "max_abs_error": 0.00011744536459445953,
+            "max_relative_error_denominator_floor_1e_minus_30": 663.5794261721484,
+            "mean_abs_error": 5.6724864236027545e-06,
+            "mismatch_fraction": 0.1353607177734375,
+            "mismatched_elements": 8871,
+            "near_zero_reference_mismatches": 133,
+            "original_thresholds_passed": false,
+            "quantile_probabilities": [
+              0.0,
+              0.5,
+              0.9,
+              0.99,
+              1.0
+            ],
+            "reference_l2_norm": 0.23605657986532189,
+            "reference_zero_elements": 0,
+            "relative_l2_error": 0.009940506294858013,
+            "relative_l2_passed": true,
+            "right_nonfinite": 0,
+            "rmse": 9.166101242554305e-06,
+            "shape": [
+              2,
+              512,
+              64
+            ],
+            "sign_disagreements_above_atol": 82,
+            "tolerance": {
+              "atol": 2e-06,
+              "relative_l2": 0.02,
+              "rtol": 0.03
+            }
+          },
+          "up": {
+            "absolute_error_quantiles": [
+              5.4569682106375694e-12,
+              8.943243301473558e-07,
+              1.796707510948181e-05,
+              5.5727665312588174e-05,
+              0.00016216374933719635
+            ],
+            "absolute_reference_quantiles": [
+              1.4947545423638076e-09,
+              6.201377618708648e-05,
+              0.0018632661667652424,
+              0.005455489004962143,
+              0.01304149255156517
+            ],
+            "cosine_similarity": 0.9999490452479077,
+            "elements": 32768,
+            "elementwise_passed": false,
+            "error_l2_norm": 0.002341147958624918,
+            "finite": true,
+            "left_l2_norm": 0.23190770078528364,
+            "left_nonfinite": 0,
+            "max_abs_error": 0.00016216374933719635,
+            "max_relative_error_denominator_floor_1e_minus_30": 1056.856887755102,
+            "mean_abs_error": 5.940519190606266e-06,
+            "mismatch_fraction": 0.083221435546875,
+            "mismatched_elements": 2727,
+            "near_zero_reference_mismatches": 18,
+            "original_thresholds_passed": false,
+            "quantile_probabilities": [
+              0.0,
+              0.5,
+              0.9,
+              0.99,
+              1.0
+            ],
+            "reference_l2_norm": 0.23187856806045373,
+            "reference_zero_elements": 0,
+            "relative_l2_error": 0.01009643960719367,
+            "relative_l2_passed": true,
+            "right_nonfinite": 0,
+            "rmse": 1.2933137478943143e-05,
+            "shape": [
+              2,
+              64,
+              256
+            ],
+            "sign_disagreements_above_atol": 44,
+            "tolerance": {
+              "atol": 2e-06,
+              "relative_l2": 0.02,
+              "rtol": 0.03
+            }
+          }
+        },
+        "gradient_by_layer": {
+          "down": [
+            {
+              "absolute_error_quantiles": [
+                1.1641532182693481e-10,
+                3.5090524761471897e-06,
+                1.250148343387991e-05,
+                2.6063101831823567e-05,
+                7.788743823766708e-05
+              ],
+              "absolute_reference_quantiles": [
+                1.0026269592344761e-08,
+                0.0004257823311490938,
+                0.0012856642832048235,
+                0.002596884346567094,
+                0.00793947372585535
+              ],
+              "cosine_similarity": 0.9999540445527509,
+              "elements": 32768,
+              "elementwise_passed": false,
+              "error_l2_norm": 0.0013976314255830593,
+              "finite": true,
+              "left_l2_norm": 0.1455987294741635,
+              "left_nonfinite": 0,
+              "max_abs_error": 7.788743823766708e-05,
+              "max_relative_error_denominator_floor_1e_minus_30": 495.08478802992516,
+              "mean_abs_error": 5.330854299937654e-06,
+              "mismatch_fraction": 0.114593505859375,
+              "mismatched_elements": 3755,
+              "near_zero_reference_mismatches": 56,
+              "original_thresholds_passed": false,
+              "quantile_probabilities": [
+                0.0,
+                0.5,
+                0.9,
+                0.99,
+                1.0
+              ],
+              "reference_l2_norm": 0.14566275077242505,
+              "reference_zero_elements": 0,
+              "relative_l2_error": 0.00959498168318019,
+              "relative_l2_passed": true,
+              "right_nonfinite": 0,
+              "rmse": 7.720895770540667e-06,
+              "shape": [
+                512,
+                64
+              ],
+              "sign_disagreements_above_atol": 28,
+              "tolerance": {
+                "atol": 2e-06,
+                "relative_l2": 0.02,
+                "rtol": 0.03
+              }
+            },
+            {
+              "absolute_error_quantiles": [
+                1.382431946694851e-10,
+                2.969434717670083e-06,
+                1.5204522787826135e-05,
+                4.1685381438583096e-05,
+                0.00011744536459445953
+              ],
+              "absolute_reference_quantiles": [
+                5.198671715334058e-09,
+                0.0003158288018312305,
+                0.001521979190874844,
+                0.0040376752708107195,
+                0.011910964734852314
+              ],
+              "cosine_similarity": 0.9999485185266013,
+              "elements": 32768,
+              "elementwise_passed": false,
+              "error_l2_norm": 0.0018848850124921867,
+              "finite": true,
+              "left_l2_norm": 0.18575763895042702,
+              "left_nonfinite": 0,
+              "max_abs_error": 0.00011744536459445953,
+              "max_relative_error_denominator_floor_1e_minus_30": 663.5794261721484,
+              "mean_abs_error": 6.014118547267855e-06,
+              "mismatch_fraction": 0.1561279296875,
+              "mismatched_elements": 5116,
+              "near_zero_reference_mismatches": 77,
+              "original_thresholds_passed": false,
+              "quantile_probabilities": [
+                0.0,
+                0.5,
+                0.9,
+                0.99,
+                1.0
+              ],
+              "reference_l2_norm": 0.18575540889870015,
+              "reference_zero_elements": 0,
+              "relative_l2_error": 0.010147133930942975,
+              "relative_l2_passed": true,
+              "right_nonfinite": 0,
+              "rmse": 1.041261698507913e-05,
+              "shape": [
+                512,
+                64
+              ],
+              "sign_disagreements_above_atol": 54,
+              "tolerance": {
+                "atol": 2e-06,
+                "relative_l2": 0.02,
+                "rtol": 0.03
+              }
+            }
+          ],
+          "up": [
+            {
+              "absolute_error_quantiles": [
+                1.1459633242338896e-10,
+                9.322511687059887e-07,
+                1.5090068336576226e-05,
+                4.203185380902143e-05,
+                9.45263309404254e-05
+              ],
+              "absolute_reference_quantiles": [
+                1.4947545423638076e-09,
+                6.125377331045456e-05,
+                0.0016317663714289679,
+                0.004172957553528251,
+                0.01304149255156517
+              ],
+              "cosine_similarity": 0.9999550982605233,
+              "elements": 16384,
+              "elementwise_passed": false,
+              "error_l2_norm": 0.0012999942536079904,
+              "finite": true,
+              "left_l2_norm": 0.13718083375008716,
+              "left_nonfinite": 0,
+              "max_abs_error": 9.45263309404254e-05,
+              "max_relative_error_denominator_floor_1e_minus_30": 329.7400185701021,
+              "mean_abs_error": 4.993804679008333e-06,
+              "mismatch_fraction": 0.07562255859375,
+              "mismatched_elements": 1239,
+              "near_zero_reference_mismatches": 7,
+              "original_thresholds_passed": false,
+              "quantile_probabilities": [
+                0.0,
+                0.5,
+                0.9,
+                0.99,
+                1.0
+              ],
+              "reference_l2_norm": 0.13716767804315355,
+              "reference_zero_elements": 0,
+              "relative_l2_error": 0.009477409490003953,
+              "relative_l2_passed": true,
+              "right_nonfinite": 0,
+              "rmse": 1.015620510631244e-05,
+              "shape": [
+                64,
+                256
+              ],
+              "sign_disagreements_above_atol": 20,
+              "tolerance": {
+                "atol": 2e-06,
+                "relative_l2": 0.02,
+                "rtol": 0.03
+              }
+            },
+            {
+              "absolute_error_quantiles": [
+                5.4569682106375694e-12,
+                8.582169357396197e-07,
+                2.145076869055629e-05,
+                6.555764266522602e-05,
+                0.00016216374933719635
+              ],
+              "absolute_reference_quantiles": [
+                4.303501555114053e-09,
+                6.290668534347787e-05,
+                0.0021472872234880925,
+                0.006141271470114591,
+                0.012010235339403152
+              ],
+              "cosine_similarity": 0.9999457874373576,
+              "elements": 16384,
+              "elementwise_passed": false,
+              "error_l2_norm": 0.001947046148595306,
+              "finite": true,
+              "left_l2_norm": 0.18698288834849974,
+              "left_nonfinite": 0,
+              "max_abs_error": 0.00016216374933719635,
+              "max_relative_error_denominator_floor_1e_minus_30": 1056.856887755102,
+              "mean_abs_error": 6.887233702204199e-06,
+              "mismatch_fraction": 0.0908203125,
+              "mismatched_elements": 1488,
+              "near_zero_reference_mismatches": 11,
+              "original_thresholds_passed": false,
+              "quantile_probabilities": [
+                0.0,
+                0.5,
+                0.9,
+                0.99,
+                1.0
+              ],
+              "reference_l2_norm": 0.18695640782282957,
+              "reference_zero_elements": 0,
+              "relative_l2_error": 0.010414439233558856,
+              "relative_l2_passed": true,
+              "right_nonfinite": 0,
+              "rmse": 1.521129803590084e-05,
+              "shape": [
+                64,
+                256
+              ],
+              "sign_disagreements_above_atol": 24,
+              "tolerance": {
+                "atol": 2e-06,
+                "relative_l2": 0.02,
+                "rtol": 0.03
+              }
+            }
+          ]
+        },
+        "metrics": {
+          "ce": {
+            "absolute_error_quantiles": [
+              2.2649765014648438e-06,
+              2.2649765014648438e-06,
+              2.2649765014648438e-06,
+              2.2649765014648438e-06,
+              2.2649765014648438e-06
+            ],
+            "absolute_reference_quantiles": [
+              5.477790415287018,
+              5.477790415287018,
+              5.477790415287018,
+              5.477790415287018,
+              5.477790415287018
+            ],
+            "cosine_similarity": 1.0,
+            "elements": 1,
+            "elementwise_passed": true,
+            "error_l2_norm": 2.2649765014648438e-06,
+            "finite": true,
+            "left_l2_norm": 5.477792680263519,
+            "left_nonfinite": 0,
+            "max_abs_error": 2.2649765014648438e-06,
+            "max_relative_error_denominator_floor_1e_minus_30": 4.1348360009245926e-07,
+            "mean_abs_error": 2.2649765014648438e-06,
+            "mismatch_fraction": 0.0,
+            "mismatched_elements": 0,
+            "near_zero_reference_mismatches": 0,
+            "original_thresholds_passed": true,
+            "quantile_probabilities": [
+              0.0,
+              0.5,
+              0.9,
+              0.99,
+              1.0
+            ],
+            "reference_l2_norm": 5.477790415287018,
+            "reference_zero_elements": 0,
+            "relative_l2_error": 4.1348360009245926e-07,
+            "relative_l2_passed": true,
+            "right_nonfinite": 0,
+            "rmse": 2.2649765014648438e-06,
+            "shape": [],
+            "sign_disagreements_above_atol": 0,
+            "tolerance": {
+              "atol": 0.0002,
+              "relative_l2": 0.003,
+              "rtol": 0.003
+            }
+          },
+          "gradient_norm": {
+            "absolute_error_quantiles": [
+              6.496906280517578e-06,
+              6.496906280517578e-06,
+              6.496906280517578e-06,
+              6.496906280517578e-06,
+              6.496906280517578e-06
+            ],
+            "absolute_reference_quantiles": [
+              0.33089330792427063,
+              0.33089330792427063,
+              0.33089330792427063,
+              0.33089330792427063,
+              0.33089330792427063
+            ],
+            "cosine_similarity": 1.0,
+            "elements": 1,
+            "elementwise_passed": true,
+            "error_l2_norm": 6.496906280517578e-06,
+            "finite": true,
+            "left_l2_norm": 0.3308868110179901,
+            "left_nonfinite": 0,
+            "max_abs_error": 6.496906280517578e-06,
+            "max_relative_error_denominator_floor_1e_minus_30": 1.9634444471764544e-05,
+            "mean_abs_error": 6.496906280517578e-06,
+            "mismatch_fraction": 0.0,
+            "mismatched_elements": 0,
+            "near_zero_reference_mismatches": 0,
+            "original_thresholds_passed": true,
+            "quantile_probabilities": [
+              0.0,
+              0.5,
+              0.9,
+              0.99,
+              1.0
+            ],
+            "reference_l2_norm": 0.33089330792427063,
+            "reference_zero_elements": 0,
+            "relative_l2_error": 1.9634444471764544e-05,
+            "relative_l2_passed": true,
+            "right_nonfinite": 0,
+            "rmse": 6.496906280517578e-06,
+            "shape": [],
+            "sign_disagreements_above_atol": 0,
+            "tolerance": {
+              "atol": 0.0002,
+              "relative_l2": 0.003,
+              "rtol": 0.003
+            }
+          },
+          "hinge": {
+            "absolute_error_quantiles": [
+              0.0001220703125,
+              0.0001220703125,
+              0.0001220703125,
+              0.0001220703125,
+              0.0001220703125
+            ],
+            "absolute_reference_quantiles": [
+              1.4583816528320312,
+              1.4583816528320312,
+              1.4583816528320312,
+              1.4583816528320312,
+              1.4583816528320312
+            ],
+            "cosine_similarity": 1.0,
+            "elements": 1,
+            "elementwise_passed": true,
+            "error_l2_norm": 0.0001220703125,
+            "finite": true,
+            "left_l2_norm": 1.4585037231445312,
+            "left_nonfinite": 0,
+            "max_abs_error": 0.0001220703125,
+            "max_relative_error_denominator_floor_1e_minus_30": 8.37025837941335e-05,
+            "mean_abs_error": 0.0001220703125,
+            "mismatch_fraction": 0.0,
+            "mismatched_elements": 0,
+            "near_zero_reference_mismatches": 0,
+            "original_thresholds_passed": true,
+            "quantile_probabilities": [
+              0.0,
+              0.5,
+              0.9,
+              0.99,
+              1.0
+            ],
+            "reference_l2_norm": 1.4583816528320312,
+            "reference_zero_elements": 0,
+            "relative_l2_error": 8.37025837941335e-05,
+            "relative_l2_passed": true,
+            "right_nonfinite": 0,
+            "rmse": 0.0001220703125,
+            "shape": [],
+            "sign_disagreements_above_atol": 0,
+            "tolerance": {
+              "atol": 0.0002,
+              "relative_l2": 0.003,
+              "rtol": 0.003
+            }
+          },
+          "loss": {
+            "absolute_error_quantiles": [
+              1.4471996109932661e-05,
+              1.4471996109932661e-05,
+              1.4471996109932661e-05,
+              1.4471996109932661e-05,
+              1.4471996109932661e-05
+            ],
+            "absolute_reference_quantiles": [
+              5.629484045691789,
+              5.629484045691789,
+              5.629484045691789,
+              5.629484045691789,
+              5.629484045691789
+            ],
+            "cosine_similarity": 1.0,
+            "elements": 1,
+            "elementwise_passed": true,
+            "error_l2_norm": 1.4471996109932661e-05,
+            "finite": true,
+            "left_l2_norm": 5.629498517687899,
+            "left_nonfinite": 0,
+            "max_abs_error": 1.4471996109932661e-05,
+            "max_relative_error_denominator_floor_1e_minus_30": 2.5707499999059407e-06,
+            "mean_abs_error": 1.4471996109932661e-05,
+            "mismatch_fraction": 0.0,
+            "mismatched_elements": 0,
+            "near_zero_reference_mismatches": 0,
+            "original_thresholds_passed": true,
+            "quantile_probabilities": [
+              0.0,
+              0.5,
+              0.9,
+              0.99,
+              1.0
+            ],
+            "reference_l2_norm": 5.629484045691789,
+            "reference_zero_elements": 0,
+            "relative_l2_error": 2.5707499999059407e-06,
+            "relative_l2_passed": true,
+            "right_nonfinite": 0,
+            "rmse": 1.4471996109932661e-05,
+            "shape": [],
+            "sign_disagreements_above_atol": 0,
+            "tolerance": {
+              "atol": 0.0002,
+              "relative_l2": 0.003,
+              "rtol": 0.003
+            }
+          },
+          "mse": {
+            "absolute_error_quantiles": [
+              2.3283064365386963e-10,
+              2.3283064365386963e-10,
+              2.3283064365386963e-10,
+              2.3283064365386963e-10,
+              2.3283064365386963e-10
+            ],
+            "absolute_reference_quantiles": [
+              0.11710930243134499,
+              0.11710930243134499,
+              0.11710930243134499,
+              0.11710930243134499,
+              0.11710930243134499
+            ],
+            "cosine_similarity": 1.0,
+            "elements": 1,
+            "elementwise_passed": true,
+            "error_l2_norm": 2.3283064365386963e-10,
+            "finite": true,
+            "left_l2_norm": 0.11710930219851434,
+            "left_nonfinite": 0,
+            "max_abs_error": 2.3283064365386963e-10,
+            "max_relative_error_denominator_floor_1e_minus_30": 1.988148155782637e-09,
+            "mean_abs_error": 2.3283064365386963e-10,
+            "mismatch_fraction": 0.0,
+            "mismatched_elements": 0,
+            "near_zero_reference_mismatches": 0,
+            "original_thresholds_passed": true,
+            "quantile_probabilities": [
+              0.0,
+              0.5,
+              0.9,
+              0.99,
+              1.0
+            ],
+            "reference_l2_norm": 0.11710930243134499,
+            "reference_zero_elements": 0,
+            "relative_l2_error": 1.988148155782637e-09,
+            "relative_l2_passed": true,
+            "right_nonfinite": 0,
+            "rmse": 2.3283064365386963e-10,
+            "shape": [],
+            "sign_disagreements_above_atol": 0,
+            "tolerance": {
+              "atol": 0.0002,
+              "relative_l2": 0.003,
+              "rtol": 0.003
+            }
+          }
+        }
+      },
+      "streamed_vs_fresh_full_elementwise_failures": [
+        "clipped_gradients.down",
+        "clipped_gradients.up",
+        "adamw_deltas.down",
+        "adamw_deltas.up",
+        "gradient_by_layer.down[0]",
+        "gradient_by_layer.down[1]",
+        "gradient_by_layer.up[0]",
+        "gradient_by_layer.up[1]"
+      ],
+      "streamed_vs_fresh_full_global_norm_passed": false,
+      "streamed_vs_fresh_full_original_strict_passed": false
+    },
+    "bf16_fresh_full_control_passed": true,
+    "bf16_numerical_qualification_passed": false,
+    "config": {
+      "chunk_tokens": 3,
+      "prefix_tokens": [
+        7,
+        9,
+        6,
+        8
+      ],
+      "seed": 2026101002
+    },
+    "fp32": {
+      "capture_checks": [
+        {
+          "capture_sha256": {
+            "source": "c294c1746cc8243a4f23c6583d33356fef0ed70e270945618c89a3a494c85b27",
+            "target": "3e46c27980da2c378c07b2591f0e704eddaec3b2dac7d20767e0201cef502583"
+          },
+          "context": 0,
+          "source": {
+            "max_abs_error": 0.0,
+            "relative_l2_error": 0.0,
+            "shape": [
+              3,
+              7,
+              256
+            ],
+            "tolerance": {
+              "atol": 0.0001,
+              "relative_l2": 0.003,
+              "rtol": 0.01
+            }
+          },
+          "source_sparse_no_dense_verified": true,
+          "source_tokens": 11,
+          "sparse_edges": 14,
+          "target": {
+            "max_abs_error": 0.0,
+            "relative_l2_error": 0.0,
+            "shape": [
+              2,
+              7,
+              256
+            ],
+            "tolerance": {
+              "atol": 0.0001,
+              "relative_l2": 0.003,
+              "rtol": 0.01
+            }
+          },
+          "target_tokens": 7
+        },
+        {
+          "capture_sha256": {
+            "source": "6c53ac019f662c4ba48c4ace55dae7db2d8bfa3bda8bc6a8c038b64c98fc79c9",
+            "target": "cb70d97fdc8858335e94e2e2aa9078379ae55a5fa63a5190e5803f7cc415da0f"
+          },
+          "context": 1,
+          "source": {
+            "max_abs_error": 0.0,
+            "relative_l2_error": 0.0,
+            "shape": [
+              3,
+              9,
+              256
+            ],
+            "tolerance": {
+              "atol": 0.0001,
+              "relative_l2": 0.003,
+              "rtol": 0.01
+            }
+          },
+          "source_sparse_no_dense_verified": true,
+          "source_tokens": 14,
+          "sparse_edges": 18,
+          "target": {
+            "max_abs_error": 0.0,
+            "relative_l2_error": 0.0,
+            "shape": [
+              2,
+              9,
+              256
+            ],
+            "tolerance": {
+              "atol": 0.0001,
+              "relative_l2": 0.003,
+              "rtol": 0.01
+            }
+          },
+          "target_tokens": 9
+        },
+        {
+          "capture_sha256": {
+            "source": "ada25de9861c1d7dbef0efcaba8d8c7f3ca29d7847e5efb5b0e1f31727703c3f",
+            "target": "c87c1537b4f134bc02baedb021c655a72331dcecb102443d7c0208a40bff17de"
+          },
+          "context": 2,
+          "source": {
+            "max_abs_error": 2.9802322387695312e-08,
+            "relative_l2_error": 1.5505885988302813e-09,
+            "shape": [
+              3,
+              6,
+              256
+            ],
+            "tolerance": {
+              "atol": 0.0001,
+              "relative_l2": 0.003,
+              "rtol": 0.01
+            }
+          },
+          "source_sparse_no_dense_verified": true,
+          "source_tokens": 9,
+          "sparse_edges": 12,
+          "target": {
+            "max_abs_error": 0.0,
+            "relative_l2_error": 0.0,
+            "shape": [
+              2,
+              6,
+              256
+            ],
+            "tolerance": {
+              "atol": 0.0001,
+              "relative_l2": 0.003,
+              "rtol": 0.01
+            }
+          },
+          "target_tokens": 6
+        },
+        {
+          "capture_sha256": {
+            "source": "cc9c9e41dfb2187e4278e08a91d01e24c5aa23cbd08521d762f1cc775e506958",
+            "target": "6ffa4af0588830862ed56a37116502f4cf54c4d7e58b7d6d82f98794c4b3ade4"
+          },
+          "context": 3,
+          "source": {
+            "max_abs_error": 0.0,
+            "relative_l2_error": 0.0,
+            "shape": [
+              3,
+              8,
+              256
+            ],
+            "tolerance": {
+              "atol": 0.0001,
+              "relative_l2": 0.003,
+              "rtol": 0.01
+            }
+          },
+          "source_sparse_no_dense_verified": true,
+          "source_tokens": 12,
+          "sparse_edges": 16,
+          "target": {
+            "max_abs_error": 0.0,
+            "relative_l2_error": 0.0,
+            "shape": [
+              2,
+              8,
+              256
+            ],
+            "tolerance": {
+              "atol": 0.0001,
+              "relative_l2": 0.003,
+              "rtol": 0.01
+            }
+          },
+          "target_tokens": 8
+        }
+      ],
+      "capture_checks_passed": true,
+      "config": {
+        "chunk_tokens": 3,
+        "prefix_tokens": [
+          7,
+          9,
+          6,
+          8
+        ],
+        "seed": 2026101002
+      },
+      "dtype_evidence": {
+        "cache_probe": {
+          "key_devices": [
+            "cuda:1",
+            "cuda:7"
+          ],
+          "key_dtypes": [
+            "torch.float32"
+          ],
+          "layers": 2,
+          "use_checkpoint": false,
+          "uses_actual_chunked_cache_builder": true,
+          "value_devices": [
+            "cuda:1",
+            "cuda:7"
+          ],
+          "value_dtypes": [
+            "torch.float32"
+          ]
+        },
+        "capture": {
+          "devices": [
+            "cpu"
+          ],
+          "source_dtypes": [
+            "torch.bfloat16"
+          ],
+          "target_dtypes": [
+            "torch.bfloat16"
+          ]
+        },
+        "frozen_receiver": {
+          "buffer_dtypes": [
+            "torch.float32"
+          ],
+          "parameter_dtypes": [
+            "torch.float32"
+          ]
+        },
+        "frozen_source": {
+          "buffer_dtypes": [
+            "torch.float32"
+          ],
+          "parameter_dtypes": [
+            "torch.float32"
+          ]
+        },
+        "mapper": {
+          "buffer_dtypes": [
+            "torch.float32",
+            "torch.int64"
+          ],
+          "parameter_dtypes": [
+            "torch.float32"
+          ]
+        },
+        "not_end_to_end_fp32": true
+      },
+      "fresh_full_control": {
+        "adamw_deltas": {
+          "down": {
+            "absolute_error_quantiles": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "absolute_reference_quantiles": [
+              1.30385160446167e-08,
+              3.7401914596557617e-06,
+              3.7476420402526855e-06,
+              3.7490390241146088e-06,
+              3.749527422769461e-06
+            ],
+            "cosine_similarity": 1.0000000000000002,
+            "elements": 65536,
+            "elementwise_passed": true,
+            "error_l2_norm": 0.0,
+            "finite": true,
+            "left_l2_norm": 0.0009505724696970204,
+            "left_nonfinite": 0,
+            "max_abs_error": 0.0,
+            "max_relative_error_denominator_floor_1e_minus_30": 0.0,
+            "mean_abs_error": 0.0,
+            "mismatch_fraction": 0.0,
+            "mismatched_elements": 0,
+            "near_zero_reference_mismatches": 0,
+            "original_thresholds_passed": true,
+            "quantile_probabilities": [
+              0.0,
+              0.5,
+              0.9,
+              0.99,
+              1.0
+            ],
+            "reference_l2_norm": 0.0009505724696970204,
+            "reference_zero_elements": 0,
+            "relative_l2_error": 0.0,
+            "relative_l2_passed": true,
+            "right_nonfinite": 0,
+            "rmse": 0.0,
+            "shape": [
+              2,
+              512,
+              64
+            ],
+            "sign_disagreements_above_atol": 0,
+            "tolerance": {
+              "atol": 2e-07,
+              "relative_l2": 0.03,
+              "rtol": 0.03
+            }
+          },
+          "up": {
+            "absolute_error_quantiles": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "absolute_reference_quantiles": [
+              8.381903171539307e-09,
+              3.6908313632011414e-06,
+              3.7476420402526855e-06,
+              3.7495046854019165e-06,
+              3.7513673305511475e-06
+            ],
+            "cosine_similarity": 1.0000000000000002,
+            "elements": 32768,
+            "elementwise_passed": true,
+            "error_l2_norm": 0.0,
+            "finite": true,
+            "left_l2_norm": 0.0006458822388582307,
+            "left_nonfinite": 0,
+            "max_abs_error": 0.0,
+            "max_relative_error_denominator_floor_1e_minus_30": 0.0,
+            "mean_abs_error": 0.0,
+            "mismatch_fraction": 0.0,
+            "mismatched_elements": 0,
+            "near_zero_reference_mismatches": 0,
+            "original_thresholds_passed": true,
+            "quantile_probabilities": [
+              0.0,
+              0.5,
+              0.9,
+              0.99,
+              1.0
+            ],
+            "reference_l2_norm": 0.0006458822388582307,
+            "reference_zero_elements": 0,
+            "relative_l2_error": 0.0,
+            "relative_l2_passed": true,
+            "right_nonfinite": 0,
+            "rmse": 0.0,
+            "shape": [
+              2,
+              64,
+              256
+            ],
+            "sign_disagreements_above_atol": 0,
+            "tolerance": {
+              "atol": 2e-07,
+              "relative_l2": 0.03,
+              "rtol": 0.03
+            }
+          }
+        },
+        "clipped_gradients": {
+          "down": {
+            "absolute_error_quantiles": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "absolute_reference_quantiles": [
+              3.501440914988052e-09,
+              0.0003743330016732216,
+              0.0013846749789081514,
+              0.0033958078944124302,
+              0.011929524131119251
+            ],
+            "cosine_similarity": 0.9999999999999909,
+            "elements": 65536,
+            "elementwise_passed": true,
+            "error_l2_norm": 0.0,
+            "finite": true,
+            "left_l2_norm": 0.23622661684446508,
+            "left_nonfinite": 0,
+            "max_abs_error": 0.0,
+            "max_relative_error_denominator_floor_1e_minus_30": 0.0,
+            "mean_abs_error": 0.0,
+            "mismatch_fraction": 0.0,
+            "mismatched_elements": 0,
+            "near_zero_reference_mismatches": 0,
+            "original_thresholds_passed": true,
+            "quantile_probabilities": [
+              0.0,
+              0.5,
+              0.9,
+              0.99,
+              1.0
+            ],
+            "reference_l2_norm": 0.23622661684446508,
+            "reference_zero_elements": 0,
+            "relative_l2_error": 0.0,
+            "relative_l2_passed": true,
+            "right_nonfinite": 0,
+            "rmse": 0.0,
+            "shape": [
+              2,
+              512,
+              64
+            ],
+            "sign_disagreements_above_atol": 0,
+            "tolerance": {
+              "atol": 2e-06,
+              "relative_l2": 0.02,
+              "rtol": 0.03
+            }
+          },
+          "up": {
+            "absolute_error_quantiles": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "absolute_reference_quantiles": [
+              2.257593223475851e-09,
+              6.211282379808836e-05,
+              0.0018624238320626312,
+              0.005444865464232854,
+              0.013041378930211067
+            ],
+            "cosine_similarity": 0.9999999999999987,
+            "elements": 32768,
+            "elementwise_passed": true,
+            "error_l2_norm": 0.0,
+            "finite": true,
+            "left_l2_norm": 0.23215326110205078,
+            "left_nonfinite": 0,
+            "max_abs_error": 0.0,
+            "max_relative_error_denominator_floor_1e_minus_30": 0.0,
+            "mean_abs_error": 0.0,
+            "mismatch_fraction": 0.0,
+            "mismatched_elements": 0,
+            "near_zero_reference_mismatches": 0,
+            "original_thresholds_passed": true,
+            "quantile_probabilities": [
+              0.0,
+              0.5,
+              0.9,
+              0.99,
+              1.0
+            ],
+            "reference_l2_norm": 0.23215326110205078,
+            "reference_zero_elements": 0,
+            "relative_l2_error": 0.0,
+            "relative_l2_passed": true,
+            "right_nonfinite": 0,
+            "rmse": 0.0,
+            "shape": [
+              2,
+              64,
+              256
+            ],
+            "sign_disagreements_above_atol": 0,
+            "tolerance": {
+              "atol": 2e-06,
+              "relative_l2": 0.02,
+              "rtol": 0.03
+            }
+          }
+        },
+        "gradient_by_layer": {
+          "down": [
+            {
+              "absolute_error_quantiles": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "absolute_reference_quantiles": [
+                3.501440914988052e-09,
+                0.0004257759283063933,
+                0.0012875690823420881,
+                0.0026031265361234532,
+                0.00793695542961359
+              ],
+              "cosine_similarity": 0.9999999999999916,
+              "elements": 32768,
+              "elementwise_passed": true,
+              "error_l2_norm": 0.0,
+              "finite": true,
+              "left_l2_norm": 0.14576082981622293,
+              "left_nonfinite": 0,
+              "max_abs_error": 0.0,
+              "max_relative_error_denominator_floor_1e_minus_30": 0.0,
+              "mean_abs_error": 0.0,
+              "mismatch_fraction": 0.0,
+              "mismatched_elements": 0,
+              "near_zero_reference_mismatches": 0,
+              "original_thresholds_passed": true,
+              "quantile_probabilities": [
+                0.0,
+                0.5,
+                0.9,
+                0.99,
+                1.0
+              ],
+              "reference_l2_norm": 0.14576082981622293,
+              "reference_zero_elements": 0,
+              "relative_l2_error": 0.0,
+              "relative_l2_passed": true,
+              "right_nonfinite": 0,
+              "rmse": 0.0,
+              "shape": [
+                512,
+                64
+              ],
+              "sign_disagreements_above_atol": 0,
+              "tolerance": {
+                "atol": 2e-06,
+                "relative_l2": 0.02,
+                "rtol": 0.03
+              }
+            },
+            {
+              "absolute_error_quantiles": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "absolute_reference_quantiles": [
+                4.404796527524013e-08,
+                0.0003170590498484671,
+                0.0015229353914037345,
+                0.00404400316532701,
+                0.011929524131119251
+              ],
+              "cosine_similarity": 0.9999999999999916,
+              "elements": 32768,
+              "elementwise_passed": true,
+              "error_l2_norm": 0.0,
+              "finite": true,
+              "left_l2_norm": 0.18589458033269213,
+              "left_nonfinite": 0,
+              "max_abs_error": 0.0,
+              "max_relative_error_denominator_floor_1e_minus_30": 0.0,
+              "mean_abs_error": 0.0,
+              "mismatch_fraction": 0.0,
+              "mismatched_elements": 0,
+              "near_zero_reference_mismatches": 0,
+              "original_thresholds_passed": true,
+              "quantile_probabilities": [
+                0.0,
+                0.5,
+                0.9,
+                0.99,
+                1.0
+              ],
+              "reference_l2_norm": 0.18589458033269213,
+              "reference_zero_elements": 0,
+              "relative_l2_error": 0.0,
+              "relative_l2_passed": true,
+              "right_nonfinite": 0,
+              "rmse": 0.0,
+              "shape": [
+                512,
+                64
+              ],
+              "sign_disagreements_above_atol": 0,
+              "tolerance": {
+                "atol": 2e-06,
+                "relative_l2": 0.02,
+                "rtol": 0.03
+              }
+            }
+          ],
+          "up": [
+            {
+              "absolute_error_quantiles": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "absolute_reference_quantiles": [
+                2.257593223475851e-09,
+                6.167210449348204e-05,
+                0.0016266947495751085,
+                0.0041816550679504875,
+                0.013041378930211067
+              ],
+              "cosine_similarity": 1.0,
+              "elements": 16384,
+              "elementwise_passed": true,
+              "error_l2_norm": 0.0,
+              "finite": true,
+              "left_l2_norm": 0.13725676070767914,
+              "left_nonfinite": 0,
+              "max_abs_error": 0.0,
+              "max_relative_error_denominator_floor_1e_minus_30": 0.0,
+              "mean_abs_error": 0.0,
+              "mismatch_fraction": 0.0,
+              "mismatched_elements": 0,
+              "near_zero_reference_mismatches": 0,
+              "original_thresholds_passed": true,
+              "quantile_probabilities": [
+                0.0,
+                0.5,
+                0.9,
+                0.99,
+                1.0
+              ],
+              "reference_l2_norm": 0.13725676070767914,
+              "reference_zero_elements": 0,
+              "relative_l2_error": 0.0,
+              "relative_l2_passed": true,
+              "right_nonfinite": 0,
+              "rmse": 0.0,
+              "shape": [
+                64,
+                256
+              ],
+              "sign_disagreements_above_atol": 0,
+              "tolerance": {
+                "atol": 2e-06,
+                "relative_l2": 0.02,
+                "rtol": 0.03
+              }
+            },
+            {
+              "absolute_error_quantiles": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "absolute_reference_quantiles": [
+                2.5319195628981106e-09,
+                6.237361594685353e-05,
+                0.0021504308562725785,
+                0.006170167392119766,
+                0.012027733027935028
+              ],
+              "cosine_similarity": 0.9999999999999992,
+              "elements": 16384,
+              "elementwise_passed": true,
+              "error_l2_norm": 0.0,
+              "finite": true,
+              "left_l2_norm": 0.18723172348817343,
+              "left_nonfinite": 0,
+              "max_abs_error": 0.0,
+              "max_relative_error_denominator_floor_1e_minus_30": 0.0,
+              "mean_abs_error": 0.0,
+              "mismatch_fraction": 0.0,
+              "mismatched_elements": 0,
+              "near_zero_reference_mismatches": 0,
+              "original_thresholds_passed": true,
+              "quantile_probabilities": [
+                0.0,
+                0.5,
+                0.9,
+                0.99,
+                1.0
+              ],
+              "reference_l2_norm": 0.18723172348817343,
+              "reference_zero_elements": 0,
+              "relative_l2_error": 0.0,
+              "relative_l2_passed": true,
+              "right_nonfinite": 0,
+              "rmse": 0.0,
+              "shape": [
+                64,
+                256
+              ],
+              "sign_disagreements_above_atol": 0,
+              "tolerance": {
+                "atol": 2e-06,
+                "relative_l2": 0.02,
+                "rtol": 0.03
+              }
+            }
+          ]
+        },
+        "metrics": {
+          "ce": {
+            "absolute_error_quantiles": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "absolute_reference_quantiles": [
+              5.478217899799347,
+              5.478217899799347,
+              5.478217899799347,
+              5.478217899799347,
+              5.478217899799347
+            ],
+            "cosine_similarity": 1.0,
+            "elements": 1,
+            "elementwise_passed": true,
+            "error_l2_norm": 0.0,
+            "finite": true,
+            "left_l2_norm": 5.478217899799347,
+            "left_nonfinite": 0,
+            "max_abs_error": 0.0,
+            "max_relative_error_denominator_floor_1e_minus_30": 0.0,
+            "mean_abs_error": 0.0,
+            "mismatch_fraction": 0.0,
+            "mismatched_elements": 0,
+            "near_zero_reference_mismatches": 0,
+            "original_thresholds_passed": true,
+            "quantile_probabilities": [
+              0.0,
+              0.5,
+              0.9,
+              0.99,
+              1.0
+            ],
+            "reference_l2_norm": 5.478217899799347,
+            "reference_zero_elements": 0,
+            "relative_l2_error": 0.0,
+            "relative_l2_passed": true,
+            "right_nonfinite": 0,
+            "rmse": 0.0,
+            "shape": [],
+            "sign_disagreements_above_atol": 0,
+            "tolerance": {
+              "atol": 0.0002,
+              "relative_l2": 0.003,
+              "rtol": 0.003
+            }
+          },
+          "gradient_norm": {
+            "absolute_error_quantiles": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "absolute_reference_quantiles": [
+              0.3312070965766907,
+              0.3312070965766907,
+              0.3312070965766907,
+              0.3312070965766907,
+              0.3312070965766907
+            ],
+            "cosine_similarity": 1.0,
+            "elements": 1,
+            "elementwise_passed": true,
+            "error_l2_norm": 0.0,
+            "finite": true,
+            "left_l2_norm": 0.3312070965766907,
+            "left_nonfinite": 0,
+            "max_abs_error": 0.0,
+            "max_relative_error_denominator_floor_1e_minus_30": 0.0,
+            "mean_abs_error": 0.0,
+            "mismatch_fraction": 0.0,
+            "mismatched_elements": 0,
+            "near_zero_reference_mismatches": 0,
+            "original_thresholds_passed": true,
+            "quantile_probabilities": [
+              0.0,
+              0.5,
+              0.9,
+              0.99,
+              1.0
+            ],
+            "reference_l2_norm": 0.3312070965766907,
+            "reference_zero_elements": 0,
+            "relative_l2_error": 0.0,
+            "relative_l2_passed": true,
+            "right_nonfinite": 0,
+            "rmse": 0.0,
+            "shape": [],
+            "sign_disagreements_above_atol": 0,
+            "tolerance": {
+              "atol": 0.0002,
+              "relative_l2": 0.003,
+              "rtol": 0.003
+            }
+          },
+          "hinge": {
+            "absolute_error_quantiles": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "absolute_reference_quantiles": [
+              1.457743575796485,
+              1.457743575796485,
+              1.457743575796485,
+              1.457743575796485,
+              1.457743575796485
+            ],
+            "cosine_similarity": 1.0,
+            "elements": 1,
+            "elementwise_passed": true,
+            "error_l2_norm": 0.0,
+            "finite": true,
+            "left_l2_norm": 1.457743575796485,
+            "left_nonfinite": 0,
+            "max_abs_error": 0.0,
+            "max_relative_error_denominator_floor_1e_minus_30": 0.0,
+            "mean_abs_error": 0.0,
+            "mismatch_fraction": 0.0,
+            "mismatched_elements": 0,
+            "near_zero_reference_mismatches": 0,
+            "original_thresholds_passed": true,
+            "quantile_probabilities": [
+              0.0,
+              0.5,
+              0.9,
+              0.99,
+              1.0
+            ],
+            "reference_l2_norm": 1.457743575796485,
+            "reference_zero_elements": 0,
+            "relative_l2_error": 0.0,
+            "relative_l2_passed": true,
+            "right_nonfinite": 0,
+            "rmse": 0.0,
+            "shape": [],
+            "sign_disagreements_above_atol": 0,
+            "tolerance": {
+              "atol": 0.0002,
+              "relative_l2": 0.003,
+              "rtol": 0.003
+            }
+          },
+          "loss": {
+            "absolute_error_quantiles": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "absolute_reference_quantiles": [
+              5.629842874314637,
+              5.629842874314637,
+              5.629842874314637,
+              5.629842874314637,
+              5.629842874314637
+            ],
+            "cosine_similarity": 1.0,
+            "elements": 1,
+            "elementwise_passed": true,
+            "error_l2_norm": 0.0,
+            "finite": true,
+            "left_l2_norm": 5.629842874314637,
+            "left_nonfinite": 0,
+            "max_abs_error": 0.0,
+            "max_relative_error_denominator_floor_1e_minus_30": 0.0,
+            "mean_abs_error": 0.0,
+            "mismatch_fraction": 0.0,
+            "mismatched_elements": 0,
+            "near_zero_reference_mismatches": 0,
+            "original_thresholds_passed": true,
+            "quantile_probabilities": [
+              0.0,
+              0.5,
+              0.9,
+              0.99,
+              1.0
+            ],
+            "reference_l2_norm": 5.629842874314637,
+            "reference_zero_elements": 0,
+            "relative_l2_error": 0.0,
+            "relative_l2_passed": true,
+            "right_nonfinite": 0,
+            "rmse": 0.0,
+            "shape": [],
+            "sign_disagreements_above_atol": 0,
+            "tolerance": {
+              "atol": 0.0002,
+              "relative_l2": 0.003,
+              "rtol": 0.003
+            }
+          },
+          "mse": {
+            "absolute_error_quantiles": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "absolute_reference_quantiles": [
+              0.11701233871281147,
+              0.11701233871281147,
+              0.11701233871281147,
+              0.11701233871281147,
+              0.11701233871281147
+            ],
+            "cosine_similarity": 1.0,
+            "elements": 1,
+            "elementwise_passed": true,
+            "error_l2_norm": 0.0,
+            "finite": true,
+            "left_l2_norm": 0.11701233871281147,
+            "left_nonfinite": 0,
+            "max_abs_error": 0.0,
+            "max_relative_error_denominator_floor_1e_minus_30": 0.0,
+            "mean_abs_error": 0.0,
+            "mismatch_fraction": 0.0,
+            "mismatched_elements": 0,
+            "near_zero_reference_mismatches": 0,
+            "original_thresholds_passed": true,
+            "quantile_probabilities": [
+              0.0,
+              0.5,
+              0.9,
+              0.99,
+              1.0
+            ],
+            "reference_l2_norm": 0.11701233871281147,
+            "reference_zero_elements": 0,
+            "relative_l2_error": 0.0,
+            "relative_l2_passed": true,
+            "right_nonfinite": 0,
+            "rmse": 0.0,
+            "shape": [],
+            "sign_disagreements_above_atol": 0,
+            "tolerance": {
+              "atol": 0.0002,
+              "relative_l2": 0.003,
+              "rtol": 0.003
+            }
+          }
+        }
+      },
+      "fresh_full_control_elementwise_failures": [],
+      "fresh_full_control_original_strict_passed": true,
+      "frozen_mapper_state_sha256": {
+        "fresh_full_control": {
+          "after": "23f47d49c25d46c021ff0ca304db6daef8fd2acbee544b7493d69fef71464081",
+          "before": "23f47d49c25d46c021ff0ca304db6daef8fd2acbee544b7493d69fef71464081"
+        },
+        "fresh_full_reference": {
+          "after": "23f47d49c25d46c021ff0ca304db6daef8fd2acbee544b7493d69fef71464081",
+          "before": "23f47d49c25d46c021ff0ca304db6daef8fd2acbee544b7493d69fef71464081"
+        },
+        "streamed": {
+          "after": "23f47d49c25d46c021ff0ca304db6daef8fd2acbee544b7493d69fef71464081",
+          "before": "23f47d49c25d46c021ff0ca304db6daef8fd2acbee544b7493d69fef71464081"
+        }
+      },
+      "frozen_mapper_state_unchanged": true,
+      "frozen_model_gradients_absent": true,
+      "frozen_models_sha256_after": {
+        "source": "c1f732dad1d6c08a95c1bbce6b8f078a00cfc07a9785d23e89db0f64de512b0f",
+        "target": "2fc55ff6faf5be857f14dc52f01adf8503e7042228e8264d27ff9424f1021331"
+      },
+      "frozen_models_sha256_before": {
+        "source": "c1f732dad1d6c08a95c1bbce6b8f078a00cfc07a9785d23e89db0f64de512b0f",
+        "target": "2fc55ff6faf5be857f14dc52f01adf8503e7042228e8264d27ff9424f1021331"
+      },
+      "precision": "fp32",
+      "receiver_modules": {
+        "lm_head": {
+          "hook": "AlignDevicesHook",
+          "hook_execution_device": "7",
+          "hook_io_same_device": false,
+          "tensor_devices": [
+            "cuda:7"
+          ]
+        },
+        "model.embed_tokens": {
+          "hook": "AlignDevicesHook",
+          "hook_execution_device": "1",
+          "hook_io_same_device": false,
+          "tensor_devices": [
+            "cuda:1"
+          ]
+        },
+        "model.layers.0": {
+          "hook": "AlignDevicesHook",
+          "hook_execution_device": "1",
+          "hook_io_same_device": false,
+          "tensor_devices": [
+            "cuda:1"
+          ]
+        },
+        "model.layers.1": {
+          "hook": "AlignDevicesHook",
+          "hook_execution_device": "7",
+          "hook_io_same_device": false,
+          "tensor_devices": [
+            "cuda:7"
+          ]
+        },
+        "model.norm": {
+          "hook": "AlignDevicesHook",
+          "hook_execution_device": "7",
+          "hook_io_same_device": false,
+          "tensor_devices": [
+            "cuda:7"
+          ]
+        },
+        "model.rotary_emb": {
+          "hook": "AlignDevicesHook",
+          "hook_execution_device": "1",
+          "hook_io_same_device": false,
+          "tensor_devices": [
+            "cuda:1"
+          ]
+        }
+      },
+      "streamed_vs_fresh_full": {
+        "adamw_deltas": {
+          "down": {
+            "absolute_error_quantiles": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              3.725290298461914e-09
+            ],
+            "absolute_reference_quantiles": [
+              1.30385160446167e-08,
+              3.7401914596557617e-06,
+              3.7476420402526855e-06,
+              3.7490390241146088e-06,
+              3.749527422769461e-06
+            ],
+            "cosine_similarity": 0.9999999999591288,
+            "elements": 65536,
+            "elementwise_passed": true,
+            "error_l2_norm": 8.594325496700706e-09,
+            "finite": true,
+            "left_l2_norm": 0.000950572494702686,
+            "left_nonfinite": 0,
+            "max_abs_error": 3.725290298461914e-09,
+            "max_relative_error_denominator_floor_1e_minus_30": 0.005,
+            "mean_abs_error": 8.742243040593678e-13,
+            "mismatch_fraction": 0.0,
+            "mismatched_elements": 0,
+            "near_zero_reference_mismatches": 0,
+            "original_thresholds_passed": true,
+            "quantile_probabilities": [
+              0.0,
+              0.5,
+              0.9,
+              0.99,
+              1.0
+            ],
+            "reference_l2_norm": 0.0009505724696970204,
+            "reference_zero_elements": 0,
+            "relative_l2_error": 9.041210187204357e-06,
+            "relative_l2_passed": true,
+            "right_nonfinite": 0,
+            "rmse": 3.357158397148713e-11,
+            "shape": [
+              2,
+              512,
+              64
+            ],
+            "sign_disagreements_above_atol": 0,
+            "tolerance": {
+              "atol": 2e-07,
+              "relative_l2": 0.03,
+              "rtol": 0.03
+            }
+          },
+          "up": {
+            "absolute_error_quantiles": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              3.725290298461914e-09
+            ],
+            "absolute_reference_quantiles": [
+              8.381903171539307e-09,
+              3.6908313632011414e-06,
+              3.7476420402526855e-06,
+              3.7495046854019165e-06,
+              3.7513673305511475e-06
+            ],
+            "cosine_similarity": 0.999999999964832,
+            "elements": 32768,
+            "elementwise_passed": true,
+            "error_l2_norm": 5.416866671602557e-09,
+            "finite": true,
+            "left_l2_norm": 0.000645882215927652,
+            "left_nonfinite": 0,
+            "max_abs_error": 3.725290298461914e-09,
+            "max_relative_error_denominator_floor_1e_minus_30": 0.034482758620689655,
+            "mean_abs_error": 8.373232662783892e-13,
+            "mismatch_fraction": 0.0,
+            "mismatched_elements": 0,
+            "near_zero_reference_mismatches": 0,
+            "original_thresholds_passed": true,
+            "quantile_probabilities": [
+              0.0,
+              0.5,
+              0.9,
+              0.99,
+              1.0
+            ],
+            "reference_l2_norm": 0.0006458822388582307,
+            "reference_zero_elements": 0,
+            "relative_l2_error": 8.386771373645938e-06,
+            "relative_l2_passed": true,
+            "right_nonfinite": 0,
+            "rmse": 2.9924243408387274e-11,
+            "shape": [
+              2,
+              64,
+              256
+            ],
+            "sign_disagreements_above_atol": 0,
+            "tolerance": {
+              "atol": 2e-07,
+              "relative_l2": 0.03,
+              "rtol": 0.03
+            }
+          }
+        },
+        "clipped_gradients": {
+          "down": {
+            "absolute_error_quantiles": [
+              0.0,
+              1.1641532182693481e-10,
+              4.0745362639427185e-10,
+              9.313225746154785e-10,
+              2.7939677238464355e-09
+            ],
+            "absolute_reference_quantiles": [
+              3.501440914988052e-09,
+              0.0003743330016732216,
+              0.0013846749789081514,
+              0.0033958078944124302,
+              0.011929524131119251
+            ],
+            "cosine_similarity": 0.9999999999999495,
+            "elements": 65536,
+            "elementwise_passed": true,
+            "error_l2_norm": 6.635807956258025e-08,
+            "finite": true,
+            "left_l2_norm": 0.23622661927393976,
+            "left_nonfinite": 0,
+            "max_abs_error": 2.7939677238464355e-09,
+            "max_relative_error_denominator_floor_1e_minus_30": 0.007110620474690737,
+            "mean_abs_error": 1.7788648202024526e-10,
+            "mismatch_fraction": 0.0,
+            "mismatched_elements": 0,
+            "near_zero_reference_mismatches": 0,
+            "original_thresholds_passed": true,
+            "quantile_probabilities": [
+              0.0,
+              0.5,
+              0.9,
+              0.99,
+              1.0
+            ],
+            "reference_l2_norm": 0.23622661684446508,
+            "reference_zero_elements": 0,
+            "relative_l2_error": 2.8090856334902916e-07,
+            "relative_l2_passed": true,
+            "right_nonfinite": 0,
+            "rmse": 2.592112482913291e-10,
+            "shape": [
+              2,
+              512,
+              64
+            ],
+            "sign_disagreements_above_atol": 0,
+            "tolerance": {
+              "atol": 2e-06,
+              "relative_l2": 0.02,
+              "rtol": 0.03
+            }
+          },
+          "up": {
+            "absolute_error_quantiles": [
+              0.0,
+              2.9103830456733704e-11,
+              6.984919309616089e-10,
+              1.5230034478008197e-09,
+              3.725290298461914e-09
+            ],
+            "absolute_reference_quantiles": [
+              2.257593223475851e-09,
+              6.211282379808836e-05,
+              0.0018624238320626312,
+              0.005444865464232854,
+              0.013041378930211067
+            ],
+            "cosine_similarity": 0.999999999999946,
+            "elements": 32768,
+            "elementwise_passed": true,
+            "error_l2_norm": 7.53747097497858e-08,
+            "finite": true,
+            "left_l2_norm": 0.23215326193735936,
+            "left_nonfinite": 0,
+            "max_abs_error": 3.725290298461914e-09,
+            "max_relative_error_denominator_floor_1e_minus_30": 0.005831274524051737,
+            "mean_abs_error": 2.2424175103591404e-10,
+            "mismatch_fraction": 0.0,
+            "mismatched_elements": 0,
+            "near_zero_reference_mismatches": 0,
+            "original_thresholds_passed": true,
+            "quantile_probabilities": [
+              0.0,
+              0.5,
+              0.9,
+              0.99,
+              1.0
+            ],
+            "reference_l2_norm": 0.23215326110205078,
+            "reference_zero_elements": 0,
+            "relative_l2_error": 3.246765063388548e-07,
+            "relative_l2_passed": true,
+            "right_nonfinite": 0,
+            "rmse": 4.163903780784478e-10,
+            "shape": [
+              2,
+              64,
+              256
+            ],
+            "sign_disagreements_above_atol": 0,
+            "tolerance": {
+              "atol": 2e-06,
+              "relative_l2": 0.02,
+              "rtol": 0.03
+            }
+          }
+        },
+        "gradient_by_layer": {
+          "down": [
+            {
+              "absolute_error_quantiles": [
+                0.0,
+                1.4551915228366852e-10,
+                4.0745362639427185e-10,
+                7.8580342233181e-10,
+                1.862645149230957e-09
+              ],
+              "absolute_reference_quantiles": [
+                3.501440914988052e-09,
+                0.0004257759283063933,
+                0.0012875690823420881,
+                0.0026031265361234532,
+                0.00793695542961359
+              ],
+              "cosine_similarity": 0.9999999999999407,
+              "elements": 32768,
+              "elementwise_passed": true,
+              "error_l2_norm": 4.6321151837530806e-08,
+              "finite": true,
+              "left_l2_norm": 0.1457608265539645,
+              "left_nonfinite": 0,
+              "max_abs_error": 1.862645149230957e-09,
+              "max_relative_error_denominator_floor_1e_minus_30": 0.007110620474690737,
+              "mean_abs_error": 1.8984821874290514e-10,
+              "mismatch_fraction": 0.0,
+              "mismatched_elements": 0,
+              "near_zero_reference_mismatches": 0,
+              "original_thresholds_passed": true,
+              "quantile_probabilities": [
+                0.0,
+                0.5,
+                0.9,
+                0.99,
+                1.0
+              ],
+              "reference_l2_norm": 0.14576082981622293,
+              "reference_zero_elements": 0,
+              "relative_l2_error": 3.177887495284782e-07,
+              "relative_l2_passed": true,
+              "right_nonfinite": 0,
+              "rmse": 2.558906295053886e-10,
+              "shape": [
+                512,
+                64
+              ],
+              "sign_disagreements_above_atol": 0,
+              "tolerance": {
+                "atol": 2e-06,
+                "relative_l2": 0.02,
+                "rtol": 0.03
+              }
+            },
+            {
+              "absolute_error_quantiles": [
+                0.0,
+                1.0913936421275139e-10,
+                4.0745362639427185e-10,
+                9.313225746154785e-10,
+                2.7939677238464355e-09
+              ],
+              "absolute_reference_quantiles": [
+                4.404796527524013e-08,
+                0.0003170590498484671,
+                0.0015229353914037345,
+                0.00404400316532701,
+                0.011929524131119251
+              ],
+              "cosine_similarity": 0.9999999999999596,
+              "elements": 32768,
+              "elementwise_passed": true,
+              "error_l2_norm": 4.751574071482151e-08,
+              "finite": true,
+              "left_l2_norm": 0.18589458597791306,
+              "left_nonfinite": 0,
+              "max_abs_error": 2.7939677238464355e-09,
+              "max_relative_error_denominator_floor_1e_minus_30": 0.002389985804619951,
+              "mean_abs_error": 1.6592474529758539e-10,
+              "mismatch_fraction": 0.0,
+              "mismatched_elements": 0,
+              "near_zero_reference_mismatches": 0,
+              "original_thresholds_passed": true,
+              "quantile_probabilities": [
+                0.0,
+                0.5,
+                0.9,
+                0.99,
+                1.0
+              ],
+              "reference_l2_norm": 0.18589458033269213,
+              "reference_zero_elements": 0,
+              "relative_l2_error": 2.556058419227901e-07,
+              "relative_l2_passed": true,
+              "right_nonfinite": 0,
+              "rmse": 2.624898630668127e-10,
+              "shape": [
+                512,
+                64
+              ],
+              "sign_disagreements_above_atol": 0,
+              "tolerance": {
+                "atol": 2e-06,
+                "relative_l2": 0.02,
+                "rtol": 0.03
+              }
+            }
+          ],
+          "up": [
+            {
+              "absolute_error_quantiles": [
+                0.0,
+                2.9103830456733704e-11,
+                6.984919309616089e-10,
+                1.6298145055770874e-09,
+                3.259629011154175e-09
+              ],
+              "absolute_reference_quantiles": [
+                2.257593223475851e-09,
+                6.167210449348204e-05,
+                0.0016266947495751085,
+                0.0041816550679504875,
+                0.013041378930211067
+              ],
+              "cosine_similarity": 0.9999999999999197,
+              "elements": 16384,
+              "elementwise_passed": true,
+              "error_l2_norm": 5.509436566391508e-08,
+              "finite": true,
+              "left_l2_norm": 0.1372567563946732,
+              "left_nonfinite": 0,
+              "max_abs_error": 3.259629011154175e-09,
+              "max_relative_error_denominator_floor_1e_minus_30": 0.003021452311411018,
+              "mean_abs_error": 2.3503530675525464e-10,
+              "mismatch_fraction": 0.0,
+              "mismatched_elements": 0,
+              "near_zero_reference_mismatches": 0,
+              "original_thresholds_passed": true,
+              "quantile_probabilities": [
+                0.0,
+                0.5,
+                0.9,
+                0.99,
+                1.0
+              ],
+              "reference_l2_norm": 0.13725676070767914,
+              "reference_zero_elements": 0,
+              "relative_l2_error": 4.013963711503553e-07,
+              "relative_l2_passed": true,
+              "right_nonfinite": 0,
+              "rmse": 4.304247317493366e-10,
+              "shape": [
+                64,
+                256
+              ],
+              "sign_disagreements_above_atol": 0,
+              "tolerance": {
+                "atol": 2e-06,
+                "relative_l2": 0.02,
+                "rtol": 0.03
+              }
+            },
+            {
+              "absolute_error_quantiles": [
+                0.0,
+                3.0468072509393096e-11,
+                6.984919309616089e-10,
+                1.4260876923799515e-09,
+                3.725290298461914e-09
+              ],
+              "absolute_reference_quantiles": [
+                2.5319195628981106e-09,
+                6.237361594685353e-05,
+                0.0021504308562725785,
+                0.006170167392119766,
+                0.012027733027935028
+              ],
+              "cosine_similarity": 0.9999999999999608,
+              "elements": 16384,
+              "elementwise_passed": true,
+              "error_l2_norm": 5.1438873840270545e-08,
+              "finite": true,
+              "left_l2_norm": 0.1872317276856931,
+              "left_nonfinite": 0,
+              "max_abs_error": 3.725290298461914e-09,
+              "max_relative_error_denominator_floor_1e_minus_30": 0.005831274524051737,
+              "mean_abs_error": 2.1344819531657344e-10,
+              "mismatch_fraction": 0.0,
+              "mismatched_elements": 0,
+              "near_zero_reference_mismatches": 0,
+              "original_thresholds_passed": true,
+              "quantile_probabilities": [
+                0.0,
+                0.5,
+                0.9,
+                0.99,
+                1.0
+              ],
+              "reference_l2_norm": 0.18723172348817343,
+              "reference_zero_elements": 0,
+              "relative_l2_error": 2.747337517486437e-07,
+              "relative_l2_passed": true,
+              "right_nonfinite": 0,
+              "rmse": 4.0186620187711363e-10,
+              "shape": [
+                64,
+                256
+              ],
+              "sign_disagreements_above_atol": 0,
+              "tolerance": {
+                "atol": 2e-06,
+                "relative_l2": 0.02,
+                "rtol": 0.03
+              }
+            }
+          ]
+        },
+        "metrics": {
+          "ce": {
+            "absolute_error_quantiles": [
+              1.4901161193847656e-08,
+              1.4901161193847656e-08,
+              1.4901161193847656e-08,
+              1.4901161193847656e-08,
+              1.4901161193847656e-08
+            ],
+            "absolute_reference_quantiles": [
+              5.478217899799347,
+              5.478217899799347,
+              5.478217899799347,
+              5.478217899799347,
+              5.478217899799347
+            ],
+            "cosine_similarity": 1.0,
+            "elements": 1,
+            "elementwise_passed": true,
+            "error_l2_norm": 1.4901161193847656e-08,
+            "finite": true,
+            "left_l2_norm": 5.478217914700508,
+            "left_nonfinite": 0,
+            "max_abs_error": 1.4901161193847656e-08,
+            "max_relative_error_denominator_floor_1e_minus_30": 2.72007456921227e-09,
+            "mean_abs_error": 1.4901161193847656e-08,
+            "mismatch_fraction": 0.0,
+            "mismatched_elements": 0,
+            "near_zero_reference_mismatches": 0,
+            "original_thresholds_passed": true,
+            "quantile_probabilities": [
+              0.0,
+              0.5,
+              0.9,
+              0.99,
+              1.0
+            ],
+            "reference_l2_norm": 5.478217899799347,
+            "reference_zero_elements": 0,
+            "relative_l2_error": 2.72007456921227e-09,
+            "relative_l2_passed": true,
+            "right_nonfinite": 0,
+            "rmse": 1.4901161193847656e-08,
+            "shape": [],
+            "sign_disagreements_above_atol": 0,
+            "tolerance": {
+              "atol": 0.0002,
+              "relative_l2": 0.003,
+              "rtol": 0.003
+            }
+          },
+          "gradient_norm": {
+            "absolute_error_quantiles": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "absolute_reference_quantiles": [
+              0.3312070965766907,
+              0.3312070965766907,
+              0.3312070965766907,
+              0.3312070965766907,
+              0.3312070965766907
+            ],
+            "cosine_similarity": 1.0,
+            "elements": 1,
+            "elementwise_passed": true,
+            "error_l2_norm": 0.0,
+            "finite": true,
+            "left_l2_norm": 0.3312070965766907,
+            "left_nonfinite": 0,
+            "max_abs_error": 0.0,
+            "max_relative_error_denominator_floor_1e_minus_30": 0.0,
+            "mean_abs_error": 0.0,
+            "mismatch_fraction": 0.0,
+            "mismatched_elements": 0,
+            "near_zero_reference_mismatches": 0,
+            "original_thresholds_passed": true,
+            "quantile_probabilities": [
+              0.0,
+              0.5,
+              0.9,
+              0.99,
+              1.0
+            ],
+            "reference_l2_norm": 0.3312070965766907,
+            "reference_zero_elements": 0,
+            "relative_l2_error": 0.0,
+            "relative_l2_passed": true,
+            "right_nonfinite": 0,
+            "rmse": 0.0,
+            "shape": [],
+            "sign_disagreements_above_atol": 0,
+            "tolerance": {
+              "atol": 0.0002,
+              "relative_l2": 0.003,
+              "rtol": 0.003
+            }
+          },
+          "hinge": {
+            "absolute_error_quantiles": [
+              1.6763806343078613e-08,
+              1.6763806343078613e-08,
+              1.6763806343078613e-08,
+              1.6763806343078613e-08,
+              1.6763806343078613e-08
+            ],
+            "absolute_reference_quantiles": [
+              1.457743575796485,
+              1.457743575796485,
+              1.457743575796485,
+              1.457743575796485,
+              1.457743575796485
+            ],
+            "cosine_similarity": 1.0,
+            "elements": 1,
+            "elementwise_passed": true,
+            "error_l2_norm": 1.6763806343078613e-08,
+            "finite": true,
+            "left_l2_norm": 1.4577435590326786,
+            "left_nonfinite": 0,
+            "max_abs_error": 1.6763806343078613e-08,
+            "max_relative_error_denominator_floor_1e_minus_30": 1.1499832083924067e-08,
+            "mean_abs_error": 1.6763806343078613e-08,
+            "mismatch_fraction": 0.0,
+            "mismatched_elements": 0,
+            "near_zero_reference_mismatches": 0,
+            "original_thresholds_passed": true,
+            "quantile_probabilities": [
+              0.0,
+              0.5,
+              0.9,
+              0.99,
+              1.0
+            ],
+            "reference_l2_norm": 1.457743575796485,
+            "reference_zero_elements": 0,
+            "relative_l2_error": 1.1499832083924067e-08,
+            "relative_l2_passed": true,
+            "right_nonfinite": 0,
+            "rmse": 1.6763806343078613e-08,
+            "shape": [],
+            "sign_disagreements_above_atol": 0,
+            "tolerance": {
+              "atol": 0.0002,
+              "relative_l2": 0.003,
+              "rtol": 0.003
+            }
+          },
+          "loss": {
+            "absolute_error_quantiles": [
+              1.3282988042817578e-08,
+              1.3282988042817578e-08,
+              1.3282988042817578e-08,
+              1.3282988042817578e-08,
+              1.3282988042817578e-08
+            ],
+            "absolute_reference_quantiles": [
+              5.629842874314637,
+              5.629842874314637,
+              5.629842874314637,
+              5.629842874314637,
+              5.629842874314637
+            ],
+            "cosine_similarity": 1.0,
+            "elements": 1,
+            "elementwise_passed": true,
+            "error_l2_norm": 1.3282988042817578e-08,
+            "finite": true,
+            "left_l2_norm": 5.629842887597625,
+            "left_nonfinite": 0,
+            "max_abs_error": 1.3282988042817578e-08,
+            "max_relative_error_denominator_floor_1e_minus_30": 2.3593887679209193e-09,
+            "mean_abs_error": 1.3282988042817578e-08,
+            "mismatch_fraction": 0.0,
+            "mismatched_elements": 0,
+            "near_zero_reference_mismatches": 0,
+            "original_thresholds_passed": true,
+            "quantile_probabilities": [
+              0.0,
+              0.5,
+              0.9,
+              0.99,
+              1.0
+            ],
+            "reference_l2_norm": 5.629842874314637,
+            "reference_zero_elements": 0,
+            "relative_l2_error": 2.3593887679209193e-09,
+            "relative_l2_passed": true,
+            "right_nonfinite": 0,
+            "rmse": 1.3282988042817578e-08,
+            "shape": [],
+            "sign_disagreements_above_atol": 0,
+            "tolerance": {
+              "atol": 0.0002,
+              "relative_l2": 0.003,
+              "rtol": 0.003
+            }
+          },
+          "mse": {
+            "absolute_error_quantiles": [
+              1.1641532182693481e-09,
+              1.1641532182693481e-09,
+              1.1641532182693481e-09,
+              1.1641532182693481e-09,
+              1.1641532182693481e-09
+            ],
+            "absolute_reference_quantiles": [
+              0.11701233871281147,
+              0.11701233871281147,
+              0.11701233871281147,
+              0.11701233871281147,
+              0.11701233871281147
+            ],
+            "cosine_similarity": 1.0,
+            "elements": 1,
+            "elementwise_passed": true,
+            "error_l2_norm": 1.1641532182693481e-09,
+            "finite": true,
+            "left_l2_norm": 0.11701233987696469,
+            "left_nonfinite": 0,
+            "max_abs_error": 1.1641532182693481e-09,
+            "max_relative_error_denominator_floor_1e_minus_30": 9.948978296439153e-09,
+            "mean_abs_error": 1.1641532182693481e-09,
+            "mismatch_fraction": 0.0,
+            "mismatched_elements": 0,
+            "near_zero_reference_mismatches": 0,
+            "original_thresholds_passed": true,
+            "quantile_probabilities": [
+              0.0,
+              0.5,
+              0.9,
+              0.99,
+              1.0
+            ],
+            "reference_l2_norm": 0.11701233871281147,
+            "reference_zero_elements": 0,
+            "relative_l2_error": 9.948978296439153e-09,
+            "relative_l2_passed": true,
+            "right_nonfinite": 0,
+            "rmse": 1.1641532182693481e-09,
+            "shape": [],
+            "sign_disagreements_above_atol": 0,
+            "tolerance": {
+              "atol": 0.0002,
+              "relative_l2": 0.003,
+              "rtol": 0.003
+            }
+          }
+        }
+      },
+      "streamed_vs_fresh_full_elementwise_failures": [],
+      "streamed_vs_fresh_full_global_norm_passed": true,
+      "streamed_vs_fresh_full_original_strict_passed": true
+    },
+    "gpu_fp32_mathematical_parity_passed": true,
+    "passed": false
+  },
+  "schema_version": "long-context-numerical-qualification/v1",
+  "scientific_quality_result": false,
+  "trajectory_equivalence_claimed": false
+}

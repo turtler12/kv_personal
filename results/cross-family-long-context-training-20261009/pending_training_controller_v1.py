@@ -1,0 +1,643 @@
+#!/usr/bin/env python3
+"""Wait for capacity-v3 proof, resolve training admission, and launch once.
+
+This controller is CPU-only until every capacity, qualification, preparation,
+parent-transfer, and source-closure check succeeds.  It never retries a failed
+capacity or training-supervisor attempt.
+"""
+from __future__ import annotations
+
+import argparse
+import ast
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import time
+import traceback
+from typing import Any, Callable, Mapping, Sequence
+
+
+SCHEMA = "pending-long-context-training-controller/v1"
+CONFIG_SCHEMA = "pending-long-context-training-deployment/v1"
+DEPLOYMENT_CONFIG_SHA256 = "9d799237f798d84074d7a2d5b7d97b77a17041ec1016e80184ac971fe2ca23f6"
+REMOTE_ROOT = Path("/home/ubuntu/cross-family-long-context-training-20261009")
+OUTPUT_NAME = "pending-training-controller-v1"
+CAPACITY_SUPERVISOR_PID = 52258
+CAPACITY_WORKER_PID = 52263
+CAPACITY_SOURCE_MANIFEST_SHA256 = "046693ee164ff2e629dfaa69e2ad0253e90bdb75ac2d7ad83d396e610d6cfb27"
+QUALIFICATION_DONE_SHA256 = "d13f7b00a96dd3f2c1e31e58541c45a8d98b47886d6a58e4e711d62ffeced644"
+TEMPLATE_MANIFEST_SHA256 = "2ea393bacf25895b032a4f2fb75573320314f5274e12a09f382ec70c94789878"
+BUDGETS = (8192, 16384, 32768, 49152, 65536)
+WAIT_TIMEOUT_SECONDS = 6 * 60 * 60
+POLL_SECONDS = 30
+CAPACITY_SENTINEL = "CAPACITY_DONE_SHA256: str | None = None"
+
+
+def sha(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(8 * 1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def is_sha256(value: Any) -> bool:
+    return (
+        isinstance(value, str)
+        and len(value) == 64
+        and all(character in "0123456789abcdef" for character in value)
+    )
+
+
+def read_json(path: Path) -> Any:
+    return json.loads(path.read_bytes())
+
+
+def write_new(path: Path, value: Mapping[str, Any]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("xb") as stream:
+        stream.write((json.dumps(value, sort_keys=True, indent=2, allow_nan=False) + "\n").encode())
+    path.chmod(0o400)
+
+
+def require(condition: bool, message: str) -> None:
+    if not condition:
+        raise ValueError(message)
+
+
+def _regular_file(path: Path) -> bool:
+    return path.is_file() and not path.is_symlink()
+
+
+def _absolute_under(root: Path, value: Any) -> Path:
+    require(isinstance(value, str), "deployment path is not a string")
+    path = Path(value)
+    require(path.is_absolute() and (path == root or path.is_relative_to(root)),
+            "deployment path escapes the fixed root")
+    return path
+
+
+def _argument(command: Sequence[str], name: str) -> str:
+    require(command.count(name) == 1, f"phase argument {name} differs")
+    index = command.index(name)
+    require(index + 1 < len(command), f"phase argument {name} is missing")
+    return command[index + 1]
+
+
+def _timestamp(value: Any) -> float:
+    if not isinstance(value, (int, float)) or isinstance(value, bool):
+        raise ValueError("capacity launch/supervisor timestamps differ")
+    return float(value)
+
+
+def validate_deployment_config(
+    config_path: Path,
+    *,
+    root: Path,
+    output: Path,
+    template: Path,
+    template_manifest_sha256: str,
+    capacity_launch_receipt_sha256: str,
+) -> dict[str, Any]:
+    """Validate the frozen deployment policy without reading scientific cases."""
+
+    require(sha(config_path) == DEPLOYMENT_CONFIG_SHA256,
+            "pending-training deployment config digest differs")
+    config = read_json(config_path)
+    require(isinstance(config, dict) and config.get("schema") == CONFIG_SCHEMA,
+            "pending-training deployment config schema differs")
+    require(root == REMOTE_ROOT and output == root / OUTPUT_NAME,
+            "controller root/output differs from the fixed deployment")
+    require(config.get("root") == str(root) and config.get("template") == str(template),
+            "controller root/template differs from deployment config")
+    require(template_manifest_sha256 == config.get("template_manifest_sha256") == TEMPLATE_MANIFEST_SHA256,
+            "template manifest digest differs")
+    require(
+        capacity_launch_receipt_sha256 == config.get("capacity_launch_receipt_sha256")
+        and is_sha256(capacity_launch_receipt_sha256),
+        "capacity launch receipt digest differs",
+    )
+    require(config.get("wait_timeout_seconds") == WAIT_TIMEOUT_SECONDS
+            and config.get("poll_seconds") == POLL_SECONDS,
+            "controller wait policy differs")
+    require(config.get("capacity_supervisor_pid") == CAPACITY_SUPERVISOR_PID
+            and config.get("capacity_worker_pid") == CAPACITY_WORKER_PID,
+            "recorded capacity process identities differ")
+    require(config.get("capacity_source_manifest_sha256") == CAPACITY_SOURCE_MANIFEST_SHA256
+            and config.get("qualification_done_sha256") == QUALIFICATION_DONE_SHA256,
+            "capacity source/qualification pin differs")
+    require(config.get("parent_transfer_receipt_sha256")
+            == "1b8aea76771de1ff768dee038f5cc55cd33b0ffb1444c0fdebc6f7ada4b441ac",
+            "selected parent receipt pin differs")
+    path_fields = (
+        "capacity_launch_receipt", "capacity_phase_manifest", "capacity_root",
+        "capacity_source", "capacity_source_manifest", "capacity_supervisor",
+        "parent_transfer_receipt", "qualification_done", "resolved_source",
+        "template", "training_launch_receipt", "training_output",
+        "training_phase_manifest", "training_supervisor",
+    )
+    for field in path_fields:
+        _absolute_under(root, config.get(field))
+    require(config.get("resolved_source") == str(root / "training-src-v5")
+            and config.get("training_supervisor") == str(root / "mapper-training-supervisor-v1")
+            and config.get("training_output") == str(root / "mapper-training-v1"),
+            "fixed training namespace differs")
+    validate_training_phases(config, root=root)
+    return config
+
+
+def validate_training_phases(config: Mapping[str, Any], *, root: Path) -> None:
+    phases = config.get("phases")
+    if not isinstance(phases, list) or len(phases) != 10:
+        raise ValueError("training phase count differs")
+    expected = [f"smoke-{budget:05d}" for budget in BUDGETS]
+    expected += [f"train-{budget:05d}" for budget in BUDGETS]
+    require([item.get("name") for item in phases if isinstance(item, dict)] == expected,
+            "training phase order differs")
+    fixed_args = config.get("preparation_arguments")
+    if not isinstance(fixed_args, dict):
+        raise ValueError("preparation argument policy differs")
+    for item, expected_name in zip(phases, expected, strict=True):
+        if not isinstance(item, dict) or set(item) != {"name", "command"}:
+            raise ValueError("training phase schema differs")
+        command = item["command"]
+        if not isinstance(command, list) or not all(isinstance(value, str) for value in command):
+            raise ValueError("training phase command differs")
+        require(command[:2] == [str(root / "runtime-v3/bin/python"),
+                                str(root / "training-src-v5/run_training_v5.py")],
+                "training phase runtime/source differs")
+        mode, budget_text = expected_name.split("-", 1)
+        budget = int(budget_text)
+        require(_argument(command, "--mode") == mode
+                and int(_argument(command, "--budget")) == budget
+                and _argument(command, "--token-chunk-size") == "1024",
+                "training phase mode/budget/chunk differs")
+        require(_argument(command, "--output")
+                == str(Path(config["training_output"]) / expected_name),
+                "training phase output differs")
+        for name, value in fixed_args.items():
+            require(_argument(command, f"--{name}") == value,
+                    f"training phase fixed argument differs: {name}")
+
+
+def _capacity_failure(config: Mapping[str, Any]) -> str | None:
+    capacity = Path(config["capacity_root"])
+    supervisor = Path(config["capacity_supervisor"])
+    candidates = (
+        capacity / "FAILED.json", capacity / "PARTIAL.json",
+        supervisor / "FAILED.json",
+    )
+    for path in candidates:
+        if path.exists():
+            return str(path)
+    exit_path = supervisor / "public-capacity-exit.json"
+    if exit_path.is_file():
+        value = read_json(exit_path)
+        if not isinstance(value, dict) or value.get("exit_code") != 0:
+            return str(exit_path)
+    return None
+
+
+def capacity_terminal_ready(config: Mapping[str, Any]) -> bool:
+    capacity = Path(config["capacity_root"])
+    supervisor = Path(config["capacity_supervisor"])
+    terminal_files = all(path.is_file() for path in (
+        capacity / "DONE.json",
+        supervisor / "DONE.json",
+        supervisor / "public-capacity-started.json",
+        supervisor / "public-capacity-exit.json",
+    ))
+    processes_exited = not Path(f"/proc/{CAPACITY_SUPERVISOR_PID}").exists() \
+        and not Path(f"/proc/{CAPACITY_WORKER_PID}").exists()
+    return terminal_files and processes_exited
+
+
+def wait_for_capacity(
+    config: Mapping[str, Any],
+    *,
+    monotonic: Callable[[], float] = time.monotonic,
+    sleeper: Callable[[float], None] = time.sleep,
+) -> None:
+    deadline = monotonic() + int(config["wait_timeout_seconds"])
+    while True:
+        failure = _capacity_failure(config)
+        if failure is not None:
+            raise RuntimeError(f"recorded capacity attempt failed; no retry: {failure}")
+        if capacity_terminal_ready(config):
+            return
+        if monotonic() >= deadline:
+            raise TimeoutError("recorded capacity attempt did not finish within six hours")
+        sleeper(int(config["poll_seconds"]))
+
+
+def verify_capacity_terminal(
+    config: Mapping[str, Any], *, capacity_launch_receipt_sha256: str
+) -> dict[str, Any]:
+    """Verify the one recorded capacity launch and complete supervisor chain."""
+
+    launch_path = Path(config["capacity_launch_receipt"])
+    phase_path = Path(config["capacity_phase_manifest"])
+    supervisor = Path(config["capacity_supervisor"])
+    capacity_done = Path(config["capacity_root"]) / "DONE.json"
+    proof_paths = (
+        launch_path, phase_path, Path(config["capacity_source_manifest"]), capacity_done,
+        supervisor / "RESERVED.json", supervisor / "ADMITTED.json",
+        supervisor / "public-capacity-started.json",
+        supervisor / "public-capacity-exit.json", supervisor / "DONE.json",
+    )
+    require(all(_regular_file(path) for path in proof_paths),
+            "capacity terminal proof contains absent or linked artifacts")
+    require(sha(launch_path) == capacity_launch_receipt_sha256,
+            "capacity launch receipt changed")
+    require(sha(phase_path) == config.get("capacity_phase_manifest_sha256"),
+            "capacity phase manifest changed")
+    require(sha(Path(config["capacity_source_manifest"]))
+            == config.get("capacity_source_manifest_sha256"),
+            "capacity deployed source manifest changed")
+    launch, phase = read_json(launch_path), read_json(phase_path)
+    reserved = read_json(supervisor / "RESERVED.json")
+    admitted = read_json(supervisor / "ADMITTED.json")
+    started = read_json(supervisor / "public-capacity-started.json")
+    exited = read_json(supervisor / "public-capacity-exit.json")
+    done = read_json(supervisor / "DONE.json")
+    require(isinstance(launch, dict) and launch.get("pid") == CAPACITY_SUPERVISOR_PID
+            and launch.get("source_manifest_sha256") == CAPACITY_SOURCE_MANIFEST_SHA256
+            and launch.get("phase_manifest_sha256") == config["capacity_phase_manifest_sha256"]
+            and launch.get("capacity_only") is True
+            and launch.get("parent_checkpoint_loaded") is False
+            and launch.get("experiment_split_read") is False,
+            "capacity launch receipt contract differs")
+    require(isinstance(phase, dict)
+            and phase.get("source") == str(Path(config["capacity_source"]).parent)
+            and phase.get("source_manifest_sha256") == CAPACITY_SOURCE_MANIFEST_SHA256
+            and phase.get("phases") == [{"name": "public-capacity",
+                                          "command": launch.get("capacity_command")}],
+            "capacity phase policy differs")
+    require(isinstance(reserved, dict) and reserved.get("pid") == CAPACITY_SUPERVISOR_PID
+            and reserved.get("phase_manifest_sha256") == config["capacity_phase_manifest_sha256"]
+            and reserved.get("source_manifest_sha256") == CAPACITY_SOURCE_MANIFEST_SHA256,
+            "capacity supervisor reservation differs")
+    require(isinstance(started, dict) and started.get("pid") == CAPACITY_WORKER_PID
+            and started.get("command") == launch.get("capacity_command"),
+            "capacity worker launch differs")
+    require(isinstance(exited, dict) and exited.get("exit_code") == 0,
+            "capacity worker exit differs")
+    require(isinstance(done, dict) and done.get("phases") == 1,
+            "capacity supervisor terminal differs")
+    raw_times = (
+        launch.get("started"), reserved.get("started"), admitted.get("time"),
+        started.get("started"), exited.get("ended"), done.get("completed"),
+    )
+    times = [_timestamp(value) for value in raw_times]
+    require(times == sorted(times), "capacity launch/supervisor timestamps differ")
+    return {
+        "capacity_launch_receipt_sha256": sha(launch_path),
+        "capacity_phase_manifest_sha256": sha(phase_path),
+        "capacity_supervisor_reservation_sha256": sha(supervisor / "RESERVED.json"),
+        "capacity_supervisor_admitted_sha256": sha(supervisor / "ADMITTED.json"),
+        "capacity_worker_started_sha256": sha(supervisor / "public-capacity-started.json"),
+        "capacity_worker_exit_sha256": sha(supervisor / "public-capacity-exit.json"),
+        "capacity_supervisor_done_sha256": sha(supervisor / "DONE.json"),
+        "capacity_done_sha256": sha(capacity_done),
+        "capacity_supervisor_pid": CAPACITY_SUPERVISOR_PID,
+        "capacity_worker_pid": CAPACITY_WORKER_PID,
+    }
+
+
+class _NormalizeCapacityPin(ast.NodeTransformer):
+    def visit_AnnAssign(self, node: ast.AnnAssign) -> ast.AST:
+        self.generic_visit(node)
+        if isinstance(node.target, ast.Name) \
+                and node.target.id == "CAPACITY_DONE_SHA256":
+            node.value = ast.Constant(value=None)
+        return node
+
+
+def _normalized_ast(source: str) -> str:
+    tree = ast.parse(source)
+    tree = _NormalizeCapacityPin().visit(tree)
+    ast.fix_missing_locations(tree)
+    return ast.dump(tree, include_attributes=False)
+
+
+def resolve_training_source(
+    template: Path,
+    resolved: Path,
+    *,
+    template_manifest_sha256: str,
+    capacity_done_sha256: str,
+) -> dict[str, Any]:
+    """Copy the immutable template while changing one reviewed constant literal."""
+
+    require(is_sha256(capacity_done_sha256), "capacity DONE digest is invalid")
+    manifest_path = template / "source-manifest.json"
+    require(template.is_dir() and not template.is_symlink()
+            and sha(manifest_path) == template_manifest_sha256,
+            "training template/source manifest differs")
+    manifest = read_json(manifest_path)
+    require(isinstance(manifest, dict) and manifest.get("version") == "training-template-v5"
+            and isinstance(manifest.get("files"), dict),
+            "training template manifest schema differs")
+    require(not resolved.exists(), "resolved training source already exists")
+    resolved.mkdir(mode=0o700)
+    new_files: dict[str, str] = {}
+    verifier_ast: dict[str, str] = {}
+    try:
+        for relative, expected in manifest["files"].items():
+            source = template / relative
+            destination = resolved / relative
+            require(isinstance(relative, str) and not Path(relative).is_absolute()
+                    and ".." not in Path(relative).parts and is_sha256(expected)
+                    and source.is_file() and not source.is_symlink() and sha(source) == expected,
+                    f"training template file differs: {relative}")
+            body = source.read_bytes()
+            if relative == "verify_training_capacity_v2.py":
+                text = body.decode()
+                require(text.count(CAPACITY_SENTINEL) == 1,
+                        "capacity verifier sentinel inventory differs")
+                replacement = f'CAPACITY_DONE_SHA256: str | None = "{capacity_done_sha256}"'
+                patched = text.replace(CAPACITY_SENTINEL, replacement)
+                require(_normalized_ast(text) == _normalized_ast(patched),
+                        "capacity verifier patch changed more than the DONE literal")
+                verifier_ast = {
+                    "template_sha256": hashlib.sha256(body).hexdigest(),
+                    "resolved_sha256": hashlib.sha256(patched.encode()).hexdigest(),
+                }
+                body = patched.encode()
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            with destination.open("xb") as stream:
+                stream.write(body)
+            destination.chmod(0o444)
+            new_files[relative] = hashlib.sha256(body).hexdigest()
+        require(set(new_files) == set(manifest["files"]), "resolved source inventory differs")
+        resolved_manifest = {
+            "version": "training-src-v5-resolved",
+            "template_manifest_sha256": template_manifest_sha256,
+            "capacity_done_sha256": capacity_done_sha256,
+            "files": dict(sorted(new_files.items())),
+        }
+        write_new(resolved / "source-manifest.json", resolved_manifest)
+        return {
+            "template_manifest_sha256": template_manifest_sha256,
+            "resolved_manifest_sha256": sha(resolved / "source-manifest.json"),
+            "capacity_done_sha256": capacity_done_sha256,
+            "files": len(new_files),
+            "capacity_verifier_ast_only_literal_change": True,
+            "capacity_verifier": verifier_ast,
+        }
+    except BaseException:
+        # Preserve the failed exclusive namespace for forensic inspection.
+        write_new(resolved / "RESOLUTION-FAILED.json", {
+            "schema": SCHEMA, "failed": time.time(), "traceback": traceback.format_exc(),
+        })
+        raise
+
+
+def _subprocess_environment(source: Path) -> dict[str, str]:
+    return {
+        **os.environ,
+        "USE_TF": "0",
+        "USE_FLAX": "0",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "HF_HUB_OFFLINE": "1",
+        "TRANSFORMERS_OFFLINE": "1",
+        "PYTHONPATH": str(source) + os.pathsep + str(source / "research"),
+    }
+
+
+def run_isolated_admission(
+    config: Mapping[str, Any], resolved: Path, *, resolved_manifest_sha256: str,
+    diagnostic_path: Path | None = None,
+) -> dict[str, Any]:
+    """Replay full CPU-only qualification, capacity, preparation, and parent checks."""
+
+    python = str(REMOTE_ROOT / "runtime-v3/bin/python")
+    script = r'''
+import hashlib, json, pathlib, sys
+root, config_path, resolved = map(pathlib.Path, sys.argv[1:4])
+manifest_sha, expected_config_sha = sys.argv[4:6]
+config_bytes = config_path.read_bytes()
+assert hashlib.sha256(config_bytes).hexdigest() == expected_config_sha
+config = json.loads(config_bytes)
+import run_public_capacity_v3 as capacity
+import run_training_v5 as training
+import verify_training_capacity_v2 as verifier
+sources = capacity.source_index()
+qualification = capacity.verify_canonical_qualification(
+    pathlib.Path(config["qualification_done"]), config["qualification_done_sha256"], sources)
+assert qualification["configurations"] == 12
+evidence = verifier.verify_training_capacity(
+    capacity_root=pathlib.Path(config["capacity_root"]),
+    capacity_source=pathlib.Path(config["capacity_source"]),
+    capacity_source_manifest=pathlib.Path(config["capacity_source_manifest"]))
+args = config["preparation_arguments"]
+prepared = training.verify_preparation(
+    preparation=pathlib.Path(args["preparation"]), audit=pathlib.Path(args["audit"]),
+    expected_auditor_sha256=args["expected-auditor-sha256"],
+    public_manifest=pathlib.Path(args["public-manifest"]), preparer_path=pathlib.Path(args["preparer"]),
+    source_manifest=pathlib.Path(args["source-manifest"]), selection_path=pathlib.Path(args["selection"]),
+    selection_done=pathlib.Path(args["selection-done"]),
+    selection_reservation=pathlib.Path(args["selection-reservation"]),
+    selector_source=pathlib.Path(args["selector-source"]))
+verifier.verify_training_capacity_compatibility(
+    evidence, current_source_inventory=prepared["admission_source_inventory"],
+    training_config=prepared["config"],
+    expected_target_placement=training.contiguous_balanced_qwen_device_map(80))
+parent = training.verify_parent_transfer(pathlib.Path(args["parent"]))
+provenance = training.runtime_source_provenance(prepared["admission_source_inventory"])
+assert not training.torch.cuda.is_initialized()
+print(json.dumps({"qualification_configurations": qualification["configurations"],
+    "capacity_done_sha256": evidence["capacity_done_sha256"],
+    "preparation_done_sha256": prepared["preparation_done_sha256"],
+    "freshness_done_sha256": prepared["freshness_done_sha256"],
+    "parent_transfer": parent, "runtime_source_provenance": provenance,
+    "resolved_manifest_sha256": manifest_sha, "cuda_initialized": False}, sort_keys=True))
+'''
+    command = [python, "-c", script, str(REMOTE_ROOT),
+               str(REMOTE_ROOT / "pending-training-deployment-config-v1.json"),
+               str(resolved), resolved_manifest_sha256, DEPLOYMENT_CONFIG_SHA256]
+    completed = subprocess.run(command, cwd=resolved, env=_subprocess_environment(resolved),
+                               capture_output=True, text=True, check=False)
+    diagnostic = {
+        "schema": SCHEMA,
+        "command": command,
+        "exit_code": completed.returncode,
+        "stdout": completed.stdout,
+        "stderr": completed.stderr,
+        "stdout_sha256": hashlib.sha256(completed.stdout.encode()).hexdigest(),
+        "stderr_sha256": hashlib.sha256(completed.stderr.encode()).hexdigest(),
+        "deployment_config_sha256": DEPLOYMENT_CONFIG_SHA256,
+        "resolved_manifest_sha256": resolved_manifest_sha256,
+    }
+    if diagnostic_path is not None:
+        write_new(diagnostic_path, diagnostic)
+    require(completed.returncode == 0, "isolated CPU admission subprocess failed")
+    lines = [line for line in completed.stdout.splitlines() if line.strip()]
+    require(bool(lines), "isolated CPU admission returned no proof")
+    proof = json.loads(lines[-1])
+    require(proof.get("cuda_initialized") is False
+            and proof.get("capacity_done_sha256") == sha(Path(config["capacity_root"]) / "DONE.json")
+            and proof.get("resolved_manifest_sha256") == resolved_manifest_sha256,
+            "isolated CPU admission proof differs")
+    return {
+        "command": command,
+        "stdout_sha256": diagnostic["stdout_sha256"],
+        "stderr_sha256": diagnostic["stderr_sha256"],
+        "subprocess_diagnostic_sha256": (
+            sha(diagnostic_path) if diagnostic_path is not None else None
+        ),
+        "proof": proof,
+    }
+
+
+def launch_training_supervisor(
+    config: Mapping[str, Any], resolved: Path, *, resolved_manifest_sha256: str
+) -> dict[str, Any]:
+    phase_path = Path(config["training_phase_manifest"])
+    receipt_path = Path(config["training_launch_receipt"])
+    supervisor = Path(config["training_supervisor"])
+    training_output = Path(config["training_output"])
+    for path in (phase_path, receipt_path, supervisor, training_output):
+        require(not path.exists(), f"training launch namespace already exists: {path}")
+    manifest = {
+        "source": str(resolved),
+        "source_manifest_sha256": resolved_manifest_sha256,
+        "phases": config["phases"],
+    }
+    write_new(phase_path, manifest)
+    training_output.mkdir(mode=0o700)
+    write_new(training_output / "RESERVED.json", {
+        "schema": SCHEMA,
+        "status": "parent_namespace_reserved_before_supervisor_launch",
+        "created": time.time(),
+        "phase_manifest_sha256": sha(phase_path),
+        "source_manifest_sha256": resolved_manifest_sha256,
+        "expected_child_outputs": [phase["name"] for phase in config["phases"]],
+        "one_attempt_only": True,
+    })
+    python = str(REMOTE_ROOT / "runtime-v3/bin/python")
+    command = [python, str(resolved / "gpu_lease_supervisor.py"),
+               "--root", str(REMOTE_ROOT), "--manifest", str(phase_path),
+               "--output", str(supervisor)]
+    log_path = REMOTE_ROOT / "mapper-training-supervisor-v1.log"
+    require(not log_path.exists(), "training supervisor log already exists")
+    log = log_path.open("xb")
+    try:
+        child = subprocess.Popen(command, cwd=resolved, env=_subprocess_environment(resolved),
+                                 stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT,
+                                 start_new_session=True)
+    finally:
+        log.close()
+    receipt = {
+        "schema": SCHEMA,
+        "pid": child.pid,
+        "started": time.time(),
+        "command": command,
+        "phase_manifest_sha256": sha(phase_path),
+        "source_manifest_sha256": resolved_manifest_sha256,
+        "capacity_done_sha256": sha(Path(config["capacity_root"]) / "DONE.json"),
+        "phases": 10,
+        "one_attempt_only": True,
+    }
+    write_new(receipt_path, receipt)
+    while True:
+        admitted = supervisor / "ADMITTED.json"
+        failed = supervisor / "FAILED.json"
+        if failed.exists():
+            raise RuntimeError("training supervisor failed before admission; no retry")
+        if admitted.is_file():
+            reservation = supervisor / "RESERVED.json"
+            require(reservation.is_file(), "training supervisor admitted without reservation")
+            return {
+                "training_launch_receipt_sha256": sha(receipt_path),
+                "training_phase_manifest_sha256": sha(phase_path),
+                "training_supervisor_reservation_sha256": sha(reservation),
+                "training_supervisor_admitted_sha256": sha(admitted),
+                "training_supervisor_pid": child.pid,
+            }
+        code = child.poll()
+        if code is not None:
+            raise RuntimeError(f"training supervisor exited before admission: {code}")
+        time.sleep(1)
+
+
+def execute(
+    *, root: Path, output: Path, template: Path, template_manifest_sha256: str,
+    capacity_launch_receipt_sha256: str, deployment_config: Path,
+) -> dict[str, Any]:
+    require(not output.exists(), "pending-training controller already exists")
+    config = validate_deployment_config(
+        deployment_config, root=root, output=output, template=template,
+        template_manifest_sha256=template_manifest_sha256,
+        capacity_launch_receipt_sha256=capacity_launch_receipt_sha256,
+    )
+    require(sha(Path("/etc/machine-id")) == config.get("machine_sha256"),
+            "controller is not on the pinned A100 host")
+    output.mkdir(mode=0o700)
+    write_new(output / "RESERVED.json", {
+        "schema": SCHEMA, "status": "waiting_for_recorded_capacity",
+        "started": time.time(), "pid": os.getpid(),
+        "deployment_config_sha256": sha(deployment_config),
+        "template_manifest_sha256": template_manifest_sha256,
+        "capacity_launch_receipt_sha256": capacity_launch_receipt_sha256,
+        "wait_timeout_seconds": WAIT_TIMEOUT_SECONDS, "poll_seconds": POLL_SECONDS,
+        "gpu_work_launched": False,
+    })
+    try:
+        wait_for_capacity(config)
+        capacity = verify_capacity_terminal(
+            config, capacity_launch_receipt_sha256=capacity_launch_receipt_sha256)
+        write_new(output / "CAPACITY-TERMINAL.json", {"schema": SCHEMA, **capacity})
+        resolved = Path(config["resolved_source"])
+        source = resolve_training_source(
+            template, resolved, template_manifest_sha256=template_manifest_sha256,
+            capacity_done_sha256=capacity["capacity_done_sha256"])
+        write_new(output / "SOURCE-RESOLVED.json", {"schema": SCHEMA, **source})
+        admission = run_isolated_admission(
+            config, resolved, resolved_manifest_sha256=source["resolved_manifest_sha256"],
+            diagnostic_path=output / "CPU-ADMISSION-SUBPROCESS.json")
+        write_new(output / "CPU-ADMISSION.json", {"schema": SCHEMA, **admission})
+        launch = launch_training_supervisor(
+            config, resolved, resolved_manifest_sha256=source["resolved_manifest_sha256"])
+        done = {
+            "schema": SCHEMA, "status": "training_supervisor_admitted",
+            "capacity_terminal_sha256": sha(output / "CAPACITY-TERMINAL.json"),
+            "source_resolved_sha256": sha(output / "SOURCE-RESOLVED.json"),
+            "cpu_admission_sha256": sha(output / "CPU-ADMISSION.json"),
+            **launch, "completed": time.time(),
+        }
+        write_new(output / "DONE.json", done)
+        return done
+    except BaseException as error:
+        write_new(output / "FAILED.json", {
+            "schema": SCHEMA, "status": "failed_no_retry", "failed": time.time(),
+            "error_type": type(error).__name__,
+            "error_sha256": hashlib.sha256(str(error).encode()).hexdigest(),
+            "reservation_sha256": sha(output / "RESERVED.json"),
+            "gpu_launch_receipt_exists": Path(config["training_launch_receipt"]).exists(),
+        })
+        raise
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--template", type=Path, required=True)
+    parser.add_argument("--template-manifest-sha256", required=True)
+    parser.add_argument("--capacity-launch-receipt-sha256", required=True)
+    parser.add_argument("--deployment-config", type=Path, required=True)
+    args = parser.parse_args()
+    result = execute(
+        root=args.root, output=args.output, template=args.template,
+        template_manifest_sha256=args.template_manifest_sha256,
+        capacity_launch_receipt_sha256=args.capacity_launch_receipt_sha256,
+        deployment_config=args.deployment_config,
+    )
+    print(json.dumps(result, sort_keys=True))
+
+
+if __name__ == "__main__":
+    main()

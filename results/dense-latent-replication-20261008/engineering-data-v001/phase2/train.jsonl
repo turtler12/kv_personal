@@ -1,0 +1,2 @@
+{"id": "eng-qa-train-0", "task": "gsm8k", "question": "What is 2 plus 3?", "gold_answer": "5"}
+{"id": "eng-qa-train-1", "task": "gsm8k", "question": "What is 4 plus 2?", "gold_answer": "6"}

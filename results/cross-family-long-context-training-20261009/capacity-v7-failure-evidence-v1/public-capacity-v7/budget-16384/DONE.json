@@ -1,0 +1,20 @@
+{
+  "allocator_expandable_segments": true,
+  "attention_recompute_enabled": true,
+  "budget": 16384,
+  "canonical_method_only": true,
+  "capacity_only": true,
+  "experiment_split_read": false,
+  "finished": 1791603847.5774326,
+  "fixed_qwen_mlp_chunking": false,
+  "legacy_parity_claimed": false,
+  "parent_checkpoint_loaded": false,
+  "rebalanced_receiver_placement": true,
+  "reservation_sha256": "7afe07e886f7b31944c32e70d77c626905f3048ebf0e19f03cdd7a970d5f1e59",
+  "result_sha256": "8e6e8ce257c4b4217276bd059e44d528c081f00cf5ce453a4c00afc1329da4cb",
+  "schema_version": "long-context-public-capacity/v7",
+  "scientific_quality_result": false,
+  "status": "complete",
+  "synthetic_cases_from_this_script_only": true,
+  "training_admissible": false
+}

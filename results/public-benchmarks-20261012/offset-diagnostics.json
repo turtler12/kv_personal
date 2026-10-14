@@ -1,0 +1,442 @@
+[
+  {
+    "case": "hotpotqa:f536646dd72a8a4f5ebddec61a67b8319dc9187d47bb7fc6",
+    "error": "ValueError('target_offsets must be monotonic and non-overlapping; only identical duplicate spans may overlap')",
+    "role": "target",
+    "previous_offset": [
+      18059,
+      18061
+    ],
+    "offset": [
+      18060,
+      18061
+    ],
+    "previous_token": "ĠÅ",
+    "token": "ł",
+    "text": "j Kůs and Filip Šitera. A last r",
+    "overlap_text": "Š",
+    "overlap_codepoints": [
+      "U+0160"
+    ]
+  },
+  {
+    "case": "hotpotqa:5da42038bb9d29bb30e4094504ad06dc2d43afa373568686",
+    "error": "ValueError('source_offsets must be monotonic and non-overlapping; only identical duplicate spans may overlap')",
+    "role": "source",
+    "previous_offset": [
+      353,
+      355
+    ],
+    "offset": [
+      354,
+      355
+    ],
+    "previous_token": "Ġåº",
+    "token": "Ĩ",
+    "text": "ation (Chinese: 庆盛站) is a statio",
+    "overlap_text": "庆",
+    "overlap_codepoints": [
+      "U+5E86"
+    ]
+  },
+  {
+    "case": "hotpotqa:d3b197d5b4da1198fc9c232524faced0f528b89f919b8061",
+    "error": "ValueError('target_offsets must be monotonic and non-overlapping; only identical duplicate spans may overlap')",
+    "role": "target",
+    "previous_offset": [
+      313,
+      315
+    ],
+    "offset": [
+      314,
+      315
+    ],
+    "previous_token": "Ġå",
+    "token": "¥",
+    "text": "Nüyou (Chinese: 女友; lit. 'Female",
+    "overlap_text": "女",
+    "overlap_codepoints": [
+      "U+5973"
+    ]
+  },
+  {
+    "case": "hotpotqa:302ee593ca790dfb2dcbfd4341817fc64f8d106f65f61867",
+    "error": "ValueError('source_offsets must be monotonic and non-overlapping; only identical duplicate spans may overlap')",
+    "role": "source",
+    "previous_offset": [
+      20853,
+      20855
+    ],
+    "offset": [
+      20854,
+      20855
+    ],
+    "previous_token": "Ġá",
+    "token": "¿",
+    "text": " (eû, \"well\") + ῥιπή (rhipḗ, “sw",
+    "overlap_text": "ῥ",
+    "overlap_codepoints": [
+      "U+1FE5"
+    ]
+  },
+  {
+    "case": "hotpotqa:78e73e15102e688a5b5f43155b11658907db8caa30fdb16e",
+    "error": "ValueError('source_offsets must be monotonic and non-overlapping; only identical duplicate spans may overlap')",
+    "role": "source",
+    "previous_offset": [
+      877,
+      879
+    ],
+    "offset": [
+      878,
+      879
+    ],
+    "previous_token": "Ġåĺ",
+    "token": "ī",
+    "text": "lified Chinese: 嘉积镇; traditional",
+    "overlap_text": "嘉",
+    "overlap_codepoints": [
+      "U+5609"
+    ]
+  },
+  {
+    "case": "hotpotqa:5e7675388334946fc508c4c8ac4ab0c491910fcc0e048bfd",
+    "error": "ValueError('target_offsets must be monotonic and non-overlapping; only identical duplicate spans may overlap')",
+    "role": "target",
+    "previous_offset": [
+      10105,
+      10107
+    ],
+    "offset": [
+      10106,
+      10107
+    ],
+    "previous_token": "ĠÎ",
+    "token": "©",
+    "text": "ts of SR-50 (50 Ω) or SR-75 (75 ",
+    "overlap_text": "Ω",
+    "overlap_codepoints": [
+      "U+03A9"
+    ]
+  },
+  {
+    "case": "hotpotqa:3faa54c1f192293c709684aa60c6e2e8cfe34ff55c8b6248",
+    "error": "ValueError('target_offsets must be monotonic and non-overlapping; only identical duplicate spans may overlap')",
+    "role": "target",
+    "previous_offset": [
+      10515,
+      10517
+    ],
+    "offset": [
+      10516,
+      10517
+    ],
+    "previous_token": "à¤¾à¤",
+    "token": "¯",
+    "text": ":Alāy shrub (अलाय) is a species ",
+    "overlap_text": "य",
+    "overlap_codepoints": [
+      "U+092F"
+    ]
+  },
+  {
+    "case": "hotpotqa:9dc6d234e2406aef691ea02ddc2064f343fc30cbc534c937",
+    "error": "ValueError('target_offsets must be monotonic and non-overlapping; only identical duplicate spans may overlap')",
+    "role": "target",
+    "previous_offset": [
+      7046,
+      7048
+    ],
+    "offset": [
+      7047,
+      7048
+    ],
+    "previous_token": "Ġá",
+    "token": "¼",
+    "text": ", \"curved\", and ἀνήρ, anḗr, \"mal",
+    "overlap_text": "ἀ",
+    "overlap_codepoints": [
+      "U+1F00"
+    ]
+  },
+  {
+    "case": "longbench_v2:66ec0d51821e116aacb19b0f",
+    "error": "ValueError('source_offsets must be monotonic and non-overlapping; only identical duplicate spans may overlap')",
+    "role": "source",
+    "previous_offset": [
+      552,
+      554
+    ],
+    "offset": [
+      553,
+      554
+    ],
+    "previous_token": "Ġï",
+    "token": "¬Ĥ",
+    "text": "es provide some ﬂexibility for u",
+    "overlap_text": "ﬂ",
+    "overlap_codepoints": [
+      "U+FB02"
+    ]
+  },
+  {
+    "case": "longbench_v2:66f96115bb02136c067c541c",
+    "error": "ValueError('source_offsets must be monotonic and non-overlapping; only identical duplicate spans may overlap')",
+    "role": "source",
+    "previous_offset": [
+      43315,
+      43317
+    ],
+    "offset": [
+      43316,
+      43317
+    ],
+    "previous_token": "Ġá",
+    "token": "¸",
+    "text": "ds of offences: ḥudūd and taʿzīr",
+    "overlap_text": "ḥ",
+    "overlap_codepoints": [
+      "U+1E25"
+    ]
+  },
+  {
+    "case": "longbench_v2:66eefe85821e116aacb228dc",
+    "error": "ValueError('source_offsets must be monotonic and non-overlapping; only identical duplicate spans may overlap')",
+    "role": "source",
+    "previous_offset": [
+      261,
+      263
+    ],
+    "offset": [
+      262,
+      263
+    ],
+    "previous_token": "Ġï",
+    "token": "¬ģ",
+    "text": "\nFigure 1: This ﬁgure shows an e",
+    "overlap_text": "ﬁ",
+    "overlap_codepoints": [
+      "U+FB01"
+    ]
+  },
+  {
+    "case": "longbench_v2:66ebb0e55a08c7b9b35ddd6a",
+    "error": "ValueError('source_offsets must be monotonic and non-overlapping; only identical duplicate spans may overlap')",
+    "role": "source",
+    "previous_offset": [
+      16319,
+      16321
+    ],
+    "offset": [
+      16320,
+      16321
+    ],
+    "previous_token": "ĠðĿ",
+    "token": "ĳľ",
+    "text": "\nℒ(&\n𝑜!*&\n\"#$ , 𝑜!*&\n\"#$ )\n&\n𝑜!*",
+    "overlap_text": "𝑜",
+    "overlap_codepoints": [
+      "U+1D45C"
+    ]
+  },
+  {
+    "case": "longbench_v2:66fbab85bb02136c067c81dc",
+    "error": "ValueError('source_offsets must be monotonic and non-overlapping; only identical duplicate spans may overlap')",
+    "role": "source",
+    "previous_offset": [
+      32834,
+      32836
+    ],
+    "offset": [
+      32835,
+      32836
+    ],
+    "previous_token": "Ġèģ",
+    "token": "Ĭ",
+    "text": "al Consultative 聊聊新话题\n\nThe Chine",
+    "overlap_text": "聊",
+    "overlap_codepoints": [
+      "U+804A"
+    ]
+  },
+  {
+    "case": "longbench_v2:66eae4de5a08c7b9b35dd12d",
+    "error": "ValueError('source_offsets must be monotonic and non-overlapping; only identical duplicate spans may overlap')",
+    "role": "source",
+    "previous_offset": [
+      349,
+      351
+    ],
+    "offset": [
+      350,
+      351
+    ],
+    "previous_token": "ĠðĿ",
+    "token": "ĳ",
+    "text": "asp Poses\n{𝑃\n1, 𝑃2, … , 𝑃𝑁}\nPose",
+    "overlap_text": "𝑃",
+    "overlap_codepoints": [
+      "U+1D443"
+    ]
+  },
+  {
+    "case": "longbench_v2:66ebd22e5a08c7b9b35e0126",
+    "error": "ValueError('source_offsets must be monotonic and non-overlapping; only identical duplicate spans may overlap')",
+    "role": "source",
+    "previous_offset": [
+      15220,
+      15222
+    ],
+    "offset": [
+      15221,
+      15222
+    ],
+    "previous_token": "Ġï",
+    "token": "¬ģ",
+    "text": "hat effect. The ﬁrst national le",
+    "overlap_text": "ﬁ",
+    "overlap_codepoints": [
+      "U+FB01"
+    ]
+  },
+  {
+    "case": "longbench_v2:66f14c70821e116aacb271ee",
+    "error": "ValueError('source_offsets must be monotonic and non-overlapping; only identical duplicate spans may overlap')",
+    "role": "source",
+    "previous_offset": [
+      28840,
+      28842
+    ],
+    "offset": [
+      28841,
+      28842
+    ],
+    "previous_token": "ĠâĪ",
+    "token": "Ĩ",
+    "text": "CLF) Framework. ∆t denotes the s",
+    "overlap_text": "∆",
+    "overlap_codepoints": [
+      "U+2206"
+    ]
+  },
+  {
+    "case": "longbench_v2:6708a096bb02136c067d1789",
+    "error": "ValueError('source_offsets must be monotonic and non-overlapping; only identical duplicate spans may overlap')",
+    "role": "source",
+    "previous_offset": [
+      3816,
+      3818
+    ],
+    "offset": [
+      3817,
+      3818
+    ],
+    "previous_token": "Ġå¯",
+    "token": "¼",
+    "text": "age, ImageTk  # 导入PIL\nfrom IO.IO",
+    "overlap_text": "导",
+    "overlap_codepoints": [
+      "U+5BFC"
+    ]
+  },
+  {
+    "case": "longbench_v2:66ebe68d5a08c7b9b35e190b",
+    "error": "ValueError('source_offsets must be monotonic and non-overlapping; only identical duplicate spans may overlap')",
+    "role": "source",
+    "previous_offset": [
+      35189,
+      35191
+    ],
+    "offset": [
+      35190,
+      35191
+    ],
+    "previous_token": "Ġï",
+    "token": "ĥ",
+    "text": "ary of Congress  101 Independen",
+    "overlap_text": "",
+    "overlap_codepoints": [
+      "U+F0D7"
+    ]
+  },
+  {
+    "case": "longbench_v2:66ebcc1e5a08c7b9b35df87d",
+    "error": "ValueError('source_offsets must be monotonic and non-overlapping; only identical duplicate spans may overlap')",
+    "role": "source",
+    "previous_offset": [
+      1638,
+      1640
+    ],
+    "offset": [
+      1639,
+      1640
+    ],
+    "previous_token": "ĠâĹ",
+    "token": "¦",
+    "text": "0 A cm−2 and 65 ◦C cell temperat",
+    "overlap_text": "◦",
+    "overlap_codepoints": [
+      "U+25E6"
+    ]
+  },
+  {
+    "case": "longbench_v2:66f245cc821e116aacb28698",
+    "error": "ValueError('source_offsets must be monotonic and non-overlapping; only identical duplicate spans may overlap')",
+    "role": "source",
+    "previous_offset": [
+      3755,
+      3757
+    ],
+    "offset": [
+      3756,
+      3757
+    ],
+    "previous_token": "ĠÂ",
+    "token": "Ĺ",
+    "text": "\n\nSAN FRANCISCO  For computer a",
+    "overlap_text": "",
+    "overlap_codepoints": [
+      "U+0097"
+    ]
+  },
+  {
+    "case": "longbench_v2:66ebc7445a08c7b9b35df155",
+    "error": "ValueError('source_offsets must be monotonic and non-overlapping; only identical duplicate spans may overlap')",
+    "role": "source",
+    "previous_offset": [
+      18365,
+      18367
+    ],
+    "offset": [
+      18366,
+      18367
+    ],
+    "previous_token": "ĠâĪ",
+    "token": "Ĩ",
+    "text": "which satisfies ∆(F3) > 0 ⇔Iwdt(",
+    "overlap_text": "∆",
+    "overlap_codepoints": [
+      "U+2206"
+    ]
+  },
+  {
+    "case": "longbench_v2:66fcfb5fbb02136c067c93ae",
+    "error": "ValueError('source_offsets must be monotonic and non-overlapping; only identical duplicate spans may overlap')",
+    "role": "source",
+    "previous_offset": [
+      37052,
+      37054
+    ],
+    "offset": [
+      37053,
+      37054
+    ],
+    "previous_token": "ĠðŁĶ",
+    "token": "¥",
+    "text": "\n- [2024/09/20] 🔥 We release the",
+    "overlap_text": "🔥",
+    "overlap_codepoints": [
+      "U+1F525"
+    ]
+  }
+]

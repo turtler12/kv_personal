@@ -1,0 +1,20 @@
+{
+  "files": [
+    {
+      "file": "verify_arc_native_generate.py",
+      "sha256": "284c30681f4ec3f0a32126b32ff9f4fac1c68a828774fad3f893cdde316d2d45",
+      "bytes": 14738
+    },
+    {
+      "file": "benchmark_arc.py",
+      "sha256": "33fd877792162df82e3c359289cae320b9cd034dd438bae94559ffa8791f79be",
+      "bytes": 40334
+    },
+    {
+      "file": "kvlingo-native-generate-v001.json",
+      "sha256": "24bd1a6a4e759d81d9e9a77eb00b0b2b49d180f39d22e845c59ea828d81f8d22",
+      "bytes": 1047
+    }
+  ],
+  "immutable_remote_source": "68.209.74.213 native-generate-v001 and benchmark-v003"
+}

@@ -1,0 +1,455 @@
+{
+  "assessment": {
+    "actionable_exact_reuse_found": false,
+    "non_short_full_question_matches": 0,
+    "qualification": "Strong exact reuse is any field containing a full ARC question and all choice texts. Question-only matches under six words are retained as generic short candidates and are not, by themselves, classified as benchmark contamination.",
+    "strong_question_and_all_choices_matches": 0
+  },
+  "inputs": {
+    "arc": {
+      "bytes": 784571,
+      "identity_match": true,
+      "identity_relative_path": "data/arc-challenge-v002.jsonl",
+      "path": "/private/tmp/kvlingo-seed44-staging-20261009/data/arc-challenge-v002.jsonl",
+      "sha256": "93aeb4002ab739c518c084f6cfe339bc2dd0d0a16706cc6ba7df32e08278041a"
+    },
+    "kvlingo": {
+      "bytes": 388372731,
+      "identity_match": true,
+      "identity_relative_path": "data/kvlingo-v003.jsonl",
+      "path": "/private/tmp/kvlingo-seed44-staging-20261009/data/kvlingo-v003.jsonl",
+      "sha256": "e0d2aa8223ec6e43ca137e81336678ab7d652ade92e23ba2cc3b2823e3889779"
+    },
+    "staging_identity": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/paper-replication-20261008/kvlingo-seed44-staging-identity.json",
+      "sha256": "6d553b6563b80d4d269309843ab04f4bc1ec0084c7510f68da1aaf6c35098695"
+    }
+  },
+  "matches": {
+    "continuation": [
+      {
+        "all_choices_present_in_field": false,
+        "arc_id": "fdb5095b9cf50367ba1f8532796f60a79790dabc7d0184181292ec994c021ff1",
+        "arc_question": "Planets orbit",
+        "arc_question_normalized": "planets orbit",
+        "arc_question_words": 2,
+        "arc_source_id": "MCAS_1998_4_19",
+        "choices_present": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "field": "continuation",
+        "kvlingo_id": "0659b6368bbacd8d5a25b42243dcf5b3357cb4961e875c76d634fd4f191d9be6",
+        "kvlingo_layout": "natural",
+        "kvlingo_reasoning": "off",
+        "kvlingo_split": "train",
+        "kvlingo_stage": "stage2",
+        "normalized_excerpt": "…lding a lantern shaped like a cherry pit that emits warm golden light the cheese planets orbit slowly around a central moon made of swiss cheese with a smiling face each star …",
+        "short_question_candidate": true
+      },
+      {
+        "all_choices_present_in_field": false,
+        "arc_id": "fdb5095b9cf50367ba1f8532796f60a79790dabc7d0184181292ec994c021ff1",
+        "arc_question": "Planets orbit",
+        "arc_question_normalized": "planets orbit",
+        "arc_question_words": 2,
+        "arc_source_id": "MCAS_1998_4_19",
+        "choices_present": [
+          true,
+          false,
+          false,
+          true
+        ],
+        "field": "continuation",
+        "kvlingo_id": "ab2c2d8f4df877bf37cd89e31f2b2489c90138da71926f75d1ebe358f8799b80",
+        "kvlingo_layout": "natural",
+        "kvlingo_reasoning": "off",
+        "kvlingo_split": "train",
+        "kvlingo_stage": "stage2",
+        "normalized_excerpt": "…t tilt in orbit using math sin inclination scaling on y axis dynamic speed inner planets orbit faster simulates kepler s laws want more you can extend this with moons e g eart…",
+        "short_question_candidate": true
+      },
+      {
+        "all_choices_present_in_field": false,
+        "arc_id": "fdb5095b9cf50367ba1f8532796f60a79790dabc7d0184181292ec994c021ff1",
+        "arc_question": "Planets orbit",
+        "arc_question_normalized": "planets orbit",
+        "arc_question_words": 2,
+        "arc_source_id": "MCAS_1998_4_19",
+        "choices_present": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "field": "continuation",
+        "kvlingo_id": "9427d3f070a113c91350f3a8e3c5baf7969f1686a9f60e32a02ea752e4459bf0",
+        "kvlingo_layout": "packed",
+        "kvlingo_reasoning": "off",
+        "kvlingo_split": "train",
+        "kvlingo_stage": "stage2",
+        "normalized_excerpt": "…lding a lantern shaped like a cherry pit that emits warm golden light the cheese planets orbit slowly around a central moon made of swiss cheese with a smiling face each star …",
+        "short_question_candidate": true
+      },
+      {
+        "all_choices_present_in_field": false,
+        "arc_id": "7631f7ba231521c2eb655c4fab4655ffff24e9dde58afbcc470970a34ec3179b",
+        "arc_question": "Which is a compound?",
+        "arc_question_normalized": "which is a compound",
+        "arc_question_words": 4,
+        "arc_source_id": "Mercury_404435",
+        "choices_present": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "field": "continuation",
+        "kvlingo_id": "6ab55ddad1b1028a5aced334590422654d880029ffc6f0cafddfe9ad1f972bd1",
+        "kvlingo_layout": "natural",
+        "kvlingo_reasoning": "on",
+        "kvlingo_split": "train",
+        "kvlingo_stage": "stage2",
+        "normalized_excerpt": "…me if possible wait the example given in the text has amc automobil as a keyword which is a compound word maybe hyphenated words count as one wait the user says bis zu zwei wörtern …",
+        "short_question_candidate": true
+      }
+    ],
+    "prefix": [
+      {
+        "all_choices_present_in_field": false,
+        "arc_id": "fdb5095b9cf50367ba1f8532796f60a79790dabc7d0184181292ec994c021ff1",
+        "arc_question": "Planets orbit",
+        "arc_question_normalized": "planets orbit",
+        "arc_question_words": 2,
+        "arc_source_id": "MCAS_1998_4_19",
+        "choices_present": [
+          true,
+          false,
+          false,
+          true
+        ],
+        "field": "prefix",
+        "kvlingo_id": "fa31c5b16c17b445c7f7b7d3895327b985bb47cd80e40d8cd9fc74a09a86d96a",
+        "kvlingo_layout": "packed",
+        "kvlingo_reasoning": "off",
+        "kvlingo_split": "train",
+        "kvlingo_stage": "stage2",
+        "normalized_excerpt": "…lding a lantern shaped like a cherry pit that emits warm golden light the cheese planets orbit slowly around a central moon made of swiss cheese with a smiling face each star …",
+        "short_question_candidate": true
+      },
+      {
+        "all_choices_present_in_field": false,
+        "arc_id": "fdb5095b9cf50367ba1f8532796f60a79790dabc7d0184181292ec994c021ff1",
+        "arc_question": "Planets orbit",
+        "arc_question_normalized": "planets orbit",
+        "arc_question_words": 2,
+        "arc_source_id": "MCAS_1998_4_19",
+        "choices_present": [
+          true,
+          false,
+          false,
+          false
+        ],
+        "field": "prefix",
+        "kvlingo_id": "adf1ef6e1ce66bf7db4ce106d535f9be9b41596b9671825ce940468a18a065b3",
+        "kvlingo_layout": "packed",
+        "kvlingo_reasoning": "off",
+        "kvlingo_split": "train",
+        "kvlingo_stage": "stage2",
+        "normalized_excerpt": "…lding a lantern shaped like a cherry pit that emits warm golden light the cheese planets orbit slowly around a central moon made of swiss cheese with a smiling face each star …",
+        "short_question_candidate": true
+      },
+      {
+        "all_choices_present_in_field": false,
+        "arc_id": "fdb5095b9cf50367ba1f8532796f60a79790dabc7d0184181292ec994c021ff1",
+        "arc_question": "Planets orbit",
+        "arc_question_normalized": "planets orbit",
+        "arc_question_words": 2,
+        "arc_source_id": "MCAS_1998_4_19",
+        "choices_present": [
+          false,
+          false,
+          false,
+          true
+        ],
+        "field": "prefix",
+        "kvlingo_id": "dfa71c3c81539e02310c7b8d268222374b6a7411ab871576f16580d8fefe4f39",
+        "kvlingo_layout": "packed",
+        "kvlingo_reasoning": "off",
+        "kvlingo_split": "train",
+        "kvlingo_stage": "stage2",
+        "normalized_excerpt": "…lding a lantern shaped like a cherry pit that emits warm golden light the cheese planets orbit slowly around a central moon made of swiss cheese with a smiling face each star …",
+        "short_question_candidate": true
+      },
+      {
+        "all_choices_present_in_field": false,
+        "arc_id": "fdb5095b9cf50367ba1f8532796f60a79790dabc7d0184181292ec994c021ff1",
+        "arc_question": "Planets orbit",
+        "arc_question_normalized": "planets orbit",
+        "arc_question_words": 2,
+        "arc_source_id": "MCAS_1998_4_19",
+        "choices_present": [
+          false,
+          false,
+          false,
+          true
+        ],
+        "field": "prefix",
+        "kvlingo_id": "c067dd55b39cda4a72a5a7506b1422a63f73d65f290e4092c65cbde660f5fc96",
+        "kvlingo_layout": "packed",
+        "kvlingo_reasoning": "off",
+        "kvlingo_split": "train",
+        "kvlingo_stage": "stage2",
+        "normalized_excerpt": "…lding a lantern shaped like a cherry pit that emits warm golden light the cheese planets orbit slowly around a central moon made of swiss cheese with a smiling face each star …",
+        "short_question_candidate": true
+      },
+      {
+        "all_choices_present_in_field": false,
+        "arc_id": "fdb5095b9cf50367ba1f8532796f60a79790dabc7d0184181292ec994c021ff1",
+        "arc_question": "Planets orbit",
+        "arc_question_normalized": "planets orbit",
+        "arc_question_words": 2,
+        "arc_source_id": "MCAS_1998_4_19",
+        "choices_present": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "field": "prefix",
+        "kvlingo_id": "5681c7aca4fd14a87dbe4fa148b9afb759f2136b028481490a2c435a6ffbdb0a",
+        "kvlingo_layout": "packed",
+        "kvlingo_reasoning": "off",
+        "kvlingo_split": "train",
+        "kvlingo_stage": "stage2",
+        "normalized_excerpt": "…lding a lantern shaped like a cherry pit that emits warm golden light the cheese planets orbit slowly around a central moon made of swiss cheese with a smiling face each star …",
+        "short_question_candidate": true
+      },
+      {
+        "all_choices_present_in_field": false,
+        "arc_id": "fdb5095b9cf50367ba1f8532796f60a79790dabc7d0184181292ec994c021ff1",
+        "arc_question": "Planets orbit",
+        "arc_question_normalized": "planets orbit",
+        "arc_question_words": 2,
+        "arc_source_id": "MCAS_1998_4_19",
+        "choices_present": [
+          false,
+          false,
+          false,
+          true
+        ],
+        "field": "prefix",
+        "kvlingo_id": "eef8d8cfa303a97fa6ed4868a56fa0d8519930041423785be4823fe2eb3d5b61",
+        "kvlingo_layout": "packed",
+        "kvlingo_reasoning": "off",
+        "kvlingo_split": "train",
+        "kvlingo_stage": "stage2",
+        "normalized_excerpt": "…lding a lantern shaped like a cherry pit that emits warm golden light the cheese planets orbit slowly around a central moon made of swiss cheese with a smiling face each star …",
+        "short_question_candidate": true
+      },
+      {
+        "all_choices_present_in_field": false,
+        "arc_id": "fdb5095b9cf50367ba1f8532796f60a79790dabc7d0184181292ec994c021ff1",
+        "arc_question": "Planets orbit",
+        "arc_question_normalized": "planets orbit",
+        "arc_question_words": 2,
+        "arc_source_id": "MCAS_1998_4_19",
+        "choices_present": [
+          true,
+          false,
+          false,
+          true
+        ],
+        "field": "prefix",
+        "kvlingo_id": "6e8718bc454ca4c4daea6b542f384366c4f8f4405b8b2c1e11d3c6562a518632",
+        "kvlingo_layout": "packed",
+        "kvlingo_reasoning": "off",
+        "kvlingo_split": "train",
+        "kvlingo_stage": "stage2",
+        "normalized_excerpt": "…t tilt in orbit using math sin inclination scaling on y axis dynamic speed inner planets orbit faster simulates kepler s laws want more you can extend this with moons e g eart…",
+        "short_question_candidate": true
+      },
+      {
+        "all_choices_present_in_field": false,
+        "arc_id": "fdb5095b9cf50367ba1f8532796f60a79790dabc7d0184181292ec994c021ff1",
+        "arc_question": "Planets orbit",
+        "arc_question_normalized": "planets orbit",
+        "arc_question_words": 2,
+        "arc_source_id": "MCAS_1998_4_19",
+        "choices_present": [
+          true,
+          false,
+          false,
+          true
+        ],
+        "field": "prefix",
+        "kvlingo_id": "90fe8848b4be1217b6baf8d71ad6f6f512f31f07156a5ab64b3e67c00a2209e3",
+        "kvlingo_layout": "packed",
+        "kvlingo_reasoning": "off",
+        "kvlingo_split": "train",
+        "kvlingo_stage": "stage2",
+        "normalized_excerpt": "…t tilt in orbit using math sin inclination scaling on y axis dynamic speed inner planets orbit faster simulates kepler s laws want more you can extend this with moons e g eart…",
+        "short_question_candidate": true
+      },
+      {
+        "all_choices_present_in_field": false,
+        "arc_id": "fdb5095b9cf50367ba1f8532796f60a79790dabc7d0184181292ec994c021ff1",
+        "arc_question": "Planets orbit",
+        "arc_question_normalized": "planets orbit",
+        "arc_question_words": 2,
+        "arc_source_id": "MCAS_1998_4_19",
+        "choices_present": [
+          true,
+          false,
+          false,
+          true
+        ],
+        "field": "prefix",
+        "kvlingo_id": "b15196470d5bf4c05898bc06a8d65a59bd9c907375cfb2b2cb7d78abfa0dba1d",
+        "kvlingo_layout": "packed",
+        "kvlingo_reasoning": "off",
+        "kvlingo_split": "train",
+        "kvlingo_stage": "stage2",
+        "normalized_excerpt": "…t tilt in orbit using math sin inclination scaling on y axis dynamic speed inner planets orbit faster simulates kepler s laws want more you can extend this with moons e g eart…",
+        "short_question_candidate": true
+      },
+      {
+        "all_choices_present_in_field": false,
+        "arc_id": "fdb5095b9cf50367ba1f8532796f60a79790dabc7d0184181292ec994c021ff1",
+        "arc_question": "Planets orbit",
+        "arc_question_normalized": "planets orbit",
+        "arc_question_words": 2,
+        "arc_source_id": "MCAS_1998_4_19",
+        "choices_present": [
+          true,
+          false,
+          false,
+          true
+        ],
+        "field": "prefix",
+        "kvlingo_id": "1522b7ff69b23ed367bcf324c4ce45f6ea1487dda62a3ce19c3883268e4f3393",
+        "kvlingo_layout": "packed",
+        "kvlingo_reasoning": "off",
+        "kvlingo_split": "train",
+        "kvlingo_stage": "stage2",
+        "normalized_excerpt": "…t tilt in orbit using math sin inclination scaling on y axis dynamic speed inner planets orbit faster simulates kepler s laws want more you can extend this with moons e g eart…",
+        "short_question_candidate": true
+      },
+      {
+        "all_choices_present_in_field": false,
+        "arc_id": "fdb5095b9cf50367ba1f8532796f60a79790dabc7d0184181292ec994c021ff1",
+        "arc_question": "Planets orbit",
+        "arc_question_normalized": "planets orbit",
+        "arc_question_words": 2,
+        "arc_source_id": "MCAS_1998_4_19",
+        "choices_present": [
+          true,
+          false,
+          false,
+          true
+        ],
+        "field": "prefix",
+        "kvlingo_id": "4f8252f05fbf3debe383fca354e73b12555dc0c25b8010aa6f1dc47a70fb227b",
+        "kvlingo_layout": "packed",
+        "kvlingo_reasoning": "off",
+        "kvlingo_split": "train",
+        "kvlingo_stage": "stage2",
+        "normalized_excerpt": "…t tilt in orbit using math sin inclination scaling on y axis dynamic speed inner planets orbit faster simulates kepler s laws want more you can extend this with moons e g eart…",
+        "short_question_candidate": true
+      },
+      {
+        "all_choices_present_in_field": false,
+        "arc_id": "fdb5095b9cf50367ba1f8532796f60a79790dabc7d0184181292ec994c021ff1",
+        "arc_question": "Planets orbit",
+        "arc_question_normalized": "planets orbit",
+        "arc_question_words": 2,
+        "arc_source_id": "MCAS_1998_4_19",
+        "choices_present": [
+          true,
+          false,
+          false,
+          false
+        ],
+        "field": "prefix",
+        "kvlingo_id": "1e462a5ee167f4852daf93cbc3371db5585912f09b2ade1a33a2e3f665eb3003",
+        "kvlingo_layout": "packed",
+        "kvlingo_reasoning": "off",
+        "kvlingo_split": "train",
+        "kvlingo_stage": "stage2",
+        "normalized_excerpt": "…lding a lantern shaped like a cherry pit that emits warm golden light the cheese planets orbit slowly around a central moon made of swiss cheese with a smiling face each star …",
+        "short_question_candidate": true
+      },
+      {
+        "all_choices_present_in_field": false,
+        "arc_id": "fdb5095b9cf50367ba1f8532796f60a79790dabc7d0184181292ec994c021ff1",
+        "arc_question": "Planets orbit",
+        "arc_question_normalized": "planets orbit",
+        "arc_question_words": 2,
+        "arc_source_id": "MCAS_1998_4_19",
+        "choices_present": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "field": "prefix",
+        "kvlingo_id": "704198a592a5abda7608ecb6b4d00c751296b0a3327f527a7ae3753b8ace5730",
+        "kvlingo_layout": "packed",
+        "kvlingo_reasoning": "off",
+        "kvlingo_split": "train",
+        "kvlingo_stage": "stage2",
+        "normalized_excerpt": "…lding a lantern shaped like a cherry pit that emits warm golden light the cheese planets orbit slowly around a central moon made of swiss cheese with a smiling face each star …",
+        "short_question_candidate": true
+      }
+    ]
+  },
+  "method": {
+    "limitations": [
+      "no semantic, paraphrase, translation, or approximate matching",
+      "no claim that a short generic exact match proves benchmark contamination",
+      "prefix and continuation evidence is reported separately and not merged"
+    ],
+    "matching": "exact full normalized ARC question as a token-bounded substring; choices use the same token-bounded normalization within the same field",
+    "normalization": "Unicode NFKC, casefold, replace Unicode punctuation/symbol/separator/control characters and whitespace with spaces, collapse whitespace, strip",
+    "short_question_candidate_rule": "fewer than 6 normalized words"
+  },
+  "schema": "kvlingo-arc-exact-overlap-audit.v1",
+  "scope": {
+    "arc_questions": 1172,
+    "distinct_normalized_arc_questions": 1170,
+    "fields_audited_separately": [
+      "prefix",
+      "continuation"
+    ],
+    "kvlingo_rows": 10528,
+    "kvlingo_rows_by_split": {
+      "dev": 64,
+      "eval": 64,
+      "train": 10400
+    }
+  },
+  "summary": {
+    "continuation": {
+      "distinct_arc_questions_matched": 2,
+      "distinct_kvlingo_rows_matched": 4,
+      "full_question_match_instances": 4,
+      "instances_by_split": {
+        "train": 4
+      },
+      "question_and_all_choices_match_instances": 0,
+      "short_question_candidate_instances": 4
+    },
+    "prefix": {
+      "distinct_arc_questions_matched": 1,
+      "distinct_kvlingo_rows_matched": 13,
+      "full_question_match_instances": 13,
+      "instances_by_split": {
+        "train": 13
+      },
+      "question_and_all_choices_match_instances": 0,
+      "short_question_candidate_instances": 13
+    }
+  }
+}

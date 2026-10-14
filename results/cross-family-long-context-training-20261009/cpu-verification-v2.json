@@ -1,0 +1,6 @@
+{
+  "pytest": "124 passed in 37.39s",
+  "ruff": "all new Python files clean",
+  "scope": "CPU verification before preparation-src-v1 and tiny-parity-src-v1 deployment",
+  "gpu_validated": false
+}

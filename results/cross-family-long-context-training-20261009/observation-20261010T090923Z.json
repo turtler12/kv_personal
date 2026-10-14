@@ -1,0 +1,24 @@
+{
+  "all_eight_gpu_compute_processes": [
+    74564
+  ],
+  "all_three_processes_live": true,
+  "capacity_or_controller_failed_present": false,
+  "capacity_root_done_present": false,
+  "capacity_supervisor_pid": 74559,
+  "capacity_worker_pid": 74564,
+  "cmdlines_match_recorded_source_and_namespace": true,
+  "completed_budget_metadata_retrieval": "capacity-v9-completed-budgets-8k-16k-v1/RETRIEVAL.json",
+  "completed_budget_metadata_retrieval_sha256": "26320899cd09c533e31339bbb338fa259802fa66beaa05b9c10f5a5586ec34ca",
+  "completed_budgets": [
+    8192,
+    16384
+  ],
+  "current_budget": 32768,
+  "current_budget_last_event": "context 0 capture completed",
+  "host": "ubuntu@82.70.210.241",
+  "observed_at": 1791623363.9301443,
+  "scientific_training_launch_present": false,
+  "scope": "Read-only process status, GPU occupancy, public-capacity metadata and log tail. No launch, private case or tensor read.",
+  "waiting_cpu_controller_pid": 75365
+}

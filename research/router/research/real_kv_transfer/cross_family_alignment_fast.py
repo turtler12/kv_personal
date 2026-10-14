@@ -13,6 +13,7 @@ from dataclasses import dataclass, field
 import torch
 from torch import Tensor
 
+from .cross_family_alignment import _source_segments, _validate_offsets
 
 Offset = tuple[int, int]
 
@@ -174,63 +175,6 @@ class SparseTokenAlignment:
         )
 
 
-def _validate_offsets(
-    offsets: Sequence[Offset], *, text_length: int, name: str
-) -> tuple[list[Offset], list[int], list[int]]:
-    """Match the frozen dense helper's offset validation."""
-
-    normalized: list[Offset] = []
-    regular: list[int] = []
-    special: list[int] = []
-    previous: Offset | None = None
-    for index, offset in enumerate(offsets):
-        if not isinstance(offset, (tuple, list)) or len(offset) != 2:
-            raise ValueError(f"{name}[{index}] must be a (start, end) pair")
-        start, end = offset
-        if (
-            isinstance(start, bool)
-            or isinstance(end, bool)
-            or not isinstance(start, int)
-            or not isinstance(end, int)
-        ):
-            raise ValueError(f"{name}[{index}] bounds must be integers")
-        if not 0 <= start <= end <= text_length:
-            raise ValueError(
-                f"{name}[{index}]={offset!r} is outside [0, {text_length}]"
-            )
-
-        pair = (start, end)
-        normalized.append(pair)
-        if start == end:
-            special.append(index)
-            continue
-        if previous is not None:
-            is_duplicate = pair == previous
-            if not is_duplicate and start < previous[1]:
-                raise ValueError(
-                    f"{name} must be monotonic and non-overlapping; "
-                    "only identical duplicate spans may overlap"
-                )
-            if start < previous[0] or end < previous[1]:
-                raise ValueError(f"{name} must be monotonic")
-        previous = pair
-        regular.append(index)
-    return normalized, regular, special
-
-
-def _source_groups(
-    source: Sequence[Offset], source_regular: Sequence[int]
-) -> list[tuple[Offset, list[int]]]:
-    groups: list[tuple[Offset, list[int]]] = []
-    for source_index in source_regular:
-        span = source[source_index]
-        if groups and groups[-1][0] == span:
-            groups[-1][1].append(source_index)
-        else:
-            groups.append((span, [source_index]))
-    return groups
-
-
 def token_overlap_plan(
     source_offsets: Sequence[Offset],
     target_offsets: Sequence[Offset],
@@ -259,11 +203,11 @@ def token_overlap_plan(
         raise ValueError("non-empty text requires non-empty source and target spans")
 
     special_source_by_target = dict(zip(target_special, source_special, strict=True))
-    groups = _source_groups(source, source_regular)
+    segments = _source_segments(source, source_regular)
     edge_targets: list[int] = []
     edge_sources: list[int] = []
     edge_weights: list[float] = []
-    first_group = 0
+    first_segment = 0
 
     for target_index, (target_start, target_end) in enumerate(target):
         if target_start == target_end:
@@ -272,15 +216,14 @@ def token_overlap_plan(
             edge_weights.append(1.0)
             continue
 
-        while first_group < len(groups) and groups[first_group][0][1] <= target_start:
-            first_group += 1
+        while first_segment < len(segments) and segments[first_segment][0][1] <= target_start:
+            first_segment += 1
 
         cursor = target_start
-        raw_sources: list[int] = []
-        raw_weights: list[float] = []
-        group_index = first_group
-        while group_index < len(groups):
-            (source_start, source_end), duplicate_indices = groups[group_index]
+        contributions: dict[int, float] = {}
+        segment_index = first_segment
+        while segment_index < len(segments):
+            (source_start, source_end), source_indices = segments[segment_index]
             if source_start >= target_end:
                 break
             overlap_start = max(target_start, source_start)
@@ -289,19 +232,20 @@ def token_overlap_plan(
                 if overlap_start > cursor:
                     break
                 shared_overlap = float(overlap_end - overlap_start) / len(
-                    duplicate_indices
+                    source_indices
                 )
-                for source_index in duplicate_indices:
-                    raw_sources.append(source_index)
-                    raw_weights.append(shared_overlap)
+                for source_index in source_indices:
+                    contributions[source_index] = contributions.get(source_index, 0.0) + shared_overlap
                 cursor = max(cursor, overlap_end)
-            group_index += 1
+            segment_index += 1
 
         if cursor != target_end:
             raise ValueError(
                 f"target_offsets[{target_index}] is not completely covered by "
                 "source token spans"
             )
+        raw_sources = sorted(contributions)
+        raw_weights = [contributions[index] for index in raw_sources]
         total = sum(raw_weights)
         if total <= 0:
             raise ValueError(f"target_offsets[{target_index}] has no source overlap")

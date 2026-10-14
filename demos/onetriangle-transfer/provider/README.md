@@ -1,5 +1,9 @@
 # Provider decoder reference integration
 
+For the additional Llama8B → Qwen14B/Qwen72B profiles, model-specific images,
+compose files and current validation results, see [MODEL_IMAGES.md](MODEL_IMAGES.md).
+The V4 Qwen8B → Qwen32B example below remains the default profile.
+
 This implements the second architecture's **cache-import boundary** with an
 unmodified vLLM 0.31.0 engine and a custom consumer connector. The prefill service
 loads Qwen3-8B and the existing V4 mapper, then delegates generation to Qwen3-32B
@@ -20,7 +24,8 @@ provider-side deployment is configured by these files.
   tensor-parallel head partitioning, and failed-import block reporting.
 - Atomic, checksum-verified, request-scoped safetensors exchange; no pickle.
 - Optional direct GPU handoff using CUDA IPC on one trusted GPU host. This uses
-  a packed BF16 buffer, one decoder consumer, and an explicit release receipt.
+  packed BF16 buffers and explicit release receipts. The cross-family profiles
+  support one, two or four decoder ranks with separate allocations per rank.
 - Separate source-only and decoder Docker recipes. Weights are mounted; the
   image build context excludes weights, results, credentials and unrelated files.
 
@@ -49,7 +54,8 @@ decoder copies them into its own allocation and paged attention cache.
 
 This path requires Linux, compatible peer-accessible GPUs on the same physical
 host, a shared IPC namespace, the same operator UID and a private exchange volume.
-It is explicitly limited to decoder TP 1. The producer is pinned to PyTorch
+The legacy V4 producer uses decoder TP 1; the cross-family producer also supports
+TP 2/4 with separate rank-local allocations and release receipts. The producer is pinned to PyTorch
 2.7.0 and the tested vLLM 0.31.0 image uses PyTorch 2.13.0. Its serialization uses
 PyTorch's internal CUDA IPC helpers, so runtime upgrades require fresh validation.
 It is not a network transport or a claim that Baseten exposes this topology.
@@ -152,13 +158,13 @@ general-chat mapping. Cache handles and prompt IDs remain internal.
 ## Limits and failure behavior
 
 - Pin vLLM 0.31.0. Its connector interface is experimental.
-- BF16 full-attention Qwen3-32B only; reject weight/cache quantization, modified
+- BF16 full-attention pinned Qwen3-32B, Qwen3-14B or Qwen2.5-72B profiles; reject weight/cache quantization, modified
   RoPE, sliding windows, pipeline parallelism and decode-context parallelism.
 - Disable prefix caching to prevent native and approximate mapped caches from
   being mixed under the same token hash.
-- TP 1/2/4/8 head partitioning is implemented; actual GPU verification status is
+- TP 1/2/4 head partitioning is implemented; actual GPU verification status is
   recorded separately. A unit-tested partition is not a multi-GPU throughput claim.
-- Validate all 64 payloads before writing pages. Filesystem mode can stage about
+- Validate all profile layers before writing pages. Filesystem mode can stage about
   4 GiB of host RAM at 16K context. IPC mode temporarily stages a full GPU buffer
   and reduces finite-value checks by layer to bound validation scratch memory.
 - A payload failure zeros its prefix pages and reports their block IDs through

@@ -1,0 +1,37 @@
+{
+  "phase": "pilot-complete",
+  "remote_campaign": "campaign-pilot-v004",
+  "remote_source": "source-v005",
+  "pilot_exit_code": 0,
+  "local_tests": {
+    "passed": 49,
+    "skipped": 0,
+    "elapsed_seconds": 13.7
+  },
+  "remote_prelaunch_tests": {
+    "passed": 41,
+    "skipped": 1,
+    "skip_reason": "plot rendering runs locally"
+  },
+  "ruff": "passed",
+  "compile": "passed",
+  "completed_adapters": 10,
+  "completed_comparisons": 44,
+  "native_baselines": 12,
+  "unique_evaluation_questions": 128,
+  "result_rows": 14336,
+  "candidate_scores_checked": 57344,
+  "wrong_cache_replays_checked": 5632,
+  "optimizer_updates_checked": 2880,
+  "model_cache_provenance_checks": 12,
+  "validated_teacher_traces": 96,
+  "original_campaign_paused_step": 15629,
+  "original_campaign_resumed_step_observed": 16030,
+  "original_campaign_status": "running separately",
+  "figure_visual_review": [
+    "overview/overview.png",
+    "task-plots/per-task-accuracy.png",
+    "task-plots/per-task-delta-native.png"
+  ],
+  "report_links_and_csv_arithmetic": "passed"
+}

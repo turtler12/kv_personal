@@ -1,0 +1,67 @@
+{
+  "scope": "unchanged selected candidate; matching-backend confirmation and native-ID-only fair latency",
+  "source_sha256": {
+    "iterate_transfer.py": "0cfa09781d3e977422f8ac6b8c6e0ed221bc20c2e6fa873b68ae11c08672c63d",
+    "optimized_runtime.py": "d2321196bad50c7b773b8f19832a753f17f92c7ae66513c15257ac815396e42d",
+    "benchmark_latency.py": "8028517b1816ac22ccaea454daab329b6012c517361ebf7299e5f706e371f81d",
+    "benchmark_qa.py": "d849ec6704beb81b799d1d4cad9ed6babb56bbdb8d8af0a86c065e95e8e7eeb0",
+    "heterofold.py": "a7d09887d04ceb4c6524d36b255b9ad231979e8412c22a8c3e82412f5f691e15",
+    "gpu_job.py": "02adc7da13e2425f6f9bdefd5328b9b09ba85e6b040dee83af1405d95a14ce28",
+    "run_pipeline.py": "c1de7bba0ee9b2ac4e336f43137622000e0ef3b8121723e6112a0346962925cb",
+    "prepare_native_controls.py": "1bb02b500be5a4faac59a304c069ea4d2b492bad739ba98cfc23f759e715cddc"
+  },
+  "phases": [
+    {
+      "name": "confirmation-fa2",
+      "command": [
+        "/home/ubuntu/kv-paper-replication-20261008/runtime-fa2/bin/python",
+        "-u",
+        "/home/ubuntu/kv-transfer-iteration-20261011/src-v003/iterate_transfer.py",
+        "quality",
+        "--source-model",
+        "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-4B/snapshots/1cfa9a7208912126459214e8b04321603b3df60c",
+        "--receiver-model",
+        "/home/ubuntu/.cache/huggingface/hub/models--mistralai--Ministral-3-14B-Instruct-2512-BF16/snapshots/62fe147ff09274aafff903249ac86f3e6c827a85",
+        "--folded-checkpoint",
+        "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v002/heterofold-folded.pt",
+        "--cases",
+        "/home/ubuntu/kv-transfer-iteration-20261011/data-v002/confirmation.jsonl",
+        "--selection",
+        "/home/ubuntu/kv-transfer-iteration-20261011/runs/development-v002/selection.json",
+        "--output-dir",
+        "/home/ubuntu/kv-transfer-iteration-20261011/runs/confirmation-fa2-v003",
+        "--backend",
+        "flash_attention_2"
+      ],
+      "required_outputs": [
+        "/home/ubuntu/kv-transfer-iteration-20261011/runs/confirmation-fa2-v003/report.json"
+      ]
+    },
+    {
+      "name": "latency",
+      "command": [
+        "/home/ubuntu/kv-paper-replication-20261008/runtime-fa2/bin/python",
+        "-u",
+        "/home/ubuntu/kv-transfer-iteration-20261011/src-v003/iterate_transfer.py",
+        "timing",
+        "--source-model",
+        "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-4B/snapshots/1cfa9a7208912126459214e8b04321603b3df60c",
+        "--receiver-model",
+        "/home/ubuntu/.cache/huggingface/hub/models--mistralai--Ministral-3-14B-Instruct-2512-BF16/snapshots/62fe147ff09274aafff903249ac86f3e6c827a85",
+        "--folded-checkpoint",
+        "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v002/heterofold-folded.pt",
+        "--public-data",
+        "/home/ubuntu/kv-paper-replication-20261008/data/heterofold-v001.jsonl",
+        "--selection",
+        "/home/ubuntu/kv-transfer-iteration-20261011/runs/development-v002/selection.json",
+        "--backend",
+        "flash_attention_2",
+        "--output-dir",
+        "/home/ubuntu/kv-transfer-iteration-20261011/runs/latency-v003"
+      ],
+      "required_outputs": [
+        "/home/ubuntu/kv-transfer-iteration-20261011/runs/latency-v003/timing.json"
+      ]
+    }
+  ]
+}

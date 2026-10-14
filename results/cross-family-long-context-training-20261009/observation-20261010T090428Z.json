@@ -1,0 +1,29 @@
+{
+  "at": 1791623068.8373444,
+  "budgets": [
+    {
+      "budget": 8192,
+      "done_sha256": "19ee66de25d75d30f9896cc39acaee0fa8260975860f4b8c25d294d4b0902525"
+    }
+  ],
+  "live": {
+    "74559": true,
+    "74564": true,
+    "75365": true
+  },
+  "log_tail": [
+    "{\"budget\": 16384, \"context\": 2, \"event\": \"capacity_context_capture_started\", \"time\": 1791622779.1580493}",
+    "{\"budget\": 16384, \"context\": 2, \"event\": \"capacity_context_capture_completed\", \"time\": 1791622798.7623808}",
+    "{\"budget\": 16384, \"context\": 3, \"event\": \"capacity_context_capture_started\", \"time\": 1791623012.9454}",
+    "{\"budget\": 16384, \"context\": 3, \"event\": \"capacity_context_capture_completed\", \"time\": 1791623032.3683164}"
+  ],
+  "metadata": {
+    "evaluation-source-deployment-reserved-v1.json": {
+      "sha256": "d7eed4ca20b627b6e995896fc8a102a729537fdb19e7d3b9583dd4f7517184b5"
+    },
+    "evaluation-source-preflight-v1.json": {
+      "sha256": "33d979604a57a5378ee858f0d1bb197beddc5e9ea238fc2c7b6a28b230c24e88"
+    }
+  },
+  "terminals": {}
+}

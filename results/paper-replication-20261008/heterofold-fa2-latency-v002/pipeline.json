@@ -1,0 +1,30 @@
+{
+  "spec_sha256": "b915fd3800f4bb2790538783d47882e671d9a0a2d5f107a11d46266750d6cc36",
+  "started": 1791510906.3081498,
+  "phases": [
+    {
+      "name": "fa2-table4-latency",
+      "command": [
+        "/home/ubuntu/kv-paper-replication-20261008/runtime-fa2/bin/python",
+        "-u",
+        "/home/ubuntu/kv-paper-replication-20261008/latency-v002/benchmark_latency.py",
+        "--source-model",
+        "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-4B/snapshots/1cfa9a7208912126459214e8b04321603b3df60c",
+        "--receiver-model",
+        "/home/ubuntu/.cache/huggingface/hub/models--mistralai--Ministral-3-14B-Instruct-2512-BF16/snapshots/62fe147ff09274aafff903249ac86f3e6c827a85",
+        "--folded-checkpoint",
+        "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v002/heterofold-folded.pt",
+        "--public-data",
+        "/home/ubuntu/kv-paper-replication-20261008/data/heterofold-v001.jsonl",
+        "--output-dir",
+        "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-fa2-latency-v002"
+      ],
+      "started": 1791510906.3081524,
+      "finished": 1791511083.243121,
+      "exit_code": 0,
+      "missing_outputs": []
+    }
+  ],
+  "finished": 1791511083.2435415,
+  "complete": true
+}

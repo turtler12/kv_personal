@@ -1,0 +1,69 @@
+{
+  "schema": "paper-replication-gpu-release.v1",
+  "hosts": {
+    "68.209.74.213": {
+      "checked_utc": "2026-10-09T09:31:45.716247+00:00",
+      "active_experiment_processes": [],
+      "gpu_leases": {
+        "0": {
+          "exists": true,
+          "available": true
+        },
+        "1": {
+          "exists": true,
+          "available": true
+        }
+      },
+      "queries": [
+        {
+          "command": [
+            "nvidia-smi",
+            "--query-gpu=index,uuid,name,memory.used,utilization.gpu",
+            "--format=csv,noheader,nounits"
+          ],
+          "output": "0, GPU-34d98cf2-c687-0a14-3022-4043241b60d8, NVIDIA H100 80GB HBM3, 1, [N/A]\n1, GPU-0dfc30c3-f99c-3d25-a57c-53c1e6290303, NVIDIA H100 80GB HBM3, 1, [N/A]\n"
+        },
+        {
+          "command": [
+            "nvidia-smi",
+            "--query-compute-apps=pid,process_name,gpu_uuid,used_gpu_memory",
+            "--format=csv,noheader,nounits"
+          ],
+          "output": ""
+        }
+      ]
+    },
+    "68.209.73.165": {
+      "checked_utc": "2026-10-09T09:31:47.407046+00:00",
+      "active_experiment_processes": [],
+      "gpu_leases": {
+        "0": {
+          "exists": true,
+          "available": true
+        },
+        "1": {
+          "exists": true,
+          "available": true
+        }
+      },
+      "queries": [
+        {
+          "command": [
+            "nvidia-smi",
+            "--query-gpu=index,uuid,name,memory.used,utilization.gpu",
+            "--format=csv,noheader,nounits"
+          ],
+          "output": "0, GPU-960126d8-8a7b-27c2-c572-a0d4c94bec60, NVIDIA H100 80GB HBM3, 0, 0\n1, GPU-13f1427c-47cf-ce2b-5d56-bf7cb73bd62d, NVIDIA H100 80GB HBM3, 0, 0\n"
+        },
+        {
+          "command": [
+            "nvidia-smi",
+            "--query-compute-apps=pid,process_name,gpu_uuid,used_gpu_memory",
+            "--format=csv,noheader,nounits"
+          ],
+          "output": ""
+        }
+      ]
+    }
+  }
+}

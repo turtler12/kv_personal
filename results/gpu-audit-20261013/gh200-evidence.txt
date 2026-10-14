@@ -1,0 +1,88 @@
+Tue Oct 13 21:44:41 UTC 2026
+index, uuid, name, memory.total [MiB], memory.used [MiB], memory.free [MiB], utilization.gpu [%]
+0, GPU-6921986c-762e-7cca-b03f-abc354e13109, NVIDIA GH200 480GB, 97871 MiB, 36205 MiB, 60564 MiB, 0 %
+gpu_uuid, pid, process_name, used_gpu_memory [MiB]
+    PID    PPID                  STARTED     ELAPSED COMMAND
+   2478       1 Wed Aug 26 04:43:35 2026 48-17:01:06 /home/ubuntu/.local/pipx/venvs/jupyter-core/bin/python /home/ubuntu/.local/pipx/venvs/jupyter-core/bin/jupyter-lab --config /home/ubuntu/.jupyter/jupyter_config.py
+  26538       1 Fri Aug 28 06:34:22 2026 46-15:10:19 /usr/bin/python3 -m video_worker.server
+ 216688       1 Fri Sep 25 02:14:20 2026 18-19:30:21 /lib/systemd/systemd --user
+ 216689  216688 Fri Sep 25 02:14:20 2026 18-19:30:21 (sd-pam)
+ 216696  216688 Fri Sep 25 02:14:20 2026 18-19:30:21 /usr/bin/pipewire
+ 216697  216688 Fri Sep 25 02:14:20 2026 18-19:30:21 /usr/bin/pipewire-media-session
+ 216725  216688 Fri Sep 25 02:14:20 2026 18-19:30:21 /usr/bin/dbus-daemon --session --address=systemd: --nofork --nopidfile --systemd-activation --syslog-only
+ 216762  216688 Fri Sep 25 02:14:20 2026 18-19:30:21 /usr/bin/podman
+ 216853  216836 Fri Sep 25 02:14:27 2026 18-19:30:14 sshd: ubuntu
+ 633127  633108 Tue Oct 13 21:44:40 2026       00:01 sshd: ubuntu@notty
+ 633128  633127 Tue Oct 13 21:44:41 2026       00:00 bash -c date -u; nvidia-smi --query-gpu=index,uuid,name,memory.total,memory.used,memory.free,utilization.gpu --format=csv; nvidia-smi --query-compute-apps=gpu_uuid,pid,process_name,used_gpu_memory --format=csv; ps -u ubuntu -o pid,ppid,lstart,etime,args; cat /sys/devices/system/node/node1/meminfo; systemctl show lingbot-libero.service -p ActiveState -p SubState -p Result -p ExecMainExitTimestamp -p ExecMainStatus; journalctl -u lingbot-libero.service -n 12 --no-pager -o short-iso; journalctl -u video-worker.service -n 15 --no-pager -o short-iso; sudo -n fuser -v /dev/nvidia* 2>&1
+ 633134  633128 Tue Oct 13 21:44:41 2026       00:00 ps -u ubuntu -o pid,ppid,lstart,etime,args
+Node 1 MemTotal:       99090432 kB
+Node 1 MemFree:        62017472 kB
+Node 1 MemUsed:        37072960 kB
+Node 1 SwapCached:            0 kB
+Node 1 Active:               64 kB
+Node 1 Inactive:       37072576 kB
+Node 1 Active(anon):          0 kB
+Node 1 Inactive(anon):        0 kB
+Node 1 Active(file):         64 kB
+Node 1 Inactive(file): 37072576 kB
+Node 1 Unevictable:           0 kB
+Node 1 Mlocked:               0 kB
+Node 1 Dirty:                 0 kB
+Node 1 Writeback:             0 kB
+Node 1 FilePages:      37072640 kB
+Node 1 Mapped:               64 kB
+Node 1 AnonPages:             0 kB
+Node 1 Shmem:                 0 kB
+Node 1 KernelStack:           0 kB
+Node 1 PageTables:            0 kB
+Node 1 SecPageTables:         0 kB
+Node 1 NFS_Unstable:          0 kB
+Node 1 Bounce:                0 kB
+Node 1 WritebackTmp:          0 kB
+Node 1 KReclaimable:          0 kB
+Node 1 Slab:                  0 kB
+Node 1 SReclaimable:          0 kB
+Node 1 SUnreclaim:            0 kB
+Node 1 AnonHugePages:         0 kB
+Node 1 ShmemHugePages:        0 kB
+Node 1 ShmemPmdMapped:        0 kB
+Node 1 FileHugePages:         0 kB
+Node 1 FilePmdMapped:         0 kB
+Node 1 HugePages_Total:     0
+Node 1 HugePages_Free:      0
+Node 1 HugePages_Surp:      0
+Result=exit-code
+ExecMainExitTimestamp=Sat 2026-10-03 06:09:41 UTC
+ExecMainStatus=1
+ActiveState=failed
+SubState=failed
+2026-10-03T06:09:41+0000 192-222-58-253 run-lingbot-libero-server.sh[24954]:     return launch_agent(self._config, self._entrypoint, list(args))
+2026-10-03T06:09:41+0000 192-222-58-253 run-lingbot-libero-server.sh[24954]:   File "/usr/lib/python3/dist-packages/torch/distributed/launcher/api.py", line 260, in launch_agent
+2026-10-03T06:09:41+0000 192-222-58-253 run-lingbot-libero-server.sh[24954]:     result = agent.run()
+2026-10-03T06:09:41+0000 192-222-58-253 run-lingbot-libero-server.sh[24954]:   File "/usr/lib/python3/dist-packages/torch/distributed/elastic/metrics/api.py", line 137, in wrapper
+2026-10-03T06:09:41+0000 192-222-58-253 run-lingbot-libero-server.sh[24954]:     result = f(*args, **kwargs)
+2026-10-03T06:09:41+0000 192-222-58-253 run-lingbot-libero-server.sh[24954]:   File "/usr/lib/python3/dist-packages/torch/distributed/elastic/agent/server/api.py", line 711, in run
+2026-10-03T06:09:41+0000 192-222-58-253 run-lingbot-libero-server.sh[24954]:     result = self._invoke_run(role)
+2026-10-03T06:09:41+0000 192-222-58-253 run-lingbot-libero-server.sh[24954]:   File "/usr/lib/python3/dist-packages/torch/distributed/elastic/agent/server/api.py", line 870, in _invoke_run
+2026-10-03T06:09:41+0000 192-222-58-253 run-lingbot-libero-server.sh[24954]:     time.sleep(monitor_interval)
+2026-10-03T06:09:41+0000 192-222-58-253 run-lingbot-libero-server.sh[24954]:   File "/usr/lib/python3/dist-packages/torch/distributed/elastic/multiprocessing/api.py", line 83, in _terminate_process_handler
+2026-10-03T06:09:41+0000 192-222-58-253 run-lingbot-libero-server.sh[24954]:     raise SignalException(f"Process {os.getpid()} got signal: {sigval}", sigval=sigval)
+2026-10-03T06:09:41+0000 192-222-58-253 run-lingbot-libero-server.sh[24954]: torch.distributed.elastic.multiprocessing.api.SignalException: Process 24954 got signal: 15
+2026-09-16T10:03:20+0000 192-222-58-253 python3[26538]: 2026-09-16 10:03:20,941 INFO video_worker 127.0.0.1 - "GET /v1/lingbot/models HTTP/1.1" 200 -
+2026-09-16T18:44:59+0000 192-222-58-253 python3[26538]: 2026-09-16 18:44:59,565 INFO video_worker 127.0.0.1 - "GET /v1/lingbot/models HTTP/1.1" 200 -
+2026-09-18T16:34:25+0000 192-222-58-253 python3[26538]: 2026-09-18 16:34:25,469 INFO video_worker 127.0.0.1 - "GET /v1/lingbot/models HTTP/1.1" 200 -
+2026-09-25T02:14:28+0000 192-222-58-253 python3[26538]: 2026-09-25 02:14:28,126 INFO video_worker 127.0.0.1 - "GET /health HTTP/1.1" 200 -
+2026-09-25T02:15:05+0000 192-222-58-253 python3[26538]: 2026-09-25 02:15:05,914 INFO video_worker 127.0.0.1 - "GET /v1/lingbot/models HTTP/1.1" 200 -
+2026-09-25T02:15:33+0000 192-222-58-253 python3[26538]: 2026-09-25 02:15:33,738 INFO video_worker 127.0.0.1 - "GET /health HTTP/1.1" 200 -
+2026-09-28T00:13:44+0000 192-222-58-253 python3[26538]: 2026-09-28 00:13:44,472 INFO video_worker 127.0.0.1 - "GET /v1/lingbot/models HTTP/1.1" 200 -
+2026-09-28T00:14:04+0000 192-222-58-253 python3[26538]: 2026-09-28 00:14:04,770 INFO video_worker 127.0.0.1 - "GET /v1/lingbot/models HTTP/1.1" 200 -
+2026-09-28T00:14:37+0000 192-222-58-253 python3[26538]: 2026-09-28 00:14:37,835 INFO video_worker 127.0.0.1 - "POST /v1/lingbot/sessions HTTP/1.1" 201 -
+2026-09-28T00:14:50+0000 192-222-58-253 python3[26538]: 2026-09-28 00:14:50,246 INFO video_worker 127.0.0.1 - "POST /v1/lingbot/sessions/85fa3943-af44-49ab-898c-452731c9d77e/predictions HTTP/1.1" 200 -
+2026-09-28T00:14:50+0000 192-222-58-253 python3[26538]: 2026-09-28 00:14:50,782 INFO video_worker 127.0.0.1 - "DELETE /v1/lingbot/sessions/85fa3943-af44-49ab-898c-452731c9d77e HTTP/1.1" 200 -
+2026-10-01T20:44:00+0000 192-222-58-253 python3[26538]: 2026-10-01 20:44:00,670 INFO video_worker 127.0.0.1 - "GET /v1/lingbot/models HTTP/1.1" 200 -
+2026-10-05T13:25:39+0000 192-222-58-253 python3[26538]: 2026-10-05 13:25:39,353 INFO video_worker 127.0.0.1 - "GET /v1/lingbot/models HTTP/1.1" 200 -
+2026-10-06T22:57:09+0000 192-222-58-253 python3[26538]: 2026-10-06 22:57:09,432 INFO video_worker 127.0.0.1 - "GET /v1/lingbot/models HTTP/1.1" 200 -
+2026-10-06T22:57:27+0000 192-222-58-253 python3[26538]: 2026-10-06 22:57:27,469 INFO video_worker 127.0.0.1 - "GET /v1/lingbot/models HTTP/1.1" 200 -
+                     USER        PID ACCESS COMMAND
+/dev/nvidia0:        nvidia-persistenced   1647 F.... nvidia-persiste
+/dev/nvidiactl:      nvidia-persistenced   1647 F.... nvidia-persiste

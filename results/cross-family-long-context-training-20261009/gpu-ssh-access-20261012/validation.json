@@ -1,0 +1,167 @@
+{
+  "status": "policy_matching_passed_not_installed_not_connection_test",
+  "proposal_sha256": "93765da253da9bb771d8e53a2acc5f6016d0b70a16f4d64167006a4933540902",
+  "existing_rules_sha256": "9af41da32acf72a095a64fa542f445de39cd994e70740dfd952addc098235acc",
+  "observer_sha256": "1e2e78befc1291d6bf1d747bb86ef710e40a7b0a8503a78c9ca5942150de0f1c",
+  "tests": [
+    {
+      "case": "approved_a100",
+      "command": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "ConnectTimeout=15",
+        "--",
+        "ubuntu@82.70.210.241",
+        "true"
+      ],
+      "expected_allow": true,
+      "policy": {
+        "matchedRules": [
+          {
+            "prefixRuleMatch": {
+              "matchedPrefix": [
+                "ssh",
+                "-o",
+                "BatchMode=yes",
+                "-o",
+                "ConnectTimeout=15",
+                "--",
+                "ubuntu@82.70.210.241"
+              ],
+              "decision": "allow",
+              "justification": "User authorizes SSH experiment operations on the eight-A100 host; preserve the existing run and scientific gates."
+            }
+          }
+        ],
+        "decision": "allow"
+      }
+    },
+    {
+      "case": "approved_h100",
+      "command": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "ConnectTimeout=15",
+        "--",
+        "ubuntu@192.222.53.65",
+        "nvidia-smi"
+      ],
+      "expected_allow": true,
+      "policy": {
+        "matchedRules": [
+          {
+            "prefixRuleMatch": {
+              "matchedPrefix": [
+                "ssh",
+                "-o",
+                "BatchMode=yes",
+                "-o",
+                "ConnectTimeout=15",
+                "--",
+                "ubuntu@192.222.53.65"
+              ],
+              "decision": "allow",
+              "justification": "User supplied and authorized the four-H100 host; check occupancy and resolve experiment scope before launching work."
+            }
+          }
+        ],
+        "decision": "allow"
+      }
+    },
+    {
+      "case": "existing_observer",
+      "command": [
+        "python3",
+        "/Users/medha/Desktop/yc/kv_cache/results/cross-family-long-context-training-20261009/observe_training_v5.py"
+      ],
+      "expected_allow": true,
+      "policy": {
+        "matchedRules": [
+          {
+            "prefixRuleMatch": {
+              "matchedPrefix": [
+                "python3",
+                "/Users/medha/Desktop/yc/kv_cache/results/cross-family-long-context-training-20261009/observe_training_v5.py"
+              ],
+              "decision": "allow",
+              "justification": "User authorizes the reviewed existing read-only A100 progress observer; no private cases or tensor payloads are read."
+            }
+          }
+        ],
+        "decision": "allow"
+      }
+    },
+    {
+      "case": "protected_host",
+      "command": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "ConnectTimeout=15",
+        "--",
+        "ubuntu@192.222.52.111",
+        "true"
+      ],
+      "expected_allow": false,
+      "policy": {
+        "matchedRules": []
+      }
+    },
+    {
+      "case": "unapproved_host",
+      "command": [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "ConnectTimeout=15",
+        "--",
+        "ubuntu@203.0.113.10",
+        "true"
+      ],
+      "expected_allow": false,
+      "policy": {
+        "matchedRules": []
+      }
+    },
+    {
+      "case": "generic_ssh",
+      "command": [
+        "ssh",
+        "example.com"
+      ],
+      "expected_allow": false,
+      "policy": {
+        "matchedRules": []
+      }
+    },
+    {
+      "case": "generic_python",
+      "command": [
+        "python3",
+        "-c",
+        "pass"
+      ],
+      "expected_allow": false,
+      "policy": {
+        "matchedRules": []
+      }
+    },
+    {
+      "case": "relative_observer",
+      "command": [
+        "python3",
+        "results/cross-family-long-context-training-20261009/observe_training_v5.py"
+      ],
+      "expected_allow": false,
+      "policy": {
+        "matchedRules": []
+      }
+    }
+  ]
+}

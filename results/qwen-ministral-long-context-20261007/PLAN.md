@@ -84,3 +84,33 @@ versions, hash manifests, append-only attempt directories and atomic progress
 records. The App heartbeat `iterate-qwen-to-ministral-long-context-kv-transfer`
 continues this task every 15 minutes; inspect before launching and never duplicate
 jobs. User absence is not a reason to stop at launch or at synthetic smoke.
+
+## Resource update and source feasibility — October 13, 2026
+
+The user requested the Qwen 64K check now and explicitly permitted any GPU.
+That permission supersedes the earlier 0–3 restriction for this requested run;
+all existing processes and reservations still remain untouched. Source64 selects
+an unoccupied GPU on the known host only after acquiring the existing shared
+campaign lock and that GPU's existing reservation lock. It never preempts a job.
+
+The separately recorded source-only comparison uses native Qwen at32K and
+explicit YaRN at64K with factor2, original32768 and original theta1000000.
+See SOURCE64-RUN.md for its twelve-case-per-budget development design. This
+preliminary feasibility result does not satisfy or replace any fixed campaign
+acceptance gate above. The original primary gates and final data are unchanged.
+At23:44UTC the user explicitly approved the exact source64 eight-file payload
+and manifest for the named destination. It was uploaded and its27CPUtests passed
+on the remote runtime. Queue3730785 now waits for the shared/per-device locks;
+see CONTINUATION.md for the current attempt and receipts. The separate original
+v004 payload was not part of that approval or upload.
+
+
+## Explicit alternate-host source64 approval — October 13, 2026
+
+The user approved the exact immutable source64-v001 bundle and run on
+ubuntu@68.209.73.165 (lily) after being told the first host was occupied.
+This source diagnostic now uses an idle H100 there, under its host-local
+source64-resource.lock and existing /tmp/onetriangle-gpu-N.lock. The original
+host's queue was cancelled only after verifying its identity and no children;
+its shared lock and unrelated jobs remain untouched. This host-specific resource
+update supersedes older source64 host restrictions; scientific gates are unchanged.

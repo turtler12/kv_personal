@@ -1,0 +1,469 @@
+{
+  "config_sha256": "c13d85d368ee9ae708ea5cd54245c57c013fea6e98ed8177e08530aebedd2570",
+  "cpu_only": true,
+  "cuda_initialized": false,
+  "finished_at": 1791518198.8473911,
+  "fresh_bases": 194,
+  "fresh_identities": 388,
+  "historical_freshness": "pending",
+  "identity_projection_sha256": "376f666234993746567687f3888894d69245a0bf7bf81beaadca831edc3b08b4",
+  "model_parameters_loaded": false,
+  "old_registry_transferred": false,
+  "prior_private_cases_read": false,
+  "private_artifacts_sha256": {
+    "private/development-cases.jsonl": "0e6245934d8945b6654ca88230470c75c1a04029a34a2340881ec871e051c6d8",
+    "private/final-cases.jsonl": "65bf24ed5b8b46ec378854186b78c79edaeb6147432d89a5b6ae8953acfa2a92",
+    "private/smoke-cases.jsonl": "6216ff9eb65c5120c24bd9450febe82d32baddb36bb5b43a5d9e018625c5706f",
+    "private/train-cases.jsonl": "11d691231186ebaa277aad3d41772c70fa5e42b5eb8d2be2c8491ea633fdf836"
+  },
+  "private_case_text_or_tokens_in_projection": false,
+  "projection_sha256": "c6ea21551a3a2d42e79c37104fc55380316226a09282f321aed7946e03890fb6",
+  "reservation_sha256": "88f7b89e054f060c10d2f23abba5ec19258aa5f338b4304f13e0396e9c12da85",
+  "runtime": {
+    "maximum_pending_tasks": 32,
+    "preparation_workers": 16,
+    "process_start_method": "spawn",
+    "shared_tokenizer_threads": false
+  },
+  "schema_version": "scale72-long-context-preparation/v1",
+  "source_manifest_sha256": "719d430ea264803290f37aedf75d81483265aba867bf70ce4099a6e319de9b3d",
+  "status": "prepared_pending_freshness",
+  "summary": {
+    "development": {
+      "bases": 64,
+      "contexts": 1280,
+      "factual_identities": 128,
+      "per_budget": {
+        "16384": {
+          "contexts": 256,
+          "max_question_suffix_tokens": {
+            "max": 16,
+            "min": 16
+          },
+          "source_tokens": {
+            "max": 16385,
+            "min": 16377
+          },
+          "target_prefix_tokens": {
+            "max": 16360,
+            "min": 16353
+          },
+          "unused_budget_tokens": {
+            "max": 7,
+            "min": 0
+          }
+        },
+        "32768": {
+          "contexts": 256,
+          "max_question_suffix_tokens": {
+            "max": 16,
+            "min": 16
+          },
+          "source_tokens": {
+            "max": 32769,
+            "min": 32761
+          },
+          "target_prefix_tokens": {
+            "max": 32744,
+            "min": 32737
+          },
+          "unused_budget_tokens": {
+            "max": 7,
+            "min": 0
+          }
+        },
+        "49152": {
+          "contexts": 256,
+          "max_question_suffix_tokens": {
+            "max": 16,
+            "min": 16
+          },
+          "source_tokens": {
+            "max": 49153,
+            "min": 49145
+          },
+          "target_prefix_tokens": {
+            "max": 49128,
+            "min": 49121
+          },
+          "unused_budget_tokens": {
+            "max": 7,
+            "min": 0
+          }
+        },
+        "65536": {
+          "contexts": 256,
+          "max_question_suffix_tokens": {
+            "max": 16,
+            "min": 16
+          },
+          "source_tokens": {
+            "max": 65537,
+            "min": 65529
+          },
+          "target_prefix_tokens": {
+            "max": 65512,
+            "min": 65505
+          },
+          "unused_budget_tokens": {
+            "max": 7,
+            "min": 0
+          }
+        },
+        "8192": {
+          "contexts": 256,
+          "max_question_suffix_tokens": {
+            "max": 16,
+            "min": 16
+          },
+          "source_tokens": {
+            "max": 8193,
+            "min": 8185
+          },
+          "target_prefix_tokens": {
+            "max": 8168,
+            "min": 8161
+          },
+          "unused_budget_tokens": {
+            "max": 7,
+            "min": 0
+          }
+        }
+      },
+      "placement_counts": {
+        "0": 22,
+        "1": 21,
+        "2": 21
+      },
+      "questions": 10240,
+      "supervised_tokens": 20480
+    },
+    "final": {
+      "bases": 64,
+      "contexts": 1280,
+      "factual_identities": 128,
+      "per_budget": {
+        "16384": {
+          "contexts": 256,
+          "max_question_suffix_tokens": {
+            "max": 16,
+            "min": 16
+          },
+          "source_tokens": {
+            "max": 16385,
+            "min": 16377
+          },
+          "target_prefix_tokens": {
+            "max": 16360,
+            "min": 16353
+          },
+          "unused_budget_tokens": {
+            "max": 7,
+            "min": 0
+          }
+        },
+        "32768": {
+          "contexts": 256,
+          "max_question_suffix_tokens": {
+            "max": 16,
+            "min": 16
+          },
+          "source_tokens": {
+            "max": 32769,
+            "min": 32761
+          },
+          "target_prefix_tokens": {
+            "max": 32744,
+            "min": 32737
+          },
+          "unused_budget_tokens": {
+            "max": 7,
+            "min": 0
+          }
+        },
+        "49152": {
+          "contexts": 256,
+          "max_question_suffix_tokens": {
+            "max": 16,
+            "min": 16
+          },
+          "source_tokens": {
+            "max": 49153,
+            "min": 49145
+          },
+          "target_prefix_tokens": {
+            "max": 49128,
+            "min": 49121
+          },
+          "unused_budget_tokens": {
+            "max": 7,
+            "min": 0
+          }
+        },
+        "65536": {
+          "contexts": 256,
+          "max_question_suffix_tokens": {
+            "max": 16,
+            "min": 16
+          },
+          "source_tokens": {
+            "max": 65537,
+            "min": 65529
+          },
+          "target_prefix_tokens": {
+            "max": 65512,
+            "min": 65505
+          },
+          "unused_budget_tokens": {
+            "max": 7,
+            "min": 0
+          }
+        },
+        "8192": {
+          "contexts": 256,
+          "max_question_suffix_tokens": {
+            "max": 16,
+            "min": 16
+          },
+          "source_tokens": {
+            "max": 8193,
+            "min": 8185
+          },
+          "target_prefix_tokens": {
+            "max": 8168,
+            "min": 8161
+          },
+          "unused_budget_tokens": {
+            "max": 7,
+            "min": 0
+          }
+        }
+      },
+      "placement_counts": {
+        "0": 22,
+        "1": 21,
+        "2": 21
+      },
+      "questions": 10240,
+      "supervised_tokens": 20480
+    },
+    "smoke": {
+      "bases": 2,
+      "contexts": 40,
+      "factual_identities": 4,
+      "per_budget": {
+        "16384": {
+          "contexts": 8,
+          "max_question_suffix_tokens": {
+            "max": 16,
+            "min": 16
+          },
+          "source_tokens": {
+            "max": 16379,
+            "min": 16377
+          },
+          "target_prefix_tokens": {
+            "max": 16354,
+            "min": 16353
+          },
+          "unused_budget_tokens": {
+            "max": 7,
+            "min": 6
+          }
+        },
+        "32768": {
+          "contexts": 8,
+          "max_question_suffix_tokens": {
+            "max": 16,
+            "min": 16
+          },
+          "source_tokens": {
+            "max": 32763,
+            "min": 32761
+          },
+          "target_prefix_tokens": {
+            "max": 32738,
+            "min": 32737
+          },
+          "unused_budget_tokens": {
+            "max": 7,
+            "min": 6
+          }
+        },
+        "49152": {
+          "contexts": 8,
+          "max_question_suffix_tokens": {
+            "max": 16,
+            "min": 16
+          },
+          "source_tokens": {
+            "max": 49147,
+            "min": 49145
+          },
+          "target_prefix_tokens": {
+            "max": 49122,
+            "min": 49121
+          },
+          "unused_budget_tokens": {
+            "max": 7,
+            "min": 6
+          }
+        },
+        "65536": {
+          "contexts": 8,
+          "max_question_suffix_tokens": {
+            "max": 16,
+            "min": 16
+          },
+          "source_tokens": {
+            "max": 65531,
+            "min": 65529
+          },
+          "target_prefix_tokens": {
+            "max": 65506,
+            "min": 65505
+          },
+          "unused_budget_tokens": {
+            "max": 7,
+            "min": 6
+          }
+        },
+        "8192": {
+          "contexts": 8,
+          "max_question_suffix_tokens": {
+            "max": 16,
+            "min": 16
+          },
+          "source_tokens": {
+            "max": 8187,
+            "min": 8185
+          },
+          "target_prefix_tokens": {
+            "max": 8162,
+            "min": 8161
+          },
+          "unused_budget_tokens": {
+            "max": 7,
+            "min": 6
+          }
+        }
+      },
+      "placement_counts": {
+        "0": 1,
+        "1": 1
+      },
+      "questions": 320,
+      "supervised_tokens": 640
+    },
+    "train": {
+      "bases": 64,
+      "contexts": 1280,
+      "factual_identities": 128,
+      "per_budget": {
+        "16384": {
+          "contexts": 256,
+          "max_question_suffix_tokens": {
+            "max": 16,
+            "min": 15
+          },
+          "source_tokens": {
+            "max": 16385,
+            "min": 16377
+          },
+          "target_prefix_tokens": {
+            "max": 16360,
+            "min": 16353
+          },
+          "unused_budget_tokens": {
+            "max": 7,
+            "min": 0
+          }
+        },
+        "32768": {
+          "contexts": 256,
+          "max_question_suffix_tokens": {
+            "max": 16,
+            "min": 15
+          },
+          "source_tokens": {
+            "max": 32769,
+            "min": 32761
+          },
+          "target_prefix_tokens": {
+            "max": 32744,
+            "min": 32737
+          },
+          "unused_budget_tokens": {
+            "max": 7,
+            "min": 0
+          }
+        },
+        "49152": {
+          "contexts": 256,
+          "max_question_suffix_tokens": {
+            "max": 16,
+            "min": 15
+          },
+          "source_tokens": {
+            "max": 49153,
+            "min": 49145
+          },
+          "target_prefix_tokens": {
+            "max": 49128,
+            "min": 49121
+          },
+          "unused_budget_tokens": {
+            "max": 7,
+            "min": 0
+          }
+        },
+        "65536": {
+          "contexts": 256,
+          "max_question_suffix_tokens": {
+            "max": 16,
+            "min": 15
+          },
+          "source_tokens": {
+            "max": 65537,
+            "min": 65529
+          },
+          "target_prefix_tokens": {
+            "max": 65512,
+            "min": 65505
+          },
+          "unused_budget_tokens": {
+            "max": 7,
+            "min": 0
+          }
+        },
+        "8192": {
+          "contexts": 256,
+          "max_question_suffix_tokens": {
+            "max": 16,
+            "min": 15
+          },
+          "source_tokens": {
+            "max": 8193,
+            "min": 8185
+          },
+          "target_prefix_tokens": {
+            "max": 8168,
+            "min": 8161
+          },
+          "unused_budget_tokens": {
+            "max": 7,
+            "min": 0
+          }
+        }
+      },
+      "placement_counts": {
+        "0": 22,
+        "1": 21,
+        "2": 21
+      },
+      "questions": 10240,
+      "supervised_tokens": 20480
+    }
+  },
+  "training_admissible": false
+}

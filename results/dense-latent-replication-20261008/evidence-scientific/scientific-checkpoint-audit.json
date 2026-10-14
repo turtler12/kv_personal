@@ -1,0 +1,9 @@
+{
+  "status": "passed",
+  "stage": "phase1",
+  "step": 1000,
+  "optimizer_state_entries": 9,
+  "adapter_tensors": 9,
+  "metadata_matches": true,
+  "finite_adapter": true
+}

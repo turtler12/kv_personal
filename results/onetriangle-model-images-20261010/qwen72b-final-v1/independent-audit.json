@@ -1,0 +1,14 @@
+{
+  "all_measured_correct": true,
+  "measured_requests": 72,
+  "unique_cases": 12,
+  "base_factsets": 4,
+  "warmups": 2,
+  "all_answers_finished_stop": true,
+  "rank1_corruption_rejected": true,
+  "replay_rejected": true,
+  "native_after_failures_succeeded": true,
+  "source_only_target_weights_loaded": false,
+  "summary_sha256": "145978ab430a916ebbed104b3e1ab65dcc192c0d6315a31c83a476c0df926d6c",
+  "ipc_failure_sha256": "64574e0b2d2096b62a0f1a4bfb2686f27df950b858437b1251e76433697b774a"
+}

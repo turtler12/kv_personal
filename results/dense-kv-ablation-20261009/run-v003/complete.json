@@ -1,0 +1,18 @@
+{
+  "schema": "dense-kv-oracle-ablation.v1",
+  "pairs": 10,
+  "examples_per_pair": 128,
+  "artifacts_sha256": {
+    "H0.6-to-H1.7.jsonl": "57d7226d416ae9e1d56d08a48b4f0c824d0ba39f06bf970e41d54f48d540c9a0",
+    "H1.7-to-H0.6.jsonl": "2c21b63e58b2ddb077bc7bb075a9b3df3c937839264aa76a6ea8e313482f3a08",
+    "H1.7-to-H4.jsonl": "58bf706bcc7db2b431bc51dd88826b5ccb759660b51e3602d3a2c06da2c0020d",
+    "H14-to-H32.jsonl": "a423aae6d064a93316c9693c17c406ea2faba3f590e8ff805ac63ec0f7561399",
+    "H14-to-H8.jsonl": "0b134291d1630dc0ae26f9f1c66836148df1403733e5fd0241c52d77073e9c65",
+    "H32-to-H14.jsonl": "fd487b97823c0152643d3cba3c85c689f5acfba4041a3bf75d49a1538c8fe0c3",
+    "H4-to-H1.7.jsonl": "34beaefdc26def30417b1ee024234c353dd97515c2fdfa9766c46393d8d95201",
+    "H4-to-H8.jsonl": "c7e61f72e6da051e7a7acb2b3411535dab4f6f3b8e437821655d7d3100bed136",
+    "H8-to-H14.jsonl": "0c665b01f49d6e84330697d04e255980191b3def6be835672bb0f99741eb7bc3",
+    "H8-to-H4.jsonl": "b577de05e242a7ba3374fdcc9bb4e106cb70b66b42f372aeb61a101f283b15a8"
+  },
+  "finished": 1791597480.2365828
+}

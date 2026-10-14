@@ -1,0 +1,155 @@
+{
+  "capacity_verified": false,
+  "diagnostic_only": true,
+  "leases": {
+    "campaign": {
+      "device": 64769,
+      "fd": 3,
+      "inode": 1557731,
+      "path": "/home/ubuntu/cross-family-long-context-training-20261009/campaign.lock"
+    },
+    "gpus": {
+      "0": {
+        "device": 64769,
+        "fd": 4,
+        "inode": 325,
+        "path": "/tmp/onetriangle-gpu-0.lock"
+      },
+      "1": {
+        "device": 64769,
+        "fd": 5,
+        "inode": 3176,
+        "path": "/tmp/onetriangle-gpu-1.lock"
+      },
+      "2": {
+        "device": 64769,
+        "fd": 6,
+        "inode": 3177,
+        "path": "/tmp/onetriangle-gpu-2.lock"
+      },
+      "3": {
+        "device": 64769,
+        "fd": 7,
+        "inode": 3193,
+        "path": "/tmp/onetriangle-gpu-3.lock"
+      },
+      "4": {
+        "device": 64769,
+        "fd": 8,
+        "inode": 3194,
+        "path": "/tmp/onetriangle-gpu-4.lock"
+      },
+      "5": {
+        "device": 64769,
+        "fd": 9,
+        "inode": 3195,
+        "path": "/tmp/onetriangle-gpu-5.lock"
+      },
+      "6": {
+        "device": 64769,
+        "fd": 10,
+        "inode": 3196,
+        "path": "/tmp/onetriangle-gpu-6.lock"
+      },
+      "7": {
+        "device": 64769,
+        "fd": 11,
+        "inode": 3197,
+        "path": "/tmp/onetriangle-gpu-7.lock"
+      }
+    }
+  },
+  "machine_sha256": "897db150b007660a26b6bb3b8820c1ba7773755bbcdbe5bd90fd8306b63a8718",
+  "no_private_input_read": true,
+  "no_public_checkpoint_loaded": true,
+  "parity_accepted": false,
+  "runtime": {
+    "cuda_initialized": false,
+    "packages": {
+      "accelerate": "1.14.0",
+      "huggingface_hub": "0.36.0",
+      "jinja2": "3.1.6",
+      "numpy": "1.26.4",
+      "pillow": "11.3.0",
+      "scikit-learn": "1.7.2",
+      "scipy": "1.15.3",
+      "torch": "2.7.0",
+      "transformers": "4.57.3"
+    },
+    "python": "3.10.12"
+  },
+  "schema_version": "long-context-tiny-gpu-diagnostic/v1",
+  "scientific_quality_result": false,
+  "source_sha256": {
+    "cross_family_alignment_fast.py": {
+      "path": "/home/ubuntu/cross-family-long-context-training-20261009/tiny-diagnostic-src-v1/research/router/research/real_kv_transfer/cross_family_alignment_fast.py",
+      "sha256": "112e25621400919c1a8bbd1d37f13d37ff84c8191d3c7385f413e03c3e8f8bf2"
+    },
+    "cross_family_multigpu.py": {
+      "path": "/home/ubuntu/cross-family-long-context-training-20261009/tiny-diagnostic-src-v1/research/router/research/real_kv_transfer/cross_family_multigpu.py",
+      "sha256": "0b8b851da77f2a998543ebca55f967644cf02cd5f64e72e743db9f1b003186d6"
+    },
+    "cross_family_prefill.py": {
+      "path": "/home/ubuntu/cross-family-long-context-training-20261009/tiny-diagnostic-src-v1/research/router/research/real_kv_transfer/cross_family_prefill.py",
+      "sha256": "7d806b59b98a90b94541538e634229170243e12e37adcd428eba36df53b1d32c"
+    },
+    "cross_family_training.py": {
+      "path": "/home/ubuntu/cross-family-long-context-training-20261009/tiny-diagnostic-src-v1/research/router/research/real_kv_transfer/cross_family_training.py",
+      "sha256": "1930673d7430f5f818bdf00a8a88591aa31265b2373e0bb9907e8e36a9c6ed29"
+    },
+    "gpu_parity_diagnostic.py": {
+      "path": "/home/ubuntu/cross-family-long-context-training-20261009/tiny-diagnostic-src-v1/gpu_parity_diagnostic.py",
+      "sha256": "a7eda431b6bca3c17dcd5a69cb4a4b3915b6686eafd1fc1bb4f2f912dcf09c0b"
+    },
+    "gpu_parity_smoke.py": {
+      "path": "/home/ubuntu/cross-family-long-context-training-20261009/tiny-diagnostic-src-v1/gpu_parity_smoke.py",
+      "sha256": "a4ba35a735af48ed78bc6443ee23f07a3e7461474dd8428ddb1da6311ad3c354"
+    },
+    "long_context_runtime.py": {
+      "path": "/home/ubuntu/cross-family-long-context-training-20261009/tiny-diagnostic-src-v1/long_context_runtime.py",
+      "sha256": "b429213ddcdeaba563968e7efcf7d8af379984235769e44521699a91f0c0c31e"
+    },
+    "run_training.py": {
+      "path": "/home/ubuntu/cross-family-long-context-training-20261009/tiny-diagnostic-src-v1/run_training.py",
+      "sha256": "fd2f639d4159aa20755a2fe86173bd4869a8f618c46c64e04876e63b2a54c08b"
+    },
+    "streamed_mapper.py": {
+      "path": "/home/ubuntu/cross-family-long-context-training-20261009/tiny-diagnostic-src-v1/streamed_mapper.py",
+      "sha256": "b1324b61b5f1897c73a8a62c94a342ef40386631306cf080673e875b94088bf1"
+    }
+  },
+  "started": 1791517407.6848047,
+  "status": "reserved",
+  "tolerance_policy": {
+    "cache": {
+      "atol": 0.0005,
+      "relative_l2": 0.005,
+      "rtol": 0.01
+    },
+    "capture": {
+      "atol": 0.0001,
+      "relative_l2": 0.003,
+      "rtol": 0.01
+    },
+    "gradient": {
+      "atol": 2e-06,
+      "relative_l2": 0.02,
+      "rtol": 0.03
+    },
+    "logits": {
+      "atol": 0.002,
+      "relative_l2": 0.005,
+      "rtol": 0.02
+    },
+    "metrics": {
+      "atol": 0.0002,
+      "relative_l2": 0.003,
+      "rtol": 0.003
+    },
+    "update": {
+      "atol": 2e-07,
+      "relative_l2": 0.03,
+      "rtol": 0.03
+    }
+  }
+}

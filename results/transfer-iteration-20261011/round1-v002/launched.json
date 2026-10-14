@@ -1,0 +1,18 @@
+{
+  "pid": 52007,
+  "supervisor_pid": 51998,
+  "gpus": [
+    0,
+    1
+  ],
+  "command": [
+    "python3",
+    "/home/ubuntu/kv-transfer-iteration-20261011/src-v002/run_pipeline.py",
+    "--spec",
+    "/home/ubuntu/kv-transfer-iteration-20261011/spec-v002.json",
+    "--output",
+    "/home/ubuntu/kv-transfer-iteration-20261011/runs/pipeline-v002"
+  ],
+  "started": 1791704856.7881522,
+  "max_hours": 4.0
+}

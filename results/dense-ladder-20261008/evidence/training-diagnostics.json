@@ -1,0 +1,368 @@
+{
+  "passed": true,
+  "adapters_checked": 10,
+  "optimizer_updates_checked": 2880,
+  "scope": "Verified local training logs, provenance hashes and completion receipts. Large checkpoint tensors remain on the remote host, where campaign loading verifies their hashes.",
+  "adapters": {
+    "H0.6-to-H1.7": {
+      "receipt": {
+        "source": "H0.6",
+        "target": "H1.7",
+        "geometry": {
+          "source_layers": 28,
+          "target_layers": 28,
+          "source_kv_groups": 8,
+          "target_kv_groups": 8,
+          "source_head_dim": 128,
+          "target_head_dim": 128,
+          "expansion": 16
+        },
+        "phase1_steps": 256,
+        "phase2_steps": 32,
+        "checkpoint_sha": "41dccc882875a9ad37a9ff9fa336fadd6b38388ce1dbf8660f77611cb214a372",
+        "finished": 1791503785.6474884
+      },
+      "phase1": {
+        "steps": 256,
+        "finite_nonzero_gradients": true,
+        "first_8_median_loss": 669860736.0,
+        "last_8_median_loss": 167551424.0,
+        "aware_counts": null
+      },
+      "phase2": {
+        "steps": 32,
+        "finite_nonzero_gradients": true,
+        "first_8_median_loss": 282.9471435546875,
+        "last_8_median_loss": 63.856719970703125,
+        "aware_counts": {
+          "True": 21,
+          "False": 11
+        }
+      }
+    },
+    "H1.7-to-H0.6": {
+      "receipt": {
+        "source": "H1.7",
+        "target": "H0.6",
+        "geometry": {
+          "source_layers": 28,
+          "target_layers": 28,
+          "source_kv_groups": 8,
+          "target_kv_groups": 8,
+          "source_head_dim": 128,
+          "target_head_dim": 128,
+          "expansion": 16
+        },
+        "phase1_steps": 256,
+        "phase2_steps": 32,
+        "checkpoint_sha": "cde09def6b8e85cd0cc73b7aaee88dd92daf7b02d2efecd5940deb369f7ffaf6",
+        "finished": 1791503856.2213862
+      },
+      "phase1": {
+        "steps": 256,
+        "finite_nonzero_gradients": true,
+        "first_8_median_loss": 344364288.0,
+        "last_8_median_loss": 31319928.0,
+        "aware_counts": null
+      },
+      "phase2": {
+        "steps": 32,
+        "finite_nonzero_gradients": true,
+        "first_8_median_loss": 135.22652435302734,
+        "last_8_median_loss": 29.53602409362793,
+        "aware_counts": {
+          "True": 21,
+          "False": 11
+        }
+      }
+    },
+    "H1.7-to-H4": {
+      "receipt": {
+        "source": "H1.7",
+        "target": "H4",
+        "geometry": {
+          "source_layers": 28,
+          "target_layers": 36,
+          "source_kv_groups": 8,
+          "target_kv_groups": 8,
+          "source_head_dim": 128,
+          "target_head_dim": 128,
+          "expansion": 16
+        },
+        "phase1_steps": 256,
+        "phase2_steps": 32,
+        "checkpoint_sha": "3a8aa8dfbc7addd84e9cdf6de1728e4fc7655ed29631d80393ef1ee09daaec85",
+        "finished": 1791504516.762339
+      },
+      "phase1": {
+        "steps": 256,
+        "finite_nonzero_gradients": true,
+        "first_8_median_loss": 122794120.0,
+        "last_8_median_loss": 13864298.5,
+        "aware_counts": null
+      },
+      "phase2": {
+        "steps": 32,
+        "finite_nonzero_gradients": true,
+        "first_8_median_loss": 132.36173248291016,
+        "last_8_median_loss": 66.47632789611816,
+        "aware_counts": {
+          "True": 21,
+          "False": 11
+        }
+      }
+    },
+    "H4-to-H1.7": {
+      "receipt": {
+        "source": "H4",
+        "target": "H1.7",
+        "geometry": {
+          "source_layers": 36,
+          "target_layers": 28,
+          "source_kv_groups": 8,
+          "target_kv_groups": 8,
+          "source_head_dim": 128,
+          "target_head_dim": 128,
+          "expansion": 16
+        },
+        "phase1_steps": 256,
+        "phase2_steps": 32,
+        "checkpoint_sha": "0af1cc6e1736b449f42b51deeb7956f3765771b11d776980a55f9700148c931c",
+        "finished": 1791504587.746596
+      },
+      "phase1": {
+        "steps": 256,
+        "finite_nonzero_gradients": true,
+        "first_8_median_loss": 673523296.0,
+        "last_8_median_loss": 249988504.0,
+        "aware_counts": null
+      },
+      "phase2": {
+        "steps": 32,
+        "finite_nonzero_gradients": true,
+        "first_8_median_loss": 335.2027587890625,
+        "last_8_median_loss": 113.85412979125977,
+        "aware_counts": {
+          "True": 21,
+          "False": 11
+        }
+      }
+    },
+    "H4-to-H8": {
+      "receipt": {
+        "source": "H4",
+        "target": "H8",
+        "geometry": {
+          "source_layers": 36,
+          "target_layers": 36,
+          "source_kv_groups": 8,
+          "target_kv_groups": 8,
+          "source_head_dim": 128,
+          "target_head_dim": 128,
+          "expansion": 16
+        },
+        "phase1_steps": 256,
+        "phase2_steps": 32,
+        "checkpoint_sha": "aeecb73ed47632c3de0c7988a7e45a801fb1dcf6dfde47d7c293147bfd504d44",
+        "finished": 1791505092.4018564
+      },
+      "phase1": {
+        "steps": 256,
+        "finite_nonzero_gradients": true,
+        "first_8_median_loss": 118543868.0,
+        "last_8_median_loss": 11182847.5,
+        "aware_counts": null
+      },
+      "phase2": {
+        "steps": 32,
+        "finite_nonzero_gradients": true,
+        "first_8_median_loss": 128.34490203857422,
+        "last_8_median_loss": 44.46603965759277,
+        "aware_counts": {
+          "True": 21,
+          "False": 11
+        }
+      }
+    },
+    "H8-to-H4": {
+      "receipt": {
+        "source": "H8",
+        "target": "H4",
+        "geometry": {
+          "source_layers": 36,
+          "target_layers": 36,
+          "source_kv_groups": 8,
+          "target_kv_groups": 8,
+          "source_head_dim": 128,
+          "target_head_dim": 128,
+          "expansion": 16
+        },
+        "phase1_steps": 256,
+        "phase2_steps": 32,
+        "checkpoint_sha": "42dd2e1618bd826572b309e654da3c54a0f878d4b9126687a03adf5d411a49e7",
+        "finished": 1791505184.1783996
+      },
+      "phase1": {
+        "steps": 256,
+        "finite_nonzero_gradients": true,
+        "first_8_median_loss": 118544020.0,
+        "last_8_median_loss": 8387158.75,
+        "aware_counts": null
+      },
+      "phase2": {
+        "steps": 32,
+        "finite_nonzero_gradients": true,
+        "first_8_median_loss": 80.23856353759766,
+        "last_8_median_loss": 35.32603073120117,
+        "aware_counts": {
+          "True": 21,
+          "False": 11
+        }
+      }
+    },
+    "H8-to-H14": {
+      "receipt": {
+        "source": "H8",
+        "target": "H14",
+        "geometry": {
+          "source_layers": 36,
+          "target_layers": 40,
+          "source_kv_groups": 8,
+          "target_kv_groups": 8,
+          "source_head_dim": 128,
+          "target_head_dim": 128,
+          "expansion": 16
+        },
+        "phase1_steps": 256,
+        "phase2_steps": 32,
+        "checkpoint_sha": "e7aaa67b64f3343a1ab0bd4f6e883ff6fa571406dce68706e0e7a2fe7c75a7d2",
+        "finished": 1791505740.8570824
+      },
+      "phase1": {
+        "steps": 256,
+        "finite_nonzero_gradients": true,
+        "first_8_median_loss": 99621372.0,
+        "last_8_median_loss": 24349687.0,
+        "aware_counts": null
+      },
+      "phase2": {
+        "steps": 32,
+        "finite_nonzero_gradients": true,
+        "first_8_median_loss": 185.9338150024414,
+        "last_8_median_loss": 47.354047775268555,
+        "aware_counts": {
+          "True": 21,
+          "False": 11
+        }
+      }
+    },
+    "H14-to-H8": {
+      "receipt": {
+        "source": "H14",
+        "target": "H8",
+        "geometry": {
+          "source_layers": 40,
+          "target_layers": 36,
+          "source_kv_groups": 8,
+          "target_kv_groups": 8,
+          "source_head_dim": 128,
+          "target_head_dim": 128,
+          "expansion": 16
+        },
+        "phase1_steps": 256,
+        "phase2_steps": 32,
+        "checkpoint_sha": "ee4d19ccb5281de3dd654f5a59e6af91d69e16c366ef46198a79faaa10772503",
+        "finished": 1791505826.8201272
+      },
+      "phase1": {
+        "steps": 256,
+        "finite_nonzero_gradients": true,
+        "first_8_median_loss": 119955220.0,
+        "last_8_median_loss": 20168209.0,
+        "aware_counts": null
+      },
+      "phase2": {
+        "steps": 32,
+        "finite_nonzero_gradients": true,
+        "first_8_median_loss": 256.45953369140625,
+        "last_8_median_loss": 72.60314178466797,
+        "aware_counts": {
+          "True": 21,
+          "False": 11
+        }
+      }
+    },
+    "H14-to-H32": {
+      "receipt": {
+        "source": "H14",
+        "target": "H32",
+        "geometry": {
+          "source_layers": 40,
+          "target_layers": 64,
+          "source_kv_groups": 8,
+          "target_kv_groups": 8,
+          "source_head_dim": 128,
+          "target_head_dim": 128,
+          "expansion": 16
+        },
+        "phase1_steps": 256,
+        "phase2_steps": 32,
+        "checkpoint_sha": "4ab6af878ac2c8c5a445002ee9fc4e15eab838ff2c978ad6fe7c1a710ca75a14",
+        "finished": 1791506603.7902656
+      },
+      "phase1": {
+        "steps": 256,
+        "finite_nonzero_gradients": true,
+        "first_8_median_loss": 146856176.0,
+        "last_8_median_loss": 39440884.0,
+        "aware_counts": null
+      },
+      "phase2": {
+        "steps": 32,
+        "finite_nonzero_gradients": true,
+        "first_8_median_loss": 356.0325164794922,
+        "last_8_median_loss": 92.3795051574707,
+        "aware_counts": {
+          "True": 21,
+          "False": 11
+        }
+      }
+    },
+    "H32-to-H14": {
+      "receipt": {
+        "source": "H32",
+        "target": "H14",
+        "geometry": {
+          "source_layers": 64,
+          "target_layers": 40,
+          "source_kv_groups": 8,
+          "target_kv_groups": 8,
+          "source_head_dim": 128,
+          "target_head_dim": 128,
+          "expansion": 16
+        },
+        "phase1_steps": 256,
+        "phase2_steps": 32,
+        "checkpoint_sha": "b4c02608f0c21f7ad4dfeb345bdff1d8b5f4b1913e21089a4b754e258a0d82c1",
+        "finished": 1791506713.8992455
+      },
+      "phase1": {
+        "steps": 256,
+        "finite_nonzero_gradients": true,
+        "first_8_median_loss": 99973412.0,
+        "last_8_median_loss": 25390678.0,
+        "aware_counts": null
+      },
+      "phase2": {
+        "steps": 32,
+        "finite_nonzero_gradients": true,
+        "first_8_median_loss": 296.1980972290039,
+        "last_8_median_loss": 60.17368125915527,
+        "aware_counts": {
+          "True": 21,
+          "False": 11
+        }
+      }
+    }
+  }
+}

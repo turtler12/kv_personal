@@ -1,0 +1,39 @@
+{
+  "allocator_config": "expandable_segments:True",
+  "approval_sha256": "ceac5b09a090b88fbd00aa9b0cc268506f94d43dd5bca3adb542164ed207bb1d",
+  "command": [
+    "/home/ubuntu/cross-family-long-context-training-20261009/runtime-v3/bin/python",
+    "/home/ubuntu/cross-family-long-context-training-20261009/public-prefill-allocator-probe-src-v1/gpu_lease_supervisor.py",
+    "--root",
+    "/home/ubuntu/cross-family-long-context-training-20261009",
+    "--manifest",
+    "/home/ubuntu/cross-family-long-context-training-20261009/public-prefill-allocator-probe-phases-v1.json",
+    "--output",
+    "/home/ubuntu/cross-family-long-context-training-20261009/public-prefill-allocator-probe-supervisor-v1"
+  ],
+  "experiment_split_read": false,
+  "full_training_capacity_proven": false,
+  "parent_checkpoint_loaded": false,
+  "phase_manifest_sha256": "268c2005369fb06611e5c048b4f1c333123725edfc0175d9914ab0762bff6c81",
+  "pid": 55464,
+  "prelaunch_sha256": "7898c941ba1f299a7eefcf8941a437592ef41a1253f2a0311b1825ec6886a254",
+  "probe_command": [
+    "/home/ubuntu/cross-family-long-context-training-20261009/runtime-v3/bin/python",
+    "/home/ubuntu/cross-family-long-context-training-20261009/public-prefill-allocator-probe-src-v1/run_public_prefill_allocator_probe_v1.py",
+    "--output",
+    "/home/ubuntu/cross-family-long-context-training-20261009/public-prefill-allocator-probe-v1",
+    "--public-manifest",
+    "/home/ubuntu/cross-family-long-context-training-20261009/public-reference-manifest-v1.json",
+    "--source-model",
+    "/home/ubuntu/cross-family-long-context-training-20261009/models/models--NousResearch--Meta-Llama-3.1-8B-Instruct/snapshots/d10aef7999a2b5ba950ab3974312feeedbfe0b77",
+    "--target-model",
+    "/home/ubuntu/cross-family-long-context-training-20261009/models/models--Qwen--Qwen2.5-72B-Instruct/snapshots/1793d8dc84ca3da170f80213bdb82b082f9a65c0",
+    "--canonical-qualification-done",
+    "/home/ubuntu/cross-family-long-context-training-20261009/canonical-qualification-v3/DONE.json",
+    "--canonical-qualification-done-sha256",
+    "d13f7b00a96dd3f2c1e31e58541c45a8d98b47886d6a58e4e711d62ffeced644"
+  ],
+  "schema": "public-prefill-allocator-probe-launch/v1",
+  "source_manifest_sha256": "c20021c038f6a13f650a7f83ce27caaad43ecc5d4156cdfea694af195ed5e62c",
+  "started": 1791599917.4181201
+}

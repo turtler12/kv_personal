@@ -1,0 +1,263 @@
+{
+  "bf16_reduced_precision_reductions_disabled": true,
+  "failed_v1_qualification": {
+    "configurations": 8,
+    "failed_sha256": "5eaabef3bf97a0091878dab64bccc6878c63624c37062b652cba8a7e8bd35f74",
+    "partial_sha256": "b9e16bd2aca16742297e2fa0683cacf4190faf68a4fcaed6068d13edf057d26d",
+    "reports_sha256": {
+      "configuration-00.json": "71fc077e57fc2f7f240b160d37e4658bd1b948c911dcc8c47648dc11158638ad",
+      "configuration-01.json": "cd60e5dfce53775078af6c20a57d324d48a73813374245aec28a67f37df08c16",
+      "configuration-02.json": "f983358e9ed23c625b4552475389c014982c18f1a8e9d74a62ecf93b6e75441c",
+      "configuration-03.json": "57aad0eb9fb643db7c274b8fc1ed99462fc2ba60a6b0ac7166f15b8894a93c7b",
+      "configuration-04.json": "dc0ae94e192fa76880a730b505e653b682e292981fbf741bf553e7ee4ce009b4",
+      "configuration-05.json": "76193b24cf039f46bb91675f6bce1d6ce4b0970ef3011466dae37fa7df080371",
+      "configuration-06.json": "b33ae36fa81024e8a30478d55f3dbdbaa1b871962a9e5c92d323bef18ada7f26",
+      "configuration-07.json": "0d46fdaad49488d5ba154c8cfb4d83f96cf0d2c8e2e17138033a7478eee9e343"
+    },
+    "result_sha256": "75af79d2ef1e791bd8f96817a160a80d6daf25164361709e4d433a6c1fb889dc",
+    "status": "failed_numerical_comparisons"
+  },
+  "full_training_objective_qualified": false,
+  "leases": {
+    "campaign": {
+      "device": 64769,
+      "fd": 3,
+      "inode": 1557731,
+      "path": "/home/ubuntu/cross-family-long-context-training-20261009/campaign.lock"
+    },
+    "gpus": {
+      "0": {
+        "device": 64769,
+        "fd": 4,
+        "inode": 325,
+        "path": "/tmp/onetriangle-gpu-0.lock"
+      },
+      "1": {
+        "device": 64769,
+        "fd": 5,
+        "inode": 3176,
+        "path": "/tmp/onetriangle-gpu-1.lock"
+      },
+      "2": {
+        "device": 64769,
+        "fd": 6,
+        "inode": 3177,
+        "path": "/tmp/onetriangle-gpu-2.lock"
+      },
+      "3": {
+        "device": 64769,
+        "fd": 7,
+        "inode": 3193,
+        "path": "/tmp/onetriangle-gpu-3.lock"
+      },
+      "4": {
+        "device": 64769,
+        "fd": 8,
+        "inode": 3194,
+        "path": "/tmp/onetriangle-gpu-4.lock"
+      },
+      "5": {
+        "device": 64769,
+        "fd": 9,
+        "inode": 3195,
+        "path": "/tmp/onetriangle-gpu-5.lock"
+      },
+      "6": {
+        "device": 64769,
+        "fd": 10,
+        "inode": 3196,
+        "path": "/tmp/onetriangle-gpu-6.lock"
+      },
+      "7": {
+        "device": 64769,
+        "fd": 11,
+        "inode": 3197,
+        "path": "/tmp/onetriangle-gpu-7.lock"
+      }
+    }
+  },
+  "limitations": [
+    "Random two-layer model, standard SDPA, and input-gradient cross entropy only; no full mapper objective or AdamW qualification.",
+    "FP32/BF16 numerical tolerances are frozen from the original tiny qualification; bitwise equality is reported, not required.",
+    "Lengths at most 2053 do not establish 48K/64K or 72B capacity. Peaks are per tiny variant; no memory-reduction gate.",
+    "Only GPUs1/2 compute, but all eight GPU leases and the campaign lease remain required throughout.",
+    "BF16 reduced precision reductions are disabled for both native and chunked variants; this is a prospective numerical runtime change, not a tolerance relaxation."
+  ],
+  "machine_sha256": "897db150b007660a26b6bb3b8820c1ba7773755bbcdbe5bd90fd8306b63a8718",
+  "mlp_operation_only": true,
+  "numerical_policy": {
+    "bf16_reduced_precision_reduction": {
+      "after": false,
+      "before": true
+    },
+    "cuda_initialized": false,
+    "cuda_matmul_allow_tf32": false,
+    "float32_matmul_precision": "highest",
+    "python_random_seed": 202610090,
+    "torch_num_threads": 8,
+    "torch_seed": 202610090
+  },
+  "optimizer_qualified": false,
+  "policy": {
+    "all_elementwise_and_relative_l2_checks_required": true,
+    "attention": "sdpa",
+    "bf16_reduced_precision_reduction": false,
+    "chunk_tokens": 1024,
+    "configuration_count": 8,
+    "device_map": {
+      "lm_head": "cuda:2",
+      "model.embed_tokens": "cuda:1",
+      "model.layers.0": "cuda:1",
+      "model.layers.1": "cuda:2",
+      "model.norm": "cuda:2",
+      "model.rotary_emb": "cuda:1"
+    },
+    "dimensions": {
+      "hidden_size": 256,
+      "intermediate_size": 768,
+      "num_attention_heads": 2,
+      "num_hidden_layers": 2,
+      "num_key_value_heads": 1,
+      "vocab_size": 257
+    },
+    "dropout": 0.0,
+    "gradient_probe": "mean random-token cross entropy over unmasked positions; gradient to input embeddings",
+    "lengths": [
+      1023,
+      1024,
+      1025,
+      2053
+    ],
+    "masked_prefix_tokens": 2,
+    "max_position_embeddings": 65536,
+    "memory_reduction_required": false,
+    "numerical_change": "BF16 reduced precision reductions disabled; prospective runtime change, not tolerance relaxation",
+    "parameters_frozen": true,
+    "position_offset": 7,
+    "precisions": [
+      "fp32",
+      "bf16"
+    ],
+    "rope_scaling": {
+      "factor": 2.0,
+      "original_max_position_embeddings": 32768,
+      "rope_type": "yarn"
+    },
+    "seed": 2026101013,
+    "tolerances": {
+      "cache": {
+        "atol": 0.0005,
+        "relative_l2": 0.005,
+        "rtol": 0.01
+      },
+      "gradient": {
+        "atol": 2e-06,
+        "relative_l2": 0.02,
+        "rtol": 0.03
+      },
+      "logits": {
+        "atol": 0.002,
+        "relative_l2": 0.005,
+        "rtol": 0.02
+      },
+      "metrics": {
+        "atol": 0.0002,
+        "relative_l2": 0.003,
+        "rtol": 0.003
+      }
+    },
+    "variant_order": [
+      "native",
+      "chunked"
+    ]
+  },
+  "policy_sha256": "23b9878e34ac8afedfbbf9a278e708daf524f920e81b324c9d0efbdacd511526",
+  "pretrained_parameters_loaded": false,
+  "private_inputs_read": false,
+  "public_model_capacity_verified": false,
+  "runtime": {
+    "cuda_initialized": false,
+    "packages": {
+      "accelerate": "1.14.0",
+      "huggingface_hub": "0.36.0",
+      "jinja2": "3.1.6",
+      "numpy": "1.26.4",
+      "pillow": "11.3.0",
+      "scikit-learn": "1.7.2",
+      "scipy": "1.15.3",
+      "torch": "2.7.0",
+      "transformers": "4.57.3"
+    },
+    "python": "3.10.12"
+  },
+  "schema_version": "long-context-qwen-mlp-chunk-qualification/v2",
+  "scientific_quality_result": false,
+  "sources": {
+    "campaign": {
+      "cross_family_alignment_fast.py": {
+        "path": "/home/ubuntu/cross-family-long-context-training-20261009/qwen-mlp-chunk-qualification-src-v2/research/router/research/real_kv_transfer/cross_family_alignment_fast.py",
+        "sha256": "112e25621400919c1a8bbd1d37f13d37ff84c8191d3c7385f413e03c3e8f8bf2"
+      },
+      "cross_family_multigpu.py": {
+        "path": "/home/ubuntu/cross-family-long-context-training-20261009/qwen-mlp-chunk-qualification-src-v2/research/router/research/real_kv_transfer/cross_family_multigpu.py",
+        "sha256": "0b8b851da77f2a998543ebca55f967644cf02cd5f64e72e743db9f1b003186d6"
+      },
+      "cross_family_prefill.py": {
+        "path": "/home/ubuntu/cross-family-long-context-training-20261009/qwen-mlp-chunk-qualification-src-v2/research/router/research/real_kv_transfer/cross_family_prefill.py",
+        "sha256": "7d806b59b98a90b94541538e634229170243e12e37adcd428eba36df53b1d32c"
+      },
+      "cross_family_training.py": {
+        "path": "/home/ubuntu/cross-family-long-context-training-20261009/qwen-mlp-chunk-qualification-src-v2/research/router/research/real_kv_transfer/cross_family_training.py",
+        "sha256": "1930673d7430f5f818bdf00a8a88591aa31265b2373e0bb9907e8e36a9c6ed29"
+      },
+      "gpu_parity_smoke.py": {
+        "path": "/home/ubuntu/cross-family-long-context-training-20261009/qwen-mlp-chunk-qualification-src-v2/gpu_parity_smoke.py",
+        "sha256": "a4ba35a735af48ed78bc6443ee23f07a3e7461474dd8428ddb1da6311ad3c354"
+      },
+      "long_context_runtime.py": {
+        "path": "/home/ubuntu/cross-family-long-context-training-20261009/qwen-mlp-chunk-qualification-src-v2/long_context_runtime.py",
+        "sha256": "b429213ddcdeaba563968e7efcf7d8af379984235769e44521699a91f0c0c31e"
+      },
+      "qualify_qwen_mlp_chunk_v1.py": {
+        "path": "/home/ubuntu/cross-family-long-context-training-20261009/qwen-mlp-chunk-qualification-src-v2/qualify_qwen_mlp_chunk_v1.py",
+        "sha256": "a2b6567777f3f2ba1fc37ab6d9f890478ed7a7d816e722a1b027088a25526fda"
+      },
+      "qualify_qwen_mlp_chunk_v2.py": {
+        "path": "/home/ubuntu/cross-family-long-context-training-20261009/qwen-mlp-chunk-qualification-src-v2/qualify_qwen_mlp_chunk_v2.py",
+        "sha256": "9ef2eded7ad6610e498efc08ed909f691120f7e3aa9e3186c3c4cd21911d14a9"
+      },
+      "qwen_mlp_chunk_v1.py": {
+        "path": "/home/ubuntu/cross-family-long-context-training-20261009/qwen-mlp-chunk-qualification-src-v2/qwen_mlp_chunk_v1.py",
+        "sha256": "ce90353213b4c27ea1a155a80bd76a7d5893e0639e822718dffcd2e73686c3d8"
+      },
+      "run_training.py": {
+        "path": "/home/ubuntu/cross-family-long-context-training-20261009/qwen-mlp-chunk-qualification-src-v2/run_training.py",
+        "sha256": "fd2f639d4159aa20755a2fe86173bd4869a8f618c46c64e04876e63b2a54c08b"
+      },
+      "streamed_mapper.py": {
+        "path": "/home/ubuntu/cross-family-long-context-training-20261009/qwen-mlp-chunk-qualification-src-v2/streamed_mapper.py",
+        "sha256": "b1324b61b5f1897c73a8a62c94a342ef40386631306cf080673e875b94088bf1"
+      }
+    },
+    "installed_packages": {
+      "dispatch": {
+        "path": "/home/ubuntu/cross-family-long-context-training-20261009/runtime-v3/lib/python3.10/site-packages/accelerate/big_modeling.py",
+        "sha256": "4dac1453445a5998a949031ccacd8f2a91561a7152a00fc5e183c445ae38eb1f"
+      },
+      "hooks": {
+        "path": "/home/ubuntu/cross-family-long-context-training-20261009/runtime-v3/lib/python3.10/site-packages/accelerate/hooks.py",
+        "sha256": "867789a714376ce1d1c8f3a9f88bbee7cf9c4414c9acabbb443baf2d88919282"
+      },
+      "qwen2": {
+        "path": "/home/ubuntu/cross-family-long-context-training-20261009/runtime-v3/lib/python3.10/site-packages/transformers/models/qwen2/modeling_qwen2.py",
+        "sha256": "08742a7c82a8713bc22f632f01c97b7eca3ef0e947180e7d6c9beec4897c4ff8"
+      }
+    }
+  },
+  "started": 1791601825.4999037,
+  "status": "reserved",
+  "tensor_values_exported": false,
+  "tiny_random_models_only": true,
+  "tolerance_relaxation": false,
+  "training_admissible": false
+}

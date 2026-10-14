@@ -1,0 +1,70 @@
+{
+  "spec_sha256": "7928ab4d0077984112c5c13ab4f97fdb64deb9226cc922bc6488f815e923a431",
+  "started": 1791499478.1604881,
+  "phases": [
+    {
+      "name": "seed43-training",
+      "command": [
+        "/home/ubuntu/kv-paper-replication-20261008/runtime/bin/python",
+        "-u",
+        "/home/ubuntu/kv-paper-replication-20261008/src-v005/kvlingo.py",
+        "run",
+        "--source-model",
+        "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-0.6B/snapshots/c1899de289a04d12100db370d81485cdf75e47ca",
+        "--target-model",
+        "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-1.7B/snapshots/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+        "--dataset",
+        "/home/ubuntu/kv-paper-replication-20261008/data/kvlingo-v003.jsonl",
+        "--output",
+        "/home/ubuntu/kv-paper-replication-20261008/runs/kvlingo-paper-seed43-v002",
+        "--seed",
+        "43",
+        "--save-every",
+        "25",
+        "--dataset-sha256",
+        "e0d2aa8223ec6e43ca137e81336678ab7d652ade92e23ba2cc3b2823e3889779",
+        "--train-sha256",
+        "1c7c6b21903ca96aaa1fadf973430bb7b87b5f78d0b35e7ab20e7e26c379071c",
+        "--dev-sha256",
+        "aa262e875d7f10723140efe2aec8ec376d58a14a73af19dcbe024d04c539da1d",
+        "--eval-sha256",
+        "363c4d85d33b1545627d9950c16b50db65bc73e301673a6e5c053840d350b7c4"
+      ],
+      "started": 1791499478.160491,
+      "finished": 1791518740.3367236,
+      "exit_code": 0,
+      "missing_outputs": []
+    },
+    {
+      "name": "seed43-arc",
+      "command": [
+        "/home/ubuntu/kv-paper-replication-20261008/runtime/bin/python",
+        "-u",
+        "/home/ubuntu/kv-paper-replication-20261008/benchmark-v003/benchmark_arc.py",
+        "run",
+        "--cases",
+        "/home/ubuntu/kv-paper-replication-20261008/data/arc-challenge-v002.jsonl",
+        "--manifest",
+        "/home/ubuntu/kv-paper-replication-20261008/data/arc-challenge-v002.manifest.json",
+        "--checkpoint",
+        "/home/ubuntu/kv-paper-replication-20261008/runs/kvlingo-paper-seed43-v002/stage2-last.pt",
+        "--source-model",
+        "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-0.6B/snapshots/c1899de289a04d12100db370d81485cdf75e47ca",
+        "--target-model",
+        "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-1.7B/snapshots/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+        "--output",
+        "/home/ubuntu/kv-paper-replication-20261008/runs/kvlingo-paper-seed43-v002/arc-predictions.jsonl",
+        "--report",
+        "/home/ubuntu/kv-paper-replication-20261008/runs/kvlingo-paper-seed43-v002/arc-report.json",
+        "--max-new-tokens",
+        "1024"
+      ],
+      "started": 1791518740.3371007,
+      "finished": 1791518857.9189956,
+      "exit_code": 0,
+      "missing_outputs": []
+    }
+  ],
+  "finished": 1791518857.919334,
+  "complete": true
+}

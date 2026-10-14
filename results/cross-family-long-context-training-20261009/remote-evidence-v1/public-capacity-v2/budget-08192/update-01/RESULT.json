@@ -1,0 +1,86 @@
+{
+  "canonical_method_only": true,
+  "capacity_only": true,
+  "cuda_peak_memory": {
+    "0": {
+      "allocated_bytes": 19421341184,
+      "reserved_bytes": 19444793344
+    },
+    "1": {
+      "allocated_bytes": 23555850240,
+      "reserved_bytes": 23559405568
+    },
+    "2": {
+      "allocated_bytes": 21064433664,
+      "reserved_bytes": 21067988992
+    },
+    "3": {
+      "allocated_bytes": 21064433664,
+      "reserved_bytes": 21067988992
+    },
+    "4": {
+      "allocated_bytes": 19309064192,
+      "reserved_bytes": 19312672768
+    },
+    "5": {
+      "allocated_bytes": 19309064192,
+      "reserved_bytes": 19312672768
+    },
+    "6": {
+      "allocated_bytes": 19309064192,
+      "reserved_bytes": 19312672768
+    },
+    "7": {
+      "allocated_bytes": 21800497152,
+      "reserved_bytes": 21804089344
+    }
+  },
+  "elapsed_seconds": 0.5543155670166016,
+  "experiment_split_read": false,
+  "kind": "zero_gradient_optimizer_priming",
+  "legacy_parity_claimed": false,
+  "method": "real-zero-gradient-adamw-step",
+  "model_forward_or_backward_performed": false,
+  "optimizer_state": {
+    "moment_bytes": 251658240,
+    "parameters": {
+      "down": {
+        "device": "cuda:0",
+        "finite": true,
+        "moment_bytes": 167772160,
+        "parameter_shape": [
+          80,
+          4096,
+          64
+        ],
+        "step": 1
+      },
+      "up": {
+        "device": "cuda:0",
+        "finite": true,
+        "moment_bytes": 83886080,
+        "parameter_shape": [
+          80,
+          64,
+          2048
+        ],
+        "step": 1
+      }
+    },
+    "state_entries": 2
+  },
+  "optimizer_step": 1,
+  "parent_checkpoint_loaded": false,
+  "post_priming_parameter_sha256": {
+    "down": "877d1d86a7db54ccdb34671554bfe966a2835af205d39da8f49c541c29ae3f92",
+    "up": "d3437e5169da3ba8ae4b03ebef23aa3126c993147da56eff5fb584ea51462d4d"
+  },
+  "reservation_sha256": "f9f9afecc0614c4f6e630f00f442cfbd1f8a11d2c2fe530d6879a9fa64692d0b",
+  "schema_version": "long-context-public-capacity/v2",
+  "scientific_quality_result": false,
+  "status": "complete",
+  "synthetic_cases_from_this_script_only": true,
+  "update": 1,
+  "weight_decay_applied_to_random_residual": true,
+  "zero_moments_verified": true
+}

@@ -9,6 +9,7 @@ ENV HF_HOME=/model-cache \
     HF_HUB_OFFLINE=1 \
     TRANSFORMERS_OFFLINE=1 \
     TOKENIZERS_PARALLELISM=false \
-    OMP_NUM_THREADS=8
+    OMP_NUM_THREADS=8 \
+    PYTHONPATH=/opt/onetriangle:/opt/onetriangle/research
 EXPOSE 8781
 ENTRYPOINT ["python", "demos/onetriangle-transfer/provider/service.py"]

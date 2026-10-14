@@ -1,0 +1,28 @@
+{
+  "pid": 3054711,
+  "supervisor_pid": 3054706,
+  "gpus": [
+    3
+  ],
+  "command": [
+    "/home/ubuntu/dense-latent-replication-20261008/runtime/bin/python",
+    "-u",
+    "-m",
+    "dense_latent_replication.train",
+    "--models",
+    "/home/ubuntu/dense-latent-replication-20261008/models.json",
+    "--data",
+    "/home/ubuntu/dense-latent-replication-20261008/source-v002/results/dense-latent-replication-20261008/engineering-data-v001",
+    "--output",
+    "/home/ubuntu/dense-latent-replication-20261008/engineering-v002",
+    "--engineering",
+    "--phase1-steps",
+    "4",
+    "--phase2-steps",
+    "2",
+    "--eval-limit-per-task",
+    "1"
+  ],
+  "started": 1791498405.7444232,
+  "max_hours": 2.0
+}

@@ -1,0 +1,26 @@
+{
+  "schema": "dense-latent-capacity-probe.v1",
+  "purpose": "engineering-only capacity check; not training or scientific evidence",
+  "status": "oom",
+  "request": {
+    "models_manifest": "/home/ubuntu/dense-latent-replication-20261008/models.json",
+    "source": "Qwen/Qwen3-8B",
+    "target": "Qwen/Qwen3-14B",
+    "source_tokens": 1024,
+    "suffix_tokens": 3200,
+    "device": "cuda:0",
+    "seed": 20261008
+  },
+  "error": {
+    "type": "OutOfMemoryError",
+    "message": "CUDA out of memory. Tried to allocate 108.00 MiB. GPU 0 has a total capacity of 79.18 GiB of which 10.31 MiB is free. Including non-PyTorch memory, this process has 79.16 GiB memory in use. Of the allocated memory 78.27 GiB is allocated by PyTorch, and 228.61 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)"
+  },
+  "memory_at_oom": {
+    "allocated_bytes": 83824096256,
+    "reserved_bytes": 84286636032,
+    "peak_allocated_bytes": 84046918656,
+    "peak_reserved_bytes": 84286636032,
+    "driver_free_bytes": 10813440,
+    "driver_total_bytes": 85017624576
+  }
+}

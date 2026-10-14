@@ -1,0 +1,13 @@
+{
+  "checkpoint_sha256": "6862f4c1a5b83dfe325a73ba066155d4b8ba02c0af4d4667dcfe47124f03cad2",
+  "raw_metric_recomputation_passed": true,
+  "files": {
+    "best-results-quality.png": "81a12087d832769b6369c375720f7c88beef1a44c7de55f5191a83b2f6f7070d",
+    "best-results-quality.pdf": "388a1a828606b93b2ad73dd5b02c69e29a3a6ac197f90cab7d4967c44b31de88",
+    "best-results-latency.png": "5bd7c2a031efa09846193a9f881a2551e7b895f95fba8a56578c82325a6fc0d1",
+    "best-results-latency.pdf": "e3ab94f7c5587055c12af544b4c2b67b8077de34774204b4d5e2477602b05385",
+    "plot-data.json": "2ee1146a5eb62f48ecd4fd22762f8f91b3ac8f46835d56b213c68e244897ca21",
+    "plot_best_results.py": "6358ed7fecc219e85e28cd97decf1367f33b33c30cb68a03071ced500b58d514"
+  },
+  "visual_review": "See separate visual-review.json"
+}

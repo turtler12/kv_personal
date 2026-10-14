@@ -1,0 +1,8 @@
+{
+  "path": "/home/ubuntu/cross-family-scale72-20261003/expanded-facts-v1/train/checkpoints/step-00512.pt",
+  "bytes": 2814780726,
+  "sha256": "6862f4c1a5b83dfe325a73ba066155d4b8ba02c0af4d4667dcfe47124f03cad2",
+  "verified_at": 1791517696.1618497,
+  "read_in_place": true,
+  "payload_transferred": false
+}

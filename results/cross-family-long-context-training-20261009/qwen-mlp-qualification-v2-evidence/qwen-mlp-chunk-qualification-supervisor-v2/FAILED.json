@@ -1,0 +1,5 @@
+{
+  "error": "phase tiny-mlp-qualification failed with exit 1",
+  "failed": 1791601835.9748836,
+  "type": "RuntimeError"
+}

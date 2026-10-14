@@ -1,0 +1,11 @@
+Tue Oct 13 21:43:09 UTC 2026
+index, uuid, name, memory.used [MiB], memory.total [MiB], utilization.gpu [%]
+0, GPU-960126d8-8a7b-27c2-c572-a0d4c94bec60, NVIDIA H100 80GB HBM3, 0 MiB, 81559 MiB, 0 %
+1, GPU-13f1427c-47cf-ce2b-5d56-bf7cb73bd62d, NVIDIA H100 80GB HBM3, 0 MiB, 81559 MiB, 0 %
+gpu_uuid, pid, process_name, used_gpu_memory [MiB]
+   1533       1  700693 /usr/bin/python3 /usr/bin/glances -s -B 127.0.0.1
+   1557       1  700693 /usr/bin/python3 /usr/bin/networkd-dispatcher --run-startup-triggers
+   1724       1  700693 /usr/bin/python3 /usr/share/unattended-upgrades/unattended-upgrade-shutdown --wait-for-signal
+   2403       1  700689 /home/ubuntu/.local/pipx/venvs/jupyter-core/bin/python /home/ubuntu/.local/pipx/venvs/jupyter-core/bin/jupyter-lab --config /home/ubuntu/.jupyter/jupyter_config.py
+  65954   65872       0 bash -c date -u; nvidia-smi --query-gpu=index,uuid,name,memory.used,memory.total,utilization.gpu --format=csv; nvidia-smi --query-compute-apps=gpu_uuid,pid,process_name,used_gpu_memory --format=csv; ps -eo pid,ppid,etimes,args --width 600 | grep -E "python|supervis|torch|vllm|tmux" | head -80
+  65961   65954       0 grep -E python|supervis|torch|vllm|tmux

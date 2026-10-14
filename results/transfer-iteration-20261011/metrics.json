@@ -1,0 +1,182 @@
+{
+  "backend": "sdpa",
+  "backend_confirmation": {
+    "backend": "flash_attention_2",
+    "bootstrap": "10,000 paired resamples within each task; equal task weighting; one Qasper article per case",
+    "by_dataset": {
+      "hotpotqa": {
+        "count": 64,
+        "f1": {
+          "base": 73.8392857142857,
+          "native": 78.14867424242424,
+          "replay256": 74.51636904761904
+        },
+        "paired_delta_vs_base_ci": {
+          "replay256": [
+            -5.576822916666664,
+            6.458333333333334
+          ]
+        }
+      },
+      "qasper": {
+        "count": 64,
+        "f1": {
+          "base": 33.26056256037674,
+          "native": 48.103219104758196,
+          "replay256": 39.52719930388107
+        },
+        "paired_delta_vs_base_ci": {
+          "replay256": [
+            1.4800768944645624,
+            12.128008242298478
+          ]
+        }
+      }
+    },
+    "cases_sha256": "a1a046c6a388c1185b1ac2196291053de5314a7196b6e562aa863940a3559ef4",
+    "checkpoint_sha256": "7312f6b3ae69139260d345536e36d423439c088d76c3bcf868d0ed0a5d126c0c",
+    "confirmation_count": 128,
+    "delta_vs_base": 3.471860038418839,
+    "delta_vs_base_ci": [
+      -0.48826988595179244,
+      7.655201543022383
+    ],
+    "delta_vs_native": -6.104162497841159,
+    "delta_vs_native_ci": [
+      -12.491780842507444,
+      0.1853250526919262
+    ],
+    "macro_f1": {
+      "base": 53.54992413733122,
+      "native": 63.125946673591216,
+      "replay256": 57.02178417575006
+    },
+    "raw_scores_recomputed": true,
+    "selected": "replay256",
+    "selected_label": "256-token replay",
+    "selection_sha256": "23a7056bd14112dbc637b12292e48f1cc62e8f70ecd87ab26c30d6430b5f500a",
+    "source_sha256": {
+      "benchmark_latency.py": "8028517b1816ac22ccaea454daab329b6012c517361ebf7299e5f706e371f81d",
+      "benchmark_qa.py": "d849ec6704beb81b799d1d4cad9ed6babb56bbdb8d8af0a86c065e95e8e7eeb0",
+      "gpu_job.py": "02adc7da13e2425f6f9bdefd5328b9b09ba85e6b040dee83af1405d95a14ce28",
+      "heterofold.py": "a7d09887d04ceb4c6524d36b255b9ad231979e8412c22a8c3e82412f5f691e15",
+      "iterate_transfer.py": "18da5449d1795eb125f1a5817b20b2d036a07a3b815dd49305532c722d2c5256",
+      "optimized_runtime.py": "95706c14bc4005311cad47f9d30de52882fd4a3f35b695793f3fd5d1df85ea25",
+      "prepare_native_controls.py": "1bb02b500be5a4faac59a304c069ea4d2b492bad739ba98cfc23f759e715cddc",
+      "run_pipeline.py": "c1de7bba0ee9b2ac4e336f43137622000e0ef3b8121723e6112a0346962925cb"
+    }
+  },
+  "bootstrap": "10,000 paired resamples within each task; equal task weighting; one Qasper article per case",
+  "by_dataset": {
+    "hotpotqa": {
+      "count": 64,
+      "f1": {
+        "base": 74.36011904761904,
+        "native": 79.71117424242424,
+        "replay256": 76.07886904761904
+      },
+      "paired_delta_vs_base_ci": {
+        "replay256": [
+          -3.125,
+          6.718750000000001
+        ]
+      }
+    },
+    "qasper": {
+      "count": 64,
+      "f1": {
+        "base": 32.812906473745215,
+        "native": 46.61731602024997,
+        "replay256": 41.189291538317
+      },
+      "paired_delta_vs_base_ci": {
+        "replay256": [
+          2.9647556959339627,
+          14.977575043284066
+        ]
+      }
+    }
+  },
+  "cases_sha256": "a1a046c6a388c1185b1ac2196291053de5314a7196b6e562aa863940a3559ef4",
+  "checkpoint_sha256": "7312f6b3ae69139260d345536e36d423439c088d76c3bcf868d0ed0a5d126c0c",
+  "confirmation_count": 128,
+  "delta_vs_base": 5.047567532285896,
+  "delta_vs_base_ci": [
+    1.3657057083851978,
+    9.126329652981113
+  ],
+  "delta_vs_native": -4.530164838369082,
+  "delta_vs_native_ci": [
+    -9.731794026872112,
+    0.5261496917722134
+  ],
+  "latency": [
+    {
+      "context_tokens": 4096,
+      "fresh_selected_speedup_vs_native": 1.293418969941768,
+      "median_ms": {
+        "fresh_selected": 336.7227859562263,
+        "native": 435.52363896742463,
+        "optimized_base": 104.98369601555169,
+        "original_transfer": 125.41387102100998,
+        "selected": 117.64216801384464
+      },
+      "native_control_passed": true,
+      "optimized_base_exact_cache_and_logits": true,
+      "selected_latency_reduction_vs_original_pct": 6.196844849692418,
+      "selected_receiver_peak_gib": 29.000473022460938,
+      "selected_speedup_vs_native": 3.7021048346896355
+    },
+    {
+      "context_tokens": 16384,
+      "fresh_selected_speedup_vs_native": 1.4363185562127796,
+      "median_ms": {
+        "fresh_selected": 1436.7400699993595,
+        "native": 2063.616422994528,
+        "optimized_base": 248.50721494294703,
+        "original_transfer": 325.3716690232977,
+        "selected": 284.01062497869134
+      },
+      "native_control_passed": true,
+      "optimized_base_exact_cache_and_logits": true,
+      "selected_latency_reduction_vs_original_pct": 12.711937756831803,
+      "selected_receiver_peak_gib": 36.84223937988281,
+      "selected_speedup_vs_native": 7.265983176331366
+    },
+    {
+      "context_tokens": 32768,
+      "fresh_selected_speedup_vs_native": 1.4021499689585568,
+      "median_ms": {
+        "fresh_selected": 3660.4129399056546,
+        "native": 5132.447890064213,
+        "optimized_base": 446.1642479291186,
+        "original_transfer": 599.6344769955613,
+        "selected": 505.4259429452941
+      },
+      "native_control_passed": true,
+      "optimized_base_exact_cache_and_logits": true,
+      "selected_latency_reduction_vs_original_pct": 15.710993557657716,
+      "selected_receiver_peak_gib": 47.32127380371094,
+      "selected_speedup_vs_native": 10.1546981545024
+    }
+  ],
+  "macro_f1": {
+    "base": 53.586512760682126,
+    "native": 63.164245131337104,
+    "replay256": 58.63408029296802
+  },
+  "raw_scores_recomputed": true,
+  "selected": "replay256",
+  "selected_label": "256-token replay",
+  "selection_sha256": "23a7056bd14112dbc637b12292e48f1cc62e8f70ecd87ab26c30d6430b5f500a",
+  "source_sha256": {
+    "benchmark_latency.py": "8028517b1816ac22ccaea454daab329b6012c517361ebf7299e5f706e371f81d",
+    "benchmark_qa.py": "d849ec6704beb81b799d1d4cad9ed6babb56bbdb8d8af0a86c065e95e8e7eeb0",
+    "gpu_job.py": "02adc7da13e2425f6f9bdefd5328b9b09ba85e6b040dee83af1405d95a14ce28",
+    "heterofold.py": "a7d09887d04ceb4c6524d36b255b9ad231979e8412c22a8c3e82412f5f691e15",
+    "iterate_transfer.py": "18da5449d1795eb125f1a5817b20b2d036a07a3b815dd49305532c722d2c5256",
+    "optimized_runtime.py": "95706c14bc4005311cad47f9d30de52882fd4a3f35b695793f3fd5d1df85ea25",
+    "prepare_native_controls.py": "1bb02b500be5a4faac59a304c069ea4d2b492bad739ba98cfc23f759e715cddc",
+    "run_pipeline.py": "c1de7bba0ee9b2ac4e336f43137622000e0ef3b8121723e6112a0346962925cb"
+  }
+}

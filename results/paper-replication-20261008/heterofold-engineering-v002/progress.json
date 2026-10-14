@@ -1,0 +1,664 @@
+{
+  "calibrated_layers": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39
+  ],
+  "recolor_layers": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39
+  ],
+  "reports": {
+    "joint_calibration": {
+      "best_combined": 0.09656286112731326,
+      "history": [
+        {
+          "combined": 0.09656286112731326,
+          "epoch": 1,
+          "key": 0.011995417776051908,
+          "key_output_error": 5.271785898045001e-06,
+          "routing_kl": 0.011990145957679488,
+          "value": 0.08456744335126135,
+          "value_output_error": 0.08456744335126135
+        }
+      ],
+      "selection": "global combined held-out layer mean",
+      "steps": 2
+    },
+    "recolor_0": {
+      "k": {
+        "covariance_relative_error": 1.876244202081973e-08,
+        "mean_error": 1.969958005625748e-15,
+        "rows_weight": 1.0,
+        "scalar_rms": 0.14734499924160072
+      },
+      "v": {
+        "covariance_relative_error": 8.161669993547802e-06,
+        "mean_error": 5.734052972379622e-16,
+        "rows_weight": 1.0,
+        "scalar_rms": 0.07340749056131794
+      }
+    },
+    "recolor_1": {
+      "k": {
+        "covariance_relative_error": 5.869637280402926e-12,
+        "mean_error": 3.0841389333287507e-15,
+        "rows_weight": 1.0,
+        "scalar_rms": 0.17107422088835292
+      },
+      "v": {
+        "covariance_relative_error": 5.045668448413085e-12,
+        "mean_error": 5.653529994388098e-16,
+        "rows_weight": 1.0,
+        "scalar_rms": 0.08063786717495848
+      }
+    },
+    "recolor_10": {
+      "k": {
+        "covariance_relative_error": 3.0773046629977043e-12,
+        "mean_error": 2.125885217930515e-15,
+        "rows_weight": 1.0,
+        "scalar_rms": 0.4780334385941576
+      },
+      "v": {
+        "covariance_relative_error": 4.761823115552433e-12,
+        "mean_error": 6.500926855880549e-16,
+        "rows_weight": 1.0,
+        "scalar_rms": 0.30412507123948795
+      }
+    },
+    "recolor_11": {
+      "k": {
+        "covariance_relative_error": 6.656835209543181e-12,
+        "mean_error": 1.9531355153733683e-15,
+        "rows_weight": 1.0,
+        "scalar_rms": 0.6457997864306193
+      },
+      "v": {
+        "covariance_relative_error": 3.654269276831638e-12,
+        "mean_error": 7.76109932399567e-16,
+        "rows_weight": 1.0,
+        "scalar_rms": 0.37058755407441885
+      }
+    },
+    "recolor_12": {
+      "k": {
+        "covariance_relative_error": 3.808704901027318e-12,
+        "mean_error": 1.801829976653655e-15,
+        "rows_weight": 1.0,
+        "scalar_rms": 0.6352657423117226
+      },
+      "v": {
+        "covariance_relative_error": 2.82133821032946e-12,
+        "mean_error": 8.039736852811207e-16,
+        "rows_weight": 1.0,
+        "scalar_rms": 0.37345752296564605
+      }
+    },
+    "recolor_13": {
+      "k": {
+        "covariance_relative_error": 4.98067274629055e-12,
+        "mean_error": 1.385359986250072e-15,
+        "rows_weight": 1.0,
+        "scalar_rms": 0.8008219937214469
+      },
+      "v": {
+        "covariance_relative_error": 2.0112127727828266e-12,
+        "mean_error": 6.490317836890867e-16,
+        "rows_weight": 1.0,
+        "scalar_rms": 0.473685244213658
+      }
+    },
+    "recolor_14": {
+      "k": {
+        "covariance_relative_error": 3.1326265109032415e-12,
+        "mean_error": 1.4455548150953872e-15,
+        "rows_weight": 1.0,
+        "scalar_rms": 0.6797898967182846
+      },
+      "v": {
+        "covariance_relative_error": 2.390111776692816e-12,
+        "mean_error": 8.292595144083011e-16,
+        "rows_weight": 1.0,
+        "scalar_rms": 0.475454470096559
+      }
+    },
+    "recolor_15": {
+      "k": {
+        "covariance_relative_error": 3.845305399697737e-12,
+        "mean_error": 1.6388602075803914e-15,
+        "rows_weight": 1.0,
+        "scalar_rms": 0.6797898967182846
+      },
+      "v": {
+        "covariance_relative_error": 1.4404089813424499e-12,
+        "mean_error": 7.370130448452305e-16,
+        "rows_weight": 1.0,
+        "scalar_rms": 0.475454470096559
+      }
+    },
+    "recolor_16": {
+      "k": {
+        "covariance_relative_error": 5.0174670567162065e-12,
+        "mean_error": 1.897596598037951e-15,
+        "rows_weight": 1.0,
+        "scalar_rms": 0.8562556683649571
+      },
+      "v": {
+        "covariance_relative_error": 4.022675293881207e-12,
+        "mean_error": 7.621005685937324e-16,
+        "rows_weight": 1.0,
+        "scalar_rms": 0.5412030042325626
+      }
+    },
+    "recolor_17": {
+      "k": {
+        "covariance_relative_error": 3.057910330445378e-12,
+        "mean_error": 1.6063731404924892e-15,
+        "rows_weight": 1.0,
+        "scalar_rms": 0.8312427180469661
+      },
+      "v": {
+        "covariance_relative_error": 2.9991902308619543e-12,
+        "mean_error": 8.032448754980009e-16,
+        "rows_weight": 1.0,
+        "scalar_rms": 0.4626498070402779
+      }
+    },
+    "recolor_18": {
+      "k": {
+        "covariance_relative_error": 3.871155587967271e-12,
+        "mean_error": 1.5865554158962059e-15,
+        "rows_weight": 1.0,
+        "scalar_rms": 0.906024210075331
+      },
+      "v": {
+        "covariance_relative_error": 4.363041107475155e-12,
+        "mean_error": 7.422027112991057e-16,
+        "rows_weight": 1.0,
+        "scalar_rms": 0.5307028100726755
+      }
+    },
+    "recolor_19": {
+      "k": {
+        "covariance_relative_error": 4.920099719704771e-12,
+        "mean_error": 1.76028110456047e-15,
+        "rows_weight": 1.0,
+        "scalar_rms": 0.8786098383237451
+      },
+      "v": {
+        "covariance_relative_error": 2.7499667009636848e-12,
+        "mean_error": 7.864948134498358e-16,
+        "rows_weight": 1.0,
+        "scalar_rms": 0.5500525824568344
+      }
+    },
+    "recolor_2": {
+      "k": {
+        "covariance_relative_error": 4.131116681721852e-12,
+        "mean_error": 2.678657964284098e-15,
+        "rows_weight": 1.0,
+        "scalar_rms": 0.22087925628083224
+      },
+      "v": {
+        "covariance_relative_error": 6.668134343882395e-12,
+        "mean_error": 6.577504041615333e-16,
+        "rows_weight": 1.0,
+        "scalar_rms": 0.10476745226051154
+      }
+    },
+    "recolor_20": {
+      "k": {
+        "covariance_relative_error": 3.965120479305311e-12,
+        "mean_error": 1.9584582449862334e-15,
+        "rows_weight": 1.0,
+        "scalar_rms": 1.104571998841473
+      },
+      "v": {
+        "covariance_relative_error": 3.8314696401632334e-12,
+        "mean_error": 7.162270734903415e-16,
+        "rows_weight": 1.0,
+        "scalar_rms": 0.6326204155726151
+      }
+    },
+    "recolor_21": {
+      "k": {
+        "covariance_relative_error": 4.499471190104069e-12,
+        "mean_error": 1.8420413039342982e-15,
+        "rows_weight": 1.0,
+        "scalar_rms": 1.2062327458818944
+      },
+      "v": {
+        "covariance_relative_error": 3.3396781522098077e-12,
+        "mean_error": 6.860584621950769e-16,
+        "rows_weight": 1.0,
+        "scalar_rms": 0.6119481662524076
+      }
+    },
+    "recolor_22": {
+      "k": {
+        "covariance_relative_error": 4.841789866665222e-12,
+        "mean_error": 1.3276925724395612e-15,
+        "rows_weight": 1.0,
+        "scalar_rms": 1.3758567162065611
+      },
+      "v": {
+        "covariance_relative_error": 3.915930939948526e-12,
+        "mean_error": 9.010181121036946e-16,
+        "rows_weight": 1.0,
+        "scalar_rms": 0.789322236353073
+      }
+    },
+    "recolor_23": {
+      "k": {
+        "covariance_relative_error": 3.5757497183477903e-12,
+        "mean_error": 1.7462973221778676e-15,
+        "rows_weight": 1.0,
+        "scalar_rms": 1.2538554893944382
+      },
+      "v": {
+        "covariance_relative_error": 4.107972032404618e-12,
+        "mean_error": 8.349469580455469e-16,
+        "rows_weight": 1.0,
+        "scalar_rms": 0.7303333074980003
+      }
+    },
+    "recolor_24": {
+      "k": {
+        "covariance_relative_error": 4.3481256491558035e-12,
+        "mean_error": 1.934925993101909e-15,
+        "rows_weight": 1.0,
+        "scalar_rms": 1.4682632792550245
+      },
+      "v": {
+        "covariance_relative_error": 3.4518286206885257e-12,
+        "mean_error": 9.68330429071407e-16,
+        "rows_weight": 1.0,
+        "scalar_rms": 0.8765582482524212
+      }
+    },
+    "recolor_25": {
+      "k": {
+        "covariance_relative_error": 3.658097672496853e-12,
+        "mean_error": 1.6680004439602658e-15,
+        "rows_weight": 1.0,
+        "scalar_rms": 1.4682632792550245
+      },
+      "v": {
+        "covariance_relative_error": 4.139291963226237e-12,
+        "mean_error": 8.594189342340356e-16,
+        "rows_weight": 1.0,
+        "scalar_rms": 0.8765582482524212
+      }
+    },
+    "recolor_26": {
+      "k": {
+        "covariance_relative_error": 3.870260670007161e-12,
+        "mean_error": 1.9689172587870957e-15,
+        "rows_weight": 1.0,
+        "scalar_rms": 1.611494597470597
+      },
+      "v": {
+        "covariance_relative_error": 4.745401160914716e-12,
+        "mean_error": 1.1427792907059405e-15,
+        "rows_weight": 1.0,
+        "scalar_rms": 0.888996322851032
+      }
+    },
+    "recolor_27": {
+      "k": {
+        "covariance_relative_error": 4.468456051149537e-12,
+        "mean_error": 1.977541394051123e-15,
+        "rows_weight": 1.0,
+        "scalar_rms": 1.8348998081356274
+      },
+      "v": {
+        "covariance_relative_error": 4.129639276851427e-12,
+        "mean_error": 1.3465357294417156e-15,
+        "rows_weight": 1.0,
+        "scalar_rms": 1.0155908733815247
+      }
+    },
+    "recolor_28": {
+      "k": {
+        "covariance_relative_error": 4.399905793397267e-12,
+        "mean_error": 2.2109620655104304e-15,
+        "rows_weight": 1.0,
+        "scalar_rms": 2.0505696042334614
+      },
+      "v": {
+        "covariance_relative_error": 5.917648085961323e-12,
+        "mean_error": 1.356874267080288e-15,
+        "rows_weight": 1.0,
+        "scalar_rms": 1.3889381728222565
+      }
+    },
+    "recolor_29": {
+      "k": {
+        "covariance_relative_error": 4.053056171974663e-12,
+        "mean_error": 1.6784352827427737e-15,
+        "rows_weight": 1.0,
+        "scalar_rms": 2.566502573815614
+      },
+      "v": {
+        "covariance_relative_error": 4.872028726472171e-12,
+        "mean_error": 1.4297772427912408e-15,
+        "rows_weight": 1.0,
+        "scalar_rms": 1.3838717896215837
+      }
+    },
+    "recolor_3": {
+      "k": {
+        "covariance_relative_error": 3.600512968064597e-12,
+        "mean_error": 1.5696966274246832e-15,
+        "rows_weight": 1.0,
+        "scalar_rms": 0.3121685137105909
+      },
+      "v": {
+        "covariance_relative_error": 6.607973445962447e-12,
+        "mean_error": 5.090997343187547e-16,
+        "rows_weight": 1.0,
+        "scalar_rms": 0.1625006909501006
+      }
+    },
+    "recolor_30": {
+      "k": {
+        "covariance_relative_error": 4.857257911530563e-12,
+        "mean_error": 2.304625594715451e-15,
+        "rows_weight": 1.0,
+        "scalar_rms": 2.7668552767691454
+      },
+      "v": {
+        "covariance_relative_error": 5.189961748769837e-12,
+        "mean_error": 1.6862395587345589e-15,
+        "rows_weight": 1.0,
+        "scalar_rms": 1.721115959780662
+      }
+    },
+    "recolor_31": {
+      "k": {
+        "covariance_relative_error": 4.9412564009510455e-12,
+        "mean_error": 1.928573509454335e-15,
+        "rows_weight": 1.0,
+        "scalar_rms": 3.3979372690577385
+      },
+      "v": {
+        "covariance_relative_error": 4.927557475731984e-12,
+        "mean_error": 1.5303331426944627e-15,
+        "rows_weight": 1.0,
+        "scalar_rms": 2.0549001375487363
+      }
+    },
+    "recolor_32": {
+      "k": {
+        "covariance_relative_error": 5.0172008793965915e-12,
+        "mean_error": 1.8063705208714906e-15,
+        "rows_weight": 1.0,
+        "scalar_rms": 3.7655843026287195
+      },
+      "v": {
+        "covariance_relative_error": 6.016712324209014e-12,
+        "mean_error": 1.72910188627633e-15,
+        "rows_weight": 1.0,
+        "scalar_rms": 3.222511004702456
+      }
+    },
+    "recolor_33": {
+      "k": {
+        "covariance_relative_error": 3.570643093339632e-12,
+        "mean_error": 2.1425592405012272e-15,
+        "rows_weight": 1.0,
+        "scalar_rms": 4.5418556574870514
+      },
+      "v": {
+        "covariance_relative_error": 5.5431583650935665e-12,
+        "mean_error": 1.8543828835063316e-15,
+        "rows_weight": 1.0,
+        "scalar_rms": 2.866324652050144
+      }
+    },
+    "recolor_34": {
+      "k": {
+        "covariance_relative_error": 4.533369929449056e-12,
+        "mean_error": 2.1658264012487627e-15,
+        "rows_weight": 1.0,
+        "scalar_rms": 4.597035512765813
+      },
+      "v": {
+        "covariance_relative_error": 5.845662591187624e-12,
+        "mean_error": 2.1133439619040915e-15,
+        "rows_weight": 1.0,
+        "scalar_rms": 2.363951451514119
+      }
+    },
+    "recolor_35": {
+      "k": {
+        "covariance_relative_error": 3.5232126856107936e-12,
+        "mean_error": 2.000804819768805e-15,
+        "rows_weight": 1.0,
+        "scalar_rms": 4.597035512765813
+      },
+      "v": {
+        "covariance_relative_error": 5.08179934537024e-12,
+        "mean_error": 2.3796568400714245e-15,
+        "rows_weight": 1.0,
+        "scalar_rms": 2.363951451514119
+      }
+    },
+    "recolor_36": {
+      "k": {
+        "covariance_relative_error": 3.997160915899654e-12,
+        "mean_error": 2.5641554392609642e-15,
+        "rows_weight": 1.0,
+        "scalar_rms": 4.968055131107494
+      },
+      "v": {
+        "covariance_relative_error": 6.654077078596851e-12,
+        "mean_error": 2.4689332653115396e-15,
+        "rows_weight": 1.0,
+        "scalar_rms": 2.5814219228855513
+      }
+    },
+    "recolor_37": {
+      "k": {
+        "covariance_relative_error": 4.9738747640243885e-12,
+        "mean_error": 1.9267727955762197e-15,
+        "rows_weight": 1.0,
+        "scalar_rms": 5.2568697000741835
+      },
+      "v": {
+        "covariance_relative_error": 4.941242566012755e-12,
+        "mean_error": 3.038410136999875e-15,
+        "rows_weight": 1.0,
+        "scalar_rms": 3.5970033522877594
+      }
+    },
+    "recolor_38": {
+      "k": {
+        "covariance_relative_error": 4.636695891551646e-12,
+        "mean_error": 2.226015252361131e-15,
+        "rows_weight": 1.0,
+        "scalar_rms": 5.819633796005555
+      },
+      "v": {
+        "covariance_relative_error": 5.1336231999172855e-12,
+        "mean_error": 2.156953384243034e-15,
+        "rows_weight": 1.0,
+        "scalar_rms": 3.258441335688345
+      }
+    },
+    "recolor_39": {
+      "k": {
+        "covariance_relative_error": 3.735240854527385e-12,
+        "mean_error": 2.5346257168974754e-15,
+        "rows_weight": 1.0,
+        "scalar_rms": 5.840438205601615
+      },
+      "v": {
+        "covariance_relative_error": 4.6000481594691235e-12,
+        "mean_error": 1.7638546831725106e-15,
+        "rows_weight": 1.0,
+        "scalar_rms": 2.8135934152791306
+      }
+    },
+    "recolor_4": {
+      "k": {
+        "covariance_relative_error": 4.362951030664575e-12,
+        "mean_error": 3.1214867061601122e-15,
+        "rows_weight": 1.0,
+        "scalar_rms": 0.348472814185348
+      },
+      "v": {
+        "covariance_relative_error": 4.91947183067436e-12,
+        "mean_error": 5.163361881196935e-16,
+        "rows_weight": 1.0,
+        "scalar_rms": 0.2122372350348049
+      }
+    },
+    "recolor_5": {
+      "k": {
+        "covariance_relative_error": 3.979019393972417e-12,
+        "mean_error": 2.2944306791939746e-15,
+        "rows_weight": 1.0,
+        "scalar_rms": 0.348472814185348
+      },
+      "v": {
+        "covariance_relative_error": 5.025238421611938e-12,
+        "mean_error": 5.63843173220888e-16,
+        "rows_weight": 1.0,
+        "scalar_rms": 0.2122372350348049
+      }
+    },
+    "recolor_6": {
+      "k": {
+        "covariance_relative_error": 3.486385660378326e-12,
+        "mean_error": 2.3717429428684766e-15,
+        "rows_weight": 1.0,
+        "scalar_rms": 0.38301194652839365
+      },
+      "v": {
+        "covariance_relative_error": 5.686742160398576e-12,
+        "mean_error": 7.453472880876617e-16,
+        "rows_weight": 1.0,
+        "scalar_rms": 0.23349551783746536
+      }
+    },
+    "recolor_7": {
+      "k": {
+        "covariance_relative_error": 4.025214021845734e-12,
+        "mean_error": 2.9817430347386922e-15,
+        "rows_weight": 1.0,
+        "scalar_rms": 0.5064846924853641
+      },
+      "v": {
+        "covariance_relative_error": 5.025989806449367e-12,
+        "mean_error": 7.52273816058802e-16,
+        "rows_weight": 1.0,
+        "scalar_rms": 0.29195075597805586
+      }
+    },
+    "recolor_8": {
+      "k": {
+        "covariance_relative_error": 4.450634254800624e-12,
+        "mean_error": 2.1580176183267427e-15,
+        "rows_weight": 1.0,
+        "scalar_rms": 0.4406073365238205
+      },
+      "v": {
+        "covariance_relative_error": 5.278291813921368e-12,
+        "mean_error": 6.03752307265962e-16,
+        "rows_weight": 1.0,
+        "scalar_rms": 0.250890371352238
+      }
+    },
+    "recolor_9": {
+      "k": {
+        "covariance_relative_error": 3.8509046900677665e-12,
+        "mean_error": 1.9789766166521685e-15,
+        "rows_weight": 1.0,
+        "scalar_rms": 0.5017004830464331
+      },
+      "v": {
+        "covariance_relative_error": 6.204740963753653e-12,
+        "mean_error": 7.154709201101089e-16,
+        "rows_weight": 1.0,
+        "scalar_rms": 0.2924679320947877
+      }
+    }
+  }
+}

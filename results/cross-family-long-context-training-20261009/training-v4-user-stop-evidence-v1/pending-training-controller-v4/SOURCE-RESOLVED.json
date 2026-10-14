@@ -1,0 +1,12 @@
+{
+  "capacity_done_sha256": "5d22874980e636fab8c9f78c1bbad218144972f6e7d41af088a0c3ed7108c21b",
+  "capacity_verifier": {
+    "resolved_sha256": "3509347f40b0491ba14153b0a74dd60ec1a203745d439a50bd1c48ff8ba0babe",
+    "template_sha256": "4357192694bd133ed603dfe2313802366ec918cfe6678d50e545d298e1477768"
+  },
+  "capacity_verifier_ast_only_literal_change": true,
+  "files": 69,
+  "resolved_manifest_sha256": "3d106e845b32af5c8488b58385b95cb6554b19476dd64f7dab93c829276c82a4",
+  "schema": "pending-long-context-training-controller/v4",
+  "template_manifest_sha256": "2cddcfc43612d9c2c68b69555fa4b49f04a670c11f8b0929dfefa1046bcf5606"
+}

@@ -1,0 +1,7 @@
+{
+  "pending-training-controller-v1/FAILED.json": "867fed71c36977f8d07aa1c0c97cbe75aa8cc1815cacf215cd383b4f5ea45c70",
+  "public-capacity-supervisor-v3/FAILED.json": "9ceb790b7daeab5aee0948f3d17a74ab7b572e415ffb4314b9ec73ffca7e1a69",
+  "public-capacity-v3/FAILED.json": "9f273900f3df8ffd741ab3537e6a92ae964c8c67b739525373933d1314b78d23",
+  "public-capacity-v3/budget-32768/DONE.json": "e0100ef0b7e07bdccf03348153bab34a17ef22277026e2c1d6a1de67989279eb",
+  "public-capacity-v3/budget-49152/FAILED.json": "2f4a11b3c102e57d57ef0349fe41964faf488f970e8579bf821253bb28431152"
+}

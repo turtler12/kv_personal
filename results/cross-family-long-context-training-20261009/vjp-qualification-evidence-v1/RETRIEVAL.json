@@ -1,0 +1,37 @@
+{
+  "done_sha256": "51a0d94b03057ca116294aed3acd99c8714fb988483d7adf45742e30c709e064",
+  "files": {
+    "vjp-qualification-supervisor-v1/ADMITTED.json": "cc16391e88d5fa646bcd4cb3392dc3fd0dfb6392d56a3beac211e43a93d1d093",
+    "vjp-qualification-supervisor-v1/DONE.json": "5852ed2486ea0aa8888d8ccf9d09a3da5837faf77b7c667b2b3ef643a68a36b5",
+    "vjp-qualification-supervisor-v1/RESERVED.json": "d622f77078d1bd2e4d21df5a1a4033811d01a1111662b45b7f5a0a1de7569140",
+    "vjp-qualification-supervisor-v1/tiny-vjp-qualification-exit.json": "c66be93bba82c385f36e6f5a615e30aef401c0f093f7cac686e8f1247cfe66b5",
+    "vjp-qualification-supervisor-v1/tiny-vjp-qualification-started.json": "9118a66536695711963257aaba7ef9e2818f5d7cfce480b5530b0d2607bc471a",
+    "vjp-qualification-v1/DONE.json": "51a0d94b03057ca116294aed3acd99c8714fb988483d7adf45742e30c709e064",
+    "vjp-qualification-v1/RESERVED.json": "d6b37fd5cc28d6cbd5742dab21096f8c10a16ca706671bfea4a9a0fde5bbad44",
+    "vjp-qualification-v1/RESULT.json": "61ddbaa71c4a6f81c04fdc80749c8bf4a7a7b9e34f42f321ece373835ee688da",
+    "vjp-qualification-v1/reports/configuration-00.json": "5dd59e54edde49311f6b134ab7b09977b73d781ffb12bbe4bc28fe4423ddf0b4",
+    "vjp-qualification-v1/reports/configuration-01.json": "9f6a5580abba6b085982a90fedfdfcd822538b8c243951aea61fbb9c4fb168d8",
+    "vjp-qualification-v1/reports/configuration-02.json": "a479f8b06b725247b12f2482230fb6f4640f584d66dfbb999ef84a6193a82085",
+    "vjp-qualification-v1/reports/configuration-03.json": "aa8446584948ce73b9f6af30e604d993cb9c55bae09cd7ba2d9ff39305f5e39e",
+    "vjp-qualification-v1/reports/configuration-04.json": "0d56b447ea6c75b3a630d323aa57ba91bdbd590ec732edf1b58999af74b34b40",
+    "vjp-qualification-v1/reports/configuration-05.json": "8f754c8d98dc47196f78fed227bef23813ff73a98a92d7f2472634594f45fbe9",
+    "vjp-qualification-v1/reports/configuration-06.json": "5b01a580c3d5bb8bb5f33f13ed7fef6a2972413ab440efbf43862e9ab1f370bd",
+    "vjp-qualification-v1/reports/configuration-07.json": "cca477a305bab3960c4901d3c5065db3f2db99649a525f3410ecd0f2865a31d2",
+    "vjp-qualification-v1/reports/configuration-08.json": "91cf065abcd34f8222e1832bc663c36cb06b07cde523123f033835f572896323",
+    "vjp-qualification-v1/reports/configuration-09.json": "91663ca9ad9a0fd27ffc24fa3215f7e12a9b17e9ce2eba72f07eca6d2088fc54",
+    "vjp-qualification-v1/reports/configuration-10.json": "5d8a1bb8eb2a7455b9f7e648ee83e540910e55e9fdc8c3a0c0028116b7342100",
+    "vjp-qualification-v1/reports/configuration-11.json": "cdebc141c254f1644e8745c13ad32aba4a4b2728c55c02dda9844e485ccb4857",
+    "vjp-qualification-v1/reports/configuration-12.json": "f8cb1a938a6073f413def3c3b546f0ea70faae45a10cfd818d370c9fb9a16c3e",
+    "vjp-qualification-v1/reports/configuration-13.json": "9fe165b7991c7ba8ad3e6ed948ba839dcbd6e5027a38b6e95b9151fbef547da5",
+    "vjp-qualification-v1/reports/configuration-14.json": "a9231b6a2350eb8daad7a0249c730b6104964da25e400287676b5bf23cbf2672",
+    "vjp-qualification-v1/reports/configuration-15.json": "fc99a82681a1e5e26e188441a506f024df11c54d0a5d30b66b80901a4cfc5a2d"
+  },
+  "host": "ubuntu@82.70.210.241",
+  "pids_exited": [
+    71971,
+    71976
+  ],
+  "private_payloads_transferred": false,
+  "retrieved_at": 1791621267.823107,
+  "schema": "completed-public-vjp-qualification-retrieval/v1"
+}

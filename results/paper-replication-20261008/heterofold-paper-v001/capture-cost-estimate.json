@@ -1,0 +1,14 @@
+{
+  "available_free_bytes": 5486672998400,
+  "estimated_capture_bytes_total": 1047267120718,
+  "estimated_new_capture_bytes": 1047267120718,
+  "estimated_peak_host_bytes": 7135309824,
+  "examples": 2064,
+  "fits_with_headroom": true,
+  "format": "heterofold-capture-cost-v1",
+  "host_memory_policy": "capture one example at a time; recolor uses metadata-only counting pass, then loads and releases one example/layer shard at a time",
+  "maximum_case_gpu_calibration_working_bytes_excluding_models": 210590208,
+  "maximum_case_host_capture_bytes": 7135309824,
+  "maximum_recolor_host_resident_bytes": 66570240,
+  "required_free_bytes_with_25_percent_headroom": 1309083900897
+}

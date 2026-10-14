@@ -1,0 +1,14 @@
+{
+  "research/paper_replication/kvlingo.py": {
+    "sha256": "0c1eb872dc810062fa19500f7aac8c8f44d489217595b2c5245512aa8544b3fa",
+    "bytes": 49405
+  },
+  "research/paper_replication/gpu_job.py": {
+    "sha256": "02adc7da13e2425f6f9bdefd5328b9b09ba85e6b040dee83af1405d95a14ce28",
+    "bytes": 4301
+  },
+  "results/paper-replication-20261008/kvlingo-engineering.jsonl": {
+    "sha256": "dc631c60604d9a838ce27b673b154be3c7804329b82b509acce892d5643ffd8c",
+    "bytes": 3296
+  }
+}

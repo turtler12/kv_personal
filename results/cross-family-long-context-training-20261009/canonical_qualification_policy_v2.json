@@ -1,0 +1,175 @@
+{
+  "canonical_block": {
+    "execution_chunking": "requested slices reuse the same enclosing absolute canonical blocks",
+    "layer_execution": "one target layer, contiguous two-dimensional FP32 matmul",
+    "origin": 0,
+    "reference": "independent formula and full prediction graph in canonical_qualification_runner.reference_prediction; original cache converter",
+    "tail_padding": "zero raw BF16 features before FP32 normalization; discard padded predictions before cache/loss",
+    "tokens": 1024
+  },
+  "configuration_count": 12,
+  "legacy_failure": {
+    "artifact_sha256": {
+      "FAILED.json": "093a3893620dee03b8a8f041cb2e05514b592aa91f5e8b8533ca768156a26cf2",
+      "PARTIAL.json": "e608818cb2407db5d83154aeca93884e55d018742badfe81843211b69c53bd51",
+      "RESERVED.json": "1a6a0c4f0d1563cce4a216deaad5a295592ce985472a5454724f200a47ca66fc",
+      "reports/configuration-00.json": "43320c3ee1e0cd6b28cccd49dc033f02e87c5ee58843eb13234c0234ebcebcd7",
+      "reports/configuration-01.json": "34476a14f729d1532923327df526aacc9b7caae67ee954460998e98505bcc98d",
+      "reports/configuration-02.json": "63f08da86a3994a52f58a36ae1e2b8d40bd6b7f585c0c95fdc3c0a0c9752bc18",
+      "reports/configuration-03.json": "01501884c59fdf262edf781b28f4edd9fe17cd4ea5269f23aca492bd56d5e904",
+      "reports/configuration-04.json": "42717842abebbec41ec2e7a4dd36377a46bbada408c731696f40f16e812e3499",
+      "reports/configuration-05.json": "52277c135307186ca2b665009b2ee59321a53feab54606c87942c94b560f2c96",
+      "reports/configuration-06.json": "e5a42c59723cde24b2d6c8ca425dd9818375a43ee05faffb984b0b97ed5752e9",
+      "reports/configuration-07.json": "96aacb564a40a6cbfb3e9a97c4bc9ca83c8881343e256a4330ca2ddbaeeb36f5",
+      "reports/configuration-08.json": "5e507164e1da9c797ee1bf626c8c0f3983c4c8ed71d6a39b7f0431c7bf9932de",
+      "reports/configuration-09.json": "6964dd491cd62f5fe67defced57b85dd516de68f543b9cc17f94b2c140ab0ac0",
+      "reports/configuration-10.json": "9b669275f2302758cea695878be25ad2b57c34edf6b05f2d1b7826ac6c23cc20",
+      "reports/configuration-11.json": "b11cf415870988a1bb2100732c963fdbf9b6a0a03c516145c337b146caec6f35"
+    },
+    "classification": "preserved failed legacy qualification; never successful admission",
+    "expected_failed_configurations": [
+      4,
+      5
+    ],
+    "expected_passed_configurations": 10,
+    "failed_sha256": "093a3893620dee03b8a8f041cb2e05514b592aa91f5e8b8533ca768156a26cf2",
+    "source_sha256": {
+      "cross_family_alignment_fast.py": "112e25621400919c1a8bbd1d37f13d37ff84c8191d3c7385f413e03c3e8f8bf2",
+      "cross_family_multigpu.py": "0b8b851da77f2a998543ebca55f967644cf02cd5f64e72e743db9f1b003186d6",
+      "cross_family_prefill.py": "7d806b59b98a90b94541538e634229170243e12e37adcd428eba36df53b1d32c",
+      "cross_family_training.py": "1930673d7430f5f818bdf00a8a88591aa31265b2373e0bb9907e8e36a9c6ed29",
+      "gpu_parity_diagnostic.py": "a7eda431b6bca3c17dcd5a69cb4a4b3915b6686eafd1fc1bb4f2f912dcf09c0b",
+      "gpu_parity_smoke.py": "a4ba35a735af48ed78bc6443ee23f07a3e7461474dd8428ddb1da6311ad3c354",
+      "long_context_runtime.py": "b429213ddcdeaba563968e7efcf7d8af379984235769e44521699a91f0c0c31e",
+      "numerical_qualification_policy.json": "2cb76314ea8c401b8fc0403622ab7653939142c4f7aaa29b49790e19c53c7d61",
+      "numerical_qualification_runner.py": "37ffd92db15d0aeb1571d8655dad894fdad7506e2753062ec8fcc3b3d7f15dfb",
+      "run_training.py": "fd2f639d4159aa20755a2fe86173bd4869a8f618c46c64e04876e63b2a54c08b",
+      "streamed_mapper.py": "b1324b61b5f1897c73a8a62c94a342ef40386631306cf080673e875b94088bf1"
+    }
+  },
+  "limitations": [
+    "Random tiny models and short prefixes only; fixed1024 padding is exercised but public72B capacity is separate.",
+    "The FP32 frame uses FP32 model weights and mapped cache but retains BF16 CPU captures; not end-to-end FP32.",
+    "The BF16 frame uses BF16 models/caches, FP32 mapper arithmetic and original optimizer.",
+    "Reference and streamed paths share a numerical specification; independent formula, cache conversion and objective implementations prevent reference self-calls.",
+    "One AdamW update only; no training-quality or serving-speed claim."
+  ],
+  "method_amendment_sha256": "c496d155fc9fbc0c56ecc13a0378502463d1ff5ed8f08792e28386633f26b51a",
+  "objective": {
+    "ce_weight": 1.0,
+    "contexts": 4,
+    "equal_context_weight": 0.25,
+    "gradient_clip": 1.0,
+    "hardest_color_hinge_weight": 0.1,
+    "hinge_margin": 1.0,
+    "normalized_cache_mse_weight": 0.05,
+    "optimizer": {
+      "eps": 1e-06,
+      "foreach": false,
+      "lr": 3.75e-06,
+      "weight_decay": 0.001
+    },
+    "question_execution": "serial",
+    "questions": 32,
+    "supervised_tokens": 64
+  },
+  "predeclared_chunk_sizes": [
+    3,
+    8
+  ],
+  "predeclared_prefix_token_sets": [
+    [
+      7,
+      9,
+      6,
+      8
+    ],
+    [
+      17,
+      19,
+      14,
+      16
+    ]
+  ],
+  "predeclared_seeds": [
+    2026101001,
+    2026101002,
+    2026101003
+  ],
+  "prior_canonical_failure": {
+    "accepted_for_training_or_capacity": false,
+    "artifact_sha256": {
+      "FAILED.json": "5ace8b42c1db80c94865a90dc909ce9b2f9f4d27dc277e82234cac0b6a24d4ea",
+      "PARTIAL.json": "2e302f8c28afb007e0b5769b6fb32a8c95cf3fd1c3893bcf8dc3b20c50cde71b",
+      "RESERVED.json": "fa9c41a7f813ef70f2eff99330af1569e78a9d3abdd3fa003ecf0540931e03a7",
+      "reports/configuration-00.json": "6f633eb86956cc845ad861a89d0b24ee423b4e2f7b860363b8b5404b605b4f22",
+      "reports/configuration-01.json": "57a2c0be303b78acc503b1e48bfc615c593c7d7f054a7aa5b91546ce6f2f3f6a",
+      "reports/configuration-02.json": "c902d73b62570a8e3f2956545185b253c9371261edcb38f52b0890a7672aa1b0",
+      "reports/configuration-03.json": "826276d4259d8b87bb048657f263501b362e419c3e3fe464cf648699cd16c7d0",
+      "reports/configuration-04.json": "f1e746093b24ccd49e925c043fded49b9e1adaef60bf3383b07bc3bba7185745",
+      "reports/configuration-05.json": "6359e68391ba2c83f362d28ecf709857806aba3a45fa5b3b9297b7e76b5e899e",
+      "reports/configuration-06.json": "b46af6608e9ed0ba0650554ab2bded9003d89dbda16f63480113bcd3637a4eb1",
+      "reports/configuration-07.json": "aa5e0ab79a36460b5c2e48fb6761360240b8b0d44e0a8f015681b5d9ca4256aa",
+      "reports/configuration-08.json": "198746a52fe1fe564a406f56b91225ff447a209190981794f8006e55db6d8679",
+      "reports/configuration-09.json": "0a7503e0040addeb11db7075e9f00620d6e2cd56120688eb871d2a461b6e9c7b",
+      "reports/configuration-10.json": "a0edbaebed681e2cc9a92542a64360f74bcf5c0c71ff439db5f277ae5311c27a",
+      "reports/configuration-11.json": "f1416fd9bf9ad604f1598469419f7eb24784e30adb5dd28eaef0fb8f68332d00"
+    },
+    "expected_failed_configurations": [
+      4,
+      5
+    ],
+    "expected_passed_configurations": 10,
+    "failed_sha256": "5ace8b42c1db80c94865a90dc909ce9b2f9f4d27dc277e82234cac0b6a24d4ea",
+    "policy_sha256": "e6b21307e7dd4d8858913cfc6d92333f3287d43f53e0324da5919a21793ee290",
+    "source_sha256": {
+      "NUMERICAL-METHOD-v2.md": "c496d155fc9fbc0c56ecc13a0378502463d1ff5ed8f08792e28386633f26b51a",
+      "canonical_mapper.py": "986de00fe88b40fa877a22658ac3bfb3be717fa048e8d845bbf0b0dc934d45dd",
+      "canonical_qualification_policy.json": "e6b21307e7dd4d8858913cfc6d92333f3287d43f53e0324da5919a21793ee290",
+      "canonical_qualification_runner.py": "d92b3f29abe973588a4c487c8afeeccddd2e3ad3bde90b026b14476bc0f4f2e2",
+      "cross_family_alignment_fast.py": "112e25621400919c1a8bbd1d37f13d37ff84c8191d3c7385f413e03c3e8f8bf2",
+      "cross_family_multigpu.py": "0b8b851da77f2a998543ebca55f967644cf02cd5f64e72e743db9f1b003186d6",
+      "cross_family_prefill.py": "7d806b59b98a90b94541538e634229170243e12e37adcd428eba36df53b1d32c",
+      "cross_family_training.py": "1930673d7430f5f818bdf00a8a88591aa31265b2373e0bb9907e8e36a9c6ed29",
+      "gpu_parity_diagnostic.py": "a7eda431b6bca3c17dcd5a69cb4a4b3915b6686eafd1fc1bb4f2f912dcf09c0b",
+      "gpu_parity_smoke.py": "a4ba35a735af48ed78bc6443ee23f07a3e7461474dd8428ddb1da6311ad3c354",
+      "long_context_runtime.py": "b429213ddcdeaba563968e7efcf7d8af379984235769e44521699a91f0c0c31e",
+      "long_context_runtime_v2.py": "10ed1dba10a61a3df2e3a45f2b3eefcdd914ee55754c325dd9ae190c70eeb9a6",
+      "numerical_qualification_policy.json": "2cb76314ea8c401b8fc0403622ab7653939142c4f7aaa29b49790e19c53c7d61",
+      "numerical_qualification_runner.py": "37ffd92db15d0aeb1571d8655dad894fdad7506e2753062ec8fcc3b3d7f15dfb",
+      "run_training.py": "fd2f639d4159aa20755a2fe86173bd4869a8f618c46c64e04876e63b2a54c08b",
+      "streamed_mapper.py": "b1324b61b5f1897c73a8a62c94a342ef40386631306cf080673e875b94088bf1"
+    }
+  },
+  "prohibited_claims": [
+    "legacy full-prefix bmm parity",
+    "bitwise equivalence",
+    "multi-step trajectory equivalence",
+    "72B accuracy",
+    "64K capacity"
+  ],
+  "purpose": "Prospective qualification of a new fixed-block mapper numerical method. No equivalence to the legacy full-prefix bmm optimizer trajectory is claimed.",
+  "qualification": {
+    "adamw_update_relative_l2_max": 0.03,
+    "fail_closed_on_any_predeclared_configuration": true,
+    "gradient_relative_l2_max": 0.02,
+    "preserve_and_report_all_original_elementwise_failures": true,
+    "require_finite_metrics_and_tensors": true,
+    "require_fresh_full_controls_at_original_strict_tolerance": true,
+    "require_gpu_fp32_mathematical_parity": true,
+    "require_strict_capture_and_cache_checks": true,
+    "require_unchanged_frozen_model_and_mapper_state": true
+  },
+  "reference_subgradient": {
+    "historical_source_sha256": {
+      "hardest_record_color_objective_v1.py": "7cf537fddec68c75c2d48d9552636bbf7f5e886864a634de60abf9a4ec1f0def",
+      "test_hardest_record_color_objective_v1.py": "b33a03672242cd89f50887f28d5a134703502285e28be8564d28667d3888f6ed"
+    },
+    "kind": "indexed-max-lowest-sorted-negative-token-id",
+    "operation": "negative_logits.max(dim=-1).values",
+    "prior_canonical_reference_validated": false,
+    "production_runtime_or_objective_changed": false,
+    "reason": "Match the historical hardest-color objective: a tied maximum sends gradient to the first sorted candidate; scalar max() distributed it across ties."
+  },
+  "schema_version": "long-context-canonical-qualification-policy/v2"
+}

@@ -1,0 +1,25 @@
+{
+  "purpose": "synthetic engineering only; forbidden as paper-training or benchmark evidence",
+  "files": {
+    "phase2/train.jsonl": {
+      "sha256": "429fc6edf873073ce609af97b2abb5d66b61adeb3256d1d2ceba4623994a6ef7",
+      "count": 2
+    },
+    "phase2/dev.jsonl": {
+      "sha256": "76a62f422ee99624853863b531258f37dd7b71a73427ca857279b40fc74355ec",
+      "count": 1
+    },
+    "eval/gsm8k.jsonl": {
+      "sha256": "f2138a709d30e384960b1b294e595de85324f71106f81bf147b39886f3437a8a",
+      "count": 2
+    },
+    "phase1/train.jsonl": {
+      "sha256": "96d587d70220929e94856ff1ffe5a9e4d2a64519273a6aeb42ad3b2320b6ac80",
+      "count": 4
+    },
+    "phase1/dev.jsonl": {
+      "sha256": "d83d9315ff980680ade486ae0d082ad85451ceba04fb66f087b8a5cf8313e14c",
+      "count": 2
+    }
+  }
+}

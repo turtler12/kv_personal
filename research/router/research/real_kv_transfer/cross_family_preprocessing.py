@@ -98,7 +98,7 @@ class PrefixPreprocessor:
         self._alignment = alignment
         self._identity = json.dumps({
             "source": source_fingerprint, "target": target_fingerprint,
-            "renderer": renderer_version, "algorithm": "character-overlap-v1",
+            "renderer": renderer_version, "algorithm": "character-overlap-v2",
             "representation": alignment, "add_special_tokens": False,
             "return_offsets_mapping": True,
         }, sort_keys=True, separators=(",", ":"))

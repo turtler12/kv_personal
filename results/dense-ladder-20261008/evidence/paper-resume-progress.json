@@ -1,0 +1,12 @@
+{
+  "time": 1791506946.694197,
+  "phase": "phase1",
+  "source": "Qwen/Qwen3-8B",
+  "target": "Qwen/Qwen3-4B",
+  "step": 16030,
+  "loss": 6906251.5,
+  "grad_norm": 595911.75,
+  "lr": 0.001,
+  "seconds_per_step": 0.15982833565061824,
+  "peak_allocated_bytes": 38707462144
+}

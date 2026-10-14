@@ -1,0 +1,15 @@
+{
+  "overlap_by_split": {
+    "smoke": 2,
+    "train": 2,
+    "development": 2,
+    "final": 2
+  },
+  "total_overlap": 8,
+  "excluded_identities": 2326,
+  "private_payload_transferred": false,
+  "failed_audit": {
+    "RESERVED.json": "{\n  \"preparation_done_sha256\": \"d6e1b459dbe1d5b8bba1f51e918134c7576eaa7d7413fd8889782409600f0344\",\n  \"projection_sha256\": \"c6ea21551a3a2d42e79c37104fc55380316226a09282f321aed7946e03890fb6\",\n  \"schema_version\": \"scale72-long-context-original-host-freshness/v1\",\n  \"source_manifest_sha256\": \"08c04610d75b69e6fae0a8a4cf43c30d52d4a8f71347962a8b74571353f84b9a\",\n  \"started_at\": 1791518263.5044599\n}\n",
+    "FAILED.json": "{\n  \"error_sha256\": \"c27f3d560fa022a7118d6c1ab03d0f3f48bbaf41b3405c249a4c215054c7a733\",\n  \"error_type\": \"ValueError\",\n  \"finished_at\": 1791518263.9057944,\n  \"preparation_done_sha256\": \"d6e1b459dbe1d5b8bba1f51e918134c7576eaa7d7413fd8889782409600f0344\",\n  \"projection_sha256\": \"c6ea21551a3a2d42e79c37104fc55380316226a09282f321aed7946e03890fb6\",\n  \"reservation_sha256\": \"2d039773691edf6bf35cfcd7e0c342cd50afcda316fffc8e858964c0fefc0f9c\",\n  \"schema_version\": \"scale72-long-context-original-host-freshness/v1\",\n  \"status\": \"failed\"\n}\n"
+  }
+}

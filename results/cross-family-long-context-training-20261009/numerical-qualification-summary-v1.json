@@ -1,0 +1,238 @@
+{
+  "status": "failed",
+  "passed_configurations": 10,
+  "total_configurations": 12,
+  "full_model_capacity_admitted": false,
+  "training_admitted": false,
+  "scientific_quality_result": false,
+  "reports": [
+    {
+      "index": 0,
+      "config": {
+        "chunk_tokens": 3,
+        "prefix_tokens": [
+          7,
+          9,
+          6,
+          8
+        ],
+        "seed": 2026101001
+      },
+      "passed": true,
+      "fp32_strict_passed": true,
+      "bf16_reference_control_passed": true,
+      "max_bf16_gradient_relative_l2": 0.0010975371329164192,
+      "max_bf16_update_relative_l2": 0.017574935343708818,
+      "report_sha256": "43320c3ee1e0cd6b28cccd49dc033f02e87c5ee58843eb13234c0234ebcebcd7"
+    },
+    {
+      "index": 1,
+      "config": {
+        "chunk_tokens": 8,
+        "prefix_tokens": [
+          7,
+          9,
+          6,
+          8
+        ],
+        "seed": 2026101001
+      },
+      "passed": true,
+      "fp32_strict_passed": true,
+      "bf16_reference_control_passed": true,
+      "max_bf16_gradient_relative_l2": 0.0010975386449678846,
+      "max_bf16_update_relative_l2": 0.017575179166318868,
+      "report_sha256": "34476a14f729d1532923327df526aacc9b7caae67ee954460998e98505bcc98d"
+    },
+    {
+      "index": 2,
+      "config": {
+        "chunk_tokens": 3,
+        "prefix_tokens": [
+          17,
+          19,
+          14,
+          16
+        ],
+        "seed": 2026101001
+      },
+      "passed": true,
+      "fp32_strict_passed": true,
+      "bf16_reference_control_passed": true,
+      "max_bf16_gradient_relative_l2": 0.0016858273169059416,
+      "max_bf16_update_relative_l2": 0.022523071096635938,
+      "report_sha256": "63f08da86a3994a52f58a36ae1e2b8d40bd6b7f585c0c95fdc3c0a0c9752bc18"
+    },
+    {
+      "index": 3,
+      "config": {
+        "chunk_tokens": 8,
+        "prefix_tokens": [
+          17,
+          19,
+          14,
+          16
+        ],
+        "seed": 2026101001
+      },
+      "passed": true,
+      "fp32_strict_passed": true,
+      "bf16_reference_control_passed": true,
+      "max_bf16_gradient_relative_l2": 0.0016779463869840126,
+      "max_bf16_update_relative_l2": 0.023961264167192357,
+      "report_sha256": "01501884c59fdf262edf781b28f4edd9fe17cd4ea5269f23aca492bd56d5e904"
+    },
+    {
+      "index": 4,
+      "config": {
+        "chunk_tokens": 3,
+        "prefix_tokens": [
+          7,
+          9,
+          6,
+          8
+        ],
+        "seed": 2026101002
+      },
+      "passed": false,
+      "fp32_strict_passed": true,
+      "bf16_reference_control_passed": true,
+      "max_bf16_gradient_relative_l2": 0.01009643960719367,
+      "max_bf16_update_relative_l2": 0.08381677783159051,
+      "report_sha256": "42717842abebbec41ec2e7a4dd36377a46bbada408c731696f40f16e812e3499"
+    },
+    {
+      "index": 5,
+      "config": {
+        "chunk_tokens": 8,
+        "prefix_tokens": [
+          7,
+          9,
+          6,
+          8
+        ],
+        "seed": 2026101002
+      },
+      "passed": false,
+      "fp32_strict_passed": true,
+      "bf16_reference_control_passed": true,
+      "max_bf16_gradient_relative_l2": 0.01005787151847779,
+      "max_bf16_update_relative_l2": 0.08361818953953029,
+      "report_sha256": "52277c135307186ca2b665009b2ee59321a53feab54606c87942c94b560f2c96"
+    },
+    {
+      "index": 6,
+      "config": {
+        "chunk_tokens": 3,
+        "prefix_tokens": [
+          17,
+          19,
+          14,
+          16
+        ],
+        "seed": 2026101002
+      },
+      "passed": true,
+      "fp32_strict_passed": true,
+      "bf16_reference_control_passed": true,
+      "max_bf16_gradient_relative_l2": 0.0012093701571959505,
+      "max_bf16_update_relative_l2": 0.019798480016397443,
+      "report_sha256": "e5a42c59723cde24b2d6c8ca425dd9818375a43ee05faffb984b0b97ed5752e9"
+    },
+    {
+      "index": 7,
+      "config": {
+        "chunk_tokens": 8,
+        "prefix_tokens": [
+          17,
+          19,
+          14,
+          16
+        ],
+        "seed": 2026101002
+      },
+      "passed": true,
+      "fp32_strict_passed": true,
+      "bf16_reference_control_passed": true,
+      "max_bf16_gradient_relative_l2": 0.0012590119178676432,
+      "max_bf16_update_relative_l2": 0.01951777536206678,
+      "report_sha256": "96aacb564a40a6cbfb3e9a97c4bc9ca83c8881343e256a4330ca2ddbaeeb36f5"
+    },
+    {
+      "index": 8,
+      "config": {
+        "chunk_tokens": 3,
+        "prefix_tokens": [
+          7,
+          9,
+          6,
+          8
+        ],
+        "seed": 2026101003
+      },
+      "passed": true,
+      "fp32_strict_passed": true,
+      "bf16_reference_control_passed": true,
+      "max_bf16_gradient_relative_l2": 0.000501556233282809,
+      "max_bf16_update_relative_l2": 0.009198307218237846,
+      "report_sha256": "5e507164e1da9c797ee1bf626c8c0f3983c4c8ed71d6a39b7f0431c7bf9932de"
+    },
+    {
+      "index": 9,
+      "config": {
+        "chunk_tokens": 8,
+        "prefix_tokens": [
+          7,
+          9,
+          6,
+          8
+        ],
+        "seed": 2026101003
+      },
+      "passed": true,
+      "fp32_strict_passed": true,
+      "bf16_reference_control_passed": true,
+      "max_bf16_gradient_relative_l2": 1.837733985956096e-07,
+      "max_bf16_update_relative_l2": 1.0842459024858016e-05,
+      "report_sha256": "6964dd491cd62f5fe67defced57b85dd516de68f543b9cc17f94b2c140ab0ac0"
+    },
+    {
+      "index": 10,
+      "config": {
+        "chunk_tokens": 3,
+        "prefix_tokens": [
+          17,
+          19,
+          14,
+          16
+        ],
+        "seed": 2026101003
+      },
+      "passed": true,
+      "fp32_strict_passed": true,
+      "bf16_reference_control_passed": true,
+      "max_bf16_gradient_relative_l2": 0.0005553242647020524,
+      "max_bf16_update_relative_l2": 0.00947968608545654,
+      "report_sha256": "9b669275f2302758cea695878be25ad2b57c34edf6b05f2d1b7826ac6c23cc20"
+    },
+    {
+      "index": 11,
+      "config": {
+        "chunk_tokens": 8,
+        "prefix_tokens": [
+          17,
+          19,
+          14,
+          16
+        ],
+        "seed": 2026101003
+      },
+      "passed": true,
+      "fp32_strict_passed": true,
+      "bf16_reference_control_passed": true,
+      "max_bf16_gradient_relative_l2": 0.0005553254991514017,
+      "max_bf16_update_relative_l2": 0.009481511614737924,
+      "report_sha256": "b11cf415870988a1bb2100732c963fdbf9b6a0a03c516145c337b146caec6f35"
+    }
+  ]
+}

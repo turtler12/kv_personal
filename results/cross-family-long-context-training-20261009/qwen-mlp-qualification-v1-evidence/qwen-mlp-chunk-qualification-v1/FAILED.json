@@ -1,0 +1,20 @@
+{
+  "error_sha256": "00674e835a18c200e7149a20158f3a014b43fdccfea7d1b0d390584d5bdf1395",
+  "error_type": "AssertionError",
+  "finished": 1791601490.6003807,
+  "full_training_objective_qualified": false,
+  "mlp_operation_only": true,
+  "optimizer_qualified": false,
+  "partial_sha256": "b9e16bd2aca16742297e2fa0683cacf4190faf68a4fcaed6068d13edf057d26d",
+  "pretrained_parameters_loaded": false,
+  "private_inputs_read": false,
+  "public_model_capacity_verified": false,
+  "reservation_sha256": "a92e530f9a4fa33b9faa1997e73ad94ae9a968fff5892b19b8316dd55ad06105",
+  "result_sha256": "75af79d2ef1e791bd8f96817a160a80d6daf25164361709e4d433a6c1fb889dc",
+  "schema_version": "long-context-qwen-mlp-chunk-qualification/v1",
+  "scientific_quality_result": false,
+  "status": "failed",
+  "tensor_values_exported": false,
+  "tiny_random_models_only": true,
+  "training_admissible": false
+}

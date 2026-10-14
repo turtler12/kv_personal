@@ -1,0 +1,30 @@
+{
+  "schema_version": "long-context-numerical-qualification-policy/v1",
+  "purpose": "One-step numerical qualification of a chunked tiny BF16 runtime. This is neither bitwise parity nor a training-trajectory or capacity claim.",
+  "predeclared_seeds": [2026101001, 2026101002, 2026101003],
+  "predeclared_prefix_token_sets": [[7, 9, 6, 8], [17, 19, 14, 16]],
+  "predeclared_chunk_sizes": [3, 8],
+  "configuration_count": 12,
+  "qualification": {
+    "gradient_relative_l2_max": 0.02,
+    "adamw_update_relative_l2_max": 0.03,
+    "require_gpu_fp32_mathematical_parity": true,
+    "require_fresh_full_controls_at_original_strict_tolerance": true,
+    "require_finite_metrics_and_tensors": true,
+    "require_unchanged_frozen_model_and_mapper_state": true,
+    "preserve_and_report_all_original_elementwise_failures": true,
+    "fail_closed_on_any_predeclared_configuration": true
+  },
+  "crossing_evidence_contract": {
+    "required": true,
+    "done_schema_version": "long-context-tiny-mapper-crossing/v1",
+    "done_status": "diagnostic_complete",
+    "done_required_boolean_field": "diagnostics_completed",
+    "done_required_hash_fields": ["result_sha256", "reservation_sha256"],
+    "done_required_source_field": "source_sha256",
+    "result_status": "diagnostic_complete",
+    "required_raw_pairs": ["B_full_new__versus__A_full_old", "D_streamed__versus__C_chunked_old"],
+    "description": "The qualification runner binds an independently completed crossing DONE.json by an explicit SHA-256 and rechecks its raw converter-isolation pair records at the original strict thresholds. It does not assign a causal label to a GEMM, layout, SDPA, or execution-order path."
+  },
+  "prohibited_claims": ["bitwise equivalence", "elementwise parity", "multi-step trajectory equivalence", "72B accuracy", "64K capacity"]
+}

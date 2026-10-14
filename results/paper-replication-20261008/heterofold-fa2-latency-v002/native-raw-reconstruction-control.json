@@ -1,0 +1,233 @@
+{
+  "binding": {
+    "backend_requested": "flash_attention_2",
+    "batch_size": 2,
+    "dtype_required": "torch.bfloat16",
+    "folded_checkpoint": {
+      "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v002/heterofold-folded.pt",
+      "sha256": "7312f6b3ae69139260d345536e36d423439c088d76c3bcf868d0ed0a5d126c0c"
+    },
+    "folded_checkpoint_identity": {
+      "expected_framing_protocol": {
+        "back": [
+          4
+        ],
+        "front": [
+          1,
+          3
+        ],
+        "plain_text": false,
+        "separator": "\n\n"
+      },
+      "matched": true,
+      "protocol": {
+        "back": [
+          4
+        ],
+        "front": [
+          1,
+          3
+        ],
+        "plain_text": false,
+        "separator": "\n\n"
+      },
+      "receiver": {
+        "commit_hash": "62fe147ff09274aafff903249ac86f3e6c827a85",
+        "kv_width": 1024,
+        "layers": 40,
+        "model_type": "mistral3",
+        "name_or_path": "/home/ubuntu/.cache/huggingface/hub/models--mistralai--Ministral-3-14B-Instruct-2512-BF16/snapshots/62fe147ff09274aafff903249ac86f3e6c827a85",
+        "resolved_path": "/home/ubuntu/.cache/huggingface/hub/models--mistralai--Ministral-3-14B-Instruct-2512-BF16/snapshots/62fe147ff09274aafff903249ac86f3e6c827a85",
+        "weight_files": [
+          {
+            "bytes": 27890132928,
+            "mtime_ns": 1791495962069986982,
+            "path": "consolidated.safetensors"
+          },
+          {
+            "bytes": 4925537056,
+            "mtime_ns": 1791495937716501995,
+            "path": "model-00001-of-00006.safetensors"
+          },
+          {
+            "bytes": 4865565920,
+            "mtime_ns": 1791495943498379724,
+            "path": "model-00002-of-00006.safetensors"
+          },
+          {
+            "bytes": 4865565968,
+            "mtime_ns": 1791495951134218245,
+            "path": "model-00003-of-00006.safetensors"
+          },
+          {
+            "bytes": 4865565968,
+            "mtime_ns": 1791495952545188407,
+            "path": "model-00004-of-00006.safetensors"
+          },
+          {
+            "bytes": 4865565968,
+            "mtime_ns": 1791495944781352592,
+            "path": "model-00005-of-00006.safetensors"
+          },
+          {
+            "bytes": 3502340328,
+            "mtime_ns": 1791495942602398671,
+            "path": "model-00006-of-00006.safetensors"
+          }
+        ]
+      },
+      "sender": {
+        "commit_hash": "1cfa9a7208912126459214e8b04321603b3df60c",
+        "kv_width": 1024,
+        "layers": 36,
+        "model_type": "qwen3",
+        "name_or_path": "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-4B/snapshots/1cfa9a7208912126459214e8b04321603b3df60c",
+        "resolved_path": "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-4B/snapshots/1cfa9a7208912126459214e8b04321603b3df60c",
+        "weight_files": [
+          {
+            "bytes": 3957900840,
+            "mtime_ns": 1791495921346848436,
+            "path": "model-00001-of-00003.safetensors"
+          },
+          {
+            "bytes": 3987450520,
+            "mtime_ns": 1791495919706883168,
+            "path": "model-00002-of-00003.safetensors"
+          },
+          {
+            "bytes": 99630640,
+            "mtime_ns": 1791495914188000049,
+            "path": "model-00003-of-00003.safetensors"
+          }
+        ]
+      }
+    },
+    "framing_protocol": {
+      "back": [
+        4
+      ],
+      "front": [
+        1,
+        3
+      ],
+      "plain_text": false,
+      "separator": "\n\n"
+    },
+    "gates": {
+      "max_logit_delta_max": 0.5,
+      "mean_full_vocab_kl_max": 0.01,
+      "native_and_reconstructed_exact_cache_advancement": true,
+      "suffix_wide_exact_argmax": true
+    },
+    "loaded_models": {
+      "receiver_backend": "flash_attention_2",
+      "receiver_dtype": "torch.bfloat16",
+      "source_backend": "flash_attention_2",
+      "source_dtype": "torch.bfloat16"
+    },
+    "paper": "arXiv:2609.32259v2 Appendix E.1",
+    "receiver_article_lengths": [
+      4096,
+      16384,
+      32768
+    ],
+    "receiver_model": {
+      "config_sha256": "b1897778395bb1795489a048ebde2e6d216eee21014ce9c18193d15f097454a6",
+      "path": "/home/ubuntu/.cache/huggingface/hub/models--mistralai--Ministral-3-14B-Instruct-2512-BF16/snapshots/62fe147ff09274aafff903249ac86f3e6c827a85"
+    },
+    "reference": "native split cache; identical suffix execution shape",
+    "runtime": {
+      "device_names": [
+        "NVIDIA H100 80GB HBM3",
+        "NVIDIA H100 80GB HBM3"
+      ],
+      "device_total_memory_bytes": [
+        85017624576,
+        85017624576
+      ],
+      "peer_access": true,
+      "protocol_deviations": [],
+      "selected_link": "NV18",
+      "topology": "\t\u001b[4mGPU0\tGPU1\tNIC0\tCPU Affinity\tNUMA Affinity\tGPU NUMA ID\u001b[0m\nGPU0\t X \tNV18\tPHB\t0-51\t0\t\tN/A\nGPU1\tNV18\t X \tPHB\t0-51\t0\t\tN/A\nNIC0\tPHB\tPHB\t X \t\t\t\t\n\nLegend:\n\n  X    = Self\n  SYS  = Connection traversing PCIe as well as the SMP interconnect between NUMA nodes (e.g., QPI/UPI)\n  NODE = Connection traversing PCIe as well as the interconnect between PCIe Host Bridges within a NUMA node\n  PHB  = Connection traversing PCIe as well as a PCIe Host Bridge (typically the CPU)\n  PXB  = Connection traversing multiple PCIe bridges (without traversing the PCIe Host Bridge)\n  PIX  = Connection traversing at most a single PCIe bridge\n  NV#  = Connection traversing a bonded set of # NVLinks\n\nNIC Legend:\n\n  NIC0: mlx5_0\n\n"
+    },
+    "source_model": {
+      "config_sha256": "8ba006f74fecfaaeb392872a60f4a480e7ec9860153d2e1b769ec81f9a147f8a",
+      "path": "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-4B/snapshots/1cfa9a7208912126459214e8b04321603b3df60c"
+    }
+  },
+  "controls": [
+    {
+      "backend": "flash_attention_2",
+      "batch_size": 2,
+      "dtype": "torch.bfloat16",
+      "expected_final_cache_length": 4110,
+      "expected_prefix_cache_length": 4098,
+      "gates": {
+        "exact_cache_lengths": true,
+        "max_logit_delta_max": 0.5,
+        "mean_full_vocab_kl_max": 0.01,
+        "suffix_wide_exact_argmax": true
+      },
+      "max_logit_delta": 0.0,
+      "mean_full_vocab_kl": 0.0,
+      "native_final_cache_length": 4110,
+      "native_prefix_cache_length": 4098,
+      "passed": true,
+      "receiver_article_tokens": 4096,
+      "reconstructed_final_cache_length": 4110,
+      "reconstructed_prefix_cache_length": 4098,
+      "reference": "native split prefix_cache followed by identical suffix_logits shape",
+      "suffix_tokens": 12,
+      "suffix_wide_exact_argmax": true
+    },
+    {
+      "backend": "flash_attention_2",
+      "batch_size": 2,
+      "dtype": "torch.bfloat16",
+      "expected_final_cache_length": 16398,
+      "expected_prefix_cache_length": 16386,
+      "gates": {
+        "exact_cache_lengths": true,
+        "max_logit_delta_max": 0.5,
+        "mean_full_vocab_kl_max": 0.01,
+        "suffix_wide_exact_argmax": true
+      },
+      "max_logit_delta": 0.0,
+      "mean_full_vocab_kl": 0.0,
+      "native_final_cache_length": 16398,
+      "native_prefix_cache_length": 16386,
+      "passed": true,
+      "receiver_article_tokens": 16384,
+      "reconstructed_final_cache_length": 16398,
+      "reconstructed_prefix_cache_length": 16386,
+      "reference": "native split prefix_cache followed by identical suffix_logits shape",
+      "suffix_tokens": 12,
+      "suffix_wide_exact_argmax": true
+    },
+    {
+      "backend": "flash_attention_2",
+      "batch_size": 2,
+      "dtype": "torch.bfloat16",
+      "expected_final_cache_length": 32782,
+      "expected_prefix_cache_length": 32770,
+      "gates": {
+        "exact_cache_lengths": true,
+        "max_logit_delta_max": 0.5,
+        "mean_full_vocab_kl_max": 0.01,
+        "suffix_wide_exact_argmax": true
+      },
+      "max_logit_delta": 0.0,
+      "mean_full_vocab_kl": 0.0,
+      "native_final_cache_length": 32782,
+      "native_prefix_cache_length": 32770,
+      "passed": true,
+      "receiver_article_tokens": 32768,
+      "reconstructed_final_cache_length": 32782,
+      "reconstructed_prefix_cache_length": 32770,
+      "reference": "native split prefix_cache followed by identical suffix_logits shape",
+      "suffix_tokens": 12,
+      "suffix_wide_exact_argmax": true
+    }
+  ],
+  "partial": false
+}

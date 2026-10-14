@@ -1,0 +1,32 @@
+{
+  "approval_sha256": "ceac5b09a090b88fbd00aa9b0cc268506f94d43dd5bca3adb542164ed207bb1d",
+  "command": [
+    "/home/ubuntu/cross-family-long-context-training-20261009/runtime-v3/bin/python",
+    "/home/ubuntu/cross-family-long-context-training-20261009/vjp-qualification-src-v1/gpu_lease_supervisor.py",
+    "--root",
+    "/home/ubuntu/cross-family-long-context-training-20261009",
+    "--manifest",
+    "/home/ubuntu/cross-family-long-context-training-20261009/vjp-qualification-phases-v1.json",
+    "--output",
+    "/home/ubuntu/cross-family-long-context-training-20261009/vjp-qualification-supervisor-v1"
+  ],
+  "experiment_split_read": false,
+  "numerical_qualification_only": true,
+  "parent_checkpoint_loaded": false,
+  "phase_manifest_sha256": "6cbda8048a330b21e0aca34aa4c5ab2fe4319129515669a8deca700cc66e694c",
+  "pid": 71971,
+  "prelaunch_sha256": "1f50ed696967912f069847e3e1cb44821ba9a3c9146c39e3babb4e10a131022b",
+  "qualification_command": [
+    "/home/ubuntu/cross-family-long-context-training-20261009/runtime-v3/bin/python",
+    "/home/ubuntu/cross-family-long-context-training-20261009/vjp-qualification-src-v1/vjp_qualification_runner_v1.py",
+    "--output",
+    "/home/ubuntu/cross-family-long-context-training-20261009/vjp-qualification-v1",
+    "--canonical-qualified-done",
+    "/home/ubuntu/cross-family-long-context-training-20261009/canonical-qualification-v3/DONE.json",
+    "--capacity-v7-failed",
+    "/home/ubuntu/cross-family-long-context-training-20261009/public-capacity-v7/FAILED.json"
+  ],
+  "schema": "vjp-qualification-launch/v1",
+  "source_manifest_sha256": "eaba2bf7d1b19838a120564d580fb90d3db13dc77e7aece3bbebf3b2a93d7d45",
+  "started": 1791620897.765303
+}

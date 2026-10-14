@@ -27,6 +27,7 @@ if str(DEMO) not in sys.path:
 
 from cache_exchange import ipc_released, remove_cache  # noqa: E402
 from chat import validate_chat_request  # noqa: E402
+from profiles import DEFAULT_PROFILE, PROFILES, get_profile  # noqa: E402
 
 
 class PrefillService:
@@ -43,6 +44,7 @@ class PrefillService:
                 "decoder_url must be an HTTP(S) server URL without embedded credentials"
             )
         self.worker = worker
+        self.profile = getattr(worker, "profile", get_profile())
         self.exchange = exchange
         self.decoder_url = decoder_url.rstrip("/")
         self.decoder_key = decoder_key
@@ -77,9 +79,9 @@ class PrefillService:
 
     def complete(self, payload):
         request = validate_chat_request(payload)
-        if request["model"] != "qwen3-32b" or "context" not in request:
+        if request["model"] != self.profile.served_model or "context" not in request:
             raise ValueError(
-                "this integration requires qwen3-32b, context and one user query"
+                f"this integration requires {self.profile.served_model}, context and one user query"
             )
         self.cleanup_expired()
         if len(getattr(self.worker, "ipc_owners", {})) >= 2:
@@ -138,7 +140,7 @@ class PrefillService:
             "id": "chatcmpl-" + uuid.uuid4().hex,
             "object": "chat.completion",
             "created": int(time.time()),
-            "model": "qwen3-32b",
+            "model": self.profile.served_model,
             "choices": [
                 {
                     "index": 0,
@@ -242,13 +244,35 @@ def main():
     parser.add_argument(
         "--transport", choices=("filesystem", "cuda-ipc"), default="filesystem"
     )
+    parser.add_argument(
+        "--profile",
+        choices=tuple(PROFILES),
+        default=os.environ.get("ONETRIANGLE_MODEL_PROFILE", DEFAULT_PROFILE),
+    )
+    parser.add_argument("--decoder-tp", type=int, choices=(1, 2, 4), default=1)
+    parser.add_argument("--source-path", type=Path)
+    parser.add_argument("--target-path", type=Path)
     args = parser.parse_args()
     key = os.getenv("ONETRIANGLE_PD_API_KEY")
     if args.host not in {"127.0.0.1", "::1", "localhost"} and not key:
         parser.error("set ONETRIANGLE_PD_API_KEY before binding beyond loopback")
-    from prefill_worker import PrefillWorker
+    if args.profile == DEFAULT_PROFILE:
+        if args.source_path or args.target_path or args.decoder_tp != 1:
+            parser.error("default V4 profile uses its pinned cache and one decoder GPU")
+        from prefill_worker import PrefillWorker
 
-    worker = PrefillWorker(args.checkpoint, transport=args.transport)
+        worker = PrefillWorker(args.checkpoint, transport=args.transport)
+    else:
+        from cross_family_worker import CrossFamilyPrefillWorker
+
+        worker = CrossFamilyPrefillWorker(
+            args.checkpoint,
+            profile=get_profile(args.profile),
+            transport=args.transport,
+            decoder_tp=args.decoder_tp,
+            source_path=args.source_path,
+            target_path=args.target_path,
+        )
     service = PrefillService(
         worker,
         args.exchange,

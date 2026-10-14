@@ -1,0 +1,137 @@
+{
+  "all_exact_normalized_correct": true,
+  "all_http_200": true,
+  "failed_request_ids": [],
+  "groups": [
+    {
+      "accuracy": 1.0,
+      "correct": 12,
+      "http_200": 12,
+      "median_http_ms": 126.16084422916174,
+      "median_worker_phases": {
+        "context_tokens": 513.0,
+        "decoder_request_ms": 118.68872493505478,
+        "imported_prefix_tokens": 0.0,
+        "request_ms": 123.50878771394491,
+        "target_prompt_tokens": 529.0
+      },
+      "mode": "normal",
+      "nominal_context_tokens": 512,
+      "requests": 12
+    },
+    {
+      "accuracy": 1.0,
+      "correct": 12,
+      "http_200": 12,
+      "median_http_ms": 172.00011294335127,
+      "median_worker_phases": {
+        "context_tail_tokens": 1.0,
+        "context_tokens": 513.0,
+        "decoder_request_ms": 107.88167454302311,
+        "imported_prefix_tokens": 512.0,
+        "publish_ms": 7.792734540998936,
+        "request_ms": 169.09381467849016,
+        "source_prefill_and_map_ms": 47.78344137594104,
+        "source_tokens": 537.5,
+        "target_prompt_tokens": 17.0
+      },
+      "mode": "onetriangle",
+      "nominal_context_tokens": 512,
+      "requests": 12
+    },
+    {
+      "accuracy": 1.0,
+      "correct": 12,
+      "http_200": 12,
+      "median_http_ms": 332.91084319353104,
+      "median_worker_phases": {
+        "context_tokens": 2049.0,
+        "decoder_request_ms": 312.9175421781838,
+        "imported_prefix_tokens": 0.0,
+        "request_ms": 329.9589226953685,
+        "target_prompt_tokens": 2065.0
+      },
+      "mode": "normal",
+      "nominal_context_tokens": 2048,
+      "requests": 12
+    },
+    {
+      "accuracy": 1.0,
+      "correct": 12,
+      "http_200": 12,
+      "median_http_ms": 242.1599766239524,
+      "median_worker_phases": {
+        "context_tail_tokens": 1.0,
+        "context_tokens": 2049.0,
+        "decoder_request_ms": 110.39629625156522,
+        "imported_prefix_tokens": 2048.0,
+        "publish_ms": 9.317765943706036,
+        "request_ms": 239.0733677893877,
+        "source_prefill_and_map_ms": 100.89705465361476,
+        "source_tokens": 2073.5,
+        "target_prompt_tokens": 17.0
+      },
+      "mode": "onetriangle",
+      "nominal_context_tokens": 2048,
+      "requests": 12
+    },
+    {
+      "accuracy": 1.0,
+      "correct": 12,
+      "http_200": 12,
+      "median_http_ms": 1058.080531656742,
+      "median_worker_phases": {
+        "context_tokens": 7505.0,
+        "decoder_request_ms": 995.0639214366674,
+        "imported_prefix_tokens": 0.0,
+        "request_ms": 1054.3521330691874,
+        "target_prompt_tokens": 7520.5
+      },
+      "mode": "normal",
+      "nominal_context_tokens": 7500,
+      "requests": 12
+    },
+    {
+      "accuracy": 1.0,
+      "correct": 12,
+      "http_200": 12,
+      "median_http_ms": 581.1426187865436,
+      "median_worker_phases": {
+        "context_tail_tokens": 1.0,
+        "context_tokens": 7505.0,
+        "decoder_request_ms": 126.7667687498033,
+        "imported_prefix_tokens": 7504.0,
+        "publish_ms": 14.464853331446648,
+        "request_ms": 577.9463038779795,
+        "source_prefill_and_map_ms": 375.0893925316632,
+        "source_tokens": 7529.0,
+        "target_prompt_tokens": 17.0
+      },
+      "mode": "onetriangle",
+      "nominal_context_tokens": 7500,
+      "requests": 12
+    }
+  ],
+  "latency_ratios": [
+    {
+      "nominal_context_tokens": 512,
+      "normal_over_onetriangle_http_ratio": 0.7334927987559704
+    },
+    {
+      "nominal_context_tokens": 2048,
+      "normal_over_onetriangle_http_ratio": 1.3747558446064136
+    },
+    {
+      "nominal_context_tokens": 7500,
+      "normal_over_onetriangle_http_ratio": 1.820689960523064
+    }
+  ],
+  "measured_requests": 72,
+  "measurement": "complete sequential HTTP request latency; not streamed TTFT or throughput",
+  "preparation_sha256": "6fe43ef5fbf4086152aac2c0805e8226250ddf82f3a644c931570e9089e13f05",
+  "profile": "llama8b-to-qwen72b",
+  "requests_sha256": "4e8cdcdf489bd1a1c16d98384dd18c58d2e2b3266a388f66a9d49cc7fe0403aa",
+  "schema": "onetriangle.cross-family-benchmark.v1",
+  "warmup_sha256": "6e1a810197701726d5601d2f40da94a898e93b8aa63bec70bada824d24a6f876",
+  "warmups_excluded": 2
+}

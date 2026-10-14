@@ -1,0 +1,9 @@
+{
+  "gpu_work_launched": false,
+  "schema": "evaluation-source-deployment/v1",
+  "scientific_cases_read": false,
+  "source_files": 110,
+  "source_manifest_sha256": "a57245646a271cbf92d15378dba8cd31460e6498e8195afcacaf734fd4fb143b",
+  "source_text_only": true,
+  "started_at": 1791622988.6655176
+}

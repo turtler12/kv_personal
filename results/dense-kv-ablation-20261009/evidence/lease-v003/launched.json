@@ -1,0 +1,20 @@
+{
+  "pid": 3207698,
+  "supervisor_pid": 3207693,
+  "gpus": [
+    3
+  ],
+  "command": [
+    "/home/ubuntu/dense-latent-replication-20261008/runtime/bin/python",
+    "-u",
+    "/home/ubuntu/dense-kv-ablation-20261009/source-v003/dense_kv_ablation.py",
+    "--pilot",
+    "/home/ubuntu/dense-ladder-20261008/campaign-pilot-v004",
+    "--models",
+    "/home/ubuntu/dense-ladder-20261008/models.json",
+    "--output",
+    "/home/ubuntu/dense-kv-ablation-20261009/run-v003"
+  ],
+  "started": 1791597151.138402,
+  "max_hours": 2.0
+}

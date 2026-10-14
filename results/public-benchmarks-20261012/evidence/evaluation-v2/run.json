@@ -1,0 +1,47 @@
+{
+  "checkpoint_sha256": "6862f4c1a5b83dfe325a73ba066155d4b8ba02c0af4d4667dcfe47124f03cad2",
+  "manifest_sha256": "0a6335c411442989af726737abd1c5f7a7136986ed4bf2af394707ed36eeb983",
+  "models": {
+    "source": {
+      "repo": "NousResearch/Meta-Llama-3.1-8B-Instruct",
+      "revision": "d10aef7999a2b5ba950ab3974312feeedbfe0b77"
+    },
+    "target": {
+      "repo": "Qwen/Qwen2.5-72B-Instruct",
+      "revision": "1793d8dc84ca3da170f80213bdb82b082f9a65c0"
+    }
+  },
+  "rank": 64,
+  "schema": "public-cross-family-qa/v1",
+  "source_code_sha256": {
+    "research/paper_replication/benchmark_qa.py": "d849ec6704beb81b799d1d4cad9ed6babb56bbdb8d8af0a86c065e95e8e7eeb0",
+    "research/public_cross_family_benchmark.py": "47355e266e5a349e1397e36cbe79720f303224384b179b665bf271f7bf720191",
+    "research/router/research/real_kv_transfer/cross_family_acceptance.py": "337281c5525b40196deabf433325b030847c8668c2a5fc2e052a3b5a8ae0f1d5",
+    "research/router/research/real_kv_transfer/cross_family_alignment.py": "bad4875b73f36da606e8fc2e037740bf1d9e918fe1b7d1cd016649cfa7bc900e",
+    "research/router/research/real_kv_transfer/cross_family_alignment_fast.py": "112e25621400919c1a8bbd1d37f13d37ff84c8191d3c7385f413e03c3e8f8bf2",
+    "research/router/research/real_kv_transfer/cross_family_fast_pipeline.py": "8c12f166378dfe4e7fc0ba80daefc90804d7532b047536928e1909d1e3097e07",
+    "research/router/research/real_kv_transfer/cross_family_layer_pipeline.py": "1aaab32b3e32ba5965fffec44c457e75f0aabf5080a3061deeedfd56a139e49c",
+    "research/router/research/real_kv_transfer/cross_family_multigpu.py": "0b8b851da77f2a998543ebca55f967644cf02cd5f64e72e743db9f1b003186d6",
+    "research/router/research/real_kv_transfer/cross_family_optimized.py": "e8569000e0697d73706a160a71a287d121f3e8a14a8b8a190a4b4a8c3e03630d",
+    "research/router/research/real_kv_transfer/cross_family_pipeline_experiment.py": "8ab26bed8af2d87a508dc62a84e71921f314109d9617f5bb44bd94ed7d245702",
+    "research/router/research/real_kv_transfer/cross_family_prefill.py": "7d806b59b98a90b94541538e634229170243e12e37adcd428eba36df53b1d32c",
+    "research/router/research/real_kv_transfer/cross_family_preprocessing.py": "8d2c3cda88936532a31da7cb2b50f605ba1498fef2339559c477f52cba6a78aa",
+    "research/router/research/real_kv_transfer/cross_family_receiver.py": "2494e2cc5ca837772f03caffa9cf001203609401e5c553e0d98853304048e8a4",
+    "research/router/research/real_kv_transfer/cross_family_receiver_speed.py": "1efc404fb8e4cba8a9f3813c5e61780fa59de95412ed7cff799661317670db84",
+    "research/router/research/real_kv_transfer/cross_family_scale.py": "00b18dd978ab337c4365fb31886a74eadeac4f483451934ca3744bffe64e83a2",
+    "research/router/research/real_kv_transfer/cross_family_scale72.py": "6db95e58e5124d66756d5ba93ebaab81566b38efb1332b92412fc3cf0f8f1130",
+    "research/router/research/real_kv_transfer/cross_family_scale_data.py": "7ab127f23eee0b936fba6dab54192fed522621d493e1d57f15874bc1f839d48a",
+    "research/router/research/real_kv_transfer/cross_family_scale_eval.py": "b8dd586bf443babb21a2a315d8dba6aa0a179f12ea69873cffa3bb45d04c950d",
+    "research/router/research/real_kv_transfer/cross_family_sparse_experiment.py": "bf1f0669e67695dab4b64698b3a2845438a88a3bf8af7c0e65174468f5e66c72",
+    "research/router/research/real_kv_transfer/cross_family_speed_experiments.py": "81887e2e7e807995012123fba9f712e0cc4f2257e972a6632a9c7f03601ea15d",
+    "research/router/research/real_kv_transfer/cross_family_training.py": "1930673d7430f5f818bdf00a8a88591aa31265b2373e0bb9907e8e36a9c6ed29",
+    "research/router/research/real_kv_transfer/cross_family_transport.py": "c21001fccb4a1e3c2839d6bb1d3bbf31fe1ce334a7bd5dcbebd6950b944eba20",
+    "research/router/research/real_kv_transfer/longbench_v2.py": "63528995617fa04842efd482e2379a3d540e121780a2c01cf76cb2a7c1b254eb",
+    "research/router/research/real_kv_transfer/ruler_recall.py": "f9fa0ae80f92ce00c873d24c9ec50f042c6668a182959a68c5697ef12e1f2f21"
+  },
+  "source_path": "/home/ubuntu/kv-public-benchmarks-20261012/models/models--NousResearch--Meta-Llama-3.1-8B-Instruct/snapshots/d10aef7999a2b5ba950ab3974312feeedbfe0b77",
+  "target_path": "/home/ubuntu/kv-public-benchmarks-20261012/models/models--Qwen--Qwen2.5-72B-Instruct/snapshots/1793d8dc84ca3da170f80213bdb82b082f9a65c0",
+  "timing": "instrumented synchronized stage timings; total_first_logit_ms includes source capture and transfer; not serving SLA",
+  "torch": "2.7.0",
+  "transformers": "4.57.3"
+}

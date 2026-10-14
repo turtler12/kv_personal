@@ -1,0 +1,115 @@
+{
+  "examples": [
+    {
+      "control_first_tokens": {
+        "cache_zero": 12846,
+        "native": 35430,
+        "no_context": 12846,
+        "transferred": 24851
+      },
+      "dataset": "synthetic-engineering",
+      "first_token_agreement": false,
+      "generated_tokens": 3,
+      "id": "engineering-eval-0",
+      "latency_seconds": {
+        "folded_mapping_and_transfer": 0.04013826500158757,
+        "native_cache_injection": 0.011720684997271746,
+        "native_receiver_prefill_to_first_logits": 0.026066971011459827,
+        "receiver_question_to_first_logits": 0.03981852304423228,
+        "sender_prefill_and_cpu_capture": 0.030833013006486,
+        "transfer_total": 0.1225104860495776
+      },
+      "native_output": "Green</s>",
+      "output": "Blue.</s>",
+      "raw_first_logits_kl": 6.954765796661377,
+      "receiver_context_tokens": 23,
+      "sender_context_tokens": 23
+    },
+    {
+      "control_first_tokens": {
+        "cache_zero": 12846,
+        "native": 86177,
+        "no_context": 12846,
+        "transferred": 24851
+      },
+      "dataset": "synthetic-engineering",
+      "first_token_agreement": false,
+      "generated_tokens": 2,
+      "id": "engineering-eval-1",
+      "latency_seconds": {
+        "folded_mapping_and_transfer": 0.03997882397379726,
+        "native_cache_injection": 0.011809701973106712,
+        "native_receiver_prefill_to_first_logits": 0.023492630978580564,
+        "receiver_question_to_first_logits": 0.025033604993950576,
+        "sender_prefill_and_cpu_capture": 0.02732932398794219,
+        "transfer_total": 0.10415145492879674
+      },
+      "native_output": "Yellow</s>",
+      "output": "Blue</s>",
+      "raw_first_logits_kl": 7.499375343322754,
+      "receiver_context_tokens": 23,
+      "sender_context_tokens": 23
+    }
+  ],
+  "metadata": {
+    "arguments": {
+      "capture_cache_dir": null,
+      "checkpoint_every": 25,
+      "covariance_epsilon": 1e-06,
+      "data": "/home/ubuntu/kv-paper-replication-20261008/data/heterofold-engineering.jsonl",
+      "epochs": 1,
+      "eval_size": 2,
+      "grad_clip": 1.0,
+      "heldout_size": 2,
+      "layer_end": null,
+      "layer_start": 0,
+      "learning_rate": 0.0003,
+      "loss_epsilon": 1e-08,
+      "max_new_tokens": 8,
+      "output_dir": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-engineering-v002",
+      "plain_text": false,
+      "rank": 16,
+      "receiver_device": "cuda:1",
+      "receiver_model": "/home/ubuntu/.cache/huggingface/hub/models--mistralai--Ministral-3-14B-Instruct-2512-BF16/snapshots/62fe147ff09274aafff903249ac86f3e6c827a85",
+      "resume": true,
+      "seed": 17,
+      "sender_device": "cuda:0",
+      "sender_model": "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-4B/snapshots/1cfa9a7208912126459214e8b04321603b3df60c",
+      "separator": "\n\n",
+      "stage": "all",
+      "token_sample_cap": null,
+      "train_size": 2,
+      "weight_decay": 0.0001
+    },
+    "deviations": [
+      "train_size=2 (paper=1600)",
+      "heldout_size=2 (paper=400)",
+      "epochs=1 (paper=4)"
+    ],
+    "direction": "Qwen3-4B -> Ministral-3-14B",
+    "geometry": {
+      "offsets": [
+        -4,
+        0,
+        4
+      ],
+      "rank": 16,
+      "receiver_layers": 40,
+      "receiver_width": 1024,
+      "source_layers": 36,
+      "source_width": 1024
+    },
+    "method": "HeteroFold",
+    "paper": "arXiv:2609.32259v2",
+    "prompt_protocol": "raw context cache; receiver-native chat front/back and separator+question processed natively; no gold answers",
+    "receiver_chat_framing": {
+      "back": [
+        4
+      ],
+      "front": [
+        1,
+        3
+      ]
+    }
+  }
+}

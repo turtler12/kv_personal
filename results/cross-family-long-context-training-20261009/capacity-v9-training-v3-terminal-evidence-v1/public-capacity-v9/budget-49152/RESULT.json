@@ -1,0 +1,646 @@
+{
+  "allocator_expandable_segments": true,
+  "attention_recompute_enabled": true,
+  "budget": 49152,
+  "canonical_method_only": true,
+  "capacity_matrix": {
+    "budgets": [
+      8192,
+      16384,
+      32768,
+      49152,
+      65536
+    ],
+    "canonical_token_chunk_size": 1024,
+    "contexts_per_budget": 4,
+    "full_objective_updates_per_budget": 1,
+    "optimizer_steps_per_budget": 2,
+    "questions_per_context": 8,
+    "questions_per_full_update": 32,
+    "supervised_tokens_per_full_update": 64
+  },
+  "capacity_only": true,
+  "cuda_peak_memory": {
+    "0": {
+      "allocated_bytes": 31576446464,
+      "reserved_bytes": 32176603136
+    },
+    "1": {
+      "allocated_bytes": 34036231168,
+      "reserved_bytes": 35515269120
+    },
+    "2": {
+      "allocated_bytes": 34652317184,
+      "reserved_bytes": 35909533696
+    },
+    "3": {
+      "allocated_bytes": 34652317184,
+      "reserved_bytes": 35909533696
+    },
+    "4": {
+      "allocated_bytes": 34652317184,
+      "reserved_bytes": 35909533696
+    },
+    "5": {
+      "allocated_bytes": 34652317184,
+      "reserved_bytes": 35909533696
+    },
+    "6": {
+      "allocated_bytes": 32695723520,
+      "reserved_bytes": 34141634560
+    },
+    "7": {
+      "allocated_bytes": 35187156480,
+      "reserved_bytes": 36639342592
+    }
+  },
+  "detached_receiver_cache_vjp": true,
+  "experiment_split_read": false,
+  "fixed_qwen_mlp_chunking": false,
+  "full_objective_updates": 1,
+  "full_update": {
+    "done_sha256": "030629924bb281531e1f4a290526397750f4c3b8120dfe33ce401136d6daad8d",
+    "report": {
+      "allocator_cache_cleared_between_budgets": false,
+      "allocator_expandable_segments": true,
+      "attention_recompute_counters": {
+        "checkpointed_calls": 2560,
+        "delegated_calls": 320,
+        "kernel_forward_calls": 2560,
+        "kernel_recompute_calls": 2560,
+        "masked_calls": 2560,
+        "wrapper_calls": 2880
+      },
+      "attention_recompute_enabled": true,
+      "attention_recompute_policy": {
+        "alias": "sdpa_recompute_kv",
+        "checkpoint_boundary": "attention-interface-after-cache-update",
+        "checkpoint_use_reentrant": false,
+        "dropout": 0.0,
+        "kernel": "transformers.integrations.sdpa_attention.sdpa_attention_forward",
+        "kernel_source_sha256": "1552320f53db8dcb5ca6364eb2ae2bba23552e6c3171d6eadc9970663ca5d5b6",
+        "module_source_sha256": "1e6054688156ebcd0cbe54ba07aaab5e0174e24ac588be1e161f3b809981dde3",
+        "schema": "scale72-attention-recompute-policy/v1",
+        "scope": "qwen-target-only",
+        "transformers_version": "4.57.3"
+      },
+      "canonical_method_only": true,
+      "capacity_only": true,
+      "cpu_capture_policy": "on-demand; no capture list; the prior loop item may overlap the next capture",
+      "cuda_peak_memory": {
+        "0": {
+          "allocated_bytes": 31576446464,
+          "reserved_bytes": 32176603136
+        },
+        "1": {
+          "allocated_bytes": 34036231168,
+          "reserved_bytes": 35515269120
+        },
+        "2": {
+          "allocated_bytes": 34652317184,
+          "reserved_bytes": 35909533696
+        },
+        "3": {
+          "allocated_bytes": 34652317184,
+          "reserved_bytes": 35909533696
+        },
+        "4": {
+          "allocated_bytes": 34652317184,
+          "reserved_bytes": 35909533696
+        },
+        "5": {
+          "allocated_bytes": 34652317184,
+          "reserved_bytes": 35909533696
+        },
+        "6": {
+          "allocated_bytes": 32695723520,
+          "reserved_bytes": 34141634560
+        },
+        "7": {
+          "allocated_bytes": 35187156480,
+          "reserved_bytes": 36639342592
+        }
+      },
+      "detached_cache_vjp_counters": {
+        "cotangent_tensors_cpu": 5120,
+        "live_mapper_chunks": 0,
+        "mapper_replay_chunks": 122880,
+        "mapper_vjp_calls": 122880,
+        "max_live_mapper_chunks": 1,
+        "receiver_backward_calls": 32,
+        "receiver_leaf_groups": 2560,
+        "receiver_leaf_tensors": 5120
+      },
+      "detached_cache_vjp_policy": {
+        "cotangent_storage": "detached-cpu-original-dtype",
+        "mapper_replay": "exact-canonical-mapper-to-kv-transform",
+        "max_live_mapper_chunk_graphs": 1,
+        "model_placement_change": false,
+        "native_baseline_change": false,
+        "receiver_backward": "autograd-grad-cache-leaves-only",
+        "receiver_cache": "detached-bf16-key-value-leaves",
+        "replay_order": "reverse-layer-reverse-token-chunk",
+        "schema": "scale72-detached-receiver-cache-vjp/v1",
+        "source_offload": false,
+        "token_chunk_size": 1024
+      },
+      "detached_cache_vjp_validated": true,
+      "detached_receiver_cache_vjp": true,
+      "elapsed_seconds": 3144.9071094989777,
+      "experiment_split_read": false,
+      "fixed_qwen_mlp_chunking": false,
+      "frozen_model_gradients_absent": true,
+      "frozen_parameter_verification": "in-process version/storage metadata; no full-model CPU copy",
+      "frozen_parameter_versions_unchanged": true,
+      "kind": "full_four_context_update_with_resident_moments",
+      "legacy_parity_claimed": false,
+      "metrics": {
+        "ce": 15.180466443300247,
+        "contexts": 4,
+        "gradient_norm": 8.054949760437012,
+        "hinge": 2.84521484375,
+        "loss": 15.708894629825954,
+        "mse": 4.878134043014143,
+        "questions": 32,
+        "supervised_tokens": 64
+      },
+      "model_state_copied_to_cpu": false,
+      "moments_resident_during_capture_and_backward": true,
+      "optimizer_state_after": {
+        "moment_bytes": 251658240,
+        "parameters": {
+          "down": {
+            "device": "cuda:0",
+            "finite": true,
+            "moment_bytes": 167772160,
+            "parameter_shape": [
+              80,
+              4096,
+              64
+            ],
+            "step": 2
+          },
+          "up": {
+            "device": "cuda:0",
+            "finite": true,
+            "moment_bytes": 83886080,
+            "parameter_shape": [
+              80,
+              64,
+              2048
+            ],
+            "step": 2
+          }
+        },
+        "state_entries": 2
+      },
+      "optimizer_state_before": {
+        "moment_bytes": 251658240,
+        "parameters": {
+          "down": {
+            "device": "cuda:0",
+            "finite": true,
+            "moment_bytes": 167772160,
+            "parameter_shape": [
+              80,
+              4096,
+              64
+            ],
+            "step": 1
+          },
+          "up": {
+            "device": "cuda:0",
+            "finite": true,
+            "moment_bytes": 83886080,
+            "parameter_shape": [
+              80,
+              64,
+              2048
+            ],
+            "step": 1
+          }
+        },
+        "state_entries": 2
+      },
+      "parent_checkpoint_loaded": false,
+      "placement_policy": {
+        "bf16_reduced_precision_reduction": true,
+        "contiguous_layer_ranges": true,
+        "embedding_device": 1,
+        "mapper_device": "cuda:0",
+        "native_qwen_mlp": true,
+        "norm_and_head_device": 7,
+        "placement_change_only": true,
+        "source_device_map": {
+          "": 0
+        },
+        "target_device_map": {
+          "lm_head": 7,
+          "model.embed_tokens": 1,
+          "model.layers.0": 1,
+          "model.layers.1": 1,
+          "model.layers.10": 2,
+          "model.layers.11": 2,
+          "model.layers.12": 2,
+          "model.layers.13": 2,
+          "model.layers.14": 2,
+          "model.layers.15": 2,
+          "model.layers.16": 2,
+          "model.layers.17": 2,
+          "model.layers.18": 2,
+          "model.layers.19": 2,
+          "model.layers.2": 1,
+          "model.layers.20": 2,
+          "model.layers.21": 2,
+          "model.layers.22": 3,
+          "model.layers.23": 3,
+          "model.layers.24": 3,
+          "model.layers.25": 3,
+          "model.layers.26": 3,
+          "model.layers.27": 3,
+          "model.layers.28": 3,
+          "model.layers.29": 3,
+          "model.layers.3": 1,
+          "model.layers.30": 3,
+          "model.layers.31": 3,
+          "model.layers.32": 3,
+          "model.layers.33": 3,
+          "model.layers.34": 4,
+          "model.layers.35": 4,
+          "model.layers.36": 4,
+          "model.layers.37": 4,
+          "model.layers.38": 4,
+          "model.layers.39": 4,
+          "model.layers.4": 1,
+          "model.layers.40": 4,
+          "model.layers.41": 4,
+          "model.layers.42": 4,
+          "model.layers.43": 4,
+          "model.layers.44": 4,
+          "model.layers.45": 4,
+          "model.layers.46": 5,
+          "model.layers.47": 5,
+          "model.layers.48": 5,
+          "model.layers.49": 5,
+          "model.layers.5": 1,
+          "model.layers.50": 5,
+          "model.layers.51": 5,
+          "model.layers.52": 5,
+          "model.layers.53": 5,
+          "model.layers.54": 5,
+          "model.layers.55": 5,
+          "model.layers.56": 5,
+          "model.layers.57": 5,
+          "model.layers.58": 6,
+          "model.layers.59": 6,
+          "model.layers.6": 1,
+          "model.layers.60": 6,
+          "model.layers.61": 6,
+          "model.layers.62": 6,
+          "model.layers.63": 6,
+          "model.layers.64": 6,
+          "model.layers.65": 6,
+          "model.layers.66": 6,
+          "model.layers.67": 6,
+          "model.layers.68": 6,
+          "model.layers.69": 7,
+          "model.layers.7": 1,
+          "model.layers.70": 7,
+          "model.layers.71": 7,
+          "model.layers.72": 7,
+          "model.layers.73": 7,
+          "model.layers.74": 7,
+          "model.layers.75": 7,
+          "model.layers.76": 7,
+          "model.layers.77": 7,
+          "model.layers.78": 7,
+          "model.layers.79": 7,
+          "model.layers.8": 1,
+          "model.layers.9": 1,
+          "model.norm": 7
+        },
+        "target_layer_counts": [
+          10,
+          12,
+          12,
+          12,
+          12,
+          11,
+          11
+        ]
+      },
+      "primed_moment_storages_retained": true,
+      "rebalanced_receiver_placement": true,
+      "reservation_sha256": "4a28a2c4197d66075e82ed48c4433ae1817adf278f52d04e767d696a5abae023",
+      "runtime_binding_unchanged": true,
+      "schema_version": "long-context-public-capacity/v9",
+      "scientific_quality_result": false,
+      "status": "complete",
+      "synthetic_cases_from_this_script_only": true,
+      "training_admissible": false,
+      "update": 2
+    },
+    "result_sha256": "ecb7678ffcd0fcfce16cff00839455af159b8839fe920add1172f3fd75e7436a"
+  },
+  "geometry": {
+    "base_id_sha256": "240488835aa42dc4bafc6d6fc0716633bf5086c36c15d10621f46d3ab8b8fe96",
+    "case_text_exported": false,
+    "context_rows": [
+      {
+        "context_name": "original",
+        "max_new_tokens": 8,
+        "max_question_suffix_tokens": 16,
+        "next_padding_unit_tokens": 8,
+        "permutation_sha256": "06d508208daa2a96f1fbcbf993aa19804afc3c02492ebbd3303e47b611fd87da",
+        "source_token_hash": "548cd0f2494e63afdcca083f46e4db9ae772e57a50dc61e3dcb68cdf87e3d8f5",
+        "source_tokens": 49151,
+        "target_prefix_tokens": 49127,
+        "target_token_hash": "fecceff1dd5b060b65cab15c873bbc1fe9f40da9d002201f4f1904c91d90aa21",
+        "unused_budget_tokens": 1
+      },
+      {
+        "context_name": "counterfactual",
+        "max_new_tokens": 8,
+        "max_question_suffix_tokens": 16,
+        "next_padding_unit_tokens": 8,
+        "permutation_sha256": "06d508208daa2a96f1fbcbf993aa19804afc3c02492ebbd3303e47b611fd87da",
+        "source_token_hash": "6533bffeca2fe51a76e1a47a37ce2bb4c960166f9780d08e73381bb05e297f09",
+        "source_tokens": 49151,
+        "target_prefix_tokens": 49127,
+        "target_token_hash": "b1168c2adab4e68af315e0bc7307a3a6f6a07430cfd8a3e1e41346c5bbcbdea3",
+        "unused_budget_tokens": 1
+      },
+      {
+        "context_name": "permuted",
+        "max_new_tokens": 8,
+        "max_question_suffix_tokens": 16,
+        "next_padding_unit_tokens": 8,
+        "permutation_sha256": "06d508208daa2a96f1fbcbf993aa19804afc3c02492ebbd3303e47b611fd87da",
+        "source_token_hash": "2e399a1ea251f23872b17d7880358c8f8d2007599a78855eba5af22937a67127",
+        "source_tokens": 49151,
+        "target_prefix_tokens": 49127,
+        "target_token_hash": "66107e863174ad9e2b335c313c38d595d62b7945b7fa39fc6a5279056633f1d3",
+        "unused_budget_tokens": 1
+      },
+      {
+        "context_name": "permuted_counterfactual",
+        "max_new_tokens": 8,
+        "max_question_suffix_tokens": 16,
+        "next_padding_unit_tokens": 8,
+        "permutation_sha256": "06d508208daa2a96f1fbcbf993aa19804afc3c02492ebbd3303e47b611fd87da",
+        "source_token_hash": "727676a566c6cfe3d0bd63c0f207ea3ae5345fb88bd6232f993866814645d9b3",
+        "source_tokens": 49151,
+        "target_prefix_tokens": 49127,
+        "target_token_hash": "6742109d135ac7657df2c4d634f7881fbde02ca2a6c0332133ac03f9f2f57101",
+        "unused_budget_tokens": 1
+      }
+    ],
+    "contexts": 4,
+    "factual_identity_sha256": [
+      "883e10489ffc95f8f010416571c14307a60908c6ea025c7f2ead522fcc03a0a4",
+      "fb17c1db6d6b175a26c6013024b8c7a65b5305a1fa52f69c08f5d0ad32d87503"
+    ],
+    "generated_contexts_sha256": "317322b558c52db7b7754081c1a12e46c42e32afb878906e5dfe05ba111388b7",
+    "input_token_arrays_exported": false,
+    "questions": 32,
+    "supervised_tokens": 64,
+    "total_token_budget": 49152
+  },
+  "legacy_parity_claimed": false,
+  "metrics": {
+    "ce": 15.180466443300247,
+    "contexts": 4,
+    "gradient_norm": 8.054949760437012,
+    "hinge": 2.84521484375,
+    "loss": 15.708894629825954,
+    "mse": 4.878134043014143,
+    "questions": 32,
+    "supervised_tokens": 64
+  },
+  "moments_resident_during_capture_and_backward": true,
+  "optimizer": {
+    "eps": 1e-06,
+    "foreach": false,
+    "lr": 3.75e-06,
+    "weight_decay": 0.001
+  },
+  "optimizer_priming": {
+    "done_sha256": "3ef38454be5ba0ac6a22513ad103aa19297c8b9fd3f65fc87e157477feed0103",
+    "report": {
+      "allocator_expandable_segments": true,
+      "attention_recompute_enabled": true,
+      "canonical_method_only": true,
+      "capacity_only": true,
+      "cuda_peak_memory": {
+        "0": {
+          "allocated_bytes": 19437594112,
+          "reserved_bytes": 27919384576
+        },
+        "1": {
+          "allocated_bytes": 20062150656,
+          "reserved_bytes": 30419189760
+        },
+        "2": {
+          "allocated_bytes": 21081473024,
+          "reserved_bytes": 31123832832
+        },
+        "3": {
+          "allocated_bytes": 21081473024,
+          "reserved_bytes": 31123832832
+        },
+        "4": {
+          "allocated_bytes": 21081473024,
+          "reserved_bytes": 31123832832
+        },
+        "5": {
+          "allocated_bytes": 21081473024,
+          "reserved_bytes": 31123832832
+        },
+        "6": {
+          "allocated_bytes": 19326103552,
+          "reserved_bytes": 29358030848
+        },
+        "7": {
+          "allocated_bytes": 21817536512,
+          "reserved_bytes": 31853641728
+        }
+      },
+      "detached_receiver_cache_vjp": true,
+      "elapsed_seconds": 0.2042391300201416,
+      "experiment_split_read": false,
+      "fixed_qwen_mlp_chunking": false,
+      "kind": "zero_gradient_optimizer_priming",
+      "legacy_parity_claimed": false,
+      "method": "real-zero-gradient-adamw-step",
+      "model_forward_or_backward_performed": false,
+      "optimizer_state": {
+        "moment_bytes": 251658240,
+        "parameters": {
+          "down": {
+            "device": "cuda:0",
+            "finite": true,
+            "moment_bytes": 167772160,
+            "parameter_shape": [
+              80,
+              4096,
+              64
+            ],
+            "step": 1
+          },
+          "up": {
+            "device": "cuda:0",
+            "finite": true,
+            "moment_bytes": 83886080,
+            "parameter_shape": [
+              80,
+              64,
+              2048
+            ],
+            "step": 1
+          }
+        },
+        "state_entries": 2
+      },
+      "optimizer_step": 1,
+      "parent_checkpoint_loaded": false,
+      "post_priming_parameter_sha256": {
+        "down": "877d1d86a7db54ccdb34671554bfe966a2835af205d39da8f49c541c29ae3f92",
+        "up": "d3437e5169da3ba8ae4b03ebef23aa3126c993147da56eff5fb584ea51462d4d"
+      },
+      "rebalanced_receiver_placement": true,
+      "reservation_sha256": "7132a01544a842ad92f6210e08147b021d2c0ee213d7a79a72447734cb1d1b62",
+      "schema_version": "long-context-public-capacity/v9",
+      "scientific_quality_result": false,
+      "status": "complete",
+      "synthetic_cases_from_this_script_only": true,
+      "training_admissible": false,
+      "update": 1,
+      "weight_decay_applied_to_random_residual": true,
+      "zero_moments_verified": true
+    },
+    "result_sha256": "3655227749718eb53b29cf1c9ad00e12201d2e0af4514e13654d5d79e8a84a78"
+  },
+  "optimizer_steps": 2,
+  "parent_checkpoint_loaded": false,
+  "placement_policy": {
+    "bf16_reduced_precision_reduction": true,
+    "contiguous_layer_ranges": true,
+    "embedding_device": 1,
+    "mapper_device": "cuda:0",
+    "native_qwen_mlp": true,
+    "norm_and_head_device": 7,
+    "placement_change_only": true,
+    "source_device_map": {
+      "": 0
+    },
+    "target_device_map": {
+      "lm_head": 7,
+      "model.embed_tokens": 1,
+      "model.layers.0": 1,
+      "model.layers.1": 1,
+      "model.layers.10": 2,
+      "model.layers.11": 2,
+      "model.layers.12": 2,
+      "model.layers.13": 2,
+      "model.layers.14": 2,
+      "model.layers.15": 2,
+      "model.layers.16": 2,
+      "model.layers.17": 2,
+      "model.layers.18": 2,
+      "model.layers.19": 2,
+      "model.layers.2": 1,
+      "model.layers.20": 2,
+      "model.layers.21": 2,
+      "model.layers.22": 3,
+      "model.layers.23": 3,
+      "model.layers.24": 3,
+      "model.layers.25": 3,
+      "model.layers.26": 3,
+      "model.layers.27": 3,
+      "model.layers.28": 3,
+      "model.layers.29": 3,
+      "model.layers.3": 1,
+      "model.layers.30": 3,
+      "model.layers.31": 3,
+      "model.layers.32": 3,
+      "model.layers.33": 3,
+      "model.layers.34": 4,
+      "model.layers.35": 4,
+      "model.layers.36": 4,
+      "model.layers.37": 4,
+      "model.layers.38": 4,
+      "model.layers.39": 4,
+      "model.layers.4": 1,
+      "model.layers.40": 4,
+      "model.layers.41": 4,
+      "model.layers.42": 4,
+      "model.layers.43": 4,
+      "model.layers.44": 4,
+      "model.layers.45": 4,
+      "model.layers.46": 5,
+      "model.layers.47": 5,
+      "model.layers.48": 5,
+      "model.layers.49": 5,
+      "model.layers.5": 1,
+      "model.layers.50": 5,
+      "model.layers.51": 5,
+      "model.layers.52": 5,
+      "model.layers.53": 5,
+      "model.layers.54": 5,
+      "model.layers.55": 5,
+      "model.layers.56": 5,
+      "model.layers.57": 5,
+      "model.layers.58": 6,
+      "model.layers.59": 6,
+      "model.layers.6": 1,
+      "model.layers.60": 6,
+      "model.layers.61": 6,
+      "model.layers.62": 6,
+      "model.layers.63": 6,
+      "model.layers.64": 6,
+      "model.layers.65": 6,
+      "model.layers.66": 6,
+      "model.layers.67": 6,
+      "model.layers.68": 6,
+      "model.layers.69": 7,
+      "model.layers.7": 1,
+      "model.layers.70": 7,
+      "model.layers.71": 7,
+      "model.layers.72": 7,
+      "model.layers.73": 7,
+      "model.layers.74": 7,
+      "model.layers.75": 7,
+      "model.layers.76": 7,
+      "model.layers.77": 7,
+      "model.layers.78": 7,
+      "model.layers.79": 7,
+      "model.layers.8": 1,
+      "model.layers.9": 1,
+      "model.norm": 7
+    },
+    "target_layer_counts": [
+      10,
+      12,
+      12,
+      12,
+      12,
+      11,
+      11
+    ]
+  },
+  "random_mapper": {
+    "affine_and_down_std": 0.015625,
+    "initialization": "random-affine-and-residual",
+    "parent_checkpoint_loaded": false,
+    "rank": 64,
+    "seed": 202610096,
+    "up_std": 0.01
+  },
+  "rebalanced_receiver_placement": true,
+  "reservation_sha256": "d2e3c7307077e87330a543c170f8f8f4e939921212c704e2bbed828369456490",
+  "schema_version": "long-context-public-capacity/v9",
+  "scientific_quality_result": false,
+  "status": "capacity_passed",
+  "synthetic_cases_from_this_script_only": true,
+  "training_admissible": false
+}

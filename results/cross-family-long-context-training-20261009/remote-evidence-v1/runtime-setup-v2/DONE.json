@@ -1,0 +1,22 @@
+{
+  "completed": 1791516864.577205,
+  "public_models_unchanged": true,
+  "v1_preserved": true,
+  "validation": {
+    "cuda_initialized": false,
+    "packages": {
+      "Pillow": "11.3.0",
+      "accelerate": "1.14.0",
+      "huggingface_hub": "0.36.0",
+      "numpy": "1.26.4",
+      "scikit-learn": "1.7.2",
+      "scipy": "1.15.3",
+      "torch": "2.7.0",
+      "transformers": "4.57.3"
+    },
+    "tokenizer_eos_ids": [
+      128009,
+      151645
+    ]
+  }
+}

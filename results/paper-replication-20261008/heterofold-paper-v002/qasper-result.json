@@ -1,0 +1,21 @@
+{
+  "schema": "heterofold-completed-dataset-result.v1",
+  "observed_at_unix": 1791507848.2080483,
+  "dataset": "qasper",
+  "count": 200,
+  "first_200_prediction_lines_sha256": "4fdc97ee13b54ffe6715fc528da71d2e5796e84e2efdd73e9fdeb5f415698f17",
+  "f1_percent": {
+    "native": 46.033760654433365,
+    "mapped": 36.74936367216614,
+    "no_context": 10.838289683810682
+  },
+  "mapped_minus_native_95_ci": [
+    -14.233689014683133,
+    -4.652472159293091
+  ],
+  "mapped_minus_no_context_95_ci": [
+    21.41632297732692,
+    30.688899344081797
+  ],
+  "scope": "Qasper complete; HotpotQA and full report remain in progress. Seed 17; 95% intervals resample evaluation cases, not training seeds."
+}

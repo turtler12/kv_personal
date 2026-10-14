@@ -1,0 +1,10 @@
+{
+  "recorded_at": "2026-10-14T00:14:15.646043+00:00",
+  "user_reply": "yes",
+  "approval_question": "Approve uploading the same eight-file bundle and manifest to ubuntu@68.209.73.165 and running it there?",
+  "host": "ubuntu@68.209.73.165",
+  "destination": "/home/ubuntu/qwen-ministral-long-context-20261007/source64-v001",
+  "archive_sha256": "ad0833601b0f602dc5478fddab89683e808d66696cab6cfd317dc2acaa0b71ae",
+  "explicit_payload_host_and_run_approval": true,
+  "resolves_prior_relocation_rejection": true
+}

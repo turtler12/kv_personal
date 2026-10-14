@@ -1,0 +1,1 @@
+{"status": "ready", "ready": true, "models_loaded": ["qwen3-32b", "qwen3-8b"], "mappers_loaded": ["qwen3-8b->qwen3-32b"], "error": null}

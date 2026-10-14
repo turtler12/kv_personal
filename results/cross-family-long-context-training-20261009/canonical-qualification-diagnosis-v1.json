@@ -1,0 +1,12 @@
+{
+  "accepted": false,
+  "all_bf16_cache_exact": true,
+  "failed_configurations": [
+    4,
+    5
+  ],
+  "failed_sha256": "5ace8b42c1db80c94865a90dc909ce9b2f9f4d27dc277e82234cac0b6a24d4ea",
+  "max_bf16_update_relative_l2": 0.08359211546339607,
+  "reference_discrepancy": "Scalar Tensor.max() distributes a tied maximum subgradient; actual historical trainer and streamed runtime use max(dim=-1).values, selecting first sorted negative. Must correct reference in a new immutable run and preserve this failed result.",
+  "schema": "long-context-canonical-qualification-diagnosis/v1"
+}

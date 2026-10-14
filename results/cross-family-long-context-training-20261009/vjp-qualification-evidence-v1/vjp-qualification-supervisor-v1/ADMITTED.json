@@ -1,0 +1,16 @@
+{
+  "gpus": "0, GPU-8d3a1679-5e58-7834-73c1-d0ef88b12fe5, NVIDIA A100-SXM4-40GB, 0, 40442\n1, GPU-4a042f49-276e-99c4-2b50-91c62e56dc0d, NVIDIA A100-SXM4-40GB, 0, 40442\n2, GPU-c669c18c-459c-bb22-83d0-a82f50137327, NVIDIA A100-SXM4-40GB, 0, 40442\n3, GPU-298eee78-71ab-e342-b39d-7b99892ab5b1, NVIDIA A100-SXM4-40GB, 0, 40442\n4, GPU-a4191744-acc1-918c-b316-cd5446a2060d, NVIDIA A100-SXM4-40GB, 0, 40442\n5, GPU-f2d4b477-f627-e9dd-4d37-d6f2741ed794, NVIDIA A100-SXM4-40GB, 0, 40442\n6, GPU-9e60da3b-bece-d6ac-8c2d-66a80853c840, NVIDIA A100-SXM4-40GB, 0, 40442\n7, GPU-ced177d4-3aa9-90a3-1f32-9d9125d8bf45, NVIDIA A100-SXM4-40GB, 0, 40442\n",
+  "lock_inodes": {
+    "/home/ubuntu/cross-family-long-context-training-20261009/campaign.lock": 1557731,
+    "/tmp/onetriangle-gpu-0.lock": 325,
+    "/tmp/onetriangle-gpu-1.lock": 3176,
+    "/tmp/onetriangle-gpu-2.lock": 3177,
+    "/tmp/onetriangle-gpu-3.lock": 3193,
+    "/tmp/onetriangle-gpu-4.lock": 3194,
+    "/tmp/onetriangle-gpu-5.lock": 3195,
+    "/tmp/onetriangle-gpu-6.lock": 3196,
+    "/tmp/onetriangle-gpu-7.lock": 3197
+  },
+  "processes": "",
+  "time": 1791620897.9923413
+}

@@ -1,0 +1,68 @@
+{
+  "versions": {
+    "torch": "2.9.1+cu128",
+    "transformers": "4.57.3",
+    "huggingface-hub": "0.36.0",
+    "tokenizers": "0.22.2",
+    "numpy": "1.26.4",
+    "datasets": "4.4.1",
+    "accelerate": "1.12.0"
+  },
+  "files": [
+    {
+      "relative": "src-v005/kvlingo.py",
+      "bytes": 70636,
+      "sha256": "fc71d49c019f3e812fa46e89bae2792021de50eb59cc83aea88af36f65d1d163"
+    },
+    {
+      "relative": "src-v005/gpu_job.py",
+      "bytes": 4301,
+      "sha256": "02adc7da13e2425f6f9bdefd5328b9b09ba85e6b040dee83af1405d95a14ce28"
+    },
+    {
+      "relative": "src-v005/run_after.py",
+      "bytes": 10461,
+      "sha256": "cabba563640433ae6f4f0efeff9029ef3f136e6156c83a9c4b371ca2b6168c4e"
+    },
+    {
+      "relative": "src-v005/run_pipeline.py",
+      "bytes": 2168,
+      "sha256": "c1de7bba0ee9b2ac4e336f43137622000e0ef3b8121723e6112a0346962925cb"
+    },
+    {
+      "relative": "benchmark-v003/kvlingo.py",
+      "bytes": 70636,
+      "sha256": "fc71d49c019f3e812fa46e89bae2792021de50eb59cc83aea88af36f65d1d163"
+    },
+    {
+      "relative": "benchmark-v003/benchmark_arc.py",
+      "bytes": 40334,
+      "sha256": "33fd877792162df82e3c359289cae320b9cd034dd438bae94559ffa8791f79be"
+    },
+    {
+      "relative": "benchmark-v003/run_pipeline.py",
+      "bytes": 2168,
+      "sha256": "c1de7bba0ee9b2ac4e336f43137622000e0ef3b8121723e6112a0346962925cb"
+    },
+    {
+      "relative": "data/kvlingo-v003.jsonl",
+      "bytes": 388372731,
+      "sha256": "e0d2aa8223ec6e43ca137e81336678ab7d652ade92e23ba2cc3b2823e3889779"
+    },
+    {
+      "relative": "data/kvlingo-v003.manifest.json",
+      "bytes": 7551,
+      "sha256": "5791700d83417f0ee938197a2861da90845e340562b724a90d578dc2113a109c"
+    },
+    {
+      "relative": "data/arc-challenge-v002.jsonl",
+      "bytes": 784571,
+      "sha256": "93aeb4002ab739c518c084f6cfe339bc2dd0d0a16706cc6ba7df32e08278041a"
+    },
+    {
+      "relative": "data/arc-challenge-v002.manifest.json",
+      "bytes": 2214,
+      "sha256": "0a04546accbc39abc8c40143b51ed56805101d2ac4cba74db02ca4c7183bdcc9"
+    }
+  ]
+}

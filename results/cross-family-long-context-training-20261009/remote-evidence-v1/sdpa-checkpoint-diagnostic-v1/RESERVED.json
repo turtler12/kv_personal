@@ -1,0 +1,214 @@
+{
+  "capacity_verified": false,
+  "diagnostic_only": true,
+  "leases": {
+    "campaign": {
+      "device": 64769,
+      "fd": 3,
+      "inode": 1557731,
+      "path": "/home/ubuntu/cross-family-long-context-training-20261009/campaign.lock"
+    },
+    "gpus": {
+      "0": {
+        "device": 64769,
+        "fd": 4,
+        "inode": 325,
+        "path": "/tmp/onetriangle-gpu-0.lock"
+      },
+      "1": {
+        "device": 64769,
+        "fd": 5,
+        "inode": 3176,
+        "path": "/tmp/onetriangle-gpu-1.lock"
+      },
+      "2": {
+        "device": 64769,
+        "fd": 6,
+        "inode": 3177,
+        "path": "/tmp/onetriangle-gpu-2.lock"
+      },
+      "3": {
+        "device": 64769,
+        "fd": 7,
+        "inode": 3193,
+        "path": "/tmp/onetriangle-gpu-3.lock"
+      },
+      "4": {
+        "device": 64769,
+        "fd": 8,
+        "inode": 3194,
+        "path": "/tmp/onetriangle-gpu-4.lock"
+      },
+      "5": {
+        "device": 64769,
+        "fd": 9,
+        "inode": 3195,
+        "path": "/tmp/onetriangle-gpu-5.lock"
+      },
+      "6": {
+        "device": 64769,
+        "fd": 10,
+        "inode": 3196,
+        "path": "/tmp/onetriangle-gpu-6.lock"
+      },
+      "7": {
+        "device": 64769,
+        "fd": 11,
+        "inode": 3197,
+        "path": "/tmp/onetriangle-gpu-7.lock"
+      }
+    }
+  },
+  "limitations": [
+    "One attention call, random tensors, and one vector-Jacobian product per variant; no full mapper/AdamW or 72B capacity qualification.",
+    "Only GPU0 computes; all eight inherited leases are required. No active capacity run may be altered or overlapped.",
+    "Absolute and baseline-adjusted allocated peaks are measured; reserved bytes and single-call peaks do not establish whole-model savings.",
+    "Saved-tensor hooks observe retained outer saves. Checkpoint's nested internal hooks suppress discarded/recomputed internal saves from this recorder.",
+    "Metadata retains no tensor references; pack hooks return same-storage detached tensors only to autograd itself.",
+    "Same kernels/default SDPA dispatch, mask, scaling and dropout for both variants; no forced backend or quality claim."
+  ],
+  "machine_sha256": "897db150b007660a26b6bb3b8820c1ba7773755bbcdbe5bd90fd8306b63a8718",
+  "mapper_optimizer_qualified": false,
+  "model_parameters_loaded": false,
+  "numerical_policy": {
+    "cuda_initialized": false,
+    "cuda_matmul_allow_tf32": false,
+    "float32_matmul_precision": "highest",
+    "python_random_seed": 202610090,
+    "torch_num_threads": 8,
+    "torch_seed": 202610090
+  },
+  "policy": {
+    "batch": 1,
+    "boundary": "exact Transformers sdpa_attention_forward; cache.update excluded; repeat_kv included",
+    "checkpoint": {
+      "determinism_check": "default",
+      "preserve_rng_state": true,
+      "use_reentrant": false
+    },
+    "compute_gpu": 0,
+    "configuration_count": 8,
+    "dropout": 0.0,
+    "gradient_probe": "same seeded random output cotangent; gradients to compact Q/K/V leaves",
+    "head_dim": 128,
+    "kv_heads": 8,
+    "memory_reduction_required_for_completion": false,
+    "precisions": [
+      "fp32",
+      "bf16"
+    ],
+    "prefix_tokens": [
+      8192,
+      16384
+    ],
+    "query_heads": 64,
+    "query_requires_grad": [
+      false,
+      true
+    ],
+    "query_tokens": 32,
+    "seed": 2026101011,
+    "tolerances": {
+      "gradient": {
+        "atol": 2e-06,
+        "relative_l2": 0.02,
+        "rtol": 0.03
+      },
+      "output": {
+        "atol": 0.0005,
+        "relative_l2": 0.005,
+        "rtol": 0.01
+      }
+    },
+    "variant_order": [
+      "original",
+      "checkpointed"
+    ]
+  },
+  "policy_sha256": "8672b4319bb5e5e12d8e158e87d852dbcc27a5c629e81a944d8090ca2d09e3fc",
+  "private_inputs_read": false,
+  "production_sources_modified": false,
+  "runtime": {
+    "cuda_initialized": false,
+    "packages": {
+      "accelerate": "1.14.0",
+      "huggingface_hub": "0.36.0",
+      "jinja2": "3.1.6",
+      "numpy": "1.26.4",
+      "pillow": "11.3.0",
+      "scikit-learn": "1.7.2",
+      "scipy": "1.15.3",
+      "torch": "2.7.0",
+      "transformers": "4.57.3"
+    },
+    "python": "3.10.12"
+  },
+  "schema_version": "long-context-sdpa-checkpoint-diagnostic/v1",
+  "scientific_quality_result": false,
+  "sources": {
+    "campaign": {
+      "cross_family_alignment_fast.py": {
+        "path": "/home/ubuntu/cross-family-long-context-training-20261009/sdpa-checkpoint-diagnostic-src-v1/research/router/research/real_kv_transfer/cross_family_alignment_fast.py",
+        "sha256": "112e25621400919c1a8bbd1d37f13d37ff84c8191d3c7385f413e03c3e8f8bf2"
+      },
+      "cross_family_multigpu.py": {
+        "path": "/home/ubuntu/cross-family-long-context-training-20261009/sdpa-checkpoint-diagnostic-src-v1/research/router/research/real_kv_transfer/cross_family_multigpu.py",
+        "sha256": "0b8b851da77f2a998543ebca55f967644cf02cd5f64e72e743db9f1b003186d6"
+      },
+      "cross_family_prefill.py": {
+        "path": "/home/ubuntu/cross-family-long-context-training-20261009/sdpa-checkpoint-diagnostic-src-v1/research/router/research/real_kv_transfer/cross_family_prefill.py",
+        "sha256": "7d806b59b98a90b94541538e634229170243e12e37adcd428eba36df53b1d32c"
+      },
+      "cross_family_training.py": {
+        "path": "/home/ubuntu/cross-family-long-context-training-20261009/sdpa-checkpoint-diagnostic-src-v1/research/router/research/real_kv_transfer/cross_family_training.py",
+        "sha256": "1930673d7430f5f818bdf00a8a88591aa31265b2373e0bb9907e8e36a9c6ed29"
+      },
+      "diagnose_sdpa_checkpoint_v1.py": {
+        "path": "/home/ubuntu/cross-family-long-context-training-20261009/sdpa-checkpoint-diagnostic-src-v1/diagnose_sdpa_checkpoint_v1.py",
+        "sha256": "edd5de4c43051d3ad85fa7a166d99e30f362cb769f924113e76857b43d52e51d"
+      },
+      "gpu_parity_smoke.py": {
+        "path": "/home/ubuntu/cross-family-long-context-training-20261009/sdpa-checkpoint-diagnostic-src-v1/gpu_parity_smoke.py",
+        "sha256": "a4ba35a735af48ed78bc6443ee23f07a3e7461474dd8428ddb1da6311ad3c354"
+      },
+      "long_context_runtime.py": {
+        "path": "/home/ubuntu/cross-family-long-context-training-20261009/sdpa-checkpoint-diagnostic-src-v1/long_context_runtime.py",
+        "sha256": "b429213ddcdeaba563968e7efcf7d8af379984235769e44521699a91f0c0c31e"
+      },
+      "run_training.py": {
+        "path": "/home/ubuntu/cross-family-long-context-training-20261009/sdpa-checkpoint-diagnostic-src-v1/run_training.py",
+        "sha256": "fd2f639d4159aa20755a2fe86173bd4869a8f618c46c64e04876e63b2a54c08b"
+      },
+      "streamed_mapper.py": {
+        "path": "/home/ubuntu/cross-family-long-context-training-20261009/sdpa-checkpoint-diagnostic-src-v1/streamed_mapper.py",
+        "sha256": "b1324b61b5f1897c73a8a62c94a342ef40386631306cf080673e875b94088bf1"
+      }
+    },
+    "installed_packages": {
+      "torch/autograd_graph.py": {
+        "path": "/usr/lib/python3/dist-packages/torch/autograd/graph.py",
+        "sha256": "e8104e9b9ee5d71b4a3edea1b35499a3cc0740341a2a3b1ad5f5d9f805f01686"
+      },
+      "torch/checkpoint.py": {
+        "path": "/usr/lib/python3/dist-packages/torch/utils/checkpoint.py",
+        "sha256": "b07acb21f5c727f3eace16249ca126a7c8a0ac8d97c83f2a13fff1b5a59a360f"
+      },
+      "torch/checkpoint_wrapper.py": {
+        "path": "/usr/lib/python3/dist-packages/torch/_compile.py",
+        "sha256": "e90a3707b236d7d3227a257fae42f3460498c5b105e550073e567296e94c7a87"
+      },
+      "transformers/cache_utils.py": {
+        "path": "/home/ubuntu/cross-family-long-context-training-20261009/runtime-v3/lib/python3.10/site-packages/transformers/cache_utils.py",
+        "sha256": "f4e11caf14c75bdefa5e3003b93ef0e8b97fb6103375705ad944b0b344d7da8a"
+      },
+      "transformers/sdpa_attention.py": {
+        "path": "/home/ubuntu/cross-family-long-context-training-20261009/runtime-v3/lib/python3.10/site-packages/transformers/integrations/sdpa_attention.py",
+        "sha256": "dc5abe49a98dec3b9026739dfbf2e9a8f3e5272b2916b3c2d404727ac931a013"
+      }
+    }
+  },
+  "started": 1791521665.7277982,
+  "status": "reserved",
+  "tensor_values_exported": false,
+  "training_admissible": false
+}

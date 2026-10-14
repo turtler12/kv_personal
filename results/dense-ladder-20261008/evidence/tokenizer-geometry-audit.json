@@ -1,0 +1,98 @@
+[
+  {
+    "node": "H0.6",
+    "vocab_equal": true,
+    "layers": 28,
+    "kv_heads": 8,
+    "head_dim": 128,
+    "rope_theta": 1000000
+  },
+  {
+    "node": "H1.7",
+    "vocab_equal": true,
+    "layers": 28,
+    "kv_heads": 8,
+    "head_dim": 128,
+    "rope_theta": 1000000
+  },
+  {
+    "node": "H4",
+    "vocab_equal": true,
+    "layers": 36,
+    "kv_heads": 8,
+    "head_dim": 128,
+    "rope_theta": 1000000
+  },
+  {
+    "node": "H8",
+    "vocab_equal": true,
+    "layers": 36,
+    "kv_heads": 8,
+    "head_dim": 128,
+    "rope_theta": 1000000
+  },
+  {
+    "node": "H14",
+    "vocab_equal": true,
+    "layers": 40,
+    "kv_heads": 8,
+    "head_dim": 128,
+    "rope_theta": 1000000
+  },
+  {
+    "node": "H32",
+    "vocab_equal": true,
+    "layers": 64,
+    "kv_heads": 8,
+    "head_dim": 128,
+    "rope_theta": 1000000
+  },
+  {
+    "node": "B0.6",
+    "vocab_equal": true,
+    "layers": 28,
+    "kv_heads": 8,
+    "head_dim": 128,
+    "rope_theta": 1000000
+  },
+  {
+    "node": "B1.7",
+    "vocab_equal": true,
+    "layers": 28,
+    "kv_heads": 8,
+    "head_dim": 128,
+    "rope_theta": 1000000
+  },
+  {
+    "node": "B4",
+    "vocab_equal": true,
+    "layers": 36,
+    "kv_heads": 8,
+    "head_dim": 128,
+    "rope_theta": 1000000
+  },
+  {
+    "node": "B8",
+    "vocab_equal": true,
+    "layers": 36,
+    "kv_heads": 8,
+    "head_dim": 128,
+    "rope_theta": 1000000
+  },
+  {
+    "node": "B14",
+    "vocab_equal": true,
+    "layers": 40,
+    "kv_heads": 8,
+    "head_dim": 128,
+    "rope_theta": 1000000
+  },
+  {
+    "node": "I4",
+    "vocab_equal": true,
+    "layers": 36,
+    "kv_heads": 8,
+    "head_dim": 128,
+    "rope_theta": 5000000
+  }
+]

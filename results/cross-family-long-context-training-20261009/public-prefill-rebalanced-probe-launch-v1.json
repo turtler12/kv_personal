@@ -1,0 +1,49 @@
+{
+  "allocator_config": "expandable_segments:True",
+  "approval_sha256": "ceac5b09a090b88fbd00aa9b0cc268506f94d43dd5bca3adb542164ed207bb1d",
+  "command": [
+    "/home/ubuntu/cross-family-long-context-training-20261009/runtime-v3/bin/python",
+    "/home/ubuntu/cross-family-long-context-training-20261009/public-prefill-rebalanced-probe-src-v1/gpu_lease_supervisor.py",
+    "--root",
+    "/home/ubuntu/cross-family-long-context-training-20261009",
+    "--manifest",
+    "/home/ubuntu/cross-family-long-context-training-20261009/public-prefill-rebalanced-probe-phases-v1.json",
+    "--output",
+    "/home/ubuntu/cross-family-long-context-training-20261009/public-prefill-rebalanced-probe-supervisor-v1"
+  ],
+  "experiment_split_read": false,
+  "full_training_capacity_proven": false,
+  "original_mlp_operations": true,
+  "parent_checkpoint_loaded": false,
+  "phase_manifest_sha256": "2d20c19df6f7415dffffe4e98e070f79246fd65388ef21bb0c8268764f636e4b",
+  "pid": 59616,
+  "prelaunch_sha256": "cb258d7184e8ae34bc207d949baede77a1c59c3b705d6391f33a4080fec4a1b0",
+  "probe_command": [
+    "/home/ubuntu/cross-family-long-context-training-20261009/runtime-v3/bin/python",
+    "/home/ubuntu/cross-family-long-context-training-20261009/public-prefill-rebalanced-probe-src-v1/run_public_prefill_rebalanced_probe_v1.py",
+    "--output",
+    "/home/ubuntu/cross-family-long-context-training-20261009/public-prefill-rebalanced-probe-v1",
+    "--public-manifest",
+    "/home/ubuntu/cross-family-long-context-training-20261009/public-reference-manifest-v1.json",
+    "--source-model",
+    "/home/ubuntu/cross-family-long-context-training-20261009/models/models--NousResearch--Meta-Llama-3.1-8B-Instruct/snapshots/d10aef7999a2b5ba950ab3974312feeedbfe0b77",
+    "--target-model",
+    "/home/ubuntu/cross-family-long-context-training-20261009/models/models--Qwen--Qwen2.5-72B-Instruct/snapshots/1793d8dc84ca3da170f80213bdb82b082f9a65c0",
+    "--canonical-qualification-done",
+    "/home/ubuntu/cross-family-long-context-training-20261009/canonical-qualification-v3/DONE.json",
+    "--canonical-qualification-done-sha256",
+    "d13f7b00a96dd3f2c1e31e58541c45a8d98b47886d6a58e4e711d62ffeced644"
+  ],
+  "receiver_layer_counts": [
+    10,
+    12,
+    12,
+    12,
+    12,
+    11,
+    11
+  ],
+  "schema": "public-prefill-rebalanced-probe-launch/v1",
+  "source_manifest_sha256": "3d3a330d7f441c215a40cd717fa19176252d1532242e3cd3fb20f49549ef2cdb",
+  "started": 1791602147.5139017
+}

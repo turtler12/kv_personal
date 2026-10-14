@@ -1,0 +1,17 @@
+{
+  "pid": 10582,
+  "started": 1791517401.7159326,
+  "command": [
+    "/home/ubuntu/cross-family-long-context-training-20261009/runtime-v3/bin/python",
+    "/home/ubuntu/cross-family-long-context-training-20261009/tiny-diagnostic-src-v1/gpu_lease_supervisor.py",
+    "--root",
+    "/home/ubuntu/cross-family-long-context-training-20261009",
+    "--manifest",
+    "/home/ubuntu/cross-family-long-context-training-20261009/tiny-diagnostic-phases-v1.json",
+    "--output",
+    "/home/ubuntu/cross-family-long-context-training-20261009/tiny-diagnostic-supervisor-v1"
+  ],
+  "source_manifest_sha256": "cff02ce7ffce2c9d88e9a3cfae10f7c79e51cc8cc6d3ffbe9cb919ac707448bb",
+  "phase_manifest_sha256": "1e0f5b84ecfa59eec7cdbca4867b91acf3c0d7d51dc062b72cf82064633857e4",
+  "diagnostic_only": true
+}

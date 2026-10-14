@@ -1,0 +1,44 @@
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 1.26kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/nvidia/cuda:12.6.3-cudnn-runtime-ubuntu22.04
+#2 DONE 0.3s
+
+#3 [1/6] FROM docker.io/nvidia/cuda:12.6.3-cudnn-runtime-ubuntu22.04@sha256:5f0d2d827f6436b3cb7468fd8acbdc8c1d41261614e579ae49afe6141da51133
+#3 resolve docker.io/nvidia/cuda:12.6.3-cudnn-runtime-ubuntu22.04@sha256:5f0d2d827f6436b3cb7468fd8acbdc8c1d41261614e579ae49afe6141da51133 0.0s done
+#3 DONE 0.1s
+
+#4 [internal] load build context
+#4 transferring context: 36.45kB 0.0s done
+#4 DONE 0.0s
+
+#5 [2/6] RUN apt-get update && apt-get install -y --no-install-recommends python3 python3-pip     && rm -rf /var/lib/apt/lists/*     && python3 -m pip install --no-cache-dir       torch==2.7.0 transformers==4.48.2 accelerate==1.2.1       bitsandbytes==0.45.2 safetensors==0.5.2
+#5 CACHED
+
+#6 [3/6] WORKDIR /opt/onetriangle
+#6 CACHED
+
+#7 [4/6] COPY research/router/ research/router/
+#7 CACHED
+
+#8 [5/6] COPY demos/onetriangle-transfer/sparse_context/ demos/onetriangle-transfer/sparse_context/
+#8 DONE 0.1s
+
+#9 [6/6] RUN mkdir -p demos/onetriangle_transfer     && cp -a demos/onetriangle-transfer/sparse_context demos/onetriangle_transfer/sparse_context     && touch demos/__init__.py demos/onetriangle_transfer/__init__.py
+#9 DONE 0.4s
+
+#10 exporting to image
+#10 exporting layers
+#10 exporting layers 0.2s done
+#10 exporting manifest sha256:fc7429a368e29e8d443647ce4a1b27bd998bfc3b37164f27f96f6fcf9bb5a521 0.1s done
+#10 exporting config sha256:3e9e11d93ad5cd1e40d315408ef804d2e21db4acb0d8f534138bc6697c320a66 0.0s done
+#10 exporting attestation manifest sha256:709bca96a668b7cffa03977041ff38c96184a29cd58d62571734d47e2c9ad36c
+#10 exporting attestation manifest sha256:709bca96a668b7cffa03977041ff38c96184a29cd58d62571734d47e2c9ad36c 0.1s done
+#10 exporting manifest list sha256:6e28317a266dba592c0bb1db8382c9eb6e08d1dd5938f584ef5e6d41913a1212 0.0s done
+#10 naming to docker.io/library/onetriangle-llama-sparse-context:20261010
+#10 naming to docker.io/library/onetriangle-llama-sparse-context:20261010 done
+#10 unpacking to docker.io/library/onetriangle-llama-sparse-context:20261010 0.1s done
+#10 DONE 0.7s

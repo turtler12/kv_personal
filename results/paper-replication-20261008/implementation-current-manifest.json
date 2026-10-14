@@ -1,0 +1,287 @@
+{
+  "updated_utc": "2026-10-09T09:40:23.742126+00:00",
+  "files": [
+    {
+      "path": "research/paper_replication/README.md",
+      "bytes": 7588,
+      "sha256": "f02c0081245af138dc684c1b4287da733cdb00ea5f7ecff9991d08282c8dc89f"
+    },
+    {
+      "path": "research/paper_replication/audit_prefix_splits.py",
+      "bytes": 2096,
+      "sha256": "2fdb7da6f3c4c1026ac63c9aaf5e830bb8ef341a578699027b924edbf6fac231"
+    },
+    {
+      "path": "research/paper_replication/benchmark_arc.py",
+      "bytes": 40334,
+      "sha256": "33fd877792162df82e3c359289cae320b9cd034dd438bae94559ffa8791f79be"
+    },
+    {
+      "path": "research/paper_replication/benchmark_latency.py",
+      "bytes": 52737,
+      "sha256": "8028517b1816ac22ccaea454daab329b6012c517361ebf7299e5f706e371f81d"
+    },
+    {
+      "path": "research/paper_replication/benchmark_qa.py",
+      "bytes": 45447,
+      "sha256": "d849ec6704beb81b799d1d4cad9ed6babb56bbdb8d8af0a86c065e95e8e7eeb0"
+    },
+    {
+      "path": "research/paper_replication/bootstrap.py",
+      "bytes": 4119,
+      "sha256": "3f75e3f97f131c37b5a9416b61bb80e23a9291e4c99a4062420ae81f1f655370"
+    },
+    {
+      "path": "research/paper_replication/bootstrap_fa2.py",
+      "bytes": 8387,
+      "sha256": "e3f983d1196420a30b07f13e7b0a738934916a10d8c2dcc81ece57c05294677c"
+    },
+    {
+      "path": "research/paper_replication/compact_captures.py",
+      "bytes": 5509,
+      "sha256": "4a08ed50f18f2474650476c5a9fd5c5cb766eea9ec8f4c5f7a8511b08946e132"
+    },
+    {
+      "path": "research/paper_replication/diagnose_kvlingo.py",
+      "bytes": 2228,
+      "sha256": "8b264cc42f2b02d889515b27c1a31e3d43778dca8181c1b3fe6fdffe871639f9"
+    },
+    {
+      "path": "research/paper_replication/gpu_job.py",
+      "bytes": 4301,
+      "sha256": "02adc7da13e2425f6f9bdefd5328b9b09ba85e6b040dee83af1405d95a14ce28"
+    },
+    {
+      "path": "research/paper_replication/heterofold.py",
+      "bytes": 80495,
+      "sha256": "a7d09887d04ceb4c6524d36b255b9ad231979e8412c22a8c3e82412f5f691e15"
+    },
+    {
+      "path": "research/paper_replication/kvlingo.py",
+      "bytes": 70636,
+      "sha256": "fc71d49c019f3e812fa46e89bae2792021de50eb59cc83aea88af36f65d1d163"
+    },
+    {
+      "path": "research/paper_replication/prepare_data.py",
+      "bytes": 58410,
+      "sha256": "3f057f205c02612a379fdab6d37c78fdb85d5a016c3067927a023b65642154a6"
+    },
+    {
+      "path": "research/paper_replication/prepare_native_controls.py",
+      "bytes": 8195,
+      "sha256": "1bb02b500be5a4faac59a304c069ea4d2b492bad739ba98cfc23f759e715cddc"
+    },
+    {
+      "path": "research/paper_replication/run_after.py",
+      "bytes": 10461,
+      "sha256": "cabba563640433ae6f4f0efeff9029ef3f136e6156c83a9c4b371ca2b6168c4e"
+    },
+    {
+      "path": "research/paper_replication/run_pipeline.py",
+      "bytes": 2168,
+      "sha256": "c1de7bba0ee9b2ac4e336f43137622000e0ef3b8121723e6112a0346962925cb"
+    },
+    {
+      "path": "tests/test_paper_benchmark_arc.py",
+      "bytes": 15339,
+      "sha256": "dbd4f4407b395ed7479cb0429d4e04b781881431769abf797445bc8a75349e8d"
+    },
+    {
+      "path": "tests/test_paper_benchmark_latency.py",
+      "bytes": 12538,
+      "sha256": "5ae7d8d2bd9f6d205a0110cf5f0ecdde54441faecfe8817750125e97c85b498d"
+    },
+    {
+      "path": "tests/test_paper_benchmark_qa.py",
+      "bytes": 16857,
+      "sha256": "11bdadea2e02c98f9dc95a1605c013f1cfac9f098b86796a96cd0f1fb03ac5a3"
+    },
+    {
+      "path": "tests/test_paper_heterofold.py",
+      "bytes": 26417,
+      "sha256": "7e851a118aa6b6a6f1bf91921ab7ac73620668e41813ea4f964afdea178e00e7"
+    },
+    {
+      "path": "tests/test_paper_kvlingo.py",
+      "bytes": 13203,
+      "sha256": "66294e5471d99405b7b2333bb39ac2b69eb20444e3745df39801c36639971fb1"
+    },
+    {
+      "path": "tests/test_paper_prefix_audit.py",
+      "bytes": 1185,
+      "sha256": "259bfe863d717c981d9fddc087a8f71b8acda0bbdf81301c22c5c4f15a9fd70e"
+    },
+    {
+      "path": "tests/test_paper_replication_data.py",
+      "bytes": 19907,
+      "sha256": "46785165f06b918c47a2dad3cb5d80edd72fef13fdd29e0f09e0fc11a9dae584"
+    },
+    {
+      "path": "tests/test_paper_replication_gpu_job.py",
+      "bytes": 2271,
+      "sha256": "5c4bc5d25f6512f0d9d452ca5d83b00fd786eb4068149ef84906a656cbacf08d"
+    },
+    {
+      "path": "tests/test_paper_replication_pipeline.py",
+      "bytes": 1469,
+      "sha256": "5725ea14e939f98f34dc0e07aaa688e9a1ed9477f553f3af6b628caf1793487b"
+    },
+    {
+      "path": "tests/test_paper_run_after.py",
+      "bytes": 7575,
+      "sha256": "953dca20b9f49d0de55ef68b5cf46f96c9153b7236823bbcede2103ad4ef2434"
+    },
+    {
+      "path": "tests/test_prepare_native_controls.py",
+      "bytes": 3026,
+      "sha256": "e88a67b9a0d2d10ff7c12a1ac305237a82d235faf09997ab481068dfd3a89a1e"
+    },
+    {
+      "path": "research/paper_replication/verify_arc_native_generate.py",
+      "bytes": 14738,
+      "sha256": "284c30681f4ec3f0a32126b32ff9f4fac1c68a828774fad3f893cdde316d2d45"
+    },
+    {
+      "path": "tests/test_collect_completed_kvlingo.py",
+      "bytes": 6355,
+      "sha256": "c4a21e429ee7a786d76b985691479bfefdf59c99fbc24ba75ef263f04d9058a9"
+    }
+  ],
+  "verification": {
+    "focused_tests_passed": 115,
+    "ruff": "passed",
+    "compileall": "passed",
+    "independent_review": "passed; no actionable findings",
+    "heterofold_final_report_review": "passed; independent read-only review found no actionable numerical, protocol, or claim discrepancies",
+    "artifact_tests_passed": 7,
+    "kvlingo_seeds_locally_verified": [
+      42,
+      43,
+      44
+    ],
+    "kvlingo_full_bootstrap_replayed": true,
+    "kvlingo_interim_report_review": "passed; independent read-only review found no concrete numerical, CI-unit, scope, checkpoint-path, baseline, or model-metric discrepancies",
+    "additional_completion_collector_tests_passed": 4,
+    "native_generate_diagnostic_tests_passed": 2,
+    "native_generate_full_h100_conformance": "1172/1172 token IDs and decoded outputs identical; 781 correct; successful job exit and GPU release verified",
+    "collector_correction_review": "passed; permits only one adjacent IEEE float for paired SE; all other comparisons exact",
+    "kvlingo_completion_receipt": "results/paper-replication-20261008/kvlingo-completion-v001/receipt.json",
+    "kvlingo_aggregate_verified": true,
+    "all_unique_targeted_tests_passed": 128,
+    "test_invocation_note": "115 core tests passed together; 13 additional artifact/diagnostic tests passed across targeted runs. No claim that all 128 ran in one invocation.",
+    "kvlingo_figure_visual_review": "passed; labels, uncertainty caption, paper references and values inspected",
+    "gpu_release": "both locks available on both hosts; no experiment or GPU compute processes at 2026-10-09 09:31 UTC",
+    "kvlingo_final_report_review": "passed; independent read-only review confirmed final values, SE/SD/CI labels, figure, scope, checkpoint identities, completion and GPU release claims"
+  },
+  "remote_snapshots": {
+    "kvlingo": "68.209.74.213 src-v005 and benchmark-v003",
+    "heterofold": "68.209.73.165 src-v006, benchmark-v003, latency-v001 (preserved failure), latency-v002 (complete)",
+    "heterofold_bf16_quality": "68.209.73.165 quality-bf16-v001 (complete; exact FoldedBatchMapper AST matches successful timing)"
+  },
+  "note": "Immutable remote training snapshots are not rewritten by later local changes; per-run hashes remain authoritative.",
+  "artifact_utilities": [
+    {
+      "path": "results/paper-replication-20261008/audit_kvlingo_arc_overlap.py",
+      "bytes": 13428,
+      "sha256": "556b8f94123290838d27eabe186263ebffeea299884e62d18973d492d152b9b7"
+    },
+    {
+      "path": "results/paper-replication-20261008/handoff_kvlingo_seed42.py",
+      "bytes": 8702,
+      "sha256": "73b32615e4b581b8bfa00b8f766907f5dc037111ee2d34f76c2c24708fa9849e"
+    },
+    {
+      "path": "results/paper-replication-20261008/collect_kvlingo_seed44.py",
+      "bytes": 28408,
+      "sha256": "9896bce57f0b0eac6d8fef2f2894a49537d9e5ed05e50d91546c534fc71e8955"
+    },
+    {
+      "path": "results/paper-replication-20261008/verify_kvlingo_seed_artifacts.py",
+      "bytes": 19153,
+      "sha256": "219703e2287be6aabc5725e8c25a79fcef3b4da0be19f700665cae969de462af"
+    },
+    {
+      "path": "results/paper-replication-20261008/collect_completed_kvlingo.py",
+      "bytes": 25515,
+      "sha256": "2a9064287c5e3d51fe15c3bdec9d56e5c4092df5f2eb2c5c06c536e35ef60708"
+    },
+    {
+      "path": "results/paper-replication-20261008/plot_kvlingo.py",
+      "bytes": 4499,
+      "sha256": "aab5b0cf3dc38909473b68e5f853a61ff6e5f1ad228172d08a5dfc5d658f9515"
+    }
+  ],
+  "final_artifacts": [
+    {
+      "path": "results/paper-replication-20261008/KVLINGO-RESULTS.md",
+      "bytes": 7367,
+      "sha256": "3372a5255627a856103755a5043f77f50b26f79efde7be026b3ce6da0a558b72"
+    },
+    {
+      "path": "results/paper-replication-20261008/HETEROFOLD-RESULTS.md",
+      "bytes": 8418,
+      "sha256": "d6cfe13eba119f1db635aa4f60504605bda48fa55c7e89ecf5d255f8dd1aada2"
+    },
+    {
+      "path": "results/paper-replication-20261008/STATUS.md",
+      "bytes": 4988,
+      "sha256": "97242d443749dd939d1468691730a865396a41f94efc81b9dc998504034cb7c1"
+    },
+    {
+      "path": "results/paper-replication-20261008/RUNBOOK.md",
+      "bytes": 6484,
+      "sha256": "ec77ab14139c2fea4069a9c6b8cf826d3318d596ded92dd59f577e26c9665aec"
+    },
+    {
+      "path": "results/paper-replication-20261008/checkpoints/README.md",
+      "bytes": 2687,
+      "sha256": "9d74654b9ad77835d0c7e8778bfee6c83c7f452aba10b30c8978c0ce543fb1fa"
+    },
+    {
+      "path": "results/paper-replication-20261008/kvlingo-three-seed-arc-v001.json",
+      "bytes": 4400,
+      "sha256": "68643116de09e238a85c9e864a29ef33e84a1e5ad446d3c40a55fd3d7b805ec5"
+    },
+    {
+      "path": "results/paper-replication-20261008/kvlingo-arc-three-seed.png",
+      "bytes": 113672,
+      "sha256": "c77f48121dfd1ab2c424162aece6fefb93a14073ac98836d8b57b0ec090eb42e"
+    },
+    {
+      "path": "results/paper-replication-20261008/kvlingo-arc-three-seed.svg",
+      "bytes": 12289,
+      "sha256": "2e9befd465a0f81a61f746edcea87cefb93024d582a26867bf3c23ab82301c62"
+    },
+    {
+      "path": "results/paper-replication-20261008/gpu-release-final.json",
+      "bytes": 1958,
+      "sha256": "01b08bbba68ac29c3af70469496af5d385cc9880141f7169ec55347490a57505"
+    },
+    {
+      "path": "results/paper-replication-20261008/kvlingo-collector-recovery.json",
+      "bytes": 1243,
+      "sha256": "d77b75589c8d60aa0474f185732f91195516ef9c70eacab83dd8ef60b1ce7c68"
+    },
+    {
+      "path": "results/paper-replication-20261008/kvlingo-completion-v001/receipt.json",
+      "bytes": 68401,
+      "sha256": "6ba17cbfa51de8728d714e0bf288d05a7d14fe0aa46e57a542406e24de8b631a"
+    },
+    {
+      "path": "results/paper-replication-20261008/kvlingo-paper-seed42-v002/local-verification.json",
+      "bytes": 8885,
+      "sha256": "4555cb69a1005067136ab827fbd789284dd89b468b2fdd0299b6044eeabf87ed"
+    },
+    {
+      "path": "results/paper-replication-20261008/kvlingo-paper-seed43-v002/local-verification.json",
+      "bytes": 8884,
+      "sha256": "1185218e0af2a68306dd73a31fe848f210d75c5daeba7d2511c6e7a6b154da78"
+    },
+    {
+      "path": "results/paper-replication-20261008/kvlingo-paper-seed44-v002/local-verification.json",
+      "bytes": 8883,
+      "sha256": "da98f19fec0f46d8f6e2aa07a9b3a2654e88fea3c0927848c838738025826c9e"
+    }
+  ],
+  "campaign_status": "initial one-direction-per-method campaign complete; full paper matrix and KV-Lingo serving-engine latency outside scope"
+}

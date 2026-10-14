@@ -1,0 +1,68 @@
+{
+  "build_host": "ubuntu@209.20.157.40",
+  "registry_published": false,
+  "baseten_deployed": false,
+  "images": [
+    {
+      "tags": [
+        "onetriangle-prefill-qwen14b:20261010"
+      ],
+      "local_image_id": "sha256:d5010ddee5299d302b3f83a6b3aa52a2207084975e0e2855ba551e005a65ec4c",
+      "size_bytes": 3187698224,
+      "profile": "llama8b-to-qwen14b",
+      "docker_repo_digests": [
+        "onetriangle-prefill-qwen14b@sha256:d5010ddee5299d302b3f83a6b3aa52a2207084975e0e2855ba551e005a65ec4c"
+      ],
+      "published_registry_digest": null
+    },
+    {
+      "tags": [
+        "onetriangle-prefill-qwen72b:20261010"
+      ],
+      "local_image_id": "sha256:196391f264d7e388078f442bcf0b1c2387b88020489adebd3a03334eb62d5f0f",
+      "size_bytes": 3187698224,
+      "profile": "llama8b-to-qwen72b",
+      "docker_repo_digests": [
+        "onetriangle-prefill-qwen72b@sha256:196391f264d7e388078f442bcf0b1c2387b88020489adebd3a03334eb62d5f0f"
+      ],
+      "published_registry_digest": null
+    },
+    {
+      "tags": [
+        "onetriangle-decoder-qwen14b:20261010"
+      ],
+      "local_image_id": "sha256:ba6e5e5feab388eedc0d48d6741d1b95f9602bfafc3ac180eb9c3fa2464fcf86",
+      "size_bytes": 9035284221,
+      "profile": "llama8b-to-qwen14b",
+      "docker_repo_digests": [
+        "onetriangle-decoder-qwen14b@sha256:ba6e5e5feab388eedc0d48d6741d1b95f9602bfafc3ac180eb9c3fa2464fcf86"
+      ],
+      "published_registry_digest": null
+    },
+    {
+      "tags": [
+        "onetriangle-decoder-qwen72b:20261010"
+      ],
+      "local_image_id": "sha256:971101c79f6864c8065bbac23d93c09c67d7fbc9e7934a60365d852ba4766a3b",
+      "size_bytes": 9035284221,
+      "profile": "llama8b-to-qwen72b",
+      "docker_repo_digests": [
+        "onetriangle-decoder-qwen72b@sha256:971101c79f6864c8065bbac23d93c09c67d7fbc9e7934a60365d852ba4766a3b"
+      ],
+      "published_registry_digest": null
+    },
+    {
+      "tags": [
+        "onetriangle-llama-sparse-context:20261010"
+      ],
+      "local_image_id": "sha256:e35eb95b64c633ff4846df2a040e997bfdf501a64fc80ce8230fcd16583551c6",
+      "size_bytes": 5432488128,
+      "published_registry_digest": null,
+      "profile": "llama8b-guided-llama70b-nf4",
+      "gpu_tested_image_id": "sha256:1e0007e6fc39f8557f307b67111b47a88ad29dc2ad4fd92e6647f75c1842d7b3",
+      "runtime_identity_verified": true,
+      "identity_evidence": "llama70b/image-recovery-comparison.json"
+    }
+  ],
+  "note": "Local Docker image identifiers. No published registry manifest digest is available. Model weights and mapper checkpoints are mounted separately."
+}

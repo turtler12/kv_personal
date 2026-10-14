@@ -1,0 +1,15 @@
+{
+  "development_report": {
+    "bytes": 7500,
+    "path": "/home/ubuntu/kv-transfer-iteration-20261011/runs/development-v002/report.json",
+    "sha256": "cc3bb48ca3cc172faf6e753fbd33cd76add554b41acb7de6abb2264b0f2a07cc"
+  },
+  "parameters": [
+    0,
+    256
+  ],
+  "rule": "highest macro task F1; ties fewer recomputed tokens then name",
+  "selected": "replay256",
+  "selected_before_confirmation": true,
+  "time": 1791705077.3644323
+}

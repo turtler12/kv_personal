@@ -1,0 +1,82 @@
+{
+  "schema": "dense-latent-independent-replication.v1",
+  "paper": "https://arxiv.org/html/2606.13594v2",
+  "protocol": {
+    "source": "Qwen/Qwen3-4B",
+    "target": "Qwen/Qwen3-14B",
+    "phase1_steps": 4,
+    "phase2_steps": 2,
+    "phase1_lr": 0.001,
+    "phase2_lr": 0.0001,
+    "phase1_warmup": 1,
+    "max_source_tokens": 256,
+    "max_trace_tokens": 1024,
+    "max_eval_tokens": 128,
+    "effective_batch": 1,
+    "seed": 20261008,
+    "checkpoint_every": 2,
+    "dev_every": 2,
+    "dev_examples": 2,
+    "eval_limit_per_task": 2,
+    "engineering": true,
+    "phase1_loss_reduction": "sum",
+    "phase2_loss_reduction": "sum",
+    "receiver_checkpointing": true
+  },
+  "models": {
+    "Qwen/Qwen3-4B": {
+      "revision": "1cfa9a7208912126459214e8b04321603b3df60c",
+      "path": "/home/ubuntu/dense-latent-replication-20261008/cache/hub/models--Qwen--Qwen3-4B/snapshots/1cfa9a7208912126459214e8b04321603b3df60c",
+      "shared_cache_read_only": false
+    },
+    "Qwen/Qwen3-8B": {
+      "revision": "b968826d9c46dd6066d109eabc6255188de91218",
+      "path": "/dev/shm/onetriangle-qwen-cache/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218",
+      "shared_cache_read_only": true
+    },
+    "Qwen/Qwen3-14B": {
+      "revision": "40c069824f4251a91eefaf281ebe4c544efd3e18",
+      "path": "/home/ubuntu/dense-latent-replication-20261008/cache/hub/models--Qwen--Qwen3-14B/snapshots/40c069824f4251a91eefaf281ebe4c544efd3e18",
+      "shared_cache_read_only": false
+    }
+  },
+  "data_sha256": {
+    "manifest.json": "ad8e24d8c17d17a07b793fd57cfadd860daf00ea6ffe1a918927bebc32b63606",
+    "eval/arc_challenge.jsonl": "ad41b256bf380a31811c4fd2f97fdf14d8d5bf728363ebba652b7e961e52954d",
+    "eval/gsm8k.jsonl": "6218e91260df389dc4ffcaaf9b933ba13026d69f5e8b6ec08526208023398cf9",
+    "eval/math500.jsonl": "2841d897e9d312004bb246a585c0e908a5f0a9939f3bcf7feba1af5131505ffe",
+    "eval/medqa.jsonl": "d6e57ba5db176676e53c369725798782a07fb128c601d129b48265e7fbf0fe90",
+    "eval/mmlu_redux.jsonl": "b137429bb7bdd7fae5f5e84df84611a6980e2c2eff49324ac977f73744283d9e",
+    "eval/openbookqa.jsonl": "75b7cacf9b51d1969b99f4db06ae748ca57f6706028f89a93ccf2ccaca99e678",
+    "phase1/dev.jsonl": "18a6b3488b4d9b19c9687f40ae5fc3d85dff7c2770d38aa3218e2e0a87e397e0",
+    "phase1/train.jsonl": "a8274e8a92719da19bdb38e78f5068b1f404ff2ee271e3cde219ee7f0eb692f8",
+    "phase2/dev.jsonl": "11bbf2b0f692fd4b761381a954e1f967121507e9dec4f5f34a5a8634a9d06f17",
+    "phase2/train.jsonl": "628ea54bb34e1548f7379b20556bf7931aa4603d2bbdb1f332110091b47b4d6b"
+  },
+  "versions": {
+    "torch": "2.9.1+cu128",
+    "transformers": "4.57.3",
+    "numpy": "2.2.6",
+    "sympy": "1.14.0"
+  },
+  "implementation_choices": [
+    "batch/optimizer/lengths/prompts not in paper",
+    "sigmoid gates initialized .5",
+    "round-to-even depth mapping",
+    "SDPA BF16, FP32 master adapter",
+    "non-reentrant receiver-layer activation checkpointing during Phase II",
+    "final checkpoint, no test selection"
+  ],
+  "answer_scoring": "strict final extraction; exact rationals and bounded restricted SymPy grammar; not author-grader parity",
+  "source_sha256": {
+    "__init__.py": "718007b6416be276cc6c5fa624d8f3792d28d063356740cac058b2b84302760e",
+    "bootstrap.py": "bef5f59251cfca85c08d001b18e6f052f3cf3189db23eeef1287cfc73e90995b",
+    "campaign.py": "9920c54e52ea5b3db0dc3b892f6f61743aa09864469e45bd68092012afa1855f",
+    "capacity.py": "6e826cbd2b0f7652278b275bfe3896df2b931b1b122fe8e85cc122ea48bb6df3",
+    "data.py": "036a0df89dfaba9327aab4eea76d8f4888014fb69a9dc69e023ea596869fd3d1",
+    "modeling.py": "de3dfe9acdcf3c4b03de15b8a7dd843743c85d0e43e6ebc61e50814e4f8ec594",
+    "prepare_data.py": "5d9fec83ea24fafceb58dda68337dd26f6b1d479766e8e923e643e915a3d05df",
+    "runtime.py": "d5212ce65225b773d41e9cbf3ff826e5cbbff44c9e04215b4dc1d69889e7ef53",
+    "train.py": "f204c8dc6fc063e6d8a4720dbcc0651be4e60070701cc082d45bde27fc3f1aa5"
+  }
+}

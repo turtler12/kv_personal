@@ -1,0 +1,200 @@
+{
+  "artifact": {
+    "bytes": 388372731,
+    "path": "/home/ubuntu/kv-paper-replication-20261008/data/kvlingo-v003.jsonl",
+    "row_ids_sha256": "cc5d7714d64f8ed6b3f6a90d7913936374af2ffb0c8500d8b0ab085590d86a89",
+    "rows": 10528,
+    "sha256": "e0d2aa8223ec6e43ca137e81336678ab7d652ade92e23ba2cc3b2823e3889779",
+    "split_sha256": {
+      "dev": "aa262e875d7f10723140efe2aec8ec376d58a14a73af19dcbe024d04c539da1d",
+      "eval": "363c4d85d33b1545627d9950c16b50db65bc73e301673a6e5c053840d350b7c4",
+      "train": "1c7c6b21903ca96aaa1fadf973430bb7b87b5f78d0b35e7ab20e7e26c379071c"
+    }
+  },
+  "config": {
+    "dev_count": 64,
+    "eval_count": 64,
+    "natural_max_tokens": 10000,
+    "natural_min_tokens": 10,
+    "packed_max_tokens": 16000,
+    "packed_min_tokens": 12000,
+    "seed": 17,
+    "stage1_count": 400,
+    "stage2_count": 10000
+  },
+  "distributions": {
+    "layout": {
+      "natural": 5264,
+      "packed": 5264
+    },
+    "prefix_tokens": {
+      "max": 16000,
+      "mean": 7057.932275835867,
+      "min": 14
+    },
+    "reasoning": {
+      "off": 5264,
+      "on": 5264
+    },
+    "split": {
+      "dev": 64,
+      "eval": 64,
+      "train": 10400
+    },
+    "stage": {
+      "evaluation": 64,
+      "stage1": 400,
+      "stage2": 10000,
+      "validation": 64
+    }
+  },
+  "identity_splits": {
+    "dev": {
+      "count": 238,
+      "sha256": "a363a94fd28605c589e37074c38f567525c37a156b4734e02200545b2f9bc31c"
+    },
+    "eval": {
+      "count": 277,
+      "sha256": "0c2404579a70fd72eb65dc4611ab383a1760de1974e91a9c72f9c6dee65a1fac"
+    },
+    "train": {
+      "count": 14304,
+      "sha256": "bc8d17b0684fc9931789b58c1667b3a7bb4b00493eb4d321afdf63e0ab2c0c5c"
+    }
+  },
+  "preparer": {
+    "bytes": 51660,
+    "path": "/home/ubuntu/kv-paper-replication-20261008/src-v004/prepare_data.py",
+    "sha256": "7b35cd20a823883fade7f7aefab81ae2cb4241acd617c5ddcfc6846ed4a4064e"
+  },
+  "runner": "kvlingo",
+  "sampling_deviations": {
+    "paper_fidelity": {
+      "natural_bin_audit": {
+        "dev.validation.reasoning_off": {
+          "empty_target_bins": 9,
+          "selected_bin_count_variance": 1.75,
+          "selected_max_bin_count": 4,
+          "selected_nonempty_bins": 7
+        },
+        "dev.validation.reasoning_on": {
+          "empty_target_bins": 8,
+          "selected_bin_count_variance": 1.75,
+          "selected_max_bin_count": 4,
+          "selected_nonempty_bins": 8
+        },
+        "eval.evaluation.reasoning_off": {
+          "empty_target_bins": 10,
+          "selected_bin_count_variance": 3.25,
+          "selected_max_bin_count": 6,
+          "selected_nonempty_bins": 6
+        },
+        "eval.evaluation.reasoning_on": {
+          "empty_target_bins": 9,
+          "selected_bin_count_variance": 4.625,
+          "selected_max_bin_count": 9,
+          "selected_nonempty_bins": 7
+        },
+        "train.stage1.reasoning_off": {
+          "empty_target_bins": 38,
+          "selected_bin_count_variance": 2.2,
+          "selected_max_bin_count": 8,
+          "selected_nonempty_bins": 62
+        },
+        "train.stage1.reasoning_on": {
+          "empty_target_bins": 37,
+          "selected_bin_count_variance": 1.74,
+          "selected_max_bin_count": 9,
+          "selected_nonempty_bins": 63
+        },
+        "train.stage2.reasoning_off": {
+          "empty_target_bins": 1852,
+          "selected_bin_count_variance": 12.6704,
+          "selected_max_bin_count": 91,
+          "selected_nonempty_bins": 648
+        },
+        "train.stage2.reasoning_on": {
+          "empty_target_bins": 1839,
+          "selected_bin_count_variance": 9.8696,
+          "selected_max_bin_count": 44,
+          "selected_nonempty_bins": 661
+        }
+      },
+      "natural_length_approximation": "equal-width token bins with nearest eligible prefix per bin and recorded empty-bin fallback",
+      "paper_missing_public_example_ids": true,
+      "resolution": "content-derived identities drive deduplication and split assignment; raw source UUIDs are retained as provenance",
+      "stage2_below_10000": false,
+      "stage_stream_policy": "stage1 and stage2 sample the same train identity stream; conversation reuse across stages is allowed"
+    },
+    "source_census": {
+      "reasoning_off.dev.bounded_pool_capacity": 256,
+      "reasoning_off.dev.bounded_pool_evicted": 106094,
+      "reasoning_off.dev.bounded_pool_retained": 256,
+      "reasoning_off.dev.bounded_pool_shortfall": 0,
+      "reasoning_off.duplicate_text": 143,
+      "reasoning_off.eligible_unique_records": 1068983,
+      "reasoning_off.eval.bounded_pool_capacity": 256,
+      "reasoning_off.eval.bounded_pool_evicted": 106888,
+      "reasoning_off.eval.bounded_pool_retained": 256,
+      "reasoning_off.eval.bounded_pool_shortfall": 0,
+      "reasoning_off.message_census.empty_system_content_accepted": 1065968,
+      "reasoning_off.streamed": 1069126,
+      "reasoning_off.train.bounded_pool_capacity": 7248,
+      "reasoning_off.train.bounded_pool_evicted": 848241,
+      "reasoning_off.train.bounded_pool_retained": 7248,
+      "reasoning_off.train.bounded_pool_shortfall": 0,
+      "reasoning_off.valid_messages": 1069126,
+      "reasoning_on.dev.bounded_pool_capacity": 256,
+      "reasoning_on.dev.bounded_pool_evicted": 91857,
+      "reasoning_on.dev.bounded_pool_retained": 256,
+      "reasoning_on.dev.bounded_pool_shortfall": 0,
+      "reasoning_on.duplicate_text": 52,
+      "reasoning_on.eligible_unique_records": 929388,
+      "reasoning_on.eval.bounded_pool_capacity": 256,
+      "reasoning_on.eval.bounded_pool_evicted": 92953,
+      "reasoning_on.eval.bounded_pool_retained": 256,
+      "reasoning_on.eval.bounded_pool_shortfall": 0,
+      "reasoning_on.invalid_messages": 2,
+      "reasoning_on.message_census.empty_assistant_content": 2,
+      "reasoning_on.message_census.empty_system_content_accepted": 926455,
+      "reasoning_on.streamed": 929442,
+      "reasoning_on.train.bounded_pool_capacity": 7248,
+      "reasoning_on.train.bounded_pool_evicted": 736818,
+      "reasoning_on.train.bounded_pool_retained": 7248,
+      "reasoning_on.train.bounded_pool_shortfall": 0,
+      "reasoning_on.valid_messages": 929440
+    }
+  },
+  "schema": "paper-replication-public-data.v1",
+  "seed": 17,
+  "source": {
+    "files": {
+      "reasoning_off": {
+        "bytes": 5950367329,
+        "path": "/home/ubuntu/.cache/huggingface/hub/datasets--nvidia--Nemotron-SFT-Instruction-Following-Chat-v2/snapshots/df5d0311e86d1471d413f3aec4fdee338e6de51c/data/reasoning_off.jsonl",
+        "sha256": "1be27a012f6064bbefc47fc111e33ad87d8f98f0f5a055f496b81dd15dba1e81"
+      },
+      "reasoning_on": {
+        "bytes": 10059294013,
+        "path": "/home/ubuntu/.cache/huggingface/hub/datasets--nvidia--Nemotron-SFT-Instruction-Following-Chat-v2/snapshots/df5d0311e86d1471d413f3aec4fdee338e6de51c/data/reasoning_on.jsonl",
+        "sha256": "b0c09df222dafe1fdcec988e374993d03034e6ef0bcc9b08f44f153951f3943c"
+      }
+    },
+    "repo": "nvidia/Nemotron-SFT-Instruction-Following-Chat-v2",
+    "revision": "df5d0311e86d1471d413f3aec4fdee338e6de51c",
+    "selected_files": {
+      "reasoning_off": "data/reasoning_off.jsonl",
+      "reasoning_on": "data/reasoning_on.jsonl"
+    }
+  },
+  "stream_candidate_pool_per_mode": {
+    "dev": 256,
+    "eval": 256,
+    "train": 7248
+  },
+  "tokenizer": {
+    "eos_token": "<|im_end|>",
+    "repo_or_path": "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-1.7B/snapshots/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+    "revision": "b968826d9c46dd6066d109eabc6255188de91218"
+  }
+}

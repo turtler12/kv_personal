@@ -1,0 +1,20 @@
+{
+  "capacity_done_sha256": "5d22874980e636fab8c9f78c1bbad218144972f6e7d41af088a0c3ed7108c21b",
+  "command": [
+    "/home/ubuntu/cross-family-long-context-training-20261009/runtime-v3/bin/python",
+    "/home/ubuntu/cross-family-long-context-training-20261009/training-src-v7/gpu_lease_supervisor.py",
+    "--root",
+    "/home/ubuntu/cross-family-long-context-training-20261009",
+    "--manifest",
+    "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-phases-v3.json",
+    "--output",
+    "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-supervisor-v3"
+  ],
+  "one_attempt_only": true,
+  "phase_manifest_sha256": "f4cf5e1bf69328155a5cae1124d41f7fa2d46eae93a9ef126cd21160c749eb90",
+  "phases": 10,
+  "pid": 82501,
+  "schema": "pending-long-context-training-controller/v3",
+  "source_manifest_sha256": "19153de4541399c41b4ecb4ff848e4dadb584788d2b8b76aa9d970a844b6ff58",
+  "started": 1791632581.4004655
+}

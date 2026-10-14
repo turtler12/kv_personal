@@ -1,0 +1,108 @@
+{
+  "command": [
+    "/home/ubuntu/kv-paper-replication-20261008/runtime/bin/python",
+    "-u",
+    "/home/ubuntu/kv-paper-replication-20261008/benchmark-v003/benchmark_arc.py",
+    "aggregate",
+    "--reports",
+    "/home/ubuntu/kv-paper-replication-20261008/runs/kvlingo-paper-seed42-v002/arc-report.json",
+    "/home/ubuntu/kv-paper-replication-20261008/runs/kvlingo-paper-seed43-v002/arc-report.json",
+    "/home/ubuntu/kv-paper-replication-20261008/runs/kvlingo-paper-seed44-v002/arc-report.json",
+    "--output",
+    "/home/ubuntu/kv-paper-replication-20261008/runs/kvlingo-three-seed-arc-v001.json"
+  ],
+  "created": 1791499481.148379,
+  "exit_code": 0,
+  "finished": 1791538230.469546,
+  "last_inspection": {
+    "failed": false,
+    "json_prerequisites": [
+      {
+        "exists": true,
+        "expected": [
+          {
+            "json_path": "complete",
+            "matched": true,
+            "observed": [
+              true
+            ],
+            "value": true
+          }
+        ],
+        "path": "/home/ubuntu/kv-paper-replication-20261008/runs/kvlingo-paper-gpu0-v002/pipeline.json",
+        "ready": true
+      },
+      {
+        "exists": true,
+        "expected": [
+          {
+            "json_path": "exit_code",
+            "matched": true,
+            "observed": [
+              0
+            ],
+            "value": 0
+          }
+        ],
+        "path": "/home/ubuntu/kv-paper-replication-20261008/jobs/kvlingo-paper-gpu0-v002/exit.json",
+        "ready": true
+      },
+      {
+        "exists": true,
+        "expected": [
+          {
+            "json_path": "complete",
+            "matched": true,
+            "observed": [
+              true
+            ],
+            "value": true
+          }
+        ],
+        "path": "/home/ubuntu/kv-paper-replication-20261008/runs/kvlingo-paper-gpu1-v002/pipeline.json",
+        "ready": true
+      },
+      {
+        "exists": true,
+        "expected": [
+          {
+            "json_path": "exit_code",
+            "matched": true,
+            "observed": [
+              0
+            ],
+            "value": 0
+          }
+        ],
+        "path": "/home/ubuntu/kv-paper-replication-20261008/jobs/kvlingo-paper-gpu1-v002/exit.json",
+        "ready": true
+      }
+    ],
+    "known_failures": [],
+    "ready": true,
+    "required_files": [
+      {
+        "exists": true,
+        "path": "/home/ubuntu/kv-paper-replication-20261008/runs/kvlingo-paper-seed42-v002/arc-report.json"
+      },
+      {
+        "exists": true,
+        "path": "/home/ubuntu/kv-paper-replication-20261008/runs/kvlingo-paper-seed43-v002/arc-report.json"
+      },
+      {
+        "exists": true,
+        "path": "/home/ubuntu/kv-paper-replication-20261008/runs/kvlingo-paper-seed44-v002/arc-report.json"
+      }
+    ]
+  },
+  "phase": "complete",
+  "pid": 1934287,
+  "polls": 646,
+  "ready": 1791538227.456977,
+  "reason": "command-exited",
+  "schema": "paper-replication-run-after.v1",
+  "spec_path": "/home/ubuntu/kv-paper-replication-20261008/specs/kvlingo-aggregate-after-v001.json",
+  "spec_sha256": "4d4059e5f00bb4bab614095bd0fd1e714b69c5e4d61d2e6e05a9735290d31e5e",
+  "started": 1791538227.4589632,
+  "updated": 1791538227.4538686
+}

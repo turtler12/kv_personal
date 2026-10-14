@@ -1,0 +1,14 @@
+{
+  "schema": "dense-ladder-cache.v1",
+  "node": "B4",
+  "model_revision": "906bfd4b4dc7f14ee4320094d8b41684abff8539",
+  "sample_manifest_sha": "d299a4d7153d3b96e21747ca64516c3d2c6238e9e329585e499669b367859463",
+  "prompt_protocol": "qwen3-hybrid-canonical-chat-wire-v1",
+  "torch_version": "2.9.1+cu128",
+  "teacher_answer_normalizer": "terminal-answer-xml-v1",
+  "teacher_max_new_tokens": 1024,
+  "cache_storage": "unrotated FP32 keys, native BF16 values; no quantization",
+  "finished": 1791504414.8565562,
+  "teacher_count": 0,
+  "artifacts_sha256": "3b8ff2bbe06d9974629a319b3d64b3ab5a52a3b4ccd94d514d79b50e3b8478f1"
+}

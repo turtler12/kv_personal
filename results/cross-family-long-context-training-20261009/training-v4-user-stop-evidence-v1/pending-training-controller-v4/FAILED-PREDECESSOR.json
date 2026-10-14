@@ -1,0 +1,16 @@
+{
+  "artifact_sha256": {
+    "mapper-training-launch-v3.json": "7a1d3ff8e09ba518ff6878579631efafe0ccae316dd4d20fd2fa38c241ea6578",
+    "mapper-training-phases-v3.json": "f4cf5e1bf69328155a5cae1124d41f7fa2d46eae93a9ef126cd21160c749eb90",
+    "mapper-training-supervisor-v3/FAILED.json": "48d902e5631efe8e38a0280c7a388a36baf743f303a5dbca2edf20e2bf87f314",
+    "mapper-training-supervisor-v3/smoke-08192-exit.json": "a5d1e8b652c597366e45d6407f3dc14f1512314e04c9c23dcc9db0f82efd44f6",
+    "mapper-training-supervisor-v3/smoke-08192-started.json": "9918542b49d9141e3887c916a3b34995082630aecc8943aea69b0deabb0061f1",
+    "mapper-training-supervisor-v3/smoke-08192.log": "2ce30edf0ecb3bfce7fad7bf425bdf5f17aeb1ddc4c2ef3beefd211eecff7306",
+    "pending-training-controller-v3/DONE.json": "0159ef1e543c297a02bb4a38f17983c8ec0c486c68bf3a969abec534c55f6396",
+    "training-src-v7/source-manifest.json": "19153de4541399c41b4ecb4ff848e4dadb584788d2b8b76aa9d970a844b6ff58"
+  },
+  "failure_before_phase_reservation": true,
+  "phase_outputs_absent": true,
+  "processes_exited": true,
+  "schema": "pending-long-context-training-controller/v4"
+}

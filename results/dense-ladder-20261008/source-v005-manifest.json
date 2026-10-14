@@ -1,0 +1,12 @@
+{
+  "research/dense_ladder/__init__.py": "241073574af712f90c0c68d05ca39f7be8d601764b1e38b44de3b34029369037",
+  "research/dense_ladder/bootstrap.py": "67021be8068aba0388975561a9d4fb8b6419a3654f578be0ab3d4dfe51ff93ef",
+  "research/dense_ladder/cache.py": "6f66c4b28d3b4b2e8deb3b849e4984e300657935e62f9f3ddf7f69fc02f0d4a1",
+  "research/dense_ladder/campaign.py": "c58f8f1aa5da2f766fa69b7f2714504c299805deb60912978d70664ee43e3e4d",
+  "research/dense_ladder/data.py": "9214bf1fdb6774b91e789933d1461c6b41686d1311b9db4b7c2ae6d7c1ad83be",
+  "research/dense_ladder/evaluate.py": "6af9e853f0d9af52d4854416ec8ea2aeb6302838a41786ec6ba0e520fbaec1b5",
+  "research/dense_ladder/overview.py": "c0319a765aa7c367d549ff629ac78201bf800b4a6f72c31331c12f04a3c9faad",
+  "research/dense_ladder/plot.py": "06946a3964441a6a74bc26ebd08c1255b635012a49026b873e21e65d09c8229c",
+  "research/dense_ladder/registry.py": "851419e80371e409e9193569b1696ccb3a3ea457ae4b974f57fdb6a7ad54a451",
+  "research/dense_ladder/train.py": "5592d5259fd26b856b9be77d3eb7f9e0ba844a2432aa452b1ae971bb3417126c"
+}

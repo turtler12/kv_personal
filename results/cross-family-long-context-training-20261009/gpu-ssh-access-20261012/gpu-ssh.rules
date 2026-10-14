@@ -1,0 +1,41 @@
+# User-requested persistent SSH access for the two supplied GPU hosts.
+# This file is a proposal until installed in ~/.codex/rules/ and Codex restarts.
+# These are local execution exceptions, not a remote command firewall.
+# Experiment scope, protected hosts, data-transfer limits and occupancy gates
+# still apply. No generic ssh, shell, Python or network permission is granted.
+
+prefix_rule(
+    pattern = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=15", "--", "ubuntu@82.70.210.241"],
+    decision = "allow",
+    justification = "User authorizes SSH experiment operations on the eight-A100 host; preserve the existing run and scientific gates.",
+    match = ["ssh -o BatchMode=yes -o ConnectTimeout=15 -- ubuntu@82.70.210.241 true"],
+    not_match = [
+        "ssh -o BatchMode=yes -o ConnectTimeout=15 -- ubuntu@192.222.52.111 true",
+        "ssh -o BatchMode=yes -o ConnectTimeout=15 -- ubuntu@203.0.113.10 true",
+        "ssh ubuntu@82.70.210.241 true",
+    ],
+)
+
+prefix_rule(
+    pattern = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=15", "--", "ubuntu@192.222.53.65"],
+    decision = "allow",
+    justification = "User supplied and authorized the four-H100 host; check occupancy and resolve experiment scope before launching work.",
+    match = ["ssh -o BatchMode=yes -o ConnectTimeout=15 -- ubuntu@192.222.53.65 true"],
+    not_match = [
+        "ssh -o BatchMode=yes -o ConnectTimeout=15 -- ubuntu@192.222.52.111 true",
+        "ssh -o BatchMode=yes -o ConnectTimeout=15 -- ubuntu@203.0.113.10 true",
+        "ssh ubuntu@192.222.53.65 true",
+    ],
+)
+
+prefix_rule(
+    pattern = ["python3", "/Users/medha/Desktop/yc/kv_cache/results/cross-family-long-context-training-20261009/observe_training_v5.py"],
+    decision = "allow",
+    justification = "User authorizes the reviewed existing read-only A100 progress observer; no private cases or tensor payloads are read.",
+    match = ["python3 /Users/medha/Desktop/yc/kv_cache/results/cross-family-long-context-training-20261009/observe_training_v5.py"],
+    not_match = [
+        "python3 -c pass",
+        "python3 /tmp/observe_training_v5.py",
+        "python3 results/cross-family-long-context-training-20261009/observe_training_v5.py",
+    ],
+)

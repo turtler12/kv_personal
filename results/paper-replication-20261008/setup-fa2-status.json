@@ -1,0 +1,12 @@
+{
+  "manifest": "/home/ubuntu/kv-paper-replication-20261008/setup-fa2-manifest.json",
+  "phase": "complete",
+  "pid": 29622,
+  "time": 1791502138.5891352,
+  "verification": {
+    "after_cuda_initialized": false,
+    "before_cuda_initialized": false,
+    "flash_attn_path": "/home/ubuntu/kv-paper-replication-20261008/runtime-fa2/lib/python3.10/site-packages/flash_attn/__init__.py",
+    "flash_attn_version": "2.8.3"
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "binding": {
+    "backend": "flash_attention_2",
+    "cases": {
+      "bytes": 2002039,
+      "path": "/home/ubuntu/kv-transfer-iteration-20261011/data-v002/confirmation.jsonl",
+      "sha256": "a1a046c6a388c1185b1ac2196291053de5314a7196b6e562aa863940a3559ef4"
+    },
+    "checkpoint": {
+      "bytes": 1007414813,
+      "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v002/heterofold-folded.pt",
+      "sha256": "7312f6b3ae69139260d345536e36d423439c088d76c3bcf868d0ed0a5d126c0c"
+    },
+    "decoding": {
+      "arm_coupling": "common random numbers: native, mapped, and no_context each use a fresh generator initialized to the same deterministic per-case seed",
+      "case_seed_scheme": "uint63(sha256('heterofold-longbench-generation\\0' + seed + case_id))",
+      "name": "paper-sampling",
+      "paper_reference": "arXiv:2609.32259v2 Appendix A.1",
+      "seed": 17,
+      "seed_status": "local explicit seed; paper does not publish a sampling seed",
+      "temperature": 0.6,
+      "top_k": 20,
+      "top_p": 0.95
+    },
+    "selection": {
+      "bytes": 437,
+      "path": "/home/ubuntu/kv-transfer-iteration-20261011/runs/development-v002/selection.json",
+      "sha256": "23a7056bd14112dbc637b12292e48f1cc62e8f70ecd87ab26c30d6430b5f500a"
+    },
+    "source": {
+      "benchmark_latency.py": "8028517b1816ac22ccaea454daab329b6012c517361ebf7299e5f706e371f81d",
+      "benchmark_qa.py": "d849ec6704beb81b799d1d4cad9ed6babb56bbdb8d8af0a86c065e95e8e7eeb0",
+      "gpu_job.py": "02adc7da13e2425f6f9bdefd5328b9b09ba85e6b040dee83af1405d95a14ce28",
+      "heterofold.py": "a7d09887d04ceb4c6524d36b255b9ad231979e8412c22a8c3e82412f5f691e15",
+      "iterate_transfer.py": "18da5449d1795eb125f1a5817b20b2d036a07a3b815dd49305532c722d2c5256",
+      "optimized_runtime.py": "95706c14bc4005311cad47f9d30de52882fd4a3f35b695793f3fd5d1df85ea25",
+      "prepare_native_controls.py": "1bb02b500be5a4faac59a304c069ea4d2b492bad739ba98cfc23f759e715cddc",
+      "run_pipeline.py": "c1de7bba0ee9b2ac4e336f43137622000e0ef3b8121723e6112a0346962925cb"
+    },
+    "variants": {
+      "base": [
+        0,
+        0
+      ],
+      "replay256": [
+        0,
+        256
+      ]
+    }
+  },
+  "started": 1791705768.5743535
+}

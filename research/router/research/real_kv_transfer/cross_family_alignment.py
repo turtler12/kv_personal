@@ -8,7 +8,6 @@ time.
 
 from __future__ import annotations
 
-from collections import Counter
 from collections.abc import Sequence
 
 
@@ -47,18 +46,44 @@ def _validate_offsets(
             continue
 
         if previous is not None:
-            is_duplicate = pair == previous
-            if not is_duplicate and start < previous[1]:
-                raise ValueError(
-                    f"{name} must be monotonic and non-overlapping; "
-                    "only identical duplicate spans may overlap"
-                )
+            # Byte pieces may cover the same Unicode character, including
+            # unequal spans such as (space + character), (character).
             if start < previous[0] or end < previous[1]:
                 raise ValueError(f"{name} must be monotonic")
         previous = pair
         regular.append(index)
 
     return normalized, regular, special
+
+
+def _source_segments(
+    source: Sequence[Offset], source_regular: Sequence[int]
+) -> list[tuple[Offset, tuple[int, ...]]]:
+    """Partition source coverage at endpoints, preserving each character's mass.
+
+    Each segment lists all source tokens covering it, in token order. Sharing
+    its length among those tokens generalizes duplicate-span weighting without
+    overcounting partial overlaps. Character offsets do not reveal which bytes
+    within a character belong to which token; this is character-mass pooling,
+    not an assertion of byte-exact alignment. No per-character array is built.
+    """
+    events: dict[int, tuple[list[int], list[int]]] = {}
+    for index in source_regular:
+        start, end = source[index]
+        events.setdefault(start, ([], []))[0].append(index)
+        events.setdefault(end, ([], []))[1].append(index)
+    active: dict[int, None] = {}
+    segments: list[tuple[Offset, tuple[int, ...]]] = []
+    previous = 0
+    for position, (starting, ending) in sorted(events.items()):
+        if active:
+            segments.append(((previous, position), tuple(active)))
+        for index in ending:
+            del active[index]
+        for index in starting:
+            active[index] = None
+        previous = position
+    return segments
 
 
 def _covered_length(start: int, end: int, source_spans: Sequence[Offset]) -> int:
@@ -89,8 +114,9 @@ def token_overlap_weights(
 
     Non-empty target spans must be completely covered by source spans.  This is
     intentionally strict: without the original text, a gap cannot safely be
-    classified as ignorable whitespace.  Identical duplicate source spans split
-    that span's overlap mass before the row is normalized.
+    classified as ignorable whitespace. Each character's overlap mass is split
+    equally among the source tokens covering it, including partial overlaps
+    from Unicode byte pieces, before the row is normalized.
 
     Zero-width offsets are treated as special tokens.  They align by ordinal and
     therefore require the source and target to contain the same number of them.
@@ -116,7 +142,7 @@ def token_overlap_weights(
 
     special_source_by_target = dict(zip(target_special, source_special, strict=True))
     unique_source_spans = list(dict.fromkeys(source[index] for index in source_regular))
-    source_span_counts = Counter(source[index] for index in source_regular)
+    segments = _source_segments(source, source_regular)
     weights: list[list[float]] = []
 
     for target_index, (target_start, target_end) in enumerate(target):
@@ -133,12 +159,14 @@ def token_overlap_weights(
                 "source token spans"
             )
 
-        for source_index in source_regular:
-            source_start, source_end = source[source_index]
+        for (source_start, source_end), source_indices in segments:
             overlap = float(
                 max(0, min(target_end, source_end) - max(target_start, source_start))
             )
-            row[source_index] = overlap / source_span_counts[source[source_index]]
+            if overlap:
+                share = overlap / len(source_indices)
+                for source_index in source_indices:
+                    row[source_index] += share
         total = sum(row)
         if total <= 0:
             raise ValueError(f"target_offsets[{target_index}] has no source overlap")

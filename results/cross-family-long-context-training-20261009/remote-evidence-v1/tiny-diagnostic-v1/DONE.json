@@ -1,0 +1,52 @@
+{
+  "capacity_verified": false,
+  "diagnostic_only": true,
+  "diagnostics_completed": true,
+  "finished": 1791517417.4057488,
+  "no_private_input_read": true,
+  "no_public_checkpoint_loaded": true,
+  "parity_accepted": false,
+  "reservation_sha256": "8cfe318b70a5d2f2cfebcf503331a3f4a131105bb41039f173887b4853012cd0",
+  "result_sha256": "1a011ae52e75cc81341108f6584cef9187d6abaa2c73f4659fc905659e034c0a",
+  "schema_version": "long-context-tiny-gpu-diagnostic/v1",
+  "scientific_quality_result": false,
+  "source_sha256": {
+    "cross_family_alignment_fast.py": {
+      "path": "/home/ubuntu/cross-family-long-context-training-20261009/tiny-diagnostic-src-v1/research/router/research/real_kv_transfer/cross_family_alignment_fast.py",
+      "sha256": "112e25621400919c1a8bbd1d37f13d37ff84c8191d3c7385f413e03c3e8f8bf2"
+    },
+    "cross_family_multigpu.py": {
+      "path": "/home/ubuntu/cross-family-long-context-training-20261009/tiny-diagnostic-src-v1/research/router/research/real_kv_transfer/cross_family_multigpu.py",
+      "sha256": "0b8b851da77f2a998543ebca55f967644cf02cd5f64e72e743db9f1b003186d6"
+    },
+    "cross_family_prefill.py": {
+      "path": "/home/ubuntu/cross-family-long-context-training-20261009/tiny-diagnostic-src-v1/research/router/research/real_kv_transfer/cross_family_prefill.py",
+      "sha256": "7d806b59b98a90b94541538e634229170243e12e37adcd428eba36df53b1d32c"
+    },
+    "cross_family_training.py": {
+      "path": "/home/ubuntu/cross-family-long-context-training-20261009/tiny-diagnostic-src-v1/research/router/research/real_kv_transfer/cross_family_training.py",
+      "sha256": "1930673d7430f5f818bdf00a8a88591aa31265b2373e0bb9907e8e36a9c6ed29"
+    },
+    "gpu_parity_diagnostic.py": {
+      "path": "/home/ubuntu/cross-family-long-context-training-20261009/tiny-diagnostic-src-v1/gpu_parity_diagnostic.py",
+      "sha256": "a7eda431b6bca3c17dcd5a69cb4a4b3915b6686eafd1fc1bb4f2f912dcf09c0b"
+    },
+    "gpu_parity_smoke.py": {
+      "path": "/home/ubuntu/cross-family-long-context-training-20261009/tiny-diagnostic-src-v1/gpu_parity_smoke.py",
+      "sha256": "a4ba35a735af48ed78bc6443ee23f07a3e7461474dd8428ddb1da6311ad3c354"
+    },
+    "long_context_runtime.py": {
+      "path": "/home/ubuntu/cross-family-long-context-training-20261009/tiny-diagnostic-src-v1/long_context_runtime.py",
+      "sha256": "b429213ddcdeaba563968e7efcf7d8af379984235769e44521699a91f0c0c31e"
+    },
+    "run_training.py": {
+      "path": "/home/ubuntu/cross-family-long-context-training-20261009/tiny-diagnostic-src-v1/run_training.py",
+      "sha256": "fd2f639d4159aa20755a2fe86173bd4869a8f618c46c64e04876e63b2a54c08b"
+    },
+    "streamed_mapper.py": {
+      "path": "/home/ubuntu/cross-family-long-context-training-20261009/tiny-diagnostic-src-v1/streamed_mapper.py",
+      "sha256": "b1324b61b5f1897c73a8a62c94a342ef40386631306cf080673e875b94088bf1"
+    }
+  },
+  "status": "diagnostic_complete"
+}

@@ -1,0 +1,11 @@
+{
+  "actual_capacity_done_sha256": "5d22874980e636fab8c9f78c1bbad218144972f6e7d41af088a0c3ed7108c21b",
+  "capacity_done_literal_unresolved": true,
+  "cuda_visible_devices": "",
+  "exit_code": 0,
+  "preparation_before_capacity_import": true,
+  "scientific_cases_read": false,
+  "stderr": "",
+  "stdout": "worker-order-unresolved-template-admission-ok\n",
+  "template_manifest_sha256": "2cddcfc43612d9c2c68b69555fa4b49f04a670c11f8b0929dfefa1046bcf5606"
+}

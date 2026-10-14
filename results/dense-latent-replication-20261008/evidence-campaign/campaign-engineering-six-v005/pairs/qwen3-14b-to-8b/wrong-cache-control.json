@@ -1,0 +1,86 @@
+[
+  {
+    "id": "arc_challenge:517a8443c998a4e28999a6a3",
+    "task": "arc_challenge",
+    "wrong_source_id": "arc_challenge:ed16b5be193b7e6f58780286",
+    "text": "**Step-by-Step Reasoning:**\n\n1. **Understand the Problem:**\n   - The problem is to solve the \"arc challenge task,\" which is a specific task that requires a detailed solution.\n\n2. **Analyze the Problem:**\n   - The task involves using only the information provided through the transferred memory, which implies that the solution must be based solely on the data given, without any external assumptions or information.\n\n3. **Determine the Approach:**\n   - The approach is to use the information from the transferred memory to construct a solution that is both accurate and efficient. This may involve identifying patterns, applying logical",
+    "correct": false
+  },
+  {
+    "id": "arc_challenge:ed16b5be193b7e6f58780286",
+    "task": "arc_challenge",
+    "wrong_source_id": "arc_challenge:517a8443c998a4e28999a6a3",
+    "text": "**Step-by-Step Reasoning:**\n\n1. **Understand the Problem:**\n   - The problem is to solve the \"arc challenge task,\" which is a specific task that requires a detailed solution.\n\n2. **Analyze the Problem:**\n   - The task involves using only the information provided through the transferred memory, which implies that the solution must be based solely on the data that was transferred.\n\n3. **Determine the Approach:**\n   - Since the problem requires using only the transferred memory, the solution must be derived from the data that was explicitly provided, without any external assumptions or information.\n\n4. **Solve",
+    "correct": false
+  },
+  {
+    "id": "gsm8k:3c96f67a817044e568d1f6c2",
+    "task": "gsm8k",
+    "wrong_source_id": "gsm8k:d88b6b6cd482f9a837c1a8c8",
+    "text": "**Step-by-Step Reasoning:**\n\n1. **Understand the Problem:**\n   - The task is to solve the `gsm8k` problem, which involves generating a sequence of numbers based on a given input.\n\n2. **Access the Problem Information:**\n   - The problem information is provided through the transferred memory, which includes the input and any additional context.\n\n3. **Analyze the Input:**\n   - The input is a sequence of numbers, and the task is to generate a sequence of numbers based on this input.\n\n4. **Determine the Approach:**\n   - The approach involves using a model",
+    "correct": false
+  },
+  {
+    "id": "gsm8k:d88b6b6cd482f9a837c1a8c8",
+    "task": "gsm8k",
+    "wrong_source_id": "gsm8k:3c96f67a817044e568d1f6c2",
+    "text": "**Step-by-Step Reasoning:**\n\n1. **Understand the Problem:**\n   - The task is to solve the `gsm8k` problem, which involves generating a sequence of numbers (typically 8000 numbers) using a model.\n\n2. **Access the Problem Information:**\n   - The problem information is provided through the transferred memory, which in this case is the `gsm8k` task.\n\n3. **Analyze the Problem:**\n   - The `gsm8k` task is a benchmark for evaluating the performance of language models on arithmetic tasks. It requires the model to generate",
+    "correct": false
+  },
+  {
+    "id": "math500:83b8898e1e28182b81945470",
+    "task": "math500",
+    "wrong_source_id": "math500:ba5a3d7ba3e2d59609c09d10",
+    "text": "**Answer: 1234567891011111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "correct": false
+  },
+  {
+    "id": "math500:ba5a3d7ba3e2d59609c09d10",
+    "task": "math500",
+    "wrong_source_id": "math500:83b8898e1e28182b81945470",
+    "text": "**Step 1:**  \nIdentify the given information:  \n- The problem is to solve the math500 task.  \n- The task requires using only the problem information provided through the transferred memory.  \n\n**Step 2:**  \nUnderstand the math500 task:  \n- The math500 task is a specific problem, likely involving mathematical operations or calculations.  \n- The task is to solve this problem using only the information provided through the transferred memory.  \n\n**Step 3:**  \nApply the problem-solving strategy:  \n- Use the information provided through the transferred memory to solve the math500 task",
+    "correct": false
+  },
+  {
+    "id": "medqa:b954b9fbee6044ced214ce09",
+    "task": "medqa",
+    "wrong_source_id": "medqa:00420101a1c43c88f45a99e3",
+    "text": "**Answer: <answer>**",
+    "correct": false
+  },
+  {
+    "id": "medqa:00420101a1c43c88f45a99e3",
+    "task": "medqa",
+    "wrong_source_id": "medqa:b954b9fbee6044ced214ce09",
+    "text": "**Answer: <answer>**",
+    "correct": false
+  },
+  {
+    "id": "mmlu_redux:3d41a18c92681624f3f62e89",
+    "task": "mmlu_redux",
+    "wrong_source_id": "mmlu_redux:d0d06833ce142aa95c6acc43",
+    "text": "**Step-by-Step Reasoning:**\n\n1. **Understand the Problem:** The task is to solve the \"MMLU Redux\" problem using only the information provided through the transferred memory.\n\n2. **Access the Transferred Memory:** The transferred memory contains the specific problem information, which is the \"MMLU Redux\" problem.\n\n3. **Analyze the Problem:** The \"MMLU Redux\" problem is a variant of the MMLU (Massive Multilingual Language Understanding) task, which involves evaluating a model's ability to understand and answer questions in multiple languages.\n\n4. **Determine the Solution Approach:**",
+    "correct": false
+  },
+  {
+    "id": "mmlu_redux:d0d06833ce142aa95c6acc43",
+    "task": "mmlu_redux",
+    "wrong_source_id": "mmlu_redux:3d41a18c92681624f3f62e89",
+    "text": "**Step-by-Step Reasoning:**\n\n1. **Understand the Problem:** The task is to solve the MMLU (Massive Multilingual Language Understanding) Redux problem using only the information provided through the transferred memory.\n\n2. **Access the Transferred Memory:** The user has provided the problem information through the transferred memory, which is the MMLU Redux task.\n\n3. **Analyze the Problem:** The MMLU Redux task involves understanding and solving a machine learning problem, likely involving a model, data, and evaluation metrics.\n\n4. **Apply the Solution:** Using the information from the transferred memory, the solution involves",
+    "correct": false
+  },
+  {
+    "id": "openbookqa:f8bbb1ee26d903ab59b6af99",
+    "task": "openbookqa",
+    "wrong_source_id": "openbookqa:8d2f14e5beb106ae27691cc2",
+    "text": "**Step-by-Step Reasoning:**\n\n1. **Understand the Task:** The goal is to solve the openbookqa task, which involves answering a question based on a given context.\n\n2. **Analyze the Problem:** The problem provides a context and a question. The solution requires using only the information provided in the context and the question.\n\n3. **Extract Relevant Information:** From the context, we learn that the task is to answer a question based on the given information. The solution must be derived solely from the information provided.\n\n4. **Formulate the Solution:** Based on the information provided, the solution involves identifying the",
+    "correct": false
+  },
+  {
+    "id": "openbookqa:8d2f14e5beb106ae27691cc2",
+    "task": "openbookqa",
+    "wrong_source_id": "openbookqa:f8bbb1ee26d903ab59b6af99",
+    "text": "**Step-by-Step Reasoning:**\n\n1. **Understand the Problem:** The task is to solve the openbookqa problem using only the information provided through the transferred memory.\n\n2. **Access the Transferred Memory:** Retrieve the information that was transferred to the system. This information is critical for solving the problem.\n\n3. **Analyze the Information:** Carefully examine the data provided. Identify the key elements, such as the question, the context, and any relevant details.\n\n4. **Formulate a Plan:** Based on the analysis, develop a strategy to solve the problem. This may involve applying knowledge from a specific domain",
+    "correct": false
+  }
+]

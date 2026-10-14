@@ -1,0 +1,27 @@
+{
+  "artifacts": [
+    "overview.png",
+    "overview.svg",
+    "overview-edges.csv",
+    "overview-per-task.csv"
+  ],
+  "cohort": {
+    "metric_protocol": "teacher-forced-summed-logprob-v2",
+    "phase1_steps": 256,
+    "phase2_steps": 32,
+    "prompt_protocol": "qwen3-hybrid-canonical-chat-wire-v1",
+    "sample_manifest_sha": "d299a4d7153d3b96e21747ca64516c3d2c6238e9e329585e499669b367859463",
+    "study_type": "pilot"
+  },
+  "coverage": {
+    "all_observed": 44,
+    "all_planned": 44,
+    "trained_observed": 10,
+    "trained_planned": 10,
+    "variant_observed": 34,
+    "variant_planned": 34
+  },
+  "questions": 128,
+  "schema": "dense-ladder-overview.v1",
+  "tasks": 4
+}

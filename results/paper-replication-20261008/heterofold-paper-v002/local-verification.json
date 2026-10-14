@@ -1,0 +1,20 @@
+{
+  "schema": "heterofold-quality-local-verification.v1",
+  "verified_utc": "2026-10-09T01:56:00.322086+00:00",
+  "case_count": 400,
+  "data_sha256": "2833bf773ee03bea39ffe8eb6fdbc289f4022337ff5281617e74b51f9ea4d7d7",
+  "raw_prediction_sha256": "2f4a3b8f3118640e2e7e15c697566f818cdbae1c35ef5adb318ad819c776f743",
+  "raw_prediction_hash_matches_report": true,
+  "all_raw_answers_rescored": true,
+  "per_case_and_aggregate_scores_match": true,
+  "mapped_receiver_context_prefill_tokens": 0,
+  "gpu_job_exit": {
+    "exit_code": 0,
+    "reason": "child-exited",
+    "finished": 1791510759.1119115
+  },
+  "runtime": "cpu-fp32 reference; BF16 models with SDPA",
+  "plot_visual_review": "passed; no clipped or overlapping labels",
+  "all_400_case_ids_hashes_and_reference_answers_match_frozen_remote_data": true,
+  "frozen_data_checked_utc": "2026-10-09T02:00:28Z"
+}

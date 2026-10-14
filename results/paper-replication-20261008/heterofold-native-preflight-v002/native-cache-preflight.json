@@ -1,0 +1,226 @@
+{
+  "examples": [
+    {
+      "actual_context_tokens": 2048,
+      "cache_advancement_pass": true,
+      "cache_length_after_suffix": 2060,
+      "cache_length_before_suffix": 2048,
+      "dataset": "engineering-native-cache-control",
+      "expected_cache_length_after_suffix": 2060,
+      "expected_cache_length_before_suffix": 2048,
+      "final_logits_kl": 0.0,
+      "final_top1_match": true,
+      "full_prefill_seconds_single_diagnostic": 0.35904516401933506,
+      "full_vs_native_split_final_kl_diagnostic": 7.443726644851267e-06,
+      "full_vs_native_split_final_top1_match_diagnostic": true,
+      "full_vs_native_split_max_abs_logits_diagnostic": 0.1875,
+      "full_vs_native_split_mean_abs_logits_diagnostic": 0.019323429092764854,
+      "id": "native-cache-control-2048",
+      "max_abs_logits": 0.0,
+      "mean_abs_logits": 0.0,
+      "native_split_cache_length_after_suffix": 2060,
+      "native_split_cache_length_before_suffix": 2048,
+      "native_split_prefix_and_suffix_seconds_single_diagnostic": 0.21911169699160382,
+      "pass": true,
+      "reconstructed_suffix_seconds_single_diagnostic": 0.025358803977724165,
+      "suffix_tokens": 12,
+      "suffix_wide_top1_match": true,
+      "target_context_tokens": 2048,
+      "target_length_pass": true,
+      "target_relative_error": 0.0
+    },
+    {
+      "actual_context_tokens": 16384,
+      "cache_advancement_pass": true,
+      "cache_length_after_suffix": 16396,
+      "cache_length_before_suffix": 16384,
+      "dataset": "engineering-native-cache-control",
+      "expected_cache_length_after_suffix": 16396,
+      "expected_cache_length_before_suffix": 16384,
+      "final_logits_kl": 0.0,
+      "final_top1_match": true,
+      "full_prefill_seconds_single_diagnostic": 1.031576898007188,
+      "full_vs_native_split_final_kl_diagnostic": 0.0005008924636058509,
+      "full_vs_native_split_final_top1_match_diagnostic": true,
+      "full_vs_native_split_max_abs_logits_diagnostic": 0.21875,
+      "full_vs_native_split_mean_abs_logits_diagnostic": 0.022760659456253052,
+      "id": "native-cache-control-16384",
+      "max_abs_logits": 0.0,
+      "mean_abs_logits": 0.0,
+      "native_split_cache_length_after_suffix": 16396,
+      "native_split_cache_length_before_suffix": 16384,
+      "native_split_prefix_and_suffix_seconds_single_diagnostic": 1.1133313339669257,
+      "pass": true,
+      "reconstructed_suffix_seconds_single_diagnostic": 0.06550044496543705,
+      "suffix_tokens": 12,
+      "suffix_wide_top1_match": true,
+      "target_context_tokens": 16384,
+      "target_length_pass": true,
+      "target_relative_error": 0.0
+    },
+    {
+      "actual_context_tokens": 32768,
+      "cache_advancement_pass": true,
+      "cache_length_after_suffix": 32780,
+      "cache_length_before_suffix": 32768,
+      "dataset": "engineering-native-cache-control",
+      "expected_cache_length_after_suffix": 32780,
+      "expected_cache_length_before_suffix": 32768,
+      "final_logits_kl": 0.0,
+      "final_top1_match": true,
+      "full_prefill_seconds_single_diagnostic": 2.5717349360347725,
+      "full_vs_native_split_final_kl_diagnostic": 4.606721631716937e-06,
+      "full_vs_native_split_final_top1_match_diagnostic": true,
+      "full_vs_native_split_max_abs_logits_diagnostic": 0.3125,
+      "full_vs_native_split_mean_abs_logits_diagnostic": 0.021906500682234764,
+      "id": "native-cache-control-32768",
+      "max_abs_logits": 0.0,
+      "mean_abs_logits": 0.0,
+      "native_split_cache_length_after_suffix": 32780,
+      "native_split_cache_length_before_suffix": 32768,
+      "native_split_prefix_and_suffix_seconds_single_diagnostic": 2.7648598339874297,
+      "pass": true,
+      "reconstructed_suffix_seconds_single_diagnostic": 0.11211972701130435,
+      "suffix_tokens": 12,
+      "suffix_wide_top1_match": true,
+      "target_context_tokens": 32768,
+      "target_length_pass": true,
+      "target_relative_error": 0.0
+    }
+  ],
+  "format": "heterofold-native-cache-preflight-v2",
+  "gating_reference": "reconstructed raw cache versus native split cache with matching suffix kernel shape",
+  "identity": {
+    "code_schema": {
+      "capture": "v3",
+      "folded": "v1",
+      "native_cache_preflight": "v2",
+      "progress": "v3",
+      "protocol": "receiver-chat-framing-v2"
+    },
+    "cohort": [
+      {
+        "content_sha256": "ffc9a6aa59dd53ab9431cd3e3ded637e70afeed4d702fda7e8a34f20879d77cd",
+        "id": "native-cache-control-2048",
+        "split": "eval"
+      },
+      {
+        "content_sha256": "95377815a6c1e1de67c200fe018dcc9864fb99cb18c2f72cccee13a31e9604d2",
+        "id": "native-cache-control-16384",
+        "split": "eval"
+      },
+      {
+        "content_sha256": "d8ff2e01a344a477e1cf4d893e77f4bbf1b99e36df7ecc12ccf38b8cffcfca15",
+        "id": "native-cache-control-32768",
+        "split": "eval"
+      }
+    ],
+    "data_path": "/home/ubuntu/kv-paper-replication-20261008/data/heterofold-native-controls-v001.jsonl",
+    "data_sha256": "551de504275ccc951cea5e1b5dde63fb8435522414e7a872498b640671f4dbb7",
+    "format": "heterofold-run-identity-v3",
+    "protocol": {
+      "back": [
+        4
+      ],
+      "front": [
+        1,
+        3
+      ],
+      "plain_text": false,
+      "separator": "\n\n"
+    },
+    "receiver": {
+      "commit_hash": "62fe147ff09274aafff903249ac86f3e6c827a85",
+      "kv_width": 1024,
+      "layers": 40,
+      "model_type": "mistral3",
+      "name_or_path": "/home/ubuntu/.cache/huggingface/hub/models--mistralai--Ministral-3-14B-Instruct-2512-BF16/snapshots/62fe147ff09274aafff903249ac86f3e6c827a85",
+      "resolved_path": "/home/ubuntu/.cache/huggingface/hub/models--mistralai--Ministral-3-14B-Instruct-2512-BF16/snapshots/62fe147ff09274aafff903249ac86f3e6c827a85",
+      "weight_files": [
+        {
+          "bytes": 27890132928,
+          "mtime_ns": 1791495962069986982,
+          "path": "consolidated.safetensors"
+        },
+        {
+          "bytes": 4925537056,
+          "mtime_ns": 1791495937716501995,
+          "path": "model-00001-of-00006.safetensors"
+        },
+        {
+          "bytes": 4865565920,
+          "mtime_ns": 1791495943498379724,
+          "path": "model-00002-of-00006.safetensors"
+        },
+        {
+          "bytes": 4865565968,
+          "mtime_ns": 1791495951134218245,
+          "path": "model-00003-of-00006.safetensors"
+        },
+        {
+          "bytes": 4865565968,
+          "mtime_ns": 1791495952545188407,
+          "path": "model-00004-of-00006.safetensors"
+        },
+        {
+          "bytes": 4865565968,
+          "mtime_ns": 1791495944781352592,
+          "path": "model-00005-of-00006.safetensors"
+        },
+        {
+          "bytes": 3502340328,
+          "mtime_ns": 1791495942602398671,
+          "path": "model-00006-of-00006.safetensors"
+        }
+      ]
+    },
+    "sender": {
+      "commit_hash": "1cfa9a7208912126459214e8b04321603b3df60c",
+      "kv_width": 1024,
+      "layers": 36,
+      "model_type": "qwen3",
+      "name_or_path": "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-4B/snapshots/1cfa9a7208912126459214e8b04321603b3df60c",
+      "resolved_path": "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-4B/snapshots/1cfa9a7208912126459214e8b04321603b3df60c",
+      "weight_files": [
+        {
+          "bytes": 3957900840,
+          "mtime_ns": 1791495921346848436,
+          "path": "model-00001-of-00003.safetensors"
+        },
+        {
+          "bytes": 3987450520,
+          "mtime_ns": 1791495919706883168,
+          "path": "model-00002-of-00003.safetensors"
+        },
+        {
+          "bytes": 99630640,
+          "mtime_ns": 1791495914188000049,
+          "path": "model-00003-of-00003.safetensors"
+        }
+      ]
+    },
+    "source_code_sha256": "e3ed14d18181c18d22991b4cadb8930717726c4ed851e21c062fcad939aa8d96",
+    "training": {
+      "covariance_epsilon": 1e-06,
+      "epochs": 4,
+      "grad_clip": 1.0,
+      "learning_rate": 0.0003,
+      "loss_epsilon": 1e-08,
+      "rank": 16,
+      "seed": 17,
+      "token_sample_cap": null,
+      "weight_decay": 0.0001
+    }
+  },
+  "known_deviations": [
+    "SDPA kernel; paper does not specify the exact attention kernel",
+    "single diagnostic timing per length; paper latency uses batch size 2 and three repetitions",
+    "selected calibration/public/synthetic cohort, not paper QA benchmark scoring"
+  ],
+  "pass": true,
+  "tolerances": {
+    "final_logits_kl": 0.0005,
+    "max_abs_logits": 0.05,
+    "target_length_relative_error": 0.1
+  }
+}

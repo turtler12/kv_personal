@@ -1,0 +1,39 @@
+{
+  "pid": 3361146,
+  "command": [
+    "flock",
+    "-n",
+    "/home/ubuntu/cross-family-scale72-20261003/h100-campaign.lock",
+    "/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python",
+    "demos/onetriangle-transfer/gpu_job.py",
+    "--gpus",
+    "0,1,2",
+    "--run-dir",
+    "/home/ubuntu/onetriangle-inference-endpoint-20261007/runs/server-model-images-restore-v2",
+    "--",
+    "/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python",
+    "demos/onetriangle-transfer/server.py",
+    "--engine",
+    "--chat",
+    "--port",
+    "8780",
+    "--results",
+    "/home/ubuntu/onetriangle-inference-endpoint-20261007/runs/http-events"
+  ],
+  "mapper_paths": {
+    "qwen3-8b->qwen3-32b": "/home/ubuntu/onetriangle-qwen-generalization-20261004/weights/best.pt"
+  },
+  "time": 1791699490.2568858,
+  "health": {
+    "status": "ready",
+    "ready": true,
+    "models_loaded": [
+      "qwen3-32b",
+      "qwen3-8b"
+    ],
+    "mappers_loaded": [
+      "qwen3-8b->qwen3-32b"
+    ],
+    "error": null
+  }
+}

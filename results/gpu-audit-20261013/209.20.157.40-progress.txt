@@ -1,0 +1,111 @@
+Tue Oct 13 21:43:31 UTC 2026
+{
+  "child_pid": 3450920,
+  "command": [
+    "/home/ubuntu/dense-latent-replication-20261008/runtime/bin/python",
+    "/home/ubuntu/dense-latent-replication-20261008/source-v006/research/paper_replication/gpu_job.py",
+    "--gpus",
+    "3",
+    "--run-dir",
+    "/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/leases/qwen3-4b-to-8b-attempt-0001",
+    "--max-hours",
+    "72.0",
+    "--",
+    "/home/ubuntu/dense-latent-replication-20261008/runtime/bin/python",
+    "-m",
+    "dense_latent_replication.train",
+    "--models",
+    "/home/ubuntu/dense-latent-replication-20261008/models-scientific.json",
+    "--data",
+    "/home/ubuntu/dense-latent-replication-20261008/data-v004",
+    "--output",
+    "/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/pairs/qwen3-4b-to-8b",
+    "--source",
+    "Qwen/Qwen3-4B",
+    "--target",
+    "Qwen/Qwen3-8B",
+    "--device",
+    "cuda:0"
+  ],
+  "index": 1,
+  "pair": "qwen3-4b-to-8b",
+  "phase": "pair-running",
+  "pid": 3208322,
+  "schema": "dense-latent-six-direction-campaign.v1",
+  "time": 1791741128.218448
+}
+{
+  "time": 1791927733.0826826,
+  "phase": "evaluating",
+  "source": "Qwen/Qwen3-4B",
+  "target": "Qwen/Qwen3-8B",
+  "benchmark": "mmlu_redux",
+  "row": 3081,
+  "total": 5620
+}
+{"time": 1791926562.5501091, "phase": "evaluating", "source": "Qwen/Qwen3-4B", "target": "Qwen/Qwen3-8B", "benchmark": "mmlu_redux", "row": 3031, "total": 5620}
+{"time": 1791926768.2584877, "phase": "evaluating", "source": "Qwen/Qwen3-4B", "target": "Qwen/Qwen3-8B", "benchmark": "mmlu_redux", "row": 3041, "total": 5620}
+{"time": 1791927006.2449853, "phase": "evaluating", "source": "Qwen/Qwen3-4B", "target": "Qwen/Qwen3-8B", "benchmark": "mmlu_redux", "row": 3051, "total": 5620}
+{"time": 1791927283.486934, "phase": "evaluating", "source": "Qwen/Qwen3-4B", "target": "Qwen/Qwen3-8B", "benchmark": "mmlu_redux", "row": 3061, "total": 5620}
+{"time": 1791927526.2084577, "phase": "evaluating", "source": "Qwen/Qwen3-4B", "target": "Qwen/Qwen3-8B", "benchmark": "mmlu_redux", "row": 3071, "total": 5620}
+{"time": 1791927733.0826826, "phase": "evaluating", "source": "Qwen/Qwen3-4B", "target": "Qwen/Qwen3-8B", "benchmark": "mmlu_redux", "row": 3081, "total": 5620}
+{"stage": "phase2", "step": 1997, "loss": 6.689111232757568, "grad_norm": 47.027462005615234, "lr": 0.0001, "time": 1791757902.1246116}
+{"stage": "phase2", "step": 1998, "loss": 43.19419860839844, "grad_norm": 77.96361541748047, "lr": 0.0001, "time": 1791757913.7689154}
+{"stage": "phase2", "step": 1999, "loss": 12.981077194213867, "grad_norm": 46.989437103271484, "lr": 0.0001, "time": 1791757920.2339587}
+{"stage": "phase2", "step": 2000, "loss": 15.378762245178223, "grad_norm": 54.685157775878906, "lr": 0.0001, "time": 1791757925.6459692}
+{"time": 1791924324.9219177, "phase": "evaluating", "source": "Qwen/Qwen3-4B", "target": "Qwen/Qwen3-8B", "benchmark": "mmlu_redux", "row": 2941, "total": 5620}
+{"time": 1791924587.2733946, "phase": "evaluating", "source": "Qwen/Qwen3-4B", "target": "Qwen/Qwen3-8B", "benchmark": "mmlu_redux", "row": 2951, "total": 5620}
+{"time": 1791924838.631513, "phase": "evaluating", "source": "Qwen/Qwen3-4B", "target": "Qwen/Qwen3-8B", "benchmark": "mmlu_redux", "row": 2961, "total": 5620}
+{"time": 1791925152.6915362, "phase": "evaluating", "source": "Qwen/Qwen3-4B", "target": "Qwen/Qwen3-8B", "benchmark": "mmlu_redux", "row": 2971, "total": 5620}
+{"time": 1791925396.0463843, "phase": "evaluating", "source": "Qwen/Qwen3-4B", "target": "Qwen/Qwen3-8B", "benchmark": "mmlu_redux", "row": 2981, "total": 5620}
+{"time": 1791925673.729498, "phase": "evaluating", "source": "Qwen/Qwen3-4B", "target": "Qwen/Qwen3-8B", "benchmark": "mmlu_redux", "row": 2991, "total": 5620}
+{"time": 1791925935.7464092, "phase": "evaluating", "source": "Qwen/Qwen3-4B", "target": "Qwen/Qwen3-8B", "benchmark": "mmlu_redux", "row": 3001, "total": 5620}
+{"time": 1791926125.3610532, "phase": "evaluating", "source": "Qwen/Qwen3-4B", "target": "Qwen/Qwen3-8B", "benchmark": "mmlu_redux", "row": 3011, "total": 5620}
+{"time": 1791926325.6584291, "phase": "evaluating", "source": "Qwen/Qwen3-4B", "target": "Qwen/Qwen3-8B", "benchmark": "mmlu_redux", "row": 3021, "total": 5620}
+{"time": 1791926562.5501091, "phase": "evaluating", "source": "Qwen/Qwen3-4B", "target": "Qwen/Qwen3-8B", "benchmark": "mmlu_redux", "row": 3031, "total": 5620}
+{"time": 1791926768.2584877, "phase": "evaluating", "source": "Qwen/Qwen3-4B", "target": "Qwen/Qwen3-8B", "benchmark": "mmlu_redux", "row": 3041, "total": 5620}
+{"time": 1791927006.2449853, "phase": "evaluating", "source": "Qwen/Qwen3-4B", "target": "Qwen/Qwen3-8B", "benchmark": "mmlu_redux", "row": 3051, "total": 5620}
+{"time": 1791927283.486934, "phase": "evaluating", "source": "Qwen/Qwen3-4B", "target": "Qwen/Qwen3-8B", "benchmark": "mmlu_redux", "row": 3061, "total": 5620}
+{"time": 1791927526.2084577, "phase": "evaluating", "source": "Qwen/Qwen3-4B", "target": "Qwen/Qwen3-8B", "benchmark": "mmlu_redux", "row": 3071, "total": 5620}
+{"time": 1791927733.0826826, "phase": "evaluating", "source": "Qwen/Qwen3-4B", "target": "Qwen/Qwen3-8B", "benchmark": "mmlu_redux", "row": 3081, "total": 5620}
+2026-10-11 06:44:29.229075: I tensorflow/core/util/port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+2026-10-11 06:44:29.244971: E external/local_xla/xla/stream_executor/cuda/cuda_fft.cc:467] Unable to register cuFFT factory: Attempting to register factory for plugin cuFFT when one has already been registered
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+E0000 00:00:1791701069.257638 3391547 cuda_dnn.cc:8579] Unable to register cuDNN factory: Attempting to register factory for plugin cuDNN when one has already been registered
+E0000 00:00:1791701069.261542 3391547 cuda_blas.cc:1407] Unable to register cuBLAS factory: Attempting to register factory for plugin cuBLAS when one has already been registered
+W0000 00:00:1791701069.271546 3391547 computation_placer.cc:177] computation placer already registered. Please check linkage and avoid linking the same target more than once.
+W0000 00:00:1791701069.271564 3391547 computation_placer.cc:177] computation placer already registered. Please check linkage and avoid linking the same target more than once.
+W0000 00:00:1791701069.271565 3391547 computation_placer.cc:177] computation placer already registered. Please check linkage and avoid linking the same target more than once.
+W0000 00:00:1791701069.271566 3391547 computation_placer.cc:177] computation placer already registered. Please check linkage and avoid linking the same target more than once.
+2026-10-11 06:44:29.274299: I tensorflow/core/platform/cpu_feature_guard.cc:210] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: AVX512F AVX512_VNNI AVX512_BF16 AVX512_FP16 AVX_VNNI, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+Loading checkpoint shards:   0%|          | 0/5 [00:00<?, ?it/s]Loading checkpoint shards: 100%|██████████| 5/5 [00:00<00:00, 168.49it/s]
+Loading checkpoint shards:   0%|          | 0/17 [00:00<?, ?it/s]Loading checkpoint shards:   6%|▌         | 1/17 [00:00<00:09,  1.66it/s]Loading checkpoint shards:  12%|█▏        | 2/17 [00:01<00:08,  1.70it/s]Loading checkpoint shards:  18%|█▊        | 3/17 [00:01<00:08,  1.71it/s]Loading checkpoint shards:  24%|██▎       | 4/17 [00:02<00:07,  1.71it/s]Loading checkpoint shards:  29%|██▉       | 5/17 [00:02<00:07,  1.71it/s]Loading checkpoint shards:  35%|███▌      | 6/17 [00:03<00:06,  1.71it/s]Loading checkpoint shards:  41%|████      | 7/17 [00:04<00:05,  1.71it/s]Loading checkpoint shards:  47%|████▋     | 8/17 [00:04<00:05,  1.71it/s]Loading checkpoint shards:  53%|█████▎    | 9/17 [00:05<00:04,  1.70it/s]Loading checkpoint shards:  59%|█████▉    | 10/17 [00:05<00:04,  1.70it/s]Loading checkpoint shards:  65%|██████▍   | 11/17 [00:06<00:03,  1.70it/s]Loading checkpoint shards:  71%|███████   | 12/17 [00:07<00:02,  1.70it/s]Loading checkpoint shards:  76%|███████▋  | 13/17 [00:07<00:02,  1.69it/s]Loading checkpoint shards:  82%|████████▏ | 14/17 [00:08<00:01,  1.68it/s]Loading checkpoint shards:  88%|████████▊ | 15/17 [00:08<00:01,  1.68it/s]Loading checkpoint shards:  94%|█████████▍| 16/17 [00:09<00:00,  1.67it/s]Loading checkpoint shards: 100%|██████████| 17/17 [00:09<00:00,  1.79it/s]Loading checkpoint shards: 100%|██████████| 17/17 [00:09<00:00,  1.72it/s]
+OneTriangle Cache Studio: http://127.0.0.1:8780
+127.0.0.1 - - [11/Oct/2026 06:44:49] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [11/Oct/2026 06:44:49] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [11/Oct/2026 06:45:10] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [05/Oct/2026 06:35:19] "POST /api/decode HTTP/1.1" 200 -
+127.0.0.1 - - [05/Oct/2026 06:37:18] "POST /api/decode HTTP/1.1" 200 -
+127.0.0.1 - - [05/Oct/2026 06:37:18] "POST /api/delete HTTP/1.1" 200 -
+127.0.0.1 - - [05/Oct/2026 06:37:18] "POST /api/delete HTTP/1.1" 200 -
+127.0.0.1 - - [05/Oct/2026 07:07:41] "GET /api/health HTTP/1.1" 200 -
+127.0.0.1 - - [05/Oct/2026 07:09:45] "GET /api/health HTTP/1.1" 200 -
+127.0.0.1 - - [05/Oct/2026 09:21:03] "GET /api/health HTTP/1.1" 200 -
+127.0.0.1 - - [05/Oct/2026 09:24:32] "GET /api/health HTTP/1.1" 200 -
+127.0.0.1 - - [05/Oct/2026 09:39:54] "GET /api/health HTTP/1.1" 200 -
+127.0.0.1 - - [05/Oct/2026 09:40:17] "GET /api/models HTTP/1.1" 200 -
+127.0.0.1 - - [05/Oct/2026 09:43:08] "GET /api/models HTTP/1.1" 200 -
+127.0.0.1 - - [05/Oct/2026 09:43:08] "GET /api/health HTTP/1.1" 200 -
+127.0.0.1 - - [05/Oct/2026 05:52:24] "POST /api/prefill HTTP/1.1" 200 -
+127.0.0.1 - - [05/Oct/2026 05:52:43] "POST /api/decode HTTP/1.1" 200 -
+127.0.0.1 - - [05/Oct/2026 05:52:43] "POST /api/delete HTTP/1.1" 200 -
+127.0.0.1 - - [05/Oct/2026 05:52:43] "POST /api/prefill HTTP/1.1" 200 -
+127.0.0.1 - - [05/Oct/2026 05:52:55] "POST /api/decode HTTP/1.1" 200 -
+127.0.0.1 - - [05/Oct/2026 05:52:55] "POST /api/delete HTTP/1.1" 200 -
+127.0.0.1 - - [05/Oct/2026 05:52:56] "POST /api/prefill HTTP/1.1" 200 -
+127.0.0.1 - - [05/Oct/2026 05:54:03] "POST /api/decode HTTP/1.1" 200 -
+127.0.0.1 - - [05/Oct/2026 05:54:03] "POST /api/delete HTTP/1.1" 200 -
+127.0.0.1 - - [05/Oct/2026 05:54:04] "GET /api/health HTTP/1.1" 200 -
+127.0.0.1 - - [05/Oct/2026 07:07:41] "GET /api/health HTTP/1.1" 200 -
+127.0.0.1 - - [05/Oct/2026 07:09:45] "GET /api/health HTTP/1.1" 200 -

@@ -1,0 +1,59 @@
+{
+  "time": 1791936946.6405156,
+  "launch": {
+    "time": 1791935209.3487935,
+    "supervisor_pid": 3730785,
+    "attempt": "source64-v001-20261013T234649Z",
+    "command": [
+      "/usr/bin/python3",
+      "-u",
+      "/home/ubuntu/qwen-ministral-long-context-20261007/source64-v001/source64_queue.py",
+      "--root",
+      "/home/ubuntu/qwen-ministral-long-context-20261007",
+      "--bundle",
+      "source64-v001",
+      "--attempt",
+      "source64-v001-20261013T234649Z"
+    ],
+    "bundle": "source64-v001",
+    "source_hashes": {
+      "source64_feasibility.py": "b1e24a5b0fb0b653408feb8ef6c1318dbfe11f937308126d03114b77844baf5f",
+      "source64_queue.py": "de61d57aa3b545a470a2d7ca7e389483be9afa0dd72305883c4fdd0b08466262",
+      "modeling.py": "2ed695dd932ba244f2c7253c54b40c6598cc3f38fd4c722edec64f1024862905",
+      "data.py": "1380f4daed27b16178a97427b9cca4f2b59cee9b0db8d4b28c42e14dd0a2aaee",
+      "chat_protocol.py": "5f71ecbf59d7b09620e7f8fa558331d4952ab37a4ab049395e675994647c03f7",
+      "tokenization.py": "b30cf9307a1b8139a11bd46a13200cffd1aa6a2b64d9740b1e91d9ffe8945677",
+      "test_source64_feasibility.py": "5cc46d37292e1c8c72849af6c22a9d65f372dbfe7875707bd8a2a23f2f66563f",
+      "test_source64_queue.py": "ce3dbf3f3b7ce9f87eb76de64145d10aa3bcd578c715d5dd15df1b876349dddf"
+    },
+    "remote_cpu_tests_passed": true,
+    "model_weight_shards_present": true,
+    "gpu_job_started": false
+  },
+  "status": {
+    "stage": "waiting-for-shared-lock",
+    "time": 1791936861.461166,
+    "supervisor_pid": 3730785,
+    "bundle": "source64-v001",
+    "attempt": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/source64-v001-20261013T234649Z",
+    "gpu_devices": [],
+    "gpu_uuid": null,
+    "admission_policy": "any_unoccupied_reserved_gpu",
+    "preserve_all_existing_processes": true,
+    "development_only": true,
+    "transfer_validated": false,
+    "shared_lock": "/home/ubuntu/cross-family-scale72-20261003/h100-campaign.lock"
+  },
+  "processes": {},
+  "files": {
+    "source64-v001-launch.json": "{\n  \"time\": 1791935209.3487935,\n  \"supervisor_pid\": 3730785,\n  \"attempt\": \"source64-v001-20261013T234649Z\",\n  \"command\": [\n    \"/usr/bin/python3\",\n    \"-u\",\n    \"/home/ubuntu/qwen-ministral-long-context-20261007/source64-v001/source64_queue.py\",\n    \"--root\",\n    \"/home/ubuntu/qwen-ministral-long-context-20261007\",\n    \"--bundle\",\n    \"source64-v001\",\n    \"--attempt\",\n    \"source64-v001-20261013T234649Z\"\n  ],\n  \"bundle\": \"source64-v001\",\n  \"source_hashes\": {\n    \"source64_feasibility.py\": \"b1e24a5b0fb0b653408feb8ef6c1318dbfe11f937308126d03114b77844baf5f\",\n    \"source64_queue.py\": \"de61d57aa3b545a470a2d7ca7e389483be9afa0dd72305883c4fdd0b08466262\",\n    \"modeling.py\": \"2ed695dd932ba244f2c7253c54b40c6598cc3f38fd4c722edec64f1024862905\",\n    \"data.py\": \"1380f4daed27b16178a97427b9cca4f2b59cee9b0db8d4b28c42e14dd0a2aaee\",\n    \"chat_protocol.py\": \"5f71ecbf59d7b09620e7f8fa558331d4952ab37a4ab049395e675994647c03f7\",\n    \"tokenization.py\": \"b30cf9307a1b8139a11bd46a13200cffd1aa6a2b64d9740b1e91d9ffe8945677\",\n    \"test_source64_feasibility.py\": \"5cc46d37292e1c8c72849af6c22a9d65f372dbfe7875707bd8a2a23f2f66563f\",\n    \"test_source64_queue.py\": \"ce3dbf3f3b7ce9f87eb76de64145d10aa3bcd578c715d5dd15df1b876349dddf\"\n  },\n  \"remote_cpu_tests_passed\": true,\n  \"model_weight_shards_present\": true,\n  \"gpu_job_started\": false\n}",
+    "source64-v001-remote-cpu-tests.json": "{\n  \"time\": 1791935160.9797587,\n  \"seconds\": 5.337771892547607,\n  \"command\": [\n    \"/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python\",\n    \"-m\",\n    \"pytest\",\n    \"-q\",\n    \"test_source64_feasibility.py\",\n    \"test_source64_queue.py\"\n  ],\n  \"cwd\": \"/home/ubuntu/qwen-ministral-long-context-20261007/source64-v001\",\n  \"returncode\": 0,\n  \"environment\": {\n    \"python\": \"3.10.12 (main, Jan 26 2026, 14:55:28) [GCC 11.4.0]\",\n    \"torch\": \"2.7.0\",\n    \"transformers\": \"5.0.0\",\n    \"cuda_visible\": false\n  },\n  \"source_hashes\": {\n    \"source64_feasibility.py\": \"b1e24a5b0fb0b653408feb8ef6c1318dbfe11f937308126d03114b77844baf5f\",\n    \"source64_queue.py\": \"de61d57aa3b545a470a2d7ca7e389483be9afa0dd72305883c4fdd0b08466262\",\n    \"modeling.py\": \"2ed695dd932ba244f2c7253c54b40c6598cc3f38fd4c722edec64f1024862905\",\n    \"data.py\": \"1380f4daed27b16178a97427b9cca4f2b59cee9b0db8d4b28c42e14dd0a2aaee\",\n    \"chat_protocol.py\": \"5f71ecbf59d7b09620e7f8fa558331d4952ab37a4ab049395e675994647c03f7\",\n    \"tokenization.py\": \"b30cf9307a1b8139a11bd46a13200cffd1aa6a2b64d9740b1e91d9ffe8945677\",\n    \"test_source64_feasibility.py\": \"5cc46d37292e1c8c72849af6c22a9d65f372dbfe7875707bd8a2a23f2f66563f\",\n    \"test_source64_queue.py\": \"ce3dbf3f3b7ce9f87eb76de64145d10aa3bcd578c715d5dd15df1b876349dddf\"\n  },\n  \"gpu_used\": false\n}",
+    "source64-v001-remote-cpu-tests.log": "...........................                                              [100%]\n=============================== warnings summary ===============================\n../../../../usr/lib/python3/dist-packages/joblib/backports.py:7\n  /usr/lib/python3/dist-packages/joblib/backports.py:7: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives\n    from distutils.version import LooseVersion\n\n../../../../usr/lib/python3/dist-packages/sklearn/utils/multiclass.py:13\n  /usr/lib/python3/dist-packages/sklearn/utils/multiclass.py:13: DeprecationWarning: Please import `spmatrix` from the `scipy.sparse` namespace; the `scipy.sparse.base` namespace is deprecated and will be removed in SciPy 2.0.0.\n    from scipy.sparse.base import spmatrix\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n27 passed, 2 warnings in 4.26s\n",
+    "source64-v001-cancelled-for-lily.json": "{\n  \"time\": 1791936877.0898411,\n  \"host\": \"ubuntu@209.20.157.40\",\n  \"pid\": 3730785,\n  \"prior_status\": {\n    \"stage\": \"waiting-for-shared-lock\",\n    \"time\": 1791936861.461166,\n    \"supervisor_pid\": 3730785,\n    \"bundle\": \"source64-v001\",\n    \"attempt\": \"/home/ubuntu/qwen-ministral-long-context-20261007/runs/source64-v001-20261013T234649Z\",\n    \"gpu_devices\": [],\n    \"gpu_uuid\": null,\n    \"admission_policy\": \"any_unoccupied_reserved_gpu\",\n    \"preserve_all_existing_processes\": true,\n    \"development_only\": true,\n    \"transfer_validated\": false,\n    \"shared_lock\": \"/home/ubuntu/cross-family-scale72-20261003/h100-campaign.lock\"\n  },\n  \"children_before_termination\": \"\",\n  \"cancelled\": true,\n  \"reason\": \"Approved migration of same source64 bundle to idle H100 host ubuntu@68.209.73.165\",\n  \"unrelated_processes_touched\": false,\n  \"command_verified\": [\n    \"/usr/bin/python3\",\n    \"-u\",\n    \"/home/ubuntu/qwen-ministral-long-context-20261007/source64-v001/source64_queue.py\",\n    \"--root\",\n    \"/home/ubuntu/qwen-ministral-long-context-20261007\",\n    \"--bundle\",\n    \"source64-v001\",\n    \"--attempt\",\n    \"source64-v001-20261013T234649Z\"\n  ]\n}",
+    "runs/source64-v001-20261013T234649Z/source-manifest.json": "{\n  \"version\": \"source64-v001\",\n  \"created_at\": \"2026-10-13T22:05:28.550227+00:00\",\n  \"files\": {\n    \"source64_feasibility.py\": \"b1e24a5b0fb0b653408feb8ef6c1318dbfe11f937308126d03114b77844baf5f\",\n    \"source64_queue.py\": \"de61d57aa3b545a470a2d7ca7e389483be9afa0dd72305883c4fdd0b08466262\",\n    \"modeling.py\": \"2ed695dd932ba244f2c7253c54b40c6598cc3f38fd4c722edec64f1024862905\",\n    \"data.py\": \"1380f4daed27b16178a97427b9cca4f2b59cee9b0db8d4b28c42e14dd0a2aaee\",\n    \"chat_protocol.py\": \"5f71ecbf59d7b09620e7f8fa558331d4952ab37a4ab049395e675994647c03f7\",\n    \"tokenization.py\": \"b30cf9307a1b8139a11bd46a13200cffd1aa6a2b64d9740b1e91d9ffe8945677\",\n    \"test_source64_feasibility.py\": \"5cc46d37292e1c8c72849af6c22a9d65f372dbfe7875707bd8a2a23f2f66563f\",\n    \"test_source64_queue.py\": \"ce3dbf3f3b7ce9f87eb76de64145d10aa3bcd578c715d5dd15df1b876349dddf\"\n  },\n  \"purpose\": \"Qwen3-8B native 32K versus explicit YaRN 64K source-only development feasibility\",\n  \"destination_host\": \"ubuntu@209.20.157.40\",\n  \"destination_directory\": \"/home/ubuntu/qwen-ministral-long-context-20261007/source64-v001\",\n  \"uploaded\": false,\n  \"transfer_validated\": false,\n  \"authorization\": \"Prepared locally; exact payload export still awaits explicit approval after automatic review rejection.\"\n}",
+    "runs/source64-v001-20261013T234649Z/status.json": "{\n  \"stage\": \"waiting-for-shared-lock\",\n  \"time\": 1791936861.461166,\n  \"supervisor_pid\": 3730785,\n  \"bundle\": \"source64-v001\",\n  \"attempt\": \"/home/ubuntu/qwen-ministral-long-context-20261007/runs/source64-v001-20261013T234649Z\",\n  \"gpu_devices\": [],\n  \"gpu_uuid\": null,\n  \"admission_policy\": \"any_unoccupied_reserved_gpu\",\n  \"preserve_all_existing_processes\": true,\n  \"development_only\": true,\n  \"transfer_validated\": false,\n  \"shared_lock\": \"/home/ubuntu/cross-family-scale72-20261003/h100-campaign.lock\"\n}"
+  },
+  "gpus": "0, GPU-f8302f61-3a57-df07-2e7b-f7b6b28a89d7, 16171 MiB, 0 %\n1, GPU-01546b89-6962-883d-f7ba-1f9cf415857f, 38215 MiB, 0 %\n2, GPU-b4b39a16-29bd-a4b2-319f-2972dbf09d01, 31791 MiB, 0 %\n3, GPU-6256d5d8-157e-8e41-85e2-8b2ff6dcd06b, 29157 MiB, 58 %\n4, GPU-ea009b3e-2d3e-9919-80ab-32f9d9c9643f, 17965 MiB, 0 %\n5, GPU-1eb2f5ea-1cb6-f9c0-dd7e-623b52618563, 33545 MiB, 0 %\n6, GPU-780a85bb-fa82-8b95-d13c-f974ec48477b, 33563 MiB, 0 %\n7, GPU-1376d956-093f-18f2-7bed-cdb5f616ad61, 64149 MiB, 0 %\n",
+  "gpu_processes": "GPU-f8302f61-3a57-df07-2e7b-f7b6b28a89d7, 3391547, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python, 16162 MiB\nGPU-01546b89-6962-883d-f7ba-1f9cf415857f, 3391547, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python, 38206 MiB\nGPU-b4b39a16-29bd-a4b2-319f-2972dbf09d01, 3391547, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python, 31782 MiB\nGPU-6256d5d8-157e-8e41-85e2-8b2ff6dcd06b, 3450926, /home/ubuntu/dense-latent-replication-20261008/runtime/bin/python, 29148 MiB\nGPU-ea009b3e-2d3e-9919-80ab-32f9d9c9643f, 2509666, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python, 17956 MiB\nGPU-1eb2f5ea-1cb6-f9c0-dd7e-623b52618563, 2509666, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python, 33536 MiB\nGPU-780a85bb-fa82-8b95-d13c-f974ec48477b, 2509666, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python, 33554 MiB\nGPU-1376d956-093f-18f2-7bed-cdb5f616ad61, 2518292, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python, 64140 MiB\n",
+  "host": "ubuntu@209.20.157.40"
+}

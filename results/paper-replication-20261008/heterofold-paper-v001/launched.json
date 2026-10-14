@@ -1,0 +1,19 @@
+{
+  "pid": 26592,
+  "supervisor_pid": 26583,
+  "gpus": [
+    0,
+    1
+  ],
+  "command": [
+    "/home/ubuntu/kv-paper-replication-20261008/runtime/bin/python",
+    "-u",
+    "/home/ubuntu/kv-paper-replication-20261008/src-v005/run_pipeline.py",
+    "--spec",
+    "/home/ubuntu/kv-paper-replication-20261008/specs/heterofold-paper-v001.json",
+    "--output",
+    "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001"
+  ],
+  "started": 1791497511.1016288,
+  "max_hours": 24.0
+}

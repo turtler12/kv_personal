@@ -1,0 +1,90 @@
+Tue Oct 13 21:43:19 UTC 2026
+    PID    PPID                  STARTED     ELAPSED COMMAND
+2509659       1 Mon Oct  5 02:03:52 2026  8-19:39:27 /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python demos/onetriangle-transfer/gpu_job.py --run-dir runtime/server-run-v3 --gpus 4,5,6 -- env ONETRIANGLE_LOCAL_FILES_ONLY=true ONETRIANGLE_MAX_CONTEXT_TOKENS=16384 ONETRIANGLE_MAX_SESSIONS=8 ONETRIANGLE_MAX_CACHE_BYTES=17179869184 ONETRIANGLE_MAPPER_PATHS={"qwen3-8b->qwen3-32b":"/home/ubuntu/onetriangle-qwen-generalization-20261004/weights/best.pt"} /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python demos/onetriangle-transfer/server.py --engine --port 8776 --results /home/ubuntu/onetriangle-qwen-generalization-20261004/results
+2518288       1 Mon Oct  5 03:33:09 2026  8-18:10:10 /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python demos/onetriangle-transfer/gpu_job.py --run-dir runtime/no-context-server-run-v3 --gpus 7 -- env ONETRIANGLE_LOCAL_FILES_ONLY=true ONETRIANGLE_DTYPE=bfloat16 ONETRIANGLE_ATTENTION_IMPLEMENTATION=sdpa ONETRIANGLE_MAX_CONTEXT_TOKENS=16384 ONETRIANGLE_MAX_SESSIONS=4 ONETRIANGLE_MAX_CACHE_BYTES=4294967296 ONETRIANGLE_MODELS={"qwen3-8b":{"model_id":"Qwen/Qwen3-8B","revision":"b968826d9c46dd6066d109eabc6255188de91218","device":"cpu","thinking":true,"label":"Qwen3 8B CPU source"},"qwen3-32b":{"model_id":"Qwen/Qwen3-32B","revision":"9216db5781bf21249d130ec9da846c4624c16137","device":"cuda:0","thinking":true,"label":"Qwen3 32B no-context target"}} /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python demos/onetriangle-transfer/server.py --engine --port 8777 --results /home/ubuntu/onetriangle-qwen-generalization-20261004/no-context-results
+3208322       1 Sat Oct 10 01:58:00 2026  3-19:45:19 /home/ubuntu/dense-latent-replication-20261008/runtime/bin/python -u -m dense_latent_replication.campaign --models /home/ubuntu/dense-latent-replication-20261008/models-scientific.json --data /home/ubuntu/dense-latent-replication-20261008/data-v004 --output /home/ubuntu/dense-latent-replication-20261008/campaign-full-v001 --gpu-job /home/ubuntu/dense-latent-replication-20261008/source-v006/research/paper_replication/gpu_job.py --gpu 3 --max-hours-per-pair 72 --resume
+3391537 3391533 Sun Oct 11 06:44:23 2026  2-14:58:56 /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python demos/onetriangle-transfer/gpu_job.py --gpus 0,1,2 --run-dir /home/ubuntu/onetriangle-inference-endpoint-20261007/runs/server-llama70-restore-v2 -- /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python demos/onetriangle-transfer/server.py --engine --chat --port 8780 --results /home/ubuntu/onetriangle-inference-endpoint-20261007/runs/http-events
+PID=3391547
+/home/ubuntu/onetriangle-inference-endpoint-20261007
+/home/ubuntu/onetriangle-inference-endpoint-20261007/runs/server-llama70-restore-v2/job.log
+/home/ubuntu/onetriangle-inference-endpoint-20261007/runs/server-llama70-restore-v2/job.log
+PID=2509666
+/home/ubuntu/onetriangle-qwen-generalization-20261004
+/home/ubuntu/onetriangle-qwen-generalization-20261004/runtime/server-run-v3/job.log
+/home/ubuntu/onetriangle-qwen-generalization-20261004/runtime/server-run-v3/job.log
+PID=2518292
+/home/ubuntu/onetriangle-qwen-generalization-20261004
+/home/ubuntu/onetriangle-qwen-generalization-20261004/runtime/no-context-server-run-v3/job.log
+/home/ubuntu/onetriangle-qwen-generalization-20261004/runtime/no-context-server-run-v3/job.log
+PID=3450926
+/home/ubuntu
+/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/leases/qwen3-4b-to-8b-attempt-0001/job.log
+/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/leases/qwen3-4b-to-8b-attempt-0001/job.log
+PID=3208322
+/home/ubuntu
+/home/ubuntu/dense-kv-ablation-20261009/paper-resume.log
+/home/ubuntu/dense-kv-ablation-20261009/paper-resume.log
+/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/campaign-status.json
+/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/campaign-events.jsonl
+/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/pairs/qwen3-4b-to-8b/evaluation-rows.jsonl
+/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/pairs/qwen3-4b-to-8b/rejected-traces.jsonl
+/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/pairs/qwen3-4b-to-8b/metrics.jsonl
+/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/pairs/qwen3-4b-to-8b/progress.json
+/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/pairs/qwen3-4b-to-8b/native-controls.json
+/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/pairs/qwen3-4b-to-8b/manifest.json
+/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/pairs/qwen3-4b-to-8b/skipped-phase2.jsonl
+/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/pairs/qwen3-4b-to-8b/development.jsonl
+/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/pairs/qwen3-4b-to-8b/checkpoint.json
+/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/pairs/qwen3-4b-to-8b/events.jsonl
+/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/pairs/qwen3-8b-to-4b/evaluation-rows.jsonl
+/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/pairs/qwen3-8b-to-4b/evaluation.json
+/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/pairs/qwen3-8b-to-4b/evaluation-exclusions.json
+/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/pairs/qwen3-8b-to-4b/rejected-traces.jsonl
+/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/pairs/qwen3-8b-to-4b/metrics.jsonl
+/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/pairs/qwen3-8b-to-4b/progress.json
+/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/pairs/qwen3-8b-to-4b/native-controls.json
+/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/pairs/qwen3-8b-to-4b/manifest.json
+/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/pairs/qwen3-8b-to-4b/skipped-phase2.jsonl
+/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/pairs/qwen3-8b-to-4b/development.jsonl
+/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/pairs/qwen3-8b-to-4b/checkpoint.json
+/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/pairs/qwen3-8b-to-4b/wrong-cache-control.json
+/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/pairs/qwen3-8b-to-4b/events.jsonl
+/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/campaign-manifest.json
+/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/leases/qwen3-8b-to-4b-attempt-0007/exit.json
+/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/leases/qwen3-8b-to-4b-attempt-0007/launched.json
+/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/leases/qwen3-8b-to-4b-attempt-0007/launch-claim.json
+/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/leases/qwen3-8b-to-4b-attempt-0007/job.log
+/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/leases/qwen3-8b-to-4b-attempt-0002/exit.json
+/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/leases/qwen3-8b-to-4b-attempt-0002/launched.json
+/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/leases/qwen3-8b-to-4b-attempt-0002/launch-claim.json
+/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/leases/qwen3-8b-to-4b-attempt-0002/job.log
+/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/leases/qwen3-8b-to-4b-attempt-0005/exit.json
+/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/leases/qwen3-8b-to-4b-attempt-0005/launched.json
+/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/leases/qwen3-8b-to-4b-attempt-0005/launch-claim.json
+/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/leases/qwen3-8b-to-4b-attempt-0005/job.log
+/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/leases/qwen3-8b-to-4b-attempt-0004/exit.json
+/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/leases/qwen3-8b-to-4b-attempt-0004/launched.json
+/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/leases/qwen3-8b-to-4b-attempt-0004/launch-claim.json
+/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/leases/qwen3-8b-to-4b-attempt-0004/job.log
+/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/leases/qwen3-8b-to-4b-attempt-0003/exit.json
+/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/leases/qwen3-8b-to-4b-attempt-0003/launched.json
+/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/leases/qwen3-8b-to-4b-attempt-0003/launch-claim.json
+/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/leases/qwen3-8b-to-4b-attempt-0003/job.log
+/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/leases/qwen3-8b-to-4b-attempt-0001/exit.json
+/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/leases/qwen3-8b-to-4b-attempt-0001/launched.json
+/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/leases/qwen3-8b-to-4b-attempt-0001/launch-claim.json
+/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/leases/qwen3-8b-to-4b-attempt-0001/job.log
+/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/leases/qwen3-4b-to-8b-attempt-0001/launched.json
+/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/leases/qwen3-4b-to-8b-attempt-0001/launch-claim.json
+/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/leases/qwen3-4b-to-8b-attempt-0001/job.log
+/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/leases/qwen3-8b-to-4b-attempt-0006/exit.json
+/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/leases/qwen3-8b-to-4b-attempt-0006/launched.json
+/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/leases/qwen3-8b-to-4b-attempt-0006/launch-claim.json
+/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/leases/qwen3-8b-to-4b-attempt-0006/job.log
+total 564
+-rw-rw-r-- 1 ubuntu ubuntu 573286 Oct  8 07:29 events.jsonl
+total 3040
+drwxrwxr-x 4 ubuntu ubuntu    4096 Oct  5 06:37 onetriangle-qwen-generalization-20261004
+-rw-rw-r-- 1 ubuntu ubuntu 3102523 Oct  5 06:37 events.jsonl
+total 888
+-rw-rw-r-- 1 ubuntu ubuntu 901416 Oct  5 05:54 events.jsonl

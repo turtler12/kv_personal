@@ -1,0 +1,4 @@
+Tue Oct 13 21:44:11 UTC 2026
+total 4
+drwx------ 14 ubuntu ubuntu 4096 Oct 13 03:45 kv-public-benchmarks-20261012
+lrwxrwxrwx  1 ubuntu ubuntu   23 Oct 12 00:10 kv-transfer -> /lambda/nfs/kv-transfer

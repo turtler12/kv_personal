@@ -1,0 +1,42 @@
+{
+  "base": {
+    "cxx11_abi": true,
+    "purelib": "/home/ubuntu/kv-paper-replication-20261008/runtime/lib/python3.10/site-packages",
+    "python": "3.10.12 (main, Jan 26 2026, 14:55:28) [GCC 11.4.0]",
+    "torch": "2.9.1+cu128",
+    "torch_cuda": "12.8"
+  },
+  "base_runtime": "/home/ubuntu/kv-paper-replication-20261008/runtime",
+  "build": {
+    "cuda_architectures": [
+      "90"
+    ],
+    "force_source_build": true,
+    "max_jobs": 4,
+    "nvcc_threads": 4,
+    "wheel_unavailable_reason": "v2.8.3 has no cp310 torch2.9 cxx11abiTRUE x86_64 wheel"
+  },
+  "overlay": "/home/ubuntu/kv-paper-replication-20261008/runtime-fa2",
+  "overlay_base_pth": "/home/ubuntu/kv-paper-replication-20261008/runtime-fa2/lib/python3.10/site-packages/base-runtime.pth",
+  "packages": {
+    "einops": "0.8.1",
+    "flash-attn": "2.8.3",
+    "ninja": "1.13.0",
+    "packaging": "25.0",
+    "torch": "2.9.1+cu128"
+  },
+  "source": {
+    "kind": "official-pypi-sdist",
+    "path": "/home/ubuntu/kv-paper-replication-20261008/flash_attn-2.8.3.tar.gz",
+    "release": "https://github.com/Dao-AILab/flash-attention/releases/tag/v2.8.3",
+    "sha256": "1e71dd64a9e0280e0447b8a0c2541bad4bf6ac65bdeaa2f90e51a9e57de0370d",
+    "url": "https://files.pythonhosted.org/packages/3b/b2/8d76c41ad7974ee264754709c22963447f7f8134613fd9ce80984ed0dab7/flash_attn-2.8.3.tar.gz",
+    "version": "2.8.3"
+  },
+  "verification": {
+    "after_cuda_initialized": false,
+    "before_cuda_initialized": false,
+    "flash_attn_path": "/home/ubuntu/kv-paper-replication-20261008/runtime-fa2/lib/python3.10/site-packages/flash_attn/__init__.py",
+    "flash_attn_version": "2.8.3"
+  }
+}

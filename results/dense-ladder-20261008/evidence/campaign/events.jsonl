@@ -1,0 +1,95 @@
+{"stage": "evaluating-target", "time": 1791504118.165489, "pid": 3070631, "target": "H1.7", "rung": ["H0.6", "H1.7"]}
+{"stage": "edge-evaluated", "time": 1791504145.5358255, "pid": 3070631, "source": "H0.6", "target": "H1.7", "regime": "trained_pair", "examples": 128}
+{"stage": "edge-evaluated", "time": 1791504159.7546377, "pid": 3070631, "source": "B0.6", "target": "H1.7", "regime": "zero_shot_weight_variant", "examples": 128}
+{"stage": "evaluating-target", "time": 1791504159.8490252, "pid": 3070631, "target": "B1.7", "rung": ["H0.6", "H1.7"]}
+{"stage": "edge-evaluated", "time": 1791504184.5230956, "pid": 3070631, "source": "H0.6", "target": "B1.7", "regime": "zero_shot_weight_variant", "examples": 128}
+{"stage": "edge-evaluated", "time": 1791504198.686899, "pid": 3070631, "source": "B0.6", "target": "B1.7", "regime": "zero_shot_weight_variant", "examples": 128}
+{"stage": "evaluating-target", "time": 1791504198.7841687, "pid": 3070631, "target": "H0.6", "rung": ["H0.6", "H1.7"]}
+{"stage": "edge-evaluated", "time": 1791504224.279014, "pid": 3070631, "source": "H1.7", "target": "H0.6", "regime": "trained_pair", "examples": 128}
+{"stage": "edge-evaluated", "time": 1791504238.3683324, "pid": 3070631, "source": "B1.7", "target": "H0.6", "regime": "zero_shot_weight_variant", "examples": 128}
+{"stage": "evaluating-target", "time": 1791504238.4518125, "pid": 3070631, "target": "B0.6", "rung": ["H0.6", "H1.7"]}
+{"stage": "edge-evaluated", "time": 1791504262.1216023, "pid": 3070631, "source": "H1.7", "target": "B0.6", "regime": "zero_shot_weight_variant", "examples": 128}
+{"stage": "edge-evaluated", "time": 1791504276.1166675, "pid": 3070631, "source": "B1.7", "target": "B0.6", "regime": "zero_shot_weight_variant", "examples": 128}
+{"stage": "rung-complete", "time": 1791504276.2021837, "pid": 3070631, "rung": ["H0.6", "H1.7"]}
+{"stage": "capturing-model", "time": 1791504276.2086372, "pid": 3070631, "node": "H4", "rung": ["H1.7", "H4"]}
+{"stage": "capturing-model", "time": 1791504399.7686768, "pid": 3070631, "node": "B4", "rung": ["H1.7", "H4"]}
+{"stage": "capturing-model", "time": 1791504415.5429475, "pid": 3070631, "node": "I4", "rung": ["H1.7", "H4"]}
+{"stage": "training-phase1", "time": 1791504431.3981202, "pid": 3070631, "source": "H1.7", "target": "H4", "steps": 256}
+{"stage": "training-phase2", "time": 1791504493.2209096, "pid": 3070631, "source": "H1.7", "target": "H4", "steps": 32}
+{"stage": "training-phase1", "time": 1791504516.7629135, "pid": 3070631, "source": "H4", "target": "H1.7", "steps": 256}
+{"stage": "training-phase2", "time": 1791504564.4396, "pid": 3070631, "source": "H4", "target": "H1.7", "steps": 32}
+{"stage": "evaluating-target", "time": 1791504587.7485006, "pid": 3070631, "target": "H4", "rung": ["H1.7", "H4"]}
+{"stage": "edge-evaluated", "time": 1791504618.4975986, "pid": 3070631, "source": "H1.7", "target": "H4", "regime": "trained_pair", "examples": 128}
+{"stage": "edge-evaluated", "time": 1791504635.28203, "pid": 3070631, "source": "B1.7", "target": "H4", "regime": "zero_shot_weight_variant", "examples": 128}
+{"stage": "evaluating-target", "time": 1791504635.3943024, "pid": 3070631, "target": "B4", "rung": ["H1.7", "H4"]}
+{"stage": "edge-evaluated", "time": 1791504664.9118118, "pid": 3070631, "source": "H1.7", "target": "B4", "regime": "zero_shot_weight_variant", "examples": 128}
+{"stage": "edge-evaluated", "time": 1791504681.4748342, "pid": 3070631, "source": "B1.7", "target": "B4", "regime": "zero_shot_weight_variant", "examples": 128}
+{"stage": "evaluating-target", "time": 1791504681.5875738, "pid": 3070631, "target": "I4", "rung": ["H1.7", "H4"]}
+{"stage": "edge-evaluated", "time": 1791504711.3216267, "pid": 3070631, "source": "H1.7", "target": "I4", "regime": "zero_shot_weight_variant", "examples": 128}
+{"stage": "edge-evaluated", "time": 1791504728.1467376, "pid": 3070631, "source": "B1.7", "target": "I4", "regime": "zero_shot_weight_variant", "examples": 128}
+{"stage": "evaluating-target", "time": 1791504728.257426, "pid": 3070631, "target": "H1.7", "rung": ["H1.7", "H4"]}
+{"stage": "edge-evaluated", "time": 1791504744.8517058, "pid": 3070631, "source": "H4", "target": "H1.7", "regime": "trained_pair", "examples": 128}
+{"stage": "edge-evaluated", "time": 1791504760.268136, "pid": 3070631, "source": "B4", "target": "H1.7", "regime": "zero_shot_weight_variant", "examples": 128}
+{"stage": "edge-evaluated", "time": 1791504775.7702086, "pid": 3070631, "source": "I4", "target": "H1.7", "regime": "zero_shot_weight_variant", "examples": 128}
+{"stage": "evaluating-target", "time": 1791504775.8684294, "pid": 3070631, "target": "B1.7", "rung": ["H1.7", "H4"]}
+{"stage": "edge-evaluated", "time": 1791504792.3974884, "pid": 3070631, "source": "H4", "target": "B1.7", "regime": "zero_shot_weight_variant", "examples": 128}
+{"stage": "edge-evaluated", "time": 1791504807.7642193, "pid": 3070631, "source": "B4", "target": "B1.7", "regime": "zero_shot_weight_variant", "examples": 128}
+{"stage": "edge-evaluated", "time": 1791504823.0320055, "pid": 3070631, "source": "I4", "target": "B1.7", "regime": "zero_shot_weight_variant", "examples": 128}
+{"stage": "rung-complete", "time": 1791504823.125245, "pid": 3070631, "rung": ["H1.7", "H4"]}
+{"stage": "capturing-model", "time": 1791504823.1327386, "pid": 3070631, "node": "H8", "rung": ["H4", "H8"]}
+{"stage": "capturing-model", "time": 1791504983.0000875, "pid": 3070631, "node": "B8", "rung": ["H4", "H8"]}
+{"stage": "training-phase1", "time": 1791505000.021465, "pid": 3070631, "source": "H4", "target": "H8", "steps": 256}
+{"stage": "training-phase2", "time": 1791505063.1342125, "pid": 3070631, "source": "H4", "target": "H8", "steps": 32}
+{"stage": "training-phase1", "time": 1791505092.402437, "pid": 3070631, "source": "H8", "target": "H4", "steps": 256}
+{"stage": "training-phase2", "time": 1791505158.2280664, "pid": 3070631, "source": "H8", "target": "H4", "steps": 32}
+{"stage": "evaluating-target", "time": 1791505184.1801093, "pid": 3070631, "target": "H8", "rung": ["H4", "H8"]}
+{"stage": "edge-evaluated", "time": 1791505217.0647357, "pid": 3070631, "source": "H4", "target": "H8", "regime": "trained_pair", "examples": 128}
+{"stage": "edge-evaluated", "time": 1791505234.9866045, "pid": 3070631, "source": "B4", "target": "H8", "regime": "zero_shot_weight_variant", "examples": 128}
+{"stage": "edge-evaluated", "time": 1791505252.7459636, "pid": 3070631, "source": "I4", "target": "H8", "regime": "zero_shot_weight_variant", "examples": 128}
+{"stage": "evaluating-target", "time": 1791505252.8921952, "pid": 3070631, "target": "B8", "rung": ["H4", "H8"]}
+{"stage": "edge-evaluated", "time": 1791505285.2867756, "pid": 3070631, "source": "H4", "target": "B8", "regime": "zero_shot_weight_variant", "examples": 128}
+{"stage": "edge-evaluated", "time": 1791505303.1099756, "pid": 3070631, "source": "B4", "target": "B8", "regime": "zero_shot_weight_variant", "examples": 128}
+{"stage": "edge-evaluated", "time": 1791505320.8842847, "pid": 3070631, "source": "I4", "target": "B8", "regime": "zero_shot_weight_variant", "examples": 128}
+{"stage": "evaluating-target", "time": 1791505321.0293236, "pid": 3070631, "target": "H4", "rung": ["H4", "H8"]}
+{"stage": "edge-evaluated", "time": 1791505340.780687, "pid": 3070631, "source": "H8", "target": "H4", "regime": "trained_pair", "examples": 128}
+{"stage": "edge-evaluated", "time": 1791505358.6942196, "pid": 3070631, "source": "B8", "target": "H4", "regime": "zero_shot_weight_variant", "examples": 128}
+{"stage": "evaluating-target", "time": 1791505358.8055906, "pid": 3070631, "target": "B4", "rung": ["H4", "H8"]}
+{"stage": "edge-evaluated", "time": 1791505378.4780428, "pid": 3070631, "source": "H8", "target": "B4", "regime": "zero_shot_weight_variant", "examples": 128}
+{"stage": "edge-evaluated", "time": 1791505396.2393558, "pid": 3070631, "source": "B8", "target": "B4", "regime": "zero_shot_weight_variant", "examples": 128}
+{"stage": "evaluating-target", "time": 1791505396.3504126, "pid": 3070631, "target": "I4", "rung": ["H4", "H8"]}
+{"stage": "edge-evaluated", "time": 1791505416.1415462, "pid": 3070631, "source": "H8", "target": "I4", "regime": "zero_shot_weight_variant", "examples": 128}
+{"stage": "edge-evaluated", "time": 1791505433.939334, "pid": 3070631, "source": "B8", "target": "I4", "regime": "zero_shot_weight_variant", "examples": 128}
+{"stage": "rung-complete", "time": 1791505434.0491538, "pid": 3070631, "rung": ["H4", "H8"]}
+{"stage": "capturing-model", "time": 1791505434.0545778, "pid": 3070631, "node": "H14", "rung": ["H8", "H14"]}
+{"stage": "capturing-model", "time": 1791505605.5162725, "pid": 3070631, "node": "B14", "rung": ["H8", "H14"]}
+{"stage": "training-phase1", "time": 1791505625.877011, "pid": 3070631, "source": "H8", "target": "H14", "steps": 256}
+{"stage": "training-phase2", "time": 1791505693.2042432, "pid": 3070631, "source": "H8", "target": "H14", "steps": 32}
+{"stage": "training-phase1", "time": 1791505740.85763, "pid": 3070631, "source": "H14", "target": "H8", "steps": 256}
+{"stage": "training-phase2", "time": 1791505801.3751378, "pid": 3070631, "source": "H14", "target": "H8", "steps": 32}
+{"stage": "evaluating-target", "time": 1791505826.8216274, "pid": 3070631, "target": "H14", "rung": ["H8", "H14"]}
+{"stage": "edge-evaluated", "time": 1791505869.5695703, "pid": 3070631, "source": "H8", "target": "H14", "regime": "trained_pair", "examples": 128}
+{"stage": "edge-evaluated", "time": 1791505888.899605, "pid": 3070631, "source": "B8", "target": "H14", "regime": "zero_shot_weight_variant", "examples": 128}
+{"stage": "evaluating-target", "time": 1791505889.0955276, "pid": 3070631, "target": "B14", "rung": ["H8", "H14"]}
+{"stage": "edge-evaluated", "time": 1791505926.0210557, "pid": 3070631, "source": "H8", "target": "B14", "regime": "zero_shot_weight_variant", "examples": 128}
+{"stage": "edge-evaluated", "time": 1791505945.205159, "pid": 3070631, "source": "B8", "target": "B14", "regime": "zero_shot_weight_variant", "examples": 128}
+{"stage": "evaluating-target", "time": 1791505945.401859, "pid": 3070631, "target": "H8", "rung": ["H8", "H14"]}
+{"stage": "edge-evaluated", "time": 1791505967.1114168, "pid": 3070631, "source": "H14", "target": "H8", "regime": "trained_pair", "examples": 128}
+{"stage": "edge-evaluated", "time": 1791505985.7532377, "pid": 3070631, "source": "B14", "target": "H8", "regime": "zero_shot_weight_variant", "examples": 128}
+{"stage": "evaluating-target", "time": 1791505985.8974319, "pid": 3070631, "target": "B8", "rung": ["H8", "H14"]}
+{"stage": "edge-evaluated", "time": 1791506007.5496898, "pid": 3070631, "source": "H14", "target": "B8", "regime": "zero_shot_weight_variant", "examples": 128}
+{"stage": "edge-evaluated", "time": 1791506026.0827165, "pid": 3070631, "source": "B14", "target": "B8", "regime": "zero_shot_weight_variant", "examples": 128}
+{"stage": "rung-complete", "time": 1791506026.2271485, "pid": 3070631, "rung": ["H8", "H14"]}
+{"stage": "capturing-model", "time": 1791506026.234907, "pid": 3070631, "node": "H32", "rung": ["H14", "H32"]}
+{"stage": "training-phase1", "time": 1791506406.4214926, "pid": 3070631, "source": "H14", "target": "H32", "steps": 256}
+{"stage": "training-phase2", "time": 1791506516.5475724, "pid": 3070631, "source": "H14", "target": "H32", "steps": 32}
+{"stage": "training-phase1", "time": 1791506603.7909045, "pid": 3070631, "source": "H32", "target": "H14", "steps": 256}
+{"stage": "training-phase2", "time": 1791506678.354817, "pid": 3070631, "source": "H32", "target": "H14", "steps": 32}
+{"stage": "evaluating-target", "time": 1791506713.9007163, "pid": 3070631, "target": "H32", "rung": ["H14", "H32"]}
+{"stage": "edge-evaluated", "time": 1791506772.0445437, "pid": 3070631, "source": "H14", "target": "H32", "regime": "trained_pair", "examples": 128}
+{"stage": "edge-evaluated", "time": 1791506799.2173307, "pid": 3070631, "source": "B14", "target": "H32", "regime": "zero_shot_weight_variant", "examples": 128}
+{"stage": "evaluating-target", "time": 1791506799.543054, "pid": 3070631, "target": "H14", "rung": ["H14", "H32"]}
+{"stage": "edge-evaluated", "time": 1791506828.3059113, "pid": 3070631, "source": "H32", "target": "H14", "regime": "trained_pair", "examples": 128}
+{"stage": "evaluating-target", "time": 1791506828.503554, "pid": 3070631, "target": "B14", "rung": ["H14", "H32"]}
+{"stage": "edge-evaluated", "time": 1791506860.8850799, "pid": 3070631, "source": "H32", "target": "B14", "regime": "zero_shot_weight_variant", "examples": 128}
+{"stage": "rung-complete", "time": 1791506861.0760722, "pid": 3070631, "rung": ["H14", "H32"]}
+{"stage": "complete", "time": 1791506861.0779374, "pid": 3070631, "trained_adapters": 10, "evaluated_edges": 44}

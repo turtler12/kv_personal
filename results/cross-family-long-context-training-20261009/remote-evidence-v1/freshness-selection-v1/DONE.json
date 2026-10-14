@@ -1,0 +1,11 @@
+{
+  "candidate_projection_sha256": "1a9b94a98ae406973ee1f2325d8742396a81c5993514f1ab137c0e4c519c80f6",
+  "finished_at": 1791518806.284792,
+  "fresh_bases": 194,
+  "fresh_identities": 388,
+  "reservation_sha256": "3eca27462027514606a27ff9093ec434d87aea3fb4e0e51db7f118c38da698b2",
+  "schema_version": "scale72-long-context-freshness-selection/v1",
+  "selection_sha256": "4f4079aedf913f399268ae4598058e003caf61ee519ee0c1b68d1e37fc842479",
+  "selector_source_sha256": "539befd7955d3cd1b3f0e490b97336a94c1096c61d2e67e5524868818eebfc78",
+  "status": "selected"
+}

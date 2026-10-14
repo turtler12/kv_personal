@@ -1,0 +1,1012 @@
+{
+  "apps": "GPU-8d3a1679-5e58-7834-73c1-d0ef88b12fe5, 122774, 23504\nGPU-4a042f49-276e-99c4-2b50-91c62e56dc0d, 122774, 22146\nGPU-c669c18c-459c-bb22-83d0-a82f50137327, 122774, 22996\nGPU-298eee78-71ab-e342-b39d-7b99892ab5b1, 122774, 22996\nGPU-a4191744-acc1-918c-b316-cd5446a2060d, 122774, 22996\nGPU-f2d4b477-f627-e9dd-4d37-d6f2741ed794, 122774, 22996\nGPU-9e60da3b-bece-d6ac-8c2d-66a80853c840, 122774, 21312\nGPU-ced177d4-3aa9-90a3-1f32-9d9125d8bf45, 122774, 23692\n",
+  "gpu": "0, 23513, 37\n1, 22155, 0\n2, 23005, 0\n3, 23005, 0\n4, 23005, 0\n5, 23005, 0\n6, 21321, 0\n7, 23701, 0\n",
+  "locks": [
+    "1: FLOCK  ADVISORY  WRITE 115107 fd:01:3197 0 EOF",
+    "2: FLOCK  ADVISORY  WRITE 115107 fd:01:3196 0 EOF",
+    "3: FLOCK  ADVISORY  WRITE 115107 fd:01:3195 0 EOF",
+    "4: FLOCK  ADVISORY  WRITE 115107 fd:01:3194 0 EOF",
+    "5: FLOCK  ADVISORY  WRITE 115107 fd:01:3193 0 EOF",
+    "6: FLOCK  ADVISORY  WRITE 115107 fd:01:3177 0 EOF",
+    "7: FLOCK  ADVISORY  WRITE 115107 fd:01:3176 0 EOF",
+    "8: FLOCK  ADVISORY  WRITE 115107 fd:01:325 0 EOF",
+    "9: FLOCK  ADVISORY  WRITE 115107 fd:01:1557731 0 EOF"
+  ],
+  "phases": [
+    {
+      "exit": {
+        "sha256": "b27603b93e1cf690c428d1457813722502d2b1754232bdfa325d1ce3a4bcff85",
+        "value": {
+          "ended": 1791699983.6888318,
+          "exit_code": 0
+        }
+      },
+      "markers": {
+        "DONE.json": {
+          "sha256": "3479d9a290ed17e65dbe7ae146a26589d978440b541f7f6c2538f4a476326293",
+          "value": {
+            "attention_recompute_policy": {
+              "alias": "sdpa_recompute_kv",
+              "checkpoint_boundary": "attention-interface-after-cache-update",
+              "checkpoint_use_reentrant": false,
+              "dropout": 0.0,
+              "kernel": "transformers.integrations.sdpa_attention.sdpa_attention_forward",
+              "kernel_source_sha256": "1552320f53db8dcb5ca6364eb2ae2bba23552e6c3171d6eadc9970663ca5d5b6",
+              "module_source_sha256": "1e6054688156ebcd0cbe54ba07aaab5e0174e24ac588be1e161f3b809981dde3",
+              "schema": "scale72-attention-recompute-policy/v1",
+              "scope": "qwen-target-only",
+              "transformers_version": "4.57.3"
+            },
+            "attention_recompute_updates_sha256": "0ccb22cd5f142901515b6ecdbd0c08ead192534d493317bd61a0dfdd3dfc9296",
+            "budget": 8192,
+            "detached_cache_vjp_policy": {
+              "cotangent_storage": "detached-cpu-original-dtype",
+              "mapper_replay": "exact-canonical-mapper-to-kv-transform",
+              "max_live_mapper_chunk_graphs": 1,
+              "model_placement_change": false,
+              "native_baseline_change": false,
+              "receiver_backward": "autograd-grad-cache-leaves-only",
+              "receiver_cache": "detached-bf16-key-value-leaves",
+              "replay_order": "reverse-layer-reverse-token-chunk",
+              "schema": "scale72-detached-receiver-cache-vjp/v1",
+              "source_offload": false,
+              "token_chunk_size": 1024
+            },
+            "detached_cache_vjp_updates_sha256": "497099a07361d40b4aa23ded46d8d9f9d745b475c40de8126a8faefaa5a31099",
+            "execution_policy": {
+              "bf16_reduced_precision_reduction": true,
+              "empty_cache_between_budgets": false,
+              "environment": "PYTORCH_CUDA_ALLOC_CONF",
+              "value": "expandable_segments:True"
+            },
+            "final_checkpoint_sha256": "64ba0ebb428ba86288b23e3598f6fcf454033a93b2961b9836633fd9b7399da3",
+            "finished_at": 1791699976.76719,
+            "mode": "smoke",
+            "models_sha256": "7072fba5ee86dfca50f8164a01866325d545e2d489ae27beb5c85e6c31cc5c79",
+            "numerical_policy": {
+              "cuda_initialized": false,
+              "cuda_matmul_allow_tf32": false,
+              "float32_matmul_precision": "highest",
+              "python_random_seed": 202610090,
+              "torch_num_threads": 8,
+              "torch_seed": 202610090
+            },
+            "reservation_sha256": "34bc7d32e4e6fb594cdf253ad82e8ffc373d62e3f81361160db9fde71b7d287a",
+            "residual_state_changed": {
+              "down": true,
+              "up": true
+            },
+            "runtime_binding_unchanged": true,
+            "runtime_source_provenance": {
+              "attention_recompute_v1.py": "1e6054688156ebcd0cbe54ba07aaab5e0174e24ac588be1e161f3b809981dde3",
+              "canonical_mapper.py": "986de00fe88b40fa877a22658ac3bfb3be717fa048e8d845bbf0b0dc934d45dd",
+              "cross_family_alignment_fast.py": "112e25621400919c1a8bbd1d37f13d37ff84c8191d3c7385f413e03c3e8f8bf2",
+              "cross_family_multigpu.py": "0b8b851da77f2a998543ebca55f967644cf02cd5f64e72e743db9f1b003186d6",
+              "cross_family_prefill.py": "7d806b59b98a90b94541538e634229170243e12e37adcd428eba36df53b1d32c",
+              "cross_family_training.py": "1930673d7430f5f818bdf00a8a88591aa31265b2373e0bb9907e8e36a9c6ed29",
+              "long_context_runtime_v6.py": "08983e8f1743dde85a4d7ad5b34849ab3074bfd5406037b4e8f119041498779a",
+              "long_context_runtime_v7.py": "1ff3a2a165135dbf07d155b8a3bac1a1a6b3db58495447f9feee2b222e2ed70a",
+              "run_training_v9.py": "9b4751d18acbbb2e974d39e6efda51827e495d64c42b16293f657d082ba05bde",
+              "verify_training_capacity_v4.py": "3509347f40b0491ba14153b0a74dd60ec1a203745d439a50bd1c48ff8ba0babe"
+            },
+            "schema_version": "scale72-long-context-training-run/v9",
+            "state_after": {
+              "all_floating_state_finite": true,
+              "frozen_state_bit_identical": true,
+              "frozen_state_sha256": {
+                "bias": "ff6335069b6e140eb47149d847aea80bf7e2b06bd80ae9708aa382efb3ae21ee",
+                "selected": "b1aa1b64bef74f7900cc413b172aa75bfe4bb6dcc855721a0c44fdd005c2d3de",
+                "weight": "e9e001aeac1708decbe65b33bd6156dd40e25361e8b63542998655888d41f60e",
+                "x_mean": "7eee2fa0843a6549861ca13bf3912f4c98181ab540bac46e06a64f2c32a0a7a6",
+                "x_scale": "3dfd50bedb8248274ef37e27be7686352344643f15ecf67e420a40c679780394",
+                "y_mean": "1b610a1a700a5a7408d17b0f5b4d192b5aef56ebd4dcf341f99f2f9336dac8a1",
+                "y_scale": "0ac3208af9a882e10bf709d5db58954d9fe42e4860ab2602e3042003dfdfe04f"
+              },
+              "trainable_state_sha256": {
+                "down": "0eaa79f4c3c971bbe3cf3f44eb4b72fe2e095578580a0689cdf63681d6dfd5db",
+                "up": "4a422af2acc28a84a538bb7a75c939ece19f6ed7eb54b69751ebcb8b7e80be96"
+              }
+            },
+            "status": "complete",
+            "update_selection": {
+              "available_prepared_bases": 2,
+              "effective_updates": 1,
+              "policy": "first_1_in_prepared_file_order",
+              "prepared_base_order_sha256": "ca945c1b6d401772bbecd762b4678aad0d46c25a5370547b26f8ff72e858568f",
+              "selected_base_id_sha256": [
+                "364ba16551340f8055437137fa7398ce9a8e7ee6e7de11b35ec5a081f460a255"
+              ],
+              "selected_base_order_sha256": "fedd40b35ce422a88a9d39e9406c62135f7ab40c5be49e40f35af66bc029f17b",
+              "unused_prepared_bases": 1
+            },
+            "updates": 1
+          }
+        },
+        "MODELS.json": {
+          "bytes": 22124
+        },
+        "RESERVED.json": {
+          "bytes": 91507
+        }
+      },
+      "name": "smoke-08192",
+      "output_exists": true,
+      "started": {
+        "sha256": "3006ad18e92b946126e69c0780e37905cd9676979791f854dfc96eef313031e8",
+        "value": {
+          "command": [
+            "/home/ubuntu/cross-family-long-context-training-20261009/runtime-v3/bin/python",
+            "/home/ubuntu/cross-family-long-context-training-20261009/training-src-v9/run_training_v9.py",
+            "--mode",
+            "smoke",
+            "--budget",
+            "8192",
+            "--output",
+            "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/smoke-08192",
+            "--preparation",
+            "/home/ubuntu/cross-family-long-context-training-20261009/preparation-v4",
+            "--audit",
+            "/home/ubuntu/cross-family-long-context-training-20261009/freshness-proof-v2",
+            "--expected-auditor-sha256",
+            "9de76f7c902f39510dc1ec6d3a4c03a0cb075d2df307fd135cf621606a19a836",
+            "--public-manifest",
+            "/home/ubuntu/cross-family-long-context-training-20261009/public-reference-manifest-v1.json",
+            "--preparer",
+            "/home/ubuntu/cross-family-long-context-training-20261009/preparation-src-v4/prepare_campaign_v4.py",
+            "--source-manifest",
+            "/home/ubuntu/cross-family-long-context-training-20261009/preparation-src-v4/source-manifest.json",
+            "--selection",
+            "/home/ubuntu/cross-family-long-context-training-20261009/selection-proof-v1/SELECTION.json",
+            "--selection-done",
+            "/home/ubuntu/cross-family-long-context-training-20261009/selection-proof-v1/DONE.json",
+            "--selection-reservation",
+            "/home/ubuntu/cross-family-long-context-training-20261009/selection-proof-v1/RESERVED.json",
+            "--selector-source",
+            "/home/ubuntu/cross-family-long-context-training-20261009/preparation-src-v4/freshness_preflight_original_host.py",
+            "--capacity-root",
+            "/home/ubuntu/cross-family-long-context-training-20261009/public-capacity-v9",
+            "--capacity-source",
+            "/home/ubuntu/cross-family-long-context-training-20261009/public-capacity-src-v9/run_public_capacity_v9.py",
+            "--capacity-source-manifest",
+            "/home/ubuntu/cross-family-long-context-training-20261009/public-capacity-src-v9/source-manifest.json",
+            "--parent",
+            "/home/ubuntu/cross-family-long-context-training-20261009/selected-parent-v1/step-00512.pt",
+            "--campaign-lock",
+            "/home/ubuntu/cross-family-long-context-training-20261009/campaign.lock",
+            "--gpu-lock-root",
+            "/tmp",
+            "--token-chunk-size",
+            "1024"
+          ],
+          "pid": 115112,
+          "started": 1791699333.8423095
+        }
+      },
+      "update_metadata_count": 1
+    },
+    {
+      "exit": {
+        "sha256": "e4a774fa41c607c8c399f21f09852701bc14d6a6edb6a33f8f6cb08bb0adf47e",
+        "value": {
+          "ended": 1791701123.3032963,
+          "exit_code": 0
+        }
+      },
+      "markers": {
+        "DONE.json": {
+          "sha256": "ea7287874560ade61a1100cde4eee0d19fe633f1d3de18cddcce20217cd69359",
+          "value": {
+            "attention_recompute_policy": {
+              "alias": "sdpa_recompute_kv",
+              "checkpoint_boundary": "attention-interface-after-cache-update",
+              "checkpoint_use_reentrant": false,
+              "dropout": 0.0,
+              "kernel": "transformers.integrations.sdpa_attention.sdpa_attention_forward",
+              "kernel_source_sha256": "1552320f53db8dcb5ca6364eb2ae2bba23552e6c3171d6eadc9970663ca5d5b6",
+              "module_source_sha256": "1e6054688156ebcd0cbe54ba07aaab5e0174e24ac588be1e161f3b809981dde3",
+              "schema": "scale72-attention-recompute-policy/v1",
+              "scope": "qwen-target-only",
+              "transformers_version": "4.57.3"
+            },
+            "attention_recompute_updates_sha256": "0ccb22cd5f142901515b6ecdbd0c08ead192534d493317bd61a0dfdd3dfc9296",
+            "budget": 16384,
+            "detached_cache_vjp_policy": {
+              "cotangent_storage": "detached-cpu-original-dtype",
+              "mapper_replay": "exact-canonical-mapper-to-kv-transform",
+              "max_live_mapper_chunk_graphs": 1,
+              "model_placement_change": false,
+              "native_baseline_change": false,
+              "receiver_backward": "autograd-grad-cache-leaves-only",
+              "receiver_cache": "detached-bf16-key-value-leaves",
+              "replay_order": "reverse-layer-reverse-token-chunk",
+              "schema": "scale72-detached-receiver-cache-vjp/v1",
+              "source_offload": false,
+              "token_chunk_size": 1024
+            },
+            "detached_cache_vjp_updates_sha256": "8faacb22046b249062ed04a9c561bf02a918172f4d18694918eb6c85849109ec",
+            "execution_policy": {
+              "bf16_reduced_precision_reduction": true,
+              "empty_cache_between_budgets": false,
+              "environment": "PYTORCH_CUDA_ALLOC_CONF",
+              "value": "expandable_segments:True"
+            },
+            "final_checkpoint_sha256": "d59aac84f8fd0122dfcf79b4b3df94ec309702068223c679c814c6394f596826",
+            "finished_at": 1791701115.765669,
+            "mode": "smoke",
+            "models_sha256": "f72a3d32a52a69682967bf165e3c0b1ef233eb841837bbc062f909edd513beff",
+            "numerical_policy": {
+              "cuda_initialized": false,
+              "cuda_matmul_allow_tf32": false,
+              "float32_matmul_precision": "highest",
+              "python_random_seed": 202610090,
+              "torch_num_threads": 8,
+              "torch_seed": 202610090
+            },
+            "reservation_sha256": "b207de8b0c71e1d575c5498de95d368523e209244c01c86893f05d27d19a68be",
+            "residual_state_changed": {
+              "down": true,
+              "up": true
+            },
+            "runtime_binding_unchanged": true,
+            "runtime_source_provenance": {
+              "attention_recompute_v1.py": "1e6054688156ebcd0cbe54ba07aaab5e0174e24ac588be1e161f3b809981dde3",
+              "canonical_mapper.py": "986de00fe88b40fa877a22658ac3bfb3be717fa048e8d845bbf0b0dc934d45dd",
+              "cross_family_alignment_fast.py": "112e25621400919c1a8bbd1d37f13d37ff84c8191d3c7385f413e03c3e8f8bf2",
+              "cross_family_multigpu.py": "0b8b851da77f2a998543ebca55f967644cf02cd5f64e72e743db9f1b003186d6",
+              "cross_family_prefill.py": "7d806b59b98a90b94541538e634229170243e12e37adcd428eba36df53b1d32c",
+              "cross_family_training.py": "1930673d7430f5f818bdf00a8a88591aa31265b2373e0bb9907e8e36a9c6ed29",
+              "long_context_runtime_v6.py": "08983e8f1743dde85a4d7ad5b34849ab3074bfd5406037b4e8f119041498779a",
+              "long_context_runtime_v7.py": "1ff3a2a165135dbf07d155b8a3bac1a1a6b3db58495447f9feee2b222e2ed70a",
+              "run_training_v9.py": "9b4751d18acbbb2e974d39e6efda51827e495d64c42b16293f657d082ba05bde",
+              "verify_training_capacity_v4.py": "3509347f40b0491ba14153b0a74dd60ec1a203745d439a50bd1c48ff8ba0babe"
+            },
+            "schema_version": "scale72-long-context-training-run/v9",
+            "state_after": {
+              "all_floating_state_finite": true,
+              "frozen_state_bit_identical": true,
+              "frozen_state_sha256": {
+                "bias": "ff6335069b6e140eb47149d847aea80bf7e2b06bd80ae9708aa382efb3ae21ee",
+                "selected": "b1aa1b64bef74f7900cc413b172aa75bfe4bb6dcc855721a0c44fdd005c2d3de",
+                "weight": "e9e001aeac1708decbe65b33bd6156dd40e25361e8b63542998655888d41f60e",
+                "x_mean": "7eee2fa0843a6549861ca13bf3912f4c98181ab540bac46e06a64f2c32a0a7a6",
+                "x_scale": "3dfd50bedb8248274ef37e27be7686352344643f15ecf67e420a40c679780394",
+                "y_mean": "1b610a1a700a5a7408d17b0f5b4d192b5aef56ebd4dcf341f99f2f9336dac8a1",
+                "y_scale": "0ac3208af9a882e10bf709d5db58954d9fe42e4860ab2602e3042003dfdfe04f"
+              },
+              "trainable_state_sha256": {
+                "down": "c37d316d289bd1613a74d479147f4ae17cbdb0b37e59494c013b648e0945ec1c",
+                "up": "e251acd382bcacb50355dfd69c5214aab5d3e8bb4ebd8cbec337c6eccc662e4a"
+              }
+            },
+            "status": "complete",
+            "update_selection": {
+              "available_prepared_bases": 2,
+              "effective_updates": 1,
+              "policy": "first_1_in_prepared_file_order",
+              "prepared_base_order_sha256": "ca945c1b6d401772bbecd762b4678aad0d46c25a5370547b26f8ff72e858568f",
+              "selected_base_id_sha256": [
+                "364ba16551340f8055437137fa7398ce9a8e7ee6e7de11b35ec5a081f460a255"
+              ],
+              "selected_base_order_sha256": "fedd40b35ce422a88a9d39e9406c62135f7ab40c5be49e40f35af66bc029f17b",
+              "unused_prepared_bases": 1
+            },
+            "updates": 1
+          }
+        },
+        "MODELS.json": {
+          "bytes": 22124
+        },
+        "RESERVED.json": {
+          "bytes": 91508
+        }
+      },
+      "name": "smoke-16384",
+      "output_exists": true,
+      "started": {
+        "sha256": "0f5452bbe52b2bbe41d168c7b82de1d85fb8ba0746da3c65d2dca34e840cf58e",
+        "value": {
+          "command": [
+            "/home/ubuntu/cross-family-long-context-training-20261009/runtime-v3/bin/python",
+            "/home/ubuntu/cross-family-long-context-training-20261009/training-src-v9/run_training_v9.py",
+            "--mode",
+            "smoke",
+            "--budget",
+            "16384",
+            "--output",
+            "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/smoke-16384",
+            "--preparation",
+            "/home/ubuntu/cross-family-long-context-training-20261009/preparation-v4",
+            "--audit",
+            "/home/ubuntu/cross-family-long-context-training-20261009/freshness-proof-v2",
+            "--expected-auditor-sha256",
+            "9de76f7c902f39510dc1ec6d3a4c03a0cb075d2df307fd135cf621606a19a836",
+            "--public-manifest",
+            "/home/ubuntu/cross-family-long-context-training-20261009/public-reference-manifest-v1.json",
+            "--preparer",
+            "/home/ubuntu/cross-family-long-context-training-20261009/preparation-src-v4/prepare_campaign_v4.py",
+            "--source-manifest",
+            "/home/ubuntu/cross-family-long-context-training-20261009/preparation-src-v4/source-manifest.json",
+            "--selection",
+            "/home/ubuntu/cross-family-long-context-training-20261009/selection-proof-v1/SELECTION.json",
+            "--selection-done",
+            "/home/ubuntu/cross-family-long-context-training-20261009/selection-proof-v1/DONE.json",
+            "--selection-reservation",
+            "/home/ubuntu/cross-family-long-context-training-20261009/selection-proof-v1/RESERVED.json",
+            "--selector-source",
+            "/home/ubuntu/cross-family-long-context-training-20261009/preparation-src-v4/freshness_preflight_original_host.py",
+            "--capacity-root",
+            "/home/ubuntu/cross-family-long-context-training-20261009/public-capacity-v9",
+            "--capacity-source",
+            "/home/ubuntu/cross-family-long-context-training-20261009/public-capacity-src-v9/run_public_capacity_v9.py",
+            "--capacity-source-manifest",
+            "/home/ubuntu/cross-family-long-context-training-20261009/public-capacity-src-v9/source-manifest.json",
+            "--parent",
+            "/home/ubuntu/cross-family-long-context-training-20261009/selected-parent-v1/step-00512.pt",
+            "--campaign-lock",
+            "/home/ubuntu/cross-family-long-context-training-20261009/campaign.lock",
+            "--gpu-lock-root",
+            "/tmp",
+            "--token-chunk-size",
+            "1024"
+          ],
+          "pid": 115909,
+          "started": 1791699983.6967783
+        }
+      },
+      "update_metadata_count": 1
+    },
+    {
+      "exit": {
+        "sha256": "b2251122fd1a65cb5f28afb6a73a5f1f9769782f741659a41ec398df4aa1d30d",
+        "value": {
+          "ended": 1791703358.3006837,
+          "exit_code": 0
+        }
+      },
+      "markers": {
+        "DONE.json": {
+          "sha256": "ad58d12427b6c38077c911df0973b8f75cda47d8246881cc38bc286d156e5bcd",
+          "value": {
+            "attention_recompute_policy": {
+              "alias": "sdpa_recompute_kv",
+              "checkpoint_boundary": "attention-interface-after-cache-update",
+              "checkpoint_use_reentrant": false,
+              "dropout": 0.0,
+              "kernel": "transformers.integrations.sdpa_attention.sdpa_attention_forward",
+              "kernel_source_sha256": "1552320f53db8dcb5ca6364eb2ae2bba23552e6c3171d6eadc9970663ca5d5b6",
+              "module_source_sha256": "1e6054688156ebcd0cbe54ba07aaab5e0174e24ac588be1e161f3b809981dde3",
+              "schema": "scale72-attention-recompute-policy/v1",
+              "scope": "qwen-target-only",
+              "transformers_version": "4.57.3"
+            },
+            "attention_recompute_updates_sha256": "0ccb22cd5f142901515b6ecdbd0c08ead192534d493317bd61a0dfdd3dfc9296",
+            "budget": 32768,
+            "detached_cache_vjp_policy": {
+              "cotangent_storage": "detached-cpu-original-dtype",
+              "mapper_replay": "exact-canonical-mapper-to-kv-transform",
+              "max_live_mapper_chunk_graphs": 1,
+              "model_placement_change": false,
+              "native_baseline_change": false,
+              "receiver_backward": "autograd-grad-cache-leaves-only",
+              "receiver_cache": "detached-bf16-key-value-leaves",
+              "replay_order": "reverse-layer-reverse-token-chunk",
+              "schema": "scale72-detached-receiver-cache-vjp/v1",
+              "source_offload": false,
+              "token_chunk_size": 1024
+            },
+            "detached_cache_vjp_updates_sha256": "bc01199c7ea013f5523e2ee437c16c17c5fc3e9848b389e4818c354f8d675723",
+            "execution_policy": {
+              "bf16_reduced_precision_reduction": true,
+              "empty_cache_between_budgets": false,
+              "environment": "PYTORCH_CUDA_ALLOC_CONF",
+              "value": "expandable_segments:True"
+            },
+            "final_checkpoint_sha256": "b96a2f37f6b0c89cc4327dd3127537a3a646ba131ae56b58cca40dd9cbd2ee07",
+            "finished_at": 1791703350.3826659,
+            "mode": "smoke",
+            "models_sha256": "b8d145fdec2f7443055d5bd37d7c748cff369795b28577605a115466da527686",
+            "numerical_policy": {
+              "cuda_initialized": false,
+              "cuda_matmul_allow_tf32": false,
+              "float32_matmul_precision": "highest",
+              "python_random_seed": 202610090,
+              "torch_num_threads": 8,
+              "torch_seed": 202610090
+            },
+            "reservation_sha256": "0ac13b2e8443520a8c5bdd2ba045af7d78cc493e264b2bac7d59ec901843ddaa",
+            "residual_state_changed": {
+              "down": true,
+              "up": true
+            },
+            "runtime_binding_unchanged": true,
+            "runtime_source_provenance": {
+              "attention_recompute_v1.py": "1e6054688156ebcd0cbe54ba07aaab5e0174e24ac588be1e161f3b809981dde3",
+              "canonical_mapper.py": "986de00fe88b40fa877a22658ac3bfb3be717fa048e8d845bbf0b0dc934d45dd",
+              "cross_family_alignment_fast.py": "112e25621400919c1a8bbd1d37f13d37ff84c8191d3c7385f413e03c3e8f8bf2",
+              "cross_family_multigpu.py": "0b8b851da77f2a998543ebca55f967644cf02cd5f64e72e743db9f1b003186d6",
+              "cross_family_prefill.py": "7d806b59b98a90b94541538e634229170243e12e37adcd428eba36df53b1d32c",
+              "cross_family_training.py": "1930673d7430f5f818bdf00a8a88591aa31265b2373e0bb9907e8e36a9c6ed29",
+              "long_context_runtime_v6.py": "08983e8f1743dde85a4d7ad5b34849ab3074bfd5406037b4e8f119041498779a",
+              "long_context_runtime_v7.py": "1ff3a2a165135dbf07d155b8a3bac1a1a6b3db58495447f9feee2b222e2ed70a",
+              "run_training_v9.py": "9b4751d18acbbb2e974d39e6efda51827e495d64c42b16293f657d082ba05bde",
+              "verify_training_capacity_v4.py": "3509347f40b0491ba14153b0a74dd60ec1a203745d439a50bd1c48ff8ba0babe"
+            },
+            "schema_version": "scale72-long-context-training-run/v9",
+            "state_after": {
+              "all_floating_state_finite": true,
+              "frozen_state_bit_identical": true,
+              "frozen_state_sha256": {
+                "bias": "ff6335069b6e140eb47149d847aea80bf7e2b06bd80ae9708aa382efb3ae21ee",
+                "selected": "b1aa1b64bef74f7900cc413b172aa75bfe4bb6dcc855721a0c44fdd005c2d3de",
+                "weight": "e9e001aeac1708decbe65b33bd6156dd40e25361e8b63542998655888d41f60e",
+                "x_mean": "7eee2fa0843a6549861ca13bf3912f4c98181ab540bac46e06a64f2c32a0a7a6",
+                "x_scale": "3dfd50bedb8248274ef37e27be7686352344643f15ecf67e420a40c679780394",
+                "y_mean": "1b610a1a700a5a7408d17b0f5b4d192b5aef56ebd4dcf341f99f2f9336dac8a1",
+                "y_scale": "0ac3208af9a882e10bf709d5db58954d9fe42e4860ab2602e3042003dfdfe04f"
+              },
+              "trainable_state_sha256": {
+                "down": "7dead7a793a03e80119547a22538c26238951abb71836f95b3bf4fe6f750da13",
+                "up": "6ccb671f48849b1b05703b76e9c90bd8f11ff9a95380500765d3ca078d5be6fc"
+              }
+            },
+            "status": "complete",
+            "update_selection": {
+              "available_prepared_bases": 2,
+              "effective_updates": 1,
+              "policy": "first_1_in_prepared_file_order",
+              "prepared_base_order_sha256": "ca945c1b6d401772bbecd762b4678aad0d46c25a5370547b26f8ff72e858568f",
+              "selected_base_id_sha256": [
+                "364ba16551340f8055437137fa7398ce9a8e7ee6e7de11b35ec5a081f460a255"
+              ],
+              "selected_base_order_sha256": "fedd40b35ce422a88a9d39e9406c62135f7ab40c5be49e40f35af66bc029f17b",
+              "unused_prepared_bases": 1
+            },
+            "updates": 1
+          }
+        },
+        "MODELS.json": {
+          "bytes": 22124
+        },
+        "RESERVED.json": {
+          "bytes": 91508
+        }
+      },
+      "name": "smoke-32768",
+      "output_exists": true,
+      "started": {
+        "sha256": "cb2ea4d213d6fa1ce2d50ad094ac0b642ad3551ab92c09e6c598ccf23ada3245",
+        "value": {
+          "command": [
+            "/home/ubuntu/cross-family-long-context-training-20261009/runtime-v3/bin/python",
+            "/home/ubuntu/cross-family-long-context-training-20261009/training-src-v9/run_training_v9.py",
+            "--mode",
+            "smoke",
+            "--budget",
+            "32768",
+            "--output",
+            "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/smoke-32768",
+            "--preparation",
+            "/home/ubuntu/cross-family-long-context-training-20261009/preparation-v4",
+            "--audit",
+            "/home/ubuntu/cross-family-long-context-training-20261009/freshness-proof-v2",
+            "--expected-auditor-sha256",
+            "9de76f7c902f39510dc1ec6d3a4c03a0cb075d2df307fd135cf621606a19a836",
+            "--public-manifest",
+            "/home/ubuntu/cross-family-long-context-training-20261009/public-reference-manifest-v1.json",
+            "--preparer",
+            "/home/ubuntu/cross-family-long-context-training-20261009/preparation-src-v4/prepare_campaign_v4.py",
+            "--source-manifest",
+            "/home/ubuntu/cross-family-long-context-training-20261009/preparation-src-v4/source-manifest.json",
+            "--selection",
+            "/home/ubuntu/cross-family-long-context-training-20261009/selection-proof-v1/SELECTION.json",
+            "--selection-done",
+            "/home/ubuntu/cross-family-long-context-training-20261009/selection-proof-v1/DONE.json",
+            "--selection-reservation",
+            "/home/ubuntu/cross-family-long-context-training-20261009/selection-proof-v1/RESERVED.json",
+            "--selector-source",
+            "/home/ubuntu/cross-family-long-context-training-20261009/preparation-src-v4/freshness_preflight_original_host.py",
+            "--capacity-root",
+            "/home/ubuntu/cross-family-long-context-training-20261009/public-capacity-v9",
+            "--capacity-source",
+            "/home/ubuntu/cross-family-long-context-training-20261009/public-capacity-src-v9/run_public_capacity_v9.py",
+            "--capacity-source-manifest",
+            "/home/ubuntu/cross-family-long-context-training-20261009/public-capacity-src-v9/source-manifest.json",
+            "--parent",
+            "/home/ubuntu/cross-family-long-context-training-20261009/selected-parent-v1/step-00512.pt",
+            "--campaign-lock",
+            "/home/ubuntu/cross-family-long-context-training-20261009/campaign.lock",
+            "--gpu-lock-root",
+            "/tmp",
+            "--token-chunk-size",
+            "1024"
+          ],
+          "pid": 116883,
+          "started": 1791701123.311553
+        }
+      },
+      "update_metadata_count": 1
+    },
+    {
+      "exit": {
+        "sha256": "7aa5f594c9afbbaa2b92642548a7f65fef993a32b45806fdabef3b1196df3561",
+        "value": {
+          "ended": 1791706737.8940444,
+          "exit_code": 0
+        }
+      },
+      "markers": {
+        "DONE.json": {
+          "sha256": "8e27ab572079fc57b1194b8fc62935aad5b0d0056aac2803d25ca5279bffc51c",
+          "value": {
+            "attention_recompute_policy": {
+              "alias": "sdpa_recompute_kv",
+              "checkpoint_boundary": "attention-interface-after-cache-update",
+              "checkpoint_use_reentrant": false,
+              "dropout": 0.0,
+              "kernel": "transformers.integrations.sdpa_attention.sdpa_attention_forward",
+              "kernel_source_sha256": "1552320f53db8dcb5ca6364eb2ae2bba23552e6c3171d6eadc9970663ca5d5b6",
+              "module_source_sha256": "1e6054688156ebcd0cbe54ba07aaab5e0174e24ac588be1e161f3b809981dde3",
+              "schema": "scale72-attention-recompute-policy/v1",
+              "scope": "qwen-target-only",
+              "transformers_version": "4.57.3"
+            },
+            "attention_recompute_updates_sha256": "0ccb22cd5f142901515b6ecdbd0c08ead192534d493317bd61a0dfdd3dfc9296",
+            "budget": 49152,
+            "detached_cache_vjp_policy": {
+              "cotangent_storage": "detached-cpu-original-dtype",
+              "mapper_replay": "exact-canonical-mapper-to-kv-transform",
+              "max_live_mapper_chunk_graphs": 1,
+              "model_placement_change": false,
+              "native_baseline_change": false,
+              "receiver_backward": "autograd-grad-cache-leaves-only",
+              "receiver_cache": "detached-bf16-key-value-leaves",
+              "replay_order": "reverse-layer-reverse-token-chunk",
+              "schema": "scale72-detached-receiver-cache-vjp/v1",
+              "source_offload": false,
+              "token_chunk_size": 1024
+            },
+            "detached_cache_vjp_updates_sha256": "a2a0c0c2a88727994ed26372a3ffedd2c4d90e909ccad3713e2389ef71078d5d",
+            "execution_policy": {
+              "bf16_reduced_precision_reduction": true,
+              "empty_cache_between_budgets": false,
+              "environment": "PYTORCH_CUDA_ALLOC_CONF",
+              "value": "expandable_segments:True"
+            },
+            "final_checkpoint_sha256": "b2a04286c8f47606eafd00ac4fc5903e5d74b08ebf1a4c1a69e8cf6328164197",
+            "finished_at": 1791706729.2197983,
+            "mode": "smoke",
+            "models_sha256": "9e6d03139852106be8c5094160032fdbf48c46c1d3c20d4b0cdc5396037c42b6",
+            "numerical_policy": {
+              "cuda_initialized": false,
+              "cuda_matmul_allow_tf32": false,
+              "float32_matmul_precision": "highest",
+              "python_random_seed": 202610090,
+              "torch_num_threads": 8,
+              "torch_seed": 202610090
+            },
+            "reservation_sha256": "02670512fa2664aebad20f3de8d4eae30d90520283a380f3ec6913a8a0a503da",
+            "residual_state_changed": {
+              "down": true,
+              "up": true
+            },
+            "runtime_binding_unchanged": true,
+            "runtime_source_provenance": {
+              "attention_recompute_v1.py": "1e6054688156ebcd0cbe54ba07aaab5e0174e24ac588be1e161f3b809981dde3",
+              "canonical_mapper.py": "986de00fe88b40fa877a22658ac3bfb3be717fa048e8d845bbf0b0dc934d45dd",
+              "cross_family_alignment_fast.py": "112e25621400919c1a8bbd1d37f13d37ff84c8191d3c7385f413e03c3e8f8bf2",
+              "cross_family_multigpu.py": "0b8b851da77f2a998543ebca55f967644cf02cd5f64e72e743db9f1b003186d6",
+              "cross_family_prefill.py": "7d806b59b98a90b94541538e634229170243e12e37adcd428eba36df53b1d32c",
+              "cross_family_training.py": "1930673d7430f5f818bdf00a8a88591aa31265b2373e0bb9907e8e36a9c6ed29",
+              "long_context_runtime_v6.py": "08983e8f1743dde85a4d7ad5b34849ab3074bfd5406037b4e8f119041498779a",
+              "long_context_runtime_v7.py": "1ff3a2a165135dbf07d155b8a3bac1a1a6b3db58495447f9feee2b222e2ed70a",
+              "run_training_v9.py": "9b4751d18acbbb2e974d39e6efda51827e495d64c42b16293f657d082ba05bde",
+              "verify_training_capacity_v4.py": "3509347f40b0491ba14153b0a74dd60ec1a203745d439a50bd1c48ff8ba0babe"
+            },
+            "schema_version": "scale72-long-context-training-run/v9",
+            "state_after": {
+              "all_floating_state_finite": true,
+              "frozen_state_bit_identical": true,
+              "frozen_state_sha256": {
+                "bias": "ff6335069b6e140eb47149d847aea80bf7e2b06bd80ae9708aa382efb3ae21ee",
+                "selected": "b1aa1b64bef74f7900cc413b172aa75bfe4bb6dcc855721a0c44fdd005c2d3de",
+                "weight": "e9e001aeac1708decbe65b33bd6156dd40e25361e8b63542998655888d41f60e",
+                "x_mean": "7eee2fa0843a6549861ca13bf3912f4c98181ab540bac46e06a64f2c32a0a7a6",
+                "x_scale": "3dfd50bedb8248274ef37e27be7686352344643f15ecf67e420a40c679780394",
+                "y_mean": "1b610a1a700a5a7408d17b0f5b4d192b5aef56ebd4dcf341f99f2f9336dac8a1",
+                "y_scale": "0ac3208af9a882e10bf709d5db58954d9fe42e4860ab2602e3042003dfdfe04f"
+              },
+              "trainable_state_sha256": {
+                "down": "1512502ad3210bd09048bdc944a3e46c608b9eb26ea9590bfccad815e57af19f",
+                "up": "a4d7ee94c6770b42e1ccb662f0957c0cee9fb19a0b55f00e1d2ece20f933120a"
+              }
+            },
+            "status": "complete",
+            "update_selection": {
+              "available_prepared_bases": 2,
+              "effective_updates": 1,
+              "policy": "first_1_in_prepared_file_order",
+              "prepared_base_order_sha256": "ca945c1b6d401772bbecd762b4678aad0d46c25a5370547b26f8ff72e858568f",
+              "selected_base_id_sha256": [
+                "364ba16551340f8055437137fa7398ce9a8e7ee6e7de11b35ec5a081f460a255"
+              ],
+              "selected_base_order_sha256": "fedd40b35ce422a88a9d39e9406c62135f7ab40c5be49e40f35af66bc029f17b",
+              "unused_prepared_bases": 1
+            },
+            "updates": 1
+          }
+        },
+        "MODELS.json": {
+          "bytes": 22124
+        },
+        "RESERVED.json": {
+          "bytes": 91508
+        }
+      },
+      "name": "smoke-49152",
+      "output_exists": true,
+      "started": {
+        "sha256": "2d12cbf56534fd389ed6d7b9b3fe05746f2c1c8e262534095d5094bfbeb19460",
+        "value": {
+          "command": [
+            "/home/ubuntu/cross-family-long-context-training-20261009/runtime-v3/bin/python",
+            "/home/ubuntu/cross-family-long-context-training-20261009/training-src-v9/run_training_v9.py",
+            "--mode",
+            "smoke",
+            "--budget",
+            "49152",
+            "--output",
+            "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/smoke-49152",
+            "--preparation",
+            "/home/ubuntu/cross-family-long-context-training-20261009/preparation-v4",
+            "--audit",
+            "/home/ubuntu/cross-family-long-context-training-20261009/freshness-proof-v2",
+            "--expected-auditor-sha256",
+            "9de76f7c902f39510dc1ec6d3a4c03a0cb075d2df307fd135cf621606a19a836",
+            "--public-manifest",
+            "/home/ubuntu/cross-family-long-context-training-20261009/public-reference-manifest-v1.json",
+            "--preparer",
+            "/home/ubuntu/cross-family-long-context-training-20261009/preparation-src-v4/prepare_campaign_v4.py",
+            "--source-manifest",
+            "/home/ubuntu/cross-family-long-context-training-20261009/preparation-src-v4/source-manifest.json",
+            "--selection",
+            "/home/ubuntu/cross-family-long-context-training-20261009/selection-proof-v1/SELECTION.json",
+            "--selection-done",
+            "/home/ubuntu/cross-family-long-context-training-20261009/selection-proof-v1/DONE.json",
+            "--selection-reservation",
+            "/home/ubuntu/cross-family-long-context-training-20261009/selection-proof-v1/RESERVED.json",
+            "--selector-source",
+            "/home/ubuntu/cross-family-long-context-training-20261009/preparation-src-v4/freshness_preflight_original_host.py",
+            "--capacity-root",
+            "/home/ubuntu/cross-family-long-context-training-20261009/public-capacity-v9",
+            "--capacity-source",
+            "/home/ubuntu/cross-family-long-context-training-20261009/public-capacity-src-v9/run_public_capacity_v9.py",
+            "--capacity-source-manifest",
+            "/home/ubuntu/cross-family-long-context-training-20261009/public-capacity-src-v9/source-manifest.json",
+            "--parent",
+            "/home/ubuntu/cross-family-long-context-training-20261009/selected-parent-v1/step-00512.pt",
+            "--campaign-lock",
+            "/home/ubuntu/cross-family-long-context-training-20261009/campaign.lock",
+            "--gpu-lock-root",
+            "/tmp",
+            "--token-chunk-size",
+            "1024"
+          ],
+          "pid": 118341,
+          "started": 1791703358.3087032
+        }
+      },
+      "update_metadata_count": 1
+    },
+    {
+      "exit": {
+        "sha256": "1ddb34bb71659f85a255f3bf5b5477e3515a52df0a32cd716673aa56bbb2bf54",
+        "value": {
+          "ended": 1791711243.6953971,
+          "exit_code": 0
+        }
+      },
+      "markers": {
+        "DONE.json": {
+          "sha256": "0145e77d6431c859385a37509e7b9cc4ecddad05dbf8af90f2a5f792cfa4c3e5",
+          "value": {
+            "attention_recompute_policy": {
+              "alias": "sdpa_recompute_kv",
+              "checkpoint_boundary": "attention-interface-after-cache-update",
+              "checkpoint_use_reentrant": false,
+              "dropout": 0.0,
+              "kernel": "transformers.integrations.sdpa_attention.sdpa_attention_forward",
+              "kernel_source_sha256": "1552320f53db8dcb5ca6364eb2ae2bba23552e6c3171d6eadc9970663ca5d5b6",
+              "module_source_sha256": "1e6054688156ebcd0cbe54ba07aaab5e0174e24ac588be1e161f3b809981dde3",
+              "schema": "scale72-attention-recompute-policy/v1",
+              "scope": "qwen-target-only",
+              "transformers_version": "4.57.3"
+            },
+            "attention_recompute_updates_sha256": "0ccb22cd5f142901515b6ecdbd0c08ead192534d493317bd61a0dfdd3dfc9296",
+            "budget": 65536,
+            "detached_cache_vjp_policy": {
+              "cotangent_storage": "detached-cpu-original-dtype",
+              "mapper_replay": "exact-canonical-mapper-to-kv-transform",
+              "max_live_mapper_chunk_graphs": 1,
+              "model_placement_change": false,
+              "native_baseline_change": false,
+              "receiver_backward": "autograd-grad-cache-leaves-only",
+              "receiver_cache": "detached-bf16-key-value-leaves",
+              "replay_order": "reverse-layer-reverse-token-chunk",
+              "schema": "scale72-detached-receiver-cache-vjp/v1",
+              "source_offload": false,
+              "token_chunk_size": 1024
+            },
+            "detached_cache_vjp_updates_sha256": "a13a8fbac91fd573b559513c92f5893d435e0a0fde29cdb9516a7c91a8203521",
+            "execution_policy": {
+              "bf16_reduced_precision_reduction": true,
+              "empty_cache_between_budgets": false,
+              "environment": "PYTORCH_CUDA_ALLOC_CONF",
+              "value": "expandable_segments:True"
+            },
+            "final_checkpoint_sha256": "86d1d93d174a8bd5d70d50b7a05155e7461b507da2fa683c0f0c6080b1e23435",
+            "finished_at": 1791711234.3614092,
+            "mode": "smoke",
+            "models_sha256": "c407e05d1700a3eb4acb24c18f0bb112c7c1a1572e3cb3ac3b273e16a6ebd7e8",
+            "numerical_policy": {
+              "cuda_initialized": false,
+              "cuda_matmul_allow_tf32": false,
+              "float32_matmul_precision": "highest",
+              "python_random_seed": 202610090,
+              "torch_num_threads": 8,
+              "torch_seed": 202610090
+            },
+            "reservation_sha256": "8858dd1cb1442de05da1f300a0540a7f67405e6d474e98898602c3cb904c4750",
+            "residual_state_changed": {
+              "down": true,
+              "up": true
+            },
+            "runtime_binding_unchanged": true,
+            "runtime_source_provenance": {
+              "attention_recompute_v1.py": "1e6054688156ebcd0cbe54ba07aaab5e0174e24ac588be1e161f3b809981dde3",
+              "canonical_mapper.py": "986de00fe88b40fa877a22658ac3bfb3be717fa048e8d845bbf0b0dc934d45dd",
+              "cross_family_alignment_fast.py": "112e25621400919c1a8bbd1d37f13d37ff84c8191d3c7385f413e03c3e8f8bf2",
+              "cross_family_multigpu.py": "0b8b851da77f2a998543ebca55f967644cf02cd5f64e72e743db9f1b003186d6",
+              "cross_family_prefill.py": "7d806b59b98a90b94541538e634229170243e12e37adcd428eba36df53b1d32c",
+              "cross_family_training.py": "1930673d7430f5f818bdf00a8a88591aa31265b2373e0bb9907e8e36a9c6ed29",
+              "long_context_runtime_v6.py": "08983e8f1743dde85a4d7ad5b34849ab3074bfd5406037b4e8f119041498779a",
+              "long_context_runtime_v7.py": "1ff3a2a165135dbf07d155b8a3bac1a1a6b3db58495447f9feee2b222e2ed70a",
+              "run_training_v9.py": "9b4751d18acbbb2e974d39e6efda51827e495d64c42b16293f657d082ba05bde",
+              "verify_training_capacity_v4.py": "3509347f40b0491ba14153b0a74dd60ec1a203745d439a50bd1c48ff8ba0babe"
+            },
+            "schema_version": "scale72-long-context-training-run/v9",
+            "state_after": {
+              "all_floating_state_finite": true,
+              "frozen_state_bit_identical": true,
+              "frozen_state_sha256": {
+                "bias": "ff6335069b6e140eb47149d847aea80bf7e2b06bd80ae9708aa382efb3ae21ee",
+                "selected": "b1aa1b64bef74f7900cc413b172aa75bfe4bb6dcc855721a0c44fdd005c2d3de",
+                "weight": "e9e001aeac1708decbe65b33bd6156dd40e25361e8b63542998655888d41f60e",
+                "x_mean": "7eee2fa0843a6549861ca13bf3912f4c98181ab540bac46e06a64f2c32a0a7a6",
+                "x_scale": "3dfd50bedb8248274ef37e27be7686352344643f15ecf67e420a40c679780394",
+                "y_mean": "1b610a1a700a5a7408d17b0f5b4d192b5aef56ebd4dcf341f99f2f9336dac8a1",
+                "y_scale": "0ac3208af9a882e10bf709d5db58954d9fe42e4860ab2602e3042003dfdfe04f"
+              },
+              "trainable_state_sha256": {
+                "down": "c605b51f032e2991cbf74ba373415e90501bcdc7d6bc37ff8cccd426e0ea3e59",
+                "up": "29b36a12a13893c8c8263176bc1daa556a24c6aa10cfda94a2aa3440f1cd664a"
+              }
+            },
+            "status": "complete",
+            "update_selection": {
+              "available_prepared_bases": 2,
+              "effective_updates": 1,
+              "policy": "first_1_in_prepared_file_order",
+              "prepared_base_order_sha256": "ca945c1b6d401772bbecd762b4678aad0d46c25a5370547b26f8ff72e858568f",
+              "selected_base_id_sha256": [
+                "364ba16551340f8055437137fa7398ce9a8e7ee6e7de11b35ec5a081f460a255"
+              ],
+              "selected_base_order_sha256": "fedd40b35ce422a88a9d39e9406c62135f7ab40c5be49e40f35af66bc029f17b",
+              "unused_prepared_bases": 1
+            },
+            "updates": 1
+          }
+        },
+        "MODELS.json": {
+          "bytes": 22124
+        },
+        "RESERVED.json": {
+          "bytes": 91508
+        }
+      },
+      "name": "smoke-65536",
+      "output_exists": true,
+      "started": {
+        "sha256": "a482e94ed360a38487d038986125280e1680c2b6911292b72dfde70e512cbd22",
+        "value": {
+          "command": [
+            "/home/ubuntu/cross-family-long-context-training-20261009/runtime-v3/bin/python",
+            "/home/ubuntu/cross-family-long-context-training-20261009/training-src-v9/run_training_v9.py",
+            "--mode",
+            "smoke",
+            "--budget",
+            "65536",
+            "--output",
+            "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/smoke-65536",
+            "--preparation",
+            "/home/ubuntu/cross-family-long-context-training-20261009/preparation-v4",
+            "--audit",
+            "/home/ubuntu/cross-family-long-context-training-20261009/freshness-proof-v2",
+            "--expected-auditor-sha256",
+            "9de76f7c902f39510dc1ec6d3a4c03a0cb075d2df307fd135cf621606a19a836",
+            "--public-manifest",
+            "/home/ubuntu/cross-family-long-context-training-20261009/public-reference-manifest-v1.json",
+            "--preparer",
+            "/home/ubuntu/cross-family-long-context-training-20261009/preparation-src-v4/prepare_campaign_v4.py",
+            "--source-manifest",
+            "/home/ubuntu/cross-family-long-context-training-20261009/preparation-src-v4/source-manifest.json",
+            "--selection",
+            "/home/ubuntu/cross-family-long-context-training-20261009/selection-proof-v1/SELECTION.json",
+            "--selection-done",
+            "/home/ubuntu/cross-family-long-context-training-20261009/selection-proof-v1/DONE.json",
+            "--selection-reservation",
+            "/home/ubuntu/cross-family-long-context-training-20261009/selection-proof-v1/RESERVED.json",
+            "--selector-source",
+            "/home/ubuntu/cross-family-long-context-training-20261009/preparation-src-v4/freshness_preflight_original_host.py",
+            "--capacity-root",
+            "/home/ubuntu/cross-family-long-context-training-20261009/public-capacity-v9",
+            "--capacity-source",
+            "/home/ubuntu/cross-family-long-context-training-20261009/public-capacity-src-v9/run_public_capacity_v9.py",
+            "--capacity-source-manifest",
+            "/home/ubuntu/cross-family-long-context-training-20261009/public-capacity-src-v9/source-manifest.json",
+            "--parent",
+            "/home/ubuntu/cross-family-long-context-training-20261009/selected-parent-v1/step-00512.pt",
+            "--campaign-lock",
+            "/home/ubuntu/cross-family-long-context-training-20261009/campaign.lock",
+            "--gpu-lock-root",
+            "/tmp",
+            "--token-chunk-size",
+            "1024"
+          ],
+          "pid": 120317,
+          "started": 1791706737.9025092
+        }
+      },
+      "update_metadata_count": 1
+    },
+    {
+      "markers": {
+        "MODELS.json": {
+          "bytes": 22124
+        },
+        "RESERVED.json": {
+          "bytes": 92033
+        }
+      },
+      "name": "train-08192",
+      "output_exists": true,
+      "started": {
+        "sha256": "619aff428ed35b2920b835419091bd446f2c373cdc8f64ed8f017e6a06644dbb",
+        "value": {
+          "command": [
+            "/home/ubuntu/cross-family-long-context-training-20261009/runtime-v3/bin/python",
+            "/home/ubuntu/cross-family-long-context-training-20261009/training-src-v9/run_training_v9.py",
+            "--mode",
+            "train",
+            "--budget",
+            "8192",
+            "--output",
+            "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/train-08192",
+            "--preparation",
+            "/home/ubuntu/cross-family-long-context-training-20261009/preparation-v4",
+            "--audit",
+            "/home/ubuntu/cross-family-long-context-training-20261009/freshness-proof-v2",
+            "--expected-auditor-sha256",
+            "9de76f7c902f39510dc1ec6d3a4c03a0cb075d2df307fd135cf621606a19a836",
+            "--public-manifest",
+            "/home/ubuntu/cross-family-long-context-training-20261009/public-reference-manifest-v1.json",
+            "--preparer",
+            "/home/ubuntu/cross-family-long-context-training-20261009/preparation-src-v4/prepare_campaign_v4.py",
+            "--source-manifest",
+            "/home/ubuntu/cross-family-long-context-training-20261009/preparation-src-v4/source-manifest.json",
+            "--selection",
+            "/home/ubuntu/cross-family-long-context-training-20261009/selection-proof-v1/SELECTION.json",
+            "--selection-done",
+            "/home/ubuntu/cross-family-long-context-training-20261009/selection-proof-v1/DONE.json",
+            "--selection-reservation",
+            "/home/ubuntu/cross-family-long-context-training-20261009/selection-proof-v1/RESERVED.json",
+            "--selector-source",
+            "/home/ubuntu/cross-family-long-context-training-20261009/preparation-src-v4/freshness_preflight_original_host.py",
+            "--capacity-root",
+            "/home/ubuntu/cross-family-long-context-training-20261009/public-capacity-v9",
+            "--capacity-source",
+            "/home/ubuntu/cross-family-long-context-training-20261009/public-capacity-src-v9/run_public_capacity_v9.py",
+            "--capacity-source-manifest",
+            "/home/ubuntu/cross-family-long-context-training-20261009/public-capacity-src-v9/source-manifest.json",
+            "--parent",
+            "/home/ubuntu/cross-family-long-context-training-20261009/selected-parent-v1/step-00512.pt",
+            "--campaign-lock",
+            "/home/ubuntu/cross-family-long-context-training-20261009/campaign.lock",
+            "--gpu-lock-root",
+            "/tmp",
+            "--token-chunk-size",
+            "1024"
+          ],
+          "pid": 122774,
+          "started": 1791711243.7037404
+        }
+      },
+      "update_metadata_count": 6
+    },
+    {
+      "markers": {},
+      "name": "train-16384",
+      "output_exists": false,
+      "update_metadata_count": 0
+    },
+    {
+      "markers": {},
+      "name": "train-32768",
+      "output_exists": false,
+      "update_metadata_count": 0
+    },
+    {
+      "markers": {},
+      "name": "train-49152",
+      "output_exists": false,
+      "update_metadata_count": 0
+    },
+    {
+      "markers": {},
+      "name": "train-65536",
+      "output_exists": false,
+      "update_metadata_count": 0
+    }
+  ],
+  "private_payloads_transferred": false,
+  "processes": [
+    {
+      "command": "/home/ubuntu/cross-family-long-context-training-20261009/runtime-v3/bin/python /home/ubuntu/cross-family-long-context-training-20261009/training-src-v9/gpu_lease_supervisor.py --root /home/ubuntu/cross-family-long-context-training-20261009 --manifest /home/ubuntu/cross-family-long-context-training-20261009/mapper-training-phases-v5.json --output /home/ubuntu/cross-family-long-context-training-20261009/mapper-training-supervisor-v5 ",
+      "pid": 115107,
+      "state": "S"
+    },
+    {
+      "command": "/home/ubuntu/cross-family-long-context-training-20261009/runtime-v3/bin/python /home/ubuntu/cross-family-long-context-training-20261009/training-src-v9/run_training_v9.py --mode train --budget 8192 --output /home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/train-08192 --preparation /home/ubuntu/cross-family-long-context-training-20261009/preparation-v4 --audit /home/ubuntu/cross-family-long-context-training-20261009/freshness-proof-v2 --expected-auditor-sha256 9de76f7c902f39510dc1ec6d3a4c03a0cb075d2df307fd135cf621606a19a836 --public-manifest /home/ubuntu/cross-family-long-context-training-20261009/public-reference-manifest-v1.json --preparer /home/ubuntu/cross-famil",
+      "pid": 122774,
+      "state": "R"
+    }
+  ],
+  "schema": "training-v5-live-observation/v1",
+  "supervisor": {
+    "ADMITTED.json": {
+      "sha256": "f6c46d553366ff38055e4f1ec9a93e285c881f41909566c9ca8e9c23e376de8e",
+      "value": {
+        "gpus": "0, GPU-8d3a1679-5e58-7834-73c1-d0ef88b12fe5, NVIDIA A100-SXM4-40GB, 0, 40442\n1, GPU-4a042f49-276e-99c4-2b50-91c62e56dc0d, NVIDIA A100-SXM4-40GB, 0, 40442\n2, GPU-c669c18c-459c-bb22-83d0-a82f50137327, NVIDIA A100-SXM4-40GB, 0, 40442\n3, GPU-298eee78-71ab-e342-b39d-7b99892ab5b1, NVIDIA A100-SXM4-40GB, 0, 40442\n4, GPU-a4191744-acc1-918c-b316-cd5446a2060d, NVIDIA A100-SXM4-40GB, 0, 40442\n5, GPU-f2d4b477-f627-e9dd-4d37-d6f2741ed794, NVIDIA A100-SXM4-40GB, 0, 40442\n6, GPU-9e60da3b-bece-d6ac-8c2d-66a80853c840, NVIDIA A100-SXM4-40GB, 0, 40442\n7, GPU-ced177d4-3aa9-90a3-1f32-9d9125d8bf45, NVIDIA A100-SXM4-40GB, 0, 40442\n",
+        "lock_inodes": {
+          "/home/ubuntu/cross-family-long-context-training-20261009/campaign.lock": 1557731,
+          "/tmp/onetriangle-gpu-0.lock": 325,
+          "/tmp/onetriangle-gpu-1.lock": 3176,
+          "/tmp/onetriangle-gpu-2.lock": 3177,
+          "/tmp/onetriangle-gpu-3.lock": 3193,
+          "/tmp/onetriangle-gpu-4.lock": 3194,
+          "/tmp/onetriangle-gpu-5.lock": 3195,
+          "/tmp/onetriangle-gpu-6.lock": 3196,
+          "/tmp/onetriangle-gpu-7.lock": 3197
+        },
+        "processes": "",
+        "time": 1791699333.8341472
+      }
+    },
+    "RESERVED.json": {
+      "sha256": "8a2b356a7fe9a3db4d9677ca6bfa58a7f0993d7674e7ab244ee0826ec52ac5ea",
+      "value": {
+        "phase_manifest_sha256": "460306aed346e37e8732ce9934c53a899b697101f1089787a0f777be91410901",
+        "pid": 115107,
+        "source_manifest_sha256": "a22129acdc5b4a61d81836d20cebccb0c166cb71ba4b3e4dccb0853965ff617c",
+        "started": 1791699333.6511078
+      }
+    }
+  },
+  "time": 1791714101.2783215,
+  "verified_pins": {
+    "mapper-training-deployment-config-v5.json": "ddd042fec07bacae425eeefd09c10b13a6479254f23c42b5adcbe9fa40ce66c2",
+    "mapper-training-launch-v5.json": "4af8900cd19adea4c22c89001eda994da98a908e4459ed559bce44668b166a35",
+    "mapper-training-phases-v5.json": "460306aed346e37e8732ce9934c53a899b697101f1089787a0f777be91410901",
+    "mapper-training-source-resolution-v5.json": "59af50c8b956cf0c1755b0a1165d815bb2e50e6474782e6a7f8ab37c47080e38",
+    "training-src-v9/source-manifest.json": "a22129acdc5b4a61d81836d20cebccb0c166cb71ba4b3e4dccb0853965ff617c"
+  }
+}

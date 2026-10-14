@@ -1,0 +1,40 @@
+{
+  "status": "passed",
+  "hash_count": 18,
+  "phase1": {
+    "train": 30000,
+    "dev": 256,
+    "unique_ids_and_normalized_texts": true
+  },
+  "phase2": {
+    "train": 10142,
+    "dev": 192,
+    "exact_question_overlap_with_dev_or_eval": 0
+  },
+  "eval": {
+    "arc_challenge": {
+      "rows": 1172,
+      "scorable": 1172
+    },
+    "gsm8k": {
+      "rows": 1319,
+      "scorable": 1319
+    },
+    "math500": {
+      "rows": 500,
+      "scorable": 500
+    },
+    "medqa": {
+      "rows": 1273,
+      "scorable": 1273
+    },
+    "mmlu_redux": {
+      "rows": 5700,
+      "scorable": 5620
+    },
+    "openbookqa": {
+      "rows": 500,
+      "scorable": 500
+    }
+  }
+}

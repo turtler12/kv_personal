@@ -1,0 +1,8 @@
+{
+  "candidate_projection_sha256": "1a9b94a98ae406973ee1f2325d8742396a81c5993514f1ab137c0e4c519c80f6",
+  "historical_auditor_sha256": "9de76f7c902f39510dc1ec6d3a4c03a0cb075d2df307fd135cf621606a19a836",
+  "schema_version": "scale72-long-context-freshness-selection/v1",
+  "selector_source_sha256": "539befd7955d3cd1b3f0e490b97336a94c1096c61d2e67e5524868818eebfc78",
+  "started_at": 1791518805.8596969,
+  "status": "reserved"
+}

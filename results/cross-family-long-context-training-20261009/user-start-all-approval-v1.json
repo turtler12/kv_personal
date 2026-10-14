@@ -1,0 +1,15 @@
+{
+  "recorded_at": 1791596667.1015658,
+  "user_message": "start it all",
+  "responding_to": "Approve deploying the ~0.95 MB experiment code and selected 2.8 GB mapper to 82.70.210.241, then running the comparison on all eight GPUs?",
+  "source_host": "ubuntu@209.20.157.40",
+  "destination_host": "ubuntu@82.70.210.241",
+  "authorized_source_manifest_sha256": "046693ee164ff2e629dfaa69e2ad0253e90bdb75ac2d7ad83d396e610d6cfb27",
+  "authorized_parent_source": "/home/ubuntu/cross-family-scale72-20261003/expanded-facts-v1/train/checkpoints/step-00512.pt",
+  "authorized_parent_destination": "/home/ubuntu/cross-family-long-context-training-20261009/selected-parent-v1/step-00512.pt",
+  "authorized_parent_bytes": 2814780726,
+  "authorized_parent_sha256": "6862f4c1a5b83dfe325a73ba066155d4b8ba02c0af4d4667dcfe47124f03cad2",
+  "scope": "Deploy experiment code, copy only selected mapper, run planned 8K control and16K/32K/48K/64K mapper-training/evaluation comparison on free GPUs0-7 under exclusive leases. Preserve originals, other jobs, all artifacts and protected192.222.52.111.",
+  "choice": "selected_mapper_continuations",
+  "prior_automatic_review_denials_disclosed": true
+}

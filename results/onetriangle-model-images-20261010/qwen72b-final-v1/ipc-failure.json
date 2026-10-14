@@ -1,0 +1,133 @@
+{
+  "passed": true,
+  "checks": {
+    "nonfinite": {
+      "first": {
+        "status": 500,
+        "decoder_http_ms": 83.41752551496029,
+        "response": "{\"error\":{\"message\":\"Internal server error\",\"type\":\"InternalServerError\",\"param\":null,\"code\":500}}"
+      },
+      "rejected": {
+        "status": 500,
+        "decoder_http_ms": 83.41752551496029,
+        "response": "{\"error\":{\"message\":\"Internal server error\",\"type\":\"InternalServerError\",\"param\":null,\"code\":500}}"
+      },
+      "native_after": {
+        "status": 200,
+        "decoder_http_ms": 48.583244904875755,
+        "response": {
+          "id": "cmpl-9bea8968e4533940",
+          "object": "text_completion",
+          "created": 1791699923,
+          "model": "qwen2.5-72b",
+          "choices": [
+            {
+              "index": 0,
+              "text": "ali",
+              "logprobs": null,
+              "finish_reason": "length",
+              "stop_reason": null,
+              "token_ids": null,
+              "prompt_logprobs": null,
+              "prompt_token_ids": null,
+              "routed_experts": null
+            }
+          ],
+          "service_tier": null,
+          "system_fingerprint": "vllm-0.31.0-tp2-f19e3863",
+          "usage": {
+            "prompt_tokens": 33,
+            "total_tokens": 34,
+            "completion_tokens": 1,
+            "prompt_tokens_details": null,
+            "completion_tokens_details": null
+          },
+          "kv_transfer_params": null,
+          "ec_transfer_params": null,
+          "metrics": null
+        }
+      },
+      "released": true,
+      "health": 200
+    },
+    "replay": {
+      "first": {
+        "status": 200,
+        "decoder_http_ms": 66.95696711540222,
+        "response": {
+          "id": "cmpl-a182692621d59001",
+          "object": "text_completion",
+          "created": 1791699923,
+          "model": "qwen2.5-72b",
+          "choices": [
+            {
+              "index": 0,
+              "text": "k",
+              "logprobs": null,
+              "finish_reason": "length",
+              "stop_reason": null,
+              "token_ids": null,
+              "prompt_logprobs": null,
+              "prompt_token_ids": null,
+              "routed_experts": null
+            }
+          ],
+          "service_tier": null,
+          "system_fingerprint": "vllm-0.31.0-tp2-f19e3863",
+          "usage": {
+            "prompt_tokens": 33,
+            "total_tokens": 34,
+            "completion_tokens": 1,
+            "prompt_tokens_details": null,
+            "completion_tokens_details": null
+          },
+          "kv_transfer_params": null,
+          "ec_transfer_params": null,
+          "metrics": null
+        }
+      },
+      "rejected": {
+        "status": 500,
+        "decoder_http_ms": 45.28353735804558,
+        "response": "{\"error\":{\"message\":\"Internal server error\",\"type\":\"InternalServerError\",\"param\":null,\"code\":500}}"
+      },
+      "native_after": {
+        "status": 200,
+        "decoder_http_ms": 40.48783052712679,
+        "response": {
+          "id": "cmpl-bf725ae1c4169b4c",
+          "object": "text_completion",
+          "created": 1791699923,
+          "model": "qwen2.5-72b",
+          "choices": [
+            {
+              "index": 0,
+              "text": "ali",
+              "logprobs": null,
+              "finish_reason": "length",
+              "stop_reason": null,
+              "token_ids": null,
+              "prompt_logprobs": null,
+              "prompt_token_ids": null,
+              "routed_experts": null
+            }
+          ],
+          "service_tier": null,
+          "system_fingerprint": "vllm-0.31.0-tp2-f19e3863",
+          "usage": {
+            "prompt_tokens": 33,
+            "total_tokens": 34,
+            "completion_tokens": 1,
+            "prompt_tokens_details": null,
+            "completion_tokens_details": null
+          },
+          "kv_transfer_params": null,
+          "ec_transfer_params": null,
+          "metrics": null
+        }
+      },
+      "released": true,
+      "health": 200
+    }
+  }
+}

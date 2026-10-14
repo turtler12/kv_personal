@@ -1,0 +1,95 @@
+{
+  "schema": "paper-replication-progress-snapshot.v1",
+  "kvlingo": {
+    "observed_at_unix": 1791507108.0682325,
+    "seeds": {
+      "42": {
+        "attempt_id": "bc043d1199ef49caa5c4d369949db032",
+        "continuation_tokens": 3748,
+        "elapsed_seconds": 7513.946750615723,
+        "examples": 8,
+        "full_vocab_kl": 0.15356647409498692,
+        "gradient_norm_before_clip": 1.112510323524475,
+        "learning_rate": 0.00007083909302476453,
+        "progress": 0.395,
+        "resumed_from_update": 0,
+        "schema": "kvlingo.paper-replication.qwen3-0.6b-to-1.7b.v1",
+        "stream_cursor": 5400,
+        "timestamp": "2026-10-09T00:51:42.855819+00:00",
+        "update": 1975,
+        "updates_total": 5000
+      },
+      "43": {
+        "attempt_id": "2e3c9f893c564e0684a8ccc1dc2a4727",
+        "continuation_tokens": 6256,
+        "elapsed_seconds": 7513.549360553268,
+        "examples": 8,
+        "full_vocab_kl": 0.11319046607241035,
+        "gradient_norm_before_clip": 0.8086843490600586,
+        "learning_rate": 0.0000707488711709894,
+        "progress": 0.3956,
+        "resumed_from_update": 0,
+        "schema": "kvlingo.paper-replication.qwen3-0.6b-to-1.7b.v1",
+        "stream_cursor": 5424,
+        "timestamp": "2026-10-09T00:51:44.863903+00:00",
+        "update": 1978,
+        "updates_total": 5000
+      }
+    }
+  },
+  "heterofold_quality": {
+    "observed_at_unix": 1791507107.019816,
+    "completed_cases": 149,
+    "by_dataset": {
+      "qasper": 149
+    },
+    "last_write_age_s": 1,
+    "quality_report_exists": false
+  },
+  "heterofold_calibration": {
+    "observed_at_unix": 1791506089.4386914,
+    "checkpoint_age_s": 74,
+    "epoch": 4,
+    "next_position": 0,
+    "history": [
+      {
+        "epoch": 1,
+        "key": 0.15684013643560327,
+        "value": 0.1365980729405274,
+        "routing_kl": 0.15679436954863937,
+        "key_output_error": 0.00004576699874814963,
+        "value_output_error": 0.1365980729405274,
+        "combined": 0.29343820937613063
+      },
+      {
+        "epoch": 2,
+        "key": 0.1530913112175768,
+        "value": 0.13246074895052523,
+        "routing_kl": 0.15304708637001022,
+        "key_output_error": 0.00004422487266298666,
+        "value_output_error": 0.13246074895052523,
+        "combined": 0.28555206016810203
+      },
+      {
+        "epoch": 3,
+        "key": 0.15127072668862818,
+        "value": 0.1317812277648881,
+        "routing_kl": 0.1512273384415457,
+        "key_output_error": 0.000043388208044010044,
+        "value_output_error": 0.1317812277648881,
+        "combined": 0.2830519544535163
+      },
+      {
+        "epoch": 4,
+        "key": 0.1503308493411387,
+        "value": 0.13008743659386893,
+        "routing_kl": 0.15028808425986787,
+        "key_output_error": 0.00004276505436092983,
+        "value_output_error": 0.13008743659386893,
+        "combined": 0.2804182859350076
+      }
+    ],
+    "complete": true,
+    "folded_checkpoint_exists": true
+  }
+}

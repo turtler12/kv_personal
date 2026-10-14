@@ -1,0 +1,29 @@
+{
+  "capacity_verified": false,
+  "comparisons_passed": true,
+  "configurations": 8,
+  "diagnostic_only": true,
+  "finished": 1791521683.0731082,
+  "mapper_optimizer_qualified": false,
+  "model_parameters_loaded": false,
+  "policy_sha256": "8672b4319bb5e5e12d8e158e87d852dbcc27a5c629e81a944d8090ca2d09e3fc",
+  "private_inputs_read": false,
+  "production_sources_modified": false,
+  "reports_sha256": {
+    "configuration-00.json": "62623f09384851ff46eba9e2ddd9c29d5ceeefab712be0a876cbeada887996fa",
+    "configuration-01.json": "47c56f1761dae0146b300db6c5bc18ef08d4b76b6af978ee8e991106bf952302",
+    "configuration-02.json": "f50a937667cb30ad64a7aca24ffe19af5192fcf66d3c867e29bd7e06ff79dfcf",
+    "configuration-03.json": "7481eb64f686c4e5e1deba1a7f5ae1f8eafabefb144853a380a8ab1e5ae0e45d",
+    "configuration-04.json": "1fdab4c0d7d85c26d7a15efe22f8ee5b64bbc5f06cbbdfac0226138b0ec3bec5",
+    "configuration-05.json": "4cae499728e7c96ac79c3f1e50a8e16bcdc6d4aa581f2c045c57a2a94b5b5d68",
+    "configuration-06.json": "453c20d313a218414426c80d80244b250e40ab37da092dd780cab2fa6ec1d981",
+    "configuration-07.json": "ff04f649a91b9e78d0155d9bb034ca9637c94977ecdea5f0657e83e5a65eec38"
+  },
+  "reservation_sha256": "201c2e836e4576fd0a25223da3ae8b30e8fc650d28950d2ad9c6741ff6e958e5",
+  "result_sha256": "eb0c9baf4dfa9a3951c9fef384ea56225d1ecc6155039571b8422c6c2e514a64",
+  "schema_version": "long-context-sdpa-checkpoint-diagnostic/v1",
+  "scientific_quality_result": false,
+  "status": "diagnostic_complete",
+  "tensor_values_exported": false,
+  "training_admissible": false
+}

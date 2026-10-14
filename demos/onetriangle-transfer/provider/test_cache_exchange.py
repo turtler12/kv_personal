@@ -2,18 +2,22 @@
 
 import json
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 import torch
 
 from cache_exchange import (
     IDENTITY,
+    _tokens,
     entry_path,
     load_layer,
     publish_cache,
     read_manifest,
     scatter_layer,
+    validate_target_config,
 )
+from profiles import get_profile
 
 
 @pytest.fixture
@@ -99,6 +103,42 @@ def test_incomplete_publish_is_not_visible(tmp_path):
     with pytest.raises(ValueError, match="BF16"):
         publish_cache(tmp_path, list(range(32)), pairs, identity=identity)
     assert not list(tmp_path.iterdir())
+
+
+def test_tokens_use_trusted_profile_vocabulary_and_context_limit():
+    profile = get_profile("llama8b-to-qwen72b")
+    assert _tokens([152000], profile.identity) == [152000]
+    with pytest.raises(ValueError, match="target token"):
+        _tokens([profile.vocab_size], profile.identity)
+    with pytest.raises(ValueError, match="context token"):
+        _tokens([1] * (profile.max_context_tokens + 1), profile.identity)
+    with pytest.raises(ValueError, match="unsupported cache identity"):
+        _tokens([1], {**profile.identity, "mapper_sha256": "0" * 64})
+
+
+def test_filesystem_accepts_tp_consumer_count_without_changing_payload(exported):
+    root, identity, pairs, _ = exported
+    manifest = publish_cache(
+        root / "tp", list(range(35)), pairs, identity=identity, consumer_count=2
+    )
+    assert "tp_size" not in manifest and "ipc_ranks" not in manifest
+    assert len(manifest["files"]) == identity["layers"]
+
+
+def test_target_config_validation_uses_selected_profile_rope_contract():
+    profile = get_profile("llama8b-to-qwen72b")
+    config = SimpleNamespace(
+        rope_parameters={"rope_type": "default", "rope_theta": profile.rope_theta},
+        rope_scaling=None,
+        partial_rotary_factor=1.0,
+        max_position_embeddings=profile.max_position_embeddings,
+        use_sliding_window=False,
+        layer_types=["full_attention"] * profile.layers,
+    )
+    validate_target_config(config, profile=profile)
+    config.max_position_embeddings += 1
+    with pytest.raises(ValueError, match="configuration"):
+        validate_target_config(config, profile=profile)
 
 
 @pytest.mark.parametrize("rank", [0, 1])

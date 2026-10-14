@@ -1,0 +1,42 @@
+{
+  "scope": "Full 400-case LongBench BF16 mapper quality follow-up for the same trained checkpoint",
+  "lineage": {
+    "reference_run": "heterofold-paper-v002",
+    "folded_checkpoint_sha256": "7312f6b3ae69139260d345536e36d423439c088d76c3bcf868d0ed0a5d126c0c",
+    "runtime_change": "FP32 CPU mapping to resident BF16 receiver mapping; SDPA models, data, sampling settings and seed held fixed"
+  },
+  "phases": [
+    {
+      "name": "longbench-quality-receiver-bf16",
+      "command": [
+        "/home/ubuntu/kv-paper-replication-20261008/runtime/bin/python",
+        "-u",
+        "/home/ubuntu/kv-paper-replication-20261008/quality-bf16-v001/benchmark_qa.py",
+        "run",
+        "--cases",
+        "/home/ubuntu/kv-paper-replication-20261008/data/longbench-qa-v002.jsonl",
+        "--manifest",
+        "/home/ubuntu/kv-paper-replication-20261008/data/longbench-qa-v002.manifest.json",
+        "--folded-map",
+        "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v002/heterofold-folded.pt",
+        "--sender-model",
+        "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-4B/snapshots/1cfa9a7208912126459214e8b04321603b3df60c",
+        "--receiver-model",
+        "/home/ubuntu/.cache/huggingface/hub/models--mistralai--Ministral-3-14B-Instruct-2512-BF16/snapshots/62fe147ff09274aafff903249ac86f3e6c827a85",
+        "--output",
+        "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-bf16-quality-v001/longbench-predictions.jsonl",
+        "--report",
+        "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-bf16-quality-v001/longbench-report.json",
+        "--decoding",
+        "paper-sampling",
+        "--generation-seed",
+        "17",
+        "--map-runtime",
+        "receiver-bf16"
+      ],
+      "required_outputs": [
+        "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-bf16-quality-v001/longbench-report.json"
+      ]
+    }
+  ]
+}

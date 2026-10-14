@@ -1,0 +1,184 @@
+{
+  "apps": "GPU-8d3a1679-5e58-7834-73c1-d0ef88b12fe5, 115112, 15738\nGPU-4a042f49-276e-99c4-2b50-91c62e56dc0d, 115112, 19538\nGPU-c669c18c-459c-bb22-83d0-a82f50137327, 115112, 20518\nGPU-298eee78-71ab-e342-b39d-7b99892ab5b1, 115112, 20518\nGPU-a4191744-acc1-918c-b316-cd5446a2060d, 115112, 20516\nGPU-f2d4b477-f627-e9dd-4d37-d6f2741ed794, 115112, 20516\nGPU-9e60da3b-bece-d6ac-8c2d-66a80853c840, 115112, 18836\nGPU-ced177d4-3aa9-90a3-1f32-9d9125d8bf45, 115112, 18836\n",
+  "gpu": "0, 15747, 0\n1, 19547, 0\n2, 20527, 0\n3, 20527, 11\n4, 20525, 0\n5, 20525, 0\n6, 18845, 0\n7, 18845, 0\n",
+  "locks": [
+    "1: FLOCK  ADVISORY  WRITE 115107 fd:01:3197 0 EOF",
+    "2: FLOCK  ADVISORY  WRITE 115107 fd:01:3196 0 EOF",
+    "3: FLOCK  ADVISORY  WRITE 115107 fd:01:3195 0 EOF",
+    "4: FLOCK  ADVISORY  WRITE 115107 fd:01:3194 0 EOF",
+    "5: FLOCK  ADVISORY  WRITE 115107 fd:01:3193 0 EOF",
+    "6: FLOCK  ADVISORY  WRITE 115107 fd:01:3177 0 EOF",
+    "7: FLOCK  ADVISORY  WRITE 115107 fd:01:3176 0 EOF",
+    "8: FLOCK  ADVISORY  WRITE 115107 fd:01:325 0 EOF",
+    "9: FLOCK  ADVISORY  WRITE 115107 fd:01:1557731 0 EOF"
+  ],
+  "phases": [
+    {
+      "markers": {
+        "RESERVED.json": {
+          "bytes": 91507
+        }
+      },
+      "name": "smoke-08192",
+      "output_exists": true,
+      "started": {
+        "sha256": "3006ad18e92b946126e69c0780e37905cd9676979791f854dfc96eef313031e8",
+        "value": {
+          "command": [
+            "/home/ubuntu/cross-family-long-context-training-20261009/runtime-v3/bin/python",
+            "/home/ubuntu/cross-family-long-context-training-20261009/training-src-v9/run_training_v9.py",
+            "--mode",
+            "smoke",
+            "--budget",
+            "8192",
+            "--output",
+            "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/smoke-08192",
+            "--preparation",
+            "/home/ubuntu/cross-family-long-context-training-20261009/preparation-v4",
+            "--audit",
+            "/home/ubuntu/cross-family-long-context-training-20261009/freshness-proof-v2",
+            "--expected-auditor-sha256",
+            "9de76f7c902f39510dc1ec6d3a4c03a0cb075d2df307fd135cf621606a19a836",
+            "--public-manifest",
+            "/home/ubuntu/cross-family-long-context-training-20261009/public-reference-manifest-v1.json",
+            "--preparer",
+            "/home/ubuntu/cross-family-long-context-training-20261009/preparation-src-v4/prepare_campaign_v4.py",
+            "--source-manifest",
+            "/home/ubuntu/cross-family-long-context-training-20261009/preparation-src-v4/source-manifest.json",
+            "--selection",
+            "/home/ubuntu/cross-family-long-context-training-20261009/selection-proof-v1/SELECTION.json",
+            "--selection-done",
+            "/home/ubuntu/cross-family-long-context-training-20261009/selection-proof-v1/DONE.json",
+            "--selection-reservation",
+            "/home/ubuntu/cross-family-long-context-training-20261009/selection-proof-v1/RESERVED.json",
+            "--selector-source",
+            "/home/ubuntu/cross-family-long-context-training-20261009/preparation-src-v4/freshness_preflight_original_host.py",
+            "--capacity-root",
+            "/home/ubuntu/cross-family-long-context-training-20261009/public-capacity-v9",
+            "--capacity-source",
+            "/home/ubuntu/cross-family-long-context-training-20261009/public-capacity-src-v9/run_public_capacity_v9.py",
+            "--capacity-source-manifest",
+            "/home/ubuntu/cross-family-long-context-training-20261009/public-capacity-src-v9/source-manifest.json",
+            "--parent",
+            "/home/ubuntu/cross-family-long-context-training-20261009/selected-parent-v1/step-00512.pt",
+            "--campaign-lock",
+            "/home/ubuntu/cross-family-long-context-training-20261009/campaign.lock",
+            "--gpu-lock-root",
+            "/tmp",
+            "--token-chunk-size",
+            "1024"
+          ],
+          "pid": 115112,
+          "started": 1791699333.8423095
+        }
+      },
+      "update_metadata_count": 0
+    },
+    {
+      "markers": {},
+      "name": "smoke-16384",
+      "output_exists": false,
+      "update_metadata_count": 0
+    },
+    {
+      "markers": {},
+      "name": "smoke-32768",
+      "output_exists": false,
+      "update_metadata_count": 0
+    },
+    {
+      "markers": {},
+      "name": "smoke-49152",
+      "output_exists": false,
+      "update_metadata_count": 0
+    },
+    {
+      "markers": {},
+      "name": "smoke-65536",
+      "output_exists": false,
+      "update_metadata_count": 0
+    },
+    {
+      "markers": {},
+      "name": "train-08192",
+      "output_exists": false,
+      "update_metadata_count": 0
+    },
+    {
+      "markers": {},
+      "name": "train-16384",
+      "output_exists": false,
+      "update_metadata_count": 0
+    },
+    {
+      "markers": {},
+      "name": "train-32768",
+      "output_exists": false,
+      "update_metadata_count": 0
+    },
+    {
+      "markers": {},
+      "name": "train-49152",
+      "output_exists": false,
+      "update_metadata_count": 0
+    },
+    {
+      "markers": {},
+      "name": "train-65536",
+      "output_exists": false,
+      "update_metadata_count": 0
+    }
+  ],
+  "private_payloads_transferred": false,
+  "processes": [
+    {
+      "command": "/home/ubuntu/cross-family-long-context-training-20261009/runtime-v3/bin/python /home/ubuntu/cross-family-long-context-training-20261009/training-src-v9/gpu_lease_supervisor.py --root /home/ubuntu/cross-family-long-context-training-20261009 --manifest /home/ubuntu/cross-family-long-context-training-20261009/mapper-training-phases-v5.json --output /home/ubuntu/cross-family-long-context-training-20261009/mapper-training-supervisor-v5 ",
+      "pid": 115107,
+      "state": "S"
+    },
+    {
+      "command": "/home/ubuntu/cross-family-long-context-training-20261009/runtime-v3/bin/python /home/ubuntu/cross-family-long-context-training-20261009/training-src-v9/run_training_v9.py --mode smoke --budget 8192 --output /home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/smoke-08192 --preparation /home/ubuntu/cross-family-long-context-training-20261009/preparation-v4 --audit /home/ubuntu/cross-family-long-context-training-20261009/freshness-proof-v2 --expected-auditor-sha256 9de76f7c902f39510dc1ec6d3a4c03a0cb075d2df307fd135cf621606a19a836 --public-manifest /home/ubuntu/cross-family-long-context-training-20261009/public-reference-manifest-v1.json --preparer /home/ubuntu/cross-famil",
+      "pid": 115112,
+      "state": "R"
+    }
+  ],
+  "schema": "training-v5-live-observation/v1",
+  "supervisor": {
+    "ADMITTED.json": {
+      "sha256": "f6c46d553366ff38055e4f1ec9a93e285c881f41909566c9ca8e9c23e376de8e",
+      "value": {
+        "gpus": "0, GPU-8d3a1679-5e58-7834-73c1-d0ef88b12fe5, NVIDIA A100-SXM4-40GB, 0, 40442\n1, GPU-4a042f49-276e-99c4-2b50-91c62e56dc0d, NVIDIA A100-SXM4-40GB, 0, 40442\n2, GPU-c669c18c-459c-bb22-83d0-a82f50137327, NVIDIA A100-SXM4-40GB, 0, 40442\n3, GPU-298eee78-71ab-e342-b39d-7b99892ab5b1, NVIDIA A100-SXM4-40GB, 0, 40442\n4, GPU-a4191744-acc1-918c-b316-cd5446a2060d, NVIDIA A100-SXM4-40GB, 0, 40442\n5, GPU-f2d4b477-f627-e9dd-4d37-d6f2741ed794, NVIDIA A100-SXM4-40GB, 0, 40442\n6, GPU-9e60da3b-bece-d6ac-8c2d-66a80853c840, NVIDIA A100-SXM4-40GB, 0, 40442\n7, GPU-ced177d4-3aa9-90a3-1f32-9d9125d8bf45, NVIDIA A100-SXM4-40GB, 0, 40442\n",
+        "lock_inodes": {
+          "/home/ubuntu/cross-family-long-context-training-20261009/campaign.lock": 1557731,
+          "/tmp/onetriangle-gpu-0.lock": 325,
+          "/tmp/onetriangle-gpu-1.lock": 3176,
+          "/tmp/onetriangle-gpu-2.lock": 3177,
+          "/tmp/onetriangle-gpu-3.lock": 3193,
+          "/tmp/onetriangle-gpu-4.lock": 3194,
+          "/tmp/onetriangle-gpu-5.lock": 3195,
+          "/tmp/onetriangle-gpu-6.lock": 3196,
+          "/tmp/onetriangle-gpu-7.lock": 3197
+        },
+        "processes": "",
+        "time": 1791699333.8341472
+      }
+    },
+    "RESERVED.json": {
+      "sha256": "8a2b356a7fe9a3db4d9677ca6bfa58a7f0993d7674e7ab244ee0826ec52ac5ea",
+      "value": {
+        "phase_manifest_sha256": "460306aed346e37e8732ce9934c53a899b697101f1089787a0f777be91410901",
+        "pid": 115107,
+        "source_manifest_sha256": "a22129acdc5b4a61d81836d20cebccb0c166cb71ba4b3e4dccb0853965ff617c",
+        "started": 1791699333.6511078
+      }
+    }
+  },
+  "time": 1791699481.2831163,
+  "verified_pins": {
+    "mapper-training-deployment-config-v5.json": "ddd042fec07bacae425eeefd09c10b13a6479254f23c42b5adcbe9fa40ce66c2",
+    "mapper-training-launch-v5.json": "4af8900cd19adea4c22c89001eda994da98a908e4459ed559bce44668b166a35",
+    "mapper-training-phases-v5.json": "460306aed346e37e8732ce9934c53a899b697101f1089787a0f777be91410901",
+    "mapper-training-source-resolution-v5.json": "59af50c8b956cf0c1755b0a1165d815bb2e50e6474782e6a7f8ab37c47080e38",
+    "training-src-v9/source-manifest.json": "a22129acdc5b4a61d81836d20cebccb0c166cb71ba4b3e4dccb0853965ff617c"
+  }
+}

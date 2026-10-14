@@ -1,0 +1,46 @@
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 1.70kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/nvidia/cuda:12.6.3-cudnn-runtime-ubuntu22.04
+#2 DONE 0.5s
+
+#3 [1/7] FROM docker.io/nvidia/cuda:12.6.3-cudnn-runtime-ubuntu22.04@sha256:5f0d2d827f6436b3cb7468fd8acbdc8c1d41261614e579ae49afe6141da51133
+#3 resolve docker.io/nvidia/cuda:12.6.3-cudnn-runtime-ubuntu22.04@sha256:5f0d2d827f6436b3cb7468fd8acbdc8c1d41261614e579ae49afe6141da51133 0.0s done
+#3 DONE 0.1s
+
+#4 [internal] load build context
+#4 transferring context: 11.81kB 0.0s done
+#4 DONE 0.0s
+
+#5 [3/7] RUN apt-get update && apt-get install -y --no-install-recommends       build-essential python3-dev     && rm -rf /var/lib/apt/lists/*
+#5 CACHED
+
+#6 [4/7] WORKDIR /opt/onetriangle
+#6 CACHED
+
+#7 [5/7] COPY research/router/ research/router/
+#7 CACHED
+
+#8 [6/7] COPY demos/onetriangle-transfer/sparse_context/ demos/onetriangle-transfer/sparse_context/
+#8 CACHED
+
+#9 [2/7] RUN apt-get update && apt-get install -y --no-install-recommends python3 python3-pip     && rm -rf /var/lib/apt/lists/*     && python3 -m pip install --no-cache-dir       torch==2.7.0 transformers==4.48.2 accelerate==1.2.1       bitsandbytes==0.45.2 safetensors==0.5.2
+#9 CACHED
+
+#10 [7/7] RUN mkdir -p demos/onetriangle_transfer     && cp -a demos/onetriangle-transfer/sparse_context demos/onetriangle_transfer/sparse_context     && touch demos/__init__.py demos/onetriangle_transfer/__init__.py
+#10 CACHED
+
+#11 exporting to image
+#11 exporting layers done
+#11 exporting manifest sha256:35b124e3b47bee22ac028e3f7fc70fbd80b0dfe3f281b838f4170b8f95b8b704 0.0s done
+#11 exporting config sha256:9d5ceafbc7f7eae7abc596d6cda94909500aae47d5b456ecd8698744cdb1324c 0.0s done
+#11 exporting attestation manifest sha256:fbf69985edfaa401d7cb27ae3d54401bf0424fe071028650b8eabcb29c91eaed 0.0s done
+#11 exporting manifest list sha256:e35eb95b64c633ff4846df2a040e997bfdf501a64fc80ce8230fcd16583551c6
+#11 exporting manifest list sha256:e35eb95b64c633ff4846df2a040e997bfdf501a64fc80ce8230fcd16583551c6 0.0s done
+#11 naming to docker.io/library/onetriangle-llama-sparse-context:20261010-recovered done
+#11 unpacking to docker.io/library/onetriangle-llama-sparse-context:20261010-recovered
+#11 unpacking to docker.io/library/onetriangle-llama-sparse-context:20261010-recovered 31.8s done
+#11 DONE 32.0s

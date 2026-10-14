@@ -1,0 +1,46 @@
+{
+  "models": {
+    "source": {
+      "repo": "NousResearch/Meta-Llama-3.1-8B-Instruct",
+      "revision": "d10aef7999a2b5ba950ab3974312feeedbfe0b77"
+    },
+    "target": {
+      "repo": "Qwen/Qwen2.5-72B-Instruct",
+      "revision": "1793d8dc84ca3da170f80213bdb82b082f9a65c0"
+    }
+  },
+  "cases_sha256": "f0d6408c740660a98a53dd8fc40e9abb482661aa7147a7ef1b02399f484cc580",
+  "code_sha256": {
+    "profile_preparation.py": "7e3c89455f8e68415c8589bd2e4f8609e851a1d0bdfe7242ab9e57d5c7d00db1",
+    "benchmark_alignment/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "benchmark_alignment/cross_family_alignment.py": "90d5ddee23964b5e81c871d6e5ce25e07f8d575bbcebf9ac02b1ba4ae9eea090",
+    "benchmark_alignment/cross_family_alignment_fast.py": "32f6dfacb7d2284c9baa40b50b681f1151181586b64d484a670e98c9ef5f4a45",
+    "benchmark_alignment/cross_family_preprocessing.py": "ac3f495abdfb5324527fea97c7c5b0882da7da9649865f6bbedcfed4e8e3cf48"
+  },
+  "cpu_model": "Intel(R) Xeon(R) Platinum 8480+",
+  "logical_cpus": 104,
+  "cpu_affinity_count": 104,
+  "load_average_before": [
+    0.080078125,
+    0.0166015625,
+    0.00537109375
+  ],
+  "platform": "Linux-6.8.0-1046-nvidia-x86_64-with-glibc2.35",
+  "torch": "2.7.0",
+  "torch_threads": 52,
+  "torch_interop_threads": 52,
+  "transformers": "4.57.3",
+  "thread_environment": {
+    "OMP_NUM_THREADS": null,
+    "MKL_NUM_THREADS": null,
+    "TOKENIZERS_PARALLELISM": null,
+    "RAYON_NUM_THREADS": null
+  },
+  "repeats": 3,
+  "random_seed": 8127,
+  "warmup_cases": 3,
+  "scope": "CPU-only metadata preparation with resident tokenizers; no source prefill, mapper, GPU pooling, target cache construction or generation",
+  "cache_policy": "clear metadata before each cold call, then repeat same prefix for cache-hit measurement",
+  "timing_policy": "actual PrefixPreprocessor.prefill(overlap=True) with no-op source callback; cold total includes hashing, source/target encoding, sparse plan, scheduling and cache copies; excludes tokenizer loading and cache.clear()",
+  "aggregation": "median of three repeats per case, then median/p95 across cases; component medians need not sum to total median"
+}

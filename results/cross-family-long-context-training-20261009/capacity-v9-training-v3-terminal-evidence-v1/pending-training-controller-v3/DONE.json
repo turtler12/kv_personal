@@ -1,0 +1,13 @@
+{
+  "capacity_terminal_sha256": "8ec9af30aa76ea8b31f58208d2b3c9b93d4ed9042e64b51e6a9adc9be1c6ce3a",
+  "completed": 1791632582.4021611,
+  "cpu_admission_sha256": "d4d1143178325034bfbaf56aae04f78635e25d1a9485471bf515b75a88b11bb3",
+  "schema": "pending-long-context-training-controller/v3",
+  "source_resolved_sha256": "a3168c958a81c57dae2afa3eef5bcfa547d827fdd174874e38cbb0ccd4611430",
+  "status": "training_supervisor_admitted",
+  "training_launch_receipt_sha256": "7a1d3ff8e09ba518ff6878579631efafe0ccae316dd4d20fd2fa38c241ea6578",
+  "training_phase_manifest_sha256": "f4cf5e1bf69328155a5cae1124d41f7fa2d46eae93a9ef126cd21160c749eb90",
+  "training_supervisor_admitted_sha256": "9f41c4c04ce7c5dc0c14111d97af70b97b310474037c061e3299429dd9799ed2",
+  "training_supervisor_pid": 82501,
+  "training_supervisor_reservation_sha256": "ff69646ed37bfc0ccf801f12c3933372a602f03cd784b60568a47a077eeabff4"
+}

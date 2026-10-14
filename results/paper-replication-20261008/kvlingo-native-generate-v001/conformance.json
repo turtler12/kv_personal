@@ -1,0 +1,156 @@
+{
+  "classification": "native decoding conformance diagnostic; no prompt or parser tuning",
+  "complete": true,
+  "inputs": {
+    "benchmark_arc": {
+      "bytes": 40334,
+      "path": "/home/ubuntu/kv-paper-replication-20261008/benchmark-v003/benchmark_arc.py",
+      "sha256": "33fd877792162df82e3c359289cae320b9cd034dd438bae94559ffa8791f79be"
+    },
+    "cases": {
+      "bytes": 784571,
+      "path": "/home/ubuntu/kv-paper-replication-20261008/data/arc-challenge-v002.jsonl",
+      "sha256": "93aeb4002ab739c518c084f6cfe339bc2dd0d0a16706cc6ba7df32e08278041a"
+    },
+    "diagnostic_code": {
+      "bytes": 14738,
+      "path": "/home/ubuntu/kv-paper-replication-20261008/native-generate-v001/verify_arc_native_generate.py",
+      "sha256": "284c30681f4ec3f0a32126b32ff9f4fac1c68a828774fad3f893cdde316d2d45"
+    },
+    "seed42_predictions": {
+      "bytes": 781621,
+      "path": "/home/ubuntu/kv-paper-replication-20261008/runs/kvlingo-paper-seed42-v002/arc-predictions.jsonl",
+      "sha256": "6ac844b4318351aaa68a733ea7fb7dea9303a2f054a3ef70091d3aaa16ff9743"
+    },
+    "target_model": {
+      "files": [
+        {
+          "bytes": 726,
+          "path": "config.json",
+          "sha256": "1ddb5b89ebc90dcb417a45c213d818577e65976454d29385c8f6140771d95197"
+        },
+        {
+          "bytes": 239,
+          "path": "generation_config.json",
+          "sha256": "2325da0f15bb848e018c5ae071b7943332e9f871d6b60e2ed22ca97d4cb993d2"
+        },
+        {
+          "bytes": 1671853,
+          "path": "merges.txt",
+          "sha256": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5"
+        },
+        {
+          "bytes": 3441185608,
+          "path": "model-00001-of-00002.safetensors",
+          "sha256": "169ad53ec313c3a34b06c0809216e4fc072cce444a5d4ff2b59690d064130ed5"
+        },
+        {
+          "bytes": 622329984,
+          "path": "model-00002-of-00002.safetensors",
+          "sha256": "912becff8d60672aa8628ef08c05898d9adf17c2ad4ae3caf99b065622fdeff9"
+        },
+        {
+          "bytes": 25605,
+          "path": "model.safetensors.index.json",
+          "sha256": "0d660e94b165eb912669a5249dff44b83188c4777a07ddb9611fb78d91b0578d"
+        },
+        {
+          "bytes": 11422654,
+          "path": "tokenizer.json",
+          "sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4"
+        },
+        {
+          "bytes": 9732,
+          "path": "tokenizer_config.json",
+          "sha256": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101"
+        },
+        {
+          "bytes": 2776833,
+          "path": "vocab.json",
+          "sha256": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+        }
+      ],
+      "resolved_path": "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-1.7B/snapshots/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+      "tree_sha256": "7234322057d3d007cd8876d714e836e4849c56b00b5d9763f322603b05e7e8ec"
+    }
+  },
+  "mismatches": [],
+  "protocol": {
+    "attention_backend": "sdpa",
+    "decoded_with_skip_special_tokens": true,
+    "decoding": "Transformers model.generate(do_sample=False)",
+    "dtype": "bfloat16",
+    "eos_included_in_generated_token_ids": true,
+    "eos_token_ids": [
+      151645,
+      151643
+    ],
+    "max_new_tokens": 1024,
+    "model": "Qwen/Qwen3-1.7B",
+    "model_revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+    "prompt_renderer": "frozen benchmark_arc.render_prompt_ids; enable_thinking=False"
+  },
+  "runtime": {
+    "cuda": "12.8",
+    "device": "cuda:0",
+    "gpu_name": "NVIDIA H100 80GB HBM3 MIG 7g.80gb",
+    "python": "3.10.12 (main, Jan 26 2026, 14:55:28) [GCC 11.4.0]",
+    "tokenizers": "0.22.2",
+    "torch": "2.9.1+cu128",
+    "transformers": "4.57.3"
+  },
+  "schema": "kvlingo-arc-native-generate-conformance.v1",
+  "summary": {
+    "case_count": 1172,
+    "decoded_output_exact_matches": 1172,
+    "expected_generated_lengths": {
+      "distribution": {
+        "10": 2,
+        "11": 1,
+        "12": 1,
+        "13": 1,
+        "14": 1,
+        "15": 1,
+        "2": 1119,
+        "3": 6,
+        "4": 5,
+        "5": 8,
+        "6": 10,
+        "7": 4,
+        "8": 9,
+        "9": 4
+      },
+      "max": 15,
+      "mean": 2.2158703071672354,
+      "median": 2.0,
+      "min": 2
+    },
+    "expected_native_correct": 781,
+    "fully_exact_matches": 1172,
+    "mismatch_count": 0,
+    "stock_generate_correct": 781,
+    "stock_generate_lengths": {
+      "distribution": {
+        "10": 2,
+        "11": 1,
+        "12": 1,
+        "13": 1,
+        "14": 1,
+        "15": 1,
+        "2": 1119,
+        "3": 6,
+        "4": 5,
+        "5": 8,
+        "6": 10,
+        "7": 4,
+        "8": 9,
+        "9": 4
+      },
+      "max": 15,
+      "mean": 2.2158703071672354,
+      "median": 2.0,
+      "min": 2
+    },
+    "token_id_exact_matches": 1172
+  }
+}

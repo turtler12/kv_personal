@@ -1,0 +1,27 @@
+{
+  "scope": "HeteroFold Table 4 protocol with declared public-text fixture approximation",
+  "lineage": "latency-v001 exited before measurement because ANSI underlining hid the topology header; v002 only fixes parsing and preserves all hardware gates",
+  "phases": [
+    {
+      "name": "fa2-table4-latency",
+      "command": [
+        "/home/ubuntu/kv-paper-replication-20261008/runtime-fa2/bin/python",
+        "-u",
+        "/home/ubuntu/kv-paper-replication-20261008/latency-v002/benchmark_latency.py",
+        "--source-model",
+        "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-4B/snapshots/1cfa9a7208912126459214e8b04321603b3df60c",
+        "--receiver-model",
+        "/home/ubuntu/.cache/huggingface/hub/models--mistralai--Ministral-3-14B-Instruct-2512-BF16/snapshots/62fe147ff09274aafff903249ac86f3e6c827a85",
+        "--folded-checkpoint",
+        "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v002/heterofold-folded.pt",
+        "--public-data",
+        "/home/ubuntu/kv-paper-replication-20261008/data/heterofold-v001.jsonl",
+        "--output-dir",
+        "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-fa2-latency-v002"
+      ],
+      "required_outputs": [
+        "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-fa2-latency-v002/table4-latency.json"
+      ]
+    }
+  ]
+}

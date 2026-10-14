@@ -1,0 +1,23 @@
+{
+  "all_prior_artifacts_preserved": true,
+  "budgets": [
+    8192,
+    16384,
+    32768,
+    49152,
+    65536
+  ],
+  "model_computation": "GPU",
+  "no_separate_cpu_only_validation_jobs": true,
+  "parent_reset_and_fresh_optimizers": true,
+  "previous_updates_per_arm": 64,
+  "recorded_at": 1791699016.043076,
+  "schema": "user-approved-eight-update-comparison/v1",
+  "scientific_evaluation_not_started": true,
+  "selection": "first eight training bases in the existing prospectively fixed order, identical across all five arms",
+  "structured_reply": "8 updates at every length",
+  "unavoidable_cpu_coordination_disclosed": true,
+  "updates_per_arm": 8,
+  "user_followup": "why is it taking 8 days",
+  "user_speed_request": "can you speed this up? also dont run anythong on the cpu just gpu"
+}

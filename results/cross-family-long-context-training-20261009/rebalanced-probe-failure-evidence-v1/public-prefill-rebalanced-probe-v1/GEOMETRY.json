@@ -1,0 +1,133 @@
+{
+  "frozen_before_cuda": true,
+  "geometry": {
+    "49152": {
+      "base_id_sha256": "240488835aa42dc4bafc6d6fc0716633bf5086c36c15d10621f46d3ab8b8fe96",
+      "case_text_exported": false,
+      "context_rows": [
+        {
+          "context_name": "original",
+          "max_new_tokens": 8,
+          "max_question_suffix_tokens": 16,
+          "next_padding_unit_tokens": 8,
+          "permutation_sha256": "06d508208daa2a96f1fbcbf993aa19804afc3c02492ebbd3303e47b611fd87da",
+          "source_token_hash": "548cd0f2494e63afdcca083f46e4db9ae772e57a50dc61e3dcb68cdf87e3d8f5",
+          "source_tokens": 49151,
+          "target_prefix_tokens": 49127,
+          "target_token_hash": "fecceff1dd5b060b65cab15c873bbc1fe9f40da9d002201f4f1904c91d90aa21",
+          "unused_budget_tokens": 1
+        },
+        {
+          "context_name": "counterfactual",
+          "max_new_tokens": 8,
+          "max_question_suffix_tokens": 16,
+          "next_padding_unit_tokens": 8,
+          "permutation_sha256": "06d508208daa2a96f1fbcbf993aa19804afc3c02492ebbd3303e47b611fd87da",
+          "source_token_hash": "6533bffeca2fe51a76e1a47a37ce2bb4c960166f9780d08e73381bb05e297f09",
+          "source_tokens": 49151,
+          "target_prefix_tokens": 49127,
+          "target_token_hash": "b1168c2adab4e68af315e0bc7307a3a6f6a07430cfd8a3e1e41346c5bbcbdea3",
+          "unused_budget_tokens": 1
+        },
+        {
+          "context_name": "permuted",
+          "max_new_tokens": 8,
+          "max_question_suffix_tokens": 16,
+          "next_padding_unit_tokens": 8,
+          "permutation_sha256": "06d508208daa2a96f1fbcbf993aa19804afc3c02492ebbd3303e47b611fd87da",
+          "source_token_hash": "2e399a1ea251f23872b17d7880358c8f8d2007599a78855eba5af22937a67127",
+          "source_tokens": 49151,
+          "target_prefix_tokens": 49127,
+          "target_token_hash": "66107e863174ad9e2b335c313c38d595d62b7945b7fa39fc6a5279056633f1d3",
+          "unused_budget_tokens": 1
+        },
+        {
+          "context_name": "permuted_counterfactual",
+          "max_new_tokens": 8,
+          "max_question_suffix_tokens": 16,
+          "next_padding_unit_tokens": 8,
+          "permutation_sha256": "06d508208daa2a96f1fbcbf993aa19804afc3c02492ebbd3303e47b611fd87da",
+          "source_token_hash": "727676a566c6cfe3d0bd63c0f207ea3ae5345fb88bd6232f993866814645d9b3",
+          "source_tokens": 49151,
+          "target_prefix_tokens": 49127,
+          "target_token_hash": "6742109d135ac7657df2c4d634f7881fbde02ca2a6c0332133ac03f9f2f57101",
+          "unused_budget_tokens": 1
+        }
+      ],
+      "contexts": 4,
+      "factual_identity_sha256": [
+        "883e10489ffc95f8f010416571c14307a60908c6ea025c7f2ead522fcc03a0a4",
+        "fb17c1db6d6b175a26c6013024b8c7a65b5305a1fa52f69c08f5d0ad32d87503"
+      ],
+      "generated_contexts_sha256": "317322b558c52db7b7754081c1a12e46c42e32afb878906e5dfe05ba111388b7",
+      "input_token_arrays_exported": false,
+      "questions": 32,
+      "supervised_tokens": 64,
+      "total_token_budget": 49152
+    },
+    "65536": {
+      "base_id_sha256": "240488835aa42dc4bafc6d6fc0716633bf5086c36c15d10621f46d3ab8b8fe96",
+      "case_text_exported": false,
+      "context_rows": [
+        {
+          "context_name": "original",
+          "max_new_tokens": 8,
+          "max_question_suffix_tokens": 16,
+          "next_padding_unit_tokens": 8,
+          "permutation_sha256": "06d508208daa2a96f1fbcbf993aa19804afc3c02492ebbd3303e47b611fd87da",
+          "source_token_hash": "03be53b898d91494827053c9ff6d7285799b03853f81d6b0477dd56900e2be05",
+          "source_tokens": 65535,
+          "target_prefix_tokens": 65511,
+          "target_token_hash": "fec4dea8798b64a8fb2c5a28929cbc02cb0a3173bcb50ff910c2294f087be40a",
+          "unused_budget_tokens": 1
+        },
+        {
+          "context_name": "counterfactual",
+          "max_new_tokens": 8,
+          "max_question_suffix_tokens": 16,
+          "next_padding_unit_tokens": 8,
+          "permutation_sha256": "06d508208daa2a96f1fbcbf993aa19804afc3c02492ebbd3303e47b611fd87da",
+          "source_token_hash": "f5368b3b57572bd7d764d022bb1428a2778816ec7127838d7243d8ae5e7544bd",
+          "source_tokens": 65535,
+          "target_prefix_tokens": 65511,
+          "target_token_hash": "379f14b81e0308ffea78d68bf427c7d2c60c213ade02b48d577e4a9413ea5e07",
+          "unused_budget_tokens": 1
+        },
+        {
+          "context_name": "permuted",
+          "max_new_tokens": 8,
+          "max_question_suffix_tokens": 16,
+          "next_padding_unit_tokens": 8,
+          "permutation_sha256": "06d508208daa2a96f1fbcbf993aa19804afc3c02492ebbd3303e47b611fd87da",
+          "source_token_hash": "89bd93c27c33e07eb2c91b017ae250eb7dea53b8ceab452e8e38b2258358a895",
+          "source_tokens": 65535,
+          "target_prefix_tokens": 65511,
+          "target_token_hash": "3bb0bc7e99c027289cc6b4b632d64da686aa9488952dd0ad331aef883abcbeec",
+          "unused_budget_tokens": 1
+        },
+        {
+          "context_name": "permuted_counterfactual",
+          "max_new_tokens": 8,
+          "max_question_suffix_tokens": 16,
+          "next_padding_unit_tokens": 8,
+          "permutation_sha256": "06d508208daa2a96f1fbcbf993aa19804afc3c02492ebbd3303e47b611fd87da",
+          "source_token_hash": "9b30a66be75a2c6b88a3e85b5406a6d87cf47ef2341e4004c80cf39e53271228",
+          "source_tokens": 65535,
+          "target_prefix_tokens": 65511,
+          "target_token_hash": "25f331d71c548a6e45683b3187e47f8f25f064ae1f143d70b25c7b500bcef497",
+          "unused_budget_tokens": 1
+        }
+      ],
+      "contexts": 4,
+      "factual_identity_sha256": [
+        "883e10489ffc95f8f010416571c14307a60908c6ea025c7f2ead522fcc03a0a4",
+        "fb17c1db6d6b175a26c6013024b8c7a65b5305a1fa52f69c08f5d0ad32d87503"
+      ],
+      "generated_contexts_sha256": "3089436f29b82d4e3717667e28087cb13898ce395b418dd48f2f9d0e645ef327",
+      "input_token_arrays_exported": false,
+      "questions": 32,
+      "supervised_tokens": 64,
+      "total_token_budget": 65536
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "time": "2026-10-14T00:21:27.635208+00:00",
+  "agent": "/root/source64_evidence_audit",
+  "independent_verdict": "Computational source-only feasibility verified; native32K10/12 andYaRN64K3/12; no transfer validation.",
+  "checks": [
+    "full prompt length and decode traces",
+    "frozen BF16 model and resolved RoPE",
+    "all24case score/EOS/finite status",
+    "input and config hashes",
+    "single H100 peak allocation and final release"
+  ],
+  "limits": [
+    "12 synthetic development cases per budget, including templated prose; no natural-document benchmark",
+    "Different generated cases at each budget; not a paired causal ablation of YaRN",
+    "Per-case elapsed time includes full answer generation and cleanup; excludes model loading and input preparation",
+    "No receiver, translated cache, cache reconstruction, cold-source-inclusive handoff or warm-handoff timing was evaluated"
+  ]
+}

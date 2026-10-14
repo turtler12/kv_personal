@@ -1,0 +1,16 @@
+{
+  "pid": 8583,
+  "started": 1791516947.7011325,
+  "command": [
+    "/home/ubuntu/cross-family-long-context-training-20261009/runtime-v2/bin/python",
+    "/home/ubuntu/cross-family-long-context-training-20261009/tiny-parity-src-v2/gpu_lease_supervisor.py",
+    "--root",
+    "/home/ubuntu/cross-family-long-context-training-20261009",
+    "--manifest",
+    "/home/ubuntu/cross-family-long-context-training-20261009/tiny-parity-phases-v2.json",
+    "--output",
+    "/home/ubuntu/cross-family-long-context-training-20261009/tiny-supervisor-v2"
+  ],
+  "source_manifest_sha256": "eca2f1a896b1c03ee787cb79f29796509b76df2032f7aab40f8f92b90afd49c3",
+  "phase_manifest_sha256": "87e1432fff214a0e70afec10844ee00094a3d42e23225514c6af1a0d472c1e00"
+}

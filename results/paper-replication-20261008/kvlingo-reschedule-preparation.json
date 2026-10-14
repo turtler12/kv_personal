@@ -1,0 +1,58 @@
+{
+  "prepared_utc": "2026-10-09T03:28:40.398614+00:00",
+  "state": "abandoned_before_any_stop_arc_completed_too_quickly_for_useful_overlap",
+  "original_jobs_modified": false,
+  "third_seed_launched": false,
+  "source_host": "68.209.74.213",
+  "third_seed_host": "68.209.73.165",
+  "setup": {
+    "phase": "complete",
+    "time": 1791516358.5087051,
+    "pid": 38579,
+    "runtime": {
+      "versions": {
+        "torch": "2.9.1+cu128",
+        "transformers": "4.57.3",
+        "huggingface-hub": "0.36.0",
+        "tokenizers": "0.22.2",
+        "numpy": "1.26.4",
+        "datasets": "4.4.1",
+        "accelerate": "1.12.0"
+      },
+      "torch_cuda": "12.8",
+      "cuda_initialized": false,
+      "transformers_path": "/home/ubuntu/kv-paper-replication-20261008/runtime-kvlingo/lib/python3.10/site-packages/transformers/__init__.py",
+      "hub_path": "/home/ubuntu/kv-paper-replication-20261008/runtime-kvlingo/lib/python3.10/site-packages/huggingface_hub/__init__.py",
+      "tokenizers_path": "/home/ubuntu/kv-paper-replication-20261008/runtime-kvlingo/lib/python3.10/site-packages/tokenizers/__init__.py"
+    },
+    "models": {
+      "Qwen/Qwen3-0.6B": {
+        "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "path": "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-0.6B/snapshots/c1899de289a04d12100db370d81485cdf75e47ca"
+      },
+      "Qwen/Qwen3-1.7B": {
+        "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+        "path": "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-1.7B/snapshots/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e"
+      }
+    }
+  },
+  "all_model_files_identical": true,
+  "source_and_data_hashes_verified": true,
+  "seed42_arc_phase_identical_to_original": true,
+  "seed44_phases_changed_only_runtime_and_identical_source_locations": true,
+  "spec_sha256": {
+    "kvlingo-seed42-arc-v003.json": "27f376c7c856573624920445c85f02478c9ec65f2786ec671ed8769319abc97d",
+    "kvlingo-seed44-host165-v001.json": "7f65da877c03cbe5d46cc51e1cfe6245adfd7fd17d708d8777e4dd8c98f0bd47"
+  },
+  "handoff_guard": "Require original seed42-training exit0/no missing outputs, seed42-arc current and incomplete, no seed44 phase or output on host213. Preserve intentional-stop receipt; verify old process group/lease released before replacements.",
+  "independent_review": "passed; no actionable blockers in duplicate prevention, provenance, ARC tail handling, aggregate gates, or canonical import paths",
+  "third_seed_launched_on_host165": false,
+  "decision_utc": "2026-10-09T04:07:00Z",
+  "decision": "Original seed42 ARC processed 395/1172 questions in about 45 seconds. Guard refused before creating intent or sending signals. Preserve original finite schedule; seed44 follows seed42 ARC on host213. Prepared collector and replacement aggregate are not launched.",
+  "handoff_attempt": {
+    "exit_code": 1,
+    "reason": "ARC too advanced for handoff guard",
+    "intent_created": false,
+    "signal_sent": false
+  }
+}

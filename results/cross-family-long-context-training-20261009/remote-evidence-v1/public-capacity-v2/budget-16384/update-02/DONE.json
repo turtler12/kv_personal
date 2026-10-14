@@ -1,0 +1,16 @@
+{
+  "canonical_method_only": true,
+  "capacity_only": true,
+  "experiment_split_read": false,
+  "finished": 1791521139.7234762,
+  "kind": "full_four_context_update_with_resident_moments",
+  "legacy_parity_claimed": false,
+  "parent_checkpoint_loaded": false,
+  "reservation_sha256": "2f197e2619b9a449f3acc684474184e7b4916ff9fa6274b4d3b0439d49c79873",
+  "result_sha256": "6f67093940ff6f4b0f15bb5831997d56ef59a957de93eaf6187b877931967102",
+  "schema_version": "long-context-public-capacity/v2",
+  "scientific_quality_result": false,
+  "status": "complete",
+  "synthetic_cases_from_this_script_only": true,
+  "update": 2
+}

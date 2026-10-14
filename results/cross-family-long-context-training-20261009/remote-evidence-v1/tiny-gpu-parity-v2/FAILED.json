@@ -1,0 +1,8 @@
+{
+  "error_sha256": "ee5c7e9c7fca96f3de0f5ec4e3f120496de02ac896f17c80255438d56dd31799",
+  "error_type": "AssertionError",
+  "finished": 1791516963.5972185,
+  "reservation_sha256": "47631828d3de559de1117fb3461e98cf0c2eee4b6cdb7d77d54059d6acffcc70",
+  "schema_version": "long-context-tiny-gpu-parity/v1",
+  "status": "failed"
+}

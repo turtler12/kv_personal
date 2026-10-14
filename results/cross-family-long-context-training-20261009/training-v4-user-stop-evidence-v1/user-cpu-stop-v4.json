@@ -1,0 +1,10 @@
+{
+  "all_previous_outputs_preserved": true,
+  "controller_pid": 114428,
+  "cpu_worker_pid": 114429,
+  "gpu_training_launch_exists": false,
+  "schema": "user-requested-cpu-admission-stop/v1",
+  "signal": "SIGTERM",
+  "time": 1791698937.3062644,
+  "user_request": "can you speed this up? also dont run anything on the cpu just gpu"
+}

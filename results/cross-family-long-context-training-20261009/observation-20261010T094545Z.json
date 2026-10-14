@@ -1,0 +1,217 @@
+{
+  "budgets": [
+    {
+      "DONE.json": {
+        "metadata": {
+          "allocator_expandable_segments": true,
+          "attention_recompute_enabled": true,
+          "budget": 8192,
+          "canonical_method_only": true,
+          "capacity_only": true,
+          "detached_receiver_cache_vjp": true,
+          "experiment_split_read": false,
+          "finished": 1791622322.1213877,
+          "fixed_qwen_mlp_chunking": false,
+          "legacy_parity_claimed": false,
+          "parent_checkpoint_loaded": false,
+          "rebalanced_receiver_placement": true,
+          "reservation_sha256": "5af989b720888ee54a314282c0d5ad7816bcee21d5fcc05e036944824617f81f",
+          "result_sha256": "c90d3e3fd22b68f355a3f3451bd12d8a478a0c8dfd2644e434cfebde2a65dc02",
+          "schema_version": "long-context-public-capacity/v9",
+          "scientific_quality_result": false,
+          "status": "complete",
+          "synthetic_cases_from_this_script_only": true,
+          "training_admissible": false
+        },
+        "sha256": "19ee66de25d75d30f9896cc39acaee0fa8260975860f4b8c25d294d4b0902525"
+      },
+      "budget": 8192,
+      "exists": true
+    },
+    {
+      "DONE.json": {
+        "metadata": {
+          "allocator_expandable_segments": true,
+          "attention_recompute_enabled": true,
+          "budget": 16384,
+          "canonical_method_only": true,
+          "capacity_only": true,
+          "detached_receiver_cache_vjp": true,
+          "experiment_split_read": false,
+          "finished": 1791623244.447468,
+          "fixed_qwen_mlp_chunking": false,
+          "legacy_parity_claimed": false,
+          "parent_checkpoint_loaded": false,
+          "rebalanced_receiver_placement": true,
+          "reservation_sha256": "41e79970fb6c0462fc60b2e91bf60145a1480373548462893f04d2958be5bdee",
+          "result_sha256": "8c2666c1c4d24175221cbb7536bd81af5de776f9687ec8bc6fc77bb07e786793",
+          "schema_version": "long-context-public-capacity/v9",
+          "scientific_quality_result": false,
+          "status": "complete",
+          "synthetic_cases_from_this_script_only": true,
+          "training_admissible": false
+        },
+        "sha256": "1d44f9d2ba64c76d645d2fd48b27038ddad0e70357a086bd6c5ddd1df40ab671"
+      },
+      "budget": 16384,
+      "exists": true
+    },
+    {
+      "DONE.json": {
+        "metadata": {
+          "allocator_expandable_segments": true,
+          "attention_recompute_enabled": true,
+          "budget": 32768,
+          "canonical_method_only": true,
+          "capacity_only": true,
+          "detached_receiver_cache_vjp": true,
+          "experiment_split_read": false,
+          "finished": 1791625172.7065518,
+          "fixed_qwen_mlp_chunking": false,
+          "legacy_parity_claimed": false,
+          "parent_checkpoint_loaded": false,
+          "rebalanced_receiver_placement": true,
+          "reservation_sha256": "5956208db3a01eb19e454bac5e26af42286d6e0852552d9751728f405737913f",
+          "result_sha256": "96770242ebb8c654db743f12b3ec8e880fe06d668bd1b5542ed2d634a9925ee6",
+          "schema_version": "long-context-public-capacity/v9",
+          "scientific_quality_result": false,
+          "status": "complete",
+          "synthetic_cases_from_this_script_only": true,
+          "training_admissible": false
+        },
+        "sha256": "b0c1ed9487f5cefd54db79d70c03e37f1a2b00f334704e3eafa17729c90446b2"
+      },
+      "budget": 32768,
+      "exists": true
+    },
+    {
+      "budget": 49152,
+      "exists": true
+    },
+    {
+      "budget": 65536,
+      "exists": false
+    }
+  ],
+  "gpu_processes": "GPU-8d3a1679-5e58-7834-73c1-d0ef88b12fe5, 74564\nGPU-4a042f49-276e-99c4-2b50-91c62e56dc0d, 74564\nGPU-c669c18c-459c-bb22-83d0-a82f50137327, 74564\nGPU-298eee78-71ab-e342-b39d-7b99892ab5b1, 74564\nGPU-a4191744-acc1-918c-b316-cd5446a2060d, 74564\nGPU-f2d4b477-f627-e9dd-4d37-d6f2741ed794, 74564\nGPU-9e60da3b-bece-d6ac-8c2d-66a80853c840, 74564\nGPU-ced177d4-3aa9-90a3-1f32-9d9125d8bf45, 74564\n",
+  "gpu_rows": "0, 31135, 0\n1, 34399, 0\n2, 34769, 0\n3, 34769, 0\n4, 34769, 0\n5, 34769, 0\n6, 33085, 0\n7, 35465, 0\n",
+  "host": "ubuntu@82.70.210.241",
+  "lock_file_inodes": {
+    "/home/ubuntu/cross-family-long-context-training-20261009/campaign.lock": 1557731,
+    "/tmp/onetriangle-gpu-0.lock": 325,
+    "/tmp/onetriangle-gpu-1.lock": 3176,
+    "/tmp/onetriangle-gpu-2.lock": 3177,
+    "/tmp/onetriangle-gpu-3.lock": 3193,
+    "/tmp/onetriangle-gpu-4.lock": 3194,
+    "/tmp/onetriangle-gpu-5.lock": 3195,
+    "/tmp/onetriangle-gpu-6.lock": 3196,
+    "/tmp/onetriangle-gpu-7.lock": 3197
+  },
+  "log_tail": [
+    "{\"budget\": 32768, \"context\": 2, \"event\": \"capacity_context_capture_started\", \"time\": 1791624203.9545434}",
+    "{\"budget\": 32768, \"context\": 2, \"event\": \"capacity_context_capture_completed\", \"time\": 1791624248.78795}",
+    "{\"budget\": 32768, \"context\": 3, \"event\": \"capacity_context_capture_started\", \"time\": 1791624670.8545992}",
+    "{\"budget\": 32768, \"context\": 3, \"event\": \"capacity_context_capture_completed\", \"time\": 1791624715.2218182}",
+    "{\"budget\": 32768, \"event\": \"capacity_budget_completed\", \"time\": 1791625172.7067044}",
+    "{\"budget\": 49152, \"event\": \"capacity_budget_started\", \"time\": 1791625172.707018}",
+    "{\"budget\": 49152, \"context\": 0, \"event\": \"capacity_context_capture_started\", \"time\": 1791625173.1153069}",
+    "{\"budget\": 49152, \"context\": 0, \"event\": \"capacity_context_capture_completed\", \"time\": 1791625251.0345094}"
+  ],
+  "observed_at": 1791625545.957318,
+  "pinned_sources_receipts_match": true,
+  "processes": {
+    "74559": {
+      "cmdline": "/home/ubuntu/cross-family-long-context-training-20261009/runtime-v3/bin/python /home/ubuntu/cross-family-long-context-training-20261009/public-capacity-src-v9/gpu_lease_supervisor.py --root /home/ubuntu/cross-family-long-context-training-20261009 --manifest /home/ubuntu/cross-family-long-context-training-20261009/public-capacity-phases-v9.json --output /home/ubuntu/cross-family-long-context-training-20261009/public-capacity-supervisor-v9 ",
+      "lease_fds": {
+        "10": {
+          "fdinfo": "pos:\t0\nflags:\t02102002\nmnt_id:\t30\nino:\t3196\nlock:\t1: FLOCK  ADVISORY  WRITE 74559 fd:01:3196 0 EOF\n",
+          "path": "/tmp/onetriangle-gpu-6.lock"
+        },
+        "11": {
+          "fdinfo": "pos:\t0\nflags:\t02102002\nmnt_id:\t30\nino:\t3197\nlock:\t1: FLOCK  ADVISORY  WRITE 74559 fd:01:3197 0 EOF\n",
+          "path": "/tmp/onetriangle-gpu-7.lock"
+        },
+        "3": {
+          "fdinfo": "pos:\t0\nflags:\t02102002\nmnt_id:\t30\nino:\t1557731\nlock:\t1: FLOCK  ADVISORY  WRITE 74559 fd:01:1557731 0 EOF\n",
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/campaign.lock"
+        },
+        "4": {
+          "fdinfo": "pos:\t0\nflags:\t02102002\nmnt_id:\t30\nino:\t325\nlock:\t1: FLOCK  ADVISORY  WRITE 74559 fd:01:325 0 EOF\n",
+          "path": "/tmp/onetriangle-gpu-0.lock"
+        },
+        "5": {
+          "fdinfo": "pos:\t0\nflags:\t02102002\nmnt_id:\t30\nino:\t3176\nlock:\t1: FLOCK  ADVISORY  WRITE 74559 fd:01:3176 0 EOF\n",
+          "path": "/tmp/onetriangle-gpu-1.lock"
+        },
+        "6": {
+          "fdinfo": "pos:\t0\nflags:\t02102002\nmnt_id:\t30\nino:\t3177\nlock:\t1: FLOCK  ADVISORY  WRITE 74559 fd:01:3177 0 EOF\n",
+          "path": "/tmp/onetriangle-gpu-2.lock"
+        },
+        "7": {
+          "fdinfo": "pos:\t0\nflags:\t02102002\nmnt_id:\t30\nino:\t3193\nlock:\t1: FLOCK  ADVISORY  WRITE 74559 fd:01:3193 0 EOF\n",
+          "path": "/tmp/onetriangle-gpu-3.lock"
+        },
+        "8": {
+          "fdinfo": "pos:\t0\nflags:\t02102002\nmnt_id:\t30\nino:\t3194\nlock:\t1: FLOCK  ADVISORY  WRITE 74559 fd:01:3194 0 EOF\n",
+          "path": "/tmp/onetriangle-gpu-4.lock"
+        },
+        "9": {
+          "fdinfo": "pos:\t0\nflags:\t02102002\nmnt_id:\t30\nino:\t3195\nlock:\t1: FLOCK  ADVISORY  WRITE 74559 fd:01:3195 0 EOF\n",
+          "path": "/tmp/onetriangle-gpu-5.lock"
+        }
+      },
+      "live": true,
+      "state": "S"
+    },
+    "74564": {
+      "cmdline": "/home/ubuntu/cross-family-long-context-training-20261009/runtime-v3/bin/python /home/ubuntu/cross-family-long-context-training-20261009/public-capacity-src-v9/run_public_capacity_v9.py --output /home/ubuntu/cross-family-long-context-training-20261009/public-capacity-v9 --public-manifest /home/ubuntu/cross-family-long-context-training-20261009/public-reference-manifest-v1.json --source-model /home/ubuntu/cross-family-long-context-training-20261009/models/models--NousResearch--Meta-Llama-3.1-8B-Instruct/snapshots/d10aef7999a2b5ba950ab3974312feeedbfe0b77 --target-model /home/ubuntu/cross-family-long-context-training-20261009/models/models--Qwen--Qwen2.5-72B-Instruct/snapshots/1793d8dc84ca3da170f80213bdb82b082f9a65c0 --canonical-qualification-done /home/ubuntu/cross-family-long-context-training-20261009/canonical-qualification-v3/DONE.json --canonical-qualification-done-sha256 d13f7b00a96dd3f2c1e31e58541c45a8d98b47886d6a58e4e711d62ffeced644 --vjp-qualification-done /home/ubuntu/cross-family-long-context-training-20261009/vjp-qualification-v1/DONE.json --vjp-qualification-done-sha256 51a0d94b03057ca116294aed3acd99c8714fb988483d7adf45742e30c709e064 ",
+      "lease_fds": {
+        "10": {
+          "fdinfo": "pos:\t0\nflags:\t0102002\nmnt_id:\t30\nino:\t3196\nlock:\t1: FLOCK  ADVISORY  WRITE 74559 fd:01:3196 0 EOF\n",
+          "path": "/tmp/onetriangle-gpu-6.lock"
+        },
+        "11": {
+          "fdinfo": "pos:\t0\nflags:\t0102002\nmnt_id:\t30\nino:\t3197\nlock:\t1: FLOCK  ADVISORY  WRITE 74559 fd:01:3197 0 EOF\n",
+          "path": "/tmp/onetriangle-gpu-7.lock"
+        },
+        "3": {
+          "fdinfo": "pos:\t0\nflags:\t0102002\nmnt_id:\t30\nino:\t1557731\nlock:\t1: FLOCK  ADVISORY  WRITE 74559 fd:01:1557731 0 EOF\n",
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/campaign.lock"
+        },
+        "4": {
+          "fdinfo": "pos:\t0\nflags:\t0102002\nmnt_id:\t30\nino:\t325\nlock:\t1: FLOCK  ADVISORY  WRITE 74559 fd:01:325 0 EOF\n",
+          "path": "/tmp/onetriangle-gpu-0.lock"
+        },
+        "5": {
+          "fdinfo": "pos:\t0\nflags:\t0102002\nmnt_id:\t30\nino:\t3176\nlock:\t1: FLOCK  ADVISORY  WRITE 74559 fd:01:3176 0 EOF\n",
+          "path": "/tmp/onetriangle-gpu-1.lock"
+        },
+        "6": {
+          "fdinfo": "pos:\t0\nflags:\t0102002\nmnt_id:\t30\nino:\t3177\nlock:\t1: FLOCK  ADVISORY  WRITE 74559 fd:01:3177 0 EOF\n",
+          "path": "/tmp/onetriangle-gpu-2.lock"
+        },
+        "7": {
+          "fdinfo": "pos:\t0\nflags:\t0102002\nmnt_id:\t30\nino:\t3193\nlock:\t1: FLOCK  ADVISORY  WRITE 74559 fd:01:3193 0 EOF\n",
+          "path": "/tmp/onetriangle-gpu-3.lock"
+        },
+        "8": {
+          "fdinfo": "pos:\t0\nflags:\t0102002\nmnt_id:\t30\nino:\t3194\nlock:\t1: FLOCK  ADVISORY  WRITE 74559 fd:01:3194 0 EOF\n",
+          "path": "/tmp/onetriangle-gpu-4.lock"
+        },
+        "9": {
+          "fdinfo": "pos:\t0\nflags:\t0102002\nmnt_id:\t30\nino:\t3195\nlock:\t1: FLOCK  ADVISORY  WRITE 74559 fd:01:3195 0 EOF\n",
+          "path": "/tmp/onetriangle-gpu-5.lock"
+        }
+      },
+      "live": true,
+      "state": "R"
+    },
+    "75365": {
+      "cmdline": "/home/ubuntu/cross-family-long-context-training-20261009/runtime-v3/bin/python /home/ubuntu/cross-family-long-context-training-20261009/pending-training-controller-src-v3/pending_training_controller_v3.py --root /home/ubuntu/cross-family-long-context-training-20261009 --output /home/ubuntu/cross-family-long-context-training-20261009/pending-training-controller-v3 --template /home/ubuntu/cross-family-long-context-training-20261009/training-template-v7 --template-manifest-sha256 7062c5c45593e6e9374e31a9b8ed041cd6a2a0a3d3eafee768bfefd75aec3964 --capacity-launch-receipt-sha256 e9c4919adc184ec85b76acd0220d03e52a619d53e5c23156f2cfebc07fca78d9 --deployment-config /home/ubuntu/cross-family-long-context-training-20261009/pending-training-deployment-config-v3.json ",
+      "lease_fds": {},
+      "live": true,
+      "state": "S"
+    }
+  },
+  "terminals": {}
+}

@@ -1,0 +1,16 @@
+{
+  "versions": {
+    "torch": "2.9.1+cu128",
+    "transformers": "4.57.3",
+    "huggingface-hub": "0.36.0",
+    "tokenizers": "0.22.2",
+    "numpy": "1.26.4",
+    "datasets": "4.4.1",
+    "accelerate": "1.12.0"
+  },
+  "torch_cuda": "12.8",
+  "cuda_initialized": false,
+  "transformers_path": "/home/ubuntu/kv-paper-replication-20261008/runtime-kvlingo/lib/python3.10/site-packages/transformers/__init__.py",
+  "hub_path": "/home/ubuntu/kv-paper-replication-20261008/runtime-kvlingo/lib/python3.10/site-packages/huggingface_hub/__init__.py",
+  "tokenizers_path": "/home/ubuntu/kv-paper-replication-20261008/runtime-kvlingo/lib/python3.10/site-packages/tokenizers/__init__.py"
+}

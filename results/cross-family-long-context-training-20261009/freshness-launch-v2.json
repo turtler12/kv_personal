@@ -1,0 +1,26 @@
+{
+  "command": [
+    "/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python",
+    "/home/ubuntu/cross-family-scale72-20261003/long-context-training-freshness-src-v1/audit_freshness_original_host.py",
+    "--root",
+    "/home/ubuntu/cross-family-scale72-20261003",
+    "--projection",
+    "/home/ubuntu/cross-family-scale72-20261003/long-context-training-freshness-input-v2/projection.json",
+    "--preparation-done",
+    "/home/ubuntu/cross-family-scale72-20261003/long-context-training-freshness-input-v2/DONE.json",
+    "--output",
+    "/home/ubuntu/cross-family-scale72-20261003/long-context-training-freshness-v2",
+    "--source-manifest",
+    "/home/ubuntu/cross-family-scale72-20261003/long-context-training-freshness-src-v1/source-manifest.json",
+    "--source-manifest-sha256",
+    "08c04610d75b69e6fae0a8a4cf43c30d52d4a8f71347962a8b74571353f84b9a"
+  ],
+  "cpu_only": true,
+  "input_sha256": {
+    "DONE.json": "e227513d619722561e8a7685f934a05fd37a010c499cdc4b65b362b170f70fd4",
+    "projection.json": "80a3bf7d0a28568f5344169618151f3a75fa9ca3f6d7e538155ffe52534bd2f6"
+  },
+  "pid": 3095469,
+  "private_payload_transferred": false,
+  "started": 1791520001.9334214
+}

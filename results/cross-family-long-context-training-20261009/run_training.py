@@ -1,0 +1,876 @@
+"""Fail-closed runner for one long-context mapper-training budget.
+
+The supervisor owns host selection, source upload, and lock acquisition.  This
+worker accepts only inherited descriptors, verifies all preparation and parent
+bindings before CUDA initialization, and creates a new immutable output tree.
+"""
+
+from __future__ import annotations
+
+import argparse
+from dataclasses import asdict
+import fcntl
+import hashlib
+import importlib.metadata
+import importlib.util
+import json
+import os
+from pathlib import Path
+import random
+import sys
+import time
+from typing import Any, Callable, Mapping
+
+import torch
+
+from router.research.real_kv_transfer.cross_family_alignment_fast import token_overlap_plan
+from router.research.real_kv_transfer.cross_family_multigpu import _model_input_device
+from router.research.real_kv_transfer.cross_family_training import pack_teacher_forcing
+
+from long_context_runtime import (
+    LongContextRuntime,
+    QuestionBatch,
+    capture_training_pair_cpu,
+    contiguous_balanced_qwen_device_map,
+    streamed_four_context_update,
+)
+
+
+SCHEMA = "scale72-long-context-training-run/v1"
+PREPARATION_SCHEMA = "scale72-long-context-preparation/v1"
+FRESHNESS_SCHEMA = "scale72-long-context-original-host-freshness/v1"
+PARENT_SHA256 = "6862f4c1a5b83dfe325a73ba066155d4b8ba02c0af4d4667dcfe47124f03cad2"
+A100_MACHINE_SHA256 = "897db150b007660a26b6bb3b8820c1ba7773755bbcdbe5bd90fd8306b63a8718"
+BUDGETS = (8192, 16384, 32768, 49152, 65536)
+GPU_IDS = tuple(range(8))
+NUMERICAL_SEED = 202610090
+PARENT_FIELDS = {"state_dict", "step", "source", "target", "rank", "alignment", "config"}
+TRAINABLE_FIELDS = {"down", "up"}
+PUBLIC_MANIFEST_SHA256 = "3afe5d99b403a36af77a8e0c7e5709091bc4543a9f30d329a2b38109020b20ea"
+MODEL_IDENTITIES = {
+    "source": ("NousResearch/Meta-Llama-3.1-8B-Instruct", "d10aef7999a2b5ba950ab3974312feeedbfe0b77"),
+    "target": ("Qwen/Qwen2.5-72B-Instruct", "1793d8dc84ca3da170f80213bdb82b082f9a65c0"),
+}
+RUNTIME_VERSIONS = {
+    "torch": "2.7.0",
+    "transformers": "4.57.3",
+    "accelerate": "1.14.0",
+    "huggingface_hub": "0.36.0",
+    "numpy": "1.26.4",
+    "pillow": "11.3.0",
+    "scipy": "1.15.3",
+    "scikit-learn": "1.7.2",
+    "jinja2": "3.1.6",
+}
+SPLITS = {
+    "smoke": {"seed": 202610091, "bases": 2},
+    "train": {"seed": 202610092, "bases": 64},
+    "development": {"seed": 202610093, "bases": 64},
+    "final": {"seed": 202610094, "bases": 64},
+}
+TARGET_RUNTIME_CONFIG = {
+    "max_position_embeddings": 65536,
+    "rope_scaling": {
+        "type": "yarn",
+        "factor": 2.0,
+        "original_max_position_embeddings": 32768,
+    },
+}
+HISTORICAL_FRESHNESS_POLICY = {
+    "required_original_host_audit": True,
+    "expected_excluded_identities": 2326,
+    "historical_union_sha256": "bfbe5510baeee746808e4496e9f94404ca7c48c1e6799e27ea18850caf616aac",
+    "extension_generation_audit_sha256": "50c262591e18259d13fdab57e5c17cb648a8a040d660221b34510dc63bb9a0f4",
+}
+
+
+def sha(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(8 * 1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def read_json(path: Path) -> Any:
+    return json.loads(path.read_bytes())
+
+
+def hash_json(value: Any) -> str:
+    return hashlib.sha256(
+        json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
+    ).hexdigest()
+
+
+def _is_sha256(value: Any) -> bool:
+    return (
+        isinstance(value, str)
+        and len(value) == 64
+        and all(character in "0123456789abcdef" for character in value)
+    )
+
+
+def write_new_json(path: Path, value: Any) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("xb") as stream:
+        stream.write(
+            (json.dumps(value, sort_keys=True, indent=2, allow_nan=False) + "\n").encode()
+        )
+    path.chmod(0o400)
+
+
+def verify_runtime_versions(
+    *,
+    python_version: tuple[int, int, int] | None = None,
+    version_getter: Callable[[str], str] | None = None,
+) -> dict[str, Any]:
+    """Verify the pinned A100 software environment without initializing CUDA."""
+
+    selected_python = python_version or tuple(sys.version_info[:3])
+    get_version = version_getter or importlib.metadata.version
+    packages = {name: get_version(name) for name in RUNTIME_VERSIONS}
+    if selected_python[:2] != (3, 10) or packages != RUNTIME_VERSIONS:
+        raise RuntimeError("pinned A100 runtime versions differ")
+    if torch.cuda.is_initialized():
+        raise RuntimeError("runtime-version admission initialized CUDA")
+    return {
+        "python": ".".join(str(part) for part in selected_python),
+        "packages": packages,
+        "cuda_initialized": False,
+    }
+
+
+def _is_model_weight(relative: str) -> bool:
+    return (
+        relative.endswith((".safetensors", ".bin"))
+        or relative.endswith((".safetensors.index.json", ".bin.index.json"))
+    )
+
+
+def verify_public_model_inventory(
+    public_manifest: Path, config: Mapping[str, Any]
+) -> dict[str, Any]:
+    """Rehash the complete pinned public inventory before model construction."""
+
+    if sha(public_manifest) != PUBLIC_MANIFEST_SHA256:
+        raise ValueError("pinned historical public model manifest differs")
+    manifest = read_json(public_manifest)
+    if not isinstance(manifest, dict) or set(manifest) != set(MODEL_IDENTITIES):
+        raise ValueError("public model manifest schema differs")
+    result: dict[str, Any] = {}
+    for which, identity in MODEL_IDENTITIES.items():
+        model = manifest[which]
+        binding = config.get("tokenizer_bindings", {}).get(which, {})
+        folder = Path(config.get(which, ""))
+        if (
+            not isinstance(model, dict)
+            or (model.get("repository"), model.get("revision")) != identity
+            or (binding.get("repository"), binding.get("revision")) != identity
+            or Path(binding.get("path", "")).resolve() != folder.resolve()
+            or not folder.is_dir()
+        ):
+            raise ValueError(f"{which} public model identity/path differs")
+        entries = model.get("files")
+        if not isinstance(entries, list) or not entries:
+            raise ValueError(f"{which} public model inventory differs")
+        expected: dict[str, dict[str, Any]] = {}
+        for entry in entries:
+            if not isinstance(entry, dict) or set(entry) != {"file", "bytes", "sha256"}:
+                raise ValueError(f"{which} public model inventory entry differs")
+            relative = entry["file"]
+            candidate = Path(relative) if isinstance(relative, str) else Path("/")
+            if (
+                not isinstance(relative, str)
+                or not relative
+                or candidate.is_absolute()
+                or ".." in candidate.parts
+                or relative in expected
+                or isinstance(entry["bytes"], bool)
+                or not isinstance(entry["bytes"], int)
+                or entry["bytes"] < 0
+                or not _is_sha256(entry["sha256"])
+            ):
+                raise ValueError(f"{which} public model inventory entry differs")
+            expected[relative] = entry
+        for relative, entry in expected.items():
+            path = folder / relative
+            if (
+                not path.is_file()
+                or path.stat().st_size != entry["bytes"]
+                or sha(path) != entry["sha256"]
+            ):
+                raise ValueError(f"{which} public model file differs: {relative}")
+        actual_weights = {
+            str(path.relative_to(folder))
+            for path in folder.rglob("*")
+            if path.is_file() and _is_model_weight(str(path.relative_to(folder)))
+        }
+        expected_weights = {relative for relative in expected if _is_model_weight(relative)}
+        if actual_weights != expected_weights:
+            raise ValueError(f"{which} model weight inventory has missing or extraneous files")
+        files_sha256 = {relative: entry["sha256"] for relative, entry in sorted(expected.items())}
+        result[which] = {
+            "repository": identity[0],
+            "revision": identity[1],
+            "path": str(folder.resolve()),
+            "files": len(expected),
+            "weight_files": len(expected_weights),
+            "files_sha256": files_sha256,
+            "inventory_sha256": hash_json(files_sha256),
+        }
+    return result
+
+
+def _verify_locked_fd(fd: int, path: Path) -> dict[str, int]:
+    descriptor, expected = os.fstat(fd), path.stat()
+    if (descriptor.st_dev, descriptor.st_ino) != (expected.st_dev, expected.st_ino):
+        raise RuntimeError(f"inherited lock descriptor differs: {path}")
+    fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    with path.open("a+") as probe:
+        try:
+            fcntl.flock(probe, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            pass
+        else:
+            raise RuntimeError(f"lock is not exclusively held: {path}")
+    return {"fd": fd, "device": descriptor.st_dev, "inode": descriptor.st_ino}
+
+
+def verify_admission(
+    *,
+    campaign_lock: Path,
+    gpu_lock_root: Path = Path("/tmp"),
+    machine_id_path: Path = Path("/etc/machine-id"),
+) -> dict[str, Any]:
+    """Verify machine and all inherited leases before any CUDA initialization."""
+
+    if torch.cuda.is_initialized():
+        raise RuntimeError("CUDA initialized before lock admission")
+    if sha(machine_id_path) != A100_MACHINE_SHA256:
+        raise RuntimeError("A100 machine identity differs")
+    campaign_text = os.environ.get("LONG_CONTEXT_CAMPAIGN_LOCK_FD", "")
+    if not campaign_text.isdigit():
+        raise RuntimeError("inherited campaign lock FD is required")
+    try:
+        gpu_fds = json.loads(os.environ.get("LONG_CONTEXT_GPU_LOCK_FDS_JSON", ""))
+    except json.JSONDecodeError as error:
+        raise RuntimeError("GPU lock FD map is invalid") from error
+    if not isinstance(gpu_fds, dict) or set(gpu_fds) != {str(gpu) for gpu in GPU_IDS}:
+        raise RuntimeError("all eight inherited GPU lock FDs are required")
+    campaign = _verify_locked_fd(int(campaign_text), campaign_lock)
+    leases = {}
+    for gpu in GPU_IDS:
+        fd = gpu_fds[str(gpu)]
+        if isinstance(fd, bool) or not isinstance(fd, int):
+            raise RuntimeError("GPU lock descriptors must be integers")
+        path = gpu_lock_root / f"onetriangle-gpu-{gpu}.lock"
+        leases[str(gpu)] = _verify_locked_fd(fd, path)
+    return {
+        "machine_id_sha256": A100_MACHINE_SHA256,
+        "campaign_lock": campaign,
+        "gpu_leases": leases,
+        "cuda_initialized": False,
+    }
+
+
+def _load_module(path: Path, name: str) -> Any:
+    spec = importlib.util.spec_from_file_location(name, path)
+    if spec is None or spec.loader is None:
+        raise RuntimeError(f"cannot load verified helper: {path}")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def verify_preparation_config(config: Mapping[str, Any]) -> None:
+    """Require the complete fixed preparation policy consumed by this runner."""
+
+    eos = config.get("target_generation_eos_ids")
+    source_files = config.get("source_files_sha256")
+    if (
+        config.get("schema_version") != PREPARATION_SCHEMA
+        or config.get("splits") != SPLITS
+        or config.get("budgets") != list(BUDGETS)
+        or config.get("max_new_tokens") != 8
+        or config.get("target_runtime_config") != TARGET_RUNTIME_CONFIG
+        or config.get("historical_freshness_policy") != HISTORICAL_FRESHNESS_POLICY
+        or config.get("placement_policy") != "base_index % 3, shared across all budgets"
+        or config.get("no_generation_or_geometry_retries") is not True
+        or config.get("public_model_manifest_sha256") != PUBLIC_MANIFEST_SHA256
+        or not isinstance(eos, list)
+        or not eos
+        or any(isinstance(value, bool) or not isinstance(value, int) or value < 0 for value in eos)
+        or len(set(eos)) != len(eos)
+        or not isinstance(source_files, dict)
+        or set(source_files) != {"prepare_campaign.py", "prepare_cases.py", "cross_family_prefill.py"}
+        or any(not _is_sha256(value) for value in source_files.values())
+    ):
+        raise ValueError("fixed preparation config contract differs")
+    for which in MODEL_IDENTITIES:
+        binding = config.get("tokenizer_bindings", {}).get(which, {})
+        if (
+            not isinstance(config.get(which), str)
+            or not Path(config[which]).is_absolute()
+            or binding.get("path") != config[which]
+            or (binding.get("repository"), binding.get("revision")) != MODEL_IDENTITIES[which]
+            or not isinstance(binding.get("files_sha256"), dict)
+            or not binding["files_sha256"]
+        ):
+            raise ValueError(f"fixed {which} preparation binding differs")
+
+
+def verify_preparation(
+    *,
+    preparation: Path,
+    audit: Path,
+    expected_auditor_sha256: str,
+    public_manifest: Path,
+    preparer_path: Path,
+    preparer_module: Any | None = None,
+) -> dict[str, Any]:
+    config_path = preparation / "config.json"
+    projection_path = preparation / "projection.json"
+    done_path = preparation / "DONE.json"
+    attestation_path = audit / "ATTESTATION.json"
+    audit_done_path = audit / "DONE.json"
+    for path in (
+        config_path,
+        projection_path,
+        done_path,
+        attestation_path,
+        audit_done_path,
+    ):
+        if not path.is_file():
+            raise ValueError(f"required preparation artifact is absent: {path}")
+    config, done = read_json(config_path), read_json(done_path)
+    attestation, audit_done = read_json(attestation_path), read_json(audit_done_path)
+    if not isinstance(config, Mapping):
+        raise ValueError("preparation config schema differs")
+    verify_preparation_config(config)
+    if done.get("schema_version") != PREPARATION_SCHEMA:
+        raise ValueError("preparation schema differs")
+    if done.get("status") != "prepared_pending_freshness" or done.get("training_admissible") is not False:
+        raise ValueError("preparation terminal state differs")
+    if (
+        attestation.get("schema_version") != FRESHNESS_SCHEMA
+        or audit_done.get("schema_version") != FRESHNESS_SCHEMA
+        or audit_done.get("status") != "passed"
+        or audit_done.get("validation_passed") is not True
+    ):
+        raise ValueError("freshness audit did not pass")
+    if audit_done.get("attestation_sha256") != sha(attestation_path):
+        raise ValueError("freshness attestation terminal binding differs")
+    if (
+        audit_done.get("projection_sha256") != sha(projection_path)
+        or audit_done.get("preparation_done_sha256") != sha(done_path)
+    ):
+        raise ValueError("freshness terminal input binding differs")
+    preparer = preparer_module or _load_module(preparer_path, "_verified_long_context_preparer")
+    preparer.verify_freshness_attestation(
+        attestation, projection_path, done_path, expected_auditor_sha256
+    )
+    if sha(public_manifest) != config.get("public_model_manifest_sha256"):
+        raise ValueError("public model manifest differs from preparation")
+    if sha(config_path) != done.get("config_sha256"):
+        raise ValueError("preparation config terminal binding differs")
+    source_files = config.get("source_files_sha256", {})
+    if source_files.get("prepare_campaign.py") != sha(preparer_path):
+        raise ValueError("verified preparation helper source differs")
+    for which in ("source", "target"):
+        binding = config.get("tokenizer_bindings", {}).get(which, {})
+        folder = Path(binding.get("path", ""))
+        files = binding.get("files_sha256", {})
+        if not files or any(sha(folder / name) != digest for name, digest in files.items()):
+            raise ValueError(f"{which} public model/tokenizer binding differs")
+    public_inventory = verify_public_model_inventory(public_manifest, config)
+    return {
+        "config": config,
+        "config_sha256": sha(config_path),
+        "projection_sha256": sha(projection_path),
+        "preparation_done_sha256": sha(done_path),
+        "freshness_attestation_sha256": sha(attestation_path),
+        "freshness_done_sha256": sha(audit_done_path),
+        "public_model_manifest_sha256": sha(public_manifest),
+        "public_model_inventory": public_inventory,
+    }
+
+
+def load_parent_state(parent: Path, mapper: torch.nn.Module) -> Mapping[str, Any]:
+    """Hash before safe loading and validate the selected step-512 payload."""
+
+    if sha(parent) != PARENT_SHA256:
+        raise ValueError("parent mapper checkpoint SHA256 differs")
+    payload = torch.load(parent, map_location="cpu", weights_only=True)
+    if not isinstance(payload, dict) or set(payload) != PARENT_FIELDS:
+        raise ValueError("parent checkpoint schema differs")
+    config = payload["config"]
+    if (
+        payload["step"] != 512
+        or payload["rank"] != 64
+        or payload["alignment"] != "overlap"
+        or not isinstance(payload["source"], str)
+        or not payload["source"]
+        or not isinstance(payload["target"], str)
+        or not payload["target"]
+        or not isinstance(config, Mapping)
+        or config.get("source") != payload["source"]
+        or config.get("target") != payload["target"]
+        or config.get("rank") != 64
+    ):
+        raise ValueError("parent checkpoint metadata differs")
+    state = payload["state_dict"]
+    expected = mapper.state_dict()
+    if not isinstance(state, Mapping) or set(state) != set(expected):
+        raise ValueError("parent mapper state inventory differs")
+    for name, tensor in state.items():
+        if not isinstance(tensor, torch.Tensor) or tensor.shape != expected[name].shape:
+            raise ValueError(f"parent mapper tensor shape differs: {name}")
+    mapper.load_state_dict(state, strict=True)
+    return payload
+
+
+def configure_numerical_policy() -> dict[str, Any]:
+    """Freeze arm-independent numerical defaults before CUDA model work."""
+
+    torch.set_num_threads(8)
+    torch.manual_seed(NUMERICAL_SEED)
+    random.seed(NUMERICAL_SEED)
+    torch.set_float32_matmul_precision("highest")
+    torch.backends.cuda.matmul.allow_tf32 = False
+    result = {
+        "torch_num_threads": torch.get_num_threads(),
+        "torch_seed": NUMERICAL_SEED,
+        "python_random_seed": NUMERICAL_SEED,
+        "float32_matmul_precision": torch.get_float32_matmul_precision(),
+        "cuda_matmul_allow_tf32": torch.backends.cuda.matmul.allow_tf32,
+    }
+    expected = {
+        "torch_num_threads": 8,
+        "torch_seed": NUMERICAL_SEED,
+        "python_random_seed": NUMERICAL_SEED,
+        "float32_matmul_precision": "highest",
+        "cuda_matmul_allow_tf32": False,
+    }
+    if result != expected:
+        raise RuntimeError("numerical policy differs")
+    if torch.cuda.is_initialized():
+        raise RuntimeError("numerical policy unexpectedly initialized CUDA")
+    result["cuda_initialized"] = False
+    return result
+
+
+def _tensor_hash(tensor: torch.Tensor) -> str:
+    raw = tensor.detach().cpu().contiguous().view(torch.uint8).numpy().tobytes()
+    return hashlib.sha256(raw).hexdigest()
+
+
+def mapper_state_report(
+    mapper: torch.nn.Module, frozen_reference: Mapping[str, str]
+) -> dict[str, Any]:
+    state = mapper.state_dict()
+    floating_finite = all(
+        bool(torch.isfinite(tensor).all())
+        for tensor in state.values()
+        if tensor.is_floating_point()
+    )
+    frozen = {name: _tensor_hash(state[name]) for name in frozen_reference}
+    return {
+        "all_floating_state_finite": floating_finite,
+        "frozen_state_bit_identical": frozen == dict(frozen_reference),
+        "frozen_state_sha256": frozen,
+        "trainable_state_sha256": {
+            name: _tensor_hash(state[name]) for name in sorted(TRAINABLE_FIELDS)
+        },
+    }
+
+
+def validate_runtime_binding(runtime: LongContextRuntime, config: Mapping[str, Any]) -> dict[str, Any]:
+    expected_map = contiguous_balanced_qwen_device_map(80)
+    actual_map = runtime.target_device_map
+    expected_runtime = {
+        "max_position_embeddings": 65536,
+        "rope_scaling": {
+            "type": "yarn",
+            "factor": 2.0,
+            "original_max_position_embeddings": 32768,
+        },
+    }
+    target_config = runtime.target.config
+    rope = target_config.rope_scaling
+    actual_runtime = {
+        "max_position_embeddings": int(target_config.max_position_embeddings),
+        "rope_scaling": {
+            "type": rope.get("type", rope.get("rope_type")),
+            "factor": float(rope["factor"]),
+            "original_max_position_embeddings": int(rope["original_max_position_embeddings"]),
+        },
+    }
+    if actual_map != expected_map or config.get("target_runtime_config") != expected_runtime:
+        raise RuntimeError("fixed target placement or prepared runtime policy differs")
+    if actual_runtime != expected_runtime:
+        raise RuntimeError("actual target runtime configuration differs")
+    return {
+        "source_device_map": getattr(runtime.source, "hf_device_map", None),
+        "expected_target_device_map": expected_map,
+        "actual_target_device_map": actual_map,
+        "prepared_target_runtime_config": config["target_runtime_config"],
+        "actual_target_runtime_config": actual_runtime,
+    }
+
+
+def load_budget_cases(
+    preparation: Path, *, split: str, budget: int, expected_sha256: str
+) -> list[list[dict[str, Any]]]:
+    path = preparation / "private" / f"{split}-cases.jsonl"
+    if sha(path) != expected_sha256:
+        raise ValueError("private prepared cases changed")
+    rows = [json.loads(line) for line in path.read_text().splitlines() if line]
+    selected = [row for row in rows if row.get("total_token_budget") == budget]
+    grouped: dict[str, list[dict[str, Any]]] = {}
+    for case in selected:
+        grouped.setdefault(case["base_id"], []).append(case)
+    groups = list(grouped.values())
+    if not groups or any(len(group) != 4 for group in groups):
+        raise ValueError("prepared budget must contain four contexts per base")
+    return groups
+
+
+def question_batches(case: Mapping[str, Any], tokenizer: Any, eos: int) -> list[QuestionBatch]:
+    answer_tokens = {
+        question["answer"]: tokenizer.encode(question["answer"], add_special_tokens=False)
+        for question in case["questions"]
+    }
+    if any(len(tokens) != 1 for tokens in answer_tokens.values()):
+        raise ValueError("prepared color answers must remain one token")
+    candidate_ids = sorted({tokens[0] for tokens in answer_tokens.values()})
+    result = []
+    for question in case["questions"]:
+        gold = answer_tokens[question["answer"]][0]
+        negatives = tuple(token for token in candidate_ids if token != gold)
+        if not negatives:
+            raise ValueError("hardest-color question has no negative candidate")
+        batch = pack_teacher_forcing(tokenizer, [question], "cpu", eos)
+        result.append(
+            QuestionBatch(
+                input_ids=batch["input_ids"],
+                attention_mask=batch["attention_mask"],
+                labels=batch["labels"],
+                gold_token=gold,
+                negative_tokens=negatives,
+            )
+        )
+    return result
+
+
+def capture_case(runtime: LongContextRuntime, source_tokenizer: Any, target_tokenizer: Any,
+                 case: Mapping[str, Any], *, token_chunk_size: int) -> dict[str, torch.Tensor]:
+    prefix = case["prefix"]
+    source_encoding = source_tokenizer(
+        prefix, add_special_tokens=False, return_offsets_mapping=True
+    )
+    target_encoding = target_tokenizer(
+        prefix, add_special_tokens=False, return_offsets_mapping=True
+    )
+    plan = token_overlap_plan(
+        source_encoding["offset_mapping"],
+        target_encoding["offset_mapping"],
+        text_length=len(prefix),
+    )
+    source_ids = torch.tensor(
+        [source_encoding["input_ids"]],
+        dtype=torch.long,
+        device=_model_input_device(runtime.source),
+    )
+    target_ids = torch.tensor(
+        [target_encoding["input_ids"]],
+        dtype=torch.long,
+        device=_model_input_device(runtime.target),
+    )
+    return capture_training_pair_cpu(
+        runtime.source,
+        runtime.target,
+        source_ids,
+        target_ids,
+        plan,
+        token_chunk_size=token_chunk_size,
+    )
+
+
+def write_checkpoint_new(path: Path, mapper: torch.nn.Module, *, parent_sha256: str,
+                         update: int, budget: int) -> str:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    state = {name: parameter.detach().cpu() for name, parameter in mapper.named_parameters()
+             if name in {"down", "up"}}
+    with path.open("xb") as stream:
+        torch.save(
+            {
+                "schema_version": SCHEMA,
+                "parent_sha256": parent_sha256,
+                "update": update,
+                "budget": budget,
+                "state_dict": state,
+            },
+            stream,
+        )
+    path.chmod(0o400)
+    return sha(path)
+
+
+def run(
+    *,
+    mode: str,
+    budget: int,
+    output: Path,
+    preparation: Path,
+    audit: Path,
+    expected_auditor_sha256: str,
+    public_manifest: Path,
+    preparer_path: Path,
+    parent: Path,
+    campaign_lock: Path,
+    gpu_lock_root: Path = Path("/tmp"),
+    machine_id_path: Path = Path("/etc/machine-id"),
+    token_chunk_size: int = 1024,
+    runtime_factory: Any = LongContextRuntime.from_pretrained,
+) -> dict[str, Any]:
+    if mode not in {"smoke", "train"} or budget not in BUDGETS:
+        raise ValueError("mode or budget differs from the fixed campaign")
+    if output.exists() or output.absolute() != output.resolve():
+        raise ValueError("new absolute output directory is required")
+    admission = verify_admission(
+        campaign_lock=campaign_lock,
+        gpu_lock_root=gpu_lock_root,
+        machine_id_path=machine_id_path,
+    )
+    runtime_versions = verify_runtime_versions()
+    evidence = verify_preparation(
+        preparation=preparation,
+        audit=audit,
+        expected_auditor_sha256=expected_auditor_sha256,
+        public_manifest=public_manifest,
+        preparer_path=preparer_path,
+    )
+    if sha(parent) != PARENT_SHA256:
+        raise ValueError("parent mapper checkpoint SHA256 differs")
+    config = evidence.pop("config")
+    split = "smoke" if mode == "smoke" else "train"
+    private_digest = read_json(preparation / "DONE.json")["private_artifacts_sha256"][
+        f"private/{split}-cases.jsonl"
+    ]
+    groups = load_budget_cases(
+        preparation, split=split, budget=budget, expected_sha256=private_digest
+    )
+    if mode == "smoke":
+        groups = groups[:1]
+    elif len(groups) != 64:
+        raise ValueError("training arm requires exactly 64 fresh bases")
+    numerical_policy = configure_numerical_policy()
+    expected_target_placement = contiguous_balanced_qwen_device_map(80)
+
+    output.mkdir(mode=0o700)
+    started = time.time()
+    write_new_json(
+        output / "RESERVED.json",
+        {
+            "schema_version": SCHEMA,
+            "mode": mode,
+            "budget": budget,
+            "started_at": started,
+            "parent_sha256": PARENT_SHA256,
+            "admission": admission,
+            "runtime_versions": runtime_versions,
+            "numerical_policy": numerical_policy,
+            "expected_target_device_map": expected_target_placement,
+            **evidence,
+        },
+    )
+    try:
+        if torch.cuda.device_count() != 8:
+            raise RuntimeError("exactly eight visible leased GPUs are required")
+        runtime = runtime_factory(
+            config["source"], config["target"], rank=64, local_files_only=True
+        )
+        parent_payload = load_parent_state(parent, runtime.mapper)
+        runtime_binding = validate_runtime_binding(runtime, config)
+        frozen_before = {
+            name: _tensor_hash(tensor)
+            for name, tensor in runtime.mapper.state_dict().items()
+            if name not in TRAINABLE_FIELDS
+        }
+        state_before = mapper_state_report(runtime.mapper, frozen_before)
+        if not state_before["all_floating_state_finite"]:
+            raise FloatingPointError("parent mapper state is nonfinite")
+        write_new_json(
+            output / "MODELS.json",
+            {
+                "schema_version": SCHEMA,
+                "reservation_sha256": sha(output / "RESERVED.json"),
+                "parent_metadata": {
+                    name: parent_payload[name]
+                    for name in ("step", "source", "target", "rank", "alignment")
+                },
+                "runtime_binding": runtime_binding,
+                "state_before": state_before,
+            },
+        )
+        from transformers import AutoTokenizer
+
+        source_tokenizer = AutoTokenizer.from_pretrained(
+            config["source"], local_files_only=True, use_fast=True, trust_remote_code=False
+        )
+        target_tokenizer = AutoTokenizer.from_pretrained(
+            config["target"], local_files_only=True, use_fast=True, trust_remote_code=False
+        )
+        eos = config["target_generation_eos_ids"][0]
+        optimizer = torch.optim.AdamW(
+            [runtime.mapper.down, runtime.mapper.up],
+            lr=3.75e-6,
+            eps=1e-6,
+            weight_decay=0.001,
+            foreach=False,
+        )
+        optimizer_parameters = {
+            id(parameter)
+            for group in optimizer.param_groups
+            for parameter in group["params"]
+        }
+        if optimizer_parameters != {id(runtime.mapper.down), id(runtime.mapper.up)}:
+            raise AssertionError("optimizer must contain only down/up")
+        rows = []
+        for update, contexts in enumerate(groups, start=1):
+            for gpu in GPU_IDS:
+                torch.cuda.reset_peak_memory_stats(gpu)
+            update_started = time.time()
+            captures = [
+                capture_case(
+                    runtime,
+                    source_tokenizer,
+                    target_tokenizer,
+                    case,
+                    token_chunk_size=token_chunk_size,
+                )
+                for case in contexts
+            ]
+            questions = [question_batches(case, target_tokenizer, eos) for case in contexts]
+            result = streamed_four_context_update(
+                runtime.mapper,
+                runtime.target,
+                captures,
+                questions,
+                optimizer,
+                token_chunk_size=token_chunk_size,
+            )
+            post_step = mapper_state_report(runtime.mapper, frozen_before)
+            if not post_step["all_floating_state_finite"]:
+                raise FloatingPointError("mapper state became nonfinite")
+            if not post_step["frozen_state_bit_identical"]:
+                raise AssertionError("frozen mapper state changed")
+            checkpoint_path = output / "checkpoints" / f"update-{update:05d}.pt"
+            checkpoint_sha256 = write_checkpoint_new(
+                checkpoint_path,
+                runtime.mapper,
+                parent_sha256=PARENT_SHA256,
+                update=update,
+                budget=budget,
+            )
+            row = {
+                "schema_version": SCHEMA,
+                "update": update,
+                "base_id_sha256": hashlib.sha256(contexts[0]["base_id"].encode()).hexdigest(),
+                "context_names": [case["context_name"] for case in contexts],
+                "source_tokens": [case["source_tokens"] for case in contexts],
+                "target_prefix_tokens": [case["target_prefix_tokens"] for case in contexts],
+                "objective": asdict(result),
+                "post_step_state": post_step,
+                "elapsed_seconds": time.time() - update_started,
+                "peak_memory_bytes": {
+                    str(gpu): torch.cuda.max_memory_allocated(gpu) for gpu in GPU_IDS
+                },
+                "checkpoint": str(checkpoint_path.relative_to(output)),
+                "checkpoint_sha256": checkpoint_sha256,
+            }
+            write_new_json(output / "updates" / f"update-{update:05d}.json", row)
+            rows.append(row)
+            del captures, questions
+        state_after = mapper_state_report(runtime.mapper, frozen_before)
+        residual_changed = {
+            name: state_before["trainable_state_sha256"][name]
+            != state_after["trainable_state_sha256"][name]
+            for name in sorted(TRAINABLE_FIELDS)
+        }
+        if (
+            not state_after["all_floating_state_finite"]
+            or not state_after["frozen_state_bit_identical"]
+            or residual_changed != {"down": True, "up": True}
+        ):
+            raise RuntimeError("whole-arm mapper state invariant differs")
+        done = {
+            "schema_version": SCHEMA,
+            "status": "complete",
+            "mode": mode,
+            "budget": budget,
+            "updates": len(rows),
+            "reservation_sha256": sha(output / "RESERVED.json"),
+            "final_checkpoint_sha256": rows[-1]["checkpoint_sha256"],
+            "models_sha256": sha(output / "MODELS.json"),
+            "state_after": state_after,
+            "residual_state_changed": residual_changed,
+            "numerical_policy": numerical_policy,
+            "finished_at": time.time(),
+        }
+        write_new_json(output / "DONE.json", done)
+        return done
+    except BaseException as error:
+        write_new_json(
+            output / "FAILED.json",
+            {
+                "schema_version": SCHEMA,
+                "status": "failed",
+                "mode": mode,
+                "budget": budget,
+                "error_type": type(error).__name__,
+                "error_sha256": hashlib.sha256(str(error).encode()).hexdigest(),
+                "reservation_sha256": sha(output / "RESERVED.json"),
+                "finished_at": time.time(),
+            },
+        )
+        raise
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--mode", choices=("smoke", "train"), required=True)
+    parser.add_argument("--budget", type=int, choices=BUDGETS, required=True)
+    for name in (
+        "output",
+        "preparation",
+        "audit",
+        "public-manifest",
+        "preparer",
+        "parent",
+        "campaign-lock",
+    ):
+        parser.add_argument(f"--{name}", type=Path, required=True)
+    parser.add_argument("--expected-auditor-sha256", required=True)
+    parser.add_argument("--gpu-lock-root", type=Path, default=Path("/tmp"))
+    parser.add_argument("--token-chunk-size", type=int, default=1024)
+    args = parser.parse_args()
+    result = run(
+        mode=args.mode,
+        budget=args.budget,
+        output=args.output,
+        preparation=args.preparation,
+        audit=args.audit,
+        expected_auditor_sha256=args.expected_auditor_sha256,
+        public_manifest=args.public_manifest,
+        preparer_path=args.preparer,
+        parent=args.parent,
+        campaign_lock=args.campaign_lock,
+        gpu_lock_root=args.gpu_lock_root,
+        token_chunk_size=args.token_chunk_size,
+    )
+    print(json.dumps(result, sort_keys=True))
+
+
+if __name__ == "__main__":
+    main()

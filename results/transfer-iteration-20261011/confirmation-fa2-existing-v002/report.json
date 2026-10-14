@@ -1,0 +1,194 @@
+{
+  "binding": {
+    "backend": "flash_attention_2",
+    "cases": {
+      "bytes": 2002039,
+      "path": "/home/ubuntu/kv-transfer-iteration-20261011/data-v002/confirmation.jsonl",
+      "sha256": "a1a046c6a388c1185b1ac2196291053de5314a7196b6e562aa863940a3559ef4"
+    },
+    "checkpoint": {
+      "bytes": 1007414813,
+      "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v002/heterofold-folded.pt",
+      "sha256": "7312f6b3ae69139260d345536e36d423439c088d76c3bcf868d0ed0a5d126c0c"
+    },
+    "decoding": {
+      "arm_coupling": "common random numbers: native, mapped, and no_context each use a fresh generator initialized to the same deterministic per-case seed",
+      "case_seed_scheme": "uint63(sha256('heterofold-longbench-generation\\0' + seed + case_id))",
+      "name": "paper-sampling",
+      "paper_reference": "arXiv:2609.32259v2 Appendix A.1",
+      "seed": 17,
+      "seed_status": "local explicit seed; paper does not publish a sampling seed",
+      "temperature": 0.6,
+      "top_k": 20,
+      "top_p": 0.95
+    },
+    "selection": {
+      "bytes": 437,
+      "path": "/home/ubuntu/kv-transfer-iteration-20261011/runs/development-v002/selection.json",
+      "sha256": "23a7056bd14112dbc637b12292e48f1cc62e8f70ecd87ab26c30d6430b5f500a"
+    },
+    "source": {
+      "benchmark_latency.py": "8028517b1816ac22ccaea454daab329b6012c517361ebf7299e5f706e371f81d",
+      "benchmark_qa.py": "d849ec6704beb81b799d1d4cad9ed6babb56bbdb8d8af0a86c065e95e8e7eeb0",
+      "gpu_job.py": "02adc7da13e2425f6f9bdefd5328b9b09ba85e6b040dee83af1405d95a14ce28",
+      "heterofold.py": "a7d09887d04ceb4c6524d36b255b9ad231979e8412c22a8c3e82412f5f691e15",
+      "iterate_transfer.py": "18da5449d1795eb125f1a5817b20b2d036a07a3b815dd49305532c722d2c5256",
+      "optimized_runtime.py": "95706c14bc4005311cad47f9d30de52882fd4a3f35b695793f3fd5d1df85ea25",
+      "prepare_native_controls.py": "1bb02b500be5a4faac59a304c069ea4d2b492bad739ba98cfc23f759e715cddc",
+      "run_pipeline.py": "c1de7bba0ee9b2ac4e336f43137622000e0ef3b8121723e6112a0346962925cb"
+    },
+    "variants": {
+      "base": [
+        0,
+        0
+      ],
+      "replay256": [
+        0,
+        256
+      ]
+    }
+  },
+  "by_dataset": {
+    "hotpotqa": {
+      "count": 64,
+      "f1": {
+        "base": 73.8392857142857,
+        "native": 78.14867424242424,
+        "replay256": 74.51636904761904
+      },
+      "paired_delta_vs_base_ci": {
+        "replay256": [
+          -5.576822916666664,
+          6.458333333333334
+        ]
+      }
+    },
+    "qasper": {
+      "count": 64,
+      "f1": {
+        "base": 33.26056256037674,
+        "native": 48.103219104758196,
+        "replay256": 39.52719930388107
+      },
+      "paired_delta_vs_base_ci": {
+        "replay256": [
+          1.4800768944645624,
+          12.128008242298478
+        ]
+      }
+    }
+  },
+  "complete": true,
+  "count": 128,
+  "finished": 1791706012.360683,
+  "interval_units": "F1 percentage points",
+  "macro_f1": {
+    "base": 53.54992413733122,
+    "native": 63.125946673591216,
+    "replay256": 57.02178417575006
+  },
+  "model_evidence": {
+    "matched_identity": {
+      "expected_framing_protocol": {
+        "back": [
+          4
+        ],
+        "front": [
+          1,
+          3
+        ],
+        "plain_text": false,
+        "separator": "\n\n"
+      },
+      "matched": true,
+      "protocol": {
+        "back": [
+          4
+        ],
+        "front": [
+          1,
+          3
+        ],
+        "plain_text": false,
+        "separator": "\n\n"
+      },
+      "receiver": {
+        "commit_hash": "62fe147ff09274aafff903249ac86f3e6c827a85",
+        "kv_width": 1024,
+        "layers": 40,
+        "model_type": "mistral3",
+        "name_or_path": "/home/ubuntu/.cache/huggingface/hub/models--mistralai--Ministral-3-14B-Instruct-2512-BF16/snapshots/62fe147ff09274aafff903249ac86f3e6c827a85",
+        "resolved_path": "/home/ubuntu/.cache/huggingface/hub/models--mistralai--Ministral-3-14B-Instruct-2512-BF16/snapshots/62fe147ff09274aafff903249ac86f3e6c827a85",
+        "weight_files": [
+          {
+            "bytes": 27890132928,
+            "mtime_ns": 1791495962069986982,
+            "path": "consolidated.safetensors"
+          },
+          {
+            "bytes": 4925537056,
+            "mtime_ns": 1791495937716501995,
+            "path": "model-00001-of-00006.safetensors"
+          },
+          {
+            "bytes": 4865565920,
+            "mtime_ns": 1791495943498379724,
+            "path": "model-00002-of-00006.safetensors"
+          },
+          {
+            "bytes": 4865565968,
+            "mtime_ns": 1791495951134218245,
+            "path": "model-00003-of-00006.safetensors"
+          },
+          {
+            "bytes": 4865565968,
+            "mtime_ns": 1791495952545188407,
+            "path": "model-00004-of-00006.safetensors"
+          },
+          {
+            "bytes": 4865565968,
+            "mtime_ns": 1791495944781352592,
+            "path": "model-00005-of-00006.safetensors"
+          },
+          {
+            "bytes": 3502340328,
+            "mtime_ns": 1791495942602398671,
+            "path": "model-00006-of-00006.safetensors"
+          }
+        ]
+      },
+      "sender": {
+        "commit_hash": "1cfa9a7208912126459214e8b04321603b3df60c",
+        "kv_width": 1024,
+        "layers": 36,
+        "model_type": "qwen3",
+        "name_or_path": "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-4B/snapshots/1cfa9a7208912126459214e8b04321603b3df60c",
+        "resolved_path": "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-4B/snapshots/1cfa9a7208912126459214e8b04321603b3df60c",
+        "weight_files": [
+          {
+            "bytes": 3957900840,
+            "mtime_ns": 1791495921346848436,
+            "path": "model-00001-of-00003.safetensors"
+          },
+          {
+            "bytes": 3987450520,
+            "mtime_ns": 1791495919706883168,
+            "path": "model-00002-of-00003.safetensors"
+          },
+          {
+            "bytes": 99630640,
+            "mtime_ns": 1791495914188000049,
+            "path": "model-00003-of-00003.safetensors"
+          }
+        ]
+      }
+    },
+    "models": {
+      "receiver_backend": "flash_attention_2",
+      "receiver_dtype": "torch.bfloat16",
+      "source_backend": "flash_attention_2",
+      "source_dtype": "torch.bfloat16"
+    }
+  },
+  "selected": "replay256"
+}

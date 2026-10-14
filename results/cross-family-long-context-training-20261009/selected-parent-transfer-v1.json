@@ -1,0 +1,17 @@
+{
+  "approval_sha256": "ceac5b09a090b88fbd00aa9b0cc268506f94d43dd5bca3adb542164ed207bb1d",
+  "bytes": 2814780726,
+  "destination_host": "ubuntu@82.70.210.241",
+  "destination_machine_sha256": "897db150b007660a26b6bb3b8820c1ba7773755bbcdbe5bd90fd8306b63a8718",
+  "destination_path": "/home/ubuntu/cross-family-long-context-training-20261009/selected-parent-v1/step-00512.pt",
+  "destination_verified_epoch": 1791597419.2621639,
+  "mode": "0400",
+  "schema": "selected-parent-transfer-v1",
+  "sha256": "6862f4c1a5b83dfe325a73ba066155d4b8ba02c0af4d4667dcfe47124f03cad2",
+  "source_host": "ubuntu@209.20.157.40",
+  "source_path": "/home/ubuntu/cross-family-scale72-20261003/expanded-facts-v1/train/checkpoints/step-00512.pt",
+  "source_preserved": true,
+  "source_verified_epoch": 1791596915.7381408,
+  "status": "complete",
+  "transfer_method": "scp-3-selected-file-only"
+}

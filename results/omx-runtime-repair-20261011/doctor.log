@@ -1,0 +1,32 @@
+oh-my-codex doctor
+==================
+
+Resolved setup scope: user (from .omx/setup-scope.json)
+Resolved setup install mode: legacy (from .omx/setup-scope.json)
+Resolved setup MCP mode: none (from .omx/setup-scope.json)
+
+  [OK] Codex CLI: installed (codex-cli 0.144.6)
+  [OK] Node.js: v22.13.1
+  [OK] Process identity: native process identity provider is ready
+  [OK] Explore Harness: skipped: omx explore is hard-deprecated and explore routing is disabled by default; use omx sparkshell for shell-native read-only evidence
+  [OK] Codex home: /Users/medha/.codex
+  [OK] Config: config.toml has OMX entries
+  [OK] Native hooks: hooks.json includes OMX-managed coverage for all native hook events; valid foreign hooks will be preserved
+  [OK] Native hook dist smoke: installed dist/scripts/codex-native-hook.js parsed and accepted a minimal UserPromptSubmit payload
+  [OK] Explore routing: deprecated compatibility routing disabled by environment override (recommended)
+  [OK] Lore commit guard: disabled by default
+  [OK] Prompts: 37 agent prompts installed
+  [OK] Skills: 31 skills installed
+  [OK] Spark routing: lanes: frontier=`gpt-6-astra`, standard=`gpt-6-astra`, spark=`gpt-6-astra` (source: built-in default); Spark-lane native agent(s) wired: explore -> `gpt-6-astra`. If Spark quota is still unused, the leader may not be delegating read-only lookups to the Spark lane, or the Codex usage view may lag.
+  [!!] Legacy skill roots: 1 overlapping skill names between /Users/medha/.codex/skills and /Users/medha/.agents/skills; 1 differ in SKILL.md content; Codex Enable/Disable Skills may show duplicates until ~/.agents/skills is cleaned up
+  [OK] AGENTS.md: found OMX contract in /Users/medha/.codex/AGENTS.md
+  [OK] State dir: /Users/medha/Desktop/yc/kv_cache/.omx/state
+  [XX] State root/session binding: src=cwd-default;ptr=identity-indeterminate;binding check made no mutation;fix=clear or correct listed selectors;terminate only verified owner if necessary;relaunch;selected_session_json=session.json;bad_selectors=CODEX_SESSION_ID
+  [OK] Repo artifact ownership: repo-local .omx/.beads artifacts are writable by the current user
+  [OK] Credential provenance: user scope launches read credentials from the default Codex home
+  [OK] MCP Servers: 3 user-managed MCP server(s) preserved; first-party OMX MCP omitted by default
+  [OK] Prompt triage: config: enabled (default)
+
+Results: 19 passed, 1 warnings, 1 failed
+
+Review failed checks above. Follow the check-specific recovery guidance; inspect invalid or ambiguous hook documents manually because doctor will not modify them.

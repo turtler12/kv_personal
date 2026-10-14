@@ -1,0 +1,39 @@
+test_accepts_actual_upstream_configuration_types (test_connector.ConnectorTests.test_accepts_actual_upstream_configuration_types) ... Initializing KVConnectorBase_V1. This API is experimental and subject to change in the future as we iterate the design.
+ok
+test_accepts_only_the_exact_offline_target_snapshot_path (test_connector.ConnectorTests.test_accepts_only_the_exact_offline_target_snapshot_path) ... Initializing KVConnectorBase_V1. This API is experimental and subject to change in the future as we iterate the design.
+Initializing KVConnectorBase_V1. This API is experimental and subject to change in the future as we iterate the design.
+ok
+test_bad_safetensor_fails_only_affected_blocks_and_drains_report (test_connector.ConnectorTests.test_bad_safetensor_fails_only_affected_blocks_and_drains_report) ... Initializing KVConnectorBase_V1. This API is experimental and subject to change in the future as we iterate the design.
+ONETRIANGLE_IMPORT_FAILED request=req-1 error=malformed payload
+ok
+test_cross_family_profiles_bind_geometry_and_parallel_heads (test_connector.ConnectorTests.test_cross_family_profiles_bind_geometry_and_parallel_heads) ... Initializing KVConnectorBase_V1. This API is experimental and subject to change in the future as we iterate the design.
+Initializing KVConnectorBase_V1. This API is experimental and subject to change in the future as we iterate the design.
+Initializing KVConnectorBase_V1. This API is experimental and subject to change in the future as we iterate the design.
+Initializing KVConnectorBase_V1. This API is experimental and subject to change in the future as we iterate the design.
+Initializing KVConnectorBase_V1. This API is experimental and subject to change in the future as we iterate the design.
+Initializing KVConnectorBase_V1. This API is experimental and subject to change in the future as we iterate the design.
+Initializing KVConnectorBase_V1. This API is experimental and subject to change in the future as we iterate the design.
+Initializing KVConnectorBase_V1. This API is experimental and subject to change in the future as we iterate the design.
+Initializing KVConnectorBase_V1. This API is experimental and subject to change in the future as we iterate the design.
+Initializing KVConnectorBase_V1. This API is experimental and subject to change in the future as we iterate the design.
+Initializing KVConnectorBase_V1. This API is experimental and subject to change in the future as we iterate the design.
+Initializing KVConnectorBase_V1. This API is experimental and subject to change in the future as we iterate the design.
+ok
+test_cuda_ipc_requires_an_explicit_boolean_operator_flag (test_connector.ConnectorTests.test_cuda_ipc_requires_an_explicit_boolean_operator_flag) ... Initializing KVConnectorBase_V1. This API is experimental and subject to change in the future as we iterate the design.
+Initializing KVConnectorBase_V1. This API is experimental and subject to change in the future as we iterate the design.
+Initializing KVConnectorBase_V1. This API is experimental and subject to change in the future as we iterate the design.
+ok
+test_fatal_cuda_errors_are_not_misreported_as_recoverable_payload_errors (test_connector.ConnectorTests.test_fatal_cuda_errors_are_not_misreported_as_recoverable_payload_errors) ... Initializing KVConnectorBase_V1. This API is experimental and subject to change in the future as we iterate the design.
+ok
+test_register_rejects_missing_names_and_overlapping_views (test_connector.ConnectorTests.test_register_rejects_missing_names_and_overlapping_views) ... Initializing KVConnectorBase_V1. This API is experimental and subject to change in the future as we iterate the design.
+ok
+test_rejects_wrong_model_rope_quantization_and_allocation (test_connector.ConnectorTests.test_rejects_wrong_model_rope_quantization_and_allocation) ... Initializing KVConnectorBase_V1. This API is experimental and subject to change in the future as we iterate the design.
+Initializing KVConnectorBase_V1. This API is experimental and subject to change in the future as we iterate the design.
+Initializing KVConnectorBase_V1. This API is experimental and subject to change in the future as we iterate the design.
+Initializing KVConnectorBase_V1. This API is experimental and subject to change in the future as we iterate the design.
+ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.605s
+
+OK

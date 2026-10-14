@@ -1,0 +1,14 @@
+{
+  "budget_reservation_sha256": "1e69a5298cda25c866e0d956647b7a02af45d7d7b515aec1b1376b9a6f92d4c4",
+  "canonical_method_only": true,
+  "capacity_only": true,
+  "experiment_split_read": false,
+  "kind": "full_four_context_update_with_resident_moments",
+  "legacy_parity_claimed": false,
+  "parent_checkpoint_loaded": false,
+  "schema_version": "long-context-public-capacity/v2",
+  "scientific_quality_result": false,
+  "started": 1791520348.5087073,
+  "synthetic_cases_from_this_script_only": true,
+  "update": 2
+}

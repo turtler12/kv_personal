@@ -1,0 +1,19 @@
+{
+  "pid": 3056009,
+  "supervisor_pid": 3056003,
+  "gpus": [
+    3
+  ],
+  "command": [
+    "/home/ubuntu/dense-latent-replication-20261008/runtime/bin/python",
+    "-u",
+    "-m",
+    "dense_latent_replication.capacity",
+    "--models",
+    "/home/ubuntu/dense-latent-replication-20261008/models.json",
+    "--output",
+    "/home/ubuntu/dense-latent-replication-20261008/capacity-v004.json"
+  ],
+  "started": 1791498846.5781126,
+  "max_hours": 1.0
+}

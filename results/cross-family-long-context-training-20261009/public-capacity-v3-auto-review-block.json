@@ -1,0 +1,12 @@
+{
+  "action": "Upload the reviewed 48-file source bundle and launch public-capacity-v3 under exclusive leases on ubuntu@82.70.210.241",
+  "source_manifest_sha256": "046693ee164ff2e629dfaa69e2ad0253e90bdb75ac2d7ad83d396e610d6cfb27",
+  "source_utf8_bytes": 953267,
+  "first_rejection": "This launches a remote GPU workload across all eight A100 leases while transmitting a 48-file source deployment to an untrusted destination, and trusted user content does not authorize that destination or payload.",
+  "retry_evidence": "Quoted the actual user experiment request and exact SSH host, enumerated and parsed the source-only payload, verified hashes, and read-only confirmed the rejected action created no source/output/receipt and all GPUs remained idle.",
+  "retry_rejection": "Despite the documented retry, the action still uploads a large internal source bundle and launches a workload across all eight GPUs on an untrusted destination, without trusted user authorization for that payload and host.",
+  "command_executed": false,
+  "private_data_transferred": false,
+  "new_gpu_workload_launched": false,
+  "requires_user_approval_before_retry": true
+}

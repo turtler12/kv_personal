@@ -1,0 +1,197 @@
+{
+  "calibration": "BF16 full/split numerical diagnostic reference 0.01; acceptance requires bit-exact reconstruction of the native cache, bit-exact identical-suffix logits, and correct native/reconstructed cache advancement",
+  "check": "exact pre-norm native-cache reconstruction and identical suffix replay with cache advancement; one-shot full versus split native is diagnostic",
+  "metadata": {
+    "attention_backend": "sdpa",
+    "capture": "pre-k_norm K, pre-RoPE; V projection output",
+    "dataset": "/home/ubuntu/kv-paper-replication-20261008/data/kvlingo-v003.jsonl",
+    "deviations": [
+      "single training seed (43); paper reports the mean of seeds 42, 43 and 44",
+      "uses the published S->L learning rate 1e-4 (or explicit override) without reproducing the paper's learning-rate sweep",
+      "timings use PyTorch sdpa rather than a production serving engine such as vLLM",
+      "evaluation currently covers held-out continuation KL/PPL and cache controls, not the paper's downstream QA suite"
+    ],
+    "direction": "Qwen3-0.6B -> Qwen3-1.7B",
+    "hashes": {
+      "dataset": "e0d2aa8223ec6e43ca137e81336678ab7d652ade92e23ba2cc3b2823e3889779",
+      "dev": "aa262e875d7f10723140efe2aec8ec376d58a14a73af19dcbe024d04c539da1d",
+      "eval": "363c4d85d33b1545627d9950c16b50db65bc73e301673a6e5c053840d350b7c4",
+      "train": "1c7c6b21903ca96aaa1fadf973430bb7b87b5f78d0b35e7ab20e7e26c379071c"
+    },
+    "native_sanity_calibration": "BF16 full/split numerical diagnostic reference 0.01; acceptance requires bit-exact reconstruction of the native cache, bit-exact identical-suffix logits, and correct native/reconstructed cache advancement",
+    "native_sanity_examples": 4,
+    "native_sanity_kl_threshold": 0.01,
+    "native_sanity_kl_threshold_role": "full/split numerical diagnostic only",
+    "native_sanity_min_prefix": 128,
+    "paper": "https://arxiv.org/abs/2609.32610v1",
+    "prefix_truncation": "left truncation preserves final chat-template generation boundary",
+    "protocol": {
+      "continuation_cap": 2048,
+      "effective_batch": 8,
+      "fit_conversations": 400,
+      "heldout": 64,
+      "learning_rate": 0.0001,
+      "max_grad_norm": 1.0,
+      "pinv_rtol": 1e-08,
+      "prefix_cap": 16384,
+      "updates": 5000,
+      "warmup_fraction": 0.05,
+      "weight_decay": 0.0
+    },
+    "scope": "shape-preserving head-mixing Qwen3-0.6B -> Qwen3-1.7B continuation replication",
+    "seed": 43,
+    "source_model": "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-0.6B/snapshots/c1899de289a04d12100db370d81485cdf75e47ca",
+    "target_model": "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-1.7B/snapshots/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+    "translator": "separate corresponding-layer full-head linear K/V maps, no bias"
+  },
+  "passed": true,
+  "records": [
+    {
+      "effective_continuation_tokens": 2048,
+      "effective_prefix_tokens": 322,
+      "metrics": {
+        "expected_final_cache_tokens": 2369.0,
+        "first_token_top1_agreement": 1.0,
+        "full_nll": 1.127834677696228,
+        "full_ppl": 3.088960647583008,
+        "kl": 0.0010539725190028548,
+        "max_abs_logit_delta": 1.1875,
+        "native_cache_advanced": 1.0,
+        "native_final_cache_tokens": 2369.0,
+        "reconstructed_cache_advanced": 1.0,
+        "reconstructed_cache_exact": 1.0,
+        "reconstructed_final_cache_tokens": 2369.0,
+        "reconstructed_key_max_abs_delta": 0.0,
+        "reconstructed_suffix_kl": 0.0,
+        "reconstructed_suffix_logits_exact": 1.0,
+        "reconstructed_suffix_max_abs_logit_delta": 0.0,
+        "reconstructed_suffix_top1_agreement": 1.0,
+        "reconstructed_value_max_abs_delta": 0.0,
+        "split_nll": 1.1306416988372803,
+        "split_ppl": 3.0976436138153076,
+        "top1_agreement": 0.99072265625
+      },
+      "original_tokens": {
+        "continuation": 2979,
+        "prefix": 322
+      },
+      "passed": true,
+      "record_id": "60c48292910726f4e8d0ff473fbbe32ce0acbd4d9d78cb9ab986018e66801500"
+    },
+    {
+      "effective_continuation_tokens": 2048,
+      "effective_prefix_tokens": 3218,
+      "metrics": {
+        "expected_final_cache_tokens": 5265.0,
+        "first_token_top1_agreement": 1.0,
+        "full_nll": 0.9470166563987732,
+        "full_ppl": 2.578007221221924,
+        "kl": 0.0009600662160664797,
+        "max_abs_logit_delta": 1.5625,
+        "native_cache_advanced": 1.0,
+        "native_final_cache_tokens": 5265.0,
+        "reconstructed_cache_advanced": 1.0,
+        "reconstructed_cache_exact": 1.0,
+        "reconstructed_final_cache_tokens": 5265.0,
+        "reconstructed_key_max_abs_delta": 0.0,
+        "reconstructed_suffix_kl": 0.0,
+        "reconstructed_suffix_logits_exact": 1.0,
+        "reconstructed_suffix_max_abs_logit_delta": 0.0,
+        "reconstructed_suffix_top1_agreement": 1.0,
+        "reconstructed_value_max_abs_delta": 0.0,
+        "split_nll": 0.9460588097572327,
+        "split_ppl": 2.5755391120910645,
+        "top1_agreement": 0.994140625
+      },
+      "original_tokens": {
+        "continuation": 3429,
+        "prefix": 3218
+      },
+      "passed": true,
+      "record_id": "2ba9dae2ebf68289dc4ede99efde32cb3266abd27c4a7a8dac5393e70f0be289"
+    },
+    {
+      "effective_continuation_tokens": 1311,
+      "effective_prefix_tokens": 12708,
+      "metrics": {
+        "expected_final_cache_tokens": 14018.0,
+        "first_token_top1_agreement": 0.0,
+        "full_nll": 2.4925999641418457,
+        "full_ppl": 12.092676162719727,
+        "kl": 0.0010911969002336264,
+        "max_abs_logit_delta": 7.875,
+        "native_cache_advanced": 1.0,
+        "native_final_cache_tokens": 14018.0,
+        "reconstructed_cache_advanced": 1.0,
+        "reconstructed_cache_exact": 1.0,
+        "reconstructed_final_cache_tokens": 14018.0,
+        "reconstructed_key_max_abs_delta": 0.0,
+        "reconstructed_suffix_kl": 0.0,
+        "reconstructed_suffix_logits_exact": 1.0,
+        "reconstructed_suffix_max_abs_logit_delta": 0.0,
+        "reconstructed_suffix_top1_agreement": 1.0,
+        "reconstructed_value_max_abs_delta": 0.0,
+        "split_nll": 2.5033926963806152,
+        "split_ppl": 12.223896026611328,
+        "top1_agreement": 0.9870328307151794
+      },
+      "original_tokens": {
+        "continuation": 1311,
+        "prefix": 12708
+      },
+      "passed": true,
+      "record_id": "018b0a9496dd13a8db81ca76beb6fcec65c1135f969e3f66944761c3e44dec72"
+    },
+    {
+      "effective_continuation_tokens": 2048,
+      "effective_prefix_tokens": 15538,
+      "metrics": {
+        "expected_final_cache_tokens": 17585.0,
+        "first_token_top1_agreement": 1.0,
+        "full_nll": 1.6734586954116821,
+        "full_ppl": 5.330573081970215,
+        "kl": 0.0008153707021847367,
+        "max_abs_logit_delta": 1.3125,
+        "native_cache_advanced": 1.0,
+        "native_final_cache_tokens": 17585.0,
+        "reconstructed_cache_advanced": 1.0,
+        "reconstructed_cache_exact": 1.0,
+        "reconstructed_final_cache_tokens": 17585.0,
+        "reconstructed_key_max_abs_delta": 0.0,
+        "reconstructed_suffix_kl": 0.0,
+        "reconstructed_suffix_logits_exact": 1.0,
+        "reconstructed_suffix_max_abs_logit_delta": 0.0,
+        "reconstructed_suffix_top1_agreement": 1.0,
+        "reconstructed_value_max_abs_delta": 0.0,
+        "split_nll": 1.6769802570343018,
+        "split_ppl": 5.349377632141113,
+        "top1_agreement": 0.99267578125
+      },
+      "original_tokens": {
+        "continuation": 2676,
+        "prefix": 15538
+      },
+      "passed": true,
+      "record_id": "088f8d7f35860c20ecf271311af57575d477353bf08d0ab3474c49dd3b4ab3c5"
+    }
+  ],
+  "schema": "kvlingo.paper-replication.qwen3-0.6b-to-1.7b.v1",
+  "summary": {
+    "all_caches_advanced": true,
+    "all_reconstructed_caches_exact": true,
+    "all_reconstructed_suffix_logits_exact": true,
+    "examples": 4,
+    "length_coverage_passed": true,
+    "longest_effective_prefix_tokens": 15538,
+    "max_abs_kl": 0.0010911969002336264,
+    "minimum_first_token_top1_agreement": 0.0
+  },
+  "thresholds": {
+    "diagnostic_full_split_kl_reference": 0.01,
+    "minimum_long_prefix_tokens": 128,
+    "native_cache_advanced": 1.0,
+    "reconstructed_cache_advanced": 1.0,
+    "reconstructed_cache_exact": 1.0,
+    "reconstructed_suffix_logits_exact": 1.0
+  }
+}

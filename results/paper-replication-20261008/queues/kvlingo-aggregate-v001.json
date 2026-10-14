@@ -1,0 +1,80 @@
+{
+  "command": [
+    "/home/ubuntu/kv-paper-replication-20261008/runtime/bin/python",
+    "-u",
+    "/home/ubuntu/kv-paper-replication-20261008/benchmark-v003/benchmark_arc.py",
+    "aggregate",
+    "--reports",
+    "/home/ubuntu/kv-paper-replication-20261008/runs/kvlingo-paper-seed42-v002/arc-report.json",
+    "/home/ubuntu/kv-paper-replication-20261008/runs/kvlingo-paper-seed43-v002/arc-report.json",
+    "/home/ubuntu/kv-paper-replication-20261008/runs/kvlingo-paper-seed44-v002/arc-report.json",
+    "--output",
+    "/home/ubuntu/kv-paper-replication-20261008/runs/kvlingo-three-seed-arc-v001.json"
+  ],
+  "created": 1791499481.148379,
+  "last_inspection": {
+    "failed": false,
+    "json_prerequisites": [
+      {
+        "exists": true,
+        "expected": [
+          {
+            "json_path": "complete",
+            "matched": false,
+            "observed": [],
+            "value": true
+          }
+        ],
+        "path": "/home/ubuntu/kv-paper-replication-20261008/runs/kvlingo-paper-gpu0-v002/pipeline.json",
+        "ready": false
+      },
+      {
+        "exists": false,
+        "expected": [],
+        "path": "/home/ubuntu/kv-paper-replication-20261008/jobs/kvlingo-paper-gpu0-v002/exit.json",
+        "ready": false
+      },
+      {
+        "exists": true,
+        "expected": [
+          {
+            "json_path": "complete",
+            "matched": false,
+            "observed": [],
+            "value": true
+          }
+        ],
+        "path": "/home/ubuntu/kv-paper-replication-20261008/runs/kvlingo-paper-gpu1-v002/pipeline.json",
+        "ready": false
+      },
+      {
+        "exists": false,
+        "expected": [],
+        "path": "/home/ubuntu/kv-paper-replication-20261008/jobs/kvlingo-paper-gpu1-v002/exit.json",
+        "ready": false
+      }
+    ],
+    "known_failures": [],
+    "ready": false,
+    "required_files": [
+      {
+        "exists": false,
+        "path": "/home/ubuntu/kv-paper-replication-20261008/runs/kvlingo-paper-seed42-v002/arc-report.json"
+      },
+      {
+        "exists": false,
+        "path": "/home/ubuntu/kv-paper-replication-20261008/runs/kvlingo-paper-seed43-v002/arc-report.json"
+      },
+      {
+        "exists": false,
+        "path": "/home/ubuntu/kv-paper-replication-20261008/runs/kvlingo-paper-seed44-v002/arc-report.json"
+      }
+    ]
+  },
+  "phase": "waiting",
+  "polls": 7,
+  "schema": "paper-replication-run-after.v1",
+  "spec_path": "/home/ubuntu/kv-paper-replication-20261008/specs/kvlingo-aggregate-after-v001.json",
+  "spec_sha256": "4d4059e5f00bb4bab614095bd0fd1e714b69c5e4d61d2e6e05a9735290d31e5e",
+  "updated": 1791499841.61515
+}

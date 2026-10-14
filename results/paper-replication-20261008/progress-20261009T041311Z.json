@@ -1,0 +1,499 @@
+{
+  "utc": "2026-10-09T04:13:11.853378+00:00",
+  "host": "68.209.74.213",
+  "runs": {
+    "42": {
+      "reports": {
+        "evaluation.json": {
+          "examples": 64,
+          "raw": {
+            "continuation_tokens": 71374,
+            "full_native_nll_example_mean": 1.894920579623431,
+            "full_native_ppl_example_mean": 9.875259364023805,
+            "full_native_split_kl": 0.0009982739165934618,
+            "kl": 0.09609087237913627,
+            "native_nll_example_mean": 1.8952401909045875,
+            "native_nll_token_weighted": 1.768584246151428,
+            "native_ppl": 5.862547559014973,
+            "native_ppl_example_mean": 9.911184202879667,
+            "native_ppl_from_example_mean_nll": 6.654146478165673,
+            "native_reinjection_kl": 0,
+            "translated_nll_example_mean": 1.7489576446823776,
+            "translated_nll_token_weighted": 1.6927364362316013,
+            "translated_ppl": 5.43433107777133,
+            "translated_ppl_example_mean": 8.25686040893197,
+            "translated_ppl_from_example_mean_nll": 5.748607460420834
+          },
+          "sanity": {
+            "all_full_native_split_first_token_top1_agree": false,
+            "all_native_and_reconstructed_caches_advanced": true,
+            "all_native_cache_controls_passed": true,
+            "all_reconstructed_caches_exact": true,
+            "all_reconstructed_suffix_logits_exact": true,
+            "all_suffix_calls_consumed_cache": true,
+            "full_native_split_max_abs_logit_delta": 7.640625,
+            "full_native_split_max_kl": 0.00266593461856246,
+            "full_native_split_top1_agreement": 0.989822655916214,
+            "native_reinjection_max_kl": 0,
+            "native_split_kl_threshold": 0.01,
+            "native_split_kl_threshold_is_diagnostic": true
+          }
+        },
+        "arc-report.json": {
+          "case_count": 1172,
+          "scores": {
+            "accuracy": {
+              "mapped": 0.4991467576791809,
+              "native": 0.6663822525597269
+            },
+            "bootstrap": {
+              "samples": 10000,
+              "seed": 42
+            },
+            "count": 1172,
+            "mapped_minus_native": -0.16723549488054607,
+            "mapped_minus_native_paired_bootstrap_95_ci": [
+              -0.20051194539249148,
+              -0.13310580204778158
+            ],
+            "parse_status": {
+              "mapped": {
+                "parsed": 1172
+              },
+              "native": {
+                "parsed": 1172
+              }
+            }
+          }
+        }
+      },
+      "latest_training_metric": {
+        "attempt_id": "bc043d1199ef49caa5c4d369949db032",
+        "continuation_tokens": 8019,
+        "elapsed_seconds": 18970.140627001878,
+        "examples": 8,
+        "full_vocab_kl": 0.06288177566602826,
+        "gradient_norm_before_clip": 0.3724859654903412,
+        "learning_rate": 0,
+        "progress": 1,
+        "resumed_from_update": 0,
+        "schema": "kvlingo.paper-replication.qwen3-0.6b-to-1.7b.v1",
+        "stream_cursor": 8800,
+        "timestamp": "2026-10-09T04:02:39.049685+00:00",
+        "update": 5000,
+        "updates_total": 5000
+      }
+    },
+    "43": {
+      "reports": {
+        "evaluation.json": {
+          "examples": 64,
+          "raw": {
+            "continuation_tokens": 71374,
+            "full_native_nll_example_mean": 1.894920579623431,
+            "full_native_ppl_example_mean": 9.875259364023805,
+            "full_native_split_kl": 0.0009982739165934618,
+            "kl": 0.09910996997496113,
+            "native_nll_example_mean": 1.8952401909045875,
+            "native_nll_token_weighted": 1.768584246151428,
+            "native_ppl": 5.862547559014973,
+            "native_ppl_example_mean": 9.911184202879667,
+            "native_ppl_from_example_mean_nll": 6.654146478165673,
+            "native_reinjection_kl": 0,
+            "translated_nll_example_mean": 1.75055179791525,
+            "translated_nll_token_weighted": 1.6925608254861602,
+            "translated_ppl": 5.433376834629915,
+            "translated_ppl_example_mean": 8.331498876214027,
+            "translated_ppl_from_example_mean_nll": 5.757778930010019
+          },
+          "sanity": {
+            "all_full_native_split_first_token_top1_agree": false,
+            "all_native_and_reconstructed_caches_advanced": true,
+            "all_native_cache_controls_passed": true,
+            "all_reconstructed_caches_exact": true,
+            "all_reconstructed_suffix_logits_exact": true,
+            "all_suffix_calls_consumed_cache": true,
+            "full_native_split_max_abs_logit_delta": 7.640625,
+            "full_native_split_max_kl": 0.00266593461856246,
+            "full_native_split_top1_agreement": 0.989822655916214,
+            "native_reinjection_max_kl": 0,
+            "native_split_kl_threshold": 0.01,
+            "native_split_kl_threshold_is_diagnostic": true
+          }
+        },
+        "arc-report.json": {
+          "case_count": 1172,
+          "scores": {
+            "accuracy": {
+              "mapped": 0.507679180887372,
+              "native": 0.6663822525597269
+            },
+            "bootstrap": {
+              "samples": 10000,
+              "seed": 42
+            },
+            "count": 1172,
+            "mapped_minus_native": -0.15870307167235495,
+            "mapped_minus_native_paired_bootstrap_95_ci": [
+              -0.19368600682593856,
+              -0.12286689419795221
+            ],
+            "parse_status": {
+              "mapped": {
+                "parsed": 1172
+              },
+              "native": {
+                "parsed": 1172
+              }
+            }
+          }
+        }
+      },
+      "latest_training_metric": {
+        "attempt_id": "2e3c9f893c564e0684a8ccc1dc2a4727",
+        "continuation_tokens": 8685,
+        "elapsed_seconds": 18934.979645269923,
+        "examples": 8,
+        "full_vocab_kl": 0.057843121176119894,
+        "gradient_norm_before_clip": 0.18824970722198486,
+        "learning_rate": 0,
+        "progress": 1,
+        "resumed_from_update": 0,
+        "schema": "kvlingo.paper-replication.qwen3-0.6b-to-1.7b.v1",
+        "stream_cursor": 8800,
+        "timestamp": "2026-10-09T04:02:06.294189+00:00",
+        "update": 5000,
+        "updates_total": 5000
+      }
+    },
+    "44": {
+      "reports": {},
+      "latest_training_metric": {
+        "attempt_id": "140d5fe52ff64ae3b43c532267d064e9",
+        "continuation_tokens": 7454,
+        "elapsed_seconds": 185.50403273571283,
+        "examples": 8,
+        "full_vocab_kl": 0.5329533219337463,
+        "gradient_norm_before_clip": 1.296553134918213,
+        "learning_rate": 0.00002,
+        "progress": 0.0098,
+        "resumed_from_update": 0,
+        "schema": "kvlingo.paper-replication.qwen3-0.6b-to-1.7b.v1",
+        "stream_cursor": 392,
+        "timestamp": "2026-10-09T04:13:09.527840+00:00",
+        "update": 49,
+        "updates_total": 5000
+      }
+    }
+  },
+  "jobs": {
+    "0": {
+      "launch": {
+        "pid": 1916159,
+        "supervisor_pid": 1916154,
+        "gpus": [
+          0
+        ],
+        "command": [
+          "/home/ubuntu/kv-paper-replication-20261008/runtime/bin/python",
+          "-u",
+          "/home/ubuntu/kv-paper-replication-20261008/benchmark-v003/run_pipeline.py",
+          "--spec",
+          "/home/ubuntu/kv-paper-replication-20261008/specs/kvlingo-paper-gpu0-v002.json",
+          "--output",
+          "/home/ubuntu/kv-paper-replication-20261008/runs/kvlingo-paper-gpu0-v002"
+        ],
+        "started": 1791499475.2989447,
+        "max_hours": 36
+      },
+      "pipeline": {
+        "spec_sha256": "1d21d1cfdbfcb0e8212ded7ae13ce6f53afb5649dcefe80702df961ddffd7f5b",
+        "started": 1791499475.3204184,
+        "phases": [
+          {
+            "name": "seed42-training",
+            "command": [
+              "/home/ubuntu/kv-paper-replication-20261008/runtime/bin/python",
+              "-u",
+              "/home/ubuntu/kv-paper-replication-20261008/src-v005/kvlingo.py",
+              "run",
+              "--source-model",
+              "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-0.6B/snapshots/c1899de289a04d12100db370d81485cdf75e47ca",
+              "--target-model",
+              "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-1.7B/snapshots/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+              "--dataset",
+              "/home/ubuntu/kv-paper-replication-20261008/data/kvlingo-v003.jsonl",
+              "--output",
+              "/home/ubuntu/kv-paper-replication-20261008/runs/kvlingo-paper-seed42-v002",
+              "--seed",
+              "42",
+              "--save-every",
+              "25",
+              "--dataset-sha256",
+              "e0d2aa8223ec6e43ca137e81336678ab7d652ade92e23ba2cc3b2823e3889779",
+              "--train-sha256",
+              "1c7c6b21903ca96aaa1fadf973430bb7b87b5f78d0b35e7ab20e7e26c379071c",
+              "--dev-sha256",
+              "aa262e875d7f10723140efe2aec8ec376d58a14a73af19dcbe024d04c539da1d",
+              "--eval-sha256",
+              "363c4d85d33b1545627d9950c16b50db65bc73e301673a6e5c053840d350b7c4"
+            ],
+            "started": 1791499475.3204212,
+            "finished": 1791518773.5291786,
+            "exit_code": 0,
+            "missing_outputs": []
+          },
+          {
+            "name": "seed42-arc",
+            "command": [
+              "/home/ubuntu/kv-paper-replication-20261008/runtime/bin/python",
+              "-u",
+              "/home/ubuntu/kv-paper-replication-20261008/benchmark-v003/benchmark_arc.py",
+              "run",
+              "--cases",
+              "/home/ubuntu/kv-paper-replication-20261008/data/arc-challenge-v002.jsonl",
+              "--manifest",
+              "/home/ubuntu/kv-paper-replication-20261008/data/arc-challenge-v002.manifest.json",
+              "--checkpoint",
+              "/home/ubuntu/kv-paper-replication-20261008/runs/kvlingo-paper-seed42-v002/stage2-last.pt",
+              "--source-model",
+              "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-0.6B/snapshots/c1899de289a04d12100db370d81485cdf75e47ca",
+              "--target-model",
+              "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-1.7B/snapshots/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+              "--output",
+              "/home/ubuntu/kv-paper-replication-20261008/runs/kvlingo-paper-seed42-v002/arc-predictions.jsonl",
+              "--report",
+              "/home/ubuntu/kv-paper-replication-20261008/runs/kvlingo-paper-seed42-v002/arc-report.json",
+              "--max-new-tokens",
+              "1024"
+            ],
+            "started": 1791518773.5294983,
+            "finished": 1791518890.5592208,
+            "exit_code": 0,
+            "missing_outputs": []
+          },
+          {
+            "name": "seed44-training",
+            "command": [
+              "/home/ubuntu/kv-paper-replication-20261008/runtime/bin/python",
+              "-u",
+              "/home/ubuntu/kv-paper-replication-20261008/src-v005/kvlingo.py",
+              "run",
+              "--source-model",
+              "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-0.6B/snapshots/c1899de289a04d12100db370d81485cdf75e47ca",
+              "--target-model",
+              "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-1.7B/snapshots/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+              "--dataset",
+              "/home/ubuntu/kv-paper-replication-20261008/data/kvlingo-v003.jsonl",
+              "--output",
+              "/home/ubuntu/kv-paper-replication-20261008/runs/kvlingo-paper-seed44-v002",
+              "--seed",
+              "44",
+              "--save-every",
+              "25",
+              "--dataset-sha256",
+              "e0d2aa8223ec6e43ca137e81336678ab7d652ade92e23ba2cc3b2823e3889779",
+              "--train-sha256",
+              "1c7c6b21903ca96aaa1fadf973430bb7b87b5f78d0b35e7ab20e7e26c379071c",
+              "--dev-sha256",
+              "aa262e875d7f10723140efe2aec8ec376d58a14a73af19dcbe024d04c539da1d",
+              "--eval-sha256",
+              "363c4d85d33b1545627d9950c16b50db65bc73e301673a6e5c053840d350b7c4"
+            ],
+            "started": 1791518890.5595963
+          }
+        ]
+      },
+      "exit": null
+    },
+    "1": {
+      "launch": {
+        "pid": 1916196,
+        "supervisor_pid": 1916191,
+        "gpus": [
+          1
+        ],
+        "command": [
+          "/home/ubuntu/kv-paper-replication-20261008/runtime/bin/python",
+          "-u",
+          "/home/ubuntu/kv-paper-replication-20261008/benchmark-v003/run_pipeline.py",
+          "--spec",
+          "/home/ubuntu/kv-paper-replication-20261008/specs/kvlingo-paper-gpu1-v002.json",
+          "--output",
+          "/home/ubuntu/kv-paper-replication-20261008/runs/kvlingo-paper-gpu1-v002"
+        ],
+        "started": 1791499478.13795,
+        "max_hours": 24
+      },
+      "pipeline": {
+        "spec_sha256": "7928ab4d0077984112c5c13ab4f97fdb64deb9226cc922bc6488f815e923a431",
+        "started": 1791499478.1604881,
+        "phases": [
+          {
+            "name": "seed43-training",
+            "command": [
+              "/home/ubuntu/kv-paper-replication-20261008/runtime/bin/python",
+              "-u",
+              "/home/ubuntu/kv-paper-replication-20261008/src-v005/kvlingo.py",
+              "run",
+              "--source-model",
+              "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-0.6B/snapshots/c1899de289a04d12100db370d81485cdf75e47ca",
+              "--target-model",
+              "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-1.7B/snapshots/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+              "--dataset",
+              "/home/ubuntu/kv-paper-replication-20261008/data/kvlingo-v003.jsonl",
+              "--output",
+              "/home/ubuntu/kv-paper-replication-20261008/runs/kvlingo-paper-seed43-v002",
+              "--seed",
+              "43",
+              "--save-every",
+              "25",
+              "--dataset-sha256",
+              "e0d2aa8223ec6e43ca137e81336678ab7d652ade92e23ba2cc3b2823e3889779",
+              "--train-sha256",
+              "1c7c6b21903ca96aaa1fadf973430bb7b87b5f78d0b35e7ab20e7e26c379071c",
+              "--dev-sha256",
+              "aa262e875d7f10723140efe2aec8ec376d58a14a73af19dcbe024d04c539da1d",
+              "--eval-sha256",
+              "363c4d85d33b1545627d9950c16b50db65bc73e301673a6e5c053840d350b7c4"
+            ],
+            "started": 1791499478.160491,
+            "finished": 1791518740.3367236,
+            "exit_code": 0,
+            "missing_outputs": []
+          },
+          {
+            "name": "seed43-arc",
+            "command": [
+              "/home/ubuntu/kv-paper-replication-20261008/runtime/bin/python",
+              "-u",
+              "/home/ubuntu/kv-paper-replication-20261008/benchmark-v003/benchmark_arc.py",
+              "run",
+              "--cases",
+              "/home/ubuntu/kv-paper-replication-20261008/data/arc-challenge-v002.jsonl",
+              "--manifest",
+              "/home/ubuntu/kv-paper-replication-20261008/data/arc-challenge-v002.manifest.json",
+              "--checkpoint",
+              "/home/ubuntu/kv-paper-replication-20261008/runs/kvlingo-paper-seed43-v002/stage2-last.pt",
+              "--source-model",
+              "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-0.6B/snapshots/c1899de289a04d12100db370d81485cdf75e47ca",
+              "--target-model",
+              "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-1.7B/snapshots/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+              "--output",
+              "/home/ubuntu/kv-paper-replication-20261008/runs/kvlingo-paper-seed43-v002/arc-predictions.jsonl",
+              "--report",
+              "/home/ubuntu/kv-paper-replication-20261008/runs/kvlingo-paper-seed43-v002/arc-report.json",
+              "--max-new-tokens",
+              "1024"
+            ],
+            "started": 1791518740.3371007,
+            "finished": 1791518857.9189956,
+            "exit_code": 0,
+            "missing_outputs": []
+          }
+        ],
+        "finished": 1791518857.919334,
+        "complete": true
+      },
+      "exit": {
+        "exit_code": 0,
+        "reason": "child-exited",
+        "finished": 1791518857.9298391
+      }
+    }
+  },
+  "aggregate": {
+    "command": [
+      "/home/ubuntu/kv-paper-replication-20261008/runtime/bin/python",
+      "-u",
+      "/home/ubuntu/kv-paper-replication-20261008/benchmark-v003/benchmark_arc.py",
+      "aggregate",
+      "--reports",
+      "/home/ubuntu/kv-paper-replication-20261008/runs/kvlingo-paper-seed42-v002/arc-report.json",
+      "/home/ubuntu/kv-paper-replication-20261008/runs/kvlingo-paper-seed43-v002/arc-report.json",
+      "/home/ubuntu/kv-paper-replication-20261008/runs/kvlingo-paper-seed44-v002/arc-report.json",
+      "--output",
+      "/home/ubuntu/kv-paper-replication-20261008/runs/kvlingo-three-seed-arc-v001.json"
+    ],
+    "created": 1791499481.148379,
+    "last_inspection": {
+      "failed": false,
+      "json_prerequisites": [
+        {
+          "exists": true,
+          "expected": [
+            {
+              "json_path": "complete",
+              "matched": false,
+              "observed": [],
+              "value": true
+            }
+          ],
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/kvlingo-paper-gpu0-v002/pipeline.json",
+          "ready": false
+        },
+        {
+          "exists": false,
+          "expected": [],
+          "path": "/home/ubuntu/kv-paper-replication-20261008/jobs/kvlingo-paper-gpu0-v002/exit.json",
+          "ready": false
+        },
+        {
+          "exists": true,
+          "expected": [
+            {
+              "json_path": "complete",
+              "matched": true,
+              "observed": [
+                true
+              ],
+              "value": true
+            }
+          ],
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/kvlingo-paper-gpu1-v002/pipeline.json",
+          "ready": true
+        },
+        {
+          "exists": true,
+          "expected": [
+            {
+              "json_path": "exit_code",
+              "matched": true,
+              "observed": [
+                0
+              ],
+              "value": 0
+            }
+          ],
+          "path": "/home/ubuntu/kv-paper-replication-20261008/jobs/kvlingo-paper-gpu1-v002/exit.json",
+          "ready": true
+        }
+      ],
+      "known_failures": [],
+      "ready": false,
+      "required_files": [
+        {
+          "exists": true,
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/kvlingo-paper-seed42-v002/arc-report.json"
+        },
+        {
+          "exists": true,
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/kvlingo-paper-seed43-v002/arc-report.json"
+        },
+        {
+          "exists": false,
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/kvlingo-paper-seed44-v002/arc-report.json"
+        }
+      ]
+    },
+    "phase": "waiting",
+    "polls": 329,
+    "schema": "paper-replication-run-after.v1",
+    "spec_path": "/home/ubuntu/kv-paper-replication-20261008/specs/kvlingo-aggregate-after-v001.json",
+    "spec_sha256": "4d4059e5f00bb4bab614095bd0fd1e714b69c5e4d61d2e6e05a9735290d31e5e",
+    "updated": 1791519184.8194203
+  },
+  "gpu": "0, 41871, [N/A]\n1, 1, [N/A]\n",
+  "no_handoff_intent": true,
+  "no_handoff_receipt": true
+}

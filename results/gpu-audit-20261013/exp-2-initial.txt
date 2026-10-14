@@ -1,0 +1,14 @@
+Warning: Permanently added '192.222.53.65' (ED25519) to the list of known hosts.
+Tue Oct 13 21:43:22 UTC 2026
+index, uuid, name, memory.used [MiB], memory.total [MiB], utilization.gpu [%]
+0, GPU-0cc3e1fd-9e22-45c4-56ea-9ff81a2b2749, NVIDIA H100 80GB HBM3, 0 MiB, 81559 MiB, 0 %
+1, GPU-b343f1fd-5b30-1af8-96e6-822703274eb7, NVIDIA H100 80GB HBM3, 0 MiB, 81559 MiB, 0 %
+2, GPU-ed3519cc-01a1-7bb4-f206-ae4d86d3bc45, NVIDIA H100 80GB HBM3, 0 MiB, 81559 MiB, 0 %
+3, GPU-d4d665a4-7199-51b7-49b1-9a84d4229647, NVIDIA H100 80GB HBM3, 0 MiB, 81559 MiB, 0 %
+gpu_uuid, pid, process_name, used_gpu_memory [MiB]
+   2053       1  163971 /usr/bin/python3 /usr/bin/glances -s -B 127.0.0.1
+   2070       1  163971 /usr/bin/python3 /usr/bin/networkd-dispatcher --run-startup-triggers
+   2287       1  163971 /usr/bin/python3 /usr/share/unattended-upgrades/unattended-upgrade-shutdown --wait-for-signal
+   2959       1  163966 /home/ubuntu/.local/pipx/venvs/jupyter-core/bin/python /home/ubuntu/.local/pipx/venvs/jupyter-core/bin/jupyter-lab --config /home/ubuntu/.jupyter/jupyter_config.py
+  19673   19593       0 bash -c date -u; nvidia-smi --query-gpu=index,uuid,name,memory.used,memory.total,utilization.gpu --format=csv; nvidia-smi --query-compute-apps=gpu_uuid,pid,process_name,used_gpu_memory --format=csv; ps -eo pid,ppid,etimes,args --width 1000 | grep -E "python|supervis|torch|vllm|tmux" | head -80
+  19680   19673       0 grep -E python|supervis|torch|vllm|tmux

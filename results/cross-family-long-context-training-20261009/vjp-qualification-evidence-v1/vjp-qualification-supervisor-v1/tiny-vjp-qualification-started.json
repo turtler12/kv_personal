@@ -1,0 +1,14 @@
+{
+  "command": [
+    "/home/ubuntu/cross-family-long-context-training-20261009/runtime-v3/bin/python",
+    "/home/ubuntu/cross-family-long-context-training-20261009/vjp-qualification-src-v1/vjp_qualification_runner_v1.py",
+    "--output",
+    "/home/ubuntu/cross-family-long-context-training-20261009/vjp-qualification-v1",
+    "--canonical-qualified-done",
+    "/home/ubuntu/cross-family-long-context-training-20261009/canonical-qualification-v3/DONE.json",
+    "--capacity-v7-failed",
+    "/home/ubuntu/cross-family-long-context-training-20261009/public-capacity-v7/FAILED.json"
+  ],
+  "pid": 71976,
+  "started": 1791620897.9991868
+}

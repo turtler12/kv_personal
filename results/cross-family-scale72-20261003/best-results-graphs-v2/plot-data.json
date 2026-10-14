@@ -1,0 +1,184 @@
+{
+  "checkpoint_sha256": "6862f4c1a5b83dfe325a73ba066155d4b8ba02c0af4d4667dcfe47124f03cad2",
+  "datasets": [
+    {
+      "study": "original_final",
+      "token_geometry": "Nominal target prefix length",
+      "quality_acceptance_passed": true,
+      "canonical_audit": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-scale72-20261003/remote-evidence/expanded-facts-fresh-final-v1/independent-final-validation.json",
+      "canonical_audit_sha256": "95ed1757972c13601fe4544726913eb216619ad412a553c92d5b09138a243ca9",
+      "output_rows_sha256": "6a18d671b876d7748d81e20144592398f413b825f15e0e79344659987d2c4177",
+      "points": [
+        {
+          "length": 1024,
+          "arms": {
+            "native": {
+              "correct": 64,
+              "cases": 64,
+              "accuracy_percent": 100.0,
+              "median_first_logit_seconds": 0.2526493875775486
+            },
+            "sparse": {
+              "correct": 63,
+              "cases": 64,
+              "accuracy_percent": 98.4375,
+              "median_first_logit_seconds": 0.13059912575408816
+            }
+          },
+          "median_paired_reduction_percent": 48.30449449834107,
+          "paired_reduction_95pct_case_bootstrap_ci": [
+            48.262431058195745,
+            48.392204742562036
+          ]
+        },
+        {
+          "length": 2048,
+          "arms": {
+            "native": {
+              "correct": 64,
+              "cases": 64,
+              "accuracy_percent": 100.0,
+              "median_first_logit_seconds": 0.5137513165827841
+            },
+            "sparse": {
+              "correct": 63,
+              "cases": 64,
+              "accuracy_percent": 98.4375,
+              "median_first_logit_seconds": 0.17932024714536965
+            }
+          },
+          "median_paired_reduction_percent": 65.11328912749104,
+          "paired_reduction_95pct_case_bootstrap_ci": [
+            65.06868505490533,
+            65.140724516288
+          ]
+        },
+        {
+          "length": 4096,
+          "arms": {
+            "native": {
+              "correct": 64,
+              "cases": 64,
+              "accuracy_percent": 100.0,
+              "median_first_logit_seconds": 1.0393266952596605
+            },
+            "sparse": {
+              "correct": 62,
+              "cases": 64,
+              "accuracy_percent": 96.875,
+              "median_first_logit_seconds": 0.286044584820047
+            }
+          },
+          "median_paired_reduction_percent": 72.4577053151706,
+          "paired_reduction_95pct_case_bootstrap_ci": [
+            72.44676374810722,
+            72.48429839053745
+          ]
+        },
+        {
+          "length": 8192,
+          "arms": {
+            "native": {
+              "correct": 64,
+              "cases": 64,
+              "accuracy_percent": 100.0,
+              "median_first_logit_seconds": 2.1818436519242823
+            },
+            "sparse": {
+              "correct": 61,
+              "cases": 64,
+              "accuracy_percent": 95.3125,
+              "median_first_logit_seconds": 0.5184686828870326
+            }
+          },
+          "median_paired_reduction_percent": 76.22702718856848,
+          "paired_reduction_95pct_case_bootstrap_ci": [
+            76.21649041156759,
+            76.2424232328339
+          ]
+        }
+      ]
+    },
+    {
+      "study": "fresh_extension",
+      "token_geometry": "Total target budget: prefix + question + eight reserved decode tokens",
+      "quality_acceptance_passed": false,
+      "canonical_audit": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-scale72-20261003/remote-evidence/context-extension-v1/independent-context-extension-validation.json",
+      "canonical_audit_sha256": "c67986965acd053dc6749fd98811393107a5a3ce10b50114d8726243265f5ed5",
+      "output_rows_sha256": "53399408e066b158261ed2da1621452103365adce7a9b1c978b86f55fe1d6a64",
+      "points": [
+        {
+          "length": 8192,
+          "arms": {
+            "native": {
+              "correct": 64,
+              "cases": 64,
+              "accuracy_percent": 100.0,
+              "median_first_logit_seconds": 2.1704305179882795
+            },
+            "sparse": {
+              "correct": 61,
+              "cases": 64,
+              "accuracy_percent": 95.3125,
+              "median_first_logit_seconds": 0.512180173303932
+            }
+          },
+          "median_paired_reduction_percent": 76.38212929987796,
+          "paired_reduction_95pct_case_bootstrap_ci": [
+            76.35053726507219,
+            76.40865868023198
+          ]
+        },
+        {
+          "length": 16384,
+          "arms": {
+            "native": {
+              "correct": 64,
+              "cases": 64,
+              "accuracy_percent": 100.0,
+              "median_first_logit_seconds": 4.910329362610355
+            },
+            "sparse": {
+              "correct": 60,
+              "cases": 64,
+              "accuracy_percent": 93.75,
+              "median_first_logit_seconds": 1.051886289846152
+            }
+          },
+          "median_paired_reduction_percent": 78.58280569872628,
+          "paired_reduction_95pct_case_bootstrap_ci": [
+            78.53487280809188,
+            78.62773165275027
+          ]
+        },
+        {
+          "length": 32768,
+          "arms": {
+            "native": {
+              "correct": 64,
+              "cases": 64,
+              "accuracy_percent": 100.0,
+              "median_first_logit_seconds": 11.864243680844083
+            },
+            "sparse": {
+              "correct": 58,
+              "cases": 64,
+              "accuracy_percent": 90.625,
+              "median_first_logit_seconds": 2.439526315080002
+            }
+          },
+          "median_paired_reduction_percent": 79.43247865476764,
+          "paired_reduction_95pct_case_bootstrap_ci": [
+            79.34538054458413,
+            79.46788538734214
+          ]
+        }
+      ]
+    }
+  ],
+  "scope": "Synthetic eight-record color recall, not general-language capability",
+  "sampling": "64 different bases per study; shared across lengths within a study; three paired timing repeats",
+  "timing": "Fresh source prefill and cold metadata/cache construction through first answer logit; excludes model loading and full-answer decoding",
+  "hardware": "Transfer: four H100s; native: three H100s; same receiver placement",
+  "raw_metric_recomputation_passed": true
+}

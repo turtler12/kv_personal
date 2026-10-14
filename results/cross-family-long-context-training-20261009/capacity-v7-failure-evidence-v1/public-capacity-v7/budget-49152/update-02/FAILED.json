@@ -1,0 +1,57 @@
+{
+  "allocator_expandable_segments": true,
+  "attention_recompute_enabled": true,
+  "canonical_method_only": true,
+  "capacity_only": true,
+  "cuda_peak_memory": {
+    "0": {
+      "allocated_bytes": 41832941056,
+      "reserved_bytes": 41842376704
+    },
+    "1": {
+      "allocated_bytes": 34035443200,
+      "reserved_bytes": 36014391296
+    },
+    "2": {
+      "allocated_bytes": 34652317184,
+      "reserved_bytes": 36509319168
+    },
+    "3": {
+      "allocated_bytes": 34652317184,
+      "reserved_bytes": 36509319168
+    },
+    "4": {
+      "allocated_bytes": 34652317184,
+      "reserved_bytes": 36509319168
+    },
+    "5": {
+      "allocated_bytes": 34652317184,
+      "reserved_bytes": 36509319168
+    },
+    "6": {
+      "allocated_bytes": 32695723520,
+      "reserved_bytes": 34693185536
+    },
+    "7": {
+      "allocated_bytes": 35187156480,
+      "reserved_bytes": 37188796416
+    }
+  },
+  "error_sha256": "76e0c3448422455c08127c3e0b9d1b8279e6eb9ea432e3a98b1c2a7410261c41",
+  "error_type": "OutOfMemoryError",
+  "experiment_split_read": false,
+  "finished": 1791605166.2723725,
+  "fixed_qwen_mlp_chunking": false,
+  "kind": "full_four_context_update_with_resident_moments",
+  "legacy_parity_claimed": false,
+  "out_of_memory": true,
+  "parent_checkpoint_loaded": false,
+  "rebalanced_receiver_placement": true,
+  "reservation_sha256": "d88e7560bfb648c400e186eb73b207d3578c831917c429ff1435aaf42c058472",
+  "schema_version": "long-context-public-capacity/v7",
+  "scientific_quality_result": false,
+  "status": "failed",
+  "synthetic_cases_from_this_script_only": true,
+  "training_admissible": false,
+  "update": 2
+}

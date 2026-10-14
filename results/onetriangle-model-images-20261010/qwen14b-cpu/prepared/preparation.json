@@ -1,0 +1,44 @@
+{
+  "benchmark_script_sha256": "5d59e3d409c8cd67b1af07e47f58d3505ec272b09931f35867657fdc500eb1e8",
+  "cases_sha256": "520e0de857d9cf7a0849e0f7b9175f95575f39b40d19af82b336713f2d1dc106",
+  "chat_template_sha256": "a55ee1b1660128b7098723e0abcd92caa0788061051c62d51cbe87d9cf1974d8",
+  "created_at": 1791699737.9132357,
+  "fact_sets": 4,
+  "mapper_sha256": "e1d56d4d36e15c9e5b1d7c11dbda4606bc6610747048e00274b04cfad132e0c5",
+  "max_tokens": 16,
+  "nominal_lengths": [
+    512,
+    2048,
+    7500
+  ],
+  "profile": "llama8b-to-qwen14b",
+  "profile_identity": {
+    "dtype": "bfloat16",
+    "head_dim": 128,
+    "kv_heads": 8,
+    "layers": 40,
+    "mapper_sha256": "e1d56d4d36e15c9e5b1d7c11dbda4606bc6610747048e00274b04cfad132e0c5",
+    "prompt_profile": "cross_family_box_records_stable_history_v1",
+    "source_model": "NousResearch/Meta-Llama-3.1-8B-Instruct",
+    "source_revision": "d10aef7999a2b5ba950ab3974312feeedbfe0b77",
+    "target_model": "Qwen/Qwen3-14B",
+    "target_revision": "40c069824f4251a91eefaf281ebe4c544efd3e18"
+  },
+  "records_per_fact_set": 8,
+  "schema": "onetriangle.cross-family-benchmark-preparation.v1",
+  "seed": 20261010,
+  "served_model": "qwen3-14b",
+  "source_model": "NousResearch/Meta-Llama-3.1-8B-Instruct",
+  "source_revision": "d10aef7999a2b5ba950ab3974312feeedbfe0b77",
+  "target_artifact_sha256": {
+    "config.json": "e73c3664ca09b10a673fef0c22e8a6b456201d49bd4713c9691f775720e8857a",
+    "merges.txt": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5",
+    "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+    "tokenizer_config.json": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101",
+    "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+  },
+  "target_model": "Qwen/Qwen3-14B",
+  "target_revision": "40c069824f4251a91eefaf281ebe4c544efd3e18",
+  "target_snapshot": "/models/models--Qwen--Qwen3-14B/snapshots/40c069824f4251a91eefaf281ebe4c544efd3e18",
+  "tokenizer_class": "Qwen2TokenizerFast"
+}

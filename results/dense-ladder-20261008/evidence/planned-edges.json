@@ -1,0 +1,222 @@
+[
+  {
+    "source_node": "H0.6",
+    "target_node": "H1.7",
+    "regime": "trained_pair"
+  },
+  {
+    "source_node": "H0.6",
+    "target_node": "B1.7",
+    "regime": "zero_shot_weight_variant"
+  },
+  {
+    "source_node": "B0.6",
+    "target_node": "H1.7",
+    "regime": "zero_shot_weight_variant"
+  },
+  {
+    "source_node": "B0.6",
+    "target_node": "B1.7",
+    "regime": "zero_shot_weight_variant"
+  },
+  {
+    "source_node": "H1.7",
+    "target_node": "H0.6",
+    "regime": "trained_pair"
+  },
+  {
+    "source_node": "H1.7",
+    "target_node": "B0.6",
+    "regime": "zero_shot_weight_variant"
+  },
+  {
+    "source_node": "B1.7",
+    "target_node": "H0.6",
+    "regime": "zero_shot_weight_variant"
+  },
+  {
+    "source_node": "B1.7",
+    "target_node": "B0.6",
+    "regime": "zero_shot_weight_variant"
+  },
+  {
+    "source_node": "H1.7",
+    "target_node": "H4",
+    "regime": "trained_pair"
+  },
+  {
+    "source_node": "H1.7",
+    "target_node": "B4",
+    "regime": "zero_shot_weight_variant"
+  },
+  {
+    "source_node": "H1.7",
+    "target_node": "I4",
+    "regime": "zero_shot_weight_variant"
+  },
+  {
+    "source_node": "B1.7",
+    "target_node": "H4",
+    "regime": "zero_shot_weight_variant"
+  },
+  {
+    "source_node": "B1.7",
+    "target_node": "B4",
+    "regime": "zero_shot_weight_variant"
+  },
+  {
+    "source_node": "B1.7",
+    "target_node": "I4",
+    "regime": "zero_shot_weight_variant"
+  },
+  {
+    "source_node": "H4",
+    "target_node": "H1.7",
+    "regime": "trained_pair"
+  },
+  {
+    "source_node": "H4",
+    "target_node": "B1.7",
+    "regime": "zero_shot_weight_variant"
+  },
+  {
+    "source_node": "B4",
+    "target_node": "H1.7",
+    "regime": "zero_shot_weight_variant"
+  },
+  {
+    "source_node": "B4",
+    "target_node": "B1.7",
+    "regime": "zero_shot_weight_variant"
+  },
+  {
+    "source_node": "I4",
+    "target_node": "H1.7",
+    "regime": "zero_shot_weight_variant"
+  },
+  {
+    "source_node": "I4",
+    "target_node": "B1.7",
+    "regime": "zero_shot_weight_variant"
+  },
+  {
+    "source_node": "H4",
+    "target_node": "H8",
+    "regime": "trained_pair"
+  },
+  {
+    "source_node": "H4",
+    "target_node": "B8",
+    "regime": "zero_shot_weight_variant"
+  },
+  {
+    "source_node": "B4",
+    "target_node": "H8",
+    "regime": "zero_shot_weight_variant"
+  },
+  {
+    "source_node": "B4",
+    "target_node": "B8",
+    "regime": "zero_shot_weight_variant"
+  },
+  {
+    "source_node": "I4",
+    "target_node": "H8",
+    "regime": "zero_shot_weight_variant"
+  },
+  {
+    "source_node": "I4",
+    "target_node": "B8",
+    "regime": "zero_shot_weight_variant"
+  },
+  {
+    "source_node": "H8",
+    "target_node": "H4",
+    "regime": "trained_pair"
+  },
+  {
+    "source_node": "H8",
+    "target_node": "B4",
+    "regime": "zero_shot_weight_variant"
+  },
+  {
+    "source_node": "H8",
+    "target_node": "I4",
+    "regime": "zero_shot_weight_variant"
+  },
+  {
+    "source_node": "B8",
+    "target_node": "H4",
+    "regime": "zero_shot_weight_variant"
+  },
+  {
+    "source_node": "B8",
+    "target_node": "B4",
+    "regime": "zero_shot_weight_variant"
+  },
+  {
+    "source_node": "B8",
+    "target_node": "I4",
+    "regime": "zero_shot_weight_variant"
+  },
+  {
+    "source_node": "H8",
+    "target_node": "H14",
+    "regime": "trained_pair"
+  },
+  {
+    "source_node": "H8",
+    "target_node": "B14",
+    "regime": "zero_shot_weight_variant"
+  },
+  {
+    "source_node": "B8",
+    "target_node": "H14",
+    "regime": "zero_shot_weight_variant"
+  },
+  {
+    "source_node": "B8",
+    "target_node": "B14",
+    "regime": "zero_shot_weight_variant"
+  },
+  {
+    "source_node": "H14",
+    "target_node": "H8",
+    "regime": "trained_pair"
+  },
+  {
+    "source_node": "H14",
+    "target_node": "B8",
+    "regime": "zero_shot_weight_variant"
+  },
+  {
+    "source_node": "B14",
+    "target_node": "H8",
+    "regime": "zero_shot_weight_variant"
+  },
+  {
+    "source_node": "B14",
+    "target_node": "B8",
+    "regime": "zero_shot_weight_variant"
+  },
+  {
+    "source_node": "H14",
+    "target_node": "H32",
+    "regime": "trained_pair"
+  },
+  {
+    "source_node": "B14",
+    "target_node": "H32",
+    "regime": "zero_shot_weight_variant"
+  },
+  {
+    "source_node": "H32",
+    "target_node": "H14",
+    "regime": "trained_pair"
+  },
+  {
+    "source_node": "H32",
+    "target_node": "B14",
+    "regime": "zero_shot_weight_variant"
+  }
+]

@@ -1,0 +1,32 @@
+`torch_dtype` is deprecated! Use `dtype` instead!
+Traceback (most recent call last):
+  File "/home/ubuntu/kv-public-benchmarks-20261012/runtime/lib/python3.10/site-packages/transformers/models/auto/auto_factory.py", line 741, in getattribute_from_module
+    return getattribute_from_module(transformers_module, attr)
+  File "/home/ubuntu/kv-public-benchmarks-20261012/runtime/lib/python3.10/site-packages/transformers/models/auto/auto_factory.py", line 745, in getattribute_from_module
+    raise ValueError(f"Could not find {attr} in {transformers_module}!")
+ValueError: Could not find LlamaForCausalLM in <module 'transformers' from '/home/ubuntu/kv-public-benchmarks-20261012/runtime/lib/python3.10/site-packages/transformers/__init__.py'>!
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/ubuntu/kv-public-benchmarks-20261012/source/research/public_cross_family_benchmark.py", line 786, in <module>
+    main()
+  File "/home/ubuntu/kv-public-benchmarks-20261012/source/research/public_cross_family_benchmark.py", line 779, in main
+    run(args)
+  File "/home/ubuntu/kv-public-benchmarks-20261012/source/research/public_cross_family_benchmark.py", line 489, in run
+    runtime = _load_runtime(args, checkpoint_state=state)  # existing strict=True load
+  File "/home/ubuntu/kv-public-benchmarks-20261012/source/research/router/research/real_kv_transfer/cross_family_scale72.py", line 308, in _load_runtime
+    runtime = CrossFamilyMultiGpuRuntime.from_pretrained(
+  File "/home/ubuntu/kv-public-benchmarks-20261012/source/research/router/research/real_kv_transfer/cross_family_multigpu.py", line 377, in from_pretrained
+    source = AutoModelForCausalLM.from_pretrained(
+  File "/home/ubuntu/kv-public-benchmarks-20261012/runtime/lib/python3.10/site-packages/transformers/models/auto/auto_factory.py", line 601, in from_pretrained
+    model_class = _get_model_class(config, cls._model_mapping)
+  File "/home/ubuntu/kv-public-benchmarks-20261012/runtime/lib/python3.10/site-packages/transformers/models/auto/auto_factory.py", line 394, in _get_model_class
+    supported_models = model_mapping[type(config)]
+  File "/home/ubuntu/kv-public-benchmarks-20261012/runtime/lib/python3.10/site-packages/transformers/models/auto/auto_factory.py", line 807, in __getitem__
+    return self._load_attr_from_module(model_type, model_name)
+  File "/home/ubuntu/kv-public-benchmarks-20261012/runtime/lib/python3.10/site-packages/transformers/models/auto/auto_factory.py", line 821, in _load_attr_from_module
+    return getattribute_from_module(self._modules[module_name], attr)
+  File "/home/ubuntu/kv-public-benchmarks-20261012/runtime/lib/python3.10/site-packages/transformers/models/auto/auto_factory.py", line 743, in getattribute_from_module
+    raise ValueError(f"Could not find {attr} neither in {module} nor in {transformers_module}!")
+ValueError: Could not find LlamaForCausalLM neither in <module 'transformers.models.llama' from '/home/ubuntu/kv-public-benchmarks-20261012/runtime/lib/python3.10/site-packages/transformers/models/llama/__init__.py'> nor in <module 'transformers' from '/home/ubuntu/kv-public-benchmarks-20261012/runtime/lib/python3.10/site-packages/transformers/__init__.py'>!

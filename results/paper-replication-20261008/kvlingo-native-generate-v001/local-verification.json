@@ -1,0 +1,12 @@
+{
+  "verified": true,
+  "case_count": 1172,
+  "complete_native_token_and_output_matches": 1172,
+  "native_correct": 781,
+  "all_input_hashes_matched": true,
+  "conformance_sha256": "cb706e207a8c95acec6329b9c15881e7a2da93103125d47f304dde6a3e53b4ae",
+  "job_exit_code": 0,
+  "gpu1_released": true,
+  "gpu1_memory_mib_after_job": 1,
+  "scope": "Same frozen zero-shot prompt, BF16 SDPA, target model, and greedy cap; no protocol tuning."
+}

@@ -1,0 +1,57 @@
+{
+  "scope": "one published direction; full calibration; two independent QA benchmarks",
+  "phases": [
+    {
+      "name": "paper-calibration",
+      "command": [
+        "/home/ubuntu/kv-paper-replication-20261008/runtime/bin/python",
+        "-u",
+        "/home/ubuntu/kv-paper-replication-20261008/src-v005/heterofold.py",
+        "--data",
+        "/home/ubuntu/kv-paper-replication-20261008/data/heterofold-v001.jsonl",
+        "--sender-model",
+        "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-4B/snapshots/1cfa9a7208912126459214e8b04321603b3df60c",
+        "--receiver-model",
+        "/home/ubuntu/.cache/huggingface/hub/models--mistralai--Ministral-3-14B-Instruct-2512-BF16/snapshots/62fe147ff09274aafff903249ac86f3e6c827a85",
+        "--output-dir",
+        "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001",
+        "--checkpoint-every",
+        "25"
+      ],
+      "required_outputs": [
+        "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/heterofold-folded.pt",
+        "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/progress.json"
+      ]
+    },
+    {
+      "name": "longbench-quality",
+      "command": [
+        "/home/ubuntu/kv-paper-replication-20261008/runtime/bin/python",
+        "-u",
+        "/home/ubuntu/kv-paper-replication-20261008/benchmark-v003/benchmark_qa.py",
+        "run",
+        "--cases",
+        "/home/ubuntu/kv-paper-replication-20261008/data/longbench-qa-v002.jsonl",
+        "--manifest",
+        "/home/ubuntu/kv-paper-replication-20261008/data/longbench-qa-v002.manifest.json",
+        "--folded-map",
+        "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/heterofold-folded.pt",
+        "--sender-model",
+        "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-4B/snapshots/1cfa9a7208912126459214e8b04321603b3df60c",
+        "--receiver-model",
+        "/home/ubuntu/.cache/huggingface/hub/models--mistralai--Ministral-3-14B-Instruct-2512-BF16/snapshots/62fe147ff09274aafff903249ac86f3e6c827a85",
+        "--output",
+        "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/longbench-predictions.jsonl",
+        "--report",
+        "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/longbench-report.json",
+        "--decoding",
+        "paper-sampling",
+        "--generation-seed",
+        "17"
+      ],
+      "required_outputs": [
+        "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/longbench-report.json"
+      ]
+    }
+  ]
+}

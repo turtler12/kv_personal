@@ -1,0 +1,302 @@
+[
+    {
+        "Id": "323d1264c68fd8096f8e369d090037ee01e1148c0b3762ca5bd5ea33c8ca0fce",
+        "Created": "2026-10-11T06:40:04.65751849Z",
+        "Path": "python3",
+        "Args": [
+            "-m",
+            "demos.onetriangle_transfer.sparse_context.service",
+            "--host",
+            "127.0.0.1",
+            "--port",
+            "8782",
+            "--source-model",
+            "/models/source/models--NousResearch--Meta-Llama-3.1-8B-Instruct/snapshots/d10aef7999a2b5ba950ab3974312feeedbfe0b77",
+            "--source-revision",
+            "d10aef7999a2b5ba950ab3974312feeedbfe0b77",
+            "--target-model",
+            "/models/target/models--mlx-community--Llama-3.3-70B-Instruct-bf16/snapshots/7ced2d99aa416177f4a9b582bb1d7f6f45457e44",
+            "--target-revision",
+            "7ced2d99aa416177f4a9b582bb1d7f6f45457e44",
+            "--source-device",
+            "cuda:0",
+            "--target-device",
+            "cuda:1"
+        ],
+        "State": {
+            "Status": "running",
+            "Running": true,
+            "Paused": false,
+            "Restarting": false,
+            "OOMKilled": false,
+            "Dead": false,
+            "Pid": 3390214,
+            "ExitCode": 0,
+            "Error": "",
+            "StartedAt": "2026-10-11T06:40:04.803845926Z",
+            "FinishedAt": "0001-01-01T00:00:00Z"
+        },
+        "Image": "sha256:1e0007e6fc39f8557f307b67111b47a88ad29dc2ad4fd92e6647f75c1842d7b3",
+        "ResolvConfPath": "/var/lib/docker/containers/323d1264c68fd8096f8e369d090037ee01e1148c0b3762ca5bd5ea33c8ca0fce/resolv.conf",
+        "HostnamePath": "/var/lib/docker/containers/323d1264c68fd8096f8e369d090037ee01e1148c0b3762ca5bd5ea33c8ca0fce/hostname",
+        "HostsPath": "/var/lib/docker/containers/323d1264c68fd8096f8e369d090037ee01e1148c0b3762ca5bd5ea33c8ca0fce/hosts",
+        "LogPath": "/var/lib/docker/containers/323d1264c68fd8096f8e369d090037ee01e1148c0b3762ca5bd5ea33c8ca0fce/323d1264c68fd8096f8e369d090037ee01e1148c0b3762ca5bd5ea33c8ca0fce-json.log",
+        "Name": "/onetriangle-llama70b-validation-v2",
+        "RestartCount": 0,
+        "Driver": "overlayfs",
+        "Platform": "linux",
+        "MountLabel": "",
+        "ProcessLabel": "",
+        "AppArmorProfile": "docker-default",
+        "ExecIDs": null,
+        "HostConfig": {
+            "Binds": [
+                "/home/ubuntu/cross-family-scale72-20261003/models:/models/source:ro",
+                "/home/ubuntu/onetriangle-model-images-20261010/public-models/hub:/models/target:ro"
+            ],
+            "ContainerIDFile": "",
+            "LogConfig": {
+                "Type": "json-file",
+                "Config": {}
+            },
+            "NetworkMode": "host",
+            "PortBindings": {},
+            "RestartPolicy": {
+                "Name": "no",
+                "MaximumRetryCount": 0
+            },
+            "AutoRemove": false,
+            "VolumeDriver": "",
+            "VolumesFrom": null,
+            "ConsoleSize": [
+                0,
+                0
+            ],
+            "CapAdd": null,
+            "CapDrop": null,
+            "CgroupnsMode": "private",
+            "Dns": null,
+            "DnsOptions": [],
+            "DnsSearch": [],
+            "ExtraHosts": null,
+            "GroupAdd": null,
+            "IpcMode": "host",
+            "Cgroup": "",
+            "Links": null,
+            "OomScoreAdj": 0,
+            "PidMode": "",
+            "Privileged": false,
+            "PublishAllPorts": false,
+            "ReadonlyRootfs": false,
+            "SecurityOpt": [
+                "label=disable"
+            ],
+            "UTSMode": "",
+            "UsernsMode": "",
+            "ShmSize": 67108864,
+            "Runtime": "runc",
+            "Isolation": "",
+            "CpuShares": 0,
+            "Memory": 0,
+            "NanoCpus": 0,
+            "CgroupParent": "",
+            "BlkioWeight": 0,
+            "BlkioWeightDevice": [],
+            "BlkioDeviceReadBps": [],
+            "BlkioDeviceWriteBps": [],
+            "BlkioDeviceReadIOps": [],
+            "BlkioDeviceWriteIOps": [],
+            "CpuPeriod": 0,
+            "CpuQuota": 0,
+            "CpuRealtimePeriod": 0,
+            "CpuRealtimeRuntime": 0,
+            "CpusetCpus": "",
+            "CpusetMems": "",
+            "Devices": [],
+            "DeviceCgroupRules": null,
+            "DeviceRequests": [
+                {
+                    "Driver": "",
+                    "Count": 0,
+                    "DeviceIDs": [
+                        "0",
+                        "1"
+                    ],
+                    "Capabilities": [
+                        [
+                            "gpu"
+                        ]
+                    ],
+                    "Options": {}
+                }
+            ],
+            "MemoryReservation": 0,
+            "MemorySwap": 0,
+            "MemorySwappiness": null,
+            "OomKillDisable": null,
+            "PidsLimit": null,
+            "Ulimits": [],
+            "CpuCount": 0,
+            "CpuPercent": 0,
+            "IOMaximumIOps": 0,
+            "IOMaximumBandwidth": 0,
+            "MaskedPaths": [
+                "/proc/acpi",
+                "/proc/asound",
+                "/proc/interrupts",
+                "/proc/kcore",
+                "/proc/keys",
+                "/proc/latency_stats",
+                "/proc/sched_debug",
+                "/proc/scsi",
+                "/proc/timer_list",
+                "/proc/timer_stats",
+                "/sys/devices/virtual/powercap",
+                "/sys/firmware"
+            ],
+            "ReadonlyPaths": [
+                "/proc/bus",
+                "/proc/fs",
+                "/proc/irq",
+                "/proc/sys",
+                "/proc/sysrq-trigger"
+            ]
+        },
+        "Storage": {
+            "RootFS": {
+                "Snapshot": {
+                    "Name": "overlayfs"
+                }
+            }
+        },
+        "Mounts": [
+            {
+                "Type": "bind",
+                "Source": "/home/ubuntu/cross-family-scale72-20261003/models",
+                "Destination": "/models/source",
+                "Mode": "ro",
+                "RW": false,
+                "Propagation": "rprivate"
+            },
+            {
+                "Type": "bind",
+                "Source": "/home/ubuntu/onetriangle-model-images-20261010/public-models/hub",
+                "Destination": "/models/target",
+                "Mode": "ro",
+                "RW": false,
+                "Propagation": "rprivate"
+            }
+        ],
+        "Config": {
+            "Hostname": "209-20-157-40",
+            "Domainname": "",
+            "User": "",
+            "AttachStdin": false,
+            "AttachStdout": false,
+            "AttachStderr": false,
+            "ExposedPorts": {
+                "8782/tcp": {}
+            },
+            "Tty": false,
+            "OpenStdin": false,
+            "StdinOnce": false,
+            "Env": [
+                "PATH=/usr/local/nvidia/bin:/usr/local/cuda/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+                "NVARCH=x86_64",
+                "NVIDIA_REQUIRE_CUDA=cuda>=12.6 brand=unknown,driver>=470,driver<471 brand=grid,driver>=470,driver<471 brand=tesla,driver>=470,driver<471 brand=nvidia,driver>=470,driver<471 brand=quadro,driver>=470,driver<471 brand=quadrortx,driver>=470,driver<471 brand=nvidiartx,driver>=470,driver<471 brand=vapps,driver>=470,driver<471 brand=vpc,driver>=470,driver<471 brand=vcs,driver>=470,driver<471 brand=vws,driver>=470,driver<471 brand=cloudgaming,driver>=470,driver<471 brand=unknown,driver>=535,driver<536 brand=grid,driver>=535,driver<536 brand=tesla,driver>=535,driver<536 brand=nvidia,driver>=535,driver<536 brand=quadro,driver>=535,driver<536 brand=quadrortx,driver>=535,driver<536 brand=nvidiartx,driver>=535,driver<536 brand=vapps,driver>=535,driver<536 brand=vpc,driver>=535,driver<536 brand=vcs,driver>=535,driver<536 brand=vws,driver>=535,driver<536 brand=cloudgaming,driver>=535,driver<536 brand=unknown,driver>=550,driver<551 brand=grid,driver>=550,driver<551 brand=tesla,driver>=550,driver<551 brand=nvidia,driver>=550,driver<551 brand=quadro,driver>=550,driver<551 brand=quadrortx,driver>=550,driver<551 brand=nvidiartx,driver>=550,driver<551 brand=vapps,driver>=550,driver<551 brand=vpc,driver>=550,driver<551 brand=vcs,driver>=550,driver<551 brand=vws,driver>=550,driver<551 brand=cloudgaming,driver>=550,driver<551",
+                "NV_CUDA_CUDART_VERSION=12.6.77-1",
+                "CUDA_VERSION=12.6.3",
+                "LD_LIBRARY_PATH=/usr/local/nvidia/lib:/usr/local/nvidia/lib64",
+                "NVIDIA_VISIBLE_DEVICES=all",
+                "NVIDIA_DRIVER_CAPABILITIES=compute,utility",
+                "NV_CUDA_LIB_VERSION=12.6.3-1",
+                "NV_NVTX_VERSION=12.6.77-1",
+                "NV_LIBNPP_VERSION=12.3.1.54-1",
+                "NV_LIBNPP_PACKAGE=libnpp-12-6=12.3.1.54-1",
+                "NV_LIBCUSPARSE_VERSION=12.5.4.2-1",
+                "NV_LIBCUBLAS_PACKAGE_NAME=libcublas-12-6",
+                "NV_LIBCUBLAS_VERSION=12.6.4.1-1",
+                "NV_LIBCUBLAS_PACKAGE=libcublas-12-6=12.6.4.1-1",
+                "NV_LIBNCCL_PACKAGE_NAME=libnccl2",
+                "NV_LIBNCCL_PACKAGE_VERSION=2.23.4-1",
+                "NCCL_VERSION=2.23.4-1",
+                "NV_LIBNCCL_PACKAGE=libnccl2=2.23.4-1+cuda12.6",
+                "NVIDIA_PRODUCT_NAME=CUDA",
+                "NV_CUDNN_VERSION=9.5.1.17-1",
+                "NV_CUDNN_PACKAGE_NAME=libcudnn9-cuda-12",
+                "NV_CUDNN_PACKAGE=libcudnn9-cuda-12=9.5.1.17-1",
+                "HF_HOME=/model-cache",
+                "HF_HUB_OFFLINE=1",
+                "TRANSFORMERS_OFFLINE=1",
+                "TOKENIZERS_PARALLELISM=false",
+                "OMP_NUM_THREADS=8",
+                "PYTHONPATH=/opt/onetriangle:/opt/onetriangle/research"
+            ],
+            "Cmd": [
+                "--host",
+                "127.0.0.1",
+                "--port",
+                "8782",
+                "--source-model",
+                "/models/source/models--NousResearch--Meta-Llama-3.1-8B-Instruct/snapshots/d10aef7999a2b5ba950ab3974312feeedbfe0b77",
+                "--source-revision",
+                "d10aef7999a2b5ba950ab3974312feeedbfe0b77",
+                "--target-model",
+                "/models/target/models--mlx-community--Llama-3.3-70B-Instruct-bf16/snapshots/7ced2d99aa416177f4a9b582bb1d7f6f45457e44",
+                "--target-revision",
+                "7ced2d99aa416177f4a9b582bb1d7f6f45457e44",
+                "--source-device",
+                "cuda:0",
+                "--target-device",
+                "cuda:1"
+            ],
+            "Image": "onetriangle-llama-sparse-context:20261010",
+            "Volumes": null,
+            "WorkingDir": "/opt/onetriangle",
+            "Entrypoint": [
+                "python3",
+                "-m",
+                "demos.onetriangle_transfer.sparse_context.service"
+            ],
+            "Labels": {
+                "com.nvidia.cudnn.version": "9.5.1.17-1",
+                "maintainer": "NVIDIA CORPORATION <cudatools@nvidia.com>",
+                "org.opencontainers.image.ref.name": "ubuntu",
+                "org.opencontainers.image.version": "22.04"
+            }
+        },
+        "NetworkSettings": {
+            "SandboxID": "20b32c98b926fbe095c8fe901e8db35ea1ae7ba7558ae0a0b5f5727a1106305f",
+            "SandboxKey": "/var/run/docker/netns/default",
+            "Ports": {},
+            "Networks": {
+                "host": {
+                    "IPAMConfig": null,
+                    "Links": null,
+                    "Aliases": null,
+                    "DriverOpts": null,
+                    "GwPriority": 0,
+                    "NetworkID": "c752941b0b584855bad07d0c2599ba101d2755ac5ee722f48e257c2276849877",
+                    "EndpointID": "0e0c004e2bc3ae3ccd0fd892396576b32d7c271f07d35417ceb34f644cd54d03",
+                    "Gateway": "",
+                    "IPAddress": "",
+                    "MacAddress": "",
+                    "IPPrefixLen": 0,
+                    "IPv6Gateway": "",
+                    "GlobalIPv6Address": "",
+                    "GlobalIPv6PrefixLen": 0,
+                    "DNSNames": null
+                }
+            }
+        },
+        "ImageManifestDescriptor": {
+            "mediaType": "application/vnd.oci.image.manifest.v1+json",
+            "digest": "sha256:35b124e3b47bee22ac028e3f7fc70fbd80b0dfe3f281b838f4170b8f95b8b704",
+            "size": 3350,
+            "platform": {
+                "architecture": "amd64",
+                "os": "linux"
+            }
+        }
+    }
+]

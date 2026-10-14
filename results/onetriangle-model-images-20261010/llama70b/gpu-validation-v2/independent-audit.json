@@ -1,0 +1,75 @@
+{
+  "measured_rows": 36,
+  "warmup_rows": 12,
+  "all_measured_and_warmup_answers_correct": true,
+  "all_finished_stop": true,
+  "benchmark_sha256": "20d2e18cecdc313d362914542920b37b00b06738ef61cb300e845c7c2eea8689",
+  "groups": [
+    {
+      "nominal_context_tokens": 4000,
+      "actual_context_tokens": [
+        3913,
+        3914,
+        3915
+      ],
+      "modes": {
+        "native": {
+          "requests": 9,
+          "correct": 9,
+          "median_http_ms": 2389.662410132587,
+          "median_phase_ms": {
+            "target_document_prefill_ms": 1415.3568604961038,
+            "target_generation_ms": 695.6390142440796,
+            "target_query_ms": 255.1481183618307
+          }
+        },
+        "optimized": {
+          "requests": 9,
+          "correct": 9,
+          "median_http_ms": 1617.334364913404,
+          "median_phase_ms": {
+            "source_document_prefill_ms": 152.57622953504324,
+            "source_query_attention_ms": 21.389114670455456,
+            "target_document_prefill_ms": 573.9227784797549,
+            "target_generation_ms": 606.7264256998897,
+            "target_query_ms": 241.38119909912348
+          }
+        }
+      },
+      "native_over_optimized_ratio": 1.4775314628651541
+    },
+    {
+      "nominal_context_tokens": 16000,
+      "actual_context_tokens": [
+        15613,
+        15614,
+        15615
+      ],
+      "modes": {
+        "native": {
+          "requests": 9,
+          "correct": 9,
+          "median_http_ms": 9560.763845220208,
+          "median_phase_ms": {
+            "target_document_prefill_ms": 7763.663134537637,
+            "target_generation_ms": 1402.296021580696,
+            "target_query_ms": 333.63065868616104
+          }
+        },
+        "optimized": {
+          "requests": 9,
+          "correct": 9,
+          "median_http_ms": 4256.907231174409,
+          "median_phase_ms": {
+            "source_document_prefill_ms": 1064.209391362965,
+            "source_query_attention_ms": 50.391294062137604,
+            "target_document_prefill_ms": 1833.1891130656004,
+            "target_generation_ms": 963.125548325479,
+            "target_query_ms": 276.23074408620596
+          }
+        }
+      },
+      "native_over_optimized_ratio": 2.24594131983998
+    }
+  ]
+}

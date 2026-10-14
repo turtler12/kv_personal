@@ -1,0 +1,11 @@
+{
+  "finished_at": 1791622994.4594693,
+  "gpu_work_launched": false,
+  "preflight_sha256": "33d979604a57a5378ee858f0d1bb197beddc5e9ea238fc2c7b6a28b230c24e88",
+  "reservation_sha256": "d7eed4ca20b627b6e995896fc8a102a729537fdb19e7d3b9583dd4f7517184b5",
+  "schema": "evaluation-source-deployment/v1",
+  "scientific_cases_read": false,
+  "source_files": 110,
+  "source_manifest_sha256": "a57245646a271cbf92d15378dba8cd31460e6498e8195afcacaf734fd4fb143b",
+  "status": "source_installed_cpu_preflight_passed"
+}

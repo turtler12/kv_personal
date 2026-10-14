@@ -1,0 +1,40 @@
+{
+  "cohorts": {
+    "('train', 'stage1', 'natural', 'off')": 100,
+    "('train', 'stage1', 'packed', 'off')": 100,
+    "('train', 'stage1', 'natural', 'on')": 100,
+    "('train', 'stage1', 'packed', 'on')": 100,
+    "('train', 'stage2', 'natural', 'off')": 2500,
+    "('train', 'stage2', 'packed', 'off')": 2500,
+    "('train', 'stage2', 'natural', 'on')": 2500,
+    "('train', 'stage2', 'packed', 'on')": 2500,
+    "('dev', 'validation', 'natural', 'off')": 16,
+    "('dev', 'validation', 'packed', 'off')": 16,
+    "('dev', 'validation', 'natural', 'on')": 16,
+    "('dev', 'validation', 'packed', 'on')": 16,
+    "('eval', 'evaluation', 'natural', 'off')": 16,
+    "('eval', 'evaluation', 'packed', 'off')": 16,
+    "('eval', 'evaluation', 'natural', 'on')": 16,
+    "('eval', 'evaluation', 'packed', 'on')": 16
+  },
+  "prefix_tokens_by_stage": {
+    "stage1": 3350976,
+    "stage2": 69951606,
+    "validation": 511592,
+    "evaluation": 491737
+  },
+  "packed_single_conversation_ids": [],
+  "artifact": {
+    "bytes": 388372731,
+    "path": "/home/ubuntu/kv-paper-replication-20261008/data/kvlingo-v003.jsonl",
+    "row_ids_sha256": "cc5d7714d64f8ed6b3f6a90d7913936374af2ffb0c8500d8b0ab085590d86a89",
+    "rows": 10528,
+    "sha256": "e0d2aa8223ec6e43ca137e81336678ab7d652ade92e23ba2cc3b2823e3889779",
+    "split_sha256": {
+      "dev": "aa262e875d7f10723140efe2aec8ec376d58a14a73af19dcbe024d04c539da1d",
+      "eval": "363c4d85d33b1545627d9950c16b50db65bc73e301673a6e5c053840d350b7c4",
+      "train": "1c7c6b21903ca96aaa1fadf973430bb7b87b5f78d0b35e7ab20e7e26c379071c"
+    }
+  },
+  "sha256_matches": true
+}

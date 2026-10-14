@@ -1,0 +1,243 @@
+{
+  "time": 1791499268.390569,
+  "phase": "complete",
+  "source": "Qwen/Qwen3-8B",
+  "target": "Qwen/Qwen3-4B",
+  "results": {
+    "arc_challenge": {
+      "native": {
+        "correct": 0,
+        "total": 2,
+        "truncated": 0,
+        "invalid_answer": 0,
+        "median_source_inclusive_ttft_ms": 36.15257330238819,
+        "median_source_inclusive_total_ms": 1140.4420705512166
+      },
+      "mapped_aware": {
+        "correct": 0,
+        "total": 2,
+        "truncated": 2,
+        "invalid_answer": 2,
+        "median_source_inclusive_ttft_ms": 76.17918867617846,
+        "median_source_inclusive_total_ms": 2683.942827396095
+      },
+      "mapped_unaware": {
+        "correct": 0,
+        "total": 2,
+        "truncated": 2,
+        "invalid_answer": 2,
+        "median_source_inclusive_ttft_ms": 79.74901981651783,
+        "median_source_inclusive_total_ms": 2689.9767140857875
+      },
+      "no_source": {
+        "correct": 0,
+        "total": 2,
+        "truncated": 0,
+        "invalid_answer": 0,
+        "median_source_inclusive_ttft_ms": 20.92539332807064,
+        "median_source_inclusive_total_ms": 2318.550596013665
+      },
+      "wrong_cache_unaware": {
+        "correct": 0,
+        "total": 2,
+        "method": "cyclic derangement; reuse identical greedy unaware inference"
+      }
+    },
+    "gsm8k": {
+      "native": {
+        "correct": 2,
+        "total": 2,
+        "truncated": 0,
+        "invalid_answer": 0,
+        "median_source_inclusive_ttft_ms": 30.421502888202667,
+        "median_source_inclusive_total_ms": 1647.4161031655967
+      },
+      "mapped_aware": {
+        "correct": 0,
+        "total": 2,
+        "truncated": 1,
+        "invalid_answer": 1,
+        "median_source_inclusive_ttft_ms": 71.3028246536851,
+        "median_source_inclusive_total_ms": 2311.6113739088178
+      },
+      "mapped_unaware": {
+        "correct": 0,
+        "total": 2,
+        "truncated": 2,
+        "invalid_answer": 2,
+        "median_source_inclusive_ttft_ms": 74.02589591220021,
+        "median_source_inclusive_total_ms": 2668.5325084254146
+      },
+      "no_source": {
+        "correct": 0,
+        "total": 2,
+        "truncated": 0,
+        "invalid_answer": 0,
+        "median_source_inclusive_ttft_ms": 20.956935361027718,
+        "median_source_inclusive_total_ms": 2138.553806580603
+      },
+      "wrong_cache_unaware": {
+        "correct": 0,
+        "total": 2,
+        "method": "cyclic derangement; reuse identical greedy unaware inference"
+      }
+    },
+    "math500": {
+      "native": {
+        "correct": 0,
+        "total": 2,
+        "truncated": 2,
+        "invalid_answer": 2,
+        "median_source_inclusive_ttft_ms": 30.07578570395708,
+        "median_source_inclusive_total_ms": 2650.5749984644353
+      },
+      "mapped_aware": {
+        "correct": 0,
+        "total": 2,
+        "truncated": 2,
+        "invalid_answer": 2,
+        "median_source_inclusive_ttft_ms": 75.70216106250882,
+        "median_source_inclusive_total_ms": 2674.1415155120194
+      },
+      "mapped_unaware": {
+        "correct": 0,
+        "total": 2,
+        "truncated": 2,
+        "invalid_answer": 1,
+        "median_source_inclusive_ttft_ms": 77.75080064311624,
+        "median_source_inclusive_total_ms": 2703.929178416729
+      },
+      "no_source": {
+        "correct": 0,
+        "total": 2,
+        "truncated": 0,
+        "invalid_answer": 2,
+        "median_source_inclusive_ttft_ms": 21.5696282684803,
+        "median_source_inclusive_total_ms": 954.0023328736424
+      },
+      "wrong_cache_unaware": {
+        "correct": 0,
+        "total": 2,
+        "method": "cyclic derangement; reuse identical greedy unaware inference"
+      }
+    },
+    "medqa": {
+      "native": {
+        "correct": 0,
+        "total": 2,
+        "truncated": 1,
+        "invalid_answer": 1,
+        "median_source_inclusive_ttft_ms": 28.888678643852472,
+        "median_source_inclusive_total_ms": 1921.0599749349058
+      },
+      "mapped_aware": {
+        "correct": 0,
+        "total": 2,
+        "truncated": 1,
+        "invalid_answer": 2,
+        "median_source_inclusive_ttft_ms": 72.2088422626257,
+        "median_source_inclusive_total_ms": 2055.384465958923
+      },
+      "mapped_unaware": {
+        "correct": 0,
+        "total": 2,
+        "truncated": 1,
+        "invalid_answer": 2,
+        "median_source_inclusive_ttft_ms": 72.16122420504689,
+        "median_source_inclusive_total_ms": 1484.970192424953
+      },
+      "no_source": {
+        "correct": 0,
+        "total": 2,
+        "truncated": 0,
+        "invalid_answer": 2,
+        "median_source_inclusive_ttft_ms": 21.238395012915134,
+        "median_source_inclusive_total_ms": 652.5805089622736
+      },
+      "wrong_cache_unaware": {
+        "correct": 0,
+        "total": 2,
+        "method": "cyclic derangement; reuse identical greedy unaware inference"
+      }
+    },
+    "mmlu_redux": {
+      "native": {
+        "correct": 0,
+        "total": 2,
+        "truncated": 2,
+        "invalid_answer": 2,
+        "median_source_inclusive_ttft_ms": 25.624240282922983,
+        "median_source_inclusive_total_ms": 2642.780663445592
+      },
+      "mapped_aware": {
+        "correct": 0,
+        "total": 2,
+        "truncated": 1,
+        "invalid_answer": 2,
+        "median_source_inclusive_ttft_ms": 76.34652825072408,
+        "median_source_inclusive_total_ms": 1404.7284028492868
+      },
+      "mapped_unaware": {
+        "correct": 0,
+        "total": 2,
+        "truncated": 0,
+        "invalid_answer": 2,
+        "median_source_inclusive_ttft_ms": 74.47411864995956,
+        "median_source_inclusive_total_ms": 188.45750065520406
+      },
+      "no_source": {
+        "correct": 0,
+        "total": 2,
+        "truncated": 0,
+        "invalid_answer": 0,
+        "median_source_inclusive_ttft_ms": 21.128186024725437,
+        "median_source_inclusive_total_ms": 2162.738110870123
+      },
+      "wrong_cache_unaware": {
+        "correct": 0,
+        "total": 2,
+        "method": "cyclic derangement; reuse identical greedy unaware inference"
+      }
+    },
+    "openbookqa": {
+      "native": {
+        "correct": 0,
+        "total": 2,
+        "truncated": 0,
+        "invalid_answer": 0,
+        "median_source_inclusive_ttft_ms": 30.762876849621534,
+        "median_source_inclusive_total_ms": 1317.0097032561898
+      },
+      "mapped_aware": {
+        "correct": 0,
+        "total": 2,
+        "truncated": 2,
+        "invalid_answer": 2,
+        "median_source_inclusive_ttft_ms": 65.71116764098406,
+        "median_source_inclusive_total_ms": 2688.277530949563
+      },
+      "mapped_unaware": {
+        "correct": 0,
+        "total": 2,
+        "truncated": 1,
+        "invalid_answer": 2,
+        "median_source_inclusive_ttft_ms": 68.22741823270917,
+        "median_source_inclusive_total_ms": 1372.7550185285509
+      },
+      "no_source": {
+        "correct": 0,
+        "total": 2,
+        "truncated": 0,
+        "invalid_answer": 0,
+        "median_source_inclusive_ttft_ms": 20.976753905415535,
+        "median_source_inclusive_total_ms": 1744.6894235908985
+      },
+      "wrong_cache_unaware": {
+        "correct": 0,
+        "total": 2,
+        "method": "cyclic derangement; reuse identical greedy unaware inference"
+      }
+    }
+  },
+  "engineering": true
+}

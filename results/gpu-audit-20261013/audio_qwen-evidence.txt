@@ -1,0 +1,107 @@
+Tue Oct 13 21:44:33 UTC 2026
+index, uuid, name, memory.total [MiB], memory.used [MiB], memory.free [MiB], utilization.gpu [%]
+0, GPU-159d274b-cc96-19b1-783a-9d5685f24c76, NVIDIA H100 80GB HBM3, 81559 MiB, 40645 MiB, 40435 MiB, 0 %
+1, GPU-884d201e-f9b6-7c1f-7dce-0fed92e25b2e, NVIDIA H100 80GB HBM3, 81559 MiB, 18481 MiB, 62599 MiB, 0 %
+gpu_uuid, pid, process_name, used_gpu_memory [MiB]
+GPU-159d274b-cc96-19b1-783a-9d5685f24c76, 68068, /home/ubuntu/ultravox-live-venv/bin/python, 40636 MiB
+GPU-884d201e-f9b6-7c1f-7dce-0fed92e25b2e, 68068, /home/ubuntu/ultravox-live-venv/bin/python, 18472 MiB
+    PID    PPID                  STARTED     ELAPSED COMMAND
+  68068       1 Tue Sep  8 18:24:18 2026 35-03:20:14 /home/ubuntu/ultravox-live-venv/bin/python /home/ubuntu/ultravox_campaign/serve_live_comparison.py --port 8000 --local-files-only
+/home/ubuntu/ultravox_campaign
+0::/system.slice/onetriangle-live-audio.service
+#!/usr/bin/env python3
+"""Loopback-only live Ultravox 8B / 70B-to-8B / 70B audio comparison.
+
+This is a live demo, not a benchmark runner. It keeps the campaign's NF4 70B
+source on cuda:0 and BF16 8B target on cuda:1, so the native-70B arm is also
+NF4. That makes all three real paths feasible on two H100s without model
+swapping, but it is not the campaign's BF16 native-70B benchmark arm.
+
+The API accepts JSON at POST /v1/compare:
+  {"audio_b64": "...", "max_new_tokens": 128, "system_prompt": "..."}
+It binds only to 127.0.0.1. Use an SSH local forward rather than changing the
+bind address. Responses explicitly mark themselves as non-benchmark evidence.
+"""
+
+from __future__ import annotations
+
+import argparse
+import base64
+import binascii
+import hashlib
+import io
+import json
+import threading
+import time
+from dataclasses import asdict
+from http import HTTPStatus
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from typing import Any, Callable, Sequence
+
+MAX_BODY_BYTES = 32 * 1024 * 1024
+MAX_AUDIO_BYTES = 24 * 1024 * 1024
+DEFAULT_MAPPER = Path.home() / (
+    "ultravox_campaign/overnight-audio-20260831/selected-nf4-mapper.safetensors"
+)
+EXPECTED_MAPPER_SHA256 = "5686dfff0435e406e10b813dd38282aba5217235c5f44ef0abd0a4d66ca30b30"
+DEFAULT_RESIDUAL = Path.home() / (
+    "ultravox_campaign/overnight-audio-20260831/"
+    "70b-8b-kl-anchor020-scale015/checkpoint.pt"
+)
+EXPECTED_RESIDUAL_SHA256 = "472f1b3bb2ba85f6792198cdda57b73c0ba46b654712274ca6872a320b007ef4"
+DEFAULT_SYSTEM_PROMPT = "Listen carefully to the audio and respond helpfully and concisely."
+
+
+def _bounded_int(payload: dict[str, Any], name: str, default: int, low: int, high: int) -> int:
+
+class LiveComparison:
+    """Persistent two-GPU runtime. Requests are serialized by the HTTP server."""
+
+    def __init__(self, args: argparse.Namespace) -> None:
+        import torch
+        from router.research.real_kv_transfer.mapper import load_mapper_artifact, pack_linear_mapper
+        from router.research.real_kv_transfer.modeling import QwenRotaryAdapter
+        from router.research.real_kv_transfer.qwen3_speculative_greedy_benchmark import HfGreedyBackend
+        from router.research.real_kv_transfer.ultravox_70b_to_8b_benchmark import (
+            ModelSpec,
+            RotaryModuleAdapter,
+            SOURCE_BACKBONE,
+            SOURCE_BACKBONE_REVISION,
+            SOURCE_MODEL,
+            SOURCE_REVISION,
+            TARGET_BACKBONE,
+            TARGET_BACKBONE_REVISION,
+            TARGET_MODEL,
+            TARGET_REVISION,
+            _load_wrapper,
+            _validate_decoder_geometry,
+            validate_mapper,
+        )
+
+        if not torch.cuda.is_available() or torch.cuda.device_count() < 2:
+2026-09-26T10:17:21+0000 192-222-52-111 python[68068]: 127.0.0.1 - "GET /live-ultravox/healthz HTTP/1.1" 200 -
+2026-09-28T16:21:02+0000 192-222-52-111 python[68068]: 127.0.0.1 - "GET /live-ultravox/healthz HTTP/1.1" 200 -
+2026-09-28T22:18:34+0000 192-222-52-111 python[68068]: 127.0.0.1 - "GET /live-ultravox/healthz HTTP/1.1" 200 -
+2026-09-30T19:18:09+0000 192-222-52-111 python[68068]: 127.0.0.1 - "GET /live-ultravox/healthz HTTP/1.1" 200 -
+2026-10-01T13:22:23+0000 192-222-52-111 python[68068]: 127.0.0.1 - "GET /live-ultravox/healthz HTTP/1.1" 200 -
+2026-10-01T14:46:01+0000 192-222-52-111 python[68068]: 127.0.0.1 - "GET /live-ultravox/healthz HTTP/1.1" 200 -
+2026-10-01T20:34:49+0000 192-222-52-111 python[68068]: 127.0.0.1 - "GET /live-ultravox/healthz HTTP/1.1" 200 -
+2026-10-03T10:05:31+0000 192-222-52-111 python[68068]: 127.0.0.1 - "GET /live-ultravox/healthz HTTP/1.1" 200 -
+2026-10-03T15:20:08+0000 192-222-52-111 python[68068]: 127.0.0.1 - "GET /live-ultravox/healthz HTTP/1.1" 200 -
+2026-10-04T01:35:29+0000 192-222-52-111 python[68068]: 127.0.0.1 - "GET /live-ultravox/healthz HTTP/1.1" 200 -
+2026-10-04T03:34:43+0000 192-222-52-111 python[68068]: 127.0.0.1 - "GET /live-ultravox/healthz HTTP/1.1" 200 -
+2026-10-04T05:14:55+0000 192-222-52-111 python[68068]: 127.0.0.1 - "GET /live-ultravox/healthz HTTP/1.1" 200 -
+2026-10-05T00:19:36+0000 192-222-52-111 python[68068]: 127.0.0.1 - "GET /live-ultravox/healthz HTTP/1.1" 200 -
+2026-10-05T20:14:32+0000 192-222-52-111 python[68068]: 127.0.0.1 - "GET /live-ultravox/healthz HTTP/1.1" 200 -
+2026-10-06T00:07:21+0000 192-222-52-111 python[68068]: 127.0.0.1 - "GET /live-ultravox/healthz HTTP/1.1" 200 -
+2026-10-06T00:08:43+0000 192-222-52-111 python[68068]: 127.0.0.1 - "GET /live-ultravox/healthz HTTP/1.1" 200 -
+2026-10-06T08:33:47+0000 192-222-52-111 python[68068]: 127.0.0.1 - "GET /live-ultravox/healthz HTTP/1.1" 200 -
+2026-10-06T22:55:17+0000 192-222-52-111 python[68068]: 127.0.0.1 - "GET /live-ultravox/healthz HTTP/1.1" 200 -
+2026-10-07T11:32:10+0000 192-222-52-111 python[68068]: 127.0.0.1 - "GET /live-ultravox/healthz HTTP/1.1" 200 -
+2026-10-08T10:40:39+0000 192-222-52-111 python[68068]: 127.0.0.1 - "GET /live-ultravox/healthz HTTP/1.1" 200 -
+2026-10-09T16:20:01+0000 192-222-52-111 python[68068]: 127.0.0.1 - "GET /live-ultravox/healthz HTTP/1.1" 200 -
+2026-10-12T00:42:59+0000 192-222-52-111 python[68068]: 127.0.0.1 - "GET /live-ultravox/healthz HTTP/1.1" 200 -
+2026-10-12T00:43:02+0000 192-222-52-111 python[68068]: 127.0.0.1 - "GET /live-ultravox/healthz HTTP/1.1" 200 -
+2026-10-12T00:43:05+0000 192-222-52-111 python[68068]: 127.0.0.1 - "GET /live-ultravox/healthz HTTP/1.1" 200 -
+2026-10-12T00:43:07+0000 192-222-52-111 python[68068]: 127.0.0.1 - "GET /live-ultravox/healthz HTTP/1.1" 200 -

@@ -30,6 +30,28 @@ def test_duplicate_source_spans_share_weight_and_rows_are_normalized() -> None:
     assert sum(weights[0]) == pytest.approx(1.0)
 
 
+@pytest.mark.parametrize(
+    ("source", "target", "expected"),
+    [
+        # Observed byte-piece geometry for a space followed by Š.
+        ([(0, 2), (1, 2)], [(0, 2)], [[0.75, 0.25]]),
+        ([(0, 1), (1, 2)], [(0, 2), (1, 2)], [[0.5, 0.5], [0.0, 1.0]]),
+        ([(0, 2), (1, 2)], [(0, 2), (1, 2)], [[0.75, 0.25], [0.5, 0.5]]),
+        ([(0, 2), (0, 2), (1, 2)], [(0, 2)], [[5 / 12, 5 / 12, 1 / 6]]),
+    ],
+)
+def test_partial_overlap_shares_each_characters_mass(source, target, expected) -> None:
+    actual = token_overlap_weights(source, target, text_length=2)
+    for row, wanted in zip(actual, expected, strict=True):
+        assert row == pytest.approx(wanted)
+
+
+def test_right_edge_supports_partial_overlap_and_keeps_last_source_state() -> None:
+    assert token_right_edge_weights(
+        [(0, 2), (1, 2)], [(0, 2), (1, 2)], text_length=2
+    ) == [[0.0, 1.0], [0.0, 1.0]]
+
+
 def test_right_edge_selects_final_source_piece_for_merged_target_word() -> None:
     weights = token_right_edge_weights(
         [(0, 3), (3, 6)], [(0, 6)], text_length=6
@@ -105,7 +127,7 @@ def test_empty_text_and_empty_offsets_produce_empty_matrix() -> None:
 @pytest.mark.parametrize(
     ("source", "target", "text_length", "message"),
     [
-        ([(0, 3), (2, 4)], [(0, 4)], 4, "non-overlapping"),
+        ([(0, 3), (1, 2)], [(0, 3)], 3, "monotonic"),
         ([(2, 4), (0, 2)], [(0, 4)], 4, "monotonic"),
         ([(0, 5)], [(0, 4)], 4, "outside"),
         ([(0, 2)], [(0, 3)], 3, "not completely covered"),

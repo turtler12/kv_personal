@@ -1,0 +1,50 @@
+{
+  "schema": "dense-ladder-sample.v1",
+  "study_type": "pilot",
+  "config": {
+    "phase1_rows": 128,
+    "phase2_rows": 64,
+    "eval_per_task": 32,
+    "seed": 20261008,
+    "phase1_cap": 256,
+    "phase2_cap": 256,
+    "eval_cap": 512
+  },
+  "prompt_protocol": "qwen3-hybrid-canonical-chat-wire-v1",
+  "upstream_hashes": {
+    "manifest.json": "c8838a70acb8fa939d7f1e80db4bb23cd16a07a3ca1d8ed523a1d05fbc04f747",
+    "eval/arc_challenge.jsonl": "f764ab1de6294796921e8fe23d07663f85ec4eae5116fe0fd3135acdd3ed849a",
+    "eval/gsm8k.jsonl": "659c2d29098e495de2ee64146525423ab3286858265403c4b04155fae3edbda5",
+    "eval/math500.jsonl": "bf00ecfe601bda4b014f371973f6f5b93fb7654a601e1c3bd43b5fcba7e3904c",
+    "eval/medqa.jsonl": "78205ef20be9c20ddbf9ddf3de18c7b6d45b392bdf6ebbcb3ec08be4efcb147d",
+    "eval/mmlu_redux.jsonl": "ac9eff832ed32fc07e7ca2198b022b74e4ee92b066f33fc8f9ff676e154aaf04",
+    "eval/openbookqa.jsonl": "9c4806802d141356881fa0ecf4b7ca3586547a34742824269bbb9cea3cb4cf6a",
+    "exclusions.jsonl": "b9625146b3fb6a91e00d36645cd38d01d67e3263d2f58e1a09461e590c97ad28",
+    "phase1/dev.jsonl": "efb932373dd7d2b5371ed6b4a44bb6943eb0625045724aa16fd2734dfc4bbd89",
+    "phase1/train.jsonl": "8425ad907331436da365eda8875421d5ee0305d38b7b6bab78e04242c3613daf",
+    "phase2/dev.jsonl": "d4dee6593804d7b33c5705a68bd3e1fd727703f50c61b589e7a9758191ed4702",
+    "phase2/train.jsonl": "e18cbc18deac26cd770a0db62237376bb53597e32201882879a4092089b95ae4",
+    "phase2_dev/arc_challenge.jsonl": "960a21d041969df9e47847e0b2d7523e06e2846c2ff9d5a50867fa1ba86e7916",
+    "phase2_dev/gsm8k.jsonl": "ee6e06affe32d06653a7efb8cf8fbc35b37c8601b53d4836005318848b810074",
+    "phase2_dev/math_algebra.jsonl": "df7e4567dbda24892c101ce01b0de2f916bc0da69a2de5013d32ca4f2a3bf8ff",
+    "phase2_train/arc_challenge.jsonl": "66f181087b34129a69bc5614320963c9764c058bb80cb69480825a73f9df2745",
+    "phase2_train/gsm8k.jsonl": "e94159b0c69686c784884ce31d73aa355ce672c575c6ba794307ed1d28739b53",
+    "phase2_train/math_algebra.jsonl": "a3b56a88792f20ba0cc0f087649d2c6fd252bd72b889a8f66b6dc6dc72eb069d"
+  },
+  "files": {
+    "phase1.jsonl": "7c3158bf26e26930b9dacc6b2b10116c78e604d144048feb48781e6552bd5302",
+    "phase2.jsonl": "ee3687bc351a6f23b12b216b5a5e0f6ba1e891e8d12773ab4880aed9596cd1aa",
+    "eval.jsonl": "6b3ee8b409859f97495fcc61aa33bbbbfa1f31b46a59823171349b25197aad25",
+    "exclusions.jsonl": "1918c41d5817ba0f02298dfa8159e42a010803cc5eda8336d6a4a51827c3ff60",
+    "phase2-exclusions.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "eligible_test_counts": {
+    "arc_challenge": 1172,
+    "mmlu_redux": 5592,
+    "medqa": 1266,
+    "openbookqa": 500
+  },
+  "eligible_phase2_count": 1054,
+  "evaluation": "deterministic short-context subset; forced-choice accuracy; four MC tasks",
+  "caveat": "Not the complete benchmark. Base models use the same chat wire to isolate weight changes."
+}

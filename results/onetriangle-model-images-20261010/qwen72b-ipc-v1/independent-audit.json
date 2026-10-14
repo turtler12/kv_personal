@@ -1,0 +1,9 @@
+{
+  "measured_requests": 72,
+  "measured_mapped_correct": 36,
+  "measured_native_correct": 36,
+  "all_finished_stop": true,
+  "rank_import_events_including_warmup": 74,
+  "scope": "4 synthetic fact sets at 3 lengths; each request repeated 3 times. Not 36 distinct mapped cases.",
+  "summary_sha256": "59716b73934c6e6b821076110cbf273cc812500034ac1c0dafe678de4c7c4442"
+}

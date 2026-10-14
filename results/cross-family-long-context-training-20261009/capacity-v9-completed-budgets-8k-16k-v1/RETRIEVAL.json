@@ -1,0 +1,15 @@
+{
+  "files": {
+    "public-capacity-v9/budget-08192/DONE.json": "19ee66de25d75d30f9896cc39acaee0fa8260975860f4b8c25d294d4b0902525",
+    "public-capacity-v9/budget-08192/RESULT.json": "c90d3e3fd22b68f355a3f3451bd12d8a478a0c8dfd2644e434cfebde2a65dc02",
+    "public-capacity-v9/budget-16384/DONE.json": "1d44f9d2ba64c76d645d2fd48b27038ddad0e70357a086bd6c5ddd1df40ab671",
+    "public-capacity-v9/budget-16384/RESULT.json": "8c2666c1c4d24175221cbb7536bd81af5de776f9687ec8bc6fc77bb07e786793"
+  },
+  "private_cases_or_tensor_payloads_retrieved": false,
+  "reviewed_allowlist": [
+    "public-capacity-v9/budget-08192/DONE.json",
+    "public-capacity-v9/budget-08192/RESULT.json",
+    "public-capacity-v9/budget-16384/DONE.json",
+    "public-capacity-v9/budget-16384/RESULT.json"
+  ]
+}

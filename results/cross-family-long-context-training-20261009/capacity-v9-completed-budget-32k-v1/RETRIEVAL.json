@@ -1,0 +1,11 @@
+{
+  "files": {
+    "public-capacity-v9/budget-32768/DONE.json": "b0c1ed9487f5cefd54db79d70c03e37f1a2b00f334704e3eafa17729c90446b2",
+    "public-capacity-v9/budget-32768/RESULT.json": "96770242ebb8c654db743f12b3ec8e880fe06d668bd1b5542ed2d634a9925ee6"
+  },
+  "private_cases_or_tensor_payloads_retrieved": false,
+  "reviewed_allowlist": [
+    "public-capacity-v9/budget-32768/DONE.json",
+    "public-capacity-v9/budget-32768/RESULT.json"
+  ]
+}

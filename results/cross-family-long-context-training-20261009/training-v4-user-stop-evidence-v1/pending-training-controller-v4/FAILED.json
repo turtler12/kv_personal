@@ -1,0 +1,9 @@
+{
+  "error_sha256": "65f0b40995a5084cc80e662162f60bbbee1d1b117ce40cfb01feb97e446e990a",
+  "error_type": "ValueError",
+  "failed": 1791698936.380625,
+  "gpu_launch_receipt_exists": false,
+  "reservation_sha256": "464f7f603b5e9081b4df00e85d2c89c01ff0be33a2733529ad49b3a382e517fc",
+  "schema": "pending-long-context-training-controller/v4",
+  "status": "failed_no_retry"
+}

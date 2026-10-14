@@ -1,0 +1,41 @@
+{
+  "spec_sha256": "069fe27a66f0308f0de0043de344432df8c33006b2f787500460fad05e277976",
+  "started": 1791511180.2017603,
+  "phases": [
+    {
+      "name": "longbench-quality-receiver-bf16",
+      "command": [
+        "/home/ubuntu/kv-paper-replication-20261008/runtime/bin/python",
+        "-u",
+        "/home/ubuntu/kv-paper-replication-20261008/quality-bf16-v001/benchmark_qa.py",
+        "run",
+        "--cases",
+        "/home/ubuntu/kv-paper-replication-20261008/data/longbench-qa-v002.jsonl",
+        "--manifest",
+        "/home/ubuntu/kv-paper-replication-20261008/data/longbench-qa-v002.manifest.json",
+        "--folded-map",
+        "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v002/heterofold-folded.pt",
+        "--sender-model",
+        "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-4B/snapshots/1cfa9a7208912126459214e8b04321603b3df60c",
+        "--receiver-model",
+        "/home/ubuntu/.cache/huggingface/hub/models--mistralai--Ministral-3-14B-Instruct-2512-BF16/snapshots/62fe147ff09274aafff903249ac86f3e6c827a85",
+        "--output",
+        "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-bf16-quality-v001/longbench-predictions.jsonl",
+        "--report",
+        "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-bf16-quality-v001/longbench-report.json",
+        "--decoding",
+        "paper-sampling",
+        "--generation-seed",
+        "17",
+        "--map-runtime",
+        "receiver-bf16"
+      ],
+      "started": 1791511180.201763,
+      "finished": 1791515308.3706052,
+      "exit_code": 0,
+      "missing_outputs": []
+    }
+  ],
+  "finished": 1791515308.3710656,
+  "complete": true
+}

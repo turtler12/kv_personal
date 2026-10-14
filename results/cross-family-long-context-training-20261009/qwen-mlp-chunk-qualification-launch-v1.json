@@ -1,0 +1,30 @@
+{
+  "allocator_config": "expandable_segments:True",
+  "approval_sha256": "ceac5b09a090b88fbd00aa9b0cc268506f94d43dd5bca3adb542164ed207bb1d",
+  "command": [
+    "/home/ubuntu/cross-family-long-context-training-20261009/runtime-v3/bin/python",
+    "/home/ubuntu/cross-family-long-context-training-20261009/qwen-mlp-chunk-qualification-src-v1/gpu_lease_supervisor.py",
+    "--root",
+    "/home/ubuntu/cross-family-long-context-training-20261009",
+    "--manifest",
+    "/home/ubuntu/cross-family-long-context-training-20261009/qwen-mlp-chunk-qualification-phases-v1.json",
+    "--output",
+    "/home/ubuntu/cross-family-long-context-training-20261009/qwen-mlp-chunk-qualification-supervisor-v1"
+  ],
+  "experiment_split_read": false,
+  "full_training_capacity_proven": false,
+  "parent_checkpoint_loaded": false,
+  "phase_manifest_sha256": "8debec99a53d59128260c6fd65a18f9e3ae4a16a2b4a034792ede499f4c39e32",
+  "pid": 57658,
+  "prelaunch_sha256": "50a7125b64cf9d3bdf828e26b3d7bad3c60045618f26255890982990741f7f71",
+  "qualification_command": [
+    "/home/ubuntu/cross-family-long-context-training-20261009/runtime-v3/bin/python",
+    "/home/ubuntu/cross-family-long-context-training-20261009/qwen-mlp-chunk-qualification-src-v1/qualify_qwen_mlp_chunk_v1.py",
+    "--output",
+    "/home/ubuntu/cross-family-long-context-training-20261009/qwen-mlp-chunk-qualification-v1"
+  ],
+  "schema": "qwen-mlp-chunk-qualification-launch/v1",
+  "source_manifest_sha256": "298847f0c0d349498d24740c758a18083193ff8a1346975f4895d4e838350591",
+  "started": 1791601476.7636518,
+  "tiny_random_model_only": true
+}

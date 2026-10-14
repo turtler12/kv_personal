@@ -1,0 +1,13 @@
+7a6a95156b4720b95e56f89b97e7cb95bec4241c7435cd61dcfe69624cbd215f  /home/ubuntu/onetriangle-model-images-20261010/sparse-build-v1/gpu-validation-v1/container-cleanup.txt
+7f91dcad0efa9422f88397fbcf8dccdc3528c6997ab1ec25cdf402d8c7c4c87e  /home/ubuntu/onetriangle-model-images-20261010/sparse-build-v1/gpu-validation-v1/container-id.txt
+b5fcce73bd5a4eaf13f9f561357d6c8834d4fabaaf5190567093d1300c7d1a29  /home/ubuntu/onetriangle-model-images-20261010/sparse-build-v1/gpu-validation-v1/container-tests.txt
+d9a38624c994fbfa19b33f0c5dc75f720a8880a9defbac640abc46256d5a7a38  /home/ubuntu/onetriangle-model-images-20261010/sparse-build-v1/gpu-validation-v1/gpus-after-stop.csv
+47839fbba16809c75d23b2bf123cec498d6b38276c528e7f7f1bacf1e53166e3  /home/ubuntu/onetriangle-model-images-20261010/sparse-build-v1/gpu-validation-v1/image-id.txt
+82097da1e7d8dfa3dceb5b73817182a7decd49d3b9ebe9cc6ea5c2a7fcdfb9d1  /home/ubuntu/onetriangle-model-images-20261010/sparse-build-v1/gpu-validation-v1/image-inspect.json
+0e8d321aa949bd4c4761177fce9b7e2543491de0b75b97befd8125967bc315dd  /home/ubuntu/onetriangle-model-images-20261010/sparse-build-v1/gpu-validation-v1/original-cmdline.txt
+5e55e5e96fda6969947b65d4e953ccfe4e6feccfb0629a47a72ed5b0cb876d42  /home/ubuntu/onetriangle-model-images-20261010/sparse-build-v1/gpu-validation-v1/original-cwd.txt
+9e678ed2b71e25aaad890d34bef2405b531865c98059b3cf4e3cd7b4dee3e357  /home/ubuntu/onetriangle-model-images-20261010/sparse-build-v1/gpu-validation-v1/original-health-before.json
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  /home/ubuntu/onetriangle-model-images-20261010/sparse-build-v1/gpu-validation-v1/restore-launch.log
+19aa9fbaea108866dda17decd52c111c4780e3d33ea3a102bd5abd71dec7c3e9  /home/ubuntu/onetriangle-model-images-20261010/sparse-build-v1/gpu-validation-v1/restore-launch.pid
+9e678ed2b71e25aaad890d34bef2405b531865c98059b3cf4e3cd7b4dee3e357  /home/ubuntu/onetriangle-model-images-20261010/sparse-build-v1/gpu-validation-v1/restored-health.json
+f60a30eec336a8fdda1d5fc56cfd9198f4435c351fc5143b4fe37ea845812ca0  /home/ubuntu/onetriangle-model-images-20261010/sparse-build-v1/gpu-validation-v1/service.log

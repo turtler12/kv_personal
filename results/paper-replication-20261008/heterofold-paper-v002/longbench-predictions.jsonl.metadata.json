@@ -1,0 +1,42 @@
+{
+  "deviations": [],
+  "identity": {
+    "benchmark_code_sha256": "958b2a26b172f63d32b153cffb29b665fc7dc6f1487804cabbb4fd938b239b15",
+    "cases_sha256": "2833bf773ee03bea39ffe8eb6fdbc289f4022337ff5281617e74b51f9ea4d7d7",
+    "decoding_protocol": {
+      "arm_coupling": "common random numbers: native, mapped, and no_context each use a fresh generator initialized to the same deterministic per-case seed",
+      "case_seed_scheme": "uint63(sha256('heterofold-longbench-generation\\0' + seed + case_id))",
+      "name": "paper-sampling",
+      "paper_reference": "arXiv:2609.32259v2 Appendix A.1",
+      "seed": 17,
+      "seed_status": "local explicit seed; paper does not publish a sampling seed",
+      "temperature": 0.6,
+      "top_k": 20,
+      "top_p": 0.95
+    },
+    "decoding_protocol_sha256": "916a18a6c581c54cb69ce52674dd6cfbfe73775091f80e653b8f1733313e7aa1",
+    "folded_map_sha256": "7312f6b3ae69139260d345536e36d423439c088d76c3bcf868d0ed0a5d126c0c",
+    "framing": {
+      "back": [
+        4
+      ],
+      "front": [
+        1,
+        3
+      ]
+    },
+    "receiver_model": "/home/ubuntu/.cache/huggingface/hub/models--mistralai--Ministral-3-14B-Instruct-2512-BF16/snapshots/62fe147ff09274aafff903249ac86f3e6c827a85",
+    "runtime": {
+      "python": "3.10.12 (main, Jan 26 2026, 14:55:28) [GCC 11.4.0]",
+      "torch": "2.9.1+cu128",
+      "transformers": "5.0.0"
+    },
+    "scope": "full-qasper-hotpotqa",
+    "selected_case_ids_sha256": "e6ba3258dc9173b8d59053d7113d9c3b3989ba1c25dd45c8c10e0ee3f3e5b9ba",
+    "sender_model": "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-4B/snapshots/1cfa9a7208912126459214e8b04321603b3df60c"
+  },
+  "schema": "heterofold-longbench-run.v2",
+  "unknowns": [
+    "Appendix A.1 does not publish the random seed or sampling RNG implementation."
+  ]
+}

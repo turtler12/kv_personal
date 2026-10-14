@@ -1,0 +1,95 @@
+{
+  "recorded_at": "2026-10-14T00:01:15.553Z",
+  "scope": "Read-only alternative-host inventory after user directed use of other available H100s",
+  "hosts": {
+    "68.209.73.165": {
+      "gpus": {
+        "code": 0,
+        "stdout": "0, GPU-960126d8-8a7b-27c2-c572-a0d4c94bec60, NVIDIA H100 80GB HBM3, 81080 MiB, 0 %\n1, GPU-13f1427c-47cf-ce2b-5d56-bf7cb73bd62d, NVIDIA H100 80GB HBM3, 81080 MiB, 0 %\n",
+        "stderr": ""
+      },
+      "processes": {
+        "code": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "gpu_list": {
+        "code": 0,
+        "stdout": "GPU 0: NVIDIA H100 80GB HBM3 (UUID: GPU-960126d8-8a7b-27c2-c572-a0d4c94bec60)\nGPU 1: NVIDIA H100 80GB HBM3 (UUID: GPU-13f1427c-47cf-ce2b-5d56-bf7cb73bd62d)\n",
+        "stderr": ""
+      },
+      "disk": {
+        "code": 0,
+        "stdout": "Filesystem      Size  Used Avail Use% Mounted on\ntmpfs           222G  168K  222G   1% /dev/shm\n/dev/vda1       5.4T  1.3T  4.1T  25% /\n",
+        "stderr": ""
+      },
+      "gpu_locks": [],
+      "paths": {
+        "/home/ubuntu/*/runtime/bin/python": [
+          "/home/ubuntu/kv-paper-replication-20261008/runtime/bin/python"
+        ],
+        "/home/ubuntu/kv_cache/.venv*/bin/python": [],
+        "/home/ubuntu/kv_cache/research/kv-transfer/.venv/bin/python": [],
+        "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-8B/snapshots/*/config.json": [
+          "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218/config.json"
+        ],
+        "/dev/shm/*/hub/models--Qwen--Qwen3-8B/snapshots/*/config.json": []
+      },
+      "gpu_lock_files": [
+        "/tmp/onetriangle-gpu-0.lock",
+        "/tmp/onetriangle-gpu-1.lock"
+      ],
+      "campaign_root_exists": false,
+      "schedulers": "      3  708816 [pool_workqueue_release]"
+    },
+    "68.209.74.213": {
+      "gpus": {
+        "code": 0,
+        "stdout": "0, GPU-34d98cf2-c687-0a14-3022-4043241b60d8, NVIDIA H100 80GB HBM3, 81079 MiB, [N/A]\n1, GPU-0dfc30c3-f99c-3d25-a57c-53c1e6290303, NVIDIA H100 80GB HBM3, 81079 MiB, [N/A]\n",
+        "stderr": ""
+      },
+      "processes": {
+        "code": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "gpu_list": {
+        "code": 0,
+        "stdout": "GPU 0: NVIDIA H100 80GB HBM3 (UUID: GPU-34d98cf2-c687-0a14-3022-4043241b60d8)\n  MIG 7g.80gb     Device  0: (UUID: MIG-060a58fe-275d-5819-b41b-1772c3bd643d)\nGPU 1: NVIDIA H100 80GB HBM3 (UUID: GPU-0dfc30c3-f99c-3d25-a57c-53c1e6290303)\n  MIG 7g.80gb     Device  0: (UUID: MIG-93b7580a-ab20-53f1-b763-0dda8aa79abb)\n",
+        "stderr": ""
+      },
+      "disk": {
+        "code": 0,
+        "stdout": "Filesystem      Size  Used Avail Use% Mounted on\ntmpfs           222G  200K  222G   1% /dev/shm\n/dev/vda1       5.4T  1.2T  4.2T  22% /\n",
+        "stderr": ""
+      },
+      "gpu_locks": [],
+      "paths": {
+        "/home/ubuntu/*/runtime/bin/python": [
+          "/home/ubuntu/kv-paper-replication-20261008/runtime/bin/python"
+        ],
+        "/home/ubuntu/kv_cache/.venv*/bin/python": [
+          "/home/ubuntu/kv_cache/.venv-vllm/bin/python",
+          "/home/ubuntu/kv_cache/.venv-dflash/bin/python"
+        ],
+        "/home/ubuntu/kv_cache/research/kv-transfer/.venv/bin/python": [
+          "/home/ubuntu/kv_cache/research/kv-transfer/.venv/bin/python"
+        ],
+        "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-8B/snapshots/*/config.json": [
+          "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218/config.json"
+        ],
+        "/dev/shm/*/hub/models--Qwen--Qwen3-8B/snapshots/*/config.json": []
+      },
+      "gpu_lock_files": [
+        "/tmp/onetriangle-gpu-0.lock",
+        "/tmp/onetriangle-gpu-1.lock"
+      ],
+      "campaign_root_exists": false,
+      "schedulers": "      3 4242489 [pool_workqueue_release]"
+    },
+    "192.222.53.65": {
+      "connection_error": "Host key verification failed.\r\n",
+      "host_key_settings_changed": false
+    }
+  }
+}

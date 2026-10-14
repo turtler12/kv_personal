@@ -1,0 +1,114 @@
+{
+  "time": 1791935248.6137857,
+  "queue_alive": true,
+  "supervisor_cmdline": [
+    "/usr/bin/python3",
+    "-u",
+    "/home/ubuntu/qwen-ministral-long-context-20261007/source64-v001/source64_queue.py",
+    "--root",
+    "/home/ubuntu/qwen-ministral-long-context-20261007",
+    "--bundle",
+    "source64-v001",
+    "--attempt",
+    "source64-v001-20261013T234649Z"
+  ],
+  "status": {
+    "stage": "waiting-for-shared-lock",
+    "time": 1791935239.4437127,
+    "supervisor_pid": 3730785,
+    "bundle": "source64-v001",
+    "attempt": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/source64-v001-20261013T234649Z",
+    "gpu_devices": [],
+    "gpu_uuid": null,
+    "admission_policy": "any_unoccupied_reserved_gpu",
+    "preserve_all_existing_processes": true,
+    "development_only": true,
+    "transfer_validated": false,
+    "shared_lock": "/home/ubuntu/cross-family-scale72-20261003/h100-campaign.lock"
+  },
+  "documents": {
+    "source64-v001-deployment-receipt.json": {
+      "installed_at": 1791935130.8662918,
+      "host": "ubuntu@209.20.157.40",
+      "version": "source64-v001",
+      "directory": "/home/ubuntu/qwen-ministral-long-context-20261007/source64-v001",
+      "archive_sha256": "ad0833601b0f602dc5478fddab89683e808d66696cab6cfd317dc2acaa0b71ae",
+      "files": {
+        "source64_feasibility.py": "b1e24a5b0fb0b653408feb8ef6c1318dbfe11f937308126d03114b77844baf5f",
+        "source64_queue.py": "de61d57aa3b545a470a2d7ca7e389483be9afa0dd72305883c4fdd0b08466262",
+        "modeling.py": "2ed695dd932ba244f2c7253c54b40c6598cc3f38fd4c722edec64f1024862905",
+        "data.py": "1380f4daed27b16178a97427b9cca4f2b59cee9b0db8d4b28c42e14dd0a2aaee",
+        "chat_protocol.py": "5f71ecbf59d7b09620e7f8fa558331d4952ab37a4ab049395e675994647c03f7",
+        "tokenization.py": "b30cf9307a1b8139a11bd46a13200cffd1aa6a2b64d9740b1e91d9ffe8945677",
+        "test_source64_feasibility.py": "5cc46d37292e1c8c72849af6c22a9d65f372dbfe7875707bd8a2a23f2f66563f",
+        "test_source64_queue.py": "ce3dbf3f3b7ce9f87eb76de64145d10aa3bcd578c715d5dd15df1b876349dddf"
+      },
+      "uploaded": true,
+      "supervisor_pid": null,
+      "authorization": "User explicitly approved this exact bundle, destination and run."
+    },
+    "source64-v001-remote-cpu-tests.json": {
+      "time": 1791935160.9797587,
+      "seconds": 5.337771892547607,
+      "command": [
+        "/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "test_source64_feasibility.py",
+        "test_source64_queue.py"
+      ],
+      "cwd": "/home/ubuntu/qwen-ministral-long-context-20261007/source64-v001",
+      "returncode": 0,
+      "environment": {
+        "python": "3.10.12 (main, Jan 26 2026, 14:55:28) [GCC 11.4.0]",
+        "torch": "2.7.0",
+        "transformers": "5.0.0",
+        "cuda_visible": false
+      },
+      "source_hashes": {
+        "source64_feasibility.py": "b1e24a5b0fb0b653408feb8ef6c1318dbfe11f937308126d03114b77844baf5f",
+        "source64_queue.py": "de61d57aa3b545a470a2d7ca7e389483be9afa0dd72305883c4fdd0b08466262",
+        "modeling.py": "2ed695dd932ba244f2c7253c54b40c6598cc3f38fd4c722edec64f1024862905",
+        "data.py": "1380f4daed27b16178a97427b9cca4f2b59cee9b0db8d4b28c42e14dd0a2aaee",
+        "chat_protocol.py": "5f71ecbf59d7b09620e7f8fa558331d4952ab37a4ab049395e675994647c03f7",
+        "tokenization.py": "b30cf9307a1b8139a11bd46a13200cffd1aa6a2b64d9740b1e91d9ffe8945677",
+        "test_source64_feasibility.py": "5cc46d37292e1c8c72849af6c22a9d65f372dbfe7875707bd8a2a23f2f66563f",
+        "test_source64_queue.py": "ce3dbf3f3b7ce9f87eb76de64145d10aa3bcd578c715d5dd15df1b876349dddf"
+      },
+      "gpu_used": false
+    },
+    "source64-v001-launch.json": {
+      "time": 1791935209.3487935,
+      "supervisor_pid": 3730785,
+      "attempt": "source64-v001-20261013T234649Z",
+      "command": [
+        "/usr/bin/python3",
+        "-u",
+        "/home/ubuntu/qwen-ministral-long-context-20261007/source64-v001/source64_queue.py",
+        "--root",
+        "/home/ubuntu/qwen-ministral-long-context-20261007",
+        "--bundle",
+        "source64-v001",
+        "--attempt",
+        "source64-v001-20261013T234649Z"
+      ],
+      "bundle": "source64-v001",
+      "source_hashes": {
+        "source64_feasibility.py": "b1e24a5b0fb0b653408feb8ef6c1318dbfe11f937308126d03114b77844baf5f",
+        "source64_queue.py": "de61d57aa3b545a470a2d7ca7e389483be9afa0dd72305883c4fdd0b08466262",
+        "modeling.py": "2ed695dd932ba244f2c7253c54b40c6598cc3f38fd4c722edec64f1024862905",
+        "data.py": "1380f4daed27b16178a97427b9cca4f2b59cee9b0db8d4b28c42e14dd0a2aaee",
+        "chat_protocol.py": "5f71ecbf59d7b09620e7f8fa558331d4952ab37a4ab049395e675994647c03f7",
+        "tokenization.py": "b30cf9307a1b8139a11bd46a13200cffd1aa6a2b64d9740b1e91d9ffe8945677",
+        "test_source64_feasibility.py": "5cc46d37292e1c8c72849af6c22a9d65f372dbfe7875707bd8a2a23f2f66563f",
+        "test_source64_queue.py": "ce3dbf3f3b7ce9f87eb76de64145d10aa3bcd578c715d5dd15df1b876349dddf"
+      },
+      "remote_cpu_tests_passed": true,
+      "model_weight_shards_present": true,
+      "gpu_job_started": false
+    }
+  },
+  "cpu_test_log": "...........................                                              [100%]\n=============================== warnings summary ===============================\n../../../../usr/lib/python3/dist-packages/joblib/backports.py:7\n  /usr/lib/python3/dist-packages/joblib/backports.py:7: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives\n    from distutils.version import LooseVersion\n\n../../../../usr/lib/python3/dist-packages/sklearn/utils/multiclass.py:13\n  /usr/lib/python3/dist-packages/sklearn/utils/multiclass.py:13: DeprecationWarning: Please import `spmatrix` from the `scipy.sparse` namespace; the `scipy.sparse.base` namespace is deprecated and will be removed in SciPy 2.0.0.\n    from scipy.sparse.base import spmatrix\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n27 passed, 2 warnings in 4.26s\n"
+}
+

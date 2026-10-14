@@ -1,0 +1,136 @@
+{
+  "by_dataset": {
+    "hotpotqa": {
+      "arms": {
+        "mapped": {
+          "completed": 18,
+          "count": 26,
+          "errors": 8,
+          "generation_caps": 16,
+          "median_first_logit_ms": 366.48206800009575,
+          "missing": 0,
+          "score_percent": 0.8133753636002511,
+          "total_first_logit_ms": 6767.508479999378,
+          "total_full_call_wall_ms": 44457.32142799896
+        },
+        "native": {
+          "completed": 26,
+          "count": 26,
+          "errors": 0,
+          "generation_caps": 0,
+          "median_first_logit_ms": 1437.0673410001018,
+          "missing": 0,
+          "score_percent": 69.05372405372404,
+          "total_first_logit_ms": 36649.033591998435,
+          "total_full_call_wall_ms": 45051.877783000695
+        },
+        "no_context": {
+          "completed": 26,
+          "count": 26,
+          "errors": 0,
+          "generation_caps": 0,
+          "median_first_logit_ms": 78.06324750004023,
+          "missing": 0,
+          "score_percent": 41.437728937728934,
+          "total_first_logit_ms": 2033.5437129997445,
+          "total_full_call_wall_ms": 7384.349768999982
+        }
+      },
+      "context_policy": "within-8k-full-prompt-budget",
+      "median_paired_first_logit_speedup": 3.663282068079255,
+      "metric": "max-reference-token-F1",
+      "paired_timing_cases": 18
+    },
+    "longbench_v2": {
+      "arms": {
+        "mapped": {
+          "completed": 18,
+          "count": 32,
+          "errors": 14,
+          "generation_caps": 17,
+          "invalid_answers": 18,
+          "median_first_logit_ms": 1654.410213500114,
+          "missing": 0,
+          "score_percent": 0.0,
+          "total_first_logit_ms": 27000.72,
+          "total_full_call_wall_ms": 88812.02215100169
+        },
+        "native": {
+          "completed": 32,
+          "count": 32,
+          "errors": 0,
+          "generation_caps": 9,
+          "invalid_answers": 16,
+          "median_first_logit_ms": 7487.0274070001415,
+          "missing": 0,
+          "score_percent": 25.0,
+          "total_first_logit_ms": 225420.90678499924,
+          "total_full_call_wall_ms": 262004.60298100053
+        },
+        "no_context": {
+          "completed": 32,
+          "count": 32,
+          "errors": 0,
+          "generation_caps": 0,
+          "invalid_answers": 8,
+          "median_first_logit_ms": 91.72453699989092,
+          "missing": 0,
+          "score_percent": 31.25,
+          "total_first_logit_ms": 3075.144202000047,
+          "total_full_call_wall_ms": 11917.891175000477
+        }
+      },
+      "context_policy": "context-length-extrapolation",
+      "median_paired_first_logit_speedup": 4.623433913652329,
+      "metric": "accuracy",
+      "paired_timing_cases": 18
+    },
+    "qasper": {
+      "arms": {
+        "mapped": {
+          "completed": 32,
+          "count": 32,
+          "errors": 0,
+          "generation_caps": 4,
+          "median_first_logit_ms": 336.2976829998843,
+          "missing": 0,
+          "score_percent": 9.851882550640385,
+          "total_first_logit_ms": 10839.322315000118,
+          "total_full_call_wall_ms": 53557.17906700102
+        },
+        "native": {
+          "completed": 32,
+          "count": 32,
+          "errors": 0,
+          "generation_caps": 0,
+          "median_first_logit_ms": 1011.7530855000041,
+          "missing": 0,
+          "score_percent": 46.86813753761096,
+          "total_first_logit_ms": 35318.22052000053,
+          "total_full_call_wall_ms": 66106.91781200058
+        },
+        "no_context": {
+          "completed": 32,
+          "count": 32,
+          "errors": 0,
+          "generation_caps": 0,
+          "median_first_logit_ms": 75.64138699990508,
+          "missing": 0,
+          "score_percent": 9.375,
+          "total_first_logit_ms": 2502.083287001369,
+          "total_full_call_wall_ms": 9427.736853997885
+        }
+      },
+      "context_policy": "within-8k-full-prompt-budget",
+      "median_paired_first_logit_speedup": 3.257971723470525,
+      "metric": "max-reference-token-F1",
+      "paired_timing_cases": 32
+    }
+  },
+  "complete": true,
+  "expected_arms": 270,
+  "observed_arms": 270,
+  "quality_denominator": "all selected cases, missing/error arms score zero",
+  "schema": "public-cross-family-qa/v1",
+  "timing": "instrumented first-logit timing; mapped includes source prefill/transfer"
+}

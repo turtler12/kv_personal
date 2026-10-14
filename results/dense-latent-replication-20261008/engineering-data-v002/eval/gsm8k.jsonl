@@ -1,0 +1,2 @@
+{"id": "eng-qa-eval-0", "task": "gsm8k", "question": "What is 7 plus 2?", "gold_answer": "9"}
+{"id": "engineering-eval-2", "task": "gsm8k", "question": "For an engineering test: A box contains 47 marbles. Another box contains 12 marbles. How many marbles are there in total?", "gold_answer": "59"}

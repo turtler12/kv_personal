@@ -1,0 +1,83 @@
+{
+  "schema": "paper-replication-progress-snapshot.v1",
+  "kvlingo": {
+    "observed_at_unix": 1791502666.1528258,
+    "host": "68.209.74.213",
+    "seeds": {
+      "42": {
+        "attempt_id": "bc043d1199ef49caa5c4d369949db032",
+        "continuation_tokens": 7459,
+        "elapsed_seconds": 3076.6496080756187,
+        "examples": 8,
+        "full_vocab_kl": 0.15667695365846157,
+        "gradient_norm_before_clip": 0.40436437726020813,
+        "learning_rate": 0.00009665726016003977,
+        "progress": 0.1612,
+        "resumed_from_update": 0,
+        "schema": "kvlingo.paper-replication.qwen3-0.6b-to-1.7b.v1",
+        "stream_cursor": 6448,
+        "timestamp": "2026-10-08T23:37:45.558677+00:00",
+        "update": 806,
+        "updates_total": 5000
+      },
+      "43": {
+        "attempt_id": "2e3c9f893c564e0684a8ccc1dc2a4727",
+        "continuation_tokens": 7140,
+        "elapsed_seconds": 3073.864235202316,
+        "examples": 8,
+        "full_vocab_kl": 0.22114094905555248,
+        "gradient_norm_before_clip": 0.9929236173629761,
+        "learning_rate": 0.00009664536151831245,
+        "progress": 0.1614,
+        "resumed_from_update": 0,
+        "schema": "kvlingo.paper-replication.qwen3-0.6b-to-1.7b.v1",
+        "stream_cursor": 6456,
+        "timestamp": "2026-10-08T23:37:45.178778+00:00",
+        "update": 807,
+        "updates_total": 5000
+      }
+    },
+    "aggregate_queue_phase": "waiting"
+  },
+  "heterofold": {
+    "observed_at_unix": 1791502667.4811535,
+    "host": "68.209.73.165",
+    "epoch": 1,
+    "next_position": 625,
+    "history": [
+      {
+        "epoch": 1,
+        "key": 0.15684013643560327,
+        "value": 0.1365980729405274,
+        "routing_kl": 0.15679436954863937,
+        "key_output_error": 0.00004576699874814963,
+        "value_output_error": 0.1365980729405274,
+        "combined": 0.29343820937613063
+      }
+    ],
+    "complete": false,
+    "last_metric": [
+      {
+        "epoch": 2,
+        "position": 625,
+        "id": "135ab158a46225356ce11ccb63755b53e52c752aecb0aaaeafed2fff758b0930",
+        "key": 0.08334528290433808,
+        "value": 0.12420813658973202,
+        "preclip_gradient_norm": 0.028345344588160515
+      }
+    ],
+    "fa2_status": {
+      "manifest": "/home/ubuntu/kv-paper-replication-20261008/setup-fa2-manifest.json",
+      "phase": "complete",
+      "pid": 29622,
+      "time": 1791502138.5891352,
+      "verification": {
+        "after_cuda_initialized": false,
+        "before_cuda_initialized": false,
+        "flash_attn_path": "/home/ubuntu/kv-paper-replication-20261008/runtime-fa2/lib/python3.10/site-packages/flash_attn/__init__.py",
+        "flash_attn_version": "2.8.3"
+      }
+    },
+    "timing_queue_phase": "waiting"
+  }
+}

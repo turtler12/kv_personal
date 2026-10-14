@@ -1,0 +1,17 @@
+{
+  "source": {
+    "reference_files": 10,
+    "downloaded_files": 12,
+    "mismatches": [],
+    "extra_downloaded_files": [
+      "original/params.json",
+      "original/tokenizer.model"
+    ]
+  },
+  "target": {
+    "reference_files": 44,
+    "downloaded_files": 44,
+    "mismatches": [],
+    "extra_downloaded_files": []
+  }
+}

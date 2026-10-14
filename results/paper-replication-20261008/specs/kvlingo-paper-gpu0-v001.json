@@ -1,0 +1,128 @@
+{
+  "scope": "Qwen3-0.6B to 1.7B; published training hyperparameters; ARC paper-aligned proxy",
+  "seeds": [
+    42,
+    44
+  ],
+  "sampling_note": "400 stage-1 conversations contain 3,350,976 stored prefix tokens (3,350,576 after holding back each final token); paper reports approximately 2.8M. Exact source IDs and author stream are unpublished.",
+  "phases": [
+    {
+      "name": "seed42-training",
+      "command": [
+        "/home/ubuntu/kv-paper-replication-20261008/runtime/bin/python",
+        "-u",
+        "/home/ubuntu/kv-paper-replication-20261008/src-v004/kvlingo.py",
+        "run",
+        "--source-model",
+        "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-0.6B/snapshots/c1899de289a04d12100db370d81485cdf75e47ca",
+        "--target-model",
+        "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-1.7B/snapshots/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+        "--dataset",
+        "/home/ubuntu/kv-paper-replication-20261008/data/kvlingo-v003.jsonl",
+        "--output",
+        "/home/ubuntu/kv-paper-replication-20261008/runs/kvlingo-paper-seed42-v001",
+        "--seed",
+        "42",
+        "--save-every",
+        "25",
+        "--dataset-sha256",
+        "e0d2aa8223ec6e43ca137e81336678ab7d652ade92e23ba2cc3b2823e3889779",
+        "--train-sha256",
+        "1c7c6b21903ca96aaa1fadf973430bb7b87b5f78d0b35e7ab20e7e26c379071c",
+        "--dev-sha256",
+        "aa262e875d7f10723140efe2aec8ec376d58a14a73af19dcbe024d04c539da1d",
+        "--eval-sha256",
+        "363c4d85d33b1545627d9950c16b50db65bc73e301673a6e5c053840d350b7c4"
+      ],
+      "required_outputs": [
+        "/home/ubuntu/kv-paper-replication-20261008/runs/kvlingo-paper-seed42-v001/stage2-last.pt",
+        "/home/ubuntu/kv-paper-replication-20261008/runs/kvlingo-paper-seed42-v001/evaluation.json"
+      ]
+    },
+    {
+      "name": "seed42-arc",
+      "command": [
+        "/home/ubuntu/kv-paper-replication-20261008/runtime/bin/python",
+        "-u",
+        "/home/ubuntu/kv-paper-replication-20261008/benchmark-v002/benchmark_arc.py",
+        "run",
+        "--cases",
+        "/home/ubuntu/kv-paper-replication-20261008/data/arc-challenge-v001.jsonl",
+        "--manifest",
+        "/home/ubuntu/kv-paper-replication-20261008/data/arc-challenge-v001.manifest.json",
+        "--checkpoint",
+        "/home/ubuntu/kv-paper-replication-20261008/runs/kvlingo-paper-seed42-v001/stage2-last.pt",
+        "--source-model",
+        "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-0.6B/snapshots/c1899de289a04d12100db370d81485cdf75e47ca",
+        "--target-model",
+        "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-1.7B/snapshots/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+        "--output",
+        "/home/ubuntu/kv-paper-replication-20261008/runs/kvlingo-paper-seed42-v001/arc-predictions.jsonl",
+        "--report",
+        "/home/ubuntu/kv-paper-replication-20261008/runs/kvlingo-paper-seed42-v001/arc-report.json"
+      ],
+      "required_outputs": [
+        "/home/ubuntu/kv-paper-replication-20261008/runs/kvlingo-paper-seed42-v001/arc-report.json"
+      ]
+    },
+    {
+      "name": "seed44-training",
+      "command": [
+        "/home/ubuntu/kv-paper-replication-20261008/runtime/bin/python",
+        "-u",
+        "/home/ubuntu/kv-paper-replication-20261008/src-v004/kvlingo.py",
+        "run",
+        "--source-model",
+        "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-0.6B/snapshots/c1899de289a04d12100db370d81485cdf75e47ca",
+        "--target-model",
+        "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-1.7B/snapshots/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+        "--dataset",
+        "/home/ubuntu/kv-paper-replication-20261008/data/kvlingo-v003.jsonl",
+        "--output",
+        "/home/ubuntu/kv-paper-replication-20261008/runs/kvlingo-paper-seed44-v001",
+        "--seed",
+        "44",
+        "--save-every",
+        "25",
+        "--dataset-sha256",
+        "e0d2aa8223ec6e43ca137e81336678ab7d652ade92e23ba2cc3b2823e3889779",
+        "--train-sha256",
+        "1c7c6b21903ca96aaa1fadf973430bb7b87b5f78d0b35e7ab20e7e26c379071c",
+        "--dev-sha256",
+        "aa262e875d7f10723140efe2aec8ec376d58a14a73af19dcbe024d04c539da1d",
+        "--eval-sha256",
+        "363c4d85d33b1545627d9950c16b50db65bc73e301673a6e5c053840d350b7c4"
+      ],
+      "required_outputs": [
+        "/home/ubuntu/kv-paper-replication-20261008/runs/kvlingo-paper-seed44-v001/stage2-last.pt",
+        "/home/ubuntu/kv-paper-replication-20261008/runs/kvlingo-paper-seed44-v001/evaluation.json"
+      ]
+    },
+    {
+      "name": "seed44-arc",
+      "command": [
+        "/home/ubuntu/kv-paper-replication-20261008/runtime/bin/python",
+        "-u",
+        "/home/ubuntu/kv-paper-replication-20261008/benchmark-v002/benchmark_arc.py",
+        "run",
+        "--cases",
+        "/home/ubuntu/kv-paper-replication-20261008/data/arc-challenge-v001.jsonl",
+        "--manifest",
+        "/home/ubuntu/kv-paper-replication-20261008/data/arc-challenge-v001.manifest.json",
+        "--checkpoint",
+        "/home/ubuntu/kv-paper-replication-20261008/runs/kvlingo-paper-seed44-v001/stage2-last.pt",
+        "--source-model",
+        "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-0.6B/snapshots/c1899de289a04d12100db370d81485cdf75e47ca",
+        "--target-model",
+        "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-1.7B/snapshots/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+        "--output",
+        "/home/ubuntu/kv-paper-replication-20261008/runs/kvlingo-paper-seed44-v001/arc-predictions.jsonl",
+        "--report",
+        "/home/ubuntu/kv-paper-replication-20261008/runs/kvlingo-paper-seed44-v001/arc-report.json"
+      ],
+      "required_outputs": [
+        "/home/ubuntu/kv-paper-replication-20261008/runs/kvlingo-paper-seed44-v001/arc-report.json"
+      ]
+    }
+  ]
+}

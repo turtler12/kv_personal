@@ -1,0 +1,86 @@
+[
+  {
+    "id": "arc_challenge:517a8443c998a4e28999a6a3",
+    "task": "arc_challenge",
+    "wrong_source_id": "arc_challenge:ed16b5be193b7e6f58780286",
+    "text": "Answer: <answer>",
+    "correct": false
+  },
+  {
+    "id": "arc_challenge:ed16b5be193b7e6f58780286",
+    "task": "arc_challenge",
+    "wrong_source_id": "arc_challenge:517a8443c998a4e28999a6a3",
+    "text": "Answer: <answer>",
+    "correct": false
+  },
+  {
+    "id": "gsm8k:3c96f67a817044e568d1f6c2",
+    "task": "gsm8k",
+    "wrong_source_id": "gsm8k:d88b6b6cd482f9a837c1a8c8",
+    "text": "Answer: 1234567890",
+    "correct": false
+  },
+  {
+    "id": "gsm8k:d88b6b6cd482f9a837c1a8c8",
+    "task": "gsm8k",
+    "wrong_source_id": "gsm8k:3c96f67a817044e568d1f6c2",
+    "text": "Answer: 1234567890",
+    "correct": false
+  },
+  {
+    "id": "math500:83b8898e1e28182b81945470",
+    "task": "math500",
+    "wrong_source_id": "math500:ba5a3d7ba3e2d59609c09d10",
+    "text": "Answer: <answer>",
+    "correct": false
+  },
+  {
+    "id": "math500:ba5a3d7ba3e2d59609c09d10",
+    "task": "math500",
+    "wrong_source_id": "math500:83b8898e1e28182b81945470",
+    "text": "Answer: <answer>",
+    "correct": false
+  },
+  {
+    "id": "medqa:b954b9fbee6044ced214ce09",
+    "task": "medqa",
+    "wrong_source_id": "medqa:00420101a1c43c88f45a99e3",
+    "text": "Answer: <answer>",
+    "correct": false
+  },
+  {
+    "id": "medqa:00420101a1c43c88f45a99e3",
+    "task": "medqa",
+    "wrong_source_id": "medqa:b954b9fbee6044ced214ce09",
+    "text": "Answer: <answer>",
+    "correct": false
+  },
+  {
+    "id": "mmlu_redux:3d41a18c92681624f3f62e89",
+    "task": "mmlu_redux",
+    "wrong_source_id": "mmlu_redux:d0d06833ce142aa95c6acc43",
+    "text": "Answer: <answer>",
+    "correct": false
+  },
+  {
+    "id": "mmlu_redux:d0d06833ce142aa95c6acc43",
+    "task": "mmlu_redux",
+    "wrong_source_id": "mmlu_redux:3d41a18c92681624f3f62e89",
+    "text": "Answer: <answer>",
+    "correct": false
+  },
+  {
+    "id": "openbookqa:f8bbb1ee26d903ab59b6af99",
+    "task": "openbookqa",
+    "wrong_source_id": "openbookqa:8d2f14e5beb106ae27691cc2",
+    "text": "Step 1: Understand the task \u2014 \"openbookqa\" refers to answering questions that require general knowledge, typically from a textbook or similar source.\n\nStep 2: Use the provided protocol \"dense-latent-qwen-v1\" to process the question. This protocol likely involves encoding the question into a dense latent representation suitable for retrieval or reasoning.\n\nStep 3: Retrieve or generate the answer using the encoded question and the model's internal knowledge base, which is trained on a wide range of text data.\n\nStep 4: Output the final answer in the required format.\n\nAnswer: <answer>",
+    "correct": false
+  },
+  {
+    "id": "openbookqa:8d2f14e5beb106ae27691cc2",
+    "task": "openbookqa",
+    "wrong_source_id": "openbookqa:f8bbb1ee26d903ab59b6af99",
+    "text": "Step 1: Understand the task \u2014 \"openbookqa\" refers to answering questions that require general knowledge, typically from a broad range of topics.\n\nStep 2: Use the provided model \"dense-latent-qwen-v1\" which is likely a pre-trained model capable of answering such questions based on its training data.\n\nStep 3: Apply the model to the question, using the prompt protocol to ensure the input is structured correctly for the model to generate an accurate answer.\n\nAnswer: <answer>",
+    "correct": false
+  }
+]

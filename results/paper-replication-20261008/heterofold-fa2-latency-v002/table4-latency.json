@@ -1,0 +1,5419 @@
+{
+  "backend_requested": "flash_attention_2",
+  "batch_size": 2,
+  "cuda_version": "12.8",
+  "dtype": "torch.bfloat16",
+  "fixture_metadata": {
+    "batch_size": 2,
+    "engineering_fixture": true,
+    "format": "heterofold-table4-latency-fixture-v1",
+    "lengths": [
+      4096,
+      16384,
+      32768
+    ],
+    "paper_article_token_boundary": "article before question/options/chat formatting",
+    "receiver_chat_back": [
+      4
+    ],
+    "receiver_chat_front": [
+      1,
+      3
+    ],
+    "text_construction": "ordered concatenation and repetition of public calibration contexts; not original published QuALITY article IDs"
+  },
+  "flash_attn_version": "2.8.3",
+  "folded_checkpoint": {
+    "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v002/heterofold-folded.pt",
+    "sha256": "7312f6b3ae69139260d345536e36d423439c088d76c3bcf868d0ed0a5d126c0c"
+  },
+  "folded_checkpoint_identity": {
+    "expected_framing_protocol": {
+      "back": [
+        4
+      ],
+      "front": [
+        1,
+        3
+      ],
+      "plain_text": false,
+      "separator": "\n\n"
+    },
+    "matched": true,
+    "protocol": {
+      "back": [
+        4
+      ],
+      "front": [
+        1,
+        3
+      ],
+      "plain_text": false,
+      "separator": "\n\n"
+    },
+    "receiver": {
+      "commit_hash": "62fe147ff09274aafff903249ac86f3e6c827a85",
+      "kv_width": 1024,
+      "layers": 40,
+      "model_type": "mistral3",
+      "name_or_path": "/home/ubuntu/.cache/huggingface/hub/models--mistralai--Ministral-3-14B-Instruct-2512-BF16/snapshots/62fe147ff09274aafff903249ac86f3e6c827a85",
+      "resolved_path": "/home/ubuntu/.cache/huggingface/hub/models--mistralai--Ministral-3-14B-Instruct-2512-BF16/snapshots/62fe147ff09274aafff903249ac86f3e6c827a85",
+      "weight_files": [
+        {
+          "bytes": 27890132928,
+          "mtime_ns": 1791495962069986982,
+          "path": "consolidated.safetensors"
+        },
+        {
+          "bytes": 4925537056,
+          "mtime_ns": 1791495937716501995,
+          "path": "model-00001-of-00006.safetensors"
+        },
+        {
+          "bytes": 4865565920,
+          "mtime_ns": 1791495943498379724,
+          "path": "model-00002-of-00006.safetensors"
+        },
+        {
+          "bytes": 4865565968,
+          "mtime_ns": 1791495951134218245,
+          "path": "model-00003-of-00006.safetensors"
+        },
+        {
+          "bytes": 4865565968,
+          "mtime_ns": 1791495952545188407,
+          "path": "model-00004-of-00006.safetensors"
+        },
+        {
+          "bytes": 4865565968,
+          "mtime_ns": 1791495944781352592,
+          "path": "model-00005-of-00006.safetensors"
+        },
+        {
+          "bytes": 3502340328,
+          "mtime_ns": 1791495942602398671,
+          "path": "model-00006-of-00006.safetensors"
+        }
+      ]
+    },
+    "sender": {
+      "commit_hash": "1cfa9a7208912126459214e8b04321603b3df60c",
+      "kv_width": 1024,
+      "layers": 36,
+      "model_type": "qwen3",
+      "name_or_path": "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-4B/snapshots/1cfa9a7208912126459214e8b04321603b3df60c",
+      "resolved_path": "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-4B/snapshots/1cfa9a7208912126459214e8b04321603b3df60c",
+      "weight_files": [
+        {
+          "bytes": 3957900840,
+          "mtime_ns": 1791495921346848436,
+          "path": "model-00001-of-00003.safetensors"
+        },
+        {
+          "bytes": 3987450520,
+          "mtime_ns": 1791495919706883168,
+          "path": "model-00002-of-00003.safetensors"
+        },
+        {
+          "bytes": 99630640,
+          "mtime_ns": 1791495914188000049,
+          "path": "model-00003-of-00003.safetensors"
+        }
+      ]
+    }
+  },
+  "folded_map_storage": {
+    "checkpoint_cast_at_load": true,
+    "checkpoint_dtypes": [
+      "torch.float32"
+    ],
+    "checkpoint_parameter_bytes": 1006960960,
+    "paper_runtime_requires_bfloat16": true,
+    "runtime_map_dtype": "torch.bfloat16",
+    "runtime_parameter_bytes": 503480480
+  },
+  "format": "heterofold-table4-latency-v1",
+  "loaded_models": {
+    "receiver_backend": "flash_attention_2",
+    "receiver_dtype": "torch.bfloat16",
+    "source_backend": "flash_attention_2",
+    "source_dtype": "torch.bfloat16"
+  },
+  "mapper_runtime_dtype": "torch.bfloat16",
+  "native_raw_reconstruction_controls": [
+    {
+      "backend": "flash_attention_2",
+      "batch_size": 2,
+      "dtype": "torch.bfloat16",
+      "expected_final_cache_length": 4110,
+      "expected_prefix_cache_length": 4098,
+      "gates": {
+        "exact_cache_lengths": true,
+        "max_logit_delta_max": 0.5,
+        "mean_full_vocab_kl_max": 0.01,
+        "suffix_wide_exact_argmax": true
+      },
+      "max_logit_delta": 0.0,
+      "mean_full_vocab_kl": 0.0,
+      "native_final_cache_length": 4110,
+      "native_prefix_cache_length": 4098,
+      "passed": true,
+      "receiver_article_tokens": 4096,
+      "reconstructed_final_cache_length": 4110,
+      "reconstructed_prefix_cache_length": 4098,
+      "reference": "native split prefix_cache followed by identical suffix_logits shape",
+      "suffix_tokens": 12,
+      "suffix_wide_exact_argmax": true
+    },
+    {
+      "backend": "flash_attention_2",
+      "batch_size": 2,
+      "dtype": "torch.bfloat16",
+      "expected_final_cache_length": 16398,
+      "expected_prefix_cache_length": 16386,
+      "gates": {
+        "exact_cache_lengths": true,
+        "max_logit_delta_max": 0.5,
+        "mean_full_vocab_kl_max": 0.01,
+        "suffix_wide_exact_argmax": true
+      },
+      "max_logit_delta": 0.0,
+      "mean_full_vocab_kl": 0.0,
+      "native_final_cache_length": 16398,
+      "native_prefix_cache_length": 16386,
+      "passed": true,
+      "receiver_article_tokens": 16384,
+      "reconstructed_final_cache_length": 16398,
+      "reconstructed_prefix_cache_length": 16386,
+      "reference": "native split prefix_cache followed by identical suffix_logits shape",
+      "suffix_tokens": 12,
+      "suffix_wide_exact_argmax": true
+    },
+    {
+      "backend": "flash_attention_2",
+      "batch_size": 2,
+      "dtype": "torch.bfloat16",
+      "expected_final_cache_length": 32782,
+      "expected_prefix_cache_length": 32770,
+      "gates": {
+        "exact_cache_lengths": true,
+        "max_logit_delta_max": 0.5,
+        "mean_full_vocab_kl_max": 0.01,
+        "suffix_wide_exact_argmax": true
+      },
+      "max_logit_delta": 0.0,
+      "mean_full_vocab_kl": 0.0,
+      "native_final_cache_length": 32782,
+      "native_prefix_cache_length": 32770,
+      "passed": true,
+      "receiver_article_tokens": 32768,
+      "reconstructed_final_cache_length": 32782,
+      "reconstructed_prefix_cache_length": 32770,
+      "reference": "native split prefix_cache followed by identical suffix_logits shape",
+      "suffix_tokens": 12,
+      "suffix_wide_exact_argmax": true
+    }
+  ],
+  "paper_boundary": {
+    "article_lengths_exclude_question_options_and_chat": true,
+    "cache_lifetime": "one newly constructed receiver cache per repetition",
+    "cuda_graphs": false,
+    "hidden_target_article_prefill": false,
+    "native_includes": "tokenization/template plus full native prefill through first logit",
+    "primary_transfer_includes": [
+      "receiver tokenization",
+      "token alignment",
+      "GPU-to-GPU payload",
+      "folded mapping",
+      "native cache construction",
+      "receiver chat front",
+      "question through first receiver logit"
+    ],
+    "source_prefill_excluded_from_primary_transfer": true,
+    "subsequent_decoding_excluded": true
+  },
+  "protocol_deviations": [
+    "Synthetic controlled-length fixture uses ordered repetition of public calibration contexts because the paper does not publish its selected QuALITY article IDs."
+  ],
+  "public_data": {
+    "path": "/home/ubuntu/kv-paper-replication-20261008/data/heterofold-v001.jsonl",
+    "sha256": "20d3549a360f425e971260911778e2ffb3906b3e3f068c479bedc47824a597e9"
+  },
+  "receiver_model": {
+    "config_sha256": "b1897778395bb1795489a048ebde2e6d216eee21014ce9c18193d15f097454a6",
+    "path": "/home/ubuntu/.cache/huggingface/hub/models--mistralai--Ministral-3-14B-Instruct-2512-BF16/snapshots/62fe147ff09274aafff903249ac86f3e6c827a85"
+  },
+  "repetitions": 3,
+  "results": [
+    {
+      "fresh_source_inclusive_diagnostic": {
+        "median_run": {
+          "cuda_peak_memory": {
+            "cuda:0": {
+              "allocated_bytes": 11139629056,
+              "reserved_bytes": 11205083136
+            },
+            "cuda:1": {
+              "allocated_bytes": 31134009344,
+              "reserved_bytes": 31400656896
+            }
+          },
+          "first_token_argmax": [
+            1784,
+            1784
+          ],
+          "matched_input_warmups_immediately_before": 1,
+          "payload_bytes": 1206779904,
+          "receiver_memory": {
+            "absolute_peak_allocated_bytes": 31134009344,
+            "absolute_peak_reserved_bytes": 31400656896,
+            "additional_peak_allocated_bytes": 2700674048,
+            "additional_peak_reserved_bytes": 0,
+            "baseline_allocated_bytes": 28433335296,
+            "baseline_boundary": "immediately before handoff/work",
+            "baseline_reserved_bytes": 31400656896
+          },
+          "repetition": 1,
+          "stages": {
+            "fresh_source_tokenization_prefill_ms": 218.63295801449567,
+            "mapping_cache_construction_ms": 64.65184298576787,
+            "receiver_question_to_first_logit_ms": 28.89114001300186,
+            "source_to_target_payload_ms": 4.259378998540342,
+            "tokenization_alignment_ms": 29.083942994475365
+          },
+          "total_ms": 345.5192630062811
+        },
+        "raw_runs": [
+          {
+            "cuda_peak_memory": {
+              "cuda:0": {
+                "allocated_bytes": 11139629056,
+                "reserved_bytes": 11205083136
+              },
+              "cuda:1": {
+                "allocated_bytes": 31134009344,
+                "reserved_bytes": 31400656896
+              }
+            },
+            "first_token_argmax": [
+              1784,
+              1784
+            ],
+            "matched_input_warmups_immediately_before": 1,
+            "payload_bytes": 1206779904,
+            "receiver_memory": {
+              "absolute_peak_allocated_bytes": 31134009344,
+              "absolute_peak_reserved_bytes": 31400656896,
+              "additional_peak_allocated_bytes": 2700674048,
+              "additional_peak_reserved_bytes": 0,
+              "baseline_allocated_bytes": 28433335296,
+              "baseline_boundary": "immediately before handoff/work",
+              "baseline_reserved_bytes": 31400656896
+            },
+            "repetition": 0,
+            "stages": {
+              "fresh_source_tokenization_prefill_ms": 218.57185999397188,
+              "mapping_cache_construction_ms": 65.0926610105671,
+              "receiver_question_to_first_logit_ms": 29.231461987365037,
+              "source_to_target_payload_ms": 4.279533983208239,
+              "tokenization_alignment_ms": 28.935697046108544
+            },
+            "total_ms": 346.1112140212208
+          },
+          {
+            "cuda_peak_memory": {
+              "cuda:0": {
+                "allocated_bytes": 11139629056,
+                "reserved_bytes": 11205083136
+              },
+              "cuda:1": {
+                "allocated_bytes": 31134009344,
+                "reserved_bytes": 31400656896
+              }
+            },
+            "first_token_argmax": [
+              1784,
+              1784
+            ],
+            "matched_input_warmups_immediately_before": 1,
+            "payload_bytes": 1206779904,
+            "receiver_memory": {
+              "absolute_peak_allocated_bytes": 31134009344,
+              "absolute_peak_reserved_bytes": 31400656896,
+              "additional_peak_allocated_bytes": 2700674048,
+              "additional_peak_reserved_bytes": 0,
+              "baseline_allocated_bytes": 28433335296,
+              "baseline_boundary": "immediately before handoff/work",
+              "baseline_reserved_bytes": 31400656896
+            },
+            "repetition": 1,
+            "stages": {
+              "fresh_source_tokenization_prefill_ms": 218.63295801449567,
+              "mapping_cache_construction_ms": 64.65184298576787,
+              "receiver_question_to_first_logit_ms": 28.89114001300186,
+              "source_to_target_payload_ms": 4.259378998540342,
+              "tokenization_alignment_ms": 29.083942994475365
+            },
+            "total_ms": 345.5192630062811
+          },
+          {
+            "cuda_peak_memory": {
+              "cuda:0": {
+                "allocated_bytes": 11139629056,
+                "reserved_bytes": 11205083136
+              },
+              "cuda:1": {
+                "allocated_bytes": 31134009344,
+                "reserved_bytes": 31400656896
+              }
+            },
+            "first_token_argmax": [
+              1784,
+              1784
+            ],
+            "matched_input_warmups_immediately_before": 1,
+            "payload_bytes": 1206779904,
+            "receiver_memory": {
+              "absolute_peak_allocated_bytes": 31134009344,
+              "absolute_peak_reserved_bytes": 31400656896,
+              "additional_peak_allocated_bytes": 2700674048,
+              "additional_peak_reserved_bytes": 0,
+              "baseline_allocated_bytes": 28433335296,
+              "baseline_boundary": "immediately before handoff/work",
+              "baseline_reserved_bytes": 31400656896
+            },
+            "repetition": 2,
+            "stages": {
+              "fresh_source_tokenization_prefill_ms": 218.53802300756797,
+              "mapping_cache_construction_ms": 63.847131037618965,
+              "receiver_question_to_first_logit_ms": 28.898435994051397,
+              "source_to_target_payload_ms": 4.282018984667957,
+              "tokenization_alignment_ms": 29.25276494352147
+            },
+            "total_ms": 344.81837396742776
+          }
+        ]
+      },
+      "measurement_order": [
+        {
+          "order": [
+            "transfer",
+            "native"
+          ],
+          "repetition": 0
+        },
+        {
+          "order": [
+            "native",
+            "transfer"
+          ],
+          "repetition": 1
+        },
+        {
+          "order": [
+            "transfer",
+            "native"
+          ],
+          "repetition": 2
+        }
+      ],
+      "median_absolute_receiver_peak_allocated_bytes": {
+        "native": 29580289024,
+        "transfer": 31134009344
+      },
+      "median_additional_receiver_peak_allocated_bytes": {
+        "native": 1146953728,
+        "transfer": 2700607488
+      },
+      "native": {
+        "median_run": {
+          "cuda_peak_memory": {
+            "cuda:0": {
+              "allocated_bytes": 9285289984,
+              "reserved_bytes": 11205083136
+            },
+            "cuda:1": {
+              "allocated_bytes": 29580289024,
+              "reserved_bytes": 31400656896
+            }
+          },
+          "first_token_argmax": [
+            1784,
+            1784
+          ],
+          "matched_input_warmups_immediately_before": 1,
+          "method_order": [
+            "transfer",
+            "native"
+          ],
+          "receiver_memory": {
+            "absolute_peak_allocated_bytes": 29580289024,
+            "absolute_peak_reserved_bytes": 31400656896,
+            "additional_peak_allocated_bytes": 1146953728,
+            "additional_peak_reserved_bytes": 0,
+            "baseline_allocated_bytes": 28433335296,
+            "baseline_boundary": "immediately before handoff/work",
+            "baseline_reserved_bytes": 31400656896
+          },
+          "repetition": 2,
+          "stages": {
+            "native_prefill_to_first_logit_ms": 415.7582600018941,
+            "tokenization_template_ms": 29.163306986447424
+          },
+          "total_ms": 444.9215669883415
+        },
+        "raw_runs": [
+          {
+            "cuda_peak_memory": {
+              "cuda:0": {
+                "allocated_bytes": 9285289984,
+                "reserved_bytes": 9988734976
+              },
+              "cuda:1": {
+                "allocated_bytes": 29580289024,
+                "reserved_bytes": 31400656896
+              }
+            },
+            "first_token_argmax": [
+              1784,
+              1784
+            ],
+            "matched_input_warmups_immediately_before": 1,
+            "method_order": [
+              "transfer",
+              "native"
+            ],
+            "receiver_memory": {
+              "absolute_peak_allocated_bytes": 29580289024,
+              "absolute_peak_reserved_bytes": 31400656896,
+              "additional_peak_allocated_bytes": 1146953728,
+              "additional_peak_reserved_bytes": 0,
+              "baseline_allocated_bytes": 28433335296,
+              "baseline_boundary": "immediately before handoff/work",
+              "baseline_reserved_bytes": 31400656896
+            },
+            "repetition": 0,
+            "stages": {
+              "native_prefill_to_first_logit_ms": 412.3085400206037,
+              "tokenization_template_ms": 29.87681597005576
+            },
+            "total_ms": 442.18535599065945
+          },
+          {
+            "cuda_peak_memory": {
+              "cuda:0": {
+                "allocated_bytes": 9285289984,
+                "reserved_bytes": 11205083136
+              },
+              "cuda:1": {
+                "allocated_bytes": 29580289024,
+                "reserved_bytes": 31400656896
+              }
+            },
+            "first_token_argmax": [
+              1784,
+              1784
+            ],
+            "matched_input_warmups_immediately_before": 1,
+            "method_order": [
+              "native",
+              "transfer"
+            ],
+            "receiver_memory": {
+              "absolute_peak_allocated_bytes": 29580289024,
+              "absolute_peak_reserved_bytes": 31400656896,
+              "additional_peak_allocated_bytes": 1146953728,
+              "additional_peak_reserved_bytes": 0,
+              "baseline_allocated_bytes": 28433335296,
+              "baseline_boundary": "immediately before handoff/work",
+              "baseline_reserved_bytes": 31400656896
+            },
+            "repetition": 1,
+            "stages": {
+              "native_prefill_to_first_logit_ms": 414.5549300010316,
+              "tokenization_template_ms": 32.69139101030305
+            },
+            "total_ms": 447.24632101133466
+          },
+          {
+            "cuda_peak_memory": {
+              "cuda:0": {
+                "allocated_bytes": 9285289984,
+                "reserved_bytes": 11205083136
+              },
+              "cuda:1": {
+                "allocated_bytes": 29580289024,
+                "reserved_bytes": 31400656896
+              }
+            },
+            "first_token_argmax": [
+              1784,
+              1784
+            ],
+            "matched_input_warmups_immediately_before": 1,
+            "method_order": [
+              "transfer",
+              "native"
+            ],
+            "receiver_memory": {
+              "absolute_peak_allocated_bytes": 29580289024,
+              "absolute_peak_reserved_bytes": 31400656896,
+              "additional_peak_allocated_bytes": 1146953728,
+              "additional_peak_reserved_bytes": 0,
+              "baseline_allocated_bytes": 28433335296,
+              "baseline_boundary": "immediately before handoff/work",
+              "baseline_reserved_bytes": 31400656896
+            },
+            "repetition": 2,
+            "stages": {
+              "native_prefill_to_first_logit_ms": 415.7582600018941,
+              "tokenization_template_ms": 29.163306986447424
+            },
+            "total_ms": 444.9215669883415
+          }
+        ]
+      },
+      "receiver_article_token_lengths": [
+        4096,
+        4096
+      ],
+      "receiver_article_tokens": 4096,
+      "source_cache_after": {
+        "bytes": 1206779904,
+        "content_sha256": {
+          "k": [
+            "dd23d4b0431e27e0194c09ea1304681130a0b4d9752bc331c674cf9ac879873f",
+            "0a53d8f5aaaf5516511c8c5e662f87954db76578fc22cc6ff83a4c6ed49dc573",
+            "16821ce215f987350a8467ed0bda01dfbcb2e4b79dcbc60ebcaaf32c284a9f15",
+            "299bd8714a5ccd736cf9bc3faaa41d839b896a8958c3c84f6166b40a05daa17c",
+            "8bb76e154777e005bebc70ead81e9333dc1a4ce448bcaa24e106afc8253f131e",
+            "78935ea2bec4a4c531c409c466a7b81a26c81eb3a6a3178192d9651323337853",
+            "9a4c278fa007e25621264a4af72afdfe10f3e60993461933ab50adbf707f4330",
+            "ca516e4d443f3967873e56aa0222814b6c8c8788bd0d4bddc943576c550b8ce2",
+            "c3acb10945a37ee2c28559cc0201c1f3dc0024c4b5daaadd78f86991b28dddc4",
+            "c80dc4150dba3251a9073f85ea6f7a5a448bec672a525caa39064b615c1bd707",
+            "4d2b471e31cb73863034b01c2100418fe8f7757635d545418582e9c27e837ad2",
+            "ccc43b06ba0bddda9737d281bbccf2e9807f5d1e0234229bdbead0e75bec07ba",
+            "ee76ae107c5c55111f64276f2c786b2f72632e99ffa0cd104e15ebe418e5080e",
+            "37081bb72ef39e1f80b0861e3105fe33c8f5869772d64dc0d6e29a47afd9c5ee",
+            "7d7ef0589045b36a2c6bbae27b6aab4d4570419c043b4bfb652daa272bd19206",
+            "316eb0bd9ffb798df55cc8c06e3640aa61aea796475bed3361c6220beea6f3f6",
+            "bc0ac319787992eccf0421bed0f2d52eaf0f432545822aa2949bea2c085fa419",
+            "18f0558747c42f7cea9d7b6559df269a380f29c08931a0687b67a2680c2eeebe",
+            "cb03bda5fd74bdad34531fe627f24e98dd84b5948b314ba4968919d20ee17aa9",
+            "77839efe9a21a23405103dd41f9c73126b77700db491c12da57836db8851f9ab",
+            "352b5f2298e76e80da00b15ff4cf736cc521332818c2453aca2c7bd45817b649",
+            "f1f6db581a1ae284aa0a7d399a4c8d9be6509c67df59bdd07bc153271f913fc2",
+            "6880fb7e576ced8b8d55869fd565fe149aad26fed69f8b95a2176e37d149e063",
+            "d5c84788b35b3165d2357418c5226dc89b5629397325da1597acc9e15c3a1a6c",
+            "75084e3ab59689b4540db6098059c24146d01f8a265d46596206e230c630679f",
+            "393b7595372820e15bf52d81d10a5074f1d688ca3b5f7c9db6522b65b93b41b6",
+            "d9cac98710a7700d9c30027e3056e1dfd5935af2a8908dc3efd6b026ef06bbc8",
+            "10f2896bfe7e59eb1fddad8b87c50e9723d2e8028a7e08c2d4db43be7bc69f1c",
+            "bd185942582b29b09d1e86ddc7730fe25fbfc0fdd1b2dbb7d2b52a312e000e63",
+            "e696aacb26c820e5bf0bb3f6456c3b806c5ffbed47f34851669bed14746e486d",
+            "db887c38eae13108be98fafeafdf033b8feeaa1a31be607c09e8ffbac009ff93",
+            "d32c3323b357e4d92df98142cbdc51c6858f47a04e7fa957f4580be113fc0305",
+            "4cdd8272bc76a3d751502078d6b46e9b7e69795bcf37a3e616f66688d7755810",
+            "658616cac4e39885be476b2110729f2973c87f4b5cdfd53f226b23a9dc18f0a7",
+            "73b5f7bdc906bd32671b5580d8fce118c1455375131cd9f594f1e8e063f5e4b6",
+            "17cdbf71d644e560a9020bb2de53afb04170566d07496db96a43f9edffabd202"
+          ],
+          "v": [
+            "33f5721691bc3afdb1b6df26db14e1a10990d40be022ff6a98cee48b10625a27",
+            "4af6da6161ed29349d9b9e1039582deb7feafb2c3a42efdebff9278063fc8ca5",
+            "7af965d41ac1039b2845eb8f22fd1e5191535bd20a010708ff233753cd8bf236",
+            "e1cb5959f89af9ef5a6c4ccc82700381bd4961b93cf6c9aebd10b0e463ac6ee0",
+            "29c9d9de15822e602e0c30fd65d919f8ccbf0917a47b32b0c8d2b614d717d1e2",
+            "eec2733ad681d6b3677b8ed38c3abac74d0002423b9f4a4e937456f7ac311bf3",
+            "7ba91f4ac2eefb1b4710a52429e9f569aabdfc3760b4e76caadf441ad79f9bac",
+            "33e59b2e4a4e01bf2ecf1f06328b598f994d29c7d1bad77516ec36ae70ad2032",
+            "af441cc63dcd4d181dcc06842b0f3933c89c1fa6a3c4824230bf5188d7d1e7f7",
+            "c60b2994772dda32445d4030b61ce4fc4903f0f441cbe91a841af995e2478703",
+            "c8720b9d68424c1c89053d5e9d65f66b503530072643c7d969a22fa397279425",
+            "b51042e8867c2d8ae5dd851cb7328bf080af8b917cf5a0e5a7bd1a81743f4724",
+            "351bae14de3d22381acb30649f4af32365d3d51d8c40c8ea945435b58f46c0d3",
+            "270bde6dd494c3c43153f457d61722e47efd2a55d870c290bb2d82f60c59adb6",
+            "6a9980abdfb8d3e5752cfcb1b4dcd592f53a3f53c554ca0af51904fb11ea7032",
+            "7916705207068e9f9a7b93d85857056d10ea7935c4ab4b3b499fc49d751a0097",
+            "de99b307b7c8f457813ad22e4d6571a119e9d227eea16c7033f0ff48a452f8dc",
+            "319e2feb021afc131a7201485a66d115dd3abad61376755eaf1bb2002ca08f42",
+            "9a82ffcacffe2878896dbb9814746858d40d7fb214f0755923afd971c5ee1d84",
+            "fddf9d5630a07bfdf2b9b45941f8a880e14074aba6ac34fc6f0c7d2af5abe8d9",
+            "1790cd323d8570e7bf19f7e7367236d19869d16ad350a7cb5bf32c2d1ad742bc",
+            "4979da43ee856a94bc11f7a0ef48544e83d6b3312845c2487cc3705da5ac58a2",
+            "67db4b3a642d0ddb60b08eefc9e7448d4914f6fe7bfb79d92d0ed368b2c1bff8",
+            "1fadbcede745a77293e28f8f63bffbf15af5e7a91903d910c2d4cd184fc60b01",
+            "c5545a91fac9dd1da2803bacf668e0ff4aa05a366a5368fb69fe8d36f2574033",
+            "426e9a9659efb478c388cf7a2782f8ca32abf893fe384b564d36d1590813e0cc",
+            "f4f97cdf11b61f2b2780e8c3685989ff6c9d9f672e4b9d157dfff96bc451ca25",
+            "fe24918a71ee47137d6573352b332609d3f54e3bdc0a136ea87dceae2b21a6c2",
+            "1d1ba6be34aac159913fa2d79767549b346255d9f82703ce5f0deca32bc67508",
+            "e05bdc34b0e6837be82b334c3fa176b9a9f553b99b353a447efcb67bae443e8e",
+            "235eacc6bd51e8f9c996dd05b8fc0d54876f94fbc7165355d2a8f978e4f02137",
+            "bff616f57b1769a24ba9bce77df009ae478257bed912cfdb37a2b8d0a7b2cece",
+            "172951f62dca2c2c58b556dec298a5bb2c4f80edb4f3ea61ca940b7c3615823a",
+            "244787ccdfb9434cd3a19e912a3717126dfdf97c830385e4cde998dd675e5fbb",
+            "18a07c8456313e3e4552fcfd96977a227ff1cb5de3ab8623a37cb562b444c570",
+            "ee512e8427df379ec25024faf15d1958de8f2984ad47346c418bab60e93d8749"
+          ]
+        },
+        "data_ptrs": {
+          "k": [
+            25333424128,
+            25366945792,
+            25400467456,
+            25433989120,
+            25467510784,
+            25501032448,
+            25534554112,
+            25568075776,
+            25601597440,
+            25635119104,
+            25668640768,
+            25702162432,
+            25735684096,
+            25769205760,
+            25802727424,
+            25836249088,
+            25869770752,
+            25903292416,
+            25936814080,
+            25970335744,
+            26003857408,
+            26037379072,
+            26070900736,
+            26104422400,
+            26137944064,
+            26171465728,
+            26204987392,
+            26238509056,
+            26272030720,
+            26305552384,
+            26339074048,
+            26372595712,
+            26406117376,
+            26439639040,
+            26473160704,
+            26506682368
+          ],
+          "v": [
+            25350184960,
+            25383706624,
+            25417228288,
+            25450749952,
+            25484271616,
+            25517793280,
+            25551314944,
+            25584836608,
+            25618358272,
+            25651879936,
+            25685401600,
+            25718923264,
+            25752444928,
+            25785966592,
+            25819488256,
+            25853009920,
+            25886531584,
+            25920053248,
+            25953574912,
+            25987096576,
+            26020618240,
+            26054139904,
+            26087661568,
+            26121183232,
+            26154704896,
+            26188226560,
+            26221748224,
+            26255269888,
+            26288791552,
+            26322313216,
+            26355834880,
+            26389356544,
+            26422878208,
+            26456399872,
+            26489921536,
+            26523443200
+          ]
+        },
+        "dtypes": {
+          "k": [
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16"
+          ],
+          "v": [
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16"
+          ]
+        },
+        "shapes": {
+          "k": [
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ]
+          ],
+          "v": [
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ]
+          ]
+        }
+      },
+      "source_cache_before": {
+        "bytes": 1206779904,
+        "content_sha256": {
+          "k": [
+            "dd23d4b0431e27e0194c09ea1304681130a0b4d9752bc331c674cf9ac879873f",
+            "0a53d8f5aaaf5516511c8c5e662f87954db76578fc22cc6ff83a4c6ed49dc573",
+            "16821ce215f987350a8467ed0bda01dfbcb2e4b79dcbc60ebcaaf32c284a9f15",
+            "299bd8714a5ccd736cf9bc3faaa41d839b896a8958c3c84f6166b40a05daa17c",
+            "8bb76e154777e005bebc70ead81e9333dc1a4ce448bcaa24e106afc8253f131e",
+            "78935ea2bec4a4c531c409c466a7b81a26c81eb3a6a3178192d9651323337853",
+            "9a4c278fa007e25621264a4af72afdfe10f3e60993461933ab50adbf707f4330",
+            "ca516e4d443f3967873e56aa0222814b6c8c8788bd0d4bddc943576c550b8ce2",
+            "c3acb10945a37ee2c28559cc0201c1f3dc0024c4b5daaadd78f86991b28dddc4",
+            "c80dc4150dba3251a9073f85ea6f7a5a448bec672a525caa39064b615c1bd707",
+            "4d2b471e31cb73863034b01c2100418fe8f7757635d545418582e9c27e837ad2",
+            "ccc43b06ba0bddda9737d281bbccf2e9807f5d1e0234229bdbead0e75bec07ba",
+            "ee76ae107c5c55111f64276f2c786b2f72632e99ffa0cd104e15ebe418e5080e",
+            "37081bb72ef39e1f80b0861e3105fe33c8f5869772d64dc0d6e29a47afd9c5ee",
+            "7d7ef0589045b36a2c6bbae27b6aab4d4570419c043b4bfb652daa272bd19206",
+            "316eb0bd9ffb798df55cc8c06e3640aa61aea796475bed3361c6220beea6f3f6",
+            "bc0ac319787992eccf0421bed0f2d52eaf0f432545822aa2949bea2c085fa419",
+            "18f0558747c42f7cea9d7b6559df269a380f29c08931a0687b67a2680c2eeebe",
+            "cb03bda5fd74bdad34531fe627f24e98dd84b5948b314ba4968919d20ee17aa9",
+            "77839efe9a21a23405103dd41f9c73126b77700db491c12da57836db8851f9ab",
+            "352b5f2298e76e80da00b15ff4cf736cc521332818c2453aca2c7bd45817b649",
+            "f1f6db581a1ae284aa0a7d399a4c8d9be6509c67df59bdd07bc153271f913fc2",
+            "6880fb7e576ced8b8d55869fd565fe149aad26fed69f8b95a2176e37d149e063",
+            "d5c84788b35b3165d2357418c5226dc89b5629397325da1597acc9e15c3a1a6c",
+            "75084e3ab59689b4540db6098059c24146d01f8a265d46596206e230c630679f",
+            "393b7595372820e15bf52d81d10a5074f1d688ca3b5f7c9db6522b65b93b41b6",
+            "d9cac98710a7700d9c30027e3056e1dfd5935af2a8908dc3efd6b026ef06bbc8",
+            "10f2896bfe7e59eb1fddad8b87c50e9723d2e8028a7e08c2d4db43be7bc69f1c",
+            "bd185942582b29b09d1e86ddc7730fe25fbfc0fdd1b2dbb7d2b52a312e000e63",
+            "e696aacb26c820e5bf0bb3f6456c3b806c5ffbed47f34851669bed14746e486d",
+            "db887c38eae13108be98fafeafdf033b8feeaa1a31be607c09e8ffbac009ff93",
+            "d32c3323b357e4d92df98142cbdc51c6858f47a04e7fa957f4580be113fc0305",
+            "4cdd8272bc76a3d751502078d6b46e9b7e69795bcf37a3e616f66688d7755810",
+            "658616cac4e39885be476b2110729f2973c87f4b5cdfd53f226b23a9dc18f0a7",
+            "73b5f7bdc906bd32671b5580d8fce118c1455375131cd9f594f1e8e063f5e4b6",
+            "17cdbf71d644e560a9020bb2de53afb04170566d07496db96a43f9edffabd202"
+          ],
+          "v": [
+            "33f5721691bc3afdb1b6df26db14e1a10990d40be022ff6a98cee48b10625a27",
+            "4af6da6161ed29349d9b9e1039582deb7feafb2c3a42efdebff9278063fc8ca5",
+            "7af965d41ac1039b2845eb8f22fd1e5191535bd20a010708ff233753cd8bf236",
+            "e1cb5959f89af9ef5a6c4ccc82700381bd4961b93cf6c9aebd10b0e463ac6ee0",
+            "29c9d9de15822e602e0c30fd65d919f8ccbf0917a47b32b0c8d2b614d717d1e2",
+            "eec2733ad681d6b3677b8ed38c3abac74d0002423b9f4a4e937456f7ac311bf3",
+            "7ba91f4ac2eefb1b4710a52429e9f569aabdfc3760b4e76caadf441ad79f9bac",
+            "33e59b2e4a4e01bf2ecf1f06328b598f994d29c7d1bad77516ec36ae70ad2032",
+            "af441cc63dcd4d181dcc06842b0f3933c89c1fa6a3c4824230bf5188d7d1e7f7",
+            "c60b2994772dda32445d4030b61ce4fc4903f0f441cbe91a841af995e2478703",
+            "c8720b9d68424c1c89053d5e9d65f66b503530072643c7d969a22fa397279425",
+            "b51042e8867c2d8ae5dd851cb7328bf080af8b917cf5a0e5a7bd1a81743f4724",
+            "351bae14de3d22381acb30649f4af32365d3d51d8c40c8ea945435b58f46c0d3",
+            "270bde6dd494c3c43153f457d61722e47efd2a55d870c290bb2d82f60c59adb6",
+            "6a9980abdfb8d3e5752cfcb1b4dcd592f53a3f53c554ca0af51904fb11ea7032",
+            "7916705207068e9f9a7b93d85857056d10ea7935c4ab4b3b499fc49d751a0097",
+            "de99b307b7c8f457813ad22e4d6571a119e9d227eea16c7033f0ff48a452f8dc",
+            "319e2feb021afc131a7201485a66d115dd3abad61376755eaf1bb2002ca08f42",
+            "9a82ffcacffe2878896dbb9814746858d40d7fb214f0755923afd971c5ee1d84",
+            "fddf9d5630a07bfdf2b9b45941f8a880e14074aba6ac34fc6f0c7d2af5abe8d9",
+            "1790cd323d8570e7bf19f7e7367236d19869d16ad350a7cb5bf32c2d1ad742bc",
+            "4979da43ee856a94bc11f7a0ef48544e83d6b3312845c2487cc3705da5ac58a2",
+            "67db4b3a642d0ddb60b08eefc9e7448d4914f6fe7bfb79d92d0ed368b2c1bff8",
+            "1fadbcede745a77293e28f8f63bffbf15af5e7a91903d910c2d4cd184fc60b01",
+            "c5545a91fac9dd1da2803bacf668e0ff4aa05a366a5368fb69fe8d36f2574033",
+            "426e9a9659efb478c388cf7a2782f8ca32abf893fe384b564d36d1590813e0cc",
+            "f4f97cdf11b61f2b2780e8c3685989ff6c9d9f672e4b9d157dfff96bc451ca25",
+            "fe24918a71ee47137d6573352b332609d3f54e3bdc0a136ea87dceae2b21a6c2",
+            "1d1ba6be34aac159913fa2d79767549b346255d9f82703ce5f0deca32bc67508",
+            "e05bdc34b0e6837be82b334c3fa176b9a9f553b99b353a447efcb67bae443e8e",
+            "235eacc6bd51e8f9c996dd05b8fc0d54876f94fbc7165355d2a8f978e4f02137",
+            "bff616f57b1769a24ba9bce77df009ae478257bed912cfdb37a2b8d0a7b2cece",
+            "172951f62dca2c2c58b556dec298a5bb2c4f80edb4f3ea61ca940b7c3615823a",
+            "244787ccdfb9434cd3a19e912a3717126dfdf97c830385e4cde998dd675e5fbb",
+            "18a07c8456313e3e4552fcfd96977a227ff1cb5de3ab8623a37cb562b444c570",
+            "ee512e8427df379ec25024faf15d1958de8f2984ad47346c418bab60e93d8749"
+          ]
+        },
+        "data_ptrs": {
+          "k": [
+            25333424128,
+            25366945792,
+            25400467456,
+            25433989120,
+            25467510784,
+            25501032448,
+            25534554112,
+            25568075776,
+            25601597440,
+            25635119104,
+            25668640768,
+            25702162432,
+            25735684096,
+            25769205760,
+            25802727424,
+            25836249088,
+            25869770752,
+            25903292416,
+            25936814080,
+            25970335744,
+            26003857408,
+            26037379072,
+            26070900736,
+            26104422400,
+            26137944064,
+            26171465728,
+            26204987392,
+            26238509056,
+            26272030720,
+            26305552384,
+            26339074048,
+            26372595712,
+            26406117376,
+            26439639040,
+            26473160704,
+            26506682368
+          ],
+          "v": [
+            25350184960,
+            25383706624,
+            25417228288,
+            25450749952,
+            25484271616,
+            25517793280,
+            25551314944,
+            25584836608,
+            25618358272,
+            25651879936,
+            25685401600,
+            25718923264,
+            25752444928,
+            25785966592,
+            25819488256,
+            25853009920,
+            25886531584,
+            25920053248,
+            25953574912,
+            25987096576,
+            26020618240,
+            26054139904,
+            26087661568,
+            26121183232,
+            26154704896,
+            26188226560,
+            26221748224,
+            26255269888,
+            26288791552,
+            26322313216,
+            26355834880,
+            26389356544,
+            26422878208,
+            26456399872,
+            26489921536,
+            26523443200
+          ]
+        },
+        "dtypes": {
+          "k": [
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16"
+          ],
+          "v": [
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16"
+          ]
+        },
+        "shapes": {
+          "k": [
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ]
+          ],
+          "v": [
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ],
+            [
+              2,
+              4092,
+              1024
+            ]
+          ]
+        }
+      },
+      "source_cache_reusable": true,
+      "source_token_lengths": [
+        4092,
+        4078
+      ],
+      "speedup": 3.4883673777886783,
+      "target_live_memory_estimate": {
+        "folded_mapper_parameters": 503480480,
+        "one_layer_mapped_kv_transient": 33554432,
+        "receiver_model_parameters_and_buffers": 27896259072,
+        "receiver_native_kv_cache": 1342832640,
+        "target_device_total_memory": 85017624576,
+        "total_excluding_attention_workspace_and_allocator": 30982906528,
+        "transferred_source_raw_kv": 1206779904
+      },
+      "transfer": {
+        "median_run": {
+          "cuda_peak_memory": {
+            "cuda:0": {
+              "allocated_bytes": 9285289984,
+              "reserved_bytes": 11205083136
+            },
+            "cuda:1": {
+              "allocated_bytes": 31134009344,
+              "reserved_bytes": 31400656896
+            }
+          },
+          "first_token_argmax": [
+            1784,
+            1784
+          ],
+          "matched_input_warmups_immediately_before": 1,
+          "method_order": [
+            "native",
+            "transfer"
+          ],
+          "payload_bytes": 1206779904,
+          "receiver_memory": {
+            "absolute_peak_allocated_bytes": 31134009344,
+            "absolute_peak_reserved_bytes": 31400656896,
+            "additional_peak_allocated_bytes": 2700607488,
+            "additional_peak_reserved_bytes": 0,
+            "baseline_allocated_bytes": 28433401856,
+            "baseline_boundary": "immediately before handoff/work",
+            "baseline_reserved_bytes": 31400656896
+          },
+          "repetition": 1,
+          "stages": {
+            "mapping_cache_construction_ms": 65.1427639531903,
+            "receiver_question_to_first_logit_ms": 29.24694400280714,
+            "source_to_target_payload_ms": 4.2476620292291045,
+            "tokenization_alignment_ms": 28.906984953209758
+          },
+          "total_ms": 127.5443549384363
+        },
+        "raw_runs": [
+          {
+            "cuda_peak_memory": {
+              "cuda:0": {
+                "allocated_bytes": 9285289984,
+                "reserved_bytes": 9988734976
+              },
+              "cuda:1": {
+                "allocated_bytes": 31134009344,
+                "reserved_bytes": 31400656896
+              }
+            },
+            "first_token_argmax": [
+              1784,
+              1784
+            ],
+            "matched_input_warmups_immediately_before": 1,
+            "method_order": [
+              "transfer",
+              "native"
+            ],
+            "payload_bytes": 1206779904,
+            "receiver_memory": {
+              "absolute_peak_allocated_bytes": 31134009344,
+              "absolute_peak_reserved_bytes": 31400656896,
+              "additional_peak_allocated_bytes": 2700607488,
+              "additional_peak_reserved_bytes": 0,
+              "baseline_allocated_bytes": 28433401856,
+              "baseline_boundary": "immediately before handoff/work",
+              "baseline_reserved_bytes": 31400656896
+            },
+            "repetition": 0,
+            "stages": {
+              "mapping_cache_construction_ms": 65.40308496914804,
+              "receiver_question_to_first_logit_ms": 29.085910005960613,
+              "source_to_target_payload_ms": 4.29728499148041,
+              "tokenization_alignment_ms": 30.479786975774914
+            },
+            "total_ms": 129.26606694236398
+          },
+          {
+            "cuda_peak_memory": {
+              "cuda:0": {
+                "allocated_bytes": 9285289984,
+                "reserved_bytes": 11205083136
+              },
+              "cuda:1": {
+                "allocated_bytes": 31134009344,
+                "reserved_bytes": 31400656896
+              }
+            },
+            "first_token_argmax": [
+              1784,
+              1784
+            ],
+            "matched_input_warmups_immediately_before": 1,
+            "method_order": [
+              "native",
+              "transfer"
+            ],
+            "payload_bytes": 1206779904,
+            "receiver_memory": {
+              "absolute_peak_allocated_bytes": 31134009344,
+              "absolute_peak_reserved_bytes": 31400656896,
+              "additional_peak_allocated_bytes": 2700607488,
+              "additional_peak_reserved_bytes": 0,
+              "baseline_allocated_bytes": 28433401856,
+              "baseline_boundary": "immediately before handoff/work",
+              "baseline_reserved_bytes": 31400656896
+            },
+            "repetition": 1,
+            "stages": {
+              "mapping_cache_construction_ms": 65.1427639531903,
+              "receiver_question_to_first_logit_ms": 29.24694400280714,
+              "source_to_target_payload_ms": 4.2476620292291045,
+              "tokenization_alignment_ms": 28.906984953209758
+            },
+            "total_ms": 127.5443549384363
+          },
+          {
+            "cuda_peak_memory": {
+              "cuda:0": {
+                "allocated_bytes": 9285289984,
+                "reserved_bytes": 11205083136
+              },
+              "cuda:1": {
+                "allocated_bytes": 31134009344,
+                "reserved_bytes": 31400656896
+              }
+            },
+            "first_token_argmax": [
+              1784,
+              1784
+            ],
+            "matched_input_warmups_immediately_before": 1,
+            "method_order": [
+              "transfer",
+              "native"
+            ],
+            "payload_bytes": 1206779904,
+            "receiver_memory": {
+              "absolute_peak_allocated_bytes": 31134009344,
+              "absolute_peak_reserved_bytes": 31400656896,
+              "additional_peak_allocated_bytes": 2700607488,
+              "additional_peak_reserved_bytes": 0,
+              "baseline_allocated_bytes": 28433401856,
+              "baseline_boundary": "immediately before handoff/work",
+              "baseline_reserved_bytes": 31400656896
+            },
+            "repetition": 2,
+            "stages": {
+              "mapping_cache_construction_ms": 63.956501020584255,
+              "receiver_question_to_first_logit_ms": 29.031830956228077,
+              "source_to_target_payload_ms": 4.260034998878837,
+              "tokenization_alignment_ms": 29.439739999361336
+            },
+            "total_ms": 126.6881069750525
+          }
+        ]
+      }
+    },
+    {
+      "fresh_source_inclusive_diagnostic": {
+        "median_run": {
+          "cuda_peak_memory": {
+            "cuda:0": {
+              "allocated_bytes": 20336452608,
+              "reserved_bytes": 20726153216
+            },
+            "cuda:1": {
+              "allocated_bytes": 39239370752,
+              "reserved_bytes": 39537606656
+            }
+          },
+          "first_token_argmax": [
+            1784,
+            1784
+          ],
+          "matched_input_warmups_immediately_before": 1,
+          "payload_bytes": 4832428032,
+          "receiver_memory": {
+            "absolute_peak_allocated_bytes": 39239370752,
+            "absolute_peak_reserved_bytes": 39537606656,
+            "additional_peak_allocated_bytes": 10806035456,
+            "additional_peak_reserved_bytes": 0,
+            "baseline_allocated_bytes": 28433335296,
+            "baseline_boundary": "immediately before handoff/work",
+            "baseline_reserved_bytes": 39537606656
+          },
+          "repetition": 2,
+          "stages": {
+            "fresh_source_tokenization_prefill_ms": 1150.298064982053,
+            "mapping_cache_construction_ms": 156.86174301663414,
+            "receiver_question_to_first_logit_ms": 38.73543796362355,
+            "source_to_target_payload_ms": 13.34843400400132,
+            "tokenization_alignment_ms": 119.46354695828632
+          },
+          "total_ms": 1478.7072269245982
+        },
+        "raw_runs": [
+          {
+            "cuda_peak_memory": {
+              "cuda:0": {
+                "allocated_bytes": 20336452608,
+                "reserved_bytes": 20726153216
+              },
+              "cuda:1": {
+                "allocated_bytes": 39239370752,
+                "reserved_bytes": 39537606656
+              }
+            },
+            "first_token_argmax": [
+              1784,
+              1784
+            ],
+            "matched_input_warmups_immediately_before": 1,
+            "payload_bytes": 4832428032,
+            "receiver_memory": {
+              "absolute_peak_allocated_bytes": 39239370752,
+              "absolute_peak_reserved_bytes": 39537606656,
+              "additional_peak_allocated_bytes": 10806035456,
+              "additional_peak_reserved_bytes": 0,
+              "baseline_allocated_bytes": 28433335296,
+              "baseline_boundary": "immediately before handoff/work",
+              "baseline_reserved_bytes": 39537606656
+            },
+            "repetition": 0,
+            "stages": {
+              "fresh_source_tokenization_prefill_ms": 1148.6597140319645,
+              "mapping_cache_construction_ms": 157.5837759883143,
+              "receiver_question_to_first_logit_ms": 38.74299500603229,
+              "source_to_target_payload_ms": 13.344759994652122,
+              "tokenization_alignment_ms": 120.35687197931111
+            },
+            "total_ms": 1478.6881170002744
+          },
+          {
+            "cuda_peak_memory": {
+              "cuda:0": {
+                "allocated_bytes": 20336452608,
+                "reserved_bytes": 20726153216
+              },
+              "cuda:1": {
+                "allocated_bytes": 39239370752,
+                "reserved_bytes": 39537606656
+              }
+            },
+            "first_token_argmax": [
+              1784,
+              1784
+            ],
+            "matched_input_warmups_immediately_before": 1,
+            "payload_bytes": 4832428032,
+            "receiver_memory": {
+              "absolute_peak_allocated_bytes": 39239370752,
+              "absolute_peak_reserved_bytes": 39537606656,
+              "additional_peak_allocated_bytes": 10806035456,
+              "additional_peak_reserved_bytes": 0,
+              "baseline_allocated_bytes": 28433335296,
+              "baseline_boundary": "immediately before handoff/work",
+              "baseline_reserved_bytes": 39537606656
+            },
+            "repetition": 1,
+            "stages": {
+              "fresh_source_tokenization_prefill_ms": 1151.703524054028,
+              "mapping_cache_construction_ms": 157.59049798361957,
+              "receiver_question_to_first_logit_ms": 39.10838294541463,
+              "source_to_target_payload_ms": 13.386702979914844,
+              "tokenization_alignment_ms": 121.27195403445512
+            },
+            "total_ms": 1483.0610619974323
+          },
+          {
+            "cuda_peak_memory": {
+              "cuda:0": {
+                "allocated_bytes": 20336452608,
+                "reserved_bytes": 20726153216
+              },
+              "cuda:1": {
+                "allocated_bytes": 39239370752,
+                "reserved_bytes": 39537606656
+              }
+            },
+            "first_token_argmax": [
+              1784,
+              1784
+            ],
+            "matched_input_warmups_immediately_before": 1,
+            "payload_bytes": 4832428032,
+            "receiver_memory": {
+              "absolute_peak_allocated_bytes": 39239370752,
+              "absolute_peak_reserved_bytes": 39537606656,
+              "additional_peak_allocated_bytes": 10806035456,
+              "additional_peak_reserved_bytes": 0,
+              "baseline_allocated_bytes": 28433335296,
+              "baseline_boundary": "immediately before handoff/work",
+              "baseline_reserved_bytes": 39537606656
+            },
+            "repetition": 2,
+            "stages": {
+              "fresh_source_tokenization_prefill_ms": 1150.298064982053,
+              "mapping_cache_construction_ms": 156.86174301663414,
+              "receiver_question_to_first_logit_ms": 38.73543796362355,
+              "source_to_target_payload_ms": 13.34843400400132,
+              "tokenization_alignment_ms": 119.46354695828632
+            },
+            "total_ms": 1478.7072269245982
+          }
+        ]
+      },
+      "measurement_order": [
+        {
+          "order": [
+            "transfer",
+            "native"
+          ],
+          "repetition": 0
+        },
+        {
+          "order": [
+            "native",
+            "transfer"
+          ],
+          "repetition": 1
+        },
+        {
+          "order": [
+            "transfer",
+            "native"
+          ],
+          "repetition": 2
+        }
+      ],
+      "median_absolute_receiver_peak_allocated_bytes": {
+        "native": 33009427456,
+        "transfer": 39239370752
+      },
+      "median_additional_receiver_peak_allocated_bytes": {
+        "native": 4576092160,
+        "transfer": 10805772288
+      },
+      "native": {
+        "median_run": {
+          "cuda_peak_memory": {
+            "cuda:0": {
+              "allocated_bytes": 12910938112,
+              "reserved_bytes": 20726153216
+            },
+            "cuda:1": {
+              "allocated_bytes": 33009427456,
+              "reserved_bytes": 39537606656
+            }
+          },
+          "first_token_argmax": [
+            1784,
+            1784
+          ],
+          "matched_input_warmups_immediately_before": 1,
+          "method_order": [
+            "native",
+            "transfer"
+          ],
+          "receiver_memory": {
+            "absolute_peak_allocated_bytes": 33009427456,
+            "absolute_peak_reserved_bytes": 39537606656,
+            "additional_peak_allocated_bytes": 4576092160,
+            "additional_peak_reserved_bytes": 0,
+            "baseline_allocated_bytes": 28433335296,
+            "baseline_boundary": "immediately before handoff/work",
+            "baseline_reserved_bytes": 39537606656
+          },
+          "repetition": 1,
+          "stages": {
+            "native_prefill_to_first_logit_ms": 2006.652102980297,
+            "tokenization_template_ms": 123.88533301418647
+          },
+          "total_ms": 2130.5374359944835
+        },
+        "raw_runs": [
+          {
+            "cuda_peak_memory": {
+              "cuda:0": {
+                "allocated_bytes": 12910938112,
+                "reserved_bytes": 16930308096
+              },
+              "cuda:1": {
+                "allocated_bytes": 33009427456,
+                "reserved_bytes": 39537606656
+              }
+            },
+            "first_token_argmax": [
+              1784,
+              1784
+            ],
+            "matched_input_warmups_immediately_before": 1,
+            "method_order": [
+              "transfer",
+              "native"
+            ],
+            "receiver_memory": {
+              "absolute_peak_allocated_bytes": 33009427456,
+              "absolute_peak_reserved_bytes": 39537606656,
+              "additional_peak_allocated_bytes": 4576092160,
+              "additional_peak_reserved_bytes": 0,
+              "baseline_allocated_bytes": 28433335296,
+              "baseline_boundary": "immediately before handoff/work",
+              "baseline_reserved_bytes": 39537606656
+            },
+            "repetition": 0,
+            "stages": {
+              "native_prefill_to_first_logit_ms": 2013.7046040035784,
+              "tokenization_template_ms": 122.43885401403531
+            },
+            "total_ms": 2136.1434580176137
+          },
+          {
+            "cuda_peak_memory": {
+              "cuda:0": {
+                "allocated_bytes": 12910938112,
+                "reserved_bytes": 20726153216
+              },
+              "cuda:1": {
+                "allocated_bytes": 33009427456,
+                "reserved_bytes": 39537606656
+              }
+            },
+            "first_token_argmax": [
+              1784,
+              1784
+            ],
+            "matched_input_warmups_immediately_before": 1,
+            "method_order": [
+              "native",
+              "transfer"
+            ],
+            "receiver_memory": {
+              "absolute_peak_allocated_bytes": 33009427456,
+              "absolute_peak_reserved_bytes": 39537606656,
+              "additional_peak_allocated_bytes": 4576092160,
+              "additional_peak_reserved_bytes": 0,
+              "baseline_allocated_bytes": 28433335296,
+              "baseline_boundary": "immediately before handoff/work",
+              "baseline_reserved_bytes": 39537606656
+            },
+            "repetition": 1,
+            "stages": {
+              "native_prefill_to_first_logit_ms": 2006.652102980297,
+              "tokenization_template_ms": 123.88533301418647
+            },
+            "total_ms": 2130.5374359944835
+          },
+          {
+            "cuda_peak_memory": {
+              "cuda:0": {
+                "allocated_bytes": 12910938112,
+                "reserved_bytes": 20726153216
+              },
+              "cuda:1": {
+                "allocated_bytes": 33009427456,
+                "reserved_bytes": 39537606656
+              }
+            },
+            "first_token_argmax": [
+              1784,
+              1784
+            ],
+            "matched_input_warmups_immediately_before": 1,
+            "method_order": [
+              "transfer",
+              "native"
+            ],
+            "receiver_memory": {
+              "absolute_peak_allocated_bytes": 33009427456,
+              "absolute_peak_reserved_bytes": 39537606656,
+              "additional_peak_allocated_bytes": 4576092160,
+              "additional_peak_reserved_bytes": 0,
+              "baseline_allocated_bytes": 28433335296,
+              "baseline_boundary": "immediately before handoff/work",
+              "baseline_reserved_bytes": 39537606656
+            },
+            "repetition": 2,
+            "stages": {
+              "native_prefill_to_first_logit_ms": 2007.1633870247751,
+              "tokenization_template_ms": 123.28800797695294
+            },
+            "total_ms": 2130.451395001728
+          }
+        ]
+      },
+      "receiver_article_token_lengths": [
+        16384,
+        16384
+      ],
+      "receiver_article_tokens": 16384,
+      "source_cache_after": {
+        "bytes": 4832428032,
+        "content_sha256": {
+          "k": [
+            "2460a5db90bcbc81354415411c3d0f98cebe51484ef36b9785f322fb07213f46",
+            "dc16ea6d1a2cbe2b3540e7e491dec378431b9d148b368c7a08777dce27f0a9ea",
+            "2e51b13cc85f525d3d41764d4b71f5e3077442f1e57337114d3cb9ce141b3ffc",
+            "4c76c7c653bbad4ae235561434285b535a63b76ab7257998ee1f40ea568d3aa5",
+            "2a4a80f4ef0c78c377a26fe09c36a6bdd58c08caa3d4ce5f507cc040961fbde8",
+            "dc25d7c972d1a28c32e1fec60a6bcf6a190270a6471dd95d3cfd46c93018a991",
+            "bb3c15dff1cbbdc8d6ddd14f32cc2b27e51da9aad5056d1d9da26c915a9c1ad8",
+            "c3885424424c8294b595af44954ce0f2a87bbf95a0faaf67184f4d101f445a8c",
+            "d8c1c1f291ceda0643ed22a12fabdd0f3bf871c6d44d36895bb1e0add719ee30",
+            "bfba24b6baf1c42af6d942e2e5bddc9c8020e51d4f73c9c9a54c09e900183acd",
+            "d0b1f7ffcf90d67682012563ab3712b893f37b39c1ad55370fbf92cfecc8b292",
+            "5aea94c7ff0dbffd98a271a40dc8ea6ce75e6457e78e62326cf1adb230884561",
+            "44ca9ae1e5fa857a540dc641acff2d30b516aa3d01bd6311a90b2ecccfe1b688",
+            "af48793d1bb92fb8e45963477f97a4887cf00b0d604db272b3a4eec3351d02aa",
+            "4563f6db390884bc36abf34e172dc189927ccc149c9582da7e202aff4b06a277",
+            "24faf24b2e8ecf7c3c1a71609ad157422977d69d49ab916706224fc86dda369a",
+            "527c42295303e9589b96153ad85b259d066df838dc32b6d9b6d8158b5e86aa0a",
+            "a380c8540e135d46aa75bbfe90bfb0fd52f08c8b6b8c6d62963eb2ac951d0942",
+            "ad6d28dc36d8618d5293ea1c0f2a114f27cca8a45a0663e7f3856b4e62c79830",
+            "458d2c5618936103d4fe59aed939e2075d0e0549f496d606ca173a8812b9b2fe",
+            "67747b4c0fcc2aebb31320b26e236fd75fe6f96fdc3e13fd9eee7b6e1f15c4a1",
+            "0d8ddb69ea5eaa0872cc527db425f84dff3e1a5dca8aad70fae1bc0f3378dc3a",
+            "8a119041392ec2005ecd07a5e5c5b7ca5d3d26ed08536dd05bbe54b024b390d0",
+            "8c7d4adcfc70a6d91dc55db9513871c015e8184392e0e3f8d0640a1ecc3a4757",
+            "9acce75df19307fa670d91b38627ae8e9df96f58e81e27198995edf6931f0bd6",
+            "ba8aaffc94659fb829fc0f721ab8611995dbc3798b17890309141032fc6f04b2",
+            "244263ab201cea78c26ec00fefb4ba9a49a0b01a94be484d96b40d263e98910e",
+            "ab8f7b4e9fd215b66531116e5c220080d90586f6c85da77d7ce1c8581eec4102",
+            "1fa70b5c898349b146e5d8938081029a430229f1c30a02de5b228ea18e4ac4b3",
+            "de9d19e70434fa128760189f61372248773081aec356209cec9f2fe54a751b9d",
+            "01f8718cd626bcca09a8ca4e11d80286ecabbc06d2612b2667bf5d7a0d6cbb4b",
+            "fcd16ec0aa3e2dffead062244b1c761e264eadd29506190afdfdb97f9e76b43f",
+            "3562f37688ede51a328cf839adcfc3855715aa08795978442bab47f61e34a918",
+            "86082512ab8c31f84566ce00640474b0682112b7f1969c569aaf727bb66a25ea",
+            "3fb43bbcbf3ed0ddee911d183507e133b22b1ce89c785c9d9b12a375faf0559f",
+            "e30066bae404917c17b3a9646365975aaa5cd83759724bc0b87e4cfc74c45bde"
+          ],
+          "v": [
+            "bb24d080ff12c6c1708568a5f6a528e26e98cf0beea88d475b3d1d4b57accc5b",
+            "0a6a3214dba71bf70ed5511b5474f7a6d7b7ece3d69c78a3d6e9abb2623bf081",
+            "821e636f8d22063c4e01368bcd0017c9acd74d146ca61b99fce3210fe4ff4d33",
+            "cd4fae860a336d9bf82a136f235bae6a2d538b958342edbb5e432a9efcb6e74f",
+            "6c010133a9dd3cb0c5e6eb73ddf6176cc77a7b3457a5b005585ba015c450d594",
+            "b8978b9f5f920085dd9bf37209450cf8ff67e71828170ea428f48417fd858b03",
+            "e814d18bff29c9470912b56c709e8b66e2cea7297f57048d320168ac09f56ab9",
+            "0fafc3ae40651b5a0c44a1924ce92dfba100f3f635e34640603c8324ddf263e9",
+            "0a977781ae44e4fcb41352361c7fdcdfbfb02ac2d2d2511ff3ce7da1f629114a",
+            "00c9ec67aca39f515abe1ee018d3083d925567659b64bff4b76762ec9d60e3b0",
+            "2da31ad0e9f71f5c914113522f119db4167d35c26972750b8c9f4cf46ed400c8",
+            "aba07fe50daae2ec6e76c4c9d6b0320fa5a35c9b92a27d93d8884e19b33c7b2e",
+            "f01425d3518c7d588fc57742430179624a01066a6a13e70cf884e892ea67dc68",
+            "f06015c0be0b422944c18604002006e188d0af5524addee921fb819a1e4803fe",
+            "f13a17c98b24bd625bae9f8cb51c87658d71b0a16fa56df1db4897af88ce4158",
+            "f37e47b21aaf5850bb041509b3c9ff139fdabb0fe4456ba94bb9f0d1127aade4",
+            "07ea26e34499cbc250a173711febca27acdde1eed598e488ff6ddc7833252b59",
+            "d5263114b4cb5ed667231bb1f9be83028239754ccc5c2409f0d37cad1da928f0",
+            "50e01c231210ac696ad9b96102858fbc9aa50f4a6d6233fcba810b3ebea554af",
+            "9747039c1ae3005891404073f64b57f030504e5a09a9284fdcb47d6023e68153",
+            "59c6bc6978afec8b9309b2a86c0cc3ce28b80a4cb7bc3856f440fccd49fa9f95",
+            "ce36e15c1526c3e2cb9b5eefbc5faddc754c0e88d3599bc3256a0ad1b9cec3f9",
+            "a0c7621eee52c7274fd60b7bd5e4abf11c841b6780b409589fa6603f1c973f57",
+            "1e0eaf01d1a6f4aedcd3a174dfad3918111c9fe5abec0f37692d636d085d3dcc",
+            "3eaa7f4cf0074b639fcfbfa59c478c97f741b91dc7faae7cd6f535e266b61b0b",
+            "f824f7e34bfbb907fd59737376f272944d66c012e857d7bcb50fc7c24fc785d5",
+            "4a4a76834734aaeeaf665f237e246a2bc37a67030eaefaf2096a55d671b50ef3",
+            "fe7d503709e5443ecd81e8ab2ffca34e09c4ae122117d3d01175ccd8478f0a46",
+            "039b371e13a9f7e725b38d854dbf3d931f95be870a52777d69ea34e793475fc8",
+            "02ac192c2c727c35bc1e97e9e4e81809a4cc785393972e8f3ce2486c5d9434de",
+            "d8fd51d887997c7375cca4f8c5c7c7e32fcdd71694cf210891f293a2e7b892b6",
+            "a2878732e9a240fb9d598234cb8eaf3ab745138c57562e46b5c44d2a8e708bdf",
+            "398378ba273f80d3dbb54a1f36737c774ac02fe73be698c9ac6277dc83c40b45",
+            "b7223d2a8e41de780a6d6e9014607011f82eff2b2f4476c9b316927c6caa970b",
+            "6df50039dbeb2b60e623c951e6e48edd7c319c0c57fff54a570e6b2b25c17a14",
+            "d4e530e9120585fc6e39c5eed839be0b094037268eb83514d0b924ef6f99ee54"
+          ]
+        },
+        "data_ptrs": {
+          "k": [
+            26707996672,
+            26842230784,
+            26976464896,
+            27110699008,
+            27244933120,
+            27379167232,
+            27513401344,
+            27647635456,
+            27781869568,
+            27916103680,
+            28050337792,
+            28184571904,
+            28318806016,
+            28453040128,
+            28587274240,
+            28721508352,
+            28855742464,
+            28989976576,
+            29124210688,
+            29258444800,
+            29392678912,
+            29526913024,
+            29661147136,
+            29795381248,
+            29929615360,
+            30063849472,
+            30198083584,
+            30332317696,
+            30466551808,
+            30600785920,
+            30735020032,
+            30869254144,
+            31003488256,
+            31137722368,
+            31271956480,
+            31406190592
+          ],
+          "v": [
+            26775113728,
+            26909347840,
+            27043581952,
+            27177816064,
+            27312050176,
+            27446284288,
+            27580518400,
+            27714752512,
+            27848986624,
+            27983220736,
+            28117454848,
+            28251688960,
+            28385923072,
+            28520157184,
+            28654391296,
+            28788625408,
+            28922859520,
+            29057093632,
+            29191327744,
+            29325561856,
+            29459795968,
+            29594030080,
+            29728264192,
+            29862498304,
+            29996732416,
+            30130966528,
+            30265200640,
+            30399434752,
+            30533668864,
+            30667902976,
+            30802137088,
+            30936371200,
+            31070605312,
+            31204839424,
+            31339073536,
+            31473307648
+          ]
+        },
+        "dtypes": {
+          "k": [
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16"
+          ],
+          "v": [
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16"
+          ]
+        },
+        "shapes": {
+          "k": [
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ]
+          ],
+          "v": [
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ]
+          ]
+        }
+      },
+      "source_cache_before": {
+        "bytes": 4832428032,
+        "content_sha256": {
+          "k": [
+            "2460a5db90bcbc81354415411c3d0f98cebe51484ef36b9785f322fb07213f46",
+            "dc16ea6d1a2cbe2b3540e7e491dec378431b9d148b368c7a08777dce27f0a9ea",
+            "2e51b13cc85f525d3d41764d4b71f5e3077442f1e57337114d3cb9ce141b3ffc",
+            "4c76c7c653bbad4ae235561434285b535a63b76ab7257998ee1f40ea568d3aa5",
+            "2a4a80f4ef0c78c377a26fe09c36a6bdd58c08caa3d4ce5f507cc040961fbde8",
+            "dc25d7c972d1a28c32e1fec60a6bcf6a190270a6471dd95d3cfd46c93018a991",
+            "bb3c15dff1cbbdc8d6ddd14f32cc2b27e51da9aad5056d1d9da26c915a9c1ad8",
+            "c3885424424c8294b595af44954ce0f2a87bbf95a0faaf67184f4d101f445a8c",
+            "d8c1c1f291ceda0643ed22a12fabdd0f3bf871c6d44d36895bb1e0add719ee30",
+            "bfba24b6baf1c42af6d942e2e5bddc9c8020e51d4f73c9c9a54c09e900183acd",
+            "d0b1f7ffcf90d67682012563ab3712b893f37b39c1ad55370fbf92cfecc8b292",
+            "5aea94c7ff0dbffd98a271a40dc8ea6ce75e6457e78e62326cf1adb230884561",
+            "44ca9ae1e5fa857a540dc641acff2d30b516aa3d01bd6311a90b2ecccfe1b688",
+            "af48793d1bb92fb8e45963477f97a4887cf00b0d604db272b3a4eec3351d02aa",
+            "4563f6db390884bc36abf34e172dc189927ccc149c9582da7e202aff4b06a277",
+            "24faf24b2e8ecf7c3c1a71609ad157422977d69d49ab916706224fc86dda369a",
+            "527c42295303e9589b96153ad85b259d066df838dc32b6d9b6d8158b5e86aa0a",
+            "a380c8540e135d46aa75bbfe90bfb0fd52f08c8b6b8c6d62963eb2ac951d0942",
+            "ad6d28dc36d8618d5293ea1c0f2a114f27cca8a45a0663e7f3856b4e62c79830",
+            "458d2c5618936103d4fe59aed939e2075d0e0549f496d606ca173a8812b9b2fe",
+            "67747b4c0fcc2aebb31320b26e236fd75fe6f96fdc3e13fd9eee7b6e1f15c4a1",
+            "0d8ddb69ea5eaa0872cc527db425f84dff3e1a5dca8aad70fae1bc0f3378dc3a",
+            "8a119041392ec2005ecd07a5e5c5b7ca5d3d26ed08536dd05bbe54b024b390d0",
+            "8c7d4adcfc70a6d91dc55db9513871c015e8184392e0e3f8d0640a1ecc3a4757",
+            "9acce75df19307fa670d91b38627ae8e9df96f58e81e27198995edf6931f0bd6",
+            "ba8aaffc94659fb829fc0f721ab8611995dbc3798b17890309141032fc6f04b2",
+            "244263ab201cea78c26ec00fefb4ba9a49a0b01a94be484d96b40d263e98910e",
+            "ab8f7b4e9fd215b66531116e5c220080d90586f6c85da77d7ce1c8581eec4102",
+            "1fa70b5c898349b146e5d8938081029a430229f1c30a02de5b228ea18e4ac4b3",
+            "de9d19e70434fa128760189f61372248773081aec356209cec9f2fe54a751b9d",
+            "01f8718cd626bcca09a8ca4e11d80286ecabbc06d2612b2667bf5d7a0d6cbb4b",
+            "fcd16ec0aa3e2dffead062244b1c761e264eadd29506190afdfdb97f9e76b43f",
+            "3562f37688ede51a328cf839adcfc3855715aa08795978442bab47f61e34a918",
+            "86082512ab8c31f84566ce00640474b0682112b7f1969c569aaf727bb66a25ea",
+            "3fb43bbcbf3ed0ddee911d183507e133b22b1ce89c785c9d9b12a375faf0559f",
+            "e30066bae404917c17b3a9646365975aaa5cd83759724bc0b87e4cfc74c45bde"
+          ],
+          "v": [
+            "bb24d080ff12c6c1708568a5f6a528e26e98cf0beea88d475b3d1d4b57accc5b",
+            "0a6a3214dba71bf70ed5511b5474f7a6d7b7ece3d69c78a3d6e9abb2623bf081",
+            "821e636f8d22063c4e01368bcd0017c9acd74d146ca61b99fce3210fe4ff4d33",
+            "cd4fae860a336d9bf82a136f235bae6a2d538b958342edbb5e432a9efcb6e74f",
+            "6c010133a9dd3cb0c5e6eb73ddf6176cc77a7b3457a5b005585ba015c450d594",
+            "b8978b9f5f920085dd9bf37209450cf8ff67e71828170ea428f48417fd858b03",
+            "e814d18bff29c9470912b56c709e8b66e2cea7297f57048d320168ac09f56ab9",
+            "0fafc3ae40651b5a0c44a1924ce92dfba100f3f635e34640603c8324ddf263e9",
+            "0a977781ae44e4fcb41352361c7fdcdfbfb02ac2d2d2511ff3ce7da1f629114a",
+            "00c9ec67aca39f515abe1ee018d3083d925567659b64bff4b76762ec9d60e3b0",
+            "2da31ad0e9f71f5c914113522f119db4167d35c26972750b8c9f4cf46ed400c8",
+            "aba07fe50daae2ec6e76c4c9d6b0320fa5a35c9b92a27d93d8884e19b33c7b2e",
+            "f01425d3518c7d588fc57742430179624a01066a6a13e70cf884e892ea67dc68",
+            "f06015c0be0b422944c18604002006e188d0af5524addee921fb819a1e4803fe",
+            "f13a17c98b24bd625bae9f8cb51c87658d71b0a16fa56df1db4897af88ce4158",
+            "f37e47b21aaf5850bb041509b3c9ff139fdabb0fe4456ba94bb9f0d1127aade4",
+            "07ea26e34499cbc250a173711febca27acdde1eed598e488ff6ddc7833252b59",
+            "d5263114b4cb5ed667231bb1f9be83028239754ccc5c2409f0d37cad1da928f0",
+            "50e01c231210ac696ad9b96102858fbc9aa50f4a6d6233fcba810b3ebea554af",
+            "9747039c1ae3005891404073f64b57f030504e5a09a9284fdcb47d6023e68153",
+            "59c6bc6978afec8b9309b2a86c0cc3ce28b80a4cb7bc3856f440fccd49fa9f95",
+            "ce36e15c1526c3e2cb9b5eefbc5faddc754c0e88d3599bc3256a0ad1b9cec3f9",
+            "a0c7621eee52c7274fd60b7bd5e4abf11c841b6780b409589fa6603f1c973f57",
+            "1e0eaf01d1a6f4aedcd3a174dfad3918111c9fe5abec0f37692d636d085d3dcc",
+            "3eaa7f4cf0074b639fcfbfa59c478c97f741b91dc7faae7cd6f535e266b61b0b",
+            "f824f7e34bfbb907fd59737376f272944d66c012e857d7bcb50fc7c24fc785d5",
+            "4a4a76834734aaeeaf665f237e246a2bc37a67030eaefaf2096a55d671b50ef3",
+            "fe7d503709e5443ecd81e8ab2ffca34e09c4ae122117d3d01175ccd8478f0a46",
+            "039b371e13a9f7e725b38d854dbf3d931f95be870a52777d69ea34e793475fc8",
+            "02ac192c2c727c35bc1e97e9e4e81809a4cc785393972e8f3ce2486c5d9434de",
+            "d8fd51d887997c7375cca4f8c5c7c7e32fcdd71694cf210891f293a2e7b892b6",
+            "a2878732e9a240fb9d598234cb8eaf3ab745138c57562e46b5c44d2a8e708bdf",
+            "398378ba273f80d3dbb54a1f36737c774ac02fe73be698c9ac6277dc83c40b45",
+            "b7223d2a8e41de780a6d6e9014607011f82eff2b2f4476c9b316927c6caa970b",
+            "6df50039dbeb2b60e623c951e6e48edd7c319c0c57fff54a570e6b2b25c17a14",
+            "d4e530e9120585fc6e39c5eed839be0b094037268eb83514d0b924ef6f99ee54"
+          ]
+        },
+        "data_ptrs": {
+          "k": [
+            26707996672,
+            26842230784,
+            26976464896,
+            27110699008,
+            27244933120,
+            27379167232,
+            27513401344,
+            27647635456,
+            27781869568,
+            27916103680,
+            28050337792,
+            28184571904,
+            28318806016,
+            28453040128,
+            28587274240,
+            28721508352,
+            28855742464,
+            28989976576,
+            29124210688,
+            29258444800,
+            29392678912,
+            29526913024,
+            29661147136,
+            29795381248,
+            29929615360,
+            30063849472,
+            30198083584,
+            30332317696,
+            30466551808,
+            30600785920,
+            30735020032,
+            30869254144,
+            31003488256,
+            31137722368,
+            31271956480,
+            31406190592
+          ],
+          "v": [
+            26775113728,
+            26909347840,
+            27043581952,
+            27177816064,
+            27312050176,
+            27446284288,
+            27580518400,
+            27714752512,
+            27848986624,
+            27983220736,
+            28117454848,
+            28251688960,
+            28385923072,
+            28520157184,
+            28654391296,
+            28788625408,
+            28922859520,
+            29057093632,
+            29191327744,
+            29325561856,
+            29459795968,
+            29594030080,
+            29728264192,
+            29862498304,
+            29996732416,
+            30130966528,
+            30265200640,
+            30399434752,
+            30533668864,
+            30667902976,
+            30802137088,
+            30936371200,
+            31070605312,
+            31204839424,
+            31339073536,
+            31473307648
+          ]
+        },
+        "dtypes": {
+          "k": [
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16"
+          ],
+          "v": [
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16"
+          ]
+        },
+        "shapes": {
+          "k": [
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ]
+          ],
+          "v": [
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ],
+            [
+              2,
+              16386,
+              1024
+            ]
+          ]
+        }
+      },
+      "source_cache_reusable": true,
+      "source_token_lengths": [
+        16377,
+        16386
+      ],
+      "speedup": 6.5058502178879625,
+      "target_live_memory_estimate": {
+        "folded_mapper_parameters": 503480480,
+        "one_layer_mapped_kv_transient": 134217728,
+        "receiver_model_parameters_and_buffers": 27896259072,
+        "receiver_native_kv_cache": 5369364480,
+        "target_device_total_memory": 85017624576,
+        "total_excluding_attention_workspace_and_allocator": 38735749792,
+        "transferred_source_raw_kv": 4832428032
+      },
+      "transfer": {
+        "median_run": {
+          "cuda_peak_memory": {
+            "cuda:0": {
+              "allocated_bytes": 12910938112,
+              "reserved_bytes": 16930308096
+            },
+            "cuda:1": {
+              "allocated_bytes": 39239370752,
+              "reserved_bytes": 39537606656
+            }
+          },
+          "first_token_argmax": [
+            1784,
+            1784
+          ],
+          "matched_input_warmups_immediately_before": 1,
+          "method_order": [
+            "transfer",
+            "native"
+          ],
+          "payload_bytes": 4832428032,
+          "receiver_memory": {
+            "absolute_peak_allocated_bytes": 39239370752,
+            "absolute_peak_reserved_bytes": 39537606656,
+            "additional_peak_allocated_bytes": 10805772288,
+            "additional_peak_reserved_bytes": 0,
+            "baseline_allocated_bytes": 28433598464,
+            "baseline_boundary": "immediately before handoff/work",
+            "baseline_reserved_bytes": 39537606656
+          },
+          "repetition": 0,
+          "stages": {
+            "mapping_cache_construction_ms": 157.66563301440328,
+            "receiver_question_to_first_logit_ms": 38.75538700958714,
+            "source_to_target_payload_ms": 13.39825795730576,
+            "tokenization_alignment_ms": 117.66096897190437
+          },
+          "total_ms": 327.48024695320055
+        },
+        "raw_runs": [
+          {
+            "cuda_peak_memory": {
+              "cuda:0": {
+                "allocated_bytes": 12910938112,
+                "reserved_bytes": 16930308096
+              },
+              "cuda:1": {
+                "allocated_bytes": 39239370752,
+                "reserved_bytes": 39537606656
+              }
+            },
+            "first_token_argmax": [
+              1784,
+              1784
+            ],
+            "matched_input_warmups_immediately_before": 1,
+            "method_order": [
+              "transfer",
+              "native"
+            ],
+            "payload_bytes": 4832428032,
+            "receiver_memory": {
+              "absolute_peak_allocated_bytes": 39239370752,
+              "absolute_peak_reserved_bytes": 39537606656,
+              "additional_peak_allocated_bytes": 10805772288,
+              "additional_peak_reserved_bytes": 0,
+              "baseline_allocated_bytes": 28433598464,
+              "baseline_boundary": "immediately before handoff/work",
+              "baseline_reserved_bytes": 39537606656
+            },
+            "repetition": 0,
+            "stages": {
+              "mapping_cache_construction_ms": 157.66563301440328,
+              "receiver_question_to_first_logit_ms": 38.75538700958714,
+              "source_to_target_payload_ms": 13.39825795730576,
+              "tokenization_alignment_ms": 117.66096897190437
+            },
+            "total_ms": 327.48024695320055
+          },
+          {
+            "cuda_peak_memory": {
+              "cuda:0": {
+                "allocated_bytes": 12910938112,
+                "reserved_bytes": 20726153216
+              },
+              "cuda:1": {
+                "allocated_bytes": 39239370752,
+                "reserved_bytes": 39537606656
+              }
+            },
+            "first_token_argmax": [
+              1784,
+              1784
+            ],
+            "matched_input_warmups_immediately_before": 1,
+            "method_order": [
+              "native",
+              "transfer"
+            ],
+            "payload_bytes": 4832428032,
+            "receiver_memory": {
+              "absolute_peak_allocated_bytes": 39239370752,
+              "absolute_peak_reserved_bytes": 39537606656,
+              "additional_peak_allocated_bytes": 10805772288,
+              "additional_peak_reserved_bytes": 0,
+              "baseline_allocated_bytes": 28433598464,
+              "baseline_boundary": "immediately before handoff/work",
+              "baseline_reserved_bytes": 39537606656
+            },
+            "repetition": 1,
+            "stages": {
+              "mapping_cache_construction_ms": 157.9606379964389,
+              "receiver_question_to_first_logit_ms": 38.80053601460531,
+              "source_to_target_payload_ms": 13.416517002042383,
+              "tokenization_alignment_ms": 117.7206970169209
+            },
+            "total_ms": 327.8983880300075
+          },
+          {
+            "cuda_peak_memory": {
+              "cuda:0": {
+                "allocated_bytes": 12910938112,
+                "reserved_bytes": 20726153216
+              },
+              "cuda:1": {
+                "allocated_bytes": 39239370752,
+                "reserved_bytes": 39537606656
+              }
+            },
+            "first_token_argmax": [
+              1784,
+              1784
+            ],
+            "matched_input_warmups_immediately_before": 1,
+            "method_order": [
+              "transfer",
+              "native"
+            ],
+            "payload_bytes": 4832428032,
+            "receiver_memory": {
+              "absolute_peak_allocated_bytes": 39239370752,
+              "absolute_peak_reserved_bytes": 39537606656,
+              "additional_peak_allocated_bytes": 10805772288,
+              "additional_peak_reserved_bytes": 0,
+              "baseline_allocated_bytes": 28433598464,
+              "baseline_boundary": "immediately before handoff/work",
+              "baseline_reserved_bytes": 39537606656
+            },
+            "repetition": 2,
+            "stages": {
+              "mapping_cache_construction_ms": 157.61965501587838,
+              "receiver_question_to_first_logit_ms": 38.72075304389,
+              "source_to_target_payload_ms": 13.280891987960786,
+              "tokenization_alignment_ms": 116.82554904837161
+            },
+            "total_ms": 326.4468490961008
+          }
+        ]
+      }
+    },
+    {
+      "fresh_source_inclusive_diagnostic": {
+        "median_run": {
+          "cuda_peak_memory": {
+            "cuda:0": {
+              "allocated_bytes": 32662467072,
+              "reserved_bytes": 33791410176
+            },
+            "cuda:1": {
+              "allocated_bytes": 50071586816,
+              "reserved_bytes": 50673483776
+            }
+          },
+          "first_token_argmax": [
+            1784,
+            1784
+          ],
+          "matched_input_warmups_immediately_before": 1,
+          "payload_bytes": 9691693056,
+          "receiver_memory": {
+            "absolute_peak_allocated_bytes": 50071586816,
+            "absolute_peak_reserved_bytes": 50673483776,
+            "additional_peak_allocated_bytes": 21638251520,
+            "additional_peak_reserved_bytes": 0,
+            "baseline_allocated_bytes": 28433335296,
+            "baseline_boundary": "immediately before handoff/work",
+            "baseline_reserved_bytes": 50673483776
+          },
+          "repetition": 2,
+          "stages": {
+            "fresh_source_tokenization_prefill_ms": 3153.474243998062,
+            "mapping_cache_construction_ms": 282.0053430041298,
+            "receiver_question_to_first_logit_ms": 58.893447974696755,
+            "source_to_target_payload_ms": 25.61522100586444,
+            "tokenization_alignment_ms": 247.08572798408568
+          },
+          "total_ms": 3767.0739839668386
+        },
+        "raw_runs": [
+          {
+            "cuda_peak_memory": {
+              "cuda:0": {
+                "allocated_bytes": 32662467072,
+                "reserved_bytes": 33791410176
+              },
+              "cuda:1": {
+                "allocated_bytes": 50071586816,
+                "reserved_bytes": 50673483776
+              }
+            },
+            "first_token_argmax": [
+              1784,
+              1784
+            ],
+            "matched_input_warmups_immediately_before": 1,
+            "payload_bytes": 9691693056,
+            "receiver_memory": {
+              "absolute_peak_allocated_bytes": 50071586816,
+              "absolute_peak_reserved_bytes": 50673483776,
+              "additional_peak_allocated_bytes": 21638251520,
+              "additional_peak_reserved_bytes": 0,
+              "baseline_allocated_bytes": 28433335296,
+              "baseline_boundary": "immediately before handoff/work",
+              "baseline_reserved_bytes": 50673483776
+            },
+            "repetition": 0,
+            "stages": {
+              "fresh_source_tokenization_prefill_ms": 3145.8061119774356,
+              "mapping_cache_construction_ms": 281.7546160076745,
+              "receiver_question_to_first_logit_ms": 58.90389403793961,
+              "source_to_target_payload_ms": 25.66295996075496,
+              "tokenization_alignment_ms": 248.41701798141003
+            },
+            "total_ms": 3760.5445999652147
+          },
+          {
+            "cuda_peak_memory": {
+              "cuda:0": {
+                "allocated_bytes": 32662467072,
+                "reserved_bytes": 33791410176
+              },
+              "cuda:1": {
+                "allocated_bytes": 50071586816,
+                "reserved_bytes": 50673483776
+              }
+            },
+            "first_token_argmax": [
+              1784,
+              1784
+            ],
+            "matched_input_warmups_immediately_before": 1,
+            "payload_bytes": 9691693056,
+            "receiver_memory": {
+              "absolute_peak_allocated_bytes": 50071586816,
+              "absolute_peak_reserved_bytes": 50673483776,
+              "additional_peak_allocated_bytes": 21638251520,
+              "additional_peak_reserved_bytes": 0,
+              "baseline_allocated_bytes": 28433335296,
+              "baseline_boundary": "immediately before handoff/work",
+              "baseline_reserved_bytes": 50673483776
+            },
+            "repetition": 1,
+            "stages": {
+              "fresh_source_tokenization_prefill_ms": 3153.0696019763127,
+              "mapping_cache_construction_ms": 281.4956810325384,
+              "receiver_question_to_first_logit_ms": 58.949797006789595,
+              "source_to_target_payload_ms": 25.591971003450453,
+              "tokenization_alignment_ms": 255.88493602117524
+            },
+            "total_ms": 3774.9919870402664
+          },
+          {
+            "cuda_peak_memory": {
+              "cuda:0": {
+                "allocated_bytes": 32662467072,
+                "reserved_bytes": 33791410176
+              },
+              "cuda:1": {
+                "allocated_bytes": 50071586816,
+                "reserved_bytes": 50673483776
+              }
+            },
+            "first_token_argmax": [
+              1784,
+              1784
+            ],
+            "matched_input_warmups_immediately_before": 1,
+            "payload_bytes": 9691693056,
+            "receiver_memory": {
+              "absolute_peak_allocated_bytes": 50071586816,
+              "absolute_peak_reserved_bytes": 50673483776,
+              "additional_peak_allocated_bytes": 21638251520,
+              "additional_peak_reserved_bytes": 0,
+              "baseline_allocated_bytes": 28433335296,
+              "baseline_boundary": "immediately before handoff/work",
+              "baseline_reserved_bytes": 50673483776
+            },
+            "repetition": 2,
+            "stages": {
+              "fresh_source_tokenization_prefill_ms": 3153.474243998062,
+              "mapping_cache_construction_ms": 282.0053430041298,
+              "receiver_question_to_first_logit_ms": 58.893447974696755,
+              "source_to_target_payload_ms": 25.61522100586444,
+              "tokenization_alignment_ms": 247.08572798408568
+            },
+            "total_ms": 3767.0739839668386
+          }
+        ]
+      },
+      "measurement_order": [
+        {
+          "order": [
+            "transfer",
+            "native"
+          ],
+          "repetition": 0
+        },
+        {
+          "order": [
+            "native",
+            "transfer"
+          ],
+          "repetition": 1
+        },
+        {
+          "order": [
+            "transfer",
+            "native"
+          ],
+          "repetition": 2
+        }
+      ],
+      "median_absolute_receiver_peak_allocated_bytes": {
+        "native": 37581612032,
+        "transfer": 50071586816
+      },
+      "median_additional_receiver_peak_allocated_bytes": {
+        "native": 9148276736,
+        "transfer": 21637726208
+      },
+      "native": {
+        "median_run": {
+          "cuda_peak_memory": {
+            "cuda:0": {
+              "allocated_bytes": 17770203136,
+              "reserved_bytes": 33791410176
+            },
+            "cuda:1": {
+              "allocated_bytes": 37581612032,
+              "reserved_bytes": 50673483776
+            }
+          },
+          "first_token_argmax": [
+            1784,
+            1784
+          ],
+          "matched_input_warmups_immediately_before": 1,
+          "method_order": [
+            "transfer",
+            "native"
+          ],
+          "receiver_memory": {
+            "absolute_peak_allocated_bytes": 37581612032,
+            "absolute_peak_reserved_bytes": 50673483776,
+            "additional_peak_allocated_bytes": 9148276736,
+            "additional_peak_reserved_bytes": 0,
+            "baseline_allocated_bytes": 28433335296,
+            "baseline_boundary": "immediately before handoff/work",
+            "baseline_reserved_bytes": 50673483776
+          },
+          "repetition": 2,
+          "stages": {
+            "native_prefill_to_first_logit_ms": 5026.794351986609,
+            "tokenization_template_ms": 244.04231499647722
+          },
+          "total_ms": 5270.836666983087
+        },
+        "raw_runs": [
+          {
+            "cuda_peak_memory": {
+              "cuda:0": {
+                "allocated_bytes": 17770203136,
+                "reserved_bytes": 28611444736
+              },
+              "cuda:1": {
+                "allocated_bytes": 37581612032,
+                "reserved_bytes": 50673483776
+              }
+            },
+            "first_token_argmax": [
+              1784,
+              1784
+            ],
+            "matched_input_warmups_immediately_before": 1,
+            "method_order": [
+              "transfer",
+              "native"
+            ],
+            "receiver_memory": {
+              "absolute_peak_allocated_bytes": 37581612032,
+              "absolute_peak_reserved_bytes": 50673483776,
+              "additional_peak_allocated_bytes": 9148276736,
+              "additional_peak_reserved_bytes": 0,
+              "baseline_allocated_bytes": 28433335296,
+              "baseline_boundary": "immediately before handoff/work",
+              "baseline_reserved_bytes": 50673483776
+            },
+            "repetition": 0,
+            "stages": {
+              "native_prefill_to_first_logit_ms": 5027.3487160447985,
+              "tokenization_template_ms": 245.1204559765756
+            },
+            "total_ms": 5272.469172021374
+          },
+          {
+            "cuda_peak_memory": {
+              "cuda:0": {
+                "allocated_bytes": 17770203136,
+                "reserved_bytes": 33791410176
+              },
+              "cuda:1": {
+                "allocated_bytes": 37581612032,
+                "reserved_bytes": 50673483776
+              }
+            },
+            "first_token_argmax": [
+              1784,
+              1784
+            ],
+            "matched_input_warmups_immediately_before": 1,
+            "method_order": [
+              "native",
+              "transfer"
+            ],
+            "receiver_memory": {
+              "absolute_peak_allocated_bytes": 37581612032,
+              "absolute_peak_reserved_bytes": 50673483776,
+              "additional_peak_allocated_bytes": 9148276736,
+              "additional_peak_reserved_bytes": 0,
+              "baseline_allocated_bytes": 28433335296,
+              "baseline_boundary": "immediately before handoff/work",
+              "baseline_reserved_bytes": 50673483776
+            },
+            "repetition": 1,
+            "stages": {
+              "native_prefill_to_first_logit_ms": 5021.049186005257,
+              "tokenization_template_ms": 244.59480500081554
+            },
+            "total_ms": 5265.643991006073
+          },
+          {
+            "cuda_peak_memory": {
+              "cuda:0": {
+                "allocated_bytes": 17770203136,
+                "reserved_bytes": 33791410176
+              },
+              "cuda:1": {
+                "allocated_bytes": 37581612032,
+                "reserved_bytes": 50673483776
+              }
+            },
+            "first_token_argmax": [
+              1784,
+              1784
+            ],
+            "matched_input_warmups_immediately_before": 1,
+            "method_order": [
+              "transfer",
+              "native"
+            ],
+            "receiver_memory": {
+              "absolute_peak_allocated_bytes": 37581612032,
+              "absolute_peak_reserved_bytes": 50673483776,
+              "additional_peak_allocated_bytes": 9148276736,
+              "additional_peak_reserved_bytes": 0,
+              "baseline_allocated_bytes": 28433335296,
+              "baseline_boundary": "immediately before handoff/work",
+              "baseline_reserved_bytes": 50673483776
+            },
+            "repetition": 2,
+            "stages": {
+              "native_prefill_to_first_logit_ms": 5026.794351986609,
+              "tokenization_template_ms": 244.04231499647722
+            },
+            "total_ms": 5270.836666983087
+          }
+        ]
+      },
+      "receiver_article_token_lengths": [
+        32768,
+        32768
+      ],
+      "receiver_article_tokens": 32768,
+      "source_cache_after": {
+        "bytes": 9691693056,
+        "content_sha256": {
+          "k": [
+            "dcc9f7b869561e909b2996410b7c65fca35848c6e960e3879c29ce3a03d96a11",
+            "08689cda7092bb8322b8b2295b50f947f6e5ab250c8cf88a7b4947c7a65ababb",
+            "adc5bd12ad55777e6ff8c436948b6775953533c595048ea98a988f71e5b255f4",
+            "e74f1058b59532c5820b74db1fe1f2e3dcae006a2d65b69d9af4dcf440008ea1",
+            "2a67c609224f39dddaf2ec584569fc6b0e6f552a5e9d3a4632f9820f888809e3",
+            "fba6b5de388d2366e490b64a183a1f572d8bfbfaef988dbe2849aae21d2074f7",
+            "d26df58268cc4116722c51f9419d928d86e0952bbe3e4bfe6beaae89e0e4c7a6",
+            "37ce6d8bcc05c92f1d2145e8d111c25970adc4c454871582a878334c30b07e6c",
+            "7f3c1a33cadf41c2332cbe8d0458c04bf31ca9ee0c6165e2216d31b8f44ce295",
+            "20165f7a921754fe004a811b612f17d17dfacc30875624b37bc313cf19ffe17e",
+            "9ec36e4c1330b39789713015c654c31aaf0e2fa2dea5d1237394f5dce7061fff",
+            "c5307e98d3d3f29bd9fbc512f4018377ec9865ccd3cc105f8345b98ea2c95546",
+            "f57b84d0849694bfca9e22b008f4e67bd198a61ba26171c067c3315243b36586",
+            "0371dbdfadca0d5792d63752622d823411bb766d2b6254e96b76b45b152584c8",
+            "47b458512c84162b47a073e94175aaca1130737bf693374393629b53db5feb05",
+            "4a8779781b89b9ad26746ee2087348aef84efbacc9a134e7a8445457dba2f2a9",
+            "51f54dfe91a051c0ceb62af50d64fbea51fb9fac02d773b2543d2aa8f6a61aae",
+            "a22d6fdc537c318806c3ca0bde6e0d90497bae5f77be304faa75a4f939d85674",
+            "5268b200f8f06ac411604a32af4f9c80c64f02224a89f1fbe1c54cfd950aab85",
+            "1ccc4d8426419bb7d280e8804d9a0284d172b6036305807bed05ad30f6cc6d24",
+            "aad35332cb1b1bb7a77b07c14bb85f55dc387e718587489bc13a4a8b8a17d61d",
+            "92ca8bfddf1bee1714c4908e2244e8e3ab52bb3360c58eebd61ce822c83c9319",
+            "58a4846648c5be2881084e644fe6636993bbb5399329b49bcfa2723242885268",
+            "437689d7f1fd2d971e43fcd142224398f4e571a58fc7b644cf3e57f6db96b9d3",
+            "252679124ac3482770aa3cc90af14098756b33817deac7344905d5c9100cb75d",
+            "3bd389c098efee2b856165c006595a638d464379f8945f42ebd732203b3f7f20",
+            "eb98ada3a68ec7d535f123450d725f0a79a9f160007568da212e139ee0f11c9a",
+            "5ad97af24946ab0e1a40f0d93af1e8c4f78cb6b076697267858f5ecad62c4900",
+            "1fcbf0935e0ca558e2442748086177b38defbe4c729a08570e66f4599243de4b",
+            "43c4b09ad8bee79d2936996649822d0d546062c19c1134af5a22a4da347ab90b",
+            "0a92e9884cafda6cab28f22221603dbb08cc414adae3895f3e4b347c2b171537",
+            "c858288112f8b97afd7be6c4cde56cbdb6c324fcfeee8b3248a07482844b0aef",
+            "0864b8fd90551ba2c44785fe7d2fe6111d8e1b4e2a92c872773c6edc776fed83",
+            "7938cb4ee7335da67de0fb051a29b356a8ef9e01293290bd91557cef1db5a5a8",
+            "177526949f3624d45112f1bd29424c93e153433170a3ace5b153d506ae91ffde",
+            "d9c8a0e8849b2dc29d800369a6af2cc07da92360b9d7c62ad773558bef012246"
+          ],
+          "v": [
+            "908d40bdbc0278eafbef8aa39e732d234cdb15a9fc8c0737bae41500057462b4",
+            "d4d1df1bc0602f603b7e84504f4a26e79264af7396d4980877b0e2eee3cc5a9c",
+            "599bda1d5a256719d6c87c5a6609e5968d2ef815713061ae644b2b9fc251123f",
+            "54005599b0a1c7c0bd92711a28835a109f1366d1f99ebe573a0377767db27988",
+            "5a3ee3e07db6b9196c03a9ce284aed6aa5298ed1afba13d2780bc14b40e34a1e",
+            "0837c465d9718e222a8802f3416e679b0213db588a9228a5f8998bb061a37f37",
+            "dfad6af1508a9101ba9a8030e5669a1ad1babce40358886443c463819a8bb377",
+            "e53e451850036a50cbaa7da38ac90dac30266cbf89dba747d69e2c622696c24d",
+            "8739950d5c3d92baca20a76e63a23b6620ee86fd103788974f86d427d40a9f23",
+            "721479fe8146f1dda38c62480f8d3cd106e1374af18c0b2575e95b0e9d98f761",
+            "d840a45ffa65d87fcb6043d277c79f79f563e507a42c92b8d118f0c00adec588",
+            "777c6c1d1d932dc43eabcb98eae5d7f506d97a2c456609462f06f5fb8b2acd32",
+            "9b4ea95935a67f9858dfc50ebfd9577931b41d36c8ac9cc695ef90dc674302f0",
+            "37a78f966b8994414ef99ded99eddf610a81be5d4983d03260af07543a40acb6",
+            "b44e37d1dca2ca822b336e50a2bd20b8e3dce4d975f323db806e0db4fecf7c2c",
+            "05174e96f0bcc7fbb2c15cf203db6ba5fc509671c8e37049b003a34c1cd8ed08",
+            "00c0d87a7b4c21261a7c0097a88c60348eee39c42e0850c409eec364627ae925",
+            "b0742edbcce34cfb08baf935935db6b759b118c63c27a442164a11e4bb90ddc1",
+            "62351e9b1c8cb3f60dbfbb6ce46bcba4776f6bd1abc88242b7ecd4ed4c8a1250",
+            "c36f9f30e1923158a28f93118217a82e0373f92b6d734ac353153f7f82fc540d",
+            "28661894b46ca9a54f0728d55495d11c0f20854767fbe77980f91ef977bf7393",
+            "1db732b1702e8c6cf07c541a5200821942776e5f10b4bbeea07deec41abd01b5",
+            "fb040af44831114dca79e9e11f586021799f8f534f5ab8952562a742e98588e9",
+            "259ee12ddf4535a049bb4ad23b33d17db42b61a01f66f9a747b3ab57125cd024",
+            "8f0c20ef21e0584b7b111c4930c367eb0cf8f38d5565a78322781ae83b684071",
+            "66d9b2ddccfcd56af748438f1be44305e4e679eeb356466c252cd16ac7f8ca0a",
+            "4bdc5366d6e0312fd47a52527d3331c8a95398330294a6cd1cbba048343f796d",
+            "13ca2f3c46a5e6437b982bc5fb5f50db60b19f39e75d62f2b9e60b7a79b3265e",
+            "5bf72d9966b8a07184d0a454f31c26010d904788074d8b7eba3bf64cced5da5a",
+            "8f6877d2c0b3ac2aa8c6e86c0105ad90131052a68244dfc98249bc6ded7db56f",
+            "7554a1c499e669f1d5b61f9c6771e7cb7adef2d49e045eb4d0a4274bd3304d15",
+            "81049d7cd22c09f927679f6a3057cf983f4c90b63b818c7c3751d2b35f60053b",
+            "221229027ea9ef29e5da857b7d766bedd4d705d0c380a54675455871e63a4ff3",
+            "ded9153258661209a72927381980042a12c700ce69cbe50a7478fd938275dd87",
+            "8eb3fa7ee10980e605d55be73497e1f725379b977da67172752b46b457be2a33",
+            "523f19a18279631db4373631489178224e88500647fde414509590d5754b2ffc"
+          ]
+        },
+        "data_ptrs": {
+          "k": [
+            25678354432,
+            25947568128,
+            31876941824,
+            31540424704,
+            32482672640,
+            32617279488,
+            32146155520,
+            33223010304,
+            33492224000,
+            26553298944,
+            33021100032,
+            26351388672,
+            33896044544,
+            34367168512,
+            34636382208,
+            34905595904,
+            35174809600,
+            35444023296,
+            35713236992,
+            35982450688,
+            36251664384,
+            36520878080,
+            36790091776,
+            37059305472,
+            37328519168,
+            37597732864,
+            37866946560,
+            38136160256,
+            38405373952,
+            38674587648,
+            38943801344,
+            39213015040,
+            39482228736,
+            39751442432,
+            40020656128,
+            40289869824
+          ],
+          "v": [
+            25812961280,
+            26082174976,
+            32011548672,
+            31675031552,
+            32751886336,
+            32280762368,
+            33357617152,
+            33626830848,
+            34097954816,
+            32886493184,
+            26216781824,
+            33761437696,
+            34232561664,
+            34501775360,
+            34770989056,
+            35040202752,
+            35309416448,
+            35578630144,
+            35847843840,
+            36117057536,
+            36386271232,
+            36655484928,
+            36924698624,
+            37193912320,
+            37463126016,
+            37732339712,
+            38001553408,
+            38270767104,
+            38539980800,
+            38809194496,
+            39078408192,
+            39347621888,
+            39616835584,
+            39886049280,
+            40155262976,
+            40424476672
+          ]
+        },
+        "dtypes": {
+          "k": [
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16"
+          ],
+          "v": [
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16"
+          ]
+        },
+        "shapes": {
+          "k": [
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ]
+          ],
+          "v": [
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ]
+          ]
+        }
+      },
+      "source_cache_before": {
+        "bytes": 9691693056,
+        "content_sha256": {
+          "k": [
+            "dcc9f7b869561e909b2996410b7c65fca35848c6e960e3879c29ce3a03d96a11",
+            "08689cda7092bb8322b8b2295b50f947f6e5ab250c8cf88a7b4947c7a65ababb",
+            "adc5bd12ad55777e6ff8c436948b6775953533c595048ea98a988f71e5b255f4",
+            "e74f1058b59532c5820b74db1fe1f2e3dcae006a2d65b69d9af4dcf440008ea1",
+            "2a67c609224f39dddaf2ec584569fc6b0e6f552a5e9d3a4632f9820f888809e3",
+            "fba6b5de388d2366e490b64a183a1f572d8bfbfaef988dbe2849aae21d2074f7",
+            "d26df58268cc4116722c51f9419d928d86e0952bbe3e4bfe6beaae89e0e4c7a6",
+            "37ce6d8bcc05c92f1d2145e8d111c25970adc4c454871582a878334c30b07e6c",
+            "7f3c1a33cadf41c2332cbe8d0458c04bf31ca9ee0c6165e2216d31b8f44ce295",
+            "20165f7a921754fe004a811b612f17d17dfacc30875624b37bc313cf19ffe17e",
+            "9ec36e4c1330b39789713015c654c31aaf0e2fa2dea5d1237394f5dce7061fff",
+            "c5307e98d3d3f29bd9fbc512f4018377ec9865ccd3cc105f8345b98ea2c95546",
+            "f57b84d0849694bfca9e22b008f4e67bd198a61ba26171c067c3315243b36586",
+            "0371dbdfadca0d5792d63752622d823411bb766d2b6254e96b76b45b152584c8",
+            "47b458512c84162b47a073e94175aaca1130737bf693374393629b53db5feb05",
+            "4a8779781b89b9ad26746ee2087348aef84efbacc9a134e7a8445457dba2f2a9",
+            "51f54dfe91a051c0ceb62af50d64fbea51fb9fac02d773b2543d2aa8f6a61aae",
+            "a22d6fdc537c318806c3ca0bde6e0d90497bae5f77be304faa75a4f939d85674",
+            "5268b200f8f06ac411604a32af4f9c80c64f02224a89f1fbe1c54cfd950aab85",
+            "1ccc4d8426419bb7d280e8804d9a0284d172b6036305807bed05ad30f6cc6d24",
+            "aad35332cb1b1bb7a77b07c14bb85f55dc387e718587489bc13a4a8b8a17d61d",
+            "92ca8bfddf1bee1714c4908e2244e8e3ab52bb3360c58eebd61ce822c83c9319",
+            "58a4846648c5be2881084e644fe6636993bbb5399329b49bcfa2723242885268",
+            "437689d7f1fd2d971e43fcd142224398f4e571a58fc7b644cf3e57f6db96b9d3",
+            "252679124ac3482770aa3cc90af14098756b33817deac7344905d5c9100cb75d",
+            "3bd389c098efee2b856165c006595a638d464379f8945f42ebd732203b3f7f20",
+            "eb98ada3a68ec7d535f123450d725f0a79a9f160007568da212e139ee0f11c9a",
+            "5ad97af24946ab0e1a40f0d93af1e8c4f78cb6b076697267858f5ecad62c4900",
+            "1fcbf0935e0ca558e2442748086177b38defbe4c729a08570e66f4599243de4b",
+            "43c4b09ad8bee79d2936996649822d0d546062c19c1134af5a22a4da347ab90b",
+            "0a92e9884cafda6cab28f22221603dbb08cc414adae3895f3e4b347c2b171537",
+            "c858288112f8b97afd7be6c4cde56cbdb6c324fcfeee8b3248a07482844b0aef",
+            "0864b8fd90551ba2c44785fe7d2fe6111d8e1b4e2a92c872773c6edc776fed83",
+            "7938cb4ee7335da67de0fb051a29b356a8ef9e01293290bd91557cef1db5a5a8",
+            "177526949f3624d45112f1bd29424c93e153433170a3ace5b153d506ae91ffde",
+            "d9c8a0e8849b2dc29d800369a6af2cc07da92360b9d7c62ad773558bef012246"
+          ],
+          "v": [
+            "908d40bdbc0278eafbef8aa39e732d234cdb15a9fc8c0737bae41500057462b4",
+            "d4d1df1bc0602f603b7e84504f4a26e79264af7396d4980877b0e2eee3cc5a9c",
+            "599bda1d5a256719d6c87c5a6609e5968d2ef815713061ae644b2b9fc251123f",
+            "54005599b0a1c7c0bd92711a28835a109f1366d1f99ebe573a0377767db27988",
+            "5a3ee3e07db6b9196c03a9ce284aed6aa5298ed1afba13d2780bc14b40e34a1e",
+            "0837c465d9718e222a8802f3416e679b0213db588a9228a5f8998bb061a37f37",
+            "dfad6af1508a9101ba9a8030e5669a1ad1babce40358886443c463819a8bb377",
+            "e53e451850036a50cbaa7da38ac90dac30266cbf89dba747d69e2c622696c24d",
+            "8739950d5c3d92baca20a76e63a23b6620ee86fd103788974f86d427d40a9f23",
+            "721479fe8146f1dda38c62480f8d3cd106e1374af18c0b2575e95b0e9d98f761",
+            "d840a45ffa65d87fcb6043d277c79f79f563e507a42c92b8d118f0c00adec588",
+            "777c6c1d1d932dc43eabcb98eae5d7f506d97a2c456609462f06f5fb8b2acd32",
+            "9b4ea95935a67f9858dfc50ebfd9577931b41d36c8ac9cc695ef90dc674302f0",
+            "37a78f966b8994414ef99ded99eddf610a81be5d4983d03260af07543a40acb6",
+            "b44e37d1dca2ca822b336e50a2bd20b8e3dce4d975f323db806e0db4fecf7c2c",
+            "05174e96f0bcc7fbb2c15cf203db6ba5fc509671c8e37049b003a34c1cd8ed08",
+            "00c0d87a7b4c21261a7c0097a88c60348eee39c42e0850c409eec364627ae925",
+            "b0742edbcce34cfb08baf935935db6b759b118c63c27a442164a11e4bb90ddc1",
+            "62351e9b1c8cb3f60dbfbb6ce46bcba4776f6bd1abc88242b7ecd4ed4c8a1250",
+            "c36f9f30e1923158a28f93118217a82e0373f92b6d734ac353153f7f82fc540d",
+            "28661894b46ca9a54f0728d55495d11c0f20854767fbe77980f91ef977bf7393",
+            "1db732b1702e8c6cf07c541a5200821942776e5f10b4bbeea07deec41abd01b5",
+            "fb040af44831114dca79e9e11f586021799f8f534f5ab8952562a742e98588e9",
+            "259ee12ddf4535a049bb4ad23b33d17db42b61a01f66f9a747b3ab57125cd024",
+            "8f0c20ef21e0584b7b111c4930c367eb0cf8f38d5565a78322781ae83b684071",
+            "66d9b2ddccfcd56af748438f1be44305e4e679eeb356466c252cd16ac7f8ca0a",
+            "4bdc5366d6e0312fd47a52527d3331c8a95398330294a6cd1cbba048343f796d",
+            "13ca2f3c46a5e6437b982bc5fb5f50db60b19f39e75d62f2b9e60b7a79b3265e",
+            "5bf72d9966b8a07184d0a454f31c26010d904788074d8b7eba3bf64cced5da5a",
+            "8f6877d2c0b3ac2aa8c6e86c0105ad90131052a68244dfc98249bc6ded7db56f",
+            "7554a1c499e669f1d5b61f9c6771e7cb7adef2d49e045eb4d0a4274bd3304d15",
+            "81049d7cd22c09f927679f6a3057cf983f4c90b63b818c7c3751d2b35f60053b",
+            "221229027ea9ef29e5da857b7d766bedd4d705d0c380a54675455871e63a4ff3",
+            "ded9153258661209a72927381980042a12c700ce69cbe50a7478fd938275dd87",
+            "8eb3fa7ee10980e605d55be73497e1f725379b977da67172752b46b457be2a33",
+            "523f19a18279631db4373631489178224e88500647fde414509590d5754b2ffc"
+          ]
+        },
+        "data_ptrs": {
+          "k": [
+            25678354432,
+            25947568128,
+            31876941824,
+            31540424704,
+            32482672640,
+            32617279488,
+            32146155520,
+            33223010304,
+            33492224000,
+            26553298944,
+            33021100032,
+            26351388672,
+            33896044544,
+            34367168512,
+            34636382208,
+            34905595904,
+            35174809600,
+            35444023296,
+            35713236992,
+            35982450688,
+            36251664384,
+            36520878080,
+            36790091776,
+            37059305472,
+            37328519168,
+            37597732864,
+            37866946560,
+            38136160256,
+            38405373952,
+            38674587648,
+            38943801344,
+            39213015040,
+            39482228736,
+            39751442432,
+            40020656128,
+            40289869824
+          ],
+          "v": [
+            25812961280,
+            26082174976,
+            32011548672,
+            31675031552,
+            32751886336,
+            32280762368,
+            33357617152,
+            33626830848,
+            34097954816,
+            32886493184,
+            26216781824,
+            33761437696,
+            34232561664,
+            34501775360,
+            34770989056,
+            35040202752,
+            35309416448,
+            35578630144,
+            35847843840,
+            36117057536,
+            36386271232,
+            36655484928,
+            36924698624,
+            37193912320,
+            37463126016,
+            37732339712,
+            38001553408,
+            38270767104,
+            38539980800,
+            38809194496,
+            39078408192,
+            39347621888,
+            39616835584,
+            39886049280,
+            40155262976,
+            40424476672
+          ]
+        },
+        "dtypes": {
+          "k": [
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16"
+          ],
+          "v": [
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16",
+            "torch.bfloat16"
+          ]
+        },
+        "shapes": {
+          "k": [
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ]
+          ],
+          "v": [
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ],
+            [
+              2,
+              32863,
+              1024
+            ]
+          ]
+        }
+      },
+      "source_cache_reusable": true,
+      "source_token_lengths": [
+        32856,
+        32863
+      ],
+      "speedup": 8.688758772458945,
+      "target_live_memory_estimate": {
+        "folded_mapper_parameters": 503480480,
+        "one_layer_mapped_kv_transient": 268435456,
+        "receiver_model_parameters_and_buffers": 27896259072,
+        "receiver_native_kv_cache": 10738073600,
+        "target_device_total_memory": 85017624576,
+        "total_excluding_attention_workspace_and_allocator": 49097941664,
+        "transferred_source_raw_kv": 9691693056
+      },
+      "transfer": {
+        "median_run": {
+          "cuda_peak_memory": {
+            "cuda:0": {
+              "allocated_bytes": 17770203136,
+              "reserved_bytes": 33791410176
+            },
+            "cuda:1": {
+              "allocated_bytes": 50071586816,
+              "reserved_bytes": 50673483776
+            }
+          },
+          "first_token_argmax": [
+            1784,
+            1784
+          ],
+          "matched_input_warmups_immediately_before": 1,
+          "method_order": [
+            "transfer",
+            "native"
+          ],
+          "payload_bytes": 9691693056,
+          "receiver_memory": {
+            "absolute_peak_allocated_bytes": 50071586816,
+            "absolute_peak_reserved_bytes": 50673483776,
+            "additional_peak_allocated_bytes": 21637726208,
+            "additional_peak_reserved_bytes": 0,
+            "baseline_allocated_bytes": 28433860608,
+            "baseline_boundary": "immediately before handoff/work",
+            "baseline_reserved_bytes": 50673483776
+          },
+          "repetition": 2,
+          "stages": {
+            "mapping_cache_construction_ms": 281.1966139706783,
+            "receiver_question_to_first_logit_ms": 58.92434698762372,
+            "source_to_target_payload_ms": 25.625731039326638,
+            "tokenization_alignment_ms": 240.8804229926318
+          },
+          "total_ms": 606.6271149902605
+        },
+        "raw_runs": [
+          {
+            "cuda_peak_memory": {
+              "cuda:0": {
+                "allocated_bytes": 17770203136,
+                "reserved_bytes": 28611444736
+              },
+              "cuda:1": {
+                "allocated_bytes": 50071586816,
+                "reserved_bytes": 50673483776
+              }
+            },
+            "first_token_argmax": [
+              1784,
+              1784
+            ],
+            "matched_input_warmups_immediately_before": 1,
+            "method_order": [
+              "transfer",
+              "native"
+            ],
+            "payload_bytes": 9691693056,
+            "receiver_memory": {
+              "absolute_peak_allocated_bytes": 50071586816,
+              "absolute_peak_reserved_bytes": 50673483776,
+              "additional_peak_allocated_bytes": 21637726208,
+              "additional_peak_reserved_bytes": 0,
+              "baseline_allocated_bytes": 28433860608,
+              "baseline_boundary": "immediately before handoff/work",
+              "baseline_reserved_bytes": 50673483776
+            },
+            "repetition": 0,
+            "stages": {
+              "mapping_cache_construction_ms": 282.01228904072195,
+              "receiver_question_to_first_logit_ms": 59.002447000239044,
+              "source_to_target_payload_ms": 25.597386993467808,
+              "tokenization_alignment_ms": 240.92379095964134
+            },
+            "total_ms": 607.5359139940701
+          },
+          {
+            "cuda_peak_memory": {
+              "cuda:0": {
+                "allocated_bytes": 17770203136,
+                "reserved_bytes": 33791410176
+              },
+              "cuda:1": {
+                "allocated_bytes": 50071586816,
+                "reserved_bytes": 50673483776
+              }
+            },
+            "first_token_argmax": [
+              1784,
+              1784
+            ],
+            "matched_input_warmups_immediately_before": 1,
+            "method_order": [
+              "native",
+              "transfer"
+            ],
+            "payload_bytes": 9691693056,
+            "receiver_memory": {
+              "absolute_peak_allocated_bytes": 50071586816,
+              "absolute_peak_reserved_bytes": 50673483776,
+              "additional_peak_allocated_bytes": 21637726208,
+              "additional_peak_reserved_bytes": 0,
+              "baseline_allocated_bytes": 28433860608,
+              "baseline_boundary": "immediately before handoff/work",
+              "baseline_reserved_bytes": 50673483776
+            },
+            "repetition": 1,
+            "stages": {
+              "mapping_cache_construction_ms": 281.8421759875491,
+              "receiver_question_to_first_logit_ms": 59.048441995400935,
+              "source_to_target_payload_ms": 25.61588800745085,
+              "tokenization_alignment_ms": 235.0270770257339
+            },
+            "total_ms": 601.5335830161348
+          },
+          {
+            "cuda_peak_memory": {
+              "cuda:0": {
+                "allocated_bytes": 17770203136,
+                "reserved_bytes": 33791410176
+              },
+              "cuda:1": {
+                "allocated_bytes": 50071586816,
+                "reserved_bytes": 50673483776
+              }
+            },
+            "first_token_argmax": [
+              1784,
+              1784
+            ],
+            "matched_input_warmups_immediately_before": 1,
+            "method_order": [
+              "transfer",
+              "native"
+            ],
+            "payload_bytes": 9691693056,
+            "receiver_memory": {
+              "absolute_peak_allocated_bytes": 50071586816,
+              "absolute_peak_reserved_bytes": 50673483776,
+              "additional_peak_allocated_bytes": 21637726208,
+              "additional_peak_reserved_bytes": 0,
+              "baseline_allocated_bytes": 28433860608,
+              "baseline_boundary": "immediately before handoff/work",
+              "baseline_reserved_bytes": 50673483776
+            },
+            "repetition": 2,
+            "stages": {
+              "mapping_cache_construction_ms": 281.1966139706783,
+              "receiver_question_to_first_logit_ms": 58.92434698762372,
+              "source_to_target_payload_ms": 25.625731039326638,
+              "tokenization_alignment_ms": 240.8804229926318
+            },
+            "total_ms": 606.6271149902605
+          }
+        ]
+      }
+    }
+  ],
+  "runtime": {
+    "device_names": [
+      "NVIDIA H100 80GB HBM3",
+      "NVIDIA H100 80GB HBM3"
+    ],
+    "device_total_memory_bytes": [
+      85017624576,
+      85017624576
+    ],
+    "peer_access": true,
+    "protocol_deviations": [],
+    "selected_link": "NV18",
+    "topology": "\t\u001b[4mGPU0\tGPU1\tNIC0\tCPU Affinity\tNUMA Affinity\tGPU NUMA ID\u001b[0m\nGPU0\t X \tNV18\tPHB\t0-51\t0\t\tN/A\nGPU1\tNV18\t X \tPHB\t0-51\t0\t\tN/A\nNIC0\tPHB\tPHB\t X \t\t\t\t\n\nLegend:\n\n  X    = Self\n  SYS  = Connection traversing PCIe as well as the SMP interconnect between NUMA nodes (e.g., QPI/UPI)\n  NODE = Connection traversing PCIe as well as the interconnect between PCIe Host Bridges within a NUMA node\n  PHB  = Connection traversing PCIe as well as a PCIe Host Bridge (typically the CPU)\n  PXB  = Connection traversing multiple PCIe bridges (without traversing the PCIe Host Bridge)\n  PIX  = Connection traversing at most a single PCIe bridge\n  NV#  = Connection traversing a bonded set of # NVLinks\n\nNIC Legend:\n\n  NIC0: mlx5_0\n\n"
+  },
+  "source_model": {
+    "config_sha256": "8ba006f74fecfaaeb392872a60f4a480e7ec9860153d2e1b769ec81f9a147f8a",
+    "path": "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-4B/snapshots/1cfa9a7208912126459214e8b04321603b3df60c"
+  },
+  "storage_protocol_deviations": [
+    "folded checkpoint is not stored as BF16; maps are explicitly cast once at load"
+  ],
+  "summary": "actual median-total run",
+  "torch_version": "2.9.1+cu128",
+  "transformers_version": "5.0.0",
+  "warmups": 1
+}

@@ -1,0 +1,12 @@
+{
+  "pid": 38578,
+  "command": [
+    "timeout",
+    "1800",
+    "python3",
+    "-u",
+    "/home/ubuntu/kv-paper-replication-20261008/staging-kvlingo-seed44-v001/bootstrap_kvlingo_seed44.py"
+  ],
+  "started": 1791516327.6463919,
+  "script_sha256": "6e7025b27b109ac67fdfc1ac9853872b922ec07e9a50e057d24155e75959fabd"
+}

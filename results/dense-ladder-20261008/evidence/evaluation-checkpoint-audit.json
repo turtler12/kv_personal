@@ -1,0 +1,6 @@
+{
+  "passed": true,
+  "edges_checked": 44,
+  "translated_and_wrong_rows_checked": 11264,
+  "checkpoint_sha_matches_training_receipts": true
+}

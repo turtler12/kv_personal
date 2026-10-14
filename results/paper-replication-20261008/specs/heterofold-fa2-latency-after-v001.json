@@ -1,0 +1,77 @@
+{
+  "schema": "paper-replication-run-after-spec.v1",
+  "scope": "HeteroFold Table 4 protocol with declared public-text fixture approximation",
+  "timeout_seconds": 108000,
+  "poll_seconds": 30,
+  "prerequisites": [
+    {
+      "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v002/pipeline.json",
+      "expected": {
+        "complete": true
+      },
+      "failure_conditions": [
+        {
+          "json_path": "phases.*.exit_code",
+          "op": "not_equals",
+          "value": 0
+        }
+      ]
+    },
+    {
+      "path": "/home/ubuntu/kv-paper-replication-20261008/jobs/heterofold-paper-v002/exit.json",
+      "expected": {
+        "exit_code": 0
+      },
+      "failure_conditions": [
+        {
+          "json_path": "exit_code",
+          "op": "not_equals",
+          "value": 0
+        }
+      ]
+    },
+    {
+      "path": "/home/ubuntu/kv-paper-replication-20261008/setup-fa2-status.json",
+      "expected": {
+        "phase": "complete"
+      },
+      "failure_conditions": [
+        {
+          "json_path": "phase",
+          "op": "equals",
+          "value": "failed"
+        }
+      ]
+    }
+  ],
+  "required_files": [
+    "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v002/heterofold-folded.pt",
+    "/home/ubuntu/kv-paper-replication-20261008/runtime-fa2/bin/python",
+    "/home/ubuntu/kv-paper-replication-20261008/setup-fa2-manifest.json"
+  ],
+  "cwd": "/home/ubuntu/kv-paper-replication-20261008",
+  "command": [
+    "/home/ubuntu/kv-paper-replication-20261008/runtime/bin/python",
+    "/home/ubuntu/kv-paper-replication-20261008/src-v006/gpu_job.py",
+    "--gpus",
+    "0,1",
+    "--run-dir",
+    "/home/ubuntu/kv-paper-replication-20261008/jobs/heterofold-fa2-latency-v001",
+    "--max-hours",
+    "2",
+    "--",
+    "/home/ubuntu/kv-paper-replication-20261008/runtime-fa2/bin/python",
+    "-u",
+    "/home/ubuntu/kv-paper-replication-20261008/latency-v001/benchmark_latency.py",
+    "--source-model",
+    "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-4B/snapshots/1cfa9a7208912126459214e8b04321603b3df60c",
+    "--receiver-model",
+    "/home/ubuntu/.cache/huggingface/hub/models--mistralai--Ministral-3-14B-Instruct-2512-BF16/snapshots/62fe147ff09274aafff903249ac86f3e6c827a85",
+    "--folded-checkpoint",
+    "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v002/heterofold-folded.pt",
+    "--public-data",
+    "/home/ubuntu/kv-paper-replication-20261008/data/heterofold-v001.jsonl",
+    "--output-dir",
+    "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-fa2-latency-v001"
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "artifacts": [
+    "per-task-accuracy.png",
+    "per-task-accuracy.svg",
+    "per-task-delta-native.png",
+    "per-task-delta-native.svg",
+    "per-task-cells.csv"
+  ],
+  "cohort": {
+    "metric_protocol": "teacher-forced-summed-logprob-v2",
+    "phase1_steps": 256,
+    "phase2_steps": 32,
+    "prompt_protocol": "qwen3-hybrid-canonical-chat-wire-v1",
+    "sample_manifest_sha": "d299a4d7153d3b96e21747ca64516c3d2c6238e9e329585e499669b367859463",
+    "study_type": "pilot"
+  },
+  "observed_edges": 44,
+  "paired_delta_edges": 44,
+  "planned_edges": 44,
+  "schema": "dense-ladder-task-plots.v1",
+  "tasks": [
+    "arc_challenge",
+    "mmlu_redux",
+    "medqa",
+    "openbookqa"
+  ]
+}

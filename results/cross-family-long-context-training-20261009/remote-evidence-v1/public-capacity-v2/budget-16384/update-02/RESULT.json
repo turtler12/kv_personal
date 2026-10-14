@@ -1,0 +1,123 @@
+{
+  "allocator_cache_cleared_between_budgets": false,
+  "canonical_method_only": true,
+  "capacity_only": true,
+  "cpu_capture_policy": "on-demand; no capture list; the prior loop item may overlap the next capture",
+  "cuda_peak_memory": {
+    "0": {
+      "allocated_bytes": 29637723648,
+      "reserved_bytes": 30022828032
+    },
+    "1": {
+      "allocated_bytes": 31623635968,
+      "reserved_bytes": 33902559232
+    },
+    "2": {
+      "allocated_bytes": 29130486784,
+      "reserved_bytes": 31308382208
+    },
+    "3": {
+      "allocated_bytes": 29130486784,
+      "reserved_bytes": 31308382208
+    },
+    "4": {
+      "allocated_bytes": 26749020160,
+      "reserved_bytes": 28724690944
+    },
+    "5": {
+      "allocated_bytes": 26749020160,
+      "reserved_bytes": 28724690944
+    },
+    "6": {
+      "allocated_bytes": 26749020160,
+      "reserved_bytes": 28724690944
+    },
+    "7": {
+      "allocated_bytes": 29240453120,
+      "reserved_bytes": 31218204672
+    }
+  },
+  "elapsed_seconds": 520.3888235092163,
+  "experiment_split_read": false,
+  "frozen_model_gradients_absent": true,
+  "frozen_parameter_verification": "in-process version/storage metadata; no full-model CPU copy",
+  "frozen_parameter_versions_unchanged": true,
+  "kind": "full_four_context_update_with_resident_moments",
+  "legacy_parity_claimed": false,
+  "metrics": {
+    "ce": 15.405980169773102,
+    "contexts": 4,
+    "gradient_norm": 11.326983451843262,
+    "hinge": 2.665771484375,
+    "loss": 15.913607498182683,
+    "mse": 4.82100359944161,
+    "questions": 32,
+    "supervised_tokens": 64
+  },
+  "model_state_copied_to_cpu": false,
+  "moments_resident_during_capture_and_backward": true,
+  "optimizer_state_after": {
+    "moment_bytes": 251658240,
+    "parameters": {
+      "down": {
+        "device": "cuda:0",
+        "finite": true,
+        "moment_bytes": 167772160,
+        "parameter_shape": [
+          80,
+          4096,
+          64
+        ],
+        "step": 2
+      },
+      "up": {
+        "device": "cuda:0",
+        "finite": true,
+        "moment_bytes": 83886080,
+        "parameter_shape": [
+          80,
+          64,
+          2048
+        ],
+        "step": 2
+      }
+    },
+    "state_entries": 2
+  },
+  "optimizer_state_before": {
+    "moment_bytes": 251658240,
+    "parameters": {
+      "down": {
+        "device": "cuda:0",
+        "finite": true,
+        "moment_bytes": 167772160,
+        "parameter_shape": [
+          80,
+          4096,
+          64
+        ],
+        "step": 1
+      },
+      "up": {
+        "device": "cuda:0",
+        "finite": true,
+        "moment_bytes": 83886080,
+        "parameter_shape": [
+          80,
+          64,
+          2048
+        ],
+        "step": 1
+      }
+    },
+    "state_entries": 2
+  },
+  "parent_checkpoint_loaded": false,
+  "primed_moment_storages_retained": true,
+  "reservation_sha256": "2f197e2619b9a449f3acc684474184e7b4916ff9fa6274b4d3b0439d49c79873",
+  "schema_version": "long-context-public-capacity/v2",
+  "scientific_quality_result": false,
+  "status": "complete",
+  "synthetic_cases_from_this_script_only": true,
+  "update": 2
+}

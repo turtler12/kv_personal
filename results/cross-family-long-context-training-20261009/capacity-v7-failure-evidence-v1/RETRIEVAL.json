@@ -1,0 +1,27 @@
+{
+  "files": {
+    "pending-training-controller-v2/FAILED.json": "ba816e6582d04ff1eb9f3913e09542c2f52b4c36fa48365a84796d849134de8d",
+    "pending-training-controller-v2/RESERVED.json": "4bf3cd0a7654849f81c07348239343d74ec83dc6c8ba917d1dcc48cccf149324",
+    "public-capacity-supervisor-v7/ADMITTED.json": "3a6736474458cbd0d5c13e475d8ec9807b423807e5148246a1b4a4b5c7aac9c5",
+    "public-capacity-supervisor-v7/FAILED.json": "c9450904033185fc9fde0da4ed9e9c5425be092c8512cbb764afffc8d9d93826",
+    "public-capacity-supervisor-v7/public-capacity-exit.json": "bb46cb2dd7df04f311903df92f7b2ebc42eafd756a32f36aed7038d8e05db7d5",
+    "public-capacity-supervisor-v7/public-capacity-started.json": "f71f5594510bedca72b37204194ebc491accf49c46f2b347ddf0a8912f9cf901",
+    "public-capacity-v7/FAILED.json": "55e7e96e1bd878aec192039f9581dd7805b4f240e00b897b791eb4531e63d298",
+    "public-capacity-v7/RESERVED.json": "a723a242bcc705b545f67e84fb91ffc0284443dbb068cc2d7c9cdf8b830cc7c3",
+    "public-capacity-v7/budget-08192/DONE.json": "85906631c79b4d540eb72ea0afff2461e95802bb3669e5e4cfaa68f80269a2e4",
+    "public-capacity-v7/budget-16384/DONE.json": "57ccdd701b7f3e929e4b80f8431a9d9a700fed6b9a228ebb795bb038e27246e6",
+    "public-capacity-v7/budget-32768/DONE.json": "fa0c21d493466e1f0af2d21242bb706fcd1b404733a96a2309e3753c6a0b01a5",
+    "public-capacity-v7/budget-49152/FAILED.json": "f5082e88e9fcddc61a413534f91d611e728c335d0d2a9dbe8d5cbc89beb46cdd",
+    "public-capacity-v7/budget-49152/update-02/FAILED.json": "c37eb0d995cd24a1081d4c0ff52b98b47490bfa0e42f6b303441f19cc95f4f72"
+  },
+  "host": "ubuntu@82.70.210.241",
+  "pids_exited": [
+    60973,
+    60978,
+    61435
+  ],
+  "private_payloads_transferred": false,
+  "retrieved_at": 1791620259.703845,
+  "schema": "completed-capacity-failure-retrieval/v1",
+  "scientific_training_launched": false
+}

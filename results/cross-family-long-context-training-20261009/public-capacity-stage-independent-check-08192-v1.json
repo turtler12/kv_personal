@@ -1,0 +1,16 @@
+{
+  "schema": "independent-public-capacity-stage-check/v1",
+  "checked_at": 1791520695.46808,
+  "capacity_only": true,
+  "scientific_training_started": false,
+  "budget": 8192,
+  "verifier_sha256": "a900d64751aed992670ba04c515cf62f71923c105bae1d51156d14d0bf6309c6",
+  "proof": {
+    "done_sha256": "26852a246d4c8313cfde46e8c2039e384a8ea3518c3c5898450303488835948a",
+    "result_sha256": "6707b61b3328b1a648a8e70768c6228f5b98c12f812a764a19b92c5da38909ac"
+  },
+  "full_update_seconds": 270.52138900756836,
+  "max_peak_allocated_GiB": 25.729713439941406,
+  "max_peak_reserved_GiB": 26.26953125,
+  "all_5_budgets_admitted": false
+}

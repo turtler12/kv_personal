@@ -1,0 +1,220 @@
+{
+  "artifacts": [
+    {
+      "bytes": 707221,
+      "path": "/home/ubuntu/dense-latent-replication-20261008/data-v003/eval/arc_challenge.jsonl",
+      "rows": 1172,
+      "sha256": "f764ab1de6294796921e8fe23d07663f85ec4eae5116fe0fd3135acdd3ed849a"
+    },
+    {
+      "bytes": 1135998,
+      "path": "/home/ubuntu/dense-latent-replication-20261008/data-v003/eval/gsm8k.jsonl",
+      "rows": 1319,
+      "sha256": "659c2d29098e495de2ee64146525423ab3286858265403c4b04155fae3edbda5"
+    },
+    {
+      "bytes": 561850,
+      "path": "/home/ubuntu/dense-latent-replication-20261008/data-v003/eval/math500.jsonl",
+      "rows": 500,
+      "sha256": "bf00ecfe601bda4b014f371973f6f5b93fb7654a601e1c3bd43b5fcba7e3904c"
+    },
+    {
+      "bytes": 1626140,
+      "path": "/home/ubuntu/dense-latent-replication-20261008/data-v003/eval/medqa.jsonl",
+      "rows": 1273,
+      "sha256": "78205ef20be9c20ddbf9ddf3de18c7b6d45b392bdf6ebbcb3ec08be4efcb147d"
+    },
+    {
+      "bytes": 6515575,
+      "path": "/home/ubuntu/dense-latent-replication-20261008/data-v003/eval/mmlu_redux.jsonl",
+      "rows": 5700,
+      "sha256": "ac9eff832ed32fc07e7ca2198b022b74e4ee92b066f33fc8f9ff676e154aaf04"
+    },
+    {
+      "bytes": 231759,
+      "path": "/home/ubuntu/dense-latent-replication-20261008/data-v003/eval/openbookqa.jsonl",
+      "rows": 500,
+      "sha256": "9c4806802d141356881fa0ecf4b7ca3586547a34742824269bbb9cea3cb4cf6a"
+    },
+    {
+      "bytes": 157522,
+      "path": "/home/ubuntu/dense-latent-replication-20261008/data-v003/phase2/dev.jsonl",
+      "rows": 192,
+      "sha256": "d4dee6593804d7b33c5705a68bd3e1fd727703f50c61b589e7a9758191ed4702"
+    },
+    {
+      "bytes": 8423573,
+      "path": "/home/ubuntu/dense-latent-replication-20261008/data-v003/phase2/train.jsonl",
+      "rows": 10142,
+      "sha256": "e18cbc18deac26cd770a0db62237376bb53597e32201882879a4092089b95ae4"
+    },
+    {
+      "bytes": 38800,
+      "path": "/home/ubuntu/dense-latent-replication-20261008/data-v003/phase2_dev/arc_challenge.jsonl",
+      "rows": 64,
+      "sha256": "960a21d041969df9e47847e0b2d7523e06e2846c2ff9d5a50867fa1ba86e7916"
+    },
+    {
+      "bytes": 55979,
+      "path": "/home/ubuntu/dense-latent-replication-20261008/data-v003/phase2_dev/gsm8k.jsonl",
+      "rows": 64,
+      "sha256": "ee6e06affe32d06653a7efb8cf8fbc35b37c8601b53d4836005318848b810074"
+    },
+    {
+      "bytes": 62743,
+      "path": "/home/ubuntu/dense-latent-replication-20261008/data-v003/phase2_dev/math_algebra.jsonl",
+      "rows": 64,
+      "sha256": "df7e4567dbda24892c101ce01b0de2f916bc0da69a2de5013d32ca4f2a3bf8ff"
+    },
+    {
+      "bytes": 628341,
+      "path": "/home/ubuntu/dense-latent-replication-20261008/data-v003/phase2_train/arc_challenge.jsonl",
+      "rows": 1054,
+      "sha256": "66f181087b34129a69bc5614320963c9764c058bb80cb69480825a73f9df2745"
+    },
+    {
+      "bytes": 6311765,
+      "path": "/home/ubuntu/dense-latent-replication-20261008/data-v003/phase2_train/gsm8k.jsonl",
+      "rows": 7409,
+      "sha256": "e94159b0c69686c784884ce31d73aa355ce672c575c6ba794307ed1d28739b53"
+    },
+    {
+      "bytes": 1483467,
+      "path": "/home/ubuntu/dense-latent-replication-20261008/data-v003/phase2_train/math_algebra.jsonl",
+      "rows": 1679,
+      "sha256": "a3b56a88792f20ba0cc0f087649d2c6fd252bd72b889a8f66b6dc6dc72eb069d"
+    },
+    {
+      "bytes": 54354995,
+      "path": "/home/ubuntu/dense-latent-replication-20261008/data-v003/phase1/train.jsonl",
+      "rows": 30000,
+      "sha256": "e5df4bd1ff3b41ee5f3aa9298535eee068227051b2b8aa9dd91cbd08b2735c8e"
+    },
+    {
+      "bytes": 465505,
+      "path": "/home/ubuntu/dense-latent-replication-20261008/data-v003/phase1/dev.jsonl",
+      "rows": 256,
+      "sha256": "bffd1893771b1bc902797be8ef53c51b9bebf9ae55f4aaf7ab01ae66547a7656"
+    },
+    {
+      "bytes": 9022849,
+      "path": "/home/ubuntu/dense-latent-replication-20261008/data-v003/exclusions.jsonl",
+      "rows": 57500,
+      "sha256": "b9625146b3fb6a91e00d36645cd38d01d67e3263d2f58e1a09461e590c97ad28"
+    }
+  ],
+  "choices": {
+    "benchmark_dev_count": 64,
+    "decontamination": "normalized exact benchmark-question substring; bounded, not complete",
+    "include_ood": true,
+    "mmlu_redux_gold_policy": "use parseable Redux correction for wrong_groundtruth; retain original and corrected labels; filter single_choice_scorable=false",
+    "openhermes_dev_count": 256,
+    "openhermes_mode": "conversation",
+    "openhermes_train_count": 30000,
+    "seed": 42
+  },
+  "datasets_version": "4.4.1",
+  "phase": "all",
+  "schema_version": 1,
+  "sources": {
+    "arc_challenge": {
+      "config": "ARC-Challenge",
+      "repo": "allenai/ai2_arc",
+      "revision": "210d026faf9955653af8916fad021475a3f00453"
+    },
+    "gsm8k": {
+      "config": "main",
+      "repo": "openai/gsm8k",
+      "revision": "740312add88f781978c0658806c59bc2815b9866"
+    },
+    "math500": {
+      "config": null,
+      "repo": "HuggingFaceH4/MATH-500",
+      "revision": "6e4ed1a2a79af7d8630a6b768ec859cb5af4d3be"
+    },
+    "math_algebra": {
+      "config": "algebra",
+      "repo": "EleutherAI/hendrycks_math",
+      "revision": "21a5633873b6a120296cce3e2df9d5550074f4a3"
+    },
+    "medqa": {
+      "config": "default",
+      "repo": "GBaker/MedQA-USMLE-4-options-hf",
+      "revision": "17af9355ef89fba60de966eabaeba797c695f86e"
+    },
+    "mmlu_redux": {
+      "config": null,
+      "configs": [
+        "abstract_algebra",
+        "anatomy",
+        "astronomy",
+        "business_ethics",
+        "clinical_knowledge",
+        "college_biology",
+        "college_chemistry",
+        "college_computer_science",
+        "college_mathematics",
+        "college_medicine",
+        "college_physics",
+        "computer_security",
+        "conceptual_physics",
+        "econometrics",
+        "electrical_engineering",
+        "elementary_mathematics",
+        "formal_logic",
+        "global_facts",
+        "high_school_biology",
+        "high_school_chemistry",
+        "high_school_computer_science",
+        "high_school_european_history",
+        "high_school_geography",
+        "high_school_government_and_politics",
+        "high_school_macroeconomics",
+        "high_school_mathematics",
+        "high_school_microeconomics",
+        "high_school_physics",
+        "high_school_psychology",
+        "high_school_statistics",
+        "high_school_us_history",
+        "high_school_world_history",
+        "human_aging",
+        "human_sexuality",
+        "international_law",
+        "jurisprudence",
+        "logical_fallacies",
+        "machine_learning",
+        "management",
+        "marketing",
+        "medical_genetics",
+        "miscellaneous",
+        "moral_disputes",
+        "moral_scenarios",
+        "nutrition",
+        "philosophy",
+        "prehistory",
+        "professional_accounting",
+        "professional_law",
+        "professional_medicine",
+        "professional_psychology",
+        "public_relations",
+        "security_studies",
+        "sociology",
+        "us_foreign_policy",
+        "virology",
+        "world_religions"
+      ],
+      "repo": "edinburgh-dawg/mmlu-redux-2.0",
+      "revision": "372ea425445d51e1ba1188c56e5e893f8138621f"
+    },
+    "openbookqa": {
+      "config": "main",
+      "repo": "allenai/openbookqa",
+      "revision": "388097ea7776314e93a529163e0fea805b8a6454"
+    },
+    "openhermes": {
+      "config": null,
+      "repo": "teknium/OpenHermes-2.5",
+      "revision": "b82037821055c377bed0d495e72e46de3bc72e84"
+    }
+  }
+}

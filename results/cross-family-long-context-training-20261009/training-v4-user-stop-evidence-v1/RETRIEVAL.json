@@ -1,0 +1,16 @@
+{
+  "files": {
+    "pending-training-controller-launch-v4.json": "c60e908d8b27ebe1dee13ca9a2e3f9b9f448a5b7f47fe2c728aa3bf6b929646b",
+    "pending-training-controller-v4/CAPACITY-TERMINAL.json": "46d0ec856cfed1bcd3e83f0e71f70a3bd024f52d837ffafb53c7cf405c9348f8",
+    "pending-training-controller-v4/FAILED-PREDECESSOR.json": "b0e546adfc62374d109c7d801e44f830b66d47ac33bc414ef05c7915c4133068",
+    "pending-training-controller-v4/FAILED.json": "cc8407dc77d610cb0e8a631126078ff93fb87ee0ea423477fa1682644ea42886",
+    "pending-training-controller-v4/SOURCE-RESOLVED.json": "c91231951d7accaf7b8e09e5873944b4df41baea5320fc049fba9a406a7397aa",
+    "pending-training-deployment-reserved-v4.json": "804cefbd3165c15b15234e5d53725cbed0a8448ef1a9cacc0b3fc6067f5063ff",
+    "pending-training-template-preflight-v4.json": "dc89328f3d3a1e1d51681867195e0da4ab183a8604c42eeaaa619823279c0645",
+    "training-src-v8/source-manifest.json": "3d106e845b32af5c8488b58385b95cb6554b19476dd64f7dab93c829276c82a4",
+    "user-cpu-stop-v4.json": "f45d6c0ae79683ba0ba738b9158d70c344ed7f0b58a14887a8b7f964e7642cab"
+  },
+  "private_payloads_transferred": false,
+  "schema": "completed-stop-metadata-retrieval/v1",
+  "time": 1791699035.16865
+}

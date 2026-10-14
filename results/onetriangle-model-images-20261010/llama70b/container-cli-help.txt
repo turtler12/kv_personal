@@ -1,0 +1,22 @@
+usage: service.py [-h] [--host HOST] [--port PORT]
+                  [--source-model SOURCE_MODEL]
+                  [--source-revision SOURCE_REVISION]
+                  [--target-model TARGET_MODEL]
+                  [--target-revision TARGET_REVISION]
+                  [--source-device SOURCE_DEVICE]
+                  [--target-device TARGET_DEVICE] [--trust-provider-ingress]
+
+options:
+  -h, --help            show this help message and exit
+  --host HOST
+  --port PORT
+  --source-model SOURCE_MODEL
+  --source-revision SOURCE_REVISION
+  --target-model TARGET_MODEL
+  --target-revision TARGET_REVISION
+  --source-device SOURCE_DEVICE
+  --target-device TARGET_DEVICE
+  --trust-provider-ingress
+                        allow a non-loopback listener without an application
+                        API key only behind a private provider-authenticated
+                        ingress

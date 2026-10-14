@@ -6,16 +6,31 @@ import os
 from pathlib import Path
 import sys
 
-from cache_exchange import TARGET_MODEL, TARGET_REVISION
+from profiles import DEFAULT_PROFILE, PROFILES, get_profile, validate_snapshot_path
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--exchange", type=Path, required=True)
     parser.add_argument("--port", type=int, default=8791)
-    parser.add_argument("--tp", type=int, choices=(1, 2, 4, 8), default=1)
+    parser.add_argument("--tp", type=int, choices=(1, 2, 4), default=1)
     parser.add_argument("--allow-cuda-ipc", action="store_true")
+    parser.add_argument(
+        "--profile",
+        choices=tuple(PROFILES),
+        default=os.environ.get("ONETRIANGLE_MODEL_PROFILE", DEFAULT_PROFILE),
+    )
+    parser.add_argument("--model-path", type=Path)
+    parser.add_argument("--gpu-memory-utilization", type=float, default=0.93)
     args = parser.parse_args()
+    profile = get_profile(args.profile)
+    model = profile.target_model
+    if args.model_path:
+        model = str(
+            validate_snapshot_path(
+                args.model_path, profile.target_model, profile.target_revision
+            )
+        )
     # gpu_job.py uses expandable segments for the HF runtime. vLLM's external
     # KV validation requires stable allocations; change only this child process.
     os.environ.pop("PYTORCH_CUDA_ALLOC_CONF", None)
@@ -33,6 +48,7 @@ def main():
         "kv_connector_extra_config": {
             "shared_storage_path": str(args.exchange.resolve()),
             "allow_cuda_ipc": args.allow_cuda_ipc,
+            "profile": profile.name,
         },
     }
     os.execv(
@@ -42,11 +58,11 @@ def main():
             "-m",
             "vllm.entrypoints.cli.main",
             "serve",
-            TARGET_MODEL,
+            model,
             "--revision",
-            TARGET_REVISION,
+            profile.target_revision,
             "--served-model-name",
-            "qwen3-32b",
+            profile.served_model,
             "--host",
             "127.0.0.1",
             "--port",
@@ -56,13 +72,13 @@ def main():
             "--tensor-parallel-size",
             str(args.tp),
             "--max-model-len",
-            "16384",
+            str(profile.max_model_len),
             "--gpu-memory-utilization",
-            "0.93",
+            str(args.gpu_memory_utilization),
             "--max-num-seqs",
             "1",
             "--max-num-batched-tokens",
-            "16384",
+            str(profile.max_model_len),
             "--enforce-eager",
             "--no-enable-prefix-caching",
             "--no-async-scheduling",

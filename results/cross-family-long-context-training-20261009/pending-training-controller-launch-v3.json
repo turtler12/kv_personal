@@ -1,0 +1,31 @@
+{
+  "approval_sha256": "ceac5b09a090b88fbd00aa9b0cc268506f94d43dd5bca3adb542164ed207bb1d",
+  "capacity_supervisor_pid": 74559,
+  "capacity_worker_pid": 74564,
+  "command": [
+    "/home/ubuntu/cross-family-long-context-training-20261009/runtime-v3/bin/python",
+    "/home/ubuntu/cross-family-long-context-training-20261009/pending-training-controller-src-v3/pending_training_controller_v3.py",
+    "--root",
+    "/home/ubuntu/cross-family-long-context-training-20261009",
+    "--output",
+    "/home/ubuntu/cross-family-long-context-training-20261009/pending-training-controller-v3",
+    "--template",
+    "/home/ubuntu/cross-family-long-context-training-20261009/training-template-v7",
+    "--template-manifest-sha256",
+    "7062c5c45593e6e9374e31a9b8ed041cd6a2a0a3d3eafee768bfefd75aec3964",
+    "--capacity-launch-receipt-sha256",
+    "e9c4919adc184ec85b76acd0220d03e52a619d53e5c23156f2cfebc07fca78d9",
+    "--deployment-config",
+    "/home/ubuntu/cross-family-long-context-training-20261009/pending-training-deployment-config-v3.json"
+  ],
+  "controller_manifest_sha256": "dafcd5267a7dbc24d97b567377c4b04f370ee6e46a3e275b46a60cf96181d789",
+  "controller_sha256": "3ad1b5d9cdbb5da84e19adb0e4bfaf2c8b30dae46bb4c28773ec41dfbd9880a2",
+  "deployment_config_sha256": "5a3cf8f6d186cc1b1670e83bd727b081cc2ff03cabd253d64be94834d86e7eca",
+  "one_attempt_only": true,
+  "pid": 75365,
+  "schema": "pending-training-controller-launch/v3",
+  "started": 1791621971.260462,
+  "template_manifest_sha256": "7062c5c45593e6e9374e31a9b8ed041cd6a2a0a3d3eafee768bfefd75aec3964",
+  "training_phases": 10,
+  "waiting_controller_cuda_visible_devices": ""
+}

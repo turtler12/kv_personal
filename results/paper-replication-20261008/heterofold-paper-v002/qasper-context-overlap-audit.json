@@ -1,0 +1,25 @@
+{
+  "schema": "heterofold-qasper-context-overlap-audit.v1",
+  "inputs": {
+    "calibration": {
+      "path": "/home/ubuntu/kv-paper-replication-20261008/data/heterofold-v001.jsonl",
+      "sha256": "20d3549a360f425e971260911778e2ffb3906b3e3f068c479bedc47824a597e9",
+      "rows": 2064,
+      "unique_normalized_contexts": 2064
+    },
+    "evaluation": {
+      "path": "/home/ubuntu/kv-paper-replication-20261008/data/longbench-qa-v002.jsonl",
+      "sha256": "2833bf773ee03bea39ffe8eb6fdbc289f4022337ff5281617e74b51f9ea4d7d7",
+      "dataset": "qasper",
+      "cases": 200,
+      "unique_normalized_contexts": 148
+    }
+  },
+  "normalization": "unicodedata.normalize('NFKC', text), then split on Unicode whitespace and join with one ASCII space",
+  "context_reconstruction": "Calibration uses row['text']. Qasper shared_text has the exact 360-character prefix PROMPTS['qasper'].split('{context}', 1)[0] removed after asserting startswith; split_prompt places the entire post-context instruction in question_suffix.",
+  "reconstructed_qasper_contexts": 200,
+  "raw_matches": 0,
+  "normalized_matches": 0,
+  "matches": [],
+  "scope": "Exact raw and normalized context equality only; no semantic or fuzzy near-duplicate comparison."
+}

@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "/home/ubuntu/kv-paper-replication-20261008/latency-v001/benchmark_latency.py", line 992, in <module>
+    main()
+  File "/home/ubuntu/kv-paper-replication-20261008/latency-v001/benchmark_latency.py", line 796, in main
+    runtime = validate_runtime(source_device, target_device, args.backend,
+  File "/home/ubuntu/kv-paper-replication-20261008/latency-v001/benchmark_latency.py", line 156, in validate_runtime
+    raise RuntimeError("paper latency protocol unavailable: " + ", ".join(deviations))
+RuntimeError: paper latency protocol unavailable: selected_gpu_pair_not_verified_as_NVLink
+[W1009 01:52:50.027290686 AllocatorConfig.cpp:28] Warning: PYTORCH_CUDA_ALLOC_CONF is deprecated, use PYTORCH_ALLOC_CONF instead (function operator())

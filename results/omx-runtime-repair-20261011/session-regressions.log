@@ -1,0 +1,18 @@
+▶ codex native hook dispatch
+  ✔ authorizes a live unmatched Stop from its exact session owner sidecar without changing the selected pointer (117.913417ms)
+  ✔ uses the unmatched sidecar session workflow as the Stop blocker (153.606ms)
+  ✔ uses the unmatched sidecar autopilot state as the Stop blocker (40.690875ms)
+  ✔ uses the unmatched sidecar ultrawork state as the Stop blocker (50.052208ms)
+  ✔ uses the unmatched sidecar ultraqa state as the Stop blocker (57.032792ms)
+  ✔ uses the unmatched sidecar team state as the Stop blocker (66.488958ms)
+  ✔ uses the unmatched sidecar deep-interview question state as the Stop blocker (130.767333ms)
+  ✔ uses a live parent sidecar when a nested selected pointer is stale-dead (30.813125ms)
+✔ codex native hook dispatch (651.589167ms)
+ℹ tests 8
+ℹ suites 1
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 859.185

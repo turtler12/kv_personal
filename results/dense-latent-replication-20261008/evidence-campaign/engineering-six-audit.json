@@ -1,0 +1,67 @@
+{
+  "status": "passed",
+  "purpose": "execution/schema/gradient validation only, not scientific quality",
+  "directions": {
+    "qwen3-14b-to-4b": {
+      "engineering_complete": true,
+      "native_controls_passed": true,
+      "phase1_steps": 4,
+      "phase2_steps": 2,
+      "eval_rows": 12,
+      "eval_tasks": 6,
+      "wrong_cache_rows": 12,
+      "format_rescore_changed_results": 9
+    },
+    "qwen3-14b-to-8b": {
+      "engineering_complete": true,
+      "native_controls_passed": true,
+      "phase1_steps": 4,
+      "phase2_steps": 2,
+      "eval_rows": 12,
+      "eval_tasks": 6,
+      "wrong_cache_rows": 12,
+      "format_rescore_changed_results": 5
+    },
+    "qwen3-4b-to-14b": {
+      "engineering_complete": true,
+      "native_controls_passed": true,
+      "phase1_steps": 4,
+      "phase2_steps": 2,
+      "eval_rows": 12,
+      "eval_tasks": 6,
+      "wrong_cache_rows": 12,
+      "format_rescore_changed_results": 5
+    },
+    "qwen3-4b-to-8b": {
+      "engineering_complete": true,
+      "native_controls_passed": true,
+      "phase1_steps": 4,
+      "phase2_steps": 2,
+      "eval_rows": 12,
+      "eval_tasks": 6,
+      "wrong_cache_rows": 12,
+      "format_rescore_changed_results": 5
+    },
+    "qwen3-8b-to-14b": {
+      "engineering_complete": true,
+      "native_controls_passed": true,
+      "phase1_steps": 4,
+      "phase2_steps": 2,
+      "eval_rows": 12,
+      "eval_tasks": 6,
+      "wrong_cache_rows": 12,
+      "format_rescore_changed_results": 6
+    },
+    "qwen3-8b-to-4b": {
+      "engineering_complete": true,
+      "native_controls_passed": true,
+      "phase1_steps": 4,
+      "phase2_steps": 2,
+      "eval_rows": 12,
+      "eval_tasks": 6,
+      "wrong_cache_rows": 12,
+      "format_rescore_changed_results": 4
+    }
+  },
+  "rescore_source": "source-v006"
+}

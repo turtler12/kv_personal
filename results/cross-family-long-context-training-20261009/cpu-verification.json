@@ -1,0 +1,78 @@
+{
+  "created_utc": "2026-10-09T03:10:49.609689+00:00",
+  "cpu_only": true,
+  "gpu_training_started": false,
+  "checks": [
+    {
+      "command": [
+        "/Users/medha/Desktop/yc/kv_cache/research/kv-transfer/.venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "/Users/medha/Desktop/yc/kv_cache/results/cross-family-long-context-training-20261009/test_streamed_mapper.py",
+        "/Users/medha/Desktop/yc/kv_cache/results/cross-family-long-context-training-20261009/test_prepare_cases.py"
+      ],
+      "returncode": 0,
+      "stdout": ".................................................                        [100%]\n49 passed in 31.08s\n",
+      "stderr": "",
+      "elapsed_seconds": 31.979967291932553
+    },
+    {
+      "command": [
+        "ruff",
+        "check",
+        "/Users/medha/Desktop/yc/kv_cache/results/cross-family-long-context-training-20261009/streamed_mapper.py",
+        "/Users/medha/Desktop/yc/kv_cache/results/cross-family-long-context-training-20261009/test_streamed_mapper.py",
+        "/Users/medha/Desktop/yc/kv_cache/results/cross-family-long-context-training-20261009/prepare_cases.py",
+        "/Users/medha/Desktop/yc/kv_cache/results/cross-family-long-context-training-20261009/test_prepare_cases.py",
+        "/Users/medha/Desktop/yc/kv_cache/results/cross-family-long-context-training-20261009/check_yarn_cache.py"
+      ],
+      "returncode": 1,
+      "stdout": "E402 Module level import not at top of file\n  --> results/cross-family-long-context-training-20261009/check_yarn_cache.py:21:1\n   |\n19 | sys.path.insert(0, str(ROOT / \"research\"))\n20 |\n21 | import torch\n   | ^^^^^^^^^^^^\n22 | import transformers\n23 | from transformers import Qwen2Config, Qwen2ForCausalLM\n   |\n\nE402 Module level import not at top of file\n  --> results/cross-family-long-context-training-20261009/check_yarn_cache.py:22:1\n   |\n21 | import torch\n22 | import transformers\n   | ^^^^^^^^^^^^^^^^^^^\n23 | from transformers import Qwen2Config, Qwen2ForCausalLM\n   |\n\nE402 Module level import not at top of file\n  --> results/cross-family-long-context-training-20261009/check_yarn_cache.py:23:1\n   |\n21 | import torch\n22 | import transformers\n23 | from transformers import Qwen2Config, Qwen2ForCausalLM\n   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n24 |\n25 | from router.research.real_kv_transfer.cross_family_multigpu import (\n   |\n\nE402 Module level import not at top of file\n  --> results/cross-family-long-context-training-20261009/check_yarn_cache.py:25:1\n   |\n23 |   from transformers import Qwen2Config, Qwen2ForCausalLM\n24 |\n25 | / from router.research.real_kv_transfer.cross_family_multigpu import (\n26 | |     _capture_content_to_device,\n27 | |     build_cache_from_content,\n28 | | )\n   | |_^\n29 |   from router.research.real_kv_transfer.cross_family_prefill import rotate_half\n   |\n\nE402 Module level import not at top of file\n  --> results/cross-family-long-context-training-20261009/check_yarn_cache.py:29:1\n   |\n27 |     build_cache_from_content,\n28 | )\n29 | from router.research.real_kv_transfer.cross_family_prefill import rotate_half\n   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n   |\n\nFound 5 errors.\n",
+      "stderr": "",
+      "elapsed_seconds": 0.42311762494500726
+    },
+    {
+      "command": [
+        "/Users/medha/Desktop/yc/kv_cache/research/kv-transfer/.venv/bin/python",
+        "-m",
+        "py_compile",
+        "/Users/medha/Desktop/yc/kv_cache/results/cross-family-long-context-training-20261009/streamed_mapper.py",
+        "/Users/medha/Desktop/yc/kv_cache/results/cross-family-long-context-training-20261009/test_streamed_mapper.py",
+        "/Users/medha/Desktop/yc/kv_cache/results/cross-family-long-context-training-20261009/prepare_cases.py",
+        "/Users/medha/Desktop/yc/kv_cache/results/cross-family-long-context-training-20261009/test_prepare_cases.py",
+        "/Users/medha/Desktop/yc/kv_cache/results/cross-family-long-context-training-20261009/check_yarn_cache.py"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "elapsed_seconds": 0.08203591709025204
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--check",
+        "--",
+        "/Users/medha/Desktop/yc/kv_cache/results/cross-family-long-context-training-20261009"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "",
+      "elapsed_seconds": 0.03135204198770225
+    }
+  ],
+  "all_commands_passed": false,
+  "source_sha256": {
+    "check_yarn_cache.py": "90d7e01ac39a78bc1177301ca5a3b76307824e5becc91e0308f590ce95251422",
+    "prepare_cases.py": "21c7d8b2b102a09130288c80d055a3c78206854397f385f90768cf09ab95616c",
+    "streamed_mapper.py": "b1324b61b5f1897c73a8a62c94a342ef40386631306cf080673e875b94088bf1",
+    "test_prepare_cases.py": "a14cda35cf8e7498e01249f91be36116e78a72ca63648355172765ab22402051",
+    "test_streamed_mapper.py": "0a6249136f210809ea3fad994aecbeab6a2903538d214301b8e5bc5f832c968f"
+  },
+  "limitations": [
+    "Actual tokenizer/model admission and historical exclusion registry not executed for the new campaign.",
+    "Complete CE/hinge objective parity, full model training and CUDA peak memory remain unverified.",
+    "No GPU job queued or launched; no new model quality or latency results."
+  ]
+}

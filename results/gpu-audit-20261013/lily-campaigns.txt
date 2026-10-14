@@ -1,0 +1,11 @@
+Tue Oct 13 21:44:12 UTC 2026
+total 44
+drwxrwxr-x 10 ubuntu ubuntu  4096 Oct 11 08:02 kv-transfer-iteration-20261011
+-rw-r--r--  1 ubuntu ubuntu 14716 Oct 11 07:44 transfer-iteration-data-v002.tgz
+-rw-r--r--  1 ubuntu ubuntu 14711 Oct 11 07:42 transfer-iteration-data-v001.tgz
+drwxrwxr-x 25 ubuntu ubuntu  4096 Oct  9 03:25 kv-paper-replication-20261008
+drwxrwxr-x  7 ubuntu ubuntu  4096 Oct  6 21:07 kv-domain-ablation-20261006
+lrwxrwxrwx  1 ubuntu ubuntu    16 Oct  5 19:04 lily -> /lambda/nfs/lily
+2026-10-11 08:06:53.3034266420 /home/ubuntu/kv-transfer-iteration-20261011/jobs/confirmation-fa2-existing-v002/exit.json
+2026-10-11 07:57:49.3708779050 /home/ubuntu/kv-transfer-iteration-20261011/jobs/round1-v002/exit.json
+2026-10-11 07:46:58.0315912500 /home/ubuntu/kv-transfer-iteration-20261011/jobs/round1-v001/exit.json

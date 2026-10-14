@@ -1,0 +1,14 @@
+{
+  "budget_reservation_sha256": "573e69924f3e2a9b879502c757837f36778bf75dde83a9ca3ef78c17d67ad60f",
+  "canonical_method_only": true,
+  "capacity_only": true,
+  "experiment_split_read": false,
+  "kind": "zero_gradient_optimizer_priming",
+  "legacy_parity_claimed": false,
+  "parent_checkpoint_loaded": false,
+  "schema_version": "long-context-public-capacity/v2",
+  "scientific_quality_result": false,
+  "started": 1791521139.8598523,
+  "synthetic_cases_from_this_script_only": true,
+  "update": 1
+}

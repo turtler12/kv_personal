@@ -1,0 +1,383 @@
+#!/usr/bin/env python3
+"""Fail-closed, named-split private-case admission for evaluation.
+
+This module admits only one declared preparation split before its private JSONL
+path is derived, hashed, or opened.  It validates the v4 preparation/freshness
+metadata graph using public/hash-only artifacts, then reconstructs all selected
+question and tokenizer geometry after the one admitted private file is checked.
+It never loads a model or initializes CUDA.
+
+``final`` deliberately remains closed: its prerequisite protocol has not been
+frozen by an upstream owner.  A future executor must add a reviewed successor
+rather than treating a caller-supplied boolean or digest as final permission.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+import hashlib
+import importlib.util
+import json
+from pathlib import Path
+import re
+from typing import Any, Callable, Mapping, Sequence
+
+
+HERE = Path(__file__).resolve().parent
+SCHEMA = "scale72-long-context-evaluation-case-admission/v1"
+PREPARATION_SCHEMA = "scale72-long-context-preparation/v1"
+PREPARATION_CONFIG_SCHEMA = "scale72-long-context-preparation-config/v4"
+FRESHNESS_SCHEMA = "scale72-long-context-original-host-freshness/v1"
+SPLITS = {"smoke": 2, "development": 64, "final": 64}
+ALL_PREPARATION_SPLITS = {"smoke", "train", "development", "final"}
+BUDGETS = (8192, 16384, 32768, 49152, 65536)
+CONTEXTS = {"original", "counterfactual", "permuted", "permuted_counterfactual"}
+HISTORICAL_FRESHNESS_POLICY = {
+    "required_original_host_audit": True,
+    "expected_excluded_identities": 2326,
+    "historical_union_sha256": "bfbe5510baeee746808e4496e9f94404ca7c48c1e6799e27ea18850caf616aac",
+    "extension_generation_audit_sha256": "50c262591e18259d13fdab57e5c17cb648a8a040d660221b34510dc63bb9a0f4",
+}
+V4_SELECTION_POLICY = {
+    **HISTORICAL_FRESHNESS_POLICY,
+    "required_preflight_selection": True,
+    "selection_is_outcome_independent": True,
+}
+HEX64 = re.compile(r"^[0-9a-f]{64}$")
+
+
+class AdmissionError(ValueError):
+    """Raised before an unadmitted private split is read."""
+
+
+@dataclass(frozen=True)
+class PreparationEvidence:
+    """Hash-only result of v4/freshness metadata admission."""
+
+    config: Mapping[str, Any]
+    config_sha256: str
+    projection_sha256: str
+    preparation_done_sha256: str
+    freshness_attestation_sha256: str
+    freshness_done_sha256: str
+    named_private_cases_path: Path
+    named_private_cases_sha256: str
+    split: str
+    preparer_path: Path
+
+
+@dataclass(frozen=True)
+class AdmittedEvaluationCases:
+    """Selected private cases plus a non-text projection and independent geometry."""
+
+    split: str
+    cases_by_budget: Mapping[int, Sequence[Mapping[str, Any]]]
+    safe_projection: Mapping[str, Any]
+    geometry: Mapping[tuple[int, int], Mapping[str, int]]
+    evidence: PreparationEvidence
+
+
+def sha(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for block in iter(lambda: stream.read(8 * 1024 * 1024), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def hash_json(value: Any) -> str:
+    return hashlib.sha256(
+        json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
+    ).hexdigest()
+
+
+def require(condition: bool, message: str) -> None:
+    if not condition:
+        raise AdmissionError(message)
+
+
+def is_sha256(value: Any) -> bool:
+    return isinstance(value, str) and bool(HEX64.fullmatch(value))
+
+
+def _read_json(path: Path) -> Mapping[str, Any]:
+    require(path.is_file() and not path.is_symlink(), f"metadata artifact is absent: {path.name}")
+    value = json.loads(path.read_bytes())
+    require(isinstance(value, dict), f"metadata artifact is not an object: {path.name}")
+    return value
+
+
+def _load_module(path: Path, name: str) -> Any:
+    spec = importlib.util.spec_from_file_location(name, path)
+    require(spec is not None and spec.loader is not None, "reviewed preparation helper cannot load")
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _verify_source_manifest(preparer: Any, path: Path, expected_sha256: str) -> Mapping[str, str]:
+    require(callable(getattr(preparer, "verify_v4_source_manifest", None)), "v4 preparer verifier ABI differs")
+    files = preparer.verify_v4_source_manifest(path, expected_sha256)
+    require(isinstance(files, Mapping) and bool(files) and all(is_sha256(value) for value in files.values()),
+            "v4 preparation source manifest differs")
+    return files
+
+
+def _verify_selection(
+    preparer: Any, *, config: Mapping[str, Any], selection: Path, selection_done: Path,
+    selection_reservation: Path, selector_source: Path,
+) -> None:
+    require(callable(getattr(preparer, "verify_selection_chain", None)), "v4 selection verifier ABI differs")
+    selected = preparer.verify_selection_chain(
+        selection_path=selection,
+        done_path=selection_done,
+        done_sha256=config.get("selection_done_sha256"),
+        reservation_path=selection_reservation,
+        selector_source=selector_source,
+        selector_source_sha256=config.get("selector_source_sha256"),
+        candidate_projection_sha256=config.get("candidate_projection_sha256"),
+    )
+    require(
+        sha(selection) == config.get("selection_sha256")
+        and selected.get("selection_sha256") == config.get("selected_rows_sha256"),
+        "v4 selection binding differs from preparation config",
+    )
+
+
+def admit_named_split(
+    *, split: str, preparation: Path, audit: Path, expected_auditor_sha256: str,
+    public_manifest: Path, preparer_path: Path, source_manifest: Path,
+    selection: Path, selection_done: Path, selection_reservation: Path, selector_source: Path,
+) -> PreparationEvidence:
+    """Validate metadata only, then return exactly one split's declared file path.
+
+    No private-case path is derived until every metadata proof below passes.  This
+    function intentionally does not hash or open the returned private file.
+    """
+
+    require(split in SPLITS, "evaluation split is not admitted")
+    if split == "final":
+        raise AdmissionError("final evaluation prerequisite protocol is not frozen; refusing private-case admission")
+    require(is_sha256(expected_auditor_sha256), "freshness auditor digest differs")
+    paths = {
+        "config": preparation / "config.json",
+        "projection": preparation / "projection.json",
+        "done": preparation / "DONE.json",
+        "attestation": audit / "ATTESTATION.json",
+        "audit_done": audit / "DONE.json",
+    }
+    config, projection, done, attestation, audit_done = (_read_json(paths[name]) for name in paths)
+    require(
+        config.get("schema_version") == PREPARATION_CONFIG_SCHEMA
+        and config.get("budgets") == list(BUDGETS)
+        and config.get("max_new_tokens") == 8
+        and config.get("historical_freshness_policy") == V4_SELECTION_POLICY
+        and isinstance(config.get("splits"), Mapping)
+        and set(config["splits"]) == ALL_PREPARATION_SPLITS
+        and config["splits"].get(split, {}).get("bases") == SPLITS[split],
+        "v4 preparation config/split inventory differs",
+    )
+    require(
+        done.get("schema_version") == PREPARATION_SCHEMA
+        and done.get("status") == "prepared_pending_freshness"
+        and done.get("training_admissible") is False
+        and done.get("config_sha256") == sha(paths["config"])
+        and projection.get("config_sha256") == sha(paths["config"])
+        and attestation.get("config_sha256") == sha(paths["config"])
+        and done.get("source_manifest_sha256") == config.get("source_manifest_sha256")
+        and projection.get("source_manifest_sha256") == config.get("source_manifest_sha256")
+        and attestation.get("fresh_preparation_source_manifest_sha256") == config.get("source_manifest_sha256"),
+        "preparation terminal/config chain differs",
+    )
+    require(
+        attestation.get("schema_version") == FRESHNESS_SCHEMA
+        and attestation.get("auditor_sha256") == expected_auditor_sha256
+        and attestation.get("validation_passed") is True
+        and audit_done.get("schema_version") == FRESHNESS_SCHEMA
+        and audit_done.get("status") == "passed"
+        and audit_done.get("validation_passed") is True
+        and audit_done.get("attestation_sha256") == sha(paths["attestation"])
+        and attestation.get("projection_sha256") == sha(paths["projection"])
+        and audit_done.get("projection_sha256") == sha(paths["projection"])
+        and attestation.get("preparation_done_sha256") == sha(paths["done"])
+        and audit_done.get("preparation_done_sha256") == sha(paths["done"]),
+        "freshness-v2 attestation chain differs",
+    )
+    private = done.get("private_artifacts_sha256")
+    expected_private = {f"private/{name}-cases.jsonl" for name in ALL_PREPARATION_SPLITS}
+    require(
+        isinstance(private, Mapping)
+        and set(private) == expected_private
+        and projection.get("private_artifacts_sha256") == private
+        and all(is_sha256(value) for value in private.values()),
+        "declared private split inventory differs",
+    )
+    require(
+        attestation.get("fresh_identities") == 388
+        and attestation.get("historical_overlap") == 0
+        and attestation.get("internal_split_overlap") == 0
+        and attestation.get("excluded_identities") == HISTORICAL_FRESHNESS_POLICY["expected_excluded_identities"]
+        and attestation.get("historical_union_sha256") == HISTORICAL_FRESHNESS_POLICY["historical_union_sha256"]
+        and attestation.get("extension_generation_audit_sha256") == HISTORICAL_FRESHNESS_POLICY["extension_generation_audit_sha256"]
+        and attestation.get("projection_sha256") == sha(paths["projection"]),
+        "freshness-v2 result differs",
+    )
+    require(sha(public_manifest) == config.get("public_model_manifest_sha256"),
+            "public manifest differs from preparation")
+    require(preparer_path.name == "prepare_campaign_v4.py" and preparer_path.is_file(),
+            "v4 preparer path differs")
+    preparer = _load_module(preparer_path, "_evaluation_v4_preparer")
+    source_manifest_sha256 = config.get("source_manifest_sha256")
+    require(is_sha256(source_manifest_sha256), "v4 source manifest digest differs")
+    assert isinstance(source_manifest_sha256, str)
+    source_files = _verify_source_manifest(preparer, source_manifest, source_manifest_sha256)
+    require(config.get("source_files_sha256") == source_files, "v4 preparation source closure differs")
+    _verify_selection(preparer, config=config, selection=selection, selection_done=selection_done,
+                      selection_reservation=selection_reservation, selector_source=selector_source)
+    assert isinstance(private, Mapping)
+    relative = f"private/{split}-cases.jsonl"
+    # This is the sole private path this function may return. It is not opened.
+    return PreparationEvidence(
+        config=config,
+        config_sha256=sha(paths["config"]),
+        projection_sha256=sha(paths["projection"]),
+        preparation_done_sha256=sha(paths["done"]),
+        freshness_attestation_sha256=sha(paths["attestation"]),
+        freshness_done_sha256=sha(paths["audit_done"]),
+        named_private_cases_path=preparation / relative,
+        named_private_cases_sha256=str(private[relative]),
+        split=split,
+        preparer_path=preparer_path,
+    )
+
+
+def _ids(tokenizer: Any, text: str) -> list[int]:
+    values = list(tokenizer.encode(text, add_special_tokens=False))
+    require(bool(values) and all(type(value) is int and value >= 0 for value in values),
+            "pinned tokenizer returned invalid token IDs")
+    return values
+
+
+def _load_preparation_cases(path: Path, *, expected_sha256: str) -> list[Mapping[str, Any]]:
+    require(path.is_file() and not path.is_symlink(), "admitted private split is absent")
+    require(sha(path) == expected_sha256, "admitted named private split hash differs")
+    rows = [json.loads(line) for line in path.read_text().splitlines() if line]
+    require(bool(rows) and all(isinstance(row, dict) for row in rows), "admitted private split JSONL differs")
+    return rows
+
+
+def _question_module(evidence: PreparationEvidence) -> Any:
+    source_files = evidence.config.get("source_files_sha256", {})
+    path = evidence.preparer_path.with_name("prepare_cases.py")
+    require(path.is_file() and not path.is_symlink()
+            and source_files.get(path.name) == sha(path), "question helper bytes differ from v4 preparation")
+    module = _load_module(path, "_evaluation_prepare_cases")
+    require(callable(getattr(module, "questions_for_case", None)), "question helper ABI differs")
+    return module
+
+
+def _regenerated_questions(case: Mapping[str, Any], *, helper: Any, target: Any) -> list[dict[str, Any]]:
+    base = dict(case)
+    regenerated = helper.questions_for_case(base)
+    stored = case.get("questions")
+    require(isinstance(stored, list) and len(stored) == 8 and len(regenerated) == 8,
+            "prepared question inventory differs")
+    assert isinstance(stored, list)
+    colors = {item["answer"] for item in regenerated} | {item["wrong_answer"] for item in regenerated}
+    eos = getattr(target, "eos_token_id", None)
+    require(type(eos) is int and eos >= 0, "pinned target tokenizer EOS differs")
+    color_ids = {color: _ids(target, color) for color in colors}
+    require(all(len(ids) == 1 and ids[0] != eos for ids in color_ids.values())
+            and len({ids[0] for ids in color_ids.values()}) == len(color_ids),
+            "pinned tokenizer answer-token geometry differs")
+    target_prefix = _ids(target, str(case["prefix"]))
+    result: list[dict[str, Any]] = []
+    for question, recorded in zip(regenerated, stored, strict=True):
+        suffix = _ids(target, question["suffix"])
+        require(_ids(target, str(case["prefix"]) + question["suffix"]) == target_prefix + suffix,
+                "target tokenizer crosses prefix/question boundary")
+        for key in ("answer", "wrong_answer"):
+            require(_ids(target, question["suffix"] + question[key]) == suffix + color_ids[question[key]],
+                    "target tokenizer crosses question/answer boundary")
+        complete = {**question, "suffix_tokens": len(suffix),
+                    "answer_token_id": color_ids[question["answer"]][0],
+                    "wrong_answer_token_id": color_ids[question["wrong_answer"]][0],
+                    "target_total_tokens": len(target_prefix) + len(suffix) + 8}
+        require(recorded == complete, "regenerated question differs from prepared question")
+        result.append(complete)
+    return result
+
+
+def _geometry(case: Mapping[str, Any], *, source: Any, target: Any, question: Mapping[str, Any]) -> dict[str, int]:
+    values = {
+        "source_tokens": len(_ids(source, str(case["prefix"]))),
+        "wrong_source_tokens": len(_ids(source, str(case["wrong_prefix"]))),
+        "target_prefix_tokens": len(_ids(target, str(case["prefix"]))),
+        "wrong_target_prefix_tokens": len(_ids(target, str(case["wrong_prefix"]))),
+        "suffix_tokens": len(_ids(target, str(question["suffix"]))),
+        "empty_tokens": len(_ids(target, str(question["empty"]))),
+    }
+    require(
+        values["source_tokens"] == case.get("source_tokens")
+        and values["wrong_source_tokens"] == case.get("wrong_source_tokens")
+        and values["target_prefix_tokens"] == case.get("target_prefix_tokens")
+        and values["wrong_target_prefix_tokens"] == case.get("wrong_target_prefix_tokens")
+        and values["suffix_tokens"] == question.get("suffix_tokens"),
+        "retokenized case geometry differs",
+    )
+    return values
+
+
+def load_admitted_split(
+    evidence: PreparationEvidence, *, tokenizer_loader: Callable[[Mapping[str, Any]], tuple[Any, Any]],
+) -> AdmittedEvaluationCases:
+    """Hash/read only the admitted split, regenerate its questions, and retokenize geometry."""
+
+    require(evidence.split in SPLITS and evidence.split != "final", "split evidence is not admissible")
+    rows = _load_preparation_cases(evidence.named_private_cases_path, expected_sha256=evidence.named_private_cases_sha256)
+    source, target = tokenizer_loader(evidence.config)
+    helper = _question_module(evidence)
+    selected: dict[int, list[Mapping[str, Any]]] = {budget: [] for budget in BUDGETS}
+    geometry: dict[tuple[int, int], Mapping[str, int]] = {}
+    grouped: dict[tuple[int, str], dict[str, Mapping[str, Any]]] = {}
+    for row in rows:
+        require(row.get("total_token_budget") in BUDGETS and isinstance(row.get("base_id"), str)
+                and row.get("context_name") in CONTEXTS, "prepared split row grouping differs")
+        key = (int(row["total_token_budget"]), str(row["base_id"]))
+        contexts = grouped.setdefault(key, {})
+        require(row["context_name"] not in contexts, "prepared split context repeats")
+        contexts[str(row["context_name"])] = row
+    for budget in BUDGETS:
+        for (found_budget, _base), contexts in grouped.items():
+            if found_budget != budget:
+                continue
+            require(set(contexts) == CONTEXTS, "prepared split omits a frozen context")
+            original = contexts["original"]
+            questions = _regenerated_questions(original, helper=helper, target=target)
+            matches = [item for item in questions if all(item[key] == original.get(key)
+                       for key in ("suffix", "empty", "answer", "wrong_answer"))]
+            require(len(matches) == 1, "generator-selected evaluation question is absent or ambiguous")
+            question = matches[0]
+            value = _geometry(original, source=source, target=target, question=question)
+            require(
+                original.get("max_new_tokens") == 8
+                and question["target_total_tokens"] == value["target_prefix_tokens"] + value["suffix_tokens"] + 8
+                and original.get("target_prefix_tokens", 0) + original.get("max_question_suffix_tokens", -1) + 8
+                + original.get("unused_budget_tokens", -1) == budget,
+                "selected evaluation budget geometry differs",
+            )
+            selected[budget].append(original)
+            geometry[(budget, int(original.get("base_index", -1)))] = value
+    # Import only after verified private content is resident. This module is pure
+    # and creates the strict selected-case hashes and no-text projection.
+    materializer = _load_module(HERE / "prepare_evaluation_cases_v1.py", "_evaluation_materializer")
+    cases = materializer.materialize_split(rows, split=evidence.split)
+    projection = materializer.hash_projection(split=evidence.split, materialized=cases)
+    for budget in BUDGETS:
+        require(len(selected[budget]) == SPLITS[evidence.split], "selected geometry count differs")
+        selected[budget].sort(key=lambda row: int(row["base_index"]))
+        require([int(row["base_index"]) for row in selected[budget]] == list(range(SPLITS[evidence.split])),
+                "selected geometry base order differs")
+    require(set(geometry) == {(budget, base) for budget in BUDGETS for base in range(SPLITS[evidence.split])},
+            "independent selected geometry coverage differs")
+    return AdmittedEvaluationCases(evidence.split, cases, projection, geometry, evidence)

@@ -1,0 +1,28 @@
+{
+  "schema": "paper-replication-source-snapshot.v1",
+  "created_utc": "2026-10-09T01:54:24.923546+00:00",
+  "files": [
+    {
+      "path": "benchmark_latency.py",
+      "bytes": 52737,
+      "sha256": "8028517b1816ac22ccaea454daab329b6012c517361ebf7299e5f706e371f81d"
+    },
+    {
+      "path": "benchmark_qa.py",
+      "bytes": 45447,
+      "sha256": "d849ec6704beb81b799d1d4cad9ed6babb56bbdb8d8af0a86c065e95e8e7eeb0"
+    },
+    {
+      "path": "heterofold.py",
+      "bytes": 80495,
+      "sha256": "a7d09887d04ceb4c6524d36b255b9ad231979e8412c22a8c3e82412f5f691e15"
+    },
+    {
+      "path": "prepare_native_controls.py",
+      "bytes": 8195,
+      "sha256": "1bb02b500be5a4faac59a304c069ea4d2b492bad739ba98cfc23f759e715cddc"
+    }
+  ],
+  "purpose": "Fix ANSI-styled nvidia-smi topology header parsing; retain strict NVLink/FA2/H100 gates and measurement protocol.",
+  "targeted_validation": "13 latency tests and Ruff passed"
+}

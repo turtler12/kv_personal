@@ -1,0 +1,28 @@
+{
+  "normalization": "remove only terminal empty-think block",
+  "rows": {
+    "train": 10400,
+    "dev": 64,
+    "eval": 64
+  },
+  "unique_prefixes": {
+    "train": 10201,
+    "dev": 64,
+    "eval": 64
+  },
+  "pairs": {
+    "train__dev": {
+      "unique_overlap": 0,
+      "examples": []
+    },
+    "train__eval": {
+      "unique_overlap": 0,
+      "examples": []
+    },
+    "dev__eval": {
+      "unique_overlap": 0,
+      "examples": []
+    }
+  },
+  "pass": true
+}

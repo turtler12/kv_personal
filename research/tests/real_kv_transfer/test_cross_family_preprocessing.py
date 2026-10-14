@@ -76,6 +76,27 @@ def test_sequential_and_overlap_and_dense_have_equal_plans():
         assert a.identity != c.identity
 
 
+@pytest.mark.parametrize("mode", ["dense", "sparse"])
+@pytest.mark.parametrize("overlap", [False, True])
+def test_unicode_byte_piece_offsets_work_through_prefill_and_cache(mode, overlap):
+    class BytePieceTokenizer:
+        def __call__(self, text, **kwargs):
+            assert text == " Š"
+            return {"input_ids": [100, 101], "offset_mapping": [(0, 2), (1, 2)]}
+
+    with PrefixPreprocessor(
+        BytePieceTokenizer(), Tokenizer(2), source_fingerprint="unicode-source",
+        target_fingerprint="unicode-target", renderer_version="v1", alignment=mode,
+    ) as pre:
+        fresh, ids = pre.prefill(" Š", lambda ids: ids, overlap=overlap)
+        assert ids == (100, 101)
+        torch.testing.assert_close(dense(fresh), torch.tensor([[0.75, 0.25]]))
+        hit, ids = pre.prefill(" Š", lambda ids: ids, overlap=overlap)
+        assert ids == (100, 101)
+        torch.testing.assert_close(dense(hit), dense(fresh), rtol=0, atol=0)
+        assert pre.stats["hits"] == 1
+
+
 def test_identity_distinguishes_text_fingerprints_renderer_and_mode():
     with session() as pre:
         a, b = pre.prepare("abcdef"), pre.prepare("ghijkl")

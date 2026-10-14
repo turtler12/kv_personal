@@ -1,0 +1,89 @@
+{
+  "artifact": {
+    "bytes": 16634432,
+    "path": "/home/ubuntu/kv-paper-replication-20261008/data/longbench-qa-v001.jsonl",
+    "row_ids_sha256": "e6ba3258dc9173b8d59053d7113d9c3b3989ba1c25dd45c8c10e0ee3f3e5b9ba",
+    "sha256": "2833bf773ee03bea39ffe8eb6fdbc289f4022337ff5281617e74b51f9ea4d7d7"
+  },
+  "counts": {
+    "hotpotqa": 200,
+    "qasper": 200
+  },
+  "deviations": [
+    "This lane covers two of the paper's nine benchmark suites (Qasper and HotpotQA); it is not a full nine-benchmark replication.",
+    "The public paper does not publish exact selected row IDs; official LongBench test order is frozen here."
+  ],
+  "helper_compatibility": {
+    "benchmark_resolution": "load heterofold-folded-v1 directly and apply official per-task generation caps",
+    "existing_qa_helper": "heterofold._qa_and_latency requires a live HeteroFoldMapper and one global generation cap",
+    "reused_primitives": [
+      "FrozenDecoder",
+      "ChatFraming",
+      "encode_with_offsets",
+      "shared_boundary_alignment",
+      "apply_folded_map"
+    ]
+  },
+  "limit_per_dataset": null,
+  "protocol": {
+    "greedy": true,
+    "longbench_max_generation_source": "THUDM/LongBench config/dataset2maxlen.json",
+    "longbench_prompt_source": "THUDM/LongBench config/dataset2prompt.json",
+    "max_new_tokens": {
+      "hotpotqa": 32,
+      "qasper": 128
+    },
+    "metric": "official English QA token F1, max over references",
+    "paper": "arXiv:2609.32259v2",
+    "prompt_sha256": {
+      "hotpotqa": "9ec4ae308865bd0c62af20b3dc7b12b31f2b447f55684bd88c1aa40f2f636deb",
+      "qasper": "0fbdd123fe7f83d6d6a9c583ca28cb29d68e523bf8fec01a0cf2dcd11037775d"
+    },
+    "references": {
+      "heterofold": "https://arxiv.org/abs/2609.32259v2",
+      "longbench_metric": "https://github.com/THUDM/LongBench/blob/main/LongBench/metrics.py",
+      "longbench_prompts": "https://github.com/THUDM/LongBench/blob/main/LongBench/config/dataset2prompt.json",
+      "longbench_token_caps": "https://github.com/THUDM/LongBench/blob/main/LongBench/config/dataset2maxlen.json"
+    }
+  },
+  "sampling_deviations": {},
+  "schema": "heterofold-longbench-qa-cases.v1",
+  "scope": "full-qasper-hotpotqa",
+  "source": {
+    "archive_members": [
+      {
+        "bytes": 4829368,
+        "path": "data/qasper.jsonl",
+        "rows": 200,
+        "sha256": "29aa07d2a63f36f4fb8e8cd200a3428ee3126d750bde6af1c8f9bc41c2366854"
+      },
+      {
+        "bytes": 11483614,
+        "path": "data/hotpotqa.jsonl",
+        "rows": 200,
+        "sha256": "a0005ab2a1bc2ac3a70352dccbf96cccc4e0aac6bb677f6a55180fa51b92ef6f"
+      }
+    ],
+    "configs": [
+      "qasper",
+      "hotpotqa"
+    ],
+    "downloaded_archive": {
+      "bytes": 113932529,
+      "path": "/home/ubuntu/.cache/huggingface/hub/datasets--THUDM--LongBench/snapshots/5e628be450b7e67fb7ae6e201bd6d8f7056f7672/data.zip",
+      "sha256": "cb45b11a4133c6bc1d6a44b0f8e701335ff1e543195db1103472e575857f7f64"
+    },
+    "files": [
+      {
+        "blob_id": "0d67c48d140b67b56ca224ffec75b75bfa42ae67",
+        "lfs_sha256": "cb45b11a4133c6bc1d6a44b0f8e701335ff1e543195db1103472e575857f7f64",
+        "path": "data.zip",
+        "size": 113932529
+      }
+    ],
+    "repo": "THUDM/LongBench",
+    "requested_revision": "main",
+    "resolved_revision": "5e628be450b7e67fb7ae6e201bd6d8f7056f7672",
+    "split": "test"
+  }
+}

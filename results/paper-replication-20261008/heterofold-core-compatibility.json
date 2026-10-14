@@ -1,0 +1,27 @@
+{
+  "schema": "heterofold-core-compatibility.v1",
+  "observed_at_unix": 1791505768.570027,
+  "paths": {
+    "training": "/home/ubuntu/kv-paper-replication-20261008/src-v006/heterofold.py",
+    "quality": "/home/ubuntu/kv-paper-replication-20261008/benchmark-v003/heterofold.py",
+    "latency": "/home/ubuntu/kv-paper-replication-20261008/latency-v001/heterofold.py"
+  },
+  "sha256": {
+    "training": "a7d09887d04ceb4c6524d36b255b9ad231979e8412c22a8c3e82412f5f691e15",
+    "quality": "e3ed14d18181c18d22991b4cadb8930717726c4ed851e21c062fcad939aa8d96",
+    "latency": "a7d09887d04ceb4c6524d36b255b9ad231979e8412c22a8c3e82412f5f691e15"
+  },
+  "quality_symbols_ast_identical": {
+    "ChatFraming": true,
+    "FrozenDecoder": true,
+    "apply_folded_map": true,
+    "encode_with_offsets": true,
+    "shared_boundary_alignment": true
+  },
+  "changed_definitions": [
+    "_native_cache_preflight",
+    "_prepare_capture_cache",
+    "_run"
+  ],
+  "difference_scope": "Capture serialization clones and descriptive kernel metadata only. Quality does not call the changed definitions. Frozen snapshots retained."
+}

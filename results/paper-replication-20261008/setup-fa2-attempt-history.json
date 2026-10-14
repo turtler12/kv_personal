@@ -1,0 +1,57 @@
+{
+  "artifact": "FlashAttention 2 isolated overlay build history",
+  "host": "68.209.73.165",
+  "root": "/home/ubuntu/kv-paper-replication-20261008",
+  "attempts": [
+    {
+      "pid": 26968,
+      "started_at_epoch": 1791497949.1293626,
+      "superseded_before_epoch": 1791498040.9982305,
+      "outcome": "superseded",
+      "cuda_visible_devices": "",
+      "cuda_architectures": ["80", "90", "100", "120"],
+      "max_jobs": 4,
+      "nvcc_threads": 1,
+      "ninja_parallel": false,
+      "reason": "Stopped the owned build after source inspection showed the default architecture list compiled targets irrelevant to the H100-only runtime."
+    },
+    {
+      "pid": 27395,
+      "started_at_epoch": 1791498040.9982305,
+      "superseded_before_epoch": 1791498781.645015,
+      "outcome": "superseded",
+      "cuda_visible_devices": "",
+      "cuda_architectures": ["90"],
+      "max_jobs": 4,
+      "nvcc_threads": 1,
+      "ninja_parallel": false,
+      "reason": "Stopped the owned build after verification found the overlay Ninja executable was not visible on the build subprocess PATH, causing serial compilation."
+    },
+    {
+      "pid": 28623,
+      "started_at_epoch": 1791498781.645015,
+      "superseded_before_epoch": 1791499268.8380096,
+      "outcome": "superseded",
+      "cuda_visible_devices": "",
+      "cuda_architectures": ["90"],
+      "max_jobs": 4,
+      "nvcc_threads": 1,
+      "ninja_parallel": true,
+      "reason": "Stopped the owned build to use the official default of four NVCC threads after confirming 52 CPUs and more than 400 GiB available memory."
+    },
+    {
+      "pid": 29622,
+      "started_at_epoch": 1791499268.8380096,
+      "outcome": "running_at_history_write",
+      "cuda_visible_devices": "",
+      "cuda_architectures": ["90"],
+      "max_jobs": 4,
+      "nvcc_threads": 4,
+      "ninja_parallel": true,
+      "status_path": "/home/ubuntu/kv-paper-replication-20261008/setup-fa2-status.json",
+      "manifest_path": "/home/ubuntu/kv-paper-replication-20261008/setup-fa2-manifest.json",
+      "log_path": "/home/ubuntu/kv-paper-replication-20261008/setup-fa2.log"
+    }
+  ],
+  "note": "Only the final attempt contributes to setup-fa2-status.json and setup-fa2-manifest.json. Superseded object counts are not final progress."
+}

@@ -1,0 +1,21 @@
+{
+  "observed_utc": "2026-10-09T02:30:37Z",
+  "heterofold": {
+    "calibration": "complete",
+    "fp32_quality": "complete400",
+    "fa2_timing": "complete3lengths",
+    "bf16_quality_cases": 255,
+    "bf16_failure": null,
+    "bf16_qasper_count": 200,
+    "bf16_qasper_mapped_f1": 36.48496070178763,
+    "bf16_qasper_native_f1": 46.033760654433365,
+    "bf16_qasper_no_context_f1": 10.838289683810682
+  },
+  "kvlingo": {
+    "seed42_update": 3542,
+    "seed43_update": 3540,
+    "total_updates_per_seed": 5000,
+    "seed44": "queued after seed42 full evaluation",
+    "finite_latest_losses_and_gradients": true
+  }
+}

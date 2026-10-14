@@ -1,0 +1,12 @@
+{
+  "cpu_only": true,
+  "freshness_proof_sha256": {
+    "ATTESTATION.json": "1f69057f430843d1fef2dd1d8ee18868e2b31c582f78ae34b85b48de25072ce4",
+    "DONE.json": "260701aafece6f7e1bc01a47755be18b12e34d7b136a3c2ed17d3cc33844557a",
+    "RESERVED.json": "9f5d1a623035e98150c60e0c369612717f1cf7b8c622ce38af97274b09e0c350"
+  },
+  "preparation_done_sha256": "e227513d619722561e8a7685f934a05fd37a010c499cdc4b65b362b170f70fd4",
+  "prepared_private_file_rehash_verified": true,
+  "private_payload_transferred": false,
+  "validated_at": 1791520053.33598
+}

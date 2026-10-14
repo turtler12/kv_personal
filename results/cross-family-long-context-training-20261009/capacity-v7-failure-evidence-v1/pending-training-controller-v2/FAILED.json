@@ -1,0 +1,9 @@
+{
+  "error_sha256": "b60d2e2c26a5d053042447d3aac2a615fce95fc214bc4c41c03e66d20923be34",
+  "error_type": "RuntimeError",
+  "failed": 1791605171.0142598,
+  "gpu_launch_receipt_exists": false,
+  "reservation_sha256": "4bf3cd0a7654849f81c07348239343d74ec83dc6c8ba917d1dcc48cccf149324",
+  "schema": "pending-long-context-training-controller/v2",
+  "status": "failed_no_retry"
+}

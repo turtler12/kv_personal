@@ -1,0 +1,56 @@
+{
+  "observed_at": "2026-10-08T22:57:52.342994+00:00",
+  "source_snapshot": "source-v006",
+  "remote_test_command": "PYTHONPATH=research runtime/bin/python -m pytest -q tests/test_dense_latent*",
+  "remote_tests": {
+    "passed": 68,
+    "failed": 0,
+    "skipped": 0
+  },
+  "runtime": {
+    "torch": "2.9.1+cu128",
+    "transformers": "4.57.3",
+    "sympy": "1.14.0"
+  },
+  "engineering_v002": {
+    "phase1_updates": 4,
+    "phase2_updates": 2,
+    "native_controls_passed": true,
+    "initial_dev_mse": 6.693945646286011,
+    "final_dev_mse": 4.837368011474609,
+    "paper_quality_claim": false
+  },
+  "capacity_v004": {
+    "source": "Qwen/Qwen3-8B",
+    "target": "Qwen/Qwen3-14B",
+    "source_tokens": 1024,
+    "receiver_tokens": 3200,
+    "simulated_adamw_states": true,
+    "checkpointed": true,
+    "peak_allocated_bytes": 63300708352,
+    "status": "passed"
+  },
+  "scientific_accuracy": "pending full training and evaluation",
+  "public_six_direction_smoke": "passed; source-v005 execution plus source-v006 answer replay",
+  "full_training": {
+    "status": "running",
+    "remote_root": "/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001",
+    "supervisor_pid": 3059411,
+    "source": "source-v006",
+    "data": "data-v004",
+    "model_manifest": "models-scientific.json",
+    "first_checkpoint": {
+      "status": "passed",
+      "stage": "phase1",
+      "step": 1000,
+      "optimizer_state_entries": 9,
+      "adapter_tensors": 9,
+      "metadata_matches": true,
+      "finite_adapter": true
+    },
+    "development_mse": {
+      "initial": 6.73732790350914,
+      "step1000": 0.7578062787652016
+    }
+  }
+}

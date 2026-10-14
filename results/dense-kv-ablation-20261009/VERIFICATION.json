@@ -1,0 +1,25 @@
+{
+  "status": "passed",
+  "local_tests_passed": 59,
+  "remote_diagnostic_tests_passed": 7,
+  "ruff": "passed",
+  "compile": "passed",
+  "visual_qa": "passed",
+  "gpu_exit_code": 0,
+  "pairs": 10,
+  "questions_per_pair": 128,
+  "condition_records": 5120,
+  "baseline_replay": {
+    "native": {
+      "prediction_mismatches": 0,
+      "max_absolute_logprob_delta": 0.0
+    },
+    "mapped": {
+      "prediction_mismatches": 0,
+      "max_absolute_logprob_delta": 0.0
+    }
+  },
+  "source_matches_remote_manifest": true,
+  "original_campaign_resumed_and_wrote_new_rows": true,
+  "verified_at": 1791597623.2919328
+}

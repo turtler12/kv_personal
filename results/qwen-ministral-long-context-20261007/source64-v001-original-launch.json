@@ -1,0 +1,30 @@
+{
+  "time": 1791935209.3487935,
+  "supervisor_pid": 3730785,
+  "attempt": "source64-v001-20261013T234649Z",
+  "command": [
+    "/usr/bin/python3",
+    "-u",
+    "/home/ubuntu/qwen-ministral-long-context-20261007/source64-v001/source64_queue.py",
+    "--root",
+    "/home/ubuntu/qwen-ministral-long-context-20261007",
+    "--bundle",
+    "source64-v001",
+    "--attempt",
+    "source64-v001-20261013T234649Z"
+  ],
+  "bundle": "source64-v001",
+  "source_hashes": {
+    "source64_feasibility.py": "b1e24a5b0fb0b653408feb8ef6c1318dbfe11f937308126d03114b77844baf5f",
+    "source64_queue.py": "de61d57aa3b545a470a2d7ca7e389483be9afa0dd72305883c4fdd0b08466262",
+    "modeling.py": "2ed695dd932ba244f2c7253c54b40c6598cc3f38fd4c722edec64f1024862905",
+    "data.py": "1380f4daed27b16178a97427b9cca4f2b59cee9b0db8d4b28c42e14dd0a2aaee",
+    "chat_protocol.py": "5f71ecbf59d7b09620e7f8fa558331d4952ab37a4ab049395e675994647c03f7",
+    "tokenization.py": "b30cf9307a1b8139a11bd46a13200cffd1aa6a2b64d9740b1e91d9ffe8945677",
+    "test_source64_feasibility.py": "5cc46d37292e1c8c72849af6c22a9d65f372dbfe7875707bd8a2a23f2f66563f",
+    "test_source64_queue.py": "ce3dbf3f3b7ce9f87eb76de64145d10aa3bcd578c715d5dd15df1b876349dddf"
+  },
+  "remote_cpu_tests_passed": true,
+  "model_weight_shards_present": true,
+  "gpu_job_started": false
+}

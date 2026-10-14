@@ -1,0 +1,51 @@
+{
+  "aggregate": {
+    "checkpoint_sha256s": [
+      "23776d6da6635508e94e3ca7e43ec91baa64839e547b26bec728415f6ce5055b",
+      "a0d86a492ac4c79b2352e7149ea0ad9c070532e6079df4cc28f5beb371066b3c",
+      "ff63a5e8957eab15582d180b55c974acb5f2cf664be1dcff60619f2495c2fef9"
+    ],
+    "mapped_minus_native": {
+      "item_mean": -0.17633674630261661,
+      "item_standard_error": 0.016527604418921493,
+      "paired_item_bootstrap_95_ci": [
+        -0.20819112627986347,
+        -0.14334470989761106
+      ]
+    },
+    "protocol": {
+      "attention_backend": "sdpa",
+      "decoding": "greedy",
+      "limit": null,
+      "max_new_tokens": 1024,
+      "prompt_budget": 3072,
+      "prompt_version": "arc-challenge-zero-shot-label-v1"
+    },
+    "scores": {
+      "mapped": {
+        "item_mean_accuracy": 0.49004550625711035,
+        "item_standard_error": 0.013556422466878727,
+        "per_seed_accuracy": {
+          "42": 0.4991467576791809,
+          "43": 0.507679180887372,
+          "44": 0.46331058020477817
+        },
+        "seed_accuracy_sample_sd": 0.0235428920211318,
+        "seed_mean_accuracy": 0.49004550625711035
+      },
+      "native": {
+        "item_mean_accuracy": 0.6663822525597269,
+        "item_standard_error": 0.013778687054176652,
+        "per_seed_accuracy": {
+          "42": 0.6663822525597269,
+          "43": 0.6663822525597269,
+          "44": 0.6663822525597269
+        },
+        "seed_accuracy_sample_sd": 0.0,
+        "seed_mean_accuracy": 0.6663822525597269
+      }
+    }
+  },
+  "complete": true,
+  "staging": "/Users/medha/Desktop/yc/kv_cache/results/paper-replication-20261008/.kvlingo-completion-staging-zqqfmng6"
+}

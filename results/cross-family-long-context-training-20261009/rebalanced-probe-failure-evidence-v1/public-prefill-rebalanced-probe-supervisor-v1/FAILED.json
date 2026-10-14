@@ -1,0 +1,5 @@
+{
+  "error": "phase native-capture failed with exit 1",
+  "failed": 1791602501.3492413,
+  "type": "RuntimeError"
+}

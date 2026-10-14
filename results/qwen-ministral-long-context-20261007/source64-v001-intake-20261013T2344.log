@@ -1,0 +1,175 @@
+GPU-f8302f61-3a57-df07-2e7b-f7b6b28a89d7, 3391547, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python
+GPU-01546b89-6962-883d-f7ba-1f9cf415857f, 3391547, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python
+GPU-b4b39a16-29bd-a4b2-319f-2972dbf09d01, 3391547, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python
+GPU-6256d5d8-157e-8e41-85e2-8b2ff6dcd06b, 3450926, /home/ubuntu/dense-latent-replication-20261008/runtime/bin/python
+GPU-ea009b3e-2d3e-9919-80ab-32f9d9c9643f, 2509666, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python
+GPU-1eb2f5ea-1cb6-f9c0-dd7e-623b52618563, 2509666, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python
+GPU-780a85bb-fa82-8b95-d13c-f974ec48477b, 2509666, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python
+GPU-1376d956-093f-18f2-7bed-cdb5f616ad61, 2518292, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python
+3391533       1  234014 flock -n /home/ubuntu/cross-family-scale72-20261003/h100-campaign.lock /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python demos/onetriangle-transfer/gpu_job.py --gpus 0,1,2 --run-dir /home/ubuntu/onetriangle-inference-endpoint-20261007/runs/server-llama70-restore-v2 -- /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python demos/onetriangle-transfer/server.py --engine --chat --port 8780 --results /home/ubuntu/onetriangle-inference-endpoint-20261007/runs/http-events
+3391537 3391533  234014 /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python demos/onetriangle-transfer/gpu_job.py --gpus 0,1,2 --run-dir /home/ubuntu/onetriangle-inference-endpoint-20261007/runs/server-llama70-restore-v2 -- /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python demos/onetriangle-transfer/server.py --engine --chat --port 8780 --results /home/ubuntu/onetriangle-inference-endpoint-20261007/runs/http-events
+3391547 3391537  234014 /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python demos/onetriangle-transfer/server.py --engine --chat --port 8780 --results /home/ubuntu/onetriangle-inference-endpoint-20261007/runs/http-events
+3450926 3450920  193949 /home/ubuntu/dense-latent-replication-20261008/runtime/bin/python -m dense_latent_replication.train --models /home/ubuntu/dense-latent-replication-20261008/models-scientific.json --data /home/ubuntu/dense-latent-replication-20261008/data-v004 --output /home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/pairs/qwen3-4b-to-8b --source Qwen/Qwen3-4B --target Qwen/Qwen3-8B --device cuda:0
+3730522 3730520       0 bash -c date -u; nvidia-smi --query-gpu=index,uuid,memory.used,memory.free,utilization.gpu --format=csv,noheader; nvidia-smi --query-compute-apps=gpu_uuid,pid,process_name --format=csv,noheader; ps -eo pid,ppid,etimes,args | grep -E "source64|qwen-ministral|context-extension-v1|3391533|3391547|3450926"; lslocks --json -o PID,COMMAND,TYPE,MODE,PATH; ls -ld /home/ubuntu/qwen-ministral-long-context-20261007/source64-v001 /home/ubuntu/qwen-ministral-long-context-20261007/source64-v001-launch.json /home/ubuntu/qwen-ministral-long-context-20261007/source64-v001-supervisor.log 2>/dev/null; cat /home/ubuntu/qwen-ministral-long-context-20261007/bootstrap.json
+3730529 3730522       0 grep -E source64|qwen-ministral|context-extension-v1|3391533|3391547|3450926
+{
+   "locks": [
+      {
+         "pid": 3516,
+         "command": "nv-fabricmanage",
+         "type": "POSIX",
+         "mode": "WRITE",
+         "path": "/..."
+      },{
+         "pid": 3516,
+         "command": "nv-fabricmanage",
+         "type": "POSIX",
+         "mode": "READ",
+         "path": "/..."
+      },{
+         "pid": 3502,
+         "command": "dockerd",
+         "type": "FLOCK",
+         "mode": "WRITE",
+         "path": "/..."
+      },{
+         "pid": 3502,
+         "command": "dockerd",
+         "type": "FLOCK",
+         "mode": "WRITE",
+         "path": "/..."
+      },{
+         "pid": 3502,
+         "command": "dockerd",
+         "type": "FLOCK",
+         "mode": "WRITE",
+         "path": "/..."
+      },{
+         "pid": 3502,
+         "command": "dockerd",
+         "type": "FLOCK",
+         "mode": "WRITE",
+         "path": "/..."
+      },{
+         "pid": 3502,
+         "command": "dockerd",
+         "type": "FLOCK",
+         "mode": "WRITE",
+         "path": "/..."
+      },{
+         "pid": 1891222,
+         "command": "snapd",
+         "type": "FLOCK",
+         "mode": "WRITE",
+         "path": "/..."
+      },{
+         "pid": 3202,
+         "command": "nvidia-persiste",
+         "type": "POSIX",
+         "mode": "WRITE",
+         "path": "/run/snapd/ns..."
+      },{
+         "pid": 3162,
+         "command": "cron",
+         "type": "FLOCK",
+         "mode": "WRITE",
+         "path": "/run/snapd/ns..."
+      },{
+         "pid": 2283,
+         "command": "multipathd",
+         "type": "POSIX",
+         "mode": "WRITE",
+         "path": "/run/snapd/ns..."
+      },{
+         "pid": 1403242,
+         "command": "pipewire",
+         "type": "FLOCK",
+         "mode": "WRITE",
+         "path": "/run/user/1000/pipewire-0.lock"
+      },{
+         "pid": 2509659,
+         "command": "python",
+         "type": "FLOCK",
+         "mode": "WRITE",
+         "path": "/tmp/onetriangle-gpu-4.lock"
+      },{
+         "pid": 2509659,
+         "command": "python",
+         "type": "FLOCK",
+         "mode": "WRITE",
+         "path": "/tmp/onetriangle-gpu-5.lock"
+      },{
+         "pid": 2509659,
+         "command": "python",
+         "type": "FLOCK",
+         "mode": "WRITE",
+         "path": "/tmp/onetriangle-gpu-6.lock"
+      },{
+         "pid": 2518288,
+         "command": "python",
+         "type": "FLOCK",
+         "mode": "WRITE",
+         "path": "/tmp/onetriangle-gpu-7.lock"
+      },{
+         "pid": 3450920,
+         "command": "python",
+         "type": "FLOCK",
+         "mode": "WRITE",
+         "path": "/tmp/onetriangle-gpu-3.lock"
+      },{
+         "pid": 2835,
+         "command": "rpcbind",
+         "type": "FLOCK",
+         "mode": "WRITE",
+         "path": "/run/snapd/ns..."
+      },{
+         "pid": 3391537,
+         "command": "python",
+         "type": "FLOCK",
+         "mode": "WRITE",
+         "path": "/tmp/onetriangle-gpu-0.lock"
+      },{
+         "pid": 3391537,
+         "command": "python",
+         "type": "FLOCK",
+         "mode": "WRITE",
+         "path": "/tmp/onetriangle-gpu-1.lock"
+      },{
+         "pid": 3391537,
+         "command": "python",
+         "type": "FLOCK",
+         "mode": "WRITE",
+         "path": "/tmp/onetriangle-gpu-2.lock"
+      },{
+         "pid": 3391533,
+         "command": "flock",
+         "type": "FLOCK",
+         "mode": "WRITE",
+         "path": "/home/ubuntu/cross-family-scale72-20261003/h100-campaign.lock"
+      },{
+         "pid": 3352,
+         "command": "containerd",
+         "type": "FLOCK",
+         "mode": "WRITE",
+         "path": "/..."
+      },{
+         "pid": 3352,
+         "command": "containerd",
+         "type": "FLOCK",
+         "mode": "WRITE",
+         "path": "/..."
+      },{
+         "pid": 3352,
+         "command": "containerd",
+         "type": "FLOCK",
+         "mode": "WRITE",
+         "path": "/run/snapd/ns..."
+      }
+   ]
+}
+{
+  "time": 1791332170.6885848,
+  "pid": 2762239,
+  "status": "complete",
+  "stage": "complete"
+}

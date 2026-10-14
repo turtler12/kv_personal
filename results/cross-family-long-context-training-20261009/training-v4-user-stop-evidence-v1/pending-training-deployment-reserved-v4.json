@@ -1,0 +1,10 @@
+{
+  "approval_sha256": "ceac5b09a090b88fbd00aa9b0cc268506f94d43dd5bca3adb542164ed207bb1d",
+  "config_sha256": "c0bb35a35f8381da785e57212bd4224785a653cb4854add8751ae2791c90eb69",
+  "controller_manifest_sha256": "a84a47ee3acd4a8c9c9f6822fbc59ddafb9f5fc7d4f9bb212612555ee65b28cb",
+  "cpu_controller_only_now": true,
+  "gpu_launch_gated_on_complete_capacity_proof": true,
+  "schema": "pending-training-deployment/v4",
+  "started": 1791698727.451099,
+  "template_manifest_sha256": "2cddcfc43612d9c2c68b69555fa4b49f04a670c11f8b0929dfefa1046bcf5606"
+}

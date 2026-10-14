@@ -1,0 +1,106 @@
+{
+  "budgets": [
+    8192,
+    16384,
+    32768,
+    49152,
+    65536
+  ],
+  "candidate_payload_sha256": "c7eae820e6d362caa479ece9403cf49489b8d1287704bd246f390fed6f3aff5d",
+  "candidate_projection_sha256": "1a9b94a98ae406973ee1f2325d8742396a81c5993514f1ab137c0e4c519c80f6",
+  "historical_freshness_policy": {
+    "expected_excluded_identities": 2326,
+    "extension_generation_audit_sha256": "50c262591e18259d13fdab57e5c17cb648a8a040d660221b34510dc63bb9a0f4",
+    "historical_union_sha256": "bfbe5510baeee746808e4496e9f94404ca7c48c1e6799e27ea18850caf616aac",
+    "required_original_host_audit": true,
+    "required_preflight_selection": true,
+    "selection_is_outcome_independent": true
+  },
+  "max_new_tokens": 8,
+  "no_generation_or_geometry_retries": true,
+  "no_model_or_training_outcome_used_for_selection": true,
+  "placement_policy": "selected base_index % 3, shared across all budgets",
+  "public_model_manifest_sha256": "3afe5d99b403a36af77a8e0c7e5709091bc4543a9f30d329a2b38109020b20ea",
+  "runtime": {
+    "maximum_pending_tasks": 32,
+    "preparation_workers": 16,
+    "process_start_method": "spawn",
+    "shared_tokenizer_threads": false
+  },
+  "schema_version": "scale72-long-context-preparation-config/v4",
+  "selected_rows_sha256": "b43ddf90abf7ddcea3a40fa27a4c9582dde49839fb29edcb4f3e4ebbc2ba9a74",
+  "selection_done_sha256": "a6c43faeae3cf6849be4aa96a85ae487c1d55049a3457f72be9ad59f6ddd576b",
+  "selection_reservation_sha256": "3eca27462027514606a27ff9093ec434d87aea3fb4e0e51db7f118c38da698b2",
+  "selection_sha256": "4f4079aedf913f399268ae4598058e003caf61ee519ee0c1b68d1e37fc842479",
+  "selector_source_sha256": "539befd7955d3cd1b3f0e490b97336a94c1096c61d2e67e5524868818eebfc78",
+  "source": "/home/ubuntu/cross-family-long-context-training-20261009/models/models--NousResearch--Meta-Llama-3.1-8B-Instruct/snapshots/d10aef7999a2b5ba950ab3974312feeedbfe0b77",
+  "source_files_sha256": {
+    "cross_family_prefill.py": "7d806b59b98a90b94541538e634229170243e12e37adcd428eba36df53b1d32c",
+    "freshness_preflight_candidates.py": "a9b0da7406e21308240284310a882d0debd547637fc4177208239dac71fd15b2",
+    "freshness_preflight_original_host.py": "539befd7955d3cd1b3f0e490b97336a94c1096c61d2e67e5524868818eebfc78",
+    "prepare_campaign.py": "b4534aacd9215af22be91ec5d78f8c7674725867804009312661dac2b4006e25",
+    "prepare_campaign_v4.py": "e793243ce194d39edb60931d605a2f5ba11cad814975b7c09076987ddd9686e7",
+    "prepare_cases.py": "21c7d8b2b102a09130288c80d055a3c78206854397f385f90768cf09ab95616c"
+  },
+  "source_manifest_sha256": "1a7e80a7f20b358ded5016cbb7c112bd4fe423363fafc068f292c3f9f4bcad53",
+  "splits": {
+    "development": {
+      "bases": 64,
+      "seed": 2026101203
+    },
+    "final": {
+      "bases": 64,
+      "seed": 2026101204
+    },
+    "smoke": {
+      "bases": 2,
+      "seed": 2026101201
+    },
+    "train": {
+      "bases": 64,
+      "seed": 2026101202
+    }
+  },
+  "target": "/home/ubuntu/cross-family-long-context-training-20261009/models/models--Qwen--Qwen2.5-72B-Instruct/snapshots/1793d8dc84ca3da170f80213bdb82b082f9a65c0",
+  "target_generation_eos_ids": [
+    151645,
+    151643
+  ],
+  "target_runtime_config": {
+    "max_position_embeddings": 65536,
+    "rope_scaling": {
+      "factor": 2.0,
+      "original_max_position_embeddings": 32768,
+      "type": "yarn"
+    }
+  },
+  "tokenizer_bindings": {
+    "source": {
+      "files_sha256": {
+        "config.json": "29e4c210b0d6ac178b16b2a255a568bdb23b581e50ca1ef6a6d071dd85704e6e",
+        "generation_config.json": "189fb0c0d7fd8a527db217c0a60a0e013f0394cd8800f9697a666a9e75e5f7fd",
+        "special_tokens_map.json": "6f38c73729248f6c127296386e3cdde96e254636cc58b4169d3fd32328d9a8ec",
+        "tokenizer.json": "79e3e522635f3171300913bb421464a87de6222182a0570b9b2ccba2a964b2b4",
+        "tokenizer_config.json": "24e8a6dc2547164b7002e3125f10b415105644fcf02bf9ad8b674c87b1eaaed6"
+      },
+      "original_max_position_embeddings": 131072,
+      "path": "/home/ubuntu/cross-family-long-context-training-20261009/models/models--NousResearch--Meta-Llama-3.1-8B-Instruct/snapshots/d10aef7999a2b5ba950ab3974312feeedbfe0b77",
+      "repository": "NousResearch/Meta-Llama-3.1-8B-Instruct",
+      "revision": "d10aef7999a2b5ba950ab3974312feeedbfe0b77"
+    },
+    "target": {
+      "files_sha256": {
+        "config.json": "14ca217334fe0fd10148413592d68c99eeb33431ed89c1afa130fee560be2a29",
+        "generation_config.json": "ea35dfb6fc5051b01114f9b995820d55dab01ed33ee490f6378b442af82c09f9",
+        "merges.txt": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3",
+        "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+        "tokenizer_config.json": "5b5d4f65d0acd3b2d56a35b56d374a36cbc1c8fa5cf3b3febbbfabf22f359583",
+        "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+      },
+      "original_max_position_embeddings": 32768,
+      "path": "/home/ubuntu/cross-family-long-context-training-20261009/models/models--Qwen--Qwen2.5-72B-Instruct/snapshots/1793d8dc84ca3da170f80213bdb82b082f9a65c0",
+      "repository": "Qwen/Qwen2.5-72B-Instruct",
+      "revision": "1793d8dc84ca3da170f80213bdb82b082f9a65c0"
+    }
+  }
+}

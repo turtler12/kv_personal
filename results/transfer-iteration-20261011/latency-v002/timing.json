@@ -1,0 +1,2148 @@
+{
+  "boundary": "native receiver-only tokenization; source offsets retained in optimized cache metadata",
+  "checkpoint": {
+    "bytes": 1007414813,
+    "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v002/heterofold-folded.pt",
+    "sha256": "7312f6b3ae69139260d345536e36d423439c088d76c3bcf868d0ed0a5d126c0c"
+  },
+  "complete": true,
+  "fixture": {
+    "batch_size": 2,
+    "engineering_fixture": true,
+    "format": "heterofold-table4-latency-fixture-v1",
+    "lengths": [
+      4096,
+      16384,
+      32768
+    ],
+    "paper_article_token_boundary": "article before question/options/chat formatting",
+    "receiver_chat_back": [
+      4
+    ],
+    "receiver_chat_front": [
+      1,
+      3
+    ],
+    "text_construction": "ordered concatenation and repetition of public calibration contexts; not original published QuALITY article IDs"
+  },
+  "hardware": {
+    "device_names": [
+      "NVIDIA H100 80GB HBM3",
+      "NVIDIA H100 80GB HBM3"
+    ],
+    "device_total_memory_bytes": [
+      85017624576,
+      85017624576
+    ],
+    "peer_access": true,
+    "protocol_deviations": [],
+    "selected_link": "NV18",
+    "topology": "\t\u001b[4mGPU0\tGPU1\tNIC0\tCPU Affinity\tNUMA Affinity\tGPU NUMA ID\u001b[0m\nGPU0\t X \tNV18\tPHB\t0-51\t0\t\tN/A\nGPU1\tNV18\t X \tPHB\t0-51\t0\t\tN/A\nNIC0\tPHB\tPHB\t X \t\t\t\t\n\nLegend:\n\n  X    = Self\n  SYS  = Connection traversing PCIe as well as the SMP interconnect between NUMA nodes (e.g., QPI/UPI)\n  NODE = Connection traversing PCIe as well as the interconnect between PCIe Host Bridges within a NUMA node\n  PHB  = Connection traversing PCIe as well as a PCIe Host Bridge (typically the CPU)\n  PXB  = Connection traversing multiple PCIe bridges (without traversing the PCIe Host Bridge)\n  PIX  = Connection traversing at most a single PCIe bridge\n  NV#  = Connection traversing a bonded set of # NVLinks\n\nNIC Legend:\n\n  NIC0: mlx5_0\n\n"
+  },
+  "lengths": [
+    {
+      "context_tokens": 4096,
+      "control": {
+        "cache_elements_checked": 671416320,
+        "exact_cache": true,
+        "exact_logits": true,
+        "max_logit_delta": 0.0,
+        "metadata": {
+          "anchor_tokens": 0,
+          "anchor_tokens_requested": 0,
+          "batch_size": 2,
+          "cache_prefix_tokens": 4098,
+          "gather_count": 72,
+          "mapped_context_tokens": 4096,
+          "payload_bytes": 1206779904,
+          "peak_gather_entries": 18,
+          "receiver_article_tokens": 4096,
+          "receiver_context_prefill_tokens": 0,
+          "receiver_prefix_tokens": 2,
+          "receiver_question_and_chat_back_tokens": 12,
+          "receiver_suffix_tokens": 12,
+          "repair_note": "anchor is exact native; replay attends to the hybrid prefix",
+          "replay_tokens": 0,
+          "replay_tokens_requested": 0,
+          "source_offsets_retained_at_capture": true,
+          "target_native_tokens_total": 14
+        }
+      },
+      "medians": {
+        "fresh_selected": {
+          "first_token_argmax": [
+            1784,
+            1784
+          ],
+          "metadata": {
+            "anchor_tokens": 0,
+            "anchor_tokens_requested": 0,
+            "batch_size": 2,
+            "cache_prefix_tokens": 3842,
+            "gather_count": 72,
+            "mapped_context_tokens": 3840,
+            "payload_bytes": 1206779904,
+            "peak_gather_entries": 18,
+            "receiver_article_tokens": 4096,
+            "receiver_context_prefill_tokens": 256,
+            "receiver_prefix_tokens": 2,
+            "receiver_question_and_chat_back_tokens": 12,
+            "receiver_suffix_tokens": 268,
+            "repair_note": "anchor is exact native; replay attends to the hybrid prefix",
+            "replay_tokens": 256,
+            "replay_tokens_requested": 256,
+            "source_offsets_retained_at_capture": true,
+            "target_native_tokens_total": 270
+          },
+          "payload_bytes": 1206779904,
+          "peak_allocated_bytes": {
+            "cuda:0": 11139629056,
+            "cuda:1": 31139020800
+          },
+          "stages": {
+            "fresh_source_tokenization_prefill_ms": 218.45067397225648,
+            "mapping_cache_construction_ms": 55.06596702616662,
+            "receiver_question_to_first_logit_ms": 42.869616008829325,
+            "source_to_target_payload_ms": 4.318235965911299,
+            "tokenization_alignment_ms": 16.018292983062565
+          },
+          "total_ms": 336.7227859562263
+        },
+        "native": {
+          "first_token_argmax": [
+            1784,
+            1784
+          ],
+          "peak_allocated_bytes": {
+            "cuda:0": 9285289984,
+            "cuda:1": 29580289024
+          },
+          "stages": {
+            "native_prefill_to_first_logit_ms": 423.2642489951104,
+            "tokenization_template_ms": 12.259389972314239
+          },
+          "total_ms": 435.52363896742463
+        },
+        "optimized_base": {
+          "first_token_argmax": [
+            1784,
+            1784
+          ],
+          "metadata": {
+            "anchor_tokens": 0,
+            "anchor_tokens_requested": 0,
+            "batch_size": 2,
+            "cache_prefix_tokens": 4098,
+            "gather_count": 72,
+            "mapped_context_tokens": 4096,
+            "payload_bytes": 1206779904,
+            "peak_gather_entries": 18,
+            "receiver_article_tokens": 4096,
+            "receiver_context_prefill_tokens": 0,
+            "receiver_prefix_tokens": 2,
+            "receiver_question_and_chat_back_tokens": 12,
+            "receiver_suffix_tokens": 12,
+            "repair_note": "anchor is exact native; replay attends to the hybrid prefix",
+            "replay_tokens": 0,
+            "replay_tokens_requested": 0,
+            "source_offsets_retained_at_capture": true,
+            "target_native_tokens_total": 14
+          },
+          "payload_bytes": 1206779904,
+          "peak_allocated_bytes": {
+            "cuda:0": 9285289984,
+            "cuda:1": 31238899712
+          },
+          "stages": {
+            "mapping_cache_construction_ms": 56.39549798797816,
+            "receiver_question_to_first_logit_ms": 28.429075027815998,
+            "source_to_target_payload_ms": 4.291699966415763,
+            "tokenization_alignment_ms": 15.867423033341765
+          },
+          "total_ms": 104.98369601555169
+        },
+        "original_transfer": {
+          "first_token_argmax": [
+            1784,
+            1784
+          ],
+          "payload_bytes": 1206779904,
+          "peak_allocated_bytes": {
+            "cuda:0": 9285289984,
+            "cuda:1": 31134009344
+          },
+          "stages": {
+            "mapping_cache_construction_ms": 63.391862029675394,
+            "receiver_question_to_first_logit_ms": 28.14007201232016,
+            "source_to_target_payload_ms": 4.312245000619441,
+            "tokenization_alignment_ms": 29.569691978394985
+          },
+          "total_ms": 125.41387102100998
+        },
+        "selected": {
+          "first_token_argmax": [
+            1784,
+            1784
+          ],
+          "metadata": {
+            "anchor_tokens": 0,
+            "anchor_tokens_requested": 0,
+            "batch_size": 2,
+            "cache_prefix_tokens": 3842,
+            "gather_count": 72,
+            "mapped_context_tokens": 3840,
+            "payload_bytes": 1206779904,
+            "peak_gather_entries": 18,
+            "receiver_article_tokens": 4096,
+            "receiver_context_prefill_tokens": 256,
+            "receiver_prefix_tokens": 2,
+            "receiver_question_and_chat_back_tokens": 12,
+            "receiver_suffix_tokens": 268,
+            "repair_note": "anchor is exact native; replay attends to the hybrid prefix",
+            "replay_tokens": 256,
+            "replay_tokens_requested": 256,
+            "source_offsets_retained_at_capture": true,
+            "target_native_tokens_total": 270
+          },
+          "payload_bytes": 1206779904,
+          "peak_allocated_bytes": {
+            "cuda:0": 9285289984,
+            "cuda:1": 31139020800
+          },
+          "stages": {
+            "mapping_cache_construction_ms": 54.84960903413594,
+            "receiver_question_to_first_logit_ms": 42.730646033305675,
+            "source_to_target_payload_ms": 4.3129699770361185,
+            "tokenization_alignment_ms": 15.748942969366908
+          },
+          "total_ms": 117.64216801384464
+        }
+      },
+      "native_control": {
+        "backend": "flash_attention_2",
+        "batch_size": 2,
+        "dtype": "torch.bfloat16",
+        "expected_final_cache_length": 4110,
+        "expected_prefix_cache_length": 4098,
+        "gates": {
+          "exact_cache_lengths": true,
+          "max_logit_delta_max": 0.5,
+          "mean_full_vocab_kl_max": 0.01,
+          "suffix_wide_exact_argmax": true
+        },
+        "max_logit_delta": 0.0,
+        "mean_full_vocab_kl": 0.0,
+        "native_final_cache_length": 4110,
+        "native_prefix_cache_length": 4098,
+        "passed": true,
+        "receiver_article_tokens": 4096,
+        "reconstructed_final_cache_length": 4110,
+        "reconstructed_prefix_cache_length": 4098,
+        "reference": "native split prefix_cache followed by identical suffix_logits shape",
+        "suffix_tokens": 12,
+        "suffix_wide_exact_argmax": true
+      },
+      "runs": {
+        "fresh_selected": [
+          {
+            "first_token_argmax": [
+              1784,
+              1784
+            ],
+            "metadata": {
+              "anchor_tokens": 0,
+              "anchor_tokens_requested": 0,
+              "batch_size": 2,
+              "cache_prefix_tokens": 3842,
+              "gather_count": 72,
+              "mapped_context_tokens": 3840,
+              "payload_bytes": 1206779904,
+              "peak_gather_entries": 18,
+              "receiver_article_tokens": 4096,
+              "receiver_context_prefill_tokens": 256,
+              "receiver_prefix_tokens": 2,
+              "receiver_question_and_chat_back_tokens": 12,
+              "receiver_suffix_tokens": 268,
+              "repair_note": "anchor is exact native; replay attends to the hybrid prefix",
+              "replay_tokens": 256,
+              "replay_tokens_requested": 256,
+              "source_offsets_retained_at_capture": true,
+              "target_native_tokens_total": 270
+            },
+            "payload_bytes": 1206779904,
+            "peak_allocated_bytes": {
+              "cuda:0": 11139629056,
+              "cuda:1": 31139020800
+            },
+            "stages": {
+              "fresh_source_tokenization_prefill_ms": 218.70567102450877,
+              "mapping_cache_construction_ms": 54.982719011604786,
+              "receiver_question_to_first_logit_ms": 42.861672991421074,
+              "source_to_target_payload_ms": 4.269522964023054,
+              "tokenization_alignment_ms": 15.923216997180134
+            },
+            "total_ms": 336.7428029887378
+          },
+          {
+            "first_token_argmax": [
+              1784,
+              1784
+            ],
+            "metadata": {
+              "anchor_tokens": 0,
+              "anchor_tokens_requested": 0,
+              "batch_size": 2,
+              "cache_prefix_tokens": 3842,
+              "gather_count": 72,
+              "mapped_context_tokens": 3840,
+              "payload_bytes": 1206779904,
+              "peak_gather_entries": 18,
+              "receiver_article_tokens": 4096,
+              "receiver_context_prefill_tokens": 256,
+              "receiver_prefix_tokens": 2,
+              "receiver_question_and_chat_back_tokens": 12,
+              "receiver_suffix_tokens": 268,
+              "repair_note": "anchor is exact native; replay attends to the hybrid prefix",
+              "replay_tokens": 256,
+              "replay_tokens_requested": 256,
+              "source_offsets_retained_at_capture": true,
+              "target_native_tokens_total": 270
+            },
+            "payload_bytes": 1206779904,
+            "peak_allocated_bytes": {
+              "cuda:0": 11139629056,
+              "cuda:1": 31139020800
+            },
+            "stages": {
+              "fresh_source_tokenization_prefill_ms": 217.99807698698714,
+              "mapping_cache_construction_ms": 54.574342037085444,
+              "receiver_question_to_first_logit_ms": 42.604857007972896,
+              "source_to_target_payload_ms": 4.280406050384045,
+              "tokenization_alignment_ms": 15.992153028491884
+            },
+            "total_ms": 335.4498351109214
+          },
+          {
+            "first_token_argmax": [
+              1784,
+              1784
+            ],
+            "metadata": {
+              "anchor_tokens": 0,
+              "anchor_tokens_requested": 0,
+              "batch_size": 2,
+              "cache_prefix_tokens": 3842,
+              "gather_count": 72,
+              "mapped_context_tokens": 3840,
+              "payload_bytes": 1206779904,
+              "peak_gather_entries": 18,
+              "receiver_article_tokens": 4096,
+              "receiver_context_prefill_tokens": 256,
+              "receiver_prefix_tokens": 2,
+              "receiver_question_and_chat_back_tokens": 12,
+              "receiver_suffix_tokens": 268,
+              "repair_note": "anchor is exact native; replay attends to the hybrid prefix",
+              "replay_tokens": 256,
+              "replay_tokens_requested": 256,
+              "source_offsets_retained_at_capture": true,
+              "target_native_tokens_total": 270
+            },
+            "payload_bytes": 1206779904,
+            "peak_allocated_bytes": {
+              "cuda:0": 11139629056,
+              "cuda:1": 31139020800
+            },
+            "stages": {
+              "fresh_source_tokenization_prefill_ms": 218.45067397225648,
+              "mapping_cache_construction_ms": 55.06596702616662,
+              "receiver_question_to_first_logit_ms": 42.869616008829325,
+              "source_to_target_payload_ms": 4.318235965911299,
+              "tokenization_alignment_ms": 16.018292983062565
+            },
+            "total_ms": 336.7227859562263
+          }
+        ],
+        "native": [
+          {
+            "first_token_argmax": [
+              1784,
+              1784
+            ],
+            "peak_allocated_bytes": {
+              "cuda:0": 9285289984,
+              "cuda:1": 29580289024
+            },
+            "stages": {
+              "native_prefill_to_first_logit_ms": 423.2642489951104,
+              "tokenization_template_ms": 12.259389972314239
+            },
+            "total_ms": 435.52363896742463
+          },
+          {
+            "first_token_argmax": [
+              1784,
+              1784
+            ],
+            "peak_allocated_bytes": {
+              "cuda:0": 9285289984,
+              "cuda:1": 29580289024
+            },
+            "stages": {
+              "native_prefill_to_first_logit_ms": 425.0580020016059,
+              "tokenization_template_ms": 12.180366029497236
+            },
+            "total_ms": 437.23836803110316
+          },
+          {
+            "first_token_argmax": [
+              1784,
+              1784
+            ],
+            "peak_allocated_bytes": {
+              "cuda:0": 9285289984,
+              "cuda:1": 29580289024
+            },
+            "stages": {
+              "native_prefill_to_first_logit_ms": 421.67758295545354,
+              "tokenization_template_ms": 12.303309980779886
+            },
+            "total_ms": 433.98089293623343
+          }
+        ],
+        "optimized_base": [
+          {
+            "first_token_argmax": [
+              1784,
+              1784
+            ],
+            "metadata": {
+              "anchor_tokens": 0,
+              "anchor_tokens_requested": 0,
+              "batch_size": 2,
+              "cache_prefix_tokens": 4098,
+              "gather_count": 72,
+              "mapped_context_tokens": 4096,
+              "payload_bytes": 1206779904,
+              "peak_gather_entries": 18,
+              "receiver_article_tokens": 4096,
+              "receiver_context_prefill_tokens": 0,
+              "receiver_prefix_tokens": 2,
+              "receiver_question_and_chat_back_tokens": 12,
+              "receiver_suffix_tokens": 12,
+              "repair_note": "anchor is exact native; replay attends to the hybrid prefix",
+              "replay_tokens": 0,
+              "replay_tokens_requested": 0,
+              "source_offsets_retained_at_capture": true,
+              "target_native_tokens_total": 14
+            },
+            "payload_bytes": 1206779904,
+            "peak_allocated_bytes": {
+              "cuda:0": 9285289984,
+              "cuda:1": 31238899712
+            },
+            "stages": {
+              "mapping_cache_construction_ms": 56.7247390281409,
+              "receiver_question_to_first_logit_ms": 29.497417039237916,
+              "source_to_target_payload_ms": 4.280284978449345,
+              "tokenization_alignment_ms": 16.05112897232175
+            },
+            "total_ms": 106.55357001814991
+          },
+          {
+            "first_token_argmax": [
+              1784,
+              1784
+            ],
+            "metadata": {
+              "anchor_tokens": 0,
+              "anchor_tokens_requested": 0,
+              "batch_size": 2,
+              "cache_prefix_tokens": 4098,
+              "gather_count": 72,
+              "mapped_context_tokens": 4096,
+              "payload_bytes": 1206779904,
+              "peak_gather_entries": 18,
+              "receiver_article_tokens": 4096,
+              "receiver_context_prefill_tokens": 0,
+              "receiver_prefix_tokens": 2,
+              "receiver_question_and_chat_back_tokens": 12,
+              "receiver_suffix_tokens": 12,
+              "repair_note": "anchor is exact native; replay attends to the hybrid prefix",
+              "replay_tokens": 0,
+              "replay_tokens_requested": 0,
+              "source_offsets_retained_at_capture": true,
+              "target_native_tokens_total": 14
+            },
+            "payload_bytes": 1206779904,
+            "peak_allocated_bytes": {
+              "cuda:0": 9285289984,
+              "cuda:1": 31238899712
+            },
+            "stages": {
+              "mapping_cache_construction_ms": 56.276118964888155,
+              "receiver_question_to_first_logit_ms": 28.259160986635834,
+              "source_to_target_payload_ms": 4.303836962208152,
+              "tokenization_alignment_ms": 15.651208988856524
+            },
+            "total_ms": 104.49032590258867
+          },
+          {
+            "first_token_argmax": [
+              1784,
+              1784
+            ],
+            "metadata": {
+              "anchor_tokens": 0,
+              "anchor_tokens_requested": 0,
+              "batch_size": 2,
+              "cache_prefix_tokens": 4098,
+              "gather_count": 72,
+              "mapped_context_tokens": 4096,
+              "payload_bytes": 1206779904,
+              "peak_gather_entries": 18,
+              "receiver_article_tokens": 4096,
+              "receiver_context_prefill_tokens": 0,
+              "receiver_prefix_tokens": 2,
+              "receiver_question_and_chat_back_tokens": 12,
+              "receiver_suffix_tokens": 12,
+              "repair_note": "anchor is exact native; replay attends to the hybrid prefix",
+              "replay_tokens": 0,
+              "replay_tokens_requested": 0,
+              "source_offsets_retained_at_capture": true,
+              "target_native_tokens_total": 14
+            },
+            "payload_bytes": 1206779904,
+            "peak_allocated_bytes": {
+              "cuda:0": 9285289984,
+              "cuda:1": 31238899712
+            },
+            "stages": {
+              "mapping_cache_construction_ms": 56.39549798797816,
+              "receiver_question_to_first_logit_ms": 28.429075027815998,
+              "source_to_target_payload_ms": 4.291699966415763,
+              "tokenization_alignment_ms": 15.867423033341765
+            },
+            "total_ms": 104.98369601555169
+          }
+        ],
+        "original_transfer": [
+          {
+            "first_token_argmax": [
+              1784,
+              1784
+            ],
+            "payload_bytes": 1206779904,
+            "peak_allocated_bytes": {
+              "cuda:0": 9285289984,
+              "cuda:1": 31134009344
+            },
+            "stages": {
+              "mapping_cache_construction_ms": 63.877667009364814,
+              "receiver_question_to_first_logit_ms": 28.62829895457253,
+              "source_to_target_payload_ms": 4.288432013709098,
+              "tokenization_alignment_ms": 29.697621997911483
+            },
+            "total_ms": 126.49201997555792
+          },
+          {
+            "first_token_argmax": [
+              1784,
+              1784
+            ],
+            "payload_bytes": 1206779904,
+            "peak_allocated_bytes": {
+              "cuda:0": 9285289984,
+              "cuda:1": 31134009344
+            },
+            "stages": {
+              "mapping_cache_construction_ms": 63.16075101494789,
+              "receiver_question_to_first_logit_ms": 28.25697499793023,
+              "source_to_target_payload_ms": 4.269896016921848,
+              "tokenization_alignment_ms": 29.143975989427418
+            },
+            "total_ms": 124.83159801922739
+          },
+          {
+            "first_token_argmax": [
+              1784,
+              1784
+            ],
+            "payload_bytes": 1206779904,
+            "peak_allocated_bytes": {
+              "cuda:0": 9285289984,
+              "cuda:1": 31134009344
+            },
+            "stages": {
+              "mapping_cache_construction_ms": 63.391862029675394,
+              "receiver_question_to_first_logit_ms": 28.14007201232016,
+              "source_to_target_payload_ms": 4.312245000619441,
+              "tokenization_alignment_ms": 29.569691978394985
+            },
+            "total_ms": 125.41387102100998
+          }
+        ],
+        "selected": [
+          {
+            "first_token_argmax": [
+              1784,
+              1784
+            ],
+            "metadata": {
+              "anchor_tokens": 0,
+              "anchor_tokens_requested": 0,
+              "batch_size": 2,
+              "cache_prefix_tokens": 3842,
+              "gather_count": 72,
+              "mapped_context_tokens": 3840,
+              "payload_bytes": 1206779904,
+              "peak_gather_entries": 18,
+              "receiver_article_tokens": 4096,
+              "receiver_context_prefill_tokens": 256,
+              "receiver_prefix_tokens": 2,
+              "receiver_question_and_chat_back_tokens": 12,
+              "receiver_suffix_tokens": 268,
+              "repair_note": "anchor is exact native; replay attends to the hybrid prefix",
+              "replay_tokens": 256,
+              "replay_tokens_requested": 256,
+              "source_offsets_retained_at_capture": true,
+              "target_native_tokens_total": 270
+            },
+            "payload_bytes": 1206779904,
+            "peak_allocated_bytes": {
+              "cuda:0": 9285289984,
+              "cuda:1": 31139020800
+            },
+            "stages": {
+              "mapping_cache_construction_ms": 55.12891698163003,
+              "receiver_question_to_first_logit_ms": 42.69931500311941,
+              "source_to_target_payload_ms": 4.269714991096407,
+              "tokenization_alignment_ms": 15.701816999353468
+            },
+            "total_ms": 117.79976397519931
+          },
+          {
+            "first_token_argmax": [
+              1784,
+              1784
+            ],
+            "metadata": {
+              "anchor_tokens": 0,
+              "anchor_tokens_requested": 0,
+              "batch_size": 2,
+              "cache_prefix_tokens": 3842,
+              "gather_count": 72,
+              "mapped_context_tokens": 3840,
+              "payload_bytes": 1206779904,
+              "peak_gather_entries": 18,
+              "receiver_article_tokens": 4096,
+              "receiver_context_prefill_tokens": 256,
+              "receiver_prefix_tokens": 2,
+              "receiver_question_and_chat_back_tokens": 12,
+              "receiver_suffix_tokens": 268,
+              "repair_note": "anchor is exact native; replay attends to the hybrid prefix",
+              "replay_tokens": 256,
+              "replay_tokens_requested": 256,
+              "source_offsets_retained_at_capture": true,
+              "target_native_tokens_total": 270
+            },
+            "payload_bytes": 1206779904,
+            "peak_allocated_bytes": {
+              "cuda:0": 9285289984,
+              "cuda:1": 31139020800
+            },
+            "stages": {
+              "mapping_cache_construction_ms": 54.84960903413594,
+              "receiver_question_to_first_logit_ms": 42.730646033305675,
+              "source_to_target_payload_ms": 4.3129699770361185,
+              "tokenization_alignment_ms": 15.748942969366908
+            },
+            "total_ms": 117.64216801384464
+          },
+          {
+            "first_token_argmax": [
+              1784,
+              1784
+            ],
+            "metadata": {
+              "anchor_tokens": 0,
+              "anchor_tokens_requested": 0,
+              "batch_size": 2,
+              "cache_prefix_tokens": 3842,
+              "gather_count": 72,
+              "mapped_context_tokens": 3840,
+              "payload_bytes": 1206779904,
+              "peak_gather_entries": 18,
+              "receiver_article_tokens": 4096,
+              "receiver_context_prefill_tokens": 256,
+              "receiver_prefix_tokens": 2,
+              "receiver_question_and_chat_back_tokens": 12,
+              "receiver_suffix_tokens": 268,
+              "repair_note": "anchor is exact native; replay attends to the hybrid prefix",
+              "replay_tokens": 256,
+              "replay_tokens_requested": 256,
+              "source_offsets_retained_at_capture": true,
+              "target_native_tokens_total": 270
+            },
+            "payload_bytes": 1206779904,
+            "peak_allocated_bytes": {
+              "cuda:0": 9285289984,
+              "cuda:1": 31139020800
+            },
+            "stages": {
+              "mapping_cache_construction_ms": 54.79625501902774,
+              "receiver_question_to_first_logit_ms": 42.687904031481594,
+              "source_to_target_payload_ms": 4.246765980497003,
+              "tokenization_alignment_ms": 15.835328958928585
+            },
+            "total_ms": 117.56625398993492
+          }
+        ]
+      },
+      "speedup_vs_native": {
+        "fresh_selected": 1.293418969941768,
+        "optimized_base": 4.148488341493604,
+        "original_transfer": 3.472691141910957,
+        "selected": 3.7021048346896355
+      }
+    },
+    {
+      "context_tokens": 16384,
+      "control": {
+        "cache_elements_checked": 2684682240,
+        "exact_cache": true,
+        "exact_logits": true,
+        "max_logit_delta": 0.0,
+        "metadata": {
+          "anchor_tokens": 0,
+          "anchor_tokens_requested": 0,
+          "batch_size": 2,
+          "cache_prefix_tokens": 16386,
+          "gather_count": 72,
+          "mapped_context_tokens": 16384,
+          "payload_bytes": 4832428032,
+          "peak_gather_entries": 18,
+          "receiver_article_tokens": 16384,
+          "receiver_context_prefill_tokens": 0,
+          "receiver_prefix_tokens": 2,
+          "receiver_question_and_chat_back_tokens": 12,
+          "receiver_suffix_tokens": 12,
+          "repair_note": "anchor is exact native; replay attends to the hybrid prefix",
+          "replay_tokens": 0,
+          "replay_tokens_requested": 0,
+          "source_offsets_retained_at_capture": true,
+          "target_native_tokens_total": 14
+        }
+      },
+      "medians": {
+        "fresh_selected": {
+          "first_token_argmax": [
+            1784,
+            1784
+          ],
+          "metadata": {
+            "anchor_tokens": 0,
+            "anchor_tokens_requested": 0,
+            "batch_size": 2,
+            "cache_prefix_tokens": 16130,
+            "gather_count": 72,
+            "mapped_context_tokens": 16128,
+            "payload_bytes": 4832428032,
+            "peak_gather_entries": 18,
+            "receiver_article_tokens": 16384,
+            "receiver_context_prefill_tokens": 256,
+            "receiver_prefix_tokens": 2,
+            "receiver_question_and_chat_back_tokens": 12,
+            "receiver_suffix_tokens": 268,
+            "repair_note": "anchor is exact native; replay attends to the hybrid prefix",
+            "replay_tokens": 256,
+            "replay_tokens_requested": 256,
+            "source_offsets_retained_at_capture": true,
+            "target_native_tokens_total": 270
+          },
+          "payload_bytes": 4832428032,
+          "peak_allocated_bytes": {
+            "cuda:0": 20336452608,
+            "cuda:1": 39559053312
+          },
+          "stages": {
+            "fresh_source_tokenization_prefill_ms": 1151.650053972844,
+            "mapping_cache_construction_ms": 133.26529000187293,
+            "receiver_question_to_first_logit_ms": 74.3656880222261,
+            "source_to_target_payload_ms": 13.349750021006912,
+            "tokenization_alignment_ms": 64.10928798140958
+          },
+          "total_ms": 1436.7400699993595
+        },
+        "native": {
+          "first_token_argmax": [
+            1784,
+            1784
+          ],
+          "peak_allocated_bytes": {
+            "cuda:0": 12910938112,
+            "cuda:1": 33009427456
+          },
+          "stages": {
+            "native_prefill_to_first_logit_ms": 2013.6911809677258,
+            "tokenization_template_ms": 49.92524202680215
+          },
+          "total_ms": 2063.616422994528
+        },
+        "optimized_base": {
+          "first_token_argmax": [
+            1784,
+            1784
+          ],
+          "metadata": {
+            "anchor_tokens": 0,
+            "anchor_tokens_requested": 0,
+            "batch_size": 2,
+            "cache_prefix_tokens": 16386,
+            "gather_count": 72,
+            "mapped_context_tokens": 16384,
+            "payload_bytes": 4832428032,
+            "peak_gather_entries": 18,
+            "receiver_article_tokens": 16384,
+            "receiver_context_prefill_tokens": 0,
+            "receiver_prefix_tokens": 2,
+            "receiver_question_and_chat_back_tokens": 12,
+            "receiver_suffix_tokens": 12,
+            "repair_note": "anchor is exact native; replay attends to the hybrid prefix",
+            "replay_tokens": 0,
+            "replay_tokens_requested": 0,
+            "source_offsets_retained_at_capture": true,
+            "target_native_tokens_total": 14
+          },
+          "payload_bytes": 4832428032,
+          "peak_allocated_bytes": {
+            "cuda:0": 12910938112,
+            "cuda:1": 39658932224
+          },
+          "stages": {
+            "mapping_cache_construction_ms": 134.0986110153608,
+            "receiver_question_to_first_logit_ms": 38.47172297537327,
+            "source_to_target_payload_ms": 13.392523978836834,
+            "tokenization_alignment_ms": 62.544356973376125
+          },
+          "total_ms": 248.50721494294703
+        },
+        "original_transfer": {
+          "first_token_argmax": [
+            1784,
+            1784
+          ],
+          "payload_bytes": 4832428032,
+          "peak_allocated_bytes": {
+            "cuda:0": 12910938112,
+            "cuda:1": 39239370752
+          },
+          "stages": {
+            "mapping_cache_construction_ms": 156.67841001413763,
+            "receiver_question_to_first_logit_ms": 38.37401996133849,
+            "source_to_target_payload_ms": 13.394050009083003,
+            "tokenization_alignment_ms": 116.92518903873861
+          },
+          "total_ms": 325.3716690232977
+        },
+        "selected": {
+          "first_token_argmax": [
+            1784,
+            1784
+          ],
+          "metadata": {
+            "anchor_tokens": 0,
+            "anchor_tokens_requested": 0,
+            "batch_size": 2,
+            "cache_prefix_tokens": 16130,
+            "gather_count": 72,
+            "mapped_context_tokens": 16128,
+            "payload_bytes": 4832428032,
+            "peak_gather_entries": 18,
+            "receiver_article_tokens": 16384,
+            "receiver_context_prefill_tokens": 256,
+            "receiver_prefix_tokens": 2,
+            "receiver_question_and_chat_back_tokens": 12,
+            "receiver_suffix_tokens": 268,
+            "repair_note": "anchor is exact native; replay attends to the hybrid prefix",
+            "replay_tokens": 256,
+            "replay_tokens_requested": 256,
+            "source_offsets_retained_at_capture": true,
+            "target_native_tokens_total": 270
+          },
+          "payload_bytes": 4832428032,
+          "peak_allocated_bytes": {
+            "cuda:0": 12910938112,
+            "cuda:1": 39559053312
+          },
+          "stages": {
+            "mapping_cache_construction_ms": 132.79361301101744,
+            "receiver_question_to_first_logit_ms": 75.64005994936451,
+            "source_to_target_payload_ms": 13.302057981491089,
+            "tokenization_alignment_ms": 62.274894036818296
+          },
+          "total_ms": 284.01062497869134
+        }
+      },
+      "native_control": {
+        "backend": "flash_attention_2",
+        "batch_size": 2,
+        "dtype": "torch.bfloat16",
+        "expected_final_cache_length": 16398,
+        "expected_prefix_cache_length": 16386,
+        "gates": {
+          "exact_cache_lengths": true,
+          "max_logit_delta_max": 0.5,
+          "mean_full_vocab_kl_max": 0.01,
+          "suffix_wide_exact_argmax": true
+        },
+        "max_logit_delta": 0.0,
+        "mean_full_vocab_kl": 0.0,
+        "native_final_cache_length": 16398,
+        "native_prefix_cache_length": 16386,
+        "passed": true,
+        "receiver_article_tokens": 16384,
+        "reconstructed_final_cache_length": 16398,
+        "reconstructed_prefix_cache_length": 16386,
+        "reference": "native split prefix_cache followed by identical suffix_logits shape",
+        "suffix_tokens": 12,
+        "suffix_wide_exact_argmax": true
+      },
+      "runs": {
+        "fresh_selected": [
+          {
+            "first_token_argmax": [
+              1784,
+              1784
+            ],
+            "metadata": {
+              "anchor_tokens": 0,
+              "anchor_tokens_requested": 0,
+              "batch_size": 2,
+              "cache_prefix_tokens": 16130,
+              "gather_count": 72,
+              "mapped_context_tokens": 16128,
+              "payload_bytes": 4832428032,
+              "peak_gather_entries": 18,
+              "receiver_article_tokens": 16384,
+              "receiver_context_prefill_tokens": 256,
+              "receiver_prefix_tokens": 2,
+              "receiver_question_and_chat_back_tokens": 12,
+              "receiver_suffix_tokens": 268,
+              "repair_note": "anchor is exact native; replay attends to the hybrid prefix",
+              "replay_tokens": 256,
+              "replay_tokens_requested": 256,
+              "source_offsets_retained_at_capture": true,
+              "target_native_tokens_total": 270
+            },
+            "payload_bytes": 4832428032,
+            "peak_allocated_bytes": {
+              "cuda:0": 20336452608,
+              "cuda:1": 39559053312
+            },
+            "stages": {
+              "fresh_source_tokenization_prefill_ms": 1151.9711979781277,
+              "mapping_cache_construction_ms": 133.09924997156486,
+              "receiver_question_to_first_logit_ms": 75.02866204595193,
+              "source_to_target_payload_ms": 13.380507007241249,
+              "tokenization_alignment_ms": 66.51386898010969
+            },
+            "total_ms": 1439.9934859829955
+          },
+          {
+            "first_token_argmax": [
+              1784,
+              1784
+            ],
+            "metadata": {
+              "anchor_tokens": 0,
+              "anchor_tokens_requested": 0,
+              "batch_size": 2,
+              "cache_prefix_tokens": 16130,
+              "gather_count": 72,
+              "mapped_context_tokens": 16128,
+              "payload_bytes": 4832428032,
+              "peak_gather_entries": 18,
+              "receiver_article_tokens": 16384,
+              "receiver_context_prefill_tokens": 256,
+              "receiver_prefix_tokens": 2,
+              "receiver_question_and_chat_back_tokens": 12,
+              "receiver_suffix_tokens": 268,
+              "repair_note": "anchor is exact native; replay attends to the hybrid prefix",
+              "replay_tokens": 256,
+              "replay_tokens_requested": 256,
+              "source_offsets_retained_at_capture": true,
+              "target_native_tokens_total": 270
+            },
+            "payload_bytes": 4832428032,
+            "peak_allocated_bytes": {
+              "cuda:0": 20336452608,
+              "cuda:1": 39559053312
+            },
+            "stages": {
+              "fresh_source_tokenization_prefill_ms": 1151.650053972844,
+              "mapping_cache_construction_ms": 133.26529000187293,
+              "receiver_question_to_first_logit_ms": 74.3656880222261,
+              "source_to_target_payload_ms": 13.349750021006912,
+              "tokenization_alignment_ms": 64.10928798140958
+            },
+            "total_ms": 1436.7400699993595
+          },
+          {
+            "first_token_argmax": [
+              1784,
+              1784
+            ],
+            "metadata": {
+              "anchor_tokens": 0,
+              "anchor_tokens_requested": 0,
+              "batch_size": 2,
+              "cache_prefix_tokens": 16130,
+              "gather_count": 72,
+              "mapped_context_tokens": 16128,
+              "payload_bytes": 4832428032,
+              "peak_gather_entries": 18,
+              "receiver_article_tokens": 16384,
+              "receiver_context_prefill_tokens": 256,
+              "receiver_prefix_tokens": 2,
+              "receiver_question_and_chat_back_tokens": 12,
+              "receiver_suffix_tokens": 268,
+              "repair_note": "anchor is exact native; replay attends to the hybrid prefix",
+              "replay_tokens": 256,
+              "replay_tokens_requested": 256,
+              "source_offsets_retained_at_capture": true,
+              "target_native_tokens_total": 270
+            },
+            "payload_bytes": 4832428032,
+            "peak_allocated_bytes": {
+              "cuda:0": 20336452608,
+              "cuda:1": 39559053312
+            },
+            "stages": {
+              "fresh_source_tokenization_prefill_ms": 1149.5238450006582,
+              "mapping_cache_construction_ms": 132.458629028406,
+              "receiver_question_to_first_logit_ms": 75.1326970057562,
+              "source_to_target_payload_ms": 13.312363997101784,
+              "tokenization_alignment_ms": 64.07615600619465
+            },
+            "total_ms": 1434.5036910381168
+          }
+        ],
+        "native": [
+          {
+            "first_token_argmax": [
+              1784,
+              1784
+            ],
+            "peak_allocated_bytes": {
+              "cuda:0": 12910938112,
+              "cuda:1": 33009427456
+            },
+            "stages": {
+              "native_prefill_to_first_logit_ms": 2015.5481089605018,
+              "tokenization_template_ms": 50.47660099808127
+            },
+            "total_ms": 2066.024709958583
+          },
+          {
+            "first_token_argmax": [
+              1784,
+              1784
+            ],
+            "peak_allocated_bytes": {
+              "cuda:0": 12910938112,
+              "cuda:1": 33009427456
+            },
+            "stages": {
+              "native_prefill_to_first_logit_ms": 2013.6911809677258,
+              "tokenization_template_ms": 49.92524202680215
+            },
+            "total_ms": 2063.616422994528
+          },
+          {
+            "first_token_argmax": [
+              1784,
+              1784
+            ],
+            "peak_allocated_bytes": {
+              "cuda:0": 12910938112,
+              "cuda:1": 33009427456
+            },
+            "stages": {
+              "native_prefill_to_first_logit_ms": 2012.5221619964577,
+              "tokenization_template_ms": 49.55401201732457
+            },
+            "total_ms": 2062.0761740137823
+          }
+        ],
+        "optimized_base": [
+          {
+            "first_token_argmax": [
+              1784,
+              1784
+            ],
+            "metadata": {
+              "anchor_tokens": 0,
+              "anchor_tokens_requested": 0,
+              "batch_size": 2,
+              "cache_prefix_tokens": 16386,
+              "gather_count": 72,
+              "mapped_context_tokens": 16384,
+              "payload_bytes": 4832428032,
+              "peak_gather_entries": 18,
+              "receiver_article_tokens": 16384,
+              "receiver_context_prefill_tokens": 0,
+              "receiver_prefix_tokens": 2,
+              "receiver_question_and_chat_back_tokens": 12,
+              "receiver_suffix_tokens": 12,
+              "repair_note": "anchor is exact native; replay attends to the hybrid prefix",
+              "replay_tokens": 0,
+              "replay_tokens_requested": 0,
+              "source_offsets_retained_at_capture": true,
+              "target_native_tokens_total": 14
+            },
+            "payload_bytes": 4832428032,
+            "peak_allocated_bytes": {
+              "cuda:0": 12910938112,
+              "cuda:1": 39658932224
+            },
+            "stages": {
+              "mapping_cache_construction_ms": 134.32579702930525,
+              "receiver_question_to_first_logit_ms": 38.439332973212004,
+              "source_to_target_payload_ms": 13.355409959331155,
+              "tokenization_alignment_ms": 62.353775021620095
+            },
+            "total_ms": 248.4743149834685
+          },
+          {
+            "first_token_argmax": [
+              1784,
+              1784
+            ],
+            "metadata": {
+              "anchor_tokens": 0,
+              "anchor_tokens_requested": 0,
+              "batch_size": 2,
+              "cache_prefix_tokens": 16386,
+              "gather_count": 72,
+              "mapped_context_tokens": 16384,
+              "payload_bytes": 4832428032,
+              "peak_gather_entries": 18,
+              "receiver_article_tokens": 16384,
+              "receiver_context_prefill_tokens": 0,
+              "receiver_prefix_tokens": 2,
+              "receiver_question_and_chat_back_tokens": 12,
+              "receiver_suffix_tokens": 12,
+              "repair_note": "anchor is exact native; replay attends to the hybrid prefix",
+              "replay_tokens": 0,
+              "replay_tokens_requested": 0,
+              "source_offsets_retained_at_capture": true,
+              "target_native_tokens_total": 14
+            },
+            "payload_bytes": 4832428032,
+            "peak_allocated_bytes": {
+              "cuda:0": 12910938112,
+              "cuda:1": 39658932224
+            },
+            "stages": {
+              "mapping_cache_construction_ms": 134.23474197043106,
+              "receiver_question_to_first_logit_ms": 38.487745041493326,
+              "source_to_target_payload_ms": 13.34643695736304,
+              "tokenization_alignment_ms": 62.9051310243085
+            },
+            "total_ms": 248.97405499359593
+          },
+          {
+            "first_token_argmax": [
+              1784,
+              1784
+            ],
+            "metadata": {
+              "anchor_tokens": 0,
+              "anchor_tokens_requested": 0,
+              "batch_size": 2,
+              "cache_prefix_tokens": 16386,
+              "gather_count": 72,
+              "mapped_context_tokens": 16384,
+              "payload_bytes": 4832428032,
+              "peak_gather_entries": 18,
+              "receiver_article_tokens": 16384,
+              "receiver_context_prefill_tokens": 0,
+              "receiver_prefix_tokens": 2,
+              "receiver_question_and_chat_back_tokens": 12,
+              "receiver_suffix_tokens": 12,
+              "repair_note": "anchor is exact native; replay attends to the hybrid prefix",
+              "replay_tokens": 0,
+              "replay_tokens_requested": 0,
+              "source_offsets_retained_at_capture": true,
+              "target_native_tokens_total": 14
+            },
+            "payload_bytes": 4832428032,
+            "peak_allocated_bytes": {
+              "cuda:0": 12910938112,
+              "cuda:1": 39658932224
+            },
+            "stages": {
+              "mapping_cache_construction_ms": 134.0986110153608,
+              "receiver_question_to_first_logit_ms": 38.47172297537327,
+              "source_to_target_payload_ms": 13.392523978836834,
+              "tokenization_alignment_ms": 62.544356973376125
+            },
+            "total_ms": 248.50721494294703
+          }
+        ],
+        "original_transfer": [
+          {
+            "first_token_argmax": [
+              1784,
+              1784
+            ],
+            "payload_bytes": 4832428032,
+            "peak_allocated_bytes": {
+              "cuda:0": 12910938112,
+              "cuda:1": 39239370752
+            },
+            "stages": {
+              "mapping_cache_construction_ms": 156.84169996529818,
+              "receiver_question_to_first_logit_ms": 38.429829000961035,
+              "source_to_target_payload_ms": 13.401378993876278,
+              "tokenization_alignment_ms": 117.88157699629664
+            },
+            "total_ms": 326.55448495643213
+          },
+          {
+            "first_token_argmax": [
+              1784,
+              1784
+            ],
+            "payload_bytes": 4832428032,
+            "peak_allocated_bytes": {
+              "cuda:0": 12910938112,
+              "cuda:1": 39239370752
+            },
+            "stages": {
+              "mapping_cache_construction_ms": 156.6690569743514,
+              "receiver_question_to_first_logit_ms": 38.42391597572714,
+              "source_to_target_payload_ms": 13.331890979316086,
+              "tokenization_alignment_ms": 116.63694900926203
+            },
+            "total_ms": 325.06181293865666
+          },
+          {
+            "first_token_argmax": [
+              1784,
+              1784
+            ],
+            "payload_bytes": 4832428032,
+            "peak_allocated_bytes": {
+              "cuda:0": 12910938112,
+              "cuda:1": 39239370752
+            },
+            "stages": {
+              "mapping_cache_construction_ms": 156.67841001413763,
+              "receiver_question_to_first_logit_ms": 38.37401996133849,
+              "source_to_target_payload_ms": 13.394050009083003,
+              "tokenization_alignment_ms": 116.92518903873861
+            },
+            "total_ms": 325.3716690232977
+          }
+        ],
+        "selected": [
+          {
+            "first_token_argmax": [
+              1784,
+              1784
+            ],
+            "metadata": {
+              "anchor_tokens": 0,
+              "anchor_tokens_requested": 0,
+              "batch_size": 2,
+              "cache_prefix_tokens": 16130,
+              "gather_count": 72,
+              "mapped_context_tokens": 16128,
+              "payload_bytes": 4832428032,
+              "peak_gather_entries": 18,
+              "receiver_article_tokens": 16384,
+              "receiver_context_prefill_tokens": 256,
+              "receiver_prefix_tokens": 2,
+              "receiver_question_and_chat_back_tokens": 12,
+              "receiver_suffix_tokens": 268,
+              "repair_note": "anchor is exact native; replay attends to the hybrid prefix",
+              "replay_tokens": 256,
+              "replay_tokens_requested": 256,
+              "source_offsets_retained_at_capture": true,
+              "target_native_tokens_total": 270
+            },
+            "payload_bytes": 4832428032,
+            "peak_allocated_bytes": {
+              "cuda:0": 12910938112,
+              "cuda:1": 39559053312
+            },
+            "stages": {
+              "mapping_cache_construction_ms": 133.42802500119433,
+              "receiver_question_to_first_logit_ms": 75.6109050125815,
+              "source_to_target_payload_ms": 13.329248002264649,
+              "tokenization_alignment_ms": 61.89528800314292
+            },
+            "total_ms": 284.2634660191834
+          },
+          {
+            "first_token_argmax": [
+              1784,
+              1784
+            ],
+            "metadata": {
+              "anchor_tokens": 0,
+              "anchor_tokens_requested": 0,
+              "batch_size": 2,
+              "cache_prefix_tokens": 16130,
+              "gather_count": 72,
+              "mapped_context_tokens": 16128,
+              "payload_bytes": 4832428032,
+              "peak_gather_entries": 18,
+              "receiver_article_tokens": 16384,
+              "receiver_context_prefill_tokens": 256,
+              "receiver_prefix_tokens": 2,
+              "receiver_question_and_chat_back_tokens": 12,
+              "receiver_suffix_tokens": 268,
+              "repair_note": "anchor is exact native; replay attends to the hybrid prefix",
+              "replay_tokens": 256,
+              "replay_tokens_requested": 256,
+              "source_offsets_retained_at_capture": true,
+              "target_native_tokens_total": 270
+            },
+            "payload_bytes": 4832428032,
+            "peak_allocated_bytes": {
+              "cuda:0": 12910938112,
+              "cuda:1": 39559053312
+            },
+            "stages": {
+              "mapping_cache_construction_ms": 132.79361301101744,
+              "receiver_question_to_first_logit_ms": 75.64005994936451,
+              "source_to_target_payload_ms": 13.302057981491089,
+              "tokenization_alignment_ms": 62.274894036818296
+            },
+            "total_ms": 284.01062497869134
+          },
+          {
+            "first_token_argmax": [
+              1784,
+              1784
+            ],
+            "metadata": {
+              "anchor_tokens": 0,
+              "anchor_tokens_requested": 0,
+              "batch_size": 2,
+              "cache_prefix_tokens": 16130,
+              "gather_count": 72,
+              "mapped_context_tokens": 16128,
+              "payload_bytes": 4832428032,
+              "peak_gather_entries": 18,
+              "receiver_article_tokens": 16384,
+              "receiver_context_prefill_tokens": 256,
+              "receiver_prefix_tokens": 2,
+              "receiver_question_and_chat_back_tokens": 12,
+              "receiver_suffix_tokens": 268,
+              "repair_note": "anchor is exact native; replay attends to the hybrid prefix",
+              "replay_tokens": 256,
+              "replay_tokens_requested": 256,
+              "source_offsets_retained_at_capture": true,
+              "target_native_tokens_total": 270
+            },
+            "payload_bytes": 4832428032,
+            "peak_allocated_bytes": {
+              "cuda:0": 12910938112,
+              "cuda:1": 39559053312
+            },
+            "stages": {
+              "mapping_cache_construction_ms": 132.7130269492045,
+              "receiver_question_to_first_logit_ms": 75.7339249830693,
+              "source_to_target_payload_ms": 13.345258019398898,
+              "tokenization_alignment_ms": 62.1240499895066
+            },
+            "total_ms": 283.9162599411793
+          }
+        ]
+      },
+      "speedup_vs_native": {
+        "fresh_selected": 1.4363185562127796,
+        "optimized_base": 8.304050341026512,
+        "original_transfer": 6.342335917534252,
+        "selected": 7.265983176331366
+      }
+    },
+    {
+      "context_tokens": 32768,
+      "control": {
+        "cache_elements_checked": 5369036800,
+        "exact_cache": true,
+        "exact_logits": true,
+        "max_logit_delta": 0.0,
+        "metadata": {
+          "anchor_tokens": 0,
+          "anchor_tokens_requested": 0,
+          "batch_size": 2,
+          "cache_prefix_tokens": 32770,
+          "gather_count": 72,
+          "mapped_context_tokens": 32768,
+          "payload_bytes": 9691693056,
+          "peak_gather_entries": 18,
+          "receiver_article_tokens": 32768,
+          "receiver_context_prefill_tokens": 0,
+          "receiver_prefix_tokens": 2,
+          "receiver_question_and_chat_back_tokens": 12,
+          "receiver_suffix_tokens": 12,
+          "repair_note": "anchor is exact native; replay attends to the hybrid prefix",
+          "replay_tokens": 0,
+          "replay_tokens_requested": 0,
+          "source_offsets_retained_at_capture": true,
+          "target_native_tokens_total": 14
+        }
+      },
+      "medians": {
+        "fresh_selected": {
+          "first_token_argmax": [
+            1784,
+            1784
+          ],
+          "metadata": {
+            "anchor_tokens": 0,
+            "anchor_tokens_requested": 0,
+            "batch_size": 2,
+            "cache_prefix_tokens": 32514,
+            "gather_count": 72,
+            "mapped_context_tokens": 32512,
+            "payload_bytes": 9691693056,
+            "peak_gather_entries": 18,
+            "receiver_article_tokens": 32768,
+            "receiver_context_prefill_tokens": 256,
+            "receiver_prefix_tokens": 2,
+            "receiver_question_and_chat_back_tokens": 12,
+            "receiver_suffix_tokens": 268,
+            "repair_note": "anchor is exact native; replay attends to the hybrid prefix",
+            "replay_tokens": 256,
+            "replay_tokens_requested": 256,
+            "source_offsets_retained_at_capture": true,
+            "target_native_tokens_total": 270
+          },
+          "payload_bytes": 9691693056,
+          "peak_allocated_bytes": {
+            "cuda:0": 32662467072,
+            "cuda:1": 50810830848
+          },
+          "stages": {
+            "fresh_source_tokenization_prefill_ms": 3149.3717249832116,
+            "mapping_cache_construction_ms": 235.5486509623006,
+            "receiver_question_to_first_logit_ms": 119.8456939891912,
+            "source_to_target_payload_ms": 25.595422950573266,
+            "tokenization_alignment_ms": 130.05144702037796
+          },
+          "total_ms": 3660.4129399056546
+        },
+        "native": {
+          "first_token_argmax": [
+            1784,
+            1784
+          ],
+          "peak_allocated_bytes": {
+            "cuda:0": 17770203136,
+            "cuda:1": 37581612032
+          },
+          "stages": {
+            "native_prefill_to_first_logit_ms": 5029.032802034635,
+            "tokenization_template_ms": 103.41508802957833
+          },
+          "total_ms": 5132.447890064213
+        },
+        "optimized_base": {
+          "first_token_argmax": [
+            1784,
+            1784
+          ],
+          "metadata": {
+            "anchor_tokens": 0,
+            "anchor_tokens_requested": 0,
+            "batch_size": 2,
+            "cache_prefix_tokens": 32770,
+            "gather_count": 72,
+            "mapped_context_tokens": 32768,
+            "payload_bytes": 9691693056,
+            "peak_gather_entries": 18,
+            "receiver_article_tokens": 32768,
+            "receiver_context_prefill_tokens": 0,
+            "receiver_prefix_tokens": 2,
+            "receiver_question_and_chat_back_tokens": 12,
+            "receiver_suffix_tokens": 12,
+            "repair_note": "anchor is exact native; replay attends to the hybrid prefix",
+            "replay_tokens": 0,
+            "replay_tokens_requested": 0,
+            "source_offsets_retained_at_capture": true,
+            "target_native_tokens_total": 14
+          },
+          "payload_bytes": 9691693056,
+          "peak_allocated_bytes": {
+            "cuda:0": 17770203136,
+            "cuda:1": 50910709760
+          },
+          "stages": {
+            "mapping_cache_construction_ms": 237.15525097213686,
+            "receiver_question_to_first_logit_ms": 58.47731401445344,
+            "source_to_target_payload_ms": 25.603916961699724,
+            "tokenization_alignment_ms": 124.92776598082855
+          },
+          "total_ms": 446.1642479291186
+        },
+        "original_transfer": {
+          "first_token_argmax": [
+            1784,
+            1784
+          ],
+          "payload_bytes": 9691693056,
+          "peak_allocated_bytes": {
+            "cuda:0": 17770203136,
+            "cuda:1": 50071586816
+          },
+          "stages": {
+            "mapping_cache_construction_ms": 280.57438001269475,
+            "receiver_question_to_first_logit_ms": 58.619290008209646,
+            "source_to_target_payload_ms": 25.60113195795566,
+            "tokenization_alignment_ms": 234.83967501670122
+          },
+          "total_ms": 599.6344769955613
+        },
+        "selected": {
+          "first_token_argmax": [
+            1784,
+            1784
+          ],
+          "metadata": {
+            "anchor_tokens": 0,
+            "anchor_tokens_requested": 0,
+            "batch_size": 2,
+            "cache_prefix_tokens": 32514,
+            "gather_count": 72,
+            "mapped_context_tokens": 32512,
+            "payload_bytes": 9691693056,
+            "peak_gather_entries": 18,
+            "receiver_article_tokens": 32768,
+            "receiver_context_prefill_tokens": 256,
+            "receiver_prefix_tokens": 2,
+            "receiver_question_and_chat_back_tokens": 12,
+            "receiver_suffix_tokens": 268,
+            "repair_note": "anchor is exact native; replay attends to the hybrid prefix",
+            "replay_tokens": 256,
+            "replay_tokens_requested": 256,
+            "source_offsets_retained_at_capture": true,
+            "target_native_tokens_total": 270
+          },
+          "payload_bytes": 9691693056,
+          "peak_allocated_bytes": {
+            "cuda:0": 17770203136,
+            "cuda:1": 50810830848
+          },
+          "stages": {
+            "mapping_cache_construction_ms": 235.6514769489877,
+            "receiver_question_to_first_logit_ms": 119.74877398461103,
+            "source_to_target_payload_ms": 25.603184010833502,
+            "tokenization_alignment_ms": 124.42250800086185
+          },
+          "total_ms": 505.4259429452941
+        }
+      },
+      "native_control": {
+        "backend": "flash_attention_2",
+        "batch_size": 2,
+        "dtype": "torch.bfloat16",
+        "expected_final_cache_length": 32782,
+        "expected_prefix_cache_length": 32770,
+        "gates": {
+          "exact_cache_lengths": true,
+          "max_logit_delta_max": 0.5,
+          "mean_full_vocab_kl_max": 0.01,
+          "suffix_wide_exact_argmax": true
+        },
+        "max_logit_delta": 0.0,
+        "mean_full_vocab_kl": 0.0,
+        "native_final_cache_length": 32782,
+        "native_prefix_cache_length": 32770,
+        "passed": true,
+        "receiver_article_tokens": 32768,
+        "reconstructed_final_cache_length": 32782,
+        "reconstructed_prefix_cache_length": 32770,
+        "reference": "native split prefix_cache followed by identical suffix_logits shape",
+        "suffix_tokens": 12,
+        "suffix_wide_exact_argmax": true
+      },
+      "runs": {
+        "fresh_selected": [
+          {
+            "first_token_argmax": [
+              1784,
+              1784
+            ],
+            "metadata": {
+              "anchor_tokens": 0,
+              "anchor_tokens_requested": 0,
+              "batch_size": 2,
+              "cache_prefix_tokens": 32514,
+              "gather_count": 72,
+              "mapped_context_tokens": 32512,
+              "payload_bytes": 9691693056,
+              "peak_gather_entries": 18,
+              "receiver_article_tokens": 32768,
+              "receiver_context_prefill_tokens": 256,
+              "receiver_prefix_tokens": 2,
+              "receiver_question_and_chat_back_tokens": 12,
+              "receiver_suffix_tokens": 268,
+              "repair_note": "anchor is exact native; replay attends to the hybrid prefix",
+              "replay_tokens": 256,
+              "replay_tokens_requested": 256,
+              "source_offsets_retained_at_capture": true,
+              "target_native_tokens_total": 270
+            },
+            "payload_bytes": 9691693056,
+            "peak_allocated_bytes": {
+              "cuda:0": 32662467072,
+              "cuda:1": 50810830848
+            },
+            "stages": {
+              "fresh_source_tokenization_prefill_ms": 3146.104753948748,
+              "mapping_cache_construction_ms": 235.49670004285872,
+              "receiver_question_to_first_logit_ms": 120.13155297609046,
+              "source_to_target_payload_ms": 25.620797008741647,
+              "tokenization_alignment_ms": 130.49460400361568
+            },
+            "total_ms": 3657.8484079800546
+          },
+          {
+            "first_token_argmax": [
+              1784,
+              1784
+            ],
+            "metadata": {
+              "anchor_tokens": 0,
+              "anchor_tokens_requested": 0,
+              "batch_size": 2,
+              "cache_prefix_tokens": 32514,
+              "gather_count": 72,
+              "mapped_context_tokens": 32512,
+              "payload_bytes": 9691693056,
+              "peak_gather_entries": 18,
+              "receiver_article_tokens": 32768,
+              "receiver_context_prefill_tokens": 256,
+              "receiver_prefix_tokens": 2,
+              "receiver_question_and_chat_back_tokens": 12,
+              "receiver_suffix_tokens": 268,
+              "repair_note": "anchor is exact native; replay attends to the hybrid prefix",
+              "replay_tokens": 256,
+              "replay_tokens_requested": 256,
+              "source_offsets_retained_at_capture": true,
+              "target_native_tokens_total": 270
+            },
+            "payload_bytes": 9691693056,
+            "peak_allocated_bytes": {
+              "cuda:0": 32662467072,
+              "cuda:1": 50810830848
+            },
+            "stages": {
+              "fresh_source_tokenization_prefill_ms": 3149.3717249832116,
+              "mapping_cache_construction_ms": 235.5486509623006,
+              "receiver_question_to_first_logit_ms": 119.8456939891912,
+              "source_to_target_payload_ms": 25.595422950573266,
+              "tokenization_alignment_ms": 130.05144702037796
+            },
+            "total_ms": 3660.4129399056546
+          },
+          {
+            "first_token_argmax": [
+              1784,
+              1784
+            ],
+            "metadata": {
+              "anchor_tokens": 0,
+              "anchor_tokens_requested": 0,
+              "batch_size": 2,
+              "cache_prefix_tokens": 32514,
+              "gather_count": 72,
+              "mapped_context_tokens": 32512,
+              "payload_bytes": 9691693056,
+              "peak_gather_entries": 18,
+              "receiver_article_tokens": 32768,
+              "receiver_context_prefill_tokens": 256,
+              "receiver_prefix_tokens": 2,
+              "receiver_question_and_chat_back_tokens": 12,
+              "receiver_suffix_tokens": 268,
+              "repair_note": "anchor is exact native; replay attends to the hybrid prefix",
+              "replay_tokens": 256,
+              "replay_tokens_requested": 256,
+              "source_offsets_retained_at_capture": true,
+              "target_native_tokens_total": 270
+            },
+            "payload_bytes": 9691693056,
+            "peak_allocated_bytes": {
+              "cuda:0": 32662467072,
+              "cuda:1": 50810830848
+            },
+            "stages": {
+              "fresh_source_tokenization_prefill_ms": 3148.119666031562,
+              "mapping_cache_construction_ms": 235.8209919766523,
+              "receiver_question_to_first_logit_ms": 119.8132389690727,
+              "source_to_target_payload_ms": 25.614509999286383,
+              "tokenization_alignment_ms": 132.1554870228283
+            },
+            "total_ms": 3661.5238939994015
+          }
+        ],
+        "native": [
+          {
+            "first_token_argmax": [
+              1784,
+              1784
+            ],
+            "peak_allocated_bytes": {
+              "cuda:0": 17770203136,
+              "cuda:1": 37581612032
+            },
+            "stages": {
+              "native_prefill_to_first_logit_ms": 5029.032802034635,
+              "tokenization_template_ms": 103.41508802957833
+            },
+            "total_ms": 5132.447890064213
+          },
+          {
+            "first_token_argmax": [
+              1784,
+              1784
+            ],
+            "peak_allocated_bytes": {
+              "cuda:0": 17770203136,
+              "cuda:1": 37581612032
+            },
+            "stages": {
+              "native_prefill_to_first_logit_ms": 5033.783594961278,
+              "tokenization_template_ms": 101.77152894902974
+            },
+            "total_ms": 5135.555123910308
+          },
+          {
+            "first_token_argmax": [
+              1784,
+              1784
+            ],
+            "peak_allocated_bytes": {
+              "cuda:0": 17770203136,
+              "cuda:1": 37581612032
+            },
+            "stages": {
+              "native_prefill_to_first_logit_ms": 5028.69513904443,
+              "tokenization_template_ms": 103.63948001759127
+            },
+            "total_ms": 5132.334619062021
+          }
+        ],
+        "optimized_base": [
+          {
+            "first_token_argmax": [
+              1784,
+              1784
+            ],
+            "metadata": {
+              "anchor_tokens": 0,
+              "anchor_tokens_requested": 0,
+              "batch_size": 2,
+              "cache_prefix_tokens": 32770,
+              "gather_count": 72,
+              "mapped_context_tokens": 32768,
+              "payload_bytes": 9691693056,
+              "peak_gather_entries": 18,
+              "receiver_article_tokens": 32768,
+              "receiver_context_prefill_tokens": 0,
+              "receiver_prefix_tokens": 2,
+              "receiver_question_and_chat_back_tokens": 12,
+              "receiver_suffix_tokens": 12,
+              "repair_note": "anchor is exact native; replay attends to the hybrid prefix",
+              "replay_tokens": 0,
+              "replay_tokens_requested": 0,
+              "source_offsets_retained_at_capture": true,
+              "target_native_tokens_total": 14
+            },
+            "payload_bytes": 9691693056,
+            "peak_allocated_bytes": {
+              "cuda:0": 17770203136,
+              "cuda:1": 50910709760
+            },
+            "stages": {
+              "mapping_cache_construction_ms": 237.1560559840873,
+              "receiver_question_to_first_logit_ms": 58.66405100096017,
+              "source_to_target_payload_ms": 25.573582970537245,
+              "tokenization_alignment_ms": 124.96999802533537
+            },
+            "total_ms": 446.3636879809201
+          },
+          {
+            "first_token_argmax": [
+              1784,
+              1784
+            ],
+            "metadata": {
+              "anchor_tokens": 0,
+              "anchor_tokens_requested": 0,
+              "batch_size": 2,
+              "cache_prefix_tokens": 32770,
+              "gather_count": 72,
+              "mapped_context_tokens": 32768,
+              "payload_bytes": 9691693056,
+              "peak_gather_entries": 18,
+              "receiver_article_tokens": 32768,
+              "receiver_context_prefill_tokens": 0,
+              "receiver_prefix_tokens": 2,
+              "receiver_question_and_chat_back_tokens": 12,
+              "receiver_suffix_tokens": 12,
+              "repair_note": "anchor is exact native; replay attends to the hybrid prefix",
+              "replay_tokens": 0,
+              "replay_tokens_requested": 0,
+              "source_offsets_retained_at_capture": true,
+              "target_native_tokens_total": 14
+            },
+            "payload_bytes": 9691693056,
+            "peak_allocated_bytes": {
+              "cuda:0": 17770203136,
+              "cuda:1": 50910709760
+            },
+            "stages": {
+              "mapping_cache_construction_ms": 236.85992596438155,
+              "receiver_question_to_first_logit_ms": 58.578186959493905,
+              "source_to_target_payload_ms": 25.61166399391368,
+              "tokenization_alignment_ms": 125.08586602052674
+            },
+            "total_ms": 446.13564293831587
+          },
+          {
+            "first_token_argmax": [
+              1784,
+              1784
+            ],
+            "metadata": {
+              "anchor_tokens": 0,
+              "anchor_tokens_requested": 0,
+              "batch_size": 2,
+              "cache_prefix_tokens": 32770,
+              "gather_count": 72,
+              "mapped_context_tokens": 32768,
+              "payload_bytes": 9691693056,
+              "peak_gather_entries": 18,
+              "receiver_article_tokens": 32768,
+              "receiver_context_prefill_tokens": 0,
+              "receiver_prefix_tokens": 2,
+              "receiver_question_and_chat_back_tokens": 12,
+              "receiver_suffix_tokens": 12,
+              "repair_note": "anchor is exact native; replay attends to the hybrid prefix",
+              "replay_tokens": 0,
+              "replay_tokens_requested": 0,
+              "source_offsets_retained_at_capture": true,
+              "target_native_tokens_total": 14
+            },
+            "payload_bytes": 9691693056,
+            "peak_allocated_bytes": {
+              "cuda:0": 17770203136,
+              "cuda:1": 50910709760
+            },
+            "stages": {
+              "mapping_cache_construction_ms": 237.15525097213686,
+              "receiver_question_to_first_logit_ms": 58.47731401445344,
+              "source_to_target_payload_ms": 25.603916961699724,
+              "tokenization_alignment_ms": 124.92776598082855
+            },
+            "total_ms": 446.1642479291186
+          }
+        ],
+        "original_transfer": [
+          {
+            "first_token_argmax": [
+              1784,
+              1784
+            ],
+            "payload_bytes": 9691693056,
+            "peak_allocated_bytes": {
+              "cuda:0": 17770203136,
+              "cuda:1": 50071586816
+            },
+            "stages": {
+              "mapping_cache_construction_ms": 280.3706819540821,
+              "receiver_question_to_first_logit_ms": 58.477069018408656,
+              "source_to_target_payload_ms": 25.594068982172757,
+              "tokenization_alignment_ms": 239.58092997781932
+            },
+            "total_ms": 604.0227499324828
+          },
+          {
+            "first_token_argmax": [
+              1784,
+              1784
+            ],
+            "payload_bytes": 9691693056,
+            "peak_allocated_bytes": {
+              "cuda:0": 17770203136,
+              "cuda:1": 50071586816
+            },
+            "stages": {
+              "mapping_cache_construction_ms": 280.57438001269475,
+              "receiver_question_to_first_logit_ms": 58.619290008209646,
+              "source_to_target_payload_ms": 25.60113195795566,
+              "tokenization_alignment_ms": 234.83967501670122
+            },
+            "total_ms": 599.6344769955613
+          },
+          {
+            "first_token_argmax": [
+              1784,
+              1784
+            ],
+            "payload_bytes": 9691693056,
+            "peak_allocated_bytes": {
+              "cuda:0": 17770203136,
+              "cuda:1": 50071586816
+            },
+            "stages": {
+              "mapping_cache_construction_ms": 281.0387149802409,
+              "receiver_question_to_first_logit_ms": 58.560781995765865,
+              "source_to_target_payload_ms": 25.59122396633029,
+              "tokenization_alignment_ms": 234.18850096641108
+            },
+            "total_ms": 599.3792219087481
+          }
+        ],
+        "selected": [
+          {
+            "first_token_argmax": [
+              1784,
+              1784
+            ],
+            "metadata": {
+              "anchor_tokens": 0,
+              "anchor_tokens_requested": 0,
+              "batch_size": 2,
+              "cache_prefix_tokens": 32514,
+              "gather_count": 72,
+              "mapped_context_tokens": 32512,
+              "payload_bytes": 9691693056,
+              "peak_gather_entries": 18,
+              "receiver_article_tokens": 32768,
+              "receiver_context_prefill_tokens": 256,
+              "receiver_prefix_tokens": 2,
+              "receiver_question_and_chat_back_tokens": 12,
+              "receiver_suffix_tokens": 268,
+              "repair_note": "anchor is exact native; replay attends to the hybrid prefix",
+              "replay_tokens": 256,
+              "replay_tokens_requested": 256,
+              "source_offsets_retained_at_capture": true,
+              "target_native_tokens_total": 270
+            },
+            "payload_bytes": 9691693056,
+            "peak_allocated_bytes": {
+              "cuda:0": 17770203136,
+              "cuda:1": 50810830848
+            },
+            "stages": {
+              "mapping_cache_construction_ms": 235.6514769489877,
+              "receiver_question_to_first_logit_ms": 119.74877398461103,
+              "source_to_target_payload_ms": 25.603184010833502,
+              "tokenization_alignment_ms": 124.42250800086185
+            },
+            "total_ms": 505.4259429452941
+          },
+          {
+            "first_token_argmax": [
+              1784,
+              1784
+            ],
+            "metadata": {
+              "anchor_tokens": 0,
+              "anchor_tokens_requested": 0,
+              "batch_size": 2,
+              "cache_prefix_tokens": 32514,
+              "gather_count": 72,
+              "mapped_context_tokens": 32512,
+              "payload_bytes": 9691693056,
+              "peak_gather_entries": 18,
+              "receiver_article_tokens": 32768,
+              "receiver_context_prefill_tokens": 256,
+              "receiver_prefix_tokens": 2,
+              "receiver_question_and_chat_back_tokens": 12,
+              "receiver_suffix_tokens": 268,
+              "repair_note": "anchor is exact native; replay attends to the hybrid prefix",
+              "replay_tokens": 256,
+              "replay_tokens_requested": 256,
+              "source_offsets_retained_at_capture": true,
+              "target_native_tokens_total": 270
+            },
+            "payload_bytes": 9691693056,
+            "peak_allocated_bytes": {
+              "cuda:0": 17770203136,
+              "cuda:1": 50810830848
+            },
+            "stages": {
+              "mapping_cache_construction_ms": 234.85471599269658,
+              "receiver_question_to_first_logit_ms": 119.73171000136063,
+              "source_to_target_payload_ms": 25.595012994017452,
+              "tokenization_alignment_ms": 123.64599702414125
+            },
+            "total_ms": 503.8274360122159
+          },
+          {
+            "first_token_argmax": [
+              1784,
+              1784
+            ],
+            "metadata": {
+              "anchor_tokens": 0,
+              "anchor_tokens_requested": 0,
+              "batch_size": 2,
+              "cache_prefix_tokens": 32514,
+              "gather_count": 72,
+              "mapped_context_tokens": 32512,
+              "payload_bytes": 9691693056,
+              "peak_gather_entries": 18,
+              "receiver_article_tokens": 32768,
+              "receiver_context_prefill_tokens": 256,
+              "receiver_prefix_tokens": 2,
+              "receiver_question_and_chat_back_tokens": 12,
+              "receiver_suffix_tokens": 268,
+              "repair_note": "anchor is exact native; replay attends to the hybrid prefix",
+              "replay_tokens": 256,
+              "replay_tokens_requested": 256,
+              "source_offsets_retained_at_capture": true,
+              "target_native_tokens_total": 270
+            },
+            "payload_bytes": 9691693056,
+            "peak_allocated_bytes": {
+              "cuda:0": 17770203136,
+              "cuda:1": 50810830848
+            },
+            "stages": {
+              "mapping_cache_construction_ms": 235.2156169945374,
+              "receiver_question_to_first_logit_ms": 120.06165296770632,
+              "source_to_target_payload_ms": 25.580857996828854,
+              "tokenization_alignment_ms": 124.83978999080136
+            },
+            "total_ms": 505.69791794987395
+          }
+        ]
+      },
+      "speedup_vs_native": {
+        "fresh_selected": 1.4021499689585568,
+        "optimized_base": 11.503494316020582,
+        "original_transfer": 8.55929418164894,
+        "selected": 10.1546981545024
+      }
+    }
+  ],
+  "models": {
+    "matched_identity": {
+      "expected_framing_protocol": {
+        "back": [
+          4
+        ],
+        "front": [
+          1,
+          3
+        ],
+        "plain_text": false,
+        "separator": "\n\n"
+      },
+      "matched": true,
+      "protocol": {
+        "back": [
+          4
+        ],
+        "front": [
+          1,
+          3
+        ],
+        "plain_text": false,
+        "separator": "\n\n"
+      },
+      "receiver": {
+        "commit_hash": "62fe147ff09274aafff903249ac86f3e6c827a85",
+        "kv_width": 1024,
+        "layers": 40,
+        "model_type": "mistral3",
+        "name_or_path": "/home/ubuntu/.cache/huggingface/hub/models--mistralai--Ministral-3-14B-Instruct-2512-BF16/snapshots/62fe147ff09274aafff903249ac86f3e6c827a85",
+        "resolved_path": "/home/ubuntu/.cache/huggingface/hub/models--mistralai--Ministral-3-14B-Instruct-2512-BF16/snapshots/62fe147ff09274aafff903249ac86f3e6c827a85",
+        "weight_files": [
+          {
+            "bytes": 27890132928,
+            "mtime_ns": 1791495962069986982,
+            "path": "consolidated.safetensors"
+          },
+          {
+            "bytes": 4925537056,
+            "mtime_ns": 1791495937716501995,
+            "path": "model-00001-of-00006.safetensors"
+          },
+          {
+            "bytes": 4865565920,
+            "mtime_ns": 1791495943498379724,
+            "path": "model-00002-of-00006.safetensors"
+          },
+          {
+            "bytes": 4865565968,
+            "mtime_ns": 1791495951134218245,
+            "path": "model-00003-of-00006.safetensors"
+          },
+          {
+            "bytes": 4865565968,
+            "mtime_ns": 1791495952545188407,
+            "path": "model-00004-of-00006.safetensors"
+          },
+          {
+            "bytes": 4865565968,
+            "mtime_ns": 1791495944781352592,
+            "path": "model-00005-of-00006.safetensors"
+          },
+          {
+            "bytes": 3502340328,
+            "mtime_ns": 1791495942602398671,
+            "path": "model-00006-of-00006.safetensors"
+          }
+        ]
+      },
+      "sender": {
+        "commit_hash": "1cfa9a7208912126459214e8b04321603b3df60c",
+        "kv_width": 1024,
+        "layers": 36,
+        "model_type": "qwen3",
+        "name_or_path": "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-4B/snapshots/1cfa9a7208912126459214e8b04321603b3df60c",
+        "resolved_path": "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-4B/snapshots/1cfa9a7208912126459214e8b04321603b3df60c",
+        "weight_files": [
+          {
+            "bytes": 3957900840,
+            "mtime_ns": 1791495921346848436,
+            "path": "model-00001-of-00003.safetensors"
+          },
+          {
+            "bytes": 3987450520,
+            "mtime_ns": 1791495919706883168,
+            "path": "model-00002-of-00003.safetensors"
+          },
+          {
+            "bytes": 99630640,
+            "mtime_ns": 1791495914188000049,
+            "path": "model-00003-of-00003.safetensors"
+          }
+        ]
+      }
+    },
+    "models": {
+      "receiver_backend": "flash_attention_2",
+      "receiver_dtype": "torch.bfloat16",
+      "source_backend": "flash_attention_2",
+      "source_dtype": "torch.bfloat16"
+    }
+  },
+  "selected": "replay256",
+  "selection": {
+    "bytes": 437,
+    "path": "/home/ubuntu/kv-transfer-iteration-20261011/runs/development-v002/selection.json",
+    "sha256": "23a7056bd14112dbc637b12292e48f1cc62e8f70ecd87ab26c30d6430b5f500a"
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "passed": true,
+  "preparation_note": "all files committed before datasets streaming worker failed during Python interpreter shutdown; hashes and complete case separation independently verified",
+  "overlap_guard_clarification": "source IDs and exact normalized contexts plus 64-word reference windows sampled every 32 words"
+}

@@ -1,0 +1,146 @@
+{
+  "recorded_at": "2026-10-14T00:20:42.054506+00:00",
+  "host": "ubuntu@68.209.73.165",
+  "attempt": "source64-v001-lily-cachepath-20261014T001718Z",
+  "snapshot": "source64-lily-snapshot-20261014T001959127966Z.json",
+  "source": "Qwen/Qwen3-8B",
+  "source_revision": "b968826d9c46dd6066d109eabc6255188de91218",
+  "source_only": true,
+  "development_only": true,
+  "transfer_validated": false,
+  "computationally_complete": true,
+  "source64_quality_established": false,
+  "placement": {
+    "physical_gpu": 0,
+    "gpu_uuid": "GPU-960126d8-8a7b-27c2-c572-a0d4c94bec60",
+    "device": "NVIDIA H100 80GB HBM3",
+    "dtype": "bfloat16",
+    "attention": "sdpa"
+  },
+  "transport": "none; source-native execution entirely on one GPU",
+  "budgets": {
+    "32768": {
+      "summary": {
+        "notice": "development-only source-native feasibility; NOT a transfer pass",
+        "transfer_pass": false,
+        "requested": 12,
+        "recorded": 12,
+        "scored": 12,
+        "correct": 10,
+        "accuracy_scored": 0.8333333333333334,
+        "correct_fraction_of_all_requested": 0.8333333333333334,
+        "errors": 0,
+        "invalid": 0,
+        "terminated": 12
+      },
+      "by_task": {
+        "lookup": {
+          "correct": 3,
+          "total": 4
+        },
+        "composition": {
+          "correct": 4,
+          "total": 4
+        },
+        "prose": {
+          "correct": 3,
+          "total": 4
+        }
+      },
+      "prompt_tokens_min": 32640,
+      "prompt_tokens_max": 32678,
+      "peak_allocated_GiB": 23.032485008239746,
+      "peak_reserved_GiB": 23.619140625,
+      "median_case_elapsed_seconds": 2.3406223640195094,
+      "model_load_seconds": 16.03609610698186,
+      "rope": {
+        "rope_theta": 1000000,
+        "rope_type": "default"
+      },
+      "config_sha256": "809ac62ee494d6f7503ce98b3e4f1e807f714cb8a9be9e9ad7751cd30ba68aeb",
+      "freeze_verification": {
+        "trainable_parameters": 0,
+        "total_parameters": 8190735360,
+        "training": false
+      },
+      "all_full_prefills_verified": true,
+      "all_inputs_hash_verified": true,
+      "all_logits_finite": true,
+      "all_terminated_eos": true,
+      "wrong_case_indices": [
+        10008,
+        10009
+      ]
+    },
+    "65536": {
+      "summary": {
+        "notice": "development-only source-native feasibility; NOT a transfer pass",
+        "transfer_pass": false,
+        "requested": 12,
+        "recorded": 12,
+        "scored": 12,
+        "correct": 3,
+        "accuracy_scored": 0.25,
+        "correct_fraction_of_all_requested": 0.25,
+        "errors": 0,
+        "invalid": 0,
+        "terminated": 12
+      },
+      "by_task": {
+        "lookup": {
+          "correct": 1,
+          "total": 4
+        },
+        "composition": {
+          "correct": 0,
+          "total": 4
+        },
+        "prose": {
+          "correct": 2,
+          "total": 4
+        }
+      },
+      "prompt_tokens_min": 65419,
+      "prompt_tokens_max": 65453,
+      "peak_allocated_GiB": 30.800257682800293,
+      "peak_reserved_GiB": 31.95703125,
+      "median_case_elapsed_seconds": 6.16081819444662,
+      "model_load_seconds": 3.1024718809640035,
+      "rope": {
+        "rope_type": "yarn",
+        "factor": 2.0,
+        "original_max_position_embeddings": 32768,
+        "rope_theta": 1000000
+      },
+      "config_sha256": "a97baa6497120c182c23a66a09489df51636f52a8120b9b16095d6ffac402623",
+      "freeze_verification": {
+        "trainable_parameters": 0,
+        "total_parameters": 8190735360,
+        "training": false
+      },
+      "all_full_prefills_verified": true,
+      "all_inputs_hash_verified": true,
+      "all_logits_finite": true,
+      "all_terminated_eos": true,
+      "wrong_case_indices": [
+        10000,
+        10001,
+        10004,
+        10005,
+        10006,
+        10007,
+        10008,
+        10009,
+        10010
+      ]
+    }
+  },
+  "scope_limits": [
+    "12 synthetic development cases per budget, including templated prose; no natural-document benchmark",
+    "Different generated cases at each budget; not a paired causal ablation of YaRN",
+    "Per-case elapsed time includes full answer generation and cleanup; excludes model loading and input preparation",
+    "No receiver, translated cache, cache reconstruction, cold-source-inclusive handoff or warm-handoff timing was evaluated"
+  ],
+  "gpu_released": true,
+  "remote_cpu_tests_passed": 27
+}

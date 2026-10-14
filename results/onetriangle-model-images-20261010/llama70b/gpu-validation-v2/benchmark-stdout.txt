@@ -1,0 +1,8 @@
+{
+  "case_count": 6,
+  "median_http_ms": {
+    "native": 5964.907304383814,
+    "optimized": 2943.6435541138053
+  },
+  "native_over_optimized_ratio": 2.0263687483655173
+}

@@ -1,0 +1,21 @@
+{
+  "absolute_difference": 3.469446951953614e-18,
+  "corrected_source_sha256": "2a9064287c5e3d51fe15c3bdec9d56e5c4092df5f2eb2c5c06c536e35ef60708",
+  "correction": "Accept only exact adjacent floats for paired standard error; retain exact comparisons for scores, means, bootstrap intervals, identities and protocol.",
+  "difference_ulps": 1,
+  "field": "mapped_minus_native.item_standard_error",
+  "gpu_jobs_relaunched": false,
+  "local_python": "3.11.4",
+  "local_value": 0.016527604418921493,
+  "original_failure": "results/paper-replication-20261008/.kvlingo-completion-staging-sbcw4ctu/failure.json",
+  "original_failure_sha256": "f4eda82ab91bdb9d5c51d48a328d0133e4ffb0878f7e59e949dda12a6d52859b",
+  "original_source_sha256": "f5f07687efb0fc616ce4fd9cceee3f35c66851cce481f8481ccdcc77288f6f6b",
+  "remote_artifacts_modified": false,
+  "remote_python": "3.10.12",
+  "remote_value": 0.01652760441892149,
+  "resolved": true,
+  "schema": "kvlingo-collector-recovery.v1",
+  "successful_collection_receipt": "kvlingo-completion-v001/receipt.json",
+  "successful_collection_receipt_sha256": "6ba17cbfa51de8728d714e0bf288d05a7d14fe0aa46e57a542406e24de8b631a",
+  "tests": "4 focused collector tests passed; Ruff passed; independent review passed."
+}

@@ -1,0 +1,24 @@
+{
+  "pid": 1923781,
+  "supervisor_pid": 1923776,
+  "gpus": [
+    1
+  ],
+  "command": [
+    "/home/ubuntu/kv-paper-replication-20261008/runtime/bin/python",
+    "-u",
+    "/home/ubuntu/kv-paper-replication-20261008/native-generate-v001/verify_arc_native_generate.py",
+    "--target-model",
+    "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-1.7B/snapshots/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+    "--cases",
+    "/home/ubuntu/kv-paper-replication-20261008/data/arc-challenge-v002.jsonl",
+    "--predictions",
+    "/home/ubuntu/kv-paper-replication-20261008/runs/kvlingo-paper-seed42-v002/arc-predictions.jsonl",
+    "--benchmark",
+    "/home/ubuntu/kv-paper-replication-20261008/benchmark-v003/benchmark_arc.py",
+    "--output",
+    "/home/ubuntu/kv-paper-replication-20261008/runs/kvlingo-native-generate-v001/conformance.json"
+  ],
+  "started": 1791519786.4306445,
+  "max_hours": 1.0
+}

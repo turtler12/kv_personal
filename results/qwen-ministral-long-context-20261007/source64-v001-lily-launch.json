@@ -1,0 +1,18 @@
+{
+  "host": "ubuntu@68.209.73.165",
+  "time": 1791936900.1683068,
+  "attempt": "source64-v001-lily-20261014T001500Z",
+  "bundle": "source64-v001",
+  "command": [
+    "/usr/bin/python3",
+    "-u",
+    "-c",
+    "from pathlib import Path; from source64_queue import run_queue; run_queue('/home/ubuntu/qwen-ministral-long-context-20261007', 'source64-v001', 'source64-v001-lily-20261014T001500Z', shared_lock=Path('/home/ubuntu/qwen-ministral-long-context-20261007/source64-resource.lock'))"
+  ],
+  "shared_lock": "/home/ubuntu/qwen-ministral-long-context-20261007/source64-resource.lock",
+  "per_gpu_locks": "/tmp/onetriangle-gpu-N.lock",
+  "status": "started",
+  "pid": 67468,
+  "development_only": true,
+  "transfer_validated": false
+}

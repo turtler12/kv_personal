@@ -1,0 +1,90 @@
+{
+  "schema": "dense-latent-independent-replication.v1",
+  "paper": "https://arxiv.org/html/2606.13594v2",
+  "protocol": {
+    "source": "Qwen/Qwen3-8B",
+    "target": "Qwen/Qwen3-4B",
+    "phase1_steps": 30000,
+    "phase2_steps": 2000,
+    "phase1_lr": 0.001,
+    "phase2_lr": 0.0001,
+    "phase1_warmup": 1000,
+    "max_source_tokens": 1024,
+    "max_trace_tokens": 2048,
+    "max_eval_tokens": 2048,
+    "effective_batch": 1,
+    "seed": 20261008,
+    "checkpoint_every": 1000,
+    "dev_every": 1000,
+    "dev_examples": 16,
+    "eval_limit_per_task": 0,
+    "engineering": false,
+    "phase1_loss_reduction": "sum",
+    "phase2_loss_reduction": "sum",
+    "receiver_checkpointing": true
+  },
+  "models": {
+    "Qwen/Qwen3-4B": {
+      "revision": "1cfa9a7208912126459214e8b04321603b3df60c",
+      "path": "/home/ubuntu/dense-latent-replication-20261008/cache/hub/models--Qwen--Qwen3-4B/snapshots/1cfa9a7208912126459214e8b04321603b3df60c",
+      "shared_cache_read_only": false
+    },
+    "Qwen/Qwen3-8B": {
+      "revision": "b968826d9c46dd6066d109eabc6255188de91218",
+      "path": "/home/ubuntu/dense-latent-replication-20261008/pinned-models/Qwen3-8B/b968826d9c46dd6066d109eabc6255188de91218",
+      "shared_cache_read_only": false,
+      "copied_from_pinned_cache": "/dev/shm/onetriangle-qwen-cache/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218"
+    },
+    "Qwen/Qwen3-14B": {
+      "revision": "40c069824f4251a91eefaf281ebe4c544efd3e18",
+      "path": "/home/ubuntu/dense-latent-replication-20261008/cache/hub/models--Qwen--Qwen3-14B/snapshots/40c069824f4251a91eefaf281ebe4c544efd3e18",
+      "shared_cache_read_only": false
+    }
+  },
+  "data_sha256": {
+    "manifest.json": "c8838a70acb8fa939d7f1e80db4bb23cd16a07a3ca1d8ed523a1d05fbc04f747",
+    "eval/arc_challenge.jsonl": "f764ab1de6294796921e8fe23d07663f85ec4eae5116fe0fd3135acdd3ed849a",
+    "eval/gsm8k.jsonl": "659c2d29098e495de2ee64146525423ab3286858265403c4b04155fae3edbda5",
+    "eval/math500.jsonl": "bf00ecfe601bda4b014f371973f6f5b93fb7654a601e1c3bd43b5fcba7e3904c",
+    "eval/medqa.jsonl": "78205ef20be9c20ddbf9ddf3de18c7b6d45b392bdf6ebbcb3ec08be4efcb147d",
+    "eval/mmlu_redux.jsonl": "ac9eff832ed32fc07e7ca2198b022b74e4ee92b066f33fc8f9ff676e154aaf04",
+    "eval/openbookqa.jsonl": "9c4806802d141356881fa0ecf4b7ca3586547a34742824269bbb9cea3cb4cf6a",
+    "exclusions.jsonl": "b9625146b3fb6a91e00d36645cd38d01d67e3263d2f58e1a09461e590c97ad28",
+    "phase1/dev.jsonl": "efb932373dd7d2b5371ed6b4a44bb6943eb0625045724aa16fd2734dfc4bbd89",
+    "phase1/train.jsonl": "8425ad907331436da365eda8875421d5ee0305d38b7b6bab78e04242c3613daf",
+    "phase2/dev.jsonl": "d4dee6593804d7b33c5705a68bd3e1fd727703f50c61b589e7a9758191ed4702",
+    "phase2/train.jsonl": "e18cbc18deac26cd770a0db62237376bb53597e32201882879a4092089b95ae4",
+    "phase2_dev/arc_challenge.jsonl": "960a21d041969df9e47847e0b2d7523e06e2846c2ff9d5a50867fa1ba86e7916",
+    "phase2_dev/gsm8k.jsonl": "ee6e06affe32d06653a7efb8cf8fbc35b37c8601b53d4836005318848b810074",
+    "phase2_dev/math_algebra.jsonl": "df7e4567dbda24892c101ce01b0de2f916bc0da69a2de5013d32ca4f2a3bf8ff",
+    "phase2_train/arc_challenge.jsonl": "66f181087b34129a69bc5614320963c9764c058bb80cb69480825a73f9df2745",
+    "phase2_train/gsm8k.jsonl": "e94159b0c69686c784884ce31d73aa355ce672c575c6ba794307ed1d28739b53",
+    "phase2_train/math_algebra.jsonl": "a3b56a88792f20ba0cc0f087649d2c6fd252bd72b889a8f66b6dc6dc72eb069d"
+  },
+  "versions": {
+    "torch": "2.9.1+cu128",
+    "transformers": "4.57.3",
+    "numpy": "2.2.6",
+    "sympy": "1.14.0"
+  },
+  "implementation_choices": [
+    "batch/optimizer/lengths/prompts not in paper",
+    "sigmoid gates initialized .5",
+    "round-to-even depth mapping",
+    "SDPA BF16, FP32 master adapter",
+    "non-reentrant receiver-layer activation checkpointing during Phase II",
+    "final checkpoint, no test selection"
+  ],
+  "answer_scoring": "strict final extraction; exact rationals and bounded restricted SymPy grammar; not author-grader parity",
+  "source_sha256": {
+    "__init__.py": "718007b6416be276cc6c5fa624d8f3792d28d063356740cac058b2b84302760e",
+    "bootstrap.py": "bef5f59251cfca85c08d001b18e6f052f3cf3189db23eeef1287cfc73e90995b",
+    "campaign.py": "9920c54e52ea5b3db0dc3b892f6f61743aa09864469e45bd68092012afa1855f",
+    "capacity.py": "6e826cbd2b0f7652278b275bfe3896df2b931b1b122fe8e85cc122ea48bb6df3",
+    "data.py": "b2f6254be9f74464f3e9591e02b4d588dc40708951498ea74a5f8338ff8855ae",
+    "modeling.py": "de3dfe9acdcf3c4b03de15b8a7dd843743c85d0e43e6ebc61e50814e4f8ec594",
+    "prepare_data.py": "5d9fec83ea24fafceb58dda68337dd26f6b1d479766e8e923e643e915a3d05df",
+    "runtime.py": "d5212ce65225b773d41e9cbf3ff826e5cbbff44c9e04215b4dc1d69889e7ef53",
+    "train.py": "f204c8dc6fc063e6d8a4720dbcc0651be4e60070701cc082d45bde27fc3f1aa5"
+  }
+}

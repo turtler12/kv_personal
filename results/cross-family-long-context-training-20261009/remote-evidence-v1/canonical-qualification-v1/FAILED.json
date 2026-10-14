@@ -1,0 +1,20 @@
+{
+  "bitwise_equivalence_claimed": false,
+  "canonical_method_only": true,
+  "capacity_verified": false,
+  "diagnostic_only": true,
+  "error_sha256": "211035d3abbfaaa8e8484903122e776512cca730d16e51a669f041d94b39e9f4",
+  "error_type": "AssertionError",
+  "finished": 1791519463.3206685,
+  "legacy_failed_qualification_preserved": true,
+  "legacy_parity_claimed": false,
+  "no_private_input_read": true,
+  "no_public_checkpoint_loaded": true,
+  "numerical_qualification_only": true,
+  "partial_sha256": "2e302f8c28afb007e0b5769b6fb32a8c95cf3fd1c3893bcf8dc3b20c50cde71b",
+  "reservation_sha256": "fa9c41a7f813ef70f2eff99330af1569e78a9d3abdd3fa003ecf0540931e03a7",
+  "schema_version": "long-context-canonical-qualification/v1",
+  "scientific_quality_result": false,
+  "status": "failed",
+  "trajectory_equivalence_claimed": false
+}

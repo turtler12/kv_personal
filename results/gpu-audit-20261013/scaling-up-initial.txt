@@ -1,0 +1,17 @@
+Tue Oct 13 21:43:09 UTC 2026
+index, uuid, name, memory.used [MiB], memory.total [MiB], utilization.gpu [%]
+0, GPU-8d3a1679-5e58-7834-73c1-d0ef88b12fe5, NVIDIA A100-SXM4-40GB, 0 MiB, 40960 MiB, 0 %
+1, GPU-4a042f49-276e-99c4-2b50-91c62e56dc0d, NVIDIA A100-SXM4-40GB, 0 MiB, 40960 MiB, 0 %
+2, GPU-c669c18c-459c-bb22-83d0-a82f50137327, NVIDIA A100-SXM4-40GB, 0 MiB, 40960 MiB, 0 %
+3, GPU-298eee78-71ab-e342-b39d-7b99892ab5b1, NVIDIA A100-SXM4-40GB, 0 MiB, 40960 MiB, 0 %
+4, GPU-a4191744-acc1-918c-b316-cd5446a2060d, NVIDIA A100-SXM4-40GB, 0 MiB, 40960 MiB, 0 %
+5, GPU-f2d4b477-f627-e9dd-4d37-d6f2741ed794, NVIDIA A100-SXM4-40GB, 0 MiB, 40960 MiB, 0 %
+6, GPU-9e60da3b-bece-d6ac-8c2d-66a80853c840, NVIDIA A100-SXM4-40GB, 0 MiB, 40960 MiB, 0 %
+7, GPU-ced177d4-3aa9-90a3-1f32-9d9125d8bf45, NVIDIA A100-SXM4-40GB, 0 MiB, 40960 MiB, 0 %
+gpu_uuid, pid, process_name, used_gpu_memory [MiB]
+   2275       1  412540 /usr/bin/python3 /usr/bin/glances -s -B 127.0.0.1
+   2290       1  412540 /usr/bin/python3 /usr/bin/networkd-dispatcher --run-startup-triggers
+   2526       1  412539 /usr/bin/python3 /usr/share/unattended-upgrades/unattended-upgrade-shutdown --wait-for-signal
+   3181       1  412521 /home/ubuntu/.local/pipx/venvs/jupyter-core/bin/python /home/ubuntu/.local/pipx/venvs/jupyter-core/bin/jupyter-lab --config /home/ubuntu/.jupyter/jupyter_config.py
+ 221477  221395       0 bash -c date -u; nvidia-smi --query-gpu=index,uuid,name,memory.used,memory.total,utilization.gpu --format=csv; nvidia-smi --query-compute-apps=gpu_uuid,pid,process_name,used_gpu_memory --format=csv; ps -eo pid,ppid,etimes,args --width 600 | grep -E "python|supervis|torch|vllm|tmux" | head -80
+ 221484  221477       0 grep -E python|supervis|torch|vllm|tmux

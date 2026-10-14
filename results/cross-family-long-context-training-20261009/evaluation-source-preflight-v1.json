@@ -1,0 +1,9 @@
+{
+  "cuda_visible_devices": "",
+  "exit_code": 0,
+  "gpu_work_launched": false,
+  "scientific_cases_read": false,
+  "source_manifest_sha256": "a57245646a271cbf92d15378dba8cd31460e6498e8195afcacaf734fd4fb143b",
+  "stderr": "",
+  "stdout": "{\"cuda_initialized\": false, \"gpu_work_launched\": false, \"scientific_cases_read\": false, \"source_files\": 110, \"status\": \"cpu_imports_and_source_closure_passed\", \"training_admission_claimed\": false}\n"
+}

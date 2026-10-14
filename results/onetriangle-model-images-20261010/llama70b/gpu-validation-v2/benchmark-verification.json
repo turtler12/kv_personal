@@ -1,0 +1,41 @@
+{
+  "scope": "fresh synthetic document QA smoke; sequential paired resident full-HTTP timing",
+  "measured_rows": 36,
+  "warmup_rows": 12,
+  "correct_rows": 36,
+  "truncated_rows": 0,
+  "output_cap_limited_rows": 0,
+  "median_http_ms": {
+    "native": 5964.907304383814,
+    "optimized": 2943.6435541138053
+  },
+  "native_over_optimized_ratio": 2.0263687483655173,
+  "actual_context_token_counts": [
+    3913,
+    3914,
+    3915,
+    15613,
+    15614,
+    15615
+  ],
+  "image_health_identity": {
+    "ready": true,
+    "runtime": "custom-source-guided-sparse-context",
+    "provider_managed_decoder": false,
+    "source": {
+      "model": "NousResearch/Meta-Llama-3.1-8B-Instruct",
+      "revision": "d10aef7999a2b5ba950ab3974312feeedbfe0b77",
+      "configured_model": "/models/source/models--NousResearch--Meta-Llama-3.1-8B-Instruct/snapshots/d10aef7999a2b5ba950ab3974312feeedbfe0b77",
+      "device": "cuda:0",
+      "dtype": "bfloat16"
+    },
+    "target": {
+      "model": "mlx-community/Llama-3.3-70B-Instruct-bf16",
+      "revision": "7ced2d99aa416177f4a9b582bb1d7f6f45457e44",
+      "configured_model": "/models/target/models--mlx-community--Llama-3.3-70B-Instruct-bf16/snapshots/7ced2d99aa416177f4a9b582bb1d7f6f45457e44",
+      "device": "cuda:1",
+      "weights": "nf4-double-quant",
+      "compute_dtype": "bfloat16"
+    }
+  }
+}

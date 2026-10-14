@@ -1,0 +1,3 @@
+/usr/local/lib/python3.10/dist-packages/bitsandbytes/libbitsandbytes_cpu.so GLIBCXX_3.4.32
+/usr/local/lib/python3.10/dist-packages/bitsandbytes/libbitsandbytes_cuda126.so GLIBCXX_3.4.22
+system GLIBCXX_3.4.30

@@ -1,0 +1,21 @@
+{
+  "time": 1791936140.757797,
+  "supervisor_pid": 3730785,
+  "alive": true,
+  "cmdline": "/usr/bin/python3 -u /home/ubuntu/qwen-ministral-long-context-20261007/source64-v001/source64_queue.py --root /home/ubuntu/qwen-ministral-long-context-20261007 --bundle source64-v001 --attempt source64-v001-20261013T234649Z ",
+  "status": {
+    "stage": "waiting-for-shared-lock",
+    "time": 1791936140.5564573,
+    "supervisor_pid": 3730785,
+    "bundle": "source64-v001",
+    "attempt": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/source64-v001-20261013T234649Z",
+    "gpu_devices": [],
+    "gpu_uuid": null,
+    "admission_policy": "any_unoccupied_reserved_gpu",
+    "preserve_all_existing_processes": true,
+    "development_only": true,
+    "transfer_validated": false,
+    "shared_lock": "/home/ubuntu/cross-family-scale72-20261003/h100-campaign.lock"
+  },
+  "child_pids": ""
+}

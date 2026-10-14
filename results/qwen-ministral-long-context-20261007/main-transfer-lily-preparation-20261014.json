@@ -1,0 +1,29 @@
+{
+  "time": "2026-10-14T00:59:31.210405+00:00",
+  "event": "main_transfer_lily_package_ready_pending_payload_host_approval",
+  "prepared_manifest": "src-v004-lily-prepared.json",
+  "archive_sha256": "80aeda8d86608575ee0b9645b6d0fa6678dc47bea2eb16471c26b4c74fe4811a",
+  "host": "ubuntu@68.209.73.165",
+  "files": [
+    "experiment.py",
+    "modeling.py",
+    "tokenization.py",
+    "chat_protocol.py",
+    "data.py",
+    "natural_data.py",
+    "run_stage.py"
+  ],
+  "local_pytest_passed": 156,
+  "local_pytest_skipped": 1,
+  "readiness": "transfer-lily-readiness-20261014T0059.json",
+  "gpu_jobs_started": false,
+  "new_private_source_export": false,
+  "approval_requested": true,
+  "full_campaign_complete": false,
+  "approval_requested_at": "2026-10-14T00:59:57.625825+00:00",
+  "approval_question": "Approve uploading the prepared seven-file main-transfer bundle plus manifest to ubuntu@68.209.73.165:/home/ubuntu/qwen-ministral-long-context-20261007/src-v004 and running the Qwen3-8B to Ministral-3-14B 16K/32K campaign there?",
+  "approval_status": "pending_user_response",
+  "permission_tool_accepted": true,
+  "last_checked_at": "2026-10-14T01:16:31.497345+00:00",
+  "last_heartbeat": "latest-heartbeat.json"
+}

@@ -1,0 +1,224 @@
+[
+  {
+    "id": "benchmark-unicode-01",
+    "text": "j Kůs and Filip Šitera. A last r",
+    "original_case": "hotpotqa:f536646dd72a8a4f5ebddec61a67b8319dc9187d47bb7fc6"
+  },
+  {
+    "id": "benchmark-unicode-02",
+    "text": "ation (Chinese: 庆盛站) is a statio",
+    "original_case": "hotpotqa:5da42038bb9d29bb30e4094504ad06dc2d43afa373568686"
+  },
+  {
+    "id": "benchmark-unicode-03",
+    "text": "Nüyou (Chinese: 女友; lit. 'Female",
+    "original_case": "hotpotqa:d3b197d5b4da1198fc9c232524faced0f528b89f919b8061"
+  },
+  {
+    "id": "benchmark-unicode-04",
+    "text": " (eû, \"well\") + ῥιπή (rhipḗ, “sw",
+    "original_case": "hotpotqa:302ee593ca790dfb2dcbfd4341817fc64f8d106f65f61867"
+  },
+  {
+    "id": "benchmark-unicode-05",
+    "text": "lified Chinese: 嘉积镇; traditional",
+    "original_case": "hotpotqa:78e73e15102e688a5b5f43155b11658907db8caa30fdb16e"
+  },
+  {
+    "id": "benchmark-unicode-06",
+    "text": "ts of SR-50 (50 Ω) or SR-75 (75 ",
+    "original_case": "hotpotqa:5e7675388334946fc508c4c8ac4ab0c491910fcc0e048bfd"
+  },
+  {
+    "id": "benchmark-unicode-07",
+    "text": ":Alāy shrub (अलाय) is a species ",
+    "original_case": "hotpotqa:3faa54c1f192293c709684aa60c6e2e8cfe34ff55c8b6248"
+  },
+  {
+    "id": "benchmark-unicode-08",
+    "text": ", \"curved\", and ἀνήρ, anḗr, \"mal",
+    "original_case": "hotpotqa:9dc6d234e2406aef691ea02ddc2064f343fc30cbc534c937"
+  },
+  {
+    "id": "benchmark-unicode-09",
+    "text": "es provide some ﬂexibility for u",
+    "original_case": "longbench_v2:66ec0d51821e116aacb19b0f"
+  },
+  {
+    "id": "benchmark-unicode-10",
+    "text": "ds of offences: ḥudūd and taʿzīr",
+    "original_case": "longbench_v2:66f96115bb02136c067c541c"
+  },
+  {
+    "id": "benchmark-unicode-11",
+    "text": "\nFigure 1: This ﬁgure shows an e",
+    "original_case": "longbench_v2:66eefe85821e116aacb228dc"
+  },
+  {
+    "id": "benchmark-unicode-12",
+    "text": "\nℒ(&\n𝑜!*&\n\"#$ , 𝑜!*&\n\"#$ )\n&\n𝑜!*",
+    "original_case": "longbench_v2:66ebb0e55a08c7b9b35ddd6a"
+  },
+  {
+    "id": "benchmark-unicode-13",
+    "text": "al Consultative 聊聊新话题\n\nThe Chine",
+    "original_case": "longbench_v2:66fbab85bb02136c067c81dc"
+  },
+  {
+    "id": "benchmark-unicode-14",
+    "text": "asp Poses\n{𝑃\n1, 𝑃2, … , 𝑃𝑁}\nPose",
+    "original_case": "longbench_v2:66eae4de5a08c7b9b35dd12d"
+  },
+  {
+    "id": "benchmark-unicode-15",
+    "text": "hat effect. The ﬁrst national le",
+    "original_case": "longbench_v2:66ebd22e5a08c7b9b35e0126"
+  },
+  {
+    "id": "benchmark-unicode-16",
+    "text": "CLF) Framework. ∆t denotes the s",
+    "original_case": "longbench_v2:66f14c70821e116aacb271ee"
+  },
+  {
+    "id": "benchmark-unicode-17",
+    "text": "age, ImageTk  # 导入PIL\nfrom IO.IO",
+    "original_case": "longbench_v2:6708a096bb02136c067d1789"
+  },
+  {
+    "id": "benchmark-unicode-18",
+    "text": "ary of Congress  101 Independen",
+    "original_case": "longbench_v2:66ebe68d5a08c7b9b35e190b"
+  },
+  {
+    "id": "benchmark-unicode-19",
+    "text": "0 A cm−2 and 65 ◦C cell temperat",
+    "original_case": "longbench_v2:66ebcc1e5a08c7b9b35df87d"
+  },
+  {
+    "id": "benchmark-unicode-20",
+    "text": "\n\nSAN FRANCISCO  For computer a",
+    "original_case": "longbench_v2:66f245cc821e116aacb28698"
+  },
+  {
+    "id": "benchmark-unicode-21",
+    "text": "which satisfies ∆(F3) > 0 ⇔Iwdt(",
+    "original_case": "longbench_v2:66ebc7445a08c7b9b35df155"
+  },
+  {
+    "id": "benchmark-unicode-22",
+    "text": "\n- [2024/09/20] 🔥 We release the",
+    "original_case": "longbench_v2:66fcfb5fbb02136c067c93ae"
+  },
+  {
+    "id": "ascii-words",
+    "text": "The quick brown fox jumped over the lazy dog."
+  },
+  {
+    "id": "latin-diacritics",
+    "text": " Šitera, Kůs, café, naïve, piñata, déjà vu."
+  },
+  {
+    "id": "combining-marks",
+    "text": " é ä ố"
+  },
+  {
+    "id": "precomposed-and-decomposed",
+    "text": " é é Å Å"
+  },
+  {
+    "id": "chinese",
+    "text": " 重庆的女孩说：你好，世界。"
+  },
+  {
+    "id": "japanese",
+    "text": " 東京でキャッシュを変換する。"
+  },
+  {
+    "id": "korean",
+    "text": " 서울에서 안녕하세요."
+  },
+  {
+    "id": "arabic",
+    "text": " مرحبًا بالعالم؛ ذاكرة التخزين المؤقت."
+  },
+  {
+    "id": "hebrew",
+    "text": " שלום עולם עם ניקוד: שָׁלוֹם"
+  },
+  {
+    "id": "devanagari",
+    "text": " यह परीक्षण है। क्ष ज्ञ नमस्ते"
+  },
+  {
+    "id": "bengali",
+    "text": " বাংলা ভাষায় পরীক্ষা।"
+  },
+  {
+    "id": "tamil",
+    "text": " தமிழ் மொழி சோதனை."
+  },
+  {
+    "id": "thai",
+    "text": " ทดสอบภาษาไทยและข้อความ"
+  },
+  {
+    "id": "greek",
+    "text": " ἀρχή ῥυθμός Ωμέγα"
+  },
+  {
+    "id": "cyrillic",
+    "text": " Привет, мир! Україна."
+  },
+  {
+    "id": "emoji-single",
+    "text": " 🔥 🧠 🚀 💾"
+  },
+  {
+    "id": "emoji-zwj",
+    "text": " 👩‍💻 👨‍👩‍👧‍👦"
+  },
+  {
+    "id": "emoji-modifiers",
+    "text": " 👍🏽 👋🏻 🙋🏿‍♀️"
+  },
+  {
+    "id": "flags",
+    "text": " 🇺🇸 🇮🇳 🇯🇵"
+  },
+  {
+    "id": "variation-selectors",
+    "text": " ❤️ ♥︎ ☕️"
+  },
+  {
+    "id": "ligatures",
+    "text": " ﬁ ﬂ ﬃ ﬄ ﬀ"
+  },
+  {
+    "id": "math-symbols",
+    "text": " 𝑃(𝑜) = ∆x + ∑ᵢ αᵢ"
+  },
+  {
+    "id": "nonbreaking-spaces",
+    "text": "word word word end"
+  },
+  {
+    "id": "whitespace-lines",
+    "text": "\talpha\r\nbeta\n\n  gamma  "
+  },
+  {
+    "id": "controls-private-use",
+    "text": " beforemiddleafter"
+  },
+  {
+    "id": "rtl-joiners",
+    "text": " abc‏שלום‎ xyz‌‍"
+  },
+  {
+    "id": "code-and-unicode",
+    "text": "def café(x):\n    return \"🔥\" + str(x)\n"
+  },
+  {
+    "id": "quotes-punctuation",
+    "text": " “Quoted”—‘text’… «déjà vu» №42 €10."
+  }
+]

@@ -1,0 +1,17 @@
+{
+  "command": [
+    "/home/ubuntu/cross-family-long-context-training-20261009/runtime-v3/bin/python",
+    "/home/ubuntu/cross-family-long-context-training-20261009/canonical-qualification-src-v1/gpu_lease_supervisor.py",
+    "--root",
+    "/home/ubuntu/cross-family-long-context-training-20261009",
+    "--manifest",
+    "/home/ubuntu/cross-family-long-context-training-20261009/canonical-qualification-phases-v1.json",
+    "--output",
+    "/home/ubuntu/cross-family-long-context-training-20261009/canonical-qualification-supervisor-v1"
+  ],
+  "output": "/home/ubuntu/cross-family-long-context-training-20261009/canonical-qualification-v1",
+  "phase_manifest_sha256": "5fbb537b326259ce54464141a4e1b589e50052ba1862ed4aee75da59e6405872",
+  "pid": 13581,
+  "source_manifest_sha256": "1cad1a83f321e7984b82c824eb0c1bef0d508797767da0e23ee7a96a555ae753",
+  "started": 1791519372.69844
+}

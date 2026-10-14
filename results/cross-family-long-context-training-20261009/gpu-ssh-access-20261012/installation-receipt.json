@@ -1,0 +1,16 @@
+{
+  "schema": "gpu-ssh-rule-installation/v1",
+  "observed_at_utc": "2026-10-12T02:53:31.282531+00:00",
+  "path": "/Users/medha/.codex/rules/gpu-experiments-20261012.rules",
+  "sha256": "93765da253da9bb771d8e53a2acc5f6016d0b70a16f4d64167006a4933540902",
+  "mode": "0o600",
+  "installed": true,
+  "requires_codex_restart_per_documentation": true,
+  "automatic_access_in_current_session_verified": false,
+  "a100_approved_observation": "observation-training-v5-20261012T025141Z.json",
+  "a100_observation_sha256": "8795f03d7d5cb8ab5835379c834c4c52555e2baeb743ef3fe1146aacebfebeeb",
+  "default_sandbox_ssh_check": "Operation not permitted",
+  "h100_first_connection": "Host key verification failed",
+  "h100_accept_new_request": "rejected by automatic review; no host-key registration performed",
+  "remote_mutations": false
+}

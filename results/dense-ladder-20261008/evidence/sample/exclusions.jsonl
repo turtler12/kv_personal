@@ -1,0 +1,115 @@
+{"id": "mmlu_redux:ded71bb26775480c1ed6b4bc", "reason": "ambiguous-benchmark-gold"}
+{"id": "mmlu_redux:1de7e669af3eb6f0076fec44", "reason": "ambiguous-benchmark-gold"}
+{"id": "mmlu_redux:4657e82842f9a2fd8e093699", "reason": "ambiguous-benchmark-gold"}
+{"id": "mmlu_redux:4ce8d600a59c27830aa5e5cc", "reason": "ambiguous-benchmark-gold"}
+{"id": "mmlu_redux:8b336fa186681471e14f6ee2", "reason": "ambiguous-benchmark-gold"}
+{"id": "mmlu_redux:c70f63c4fcb31927d86b965f", "reason": "ambiguous-benchmark-gold"}
+{"id": "mmlu_redux:9224ae9e467abf6625dbe98d", "reason": "ambiguous-benchmark-gold"}
+{"id": "mmlu_redux:6f4186f3aeaa7a4025046b7b", "reason": "ambiguous-benchmark-gold"}
+{"id": "mmlu_redux:ebfe3349f40381065aa935e8", "reason": "ambiguous-benchmark-gold"}
+{"id": "mmlu_redux:a55545057538f0aef57c337f", "reason": "question-over-token-cap", "tokens": 999}
+{"id": "mmlu_redux:91232af12f8dff3c0aa16f18", "reason": "question-over-token-cap", "tokens": 987}
+{"id": "mmlu_redux:f5ff52e7f07a2e7e051cff7c", "reason": "ambiguous-benchmark-gold"}
+{"id": "mmlu_redux:13326a19fa2aacb53d2b3cc0", "reason": "question-over-token-cap", "tokens": 959}
+{"id": "mmlu_redux:11cac025d45556cc007301f6", "reason": "ambiguous-benchmark-gold"}
+{"id": "mmlu_redux:b190bd8d7d92d207e0393090", "reason": "ambiguous-benchmark-gold"}
+{"id": "mmlu_redux:6ad57e89497fdd20e6c0e558", "reason": "ambiguous-benchmark-gold"}
+{"id": "mmlu_redux:8146f55f2fb00aebfcb98d52", "reason": "ambiguous-benchmark-gold"}
+{"id": "mmlu_redux:2c477eb755030d25c98404a4", "reason": "ambiguous-benchmark-gold"}
+{"id": "mmlu_redux:3686253fe7a1de7e99bf656e", "reason": "ambiguous-benchmark-gold"}
+{"id": "mmlu_redux:6649cd918b168dd058588669", "reason": "ambiguous-benchmark-gold"}
+{"id": "mmlu_redux:3c6d8af12860665c3517ae87", "reason": "ambiguous-benchmark-gold"}
+{"id": "mmlu_redux:5baad247c6b4b605b9b63278", "reason": "ambiguous-benchmark-gold"}
+{"id": "mmlu_redux:a84c8e1909b4b0c189a1c0f7", "reason": "ambiguous-benchmark-gold"}
+{"id": "mmlu_redux:b31e3c59dab64001b174ddf9", "reason": "ambiguous-benchmark-gold"}
+{"id": "mmlu_redux:25cff7776638a8c5346b8c5c", "reason": "ambiguous-benchmark-gold"}
+{"id": "mmlu_redux:aa772694781efd3140599802", "reason": "ambiguous-benchmark-gold"}
+{"id": "mmlu_redux:f1044fb23c2100167b08c85d", "reason": "ambiguous-benchmark-gold"}
+{"id": "mmlu_redux:82d8bb0d15748de8288a8822", "reason": "ambiguous-benchmark-gold"}
+{"id": "mmlu_redux:d64e3e9c79b9b525b9b8af6f", "reason": "ambiguous-benchmark-gold"}
+{"id": "mmlu_redux:0f82dbaff795ad5a8391f410", "reason": "ambiguous-benchmark-gold"}
+{"id": "mmlu_redux:fd9e77bef69be75aa96bb555", "reason": "ambiguous-benchmark-gold"}
+{"id": "mmlu_redux:8ed409710970e13bda706149", "reason": "ambiguous-benchmark-gold"}
+{"id": "mmlu_redux:07b4b236736ee958cf4d500b", "reason": "ambiguous-benchmark-gold"}
+{"id": "mmlu_redux:740fbcad35ba606e18b5494e", "reason": "question-over-token-cap", "tokens": 534}
+{"id": "mmlu_redux:7ef826587a3f0641d2420d1d", "reason": "question-over-token-cap", "tokens": 558}
+{"id": "mmlu_redux:c3d7ff78d04a4ee864f0a4f7", "reason": "question-over-token-cap", "tokens": 620}
+{"id": "mmlu_redux:9cea66d6f6d9814f80a1ccf0", "reason": "question-over-token-cap", "tokens": 579}
+{"id": "mmlu_redux:d9d8b694f0d23fd36f8ad4be", "reason": "question-over-token-cap", "tokens": 537}
+{"id": "mmlu_redux:bd6372c23898cae5b695bdaa", "reason": "question-over-token-cap", "tokens": 652}
+{"id": "mmlu_redux:82ec96ead8000e7cb45971b5", "reason": "question-over-token-cap", "tokens": 530}
+{"id": "mmlu_redux:44c5882cbe21085186022a92", "reason": "question-over-token-cap", "tokens": 546}
+{"id": "mmlu_redux:049e27a78d1f6ff40917e8d8", "reason": "question-over-token-cap", "tokens": 633}
+{"id": "mmlu_redux:38ec5149611f05212da63fb0", "reason": "question-over-token-cap", "tokens": 604}
+{"id": "mmlu_redux:a7d43f099bd7e51183fefc4c", "reason": "question-over-token-cap", "tokens": 552}
+{"id": "mmlu_redux:9bcf79182a4b6038be401394", "reason": "ambiguous-benchmark-gold"}
+{"id": "mmlu_redux:b6b3cb8b28c017bb53828d83", "reason": "ambiguous-benchmark-gold"}
+{"id": "mmlu_redux:e25e2cdd918999e57c25e9cf", "reason": "question-over-token-cap", "tokens": 520}
+{"id": "mmlu_redux:e4a5ff78985265d3ef8c2229", "reason": "question-over-token-cap", "tokens": 525}
+{"id": "mmlu_redux:d2d50dcadfc997598d6773c8", "reason": "question-over-token-cap", "tokens": 733}
+{"id": "mmlu_redux:8e0d84a7f5b8f772e90e6386", "reason": "question-over-token-cap", "tokens": 602}
+{"id": "mmlu_redux:02cc53d665ff5a707b22d2c4", "reason": "question-over-token-cap", "tokens": 584}
+{"id": "mmlu_redux:affff8f7c8c1e528f42e6837", "reason": "question-over-token-cap", "tokens": 641}
+{"id": "mmlu_redux:e93bfc4b3c5d2fd5c3bb205d", "reason": "question-over-token-cap", "tokens": 633}
+{"id": "mmlu_redux:584686505a4349e07c724234", "reason": "question-over-token-cap", "tokens": 563}
+{"id": "mmlu_redux:116a68c50667640e95dac610", "reason": "question-over-token-cap", "tokens": 552}
+{"id": "mmlu_redux:6d2b25d62edb6136a86a27b1", "reason": "question-over-token-cap", "tokens": 661}
+{"id": "mmlu_redux:439d6379241238c02d72dc20", "reason": "question-over-token-cap", "tokens": 676}
+{"id": "mmlu_redux:44ca8e0173b066c49bc7469d", "reason": "question-over-token-cap", "tokens": 571}
+{"id": "mmlu_redux:c21f82fa152ad4eb79480e3a", "reason": "question-over-token-cap", "tokens": 579}
+{"id": "mmlu_redux:638e10122f6ba4d72660425c", "reason": "ambiguous-benchmark-gold"}
+{"id": "mmlu_redux:9753664dad1eb0090cf488c6", "reason": "ambiguous-benchmark-gold"}
+{"id": "mmlu_redux:2fe235a709892f9bf82b9dc5", "reason": "ambiguous-benchmark-gold"}
+{"id": "mmlu_redux:b2a21378b6b25adda1072441", "reason": "ambiguous-benchmark-gold"}
+{"id": "mmlu_redux:a792fbfdc971ce071724dfbc", "reason": "ambiguous-benchmark-gold"}
+{"id": "mmlu_redux:98b0d8e0b7888013185eb148", "reason": "ambiguous-benchmark-gold"}
+{"id": "mmlu_redux:436bc455552521e53c20f8f2", "reason": "ambiguous-benchmark-gold"}
+{"id": "mmlu_redux:636522960a8d230f868c4b58", "reason": "ambiguous-benchmark-gold"}
+{"id": "mmlu_redux:46c3d67a8a98ec582e023955", "reason": "ambiguous-benchmark-gold"}
+{"id": "mmlu_redux:1fce8aeba0b7b95199a98b18", "reason": "ambiguous-benchmark-gold"}
+{"id": "mmlu_redux:d35ed3ff7327c8c98c1beefb", "reason": "ambiguous-benchmark-gold"}
+{"id": "mmlu_redux:9fa4e4bde3d81f63fce5873d", "reason": "ambiguous-benchmark-gold"}
+{"id": "mmlu_redux:65cee1832f293a7f5301efc9", "reason": "ambiguous-benchmark-gold"}
+{"id": "mmlu_redux:7b30f3630e98a4cc17c71ebe", "reason": "ambiguous-benchmark-gold"}
+{"id": "mmlu_redux:74f1152eded1dd2ec6f10282", "reason": "ambiguous-benchmark-gold"}
+{"id": "mmlu_redux:27cff0aa411c37fc9bd6ccfb", "reason": "ambiguous-benchmark-gold"}
+{"id": "mmlu_redux:0d248715cd80daac9afc1755", "reason": "ambiguous-benchmark-gold"}
+{"id": "mmlu_redux:4b39b644dafad7428ccd13fb", "reason": "ambiguous-benchmark-gold"}
+{"id": "mmlu_redux:1db0e6f4bf9a8fc72b0996d4", "reason": "ambiguous-benchmark-gold"}
+{"id": "mmlu_redux:097f363936ce6fee79d95959", "reason": "ambiguous-benchmark-gold"}
+{"id": "mmlu_redux:3c83b69f9418a8df0f6c65fe", "reason": "ambiguous-benchmark-gold"}
+{"id": "mmlu_redux:de24b7e4abca859baab87ec2", "reason": "ambiguous-benchmark-gold"}
+{"id": "mmlu_redux:e682173c73b9db9b1b6045fb", "reason": "ambiguous-benchmark-gold"}
+{"id": "mmlu_redux:15b499ab4fba1ced4dc83ebf", "reason": "ambiguous-benchmark-gold"}
+{"id": "mmlu_redux:f148da9c80190d869898d1f6", "reason": "ambiguous-benchmark-gold"}
+{"id": "mmlu_redux:cec979336e3d87316b03feb0", "reason": "ambiguous-benchmark-gold"}
+{"id": "mmlu_redux:2d79237f9a53ffec7a707c16", "reason": "ambiguous-benchmark-gold"}
+{"id": "mmlu_redux:6f2dbee12198f19997327422", "reason": "ambiguous-benchmark-gold"}
+{"id": "mmlu_redux:3773e4d4ca6f475388b93b8b", "reason": "ambiguous-benchmark-gold"}
+{"id": "mmlu_redux:4a079d3c4ba7299231a67859", "reason": "ambiguous-benchmark-gold"}
+{"id": "mmlu_redux:c4ade6fbb6a45dfd1c8ec880", "reason": "ambiguous-benchmark-gold"}
+{"id": "mmlu_redux:cde45c11d4c4565c1e1f8bbe", "reason": "ambiguous-benchmark-gold"}
+{"id": "mmlu_redux:fc3bf6fe2d9dbdd74189362d", "reason": "ambiguous-benchmark-gold"}
+{"id": "mmlu_redux:684e8485deb105cd550afb60", "reason": "ambiguous-benchmark-gold"}
+{"id": "mmlu_redux:381052445246e93e23aa98a9", "reason": "question-over-token-cap", "tokens": 573}
+{"id": "mmlu_redux:c76b288fd51c4a327a7f8887", "reason": "ambiguous-benchmark-gold"}
+{"id": "mmlu_redux:de19a75a110e6ab892e67f04", "reason": "ambiguous-benchmark-gold"}
+{"id": "mmlu_redux:2e423d7974631eb522af10a3", "reason": "ambiguous-benchmark-gold"}
+{"id": "mmlu_redux:5444052327d703242fbedd74", "reason": "ambiguous-benchmark-gold"}
+{"id": "mmlu_redux:f131e4ab993a84ab4d0e01ab", "reason": "ambiguous-benchmark-gold"}
+{"id": "mmlu_redux:1e39afe726926b9019dba06f", "reason": "ambiguous-benchmark-gold"}
+{"id": "mmlu_redux:2d6e4d4f132aa305212f50d6", "reason": "ambiguous-benchmark-gold"}
+{"id": "mmlu_redux:34f8c264068bc2f246817930", "reason": "ambiguous-benchmark-gold"}
+{"id": "mmlu_redux:02c1ced44e5d5620149a2cdf", "reason": "ambiguous-benchmark-gold"}
+{"id": "mmlu_redux:2ede1f5c89642da45727e006", "reason": "ambiguous-benchmark-gold"}
+{"id": "mmlu_redux:86974f26986ec895a8c4cfef", "reason": "ambiguous-benchmark-gold"}
+{"id": "mmlu_redux:f053b915e89bc763c2942cb4", "reason": "ambiguous-benchmark-gold"}
+{"id": "mmlu_redux:9adbdf0e615174034308f512", "reason": "ambiguous-benchmark-gold"}
+{"id": "mmlu_redux:e6f625145778125f779e4631", "reason": "ambiguous-benchmark-gold"}
+{"id": "medqa:866f85d73f314ff87c0289af", "reason": "question-over-token-cap", "tokens": 513}
+{"id": "medqa:73361aecb1dd086b4f96b724", "reason": "question-over-token-cap", "tokens": 937}
+{"id": "medqa:c9bd91efcfaa8af5e8a65b82", "reason": "question-over-token-cap", "tokens": 570}
+{"id": "medqa:ff6a5abea2b9389001e14d9b", "reason": "question-over-token-cap", "tokens": 559}
+{"id": "medqa:ae06b3ad18b27cb1e92fd987", "reason": "question-over-token-cap", "tokens": 930}
+{"id": "medqa:f256a687ff37c06443146828", "reason": "question-over-token-cap", "tokens": 653}
+{"id": "medqa:3b81d73f8b93b37d5f42c48e", "reason": "question-over-token-cap", "tokens": 684}

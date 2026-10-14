@@ -1,0 +1,86 @@
+[
+  {
+    "id": "arc_challenge:517a8443c998a4e28999a6a3",
+    "task": "arc_challenge",
+    "wrong_source_id": "arc_challenge:ed16b5be193b7e6f58780286",
+    "text": "The arc challenge task involves identifying the correct pattern or relationship between given elements in a sequence. To solve it, follow these steps:\n\n1. Analyze the given elements to identify any patterns or relationships.\n2. Determine the correct arc or relationship that connects the elements.\n3. Use the identified pattern to find the correct answer.\n\nAnswer: <answer>",
+    "correct": false
+  },
+  {
+    "id": "arc_challenge:ed16b5be193b7e6f58780286",
+    "task": "arc_challenge",
+    "wrong_source_id": "arc_challenge:517a8443c998a4e28999a6a3",
+    "text": "The arc challenge task involves identifying the correct pattern or relationship between given elements in a sequence. To solve it, follow these steps:\n\n1. Analyze the given elements to identify any patterns or relationships.\n2. Determine the correct relationship that connects the elements in the sequence.\n3. Apply the identified relationship to the next element in the sequence.\n4. Verify that the resulting element fits the pattern or relationship.\n\nAnswer: <answer>",
+    "correct": false
+  },
+  {
+    "id": "gsm8k:3c96f67a817044e568d1f6c2",
+    "task": "gsm8k",
+    "wrong_source_id": "gsm8k:d88b6b6cd482f9a837c1a8c8",
+    "text": "The problem provides the following information:  \n- A number is given.  \n- The task is to solve a math problem involving this number.  \n\nHowever, the specific problem is not provided. To solve the gsm8k task, the problem must be explicitly given. Since the problem is not provided, it is not possible to solve it.  \n\nAnswer: <problem not provided>",
+    "correct": false
+  },
+  {
+    "id": "gsm8k:d88b6b6cd482f9a837c1a8c8",
+    "task": "gsm8k",
+    "wrong_source_id": "gsm8k:3c96f67a817044e568d1f6c2",
+    "text": "The problem provides the following information:  \n- A number is increased by 10.  \n- The result is then multiplied by 2.  \n- The final result is 40.  \n\nStep 1: Let the original number be $ x $.  \nStep 2: The number is increased by 10: $ x + 10 $.  \nStep 3: The result is multiplied by 2: $ 2(x + 10) $.  \nStep 4: The final result is 40: $ 2(x + 10) = 40 $.  \nStep 5:",
+    "correct": false
+  },
+  {
+    "id": "math500:83b8898e1e28182b81945470",
+    "task": "math500",
+    "wrong_source_id": "math500:ba5a3d7ba3e2d59609c09d10",
+    "text": "Use only the problem information provided through the transferred memory.",
+    "correct": false
+  },
+  {
+    "id": "math500:ba5a3d7ba3e2d59609c09d10",
+    "task": "math500",
+    "wrong_source_id": "math500:83b8898e1e28182b81945470",
+    "text": "Use only the problem information provided through the transferred memory.",
+    "correct": false
+  },
+  {
+    "id": "medqa:b954b9fbee6044ced214ce09",
+    "task": "medqa",
+    "wrong_source_id": "medqa:00420101a1c43c88f45a99e3",
+    "text": "To solve the medqa task, follow these steps:\n\n1. Read and understand the medical question and the provided context.\n2. Identify the relevant medical information from the context.\n3. Use the identified information to answer the question accurately.\n4. Provide a concise and correct answer.\n\nAnswer: <answer>",
+    "correct": false
+  },
+  {
+    "id": "medqa:00420101a1c43c88f45a99e3",
+    "task": "medqa",
+    "wrong_source_id": "medqa:b954b9fbee6044ced214ce09",
+    "text": "To solve the medqa task, follow these steps:\n\n1. Read and understand the question and the provided medical information.\n2. Identify the relevant medical facts or information that directly answer the question.\n3. Use logical reasoning to connect the facts and arrive at the correct answer.\n4. Provide a concise and accurate answer based on the information given.\n\nAnswer: <answer>",
+    "correct": false
+  },
+  {
+    "id": "mmlu_redux:3d41a18c92681624f3f62e89",
+    "task": "mmlu_redux",
+    "wrong_source_id": "mmlu_redux:d0d06833ce142aa95c6acc43",
+    "text": "I will solve the MMLU Redux task using the problem information provided through the transferred memory. The task involves reasoning and answering questions based on the given knowledge. Here is the step-by-step reasoning:\n\n1. Analyze the question and identify the key information needed to answer it.\n2. Use the knowledge provided in the transferred memory to reason through the problem.\n3. Formulate a concise and accurate answer based on the reasoning.\n\nNow, I will provide the answer. \n\nAnswer: <answer>",
+    "correct": false
+  },
+  {
+    "id": "mmlu_redux:d0d06833ce142aa95c6acc43",
+    "task": "mmlu_redux",
+    "wrong_source_id": "mmlu_redux:3d41a18c92681624f3f62e89",
+    "text": "The mmlu redux task involves answering multiple-choice questions across various subjects. To solve it, I need to reason through each question using the knowledge and reasoning capabilities of the model. I will answer the question based on the information provided in the transferred memory.\n\nAnswer: <answer>",
+    "correct": false
+  },
+  {
+    "id": "openbookqa:f8bbb1ee26d903ab59b6af99",
+    "task": "openbookqa",
+    "wrong_source_id": "openbookqa:8d2f14e5beb106ae27691cc2",
+    "text": "The openbookqa task requires answering questions based on provided book knowledge. To solve this task, I need to understand the question and use the book knowledge to find the answer. I will follow these steps:\n\n1. Read and understand the question.\n2. Use the book knowledge to find the answer.\n3. Provide the answer in a concise manner.\n\nAnswer: <answer>",
+    "correct": false
+  },
+  {
+    "id": "openbookqa:8d2f14e5beb106ae27691cc2",
+    "task": "openbookqa",
+    "wrong_source_id": "openbookqa:f8bbb1ee26d903ab59b6af99",
+    "text": "The openbookqa task requires answering questions based on provided book content. To solve this task, follow these steps:\n\n1. Read and understand the question.\n2. Use the transferred memory to access the relevant book content.\n3. Analyze the book content to find the answer.\n4. Provide the answer based on the book content.\n\nAnswer: <answer>",
+    "correct": false
+  }
+]

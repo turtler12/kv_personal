@@ -1,0 +1,19 @@
+{
+  "verified": true,
+  "observations": 270,
+  "distinct_cases": 90,
+  "repeats": 3,
+  "checks": [
+    "exact coverage",
+    "finite nonnegative timings",
+    "per-row component reconciliation",
+    "independent medians and p95",
+    "patched source hashes"
+  ],
+  "sha256": {
+    "report.json": "683b95da2268cfbd8a98e9222b1259dbb150c01954d09c5d4048b6291ca05322",
+    "run.json": "48a6b7fbf8597f1170c20f3a3322685a19104992d5c34e5093a68b6ecb53e191",
+    "observations.jsonl": "e9f614cdaa54b9eae8110b186faecf51779514e535d23983831de91345cb296f",
+    "profile_preparation.py": "7e3c89455f8e68415c8589bd2e4f8609e851a1d0bdfe7242ab9e57d5c7d00db1"
+  }
+}

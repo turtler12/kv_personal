@@ -1,0 +1,86 @@
+[
+  {
+    "id": "arc_challenge:517a8443c998a4e28999a6a3",
+    "task": "arc_challenge",
+    "wrong_source_id": "arc_challenge:ed16b5be193b7e6f58780286",
+    "text": "The problem is to find the value of the expression: 1 + 2 + 3 + 4 + 5 + 6 + 7 + 8 + 9 + 10 + 11 + 12 + 13 + 14 + 15 + 16 + 17 + 18 + 19 + 20 + 21 + 22 + 23 + 24 + 25 + 26 + 27 + 28 + 29 + 30 + 31 + 3",
+    "correct": false
+  },
+  {
+    "id": "arc_challenge:ed16b5be193b7e6f58780286",
+    "task": "arc_challenge",
+    "wrong_source_id": "arc_challenge:517a8443c998a4e28999a6a3",
+    "text": "\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+    "correct": false
+  },
+  {
+    "id": "gsm8k:3c96f67a817044e568d1f6c2",
+    "task": "gsm8k",
+    "wrong_source_id": "gsm8k:d88b6b6cd482f9a837c1a8c8",
+    "text": "The problem information provided through the transferred memory is as follows:\n\nThe problem information provided through the transferred memory is as follows:\n\nThe problem information provided through the transferred memory is as follows:\n\nThe problem information provided through the transferred memory is as follows:\n\nThe problem information provided through the transferred memory is as follows:\n\nThe problem information provided through the transferred memory is as follows:\n\nThe problem information provided through the transferred memory is as follows:\n\nThe problem information provided through the transferred memory is as follows:\n\nThe problem information provided through the transferred memory is as follows:\n\nThe problem information provided through the transferred memory is as follows:\n\nThe problem information provided through the transferred memory",
+    "correct": false
+  },
+  {
+    "id": "gsm8k:d88b6b6cd482f9a837c1a8c8",
+    "task": "gsm8k",
+    "wrong_source_id": "gsm8k:3c96f67a817044e568d1f6c2",
+    "text": "\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+    "correct": false
+  },
+  {
+    "id": "math500:83b8898e1e28182b81945470",
+    "task": "math500",
+    "wrong_source_id": "math500:ba5a3d7ba3e2d59609c09d10",
+    "text": "The problem is to find the value of the expression given in the problem. The problem is to find the value of the expression given in the problem. The problem is to find the value of the expression given in the problem. The problem is to find the value of the expression given in the problem. The problem is to find the value of the expression given in the problem. The problem is to find the value of the expression given in the problem. The problem is to find the value of the expression given in the problem. The problem is to find the value of the expression given in the problem. The problem is to find the value of",
+    "correct": false
+  },
+  {
+    "id": "math500:ba5a3d7ba3e2d59609c09d10",
+    "task": "math500",
+    "wrong_source_id": "math500:83b8898e1e28182b81945470",
+    "text": "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "correct": false
+  },
+  {
+    "id": "medqa:b954b9fbee6044ced214ce09",
+    "task": "medqa",
+    "wrong_source_id": "medqa:00420101a1c43c88f45a99e3",
+    "text": "The problem is to find the number of the problem.",
+    "correct": false
+  },
+  {
+    "id": "medqa:00420101a1c43c88f45a99e3",
+    "task": "medqa",
+    "wrong_source_id": "medqa:b954b9fbee6044ced214ce09",
+    "text": "The problem is the problem. The problem is the problem. The problem is the problem. The problem is the problem. The problem is the problem. The problem is the problem. The problem is the problem. The problem is the problem. The problem is the problem. The problem is the problem. The problem is the problem. The problem is the problem. The problem is the problem. The problem is the problem. The problem is the problem. The problem is the problem. The problem is the problem. The problem is the problem. The problem is the problem. The problem is the problem. The problem is the problem. The problem",
+    "correct": false
+  },
+  {
+    "id": "mmlu_redux:3d41a18c92681624f3f62e89",
+    "task": "mmlu_redux",
+    "wrong_source_id": "mmlu_redux:d0d06833ce142aa95c6acc43",
+    "text": "The user is asking for the answer to the problem.",
+    "correct": false
+  },
+  {
+    "id": "mmlu_redux:d0d06833ce142aa95c6acc43",
+    "task": "mmlu_redux",
+    "wrong_source_id": "mmlu_redux:3d41a18c92681624f3f62e89",
+    "text": "",
+    "correct": false
+  },
+  {
+    "id": "openbookqa:f8bbb1ee26d903ab59b6af99",
+    "task": "openbookqa",
+    "wrong_source_id": "openbookqa:8d2f14e5beb106ae27691cc2",
+    "text": "Assistant\n\nAssistant\n\nAssistant\n\nAssistant\n\nAssistant\n\nAssistant\n\nAssistant\n\nAssistant\n\nAssistant\n\nAssistant\n\nAssistant\n\nAssistant\n\nAssistant\n\nAssistant\n\nAssistant\n\nAssistant\n\nAssistant\n\nAssistant\n\nAssistant\n\nAssistant\n\nAssistant\n\nAssistant\n\nAssistant\n\nAssistant\n\nAssistant\n\nAssistant\n\nAssistant\n\nAssistant\n\nAssistant\n\nAssistant\n\nAssistant\n\nAssistant\n\nAssistant\n\nAssistant\n\nAssistant\n\nAssistant\n\nAssistant\n\nAssistant\n\nAssistant\n\nAssistant\n\nAssistant\n\nAssistant\n\nAssistant\n\nAssistant\n\nAssistant\n\nAssistant\n\nAssistant\n\nAssistant\n\nAssistant\n\nAssistant\n\nAssistant\n\nAssistant\n\nAssistant\n\nAssistant\n\nAssistant\n\nAssistant\n\nAssistant\n\nAssistant\n\nAssistant\n\nAssistant\n\nAssistant\n\nAssistant\n\nAssistant\n\nAssistant\n\n",
+    "correct": false
+  },
+  {
+    "id": "openbookqa:8d2f14e5beb106ae27691cc2",
+    "task": "openbookqa",
+    "wrong_source_id": "openbookqa:f8bbb1ee26d903ab59b6af99",
+    "text": "",
+    "correct": false
+  }
+]

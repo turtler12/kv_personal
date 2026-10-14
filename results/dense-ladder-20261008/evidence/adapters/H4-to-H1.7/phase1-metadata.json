@@ -1,0 +1,45 @@
+{
+  "schema": "dense-ladder-staged-pilot.v1",
+  "study_class": "bounded_pilot_independent_of_30k_2k_paper_replication",
+  "stage": "phase1",
+  "geometry": {
+    "source_layers": 36,
+    "target_layers": 28,
+    "source_kv_groups": 8,
+    "target_kv_groups": 8,
+    "source_head_dim": 128,
+    "target_head_dim": 128,
+    "expansion": 16
+  },
+  "budget": {
+    "steps": 256,
+    "sequence_cap": 256,
+    "effective_batch": 1
+  },
+  "optimizer": {
+    "name": "AdamW",
+    "lr": 0.001,
+    "warmup_steps": 32,
+    "weight_decay": 0.0,
+    "betas": [
+      0.9,
+      0.999
+    ]
+  },
+  "loss": "summed target-RoPE key MSE plus content value MSE",
+  "sample_manifest_sha256": "6e31fb4f6b3e6bd1399a375a3fd576b1663c00120d80478889c175ab7c26e31c",
+  "sample_count": 128,
+  "seed": 20261008,
+  "provenance": {
+    "source_model_revision": "1cfa9a7208912126459214e8b04321603b3df60c",
+    "target_model_revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+    "source_node": "H4",
+    "target_node": "H1.7",
+    "prompt_protocol": "qwen3-hybrid-canonical-chat-wire-v1",
+    "source_cache_manifest_sha256": "91e5009a512395d3d31e10fc1fff1bf26616b72b489dc587ec2c192ed3a1d52d",
+    "target_cache_manifest_sha256": "a3fc0f290f284f7d083849445c5520fb884a47bca9c60215287b754ab464bde5",
+    "source_cache_artifacts_sha256": "303eee9b5de944cb66fbc8fe1085a0c1fc2e47a4d5cb6a3b603786f4117d5a86",
+    "target_cache_artifacts_sha256": "1b9141cfd640ed48112542e35691b42a2eefe6a205ab0dd71a610614de288dd7",
+    "sample_manifest_sha": "d299a4d7153d3b96e21747ca64516c3d2c6238e9e329585e499669b367859463"
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "archive": "/home/ubuntu/onetriangle-model-images-20261010/handoff/onetriangle-model-images-20261010.tar",
+  "verified_images": [
+    {
+      "tag": "onetriangle-prefill-qwen14b:20261010",
+      "local_image_id": "sha256:d5010ddee5299d302b3f83a6b3aa52a2207084975e0e2855ba551e005a65ec4c",
+      "archive_config_sha256": "fa69d24b2660c5ed1367bf9d1d9a7cc38893a4f852de64ae65c5aa4c65e813b0",
+      "complete_runtime_config_equal": true,
+      "complete_rootfs_layers_equal": true,
+      "platform_equal": true
+    },
+    {
+      "tag": "onetriangle-prefill-qwen72b:20261010",
+      "local_image_id": "sha256:196391f264d7e388078f442bcf0b1c2387b88020489adebd3a03334eb62d5f0f",
+      "archive_config_sha256": "50b41bc737dc838d961475f3797a7233d0133d58846002fe781447c25856809f",
+      "complete_runtime_config_equal": true,
+      "complete_rootfs_layers_equal": true,
+      "platform_equal": true
+    },
+    {
+      "tag": "onetriangle-decoder-qwen14b:20261010",
+      "local_image_id": "sha256:ba6e5e5feab388eedc0d48d6741d1b95f9602bfafc3ac180eb9c3fa2464fcf86",
+      "archive_config_sha256": "dd5678c03f4b8fea39b13efa779176d6abcc8597f624110993962dbc6b8d5452",
+      "complete_runtime_config_equal": true,
+      "complete_rootfs_layers_equal": true,
+      "platform_equal": true
+    },
+    {
+      "tag": "onetriangle-decoder-qwen72b:20261010",
+      "local_image_id": "sha256:971101c79f6864c8065bbac23d93c09c67d7fbc9e7934a60365d852ba4766a3b",
+      "archive_config_sha256": "8ac88524589c88b0286917fe922689d488dd2e2510d8b82b5de6d6c8c0761657",
+      "complete_runtime_config_equal": true,
+      "complete_rootfs_layers_equal": true,
+      "platform_equal": true
+    },
+    {
+      "tag": "onetriangle-llama-sparse-context:20261010",
+      "local_image_id": "sha256:e35eb95b64c633ff4846df2a040e997bfdf501a64fc80ce8230fcd16583551c6",
+      "archive_config_sha256": "9d5ceafbc7f7eae7abc596d6cda94909500aae47d5b456ecd8698744cdb1324c",
+      "complete_runtime_config_equal": true,
+      "complete_rootfs_layers_equal": true,
+      "platform_equal": true
+    }
+  ],
+  "passed": true
+}

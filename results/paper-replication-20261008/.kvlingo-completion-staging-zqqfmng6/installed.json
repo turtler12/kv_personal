@@ -1,0 +1,9 @@
+{
+  "complete": true,
+  "destinations": [
+    "/Users/medha/Desktop/yc/kv_cache/results/paper-replication-20261008/kvlingo-paper-seed44-v002",
+    "/Users/medha/Desktop/yc/kv_cache/results/paper-replication-20261008/checkpoints/kvlingo-seed44.pt",
+    "/Users/medha/Desktop/yc/kv_cache/results/paper-replication-20261008/kvlingo-three-seed-arc-v001.json",
+    "/Users/medha/Desktop/yc/kv_cache/results/paper-replication-20261008/kvlingo-completion-v001"
+  ]
+}

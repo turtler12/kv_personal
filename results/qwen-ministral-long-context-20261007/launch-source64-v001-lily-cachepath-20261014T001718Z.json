@@ -1,0 +1,23 @@
+{
+  "host": "ubuntu@68.209.73.165",
+  "time": 1791937038.4465094,
+  "attempt": "source64-v001-lily-cachepath-20261014T001718Z",
+  "bundle": "source64-v001",
+  "command": [
+    "/usr/bin/python3",
+    "-u",
+    "-c",
+    "\nimport json,subprocess\nfrom pathlib import Path\nfrom source64_queue import run_queue\nROOT=Path('/home/ubuntu/qwen-ministral-long-context-20261007')\nATTEMPT='source64-v001-lily-cachepath-20261014T001718Z'\nMODEL='/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218'\ndef launch_worker(command, **kwargs):\n    assert Path(command[2]).name=='source64_feasibility.py'\n    bootstrap=\"import sys; import source64_feasibility as run; run.SOURCE_PATH=\"+repr(MODEL)+\"; sys.argv=['source64_feasibility.py']+sys.argv[1:]; raise SystemExit(run.main())\"\n    actual=[command[0],'-u','-c',bootstrap]+command[3:]\n    budget=command[command.index('--budgets')+1]\n    receipt=dict(requested_command=command,actual_command=actual,source_path_override=MODEL,reason='Use durable existing public cache; shared-memory alias disappeared after deployment session')\n    with (ROOT/'runs'/ATTEMPT/('worker-command-'+budget+'.json')).open('x') as f: json.dump(receipt,f,indent=2)\n    return subprocess.Popen(actual, **kwargs)\nrun_queue(ROOT,'source64-v001',ATTEMPT,shared_lock=ROOT/'source64-resource.lock',popen_factory=launch_worker)\n"
+  ],
+  "shared_lock": "/home/ubuntu/qwen-ministral-long-context-20261007/source64-resource.lock",
+  "status": "started",
+  "pid": 67982,
+  "development_only": true,
+  "transfer_validated": false,
+  "source_path_override": "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218",
+  "tokenizer_check": {
+    "tokenizer": "Qwen2Tokenizer",
+    "size": 151669
+  },
+  "previous_attempt": "source64-v001-lily-20261014T001500Z"
+}

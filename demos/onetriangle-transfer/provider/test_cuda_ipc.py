@@ -5,6 +5,7 @@ import json
 import math
 import os
 import time
+from pathlib import Path
 from unittest.mock import patch
 
 import pytest
@@ -165,3 +166,170 @@ def test_manifest_does_not_accept_mixed_payloads(published):
         read_manifest(
             root, manifest["cache_id"], identity=identity, allow_cuda_ipc=True
         )
+
+
+@pytest.fixture
+def published_tp2(tmp_path):
+    identity = {**IDENTITY, "layers": 2, "kv_heads": 4, "head_dim": 8}
+    pairs = [
+        (
+            torch.arange(4 * 35 * 8).reshape(1, 4, 35, 8).bfloat16() + layer,
+            -torch.arange(4 * 35 * 8).reshape(1, 4, 35, 8).bfloat16() - layer,
+        )
+        for layer in range(2)
+    ]
+    owners = {}
+    exported = []
+
+    def export(tensor):
+        rank_descriptor = descriptor(tensor.shape)
+        rank_descriptor["shared"][4] = base64.b64encode(
+            f"/rank-{len(exported)}".encode()
+        ).decode()
+        exported.append(tensor.clone())
+        return rank_descriptor
+
+    with patch("cuda_ipc.export_tensor", side_effect=export):
+        manifest = publish_cache(
+            tmp_path,
+            list(range(35)),
+            pairs,
+            identity=identity,
+            ipc_owners=owners,
+            consumer_count=2,
+        )
+    return tmp_path, identity, pairs, owners, manifest, exported
+
+
+def test_tp2_publish_uses_distinct_rank_local_allocations_and_bound_manifest(
+    published_tp2,
+):
+    root, identity, pairs, owners, manifest, exported = published_tp2
+    cache_id = manifest["cache_id"]
+    assert manifest["tp_size"] == 2 and "ipc" not in manifest
+    assert len(manifest["ipc_ranks"]) == len(exported) == 2
+    assert isinstance(owners[cache_id], tuple) and len(owners[cache_id]) == 2
+    for rank, allocation in enumerate(exported):
+        item = manifest["ipc_ranks"][rank]
+        assert item["tp_rank"] == rank and item["tp_size"] == 2
+        assert (item["head_start"], item["head_stop"]) == (rank * 2, rank * 2 + 2)
+        for layer, (key, value) in enumerate(pairs):
+            assert torch.equal(
+                allocation[layer, ..., :8], key[0, rank * 2 : rank * 2 + 2, :32]
+            )
+            assert torch.equal(
+                allocation[layer, ..., 8:], value[0, rank * 2 : rank * 2 + 2, :32]
+            )
+    read_manifest(root, cache_id, identity=identity, allow_cuda_ipc=True)
+
+
+def test_tp4_manifest_has_one_single_consumer_descriptor_per_rank(tmp_path):
+    identity = {**IDENTITY, "layers": 1, "kv_heads": 8, "head_dim": 8}
+    pairs = [(torch.ones(1, 8, 32, 8).bfloat16(), torch.zeros(1, 8, 32, 8).bfloat16())]
+    owners = {}
+    with patch(
+        "cuda_ipc.export_tensor", side_effect=lambda tensor: descriptor(tensor.shape)
+    ):
+        manifest = publish_cache(
+            tmp_path,
+            list(range(32)),
+            pairs,
+            identity=identity,
+            ipc_owners=owners,
+            consumer_count=4,
+        )
+    assert manifest["tp_size"] == 4
+    assert [item["head_start"] for item in manifest["ipc_ranks"]] == [0, 2, 4, 6]
+    assert [item["head_stop"] for item in manifest["ipc_ranks"]] == [2, 4, 6, 8]
+    assert all(item["descriptor"]["consumer_count"] == 1 for item in manifest["ipc_ranks"])
+    assert len(owners[manifest["cache_id"]]) == 4
+    read_manifest(
+        tmp_path, manifest["cache_id"], identity=identity, allow_cuda_ipc=True
+    )
+
+
+def test_tp_rank_import_is_one_shot_and_release_waits_for_all_ranks(published_tp2):
+    root, _, _, owners, manifest, _ = published_tp2
+    cache_id = manifest["cache_id"]
+    rank0, rank1 = owners[cache_id]
+    with patch("cuda_ipc.copy_tensor", return_value=rank0.clone()):
+        assert torch.equal(load_ipc_cache(root, manifest, tp_rank=0, tp_size=2), rank0)
+    assert not ipc_released(root, cache_id)
+    with patch("cuda_ipc.copy_tensor", return_value=rank0.clone()):
+        with pytest.raises(FileExistsError):
+            load_ipc_cache(root, manifest, tp_rank=0, tp_size=2)
+    with patch("cuda_ipc.copy_tensor", return_value=rank1.clone()):
+        assert torch.equal(load_ipc_cache(root, manifest, tp_rank=1, tp_size=2), rank1)
+    assert ipc_released(root, cache_id)
+
+
+@pytest.mark.parametrize(("rank", "size"), [(0, 1), (0, 4), (2, 2), (-1, 2)])
+def test_tp_import_rejects_wrong_decoder_topology(published_tp2, rank, size):
+    root, _, _, _, manifest, _ = published_tp2
+    with pytest.raises(ValueError, match="tensor-parallel rank"):
+        load_ipc_cache(root, manifest, tp_rank=rank, tp_size=size)
+
+
+def test_tp_rank_binding_tampering_is_rejected(published_tp2):
+    root, identity, _, _, manifest, _ = published_tp2
+    manifest["ipc_ranks"][1]["head_start"] = 1
+    path = root / manifest["cache_id"] / "manifest.json"
+    path.write_text(json.dumps(manifest))
+    with pytest.raises(ValueError, match="rank binding"):
+        read_manifest(root, manifest["cache_id"], identity=identity, allow_cuda_ipc=True)
+    with pytest.raises(ValueError, match="rank binding"):
+        load_ipc_cache(root, manifest, tp_rank=1, tp_size=2)
+
+
+def test_tp_publish_failure_cancels_every_exported_handle(tmp_path):
+    identity = {**IDENTITY, "layers": 1, "kv_heads": 4, "head_dim": 8}
+    pairs = [(torch.ones(1, 4, 32, 8).bfloat16(), torch.ones(1, 4, 32, 8).bfloat16())]
+    owners = {}
+    cancelled = []
+    with (
+        patch("cuda_ipc.export_tensor", side_effect=lambda tensor: descriptor(tensor.shape)),
+        patch("cuda_ipc.cancel_unpublished", side_effect=cancelled.append),
+        patch.object(Path, "write_text", side_effect=OSError("disk failure")),
+    ):
+        with pytest.raises(OSError, match="disk failure"):
+            publish_cache(
+                tmp_path,
+                list(range(32)),
+                pairs,
+                identity=identity,
+                ipc_owners=owners,
+                consumer_count=2,
+            )
+    assert len(cancelled) == 2
+    assert owners == {}
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_unknown_post_rename_failure_retains_rank_owners_and_handles(tmp_path):
+    identity = {**IDENTITY, "layers": 1, "kv_heads": 4, "head_dim": 8}
+    pairs = [(torch.ones(1, 4, 32, 8).bfloat16(), torch.ones(1, 4, 32, 8).bfloat16())]
+    owners = {}
+    cancelled = []
+    original_rename = Path.rename
+
+    def rename_then_fail(path, target):
+        original_rename(path, target)
+        raise OSError("uncertain rename result")
+
+    with (
+        patch("cuda_ipc.export_tensor", side_effect=lambda tensor: descriptor(tensor.shape)),
+        patch("cuda_ipc.cancel_unpublished", side_effect=cancelled.append),
+        patch.object(Path, "rename", rename_then_fail),
+    ):
+        with pytest.raises(OSError, match="uncertain rename"):
+            publish_cache(
+                tmp_path,
+                list(range(32)),
+                pairs,
+                identity=identity,
+                ipc_owners=owners,
+                consumer_count=2,
+            )
+    assert len(owners) == 1 and isinstance(next(iter(owners.values())), tuple)
+    assert cancelled == []
+    assert len([path for path in tmp_path.iterdir() if not path.name.startswith(".pending")]) == 1

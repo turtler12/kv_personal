@@ -1,0 +1,146 @@
+[
+  {
+    "id": "engineering-eval-0",
+    "lengths": {
+      "prefix": 42,
+      "continuation": 3
+    },
+    "full_to_split_kl": 0.0017177641857415438,
+    "max_abs_logit_delta": 0.375,
+    "full_metrics": {
+      "kl": 0.0,
+      "nll": 11.973673820495605,
+      "ppl": 158525.984375
+    },
+    "split_metrics": {
+      "kl": 0.0017177641857415438,
+      "nll": 12.044227600097656,
+      "ppl": 170114.59375
+    },
+    "full_top_ids": [
+      785,
+      13,
+      151645
+    ],
+    "split_top_ids": [
+      785,
+      13,
+      151645
+    ],
+    "label_ids": [
+      13250,
+      13,
+      151645
+    ],
+    "full_top_text": "The.<|im_end|>",
+    "split_top_text": "The.<|im_end|>"
+  },
+  {
+    "id": "engineering-eval-1",
+    "lengths": {
+      "prefix": 42,
+      "continuation": 3
+    },
+    "full_to_split_kl": 0.0015157036250457168,
+    "max_abs_logit_delta": 0.5,
+    "full_metrics": {
+      "kl": 0.0,
+      "nll": 12.774059295654297,
+      "ppl": 352942.09375
+    },
+    "split_metrics": {
+      "kl": 0.0015157036250457168,
+      "nll": 12.802166938781738,
+      "ppl": 363003.21875
+    },
+    "full_top_ids": [
+      785,
+      13,
+      151645
+    ],
+    "split_top_ids": [
+      785,
+      13,
+      151645
+    ],
+    "label_ids": [
+      27869,
+      13,
+      151645
+    ],
+    "full_top_text": "The.<|im_end|>",
+    "split_top_text": "The.<|im_end|>"
+  },
+  {
+    "id": "engineering-eval-2",
+    "lengths": {
+      "prefix": 44,
+      "continuation": 3
+    },
+    "full_to_split_kl": 0.0006101885810494423,
+    "max_abs_logit_delta": 0.4140625,
+    "full_metrics": {
+      "kl": 0.0,
+      "nll": 12.734604835510254,
+      "ppl": 339288.09375
+    },
+    "split_metrics": {
+      "kl": 0.0006101885810494423,
+      "nll": 12.804001808166504,
+      "ppl": 363669.875
+    },
+    "full_top_ids": [
+      785,
+      13,
+      151645
+    ],
+    "split_top_ids": [
+      785,
+      13,
+      151645
+    ],
+    "label_ids": [
+      12203,
+      13,
+      151645
+    ],
+    "full_top_text": "The.<|im_end|>",
+    "split_top_text": "The.<|im_end|>"
+  },
+  {
+    "id": "engineering-eval-3",
+    "lengths": {
+      "prefix": 42,
+      "continuation": 3
+    },
+    "full_to_split_kl": 0.0029532667249441147,
+    "max_abs_logit_delta": 0.4375,
+    "full_metrics": {
+      "kl": 0.0,
+      "nll": 12.587650299072266,
+      "ppl": 292918.6875
+    },
+    "split_metrics": {
+      "kl": 0.0029532667249441147,
+      "nll": 12.583332061767578,
+      "ppl": 291656.53125
+    },
+    "full_top_ids": [
+      785,
+      13,
+      151645
+    ],
+    "split_top_ids": [
+      785,
+      13,
+      151645
+    ],
+    "label_ids": [
+      1151,
+      13,
+      151645
+    ],
+    "full_top_text": "The.<|im_end|>",
+    "split_top_text": "The.<|im_end|>"
+  }
+]

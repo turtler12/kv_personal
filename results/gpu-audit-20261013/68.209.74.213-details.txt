@@ -1,0 +1,59 @@
+Tue Oct 13 21:44:18 UTC 2026
+Tue Oct 13 21:44:18 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 580.105.08             Driver Version: 580.105.08     CUDA Version: 13.0     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA H100 80GB HBM3          On  |   00000000:06:00.0 Off |                   On |
+| N/A   27C    P0             71W /  700W |       1MiB /  81559MiB |     N/A      Default |
+|                                         |                        |              Enabled |
++-----------------------------------------+------------------------+----------------------+
+|   1  NVIDIA H100 80GB HBM3          On  |   00000000:07:00.0 Off |                   On |
+| N/A   30C    P0             69W /  700W |       1MiB /  81559MiB |     N/A      Default |
+|                                         |                        |              Enabled |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| MIG devices:                                                                            |
++------------------+----------------------------------+-----------+-----------------------+
+| GPU  GI  CI  MIG |              Shared Memory-Usage |        Vol|        Shared         |
+|      ID  ID  Dev |                Shared BAR1-Usage | SM     Unc| CE ENC  DEC  OFA  JPG |
+|                  |                                  |        ECC|                       |
+|==================+==================================+===========+=======================|
+|  0    0   0   0  |               1MiB / 81080MiB    |132      0 |  8   0    7    1    7 |
+|                  |               1MiB / 131072MiB   |           |                       |
++------------------+----------------------------------+-----------+-----------------------+
+|  1    0   0   0  |               1MiB / 81080MiB    |132      0 |  8   0    7    1    7 |
+|                  |               1MiB / 131072MiB   |           |                       |
++------------------+----------------------------------+-----------+-----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|  No running processes found                                                             |
++-----------------------------------------------------------------------------------------+
+    PID    PPID     ELAPSED COMMAND
+   1408       1 49-00:13:56 /home/ubuntu/.local/pipx/venvs/jupyter-core/bin/python /home/ubuntu/.local/pipx/venvs/jupyter-core/bin/jupyter-lab --config /home/ubuntu/.jupyter/jupyter_config.py
+ 269760       1 43-14:34:26 /lib/systemd/systemd --user
+ 269761  269760 43-14:34:26 (sd-pam)
+ 269768  269760 43-14:34:26 /usr/bin/pipewire
+ 269769  269760 43-14:34:26 /usr/bin/pipewire-media-session
+ 269788  269760 43-14:34:26 /usr/bin/dbus-daemon --session --address=systemd: --nofork --nopidfile --systemd-activation --syslog-only
+ 269850  269760 43-14:34:26 /usr/bin/podman
+ 291809       1 43-13:26:01 bash -c while pgrep -f "qwen3_speculative_greedy_benchmark.*confirmation-k32-control.json" >/dev/null; do sleep 10; done; cd /home/ubuntu/kv_cache; python3 -c "import json; p=json.load(open(\"results/kv-transfer-speculative-20260830/high-tps-b2/long-decode/confirmation-k64-full.json\")); print(\"k64\",p.get(\"status\"),len(p.get(\"results\",[])))"; python3 -c "import json; p=json.load(open(\"results/kv-transfer-speculative-20260830/high-tps-b2/long-decode/confirmation-k32-control.json\")); print(\"k32\",p.get(\"status\"),len(p.get(\"results\",[])))"
+2039265  291809       00:03 sleep 10
+2039285 2039266       00:00 sshd: ubuntu@notty
+2039286 2039285       00:00 bash -c date -u; nvidia-smi; ps -u ubuntu -o pid,ppid,etime,args | head -65; systemctl list-units --type=service --state=running --no-pager | grep -Ei "vllm|llama|uvicorn|audio|qwen|onetriangle|gpu"; systemctl --user list-timers --no-pager; df -h /home/ubuntu
+2039290 2039286       00:00 ps -u ubuntu -o pid,ppid,etime,args
+2039291 2039286       00:00 head -65
+NEXT LEFT LAST PASSED UNIT ACTIVATES
+
+0 timers listed.
+Pass --all to see loaded but inactive timers, too.
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/vda1       5.4T  1.2T  4.2T  22% /

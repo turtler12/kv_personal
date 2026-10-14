@@ -1,0 +1,59 @@
+{
+  "data": {
+    "manifest_sha256": "c8838a70acb8fa939d7f1e80db4bb23cd16a07a3ca1d8ed523a1d05fbc04f747",
+    "path": "/home/ubuntu/dense-latent-replication-20261008/data-v004"
+  },
+  "engineering": false,
+  "eval_limit_per_task": null,
+  "gpu": 3,
+  "gpu_job": {
+    "path": "/home/ubuntu/dense-latent-replication-20261008/source-v006/research/paper_replication/gpu_job.py",
+    "sha256": "02adc7da13e2425f6f9bdefd5328b9b09ba85e6b040dee83af1405d95a14ce28"
+  },
+  "max_hours_per_pair": 72.0,
+  "models": {
+    "path": "/home/ubuntu/dense-latent-replication-20261008/models-scientific.json",
+    "sha256": "5b0b2fba56905baaed9db154c03e8b56ff6afb1abd691514d64df5ace9233a12"
+  },
+  "pairs": [
+    [
+      "8",
+      "4"
+    ],
+    [
+      "4",
+      "8"
+    ],
+    [
+      "4",
+      "14"
+    ],
+    [
+      "8",
+      "14"
+    ],
+    [
+      "14",
+      "4"
+    ],
+    [
+      "14",
+      "8"
+    ]
+  ],
+  "phase1_steps": null,
+  "phase2_steps": null,
+  "python": "/home/ubuntu/dense-latent-replication-20261008/runtime/bin/python",
+  "schema": "dense-latent-six-direction-campaign.v1",
+  "source_sha256": {
+    "__init__.py": "718007b6416be276cc6c5fa624d8f3792d28d063356740cac058b2b84302760e",
+    "bootstrap.py": "bef5f59251cfca85c08d001b18e6f052f3cf3189db23eeef1287cfc73e90995b",
+    "campaign.py": "9920c54e52ea5b3db0dc3b892f6f61743aa09864469e45bd68092012afa1855f",
+    "capacity.py": "6e826cbd2b0f7652278b275bfe3896df2b931b1b122fe8e85cc122ea48bb6df3",
+    "data.py": "b2f6254be9f74464f3e9591e02b4d588dc40708951498ea74a5f8338ff8855ae",
+    "modeling.py": "de3dfe9acdcf3c4b03de15b8a7dd843743c85d0e43e6ebc61e50814e4f8ec594",
+    "prepare_data.py": "5d9fec83ea24fafceb58dda68337dd26f6b1d479766e8e923e643e915a3d05df",
+    "runtime.py": "d5212ce65225b773d41e9cbf3ff826e5cbbff44c9e04215b4dc1d69889e7ef53",
+    "train.py": "f204c8dc6fc063e6d8a4720dbcc0651be4e60070701cc082d45bde27fc3f1aa5"
+  }
+}

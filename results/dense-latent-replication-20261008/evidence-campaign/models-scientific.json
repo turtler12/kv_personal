@@ -1,0 +1,18 @@
+{
+  "Qwen/Qwen3-4B": {
+    "revision": "1cfa9a7208912126459214e8b04321603b3df60c",
+    "path": "/home/ubuntu/dense-latent-replication-20261008/cache/hub/models--Qwen--Qwen3-4B/snapshots/1cfa9a7208912126459214e8b04321603b3df60c",
+    "shared_cache_read_only": false
+  },
+  "Qwen/Qwen3-8B": {
+    "revision": "b968826d9c46dd6066d109eabc6255188de91218",
+    "path": "/home/ubuntu/dense-latent-replication-20261008/pinned-models/Qwen3-8B/b968826d9c46dd6066d109eabc6255188de91218",
+    "shared_cache_read_only": false,
+    "copied_from_pinned_cache": "/dev/shm/onetriangle-qwen-cache/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218"
+  },
+  "Qwen/Qwen3-14B": {
+    "revision": "40c069824f4251a91eefaf281ebe4c544efd3e18",
+    "path": "/home/ubuntu/dense-latent-replication-20261008/cache/hub/models--Qwen--Qwen3-14B/snapshots/40c069824f4251a91eefaf281ebe4c544efd3e18",
+    "shared_cache_read_only": false
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "checked_utc": "20261009T030132Z",
+  "protected_host_192_222_52_111_contacted": false,
+  "hosts": {
+    "209.20.157.40": {
+      "exit_code": 0,
+      "stdout": "0, GPU-f8302f61-3a57-df07-2e7b-f7b6b28a89d7, NVIDIA H100 80GB HBM3, 81559, 16933, 64147, 0\n1, GPU-01546b89-6962-883d-f7ba-1f9cf415857f, NVIDIA H100 80GB HBM3, 81559, 38281, 42799, 0\n2, GPU-b4b39a16-29bd-a4b2-319f-2972dbf09d01, NVIDIA H100 80GB HBM3, 81559, 32675, 48405, 0\n3, GPU-6256d5d8-157e-8e41-85e2-8b2ff6dcd06b, NVIDIA H100 80GB HBM3, 81559, 31003, 50077, 49\n4, GPU-ea009b3e-2d3e-9919-80ab-32f9d9c9643f, NVIDIA H100 80GB HBM3, 81559, 17965, 63115, 0\n5, GPU-1eb2f5ea-1cb6-f9c0-dd7e-623b52618563, NVIDIA H100 80GB HBM3, 81559, 33545, 47535, 0\n6, GPU-780a85bb-fa82-8b95-d13c-f974ec48477b, NVIDIA H100 80GB HBM3, 81559, 33563, 47517, 0\n7, GPU-1376d956-093f-18f2-7bed-cdb5f616ad61, NVIDIA H100 80GB HBM3, 81559, 64149, 16931, 0\nGPU-f8302f61-3a57-df07-2e7b-f7b6b28a89d7, 2975217, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python, 16924\nGPU-01546b89-6962-883d-f7ba-1f9cf415857f, 2975217, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python, 38272\nGPU-b4b39a16-29bd-a4b2-319f-2972dbf09d01, 2975217, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python, 32666\nGPU-6256d5d8-157e-8e41-85e2-8b2ff6dcd06b, 3076175, /home/ubuntu/dense-latent-replication-20261008/runtime/bin/python, 30994\nGPU-ea009b3e-2d3e-9919-80ab-32f9d9c9643f, 2509666, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python, 17956\nGPU-1eb2f5ea-1cb6-f9c0-dd7e-623b52618563, 2509666, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python, 33536\nGPU-780a85bb-fa82-8b95-d13c-f974ec48477b, 2509666, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python, 33554\nGPU-1376d956-093f-18f2-7bed-cdb5f616ad61, 2518292, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python, 64140\n2975209 python          FLOCK WRITE /tmp/onetriangle-gpu-0.lock\n2975209 python          FLOCK WRITE /tmp/onetriangle-gpu-1.lock\n2975209 python          FLOCK WRITE /tmp/onetriangle-gpu-2.lock\n2975207 flock           FLOCK WRITE /home/ubuntu/cross-family-scale72-20261003/h100-campaign.lock\n2509659 python          FLOCK WRITE /tmp/onetriangle-gpu-4.lock\n2509659 python          FLOCK WRITE /tmp/onetriangle-gpu-5.lock\n2509659 python          FLOCK WRITE /tmp/onetriangle-gpu-6.lock\n2518288 python          FLOCK WRITE /tmp/onetriangle-gpu-7.lock\n3076170 python          FLOCK WRITE /tmp/onetriangle-gpu-3.lock\n",
+      "stderr": ""
+    },
+    "68.209.74.213": {
+      "exit_code": 0,
+      "stdout": "0, GPU-34d98cf2-c687-0a14-3022-4043241b60d8, NVIDIA H100 80GB HBM3, 81559, 42301, 38779, [N/A]\n1, GPU-0dfc30c3-f99c-3d25-a57c-53c1e6290303, NVIDIA H100 80GB HBM3, 81559, 43461, 37619, [N/A]\nGPU-34d98cf2-c687-0a14-3022-4043241b60d8, 1916160, /home/ubuntu/kv-paper-replication-20261008/runtime/bin/python, 42296\nGPU-0dfc30c3-f99c-3d25-a57c-53c1e6290303, 1916197, /home/ubuntu/kv-paper-replication-20261008/runtime/bin/python, 43456\n1916154 python          FLOCK WRITE /tmp/onetriangle-gpu-0.lock\n1916191 python          FLOCK WRITE /tmp/onetriangle-gpu-1.lock\n",
+      "stderr": ""
+    },
+    "68.209.73.165": {
+      "exit_code": 0,
+      "stdout": "0, GPU-960126d8-8a7b-27c2-c572-a0d4c94bec60, NVIDIA H100 80GB HBM3, 81559, 10213, 70867, 0\n1, GPU-13f1427c-47cf-ce2b-5d56-bf7cb73bd62d, NVIDIA H100 80GB HBM3, 81559, 44719, 36361, 2\nGPU-960126d8-8a7b-27c2-c572-a0d4c94bec60, 36987, /home/ubuntu/kv-paper-replication-20261008/runtime/bin/python, 10204\nGPU-13f1427c-47cf-ce2b-5d56-bf7cb73bd62d, 36987, /home/ubuntu/kv-paper-replication-20261008/runtime/bin/python, 44710\n36977 python          FLOCK WRITE /tmp/onetriangle-gpu-0.lock\n36977 python          FLOCK WRITE /tmp/onetriangle-gpu-1.lock\n",
+      "stderr": ""
+    },
+    "192.222.58.253": {
+      "exit_code": 1,
+      "stdout": "0, GPU-6921986c-762e-7cca-b03f-abc354e13109, NVIDIA GH200 480GB, 97871, 36205, 60564, 0\n",
+      "stderr": ""
+    }
+  }
+}

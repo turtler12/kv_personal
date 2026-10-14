@@ -1,0 +1,17 @@
+{
+  "command": [
+    "/home/ubuntu/cross-family-long-context-training-20261009/runtime-v3/bin/python",
+    "/home/ubuntu/cross-family-long-context-training-20261009/sdpa-checkpoint-diagnostic-src-v1/diagnose_sdpa_checkpoint_v1.py",
+    "--output",
+    "/home/ubuntu/cross-family-long-context-training-20261009/sdpa-checkpoint-diagnostic-v1"
+  ],
+  "output": "/home/ubuntu/cross-family-long-context-training-20261009/sdpa-checkpoint-diagnostic-v1",
+  "phase_manifest": "/home/ubuntu/cross-family-long-context-training-20261009/sdpa-checkpoint-diagnostic-phases-v1.json",
+  "phase_manifest_sha256": "8c56a3569f5a86ab5d57ed71e76246f57b03825c1875c1e0b06e37275f755ac4",
+  "prior_capacity_failure_sha256": "40163d55ceb543a283d805c0e898b28e96f87c6b11944897d6a08b37ac56bb0b",
+  "public_random_tensors_only": true,
+  "source_manifest_sha256": "31da279ea7a7f64bc78cb3bbb3e14315ee1ec3ca2b8604dd336d74440c628eda",
+  "started": 1791521661.1016665,
+  "supervisor_output": "/home/ubuntu/cross-family-long-context-training-20261009/sdpa-checkpoint-diagnostic-supervisor-v1",
+  "supervisor_pid": 16584
+}

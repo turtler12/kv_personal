@@ -1,0 +1,13 @@
+{
+  "budget": 32768,
+  "campaign_reservation_sha256": "38d1733f8cf42e0342a5cf53f2cd888ec2639db78f362f2a3888e0fb42660048",
+  "canonical_method_only": true,
+  "capacity_only": true,
+  "experiment_split_read": false,
+  "legacy_parity_claimed": false,
+  "parent_checkpoint_loaded": false,
+  "schema_version": "long-context-public-capacity/v2",
+  "scientific_quality_result": false,
+  "started": 1791521139.7248478,
+  "synthetic_cases_from_this_script_only": true
+}

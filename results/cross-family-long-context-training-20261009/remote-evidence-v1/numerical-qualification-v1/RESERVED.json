@@ -1,0 +1,249 @@
+{
+  "bitwise_equivalence_claimed": false,
+  "capacity_verified": false,
+  "crossing_evidence": {
+    "crossing_finished": 1791517902.8576615,
+    "done_path": "/home/ubuntu/cross-family-long-context-training-20261009/tiny-crossing-v1/DONE.json",
+    "done_sha256": "ea1e451900fb937d562aafefdbb991859ca8694daa689e211145aa63e71f639f",
+    "raw_pair_checks": {
+      "B_full_new__versus__A_full_old": true,
+      "D_streamed__versus__C_chunked_old": true
+    },
+    "reservation_sha256": "1710f18bf89db60cbaa2444ab034c3445e3e6698c169d4e7bb7846dd5d3c05bf",
+    "result_path": "/home/ubuntu/cross-family-long-context-training-20261009/tiny-crossing-v1/RESULT.json",
+    "result_sha256": "ea629bd76a07bb2c188404f301c4f42eaadf47788c13959309b321da83d8e64a",
+    "source_sha256": {
+      "cross_family_alignment_fast.py": {
+        "path": "/home/ubuntu/cross-family-long-context-training-20261009/tiny-crossing-src-v1/research/router/research/real_kv_transfer/cross_family_alignment_fast.py",
+        "sha256": "112e25621400919c1a8bbd1d37f13d37ff84c8191d3c7385f413e03c3e8f8bf2"
+      },
+      "cross_family_multigpu.py": {
+        "path": "/home/ubuntu/cross-family-long-context-training-20261009/tiny-crossing-src-v1/research/router/research/real_kv_transfer/cross_family_multigpu.py",
+        "sha256": "0b8b851da77f2a998543ebca55f967644cf02cd5f64e72e743db9f1b003186d6"
+      },
+      "cross_family_prefill.py": {
+        "path": "/home/ubuntu/cross-family-long-context-training-20261009/tiny-crossing-src-v1/research/router/research/real_kv_transfer/cross_family_prefill.py",
+        "sha256": "7d806b59b98a90b94541538e634229170243e12e37adcd428eba36df53b1d32c"
+      },
+      "cross_family_training.py": {
+        "path": "/home/ubuntu/cross-family-long-context-training-20261009/tiny-crossing-src-v1/research/router/research/real_kv_transfer/cross_family_training.py",
+        "sha256": "1930673d7430f5f818bdf00a8a88591aa31265b2373e0bb9907e8e36a9c6ed29"
+      },
+      "gpu_mapper_crossing.py": {
+        "path": "/home/ubuntu/cross-family-long-context-training-20261009/tiny-crossing-src-v1/gpu_mapper_crossing.py",
+        "sha256": "00d7d77fd46a50f0e3b529147cb35e5a22ac03f003f52f0a796fcfd4330018af"
+      },
+      "gpu_parity_diagnostic.py": {
+        "path": "/home/ubuntu/cross-family-long-context-training-20261009/tiny-crossing-src-v1/gpu_parity_diagnostic.py",
+        "sha256": "a7eda431b6bca3c17dcd5a69cb4a4b3915b6686eafd1fc1bb4f2f912dcf09c0b"
+      },
+      "gpu_parity_smoke.py": {
+        "path": "/home/ubuntu/cross-family-long-context-training-20261009/tiny-crossing-src-v1/gpu_parity_smoke.py",
+        "sha256": "a4ba35a735af48ed78bc6443ee23f07a3e7461474dd8428ddb1da6311ad3c354"
+      },
+      "long_context_runtime.py": {
+        "path": "/home/ubuntu/cross-family-long-context-training-20261009/tiny-crossing-src-v1/long_context_runtime.py",
+        "sha256": "b429213ddcdeaba563968e7efcf7d8af379984235769e44521699a91f0c0c31e"
+      },
+      "run_training.py": {
+        "path": "/home/ubuntu/cross-family-long-context-training-20261009/tiny-crossing-src-v1/run_training.py",
+        "sha256": "fd2f639d4159aa20755a2fe86173bd4869a8f618c46c64e04876e63b2a54c08b"
+      },
+      "streamed_mapper.py": {
+        "path": "/home/ubuntu/cross-family-long-context-training-20261009/tiny-crossing-src-v1/streamed_mapper.py",
+        "sha256": "b1324b61b5f1897c73a8a62c94a342ef40386631306cf080673e875b94088bf1"
+      }
+    }
+  },
+  "diagnostic_only": true,
+  "leases": {
+    "campaign": {
+      "device": 64769,
+      "fd": 3,
+      "inode": 1557731,
+      "path": "/home/ubuntu/cross-family-long-context-training-20261009/campaign.lock"
+    },
+    "gpus": {
+      "0": {
+        "device": 64769,
+        "fd": 4,
+        "inode": 325,
+        "path": "/tmp/onetriangle-gpu-0.lock"
+      },
+      "1": {
+        "device": 64769,
+        "fd": 5,
+        "inode": 3176,
+        "path": "/tmp/onetriangle-gpu-1.lock"
+      },
+      "2": {
+        "device": 64769,
+        "fd": 6,
+        "inode": 3177,
+        "path": "/tmp/onetriangle-gpu-2.lock"
+      },
+      "3": {
+        "device": 64769,
+        "fd": 7,
+        "inode": 3193,
+        "path": "/tmp/onetriangle-gpu-3.lock"
+      },
+      "4": {
+        "device": 64769,
+        "fd": 8,
+        "inode": 3194,
+        "path": "/tmp/onetriangle-gpu-4.lock"
+      },
+      "5": {
+        "device": 64769,
+        "fd": 9,
+        "inode": 3195,
+        "path": "/tmp/onetriangle-gpu-5.lock"
+      },
+      "6": {
+        "device": 64769,
+        "fd": 10,
+        "inode": 3196,
+        "path": "/tmp/onetriangle-gpu-6.lock"
+      },
+      "7": {
+        "device": 64769,
+        "fd": 11,
+        "inode": 3197,
+        "path": "/tmp/onetriangle-gpu-7.lock"
+      }
+    }
+  },
+  "machine_sha256": "897db150b007660a26b6bb3b8820c1ba7773755bbcdbe5bd90fd8306b63a8718",
+  "no_private_input_read": true,
+  "no_public_checkpoint_loaded": true,
+  "numerical_qualification_only": true,
+  "policy": {
+    "configuration_count": 12,
+    "crossing_evidence_contract": {
+      "description": "The qualification runner binds an independently completed crossing DONE.json by an explicit SHA-256 and rechecks its raw converter-isolation pair records at the original strict thresholds. It does not assign a causal label to a GEMM, layout, SDPA, or execution-order path.",
+      "done_required_boolean_field": "diagnostics_completed",
+      "done_required_hash_fields": [
+        "result_sha256",
+        "reservation_sha256"
+      ],
+      "done_required_source_field": "source_sha256",
+      "done_schema_version": "long-context-tiny-mapper-crossing/v1",
+      "done_status": "diagnostic_complete",
+      "required": true,
+      "required_raw_pairs": [
+        "B_full_new__versus__A_full_old",
+        "D_streamed__versus__C_chunked_old"
+      ],
+      "result_status": "diagnostic_complete"
+    },
+    "predeclared_chunk_sizes": [
+      3,
+      8
+    ],
+    "predeclared_prefix_token_sets": [
+      [
+        7,
+        9,
+        6,
+        8
+      ],
+      [
+        17,
+        19,
+        14,
+        16
+      ]
+    ],
+    "predeclared_seeds": [
+      2026101001,
+      2026101002,
+      2026101003
+    ],
+    "prohibited_claims": [
+      "bitwise equivalence",
+      "elementwise parity",
+      "multi-step trajectory equivalence",
+      "72B accuracy",
+      "64K capacity"
+    ],
+    "purpose": "One-step numerical qualification of a chunked tiny BF16 runtime. This is neither bitwise parity nor a training-trajectory or capacity claim.",
+    "qualification": {
+      "adamw_update_relative_l2_max": 0.03,
+      "fail_closed_on_any_predeclared_configuration": true,
+      "gradient_relative_l2_max": 0.02,
+      "preserve_and_report_all_original_elementwise_failures": true,
+      "require_finite_metrics_and_tensors": true,
+      "require_fresh_full_controls_at_original_strict_tolerance": true,
+      "require_gpu_fp32_mathematical_parity": true,
+      "require_unchanged_frozen_model_and_mapper_state": true
+    },
+    "schema_version": "long-context-numerical-qualification-policy/v1"
+  },
+  "runtime": {
+    "cuda_initialized": false,
+    "packages": {
+      "accelerate": "1.14.0",
+      "huggingface_hub": "0.36.0",
+      "jinja2": "3.1.6",
+      "numpy": "1.26.4",
+      "pillow": "11.3.0",
+      "scikit-learn": "1.7.2",
+      "scipy": "1.15.3",
+      "torch": "2.7.0",
+      "transformers": "4.57.3"
+    },
+    "python": "3.10.12"
+  },
+  "schema_version": "long-context-numerical-qualification/v1",
+  "scientific_quality_result": false,
+  "source_sha256": {
+    "cross_family_alignment_fast.py": {
+      "path": "/home/ubuntu/cross-family-long-context-training-20261009/numerical-qualification-src-v1/research/router/research/real_kv_transfer/cross_family_alignment_fast.py",
+      "sha256": "112e25621400919c1a8bbd1d37f13d37ff84c8191d3c7385f413e03c3e8f8bf2"
+    },
+    "cross_family_multigpu.py": {
+      "path": "/home/ubuntu/cross-family-long-context-training-20261009/numerical-qualification-src-v1/research/router/research/real_kv_transfer/cross_family_multigpu.py",
+      "sha256": "0b8b851da77f2a998543ebca55f967644cf02cd5f64e72e743db9f1b003186d6"
+    },
+    "cross_family_prefill.py": {
+      "path": "/home/ubuntu/cross-family-long-context-training-20261009/numerical-qualification-src-v1/research/router/research/real_kv_transfer/cross_family_prefill.py",
+      "sha256": "7d806b59b98a90b94541538e634229170243e12e37adcd428eba36df53b1d32c"
+    },
+    "cross_family_training.py": {
+      "path": "/home/ubuntu/cross-family-long-context-training-20261009/numerical-qualification-src-v1/research/router/research/real_kv_transfer/cross_family_training.py",
+      "sha256": "1930673d7430f5f818bdf00a8a88591aa31265b2373e0bb9907e8e36a9c6ed29"
+    },
+    "gpu_parity_diagnostic.py": {
+      "path": "/home/ubuntu/cross-family-long-context-training-20261009/numerical-qualification-src-v1/gpu_parity_diagnostic.py",
+      "sha256": "a7eda431b6bca3c17dcd5a69cb4a4b3915b6686eafd1fc1bb4f2f912dcf09c0b"
+    },
+    "gpu_parity_smoke.py": {
+      "path": "/home/ubuntu/cross-family-long-context-training-20261009/numerical-qualification-src-v1/gpu_parity_smoke.py",
+      "sha256": "a4ba35a735af48ed78bc6443ee23f07a3e7461474dd8428ddb1da6311ad3c354"
+    },
+    "long_context_runtime.py": {
+      "path": "/home/ubuntu/cross-family-long-context-training-20261009/numerical-qualification-src-v1/long_context_runtime.py",
+      "sha256": "b429213ddcdeaba563968e7efcf7d8af379984235769e44521699a91f0c0c31e"
+    },
+    "numerical_qualification_policy.json": {
+      "path": "/home/ubuntu/cross-family-long-context-training-20261009/numerical-qualification-src-v1/numerical_qualification_policy.json",
+      "sha256": "2cb76314ea8c401b8fc0403622ab7653939142c4f7aaa29b49790e19c53c7d61"
+    },
+    "numerical_qualification_runner.py": {
+      "path": "/home/ubuntu/cross-family-long-context-training-20261009/numerical-qualification-src-v1/numerical_qualification_runner.py",
+      "sha256": "37ffd92db15d0aeb1571d8655dad894fdad7506e2753062ec8fcc3b3d7f15dfb"
+    },
+    "run_training.py": {
+      "path": "/home/ubuntu/cross-family-long-context-training-20261009/numerical-qualification-src-v1/run_training.py",
+      "sha256": "fd2f639d4159aa20755a2fe86173bd4869a8f618c46c64e04876e63b2a54c08b"
+    },
+    "streamed_mapper.py": {
+      "path": "/home/ubuntu/cross-family-long-context-training-20261009/numerical-qualification-src-v1/streamed_mapper.py",
+      "sha256": "b1324b61b5f1897c73a8a62c94a342ef40386631306cf080673e875b94088bf1"
+    }
+  },
+  "started": 1791518555.932937,
+  "status": "reserved",
+  "trajectory_equivalence_claimed": false
+}

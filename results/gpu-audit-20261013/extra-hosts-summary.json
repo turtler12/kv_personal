@@ -1,0 +1,159 @@
+{
+  "observed_at_utc": "2026-10-13T21:43:09Z\u20132026-10-13T21:44:12Z",
+  "scope": "Read-only live GPU/process inspection; no jobs stopped, started, or deleted.",
+  "hosts": [
+    {
+      "name": "lily",
+      "ip": "68.209.73.165",
+      "gpus": [
+        {
+          "index": 0,
+          "model": "H100 80GB",
+          "memory_used_mib": 0,
+          "utilization_percent": 0,
+          "compute_processes": []
+        },
+        {
+          "index": 1,
+          "model": "H100 80GB",
+          "memory_used_mib": 0,
+          "utilization_percent": 0,
+          "compute_processes": []
+        }
+      ],
+      "status": "idle",
+      "last_job": "Qwen3-4B \u2192 Ministral-3-14B mapped-cache 256-token tail-replay FA2 confirmation",
+      "last_job_exit": 0,
+      "last_job_finished_utc": "2026-10-11T08:06:53Z",
+      "eta": "Finished; no running job",
+      "purpose": "Improve transferred-cache quality and latency without changing the trained mapper; confirmation on 128 questions.",
+      "evidence": [
+        "lily-initial.txt",
+        "lily-campaigns.txt",
+        "lily-completion.txt"
+      ]
+    },
+    {
+      "name": "scaling up",
+      "ip": "82.70.210.241",
+      "gpus": [
+        {
+          "index": 0,
+          "model": "A100 40GB",
+          "memory_used_mib": 0,
+          "utilization_percent": 0,
+          "compute_processes": []
+        },
+        {
+          "index": 1,
+          "model": "A100 40GB",
+          "memory_used_mib": 0,
+          "utilization_percent": 0,
+          "compute_processes": []
+        },
+        {
+          "index": 2,
+          "model": "A100 40GB",
+          "memory_used_mib": 0,
+          "utilization_percent": 0,
+          "compute_processes": []
+        },
+        {
+          "index": 3,
+          "model": "A100 40GB",
+          "memory_used_mib": 0,
+          "utilization_percent": 0,
+          "compute_processes": []
+        },
+        {
+          "index": 4,
+          "model": "A100 40GB",
+          "memory_used_mib": 0,
+          "utilization_percent": 0,
+          "compute_processes": []
+        },
+        {
+          "index": 5,
+          "model": "A100 40GB",
+          "memory_used_mib": 0,
+          "utilization_percent": 0,
+          "compute_processes": []
+        },
+        {
+          "index": 6,
+          "model": "A100 40GB",
+          "memory_used_mib": 0,
+          "utilization_percent": 0,
+          "compute_processes": []
+        },
+        {
+          "index": 7,
+          "model": "A100 40GB",
+          "memory_used_mib": 0,
+          "utilization_percent": 0,
+          "compute_processes": []
+        }
+      ],
+      "status": "idle",
+      "last_job": "Llama3.1-8B \u2192 Qwen2.5-72B long-context mapper training-v5",
+      "last_job_finished_utc": "2026-10-12T09:44:00Z",
+      "last_job_result": "All 10 supervisor phases complete; five smoke plus five train budgets; train budgets 8192,16384,32768,49152,65536 each 8 updates.",
+      "eta": "Training finished. Evaluation source v3 deployed, no evaluation run found; evaluation ETA unknown.",
+      "purpose": "Measure whether training the mapper at longer context lengths improves cross-family cache transfer.",
+      "evidence": [
+        "scaling-up-initial.txt",
+        "scaling-up-campaign.txt",
+        "scaling-up-completion.txt"
+      ]
+    },
+    {
+      "name": "exp_2",
+      "ip": "192.222.53.65",
+      "gpus": [
+        {
+          "index": 0,
+          "model": "H100 80GB",
+          "memory_used_mib": 0,
+          "utilization_percent": 0,
+          "compute_processes": []
+        },
+        {
+          "index": 1,
+          "model": "H100 80GB",
+          "memory_used_mib": 0,
+          "utilization_percent": 0,
+          "compute_processes": []
+        },
+        {
+          "index": 2,
+          "model": "H100 80GB",
+          "memory_used_mib": 0,
+          "utilization_percent": 0,
+          "compute_processes": []
+        },
+        {
+          "index": 3,
+          "model": "H100 80GB",
+          "memory_used_mib": 0,
+          "utilization_percent": 0,
+          "compute_processes": []
+        }
+      ],
+      "status": "idle",
+      "last_job": "Frozen Llama3.1-8B \u2192 Qwen2.5-72B public benchmark pilot",
+      "last_job_exit": 0,
+      "last_job_finished_utc": "2026-10-12T01:03:45Z",
+      "last_job_result": "270/270 arms across 90 QASPER, HotpotQA and LongBench-v2 cases recorded; mapped arms include failures and poor quality. CPU-only preparation timing also complete Oct13 03:46 UTC.",
+      "eta": "Finished; no running job",
+      "purpose": "Compare native Qwen72B, mapped Llama8B cache, and no-context receiver on public QA quality and latency.",
+      "evidence": [
+        "exp-2-initial.txt",
+        "exp-2-campaigns.txt",
+        "exp-2-public-benchmark.txt",
+        "exp-2-completion.txt"
+      ]
+    }
+  ],
+  "cleanup": "All 14 GPUs already free. No GPU process needs termination. Preserve experiment artifacts; pause or reconcile stale automations in leader task before assigning new experiments.",
+  "limits": "Single live snapshot plus process listing. Does not rule out later scheduled launches. No provider billing or instance termination inspected."
+}

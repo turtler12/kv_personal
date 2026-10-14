@@ -1,0 +1,86 @@
+{
+  "schema": "heterofold-latency-local-verification.v1",
+  "verified_utc": "2026-10-09T02:00:25.096002+00:00",
+  "report_sha256": "bbddc4f5aa1fba1fc762f49d9530463cf48953a41c314b9be68d5e2dd3864549",
+  "native_controls": [
+    {
+      "tokens": 4096,
+      "passed": true,
+      "max_logit_delta": 0.0,
+      "mean_full_vocab_kl": 0.0,
+      "suffix_wide_exact_argmax": true
+    },
+    {
+      "tokens": 16384,
+      "passed": true,
+      "max_logit_delta": 0.0,
+      "mean_full_vocab_kl": 0.0,
+      "suffix_wide_exact_argmax": true
+    },
+    {
+      "tokens": 32768,
+      "passed": true,
+      "max_logit_delta": 0.0,
+      "mean_full_vocab_kl": 0.0,
+      "suffix_wide_exact_argmax": true
+    }
+  ],
+  "warmups_raw_runs_and_median_selection_verified": true,
+  "reusable_source_cache_hashes_verified": true,
+  "shared_quality_and_timing_mapper_ast_identical": true,
+  "mapper_storage": {
+    "checkpoint_cast_at_load": true,
+    "checkpoint_dtypes": [
+      "torch.float32"
+    ],
+    "checkpoint_parameter_bytes": 1006960960,
+    "paper_runtime_requires_bfloat16": true,
+    "runtime_map_dtype": "torch.bfloat16",
+    "runtime_parameter_bytes": 503480480
+  },
+  "results": [
+    {
+      "receiver_article_tokens": 4096,
+      "native_ms": 444.9215669883415,
+      "transfer_ms": 127.5443549384363,
+      "speedup_reused_source_cache": 3.4883673777886783,
+      "fresh_source_inclusive_ms": 345.5192630062811,
+      "speedup_fresh_source_inclusive": 1.287689615673478,
+      "transfer_stages_ms": {
+        "mapping_cache_construction_ms": 65.1427639531903,
+        "receiver_question_to_first_logit_ms": 29.24694400280714,
+        "source_to_target_payload_ms": 4.2476620292291045,
+        "tokenization_alignment_ms": 28.906984953209758
+      }
+    },
+    {
+      "receiver_article_tokens": 16384,
+      "native_ms": 2130.5374359944835,
+      "transfer_ms": 327.48024695320055,
+      "speedup_reused_source_cache": 6.5058502178879625,
+      "fresh_source_inclusive_ms": 1478.7072269245982,
+      "speedup_fresh_source_inclusive": 1.4408108631656287,
+      "transfer_stages_ms": {
+        "mapping_cache_construction_ms": 157.66563301440328,
+        "receiver_question_to_first_logit_ms": 38.75538700958714,
+        "source_to_target_payload_ms": 13.39825795730576,
+        "tokenization_alignment_ms": 117.66096897190437
+      }
+    },
+    {
+      "receiver_article_tokens": 32768,
+      "native_ms": 5270.836666983087,
+      "transfer_ms": 606.6271149902605,
+      "speedup_reused_source_cache": 8.688758772458945,
+      "fresh_source_inclusive_ms": 3767.0739839668386,
+      "speedup_fresh_source_inclusive": 1.399185863993237,
+      "transfer_stages_ms": {
+        "mapping_cache_construction_ms": 281.1966139706783,
+        "receiver_question_to_first_logit_ms": 58.92434698762372,
+        "source_to_target_payload_ms": 25.625731039326638,
+        "tokenization_alignment_ms": 240.8804229926318
+      }
+    }
+  ],
+  "plot_visual_review": "passed; no clipped or overlapping labels"
+}

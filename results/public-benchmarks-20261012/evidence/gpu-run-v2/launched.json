@@ -1,0 +1,23 @@
+{
+  "pid": 9018,
+  "supervisor_pid": 9009,
+  "gpus": "0,1,2,3",
+  "command": [
+    "/home/ubuntu/kv-public-benchmarks-20261012/runtime/bin/python",
+    "/home/ubuntu/kv-public-benchmarks-20261012/source/research/public_cross_family_benchmark.py",
+    "run",
+    "--manifest",
+    "/home/ubuntu/kv-public-benchmarks-20261012/prepared-final/manifest.json",
+    "--checkpoint",
+    "/home/ubuntu/kv-public-benchmarks-20261012/mapper.pt",
+    "--source",
+    "/home/ubuntu/kv-public-benchmarks-20261012/models/models--NousResearch--Meta-Llama-3.1-8B-Instruct/snapshots/d10aef7999a2b5ba950ab3974312feeedbfe0b77",
+    "--target",
+    "/home/ubuntu/kv-public-benchmarks-20261012/models/models--Qwen--Qwen2.5-72B-Instruct/snapshots/1793d8dc84ca3da170f80213bdb82b082f9a65c0",
+    "--rank",
+    "64",
+    "--output",
+    "/home/ubuntu/kv-public-benchmarks-20261012/evaluation-v2"
+  ],
+  "started": 1791766344.6104367
+}

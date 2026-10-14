@@ -1,0 +1,172 @@
+{
+  "case_count": 400,
+  "decoding_protocol": {
+    "arm_coupling": "common random numbers: native, mapped, and no_context each use a fresh generator initialized to the same deterministic per-case seed",
+    "case_seed_scheme": "uint63(sha256('heterofold-longbench-generation\\0' + seed + case_id))",
+    "name": "paper-sampling",
+    "paper_reference": "arXiv:2609.32259v2 Appendix A.1",
+    "seed": 17,
+    "seed_status": "local explicit seed; paper does not publish a sampling seed",
+    "temperature": 0.6,
+    "top_k": 20,
+    "top_p": 0.95
+  },
+  "deviations": [
+    "Two of nine paper benchmark suites only; not a full HeteroFold benchmark replication.",
+    "Batch size 1 and SDPA; the paper's latency setup uses batch size 2 and FlashAttention-2.",
+    "The folded checkpoint has FP32 provenance; maps are cast once at load and execute with BF16 storage and features on the receiver device."
+  ],
+  "generations": {
+    "bytes": 399705,
+    "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-bf16-quality-v001/longbench-predictions.jsonl",
+    "sha256": "0198c19f7aad223c7101f9f3bbdf7f4b673128c891af8c1773cfd05a61ea5a19"
+  },
+  "helper_compatibility": {
+    "benchmark_lane": "separate paired generator; core capture/alignment/cache primitives reused without modifying heterofold.py",
+    "existing_qa_helper": "incompatible with folded-only checkpoint and per-task token caps"
+  },
+  "identity": {
+    "benchmark_code_sha256": "d849ec6704beb81b799d1d4cad9ed6babb56bbdb8d8af0a86c065e95e8e7eeb0",
+    "cases_sha256": "2833bf773ee03bea39ffe8eb6fdbc289f4022337ff5281617e74b51f9ea4d7d7",
+    "decoding_protocol": {
+      "arm_coupling": "common random numbers: native, mapped, and no_context each use a fresh generator initialized to the same deterministic per-case seed",
+      "case_seed_scheme": "uint63(sha256('heterofold-longbench-generation\\0' + seed + case_id))",
+      "name": "paper-sampling",
+      "paper_reference": "arXiv:2609.32259v2 Appendix A.1",
+      "seed": 17,
+      "seed_status": "local explicit seed; paper does not publish a sampling seed",
+      "temperature": 0.6,
+      "top_k": 20,
+      "top_p": 0.95
+    },
+    "decoding_protocol_sha256": "916a18a6c581c54cb69ce52674dd6cfbfe73775091f80e653b8f1733313e7aa1",
+    "folded_map_sha256": "7312f6b3ae69139260d345536e36d423439c088d76c3bcf868d0ed0a5d126c0c",
+    "framing": {
+      "back": [
+        4
+      ],
+      "front": [
+        1,
+        3
+      ]
+    },
+    "map_runtime": {
+      "attention_backend": "sdpa",
+      "checkpoint_cast_at_load": true,
+      "checkpoint_dtypes": [
+        "torch.float32"
+      ],
+      "checkpoint_parameter_bytes": 1006960960,
+      "mapped_output_dtype": "torch.bfloat16",
+      "name": "receiver-bf16",
+      "paper_runtime_requires_bfloat16": true,
+      "runtime_map_device": "cuda:1",
+      "runtime_map_dtype": "torch.bfloat16",
+      "runtime_parameter_bytes": 503480480
+    },
+    "receiver_model": "/home/ubuntu/.cache/huggingface/hub/models--mistralai--Ministral-3-14B-Instruct-2512-BF16/snapshots/62fe147ff09274aafff903249ac86f3e6c827a85",
+    "runtime": {
+      "python": "3.10.12 (main, Jan 26 2026, 14:55:28) [GCC 11.4.0]",
+      "torch": "2.9.1+cu128",
+      "transformers": "5.0.0"
+    },
+    "scope": "full-qasper-hotpotqa",
+    "selected_case_ids_sha256": "e6ba3258dc9173b8d59053d7113d9c3b3989ba1c25dd45c8c10e0ee3f3e5b9ba",
+    "sender_model": "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-4B/snapshots/1cfa9a7208912126459214e8b04321603b3df60c"
+  },
+  "map_runtime": {
+    "attention_backend": "sdpa",
+    "checkpoint_cast_at_load": true,
+    "checkpoint_dtypes": [
+      "torch.float32"
+    ],
+    "checkpoint_parameter_bytes": 1006960960,
+    "mapped_output_dtype": "torch.bfloat16",
+    "name": "receiver-bf16",
+    "paper_runtime_requires_bfloat16": true,
+    "runtime_map_device": "cuda:1",
+    "runtime_map_dtype": "torch.bfloat16",
+    "runtime_parameter_bytes": 503480480
+  },
+  "schema": "heterofold-longbench-qa-report.v1",
+  "scope": "full-qasper-hotpotqa",
+  "scores": {
+    "bootstrap": {
+      "paired": true,
+      "samples": 10000,
+      "seed": 17
+    },
+    "by_dataset": {
+      "hotpotqa": {
+        "count": 200,
+        "f1": {
+          "mapped": 49.40324895543129,
+          "native": 66.19471138320111,
+          "no_context": 27.901673789173778
+        },
+        "paired_bootstrap_95_ci": {
+          "mapped_minus_native": [
+            -21.87064437679586,
+            -12.008808094040614
+          ],
+          "mapped_minus_no_context": [
+            15.353254698667271,
+            27.637756602845602
+          ]
+        },
+        "paired_delta_f1": {
+          "mapped_minus_native": -16.791462427769808,
+          "mapped_minus_no_context": 21.501575166257496
+        }
+      },
+      "qasper": {
+        "count": 200,
+        "f1": {
+          "mapped": 36.48496070178763,
+          "native": 46.033760654433365,
+          "no_context": 10.838289683810682
+        },
+        "paired_bootstrap_95_ci": {
+          "mapped_minus_native": [
+            -14.263659035991672,
+            -4.9592541097358085
+          ],
+          "mapped_minus_no_context": [
+            21.033586356672508,
+            30.434774796055414
+          ]
+        },
+        "paired_delta_f1": {
+          "mapped_minus_native": -9.548799952645707,
+          "mapped_minus_no_context": 25.64667101797693
+        }
+      }
+    },
+    "metric": "official LongBench English QA token F1; max over references; percent scale",
+    "overall": {
+      "count": 400,
+      "f1": {
+        "mapped": 42.944104828609454,
+        "native": 56.11423601881723,
+        "no_context": 19.369981736492235
+      },
+      "paired_bootstrap_95_ci": {
+        "mapped_minus_native": [
+          -16.60706201763586,
+          -9.788601756430609
+        ],
+        "mapped_minus_no_context": [
+          19.684011295333935,
+          27.461251898663978
+        ]
+      },
+      "paired_delta_f1": {
+        "mapped_minus_native": -13.170131190207753,
+        "mapped_minus_no_context": 23.574123092117215
+      }
+    }
+  },
+  "unknowns": [
+    "Appendix A.1 does not publish the random seed or sampling RNG implementation."
+  ]
+}

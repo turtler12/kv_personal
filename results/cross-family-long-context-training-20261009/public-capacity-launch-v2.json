@@ -1,0 +1,36 @@
+{
+  "capacity_command": [
+    "/home/ubuntu/cross-family-long-context-training-20261009/runtime-v3/bin/python",
+    "/home/ubuntu/cross-family-long-context-training-20261009/public-capacity-src-v2/run_public_capacity_v2.py",
+    "--output",
+    "/home/ubuntu/cross-family-long-context-training-20261009/public-capacity-v2",
+    "--public-manifest",
+    "/home/ubuntu/cross-family-long-context-training-20261009/public-reference-manifest-v1.json",
+    "--source-model",
+    "/home/ubuntu/cross-family-long-context-training-20261009/models/models--NousResearch--Meta-Llama-3.1-8B-Instruct/snapshots/d10aef7999a2b5ba950ab3974312feeedbfe0b77",
+    "--target-model",
+    "/home/ubuntu/cross-family-long-context-training-20261009/models/models--Qwen--Qwen2.5-72B-Instruct/snapshots/1793d8dc84ca3da170f80213bdb82b082f9a65c0",
+    "--canonical-qualification-done",
+    "/home/ubuntu/cross-family-long-context-training-20261009/canonical-qualification-v2/DONE.json",
+    "--canonical-qualification-done-sha256",
+    "e16e5720ff26e6e4230b5b13bbe1b08a36ee559c975c4a146e19df12ffbea4bd"
+  ],
+  "capacity_only": true,
+  "command": [
+    "/home/ubuntu/cross-family-long-context-training-20261009/runtime-v3/bin/python",
+    "/home/ubuntu/cross-family-long-context-training-20261009/public-capacity-src-v2/gpu_lease_supervisor.py",
+    "--root",
+    "/home/ubuntu/cross-family-long-context-training-20261009",
+    "--manifest",
+    "/home/ubuntu/cross-family-long-context-training-20261009/public-capacity-phases-v2.json",
+    "--output",
+    "/home/ubuntu/cross-family-long-context-training-20261009/public-capacity-supervisor-v2"
+  ],
+  "experiment_split_read": false,
+  "output": "/home/ubuntu/cross-family-long-context-training-20261009/public-capacity-v2",
+  "parent_checkpoint_loaded": false,
+  "phase_manifest_sha256": "9aaea2f73508119a230fee1038c130b8b934fb104cadaf01ea1e57dd414afc72",
+  "pid": 14954,
+  "source_manifest_sha256": "1ded53ec6c0b65d7b5c579d27184ead1b56ba2cad605628c85c46391b972f04f",
+  "started": 1791520118.536698
+}

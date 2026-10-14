@@ -1,0 +1,13 @@
+{
+  "pid": 62750,
+  "command": [
+    "/Users/medha/Desktop/yc/kv_cache/research/kv-transfer/.venv/bin/python",
+    "-u",
+    "/Users/medha/Desktop/yc/kv_cache/results/paper-replication-20261008/collect_completed_kvlingo.py"
+  ],
+  "script_sha256": "f5f07687efb0fc616ce4fd9cceee3f35c66851cce481f8481ccdcc77288f6f6b",
+  "started": 1791519636.996508,
+  "deadline_hours": 18,
+  "purpose": "One-time collection and local verification after the original finite KV-Lingo campaign succeeds.",
+  "remote_operations": "read-only SSH and SCP; no GPU launch, stop, repair, agent, or recurring automation"
+}

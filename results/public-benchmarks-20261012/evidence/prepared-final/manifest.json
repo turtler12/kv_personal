@@ -1,0 +1,135 @@
+{
+  "admissions_sha256": "57ced1567a19b0b87306b09661e7a3ab23f91156d0aadbb7a35b78eb6113a7c2",
+  "arms": [
+    "native",
+    "mapped",
+    "no_context"
+  ],
+  "cases_sha256": "f0d6408c740660a98a53dd8fc40e9abb482661aa7147a7ef1b02399f484cc580",
+  "checkpoint_sha256": "6862f4c1a5b83dfe325a73ba066155d4b8ba02c0af4d4667dcfe47124f03cad2",
+  "control_cases_per_task": 2,
+  "control_kl_threshold_nats": 0.01,
+  "counts": {
+    "hotpotqa": 26,
+    "longbench_v2": 32,
+    "qasper": 32
+  },
+  "data": {
+    "v1": {
+      "repo": "THUDM/LongBench",
+      "revision": "5e628be450b7e67fb7ae6e201bd6d8f7056f7672",
+      "sha256": "cb45b11a4133c6bc1d6a44b0f8e701335ff1e543195db1103472e575857f7f64"
+    },
+    "v2": {
+      "repo": "THUDM/LongBench-v2",
+      "revision": "2b48e494f2c7a2f0af81aae178e05c7e1dde0fe9",
+      "sha256": "15d61c22d92c96900b3c4948b6aeea218d3214b676a65df48e7b8555604c7fe2"
+    }
+  },
+  "eligible_counts": {
+    "hotpotqa": 26,
+    "longbench_v2": 116,
+    "qasper": 184
+  },
+  "generation": {
+    "caps": {
+      "hotpotqa": 32,
+      "longbench_v2": 32,
+      "qasper": 128
+    },
+    "do_sample": false
+  },
+  "limit_per_task": 32,
+  "models": {
+    "source": {
+      "repo": "NousResearch/Meta-Llama-3.1-8B-Instruct",
+      "revision": "d10aef7999a2b5ba950ab3974312feeedbfe0b77"
+    },
+    "target": {
+      "repo": "Qwen/Qwen2.5-72B-Instruct",
+      "revision": "1793d8dc84ca3da170f80213bdb82b082f9a65c0"
+    }
+  },
+  "preparation_source_code_sha256": {
+    "research/paper_replication/benchmark_qa.py": "d849ec6704beb81b799d1d4cad9ed6babb56bbdb8d8af0a86c065e95e8e7eeb0",
+    "research/public_cross_family_benchmark.py": "2facc4af3e51ecd8fbf43a9bca0968a0632488d8b1d6ac76653e34154f5bf597",
+    "research/router/research/real_kv_transfer/cross_family_acceptance.py": "337281c5525b40196deabf433325b030847c8668c2a5fc2e052a3b5a8ae0f1d5",
+    "research/router/research/real_kv_transfer/cross_family_alignment.py": "bad4875b73f36da606e8fc2e037740bf1d9e918fe1b7d1cd016649cfa7bc900e",
+    "research/router/research/real_kv_transfer/cross_family_alignment_fast.py": "112e25621400919c1a8bbd1d37f13d37ff84c8191d3c7385f413e03c3e8f8bf2",
+    "research/router/research/real_kv_transfer/cross_family_fast_pipeline.py": "8c12f166378dfe4e7fc0ba80daefc90804d7532b047536928e1909d1e3097e07",
+    "research/router/research/real_kv_transfer/cross_family_layer_pipeline.py": "1aaab32b3e32ba5965fffec44c457e75f0aabf5080a3061deeedfd56a139e49c",
+    "research/router/research/real_kv_transfer/cross_family_multigpu.py": "0b8b851da77f2a998543ebca55f967644cf02cd5f64e72e743db9f1b003186d6",
+    "research/router/research/real_kv_transfer/cross_family_optimized.py": "e8569000e0697d73706a160a71a287d121f3e8a14a8b8a190a4b4a8c3e03630d",
+    "research/router/research/real_kv_transfer/cross_family_pipeline_experiment.py": "8ab26bed8af2d87a508dc62a84e71921f314109d9617f5bb44bd94ed7d245702",
+    "research/router/research/real_kv_transfer/cross_family_prefill.py": "7d806b59b98a90b94541538e634229170243e12e37adcd428eba36df53b1d32c",
+    "research/router/research/real_kv_transfer/cross_family_preprocessing.py": "8d2c3cda88936532a31da7cb2b50f605ba1498fef2339559c477f52cba6a78aa",
+    "research/router/research/real_kv_transfer/cross_family_receiver.py": "2494e2cc5ca837772f03caffa9cf001203609401e5c553e0d98853304048e8a4",
+    "research/router/research/real_kv_transfer/cross_family_receiver_speed.py": "1efc404fb8e4cba8a9f3813c5e61780fa59de95412ed7cff799661317670db84",
+    "research/router/research/real_kv_transfer/cross_family_scale.py": "00b18dd978ab337c4365fb31886a74eadeac4f483451934ca3744bffe64e83a2",
+    "research/router/research/real_kv_transfer/cross_family_scale72.py": "6db95e58e5124d66756d5ba93ebaab81566b38efb1332b92412fc3cf0f8f1130",
+    "research/router/research/real_kv_transfer/cross_family_scale_data.py": "7ab127f23eee0b936fba6dab54192fed522621d493e1d57f15874bc1f839d48a",
+    "research/router/research/real_kv_transfer/cross_family_scale_eval.py": "b8dd586bf443babb21a2a315d8dba6aa0a179f12ea69873cffa3bb45d04c950d",
+    "research/router/research/real_kv_transfer/cross_family_sparse_experiment.py": "bf1f0669e67695dab4b64698b3a2845438a88a3bf8af7c0e65174468f5e66c72",
+    "research/router/research/real_kv_transfer/cross_family_speed_experiments.py": "81887e2e7e807995012123fba9f712e0cc4f2257e972a6632a9c7f03601ea15d",
+    "research/router/research/real_kv_transfer/cross_family_training.py": "1930673d7430f5f818bdf00a8a88591aa31265b2373e0bb9907e8e36a9c6ed29",
+    "research/router/research/real_kv_transfer/cross_family_transport.py": "c21001fccb4a1e3c2839d6bb1d3bbf31fe1ce334a7bd5dcbebd6950b944eba20",
+    "research/router/research/real_kv_transfer/longbench_v2.py": "63528995617fa04842efd482e2379a3d540e121780a2c01cf76cb2a7c1b254eb",
+    "research/router/research/real_kv_transfer/ruler_recall.py": "f9fa0ae80f92ce00c873d24c9ec50f042c6668a182959a68c5697ef12e1f2f21"
+  },
+  "schema": "public-cross-family-qa/v1",
+  "scope": "deterministic-length-admitted-public-pilot",
+  "scoring_amendment_before_inference": {
+    "changed_existing_functions": [
+      "score",
+      "summarize"
+    ],
+    "inference_started": false,
+    "original_manifest_sha256": "173b40aabbec192e5986e11beae4d9dea73100e9e7d77daec21202e1d1ff5fab",
+    "reason": "Reject prose/ambiguous MCQ outputs; report invalid answers explicitly.",
+    "selection_and_prompts_unchanged": true
+  },
+  "selection": "lowest stable ID hash, independent of reference answers; no truncation",
+  "source_code_sha256": {
+    "research/paper_replication/benchmark_qa.py": "d849ec6704beb81b799d1d4cad9ed6babb56bbdb8d8af0a86c065e95e8e7eeb0",
+    "research/public_cross_family_benchmark.py": "47355e266e5a349e1397e36cbe79720f303224384b179b665bf271f7bf720191",
+    "research/router/research/real_kv_transfer/cross_family_acceptance.py": "337281c5525b40196deabf433325b030847c8668c2a5fc2e052a3b5a8ae0f1d5",
+    "research/router/research/real_kv_transfer/cross_family_alignment.py": "bad4875b73f36da606e8fc2e037740bf1d9e918fe1b7d1cd016649cfa7bc900e",
+    "research/router/research/real_kv_transfer/cross_family_alignment_fast.py": "112e25621400919c1a8bbd1d37f13d37ff84c8191d3c7385f413e03c3e8f8bf2",
+    "research/router/research/real_kv_transfer/cross_family_fast_pipeline.py": "8c12f166378dfe4e7fc0ba80daefc90804d7532b047536928e1909d1e3097e07",
+    "research/router/research/real_kv_transfer/cross_family_layer_pipeline.py": "1aaab32b3e32ba5965fffec44c457e75f0aabf5080a3061deeedfd56a139e49c",
+    "research/router/research/real_kv_transfer/cross_family_multigpu.py": "0b8b851da77f2a998543ebca55f967644cf02cd5f64e72e743db9f1b003186d6",
+    "research/router/research/real_kv_transfer/cross_family_optimized.py": "e8569000e0697d73706a160a71a287d121f3e8a14a8b8a190a4b4a8c3e03630d",
+    "research/router/research/real_kv_transfer/cross_family_pipeline_experiment.py": "8ab26bed8af2d87a508dc62a84e71921f314109d9617f5bb44bd94ed7d245702",
+    "research/router/research/real_kv_transfer/cross_family_prefill.py": "7d806b59b98a90b94541538e634229170243e12e37adcd428eba36df53b1d32c",
+    "research/router/research/real_kv_transfer/cross_family_preprocessing.py": "8d2c3cda88936532a31da7cb2b50f605ba1498fef2339559c477f52cba6a78aa",
+    "research/router/research/real_kv_transfer/cross_family_receiver.py": "2494e2cc5ca837772f03caffa9cf001203609401e5c553e0d98853304048e8a4",
+    "research/router/research/real_kv_transfer/cross_family_receiver_speed.py": "1efc404fb8e4cba8a9f3813c5e61780fa59de95412ed7cff799661317670db84",
+    "research/router/research/real_kv_transfer/cross_family_scale.py": "00b18dd978ab337c4365fb31886a74eadeac4f483451934ca3744bffe64e83a2",
+    "research/router/research/real_kv_transfer/cross_family_scale72.py": "6db95e58e5124d66756d5ba93ebaab81566b38efb1332b92412fc3cf0f8f1130",
+    "research/router/research/real_kv_transfer/cross_family_scale_data.py": "7ab127f23eee0b936fba6dab54192fed522621d493e1d57f15874bc1f839d48a",
+    "research/router/research/real_kv_transfer/cross_family_scale_eval.py": "b8dd586bf443babb21a2a315d8dba6aa0a179f12ea69873cffa3bb45d04c950d",
+    "research/router/research/real_kv_transfer/cross_family_sparse_experiment.py": "bf1f0669e67695dab4b64698b3a2845438a88a3bf8af7c0e65174468f5e66c72",
+    "research/router/research/real_kv_transfer/cross_family_speed_experiments.py": "81887e2e7e807995012123fba9f712e0cc4f2257e972a6632a9c7f03601ea15d",
+    "research/router/research/real_kv_transfer/cross_family_training.py": "1930673d7430f5f818bdf00a8a88591aa31265b2373e0bb9907e8e36a9c6ed29",
+    "research/router/research/real_kv_transfer/cross_family_transport.py": "c21001fccb4a1e3c2839d6bb1d3bbf31fe1ce334a7bd5dcbebd6950b944eba20",
+    "research/router/research/real_kv_transfer/longbench_v2.py": "63528995617fa04842efd482e2379a3d540e121780a2c01cf76cb2a7c1b254eb",
+    "research/router/research/real_kv_transfer/ruler_recall.py": "f9fa0ae80f92ce00c873d24c9ec50f042c6668a182959a68c5697ef12e1f2f21"
+  },
+  "tokenizer_sha256": {
+    "source": {
+      "config.json": "29e4c210b0d6ac178b16b2a255a568bdb23b581e50ca1ef6a6d071dd85704e6e",
+      "special_tokens_map.json": "6f38c73729248f6c127296386e3cdde96e254636cc58b4169d3fd32328d9a8ec",
+      "tokenizer.json": "79e3e522635f3171300913bb421464a87de6222182a0570b9b2ccba2a964b2b4",
+      "tokenizer_config.json": "24e8a6dc2547164b7002e3125f10b415105644fcf02bf9ad8b674c87b1eaaed6"
+    },
+    "target": {
+      "config.json": "14ca217334fe0fd10148413592d68c99eeb33431ed89c1afa130fee560be2a29",
+      "merges.txt": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3",
+      "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+      "tokenizer_config.json": "5b5d4f65d0acd3b2d56a35b56d374a36cbc1c8fa5cf3b3febbbfabf22f359583",
+      "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+    }
+  },
+  "v1_budget": "source AND target full formatted prompt + generation <=8192",
+  "v2_budget": "target full prompt +32 <=32768; source full +32 <=131072; extrapolation"
+}

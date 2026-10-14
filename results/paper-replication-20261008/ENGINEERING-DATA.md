@@ -1,0 +1,1 @@
+These twelve generated cases are solely GPU engineering tests, not paper calibration or benchmark data. Train/dev/eval strings and IDs differ; no paper-quality claim is permitted from them. They must never initialize a paper-sized run.

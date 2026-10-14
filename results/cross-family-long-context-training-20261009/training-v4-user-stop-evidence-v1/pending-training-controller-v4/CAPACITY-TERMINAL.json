@@ -1,0 +1,41 @@
+{
+  "capacity_done_sha256": "5d22874980e636fab8c9f78c1bbad218144972f6e7d41af088a0c3ed7108c21b",
+  "capacity_launch_receipt_sha256": "e9c4919adc184ec85b76acd0220d03e52a619d53e5c23156f2cfebc07fca78d9",
+  "capacity_phase_manifest_sha256": "f1e8e2eb868cfa4204ad2bc4ab1f4fe6a1b97570fa3ff47bf4e4c0a46ae5e4b9",
+  "capacity_processes_exited": true,
+  "capacity_supervisor_admitted_sha256": "cf9602dac86463673135740b2d514fb7256306bcb0fc5abeacc05e1962b58949",
+  "capacity_supervisor_done_sha256": "61a75eb1674803c03ea34cc012bae37eedec1cc5217cecbadfdf05bc98b5f770",
+  "capacity_supervisor_pid": 74559,
+  "capacity_supervisor_reservation_sha256": "559448d5853235e371591b3c773029b10900bd93ae022c2344e839a0bade8e89",
+  "capacity_worker_exit_sha256": "063855e3b488fb5db7e9de3d24a1fb1969272c4ebc9bbae2b4ac76f4cb336025",
+  "capacity_worker_pid": 74564,
+  "capacity_worker_started_sha256": "9ffd419d35bdc7831f044d5fdf8d34b6573c5c5244f667f24f63f5d11cf58242",
+  "completed_budgets": [
+    {
+      "budget": 8192,
+      "done_sha256": "19ee66de25d75d30f9896cc39acaee0fa8260975860f4b8c25d294d4b0902525",
+      "result_sha256": "c90d3e3fd22b68f355a3f3451bd12d8a478a0c8dfd2644e434cfebde2a65dc02"
+    },
+    {
+      "budget": 16384,
+      "done_sha256": "1d44f9d2ba64c76d645d2fd48b27038ddad0e70357a086bd6c5ddd1df40ab671",
+      "result_sha256": "8c2666c1c4d24175221cbb7536bd81af5de776f9687ec8bc6fc77bb07e786793"
+    },
+    {
+      "budget": 32768,
+      "done_sha256": "b0c1ed9487f5cefd54db79d70c03e37f1a2b00f334704e3eafa17729c90446b2",
+      "result_sha256": "96770242ebb8c654db743f12b3ec8e880fe06d668bd1b5542ed2d634a9925ee6"
+    },
+    {
+      "budget": 49152,
+      "done_sha256": "b32857abd5b1be254231a94824fe50ce5642866e882e2c2434410981a46a6b51",
+      "result_sha256": "07ba4cf7ba5853f200ba51a484330ba128a2b57e3efe619f7bab5a495edec14d"
+    },
+    {
+      "budget": 65536,
+      "done_sha256": "f4e90ee229b2a3425418ee855da82f7dd57ce1132a8e337e23846e016c468842",
+      "result_sha256": "8efa11e14bf2cd397dcb64266ecf9e739a730c41eb54e64ab2241f36f6d6f37e"
+    }
+  ],
+  "schema": "pending-long-context-training-controller/v4"
+}

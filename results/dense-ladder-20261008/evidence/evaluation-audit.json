@@ -1,0 +1,33 @@
+{
+  "complete": true,
+  "counters": {
+    "candidate_scores": 57344,
+    "files": 56,
+    "mode:mapped_unaware": 5632,
+    "mode:native": 1536,
+    "mode:no_source": 1536,
+    "mode:wrong_cache": 5632,
+    "rows": 14336,
+    "wrong_cache_replays_checked": 5632
+  },
+  "coverage": {
+    "baselines_completed": 12,
+    "baselines_expected": 12,
+    "edges_completed": 44,
+    "edges_expected": 44,
+    "missing_baselines": [],
+    "missing_edges": [],
+    "unexpected_edges": []
+  },
+  "inputs": {
+    "evaluation_dir": "results/dense-ladder-20261008/evaluation",
+    "manifest": "results/dense-ladder-20261008/evidence/campaign-manifest.json",
+    "pending_files_excluded": [],
+    "planned_edges": "results/dense-ladder-20261008/evidence/planned-edges.json",
+    "sample": "results/dense-ladder-20261008/evidence/sample-eval.jsonl"
+  },
+  "issues": [],
+  "passed": true,
+  "require_full": true,
+  "schema": "dense-ladder-audit.v1"
+}

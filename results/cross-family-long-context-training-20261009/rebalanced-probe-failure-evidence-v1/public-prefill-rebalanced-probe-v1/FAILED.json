@@ -1,0 +1,233 @@
+{
+  "bf16_reduced_precision_reduction": true,
+  "capacity_only": true,
+  "cuda_peaks": {
+    "devices": [
+      {
+        "allocated": 18883814912,
+        "device": 0,
+        "free": 5742592000,
+        "max_allocated": 35292730880,
+        "max_reserved": 36119248896,
+        "name": "NVIDIA A100-SXM4-40GB",
+        "reserved": 36119248896
+      },
+      {
+        "allocated": 20053630976,
+        "device": 1,
+        "free": 1273561088,
+        "max_allocated": 38687057408,
+        "max_reserved": 40586182656,
+        "name": "NVIDIA A100-SXM4-40GB",
+        "reserved": 40586182656
+      },
+      {
+        "allocated": 21072953344,
+        "device": 2,
+        "free": 1342767104,
+        "max_allocated": 39169713664,
+        "max_reserved": 40521170944,
+        "name": "NVIDIA A100-SXM4-40GB",
+        "reserved": 40521170944
+      },
+      {
+        "allocated": 21072953344,
+        "device": 3,
+        "free": 1342767104,
+        "max_allocated": 39169713664,
+        "max_reserved": 40521170944,
+        "name": "NVIDIA A100-SXM4-40GB",
+        "reserved": 40521170944
+      },
+      {
+        "allocated": 21072953344,
+        "device": 4,
+        "free": 1342767104,
+        "max_allocated": 39169713664,
+        "max_reserved": 40521170944,
+        "name": "NVIDIA A100-SXM4-40GB",
+        "reserved": 40521170944
+      },
+      {
+        "allocated": 21072953344,
+        "device": 5,
+        "free": 1342767104,
+        "max_allocated": 39169713664,
+        "max_reserved": 40521170944,
+        "name": "NVIDIA A100-SXM4-40GB",
+        "reserved": 40521170944
+      },
+      {
+        "allocated": 19317583872,
+        "device": 6,
+        "free": 3104374784,
+        "max_allocated": 37146011136,
+        "max_reserved": 38759563264,
+        "name": "NVIDIA A100-SXM4-40GB",
+        "reserved": 38759563264
+      },
+      {
+        "allocated": 21809016832,
+        "device": 7,
+        "free": 608763904,
+        "max_allocated": 39637444096,
+        "max_reserved": 41255174144,
+        "name": "NVIDIA A100-SXM4-40GB",
+        "reserved": 41255174144
+      }
+    ]
+  },
+  "error": {
+    "message": "target attention recompute provenance differs",
+    "type": "ValueError"
+  },
+  "exact_v3_capture_operation": true,
+  "experiment_split_read": false,
+  "finished": 1791602495.380288,
+  "full_training_capacity_proven": false,
+  "new_chunked_prefill_method": false,
+  "parent_checkpoint_loaded": false,
+  "phase": {
+    "budget": 65536,
+    "context": 0,
+    "stage": "capture_context"
+  },
+  "qwen_mlp_chunking": false,
+  "receiver_placement_rebalanced": true,
+  "records": [],
+  "reservation_sha256": "635ac53332224832e008325ae8693251e06299a82f1653a3b6730b0045859c39",
+  "schema_version": "long-context-public-prefill-rebalanced-probe/v1",
+  "scientific_quality_result": false,
+  "source_sha256": {
+    "NUMERICAL-METHOD-v2.md": {
+      "path": "/home/ubuntu/cross-family-long-context-training-20261009/public-prefill-rebalanced-probe-src-v1/NUMERICAL-METHOD-v2.md",
+      "sha256": "c496d155fc9fbc0c56ecc13a0378502463d1ff5ed8f08792e28386633f26b51a"
+    },
+    "attention_recompute_v1.py": {
+      "path": "/home/ubuntu/cross-family-long-context-training-20261009/public-prefill-rebalanced-probe-src-v1/attention_recompute_v1.py",
+      "sha256": "1e6054688156ebcd0cbe54ba07aaab5e0174e24ac588be1e161f3b809981dde3"
+    },
+    "canonical_mapper.py": {
+      "path": "/home/ubuntu/cross-family-long-context-training-20261009/public-prefill-rebalanced-probe-src-v1/canonical_mapper.py",
+      "sha256": "986de00fe88b40fa877a22658ac3bfb3be717fa048e8d845bbf0b0dc934d45dd"
+    },
+    "canonical_qualification_policy.json": {
+      "path": "/home/ubuntu/cross-family-long-context-training-20261009/public-prefill-rebalanced-probe-src-v1/canonical_qualification_policy.json",
+      "sha256": "e6b21307e7dd4d8858913cfc6d92333f3287d43f53e0324da5919a21793ee290"
+    },
+    "canonical_qualification_policy_v2.json": {
+      "path": "/home/ubuntu/cross-family-long-context-training-20261009/public-prefill-rebalanced-probe-src-v1/canonical_qualification_policy_v2.json",
+      "sha256": "71d84212e2e7b71cdb902f08fa8533981c66e9304503a1fa94e2b300c34251f3"
+    },
+    "canonical_qualification_policy_v3.json": {
+      "path": "/home/ubuntu/cross-family-long-context-training-20261009/public-prefill-rebalanced-probe-src-v1/canonical_qualification_policy_v3.json",
+      "sha256": "0680967e52cbaad281b2fcd7861a17f8652cb3645cc378ff095c2874307f2498"
+    },
+    "canonical_qualification_runner.py": {
+      "path": "/home/ubuntu/cross-family-long-context-training-20261009/public-prefill-rebalanced-probe-src-v1/canonical_qualification_runner.py",
+      "sha256": "d92b3f29abe973588a4c487c8afeeccddd2e3ad3bde90b026b14476bc0f4f2e2"
+    },
+    "canonical_qualification_runner_v2.py": {
+      "path": "/home/ubuntu/cross-family-long-context-training-20261009/public-prefill-rebalanced-probe-src-v1/canonical_qualification_runner_v2.py",
+      "sha256": "40986a6c3308587a2c6fa84dbb5f2558e13ac0647dff338399b23393bfe7feef"
+    },
+    "canonical_qualification_runner_v3.py": {
+      "path": "/home/ubuntu/cross-family-long-context-training-20261009/public-prefill-rebalanced-probe-src-v1/canonical_qualification_runner_v3.py",
+      "sha256": "4e90a729b26b582b35e3a5f3839a6602414478c1e69f26d6b5e75bfb6f7c5f69"
+    },
+    "cross_family_alignment_fast.py": {
+      "path": "/home/ubuntu/cross-family-long-context-training-20261009/public-prefill-rebalanced-probe-src-v1/research/router/research/real_kv_transfer/cross_family_alignment_fast.py",
+      "sha256": "112e25621400919c1a8bbd1d37f13d37ff84c8191d3c7385f413e03c3e8f8bf2"
+    },
+    "cross_family_multigpu.py": {
+      "path": "/home/ubuntu/cross-family-long-context-training-20261009/public-prefill-rebalanced-probe-src-v1/research/router/research/real_kv_transfer/cross_family_multigpu.py",
+      "sha256": "0b8b851da77f2a998543ebca55f967644cf02cd5f64e72e743db9f1b003186d6"
+    },
+    "cross_family_prefill.py": {
+      "path": "/home/ubuntu/cross-family-long-context-training-20261009/public-prefill-rebalanced-probe-src-v1/research/router/research/real_kv_transfer/cross_family_prefill.py",
+      "sha256": "7d806b59b98a90b94541538e634229170243e12e37adcd428eba36df53b1d32c"
+    },
+    "cross_family_training.py": {
+      "path": "/home/ubuntu/cross-family-long-context-training-20261009/public-prefill-rebalanced-probe-src-v1/research/router/research/real_kv_transfer/cross_family_training.py",
+      "sha256": "1930673d7430f5f818bdf00a8a88591aa31265b2373e0bb9907e8e36a9c6ed29"
+    },
+    "diagnose_sdpa_checkpoint_v1.py": {
+      "path": "/home/ubuntu/cross-family-long-context-training-20261009/public-prefill-rebalanced-probe-src-v1/diagnose_sdpa_checkpoint_v1.py",
+      "sha256": "edd5de4c43051d3ad85fa7a166d99e30f362cb769f924113e76857b43d52e51d"
+    },
+    "gpu_parity_diagnostic.py": {
+      "path": "/home/ubuntu/cross-family-long-context-training-20261009/public-prefill-rebalanced-probe-src-v1/gpu_parity_diagnostic.py",
+      "sha256": "a7eda431b6bca3c17dcd5a69cb4a4b3915b6686eafd1fc1bb4f2f912dcf09c0b"
+    },
+    "gpu_parity_smoke.py": {
+      "path": "/home/ubuntu/cross-family-long-context-training-20261009/public-prefill-rebalanced-probe-src-v1/gpu_parity_smoke.py",
+      "sha256": "a4ba35a735af48ed78bc6443ee23f07a3e7461474dd8428ddb1da6311ad3c354"
+    },
+    "hardest_record_color_objective_v1.py": {
+      "path": "/home/ubuntu/cross-family-long-context-training-20261009/public-prefill-rebalanced-probe-src-v1/hardest_record_color_objective_v1.py",
+      "sha256": "7cf537fddec68c75c2d48d9552636bbf7f5e886864a634de60abf9a4ec1f0def"
+    },
+    "long_context_runtime.py": {
+      "path": "/home/ubuntu/cross-family-long-context-training-20261009/public-prefill-rebalanced-probe-src-v1/long_context_runtime.py",
+      "sha256": "b429213ddcdeaba563968e7efcf7d8af379984235769e44521699a91f0c0c31e"
+    },
+    "long_context_runtime_v2.py": {
+      "path": "/home/ubuntu/cross-family-long-context-training-20261009/public-prefill-rebalanced-probe-src-v1/long_context_runtime_v2.py",
+      "sha256": "10ed1dba10a61a3df2e3a45f2b3eefcdd914ee55754c325dd9ae190c70eeb9a6"
+    },
+    "long_context_runtime_v3.py": {
+      "path": "/home/ubuntu/cross-family-long-context-training-20261009/public-prefill-rebalanced-probe-src-v1/long_context_runtime_v3.py",
+      "sha256": "b60182c27abfe925aa36f2d3e9a80fd9a6ffe5afa149a772df564fe48fb9bc65"
+    },
+    "long_context_runtime_v5.py": {
+      "path": "/home/ubuntu/cross-family-long-context-training-20261009/public-prefill-rebalanced-probe-src-v1/long_context_runtime_v5.py",
+      "sha256": "9e75c38d270d1cad68598181f56c5fefc2f7b98772d8d9706aea630e930244ba"
+    },
+    "numerical_qualification_policy.json": {
+      "path": "/home/ubuntu/cross-family-long-context-training-20261009/public-prefill-rebalanced-probe-src-v1/numerical_qualification_policy.json",
+      "sha256": "2cb76314ea8c401b8fc0403622ab7653939142c4f7aaa29b49790e19c53c7d61"
+    },
+    "numerical_qualification_runner.py": {
+      "path": "/home/ubuntu/cross-family-long-context-training-20261009/public-prefill-rebalanced-probe-src-v1/numerical_qualification_runner.py",
+      "sha256": "37ffd92db15d0aeb1571d8655dad894fdad7506e2753062ec8fcc3b3d7f15dfb"
+    },
+    "prepare_campaign.py": {
+      "path": "/home/ubuntu/cross-family-long-context-training-20261009/public-prefill-rebalanced-probe-src-v1/prepare_campaign.py",
+      "sha256": "b4534aacd9215af22be91ec5d78f8c7674725867804009312661dac2b4006e25"
+    },
+    "prepare_cases.py": {
+      "path": "/home/ubuntu/cross-family-long-context-training-20261009/public-prefill-rebalanced-probe-src-v1/prepare_cases.py",
+      "sha256": "21c7d8b2b102a09130288c80d055a3c78206854397f385f90768cf09ab95616c"
+    },
+    "run_public_capacity.py": {
+      "path": "/home/ubuntu/cross-family-long-context-training-20261009/public-prefill-rebalanced-probe-src-v1/run_public_capacity.py",
+      "sha256": "fd7dc59397aee523bfb07b8e96242f945fc6e3d9dac2182b5c68bfc2ef98d033"
+    },
+    "run_public_capacity_v2.py": {
+      "path": "/home/ubuntu/cross-family-long-context-training-20261009/public-prefill-rebalanced-probe-src-v1/run_public_capacity_v2.py",
+      "sha256": "1ba348f89694b117bde7be61193efa3cae2dc55485e5b5c7f98443edacdd3164"
+    },
+    "run_public_capacity_v3.py": {
+      "path": "/home/ubuntu/cross-family-long-context-training-20261009/public-prefill-rebalanced-probe-src-v1/run_public_capacity_v3.py",
+      "sha256": "909f0a2a85b402c33ea30948393d29d659c2f6a6066c6fc228a01bae2d7d0263"
+    },
+    "run_public_prefill_rebalanced_probe_v1.py": {
+      "path": "/home/ubuntu/cross-family-long-context-training-20261009/public-prefill-rebalanced-probe-src-v1/run_public_prefill_rebalanced_probe_v1.py",
+      "sha256": "42ea42b6be1856f1e10591e036eb51edbfede317a4ac53ff7c439b0dce5ab677"
+    },
+    "run_training.py": {
+      "path": "/home/ubuntu/cross-family-long-context-training-20261009/public-prefill-rebalanced-probe-src-v1/run_training.py",
+      "sha256": "fd2f639d4159aa20755a2fe86173bd4869a8f618c46c64e04876e63b2a54c08b"
+    },
+    "streamed_mapper.py": {
+      "path": "/home/ubuntu/cross-family-long-context-training-20261009/public-prefill-rebalanced-probe-src-v1/streamed_mapper.py",
+      "sha256": "b1324b61b5f1897c73a8a62c94a342ef40386631306cf080673e875b94088bf1"
+    },
+    "test_hardest_record_color_objective_v1.py": {
+      "path": "/home/ubuntu/cross-family-long-context-training-20261009/public-prefill-rebalanced-probe-src-v1/test_hardest_record_color_objective_v1.py",
+      "sha256": "b33a03672242cd89f50887f28d5a134703502285e28be8564d28667d3888f6ed"
+    }
+  },
+  "status": "failed",
+  "training_result": false
+}

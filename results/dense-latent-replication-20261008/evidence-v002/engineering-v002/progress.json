@@ -1,0 +1,43 @@
+{
+  "time": 1791498445.3682153,
+  "phase": "complete",
+  "source": "Qwen/Qwen3-8B",
+  "target": "Qwen/Qwen3-4B",
+  "results": {
+    "gsm8k": {
+      "native": {
+        "correct": 1,
+        "total": 1,
+        "truncated": 0,
+        "invalid_answer": 0,
+        "median_source_inclusive_ttft_ms": 36.45794931799173,
+        "median_source_inclusive_total_ms": 558.2049358636141
+      },
+      "mapped_aware": {
+        "correct": 0,
+        "total": 1,
+        "truncated": 1,
+        "invalid_answer": 1,
+        "median_source_inclusive_ttft_ms": 66.1647254601121,
+        "median_source_inclusive_total_ms": 2707.603894174099
+      },
+      "mapped_unaware": {
+        "correct": 0,
+        "total": 1,
+        "truncated": 0,
+        "invalid_answer": 1,
+        "median_source_inclusive_ttft_ms": 71.11412659287453,
+        "median_source_inclusive_total_ms": 527.0845536142588
+      },
+      "no_source": {
+        "correct": 1,
+        "total": 1,
+        "truncated": 0,
+        "invalid_answer": 0,
+        "median_source_inclusive_ttft_ms": 21.309337578713894,
+        "median_source_inclusive_total_ms": 2164.5444752648473
+      }
+    }
+  },
+  "engineering": true
+}

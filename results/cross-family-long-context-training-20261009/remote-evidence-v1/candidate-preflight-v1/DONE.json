@@ -1,0 +1,42 @@
+{
+  "candidate_bases": 1552,
+  "candidate_identities": 3104,
+  "candidate_payload_sha256": "c7eae820e6d362caa479ece9403cf49489b8d1287704bd246f390fed6f3aff5d",
+  "candidate_projection_sha256": "6b2a0cf671b3df700b301ec023630525fc48fa2de6877c273ae991bbcf09cae3",
+  "cpu_only": true,
+  "cuda_initialized": false,
+  "finished_at": 1791518739.2483835,
+  "model_parameters_loaded": false,
+  "private_case_text_or_tokens_in_projection": false,
+  "projection_sha256": "1a9b94a98ae406973ee1f2325d8742396a81c5993514f1ab137c0e4c519c80f6",
+  "reservation_sha256": "b3e762677e053edcdb51338f43d49e4bdef179bfd5937ff018a255c1f415b1d8",
+  "schema_version": "scale72-long-context-freshness-preflight/v1",
+  "source_sha256": {
+    "freshness_preflight_candidates.py": "a9b0da7406e21308240284310a882d0debd547637fc4177208239dac71fd15b2",
+    "prepare_campaign.py": "b4534aacd9215af22be91ec5d78f8c7674725867804009312661dac2b4006e25",
+    "prepare_cases.py": "21c7d8b2b102a09130288c80d055a3c78206854397f385f90768cf09ab95616c"
+  },
+  "splits": {
+    "development": {
+      "candidates": 512,
+      "required": 64,
+      "seed": 2026101203
+    },
+    "final": {
+      "candidates": 512,
+      "required": 64,
+      "seed": 2026101204
+    },
+    "smoke": {
+      "candidates": 16,
+      "required": 2,
+      "seed": 2026101201
+    },
+    "train": {
+      "candidates": 512,
+      "required": 64,
+      "seed": 2026101202
+    }
+  },
+  "status": "candidates_ready"
+}

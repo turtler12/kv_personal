@@ -1,0 +1,38 @@
+# Set a customer-accessible registry image digest before deploying.
+# Template only: no Baseten deployment or capacity reservation has been made.
+model_name: onetriangle-llama33-70b-sparse-context
+description: Llama 8B-guided sparse context with a resident Llama 70B NF4 target
+base_image:
+  image: REGISTRY/onetriangle-llama-sparse-context@sha256:IMAGE_DIGEST
+docker_server:
+  start_command: >-
+    python3 -m demos.onetriangle_transfer.sparse_context.service
+    --host 0.0.0.0 --port 8782 --trust-provider-ingress
+    --source-model /models/models--NousResearch--Meta-Llama-3.1-8B-Instruct/snapshots/d10aef7999a2b5ba950ab3974312feeedbfe0b77
+    --target-model /models/models--mlx-community--Llama-3.3-70B-Instruct-bf16/snapshots/7ced2d99aa416177f4a9b582bb1d7f6f45457e44
+    --source-device cuda:0 --target-device cuda:1
+  server_port: 8782
+  predict_endpoint: /v1/chat/completions
+  readiness_endpoint: /health
+  liveness_endpoint: /health
+resources:
+  accelerator: H100:2
+  cpu: "16"
+  memory: 128Gi
+runtime:
+  predict_concurrency: 1
+  streaming_read_timeout: 120
+  health_checks:
+    startup_threshold_seconds: 3000
+    restart_threshold_seconds: 600
+    stop_traffic_threshold_seconds: 300
+weights:
+  - source: hf://NousResearch/Meta-Llama-3.1-8B-Instruct@d10aef7999a2b5ba950ab3974312feeedbfe0b77
+    mount_location: /models/models--NousResearch--Meta-Llama-3.1-8B-Instruct/snapshots/d10aef7999a2b5ba950ab3974312feeedbfe0b77
+  - source: hf://mlx-community/Llama-3.3-70B-Instruct-bf16@7ced2d99aa416177f4a9b582bb1d7f6f45457e44
+    mount_location: /models/models--mlx-community--Llama-3.3-70B-Instruct-bf16/snapshots/7ced2d99aa416177f4a9b582bb1d7f6f45457e44
+environment_variables:
+  PYTHONPATH: /opt/onetriangle:/opt/onetriangle/research
+  HF_HUB_OFFLINE: "1"
+  TRANSFORMERS_OFFLINE: "1"
+  TOKENIZERS_PARALLELISM: "false"

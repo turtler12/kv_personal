@@ -21,6 +21,7 @@ except ImportError:
     module = None
 
 from cache_exchange import TARGET_MODEL, TARGET_REVISION
+from profiles import get_profile
 
 
 @unittest.skipIf(module is None, "requires the pinned vLLM decoder environment")
@@ -72,6 +73,50 @@ class ConnectorTests(unittest.TestCase):
     def test_accepts_actual_upstream_configuration_types(self):
         self.assertEqual(self.make().block_size, 16)
 
+    def test_cross_family_profiles_bind_geometry_and_parallel_heads(self):
+        for name in ("llama8b-to-qwen14b", "llama8b-to-qwen72b"):
+            profile = get_profile(name)
+            for tp in (1, 2, 4):
+                with self.subTest(profile=name, tp=tp):
+                    self.config.kv_transfer_config.kv_connector_extra_config.update(
+                        profile=name, allow_cuda_ipc=True
+                    )
+                    self.config.parallel_config.tensor_parallel_size = tp
+                    self.config.model_config.model = profile.target_model
+                    self.config.model_config.revision = profile.target_revision
+                    self.config.model_config.hf_config = NS(
+                        model_type=profile.target_type,
+                        num_hidden_layers=profile.layers,
+                        num_key_value_heads=profile.kv_heads,
+                        num_attention_heads=profile.query_heads,
+                        hidden_size=profile.head_dim * profile.query_heads,
+                        vocab_size=profile.vocab_size,
+                        rope_parameters={
+                            "rope_type": "default",
+                            "rope_theta": profile.rope_theta,
+                        },
+                        max_position_embeddings=profile.max_position_embeddings,
+                    )
+                    names = [
+                        f"model.layers.{i}.self_attn.attn"
+                        for i in range(profile.layers)
+                    ]
+                    spec = FullAttentionSpec(
+                        block_size=16,
+                        num_kv_heads=profile.kv_heads // tp,
+                        head_size=profile.head_dim,
+                        dtype=torch.bfloat16,
+                    )
+                    self.cache_config = KVCacheConfig(
+                        4, [], [KVCacheGroupSpec(names, spec)]
+                    )
+                    connector = self.make()
+                    self.assertEqual(connector.profile, profile)
+                    self.assertEqual(connector.tp_size, tp)
+                    self.config.model_config.hf_config.num_hidden_layers += 1
+                    with self.assertRaises(ValueError):
+                        self.make()
+
     def test_cuda_ipc_requires_an_explicit_boolean_operator_flag(self):
         self.assertFalse(self.make().allow_cuda_ipc)
         extra = self.config.kv_transfer_config.kv_connector_extra_config
@@ -85,6 +130,7 @@ class ConnectorTests(unittest.TestCase):
         cache = Path(self.temp.name) / "hub"
         snapshot = cache / "models--Qwen--Qwen3-32B" / "snapshots" / TARGET_REVISION
         snapshot.mkdir(parents=True)
+        (snapshot / "config.json").write_text("{}")
         self.config.model_config.model = str(snapshot)
         with patch("huggingface_hub.constants.HF_HUB_CACHE", str(cache)):
             self.make()

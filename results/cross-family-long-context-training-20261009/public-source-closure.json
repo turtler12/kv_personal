@@ -1,0 +1,25 @@
+{
+  "files": {
+    "research/router/__init__.py": "48194831d3d5270e7c49054fad2560ceaf51d9d0749ca20eb933d986120e595a",
+    "research/router/research/__init__.py": "457b7e12d0a12bb8f8447b9351945831c98dd357a947fb705dc9576837c96593",
+    "research/router/research/real_kv_transfer/__init__.py": "145c977ab0b336b9034637bb809789f7a66e2382b82cb3028a579b529c749a33",
+    "research/router/research/real_kv_transfer/artifacts.py": "f5b0aff26243205d08155cf9225ad62e77d7d1fd232095176fb17dff20dd0604",
+    "research/router/research/real_kv_transfer/cache_adapter.py": "aed9de1789341979a1483633b2e9b62f840f9713ac7ca5eadb04929bad8fbd72",
+    "research/router/research/real_kv_transfer/cache_capture.py": "4926d517807394c14d7db0475912ede246ea109cd61877100295e34a20c832b6",
+    "research/router/research/real_kv_transfer/cross_family_alignment.py": "bad4875b73f36da606e8fc2e037740bf1d9e918fe1b7d1cd016649cfa7bc900e",
+    "research/router/research/real_kv_transfer/cross_family_alignment_fast.py": "112e25621400919c1a8bbd1d37f13d37ff84c8191d3c7385f413e03c3e8f8bf2",
+    "research/router/research/real_kv_transfer/cross_family_multigpu.py": "0b8b851da77f2a998543ebca55f967644cf02cd5f64e72e743db9f1b003186d6",
+    "research/router/research/real_kv_transfer/cross_family_prefill.py": "7d806b59b98a90b94541538e634229170243e12e37adcd428eba36df53b1d32c",
+    "research/router/research/real_kv_transfer/cross_family_training.py": "1930673d7430f5f818bdf00a8a88591aa31265b2373e0bb9907e8e36a9c6ed29",
+    "research/router/research/real_kv_transfer/cross_family_transport.py": "c21001fccb4a1e3c2839d6bb1d3bbf31fe1ce334a7bd5dcbebd6950b944eba20",
+    "research/router/research/real_kv_transfer/layer_selection.py": "2bc8755846c822bc94a4c8678def5650e13988928b67edf5dd18a1dc9ab962cf",
+    "research/router/research/real_kv_transfer/mapper.py": "ae501c9fc4c23a0ea7ea762dfa665b773d1221151882506d2d2e10a96bcf52f8",
+    "research/router/research/real_kv_transfer/modeling.py": "00448a18caafc5ef32fc254f18b3e302e0ef277379f1187339720992ce4b44ea",
+    "research/router/research/real_kv_transfer/ridge.py": "5549f148fc109349b3f789a371df86906fd78d1118293c76c73b8023a7fec31a",
+    "research/router/research/real_kv_transfer/rope.py": "01f2a75e728a09262a014ef475982e07105203b909c1215127a4abcba4de5c3d",
+    "research/router/research/real_kv_transfer/ultravox_transfer.py": "739071ce2bd5d5a22f7b39057868c6f19c75d3c77b1a31c61f7b3f470d3fe64b"
+  },
+  "bytes": 231873,
+  "data_or_tensors_included": false,
+  "selection": "Python dependency closure of six cross-family modules and package initializers"
+}

@@ -1,0 +1,101 @@
+[
+    {
+        "Id": "sha256:56f31f0fcde860d534bcd944aca8604699bfb8cb041e1376a5c067237e662f12",
+        "RepoTags": [
+            "onetriangle-llama-sparse-context:20261010"
+        ],
+        "RepoDigests": [
+            "onetriangle-llama-sparse-context@sha256:56f31f0fcde860d534bcd944aca8604699bfb8cb041e1376a5c067237e662f12"
+        ],
+        "Comment": "buildkit.dockerfile.v0",
+        "Created": "2026-10-11T06:22:09.955396008Z",
+        "Config": {
+            "ExposedPorts": {
+                "8782/tcp": {}
+            },
+            "Env": [
+                "PATH=/usr/local/nvidia/bin:/usr/local/cuda/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+                "NVARCH=x86_64",
+                "NVIDIA_REQUIRE_CUDA=cuda>=12.6 brand=unknown,driver>=470,driver<471 brand=grid,driver>=470,driver<471 brand=tesla,driver>=470,driver<471 brand=nvidia,driver>=470,driver<471 brand=quadro,driver>=470,driver<471 brand=quadrortx,driver>=470,driver<471 brand=nvidiartx,driver>=470,driver<471 brand=vapps,driver>=470,driver<471 brand=vpc,driver>=470,driver<471 brand=vcs,driver>=470,driver<471 brand=vws,driver>=470,driver<471 brand=cloudgaming,driver>=470,driver<471 brand=unknown,driver>=535,driver<536 brand=grid,driver>=535,driver<536 brand=tesla,driver>=535,driver<536 brand=nvidia,driver>=535,driver<536 brand=quadro,driver>=535,driver<536 brand=quadrortx,driver>=535,driver<536 brand=nvidiartx,driver>=535,driver<536 brand=vapps,driver>=535,driver<536 brand=vpc,driver>=535,driver<536 brand=vcs,driver>=535,driver<536 brand=vws,driver>=535,driver<536 brand=cloudgaming,driver>=535,driver<536 brand=unknown,driver>=550,driver<551 brand=grid,driver>=550,driver<551 brand=tesla,driver>=550,driver<551 brand=nvidia,driver>=550,driver<551 brand=quadro,driver>=550,driver<551 brand=quadrortx,driver>=550,driver<551 brand=nvidiartx,driver>=550,driver<551 brand=vapps,driver>=550,driver<551 brand=vpc,driver>=550,driver<551 brand=vcs,driver>=550,driver<551 brand=vws,driver>=550,driver<551 brand=cloudgaming,driver>=550,driver<551",
+                "NV_CUDA_CUDART_VERSION=12.6.77-1",
+                "CUDA_VERSION=12.6.3",
+                "LD_LIBRARY_PATH=/usr/local/nvidia/lib:/usr/local/nvidia/lib64",
+                "NVIDIA_VISIBLE_DEVICES=all",
+                "NVIDIA_DRIVER_CAPABILITIES=compute,utility",
+                "NV_CUDA_LIB_VERSION=12.6.3-1",
+                "NV_NVTX_VERSION=12.6.77-1",
+                "NV_LIBNPP_VERSION=12.3.1.54-1",
+                "NV_LIBNPP_PACKAGE=libnpp-12-6=12.3.1.54-1",
+                "NV_LIBCUSPARSE_VERSION=12.5.4.2-1",
+                "NV_LIBCUBLAS_PACKAGE_NAME=libcublas-12-6",
+                "NV_LIBCUBLAS_VERSION=12.6.4.1-1",
+                "NV_LIBCUBLAS_PACKAGE=libcublas-12-6=12.6.4.1-1",
+                "NV_LIBNCCL_PACKAGE_NAME=libnccl2",
+                "NV_LIBNCCL_PACKAGE_VERSION=2.23.4-1",
+                "NCCL_VERSION=2.23.4-1",
+                "NV_LIBNCCL_PACKAGE=libnccl2=2.23.4-1+cuda12.6",
+                "NVIDIA_PRODUCT_NAME=CUDA",
+                "NV_CUDNN_VERSION=9.5.1.17-1",
+                "NV_CUDNN_PACKAGE_NAME=libcudnn9-cuda-12",
+                "NV_CUDNN_PACKAGE=libcudnn9-cuda-12=9.5.1.17-1",
+                "HF_HOME=/model-cache",
+                "HF_HUB_OFFLINE=1",
+                "TRANSFORMERS_OFFLINE=1",
+                "TOKENIZERS_PARALLELISM=false",
+                "OMP_NUM_THREADS=8",
+                "PYTHONPATH=/opt/onetriangle:/opt/onetriangle/research"
+            ],
+            "Entrypoint": [
+                "python3",
+                "-m",
+                "demos.onetriangle_transfer.sparse_context.service"
+            ],
+            "WorkingDir": "/opt/onetriangle",
+            "Labels": {
+                "com.nvidia.cudnn.version": "9.5.1.17-1",
+                "maintainer": "NVIDIA CORPORATION <cudatools@nvidia.com>",
+                "org.opencontainers.image.ref.name": "ubuntu",
+                "org.opencontainers.image.version": "22.04"
+            }
+        },
+        "Architecture": "amd64",
+        "Os": "linux",
+        "Size": 5321598084,
+        "RootFS": {
+            "Type": "layers",
+            "Layers": [
+                "sha256:2573e0d8158209ed54ab25c87bcdcb00bd3d2539246960a3d592a1c599d70465",
+                "sha256:782979f338e98d1e0241d3cb112e75d90e3484563e23090673d97e9b82c71c11",
+                "sha256:f0caebf6d8861a8dfb8630799ed7adae3d6e4885b0d8eb186e252c35e87a4ce4",
+                "sha256:cc9ee102691b0001ef58aac6dd110a06ec89469ff13c11e526dfaadb39eba791",
+                "sha256:f72f00af3d1173f2896261009fdf165589496b3d8d3db4f15f93034a3aadf38d",
+                "sha256:18c3fae4e9c4e7fd6b5984d8b744afd3596b4048926a20ab0221f826f4d30f5e",
+                "sha256:96375e867c78a6236746fb838977119629c8a986a0917242f79bffded64e4992",
+                "sha256:84d22ebba73e5d19723e62316b8be9d6d2b46085796df6ca1c0b7cadbe2beadc",
+                "sha256:d995e7230cefa6ebe155884f9b8c011c1c70d2bf4cfe5f11115c71edcbff5b4d",
+                "sha256:18d369da4de42eb2867d68f80a79bfbf103df13051c09e2b9490031b82990c64",
+                "sha256:379e3a35644c1e3bdca9cedaada4225156a7d9ca559f4a03b52182fc3543242f",
+                "sha256:8f8e3653c3992422c761732a703315f16364851ba68cb3e0fedf08f92341d7a2",
+                "sha256:1e2c3a73769cc952eed941574229401b007cca2c4aa245fde3554cfa90ed999d",
+                "sha256:91202cf4321f800e2d7fce5636611c75811a2c6ccedf20f9c62db46bc1c3ae22",
+                "sha256:33d9afd3166bdf2ead598982e5a0dd787f9aa619313cc61e339be29fc8d3ffdf"
+            ]
+        },
+        "Metadata": {
+            "LastTagTime": "2026-10-11T06:22:10.127343723Z"
+        },
+        "Descriptor": {
+            "mediaType": "application/vnd.oci.image.index.v1+json",
+            "digest": "sha256:56f31f0fcde860d534bcd944aca8604699bfb8cb041e1376a5c067237e662f12",
+            "size": 856
+        },
+        "Identity": {
+            "Build": [
+                {
+                    "Ref": "vku36imzs7eyfd77o3u9xtcdo",
+                    "CreatedAt": "2026-10-11T06:22:10.186061922Z"
+                }
+            ]
+        }
+    }
+]

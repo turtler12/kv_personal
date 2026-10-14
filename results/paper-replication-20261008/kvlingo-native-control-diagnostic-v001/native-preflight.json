@@ -1,0 +1,163 @@
+{
+  "calibration": "full/split diagnostic; exact reconstructed-cache gate",
+  "check": "exact pre-norm native-cache reconstruction and identical suffix replay with cache advancement; one-shot full versus split native is diagnostic",
+  "metadata": {
+    "dataset_hashes": {
+      "dataset": "e0d2aa8223ec6e43ca137e81336678ab7d652ade92e23ba2cc3b2823e3889779",
+      "dev": "aa262e875d7f10723140efe2aec8ec376d58a14a73af19dcbe024d04c539da1d",
+      "eval": "363c4d85d33b1545627d9950c16b50db65bc73e301673a6e5c053840d350b7c4",
+      "train": "1c7c6b21903ca96aaa1fadf973430bb7b87b5f78d0b35e7ab20e7e26c379071c"
+    },
+    "diagnostic": true
+  },
+  "passed": true,
+  "records": [
+    {
+      "effective_continuation_tokens": 2048,
+      "effective_prefix_tokens": 322,
+      "metrics": {
+        "expected_final_cache_tokens": 2369.0,
+        "first_token_top1_agreement": 1.0,
+        "full_nll": 1.127834677696228,
+        "full_ppl": 3.088960647583008,
+        "kl": 0.0010539725190028548,
+        "max_abs_logit_delta": 1.1875,
+        "native_cache_advanced": 1.0,
+        "native_final_cache_tokens": 2369.0,
+        "reconstructed_cache_advanced": 1.0,
+        "reconstructed_cache_exact": 1.0,
+        "reconstructed_final_cache_tokens": 2369.0,
+        "reconstructed_key_max_abs_delta": 0.0,
+        "reconstructed_suffix_kl": 0.0,
+        "reconstructed_suffix_logits_exact": 1.0,
+        "reconstructed_suffix_max_abs_logit_delta": 0.0,
+        "reconstructed_suffix_top1_agreement": 1.0,
+        "reconstructed_value_max_abs_delta": 0.0,
+        "split_nll": 1.1306416988372803,
+        "split_ppl": 3.0976436138153076,
+        "top1_agreement": 0.99072265625
+      },
+      "original_tokens": {
+        "continuation": 2979,
+        "prefix": 322
+      },
+      "passed": true,
+      "record_id": "60c48292910726f4e8d0ff473fbbe32ce0acbd4d9d78cb9ab986018e66801500"
+    },
+    {
+      "effective_continuation_tokens": 2048,
+      "effective_prefix_tokens": 3218,
+      "metrics": {
+        "expected_final_cache_tokens": 5265.0,
+        "first_token_top1_agreement": 1.0,
+        "full_nll": 0.9470166563987732,
+        "full_ppl": 2.578007221221924,
+        "kl": 0.0009600662160664797,
+        "max_abs_logit_delta": 1.5625,
+        "native_cache_advanced": 1.0,
+        "native_final_cache_tokens": 5265.0,
+        "reconstructed_cache_advanced": 1.0,
+        "reconstructed_cache_exact": 1.0,
+        "reconstructed_final_cache_tokens": 5265.0,
+        "reconstructed_key_max_abs_delta": 0.0,
+        "reconstructed_suffix_kl": 0.0,
+        "reconstructed_suffix_logits_exact": 1.0,
+        "reconstructed_suffix_max_abs_logit_delta": 0.0,
+        "reconstructed_suffix_top1_agreement": 1.0,
+        "reconstructed_value_max_abs_delta": 0.0,
+        "split_nll": 0.9460588097572327,
+        "split_ppl": 2.5755391120910645,
+        "top1_agreement": 0.994140625
+      },
+      "original_tokens": {
+        "continuation": 3429,
+        "prefix": 3218
+      },
+      "passed": true,
+      "record_id": "2ba9dae2ebf68289dc4ede99efde32cb3266abd27c4a7a8dac5393e70f0be289"
+    },
+    {
+      "effective_continuation_tokens": 1311,
+      "effective_prefix_tokens": 12708,
+      "metrics": {
+        "expected_final_cache_tokens": 14018.0,
+        "first_token_top1_agreement": 0.0,
+        "full_nll": 2.4925999641418457,
+        "full_ppl": 12.092676162719727,
+        "kl": 0.0010911969002336264,
+        "max_abs_logit_delta": 7.875,
+        "native_cache_advanced": 1.0,
+        "native_final_cache_tokens": 14018.0,
+        "reconstructed_cache_advanced": 1.0,
+        "reconstructed_cache_exact": 1.0,
+        "reconstructed_final_cache_tokens": 14018.0,
+        "reconstructed_key_max_abs_delta": 0.0,
+        "reconstructed_suffix_kl": 0.0,
+        "reconstructed_suffix_logits_exact": 1.0,
+        "reconstructed_suffix_max_abs_logit_delta": 0.0,
+        "reconstructed_suffix_top1_agreement": 1.0,
+        "reconstructed_value_max_abs_delta": 0.0,
+        "split_nll": 2.5033926963806152,
+        "split_ppl": 12.223896026611328,
+        "top1_agreement": 0.9870328307151794
+      },
+      "original_tokens": {
+        "continuation": 1311,
+        "prefix": 12708
+      },
+      "passed": true,
+      "record_id": "018b0a9496dd13a8db81ca76beb6fcec65c1135f969e3f66944761c3e44dec72"
+    },
+    {
+      "effective_continuation_tokens": 2048,
+      "effective_prefix_tokens": 15538,
+      "metrics": {
+        "expected_final_cache_tokens": 17585.0,
+        "first_token_top1_agreement": 1.0,
+        "full_nll": 1.6734586954116821,
+        "full_ppl": 5.330573081970215,
+        "kl": 0.0008153707021847367,
+        "max_abs_logit_delta": 1.3125,
+        "native_cache_advanced": 1.0,
+        "native_final_cache_tokens": 17585.0,
+        "reconstructed_cache_advanced": 1.0,
+        "reconstructed_cache_exact": 1.0,
+        "reconstructed_final_cache_tokens": 17585.0,
+        "reconstructed_key_max_abs_delta": 0.0,
+        "reconstructed_suffix_kl": 0.0,
+        "reconstructed_suffix_logits_exact": 1.0,
+        "reconstructed_suffix_max_abs_logit_delta": 0.0,
+        "reconstructed_suffix_top1_agreement": 1.0,
+        "reconstructed_value_max_abs_delta": 0.0,
+        "split_nll": 1.6769802570343018,
+        "split_ppl": 5.349377632141113,
+        "top1_agreement": 0.99267578125
+      },
+      "original_tokens": {
+        "continuation": 2676,
+        "prefix": 15538
+      },
+      "passed": true,
+      "record_id": "088f8d7f35860c20ecf271311af57575d477353bf08d0ab3474c49dd3b4ab3c5"
+    }
+  ],
+  "schema": "kvlingo.paper-replication.qwen3-0.6b-to-1.7b.v1",
+  "summary": {
+    "all_caches_advanced": true,
+    "all_reconstructed_caches_exact": true,
+    "all_reconstructed_suffix_logits_exact": true,
+    "examples": 4,
+    "length_coverage_passed": true,
+    "longest_effective_prefix_tokens": 15538,
+    "max_abs_kl": 0.0010911969002336264,
+    "minimum_first_token_top1_agreement": 0.0
+  },
+  "thresholds": {
+    "diagnostic_full_split_kl_reference": 0.01,
+    "minimum_long_prefix_tokens": 128,
+    "native_cache_advanced": 1.0,
+    "reconstructed_cache_advanced": 1.0,
+    "reconstructed_cache_exact": 1.0,
+    "reconstructed_suffix_logits_exact": 1.0
+  }
+}

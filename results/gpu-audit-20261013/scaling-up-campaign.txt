@@ -1,0 +1,112 @@
+Tue Oct 13 21:43:33 UTC 2026
+total 1100
+drwxrwxr-x  2 ubuntu ubuntu  4096 Oct 12 09:44 mapper-training-supervisor-v5
+drwx------ 12 ubuntu ubuntu  4096 Oct 12 00:09 mapper-training-v5
+-r--------  1 ubuntu ubuntu   496 Oct 11 06:27 evaluation-source-deployment-v3.json
+drwx------  3 ubuntu ubuntu  4096 Oct 11 06:27 evaluation-src-v3
+-r--------  1 ubuntu ubuntu   296 Oct 11 06:27 evaluation-source-deployment-reserved-v3.json
+-r--------  1 ubuntu ubuntu  4412 Oct 11 06:15 mapper-training-launch-v5.json
+-rw-rw-r--  1 ubuntu ubuntu     0 Oct 11 06:15 mapper-training-supervisor-v5.log
+-r--------  1 ubuntu ubuntu 24673 Oct 11 06:15 mapper-training-phases-v5.json
+-r--------  1 ubuntu ubuntu   811 Oct 11 06:15 mapper-training-source-resolution-v5.json
+-r--------  1 ubuntu ubuntu 30360 Oct 11 06:15 mapper-training-deployment-config-v5.json
+drwx------  3 ubuntu ubuntu  4096 Oct 11 06:15 training-src-v9
+-r--------  1 ubuntu ubuntu  3298 Oct 11 06:15 mapper-training-deployment-reserved-v5.json
+-r--------  1 ubuntu ubuntu   794 Oct 11 06:15 user-eight-update-approval-v1.json
+-r--------  1 ubuntu ubuntu   332 Oct 11 06:08 user-cpu-stop-v4.json
+-rw-rw-r--  1 ubuntu ubuntu  1071 Oct 11 06:08 pending-training-controller-v4.log
+drwx------  2 ubuntu ubuntu  4096 Oct 11 06:08 pending-training-controller-v4
+drwx------  3 ubuntu ubuntu  4096 Oct 11 06:07 training-src-v8
+-r--------  1 ubuntu ubuntu  1633 Oct 11 06:07 pending-training-controller-launch-v4.json
+-r--------  1 ubuntu ubuntu   453 Oct 11 06:07 pending-training-template-preflight-v4.json
+drwx------  2 ubuntu ubuntu  4096 Oct 11 06:05 pending-training-controller-src-v4
+-r--------  1 ubuntu ubuntu 29046 Oct 11 06:05 pending-training-deployment-config-v4.json
+drwx------  3 ubuntu ubuntu  4096 Oct 11 06:05 training-template-v8
+-r--------  1 ubuntu ubuntu   545 Oct 11 06:05 pending-training-deployment-reserved-v4.json
+drwxrwxr-x  2 ubuntu ubuntu  4096 Oct 10 11:45 mapper-training-supervisor-v3
+-rw-rw-r--  1 ubuntu ubuntu   752 Oct 10 11:45 mapper-training-supervisor-v3.log
+drwx------  2 ubuntu ubuntu  4096 Oct 10 11:43 pending-training-controller-v3
+-rw-rw-r--  1 ubuntu ubuntu   870 Oct 10 11:43 pending-training-controller-v3.log
+-r--------  1 ubuntu ubuntu   950 Oct 10 11:43 mapper-training-launch-v3.json
+-r--------  1 ubuntu ubuntu 24673 Oct 10 11:43 mapper-training-phases-v3.json
+drwx------  2 ubuntu ubuntu  4096 Oct 10 11:43 mapper-training-v3
+drwx------  3 ubuntu ubuntu  4096 Oct 10 11:40 training-src-v7
+drwxrwxr-x  2 ubuntu ubuntu  4096 Oct 10 11:40 public-capacity-supervisor-v9
+drwxrwxr-x  7 ubuntu ubuntu  4096 Oct 10 11:40 public-capacity-v9
+-r--------  1 ubuntu ubuntu   505 Oct 10 09:03 evaluation-source-deployment-v1.json
+-r--------  1 ubuntu ubuntu   455 Oct 10 09:03 evaluation-source-preflight-v1.json
+drwx------  3 ubuntu ubuntu  4096 Oct 10 09:03 evaluation-src-v1
+-r--------  1 ubuntu ubuntu   297 Oct 10 09:03 evaluation-source-deployment-reserved-v1.json
+-r--------  1 ubuntu ubuntu  1632 Oct 10 08:46 pending-training-controller-launch-v3.json
+-r--------  1 ubuntu ubuntu   299 Oct 10 08:46 pending-training-template-preflight-v3.json
+2026-10-12 09:44:00.6679595610 /home/ubuntu/cross-family-long-context-training-20261009/mapper-training-supervisor-v5/DONE.json
+2026-10-12 09:43:51.4558185010 /home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/train-65536/DONE.json
+2026-10-12 00:07:04.2559832920 /home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/train-49152/DONE.json
+2026-10-11 17:09:54.8817557630 /home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/train-32768/DONE.json
+2026-10-11 12:36:28.0289921470 /home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/train-16384/DONE.json
+2026-10-11 10:35:48.4018311800 /home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/train-08192/DONE.json
+2026-10-11 09:33:54.3611701100 /home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/smoke-65536/DONE.json
+2026-10-11 08:18:49.2188549350 /home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/smoke-49152/DONE.json
+2026-10-11 07:22:30.3824092130 /home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/smoke-32768/DONE.json
+2026-10-11 06:45:15.7651850940 /home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/smoke-16384/DONE.json
+2026-10-11 06:27:41.8861545330 /home/ubuntu/cross-family-long-context-training-20261009/evaluation-src-v3/gpu_lease_supervisor.py
+2026-10-11 06:26:16.7658617540 /home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/smoke-08192/DONE.json
+2026-10-11 06:15:33.6000935470 /home/ubuntu/cross-family-long-context-training-20261009/mapper-training-supervisor-v5.log
+2026-10-11 06:15:33.5180923010 /home/ubuntu/cross-family-long-context-training-20261009/training-src-v9/gpu_lease_supervisor.py
+2026-10-11 06:08:56.3800670390 /home/ubuntu/cross-family-long-context-training-20261009/pending-training-controller-v4/FAILED.json
+2026-10-11 06:07:36.4658550810 /home/ubuntu/cross-family-long-context-training-20261009/training-src-v8/gpu_lease_supervisor.py
+2026-10-11 06:05:27.4878990360 /home/ubuntu/cross-family-long-context-training-20261009/training-template-v8/gpu_lease_supervisor.py
+2026-10-10 11:45:08.5697854050 /home/ubuntu/cross-family-long-context-training-20261009/mapper-training-supervisor-v3/FAILED.json
+2026-10-10 11:45:08.5697854050 /home/ubuntu/cross-family-long-context-training-20261009/mapper-training-supervisor-v3.log
+2026-10-10 11:43:02.4008716290 /home/ubuntu/cross-family-long-context-training-20261009/pending-training-controller-v3/DONE.json
+2026-10-10 11:40:50.7448746220 /home/ubuntu/cross-family-long-context-training-20261009/training-src-v7/gpu_lease_supervisor.py
+2026-10-10 11:40:22.8394513430 /home/ubuntu/cross-family-long-context-training-20261009/public-capacity-supervisor-v9/DONE.json
+2026-10-10 11:40:13.6413118220 /home/ubuntu/cross-family-long-context-training-20261009/public-capacity-v9/DONE.json
+2026-10-10 11:40:12.9443012500 /home/ubuntu/cross-family-long-context-training-20261009/public-capacity-v9/budget-65536/DONE.json
+2026-10-10 11:40:12.9433012350 /home/ubuntu/cross-family-long-context-training-20261009/public-capacity-v9/budget-65536/update-02/DONE.json
+2026-10-10 10:31:58.4230654170 /home/ubuntu/cross-family-long-context-training-20261009/public-capacity-v9/budget-65536/update-01/DONE.json
+2026-10-10 10:31:57.9720585750 /home/ubuntu/cross-family-long-context-training-20261009/public-capacity-v9/budget-49152/DONE.json
+2026-10-10 10:31:57.9710585600 /home/ubuntu/cross-family-long-context-training-20261009/public-capacity-v9/budget-49152/update-02/DONE.json
+2026-10-10 09:39:33.0603839750 /home/ubuntu/cross-family-long-context-training-20261009/public-capacity-v9/budget-49152/update-01/DONE.json
+2026-10-10 09:39:32.7053785970 /home/ubuntu/cross-family-long-context-training-20261009/public-capacity-v9/budget-32768/DONE.json
+2026-10-10 09:39:32.7043785820 /home/ubuntu/cross-family-long-context-training-20261009/public-capacity-v9/budget-32768/update-02/DONE.json
+2026-10-10 09:07:24.7741630090 /home/ubuntu/cross-family-long-context-training-20261009/public-capacity-v9/budget-32768/update-01/DONE.json
+2026-10-10 09:07:24.4461580340 /home/ubuntu/cross-family-long-context-training-20261009/public-capacity-v9/budget-16384/DONE.json
+2026-10-10 09:07:24.4451580190 /home/ubuntu/cross-family-long-context-training-20261009/public-capacity-v9/budget-16384/update-02/DONE.json
+2026-10-10 09:03:08.6672791350 /home/ubuntu/cross-family-long-context-training-20261009/evaluation-src-v1/gpu_lease_supervisor.py
+2026-10-10 08:52:02.4131509780 /home/ubuntu/cross-family-long-context-training-20261009/public-capacity-v9/budget-16384/update-01/DONE.json
+2026-10-10 08:52:02.1201465140 /home/ubuntu/cross-family-long-context-training-20261009/public-capacity-v9/budget-08192/DONE.json
+2026-10-10 08:52:02.1191464980 /home/ubuntu/cross-family-long-context-training-20261009/public-capacity-v9/budget-08192/update-02/DONE.json
+2026-10-10 08:46:05.8347173820 /home/ubuntu/cross-family-long-context-training-20261009/training-template-v7/gpu_lease_supervisor.py
+2026-10-10 08:44:58.4606907260 /home/ubuntu/cross-family-long-context-training-20261009/public-capacity-v9/budget-08192/update-01/DONE.json
+2026-10-10 08:41:06.0481491870 /home/ubuntu/cross-family-long-context-training-20261009/public-capacity-supervisor-v9.log
+2026-10-10 08:40:59.9720565980 /home/ubuntu/cross-family-long-context-training-20261009/public-capacity-src-v9/gpu_lease_supervisor.py
+2026-10-10 08:36:39.7391107950 /home/ubuntu/cross-family-long-context-training-20261009/public-capacity-src-v8/gpu_lease_supervisor.py
+2026-10-10 08:30:06.3141517720 /home/ubuntu/cross-family-long-context-training-20261009/vjp-qualification-supervisor-v1/DONE.json
+2026-10-10 08:30:03.6991121630 /home/ubuntu/cross-family-long-context-training-20261009/vjp-qualification-v1/DONE.json
+2026-10-10 08:28:17.7645076210 /home/ubuntu/cross-family-long-context-training-20261009/vjp-qualification-supervisor-v1.log
+2026-10-10 08:28:12.0334208150 /home/ubuntu/cross-family-long-context-training-20261009/vjp-qualification-src-v1/gpu_lease_supervisor.py
+2026-10-10 04:06:24.8824897070 /home/ubuntu/cross-family-long-context-training-20261009/public-capacity-supervisor-v7.log
+2026-10-10 04:06:24.8814896920 /home/ubuntu/cross-family-long-context-training-20261009/public-capacity-supervisor-v7/FAILED.json
+2026-10-10 04:06:11.0132784780 /home/ubuntu/cross-family-long-context-training-20261009/pending-training-controller-v2/FAILED.json
+2026-10-10 04:06:06.2782063620 /home/ubuntu/cross-family-long-context-training-20261009/public-capacity-v7/FAILED.json
+2026-10-10 04:06:06.2752063160 /home/ubuntu/cross-family-long-context-training-20261009/public-capacity-v7/budget-49152/update-02/FAILED.json
+2026-10-10 04:06:06.2752063160 /home/ubuntu/cross-family-long-context-training-20261009/public-capacity-v7/budget-49152/FAILED.json
+2026-10-10 04:03:27.7327914660 /home/ubuntu/cross-family-long-context-training-20261009/public-capacity-v7/budget-49152/update-01/DONE.json
+2026-10-10 04:03:27.4227867430 /home/ubuntu/cross-family-long-context-training-20261009/public-capacity-v7/budget-32768/DONE.json
+2026-10-10 04:03:27.4217867280 /home/ubuntu/cross-family-long-context-training-20261009/public-capacity-v7/budget-32768/update-02/DONE.json
+2026-10-10 03:44:07.8711209700 /home/ubuntu/cross-family-long-context-training-20261009/public-capacity-v7/budget-32768/update-01/DONE.json
+2026-10-10 03:44:07.5761164740 /home/ubuntu/cross-family-long-context-training-20261009/public-capacity-v7/budget-16384/DONE.json
+2026-10-10 03:44:07.5751164590 /home/ubuntu/cross-family-long-context-training-20261009/public-capacity-v7/budget-16384/update-02/DONE.json
+2026-10-10 03:34:54.1456836420 /home/ubuntu/cross-family-long-context-training-20261009/public-capacity-v7/budget-16384/update-01/DONE.json
+2026-10-10 03:34:53.8526791780 /home/ubuntu/cross-family-long-context-training-20261009/public-capacity-v7/budget-08192/DONE.json
+2026-10-10 03:34:53.8516791630 /home/ubuntu/cross-family-long-context-training-20261009/public-capacity-v7/budget-08192/update-02/DONE.json
+2026-10-10 03:30:03.3902539550 /home/ubuntu/cross-family-long-context-training-20261009/public-capacity-v7/budget-08192/update-01/DONE.json
+2026-10-10 03:29:08.7084188560 /home/ubuntu/cross-family-long-context-training-20261009/training-template-v6/gpu_lease_supervisor.py
+2026-10-10 03:26:09.7366851460 /home/ubuntu/cross-family-long-context-training-20261009/public-capacity-src-v7/gpu_lease_supervisor.py
+2026-10-10 03:21:41.3495856570 /home/ubuntu/cross-family-long-context-training-20261009/public-prefill-rebalanced-probe-supervisor-v1.log
+2026-10-10 03:21:41.3485856410 /home/ubuntu/cross-family-long-context-training-20261009/public-prefill-rebalanced-probe-supervisor-v1/FAILED.json
+2026-10-10 03:21:35.3844945430 /home/ubuntu/cross-family-long-context-training-20261009/public-prefill-rebalanced-probe-v1/FAILED.json
+2026-10-10 03:15:41.8510583380 /home/ubuntu/cross-family-long-context-training-20261009/public-prefill-rebalanced-probe-src-v1/gpu_lease_supervisor.py
+2026-10-10 03:10:35.9743738450 /home/ubuntu/cross-family-long-context-training-20261009/qwen-mlp-chunk-qualification-supervisor-v2/FAILED.json
+    PID    PPID ELAPSED COMMAND

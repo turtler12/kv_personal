@@ -1,0 +1,70 @@
+{
+  "budget": 49152,
+  "capacity_only": true,
+  "context_name": "original",
+  "cuda_peak": {
+    "0": {
+      "allocated_bytes": 31190439424,
+      "reserved_bytes": 31799115776
+    },
+    "1": {
+      "allocated_bytes": 37940110848,
+      "reserved_bytes": 38971375616
+    },
+    "2": {
+      "allocated_bytes": 34643797504,
+      "reserved_bytes": 35655778304
+    },
+    "3": {
+      "allocated_bytes": 34643797504,
+      "reserved_bytes": 35655778304
+    },
+    "4": {
+      "allocated_bytes": 32687203840,
+      "reserved_bytes": 33915142144
+    },
+    "5": {
+      "allocated_bytes": 32687203840,
+      "reserved_bytes": 33915142144
+    },
+    "6": {
+      "allocated_bytes": 32687203840,
+      "reserved_bytes": 33915142144
+    },
+    "7": {
+      "allocated_bytes": 35178636800,
+      "reserved_bytes": 36389781504
+    }
+  },
+  "elapsed_seconds": 78.54285526275635,
+  "exact_v3_capture_operation": true,
+  "experiment_split_read": false,
+  "full_training_capacity_proven": false,
+  "new_chunked_prefill_method": false,
+  "parent_checkpoint_loaded": false,
+  "reservation_sha256": "73d6d1af39767367fde75f5fbaff8e0214ce85736607676d9d13f21dbadc63ec",
+  "scientific_quality_result": false,
+  "source_bytes": 6439174144,
+  "source_device": "cpu",
+  "source_dtype": "torch.bfloat16",
+  "source_finite": true,
+  "source_requires_grad": false,
+  "source_shape": [
+    32,
+    49127,
+    2048
+  ],
+  "source_tokens": 49151,
+  "target_bytes": 16097935360,
+  "target_device": "cpu",
+  "target_dtype": "torch.bfloat16",
+  "target_finite": true,
+  "target_requires_grad": false,
+  "target_shape": [
+    80,
+    49127,
+    2048
+  ],
+  "target_tokens": 49127,
+  "training_result": false
+}

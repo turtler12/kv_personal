@@ -1,0 +1,56 @@
+{
+  "counts": {
+    "confirmation": {
+      "hotpotqa": 64,
+      "qasper": 64
+    },
+    "dev": {
+      "hotpotqa": 32,
+      "qasper": 32
+    }
+  },
+  "excluded_artifacts": [
+    {
+      "bytes": 7509708,
+      "path": "/home/ubuntu/kv-paper-replication-20261008/data/heterofold-v001.jsonl",
+      "sha256": "20d3549a360f425e971260911778e2ffb3906b3e3f068c479bedc47824a597e9"
+    },
+    {
+      "bytes": 16634432,
+      "path": "/home/ubuntu/kv-paper-replication-20261008/data/longbench-qa-v002.jsonl",
+      "sha256": "2833bf773ee03bea39ffe8eb6fdbc289f4022337ff5281617e74b51f9ea4d7d7"
+    }
+  ],
+  "exclusions": {
+    "hotpotqa.shared_64_word_span": 711,
+    "hotpotqa.source_id": 45,
+    "qasper.context_character_bound": 141
+  },
+  "files": {
+    "confirmation": {
+      "bytes": 2002039,
+      "path": "/home/ubuntu/kv-transfer-iteration-20261011/data-v002/confirmation.jsonl",
+      "sha256": "a1a046c6a388c1185b1ac2196291053de5314a7196b6e562aa863940a3559ef4"
+    },
+    "dev": {
+      "bytes": 973642,
+      "path": "/home/ubuntu/kv-transfer-iteration-20261011/data-v002/dev.jsonl",
+      "sha256": "434fb75310b4906652a7ff9f8e538ed3747b94ec6c65f2000ab55c19c8a296a5"
+    }
+  },
+  "hotpot_revision": "1908d6afbbead072334abe2965f91bd2709910ab",
+  "hotpot_stream_rows": 4096,
+  "limitations": "not a semantic or pretraining contamination audit; Qasper format reconstructed",
+  "overlap_guard": "source IDs, normalized context, calibration questions, contiguous 64-word spans",
+  "pool_counts": {
+    "hotpotqa": 3340,
+    "qasper": 839
+  },
+  "qasper_archive": {
+    "sha256": "a28fdf966db827bcee3d873107d6b6669864fb7ca8fbf73a192f5e39191bdb5a",
+    "url": "https://qasper-dataset.s3.us-west-2.amazonaws.com/qasper-train-dev-v0.3.tgz"
+  },
+  "schema": "transfer-iteration-unused-v1",
+  "seed": 17,
+  "selection": "hash order; one Qasper question per article; unique normalized contexts"
+}

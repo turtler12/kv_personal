@@ -26,15 +26,14 @@ from vllm.utils.gpu_sync_debug import gpu_sync_allowed
 from vllm.v1.kv_cache_interface import FullAttentionSpec
 
 from cache_exchange import (
-    IDENTITY,
-    TARGET_MODEL,
-    TARGET_REVISION,
     load_ipc_cache,
     load_layer,
     read_manifest,
     scatter_layer,
     validate_target_config,
 )
+
+from profiles import get_profile, validate_snapshot_path
 
 logger = init_logger("vllm.onetriangle_connector")
 
@@ -69,37 +68,46 @@ class OneTriangleConnector(KVConnectorBase_V1):
         ):
             raise ValueError("pipeline/decode-context parallelism is unsupported")
         self.tp_size = parallel.tensor_parallel_size
-        if self.tp_size not in {1, 2, 4, 8}:
+        if self.tp_size not in {1, 2, 4}:
             raise ValueError("unsupported tensor parallel size")
+        self.profile = get_profile(
+            self._kv_transfer_config.get_from_extra_config("profile", "qwen3-8b-to-32b")
+        )
+        profile = self.profile
+        if profile.query_heads % self.tp_size or profile.kv_heads % self.tp_size:
+            raise ValueError("tensor parallel size must divide query and KV heads")
         model = vllm_config.model_config
         config = model.hf_config
-        from huggingface_hub.constants import HF_HUB_CACHE
-
-        expected_snapshot = (
-            Path(HF_HUB_CACHE)
-            / "models--Qwen--Qwen3-32B"
-            / "snapshots"
-            / TARGET_REVISION
-        )
-        identity_matches = model.model == TARGET_MODEL or (
-            expected_snapshot.is_dir()
-            and Path(model.model).resolve() == expected_snapshot.resolve()
-        )
+        identity_matches = model.model == profile.target_model
+        if not identity_matches:
+            try:
+                validate_snapshot_path(
+                    model.model, profile.target_model, profile.target_revision
+                )
+                identity_matches = True
+            except ValueError:
+                pass
+        head_dim = getattr(config, "head_dim", None)
+        if head_dim is None:
+            head_dim = config.hidden_size // config.num_attention_heads
         if (
             not identity_matches
-            or model.revision != TARGET_REVISION
-            or config.model_type != "qwen3"
-            or config.num_hidden_layers != 64
-            or config.num_key_value_heads != 8
-            or config.head_dim != 128
+            or model.revision != profile.target_revision
+            or config.model_type != profile.target_type
+            or config.num_hidden_layers != profile.layers
+            or config.num_key_value_heads != profile.kv_heads
+            or head_dim != profile.head_dim
+            or getattr(config, "num_attention_heads", profile.query_heads)
+            != profile.query_heads
+            or getattr(config, "vocab_size", profile.vocab_size) != profile.vocab_size
             or model.dtype != torch.bfloat16
             or model.quantization is not None
             or getattr(model, "hf_overrides", None)
         ):
             raise ValueError(
-                "decoder identity/geometry must match the pinned BF16 Qwen3-32B"
+                "decoder identity/geometry must match the pinned BF16 profile"
             )
-        validate_target_config(config)
+        validate_target_config(config, profile=profile)
         if vllm_config.cache_config.cache_dtype not in {"auto", "bfloat16"}:
             raise ValueError("quantized KV caches are unsupported")
         if (
@@ -115,17 +123,19 @@ class OneTriangleConnector(KVConnectorBase_V1):
             raise ValueError("expected one nonreplicated full-attention cache group")
         group = groups[0]
         spec = group.kv_cache_spec
-        expected_names = {f"model.layers.{i}.self_attn.attn" for i in range(64)}
+        expected_names = {
+            f"model.layers.{i}.self_attn.attn" for i in range(self.profile.layers)
+        }
         if (
             set(group.layer_names) != expected_names
-            or len(group.layer_names) != 64
+            or len(group.layer_names) != self.profile.layers
             or not group.enable_kv_transfer
             or group.host_resident
             or group.is_eagle_group
             or type(spec) is not FullAttentionSpec
-            or spec.num_kv_heads != 8 // self.tp_size
-            or spec.head_size != 128
-            or spec.head_size_v != 128
+            or spec.num_kv_heads != self.profile.kv_heads // self.tp_size
+            or spec.head_size != self.profile.head_dim
+            or spec.head_size_v != self.profile.head_dim
             or spec.dtype != torch.bfloat16
             or spec.block_size != self.block_size
             or spec.kv_quant_mode.name != "NONE"
@@ -140,10 +150,8 @@ class OneTriangleConnector(KVConnectorBase_V1):
         self.allow_cuda_ipc = self._kv_transfer_config.get_from_extra_config(
             "allow_cuda_ipc", False
         )
-        if type(self.allow_cuda_ipc) is not bool or (
-            self.allow_cuda_ipc and self.tp_size != 1
-        ):
-            raise ValueError("CUDA IPC requires explicit enablement and TP 1")
+        if type(self.allow_cuda_ipc) is not bool:
+            raise ValueError("CUDA IPC requires explicit boolean enablement")
         if not self.root.is_absolute():
             raise ValueError(
                 "shared_storage_path must be an absolute private directory"
@@ -153,15 +161,22 @@ class OneTriangleConnector(KVConnectorBase_V1):
         self.kv_caches: dict[str, torch.Tensor] = {}
 
     def register_kv_caches(self, kv_caches: dict[str, torch.Tensor]) -> None:
-        expected = {f"model.layers.{i}.self_attn.attn" for i in range(64)}
+        expected = {
+            f"model.layers.{i}.self_attn.attn" for i in range(self.profile.layers)
+        }
         if set(kv_caches) != expected:
             raise ValueError(
-                "decoder must register exactly the 64 target attention caches"
+                "decoder must register exactly the profile target attention caches"
             )
         for cache in kv_caches.values():
             if (
                 cache.ndim != 4
-                or tuple(cache.shape[1:]) != (8 // self.tp_size, self.block_size, 256)
+                or tuple(cache.shape[1:])
+                != (
+                    self.profile.kv_heads // self.tp_size,
+                    self.block_size,
+                    2 * self.profile.head_dim,
+                )
                 or cache.dtype != torch.bfloat16
                 or cache.device.type != "cuda"
             ):
@@ -188,6 +203,7 @@ class OneTriangleConnector(KVConnectorBase_V1):
             prompt_ids=request.prompt_token_ids,
             block_size=self.block_size,
             allow_cuda_ipc=self.allow_cuda_ipc,
+            identity=self.profile.identity,
         )
 
     def get_num_new_matched_tokens(self, request: Any, num_computed_tokens: int):
@@ -249,7 +265,7 @@ class OneTriangleConnector(KVConnectorBase_V1):
             return
         rank = get_tensor_model_parallel_rank()
         destinations = self.kv_caches
-        if len(destinations) != 64:
+        if len(destinations) != self.profile.layers:
             raise RuntimeError("decoder cache registration did not complete")
         for request in metadata.requests:
             start = time.perf_counter()
@@ -268,6 +284,7 @@ class OneTriangleConnector(KVConnectorBase_V1):
                     prompt_ids=request.prompt_ids,
                     block_size=self.block_size,
                     allow_cuda_ipc=self.allow_cuda_ipc,
+                    identity=self.profile.identity,
                 )
                 if manifest["prefix_length"] != request.prefix_length:
                     raise ValueError("cache prefix changed after scheduling")
@@ -275,19 +292,28 @@ class OneTriangleConnector(KVConnectorBase_V1):
                 packed = None
                 with gpu_sync_allowed():
                     if manifest.get("transport") == "cuda-ipc":
-                        packed = load_ipc_cache(self.root, manifest)
+                        packed = load_ipc_cache(
+                            self.root, manifest, tp_rank=rank, tp_size=self.tp_size
+                        )
                         staged = [
-                            (layer[..., :128], layer[..., 128:]) for layer in packed
+                            (
+                                layer[..., : self.profile.head_dim],
+                                layer[..., self.profile.head_dim :],
+                            )
+                            for layer in packed
                         ]
                     else:
-                        staged = [load_layer(self.root, manifest, i) for i in range(64)]
+                        staged = [
+                            load_layer(self.root, manifest, i)
+                            for i in range(self.profile.layers)
+                        ]
                 imported: set[int] = set()
                 for name, destination in destinations.items():
                     match = re.search(r"(?:^|\.)layers\.(\d+)\.self_attn\.attn$", name)
                     if match is None:
                         raise ValueError(f"unsupported decoder attention layer: {name}")
                     index = int(match.group(1))
-                    if not 0 <= index < IDENTITY["layers"] or index in imported:
+                    if not 0 <= index < self.profile.layers or index in imported:
                         raise ValueError("unexpected or duplicated decoder cache layer")
                     key, value = staged[index]
                     with gpu_sync_allowed():
@@ -297,12 +323,14 @@ class OneTriangleConnector(KVConnectorBase_V1):
                             value,
                             request.block_ids,
                             block_size=self.block_size,
-                            tp_rank=rank,
-                            tp_size=self.tp_size,
+                            tp_rank=0 if packed is not None else rank,
+                            tp_size=1 if packed is not None else self.tp_size,
                         )
                     imported.add(index)
-                if len(imported) != IDENTITY["layers"]:
-                    raise ValueError(f"loaded {len(imported)} of 64 target layers")
+                if len(imported) != self.profile.layers:
+                    raise ValueError(
+                        f"loaded {len(imported)} of {self.profile.layers} target layers"
+                    )
                 del staged
                 del packed
                 with gpu_sync_allowed():
