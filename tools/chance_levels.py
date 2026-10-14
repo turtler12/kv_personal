@@ -23,6 +23,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 SHORT = ("hellaswag", "piqa", "arc_challenge", "arc_easy")
+EVAL_ROWS = 500  # thinking-off evals score --examples 500 (every long-QA set is smaller; short QA = first 500)
+EVAL_N = {"zebralogic": 200}  # eval sets smaller than what the loader returns (ZebraLogic: first 200 of 474)
 OPTION_LINE = re.compile(r"^\s*([A-J])\.\s", re.M)
 
 
@@ -38,6 +40,7 @@ def option_counts(bench: str) -> tuple[int, ...] | None:
         for it in R.REASON_BENCHES[bench].load():
             letters = OPTION_LINE.findall(it.question)
             counts.append(len(dict.fromkeys(letters)))
+        counts = counts[: EVAL_N.get(bench, len(counts))]
         return tuple(counts) if counts and all(counts) else None
     from kvt.benchmarks import get_specs, load_benchmark_rows
     from kvt.benchmarks.spec import with_letter_options
@@ -45,7 +48,7 @@ def option_counts(bench: str) -> tuple[int, ...] | None:
     spec = get_specs([bench])[0]
     if bench not in SHORT:
         spec = with_letter_options(spec)
-    return tuple(len(r.choices) for r in load_benchmark_rows(spec, examples=10**6))
+    return tuple(len(r.choices) for r in load_benchmark_rows(spec, examples=EVAL_ROWS))
 
 
 def chance(bench: str, n: int | None = None) -> float | None:
