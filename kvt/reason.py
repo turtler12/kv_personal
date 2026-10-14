@@ -132,7 +132,10 @@ NO_THINK = "<think>\n\n</think>\n\n"  # Qwen3 chat template with enable_thinking
 
 def build_ids(tok: Any, item: ReasonItem, *, with_context: bool = True, thinking: bool = True) -> tuple[list[int], int]:
     """(token ids, split) -- split = number of leading tokens that belong to the context span (A prefills them)."""
-    first = HEAD + (item.context.strip() + "\n\n" if with_context else "")
+    # no question (chat_arena: context = the whole user turn) -> the user turn VERBATIM = the exact Qwen3 chat template;
+    # otherwise context and question are joined by a blank line
+    ctx = (item.context.strip() + "\n\n" if item.question.strip() else item.context) if with_context else ""
+    first = HEAD + ctx
     a = tok.encode(first, add_special_tokens=False)
     b = tok.encode(item.question.strip() + TAIL + ("" if thinking else NO_THINK), add_special_tokens=False)
     return a + b, len(a)

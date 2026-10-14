@@ -87,5 +87,5 @@ def test_chat_arena_bench_format():
     item = R.ReasonItem(id="x", context="  What is 2+2?  ", question="", answer=None)
     ids, split = R.build_ids(CharTok(), item, thinking=False)
     text = "".join(map(chr, ids))
-    assert text[:split] == R.HEAD + "What is 2+2?\n\n"  # A prefills the whole user turn
+    assert text[:split] == R.HEAD + "  What is 2+2?  "  # A prefills the whole user turn, verbatim
     assert text[split:] == R.TAIL + R.NO_THINK  # B only runs end of turn + header + empty think block
