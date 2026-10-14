@@ -14,6 +14,8 @@ covers fewer is listed as "pending (k/N)" and left out of every comparison. "n=1
 Statistics (pure numpy, all from ONE set of cluster resamples, fixed seed, 10,000 resamples): accuracy per arm;
 map - A, map - B; gap closed (map - A) / (B - A) when B - A's CI excludes 0 (ratio CI from the same resamples);
 method vs method (KVLingo - HeteroFold, KVLingo - ridge, HeteroFold - ridge) per map kind; task - generic per method;
+the matched LoRA arms (``A@lora:<name>``: A fine-tuned on the task's traces, generating alone; kvt/reason_sft.py task
+mode): LoRA - A per rank and KVLingo task - LoRA r3, HeteroFold task - LoRA r3, KVLingo task - LoRA r32 (descriptive);
 outcome breakdown (correct / wrong / unparseable / looped / out_of_budget) before and after the retry; ContractNLI
 confusion matrix + balanced accuracy (with CI) per arm. The resampling scheme is the one of
 ``kvt.analysis.paired_delta`` (rng.integers(0, G, (n_boot, G)) over the G clusters), so a difference's CI equals
@@ -23,6 +25,13 @@ confusion matrix + balanced accuracy (with CI) per arm. The resampling scheme is
     python tools/reason_ci.py --native-gate --pair 1.7B-8B zebralogic quality_d50q10_think hellaswag quality_d50q10
     # one thinking-on table (maps from the sweep's cfg JSON, or --map LABEL=CFG, or every A->B@ arm found)
     python tools/reason_ci.py quality_d50q10_think --pair 1.7B-8B --cfgs cfgs1013.json [--examples 100] [--json out.json]
+
+cfg JSON: {"<A>-<B>": {"<method>": {"generic": "<cfg>", "task:<key>": "<cfg>"}}}; methods ridge / heterofold / kvlingo
+(cfg = rc-<hash> / legacy id / file:<name>), and the LoRA arms as methods "lora_r<rank>" whose cfg is "lora:<name>"
+(task keys only), e.g. {"1.7B-8B": {"lora_r3": {"task:zebralogic": "lora:lora_r3_task_zebralogic"}, "lora_r32":
+{"task:zebralogic": "lora:lora_r32_task_zebralogic"}}} -> rows "A + LoRA r3 (task)" / "A + LoRA r32 (task)" (arm
+A@lora:<name>) on that task's eval benchmark. A LoRA whose fit selected step 0 (= A; no weights, no eval) is listed as
+"selected step 0 = A (not evaluated)".
 """
 
 from __future__ import annotations
@@ -52,12 +61,32 @@ METHODS = ("ridge", "HeteroFold", "KVLingo")
 _METHOD_ALIASES = {"ridge": "ridge", "heterofold": "HeteroFold", "hf": "HeteroFold", "kvlingo": "KVLingo",
                    "ridge_distill": "KVLingo", "kv": "KVLingo"}
 CONTRASTS = (("KVLingo", "HeteroFold"), ("KVLingo", "ridge"), ("HeteroFold", "ridge"))
+TASK_VS_LORA = (("KVLingo", "LoRA r3"), ("HeteroFold", "LoRA r3"), ("KVLingo", "LoRA r32"))  # task map - LoRA (descr.)
 CONTRACTNLI_LETTERS = {"A": "No", "B": "Yes", "C": "Not mentioned"}  # option order of kvt/benchmarks/contractnli.py
 OUTCOMES = ("correct", "wrong", "unparseable", "looped", "out_of_budget")
 
 
 def norm_method(m: str) -> str:
+    lo = re.fullmatch(r"\s*lora[ _-]?r(\d+)\s*", m, flags=re.IGNORECASE)
+    if lo:
+        return f"LoRA r{int(lo.group(1))}"
     return _METHOD_ALIASES.get(m.strip().lower(), m)
+
+
+def lora_rank(method: str) -> int:
+    m = re.fullmatch(r"LoRA r(\d+)", method)
+    return int(m.group(1)) if m else 10**9
+
+
+def lora_record(name: str) -> dict | None:
+    """The fit record <name>.lora.json of an A@lora:<name> arm (kvt/reason_sft.py), None when absent/unreadable."""
+    from kvt.reason import reason_mapper_path
+
+    p = reason_mapper_path(name).with_suffix(".lora.json")
+    try:
+        return json.loads(p.read_text())
+    except (OSError, json.JSONDecodeError):
+        return None
 
 
 def short_bench(name: str) -> str:
@@ -296,22 +325,25 @@ def load_bench(bench: str) -> Any:
 # ------------------------------------------------------------------------------------------------------ map specs
 @dataclass(frozen=True)
 class MapSpec:
-    method: str  # ridge | HeteroFold | KVLingo (or any other label)
-    kind: str  # "generic" | "task"
-    cfg: str  # rc-<hash> / legacy id / file:<name>
+    method: str  # ridge | HeteroFold | KVLingo (or any other label) | "LoRA r<rank>" (kind "lora")
+    kind: str  # "generic" | "task" | "lora" (A + a LoRA trained on the task's traces; A generates alone)
+    cfg: str  # rc-<hash> / legacy id / file:<name> | lora:<name>
 
     @property
     def label(self) -> str:
-        return f"{self.method} {self.kind}"
+        return f"A + {self.method} (task)" if self.kind == "lora" else f"{self.method} {self.kind}"
 
     @property
     def arm(self) -> str:
+        if self.cfg.startswith("lora:"):
+            return f"A@lora:{self.cfg[len('lora:'):]}"
         return f"A->B@{self.cfg}"
 
 
 def maps_from_cfgs(cfgs: dict, pair: str, bench: str | None) -> list[MapSpec]:
     """The sweep's cfg JSON {pair: {method: {"generic": cfg, "task:<bench>": cfg}}} -> the maps scored on ``bench``
-    (generic always; task only for the matching benchmark; bench None = thinking off -> generic only)."""
+    (generic always; task only for the matching benchmark; bench None = thinking off -> generic only). A cfg
+    "lora:<name>" (method "lora_r<rank>", task keys only) is the A + LoRA arm (kind "lora", arm A@lora:<name>)."""
     a, b = split_pair(pair)
     block = None
     for k, v in cfgs.items():
@@ -328,12 +360,16 @@ def maps_from_cfgs(cfgs: dict, pair: str, bench: str | None) -> list[MapSpec]:
         for kind, cfg in (kinds or {}).items():
             if not cfg:
                 continue
+            is_lora = cfg.startswith("lora:")
             if kind == "generic":
+                if is_lora:
+                    raise ValueError(f"{method}: a LoRA arm is task-specific (task:<key>), not generic")
                 out.append(MapSpec(m, "generic", cfg))
             elif kind.startswith("task") and bench is not None and short_bench(kind) == short_bench(bench):
-                out.append(MapSpec(m, "task", cfg))
+                out.append(MapSpec(m, "lora" if is_lora else "task", cfg))
     order = {m: i for i, m in enumerate(METHODS)}
-    return sorted(out, key=lambda s: (s.kind != "generic", order.get(s.method, 99), s.method))
+    kinds = {"generic": 0, "task": 1, "lora": 2}
+    return sorted(out, key=lambda s: (kinds.get(s.kind, 3), order.get(s.method, 99), lora_rank(s.method), s.method))
 
 
 def parse_map_args(vals: list[str]) -> list[MapSpec]:
@@ -382,7 +418,8 @@ def compare(arms: dict[str, dict], ids: list[str], clusters: list[str], maps: li
     ``arm`` key. Returns a JSON-able dict (Stat.to_dict)."""
     boot = ClusterBoot(clusters, n_boot=n_boot, seed=boot_seed)
     vec = {k: np.array([float(v["correct"][i]) for i in ids]) for k, v in arms.items()}
-    res: dict[str, Any] = {"n": len(ids), "clusters": boot.G, "arms": {}, "contrasts": [], "task_vs_generic": []}
+    res: dict[str, Any] = {"n": len(ids), "clusters": boot.G, "arms": {}, "contrasts": [], "task_vs_generic": [],
+                           "lora_contrasts": []}
     bma = boot.mean(vec["B"] - vec["A"]) if "A" in vec and "B" in vec else NAN_STAT
     res["b_minus_a"] = bma.to_dict()
     for k, v in arms.items():
@@ -411,6 +448,15 @@ def compare(arms: dict[str, dict], ids: list[str], clusters: list[str], maps: li
         if (m, "task") in by and (m, "generic") in by:
             d = boot.mean(vec[by[(m, "task")].arm] - vec[by[(m, "generic")].arm])
             res["task_vs_generic"].append({"method": m, "stat": d.to_dict()})
+    loras = sorted((m for m in maps if m.kind == "lora" and m.arm in vec), key=lambda m: lora_rank(m.method))
+    for m in loras:  # the matched LoRA arm vs A, then the task maps vs it (descriptive: ties are ties, no verdict)
+        if "A" in vec:
+            res["lora_contrasts"].append({"label": f"{m.method} − A", "stat": boot.mean(vec[m.arm] - vec["A"]).to_dict()})
+    lora_by = {m.method: m for m in loras}
+    for x, lo in TASK_VS_LORA:
+        if (x, "task") in by and lo in lora_by:
+            d = boot.mean(vec[by[(x, "task")].arm] - vec[lora_by[lo].arm])
+            res["lora_contrasts"].append({"label": f"{x} task − {lo}", "stat": d.to_dict()})
     return res
 
 
@@ -461,8 +507,12 @@ def analyze_think(bench: str, pair: str, maps: list[MapSpec] | None = None, *, e
     for label, arm, m in wanted:
         if arm not in included:
             have = len(loaded[arm]["first"]) if arm in loaded else 0
-            out["pending"].append({"label": label, "arm": arm, "have": have,
-                                   "status": f"pending ({cover.get(arm, 0)}/{n or screen} items)" if have else "pending"})
+            status = f"pending ({cover.get(arm, 0)}/{n or screen} items)" if have else "pending"
+            if m is not None and m.kind == "lora" and not have:
+                rec = lora_record(m.cfg[len("lora:"):])
+                if rec is not None and rec.get("selected_step_0") == "A":
+                    status = "selected step 0 = A (not evaluated)"
+            out["pending"].append({"label": label, "arm": arm, "have": have, "status": status})
     if not ids or not included:
         out["status"] = "pending"
         return out
@@ -479,7 +529,7 @@ def analyze_think(bench: str, pair: str, maps: list[MapSpec] | None = None, *, e
     gold = {i: str(by_id[i].answer) for i in ids} if is_cnli else None
     stats = compare(arms_in, ids, clusters, [m for _l, _a, m in wanted if m is not None], n_boot=n_boot,
                     boot_seed=boot_seed, gold=gold, names=CONTRACTNLI_LETTERS if is_cnli else None)
-    out.update({k: stats[k] for k in ("clusters", "b_minus_a", "contrasts", "task_vs_generic")})
+    out.update({k: stats[k] for k in ("clusters", "b_minus_a", "contrasts", "task_vs_generic", "lora_contrasts")})
     for label, arm, m in wanted:
         if arm not in included:
             continue
@@ -567,13 +617,15 @@ def render(res: dict, *, title_level: str = "####") -> list[str]:
         lines.append(f"| {lab} | {_s(r['acc'], False)} |" + (f" {_s(r.get('acc_first'), False)} |" if on else "")
                      + f" {_s(r.get('d_vs_A'))} | {_s(r.get('d_vs_B'))} | {_s(r.get('gap_closed'), False)} |")
     for p in res["pending"]:
-        lab = p["label"] + (f" (`{p['arm'][len('A->B@'):]}`)" if p["arm"].startswith("A->B@") else "")
+        lab = p["label"] + (f" (`{p['arm'][len('A->B@'):]}`)" if p["arm"].startswith("A->B@") else
+                            f" (`lora:{p['arm'][len('A@lora:'):]}`)" if p["arm"].startswith("A@lora:") else "")
         lines.append(f"| {lab} | {p['status']} |" + (" |" if on else "") + " | | |")
     lines.append("")
-    if res.get("contrasts") or res.get("task_vs_generic"):
+    if res.get("contrasts") or res.get("task_vs_generic") or res.get("lora_contrasts"):
         lines += ["| paired contrast | Δ acc [95% CI] |", "|---|---|"]
         lines += [f"| {c['label']} ({c['kind']}) | {_s(c['stat'])} |" for c in res["contrasts"]]
         lines += [f"| {t['method']}: task − generic | {_s(t['stat'])} |" for t in res["task_vs_generic"]]
+        lines += [f"| {c['label']} (A + LoRA arm; descriptive) | {_s(c['stat'])} |" for c in res.get("lora_contrasts", [])]
         lines.append("")
     if on:
         lines += ["Outcomes (" + " / ".join(OUTCOMES) + "), first pass → after retry:", "",
@@ -618,7 +670,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("benches", nargs="+")
     ap.add_argument("--pair", required=True, help="A-B, e.g. 1.7B-8B")
     ap.add_argument("--native-gate", action="store_true", help="only B - A (paired, clustered); 'no headroom' if n.s.")
-    ap.add_argument("--cfgs", help="sweep cfg JSON {pair: {method: {generic: rc-.., task:<bench>: rc-..}}}")
+    ap.add_argument("--cfgs", help="sweep cfg JSON {pair: {method: {generic: rc-.., task:<bench>: rc-..}}}; LoRA arms: "
+                                   "{pair: {lora_r3: {task:<bench>: lora:<name>}}}")
     ap.add_argument("--map", action="append", default=[], help="'<method> <generic|task>=<cfg>' (repeatable)")
     ap.add_argument("--examples", type=int, default=None, help="score the first N items (default: common prefix)")
     ap.add_argument("--first-max-new", type=int, default=FIRST_MAX_NEW)

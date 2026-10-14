@@ -7,7 +7,8 @@ document-clustered bootstrap CIs (black error bars), computed AT PLOT TIME from 
 Supergroups (separated by vertical lines): short context reasoning off | short context reasoning on |
 long context reasoning off | long context reasoning on. Bars per group, left to right: A native (white),
 ridge / HeteroFold / KVLingo generic (blue / orange / green), the same three task-specific maps where they exist
-(same hue, lighter), B native (black). All bars outlined. A light grey line across each group = pure-guessing
+(same hue, lighter), then on thinking-on groups whose cfg JSON has them the matched A + LoRA (task) arms (A fine-tuned
+on the same traces, generating alone; LoRA r3 purple, r32 light purple), B native (black). All bars outlined. A light grey line across each group = pure-guessing
 accuracy computed from the eval items themselves (tools/chance_levels.py). Each group's label carries n (questions scored, the
 common prefix so far for thinking-on) and, for task-specific maps, the training data used.
 
@@ -44,6 +45,24 @@ TASK_OF = {"zebralogic": "zebralogic", "quality_d50q10_think": "quality", "contr
            "longbench2_28k_think": "longbench2"}
 METHODS = (("ridge", "#1f77b4"), ("HeteroFold", "#ff7f0e"), ("KVLingo", "#2ca02c"))
 TASK_ALPHA = 0.38
+LORA_COLORS = {3: "#9467bd", 32: "#c5b0d5"}  # A + LoRA (task) r3 / r32: one neutral hue, r32 lighter
+LORA_FALLBACK = "#ddd0ea"
+
+
+def lora_methods(e: dict) -> list[str]:
+    """'LoRA r<k>' arms present in a thinking-on result (scored rows or pending entries), by rank."""
+    import re
+
+    found = {r["method"] for r in e.get("rows", []) if r.get("kind") == "lora"}
+    for pe in e.get("pending", []):
+        m = re.search(r"LoRA r(\d+)", pe.get("label", "")) if pe.get("arm", "").startswith("A@lora:") else None
+        if m:
+            found.add(f"LoRA r{m.group(1)}")
+    return sorted(found, key=lambda m: int(m.split("r")[-1]))
+
+
+def lora_color(method: str) -> str:
+    return LORA_COLORS.get(int(method.split("r")[-1]), LORA_FALLBACK)
 
 
 def pretty(bench: str) -> str:
@@ -103,6 +122,7 @@ def main(argv: list[str] | None = None) -> int:
 
     fig, ax = plt.subplots(figsize=(34, 8.5))
     x, ticks, ticklabels, group_mid, seps, super_spans = 0.0, [], [], [], [], []
+    lora_seen: set[str] = set()
     w, gap = 0.82, 1.6
     for si, (sname, regime, benches) in enumerate(SUPER):
         s0 = x
@@ -116,6 +136,10 @@ def main(argv: list[str] | None = None) -> int:
             bars += [("generic", m, f"{m} generic", c, 1.0) for m, c in METHODS]
             if task:
                 bars += [("task", m, f"{m} task", c, TASK_ALPHA) for m, c in METHODS]
+            if regime == "on":
+                lm = lora_methods(e)
+                bars += [("lora", m, f"A + {m} (task)", lora_color(m), 1.0) for m in lm]
+                lora_seen.update(lm)
             bars += [("native", "B", f"{B} native", "black", 1.0)]
             g0 = x
             n = None
@@ -138,7 +162,10 @@ def main(argv: list[str] | None = None) -> int:
                     print(f"{bench:28s} {lab:20s} acc={acc['est']:.3f} [{acc['lo']:.3f}, {acc['hi']:.3f}] "
                           f"n={acc.get('n')} clusters={acc.get('clusters')}")
                 else:
-                    ax.text(x, 0.01, "pending", rotation=90, fontsize=6, ha="center", va="bottom", color="#777777")
+                    pend = next((pe["status"] for pe in e.get("pending", []) if kind == "lora"
+                                 and pe.get("label") == f"A + {m} (task)"), "")
+                    txt = "step 0 = A" if pend.startswith("selected step 0") else "pending"
+                    ax.text(x, 0.01, txt, rotation=90, fontsize=6, ha="center", va="bottom", color="#777777")
                 ticks.append(x)
                 ticklabels.append(lab)
                 x += 1.0
@@ -186,11 +213,13 @@ def main(argv: list[str] | None = None) -> int:
     handles += [Patch(facecolor=c, edgecolor="black", label=f"{m} (generic)") for m, c in METHODS]
     handles += [Patch(facecolor=c, alpha=TASK_ALPHA, edgecolor="black", label=f"{m} (task-specific)")
                 for m, c in METHODS]
+    handles += [Patch(facecolor=lora_color(m), edgecolor="black", label=f"{A} + {m} (task traces; {A} alone)")
+                for m in sorted(lora_seen, key=lambda m: int(m.split("r")[-1]))]
     handles += [Patch(facecolor="black", edgecolor="black", label=f"{B} native")]
     from matplotlib.lines import Line2D
 
     handles += [Line2D([0], [0], color="#b0b0b0", linewidth=2.0, label="chance (uniform guess over each question's options)")]
-    fig.legend(handles=handles, ncol=9, loc="upper center", bbox_to_anchor=(0.5, 0.94), frameon=False, fontsize=9.5)
+    fig.legend(handles=handles, ncol=min(len(handles), 11), loc="upper center", bbox_to_anchor=(0.5, 0.94), frameon=False, fontsize=9.5)
     fig.subplots_adjust(left=0.035, right=0.995, top=0.84, bottom=0.30)
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(a.out, dpi=130)

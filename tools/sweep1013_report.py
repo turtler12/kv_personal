@@ -15,7 +15,10 @@ cluster bootstrap (``reason_ci.ClusterBoot``: fixed seed, 10,000 resamples). Mis
         [--pairs 1.7B-8B 8B-32B] [--examples 100] [--queue-dir /root/q] [--json out.json]
 
 cfg JSON: {"1.7B-8B": {"ridge": {"generic": "rc-..", "task:quality": "rc-.."}, "heterofold": {...}, "kvlingo": {...}}}
-(task keys match a benchmark by its first name token: task:quality = quality_d50q10_think).
+(task keys match a benchmark by its first name token: task:quality = quality_d50q10_think). The matched LoRA arms
+(instructions/1013_sweep_lora.md) are methods "lora_r<rank>" with cfg "lora:<name>", task keys only:
+{"1.7B-8B": {..., "lora_r3": {"task:zebralogic": "lora:lora_r3_task_zebralogic"}, "lora_r32": {...}}} -> rows
+"A + LoRA r3 (task)" on thinking-on tables, LoRA contrasts, and a training card read from <name>.lora.json.
 """
 
 from __future__ import annotations
@@ -250,9 +253,48 @@ def _fit_wall(queue_dir: Path | None, cfg: str, pair: str) -> str:
     return f"{wall / 3600:.1f} h" if wall >= 3600 else f"{wall / 60:.0f} min"
 
 
+def lora_card(cfg: str, pair: str, *, queue_dir: Path | None = None, task_bench: str | None = None) -> dict:
+    """Card of an A + LoRA (task) arm (cfg "lora:<name>") from its fit record <name>.lora.json (kvt/reason_sft.py task
+    mode): selected / stop step (0 = A), KL step 0 -> selected, items used, passes per item, params, wall, GPU."""
+    a, b = RC.split_pair(pair)
+    name = cfg[len("lora:"):]
+    card: dict[str, Any] = {"cfg": cfg, "pair": f"{a}-{b}", "status": "ok", "lora": True}
+    rec = RC.lora_record(name)
+    if rec is None:
+        return {**card, "status": "pending (no LoRA fit record)"}
+    args = rec.get("args", {})
+    best, stop = int(rec.get("es_best_step", -1)), int(rec.get("es_stop_step", -1))
+    per_step = int(rec.get("es_items_per_step") or args.get("eff_batch") or 1)
+    card.update({
+        "slug": (f"A + LoRA r{args.get('rank')} (alpha {args.get('alpha')}) on q/k/v/o/gate/up/down · "
+                 f"{rec.get('n_params', 0):,} params · traces T{args.get('trace_tokens')} · steps{args.get('steps')}x"
+                 f"{args.get('eff_batch')} lr {args.get('lr')} {args.get('lr_schedule')} · stop:early(p"
+                 f"{args.get('es_patience')},every{args.get('eval_every')}) · matched to KVLingo task config"),
+        "run_hash": rec.get("task_config_run_hash", "—"), "stage1_docs": "—", "stage1_rows": "—", "es": "lora",
+        "selected_step": best, "stop_step": stop, "stage2_seen": stop * per_step if stop >= 0 else "—",
+        "stage2_selected_seen": best * per_step, "kl_step0": rec.get("kl_step0"), "kl_selected": rec.get("kl_selected"),
+        "stage1_only": False, "selected_A": rec.get("selected_step_0") == "A" or best == 0,
+        "n_params": rec.get("n_params"), "fit_device": f"{args.get('device', '—')} ({rec.get('gpu', '?')})",
+        "git_commit": (rec.get("git_commit") or "")[:8], "smoke": rec.get("smoke"),
+        "peak_gpu_gb": rec.get("peak_gpu_gb"), "s_per_step": rec.get("s_per_step")})
+    w = rec.get("wall_s")
+    card["wall"] = (f"{w / 3600:.1f} h" if w >= 3600 else f"{w / 60:.0f} min") if isinstance(w, (int, float)) else \
+        _fit_wall(queue_dir, name, f"{a}-{b}")
+    key = task_bench or rec.get("task")
+    if key is not None:
+        card["task"] = {"bench": key, "tiny": RC.short_bench(key) in RC.TINY_TASK,
+                        "train_items": rec.get("train_items_used"), "val_items": rec.get("val_items_used"),
+                        "passes_per_item_cap": round(float(rec.get("passes_per_item_cap") or 0), 2),
+                        "n_params": rec.get("n_params")}
+    return card
+
+
 def training_card(cfg: str, pair: str, *, queue_dir: Path | None = None, task_bench: str | None = None) -> dict:
     """One map's card: slug, run hash, stage-1 docs/rows, stage-2 docs/items seen, selected / stop step, KL at step 0 vs
-    selected, wall time, fit device (+ task-map extras). Fields that are not recorded print '—'."""
+    selected, wall time, fit device (+ task-map extras). Fields that are not recorded print '—'. A "lora:<name>" cfg
+    gets :func:`lora_card`."""
+    if cfg.startswith("lora:"):
+        return lora_card(cfg, pair, queue_dir=queue_dir, task_bench=task_bench)
     a, b = RC.split_pair(pair)
     card: dict[str, Any] = {"cfg": cfg, "pair": f"{a}-{b}", "status": "ok"}
     try:
@@ -320,7 +362,8 @@ def card_table(cards: list[tuple[str, dict]]) -> list[str]:
         if c["status"].startswith("pending") and "slug" not in c:
             out.append(f"| {label} (`{c['cfg']}`) | {c['status']} |" + " |" * 8)
             continue
-        flag = " — **stage 1 only**" if c.get("stage1_only") else ""
+        flag = " — **stage 1 only**" if c.get("stage1_only") else " — **selected step 0 = A**" if c.get("selected_A") \
+            else ""
         sel = f"{c['selected_step']} ({c['stage2_selected_seen']})" if "selected_step" in c else c.get("es", "—")
         out.append(f"| {label} | {c.get('slug', '—')} | `{c.get('run_hash', '—')}` | {c.get('stage1_docs', '—')} / "
                    f"{c.get('stage1_rows', '—')} | {c.get('stage2_seen', '—')} | {sel}{flag} | "
@@ -336,10 +379,15 @@ def _sum_line(res: dict) -> str:
     bma = RC.Stat(**{k: res["b_minus_a"][k] for k in ("est", "lo", "hi")})
     parts = [f"B − A {bma.fmt()}" + ("" if bma.sig else " (no headroom)")]
     for r in res["rows"]:
-        if r["arm"].startswith("A->B@") and r.get("d_vs_A"):
+        if r["arm"].startswith(("A->B@", "A@lora:")) and r.get("d_vs_A"):
             d = RC.Stat(**{k: r["d_vs_A"][k] for k in ("est", "lo", "hi")})
             verdict = "beats A" if d.lo > 0 else "below A" if d.hi < 0 else "tie with A"
             parts.append(f"{r['label']} {d.est:+.3f} ({verdict})")
+    for c in res.get("lora_contrasts", []):  # task map - LoRA: descriptive (a number with its CI; ties are ties)
+        if " task − " in c["label"]:
+            d = RC.Stat(**{k: c["stat"][k] for k in ("est", "lo", "hi")})
+            parts.append(f"{c['label']} {d.est:+.3f} ({'tie' if not d.sig else 'CI excludes 0'})")
+    parts += [f"{p['label']}: {p['status']}" for p in res.get("pending", []) if p["status"].startswith("selected step 0")]
     return f"{res['bench']} ({RC.n_label(res)}): " + "; ".join(parts)
 
 
@@ -388,8 +436,10 @@ def build_report(cfgs: dict, pairs: list[str], *, think: tuple[str, ...], short:
         body += card_table(cards) + [""]
         tasks = [(lab, c) for lab, c in cards if c.get("task")]
         if tasks:
-            body += ["Task maps: training / val items, passes per item (from the mapper metadata where recorded); "
-                     "tiny-data flags per sweep §3.2.", "", "| map | benchmark | recorded | tiny data |", "|---|---|---|---|"]
+            body += ["Task maps and A + LoRA (task) arms: training / val items, passes per item (from the mapper metadata "
+                     "/ the LoRA fit record where recorded); tiny-data flags per sweep §3.2 (2–4 val documents: early "
+                     "stopping is weak for every arm).", "", "| map | benchmark | recorded | tiny data |",
+                     "|---|---|---|---|"]
             for lab, c in tasks:
                 t = dict(c["task"])
                 bench, tiny = t.pop("bench"), t.pop("tiny")
@@ -404,7 +454,8 @@ def build_report(cfgs: dict, pairs: list[str], *, think: tuple[str, ...], short:
             "* = CI excludes 0; differences inside the CI are ties. Thinking-on first-pass numbers are labelled "
             "\"n=100 (screen)\". One training seed (measured seed noise on comparable maps ≈ ±1.5 points on QA). "
             "Do not compare with older runs (different recipe and eval sets)._", "",
-            "## Summary (auto-generated; Δ vs A of each map, verdict by CI)", ""]
+            "## Summary (auto-generated; Δ vs A of each map and A + LoRA arm, verdict by CI; task map − LoRA is "
+            "descriptive)", ""]
     return "\n".join(head + summary + body) + "\n", dump
 
 
