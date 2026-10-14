@@ -118,26 +118,29 @@ def own_items(bench: str, n: int) -> list[tuple[str, str, str]]:
 
 
 def sample_continuations(model: Any, prompts: list[list[int]], max_new: int, batch: int, seed: int) -> list[list[int]]:
-    """B (native) continues each prompt by ``max_new`` sampled tokens (no stop token: fixed-length continuation)."""
+    """B (native) continues each prompt by ``max_new`` sampled tokens (no stop token: fixed-length continuation);
+    ``batch`` generation slots, prompt i sampled from its own stream (kvt.reason.item_seed(seed, str(i)))."""
     import torch
 
     from . import arm as arm_mod
-    from .reason import generate_batch
+    from .reason import GenJob, cache_len, generate, item_seed
 
     out: list[list[int]] = [[] for _ in prompts]
-    order = sorted(range(len(prompts)), key=lambda i: len(prompts[i]))
-    for b0 in range(0, len(order), batch):
-        idx = order[b0:b0 + batch]
-        starts = []
-        for i in idx:
-            res = arm_mod.run_native(model, torch.tensor([prompts[i]]))
-            starts.append((res.logits[0], res.cache))
-        gens = generate_batch(model, starts, max_new=max_new, stop_ids=set(), seed=seed + b0, sampling=NONTHINK)
-        for i, (g, _fin) in zip(idx, gens):
-            out[i] = g[:max_new]
-        del starts
-        torch.cuda.empty_cache()
-        print(f"[qa_onpolicy] sampled {min(b0 + batch, len(order))}/{len(order)}", flush=True)
+
+    def start(p: list[int]) -> tuple[Any, Any]:
+        res = arm_mod.run_native(model, torch.tensor([p]))
+        return res.logits[0], res.cache
+
+    def done(job: GenJob, g: list[int], _fin: bool) -> None:
+        out[job.key] = g[:max_new]
+        if sum(map(bool, out)) % 64 == 0:
+            print(f"[qa_onpolicy] sampled {sum(map(bool, out))}/{len(prompts)}", flush=True)
+
+    jobs = [GenJob(key=i, seed=item_seed(seed, str(i)), length=len(p), budget=max_new, start=lambda p=p: start(p))
+            for i, p in enumerate(prompts)]
+    generate(model, jobs, slots=batch, cache_len=cache_len(max(map(len, prompts)), max_new), stop_ids=set(),
+             on_done=done, sampling=NONTHINK, label="qa_onpolicy")
+    torch.cuda.empty_cache()
     return out
 
 

@@ -16,7 +16,7 @@ Subcommands (each prints torch peak allocated / reserved and wall time):
               $KVT_PREFILL_DEVICE if set, else the same GPU), select_k.heldout_nrmse over the selection docs, then
               select_k.select_k(models=...) -- on --docs synthetic selection docs of --length tokens (random token
               ids; select_calibration_tokens is replaced for the smoke only).
-  gen         kvt.reason.run (the sweep's generation path: lazy rows, StaticCache, CUDA graphs) for ONE arm on the
+  gen         kvt.reason.run (the sweep's generation path: continuous slots, ring StaticCache, CUDA graphs) for ONE arm on the
               --k-longest items of the benchmark by prompt length (so the prompt pad length = the benchmark's maximum,
               as in the real run, and two batches = 2 x batch items exercise the second-batch path). --arm B (native)
               or --arm xfer (A->B@file:stub-..-k4). Also prints kvt.reason.auto_batch for this device.
@@ -254,25 +254,25 @@ def big_cuda_tensors(min_bytes: int = 64 * 2**20) -> str:
     return f"{len(found)} tensors {gib:.1f} GiB; shapes {dict(shapes.most_common(4))}; referrers {dict(refs)}"
 
 
-def wrap_generate_batch(R: Any, dev: str) -> None:
-    """Diagnostic: allocated memory (and big live CUDA tensors) at entry / exit of every generate_batch call."""
+def wrap_generate(R: Any, dev: str) -> None:
+    """Diagnostic: allocated memory (and big live CUDA tensors) at entry / exit of every kvt.reason.generate call."""
     import gc
 
     import torch
 
-    orig = R.generate_batch
+    orig = R.generate
 
     def wrapped(*args: Any, **kw: Any) -> Any:
         gc.collect()
-        print(f"[diag] generate_batch entry: allocated {torch.cuda.memory_allocated(dev) / 2**30:.1f} GiB, reserved "
+        print(f"[diag] generate entry: allocated {torch.cuda.memory_allocated(dev) / 2**30:.1f} GiB, reserved "
               f"{torch.cuda.memory_reserved(dev) / 2**30:.1f} GiB; big tensors: {big_cuda_tensors()}", flush=True)
         out = orig(*args, **kw)
         gc.collect()
-        print(f"[diag] generate_batch exit (after gc): allocated {torch.cuda.memory_allocated(dev) / 2**30:.1f} GiB; "
+        print(f"[diag] generate exit (after gc): allocated {torch.cuda.memory_allocated(dev) / 2**30:.1f} GiB; "
               f"big tensors: {big_cuda_tensors()}", flush=True)
         return out
 
-    R.generate_batch = wrapped
+    R.generate = wrapped
 
 
 def cmd_gen(a: argparse.Namespace) -> None:
@@ -290,7 +290,7 @@ def cmd_gen(a: argparse.Namespace) -> None:
           f"{[n for _it, n in top]}), benchmark max prompt {pad_all}; device {gpu_bytes:.4g} B -> auto_batch({a.decode}, {prefill_name}, "
           f"max_new {a.max_new}) = {auto}; running batch {a.batch}", flush=True)
     if a.diag:
-        wrap_generate_batch(R, a.device)
+        wrap_generate(R, a.device)
     t0 = time.time()
     R.run(a.bench, a.prefill, a.decode, [arm], examples=len(top), batch=a.batch, max_new=a.max_new, seed=0,
           device=a.device, compiled=not a.no_compile)

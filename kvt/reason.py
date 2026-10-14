@@ -13,12 +13,17 @@ context/question boundary is a token boundary and EVERY arm sees identical token
               as evaluate-benchmark's ctx split) into the decode model, which runs the question + header and then
               generates the whole reasoning trace and answer itself.
 
-Generation: sampled (Qwen3's recommended thinking settings: temperature 0.6, top-p 0.95, top-k 20; greedy decoding
-loops in thinking mode), seeded, batched with per-row positions over left-padded caches in ONE preallocated
-StaticCache (written once, one slot per step), the per-token forward CUDA-graph compiled (``--no-compile`` for eager;
-greedy outputs match the eager decoder token for token, compiled up to bf16 kernel numerics). A row stops at <|im_end|> / <|endoftext|> or after ``max_new`` tokens (then ``finished`` = False), or early when it
-LOOPS (``is_looping``: the tail is one 4-256-token block repeated >= 3x; checked every 256 tokens; ``looped`` = True,
-scored wrong). Loops are a diagnostic of a damaged cache only -- never a training signal.
+Generation (:func:`generate`): sampled (Qwen3's recommended thinking settings: temperature 0.6, top-p 0.95, top-k 20;
+greedy decoding loops in thinking mode) from a per-ITEM random stream (:func:`item_seed`: seed + item id), with
+CONTINUOUS batching: a fixed pool of slots decodes together in ONE preallocated StaticCache used as a ring (length
+aligned to 64), and a row that ends is refilled at once with the next item. An item's tokens therefore do not depend on
+the batch size, its slot or the other items (up to bf16 kernel numerics). A document's prefix cache (A's bridged cache
+for a transfer arm) is computed once for all its questions. The per-token forward is CUDA-graph compiled
+(``--no-compile`` for eager). A row stops at <|im_end|> / <|endoftext|> or after ``max_new`` tokens (then ``finished``
+= False), or early when it LOOPS (``is_looping``: the tail is one 4-256-token block repeated >= 3x; checked every 256
+of the row's tokens; ``looped`` = True, scored wrong). Loops are a diagnostic of a damaged cache only -- never a
+training signal. Rows written by this generator carry ``"sampler": "continuous-v1"``; rows without it come from the
+former static-batch sampler (batch-offset RNG) and are kept as they are -- a run only ADDS the missing items.
 
 Results (one JSON line per item, resumable): ``$KVT_ROOT/reason/<bench>/<A>-to-<B>/<arm>-<settings hash>.jsonl``
 with the full generated text, the extracted answer, correctness, generated / thinking token counts.
@@ -158,18 +163,42 @@ def is_looping(tokens: list[int]) -> bool:
 
 
 
-def _sample(logits: Any, gen: Any, sampling: dict | None = None) -> Any:
+SAMPLER = "continuous-v1"  # tag on every row this generator writes (rows without it: the former static-batch sampler)
+CACHE_ALIGN = 64  # cache length rounded up to this: bf16 matmuls over an unaligned length run 2-4x slower
+
+
+def cache_len(prefix: int, new: int) -> int:
+    """StaticCache length for prompts of up to ``prefix`` tokens and ``new`` generated tokens, aligned."""
+    return -(-(prefix + new) // CACHE_ALIGN) * CACHE_ALIGN
+
+
+def item_seed(seed: int, item_id: str, salt: str = "") -> int:
+    """The RNG seed of ONE item: its sampled tokens depend on (seed, item id, salt) only -- never on the batch size, the
+    slot it ran in or the other items of the job."""
+    return int.from_bytes(hashlib.sha256(f"{seed}|{item_id}|{salt}".encode()).digest()[:8], "little") >> 1
+
+
+def _uniforms(seed: int, n: int) -> list[float]:
+    """The item's random stream: one uniform per generated token (token i is drawn with u[i])."""
     import torch
 
+    return torch.rand(n, generator=torch.Generator().manual_seed(seed), dtype=torch.float64).tolist()
+
+
+def _pick(logits: Any, u: Any | None, sampling: dict | None = None) -> Any:
+    """Next token per row [B, 1]: argmax when ``u`` is None, else the inverse CDF at ``u`` [B] of the temperature /
+    top-k / top-p distribution (the same distribution as torch.multinomial on it, drawn from the row's own stream)."""
+    import torch
+
+    if u is None:
+        return logits.float().argmax(-1, keepdim=True)
     sp = sampling or SAMPLING
-    x = logits.float() / sp["temperature"]
-    top = torch.topk(x, sp["top_k"], dim=-1)
+    top = torch.topk(logits.float() / sp["temperature"], sp["top_k"], dim=-1)  # sorted, most likely first
     probs = torch.softmax(top.values, dim=-1)
-    sorted_p, order = torch.sort(probs, dim=-1, descending=True)
-    keep = torch.cumsum(sorted_p, dim=-1) - sorted_p < sp["top_p"]
-    sorted_p = sorted_p * keep
-    pick = torch.multinomial(sorted_p / sorted_p.sum(-1, keepdim=True), 1, generator=gen)
-    return top.indices.gather(-1, order.gather(-1, pick))
+    probs = probs * (torch.cumsum(probs, dim=-1) - probs < sp["top_p"])
+    cdf = torch.cumsum(probs, dim=-1) / probs.sum(-1, keepdim=True)
+    i = (cdf < u.to(cdf)[:, None]).sum(-1, keepdim=True).clamp(max=sp["top_k"] - 1)
+    return top.indices.gather(-1, i)
 
 
 _COMPILED: dict[int, Any] = {}
@@ -209,124 +238,151 @@ def _register_gqa() -> None:
 
 def _step_fn(model: Any, compiled: bool) -> Any:
     """The per-token forward; with ``compiled`` a CUDA-graph (torch.compile reduce-overhead) version, built once per
-    model. Shapes are static (fixed batch, fixed cache length, full-length mask), so it compiles once per shape."""
+    model. Shapes are static (fixed slots, fixed cache length, full-length mask), so it compiles once per shape."""
     if not compiled:
         return model.forward
     if id(model) not in _COMPILED:
         import torch
+        import torch._dynamo
 
+        # one graph per (model, slots, cache length); several arms / budgets in one process share the forward's code
+        # object, so keep dynamo from falling back to eager after its default 8 recompiles
+        torch._dynamo.config.recompile_limit = max(torch._dynamo.config.recompile_limit, 64)
         _COMPILED[id(model)] = torch.compile(model.forward, mode="reduce-overhead", fullgraph=True)
     return _COMPILED[id(model)]
 
 
-def generate_batch(model: Any, starts: list[Any], *, max_new: int | list[int], stop_ids: set[int],
-                   seed: int, greedy: bool = False, prefix_len: int | None = None,
-                   compiled: bool = False, sampling: dict | None = None,
-                   lengths: list[int] | None = None, alloc_new: int | None = None) -> list[tuple[list[int], bool]]:
-    """Decode every (next-token logits, legacy cache) start in one batch -> [(generated ids, finished)].
+@dataclass
+class GenJob:
+    """One generation: ``start()`` -> (next-token logits, legacy prefix cache of ``length`` positions); at most
+    ``budget`` new tokens drawn from the stream ``seed`` (see :func:`item_seed`). ``key`` is the caller's handle."""
 
-    One preallocated StaticCache [batch, heads, max_prefix + max_new, dim]: each row's prefix cache is written once,
-    left-padded (the unwritten slots stay zero and are masked), and every step writes one slot in place (a DynamicCache
-    re-concatenates the whole cache each step -- tens of GB per step at these batch sizes). Rows keep their own
-    positions; finished rows stay in the batch (static shapes) but their tokens are ignored; the loop stops when every
-    row has finished.
+    key: Any
+    seed: int
+    length: int
+    budget: int
+    start: Callable[[], tuple[Any, Any]]
 
-    ``starts`` items are either (logits, legacy cache) tuples or zero-argument callables returning one; with callables
-    (``lengths`` = each row's prefix length, required) every row is produced, copied into its StaticCache slots and
-    freed before the next row is prefilled, so at most ONE row's prefix cache lives beside the StaticCache (the former
-    construction held every row's prefix cache plus padded per-layer copies). Same cache contents, same tokens.
-    ``max_new`` may be a per-row list (a row stops unfinished after its own budget; the cache holds the largest).
-    ``alloc_new`` (>= every budget) sizes the StaticCache for that many new tokens instead: same cache/mask shapes
-    (and so the same kernels and tokens) as a run with that budget, stopping earlier (e.g. 1,088-token training traces
-    equal to the first tokens of a 4,096-token run)."""
+
+@dataclass
+class _Row:
+    job: GenJob
+    u: list[float] | None  # the job's uniforms (None = greedy)
+    out: list[int] = field(default_factory=list)
+    finished: bool = False
+
+    def push(self, t: int, stop_ids: set[int]) -> bool:
+        """Append a token; True when the row ends: stop token (finished), budget, or a loop (checked every
+        LOOP_CHECK_EVERY of the row's OWN tokens; flagged by the caller via is_looping)."""
+        self.out.append(t)
+        if t in stop_ids:
+            self.finished = True
+            return True
+        n = len(self.out)
+        return n >= self.job.budget or (n % LOOP_CHECK_EVERY == 0 and is_looping(self.out))
+
+
+def generate(model: Any, jobs: Any, *, slots: int, cache_len: int, stop_ids: set[int],
+             on_done: Callable[[GenJob, list[int], bool], None], greedy: bool = False, compiled: bool = False,
+             sampling: dict | None = None, label: str = "") -> dict[str, float]:
+    """Continuous batching: ``slots`` rows decode together, and a row that ends is refilled at once with the next job.
+
+    One StaticCache [slots, heads, cache_len, dim] used as a RING: every step writes slot ``step % cache_len`` of every
+    row; a job placed at step s gets its prefix in slots [s - length, s) (mod cache_len) and its tokens after that.
+    Keys carry their RoPE positions (each row has its own position ids), so where a key sits does not matter; a 4-D
+    boolean mask shows each row exactly its own live window (other slots are masked: exact zeros in the softmax). Needs
+    length + budget <= cache_len per job. Static shapes -> one CUDA graph per (model, slots, cache_len).
+    ``on_done(job, tokens, finished)`` is called as each job ends (finished = stopped on a stop token)."""
     import gc
 
     import torch
     from transformers import StaticCache
 
-    # The previous call's StaticCache is only freed by the cyclic GC (a reference cycle survives `del cache`): without
-    # this collect, the next batch allocates its cache while the old one (38 GiB for 32B x 5 x 31.7k) is still alive
-    # -> OOM on the SECOND batch (32B smokes on H200, 2026-10-14). Memory only; tokens unchanged.
-    gc.collect()
-    nb = len(starts)
-    budgets = list(max_new) if isinstance(max_new, list | tuple) else [int(max_new)] * nb
-    if len(budgets) != nb or min(budgets) < 1:
-        raise ValueError("max_new must be a positive int or one positive budget per row")
-    lazy = any(callable(s) for s in starts)
-    if lazy and lengths is None:
-        raise ValueError("lazily produced starts need their prefix lengths")
-    lens = list(lengths) if lengths is not None else [int(c[0][0].shape[2]) for _, c in starts]
-    L = max(max(lens), prefix_len or 0)  # prefix_len: one padded length for every batch
-    span = max(max(budgets), alloc_new or 0)
-    cache = StaticCache(config=model.config, max_cache_len=L + span)
-    first: list[Any] = []
-    dev = None
-    for b in range(nb):
-        lg, c = starts[b]() if callable(starts[b]) else starts[b]
-        n = int(c[0][0].shape[2])
-        if n != lens[b]:
-            raise ValueError(f"row {b}: prefix cache has {n} positions, expected {lens[b]}")
-        if dev is None:
-            dev = lg.device
-            for li, layer in enumerate(cache.layers):
-                k0 = c[li][0]
-                layer.lazy_initialization(torch.empty((nb, k0.shape[1], 0, k0.shape[3]), dtype=k0.dtype, device=dev))
-        for li, (k, v) in enumerate(c):
-            cache.layers[li].keys[b, :, L - n:L].copy_(k[0].to(dev))
-            cache.layers[li].values[b, :, L - n:L].copy_(v[0].to(dev))
-        first.append(lg.reshape(-1))
-        del lg, c
-        if lazy:
-            starts[b] = None  # drop the caller's reference too
-    mask = torch.zeros(nb, L + span, dtype=torch.long, device=dev)
-    for b, n in enumerate(lens):
-        mask[b, L - n:L] = 1
-    pos = torch.tensor(lens, device=dev)
+    gc.collect()  # the previous cache is only freed by the cyclic GC (else two caches -> OOM on long prompts)
+    jobs = iter(jobs)
+    cache = StaticCache(config=model.config, max_cache_len=cache_len)
+    dev = next(model.parameters()).device
+    rows: list[_Row | None] = [None] * slots
+    feed, pos = [0] * slots, [0] * slots  # next input token / its position per row (idle rows: 0)
+    mask = torch.ones(slots, 1, 1, cache_len, dtype=torch.bool, device=dev)  # idle rows see everything (finite)
     _register_gqa()
     prev_impl = model.config._attn_implementation
-    model.config._attn_implementation = GQA_IMPL  # decode steps only; prefill keeps the model's own attention
+    step_fn = _step_fn(model, compiled)
+    stats = {"steps": 0, "live_row_steps": 0, "prefill_s": 0.0, "jobs": 0}
+
+    def place(b: int, step: int) -> None:
+        """Fill row ``b`` with the next job (refilling again if it ends on its first token); idle when none left."""
+        rows[b], feed[b], pos[b] = None, 0, 0
+        while (job := next(jobs, None)) is not None:
+            if job.length + job.budget > cache_len:
+                raise ValueError(f"job {job.key}: {job.length} + {job.budget} tokens exceed the cache ({cache_len})")
+            t0 = time.time()
+            model.config._attn_implementation = prev_impl  # prefill with the model's own attention
+            try:
+                lg, c = job.start()
+            finally:
+                model.config._attn_implementation = GQA_IMPL
+            n = int(c[0][0].shape[2])
+            if n != job.length:
+                raise ValueError(f"job {job.key}: prefix cache has {n} positions, expected {job.length}")
+            if not cache.layers[0].is_initialized:
+                for layer in cache.layers:
+                    k0 = c[0][0]
+                    layer.lazy_initialization(torch.empty((slots, k0.shape[1], 0, k0.shape[3]), dtype=k0.dtype,
+                                                          device=dev))
+            idx = torch.arange(step - n, step, device=dev) % cache_len
+            for layer, (k, v) in zip(cache.layers, c):
+                layer.keys[b].index_copy_(1, idx, k[0].to(dev))
+                layer.values[b].index_copy_(1, idx, v[0].to(dev))
+            mask[b] = False
+            mask[b, 0, 0, idx] = True
+            row = _Row(job, None if greedy else _uniforms(job.seed, job.budget))
+            u = None if greedy else torch.tensor(row.u[:1], device=dev)
+            t = int(_pick(lg.reshape(1, -1), u, sampling)[0, 0])
+            del lg, c
+            stats["prefill_s"] += time.time() - t0
+            stats["jobs"] += 1
+            if row.push(t, stop_ids):
+                on_done(job, row.out, row.finished)
+                continue
+            rows[b], feed[b], pos[b] = row, t, n
+            return
+
+    model.config._attn_implementation = GQA_IMPL  # decode steps; prefills switch back (place)
+    t_start, step = time.time(), 0
     try:
-        return _decode(model, cache, mask, pos, first, L=L, budgets=budgets, stop_ids=stop_ids, seed=seed,
-                       greedy=greedy, step_fn=_step_fn(model, compiled), sampling=sampling)
+        for b in range(slots):
+            place(b, 0)
+        while any(rows):
+            mask[:, 0, 0, step % cache_len] = True  # the slot this step writes (inside every live row's window)
+            with torch.inference_mode():
+                o = step_fn(input_ids=torch.tensor(feed, device=dev)[:, None], past_key_values=cache,
+                            attention_mask=mask, position_ids=torch.tensor(pos, device=dev)[:, None],
+                            cache_position=torch.tensor([step % cache_len], device=dev), use_cache=True)
+            u = None if greedy else torch.tensor([r.u[len(r.out)] if r else 0.5 for r in rows], device=dev)
+            nxt = _pick(o.logits[:, -1, :], u, sampling)[:, 0].tolist()
+            del o
+            step += 1
+            live = sum(r is not None for r in rows)
+            stats["steps"], stats["live_row_steps"] = step, stats["live_row_steps"] + live
+            for b, r in enumerate(rows):
+                if r is None:
+                    continue
+                if r.push(nxt[b], stop_ids):
+                    on_done(r.job, r.out, r.finished)
+                    place(b, step)
+                else:
+                    feed[b], pos[b] = nxt[b], pos[b] + 1
+            if step % 1024 == 0:
+                el = time.time() - t_start
+                print(f"[reason] {label} step {step}: {live}/{slots} rows live, {stats['jobs']} started, "
+                      f"{1000 * (el - stats['prefill_s']) / step:.1f} ms/step, cache {cache_len}", flush=True)
     finally:
         model.config._attn_implementation = prev_impl
         del cache
-
-
-def _decode(model: Any, cache: Any, mask: Any, pos: Any, first: list, *, L: int, budgets: list[int],
-            stop_ids: set[int], seed: int, greedy: bool, step_fn: Any,
-            sampling: dict | None = None) -> list[tuple[list[int], bool]]:
-    import torch
-
-    dev, nb = mask.device, mask.shape[0]
-    max_new = max(budgets)
-    gen = torch.Generator(device=dev).manual_seed(seed)
-    pick = (lambda lg: lg.float().argmax(-1, keepdim=True)) if greedy else (lambda lg: _sample(lg, gen, sampling))
-    tok = pick(torch.stack(first))
-    out: list[list[int]] = [[] for _ in range(nb)]
-    done = [False] * nb
-    live = [True] * nb
-    for step in range(max_new):
-        for b, t in enumerate(tok[:, 0].tolist()):
-            if live[b]:
-                out[b].append(t)
-                if t in stop_ids:
-                    done[b], live[b] = True, False
-                elif len(out[b]) >= budgets[b]:
-                    live[b] = False
-        if (step + 1) % LOOP_CHECK_EVERY == 0:  # stop degenerate rows early (flagged by the caller via is_looping)
-            for b in range(nb):
-                if live[b] and is_looping(out[b]):
-                    live[b] = False
-        if not any(live) or step == max_new - 1:
-            break
-        mask[:, L + step] = 1
-        with torch.inference_mode():
-            o = step_fn(input_ids=tok, past_key_values=cache, attention_mask=mask,
-                        position_ids=pos[:, None], cache_position=torch.tensor([L + step], device=dev), use_cache=True)
-        pos = pos + 1
-        tok = pick(o.logits[:, -1, :])
-    return [(o_, d) for o_, d in zip(out, done)]
+    stats["wall_s"] = time.time() - t_start
+    stats["slots"], stats["cache_len"] = slots, cache_len
+    return stats
 
 
 # ---- arms / results ----
@@ -352,7 +408,8 @@ CONTEXT_CAP = 32768  # Qwen3 native context: a retry budget is min(max_new, CONT
 def native_settings(settings: dict[str, Any], *, model: str) -> dict[str, Any]:
     """Model-keyed settings of a native arm: the arm NAME (B/A/Bq/Aq is relative to a pair) is replaced by what the
     arm IS (``full`` / ``qonly`` prompt on ``model``), so e.g. 8B's native results are shared by 1.7B->8B (as B) and
-    8B->32B (as A). The batch size is part of the key (it determines the sampled tokens)."""
+    8B->32B (as A). The batch size is part of the key (it determined the static-batch sampler's tokens; the continuous
+    sampler's tokens do not depend on it, but the key stays so existing result sets are extended, not duplicated)."""
     out = {k: v for k, v in settings.items() if k != "arm"}
     out["native"] = NATIVE_ARMS[settings["arm"]]
     out["model"] = model
@@ -364,8 +421,9 @@ def native_results_path(bench: str, model: str, nsettings: dict[str, Any]) -> Pa
 
 
 # bf16 weight bytes and KV bytes per token (2 x layers x kv_heads x head_dim x 2 B) of the registry models: the
-# auto batch size is a deterministic function of (models, benchmark, budget, GPU size) -- never of the momentary free
-# memory -- so a benchmark's batch size (part of its sampling RNG stream) is identical for its n=100 and n=500 runs.
+# auto batch size (= the number of generation slots) is a deterministic function of (models, benchmark, budget, GPU
+# size) -- never of the momentary free memory -- so a native arm's result key (which holds it) is identical for its
+# n=100 and n=500 runs.
 MODEL_BYTES = {"0.6B": 1.5e9, "1.7B": 4.1e9, "4B": 8.1e9, "8B": 16.4e9, "14B": 29.6e9, "32B": 65.6e9}
 KV_BYTES_PER_TOKEN = {"0.6B": 114688, "1.7B": 114688, "4B": 147456, "8B": 147456, "14B": 163840, "32B": 262144}
 AUTO_BATCH_MAX = 32
@@ -466,17 +524,33 @@ def _print_rows(bench: ReasonBench, bench_name: str, arm: str, rows: list[dict],
     return acc
 
 
+def _arm_rank(arm: str) -> int:
+    """Arms run grouped by the models they keep resident (results do not depend on the order): natives of the decode
+    model, transfer arms (decode + prefill model), natives of the prefill model, then LoRA controls."""
+    return 0 if arm in ("B", "Bq") else 1 if arm.startswith("A->B@") else 2 if arm in ("A", "Aq") else 3
+
+
+def _by_document(prepared: list[tuple]) -> list[tuple]:
+    """Items of one document back to back (first-appearance order), so its prefix cache is computed once. The order
+    does not change any row (per-item RNG); it only decides which items a crashed run has finished."""
+    first: dict[tuple, int] = {}
+    for _it, ids, split in prepared:
+        first.setdefault(tuple(ids[:split]), len(first))
+    return sorted(prepared, key=lambda x: first[tuple(x[1][:x[2]])])
+
+
 def run(bench_name: str, prefill: str, decode: str, arms: list[str], *, examples: int, batch: int | str,
         max_new: int | None, seed: int, device: str = "cuda:0", dtype: str = "bfloat16",
         show: int = 2, compiled: bool = True, key_renorm: bool = False, retry_oob_from: int | None = None,
         alloc_new: int | None = None, gpu_gb: float | None = None,
         on_batch: Callable[[], None] | None = None) -> dict[str, float]:
-    """Generate every arm on the first ``examples`` items (resumable). ``batch="auto"``: :func:`auto_batch` from the
-    benchmark's FULL item set (so n=100 and the extension use one batch size). ``retry_oob_from=N``: re-run ONLY the
-    items whose outcome at ``max_new=N`` (that run's settings and batch) was ``out_of_budget``, at a per-item budget of
-    ``min(max_new, CONTEXT_CAP - prompt tokens)``, stored as a separate result set (settings ``retry_of_max_new``);
-    the reported result per item is :func:`merge_retry`. Native arms (B/A/Bq/Aq) are keyed by model, not pair.
-    ``on_batch`` is called after every batch's rows are written (e.g. to refresh a table from the stored results)."""
+    """Generate every arm on the first ``examples`` items: only items WITHOUT a row in the arm's result file are
+    generated and appended (existing rows are never rewritten). ``batch`` = the number of slots of :func:`generate`
+    (``"auto"``: :func:`auto_batch` from the benchmark's FULL item set). ``retry_oob_from=N``: first the items still
+    missing a first pass at ``max_new=N``, then ONLY the items whose first-pass outcome was ``out_of_budget`` are re-run
+    at a per-item budget of ``min(max_new, CONTEXT_CAP - prompt tokens)``, stored as a separate result set (settings
+    ``retry_of_max_new``); the reported result per item is :func:`merge_retry`. Native arms (B/A/Bq/Aq) are keyed by
+    model, not pair. ``on_batch`` is called after every flush of new rows (e.g. to refresh a table)."""
     import torch
 
     from . import arm as arm_mod
@@ -494,6 +568,7 @@ def run(bench_name: str, prefill: str, decode: str, arms: list[str], *, examples
     if retry_oob_from is not None and retry_oob_from >= max_new:
         raise SystemExit(f"--retry-oob-from {retry_oob_from} must be below --max-new {max_new}")
     models: dict[str, Any] = {}
+    flush_every = float(os.environ.get("KVT_FLUSH_EVERY_S", "60"))
 
     def model(name: str) -> tuple[Any, Any, Any]:
         """``name`` = a registry model, or "<model>+lora:<file>" = that model with a kvt/reason_sft.py LoRA merged in."""
@@ -508,9 +583,12 @@ def run(bench_name: str, prefill: str, decode: str, arms: list[str], *, examples
             models[name] = (m, b.tokenizer, QwenRotaryAdapter(m))
         return models[name]
 
+    def peak_gb() -> float:
+        return torch.cuda.max_memory_allocated(torch.device(device)) / 1e9 if torch.cuda.is_available() else 0.0
+
     gpu_bytes = gpu_gb * 1e9 if gpu_gb else float(torch.cuda.get_device_properties(torch.device(device)).total_memory)
     summary = {}
-    for arm in arms:
+    for arm in sorted(arms, key=_arm_rank):
         cfg = arm.split("@", 1)[1] if arm.startswith("A->B@") else None
         gen_name = decode if arm in ("B", "Bq") or cfg else prefill
         if arm.startswith("A@lora:"):  # CONTROL: A itself fine-tuned (kvt/reason_sft.py), generating alone
@@ -546,7 +624,7 @@ def run(bench_name: str, prefill: str, decode: str, arms: list[str], *, examples
                         if cfg else None)
         # only this arm's models stay resident (the auto batch size assumes exactly these)
         for name in [n for n in models if n not in {gen_name, prefill_name}]:
-            del models[name]
+            _COMPILED.pop(id(models.pop(name)[0]), None)  # the compiled forward would keep the model alive
         torch.cuda.empty_cache()
 
         tok_only = load_tokenizer(gen_name.split("+")[0])
@@ -576,96 +654,106 @@ def run(bench_name: str, prefill: str, decode: str, arms: list[str], *, examples
                 first_path.write_text("\n".join([json.dumps({"settings": first_key, "migrated_from": str(legacy)})]
                                                  + rows) + "\n")
                 print(f"[reason] migrated {len(rows)} native rows {legacy} -> {first_path}", flush=True)
-        if retry_oob_from is None:
-            path, key, nb, budget_cap = first_path, first_key, first_nb, None
-            have = read_results(path)
-            todo = [it for it in items if it.id not in have]
-        else:
-            first = read_results(first_path, bench, by_id)
-            missing = [it.id for it in items if it.id not in first]
-            if missing:
-                print(f"[reason] WARNING {arm}: {len(missing)} items have no first-pass result at max_new="
-                      f"{retry_oob_from} ({first_path}); they are not retried", flush=True)
-            retry_settings = {**settings, "retry_of_max_new": retry_oob_from, "context_cap": CONTEXT_CAP}
-            path, key, nb = path_for(retry_settings)
-            budget_cap = max_new
-            have = read_results(path)
-            todo = [it for it in items if first.get(it.id, {}).get("outcome") == "out_of_budget" and it.id not in have]
-        print(f"[reason] {bench_name} {arm}: batch {nb}, {len(items) - len(todo)} done/not needed, {len(todo)} to run "
-              f"-> {path}", flush=True)
-        if todo:
+
+        prefix: dict[str, Any] = {}  # ONE document's prefix cache at a time: {"ids": prefix token ids, "cache": ...}
+
+        def start(ids: list[int], split: int) -> tuple[Any, Any]:
+            """(next-token logits, legacy cache) of a prompt: the context prefix [:split] is prefilled (A + bridge for a
+            transfer arm, the generating model for a native) once per document; the question tail runs on top of it."""
+            gm, _, trope = model(gen_name)
+            if prefix.get("ids") != ids[:split]:
+                prefix.clear()  # free the previous document's cache before computing this one
+                t = torch.tensor([ids[:split]], dtype=torch.long)
+                if cfg:
+                    pm, _, srope = model(prefill_name)
+                    c = arm_mod.bridged_prefix_cache(pm, gm, artifact, t, bridge="mapped", source_rope=srope,
+                                                     target_rope=trope, key_renorm=bool(settings.get("key_renorm")))
+                else:
+                    c = arm_mod.native_prefix_cache(gm, t)
+                prefix.update(ids=ids[:split], cache=c)
+            res = arm_mod.run_on_prefix(gm, torch.tensor([ids[split:]], dtype=torch.long), prefix["cache"])
+            return res.logits[0], res.cache
+
+        def phase(path: Path, key: dict[str, Any], nb: int, todo: list[ReasonItem], mx: int,
+                  budget: Callable[[list[int]], int], salt: str) -> None:
+            """Generate ``todo`` at budgets ``budget(prompt ids)`` (<= ``mx``) and append one row per item to ``path``."""
+            print(f"[reason] {bench_name} {arm}: slots {nb}, {len(todo)} to run -> {path}", flush=True)
+            if not todo:
+                return
             path.parent.mkdir(parents=True, exist_ok=True)
             if not path.exists():
-                path.write_text(json.dumps({"settings": key, "batch": nb}) + "\n")
-            else:
-                head = json.loads(path.read_text().splitlines()[0])
-                if "batch" in head and int(head["batch"]) != nb:
-                    raise SystemExit(f"{path} was generated at batch {head['batch']}, this run would use {nb}: the "
-                                     "batch size is part of the sampling stream -- rerun with --batch "
-                                     f"{head['batch']}")
-            gm, tok, trope = model(gen_name)
+                path.write_text(json.dumps({"settings": key, "batch": nb, "sampler": SAMPLER}) + "\n")
+            gm, tok, _ = model(gen_name)
             stop = {tok.convert_tokens_to_ids("<|im_end|>"), tok.convert_tokens_to_ids("<|endoftext|>")}
-            prepared = []
-            for it in todo:
-                ids, split = build_ids(tok, it, with_context=with_ctx, thinking=bench.thinking)
-                prepared.append((it, ids, split))
-            # Keep the benchmark's (hashed) item order so a PARTIAL run is an unbiased sample; sort by length only
-            # inside windows of 4 batches (less padding) -- a global length sort made partial runs = shortest items.
-            win = 4 * nb
-            prepared = [x for w in range(0, len(prepared), win) for x in sorted(prepared[w:w + win], key=lambda x: len(x[1]))]
-            pad_to = max(len(x[1]) for x in prepared)  # one cache shape for every batch -> one compile
-            for b0 in range(0, len(prepared), nb):
-                chunk = prepared[b0:b0 + nb]
-                t0 = time.time()
+            prepared = _by_document([(it, *build_ids(tok, it, with_context=with_ctx, thinking=bench.thinking))
+                                     for it in todo])
+            pending: list[dict] = []
+            last = [time.time()]
 
-                def start(ids: list[int], split: int) -> tuple[Any, Any]:
-                    t = torch.tensor([ids], dtype=torch.long)
-                    if cfg:
-                        pm, _, srope = model(prefill_name)
-                        res = arm_mod.run_bridged(pm, gm, artifact, t, bridge="mapped", source_rope=srope,
-                                                  target_rope=trope, prefix_len=split,
-                                                  key_renorm=bool(settings.get("key_renorm")))
-                    else:
-                        res = arm_mod.run_native(gm, t)
-                    return res.logits[0], res.cache
+            def flush() -> None:
+                if pending:
+                    with path.open("a") as f:
+                        f.writelines(json.dumps(r, ensure_ascii=False) + "\n" for r in pending)
+                    pending.clear()
+                    if on_batch is not None:
+                        on_batch()
+                last[0] = time.time()
 
-                starts = [(lambda ids=ids, split=split: start(ids, split)) for _it, ids, split in chunk]
-                budgets = ([min(budget_cap, CONTEXT_CAP - len(ids)) for _it, ids, _s in chunk]
-                           if budget_cap is not None else max_new)
-                gens = generate_batch(gm, starts, max_new=budgets, stop_ids=stop, seed=seed + b0, prefix_len=pad_to,
-                                      compiled=compiled, sampling=None if bench.thinking else SAMPLING_NOTHINK,
-                                      lengths=[len(ids) for _it, ids, _s in chunk], alloc_new=alloc_new)
-                del starts
-                with path.open("a") as f:
-                    for i, ((it, ids, split), (g, fin)) in enumerate(zip(chunk, gens)):
-                        text = tok.decode(g, skip_special_tokens=False)
-                        pred = bench.extract(final_part(text)) if fin else None
-                        think = text.find("</think>")
-                        row = {"id": it.id, "arm": arm, "pred": pred, "gold": it.answer,
-                               "correct": bool(fin and bench.check(pred, it)), "finished": fin,
-                               "score": (float(bench.score(final_part(text), it)) if bench.score is not None else None),
-                               "looped": (not fin) and is_looping(g),
-                               "gen_tokens": len(g), "think_closed": think >= 0,
-                               "think_tokens": len(tok.encode(text[:think], add_special_tokens=False)) if think >= 0 else len(g),
-                               "prompt_tokens": len(ids), "context_tokens": split if with_ctx else 0,
-                               "text": text}
-                        if budget_cap is not None:
-                            row["max_new"] = budgets[i]
-                        row["outcome"] = outcome(row)
-                        row["correct"] = row["outcome"] == "correct"
-                        f.write(json.dumps(row, ensure_ascii=False) + "\n")
-                if on_batch is not None:
-                    on_batch()
-                print(f"[reason] {arm} batch {b0 // nb + 1}/{(len(prepared) + nb - 1) // nb}: "
-                      f"{len(chunk)} items, max gen {max(len(g) for g, _ in gens)} tok, {time.time() - t0:.0f}s, "
-                      f"peak {torch.cuda.max_memory_allocated(torch.device(device)) / 1e9:.1f} GB", flush=True)
-                torch.cuda.empty_cache()
-        res = read_results(path, bench, by_id)
+            def done(job: GenJob, g: list[int], fin: bool) -> None:
+                it, ids, split = job.key
+                text = tok.decode(g, skip_special_tokens=False)
+                pred = bench.extract(final_part(text)) if fin else None
+                think = text.find("</think>")
+                row = {"id": it.id, "arm": arm, "pred": pred, "gold": it.answer,
+                       "correct": bool(fin and bench.check(pred, it)), "finished": fin,
+                       "score": (float(bench.score(final_part(text), it)) if bench.score is not None else None),
+                       "looped": (not fin) and is_looping(g),
+                       "gen_tokens": len(g), "think_closed": think >= 0,
+                       "think_tokens": len(tok.encode(text[:think], add_special_tokens=False)) if think >= 0 else len(g),
+                       "prompt_tokens": len(ids), "context_tokens": split if with_ctx else 0,
+                       "text": text, "sampler": SAMPLER}
+                if "retry_of_max_new" in key:
+                    row["max_new"] = job.budget
+                row["outcome"] = outcome(row)
+                row["correct"] = row["outcome"] == "correct"
+                pending.append(row)
+                if time.time() - last[0] >= flush_every:
+                    flush()
+
+            jobs = (GenJob(key=(it, ids, split), seed=item_seed(seed, it.id, salt), length=len(ids),
+                           budget=budget(ids), start=lambda ids=ids, split=split: start(ids, split))
+                    for it, ids, split in prepared)
+            try:
+                st = generate(gm, jobs, slots=nb, cache_len=cache_len(pad_all, max(mx, alloc_new or 0)), stop_ids=stop,
+                              on_done=done, compiled=compiled, sampling=None if bench.thinking else SAMPLING_NOTHINK,
+                              label=f"{bench_name} {arm}")
+            finally:
+                flush()
+                prefix.clear()
+            decode_s = st["wall_s"] - st["prefill_s"]
+            print(f"[reason] {bench_name} {arm}: {st['jobs']} items in {st['wall_s']:.0f}s ({st['prefill_s']:.0f}s "
+                  f"prefill), {st['steps']} steps, {1000 * decode_s / max(st['steps'], 1):.1f} ms/step, rows live "
+                  f"{st['live_row_steps'] / max(st['steps'] * nb, 1):.2f}, {st['live_row_steps'] / max(decode_s, 1e-9):.0f}"
+                  f" tok/s, cache {st['cache_len']}, peak {peak_gb():.1f} GB", flush=True)
+            torch.cuda.empty_cache()
+
+        have = read_results(first_path)
+        first_mx = retry_oob_from if retry_oob_from is not None else max_new
+        phase(first_path, first_key, first_nb, [it for it in items if it.id not in have], first_mx,
+              lambda ids: first_mx, "")
+        first = read_results(first_path, bench, by_id)
         if retry_oob_from is None:
-            rows = [res[it.id] for it in items if it.id in res]
+            rows = [first[it.id] for it in items if it.id in first]
             summary[arm] = _print_rows(bench, bench_name, arm, rows)
         else:
-            first = read_results(first_path, bench, by_id)
+            retry_settings = {**settings, "retry_of_max_new": retry_oob_from, "context_cap": CONTEXT_CAP}
+            path, key, nb = path_for(retry_settings)
+            have = read_results(path)
+            todo = [it for it in items if first.get(it.id, {}).get("outcome") == "out_of_budget" and it.id not in have]
+            # the retry draws from its own stream per item (salt): an independent sample at the larger budget
+            phase(path, key, nb, todo, max_new, lambda ids: min(max_new, CONTEXT_CAP - len(ids)),
+                  f"retry_of_max_new={retry_oob_from}")
+            res = read_results(path, bench, by_id)
             _print_rows(bench, bench_name, arm, [first[it.id] for it in items if it.id in first],
                         f" [first pass, max_new {retry_oob_from}]")
             merged = merge_retry({i: r for i, r in first.items() if i in by_id}, res)
@@ -690,14 +778,15 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--arms", nargs="*", default=[], help="B A Bq Aq")
     ap.add_argument("--cfg", nargs="*", default=[], help="mapper configs (legacy id or rc-<hash>) -> A->B@<cfg> arms")
     ap.add_argument("--examples", type=int, required=True)
-    ap.add_argument("--batch", default="16", help="int, or 'auto' (kvt.reason.auto_batch: per model + benchmark)")
+    ap.add_argument("--batch", default="16",
+                    help="generation slots: int, or 'auto' (kvt.reason.auto_batch: per model + benchmark)")
     ap.add_argument("--max-new", type=int, default=None)
     ap.add_argument("--retry-oob-from", type=int, default=None,
-                    help="re-run only the items that were out_of_budget at this max_new, at --max-new (capped by the "
-                         "32k context); stored separately and merged per item")
+                    help="first pass at this max_new (items still missing one), then re-run only the items that were "
+                         "out_of_budget at --max-new (capped by the 32k context); stored separately, merged per item")
     ap.add_argument("--alloc-new", type=int, default=None,
-                    help="size the StaticCache for this many new tokens (>= --max-new): same shapes/tokens as a run "
-                         "at that budget, stopping at --max-new (training traces)")
+                    help="size the cache for this many new tokens (>= --max-new): same shapes as a run at that "
+                         "budget, stopping at --max-new (training traces)")
     ap.add_argument("--gpu-gb", type=float, default=None, help="GPU size assumed by --batch auto (default: device)")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--device", default="cuda:0")

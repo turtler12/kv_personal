@@ -163,6 +163,61 @@ def renorm_keys(decode_model: Any, layers: list, positions: Any, target_rope: An
     return tuple(out)
 
 
+def native_prefix_cache(model: Any, prefix_tokens: Any) -> tuple:
+    """A model's own legacy cache of ``prefix_tokens`` [1, L] (no logits needed: keep one row)."""
+
+    torch = _torch()
+    with torch.inference_mode():
+        output = model(input_ids=prefix_tokens.to(model_device(model)), use_cache=True, logits_to_keep=1)
+    return _detached_legacy(output.past_key_values)
+
+
+def bridged_prefix_cache(
+    prefill_model: Any,
+    decode_model: Any,
+    artifact: Any,
+    prefix_tokens: Any,
+    *,
+    bridge: Bridge,
+    source_rope: Any,
+    target_rope: Any,
+    key_renorm: bool = False,
+) -> tuple:
+    """A (prefill model) prefills ``prefix_tokens`` [1, L]; its cache is bridged into B's space (`bridge_cache`).
+    The result depends only on the prefix tokens, so a document's bridged cache serves every question on it."""
+
+    torch = _torch()
+    with torch.inference_mode():
+        # Only the cache is used from A's prefill -> keep 1 logit row (a 15k-token prefix
+        # would otherwise materialize ~4.6 GB of full-vocab logits).
+        source_output = prefill_model(input_ids=prefix_tokens.to(model_device(prefill_model)), use_cache=True,
+                                      logits_to_keep=1)
+    return bridge_cache(
+        prefill_model, decode_model, artifact, source_output.past_key_values,
+        bridge=bridge, source_rope=source_rope, target_rope=target_rope, key_renorm=key_renorm,
+    )
+
+
+def run_on_prefix(decode_model: Any, tail_tokens: Any, prefix_cache: tuple, *,
+                  capture_attention: bool = False) -> BoundaryResult:
+    """B runs ``tail_tokens`` [1, T] on a prefix cache (native or bridged). ``prefix_cache`` (a tuple) is NOT modified
+    (the DynamicCache concatenates into new tensors), so it can be reused for the next tail."""
+
+    tail = tail_tokens.to(model_device(decode_model))
+    if capture_attention:
+        with AttentionCapture(decode_model) as captured:
+            output = decode_boundary(decode_model, tail, prefix_cache)
+        attentions = list(captured)
+    else:
+        output = decode_boundary(decode_model, tail, prefix_cache)
+        attentions = None
+    return BoundaryResult(
+        logits=output.logits[:, -1, :].detach(),
+        cache=_detached_legacy(output.past_key_values),
+        attentions=attentions,
+    )
+
+
 def run_bridged(
     prefill_model: Any,
     decode_model: Any,
@@ -177,7 +232,7 @@ def run_bridged(
     key_renorm: bool = False,
 ) -> BoundaryResult:
     """Cross-model arm A->B: prefill the first ``prefix_len`` tokens on A, bridge the cache,
-    decode the remaining boundary span on B.
+    decode the remaining boundary span on B (= `bridged_prefix_cache` + `run_on_prefix`).
 
     ``prefix_len`` sets where A hands off to B. Default (None) keeps the historical split --
     all but the last token on A, last token on B. Passing e.g. the context length prefills the
@@ -185,7 +240,6 @@ def run_bridged(
     on A so B only decodes the answer. Must satisfy 1 <= prefix_len < prompt length.
     """
 
-    torch = _torch()
     if prompt_tokens.shape[1] < 2:
         raise ValueError("a transfer prompt must contain at least two tokens")
     split = prompt_tokens.shape[1] - 1 if prefix_len is None else prefix_len
@@ -193,30 +247,8 @@ def run_bridged(
         raise ValueError(
             f"prefix_len must satisfy 1 <= prefix_len < {prompt_tokens.shape[1]}, got {split}"
         )
-    source_device = model_device(prefill_model)
-    target_device = model_device(decode_model)
-    prefix = prompt_tokens[:, :split]
-    boundary = prompt_tokens[:, split:].to(target_device)
-
-    with torch.inference_mode():
-        # Only the cache is used from A's prefill -> keep 1 logit row (a 15k-token prefix
-        # would otherwise materialize ~4.6 GB of full-vocab logits).
-        source_output = prefill_model(input_ids=prefix.to(source_device), use_cache=True,
-                                      logits_to_keep=1)
-    bridged_cache = bridge_cache(
-        prefill_model, decode_model, artifact, source_output.past_key_values,
+    bridged = bridged_prefix_cache(
+        prefill_model, decode_model, artifact, prompt_tokens[:, :split],
         bridge=bridge, source_rope=source_rope, target_rope=target_rope, key_renorm=key_renorm,
     )
-
-    if capture_attention:
-        with AttentionCapture(decode_model) as captured:
-            output = decode_boundary(decode_model, boundary, bridged_cache)
-        attentions = list(captured)
-    else:
-        output = decode_boundary(decode_model, boundary, bridged_cache)
-        attentions = None
-    return BoundaryResult(
-        logits=output.logits[:, -1, :].detach(),
-        cache=_detached_legacy(output.past_key_values),
-        attentions=attentions,
-    )
+    return run_on_prefix(decode_model, prompt_tokens[:, split:], bridged, capture_attention=capture_attention)
