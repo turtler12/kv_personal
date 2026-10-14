@@ -35,6 +35,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
+from ..artifacts import read_text_robust
 from .spec import mc_benchmark, register
 
 _MREV = "ac8db02bf897d51110a668f591fc1ff5be272a71"
@@ -90,7 +91,7 @@ def _loogle() -> tuple[dict[str, str], dict[str, list[tuple[str, str]]]]:
     docs: dict[str, str] = {}
     qa: dict[str, list[tuple[str, str]]] = collections.defaultdict(list)
     for f in ("shortdep_qa.jsonl", "longdep_qa.jsonl"):
-        for line in _download(f).read_text(encoding="utf-8").splitlines():
+        for line in read_text_robust(_download(f)).splitlines():
             if not line.strip():
                 continue
             r = json.loads(line)
@@ -111,7 +112,7 @@ def labelled() -> list[dict[str, Any]]:
     """Marathon items on Wikipedia articles of the kept TYPES whose label is recovered (see module doc)."""
     docs, qa = _loogle()
     out = []
-    for r in json.loads(_download("marathon.json").read_text(encoding="utf-8")):
+    for r in json.loads(read_text_robust(_download("marathon.json"))):
         k = doc_key(r["context"])
         if k not in docs or r["type"] not in TYPES:
             continue

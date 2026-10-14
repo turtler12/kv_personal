@@ -27,6 +27,7 @@ from functools import partial
 from pathlib import Path
 from typing import Any
 
+from ..artifacts import read_text_robust
 from .spec import mc_benchmark, register
 
 _REV = "f230f206148396c12774ef3a632df291d96dc6ab"
@@ -72,7 +73,7 @@ def parse_records(text: str) -> list[dict[str, Any]]:
 
 
 def _records(fname: str) -> list[dict[str, Any]]:
-    return parse_records(_download(fname).read_text(encoding="utf-8"))
+    return parse_records(read_text_robust(_download(fname)))
 
 
 def _context(m: Mapping[str, Any], *, kind: str) -> str:

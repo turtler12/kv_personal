@@ -54,6 +54,8 @@ Cross-model **KV-cache transfer** inside the Qwen3 family: model **A** prefills 
   volume for weights: geesefs stored its snapshot symlinks as 0-byte files. Then `touch $KVT_QUEUE_DIR/ARTIFACTS_READY`.
 * **Local disk is small on the analysis pod** (30 GB container disk: venv ~7 GB, HF weights, uv cache): keep scratch
   stores / base caches on `/workspace`, delete `/root/uv-cache` after the venv is built.
+* **geesefs reads:** never mmap big files from `/workspace` for long (SIGBUS under load) and retry transient
+  ENOMEM/EIO: `kvt.artifacts.read_bytes_robust` / `load_safetensors_robust` (mapper and base loads use them).
 * **geesefs limits:** no chmod/chown/utime/hardlinks (rsync with `-rl --no-perms --no-owner --no-group
   --omit-dir-times --inplace`; `shutil.copyfile`, not `copy2`); renames of big files are copies; listing is slow.
   fcntl locks only on LOCAL disk (`KVT_SHARED_LOCK=$KVT_QUEUE_DIR/shared.lock`).
@@ -134,6 +136,7 @@ A **run** = method + BASE fit + optional LEARNED stage, all fields explicit:
 | canonical decision | `selection-l<λ>-s<stride>-std<0/1>-<calib_key>[-<method>].json` | same slot; records every candidate's k + digest, `calibrated` / `distilled` |
 | **run config record** | `selection-…config.json` next to the selection | the FULL typed config + run_hash, fit device / GPU / dtype / git commit, source (`kvt learn` at fit time, or `backfill: queue history`) |
 | manifest | `<pair>/manifest.json` | one row per mapper file (path, sha256, digest, nrmse); rows carry absolute paths of the machine that wrote them — `store.find` re-roots them |
+| crash-resume state (`kvt/resume.py`) | `<pair>/_resume/<slot or kind-key>/` (`$KVT_RESUME_ROOT` overrides; deleted when the fit finishes) + `selection-….progress.json` (select_k per-(k, doc) results) | same slot + exact docs (token digest), GPU model, base digest / stage config; a re-run of a crashed `kvt learn` reuses saved k's / bases / early-stop snapshots and checks instead of redoing them (`KVT_RESUME=off` disables) |
 | shared base fits | `<pair>/_base_cache/<kind>-<hash>.safetensors` + `.json` | `kvt/basecache.py`: exact selected token ids, stride, λ, method base knobs, model revisions, dtype, fit-device type, capture GPU, torch, SCHEME |
 | eval results | `$KVT_CACHE_ROOT/transfer/<A>-to-<B>/<bench>.json`, `$KVT_CACHE_ROOT/native/<model>/<bench>.json` | one row per question, components include benchmark, dtype, arm label, **mapper digest** (a re-fit never mixes in) |
 | run-config registry | `$KVT_RUNCONFIG_ROOT/rc-<run_hash>.json` | run_hash |

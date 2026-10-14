@@ -26,6 +26,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
+from ..artifacts import read_text_robust
 from .spec import mc_benchmark, register
 
 _REV = "2b48e494f2c7a2f0af81aae178e05c7e1dde0fe9"
@@ -54,7 +55,7 @@ def _download() -> Path:
 
 @lru_cache(maxsize=1)
 def items() -> list[dict[str, Any]]:
-    return json.loads(_download().read_text(encoding="utf-8"))
+    return json.loads(read_text_robust(_download()))
 
 
 def _context(m: Mapping[str, Any]) -> str:

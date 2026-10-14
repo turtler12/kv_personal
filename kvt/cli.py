@@ -391,6 +391,10 @@ def main(argv: list[str] | None = None) -> int:
                     return {str(f): f.stat().st_mtime for f in sel.parent.glob(f"mapper-k*-{head}-{rest}.safetensors")}
 
                 mappers_before = _mapper_mtimes()
+                from .resume import slot_pending
+
+                # an interrupted fit of this slot (kvt/resume.py) finishes in this call even if it writes no mapper
+                resumed_fit = sel is not None and slot_pending(args.prefill, decode, sel)
                 if args.run_config:
                     attn_cfg, distill_cfg = rc.stage_configs()
                     lm = learn(args.prefill, decode, k=args.k, device=args.device, dtype=args.dtype,
@@ -406,7 +410,7 @@ def main(argv: list[str] | None = None) -> int:
                                attn_calib_config=attn_cfg, distill_config=distill_cfg)
                 # provenance next to the selection file (first writer wins: a reused mapper keeps its record).
                 # Never let bookkeeping fail a finished fit.
-                fitted = _mapper_mtimes() != mappers_before  # a reuse only rewrites selection files (ridge select_k)
+                fitted = _mapper_mtimes() != mappers_before or resumed_fit  # a reuse only rewrites selection files
                 if rc is not None and prior is None and fitted:
                     try:
                         import torch as _torch

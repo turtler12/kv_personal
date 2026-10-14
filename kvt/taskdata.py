@@ -50,6 +50,8 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
+from .artifacts import read_text_robust
+
 # 8B->32B suite (instructions/1014_8b32b_suite.md): LogiQA 2.0 and the GSM-Infinite 16k op levels of the native pilot
 # (only a benchmark that passes the native gate gets task maps; the pools are defined up front).
 GSMINF_TASK_OPS = (8, 12, 16, 20)
@@ -335,7 +337,7 @@ def build(bench: str, force: bool = False) -> Path:
 @lru_cache(maxsize=None)
 def _load(bench: str) -> dict[str, Any]:
     path = build(bench, force=False)
-    return json.loads(path.read_text(encoding="utf-8"))
+    return json.loads(read_text_robust(path))
 
 
 def task_digest(bench: str) -> str:

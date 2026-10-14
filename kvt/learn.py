@@ -220,8 +220,13 @@ def learn(
 
     cached_ks = store.cached_ks(prefill, decode, **find_kw) if reuse else set()
     missing = [c for c in candidates if c not in cached_ks]
-    if not missing:
-        return _select()  # every requested k already fitted -> no models loaded
+    if not missing:  # every requested k already fitted -> no models loaded (unless select_k must score them)
+        selected = _select()
+        if k is None:  # an interrupted fit of this slot left resume state: the decision is stored now
+            from .resume import clear_slot
+
+            clear_slot(prefill, decode, store.selection_path(prefill, decode, **find_kw))
+        return selected
 
     torch = _torch()
     train_tokens, selection_tokens = select_calibration_tokens(spec, _tokenizer(prefill, device, dtype))
@@ -320,42 +325,74 @@ def _learn_ridge_from_moments(
     (shared store) -> float64 moments on ``stats_device`` -> layer scores (same probes, float SST) and the fit of
     every missing k (same λ, float32 solve) -> statistics freed -> both models loaded once for the per-doc held-out
     NRMSE (diagnostic) and the canonical k selection (select_k reuses the loaded models). Equal to the full-tensor
-    GPU path to float tolerance."""
-    from .layer_selection import score_layer_matrix_from_moments
-    from .mapper import fit_transfer_map_from_moments
-    from .select_k import heldout_nrmse, load_pair
+    GPU path to float tolerance.
 
-    acc_k, acc_v = _stage1_moments(prefill, decode, train_tokens, stride=spec.capture_stride, device=device,
-                                   dtype=dtype, stats_device=stats_device)
-    scores = score_layer_matrix_from_moments(acc_k, acc_v, regularization=_LAYER_SCORING_REGULARIZATION)
-    fitted = {}
-    for candidate in sorted(missing):
-        fitted[candidate] = fit_transfer_map_from_moments(
-            acc_k, acc_v, layer_scores=scores, k=candidate, ridge_lambda=ridge_lambda, solve_dtype="float32",
-            standardize=standardize, source_model_id=source_pin.model_id, source_revision=source_pin.revision,
-            target_model_id=target_pin.model_id, target_revision=target_pin.revision,
-        )
-    del acc_k, acc_v
-    empty_cuda()
+    Crash-resumable (kvt/resume.py): each fitted k is written to its store path right after its fit and registered
+    in the slot's resume state; the held-out NRMSE is checkpointed per doc; the manifest records follow the NRMSE as
+    before. A re-run of the same slot (same docs, settings, GPU model) reloads the registered mappers (sha256 +
+    digest checked) instead of re-accumulating the statistics and refitting, continues the NRMSE from the last
+    finished doc and select_k from its per-(k, doc) checkpoint. The resume state is deleted once the decision is
+    stored."""
+    from .layer_selection import RIDGE_SCORER, score_layer_matrix_from_moments
+    from .mapper import fit_transfer_map_from_moments
+    from .resume import ResumeState, crash_point, device_identity, slot_name, tokens_sha
+    from .select_k import heldout_nrmse, load_pair
+    from .suffstats import SCHEME
+
+    torch = _torch()
+    sel_path = store.selection_path(prefill, decode, **find_kw)
+    rs = ResumeState(prefill, decode, slot_name(sel_path), {
+        "kind": "ridge-stage1-moments", "slot": sel_path.name, "train_sha": tokens_sha(train_tokens),
+        "selection_sha": tokens_sha(selection_tokens), "stage1_stats": SCHEME, "ridge_scorer": RIDGE_SCORER,
+        "stats_device": torch.device(stats_device).type, "capture_gpu": device_identity(device), "dtype": dtype,
+        "source_revision": source_pin.revision, "target_revision": target_pin.revision,
+        "torch": torch.__version__.split("+")[0]})
+    fitted, digests, shas = {}, {}, {}
+    for candidate in sorted(missing):  # fitted by a crashed run of this slot -> reuse
+        art = rs.load_artifact(f"k{candidate}", device="cpu")  # where a fresh fit's tensors live
+        if art is not None:
+            entry = rs.artifact_entry(f"k{candidate}")
+            fitted[candidate], digests[candidate], shas[candidate] = art, entry["digest"], entry["sha256"]
+            print(f"learn {prefill}->{decode}: k={candidate} already fitted by an interrupted run of this slot "
+                  f"(digest {entry['digest'][:12]}) -> reused", flush=True)
+    todo = [c for c in sorted(missing) if c not in fitted]
+    if todo:
+        acc_k, acc_v = _stage1_moments(prefill, decode, train_tokens, stride=spec.capture_stride, device=device,
+                                       dtype=dtype, stats_device=stats_device)
+        scores = score_layer_matrix_from_moments(acc_k, acc_v, regularization=_LAYER_SCORING_REGULARIZATION)
+        for candidate in todo:
+            artifact = fit_transfer_map_from_moments(
+                acc_k, acc_v, layer_scores=scores, k=candidate, ridge_lambda=ridge_lambda, solve_dtype="float32",
+                standardize=standardize, source_model_id=source_pin.model_id, source_revision=source_pin.revision,
+                target_model_id=target_pin.model_id, target_revision=target_pin.revision,
+            )
+            path = store.mapper_path(prefill, decode, k=candidate, **find_kw)
+            save_mapper_artifact(artifact, path)  # the file the manifest records after the NRMSE (as before)
+            fitted[candidate], digests[candidate], shas[candidate] = artifact, artifact.digest(), sha256_file(path)
+            rs.register_artifact(f"k{candidate}", path, shas[candidate], digests[candidate])
+            crash_point(f"ridge:fit{candidate}")
+        del acc_k, acc_v
+        empty_cuda()
     models = load_pair(prefill, decode, device=device, dtype=dtype)
-    nrmses = heldout_nrmse(models, selection_tokens, fitted, device=device, dtype=dtype)
+    nrmses = heldout_nrmse(models, selection_tokens, fitted, device=device, dtype=dtype, resume=rs, digests=digests)
     for candidate in sorted(missing):
-        artifact, nrmse = fitted[candidate], nrmses[candidate]
         path = store.mapper_path(prefill, decode, k=candidate, **find_kw)
-        save_mapper_artifact(artifact, path)
         store.record(
             store.MapperRecord(
-                prefill=prefill, decode=decode, k=candidate, nrmse=nrmse, ridge_lambda=ridge_lambda,
+                prefill=prefill, decode=decode, k=candidate, nrmse=nrmses[candidate], ridge_lambda=ridge_lambda,
                 capture_stride=spec.capture_stride, standardize=standardize, calib_key=spec.key(),
                 source_model_id=source_pin.model_id, source_revision=source_pin.revision,
                 target_model_id=target_pin.model_id, target_revision=target_pin.revision,
-                path=str(path), sha256=sha256_file(path), digest=artifact.digest(), method="ridge",
+                path=str(path), sha256=shas[candidate], digest=digests[candidate], method="ridge",
             )
         )
-        print(f"learn {prefill}->{decode}: fit k={candidate} (sufficient statistics) held-out NRMSE={nrmse:.4f}")
+        print(f"learn {prefill}->{decode}: fit k={candidate} (sufficient statistics) held-out "
+              f"NRMSE={nrmses[candidate]:.4f}")
+    del fitted
     selected = select(models=models)
     del models
     empty_cuda()
+    rs.clear()  # the decision is stored; select_k's own per-(k, doc) checkpoint stays next to the selection file
     print(f"learn {prefill}->{decode}: SELECTED k={selected.selected_k}")
     return selected
 
@@ -439,12 +476,15 @@ def _learn_ridge_distill(
         nrmse = float(bmeta["heldout_nrmse"])
         print(f"learn {prefill}->{decode}: ridge_distill base from cache {bkey} (held-out NRMSE={nrmse:.4f})")
     else:
+        rs = _base_resume("ridge_distill_base", prefill, decode, bkey, bfields, use_moments)
         base, nrmse = _fit_relative_depth_stage(prefill, decode, spec=spec, cfg=cfg, nu=nu, ridge_lambda=ridge_lambda,
                                                 standardize=standardize, device=device, dtype=dtype,
                                                 fit_device=fit_device, source_pin=source_pin, target_pin=target_pin,
                                                 train_tokens=train_tokens, selection_tokens=selection_tokens,
-                                                use_moments=use_moments)
+                                                use_moments=use_moments, resume=rs)
         basecache.save("ridge_distill_base", prefill, decode, bkey, base, bfields, heldout_nrmse=nrmse)
+        if rs is not None:
+            rs.clear()
 
     # Stage 2: self-distil the relative-depth ridge base (unless --no-calibrate -> keep the base).
     if calibrate:
@@ -486,7 +526,8 @@ def _learn_ridge_distill(
 def _fit_relative_depth_stage(prefill: str, decode: str, *, spec: CalibrationSpec, cfg: Any, nu: int,
                               ridge_lambda: float, standardize: bool, device: str, dtype: str,
                               fit_device: str | None, source_pin: Any, target_pin: Any, train_tokens: Any,
-                              selection_tokens: Any, use_moments: bool = False) -> tuple[Any, float]:
+                              selection_tokens: Any, use_moments: bool = False,
+                              resume: Any = None) -> tuple[Any, float]:
     """KVLingo stage 1: capture both models on the (already selected) base docs and fit the relative-depth ridge
     base. Returns (base artifact, held-out NRMSE). Frees every capture before returning.
 
@@ -497,28 +538,30 @@ def _fit_relative_depth_stage(prefill: str, decode: str, *, spec: CalibrationSpe
 
     torch = _torch()
     if use_moments:
-        from .select_k import heldout_nrmse, load_pair
-
-        acc_k, acc_v = _stage1_moments(prefill, decode, train_tokens, stride=spec.capture_stride, device=device,
-                                       dtype=dtype, stats_device=torch.device(fit_device or device))
-        n_src, n_tgt = acc_k.source_layers, acc_k.target_layers
-        if not 1 <= nu <= n_src:
-            raise ValueError(f"DistillConfig.nu must satisfy 1 <= nu <= {n_src} (source layers), got {nu}")
-        base = fit_relative_depth_base(
-            None, None, None, None, layer_scores=relative_depth_scores(n_src, n_tgt), k=nu,
-            ridge_lambda=ridge_lambda, standardize=standardize, center=cfg.center_ridge,
-            source_model_id=source_pin.model_id, source_revision=source_pin.revision,
-            target_model_id=target_pin.model_id, target_revision=target_pin.revision, moments=(acc_k, acc_v),
-        )
-        base = dataclasses.replace(base, metadata={**base.metadata, "layer_scheme": "relative-depth",
-                                                   "nu": str(nu), "center_ridge": str(cfg.center_ridge)})
-        del acc_k, acc_v
-        empty_cuda()
-        models = load_pair(prefill, decode, device=device, dtype=dtype)
-        nrmse = heldout_nrmse(models, selection_tokens, {"base": base}, device=device, dtype=dtype)["base"]
-        del models
-        empty_cuda()
-        return base, nrmse
+        base = resume.load_artifact("base") if resume is not None else None
+        if base is not None:
+            print(f"learn {prefill}->{decode}: ridge_distill base already fitted by an interrupted run -> reused",
+                  flush=True)
+        else:
+            acc_k, acc_v = _stage1_moments(prefill, decode, train_tokens, stride=spec.capture_stride, device=device,
+                                           dtype=dtype, stats_device=torch.device(fit_device or device))
+            n_src, n_tgt = acc_k.source_layers, acc_k.target_layers
+            if not 1 <= nu <= n_src:
+                raise ValueError(f"DistillConfig.nu must satisfy 1 <= nu <= {n_src} (source layers), got {nu}")
+            base = fit_relative_depth_base(
+                None, None, None, None, layer_scores=relative_depth_scores(n_src, n_tgt), k=nu,
+                ridge_lambda=ridge_lambda, standardize=standardize, center=cfg.center_ridge,
+                source_model_id=source_pin.model_id, source_revision=source_pin.revision,
+                target_model_id=target_pin.model_id, target_revision=target_pin.revision, moments=(acc_k, acc_v),
+            )
+            base = dataclasses.replace(base, metadata={**base.metadata, "layer_scheme": "relative-depth",
+                                                       "nu": str(nu), "center_ridge": str(cfg.center_ridge)})
+            del acc_k, acc_v
+            empty_cuda()
+            if resume is not None:
+                resume.save_artifact("base", base)
+        return base, _base_heldout_nrmse(prefill, decode, base, selection_tokens, device=device, dtype=dtype,
+                                         resume=resume)
     src_train_k, src_train_v, tgt_train_k, tgt_train_v = _train_captures(
         prefill, decode, train_tokens, stride=spec.capture_stride, device=device, dtype=dtype)
     source = load_model(prefill, device=device, dtype=dtype)
@@ -554,6 +597,31 @@ def _fit_relative_depth_stage(prefill: str, decode: str, *, spec: CalibrationSpe
     del src_train_k, src_train_v, tgt_train_k, tgt_train_v, src_sel_k, src_sel_v, tgt_sel_k, tgt_sel_v
     empty_cuda()
     return base, nrmse
+
+def _base_heldout_nrmse(prefill: str, decode: str, base: Any, selection_tokens: Any, *, device: str, dtype: str,
+                        resume: Any) -> float:
+    """Held-out NRMSE of a stage-1 base, one selection doc at a time (checkpointed per doc when ``resume``)."""
+    from .select_k import heldout_nrmse, load_pair
+
+    entry = resume.artifact_entry("base") if resume is not None else None
+    digests = {"base": entry["digest"] if entry else base.digest()} if resume is not None else None
+    models = load_pair(prefill, decode, device=device, dtype=dtype)
+    nrmse = heldout_nrmse(models, selection_tokens, {"base": base}, device=device, dtype=dtype, resume=resume,
+                          digests=digests)["base"]
+    del models
+    empty_cuda()
+    return nrmse
+
+
+def _base_resume(kind: str, prefill: str, decode: str, bkey: str, bfields: dict, use_moments: bool) -> Any:
+    """Resume state of a stage-1 base fit on the sufficient-statistics path (None otherwise: the full-tensor path
+    holds every capture in memory and is not checkpointed). Keyed by the base-cache key (exact docs, settings, GPU)."""
+    if not use_moments:
+        return None
+    from .resume import ResumeState
+
+    return ResumeState(prefill, decode, f"{kind}-{bkey}", {**bfields, "base_key": bkey})
+
 
 def _stats_knob(use_moments: bool) -> dict[str, str]:
     """Base-cache key knob: bases read off sufficient statistics never mix with full-tensor fits (float tolerance)."""
@@ -633,11 +701,14 @@ def _learn_heterofold(
         nrmse = float(bmeta["heldout_nrmse"])
         print(f"learn {prefill}->{decode}: heterofold Recolor base from cache {bkey} (held-out NRMSE={nrmse:.4f})")
     else:
+        rs = _base_resume("heterofold_base", prefill, decode, bkey, bfields, use_moments)
         artifact, nrmse = _fit_recolor_stage(prefill, decode, spec=spec, device=device, dtype=dtype,
                                              stats_device=stats_device, source_pin=source_pin, target_pin=target_pin,
                                              train_tokens=train_tokens, selection_tokens=selection_tokens,
-                                             use_moments=use_moments)
+                                             use_moments=use_moments, resume=rs)
         basecache.save("heterofold_base", prefill, decode, bkey, artifact, bfields, heldout_nrmse=nrmse)
+        if rs is not None:
+            rs.clear()
     path = store.mapper_path(prefill, decode, k=_HETEROFOLD_K, **find_kw)
     save_mapper_artifact(artifact, path)
     store.record(store.MapperRecord(
@@ -667,7 +738,7 @@ def _learn_heterofold(
 
 def _fit_recolor_stage(prefill: str, decode: str, *, spec: CalibrationSpec, device: str, dtype: str,
                        stats_device: Any, source_pin: Any, target_pin: Any, train_tokens: Any,
-                       selection_tokens: Any, use_moments: bool = False) -> tuple[Any, float]:
+                       selection_tokens: Any, use_moments: bool = False, resume: Any = None) -> tuple[Any, float]:
     """HeteroFold stage 1: capture both models on the (already selected) base docs and fit the Recolor base.
     Returns (base artifact, held-out NRMSE); frees every capture before returning.
 
@@ -676,22 +747,24 @@ def _fit_recolor_stage(prefill: str, decode: str, *, spec: CalibrationSpec, devi
     and the held-out NRMSE is computed one selection doc at a time."""
     if use_moments:
         from .mapper import fit_heterofold_map_from_moments
-        from .select_k import heldout_nrmse, load_pair
 
-        acc_k, acc_v = _stage1_moments(prefill, decode, train_tokens, stride=spec.capture_stride, device=device,
-                                       dtype=dtype, stats_device=stats_device)
-        artifact = fit_heterofold_map_from_moments(
-            acc_k, acc_v, radius=4, solve_dtype="float32",
-            source_model_id=source_pin.model_id, source_revision=source_pin.revision,
-            target_model_id=target_pin.model_id, target_revision=target_pin.revision,
-        )
-        del acc_k, acc_v
-        empty_cuda()
-        models = load_pair(prefill, decode, device=device, dtype=dtype)
-        nrmse = heldout_nrmse(models, selection_tokens, {"base": artifact}, device=device, dtype=dtype)["base"]
-        del models
-        empty_cuda()
-        return artifact, nrmse
+        artifact = resume.load_artifact("base") if resume is not None else None
+        if artifact is not None:
+            print(f"learn {prefill}->{decode}: Recolor base already fitted by an interrupted run -> reused", flush=True)
+        else:
+            acc_k, acc_v = _stage1_moments(prefill, decode, train_tokens, stride=spec.capture_stride, device=device,
+                                           dtype=dtype, stats_device=stats_device)
+            artifact = fit_heterofold_map_from_moments(
+                acc_k, acc_v, radius=4, solve_dtype="float32",
+                source_model_id=source_pin.model_id, source_revision=source_pin.revision,
+                target_model_id=target_pin.model_id, target_revision=target_pin.revision,
+            )
+            del acc_k, acc_v
+            empty_cuda()
+            if resume is not None:
+                resume.save_artifact("base", artifact)
+        return artifact, _base_heldout_nrmse(prefill, decode, artifact, selection_tokens, device=device, dtype=dtype,
+                                             resume=resume)
     src_train_k, src_train_v, tgt_train_k, tgt_train_v = _train_captures(
         prefill, decode, train_tokens, stride=spec.capture_stride, device=device, dtype=dtype)
     source = load_model(prefill, device=device, dtype=dtype)
@@ -741,9 +814,10 @@ def _calibrate_selected(
     base_rec = store.find(prefill, decode, k=selected.selected_k, **find_kw)
     if base_rec is None:  # pragma: no cover - the base was just fitted and recorded
         raise RuntimeError("calibration lost the base mapper record")
+    resume_states: list = []  # early-stopping resume state: deleted once the calibrated artifact is saved (below)
     calibrated = calibrate_artifact(
         prefill, decode, selected.artifact, k=selected.selected_k,
-        calibration=spec, device=device, dtype=dtype, config=config,
+        calibration=spec, device=device, dtype=dtype, config=config, keep_resume=resume_states,
     )
     path = Path(selected.path)  # overwrite the selected-k mapper in place
     save_mapper_artifact(calibrated, path)
@@ -756,6 +830,8 @@ def _calibrate_selected(
     selection["selected_path"] = str(path)
     selection["calibrated"] = True
     sel_path.write_text(json.dumps(selection, indent=1))
+    for rs in resume_states:
+        rs.clear()
     print(f"learn {prefill}->{decode}: CALIBRATED selected k={selected.selected_k} "
           f"-> digest {calibrated.digest()[:12]}", flush=True)
     return LearnedMapper(calibrated, prefill, decode, selected.selected_k, str(path))

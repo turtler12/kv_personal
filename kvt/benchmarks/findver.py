@@ -30,6 +30,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
+from ..artifacts import read_text_robust
 from .spec import mc_benchmark, register
 
 _REV = "e8bb237def4ce555a606a45edba22666e31df248"
@@ -72,7 +73,7 @@ def report_names() -> list[str]:
 
 
 def report_text(name: str) -> str:
-    rep = json.loads((_download() / "financial_reports" / name).read_text(encoding="utf-8"))
+    rep = json.loads(read_text_robust((_download() / "financial_reports" / name)))
     return "\n\n".join(str(p["context"]).strip() for p in rep["context"] if str(p["context"]).strip())
 
 
@@ -88,7 +89,7 @@ def _tail(m: Mapping[str, Any]) -> str:
 
 def claims() -> list[dict[str, Any]]:
     d = _download() / "data"
-    return [c for f in ("test.json", "testmini.json") for c in json.loads((d / f).read_text(encoding="utf-8"))]
+    return [c for f in ("test.json", "testmini.json") for c in json.loads(read_text_robust((d / f)))]
 
 
 @lru_cache(maxsize=1)

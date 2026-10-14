@@ -335,7 +335,8 @@ def archive(index_dir: Path, mapper_root: Path, cache_root: Path, *, dry_run: bo
         stem = sel.name[len("selection-"):-len(".json")]  # l<lam>-s<S>-std<0|1>-<key>[-method]
         lam_s_std, rest = stem.split("-", 3)[:3], stem.split("-", 3)[3]
         pattern = f"mapper-k*-{'-'.join(lam_s_std)}-{rest}.safetensors"
-        files = [sel, sel.with_name(sel.stem + ".config.json"), *sel.parent.glob(pattern)]
+        files = [sel, sel.with_name(sel.stem + ".config.json"), sel.with_name(sel.stem + ".progress.json"),
+                 *sel.parent.glob(pattern)]
         files = [f for f in files if f.exists()]
         moved["mappers"][reason] += 1
         moved["files"] += len(files)

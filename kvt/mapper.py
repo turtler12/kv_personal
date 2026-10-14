@@ -891,15 +891,15 @@ def load_mapper_artifact(
     """Load a mapper safetensor and reconstruct its typed metadata."""
 
     import torch
-    from safetensors import safe_open
-    from safetensors.torch import load_file
 
-    with safe_open(str(path), framework="pt") as handle:
-        metadata = dict(handle.metadata() or {})
+    from .artifacts import load_safetensors_robust
+
+    # Read fully into host memory (no mmap: mapper files live on the geesefs network volume, where an mmap under load
+    # can SIGBUS) with transient-error retries; bit-identical tensors to safetensors' load_file(path, device).
+    tensors, metadata = load_safetensors_robust(path, device=device)
     if "artifact_json" not in metadata:
         raise ValueError("mapper artifact is missing artifact_json metadata")
     description = json.loads(metadata.pop("artifact_json"))
-    tensors = load_file(str(path), device=device)
     layer_maps: list[TargetLayerMap] = []
     for layer_description in description["layer_maps"]:
         target_layer = int(layer_description["target_layer"])

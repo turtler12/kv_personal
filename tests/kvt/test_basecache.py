@@ -153,8 +153,10 @@ PINNED = {  # kind -> (SCHEME it was pinned with, source hash)
     # v3 (2026-10-14): train captures via kvt/capstore.py; accelerator fits from kvt/suffstats.py moments.
     # Re-pinned 2026-10-14 (1013 §4.3) without a SCHEME bump: select_calibration_tokens gained the task-corpus branch
     # (kvt/task_corpus.py; a new dataset pin) and a token_cap guard -- every existing spec selects exactly as before.
-    "ridge_distill_base": ("relative-depth-v3", "220d5d8c9091e985"),
-    "heterofold_base": ("recolor-radius4-v3", "d88fb15fd152e707"),
+    # Re-pinned 2026-10-14 without a SCHEME bump: crash-resume (kvt/resume.py) -- the moment-path base is saved to
+    # the resume state right after its fit and the held-out NRMSE is checkpointed per doc; the fit is unchanged.
+    "ridge_distill_base": ("relative-depth-v3", "96094049f8632f1a"),
+    "heterofold_base": ("recolor-radius4-v3", "90c532ec8bbf302e"),
 }
 
 

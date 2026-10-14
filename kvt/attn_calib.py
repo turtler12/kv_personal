@@ -421,50 +421,119 @@ def e2e_heldout_kl(source: Any, target: Any, artifact: TransferMapArtifact, doc:
 
 def _early_stop_select(prefill: str, decode: str, base: TransferMapArtifact, snaps: dict[int, dict[int, tuple]],
                        heldout_docs: list[list[int]], cfg: AttnCalibConfig, *, device: str, dtype: str,
-                       train_dev: Any) -> tuple[list[TargetLayerMap], Any]:
+                       train_dev: Any, resume: Any = None) -> tuple[list[TargetLayerMap], Any]:
     """HeteroFold early stopping, evaluated AFTER the layer-by-layer training: the whole map at s = 0,
     es_eval_every, ... (every layer at the same per-layer step s, folded by :func:`_fold_layer_map`) is scored in
     order by the mean end-to-end held-out KL; stop scoring once the patience is exhausted; return (the best map's
     layer maps, the PatienceTracker). Same selection as stopping online (the checks are the same, in the same
-    order); the training compute is not saved (the captures dominate it)."""
+    order); the training compute is not saved (the captures dominate it).
+
+    ``resume`` (kvt/resume.py): every completed check's KL is recorded (float.hex); checks already recorded by an
+    interrupted run are not re-scored (the models are loaded only if some check still needs scoring)."""
 
     from .early_stop import PatienceTracker
-    from .modeling import QwenRotaryAdapter
-    from .registry import load_model
+    from .resume import crash_point, hexf, unhexf
 
     cont = cfg.es_continuation
     if not heldout_docs:
         raise ValueError("stopping='early_stop' needs held-out docs (cal_heldout > 0)")
     if any(cont >= len(d) for d in heldout_docs):
         raise ValueError(f"es_continuation {cont} must be < the held-out doc length {len(heldout_docs[0])}")
-    _log_gpu_before_reload(f"calibrate {prefill}->{decode}: early-stop selection", device)
-    src = load_model(prefill, device=device, dtype=dtype).model
-    tgt = load_model(decode, device=device, dtype=dtype).model
-    srope, trope = QwenRotaryAdapter(src), QwenRotaryAdapter(tgt)
-    from .teachercache import teachers as _shared_teachers
+    stored = {int(k): unhexf(v) for k, v in ((resume.get("es_checks") or {}) if resume is not None else {}).items()}
+    if stored:
+        print(f"calibrate {prefill}->{decode}: early-stop checks {sorted(stored)} already scored by an interrupted run "
+              "-> reused", flush=True)
+    scorer: dict[str, Any] = {}
 
-    teachers = _shared_teachers(tgt, decode, heldout_docs, cont)  # once, on CPU; shared with KVLingo (exact)
+    def _scorer() -> dict[str, Any]:
+        if not scorer:
+            from .modeling import QwenRotaryAdapter
+            from .registry import load_model
+            from .teachercache import teachers as _shared_teachers
+
+            _log_gpu_before_reload(f"calibrate {prefill}->{decode}: early-stop selection", device)
+            src = load_model(prefill, device=device, dtype=dtype).model
+            tgt = load_model(decode, device=device, dtype=dtype).model
+            scorer.update(src=src, tgt=tgt, srope=QwenRotaryAdapter(src), trope=QwenRotaryAdapter(tgt),
+                          teachers=_shared_teachers(tgt, decode, heldout_docs, cont))  # once, on CPU; shared (exact)
+        return scorer
+
     n_layers = len(base.layer_maps)
     tracker = PatienceTracker(cfg.es_patience, cfg.es_min_delta)
     best_maps: list[TargetLayerMap] | None = None
-    for s in sorted(snaps):
+    checks: dict[str, str] = {str(k): hexf(v) for k, v in stored.items()}
+    for i, s in enumerate(sorted(snaps)):
         if len(snaps[s]) != n_layers:
             raise RuntimeError(f"early-stop snapshot step {s}: only {len(snaps[s])}/{n_layers} layers")
         maps = [_fold_layer_map(base.layer_maps[li], *snaps[s][li], base.head_dim, train_dev) for li in range(n_layers)]
-        art = replace(base, layer_maps=tuple(maps))
-        vals = [e2e_heldout_kl(src, tgt, art, doc, t, cont, source_rope=srope, target_rope=trope)
-                for doc, t in zip(heldout_docs, teachers, strict=True)]
-        kl = sum(vals) / len(vals)
+        if s in stored:
+            kl = stored[s]
+        else:
+            sc = _scorer()
+            art = replace(base, layer_maps=tuple(maps))
+            vals = [e2e_heldout_kl(sc["src"], sc["tgt"], art, doc, t, cont, source_rope=sc["srope"],
+                                   target_rope=sc["trope"])
+                    for doc, t in zip(heldout_docs, sc["teachers"], strict=True)]
+            kl = sum(vals) / len(vals)
+            if resume is not None:
+                checks[str(s)] = hexf(kl)
+                resume.put("es_checks", dict(checks))
         if tracker.update(s, kl):
             best_maps = maps
         print(f"calibrate {prefill}->{decode}: early-stop check step {s}: heldout e2e KL={kl:.4f} "
               f"(best {tracker.best:.4f} @ step {tracker.best_step})", flush=True)
+        crash_point(f"early_stop:check{i}")
         if tracker.exhausted:
             break
-    del src, tgt
+    scorer.clear()
     if best_maps is None:
         raise RuntimeError(f"early stop: no finite held-out KL among checks {tracker.curve}")
     return best_maps, tracker
+
+
+def es_resume_state(prefill: str, decode: str, base: TransferMapArtifact, *, kind: str, cfg: Any, spec: Any,
+                    data_sha: str, dtype: str, device: str) -> Any:
+    """Resume state of a HeteroFold early-stopping calibration (kvt/resume.py): keyed by the base map's digest, the
+    whole stage config, the base spec, the exact calibration data (token digest), dtype and GPU model."""
+    import dataclasses
+
+    import torch
+
+    from .resume import ResumeState, device_identity
+
+    fields = {"kind": kind, "base_digest": base.digest(), "cfg": dataclasses.asdict(cfg), "spec": repr(spec),
+              "data_sha": data_sha, "dtype": dtype, "gpu": device_identity(device),
+              "torch": torch.__version__.split("+")[0]}
+    import hashlib
+    import json
+
+    name = "hf-es-" + hashlib.sha256(json.dumps(fields, sort_keys=True, default=str).encode()).hexdigest()[:16]
+    return ResumeState(prefill, decode, name, fields)
+
+
+def save_es_snaps(rs: Any, snaps: dict[int, dict[int, tuple]]) -> None:
+    """Persist every early-stopping snapshot ((B_k, G_k, B_v, G_v) per step and layer) before the selection."""
+    tensors = {f"s{s}.l{li}.{j}": p for s, layers in snaps.items() for li, params in layers.items()
+               for j, p in enumerate(params)}
+    n_bytes = sum(t.numel() * t.element_size() for t in tensors.values())
+    rs.save_tensors("es_snaps", tensors, steps=sorted(snaps), n_layers=len(next(iter(snaps.values()), {})))
+    print(f"calibrate: early-stop snapshots saved for resume ({len(snaps)} steps, {n_bytes / 2**20:.0f} MiB) -> "
+          f"{rs.dir}", flush=True)
+
+
+def load_es_snaps(rs: Any) -> dict[int, dict[int, tuple]] | None:
+    """The snapshots saved by :func:`save_es_snaps` for this key (None if absent / changed)."""
+    if not rs.resumed:
+        return None
+    got = rs.load_tensors("es_snaps")
+    if got is None:
+        return None
+    tensors, _entry = got
+    snaps: dict[int, dict[int, list]] = {}
+    for name, t in tensors.items():
+        s, li, j = name.split(".")
+        snaps.setdefault(int(s[1:]), {}).setdefault(int(li[1:]), [None] * 4)[int(j)] = t
+    return {s: {li: tuple(p) for li, p in sorted(layers.items())} for s, layers in sorted(snaps.items())}
 
 
 def _log_gpu_before_reload(what: str, device: str) -> int:
@@ -506,8 +575,14 @@ def calibrate_artifact(
     config: Any = None,
     snapshot: Any = None,
     snapshot_every: int = 0,
+    keep_resume: list | None = None,
 ) -> TransferMapArtifact:
     """Calibrate the Recolor ``base`` map's attention output and return a folded, drop-in artifact.
+
+    Early stopping is crash-resumable (kvt/resume.py): the snapshots are saved before the whole-map selection and
+    every scored check's KL is recorded, so a re-run with the same base, config, docs and GPU model goes straight to
+    the selection. The resume state is deleted before returning, unless ``keep_resume`` (a list) is passed: then it
+    is appended there and the caller deletes it once the returned artifact is saved (``kvt.learn``).
 
     ``snapshot(step, heldout_loss, artifact)`` (optional, with ``snapshot_every`` > 0) receives the WHOLE map with
     every layer at the same number of optimizer steps (0 = the Recolor base, then every ``snapshot_every`` steps;
@@ -541,7 +616,8 @@ def calibrate_artifact(
     if cfg.data == "traces":  # task stage 2 on B's thinking traces (1013 §3.2)
         from .task_stage2 import calibrate_traces
 
-        return calibrate_traces(prefill, decode, base, spec=spec, cfg=cfg, device=device, dtype=dtype)
+        return calibrate_traces(prefill, decode, base, spec=spec, cfg=cfg, device=device, dtype=dtype,
+                                keep_resume=keep_resume)
     rt_dtype = runtime_dtype(dtype)
 
     # ---- capture ---------------------------------------------------------------------------
@@ -591,6 +667,22 @@ def calibrate_artifact(
     es_snaps: dict[int, dict[int, tuple]] = {}
 
     from .rope import apply_rope
+
+    es_rs = None
+    if early and snapshot is None:
+        from .resume import tokens_sha
+
+        es_rs = es_resume_state(prefill, decode, base, kind="heterofold-corpus-early-stop", cfg=cfg, spec=spec,
+                                data_sha=f"{n_train}:{tokens_sha(all_docs)}", dtype=dtype, device=device)
+        resumed = load_es_snaps(es_rs)
+        if resumed is not None:  # an interrupted run trained every layer already: straight to the selection
+            print(f"calibrate {prefill}->{decode}: resuming at the early-stop selection ({len(resumed)} snapshot "
+                  f"steps from {es_rs.dir}; captures and training skipped)", flush=True)
+            es_snaps.update(resumed)
+            groups = []
+            del src
+            src = src_rotary = None
+            empty_cuda()
 
     for gi, group in enumerate(groups):
         # Per-layer lists over docs of CPU tensors (keyed by layer index li).
@@ -790,8 +882,10 @@ def calibrate_artifact(
     opt = bk = gk = bv = gv = wo_l = q_pos = loss = best = inits = cos = sin = tail_idx = None
     tracker = None
     if early:  # whole-map end-to-end held-out KL over the snapshots (models reloaded; captures already freed)
+        if es_rs is not None and not es_rs.resumed:
+            save_es_snaps(es_rs, es_snaps)
         new_layer_maps, tracker = _early_stop_select(prefill, decode, base, es_snaps, all_docs[n_train:], cfg,
-                                                     device=device, dtype=dtype, train_dev=train_dev)
+                                                     device=device, dtype=dtype, train_dev=train_dev, resume=es_rs)
         empty_cuda()
     else:
         new_layer_maps = [new_maps[li] for li in range(n_layers)]
@@ -830,6 +924,11 @@ def calibrate_artifact(
             "calib_es_eval_every": str(cfg.es_eval_every), "calib_es_continuation": str(cfg.es_continuation),
             "calib_selection": "end-to-end held-out continuation KL of the whole map, early stopping (patience rule)",
         })
+    if es_rs is not None:
+        if keep_resume is not None:
+            keep_resume.append(es_rs)
+        else:
+            es_rs.clear()
     return TransferMapArtifact(
         source_model_id=base.source_model_id,
         source_revision=base.source_revision,

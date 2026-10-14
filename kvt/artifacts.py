@@ -56,14 +56,140 @@ def sha256_bytes(value: bytes) -> str:
 
 
 def sha256_file(path: str | Path, *, chunk_size: int = 1024 * 1024) -> str:
-    """Return the SHA-256 hex digest for a local file."""
+    """Return the SHA-256 hex digest for a local file (transient read errors on the network volume are retried)."""
 
-    file_path = Path(path)
     digest = hashlib.sha256()
-    with file_path.open("rb") as handle:
-        for chunk in iter(lambda: handle.read(chunk_size), b""):
-            digest.update(chunk)
+    for chunk in iter_file_chunks(path, chunk_size=chunk_size):
+        digest.update(chunk)
     return digest.hexdigest()
+
+
+# ------------------------------------------------------------------------------------------------------------------
+# Robust reads on the network volume. /workspace is geesefs (FUSE over S3): under load a read can fail transiently
+# with ENOMEM / EIO, and a memory-mapped file can raise SIGBUS (which kills the process -- not catchable). So files on
+# it are never mmapped for long: they are read fully into memory with plain read() calls, chunk by chunk, retrying a
+# failed chunk a few times with backoff (KVT_READ_RETRIES, default 5; 1, 2, 4, 8, 16 s). Same bytes as any other read.
+# ------------------------------------------------------------------------------------------------------------------
+def _transient(e: OSError) -> bool:
+    import errno
+
+    return e.errno in {errno.ENOMEM, errno.EIO, errno.EAGAIN, errno.EINTR, errno.EBUSY, errno.ETIMEDOUT,
+                       getattr(errno, "ESTALE", -1), getattr(errno, "ECONNRESET", -1)}
+
+
+def _retries() -> int:
+    return int(os.environ.get("KVT_READ_RETRIES", "5"))
+
+
+def _backoff(attempt: int, path: Any, e: OSError) -> None:
+    import time
+
+    delay = float(os.environ.get("KVT_READ_BACKOFF_S", "1")) * 2 ** (attempt - 1)
+    print(f"[warn] read of {path} failed ({e!r}); retry {attempt}/{_retries()} in {delay:g}s", flush=True)
+    time.sleep(delay)
+
+
+def iter_file_chunks(path: str | Path, *, chunk_size: int = 64 * 1024 * 1024):
+    """Yield the file's bytes in order, chunk by chunk; a chunk whose read fails transiently is re-read (file reopened,
+    same offset) up to KVT_READ_RETRIES times."""
+
+    offset, attempt = 0, 0
+    while True:
+        try:
+            with open(path, "rb", buffering=0) as handle:
+                handle.seek(offset)
+                while True:
+                    chunk = handle.read(chunk_size)
+                    if not chunk:
+                        return
+                    offset += len(chunk)
+                    attempt = 0
+                    yield chunk
+        except OSError as e:
+            if not _transient(e) or attempt >= _retries():
+                raise
+            attempt += 1
+            _backoff(attempt, path, e)
+
+
+def read_bytes_robust(path: str | Path, *, chunk_size: int = 64 * 1024 * 1024) -> bytearray:
+    """The whole file in one writable bytearray (read(), never mmap), with per-chunk transient-error retries."""
+
+    size = os.stat(path).st_size
+    buf = bytearray(size)
+    view = memoryview(buf)
+    offset, attempt = 0, 0
+    while offset < size:
+        try:
+            with open(path, "rb", buffering=0) as handle:
+                handle.seek(offset)
+                while offset < size:
+                    n = handle.readinto(view[offset:offset + chunk_size])
+                    if not n:
+                        raise OSError(5, f"short read at {offset}/{size} bytes", str(path))  # EIO: file truncated?
+                    offset += n
+                    attempt = 0
+        except OSError as e:
+            if not _transient(e) or attempt >= _retries():
+                raise
+            attempt += 1
+            _backoff(attempt, path, e)
+    view.release()
+    return buf
+
+
+def read_text_robust(path: str | Path, encoding: str = "utf-8") -> str:
+    """``Path.read_text`` with transient-error retries (no mmap)."""
+
+    return bytes(read_bytes_robust(path)).decode(encoding)
+
+
+_ST_DTYPES = {"F64": "float64", "F32": "float32", "F16": "float16", "BF16": "bfloat16", "I64": "int64",
+              "I32": "int32", "I16": "int16", "I8": "int8", "U8": "uint8", "BOOL": "bool",
+              "F8_E4M3": "float8_e4m3fn", "F8_E5M2": "float8_e5m2"}
+
+
+def load_safetensors_robust(path: str | Path, *, device: Any = "cpu") -> tuple[dict[str, Any], dict[str, str]]:
+    """(tensors, metadata) of a safetensors file, read fully into host memory with :func:`read_bytes_robust` (no
+    mmap of the file: geesefs SIGBUS) and parsed here (safetensors format: u64 header length, JSON header, raw
+    little-endian data). Bit-identical tensors to ``safetensors.torch.load_file(path, device=device)``. On CPU the
+    tensors are views of one private writable buffer; otherwise they are copied to ``device``."""
+
+    import sys
+
+    if sys.byteorder != "little":  # pragma: no cover - x86/arm hosts only
+        from safetensors.torch import load_file
+
+        return load_file(str(path), device=str(device)), {}
+    return parse_safetensors(read_bytes_robust(path), device=device, name=str(path))
+
+
+def parse_safetensors(buf: bytearray, *, device: Any = "cpu", name: str = "<buffer>") -> tuple[dict[str, Any],
+                                                                                             dict[str, str]]:
+    """(tensors, metadata) of an in-memory safetensors file (see :func:`load_safetensors_robust`)."""
+    import torch
+
+    path = name
+    if len(buf) < 8:
+        raise ValueError(f"{path}: not a safetensors file ({len(buf)} bytes)")
+    n = int.from_bytes(buf[:8], "little")
+    header = json.loads(bytes(buf[8:8 + n]).decode("utf-8"))
+    metadata = dict(header.pop("__metadata__", None) or {})
+    start = 8 + n
+    tensors: dict[str, Any] = {}
+    for key, info in header.items():
+        dtype = getattr(torch, _ST_DTYPES[info["dtype"]])
+        shape = [int(s) for s in info["shape"]]
+        lo, hi = (int(x) for x in info["data_offsets"])
+        if start + hi > len(buf):
+            raise ValueError(f"{path}: tensor {key} past the end of the file (torn write?)")
+        if hi == lo:
+            t = torch.empty(shape, dtype=dtype)
+        else:
+            item = torch.empty((), dtype=dtype).element_size()
+            t = torch.frombuffer(buf, dtype=dtype, count=(hi - lo) // item, offset=start + lo).reshape(shape)
+        tensors[key] = t if torch.device(device).type == "cpu" else t.to(device)
+    return tensors, metadata
 
 
 def cached_sha256(path: str | Path) -> str:

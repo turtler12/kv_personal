@@ -114,13 +114,22 @@ def manifest_path(prefill: str, decode: str) -> Path:
     return pair_dir(prefill, decode) / "manifest.json"
 
 
-def _load_manifest(prefill: str, decode: str) -> list[dict]:
+def _load_manifest(prefill: str, decode: str, *, strict: bool = False) -> list[dict]:
+    """The pair manifest rows ([] if absent/unparseable). Transient read errors on the network volume are retried
+    (kvt.artifacts.read_text_robust); ``strict`` (read-modify-write in :func:`record`) re-raises a read that still
+    fails instead of returning [] -- an unreadable manifest must never be overwritten by a one-row manifest."""
+    from .artifacts import read_text_robust
+
     path = manifest_path(prefill, decode)
     if not path.exists():
         return []
     try:
-        return json.loads(path.read_text())
-    except (json.JSONDecodeError, OSError):
+        return json.loads(read_text_robust(path))
+    except json.JSONDecodeError:
+        return []
+    except OSError:
+        if strict:
+            raise
         return []
 
 
@@ -150,8 +159,10 @@ def find(
         sel = selection_path(prefill, decode, lam=lam, stride=stride, standardize=standardize,
                              calib_key=calib_key, method=method)
         if sel.exists():
+            from .artifacts import read_text_robust
+
             try:
-                k = int(json.loads(sel.read_text())["selected_k"])
+                k = int(json.loads(read_text_robust(sel))["selected_k"])
             except (json.JSONDecodeError, OSError, KeyError, ValueError):
                 return None
         else:
@@ -192,6 +203,6 @@ def record(rec: MapperRecord) -> None:
     from .artifacts import shared_write_lock
 
     with shared_write_lock(manifest_path(rec.prefill, rec.decode)):  # no-op unless KVT_SHARED_LOCK is set
-        rows = [r for r in _load_manifest(rec.prefill, rec.decode) if r.get("path") != rec.path]
+        rows = [r for r in _load_manifest(rec.prefill, rec.decode, strict=True) if r.get("path") != rec.path]
         rows.append(asdict(rec))
         write_json_atomic(manifest_path(rec.prefill, rec.decode), rows)

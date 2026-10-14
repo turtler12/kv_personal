@@ -410,11 +410,27 @@ def _trace_bytes_per_layer(docs: dict[str, list[int]], items: list[TraceItem], *
     return float((per_doc + per_item) * elem)
 
 
+def _items_sha(train: list[TraceItem], val: list[TraceItem]) -> str:
+    import hashlib
+
+    h = hashlib.sha256()
+    for block in (train, val):
+        h.update(b"|block|")
+        for it in block:
+            h.update(json.dumps([it.id, it.doc_id, it.split, it.q_len, it.t_len]).encode())
+            h.update(b"".join(int(t).to_bytes(4, "little") for t in it.ids))
+    return h.hexdigest()
+
+
 def calibrate_traces(prefill: str, decode: str, base: Any, *, spec: Any, cfg: Any, device: str, dtype: str,
                      items: tuple[list[TraceItem], list[TraceItem], dict, dict] | None = None,
-                     on_check: Any = None) -> Any:
+                     on_check: Any = None, keep_resume: list | None = None) -> Any:
     """HeteroFold task stage 2 (module doc). ``items`` = (train, val, train_info, val_info) overrides the task files
-    (tests / stub smokes); ``on_check(step, kl, artifact)`` (tests) sees every early-stopping check."""
+    (tests / stub smokes); ``on_check(step, kl, artifact)`` (tests) sees every early-stopping check.
+
+    Crash-resumable like kvt.attn_calib.calibrate_artifact (kvt/resume.py): the snapshots are saved before the
+    early-stopping checks, every scored check's KL is recorded; a re-run with the same base, config, items and GPU model
+    skips the training and re-scores only unrecorded checks. ``keep_resume``: see calibrate_artifact."""
     import torch
 
     from .attn_calib import _elem_size, _fold_layer_map, _layer_groups
@@ -449,32 +465,50 @@ def calibrate_traces(prefill: str, decode: str, base: Any, *, spec: Any, cfg: An
           f"{cfg.item_views} item-views/layer ({cfg.item_views / len(train):.2f} passes/item), captures "
           f"{per_layer * n_layers / 2**30:.1f} GiB -> {len(groups)} layer group(s)", flush=True)
     train_dev = torch.device(device if torch.cuda.is_available() else "cpu")
-    ordered = sorted(base.layer_maps, key=lambda m: m.target_layer)
-    inits = []  # B ~ N(0, init_std^2) per layer and role in layer order -- the draws kvt.attn_calib makes
-    for li in range(n_layers):
-        d = int(torch.as_tensor(ordered[li].key_maps[0].weights).shape[-1]) * len(ordered[li].key_maps)
-        inits.append((torch.randn(d, cfg.rank, device=train_dev) * cfg.init_std,
-                      torch.randn(d, cfg.rank, device=train_dev) * cfg.init_std))
-    es_snaps: dict[int, dict[int, tuple]] = {}
-    for group in groups:
-        train_layers(base=base, group=group, docs=docs, items=train, cfg=cfg, source=src.model, target=tgt.model,
-                     train_dev=train_dev, rt_dtype=rt_dtype, inits=inits, es_snaps=es_snaps)
-        empty_cuda()
+    from .attn_calib import es_resume_state, load_es_snaps, save_es_snaps
+    from .resume import crash_point, hexf, unhexf
+
+    rs = es_resume_state(prefill, decode, base, kind="heterofold-traces-early-stop", cfg=cfg, spec=spec,
+                         data_sha=_items_sha(train, val), dtype=dtype, device=device)
+    es_snaps: dict[int, dict[int, tuple]] = load_es_snaps(rs) or {}
+    if es_snaps:  # an interrupted run trained every layer already: straight to the early-stopping checks
+        print(f"calibrate(traces) {prefill}->{decode}: resuming at the early-stop selection ({len(es_snaps)} snapshot "
+              f"steps from {rs.dir}; training skipped)", flush=True)
+    else:
+        ordered = sorted(base.layer_maps, key=lambda m: m.target_layer)
+        inits = []  # B ~ N(0, init_std^2) per layer and role in layer order -- the draws kvt.attn_calib makes
+        for li in range(n_layers):
+            d = int(torch.as_tensor(ordered[li].key_maps[0].weights).shape[-1]) * len(ordered[li].key_maps)
+            inits.append((torch.randn(d, cfg.rank, device=train_dev) * cfg.init_std,
+                          torch.randn(d, cfg.rank, device=train_dev) * cfg.init_std))
+        for group in groups:
+            train_layers(base=base, group=group, docs=docs, items=train, cfg=cfg, source=src.model, target=tgt.model,
+                         train_dev=train_dev, rt_dtype=rt_dtype, inits=inits, es_snaps=es_snaps)
+            empty_cuda()
+        save_es_snaps(rs, es_snaps)
     # ---- early stopping: the whole map at each snapshot step, val trace KL, patience rule
+    stored = {int(k): unhexf(v) for k, v in (rs.get("es_checks") or {}).items()}
+    checks = {str(k): hexf(v) for k, v in stored.items()}
     scorer = TraceKL(src.model, tgt.model, val)
     tracker = PatienceTracker(cfg.es_patience, cfg.es_min_delta)
     best_maps = None
-    for s in sorted(es_snaps):
+    for i, s in enumerate(sorted(es_snaps)):
         maps = [_fold_layer_map(base.layer_maps[li], *es_snaps[s][li], base.head_dim, train_dev)
                 for li in range(n_layers)]
         art = base if s == 0 else replace(base, layer_maps=tuple(maps))  # step 0 = the Recolor base itself
-        kl = scorer(art)
+        if s in stored:  # scored by an interrupted run (same map, same items): the stored value
+            kl = stored[s]
+        else:
+            kl = scorer(art)
+            checks[str(s)] = hexf(kl)
+            rs.put("es_checks", dict(checks))
         if on_check is not None:
             on_check(s, kl, art)
         if tracker.update(s, kl):
             best_maps = list(art.layer_maps)
         print(f"calibrate(traces) {prefill}->{decode}: early-stop check {s} item-views: val trace KL={kl:.4f} "
               f"(best {tracker.best:.4f} @ {tracker.best_step})", flush=True)
+        crash_point(f"early_stop:check{i}")
         if tracker.exhausted:
             break
     del src, tgt, scorer
@@ -491,4 +525,8 @@ def calibrate_traces(prefill: str, decode: str, base: Any, *, spec: Any, cfg: An
                  "calib_selection": "val-item trace KL (first trace_tokens trace tokens) of the whole map, early "
                                     "stopping (patience rule); per-layer steps = item-views",
                  **trace_meta("calib", tinfo, vinfo, cfg.item_views, cfg.trace_tokens)})
+    if keep_resume is not None:
+        keep_resume.append(rs)
+    else:
+        rs.clear()
     return replace(base, layer_maps=tuple(best_maps), metadata=meta)
