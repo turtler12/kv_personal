@@ -81,7 +81,9 @@ def _safe_rows(S: Any, who: str, a: str, b: str, bench: str, split: bool, notes:
     try:
         return S.qa_rows(who, a, b, bench, split)
     except Exception as e:  # noqa: BLE001  (unregistered rc, unreadable cache, ...) -> pending
-        notes.append(f"{who} on {bench}: {type(e).__name__}: {e}")
+        msg = "run config not registered" if "not registered" in str(e) else f"{type(e).__name__}: {e}"
+        if not any(n.startswith(f"{who}:") for n in notes):
+            notes.append(f"{who}: {msg}")
         return {}
 
 

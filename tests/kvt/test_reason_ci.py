@@ -226,6 +226,9 @@ def test_native_gate(bench):
     g = RC.native_gate("t_think", "1.7B-8B", n_boot=500)
     assert g["gate"] == "no headroom" and "no headroom" in RC.gate_line(g)
     assert RC.native_gate("contractnli_t_think", "1.7B-8B", n_boot=500)["gate"] == "pending"
+    _native(bench, "contractnli_t_think", "1.7B", "full", [_row(it) for it in its])  # A only
+    g = RC.native_gate("contractnli_t_think", "1.7B-8B", n_boot=500)
+    assert g["gate"] == "pending" and "pending (B missing)" in RC.gate_line(g)
 
 
 def test_maps_from_cfgs():
@@ -261,6 +264,7 @@ def test_analyze_off_pairs_and_pending(monkeypatch):
     maps = [RC.MapSpec("ridge", "generic", "rc-a"), RC.MapSpec("KVLingo", "generic", "rc-b")]
     res = REP.analyze_off("quality_d50q10", "1.7B-8B", maps, n_boot=500)
     assert res["n"] == 19 and res["clusters"] == 4
+    assert RC.n_label(res) == "n=19 of 20 (partial: rows still missing)"
     rows = {r["label"]: r for r in res["rows"]}
     assert set(rows) == {"A", "B", "Bq", "ridge generic"}
     assert rows["A"]["acc"]["est"] == pytest.approx(9 / 19)

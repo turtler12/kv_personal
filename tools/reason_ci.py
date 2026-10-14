@@ -357,13 +357,20 @@ def _prefix_cover(order: list[str], have: dict) -> int:
     return n
 
 
+_CLASS_ORDER = ("A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "No", "Yes", "Not mentioned")
+
+
+def _class_key(c: str) -> tuple:
+    return (_CLASS_ORDER.index(c), "") if c in _CLASS_ORDER else (len(_CLASS_ORDER), c)
+
+
 def _confusion(golds: list[str], preds: list[Any], names: dict | None = None) -> dict:
-    classes = sorted(set(golds) | {p for p in preds if p is not None})
+    classes = sorted(set(golds) | {p for p in preds if p is not None}, key=_class_key)
     cols = classes + ["(none)"]
-    m = {g: {c: 0 for c in cols} for g in sorted(set(golds))}
+    m = {g: {c: 0 for c in cols} for g in sorted(set(golds), key=_class_key)}
     for g, p in zip(golds, preds):
         m[g][p if p is not None else "(none)"] += 1
-    return {"rows": sorted(set(golds)), "cols": cols, "matrix": m, "names": names or {}}
+    return {"rows": sorted(set(golds), key=_class_key), "cols": cols, "matrix": m, "names": names or {}}
 
 
 def compare(arms: dict[str, dict], ids: list[str], clusters: list[str], maps: list[MapSpec], *,
@@ -518,7 +525,11 @@ def native_gate(bench: str, pair: str, *, examples: int | None = None, n_boot: i
 def n_label(res: dict) -> str:
     if not res.get("n"):
         return "n=0"
-    return f"n={res['n']} (screen)" if res.get("screen") else f"n={res['n']}"
+    if res.get("screen"):
+        return f"n={res['n']} (screen)"
+    if res.get("regime") == "off" and res["n"] < res.get("full_n", 0):
+        return f"n={res['n']} of {res['full_n']} (partial: rows still missing)"
+    return f"n={res['n']}"
 
 
 def _s(d: dict | None, signed: bool = True) -> str:
@@ -594,6 +605,8 @@ def render(res: dict, *, title_level: str = "####") -> list[str]:
 def gate_line(res: dict) -> str:
     if res.get("gate") == "pending" or res.get("status") != "ok":
         st = res.get("status", "pending")
+        if st == "ok":
+            st = "pending (" + ", ".join(p["label"] for p in res.get("pending", [])) + " missing)"
         return f"{res['bench']:28s} {res['pair']}  " + (st if st.startswith("pending") else f"pending ({st})")
     return (f"{res['bench']:28s} {res['pair']}  B − A = {_s(res['b_minus_a'])}  {n_label(res)}, {res['clusters']} "
             f"{res['noun']}  → {res['gate']}")
