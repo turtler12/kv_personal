@@ -232,6 +232,49 @@ def longest_bench(bench_name: str, model: str, n: int) -> tuple[Any, int, int]:
     return [(it, lens[it.id]) for it in top], max(lens.values()), len(items)
 
 
+def big_cuda_tensors(min_bytes: int = 64 * 2**20) -> str:
+    """Live CUDA tensors >= min_bytes reachable by the GC: count, GiB, shapes, and their referrers' types."""
+    import gc
+    from collections import Counter
+
+    import torch
+
+    found = []
+    for o in gc.get_objects():
+        try:
+            if isinstance(o, torch.Tensor) and o.is_cuda and o.numel() * o.element_size() >= min_bytes:
+                found.append(o)
+        except Exception:  # noqa: BLE001
+            continue
+    if not found:
+        return "none"
+    shapes = Counter(tuple(t.shape) for t in found)
+    refs = Counter(type(r).__name__ for t in found[:8] for r in gc.get_referrers(t) if r is not found)
+    gib = sum(t.numel() * t.element_size() for t in found) / 2**30
+    return f"{len(found)} tensors {gib:.1f} GiB; shapes {dict(shapes.most_common(4))}; referrers {dict(refs)}"
+
+
+def wrap_generate_batch(R: Any, dev: str) -> None:
+    """Diagnostic: allocated memory (and big live CUDA tensors) at entry / exit of every generate_batch call."""
+    import gc
+
+    import torch
+
+    orig = R.generate_batch
+
+    def wrapped(*args: Any, **kw: Any) -> Any:
+        gc.collect()
+        print(f"[diag] generate_batch entry: allocated {torch.cuda.memory_allocated(dev) / 2**30:.1f} GiB, reserved "
+              f"{torch.cuda.memory_reserved(dev) / 2**30:.1f} GiB; big tensors: {big_cuda_tensors()}", flush=True)
+        out = orig(*args, **kw)
+        gc.collect()
+        print(f"[diag] generate_batch exit (after gc): allocated {torch.cuda.memory_allocated(dev) / 2**30:.1f} GiB; "
+              f"big tensors: {big_cuda_tensors()}", flush=True)
+        return out
+
+    R.generate_batch = wrapped
+
+
 def cmd_gen(a: argparse.Namespace) -> None:
     import torch
 
@@ -246,6 +289,8 @@ def cmd_gen(a: argparse.Namespace) -> None:
     print(f"gen smoke {a.bench} arm {arm}: {len(top)} longest of {n_all} items (prompt tokens "
           f"{[n for _it, n in top]}), benchmark max prompt {pad_all}; device {gpu_bytes:.4g} B -> auto_batch({a.decode}, {prefill_name}, "
           f"max_new {a.max_new}) = {auto}; running batch {a.batch}", flush=True)
+    if a.diag:
+        wrap_generate_batch(R, a.device)
     t0 = time.time()
     R.run(a.bench, a.prefill, a.decode, [arm], examples=len(top), batch=a.batch, max_new=a.max_new, seed=0,
           device=a.device, compiled=not a.no_compile)
@@ -347,6 +392,7 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--max-new", type=int, required=True)
     s.add_argument("--k-longest", type=int, required=True)
     s.add_argument("--no-compile", action="store_true")
+    s.add_argument("--diag", action="store_true", help="print allocated memory / big live CUDA tensors per batch")
     s.add_argument("--device", default="cuda:0")
     s = sub.add_parser("distill")
     s.add_argument("--prefill", required=True)
