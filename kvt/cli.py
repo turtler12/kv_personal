@@ -412,7 +412,18 @@ def main(argv: list[str] | None = None) -> int:
                         import torch as _torch
 
                         gpu = _torch.cuda.get_device_name(0) if _torch.cuda.is_available() else "cpu"
+                        from .layer_selection import RIDGE_SCORER
+                        from .learn import _use_moments
+                        from .suffstats import SCHEME as _STATS_SCHEME
+
+                        _fit_type = _torch.device(args.fit_device or args.device).type
+                        _uses_moments = (
+                            (rc.method in ("ridge", "ridge_distill") and _use_moments(_fit_type))
+                            or (rc.method == "heterofold"
+                                and _use_moments(_torch.device(args.fit_device).type if args.fit_device else "cpu")))
                         store.write_run_config(args.prefill, decode, rc, extra={
+                            "stage1_stats": _STATS_SCHEME if _uses_moments else "full-tensor",
+                            **({"ridge_scorer": RIDGE_SCORER} if rc.method in ("ridge", "rwridge") else {}),
                             "selected_k": lm.selected_k, "mapper_path": lm.path, "digest": lm.artifact.digest(),
                             "fit_device": args.fit_device or args.device, "dtype": args.dtype, "gpu": gpu,
                             "calibration_preset": "" if args.run_config else args.calibration,

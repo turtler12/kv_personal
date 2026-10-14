@@ -150,8 +150,9 @@ BASE_SOURCES = {
 PINNED = {  # kind -> (SCHEME it was pinned with, source hash)
     # Re-pinned 2026-10-09 without a SCHEME bump: select_calibration_tokens now scans a domain pool larger than
     # scan_limit over its first scan_limit rows instead of raising -- no cached base can come from that path.
-    "ridge_distill_base": ("relative-depth-v2", "9aa3707e28df035a"),
-    "heterofold_base": ("recolor-radius4-v2", "6b7f95f6347563fa"),
+    # v3 (2026-10-14): train captures via kvt/capstore.py; accelerator fits from kvt/suffstats.py moments.
+    "ridge_distill_base": ("relative-depth-v3", "d3ae9d2ef3fb02be"),
+    "heterofold_base": ("recolor-radius4-v3", "2c447a5f1e008aa6"),
 }
 
 

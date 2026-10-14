@@ -88,7 +88,9 @@ def _check_design(x: Tensor, y: Tensor) -> None:
         raise ValueError("feature dimensions must be positive")
     if not torch.is_floating_point(x) or not torch.is_floating_point(y):
         raise TypeError("x and y must be floating-point tensors")
-    if not torch.isfinite(x).all() or not torch.isfinite(y).all():
+    from .mapper import _all_finite_chunked  # bounded temporaries (exact); lazy: mapper imports this module
+
+    if not _all_finite_chunked(x) or not _all_finite_chunked(y):
         raise ValueError("x and y must contain only finite values")
 
 
@@ -190,6 +192,71 @@ def fit_centered_ridge(
     return RidgeMap(
         x_mean=x_mean.detach().clone(),
         y_mean=y_mean.detach().clone(),
+        coef=coef.detach().clone(),
+        regularization=regularization,
+    )
+
+
+def ridge_from_moments(
+    xx: Tensor,
+    xy: Tensor,
+    x_mean: Tensor,
+    y_mean: Tensor,
+    n: int,
+    *,
+    regularization: object = 0.0,
+    solve_dtype: str = "float32",
+    standardize: bool = False,
+    center: bool = True,
+) -> RidgeMap:
+    """:func:`fit_centered_ridge` from second moments (``kvt.suffstats.Moments``) instead of the rows.
+
+    ``xx`` ``[p, p]`` / ``xy`` ``[p, d]`` are the UNNORMALIZED sums over the ``n`` rows: centered
+    (``sum (x - x_mean)(x - x_mean)^T``) for ``center=True``, raw (``sum x x^T``) for ``center=False`` -- exactly the
+    ``Xc.T @ Xc`` / ``Xc.T @ Yc`` that :func:`fit_centered_ridge` forms, so ``(xx + λI) B = xy`` is the same system
+    with the same λ, solved by the same :func:`_solve_spd` in ``solve_dtype`` (float32 as the full-tensor fits use for
+    bf16 captures). Standardization uses the same per-feature RMS scales (``sqrt(diag/n)``, eps floor). The dual
+    (Woodbury) branch :func:`fit_centered_ridge` takes when ``n < p`` is the identical solution in exact arithmetic;
+    here the primal is always solved. Equal to the full-tensor fit to float tolerance (the moments are float64)."""
+    torch = _require_torch()
+    if not isinstance(regularization, int | float) or not math.isfinite(regularization):
+        raise ValueError("regularization must be a finite float")
+    if regularization < 0:
+        raise ValueError("regularization must be non-negative")
+    regularization = float(regularization)
+    solve_dtypes = {"float32": torch.float32, "float64": torch.float64}
+    if solve_dtype not in solve_dtypes:
+        raise ValueError("solve_dtype must be 'float32' or 'float64'")
+    if xx.ndim != 2 or xx.shape[0] != xx.shape[1] or xy.ndim != 2 or xy.shape[0] != xx.shape[0]:
+        raise ValueError("xx must be [p, p] and xy [p, d]")
+    if n < 1:
+        raise ValueError("at least one sample is required")
+    work = solve_dtypes[solve_dtype]
+    p, d = int(xy.shape[0]), int(xy.shape[1])
+    if center:
+        x_mean_w, y_mean_w = x_mean.to(work), y_mean.to(work)
+    else:
+        x_mean_w = torch.zeros(p, dtype=work, device=xx.device)
+        y_mean_w = torch.zeros(d, dtype=work, device=xx.device)
+    gram = xx.to(work)
+    rhs = xy.to(work)
+    x_scale = None
+    if standardize:
+        # fit_centered_ridge divides X by its per-feature RMS scale (sqrt(mean of squared (centered) features), eps
+        # floor) and Y by its own, then multiplies the solution by y_scale / x_scale: the Y scale cancels exactly,
+        # so only the X scale enters the moment form.
+        epsilon = torch.finfo(work).eps
+        x_scale = (torch.diagonal(xx).clamp_min(0.0) / n).sqrt().to(work)
+        x_scale = torch.where(x_scale > epsilon, x_scale, torch.ones_like(x_scale))
+        gram = gram / (x_scale.unsqueeze(-1) * x_scale.unsqueeze(-2))
+        rhs = rhs / x_scale.unsqueeze(-1)
+    eye = torch.eye(p, dtype=work, device=xx.device)
+    coef = _solve_spd(gram + (regularization * eye), rhs)
+    if x_scale is not None:
+        coef = coef / x_scale.unsqueeze(-1)
+    return RidgeMap(
+        x_mean=x_mean_w.detach().clone(),
+        y_mean=y_mean_w.detach().clone(),
         coef=coef.detach().clone(),
         regularization=regularization,
     )

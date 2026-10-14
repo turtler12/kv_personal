@@ -53,6 +53,63 @@ def _stack_to_layers(keys: Any, values: Any) -> tuple:
     return tuple((keys[layer], values[layer]) for layer in range(keys.shape[0]))
 
 
+def _moments_mode() -> str:
+    import os
+
+    return os.environ.get("KVT_STAGE1_MOMENTS", "on").lower()
+
+
+def moments_enabled() -> bool:
+    """Stage-1 fits on an accelerator read off streamed float64 sufficient statistics (kvt/suffstats.py) unless
+    ``KVT_STAGE1_MOMENTS=off`` (then: the former full-tensor fits on the fit device). ``force`` also uses them for a
+    CPU fit device (CPU tests / debugging; a CPU fit is otherwise the original full-tensor fit, bit-identical)."""
+    return _moments_mode() not in ("off", "0", "false", "no")
+
+
+def _use_moments(device_type: str) -> bool:
+    return _moments_mode() == "force" or (device_type != "cpu" and moments_enabled())
+
+
+def _train_captures(prefill: str, decode: str, train_tokens: Any, *, stride: int, device: str,
+                    dtype: str) -> tuple[Any, Any, Any, Any]:
+    """Both models' content captures of the base docs through the shared capture store (kvt/capstore.py): each
+    model is loaded (one at a time) only if its capture is not stored yet. Exact (the stored tensors ARE
+    capture_content_cache's output)."""
+    from .capstore import cached_capture
+
+    src_k, src_v = cached_capture(prefill, train_tokens, stride=stride, dtype=dtype, device=device)
+    tgt_k, tgt_v = cached_capture(decode, train_tokens, stride=stride, dtype=dtype, device=device)
+    if src_k.shape[1:4] != tgt_k.shape[1:4]:
+        raise ValueError(
+            f"prefill/decode caches disagree on (batch, kv-heads, seq) "
+            f"{tuple(src_k.shape[1:4])} vs {tuple(tgt_k.shape[1:4])}"
+        )
+    return src_k, src_v, tgt_k, tgt_v
+
+
+def _stage1_moments(prefill: str, decode: str, train_tokens: Any, *, stride: int, device: str, dtype: str,
+                    stats_device: Any) -> tuple[Any, Any]:
+    """(K, V) float64 sufficient statistics of the base docs on ``stats_device``: captures from the store (host
+    memory-mapped), streamed in row chunks (``KVT_SUFFSTATS_CHUNK_ROWS``, default 4096)."""
+    import os
+    import time
+
+    from .suffstats import MomentAccumulator, accumulate_kv_moments
+
+    src_k, src_v, tgt_k, tgt_v = _train_captures(prefill, decode, train_tokens, stride=stride, device=device,
+                                                 dtype=dtype)
+    need = MomentAccumulator.bytes_for(source_layers=src_k.shape[0], target_layers=tgt_k.shape[0],
+                                       kv_heads=src_k.shape[2], source_dim=src_k.shape[4],
+                                       target_dim=tgt_k.shape[4])
+    print(f"learn {prefill}->{decode}: stage-1 sufficient statistics ({src_k.shape[3]} rows, "
+          f"{2 * need / 1e9:.1f} GB float64 K+V on {stats_device})", flush=True)
+    start = time.time()
+    acc_k, acc_v = accumulate_kv_moments(src_k, src_v, tgt_k, tgt_v, device=stats_device,
+                                         chunk_rows=int(os.environ.get("KVT_SUFFSTATS_CHUNK_ROWS", "4096")))
+    print(f"learn {prefill}->{decode}: statistics in {time.time() - start:.0f}s", flush=True)
+    return acc_k, acc_v
+
+
 def _heldout_nrmse(artifact: TransferMapArtifact, src_k: Any, src_v: Any, tgt_k: Any, tgt_v: Any) -> float:
     """Content-space reconstruction NRMSE of the mapper on the held-out selection split."""
 
@@ -147,7 +204,7 @@ def learn(
     find_kw = dict(lam=ridge_lambda, stride=spec.capture_stride, standardize=standardize,
                    calib_key=calib_key, method=map_method)
 
-    def _select() -> LearnedMapper:
+    def _select(models: Any = None) -> LearnedMapper:
         # Pick the best among the requested candidates (or the specific k) from cache.
         if k is not None:
             rec = store.find(prefill, decode, k=k, **find_kw)
@@ -155,7 +212,7 @@ def learn(
             from .select_k import select_k
 
             chosen = select_k(prefill, decode, candidates=candidates, calibration=spec,
-                              device=device, dtype=dtype, map_method=map_method)
+                              device=device, dtype=dtype, map_method=map_method, models=models)
             rec = store.find(prefill, decode, k=chosen["selected_k"], **find_kw)
         if rec is None:
             raise RuntimeError("mapper selection found no cached candidate")
@@ -168,15 +225,23 @@ def learn(
 
     torch = _torch()
     train_tokens, selection_tokens = select_calibration_tokens(spec, _tokenizer(prefill, device, dtype))
+    fit_dev = torch.device(fit_device or device)
+    if map_method == "ridge" and _use_moments(fit_dev.type):
+        return _learn_ridge_from_moments(
+            prefill, decode, spec=spec, candidates=candidates, missing=missing, cached_ks=cached_ks,
+            ridge_lambda=ridge_lambda, standardize=standardize, device=device, dtype=dtype, stats_device=fit_dev,
+            train_tokens=train_tokens, selection_tokens=selection_tokens, source_pin=source_pin,
+            target_pin=target_pin, find_kw=find_kw, select=_select)
 
     # Capture source (train strided + selection full), free; then target; then fit (models freed).
+    # Train captures come from the shared capture store (exact); selection docs are captured here at stride 1.
+    src_train_k, src_train_v, tgt_train_k, tgt_train_v = _train_captures(
+        prefill, decode, train_tokens, stride=spec.capture_stride, device=device, dtype=dtype)
     source = load_model(prefill, device=device, dtype=dtype)
-    src_train_k, src_train_v = capture_content_cache(source.model, train_tokens, stride=spec.capture_stride, dtype=dtype)
     src_sel_k, src_sel_v = capture_content_cache(source.model, selection_tokens, stride=1, dtype=dtype)
     del source
     empty_cuda()
     target = load_model(decode, device=device, dtype=dtype)
-    tgt_train_k, tgt_train_v = capture_content_cache(target.model, train_tokens, stride=spec.capture_stride, dtype=dtype)
     tgt_sel_k, tgt_sel_v = capture_content_cache(target.model, selection_tokens, stride=1, dtype=dtype)
     rw_weights = None
     if map_method == "rwridge":  # B's own long-range attention mass on the SAME train docs/stride grid
@@ -246,6 +311,55 @@ def learn(
     return selected
 
 
+def _learn_ridge_from_moments(
+    prefill: str, decode: str, *, spec: CalibrationSpec, candidates: tuple[int, ...], missing: list[int],
+    cached_ks: set, ridge_lambda: float, standardize: bool, device: str, dtype: str, stats_device: Any,
+    train_tokens: Any, selection_tokens: Any, source_pin: Any, target_pin: Any, find_kw: dict, select: Any,
+) -> LearnedMapper:
+    """GPU ridge stage 1 from streamed sufficient statistics (instructions/1013_code.md item 1): one capture pass
+    (shared store) -> float64 moments on ``stats_device`` -> layer scores (same probes, float SST) and the fit of
+    every missing k (same λ, float32 solve) -> statistics freed -> both models loaded once for the per-doc held-out
+    NRMSE (diagnostic) and the canonical k selection (select_k reuses the loaded models). Equal to the full-tensor
+    GPU path to float tolerance."""
+    from .layer_selection import score_layer_matrix_from_moments
+    from .mapper import fit_transfer_map_from_moments
+    from .select_k import heldout_nrmse, load_pair
+
+    acc_k, acc_v = _stage1_moments(prefill, decode, train_tokens, stride=spec.capture_stride, device=device,
+                                   dtype=dtype, stats_device=stats_device)
+    scores = score_layer_matrix_from_moments(acc_k, acc_v, regularization=_LAYER_SCORING_REGULARIZATION)
+    fitted = {}
+    for candidate in sorted(missing):
+        fitted[candidate] = fit_transfer_map_from_moments(
+            acc_k, acc_v, layer_scores=scores, k=candidate, ridge_lambda=ridge_lambda, solve_dtype="float32",
+            standardize=standardize, source_model_id=source_pin.model_id, source_revision=source_pin.revision,
+            target_model_id=target_pin.model_id, target_revision=target_pin.revision,
+        )
+    del acc_k, acc_v
+    empty_cuda()
+    models = load_pair(prefill, decode, device=device, dtype=dtype)
+    nrmses = heldout_nrmse(models, selection_tokens, fitted, device=device, dtype=dtype)
+    for candidate in sorted(missing):
+        artifact, nrmse = fitted[candidate], nrmses[candidate]
+        path = store.mapper_path(prefill, decode, k=candidate, **find_kw)
+        save_mapper_artifact(artifact, path)
+        store.record(
+            store.MapperRecord(
+                prefill=prefill, decode=decode, k=candidate, nrmse=nrmse, ridge_lambda=ridge_lambda,
+                capture_stride=spec.capture_stride, standardize=standardize, calib_key=spec.key(),
+                source_model_id=source_pin.model_id, source_revision=source_pin.revision,
+                target_model_id=target_pin.model_id, target_revision=target_pin.revision,
+                path=str(path), sha256=sha256_file(path), digest=artifact.digest(), method="ridge",
+            )
+        )
+        print(f"learn {prefill}->{decode}: fit k={candidate} (sufficient statistics) held-out NRMSE={nrmse:.4f}")
+    selected = select(models=models)
+    del models
+    empty_cuda()
+    print(f"learn {prefill}->{decode}: SELECTED k={selected.selected_k}")
+    return selected
+
+
 def _learn_ridge_distill(
     prefill: str,
     decode: str,
@@ -311,11 +425,13 @@ def _learn_ridge_distill(
     torch = _torch()
     source_pin, target_pin = resolve(prefill), resolve(decode)
     train_tokens, selection_tokens = select_calibration_tokens(spec, _tokenizer(prefill, device, dtype))
+    fit_dev = torch.device(fit_device or device)
+    use_moments = _use_moments(fit_dev.type)
     bkey, bfields = basecache.base_key("ridge_distill_base", prefill, decode, spec, ridge_lambda=ridge_lambda,
                                        standardize=standardize, dtype=dtype,
-                                       fit_device_type=torch.device(fit_device or device).type,
+                                       fit_device_type=fit_dev.type,
                                        tokens_sha=basecache.tokens_digest(train_tokens, selection_tokens),
-                                       nu=nu, center_ridge=cfg.center_ridge)
+                                       nu=nu, center_ridge=cfg.center_ridge, **_stats_knob(use_moments))
     cached = basecache.load("ridge_distill_base", prefill, decode, bkey)
     if cached is not None:
         base, bmeta = cached
@@ -325,7 +441,8 @@ def _learn_ridge_distill(
         base, nrmse = _fit_relative_depth_stage(prefill, decode, spec=spec, cfg=cfg, nu=nu, ridge_lambda=ridge_lambda,
                                                 standardize=standardize, device=device, dtype=dtype,
                                                 fit_device=fit_device, source_pin=source_pin, target_pin=target_pin,
-                                                train_tokens=train_tokens, selection_tokens=selection_tokens)
+                                                train_tokens=train_tokens, selection_tokens=selection_tokens,
+                                                use_moments=use_moments)
         basecache.save("ridge_distill_base", prefill, decode, bkey, base, bfields, heldout_nrmse=nrmse)
 
     # Stage 2: self-distil the relative-depth ridge base (unless --no-calibrate -> keep the base).
@@ -368,20 +485,46 @@ def _learn_ridge_distill(
 def _fit_relative_depth_stage(prefill: str, decode: str, *, spec: CalibrationSpec, cfg: Any, nu: int,
                               ridge_lambda: float, standardize: bool, device: str, dtype: str,
                               fit_device: str | None, source_pin: Any, target_pin: Any, train_tokens: Any,
-                              selection_tokens: Any) -> tuple[Any, float]:
+                              selection_tokens: Any, use_moments: bool = False) -> tuple[Any, float]:
     """KVLingo stage 1: capture both models on the (already selected) base docs and fit the relative-depth ridge
-    base. Returns (base artifact, held-out NRMSE). Frees every capture before returning."""
+    base. Returns (base artifact, held-out NRMSE). Frees every capture before returning.
+
+    ``use_moments`` (accelerator fit device): the base is read off streamed float64 sufficient statistics on the fit
+    device and the held-out NRMSE is computed one selection doc at a time (float tolerance vs the full-tensor fit)."""
     from .distill import fit_relative_depth_base
     from .layer_selection import relative_depth_scores
 
     torch = _torch()
+    if use_moments:
+        from .select_k import heldout_nrmse, load_pair
+
+        acc_k, acc_v = _stage1_moments(prefill, decode, train_tokens, stride=spec.capture_stride, device=device,
+                                       dtype=dtype, stats_device=torch.device(fit_device or device))
+        n_src, n_tgt = acc_k.source_layers, acc_k.target_layers
+        if not 1 <= nu <= n_src:
+            raise ValueError(f"DistillConfig.nu must satisfy 1 <= nu <= {n_src} (source layers), got {nu}")
+        base = fit_relative_depth_base(
+            None, None, None, None, layer_scores=relative_depth_scores(n_src, n_tgt), k=nu,
+            ridge_lambda=ridge_lambda, standardize=standardize, center=cfg.center_ridge,
+            source_model_id=source_pin.model_id, source_revision=source_pin.revision,
+            target_model_id=target_pin.model_id, target_revision=target_pin.revision, moments=(acc_k, acc_v),
+        )
+        base = dataclasses.replace(base, metadata={**base.metadata, "layer_scheme": "relative-depth",
+                                                   "nu": str(nu), "center_ridge": str(cfg.center_ridge)})
+        del acc_k, acc_v
+        empty_cuda()
+        models = load_pair(prefill, decode, device=device, dtype=dtype)
+        nrmse = heldout_nrmse(models, selection_tokens, {"base": base}, device=device, dtype=dtype)["base"]
+        del models
+        empty_cuda()
+        return base, nrmse
+    src_train_k, src_train_v, tgt_train_k, tgt_train_v = _train_captures(
+        prefill, decode, train_tokens, stride=spec.capture_stride, device=device, dtype=dtype)
     source = load_model(prefill, device=device, dtype=dtype)
-    src_train_k, src_train_v = capture_content_cache(source.model, train_tokens, stride=spec.capture_stride, dtype=dtype)
     src_sel_k, src_sel_v = capture_content_cache(source.model, selection_tokens, stride=1, dtype=dtype)
     del source
     empty_cuda()
     target = load_model(decode, device=device, dtype=dtype)
-    tgt_train_k, tgt_train_v = capture_content_cache(target.model, train_tokens, stride=spec.capture_stride, dtype=dtype)
     tgt_sel_k, tgt_sel_v = capture_content_cache(target.model, selection_tokens, stride=1, dtype=dtype)
     del target
     empty_cuda()
@@ -410,6 +553,13 @@ def _fit_relative_depth_stage(prefill: str, decode: str, *, spec: CalibrationSpe
     del src_train_k, src_train_v, tgt_train_k, tgt_train_v, src_sel_k, src_sel_v, tgt_sel_k, tgt_sel_v
     empty_cuda()
     return base, nrmse
+
+def _stats_knob(use_moments: bool) -> dict[str, str]:
+    """Base-cache key knob: bases read off sufficient statistics never mix with full-tensor fits (float tolerance)."""
+    from .suffstats import SCHEME
+
+    return {"stage1_stats": SCHEME} if use_moments else {}
+
 
 _HETEROFOLD_K = 0  # sentinel k for the single fixed-neighborhood heterofold map (no sweep)
 
@@ -468,11 +618,14 @@ def _learn_heterofold(
         stats_device = torch.device(fit_device)
     # The Recolor base is shared by every calibration variant on the same base docs -> kvt/basecache.py.
     train_tokens, selection_tokens = select_calibration_tokens(spec, _tokenizer(prefill, device, dtype))
+    use_moments = _use_moments("cpu" if stats_device is None else stats_device.type)
+    if use_moments and stats_device is None:  # KVT_STAGE1_MOMENTS=force on a CPU fit
+        stats_device = torch.device("cpu")
     bkey, bfields = basecache.base_key("heterofold_base", prefill, decode, spec, ridge_lambda=ridge_lambda,
                                        standardize=standardize, dtype=dtype,
                                        fit_device_type="cpu" if stats_device is None else stats_device.type,
                                        tokens_sha=basecache.tokens_digest(train_tokens, selection_tokens),
-                                       radius=4, solve_dtype="float32")
+                                       radius=4, solve_dtype="float32", **_stats_knob(use_moments))
     cached = basecache.load("heterofold_base", prefill, decode, bkey)
     if cached is not None:
         artifact, bmeta = cached
@@ -481,7 +634,8 @@ def _learn_heterofold(
     else:
         artifact, nrmse = _fit_recolor_stage(prefill, decode, spec=spec, device=device, dtype=dtype,
                                              stats_device=stats_device, source_pin=source_pin, target_pin=target_pin,
-                                             train_tokens=train_tokens, selection_tokens=selection_tokens)
+                                             train_tokens=train_tokens, selection_tokens=selection_tokens,
+                                             use_moments=use_moments)
         basecache.save("heterofold_base", prefill, decode, bkey, artifact, bfields, heldout_nrmse=nrmse)
     path = store.mapper_path(prefill, decode, k=_HETEROFOLD_K, **find_kw)
     save_mapper_artifact(artifact, path)
@@ -512,16 +666,38 @@ def _learn_heterofold(
 
 def _fit_recolor_stage(prefill: str, decode: str, *, spec: CalibrationSpec, device: str, dtype: str,
                        stats_device: Any, source_pin: Any, target_pin: Any, train_tokens: Any,
-                       selection_tokens: Any) -> tuple[Any, float]:
+                       selection_tokens: Any, use_moments: bool = False) -> tuple[Any, float]:
     """HeteroFold stage 1: capture both models on the (already selected) base docs and fit the Recolor base.
-    Returns (base artifact, held-out NRMSE); frees every capture before returning."""
+    Returns (base artifact, held-out NRMSE); frees every capture before returning.
+
+    ``use_moments`` (accelerator ``stats_device``): Recolor is read off ONE float64 accumulation of the full
+    sufficient statistics (instead of one streamed pass over the captures per target layer; same float64 moments),
+    and the held-out NRMSE is computed one selection doc at a time."""
+    if use_moments:
+        from .mapper import fit_heterofold_map_from_moments
+        from .select_k import heldout_nrmse, load_pair
+
+        acc_k, acc_v = _stage1_moments(prefill, decode, train_tokens, stride=spec.capture_stride, device=device,
+                                       dtype=dtype, stats_device=stats_device)
+        artifact = fit_heterofold_map_from_moments(
+            acc_k, acc_v, radius=4, solve_dtype="float32",
+            source_model_id=source_pin.model_id, source_revision=source_pin.revision,
+            target_model_id=target_pin.model_id, target_revision=target_pin.revision,
+        )
+        del acc_k, acc_v
+        empty_cuda()
+        models = load_pair(prefill, decode, device=device, dtype=dtype)
+        nrmse = heldout_nrmse(models, selection_tokens, {"base": artifact}, device=device, dtype=dtype)["base"]
+        del models
+        empty_cuda()
+        return artifact, nrmse
+    src_train_k, src_train_v, tgt_train_k, tgt_train_v = _train_captures(
+        prefill, decode, train_tokens, stride=spec.capture_stride, device=device, dtype=dtype)
     source = load_model(prefill, device=device, dtype=dtype)
-    src_train_k, src_train_v = capture_content_cache(source.model, train_tokens, stride=spec.capture_stride, dtype=dtype)
     src_sel_k, src_sel_v = capture_content_cache(source.model, selection_tokens, stride=1, dtype=dtype)
     del source
     empty_cuda()
     target = load_model(decode, device=device, dtype=dtype)
-    tgt_train_k, tgt_train_v = capture_content_cache(target.model, train_tokens, stride=spec.capture_stride, dtype=dtype)
     tgt_sel_k, tgt_sel_v = capture_content_cache(target.model, selection_tokens, stride=1, dtype=dtype)
     del target
     empty_cuda()

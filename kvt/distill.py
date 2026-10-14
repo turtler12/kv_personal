@@ -252,16 +252,44 @@ def fit_relative_depth_base(
     source_keys: Any, source_values: Any, target_keys: Any, target_values: Any,
     *, layer_scores: Any, k: int, ridge_lambda: float, standardize: bool, center: bool,
     source_model_id: str, source_revision: str, target_model_id: str, target_revision: str,
+    moments: Any = None,
 ) -> TransferMapArtifact:
     """Fit the ridge_distill Stage-1 base with relative-depth source-layer assignment.
 
     ``center=True`` reuses :func:`kvt.mapper.fit_transfer_map` verbatim (the repo's centered ridge).
     ``center=False`` (paper default) fits the pure-linear, no-bias map via :func:`_fit_kind_uncentered`.
     In both cases the per-target-layer source layers come from ``layer_scores`` (relative-depth) + the
-    shared ``select_top_k_source_layers`` top-``k`` rule."""
+    shared ``select_top_k_source_layers`` top-``k`` rule.
+
+    ``moments=(key_moments, value_moments)`` (``kvt.suffstats.MomentAccumulator``; the cache tensors are then unused
+    and may be None) reads the same fits off streamed float64 sufficient statistics -- centered moments for
+    ``center=True``, raw second moments for ``center=False`` -- equal to the full-tensor fit to float tolerance."""
 
     from .layer_selection import select_top_k_source_layers
     from .mapper import fit_transfer_map
+
+    if moments is not None:
+        from .mapper import _ridge_layer_maps_from_moments, fit_transfer_map_from_moments
+        from .suffstats import SCHEME
+
+        key_moments, value_moments = moments
+        if center:
+            return fit_transfer_map_from_moments(
+                key_moments, value_moments, layer_scores=layer_scores, k=k, ridge_lambda=ridge_lambda,
+                solve_dtype="float32", standardize=standardize,
+                source_model_id=source_model_id, source_revision=source_revision,
+                target_model_id=target_model_id, target_revision=target_revision,
+            )
+        layer_maps = _ridge_layer_maps_from_moments(
+            key_moments, value_moments, layer_scores=layer_scores, k=k, ridge_lambda=ridge_lambda,
+            solve_dtype="float32", standardize=standardize, center=False)
+        return TransferMapArtifact(
+            source_model_id=source_model_id, source_revision=source_revision,
+            target_model_id=target_model_id, target_revision=target_revision,
+            layer_maps=tuple(layer_maps), source_kv_heads=int(key_moments.kv_heads),
+            head_dim=int(key_moments.source_dim),
+            metadata={"fit": "ridge_distill", "stage": "base", "center": "false", "stage1_stats": SCHEME},
+        )
 
     if center:
         return fit_transfer_map(

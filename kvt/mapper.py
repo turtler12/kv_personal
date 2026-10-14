@@ -734,6 +734,157 @@ def fit_heterofold_map(
     )
 
 
+def _head_maps_from_ridge(fitted: Any, *, target_heads: int, target_dim: int, selected_layers: tuple[int, ...],
+                          target_layer: int, kind: CacheKind, ridge_lambda: float) -> tuple[LinearHeadMap, ...]:
+    """Split one shared all-head solve into per-head ``LinearHeadMap``s (the slicing of :func:`_fit_kind`)."""
+    result: list[LinearHeadMap] = []
+    for head in range(target_heads):
+        output_slice = slice(head * target_dim, (head + 1) * target_dim)
+        result.append(
+            LinearHeadMap(
+                weights=fitted.coef[:, output_slice].detach().cpu().contiguous(),
+                x_mean=fitted.x_mean.detach().cpu().contiguous(),
+                y_mean=fitted.y_mean[output_slice].detach().cpu().contiguous(),
+                source_layers=selected_layers,
+                target_layer=target_layer,
+                target_head=head,
+                kind=kind,
+                ridge_lambda=ridge_lambda,
+            )
+        )
+    return tuple(result)
+
+
+def _ridge_layer_maps_from_moments(
+    key_moments: Any, value_moments: Any, *, layer_scores: Sequence[LayerPairScore], k: int, ridge_lambda: float,
+    solve_dtype: str, standardize: bool, center: bool,
+) -> list[TargetLayerMap]:
+    from .ridge import ridge_from_moments
+
+    if k <= 0 or k > key_moments.source_layers:
+        raise ValueError("k must be between one and the source layer count")
+    layer_maps: list[TargetLayerMap] = []
+    for target_layer in range(key_moments.target_layers):
+        selected = select_top_k_source_layers(layer_scores, target_layer=target_layer, k=k)
+        maps = {}
+        for kind, acc in (("key", key_moments), ("value", value_moments)):
+            m = acc.blocks(selected, target_layer, center=center)
+            fitted = ridge_from_moments(m.xx, m.xy, m.x_mean, m.y_mean, m.n, regularization=ridge_lambda,
+                                        solve_dtype=solve_dtype, standardize=standardize, center=center)
+            maps[kind] = _head_maps_from_ridge(fitted, target_heads=acc.kv_heads, target_dim=acc.target_dim,
+                                               selected_layers=selected, target_layer=target_layer,
+                                               kind=cast(CacheKind, kind), ridge_lambda=ridge_lambda)
+            del m, fitted
+        layer_maps.append(TargetLayerMap(target_layer=target_layer, source_layers=selected,
+                                         key_maps=maps["key"], value_maps=maps["value"]))
+    return layer_maps
+
+
+def fit_transfer_map_from_moments(
+    key_moments: Any,
+    value_moments: Any,
+    *,
+    layer_scores: Sequence[LayerPairScore],
+    k: int,
+    ridge_lambda: float,
+    solve_dtype: str = "float32",
+    standardize: bool = False,
+    source_model_id: str,
+    source_revision: str,
+    target_model_id: str,
+    target_revision: str,
+) -> TransferMapArtifact:
+    """:func:`fit_transfer_map` read off streamed sufficient statistics (``kvt.suffstats.MomentAccumulator`` per
+    kind): per target layer the top-``k`` source layers (same ``select_top_k_source_layers`` order), their Gram /
+    cross sub-blocks indexed in that order (= the design columns of the full-tensor fit), the same λ and solve dtype.
+    Equal to :func:`fit_transfer_map` to float tolerance; metadata records the moment scheme."""
+    from .suffstats import SCHEME
+
+    layer_maps = _ridge_layer_maps_from_moments(
+        key_moments, value_moments, layer_scores=layer_scores, k=k, ridge_lambda=ridge_lambda,
+        solve_dtype=solve_dtype, standardize=standardize, center=True)
+    return TransferMapArtifact(
+        source_model_id=source_model_id,
+        source_revision=source_revision,
+        target_model_id=target_model_id,
+        target_revision=target_revision,
+        layer_maps=tuple(layer_maps),
+        source_kv_heads=int(key_moments.kv_heads),
+        head_dim=int(key_moments.source_dim),
+        metadata={
+            "k": str(k),
+            "ridge_lambda": str(ridge_lambda),
+            "solve_dtype": solve_dtype,
+            "standardize": str(standardize).lower(),
+            "stage1_stats": SCHEME,
+        },
+    )
+
+
+def fit_heterofold_map_from_moments(
+    key_moments: Any,
+    value_moments: Any,
+    *,
+    radius: int = 4,
+    jitter: float = 1e-6,
+    solve_dtype: str = "float32",
+    source_model_id: str,
+    source_revision: str,
+    target_model_id: str,
+    target_revision: str,
+) -> TransferMapArtifact:
+    """:func:`fit_heterofold_map` (Recolor over the fixed neighbourhood) read off streamed sufficient statistics:
+    population covariances (/N) of the neighbourhood design, the target layer and their cross term, cast to
+    ``solve_dtype`` and passed to the same :func:`kvt.moment_match.recolor_from_moments` -- exactly what the existing
+    streamed GPU path (``stats_device=...``) computes per layer, from one accumulation instead of one pass over the
+    captures per target layer. Same metadata as that path."""
+    import torch
+
+    from .moment_match import recolor_from_moments
+
+    if not (isinstance(jitter, int | float) and jitter > 0):
+        raise ValueError("jitter must be a positive float")
+    solve_dtypes = {"float32": torch.float32, "float64": torch.float64}
+    if solve_dtype not in solve_dtypes:
+        raise ValueError("solve_dtype must be 'float32' or 'float64'")
+    work = solve_dtypes[solve_dtype]
+    n_source, n_target = int(key_moments.source_layers), int(key_moments.target_layers)
+    layer_maps: list[TargetLayerMap] = []
+    for target_layer in range(n_target):
+        selected = layer_alignment_neighborhood(target_layer, n_source, n_target, radius=radius)
+        maps = {}
+        for kind, acc in (("key", key_moments), ("value", value_moments)):
+            m = acc.blocks(selected, target_layer, center=True)
+            n = float(m.n)
+            if m.xx.shape[0] < m.yy.shape[0]:
+                raise ValueError(f"source feature dim {m.xx.shape[0]} must be >= target feature dim {m.yy.shape[0]}")
+            fitted = recolor_from_moments(m.x_mean.to(work), m.y_mean.to(work), (m.xx / n).to(work),
+                                          (m.yy / n).to(work), (m.xy / n).to(work), jitter=jitter)
+            maps[kind] = _head_maps_from_ridge(fitted, target_heads=acc.kv_heads, target_dim=acc.target_dim,
+                                               selected_layers=selected, target_layer=target_layer,
+                                               kind=cast(CacheKind, kind), ridge_lambda=jitter)
+            del m, fitted
+        layer_maps.append(TargetLayerMap(target_layer=target_layer, source_layers=selected,
+                                         key_maps=maps["key"], value_maps=maps["value"]))
+    return TransferMapArtifact(
+        source_model_id=source_model_id,
+        source_revision=source_revision,
+        target_model_id=target_model_id,
+        target_revision=target_revision,
+        layer_maps=tuple(layer_maps),
+        source_kv_heads=int(key_moments.kv_heads),
+        head_dim=int(key_moments.source_dim),
+        metadata={
+            "fit": "heterofold",
+            "stage": "recolor",
+            "jitter": str(jitter),
+            "neighborhood_radius": str(radius),
+            "solve_dtype": solve_dtype,
+            "recolor_moments": "streamed-float64",
+        },
+    )
+
+
 def load_mapper_artifact(
     path: str | Path, *, device: str = "cpu", dtype: Any | None = None
 ) -> TransferMapArtifact:

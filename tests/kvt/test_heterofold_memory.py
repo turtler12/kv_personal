@@ -134,7 +134,7 @@ if HAVE_TORCH:
             self.heads, self.dim = heads, dim
             self.model = SimpleNamespace(rotary_emb=_Rotary(dim))
 
-        def forward(self, input_ids, use_cache=True):
+        def forward(self, input_ids, use_cache=True, logits_to_keep=0):
             from kvt.rope import apply_rope
 
             h = self.emb[input_ids]  # [1, s, 16]

@@ -297,15 +297,20 @@ def split_prefix_continuation(
 
 
 def capture_content_cache(
-    model: Any, token_batches: list[list[int]], *, stride: int, dtype: str
+    model: Any, token_batches: list[list[int]], *, stride: int, dtype: str, device: Any = "cpu",
+    allocate: Any = None,
 ) -> tuple[Any, Any]:
     """Return (keys, values) each shaped [layers, 1, kv_heads, seq_total, head_dim].
 
     Keys are in content space (RoPE stripped); values are untouched. Captured on the
-    model's device and written straight into preallocated CPU tensors (each document's
+    model's device and written straight into preallocated tensors on ``device`` (default CPU; each document's
     strided slice lands at its offset along the sequence axis), so host RAM peaks at the
     final capture size -- not the ~2.5x of the former per-layer list + torch.cat +
     torch.stack. The values (and their order) are identical to that former construction.
+
+    ``allocate(shape, dtype) -> (keys, values)`` (optional) supplies the output tensors instead (e.g. file-backed
+    capture-store tensors, :mod:`kvt.capstore`). The forward keeps only the last position's logits
+    (``logits_to_keep=1``): only the cache is used, and a full [seq, vocab] logits tensor is ~10-20 GB at 32k.
     """
 
     torch = _torch()
@@ -314,23 +319,26 @@ def capture_content_cache(
     if stride <= 0:
         raise ValueError("stride must be positive")
     rotary = QwenRotaryAdapter(model)
-    device = model_device(model)
+    model_dev = model_device(model)
     rt_dtype = runtime_dtype(dtype)
     kept = [len(range(0, len(tokens), stride)) for tokens in token_batches]  # == len(x[::stride])
     seq_total = sum(kept)
     keys = values = None
     offset = 0
     for tokens, n_kept in zip(token_batches, kept):
-        input_ids = torch.tensor([tokens], device=device, dtype=torch.long)
+        input_ids = torch.tensor([tokens], device=model_dev, dtype=torch.long)
         with torch.inference_mode():
-            output = model(input_ids=input_ids, use_cache=True)
+            output = model(input_ids=input_ids, use_cache=True, logits_to_keep=1)
         legacy = to_legacy_cache(output.past_key_values)
-        positions = torch.arange(input_ids.shape[1], device=device)
+        positions = torch.arange(input_ids.shape[1], device=model_dev)
         if keys is None:
             batch, heads, _seq, dim = (int(v) for v in legacy[0][0].shape)
             shape = (len(legacy), batch, heads, seq_total, dim)
-            keys = torch.empty(shape, dtype=rt_dtype, device="cpu")
-            values = torch.empty(shape, dtype=rt_dtype, device="cpu")
+            if allocate is not None:
+                keys, values = allocate(shape, rt_dtype)
+            else:
+                keys = torch.empty(shape, dtype=rt_dtype, device=device)
+                values = torch.empty(shape, dtype=rt_dtype, device=device)
         if len(legacy) != keys.shape[0]:
             raise RuntimeError("layer count changed between calibration documents")
         for layer_index, (key, value) in enumerate(legacy):

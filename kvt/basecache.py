@@ -25,7 +25,9 @@ import os
 from pathlib import Path
 from typing import Any
 
-SCHEME = {"ridge_distill_base": "relative-depth-v2", "heterofold_base": "recolor-radius4-v2"}  # v2: token-digest key
+# v2: token-digest key. v3 (2026-10-14): train captures via the shared capture store (exact); accelerator fits read
+# off streamed float64 sufficient statistics (key knob stage1_stats; float tolerance vs full-tensor fits).
+SCHEME = {"ridge_distill_base": "relative-depth-v3", "heterofold_base": "recolor-radius4-v3"}
 
 
 def tokens_digest(train_tokens: Any, selection_tokens: Any) -> str:
