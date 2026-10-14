@@ -18,29 +18,33 @@ prefilling — which source, how it performs, and the TTFT advantage.
 | timing | TTFT at 4k and 32k, 10 reps, p50/p95, equal 72B hardware both arms | rule 6 |
 | decision | smallest source with pooled Δ(A→B−B) CI lower bound ≥ −0.05, beating A and Bq | pre-registered in the 5-day doc §1 |
 
-## Protocol (v2, owner decision 2026-10-14): KL-first source selection
+## Protocol (v3): KL screens, a cheap eval probe decides, full evals on the winner
 
-Benchmark evals on every source were cut. **Source ranking uses held-out KL only; full evals run only on
-the winner.** (Deviation from CLAUDE.md "never rank by held-out KL" — owner-approved; defensible because all
-sources are scored as paired comparisons on the identical held-out docs, and the 1006 report showed the KL
-and QA orderings agree across methods.)
+Per-source full benchmark grids were cut, but the source decision is NOT made on KL alone (CLAUDE.md:
+held-out KL selects checkpoints within a run, not across configs). Three tiers:
 
-1. **KL ladder** — per source (q25-1.5B, 7B, 14B): fit the KVLingo generic map (stage-1 base + distill,
-   1013 recipe), record the distill val-KL curve, then score the **final map** on the same 100 held-out
-   FineWeb docs: A prefills 896, B decodes 128, full-vocab KL(B native ‖ mapped). Also a **long-context KL
-   probe**: same protocol at 8k and 16k prefixes (the eval contexts are long; maps can break with length).
-   Ridge-map KL as a free anchor. Rank sources by (1k KL, long-context KL).
-2. **Winner evals** — the image's benchmark table (letters mode all 9 benches, generation n=50 on the 2
-   largest-gap benches, arms A / B / Bq / A→B) for the best source only; runner-up letters-only as sanity.
-3. **Timing** — TTFT at 4k / 32k for the winner (both arms, equal 72B hardware); mapping-ms for all three.
+1. **KL ladder (screen + early stop)** — per source (q25-1.5B, 7B, 14B): fit the generic KVLingo map
+   (1013 recipe; the distill already early-stops on held-out KL), then score the final map on the 100
+   held-out FineWeb docs (A prefills 896, B decodes 128, full-vocab KL) **and a long-context KL probe at
+   8k/16k prefixes** (eval contexts are long; maps can break with length). Ridge-map KL as anchor.
+   A source is dropped here only if it is *unambiguously* dominated (worse KL at every length by a wide
+   margin) or its map diverged.
+2. **Eval probe (decides the ranking)** — for every surviving source, letters-mode transfer evals on
+   **3 probe benches**: QuALITY (long QA), ContractNLI (long NLI), ARC-Challenge (short control) —
+   n=150 docs each, arms A / B / Bq / A→B(kvlingo) / A→B(ridge), paired on identical sequences.
+   Logit-scored, no generation: ~minutes per (source, bench) for A-side + mapping, B scores once per row.
+   **Winner = best A→B probe accuracy** (pooled Δ vs B, doc-clustered CI), KL as tiebreak; the speedup
+   ladder breaks remaining ties toward the smaller source.
+3. **Winner full table** — the image's 9-bench letters grid + generation n=50 on the 2 largest-gap
+   benches + Bq floors, winner only (runner-up letters-only as sanity). Then timing (TTFT 4k/32k).
 
-## Hour-by-hour schedule (hosts: deepseek_host now INCLUDED — owner unlocked it)
+## Hour-by-hour schedule (deepseek_host now INCLUDED — owner unlocked it)
 
 | hours | deepseek_host (8×H100) | hannah (4×H100) | nipun (4×H100) | megha (2×H100) |
 |---|---|---|---|---|
-| 0–3 | setup; GPU smoke; **B-side capture** 200 docs × 32k (shared) | setup; A captures (1.5B, 7B) | setup; A captures (14B); B natives letters (all 9, cheap, reusable) | source natives (letters) |
-| 3–9 | KVLingo distill **1.5B→72B** + **7B→72B** + **14B→72B** (three 2-GPU B instances, 2 GPUs spare) | ridge fits + ridge-KL anchors | Bq natives; held-out + long-context KL scoring as maps land | analysis |
-| 9–12 | **KL ladder readout → pick winner** | — | — | plots |
+| 0–3 | setup; GPU smoke; **B-side capture** 200 docs × 32k (shared) | setup; A captures (1.5B, 7B) | setup; A captures (14B); B natives letters (probe benches first) | source natives (letters) |
+| 3–9 | KVLingo distill **1.5B→72B** + **7B→72B** + **14B→72B** (three 2-GPU B instances) | ridge fits + ridge/KVLingo KL scoring (1k/8k/16k) as maps land | Bq natives; **eval probe: letters transfer on QuALITY/ContractNLI/ARC × every source** | analysis |
+| 9–12 | probe readout → **pick winner** (accuracy first, KL tiebreak) | — | — | plots |
 | 12–18 | winner: letters evals (9 benches) + gen n=50 (2 benches) | winner: remaining arms | runner-up letters sanity | CIs |
 | 18–20 | timing sweep | — | — | report |
 
