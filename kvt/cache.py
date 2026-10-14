@@ -68,6 +68,17 @@ class ResultCache:
         row = self.data.get(key)
         return row["value"] if row else None
 
+    def get_fresh(self, key: str, min_interval_s: float = 30.0) -> Any | None:
+        """``get`` that, on a miss, first re-reads the file (at most every ``min_interval_s``; rows written by
+        concurrent jobs -- e.g. ``tools/native_eval.py`` filling the shared native cache -- are merged in, this
+        process's own rows win) so a job started before the natives finished does not recompute them."""
+        row = self.data.get(key)
+        if row is None and time.monotonic() - getattr(self, "_last_refresh", float("-inf")) >= min_interval_s:
+            self._last_refresh = time.monotonic()
+            self.data = {**_read(self.path), **self.data}
+            row = self.data.get(key)
+        return row["value"] if row else None
+
     def put(self, key: str, components: dict[str, Any], value: Any) -> None:
         self.data[key] = self._new[key] = {"components": components, "value": value}
         self._dirty = True

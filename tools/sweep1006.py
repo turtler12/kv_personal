@@ -841,7 +841,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=["jobs", "require", "summary", "plots", "delta", "abspos", "qadelta", "n2", "n2c", "qonly", "final_needle", "docs_plot", "scaling_plot", "methods_plot", "scaling_evals_plot", "matched_plot"])
     ap.add_argument("cfgs", nargs="*")
-    ap.add_argument("--pair", default="1.7B-4B")
+    ap.add_argument("--pair", required=True, help="A-B, e.g. 1.7B-8B or 8B-32B")
     ap.add_argument("--what", default="fit,needle")
     ap.add_argument("--ref", default="A", help="qadelta reference: A, B or a cfg id")
     ap.add_argument("--long", default="", help="qadelta: comma-separated long-QA benchmarks (default: the original 3)")

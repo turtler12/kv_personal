@@ -16,6 +16,14 @@ Rules:
   - an eval whose fit is NOT in this queue, or whose fit finished before $KVT_QUEUE_DIR/SEEDED_AT (UTC, i.e. on
     another machine, e.g. Lambda), waits for $KVT_QUEUE_DIR/ARTIFACTS_READY (created once the artifact copy finished);
   - KVT_SHARED_LOCK is set for every job, so concurrent cache/manifest merges serialise (kvt/artifacts.py).
+Optional 4th column (2026-10-14), space-separated options, e.g. "<id>\t<timeout>\t<cmd>\tafter=a,b mem=180":
+  - after=<id,...>  explicit dependencies: the job waits until every listed job is done with rc 0 (a dependency that
+                    failed / was cancelled / skipped marks this job skipped-dep); natives -> mapped evals, traces ->
+                    task fits, fits -> evals. Works together with the implicit <cfg>__fit__<pair> rule.
+  - mem=<GB>        host-RAM budget of the job: a job starts only while the budgets of the running jobs plus its own
+                    stay within `run --mem-gb` (default 90% of MemTotal), so large first-stage fits never run
+                    concurrently past the RAM limit. Jobs without mem= count 0. Later jobs that fit may start first.
+  The 4th column is recognised only if every token is key=value with a known key; 3-column lines are unchanged.
 """
 
 from __future__ import annotations
@@ -42,15 +50,62 @@ def safe(job_id: str) -> str:
     return re.sub(r"[^A-Za-z0-9._@+-]", "_", job_id)
 
 
+OPTION_KEYS = ("after", "mem")
+
+
+def parse_options(field: str) -> dict[str, str] | None:
+    """{key: value} of a 4th-column option field, or None if it is not one (then it belongs to the command)."""
+    toks = field.split()
+    if not toks or not all("=" in t and t.split("=", 1)[0] in OPTION_KEYS for t in toks):
+        return None
+    return dict(t.split("=", 1) for t in toks)
+
+
+def job_options(job_id: str) -> dict[str, str]:
+    return OPTIONS.get(job_id, {})
+
+
+OPTIONS: dict[str, dict[str, str]] = {}
+
+
 def read_jobs() -> list[tuple[str, int, str]]:
     out = []
+    OPTIONS.clear()
     for line in (Q / "jobs.txt").read_text().splitlines():
         if not line.strip() or line.startswith("#"):
             continue
         p = line.split("\t", 2)
         if len(p) == 3:
-            out.append((p[0], int(p[1]), p[2]))
+            cmd = p[2]
+            head, sep, tail = cmd.rpartition("\t")
+            opts = parse_options(tail) if sep else None
+            if opts is not None:
+                cmd = head
+                OPTIONS[p[0]] = opts
+            out.append((p[0], int(p[1]), cmd))
     return out
+
+
+def deps_of(job_id: str) -> list[str]:
+    return [d for d in job_options(job_id).get("after", "").split(",") if d]
+
+
+def mem_of(job_id: str) -> float:
+    return float(job_options(job_id).get("mem", 0) or 0)
+
+
+def mem_in_use() -> float:
+    """Sum of the mem= budgets of running jobs (from current.<gpu>: id, start, mem)."""
+    total = 0.0
+    for f in Q.glob("current.*"):
+        p = f.read_text().strip().split("\t")
+        if len(p) >= 3 and p[0]:
+            total += float(p[2] or 0)
+    return total
+
+
+def mem_limit() -> float:
+    return float(os.environ.get("KVT_QUEUE_MEM_GB", "0") or 0)
 
 
 def read_done() -> dict[str, str]:
@@ -103,9 +158,23 @@ def pick(jobs: list[tuple[str, int, str]], done: dict[str, str]) -> tuple[str, i
     ids = {j[0] for j in jobs}
     artifacts_ready = (Q / "ARTIFACTS_READY").exists()
     seeded = (Q / "SEEDED_AT").read_text().strip() if (Q / "SEEDED_AT").exists() else ""
+    in_use, limit = mem_in_use(), mem_limit()
     for job_id, timeout, cmd in jobs:
         if job_id in done or (Q / "claims" / safe(job_id)).exists():
             continue
+        deps = deps_of(job_id)
+        failed = [d for d in deps if d in done and done[d] != "0"]
+        if failed:
+            try:
+                (Q / "claims" / safe(job_id)).mkdir()
+                append_done(job_id, f"skipped-dep({failed[0]}:{done[failed[0]]})")
+            except FileExistsError:
+                pass
+            continue
+        if any(done.get(d) != "0" for d in deps):
+            continue  # a dependency is pending / running / not queued yet
+        if limit and mem_of(job_id) and in_use > 0 and in_use + mem_of(job_id) > limit:
+            continue  # host-RAM budget: wait for running jobs to finish (alone, a job may exceed it)
         fit = fit_of(job_id)
         if fit and fit in ids and seeded and done_at.get(fit, "") < seeded and done.get(fit) == "0" \
                 and not artifacts_ready:
@@ -137,7 +206,12 @@ def worker(gpu: str) -> None:
     log(f"worker gpu{gpu} up")
     idle_logged = False
     while not (Q / "STOP").exists():
-        job = pick(read_jobs(), read_done())
+        with open(Q / "pick.lock", "w") as lk:  # claims + RAM accounting are atomic across workers
+            fcntl.flock(lk, fcntl.LOCK_EX)
+            job = pick(read_jobs(), read_done())
+            if job is not None:
+                (Q / f"current.{gpu}").write_text(f"{job[0]}\t{utc()}\t{mem_of(job[0]):g}\n")
+            fcntl.flock(lk, fcntl.LOCK_UN)
         if job is None:
             if not idle_logged:
                 log(f"worker gpu{gpu} idle (nothing eligible)")
@@ -146,8 +220,7 @@ def worker(gpu: str) -> None:
             continue
         idle_logged = False
         job_id, timeout, cmd = job
-        (Q / f"current.{gpu}").write_text(f"{job_id}\t{utc()}\n")
-        log(f"START gpu{gpu} {job_id}")
+        log(f"START gpu{gpu} {job_id}" + (f" mem={mem_of(job_id):g}GB" if mem_of(job_id) else ""))
         with open(Q / "logs" / f"{safe(job_id)}.log", "w") as lf:
             try:
                 rc = subprocess.run(["bash", "-c", cmd], cwd=CODE, env=env, stdout=lf, stderr=subprocess.STDOUT,
@@ -164,7 +237,16 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=["run", "status"])
     ap.add_argument("--gpus", default=None, help="comma-separated GPU indices (default: all visible)")
+    ap.add_argument("--mem-gb", type=float, default=None,
+                    help="host-RAM budget for jobs with mem= (default: 90%% of MemTotal)")
     args = ap.parse_args()
+    if args.mem_gb is None:
+        try:
+            kb = next(int(l.split()[1]) for l in open("/proc/meminfo") if l.startswith("MemTotal:"))
+            args.mem_gb = 0.9 * kb / 1e6
+        except (OSError, StopIteration, ValueError):
+            args.mem_gb = 0.0
+    os.environ["KVT_QUEUE_MEM_GB"] = str(args.mem_gb)  # read by every forked worker's pick()
     for d in ("claims", "logs"):
         (Q / d).mkdir(parents=True, exist_ok=True)
     (Q / "done.txt").touch()
@@ -173,9 +255,11 @@ def main() -> None:
         for f in sorted(Q.glob("current.*")):
             print(f.name, f.read_text().strip() or "-")
         pend = [j[0] for j in jobs if j[0] not in done]
-        print(f"pending {len(pend)} (incl. running); artifacts_ready={(Q / 'ARTIFACTS_READY').exists()}")
+        print(f"pending {len(pend)} (incl. running); artifacts_ready={(Q / 'ARTIFACTS_READY').exists()}; "
+              f"mem in use {mem_in_use():g} GB")
         for j in pend[:15]:
-            print("  ", j)
+            waits = [d for d in deps_of(j) if done.get(d) != "0"]
+            print("  ", j, f"(after {','.join(waits)})" if waits else "", f"mem={mem_of(j):g}" if mem_of(j) else "")
         return
     gpus = args.gpus.split(",") if args.gpus else [
         l.split(",")[0].strip() for l in subprocess.run(

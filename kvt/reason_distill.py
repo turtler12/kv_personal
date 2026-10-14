@@ -170,8 +170,8 @@ def main(argv: list[str] | None = None) -> int:
 
     ap = argparse.ArgumentParser(prog="python -m kvt.reason_distill")
     ap.add_argument("--base", required=True)
-    ap.add_argument("--prefill", default="1.7B")
-    ap.add_argument("--decode", default="8B")
+    ap.add_argument("--prefill", required=True, help="A (registry name), e.g. 1.7B or 8B")
+    ap.add_argument("--decode", required=True, help="B (registry name), e.g. 8B or 32B")
     ap.add_argument("--train-bench", default=None)
     ap.add_argument("--docs-jsonl", default=None, nargs="+",
                     help="pre-built docs (kvt/qa_onpolicy.py: rows id/split/ids, first n_heldout = held-out); "

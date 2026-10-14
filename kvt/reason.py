@@ -216,29 +216,60 @@ def _step_fn(model: Any, compiled: bool) -> Any:
     return _COMPILED[id(model)]
 
 
-def generate_batch(model: Any, starts: list[tuple[Any, tuple]], *, max_new: int, stop_ids: set[int],
+def generate_batch(model: Any, starts: list[Any], *, max_new: int | list[int], stop_ids: set[int],
                    seed: int, greedy: bool = False, prefix_len: int | None = None,
-                   compiled: bool = False, sampling: dict | None = None) -> list[tuple[list[int], bool]]:
+                   compiled: bool = False, sampling: dict | None = None,
+                   lengths: list[int] | None = None, alloc_new: int | None = None) -> list[tuple[list[int], bool]]:
     """Decode every (next-token logits, legacy cache) start in one batch -> [(generated ids, finished)].
 
-    One preallocated StaticCache [batch, heads, max_prefix + max_new, dim]: the left-padded prefix caches are written
-    once and every step writes one slot in place (a DynamicCache re-concatenates the whole cache each step -- tens of
-    GB per step at these batch sizes). Rows keep their own positions (left padding is masked out); finished rows stay
-    in the batch (static shapes) but their tokens are ignored; the loop stops when every row has finished."""
+    One preallocated StaticCache [batch, heads, max_prefix + max_new, dim]: each row's prefix cache is written once,
+    left-padded (the unwritten slots stay zero and are masked), and every step writes one slot in place (a DynamicCache
+    re-concatenates the whole cache each step -- tens of GB per step at these batch sizes). Rows keep their own
+    positions; finished rows stay in the batch (static shapes) but their tokens are ignored; the loop stops when every
+    row has finished.
+
+    ``starts`` items are either (logits, legacy cache) tuples or zero-argument callables returning one; with callables
+    (``lengths`` = each row's prefix length, required) every row is produced, copied into its StaticCache slots and
+    freed before the next row is prefilled, so at most ONE row's prefix cache lives beside the StaticCache (the former
+    construction held every row's prefix cache plus padded per-layer copies). Same cache contents, same tokens.
+    ``max_new`` may be a per-row list (a row stops unfinished after its own budget; the cache holds the largest).
+    ``alloc_new`` (>= every budget) sizes the StaticCache for that many new tokens instead: same cache/mask shapes
+    (and so the same kernels and tokens) as a run with that budget, stopping earlier (e.g. 1,088-token training traces
+    equal to the first tokens of a 4,096-token run)."""
     import torch
     from transformers import StaticCache
 
-    dev = starts[0][0].device
-    lens = [int(c[0][0].shape[2]) for _, c in starts]
-    L, nb = max(max(lens), prefix_len or 0), len(starts)  # prefix_len: one padded length for every batch
-    cache = StaticCache(config=model.config, max_cache_len=L + max_new)
-    prefix_pos = torch.arange(L, device=dev)
-    for li in range(len(starts[0][1])):
-        ks = torch.cat([torch.nn.functional.pad(c[li][0].to(dev), (0, 0, L - n, 0)) for (_, c), n in zip(starts, lens)])
-        vs = torch.cat([torch.nn.functional.pad(c[li][1].to(dev), (0, 0, L - n, 0)) for (_, c), n in zip(starts, lens)])
-        cache.update(ks, vs, li, {"cache_position": prefix_pos})
-        del ks, vs
-    mask = torch.zeros(nb, L + max_new, dtype=torch.long, device=dev)
+    nb = len(starts)
+    budgets = list(max_new) if isinstance(max_new, list | tuple) else [int(max_new)] * nb
+    if len(budgets) != nb or min(budgets) < 1:
+        raise ValueError("max_new must be a positive int or one positive budget per row")
+    lazy = any(callable(s) for s in starts)
+    if lazy and lengths is None:
+        raise ValueError("lazily produced starts need their prefix lengths")
+    lens = list(lengths) if lengths is not None else [int(c[0][0].shape[2]) for _, c in starts]
+    L = max(max(lens), prefix_len or 0)  # prefix_len: one padded length for every batch
+    span = max(max(budgets), alloc_new or 0)
+    cache = StaticCache(config=model.config, max_cache_len=L + span)
+    first: list[Any] = []
+    dev = None
+    for b in range(nb):
+        lg, c = starts[b]() if callable(starts[b]) else starts[b]
+        n = int(c[0][0].shape[2])
+        if n != lens[b]:
+            raise ValueError(f"row {b}: prefix cache has {n} positions, expected {lens[b]}")
+        if dev is None:
+            dev = lg.device
+            for li, layer in enumerate(cache.layers):
+                k0 = c[li][0]
+                layer.lazy_initialization(torch.empty((nb, k0.shape[1], 0, k0.shape[3]), dtype=k0.dtype, device=dev))
+        for li, (k, v) in enumerate(c):
+            cache.layers[li].keys[b, :, L - n:L].copy_(k[0].to(dev))
+            cache.layers[li].values[b, :, L - n:L].copy_(v[0].to(dev))
+        first.append(lg.reshape(-1))
+        del lg, c
+        if lazy:
+            starts[b] = None  # drop the caller's reference too
+    mask = torch.zeros(nb, L + span, dtype=torch.long, device=dev)
     for b, n in enumerate(lens):
         mask[b, L - n:L] = 1
     pos = torch.tensor(lens, device=dev)
@@ -246,22 +277,24 @@ def generate_batch(model: Any, starts: list[tuple[Any, tuple]], *, max_new: int,
     prev_impl = model.config._attn_implementation
     model.config._attn_implementation = GQA_IMPL  # decode steps only; prefill keeps the model's own attention
     try:
-        return _decode(model, cache, mask, pos, starts, L=L, max_new=max_new, stop_ids=stop_ids, seed=seed,
+        return _decode(model, cache, mask, pos, first, L=L, budgets=budgets, stop_ids=stop_ids, seed=seed,
                        greedy=greedy, step_fn=_step_fn(model, compiled), sampling=sampling)
     finally:
         model.config._attn_implementation = prev_impl
         del cache
 
 
-def _decode(model: Any, cache: Any, mask: Any, pos: Any, starts: list, *, L: int, max_new: int, stop_ids: set[int],
-            seed: int, greedy: bool, step_fn: Any, sampling: dict | None = None) -> list[tuple[list[int], bool]]:
+def _decode(model: Any, cache: Any, mask: Any, pos: Any, first: list, *, L: int, budgets: list[int],
+            stop_ids: set[int], seed: int, greedy: bool, step_fn: Any,
+            sampling: dict | None = None) -> list[tuple[list[int], bool]]:
     import torch
 
     dev, nb = mask.device, mask.shape[0]
+    max_new = max(budgets)
     gen = torch.Generator(device=dev).manual_seed(seed)
     pick = (lambda lg: lg.float().argmax(-1, keepdim=True)) if greedy else (lambda lg: _sample(lg, gen, sampling))
-    tok = pick(torch.stack([lg.reshape(-1) for lg, _ in starts]))
-    out: list[list[int]] = [[] for _ in starts]
+    tok = pick(torch.stack(first))
+    out: list[list[int]] = [[] for _ in range(nb)]
     done = [False] * nb
     live = [True] * nb
     for step in range(max_new):
@@ -270,7 +303,7 @@ def _decode(model: Any, cache: Any, mask: Any, pos: Any, starts: list, *, L: int
                 out[b].append(t)
                 if t in stop_ids:
                     done[b], live[b] = True, False
-                elif len(out[b]) >= max_new:
+                elif len(out[b]) >= budgets[b]:
                     live[b] = False
         if (step + 1) % LOOP_CHECK_EVERY == 0:  # stop degenerate rows early (flagged by the caller via is_looping)
             for b in range(nb):
@@ -289,11 +322,56 @@ def _decode(model: Any, cache: Any, mask: Any, pos: Any, starts: list, *, L: int
 
 # ---- arms / results ----
 
+def _reason_root() -> Path:
+    return Path(os.environ.get("KVT_REASON_ROOT", Path(os.environ.get("KVT_ROOT", "/workspace/lambda_OT/kvt")) / "reason"))
+
+
+def _settings_hash(settings: dict[str, Any]) -> str:
+    return hashlib.sha256(json.dumps(settings, sort_keys=True).encode()).hexdigest()[:10]
+
+
 def results_path(bench: str, prefill: str, decode: str, arm: str, settings: dict[str, Any]) -> Path:
-    root = Path(os.environ.get("KVT_REASON_ROOT", Path(os.environ.get("KVT_ROOT", "/workspace/lambda_OT/kvt")) / "reason"))
-    h = hashlib.sha256(json.dumps(settings, sort_keys=True).encode()).hexdigest()[:10]
+    """Pair-keyed result set (transfer arms, LoRA controls, and every arm before 2026-10-14)."""
     safe = re.sub(r"[^A-Za-z0-9@._+-]", "_", arm)
-    return root / bench / f"{prefill}-to-{decode}" / f"{safe}-{h}.jsonl"
+    return _reason_root() / bench / f"{prefill}-to-{decode}" / f"{safe}-{_settings_hash(settings)}.jsonl"
+
+
+NATIVE_ARMS = {"B": "full", "A": "full", "Bq": "qonly", "Aq": "qonly"}
+CONTEXT_CAP = 32768  # Qwen3 native context: a retry budget is min(max_new, CONTEXT_CAP - prompt tokens)
+
+
+def native_settings(settings: dict[str, Any], *, model: str) -> dict[str, Any]:
+    """Model-keyed settings of a native arm: the arm NAME (B/A/Bq/Aq is relative to a pair) is replaced by what the
+    arm IS (``full`` / ``qonly`` prompt on ``model``), so e.g. 8B's native results are shared by 1.7B->8B (as B) and
+    8B->32B (as A). The batch size is part of the key (it determines the sampled tokens)."""
+    out = {k: v for k, v in settings.items() if k != "arm"}
+    out["native"] = NATIVE_ARMS[settings["arm"]]
+    out["model"] = model
+    return out
+
+
+def native_results_path(bench: str, model: str, nsettings: dict[str, Any]) -> Path:
+    return _reason_root() / bench / "native" / model / f"{nsettings['native']}-{_settings_hash(nsettings)}.jsonl"
+
+
+# bf16 weight bytes and KV bytes per token (2 x layers x kv_heads x head_dim x 2 B) of the registry models: the
+# auto batch size is a deterministic function of (models, benchmark, budget, GPU size) -- never of the momentary free
+# memory -- so a benchmark's batch size (part of its sampling RNG stream) is identical for its n=100 and n=500 runs.
+MODEL_BYTES = {"0.6B": 1.5e9, "1.7B": 4.1e9, "4B": 8.1e9, "8B": 16.4e9, "14B": 29.6e9, "32B": 65.6e9}
+KV_BYTES_PER_TOKEN = {"0.6B": 114688, "1.7B": 114688, "4B": 147456, "8B": 147456, "14B": 163840, "32B": 262144}
+AUTO_BATCH_MAX = 32
+
+
+def auto_batch(gen: str, prefill: str | None, *, pad_to: int, max_new: int, gpu_bytes: float) -> int:
+    """Largest batch (<= AUTO_BATCH_MAX) whose StaticCache [batch x (pad_to + max_new)] fits in 92% of the GPU beside
+    the weights of the models the arm keeps loaded (``gen``, plus ``prefill`` for a transfer arm) and a reserve for
+    ONE row's prefill/bridge: 8 GB + 3 x that row's prefix cache on ``gen`` (+ 1 x its source cache on ``prefill``)."""
+    base = lambda m: m.split("+")[0]  # noqa: E731  ("<model>+lora:<file>" -> model)
+    kv = KV_BYTES_PER_TOKEN[base(gen)]
+    weights = MODEL_BYTES[base(gen)] + (MODEL_BYTES[base(prefill)] if prefill else 0.0)
+    reserve = 8e9 + 3 * kv * pad_to + (KV_BYTES_PER_TOKEN[base(prefill)] * pad_to if prefill else 0)
+    room = 0.92 * gpu_bytes - weights - reserve
+    return max(1, min(AUTO_BATCH_MAX, int(room // (kv * (pad_to + max_new)))))
 
 
 OUTCOMES = ("correct", "wrong", "unparseable", "looped", "out_of_budget")
@@ -352,21 +430,58 @@ def resolve_cfg(cfg: str) -> tuple[str, str, Any]:
     return rc.method, cfg, rc.calibration_spec()
 
 
-def run(bench_name: str, prefill: str, decode: str, arms: list[str], *, examples: int, batch: int,
+def merge_retry(first: dict[str, dict], retry: dict[str, dict]) -> dict[str, dict]:
+    """Per item: the budget-retry row when the first attempt ran out of budget and a retry exists, else the first row
+    (``retried`` / ``first_outcome`` record which)."""
+    out = {}
+    for i, r in first.items():
+        if r["outcome"] == "out_of_budget" and i in retry:
+            out[i] = {**retry[i], "retried": True, "first_outcome": r["outcome"]}
+        else:
+            out[i] = {**r, "retried": False, "first_outcome": r["outcome"]}
+    return out
+
+
+def _print_rows(bench: ReasonBench, bench_name: str, arm: str, rows: list[dict], label: str = "") -> float:
+    acc = sum(r["correct"] for r in rows) / max(len(rows), 1)
+    if bench.score is not None:
+        print(f"[reason] {bench_name} {arm}{label}: mean score {sum(r['score'] for r in rows) / max(len(rows), 1):.3f}",
+              flush=True)
+    fin = sum(r["finished"] for r in rows) / max(len(rows), 1)
+    loop = sum(bool(r.get("looped")) for r in rows) / max(len(rows), 1)
+    print(f"[reason] {bench_name} {arm}{label}: acc {acc:.3f} (n={len(rows)}), finished {fin:.2f}, looped {loop:.2f}, "
+          f"mean gen {sum(r['gen_tokens'] for r in rows) / max(len(rows), 1):.0f} tok", flush=True)
+    counts = {o: sum(r["outcome"] == o for r in rows) for o in OUTCOMES}
+    print(f"[reason] {bench_name} {arm}{label}: outcomes " + ", ".join(f"{o} {n}" for o, n in counts.items()),
+          flush=True)
+    return acc
+
+
+def run(bench_name: str, prefill: str, decode: str, arms: list[str], *, examples: int, batch: int | str,
         max_new: int | None, seed: int, device: str = "cuda:0", dtype: str = "bfloat16",
-        show: int = 2, compiled: bool = True, key_renorm: bool = False) -> dict[str, float]:
+        show: int = 2, compiled: bool = True, key_renorm: bool = False, retry_oob_from: int | None = None,
+        alloc_new: int | None = None, gpu_gb: float | None = None) -> dict[str, float]:
+    """Generate every arm on the first ``examples`` items (resumable). ``batch="auto"``: :func:`auto_batch` from the
+    benchmark's FULL item set (so n=100 and the extension use one batch size). ``retry_oob_from=N``: re-run ONLY the
+    items whose outcome at ``max_new=N`` (that run's settings and batch) was ``out_of_budget``, at a per-item budget of
+    ``min(max_new, CONTEXT_CAP - prompt tokens)``, stored as a separate result set (settings ``retry_of_max_new``);
+    the reported result per item is :func:`merge_retry`. Native arms (B/A/Bq/Aq) are keyed by model, not pair."""
     import torch
 
     from . import arm as arm_mod
     from . import store
     from .evaluate_benchmark import _LAMBDA, _STANDARDIZE
     from .mapper import load_mapper_artifact
-    from .registry import load_model
+    from .registry import load_model, load_tokenizer
     from .modeling import QwenRotaryAdapter
 
     bench = REASON_BENCHES[bench_name]
-    items = bench.load()[:examples]
+    all_items = bench.load()
+    items = all_items[:examples]
+    by_id = {it.id: it for it in items}
     max_new = max_new or bench.max_new
+    if retry_oob_from is not None and retry_oob_from >= max_new:
+        raise SystemExit(f"--retry-oob-from {retry_oob_from} must be below --max-new {max_new}")
     models: dict[str, Any] = {}
 
     def model(name: str) -> tuple[Any, Any, Any]:
@@ -382,12 +497,14 @@ def run(bench_name: str, prefill: str, decode: str, arms: list[str], *, examples
             models[name] = (m, b.tokenizer, QwenRotaryAdapter(m))
         return models[name]
 
+    gpu_bytes = gpu_gb * 1e9 if gpu_gb else float(torch.cuda.get_device_properties(torch.device(device)).total_memory)
     summary = {}
     for arm in arms:
         cfg = arm.split("@", 1)[1] if arm.startswith("A->B@") else None
         gen_name = decode if arm in ("B", "Bq") or cfg else prefill
         if arm.startswith("A@lora:"):  # CONTROL: A itself fine-tuned (kvt/reason_sft.py), generating alone
             gen_name = f"{prefill}+lora:{arm[len('A@lora:'):]}"
+        native = arm in NATIVE_ARMS
         settings = {"bench": bench_name, "arm": arm, "version": REASON_VERSION, "sampling": SAMPLING, "seed": seed,
                     "max_new": max_new}
         if not bench.thinking:
@@ -414,45 +531,102 @@ def run(bench_name: str, prefill: str, decode: str, arms: list[str], *, examples
                 raise SystemExit(f"no stored mapper for {cfg} ({prefill}->{decode}); fit it first")
             settings["mapper_digest"] = rec.digest
             artifact = load_mapper_artifact(rec.path, device=device)
-        path = results_path(bench_name, prefill, decode, arm, settings)
-        have = read_results(path)
-        todo = [it for it in items if it.id not in have]
-        print(f"[reason] {bench_name} {arm}: {len(items) - len(todo)} cached, {len(todo)} to run -> {path}", flush=True)
+        prefill_name = (prefill + (f"+lora:{settings['prefill_lora']}" if settings.get("prefill_lora") else "")
+                        if cfg else None)
+        # only this arm's models stay resident (the auto batch size assumes exactly these)
+        for name in [n for n in models if n not in {gen_name, prefill_name}]:
+            del models[name]
+        torch.cuda.empty_cache()
+
+        tok_only = load_tokenizer(gen_name.split("+")[0])
+        with_ctx = arm not in ("Bq", "Aq")
+        pad_all = max(len(build_ids(tok_only, it, with_context=with_ctx, thinking=bench.thinking)[0])
+                      for it in all_items)
+
+        def batch_for(mx: int) -> int:
+            if batch == "auto":
+                return auto_batch(gen_name, prefill_name, pad_to=pad_all, max_new=mx, gpu_bytes=gpu_bytes)
+            return int(batch)
+
+        def path_for(st: dict[str, Any]) -> tuple[Path, dict[str, Any], int]:
+            nb = batch_for(st["max_new"])
+            if native:
+                ns = {**native_settings(st, model=gen_name), "batch": nb}
+                return native_results_path(bench_name, gen_name, ns), ns, nb
+            return results_path(bench_name, prefill, decode, arm, st), st, nb
+
+        first_settings = {**settings, "max_new": retry_oob_from} if retry_oob_from is not None else settings
+        first_path, first_key, first_nb = path_for(first_settings)
+        if native and not first_path.exists():  # keep the former pair-keyed native results readable
+            legacy = results_path(bench_name, prefill, decode, arm, first_settings)
+            if legacy.exists() and first_nb == 16:  # the former default batch (not recorded in the old settings)
+                first_path.parent.mkdir(parents=True, exist_ok=True)
+                rows = [ln for ln in legacy.read_text().splitlines() if ln and "id" in json.loads(ln)]
+                first_path.write_text("\n".join([json.dumps({"settings": first_key, "migrated_from": str(legacy)})]
+                                                 + rows) + "\n")
+                print(f"[reason] migrated {len(rows)} native rows {legacy} -> {first_path}", flush=True)
+        if retry_oob_from is None:
+            path, key, nb, budget_cap = first_path, first_key, first_nb, None
+            have = read_results(path)
+            todo = [it for it in items if it.id not in have]
+        else:
+            first = read_results(first_path, bench, by_id)
+            missing = [it.id for it in items if it.id not in first]
+            if missing:
+                print(f"[reason] WARNING {arm}: {len(missing)} items have no first-pass result at max_new="
+                      f"{retry_oob_from} ({first_path}); they are not retried", flush=True)
+            retry_settings = {**settings, "retry_of_max_new": retry_oob_from, "context_cap": CONTEXT_CAP}
+            path, key, nb = path_for(retry_settings)
+            budget_cap = max_new
+            have = read_results(path)
+            todo = [it for it in items if first.get(it.id, {}).get("outcome") == "out_of_budget" and it.id not in have]
+        print(f"[reason] {bench_name} {arm}: batch {nb}, {len(items) - len(todo)} done/not needed, {len(todo)} to run "
+              f"-> {path}", flush=True)
         if todo:
             path.parent.mkdir(parents=True, exist_ok=True)
             if not path.exists():
-                path.write_text(json.dumps({"settings": settings}) + "\n")
+                path.write_text(json.dumps({"settings": key, "batch": nb}) + "\n")
+            else:
+                head = json.loads(path.read_text().splitlines()[0])
+                if "batch" in head and int(head["batch"]) != nb:
+                    raise SystemExit(f"{path} was generated at batch {head['batch']}, this run would use {nb}: the "
+                                     "batch size is part of the sampling stream -- rerun with --batch "
+                                     f"{head['batch']}")
             gm, tok, trope = model(gen_name)
             stop = {tok.convert_tokens_to_ids("<|im_end|>"), tok.convert_tokens_to_ids("<|endoftext|>")}
             prepared = []
             for it in todo:
-                ids, split = build_ids(tok, it, with_context=arm not in ("Bq", "Aq"), thinking=bench.thinking)
+                ids, split = build_ids(tok, it, with_context=with_ctx, thinking=bench.thinking)
                 prepared.append((it, ids, split))
             # Keep the benchmark's (hashed) item order so a PARTIAL run is an unbiased sample; sort by length only
             # inside windows of 4 batches (less padding) -- a global length sort made partial runs = shortest items.
-            win = 4 * batch
+            win = 4 * nb
             prepared = [x for w in range(0, len(prepared), win) for x in sorted(prepared[w:w + win], key=lambda x: len(x[1]))]
             pad_to = max(len(x[1]) for x in prepared)  # one cache shape for every batch -> one compile
-            for b0 in range(0, len(prepared), batch):
-                chunk = prepared[b0:b0 + batch]
+            for b0 in range(0, len(prepared), nb):
+                chunk = prepared[b0:b0 + nb]
                 t0 = time.time()
-                starts = []
-                for it, ids, split in chunk:
+
+                def start(ids: list[int], split: int) -> tuple[Any, Any]:
                     t = torch.tensor([ids], dtype=torch.long)
                     if cfg:
-                        pm, _, srope = model(prefill + (f"+lora:{settings['prefill_lora']}"
-                                                        if settings.get("prefill_lora") else ""))
+                        pm, _, srope = model(prefill_name)
                         res = arm_mod.run_bridged(pm, gm, artifact, t, bridge="mapped", source_rope=srope,
                                                   target_rope=trope, prefix_len=split,
                                                   key_renorm=bool(settings.get("key_renorm")))
                     else:
                         res = arm_mod.run_native(gm, t)
-                    starts.append((res.logits[0], res.cache))
-                gens = generate_batch(gm, starts, max_new=max_new, stop_ids=stop, seed=seed + b0, prefix_len=pad_to,
-                                      compiled=compiled, sampling=None if bench.thinking else SAMPLING_NOTHINK)
+                    return res.logits[0], res.cache
+
+                starts = [(lambda ids=ids, split=split: start(ids, split)) for _it, ids, split in chunk]
+                budgets = ([min(budget_cap, CONTEXT_CAP - len(ids)) for _it, ids, _s in chunk]
+                           if budget_cap is not None else max_new)
+                gens = generate_batch(gm, starts, max_new=budgets, stop_ids=stop, seed=seed + b0, prefix_len=pad_to,
+                                      compiled=compiled, sampling=None if bench.thinking else SAMPLING_NOTHINK,
+                                      lengths=[len(ids) for _it, ids, _s in chunk], alloc_new=alloc_new)
                 del starts
                 with path.open("a") as f:
-                    for (it, ids, split), (g, fin) in zip(chunk, gens):
+                    for i, ((it, ids, split), (g, fin)) in enumerate(zip(chunk, gens)):
                         text = tok.decode(g, skip_special_tokens=False)
                         pred = bench.extract(final_part(text)) if fin else None
                         think = text.find("</think>")
@@ -462,28 +636,28 @@ def run(bench_name: str, prefill: str, decode: str, arms: list[str], *, examples
                                "looped": (not fin) and is_looping(g),
                                "gen_tokens": len(g), "think_closed": think >= 0,
                                "think_tokens": len(tok.encode(text[:think], add_special_tokens=False)) if think >= 0 else len(g),
-                               "prompt_tokens": len(ids), "context_tokens": split if arm not in ("Bq", "Aq") else 0,
+                               "prompt_tokens": len(ids), "context_tokens": split if with_ctx else 0,
                                "text": text}
+                        if budget_cap is not None:
+                            row["max_new"] = budgets[i]
                         row["outcome"] = outcome(row)
                         row["correct"] = row["outcome"] == "correct"
                         f.write(json.dumps(row, ensure_ascii=False) + "\n")
-                print(f"[reason] {arm} batch {b0 // batch + 1}/{(len(prepared) + batch - 1) // batch}: "
-                      f"{len(chunk)} items, max gen {max(len(g) for g, _ in gens)} tok, {time.time() - t0:.0f}s",
-                      flush=True)
+                print(f"[reason] {arm} batch {b0 // nb + 1}/{(len(prepared) + nb - 1) // nb}: "
+                      f"{len(chunk)} items, max gen {max(len(g) for g, _ in gens)} tok, {time.time() - t0:.0f}s, "
+                      f"peak {torch.cuda.max_memory_allocated(torch.device(device)) / 1e9:.1f} GB", flush=True)
                 torch.cuda.empty_cache()
-        res = read_results(path, bench, {it.id: it for it in items})
-        rows = [res[it.id] for it in items if it.id in res]
-        acc = sum(r["correct"] for r in rows) / max(len(rows), 1)
-        if bench.score is not None:
-            print(f"[reason] {bench_name} {arm}: mean score {sum(r['score'] for r in rows) / max(len(rows), 1):.3f}",
-                  flush=True)
-        fin = sum(r["finished"] for r in rows) / max(len(rows), 1)
-        summary[arm] = acc
-        loop = sum(bool(r.get("looped")) for r in rows) / max(len(rows), 1)
-        print(f"[reason] {bench_name} {arm}: acc {acc:.3f} (n={len(rows)}), finished {fin:.2f}, looped {loop:.2f}, mean gen "
-              f"{sum(r['gen_tokens'] for r in rows) / max(len(rows), 1):.0f} tok", flush=True)
-        counts = {o: sum(r["outcome"] == o for r in rows) for o in OUTCOMES}
-        print(f"[reason] {bench_name} {arm}: outcomes " + ", ".join(f"{o} {n}" for o, n in counts.items()), flush=True)
+        res = read_results(path, bench, by_id)
+        if retry_oob_from is None:
+            rows = [res[it.id] for it in items if it.id in res]
+            summary[arm] = _print_rows(bench, bench_name, arm, rows)
+        else:
+            first = read_results(first_path, bench, by_id)
+            _print_rows(bench, bench_name, arm, [first[it.id] for it in items if it.id in first],
+                        f" [first pass, max_new {retry_oob_from}]")
+            merged = merge_retry({i: r for i, r in first.items() if i in by_id}, res)
+            rows = [merged[it.id] for it in items if it.id in merged]
+            summary[arm] = _print_rows(bench, bench_name, arm, rows, f" [after retry, max_new {max_new}]")
         for r in rows[:show]:  # eyeball the outputs (sanity check)
             print(f"  --- {r['id']} gold={r['gold']!r} pred={r['pred']!r} correct={r['correct']} "
                   f"gen={r['gen_tokens']}\n  {final_part(r['text'])[-400:]!r}", flush=True)
@@ -503,17 +677,26 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--arms", nargs="*", default=[], help="B A Bq Aq")
     ap.add_argument("--cfg", nargs="*", default=[], help="mapper configs (legacy id or rc-<hash>) -> A->B@<cfg> arms")
     ap.add_argument("--examples", type=int, required=True)
-    ap.add_argument("--batch", type=int, default=16)
+    ap.add_argument("--batch", default="16", help="int, or 'auto' (kvt.reason.auto_batch: per model + benchmark)")
     ap.add_argument("--max-new", type=int, default=None)
+    ap.add_argument("--retry-oob-from", type=int, default=None,
+                    help="re-run only the items that were out_of_budget at this max_new, at --max-new (capped by the "
+                         "32k context); stored separately and merged per item")
+    ap.add_argument("--alloc-new", type=int, default=None,
+                    help="size the StaticCache for this many new tokens (>= --max-new): same shapes/tokens as a run "
+                         "at that budget, stopping at --max-new (training traces)")
+    ap.add_argument("--gpu-gb", type=float, default=None, help="GPU size assumed by --batch auto (default: device)")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--device", default="cuda:0")
     ap.add_argument("--no-compile", action="store_true", help="eager per-token forward (no CUDA graphs)")
     ap.add_argument("--key-renorm", action="store_true", help="transfer arms: re-impose B's k_norm invariant (arm.renorm_keys)")
     a = ap.parse_args(argv)
     arms = a.arms + [f"A->B@{c}" for c in a.cfg]
-    print(json.dumps(mod.run(a.bench, a.prefill, a.decode, arms, examples=a.examples, batch=a.batch,
+    batch = a.batch if a.batch == "auto" else int(a.batch)
+    print(json.dumps(mod.run(a.bench, a.prefill, a.decode, arms, examples=a.examples, batch=batch,
                              max_new=a.max_new, seed=a.seed, device=a.device, compiled=not a.no_compile,
-                             key_renorm=a.key_renorm)))
+                             key_renorm=a.key_renorm, retry_oob_from=a.retry_oob_from, alloc_new=a.alloc_new,
+                             gpu_gb=a.gpu_gb)))
     return 0
 
 

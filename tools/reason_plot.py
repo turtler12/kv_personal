@@ -78,9 +78,17 @@ def load(bench: str, pair: str) -> tuple[dict[str, dict[str, dict]], list[str]]:
     by_id = {it.id: it for it in items}
     root = Path(os.environ.get("KVT_REASON_ROOT", Path(os.environ.get("KVT_ROOT", "/workspace/lambda_OT/kvt")) / "reason"))
     out: dict[str, dict[str, dict]] = {}
-    for f in sorted((root / bench / pair.replace("-", "-to-", 1)).glob("*.jsonl")):
+    a_model, b_model = pair.split("-", 1)
+    files = sorted((root / bench / pair.replace("-", "-to-", 1)).glob("*.jsonl"))
+    # native arms are keyed by model since 2026-10-14 (kvt.reason.native_results_path): A/Aq from A's dir, B/Bq from B's
+    files += sorted((root / bench / "native" / a_model).glob("*.jsonl")) + sorted((root / bench / "native" / b_model).glob("*.jsonl"))
+    for f in files:
         settings = json.loads(f.read_text().split("\n", 1)[0])["settings"]
-        arm = settings["arm"]
+        if "native" in settings:
+            letter = "B" if settings["model"] == b_model else "A"
+            arm = letter + ("q" if settings["native"] == "qonly" else "")
+        else:
+            arm = settings["arm"]
         if settings.get("key_renorm") and not arm.startswith("A->B@file:"):
             arm += "+kn"
         rows = R.read_results(f, b, by_id)
@@ -103,7 +111,7 @@ def main() -> int:
 
     ap = argparse.ArgumentParser()
     ap.add_argument("bench")
-    ap.add_argument("--pair", default="1.7B-8B")
+    ap.add_argument("--pair", required=True, help="A-B, e.g. 1.7B-8B or 8B-32B")
     ap.add_argument("--examples", type=int, required=True, help="score the first N items (same for every arm)")
     ap.add_argument("--tag", default="")
     a = ap.parse_args()

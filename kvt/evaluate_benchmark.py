@@ -545,7 +545,7 @@ def evaluate_benchmark(
                 bb_comp = {**base, "arm": "native", "model_id": target_pin.model_id,
                            "model_rev": target_pin.revision}
                 bb_key = cache_mod.make_key(bb_comp)
-                bb = bb_store.get(bb_key)
+                bb = bb_store.get_fresh(bb_key)  # natives may be filled concurrently (native_eval)
                 lat = None
                 if bb is None or timing_needed(bb_lat, bb_comp):
                     warmup()
@@ -562,7 +562,7 @@ def evaluate_benchmark(
                 aa_comp = {**base, "arm": "native", "model_id": source_pin.model_id,
                            "model_rev": source_pin.revision}
                 aa_key = cache_mod.make_key(aa_comp)
-                aa = aa_store.get(aa_key)
+                aa = aa_store.get_fresh(aa_key)
                 lat = None
                 if aa is None or (aa.get("correct") is not None and timing_needed(aa_lat, aa_comp)):
                     warmup()

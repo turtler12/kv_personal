@@ -49,7 +49,7 @@ def main(argv: list[str] | None = None) -> int:
                 if row.context is not None:
                     comp["prefill"] = _AMORTIZED
                 key = cache_mod.make_key(comp)
-                val = store.get(key)
+                val = store.get_fresh(key)  # another worker may have scored it meanwhile
                 if val is None:
                     val = _native_result(model, tok, row, prefixes, "A")
                     store.put(key, comp, val)
