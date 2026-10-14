@@ -1,0 +1,7 @@
+{
+  "evidence_files_verified": 123,
+  "documentation_links_checked": 148,
+  "files_scanned_for_known_secret_patterns": 40,
+  "errors": [],
+  "note": "Bounded known-pattern scan; no model execution or large-checkpoint integrity validation performed."
+}

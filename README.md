@@ -4,10 +4,18 @@ Standalone home for the KV-cache research extracted from
 [TrustRouter](https://github.com/TrustAI-Inc/trustrouter) at commit
 `977c88a574c5f69522e9ede1847453274dd31bf4`.
 
-This folder contains the complete research track: plans and runbooks, Qwen3
+This folder contains the retained research track: plans and runbooks, Qwen3
 transfer configurations, deterministic and real-checkpoint implementations,
 tests, raw results, reports, generated graph data, PNG/SVG figures, and the
 isolated CUDA environment definition.
+
+## Research progress and retained results
+
+Before a new experiment, read [Experiment progress](docs/EXPERIMENT_PROGRESS.md).
+It links measured results, intermediate failures, evidence files and the next
+unresolved questions across the research campaigns. The [surviving-file inventory](results/research-memory-20261014/README.md)
+distinguishes Git-tracked evidence from local bulk artifacts and records the
+October 14 GPU cleanup boundary.
 
 ## Layout
 

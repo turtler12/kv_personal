@@ -1,0 +1,403 @@
+{
+  "8776/api/health": {
+    "status": "ready",
+    "ready": true,
+    "error": null,
+    "loaded_models": [
+      "qwen3-32b",
+      "qwen3-8b"
+    ],
+    "sessions": 0,
+    "cache_bytes": 0,
+    "loaded_mappers": [],
+    "telemetry": {
+      "qwen3-8b": {
+        "prefill_tokens": 240013,
+        "transfer_native_tokens": 0,
+        "transfer_refresh_tokens": 0,
+        "decode_forward_tokens": 118549
+      },
+      "qwen3-32b": {
+        "prefill_tokens": 240013,
+        "transfer_native_tokens": 0,
+        "transfer_refresh_tokens": 0,
+        "decode_forward_tokens": 90869
+      }
+    }
+  },
+  "8776/api/models": {
+    "models": [
+      {
+        "id": "qwen3-8b",
+        "alias": "qwen3-8b",
+        "label": "Qwen3 8B \u00b7 prefill",
+        "model_id": "Qwen/Qwen3-8B",
+        "revision": "b968826d9c46dd6066d109eabc6255188de91218",
+        "device": "cuda:0",
+        "device_map": null,
+        "loaded": true
+      },
+      {
+        "id": "qwen3-32b",
+        "alias": "qwen3-32b",
+        "label": "Qwen3 32B \u00b7 decode",
+        "model_id": "Qwen/Qwen3-32B",
+        "revision": "9216db5781bf21249d130ec9da846c4624c16137",
+        "device": "cuda:1",
+        "device_map": {
+          "model.embed_tokens": 1,
+          "model.rotary_emb": 1,
+          "model.layers.0": 1,
+          "model.layers.1": 1,
+          "model.layers.2": 1,
+          "model.layers.3": 1,
+          "model.layers.4": 1,
+          "model.layers.5": 1,
+          "model.layers.6": 1,
+          "model.layers.7": 1,
+          "model.layers.8": 1,
+          "model.layers.9": 1,
+          "model.layers.10": 1,
+          "model.layers.11": 1,
+          "model.layers.12": 1,
+          "model.layers.13": 1,
+          "model.layers.14": 1,
+          "model.layers.15": 1,
+          "model.layers.16": 1,
+          "model.layers.17": 1,
+          "model.layers.18": 1,
+          "model.layers.19": 1,
+          "model.layers.20": 1,
+          "model.layers.21": 1,
+          "model.layers.22": 1,
+          "model.layers.23": 1,
+          "model.layers.24": 1,
+          "model.layers.25": 1,
+          "model.layers.26": 1,
+          "model.layers.27": 1,
+          "model.layers.28": 1,
+          "model.layers.29": 1,
+          "model.layers.30": 1,
+          "model.layers.31": 1,
+          "model.layers.32": 2,
+          "model.layers.33": 2,
+          "model.layers.34": 2,
+          "model.layers.35": 2,
+          "model.layers.36": 2,
+          "model.layers.37": 2,
+          "model.layers.38": 2,
+          "model.layers.39": 2,
+          "model.layers.40": 2,
+          "model.layers.41": 2,
+          "model.layers.42": 2,
+          "model.layers.43": 2,
+          "model.layers.44": 2,
+          "model.layers.45": 2,
+          "model.layers.46": 2,
+          "model.layers.47": 2,
+          "model.layers.48": 2,
+          "model.layers.49": 2,
+          "model.layers.50": 2,
+          "model.layers.51": 2,
+          "model.layers.52": 2,
+          "model.layers.53": 2,
+          "model.layers.54": 2,
+          "model.layers.55": 2,
+          "model.layers.56": 2,
+          "model.layers.57": 2,
+          "model.layers.58": 2,
+          "model.layers.59": 2,
+          "model.layers.60": 2,
+          "model.layers.61": 2,
+          "model.layers.62": 2,
+          "model.layers.63": 2,
+          "model.norm": 2,
+          "lm_head": 2
+        },
+        "loaded": true
+      }
+    ],
+    "transfer_modes": [
+      "direct",
+      "refresh",
+      "mapped",
+      "native"
+    ],
+    "mapped_edges": [
+      {
+        "source": "qwen3-8b",
+        "target": "qwen3-32b",
+        "loaded": false
+      }
+    ],
+    "thinking_default": "closed_think_short_answer"
+  },
+  "8777/api/health": {
+    "status": "ready",
+    "ready": true,
+    "error": null,
+    "loaded_models": [
+      "qwen3-32b",
+      "qwen3-8b"
+    ],
+    "sessions": 0,
+    "cache_bytes": 0,
+    "loaded_mappers": [],
+    "telemetry": {
+      "qwen3-8b": {
+        "prefill_tokens": 0,
+        "transfer_native_tokens": 0,
+        "transfer_refresh_tokens": 0,
+        "decode_forward_tokens": 0
+      },
+      "qwen3-32b": {
+        "prefill_tokens": 476,
+        "transfer_native_tokens": 0,
+        "transfer_refresh_tokens": 0,
+        "decode_forward_tokens": 64322
+      }
+    }
+  },
+  "8777/api/models": {
+    "models": [
+      {
+        "id": "qwen3-8b",
+        "alias": "qwen3-8b",
+        "label": "Qwen3 8B CPU source",
+        "model_id": "Qwen/Qwen3-8B",
+        "revision": "b968826d9c46dd6066d109eabc6255188de91218",
+        "device": "cpu",
+        "device_map": null,
+        "loaded": true
+      },
+      {
+        "id": "qwen3-32b",
+        "alias": "qwen3-32b",
+        "label": "Qwen3 32B no-context target",
+        "model_id": "Qwen/Qwen3-32B",
+        "revision": "9216db5781bf21249d130ec9da846c4624c16137",
+        "device": "cuda:0",
+        "device_map": null,
+        "loaded": true
+      }
+    ],
+    "transfer_modes": [
+      "direct",
+      "refresh",
+      "mapped",
+      "native"
+    ],
+    "mapped_edges": [],
+    "thinking_default": "closed_think_short_answer"
+  },
+  "8780/api/health": {
+    "status": "ready",
+    "ready": true,
+    "error": null,
+    "loaded_models": [
+      "qwen3-32b",
+      "qwen3-8b"
+    ],
+    "sessions": 20,
+    "cache_bytes": 1452130304,
+    "loaded_mappers": [
+      "qwen3-8b->qwen3-32b"
+    ],
+    "telemetry": {
+      "qwen3-8b": {
+        "prefill_tokens": 6230,
+        "transfer_native_tokens": 0,
+        "transfer_refresh_tokens": 0,
+        "decode_forward_tokens": 23
+      },
+      "qwen3-32b": {
+        "prefill_tokens": 0,
+        "transfer_native_tokens": 10199,
+        "transfer_refresh_tokens": 69,
+        "decode_forward_tokens": 2424
+      }
+    }
+  },
+  "8780/api/models": {
+    "models": [
+      {
+        "id": "qwen3-8b",
+        "alias": "qwen3-8b",
+        "label": "Qwen3 8B \u00b7 prefill",
+        "model_id": "Qwen/Qwen3-8B",
+        "revision": "b968826d9c46dd6066d109eabc6255188de91218",
+        "device": "cuda:0",
+        "device_map": null,
+        "loaded": true
+      },
+      {
+        "id": "qwen3-32b",
+        "alias": "qwen3-32b",
+        "label": "Qwen3 32B \u00b7 decode",
+        "model_id": "Qwen/Qwen3-32B",
+        "revision": "9216db5781bf21249d130ec9da846c4624c16137",
+        "device": "cuda:1",
+        "device_map": {
+          "model.embed_tokens": 1,
+          "model.rotary_emb": 1,
+          "model.layers.0": 1,
+          "model.layers.1": 1,
+          "model.layers.2": 1,
+          "model.layers.3": 1,
+          "model.layers.4": 1,
+          "model.layers.5": 1,
+          "model.layers.6": 1,
+          "model.layers.7": 1,
+          "model.layers.8": 1,
+          "model.layers.9": 1,
+          "model.layers.10": 1,
+          "model.layers.11": 1,
+          "model.layers.12": 1,
+          "model.layers.13": 1,
+          "model.layers.14": 1,
+          "model.layers.15": 1,
+          "model.layers.16": 1,
+          "model.layers.17": 1,
+          "model.layers.18": 1,
+          "model.layers.19": 1,
+          "model.layers.20": 1,
+          "model.layers.21": 1,
+          "model.layers.22": 1,
+          "model.layers.23": 1,
+          "model.layers.24": 1,
+          "model.layers.25": 1,
+          "model.layers.26": 1,
+          "model.layers.27": 1,
+          "model.layers.28": 1,
+          "model.layers.29": 1,
+          "model.layers.30": 1,
+          "model.layers.31": 1,
+          "model.layers.32": 2,
+          "model.layers.33": 2,
+          "model.layers.34": 2,
+          "model.layers.35": 2,
+          "model.layers.36": 2,
+          "model.layers.37": 2,
+          "model.layers.38": 2,
+          "model.layers.39": 2,
+          "model.layers.40": 2,
+          "model.layers.41": 2,
+          "model.layers.42": 2,
+          "model.layers.43": 2,
+          "model.layers.44": 2,
+          "model.layers.45": 2,
+          "model.layers.46": 2,
+          "model.layers.47": 2,
+          "model.layers.48": 2,
+          "model.layers.49": 2,
+          "model.layers.50": 2,
+          "model.layers.51": 2,
+          "model.layers.52": 2,
+          "model.layers.53": 2,
+          "model.layers.54": 2,
+          "model.layers.55": 2,
+          "model.layers.56": 2,
+          "model.layers.57": 2,
+          "model.layers.58": 2,
+          "model.layers.59": 2,
+          "model.layers.60": 2,
+          "model.layers.61": 2,
+          "model.layers.62": 2,
+          "model.layers.63": 2,
+          "model.norm": 2,
+          "lm_head": 2
+        },
+        "loaded": true
+      }
+    ],
+    "transfer_modes": [
+      "direct",
+      "refresh",
+      "mapped",
+      "native"
+    ],
+    "mapped_edges": [
+      {
+        "source": "qwen3-8b",
+        "target": "qwen3-32b",
+        "loaded": true
+      }
+    ],
+    "thinking_default": "closed_think_short_answer"
+  },
+  "deepseek-gateway": "Restart=always\nMainPID=2259843\nUnitFileState=enabled\n",
+  "onetriangle-backend": "Restart=on-failure\nMainPID=3724143\nUnitFileState=enabled\n",
+  "onetriangle-frontend": "Restart=on-failure\nMainPID=3724216\nUnitFileState=enabled\n",
+  "video-worker-tunnel": "Restart=always\nMainPID=1237381\nUnitFileState=enabled\n",
+  "cloudflared-deepseek-api": "Restart=always\nMainPID=516607\nUnitFileState=enabled\n",
+  "progress_second": {
+    "time": 1792005756.9670894,
+    "phase": "evaluating",
+    "source": "Qwen/Qwen3-4B",
+    "target": "Qwen/Qwen3-14B",
+    "benchmark": "arc_challenge",
+    "row": 311,
+    "total": 1172
+  },
+  "pair_events": [
+    {
+      "index": 0,
+      "pair": "qwen3-8b-to-4b",
+      "phase": "pair-launching",
+      "time": 1791506864.7971275
+    },
+    {
+      "index": 0,
+      "pair": "qwen3-8b-to-4b",
+      "phase": "pair-launching",
+      "time": 1791596837.8469343
+    },
+    {
+      "index": 0,
+      "pair": "qwen3-8b-to-4b",
+      "phase": "pair-launching",
+      "time": 1791596992.0186193
+    },
+    {
+      "index": 0,
+      "pair": "qwen3-8b-to-4b",
+      "phase": "pair-launching",
+      "time": 1791597483.911374
+    },
+    {
+      "index": 0,
+      "pair": "qwen3-8b-to-4b",
+      "phase": "pair-complete",
+      "time": 1791741128.2146888
+    },
+    {
+      "index": 1,
+      "pair": "qwen3-4b-to-8b",
+      "phase": "pair-launching",
+      "time": 1791741128.2158864
+    },
+    {
+      "index": 1,
+      "pair": "qwen3-4b-to-8b",
+      "phase": "pair-complete",
+      "time": 1791980941.1918266
+    },
+    {
+      "index": 2,
+      "pair": "qwen3-4b-to-14b",
+      "phase": "pair-launching",
+      "time": 1791980941.193338
+    }
+  ],
+  "training_top_sample": [
+    "paired-capture-contexts.json",
+    "coverage.json",
+    "capture-manifest.json",
+    "models.json",
+    "DONE.json",
+    "ridge-fit.json",
+    "training-policy.json",
+    "checkpoints",
+    "captures"
+  ]
+}

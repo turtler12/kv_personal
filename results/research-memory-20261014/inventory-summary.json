@@ -1,0 +1,539 @@
+{
+  "created_utc": "2026-10-14T20:03:53.350654+00:00",
+  "scope": "Regular files beneath results/; archive itself, environment/cache dirs and symlinks excluded. File contents and checkpoint loadability not verified.",
+  "not_a_backup": true,
+  "files": 53887,
+  "bytes": 256759560994,
+  "git_counts": {
+    "ignored_local_only_files": 24668,
+    "ignored_local_only_bytes": 246472691860,
+    "tracked_files": 26698,
+    "tracked_bytes": 9777561313,
+    "untracked_local_only_files": 2521,
+    "untracked_local_only_bytes": 509307821
+  },
+  "campaigns": {
+    ".DS_Store": {
+      "files": 1,
+      "bytes": 10244,
+      "tensor_or_checkpoint_files": 0,
+      "tensor_or_checkpoint_bytes": 0
+    },
+    "abc-frontier-20260916": {
+      "files": 3,
+      "bytes": 118066,
+      "tensor_or_checkpoint_files": 0,
+      "tensor_or_checkpoint_bytes": 0
+    },
+    "benchmark-quality-latency-20261006": {
+      "files": 14,
+      "bytes": 1266166,
+      "tensor_or_checkpoint_files": 0,
+      "tensor_or_checkpoint_bytes": 0
+    },
+    "best-results-summary-20260817": {
+      "files": 6,
+      "bytes": 110523,
+      "tensor_or_checkpoint_files": 0,
+      "tensor_or_checkpoint_bytes": 0
+    },
+    "cache-alignment-optimization-20260928": {
+      "files": 20644,
+      "bytes": 12541584837,
+      "tensor_or_checkpoint_files": 20496,
+      "tensor_or_checkpoint_bytes": 12498162728
+    },
+    "cross-family-20260925": {
+      "files": 1558,
+      "bytes": 64831061132,
+      "tensor_or_checkpoint_files": 188,
+      "tensor_or_checkpoint_bytes": 47851081636
+    },
+    "cross-family-alignment-fix-20261012": {
+      "files": 19,
+      "bytes": 9283760,
+      "tensor_or_checkpoint_files": 0,
+      "tensor_or_checkpoint_bytes": 0
+    },
+    "cross-family-long-context-training-20261009": {
+      "files": 689,
+      "bytes": 63691113,
+      "tensor_or_checkpoint_files": 0,
+      "tensor_or_checkpoint_bytes": 0
+    },
+    "cross-family-scale-20261001": {
+      "files": 215,
+      "bytes": 44934396,
+      "tensor_or_checkpoint_files": 0,
+      "tensor_or_checkpoint_bytes": 0
+    },
+    "cross-family-scale72-20261003": {
+      "files": 2434,
+      "bytes": 606518055,
+      "tensor_or_checkpoint_files": 0,
+      "tensor_or_checkpoint_bytes": 0
+    },
+    "cross-family-sparse-20261002": {
+      "files": 42,
+      "bytes": 37349570,
+      "tensor_or_checkpoint_files": 0,
+      "tensor_or_checkpoint_bytes": 0
+    },
+    "cross-family-sparse-scale32-20261002": {
+      "files": 62,
+      "bytes": 24223066,
+      "tensor_or_checkpoint_files": 0,
+      "tensor_or_checkpoint_bytes": 0
+    },
+    "cross-family-speed-20261002": {
+      "files": 201,
+      "bytes": 196303907,
+      "tensor_or_checkpoint_files": 0,
+      "tensor_or_checkpoint_bytes": 0
+    },
+    "deepseek-v4-full-kv-transfer-20260906": {
+      "files": 20,
+      "bytes": 375708,
+      "tensor_or_checkpoint_files": 0,
+      "tensor_or_checkpoint_bytes": 0
+    },
+    "deepseek-v4-kv-transfer-20260904": {
+      "files": 150,
+      "bytes": 1213176,
+      "tensor_or_checkpoint_files": 0,
+      "tensor_or_checkpoint_bytes": 0
+    },
+    "deepseek-v4-latency-20260904": {
+      "files": 246,
+      "bytes": 2767309,
+      "tensor_or_checkpoint_files": 0,
+      "tensor_or_checkpoint_bytes": 0
+    },
+    "deepseek-v4-ssm-prefill-20260904": {
+      "files": 31,
+      "bytes": 6116580,
+      "tensor_or_checkpoint_files": 2,
+      "tensor_or_checkpoint_bytes": 1446655
+    },
+    "dense-kv-ablation-20261009": {
+      "files": 41,
+      "bytes": 3171263,
+      "tensor_or_checkpoint_files": 0,
+      "tensor_or_checkpoint_bytes": 0
+    },
+    "dense-ladder-20261008": {
+      "files": 240,
+      "bytes": 28978134,
+      "tensor_or_checkpoint_files": 0,
+      "tensor_or_checkpoint_bytes": 0
+    },
+    "dense-latent-replication-20261008": {
+      "files": 163,
+      "bytes": 1922325,
+      "tensor_or_checkpoint_files": 0,
+      "tensor_or_checkpoint_bytes": 0
+    },
+    "dflash-kv-20260831": {
+      "files": 92,
+      "bytes": 8770332,
+      "tensor_or_checkpoint_files": 0,
+      "tensor_or_checkpoint_bytes": 0
+    },
+    "figures": {
+      "files": 23,
+      "bytes": 795835,
+      "tensor_or_checkpoint_files": 0,
+      "tensor_or_checkpoint_bytes": 0
+    },
+    "four-model-communication-20260926": {
+      "files": 18653,
+      "bytes": 155910010964,
+      "tensor_or_checkpoint_files": 2386,
+      "tensor_or_checkpoint_bytes": 146028845802
+    },
+    "github-main-sync-20261006": {
+      "files": 3,
+      "bytes": 4937050,
+      "tensor_or_checkpoint_files": 0,
+      "tensor_or_checkpoint_bytes": 0
+    },
+    "gpu-audit-20261013": {
+      "files": 23,
+      "bytes": 127940,
+      "tensor_or_checkpoint_files": 0,
+      "tensor_or_checkpoint_bytes": 0
+    },
+    "gpu-audit-20261014T1920Z": {
+      "files": 32,
+      "bytes": 967734,
+      "tensor_or_checkpoint_files": 0,
+      "tensor_or_checkpoint_bytes": 0
+    },
+    "gpu-cleanup-20261014": {
+      "files": 47,
+      "bytes": 707589,
+      "tensor_or_checkpoint_files": 0,
+      "tensor_or_checkpoint_bytes": 0
+    },
+    "gpu-inventory-20261003T0520Z.json": {
+      "files": 1,
+      "bytes": 16675,
+      "tensor_or_checkpoint_files": 0,
+      "tensor_or_checkpoint_bytes": 0
+    },
+    "kv-mapper-domain-ablation-20261006": {
+      "files": 195,
+      "bytes": 9635885,
+      "tensor_or_checkpoint_files": 0,
+      "tensor_or_checkpoint_bytes": 0
+    },
+    "kv-transfer": {
+      "files": 1255,
+      "bytes": 1649147952,
+      "tensor_or_checkpoint_files": 117,
+      "tensor_or_checkpoint_bytes": 1565037951
+    },
+    "kv-transfer-speculative-20260830": {
+      "files": 482,
+      "bytes": 85017416,
+      "tensor_or_checkpoint_files": 1,
+      "tensor_or_checkpoint_bytes": 67633616
+    },
+    "kv_transfer_adaptive_k_20260810T001700Z": {
+      "files": 16,
+      "bytes": 1193020,
+      "tensor_or_checkpoint_files": 0,
+      "tensor_or_checkpoint_bytes": 0
+    },
+    "kv_transfer_full_feedback_recheck_20260809.json": {
+      "files": 1,
+      "bytes": 8557,
+      "tensor_or_checkpoint_files": 0,
+      "tensor_or_checkpoint_bytes": 0
+    },
+    "kv_transfer_full_feedback_recheck_20260809.json.sha256": {
+      "files": 1,
+      "bytes": 114,
+      "tensor_or_checkpoint_files": 0,
+      "tensor_or_checkpoint_bytes": 0
+    },
+    "kv_transfer_h100_20260809T084345Z": {
+      "files": 49,
+      "bytes": 710015,
+      "tensor_or_checkpoint_files": 0,
+      "tensor_or_checkpoint_bytes": 0
+    },
+    "kv_transfer_h100_report.md": {
+      "files": 1,
+      "bytes": 9479,
+      "tensor_or_checkpoint_files": 0,
+      "tensor_or_checkpoint_bytes": 0
+    },
+    "kv_transfer_k4_failure_analysis.md": {
+      "files": 1,
+      "bytes": 10151,
+      "tensor_or_checkpoint_files": 0,
+      "tensor_or_checkpoint_bytes": 0
+    },
+    "kv_transfer_k4_fp64_lambda0p01_20260809T211600Z": {
+      "files": 51,
+      "bytes": 1926085,
+      "tensor_or_checkpoint_files": 0,
+      "tensor_or_checkpoint_bytes": 0
+    },
+    "kv_transfer_k4_fp64_lambda10_20260809T213800Z": {
+      "files": 53,
+      "bytes": 1980764,
+      "tensor_or_checkpoint_files": 0,
+      "tensor_or_checkpoint_bytes": 0
+    },
+    "kv_transfer_k4_h100_20260809T181600Z": {
+      "files": 54,
+      "bytes": 2000854,
+      "tensor_or_checkpoint_files": 0,
+      "tensor_or_checkpoint_bytes": 0
+    },
+    "kv_transfer_k4_h100_report.md": {
+      "files": 1,
+      "bytes": 5158,
+      "tensor_or_checkpoint_files": 0,
+      "tensor_or_checkpoint_bytes": 0
+    },
+    "kv_transfer_k4_lambda10_analysis.json": {
+      "files": 1,
+      "bytes": 3956,
+      "tensor_or_checkpoint_files": 0,
+      "tensor_or_checkpoint_bytes": 0
+    },
+    "kv_transfer_k4_lambda10_analysis.json.sha256": {
+      "files": 1,
+      "bytes": 104,
+      "tensor_or_checkpoint_files": 0,
+      "tensor_or_checkpoint_bytes": 0
+    },
+    "kv_transfer_k4_lambda10_analysis.md": {
+      "files": 1,
+      "bytes": 2603,
+      "tensor_or_checkpoint_files": 0,
+      "tensor_or_checkpoint_bytes": 0
+    },
+    "kv_transfer_k4_lambda10_analysis.md.sha256": {
+      "files": 1,
+      "bytes": 102,
+      "tensor_or_checkpoint_files": 0,
+      "tensor_or_checkpoint_bytes": 0
+    },
+    "kv_transfer_k4_lambda1_selection_20260809T185500Z": {
+      "files": 65,
+      "bytes": 1948927,
+      "tensor_or_checkpoint_files": 0,
+      "tensor_or_checkpoint_bytes": 0
+    },
+    "kv_transfer_k4_lambda_grid_20260809T213800Z": {
+      "files": 10,
+      "bytes": 15796,
+      "tensor_or_checkpoint_files": 0,
+      "tensor_or_checkpoint_bytes": 0
+    },
+    "kv_transfer_local_checkpoint_report.md": {
+      "files": 1,
+      "bytes": 6954,
+      "tensor_or_checkpoint_files": 0,
+      "tensor_or_checkpoint_bytes": 0
+    },
+    "kv_transfer_poc_traceability.md": {
+      "files": 1,
+      "bytes": 18635,
+      "tensor_or_checkpoint_files": 0,
+      "tensor_or_checkpoint_bytes": 0
+    },
+    "larger-model-latency-20260903": {
+      "files": 40,
+      "bytes": 1548911,
+      "tensor_or_checkpoint_files": 0,
+      "tensor_or_checkpoint_bytes": 0
+    },
+    "llama-8b-to-70b-kv-transfer": {
+      "files": 92,
+      "bytes": 246360071,
+      "tensor_or_checkpoint_files": 0,
+      "tensor_or_checkpoint_bytes": 0
+    },
+    "local-rollout-judge-20260815T024900Z": {
+      "files": 11,
+      "bytes": 2522786432,
+      "tensor_or_checkpoint_files": 0,
+      "tensor_or_checkpoint_bytes": 0
+    },
+    "minitron-llama-blog-20260819T000500Z": {
+      "files": 67,
+      "bytes": 39012618,
+      "tensor_or_checkpoint_files": 0,
+      "tensor_or_checkpoint_bytes": 0
+    },
+    "minitron-llama-four-way-20260818T012200Z": {
+      "files": 1408,
+      "bytes": 4982348902,
+      "tensor_or_checkpoint_files": 147,
+      "tensor_or_checkpoint_bytes": 4507163444
+    },
+    "omx-runtime-repair-20261011": {
+      "files": 4,
+      "bytes": 8203,
+      "tensor_or_checkpoint_files": 0,
+      "tensor_or_checkpoint_bytes": 0
+    },
+    "onetriangle-inference-endpoint-20261007": {
+      "files": 163,
+      "bytes": 8622994,
+      "tensor_or_checkpoint_files": 0,
+      "tensor_or_checkpoint_bytes": 0
+    },
+    "onetriangle-model-images-20261010": {
+      "files": 129,
+      "bytes": 13229190,
+      "tensor_or_checkpoint_files": 0,
+      "tensor_or_checkpoint_bytes": 0
+    },
+    "onetriangle-qwen-generalization-20261004": {
+      "files": 189,
+      "bytes": 1158292163,
+      "tensor_or_checkpoint_files": 0,
+      "tensor_or_checkpoint_bytes": 0
+    },
+    "onetriangle-qwen-natural-20261005": {
+      "files": 78,
+      "bytes": 22727821,
+      "tensor_or_checkpoint_files": 0,
+      "tensor_or_checkpoint_bytes": 0
+    },
+    "onetriangle-qwen-studio-20261003": {
+      "files": 114,
+      "bytes": 6817864307,
+      "tensor_or_checkpoint_files": 3,
+      "tensor_or_checkpoint_bytes": 6755469353
+    },
+    "paper-replication-20261008": {
+      "files": 220,
+      "bytes": 3846262443,
+      "tensor_or_checkpoint_files": 5,
+      "tensor_or_checkpoint_bytes": 3826436809
+    },
+    "plot-research-status-20260928.py": {
+      "files": 1,
+      "bytes": 11048,
+      "tensor_or_checkpoint_files": 0,
+      "tensor_or_checkpoint_bytes": 0
+    },
+    "prefill_big_decode_small": {
+      "files": 60,
+      "bytes": 16622947,
+      "tensor_or_checkpoint_files": 0,
+      "tensor_or_checkpoint_bytes": 0
+    },
+    "production-fastest-model-integration-validation.json": {
+      "files": 1,
+      "bytes": 2429,
+      "tensor_or_checkpoint_files": 0,
+      "tensor_or_checkpoint_bytes": 0
+    },
+    "production-fastest-model-plan-validation.json": {
+      "files": 1,
+      "bytes": 761,
+      "tensor_or_checkpoint_files": 0,
+      "tensor_or_checkpoint_bytes": 0
+    },
+    "public-benchmarks-20261012": {
+      "files": 36,
+      "bytes": 13151796,
+      "tensor_or_checkpoint_files": 0,
+      "tensor_or_checkpoint_bytes": 0
+    },
+    "qwen-ministral-long-context-20261007": {
+      "files": 2945,
+      "bytes": 756716675,
+      "tensor_or_checkpoint_files": 288,
+      "tensor_or_checkpoint_bytes": 151449120
+    },
+    "qwen3-30b-legacy-ridge-residual-scale-summary": {
+      "files": 20,
+      "bytes": 765274,
+      "tensor_or_checkpoint_files": 0,
+      "tensor_or_checkpoint_bytes": 0
+    },
+    "qwen3-30b-rollout-nn-results.png": {
+      "files": 1,
+      "bytes": 447271,
+      "tensor_or_checkpoint_files": 0,
+      "tensor_or_checkpoint_bytes": 0
+    },
+    "qwen3-4b-ridge-rollout-matched-step.png": {
+      "files": 1,
+      "bytes": 249739,
+      "tensor_or_checkpoint_files": 0,
+      "tensor_or_checkpoint_bytes": 0
+    },
+    "qwen3-8b-to-32b-20260819T030800Z": {
+      "files": 102,
+      "bytes": 80756102,
+      "tensor_or_checkpoint_files": 3,
+      "tensor_or_checkpoint_bytes": 77361029
+    },
+    "qwen3-latency-quality-frontier-20260831": {
+      "files": 12,
+      "bytes": 709706,
+      "tensor_or_checkpoint_files": 0,
+      "tensor_or_checkpoint_bytes": 0
+    },
+    "raw": {
+      "files": 2,
+      "bytes": 37776,
+      "tensor_or_checkpoint_files": 0,
+      "tensor_or_checkpoint_bytes": 0
+    },
+    "recent_experiment_summary": {
+      "files": 13,
+      "bytes": 773299,
+      "tensor_or_checkpoint_files": 0,
+      "tensor_or_checkpoint_bytes": 0
+    },
+    "research-status-20260928T180111Z": {
+      "files": 3,
+      "bytes": 488975,
+      "tensor_or_checkpoint_files": 0,
+      "tensor_or_checkpoint_bytes": 0
+    },
+    "research-status-20260928T180146Z": {
+      "files": 3,
+      "bytes": 490804,
+      "tensor_or_checkpoint_files": 0,
+      "tensor_or_checkpoint_bytes": 0
+    },
+    "research-status-20260928T180219Z": {
+      "files": 3,
+      "bytes": 490836,
+      "tensor_or_checkpoint_files": 0,
+      "tensor_or_checkpoint_bytes": 0
+    },
+    "safety-ttft-20260903": {
+      "files": 16,
+      "bytes": 235756,
+      "tensor_or_checkpoint_files": 0,
+      "tensor_or_checkpoint_bytes": 0
+    },
+    "tinyllama-qwen-figure-20260930": {
+      "files": 15,
+      "bytes": 1564841,
+      "tensor_or_checkpoint_files": 0,
+      "tensor_or_checkpoint_bytes": 0
+    },
+    "toy_fix_validation": {
+      "files": 5,
+      "bytes": 396978,
+      "tensor_or_checkpoint_files": 0,
+      "tensor_or_checkpoint_bytes": 0
+    },
+    "toy_kv_transfer_figures": {
+      "files": 5,
+      "bytes": 395975,
+      "tensor_or_checkpoint_files": 0,
+      "tensor_or_checkpoint_bytes": 0
+    },
+    "toy_layer_divergence_analysis": {
+      "files": 8,
+      "bytes": 429197,
+      "tensor_or_checkpoint_files": 0,
+      "tensor_or_checkpoint_bytes": 0
+    },
+    "transfer-iteration-20261011": {
+      "files": 41,
+      "bytes": 6009545,
+      "tensor_or_checkpoint_files": 0,
+      "tensor_or_checkpoint_bytes": 0
+    },
+    "ultravox-70b-to-1b-audio-20260830": {
+      "files": 9,
+      "bytes": 246669,
+      "tensor_or_checkpoint_files": 0,
+      "tensor_or_checkpoint_bytes": 0
+    },
+    "ultravox-70b-to-8b-audio-20260830": {
+      "files": 121,
+      "bytes": 137258217,
+      "tensor_or_checkpoint_files": 1,
+      "tensor_or_checkpoint_bytes": 133703247
+    },
+    "ultravox-8b-to-1b-audio-20260830": {
+      "files": 19,
+      "bytes": 378046,
+      "tensor_or_checkpoint_files": 0,
+      "tensor_or_checkpoint_bytes": 0
+    },
+    "ultravox-audio-optimization-20260831": {
+      "files": 35,
+      "bytes": 890301,
+      "tensor_or_checkpoint_files": 0,
+      "tensor_or_checkpoint_bytes": 0
+    }
+  }
+}

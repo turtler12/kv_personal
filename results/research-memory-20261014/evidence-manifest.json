@@ -1,0 +1,866 @@
+{
+  "scope": "Selected local evidence only; raw weights/captures are not copied or uploaded. Existing tracked files are referenced in place. New/modified source findings are byte-identical snapshots.",
+  "files": [
+    {
+      "source_path": "DEEPSEEK_V4_KV_TRANSFER_CAMPAIGN.md",
+      "preserved_path": "DEEPSEEK_V4_KV_TRANSFER_CAMPAIGN.md",
+      "bytes": 15047,
+      "sha256": "8253e07d770979f9dfd7f16aff3ddc1def549c930e1158619b61676c22684a9d",
+      "preservation": "reference_existing_git_file"
+    },
+    {
+      "source_path": "LARGE_MODEL_LATENCY_CAMPAIGN.md",
+      "preserved_path": "LARGE_MODEL_LATENCY_CAMPAIGN.md",
+      "bytes": 31884,
+      "sha256": "a772d49c5382e90dc9308b237a662fa1c0ee311b7f197b99212e98c5da11a150",
+      "preservation": "reference_existing_git_file"
+    },
+    {
+      "source_path": "configs/kv-transfer/ultravox-70b-to-1b-audio-latency-protocol.json",
+      "preserved_path": "configs/kv-transfer/ultravox-70b-to-1b-audio-latency-protocol.json",
+      "bytes": 3235,
+      "sha256": "598b2483907a460546991acd021efcf273079b749cd59c0eb1010c1fa2df962d",
+      "preservation": "reference_existing_git_file"
+    },
+    {
+      "source_path": "configs/kv-transfer/ultravox-70b-to-8b-audio-protocol.json",
+      "preserved_path": "configs/kv-transfer/ultravox-70b-to-8b-audio-protocol.json",
+      "bytes": 8594,
+      "sha256": "12dd07ea9544835cf9aed5fc467268c13fe949bc9d468b099d0a3bcfe3cacf9a",
+      "preservation": "reference_existing_git_file"
+    },
+    {
+      "source_path": "configs/kv-transfer/ultravox-8b-to-1b-audio-latency-protocol.json",
+      "preserved_path": "configs/kv-transfer/ultravox-8b-to-1b-audio-latency-protocol.json",
+      "bytes": 4758,
+      "sha256": "c8309e4bc0b47ee8ab399a9d0365443986223d9e90b1333c2246cb606b770df1",
+      "preservation": "reference_existing_git_file"
+    },
+    {
+      "source_path": "docs/dflash-kv-transfer-hybrid-experiments.md",
+      "preserved_path": "docs/dflash-kv-transfer-hybrid-experiments.md",
+      "bytes": 17834,
+      "sha256": "0076c0df81e7c9a59132b7246c4017efce470d81c63cdd093b6b5665765bc6e8",
+      "preservation": "reference_existing_git_file"
+    },
+    {
+      "source_path": "docs/experiment-memory/cross-family-and-model-mesh.md",
+      "preserved_path": "docs/experiment-memory/cross-family-and-model-mesh.md",
+      "bytes": 18178,
+      "sha256": "600170c6846d68c15e5d3510b7ae864cbaf635bcf23f4a6251d5dad5788a915d",
+      "preservation": "new_research_memory_file"
+    },
+    {
+      "source_path": "docs/experiment-memory/ministral-and-replication.md",
+      "preserved_path": "docs/experiment-memory/ministral-and-replication.md",
+      "bytes": 19758,
+      "sha256": "9f94fd5783def9a143a9c3811d246582791958d6649747a5d7b266d41f916034",
+      "preservation": "new_research_memory_file"
+    },
+    {
+      "source_path": "docs/experiment-memory/qwen-audio-and-early-studies.md",
+      "preserved_path": "docs/experiment-memory/qwen-audio-and-early-studies.md",
+      "bytes": 14826,
+      "sha256": "f53be61558608a34656a49e87cb6526fc32eb3477af75721deb9f0f82ba4c43a",
+      "preservation": "new_research_memory_file"
+    },
+    {
+      "source_path": "results/cross-family-20260925/independent-final-audit.md",
+      "preserved_path": "results/cross-family-20260925/independent-final-audit.md",
+      "bytes": 1647,
+      "sha256": "a2443a8dff474dc530ee03ab2865455bcd4403eb85e8a0304349c227d161c606",
+      "preservation": "reference_existing_git_file"
+    },
+    {
+      "source_path": "results/cross-family-20260925/length-sweep-v1/README.md",
+      "preserved_path": "results/cross-family-20260925/length-sweep-v1/README.md",
+      "bytes": 3287,
+      "sha256": "1c4820148e8d0271336569b7601bd7fc9f15a9268cfd5db3171d0eb73000676e",
+      "preservation": "reference_existing_git_file"
+    },
+    {
+      "source_path": "results/cross-family-20260925/selected-result.json",
+      "preserved_path": "results/cross-family-20260925/selected-result.json",
+      "bytes": 1406,
+      "sha256": "837f7b264278fbf70805a3bb268d369630a622ed8bf7da114dabb3c7b79c08c6",
+      "preservation": "reference_existing_git_file"
+    },
+    {
+      "source_path": "results/cross-family-alignment-fix-20261012/RESULTS.md",
+      "preserved_path": "results/cross-family-alignment-fix-20261012/RESULTS.md",
+      "bytes": 2929,
+      "sha256": "90ee10d7f59bf88499fff946d289b967b87147e6364ebe7f86043d2d7c1f114e",
+      "preservation": "reference_existing_git_file"
+    },
+    {
+      "source_path": "results/cross-family-alignment-fix-20261012/preparation-timing/RESULTS.md",
+      "preserved_path": "results/cross-family-alignment-fix-20261012/preparation-timing/RESULTS.md",
+      "bytes": 3410,
+      "sha256": "c83d6c6358772342d95a7e4b10d4e589d70831a18f5f6e8d338dc87e9b216e71",
+      "preservation": "reference_existing_git_file"
+    },
+    {
+      "source_path": "results/cross-family-alignment-fix-20261012/preparation-timing/audit.json",
+      "preserved_path": "results/cross-family-alignment-fix-20261012/preparation-timing/audit.json",
+      "bytes": 645,
+      "sha256": "bcc102ae5404c6d08c773f0e7debde9b5598495f8302611dc346eac1fc77f705",
+      "preservation": "reference_existing_git_file"
+    },
+    {
+      "source_path": "results/cross-family-alignment-fix-20261012/preparation-timing/report.json",
+      "preserved_path": "results/cross-family-alignment-fix-20261012/preparation-timing/report.json",
+      "bytes": 6036,
+      "sha256": "683b95da2268cfbd8a98e9222b1259dbb150c01954d09c5d4048b6291ca05322",
+      "preservation": "reference_existing_git_file"
+    },
+    {
+      "source_path": "results/cross-family-alignment-fix-20261012/replay-report.json",
+      "preserved_path": "results/cross-family-alignment-fix-20261012/replay-report.json",
+      "bytes": 28465,
+      "sha256": "a630f0142ea33e024d78af3e91750e7e6a5b8b65f5909b6bb536b984c45311c7",
+      "preservation": "reference_existing_git_file"
+    },
+    {
+      "source_path": "results/cross-family-long-context-training-20261009/CONTINUATION.md",
+      "preserved_path": "results/cross-family-long-context-training-20261009/CONTINUATION.md",
+      "bytes": 151740,
+      "sha256": "ac08cf7be3b37f2f610685aa79908fd1c21d180f110f31aa8c543735870e9f2a",
+      "preservation": "reference_existing_git_file"
+    },
+    {
+      "source_path": "results/cross-family-long-context-training-20261009/HINGE-TIE-GRADIENT-DIAGNOSIS.md",
+      "preserved_path": "results/cross-family-long-context-training-20261009/HINGE-TIE-GRADIENT-DIAGNOSIS.md",
+      "bytes": 2975,
+      "sha256": "18d43e7825cad0fdff50027502ff5d0c74c4de6cf9dda02578e9a69d362395ae",
+      "preservation": "reference_existing_git_file"
+    },
+    {
+      "source_path": "results/cross-family-long-context-training-20261009/MLP-QUALIFICATION-v1-FAILURE.md",
+      "preserved_path": "results/cross-family-long-context-training-20261009/MLP-QUALIFICATION-v1-FAILURE.md",
+      "bytes": 1419,
+      "sha256": "449e7de5a8ab907a40e5985e40f6d369d70188804deefc61baad1ddfef972b42",
+      "preservation": "reference_existing_git_file"
+    },
+    {
+      "source_path": "results/cross-family-scale72-20261003/ALIGNMENT-IDENTIFIABILITY-RESULTS.md",
+      "preserved_path": "results/cross-family-scale72-20261003/ALIGNMENT-IDENTIFIABILITY-RESULTS.md",
+      "bytes": 2759,
+      "sha256": "4d044344418e45b8b5038fa7b76f912bdff36d327c725bc50d221137bf7b8105",
+      "preservation": "reference_existing_git_file"
+    },
+    {
+      "source_path": "results/cross-family-scale72-20261003/CONTEXT-EXTENSION-RESULTS.md",
+      "preserved_path": "results/cross-family-scale72-20261003/CONTEXT-EXTENSION-RESULTS.md",
+      "bytes": 7664,
+      "sha256": "0bf1aaa231f8ba409593e0777dc1eb06a9a8e8b173608caf4823decfff264bb0",
+      "preservation": "reference_existing_git_file"
+    },
+    {
+      "source_path": "results/cross-family-scale72-20261003/RESULTS.md",
+      "preserved_path": "results/cross-family-scale72-20261003/RESULTS.md",
+      "bytes": 8323,
+      "sha256": "2dc865391588a060f6b5926f15221d374046b746dd621b28ae3eecb3ae01412b",
+      "preservation": "reference_existing_git_file"
+    },
+    {
+      "source_path": "results/cross-family-scale72-20261003/remote-evidence/context-extension-v1/independent-context-extension-validation.json",
+      "preserved_path": "results/cross-family-scale72-20261003/remote-evidence/context-extension-v1/independent-context-extension-validation.json",
+      "bytes": 29202,
+      "sha256": "c67986965acd053dc6749fd98811393107a5a3ce10b50114d8726243265f5ed5",
+      "preservation": "reference_existing_git_file"
+    },
+    {
+      "source_path": "results/cross-family-scale72-20261003/remote-evidence/expanded-facts-fresh-final-v1/final/summary.json",
+      "preserved_path": "results/cross-family-scale72-20261003/remote-evidence/expanded-facts-fresh-final-v1/final/summary.json",
+      "bytes": 16053,
+      "sha256": "ed8f85fd125daf212e197224dfd99c3b4b8cfeaa32ffbaad7475a042b713fb81",
+      "preservation": "reference_existing_git_file"
+    },
+    {
+      "source_path": "results/cross-family-scale72-20261003/remote-evidence/expanded-facts-fresh-final-v1/independent-final-validation.json",
+      "preserved_path": "results/cross-family-scale72-20261003/remote-evidence/expanded-facts-fresh-final-v1/independent-final-validation.json",
+      "bytes": 30928,
+      "sha256": "95ed1757972c13601fe4544726913eb216619ad412a553c92d5b09138a243ca9",
+      "preservation": "reference_existing_git_file"
+    },
+    {
+      "source_path": "results/cross-family-sparse-20261002/RESULTS.md",
+      "preserved_path": "results/cross-family-sparse-20261002/RESULTS.md",
+      "bytes": 4377,
+      "sha256": "90743779ccc678e45f9239a841fda8e1222e2b0c8004e4c6a86a65d497e24629",
+      "preservation": "reference_existing_git_file"
+    },
+    {
+      "source_path": "results/cross-family-sparse-20261002/independent-final-validation.json",
+      "preserved_path": "results/cross-family-sparse-20261002/independent-final-validation.json",
+      "bytes": 30522,
+      "sha256": "be4a0b7c91aa76d2f26af7155281ef95777f13b0f393c2e19e6b808591037fd2",
+      "preservation": "reference_existing_git_file"
+    },
+    {
+      "source_path": "results/cross-family-sparse-20261002/remote-evidence/comparison-v1/final/summary.json",
+      "preserved_path": "results/cross-family-sparse-20261002/remote-evidence/comparison-v1/final/summary.json",
+      "bytes": 16023,
+      "sha256": "f7976a85343e3398893474dd348ab7d58fca6176d9aa1627df9604798a738179",
+      "preservation": "reference_existing_git_file"
+    },
+    {
+      "source_path": "results/cross-family-sparse-scale32-20261002/RESULTS.md",
+      "preserved_path": "results/cross-family-sparse-scale32-20261002/RESULTS.md",
+      "bytes": 5565,
+      "sha256": "e7f9d16e1d3058388c2bffc318559b7a677823095883d90da50d671d83ee7156",
+      "preservation": "reference_existing_git_file"
+    },
+    {
+      "source_path": "results/cross-family-sparse-scale32-20261002/independent-final-validation.json",
+      "preserved_path": "results/cross-family-sparse-scale32-20261002/independent-final-validation.json",
+      "bytes": 30671,
+      "sha256": "aa9f71ff36184c93723b4fdccd2f388ee884e9830602ace2e145a0ac82eacbb2",
+      "preservation": "reference_existing_git_file"
+    },
+    {
+      "source_path": "results/cross-family-sparse-scale32-20261002/remote-evidence/comparison-v2/final/summary.json",
+      "preserved_path": "results/cross-family-sparse-scale32-20261002/remote-evidence/comparison-v2/final/summary.json",
+      "bytes": 16018,
+      "sha256": "0ca6ad12612fad91d68ac622c82002a94e3d47ad30c22d5aa67a3f4cad30ff6e",
+      "preservation": "reference_existing_git_file"
+    },
+    {
+      "source_path": "results/cross-family-speed-20261002/RESULTS.md",
+      "preserved_path": "results/cross-family-speed-20261002/RESULTS.md",
+      "bytes": 3792,
+      "sha256": "cdd789174a90ec822b848ef667f2a791e90feeed740e10d07a36c47274f1947d",
+      "preservation": "reference_existing_git_file"
+    },
+    {
+      "source_path": "results/deepseek-v4-full-kv-transfer-20260906/invalid-wrong-module/README.md",
+      "preserved_path": "results/deepseek-v4-full-kv-transfer-20260906/invalid-wrong-module/README.md",
+      "bytes": 308,
+      "sha256": "9eb9ddaf4740f015fee53074b7bd9b2090a207dc91064decf30b6dc2363821a6",
+      "preservation": "reference_existing_git_file"
+    },
+    {
+      "source_path": "results/deepseek-v4-full-kv-transfer-20260906/summary.json",
+      "preserved_path": "results/deepseek-v4-full-kv-transfer-20260906/summary.json",
+      "bytes": 1271,
+      "sha256": "eff6c9be2049c74a6e19b4519324f95a209f6fd0e15fffb0e01ed9a3273d5d1c",
+      "preservation": "reference_existing_git_file"
+    },
+    {
+      "source_path": "results/deepseek-v4-kv-transfer-20260904/summary.json",
+      "preserved_path": "results/deepseek-v4-kv-transfer-20260904/summary.json",
+      "bytes": 2370,
+      "sha256": "10b89594f4d71f84b791c47ad29d8ef84d45c4eeb3f0061d458a3e41ad612a55",
+      "preservation": "reference_existing_git_file"
+    },
+    {
+      "source_path": "results/dense-kv-ablation-20261009/REPORT.md",
+      "preserved_path": "results/dense-kv-ablation-20261009/REPORT.md",
+      "bytes": 4165,
+      "sha256": "e9f467463b1374cf82572118e0bef146651f3dfc725e653cba528aa0e85c47a6",
+      "preservation": "reference_existing_git_file"
+    },
+    {
+      "source_path": "results/dense-kv-ablation-20261009/report/directions.csv",
+      "preserved_path": "results/dense-kv-ablation-20261009/report/directions.csv",
+      "bytes": 2829,
+      "sha256": "a86292eea17cf1fc4625ef34c614ee704ac8ed1fa28e71fbb7bce7f7a2dcf1e7",
+      "preservation": "reference_existing_git_file"
+    },
+    {
+      "source_path": "results/dense-kv-ablation-20261009/report/summary.json",
+      "preserved_path": "results/dense-kv-ablation-20261009/report/summary.json",
+      "bytes": 10601,
+      "sha256": "139e644127c92aad7e678c38400f7a2973d61c3a8ee10276aac61df2ca08224b",
+      "preservation": "reference_existing_git_file"
+    },
+    {
+      "source_path": "results/dense-ladder-20261008/REPORT.md",
+      "preserved_path": "results/dense-ladder-20261008/REPORT.md",
+      "bytes": 7965,
+      "sha256": "699981ffcc4530f18c4738237ae279f2cac351bde1ae11efe9541810e58c8a6d",
+      "preservation": "reference_existing_git_file"
+    },
+    {
+      "source_path": "results/dense-ladder-20261008/comparison-summary.csv",
+      "preserved_path": "results/dense-ladder-20261008/comparison-summary.csv",
+      "bytes": 12555,
+      "sha256": "2860bf5e3b89f34c2380801319e5befd2e71c20788222cb4568cbbfc704fd6a0",
+      "preservation": "reference_existing_git_file"
+    },
+    {
+      "source_path": "results/dense-ladder-20261008/evidence/evaluation-audit.json",
+      "preserved_path": "results/dense-ladder-20261008/evidence/evaluation-audit.json",
+      "bytes": 933,
+      "sha256": "42d6adeb464fa2b2a34ec8cbc121ff7f2d0e15d890f8bf5c76a86567db7dce29",
+      "preservation": "reference_existing_git_file"
+    },
+    {
+      "source_path": "results/dense-latent-replication-20261008/STATUS.md",
+      "preserved_path": "results/dense-latent-replication-20261008/STATUS.md",
+      "bytes": 3273,
+      "sha256": "91ec25bbeab520fa9d74adcc9efa7032988740d095b5a1722a0dd55195a5089b",
+      "preservation": "reference_existing_git_file"
+    },
+    {
+      "source_path": "results/four-model-communication-20260926/CONTINUATION.md",
+      "preserved_path": "results/four-model-communication-20260926/CONTINUATION.md",
+      "bytes": 476213,
+      "sha256": "184b135b44cb7667f3779b80528679f6318b9ceda0caab21f6562d6c446e2ae0",
+      "preservation": "reference_existing_git_file"
+    },
+    {
+      "source_path": "results/four-model-communication-20260926/candidate-v3-frozen-local.json",
+      "preserved_path": "results/four-model-communication-20260926/candidate-v3-frozen-local.json",
+      "bytes": 11951,
+      "sha256": "f581761bb05631d94d65876d98b9110c4c03dba17dee3c5eed80c96da143ab3f",
+      "preservation": "reference_existing_git_file"
+    },
+    {
+      "source_path": "results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/fresh-dev-evaluation-manifest-repair-v1/RESULT.md",
+      "preserved_path": "results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/fresh-dev-evaluation-manifest-repair-v1/RESULT.md",
+      "bytes": 4847,
+      "sha256": "2c9a565ce0e50aa7a0f714155e1b42afce4548ba234fe6f7e10fb6f9ade6bd23",
+      "preservation": "reference_existing_git_file"
+    },
+    {
+      "source_path": "results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/fresh-dev-evaluation-manifest-repair-v1/comparison-v1.json",
+      "preserved_path": "results/four-model-communication-20260926/qwen-granite-fresh-map-initialization-v1/fresh-dev-evaluation-manifest-repair-v1/comparison-v1.json",
+      "bytes": 24647,
+      "sha256": "c9fe84a1dca0c2966582924a59a6b982265c4d9b81f72270c80ad4f212c47349",
+      "preservation": "reference_existing_git_file"
+    },
+    {
+      "source_path": "results/four-model-communication-20260926/status.json",
+      "preserved_path": "results/four-model-communication-20260926/status.json",
+      "bytes": 861246,
+      "sha256": "9113ffc44be1617d7e2ce7d58e4ac469ddf8d5f90786fabf9955ea03e5d7f4bd",
+      "preservation": "reference_existing_git_file"
+    },
+    {
+      "source_path": "results/four-model-communication-20260926/user-results-20261006/RESULTS.md",
+      "preserved_path": "results/four-model-communication-20260926/user-results-20261006/RESULTS.md",
+      "bytes": 5763,
+      "sha256": "0ea29d96f61021dcebe0448b089a366fa8d9c802c2d28dac182d65058d993e81",
+      "preservation": "reference_existing_git_file"
+    },
+    {
+      "source_path": "results/gpu-audit-20261014T1920Z/deepseek-details.json",
+      "preserved_path": "results/research-memory-20261014/evidence/results/gpu-audit-20261014T1920Z/deepseek-details.json",
+      "bytes": 136356,
+      "sha256": "72d9b9236a26bd6eb3788766e1cea079e9638af08f99d7e59b512aedf7c1a940",
+      "preservation": "snapshot_of_untracked_file"
+    },
+    {
+      "source_path": "results/gpu-audit-20261014T1920Z/deepseek-models-restart.json",
+      "preserved_path": "results/research-memory-20261014/evidence/results/gpu-audit-20261014T1920Z/deepseek-models-restart.json",
+      "bytes": 10757,
+      "sha256": "ff845a25f88aaddeb2e53fef3d438bd020ae0468f74ddb2674eef806102d373c",
+      "preservation": "snapshot_of_untracked_file"
+    },
+    {
+      "source_path": "results/gpu-audit-20261014T1920Z/lily-scaling-summary.md",
+      "preserved_path": "results/research-memory-20261014/evidence/results/gpu-audit-20261014T1920Z/lily-scaling-summary.md",
+      "bytes": 4605,
+      "sha256": "682742ae02ec8d4ecbba4234739cdf27684277cc762d404cf201cebae1312431",
+      "preservation": "snapshot_of_untracked_file"
+    },
+    {
+      "source_path": "results/gpu-audit-20261014T1920Z/lily-statuses.json",
+      "preserved_path": "results/research-memory-20261014/evidence/results/gpu-audit-20261014T1920Z/lily-statuses.json",
+      "bytes": 318915,
+      "sha256": "1232667ba910f1aaffed70fe9c337e40e3d016d2a0e574db5289e4f70487dcf1",
+      "preservation": "snapshot_of_untracked_file"
+    },
+    {
+      "source_path": "results/gpu-audit-20261014T1920Z/scaling-up-statuses.json",
+      "preserved_path": "results/research-memory-20261014/evidence/results/gpu-audit-20261014T1920Z/scaling-up-statuses.json",
+      "bytes": 7022,
+      "sha256": "e76af47813ece80e4ea7cd5aca2d28d3d1065d0f0d8509280ce2fe186bd5ad58",
+      "preservation": "snapshot_of_untracked_file"
+    },
+    {
+      "source_path": "results/gpu-cleanup-20261014/REPORT.md",
+      "preserved_path": "results/research-memory-20261014/evidence/results/gpu-cleanup-20261014/REPORT.md",
+      "bytes": 12618,
+      "sha256": "b11597fe6380ed189b4c8ff801e4a927984898b4e94511402b661e0ae2fb6430",
+      "preservation": "snapshot_of_untracked_file"
+    },
+    {
+      "source_path": "results/gpu-cleanup-20261014/audio-summary.md",
+      "preserved_path": "results/research-memory-20261014/evidence/results/gpu-cleanup-20261014/audio-summary.md",
+      "bytes": 1751,
+      "sha256": "ad1e3a1041ec8559aaab1d515de212afddb7a7e5cf0d72cafcbd04c5fb76ba0c",
+      "preservation": "snapshot_of_untracked_file"
+    },
+    {
+      "source_path": "results/gpu-cleanup-20261014/exp_2-summary.md",
+      "preserved_path": "results/research-memory-20261014/evidence/results/gpu-cleanup-20261014/exp_2-summary.md",
+      "bytes": 1401,
+      "sha256": "4ff70f5d17b3a557b60c2866dc8780c6a60f887d92b43037ebdbb6a6e5c2f13f",
+      "preservation": "snapshot_of_untracked_file"
+    },
+    {
+      "source_path": "results/gpu-cleanup-20261014/gh200-summary.md",
+      "preserved_path": "results/research-memory-20261014/evidence/results/gpu-cleanup-20261014/gh200-summary.md",
+      "bytes": 1591,
+      "sha256": "f81403fdafc353556a2c0f1298360c6ab3425f57acfbd44ddea46cd96a6b0479",
+      "preservation": "snapshot_of_untracked_file"
+    },
+    {
+      "source_path": "results/gpu-cleanup-20261014/lily-scaling-completion.md",
+      "preserved_path": "results/research-memory-20261014/evidence/results/gpu-cleanup-20261014/lily-scaling-completion.md",
+      "bytes": 2610,
+      "sha256": "dce260afc770618abc48693b2635d72654a2361e75aeaaa7040b90acf6238bfc",
+      "preservation": "snapshot_of_untracked_file"
+    },
+    {
+      "source_path": "results/kv-mapper-domain-ablation-20261006/OPERATIONS.md",
+      "preserved_path": "results/kv-mapper-domain-ablation-20261006/OPERATIONS.md",
+      "bytes": 4503,
+      "sha256": "8626925ff26a7d8687902fdd4ae408791e6b0f5c14de8a41268ec152e3f5b168",
+      "preservation": "reference_existing_git_file"
+    },
+    {
+      "source_path": "results/kv-mapper-domain-ablation-20261006/PILOT-SUMMARY.md",
+      "preserved_path": "results/kv-mapper-domain-ablation-20261006/PILOT-SUMMARY.md",
+      "bytes": 4135,
+      "sha256": "3a34db101420484985415b62e4403413f1ea69787b2d3c7641f1510cb4fd7cbd",
+      "preservation": "reference_existing_git_file"
+    },
+    {
+      "source_path": "results/kv-mapper-domain-ablation-20261006/collected/experiments/runs/pilot-v1-G-20261006/dev-evaluations.json",
+      "preserved_path": "results/kv-mapper-domain-ablation-20261006/collected/experiments/runs/pilot-v1-G-20261006/dev-evaluations.json",
+      "bytes": 247258,
+      "sha256": "7039af78a3ea8f14861a97d17414774380a60d240bb51cddab569d375b0138e3",
+      "preservation": "reference_existing_git_file"
+    },
+    {
+      "source_path": "results/kv-mapper-domain-ablation-20261006/collected/lily/runs/pilot-v1-C-20261006/dev-evaluations.json",
+      "preserved_path": "results/kv-mapper-domain-ablation-20261006/collected/lily/runs/pilot-v1-C-20261006/dev-evaluations.json",
+      "bytes": 247382,
+      "sha256": "f4773b6b61124e77d80f7064870371ce1ff6584d52f8aa0fbd2d0ada9e33c41a",
+      "preservation": "reference_existing_git_file"
+    },
+    {
+      "source_path": "results/kv-mapper-domain-ablation-20261006/pilot-summary.json",
+      "preserved_path": "results/kv-mapper-domain-ablation-20261006/pilot-summary.json",
+      "bytes": 22644,
+      "sha256": "847f91b8c4aa31e77cd59fd45877d616a0c5fdbe51ffd26a1a6658d92745186e",
+      "preservation": "reference_existing_git_file"
+    },
+    {
+      "source_path": "results/kv-transfer-speculative-20260830/high-tps-b1/RESULTS.md",
+      "preserved_path": "results/kv-transfer-speculative-20260830/high-tps-b1/RESULTS.md",
+      "bytes": 8122,
+      "sha256": "f889f3b6eadb4823add84be8c7136c6b56821b4850979a812096e3d479a00a46",
+      "preservation": "reference_existing_git_file"
+    },
+    {
+      "source_path": "results/kv-transfer-speculative-20260830/high-tps-b1/summary.json",
+      "preserved_path": "results/kv-transfer-speculative-20260830/high-tps-b1/summary.json",
+      "bytes": 4505,
+      "sha256": "328738920c6c1cd347734ba8bd4576afe8f60f77ba8804e1d1ac56b9f3b97e4f",
+      "preservation": "reference_existing_git_file"
+    },
+    {
+      "source_path": "results/kv-transfer/qwen3-1p7b-to-4b-paper-scale-fp32-eval100-20260810T031000Z/artifacts/RESULTS_SUMMARY.md",
+      "preserved_path": "results/kv-transfer/qwen3-1p7b-to-4b-paper-scale-fp32-eval100-20260810T031000Z/artifacts/RESULTS_SUMMARY.md",
+      "bytes": 995,
+      "sha256": "d7db4c197b13602f85a994b3133baf88022e5dd4e92201eaca22b80ff4dbcace",
+      "preservation": "reference_existing_git_file"
+    },
+    {
+      "source_path": "results/kv-transfer/qwen3-30b-a3b-sibling-20260816T004950Z/REPORT.md",
+      "preserved_path": "results/kv-transfer/qwen3-30b-a3b-sibling-20260816T004950Z/REPORT.md",
+      "bytes": 7129,
+      "sha256": "8c7eb139e20d1764323eeea70bccb4080436a689fb67906ac841341939d3d4e9",
+      "preservation": "reference_existing_git_file"
+    },
+    {
+      "source_path": "results/kv-transfer/qwen3-30b-a3b-sibling-20260816T004950Z/sequential-final/final_summary.json",
+      "preserved_path": "results/kv-transfer/qwen3-30b-a3b-sibling-20260816T004950Z/sequential-final/final_summary.json",
+      "bytes": 2047,
+      "sha256": "f8d85430134e5c88d835c4c5252dd942807d7411746db1cd15c6dc406742d03f",
+      "preservation": "reference_existing_git_file"
+    },
+    {
+      "source_path": "results/kv-transfer/qwen3-4b-sibling-controls-20260819T000200Z/RESULTS.md",
+      "preserved_path": "results/kv-transfer/qwen3-4b-sibling-controls-20260819T000200Z/RESULTS.md",
+      "bytes": 31285,
+      "sha256": "1236ea1f7ef1d92b7444b170725d3fb627cbf225691c4463accc540ab158b236",
+      "preservation": "reference_existing_git_file"
+    },
+    {
+      "source_path": "results/llama-8b-to-70b-kv-transfer/gpu-runs/ridge-k1-s4x256-l1-manifest.json",
+      "preserved_path": "results/llama-8b-to-70b-kv-transfer/gpu-runs/ridge-k1-s4x256-l1-manifest.json",
+      "bytes": 1946,
+      "sha256": "b723465f54cb3322f2a96db87ae634454802fe14db9e1570f2965f25f78a2a6e",
+      "preservation": "reference_existing_git_file"
+    },
+    {
+      "source_path": "results/minitron-llama-four-way-20260818T012200Z/artifacts/acceptance-recheck/ACCEPTANCE_RECHECK.md",
+      "preserved_path": "results/minitron-llama-four-way-20260818T012200Z/artifacts/acceptance-recheck/ACCEPTANCE_RECHECK.md",
+      "bytes": 6832,
+      "sha256": "cefb0d44dccb9fb81f1caa7a21993e01b472bb2fe60795cfc7b8b28a859a2c2f",
+      "preservation": "reference_existing_git_file"
+    },
+    {
+      "source_path": "results/minitron-llama-four-way-20260818T012200Z/artifacts/report/RESULTS_SUMMARY.md",
+      "preserved_path": "results/minitron-llama-four-way-20260818T012200Z/artifacts/report/RESULTS_SUMMARY.md",
+      "bytes": 8089,
+      "sha256": "9d38cae6a49b2f2a3adf47005c4f405b72ed141bfd12c00a6949cf7cf1d8ca9b",
+      "preservation": "reference_existing_git_file"
+    },
+    {
+      "source_path": "results/minitron-llama-four-way-20260818T012200Z/artifacts/report/summary.json",
+      "preserved_path": "results/minitron-llama-four-way-20260818T012200Z/artifacts/report/summary.json",
+      "bytes": 25469,
+      "sha256": "7106b8c49f2c8f224448386ae1d71fe0a734ec897fd99925cbc7f597a66b8c6e",
+      "preservation": "reference_existing_git_file"
+    },
+    {
+      "source_path": "results/paper-replication-20261008/HETEROFOLD-RESULTS.md",
+      "preserved_path": "results/paper-replication-20261008/HETEROFOLD-RESULTS.md",
+      "bytes": 8418,
+      "sha256": "d6cfe13eba119f1db635aa4f60504605bda48fa55c7e89ecf5d255f8dd1aada2",
+      "preservation": "reference_existing_git_file"
+    },
+    {
+      "source_path": "results/paper-replication-20261008/KVLINGO-RESULTS.md",
+      "preserved_path": "results/paper-replication-20261008/KVLINGO-RESULTS.md",
+      "bytes": 7367,
+      "sha256": "3372a5255627a856103755a5043f77f50b26f79efde7be026b3ce6da0a558b72",
+      "preservation": "reference_existing_git_file"
+    },
+    {
+      "source_path": "results/paper-replication-20261008/checkpoints/README.md",
+      "preserved_path": "results/paper-replication-20261008/checkpoints/README.md",
+      "bytes": 2687,
+      "sha256": "9d74654b9ad77835d0c7e8778bfee6c83c7f452aba10b30c8978c0ce543fb1fa",
+      "preservation": "reference_existing_git_file"
+    },
+    {
+      "source_path": "results/paper-replication-20261008/checkpoints/heterofold-folded.manifest.json",
+      "preserved_path": "results/paper-replication-20261008/checkpoints/heterofold-folded.manifest.json",
+      "bytes": 4656,
+      "sha256": "a1c47572ac4b5bca9d07e1b9cbf17b618164308a28a7033a9cca2012ad68abef",
+      "preservation": "reference_existing_git_file"
+    },
+    {
+      "source_path": "results/paper-replication-20261008/heterofold-bf16-quality-v001/local-verification.json",
+      "preserved_path": "results/paper-replication-20261008/heterofold-bf16-quality-v001/local-verification.json",
+      "bytes": 1587,
+      "sha256": "a6031f04bfe3250867952613b7e726d56e83c6629cbf96e133884be41c7699e8",
+      "preservation": "reference_existing_git_file"
+    },
+    {
+      "source_path": "results/paper-replication-20261008/heterofold-bf16-quality-v001/longbench-report.json",
+      "preserved_path": "results/paper-replication-20261008/heterofold-bf16-quality-v001/longbench-report.json",
+      "bytes": 6181,
+      "sha256": "1e431b60e8bf381ff4950a3e11923621d25e57f4d4d27f7841a97deec1fc0352",
+      "preservation": "reference_existing_git_file"
+    },
+    {
+      "source_path": "results/paper-replication-20261008/heterofold-paper-v002/calibration-report.json",
+      "preserved_path": "results/paper-replication-20261008/heterofold-paper-v002/calibration-report.json",
+      "bytes": 2728,
+      "sha256": "0188b313470479a4f7dea6dc93d129740cfd9b5ce428c5206aa28b2b36ae1a75",
+      "preservation": "reference_existing_git_file"
+    },
+    {
+      "source_path": "results/paper-replication-20261008/kvlingo-completion-v001/receipt.json",
+      "preserved_path": "results/paper-replication-20261008/kvlingo-completion-v001/receipt.json",
+      "bytes": 68401,
+      "sha256": "6ba17cbfa51de8728d714e0bf288d05a7d14fe0aa46e57a542406e24de8b631a",
+      "preservation": "reference_existing_git_file"
+    },
+    {
+      "source_path": "results/paper-replication-20261008/kvlingo-native-generate-v001/conformance.json",
+      "preserved_path": "results/paper-replication-20261008/kvlingo-native-generate-v001/conformance.json",
+      "bytes": 4847,
+      "sha256": "cb706e207a8c95acec6329b9c15881e7a2da93103125d47f304dde6a3e53b4ae",
+      "preservation": "reference_existing_git_file"
+    },
+    {
+      "source_path": "results/paper-replication-20261008/kvlingo-paper-seed42-v002/evaluation.json",
+      "preserved_path": "results/paper-replication-20261008/kvlingo-paper-seed42-v002/evaluation.json",
+      "bytes": 191972,
+      "sha256": "d27baec1f77b218f76d11639dd40bfb87aed8157c11d53a3c9e4b8ad9a123124",
+      "preservation": "reference_existing_git_file"
+    },
+    {
+      "source_path": "results/paper-replication-20261008/kvlingo-three-seed-arc-v001.json",
+      "preserved_path": "results/paper-replication-20261008/kvlingo-three-seed-arc-v001.json",
+      "bytes": 4400,
+      "sha256": "68643116de09e238a85c9e864a29ef33e84a1e5ad446d3c40a55fd3d7b805ec5",
+      "preservation": "reference_existing_git_file"
+    },
+    {
+      "source_path": "results/prefill_big_decode_small/v2_README.md",
+      "preserved_path": "results/prefill_big_decode_small/v2_README.md",
+      "bytes": 4650,
+      "sha256": "aa40f4c335a69fc0842da49ed140ea42fc18cda976db43b42e8337d3686142a6",
+      "preservation": "reference_existing_git_file"
+    },
+    {
+      "source_path": "results/prefill_big_decode_small/v2_quality_report.json",
+      "preserved_path": "results/prefill_big_decode_small/v2_quality_report.json",
+      "bytes": 200046,
+      "sha256": "95924c468da9ce23997e961ec4ffe24e5550a413d2c7db1ef6ef35ee99b3c167",
+      "preservation": "reference_existing_git_file"
+    },
+    {
+      "source_path": "results/public-benchmarks-20261012/RESULTS.md",
+      "preserved_path": "results/public-benchmarks-20261012/RESULTS.md",
+      "bytes": 6391,
+      "sha256": "2362cf8d1a01cd2fabbaae34528e9a80f98c56b7ee8af592f3fb2cdcf3e5c0b0",
+      "preservation": "reference_existing_git_file"
+    },
+    {
+      "source_path": "results/public-benchmarks-20261012/evidence/evaluation-v2/predictions.jsonl",
+      "preserved_path": "results/public-benchmarks-20261012/evidence/evaluation-v2/predictions.jsonl",
+      "bytes": 421486,
+      "sha256": "c2b4e7fbf6911a36972b7e3e28a42d638f9beeba1d30837ad6b0c34a460934d7",
+      "preservation": "reference_existing_git_file"
+    },
+    {
+      "source_path": "results/public-benchmarks-20261012/evidence/evaluation-v2/report.json",
+      "preserved_path": "results/public-benchmarks-20261012/evidence/evaluation-v2/report.json",
+      "bytes": 4389,
+      "sha256": "98d5f8a42829a7163e402c0d58e75e6f8930a519ddef2bfec846ad5fcab43dce",
+      "preservation": "reference_existing_git_file"
+    },
+    {
+      "source_path": "results/qwen-ministral-long-context-20261007/ALIGNMENT-COLLISION-V001-RESULTS.md",
+      "preserved_path": "results/research-memory-20261014/evidence/results/qwen-ministral-long-context-20261007/ALIGNMENT-COLLISION-V001-RESULTS.md",
+      "bytes": 6582,
+      "sha256": "4f47215a64122991d3c4ba83699c840530efe11389fbc92e53e064de9dcf9a32",
+      "preservation": "snapshot_of_untracked_file"
+    },
+    {
+      "source_path": "results/qwen-ministral-long-context-20261007/CONTINUATION.md",
+      "preserved_path": "results/research-memory-20261014/evidence/results/qwen-ministral-long-context-20261007/CONTINUATION.md",
+      "bytes": 139759,
+      "sha256": "1352dd4e7e012936696cd9aee1ed1e7e6b0f2fe22e298477f87f4ea502265a69",
+      "preservation": "snapshot_of_modified_file"
+    },
+    {
+      "source_path": "results/qwen-ministral-long-context-20261007/NORM-BALANCED-V008-DEVELOPMENT-RESULTS.md",
+      "preserved_path": "results/research-memory-20261014/evidence/results/qwen-ministral-long-context-20261007/NORM-BALANCED-V008-DEVELOPMENT-RESULTS.md",
+      "bytes": 5647,
+      "sha256": "6bc4d219b8e0296185cd043b801abf7e485c31a70052df2661170d3dd098e048",
+      "preservation": "snapshot_of_untracked_file"
+    },
+    {
+      "source_path": "results/qwen-ministral-long-context-20261007/NQ-PROMPT-V002-DEVELOPMENT-RESULTS.md",
+      "preserved_path": "results/research-memory-20261014/evidence/results/qwen-ministral-long-context-20261007/NQ-PROMPT-V002-DEVELOPMENT-RESULTS.md",
+      "bytes": 3687,
+      "sha256": "72ab98d0003df2279ff17cbfe05fc8e1613a68b0e29d182a984cf1da4800271c",
+      "preservation": "snapshot_of_untracked_file"
+    },
+    {
+      "source_path": "results/qwen-ministral-long-context-20261007/PAIRED-V007-DEVELOPMENT-RESULTS.md",
+      "preserved_path": "results/research-memory-20261014/evidence/results/qwen-ministral-long-context-20261007/PAIRED-V007-DEVELOPMENT-RESULTS.md",
+      "bytes": 4310,
+      "sha256": "9fba55ecf91d5d9e585e0d6c0910c65589c6ab64e6392667831afa265c1c2c10",
+      "preservation": "snapshot_of_untracked_file"
+    },
+    {
+      "source_path": "results/qwen-ministral-long-context-20261007/ROTARY-PRECISION-MICROPROBE-V001-RESULTS.md",
+      "preserved_path": "results/research-memory-20261014/evidence/results/qwen-ministral-long-context-20261007/ROTARY-PRECISION-MICROPROBE-V001-RESULTS.md",
+      "bytes": 2983,
+      "sha256": "38f12ff38e87527bed80511da225fff8dbc97bb8c52b0f562ec8f7e32cf57bf0",
+      "preservation": "snapshot_of_untracked_file"
+    },
+    {
+      "source_path": "results/qwen-ministral-long-context-20261007/alignment-collision-diagnostic-v001/independent-audit-v002/status-20261014T185215636817Z/completion-independent-audit.json",
+      "preserved_path": "results/research-memory-20261014/evidence/results/qwen-ministral-long-context-20261007/alignment-collision-diagnostic-v001/independent-audit-v002/status-20261014T185215636817Z/completion-independent-audit.json",
+      "bytes": 2169880,
+      "sha256": "9ea1286bf6855f75dcf889ca7354edcc806775a8a1646f6e791c7283388c0c93",
+      "preservation": "snapshot_of_untracked_file"
+    },
+    {
+      "source_path": "results/qwen-ministral-long-context-20261007/mapper-gradient-diagnostic-v001/RESULTS.md",
+      "preserved_path": "results/research-memory-20261014/evidence/results/qwen-ministral-long-context-20261007/mapper-gradient-diagnostic-v001/RESULTS.md",
+      "bytes": 1387,
+      "sha256": "1974fc556ae3ea24b86a06b450c4d8365cc04445c55312d0668998808962fff9",
+      "preservation": "snapshot_of_untracked_file"
+    },
+    {
+      "source_path": "results/qwen-ministral-long-context-20261007/mapper-gradient-diagnostic-v001/completion-independent-review.json",
+      "preserved_path": "results/research-memory-20261014/evidence/results/qwen-ministral-long-context-20261007/mapper-gradient-diagnostic-v001/completion-independent-review.json",
+      "bytes": 3133,
+      "sha256": "8fec6b87ebf2aec91253d9e07f5c4474d3b2f55e664d925933b891285745d4d4",
+      "preservation": "snapshot_of_untracked_file"
+    },
+    {
+      "source_path": "results/qwen-ministral-long-context-20261007/native-reconstruction-diagnostic-v001/RESULTS.md",
+      "preserved_path": "results/research-memory-20261014/evidence/results/qwen-ministral-long-context-20261007/native-reconstruction-diagnostic-v001/RESULTS.md",
+      "bytes": 1682,
+      "sha256": "6960490f8020080a6914208f635d38ad30a94fa1ef89165b11c6ee67ba8c77d4",
+      "preservation": "snapshot_of_untracked_file"
+    },
+    {
+      "source_path": "results/qwen-ministral-long-context-20261007/native-reconstruction-diagnostic-v001/completion-and-causal-audit.json",
+      "preserved_path": "results/research-memory-20261014/evidence/results/qwen-ministral-long-context-20261007/native-reconstruction-diagnostic-v001/completion-and-causal-audit.json",
+      "bytes": 11350,
+      "sha256": "4f73b3c5e5774d533e4611160eeba85e19f96468be6f96b8833ed583f3ad17bc",
+      "preservation": "snapshot_of_untracked_file"
+    },
+    {
+      "source_path": "results/qwen-ministral-long-context-20261007/norm-balanced-v008-operator/paired-independent-audit-v008.json",
+      "preserved_path": "results/research-memory-20261014/evidence/results/qwen-ministral-long-context-20261007/norm-balanced-v008-operator/paired-independent-audit-v008.json",
+      "bytes": 125152,
+      "sha256": "3309db738077b44f8d399217eb69598c1f6e1328d57ac4645b9f3a393259d911",
+      "preservation": "snapshot_of_untracked_file"
+    },
+    {
+      "source_path": "results/qwen-ministral-long-context-20261007/norm-balanced-v008-operator/paired-systems-v008.json",
+      "preserved_path": "results/research-memory-20261014/evidence/results/qwen-ministral-long-context-20261007/norm-balanced-v008-operator/paired-systems-v008.json",
+      "bytes": 18923,
+      "sha256": "c195841f7b9ad94183810f98f5136f9ff248f591142a85fb0c0730472b275561",
+      "preservation": "snapshot_of_untracked_file"
+    },
+    {
+      "source_path": "results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/completion-independent-audit-summary.json",
+      "preserved_path": "results/research-memory-20261014/evidence/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/completion-independent-audit-summary.json",
+      "bytes": 3021,
+      "sha256": "fbd4e06f7dfd14bc21f151bb518f544865c2427a5d285e8b94b3f620a83d0907",
+      "preservation": "snapshot_of_untracked_file"
+    },
+    {
+      "source_path": "results/qwen-ministral-long-context-20261007/nq-support-oracle-v001/cpu-root-review.json",
+      "preserved_path": "results/research-memory-20261014/evidence/results/qwen-ministral-long-context-20261007/nq-support-oracle-v001/cpu-root-review.json",
+      "bytes": 1205,
+      "sha256": "05ee300d6f97795f2ea888eff6e92178882eb51b1a521dcca3c9fc638ba4af11",
+      "preservation": "snapshot_of_untracked_file"
+    },
+    {
+      "source_path": "results/qwen-ministral-long-context-20261007/nq-support-oracle-v001/gpu-root-review-paused.json",
+      "preserved_path": "results/research-memory-20261014/evidence/results/qwen-ministral-long-context-20261007/nq-support-oracle-v001/gpu-root-review-paused.json",
+      "bytes": 666,
+      "sha256": "e696879a5e6aa44ddb78843edec9b0b4ac7413b9085f00e451cc5833798423ca",
+      "preservation": "snapshot_of_untracked_file"
+    },
+    {
+      "source_path": "results/qwen-ministral-long-context-20261007/paired-v007-completion-audit.json",
+      "preserved_path": "results/research-memory-20261014/evidence/results/qwen-ministral-long-context-20261007/paired-v007-completion-audit.json",
+      "bytes": 56768,
+      "sha256": "745e433ed306a7aa3556dae207b9a0178215b36521e754bb92b3cbe312e116b7",
+      "preservation": "snapshot_of_untracked_file"
+    },
+    {
+      "source_path": "results/qwen3-30b-legacy-ridge-residual-scale-summary/README.md",
+      "preserved_path": "results/qwen3-30b-legacy-ridge-residual-scale-summary/README.md",
+      "bytes": 6695,
+      "sha256": "abadda5984b06c694fa70b67e0400f85dbc047e9cd841dac5fdccd262132b761",
+      "preservation": "reference_existing_git_file"
+    },
+    {
+      "source_path": "results/qwen3-30b-legacy-ridge-residual-scale-summary/unbiased-final-n28-alpha025/paired_analysis.json",
+      "preserved_path": "results/qwen3-30b-legacy-ridge-residual-scale-summary/unbiased-final-n28-alpha025/paired_analysis.json",
+      "bytes": 975,
+      "sha256": "6e3e1107cbde1bff49c19fb73ae11bb5e3ffe85ed974459e8a1f9dae35e7f254",
+      "preservation": "reference_existing_git_file"
+    },
+    {
+      "source_path": "results/qwen3-8b-to-32b-20260819T030800Z/quality/final/final_summary.json",
+      "preserved_path": "results/qwen3-8b-to-32b-20260819T030800Z/quality/final/final_summary.json",
+      "bytes": 713,
+      "sha256": "558396d42cbe59d50d6fb4041489d7356739af88838daad742431c4db0d521e0",
+      "preservation": "reference_existing_git_file"
+    },
+    {
+      "source_path": "results/qwen3-8b-to-32b-20260819T030800Z/report/RESULTS.md",
+      "preserved_path": "results/qwen3-8b-to-32b-20260819T030800Z/report/RESULTS.md",
+      "bytes": 8085,
+      "sha256": "3e8674e4a59c9d8269945277fe324170141edcc5b75096809a7ab6bd39a33783",
+      "preservation": "reference_existing_git_file"
+    },
+    {
+      "source_path": "results/research-memory-20261014/README.md",
+      "preserved_path": "results/research-memory-20261014/README.md",
+      "bytes": 2957,
+      "sha256": "99a2c5b95465d0f2aee1ae102572452e41bc31d7cea04d0863c778f3e601c967",
+      "preservation": "new_research_memory_file"
+    },
+    {
+      "source_path": "results/research-memory-20261014/early-evidence-candidates.json",
+      "preserved_path": "results/research-memory-20261014/early-evidence-candidates.json",
+      "bytes": 2210,
+      "sha256": "041bddd8907cb438f3967bd9ba90d4ef31e9976cccc9851aa7fd39e72566641f",
+      "preservation": "new_research_memory_file"
+    },
+    {
+      "source_path": "results/research-memory-20261014/inventory-summary.json",
+      "preserved_path": "results/research-memory-20261014/inventory-summary.json",
+      "bytes": 15329,
+      "sha256": "7b0f18519d7a6f19b52b3e92ffbc31292293f88a80b10b1679690dc39360e3ee",
+      "preservation": "new_research_memory_file"
+    },
+    {
+      "source_path": "results/research-memory-20261014/local-files.csv",
+      "preserved_path": "results/research-memory-20261014/local-files.csv",
+      "bytes": 10650578,
+      "sha256": "77de16a47baf3bdfb2d31c7b282a5a2a6186609c89d1d61c25aa4ec6bbf282a2",
+      "preservation": "new_research_memory_file"
+    },
+    {
+      "source_path": "results/transfer-iteration-20261011/RESULTS.md",
+      "preserved_path": "results/transfer-iteration-20261011/RESULTS.md",
+      "bytes": 8976,
+      "sha256": "9756438ff1898f20c4254c66d9f8b582e3df5441a68ffd64638b5b399f113859",
+      "preservation": "reference_existing_git_file"
+    },
+    {
+      "source_path": "results/transfer-iteration-20261011/confirmation-fa2-existing-v002/report.json",
+      "preserved_path": "results/transfer-iteration-20261011/confirmation-fa2-existing-v002/report.json",
+      "bytes": 6365,
+      "sha256": "937c8604508752ac42938d6a495345032d1e4a4e7c69a130c4265ff947e17c76",
+      "preservation": "reference_existing_git_file"
+    },
+    {
+      "source_path": "results/transfer-iteration-20261011/confirmation-v002/report.json",
+      "preserved_path": "results/transfer-iteration-20261011/confirmation-v002/report.json",
+      "bytes": 6315,
+      "sha256": "86302302b9ce958e5e57d5e6eb43251b458c5e8aafbdf32cadc05d4933144ace",
+      "preservation": "reference_existing_git_file"
+    },
+    {
+      "source_path": "results/ultravox-70b-to-1b-audio-20260830/ridge_validation_summary.json",
+      "preserved_path": "results/ultravox-70b-to-1b-audio-20260830/ridge_validation_summary.json",
+      "bytes": 2798,
+      "sha256": "fc32aa5c0f44f1a33edb58645e513e7bdfe6550d5641d9110233726d10278b72",
+      "preservation": "reference_existing_git_file"
+    },
+    {
+      "source_path": "results/ultravox-70b-to-8b-audio-20260830/CO_RESIDENT_NF4_RESULTS.md",
+      "preserved_path": "results/ultravox-70b-to-8b-audio-20260830/CO_RESIDENT_NF4_RESULTS.md",
+      "bytes": 4304,
+      "sha256": "2c57301dddae38decefa2746449220b8635bd98c7b431e4d37f17dba386c810c",
+      "preservation": "reference_existing_git_file"
+    },
+    {
+      "source_path": "results/ultravox-70b-to-8b-audio-20260830/co_resident_summary.json",
+      "preserved_path": "results/ultravox-70b-to-8b-audio-20260830/co_resident_summary.json",
+      "bytes": 3003,
+      "sha256": "11d1e71e455ff00bce7f5db0d268bf09f198be349875a1ffedb1fdbadaa9e0d2",
+      "preservation": "reference_existing_git_file"
+    },
+    {
+      "source_path": "results/ultravox-8b-to-1b-audio-20260830/HIGH_TPS_CAMPAIGN_20260903.md",
+      "preserved_path": "results/ultravox-8b-to-1b-audio-20260830/HIGH_TPS_CAMPAIGN_20260903.md",
+      "bytes": 12202,
+      "sha256": "03ee09b9e080d349d619e21db0377cfa258b4bfad9bca0f9f06ed7b7d8001000",
+      "preservation": "reference_existing_git_file"
+    },
+    {
+      "source_path": "results/ultravox-audio-optimization-20260831/FINAL_RESULTS.md",
+      "preserved_path": "results/ultravox-audio-optimization-20260831/FINAL_RESULTS.md",
+      "bytes": 7969,
+      "sha256": "4e0c5753eab85218ede73d1720d17b719715aeef5f125bd12cb47b2413febd0a",
+      "preservation": "reference_existing_git_file"
+    }
+  ]
+}

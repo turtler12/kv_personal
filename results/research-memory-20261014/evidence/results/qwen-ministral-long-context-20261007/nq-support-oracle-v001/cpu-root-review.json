@@ -1,0 +1,46 @@
+{
+  "at": "2026-10-14T19:31:57.792447+00:00",
+  "status": "complete",
+  "attempt": "nq-support-oracle-v001-lily-cpu-preflight-20261014T192322959034Z",
+  "supervisor_pid": 91352,
+  "worker_pid": 91353,
+  "elapsed_seconds": 68.42226109292824,
+  "preparation_sha256": "a9171ad7a8a80fb7fe9386a81c0172b7259aeffbc7f11901e180c48a9c07634e",
+  "fixed_case_count": 48,
+  "positive_annotation_span_sets": 187,
+  "short_spans_roundtripped": 243,
+  "local_transform_canonical_hashes_match": true,
+  "all_token_receipt_hashes_verified": true,
+  "actual_framed_lengths_including_256_reserve": {
+    "16384": {
+      "source": {
+        "minimum": 471,
+        "median": 1143.0,
+        "maximum": 8274
+      },
+      "target": {
+        "minimum": 468,
+        "median": 1147.5,
+        "maximum": 8506
+      }
+    },
+    "32768": {
+      "source": {
+        "minimum": 471,
+        "median": 1003.5,
+        "maximum": 11362
+      },
+      "target": {
+        "minimum": 468,
+        "median": 997.0,
+        "maximum": 11519
+      }
+    }
+  },
+  "models_loaded": false,
+  "gpu_used": false,
+  "gold_assisted": true,
+  "benchmark_eligible": false,
+  "scientific_transfer_success": false,
+  "campaign_complete": false
+}

@@ -1,0 +1,15 @@
+{
+  "at": "2026-10-14T19:51:45.984486+00:00",
+  "status": "reviewed-local-only-not-deployed",
+  "runner_sha256": "a1abdc66003c67a8230aad7224d6dfe9a3cf3c93029532c011fe73abeb8b4835",
+  "operator_sha256": "2fccbd6ea3c8dab28205453809d694e2f66bfdbd3d55a30cb98425de22b95476",
+  "root_combined_tests": {
+    "passed": 28,
+    "seconds": 6.15
+  },
+  "independent_logic_review": "approved; no correctness blockers; core hash freeze/package remained pending",
+  "gpu_launched": false,
+  "deployed": false,
+  "stopped_reason": "Verified newer user request to clean Lily and six other hosts in task01a13b9d-509a-7711-a571-112b120186cd",
+  "scientific_transfer_success": false
+}
