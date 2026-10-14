@@ -80,9 +80,19 @@ def merge_lora(model: Any, path: Path) -> dict:
 
 
 CAUSAL_SDPA = "kvt_causal_sdpa"
-# Items up to this many tokens train WITHOUT gradient checkpointing (A 1.7B + B 8B resident; measured on an H200:
-# 8k tokens 64 GB peak without checkpointing); longer items recompute each decoder layer in backward.
-NO_CKPT_MAX_TOKENS = int(__import__("os").environ.get("KVT_LORA_NO_CKPT_MAX_TOKENS", "10240"))
+# Gradient checkpointing per decoder layer, sized per item: the first n layers keep their activations, the rest are
+# recomputed in backward, n = the most that fit in KVT_LORA_ACT_GB (default 60) at ACT_BYTES_PER_TOKEN_LAYER (measured
+# on an H200 with A 1.7B + B 8B resident: 16k tokens = 68 GB over 28 layers without checkpointing, LoRA r32 ~ r3).
+# Same gradients either way (recomputation replays the identical forward); only speed and memory change.
+ACT_BYTES_PER_TOKEN_LAYER = 152_000
+
+
+def ckpt_layers(n_tokens: int, n_layers: int, budget_gb: float | None = None) -> int:
+    """How many decoder layers (from the first) run WITHOUT checkpointing for an item of ``n_tokens``."""
+    import os
+
+    budget = float(os.environ.get("KVT_LORA_ACT_GB", "60") if budget_gb is None else budget_gb) * 1e9
+    return max(0, min(n_layers, int(budget // (ACT_BYTES_PER_TOKEN_LAYER * max(1, n_tokens)))))
 
 
 def use_causal_sdpa(model: Any, backend: str | None = None) -> None:
@@ -218,16 +228,16 @@ def fit_task(a: argparse.Namespace) -> int:
     for m in (st.model, te.model):  # one unpadded sequence per forward: flash SDPA, no L x L mask (use_causal_sdpa)
         use_causal_sdpa(m, sdpa)
     st.model.config.use_cache = False
-    ckpt_state = {"on": None}
+    # non-reentrant: with every base weight frozen, reentrant checkpointing returns no grad path to the LoRA params
+    st.model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
+    layers = list(st.model.model.layers)
+    if not all(hasattr(m, "gradient_checkpointing") for m in layers):
+        raise RuntimeError("per-layer gradient checkpointing needs transformers' GradientCheckpointingLayer")
 
-    def set_ckpt(on: bool) -> None:
-        """Gradient checkpointing only for items longer than NO_CKPT_MAX_TOKENS (same gradients, less memory)."""
-        if on != ckpt_state["on"]:
-            if on:  # non-reentrant: with every base weight frozen, reentrant checkpointing gives the LoRA no grad path
-                st.model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
-            else:
-                st.model.gradient_checkpointing_disable()
-            ckpt_state["on"] = on
+    def set_ckpt(n_tokens: int) -> None:
+        free = ckpt_layers(n_tokens, len(layers))
+        for i, m in enumerate(layers):
+            m.gradient_checkpointing = i >= free
 
     # the identical calls (and lists, in order) of kvt.reason_distill.distill_traces
     train, tinfo = load_trace_items(key, "train", te.tokenizer, a.teacher, hp["trace_tokens"], expect=hp["n_train"])
@@ -319,7 +329,7 @@ def fit_task(a: argparse.Namespace) -> int:
         for j in range(cfg.eff_batch):
             di = (step * cfg.eff_batch + j) % n
             teacher = teacher_train(di)
-            set_ckpt(len(train[di].ids) > NO_CKPT_MAX_TOKENS)
+            set_ckpt(len(train[di].ids))
             loss = item_kl(teacher, train[di]) / cfg.eff_batch  # mean of per-item means (TraceObjective)
             loss.backward()
             tot += float(loss.detach())
@@ -365,7 +375,7 @@ def fit_task(a: argparse.Namespace) -> int:
         "tiny_data": key in TINY_TASK,
         "teacher_memo": {"train_gib": memo_stats["bytes"] / 2**30, "train_items": len(memo), "hits": memo_stats["hits"],
                          "computed": memo_stats["computed"], "val_gib": scorer.used / 2**30},
-        "attention": f"{CAUSAL_SDPA}:{sdpa}", "no_ckpt_max_tokens": NO_CKPT_MAX_TOKENS,
+        "attention": f"{CAUSAL_SDPA}:{sdpa}", "act_budget_gb": float(os.environ.get("KVT_LORA_ACT_GB", "60")),
         "git_commit": _git_commit(), "gpu": torch.cuda.get_device_name(dev) if dev.type == "cuda" else "cpu",
         "wall_s": time.time() - t_start, "load_s": t_load, "train_s": time.time() - t_train,
         "s_per_step": (sum(step_s) / len(step_s)) if step_s else None, "step_s": [round(x, 2) for x in step_s],
