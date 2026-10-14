@@ -97,10 +97,11 @@ def build_outputs(items: list[Any], pair: str, maps: dict[str, str], out_dir: Pa
 
     def write_csv(f: Any) -> None:
         w = csv.writer(f)
-        w.writerow(["id", "prompt", *arms, *(f"{label}_loop" for label in arms)])
+        w.writerow(["id", "prompt", "prompt_chars", "prompt_tokens", *arms, *(f"{label}_loop" for label in arms)])
         for it in items:
             got = [rows[label].get(it.id) for label in arms]
-            w.writerow([it.id, it.context, *(reply(r["text"]) if r else "" for r in got),
+            ntok = next((r["prompt_tokens"] for r in got if r and "prompt_tokens" in r), "")  # full chat template, identical for every arm
+            w.writerow([it.id, it.context, len(it.context), ntok, *(reply(r["text"]) if r else "" for r in got),
                         *(int(bool(r.get("looped"))) if r else "" for r in got)])
 
     _atomic_write(csv_path, write_csv)
@@ -150,6 +151,7 @@ def parse_maps(vals: list[str] | None, pair: str) -> dict[str, str]:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("--bench", default=BENCH, help="chat_arena (short first turns) or arena_humanpref_8k (> 8k tokens)")
     ap.add_argument("--pair", default="1.7B-8B")
     ap.add_argument("--map", nargs="*", help="LABEL=CFG (rc-<hash> or legacy id); default: the 1013 generic maps")
     ap.add_argument("--arms", nargs="*", help="labels to GENERATE (default: all); the table always covers all")
@@ -174,11 +176,11 @@ def main(argv: list[str] | None = None) -> int:
     if unknown:
         raise SystemExit(f"unknown arm labels {unknown}; known: {list(arms)}")
     A, B = RC.split_pair(a.pair)
-    out = a.out or R._reason_root() / BENCH / f"{A}-to-{B}"
-    items = R.REASON_BENCHES[BENCH].load()[: a.examples]
+    out = a.out or R._reason_root() / a.bench / f"{A}-to-{B}"
+    items = R.REASON_BENCHES[a.bench].load()[: a.examples]
 
     def rebuild() -> None:
-        c, j, s = build_outputs(items, a.pair, maps, out, max_new=a.max_new, seed=a.seed)
+        c, j, s = build_outputs(items, a.pair, maps, out, max_new=a.max_new, seed=a.seed, bench=a.bench)
         rates = ", ".join(f"{k} {v['loops']}/{v['n_done']}" for k, v in s["arms"].items())
         print(f"[chat_arena] loops: {rates} -> {c}", flush=True)
 
@@ -186,11 +188,11 @@ def main(argv: list[str] | None = None) -> int:
     if a.table_only:
         return 0
     if len(todo) > 1:
-        # one subprocess per arm: kvt.reason keeps every compiled model alive for the life of the process
-        # (_COMPILED), so arms run back to back in one process pile up their models on the GPU
+        # one subprocess per arm: every arm starts on a clean GPU (an arm's models / compiled graphs / caches never
+        # overlap the next arm's)
         import subprocess
 
-        common = ["--pair", a.pair, "--examples", str(a.examples), "--batch", str(a.batch), "--max-new",
+        common = ["--bench", a.bench, "--pair", a.pair, "--examples", str(a.examples), "--batch", str(a.batch), "--max-new",
                   str(a.max_new), "--seed", str(a.seed), "--device", a.device, "--out", str(out)]
         if a.map:
             common += ["--map", *a.map]
@@ -199,7 +201,7 @@ def main(argv: list[str] | None = None) -> int:
         rebuild()
         return 0
     batch = a.batch if a.batch == "auto" else int(a.batch)
-    R.run(BENCH, A, B, [arms[todo[0]]], examples=a.examples, batch=batch, max_new=a.max_new, seed=a.seed,
+    R.run(a.bench, A, B, [arms[todo[0]]], examples=a.examples, batch=batch, max_new=a.max_new, seed=a.seed,
           device=a.device, show=0, on_batch=rebuild)
     rebuild()
     return 0

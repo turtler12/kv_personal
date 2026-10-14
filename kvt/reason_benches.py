@@ -723,3 +723,52 @@ register(ReasonBench(
     note="Chatbot Arena first user turns (uniform sample, fits-the-window only), free-form non-thinking replies; "
          "'correct' = finished with a non-empty reply; quality = loop rate (tools/chat_arena.py)",
 ))
+
+
+# ---------------------------------------------------------------- Arena human-preference, LONG first turns (2026-10-14)
+# lmarena-ai/arena-human-preference-100k (ungated; Chatbot Arena battles, first user turns capped at 30,000 characters
+# by the release): the FIRST user turn of each battle with MORE THAN 8,192 Qwen3 tokens that fits the 32k window with
+# the 2,048-token reply (lmsys/chatbot_arena_conversations caps first turns at 2,560 characters, so it has none).
+# Uniform sample: hashed question_id order, identical prompt texts kept once, the first 50. Same format and scoring as
+# chat_arena (context = the whole user turn, question = ""; non-thinking; quality = loop rate, tools/chat_arena.py).
+_ARENA_HP100K = ("lmarena-ai/arena-human-preference-100k", "72e85b3ddc9c81bf7b659d6b03d4126dfd8fb34a",
+                 "data/arena-explorer-preference-100k.parquet")
+ARENA_HP_MIN_TOKENS, ARENA_HP_N = 8192, 50
+
+
+@lru_cache(maxsize=None)
+def _arena_humanpref_8k_items() -> tuple[ReasonItem, ...]:
+    import pyarrow.parquet as pq
+
+    from .reason import CONTEXT_CAP
+    from .registry import load_tokenizer
+
+    tok = load_tokenizer("1.7B")
+    rows = pq.read_table(_hf_file(*_ARENA_HP100K), columns=["question_id", "conversation_a", "language"]).to_pylist()
+    rows.sort(key=lambda r: _order(r["question_id"], "arena_humanpref_8k"))
+    items: list[ReasonItem] = []
+    seen: set[str] = set()
+    for r in rows:
+        prompt = next(t["content"] for t in r["conversation_a"] if t["role"] == "user")
+        # byte-level BPE: tokens <= UTF-8 bytes, so shorter texts can never pass (skips tokenizing ~99% of rows)
+        if len(prompt.encode("utf-8")) <= ARENA_HP_MIN_TOKENS or prompt in seen:
+            continue
+        n = len(tok.encode(prompt, add_special_tokens=False))
+        if not ARENA_HP_MIN_TOKENS < n <= CONTEXT_CAP - CHAT_ARENA_MAX_NEW - 64:
+            continue
+        seen.add(prompt)
+        items.append(ReasonItem(id=r["question_id"], context=prompt, question="", answer=None,
+                                meta={"language": r["language"], "prompt_tokens": n}))
+        if len(items) == ARENA_HP_N:
+            break
+    if len({it.id for it in items}) != len(items):
+        raise ValueError("arena_humanpref_8k: duplicate question_id")
+    return tuple(items)
+
+
+register(ReasonBench(
+    name="arena_humanpref_8k", load=lambda: list(_arena_humanpref_8k_items()), extract=lambda t: t.strip() or None,
+    check=lambda pred, it: pred is not None, max_new=CHAT_ARENA_MAX_NEW, thinking=False,
+    note="Arena human-preference-100k first user turns > 8k tokens (uniform sample of 50, fits the window), free-form "
+         "non-thinking replies; 'correct' = finished with a non-empty reply; quality = loop rate (tools/chat_arena.py)",
+))

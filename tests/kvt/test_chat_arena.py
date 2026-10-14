@@ -54,10 +54,10 @@ def test_csv_and_loop_json(results):
     c, j, s = CA.build_outputs(items, "1.7B-8B", MAPS, out)
     with c.open(newline="") as f:
         rows = list(csv.DictReader(f))
-    assert list(rows[0]) == ["id", "prompt", "1.7B", "8B", "ridge", "KVLingo",
+    assert list(rows[0]) == ["id", "prompt", "prompt_chars", "prompt_tokens", "1.7B", "8B", "ridge", "KVLingo",
                              "1.7B_loop", "8B_loop", "ridge_loop", "KVLingo_loop"]
     assert [r["id"] for r in rows] == ["q1", "q2", "q3", "q4"]
-    assert rows[0]["prompt"] == "prompt q1,\nwith a comma"
+    assert rows[0]["prompt"] == "prompt q1,\nwith a comma" and rows[0]["prompt_chars"] == "21"
     assert rows[0]["8B"] == "8B says q1"  # stop token stripped
     assert [r["ridge_loop"] for r in rows] == ["1", "1", "1", "0"]
     assert [r["1.7B_loop"] for r in rows] == ["0", "1", "", ""]  # not generated yet -> empty
