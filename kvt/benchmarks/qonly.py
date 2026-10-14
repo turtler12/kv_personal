@@ -10,12 +10,13 @@ from __future__ import annotations
 
 import dataclasses
 
-from . import bamboo, contractnli, doc_sampled, evidence_inference, findver, marathon_wiki, quality  # noqa: F401  (ensure the base specs are registered)
+from . import bamboo, contractnli, doc_sampled, evidence_inference, findver, longbench2, marathon_wiki, quality  # noqa: F401  (ensure the base specs are registered)
 from .spec import BENCHMARKS, register
 
 PLACEHOLDER = "(document omitted)\n\n"
 
 for _base in ("quality", "contractnli", "bamboo_paperqa_16k", "findver", "marathon_wiki", "evidence_inference",
+              "longbench2_28k",
               *doc_sampled.DOC_SAMPLED):
     register(dataclasses.replace(BENCHMARKS[_base], name=f"{_base}_qonly",
                                  build_context=lambda m: PLACEHOLDER))
