@@ -168,7 +168,8 @@ def select_k(
                 source_rope=None, target_rope=rope)
             torch.cuda.synchronize(device)
             mapping_ms[k].append((time.perf_counter() - start) * 1000)
-            legacy = tuple((layer.keys, layer.values) for layer in mapped)
+            legacy = [(layer.keys, layer.values) for layer in mapped]  # handed over (decode_boundary frees it)
+            del mapped, prefix
             with AttentionCapture(model) as captured:
                 out = decode_boundary(model, tokens[:, -2:-1], legacy)
             nll = float(torch.nn.functional.cross_entropy(out.logits[:, -1, :].float(), tokens[:, -1]).item())
@@ -179,7 +180,7 @@ def select_k(
             per_layer = [float(torch.nn.functional.cosine_similarity(a.float(), b.float(), dim=-1).mean())
                          for a, b in zip(captured, native)]
             cosines[k].append(sum(per_layer) / len(per_layer))
-            del mapped, legacy, out, prefix
+            del legacy, out
         del sk, sv, native, tokens
         empty_cuda()
     metrics = []

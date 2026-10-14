@@ -54,15 +54,23 @@ def decode_boundary(model: Any, boundary: Any, legacy_cache: Any) -> Any:
 
     The cache is moved to the boundary device before building the DynamicCache so a
     CPU-serialized prefix cache does not get concatenated with CUDA decode updates.
+
+    A ``list`` of (key, value) pairs is TAKEN OVER: it is emptied before the forward, so when the caller holds no
+    other reference each layer's prefix tensor is freed as soon as the DynamicCache concatenates the boundary onto it
+    (no second full copy of the cache at long contexts). Same computation.
     """
 
     torch = _torch()
+    owned = isinstance(legacy_cache, list)
     legacy = to_legacy_cache(legacy_cache)
     prefix_length = int(legacy[0][0].shape[2])
     device_legacy = tuple(
         (key.to(device=boundary.device), value.to(device=boundary.device)) for key, value in legacy
     )
     cache = create_dynamic_cache(device_legacy)
+    del legacy, device_legacy
+    if owned:
+        legacy_cache.clear()
     positions = torch.arange(
         prefix_length, prefix_length + boundary.shape[1], device=boundary.device, dtype=torch.long
     )
