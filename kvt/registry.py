@@ -153,9 +153,24 @@ def load_model(
     dtype: str = "bfloat16",
     local_files_only: bool = False,
 ) -> LoadedCheckpoint:
-    """Load a registered model pinned to one GPU, or GPU+CPU-offloaded if it has a
-    ``KVT_MAX_GPU_GB`` budget."""
+    """Load a registered model pinned to one GPU, sharded over several
+    (``device="cuda:0,1"``: balanced split over the listed GPUs, needed for q25-72B
+    on 80 GB cards), or GPU+CPU-offloaded if it has a ``KVT_MAX_GPU_GB`` budget."""
 
+    if "," in device:
+        import torch  # lazy
+
+        indices = [int(part.split(":")[-1]) for part in device.split(",")]
+        per_gpu = torch.cuda.get_device_properties(indices[0]).total_memory
+        max_memory = {i: int(per_gpu * 0.92) for i in indices}
+        max_memory["cpu"] = 0  # refuse silent CPU offload: fail loudly if the split does not fit
+        return load_pinned_checkpoint(
+            resolve(name),
+            torch_dtype=dtype,
+            device_map="balanced",
+            local_files_only=local_files_only,
+            extra_model_kwargs={"max_memory": max_memory},
+        )
     budget = gpu_budget_gb(name)
     if budget is None:
         return load_pinned_checkpoint(

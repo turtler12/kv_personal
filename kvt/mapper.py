@@ -549,8 +549,11 @@ def fit_transfer_map(
         raise ValueError("source key and value cache shapes differ")
     if target_keys.shape != target_values.shape:
         raise ValueError("target key and value cache shapes differ")
-    if source_keys.shape[1:4] != target_keys.shape[1:4]:
-        raise ValueError("source and target batch, head, and token axes must match")
+    if (source_keys.shape[1] != target_keys.shape[1]
+            or source_keys.shape[3] != target_keys.shape[3]):
+        # KV-head counts may differ (e.g. 2-KV-head Qwen2.5 source -> 8-KV-head target):
+        # the design flattens ALL source heads, so only batch and token axes must align.
+        raise ValueError("source and target batch and token axes must match")
     if k <= 0 or k > source_keys.shape[0]:
         raise ValueError("k must be between one and the source layer count")
 
@@ -674,8 +677,11 @@ def fit_heterofold_map(
             raise ValueError(f"{name} must be [layers, batch, heads, sequence, dim]")
         if not _all_finite_chunked(tensor):
             raise ValueError(f"{name} contains non-finite values")
-    if source_keys.shape[1:4] != target_keys.shape[1:4]:
-        raise ValueError("source and target batch, head, and token axes must match")
+    if (source_keys.shape[1] != target_keys.shape[1]
+            or source_keys.shape[3] != target_keys.shape[3]):
+        # KV-head counts may differ (e.g. 2-KV-head Qwen2.5 source -> 8-KV-head target):
+        # the design flattens ALL source heads, so only batch and token axes must align.
+        raise ValueError("source and target batch and token axes must match")
 
     n_source = int(source_keys.shape[0])
     n_target = int(target_keys.shape[0])
