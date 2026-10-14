@@ -7,6 +7,11 @@ probe scores B's log p of the remaining S - C tokens (teacher-forced) given hays
 ONCE per (doc, L); the mapped cache is reused by every span (B decodes cue + targets on top, cache not mutated).
 Reference rows: "B native" (B's own haystack cache: the ceiling) and "A alone" (A natively).
 
+--mode planted: natural spans are partly predictable from language, so they also reward local language modelling.
+Planted mode measures PURE recall: R records " [code KEY: v1 v2 v3 v4]" (KEY and the v's random common words,
+unpredictable) are spliced into the haystack at the relative depths; each probe appends "\n[code KEY:" and scores
+B's log p of the value tokens " v1 v2 v3 v4]" -- no eval data, a different template from the needle benchmarks.
+
     python tools/copy_probe.py --prefill 1.7B --decode 4B --docs longctx_heldout.json --lengths 8192 16384 32768 \\
         --depths 0.05 0.25 0.5 0.75 0.95 --mapper kv=/path/a.safetensors --out probe_1.7B-4B.json
 """
@@ -41,6 +46,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--depths", type=float, nargs="+", default=[0.05, 0.25, 0.5, 0.75, 0.95])
     ap.add_argument("--span", type=int, default=32)
     ap.add_argument("--cue", type=int, default=8)
+    ap.add_argument("--mode", choices=["natural", "planted"], default="natural")
     ap.add_argument("--mapper", action="append", default=[], help="name=path (repeatable)")
     ap.add_argument("--mapper-glob", default=None, help="glob of mapper files; name = file stem")
     ap.add_argument("--no-refs", action="store_true", help="skip the B-native / A-alone reference rows")
@@ -61,15 +67,40 @@ def main(argv: list[str] | None = None) -> int:
     def ids(x):
         return torch.tensor([x], dtype=torch.long, device=a.device)
 
-    def probes(d, L):
-        hay = d[: L - S]
-        return hay, [hay[int(p * (len(hay) - S)): int(p * (len(hay) - S)) + S] for p in a.depths]
+    import random
+    import re as _re
+    from kvt.registry import load_tokenizer
+    tok = load_tokenizer(a.decode)
+    words = sorted({w[1:] for w, i in tok.get_vocab().items() if _re.fullmatch(r"\u0120[a-z]{4,8}", w)})
 
-    def score(model, cache, span) -> float:
-        """Mean log p of span[C:] given the cached haystack + span[:C] (teacher-forced)."""
+    def probes(d, L):
+        """(haystack ids, [(query prefix ids, cue length, target ids)]) for one doc and length."""
+        if a.mode == "natural":
+            hay = d[: L - S]
+            spans = [hay[int(p * (len(hay) - S)): int(p * (len(hay) - S)) + S] for p in a.depths]
+            return hay, [(sp, C) for sp in spans]
+        rng = random.Random(f"planted-{L}-{d[0]}-{d[1]}-{d[2]}")
+        recs = []
+        for _ in a.depths:
+            key, vals = rng.choice(words), [rng.choice(words) for _ in range(4)]
+            recs.append((tok.encode(f" [code {key}: " + " ".join(vals) + "]", add_special_tokens=False),
+                         tok.encode(f"\n[code {key}:", add_special_tokens=False),
+                         tok.encode(" " + " ".join(vals) + "]", add_special_tokens=False)))
+        budget = L - sum(len(r[0]) for r in recs) - max(len(r[1]) + len(r[2]) for r in recs)
+        body, hay, prev = d[:budget], [], 0
+        for p, (rec, _, _) in zip(a.depths, recs):
+            cut = int(p * budget)
+            hay += body[prev:cut] + rec
+            prev = cut
+        hay += body[prev:]
+        return hay, [(q + t, len(q)) for _, q, t in recs]
+
+    def score(model, cache, probe) -> float:
+        """Mean log p of probe[cue:] given the cached haystack + probe[:cue] (teacher-forced)."""
+        span, cue = probe
         logits = decode_boundary(model, ids(span[:-1]), cache).logits[0].float()
-        lp = torch.log_softmax(logits[C - 1:], -1)
-        tgt = torch.tensor(span[C:], device=lp.device)
+        lp = torch.log_softmax(logits[cue - 1:], -1)
+        tgt = torch.tensor(span[cue:], device=lp.device)
         return float(lp.gather(-1, tgt[:, None]).mean())
 
     out_path = Path(a.out)
