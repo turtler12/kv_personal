@@ -466,12 +466,14 @@ def _print_rows(bench: ReasonBench, bench_name: str, arm: str, rows: list[dict],
 def run(bench_name: str, prefill: str, decode: str, arms: list[str], *, examples: int, batch: int | str,
         max_new: int | None, seed: int, device: str = "cuda:0", dtype: str = "bfloat16",
         show: int = 2, compiled: bool = True, key_renorm: bool = False, retry_oob_from: int | None = None,
-        alloc_new: int | None = None, gpu_gb: float | None = None) -> dict[str, float]:
+        alloc_new: int | None = None, gpu_gb: float | None = None,
+        on_batch: Callable[[], None] | None = None) -> dict[str, float]:
     """Generate every arm on the first ``examples`` items (resumable). ``batch="auto"``: :func:`auto_batch` from the
     benchmark's FULL item set (so n=100 and the extension use one batch size). ``retry_oob_from=N``: re-run ONLY the
     items whose outcome at ``max_new=N`` (that run's settings and batch) was ``out_of_budget``, at a per-item budget of
     ``min(max_new, CONTEXT_CAP - prompt tokens)``, stored as a separate result set (settings ``retry_of_max_new``);
-    the reported result per item is :func:`merge_retry`. Native arms (B/A/Bq/Aq) are keyed by model, not pair."""
+    the reported result per item is :func:`merge_retry`. Native arms (B/A/Bq/Aq) are keyed by model, not pair.
+    ``on_batch`` is called after every batch's rows are written (e.g. to refresh a table from the stored results)."""
     import torch
 
     from . import arm as arm_mod
@@ -649,6 +651,8 @@ def run(bench_name: str, prefill: str, decode: str, arms: list[str], *, examples
                         row["outcome"] = outcome(row)
                         row["correct"] = row["outcome"] == "correct"
                         f.write(json.dumps(row, ensure_ascii=False) + "\n")
+                if on_batch is not None:
+                    on_batch()
                 print(f"[reason] {arm} batch {b0 // nb + 1}/{(len(prepared) + nb - 1) // nb}: "
                       f"{len(chunk)} items, max gen {max(len(g) for g, _ in gens)} tok, {time.time() - t0:.0f}s, "
                       f"peak {torch.cuda.max_memory_allocated(torch.device(device)) / 1e9:.1f} GB", flush=True)

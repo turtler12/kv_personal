@@ -72,7 +72,10 @@ def _hf_file(repo: str, rev: str, path: str) -> Path:
     out = root / "kvt-raw" / "reason" / repo.replace("/", "__") / rev[:12] / path
     if not out.exists():
         out.parent.mkdir(parents=True, exist_ok=True)
-        with urllib.request.urlopen(f"https://huggingface.co/datasets/{repo}/resolve/{rev}/{path}", timeout=600) as r:
+        req = urllib.request.Request(f"https://huggingface.co/datasets/{repo}/resolve/{rev}/{path}")
+        if os.environ.get("HF_TOKEN"):  # gated datasets (e.g. lmsys/chatbot_arena_conversations): one-time download
+            req.add_header("Authorization", f"Bearer {os.environ['HF_TOKEN']}")
+        with urllib.request.urlopen(req, timeout=600) as r:
             data = r.read()
         tmp = out.with_name(out.name + ".part")
         tmp.write_bytes(data)
@@ -676,3 +679,47 @@ def _register_task_benches() -> None:
 
 
 _register_task_benches()
+
+
+# ---------------------------------------------------------------- Chatbot Arena: free-form chat replies (2026-10-14)
+# lmsys/chatbot_arena_conversations (CC-BY-NC-4.0; gated "auto": accept the terms on the HF page once, HF_TOKEN for the
+# one-time download): the FIRST user turn of each battle, NON-thinking, free-form reply (no gold answer). A uniform
+# sample: rows in hashed question_id order; the ONLY filter is fitting the 32k window together with the reply budget
+# (no language / length / dedupe / moderation filtering). context = the whole user turn, question = "" -> a transfer
+# arm's A prefills the ENTIRE user turn and B only runs the end of turn + assistant header + empty think block before
+# replying. "correct" = finished with a non-empty reply (nothing is graded); the quality signal is how often an arm
+# LOOPS (kvt.reason.is_looping) -- tables: tools/chat_arena.py.
+_ARENA = ("lmsys/chatbot_arena_conversations", "1b6335d42a1d2c7e34870c905d03ab964f7f2bd8",
+          "data/train-00000-of-00001-cced8514c7ed782a.parquet")
+CHAT_ARENA_MAX_NEW = 2048
+
+
+@lru_cache(maxsize=None)
+def _chat_arena_items(n: int = 500) -> tuple[ReasonItem, ...]:
+    import pyarrow.parquet as pq
+
+    from .reason import CONTEXT_CAP
+
+    rows = pq.read_table(_hf_file(*_ARENA), columns=["question_id", "conversation_a", "language"]).to_pylist()
+    rows.sort(key=lambda r: _order(r["question_id"], "chat_arena"))
+    items: list[ReasonItem] = []
+    for r in rows:
+        prompt = next(t["content"] for t in r["conversation_a"] if t["role"] == "user")
+        # prompt + chat template (< 64 tokens) + the reply budget must fit the native window
+        if not _ctx_tokens_ok(prompt, CONTEXT_CAP - CHAT_ARENA_MAX_NEW - 64):
+            continue
+        items.append(ReasonItem(id=r["question_id"], context=prompt, question="", answer=None,
+                                meta={"language": r["language"]}))
+        if len(items) == n:
+            break
+    if len({it.id for it in items}) != len(items):
+        raise ValueError("chat_arena: duplicate question_id")
+    return tuple(items)
+
+
+register(ReasonBench(
+    name="chat_arena", load=lambda: list(_chat_arena_items()), extract=lambda t: t.strip() or None,
+    check=lambda pred, it: pred is not None, max_new=CHAT_ARENA_MAX_NEW, thinking=False,
+    note="Chatbot Arena first user turns (uniform sample, fits-the-window only), free-form non-thinking replies; "
+         "'correct' = finished with a non-empty reply; quality = loop rate (tools/chat_arena.py)",
+))
