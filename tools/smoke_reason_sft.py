@@ -37,8 +37,10 @@ def run(cmd: list[str], env: dict | None = None) -> tuple[int, str]:
     return p.returncode, out
 
 
-def independent_kl(task: str, items: int, trace_tokens: int, n_heldout: int, device: str) -> list[float]:
-    """Per val item: KL(B native || A native) over the trace rows, without kvt.reason_sft / full_forward_kl."""
+def independent_kl(task: str, items: int, trace_tokens: int, n_heldout: int, device: str,
+                   kernel: str | None = None) -> list[float]:
+    """Per val item: KL(B native || A native) over the trace rows, without the fit code / full_forward_kl. ``kernel``
+    None = transformers' default SDPA path (masked); "flash"/"cudnn" = the fit's attention (use_causal_sdpa)."""
     import torch
 
     from kvt.registry import load_model
@@ -48,6 +50,11 @@ def independent_kl(task: str, items: int, trace_tokens: int, n_heldout: int, dev
     val, _ = load_trace_items(task, "val", b.tokenizer, "8B", trace_tokens, expect=n_heldout)
     val = val[:items]
     a = load_model("1.7B", device=device, dtype="bfloat16")
+    if kernel:
+        from kvt.reason_sft import use_causal_sdpa
+
+        use_causal_sdpa(a.model, kernel)
+        use_causal_sdpa(b.model, kernel)
     out = []
     with torch.no_grad():
         for it in val:
@@ -97,11 +104,16 @@ def main() -> int:
                     "peak_gpu_gb": rec["peak_gpu_gb"], "peak_gpu_reserved_gb": rec["peak_gpu_reserved_gb"],
                     "s_per_step": rec["s_per_step"], "lora_sha256": rec["lora_sha256"]})
     # (a)
-    ind = independent_kl(a.task, a.items, rec["args"]["trace_tokens"], rec["args"]["n_heldout"], a.device)
+    kernel = rec.get("attention", "x:flash").split(":")[-1]
+    ind = independent_kl(a.task, a.items, rec["args"]["trace_tokens"], rec["args"]["n_heldout"], a.device, kernel)
     ref = sum(ind) / len(ind)
     rel = abs(curve[0] - ref) / max(abs(ref), 1e-12)
-    summary["a_step0_vs_independent"] = {"fit_step0": curve[0], "independent": ref, "per_item": ind, "rel": rel,
-                                         "ok": rel < 1e-3}
+    hf = independent_kl(a.task, a.items, rec["args"]["trace_tokens"], rec["args"]["n_heldout"], a.device, None)
+    ref_hf = sum(hf) / len(hf)
+    summary["a_step0_vs_independent"] = {"fit_step0": curve[0], "independent_same_kernel": ref, "kernel": kernel,
+                                         "per_item": ind, "rel": rel, "ok": rel < 1e-3,
+                                         "independent_hf_default_sdpa": ref_hf,
+                                         "rel_vs_hf_default": abs(curve[0] - ref_hf) / max(abs(ref_hf), 1e-12)}
     # (b)
     summary["b_one_step_changes"] = {"step0": curve[0], "step1": curve.get(1), "ok": curve.get(1) is not None
                                      and curve[1] != curve[0]}
