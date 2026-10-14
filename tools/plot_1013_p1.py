@@ -181,8 +181,8 @@ def main(argv: list[str] | None = None) -> int:
     handles += [Patch(facecolor=c, alpha=TASK_ALPHA, edgecolor="black", label=f"{m} (task-specific)")
                 for m, c in METHODS]
     handles += [Patch(facecolor="black", edgecolor="black", label=f"{B} native")]
-    ax.legend(handles=handles, ncol=8, loc="upper center", bbox_to_anchor=(0.5, 1.11), frameon=False, fontsize=9)
-    fig.subplots_adjust(left=0.035, right=0.995, top=0.86, bottom=0.30)
+    fig.legend(handles=handles, ncol=8, loc="upper center", bbox_to_anchor=(0.5, 0.94), frameon=False, fontsize=9.5)
+    fig.subplots_adjust(left=0.035, right=0.995, top=0.84, bottom=0.30)
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(a.out, dpi=130)
     print(f"wrote {a.out}")
