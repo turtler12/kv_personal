@@ -257,9 +257,71 @@ def cmd_score(a) -> None:
                   f"mean words={sum(v['words'] for v in r.values()) / n:.0f}", flush=True)
 
 
+JUDGE_FACTS = ("Below is a reference answer to a query about a meeting. List its key facts as short, self-contained "
+               "statements (one fact each, no pronouns without referents), one per line, each line starting with '- '. "
+               "List between 2 and 8 facts; only facts actually stated in the reference.\n\nQuery: {query}\n\n"
+               "Reference answer:\n{ref}")
+JUDGE_SUPPORT = ("Summary:\n{summary}\n\nFact: {fact}\n\nIs this fact stated in, or clearly implied by, the summary "
+                 "above? Answer with Yes or No only.")
+
+
+def cmd_judge(a) -> None:
+    """QMSum key-fact recall with a NEUTRAL judge (--judge, default Qwen3-32B, thinking off, greedy): (1) key facts
+    extracted once from each reference and frozen (qmsum_keyfacts.json); (2) per output x fact, Yes/No by comparing the
+    judge's next-token logits for "Yes" vs "No". Writes qmsum_judge.json; prints recall per arm."""
+    import torch
+    from kvt.registry import load_model
+
+    root = Path(a.root)
+    items = {it["id"]: it for it in json.loads((root / "qmsum_items.json").read_text())["items"]}
+    bundle = load_model(a.judge, device=a.device, dtype="bfloat16")
+    model, tok = bundle.model.eval(), bundle.tokenizer
+    tok.padding_side = "left"
+
+    def chat(u: str) -> str:
+        return tok.apply_chat_template([{"role": "user", "content": u}], tokenize=False, add_generation_prompt=True,
+                                       enable_thinking=False)
+
+    kf_path = root / "qmsum_keyfacts.json"
+    if kf_path.exists():
+        facts = json.loads(kf_path.read_text())
+    else:
+        facts, ids = {}, list(items)
+        for b0 in range(0, len(ids), 8):
+            batch = ids[b0:b0 + 8]
+            enc = tok([chat(JUDGE_FACTS.format(query=items[i]["meta"]["query"], ref=items[i]["meta"]["reference"]))
+                       for i in batch], return_tensors="pt", padding=True, add_special_tokens=False).to(a.device)
+            with torch.inference_mode():
+                gen = model.generate(**enc, max_new_tokens=400, do_sample=False, temperature=None, top_p=None,
+                                     top_k=None, pad_token_id=tok.pad_token_id)
+            for j, i in enumerate(batch):
+                text = tok.decode(gen[j, enc["input_ids"].shape[1]:], skip_special_tokens=True)
+                facts[i] = [l[2:].strip() for l in text.splitlines() if l.strip().startswith("- ")]
+        kf_path.write_text(json.dumps(facts, indent=1))
+    yes, no = tok.encode("Yes", add_special_tokens=False)[0], tok.encode("No", add_special_tokens=False)[0]
+    out = {}
+    for f in sorted((root / "gen").glob("qmsum_*.jsonl")):
+        arm = f.stem[len("qmsum_"):]
+        gens = {json.loads(l)["id"]: json.loads(l)["text"] for l in open(f)}
+        pairs = [(k, fi, chat(JUDGE_SUPPORT.format(summary=g.strip() or "(empty)", fact=fact)))
+                 for k, g in gens.items() for fi, fact in enumerate(facts.get(k, []))]
+        sup = {}
+        for b0 in range(0, len(pairs), 16):
+            batch = pairs[b0:b0 + 16]
+            enc = tok([p[2] for p in batch], return_tensors="pt", padding=True, add_special_tokens=False).to(a.device)
+            with torch.inference_mode():
+                lg = model(**enc, logits_to_keep=1).logits[:, -1, :].float()
+            for (k, fi, _), y, n in zip(batch, lg[:, yes].tolist(), lg[:, no].tolist()):
+                sup.setdefault(k, {})[fi] = y > n
+        out[arm] = {k: sum(v.values()) / len(v) for k, v in sup.items()}
+        print(f"[judge] {arm:28s} n={len(out[arm])} key-fact recall={sum(out[arm].values()) / len(out[arm]):.3f}",
+              flush=True)
+    (root / "qmsum_judge.json").write_text(json.dumps({"judge": a.judge, "recall": out}, indent=1))
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="tools/gen_pilot.py")
-    ap.add_argument("cmd", choices=["gold", "select", "gen", "score"])
+    ap.add_argument("cmd", choices=["gold", "select", "gen", "score", "judge"])
     ap.add_argument("--bench", choices=["deveval", "qmsum"], required=True)
     ap.add_argument("--root", required=True)
     ap.add_argument("--n", type=int, default=20)
@@ -271,8 +333,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--batch", type=int, default=4)
     ap.add_argument("--device", default="cuda:0")
     ap.add_argument("--workers", type=int, default=32)
+    ap.add_argument("--judge", default="32B")
     a = ap.parse_args(argv)
-    {"gold": cmd_gold, "select": cmd_select, "gen": cmd_gen, "score": cmd_score}[a.cmd](a)
+    {"gold": cmd_gold, "select": cmd_select, "gen": cmd_gen, "score": cmd_score, "judge": cmd_judge}[a.cmd](a)
     return 0
 
 
