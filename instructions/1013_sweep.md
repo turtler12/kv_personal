@@ -51,6 +51,18 @@ How to work with the pod (you run on a separate machine and drive the pod over S
   small); model weights `/dev/shm` (RAM); results, mappers, corpora on the network volume `/workspace` (persistent);
   queue state `/root/q` (local; copy to `/workspace` before the pod stops). `/workspace` is a FUSE network volume: slow
   listing, no hard links/chmod (see CLAUDE.md §2); large scratch belongs in `/dev/shm` only if RAM allows.
+- **ALL DATA MUST BE SAVED ON THE NETWORK VOLUME `/workspace`** — it is the only storage that survives the pod. The
+  env file written by `tools/setup_pod.sh` already points every kvt root there (`LOT=/workspace/lambda_OT`):
+  `HF_HOME=$LOT/hf` (benchmark datasets, `kvt-raw` corpora: FineWeb long pool, LongBench v2, BAMBOO, task corpora),
+  `KVT_ROOT=$LOT/kvt` (reasoning results + traces under `$KVT_ROOT/reason`, task maps under `$KVT_ROOT/reason_mappers`),
+  `KVT_MAPPER_ROOT` (mappers, base fits, selections, config records), `KVT_CACHE_ROOT` (every eval result),
+  `KVT_RUN_ROOT`, `KVT_RUNCONFIG_ROOT` (default under the mapper root). Before the first job, verify with
+  `source /workspace/kvenv-gpu.sh; env | grep -E "^(LOT|KVT_|HF_HOME)"` that every path except `HF_HUB_CACHE`
+  (`/dev/shm`, re-downloadable weights) and `KVT_QUEUE_DIR` (`/root/q`, local for atomic queue ops) is under `/workspace`.
+  Any output you create yourself (tool `--out` / `--out-dir` files, trajectories, analysis JSON, logs, the report) goes
+  under `/workspace/lambda_OT/...` too, never `/root` or `/tmp`. Copy `/root/q` (queue state + job logs) to
+  `/workspace/lambda_OT/kvt/q1013/` every few hours and at the end. Large scratch that is cheap to recompute (capture
+  caches in `/dev/shm`) may stay off the volume.
 - **Data out:** copy reports/small result files back with `scp -P <PORT>` (TCP only); large artifacts stay on `/workspace`.
 - **Before the pod stops:** copy the queue state and logs to `/workspace`, make sure every result is on `/workspace`,
   commit + push code and the report.
