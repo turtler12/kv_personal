@@ -148,15 +148,18 @@ def learn(
     distill_config: Any = None,
     seed: int | None = None,
 ) -> LearnedMapper:
-    """Fit (or reuse) a mapper for prefill(A)->decode(B), selecting k on held-out FineWeb.
+    """Fit (or reuse) a mapper for prefill(A)->decode(B) (ridge / rwridge: k selected on the held-out selection docs).
 
-    ``map_method`` is ``"ridge"`` (centered ridge, reconstruction MSE) or ``"heterofold"``
-    (closed-form Recolor moment match + optional rank-16 attention-output calibration). k is
-    always chosen by the canonical rule on the base map; for heterofold the chosen k's map is
-    then calibrated (unless ``calibrate=False``) and re-recorded under the same selection.
+    ``map_method``:
 
-    Pass ``k`` to force a fixed value (skips selection); otherwise every candidate in
-    ``k_candidates`` is fit and the canonical rule (kvt.select_k) picks k.
+    * ``"ridge"`` (centered ridge, reconstruction MSE): every candidate in ``k_candidates`` is fit and the
+      canonical rule (kvt.select_k) picks k; pass ``k`` to force a fixed value (skips selection).
+    * ``"heterofold"`` (closed-form Recolor moment match + optional rank-16 attention-output calibration):
+      NO k selection -- the paper's fixed source neighbourhood {pi-4, pi, pi+4} per target layer, one map
+      recorded under the sentinel k = 0 (``_HETEROFOLD_K``); calibrated unless ``calibrate=False``. ``k`` is refused.
+    * ``"ridge_distill"`` (KVLingo): relative-depth ridge base (band ``DistillConfig.nu``, ``selected_k = nu``),
+      then self-distillation unless ``calibrate=False``. ``k`` is refused.
+    * ``"rwridge"``: retrieval-weighted ridge (archived method); same features and k selection as ridge.
     """
 
     if prefill == decode:
@@ -411,10 +414,10 @@ def _learn_ridge_distill(
     calibrate: bool,
     distill_config: Any,
 ) -> LearnedMapper:
-    """KV-Lingo ``ridge_distill``. Stage 1 fits a ridge base (reusing :func:`kvt.mapper.fit_transfer_map`
-    / the centered-ridge solver) but assigns each target layer's source layers by the paper's
-    RELATIVE-DEPTH scheme (:func:`kvt.layer_selection.relative_depth_scores`) with a band width
-    ``nu`` (``DistillConfig.nu``) -- NOT the repo's R²/boundary-NLL k-selection. Stage 2 self-distils
+    """KV-Lingo ``ridge_distill``. Stage 1 fits a ridge base (``DistillConfig.center_ridge``: False = the paper's
+    uncentered no-bias map, ``kvt.distill``'s uncentered solve; True = :func:`kvt.mapper.fit_transfer_map`'s centered
+    ridge) but assigns each target layer's source layers by the paper's RELATIVE-DEPTH scheme
+    (:func:`kvt.layer_selection.relative_depth_scores`) with a band width ``nu`` (``DistillConfig.nu``) -- NOT the repo's R²/boundary-NLL k-selection. Stage 2 self-distils
     that base (logit-KL, :func:`kvt.distill.distill_artifact`). The result is recorded under the
     ``ridge_distill`` store namespace with its own selection JSON (``selected_k = nu``). With
     ``calibrate=False`` the relative-depth ridge base is kept as-is (no Stage 2)."""
@@ -456,7 +459,7 @@ def _learn_ridge_distill(
                 return LearnedMapper(art, prefill, decode, existing.k, existing.path)
 
     # Stage 1: capture content caches (as the ridge path does) and fit the base with RELATIVE-DEPTH
-    # source-layer assignment (band width nu). Reuses fit_transfer_map / the centered-ridge solver.
+    # source-layer assignment (band width nu). Ridge solve uncentered unless cfg.center_ridge (kvt.distill).
     # The base is shared by every learned-stage variant on the same base docs -> kvt/basecache.py.
     from . import basecache
 

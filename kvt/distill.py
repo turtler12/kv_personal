@@ -2,17 +2,19 @@
 
 KV-Lingo ("linear translators trained with self-distillation") is a two-stage method:
 
-* **Stage 1 (init)** is the closed-form linear reconstruction map == our existing ridge map.
-  It is NOT re-implemented here: ``learn.py`` fits it with :func:`kvt.mapper.fit_transfer_map`
-  (the identical "ridge" path) and passes the selected-k artifact in as ``base``.
-* **Stage 2 (this module)** trains the FULL per-layer linear map weights, initialised from the
-  ridge ``coef``, by minimising the forward KL between the decode (target) model's next-token
-  logits from its OWN cache (teacher) and from the TRANSLATED cache (student), averaged over a
-  continuation window (paper Eq. 3.3). AdamW, cosine schedule with warmup, no weight decay,
-  grad-clip 1.0 (paper App. E; step budget reduced from 5000 -> 1500 by default for our shorter,
-  smaller FineWeb calibration -- see :class:`DistillConfig`).
+* **Stage 1 (init)** is a closed-form linear reconstruction map, but NOT the repo's selected-k ridge map:
+  ``learn.py`` (``_learn_ridge_distill``) assigns each target layer its source layers by RELATIVE DEPTH with band
+  ``nu`` (``DistillConfig.nu``, default 2; no k selection) and fits the ridge solve (uncentered unless
+  ``center_ridge``) on the base docs; that base artifact is passed in as ``base``.
+* **Stage 2 (this module)** trains a rank-``distill_rank`` residual on the per-layer linear map weights
+  (``distill_rank=0``: the full weights), initialised at the ridge ``coef``, by minimising the forward KL between the
+  decode (target) model's next-token logits from its OWN cache (teacher) and from the TRANSLATED cache (student),
+  averaged over a continuation window (paper Eq. 3.3). AdamW, no weight decay, grad-clip 1.0 (paper App. E); lr =
+  linear warmup over ``warmup_frac`` of ``steps``, then ``lr_schedule`` "cosine" (decay to 0 at ``steps``; default)
+  or "constant" (required by ``stopping="early_stop"``). Budgets and data per :class:`DistillConfig` (``data``
+  "corpus" = documents; "traces" = task stage 2 in :mod:`kvt.reason_distill`).
 
-This mirrors :func:`kvt.attn_calib.calibrate_artifact`'s shape (disjoint-doc draw, capture, held-out
+This mirrors :func:`kvt.attn_calib.calibrate_artifact`'s shape (learned-stage doc draw, capture, held-out
 checkpoint selection, write-back into ``LinearHeadMap`` weights). The key difference: the logit-KL
 loss is GLOBAL (the whole translated cache feeds one target forward), so every layer's map trains
 JOINTLY rather than layer-by-layer. Output is a plain :class:`kvt.mapper.TransferMapArtifact`, so the
@@ -76,7 +78,7 @@ class DistillConfig:
     es_min_delta: float = 0.0
     grad_clip: float = 1.0
     eff_batch: int = 8                # docs per optimizer step (gradient accumulation), paper App. E
-    distill_docs: int = 200           # FineWeb docs for Stage 2 (disjoint from the base's fit docs)
+    distill_docs: int = 200           # FineWeb docs for Stage 2 (vs the base's fit docs: see doc_overlap)
     heldout_docs: int = 25            # held-out docs for checkpoint selection
     distill_seq_len: int = 1024       # FineWeb doc length for Stage 2 (= the default fineweb-1k length)
     distill_draw_len: int = 0         # >distill_seq_len: pick docs reaching this length, truncate (same docs)
@@ -734,7 +736,9 @@ def distill_artifact(
     Signature matches :func:`kvt.attn_calib.calibrate_artifact`. Both the prefill (source) and decode
     (target) models stay resident and FROZEN: the source re-prefills each doc's prefix (no grad) to
     feed the differentiable map; the target runs the continuation forward (with grad w.r.t. the map)
-    for the student logits. Teacher logits are precomputed once (top-k) from the target's own cache.
+    for the student logits. Teacher = the target on the whole doc (its own cache): by default (``teacher_topk=None``)
+    the exact full-vocab logits computed on the fly, memoised in host RAM within the run (``KVT_TEACHER_MEMO_GB``;
+    held-out docs pre-filled; exact); ``teacher_topk=K`` precomputes a biased top-K teacher (smoke runs only).
     """
 
     import torch
@@ -752,7 +756,8 @@ def distill_artifact(
     rt_dtype = runtime_dtype(dtype)
     cont_len = cfg.continuation_len
 
-    # ---- distill docs: disjoint BY IDENTITY from the base fit's train+selection docs, held-out block FIRST
+    # ---- distill docs vs the base fit's train+selection docs per cfg.doc_overlap: "exclude" (default) = disjoint BY
+    # IDENTITY; "allow" = the first docs of the stream in key order, base docs included. Held-out block FIRST
     # (fixed as distill_docs varies). The stream is PINNED to FineWeb generic text, except the opt-in
     # eval-matched corpora, which distill on the same corpus (kvt/evalmatched.py). ----
     from .calibration import disjoint_docs

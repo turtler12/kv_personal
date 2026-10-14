@@ -253,6 +253,30 @@ def _fit_wall(queue_dir: Path | None, cfg: str, pair: str) -> str:
     return f"{wall / 3600:.1f} h" if wall >= 3600 else f"{wall / 60:.0f} min"
 
 
+_TASK_ROWS: dict[tuple, Any] = {}
+
+
+def task_stage1_rows(rc: Any, prefill: str) -> int | str:
+    """Stage-1 fit rows of a task map (``base.corpus = "task:<bench>"``): the train documents' capture positions at the
+    base stride (stride 1 = every train prefill token). ``BaseFit.samples`` is 0 for a task corpus (natural-length
+    docs) and nothing stores the count, so it is recounted from the task file with A's tokenizer -- the same documents
+    and token cap as ``kvt.task_corpus.select_tokens`` (memoised; '—' if the task data is unavailable here)."""
+    base = rc.base
+    key = (base.corpus, prefill, base.context_len, base.token_cap, base.stride)
+    if key not in _TASK_ROWS:
+        try:
+            from kvt import task_corpus
+            from kvt.registry import load_tokenizer
+
+            docs, _ids, _tot = task_corpus.documents(task_corpus.bench_of_corpus(base.corpus), "train",
+                                                     load_tokenizer(prefill), max_tokens=base.context_len,
+                                                     token_cap=base.token_cap)
+            _TASK_ROWS[key] = sum(len(range(0, len(d), base.stride)) for d in docs)
+        except Exception:  # noqa: BLE001  (no task file / tokenizer on this machine)
+            _TASK_ROWS[key] = "—"
+    return _TASK_ROWS[key]
+
+
 def lora_card(cfg: str, pair: str, *, queue_dir: Path | None = None, task_bench: str | None = None) -> dict:
     """Card of an A + LoRA (task) arm (cfg "lora:<name>") from its fit record <name>.lora.json (kvt/reason_sft.py task
     mode): selected / stop step (0 = A), KL step 0 -> selected, items used, passes per item, params, wall, GPU."""
@@ -309,6 +333,8 @@ def training_card(cfg: str, pair: str, *, queue_dir: Path | None = None, task_be
     learned = rc.learned if rc is not None else None
     card["stage1_docs"] = base.n_train if base else "—"
     card["stage1_rows"] = base.samples if base else "—"
+    if base is not None and str(getattr(base, "corpus", "")).startswith("task:"):
+        card["stage1_rows"] = task_stage1_rows(rc, a)  # samples == 0 for a task corpus: count the real rows
     if rec is None:
         card["status"] = "pending (no fit record for this pair)"
     else:
@@ -341,6 +367,9 @@ def training_card(cfg: str, pair: str, *, queue_dir: Path | None = None, task_be
                      "stage2_selected_seen": best * per_step,
                      "kl_step0": curve.get(0), "kl_selected": curve.get(best),
                      "stage1_only": best == 0})
+        if p == "calib":  # HeteroFold: "stop" = the last SCORED check (selection after training to the cap)
+            card["last_check_only"] = True
+            card["budget_steps"] = meta.get("calib_es_budget_steps")
     elif learned is None and rc is not None:
         card["es"] = "none (closed form)"
     card["wall"] = _fit_wall(queue_dir, cfg, f"{a}-{b}")
@@ -355,8 +384,8 @@ def _fmt_kl(v: Any) -> str:
 
 
 def card_table(cards: list[tuple[str, dict]]) -> list[str]:
-    hdr = ("| map | slug | run hash | stage-1 docs / rows | stage-2 seen (stop) | selected step (docs/items) | "
-           "stop step | KL step 0 → selected | wall | fit device |")
+    hdr = ("| map | slug | run hash | stage-1 docs / rows | stage-2 seen at stop (HeteroFold: last scored check) | "
+           "selected step (docs/items) | stop step | KL step 0 → selected | wall | fit device |")
     out = [hdr, "|" + "---|" * (hdr.count("|") - 1)]
     for label, c in cards:
         if c["status"].startswith("pending") and "slug" not in c:
@@ -365,9 +394,15 @@ def card_table(cards: list[tuple[str, dict]]) -> list[str]:
         flag = " — **stage 1 only**" if c.get("stage1_only") else " — **selected step 0 = A**" if c.get("selected_A") \
             else ""
         sel = f"{c['selected_step']} ({c['stage2_selected_seen']})" if "selected_step" in c else c.get("es", "—")
+        seen, stop = c.get("stage2_seen", "—"), c.get("stop_step", "—")
+        if c.get("last_check_only"):  # HeteroFold trains every layer to the cap, then scores whole-map checkpoints
+            cap = c.get("budget_steps")
+            seen = (f"{seen} = last scored check (per-layer steps); every layer trains the full cap"
+                    + (f" ({cap})" if cap not in (None, "") else ""))
+            stop = f"{stop} (last scored check, per-layer steps)"
         out.append(f"| {label} | {c.get('slug', '—')} | `{c.get('run_hash', '—')}` | {c.get('stage1_docs', '—')} / "
-                   f"{c.get('stage1_rows', '—')} | {c.get('stage2_seen', '—')} | {sel}{flag} | "
-                   f"{c.get('stop_step', '—')} | {_fmt_kl(c.get('kl_step0'))} → {_fmt_kl(c.get('kl_selected'))} | "
+                   f"{c.get('stage1_rows', '—')} | {seen} | {sel}{flag} | "
+                   f"{stop} | {_fmt_kl(c.get('kl_step0'))} → {_fmt_kl(c.get('kl_selected'))} | "
                    f"{c.get('wall', '—')} | {c.get('fit_device', c['status'])} |")
     return out
 

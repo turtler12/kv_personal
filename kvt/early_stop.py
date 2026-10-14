@@ -11,6 +11,12 @@ Both stages take a ``stopping`` field:
   untrained first-stage map, always a candidate) and every N steps; a check is a NEW BEST iff
   ``kl < best * (1 - es_min_delta)``; after ``es_patience`` consecutive checks without a new best, stop; return the
   best checkpoint. :class:`PatienceTracker` is that rule, shared by both stages.
+
+The KL is the same quantity in both stages but computed by two code paths: HeteroFold scores through the evaluation
+path (``kvt.attn_calib.e2e_heldout_kl`` -> ``kvt.arm.bridge_cache``, map applied in bf16); generic KVLingo scores
+through its training objective (``DocObjective.loss(pure_kl=True)``, map applied in fp32). Docs, positions and teacher
+are identical. Task mode (``data="traces"``): both stages score the val-item trace KL with ``kvt.task_stage2.TraceKL``
+(the evaluation path).
 """
 
 from __future__ import annotations

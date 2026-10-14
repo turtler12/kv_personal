@@ -48,9 +48,9 @@ class AttnCalibConfig:
     key_kl_weight: float = 1.0
     key_out_weight: float = 1.0
     value_eps: float = 1e-6
-    # Calibration documents are drawn from the SAME FineWeb stream as the mapper but from a DISJOINT
-    # block (the docs AFTER the mapper's train+selection set), so Recolor and calibration never share
-    # documents. cal_train docs train B,G; cal_heldout docs pick the best checkpoint.
+    # Calibration documents are drawn from the base corpus; vs the mapper's train+selection docs per doc_overlap
+    # (below): "exclude" (default) = disjoint by identity, "allow" = may share documents with Recolor.
+    # cal_train docs train B,G; cal_heldout docs pick the best checkpoint.
     cal_train: int = 50
     cal_heldout: int = 25
     cal_seq_len: int | None = None  # calibration-doc length (tokens); None = the base preset's length
@@ -622,7 +622,8 @@ def calibrate_artifact(
 
     # ---- capture ---------------------------------------------------------------------------
     src = load_model(prefill, device=device, dtype=dtype)
-    # Calibration docs: disjoint BY IDENTITY from the base fit's train+selection docs (same corpus).
+    # Calibration docs (same corpus) vs the base fit's train+selection docs per cfg.doc_overlap: "exclude" (default)
+    # = disjoint BY IDENTITY; "allow" = the first docs in key order, base docs included.
     # (Mappers fitted before 2026-10-07 14:00 UTC used train-block-first; their stored artifacts are unaffected.)
     from .calibration import disjoint_docs
 
