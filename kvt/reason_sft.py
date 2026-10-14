@@ -79,6 +79,46 @@ def merge_lora(model: Any, path: Path) -> dict:
     return meta
 
 
+CAUSAL_SDPA = "kvt_causal_sdpa"
+# Items up to this many tokens train WITHOUT gradient checkpointing (A 1.7B + B 8B resident; measured on an H200:
+# 8k tokens 64 GB peak without checkpointing); longer items recompute each decoder layer in backward.
+NO_CKPT_MAX_TOKENS = int(__import__("os").environ.get("KVT_LORA_NO_CKPT_MAX_TOKENS", "10240"))
+
+
+def use_causal_sdpa(model: Any, backend: str | None = None) -> None:
+    """Attention of ``model`` = SDPA with ``is_causal=True`` and native GQA, no materialised mask.
+
+    transformers 4.57 hands SDPA an explicit (1, 1, L, L) boolean causal mask here (is_causal=False), which rules out
+    the flash kernel: the memory-efficient kernel runs on the repeated K/V instead (2.2x slower per layer at 32k on an
+    H200, plus the L x L mask). Every forward of this module is ONE unpadded sequence (batch 1, query length = key
+    length, no cache), for which the mask is exactly the causal one -- the same attention, a different kernel (bf16
+    rounding-level differences only). ``backend`` "cudnn" puts the cuDNN kernel first ($KVT_LORA_SDPA)."""
+    import os
+
+    import torch
+    from torch.nn.attention import SDPBackend, sdpa_kernel
+    from transformers import AttentionInterface
+    from transformers.masking_utils import AttentionMaskInterface
+
+    backend = backend or os.environ.get("KVT_LORA_SDPA", "flash")
+    order = {"flash": [SDPBackend.FLASH_ATTENTION], "cudnn": [SDPBackend.CUDNN_ATTENTION, SDPBackend.FLASH_ATTENTION]}[
+        backend]
+
+    def attn(module: Any, query: Any, key: Any, value: Any, attention_mask: Any, dropout: float = 0.0,
+             scaling: float | None = None, is_causal: bool | None = None, **kwargs: Any) -> tuple[Any, None]:
+        if query.shape[0] != 1 or query.shape[2] != key.shape[2] or attention_mask is not None or dropout:
+            raise ValueError(f"{CAUSAL_SDPA}: one unpadded causal sequence only (q {tuple(query.shape)}, k "
+                             f"{tuple(key.shape)}, mask {attention_mask is not None}, dropout {dropout})")
+        with sdpa_kernel(order, set_priority=True):
+            out = torch.nn.functional.scaled_dot_product_attention(
+                query, key, value, is_causal=True, scale=scaling, enable_gqa=query.shape[1] != key.shape[1])
+        return out.transpose(1, 2).contiguous(), None
+
+    AttentionInterface.register(CAUSAL_SDPA, attn)
+    AttentionMaskInterface.register(CAUSAL_SDPA, lambda *args, **kwargs: None)
+    model.config._attn_implementation = CAUSAL_SDPA
+
+
 TASK_KEYS = ("zebralogic", "quality", "contractnli", "longhealth", "bamboo", "longbench2")  # the P1 task maps
 TINY_TASK = ("longhealth", "bamboo", "longbench2")  # 2-4 val documents: early stopping is weak (sweep §3.2 flags)
 
@@ -174,9 +214,21 @@ def fit_task(a: argparse.Namespace) -> int:
     for p in (*st.model.parameters(), *te.model.parameters()):
         p.requires_grad_(False)
     te.model.eval()
-    # non-reentrant: with every base weight frozen, reentrant checkpointing returns no grad path to the LoRA params
-    st.model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
+    sdpa = os.environ.get("KVT_LORA_SDPA", "flash")
+    for m in (st.model, te.model):  # one unpadded sequence per forward: flash SDPA, no L x L mask (use_causal_sdpa)
+        use_causal_sdpa(m, sdpa)
     st.model.config.use_cache = False
+    ckpt_state = {"on": None}
+
+    def set_ckpt(on: bool) -> None:
+        """Gradient checkpointing only for items longer than NO_CKPT_MAX_TOKENS (same gradients, less memory)."""
+        if on != ckpt_state["on"]:
+            if on:  # non-reentrant: with every base weight frozen, reentrant checkpointing gives the LoRA no grad path
+                st.model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
+            else:
+                st.model.gradient_checkpointing_disable()
+            ckpt_state["on"] = on
+
     # the identical calls (and lists, in order) of kvt.reason_distill.distill_traces
     train, tinfo = load_trace_items(key, "train", te.tokenizer, a.teacher, hp["trace_tokens"], expect=hp["n_train"])
     val, vinfo = load_trace_items(key, "val", te.tokenizer, a.teacher, hp["trace_tokens"], expect=hp["n_heldout"])
@@ -195,13 +247,15 @@ def fit_task(a: argparse.Namespace) -> int:
     # ---- teachers: B native over the whole item, trace rows only (kvt.task_stage2.teacher_rows), host RAM memos
     budget = float(os.environ.get("KVT_TEACHER_MEMO_GB", "24")) * 2**30
     memo: dict[int, Any] = {}
-    memo_stats = {"bytes": 0, "hits": 0, "computed": 0}
+    memo_stats = {"bytes": 0, "hits": 0, "computed": 0, "teacher_s": 0.0}
 
     def teacher_train(di: int) -> Any:
         if di in memo:
             memo_stats["hits"] += 1
             return memo[di]
+        t0 = time.time()
         t = teacher_rows(te.model, train[di])
+        memo_stats["teacher_s"] += time.time() - t0
         memo_stats["computed"] += 1
         nbytes = t.numel() * t.element_size()
         if budget > 0 and memo_stats["bytes"] + nbytes <= budget:
@@ -233,8 +287,12 @@ def fit_task(a: argparse.Namespace) -> int:
     snap = lambda: {k: (x.detach().clone(), y.detach().clone()) for k, (x, y) in state.items()}  # noqa: E731
     best_state = None  # None = step 0 = A itself (LoRA B = 0)
 
+    check_s: list[float] = []
+
     def check(step: int) -> bool:
+        t0 = time.time()
         kl = val_kl()
+        check_s.append(time.time() - t0)
         new = tracker.update(step, kl)
         print(f"[reason_sft] {a.out}: check step {step} ({step * cfg.eff_batch} item-views): val trace KL={kl:.5f} "
               f"(best {tracker.best:.5f} @ {tracker.best_step})", flush=True)
@@ -261,6 +319,7 @@ def fit_task(a: argparse.Namespace) -> int:
         for j in range(cfg.eff_batch):
             di = (step * cfg.eff_batch + j) % n
             teacher = teacher_train(di)
+            set_ckpt(len(train[di].ids) > NO_CKPT_MAX_TOKENS)
             loss = item_kl(teacher, train[di]) / cfg.eff_batch  # mean of per-item means (TraceObjective)
             loss.backward()
             tot += float(loss.detach())
@@ -306,9 +365,11 @@ def fit_task(a: argparse.Namespace) -> int:
         "tiny_data": key in TINY_TASK,
         "teacher_memo": {"train_gib": memo_stats["bytes"] / 2**30, "train_items": len(memo), "hits": memo_stats["hits"],
                          "computed": memo_stats["computed"], "val_gib": scorer.used / 2**30},
+        "attention": f"{CAUSAL_SDPA}:{sdpa}", "no_ckpt_max_tokens": NO_CKPT_MAX_TOKENS,
         "git_commit": _git_commit(), "gpu": torch.cuda.get_device_name(dev) if dev.type == "cuda" else "cpu",
         "wall_s": time.time() - t_start, "load_s": t_load, "train_s": time.time() - t_train,
         "s_per_step": (sum(step_s) / len(step_s)) if step_s else None, "step_s": [round(x, 2) for x in step_s],
+        "check_s": [round(x, 2) for x in check_s], "train_teacher_s": memo_stats["teacher_s"],
         "peak_gpu_gb": peak, "peak_gpu_reserved_gb": peak_res,
         "smoke": ({"items": a.smoke_items, "longest": bool(a.smoke_longest), "steps": a.smoke_steps} if smoke
                   else None),
