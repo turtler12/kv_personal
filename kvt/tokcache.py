@@ -613,7 +613,10 @@ def warm_learn(argv: list[str]) -> None:
     t0 = time.time()
     tr, sel = select_calibration_tokens(spec, tok)
     msg = f"{args.calibration or args.run_config}: base {len(tr)}+{len(sel)} docs"
-    if not args.stream and args.calibrate and args.map_method in ("heterofold", "ridge_distill"):
+    traces = rc is not None and rc.learned is not None and getattr(rc.learned, "data", "corpus") == "traces"
+    if traces:  # task stage 2 on traces (kvt/task_stage2.py): no corpus draw to warm
+        msg += ", learned stage on traces (nothing to warm)"
+    if not args.stream and args.calibrate and args.map_method in ("heterofold", "ridge_distill") and not traces:
         attn_cfg, distill_cfg = rc.stage_configs() if rc is not None else learn_stage_configs(args)
         if args.map_method == "heterofold":
             from .attn_calib import AttnCalibConfig

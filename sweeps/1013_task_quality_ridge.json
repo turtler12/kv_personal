@@ -1,0 +1,35 @@
+{
+ "base": {
+  "chat_wrap": false,
+  "context_len": 32768,
+  "corpus": "task:quality",
+  "dedupe": false,
+  "draw_len": 0,
+  "extra_pool": "",
+  "n_select": 6,
+  "n_train": 209,
+  "reseed": 0,
+  "scan_limit": 0,
+  "stride": 1,
+  "token_cap": 6553600
+ },
+ "base_samples": 0,
+ "calib_key": "8d0e2f7c38b6",
+ "k_candidates": [
+  1,
+  2,
+  4
+ ],
+ "kv_center_ridge": null,
+ "kv_nu": null,
+ "learned": null,
+ "learned_corpus": null,
+ "learned_kind": null,
+ "legacy_id": "",
+ "legacy_v1_doc_order": false,
+ "method": "ridge",
+ "ridge_lambda": 0.01,
+ "run_hash": "7ecd2efbd4df",
+ "slug": "ridge \u00b7 task:quality n209+6val natural<=L32768 s1 cap6553600tok \u00b7 lambda0.01 k1,2,4",
+ "store_tag": ""
+}
