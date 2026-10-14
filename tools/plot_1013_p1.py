@@ -7,7 +7,8 @@ document-clustered bootstrap CIs (black error bars), computed AT PLOT TIME from 
 Supergroups (separated by vertical lines): short context reasoning off | short context reasoning on |
 long context reasoning off | long context reasoning on. Bars per group, left to right: A native (white),
 ridge / HeteroFold / KVLingo generic (blue / orange / green), the same three task-specific maps where they exist
-(same hue, lighter), B native (black). All bars outlined. Each group's label carries n (questions scored, the
+(same hue, lighter), B native (black). All bars outlined. A light grey line across each group = pure-guessing
+accuracy computed from the eval items themselves (tools/chance_levels.py). Each group's label carries n (questions scored, the
 common prefix so far for thinking-on) and, for task-specific maps, the training data used.
 
     python tools/plot_1013_p1.py --cfgs cfgs.json --pair 1.7B-8B --out plots/1013_p1_accuracy.png
@@ -87,6 +88,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", required=True)
     a = ap.parse_args(argv)
     d = collect(json.loads(Path(a.cfgs).read_text()), a.pair, a.examples)
+    from chance_levels import chance
     A, B = a.pair.split("-")
 
     def card(method: str, key: str) -> dict:
@@ -140,6 +142,10 @@ def main(argv: list[str] | None = None) -> int:
                 ticks.append(x)
                 ticklabels.append(lab)
                 x += 1.0
+            ch = chance(bench, n)
+            if ch is not None:  # pure guessing: mean over the scored questions of 1/(their option count)
+                ax.hlines(ch, g0 - 0.5, x - 0.5, colors="#b0b0b0", linewidth=2.0, zorder=6)
+                print(f"{bench:28s} {'chance':20s} {ch:.3f} (n={n})")
             label = f"{pretty(bench)}\nn={n} questions" if n else pretty(bench)
             if task:
                 note = train_note(task)
@@ -181,7 +187,10 @@ def main(argv: list[str] | None = None) -> int:
     handles += [Patch(facecolor=c, alpha=TASK_ALPHA, edgecolor="black", label=f"{m} (task-specific)")
                 for m, c in METHODS]
     handles += [Patch(facecolor="black", edgecolor="black", label=f"{B} native")]
-    fig.legend(handles=handles, ncol=8, loc="upper center", bbox_to_anchor=(0.5, 0.94), frameon=False, fontsize=9.5)
+    from matplotlib.lines import Line2D
+
+    handles += [Line2D([0], [0], color="#b0b0b0", linewidth=2.0, label="chance (uniform guess over each question's options)")]
+    fig.legend(handles=handles, ncol=9, loc="upper center", bbox_to_anchor=(0.5, 0.94), frameon=False, fontsize=9.5)
     fig.subplots_adjust(left=0.035, right=0.995, top=0.84, bottom=0.30)
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(a.out, dpi=130)
