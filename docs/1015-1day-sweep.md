@@ -18,14 +18,31 @@ prefilling — which source, how it performs, and the TTFT advantage.
 | timing | TTFT at 4k and 32k, 10 reps, p50/p95, equal 72B hardware both arms | rule 6 |
 | decision | smallest source with pooled Δ(A→B−B) CI lower bound ≥ −0.05, beating A and Bq | pre-registered in the 5-day doc §1 |
 
-## Hour-by-hour schedule (hosts: deepseek_host excluded)
+## Protocol (v2, owner decision 2026-10-14): KL-first source selection
 
-| hours | hannah (4×H100) | nipun (4×H100) | megha / david / lily (2×H100 each) |
-|---|---|---|---|
-| 0–3 | setup + GPU smoke (1.5B→72B learn/bridge/eval, 2 examples); B-side capture 200 docs × 32k (shared by all sources) | setup; **B natives, letters, all 9 benches**; full tok-gate (FineWeb 500 + bench texts) | A natives (3 sources, letters + gen n=50); A-side captures |
-| 3–9 | KVLingo distill **1.5B→72B** and **7B→72B** (two 2-GPU B instances) | distill **14B→72B**; Bq natives; B gen n=50 on the 2 gap benches | ridge fits (3 × ~10 min); analysis prep |
-| 9–16 | transfer evals, letters (9 benches × 3 sources) | transfer evals, gen n=50 (2 benches × 3 sources) | plots |
-| 16–20 | timing sweep (fixed allocation) | overflow / retries | report + document-clustered bootstrap CIs |
+Benchmark evals on every source were cut. **Source ranking uses held-out KL only; full evals run only on
+the winner.** (Deviation from CLAUDE.md "never rank by held-out KL" — owner-approved; defensible because all
+sources are scored as paired comparisons on the identical held-out docs, and the 1006 report showed the KL
+and QA orderings agree across methods.)
+
+1. **KL ladder** — per source (q25-1.5B, 7B, 14B): fit the KVLingo generic map (stage-1 base + distill,
+   1013 recipe), record the distill val-KL curve, then score the **final map** on the same 100 held-out
+   FineWeb docs: A prefills 896, B decodes 128, full-vocab KL(B native ‖ mapped). Also a **long-context KL
+   probe**: same protocol at 8k and 16k prefixes (the eval contexts are long; maps can break with length).
+   Ridge-map KL as a free anchor. Rank sources by (1k KL, long-context KL).
+2. **Winner evals** — the image's benchmark table (letters mode all 9 benches, generation n=50 on the 2
+   largest-gap benches, arms A / B / Bq / A→B) for the best source only; runner-up letters-only as sanity.
+3. **Timing** — TTFT at 4k / 32k for the winner (both arms, equal 72B hardware); mapping-ms for all three.
+
+## Hour-by-hour schedule (hosts: deepseek_host now INCLUDED — owner unlocked it)
+
+| hours | deepseek_host (8×H100) | hannah (4×H100) | nipun (4×H100) | megha (2×H100) |
+|---|---|---|---|---|
+| 0–3 | setup; GPU smoke; **B-side capture** 200 docs × 32k (shared) | setup; A captures (1.5B, 7B) | setup; A captures (14B); B natives letters (all 9, cheap, reusable) | source natives (letters) |
+| 3–9 | KVLingo distill **1.5B→72B** + **7B→72B** + **14B→72B** (three 2-GPU B instances, 2 GPUs spare) | ridge fits + ridge-KL anchors | Bq natives; held-out + long-context KL scoring as maps land | analysis |
+| 9–12 | **KL ladder readout → pick winner** | — | — | plots |
+| 12–18 | winner: letters evals (9 benches) + gen n=50 (2 benches) | winner: remaining arms | runner-up letters sanity | CIs |
+| 18–20 | timing sweep | — | — | report |
 
 Fallback: any distill running past ~5 h → use that source's ridge map in the eval wave, flag it.
 
