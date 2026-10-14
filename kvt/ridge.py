@@ -252,6 +252,16 @@ def ridge_from_moments(
         rhs = rhs / x_scale.unsqueeze(-1)
     eye = torch.eye(p, dtype=work, device=xx.device)
     coef = _solve_spd(gram + (regularization * eye), rhs)
+    if not bool(torch.isfinite(coef).all().item()) and work != torch.float64:
+        # Numerically singular in the solve dtype (e.g. n <= p rows, where the full-tensor fit switched to the dual
+        # form): the same system solved in float64, cast back. Never taken when the fp32 solve is finite.
+        print(f"[warn] ridge_from_moments: {solve_dtype} solve non-finite (n={n}, p={p}); re-solving in float64",
+              flush=True)
+        g64, r64 = xx.to(torch.float64), xy.to(torch.float64)
+        if x_scale is not None:
+            s64 = x_scale.to(torch.float64)
+            g64, r64 = g64 / (s64.unsqueeze(-1) * s64.unsqueeze(-2)), r64 / s64.unsqueeze(-1)
+        coef = _solve_spd(g64 + regularization * torch.eye(p, dtype=torch.float64, device=xx.device), r64).to(work)
     if x_scale is not None:
         coef = coef / x_scale.unsqueeze(-1)
     return RidgeMap(
