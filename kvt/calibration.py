@@ -55,6 +55,10 @@ class CalibrationSpec:
     # the primary window [0, scan_limit), ranked by the same selection key -> the first docs are exactly
     # the plain spec's. Empty = primary window only (old behaviour and keys).
     extra_pool: str = ""
+    # Task corpora only (kvt/task_corpus.py, dataset kvt-task/<bench>): natural-length documents taken while the
+    # running token total stays <= token_cap; sequence_length is then the per-document MAXIMUM (never truncated).
+    # 0 = not a task corpus (key unchanged).
+    token_cap: int = 0
 
     def key(self) -> str:
         payload = {
@@ -79,6 +83,8 @@ class CalibrationSpec:
             payload["draw_length"] = self.draw_length
         if self.extra_pool:
             payload["extra_pool"] = self.extra_pool
+        if self.token_cap:
+            payload["token_cap"] = self.token_cap
         return hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()[:12]
 
     def to_dict(self) -> dict[str, Any]:
@@ -103,6 +109,14 @@ def select_calibration_tokens(
     content duplicates a primary-window row are skipped). The pool is only read when needed.
     """
 
+    from .task_corpus import is_task
+
+    if is_task(spec.dataset):  # task-specific corpus: natural-length documents + the bench's val docs
+        from .task_corpus import select_tokens
+
+        return select_tokens(spec, tokenizer)
+    if spec.token_cap:
+        raise ValueError("token_cap applies only to task corpora (kvt/task_corpus.py)")
     requested = spec.train_sequences + spec.selection_prompts
     # Candidates are selected BEFORE the exact-length filter, so longer targets need a bigger
     # candidate pool: only a small fraction of FineWeb docs reach e.g. 4096 tokens. Oversample

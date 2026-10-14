@@ -56,13 +56,22 @@ class BaseFit:
     reseed: int = 0       # 0 = canonical doc order; N = re-seeded selection namespace (-ns<N>)
     chat_wrap: bool = False
     dedupe: bool = False
+    # Task corpora ("task:<bench>", kvt/task_corpus.py): documents at their natural length (context_len = the
+    # per-document maximum, never truncated) taken while the token total stays <= token_cap. Hashed only when set.
+    token_cap: int = 0
 
     @property
     def samples(self) -> int:
-        """Fit samples (positions) = n_train x ceil(context_len / stride)."""
+        """Fit samples (positions) = n_train x ceil(context_len / stride); 0 for a task corpus (natural-length docs:
+        known only from the data)."""
+        if self.corpus.startswith("task:"):
+            return 0
         return self.n_train * len(range(0, self.context_len, self.stride))
 
     def slug(self) -> str:
+        if self.corpus.startswith("task:"):
+            return (f"{self.corpus} n{self.n_train}+{self.n_select}val natural<=L{self.context_len} s{self.stride} "
+                    f"cap{self.token_cap}tok")
         s = (f"{self.corpus} n{self.n_train}+{self.n_select} L{self.context_len} s{self.stride} "
              f"scan{self.scan_limit}")
         if self.draw_len:
@@ -105,8 +114,17 @@ class CalibStage:
     es_continuation: int = 128        # early_stop: continuation tokens of the end-to-end held-out KL
     doc_overlap: str = "exclude"      # "exclude" (docs disjoint from the base docs by identity) | "allow" (key order)
     warmup_frac: float = 0.0          # linear lr warmup over this fraction of the per-layer budget (0 = none)
+    # Task stage 2 on B's thinking traces (kvt/task_stage2.py; 1013 §3.2): data="traces" -> items of the base task
+    # corpus' bench, n_train / n_heldout = train / val ITEMS, queries at the first trace_tokens trace positions,
+    # item_views = per-layer optimizer steps (items cycled in their seeded order; batch 1).
+    data: str = "corpus"
+    trace_tokens: int = 0
+    item_views: int = 0
 
     def slug(self) -> str:
+        if self.data == "traces":
+            return (f"calib traces n{self.n_train}+{self.n_heldout}val T{self.trace_tokens} views{self.item_views} "
+                    f"rank{self.rank}" + (f" warmup{self.warmup_frac:g}" if self.warmup_frac else ""))
         return (f"calib n{self.n_train}+{self.n_heldout} L{self.context_len} ep{self.epochs} rank{self.rank} "
                 f"tail{self.tail_window}" + (f" warmup{self.warmup_frac:g}" if self.warmup_frac else "")
                 + (" docs:overlap-base" if self.doc_overlap != "exclude" else ""))
@@ -116,6 +134,8 @@ class CalibStage:
         if self.stopping == "fixed_best":
             return ""
         md = f",md{self.es_min_delta:g}" if self.es_min_delta else ""
+        if self.data == "traces":
+            return f"stop:early(p{self.es_patience},every{self.es_eval_every},val-trace-kl{self.es_continuation}{md})"
         return f"stop:early(p{self.es_patience},every{self.es_eval_every},cont{self.es_continuation}{md})"
 
 
@@ -151,12 +171,18 @@ class DistillStage:
     es_patience: int = 3              # early_stop: consecutive non-improving held-out checks (every eval_every steps)
     es_min_delta: float = 0.0         # early_stop: a new best needs kl < best * (1 - es_min_delta)
     doc_overlap: str = "exclude"      # "exclude" (docs disjoint from the base docs by identity) | "allow" (key order)
+    # Task stage 2 on B's thinking traces (kvt/reason_distill.py distill_traces; 1013 §3.2): data="traces" -> items of
+    # the base task corpus' bench, n_train / n_heldout = train / val ITEMS, KL over the first trace_tokens trace tokens.
+    data: str = "corpus"
+    trace_tokens: int = 0
 
     def stop_slug(self) -> str:
         """'' for fixed_best; e.g. 'stop:early(p3,every10)' for early_stop."""
         if self.stopping == "fixed_best":
             return ""
         md = f",md{self.es_min_delta:g}" if self.es_min_delta else ""
+        if self.data == "traces":
+            return f"stop:early(p{self.es_patience},every{self.eval_every},val-trace-kl{md})"
         return f"stop:early(p{self.es_patience},every{self.eval_every}{md})"
 
     @property
@@ -164,6 +190,12 @@ class DistillStage:
         return self.steps * self.eff_batch / self.n_train if self.n_train else float("nan")
 
     def slug(self) -> str:
+        if self.data == "traces":
+            s = (f"distill traces n{self.n_train}+{self.n_heldout}val T{self.trace_tokens} steps{self.steps}x"
+                 f"{self.eff_batch} ({self.steps * self.eff_batch / max(1, self.n_train):.2f} passes/item) "
+                 f"rank{self.rank} loss:kl{self.loss_kl:g}" + (f" lr:{self.lr_schedule}" if self.lr_schedule != "cosine"
+                                                               else ""))
+            return s
         s = (f"distill n{self.n_train}+{self.n_heldout} L{self.context_len}"
              + (f" draw{self.draw_len}" if self.draw_len else "")
              + f" steps{self.steps} ({self.passes_per_doc:.1f} passes/doc) rank{self.rank} cont{self.continuation}")
@@ -182,7 +214,15 @@ class DistillStage:
 # Learned-stage fields added after records existed: they enter hashes / records only when set away from their
 # default, so a config with every one at its default hashes exactly as before they existed (like RunConfig.seed).
 _HASH_IF_SET = ("lr_schedule", "stopping", "es_patience", "es_min_delta", "es_eval_every", "es_continuation",
-                "doc_overlap", "warmup_frac")  # warmup_frac: CalibStage only (DistillStage's has no default: always kept)
+                "doc_overlap", "warmup_frac", "data", "trace_tokens", "item_views")  # warmup_frac: CalibStage only (DistillStage's has no default: always kept)
+
+
+def _base_dict(base: BaseFit) -> dict[str, Any]:
+    """asdict(base) minus token_cap when 0 (added 2026-10-14 for task corpora; old hashes unchanged)."""
+    out = asdict(base)
+    if not out["token_cap"]:
+        del out["token_cap"]
+    return out
 
 
 def _learned_dict(learned: "CalibStage | DistillStage") -> dict[str, Any]:
@@ -226,6 +266,14 @@ class RunConfig:
             want = CalibStage if self.method == "heterofold" else DistillStage
             if not isinstance(self.learned, want):
                 raise ValueError(f"{self.method} takes a {want.__name__} learned stage")
+            if self.learned.data == "traces":  # task stage 2 (1013 §3.2): items + B's traces of the base task bench
+                if not self.base.corpus.startswith("task:"):
+                    raise ValueError("learned.data='traces' needs a task corpus base (base.corpus='task:<bench>')")
+                if self.learned.stopping != "early_stop" or self.learned.trace_tokens < 1:
+                    raise ValueError("learned.data='traces' needs stopping='early_stop' and trace_tokens >= 1")
+                if isinstance(self.learned, CalibStage) and (self.learned.item_views < 1 or self.learned.epochs != 1
+                                                             or self.learned.es_continuation != self.learned.trace_tokens):
+                    raise ValueError("trace calibration: item_views >= 1, epochs = 1, es_continuation = trace_tokens")
 
     # -- identity -----------------------------------------------------------------------------------------
     def canonical_tag(self) -> str:
@@ -262,6 +310,9 @@ class RunConfig:
         elif b.corpus.startswith("evalmatched:"):
             from .evalmatched import pin
             dataset = pin(b.corpus.split(":", 1)[1])
+        elif b.corpus.startswith("task:"):
+            from .task_corpus import pin
+            dataset = pin(b.corpus.split(":", 1)[1])
         else:
             raise ValueError(f"unknown corpus {b.corpus!r}")
         ns = NAMESPACE + (f"-ns{b.reseed}" if b.reseed else "")
@@ -269,14 +320,14 @@ class RunConfig:
                                sequence_length=b.context_len, capture_stride=b.stride, scan_limit=b.scan_limit,
                                namespace=ns, dedupe=b.dedupe, chat_wrap=b.chat_wrap, tag=self.tag(),
                                draw_length=b.draw_len,
-                               extra_pool=b.extra_pool)
+                               extra_pool=b.extra_pool, token_cap=b.token_cap)
 
     def calib_key(self) -> str:
         return self.calibration_spec().key()
 
     def _core(self) -> dict[str, Any]:
         """Every run-defining field (no provenance, no derived keys)."""
-        core = {"method": self.method, "base": asdict(self.base),
+        core = {"method": self.method, "base": _base_dict(self.base),
                 "learned_kind": type(self.learned).__name__ if self.learned else None,
                 "learned": _learned_dict(self.learned) if self.learned else None,
                 "ridge_lambda": self.ridge_lambda, "k_candidates": list(self.k_candidates),
@@ -354,7 +405,8 @@ class RunConfig:
                                    cal_seq_len=c.context_len, max_train_docs=c.max_train_docs,
                                    stopping=c.stopping, es_patience=c.es_patience, es_min_delta=c.es_min_delta,
                                    es_eval_every=c.es_eval_every, es_continuation=c.es_continuation,
-                                   doc_overlap=c.doc_overlap, warmup_frac=c.warmup_frac)
+                                   doc_overlap=c.doc_overlap, warmup_frac=c.warmup_frac, data=c.data,
+                                   trace_tokens=c.trace_tokens, item_views=c.item_views)
         if self.method == "ridge_distill":
             d = self.learned
             base = DistillConfig(nu=self.kv_nu, center_ridge=self.kv_center_ridge)
@@ -370,7 +422,8 @@ class RunConfig:
                                   loss_attn_out=d.loss_attn_out, loss_attn_map=d.loss_attn_map,
                                   loss_hidden=d.loss_hidden, loss_every=d.loss_every,
                                   lr_schedule=d.lr_schedule, stopping=d.stopping, es_patience=d.es_patience,
-                                  es_min_delta=d.es_min_delta, doc_overlap=d.doc_overlap)
+                                  es_min_delta=d.es_min_delta, doc_overlap=d.doc_overlap, data=d.data,
+                                  trace_tokens=d.trace_tokens)
             else:
                 distill = base
         return attn, distill
@@ -395,7 +448,7 @@ class RunConfig:
 # ----------------------------------------------------------------------------------------------- resolution
 def base_from_spec(spec: Any) -> BaseFit:
     """BaseFit with every field explicit, from a resolved CalibrationSpec."""
-    from . import domain, evalmatched
+    from . import domain, evalmatched, task_corpus
     from .calibration import NAMESPACE
     from .registry import FINEWEB
 
@@ -405,6 +458,8 @@ def base_from_spec(spec: Any) -> BaseFit:
         corpus = f"domain:{domain.pool_name(spec.dataset)}"
     elif evalmatched.is_evalmatched(spec.dataset):
         corpus = f"evalmatched:{evalmatched.corpus_name(spec.dataset)}"
+    elif task_corpus.is_task(spec.dataset):
+        corpus = f"task:{task_corpus.bench_of(spec.dataset)}"
     else:
         raise ValueError(f"unknown corpus pin {spec.dataset}")
     root = NAMESPACE
@@ -417,7 +472,7 @@ def base_from_spec(spec: Any) -> BaseFit:
                    context_len=spec.sequence_length, stride=spec.capture_stride,
                    draw_len=spec.draw_length,
                    scan_limit=spec.scan_limit, extra_pool=spec.extra_pool, reseed=reseed,
-                   chat_wrap=spec.chat_wrap, dedupe=spec.dedupe)
+                   chat_wrap=spec.chat_wrap, dedupe=spec.dedupe, token_cap=spec.token_cap)
 
 
 def _calib_stage(attn_cfg: Any, base: BaseFit) -> CalibStage:
@@ -431,7 +486,8 @@ def _calib_stage(attn_cfg: Any, base: BaseFit) -> CalibStage:
                       key_kl_weight=c.key_kl_weight, key_out_weight=c.key_out_weight, value_eps=c.value_eps,
                       max_train_docs=c.max_train_docs, stopping=c.stopping, es_patience=c.es_patience,
                       es_min_delta=c.es_min_delta, es_eval_every=c.es_eval_every,
-                      es_continuation=c.es_continuation, doc_overlap=c.doc_overlap, warmup_frac=c.warmup_frac)
+                      es_continuation=c.es_continuation, doc_overlap=c.doc_overlap, warmup_frac=c.warmup_frac,
+                      data=c.data, trace_tokens=c.trace_tokens, item_views=c.item_views)
 
 
 def _distill_stage(d: Any) -> DistillStage:
@@ -443,7 +499,8 @@ def _distill_stage(d: Any) -> DistillStage:
                         teacher_topk=d.teacher_topk, loss_kl=d.loss_kl, loss_attn_out=d.loss_attn_out,
                         loss_attn_map=d.loss_attn_map, loss_hidden=d.loss_hidden, loss_every=d.loss_every,
                         max_train_docs=d.max_train_docs, lr_schedule=d.lr_schedule, stopping=d.stopping,
-                        es_patience=d.es_patience, es_min_delta=d.es_min_delta, doc_overlap=d.doc_overlap)
+                        es_patience=d.es_patience, es_min_delta=d.es_min_delta, doc_overlap=d.doc_overlap,
+                        data=d.data, trace_tokens=d.trace_tokens)
 
 
 def from_learn_args(map_method: str, calibration: str, flags: list[str] | tuple[str, ...] = (),

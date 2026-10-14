@@ -18,6 +18,8 @@ import json
 import sys
 from pathlib import Path
 
+from dataclasses import replace
+
 from .runconfig import BaseFit, CalibStage, DistillStage, RunConfig
 
 GENERIC_BASE = BaseFit(corpus="fineweb", n_train=200, n_select=32, context_len=32768, stride=16, draw_len=0,
@@ -53,6 +55,51 @@ def generic_configs() -> dict[str, RunConfig]:
         "kvlingo": RunConfig(method="ridge_distill", base=GENERIC_BASE, learned=GENERIC_DISTILL, ridge_lambda=0.01,
                              k_candidates=(1, 2, 4), kv_nu=2, kv_center_ridge=False, store_tag=None, seed=0),
     }
+
+
+# ----------------------------------------------------------------------------------------------- task maps (§3.2)
+TRACE_TOKENS = 1024               # first 1,024 trace tokens (training KL rows / HeteroFold query positions / val KL)
+TOKEN_CAP = 200 * 32768           # the generic stage-1 token count (6,553,600)
+MAX_DOC_TOKENS = 32768            # task documents are <= 32,768 tokens, never truncated
+TASK_PAIR = ("1.7B", "8B")        # P1 only tonight (sweep §3.3)
+
+
+def task_counts(bench: str) -> dict[str, int]:
+    """Explicit counts of a task bench from its task file (run ON the pod after `python -m kvt.taskdata build`)."""
+    from .registry import load_tokenizer
+    from .task_corpus import documents
+    from .taskdata import task_documents, task_items
+
+    tok = load_tokenizer(TASK_PAIR[0])
+    tr, _ids, tot = documents(bench, "train", tok, max_tokens=MAX_DOC_TOKENS, token_cap=TOKEN_CAP)
+    va, _vids, vtot = documents(bench, "val", tok, max_tokens=MAX_DOC_TOKENS)
+    return {"train_docs": len(tr), "train_docs_all": len(task_documents(bench, "train")), "train_tokens": tot,
+            "val_docs": len(va), "val_tokens": vtot, "train_items": len(task_items(bench, "train")),
+            "val_items": len(task_items(bench, "val"))}
+
+
+def task_configs(bench: str, counts: dict[str, int]) -> dict[str, RunConfig]:
+    """{"ridge" | "heterofold" | "kvlingo": RunConfig} of the task map of ``bench`` (sweep §3.2): the generic recipe
+    with ONLY the declared differences -- corpus = the bench's own training documents at their natural length,
+    stride 1, token cap = the generic stage-1 token count, k selection on the bench's val documents, and stage 2 on
+    B's thinking traces of the train items (first 1,024 trace tokens; early stopping by the val-item trace KL every 40
+    items, patience 4, cap 1,280 item-views, repeats when fewer items). Fields that do not apply to trace stages keep
+    the generic values (HeteroFold tail_window; context_len = the per-document maximum)."""
+    base = BaseFit(corpus=f"task:{bench}", n_train=counts["train_docs"], n_select=counts["val_docs"],
+                   context_len=MAX_DOC_TOKENS, stride=1, draw_len=0, scan_limit=0, extra_pool="", reseed=0,
+                   chat_wrap=False, dedupe=False, token_cap=TOKEN_CAP)
+    views = N_TRAIN2  # 1,280 item-views (= the generic one-pass doc budget)
+    calib = replace(GENERIC_CALIB, n_train=counts["train_items"], n_heldout=counts["val_items"],
+                    context_len=MAX_DOC_TOKENS, doc_overlap="exclude", data="traces", trace_tokens=TRACE_TOKENS,
+                    item_views=views, es_continuation=TRACE_TOKENS)
+    distill = replace(GENERIC_DISTILL, n_train=counts["train_items"], n_heldout=counts["val_items"],
+                      context_len=MAX_DOC_TOKENS, continuation=TRACE_TOKENS, doc_overlap="exclude", data="traces",
+                      trace_tokens=TRACE_TOKENS)
+    assert distill.steps * distill.eff_batch == views and calib.es_eval_every == distill.eval_every * distill.eff_batch
+    g = generic_configs()
+    return {"ridge": replace(g["ridge"], base=base),
+            "heterofold": replace(g["heterofold"], base=base, learned=calib),
+            "kvlingo": replace(g["kvlingo"], base=base, learned=distill)}
 
 
 def write(rc: RunConfig, path: Path) -> None:
@@ -116,6 +163,61 @@ def generic_jobs(pairs: list[str], *, on_examples: int = 100, timeout_fit: int =
     return out
 
 
+def _hf_mem_gb(bench: str) -> int:
+    """Host-RAM budget (qmulti mem=) of a task HeteroFold fit: its trace-calibration captures (upper bound: full
+    1,024-token traces; 8B dims) / 0.75 + 60 GB, capped at 800 (beyond that: more layer groups, same result)."""
+    from .reason import build_ids
+    from .registry import load_tokenizer
+    from .task_stage2 import TraceItem, _trace_bytes_per_layer
+    from .taskdata import task_items
+
+    tok = load_tokenizer(TASK_PAIR[1])
+    docs, items = {}, []
+    for it in task_items(bench, "train"):
+        ids, split = build_ids(tok, it)
+        docs.setdefault(it.meta["doc_id"], ids[:split])
+        items.append(TraceItem(id=it.id, doc_id=it.meta["doc_id"], ids=tuple(ids) + (0,) * TRACE_TOKENS, split=split,
+                               q_len=len(ids) - split, t_len=TRACE_TOKENS))
+    per_layer = _trace_bytes_per_layer(docs, items, n_kv=8, head_dim=128, n_heads=32, d_model=4096, elem=2)
+    return int(min(800, per_layer * 36 / 0.75 / 1e9 + 60))
+
+
+def task_jobs(benches: list[str], cfg_dir: str, *, on_examples: int = 100, timeout_fit: int = 43200,
+              timeout_eval: int = 21600) -> list[str]:
+    """tools/qmulti.py lines for the task maps of ``benches`` (P1): stage-1 captures (A, B), the three fits (HeteroFold / KVLingo after the traces), thinking-on evals of the matching eval bench (first
+    ``on_examples`` + the out-of-budget retry). Configs are read from ``cfg_dir``/1013_task_<bench>_<method>.json."""
+    from .taskdata import EVAL_BENCH
+
+    a, b = TASK_PAIR
+    pair = f"{a}-{b}"
+    out = []
+    for bench in benches:
+        rcs = {m: RunConfig.from_dict(json.loads((Path(cfg_dir) / f"1013_task_{bench}_{m}.json").read_text()))
+               for m in ("ridge", "heterofold", "kvlingo")}
+        # B's traces (train + val items) are the orchestrator's jobs trace__<bench>__{train,val}__P1 (kvt.taskdata
+        # TRACE_CMD: --max-new 1088 --alloc-new 4096 --seed 0); the learned fits wait for both
+        tr = [f"trace__{bench}__train__P1", f"trace__{bench}__val__P1"]
+        js = {m: f"{REPO}/sweeps/1013_task_{bench}_{m}.json" for m in rcs}
+        cap = [f"tcap_{m}__{bench}__{pair}" for m in ("A", "B")]
+        for m, model in zip(("A", "B"), (a, b)):
+            out.append(f"tcap_{m}__{bench}__{pair}\t{timeout_fit}\t{PRE} -m kvt.capstore warm --model {model} "
+                       f"--run-config {js['ridge']} --device cuda:0")
+        mem = {"ridge": 60, "heterofold": _hf_mem_gb(bench), "kvlingo": 80}
+        for m, rc in rcs.items():
+            rid = f"rc-{rc.run_hash()}"
+            deps = cap + (tr if rc.learned is not None else [])
+            out.append(f"{rid}__fit__{pair}\t{timeout_fit}\t{PRE} -m kvt --device cuda:0 learn --prefill {a} --decode {b} "
+                       f"--run-config {js[m]} --fit-device cuda:0\tafter={','.join(deps)} mem={mem[m]}")
+            ev = EVAL_BENCH[bench]
+            first = f"{rid}__on_{ev}__{pair}"
+            base = (f"{PRE} -m kvt.reason --bench {ev} --prefill {a} --decode {b} --cfg {rid} --examples {on_examples} "
+                    "--batch auto --seed 0")
+            out.append(f"{first}\t{timeout_eval}\t{base} --max-new 4096")
+            out.append(f"{rid}__onretry_{ev}__{pair}\t{timeout_eval}\t{base} --retry-oob-from 4096 --max-new 8192"
+                       f"\tafter={first}")
+    return out
+
+
 def main(argv: list[str]) -> int:
     import argparse
 
@@ -126,7 +228,26 @@ def main(argv: list[str]) -> int:
     j = sub.add_parser("generic-jobs", help="print tools/qmulti.py lines for the generic mappers")
     j.add_argument("--pairs", nargs="+", required=True)
     j.add_argument("--on-examples", type=int, required=True, help="thinking-on items (100 first, then all)")
+    t = sub.add_parser("task", help="write 1013_task_<bench>_{ridge,heterofold,kvlingo}.json (ON the pod: needs the "
+                                    "built task files)")
+    t.add_argument("benches", nargs="+")
+    t.add_argument("--out-dir", required=True)
+    tj = sub.add_parser("task-jobs", help="print tools/qmulti.py lines for the task maps (P1)")
+    tj.add_argument("benches", nargs="+")
+    tj.add_argument("--cfg-dir", required=True)
+    tj.add_argument("--on-examples", type=int, required=True)
     a = ap.parse_args(argv)
+    if a.cmd == "task":
+        for bench in a.benches:
+            counts = task_counts(bench)
+            print(f"{bench}: {json.dumps(counts)}")
+            if counts["train_docs"] != counts["train_docs_all"]:
+                print(f"  NOTE: the {TOKEN_CAP}-token cap keeps {counts['train_docs']} of {counts['train_docs_all']} "
+                      "train documents")
+            for name, rc in task_configs(bench, counts).items():
+                write(rc, Path(a.out_dir) / f"1013_task_{bench}_{name}.json")
+    if a.cmd == "task-jobs":
+        print("\n".join(task_jobs(a.benches, a.cfg_dir, on_examples=a.on_examples)))
     if a.cmd == "generic-jobs":
         print("\n".join(generic_jobs(a.pairs, on_examples=a.on_examples)))
     if a.cmd == "generic":

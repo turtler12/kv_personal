@@ -72,6 +72,12 @@ class AttnCalibConfig:
     # Linear lr warmup over the first warmup_frac of each layer's per-layer step budget (n_train x epochs), then
     # constant lr (KVLingo's "constant" schedule). 0 = no warmup (historical: constant lr from step 0, untouched).
     warmup_frac: float = 0.0
+    # "corpus" (FineWeb / base-corpus documents, tail queries) | "traces" (task stage 2 on B's thinking traces:
+    # kvt/task_stage2.py calibrate_traces; queries at the first trace_tokens trace positions, item_views per-layer
+    # steps over the task's train items, early stopping by the val-item trace KL).
+    data: str = "corpus"
+    trace_tokens: int = 0
+    item_views: int = 0
     # Captured activations are stored in their native (bf16) dtype and upcast to fp32 at use --
     # bit-identical to storing fp32, at half the host RAM (needed for cal_train ~500 docs).
     # FLAG (future): calibrating on longer contexts (e.g. a 4096-tok preset + larger tail_window)
@@ -92,6 +98,8 @@ class AttnCalibConfig:
             raise ValueError(f"AttnCalibConfig: doc_overlap must be one of {DOC_OVERLAP}, got {self.doc_overlap!r}")
         if not 0.0 <= float(self.warmup_frac) < 1.0:
             raise ValueError(f"AttnCalibConfig: warmup_frac must be in [0, 1), got {self.warmup_frac}")
+        if self.data not in ("corpus", "traces"):
+            raise ValueError(f"AttnCalibConfig: data must be 'corpus' or 'traces', got {self.data!r}")
 
     @staticmethod
     def resolve(config: Any) -> "AttnCalibConfig":
@@ -510,6 +518,10 @@ def calibrate_artifact(
 
     cfg = AttnCalibConfig.resolve(config)
     spec = CALIBRATIONS[calibration] if isinstance(calibration, str) else calibration
+    if cfg.data == "traces":  # task stage 2 on B's thinking traces (1013 §3.2)
+        from .task_stage2 import calibrate_traces
+
+        return calibrate_traces(prefill, decode, base, spec=spec, cfg=cfg, device=device, dtype=dtype)
     rt_dtype = runtime_dtype(dtype)
 
     # ---- capture ---------------------------------------------------------------------------

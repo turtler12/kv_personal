@@ -110,6 +110,10 @@ class DistillConfig:
     # Distill docs vs the base fit's docs (kvt.calibration.disjoint_docs): "exclude" (historical: disjoint by
     # identity) | "allow" (the first docs of the stream in key order, base docs included; 1013 sweep).
     doc_overlap: str = "exclude"
+    # "corpus" | "traces" (task stage 2 on B's thinking traces: kvt/reason_distill.py distill_traces; KL over the first
+    # trace_tokens trace tokens, early stopping by the val-item trace KL)
+    data: str = "corpus"
+    trace_tokens: int = 0
 
     def __post_init__(self) -> None:
         from .calibration import DOC_OVERLAP
@@ -741,6 +745,10 @@ def distill_artifact(
 
     cfg = DistillConfig.resolve(config)
     spec = CALIBRATIONS[calibration] if isinstance(calibration, str) else calibration
+    if cfg.data == "traces":  # task stage 2 on B's thinking traces (1013 §3.2)
+        from .reason_distill import distill_traces
+
+        return distill_traces(prefill, decode, base, spec=spec, cfg=cfg, device=device, dtype=dtype)
     rt_dtype = runtime_dtype(dtype)
     cont_len = cfg.continuation_len
 

@@ -151,8 +151,10 @@ PINNED = {  # kind -> (SCHEME it was pinned with, source hash)
     # Re-pinned 2026-10-09 without a SCHEME bump: select_calibration_tokens now scans a domain pool larger than
     # scan_limit over its first scan_limit rows instead of raising -- no cached base can come from that path.
     # v3 (2026-10-14): train captures via kvt/capstore.py; accelerator fits from kvt/suffstats.py moments.
-    "ridge_distill_base": ("relative-depth-v3", "d3ae9d2ef3fb02be"),
-    "heterofold_base": ("recolor-radius4-v3", "2c447a5f1e008aa6"),
+    # Re-pinned 2026-10-14 (1013 §4.3) without a SCHEME bump: select_calibration_tokens gained the task-corpus branch
+    # (kvt/task_corpus.py; a new dataset pin) and a token_cap guard -- every existing spec selects exactly as before.
+    "ridge_distill_base": ("relative-depth-v3", "220d5d8c9091e985"),
+    "heterofold_base": ("recolor-radius4-v3", "d88fb15fd152e707"),
 }
 
 

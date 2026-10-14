@@ -33,6 +33,8 @@ import time
 from pathlib import Path
 from typing import Any
 
+from dataclasses import replace
+
 from .distill import DistillConfig, DocObjective, _cosine_lr, init_trainable, reslice_layer_affine
 
 
@@ -82,6 +84,161 @@ class SplitObjective(DocObjective):
         self.cont_len = len(ids) - split
         self.pos_weight = None if pure_kl else self.weights.get(di)
         return super().loss(ids, di, pure_kl)
+
+
+class TraceObjective(SplitObjective):
+    """Task stage 2 (1013 §3.2): docs are (ids, split, rows) -- the continuation ids[split:] = question + assistant
+    header + B's trace; the KL is averaged over the continuation rows ``rows`` only (those predicting the first
+    trace_tokens trace tokens), for training AND for the pure-KL value (0/1 weights: an exact subset mean)."""
+
+    masks: dict = {}
+
+    def loss(self, doc: Any, di: int, pure_kl: bool = False) -> Any:  # type: ignore[override]
+        ids, split, rows = doc
+        self.cont_len = len(ids) - split
+        if di not in self.masks:
+            m = self.torch.zeros(self.cont_len)
+            m[rows] = 1.0
+            self.masks[di] = m
+        self.pos_weight = self.masks[di]
+        out = DocObjective.loss(self, list(ids), di, False)  # loss_kl * weighted KL (loss_kl = 1 -> the KL itself)
+        return out
+
+
+def fold_lora(base: Any, coefs: dict, lora: dict, means: dict, state: dict | None, *, rank: int,
+              alpha: float | None) -> Any:
+    """The map W0 + scale * A @ B (rank > 0; ``state`` = {(layer, kind): (A, B)}, None = the current params) or the
+    full coef (rank 0) as a TransferMapArtifact (the base's metadata)."""
+    from dataclasses import replace
+
+    from .mapper import TargetLayerMap
+
+    def eff(key: tuple) -> Any:
+        if rank > 0:
+            a, b = (state or lora)[key]
+            return coefs[key].detach() + (1.0 if alpha is None else alpha / rank) * (a.detach() @ b.detach())
+        return (state or coefs)[key].detach()
+
+    layer_maps = []
+    for li, lm in enumerate(base.layer_maps):
+        _xk, yk = means[(li, "key")]
+        _xv, yv = means[(li, "value")]
+        layer_maps.append(TargetLayerMap(target_layer=lm.target_layer, source_layers=lm.source_layers,
+                                         key_maps=reslice_layer_affine(lm.key_maps, eff((li, "key")), yk.detach(),
+                                                                       base.head_dim),
+                                         value_maps=reslice_layer_affine(lm.value_maps, eff((li, "value")),
+                                                                         yv.detach(), base.head_dim)))
+    return replace(base, layer_maps=tuple(layer_maps))
+
+
+def distill_traces(prefill: str, decode: str, base: Any, *, spec: Any, cfg: DistillConfig, device: str, dtype: str,
+                   items: tuple | None = None, on_check: Any = None) -> Any:
+    """KVLingo task stage 2 (1013 §3.2, §4.3 item 3): the rank-r adapter of kvt/distill.py trained by logit KL over
+    the first ``cfg.trace_tokens`` trace tokens of the task's TRAIN items (B's own traces, teacher = B native), items
+    cycled in their seeded order (repeats when fewer than steps x eff_batch item-views), ``cfg.eff_batch`` items per
+    step, lr warmup then constant (``_cosine_lr``, lr_schedule="constant"). EARLY STOPPING (kvt/early_stop.py
+    PatienceTracker): check 0 = the stage-1 map, then every ``cfg.eval_every`` steps and at the cap, metric = the
+    val-item trace KL through the evaluation path (kvt.task_stage2.TraceKL, the same function as HeteroFold's); stop
+    after ``cfg.es_patience`` checks without a new best; return the best. Metadata ``distill_es_*`` + trace info.
+    ``items`` = (train, val, train_info, val_info) overrides the task files (tests / stub smokes); ``on_check(step,
+    kl, artifact)`` (tests) sees every check."""
+    import torch
+
+    from .decode import empty_cuda, runtime_dtype
+    from .early_stop import PatienceTracker
+    from .registry import load_model
+    from .task_corpus import bench_of
+    from .task_stage2 import TraceKL, load_trace_items, trace_meta
+
+    if cfg.stopping != "early_stop" or cfg.lr_schedule != "constant" or cfg.trace_tokens < 1:
+        raise ValueError("trace distillation needs stopping='early_stop', lr_schedule='constant', trace_tokens >= 1")
+    if cfg.teacher_topk is not None or cfg.loss_attn_out or cfg.loss_attn_map or cfg.loss_hidden:
+        raise ValueError("trace distillation: exact final-logit KL only (teacher_topk=None, per-layer losses 0)")
+    src = load_model(prefill, device=device, dtype=dtype)
+    tgt = load_model(decode, device=device, dtype=dtype)
+    for p in (*src.model.parameters(), *tgt.model.parameters()):
+        p.requires_grad_(False)
+    if items is None:
+        bench = bench_of(spec.dataset)
+        train, tinfo = load_trace_items(bench, "train", tgt.tokenizer, decode, cfg.trace_tokens, expect=cfg.distill_docs)
+        val, vinfo = load_trace_items(bench, "val", tgt.tokenizer, decode, cfg.trace_tokens, expect=cfg.heldout_docs)
+    else:
+        train, val, tinfo, vinfo = items
+    docs = [(list(it.ids), it.split, it.rows) for it in train]
+    n = len(docs)
+    views = cfg.steps * cfg.eff_batch
+    train_dev = torch.device(device if torch.cuda.is_available() else "cpu")
+    rank = int(cfg.distill_rank)
+    params, coefs, lora, means = init_trainable(base, cfg, train_dev)
+    opt = torch.optim.AdamW(params, lr=cfg.lr, weight_decay=cfg.weight_decay)
+    obj = TraceObjective(src.model, tgt.model, base, cfg, coefs=coefs, lora=lora, means=means, teacher=None, plc=None,
+                         train_dev=train_dev, rt_dtype=runtime_dtype(dtype))
+    obj.masks = {}
+    scorer = TraceKL(src.model, tgt.model, val)
+    tracker = PatienceTracker(cfg.es_patience, cfg.es_min_delta)
+
+    def snapshot() -> dict:
+        if rank > 0:
+            return {k: (a.detach().clone(), b.detach().clone()) for k, (a, b) in lora.items()}
+        return {k: c.detach().clone() for k, c in coefs.items()}
+
+    def check(step: int, art: Any) -> bool:
+        kl = scorer(art)
+        if on_check is not None:
+            on_check(step, kl, art)
+        new = tracker.update(step, kl)
+        print(f"distill(traces) {prefill}->{decode}: check step {step} ({step * cfg.eff_batch} item-views): val trace "
+              f"KL={kl:.4f} (best {tracker.best:.4f} @ {tracker.best_step})", flush=True)
+        return new
+
+    best_state = None  # None = step 0 (the stage-1 map itself)
+    check(0, base)
+    print(f"distill(traces) {prefill}->{decode}: {n} train items ({views} item-views cap = {views / n:.2f} passes/item), "
+          f"{len(val)} val items, rank {rank}, eff_batch {cfg.eff_batch}, steps cap {cfg.steps}", flush=True)
+    stop_step = cfg.steps
+    for step in range(cfg.steps):
+        for g in opt.param_groups:
+            g["lr"] = _cosine_lr(step, cfg)
+        opt.zero_grad()
+        tot = 0.0
+        for j in range(cfg.eff_batch):
+            di = (step * cfg.eff_batch + j) % n
+            loss = obj.loss(docs[di], di) / cfg.eff_batch
+            loss.backward()
+            tot += float(loss.detach())
+        torch.nn.utils.clip_grad_norm_(params, cfg.grad_clip)
+        opt.step()
+        if (step + 1) % cfg.eval_every == 0 or step == cfg.steps - 1:
+            state = snapshot()
+            if check(step + 1, fold_lora(base, coefs, lora, means, state, rank=rank, alpha=cfg.distill_alpha)):
+                best_state = state
+            print(f"distill(traces): step {step + 1}/{cfg.steps} lr={_cosine_lr(step, cfg):.2e} train KL {tot:.4f}",
+                  flush=True)
+            if tracker.exhausted:
+                stop_step = step + 1
+                print(f"distill(traces): EARLY STOP at step {stop_step}: {tracker.bad} checks without a new best",
+                      flush=True)
+                break
+    art = base if best_state is None else fold_lora(base, coefs, lora, means, best_state, rank=rank,
+                                                    alpha=cfg.distill_alpha)
+    del src, tgt, scorer, obj
+    empty_cuda()
+    improved = tracker.best_step != 0
+    meta = dict(base.metadata)
+    meta.update({
+        "fit": "ridge_distill", "stage": "distilled", "distill_steps": str(cfg.steps), "distill_lr": str(cfg.lr),
+        "distill_docs": str(n), "distill_continuation": str(cfg.trace_tokens), "distill_teacher_topk": "None",
+        "distill_rank": str(rank), "distill_best_step": str(tracker.best_step - 1 if improved else -1),
+        "distill_improved": "true" if improved else "false",
+        "distill_loss": f"kl={cfg.loss_kl},trace_rows_only", "distill_stopping": "early_stop",
+        "distill_lr_schedule": cfg.lr_schedule, "distill_es_best_step": str(tracker.best_step),
+        "distill_es_stop_step": str(stop_step), "distill_es_stopped_early": str(stop_step < cfg.steps).lower(),
+        "distill_es_curve": tracker.curve_json(), "distill_es_patience": str(cfg.es_patience),
+        "distill_es_min_delta": str(cfg.es_min_delta), "distill_es_eval_every": str(cfg.eval_every),
+        "distill_eff_batch": str(cfg.eff_batch), "distill_warmup_frac": str(cfg.warmup_frac),
+        "distill_selection": "val-item trace KL (first trace_tokens trace tokens, evaluation path), early stopping",
+        **trace_meta("distill", tinfo, vinfo, views, cfg.trace_tokens)})
+    return replace(art, metadata=meta)
 
 
 COPY_INSTR = "Repeat the puzzle above exactly, word for word."
