@@ -236,9 +236,15 @@ def generate_batch(model: Any, starts: list[Any], *, max_new: int | list[int], s
     ``alloc_new`` (>= every budget) sizes the StaticCache for that many new tokens instead: same cache/mask shapes
     (and so the same kernels and tokens) as a run with that budget, stopping earlier (e.g. 1,088-token training traces
     equal to the first tokens of a 4,096-token run)."""
+    import gc
+
     import torch
     from transformers import StaticCache
 
+    # The previous call's StaticCache is only freed by the cyclic GC (a reference cycle survives `del cache`): without
+    # this collect, the next batch allocates its cache while the old one (38 GiB for 32B x 5 x 31.7k) is still alive
+    # -> OOM on the SECOND batch (32B smokes on H200, 2026-10-14). Memory only; tokens unchanged.
+    gc.collect()
     nb = len(starts)
     budgets = list(max_new) if isinstance(max_new, list | tuple) else [int(max_new)] * nb
     if len(budgets) != nb or min(budgets) < 1:
