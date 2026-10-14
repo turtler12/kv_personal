@@ -12,7 +12,7 @@ These notes distinguish measured findings, intermediate diagnostics, failed or i
 
 ## DeepSeek preservation in progress
 
-The eight-H100 host now has an explicitly approved private backup in progress; no cleanup has occurred there. See the [preservation status and remaining gates](../results/deepseek-preservation-20261014/README.md). The [new dense-latent findings](../results/deepseek-preservation-20261014/research-summary.md) preserve both completed 4B↔8B directions and the timestamped partial 4B→14B evaluation. Bulk checkpoints and captures are being copied outside Git; initial copy completion alone is not verification.
+The eight-H100 host has an explicitly approved private backup and conditional verified-file cleanup in progress. The research campaign and GPU servers have stopped; all eight GPUs were observed idle. App-service shutdown is still pending a separate approval. See the [preservation status and remaining gates](../results/deepseek-preservation-20261014/README.md). The [new dense-latent findings](../results/deepseek-preservation-20261014/research-summary.md) preserve both completed 4B↔8B directions and the timestamped partial 4B→14B evaluation. Bulk checkpoints and captures are being copied outside Git; initial copy completion alone is not verification.
 
 ## What survived
 

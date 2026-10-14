@@ -1,0 +1,14 @@
+{
+  "observed_utc": "2026-10-14T20:52:30.545311+00:00",
+  "pair": "Qwen3-4B -> Qwen3-14B",
+  "stopped_gracefully": true,
+  "evaluations": [
+    {
+      "path": "/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/pairs/qwen3-4b-to-14b/evaluation-rows.jsonl",
+      "bytes": 17283509,
+      "rows": 549,
+      "sha256": "d5455b112cb3214172add0a81777fdcfc37616f2c9e38b66015947f1d009dc6f",
+      "parse_errors": 0
+    }
+  ]
+}

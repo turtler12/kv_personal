@@ -1,40 +1,203 @@
 {
-  "observed_utc": "2026-10-14T20:27:32.192962+00:00",
+  "observed_utc": "2026-10-14T20:54:02.249932+00:00",
   "host": "209.20.157.40",
   "destination": "/lambda/nfs/host-deepseek-flash/preserved-deepseek-host-20261014",
-  "status.json": {
-    "phase": "copying_initial_live_snapshot",
-    "started_utc": "2026-10-14T20:25:51.830077+00:00",
-    "completed": [],
-    "exclusions": [
-      "tests/test_proxy_mode.py",
-      ".ssh/",
-      ".cloudflared/",
-      ".env",
-      ".env.*",
-      "*.env",
-      "*.pem",
-      "*.key",
-      "credentials",
-      "credentials.json",
-      "token",
-      "stored_tokens",
-      ".git/",
-      "*.tar.gz",
-      "*.tgz",
-      "*.zip",
-      "*.tar",
-      "*.db",
-      "*.db-wal",
-      "*.db-shm"
+  "parallel-status.json": {
+    "phase": "parallel_initial_copy",
+    "completed": [
+      "/home/ubuntu/onetriangle-model-images-20261010/archive-validation.log",
+      "/home/ubuntu/onetriangle-model-images-20261010/export-images-final.log",
+      "/home/ubuntu/onetriangle-model-images-20261010/export-images.log",
+      "/home/ubuntu/onetriangle-model-images-20261010/export_images.py",
+      "/home/ubuntu/onetriangle-model-images-20261010/image-manifest.json",
+      "/home/ubuntu/onetriangle-model-images-20261010/qwen14b-cpu-prepare.log",
+      "/home/ubuntu/onetriangle-model-images-20261010/qwen14b-cpu",
+      "/home/ubuntu/onetriangle-model-images-20261010/qwen14b-public-tokenizer-v2.log",
+      "/home/ubuntu/onetriangle-model-images-20261010/qwen14b-public-tokenizer.log",
+      "/home/ubuntu/onetriangle-model-images-20261010/validate_export.py",
+      "/home/ubuntu/deepseek_fullkv_image",
+      "/home/ubuntu/batch-token-experiment-20260823T204217Z",
+      "/home/ubuntu/onetriangle-model-images-20261010/mapped-v2",
+      "/home/ubuntu/deepseek_latency_campaign",
+      "/home/ubuntu/deepseek-gateway-65321b3",
+      "/home/ubuntu/onetriangle-model-images-20261010/sparse-build-v1",
+      "/home/ubuntu/musique-structured-calibration-v1",
+      "/home/ubuntu/onetriangle-recovery",
+      "/home/ubuntu/deepseek_fullkv_patch",
+      "/home/ubuntu/dense-kv-ablation-20261009",
+      "/home/ubuntu/deepseek_ssm_campaign",
+      "/home/ubuntu/batch-token-32768-experiment-20260823T210551Z",
+      "/home/ubuntu/deepseek_kv_transfer_campaign",
+      "/home/ubuntu/dense-ladder-20261008/bootstrap-source",
+      "/home/ubuntu/dense-ladder-20261008/bootstrap.log",
+      "/home/ubuntu/onetriangle-model-images-20261010/handoff",
+      "/home/ubuntu/dense-ladder-20261008/campaign-pilot-v001",
+      "/home/ubuntu/dense-latent-replication-20261008",
+      "/home/ubuntu/dense-ladder-20261008/handoff-after-ladder.json",
+      "/home/ubuntu/dense-ladder-20261008/launch.sh",
+      "/home/ubuntu/dense-ladder-20261008/lease-pilot-v001",
+      "/home/ubuntu/dense-ladder-20261008/lease-pilot-v002",
+      "/home/ubuntu/dense-ladder-20261008/lease-pilot-v003",
+      "/home/ubuntu/dense-ladder-20261008/lease-pilot-v004",
+      "/home/ubuntu/onetriangle-qwen-generalization-20261004",
+      "/home/ubuntu/dense-ladder-20261008/models-complete.json",
+      "/home/ubuntu/dense-ladder-20261008/models.json",
+      "/home/ubuntu/dense-ladder-20261008/paper-pause-receipt.json",
+      "/home/ubuntu/dense-ladder-20261008/paper-resume-after-ladder.log",
+      "/home/ubuntu/dense-ladder-20261008/source-v001",
+      "/home/ubuntu/dense-ladder-20261008/source-v002",
+      "/home/ubuntu/dense-ladder-20261008/source-v003",
+      "/home/ubuntu/dense-ladder-20261008/source-v004",
+      "/home/ubuntu/dense-ladder-20261008/source-v005",
+      "/home/ubuntu/dense-ladder-20261008/supervisor-v002.log",
+      "/home/ubuntu/dense-ladder-20261008/supervisor-v003.log",
+      "/home/ubuntu/dense-ladder-20261008/supervisor-v004.log",
+      "/home/ubuntu/dense-ladder-20261008/supervisor.lock",
+      "/home/ubuntu/dense-ladder-20261008/supervisor.log",
+      "/home/ubuntu/dense-ladder-20261008/tokenizer-geometry-audit.json",
+      "/home/ubuntu/cross-family-scale72-20261003/alignment-identifiability-src-v1",
+      "/home/ubuntu/cross-family-scale72-20261003/alignment-identifiability-src-v1-deploy-RESERVED.json",
+      "/home/ubuntu/cross-family-scale72-20261003/alignment-identifiability-src-v1-deployment.json",
+      "/home/ubuntu/cross-family-scale72-20261003/alignment-identifiability-v1",
+      "/home/ubuntu/cross-family-scale72-20261003/alignment-identifiability-v1-exit.json",
+      "/home/ubuntu/cross-family-scale72-20261003/alignment-identifiability-v1-launch-RESERVED.json",
+      "/home/ubuntu/cross-family-scale72-20261003/alignment-identifiability-v1-launch.json",
+      "/home/ubuntu/cross-family-scale72-20261003/alignment-identifiability-v1-runner.log",
+      "/home/ubuntu/cross-family-scale72-20261003/alignment-identifiability-v1-runner.py",
+      "/home/ubuntu/cross-family-scale72-20261003/alignment-identifiability-v1.log",
+      "/home/ubuntu/cross-family-scale72-20261003/attention-response-evaluation-src-v1",
+      "/home/ubuntu/cross-family-scale72-20261003/attention-response-evaluation-v1",
+      "/home/ubuntu/cross-family-scale72-20261003/attention-response-evaluation-v1-deployment.json",
+      "/home/ubuntu/cross-family-scale72-20261003/attention-response-evaluation-v1-development-exit.json",
+      "/home/ubuntu/cross-family-scale72-20261003/attention-response-evaluation-v1-development-launch-reserved.json",
+      "/home/ubuntu/cross-family-scale72-20261003/attention-response-evaluation-v1-development-launch.json",
+      "/home/ubuntu/cross-family-scale72-20261003/attention-response-evaluation-v1-development-supervisor.json",
+      "/home/ubuntu/cross-family-scale72-20261003/attention-response-evaluation-v1-development-supervisor.log",
+      "/home/ubuntu/cross-family-scale72-20261003/attention-response-evaluation-v1-development.log",
+      "/home/ubuntu/cross-family-scale72-20261003/attention-response-evaluation-v1-preflight-reserved.json",
+      "/home/ubuntu/cross-family-scale72-20261003/attention-response-evaluation-v1-preflight.json",
+      "/home/ubuntu/cross-family-scale72-20261003/attention-response-src-v1",
+      "/home/ubuntu/dense-ladder-20261008/campaign-pilot-v002",
+      "/home/ubuntu/cross-family-scale72-20261003/attention-response-v1-deployment.json",
+      "/home/ubuntu/cross-family-scale72-20261003/attention-response-v1-launch.json",
+      "/home/ubuntu/cross-family-scale72-20261003/attention-response-v1-prepare-exit.json",
+      "/home/ubuntu/cross-family-scale72-20261003/attention-response-v1-prepare.log",
+      "/home/ubuntu/cross-family-scale72-20261003/attention-response-v1-smoke-exit.json",
+      "/home/ubuntu/cross-family-scale72-20261003/attention-response-v1-smoke.log",
+      "/home/ubuntu/cross-family-scale72-20261003/attention-response-v1-supervisor.json",
+      "/home/ubuntu/cross-family-scale72-20261003/attention-response-v1-supervisor.log",
+      "/home/ubuntu/cross-family-scale72-20261003/attention-response-v1-train-exit.json",
+      "/home/ubuntu/cross-family-scale72-20261003/attention-response-v1-train.log",
+      "/home/ubuntu/cross-family-scale72-20261003/audit-attention-response-v1-launch.json",
+      "/home/ubuntu/cross-family-scale72-20261003/audit-attention-response-v1-supervisor.json",
+      "/home/ubuntu/cross-family-scale72-20261003/audit-attention-response-v1-supervisor.log",
+      "/home/ubuntu/cross-family-scale72-20261003/audit-hardest-record-color-v1-launch-reserved.json",
+      "/home/ubuntu/cross-family-scale72-20261003/audit-hardest-record-color-v1-launch.json",
+      "/home/ubuntu/cross-family-scale72-20261003/audit-hardest-record-color-v1-supervisor.json",
+      "/home/ubuntu/cross-family-scale72-20261003/audit-hardest-record-color-v1-supervisor.log",
+      "/home/ubuntu/cross-family-scale72-20261003/audit-record-order-v1-launch-reserved.json",
+      "/home/ubuntu/cross-family-scale72-20261003/audit-record-order-v1-launch.json",
+      "/home/ubuntu/cross-family-scale72-20261003/audit-record-order-v1-supervisor.json",
+      "/home/ubuntu/cross-family-scale72-20261003/audit-record-order-v1-supervisor.log",
+      "/home/ubuntu/cross-family-scale72-20261003/audits-v10",
+      "/home/ubuntu/cross-family-scale72-20261003/audits-v10-deployment.json",
+      "/home/ubuntu/cross-family-scale72-20261003/audits-v10-launch.json",
+      "/home/ubuntu/cross-family-scale72-20261003/audits-v10.log",
+      "/home/ubuntu/cross-family-scale72-20261003/audits-v9",
+      "/home/ubuntu/cross-family-scale72-20261003/campaign-v1",
+      "/home/ubuntu/cross-family-scale72-20261003/attention-response-v1",
+      "/home/ubuntu/cross-family-scale72-20261003/campaign-v10-checkpoint-hash-validation-v1.json",
+      "/home/ubuntu/cross-family-scale72-20261003/campaign-v10-checkpoint-proof.log",
+      "/home/ubuntu/cross-family-scale72-20261003/campaign-v10-completed-cpu-audits.json",
+      "/home/ubuntu/cross-family-scale72-20261003/campaign-v10-development-exit.json",
+      "/home/ubuntu/cross-family-scale72-20261003/campaign-v10-development-tokenizer-audit.json",
+      "/home/ubuntu/cross-family-scale72-20261003/campaign-v10-development.log",
+      "/home/ubuntu/cross-family-scale72-20261003/campaign-v10-launch.json",
+      "/home/ubuntu/cross-family-scale72-20261003/campaign-v10-smoke-exit.json",
+      "/home/ubuntu/cross-family-scale72-20261003/campaign-v10-smoke.log",
+      "/home/ubuntu/cross-family-scale72-20261003/campaign-v10-supervisor.json",
+      "/home/ubuntu/cross-family-scale72-20261003/campaign-v10-supervisor.log",
+      "/home/ubuntu/cross-family-scale72-20261003/campaign-v10-train-exit.json",
+      "/home/ubuntu/cross-family-scale72-20261003/campaign-v10-train.log",
+      "/home/ubuntu/dense-ladder-20261008/campaign-pilot-v003",
+      "/home/ubuntu/cross-family-scale72-20261003/campaign-v11-checkpoint-proof.log",
+      "/home/ubuntu/cross-family-scale72-20261003/campaign-v11-launch.json",
+      "/home/ubuntu/cross-family-scale72-20261003/campaign-v11-smoke-exit.json",
+      "/home/ubuntu/cross-family-scale72-20261003/campaign-v11-smoke.log",
+      "/home/ubuntu/cross-family-scale72-20261003/campaign-v11-supervisor.json",
+      "/home/ubuntu/cross-family-scale72-20261003/campaign-v11-train-exit.json",
+      "/home/ubuntu/cross-family-scale72-20261003/campaign-v11-train.log",
+      "/home/ubuntu/cross-family-scale72-20261003/campaign-v11.log",
+      "/home/ubuntu/cross-family-scale72-20261003/campaign-v12",
+      "/home/ubuntu/cross-family-scale72-20261003/campaign-v12-adoption-proof-exit.json",
+      "/home/ubuntu/cross-family-scale72-20261003/campaign-v12-adoption-proof.log",
+      "/home/ubuntu/cross-family-scale72-20261003/campaign-v13",
+      "/home/ubuntu/cross-family-scale72-20261003/campaign-v13-adoption-proof-exit.json",
+      "/home/ubuntu/cross-family-scale72-20261003/campaign-v13-adoption-proof.log",
+      "/home/ubuntu/cross-family-scale72-20261003/campaign-v13-checkpoint-hash-validation-v1.json",
+      "/home/ubuntu/cross-family-scale72-20261003/campaign-v13-completed-cpu-audits.json",
+      "/home/ubuntu/cross-family-scale72-20261003/campaign-v13-development-exit.json",
+      "/home/ubuntu/cross-family-scale72-20261003/campaign-v13-development-tokenizer-audit.json",
+      "/home/ubuntu/cross-family-scale72-20261003/campaign-v13-development.log",
+      "/home/ubuntu/cross-family-scale72-20261003/campaign-v13-generated-token-decode-audit-v1.json",
+      "/home/ubuntu/cross-family-scale72-20261003/campaign-v13-launch.json",
+      "/home/ubuntu/cross-family-scale72-20261003/campaign-v13-supervisor.json",
+      "/home/ubuntu/cross-family-scale72-20261003/campaign-v13.log",
+      "/home/ubuntu/cross-family-scale72-20261003/campaign-v2",
+      "/home/ubuntu/cross-family-scale72-20261003/campaign-v2-development-exit.json",
+      "/home/ubuntu/cross-family-scale72-20261003/campaign-v2-development.log",
+      "/home/ubuntu/cross-family-scale72-20261003/campaign-v2-launch.json",
+      "/home/ubuntu/cross-family-scale72-20261003/campaign-v2-smoke-exit.json",
+      "/home/ubuntu/cross-family-scale72-20261003/campaign-v2-smoke.log",
+      "/home/ubuntu/cross-family-scale72-20261003/campaign-v2-supervisor.json",
+      "/home/ubuntu/cross-family-scale72-20261003/campaign-v2-supervisor.log",
+      "/home/ubuntu/cross-family-scale72-20261003/campaign-v2-train-exit.json",
+      "/home/ubuntu/cross-family-scale72-20261003/campaign-v2-train.log",
+      "/home/ubuntu/cross-family-scale72-20261003/campaign-v3",
+      "/home/ubuntu/cross-family-scale72-20261003/campaign-v3-development-exit.json",
+      "/home/ubuntu/cross-family-scale72-20261003/campaign-v3-development.log",
+      "/home/ubuntu/cross-family-scale72-20261003/campaign-v3-launch.json",
+      "/home/ubuntu/cross-family-scale72-20261003/campaign-v3-supervisor.json",
+      "/home/ubuntu/cross-family-scale72-20261003/campaign-v3-supervisor.log",
+      "/home/ubuntu/onetriangle-model-images-20261010/public-models",
+      "/home/ubuntu/cross-family-scale72-20261003/campaign-v4-development-exit.json",
+      "/home/ubuntu/cross-family-scale72-20261003/campaign-v4-development.log",
+      "/home/ubuntu/cross-family-scale72-20261003/campaign-v4-launch.json",
+      "/home/ubuntu/cross-family-scale72-20261003/campaign-v4-smoke-exit.json",
+      "/home/ubuntu/cross-family-scale72-20261003/campaign-v4-smoke.log",
+      "/home/ubuntu/cross-family-scale72-20261003/campaign-v4-supervisor.json",
+      "/home/ubuntu/cross-family-scale72-20261003/campaign-v4-supervisor.log",
+      "/home/ubuntu/cross-family-scale72-20261003/campaign-v4-train-exit.json",
+      "/home/ubuntu/cross-family-scale72-20261003/campaign-v4-train.log",
+      "/home/ubuntu/dense-ladder-20261008/model-cache",
+      "/home/ubuntu/cross-family-scale72-20261003/campaign-v5-development-exit.json",
+      "/home/ubuntu/cross-family-scale72-20261003/campaign-v5-development.log",
+      "/home/ubuntu/cross-family-scale72-20261003/campaign-v5-launch.json",
+      "/home/ubuntu/cross-family-scale72-20261003/campaign-v5-smoke-exit.json",
+      "/home/ubuntu/cross-family-scale72-20261003/campaign-v5-smoke.log",
+      "/home/ubuntu/cross-family-scale72-20261003/campaign-v5-supervisor.json",
+      "/home/ubuntu/cross-family-scale72-20261003/campaign-v5-supervisor.log",
+      "/home/ubuntu/cross-family-scale72-20261003/campaign-v5-train-exit.json",
+      "/home/ubuntu/cross-family-scale72-20261003/campaign-v5-train.log"
     ],
+    "running": {
+      "19": "/home/ubuntu/onetriangle-inference-endpoint-20261007",
+      "21": "/home/ubuntu/qwen-ministral-long-context-20261007",
+      "34": "/home/ubuntu/dense-ladder-20261008/campaign-pilot-v004",
+      "110": "/home/ubuntu/cross-family-scale72-20261003/campaign-v10",
+      "124": "/home/ubuntu/cross-family-scale72-20261003/campaign-v11",
+      "164": "/home/ubuntu/cross-family-scale72-20261003/campaign-v4",
+      "174": "/home/ubuntu/cross-family-scale72-20261003/campaign-v5",
+      "184": "/home/ubuntu/cross-family-scale72-20261003/campaign-v6"
+    },
+    "errors": [],
+    "workers": 8,
     "no_cleanup_performed": true,
-    "verification_pending": true,
-    "current_root": "/home/ubuntu/dense-latent-replication-20261008",
-    "updated_utc": "2026-10-14T20:25:51.973761+00:00"
+    "task_count": 644,
+    "updated_utc": "2026-10-14T20:50:39.966720+00:00"
   },
   "supplement-status.json": {
-    "phase": "copying_reviewed_research_files",
+    "phase": "selected_files_verified",
     "verified_files": [
       {
         "path": "/home/ubuntu/retest-openrouter-proxy-optimized-20260821.json",
@@ -315,11 +478,192 @@
         "path": "/home/ubuntu/performance-prompts.json",
         "size": 299869,
         "sha256": "df703623975d49a0f73db1b9e911950b309536e972a341ae2cca28b3f3ef8a66"
+      },
+      {
+        "path": "/home/ubuntu/onetriangle-model-images-20261010/handoff/onetriangle-model-images-20261010.tar",
+        "size": 17655642112,
+        "sha256": "c8227ccb8196b9ded0fb807822b0446c50cb0f256622dce187b1807e0cdaea56"
+      },
+      {
+        "path": "/home/ubuntu/onetriangle-model-images-20261010/handoff/onetriangle-model-images-source-20261010.tar.gz",
+        "size": 976331,
+        "sha256": "82b0a44c52fafd1091c4803dfe7dfa2575096d083fa210da7dbb9ed79c54537f"
+      },
+      {
+        "path": "/home/ubuntu/cross-family-scale72-20261003/deploy-v9.tar.gz",
+        "size": 376367,
+        "sha256": "d115fda07d8f25c60fecd9ea1d3310345d5eaca8e35708c407193a9ad951c044"
+      },
+      {
+        "path": "/home/ubuntu/cross-family-scale72-20261003/deploy-v6.tar.gz",
+        "size": 249293,
+        "sha256": "57778591a1b13e8f2d7fa86414afbf18b48f3235ebf8d5c3a60e2c0a2b49ed62"
+      },
+      {
+        "path": "/home/ubuntu/cross-family-scale72-20261003/deploy-v8.tar.gz",
+        "size": 337541,
+        "sha256": "e3d024339b67505577d5c43e7f40e5b92f36257a0dd0dc8970202e824790798f"
+      },
+      {
+        "path": "/home/ubuntu/cross-family-scale72-20261003/deploy-v5.tar.gz",
+        "size": 221415,
+        "sha256": "334056f3018d7a6f7e0318ec3a080fc91b2c4697444f64377d66da5cda4940d8"
+      },
+      {
+        "path": "/home/ubuntu/cross-family-scale72-20261003/deploy-v2.tar.gz",
+        "size": 183544,
+        "sha256": "14f24d9d8f33771db288a7adb3e05d296b9fee8b1babd1a67d9584e6cc1ca177"
+      },
+      {
+        "path": "/home/ubuntu/cross-family-scale72-20261003/deploy-v7.tar.gz",
+        "size": 302093,
+        "sha256": "f8d6e75f9f02755af34bf9ef5bbfdcb50ced5c608f9535372e16f61e64bc4759"
+      },
+      {
+        "path": "/home/ubuntu/cross-family-scale72-20261003/deploy-diagnostics-v2.tar.gz",
+        "size": 11902,
+        "sha256": "5f65ede34e753c5ccbe6cb422d6f43364e65983acb29880345ab36192f11cfa2"
+      },
+      {
+        "path": "/home/ubuntu/cross-family-scale72-20261003/deploy-v3.tar.gz",
+        "size": 192426,
+        "sha256": "6229258d09d16ebed64c80f1aca4c142fea2235c188bf2fa576428edfbab41d1"
+      },
+      {
+        "path": "/home/ubuntu/cross-family-scale72-20261003/deploy-v4.tar.gz",
+        "size": 203354,
+        "sha256": "d4eb1c63d9f039cf64ac5b3f19562a22e72a29e1f8be96207f65fd76d1926119"
+      },
+      {
+        "path": "/home/ubuntu/cross-family-scale72-20261003/deploy-v1.tar.gz",
+        "size": 178080,
+        "sha256": "f6fc470abd64354b535a15153d7ef836602dfc8c881a343b47f3f6f62fb90e99"
+      },
+      {
+        "path": "/home/ubuntu/cross-family-scale72-20261003/deploy-v10.tar.gz",
+        "size": 416208,
+        "sha256": "5099d99fc2b41d6304feb09d46bdd6f4f9e7f88faaa66d68057551c1c67b96fa"
+      },
+      {
+        "path": "/home/ubuntu/onetriangle-inference-endpoint-20261007/endpoint-v3.tar.gz",
+        "size": 475997,
+        "sha256": "9a77ece48ac9f623d250cf4f9f85d1159dab5754b2ac1567b39996c9c4e30311"
+      },
+      {
+        "path": "/home/ubuntu/onetriangle-inference-endpoint-20261007/endpoint-v2.tar.gz",
+        "size": 475062,
+        "sha256": "20e539a7a9eaba52186b0f628531f1aaa30a1abd84d25adf00818e59314e6532"
+      },
+      {
+        "path": "/home/ubuntu/onetriangle-inference-endpoint-20261007/runs/provider-integration/evidence-v1.tar.gz",
+        "size": 31287,
+        "sha256": "37e5a093b18f9e05d72e0d02102615a26c0bf15bbef7ba7a25f0f0771d84e67f"
+      },
+      {
+        "path": "/home/ubuntu/onetriangle-inference-endpoint-20261007/runs/provider-integration/integration-v2.tar.gz",
+        "size": 15282,
+        "sha256": "d83f04d0a1aabda349c80749ae07f1b918445716ba72b37763526aa361576e01"
+      },
+      {
+        "path": "/home/ubuntu/onetriangle-inference-endpoint-20261007/runs/provider-integration/evidence-ipc-20261008.tar.gz",
+        "size": 67600,
+        "sha256": "5acf62f2865130d4e2fa2c23a745073e4031c2516f7fe862eaf0e0a6956d6752"
+      },
+      {
+        "path": "/home/ubuntu/onetriangle-inference-endpoint-20261007/runs/provider-integration/integration-v1.tar.gz",
+        "size": 10125,
+        "sha256": "e14f5a0af470dbbdef8148578752af71d61e53666a0a8ec9be2c9f31e9925281"
+      },
+      {
+        "path": "/home/ubuntu/onetriangle-inference-endpoint-20261007/runs/provider-integration/evidence-ipc-boundary-20261008.tar.gz",
+        "size": 13686,
+        "sha256": "ee6196290bdca4beffe91883f3011be1caa9dda3922d087b18f7a437d4f77ec7"
+      },
+      {
+        "path": "/home/ubuntu/onetriangle-dist-ingomoney.tar.gz",
+        "size": 526674,
+        "sha256": "07cfae3eb962370e160d102f3aaa2954b961e03ffaf9a3c66db6d9cf2703ce00"
+      },
+      {
+        "path": "/home/ubuntu/dense-ladder-bootstrap.tgz",
+        "size": 2980,
+        "sha256": "e86463949bb93a750aa0b8d3c79b6fdea411aec40b54a10055fe41ae58b94a89"
+      },
+      {
+        "path": "/home/ubuntu/dense-ladder-source-v002.tgz",
+        "size": 39344,
+        "sha256": "f0835221a908cae0ab8e1b30ba1960e2415c98807a4483dd207d60534da40a81"
+      },
+      {
+        "path": "/home/ubuntu/onetriangle-models-mapped-build-v2.tar.gz",
+        "size": 930260,
+        "sha256": "791b4b87071b06b5e124f4cf1d7cf19000e896dfe8acd438b2c2e1c2fef1794d"
+      },
+      {
+        "path": "/home/ubuntu/dense-ladder-20261008/dense-ladder-source-v005.tgz",
+        "size": 44220,
+        "sha256": "4ca38f611ee22495a95013706835bab201eb8e4561ae705ccea39c6057bc89ab"
+      },
+      {
+        "path": "/home/ubuntu/dense-ladder-20261008/dense-ladder-source-v004.tgz",
+        "size": 43791,
+        "sha256": "bfef6814fe1185fa81af67187e34f99a59a4a7326f4a68a8e4ae11cd1f22dd3b"
+      },
+      {
+        "path": "/home/ubuntu/dense-ladder-20261008/dense-ladder-source-v003.tgz",
+        "size": 40086,
+        "sha256": "58d83caa9363e0e4eac9bc7273bffac9bc96bb283da46290f97d4fc79857b20f"
+      },
+      {
+        "path": "/home/ubuntu/dense-ladder-source-v001.tgz",
+        "size": 34255,
+        "sha256": "147d7308de72c9baa639842e440421066d95e9d272eaad9b04ad071bf01243cd"
       }
     ],
     "no_cleanup_performed": true,
     "apps_and_opt_excluded": true,
-    "current": "/home/ubuntu/onetriangle-model-images-20261010/handoff/onetriangle-model-images-20261010.tar"
+    "current": null,
+    "updated_utc": "2026-10-14T20:29:56.578671+00:00"
+  },
+  "apps-status.json": {
+    "phase": "app_copy_complete_final_sync_and_verification_pending",
+    "completed": [
+      "/home/ubuntu/apps",
+      "/opt/deepseek-gateway"
+    ],
+    "credential_exclusions": [
+      ".ssh/",
+      ".cloudflared/",
+      ".env",
+      ".env.*",
+      "*.env",
+      "*.pem",
+      "*.key",
+      "credentials",
+      "credentials.json",
+      "token",
+      "stored_tokens",
+      ".git/",
+      "*.tar.gz",
+      "*.tgz",
+      "*.zip",
+      "*.tar",
+      "*.db",
+      "*.db-wal",
+      "*.db-shm",
+      "tests/test_proxy_mode.py"
+    ],
+    "no_cleanup_performed": true,
+    "current": null,
+    "updated_utc": "2026-10-14T20:50:24.976615+00:00"
+  },
+  "finalize-research-status.json": {
+    "phase": "waiting_for_copy",
+    "completed_roots": [],
+    "failed_roots": [],
+    "apps_and_opt_untouched": true,
+    "verified_deletion_authorized": true,
+    "updated_utc": "2026-10-14T20:53:24.631067+00:00"
   },
   "database-initial.json": {
     "integrity_check": "ok",
@@ -334,7 +678,8 @@
     "verified_utc": "2026-10-14T20:25:51.861031+00:00"
   },
   "units": {
-    "codex-preserve-deepseek-20261014.service": "MainPID=3839085\nActiveState=active\nSubState=running\n",
-    "codex-preserve-deepseek-supplement-20261014.service": "MainPID=3839211\nActiveState=active\nSubState=running\n"
+    "codex-preserve-deepseek-parallel-20261014.service": "MainPID=3840981\nActiveState=active\nSubState=running\n",
+    "codex-preserve-deepseek-apps-20261014.service": "MainPID=0\nActiveState=inactive\nSubState=dead\n",
+    "codex-finalize-deepseek-research-20261014.service": "MainPID=3842648\nActiveState=active\nSubState=running\n"
   }
 }

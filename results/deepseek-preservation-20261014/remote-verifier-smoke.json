@@ -1,0 +1,146 @@
+{
+  "observed_utc": "2026-10-14T20:54:39.088744+00:00",
+  "source": "/home/ubuntu/batch-token-experiment-20260823T204217Z",
+  "rows": [
+    {
+      "relative": "baseline-16384.json",
+      "kind": "file",
+      "signature": [
+        64769,
+        25806453,
+        33204,
+        5717,
+        1787517826926051326,
+        1787517826926051326
+      ],
+      "backup_signature": [
+        42,
+        6920352631696605513,
+        33204,
+        5717,
+        1787517826926051326,
+        1792010611983063938
+      ],
+      "sha256": "c633c725411b1a463b52f5cab24eb096486e8cd4162ceeb761b2f501a7c084e6",
+      "backup_sha256": "c633c725411b1a463b52f5cab24eb096486e8cd4162ceeb761b2f501a7c084e6",
+      "status": "verified"
+    },
+    {
+      "relative": "candidate-24576.json",
+      "kind": "file",
+      "signature": [
+        64769,
+        25829169,
+        33204,
+        5717,
+        1787518302594874514,
+        1787518302594874514
+      ],
+      "backup_signature": [
+        42,
+        15510949882267310087,
+        33204,
+        5717,
+        1787518302594874514,
+        1792010611989557756
+      ],
+      "sha256": "e06a0aba6fcdd83048d4989c6aabf02723baed0beb8b2ef824126eed9641e130",
+      "backup_sha256": "e06a0aba6fcdd83048d4989c6aabf02723baed0beb8b2ef824126eed9641e130",
+      "status": "verified"
+    },
+    {
+      "relative": "candidate-24576.service",
+      "kind": "file",
+      "signature": [
+        64769,
+        25806456,
+        33204,
+        1466,
+        1787517826961050650,
+        1787517826961050650
+      ],
+      "backup_signature": [
+        42,
+        343558689513117717,
+        33204,
+        1466,
+        1787517826961050650,
+        1792010611995636526
+      ],
+      "sha256": "befae0ec0c5f0d23156983106b8852eb36103f980e06f733af530f83bb0498b4",
+      "backup_sha256": "befae0ec0c5f0d23156983106b8852eb36103f980e06f733af530f83bb0498b4",
+      "status": "verified"
+    },
+    {
+      "relative": "candidate-32768.service",
+      "kind": "file",
+      "signature": [
+        64769,
+        25829183,
+        33204,
+        1466,
+        1787518302630873819,
+        1787518302630873819
+      ],
+      "backup_signature": [
+        42,
+        14257559664418176416,
+        33204,
+        1466,
+        1787518302630873819,
+        1792010612002294269
+      ],
+      "sha256": "e849ff7120a7ee1c40dc55bd4a5066d6ffc59039bbc49e0c20ceedc1b91c663f",
+      "backup_sha256": "e849ff7120a7ee1c40dc55bd4a5066d6ffc59039bbc49e0c20ceedc1b91c663f",
+      "status": "verified"
+    },
+    {
+      "relative": "manifest.txt",
+      "kind": "file",
+      "signature": [
+        64769,
+        25806382,
+        33204,
+        332,
+        1787517737550775593,
+        1787517737550775593
+      ],
+      "backup_signature": [
+        42,
+        11820578076757324936,
+        33204,
+        332,
+        1787517737550775593,
+        1792010612008583654
+      ],
+      "sha256": "6f14d5fe7f5305a4a131ff63b9694c7f6f334eca46e069ca5ca6c685abee9173",
+      "backup_sha256": "6f14d5fe7f5305a4a131ff63b9694c7f6f334eca46e069ca5ca6c685abee9173",
+      "status": "verified"
+    },
+    {
+      "relative": "original.service",
+      "kind": "file",
+      "signature": [
+        64769,
+        25806252,
+        33188,
+        1466,
+        1787517737502776519,
+        1787517737519776191
+      ],
+      "backup_signature": [
+        42,
+        8876190610052319227,
+        33188,
+        1466,
+        1787517737502776519,
+        1792010612014120503
+      ],
+      "sha256": "422eb8b9b36e1f26fed83d81093e97fc55a5d25ef584b100c848dc66ca615ec8",
+      "backup_sha256": "422eb8b9b36e1f26fed83d81093e97fc55a5d25ef584b100c848dc66ca615ec8",
+      "status": "verified"
+    }
+  ],
+  "read_only": true,
+  "no_deletion": true
+}

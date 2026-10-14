@@ -1,0 +1,67 @@
+{
+  "observed_utc": "2026-10-14T20:45:54.097121+00:00",
+  "roots": [
+    "/home/ubuntu/dense-latent-replication-20261008",
+    "/home/ubuntu/onetriangle-model-images-20261010",
+    "/home/ubuntu/batch-token-experiment-20260823T204217Z",
+    "/home/ubuntu/deepseek_fullkv_image",
+    "/home/ubuntu/deepseek_latency_campaign",
+    "/home/ubuntu/onetriangle-qwen-generalization-20261004",
+    "/home/ubuntu/onetriangle-inference-endpoint-20261007",
+    "/home/ubuntu/deepseek-gateway-65321b3",
+    "/home/ubuntu/qwen-ministral-long-context-20261007",
+    "/home/ubuntu/musique-structured-calibration-v1",
+    "/home/ubuntu/onetriangle-recovery",
+    "/home/ubuntu/dense-kv-ablation-20261009",
+    "/home/ubuntu/deepseek_fullkv_patch",
+    "/home/ubuntu/deepseek_kv_transfer_campaign",
+    "/home/ubuntu/deepseek_ssm_campaign",
+    "/home/ubuntu/batch-token-32768-experiment-20260823T210551Z",
+    "/home/ubuntu/dense-ladder-20261008",
+    "/home/ubuntu/cross-family-scale72-20261003"
+  ],
+  "writable_open_files": [],
+  "process_cwds": [
+    {
+      "pid": 3841016,
+      "name": "rsync",
+      "cwd": "/home/ubuntu/onetriangle-model-images-20261010/public-models"
+    },
+    {
+      "pid": 3841049,
+      "name": "rsync",
+      "cwd": "/home/ubuntu/onetriangle-inference-endpoint-20261007"
+    },
+    {
+      "pid": 3841058,
+      "name": "rsync",
+      "cwd": "/home/ubuntu/qwen-ministral-long-context-20261007"
+    },
+    {
+      "pid": 3841163,
+      "name": "rsync",
+      "cwd": "/home/ubuntu/dense-ladder-20261008/campaign-pilot-v004"
+    },
+    {
+      "pid": 3841190,
+      "name": "rsync",
+      "cwd": "/home/ubuntu/dense-ladder-20261008/model-cache"
+    },
+    {
+      "pid": 3841502,
+      "name": "rsync",
+      "cwd": "/home/ubuntu/cross-family-scale72-20261003/campaign-v10"
+    },
+    {
+      "pid": 3841599,
+      "name": "rsync",
+      "cwd": "/home/ubuntu/cross-family-scale72-20261003/campaign-v11"
+    },
+    {
+      "pid": 3841725,
+      "name": "rsync",
+      "cwd": "/home/ubuntu/cross-family-scale72-20261003/campaign-v2"
+    }
+  ],
+  "observation_only_not_filesystem_lock": true
+}

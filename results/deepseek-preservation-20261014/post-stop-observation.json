@@ -1,0 +1,110 @@
+{
+  "observed_utc": "2026-10-14T20:52:09.909324+00:00",
+  "campaign-stop-checkpoint": {
+    "checkpoint": "/home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/pairs/qwen3-4b-to-14b/latest.pt",
+    "bytes": 4043271557,
+    "sha256": "79564a09633c7236f1fbd4e2b99d43b625bf21e0cd326bf12401274255cbe03e",
+    "backup_verified": true,
+    "controller_pid": 3208322,
+    "signal": "SIGTERM",
+    "timestamp": 1792010580.8016574
+  },
+  "gpu-server-stop": {
+    "observed_utc": "2026-10-14T20:44:31.683901+00:00",
+    "scope": "three explicitly identified experiment GPU servers only; app services and tunnels untouched",
+    "session_expiration_authorized": true,
+    "signals": [
+      {
+        "pid": 3391547,
+        "port": "8780",
+        "signal": "SIGTERM"
+      },
+      {
+        "pid": 2509666,
+        "port": "8776",
+        "signal": "SIGTERM"
+      },
+      {
+        "pid": 2518292,
+        "port": "8777",
+        "signal": "SIGTERM"
+      }
+    ]
+  },
+  "database-initial": {
+    "integrity_check": "ok",
+    "created_utc": "2026-10-14T20:25:51.957888+00:00",
+    "sha256": "13b4ce96d0b61c13a684ae610c92fdf66ae5573f383a503871d3ffb4425c11d5",
+    "consistent_online_backup": true,
+    "final_snapshot_pending": true
+  },
+  "apps-status": {
+    "phase": "app_copy_complete_final_sync_and_verification_pending",
+    "completed": [
+      "/home/ubuntu/apps",
+      "/opt/deepseek-gateway"
+    ],
+    "credential_exclusions": [
+      ".ssh/",
+      ".cloudflared/",
+      ".env",
+      ".env.*",
+      "*.env",
+      "*.pem",
+      "*.key",
+      "credentials",
+      "credentials.json",
+      "token",
+      "stored_tokens",
+      ".git/",
+      "*.tar.gz",
+      "*.tgz",
+      "*.zip",
+      "*.tar",
+      "*.db",
+      "*.db-wal",
+      "*.db-shm",
+      "tests/test_proxy_mode.py"
+    ],
+    "no_cleanup_performed": true,
+    "current": null,
+    "updated_utc": "2026-10-14T20:50:24.976615+00:00"
+  },
+  "parallel-status": {
+    "phase": "parallel_initial_copy",
+    "running": {
+      "19": "/home/ubuntu/onetriangle-inference-endpoint-20261007",
+      "21": "/home/ubuntu/qwen-ministral-long-context-20261007",
+      "34": "/home/ubuntu/dense-ladder-20261008/campaign-pilot-v004",
+      "110": "/home/ubuntu/cross-family-scale72-20261003/campaign-v10",
+      "124": "/home/ubuntu/cross-family-scale72-20261003/campaign-v11",
+      "164": "/home/ubuntu/cross-family-scale72-20261003/campaign-v4",
+      "174": "/home/ubuntu/cross-family-scale72-20261003/campaign-v5",
+      "184": "/home/ubuntu/cross-family-scale72-20261003/campaign-v6"
+    },
+    "errors": [],
+    "workers": 8,
+    "no_cleanup_performed": true,
+    "task_count": 644,
+    "updated_utc": "2026-10-14T20:50:39.966720+00:00"
+  },
+  "gpu": "0, 0 MiB, 0 %\n1, 0 MiB, 0 %\n2, 0 MiB, 0 %\n3, 0 MiB, 0 %\n4, 0 MiB, 0 %\n5, 0 MiB, 0 %\n6, 0 MiB, 0 %\n7, 0 MiB, 0 %\n",
+  "gpu_processes": "",
+  "services": {
+    "ssh": "active",
+    "lambda-jupyter": "active",
+    "cloudflared": "active",
+    "onetriangle-backend": "active",
+    "onetriangle-frontend": "active",
+    "deepseek-gateway": "active"
+  },
+  "campaign_final_small_status": {
+    "progress.json": {
+      "time": 1792010587.57359,
+      "phase": "failed",
+      "source": "Qwen/Qwen3-4B",
+      "target": "Qwen/Qwen3-14B",
+      "error": "InterruptedError('evaluation interrupted; rows are resumable')"
+    }
+  }
+}
