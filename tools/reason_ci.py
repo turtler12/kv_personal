@@ -66,7 +66,8 @@ def short_bench(name: str) -> str:
 
 
 def cluster_noun(bench: str) -> str:
-    return {"zebralogic": "puzzles", "longhealth": "patients", "bamboo": "papers"}.get(
+    return {"zebralogic": "puzzles", "longhealth": "patients", "bamboo": "papers", "gsminf16k": "problems",
+            "logiqa2": "passages"}.get(
         short_bench(bench), "items" if short_bench(bench) in ("hellaswag", "piqa", "arc") else "documents")
 
 

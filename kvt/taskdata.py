@@ -12,6 +12,8 @@ stage-1 documents, never an eval document:
 | `longhealth`  | `longhealth_test_think`       | the 8 TRAIN patients (val = the 2 VAL patients) of the LongHealth split       |
 | `bamboo`      | `bamboo_paperqa_16k_think`    | BAMBOO `paperqa_4k.jsonl` clean rows (no paper of the 16k eval)              |
 | `longbench2`  | `longbench2_28k_think`        | LongBench v2 questions not in `longbench2_28k`, whole context <= 32,768 tokens|
+| `logiqa2`     | `logiqa2_think`               | LogiQA 2.0 native train split minus every eval passage (1014 8B->32B suite)  |
+| `gsminf16k_opN` | `gsminf16k_opN`             | GSM-Infinite 16k op level N: the items of the level after the 400 eval items |
 
 Rules (§3.2): every document is <= 32,768 Qwen3 tokens (counted on the PREFILL span A prefills: the chat header +
 the stripped context + a blank line, :func:`prefill_text`) and never truncated (QuALITY articles the benchmark's
@@ -48,10 +50,15 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
-TASK_BENCHES = ("zebralogic", "quality", "contractnli", "longhealth", "bamboo", "longbench2")
+# 8B->32B suite (instructions/1014_8b32b_suite.md): LogiQA 2.0 and the GSM-Infinite 16k op levels of the native pilot
+# (only a benchmark that passes the native gate gets task maps; the pools are defined up front).
+GSMINF_TASK_OPS = (8, 12, 16, 20)
+TASK_BENCHES = ("zebralogic", "quality", "contractnli", "longhealth", "bamboo", "longbench2", "logiqa2",
+                *(f"gsminf16k_op{op}" for op in GSMINF_TASK_OPS))
 EVAL_BENCH = {"zebralogic": "zebralogic", "quality": "quality_d50q10_think", "contractnli": "contractnli_d50q10_think",
               "longhealth": "longhealth_test_think", "bamboo": "bamboo_paperqa_16k_think",
-              "longbench2": "longbench2_28k_think"}
+              "longbench2": "longbench2_28k_think", "logiqa2": "logiqa2_think",
+              **{f"gsminf16k_op{op}": f"gsminf16k_op{op}" for op in GSMINF_TASK_OPS}}
 VERSION = "v1"
 SEED = 0
 TRAIN_CAP = 1280
@@ -59,7 +66,8 @@ VAL_FRAC, VAL_MIN, VAL_MAX = 0.10, 4, 100
 MAX_DOC_TOKENS = 32_768
 # §3.2 table (approximate sizes of the whole pool = train + val): items, documents, tokens
 EXPECTED = {"zebralogic": (517, 517, 150_000), "quality": (3700, 215, 1_400_000), "contractnli": (8000, 480, 1_000_000),
-            "longhealth": (200, 10, 110_000), "bamboo": (74, 25, 70_000), "longbench2": (19, 19, None)}
+            "longhealth": (200, 10, 110_000), "bamboo": (74, 25, 70_000), "longbench2": (19, 19, None),
+            "logiqa2": (12300, 11300, None), **{f"gsminf16k_op{op}": (None, None, None) for op in GSMINF_TASK_OPS}}
 _HEADERS = ("Contract:\n", "Paper:\n", "Document:\n", "Report:\n", "Article:\n", "Solve the following logic puzzle.\n\n")
 
 
@@ -184,9 +192,29 @@ def _longbench2() -> tuple[list[Any], list[str] | None]:
                           lambda m, c: f"longbench2-{_h(c)}", "longbench2"), None
 
 
+def _logiqa2() -> tuple[list[Any], list[str] | None]:
+    """LogiQA 2.0 native TRAIN split (the eval's passages are dropped by split_items' doc-key overlap rule: the
+    official train split repeats ~200 test items verbatim)."""
+    from .benchmarks.logiqa2 import records
+
+    return _letters_items("logiqa2", list(records("train")), lambda m: m["id"], lambda m, c: f"logiqa2-{_h(c)}",
+                          "logiqa2"), None
+
+
+def _gsminf(op: int) -> tuple[list[Any], list[str] | None]:
+    """GSM-Infinite 16k, one op level: every item of the level that is not in the eval (each item its own problem)."""
+    from .reason import ReasonItem
+    from .reason_benches import gsminf_pool
+
+    bench = f"gsminf16k_op{op}"
+    return [ReasonItem(id=it.id, context=it.context, question=it.question, answer=it.answer,
+                       meta={"doc_id": f"gsminf-{it.id}", "bench": bench}) for it in gsminf_pool(op)], None
+
+
 CANDIDATES: dict[str, Callable[[], tuple[list[Any], list[str] | None]]] = {
     "zebralogic": _zebralogic, "quality": _quality, "contractnli": _contractnli, "longhealth": _longhealth,
-    "bamboo": _bamboo, "longbench2": _longbench2}
+    "bamboo": _bamboo, "longbench2": _longbench2, "logiqa2": _logiqa2,
+    **{f"gsminf16k_op{op}": (lambda op=op: _gsminf(op)) for op in GSMINF_TASK_OPS}}
 
 
 @lru_cache(maxsize=None)

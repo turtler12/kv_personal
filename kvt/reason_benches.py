@@ -140,48 +140,76 @@ register(ReasonBench(
 ))
 
 
-# GSM-Infinite "medium" at 16k (InfiniAILab/gsm_infinite_medium_16k, split ops_<N>): a grade-school-math dependency
-# graph hidden among distractor equations (~10k tokens); integer answers. Context = the dataset's own instruction +
-# "Problem: <problem>"; question tail = "Question: <q>" + answer format. Gold = last "Answer: <int>" of the solution.
+# GSM-Infinite "medium" at 16k (InfiniAILab/gsm_infinite_medium_16k @ 8cb9273a, split ops_<N>, N = 2..30; license not
+# stated on the dataset card): a grade-school-math dependency graph of N operations hidden among distractor equations
+# (~10k-token problem); integer answers. Each row is its own problem (no context is shared between rows). Context =
+# the dataset's own instruction (its first user message; step-by-step + "Answer: xxx" format) + "Problem: <problem>";
+# question tail = "Question: <q>" + answer format. Gold = the last "Answer: <int>" of the reference solution.
+# 8B->32B suite (instructions/1014_8b32b_suite.md): ``gsminf16k_op<N>`` = THE EVAL, the first GSMINF_EVAL_N items of
+# the op level in the fixed hash order (``_order(id, "gsminf")``); the rest of the level is the task-training pool
+# (``gsminf_pool``; kvt/taskdata.py ``gsminf16k_op<N>``). Every item is an independent problem, so any prefix of the
+# hash order spans as many problems as items (the round-robin of the long-QA ``_think`` benches is the identity here).
 _GSMINF = ("InfiniAILab/gsm_infinite_medium_16k", "8cb9273adcd16c648ce38de6e98dbe89b9c3cc55")
+GSMINF_OPS = tuple(range(2, 31))  # every split of the pinned revision
+GSMINF_EVAL_N = 400
+
+
+def gsminf_item(r: dict, op: int, i: int) -> ReasonItem | None:
+    """One raw GSM-Infinite row (row ``i`` of split ops_<op>) -> its item; None when the solution has no gold."""
+    msgs = r["messages"]
+    if isinstance(msgs, str):
+        import ast
+
+        msgs = ast.literal_eval(msgs.replace("}\n {", "}, {"))
+    user = [m for m in msgs if m["role"] == "user"][0]["content"]
+    ins = user.split("\n\nProblem:")[0] if "\n\nProblem:" in user else user.split(r["problem"][:50])[0].rstrip()
+    gold = re.findall(r"Answer:\s*(-?\d+)", r["solution"])
+    if not gold:
+        return None
+    return ReasonItem(
+        id=f"op{op}-{i}", context=f"{ins.strip()}\n\nProblem: {r['problem'].rstrip()}",
+        question=f"Question: {r['question']}\nPresent the final answer as 'Answer: xxx'.",
+        answer=int(gold[-1]), meta={"template": r["template"], "mode": r["mode"]})
 
 
 @lru_cache(maxsize=None)
 def _gsminf_items(op: int) -> tuple[ReasonItem, ...]:
+    """ALL items of the op level, in the fixed hash order."""
     rows = _parquet(*_GSMINF, f"data/ops_{op}-00000-of-00001.parquet")
-    items = []
-    for i, r in enumerate(rows):
-        msgs = r["messages"]
-        if isinstance(msgs, str):
-            import ast
-
-            msgs = ast.literal_eval(msgs.replace("}\n {", "}, {"))
-        user = [m for m in msgs if m["role"] == "user"][0]["content"]
-        ins = user.split("\n\nProblem:")[0] if "\n\nProblem:" in user else user.split(r["problem"][:50])[0].rstrip()
-        gold = re.findall(r"Answer:\s*(-?\d+)", r["solution"])
-        if not gold:
-            continue
-        items.append(ReasonItem(
-            id=f"op{op}-{i}", context=f"{ins.strip()}\n\nProblem: {r['problem'].rstrip()}",
-            question=f"Question: {r['question']}\nPresent the final answer as 'Answer: xxx'.",
-            answer=int(gold[-1]), meta={"template": r["template"], "mode": r["mode"]}))
+    items = [it for i, r in enumerate(rows) if (it := gsminf_item(r, op, i)) is not None]
     return tuple(sorted(items, key=lambda it: _order(it.id, "gsminf")))
 
 
+def gsminf_eval(op: int) -> list[ReasonItem]:
+    return list(_gsminf_items(op)[:GSMINF_EVAL_N])
+
+
+def gsminf_pool(op: int) -> list[ReasonItem]:
+    """Task-training pool of the op level: every item NOT in the eval (disjoint problems)."""
+    return list(_gsminf_items(op)[GSMINF_EVAL_N:])
+
+
+_GSMINF_ANSWER = re.compile(r"answer\s*(?:is)?\s*\**\s*[:：]\s*[*$\s]*(?:\\boxed\{\s*)?(?:\\text\{\s*)?(-?\d[\d,]*)(?![\d.,]*\d)",
+                            flags=re.I)
+
+
 def _gsminf_extract(text: str):
-    m = re.findall(r"Answer:\s*\**\s*(-?\d+)", text)
+    """Integer answer of a GSM-Infinite generation (the post-thinking text): the LAST "Answer: N" (case-insensitive;
+    markdown bold, "$", "\\boxed{" and thousands commas allowed: "**Answer:** 11", "answer: $1,234$"); else the last
+    \\boxed{...} if it holds an integer; else None (unparseable). A decimal like "Answer: 3.5" is not an integer -> None."""
+    m = _GSMINF_ANSWER.findall(text)
     if m:
-        return int(m[-1])
+        return int(m[-1].replace(",", ""))
     b = boxed(text)
-    x = last_number(b) if b else None
+    x = last_number(unwrap_tex(b)) if b else None
     return int(x) if x is not None and float(x).is_integer() else None
 
 
-for _op in range(2, 9):
+for _op in GSMINF_OPS:
     register(ReasonBench(
-        name=f"gsminf16k_op{_op}", load=lambda op=_op: list(_gsminf_items(op)), extract=_gsminf_extract,
+        name=f"gsminf16k_op{_op}", load=lambda op=_op: gsminf_eval(op), extract=_gsminf_extract,
         check=lambda pred, it: pred is not None and pred == it.answer, max_new=8192,
-        note=f"GSM-Infinite medium 16k, {_op} operations; context ~10k tokens",
+        note=f"GSM-Infinite medium 16k, {_op} operations: the first {GSMINF_EVAL_N} items (hash order); context ~10k tokens",
     ))
 
 
@@ -591,13 +619,15 @@ def _letters_think_items(bench: str) -> list[ReasonItem]:
     from .benchmarks.spec import with_letter_options
 
     spec = with_letter_options(get_specs([bench])[0])
-    # examples=500 >= every eval set's size (500 / 500 / 84 / 200 / 97): ALL rows of the eval
+    # examples=500 >= every eval set's size (500 / 500 / 84 / 200 / 97 / logiqa2 500): ALL rows of the eval
     items = [letters_think_item(row, {"bench": bench}) for row in load_benchmark_rows(spec, examples=500)]
     return round_robin(items, key=lambda it: it.context)  # eval order of documents; first N items span many docs
 
 
-# longbench2_28k_think / longhealth_test_think (2026-10-14 sweep): same rows/ids as the letters evals
-for _qb in ("quality", "bamboo_paperqa_16k", "quality_d50q10", "contractnli_d50q10", "longbench2_28k", "longhealth_test"):
+# longbench2_28k_think / longhealth_test_think (2026-10-14 sweep), logiqa2_think (1014 8B->32B suite): same rows/ids as
+# the letters evals
+for _qb in ("quality", "bamboo_paperqa_16k", "quality_d50q10", "contractnli_d50q10", "longbench2_28k", "longhealth_test",
+            "logiqa2"):
     register(ReasonBench(
         name=f"{_qb}_think", load=lambda b=_qb: _letters_think_items(b),
         extract=_letter(r"Answer:\s*\**\s*\(?([A-J])\b"), check=lambda pred, it: pred == it.answer, max_new=4096,
