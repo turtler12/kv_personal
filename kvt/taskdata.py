@@ -1,0 +1,421 @@
+"""Task-specific training data for the 2026-10-14 sweep (instructions/1013_sweep.md §3.2, §4.6).
+
+Per benchmark that is evaluated with reasoning on, the TRAINING + VAL items (thinking-on EVAL format) and the matching
+stage-1 documents, never an eval document:
+
+| task bench    | eval bench                    | training pool                                                              |
+|---------------|-------------------------------|----------------------------------------------------------------------------|
+| `zebralogic`  | `zebralogic`                  | `zebralogic_train` (puzzles of the non-eval grid sizes, one question each)  |
+| `quality`     | `quality_d50q10_think`        | QuALITY train + validation articles, minus the 50 eval articles              |
+| `contractnli` | `contractnli_d50q10_think`    | contractnli_b train + validation contracts, deduplicated by text against ALL |
+|               |                               | test contracts; question text = the `contractnli_d50q10` format              |
+| `longhealth`  | `longhealth_test_think`       | the 8 TRAIN patients (val = the 2 VAL patients) of the LongHealth split       |
+| `bamboo`      | `bamboo_paperqa_16k_think`    | BAMBOO `paperqa_4k.jsonl` clean rows (no paper of the 16k eval)              |
+| `longbench2`  | `longbench2_28k_think`        | LongBench v2 questions not in `longbench2_28k`, whole context <= 32,768 tokens|
+
+Rules (§3.2): every document is <= 32,768 Qwen3 tokens (counted on the PREFILL span A prefills: the chat header +
+the stripped context + a blank line, :func:`prefill_text`) and never truncated (QuALITY articles the benchmark's
+100k-character guard would cut are dropped); every document is disjoint from the eval documents (whitespace-free
+lower-cased full-text key AND the kvt.evalmatched 2000-character body-prefix key); val = 10% of the pool's items
+(at least 4, at most 100), chosen BY DOCUMENT (documents in a seed-0 shuffled order, a document is added while the
+val count is below the target and it does not push the count past 100); LongHealth's val = the 2 val patients.
+Train items are in a seeded random order (``random.Random(0)`` shuffle of the id-sorted list), capped at the first
+1,280. Items are built through ``kvt.benchmarks.spec.build_row`` + ``kvt.reason_benches.letters_think_item`` -- the
+exact code path of the eval's ``<bench>_think`` items (zebralogic: ``zebralogic_train``'s own builder, the eval's
+format).
+
+Built once per benchmark to ``$HF_HOME/kvt-raw/taskdata/<bench>-v1.json`` (needs the network on first build: the
+benchmark sources + the 1.7B tokenizer); later calls read that file. ``task_digest(bench)`` = its sha256.
+
+Interface (consumed by kvt/reason_benches.py ``<bench>_task_{train,val}`` and the fit code):
+  task_items(bench, split)      -> list[ReasonItem]   split in {"train", "val"}; meta = {doc_id, bench, split}
+  task_documents(bench, split)  -> list[(doc_id, prefill_text)]   distinct documents, sorted by doc_id
+
+CLI:  python -m kvt.taskdata build [bench ...]     (idempotent; KVT_TASKDATA_FORCE=1 rebuilds)
+      python -m kvt.taskdata stats [bench ...]     (counts vs the §3.2 table + eval-overlap check + trace commands)
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import random
+import re
+import sys
+from collections.abc import Callable, Iterable
+from functools import lru_cache
+from pathlib import Path
+from typing import Any
+
+TASK_BENCHES = ("zebralogic", "quality", "contractnli", "longhealth", "bamboo", "longbench2")
+EVAL_BENCH = {"zebralogic": "zebralogic", "quality": "quality_d50q10_think", "contractnli": "contractnli_d50q10_think",
+              "longhealth": "longhealth_test_think", "bamboo": "bamboo_paperqa_16k_think",
+              "longbench2": "longbench2_28k_think"}
+VERSION = "v1"
+SEED = 0
+TRAIN_CAP = 1280
+VAL_FRAC, VAL_MIN, VAL_MAX = 0.10, 4, 100
+MAX_DOC_TOKENS = 32_768
+# §3.2 table (approximate sizes of the whole pool = train + val): items, documents, tokens
+EXPECTED = {"zebralogic": (517, 517, 150_000), "quality": (3700, 215, 1_400_000), "contractnli": (8000, 480, 1_000_000),
+            "longhealth": (200, 10, 110_000), "bamboo": (74, 25, 70_000), "longbench2": (19, 19, None)}
+_HEADERS = ("Contract:\n", "Paper:\n", "Document:\n", "Report:\n", "Article:\n", "Solve the following logic puzzle.\n\n")
+
+
+def prefill_text(context: str) -> str:
+    """What A prefills for a thinking-on item: exactly ``kvt.reason.build_ids``'s context span (chat header + the
+    stripped context + a blank line); ``tok.encode(prefill_text(c), add_special_tokens=False)`` = those tokens."""
+    from .reason import HEAD
+
+    return HEAD + context.strip() + "\n\n"
+
+
+def _body(context: str) -> str:
+    text = context.strip()
+    for h in _HEADERS:
+        if text.startswith(h.strip("\n")):
+            return text[len(h.strip("\n")):]
+    return text
+
+
+def doc_keys(context: str) -> tuple[str, str]:
+    """(full-text key, kvt.evalmatched-style 2000-char prefix key) of a document body (header stripped, all whitespace
+    removed, lower-cased): two documents with the same text under a different header/spacing collide."""
+    body = re.sub(r"\s+", "", _body(context)).lower()
+    return (hashlib.sha256(body.encode()).hexdigest(), hashlib.sha256(body[:2000].encode()).hexdigest())
+
+
+def _h(text: str, n: int = 16) -> str:
+    return hashlib.sha256(text.encode()).hexdigest()[:n]
+
+
+# ---------------------------------------------------------------- candidates: (items with meta doc_id, fixed val docs)
+
+def _letters_items(spec_name: str, records: Iterable[dict], id_of: Callable[[dict], str],
+                   doc_of: Callable[[dict, str], str], bench: str) -> list[Any]:
+    """Thinking-on items from raw records through the eval's own row builder (``spec_name``'s builders, lettered)."""
+    from .benchmarks import get_specs
+    from .benchmarks.spec import build_row, with_letter_options
+    from .reason_benches import letters_think_item
+
+    spec = with_letter_options(get_specs([spec_name])[0])
+    out = []
+    for m in records:
+        row = build_row(spec, m, id_of(m))
+        out.append(letters_think_item(row, {"doc_id": doc_of(m, row.context), "bench": bench}))
+    return out
+
+
+def _zebralogic() -> tuple[list[Any], list[str] | None]:
+    from .reason import ReasonItem
+    from .reason_benches import _zebra_train_items
+
+    return [ReasonItem(id=it.id, context=it.context, question=it.question, answer=it.answer,
+                       meta={"doc_id": it.id.split("#")[0], "bench": "zebralogic"}) for it in _zebra_train_items()], None
+
+
+def _quality() -> tuple[list[Any], list[str] | None]:
+    from datasets import load_dataset
+
+    from .benchmarks.quality import _MAX_ARTICLE_CHARS, _REV
+
+    recs, too_long = [], set()
+    for split in ("train", "validation"):
+        for r in load_dataset("tasksource/QuALITY", split=split, revision=_REV):
+            if len(str(r["article"])) > _MAX_ARTICLE_CHARS:  # the benchmark would cut it: never train on a cut doc
+                too_long.add(str(r["article_id"]))
+                continue
+            recs.append(dict(r))
+    if too_long:
+        print(f"[taskdata] quality: dropped {len(too_long)} articles > {_MAX_ARTICLE_CHARS} chars (would be cut)")
+    return _letters_items("quality_d50q10", recs, lambda m: f"quality-{m['question_unique_id']}",
+                          lambda m, c: f"quality-{_h(c)}", "quality"), None
+
+
+def _contractnli() -> tuple[list[Any], list[str] | None]:
+    from datasets import load_dataset
+
+    from .benchmarks.contractnli import _REV, _records as test_records
+
+    test = {k for r in test_records() for k in doc_keys(f"Contract:\n{r['premise']}\n\n")}
+    recs, dropped = [], set()
+    for split in ("train", "validation"):
+        url = (f"https://huggingface.co/datasets/kiddothe2b/contract-nli/resolve/{_REV}/"
+               f"contractnli_b/{split}/0000.parquet")
+        for r in load_dataset("parquet", data_files={split: url}, split=split):
+            if set(doc_keys(f"Contract:\n{r['premise']}\n\n")) & test:
+                dropped.add(_h(str(r["premise"])))
+                continue
+            recs.append(dict(r))
+    print(f"[taskdata] contractnli: dropped {len(dropped)} train/validation contracts whose text is a TEST contract")
+    return _letters_items("contractnli_d50q10", recs,
+                          lambda m: f"contractnli-{_h(str(m['premise']))}-{_h(str(m['hypothesis']), 10)}",
+                          lambda m, c: f"contractnli-{_h(c)}", "contractnli"), None
+
+
+def _longhealth() -> tuple[list[Any], list[str] | None]:
+    from .benchmarks.longhealth import _records, patient_split
+
+    recs = _records()
+    split = patient_split(str(r["patient_id"]) for r in recs)
+    keep = set(split["train"]) | set(split["val"])
+    items = _letters_items("longhealth_test", [r for r in recs if str(r["patient_id"]) in keep],
+                           lambda m: f"longhealth-{m['uid']}", lambda m, c: str(m["patient_id"]), "longhealth")
+    return items, list(split["val"])
+
+
+def _bamboo() -> tuple[list[Any], list[str] | None]:
+    from .benchmarks.bamboo import _records
+
+    return _letters_items("bamboo_paperqa_16k", _records("paperqa_4k.jsonl"),
+                          lambda m: f"bamboo4k-{_h(m['content'].strip())}-{_h(m['question'], 10)}",
+                          lambda m, c: f"bamboo-{_h(c)}", "bamboo"), None
+
+
+def _longbench2() -> tuple[list[Any], list[str] | None]:
+    from .benchmarks.longbench2 import _context, _records, items, record
+
+    eval_raw = {r["id"] for r in _records()}  # exactly the longbench2_28k rows (all of them are the eval)
+    # whole context <= 32,768 tokens needs <= ~10 chars/token at most: longer raw contexts are not tokenized
+    recs = [record(x) for x in sorted(items(), key=lambda x: x["_id"])
+            if x["_id"] not in eval_raw and len(_context(x)) <= MAX_DOC_TOKENS * 10]
+    return _letters_items("longbench2_28k", recs, lambda m: f"longbench2-{m['id']}",
+                          lambda m, c: f"longbench2-{_h(c)}", "longbench2"), None
+
+
+CANDIDATES: dict[str, Callable[[], tuple[list[Any], list[str] | None]]] = {
+    "zebralogic": _zebralogic, "quality": _quality, "contractnli": _contractnli, "longhealth": _longhealth,
+    "bamboo": _bamboo, "longbench2": _longbench2}
+
+
+@lru_cache(maxsize=None)
+def eval_doc_keys(bench: str) -> frozenset[str]:
+    """Both keys of every document of the eval ``EVAL_BENCH[bench]`` (ALL its items, not a prefix)."""
+    from .reason import REASON_BENCHES
+    from . import reason_benches  # noqa: F401
+
+    return frozenset(k for it in REASON_BENCHES[EVAL_BENCH[bench]].load() for k in doc_keys(it.context))
+
+
+# ---------------------------------------------------------------- split (pure; tested on synthetic data)
+
+def val_target(n_items: int) -> int:
+    return min(VAL_MAX, max(VAL_MIN, round(VAL_FRAC * n_items)))
+
+
+def choose_val_docs(n_by_doc: dict[str, int], seed: int = SEED) -> list[str]:
+    """Val documents: documents in a seeded shuffled order (of the sorted ids); add a document while the val count
+    is below the target, skipping any that would push it past VAL_MAX."""
+    target = val_target(sum(n_by_doc.values()))
+    docs = sorted(n_by_doc)
+    random.Random(seed).shuffle(docs)
+    val, n = [], 0
+    for d in docs:
+        if n >= target:
+            break
+        if n + n_by_doc[d] > VAL_MAX:
+            continue
+        val.append(d)
+        n += n_by_doc[d]
+    return sorted(val)
+
+
+def seeded_order(items: list[Any], seed: int = SEED) -> list[Any]:
+    out = sorted(items, key=lambda it: it.id)
+    random.Random(seed).shuffle(out)
+    return out
+
+
+def split_items(bench: str, items: list[Any], *, fixed_val: list[str] | None, eval_keys: frozenset[str] | set[str],
+                count_tokens: Callable[[str], int], max_tokens: int = MAX_DOC_TOKENS) -> dict[str, Any]:
+    """Filter (eval overlap, length), dedupe, split by document, order. Returns the stored record."""
+    ctx_of: dict[str, str] = {}
+    for it in items:
+        d = it.meta["doc_id"]
+        if ctx_of.setdefault(d, it.context) != it.context:
+            raise ValueError(f"{bench}: doc {d} has two different contexts")
+    overlap = {d for d, c in ctx_of.items() if set(doc_keys(c)) & eval_keys}
+    tokens = {d: count_tokens(prefill_text(c)) for d, c in ctx_of.items() if d not in overlap}
+    too_long = {d for d, t in tokens.items() if t > max_tokens}
+    keep_docs = set(tokens) - too_long
+    seen, ids, kept = set(), set(), []
+    for it in sorted(items, key=lambda it: it.id):  # one item per (document, question text); first id wins
+        key = (it.meta["doc_id"], it.question)
+        if it.meta["doc_id"] not in keep_docs or key in seen:
+            continue
+        if it.id in ids:
+            raise ValueError(f"{bench}: item id {it.id} on two different (document, question) pairs")
+        seen.add(key)
+        ids.add(it.id)
+        kept.append(it)
+    n_by_doc: dict[str, int] = {}
+    for it in kept:
+        n_by_doc[it.meta["doc_id"]] = n_by_doc.get(it.meta["doc_id"], 0) + 1
+    val_docs = sorted(set(fixed_val) & set(n_by_doc)) if fixed_val is not None else choose_val_docs(n_by_doc)
+    vset = set(val_docs)
+    train = seeded_order([it for it in kept if it.meta["doc_id"] not in vset])
+    val = seeded_order([it for it in kept if it.meta["doc_id"] in vset])
+    docs_used = {it.meta["doc_id"] for it in kept}
+    return {
+        "bench": bench, "version": VERSION, "seed": SEED, "train_cap": TRAIN_CAP, "max_doc_tokens": max_tokens,
+        "eval_bench": EVAL_BENCH.get(bench, ""), "dropped_eval_overlap_docs": sorted(overlap),
+        "dropped_too_long_docs": sorted(too_long), "n_candidate_items": len(items),
+        "docs": [{"doc_id": d, "context": ctx_of[d], "tokens": tokens[d], "split": "val" if d in vset else "train"}
+                 for d in sorted(docs_used)],
+        "train": [_item_row(it) for it in train], "val": [_item_row(it) for it in val],
+    }
+
+
+def _item_row(it: Any) -> dict[str, Any]:
+    return {"id": it.id, "doc_id": it.meta["doc_id"], "question": it.question, "answer": it.answer}
+
+
+# ---------------------------------------------------------------- build / load
+
+def task_file(bench: str) -> Path:
+    root = Path(os.environ.get("HF_HOME", Path.home() / ".cache" / "huggingface"))
+    return root / "kvt-raw" / "taskdata" / f"{bench}-{VERSION}.json"
+
+
+@lru_cache(maxsize=1)
+def _tokenizer_count() -> Callable[[str], int]:
+    from .registry import load_tokenizer
+
+    tok = load_tokenizer("1.7B")  # every Qwen3 size shares this tokenizer
+    return lambda text: len(tok.encode(text, add_special_tokens=False))
+
+
+def build(bench: str, force: bool = False) -> Path:
+    if bench not in CANDIDATES:
+        raise KeyError(f"unknown task bench {bench!r}; one of {TASK_BENCHES}")
+    path = task_file(bench)
+    if path.exists() and not force:
+        return path
+    items, fixed_val = CANDIDATES[bench]()
+    rec = split_items(bench, items, fixed_val=fixed_val, eval_keys=eval_doc_keys(bench),
+                      count_tokens=_tokenizer_count())
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(f"{path.name}.{os.getpid()}.part")
+    tmp.write_text(json.dumps(rec, ensure_ascii=False), encoding="utf-8")
+    os.replace(tmp, path)
+    print(f"[taskdata] {bench}: wrote {path} (train {len(rec['train'])}, val {len(rec['val'])} items)", flush=True)
+    _load.cache_clear()
+    return path
+
+
+@lru_cache(maxsize=None)
+def _load(bench: str) -> dict[str, Any]:
+    path = build(bench, force=False)
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def task_digest(bench: str) -> str:
+    return hashlib.sha256(build(bench).read_bytes()).hexdigest()
+
+
+def task_items(bench: str, split: str) -> list[Any]:
+    """Thinking-on items of one split: "train" (seeded order, first TRAIN_CAP) or "val" (seeded order)."""
+    from .reason import ReasonItem
+
+    if split not in ("train", "val"):
+        raise ValueError(f"split must be 'train' or 'val', not {split!r}")
+    rec = _load(bench)
+    ctx = {d["doc_id"]: d["context"] for d in rec["docs"]}
+    rows = rec[split][:TRAIN_CAP] if split == "train" else rec[split]
+    return [ReasonItem(id=r["id"], context=ctx[r["doc_id"]], question=r["question"], answer=r["answer"],
+                       meta={"doc_id": r["doc_id"], "bench": bench, "split": split}) for r in rows]
+
+
+def task_documents(bench: str, split: str) -> list[tuple[str, str]]:
+    """(doc_id, prefill text) of EVERY document of the split (train: all train documents, not only those of the
+    capped item list), sorted by doc_id. The text is what A prefills (:func:`prefill_text`)."""
+    if split not in ("train", "val"):
+        raise ValueError(f"split must be 'train' or 'val', not {split!r}")
+    return [(d["doc_id"], prefill_text(d["context"])) for d in _load(bench)["docs"] if d["split"] == split]
+
+
+# ---------------------------------------------------------------- stats
+
+def stats(bench: str) -> dict[str, Any]:
+    rec = _load(bench)
+    docs = {d["doc_id"]: d for d in rec["docs"]}
+    tr_docs = [d for d in rec["docs"] if d["split"] == "train"]
+    va_docs = [d for d in rec["docs"] if d["split"] == "val"]
+    ekeys = eval_doc_keys(bench)
+    overlap = sum(bool(set(doc_keys(d["context"])) & ekeys) for d in rec["docs"])
+    tr_vs_va = bool({d["doc_id"] for d in tr_docs} & {d["doc_id"] for d in va_docs})
+    used = min(len(rec["train"]), TRAIN_CAP)
+    # max thinking-on prompt (prefill span + question + assistant header) over the trace items -> the trace batch
+    from .reason import TAIL, auto_batch
+
+    count = _tokenizer_count()
+    max_prompt = max(docs[r["doc_id"]]["tokens"] + count(r["question"].strip() + TAIL)
+                     for r in rec["train"][:TRAIN_CAP] + rec["val"])
+    trace_batch = auto_batch("8B", None, pad_to=max_prompt, max_new=4096, gpu_bytes=H200_BYTES)
+    return {"bench": bench, "eval_bench": rec["eval_bench"], "train_items": len(rec["train"]), "train_used": used,
+            "train_docs": len(tr_docs), "train_tokens": sum(d["tokens"] for d in tr_docs),
+            "val_items": len(rec["val"]), "val_docs": len(va_docs), "val_tokens": sum(d["tokens"] for d in va_docs),
+            "max_doc_tokens": max(d["tokens"] for d in rec["docs"]), "eval_overlap_docs": overlap,
+            "train_val_doc_overlap": tr_vs_va, "passes_per_item_at_cap": round(TRAIN_CAP / used, 2),
+            "dropped_eval_overlap_docs": len(rec["dropped_eval_overlap_docs"]),
+            "dropped_too_long_docs": len(rec["dropped_too_long_docs"]),
+            "train_docs_in_capped_items": len({r["doc_id"] for r in rec["train"][:TRAIN_CAP]}),
+            "val_docs_ids": [d["doc_id"] for d in va_docs] if bench == "longhealth" else None,
+            "items_missing_doc": sum(r["doc_id"] not in docs for r in rec["train"] + rec["val"]),
+            "max_prompt_tokens": max_prompt, "trace_batch": trace_batch, "sha256": task_digest(bench)[:16]}
+
+
+# traces (sweep §3.2): B = 8B, thinking on, first 1,024 (+64) tokens of a 4,096-sized run (--alloc-new: P1.11). The
+# batch is auto_batch at the ALLOCATED 4,096 budget on an H200 (--batch auto would size it for 1,088 -> too large).
+H200_BYTES = 150.7e9
+TRACE_CMD = ("python -m kvt.reason --bench {b}_task_{s} --prefill 1.7B --decode 8B --arms B --examples {n} "
+             "--max-new 1088 --alloc-new 4096 --seed 0 --batch {nb}")
+
+
+def main(argv: list[str] | None = None) -> int:
+    argv = list(sys.argv[1:] if argv is None else argv)
+    cmd = argv.pop(0) if argv else "stats"
+    benches = argv or list(TASK_BENCHES)
+    if cmd == "build":
+        force = bool(os.environ.get("KVT_TASKDATA_FORCE"))
+        for b in benches:
+            build(b, force=force)
+        return 0
+    if cmd != "stats":
+        raise SystemExit("usage: python -m kvt.taskdata build|stats [bench ...]")
+    hdr = (f"{'bench':12s} {'eval bench':26s} {'train it':>8s} {'used':>5s} {'tr docs':>7s} {'tr tokens':>10s} "
+           f"{'val it':>6s} {'val docs':>8s} {'max doc tok':>11s} {'eval ovl':>8s} {'passes':>6s}  §3.2 (items/docs/tok)")
+    print(hdr)
+    rows = []
+    for b in benches:
+        s = stats(b)
+        rows.append(s)
+        exp = EXPECTED[b]
+        print(f"{b:12s} {s['eval_bench']:26s} {s['train_items']:8d} {s['train_used']:5d} {s['train_docs']:7d} "
+              f"{s['train_tokens']:10d} {s['val_items']:6d} {s['val_docs']:8d} {s['max_doc_tokens']:11d} "
+              f"{s['eval_overlap_docs']:8d} {s['passes_per_item_at_cap']:6.2f}  ~{exp[0]}/~{exp[1]}/"
+              f"{'~%.2fM' % (exp[2] / 1e6) if exp[2] else '-'}")
+    print()
+    for s in rows:
+        b = s["bench"]
+        tot_items, tot_docs = s["train_items"] + s["val_items"], s["train_docs"] + s["val_docs"]
+        tot_tok = s["train_tokens"] + s["val_tokens"]
+        ok = s["eval_overlap_docs"] == 0 and not s["train_val_doc_overlap"] and s["items_missing_doc"] == 0 \
+            and s["max_doc_tokens"] <= MAX_DOC_TOKENS
+        print(f"{b}: pool {tot_items} items / {tot_docs} docs / {tot_tok / 1e6:.3f}M tokens; dropped eval-overlap docs "
+              f"{s['dropped_eval_overlap_docs']}, too-long docs {s['dropped_too_long_docs']}; capped train items span "
+              f"{s['train_docs_in_capped_items']} docs; file sha {s['sha256']}; checks {'OK' if ok else 'FAILED'}"
+              + (f"; val patients {s['val_docs_ids']}" if s["val_docs_ids"] else ""))
+        print(f"  max prompt {s['max_prompt_tokens']} tokens -> trace batch {s['trace_batch']}\n  traces: "
+              + TRACE_CMD.format(b=b, s="train", n=s["train_used"], nb=s["trace_batch"]) + "\n          "
+              + TRACE_CMD.format(b=b, s="val", n=s["val_items"], nb=s["trace_batch"]))
+    return 0
+
+
+if __name__ == "__main__":
+    import importlib
+
+    rc = importlib.import_module("kvt.taskdata").main()  # the registered module (not this __main__ copy)
+    sys.stdout.flush()
+    os._exit(rc)  # HF download threads can hang interpreter exit

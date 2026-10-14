@@ -10,7 +10,10 @@ identical for all 20 questions of a patient -> amortized prefill, `group_key="pa
 per-question tail. Answer distribution (A/B/C/D/E = 57/103/120/74/46) is uneven, so the majority-class
 baseline (.30) sits above the 1/5 chance floor.
 
-Every patient is evaluated, so there are no non-eval documents for eval-matched training.
+``longhealth`` (all 400) is the old eval. The canonical eval from 2026-10-14 is ``longhealth_test``: a fixed
+PATIENT split (no native split exists) -- patients ordered by sha256("longhealth-split-v1\\0" + patient_id); the first 8
+are TRAIN (task-specific training, kvt/taskdata.py), the next 2 VAL, the last 10 TEST (``longhealth_test`` = their 200
+questions; same rows/ids/selection namespace as ``longhealth``, filtered to the test patients).
 """
 
 from __future__ import annotations
@@ -19,6 +22,7 @@ from collections.abc import Mapping
 from typing import Any
 
 import dataclasses
+import hashlib
 import re
 
 from .spec import BENCHMARKS, mc_benchmark, register
@@ -50,6 +54,26 @@ def _records() -> Any:
         out.append({**r, "context_text": context, "question_text": question,
                     "uid": f"{pid}-q{int(r['question_no']):02d}"})
     return out
+
+
+SPLIT_SALT = "longhealth-split-v1"
+N_TRAIN, N_VAL, N_TEST = 8, 2, 10
+
+
+def patient_split(patient_ids) -> dict[str, list[str]]:
+    """Deterministic patient split: order by sha256(SPLIT_SALT + NUL + patient_id); first 8 train, next 2 val, last 10
+    test (each list in that hash order)."""
+    order = sorted(set(patient_ids), key=lambda p: hashlib.sha256(f"{SPLIT_SALT}\0{p}".encode()).hexdigest())
+    if len(order) != N_TRAIN + N_VAL + N_TEST:
+        raise ValueError(f"LongHealth split expects {N_TRAIN + N_VAL + N_TEST} patients, got {len(order)}")
+    return {"train": order[:N_TRAIN], "val": order[N_TRAIN:N_TRAIN + N_VAL], "test": order[N_TRAIN + N_VAL:]}
+
+
+def split_records(split: str) -> list[dict[str, Any]]:
+    """The records (all questions) of one patient split: "train" | "val" | "test"."""
+    recs = _records()
+    keep = set(patient_split(str(r["patient_id"]) for r in recs)[split])
+    return [r for r in recs if str(r["patient_id"]) in keep]
 
 
 def _context(m: Mapping[str, Any]) -> str:
@@ -96,6 +120,12 @@ register(mc_benchmark(
     num_choices=5,
     examples=500,
 ))
+
+
+# Canonical eval (2026-10-14): the 10 TEST patients' 200 questions. Same spec as ``longhealth`` (same selection
+# namespace -> same exact ids and within-patient order), records filtered to the test patients.
+register(dataclasses.replace(BENCHMARKS["longhealth"], name="longhealth_test",
+                             load_records=lambda: split_records("test")))
 
 
 # ---- diagnostic variants (same rows / ids / namespace; ONE change each) ----

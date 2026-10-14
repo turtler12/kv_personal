@@ -78,7 +78,7 @@ one context prefill (the document's KV cache is computed once and reused).
 | QuALITY | `quality_d50q10` | **50 documents × 10 questions = 500** | twice the independent documents of the old selection at the same question count; every document weighs the same |
 | ContractNLI | `contractnli_d50q10` | **50 documents × 10 questions = 500** | same |
 | BAMBOO PaperQA-16k | `bamboo_paperqa_16k` | **all 84 questions** (22 papers) | only 84 clean rows exist, 1–5 per paper |
-| LongHealth | `longhealth_test` (to be registered by the 1013 sweep) | **the 10 TEST patients' 200 questions** of one fixed patient split (8 train / 2 val / 10 test; patients ordered by sha256 of `"longhealth-split-v1\0" + patient_id`) | no native split exists; the train/val patients are reserved for task-specific training (`longhealth` = all 400, used by older runs) |
+| LongHealth | `longhealth_test` | **the 10 TEST patients' 200 questions** of one fixed patient split (8 train / 2 val / 10 test; patients ordered by sha256 of `"longhealth-split-v1\0" + patient_id`; `kvt/benchmarks/longhealth.py` `patient_split`): **test** = patient_01, 03, 04, 09, 11, 13, 15, 16, 19, 20; **train** = patient_02, 05, 07, 08, 10, 12, 17, 18; **val** = patient_06, 14 | no native split exists; the train/val patients are reserved for task-specific training (`longhealth` = all 400, used by older runs). Same rows/ids/selection namespace as `longhealth`, filtered to the test patients; question-only floor `longhealth_test_qonly` |
 | LongBench v2 ≤28k | `longbench2_28k` | **all 97 questions** (96 documents) | only 97 of 503 questions fit the 28k-token cap |
 
 **Document length rule (all eval and training data):** every document a model reads is ≤ 32,768 Qwen3 tokens and is
@@ -183,7 +183,7 @@ would be cut to their head as an overflow guard; none in the eval set are.)
 
 ## Long QA, reasoning on
 
-The same three benchmarks with Qwen3 thinking on: the model writes a reasoning trace and then an answer, and the
+The long-QA benchmarks with Qwen3 thinking on: the model writes a reasoning trace and then an answer, and the
 answer is **parsed from the generated text**. Defined in `kvt/reason_benches.py`, run with `python -m kvt.reason`.
 
 | benchmark id | questions | difference from reasoning off |
@@ -191,6 +191,21 @@ answer is **parsed from the generated text**. Defined in `kvt/reason_benches.py`
 | `quality_d50q10_think` | the same 500 questions (same ids and gold) as `quality_d50q10` | chat template + think-then-answer instruction; generated answer |
 | `contractnli_d50q10_think` | the same 500 as `contractnli_d50q10` | chat template + think-then-answer instruction; generated answer |
 | `bamboo_paperqa_16k_think` | the same 84 as `bamboo_paperqa_16k` | chat template + think-then-answer instruction; generated answer |
+| `longhealth_test_think` | the same 200 as `longhealth_test` (10 test patients) | chat template + think-then-answer instruction; generated answer |
+| `longbench2_28k_think` | the same 97 as `longbench2_28k` (96 documents) | chat template + think-then-answer instruction; generated answer |
+
+All five load ALL rows of their eval (500 / 500 / 84 / 200 / 97; `_letters_think_items` asks for 500 ≥ every set).
+(`longhealth_think` = all 400 questions with a shorter instruction line, older runs only.)
+
+**Task-specific training items** (`kvt/taskdata.py`, 2026-10-14 sweep §3.2): per benchmark, training + val items in
+exactly this thinking-on format (built through the same `build_row` + `letters_think_item` code), on documents disjoint
+from the eval's (full-text and 2000-character-prefix keys), every document ≤ 32,768 tokens (counted on A's prefill span),
+never truncated; val = 10% of the items (4–100) chosen by document (LongHealth: the 2 val patients); train order =
+seed-0 shuffle, capped at 1,280. Pools: `zebralogic_train`; QuALITY train + validation articles minus the 50
+`quality_d50q10` articles; ContractNLI `contractnli_b` train + validation contracts minus any whose text is a test
+contract (question in the `contractnli_d50q10` format); LongHealth train/val patients; BAMBOO `paperqa_4k` (no paper of
+the 16k eval); LongBench v2 questions outside `longbench2_28k` with context ≤ 32,768 tokens. Registered as
+`<bench>_task_train` / `<bench>_task_val` (`python -m kvt.taskdata stats` prints the counts).
 
 **Question order.** Items are interleaved round-robin across documents (question 1 of every document, then question 2
 of every document, …), so a quick run on the first N items covers min(N, #docs) documents. For example, the first 100

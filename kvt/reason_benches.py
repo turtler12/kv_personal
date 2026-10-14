@@ -9,6 +9,8 @@ arithmetic). Deterministic from the item index; answers are exact integers. It c
 from __future__ import annotations
 
 import random
+from collections.abc import Callable
+from typing import Any
 
 from .reason import ReasonBench, ReasonItem, answer_line, boxed, last_number, register, unwrap_tex
 
@@ -561,27 +563,41 @@ register(ReasonBench(
 # first-N prefix spans many documents. Context = the document; question = the tail with lettered options, the answer
 # cue replaced by a think-then-answer instruction. These are the benchmarks where FineWeb maps already beat the 1.7B on
 # single-letter scoring; here the 8B reasons over the transferred document before answering.
-def _letters_think_items(bench: str) -> list[ReasonItem]:
-    from .benchmarks import get_specs, load_benchmark_rows
-    from .benchmarks.spec import _ANSWER_CUE, with_letter_options
+THINK_INSTRUCTION = '\n\nThink it through, then answer with the letter of the correct option, in the form "Answer: X".'
 
-    spec = with_letter_options(get_specs([bench])[0])
-    items = []
-    for row in load_benchmark_rows(spec, examples=500):
-        tail = row.tail[: -len(_ANSWER_CUE)] if row.tail.endswith(_ANSWER_CUE) else row.tail
-        items.append(ReasonItem(
-            id=row.exact_id, context=row.context,
-            question=tail.strip() + '\n\nThink it through, then answer with the letter of the correct option, in the '
-                                    'form "Answer: X".',
-            answer="ABCDEFGHIJ"[row.label], meta={"bench": bench}))
+
+def letters_think_item(row: Any, meta: dict) -> ReasonItem:
+    """A lettered BenchmarkRow (kvt.benchmarks.spec.build_row) -> the thinking-on item: context = the row's context,
+    question = the tail with its answer cue replaced by the think-then-answer instruction. Shared by the eval
+    ``<bench>_think`` items and the task TRAINING items (kvt/taskdata.py), so both have the identical format."""
+    from .benchmarks.spec import _ANSWER_CUE
+
+    tail = row.tail[: -len(_ANSWER_CUE)] if row.tail.endswith(_ANSWER_CUE) else row.tail
+    return ReasonItem(id=row.exact_id, context=row.context, question=tail.strip() + THINK_INSTRUCTION,
+                      answer="ABCDEFGHIJ"[row.label], meta=meta)
+
+
+def round_robin(items: list[ReasonItem], key: Callable[[ReasonItem], str]) -> list[ReasonItem]:
+    """Interleave items across documents (first-seen document order): question 1 of every document, then 2, ..."""
     by_doc: dict[str, list[ReasonItem]] = {}
     for it in items:
-        by_doc.setdefault(it.context, []).append(it)
-    docs = list(by_doc)  # eval order of documents; round-robin so the first N items span many documents
+        by_doc.setdefault(key(it), []).append(it)
+    docs = list(by_doc)
     return [by_doc[d][r] for r in range(max(map(len, by_doc.values()))) for d in docs if r < len(by_doc[d])]
 
 
-for _qb in ("quality", "bamboo_paperqa_16k", "quality_d50q10", "contractnli_d50q10"):
+def _letters_think_items(bench: str) -> list[ReasonItem]:
+    from .benchmarks import get_specs, load_benchmark_rows
+    from .benchmarks.spec import with_letter_options
+
+    spec = with_letter_options(get_specs([bench])[0])
+    # examples=500 >= every eval set's size (500 / 500 / 84 / 200 / 97): ALL rows of the eval
+    items = [letters_think_item(row, {"bench": bench}) for row in load_benchmark_rows(spec, examples=500)]
+    return round_robin(items, key=lambda it: it.context)  # eval order of documents; first N items span many docs
+
+
+# longbench2_28k_think / longhealth_test_think (2026-10-14 sweep): same rows/ids as the letters evals
+for _qb in ("quality", "bamboo_paperqa_16k", "quality_d50q10", "contractnli_d50q10", "longbench2_28k", "longhealth_test"):
     register(ReasonBench(
         name=f"{_qb}_think", load=lambda b=_qb: _letters_think_items(b),
         extract=_letter(r"Answer:\s*\**\s*\(?([A-J])\b"), check=lambda pred, it: pred == it.answer, max_new=4096,
@@ -612,3 +628,21 @@ register(ReasonBench(
     check=lambda pred, it: False, max_new=1600,
     note="QuALITY non-eval documents, quality_think format (training traces only; unlabelled)",
 ))
+
+
+# ---------------------------------------------------------------- TASK-SPECIFIC training / val items (2026-10-14 sweep)
+# kvt/taskdata.py: per benchmark, items in the thinking-on EVAL format on documents disjoint from the eval's; the train
+# list is in seeded order (seed 0), capped at 1,280. Unlabelled-safe (check is never needed: traces only).
+def _register_task_benches() -> None:
+    from .taskdata import TASK_BENCHES, task_items
+
+    for b in TASK_BENCHES:
+        for split in ("train", "val"):
+            register(ReasonBench(
+                name=f"{b}_task_{split}", load=lambda b=b, s=split: task_items(b, s),
+                extract=_letter(r"Answer:\s*\**\s*\(?([A-J])\b"), check=lambda pred, it: pred == it.answer,
+                max_new=4096, note=f"{b} task-specific {split} items (kvt/taskdata.py; eval-format thinking items)",
+            ))
+
+
+_register_task_benches()

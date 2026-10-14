@@ -84,16 +84,17 @@ def prefill_tokens() -> dict[str, int]:
     return out
 
 
+def record(x: Mapping[str, Any]) -> dict[str, Any]:
+    """One raw LongBench v2 item -> the benchmark record (also used for task-training items, kvt/taskdata.py)."""
+    return {"id": x["_id"], "question": x["question"], "context": x["context"],
+            "doc": hashlib.sha256(x["context"].encode()).hexdigest()[:16],
+            "domain": x["domain"], "sub_domain": x["sub_domain"], "difficulty": x["difficulty"],
+            "options": [x[f"choice_{c}"] for c in _LETTERS], "label": _LETTERS.index(x["answer"])}
+
+
 def _records() -> list[dict[str, Any]]:
     toks = prefill_tokens()
-    rows = []
-    for x in sorted(items(), key=lambda x: x["_id"]):
-        if 0 <= toks[x["_id"]] <= MAX_CONTEXT_TOKENS:
-            rows.append({"id": x["_id"], "question": x["question"], "context": x["context"],
-                         "doc": hashlib.sha256(x["context"].encode()).hexdigest()[:16],
-                         "domain": x["domain"], "sub_domain": x["sub_domain"], "difficulty": x["difficulty"],
-                         "options": [x[f"choice_{c}"] for c in _LETTERS], "label": _LETTERS.index(x["answer"])})
-    return rows
+    return [record(x) for x in sorted(items(), key=lambda x: x["_id"]) if 0 <= toks[x["_id"]] <= MAX_CONTEXT_TOKENS]
 
 
 register(mc_benchmark(

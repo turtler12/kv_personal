@@ -170,44 +170,35 @@ def load_benchmark_rows(spec: BenchmarkSpec, *, examples: int | None = None) -> 
         samples = _whole_documents(manifest.samples, spec.group_key, spec.namespace, count)
     else:
         samples = manifest.samples
-    rows: list[BenchmarkRow] = []
-    for sample in samples:
-        label = (
-            spec.build_label(sample.metadata)
-            if spec.build_label is not None
-            else int(sample.metadata[spec.label_key])
-        )
-        choices = spec.build_choices(sample.metadata)
-        if spec.build_context is not None:
-            assert spec.build_tail is not None  # mc_benchmark enforces both-or-neither
-            context = spec.build_context(sample.metadata)
-            tail = spec.build_tail(sample.metadata)
-            if spec.chat:  # user-turn header opens the context; options + assistant header end the tail
-                context = CHAT_OPEN + context
-                tail, choices = _chat_options(tail, choices)
-            elif spec.lettered:  # options go in the tail, so a ctx-split still shares the context
-                tail, choices = _letter_options(tail, choices)
-            prompt = context + tail
-        else:
-            context = tail = None
-            prompt = spec.prompt_template.format(text=sample.text)
-            if spec.chat:
-                body, choices = _chat_options(prompt, choices)
-                prompt = CHAT_OPEN + body
-            elif spec.lettered:
-                prompt, choices = _letter_options(prompt, choices)
-        rows.append(
-            BenchmarkRow(
-                exact_id=sample.exact_id,
-                prompt=prompt,
-                choices=choices,
-                label=label,
-                context=context,
-                tail=tail,
-                generative=spec.chat,
-            )
-        )
-    return rows
+    return [build_row(spec, sample.metadata, sample.exact_id, sample.text) for sample in samples]
+
+
+def build_row(spec: BenchmarkSpec, metadata: Mapping[str, Any], exact_id: str, text: str | None = None) -> BenchmarkRow:
+    """One BenchmarkRow from a record's metadata, exactly as ``load_benchmark_rows`` builds it (no selection). Also
+    used for task-specific TRAINING items (kvt/taskdata.py), so their prompts match the eval's byte for byte. ``text``
+    (the selection text field) is only needed for specs without a context/tail split."""
+    label = spec.build_label(metadata) if spec.build_label is not None else int(metadata[spec.label_key])
+    choices = spec.build_choices(metadata)
+    if spec.build_context is not None:
+        assert spec.build_tail is not None  # mc_benchmark enforces both-or-neither
+        context = spec.build_context(metadata)
+        tail = spec.build_tail(metadata)
+        if spec.chat:  # user-turn header opens the context; options + assistant header end the tail
+            context = CHAT_OPEN + context
+            tail, choices = _chat_options(tail, choices)
+        elif spec.lettered:  # options go in the tail, so a ctx-split still shares the context
+            tail, choices = _letter_options(tail, choices)
+        prompt = context + tail
+    else:
+        context = tail = None
+        prompt = spec.prompt_template.format(text=text)
+        if spec.chat:
+            body, choices = _chat_options(prompt, choices)
+            prompt = CHAT_OPEN + body
+        elif spec.lettered:
+            prompt, choices = _letter_options(prompt, choices)
+    return BenchmarkRow(exact_id=exact_id, prompt=prompt, choices=choices, label=label, context=context, tail=tail,
+                        generative=spec.chat)
 
 
 _ANSWER_CUE = "\nAnswer:"
