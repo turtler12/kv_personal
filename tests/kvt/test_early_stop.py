@@ -257,6 +257,51 @@ class TestCalibEarlyStop(unittest.TestCase):
         self.assertTrue(all(curve[s] > curve[0] for s in (1, 2)))
         self.assertTrue(_same(art, base, 1e-6))  # zero correction: the Recolor base map
 
+    def test_capture_models_released_before_selection_reload(self) -> None:
+        """The models loaded for the captures must be unreferenced when _early_stop_select reloads A and B (8B->32B
+        on one H200 OOMed: QwenRotaryAdapter kept both capture-phase models alive). Fresh copies per load_model
+        call; the returned map is bitwise the shared-model run's."""
+        import copy
+        import gc
+        import weakref
+
+        import kvt.attn_calib as ac
+        from kvt.calibration import FINEWEB_1K
+
+        h = _helpers("test_attn_calib_memory")
+        models = {"S": h._model(3, seed=1, hidden=48), "T": h._model(4, seed=2, hidden=64)}
+        g = torch.Generator().manual_seed(7)
+        docs = [torch.randint(0, h.VOCAB, (48,), generator=g).tolist() for _ in range(5)]
+        base = h._base(3, 4, k=2, seed=3)
+        cfg = ac.AttnCalibConfig(rank=4, epochs=2, tail_window=8, cal_train=3, cal_heldout=2, lr=self.LR,
+                                 **self._es(es_patience=100))
+        per_layer = 5 * 4 * 48 * 2 * 16 * 4
+        for host_gb in ("1000", repr((per_layer + 1) / 2**30)):  # one group / one layer per group
+            loaded: list = []
+            alive_at_select: list = []
+            orig = ac._early_stop_select
+
+            def load(name, **kw):
+                m = copy.deepcopy(models[name])
+                loaded.append(weakref.ref(m))
+                return SimpleNamespace(model=m, tokenizer=None)
+
+            def select(*a, **kw):
+                gc.collect()
+                alive_at_select.append(sum(r() is not None for r in loaded))
+                return orig(*a, **kw)
+
+            torch.manual_seed(123)
+            with mock.patch("kvt.registry.load_model", load), mock.patch.object(ac, "_early_stop_select", select), \
+                    mock.patch("kvt.calibration.disjoint_docs", lambda *a, **kw: (docs[2:], docs[:2])), \
+                    mock.patch.dict("os.environ", {"KVT_CALIB_HOST_GB": host_gb}):
+                art = ac.calibrate_artifact("S", "T", base, k=0, calibration=FINEWEB_1K, device="cpu",
+                                            dtype="float32", config=cfg)
+            self.assertEqual(alive_at_select, [0], host_gb)  # every capture-phase model already collectable
+            ref, *_ = self._run(lr=self.LR, host_gb=host_gb, **self._es(es_patience=100))
+            self.assertTrue(_same(art, ref))
+            self.assertEqual(art.metadata, ref.metadata)
+
     def test_fixed_best_unchanged_and_config_validation(self) -> None:
         import kvt.attn_calib as ac
 

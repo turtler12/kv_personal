@@ -437,6 +437,7 @@ def _early_stop_select(prefill: str, decode: str, base: TransferMapArtifact, sna
         raise ValueError("stopping='early_stop' needs held-out docs (cal_heldout > 0)")
     if any(cont >= len(d) for d in heldout_docs):
         raise ValueError(f"es_continuation {cont} must be < the held-out doc length {len(heldout_docs[0])}")
+    _log_gpu_before_reload(f"calibrate {prefill}->{decode}: early-stop selection", device)
     src = load_model(prefill, device=device, dtype=dtype).model
     tgt = load_model(decode, device=device, dtype=dtype).model
     srope, trope = QwenRotaryAdapter(src), QwenRotaryAdapter(tgt)
@@ -464,6 +465,25 @@ def _early_stop_select(prefill: str, decode: str, base: TransferMapArtifact, sna
     if best_maps is None:
         raise RuntimeError(f"early stop: no finite held-out KL among checks {tracker.curve}")
     return best_maps, tracker
+
+
+def _log_gpu_before_reload(what: str, device: str) -> int:
+    """``gc.collect()`` + ``empty_cache()``, then print the CUDA memory still allocated on ``device`` right before a
+    stage (re)loads both models (the 8B->32B early-stop selection OOMed with the capture-phase models still
+    referenced). Returns the allocated bytes (0 off CUDA). Memory only."""
+
+    import torch
+
+    from .decode import empty_cuda
+
+    empty_cuda()
+    dev = torch.device(device)
+    if dev.type != "cuda" or not torch.cuda.is_available():
+        return 0
+    alloc = torch.cuda.memory_allocated(dev)
+    print(f"{what}: {alloc / 2**30:.2f} GiB CUDA allocated on {dev} before loading the models "
+          f"(reserved {torch.cuda.memory_reserved(dev) / 2**30:.2f} GiB)", flush=True)
+    return alloc
 
 
 def _layer_groups(n_layers: int, bytes_per_layer: float, budget: float | None = None) -> list[list[int]]:
@@ -580,6 +600,7 @@ def calibrate_artifact(
             base, layer_maps=tuple(ordered_maps[li] for li in group))
         if src is None:
             src = load_model(prefill, device=device, dtype=dtype)
+            src_dev, src_rotary = model_device(src.model), QwenRotaryAdapter(src.model)
         for doc in all_docs:
             tokens = torch.tensor([doc], device=src_dev, dtype=torch.long)
             with torch.inference_mode():  # logits_to_keep=1: only the cache is used
@@ -605,7 +626,7 @@ def calibrate_artifact(
             del source, mapped
         if len(groups) == 1:
             del src
-            src = None
+            src = src_rotary = None  # the adapter holds src.model: drop it too, or the model stays on the GPU
             empty_cuda()
 
         if tgt is None:
@@ -634,12 +655,14 @@ def calibrate_artifact(
         ref_key = torch.zeros(1, n_kv, seq, head_dim, device=tgt_dev)
         cos, sin = tgt_rotary._cos_sin(ref_key, torch.arange(seq, device=tgt_dev))
         cos, sin = cos[0].detach().cpu(), sin[0].detach().cpu()  # [seq, head_dim]
+        del tgt_rotary, ref_key  # the adapter holds tgt.model (it kept B on the GPU through training)
         if gi == len(groups) - 1:
             del tgt
             tgt = None
             if src is not None:
                 del src
                 src = None
+            src_rotary = None  # holds src.model
             empty_cuda()
 
         if inits is None:
@@ -762,6 +785,9 @@ def calibrate_artifact(
         layer_t = None
         del y0_key, y0_val, q_cap, k_cap, v_cap, o_cap
         empty_cuda()
+    # The last layer's training state (optimizer, (B, G), W_o, loss) and the per-layer inits / RoPE tables live on the
+    # train device; none is used past training (snapshots and folded maps are separate tensors).
+    opt = bk = gk = bv = gv = wo_l = q_pos = loss = best = inits = cos = sin = tail_idx = None
     tracker = None
     if early:  # whole-map end-to-end held-out KL over the snapshots (models reloaded; captures already freed)
         new_layer_maps, tracker = _early_stop_select(prefill, decode, base, es_snaps, all_docs[n_train:], cfg,
