@@ -327,8 +327,15 @@ def calibrate_artifact(
     device: str = "cuda:0",
     dtype: str = "bfloat16",
     config: Any = None,
+    snapshot: Any = None,
+    snapshot_every: int = 0,
 ) -> TransferMapArtifact:
     """Calibrate the Recolor ``base`` map's attention output and return a folded, drop-in artifact.
+
+    ``snapshot(step, heldout_loss, artifact)`` (optional, with ``snapshot_every`` > 0) receives the WHOLE map with
+    every layer at the same number of optimizer steps (0 = the Recolor base, then every ``snapshot_every`` steps;
+    layers train independently, one doc per step) and the held-out loss summed over layers at that step -- for
+    trajectory studies (tools/trajectory.py). It does not change training or the returned (per-layer best) artifact.
 
     Captures, per calibration document: the Recolor base's mapped (pre-RoPE) K/V content (student),
     and the decode model's native queries/keys/values/attention-output at the tail window (teacher).
@@ -385,6 +392,9 @@ def calibrate_artifact(
     train_dev = torch.device(device if torch.cuda.is_available() else "cpu")
     inits: list[tuple[Any, Any]] | None = None
     new_maps: dict[int, TargetLayerMap] = {}
+    # trajectory snapshots: step -> layer -> (params on CPU, held-out loss); per layer the fold inputs (kept once)
+    snaps: dict[int, dict[int, tuple[tuple, float]]] = {}
+    fold_inputs: dict[int, tuple] = {}
 
     from .rope import apply_rope
 
@@ -518,7 +528,16 @@ def calibrate_artifact(
                     best.update(loss=hl, epoch=epoch,
                                 state=tuple(p.detach().clone() for p in (bk, gk, bv, gv)))
 
+            def _snap(step: int) -> None:
+                snaps.setdefault(step, {})[li] = (tuple(p.detach().to("cpu", copy=True) for p in (bk, gk, bv, gv)),
+                                                  heldout_loss())
+
             _maybe_checkpoint(-1)  # epoch -1 = the Recolor base (zero correction) is a valid candidate
+            if snapshot is not None and snapshot_every > 0:
+                fold_inputs[li] = (layer_map, coef_k.detach().cpu(), ym_k.detach().cpu(), coef_v.detach().cpu(),
+                                   ym_v.detach().cpu())
+                _snap(0)
+            n_steps = 0
             for epoch in range(cfg.epochs):
                 for di in range(n_train):
                     loss = doc_loss(di)
@@ -526,6 +545,9 @@ def calibrate_artifact(
                     loss.backward()
                     torch.nn.utils.clip_grad_norm_([bk, gk, bv, gv], cfg.grad_clip)
                     opt.step()
+                    n_steps += 1
+                    if snapshot is not None and snapshot_every > 0 and n_steps % snapshot_every == 0:
+                        _snap(n_steps)
                 _maybe_checkpoint(epoch)
 
             if best["state"] is not None:  # restore the best held-out checkpoint
@@ -544,6 +566,26 @@ def calibrate_artifact(
                   f"(final train loss={float(loss):.4f})", flush=True)
         del y0_key, y0_val, q_cap, k_cap, v_cap, o_cap
     new_layer_maps = [new_maps[li] for li in range(n_layers)]
+
+    if snapshot is not None and snapshot_every > 0:
+        for step in sorted(snaps):
+            if len(snaps[step]) != n_layers:  # every layer runs the same number of steps
+                raise RuntimeError(f"snapshot step {step}: only {len(snaps[step])}/{n_layers} layers")
+            maps = []
+            for li in range(n_layers):
+                (sbk, sgk, sbv, sgv), _ = snaps[step][li]
+                layer_map, ck, yk, cv, yv = fold_inputs[li]
+                fk, fyk = fold_low_rank(ck, yk, sbk, sgk)
+                fv, fyv = fold_low_rank(cv, yv, sbv, sgv)
+                maps.append(TargetLayerMap(
+                    target_layer=layer_map.target_layer, source_layers=layer_map.source_layers,
+                    key_maps=_reslice_layer_affine(layer_map.key_maps, fk, fyk, head_dim),
+                    value_maps=_reslice_layer_affine(layer_map.value_maps, fv, fyv, head_dim)))
+            snapshot(step, sum(v for _, v in snaps[step].values()), TransferMapArtifact(
+                source_model_id=base.source_model_id, source_revision=base.source_revision,
+                target_model_id=base.target_model_id, target_revision=base.target_revision,
+                layer_maps=tuple(maps), source_kv_heads=base.source_kv_heads, head_dim=base.head_dim,
+                metadata={**base.metadata, "stage": f"trajectory-step{step}"}))
 
     meta = dict(base.metadata)
     meta.update({"stage": "calibrated", "calib_rank": str(cfg.rank), "calib_epochs": str(cfg.epochs),

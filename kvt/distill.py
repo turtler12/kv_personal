@@ -62,6 +62,9 @@ class DistillConfig:
     lr: float = 3e-4                  # the paper's one tuned knob (per-pair sweep NOT implemented)
     weight_decay: float = 0.0         # paper: none
     warmup_frac: float = 0.05         # cosine schedule, 5% warmup
+    # "cosine" (paper default: warmup, then cosine decay to 0 at `steps`) | "constant" (warmup, then constant lr: the
+    # schedule no longer depends on the planned step count -- for trajectory / early-stopping studies)
+    lr_schedule: str = "cosine"
     grad_clip: float = 1.0
     eff_batch: int = 8                # docs per optimizer step (gradient accumulation), paper App. E
     distill_docs: int = 200           # FineWeb docs for Stage 2 (disjoint from the base's fit docs)
@@ -270,6 +273,10 @@ def _cosine_lr(step: int, cfg: DistillConfig) -> float:
     warmup = max(1, int(cfg.warmup_frac * cfg.steps))
     if step < warmup:
         return cfg.lr * (step + 1) / warmup
+    if getattr(cfg, "lr_schedule", "cosine") == "constant":
+        return cfg.lr
+    if getattr(cfg, "lr_schedule", "cosine") != "cosine":
+        raise ValueError(f"unknown lr_schedule {cfg.lr_schedule!r}")
     progress = (step - warmup) / max(1, cfg.steps - warmup)
     return cfg.lr * 0.5 * (1.0 + math.cos(math.pi * min(1.0, progress)))
 
@@ -648,8 +655,14 @@ def distill_artifact(
     device: str = "cuda:0",
     dtype: str = "bfloat16",
     config: Any = None,
+    snapshot: Any = None,
+    snapshot_every: int = 0,
 ) -> TransferMapArtifact:
     """Self-distil the ridge ``base`` map into a drop-in ``TransferMapArtifact``.
+
+    ``snapshot(step, heldout_kl, artifact)`` (optional, with ``snapshot_every`` > 0) receives the CURRENT map
+    (not the best) before training (step 0) and after every ``snapshot_every`` optimizer steps -- trajectory
+    studies (tools/trajectory.py). It does not change training or the returned (best-checkpoint) artifact.
 
     Signature matches :func:`kvt.attn_calib.calibrate_artifact`. Both the prefill (source) and decode
     (target) models stay resident and FROZEN: the source re-prefills each doc's prefix (no grad) to
@@ -736,21 +749,54 @@ def distill_artifact(
             return {k: (a.detach().clone(), b.detach().clone()) for k, (a, b) in lora.items()}
         return {key: coef.detach().clone() for key, coef in coefs.items()}
 
-    def _eff_coef(key: tuple[int, str]) -> Any:
-        """Effective coef [in, out] from the best checkpoint: W0 + A@B (low-rank) or the full coef."""
+    def _eff_coef(key: tuple[int, str], state: dict | None = None) -> Any:
+        """Effective coef [in, out] from a checkpoint (default: the best): W0 + A@B (low-rank) or the full coef."""
+        state = best["state"] if state is None else state
         if rank > 0:
-            a, b = best["state"][key]
-            return coefs[key] + a @ b
-        return best["state"][key]
+            a, b = state[key]
+            scale = 1.0 if cfg.distill_alpha is None else cfg.distill_alpha / rank
+            return coefs[key] + scale * (a @ b)
+        return state[key]
+
+    def _layer_maps(state: dict | None = None) -> list[TargetLayerMap]:
+        out = []
+        for lm in base.layer_maps:
+            layer = lm.target_layer
+            _xk, yk = means[(layer, "key")]
+            _xv, yv = means[(layer, "value")]
+            out.append(TargetLayerMap(
+                target_layer=layer,
+                source_layers=lm.source_layers,
+                key_maps=reslice_layer_affine(lm.key_maps, _eff_coef((layer, "key"), state), yk, head_dim),
+                value_maps=reslice_layer_affine(lm.value_maps, _eff_coef((layer, "value"), state), yv, head_dim),
+            ))
+        return out
+
+    def _artifact(layer_maps: list[TargetLayerMap], meta: dict) -> TransferMapArtifact:
+        return TransferMapArtifact(
+            source_model_id=base.source_model_id, source_revision=base.source_revision,
+            target_model_id=base.target_model_id, target_revision=base.target_revision,
+            layer_maps=tuple(layer_maps), source_kv_heads=base.source_kv_heads, head_dim=base.head_dim,
+            metadata=meta)
+
+    last_hl: dict[int, float] = {}
+
+    def _snap(step: int) -> None:
+        hl = last_hl[step] if step in last_hl else _heldout_kl()
+        snapshot(step, hl, _artifact(_layer_maps(_snapshot()),
+                                     {**base.metadata, "fit": "ridge_distill", "stage": f"trajectory-step{step}"}))
 
     best = {"loss": float("inf"), "state": _snapshot(), "step": -1}
 
     def _maybe_checkpoint(step: int) -> None:
         hl = _heldout_kl()
+        last_hl[step + 1] = hl
         if hl == hl and hl < best["loss"]:  # hl==hl filters NaN (no held-out docs)
             best.update(loss=hl, step=step, state=_snapshot())
 
     _maybe_checkpoint(-1)  # step -1 = the pure ridge base (no training) is a valid candidate
+    if snapshot is not None and snapshot_every > 0:
+        _snap(0)
     print(f"distill {prefill}->{decode}: base (step -1) heldout KL={best['loss']:.4f} "
           f"(rank={rank}, docs={n_train}, cont={cont_len}, steps={cfg.steps})", flush=True)
     for step in range(cfg.steps):
@@ -772,6 +818,8 @@ def distill_artifact(
             print(f"distill {prefill}->{decode}: step {step+1}/{cfg.steps} "
                   f"lr={_cosine_lr(step, cfg):.2e} best heldout KL={best['loss']:.4f} @ step {best['step']}{extra}",
                   flush=True)
+        if snapshot is not None and snapshot_every > 0 and (step + 1) % snapshot_every == 0:
+            _snap(step + 1)
 
     # ---- restore the best held-out checkpoint and write trained coef back per head ----
     improved = best["step"] >= 0  # step -1 = the pure ridge base (no training) won checkpoint selection
@@ -779,17 +827,7 @@ def distill_artifact(
         print(f"distill {prefill}->{decode}: WARNING best held-out KL={best['loss']:.4f} is the "
               f"UNDISTILLED ridge base (step -1); self-distillation did not improve over the base.",
               flush=True)
-    new_layer_maps: list[TargetLayerMap] = []
-    for lm in base.layer_maps:
-        layer = lm.target_layer
-        _xk, yk = means[(layer, "key")]
-        _xv, yv = means[(layer, "value")]
-        new_layer_maps.append(TargetLayerMap(
-            target_layer=layer,
-            source_layers=lm.source_layers,
-            key_maps=reslice_layer_affine(lm.key_maps, _eff_coef((layer, "key")), yk, head_dim),
-            value_maps=reslice_layer_affine(lm.value_maps, _eff_coef((layer, "value")), yv, head_dim),
-        ))
+    new_layer_maps = _layer_maps()
 
     for h in hooks:
         h.remove()
@@ -807,13 +845,4 @@ def distill_artifact(
                          f"hidden={cfg.loss_hidden},every={every}"),
         "distill_selection": "held-out final-logit KL (all objectives)",
     })
-    return TransferMapArtifact(
-        source_model_id=base.source_model_id,
-        source_revision=base.source_revision,
-        target_model_id=base.target_model_id,
-        target_revision=base.target_revision,
-        layer_maps=tuple(new_layer_maps),
-        source_kv_heads=base.source_kv_heads,
-        head_dim=base.head_dim,
-        metadata=meta,
-    )
+    return _artifact(new_layer_maps, meta)
