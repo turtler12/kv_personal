@@ -309,14 +309,21 @@ def _elem_size(dtype: Any) -> int:
 
 
 def _host_budget_bytes() -> float:
-    """Host-RAM budget for the calibration captures: ``KVT_CALIB_HOST_GB`` if set, else
-    min(HOST_BUDGET_CAP_GB, half of MemAvailable). Only decides the layer grouping -- never the result."""
+    """Host-RAM budget for the calibration captures: ``KVT_CALIB_HOST_GB`` if set, else 75% of the queue job's
+    ``mem=`` budget (``KVT_JOB_MEM_GB``, exported by tools/qmulti.py), else min(HOST_BUDGET_CAP_GB, half of
+    MemAvailable) -- the last one depends on what else runs, so queue jobs should set one of the first two. Only
+    decides the layer grouping -- never the result."""
 
     import os
 
     env = os.environ.get("KVT_CALIB_HOST_GB", "").strip()
     if env:
+        print(f"calibrate: host budget {float(env):g} GiB (KVT_CALIB_HOST_GB)", flush=True)
         return float(env) * 2**30
+    job = os.environ.get("KVT_JOB_MEM_GB", "").strip()
+    if job and float(job) > 0:
+        print(f"calibrate: host budget {0.75 * float(job):g} GiB (75% of the job's mem={job})", flush=True)
+        return 0.75 * float(job) * 2**30
     avail = None
     try:
         with open("/proc/meminfo") as f:
@@ -327,7 +334,10 @@ def _host_budget_bytes() -> float:
     except OSError:
         pass
     cap = HOST_BUDGET_CAP_GB * 2**30
-    return cap if avail is None else min(cap, 0.5 * avail)
+    budget = cap if avail is None else min(cap, 0.5 * avail)
+    print(f"calibrate: host budget {budget / 2**30:.0f} GiB (implicit: min(cap, MemAvailable/2); set "
+          "KVT_CALIB_HOST_GB or a queue mem= for a fixed grouping)", flush=True)
+    return budget
 
 
 def _fold_layer_map(layer_map: TargetLayerMap, bk: Any, gk: Any, bv: Any, gv: Any, head_dim: int,
@@ -410,7 +420,9 @@ def _early_stop_select(prefill: str, decode: str, base: TransferMapArtifact, sna
     src = load_model(prefill, device=device, dtype=dtype).model
     tgt = load_model(decode, device=device, dtype=dtype).model
     srope, trope = QwenRotaryAdapter(src), QwenRotaryAdapter(tgt)
-    teachers = [e2e_teacher(tgt, doc, cont) for doc in heldout_docs]  # once, on CPU
+    from .teachercache import teachers as _shared_teachers
+
+    teachers = _shared_teachers(tgt, decode, heldout_docs, cont)  # once, on CPU; shared with KVLingo (exact)
     n_layers = len(base.layer_maps)
     tracker = PatienceTracker(cfg.es_patience, cfg.es_min_delta)
     best_maps: list[TargetLayerMap] | None = None
@@ -619,6 +631,7 @@ def calibrate_artifact(
         cos = cos.to(train_dev)
         sin = sin.to(train_dev)
         for li in group:
+            layer_t = None  # release the previous layer's device copies before this layer's
             layer_map = base.layer_maps[li]
             x_k, coef_k, ym_k = _reconstruct_layer_affine(layer_map.key_maps)
             x_v, coef_v, ym_v = _reconstruct_layer_affine(layer_map.value_maps)
@@ -632,20 +645,29 @@ def calibrate_artifact(
             opt = torch.optim.AdamW([bk, gk, bv, gv], lr=cfg.lr, weight_decay=cfg.weight_decay)
             wo_l = w_o[li].to(train_dev)
             q_pos = tail_idx.to(train_dev)
+            # This layer's per-doc tensors move to the train device ONCE (stored dtype) instead of every step when they
+            # fit in half the free device memory (same values, same per-step ops: .float() of the same tensor).
+            layer_t = {"y0k": y0_key[li], "y0v": y0_val[li], "q": q_cap[li], "k": k_cap[li], "v": v_cap[li],
+                       "o": o_cap[li]}
+            if torch.device(train_dev).type == "cuda":
+                need = sum(t.numel() * t.element_size() for ts in layer_t.values() for t in ts)
+                free, _total = torch.cuda.mem_get_info(torch.device(train_dev))
+                if need < 0.5 * free:
+                    layer_t = {name: [t.to(train_dev) for t in ts] for name, ts in layer_t.items()}
 
             def doc_loss(di: int) -> Any:
-                y0k = y0_key[li][di].to(train_dev).float()   # [seq, d] pre-rope key content
-                y0v = y0_val[li][di].to(train_dev).float()
+                y0k = layer_t["y0k"][di].to(train_dev).float()   # [seq, d] pre-rope key content
+                y0v = layer_t["y0v"][di].to(train_dev).float()
                 k_content = apply_correction(y0k, bk, gk).view(seq, n_kv, head_dim).permute(1, 0, 2)
                 k_mapped = apply_rope(k_content.unsqueeze(0), cos, sin)[0]  # [n_kv, seq, d]
                 v_mapped = apply_correction(y0v, bv, gv).view(seq, n_kv, head_dim).permute(1, 0, 2)
                 return calibration_loss(
-                    q=q_cap[li][di].to(train_dev).float(),
-                    k_native=_repeat_kv(k_cap[li][di].to(train_dev).float(), repeat),
-                    v_native=_repeat_kv(v_cap[li][di].to(train_dev).float(), repeat),
+                    q=layer_t["q"][di].to(train_dev).float(),
+                    k_native=_repeat_kv(layer_t["k"][di].to(train_dev).float(), repeat),
+                    v_native=_repeat_kv(layer_t["v"][di].to(train_dev).float(), repeat),
                     k_mapped=_repeat_kv(k_mapped, repeat),
                     v_mapped=_repeat_kv(v_mapped, repeat),
-                    o_native=o_cap[li][di].to(train_dev).float(),
+                    o_native=layer_t["o"][di].to(train_dev).float(),
                     w_o=wo_l, scaling=scaling, q_positions=q_pos, cfg=cfg,
                 )
 
@@ -708,7 +730,9 @@ def calibrate_artifact(
             print(f"calibrate {prefill}->{decode}: layer {li+1}/{n_layers} "
                   f"best heldout loss={best['loss']:.4f} @ epoch {best['epoch']} "
                   f"(final train loss={float(loss):.4f})", flush=True)
+        layer_t = None
         del y0_key, y0_val, q_cap, k_cap, v_cap, o_cap
+        empty_cuda()
     tracker = None
     if early:  # whole-map end-to-end held-out KL over the snapshots (models reloaded; captures already freed)
         new_layer_maps, tracker = _early_stop_select(prefill, decode, base, es_snaps, all_docs[n_train:], cfg,

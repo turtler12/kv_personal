@@ -221,9 +221,10 @@ def worker(gpu: str) -> None:
         idle_logged = False
         job_id, timeout, cmd = job
         log(f"START gpu{gpu} {job_id}" + (f" mem={mem_of(job_id):g}GB" if mem_of(job_id) else ""))
+        job_env = dict(env, KVT_JOB_MEM_GB=f"{mem_of(job_id):g}") if mem_of(job_id) else env
         with open(Q / "logs" / f"{safe(job_id)}.log", "w") as lf:
             try:
-                rc = subprocess.run(["bash", "-c", cmd], cwd=CODE, env=env, stdout=lf, stderr=subprocess.STDOUT,
+                rc = subprocess.run(["bash", "-c", cmd], cwd=CODE, env=job_env, stdout=lf, stderr=subprocess.STDOUT,
                                     timeout=timeout, start_new_session=True).returncode
             except subprocess.TimeoutExpired:
                 rc = 124

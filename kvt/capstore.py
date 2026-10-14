@@ -19,7 +19,8 @@ output (tests/kvt/test_capstore.py: ``torch.equal`` vs a fresh capture).
 Space: a capture is refused (plain in-memory capture instead, with a warning) unless the store keeps at least
 ``$KVT_CAPTURE_STORE_MIN_FREE_GB`` (default 32) free after reserving it; files are fully reserved with
 ``posix_fallocate`` before writing, so a full tmpfs cannot SIGBUS the writer. Nothing is evicted automatically:
-``python -m kvt.capstore ls`` / ``rm <key|all>``. Sizes (bf16, K+V) per 409,600 rows (200 docs x 32k at stride 16):
+``python -m kvt.capstore ls`` / ``rm <key|all>``. ``warm --model M --run-config J`` fills one model's capture of a
+run's base docs as a separate queue job (A and B on two GPUs in parallel; the fits run ``after=`` them). Sizes (bf16, K+V) per 409,600 rows (200 docs x 32k at stride 16):
 1.7B 47 GB, 8B 60 GB, 32B 107 GB.
 """
 
@@ -237,13 +238,43 @@ def main(argv: list[str] | None = None) -> int:
                   f"{f['gpu']}  last use {time.strftime('%m-%d %H:%M', time.localtime(rec.stat().st_mtime))}")
         print(f"total {total / 1e9:.1f} GB in {root}; free {shutil.disk_usage(root).free / 1e9:.1f} GB")
         return 0
+    if args[0] == "warm":
+        # python -m kvt.capstore warm --model 8B (--run-config run.json | --calibration <preset>) [--device cuda:0]
+        # Fill the store with one model's stage-1 capture of a run's base docs as its OWN queue job, so the captures
+        # of A and B run on two GPUs in parallel and the stage-1 fits (ridge / HeteroFold / KVLingo, `after=` these
+        # jobs) start with both captures stored instead of queueing on one capture lock.
+        import argparse
+
+        ap = argparse.ArgumentParser(prog="python -m kvt.capstore warm")
+        ap.add_argument("--model", required=True)
+        ap.add_argument("--run-config", default=None)
+        ap.add_argument("--calibration", default=None)
+        ap.add_argument("--device", default="cuda:0")
+        ap.add_argument("--dtype", default="bfloat16")
+        a = ap.parse_args(args[1:])
+        from .calibration import CALIBRATIONS, select_calibration_tokens
+        from .registry import load_tokenizer
+
+        if bool(a.run_config) == bool(a.calibration):
+            raise SystemExit("pass exactly one of --run-config / --calibration")
+        if a.run_config:
+            from .runconfig import RunConfig
+
+            spec = RunConfig.from_dict(json.loads(Path(a.run_config).read_text())).calibration_spec()
+        else:
+            spec = CALIBRATIONS[a.calibration]
+        train, _sel = select_calibration_tokens(spec, load_tokenizer(a.model))
+        start = time.time()
+        k, _v = cached_capture(a.model, train, stride=spec.capture_stride, dtype=a.dtype, device=a.device)
+        print(f"capstore warm {a.model}: {tuple(k.shape)} in {time.time() - start:.0f}s", flush=True)
+        return 0
     if args[0] == "rm" and len(args) == 2:
         targets = [d for d in root.iterdir() if d.is_dir()] if args[1] == "all" else [root / args[1]]
         for d in targets:
             shutil.rmtree(d, ignore_errors=True)
             print(f"removed {d}")
         return 0
-    print("usage: python -m kvt.capstore [ls | rm <key|all>]")
+    print("usage: python -m kvt.capstore [ls | rm <key|all> | warm --model M (--run-config J | --calibration P)]")
     return 2
 
 

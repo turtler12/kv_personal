@@ -789,6 +789,17 @@ def distill_artifact(
                              teacher=teacher, plc=plc, train_dev=train_dev, rt_dtype=rt_dtype)
     terms_log = objective.terms_log
     _doc_kl = objective.loss
+    if teacher is None and not per_layer and objective.teacher_memo_budget > 0 and len(heldout_docs) > 0:
+        # held-out teachers from the shared store (kvt/teachercache.py; the identical forward HeteroFold's early
+        # stopping uses, so the pair's two methods compute it once): pre-fills the in-run memo, exact
+        from .teachercache import teachers as _shared_teachers
+
+        for j, t_logits in enumerate(_shared_teachers(target.model, decode, list(heldout_docs), cont_len)):
+            nbytes = t_logits.numel() * t_logits.element_size()
+            if objective.teacher_memo_bytes + nbytes > objective.teacher_memo_budget:
+                break
+            objective.teacher_memo[n_train + j] = t_logits
+            objective.teacher_memo_bytes += nbytes
 
     def _heldout_kl() -> float:
         if len(heldout_docs) == 0:
