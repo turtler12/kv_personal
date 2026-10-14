@@ -1,8 +1,9 @@
 """Native headroom pilot for GENERATION benchmarks (code: DevEval; summarization: QMSum) -- no transfer, natives only.
 
-Item selection (the ONLY criterion besides answerability): items in a fixed hash order (sha256("gen-pilot-v1" + id)),
-keep those whose full prompt fits ``--max-prompt`` Qwen3 tokens, take the first ``--n``. DevEval items whose GOLD body
-fails its tests in our harness are unscorable and skipped (logged) -- that is a harness check, not a model filter.
+Item selection: first restrict to SCORABLE items (DevEval: ``gold`` runs every item's reference body through its own
+tests in our harness, once, in parallel across repos -> ``deveval_scorable.json``; every later eval/train split draws only
+from that list). Then (the ONLY other criterion) a fixed hash order (sha256("gen-pilot-v1" + id)), keep those whose full
+prompt fits ``--max-prompt`` Qwen3 tokens, take the first ``--n``. Not a model filter.
 
 Prompts (one user turn, Qwen3 chat template; ``--thinking off`` = enable_thinking=False). The context / question split
 is recorded per item for later transfer runs (context = what the small model would prefill):
@@ -16,6 +17,7 @@ is recorded per item for later transfer runs (context = what the small model wou
     question = "Answer the following query about the meeting above in about 80 words.\\nQuery: <query>"
     noctx arm = question with "about the meeting above" -> "about a meeting"
 
+    python tools/gen_pilot.py gold --bench deveval --root /root/pilot --workers 32
     python tools/gen_pilot.py select --bench deveval --root /root/pilot --n 20
     python tools/gen_pilot.py gen --bench deveval --root /root/pilot --model 8B --arm native --device cuda:0
     python tools/gen_pilot.py score --bench deveval --root /root/pilot
@@ -75,7 +77,7 @@ def gold_body(root: Path, r: dict) -> str:
     return "".join(lines[s - 1:e])
 
 
-def run_pass_k(root: Path, completions: list[dict], tag: str) -> dict[str, str]:
+def run_pass_k(root: Path, completions: list[dict], tag: str, timeout: int | None = None) -> dict[str, str]:
     """DevEval's own pass_k.py (sequential; restores files). Returns namespace -> Pass / Error / OOM / Timeout."""
     d = root / "deveval"
     out, log = d / f"completion_{tag}.jsonl", d / f"test_output_{tag}.jsonl"
@@ -85,9 +87,12 @@ def run_pass_k(root: Path, completions: list[dict], tag: str) -> dict[str, str]:
         log.unlink()
     py = root / "deveval-venv" / "bin" / "python"
     env = {"PATH": f"{root / 'deveval-venv' / 'bin'}:/usr/bin:/bin", "HOME": "/root"}
-    subprocess.run([str(py), "pass_k.py", "--output_file", str(out), "--log_file", str(log), "--source_code_root",
-                    str(d / "Source_Code"), "--data_file", str(d / "data.jsonl"), "--n", "1", "--k", "1"],
-                   cwd=d, env=env, check=False, capture_output=True, text=True)
+    try:
+        subprocess.run([str(py), "pass_k.py", "--output_file", str(out), "--log_file", str(log), "--source_code_root",
+                        str(d / "Source_Code"), "--data_file", str(d / "data.jsonl"), "--n", "1", "--k", "1"],
+                       cwd=d, env=env, check=False, capture_output=True, text=True, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        pass
     res = {}
     if log.exists():
         for line in open(log):
@@ -138,30 +143,48 @@ def qmsum_items(root: Path) -> list[dict]:
 
 
 # ------------------------------------------------------------------------------------------------ commands
+def cmd_gold(a) -> None:
+    """Every DevEval item's reference body through its tests, once; repos in parallel (items of one repo run
+    sequentially -- DevEval forbids concurrent runs in the same repo). -> deveval_scorable.json"""
+    from collections import defaultdict
+    from concurrent.futures import ThreadPoolExecutor
+
+    root = Path(a.root)
+    (root / "deveval" / "gold_runs").mkdir(exist_ok=True)
+    by_repo = defaultdict(list)
+    for it in deveval_items(root):
+        by_repo[it["meta"]["project_path"]].append(it)
+
+    def one(repo: str) -> dict[str, str]:
+        its = by_repo[repo]
+        tag = "gold_runs/" + hashlib.sha256(repo.encode()).hexdigest()[:12]
+        return run_pass_k(root, [{"namespace": it["id"], "completion": gold_body(root, it["meta"])} for it in its], tag)
+
+    res: dict[str, str] = {}
+    with ThreadPoolExecutor(a.workers) as ex:
+        for i, r in enumerate(ex.map(one, sorted(by_repo, key=lambda k: -len(by_repo[k])))):
+            res.update(r)
+            print(f"[gold] repos {i + 1}/{len(by_repo)}: {sum(v == 'Pass' for v in res.values())}/{len(res)} pass",
+                  flush=True)
+    n_all = sum(len(v) for v in by_repo.values())
+    scorable = sorted(k for k, v in res.items() if v == "Pass")
+    (root / "deveval_scorable.json").write_text(json.dumps({"n_items": n_all, "n_scorable": len(scorable),
+                                                            "results": res, "scorable": scorable}, indent=1))
+    print(f"[gold] {len(scorable)}/{n_all} items scorable (gold passes); written deveval_scorable.json", flush=True)
+
+
 def cmd_select(a) -> None:
     root = Path(a.root)
     tok = _tok()
     items = deveval_items(root) if a.bench == "deveval" else qmsum_items(root)
+    if a.bench == "deveval":  # scorable items only (gold passes in our harness)
+        ok = set(json.loads((root / "deveval_scorable.json").read_text())["scorable"])
+        print(f"[select] deveval: {len(ok)}/{len(items)} scorable", flush=True)
+        items = [it for it in items if it["id"] in ok]
     items.sort(key=lambda it: _order(it["id"]))
     fits = [it for it in items if len(tok.encode(it["context"] + it["question"], add_special_tokens=False)) <= a.max_prompt]
     print(f"[select] {a.bench}: {len(items)} items, {len(fits)} fit <= {a.max_prompt} tokens", flush=True)
-    chosen, skipped = [], []
-    if a.bench == "deveval":
-        for start in range(0, len(fits), 10):
-            batch = fits[start:start + 10]
-            res = run_pass_k(root, [{"namespace": it["id"], "completion": gold_body(root, it["meta"])} for it in batch],
-                             "gold")
-            for it in batch:
-                (chosen if res.get(it["id"]) == "Pass" else skipped).append(it if res.get(it["id"]) == "Pass" else
-                                                                            {"id": it["id"], "gold": res.get(it["id"])})
-                if len(chosen) == a.n:
-                    break
-            print(f"[select] gold-checked {start + len(batch)}: {len(chosen)} scorable, {len(skipped)} unscorable",
-                  flush=True)
-            if len(chosen) == a.n:
-                break
-    else:
-        chosen = fits[:a.n]
+    chosen, skipped = fits[:a.n], []
     for it in chosen:
         it["context_tokens"] = len(tok.encode(it["context"], add_special_tokens=False))
     (root / f"{a.bench}_items.json").write_text(json.dumps({"salt": SALT, "max_prompt": a.max_prompt, "items": chosen,
@@ -236,7 +259,7 @@ def cmd_score(a) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="tools/gen_pilot.py")
-    ap.add_argument("cmd", choices=["select", "gen", "score"])
+    ap.add_argument("cmd", choices=["gold", "select", "gen", "score"])
     ap.add_argument("--bench", choices=["deveval", "qmsum"], required=True)
     ap.add_argument("--root", required=True)
     ap.add_argument("--n", type=int, default=20)
@@ -247,8 +270,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--max-new", type=int, default=1024)
     ap.add_argument("--batch", type=int, default=4)
     ap.add_argument("--device", default="cuda:0")
+    ap.add_argument("--workers", type=int, default=32)
     a = ap.parse_args(argv)
-    {"select": cmd_select, "gen": cmd_gen, "score": cmd_score}[a.cmd](a)
+    {"gold": cmd_gold, "select": cmd_select, "gen": cmd_gen, "score": cmd_score}[a.cmd](a)
     return 0
 
 
