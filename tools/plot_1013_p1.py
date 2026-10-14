@@ -1,0 +1,193 @@
+#!/usr/bin/env python3
+"""One long bar chart of the 1013 sweep for one pair: every benchmark as a bar group, accuracy with 95%
+document-clustered bootstrap CIs (black error bars), computed AT PLOT TIME from the raw per-question result files
+(native caches, transfer caches, reasoning result files) with the same functions as the report
+(`tools/sweep1013_report.analyze_off`, `tools/reason_ci.analyze_think`, `training_card`) -- no intermediate JSON.
+
+Supergroups (separated by vertical lines): short context reasoning off | short context reasoning on |
+long context reasoning off | long context reasoning on. Bars per group, left to right: A native (white),
+ridge / HeteroFold / KVLingo generic (blue / orange / green), the same three task-specific maps where they exist
+(same hue, lighter), B native (black). All bars outlined. Each group's label carries n (questions scored, the
+common prefix so far for thinking-on) and, for task-specific maps, the training data used.
+
+    python tools/plot_1013_p1.py --cfgs cfgs.json --pair 1.7B-8B --out plots/1013_p1_accuracy.png
+(prints every plotted number with its n, so the bars can be checked against the result files).
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+PRETTY = {
+    "hellaswag": "HellaSwag", "piqa": "PIQA", "arc_challenge": "ARC-Challenge", "zebralogic": "ZebraLogic",
+    "quality_d50q10": "QuALITY", "contractnli_d50q10": "ContractNLI", "bamboo_paperqa_16k": "BAMBOO PaperQA",
+    "longhealth_test": "LongHealth", "longbench2_28k": "LongBench v2",
+}
+SUPER = (
+    ("short context · reasoning off", "off", ("hellaswag", "piqa", "arc_challenge")),
+    ("short context · reasoning on", "on", ("zebralogic",)),
+    ("long context · reasoning off", "off",
+     ("quality_d50q10", "contractnli_d50q10", "bamboo_paperqa_16k", "longhealth_test", "longbench2_28k")),
+    ("long context · reasoning on", "on",
+     ("quality_d50q10_think", "contractnli_d50q10_think", "bamboo_paperqa_16k_think", "longhealth_test_think",
+      "longbench2_28k_think")),
+)
+TASK_OF = {"zebralogic": "zebralogic", "quality_d50q10_think": "quality", "contractnli_d50q10_think": "contractnli",
+           "bamboo_paperqa_16k_think": "bamboo", "longhealth_test_think": "longhealth",
+           "longbench2_28k_think": "longbench2"}
+METHODS = (("ridge", "#1f77b4"), ("HeteroFold", "#ff7f0e"), ("KVLingo", "#2ca02c"))
+TASK_ALPHA = 0.38
+
+
+def pretty(bench: str) -> str:
+    return PRETTY.get(bench.removesuffix("_think"), bench)
+
+
+def collect(cfgs: dict, pair: str, examples: int | None) -> dict:
+    """Score every arm from the raw result files (same code path as tools/sweep1013_report.py)."""
+    import reason_ci as RC
+    import sweep1013_report as R
+
+    d: dict = {}
+    gmaps = RC.maps_from_cfgs(cfgs, pair, None)
+    for _, regime, benches in SUPER:
+        for bench in benches:
+            if regime == "off":
+                d[f"{pair}/off/{bench}"] = R.analyze_off(bench, pair, gmaps)
+            else:
+                d[f"{pair}/on/{bench}"] = RC.analyze_think(bench, pair, RC.maps_from_cfgs(cfgs, pair, bench),
+                                                           examples=examples)
+    a, b = RC.split_pair(pair)
+    block = next((v for k, v in cfgs.items() if RC.split_pair(k) == (a, b)), {}) or {}
+    for method, kinds in block.items():
+        for kind, cfg in (kinds or {}).items():
+            if cfg:
+                task = kind.split(":", 1)[1] if kind.startswith("task:") else None
+                d[f"{pair}/card/{method}/{kind}"] = R.training_card(cfg, pair, task_bench=task)
+    return d
+
+
+def main(argv: list[str] | None = None) -> int:
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.patches import Patch
+
+    ap = argparse.ArgumentParser(prog="tools/plot_1013_p1.py")
+    ap.add_argument("--cfgs", required=True, help="cfg JSON {pair: {method: {generic: rc-.., task:<bench>: rc-..}}}")
+    ap.add_argument("--pair", default="1.7B-8B")
+    ap.add_argument("--examples", type=int, default=None, help="thinking on: first N items (default: common prefix)")
+    ap.add_argument("--out", required=True)
+    a = ap.parse_args(argv)
+    d = collect(json.loads(Path(a.cfgs).read_text()), a.pair, a.examples)
+    A, B = a.pair.split("-")
+
+    def card(method: str, key: str) -> dict:
+        return d.get(f"{a.pair}/card/{method.lower()}/{key}", {})
+
+    def train_note(task: str) -> str:
+        docs = next((card(m, f"task:{task}").get("stage1_docs") for m, _ in METHODS
+                     if card(m, f"task:{task}").get("stage1_docs")), None)
+        items = (card("kvlingo", f"task:{task}").get("task") or {}).get("distill_train_items")
+        parts = [f"{docs} docs" if docs else None, f"{items} items" if items else None]
+        return "task train: " + ", ".join(p for p in parts if p) if any(parts) else ""
+
+    fig, ax = plt.subplots(figsize=(34, 8.5))
+    x, ticks, ticklabels, group_mid, seps, super_spans = 0.0, [], [], [], [], []
+    w, gap = 0.82, 1.6
+    for si, (sname, regime, benches) in enumerate(SUPER):
+        s0 = x
+        for bench in benches:
+            e = d.get(f"{a.pair}/{regime}/{bench}")
+            if not e:
+                continue
+            rows = {(r["kind"], r.get("method")): r for r in e["rows"]}
+            task = TASK_OF.get(bench)
+            bars = [("native", None, f"{A} native", "white", 1.0)]
+            bars += [("generic", m, f"{m} generic", c, 1.0) for m, c in METHODS]
+            if task:
+                bars += [("task", m, f"{m} task", c, TASK_ALPHA) for m, c in METHODS]
+            bars += [("native", "B", f"{B} native", "black", 1.0)]
+            g0 = x
+            n = None
+            for kind, m, lab, color, alpha in bars:
+                key = ("native", None) if (kind == "native" and m is None) else (kind, m)
+                r = None
+                if kind == "native":
+                    r = next((rr for rr in e["rows"] if rr["arm"] == ("A" if m is None else "B")), None)
+                else:
+                    r = rows.get(key)
+                if r and isinstance(r.get("acc"), dict):
+                    acc = r["acc"]
+                    n = n or acc.get("n")
+                    ax.bar(x, acc["est"], width=w, color=color, alpha=alpha, edgecolor="black", linewidth=0.8,
+                           zorder=3)
+                    if alpha < 1:  # keep the outline fully opaque on the lighter task bars
+                        ax.bar(x, acc["est"], width=w, fill=False, edgecolor="black", linewidth=0.8, zorder=4)
+                    ax.errorbar(x, acc["est"], yerr=[[acc["est"] - acc["lo"]], [acc["hi"] - acc["est"]]],
+                                fmt="none", ecolor="black", elinewidth=1.0, capsize=2.5, zorder=5)
+                    print(f"{bench:28s} {lab:20s} acc={acc['est']:.3f} [{acc['lo']:.3f}, {acc['hi']:.3f}] "
+                          f"n={acc.get('n')} clusters={acc.get('clusters')}")
+                else:
+                    ax.text(x, 0.01, "pending", rotation=90, fontsize=6, ha="center", va="bottom", color="#777777")
+                ticks.append(x)
+                ticklabels.append(lab)
+                x += 1.0
+            label = f"{pretty(bench)}\nn={n} questions" if n else pretty(bench)
+            if task:
+                note = train_note(task)
+                label += f"\n{note}" if note else ""
+            group_mid.append(((g0 + x - 1) / 2, label))
+            x += gap
+        super_spans.append((s0 - 0.6, x - gap + 0.4, sname))
+        if si < len(SUPER) - 1:
+            seps.append(x - gap / 2 - 0.5)
+
+    for sx in seps:
+        ax.axvline(sx, color="#444444", linewidth=1.2, linestyle="--", zorder=1)
+    for s0, s1, sname in super_spans:
+        ax.text((s0 + s1) / 2, 1.035, sname, ha="center", va="bottom", fontsize=11, fontweight="bold",
+                transform=ax.get_xaxis_transform())
+    ax.set_xticks(ticks)
+    ax.set_xticklabels(ticklabels, rotation=90, fontsize=7)
+    for gx, lab in group_mid:
+        ax.text(gx, -0.30, lab, ha="center", va="top", fontsize=8.5, transform=ax.get_xaxis_transform())
+    ax.set_xlim(-1, x - gap + 0.5)
+    ax.set_ylim(0, 1.0)
+    ax.set_ylabel("accuracy (95% CI, bootstrap over documents)")
+    ax.yaxis.grid(True, color="#dddddd", linewidth=0.6, zorder=0)
+    ax.set_axisbelow(True)
+    for side in ("top", "right"):
+        ax.spines[side].set_visible(False)
+
+    gen = card("ridge", "generic")
+    s2 = card("kvlingo", "generic").get("stage2_seen") or card("heterofold", "generic").get("stage2_seen")
+    fig.suptitle(f"{A}→{B} KV-cache transfer: accuracy per benchmark (A = {A} alone, B = {B} alone)",
+                 fontsize=14, y=0.995)
+    sub = (f"Generic maps: FineWeb-Edu — stage 1: {gen.get('stage1_docs', 200)} train docs × 32,768 tokens "
+           f"(+32 selection docs); stage 2 (HeteroFold, KVLingo): up to 1,280 train docs × 1,024 tokens "
+           f"(+100 held-out){f'; KVLingo used {s2}' if s2 else ''}.   Reasoning-on n = questions scored so far "
+           f"(common prefix of all arms); task-specific maps are trained on each benchmark's own training split.")
+    fig.text(0.5, 0.955, sub, ha="center", fontsize=9.5, color="#333333")
+    handles = [Patch(facecolor="white", edgecolor="black", label=f"{A} native")]
+    handles += [Patch(facecolor=c, edgecolor="black", label=f"{m} (generic)") for m, c in METHODS]
+    handles += [Patch(facecolor=c, alpha=TASK_ALPHA, edgecolor="black", label=f"{m} (task-specific)")
+                for m, c in METHODS]
+    handles += [Patch(facecolor="black", edgecolor="black", label=f"{B} native")]
+    ax.legend(handles=handles, ncol=8, loc="upper center", bbox_to_anchor=(0.5, 1.11), frameon=False, fontsize=9)
+    fig.subplots_adjust(left=0.035, right=0.995, top=0.86, bottom=0.30)
+    Path(a.out).parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(a.out, dpi=130)
+    print(f"wrote {a.out}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
