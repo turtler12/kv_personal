@@ -157,7 +157,7 @@ def cmd_gold(a) -> None:
 
     def one(repo: str) -> dict[str, str]:
         its = by_repo[repo]
-        tag = "gold_runs/" + hashlib.sha256(repo.encode()).hexdigest()[:12]
+        tag = "gold_" + hashlib.sha256(repo.encode()).hexdigest()[:12]
         return run_pass_k(root, [{"namespace": it["id"], "completion": gold_body(root, it["meta"])} for it in its], tag)
 
     res: dict[str, str] = {}
