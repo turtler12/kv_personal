@@ -167,6 +167,23 @@ def cmd_gold(a) -> None:
             print(f"[gold] repos {i + 1}/{len(by_repo)}: {sum(v == 'Pass' for v in res.values())}/{len(res)} pass",
                   flush=True)
     n_all = sum(len(v) for v in by_repo.values())
+    # TimeOut under heavy parallel load is not "unscorable": re-run those once, few repos at a time
+    retry = defaultdict(list)
+    for repo, its in by_repo.items():
+        retry[repo] = [it for it in its if res.get(it["id"]) == "TimeOut"]
+    retry = {r: v for r, v in retry.items() if v}
+    if retry:
+        print(f"[gold] re-running {sum(map(len, retry.values()))} TimeOut items ({len(retry)} repos, "
+              f"{a.retry_workers} at a time)", flush=True)
+
+        def again(repo: str) -> dict[str, str]:
+            tag = "goldretry_" + hashlib.sha256(repo.encode()).hexdigest()[:12]
+            return run_pass_k(root, [{"namespace": it["id"], "completion": gold_body(root, it["meta"])}
+                                     for it in retry[repo]], tag)
+
+        with ThreadPoolExecutor(a.retry_workers) as ex:
+            for r in ex.map(again, sorted(retry)):
+                res.update({k: (v if v == "Pass" else f"{v} (retry)") for k, v in r.items()})
     scorable = sorted(k for k, v in res.items() if v == "Pass")
     (root / "deveval_scorable.json").write_text(json.dumps({"n_items": n_all, "n_scorable": len(scorable),
                                                             "results": res, "scorable": scorable}, indent=1))
@@ -402,6 +419,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--batch", type=int, default=4)
     ap.add_argument("--device", default="cuda:0")
     ap.add_argument("--workers", type=int, default=32)
+    ap.add_argument("--retry-workers", type=int, default=8)
     ap.add_argument("--judge", default="32B")
     ap.add_argument("--judge-model", default="google/gemini-2.5-flash")
     a = ap.parse_args(argv)
