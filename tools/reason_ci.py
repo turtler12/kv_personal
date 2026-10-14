@@ -593,7 +593,8 @@ def render(res: dict, *, title_level: str = "####") -> list[str]:
 
 def gate_line(res: dict) -> str:
     if res.get("gate") == "pending" or res.get("status") != "ok":
-        return f"{res['bench']:28s} {res['pair']}  pending ({res.get('status')})"
+        st = res.get("status", "pending")
+        return f"{res['bench']:28s} {res['pair']}  " + (st if st.startswith("pending") else f"pending ({st})")
     return (f"{res['bench']:28s} {res['pair']}  B − A = {_s(res['b_minus_a'])}  {n_label(res)}, {res['clusters']} "
             f"{res['noun']}  → {res['gate']}")
 
