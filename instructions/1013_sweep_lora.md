@@ -1,6 +1,6 @@
-# 1013 sweep — addendum: matched LoRA control for the task-specific maps (thinking on)
+# 1013 sweep — addendum: matched LoRA comparison arm for the task-specific maps (thinking on)
 
-For the agent running `instructions/1013_sweep.md`. This adds **one control arm per task benchmark** to P1
+For the agent running `instructions/1013_sweep.md`. This adds **one comparison arm per task benchmark** to P1
 (1.7B→8B). Nothing in the existing plan changes. Read this whole file before queueing anything.
 
 ## Why
@@ -10,20 +10,21 @@ For the agent running `instructions/1013_sweep.md`. This adds **one control arm 
 - BAMBOO .88 vs .80;
 - LongBench2 .33 vs .21.
 
-But the task maps were trained on the 8B's traces for that task. The obvious question is whether we need the cache
-transfer at all, or whether the 1.7B tuned on the same traces does as well. The 10-10 runs answered this only on
-ZebraLogic and a few long-context tasks, before the sweep's recipe existed (`reports/1010_big_picture.md` §9c–d):
-- ZebraLogic: map-only .750 vs LoRA r3 .690, a significant difference.
-- LongHealth and LongProc: the LoRA beat the maps.
+The task maps were trained on the 8B's traces for that task. A natural point of COMPARISON is the 1.7B tuned on the
+same traces. The LoRA arm is a reference point, not a test that transfer must pass. The 10-10 runs had this comparison
+only on ZebraLogic and a few long-context tasks, before the sweep's recipe existed (`reports/1010_big_picture.md`
+§9c–d):
+- ZebraLogic: map-only .750 vs LoRA r3 .690.
+- LongHealth and LongProc: the LoRA was higher.
 
-The sweep needs the same control under **its** recipe, so the comparison is fair.
+The sweep should report the same comparison under **its** recipe, so the numbers sit side by side fairly.
 
 ## The arm: `A + LoRA (task)` — the 1.7B, LoRA-tuned on the same traces, generating ALONE
 
 **Matched to the KVLingo task map field by field.** The only difference is where the trainable parameters live (a
 LoRA on A's weights instead of a map adapter) and therefore who reads the document (A natively).
 
-| field | KVLingo task map (existing) | LoRA control (new) |
+| field | KVLingo task map (existing) | LoRA comparison arm (new) |
 |---|---|---|
 | training items | `kvt.task_stage2.load_trace_items(bench, "train", …)` | the **identical** list, same seeded order |
 | val items (early stopping) | `load_trace_items(bench, "val", …)` | identical |
@@ -94,11 +95,19 @@ LoRA on A's weights instead of a map adapter) and therefore who reads the docume
 - `KVLingo task − LoRA r32`
 - `LoRA r3 − A`
 
-**Reading rule:** transfer "really helps" on a benchmark only if **map − LoRA** has a CI that excludes 0 for the
-parameter-matched rank 3. Ties are ties (winning = clearly winning). If a map beats rank 3 but not rank 32, say so.
+**How to read it (important):**
+- **Whether transfer helps is judged against the small model alone (A), as in the rest of the report:** task map − A,
+  with its CI. The LoRA arm doesn't change that verdict.
+- **Don't conclude or imply that transfer "doesn't help" or is "unnecessary"** because the LoRA arm also beats A, or
+  ties or beats the map.
+  - Both can help at once. Task-tuning the small model and transferring to the big model are different things, with
+    different costs and uses.
+  - "Task map > A and LoRA > A" is a perfectly good outcome; report it as such.
+- **Report map − LoRA (rank 3 and rank 32) as a descriptive comparison:** a number with its CI, ties as ties. No
+  verdict about transfer.
 
 **Flag LongHealth, BAMBOO and LongBench2 as tiny-data** for the LoRA arms too. Their val sets are 2–4 documents, so
 early stopping there is weak for both arms.
 
-**Not needed:** a generic (FineWeb) LoRA control. On FineWeb, a data-matched LoRA barely moves the 1.7B (10-10 §9a),
+**Not needed:** a generic (FineWeb) LoRA arm. On FineWeb, a data-matched LoRA barely moves the 1.7B (10-10 §9a),
 and the generic maps are compared against A directly.
