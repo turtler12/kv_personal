@@ -9,6 +9,11 @@ B; B runs doc[L-cont:L] on the mapped cache (student). Teacher = B's native logi
 doc[:L]). KL(teacher || student) over the full vocab, averaged over the cont positions (kvt.distill.full_forward_kl).
 Reference row "A alone": KL(B || A) with both models reading doc[:L] natively.
 
+With --local-window W the tool also scores how much each continuation token DEPENDS ON DISTANT CONTEXT:
+dep_i = KL(B on doc[:L] || B on only the W tokens before the continuation) per position, and writes per-position
+arrays (dep, and the mapped KL per mapper) to <out>.npz, so far-context-weighted KLs can be computed offline
+(e.g. the mapped KL averaged over the top-10% most context-dependent positions).
+
     python tools/heldout_kl.py --prefill 1.7B --decode 4B --docs longctx_heldout.json \\
         --lengths 1024 4096 16384 32768 --mapper kv_d200=/path/a.safetensors --mapper hf_d50=/path/b.safetensors \\
         --out kl_1.7B-4B.json
@@ -45,7 +50,15 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--mapper", action="append", default=[], help="name=path (repeatable)")
     ap.add_argument("--out", required=True)
     ap.add_argument("--device", default="cuda:0")
+    ap.add_argument("--local-window", type=int, default=0, help="score far-context dependency (0 = off)")
     a = ap.parse_args(argv)
+    import numpy as np
+
+    def per_pos_kl(t: torch.Tensor, s: torch.Tensor) -> torch.Tensor:
+        tp = torch.log_softmax(t.float(), -1)
+        return (tp.exp() * (tp - torch.log_softmax(s.float(), -1))).sum(-1)
+
+    pos: dict[str, np.ndarray] = {}
 
     docs = [d["ids"] for d in json.loads(Path(a.docs).read_text())["docs"]][: a.n_docs]
     short = [i for i, d in enumerate(docs) if len(d) < max(a.lengths)]
@@ -70,6 +83,10 @@ def main(argv: list[str] | None = None) -> int:
                 s = src(input_ids=ids(d[:L]), use_cache=False, logits_to_keep=c).logits[0]
                 out["A alone"][str(L)].append(float(full_forward_kl(t, s.to(t.device))))
                 teacher[(i, L)] = t.to("cpu", torch.bfloat16)
+                if a.local_window:
+                    loc = dst(input_ids=ids(d[L - c - a.local_window: L]), use_cache=False, logits_to_keep=c).logits[0]
+                    pos[f"dep|{i}|{L}"] = per_pos_kl(t, loc).cpu().numpy()
+                    pos[f"A alone|{i}|{L}"] = per_pos_kl(t, s.to(t.device)).cpu().numpy()
     print(f"[heldout_kl] teacher + A-alone for {len(docs)} docs x {a.lengths}: {time.time() - t0:.0f}s", flush=True)
 
     for spec in a.mapper:
@@ -86,7 +103,10 @@ def main(argv: list[str] | None = None) -> int:
                     del cache
                     s = decode_boundary(dst, ids(d[L - c: L]), bridged).logits[0]
                     del bridged
-                    res[str(L)].append(float(full_forward_kl(teacher[(i, L)].to(a.device), s)))
+                    kl = per_pos_kl(teacher[(i, L)].to(a.device), s)
+                    res[str(L)].append(float(kl.mean()))
+                    if a.local_window:
+                        pos[f"{name}|{i}|{L}"] = kl.cpu().numpy()
         out[name] = res
         del art
         torch.cuda.empty_cache()
@@ -94,6 +114,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"[heldout_kl] {name}: {means}  ({time.time() - t0:.0f}s)", flush=True)
         Path(a.out).write_text(json.dumps({"prefill": a.prefill, "decode": a.decode, "cont": c,
                                            "lengths": a.lengths, "n_docs": len(docs), "kl": out}, indent=1))
+        if a.local_window:
+            np.savez(Path(a.out).with_suffix(".npz"), **pos)
     return 0
 
 
