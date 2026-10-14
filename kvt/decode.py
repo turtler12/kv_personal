@@ -64,8 +64,16 @@ def decode_boundary(model: Any, boundary: Any, legacy_cache: Any) -> Any:
     owned = isinstance(legacy_cache, list)
     legacy = to_legacy_cache(legacy_cache)
     prefix_length = int(legacy[0][0].shape[2])
+    # Each cache layer goes to ITS decoder layer's device, not uniformly to the boundary
+    # device: a sharded model (device_map over several GPUs) concatenates decode updates
+    # on the layer's own device. Single-device models: identical to the old behavior.
+    layer_modules = model.model.layers
     device_legacy = tuple(
-        (key.to(device=boundary.device), value.to(device=boundary.device)) for key, value in legacy
+        (
+            key.to(device=next(layer_modules[index].parameters()).device),
+            value.to(device=next(layer_modules[index].parameters()).device),
+        )
+        for index, (key, value) in enumerate(legacy)
     )
     cache = create_dynamic_cache(device_legacy)
     del legacy, device_legacy

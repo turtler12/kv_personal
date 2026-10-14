@@ -121,11 +121,24 @@ def bridge_cache(
             out = renorm_keys(decode_model, [(l.keys, l.values) for l in mapped], positions, target_rope)
         else:
             out = tuple((layer.keys, layer.values) for layer in mapped)
-        return tuple((k.to(out_dtype), v.to(out_dtype)) for k, v in out)
+        return _per_layer_devices(decode_model, tuple((k.to(out_dtype), v.to(out_dtype)) for k, v in out))
     if bridge == "direct":
         copied = nearest_layer_copy(source, decode_model.config.num_hidden_layers)
-        return tuple((layer.keys, layer.values) for layer in copied)
+        return _per_layer_devices(decode_model, tuple((layer.keys, layer.values) for layer in copied))
     raise ValueError(f"unknown bridge {bridge!r}")  # pragma: no cover - guarded by typing
+
+
+def _per_layer_devices(decode_model: Any, cache: tuple) -> tuple:
+    """Move each cache layer to its decoder layer's own device (sharded models place
+    layer blocks on different GPUs; DynamicCache.update concatenates on the layer's device).
+    Single-device models: every move is a no-op."""
+
+    layers = decode_model.model.layers
+    out = []
+    for index, (keys, values) in enumerate(cache):
+        device = next(layers[index].parameters()).device
+        out.append((keys.to(device), values.to(device)))
+    return tuple(out)
 
 
 def _module_param(module: Any, name: str) -> Any:
