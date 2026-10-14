@@ -11,6 +11,8 @@ Reference rows: "B native" (B's own haystack cache: the ceiling) and "A alone" (
 Planted mode measures PURE recall: R records " [code KEY: v1 v2 v3 v4]" (KEY and the v's random common words,
 unpredictable) are spliced into the haystack at the relative depths; each probe appends "\n[code KEY:" and scores
 B's log p of the value tokens " v1 v2 v3 v4]" -- no eval data, a different template from the needle benchmarks.
+--mode question: the same, but retrieval by a REWORDED question (semantic match, not exact-prefix copy): records
+" The ATTR of KEY is v1 v2." and the probe "\nQuestion: What is the ATTR of KEY?\nAnswer:" scoring " v1 v2".
 
     python tools/copy_probe.py --prefill 1.7B --decode 4B --docs longctx_heldout.json --lengths 8192 16384 32768 \\
         --depths 0.05 0.25 0.5 0.75 0.95 --mapper kv=/path/a.safetensors --out probe_1.7B-4B.json
@@ -46,7 +48,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--depths", type=float, nargs="+", default=[0.05, 0.25, 0.5, 0.75, 0.95])
     ap.add_argument("--span", type=int, default=32)
     ap.add_argument("--cue", type=int, default=8)
-    ap.add_argument("--mode", choices=["natural", "planted"], default="natural")
+    ap.add_argument("--mode", choices=["natural", "planted", "question"], default="natural")
     ap.add_argument("--mapper", action="append", default=[], help="name=path (repeatable)")
     ap.add_argument("--mapper-glob", default=None, help="glob of mapper files; name = file stem")
     ap.add_argument("--no-refs", action="store_true", help="skip the B-native / A-alone reference rows")
@@ -79,13 +81,20 @@ def main(argv: list[str] | None = None) -> int:
             hay = d[: L - S]
             spans = [hay[int(p * (len(hay) - S)): int(p * (len(hay) - S)) + S] for p in a.depths]
             return hay, [(sp, C) for sp in spans]
-        rng = random.Random(f"planted-{L}-{d[0]}-{d[1]}-{d[2]}")
+        rng = random.Random(f"{a.mode}-{L}-{d[0]}-{d[1]}-{d[2]}")
         recs = []
-        for _ in a.depths:
-            key, vals = rng.choice(words), [rng.choice(words) for _ in range(4)]
-            recs.append((tok.encode(f" [code {key}: " + " ".join(vals) + "]", add_special_tokens=False),
-                         tok.encode(f"\n[code {key}:", add_special_tokens=False),
-                         tok.encode(" " + " ".join(vals) + "]", add_special_tokens=False)))
+        attrs = ("password", "codename", "motto", "signal", "keyword")
+        for j, _ in enumerate(a.depths):
+            if a.mode == "planted":
+                key, vals = rng.choice(words), [rng.choice(words) for _ in range(4)]
+                recs.append((tok.encode(f" [code {key}: " + " ".join(vals) + "]", add_special_tokens=False),
+                             tok.encode(f"\n[code {key}:", add_special_tokens=False),
+                             tok.encode(" " + " ".join(vals) + "]", add_special_tokens=False)))
+            else:
+                key, vals, attr = rng.choice(words), [rng.choice(words) for _ in range(2)], attrs[j % len(attrs)]
+                recs.append((tok.encode(f" The {attr} of {key} is " + " ".join(vals) + ".", add_special_tokens=False),
+                             tok.encode(f"\nQuestion: What is the {attr} of {key}?\nAnswer:", add_special_tokens=False),
+                             tok.encode(" " + " ".join(vals), add_special_tokens=False)))
         budget = L - sum(len(r[0]) for r in recs) - max(len(r[1]) + len(r[2]) for r in recs)
         body, hay, prev = d[:budget], [], 0
         for p, (rec, _, _) in zip(a.depths, recs):
