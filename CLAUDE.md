@@ -72,10 +72,18 @@ A **run** = method + BASE fit + optional LEARNED stage, all fields explicit:
 | class | fields |
 |---|---|
 | `BaseFit` | `corpus` (`fineweb` \| `domain:<pool>` \| `evalmatched:<corpus>`), `n_train`, `n_select`, `context_len`, `stride`, `draw_len` (0 = docs reach `context_len`; N = docs reach N, truncated), `scan_limit`, `extra_pool`, `reseed`, `chat_wrap`, `dedupe`; `samples` = n_train × ⌈context_len/stride⌉ |
-| `CalibStage` (HeteroFold) | `n_train`, `n_heldout`, `context_len`, `epochs`, `rank`, `tail_window`, `lr`, `weight_decay`, `grad_clip`, `init_std`, KL/out weights, `value_eps` |
-| `DistillStage` (KVLingo) | `n_train`, `n_heldout`, `context_len`, `draw_len`, `steps`, `rank`, `continuation`, `eff_batch`, `lr`, … , loss weights; `passes_per_doc` = steps × eff_batch / n_train |
+| `CalibStage` (HeteroFold) | `n_train`, `n_heldout`, `context_len`, `epochs`, `rank`, `tail_window`, `lr`, `weight_decay`, `grad_clip`, `init_std`, KL/out weights, `value_eps`; `stopping` (`fixed_best` \| `early_stop`), `es_patience`, `es_min_delta`, `es_eval_every`, `es_continuation` |
+| `DistillStage` (KVLingo) | `n_train`, `n_heldout`, `context_len`, `draw_len`, `steps`, `rank`, `continuation`, `eff_batch`, `lr`, … , loss weights; `passes_per_doc` = steps × eff_batch / n_train; `lr_schedule` (`cosine` \| `constant`), `stopping`, `es_patience`, `es_min_delta` (early stop uses `eval_every`) |
 | `RunConfig` | `method` (`ridge` \| `rwridge` \| `heterofold` \| `ridge_distill`), `base`, `learned`, `ridge_lambda`, `k_candidates`, `kv_nu`, `kv_center_ridge`, `store_tag`, `seed` (None = unseeded, all legacy runs; set it for new runs) |
 
+* **Stage-2 stopping.** `stopping="fixed_best"` (default; every run before 2026-10-14): train the full budget, keep the
+  best checkpoint (KVLingo: held-out final-logit KL; HeteroFold: per-layer held-out attention loss). `"early_stop"`
+  (the canonical choice from 2026-10-14; `kvt/early_stop.py`): check the END-TO-END held-out continuation KL (B's
+  next-token KL through the mapped cache on the held-out docs; step 0 = the stage-1 map is a candidate) every
+  `eval_every` steps (KVLingo) / `es_eval_every` per-layer steps (HeteroFold), stop after `es_patience` checks without
+  a new best, keep the best; KVLingo then requires `lr_schedule="constant"`. HeteroFold trains to the cap and selects
+  the whole-map step afterwards (same pick as online stopping). New fields equal to their defaults are not hashed, so
+  old run hashes are unchanged. Never rank methods or configs by held-out KL — it selects a checkpoint within a run.
 * `rc.slug()` — the human name, every knob visible, e.g.
   `heterofold · fineweb n200+6 L16384 s16 scan160000 · calib n200+25 L1024 ep4 rank16 tail64`.
   Use slugs (not legacy ids) in reports, tables and plots.
@@ -187,6 +195,11 @@ teacher-logit memo for KVLingo distillation (`KVT_TEACHER_MEMO_GB`, default 24; 
 
 ---------------------------------------------------------------------------------------------------------------------
 ## 8. Benchmarks and arms (`kvt/benchmarks/`, `kvt/evaluate_benchmark.py`)
+
+**Canonical benchmarks and eval sets: `BENCHMARKS.md`** (prompts, splits, eval-set selection, scoring, reasoning
+on/off). Current canonical long-QA ids: `quality_d50q10`, `contractnli_d50q10`, `bamboo_paperqa_16k`, `longbench2_28k`,
+LongHealth test patients (`longhealth_test`); every document ≤ 32,768 tokens, never truncated. The 2026-10-14 sweep plan:
+`instructions/1013_sweep.md` (code prep: `instructions/1013_code.md`).
 
 Short QA (HellaSwag, PIQA, ARC; option-text continuation, mean token NLL) and long QA (QuALITY, ContractNLI,
 LongHealth, BAMBOO; `--option-format letters`, `--transfer-split ctx`: A prefills the document, B processes the

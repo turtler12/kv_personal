@@ -29,6 +29,41 @@ prompt; only ARC wraps it in `Question: … ⏎Answer:`. ARC-Easy is registered 
 | 3. option score | **Mean** token NLL over the option's tokens: sum of `−log p(t_i)` ÷ n. Length-normalised, so long options are not penalised for having more tokens. |
 | 4. prediction | `argmin` of the option scores, i.e. the option with the lowest mean NLL. `correct = (predicted == label)`; accuracy = mean over rows. |
 
+## Short QA, reasoning on
+
+| benchmark | what it tests | example question | original dataset | eval set | options | prompt length (Qwen3 tokens: min / median / max) |
+|---|---|---|---|---|---|---|
+| **ZebraLogic** (`zebralogic`, `WildEval/ZebraLogic` config `mc_mode`, test parquet, rev 0a473f5a; Lin et al., 2025) | logic-grid ("zebra") puzzles: N houses × M attributes plus clues; one question about the unique solution. Short input, long reasoning | What is Smoothie of the person who lives in House 5? (6×3 puzzle)<br>**Answer: D.** lime | **test only**: 3,259 questions over 991 puzzles, 25 grid sizes 2×2 … 6×6 | puzzles of the 12 Medium + Large sizes (3×4, 3×5, 3×6, 4×3, 4×4, 4×5, 4×6, 5×2, 5×3, 5×4, 6×2, 6×3), **one question per puzzle** (the question with the smallest hash of its id) → 474 items, in hash order; the eval scores the **first 200** | 3–6 options, A–F (3: 120, 4: 160, 5: 119, 6: 75 of the 474) | 232 / 357 / 547 |
+
+Training items for task-specific maps (`zebralogic_train`): one question per puzzle from the sizes NOT in the eval
+buckets (Small 2×2…2×6, 3×2, 3×3, 4×2 and X-Large 5×5, 5×6, 6×4, 6×5, 6×6) → 517 items, disjoint from every eval puzzle.
+
+**Prompt, exactly as fed to the model** (Qwen3 chat template, thinking on):
+```
+<|im_start|>user
+Solve the following logic puzzle.
+
+There are 6 houses, numbered 1 to 6 from left to right, as seen from across the street. Each house is occupied by a different person. …
+## Clues:
+1. The person's child is named Fred and the Desert smoothie lover are next to each other.
+…
+
+Question: What is Smoothie of the person who lives in House 5?
+A. watermelon
+B. blueberry
+C. dragonfruit
+D. lime            ✔
+E. cherry
+F. desert
+
+Answer with the letter of the correct option, in the form "Answer: X".<|im_end|>
+<|im_start|>assistant
+```
+In the transfer arm the puzzle (everything up to and including the clues) is the prefill span; B runs the question,
+options and instruction. **Scoring** is the reasoning-on scoring of the long-QA section below (sampled at temperature
+0.6 / top-p 0.95 / top-k 20, one sample, outcome classes correct / wrong / unparseable / looped / out_of_budget), with a
+**8,192-token** budget and letters A–J accepted.
+
 ## Long QA, reasoning off
 
 All are multiple choice over a long document, in the **lettered** format (cache name `<bench>_abcd`):
@@ -43,8 +78,11 @@ one context prefill (the document's KV cache is computed once and reused).
 | QuALITY | `quality_d50q10` | **50 documents × 10 questions = 500** | twice the independent documents of the old selection at the same question count; every document weighs the same |
 | ContractNLI | `contractnli_d50q10` | **50 documents × 10 questions = 500** | same |
 | BAMBOO PaperQA-16k | `bamboo_paperqa_16k` | **all 84 questions** (22 papers) | only 84 clean rows exist, 1–5 per paper |
-| LongHealth | `longhealth` | **all 400 questions** (20 patients × 20) | the dataset has only 20 patients |
+| LongHealth | `longhealth_test` (to be registered by the 1013 sweep) | **the 10 TEST patients' 200 questions** of one fixed patient split (8 train / 2 val / 10 test; patients ordered by sha256 of `"longhealth-split-v1\0" + patient_id`) | no native split exists; the train/val patients are reserved for task-specific training (`longhealth` = all 400, used by older runs) |
 | LongBench v2 ≤28k | `longbench2_28k` | **all 97 questions** (96 documents) | only 97 of 503 questions fit the 28k-token cap |
+
+**Document length rule (all eval and training data):** every document a model reads is ≤ 32,768 Qwen3 tokens and is
+never truncated.
 
 **50 × 10 selection** (`with_doc_sampling` → `_sampled_documents` in `kvt/benchmarks/spec.py`; registered in
 `kvt/benchmarks/doc_sampled.py`): documents are ordered by a hash of (namespace, document); documents with fewer than
@@ -67,12 +105,15 @@ eligible, and all eval documents fit the 32k window as they are (longest: 12,182
 cap on QuALITY articles, which no eval article reaches. BAMBOO's `16k` file is length-bounded by its authors
 (4k–16k-token papers); our only BAMBOO filter is dropping malformed rows.
 
-| benchmark | what it tests | example question | original splits (train / val / test) | sampled from | eval set: questions (docs) | options | document length (Qwen3 tokens, eval docs: min / median / max) | questions per document (full split: min / median / max) |
+| benchmark | what it tests | example question | original dataset (train / val / test: questions / documents) | sampled from | eval set: questions (docs) | options | document length (Qwen3 tokens, eval docs: min / median / max) | questions per document (full split: min / median / max) |
 |---|---|---|---|---|---|---|---|---|
 | **QuALITY** (`quality_d50q10`, `tasksource/QuALITY`; Pang et al., NAACL 2022) | reading comprehension of long fiction and articles (mostly Project Gutenberg sci-fi short stories); questions written by annotators who read the whole text, many not answerable by skimming | What path did the ship Cleopatra take during the story?<br>**Answer: A.** Cleopatra Fleet Base - Tethys - 40 Eridani C II - hyper-space | 2,523 questions / 150 articles · 2,086 / 115 · none in this mirror (original test labels hidden) | validation | 500 (50 × 10) | 4 (chance .25) | 2,412 / 6,655 / 8,204 | 13 / 18 / 20 |
 | **ContractNLI** (`contractnli_d50q10`, `kiddothe2b/contract-nli` config `contractnli_b`; Koreeda & Manning, EMNLP Findings 2021) | document-level NLI over real NDAs from SEC EDGAR: the same 17 lawyer-written hypotheses per contract, each entailed / contradicted / not mentioned | Hypothesis: *Receiving Party may share some Confidential Information with some third-parties (including consultants, agents and professional advisors).* Question: According to the contract, is the hypothesis true?<br>**Answer: B.** Yes | 7,191 pairs / 423 contracts · 1,037 / 61 · 2,091 / 122 | test | 500 (50 × 10) | 3: `No` / `Yes` / `Not mentioned` (chance .33; labels imbalanced, test split 46% Yes / 43% Not mentioned / 11% No) | 333 / 1,915 / 7,809 | 17 / 17 / 34 (always the same 17 hypotheses; 34 = a contract whose text appears twice in the split) |
-| **BAMBOO PaperQA-16k** (`bamboo_paperqa_16k`, GitHub `RUCAIBox/BAMBOO`, not on the HF Hub; Dong et al., LREC-COLING 2024) | human-written questions about NLP research papers, from the BAMBOO long-context suite (its QA task; the suite also has MeetingQA, hallucination detection, sorting, prediction and code tasks) | How do models trained on a combination of synthetic and curated data perform compared to other models in Icelandic error correction task?<br>**Answer: B.** Perform well | **no train/val/test**: one 100-row file per task × length (`paperqa_16k.jsonl` = papers of 4k–16k tokens); 84 rows / 22 papers survive cleaning (exactly 4 options and one A–D answer) | the whole cleaned file | 84 (22), all of it | 4 (chance .25) | 5,500 / 6,600 / 12,182 | 1 / 4 / 5 (one paper has a single question) |
-| **LongBench v2 ≤28k** (`longbench2_28k`, `THUDM/LongBench-v2` rev 2b48e494; Bai et al., 2024) | hard 4-option questions over long real documents (single- and multi-document QA, agent/dialogue history, user guides, tables, code); human experts 54%, best frontier model 63%. Kept: every question whose **whole** prefill span (all documents of a multi-document item are one concatenated context) is ≤ 28,000 Qwen3 tokens, so nothing is truncated in the 32k window. 11 sub-domains: Academic 32, Legal 17, Multi-news 12, Governmental 11, Agent history 8, User guide 5, Financial 5, Literary 4, other 3; difficulty easy 34 / hard 63 (all in LongBench's "short" bucket) | Which of the following is true about the tasks that Beijing Municipal Government plans to do? (Governmental)<br>**Answer: A.** The Beijing Municipal Government will focus on working in eleven primary areas, including economy, technology, … | **no train/val/test**: one 503-question `train` file | the whole length-filtered set | 97 (96), all of it | 4 (chance .25; answers A/B/C/D = 16/21/34/26, majority .35) | 9,978 / 19,149 / 27,465 | 1 / 1 / 2 |
+| **BAMBOO PaperQA-16k** (`bamboo_paperqa_16k`, GitHub `RUCAIBox/BAMBOO`, not on the HF Hub; Dong et al., LREC-COLING 2024) | human-written questions about NLP research papers, from the BAMBOO long-context suite (its QA task; the suite also has MeetingQA, hallucination detection, sorting, prediction and code tasks) | How do models trained on a combination of synthetic and curated data perform compared to other models in Icelandic error correction task?<br>**Answer: B.** Perform well | **no train/val/test**: one 100-row file per task × length (`paperqa_16k.jsonl`: 100 questions on papers of 4k–16k tokens); 84 questions / 22 papers survive cleaning (exactly 4 options and one A–D answer) | the whole cleaned file | 84 (22), all of it | 4 (chance .25) | 5,500 / 6,600 / 12,182 | 1 / 4 / 5 (one paper has a single question) |
+| **LongHealth** (`longhealth`, `HaimingW/ptb-longhealth` mirror rev 87527ac6, test split; Adams et al., 2024) | clinical reading comprehension over long fictional patient records (discharge letters, lab tables, reports); the prefill span is a fixed instruction header + the patient's whole record, identical for all of that patient's questions | After the detection of Aspergillus, for how long was Mr. Carter recommended to continue antifungal therapy?<br>**Answer: B.** 4-6 weeks | **test only**: 400 questions / 20 patients (no train or validation split; every patient is evaluated) | the whole test split | 400 (20), all of it | 5 (chance .20; answers A–E = 57/103/120/74/46, majority .30) | 10,033 / 11,584 / 13,224 | 20 / 20 / 20 |
+| **LongBench v2 ≤28k** (`longbench2_28k`, `THUDM/LongBench-v2` rev 2b48e494; Bai et al., 2024) | hard 4-option questions over long real documents (single- and multi-document QA, agent/dialogue history, user guides, tables, code); human experts 54%, best frontier model 63%. Kept: every question whose **whole** prefill span (all documents of a multi-document item are one concatenated context) is ≤ 28,000 Qwen3 tokens, so nothing is truncated in the 32k window. 11 sub-domains: Academic 32, Legal 17, Multi-news 12, Governmental 11, Agent history 8, User guide 5, Financial 5, Literary 4, other 3; difficulty easy 34 / hard 63 (all in LongBench's "short" bucket) | Which of the following is true about the tasks that Beijing Municipal Government plans to do? (Governmental)<br>**Answer: A.** The Beijing Municipal Government will focus on working in eleven primary areas, including economy, technology, … | **no train/val/test**: one `train` file of 503 questions / 446 distinct documents | the whole length-filtered set | 97 (96), all of it | 4 (chance .25; answers A/B/C/D = 16/21/34/26, majority .35) | 9,978 / 19,149 / 27,465 | 1 / 1 / 2 |
+
+LongHealth's prefill span opens with: "You are a medical expert assistant analyzing clinical documents. Read the patient case carefully and answer the multiple-choice question by selecting exactly one option (A, B, C, D, or E)." followed by the record; the tail is "Question: … / A. … E. / Answer:" like the others.
 
 **Examples, exactly as fed to the model** (row 1 of each eval set; `…` = document text cut here for display, ✔ = gold).
 The document goes first, then the question, options and cue:
