@@ -172,6 +172,29 @@ Checkpoints/results go under `results/qwen72b-source-sweep-20261015/` with the r
 `docs/EXPERIMENT_PROGRESS.md`; every map's selection JSON, digests, seeds and git SHA recorded; nothing deleted,
 failed comparisons archived with the reason (rule 8 / progress-doc discipline).
 
+## 8b. 1-DAY FAST TRACK (owner decision 2026-10-14: the 5-day budget is cut to 1 day)
+
+The long poles are all 72B-bound (only hannah/nipun can host B): (1) generation-regime natives, (2) five
+distills, (3) per-source generation transfer evals, (4) task maps. Cuts, in priority order:
+
+1. **No task-specific maps** (§5 deferred). Generic maps decide the source; task maps sharpen the winner later.
+2. **Sources 5 → 3: 1.5B, 7B, 14B** (speedup spread ~48×/10×/5×; 3B ≈ 1.5B, 32B's ~2.2× ceiling is a weak win).
+3. **Letters (no-generation) mode is primary** for the full grid — logit-scored, minutes per bench. Generation
+   regime only on the 2 benches with the largest off-mode transfer gap, **n = 50**, arms B / Bq / A→B.
+4. **Natives run concurrently with capture/fitting** from hour 0 (they never need the mapper).
+5. **Timing: 2 lengths (4k, 32k) × 10 reps**, ~1 h.
+
+| hours | hannah (4×H100) | nipun (4×H100) | megha / david / lily |
+|---|---|---|---|
+| 0–3 | code smoke; B-side capture 200×32k (shared by all sources) | B natives, letters, all benches | A natives (3 sources), A captures, tok-gate |
+| 3–9 | distill 1.5B→72B + 7B→72B (two 2-GPU B instances) | distill 14B→72B; Bq natives; B gen n=50 × 2 benches | ridge fits (3 × ~10 min), analysis prep |
+| 9–16 | transfer evals, letters (all benches × 3 sources) | transfer evals, gen n=50 (2 benches × 3 sources) | plots |
+| 16–20 | timing sweep (fixed allocation) | overflow / retries | report + bootstrap CIs |
+
+Accepted losses: pilot-grade generation CIs (n=50, 2 benches), no 3B/32B frontier points, no ablations
+(one pre-registered recipe), task maps deferred. Deliverable unchanged: best source + accuracy table + TTFT
+speedup. If a distill exceeds ~5 h, fall back to its ridge map for the eval wave and flag it.
+
 ## 9. Risks / open questions
 
 1. **Which 72B** — defaulting to Qwen2.5-72B-Instruct; confirm. (Qwen3 dense has no 72B; Qwen3-VL-72B would be a
