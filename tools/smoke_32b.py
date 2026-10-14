@@ -77,7 +77,8 @@ def reset_peak(dev: Any) -> None:
     import torch
 
     if torch.cuda.is_available() and str(dev).startswith("cuda"):
-        torch.cuda.reset_peak_memory_stats(dev)
+        torch.empty(1, device=dev)  # the allocator must be initialised (else "Invalid device argument")
+        torch.cuda.reset_peak_memory_stats(torch.device(dev))
 
 
 # ------------------------------------------------------------------------------------------------- stub maps
