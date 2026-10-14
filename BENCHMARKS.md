@@ -280,6 +280,67 @@ Answer:                                       <- reasoning off (then the letter 
 Think it through, then answer with the letter of the correct option, in the form "Answer: X".   <- reasoning on
 ```
 
+## Generation, reasoning off: code (DevEval) and summarization (QMSum)
+
+These test whether the decoding model can USE the transferred context to *write* something correct, not just pick an
+option. Both split cleanly into **context** (prefilled by the small model; the only part that is transferred) and
+**question** (read natively by the big model, which then generates). Thinking off (Qwen3 chat template with the empty
+think block). Sweep spec: `instructions/1014_code_summ.md`.
+
+| benchmark | what it tests | context (prefilled, transferred) | question (big model, native) | output and score | eval set (canonical) | clusters |
+|---|---|---|---|---|---|---|
+| **DevEval** (`deveval`; data `seketeam/DevEval` GitHub `data.tar.gz` + `LJ0815/DevEval` HF `Source_Code.tar.gz`; Li et al., 2024; CC-BY-4.0 per HF tag) | repository-level code generation: write the body of a real function from 115 PyPI repositories, given the code above it in its file | the target's file above the target function, fenced as Python | "Please complete the `<f>` function based on the code above." + the signature and docstring (requirement) + "Completed code:" | the function body (taken from the reply's code block; signature/docstring dropped), inserted at the reference position; **pass@1** = all of the item's own repository tests pass (DevEval `pass_k.py`, `python setup.py pytest`) | **scorable** items only (the reference body passes its tests in our harness; the set is computed once and frozen), context ≤ 28,000 tokens; repositories in a fixed hash order, **at most 10 items per repository**, until 500 items | repositories |
+| **QMSum** (`qmsum`; original release `Yale-LILY/QMSum` GitHub, commit `83d7768c`, `data/ALL/{train,val,test}`; Zhong et al., 2021; MIT) | query-focused meeting summarization (product, academic and parliamentary meetings) | the meeting transcript (`speaker: utterance` lines) | "Answer the following query about the meeting above in about 80 words." + `Query: <query>` | a ~80-word answer; **key-fact recall**: key facts extracted once from the reference answer by Gemini 2.5 Flash (OpenRouter, temperature 0) and frozen; the judge marks which facts the answer states; per-item recall = supported / total, averaged | all **test** queries whose transcript ≤ 28,000 tokens: **274 of 281, 34 of 35 meetings** (one test meeting is 33.8k tokens) | meetings |
+
+**Item selection.** DevEval: first restrict to scorable items (gold check, below), then the length rule, then at most 10
+items per repository; no other filter. QMSum: the length rule only. Length rule (eval AND training): the prefill span
+(chat header + context) ≤ 28,000 tokens, never truncated (room for the question and the output inside 32k). QMSum
+transcripts are kept verbatim (`speaker: content` lines, markup such as `{disfmarker}` included); item ids are
+positional (`<meeting file>#g<i>` / `#s<i>`), since one test meeting repeats a query text.
+
+**DevEval gold check (scorability).** Every item's reference body is run through its own tests once in our harness
+(`tools/gen_pilot.py gold`); items whose reference fails (Error / OOM / TimeOut after one low-parallelism retry) are
+unscorable and excluded from eval AND training. Harness facts (verified 2026-10-14):
+- Python 3.9 environment with DevEval's pins: `pytest==7.4.0`, `pytest-runner==6.0.0`, `setuptools==68.0.0` (newer
+  setuptools lacks `pkg_resources`), **`pip==23.3`** (`setup.py pytest` fetches each repo's `install_requires` as
+  eggs on its first run: needs pip and network), plus `requirement.txt`.
+- On LOCAL disk: `/dev/shm` on RunPod is mounted noexec (compiled extensions fail) and `/workspace` (geesefs) is too slow
+  for the per-item file swaps.
+- Items of one repository must run sequentially (the harness swaps the file in place); repositories can run in parallel.
+  Under heavy parallel load (48 repos at once) ~20% of items time out at DevEval's 60 s limit, so re-run TimeOut items
+  once with ≤ 8 repos at a time.
+
+**Scoring details.**
+- DevEval: extract the reply's longest fenced code block (` ```python ` / ` ```py ` / ` ```python3 ` / bare), else the
+  whole reply; if it defines the target function, keep its body without the docstring, else treat the block as the
+  body (`tools/gen_pilot.py extract_body`). Report no-block / unparseable / empty completions and out-of-budget
+  generations separately (they score 0).
+- QMSum judge: a reply with no parsable list (or truncated) is MISSING and retried, never scored as 0; key facts are
+  extracted once per eval reference (2–8 each) and frozen with the model id, reasoning setting and prompt hash.
+- QMSum: also report ROUGE-L (`rouge-score`, stemmed) and mean answer length in words. ROUGE barely separates model sizes
+  on QMSum (published LongBench ROUGE-L for very different models sits around .20–.25), so key-fact recall is the
+  primary score. Answer length is held by the instruction; report it per arm, since longer answers cover more facts.
+
+**Pilot (2026-10-14, 1.7B and 8B natives, thinking off, greedy; 20 items each; not the canonical sets).**
+
+| arm | DevEval pass@1 (20 items, 18 repos; first 20 scorable in hash order) | QMSum key-fact recall (20 SCROLLS validation items; Gemini 2.5 Flash judge) | QMSum ROUGE-L |
+|---|---|---|---|
+| 1.7B (with context) | .25 | .27 | .200 |
+| 8B (with context) | .45 | .38 | .216 |
+| 8B without context (question only) | .15 | .00 | .172 |
+| Gemini 2.5 Flash, same prompt (reference) | — | .50 | — |
+
+8B − 1.7B: DevEval +.20 [−.05, +.46] (repo-clustered), QMSum +.13 [+.00, +.26]. Both need the context (the 8B
+without it drops to .15 / .00). Pilot code and outputs: `tools/gen_pilot.py`, `/workspace/lambda_OT/pilot_gen_1014/`.
+
+**Task-training data** (task-specific maps; disjoint from the eval set):
+- DevEval: every scorable, length-fitting item of the repositories NOT used by the eval (an eval repository's leftover
+  items are used nowhere); val = 10% of items (4–100), chosen by repository.
+- QMSum: every length-fitting query of the release's train and val meetings (≈ 1,230 + 259; no meeting is shared with
+  test); our val = 10% (4–100) of that pool, chosen by meeting.
+- Targets for task-specific maps: the 8B's own thinking-off responses to these items (truncated responses kept), see
+  `instructions/1014_code_summ.md` §3.
+
 ## 8B→32B suite (2026-10-14)
 
 A separate, small suite for the **8B→32B** pair: the benchmarks above leave 8B→32B no headroom
