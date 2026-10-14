@@ -2,11 +2,11 @@
 """GPU smoke of kvt/reason_sft.py TASK MODE (instructions/1013_sweep_lora.md, Code item 8; owner decision: this GPU
 smoke replaces the CPU exactness test). Run it as a queue job with DEV write roots, e.g.
 
-    KVT_REASON_MAPPER_ROOT=/workspace/lambda_OT/dev1013/lora/mappers KVT_REASON_ROOT=/workspace/lambda_OT/dev1013/lora/reason \\
-        python tools/smoke_reason_sft.py --task bamboo --name lorasmoke_bamboo_r3 --items 2 --steps 2
+    KVT_REASON_MAPPER_ROOT=/workspace/lambda_OT/dev1013/lora/mappers python tools/smoke_reason_sft.py --task bamboo \\
+        --name lorasmoke_bamboo_r3 --items 2 --steps 2 --gen-reason-root /workspace/lambda_OT/dev1013/lora/reason
 
-(the traces are read from the real KVT_ROOT exactly as a real fit finds them; only the LoRA store and the
-generation results are redirected). Checks:
+(the traces are read from the real reason root exactly as a real fit finds them -- KVT_REASON_ROOT must be UNSET;
+only the LoRA store and the generation results (KVT_REASON_ROOT of the kvt.reason subprocess) are redirected). Checks:
   (a) the fit's step-0 val trace KL (A + LoRA with B = 0) equals KL(B native || A native) on the same rows, computed
       here independently (fresh A without any LoRA, the continuation logits sliced by TraceItem.rows, own KL code);
   (b) one training step changes the val KL;
@@ -29,9 +29,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 
-def run(cmd: list[str]) -> tuple[int, str]:
+def run(cmd: list[str], env: dict | None = None) -> tuple[int, str]:
     print("$ " + " ".join(cmd), flush=True)
-    p = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
+    p = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, env=env)
     out = p.stdout + p.stderr
     print(out[-6000:], flush=True)
     return p.returncode, out
@@ -71,10 +71,14 @@ def main() -> int:
     ap.add_argument("--steps", type=int, default=2)
     ap.add_argument("--eval-bench", default=None, help="default: kvt.taskdata.EVAL_BENCH[task]")
     ap.add_argument("--device", default="cuda:0")
+    ap.add_argument("--gen-reason-root", required=True, help="dev KVT_REASON_ROOT for the generation check only")
     a = ap.parse_args()
-    for k in ("KVT_REASON_MAPPER_ROOT", "KVT_REASON_ROOT"):
-        if not os.environ.get(k, "").startswith("/workspace/lambda_OT/dev"):
-            raise SystemExit(f"{k} must point at a dev root (got {os.environ.get(k)!r})")
+    for k, v in (("KVT_REASON_MAPPER_ROOT", os.environ.get("KVT_REASON_MAPPER_ROOT", "")),
+                 ("--gen-reason-root", a.gen_reason_root)):
+        if not v.startswith("/workspace/lambda_OT/dev"):
+            raise SystemExit(f"{k} must point at a dev root (got {v!r})")
+    if os.environ.get("KVT_REASON_ROOT"):
+        raise SystemExit("unset KVT_REASON_ROOT: the traces are found under the real reason root")
     from kvt.reason_sft import lora_paths
     from kvt.taskdata import EVAL_BENCH
 
@@ -110,8 +114,9 @@ def main() -> int:
     if out.exists():
         ev = a.eval_bench or EVAL_BENCH[a.task]
         rc3, txt3 = run([py, "-m", "kvt.reason", "--bench", ev, "--prefill", "1.7B", "--decode", "8B", "--arms",
-                         f"A@lora:{a.name}", "--examples", "2", "--max-new", "64", "--batch", "2", "--seed", "0"])
-        files = sorted((Path(os.environ["KVT_REASON_ROOT"]) / ev / "1.7B-to-8B").glob(f"A@lora_{a.name}-*.jsonl"))
+                         f"A@lora:{a.name}", "--examples", "2", "--max-new", "64", "--batch", "2", "--seed", "0"],
+                       env={**os.environ, "KVT_REASON_ROOT": a.gen_reason_root})
+        files = sorted((Path(a.gen_reason_root) / ev / "1.7B-to-8B").glob(f"A@lora_{a.name}-*.jsonl"))
         rows = [r for x in files[-1].read_text().splitlines() if "\"id\"" in x
                 for r in [json.loads(x)] if "id" in r] if files else []
         summary["c_generation"] = {"rc": rc3, "file": str(files[-1]) if files else None, "rows": len(rows),
