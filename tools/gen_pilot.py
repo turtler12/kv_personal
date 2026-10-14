@@ -319,9 +319,78 @@ def cmd_judge(a) -> None:
     (root / "qmsum_judge.json").write_text(json.dumps({"judge": a.judge, "recall": out}, indent=1))
 
 
+def _openrouter(model: str, prompt: str, key: str, max_tokens: int = 800) -> str:
+    import time
+    import urllib.request
+
+    body = json.dumps({"model": model, "temperature": 0, "max_tokens": max_tokens,
+                       "messages": [{"role": "user", "content": prompt}]}).encode()
+    for attempt in range(6):
+        try:
+            req = urllib.request.Request("https://openrouter.ai/api/v1/chat/completions", data=body,
+                                         headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"})
+            with urllib.request.urlopen(req, timeout=120) as r:
+                return json.loads(r.read())["choices"][0]["message"]["content"] or ""
+        except Exception as e:  # rate limits / transient errors: back off
+            if attempt == 5:
+                raise
+            time.sleep(2 ** attempt)
+    return ""
+
+
+JUDGE_API_SUPPORT = ("Below are numbered facts and a summary. For each fact, decide whether it is stated in, or clearly "
+                     "implied by, the summary. Reply with JSON only: a list of the numbers of the supported facts, e.g. "
+                     "[1, 3]. Reply [] if none.\n\nFacts:\n{facts}\n\nSummary:\n{summary}")
+
+
+def cmd_judge_api(a) -> None:
+    """QMSum key-fact recall with an API judge (OpenRouter, --judge-model; key from $OPENROUTER_API_KEY or
+    ~/.openrouter_key): key facts extracted once per reference and frozen (qmsum_keyfacts_<judge>.json), then one call per
+    output listing the supported facts. Runs wherever the files are (copy items + gen/ from the pod)."""
+    import os
+    from concurrent.futures import ThreadPoolExecutor
+
+    root = Path(a.root)
+    key = os.environ.get("OPENROUTER_API_KEY") or Path("~/.openrouter_key").expanduser().read_text().strip()
+    tag = a.judge_model.replace("/", "_")
+    items = {it["id"]: it for it in json.loads((root / "qmsum_items.json").read_text())["items"]}
+    kf_path = root / f"qmsum_keyfacts_{tag}.json"
+    if kf_path.exists():
+        facts = json.loads(kf_path.read_text())
+    else:
+        def extract(i: str) -> tuple[str, list[str]]:
+            text = _openrouter(a.judge_model, JUDGE_FACTS.format(query=items[i]["meta"]["query"],
+                                                                 ref=items[i]["meta"]["reference"]), key)
+            return i, [l.strip()[2:].strip() for l in text.splitlines() if l.strip().startswith("- ")]
+        with ThreadPoolExecutor(8) as ex:
+            facts = dict(ex.map(extract, list(items)))
+        kf_path.write_text(json.dumps(facts, indent=1))
+    out, detail = {}, {}
+    for f in sorted((root / "gen").glob("qmsum_*.jsonl")):
+        arm = f.stem[len("qmsum_"):]
+        gens = {json.loads(l)["id"]: json.loads(l)["text"] for l in open(f)}
+
+        def judge(k: str) -> tuple[str, list[int]]:
+            fs = facts.get(k, [])
+            if not fs:
+                return k, []
+            text = _openrouter(a.judge_model, JUDGE_API_SUPPORT.format(
+                facts="\n".join(f"{n + 1}. {x}" for n, x in enumerate(fs)), summary=gens[k].strip() or "(empty)"), key, 200)
+            m = re.search(r"\[[\d,\s]*\]", text)
+            return k, sorted({int(x) for x in json.loads(m.group(0))} & set(range(1, len(fs) + 1))) if m else []
+        with ThreadPoolExecutor(8) as ex:
+            sup = dict(ex.map(judge, [k for k in gens if facts.get(k)]))
+        out[arm] = {k: len(v) / len(facts[k]) for k, v in sup.items()}
+        detail[arm] = sup
+        print(f"[judge-api] {arm:28s} n={len(out[arm])} key-fact recall={sum(out[arm].values()) / len(out[arm]):.3f}",
+              flush=True)
+    (root / f"qmsum_judge_{tag}.json").write_text(json.dumps({"judge": a.judge_model, "recall": out, "supported": detail},
+                                                             indent=1))
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="tools/gen_pilot.py")
-    ap.add_argument("cmd", choices=["gold", "select", "gen", "score", "judge"])
+    ap.add_argument("cmd", choices=["gold", "select", "gen", "score", "judge", "judge-api"])
     ap.add_argument("--bench", choices=["deveval", "qmsum"], required=True)
     ap.add_argument("--root", required=True)
     ap.add_argument("--n", type=int, default=20)
@@ -334,8 +403,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--device", default="cuda:0")
     ap.add_argument("--workers", type=int, default=32)
     ap.add_argument("--judge", default="32B")
+    ap.add_argument("--judge-model", default="google/gemini-2.5-flash")
     a = ap.parse_args(argv)
-    {"gold": cmd_gold, "select": cmd_select, "gen": cmd_gen, "score": cmd_score, "judge": cmd_judge}[a.cmd](a)
+    {"gold": cmd_gold, "select": cmd_select, "gen": cmd_gen, "score": cmd_score, "judge": cmd_judge,
+     "judge-api": cmd_judge_api}[a.cmd](a)
     return 0
 
 
