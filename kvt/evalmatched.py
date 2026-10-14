@@ -42,7 +42,9 @@ SPLIT = "train"
 EVAL_EXAMPLES = 500  # the long-QA evals score --examples 500 (BAMBOO has fewer rows -> all of them)
 # corpus name -> the benchmark whose evaluated documents are excluded
 BENCH = {"quality": "quality", "contractnli": "contractnli", "bamboo": "bamboo_paperqa_16k", "findver": "findver",
-         "marathon_wiki": "marathon_wiki"}
+         "marathon_wiki": "marathon_wiki",
+         # the document-sampled evals (kvt/benchmarks/doc_sampled.py) score MORE documents -> their own corpora
+         "quality_d50q10": "quality_d50q10", "contractnli_d50q10": "contractnli_d50q10"}
 LONGHEALTH_FOLDS = {"longhealth_f1": [f"patient_{i:02d}" for i in range(1, 11)],
                     "longhealth_f2": [f"patient_{i:02d}" for i in range(11, 21)]}
 LH_WINDOW = 2100  # tokens per window before re-tokenisation (selection then clips to the preset's 2048)
@@ -174,7 +176,8 @@ def _longhealth_windows(fold: str) -> list[tuple[str, str]]:
 
 
 CANDIDATES = {"quality": _quality_candidates, "contractnli": _contractnli_candidates, "bamboo": _bamboo_candidates,
-              "findver": _findver_candidates, "marathon_wiki": _marathon_wiki_candidates}
+              "findver": _findver_candidates, "marathon_wiki": _marathon_wiki_candidates,
+              "quality_d50q10": _quality_candidates, "contractnli_d50q10": _contractnli_candidates}
 
 
 def _write(path: Path, rows: list[dict[str, Any]]) -> None:

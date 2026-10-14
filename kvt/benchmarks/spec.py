@@ -65,6 +65,13 @@ class BenchmarkSpec:
     # Chat format (Qwen3 chat template, thinking off): question/options as a user turn, score the
     # bare answer letter after the assistant header. Set via `with_chat_options`.
     chat: bool = False
+    # Document-sampled eval (set via `with_doc_sampling`, requires `group_key`): the first `n_docs` documents in
+    # the hash order that have >= `questions_per_doc` questions, and exactly the first `questions_per_doc` questions
+    # of each (selection-key order) -- instead of "whole documents until N questions". `base` = the benchmark it
+    # was derived from (same data, same selection namespace).
+    n_docs: int | None = None
+    questions_per_doc: int | None = None
+    base: str = ""
 
 
 # ---- registry: benchmark modules self-register; the package auto-imports them ----
@@ -141,6 +148,12 @@ def load_benchmark_rows(spec: BenchmarkSpec, *, examples: int | None = None) -> 
     if count > eligible:  # small benchmarks (e.g. BAMBOO ~85 rows): use them all
         print(f"[{spec.name}] requested {count} examples but only {eligible} exist; using {eligible}")
         count = eligible
+    if spec.n_docs is not None and spec.questions_per_doc is not None:
+        full = spec.n_docs * spec.questions_per_doc
+        if count > full:
+            print(f"[{spec.name}] requested {count} examples; the design is {spec.n_docs} docs x "
+                  f"{spec.questions_per_doc} questions = {full}; using {full}")
+            count = full
     manifest = select_deterministic_samples(
         dataset,
         dataset_name=spec.dataset_id,
@@ -151,10 +164,12 @@ def load_benchmark_rows(spec: BenchmarkSpec, *, examples: int | None = None) -> 
         namespace=spec.namespace,
         metadata_keys=spec.metadata_keys,
     )
-    samples = (
-        _whole_documents(manifest.samples, spec.group_key, spec.namespace, count)
-        if spec.group_key else manifest.samples
-    )
+    if spec.n_docs is not None:
+        samples = _sampled_documents(manifest.samples, spec, count)
+    elif spec.group_key:
+        samples = _whole_documents(manifest.samples, spec.group_key, spec.namespace, count)
+    else:
+        samples = manifest.samples
     rows: list[BenchmarkRow] = []
     for sample in samples:
         label = (
@@ -239,6 +254,18 @@ def with_chat_options(spec: BenchmarkSpec) -> BenchmarkSpec:
     return dataclasses.replace(spec, name=f"{spec.name}_chat", lettered=True, chat=True)
 
 
+def with_doc_sampling(spec: BenchmarkSpec, n_docs: int, questions_per_doc: int) -> BenchmarkSpec:
+    """Document-sampled variant of a grouped benchmark: `n_docs` documents x `questions_per_doc` questions each
+    (`_sampled_documents`), registered/cached as `<name>_d<n_docs>q<questions_per_doc>`. Same selection namespace,
+    so its documents are a superset-prefix of the base eval's document order."""
+
+    if spec.group_key is None:
+        raise ValueError(f"{spec.name}: document sampling needs a group_key")
+    return dataclasses.replace(spec, name=f"{spec.name}_d{n_docs}q{questions_per_doc}", n_docs=n_docs,
+                               questions_per_doc=questions_per_doc, default_examples=n_docs * questions_per_doc,
+                               base=spec.base or spec.name)
+
+
 def with_letter_options(spec: BenchmarkSpec) -> BenchmarkSpec:
     """The lettered-MC variant of `spec`: same rows (same selection namespace), options listed
     A-D in the prompt and scored by letter, cached under `<name>_abcd`."""
@@ -267,3 +294,23 @@ def _whole_documents(samples: Sequence[Any], group_key: str, namespace: str, cou
         for sample in sorted(by_doc[doc], key=lambda s: s.selection_key)
     ]
     return ordered[:count]
+
+
+def _sampled_documents(samples: Sequence[Any], spec: BenchmarkSpec, count: int) -> list[Any]:
+    """`spec.n_docs` documents x `spec.questions_per_doc` questions, document by document.
+
+    Documents: the same stable hash order as `_whole_documents` (so the base eval's documents come first), skipping
+    documents with fewer than `questions_per_doc` questions; questions: the first `questions_per_doc` of each document
+    by selection key. Returns the first `count` rows (a prefix covers whole documents first)."""
+
+    assert spec.group_key is not None and spec.n_docs is not None and spec.questions_per_doc is not None
+    by_doc: dict[str, list[Any]] = {}
+    for sample in samples:
+        by_doc.setdefault(str(sample.metadata[spec.group_key]), []).append(sample)
+    q = spec.questions_per_doc
+    docs = [d for d in sorted(by_doc, key=lambda d: hashlib.sha256(f"{spec.namespace}\0{d}".encode()).hexdigest())
+            if len(by_doc[d]) >= q][: spec.n_docs]
+    if len(docs) < spec.n_docs:
+        raise ValueError(f"[{spec.name}] only {len(docs)} documents have >= {q} questions; need {spec.n_docs}")
+    rows = [s for d in docs for s in sorted(by_doc[d], key=lambda s: s.selection_key)[:q]]
+    return rows[:count]

@@ -54,6 +54,13 @@ def _tail(m: Mapping[str, Any]) -> str:
     )
 
 
+def tail_options_only(m: Mapping[str, Any]) -> str:
+    """Per-question span for the canonical eval (``contractnli_d50q10``): the question WITHOUT "Answer Yes, No, or Not
+    mentioned." -- the options are listed as letters right after it, so the answer format is stated once: by the
+    ``Answer:`` cue (reasoning off) or by the think-then-answer-with-the-letter instruction (reasoning on)."""
+    return f"Hypothesis: {m['hypothesis']}\nQuestion: According to the contract, is the hypothesis true?\nAnswer:"
+
+
 register(mc_benchmark(
     "contractnli",
     dataset_id="kiddothe2b/contract-nli",

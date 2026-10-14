@@ -296,10 +296,26 @@ def results_path(bench: str, prefill: str, decode: str, arm: str, settings: dict
     return root / bench / f"{prefill}-to-{decode}" / f"{safe}-{h}.jsonl"
 
 
+OUTCOMES = ("correct", "wrong", "unparseable", "looped", "out_of_budget")
+
+
+def outcome(row: dict) -> str:
+    """Exactly one class per generation: ``looped`` (stopped early, the tail repeats one block >= 3x), ``out_of_budget``
+    (hit ``max_new`` without a stop token), ``unparseable`` (finished but no answer extracted), else ``correct`` /
+    ``wrong`` (answer parsed and checked). Only ``correct`` counts as correct."""
+    if row.get("looped"):
+        return "looped"
+    if not row["finished"]:
+        return "out_of_budget"
+    if row["pred"] is None:
+        return "unparseable"
+    return "correct" if row["correct"] else "wrong"
+
+
 def read_results(path: Path, bench: ReasonBench | None = None, items: dict[str, ReasonItem] | None = None
                  ) -> dict[str, dict]:
     """Stored rows by item id. With ``bench`` (+ ``items``) the answer is RE-EXTRACTED and re-checked from the stored
-    text, so an extraction fix applies to every result without re-generating."""
+    text, so an extraction fix applies to every result without re-generating. Every row gets its ``outcome``."""
     if not path.exists():
         return {}
     out = {}
@@ -311,6 +327,8 @@ def read_results(path: Path, bench: ReasonBench | None = None, items: dict[str, 
                 r = {**r, "pred": pred, "correct": bool(r["finished"] and bench.check(pred, items[r["id"]]))}
                 if bench.score is not None:
                     r["score"] = float(bench.score(final_part(r["text"]), items[r["id"]]))
+            r["outcome"] = outcome(r)
+            r["correct"] = r["outcome"] == "correct"
             out[r["id"]] = r
     return out
 
@@ -446,6 +464,8 @@ def run(bench_name: str, prefill: str, decode: str, arms: list[str], *, examples
                                "think_tokens": len(tok.encode(text[:think], add_special_tokens=False)) if think >= 0 else len(g),
                                "prompt_tokens": len(ids), "context_tokens": split if arm not in ("Bq", "Aq") else 0,
                                "text": text}
+                        row["outcome"] = outcome(row)
+                        row["correct"] = row["outcome"] == "correct"
                         f.write(json.dumps(row, ensure_ascii=False) + "\n")
                 print(f"[reason] {arm} batch {b0 // batch + 1}/{(len(prepared) + batch - 1) // batch}: "
                       f"{len(chunk)} items, max gen {max(len(g) for g, _ in gens)} tok, {time.time() - t0:.0f}s",
@@ -462,6 +482,8 @@ def run(bench_name: str, prefill: str, decode: str, arms: list[str], *, examples
         loop = sum(bool(r.get("looped")) for r in rows) / max(len(rows), 1)
         print(f"[reason] {bench_name} {arm}: acc {acc:.3f} (n={len(rows)}), finished {fin:.2f}, looped {loop:.2f}, mean gen "
               f"{sum(r['gen_tokens'] for r in rows) / max(len(rows), 1):.0f} tok", flush=True)
+        counts = {o: sum(r["outcome"] == o for r in rows) for o in OUTCOMES}
+        print(f"[reason] {bench_name} {arm}: outcomes " + ", ".join(f"{o} {n}" for o, n in counts.items()), flush=True)
         for r in rows[:show]:  # eyeball the outputs (sanity check)
             print(f"  --- {r['id']} gold={r['gold']!r} pred={r['pred']!r} correct={r['correct']} "
                   f"gen={r['gen_tokens']}\n  {final_part(r['text'])[-400:]!r}", flush=True)

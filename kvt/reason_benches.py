@@ -581,7 +581,7 @@ def _letters_think_items(bench: str) -> list[ReasonItem]:
     return [by_doc[d][r] for r in range(max(map(len, by_doc.values()))) for d in docs if r < len(by_doc[d])]
 
 
-for _qb in ("quality", "bamboo_paperqa_16k"):
+for _qb in ("quality", "bamboo_paperqa_16k", "quality_d50q10", "contractnli_d50q10"):
     register(ReasonBench(
         name=f"{_qb}_think", load=lambda b=_qb: _letters_think_items(b),
         extract=_letter(r"Answer:\s*\**\s*\(?([A-J])\b"), check=lambda pred, it: pred == it.answer, max_new=4096,

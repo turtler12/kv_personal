@@ -59,16 +59,19 @@ def _order(key: str) -> str:
 
 def own_items(bench: str, n: int) -> list[tuple[str, str, str]]:
     """(id, context, tail) for questions on the benchmark's OWN non-eval documents, eval format (letters), round-robin
-    over documents (many distinct contexts)."""
+    over documents (many distinct contexts). A document-sampled eval (e.g. ``quality_d50q10``) draws from its base
+    benchmark's data but excludes ITS OWN evaluated documents."""
     from datasets import load_dataset
 
     from . import evalmatched as em
+    from .benchmarks import BENCHMARKS
     from .benchmarks.spec import _letter_options
 
     test = em.eval_doc_keys(bench) if bench not in em.LONGHEALTH_FOLDS else set()
+    base = BENCHMARKS[bench].base or bench if bench in BENCHMARKS else bench
     rows: list[tuple[str, str, str, str]] = []  # (doc key, id, context, tail)
-    if bench == "quality":
-        from .benchmarks.quality import _REV, _choices, _context, _tail
+    if base == "quality":
+        from .benchmarks.quality import _REV, _choices, _context
 
         for split in ("train", "validation"):
             for r in load_dataset("tasksource/QuALITY", split=split, revision=_REV):
@@ -76,10 +79,10 @@ def own_items(bench: str, n: int) -> list[tuple[str, str, str]]:
                 k = em._norm_key(em._body(ctx))
                 if k in test:
                     continue
-                tail, _ = _letter_options(_tail(r), _choices(r))
+                tail, _ = _letter_options(BENCHMARKS[bench].build_tail(r), _choices(r))  # eval's own question format
                 rows.append((k, f"quality-{r['question_unique_id']}", ctx, tail))
-    elif bench == "contractnli":
-        from .benchmarks.contractnli import _CHOICES, _REV, _context, _tail
+    elif base == "contractnli":
+        from .benchmarks.contractnli import _CHOICES, _REV, _context
 
         for split in ("train", "validation", "test"):
             url = (f"https://huggingface.co/datasets/kiddothe2b/contract-nli/resolve/{_REV}/"
@@ -89,7 +92,7 @@ def own_items(bench: str, n: int) -> list[tuple[str, str, str]]:
                 k = em._norm_key(em._body(ctx))
                 if k in test:
                     continue
-                tail, _ = _letter_options(_tail(r), list(_CHOICES))
+                tail, _ = _letter_options(BENCHMARKS[bench].build_tail(r), list(_CHOICES))  # eval's own question format
                 rows.append((k, f"contractnli-{split}-{i}", ctx, tail))
     elif bench in em.LONGHEALTH_FOLDS:  # every patient is evaluated: 2-fold PATIENT split (train on this fold's patients;
         # the map is scored only on the other fold's patients -- kvt/evalmatched.longhealth_test_patients)
