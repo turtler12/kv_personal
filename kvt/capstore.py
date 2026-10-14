@@ -181,7 +181,10 @@ def cached_capture(name: str, tokens: list[list[int]], *, stride: int, dtype: st
             for part in ("keys", "values"):
                 f = tmp / f"{part}.bin"
                 with open(f, "wb") as fh:
-                    os.posix_fallocate(fh.fileno(), 0, n * elem)  # reserve: ENOSPC here, never SIGBUS later
+                    if hasattr(os, "posix_fallocate"):  # Linux: reserve -> ENOSPC here, never SIGBUS later
+                        os.posix_fallocate(fh.fileno(), 0, n * elem)
+                    else:  # macOS has no posix_fallocate; truncate sizes the file (sparse, no reservation)
+                        fh.truncate(n * elem)
                 parts.append(torch.from_file(str(f), shared=True, size=n, dtype=rt_dtype).view(shape))
             state["stored"] = True
             state["shape"] = list(shape)

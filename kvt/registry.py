@@ -50,6 +50,36 @@ REGISTRY: dict[str, PinnedCheckpoint] = {
         "Qwen/Qwen3-32B", "9216db5781bf21249d130ec9da846c4624c16137",
         expected_layers=64, expected_kv_heads=8, expected_head_dim=128,
     ),
+    # Qwen2.5 ladder for the 72B-target source sweep (docs/1015-72b-source-sweep-plan.md).
+    # Same head_dim=128 everywhere; KV-head counts differ (2/4/8) and are stored per mapper
+    # (TransferMapArtifact.source_kv_heads), so the transfer geometry stays explicit.
+    # Qwen2 architecture: no q_norm/k_norm (QKV bias instead) -- the content space of a
+    # Qwen2.5 source is RoPE-stripped k_proj(h)+b_k, NOT k_norm(k_proj(h)). Any capture or
+    # mapping code path that assumes Qwen3 k_norm must branch on the architecture.
+    "q25-1.5B": PinnedCheckpoint(
+        "Qwen/Qwen2.5-1.5B-Instruct", "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+        expected_layers=28, expected_kv_heads=2, expected_head_dim=128,
+    ),
+    "q25-3B": PinnedCheckpoint(
+        "Qwen/Qwen2.5-3B-Instruct", "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+        expected_layers=36, expected_kv_heads=2, expected_head_dim=128,
+    ),
+    "q25-7B": PinnedCheckpoint(
+        "Qwen/Qwen2.5-7B-Instruct", "a09a35458c702b33eeacc393d103063234e8bc28",
+        expected_layers=28, expected_kv_heads=4, expected_head_dim=128,
+    ),
+    "q25-14B": PinnedCheckpoint(
+        "Qwen/Qwen2.5-14B-Instruct", "cf98f3b3bbb457ad9e2bb7baf9a0125b6b88caa8",
+        expected_layers=48, expected_kv_heads=8, expected_head_dim=128,
+    ),
+    "q25-32B": PinnedCheckpoint(
+        "Qwen/Qwen2.5-32B-Instruct", "5ede1c97bbab6ce5cda5812749b4c0bdf79b18dd",
+        expected_layers=64, expected_kv_heads=8, expected_head_dim=128,
+    ),
+    "q25-72B": PinnedCheckpoint(
+        "Qwen/Qwen2.5-72B-Instruct", "495f39366efef23836d0cfae4fbe635880d2be31",
+        expected_layers=80, expected_kv_heads=8, expected_head_dim=128,
+    ),
 }
 
 # Calibration corpus the ridge mapper is always trained on.
