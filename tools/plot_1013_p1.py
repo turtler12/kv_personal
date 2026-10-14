@@ -45,7 +45,7 @@ TASK_OF = {"zebralogic": "zebralogic", "quality_d50q10_think": "quality", "contr
            "longbench2_28k_think": "longbench2"}
 METHODS = (("ridge", "#1f77b4"), ("HeteroFold", "#ff7f0e"), ("KVLingo", "#2ca02c"))
 TASK_ALPHA = 0.38
-LORA_COLORS = {3: "#9467bd", 32: "#c5b0d5"}  # A + LoRA (task) r3 / r32: one neutral hue, r32 lighter
+LORA_COLORS = {3: "#e377c2", 32: "#9467bd"}  # A + LoRA (task): r3 pink, r32 purple
 LORA_FALLBACK = "#ddd0ea"
 
 
