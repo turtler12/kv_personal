@@ -55,10 +55,31 @@ class AttnCalibConfig:
     cal_heldout: int = 25
     cal_seq_len: int | None = None  # calibration-doc length (tokens); None = the base preset's length
     max_train_docs: int | None = None  # cap cal_train docs (smoke); None = all
+    # Stopping rule (kvt/early_stop.py). "fixed_best" = the historical per-layer best epoch by the per-layer held-out
+    # attention loss (bit-for-bit unchanged). "early_stop" = every layer still trains the full budget (n_train x
+    # epochs per-layer steps; layer by layer), (B, G) snapshotted every es_eval_every per-layer steps; afterwards the
+    # WHOLE map at s = 0, es_eval_every, 2*es_eval_every, ... (+ the final step) is scored by the end-to-end held-out
+    # continuation KL over the last es_continuation tokens of each held-out doc, with the patience rule; the best s
+    # is returned (see calibrate_artifact).
+    stopping: str = "fixed_best"
+    es_patience: int = 3
+    es_min_delta: float = 0.0
+    es_eval_every: int = 80
+    es_continuation: int = 128
     # Captured activations are stored in their native (bf16) dtype and upcast to fp32 at use --
     # bit-identical to storing fp32, at half the host RAM (needed for cal_train ~500 docs).
     # FLAG (future): calibrating on longer contexts (e.g. a 4096-tok preset + larger tail_window)
     # would better match long-haystack retrieval; kept at the paper-default 1024/tail-64 for now.
+
+    def __post_init__(self) -> None:
+        from .early_stop import validate
+
+        es = ("es_patience", "es_min_delta", "es_eval_every", "es_continuation")
+        validate("AttnCalibConfig", self.stopping, self.es_patience, self.es_min_delta,
+                 defaults={k: AttnCalibConfig.__dataclass_fields__[k].default for k in es},
+                 values={k: getattr(self, k) for k in es})
+        if self.stopping == "early_stop" and (self.es_eval_every < 1 or self.es_continuation < 1):
+            raise ValueError("AttnCalibConfig: es_eval_every and es_continuation must be >= 1")
 
     @staticmethod
     def resolve(config: Any) -> "AttnCalibConfig":
@@ -309,6 +330,110 @@ def _host_budget_bytes() -> float:
     return cap if avail is None else min(cap, 0.5 * avail)
 
 
+def _fold_layer_map(layer_map: TargetLayerMap, bk: Any, gk: Any, bv: Any, gv: Any, head_dim: int,
+                    dev: Any) -> TargetLayerMap:
+    """The calibrated target layer: (B, G) folded into the Recolor affine on ``dev`` (the train device) -- the
+    one code path that builds both the returned map and every early-stopping candidate."""
+
+    import torch
+
+    _xk, coef_k, ym_k = _reconstruct_layer_affine(layer_map.key_maps)
+    _xv, coef_v, ym_v = _reconstruct_layer_affine(layer_map.value_maps)
+    with torch.no_grad():
+        folded_coef_k, folded_ym_k = fold_low_rank(coef_k.to(dev), ym_k.to(dev), bk.to(dev), gk.to(dev))
+        folded_coef_v, folded_ym_v = fold_low_rank(coef_v.to(dev), ym_v.to(dev), bv.to(dev), gv.to(dev))
+    return TargetLayerMap(
+        target_layer=layer_map.target_layer,
+        source_layers=layer_map.source_layers,
+        key_maps=_reslice_layer_affine(layer_map.key_maps, folded_coef_k, folded_ym_k, head_dim),
+        value_maps=_reslice_layer_affine(layer_map.value_maps, folded_coef_v, folded_ym_v, head_dim),
+    )
+
+
+def e2e_teacher(target: Any, doc: list[int], cont: int) -> Any:
+    """Teacher of the end-to-end held-out KL: the target's native logits over the last ``cont`` tokens of ``doc``
+    (target over the whole doc; ``logits_to_keep``), on CPU in the model's dtype."""
+
+    import torch
+
+    from .decode import model_device
+
+    with torch.inference_mode():
+        out = target(input_ids=torch.tensor([doc], device=model_device(target), dtype=torch.long), use_cache=False,
+                     logits_to_keep=cont)
+    return out.logits[0, -cont:, :].to("cpu", copy=True)
+
+
+def e2e_heldout_kl(source: Any, target: Any, artifact: TransferMapArtifact, doc: list[int], teacher: Any,
+                   cont: int, *, source_rope: Any, target_rope: Any) -> float:
+    """End-to-end held-out continuation KL of one doc through the EVALUATION path (tools/heldout_kl.py): the source
+    prefills ``doc[:L-cont]``, its cache is bridged into the target by ``kvt.arm.bridge_cache`` (as
+    evaluate_benchmark applies maps), the target decodes ``doc[L-cont:]`` on the mapped cache; full-vocab forward
+    KL(teacher || student) averaged over the ``cont`` positions (kvt.distill.full_forward_kl)."""
+
+    import torch
+
+    from .arm import bridge_cache
+    from .decode import decode_boundary, model_device
+    from .distill import full_forward_kl
+
+    split = len(doc) - cont
+    with torch.inference_mode():
+        cache = source(input_ids=torch.tensor([doc[:split]], device=model_device(source), dtype=torch.long),
+                       use_cache=True, logits_to_keep=1).past_key_values
+        bridged = bridge_cache(source, target, artifact, cache, bridge="mapped", source_rope=source_rope,
+                               target_rope=target_rope)
+        del cache
+        student = decode_boundary(target, torch.tensor([doc[split:]], device=model_device(target),
+                                                       dtype=torch.long), bridged).logits[0]
+        return float(full_forward_kl(teacher.to(student.device), student))
+
+
+def _early_stop_select(prefill: str, decode: str, base: TransferMapArtifact, snaps: dict[int, dict[int, tuple]],
+                       heldout_docs: list[list[int]], cfg: AttnCalibConfig, *, device: str, dtype: str,
+                       train_dev: Any) -> tuple[list[TargetLayerMap], Any]:
+    """HeteroFold early stopping, evaluated AFTER the layer-by-layer training: the whole map at s = 0,
+    es_eval_every, ... (every layer at the same per-layer step s, folded by :func:`_fold_layer_map`) is scored in
+    order by the mean end-to-end held-out KL; stop scoring once the patience is exhausted; return (the best map's
+    layer maps, the PatienceTracker). Same selection as stopping online (the checks are the same, in the same
+    order); the training compute is not saved (the captures dominate it)."""
+
+    from .early_stop import PatienceTracker
+    from .modeling import QwenRotaryAdapter
+    from .registry import load_model
+
+    cont = cfg.es_continuation
+    if not heldout_docs:
+        raise ValueError("stopping='early_stop' needs held-out docs (cal_heldout > 0)")
+    if any(cont >= len(d) for d in heldout_docs):
+        raise ValueError(f"es_continuation {cont} must be < the held-out doc length {len(heldout_docs[0])}")
+    src = load_model(prefill, device=device, dtype=dtype).model
+    tgt = load_model(decode, device=device, dtype=dtype).model
+    srope, trope = QwenRotaryAdapter(src), QwenRotaryAdapter(tgt)
+    teachers = [e2e_teacher(tgt, doc, cont) for doc in heldout_docs]  # once, on CPU
+    n_layers = len(base.layer_maps)
+    tracker = PatienceTracker(cfg.es_patience, cfg.es_min_delta)
+    best_maps: list[TargetLayerMap] | None = None
+    for s in sorted(snaps):
+        if len(snaps[s]) != n_layers:
+            raise RuntimeError(f"early-stop snapshot step {s}: only {len(snaps[s])}/{n_layers} layers")
+        maps = [_fold_layer_map(base.layer_maps[li], *snaps[s][li], base.head_dim, train_dev) for li in range(n_layers)]
+        art = replace(base, layer_maps=tuple(maps))
+        vals = [e2e_heldout_kl(src, tgt, art, doc, t, cont, source_rope=srope, target_rope=trope)
+                for doc, t in zip(heldout_docs, teachers, strict=True)]
+        kl = sum(vals) / len(vals)
+        if tracker.update(s, kl):
+            best_maps = maps
+        print(f"calibrate {prefill}->{decode}: early-stop check step {s}: heldout e2e KL={kl:.4f} "
+              f"(best {tracker.best:.4f} @ step {tracker.best_step})", flush=True)
+        if tracker.exhausted:
+            break
+    del src, tgt
+    if best_maps is None:
+        raise RuntimeError(f"early stop: no finite held-out KL among checks {tracker.curve}")
+    return best_maps, tracker
+
+
 def _layer_groups(n_layers: int, bytes_per_layer: float, budget: float | None = None) -> list[list[int]]:
     """Consecutive target-layer groups whose captures fit the host budget (one group when everything fits)."""
 
@@ -336,6 +461,15 @@ def calibrate_artifact(
     every layer at the same number of optimizer steps (0 = the Recolor base, then every ``snapshot_every`` steps;
     layers train independently, one doc per step) and the held-out loss summed over layers at that step -- for
     trajectory studies (tools/trajectory.py). It does not change training or the returned (per-layer best) artifact.
+
+    ``cfg.stopping == "early_stop"``: training is unchanged (layer by layer, every layer the full n_train x epochs
+    per-layer steps; layer groups when host RAM is short), but each layer's (B, G) is snapshotted on CPU at step 0
+    and every ``es_eval_every`` per-layer steps (+ the last step); the per-layer held-out attention loss is NOT used.
+    After all layers are trained, :func:`_early_stop_select` scores the whole map at each snapshot step in order by
+    the END-TO-END held-out continuation KL (``es_continuation`` tokens, the stage's held-out docs, through
+    ``kvt.arm.bridge_cache``), applies the patience rule (kvt/early_stop.py) and returns the map at the best step
+    (metadata ``calib_es_*``). This gives the same selection as stopping online; the training compute is NOT saved
+    for HeteroFold (the captures dominate it).
 
     Captures, per calibration document: the Recolor base's mapped (pre-RoPE) K/V content (student),
     and the decode model's native queries/keys/values/attention-output at the tail window (teacher).
@@ -395,6 +529,9 @@ def calibrate_artifact(
     # trajectory snapshots: step -> layer -> (params on CPU, held-out loss); per layer the fold inputs (kept once)
     snaps: dict[int, dict[int, tuple[tuple, float]]] = {}
     fold_inputs: dict[int, tuple] = {}
+    # early_stop: step -> layer -> (B_k, G_k, B_v, G_v) on CPU, at 0, every es_eval_every per-layer steps and the end
+    early = cfg.stopping == "early_stop"
+    es_snaps: dict[int, dict[int, tuple]] = {}
 
     from .rope import apply_rope
 
@@ -532,7 +669,13 @@ def calibrate_artifact(
                 snaps.setdefault(step, {})[li] = (tuple(p.detach().to("cpu", copy=True) for p in (bk, gk, bv, gv)),
                                                   heldout_loss())
 
-            _maybe_checkpoint(-1)  # epoch -1 = the Recolor base (zero correction) is a valid candidate
+            def _es_snap(step: int) -> None:
+                es_snaps.setdefault(step, {})[li] = tuple(p.detach().to("cpu", copy=True) for p in (bk, gk, bv, gv))
+
+            if early:  # the per-layer attention-loss selection is not used (end-to-end KL selects, after training)
+                _es_snap(0)
+            else:
+                _maybe_checkpoint(-1)  # epoch -1 = the Recolor base (zero correction) is a valid candidate
             if snapshot is not None and snapshot_every > 0:
                 fold_inputs[li] = (layer_map, coef_k.detach().cpu(), ym_k.detach().cpu(), coef_v.detach().cpu(),
                                    ym_v.detach().cpu())
@@ -548,24 +691,31 @@ def calibrate_artifact(
                     n_steps += 1
                     if snapshot is not None and snapshot_every > 0 and n_steps % snapshot_every == 0:
                         _snap(n_steps)
-                _maybe_checkpoint(epoch)
+                    if early and n_steps % cfg.es_eval_every == 0:
+                        _es_snap(n_steps)
+                if not early:
+                    _maybe_checkpoint(epoch)
+            if early:
+                if n_steps % cfg.es_eval_every:  # the budget's last step is always a check (like KVLingo's cap)
+                    _es_snap(n_steps)
+                print(f"calibrate {prefill}->{decode}: layer {li+1}/{n_layers} trained {n_steps} steps "
+                      f"(final train loss={float(loss):.4f}; early_stop selects after all layers)", flush=True)
+                continue
 
             if best["state"] is not None:  # restore the best held-out checkpoint
                 bk, gk, bv, gv = best["state"]
-            with torch.no_grad():
-                folded_coef_k, folded_ym_k = fold_low_rank(coef_k.to(train_dev), ym_k.to(train_dev), bk, gk)
-                folded_coef_v, folded_ym_v = fold_low_rank(coef_v.to(train_dev), ym_v.to(train_dev), bv, gv)
-            new_maps[li] = TargetLayerMap(
-                target_layer=layer_map.target_layer,
-                source_layers=layer_map.source_layers,
-                key_maps=_reslice_layer_affine(layer_map.key_maps, folded_coef_k, folded_ym_k, head_dim),
-                value_maps=_reslice_layer_affine(layer_map.value_maps, folded_coef_v, folded_ym_v, head_dim),
-            )
+            new_maps[li] = _fold_layer_map(layer_map, bk, gk, bv, gv, head_dim, train_dev)
             print(f"calibrate {prefill}->{decode}: layer {li+1}/{n_layers} "
                   f"best heldout loss={best['loss']:.4f} @ epoch {best['epoch']} "
                   f"(final train loss={float(loss):.4f})", flush=True)
         del y0_key, y0_val, q_cap, k_cap, v_cap, o_cap
-    new_layer_maps = [new_maps[li] for li in range(n_layers)]
+    tracker = None
+    if early:  # whole-map end-to-end held-out KL over the snapshots (models reloaded; captures already freed)
+        new_layer_maps, tracker = _early_stop_select(prefill, decode, base, es_snaps, all_docs[n_train:], cfg,
+                                                     device=device, dtype=dtype, train_dev=train_dev)
+        empty_cuda()
+    else:
+        new_layer_maps = [new_maps[li] for li in range(n_layers)]
 
     if snapshot is not None and snapshot_every > 0:
         for step in sorted(snaps):
@@ -590,6 +740,17 @@ def calibrate_artifact(
     meta = dict(base.metadata)
     meta.update({"stage": "calibrated", "calib_rank": str(cfg.rank), "calib_epochs": str(cfg.epochs),
                  "calib_tail": str(tail)})
+    if tracker is not None:  # (fixed_best metadata is unchanged: the artifact digest covers it)
+        meta.update({
+            "calib_stopping": "early_stop",
+            "calib_es_best_step": str(tracker.best_step),  # per-layer optimizer steps at the best check (0 = base)
+            "calib_es_stop_step": str(max(tracker.curve)),  # last check scored (the patience ran out here, or the end)
+            "calib_es_budget_steps": str(n_train * cfg.epochs),  # every layer trained this many steps
+            "calib_es_curve": tracker.curve_json(),  # {per-layer steps: mean end-to-end held-out KL}
+            "calib_es_patience": str(cfg.es_patience), "calib_es_min_delta": str(cfg.es_min_delta),
+            "calib_es_eval_every": str(cfg.es_eval_every), "calib_es_continuation": str(cfg.es_continuation),
+            "calib_selection": "end-to-end held-out continuation KL of the whole map, early stopping (patience rule)",
+        })
     return TransferMapArtifact(
         source_model_id=base.source_model_id,
         source_revision=base.source_revision,

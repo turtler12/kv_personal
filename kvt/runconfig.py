@@ -96,10 +96,24 @@ class CalibStage:
     key_out_weight: float
     value_eps: float
     max_train_docs: int | None = None
+    # Stopping rule (kvt/early_stop.py). Hashed / serialised ONLY when different from the default (_HASH_IF_SET), so
+    # every existing record keeps its run_hash, calib_key and store tag.
+    stopping: str = "fixed_best"      # "fixed_best" (per-layer best epoch, historical) | "early_stop"
+    es_patience: int = 3              # early_stop: consecutive non-improving checks before stopping
+    es_min_delta: float = 0.0         # early_stop: a new best needs kl < best * (1 - es_min_delta)
+    es_eval_every: int = 80           # early_stop: per-layer optimizer steps between whole-map checks
+    es_continuation: int = 128        # early_stop: continuation tokens of the end-to-end held-out KL
 
     def slug(self) -> str:
         return (f"calib n{self.n_train}+{self.n_heldout} L{self.context_len} ep{self.epochs} rank{self.rank} "
                 f"tail{self.tail_window}")
+
+    def stop_slug(self) -> str:
+        """'' for fixed_best; e.g. 'stop:early(p3,every80,cont128)' for early_stop."""
+        if self.stopping == "fixed_best":
+            return ""
+        md = f",md{self.es_min_delta:g}" if self.es_min_delta else ""
+        return f"stop:early(p{self.es_patience},every{self.es_eval_every},cont{self.es_continuation}{md})"
 
 
 @dataclass(frozen=True)
@@ -128,6 +142,18 @@ class DistillStage:
     loss_hidden: float
     loss_every: int
     max_train_docs: int | None = None
+    # Hashed / serialised ONLY when different from the default (_HASH_IF_SET): existing records are unchanged.
+    lr_schedule: str = "cosine"       # "cosine" | "constant" (DistillConfig.lr_schedule); early_stop requires constant
+    stopping: str = "fixed_best"      # "fixed_best" (best held-out checkpoint over the whole budget) | "early_stop"
+    es_patience: int = 3              # early_stop: consecutive non-improving held-out checks (every eval_every steps)
+    es_min_delta: float = 0.0         # early_stop: a new best needs kl < best * (1 - es_min_delta)
+
+    def stop_slug(self) -> str:
+        """'' for fixed_best; e.g. 'stop:early(p3,every10)' for early_stop."""
+        if self.stopping == "fixed_best":
+            return ""
+        md = f",md{self.es_min_delta:g}" if self.es_min_delta else ""
+        return f"stop:early(p{self.es_patience},every{self.eval_every}{md})"
 
     @property
     def passes_per_doc(self) -> float:
@@ -142,7 +168,23 @@ class DistillStage:
         s += " loss:" + "+".join(losses or ["none"])
         if self.loss_every != 1 and (self.loss_attn_out or self.loss_attn_map or self.loss_hidden):
             s += f" every{self.loss_every}"
+        if self.lr_schedule != "cosine":
+            s += f" lr:{self.lr_schedule}"
         return s
+
+
+# Learned-stage fields added after records existed: they enter hashes / records only when set away from their
+# default, so a config with every one at its default hashes exactly as before they existed (like RunConfig.seed).
+_HASH_IF_SET = ("lr_schedule", "stopping", "es_patience", "es_min_delta", "es_eval_every", "es_continuation")
+
+
+def _learned_dict(learned: "CalibStage | DistillStage") -> dict[str, Any]:
+    """asdict(learned) minus the _HASH_IF_SET fields that sit at their default (the hashed / serialised form)."""
+    out = asdict(learned)
+    for f in dataclasses.fields(learned):
+        if f.name in _HASH_IF_SET and out[f.name] == f.default:
+            del out[f.name]
+    return out
 
 
 # ----------------------------------------------------------------------------------------------- run
@@ -181,7 +223,7 @@ class RunConfig:
     # -- identity -----------------------------------------------------------------------------------------
     def canonical_tag(self) -> str:
         """Store tag for NEW runs: readable summary + hash of the full learned-stage config."""
-        body = {"method": self.method, "learned": asdict(self.learned) if self.learned else None,
+        body = {"method": self.method, "learned": _learned_dict(self.learned) if self.learned else None,
                 "kv_nu": self.kv_nu, "kv_center_ridge": self.kv_center_ridge}
         if self.seed is not None:  # seed variants are different runs -> different store slots
             body["seed"] = self.seed
@@ -229,7 +271,7 @@ class RunConfig:
         """Every run-defining field (no provenance, no derived keys)."""
         core = {"method": self.method, "base": asdict(self.base),
                 "learned_kind": type(self.learned).__name__ if self.learned else None,
-                "learned": asdict(self.learned) if self.learned else None,
+                "learned": _learned_dict(self.learned) if self.learned else None,
                 "ridge_lambda": self.ridge_lambda, "k_candidates": list(self.k_candidates),
                 "kv_nu": self.kv_nu, "kv_center_ridge": self.kv_center_ridge}
         if self.legacy_v1_doc_order:  # different documents than a current fit -> a different run
@@ -256,6 +298,8 @@ class RunConfig:
                                                 else ""))
         elif self.method in ("heterofold", "ridge_distill"):
             parts.append("no learned stage")
+        if self.learned is not None and self.learned.stop_slug():
+            parts.append(self.learned.stop_slug())
         if self.seed is not None:
             parts.append(f"seed{self.seed}")
         if self.legacy_v1_doc_order:
@@ -300,7 +344,9 @@ class RunConfig:
                                    grad_clip=c.grad_clip, tail_window=c.tail_window, init_std=c.init_std,
                                    key_kl_weight=c.key_kl_weight, key_out_weight=c.key_out_weight,
                                    value_eps=c.value_eps, cal_train=c.n_train, cal_heldout=c.n_heldout,
-                                   cal_seq_len=c.context_len, max_train_docs=c.max_train_docs)
+                                   cal_seq_len=c.context_len, max_train_docs=c.max_train_docs,
+                                   stopping=c.stopping, es_patience=c.es_patience, es_min_delta=c.es_min_delta,
+                                   es_eval_every=c.es_eval_every, es_continuation=c.es_continuation)
         if self.method == "ridge_distill":
             d = self.learned
             base = DistillConfig(nu=self.kv_nu, center_ridge=self.kv_center_ridge)
@@ -314,7 +360,9 @@ class RunConfig:
                                   eval_every=d.eval_every, train_means=d.train_means,
                                   max_train_docs=d.max_train_docs, loss_kl=d.loss_kl,
                                   loss_attn_out=d.loss_attn_out, loss_attn_map=d.loss_attn_map,
-                                  loss_hidden=d.loss_hidden, loss_every=d.loss_every)
+                                  loss_hidden=d.loss_hidden, loss_every=d.loss_every,
+                                  lr_schedule=d.lr_schedule, stopping=d.stopping, es_patience=d.es_patience,
+                                  es_min_delta=d.es_min_delta)
             else:
                 distill = base
         return attn, distill
@@ -373,7 +421,9 @@ def _calib_stage(attn_cfg: Any, base: BaseFit) -> CalibStage:
                       epochs=c.epochs, rank=c.rank, tail_window=c.tail_window, lr=c.lr,
                       weight_decay=c.weight_decay, grad_clip=c.grad_clip, init_std=c.init_std,
                       key_kl_weight=c.key_kl_weight, key_out_weight=c.key_out_weight, value_eps=c.value_eps,
-                      max_train_docs=c.max_train_docs)
+                      max_train_docs=c.max_train_docs, stopping=c.stopping, es_patience=c.es_patience,
+                      es_min_delta=c.es_min_delta, es_eval_every=c.es_eval_every,
+                      es_continuation=c.es_continuation)
 
 
 def _distill_stage(d: Any) -> DistillStage:
@@ -384,7 +434,8 @@ def _distill_stage(d: Any) -> DistillStage:
                         init_std=d.distill_init_std, eval_every=d.eval_every, train_means=d.train_means,
                         teacher_topk=d.teacher_topk, loss_kl=d.loss_kl, loss_attn_out=d.loss_attn_out,
                         loss_attn_map=d.loss_attn_map, loss_hidden=d.loss_hidden, loss_every=d.loss_every,
-                        max_train_docs=d.max_train_docs)
+                        max_train_docs=d.max_train_docs, lr_schedule=d.lr_schedule, stopping=d.stopping,
+                        es_patience=d.es_patience, es_min_delta=d.es_min_delta)
 
 
 def from_learn_args(map_method: str, calibration: str, flags: list[str] | tuple[str, ...] = (),

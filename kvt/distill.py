@@ -27,6 +27,7 @@ import math
 from dataclasses import dataclass, field, replace
 from typing import Any
 
+from .early_stop import PatienceTracker
 from .mapper import (
     CacheLayer,
     LinearHeadMap,
@@ -63,8 +64,16 @@ class DistillConfig:
     weight_decay: float = 0.0         # paper: none
     warmup_frac: float = 0.05         # cosine schedule, 5% warmup
     # "cosine" (paper default: warmup, then cosine decay to 0 at `steps`) | "constant" (warmup, then constant lr: the
-    # schedule no longer depends on the planned step count -- for trajectory / early-stopping studies)
+    # schedule no longer depends on the planned step count -- for trajectory / early-stopping studies).
+    # stopping="early_stop" REQUIRES "constant" (refused otherwise): a cosine schedule would decay towards a planned
+    # step count the run may never reach.
     lr_schedule: str = "cosine"
+    # Stopping rule (kvt/early_stop.py). "fixed_best" = train all `steps`, keep the best held-out checkpoint (historical,
+    # bit-for-bit unchanged). "early_stop" = the same held-out KL checks (step 0 and every eval_every steps), but stop
+    # after es_patience consecutive checks without a new best (kl < best * (1 - es_min_delta)); `steps` is the cap.
+    stopping: str = "fixed_best"
+    es_patience: int = 3
+    es_min_delta: float = 0.0
     grad_clip: float = 1.0
     eff_batch: int = 8                # docs per optimizer step (gradient accumulation), paper App. E
     distill_docs: int = 200           # FineWeb docs for Stage 2 (disjoint from the base's fit docs)
@@ -98,6 +107,20 @@ class DistillConfig:
     # Re-impose the decode model's key RMS-norm invariant on mapped keys BEFORE its RoPE, in training and inference
     # (kvt.arm.renorm_keys; KVLingo/HeteroFold map keys before k_norm, ours after -- this restores B's invariant).
     key_renorm: bool = False
+
+    def __post_init__(self) -> None:
+        from .early_stop import validate
+
+        es = ("es_patience", "es_min_delta")
+        validate("DistillConfig", self.stopping, self.es_patience, self.es_min_delta,
+                 defaults={k: DistillConfig.__dataclass_fields__[k].default for k in es},
+                 values={k: getattr(self, k) for k in es})
+        if self.stopping == "early_stop":
+            if self.lr_schedule != "constant":
+                raise ValueError("DistillConfig: stopping='early_stop' requires lr_schedule='constant' (constant lr "
+                                 f"after the warmup; got {self.lr_schedule!r})")
+            if self.eval_every < 1:
+                raise ValueError("DistillConfig: early_stop needs eval_every >= 1")
 
     @staticmethod
     def resolve(config: Any) -> "DistillConfig":
@@ -664,6 +687,11 @@ def distill_artifact(
     (not the best) before training (step 0) and after every ``snapshot_every`` optimizer steps -- trajectory
     studies (tools/trajectory.py). It does not change training or the returned (best-checkpoint) artifact.
 
+    ``cfg.stopping == "early_stop"`` (needs ``lr_schedule="constant"``): the held-out KL checks (step 0 = the ridge
+    base, then every ``eval_every`` steps and at the cap ``steps``) feed :class:`kvt.early_stop.PatienceTracker`;
+    training STOPS after ``es_patience`` consecutive checks without a new best and the best checkpoint is returned;
+    the metadata records the curve, best / stop step and the knobs (``distill_es_*``).
+
     Signature matches :func:`kvt.attn_calib.calibrate_artifact`. Both the prefill (source) and decode
     (target) models stay resident and FROZEN: the source re-prefills each doc's prefix (no grad) to
     feed the differentiable map; the target runs the continuation forward (with grad w.r.t. the map)
@@ -787,11 +815,19 @@ def distill_artifact(
                                      {**base.metadata, "fit": "ridge_distill", "stage": f"trajectory-step{step}"}))
 
     best = {"loss": float("inf"), "state": _snapshot(), "step": -1}
+    # early_stop: the patience rule over the same held-out checks (kvt/early_stop.py), keyed by optimizer steps done
+    early = cfg.stopping == "early_stop"
+    if early and len(heldout_docs) == 0:
+        raise ValueError("stopping='early_stop' needs held-out docs (heldout_docs > 0)")
+    tracker = PatienceTracker(cfg.es_patience, cfg.es_min_delta) if early else None
 
     def _maybe_checkpoint(step: int) -> None:
         hl = _heldout_kl()
         last_hl[step + 1] = hl
-        if hl == hl and hl < best["loss"]:  # hl==hl filters NaN (no held-out docs)
+        if early:  # new best iff hl < best * (1 - es_min_delta) (== the fixed_best rule at es_min_delta = 0)
+            if tracker.update(step + 1, hl):
+                best.update(loss=hl, step=step, state=_snapshot())
+        elif hl == hl and hl < best["loss"]:  # hl==hl filters NaN (no held-out docs)
             best.update(loss=hl, step=step, state=_snapshot())
 
     _maybe_checkpoint(-1)  # step -1 = the pure ridge base (no training) is a valid candidate
@@ -799,6 +835,7 @@ def distill_artifact(
         _snap(0)
     print(f"distill {prefill}->{decode}: base (step -1) heldout KL={best['loss']:.4f} "
           f"(rank={rank}, docs={n_train}, cont={cont_len}, steps={cfg.steps})", flush=True)
+    stop_step = cfg.steps  # optimizer steps actually run (early_stop may end before the cap)
     for step in range(cfg.steps):
         for group in opt.param_groups:
             group["lr"] = _cosine_lr(step, cfg)
@@ -820,6 +857,12 @@ def distill_artifact(
                   flush=True)
         if snapshot is not None and snapshot_every > 0 and (step + 1) % snapshot_every == 0:
             _snap(step + 1)
+        if early and tracker.exhausted:
+            stop_step = step + 1
+            print(f"distill {prefill}->{decode}: EARLY STOP at step {stop_step}/{cfg.steps}: {tracker.bad} checks "
+                  f"without a new best (patience {cfg.es_patience}); best heldout KL={tracker.best:.4f} "
+                  f"@ step {tracker.best_step}", flush=True)
+            break
 
     # ---- restore the best held-out checkpoint and write trained coef back per head ----
     improved = best["step"] >= 0  # step -1 = the pure ridge base (no training) won checkpoint selection
@@ -845,4 +888,14 @@ def distill_artifact(
                          f"hidden={cfg.loss_hidden},every={every}"),
         "distill_selection": "held-out final-logit KL (all objectives)",
     })
+    if early:  # (fixed_best metadata is unchanged: the artifact digest covers it)
+        meta.update({
+            "distill_stopping": "early_stop", "distill_lr_schedule": cfg.lr_schedule,
+            "distill_es_best_step": str(tracker.best_step),  # optimizer steps done at the best check (0 = base)
+            "distill_es_stop_step": str(stop_step), "distill_es_stopped_early": str(stop_step < cfg.steps).lower(),
+            "distill_es_curve": tracker.curve_json(),  # {optimizer steps done: held-out KL} for every check
+            "distill_es_patience": str(cfg.es_patience), "distill_es_min_delta": str(cfg.es_min_delta),
+            "distill_es_eval_every": str(cfg.eval_every),
+            "distill_selection": "held-out final-logit KL, early stopping (patience rule)",
+        })
     return _artifact(new_layer_maps, meta)

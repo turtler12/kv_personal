@@ -59,16 +59,16 @@ def main(argv: list[str] | None = None) -> int:
           else from_legacy_id(a.legacy_id))
     over = {k: v for k, v in (("steps", a.steps), ("n_train", a.n_train), ("epochs", a.epochs),
                               ("context_len", a.context_len)) if v is not None}
+    if a.lr_schedule is not None:
+        if rc.method != "ridge_distill":
+            raise ValueError("--lr-schedule applies to KVLingo (ridge_distill) only; HeteroFold uses a constant lr")
+        over["lr_schedule"] = a.lr_schedule  # a typed DistillStage field (early_stop refuses anything but constant)
     if over:
         rc = dataclasses.replace(rc, learned=dataclasses.replace(rc.learned, **over), store_tag=None,
                                  legacy_id="", _preset="", _flags=())
     rc = dataclasses.replace(rc, seed=a.seed)
     attn_cfg, distill_cfg = rc.stage_configs()
-    if a.lr_schedule is not None:
-        if distill_cfg is None:
-            raise ValueError("--lr-schedule applies to KVLingo (ridge_distill) only; HeteroFold uses a constant lr")
-        distill_cfg = dataclasses.replace(distill_cfg, lr_schedule=a.lr_schedule)
-    if distill_cfg is not None:
+    if distill_cfg is not None and distill_cfg.stopping != "early_stop":  # early_stop keeps its own check cadence
         distill_cfg = dataclasses.replace(distill_cfg, eval_every=a.snapshot_every)  # held-out KL at every snapshot
 
     out = Path(a.out_dir)
