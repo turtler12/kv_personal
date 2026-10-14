@@ -677,7 +677,9 @@ def run(bench_name: str, prefill: str, decode: str, arms: list[str], *, examples
         def phase(path: Path, key: dict[str, Any], nb: int, todo: list[ReasonItem], mx: int,
                   budget: Callable[[list[int]], int], salt: str) -> None:
             """Generate ``todo`` at budgets ``budget(prompt ids)`` (<= ``mx``) and append one row per item to ``path``."""
-            print(f"[reason] {bench_name} {arm}: slots {nb}, {len(todo)} to run -> {path}", flush=True)
+            # never more slots than items: every step reads every slot's whole cache (the key keeps ``nb``)
+            slots = max(1, min(nb, len(todo)))
+            print(f"[reason] {bench_name} {arm}: slots {slots} (batch {nb}), {len(todo)} to run -> {path}", flush=True)
             if not todo:
                 return
             path.parent.mkdir(parents=True, exist_ok=True)
@@ -724,7 +726,7 @@ def run(bench_name: str, prefill: str, decode: str, arms: list[str], *, examples
                            budget=budget(ids), start=lambda ids=ids, split=split: start(ids, split))
                     for it, ids, split in prepared)
             try:
-                st = generate(gm, jobs, slots=nb, cache_len=cache_len(pad_all, max(mx, alloc_new or 0)), stop_ids=stop,
+                st = generate(gm, jobs, slots=slots, cache_len=cache_len(pad_all, max(mx, alloc_new or 0)), stop_ids=stop,
                               on_done=done, compiled=compiled, sampling=None if bench.thinking else SAMPLING_NOTHINK,
                               label=f"{bench_name} {arm}")
             finally:
@@ -733,7 +735,7 @@ def run(bench_name: str, prefill: str, decode: str, arms: list[str], *, examples
             decode_s = st["wall_s"] - st["prefill_s"]
             print(f"[reason] {bench_name} {arm}: {st['jobs']} items in {st['wall_s']:.0f}s ({st['prefill_s']:.0f}s "
                   f"prefill), {st['steps']} steps, {1000 * decode_s / max(st['steps'], 1):.1f} ms/step, rows live "
-                  f"{st['live_row_steps'] / max(st['steps'] * nb, 1):.2f}, {st['live_row_steps'] / max(decode_s, 1e-9):.0f}"
+                  f"{st['live_row_steps'] / max(st['steps'] * slots, 1):.2f}, {st['live_row_steps'] / max(decode_s, 1e-9):.0f}"
                   f" tok/s, cache {st['cache_len']}, peak {peak_gb():.1f} GB", flush=True)
             torch.cuda.empty_cache()
 

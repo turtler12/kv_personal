@@ -180,7 +180,12 @@ def test_run_extends_existing_rows_and_retries_in_one_call(tiny_run):
     old = path.read_text().splitlines()
     path.write_text("\n".join([old[0]] + [json.dumps({**json.loads(x), "sampler_was": "static"}) for x in old[1:]]) + "\n")
     before = path.read_bytes()
-    go(examples=6, max_new=8, retry_oob_from=4)  # first pass for the 4 missing items, then the retry, one process
+    slots, gen = [], R.generate
+    R.generate = lambda *a, **kw: (slots.append(kw["slots"]), gen(*a, **kw))[1]
+    try:
+        go(examples=6, max_new=8, retry_oob_from=4)  # first pass for the 4 missing items, then the retry, one process
+    finally:
+        R.generate = gen
     fs = files()
     path4, rows4 = fs[4]
     assert path4 == path and path.read_bytes().startswith(before)  # old rows byte-identical, new ones appended
@@ -189,6 +194,8 @@ def test_run_extends_existing_rows_and_retries_in_one_call(tiny_run):
     oob = {r["id"] for r in rows4 if r["outcome"] == "out_of_budget"}
     _p, retry = fs["retry"]
     assert {r["id"] for r in retry} == oob and all(r["max_new"] == 8 and r["sampler"] == R.SAMPLER for r in retry)
+    assert slots == [2, min(2, len(oob))]  # never more slots than items to run; the key keeps --batch 2
+    assert all(json.loads(p.open().readline())["settings"].get("batch", 2) == 2 for p, _ in fs.values())
     again = path.read_bytes()
     go(examples=6, max_new=8, retry_oob_from=4)  # nothing left to do: no file changes
     assert path.read_bytes() == again and len(files()["retry"][1]) == len(oob)
