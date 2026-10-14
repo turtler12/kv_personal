@@ -490,9 +490,11 @@ def _learn_ridge_distill(
             rs.clear()
 
     # Stage 2: self-distil the relative-depth ridge base (unless --no-calibrate -> keep the base).
+    distill_resume: list = []  # distillation crash-resume state: deleted once the artifact is saved (below)
     if calibrate:
         artifact = distill_artifact(
             prefill, decode, base, k=nu, calibration=spec, device=device, dtype=dtype, config=cfg,
+            keep_resume=distill_resume,
         )
     else:
         artifact = dataclasses.replace(base, metadata={**base.metadata, "fit": "ridge_distill",
@@ -516,6 +518,8 @@ def _learn_ridge_distill(
         "selected_digest": artifact.digest(), "distilled": bool(calibrate),
         "distill_improved_over_ridge": bool(improved) if calibrate else None,
     }, indent=1))
+    for drs in distill_resume:
+        drs.clear()
     if calibrate and not improved:
         print(f"learn {prefill}->{decode}: ridge_distill WARNING: self-distillation did NOT beat the "
               f"ridge base on held-out KL; the selected map IS the undistilled relative-depth ridge "

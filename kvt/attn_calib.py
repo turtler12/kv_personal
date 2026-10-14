@@ -528,6 +528,33 @@ def save_es_snaps(rs: Any, snaps: dict[int, dict[int, tuple]]) -> None:
           f"{rs.dir}", flush=True)
 
 
+def save_layer_snaps(rs: Any, snaps: dict[int, dict[int, tuple]], layers: list[int]) -> None:
+    """Persist the early-stopping snapshots of ``layers`` (one finished layer group), every step."""
+    tensors = {f"s{s}.l{li}.{j}": p for s, per in snaps.items() for li, params in per.items() if li in layers
+               for j, p in enumerate(params)}
+    rs.save_tensors(f"es_layers_{min(layers)}_{max(layers)}", tensors, layers=sorted(layers), steps=sorted(snaps))
+
+
+def load_layer_snaps(rs: Any) -> dict[int, dict[int, tuple]]:
+    """Every layer snapshot saved by :func:`save_layer_snaps` for this key ({} if none / changed)."""
+    if not rs.resumed:
+        return {}
+    out: dict[int, dict[int, list]] = {}
+    steps = None
+    for name in [k[len("tensors:"):] for k in rs.entries if k.startswith("tensors:es_layers_")]:
+        got = rs.load_tensors(name)
+        if got is None:
+            continue
+        tensors, entry = got
+        if steps is not None and entry.get("steps") != steps:  # every group must cover the same steps
+            return {}
+        steps = entry.get("steps")
+        for nm, t in tensors.items():
+            st, li, j = nm.split(".")
+            out.setdefault(int(st[1:]), {}).setdefault(int(li[1:]), [None] * 4)[int(j)] = t
+    return {st: {li: tuple(p) for li, p in sorted(per.items())} for st, per in sorted(out.items())}
+
+
 def load_es_snaps(rs: Any) -> dict[int, dict[int, tuple]] | None:
     """The snapshots saved by :func:`save_es_snaps` for this key (None if absent / changed)."""
     if not rs.resumed:
@@ -691,6 +718,19 @@ def calibrate_artifact(
             del src
             src = src_rotary = None
             empty_cuda()
+        else:  # layers finished by an interrupted run (saved per layer group): train only the missing ones
+            done = load_layer_snaps(es_rs)
+            if done:
+                done_layers = set(next(iter(done.values())))
+                for st, layers in done.items():
+                    es_snaps.setdefault(st, {}).update(layers)
+                groups = [g for g in ([li for li in grp if li not in done_layers] for grp in groups) if g]
+                print(f"calibrate {prefill}->{decode}: resuming -- {len(done_layers)}/{n_layers} layers already trained "
+                      f"(from {es_rs.dir}); {sum(len(g) for g in groups)} left in {len(groups)} group(s)", flush=True)
+                if not groups:
+                    del src
+                    src = src_rotary = None
+                    empty_cuda()
 
     for gi, group in enumerate(groups):
         # Per-layer lists over docs of CPU tensors (keyed by layer index li).
@@ -885,6 +925,11 @@ def calibrate_artifact(
         layer_t = None
         del y0_key, y0_val, q_cap, k_cap, v_cap, o_cap
         empty_cuda()
+        if es_rs is not None:  # this group's layers are final: a crash later never retrains them
+            from .resume import crash_point
+
+            save_layer_snaps(es_rs, es_snaps, group)
+            crash_point(f"calibrate:group{gi}")
     # The last layer's training state (optimizer, (B, G), W_o, loss) and the per-layer inits / RoPE tables live on the
     # train device; none is used past training (snapshots and folded maps are separate tensors).
     opt = bk = gk = bv = gv = wo_l = q_pos = loss = best = inits = cos = sin = tail_idx = None

@@ -30,6 +30,7 @@ from dataclasses import dataclass, field, replace
 from typing import Any
 
 from .early_stop import PatienceTracker
+from .resume import crash_point
 from .mapper import (
     CacheLayer,
     LinearHeadMap,
@@ -721,6 +722,7 @@ def distill_artifact(
     config: Any = None,
     snapshot: Any = None,
     snapshot_every: int = 0,
+    keep_resume: list | None = None,
 ) -> TransferMapArtifact:
     """Self-distil the ridge ``base`` map into a drop-in ``TransferMapArtifact``.
 
@@ -739,6 +741,11 @@ def distill_artifact(
     for the student logits. Teacher = the target on the whole doc (its own cache): by default (``teacher_topk=None``)
     the exact full-vocab logits computed on the fly, memoised in host RAM within the run (``KVT_TEACHER_MEMO_GB``;
     held-out docs pre-filled; exact); ``teacher_topk=K`` precomputes a biased top-K teacher (smoke runs only).
+
+    Crash-resumable (kvt/resume.py): every held-out check saves the trainable params, the AdamW state, the best
+    checkpoint and the patience tracker; a re-run of the same fit (same base, config, docs, dtype, GPU model)
+    continues after the last saved check instead of from step 0 (the doc order is a function of the step). The state
+    is cleared once the artifact is returned, or handed to the caller via ``keep_resume`` (cleared after the save).
     """
 
     import torch
@@ -889,13 +896,25 @@ def distill_artifact(
         elif hl == hl and hl < best["loss"]:  # hl==hl filters NaN (no held-out docs)
             best.update(loss=hl, step=step, state=_snapshot())
 
-    _maybe_checkpoint(-1)  # step -1 = the pure ridge base (no training) is a valid candidate
-    if snapshot is not None and snapshot_every > 0:
-        _snap(0)
-    print(f"distill {prefill}->{decode}: base (step -1) heldout KL={best['loss']:.4f} "
-          f"(rank={rank}, docs={n_train}, cont={cont_len}, steps={cfg.steps})", flush=True)
+    rs = (distill_resume_state(prefill, decode, base, cfg=cfg, docs=all_docs, n_train=n_train, dtype=dtype,
+                               device=device)
+          if snapshot is None and teacher is None else None)  # trajectory / top-k runs are not resumed
+    start = load_distill_resume(rs, params, opt, best, tracker) if rs is not None else 0
+    if start:
+        print(f"distill {prefill}->{decode}: RESUMING after step {start}/{cfg.steps} from {rs.dir} "
+              f"(best heldout KL={best['loss']:.4f} @ step {best['step']})", flush=True)
+    else:
+        _maybe_checkpoint(-1)  # step -1 = the pure ridge base (no training) is a valid candidate
+        if snapshot is not None and snapshot_every > 0:
+            _snap(0)
+        print(f"distill {prefill}->{decode}: base (step -1) heldout KL={best['loss']:.4f} "
+              f"(rank={rank}, docs={n_train}, cont={cont_len}, steps={cfg.steps})", flush=True)
     stop_step = cfg.steps  # optimizer steps actually run (early_stop may end before the cap)
-    for step in range(cfg.steps):
+    if start and early and tracker.exhausted:  # crashed after the stopping check, before the save
+        stop_step = start
+    for step in range(start, cfg.steps):
+        if early and tracker.exhausted:
+            break
         for group in opt.param_groups:
             group["lr"] = _cosine_lr(step, cfg)
         opt.zero_grad()
@@ -907,6 +926,9 @@ def distill_artifact(
         opt.step()
         if (step + 1) % cfg.eval_every == 0 or step == cfg.steps - 1:
             _maybe_checkpoint(step)
+            if rs is not None:
+                save_distill_resume(rs, step + 1, params, opt, best, tracker)
+                crash_point(f"distill:step{step + 1}")
             extra = f" heldout layer-term={terms_log['layer']:.4f}" if "layer" in terms_log else ""
             if train_dev.type == "cuda":  # peak GPU memory so far (allocated = live tensors; reserved = allocator)
                 extra += (f" gpu_peak alloc={torch.cuda.max_memory_allocated(train_dev) / 2**30:.1f}GiB "
@@ -957,4 +979,93 @@ def distill_artifact(
             "distill_es_eval_every": str(cfg.eval_every),
             "distill_selection": "held-out final-logit KL, early stopping (patience rule)",
         })
+    if rs is not None:  # the result is final: drop the resume state now, or once the caller has saved the artifact
+        if keep_resume is not None:
+            keep_resume.append(rs)
+        else:
+            rs.clear()
     return _artifact(new_layer_maps, meta)
+
+
+# ---- crash-resume of the distillation (kvt/resume.py) ------------------------------------------------------------
+def distill_resume_state(prefill: str, decode: str, base: TransferMapArtifact, *, cfg: Any, docs: list, n_train: int,
+                         dtype: str, device: str) -> Any:
+    """Resume state of one distillation: keyed by the base map's digest, the whole DistillConfig, the exact docs
+    (train + held-out token digest), dtype, GPU model and torch version."""
+    import dataclasses
+    import hashlib
+    import json
+
+    import torch
+
+    from .resume import ResumeState, device_identity, tokens_sha
+
+    fields = {"kind": "kvlingo-distill", "base_digest": base.digest(), "cfg": dataclasses.asdict(cfg),
+              "data_sha": f"{n_train}:{tokens_sha(docs)}", "dtype": dtype, "gpu": device_identity(device),
+              "torch": torch.__version__.split("+")[0]}
+    name = "kv-distill-" + hashlib.sha256(json.dumps(fields, sort_keys=True, default=str).encode()).hexdigest()[:16]
+    return ResumeState(prefill, decode, name, fields)
+
+
+def _state_tensors(prefix: str, state: dict) -> dict:
+    """A checkpoint dict {(layer, role): tensor | (A, B)} as flat named tensors."""
+    out = {}
+    for (layer, role), v in state.items():
+        for j, t in enumerate(v if isinstance(v, tuple) else (v,)):
+            out[f"{prefix}.{layer}.{role}.{j}"] = t
+    return out
+
+
+def save_distill_resume(rs: Any, done: int, params: list, opt: Any, best: dict, tracker: Any) -> None:
+    """One atomic checkpoint after ``done`` optimizer steps: params, AdamW state, best checkpoint, tracker."""
+    import torch
+
+    from .resume import hexf
+
+    tensors = {f"p{i}": p for i, p in enumerate(params)}
+    for i, p in enumerate(params):
+        for k, v in opt.state.get(p, {}).items():
+            tensors[f"o{i}.{k}"] = v if torch.is_tensor(v) else torch.tensor(float(v))
+    tensors.update(_state_tensors("best", best["state"]))
+    trk = None if tracker is None else {"best": hexf(tracker.best), "best_step": tracker.best_step, "bad": tracker.bad,
+                                        "curve": {str(k): hexf(v) for k, v in tracker.curve.items()}}
+    rs.save_tensors("distill_state", tensors, done=int(done), best_loss=hexf(best["loss"]), best_step=int(best["step"]),
+                    tracker=trk)
+
+
+def load_distill_resume(rs: Any, params: list, opt: Any, best: dict, tracker: Any) -> int:
+    """Restore the last checkpoint into params / opt / best / tracker; returns the optimizer steps done (0 = none)."""
+    import torch
+
+    from .resume import unhexf
+
+    if not rs.resumed:
+        return 0
+    got = rs.load_tensors("distill_state")
+    if got is None:
+        return 0
+    t, entry = got
+    if any(f"p{i}" not in t for i in range(len(params))):
+        return 0
+    with torch.no_grad():
+        for i, p in enumerate(params):
+            p.copy_(t[f"p{i}"].to(device=p.device, dtype=p.dtype))
+    sd = opt.state_dict()
+    state = {}
+    for i, p in enumerate(params):
+        st = {k.split(".", 1)[1]: v for k, v in t.items() if k.startswith(f"o{i}.")}
+        if st:
+            state[i] = {k: (v.to(p.device) if v.dim() else v) for k, v in st.items()}
+    opt.load_state_dict({"state": state, "param_groups": sd["param_groups"]})
+    template = best["state"]
+    restored = {}
+    for (layer, role), v in template.items():
+        parts = [t[f"best.{layer}.{role}.{j}"].to(device=x.device, dtype=x.dtype)
+                 for j, x in enumerate(v if isinstance(v, tuple) else (v,))]
+        restored[(layer, role)] = tuple(parts) if isinstance(v, tuple) else parts[0]
+    best.update(loss=unhexf(entry["best_loss"]), step=int(entry["best_step"]), state=restored)
+    if tracker is not None and entry.get("tracker"):
+        trk = entry["tracker"]
+        tracker.best, tracker.best_step, tracker.bad = unhexf(trk["best"]), trk["best_step"], int(trk["bad"])
+        tracker.curve = {int(k): unhexf(v) for k, v in trk["curve"].items()}
+    return int(entry["done"])
