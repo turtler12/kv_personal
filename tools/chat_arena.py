@@ -183,12 +183,25 @@ def main(argv: list[str] | None = None) -> int:
         print(f"[chat_arena] loops: {rates} -> {c}", flush=True)
 
     rebuild()
-    if not a.table_only:
-        batch = a.batch if a.batch == "auto" else int(a.batch)
+    if a.table_only:
+        return 0
+    if len(todo) > 1:
+        # one subprocess per arm: kvt.reason keeps every compiled model alive for the life of the process
+        # (_COMPILED), so arms run back to back in one process pile up their models on the GPU
+        import subprocess
+
+        common = ["--pair", a.pair, "--examples", str(a.examples), "--batch", str(a.batch), "--max-new",
+                  str(a.max_new), "--seed", str(a.seed), "--device", a.device, "--out", str(out)]
+        if a.map:
+            common += ["--map", *a.map]
         for label in todo:
-            R.run(BENCH, A, B, [arms[label]], examples=a.examples, batch=batch, max_new=a.max_new, seed=a.seed,
-                  device=a.device, show=0, on_batch=rebuild)
-            rebuild()
+            subprocess.run([sys.executable, str(Path(__file__).resolve()), *common, "--arms", label], check=True)
+        rebuild()
+        return 0
+    batch = a.batch if a.batch == "auto" else int(a.batch)
+    R.run(BENCH, A, B, [arms[todo[0]]], examples=a.examples, batch=batch, max_new=a.max_new, seed=a.seed,
+          device=a.device, show=0, on_batch=rebuild)
+    rebuild()
     return 0
 
 
