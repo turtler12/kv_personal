@@ -54,6 +54,10 @@ class AttnCalibConfig:
     cal_train: int = 50
     cal_heldout: int = 25
     cal_seq_len: int | None = None  # calibration-doc length (tokens); None = the base preset's length
+    # > cal_seq_len: calibration docs are drawn among docs reaching cal_draw_len tokens and truncated to cal_seq_len,
+    # so configs differing only in cal_seq_len calibrate on the SAME docs (KVLingo's distill_draw_len). 0 = docs
+    # must reach cal_seq_len (historical).
+    cal_draw_len: int = 0
     max_train_docs: int | None = None  # cap cal_train docs (smoke); None = all
     # Stopping rule (kvt/early_stop.py). "fixed_best" = the historical per-layer best epoch by the per-layer held-out
     # attention loss (bit-for-bit unchanged). "early_stop" = every layer still trains the full budget (n_train x
@@ -501,7 +505,10 @@ def es_resume_state(prefill: str, decode: str, base: TransferMapArtifact, *, kin
 
     from .resume import ResumeState, device_identity
 
-    fields = {"kind": kind, "base_digest": base.digest(), "cfg": dataclasses.asdict(cfg), "spec": repr(spec),
+    acfg = dataclasses.asdict(cfg)
+    if not acfg["cal_draw_len"]:  # added 2026-10-14: absent at its default, so existing resume keys are unchanged
+        del acfg["cal_draw_len"]
+    fields = {"kind": kind, "base_digest": base.digest(), "cfg": acfg, "spec": repr(spec),
               "data_sha": data_sha, "dtype": dtype, "gpu": device_identity(device),
               "torch": torch.__version__.split("+")[0]}
     import hashlib
@@ -630,7 +637,7 @@ def calibrate_artifact(
     # Held-out block FIRST so the checkpoint-selection docs stay fixed as cal_train grows (docs sweeps nest).
     train_docs, heldout_docs = disjoint_docs(spec, src.tokenizer, length=cfg.cal_seq_len or spec.sequence_length,
                                              n_train=cfg.cal_train, n_heldout=cfg.cal_heldout, heldout_first=True,
-                                             overlap=cfg.doc_overlap)
+                                             overlap=cfg.doc_overlap, draw_length=cfg.cal_draw_len)
     if cfg.max_train_docs is not None:
         train_docs = train_docs[: cfg.max_train_docs]
     n_train = len(train_docs)

@@ -120,12 +120,14 @@ class CalibStage:
     data: str = "corpus"
     trace_tokens: int = 0
     item_views: int = 0
+    draw_len: int = 0                 # AttnCalibConfig.cal_draw_len: > context_len = docs reaching draw_len, truncated
 
     def slug(self) -> str:
         if self.data == "traces":
             return (f"calib traces n{self.n_train}+{self.n_heldout}val T{self.trace_tokens} views{self.item_views} "
                     f"rank{self.rank}" + (f" warmup{self.warmup_frac:g}" if self.warmup_frac else ""))
-        return (f"calib n{self.n_train}+{self.n_heldout} L{self.context_len} ep{self.epochs} rank{self.rank} "
+        return (f"calib n{self.n_train}+{self.n_heldout} L{self.context_len}" + (f" draw{self.draw_len}" if self.draw_len else "")
+                + f" ep{self.epochs} rank{self.rank} "
                 f"tail{self.tail_window}" + (f" warmup{self.warmup_frac:g}" if self.warmup_frac else "")
                 + (" docs:overlap-base" if self.doc_overlap != "exclude" else ""))
 
@@ -214,7 +216,8 @@ class DistillStage:
 # Learned-stage fields added after records existed: they enter hashes / records only when set away from their
 # default, so a config with every one at its default hashes exactly as before they existed (like RunConfig.seed).
 _HASH_IF_SET = ("lr_schedule", "stopping", "es_patience", "es_min_delta", "es_eval_every", "es_continuation",
-                "doc_overlap", "warmup_frac", "data", "trace_tokens", "item_views")  # warmup_frac: CalibStage only (DistillStage's has no default: always kept)
+                "doc_overlap", "warmup_frac", "data", "trace_tokens", "item_views",
+                "draw_len")  # warmup_frac, draw_len: CalibStage only (DistillStage's have no default: always kept)
 
 
 def _base_dict(base: BaseFit) -> dict[str, Any]:
@@ -406,7 +409,7 @@ class RunConfig:
                                    stopping=c.stopping, es_patience=c.es_patience, es_min_delta=c.es_min_delta,
                                    es_eval_every=c.es_eval_every, es_continuation=c.es_continuation,
                                    doc_overlap=c.doc_overlap, warmup_frac=c.warmup_frac, data=c.data,
-                                   trace_tokens=c.trace_tokens, item_views=c.item_views)
+                                   trace_tokens=c.trace_tokens, item_views=c.item_views, cal_draw_len=c.draw_len)
         if self.method == "ridge_distill":
             d = self.learned
             base = DistillConfig(nu=self.kv_nu, center_ridge=self.kv_center_ridge)
@@ -487,7 +490,7 @@ def _calib_stage(attn_cfg: Any, base: BaseFit) -> CalibStage:
                       max_train_docs=c.max_train_docs, stopping=c.stopping, es_patience=c.es_patience,
                       es_min_delta=c.es_min_delta, es_eval_every=c.es_eval_every,
                       es_continuation=c.es_continuation, doc_overlap=c.doc_overlap, warmup_frac=c.warmup_frac,
-                      data=c.data, trace_tokens=c.trace_tokens, item_views=c.item_views)
+                      data=c.data, trace_tokens=c.trace_tokens, item_views=c.item_views, draw_len=c.cal_draw_len)
 
 
 def _distill_stage(d: Any) -> DistillStage:

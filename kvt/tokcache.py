@@ -623,7 +623,8 @@ def warm_learn(argv: list[str]) -> None:
 
             cfg = AttnCalibConfig.resolve(attn_cfg)
             a, b = disjoint_docs(spec, tok, length=cfg.cal_seq_len or spec.sequence_length, n_train=cfg.cal_train,
-                                 n_heldout=cfg.cal_heldout, heldout_first=True, overlap=cfg.doc_overlap)
+                                 n_heldout=cfg.cal_heldout, heldout_first=True, overlap=cfg.doc_overlap,
+                                 draw_length=cfg.cal_draw_len)
         else:
             from .distill import DistillConfig
             from .evalmatched import is_evalmatched
