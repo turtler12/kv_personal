@@ -195,7 +195,23 @@ Accepted losses: pilot-grade generation CIs (n=50, 2 benches), no 3B/32B frontie
 (one pre-registered recipe), task maps deferred. Deliverable unchanged: best source + accuracy table + TTFT
 speedup. If a distill exceeds ~5 h, fall back to its ridge map for the eval wave and flag it.
 
-## 9. Risks / open questions
+## 9. Status (2026-10-14, local pre-GPU work DONE)
+
+* **Branch `medha-72b`** (cut from `lily` @ `e8958bfe`, pushed): Qwen2.5 registry pins
+  1.5B/3B/7B/14B/32B/72B at verified 40-hex revisions with `expected_layers/kv_heads/head_dim`
+  (confirmed against each HF `config.json`: 72B = 80L / 8 KV / 128d; 1.5B+3B have **2** KV heads, 7B **4**),
+  `tools/tok_gate.py`, `tests/kvt/test_q25_registry.py`, and a macOS `posix_fallocate` fallback in
+  `kvt/capstore.py`.
+* **Tok-gate live run:** all 9 candidates (q25 ladder + Qwen3 1.7B/4B/8B/14B) **PASS** vs `q25-72B` on the
+  adversarial set with the real pinned tokenizers. Qwen3's `merges.txt` hash differs from Qwen2.5's, so the
+  **full gate (FineWeb 500 + eval benches) still runs on the pod** before any Qwen3 source is admitted.
+* **lily CPU suite on macOS:** 302 passed / 8 failed — 4 SSL-cert download failures (local macOS env, will not
+  occur on pods), 4 pre-existing fp-tolerance near-misses in `test_suffstats`/`test_stage1_stream`
+  (e.g. 2.1e-4 vs a 2e-4 bound; platform BLAS, not introduced by this branch). Re-verify both groups on a pod.
+* Remaining stage-0 items (need GPU/pod): Qwen2 content-space path (no k_norm) in capture/mapping, sharded
+  72B loading, 2-example GPU smoke.
+
+## 10. Risks / open questions
 
 1. **Which 72B** — defaulting to Qwen2.5-72B-Instruct; confirm. (Qwen3 dense has no 72B; Qwen3-VL-72B would be a
    different, multimodal campaign.)
