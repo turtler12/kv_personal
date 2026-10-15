@@ -123,8 +123,9 @@ def _deveval_rows() -> dict[str, dict]:
 
 
 def deveval_gold_text(item: Any, body: str) -> str:
-    """```python + signature/docstring (from the question) + the reference body + ``` (no stop token)."""
-    head = _question_block(item.question).rstrip("\n")
+    """```python + signature/docstring (from the question) + the reference body + ``` (no stop token). A bare ``` line
+    inside the question's docstring (2 of 520 items) is dropped: it would close the fence for the scorer's extractor."""
+    head = "\n".join(ln for ln in _question_block(item.question).rstrip("\n").split("\n") if ln.strip() != "```")
     return f"```python\n{head}\n{body.rstrip(chr(10))}\n```"
 
 
