@@ -21,7 +21,10 @@ pick() {  # first line of $1 whose id is neither done nor running
 while true; do
   [ -f $Q/STOP$G ] || [ -f $Q/STOP ] && exit 0
   free=$(nvidia-smi --query-gpu=memory.free --format=csv,noheader,nounits -i $G | tr -d ' ')
-  if [ "${free:-0}" -lt "$MIN_FREE_MB" ]; then sleep 60; continue; fi
+  uuid=$(nvidia-smi --query-gpu=uuid --format=csv,noheader -i $G | tr -d ' ')
+  busy=$(nvidia-smi --query-compute-apps=gpu_uuid --format=csv,noheader | tr -d ' ' | grep -c "$uuid")
+  # only an EMPTY GPU (no compute process of anyone: other agents' diagnostics have priority)
+  if [ "${free:-0}" -lt "$MIN_FREE_MB" ] || [ "${busy:-1}" -gt 0 ]; then sleep 60; continue; fi
   exec 9>$Q/claim.lock; flock 9
   line=$(pick $Q/gpu$G.txt); [ -z "$line" ] && line=$(pick $Q/any.txt)
   if [ -n "$line" ]; then id=${line%%$'\t'*}; echo "gpu$G $(date -u +%FT%TZ)" > $Q/run/$id; fi
