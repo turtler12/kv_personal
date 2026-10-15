@@ -250,13 +250,21 @@ class _File:
     signature expires)."""
 
     def __init__(self, repo: str, rev: str, name: str):
-        import requests
+        import threading
 
         self.url0 = f"https://huggingface.co/datasets/{repo}/resolve/{rev}/{name}"
-        self.sess = requests.Session()
+        self._local = threading.local()  # one HTTP session per thread (requests.Session is not thread-safe)
         tokn = os.environ.get("HF_TOKEN")
         self.auth = {"Authorization": f"Bearer {tokn}"} if tokn else {}
         self._resolve()
+
+    @property
+    def sess(self) -> Any:
+        if getattr(self._local, "s", None) is None:
+            import requests
+
+            self._local.s = requests.Session()
+        return self._local.s
 
     def _resolve(self) -> None:
         """Follow the Hub's relative redirects (a renamed repo) to the file's CDN location (x-linked-size = LFS size)."""
@@ -277,7 +285,8 @@ class _File:
     def _get(self, lo: int, hi: int) -> bytes:
         for attempt in range(6):
             try:
-                r = self.sess.get(self.url, headers={"Range": f"bytes={lo}-{hi - 1}"}, timeout=120)
+                # short timeouts: a stalled CDN read is retried instead of blocking the whole batch for minutes
+                r = self.sess.get(self.url, headers={"Range": f"bytes={lo}-{hi - 1}"}, timeout=(10, 30))
                 if r.status_code in (401, 403):
                     self._resolve()
                     continue
