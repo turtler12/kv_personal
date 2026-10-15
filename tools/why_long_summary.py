@@ -325,27 +325,39 @@ def op_summary(bench: str) -> dict[str, Any]:
 
 
 def reanchor_summary(bench: str) -> dict[str, Any]:
+    """Per (map, hand-over point): solved rate continuing with the native vs the mapped cache (paired by item), plus
+    8B native's own (from-scratch) accuracy on the same items."""
     d = OUT / "reanchor" / bench
+    bmeta = {}
+    bp = OUT / "onpolicy" / bench / "B" / "meta.jsonl"
+    if bp.exists():
+        bmeta = {m["id"]: m for m in map(json.loads, bp.read_text().splitlines())}
     out = {}
     for p in sorted(d.glob("*.jsonl")) if d.exists() else []:
         rows = [json.loads(x) for x in p.read_text().splitlines()]
-        by = {}
+        by: dict[tuple, dict] = {}
         for r in rows:
-            by.setdefault(r["id"], {})[r["cache"]] = r
-        ids = [i for i, v in by.items() if "native" in v and "mapped" in v]
-        if not ids:
-            continue
-        nat = np.array([by[i]["native"]["correct"] for i in ids], float)
-        mp = np.array([by[i]["mapped"]["correct"] for i in ids], float)
-        W = _weights(ids)
-        out[p.stem] = {"n": len(ids),
-                       "native_cache_solved": boot_stat(lambda w: float((w * nat).sum() / w.sum()), W, len(ids)),
-                       "mapped_cache_solved": boot_stat(lambda w: float((w * mp).sum() / w.sum()), W, len(ids)),
-                       "diff": boot_stat(lambda w: float((w * (nat - mp)).sum() / w.sum()), W, len(ids)),
-                       "median_onset": float(np.median([by[i]["native"]["onset"] for i in ids])),
-                       "outcomes_native": _count([by[i]["native"]["outcome"] for i in ids]),
-                       "outcomes_mapped": _count([by[i]["mapped"]["outcome"] for i in ids]),
-                       "orig_outcomes": _count([by[i]["native"]["orig_outcome"] for i in ids])}
+            by.setdefault((r["id"], r.get("point", "onset")), {})[r["cache"]] = r
+        for point in sorted({k[1] for k in by}, key=lambda x: (x != "onset", int(x) if x != "onset" else 0)):
+            ids = [k[0] for k, v in by.items() if k[1] == point and "native" in v and "mapped" in v]
+            if not ids:
+                continue
+            g = {i: by[(i, point)] for i in ids}
+            nat = np.array([g[i]["native"]["correct"] for i in ids], float)
+            mp = np.array([g[i]["mapped"]["correct"] for i in ids], float)
+            W = _weights(ids)
+            r = {"n": len(ids),
+                 "native_cache_solved": boot_stat(lambda w: float((w * nat).sum() / w.sum()), W, len(ids)),
+                 "mapped_cache_solved": boot_stat(lambda w: float((w * mp).sum() / w.sum()), W, len(ids)),
+                 "diff": boot_stat(lambda w: float((w * (nat - mp)).sum() / w.sum()), W, len(ids)),
+                 "median_prefix": float(np.median([g[i]["native"]["prefix_tokens"] for i in ids])),
+                 "outcomes_native": _count([g[i]["native"]["outcome"] for i in ids]),
+                 "outcomes_mapped": _count([g[i]["mapped"]["outcome"] for i in ids]),
+                 "orig_outcomes": _count([g[i]["native"]["orig_outcome"] for i in ids])}
+            if bmeta:
+                bn = np.array([bool(bmeta[i]["correct"]) for i in ids if i in bmeta], float)
+                r["native_from_scratch_solved"] = float(bn.mean()) if bn.size else None
+            out[f"{p.stem}@{point}"] = r
     return out
 
 
@@ -474,14 +486,18 @@ def tables(S: dict[str, Any]) -> str:
                      f"{g['with'] if g['with'] is None else round(g['with'], 3)} (n {g['n_with']}) / "
                      f"{g['without'] if g['without'] is None else round(g['without'], 3)} (n {g['n_without']}) |")
     if S.get("reanchor"):
-        L.append("\n## Re-anchor (ZebraLogic): failed mapped trajectory up to its onset, then continue with the native "
-                 "vs the mapped cache (same seed stream)\n")
-        L.append("| map | n items | solved, native cache | solved, mapped cache | difference | median onset | "
-                 "outcomes native | outcomes mapped |")
-        L.append("|---|---|---|---|---|---|---|---|")
+        L.append("\n## Re-anchor (ZebraLogic): a FAILED mapped trajectory up to a hand-over point (its divergence onset, "
+                 "or token 1024 / 4096), then continued with the native vs the mapped cache (same seed stream, same "
+                 "total budget 8192)\n")
+        L.append("| map @ point | n items | median prefix | solved, native cache | solved, mapped cache | difference | "
+                 "8B native from scratch | outcomes native-cache | outcomes mapped-cache |")
+        L.append("|---|---|---|---|---|---|---|---|---|")
         for a, r in S["reanchor"].items():
-            L.append(f"| {LABEL.get(a, a)} | {r['n']} | {fmt(r['native_cache_solved'])} | {fmt(r['mapped_cache_solved'])}"
-                     f" | {fmt(r['diff'])} | {r['median_onset']:.0f} | {r['outcomes_native']} | {r['outcomes_mapped']} |")
+            m_, pt = a.split("@")
+            ns = r.get("native_from_scratch_solved")
+            L.append(f"| {LABEL.get(m_, m_)} @ {pt} | {r['n']} | {r['median_prefix']:.0f} | "
+                     f"{fmt(r['native_cache_solved'])} | {fmt(r['mapped_cache_solved'])} | {fmt(r['diff'])} | "
+                     f"{'–' if ns is None else f'{ns:.3f}'} | {r['outcomes_native']} | {r['outcomes_mapped']} |")
     return "\n".join(L) + "\n"
 
 

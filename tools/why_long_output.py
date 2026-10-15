@@ -877,20 +877,24 @@ def reanchor(args: argparse.Namespace) -> None:
         sel = sel[:args.per_map]
         print(f"[reanchor] {bench} {lab}: {len(sel)} failed trajectories with an onset (thr {args.thr})", flush=True)
         path = od / f"{lab}.jsonl"
-        have = {(r["id"], r["cache"]) for r in map(json.loads, path.read_text().splitlines())} if path.exists() else set()
+        have = ({(r["id"], r["cache"], r.get("point", "onset")) for r in map(json.loads, path.read_text().splitlines())}
+                if path.exists() else set())
         rows = eval_rows(bench, rc, by_id)
         for cache_kind in ("native", "mapped"):
-            todo = [(mt, o) for mt, o in sel if (mt["id"], cache_kind) not in have]
-            if not todo:
-                continue
             prepared = []
-            for mt, o in todo:
+            for mt, o in sel:
                 it = by_id[mt["id"]]
                 traj = m.tok.encode(rows[it.id]["text"], add_special_tokens=False)
                 ids, split = R.build_ids(m.tok, it, thinking=b.thinking)
-                prefix = traj[:o]
-                budget = min(8192, R.CONTEXT_CAP - len(ids)) - len(prefix)
-                prepared.append((it, ids, split, prefix, o, budget))
+                for point in args.points:
+                    k = o if point == "onset" else int(point)
+                    if (it.id, cache_kind, point) in have or k + 16 > len(traj):
+                        continue
+                    prefix = traj[:k]
+                    budget = min(8192, R.CONTEXT_CAP - len(ids)) - len(prefix)
+                    prepared.append((it, ids, split, prefix, o, budget, point))
+            if not prepared:
+                continue
 
             def start(ids: list[int], split: int, prefix: list[int], kind: str = cache_kind) -> tuple[Any, Any]:
                 t = torch.tensor([ids[:split]], dtype=torch.long)
@@ -905,13 +909,13 @@ def reanchor(args: argparse.Namespace) -> None:
             out_rows = []
 
             def done(job: Any, g: list[int], fin: bool) -> None:
-                it, ids, split, prefix, o, budget = job.key
+                it, ids, split, prefix, o, budget, point = job.key
                 full = prefix + g
                 text = m.tok.decode(full, skip_special_tokens=False)
                 pred = b.extract(R.final_part(text)) if fin else None
-                r = {"id": it.id, "map": lab, "cache": cache_kind, "onset": o, "prefix_tokens": len(prefix),
-                     "gen_tokens": len(g), "finished": fin, "pred": pred, "gold": it.answer,
-                     "looped": (not fin) and R.is_looping(g)}
+                r = {"id": it.id, "map": lab, "cache": cache_kind, "point": point, "onset": o,
+                     "prefix_tokens": len(prefix), "gen_tokens": len(g), "finished": fin, "pred": pred,
+                     "gold": it.answer, "looped": (not fin) and R.is_looping(g)}
                 r["outcome"] = R.outcome({**r, "correct": bool(fin and b.check(pred, it))})
                 r["correct"] = r["outcome"] == "correct"
                 r["orig_outcome"] = rows[it.id]["outcome"]
@@ -954,6 +958,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--labels", nargs="*", default=["kvlingo_old", "reason_nat4k", "fineweb1k"])
     p.add_argument("--per-map", type=int, default=40)
     p.add_argument("--thr", type=float, default=0.01)
+    p.add_argument("--points", nargs="*", default=["onset", "1024", "4096"],
+                   help="where to hand over: 'onset' and/or absolute trajectory positions")
     p.add_argument("--slots", type=int, default=32)
     p.add_argument("--device", default="cuda:0")
     p = sub.add_parser("summarize")
