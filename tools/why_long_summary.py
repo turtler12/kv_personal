@@ -52,8 +52,8 @@ def boot_stat(fn: Any, W: np.ndarray, n: int) -> dict[str, float]:
     return {"est": est, "lo": float(lo), "hi": float(hi)}
 
 
-def fmt(d: dict[str, float], p: int = 3) -> str:
-    if not np.isfinite(d["est"]):
+def fmt(d: dict[str, float] | None, p: int = 3) -> str:
+    if d is None or not np.isfinite(d["est"]):
         return "–"
     return f"{d['est']:.{p}f} [{d['lo']:.{p}f}, {d['hi']:.{p}f}]"
 
@@ -428,7 +428,7 @@ def tables(S: dict[str, Any]) -> str:
                      f"{r['sys_js']['mean']['est']:.4f} | {r['sys_top8']['mean']['est']:.3f} | "
                      f"{r['sys_out_err']['mean']['est']:.3f} | {r['iso_out_err']['mean']['est']:.3f} | "
                      f"{r['iso_dlogit_wrms']['mean']['est']:.3f} | {r['iso_js_ctx_copy']['est']:.4f} / "
-                     f"{r['iso_js_other']['est']:.4f} | {fmt(r['spearman_kl_sys_js'], 2)} |")
+                     f"{r['iso_js_other']['est']:.4f} | {fmt(r.get('spearman_kl_sys_js'), 2)} |")
     L.append("\n### H3 query swap: iso attention error under response (reasoning/code/summary) queries ÷ under web "
              "(plain continuation of the same context) queries\n")
     L.append("| bench | arm | out err web | out err response | ratio out err | ratio dlogit wRMS | ratio JS |")
