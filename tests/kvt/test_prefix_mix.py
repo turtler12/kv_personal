@@ -186,9 +186,22 @@ class PolicyContinuationTest(unittest.TestCase):
                     calls.append(j.key)
                     on_done(j, [7, 8, 9, 10], False)
 
-            with mock.patch("kvt.reason.generate", gen), mock.patch("torch.cuda.empty_cache", lambda: None):
+            with mock.patch("kvt.reason.generate", gen), mock.patch("torch.cuda.empty_cache", lambda: None), \
+                    mock.patch("kvt.reason.is_looping", lambda out: False):
                 a = policy_continuations(None, "8B", prefixes, 4, seed=0)
                 b = policy_continuations(None, "8B", prefixes, 4, seed=0)
             self.assertEqual(a, [[7, 8, 9, 10]] * 2)
             self.assertEqual(a, b)
             self.assertEqual(sorted(calls), [0, 1])  # sampled once; the second call read the store
+
+    def test_row_runs_through_loops_when_asked(self):
+        from kvt.reason import LOOP_CHECK_EVERY, GenJob, _Row
+
+        job = GenJob(key=0, seed=0, length=1, budget=4 * LOOP_CHECK_EVERY, start=lambda: None)
+        with mock.patch("kvt.reason.is_looping", lambda out: True):
+            stop = _Row(job, None)
+            keep = _Row(job, None, stop_loops=False)
+            n_stop = next(i for i in range(1, 10 ** 6) if stop.push(5, set()))
+            n_keep = next(i for i in range(1, 10 ** 6) if keep.push(5, set()))
+        self.assertEqual(n_stop, LOOP_CHECK_EVERY)
+        self.assertEqual(n_keep, 4 * LOOP_CHECK_EVERY)

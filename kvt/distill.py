@@ -1207,7 +1207,8 @@ POLICY_SAMPLING = {"temperature": 0.7, "top_p": 0.8, "top_k": 20}  # Qwen3 non-t
 
 def policy_continuations(model: Any, decode: str, prefixes: list[list[int]], cont_len: int, *, seed: int) -> list[list[int]]:
     """``cont_len`` tokens SAMPLED from ``model`` (B native) after each prefix (no stop token: fixed length); prefix i
-    draws from its own stream (kvt.reason.item_seed(seed, str(i))), so the result does not depend on the batch.
+    draws from its own stream (kvt.reason.item_seed(seed, str(i))), so the result does not depend on the batch; a
+    looping continuation is kept (B's own text) rather than cut at the loop.
     Stored on disk keyed by (decode model, prefixes, cont_len, sampling, seed) and reused when present."""
     import hashlib
     import json
@@ -1249,11 +1250,14 @@ def policy_continuations(model: Any, decode: str, prefixes: list[list[int]], con
           f"({slots} slots)", flush=True)
     with torch.no_grad():
         generate(model, jobs, slots=slots, cache_len=cache_len(max(map(len, prefixes)), cont_len), stop_ids=set(),
-                 on_done=done, sampling=POLICY_SAMPLING, label="distill-policy")
+                 on_done=done, sampling=POLICY_SAMPLING, label="distill-policy", stop_loops=False)
     torch.cuda.empty_cache()
     bad = [i for i, c in enumerate(out) if len(c) != cont_len]
     if bad:
         raise RuntimeError(f"policy continuations: {len(bad)} prefixes got != {cont_len} tokens (e.g. #{bad[0]})")
+    from .reason import is_looping
+
+    print(f"[kvt] distill policy continuations: {sum(map(is_looping, out))}/{len(out)} loop (kept: on-policy)", flush=True)
     root.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".tmp")
     tmp.write_text(json.dumps({"decode": decode, "cont_len": cont_len, "seed": seed, "sampling": POLICY_SAMPLING,

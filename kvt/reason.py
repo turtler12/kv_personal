@@ -270,6 +270,7 @@ class _Row:
     u: list[float] | None  # the job's uniforms (None = greedy)
     out: list[int] = field(default_factory=list)
     finished: bool = False
+    stop_loops: bool = True  # False: a looping row runs to its budget (fixed-length sampling)
 
     def push(self, t: int, stop_ids: set[int]) -> bool:
         """Append a token; True when the row ends: stop token (finished), budget, or a loop (checked every
@@ -279,12 +280,12 @@ class _Row:
             self.finished = True
             return True
         n = len(self.out)
-        return n >= self.job.budget or (n % LOOP_CHECK_EVERY == 0 and is_looping(self.out))
+        return n >= self.job.budget or (self.stop_loops and n % LOOP_CHECK_EVERY == 0 and is_looping(self.out))
 
 
 def generate(model: Any, jobs: Any, *, slots: int, cache_len: int, stop_ids: set[int],
              on_done: Callable[[GenJob, list[int], bool], None], greedy: bool = False, compiled: bool = False,
-             sampling: dict | None = None, label: str = "") -> dict[str, float]:
+             sampling: dict | None = None, label: str = "", stop_loops: bool = True) -> dict[str, float]:
     """Continuous batching: ``slots`` rows decode together, and a row that ends is refilled at once with the next job.
 
     One StaticCache [slots, heads, cache_len, dim] used as a RING: every step writes slot ``step % cache_len`` of every
@@ -336,7 +337,7 @@ def generate(model: Any, jobs: Any, *, slots: int, cache_len: int, stop_ids: set
                 layer.values[b].index_copy_(1, idx, v[0].to(dev))
             mask[b] = False
             mask[b, 0, 0, idx] = True
-            row = _Row(job, None if greedy else _uniforms(job.seed, job.budget))
+            row = _Row(job, None if greedy else _uniforms(job.seed, job.budget), stop_loops=stop_loops)
             u = None if greedy else torch.tensor(row.u[:1], device=dev)
             t = int(_pick(lg.reshape(1, -1), u, sampling)[0, 0])
             del lg, c
