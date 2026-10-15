@@ -110,7 +110,35 @@ Read:
   reasoning / chat investigation is paused; general chat (`amC`) was not run (the user expects chat to be further from
   ZebraLogic than reasoning). The open generic question moves to **capacity** (§ Round 5).
 
-### Round 5: capacity (rank 16 → 256) — running
+### Round 5: capacity (rank 16 → 256) and data per length — done (no effect)
+
+| map | ZebraLogic r16 | ZebraLogic r256 | QuALITY-think r16 | QuALITY-think r256 |
+|---|---|---|---|---|
+| FineWeb 1k/1k | .35 | .34 | .65 | .675 |
+| FineWeb 8k/1k | .21 | .17 | .72 | .665 |
+| 1:1 mix 1k+8k | .315 | .30 | .695 | .69 |
+| 1:1 mix, 2× data (2,560 docs × 320 steps, r16) | .29 | — | .695 | — |
+| 1.7B | .595 | | .665 | |
+
+Paired (n = 200, 95% cluster CI): r256 − r16 is a tie for every map except 8k on QuALITY (−.055 [−.105, −.005] \*).
+mix − mean(components): ZebraLogic +.035 (r16) / +.045 (r256), interaction +.010 [−.062, +.080]; QuALITY +.010 / +.020,
+interaction +.010 [−.060, +.083]. 2×-data mix − r16 mix: −.025 / .000. mix r256 − best component: −.040 (Z, vs 1k) /
++.025 (Q, vs 8k). **Neither more capacity in the linear per-token map nor more data per length lets one mixture escape
+the length trade-off**; the mixture stays at the average of its parts.
+
+### Overall answer (as of 2026-10-15 ~20:45 UTC)
+
+**No: within this map family (a linear, per-token, position-independent K/V map, ridge base + distilled low-rank
+correction) no generic map tried beats running 1.7B alone on the reasoning / generation evals.** Tried, one knob at a
+time: training data (FineWeb, generic reasoning chat), mapped-prefix length (512–12k, mixtures, natural prompts),
+supervised length (1k, 4k, natural whole responses), supervision source (real text, 8B on-policy, restatement), docs,
+lr, adapter rank and data per length. Best generic results: ZebraLogic .395 (1.7B .595), QuALITY-think .72 / .70 (ties
+1.7B .665), LongHealth-think ≤ .67 (1.7B .74), DevEval .224 (1.7B .274, −.050 \*), QMSum .294 (1.7B .322, −.028 \*).
+Generic maps do tie or beat 1.7B on reasoning-off QA (short QA +.09 \* macro; long reasoning-off QA point estimates
+above 1.7B), the prefill-dominated setting where transfer saves the most time. Task-specific maps are the only maps that
+match 1.7B on DevEval / QMSum and beat it on ZebraLogic (.79); the matched 1.7B + LoRA baseline (1013) ties the task map
+everywhere except ZebraLogic. The remaining untested direction is a different map family (non-linear, or context-aware
+across tokens), not more data / length / capacity for the linear map.
 
 The deployed map is linear per token: for each of 36 B layers and K / V, a dense 2,048 × 1,024 matrix
 W = W0 (closed-form ridge, full rank) + U V (U 2,048×r, V r×1,024, trained by KL; folded at the end). Mixtures of
