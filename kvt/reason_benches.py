@@ -826,3 +826,20 @@ register(ReasonBench(
          "off; 'correct' = finished with a non-empty reply; score = pass@1 after generation (kvt/gen_deveval.py)",
 ))
 register_nothink_task_benches("deveval", 1024)
+
+
+# 1015 fine-tune vs transfer (kvt/sft_small.py): DevEval repo-grouped CV folds over the task train + val pool (held-out
+# fold i = bench deveval_cv<i>; thinking off, the eval's budget). Selection only -- never an eval item.
+def _register_cv(bench: str, max_new: int, folds: int = 4) -> None:
+    for i in range(folds):
+        def load(i: int = i) -> list[ReasonItem]:
+            from .sft_small import cv_items
+
+            return cv_items(bench, i)
+
+        register(ReasonBench(name=f"{bench}_cv{i}", load=load, extract=lambda t: t.strip() or None,
+                             check=lambda pred, it: pred is not None, max_new=max_new, thinking=False,
+                             note=f"{bench} task pool, CV fold {i} (kvt/sft_small.py; 1015 selection only)"))
+
+
+_register_cv("deveval", 1024)

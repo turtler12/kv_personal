@@ -186,9 +186,19 @@ class DistillStage:
     chat_layout: str = "prompt"
     continuation_mode: str = "fixed"
     min_response: int = 0             # chat prompt layout: keep rows with responses >= N tokens (0 = mode default)
+    # 1015 task stage 2 variants (data="traces" only): trace_target = the answer text the loss runs over -- "model"
+    # (B's own sampled responses, kvt.task_stage2.trace_file) | "gold" / "8b_filt" (kvt/sft_small.py target files);
+    # trace_loss = "kl" (KL to B native on that text) | "ce" (cross-entropy of the target tokens through the mapped
+    # cache, no teacher; early stopping on the val CE)
+    trace_target: str = "model"
+    trace_loss: str = "kl"
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "prefix_mix", tuple(int(p) for p in self.prefix_mix))  # JSON lists -> tuple
+        if self.trace_target not in ("model", "gold", "8b_filt") or self.trace_loss not in ("kl", "ce") or (
+                (self.trace_target, self.trace_loss) != ("model", "kl") and self.data != "traces"):
+            raise ValueError(f"DistillStage: trace_target {self.trace_target!r} / trace_loss {self.trace_loss!r} "
+                             "(model|gold|8b_filt / kl|ce; data='traces' only)")
         if self.continuation_mode not in ("fixed", "natural") or self.chat_layout not in ("prompt", "transcript"):
             raise ValueError(f"DistillStage: continuation_mode {self.continuation_mode!r} / chat_layout "
                              f"{self.chat_layout!r} unknown")
@@ -229,6 +239,10 @@ class DistillStage:
                  f"{self.eff_batch} ({self.steps * self.eff_batch / max(1, self.n_train):.2f} passes/item) "
                  f"rank{self.rank} loss:kl{self.loss_kl:g}" + (f" lr:{self.lr_schedule}" if self.lr_schedule != "cosine"
                                                                else ""))
+            if self.trace_target != "model":
+                s += f" targets:{self.trace_target}"
+            if self.trace_loss != "kl":
+                s += f" trace-loss:{self.trace_loss}"
             return s
         s = (f"distill n{self.n_train}+{self.n_heldout} L{self.context_len}"
              + (f" draw{self.draw_len}" if self.draw_len else "")
@@ -255,7 +269,7 @@ class DistillStage:
 # default, so a config with every one at its default hashes exactly as before they existed (like RunConfig.seed).
 _HASH_IF_SET = ("lr_schedule", "stopping", "es_patience", "es_min_delta", "es_eval_every", "es_continuation",
                 "doc_overlap", "warmup_frac", "data", "trace_tokens", "item_views",
-                "draw_len", "prefix_mix", "continuation_source", "chat_layout", "continuation_mode", "min_response")  # warmup_frac, draw_len: CalibStage only (DistillStage's: no default, kept)
+                "draw_len", "prefix_mix", "continuation_source", "chat_layout", "continuation_mode", "min_response", "trace_target", "trace_loss")  # warmup_frac, draw_len: CalibStage only (DistillStage's: no default, kept)
 
 
 def _base_dict(base: BaseFit) -> dict[str, Any]:
@@ -467,7 +481,8 @@ class RunConfig:
                                   es_min_delta=d.es_min_delta, doc_overlap=d.doc_overlap, data=d.data,
                                   trace_tokens=d.trace_tokens, prefix_mix=tuple(d.prefix_mix),
                                   continuation_source=d.continuation_source, chat_layout=d.chat_layout,
-                                  continuation_mode=d.continuation_mode, min_response=d.min_response)
+                                  continuation_mode=d.continuation_mode, min_response=d.min_response,
+                                  trace_target=d.trace_target, trace_loss=d.trace_loss)
             else:
                 distill = base
         return attn, distill
@@ -548,7 +563,8 @@ def _distill_stage(d: Any) -> DistillStage:
                         es_patience=d.es_patience, es_min_delta=d.es_min_delta, doc_overlap=d.doc_overlap,
                         data=d.data, trace_tokens=d.trace_tokens, prefix_mix=tuple(d.prefix_mix),
                         continuation_source=d.continuation_source, chat_layout=d.chat_layout,
-                        continuation_mode=d.continuation_mode, min_response=d.min_response)
+                        continuation_mode=d.continuation_mode, min_response=d.min_response,
+                                  trace_target=d.trace_target, trace_loss=d.trace_loss)
 
 
 def from_learn_args(map_method: str, calibration: str, flags: list[str] | tuple[str, ...] = (),

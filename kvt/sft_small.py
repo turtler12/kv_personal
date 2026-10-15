@@ -1,0 +1,615 @@
+"""1015: the STRONGEST reasonable fine-tuned 1.7B (instructions/1015_finetune_vs_transfer.md §4 + §11): standard
+completion-only SFT of the small model, full fine-tuning or LoRA, on the generation task benches (thinking OFF).
+
+Targets (one TARGET FILE per (bench, split, kind), the kvt.reason result-file format -- header + rows {id, text,
+finished, looped, pred, correct} -- so the KVLingo task stage 2 reads the SAME files for T-gold / T-filt via
+``kvt.task_stage2.trace_file(..., target=kind)``):
+
+  gold     DevEval: the reference function -- a fenced ```python block holding the signature + docstring exactly as the
+           question shows them, then the reference body (DevEval Source_Code at ``body_position``) -- + <|im_end|>
+           (:func:`deveval_gold_text`; checked with the scorer's own extractor on every item: ``check-gold``).
+           QMSum: the release's reference answer + <|im_end|>.
+  8b_filt  DevEval: the 8B's thinking-off responses at the eval protocol (first pass 1,024, out-of-budget retry 4,096),
+           k = 4 samples per item (kvt.reason seeds 1-4 on ``deveval_task_{train,val}``), keep the SHORTEST one that
+           PASSES its tests; none passes -> the shortest finished one; none finished -> seed 1's (rejection sampling).
+  8b_s0    the KVLingo task map's own targets: the 8B's seed-0 responses at the first-pass budget (the trace file of
+           ``kvt.task_stage2.trace_file``; out-of-budget = truncated, kept, no stop token). F-KD trains on these (the
+           same items / text as the map T).
+
+Training (``train``): prompt = the eval's thinking-off prompt (``kvt.reason.build_ids(thinking=False)``), target =
+the target text's tokens (stop token stripped) + <|im_end|> when the response finished. Loss = token-level mean
+cross-entropy over the ANSWER tokens of the effective batch (prompt masked; logits computed only on the answer rows,
+``logits_to_keep``); ``--kd`` adds the forward KL(8B native || student) over the same rows (token-level mean, weight 1;
+teacher logits memoised in host RAM). Full fine-tuning: fp32 master weights, bf16 autocast, AdamW (wd 0.01), grad clip
+1.0; LoRA: rank 64, alpha 128, dropout 0.05 on q/k/v/o/gate/up/down (fp32 adapters on frozen bf16 weights), AdamW
+wd 0. Cosine schedule with 5% linear warmup over ``epochs`` epochs; data order = a seeded permutation per epoch;
+micro-batch 1 (one unpadded sequence, flash SDPA, per-layer gradient checkpointing sized per item), effective batch
+``--eff-batch`` (8 below 500 items, else 16). A checkpoint per epoch: the (merged) bf16 weights in
+``$KVT_SFT_ROOT/<out>-ep<e>/model.safetensors`` + ``sft.json`` (record; its ``digest`` keys the eval results), evaluated
+by ``kvt.reason`` arm ``A@sft:<out>-ep<e>`` (the base model generating alone).
+
+Selection (§11.4): DevEval -- repo-grouped 4-fold CV over the train + val pool (``--fold i``: train on the other folds;
+held-out fold = kvt.reason bench ``deveval_cv<i>``); then refit on train with the chosen (lr, epoch).
+
+    python -m kvt.sft_small targets deveval gold            # target files (train + val)
+    python -m kvt.sft_small check-gold deveval              # extractor check (+ a harness result file to score)
+    python -m kvt.sft_small train --bench deveval --target gold --mode full --lr 1e-5 --out dv_f1_lr1e-5_f0 --fold 0
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import math
+import os
+import random
+import time
+from functools import lru_cache
+from pathlib import Path
+from typing import Any
+
+TARGET_KINDS = ("gold", "8b_filt", "8b_s0")
+CV_FOLDS = 4
+SAMPLE_SEEDS = (1, 2, 3, 4)  # 8B rejection-sampling seeds (kvt.reason --seed) = the k = 4 eval sample seeds
+LORA_TARGETS = ("q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj")
+
+
+def sft_root() -> Path:
+    return Path(os.environ.get("KVT_SFT_ROOT", "/dev/shm/ft1015"))
+
+
+def sft_dir(name: str) -> Path:
+    return sft_root() / name
+
+
+def read_record(name: str) -> dict:
+    p = sft_dir(name) / "sft.json"
+    if not p.exists():
+        raise FileNotFoundError(f"{p} missing (fine-tuned checkpoint {name!r}; KVT_SFT_ROOT={sft_root()})")
+    return json.loads(p.read_text())
+
+
+# ------------------------------------------------------------------------------------------------ items / folds
+def pool_items(bench: str) -> list[Any]:
+    """train + val items of the task file (seeded orders), the CV pool."""
+    from .taskdata import task_items
+
+    return task_items(bench, "train") + task_items(bench, "val")
+
+
+def group_of(it: Any) -> str:
+    return it.meta.get("group") or it.meta["doc_id"]
+
+
+@lru_cache(maxsize=None)
+def cv_assignment(bench: str, k: int = CV_FOLDS) -> dict[str, int]:
+    """group (repository) -> fold: groups in decreasing size (ties: sha256 order), each to the fold with the fewest
+    items so far (ties: lowest fold) -- deterministic, balanced, never splits a group."""
+    sizes: dict[str, int] = {}
+    for it in pool_items(bench):
+        sizes[group_of(it)] = sizes.get(group_of(it), 0) + 1
+    order = sorted(sizes, key=lambda g: (-sizes[g], hashlib.sha256(f"cv1015|{g}".encode()).hexdigest()))
+    load = [0] * k
+    out = {}
+    for g in order:
+        f = min(range(k), key=lambda i: (load[i], i))
+        out[g] = f
+        load[f] += sizes[g]
+    return out
+
+
+def cv_items(bench: str, fold: int, held_out: bool = True) -> list[Any]:
+    """Pool items of fold ``fold`` (held_out) or of every other fold (training items of that fold), pool order."""
+    asg = cv_assignment(bench)
+    return [it for it in pool_items(bench) if (asg[group_of(it)] == fold) == held_out]
+
+
+# ------------------------------------------------------------------------------------------------ gold targets
+def _question_block(question: str) -> str:
+    """The signature + docstring the DevEval question shows (its last ```Python fenced block), verbatim."""
+    i = question.rfind("```Python\n")
+    j = question.find("\n```", i + len("```Python\n"))
+    if i < 0 or j < 0:
+        raise ValueError("DevEval question without a ```Python block")
+    return question[i + len("```Python\n"):j]
+
+
+@lru_cache(maxsize=1)
+def _deveval_rows() -> dict[str, dict]:
+    from .gen_deveval import _data_rows
+
+    return {r["namespace"]: r for r in _data_rows()}
+
+
+def deveval_gold_text(item: Any, body: str) -> str:
+    """```python + signature/docstring (from the question) + the reference body + ``` (no stop token)."""
+    head = _question_block(item.question).rstrip("\n")
+    return f"```python\n{head}\n{body.rstrip(chr(10))}\n```"
+
+
+def deveval_gold_bodies(ids: list[str]) -> dict[str, str]:
+    """Reference bodies from the harness's Source_Code, read under the harness lock (a scorer swaps files in place)."""
+    from .gen_deveval import HarnessLock, gold_body, harness_dir
+
+    rows = _deveval_rows()
+    h = harness_dir()
+    with HarnessLock(h):
+        return {i: gold_body(h, rows[i]) for i in ids}
+
+
+def target_path(bench: str, split: str, kind: str) -> Path:
+    from .reason import _reason_root
+
+    return _reason_root() / f"{bench}_task_{split}" / "targets" / f"{kind}.jsonl"
+
+
+def _write_targets(path: Path, header: dict, rows: list[dict]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = Path("/root" if os.access("/root", os.W_OK) else "/tmp") / f".{path.name}.{os.getpid()}.part"
+    tmp.write_text("\n".join([json.dumps(header)] + [json.dumps(r, ensure_ascii=False) for r in rows]) + "\n")
+    import shutil
+
+    shutil.copyfile(tmp, path)  # geesefs: copy, not rename across filesystems
+    tmp.unlink()
+
+
+def _row(it_id: str, text: str, finished: bool, **extra: Any) -> dict:
+    return {"id": it_id, "text": text, "finished": finished, "looped": False, "pred": text.strip() or None,
+            "correct": bool(finished), **extra}
+
+
+def build_gold(bench: str, split: str) -> Path:
+    from .taskdata import task_digest, task_items
+
+    items = task_items(bench, split)
+    if bench == "deveval":
+        bodies = deveval_gold_bodies([it.id for it in items])
+        rows = [_row(it.id, deveval_gold_text(it, bodies[it.id]) + "<|im_end|>", True) for it in items]
+    elif bench == "qmsum":
+        rows = [_row(it.id, str(it.answer).strip() + "<|im_end|>", True) for it in items]
+    else:
+        raise SystemExit(f"gold targets: deveval / qmsum only, not {bench}")
+    p = target_path(bench, split, "gold")
+    _write_targets(p, {"settings": {"targets": "gold", "bench": f"{bench}_task_{split}"}, "task_digest":
+                       task_digest(bench), "built": time.strftime("%Y-%m-%d %H:%M:%S")}, rows)
+    print(f"[sft_small] {p}: {len(rows)} gold targets", flush=True)
+    return p
+
+
+def sample_files(bench: str, split: str, seed: int, model: str = "8B") -> tuple[Path, Path | None]:
+    """(first pass, retry) result files of ``model`` on ``<bench>_task_<split>`` at ``seed`` (eval protocol)."""
+    import sys
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+    import reason_ci as RC  # noqa: E402
+
+    from .taskdata import nothink_budget
+
+    found = RC.discover(f"{bench}_task_{split}", f"1.7B-{model}", first_max_new=nothink_budget(bench), seed=seed)
+    f = found.get("B")
+    if f is None or f.first is None:
+        raise FileNotFoundError(f"no {model} seed-{seed} samples on {bench}_task_{split}")
+    return f.first, f.retry
+
+
+def build_8b_filt(bench: str, split: str, seeds: tuple[int, ...] = SAMPLE_SEEDS) -> Path:
+    """Rejection sampling over the k seeds (module doc). DevEval only (QMSum has no checker)."""
+    from .gen_deveval import arm_scores
+    from .taskdata import task_digest, task_items
+
+    if bench != "deveval":
+        raise SystemExit("8b_filt: DevEval only")
+    items = task_items(bench, split)
+    per_seed = {}
+    files = {}
+    for s in seeds:
+        first, retry = sample_files(bench, split, s)
+        files[s] = [str(first), str(retry) if retry else None]
+        per_seed[s] = arm_scores(first, retry, ids=[it.id for it in items])
+    rows, stats = [], {"pass": 0, "finished_fallback": 0, "unfinished_fallback": 0}
+    for it in items:
+        cands = [(per_seed[s][it.id], s) for s in seeds]
+        ok = [c for c in cands if c[0]["pass"]]
+        fin = [c for c in cands if c[0]["finished"]]
+        if ok:
+            r, s = min(ok, key=lambda c: (c[0]["gen_tokens"], c[1]))
+            stats["pass"] += 1
+        elif fin:
+            r, s = min(fin, key=lambda c: (c[0]["gen_tokens"], c[1]))
+            stats["finished_fallback"] += 1
+        else:
+            r, s = cands[0]
+            stats["unfinished_fallback"] += 1
+        rows.append(_row(it.id, r["text"], bool(r["finished"]), seed=s, passed=bool(r["pass"]),
+                         gen_tokens=r["gen_tokens"], n_pass_of_k=len(ok)))
+    p = target_path(bench, split, "8b_filt")
+    _write_targets(p, {"settings": {"targets": "8b_filt", "bench": f"{bench}_task_{split}", "seeds": list(seeds),
+                                    "rule": "shortest passing of k; else shortest finished; else first seed"},
+                       "files": files, "stats": stats, "task_digest": task_digest(bench),
+                       "built": time.strftime("%Y-%m-%d %H:%M:%S")}, rows)
+    print(f"[sft_small] {p}: {len(rows)} targets, {stats}", flush=True)
+    return p
+
+
+def target_rows(bench: str, split: str, kind: str) -> dict[str, dict]:
+    """{item id: target row} of a target kind (8b_s0 = the task map's own trace file)."""
+    from .reason import read_results
+
+    if kind == "8b_s0":
+        from .task_stage2 import trace_file
+        from .taskdata import nothink_budget
+
+        p = trace_file(bench, split, "8B", nothink_budget(bench))
+    else:
+        p = target_path(bench, split, kind)
+        if not p.exists():
+            raise FileNotFoundError(f"{p} missing: python -m kvt.sft_small targets {bench} {kind}")
+    return read_results(p)
+
+
+# ------------------------------------------------------------------------------------------------ examples
+def build_example(tok: Any, item: Any, row: dict) -> tuple[list[int], int]:
+    """(ids, n_answer): the eval prompt + the target tokens (+ <|im_end|> when the response finished)."""
+    from .reason import build_ids
+    from .task_stage2 import response_text
+
+    prompt, _split = build_ids(tok, item, thinking=False)
+    ans = tok.encode(response_text(row["text"]), add_special_tokens=False)
+    if row.get("finished", True):
+        ans = ans + [tok.convert_tokens_to_ids("<|im_end|>")]
+    if not ans:
+        raise ValueError(f"{item.id}: empty target")
+    return prompt + ans, len(ans)
+
+
+def examples(tok: Any, bench: str, kind: str, items: list[Any]) -> list[tuple[str, list[int], int]]:
+    rows = {}
+    for split in ("train", "val"):
+        try:
+            rows.update(target_rows(bench, split, kind))
+        except FileNotFoundError:
+            if split == "train":
+                raise
+    missing = [it.id for it in items if it.id not in rows]
+    if missing:
+        raise SystemExit(f"{bench} {kind}: no target for {len(missing)} items, e.g. {missing[:3]}")
+    out = []
+    for it in items:
+        if rows[it.id].get("looped"):
+            continue
+        ids, n = build_example(tok, it, rows[it.id])
+        out.append((it.id, ids, n))
+    return out
+
+
+# ------------------------------------------------------------------------------------------------ LoRA
+def add_lora(model: Any, rank: int, alpha: float, dropout: float, device: Any, gen: Any) -> list[tuple[str, Any, Any]]:
+    """y = W x + (alpha / rank) * B(A(dropout(x))) on every target Linear; A ~ kaiming-uniform (PEFT's default),
+    B = 0 (starts at the base model). fp32 adapters on frozen bf16 weights. Returns [(name, A [in, r], B [r, out])]."""
+    import torch
+
+    scale = alpha / rank
+    out = []
+    for name, lin in [(n, m) for n, m in model.named_modules() if n.split(".")[-1] in LORA_TARGETS]:
+        bound = 1.0 / math.sqrt(lin.in_features)
+        a = ((torch.rand(lin.in_features, rank, generator=gen) * 2 - 1) * bound).to(device).requires_grad_(True)
+        b = torch.zeros(rank, lin.out_features, device=device).requires_grad_(True)
+        orig = lin.forward
+
+        def fwd(x: Any, _orig: Any = orig, _a: Any = a, _b: Any = b, _lin: Any = lin) -> Any:
+            h = torch.nn.functional.dropout(x.float(), dropout, _lin.training)
+            return _orig(x) + (scale * ((h @ _a) @ _b)).to(x.dtype)
+
+        lin.forward = fwd
+        out.append((name, a, b))
+    return out
+
+
+# ------------------------------------------------------------------------------------------------ training
+def cosine_lr(step: int, total: int, warmup: int, lr: float) -> float:
+    if step < warmup:
+        return lr * (step + 1) / warmup
+    p = (step - warmup) / max(1, total - warmup)
+    return lr * 0.5 * (1.0 + math.cos(math.pi * min(1.0, p)))
+
+
+def epoch_order(n: int, seed: int, epoch: int) -> list[int]:
+    order = list(range(n))
+    random.Random(f"sft1015|{seed}|{epoch}").shuffle(order)
+    return order
+
+
+def save_checkpoint(model: Any, name: str, rec: dict, lora: list | None, scale: float) -> Path:
+    """bf16 weights (LoRA merged in) -> $KVT_SFT_ROOT/<name>/model.safetensors + sft.json (with a digest)."""
+    import torch
+    from safetensors.torch import save_file
+
+    d = sft_dir(name)
+    if d.exists():
+        raise SystemExit(f"REFUSED: {d} exists (fine-tuned checkpoints are never overwritten; A@sft results are keyed by "
+                         "its digest)")
+    d.mkdir(parents=True)
+    with torch.no_grad():
+        sd = {}
+        merged = {}
+        if lora:
+            for lname, a, b in lora:
+                merged[lname + ".weight"] = (scale * (a @ b)).T
+        tied = getattr(model.config, "tie_word_embeddings", False)
+        for k, v in model.state_dict().items():
+            if tied and k == "lm_head.weight":
+                continue
+            w = v.float() + merged[k].to(v.device) if k in merged else v
+            sd[k] = w.to(torch.bfloat16).contiguous().cpu()
+    save_file(sd, str(d / "model.safetensors"))
+    h = hashlib.sha256()
+    for k in sorted(sd):
+        h.update(k.encode())
+        h.update(sd[k].view(torch.int16).numpy().tobytes()[:: max(1, sd[k].numel() // 4096)])  # strided sample
+    rec = {**rec, "name": name, "digest": h.hexdigest()[:16], "saved": time.strftime("%Y-%m-%d %H:%M:%S"),
+           "tied_embeddings": bool(tied)}
+    (d / "sft.json").write_text(json.dumps(rec, indent=1))
+    print(f"[sft_small] saved {d} (digest {rec['digest']})", flush=True)
+    return d
+
+
+def load_into(model: Any, name: str) -> dict:
+    """Load a saved checkpoint's weights into ``model`` (the same base architecture) in place."""
+    import torch
+    from safetensors.torch import load_file
+
+    rec = read_record(name)
+    sd = load_file(str(sft_dir(name) / "model.safetensors"))
+    missing, unexpected = model.load_state_dict(sd, strict=False)
+    allowed = {"lm_head.weight"} if rec.get("tied_embeddings") else set()
+    if set(missing) - allowed or unexpected:
+        raise RuntimeError(f"{name}: missing {sorted(set(missing) - allowed)[:5]}, unexpected {unexpected[:5]}")
+    if rec.get("tied_embeddings"):
+        model.tie_weights()
+    del sd
+    torch.cuda.empty_cache()
+    return rec
+
+
+def train(a: argparse.Namespace) -> int:
+    import torch
+
+    from .cli import _git_commit
+    from .reason_sft import ckpt_layers, use_causal_sdpa
+    from .registry import load_model
+    from .taskdata import task_digest, task_items
+
+    names = [f"{a.out}-ep{e}" for e in range(1, a.epochs + 1)]
+    for n in names:
+        if sft_dir(n).exists():
+            raise SystemExit(f"REFUSED: {sft_dir(n)} exists")
+    t0 = time.time()
+    torch.manual_seed(a.seed)
+    dev = torch.device(a.device)
+    st = load_model(a.base, device=a.device, dtype="bfloat16")
+    tok, model = st.tokenizer, st.model
+    if a.fold is not None:
+        items = cv_items(a.bench, a.fold, held_out=False)
+        held = [it.id for it in cv_items(a.bench, a.fold, held_out=True)]
+    else:
+        items = task_items(a.bench, "train")
+        held = []
+    if a.smoke_items:
+        items = items[:a.smoke_items]
+    data = examples(tok, a.bench, a.target, items)
+    n = len(data)
+    eff = a.eff_batch or (8 if n < 500 else 16)
+    steps_per_epoch = math.ceil(n / eff)
+    total = steps_per_epoch * a.epochs
+    warmup = max(1, round(0.05 * total))
+    teacher = None
+    if a.kd:
+        teacher = load_model(a.teacher, device=a.device, dtype="bfloat16").model.eval()
+        for p in teacher.parameters():
+            p.requires_grad_(False)
+        use_causal_sdpa(teacher)
+    use_causal_sdpa(model)
+    model.config.use_cache = False
+    gen = torch.Generator().manual_seed(a.seed)
+    lora = None
+    scale = 0.0
+    if a.mode == "full":
+        model.float()
+        params = [p for p in model.parameters() if p.requires_grad]
+        opt = torch.optim.AdamW(params, lr=a.lr, weight_decay=0.01, betas=(0.9, 0.999), fused=True)
+    else:
+        for p in model.parameters():
+            p.requires_grad_(False)
+        lora = add_lora(model, a.rank, a.alpha, a.dropout, dev, gen)
+        scale = a.alpha / a.rank
+        params = [t for _n, x, y in lora for t in (x, y)]
+        opt = torch.optim.AdamW(params, lr=a.lr, weight_decay=0.0)
+    n_params = sum(p.numel() for p in params)
+    model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
+    layers = list(model.model.layers)
+    budget_gb = float(os.environ.get("KVT_SFT_ACT_GB", "50"))
+
+    def set_ckpt(n_tokens: int) -> None:
+        free = ckpt_layers(n_tokens, len(layers), budget_gb)
+        for i, m in enumerate(layers):
+            m.gradient_checkpointing = i >= free
+
+    memo: dict[int, Any] = {}
+    memo_budget = float(os.environ.get("KVT_SFT_TEACHER_MEMO_GB", "40")) * 2**30
+    memo_bytes = [0]
+
+    def teacher_logits(di: int, x: Any, n_ans: int) -> Any:
+        if di in memo:
+            return memo[di].to(dev)
+        with torch.inference_mode():
+            t = teacher(input_ids=x, use_cache=False, logits_to_keep=n_ans + 1).logits[0, :-1].to(torch.bfloat16)
+        nb = t.numel() * t.element_size()
+        if memo_bytes[0] + nb <= memo_budget:
+            memo[di] = t.to("cpu", copy=True)
+            memo_bytes[0] += nb
+        return t.clone()
+
+    print(f"[sft_small] {a.out}: {a.bench} target {a.target}{' + KD(' + a.teacher + ')' if a.kd else ''}, {a.mode} "
+          f"{'' if a.mode == 'full' else f'r{a.rank} a{a.alpha} '}lr {a.lr}, {n} items (fold {a.fold}), eff batch {eff},"
+          f" {steps_per_epoch} steps/epoch x {a.epochs}, warmup {warmup}, {n_params / 1e6:.1f}M trainable params",
+          flush=True)
+    log: list[dict] = []
+    model.train()
+    step = 0
+    t_train = time.time()
+    for epoch in range(1, a.epochs + 1):
+        order = epoch_order(n, a.seed, epoch)
+        for s in range(steps_per_epoch):
+            batch = order[s * eff:(s + 1) * eff]
+            if not batch:
+                break
+            lr = cosine_lr(step, total, warmup, a.lr)
+            for g in opt.param_groups:
+                g["lr"] = lr
+            opt.zero_grad(set_to_none=True)
+            n_tok = sum(data[di][2] for di in batch)
+            ce_sum = kl_sum = 0.0
+            for di in batch:
+                _id, ids, n_ans = data[di]
+                x = torch.tensor([ids], device=dev, dtype=torch.long)
+                set_ckpt(len(ids))
+                with torch.autocast("cuda", dtype=torch.bfloat16):
+                    logits = model(input_ids=x, use_cache=False, logits_to_keep=n_ans + 1).logits[0, :-1]
+                lf = logits.float()
+                tgt = x[0, -n_ans:]
+                ce = torch.nn.functional.cross_entropy(lf, tgt, reduction="sum")
+                loss = ce
+                if teacher is not None:
+                    tl = teacher_logits(di, x, n_ans).float()
+                    tp = torch.log_softmax(tl, -1)
+                    kl = (tp.exp() * (tp - torch.log_softmax(lf, -1))).sum()
+                    loss = loss + a.kd_weight * kl
+                    kl_sum += float(kl.detach())
+                (loss / n_tok).backward()
+                ce_sum += float(ce.detach())
+                del logits, lf, loss
+            gn = torch.nn.utils.clip_grad_norm_(params, 1.0)
+            opt.step()
+            step += 1
+            log.append({"step": step, "epoch": epoch, "lr": lr, "ce": ce_sum / n_tok, "kl": kl_sum / n_tok if teacher
+                        is not None else None, "grad_norm": float(gn), "tokens": n_tok})
+            if step % 10 == 0 or step == total:
+                print(f"[sft_small] step {step}/{total} ep {epoch} lr {lr:.2e} ce {ce_sum / n_tok:.4f}"
+                      + (f" kl {kl_sum / n_tok:.4f}" if teacher is not None else "")
+                      + f" gn {float(gn):.2f} {time.time() - t_train:.0f}s", flush=True)
+        rec = {"kind": "sft1015", "base": a.base, "bench": a.bench, "target": a.target, "mode": a.mode, "lr": a.lr,
+               "epoch": epoch, "epochs": a.epochs, "seed": a.seed, "fold": a.fold, "kd": bool(a.kd),
+               "kd_weight": a.kd_weight if a.kd else None, "teacher": a.teacher if a.kd else None,
+               "rank": a.rank if a.mode == "lora" else None, "alpha": a.alpha if a.mode == "lora" else None,
+               "dropout": a.dropout if a.mode == "lora" else None,
+               "weight_decay": 0.01 if a.mode == "full" else 0.0, "grad_clip": 1.0, "schedule": "cosine",
+               "warmup_steps": warmup, "eff_batch": eff, "steps_per_epoch": steps_per_epoch, "steps_done": step,
+               "n_items": n, "train_ids": [d[0] for d in data], "held_out_ids": held,
+               "n_answer_tokens": sum(d[2] for d in data), "n_params_trained": n_params,
+               "task_digest": task_digest(a.bench), "git_commit": _git_commit(),
+               "gpu": torch.cuda.get_device_name(dev), "train_s": time.time() - t_train,
+               "peak_gpu_gb": torch.cuda.max_memory_allocated(dev) / 1e9, "smoke_items": a.smoke_items,
+               "log": log}
+        model.eval()
+        save_checkpoint(model, f"{a.out}-ep{epoch}", rec, lora, scale)
+        model.train()
+    print(f"[sft_small] {a.out}: done in {(time.time() - t0) / 60:.1f} min, peak "
+          f"{torch.cuda.max_memory_allocated(dev) / 1e9:.1f} GB", flush=True)
+    return 0
+
+
+# ------------------------------------------------------------------------------------------------ gold check
+def check_gold(bench: str, out: str | None) -> int:
+    """Every gold target through the scorer's extractor: kind 'ok' and the extracted body == the reference body (same
+    AST, docstring excluded). ``out``: also write a kvt.reason-format result file of the gold texts (score it with
+    ``python -m kvt.gen_deveval score <out>``: every item must pass)."""
+    import ast
+    import textwrap
+
+    from .gen_deveval import _parse_body, extract_body
+    from .reason import final_part
+    from .taskdata import task_items
+
+    if bench != "deveval":
+        raise SystemExit("check-gold: deveval")
+    bad = []
+    rows = []
+    for split in ("train", "val"):
+        tr = target_rows(bench, split, "gold")
+        bodies = deveval_gold_bodies([it.id for it in task_items(bench, split)])
+        for it in task_items(bench, split):
+            text = tr[it.id]["text"]
+            kind, body = extract_body(final_part(text), it.id.split(".")[-1])
+            want = _parse_body(bodies[it.id])
+            got = _parse_body(body)
+            strip = lambda s: [x for x in s if not (isinstance(x, ast.Expr) and isinstance(x.value, ast.Constant)  # noqa: E731
+                                                    and isinstance(x.value.value, str))] if s else s
+            same = got is not None and want is not None and [ast.dump(x) for x in strip(got)] == [
+                ast.dump(x) for x in strip(want)]
+            if kind != "ok" or not same:
+                bad.append((split, it.id, kind, same))
+            rows.append({"id": it.id, "arm": "gold", "text": text, "finished": True, "looped": False, "pred": "x",
+                         "correct": True, "gen_tokens": 0})
+    print(f"[sft_small] check-gold: {len(rows)} items, {len(bad)} mismatches" + (f": {bad[:10]}" if bad else ""))
+    if out:
+        p = Path(out)
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text("\n".join([json.dumps({"settings": {"arm": "gold", "bench": "deveval_task_pool"}})]
+                               + [json.dumps(r) for r in rows]) + "\n")
+        print(f"[sft_small] wrote {p} (score: python -m kvt.gen_deveval score {p})")
+    _ = textwrap
+    return 1 if bad else 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(prog="python -m kvt.sft_small")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    t = sub.add_parser("targets")
+    t.add_argument("bench")
+    t.add_argument("kind", choices=("gold", "8b_filt"))
+    t.add_argument("--splits", nargs="+", default=["train", "val"])
+    g = sub.add_parser("check-gold")
+    g.add_argument("bench")
+    g.add_argument("--out", default=None)
+    f = sub.add_parser("folds")
+    f.add_argument("bench")
+    r = sub.add_parser("train")
+    r.add_argument("--bench", required=True)
+    r.add_argument("--target", required=True, choices=TARGET_KINDS)
+    r.add_argument("--mode", required=True, choices=("full", "lora"))
+    r.add_argument("--lr", type=float, required=True)
+    r.add_argument("--epochs", type=int, default=3)
+    r.add_argument("--eff-batch", type=int, default=None)
+    r.add_argument("--rank", type=int, default=64)
+    r.add_argument("--alpha", type=float, default=128.0)
+    r.add_argument("--dropout", type=float, default=0.05)
+    r.add_argument("--kd", action="store_true", help="CE + forward KL(teacher || student) on the answer rows")
+    r.add_argument("--kd-weight", type=float, default=1.0)
+    r.add_argument("--teacher", default="8B")
+    r.add_argument("--base", default="1.7B")
+    r.add_argument("--fold", type=int, default=None, help="CV: train on the pool minus this fold")
+    r.add_argument("--seed", type=int, default=0)
+    r.add_argument("--out", required=True)
+    r.add_argument("--device", default="cuda:0")
+    r.add_argument("--smoke-items", type=int, default=None)
+    a = ap.parse_args(argv)
+    if a.cmd == "targets":
+        for s in a.splits:
+            (build_gold if a.kind == "gold" else build_8b_filt)(a.bench, s)
+        return 0
+    if a.cmd == "check-gold":
+        return check_gold(a.bench, a.out)
+    if a.cmd == "folds":
+        asg = cv_assignment(a.bench)
+        for k in range(CV_FOLDS):
+            its = cv_items(a.bench, k)
+            print(f"fold {k}: {len(its)} items, {sum(v == k for v in asg.values())} groups")
+        return 0
+    return train(a)
+
+
+if __name__ == "__main__":
+    import importlib
+
+    raise SystemExit(importlib.import_module("kvt.sft_small").main())

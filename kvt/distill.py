@@ -155,6 +155,10 @@ class DistillConfig:
     # span = TAIL + the sample (its own length per doc). Loops are NOT cut (on-policy), only counted. Each doc samples
     # from the same seeded stream as the fixed arm (item_seed(0, doc index); token t uses uniform t whatever the budget).
     min_response: int = 0
+    # 1015 task-trace variants (data="traces"; kvt.runconfig.DistillStage): the answer text ("model" | "gold" |
+    # "8b_filt") and the loss over it ("kl" to B native | "ce" through the mapped cache)
+    trace_target: str = "model"
+    trace_loss: str = "kl"
 
     def __post_init__(self) -> None:
         from .calibration import DOC_OVERLAP
@@ -1454,7 +1458,7 @@ def distill_resume_state(prefill: str, decode: str, base: TransferMapArtifact, *
     from .resume import ResumeState, device_identity, tokens_sha
 
     cd = dataclasses.asdict(cfg)
-    for k, default in (("chat_layout", "prompt"), ("continuation_mode", "fixed"), ("min_response", 0)):  # added 10-15
+    for k, default in (("chat_layout", "prompt"), ("continuation_mode", "fixed"), ("min_response", 0), ("trace_target", "model"), ("trace_loss", "kl")):  # added 10-15
         if cd[k] == default:
             del cd[k]
     fields = {"kind": "kvlingo-distill", "base_digest": base.digest(), "cfg": cd,

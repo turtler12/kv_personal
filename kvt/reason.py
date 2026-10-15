@@ -544,7 +544,7 @@ def run(bench_name: str, prefill: str, decode: str, arms: list[str], *, examples
         max_new: int | None, seed: int, device: str = "cuda:0", dtype: str = "bfloat16",
         show: int = 2, compiled: bool = True, key_renorm: bool = False, retry_oob_from: int | None = None,
         alloc_new: int | None = None, gpu_gb: float | None = None,
-        on_batch: Callable[[], None] | None = None) -> dict[str, float]:
+        on_batch: Callable[[], None] | None = None, models_cache: dict | None = None) -> dict[str, float]:
     """Generate every arm on the first ``examples`` items: only items WITHOUT a row in the arm's result file are
     generated and appended (existing rows are never rewritten). ``batch`` = the number of slots of :func:`generate`
     (``"auto"``: :func:`auto_batch` from the benchmark's FULL item set). ``retry_oob_from=N``: first the items still
@@ -568,19 +568,25 @@ def run(bench_name: str, prefill: str, decode: str, arms: list[str], *, examples
     max_new = max_new or bench.max_new
     if retry_oob_from is not None and retry_oob_from >= max_new:
         raise SystemExit(f"--retry-oob-from {retry_oob_from} must be below --max-new {max_new}")
-    models: dict[str, Any] = {}
+    models: dict[str, Any] = models_cache if models_cache is not None else {}  # shared across seeds (main --seeds)
     flush_every = float(os.environ.get("KVT_FLUSH_EVERY_S", "60"))
 
     def model(name: str) -> tuple[Any, Any, Any]:
-        """``name`` = a registry model, or "<model>+lora:<file>" = that model with a kvt/reason_sft.py LoRA merged in."""
+        """``name`` = a registry model, "<model>+lora:<file>" = that model with a kvt/reason_sft.py LoRA merged in, or
+        "<model>+sft:<name>" = that model with the weights of a kvt/sft_small.py checkpoint."""
         if name not in models:
             base_name, _, lora = name.partition("+lora:")
+            base_name, _, sft = base_name.partition("+sft:")
             b = load_model(base_name, device=device, dtype=dtype)
             m = b.model.eval()
             if lora:
                 from .reason_sft import merge_lora
 
                 merge_lora(m, reason_mapper_path(lora).with_suffix(".lora.safetensors"))
+            if sft:
+                from .sft_small import load_into
+
+                load_into(m, sft)
             models[name] = (m, b.tokenizer, QwenRotaryAdapter(m))
         return models[name]
 
@@ -594,9 +600,19 @@ def run(bench_name: str, prefill: str, decode: str, arms: list[str], *, examples
         gen_name = decode if arm in ("B", "Bq") or cfg else prefill
         if arm.startswith("A@lora:"):  # CONTROL: A itself fine-tuned (kvt/reason_sft.py), generating alone
             gen_name = f"{prefill}+lora:{arm[len('A@lora:'):]}"
+        sft_digest = None
+        if arm.startswith("A@sft:"):  # A fine-tuned by kvt/sft_small.py (1015), generating alone
+            from .sft_small import read_record
+
+            srec = read_record(arm[len("A@sft:"):])
+            if srec["base"] != prefill:
+                raise SystemExit(f"{arm}: fine-tuned from {srec['base']}, not --prefill {prefill}")
+            gen_name, sft_digest = f"{prefill}+sft:{arm[len('A@sft:'):]}", srec["digest"]
         native = arm in NATIVE_ARMS
         settings = {"bench": bench_name, "arm": arm, "version": REASON_VERSION, "sampling": SAMPLING, "seed": seed,
                     "max_new": max_new}
+        if sft_digest is not None:  # results of a fine-tuned checkpoint are keyed by its weights' digest
+            settings["sft_digest"] = sft_digest
         if not bench.thinking:
             settings["thinking"] = False
             settings["sampling"] = SAMPLING_NOTHINK
@@ -792,16 +808,20 @@ def main(argv: list[str] | None = None) -> int:
                          "budget, stopping at --max-new (training traces)")
     ap.add_argument("--gpu-gb", type=float, default=None, help="GPU size assumed by --batch auto (default: device)")
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--seeds", type=int, nargs="+", default=None,
+                    help="several sampling seeds in one process (models loaded once); each seed = its own result set")
     ap.add_argument("--device", default="cuda:0")
     ap.add_argument("--no-compile", action="store_true", help="eager per-token forward (no CUDA graphs)")
     ap.add_argument("--key-renorm", action="store_true", help="transfer arms: re-impose B's k_norm invariant (arm.renorm_keys)")
     a = ap.parse_args(argv)
     arms = a.arms + [f"A->B@{c}" for c in a.cfg]
     batch = a.batch if a.batch == "auto" else int(a.batch)
-    print(json.dumps(mod.run(a.bench, a.prefill, a.decode, arms, examples=a.examples, batch=batch,
-                             max_new=a.max_new, seed=a.seed, device=a.device, compiled=not a.no_compile,
-                             key_renorm=a.key_renorm, retry_oob_from=a.retry_oob_from, alloc_new=a.alloc_new,
-                             gpu_gb=a.gpu_gb)))
+    cache: dict = {}
+    for seed in (a.seeds or [a.seed]):
+        print(json.dumps(mod.run(a.bench, a.prefill, a.decode, arms, examples=a.examples, batch=batch,
+                                 max_new=a.max_new, seed=seed, device=a.device, compiled=not a.no_compile,
+                                 key_renorm=a.key_renorm, retry_oob_from=a.retry_oob_from, alloc_new=a.alloc_new,
+                                 gpu_gb=a.gpu_gb, models_cache=cache)), flush=True)
     return 0
 
 

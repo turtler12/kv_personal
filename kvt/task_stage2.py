@@ -70,11 +70,19 @@ class TraceItem:
 
 
 # ----------------------------------------------------------------------------------------------- items + traces
-def trace_file(bench: str, split: str, model: str, trace_tokens: int) -> Path:
+def trace_file(bench: str, split: str, model: str, trace_tokens: int, target: str = "model") -> Path:
     """The unique native result file of ``model`` on ``<bench>_task_<split>`` at seed 0 and max_new = trace_tokens +
     TRACE_MAX_NEW_MARGIN; for a thinking-off bench max_new = the bench's first-pass budget
     (``kvt.taskdata.nothink_budget``; trace_tokens <= it). ``KVT_TASK_TRACES_<BENCH>_<SPLIT>`` overrides with an
-    explicit path."""
+    explicit path. ``target`` other than "model" (1015 T-gold / T-filt; DistillStage.trace_target) = the kvt/sft_small.py
+    target file of that kind (gold answers, rejection-filtered 8B answers) instead of B's own seed-0 responses."""
+    if target != "model":
+        from .sft_small import target_path
+
+        p = target_path(bench, split, target)
+        if not p.exists():
+            raise FileNotFoundError(f"{p} missing (python -m kvt.sft_small targets {bench} {target})")
+        return p
     env = os.environ.get(f"KVT_TASK_TRACES_{bench.upper()}_{split.upper()}")
     if env:
         return Path(env)
@@ -148,8 +156,8 @@ def build_trace_items(tok: Any, items: list[Any], rows: dict[str, dict], trace_t
     return out, info
 
 
-def load_trace_items(bench: str, split: str, tok: Any, model: str, trace_tokens: int, *, expect: int
-                     ) -> tuple[list[TraceItem], dict[str, Any]]:
+def load_trace_items(bench: str, split: str, tok: Any, model: str, trace_tokens: int, *, expect: int,
+                     target: str = "model") -> tuple[list[TraceItem], dict[str, Any]]:
     """Items of ``taskdata.task_items(bench, split)`` (must be ``expect`` many: the config's explicit count) joined
     with ``model``'s traces. A missing trace is an error (generate the traces first); looped ones are dropped."""
     from .artifacts import sha256_file
@@ -159,7 +167,7 @@ def load_trace_items(bench: str, split: str, tok: Any, model: str, trace_tokens:
     items = task_items(bench, split)
     if len(items) != expect:
         raise ValueError(f"task:{bench} {split}: {len(items)} items in the task file, the run config says {expect}")
-    path = trace_file(bench, split, model, trace_tokens)
+    path = trace_file(bench, split, model, trace_tokens, target)
     out, info = build_trace_items(tok, items, read_results(path), trace_tokens,
                                   thinking=nothink_budget(bench) is None)
     if info["missing_trace"]:
@@ -167,7 +175,7 @@ def load_trace_items(bench: str, split: str, tok: Any, model: str, trace_tokens:
                          f"{info['missing_trace'][:3]}); finish the trace generation first")
     if not out:
         raise ValueError(f"task:{bench} {split}: no usable trace items")
-    info.update(path=str(path), sha256=sha256_file(path))
+    info.update(path=str(path), sha256=sha256_file(path), **({"target": target} if target != "model" else {}))
     return out, info
 
 
@@ -239,6 +247,20 @@ class TraceKL:
     def __call__(self, artifact: Any) -> float:
         vals = [self.item_kl(artifact, j) for j in range(len(self.items))]
         return sum(vals) / len(vals)
+
+
+class TraceCE(TraceKL):
+    """1015 T-ce early-stopping metric: mean over the val items of the cross-entropy of the kept target tokens under B
+    on the mapped cache (the evaluation path of :func:`student_rows`); no teacher."""
+
+    def item_kl(self, artifact: Any, j: int) -> float:  # the CE, under TraceKL's interface
+        import torch
+
+        it = self.items[j]
+        s = student_rows(self.source, self.target, artifact, it, source_rope=self.srope, target_rope=self.trope)
+        start = it.split + it.q_len
+        tgt = torch.tensor(list(it.ids[start:start + it.t_len]), device=s.device, dtype=torch.long)
+        return float(torch.nn.functional.cross_entropy(s.float(), tgt))
 
 
 def trace_meta(prefix: str, train_info: dict, val_info: dict, n_views: int, trace_tokens: int) -> dict[str, str]:
