@@ -261,9 +261,10 @@ def file_doc_id(completion_path: str) -> str:
 # DevEval pins only its direct requirements; every repository's ``setup.py pytest`` fetches its install_requires as eggs
 # on the first run, and pip resolves unpinned packages to TODAY's releases. 2025-26 releases break the 2024 harness
 # (setuptools 68 cannot convert their wheels to eggs: "File exists ... dist-info -> EGG-INFO"; API drift: pymongo,
-# capstone, huggingface_hub, ...). Every unpinned package is therefore constrained to its newest release uploaded
-# before the Source_Code upload (HF LJ0815/DevEval c1ac014901aa, 2024-06-20): ``PIP_CONSTRAINT`` for the harness venv
-# and for every egg fetch. The constraints file is generated once and recorded (sha256) in the manifest.
+# capstone, huggingface_hub, ...). Every unpinned package is therefore bounded ABOVE (``pkg<=v``; exact pins override a
+# repository's own range, e.g. paramiko<3) by its newest release uploaded before the Source_Code upload (HF
+# LJ0815/DevEval c1ac014901aa, 2024-06-20): ``PIP_CONSTRAINT`` for the harness venv and every egg fetch, except the
+# repositories in UNPINNED_EGG_REPOS. Generated once, recorded (sha256) in the manifest, copied to the harness dir.
 DEP_CUTOFF = "2024-06-20T00:00:00"
 
 
@@ -408,11 +409,22 @@ class HarnessLock:
         self.f.close()
 
 
-def _env(h: Path, venv: Path) -> dict[str, str]:
+# Repositories whose eggs are fetched WITHOUT the time pin (chosen once on the 2026-10-15 gold check: with the pin their
+# own requirement ranges resolve to versions without py3.9 wheels / with conflicts; unpinned, their references pass).
+UNPINNED_EGG_REPOS = frozenset({
+    "Communications/zulip-term", "Database/arctic-latest", "Scientific-Engineering/bentoml",
+    "Scientific-Engineering/datasets", "Software-Development/pandas-profiling", "Software-Development/ydata-profiling",
+    "Utilities/sacred", "Text-Processing/pycorrector", "Security/threatingestor"})
+
+
+def _env(h: Path, venv: Path, repo: str | None = None) -> dict[str, str]:
+    """Environment of a harness subprocess. The constraints are read from the harness's LOCAL copy
+    (``<harness>/constraints.txt``, tools/deveval_harness.sh), never from the network volume."""
+    local = h / "constraints.txt"
+    pin = local.exists() and repo not in UNPINNED_EGG_REPOS
     return {"PATH": f"{venv / 'bin'}:/usr/local/bin:/usr/bin:/bin", "HOME": os.environ.get("HOME", "/root"),
             "NLTK_DATA": str(h / "nltk_data"), "LANG": "C.UTF-8", "PIP_NO_INPUT": "1",
-            "PIP_DISABLE_PIP_VERSION_CHECK": "1",
-            **({"PIP_CONSTRAINT": str(constraints_path())} if constraints_path().exists() else {})}
+            "PIP_DISABLE_PIP_VERSION_CHECK": "1", **({"PIP_CONSTRAINT": str(local)} if pin else {})}
 
 
 def restore_source(h: Path, venv: Path) -> int:
@@ -435,7 +447,8 @@ def _check_harness(h: Path, venv: Path) -> None:
         raise SystemExit(f"{h / 'data.jsonl'} differs from the pinned data.tar.gz")
 
 
-def run_pass_k(h: Path, venv: Path, work: Path, tag: str, comps: list[dict]) -> dict[str, str]:
+def run_pass_k(h: Path, venv: Path, work: Path, tag: str, comps: list[dict], repo: str | None = None
+               ) -> dict[str, str]:
     """DevEval's own pass_k.py on ``comps`` ([{namespace, completion}], ONE repository; items run sequentially, the
     file swapped in place and restored). Resumes from an existing log of the same tag (pass_k skips logged rows).
     Returns namespace -> Pass / Error / OOM / TimeOut."""
@@ -449,7 +462,7 @@ def run_pass_k(h: Path, venv: Path, work: Path, tag: str, comps: list[dict]) -> 
            "--source_code_root", str(h / "Source_Code"), "--data_file", str(h / "data.jsonl"), "--n", "1", "--k", "1"]
     budget = 600 + 180 * len(comps)  # DevEval's own limit is 60 s per item; this only guards a hung harness
     try:
-        p = subprocess.run(cmd, cwd=h, env=_env(h, venv), check=False, capture_output=True, text=True, timeout=budget)
+        p = subprocess.run(cmd, cwd=h, env=_env(h, venv, repo), check=False, capture_output=True, text=True, timeout=budget)
         if p.returncode != 0:
             (work / f"stderr_{tag}.txt").write_text(p.stderr[-20000:])
     except subprocess.TimeoutExpired:
@@ -472,7 +485,7 @@ def run_repos(h: Path, venv: Path, work: Path, jobs: dict[str, list[tuple[str, l
     t0 = time.time()
 
     def one(repo: str) -> dict[str, dict[str, str]]:
-        return {tag: run_pass_k(h, venv, work, tag, comps) for tag, comps in jobs[repo]}
+        return {tag: run_pass_k(h, venv, work, tag, comps, repo) for tag, comps in jobs[repo]}
 
     done_items = 0
     # biggest repositories first (the tail is short)
@@ -543,6 +556,8 @@ def cmd_gold(workers: int = 16, retry_workers: int = 8) -> Path:
     rec = {"n_items": len(rows), "n_scorable": len(scorable), "failure_kinds": dict(kinds),
            "first_pass_kinds": dict(Counter(first.values())), "n_timeout_retried": sum(map(len, retry.values())),
            "workers": workers, "retry_workers": retry_workers, "harness": str(h),
+           "constraints_sha256": _sha_file(h / "constraints.txt") if (h / "constraints.txt").exists() else None,
+           "unpinned_egg_repos": sorted(UNPINNED_EGG_REPOS),
            "pip_freeze_sha256": _sha_file(h / "pip_freeze.txt") if (h / "pip_freeze.txt").exists() else None,
            "date": time.strftime("%Y-%m-%d %H:%M:%S"), "results": dict(sorted(final.items())), "scorable": scorable}
     p = scorable_path()

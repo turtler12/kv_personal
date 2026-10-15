@@ -29,7 +29,7 @@ fi
 # dependency time pin (kvt.gen_deveval DEP_CUTOFF): unpinned packages at their newest release before the Source_Code
 # upload; the same file constrains every egg fetch of the test runs (kvt.gen_deveval._env sets PIP_CONSTRAINT)
 C=$RAW/constraints-2024-06-20.txt
-if [ -s "$C" ]; then export PIP_CONSTRAINT=$C; echo "constraints: $C"; else echo "WARNING: no $C (python -m kvt.gen_deveval constraints)"; fi
+if [ -s "$C" ]; then cp "$C" "$H/constraints.txt"; export PIP_CONSTRAINT=$H/constraints.txt; echo "constraints: $C"; else echo "WARNING: no $C (python -m kvt.gen_deveval constraints)"; fi
 if [ ! -x "$V/bin/python" ]; then
   python3.9 -m venv "$V"
 fi
