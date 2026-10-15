@@ -172,7 +172,9 @@ def load_model(
 
         indices = [int(part.split(":")[-1]) for part in device.split(",")]
         per_gpu = torch.cuda.get_device_properties(indices[0]).total_memory
-        max_memory = {i: int(per_gpu * 0.92) for i in indices}
+        frac = float(os.environ.get("KVT_SHARD_FRAC", "0.72"))  # leave activation headroom: a 32k
+        # prefill on 80 GB cards OOMs at 0.92 (observed on H100: weights balanced to ~74 GB/GPU)
+        max_memory = {i: int(per_gpu * frac) for i in indices}
         max_memory["cpu"] = 0  # refuse silent CPU offload: fail loudly if the split does not fit
         return load_pinned_checkpoint(
             resolve(name),
