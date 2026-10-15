@@ -95,8 +95,10 @@ def short_bench(name: str) -> str:
 
 
 def cluster_noun(bench: str) -> str:
+    if short_bench(bench) == "qmsum":  # 1014 generation, reasoning off: clusters = meetings (meta["document"])
+        return "meetings"
     return {"zebralogic": "puzzles", "longhealth": "patients", "bamboo": "papers", "gsminf16k": "problems",
-            "logiqa2": "passages"}.get(
+            "logiqa2": "passages", "deveval": "repos"}.get(
         short_bench(bench), "items" if short_bench(bench) in ("hellaswag", "piqa", "arc") else "documents")
 
 
