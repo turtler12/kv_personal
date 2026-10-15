@@ -13,6 +13,7 @@ All numbers measured 2026-10-15 (REPORT.md); this script only draws.
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib.lines import Line2D
 
 NATIVE_72B_32K_MS = 12180.0
 
@@ -47,41 +48,60 @@ PER_BENCH = {
 STYLE = {"native": dict(marker="o", color="#555555"), "transfer": dict(marker="D", color="#d62728"),
          "transfer2": dict(marker="D", color="#9467bd"), "target": dict(marker="*", color="#000000", s=360)}
 
-fig, axes = plt.subplots(1, 2, figsize=(14.5, 6), gridspec_kw={"width_ratios": [1.25, 1]})
-
-ax = axes[0]
-for label, (ms, acc, kind) in ARMS.items():
-    speed = NATIVE_72B_32K_MS / ms
-    kw = dict(STYLE[kind]); s = kw.pop("s", 130)
-    ax.scatter(speed, acc, s=s, zorder=3, label=None, **kw)
-    dx = (1.07, 0.006)
-    ax.annotate(label, (speed * dx[0], acc + dx[1]), fontsize=10,
-                color=STYLE[kind]["color"], fontweight="bold" if kind != "native" else "normal")
-# connect each source's native -> transfer
-for src, tname in (("1.5B", "1.5B→72B"), ("7B", "7B→72B nu4"), ("14B", "14B→72B r64"), ("32B", "32B→72B")):
-    n_ms, n_acc, _ = ARMS[f"{src} native"]; t_ms, t_acc, _ = ARMS[tname]
-    ax.annotate("", xy=(NATIVE_72B_32K_MS / t_ms, t_acc), xytext=(NATIVE_72B_32K_MS / n_ms, n_acc),
-                arrowprops=dict(arrowstyle="->", color="#bbbbbb", lw=1.2))
-ax.axhline(ARMS["72B native"][1], color="k", ls=":", lw=1, alpha=0.6)
-ax.axhline(QONLY_FLOOR, color="#8899aa", ls="--", lw=1)
-ax.text(1.03, QONLY_FLOOR + 0.004, "72B no-document floor", fontsize=8.5, color="#667788")
-ax.text(1.03, ARMS["72B native"][1] + 0.004, "native 72B quality", fontsize=8.5, color="k")
-ax.set_xscale("log")
-ax.set_xticks([1, 2, 4, 8, 16, 24])
-ax.set_xticklabels(["1×", "2×", "4×", "8×", "16×", "24×"])
-ax.set_xlabel("TTFT speedup vs native 72B at 32k context (log scale)")
-ax.set_ylabel("mean accuracy, long probes (QuALITY + ContractNLI, letters, n=150)")
-ax.set_title("Quality vs speed, all arms @32k — arrows: source native → its 72B transfer")
-ax.grid(alpha=0.25, which="both")
-from matplotlib.lines import Line2D
-ax.legend(handles=[
+FRONTIER_LEGEND = [
     Line2D([], [], marker="o", ls="", color="#555555", label="native small model"),
     Line2D([], [], marker="D", ls="", color="#d62728", label="KVLingo transfer →72B (1013 recipe)"),
     Line2D([], [], marker="D", ls="", color="#9467bd", label="iterated transfer (best knob)"),
     Line2D([], [], marker="*", ls="", color="k", markersize=14, label="native 72B"),
-], loc="lower left", fontsize=9)
+]
 
-ax2 = axes[1]
+
+def plot_frontier(ax, xscale, show_legend=False):
+    """Draw the same quality/speed frontier with the requested x-axis scale."""
+    for label, (ms, acc, kind) in ARMS.items():
+        speed = NATIVE_72B_32K_MS / ms
+        kw = dict(STYLE[kind]); s = kw.pop("s", 130)
+        ax.scatter(speed, acc, s=s, zorder=3, label=None, **kw)
+        label_x = speed * 1.07 if xscale == "log" else speed + 0.45
+        ax.annotate(label, (label_x, acc + 0.006), fontsize=10,
+                    color=STYLE[kind]["color"], fontweight="bold" if kind != "native" else "normal")
+    # Connect each source's native result to its best 72B transfer.
+    for src, tname in (("1.5B", "1.5B→72B"), ("7B", "7B→72B nu4"),
+                       ("14B", "14B→72B r64"), ("32B", "32B→72B")):
+        n_ms, n_acc, _ = ARMS[f"{src} native"]; t_ms, t_acc, _ = ARMS[tname]
+        ax.annotate("", xy=(NATIVE_72B_32K_MS / t_ms, t_acc),
+                    xytext=(NATIVE_72B_32K_MS / n_ms, n_acc),
+                    arrowprops=dict(arrowstyle="->", color="#bbbbbb", lw=1.2))
+    ax.axhline(ARMS["72B native"][1], color="k", ls=":", lw=1, alpha=0.6)
+    ax.axhline(QONLY_FLOOR, color="#8899aa", ls="--", lw=1)
+    ax.text(1.03, QONLY_FLOOR + 0.004, "72B no-document floor", fontsize=8.5, color="#667788")
+    ax.text(1.03, ARMS["72B native"][1] + 0.004, "native 72B quality", fontsize=8.5, color="k")
+    ax.set_xscale(xscale)
+    if xscale == "log":
+        ticks = [1, 2, 4, 8, 16, 24]
+    else:
+        ticks = [1, 4, 8, 12, 16, 20, 24]
+        ax.set_xlim(0, 25.5)
+    ax.set_xticks(ticks)
+    ax.set_xticklabels([f"{tick}×" for tick in ticks])
+    ax.set_xlabel(f"TTFT speedup vs native 72B at 32k context ({xscale} scale)")
+    ax.set_ylabel("mean accuracy, long probes (QuALITY + ContractNLI, letters, n=150)")
+    ax.set_title(f"Quality vs speed, all arms @32k ({xscale} x-axis)\n"
+                 "arrows: source native → its 72B transfer")
+    ax.grid(alpha=0.25, which="both")
+    if show_legend:
+        ax.legend(handles=FRONTIER_LEGEND, loc="lower left", fontsize=9)
+
+
+fig = plt.figure(figsize=(14.5, 11), layout="constrained")
+grid = fig.add_gridspec(2, 2, width_ratios=[1.25, 1], hspace=0.28)
+ax_log = fig.add_subplot(grid[0, 0])
+ax_linear = fig.add_subplot(grid[1, 0])
+ax2 = fig.add_subplot(grid[:, 1])
+
+plot_frontier(ax_log, "log", show_legend=True)
+plot_frontier(ax_linear, "linear")
+
 x = range(3); width = 0.35
 srcs = ("1.5B", "7B", "7B nu4", "14B", "14B r64", "32B")
 colors = {"1.5B": "#1f77b4", "7B": "#ff7f0e", "7B nu4": "#9467bd", "14B": "#2ca02c", "14B r64": "#17becf", "32B": "#8c564b"}
@@ -106,6 +126,5 @@ ax2.legend(handles=[Line2D([], [], marker="s", ls="", color=colors[s], label=s) 
            loc="lower left", fontsize=9)
 
 fig.suptitle("Qwen2.5 source ladder → 72B KV-cache transfer (KVLingo generic + iterations, 2026-10-15)", fontsize=13)
-fig.tight_layout(rect=(0, 0, 1, 0.95))
 fig.savefig("frontier-quality-vs-speedup.png", dpi=180)
 print("wrote frontier-quality-vs-speedup.png")
