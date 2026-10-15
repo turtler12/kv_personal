@@ -150,6 +150,10 @@ class DistillConfig:
     # the same prompt cap distill_seq_len - continuation_len. continuation_source="policy" in the prompt layout = B's OWN
     # thinking-mode response: sampled after prompt + the chat TAIL ('<|im_end|>\n<|im_start|>assistant\n'; Qwen3
     # thinking sampling t 0.6 / top-p 0.95 / top-k 20), supervised span = TAIL + the sample (continuation_len tokens).
+    # With continuation_mode="natural" B samples its WHOLE turn: it stops at <|im_end|> (or <|endoftext|> / the eos;
+    # the stop token is kept, exactly like a real assistant turn) or at the cap continuation_len - len(TAIL); supervised
+    # span = TAIL + the sample (its own length per doc). Loops are NOT cut (on-policy), only counted. Each doc samples
+    # from the same seeded stream as the fixed arm (item_seed(0, doc index); token t uses uniform t whatever the budget).
     min_response: int = 0
 
     def __post_init__(self) -> None:
@@ -164,11 +168,10 @@ class DistillConfig:
 
             parse_data(self.data)
             if self.chat_layout == "prompt":
-                if (self.prefix_mix or self.distill_draw_len or self.continuation_source not in ("next", "policy")
-                        or (self.continuation_source == "policy" and self.continuation_mode != "fixed")):
+                if self.prefix_mix or self.distill_draw_len or self.continuation_source not in ("next", "policy"):
                     raise ValueError("DistillConfig: a chat corpus in the 'prompt' layout (mapped prefix = the prompt) "
-                                     "takes no prefix_mix / distill_draw_len and continuation_source 'next' (or "
-                                     "'policy' with continuation_mode='fixed')")
+                                     "takes no prefix_mix / distill_draw_len and continuation_source 'next' or "
+                                     "'policy'")
                 if self.continuation_mode == "fixed" and 0 < self.min_response < self.continuation_len:
                     raise ValueError("DistillConfig: fixed continuation needs min_response 0 or >= continuation_len")
             elif self.continuation_mode != "fixed" or self.min_response:
@@ -991,6 +994,7 @@ def distill_artifact(
 
     tok = load_model(prefill, device=device, dtype=dtype)  # the source model: its tokenizer draws the docs, then it stays
     conts: list[int] | None = None  # per-doc supervised lengths (continuation_mode="natural"); None = cont_len each
+    policy_stats: dict | None = None  # chat policy + natural: sampled-turn lengths (stopped / capped / loops)
     if cfg.data.startswith("reasoning:"):  # a generic chat corpus instead of FineWeb (kvt/reasoning_corpus.py)
         from .reasoning_corpus import distill_docs as chat_docs
 
@@ -1041,10 +1045,22 @@ def distill_artifact(
         from .reasoning_corpus import TAIL
 
         tail = tok.tokenizer.encode(TAIL, add_special_tokens=False)
-        pol = policy_continuations(target.model, decode, [d[:-cont_len] + tail for d in [*train_docs, *heldout_docs]],
-                                   cont_len - len(tail), seed=0, sampling=THINKING)
-        train_docs = [d[:-cont_len] + tail + c for d, c in zip(train_docs, pol[:n_train])]
-        heldout_docs = [d[:-cont_len] + tail + c for d, c in zip(heldout_docs, pol[n_train:])]
+        if conts is None:  # fixed: continuation_len supervised tokens per doc (no stop token)
+            pol = policy_continuations(target.model, decode,
+                                       [d[:-cont_len] + tail for d in [*train_docs, *heldout_docs]],
+                                       cont_len - len(tail), seed=0, sampling=THINKING)
+            train_docs = [d[:-cont_len] + tail + c for d, c in zip(train_docs, pol[:n_train])]
+            heldout_docs = [d[:-cont_len] + tail + c for d, c in zip(heldout_docs, pol[n_train:])]
+        else:  # natural: B's whole turn, up to and including its stop token, capped at continuation_len
+            stop = chat_stop_ids(tok.tokenizer)
+            prompts = [d[:-conts[i]] for i, d in enumerate([*train_docs, *heldout_docs])]
+            pol = policy_continuations(target.model, decode, [p + tail for p in prompts], cont_len - len(tail),
+                                       seed=0, sampling=THINKING, stop_ids=stop)
+            docs_ = [p + tail + c for p, c in zip(prompts, pol)]
+            train_docs, heldout_docs = docs_[:n_train], docs_[n_train:]
+            conts = [len(tail) + len(c) for c in pol]
+            policy_stats = natural_policy_stats(pol, cont_len - len(tail), stop)
+            print(f"[kvt] distill policy natural: {policy_stats}", flush=True)
     elif cfg.continuation_source == "policy":  # supervised span = B's own sampled continuation of each prefix
         pol = policy_continuations(target.model, decode, [d[:-cont_len] for d in [*train_docs, *heldout_docs]],
                                    cont_len, seed=0)
@@ -1269,6 +1285,10 @@ def distill_artifact(
                      "distill_continuation_mode": cfg.continuation_mode, "distill_min_response": str(cfg.min_response),
                      "distill_continuation_source": cfg.continuation_source,
                      "distill_kl_norm": "per-doc mean over its supervised tokens, then mean over docs"})
+    if policy_stats is not None:  # (only the chat policy + natural mode)
+        import json
+
+        meta["distill_policy_natural"] = json.dumps(policy_stats, sort_keys=True)
     if early:  # (fixed_best metadata is unchanged: the artifact digest covers it)
         meta.update({
             "distill_stopping": "early_stop", "distill_lr_schedule": cfg.lr_schedule,
@@ -1306,13 +1326,46 @@ def repeat_continuation(doc: list[int], cont_len: int, index: int) -> list[int]:
 POLICY_SAMPLING = {"temperature": 0.7, "top_p": 0.8, "top_k": 20}  # Qwen3 non-thinking (= kvt.qa_onpolicy)
 
 
+def chat_stop_ids(tokenizer: Any) -> set[int]:
+    """Token ids that end an assistant turn: <|im_end|>, <|endoftext|> and the tokenizer's eos (as kvt.reason)."""
+    ids = {tokenizer.convert_tokens_to_ids("<|im_end|>"), tokenizer.convert_tokens_to_ids("<|endoftext|>"),
+           getattr(tokenizer, "eos_token_id", None)}
+    ids = {int(i) for i in ids if isinstance(i, int) and i >= 0 and i != getattr(tokenizer, "unk_token_id", None)}
+    if not ids:
+        raise ValueError("chat_stop_ids: the tokenizer has no <|im_end|> / eos token")
+    return ids
+
+
+def natural_policy_stats(conts: list[list[int]], cap: int, stop_ids: set[int]) -> dict:
+    """Sampled-turn lengths of a natural policy sample: how many stopped on a stop token vs hit the cap, how many loop
+    (kvt.reason.is_looping on the tokens before any stop token; DIAGNOSTIC -- loops are kept), length quantiles."""
+    from .reason import is_looping
+
+    stopped = [bool(c) and c[-1] in stop_ids for c in conts]
+    lens = sorted(map(len, conts))
+    q = lambda f: lens[min(len(lens) - 1, int(len(lens) * f))] if lens else 0
+    return {"n": len(conts), "cap": cap, "stopped": sum(stopped), "capped": sum(len(c) >= cap and not s
+                                                                                for c, s in zip(conts, stopped)),
+            "loops": sum(is_looping(c[:-1] if s else c) for c, s in zip(conts, stopped)),
+            "loops_capped": sum(is_looping(c) for c, s in zip(conts, stopped) if not s),
+            "len_min": lens[0] if lens else 0, "len_p25": q(.25), "len_p50": q(.5), "len_p75": q(.75),
+            "len_p90": q(.9), "len_max": lens[-1] if lens else 0,
+            "len_mean": round(sum(lens) / max(1, len(lens)), 1)}
+
+
 def policy_continuations(model: Any, decode: str, prefixes: list[list[int]], cont_len: int, *, seed: int,
-                         sampling: dict | None = None) -> list[list[int]]:
+                         sampling: dict | None = None, stop_ids: set[int] | None = None) -> list[list[int]]:
     """``cont_len`` tokens SAMPLED from ``model`` (B native) after each prefix (no stop token: fixed length); prefix i
     draws from its own stream (kvt.reason.item_seed(seed, str(i))), so the result does not depend on the batch; a
     looping continuation is kept (B's own text) rather than cut at the loop.
     Stored on disk keyed by (decode model, prefixes, cont_len, sampling, seed) and reused when present. ``sampling``
-    defaults to POLICY_SAMPLING (Qwen3 non-thinking); chat prompts pass the thinking settings (kvt.reason.SAMPLING)."""
+    defaults to POLICY_SAMPLING (Qwen3 non-thinking); chat prompts pass the thinking settings (kvt.reason.SAMPLING).
+
+    ``stop_ids`` (natural length): a sample ENDS at the first of these tokens (kept, as the last token) or at
+    ``cont_len`` tokens, whichever comes first -- 1..cont_len tokens per prefix; loops are still not cut. Same per-prefix
+    stream: token t is drawn with the stream's uniform t whatever the budget, so a stop sample agrees with the fixed
+    sample of the same prefix / seed up to the stop token (up to float differences of the forward: other cache lengths
+    / batch layouts are not bitwise identical on GPU). Stored under a separate key and file name (``-stop-``)."""
     import hashlib
     import json
     import os
@@ -1322,13 +1375,25 @@ def policy_continuations(model: Any, decode: str, prefixes: list[list[int]], con
     from .store import MAPPER_ROOT
 
     sampling = POLICY_SAMPLING if sampling is None else dict(sampling)
-    key = hashlib.sha256(json.dumps({"decode": decode, "prefixes": tokens_sha(prefixes), "cont": cont_len,
-                                     "sampling": sampling, "seed": seed}, sort_keys=True).encode()).hexdigest()[:16]
+    fields = {"decode": decode, "prefixes": tokens_sha(prefixes), "cont": cont_len, "sampling": sampling, "seed": seed}
+    if stop_ids is not None:  # (fixed-length keys unchanged)
+        stop_ids = {int(t) for t in stop_ids}
+        if not stop_ids:
+            raise ValueError("policy_continuations: stop_ids must be non-empty (None = fixed length)")
+        fields["stop"] = sorted(stop_ids)
+    key = hashlib.sha256(json.dumps(fields, sort_keys=True).encode()).hexdigest()[:16]
     root = Path(os.environ.get("KVT_POLICY_STORE", str(MAPPER_ROOT.parent / "policy_cont")))
-    path = root / f"{decode}-c{cont_len}-n{len(prefixes)}-{key}.json"
+    path = root / f"{decode}-c{cont_len}{'-stop' if stop_ids is not None else ''}-n{len(prefixes)}-{key}.json"
+
+    def valid(c: list[int]) -> bool:
+        if stop_ids is None:
+            return len(c) == cont_len
+        return 1 <= len(c) <= cont_len and (len(c) == cont_len or c[-1] in stop_ids) \
+            and not any(t in stop_ids for t in c[:-1])
+
     if path.exists():
         conts = json.loads(path.read_text())["continuations"]
-        if len(conts) == len(prefixes) and all(len(c) == cont_len for c in conts):
+        if len(conts) == len(prefixes) and all(map(valid, conts)):
             print(f"[kvt] distill policy continuations from {path}", flush=True)
             return conts
     import torch
@@ -1350,22 +1415,27 @@ def policy_continuations(model: Any, decode: str, prefixes: list[list[int]], con
     order = sorted(range(len(prefixes)), key=lambda i: len(prefixes[i]))  # similar lengths decode together
     jobs = [GenJob(key=i, seed=item_seed(seed, str(i)), length=len(prefixes[i]), budget=cont_len,
                    start=lambda p=prefixes[i]: start(p)) for i in order]
-    print(f"[kvt] distill policy continuations: sampling {len(prefixes)} x {cont_len} tokens from {decode} "
-          f"({slots} slots)", flush=True)
+    what = f"up to {cont_len} tokens (stop {sorted(stop_ids)})" if stop_ids is not None else f"{cont_len} tokens"
+    print(f"[kvt] distill policy continuations: sampling {len(prefixes)} x {what} from {decode} ({slots} slots)",
+          flush=True)
     with torch.no_grad():
-        generate(model, jobs, slots=slots, cache_len=cache_len(max(map(len, prefixes)), cont_len), stop_ids=set(),
-                 on_done=done, sampling=sampling, label="distill-policy", stop_loops=False)
+        generate(model, jobs, slots=slots, cache_len=cache_len(max(map(len, prefixes)), cont_len),
+                 stop_ids=set() if stop_ids is None else stop_ids, on_done=done, sampling=sampling,
+                 label="distill-policy", stop_loops=False)
     torch.cuda.empty_cache()
-    bad = [i for i, c in enumerate(out) if len(c) != cont_len]
+    bad = [i for i, c in enumerate(out) if not valid(c)]
     if bad:
-        raise RuntimeError(f"policy continuations: {len(bad)} prefixes got != {cont_len} tokens (e.g. #{bad[0]})")
+        raise RuntimeError(f"policy continuations: {len(bad)} prefixes got an invalid sample (e.g. #{bad[0]}: "
+                           f"{len(out[bad[0]])} tokens, cap {cont_len})")
     from .reason import is_looping
 
     print(f"[kvt] distill policy continuations: {sum(map(is_looping, out))}/{len(out)} loop (kept: on-policy)", flush=True)
+    record = {"decode": decode, "cont_len": cont_len, "seed": seed, "sampling": sampling, "continuations": out}
+    if stop_ids is not None:
+        record.update(stop=sorted(stop_ids), stats=natural_policy_stats(out, cont_len, stop_ids))
     root.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".tmp")
-    tmp.write_text(json.dumps({"decode": decode, "cont_len": cont_len, "seed": seed, "sampling": sampling,
-                               "continuations": out}))
+    tmp.write_text(json.dumps(record))
     tmp.replace(path)
     return out
 

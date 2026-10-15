@@ -73,7 +73,8 @@ class ChatConfigTest(unittest.TestCase):
                dict(continuation_mode="natural"), dict(chat_layout="transcript"),
                dict(data="reasoning:am-qwen3", prefix_mix=(16,), distill_seq_len=256),
                dict(data="reasoning:am-qwen3", continuation_source="repeat"),
-               dict(data="reasoning:am-qwen3", continuation_source="policy", continuation_mode="natural"),
+               dict(data="reasoning:am-qwen3", chat_layout="transcript", continuation_source="policy",
+                    continuation_mode="natural"),
                dict(data="reasoning:am-qwen3", continuation_len=1024, min_response=512),
                dict(min_response=1024),
                dict(data="reasoning:am-qwen3", distill_draw_len=4096),
@@ -83,6 +84,8 @@ class ChatConfigTest(unittest.TestCase):
                 DistillConfig(**kw)
         DistillConfig(data="reasoning:am-qwen3/chat", chat_layout="transcript", prefix_mix=(16, 64),
                       distill_seq_len=256, distill_draw_len=4096)  # FineWeb-style knobs are fine in the transcript layout
+        DistillConfig(data="reasoning:am-qwen3", continuation_source="policy", continuation_mode="natural",
+                      continuation_len=4096, distill_seq_len=12288, min_response=1024)  # on-policy natural length
         with self.assertRaises(ValueError):
             self._chat(data="reasoning:am-qwen3", prefix_mix=(1024,))
 
@@ -237,7 +240,13 @@ class DocsTest(unittest.TestCase):
 
 
 class _TailTok:
-    TAIL_IDS = [5, 6, 7]
+    TAIL_IDS = [5, 6, 7]  # 5 = <|im_end|> (TAIL starts with it)
+    SPECIAL = {"<|im_end|>": 5, "<|endoftext|>": 9}
+    eos_token_id = 5
+    unk_token_id = None
+
+    def convert_tokens_to_ids(self, t):
+        return self.SPECIAL[t]
 
     def encode(self, text, add_special_tokens=False):
         from kvt.reasoning_corpus import TAIL
@@ -339,6 +348,83 @@ class ChatFitTest(unittest.TestCase):
         self.assertTrue(all(p[-3:] == _TailTok.TAIL_IDS for p in prefixes))
         self.assertEqual([len(p) for p in prefixes], [n - 8 + 3 for n, _ in self.LENS])
         self.assertTrue(all(ev[1:] == (8, 8) for ev in seen if ev[0] == "kl"))
+
+    def test_policy_natural_supervises_tail_plus_turn(self):
+        """policy + natural: B samples after prompt + TAIL with the chat stop ids, budget continuation_len - len(TAIL);
+        each doc = prompt + TAIL + its sample (stop token included when it stopped), supervised = exactly TAIL + sample."""
+        from kvt.reason import SAMPLING
+
+        calls, samples = [], []
+
+        def fake(model, decode, prefixes, cont_len, *, seed, sampling=None, stop_ids=None):
+            calls.append(([list(p) for p in prefixes], cont_len, sampling, stop_ids, seed))
+            for i in range(len(prefixes)):  # stopped turns of 1..4 tokens (ending in <|im_end|> / <|endoftext|>), capped
+                n = [3, cont_len, 1, 4, cont_len, 2][i]
+                body = [(i + j) % 4 + 10 for j in range(n)]
+                if n < cont_len:
+                    body[-1] = 5 if i % 2 == 0 else 9
+                samples.append(body)
+            return [list(c) for c in samples]
+
+        docs_seen = {}
+        D = importlib.import_module("kvt.distill")
+        orig = D.DocObjective.loss
+
+        def spy(self_, doc, di, pure_kl=False):
+            docs_seen[di] = (list(doc), self_.cont_of(di))
+            return orig(self_, doc, di, pure_kl)
+
+        with mock.patch("kvt.distill.policy_continuations", fake), mock.patch.object(D.DocObjective, "loss", spy):
+            art, _c, seen, conts = self._run({}, mode="natural", continuation_source="policy")
+        (prefixes, cont, sampling, stop, seed), = calls
+        self.assertEqual((cont, sampling, stop, seed), (8 - 3, SAMPLING, {5, 9}, 0))
+        prompts = [p[:-3] for p in prefixes]
+        self.assertTrue(all(p[-3:] == _TailTok.TAIL_IDS for p in prefixes))
+        self.assertEqual([len(p) for p in prompts], [n - c for n, c in self.LENS])  # prompt = doc minus its response
+        want = [3 + len(c) for c in samples]
+        for di, (doc, c) in docs_seen.items():
+            self.assertEqual(doc, prompts[di] + _TailTok.TAIL_IDS + samples[di])
+            self.assertEqual(c, want[di])
+            self.assertEqual(doc[-c:], _TailTok.TAIL_IDS + samples[di])  # supervised = TAIL + the whole sample
+        self.assertEqual(sorted(docs_seen), list(range(6)))
+        self.assertEqual(docs_seen[0][0][-1], 5)  # a stopped turn ends with its stop token
+        n_kl = [ev[1:] for ev in seen if ev[0] == "kl"]
+        self.assertEqual(sorted(set(n_kl)), sorted({(w, w) for w in want}))
+        st = json.loads(art.metadata["distill_policy_natural"])
+        self.assertEqual((st["n"], st["stopped"], st["capped"], st["cap"]), (6, 4, 2, 5))
+
+    def test_policy_natural_store_and_stream(self):
+        """policy_continuations with stop_ids: generate gets the stop set and keeps loops; the store key / file name
+        differ from the fixed-length entry, whose key is unchanged; the per-row stream is a prefix of a longer one."""
+        from kvt import distill as D
+        from kvt.reason import _uniforms
+
+        got = []
+
+        def fake_generate(model, jobs, *, slots, cache_len, stop_ids, on_done, sampling, label, stop_loops):
+            got.append((set(stop_ids), stop_loops))
+            for j in jobs:
+                g = [11] * j.budget if (j.key % 2 or not stop_ids) else [11, 12, min(stop_ids)]
+                on_done(j, g, bool(stop_ids) and j.key % 2 == 0)
+
+        prefixes = [[1, 2, 3], [4, 5]]
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(os.environ, {"KVT_POLICY_STORE": tmp}), \
+                mock.patch("kvt.reason.generate", fake_generate):
+            fixed = D.policy_continuations(None, "8B", prefixes, 4, seed=0)
+            nat = D.policy_continuations(None, "8B", prefixes, 4, seed=0, stop_ids={5, 9})
+            files = sorted(p.name for p in Path(tmp).iterdir())
+            again = D.policy_continuations(None, "8B", prefixes, 4, seed=0, stop_ids={5, 9})  # from the store
+            rec = json.loads((Path(tmp) / files[1]).read_text())
+        self.assertEqual(got, [(set(), False), ({5, 9}, False)])
+        self.assertEqual(fixed, [[11] * 4, [11] * 4])
+        self.assertEqual(nat, [[11, 12, 5], [11] * 4])
+        self.assertEqual(again, nat)
+        self.assertEqual(files, ["8B-c4-n2-05d1abbca87bcb9e.json",  # the fixed key as before stop_ids existed
+                                 f"8B-c4-stop-n2-{files[1].rsplit('-', 1)[1][:-5]}.json"])
+        self.assertNotEqual(files[1].rsplit("-", 1)[1], "05d1abbca87bcb9e.json")
+        self.assertEqual((rec["stop"], rec["stats"]["stopped"], rec["stats"]["capped"]), ([5, 9], 1, 1))
+        for s in (0, 7, 2 ** 62 + 5):  # token t uses uniform t whatever the budget (1k arm vs the 4k natural cap)
+            self.assertEqual(_uniforms(s, 4091)[:1019], _uniforms(s, 1019))
 
     def test_resume_key_unchanged_for_defaults(self):
         from kvt import distill as D
