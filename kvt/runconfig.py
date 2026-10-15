@@ -178,7 +178,7 @@ class DistillStage:
     data: str = "corpus"
     trace_tokens: int = 0
     prefix_mix: tuple[int, ...] = ()  # DistillConfig.prefix_mix: mixed mapped-prefix lengths (() = single length)
-    continuation_source: str = "next"  # DistillConfig.continuation_source: "next" | "repeat" (restatement objective)
+    continuation_source: str = "next"  # DistillConfig.continuation_source: "next" | "repeat" (restatement) | "policy" (B samples)
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "prefix_mix", tuple(int(p) for p in self.prefix_mix))  # JSON lists -> tuple

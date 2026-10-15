@@ -132,3 +132,63 @@ class RepeatContinuationTest(unittest.TestCase):
         t = PrefixMixFitTest()
         _art, seen = t._run({}, continuation_source="repeat")
         self.assertEqual(set(seen), {24, 48})
+
+
+class PolicyContinuationTest(unittest.TestCase):
+    def test_config(self):
+        from kvt.distill import DistillConfig
+        from kvt.runconfig import RunConfig
+        from kvt.sweeps import vary
+
+        rc = RunConfig.from_dict(json.loads((ROOT / "sweeps/1013_generic_kvlingo.json").read_text()))
+        pol = vary(rc, "learned.continuation_source", "policy")
+        self.assertNotEqual(pol.run_hash(), rc.run_hash())
+        self.assertIn("cont128:policy", pol.slug())
+        self.assertEqual(pol.stage_configs()[1].continuation_source, "policy")
+        with self.assertRaises(ValueError):
+            DistillConfig(continuation_source="sampled")
+
+    def test_fit_supervises_sampled_span(self):
+        calls = []
+
+        def fake(model, decode, prefixes, cont_len, *, seed):
+            calls.append([list(p) for p in prefixes])
+            return [[(i + j) % 5 for j in range(cont_len)] for i in range(len(prefixes))]
+
+        seen_docs = []
+        D = importlib.import_module("kvt.distill")
+        orig = D.DocObjective.loss
+
+        def spy(self_, doc, di, pure_kl=False):
+            seen_docs.append(list(doc))
+            return orig(self_, doc, di, pure_kl)
+
+        with mock.patch("kvt.distill.policy_continuations", fake), mock.patch.object(D.DocObjective, "loss", spy):
+            PrefixMixFitTest()._run({}, continuation_source="policy")
+        self.assertEqual(len(calls), 1)
+        prefixes = calls[0]
+        self.assertEqual(sorted({len(p) for p in prefixes}), [16, 40])  # prefix_mix applied first
+        for d in seen_docs:  # every supervised doc = one of the prefixes + its sampled span
+            i = next(i for i, p in enumerate(prefixes) if d[:-8] == p)
+            self.assertEqual(d[-8:], [(i + j) % 5 for j in range(8)])
+
+    def test_store_reused(self):
+        import tempfile
+
+        from kvt.distill import policy_continuations
+
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(os.environ, {"KVT_POLICY_STORE": tmp}):
+            prefixes = [[1, 2, 3], [4, 5]]
+            calls = []
+
+            def gen(model, jobs, *, on_done, **k):
+                for j in jobs:
+                    calls.append(j.key)
+                    on_done(j, [7, 8, 9, 10], False)
+
+            with mock.patch("kvt.reason.generate", gen), mock.patch("torch.cuda.empty_cache", lambda: None):
+                a = policy_continuations(None, "8B", prefixes, 4, seed=0)
+                b = policy_continuations(None, "8B", prefixes, 4, seed=0)
+            self.assertEqual(a, [[7, 8, 9, 10]] * 2)
+            self.assertEqual(a, b)
+            self.assertEqual(sorted(calls), [0, 1])  # sampled once; the second call read the store

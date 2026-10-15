@@ -126,14 +126,18 @@ class DistillConfig:
     # "repeat" = a VERBATIM repeat of a span of the mapped prefix (restatement / copy objective: the native teacher copies
     # it, so the KL directly penalises recall errors through the mapped cache). Doc lengths are unchanged; the repeated
     # span starts at a deterministic offset per doc (0 when the prefix is no longer than the span; a shorter prefix
-    # is repeated cyclically).
+    # is repeated cyclically); "policy" = ON-POLICY: the decode model (B native) SAMPLES the continuation_len tokens
+    # after each mapped prefix (raw text, no chat template; Qwen3 non-thinking sampling t 0.7 / top-p 0.8 / top-k 20,
+    # each doc its own seeded stream, no stop token) -- the teacher then scores B's own text, as in task trace mode.
+    # Sampled spans are stored on disk (KVT_POLICY_STORE, default <mappers>/../policy_cont) so a resumed fit reuses them.
     continuation_source: str = "next"
 
     def __post_init__(self) -> None:
         from .calibration import DOC_OVERLAP
 
-        if self.continuation_source not in ("next", "repeat"):
-            raise ValueError(f"DistillConfig: continuation_source must be 'next' or 'repeat', got {self.continuation_source!r}")
+        if self.continuation_source not in ("next", "repeat", "policy"):
+            raise ValueError("DistillConfig: continuation_source must be 'next', 'repeat' or 'policy', "
+                             f"got {self.continuation_source!r}")
 
         if self.prefix_mix:
             if any(int(p) < 1 for p in self.prefix_mix):
@@ -954,6 +958,11 @@ def distill_artifact(
     head_dim = base.head_dim
 
     target = load_model(decode, device=device, dtype=dtype)
+    if cfg.continuation_source == "policy":  # supervised span = B's own sampled continuation of each prefix
+        pol = policy_continuations(target.model, decode, [d[:-cont_len] for d in [*train_docs, *heldout_docs]],
+                                   cont_len, seed=0)
+        train_docs = [d[:-cont_len] + c for d, c in zip(train_docs, pol[:n_train])]
+        heldout_docs = [d[:-cont_len] + c for d, c in zip(heldout_docs, pol[n_train:])]
     train_dev = torch.device(device if torch.cuda.is_available() else "cpu")
     for p in source.model.parameters():
         p.requires_grad_(False)
@@ -1191,6 +1200,66 @@ def repeat_continuation(doc: list[int], cont_len: int, index: int) -> list[int]:
     else:
         span = [prefix[j % p] for j in range(cont_len)]
     return prefix + span
+
+
+POLICY_SAMPLING = {"temperature": 0.7, "top_p": 0.8, "top_k": 20}  # Qwen3 non-thinking (= kvt.qa_onpolicy)
+
+
+def policy_continuations(model: Any, decode: str, prefixes: list[list[int]], cont_len: int, *, seed: int) -> list[list[int]]:
+    """``cont_len`` tokens SAMPLED from ``model`` (B native) after each prefix (no stop token: fixed length); prefix i
+    draws from its own stream (kvt.reason.item_seed(seed, str(i))), so the result does not depend on the batch.
+    Stored on disk keyed by (decode model, prefixes, cont_len, sampling, seed) and reused when present."""
+    import hashlib
+    import json
+    import os
+    from pathlib import Path
+
+    from .resume import tokens_sha
+    from .store import MAPPER_ROOT
+
+    key = hashlib.sha256(json.dumps({"decode": decode, "prefixes": tokens_sha(prefixes), "cont": cont_len,
+                                     "sampling": POLICY_SAMPLING, "seed": seed}, sort_keys=True).encode()).hexdigest()[:16]
+    root = Path(os.environ.get("KVT_POLICY_STORE", str(MAPPER_ROOT.parent / "policy_cont")))
+    path = root / f"{decode}-c{cont_len}-n{len(prefixes)}-{key}.json"
+    if path.exists():
+        conts = json.loads(path.read_text())["continuations"]
+        if len(conts) == len(prefixes) and all(len(c) == cont_len for c in conts):
+            print(f"[kvt] distill policy continuations from {path}", flush=True)
+            return conts
+    import torch
+
+    from . import arm as arm_mod
+    from .reason import GenJob, cache_len, generate, item_seed
+
+    slots = max(1, int(os.environ.get("KVT_POLICY_SLOTS", "0")) or max(4, min(64, 65536 // max(map(len, prefixes)))))
+    out: list[list[int]] = [[] for _ in prefixes]
+
+    def start(p: list[int]) -> tuple[Any, Any]:
+        with torch.no_grad():
+            res = arm_mod.run_native(model, torch.tensor([p]))
+        return res.logits[0], res.cache
+
+    def done(job: Any, g: list[int], _fin: bool) -> None:
+        out[job.key] = list(g[:cont_len])
+
+    order = sorted(range(len(prefixes)), key=lambda i: len(prefixes[i]))  # similar lengths decode together
+    jobs = [GenJob(key=i, seed=item_seed(seed, str(i)), length=len(prefixes[i]), budget=cont_len,
+                   start=lambda p=prefixes[i]: start(p)) for i in order]
+    print(f"[kvt] distill policy continuations: sampling {len(prefixes)} x {cont_len} tokens from {decode} "
+          f"({slots} slots)", flush=True)
+    with torch.no_grad():
+        generate(model, jobs, slots=slots, cache_len=cache_len(max(map(len, prefixes)), cont_len), stop_ids=set(),
+                 on_done=done, sampling=POLICY_SAMPLING, label="distill-policy")
+    torch.cuda.empty_cache()
+    bad = [i for i, c in enumerate(out) if len(c) != cont_len]
+    if bad:
+        raise RuntimeError(f"policy continuations: {len(bad)} prefixes got != {cont_len} tokens (e.g. #{bad[0]})")
+    root.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps({"decode": decode, "cont_len": cont_len, "seed": seed, "sampling": POLICY_SAMPLING,
+                               "continuations": out}))
+    tmp.replace(path)
+    return out
 
 
 # ---- crash-resume of the distillation (kvt/resume.py) ------------------------------------------------------------
