@@ -807,3 +807,22 @@ register(ReasonBench(
          "finished with a non-empty reply; score = key-fact recall after generation (tools/qmsum_score.py)",
 ))
 register_nothink_task_benches("qmsum", 512)
+
+
+# DevEval (kvt/gen_deveval.py): write the body of a real repository function; context = the target's file above the
+# function, fenced as Python (A prefills it), question = "Please complete the <f> function based on the code above." +
+# signature/docstring + "Completed code:" (B). Eval = the frozen scorable set, <= 10 items per repository, 500 items;
+# clusters = repositories (meta document = project_path). Score: pass@1 after generation (python -m kvt.gen_deveval score).
+def _deveval_eval() -> list[ReasonItem]:
+    from .gen_deveval import eval_items
+
+    return eval_items()
+
+
+register(ReasonBench(
+    name="deveval", load=_deveval_eval, extract=lambda t: t.strip() or None, check=lambda pred, it: pred is not None,
+    max_new=1024, thinking=False,
+    note="DevEval local-file completion, 500 scorable items / <=10 per repository (prefill <= 28k tokens), thinking "
+         "off; 'correct' = finished with a non-empty reply; score = pass@1 after generation (kvt/gen_deveval.py)",
+))
+register_nothink_task_benches("deveval", 1024)

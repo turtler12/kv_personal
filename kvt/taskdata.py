@@ -243,6 +243,35 @@ CANDIDATES["qmsum"] = _qmsum
 BENCH_MAX_DOC_TOKENS["qmsum"] = 28_000
 
 
+# ---- generation, reasoning OFF (instructions/1014_code_summ.md): DevEval (kvt/gen_deveval.py). Split BY REPOSITORY
+# (meta group = project_path), not by document: its own builder (CUSTOM_BUILD) writes the task file, in this module's
+# format plus per-item ``group`` and ``stage1_docs`` (per file its longest training-item context = the stage-1 corpus,
+# returned by task_documents). Needs the frozen scorable set (python -m kvt.gen_deveval gold).
+CUSTOM_BUILD: dict[str, Callable[[bool], Any]] = {}
+
+
+def _deveval() -> tuple[list[Any], list[str] | None]:
+    """Every scorable DevEval item (the candidates; the split is kvt.gen_deveval.build_splits, via CUSTOM_BUILD)."""
+    from .gen_deveval import all_items, scorable_ids
+
+    ok = scorable_ids()
+    return [it for it in all_items() if it.id in ok], None
+
+
+def _deveval_build(force: bool) -> Any:
+    from .gen_deveval import build_splits
+
+    return build_splits(force=force)
+
+
+TASK_BENCHES = (*TASK_BENCHES, "deveval")
+EVAL_BENCH["deveval"] = "deveval"
+EXPECTED["deveval"] = (700, 700, None)  # rough before the gold check; the real counts: python -m kvt.gen_deveval stats
+CANDIDATES["deveval"] = _deveval
+CUSTOM_BUILD["deveval"] = _deveval_build
+BENCH_MAX_DOC_TOKENS["deveval"] = 28_000
+
+
 def nothink_budget(bench: str) -> int | None:
     """First-pass max_new of a THINKING-OFF task bench (its ``<bench>_task_train`` registration has thinking=False):
     B's target responses are generated at this budget and keyed by it (kvt.task_stage2.trace_file). None = thinking on
@@ -361,6 +390,10 @@ def build(bench: str, force: bool = False) -> Path:
     path = task_file(bench)
     if path.exists() and not force:
         return path
+    if bench in CUSTOM_BUILD:  # own split rule (DevEval: by repository); the builder writes the task file
+        CUSTOM_BUILD[bench](force)
+        _load.cache_clear()
+        return path
     items, fixed_val = CANDIDATES[bench]()
     rec = split_items(bench, items, fixed_val=fixed_val, eval_keys=eval_doc_keys(bench),
                       count_tokens=_tokenizer_count(), max_tokens=max_doc_tokens(bench))
@@ -393,7 +426,8 @@ def task_items(bench: str, split: str) -> list[Any]:
     ctx = {d["doc_id"]: d["context"] for d in rec["docs"]}
     rows = rec[split][:TRAIN_CAP] if split == "train" else rec[split]
     return [ReasonItem(id=r["id"], context=ctx[r["doc_id"]], question=r["question"], answer=r["answer"],
-                       meta={"doc_id": r["doc_id"], "bench": bench, "split": split}) for r in rows]
+                       meta={"doc_id": r["doc_id"], "bench": bench, "split": split,
+                             **({"group": r["group"]} if "group" in r else {})}) for r in rows]
 
 
 def task_documents(bench: str, split: str) -> list[tuple[str, str]]:
@@ -401,7 +435,9 @@ def task_documents(bench: str, split: str) -> list[tuple[str, str]]:
     capped item list), sorted by doc_id. The text is what A prefills (:func:`prefill_text`)."""
     if split not in ("train", "val"):
         raise ValueError(f"split must be 'train' or 'val', not {split!r}")
-    return [(d["doc_id"], prefill_text(d["context"])) for d in _load(bench)["docs"] if d["split"] == split]
+    rec = _load(bench)
+    docs = rec.get("stage1_docs", rec["docs"])  # DevEval: per file its longest item context (kvt.gen_deveval)
+    return sorted((d["doc_id"], prefill_text(d["context"])) for d in docs if d["split"] == split)
 
 
 # ---------------------------------------------------------------- stats
