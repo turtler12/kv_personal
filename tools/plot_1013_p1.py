@@ -190,7 +190,7 @@ def main(argv: list[str] | None = None) -> int:
                 bars += [("task", m, f"{m} task", c, TASK_ALPHA) for m, c in METHODS]
             if regime in ("on", "gen"):  # A + LoRA (task) arms of this benchmark in the cfg JSON (scored or pending)
                 lm = lora_methods(e)
-                bars += [("lora", m, f"A + {m} (task)", lora_color(m), 1.0) for m in lm]
+                bars += [("lora", m, f"A + {m} (task)", lora_color(m), TASK_ALPHA) for m in lm]  # task-trained: translucent
                 lora_seen.update(lm)
             bars += [("native", "B", f"{B} native", "black", 1.0)]
             g0 = x
@@ -285,11 +285,16 @@ def main(argv: list[str] | None = None) -> int:
            f"(+100 held-out){f'; KVLingo used {s2}' if s2 else ''}.   Reasoning-on n = questions scored so far "
            f"(common prefix of all arms); task-specific maps are trained on each benchmark's own training split.")
     fig.text(0.5, 0.955, sub, ha="center", fontsize=9.5, color="#333333")
+    fig.text(0.995, 0.995, "translucent = task specific, solid = generic\n"
+             "green background = short output, red background = long output",
+             ha="right", va="top", fontsize=13, fontweight="bold", linespacing=1.5,
+             bbox=dict(boxstyle="round,pad=0.5", facecolor="white", edgecolor="#444444", linewidth=1.2))
     handles = [Patch(facecolor="white", edgecolor="black", label=f"{A} native")]
     handles += [Patch(facecolor=c, edgecolor="black", label=f"{m} (generic)") for m, c in METHODS]
     handles += [Patch(facecolor=c, alpha=TASK_ALPHA, edgecolor="black", label=f"{m} (task-specific)")
                 for m, c in METHODS]
-    handles += [Patch(facecolor=lora_color(m), edgecolor="black", label=f"{A} + {m} (task traces; {A} alone)")
+    handles += [Patch(facecolor=lora_color(m), alpha=TASK_ALPHA, edgecolor="black",
+                      label=f"{A} + {m} (task traces; {A} alone)")
                 for m in sorted(lora_seen, key=lambda m: int(m.split("r")[-1]))]
     handles += [Patch(facecolor="black", edgecolor="black", label=f"{B} native")]
     from matplotlib.lines import Line2D
