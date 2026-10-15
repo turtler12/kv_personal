@@ -216,6 +216,16 @@
      "A_to_B": 0.607
     },
     "note": "COMPOSITION FAILURE: len4096+nu4 worse than either alone - levers do not stack"
+   },
+   "1015w_len4096_nu4_r64_s480": {
+    "quality": {
+     "A_to_B": 0.647
+    },
+    "contractnli": {
+     "A_to_B": 0.62
+    },
+    "distill_kl": 0.2874,
+    "note": "kitchen sink w/ 3x budget: recovers some of the len4096+nu4 composition loss but still < nu4 alone. Length-mixing is the interference, not budget."
    }
   },
   "q25-14B": {
