@@ -284,7 +284,7 @@ def main(argv: list[str] | None = None) -> int:
            f"(+32 selection docs); stage 2 (HeteroFold, KVLingo): up to 1,280 train docs × 1,024 tokens "
            f"(+100 held-out){f'; KVLingo used {s2}' if s2 else ''}.   Reasoning-on n = questions scored so far "
            f"(common prefix of all arms); task-specific maps are trained on each benchmark's own training split.")
-    fig.text(0.5, 0.955, sub, ha="center", fontsize=9.5, color="#333333")
+    fig.text(0.43, 0.955, sub, ha="center", fontsize=9.5, color="#333333")  # left of the rule box
     fig.text(0.995, 0.995, "translucent = task specific, solid = generic\n"
              "green background = short output, red background = long output",
              ha="right", va="top", fontsize=13, fontweight="bold", linespacing=1.5,
