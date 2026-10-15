@@ -267,12 +267,24 @@ class _File:
         return self._local.s
 
     def _resolve(self) -> None:
-        """Follow the Hub's relative redirects (a renamed repo) to the file's CDN location (x-linked-size = LFS size)."""
+        """Follow the Hub's relative redirects (a renamed repo) to the file's CDN location (x-linked-size = LFS size);
+        transient failures are retried."""
+        import time
+
+        for attempt in range(6):
+            try:
+                return self._resolve_once()
+            except Exception:
+                if attempt == 5:
+                    raise
+                time.sleep(5 * (attempt + 1))
+
+    def _resolve_once(self) -> None:
         from urllib.parse import urljoin
 
         url = self.url0
         for _ in range(8):
-            r = self.sess.head(url, headers=self.auth, allow_redirects=False, timeout=60)
+            r = self.sess.head(url, headers=self.auth, allow_redirects=False, timeout=(10, 30))
             loc = r.headers.get("location")
             if 300 <= r.status_code < 400 and loc and not r.headers.get("x-linked-size"):
                 url = urljoin(url, loc)
@@ -546,6 +558,7 @@ def main(argv: list[str] | None = None) -> int:
     b.add_argument("--max-prefix", type=int, default=None, help="default: no cap")
     b.add_argument("--min-total", type=int, default=0)
     b.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--workers", type=int, default=16, help="parallel range reads (does not change the kept rows)")
     f = sub.add_parser("for-config", help="build the corpus a run config's learned stage needs")
     f.add_argument("run_config")
     a = ap.parse_args(argv)
@@ -564,7 +577,7 @@ def main(argv: list[str] | None = None) -> int:
                 "min_total": a.min_total}
         n = a.n
     rows = build(args["name"], tok, n, min_response=args["min_response"], max_prefix=args["max_prefix"],
-                 domain=args["domain"], min_total=args["min_total"], seed=getattr(a, "seed", 0))
+                 domain=args["domain"], min_total=args["min_total"], seed=getattr(a, "seed", 0), workers=a.workers)
     from collections import Counter
 
     print("categories:", Counter(r["category"] for r in rows).most_common())
