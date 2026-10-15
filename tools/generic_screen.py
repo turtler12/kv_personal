@@ -2,7 +2,10 @@
 """Screen NEW generic KV-cache maps on every eval of the 1013 sweep (1.7B->8B) at reduced item counts, against the
 natives, the old (1013) generic KVLingo map and the task-specific KVLingo map of each benchmark.
 
-Screen size: 50 items per eval by default (every regime; ``--off-n/--on-n/--gen-n`` override). Every eval is the FIRST
+Screen size (defaults; ``--off-n/--off-long-n/--on-n/--gen-n`` override): 50 items for the short thinking-off evals,
+thinking on and generation; 500 (the 1013 size; capped at the eval's size) for the LONG thinking-off evals, whose rows
+are listed document by document (50 rows = 3-5 documents; the eval is cheap, one context prefill per document). Queue
+ids: off_<bench>_<short> (short off), off<N>_<bench>_<short> (long off, e.g. off500_), on_ / gen_. Every eval is the FIRST
 N items of the benchmark's canonical order, so a screen is a prefix of the 1013 runs and every comparison is paired on
 identical questions (arms that have MORE items, e.g. the natives' full sets, are cut to the common prefix):
 
@@ -81,10 +84,10 @@ SUPER = (  # the plot's supergroups (tools/plot_1013_p1.py) + the 1014 generatio
     ("long context · reasoning on", "on", ON_BENCHES[1:]),
     ("generation · reasoning off", "gen", GEN_BENCHES),
 )
-SCREEN_N = {"off": 50, "on": 50, "gen": 50}  # user spec 2026-10-15 (was 200 / 100 / 100)
+SCREEN_N = {"off": 50, "offlong": 500, "on": 50, "gen": 50}  # 2026-10-15 spec: long thinking-off = the 1013 size
 OFF_POOL = 500  # the 1013 thinking-off runs: --examples 500 (the canonical order these screens are a prefix of)
 MIN_N = 10  # fewer paired items -> no statistic ("pending")
-FEW_CLUSTERS = 10  # fewer bootstrap clusters in the screen prefix -> CIs flagged as unreliable
+FEW_CLUSTERS = 10  # fewer bootstrap clusters (documents) behind a number -> flagged "too few documents"
 FIRST_MAX_NEW = 4096
 
 
@@ -105,11 +108,12 @@ genj() { local f=1024 m=4096; case $1 in qmsum) f=512; m=1024;; esac
 # scorej <bench> <cfg>: PLACEHOLDER -- the 1014 scorer (DevEval tests / QMSum judge) writes <result>.scores.jsonl"""
 
 
-def job_lines(cfgs: list[str], *, off_n: int = SCREEN_N["off"], on_n: int = SCREEN_N["on"],
+def job_lines(cfgs: list[str], *, off_n: int = SCREEN_N["off"], off_long_n: int = SCREEN_N["offlong"],
+              on_n: int = SCREEN_N["on"],
               gen_n: int = SCREEN_N["gen"], regimes: tuple[str, ...] = ("off", "on", "gen"), with_fit: bool = False,
               after: str = "", gen_live: bool = False) -> list[str]:
-    """Queue lines ``id|deps|cmd`` (ids off_<bench>_<short> / on_<bench>_<short> / gen_<bench>_<short>, short = cfg
-    without 'kvlingo_'; the coordinator's scheme). Generation lines are commented out ("#PENDING ") unless
+    """Queue lines ``id|deps|cmd`` (ids off_<bench>_<short> (short off), off<N>_<bench>_<short> (long off, N =
+    ``off_long_n``), on_<bench>_<short>, gen_<bench>_<short>; short = cfg without 'kvlingo_'; the coordinator's scheme). Generation lines are commented out ("#PENDING ") unless
     ``gen_live`` (their scorer and the genj helper are placeholders)."""
     out = []
     for cfg in cfgs:
@@ -120,7 +124,8 @@ def job_lines(cfgs: list[str], *, off_n: int = SCREEN_N["off"], on_n: int = SCRE
             deps = [f"fit_{s}"]
         dep = ",".join(deps)
         if "off" in regimes:
-            out += [f"off_{b}_{s}|{dep}|offj {b} {cfg} {off_n}" for b in OFF_SHORT + OFF_LONG]
+            out += [f"off_{b}_{s}|{dep}|offj {b} {cfg} {off_n}" for b in OFF_SHORT]
+            out += [f"off{off_long_n}_{b}_{s}|{dep}|offj {b} {cfg} {off_long_n}" for b in OFF_LONG]
         if "on" in regimes:
             out += [f"on_{b}_{s}|{dep}|evj {b} {cfg} {on_n}" for b in ON_BENCHES]
         if "gen" in regimes:
@@ -222,6 +227,10 @@ class BenchData:
         if k not in self._boots:
             self._boots[k] = RC.ClusterBoot([self.clusters[i] for i in self.order[:n]], n_boot=n_boot, seed=seed)
         return self._boots[k]
+
+    def n_clusters(self, n: int) -> int:
+        """Bootstrap clusters (documents) among the first n items."""
+        return len({self.clusters[i] for i in self.order[:n]})
 
     def vec(self, key: str, n: int) -> np.ndarray:
         return np.array([float(self.scores[key][i]) for i in self.order[:n]])
@@ -543,11 +552,14 @@ def collect_bench(bench: str, regime: str, arms: list[Arm], ctx: dict, n: int) -
 
 
 # ================================================================================================== report
-def fmt(st: RC.Stat | None, n: int, N: int, signed: bool = True) -> str:
+def fmt(st: RC.Stat | None, n: int, N: int, signed: bool = True, G: int | None = None) -> str:
+    """A statistic; '(n=k)' when on fewer items than the screen; '(G documents: too few documents)' when G < 10."""
     if st is None:
         return "pending" + (f" ({n}/{N})" if n else "")
     s = st.fmt(signed=signed)
-    return s + (f" (n={n})" if n < N else "")
+    tags = ([f"n={n}"] if n < N else []) + ([f"{G} clusters: too few documents"] if G is not None
+                                             and G < FEW_CLUSTERS else [])
+    return s + (f" ({'; '.join(tags)})" if tags else "")
 
 
 def bench_arms(bench: str, regime: str, new: list[Arm], tmaps: dict[str, str]) -> list[Arm]:
@@ -582,13 +594,16 @@ def render_bench(bd: BenchData, arms: list[Arm], n_boot: int) -> list[str]:
             cells = [str(n) if n else "0", "pending" + (f" ({n}/{bd.N})" if n else "")] + [""] * len(refs)
             lines.append(f"| {lab} | " + " | ".join(cells) + " |" + (" |" if on else ""))
             continue
-        cells = [f"{n}" + ("" if n >= bd.N else f"/{bd.N} (partial)"), st.fmt(signed=False)]
+        g = bd.n_clusters(n)
+        few = "; too few documents" if g < FEW_CLUSTERS else ""
+        cells = [f"{n}" + ("" if n >= bd.N else f"/{bd.N} (partial)") + f" ({g} {RC.cluster_noun(bd.bench)}{few})",
+                 st.fmt(signed=False)]
         for rk, _ in refs:
             if rk == arm.key or rk not in keys:
                 cells.append("—" if rk not in keys else "")
                 continue
             d, dn = bd.delta(arm.key, rk, n_boot)
-            cells.append(fmt(d, dn, bd.N) if bd.cover(rk) else "pending")
+            cells.append(fmt(d, dn, bd.N, G=bd.n_clusters(dn)) if bd.cover(rk) else "pending")
         if on:
             oc = [bd.outcomes[arm.key][i] for i in bd.order[:n]]
             rp = len(bd.retry_pending.get(arm.key, set()) & set(bd.order[:n]))
@@ -603,8 +618,8 @@ def render_bench(bd: BenchData, arms: list[Arm], n_boot: int) -> list[str]:
 def summary(bds: dict[str, BenchData], arms_of: dict[str, list[Arm]], new: list[Arm], n_boot: int) -> list[str]:
     a, b = RC.split_pair(PAIR)
     cols = [("A", a), ("B", b), ("old", "old generic"), ("task", "task KVLingo")] + [(x.key, short_name(x.key)) for x in new]
-    lines = ["## Summary: accuracy per benchmark (screen prefix; † = partial, own n; ⚠ = fewer than "
-             f"{FEW_CLUSTERS} bootstrap clusters in the prefix, CIs unreliable)", "",
+    lines = ["## Summary: accuracy per benchmark (n = screen size (clusters); † = partial, own n; \"too few documents\" "
+             f"= fewer than {FEW_CLUSTERS} bootstrap clusters behind the number, CIs unreliable)", "",
              "| benchmark | n | " + " | ".join(c[1] for c in cols) + " |", "|" + "---|" * (len(cols) + 2)]
     for sname, regime, benches in SUPER:
         lines.append(f"| **{sname}** |" + " |" * (len(cols) + 1))
@@ -624,9 +639,11 @@ def summary(bds: dict[str, BenchData], arms_of: dict[str, list[Arm]], new: list[
                     cells.append("pending" + (f" ({c}/{bd.N})" if c else ""))
                 else:
                     v = bd.vec(k, c).mean()
-                    cells.append(f"{v:.3f}" + ("" if c >= bd.N else f" †{c}"))
+                    g = bd.n_clusters(c)
+                    cells.append(f"{v:.3f}" + ("" if c >= bd.N else f" †{c}")
+                                 + (f" ({g} docs: too few documents)" if g < FEW_CLUSTERS else ""))
             G = len(set(bd.clusters[i] for i in bd.order[:bd.N]))
-            nc = f"{bd.N} ({G} {RC.cluster_noun(bench)}{' ⚠' if G < FEW_CLUSTERS else ''})"
+            nc = f"{bd.N} ({G} {RC.cluster_noun(bench)}{': too few documents' if G < FEW_CLUSTERS else ''})"
             lines.append(f"| {bench} | {nc} | " + " | ".join(cells) + " |")
     lines += ["", "## Supergroups: complete benchmarks only (stratified bootstrap; gap closed = Σ(map − A) / Σ(B − A) "
               "of the per-benchmark means)", "",
@@ -675,7 +692,7 @@ def contrasts(bds: dict[str, BenchData], pairs: list[tuple[str, str]], n_boot: i
                     lines.append(f"| {bench} | | pending |")
                     continue
                 d, n = bd.delta(x, y, n_boot)
-                lines.append(f"| {bench} | {n} | {fmt(d, n, bd.N)} |")
+                lines.append(f"| {bench} | {n} | {fmt(d, n, bd.N, G=bd.n_clusters(n))} |")
                 if bd.complete(x) and bd.complete(y):
                     done.append((j, bd))
             if done:
@@ -700,12 +717,14 @@ def report(cfgs: list[str], *, contrast: list[str], ctx: dict, sizes: dict[str, 
     for _sname, regime, benches in SUPER:
         for bench in benches:
             arms_of[bench] = bench_arms(bench, regime, new, tmaps)
-            bds[bench] = collect_bench(bench, regime, arms_of[bench], ctx, sizes[regime])
+            size = sizes["offlong"] if bench in OFF_LONG else sizes[regime]
+            bds[bench] = collect_bench(bench, regime, arms_of[bench], ctx, size)
             print(f"[generic_screen] {bench}: {bds[bench].status}; cover "
                   + ", ".join(f"{a.key}={bds[bench].cover(a.key)}" for a in arms_of[bench]), file=sys.stderr, flush=True)
     a, b = RC.split_pair(PAIR)
     out = [f"# Generic-map screen, {a}→{b} (all 1013 evals at reduced n)", "",
-           f"Screen: thinking off first {sizes['off']}, thinking on first {sizes['on']} (4,096 + out-of-budget retry "
+           f"Screen: thinking off first {sizes['off']} (short) / {sizes['offlong']} (long QA, capped at the eval size), "
+           f"thinking on first {sizes['on']} (4,096 + out-of-budget retry "
            f"8,192), generation first {sizes['gen']} items of each eval's canonical order (a prefix of the 1013 runs). "
            f"New cfgs ({ctx['new_store']}): " + ", ".join(f"`{x.key}` = `{x.cfg}`" for x in new)
            + f". Natives / old generic `{OLD_GENERIC}` / task KVLingo maps: {ctx['shared']}. 95% CIs: "
@@ -745,6 +764,16 @@ def verify_prefix(n_off: int, n_on: int) -> list[str]:
     return out
 
 
+def verify_prefix_long(n: int) -> list[str]:
+    """Clusters (documents) in the first n rows of each long thinking-off eval."""
+    out = []
+    for bench in OFF_LONG:
+        order, cl = off_order(bench)
+        out.append(f"off {bench:28s} first {min(n, len(order))} rows: {len({cl[i] for i in order[:n]})} documents "
+                   f"(first 50 rows: {len({cl[i] for i in order[:50]})})")
+    return out
+
+
 # ================================================================================================== CLI
 def _gen_loaders(specs: list[str]) -> dict:
     loaders = dict(GEN_LOADERS)
@@ -760,7 +789,8 @@ def main(argv: list[str] | None = None) -> int:
     sub = ap.add_subparsers(dest="cmd", required=True)
     j = sub.add_parser("jobs", help="queue lines id|deps|cmd (env_ov.sh helpers)")
     j.add_argument("--cfg", action="append", required=True, help="config name under the cfg dir (repeatable)")
-    j.add_argument("--off-n", type=int, default=SCREEN_N["off"])
+    j.add_argument("--off-n", type=int, default=SCREEN_N["off"], help="short thinking-off evals")
+    j.add_argument("--off-long-n", type=int, default=SCREEN_N["offlong"], help="long-QA thinking-off evals")
     j.add_argument("--on-n", type=int, default=SCREEN_N["on"])
     j.add_argument("--gen-n", type=int, default=SCREEN_N["gen"])
     j.add_argument("--regimes", default="off,on,gen")
@@ -774,13 +804,15 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--cfg", action="append", required=True)
     r.add_argument("--contrast", action="append", default=[], help="x:y (cfg names, short names, A, B, old, task)")
     r.add_argument("--out", type=Path)
-    r.add_argument("--off-n", type=int, default=SCREEN_N["off"])
+    r.add_argument("--off-n", type=int, default=SCREEN_N["off"], help="short thinking-off evals")
+    r.add_argument("--off-long-n", type=int, default=SCREEN_N["offlong"], help="long-QA thinking-off evals")
     r.add_argument("--on-n", type=int, default=SCREEN_N["on"])
     r.add_argument("--gen-n", type=int, default=SCREEN_N["gen"])
     r.add_argument("--n-boot", type=int, default=RC.N_BOOT)
     r.add_argument("--gen-loader", action="append", default=[], help="bench=module:function (see GEN_LOADERS)")
     v = sub.add_parser("verify-prefix", help="check --examples N = the first N of the 1013 order")
-    v.add_argument("--off-n", type=int, default=SCREEN_N["off"])
+    v.add_argument("--off-n", type=int, default=SCREEN_N["off"], help="short thinking-off evals")
+    v.add_argument("--off-long-n", type=int, default=SCREEN_N["offlong"], help="long-QA thinking-off evals")
     v.add_argument("--on-n", type=int, default=SCREEN_N["on"])
     for p in (j, r):
         p.add_argument("--shared", type=Path, default=SHARED)
@@ -789,12 +821,12 @@ def main(argv: list[str] | None = None) -> int:
         p.add_argument("--cfgs-1013", type=Path, default=CFGS_1013, help="the plot's cfgs.json (task map hashes)")
     a = ap.parse_args(argv)
     if a.cmd == "verify-prefix":
-        print("\n".join(verify_prefix(a.off_n, a.on_n)))
+        print("\n".join(verify_prefix(a.off_n, a.on_n) + verify_prefix_long(a.off_long_n)))
         return 0
     ctx = {"shared": a.shared, "new_store": a.new_store, "cfg_dir": a.cfg_dir, "cfgs_file": a.cfgs_1013,
            "gen_loaders": _gen_loaders(getattr(a, "gen_loader", [])), "gen_n": a.gen_n}
     if a.cmd == "jobs":
-        lines = job_lines(a.cfg, off_n=a.off_n, on_n=a.on_n, gen_n=a.gen_n, regimes=tuple(a.regimes.split(",")),
+        lines = job_lines(a.cfg, off_n=a.off_n, off_long_n=a.off_long_n, on_n=a.on_n, gen_n=a.gen_n, regimes=tuple(a.regimes.split(",")),
                           with_fit=a.with_fit, after=a.after, gen_live=a.gen)
         if a.skip_queued:
             have = queued_ids(a.skip_queued)
@@ -805,7 +837,7 @@ def main(argv: list[str] | None = None) -> int:
             print(HELPERS)
         print("\n".join(lines))
         return 0
-    text = report(a.cfg, contrast=a.contrast, ctx=ctx, sizes={"off": a.off_n, "on": a.on_n, "gen": a.gen_n},
+    text = report(a.cfg, contrast=a.contrast, ctx=ctx, sizes={"off": a.off_n, "offlong": a.off_long_n, "on": a.on_n, "gen": a.gen_n},
                   n_boot=a.n_boot)
     if a.out:
         a.out.parent.mkdir(parents=True, exist_ok=True)

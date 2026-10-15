@@ -59,6 +59,18 @@ def test_delta_is_paired_on_the_common_prefix():
     assert bd.delta("gap", "none")[0] is None and bd.acc("none")[0] is None
 
 
+def test_longest_available_prefix_is_used():
+    """A 50-row result that is later extended to 500 rows: the analyzer takes whatever prefix exists, up to N."""
+    order = [f"r{i}" for i in range(500)]
+    bd = GS.BenchData("quality_d50q10", "off", order, {i: f"d{int(i[1:]) // 10}" for i in order}, 500)
+    bd.scores = {"A": {i: 1.0 for i in order}, "m": {i: 1.0 for i in order[:50]}}
+    assert bd.cover("m") == 50 and bd.n_clusters(50) == 5 and not bd.complete("m")
+    bd.scores["m"].update({i: 0.0 for i in order[50:]})
+    assert bd.complete("m") and bd.n_clusters(500) == 50
+    d, n = bd.delta("m", "A", n_boot=NB)
+    assert n == 500 and np.isclose(d.est, -0.9)
+
+
 def test_acc_uses_own_prefix():
     bd = _bd()
     st, n = bd.acc("x", n_boot=NB)
@@ -83,10 +95,11 @@ def test_macro_gap_closed_and_delta():
 def test_job_lines_match_the_coordinator_scheme():
     lines = GS.job_lines(["kvlingo_pre1k_sup1k"])
     assert "off_hellaswag_pre1k_sup1k||offj hellaswag kvlingo_pre1k_sup1k 50" in lines
-    assert "off_longbench2_28k_pre1k_sup1k||offj longbench2_28k kvlingo_pre1k_sup1k 50" in lines
+    assert "off500_longbench2_28k_pre1k_sup1k||offj longbench2_28k kvlingo_pre1k_sup1k 500" in lines
+    assert "off500_quality_d50q10_pre1k_sup1k||offj quality_d50q10 kvlingo_pre1k_sup1k 500" in lines
     assert "on_zebralogic_pre1k_sup1k||evj zebralogic kvlingo_pre1k_sup1k 50" in lines
     assert "#PENDING gen_qmsum_pre1k_sup1k||genj qmsum kvlingo_pre1k_sup1k 50" in lines
-    assert sum(ln.startswith("off_") for ln in lines) == 8 and sum(ln.startswith("on_") for ln in lines) == 6
+    assert sum(ln.startswith("off_") for ln in lines) == 3 and sum(ln.startswith("off500_") for ln in lines) == 5 and sum(ln.startswith("on_") for ln in lines) == 6
     fit = GS.job_lines(["heterofold_x"], with_fit=True, regimes=("on",), on_n=100, after="smoke_ok")
     assert fit[0] == "fit_heterofold_x|smoke_ok|fitj heterofold_x"
     assert fit[1] == "on_zebralogic_heterofold_x|fit_heterofold_x|evj zebralogic heterofold_x 100"
@@ -146,7 +159,8 @@ def test_render_marks_partial_and_pending():
             GS.Arm("x", "x", "new", "rc-x"), GS.Arm("none", "none", "new", "rc-n")]
     bd.outcomes = {k: {i: "correct" for i in v} for k, v in bd.scores.items()}
     txt = "\n".join(GS.render_bench(bd, arms, NB))
-    assert "30/50 (partial)" in txt and "pending" in txt and "(n=30)" in txt
+    assert "30/50 (partial) (8 documents; too few documents)" in txt and "pending" in txt
+    assert "(n=30; 8 clusters: too few documents)" in txt
 
 
 if __name__ == "__main__":
