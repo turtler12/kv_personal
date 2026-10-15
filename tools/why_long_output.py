@@ -714,6 +714,21 @@ def tf(args: argparse.Namespace) -> None:
                 mine = float(np.mean(res["arr"][f"{lab}.kl"]))
                 res["rec"][f"tracekl.{lab}"] = [ref, mine]
                 print(f"  TraceKL check {lab}: TraceKL {ref:.6f} mine {mine:.6f}", flush=True)
+            # where a difference comes from: the teacher forward (use_cache True here, False in TraceKL)?
+            from kvt.distill import full_forward_kl
+            from kvt.task_stage2 import student_rows
+
+            s = student_rows(m.A, m.B, arts[labels["task"]], ti, source_rope=m.srope, target_rope=m.trope)
+            tk_t = tk.teacher(0).to(s.device)
+            cont = len(ti.ids) - ti.split
+            my_t = run_full(m.B, list(ti.ids), cont)[0][ti.rows]
+            with torch.inference_mode():
+                nc_t = m.B(input_ids=torch.tensor([list(ti.ids)], device=s.device), use_cache=False,
+                           logits_to_keep=cont).logits[0][ti.rows]
+            res["rec"]["teacher_check"] = {k: float(full_forward_kl(a, b_)) for k, (a, b_) in {
+                "tk_vs_student": (tk_t, s), "mine_cache_vs_student": (my_t, s), "mine_nocache_vs_student": (nc_t, s),
+                "tk_vs_mine_cache": (tk_t, my_t)}.items()}
+            print(f"  teacher check (task map): {res['rec']['teacher_check']}", flush=True)
         np.savez_compressed(path, **res["arr"])
         (od / f"{j:03d}.json").write_text(json.dumps(res["rec"]))
         a = res["arr"]
