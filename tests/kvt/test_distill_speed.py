@@ -79,3 +79,36 @@ class DistillSpeedKnobsTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class DistillBatchTest(unittest.TestCase):
+    """KVT_DISTILL_BATCH / KVT_DISTILL_EVAL_BATCH: several equal-length docs per forward give the per-doc result up to
+    float tolerance (map weights and the held-out KL curve), incl. with the cache knobs on."""
+
+    def _pair(self, env: dict, **kw):
+        t = DistillSpeedKnobsTest()
+        ref = t._run({}, **kw)
+        bat = t._run(env, **kw)
+        return ref, bat
+
+    def _close(self, a, b, tol: float) -> None:
+        es = _helpers("test_early_stop")
+        self.assertTrue(es._same(a, b, tol), "batched map differs beyond tolerance")
+        ca, cb = json.loads(a.metadata.get("distill_es_curve", "{}")), json.loads(b.metadata.get("distill_es_curve", "{}"))
+        self.assertEqual(sorted(ca), sorted(cb))
+        for k in ca:
+            self.assertAlmostEqual(ca[k], cb[k], delta=tol * max(1.0, abs(ca[k])))
+
+    def test_batched_training_and_checks(self) -> None:
+        ref, bat = self._pair({"KVT_DISTILL_BATCH": "2", "KVT_DISTILL_EVAL_BATCH": "2"}, steps=6,
+                              stopping="early_stop", lr_schedule="constant", es_patience=100)
+        self._close(ref, bat, 1e-4)
+
+    def test_batched_with_cache_knobs(self) -> None:
+        ref, bat = self._pair({**SPEED, "KVT_DISTILL_BATCH": "2", "KVT_DISTILL_EVAL_BATCH": "2"}, steps=6,
+                              stopping="early_stop", lr_schedule="constant", es_patience=100)
+        self._close(ref, bat, 1e-4)
+
+    def test_batch_one_is_the_per_doc_path(self) -> None:
+        ref, bat = self._pair({"KVT_DISTILL_BATCH": "1"}, steps=4)
+        self.assertEqual(bat.digest(), ref.digest())

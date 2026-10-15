@@ -640,8 +640,8 @@ class DocObjective:
                 a, b = self.lora[(layer, kind)]
                 scale = 1.0 if self.cfg.distill_alpha is None else self.cfg.distill_alpha / rank
                 flat = flat + scale * ((centered @ a) @ b)
-            s = flat.shape[1]
-            heads = flat.view(1, s, self.n_kv, self.head_dim).permute(0, 2, 1, 3)  # [1, n_kv, s, d]
+            bsz, s = flat.shape[0], flat.shape[1]
+            heads = flat.view(bsz, s, self.n_kv, self.head_dim).permute(0, 2, 1, 3)  # [B, n_kv, s, d]
             if kind == "key" and self.cfg.key_renorm:  # same math as kvt.arm.renorm_keys (before B's RoPE)
                 norm = self.target_model.model.layers[layer].self_attn.k_norm
                 g = norm.weight.to(heads.device, torch.float32)
@@ -695,6 +695,94 @@ class DocObjective:
             )
             for key, value in legacy
         ]
+
+    def _source_layers_batch(self, prefixes: list[list[int]], dis: list[int]) -> list[CacheLayer]:
+        """Batched :meth:`_source_layers` of equal-length prefixes -> CacheLayers with batch dim len(prefixes)."""
+        from .cache_adapter import to_legacy_cache
+
+        torch = self.torch
+        ids = torch.cat([self._ids(p, di, 0, len(p), self.src_dev) for p, di in zip(prefixes, dis)])
+        with torch.no_grad():
+            src_out = self.source_model(input_ids=ids, use_cache=True, logits_to_keep=1)
+        legacy = to_legacy_cache(src_out.past_key_values)
+        del src_out
+        positions = torch.arange(ids.shape[1], device=self.src_dev)
+        return [CacheLayer(keys=self.src_rotary.strip_keys(key.float(), positions).to(self.train_dev, self.rt_dtype),
+                           values=value.to(self.train_dev, self.rt_dtype)) for key, value in legacy]
+
+    def loss_many(self, docs: list[list[int]], dis: list[int], pure_kl: bool = False) -> list[Any]:
+        """Per-doc losses of several EQUAL-LENGTH docs computed as one batch (source prefill, map, student pass and the
+        teacher pass of the docs without a memoised teacher), the KL still per doc. Same math as :meth:`loss` per doc;
+        equal up to float tolerance (batched kernels). Falls back to the per-doc loss for per-layer objectives, top-k
+        teachers, unequal lengths or a single doc."""
+        torch = self.torch
+        if (len(docs) == 1 or self.per_layer or self.teacher is not None or len({len(d) for d in docs}) > 1):
+            return [self.loss(d, di, pure_kl) for d, di in zip(docs, dis)]
+        from .calibration import split_prefix_continuation
+
+        cfg, cont_len, train_dev, tgt_dev = self.cfg, self.cont_len, self.train_dev, self.tgt_dev
+        _p, _c, split = split_prefix_continuation(docs[0], cont_len)
+        bsz = len(docs)
+        # ---- source content caches: cached held-out docs reused, the rest prefilled as ONE batch ----
+        missing = [i for i, di in enumerate(dis) if di not in self.src_cache]
+        per_doc: dict[int, list[CacheLayer]] = {}
+        batch_layers = None
+        if missing:
+            batch_layers = self._source_layers_batch([docs[i][:split] for i in missing], [dis[i] for i in missing])
+            for j, i in enumerate(missing):
+                if dis[i] in self.src_cache_ids and self.src_cache_budget > 0:
+                    one = [CacheLayer(keys=cl.keys[j:j + 1].clone(), values=cl.values[j:j + 1].clone())
+                           for cl in batch_layers]
+                    nbytes = sum(t.numel() * t.element_size() for cl in one for t in (cl.keys, cl.values))
+                    if self.src_cache_bytes + nbytes <= self.src_cache_budget:
+                        self.src_cache[dis[i]] = one
+                        self.src_cache_bytes += nbytes
+        if len(missing) == bsz:
+            src_layers = batch_layers
+        else:
+            pos = {i: j for j, i in enumerate(missing)}
+            for i, di in enumerate(dis):
+                per_doc[i] = (self.src_cache[di] if i not in pos else
+                              [CacheLayer(keys=cl.keys[pos[i]:pos[i] + 1], values=cl.values[pos[i]:pos[i] + 1])
+                               for cl in batch_layers])
+            src_layers = [CacheLayer(keys=torch.cat([per_doc[i][li].keys for i in range(bsz)]),
+                                     values=torch.cat([per_doc[i][li].values for i in range(bsz)]))
+                          for li in range(len(per_doc[0]))]
+        mapped = self.map_cache(src_layers, torch.arange(split, device=train_dev))
+        cache = prefix_cache([(k.to(tgt_dev), v.to(tgt_dev)) for k, v in mapped])
+        del mapped, src_layers, batch_layers, per_doc
+        cont_tokens = torch.cat([self._ids(d, di, split, split + cont_len, tgt_dev) for d, di in zip(docs, dis)])
+        cont_positions = torch.arange(split, split + cont_len, device=tgt_dev)
+        with recompute_layers_in_backward(self.target_model, enabled=torch.is_grad_enabled() and self.recompute):
+            student = self.target_model(
+                input_ids=cont_tokens, past_key_values=cache, cache_position=cont_positions,
+                position_ids=cont_positions.unsqueeze(0).expand(bsz, -1), use_cache=True,
+            )
+        student_logits = student.logits.to(train_dev)  # [B, m, vocab]
+        del student, cache
+        # ---- teachers: memo hits, the rest as ONE batch (no grad) ----
+        t_of: dict[int, Any] = {}
+        need = [i for i, di in enumerate(dis) if di not in self.teacher_memo]
+        for i, di in enumerate(dis):
+            if di in self.teacher_memo:
+                self.teacher_memo_hits += 1
+                t_of[i] = self.teacher_memo[di].to(train_dev)
+        if need:
+            full = torch.cat([self._ids(docs[i], dis[i], 0, len(docs[i]), tgt_dev) for i in need])
+            with torch.no_grad():
+                t_out = self.target_model(input_ids=full, use_cache=False, logits_to_keep=cont_len)
+            for j, i in enumerate(need):
+                t_logits = t_out.logits[j, -cont_len:, :]
+                if self.memo_ids is None or dis[i] in self.memo_ids:
+                    self.memo_put(dis[i], t_logits)
+                t_of[i] = t_logits.to(train_dev)
+            del t_out
+        weights = None if pure_kl else getattr(self, "pos_weight", None)
+        out = []
+        for i in range(bsz):
+            kl = full_forward_kl(t_of[i], student_logits[i], weights)
+            out.append(kl if pure_kl else (cfg.loss_kl * kl if cfg.loss_kl > 0 else torch.zeros((), device=train_dev)))
+        return out
 
     def loss(self, doc: list[int], di: int, pure_kl: bool = False) -> Any:
         """Training loss for one doc. pure_kl=True returns the plain final-logit KL instead (checkpoint
@@ -867,6 +955,10 @@ def distill_artifact(
     terms_log = objective.terms_log
     _doc_kl = objective.loss
     objective.src_cache_ids = set(range(n_train, len(all_docs)))  # held-out docs (KVT_HELDOUT_SRC_CACHE_GB)
+    import os as _os
+
+    train_batch = max(1, int(_os.environ.get("KVT_DISTILL_BATCH", "1")))  # docs per training forward (<= eff_batch)
+    eval_batch = max(1, int(_os.environ.get("KVT_DISTILL_EVAL_BATCH", str(train_batch))))  # docs per held-out forward
     if teacher is None and not per_layer and cfg.steps * cfg.eff_batch <= n_train:
         objective.memo_ids = set(range(n_train, len(all_docs)))  # one pass: a training doc is never revisited
     if len({len(d) for d in all_docs}) == 1:  # equal-length docs: token ids uploaded once (no per-doc copy)
@@ -885,8 +977,14 @@ def distill_artifact(
             return float("nan")
         terms_log.clear()
         with torch.no_grad():  # one host sync per check (.tolist() == float() of each element)
-            vals = torch.stack([_doc_kl(all_docs[n_train + j], n_train + j, pure_kl=True).reshape(())
-                                for j in range(len(heldout_docs))]).tolist()
+            if eval_batch <= 1:
+                kls = [_doc_kl(all_docs[n_train + j], n_train + j, pure_kl=True) for j in range(len(heldout_docs))]
+            else:  # KVT_DISTILL_EVAL_BATCH held-out docs per forward
+                kls = []
+                for c0 in range(0, len(heldout_docs), eval_batch):
+                    ids = list(range(n_train + c0, n_train + min(len(heldout_docs), c0 + eval_batch)))
+                    kls += objective.loss_many([all_docs[i] for i in ids], ids, pure_kl=True)
+            vals = torch.stack([v.reshape(()) for v in kls]).tolist()
         if "layer" in terms_log:
             terms_log["layer"] /= len(heldout_docs)
         return sum(vals) / len(vals)
@@ -971,10 +1069,18 @@ def distill_artifact(
         for group in opt.param_groups:
             group["lr"] = _cosine_lr(step, cfg)
         opt.zero_grad()
-        for j in range(cfg.eff_batch):
-            di = (step * cfg.eff_batch + j) % n_train
-            loss = _doc_kl(train_docs[di], di) / cfg.eff_batch
-            loss.backward()
+        if train_batch <= 1:
+            for j in range(cfg.eff_batch):
+                di = (step * cfg.eff_batch + j) % n_train
+                loss = _doc_kl(train_docs[di], di) / cfg.eff_batch
+                loss.backward()
+        else:  # KVT_DISTILL_BATCH docs per forward (float-tolerance equal to the per-doc path)
+            idx = [(step * cfg.eff_batch + j) % n_train for j in range(cfg.eff_batch)]
+            for c0 in range(0, len(idx), train_batch):
+                chunk = idx[c0:c0 + train_batch]
+                losses = objective.loss_many([train_docs[i] for i in chunk], chunk)
+                loss = torch.stack([x.reshape(()) for x in losses]).sum() / cfg.eff_batch
+                loss.backward()
         torch.nn.utils.clip_grad_norm_(params, cfg.grad_clip)
         opt.step()
         if (step + 1) % cfg.eval_every == 0 or step == cfg.steps - 1:
