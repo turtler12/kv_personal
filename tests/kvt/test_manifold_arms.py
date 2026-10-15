@@ -103,6 +103,20 @@ class TestSplitCtxWindow:
         assert len(pre) == 1
         assert pre + b == self.CTX + self.TAIL
 
+    def test_frac_one_with_sink_one_leaves_exactly_position_zero_bridged(self) -> None:
+        """Worker 5 arm 1 (native-token0): f=1.0 + sink=1 => A keeps exactly ctx[0:1], B
+        recomputes ctx[1:] natively, and the sink splice replaces position 0 with B's own
+        native KV -- the resulting prefix cache is 100% natively computed by B while still
+        flowing through the bridged-prefix code path."""
+        w, pre, b = split_ctx_window(self.CTX, self.TAIL, window=0, sink=1, window_frac=1.0)
+        assert w == len(self.CTX) - 1
+        assert pre == self.CTX[:1]
+        assert b == self.CTX[1:] + self.TAIL
+        native, bridged = _cache(2, 2, 1, 4, seed=20), _cache(2, 2, 1, 4, seed=21)
+        out = splice_native_sink(native, bridged, 1)
+        for (ok, ov), (nk, nv) in zip(out, native):  # whole 1-token prefix now == native
+            assert torch.equal(ok, nk) and torch.equal(ov, nv)
+
     def test_window_frac_exclusive_with_window(self) -> None:
         with pytest.raises(ValueError):
             split_ctx_window(self.CTX, self.TAIL, window=16, sink=0, window_frac=0.5)
