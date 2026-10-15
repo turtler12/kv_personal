@@ -45,6 +45,7 @@ completions can pass. Repositories in parallel (<= 16), items of one repository 
 
 CLI (on the pod; the harness is built by ``bash tools/deveval_harness.sh``):
   python -m kvt.gen_deveval fetch                          # pinned raw files + manifest (network)
+  python -m kvt.gen_deveval constraints                    # dependency time pin (see DEP_CUTOFF), then rebuild venv
   python -m kvt.gen_deveval gold [--workers 16 --retry-workers 8]   # -> deveval_scorable.json (frozen) + manifest sha
   python -m kvt.gen_deveval splits                         # eval file + task file (tokenizer)
   python -m kvt.gen_deveval stats                          # counts + length percentiles
@@ -256,6 +257,126 @@ def file_doc_id(completion_path: str) -> str:
     return "deveval-file-" + _sha(completion_path)[:16]
 
 
+# ------------------------------------------------------------------------------------------------ dependency time pin
+# DevEval pins only its direct requirements; every repository's ``setup.py pytest`` fetches its install_requires as eggs
+# on the first run, and pip resolves unpinned packages to TODAY's releases. 2025-26 releases break the 2024 harness
+# (setuptools 68 cannot convert their wheels to eggs: "File exists ... dist-info -> EGG-INFO"; API drift: pymongo,
+# capstone, huggingface_hub, ...). Every unpinned package is therefore constrained to its newest release uploaded
+# before the Source_Code upload (HF LJ0815/DevEval c1ac014901aa, 2024-06-20): ``PIP_CONSTRAINT`` for the harness venv
+# and for every egg fetch. The constraints file is generated once and recorded (sha256) in the manifest.
+DEP_CUTOFF = "2024-06-20T00:00:00"
+
+
+def constraints_path() -> Path:
+    return raw_dir() / f"constraints-{DEP_CUTOFF[:10]}.txt"
+
+
+def _norm(name: str) -> str:
+    return re.sub(r"[-_.]+", "-", name).lower()
+
+
+def _pinned() -> dict[str, str]:
+    """The harness's exact pins (tools/deveval_harness.sh + DevEval requirement.txt): constraints never override them."""
+    pins = {"pip": "23.3", "setuptools": "68.0.0", "wheel": "0.41.2", "pytest": "7.4.0", "pytest-runner": "6.0.0",
+            "func-timeout": "4.3.5", "tqdm": "4.65.0", "pluggy": "1.0.0", "iniconfig": "1.1.1", "packaging": "23.1",
+            "exceptiongroup": "1.0.4", "tomli": "2.0.1"}
+    for line in (gh_dir() / "requirement.txt").read_text().splitlines():
+        if "==" in line:
+            n, v = line.strip().split("==", 1)
+            pins[_norm(n)] = v.strip()
+    return pins
+
+
+def newest_before(name: str, cutoff: str = DEP_CUTOFF) -> str | None:
+    """Newest final, non-yanked release of ``name`` on PyPI whose first upload is before ``cutoff`` and whose
+    requires_python admits 3.9 (None if there is none)."""
+    import urllib.error
+    import urllib.request
+
+    from packaging.specifiers import InvalidSpecifier, SpecifierSet
+    from packaging.version import InvalidVersion, Version
+
+    for attempt in range(4):
+        try:
+            with urllib.request.urlopen(f"https://pypi.org/pypi/{name}/json", timeout=60) as r:
+                data = json.loads(r.read())
+            break
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                return None
+            time.sleep(2 ** attempt)
+        except Exception:
+            time.sleep(2 ** attempt)
+    else:
+        raise RuntimeError(f"PyPI lookup of {name} failed")
+    best = None
+    for ver, files in data.get("releases", {}).items():
+        files = [f for f in files if not f.get("yanked")]
+        if not files:
+            continue
+        try:
+            v = Version(ver)
+        except InvalidVersion:
+            continue
+        if v.is_prerelease or v.is_devrelease:
+            continue
+        if min(f["upload_time_iso_8601"][:19] for f in files) >= cutoff:
+            continue
+        rp = next((f.get("requires_python") for f in files if f.get("requires_python")), None)
+        if rp:
+            try:
+                if not SpecifierSet(rp).contains("3.9.18"):
+                    continue
+            except InvalidSpecifier:
+                pass
+        if best is None or v > best:
+            best = v
+    return None if best is None else str(best)
+
+
+def build_constraints(names: list[str]) -> Path:
+    """Write/extend the constraints file: the exact pins + newest-before-cutoff for every other name."""
+    pins = _pinned()
+    p = constraints_path()
+    have = {}
+    if p.exists():
+        for line in p.read_text().splitlines():
+            if "==" in line and not line.startswith("#"):
+                n, v = line.split("==", 1)
+                have[_norm(n)] = v
+    want = sorted({_norm(n) for n in names} - set(have) - set(pins))
+    with ThreadPoolExecutor(8) as ex:
+        for n, v in zip(want, ex.map(newest_before, want)):
+            if v is None:
+                print(f"[deveval] constraints: no release of {n} before {DEP_CUTOFF} (left unconstrained)", flush=True)
+            else:
+                have[n] = v
+    have.update(pins)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(f"# DevEval harness: newest release before {DEP_CUTOFF} (kvt.gen_deveval build_constraints); "
+                 "exact harness pins kept\n" + "".join(f"{n}=={v}\n" for n, v in sorted(have.items())))
+    man = _read_manifest()
+    man["constraints"] = {"file": p.name, "sha256": _sha_file(p), "cutoff": DEP_CUTOFF, "n": len(have)}
+    _write_manifest(man)
+    print(f"[deveval] constraints: {len(have)} packages -> {p}", flush=True)
+    return p
+
+
+def harness_package_names(h: Path, venv: Path) -> list[str]:
+    """Every distribution in the harness venv + every egg the repositories fetched (names only)."""
+    out = subprocess.run([str(venv / "bin" / "python"), "-m", "pip", "freeze", "--all"], capture_output=True,
+                         text=True, check=True).stdout.splitlines()
+    names = [l.split("==")[0] for l in out if "==" in l]
+    for topic in sorted((h / "Source_Code").iterdir()):
+        if not topic.is_dir():
+            continue
+        for repo in sorted(topic.iterdir()):
+            eggs = repo / ".eggs"
+            if eggs.is_dir():
+                names += [e.name.split("-")[0] for e in eggs.iterdir() if e.name.endswith(".egg")]
+    return names
+
+
 # ------------------------------------------------------------------------------------------------ harness
 class HarnessLock:
     """One harness job (gold or scoring) per Source_Code copy at a time: an fcntl lock in the harness dir (local
@@ -287,7 +408,8 @@ class HarnessLock:
 def _env(h: Path, venv: Path) -> dict[str, str]:
     return {"PATH": f"{venv / 'bin'}:/usr/local/bin:/usr/bin:/bin", "HOME": os.environ.get("HOME", "/root"),
             "NLTK_DATA": str(h / "nltk_data"), "LANG": "C.UTF-8", "PIP_NO_INPUT": "1",
-            "PIP_DISABLE_PIP_VERSION_CHECK": "1"}
+            "PIP_DISABLE_PIP_VERSION_CHECK": "1",
+            **({"PIP_CONSTRAINT": str(constraints_path())} if constraints_path().exists() else {})}
 
 
 def restore_source(h: Path, venv: Path) -> int:
@@ -847,7 +969,7 @@ def main(argv: list[str] | None = None) -> int:
     import argparse
 
     ap = argparse.ArgumentParser(prog="python -m kvt.gen_deveval")
-    ap.add_argument("cmd", choices=["fetch", "gold", "splits", "stats", "score", "report"])
+    ap.add_argument("cmd", choices=["fetch", "constraints", "gold", "splits", "stats", "score", "report"])
     ap.add_argument("paths", nargs="*")
     ap.add_argument("--workers", type=int, default=16)
     ap.add_argument("--retry-workers", type=int, default=8)
@@ -857,6 +979,8 @@ def main(argv: list[str] | None = None) -> int:
         raise SystemExit("spec §2/§4: at most 16 repositories in parallel, TimeOut re-runs at most 8")
     if a.cmd == "fetch":
         fetch()
+    elif a.cmd == "constraints":  # names: the venv + fetched eggs (+ extra names given as paths)
+        build_constraints(harness_package_names(harness_dir(), harness_venv()) + list(a.paths))
     elif a.cmd == "gold":
         cmd_gold(a.workers, a.retry_workers)
     elif a.cmd == "splits":
