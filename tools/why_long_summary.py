@@ -58,9 +58,32 @@ def fmt(d: dict[str, float] | None, p: int = 3) -> str:
     return f"{d['est']:.{p}f} [{d['lo']:.{p}f}, {d['hi']:.{p}f}]"
 
 
+# ----------------------------------------------------------------------------------------------- clusters
+_CMAP: dict[str, dict[str, str]] = {}
+
+
+def cluster_map(bench: str) -> dict[str, str]:
+    """item id -> bootstrap cluster: DevEval = repository (project_path), QMSum = meeting (doc_id), QuALITY = document,
+    ZebraLogic = the puzzle (item)."""
+    if bench not in _CMAP:
+        import hashlib
+
+        from kvt import reason as R
+        from kvt import reason_benches  # noqa: F401
+
+        src = "quality_d50q10_think" if bench == "quality_short" else bench
+        out = {}
+        for it in R.REASON_BENCHES[src].load():
+            m = it.meta
+            key = m.get("project_path") if bench == "deveval" else m.get("doc_id")
+            out[it.id] = str(key) if key else hashlib.sha1(it.context.encode()).hexdigest()
+        _CMAP[bench] = out
+    return _CMAP[bench]
+
+
 # ----------------------------------------------------------------------------------------------- teacher-forced
-def load_tf(bench: str) -> tuple[list[dict], list[dict]]:
-    d = OUT / "tf" / bench
+def load_tf(bench: str, sub: str = "tf") -> tuple[list[dict], list[dict]]:
+    d = OUT / sub / bench
     recs, arrs = [], []
     for p in sorted(d.glob("[0-9][0-9][0-9].npz")):
         recs.append(json.loads(p.with_suffix(".json").read_text()))
@@ -80,6 +103,9 @@ def tf_summary(bench: str) -> dict[str, Any]:
     if not recs:
         return {}
     n = len(recs)
+    cmap = cluster_map(bench)
+    for r in recs:
+        r["doc_id"] = cmap[r["id"]]
     clusters = [r["doc_id"] for r in recs]
     W = _weights(clusters)
     arms = [a for a in MAPS + REFS if f"{a}.kl" in arrs[0]]
@@ -206,6 +232,53 @@ def tf_summary(bench: str) -> dict[str, Any]:
                                                                                              "v_cos")}
         kv[arm]["mean"] = {k: float(np.mean(v)) for k, v in kv[arm].items() if k != "mean"}
     out["kv_error"] = kv
+    # where does the task map's KL reduction (vs each generic map) sit: share of the reduced KL mass per token
+    # category and per position bin
+    dec = {}
+    for g in [a for a in MAPS if a != "task"]:
+        d_: dict[str, Any] = {}
+        tot = np.array([(a[f"{g}.kl"] - a["task.kl"]).sum() for a in arrs])
+        for cname in ("ctx_copy", "self_copy", "other"):
+            m = [cats(a)[cname] for a in arrs]
+            d_[cname] = ratio(np.array([(a[f"{g}.kl"] - a["task.kl"])[x].sum() for a, x in zip(arrs, m)]), tot, W)
+        for lo, hi in POS_BINS:
+            num = np.array([(a[f"{g}.kl"] - a["task.kl"])[lo:hi].sum() for a in arrs])
+            if any(len(a["task.kl"]) > lo for a in arrs):
+                d_[f"pos{lo}"] = ratio(num, tot, W)
+        dec[g] = d_
+    out["reduction_decomposition"] = dec
+    return out
+
+
+def tf_base_summary(bench: str) -> dict[str, Any]:
+    """Stage-1 bases alone vs the full maps on the same items (the teacher forward is deterministic)."""
+    recs, arrs = load_tf(bench, "tf_base")
+    if not recs:
+        return {}
+    full_recs, full = load_tf(bench)
+    fid = {r["id"]: a for r, a in zip(full_recs, full)}
+    cmap = cluster_map(bench)
+    keep = [i for i, r in enumerate(recs) if r["id"] in fid]
+    recs, arrs = [recs[i] for i in keep], [arrs[i] for i in keep]
+    W = _weights([cmap[r["id"]] for r in recs])
+    out: dict[str, Any] = {"n_items": len(recs)}
+    for lab, src in (("generic_base", "b"), ("task_base", "b"), ("kvlingo_old", "f"), ("reason_nat4k", "f"),
+                     ("task", "f")):
+        A = arrs if src == "b" else [fid[r["id"]] for r in recs]
+        row = {}
+        for cname in ("all", "ctx_copy", "other"):
+            m = [cats(a)[cname] for a in A]
+            row[f"kl_{cname}"] = ratio(np.array([a[f"{lab}.kl"][x].sum() for a, x in zip(A, m)]),
+                                       np.array([x.sum() for x in m], float), W)
+        row["top1"] = ratio(np.array([a[f"{lab}.top1"].sum() for a in A], float),
+                            np.array([len(a[f"{lab}.top1"]) for a in A], float), W)
+        R_ = recs if src == "b" else [r for r in full_recs if r["id"] in {x["id"] for x in recs}]
+        if f"{lab}.kv" in R_[0]:
+            row["kv"] = {k: float(np.mean([np.mean(r[f"{lab}.kv"][k]) for r in R_])) for k in ("k_rel", "v_rel")}
+        if f"{lab}.iso_out_err" in A[0]:
+            row["iso_out_err"] = float(np.mean([a[f"{lab}.iso_out_err"].mean() for a in A]))
+            row["sys_js"] = float(np.mean([a[f"{lab}.sys_js"].mean() for a in A]))
+        out[lab] = row
     return out
 
 
@@ -249,7 +322,8 @@ def op_summary(bench: str) -> dict[str, Any]:
         if not ms:
             continue
         n = len(ms)
-        clusters = [m["doc"] for m in ms]
+        cmap = cluster_map(bench)
+        clusters = [cmap[m["id"]] for m in ms]
         W = _weights(clusters)
         lens = np.array([len(a["nat_logp"]) for a in arrs], float)
         r: dict[str, Any] = {"n": n, "n_clusters": len(set(clusters)), "mean_len": float(lens.mean()),
@@ -452,6 +526,48 @@ def tables(S: dict[str, Any]) -> str:
                 m = k["mean"]
                 L.append(f"| {b} | {LABEL[a]} | {m['k_rel']:.3f} | {m['k_cos']:.3f} | {m['v_rel']:.3f} | "
                          f"{m['v_cos']:.3f} |")
+    L.append("\n### Where the task map's KL reduction sits (share of the generic−task KL mass)\n")
+    L.append("| bench | vs generic | ctx-copy | self-copy | other | " +
+             " | ".join(f"pos {lo}–{hi}" for lo, hi in POS_BINS) + " |")
+    L.append("|---|---|---|---|---|" + "---|" * len(POS_BINS))
+    for b in tf_b:
+        if b == "quality_short":
+            continue
+        for g, d_ in S["tf"][b]["reduction_decomposition"].items():
+            L.append(f"| {b} | {LABEL[g]} | {d_['ctx_copy']['est']:.2f} | {d_['self_copy']['est']:.2f} | "
+                     f"{d_['other']['est']:.2f} | " + " | ".join(
+                         f"{d_[f'pos{lo}']['est']:.2f}" if f"pos{lo}" in d_ else "–" for lo, _ in POS_BINS) + " |")
+    L.append("\n### Per layer: context K / V relative error (layer bands of the 36 8B layers) and attention JS (sys) at "
+             "the sampled layers, old generic vs task map\n")
+    for b in tf_b:
+        kv = S["tf"][b]["kv_error"]
+        if "task" not in kv:
+            continue
+        bands = [(0, 9), (9, 18), (18, 27), (27, 36)]
+        L.append(f"\n**{b}**\n\n| arm | " + " | ".join(f"K L{lo}–{hi - 1}" for lo, hi in bands) + " | " +
+                 " | ".join(f"V L{lo}–{hi - 1}" for lo, hi in bands) + " | " +
+                 " | ".join(f"JS L{l}" for l in S["tf"][b]["layers"]) + " |")
+        L.append("|---|" + "---|" * (2 * len(bands) + len(S["tf"][b]["layers"])))
+        for a in ("kvlingo_old", "reason_nat4k", "task"):
+            js = S["tf"][b]["attention"][a]["sys_js"]["per_layer"]
+            L.append(f"| {LABEL[a]} | " + " | ".join(f"{np.mean(kv[a]['k_rel'][lo:hi]):.3f}" for lo, hi in bands) +
+                     " | " + " | ".join(f"{np.mean(kv[a]['v_rel'][lo:hi]):.3f}" for lo, hi in bands) + " | " +
+                     " | ".join(f"{x['est']:.4f}" for x in js) + " |")
+    if S.get("tf_base"):
+        L.append("\n### Stage-1 base alone vs full map (same items, same teacher): is the task gain in the base "
+                 "(fit on the task's documents) or in the learned stage (8B's traces)?\n")
+        L.append("| bench | n | arm | KL all | KL ctx-copy | KL other | top-1 | K rel err | V rel err | iso out err |")
+        L.append("|---|---|---|---|---|---|---|---|---|---|")
+        names = {"generic_base": "generic base (FineWeb ridge, no distill)", "task_base": "task base (task-doc ridge, "
+                 "no trace distill)"}
+        for b, s_ in S["tf_base"].items():
+            for a in ("generic_base", "kvlingo_old", "reason_nat4k", "task_base", "task"):
+                r = s_[a]
+                kv = r.get("kv", {})
+                L.append(f"| {b} | {s_['n_items']} | {names.get(a, LABEL.get(a, a))} | {fmt(r['kl_all'])} | "
+                         f"{fmt(r['kl_ctx_copy'])} | {fmt(r['kl_other'])} | {fmt(r['top1'])} | "
+                         f"{kv.get('k_rel', float('nan')):.3f} | {kv.get('v_rel', float('nan')):.3f} | "
+                         f"{r.get('iso_out_err', float('nan')):.3f} |")
     # on-policy
     L.append("\n## On-policy: each arm's OWN eval trajectories, teacher-forced through native 8B (and the arm's cache)\n")
     L.append("| bench | arm | n traj (clusters) | mean len | correct / pass | low-p (<.01) events per 1k tok | "
@@ -597,7 +713,7 @@ def plots(S: dict[str, Any], out_dir: Path) -> list[str]:
 
 
 def summarize(args: Any) -> None:
-    S = {"tf": {}, "onpolicy": {}, "reanchor": {}}
+    S: dict[str, Any] = {"tf": {}, "onpolicy": {}, "reanchor": {}}
     for b in ("quality_short", "zebralogic", "quality_d50q10_think", "deveval", "qmsum"):
         s = tf_summary(b)
         if s:
@@ -609,6 +725,11 @@ def summarize(args: Any) -> None:
             S["onpolicy"][b] = s
             print(f"[summary] onpolicy {b}: {[(k, v['n']) for k, v in s.items()]}", flush=True)
     S["reanchor"] = reanchor_summary("zebralogic")
+    S["tf_base"] = {}
+    for b in ("zebralogic", "quality_d50q10_think", "deveval", "qmsum"):
+        s = tf_base_summary(b)
+        if s:
+            S["tf_base"][b] = s
     (OUT / "summary.json").write_text(json.dumps(S, indent=1))
     md = tables(S)
     (OUT / "tables.md").write_text(md)
