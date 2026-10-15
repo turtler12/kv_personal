@@ -10,7 +10,9 @@ recall; per-item scores of tools/gen_analyze.py, same clustered bootstrap; the 8
 dark-grey line; groups without scored results are skipped). Bars per group, left to right: A native (white),
 ridge / HeteroFold / KVLingo generic (blue / orange / green), the same three task-specific maps where they exist
 (same hue, lighter), then on thinking-on and generation groups whose cfg JSON has them the matched A + LoRA (task) arms
-(A fine-tuned on the same traces / responses, generating alone; LoRA r3 pink, r32 purple), B native (black). Arms
+(A fine-tuned on the same traces / responses, generating alone; LoRA r3 pink, r32 purple), an extra native model
+(--extra-native, default 4B: grey, scored alone with the identical protocol / items / seed as B's native), B native
+(black). Arms
 named in the cfg JSON without scored results show "pending". All bars outlined. A light grey line across each group = pure-guessing
 accuracy computed from the eval items themselves (tools/chance_levels.py). Each group's label carries n (questions scored, the
 common prefix so far for thinking-on) and, for task-specific maps, the training data used.
@@ -54,6 +56,7 @@ METHODS = (("ridge", "#1f77b4"), ("HeteroFold", "#ff7f0e"), ("KVLingo", "#2ca02c
 TASK_ALPHA = 0.38
 LORA_COLORS = {3: "#e377c2", 32: "#9467bd"}  # A + LoRA (task): r3 pink, r32 purple
 LORA_FALLBACK = "#ddd0ea"
+EXTRA_NATIVE_COLOR = "#9e9e9e"  # a third native model (default Qwen3-4B), solid: native, not task-specific
 
 
 def lora_methods(e: dict) -> list[str]:
@@ -74,6 +77,37 @@ def lora_color(method: str) -> str:
 
 def pretty(bench: str) -> str:
     return PRETTY.get(bench.removesuffix("_think"), bench)
+
+
+def collect_extra_native(d: dict, pair: str, extra: str) -> None:
+    """The ``extra`` model's native rows (arm "A" of the pseudo pair <extra>-<B>: native files are model-keyed) on
+    the SAME items as the plotted B native: thinking off = the native-cache rows paired with B's (A ∩ B ids), thinking
+    on = the first n items the main entry scores (first pass + out-of-budget retry), generation = every item."""
+    import reason_ci as RC
+    import sweep1013_report as R
+
+    _a, b = RC.split_pair(pair)
+    xp = f"{extra}-{b}"
+    for _, regime, benches in SUPER:
+        for bench in benches:
+            main = d.get(f"{pair}/{regime}/{bench}")
+            if not main:
+                continue
+            try:
+                if regime == "gen":
+                    import gen_analyze as GA
+
+                    e = GA.analyze_gen(bench, xp, [], natives=("A",))
+                elif regime == "off":
+                    e = R.analyze_off(bench, xp, [], natives=("A", "B"))
+                else:
+                    e = RC.analyze_think(bench, xp, [], examples=main.get("n") or 10**6, natives=("A",))
+            except Exception as ex:  # noqa: BLE001
+                print(f"[plot] {bench}: {extra} native skipped ({type(ex).__name__}: {ex})")
+                continue
+            r = next((rr for rr in e.get("rows", []) if rr["arm"] == "A"), None)
+            if r is not None:
+                d[f"{pair}/{regime}/{bench}/extra"] = r
 
 
 def collect(cfgs: dict, pair: str, examples: int | None) -> dict:
@@ -135,11 +169,15 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--cfgs", required=True, help="cfg JSON {pair: {method: {generic: rc-.., task:<bench>: rc-..}}}")
     ap.add_argument("--pair", default="1.7B-8B")
     ap.add_argument("--examples", type=int, default=None, help="thinking on: first N items (default: common prefix)")
+    ap.add_argument("--extra-native", default="4B", help="a third native model drawn left of B native ('' = none)")
     ap.add_argument("--out", required=True)
     a = ap.parse_args(argv)
     d = collect(json.loads(Path(a.cfgs).read_text()), a.pair, a.examples)
     from chance_levels import chance
     A, B = a.pair.split("-")
+    X = a.extra_native if a.extra_native not in ("", A, B) else None
+    if X:
+        collect_extra_native(d, a.pair, X)
 
     def card(method: str, key: str) -> dict:
         return d.get(f"{a.pair}/card/{method.lower()}/{key}", {})
@@ -192,6 +230,8 @@ def main(argv: list[str] | None = None) -> int:
                 lm = lora_methods(e)
                 bars += [("lora", m, f"A + {m} (task)", lora_color(m), TASK_ALPHA) for m in lm]  # task-trained: translucent
                 lora_seen.update(lm)
+            if X:
+                bars += [("extra", X, f"{X} native", EXTRA_NATIVE_COLOR, 1.0)]
             bars += [("native", "B", f"{B} native", "black", 1.0)]
             g0 = x
             n = max((rr["acc"].get("n") or 0 for rr in e["rows"] if isinstance(rr.get("acc"), dict)), default=0) or None
@@ -201,6 +241,8 @@ def main(argv: list[str] | None = None) -> int:
                 r = None
                 if kind == "native":
                     r = next((rr for rr in e["rows"] if rr["arm"] == ("A" if m is None else "B")), None)
+                elif kind == "extra":
+                    r = d.get(f"{a.pair}/{regime}/{bench}/extra")
                 else:
                     r = rows.get(key)
                 if r and isinstance(r.get("acc"), dict):
@@ -296,6 +338,8 @@ def main(argv: list[str] | None = None) -> int:
     handles += [Patch(facecolor=lora_color(m), alpha=TASK_ALPHA, edgecolor="black",
                       label=f"{A} + {m} (task traces; {A} alone)")
                 for m in sorted(lora_seen, key=lambda m: int(m.split("r")[-1]))]
+    if X:
+        handles += [Patch(facecolor=EXTRA_NATIVE_COLOR, edgecolor="black", label=f"{X} native")]
     handles += [Patch(facecolor="black", edgecolor="black", label=f"{B} native")]
     from matplotlib.lines import Line2D
 
