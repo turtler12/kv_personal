@@ -23,6 +23,12 @@
    "final_kl": 0.2375,
    "best_step": 135,
    "stopped_early": true
+  },
+  "q25-32B": {
+   "base_kl": 3.1391,
+   "final_kl": 0.2004,
+   "best_step": 159,
+   "stopped_early": false
   }
  },
  "kl_ladder_median": {
@@ -35,6 +41,11 @@
    "896": 0.1593,
    "4096": 0.2938,
    "8192": 0.3568
+  },
+  "q25-32B": {
+   "896": 0.1273,
+   "4096": 0.1937,
+   "8192": 0.2375
   }
  },
  "probe_letters_n150": {
@@ -50,6 +61,11 @@
     "A_to_B": 0.52,
     "B": 0.88,
     "retention_ctx": null
+   },
+   "q25-32B": {
+    "A": 0.88,
+    "A_to_B": 0.58,
+    "B": 0.88
    }
   },
   "contractnli_d50q10": {
@@ -63,6 +79,11 @@
     "A": 0.507,
     "A_to_B": 0.533,
     "B": 0.767
+   },
+   "q25-32B": {
+    "A": 0.72,
+    "A_to_B": 0.667,
+    "B": 0.767
    }
   },
   "arc_challenge": {
@@ -75,6 +96,11 @@
    "q25-7B": {
     "A": 0.887,
     "A_to_B_full": 0.673,
+    "B": 0.96
+   },
+   "q25-32B": {
+    "A": 0.967,
+    "A_to_B_full": 0.933,
     "B": 0.96
    }
   }
@@ -111,7 +137,19 @@
     "speedup": 6.16
    }
   },
-  "protocol": "tools/ttft_bench.py: end-to-end (A prefill + map + B 1-token decode) vs B native prefill+1tok, same 3xH100 B instance, p50 of 10 reps after 3 warmups"
+  "protocol": "tools/ttft_bench.py: end-to-end (A prefill + map + B 1-token decode) vs B native prefill+1tok, same 3xH100 B instance, p50 of 10 reps after 3 warmups",
+  "q25-32B": {
+   "4096": {
+    "native": 1026,
+    "transfer": 720,
+    "speedup": 1.43
+   },
+   "32768": {
+    "native": 12180,
+    "transfer": 6571,
+    "speedup": 1.85
+   }
+  }
  },
  "native_source_ttft_p50_ms": {
   "q25-1.5B": {
@@ -126,6 +164,27 @@
    "4096": 244,
    "32768": 3267
   },
-  "protocol": "same docs/protocol as ttft_bench, single H100, prefill+1tok, p50 of 10 after 3 warmups"
+  "protocol": "same docs/protocol as ttft_bench, single H100, prefill+1tok, p50 of 10 after 3 warmups",
+  "q25-32B": {
+   "4096": 488,
+   "32768": 5805
+  }
+ },
+ "iteration_round1": {
+  "q25-7B": {
+   "1015v_len4096": {
+    "quality": {
+     "A": 0.707,
+     "A_to_B": 0.64,
+     "B": 0.88
+    },
+    "contractnli": {
+     "A": 0.507,
+     "A_to_B": 0.573,
+     "B": 0.767
+    },
+    "note": "distill context 1024->4096; base KL harder (4.41) but transfers FAR better: quality +.12, contractnli +.04 over the 1013 recipe"
+   }
+  }
  }
 }
