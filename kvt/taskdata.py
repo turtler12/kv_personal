@@ -266,7 +266,7 @@ def _deveval_build(force: bool) -> Any:
 
 TASK_BENCHES = (*TASK_BENCHES, "deveval")
 EVAL_BENCH["deveval"] = "deveval"
-EXPECTED["deveval"] = (700, 700, None)  # rough before the gold check; the real counts: python -m kvt.gen_deveval stats
+EXPECTED["deveval"] = (520, 520, 1_592_000)  # 2026-10-15 build: 454 train + 66 val items (one context each)
 CANDIDATES["deveval"] = _deveval
 CUSTOM_BUILD["deveval"] = _deveval_build
 BENCH_MAX_DOC_TOKENS["deveval"] = 28_000

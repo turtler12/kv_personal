@@ -356,6 +356,34 @@ with the Qwen3 tokenizer (chat header + transcript + blank line).
 - Task-map stage 1 = the 178 train meetings (stride 1, all within the 6,553,600-token cap); ridge k-selection = the 13
   val meetings. Targets = the 8B's responses at max_new 512 (`--max-new 512 --batch auto --seed 0`, no retry), T = 512.
 
+**DevEval data build (2026-10-15; `kvt/gen_deveval.py`, `python -m kvt.gen_deveval stats`, `python -m kvt.taskdata stats
+deveval`).** GitHub `seketeam/DevEval` @ `c1653455e0a1`, HF `LJ0815/DevEval` @ `16ff740d87f5` (sha256 of every file in
+`$HF_HOME/kvt-raw/deveval/manifest.json`); harness on local disk (`/root/deveval`, Python 3.9 venv `/root/deveval-venv`,
+`bash tools/deveval_harness.sh`).
+- Harness environment: **dependency time pin** -- DevEval pins only its direct requirements and each repository's
+  `setup.py pytest` fetches its `install_requires` as eggs, which pip would resolve to today's releases (2025-26
+  releases break the 2024 harness). Every unpinned package is bounded ABOVE (`pkg<=v`, not `==`: exact pins broke
+  repositories with their own ranges) by its newest release uploaded before the Source_Code upload (2024-06-20):
+  `constraints-2024-06-20.txt` (535 packages, sha256 `f31ca6a5…`), `PIP_CONSTRAINT` for the venv and every egg fetch,
+  read from the harness's local copy. Exceptions (`UNPINNED_EGG_REPOS`, chosen once on this gold check: pinned, their
+  own ranges resolve to versions without py3.9 wheels or conflict; unpinned, their references pass): zulip-term,
+  arctic-latest, bentoml, datasets, pandas-profiling, ydata-profiling, sacred, pycorrector, threatingestor. NLTK
+  `punkt` (sumy's tests need it) from `nltk/nltk_data` at a pinned commit (`5db857e6`), `NLTK_DATA=<harness>/nltk_data`.
+- Gold check (16 repos in parallel, TimeOut re-run once at 8): **1,672 / 1,825 scorable** (reference `Pass`); failure
+  kinds Error 148, TimeOut 5 (19 TimeOuts re-run, 13 passed); 5 repositories have no scorable item (mongo-doc-manager,
+  djangorestframework-simplejwt, pyramid, cupy, trailscraper). Frozen `deveval_scorable.json`, sha256 `4680a631…`.
+- Length rule: 1 scorable item over 28,000 tokens (`peewee.sort_models`).
+- Eval (`deveval`, `deveval-eval-v1.json`, sha256 `b0f7be2d…`): **500 items on 76 repositories** (37 repositories give
+  the full 10 items; 9 give 1); prefill span per item min / p25 / median / p75 / p90 / max 8 / 339 / 914 / 2,278 /
+  4,840 / 15,521 tokens (mean 1,803). The other 651 scorable items of the eval repositories are used nowhere.
+- Task pool (`deveval_task_{train,val}`, task file sha256 `8881ecf0…`): the 34 remaining repositories, **520 items**
+  (one context each; 1.59M tokens; context min / median / max 14 / 1,580 / 21,356 tokens). Val (by repository) = **66
+  items / 2 repositories** (IMAPClient, datasette); train = **454 items / 32 repositories**, all used (2.82 passes per
+  item at the 1,280-view cap).
+- Task-map stage 1 = per file its longest train-item context: **209 files, 471,331 tokens** (stride 1, far below the
+  6,553,600-token cap); ridge k-selection = 12 val-repository files (41,190 tokens). Targets = the 8B's responses at
+  max_new 1,024 (`--max-new 1024 --batch auto --seed 0`, no retry), T = 1,024.
+
 ## 8B→32B suite (2026-10-14)
 
 A separate, small suite for the **8B→32B** pair: the benchmarks above leave 8B→32B no headroom
