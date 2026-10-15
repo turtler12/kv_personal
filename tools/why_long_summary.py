@@ -183,6 +183,8 @@ def tf_summary(bench: str) -> dict[str, Any]:
             for met in ("sys_js", "iso_js", "sys_out_err", "iso_out_err"):
                 rho = np.array([_spearman(a[f"{arm}.kl"], a[f"{arm}.{met}"].mean(0)) for a in arrs])
                 ok = np.isfinite(rho)
+                if not ok.any():
+                    continue
                 Wk = _weights([c for c, o in zip(clusters, ok) if o])
                 r[f"spearman_kl_{met}"] = boot_stat(lambda w, x=rho[ok]: float((w * x).sum() / w.sum()), Wk, int(ok.sum()))
         att[arm] = r
