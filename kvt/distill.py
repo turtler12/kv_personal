@@ -1240,7 +1240,11 @@ def distill_artifact(
         return sum(vals) / len(vals)
 
     def _snapshot() -> dict[tuple[int, str], Any]:
-        return clone_state(lora if rank > 0 else coefs)
+        state = clone_state(lora if rank > 0 else coefs)
+        if cfg.train_means:  # the trained output means belong to the checkpoint too (before 10-15 the best checkpoint
+            # was returned with the LAST step's means)
+            state.update({(layer, f"{kind}_ymean"): ym.detach().clone() for (layer, kind), (_x, ym) in means.items()})
+        return state
 
     def _layer_maps(state: dict | None = None) -> list[TargetLayerMap]:
         """The map of a checkpoint (default: the best): linear adapters folded into W (W0 + A@B, or the full coef);
@@ -1251,7 +1255,8 @@ def distill_artifact(
             layer = lm.target_layer
             kinds = {}
             for kind, head_maps in (("key", lm.key_maps), ("value", lm.value_maps)):
-                kinds[kind] = adapter_maps(head_maps, coefs[(layer, kind)], means[(layer, kind)][1],
+                y_mean = state.get((layer, f"{kind}_ymean"), means[(layer, kind)][1])
+                kinds[kind] = adapter_maps(head_maps, coefs[(layer, kind)], y_mean,
                                            state[(layer, kind)], rank=rank, cfg=cfg, head_dim=head_dim)
             out.append(TargetLayerMap(
                 target_layer=layer,
@@ -1626,6 +1631,8 @@ def load_distill_resume(rs: Any, params: list, opt: Any, best: dict, tracker: An
         return 0
     t, entry = got
     if any(f"p{i}" not in t for i in range(len(params))):
+        return 0
+    if any(f"best.{layer}.{role}.0" not in t for (layer, role) in best["state"]):  # an older layout: start over
         return 0
     with torch.no_grad():
         for i, p in enumerate(params):

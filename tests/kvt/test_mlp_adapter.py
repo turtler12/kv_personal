@@ -277,6 +277,22 @@ class MlpFitTest(unittest.TestCase):
         self.assertGreater(float(v.grad.abs().max()), 0.0)
 
 
+class TrainMeansBestTest(unittest.TestCase):
+    """train_means=True (the output-bias control): the returned best checkpoint carries ITS means, not the last
+    step's. lr so large that every step worsens the held-out KL -> best = the base -> means == the base's."""
+
+    def test_best_checkpoint_means(self):
+        t = MlpFitTest()
+        art, base, _m, _d, _c = t._run(train_means=True, lr=3.0, steps=4)
+        self.assertEqual(json.loads(art.metadata["distill_es_best_step"]), 0)
+        for lm, bm in zip(art.layer_maps, base.layer_maps):
+            for a, b in zip((*lm.key_maps, *lm.value_maps), (*bm.key_maps, *bm.value_maps)):
+                self.assertTrue(torch.equal(a.y_mean, b.y_mean))
+        moved, _b, _m, _d, _c = t._run(train_means=True, lr=1e-2, steps=4)  # trains: best > 0, means moved
+        self.assertGreater(json.loads(moved.metadata["distill_es_best_step"]), 0)
+        self.assertFalse(torch.equal(moved.layer_maps[0].key_maps[0].y_mean, base.layer_maps[0].key_maps[0].y_mean))
+
+
 class MlpResumeTest(unittest.TestCase):
     """An mlp fit crashed after a held-out check resumes to exactly the uninterrupted result (incl. z metadata)."""
 
