@@ -1,0 +1,957 @@
+"""WHY do generic KV-cache maps work for short outputs but fail for long ones (where task maps work)? (report 1015)
+
+Hypotheses: H1 COMPOUNDING (small uniform per-token error, accumulating along a long trajectory), H2 RECALL (error
+concentrated on tokens that look up exact context details), H3 QUERY MISMATCH (the map is accurate for the queries it
+was trained under -- document continuation -- but not for reasoning / coding / summarising queries).
+
+Modes (all outputs on LOCAL disk, default /root/why_long; maps staged to /dev/shm/why_long_maps):
+
+  stage      resolve every map from ITS OWN store (explicit mapper root + run-config root: the 1013 shared store
+             $LOT/kvt and the H200 store $LOT/kvt_dc_h200), copy the mapper files to /dev/shm and the 8B native /
+             mapped-arm eval result files (+ DevEval score files) to local disk, ONE serial reader. maps.json records
+             rc, store, source path, digest; every result file's mapper_digest is checked against the staged map.
+  tf         TEACHER-FORCED on 8B's OWN native responses (first <= 2,048 tokens; kvt.task_stage2.build_trace_items, the
+             TraceKL item format): per item, arms
+               native      8B over the whole item (= the teacher; kvt.task_stage2.teacher_rows)
+               native_split  8B prefix cache of the context + tail decoded on it (numerics floor of the split path)
+               <map>       A prefills the context, kvt.arm.bridge_cache maps it, 8B decodes question + response on it
+                           (= kvt.task_stage2.student_rows, the eval path)
+               A           1.7B natively over the whole item (KL of 1.7B's distribution vs 8B's on the same tokens)
+               Bq          8B with the context ABSENT (kvt.reason.build_ids with_context=False): the "unreadable" floor
+             per response token: KL(native || arm) over the full vocab, top-1 agreement, p(token), native entropy / top-1
+             prob, position, copy flags (context copy = completes a context 4-gram NOT earlier in question+output;
+             self copy = completes a 4-gram earlier in question+output; lookup position = the preceding 3-gram occurs in
+             the context). Per SAMPLED layer and response query: attention mass on the context, JS of the context-
+             restricted attention, top-8 attended context positions overlap, attention-output (o_proj input) relative
+             error -- "sys" (the mapped run's own queries on its own cache vs native) and "iso" (NATIVE queries on
+             [mapped context K/V ; native tail K/V] vs native: only the context cache differs) + the query-weighted
+             attention-logit error q.dk/sqrt(d) (native-attention-weighted RMS over context positions). Per layer (all
+             36): mapped vs native context K / V relative error and cosine (query-independent).
+             H3 QUERY SWAP: the same iso metrics for "web" queries -- 8B's own sampled plain-text continuation of the
+             SAME context prefix (special tokens banned; 256 tokens) -- vs the response queries above.
+             quality_short = quality_d50q10 thinking OFF (letters prompt, kvt.evaluate_benchmark ctx split) on the same
+             items as quality_d50q10_think: one row (the answer position), response token = 8B's letter.
+  onpolicy   each arm's OWN sampled eval trajectories (merged with the budget retry like the eval) teacher-forced through
+             native 8B and through the arm's mapped cache: native log p of the arm's token, KL(native || mapped) per
+             position, native entropy, copy flags of the arm's token and of native's argmax. The native arm (B) is the
+             base rate of "native finds the sampled token unlikely".
+  reanchor   ZebraLogic: for failed mapped trajectories with a divergence onset (first native p(token) < .01), keep the
+             trajectory up to the onset and continue decoding with the NATIVE cache vs (control) the MAPPED cache, same
+             item seed stream (kvt.reason.item_seed salt "reanchor"), eval sampling, total budget = the eval's.
+  summarize  tables (item-clustered bootstrap CIs) + plots -> summary.json / tables.md / plots.
+
+    python tools/why_long_output.py stage
+    CUDA_VISIBLE_DEVICES=0 python tools/why_long_output.py tf --bench zebralogic --n 50
+    CUDA_VISIBLE_DEVICES=0 python tools/why_long_output.py onpolicy --bench zebralogic
+    CUDA_VISIBLE_DEVICES=0 python tools/why_long_output.py reanchor --bench zebralogic --per-map 40
+    python tools/why_long_output.py summarize
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import shutil
+import sys
+import time
+from pathlib import Path
+from typing import Any
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+LOT = Path(os.environ.get("LOT", "/workspace/lambda_OT"))
+STORES = {"shared": LOT / "kvt", "h200": LOT / "kvt_dc_h200"}
+OUT = Path(os.environ.get("WHY_LONG_OUT", "/root/why_long"))
+MAP_DIR = Path(os.environ.get("WHY_LONG_MAPS", "/dev/shm/why_long_maps"))
+PREFILL, DECODE = "1.7B", "8B"
+
+# generic maps: label -> (run config, store)
+GENERIC = {"kvlingo_old": ("rc-a11b3dc31fd7", "shared"),
+           "reason_nat4k": ("rc-3ba4e6d11ff0", "h200"),
+           "fineweb1k": ("rc-ba298e701117", "h200")}
+# per-bench TASK map (shared store)
+TASK = {"zebralogic": "rc-d20f4e599ee7", "quality_d50q10_think": "rc-15cdc8b30cb2",
+        "quality_short": "rc-15cdc8b30cb2", "deveval": "rc-90962817986b", "qmsum": "rc-4b3e9ddea946"}
+TF_BENCHES = ("zebralogic", "quality_d50q10_think", "deveval", "qmsum", "quality_short")
+ONPOLICY_BENCHES = ("zebralogic", "quality_d50q10_think", "deveval", "qmsum")
+SAMPLED_LAYERS = (2, 9, 16, 23, 30, 35)
+TRACE_TOKENS = 2048
+WEB_TOKENS = 256
+NGRAM = 4
+
+
+def all_rcs() -> dict[str, str]:
+    """rc -> store of every map used."""
+    out = {rc: st for rc, st in GENERIC.values()}
+    out.update({rc: "shared" for rc in TASK.values()})
+    return out
+
+
+def maps_for(bench: str) -> dict[str, str]:
+    """label -> rc of the maps evaluated on ``bench`` (the 3 generic + the bench's task map)."""
+    return {**{k: v[0] for k, v in GENERIC.items()}, "task": TASK[bench]}
+
+
+# ============================================================================================ pure helpers (tested)
+def copy_flags(ids: list[int], split: int, first: int, alt: list[int] | None = None, n: int = NGRAM
+               ) -> dict[str, list[bool]]:
+    """Per position t in [first, len(ids)): ``ctx`` = ids[t-n+1..t] is a context n-gram (context = ids[:split]) and NOT
+    an n-gram of ids[split:t] (the native span so far: question + output), ``self`` = it IS one of ids[split:t],
+    ``lookup`` = the preceding (n-1)-gram occurs in the context. The window must lie in [split, t] (as
+    kvt.reason_distill.copy_weights). ``alt`` (one token per position): the same flags for that token in place of
+    ids[t] (e.g. native's argmax), prefix unchanged."""
+    pre = ids[:split]
+    ctx = {tuple(pre[i:i + n]) for i in range(len(pre) - n + 1)}
+    ctx3 = {tuple(pre[i:i + n - 1]) for i in range(len(pre) - n + 2)}
+    seen: set[tuple[int, ...]] = set()
+    out: dict[str, list[bool]] = {"ctx": [], "self": [], "lookup": []}
+    if alt is not None:
+        out.update(alt_ctx=[], alt_self=[])
+    for t in range(split + n - 1, len(ids)):
+        if t >= first:
+            ok = t - n + 1 >= split
+            g = tuple(ids[t - n + 1:t + 1])
+            out["ctx"].append(ok and g in ctx and g not in seen)
+            out["self"].append(ok and g in seen)
+            out["lookup"].append(ok and g[:-1] in ctx3)
+            if alt is not None:
+                ga = g[:-1] + (alt[t - first],)
+                out["alt_ctx"].append(ok and ga in ctx and ga not in seen)
+                out["alt_self"].append(ok and ga in seen)
+        if t - n + 1 >= split:
+            seen.add(tuple(ids[t - n + 1:t + 1]))
+    pad = (split + n - 1) - first  # positions before the first full window: no flags
+    if pad > 0:
+        for k in out:
+            out[k] = [False] * pad + out[k]
+    return out
+
+
+def onset(p_native: Any, thr: float) -> int:
+    """First position whose native probability of the trajectory's token is below ``thr`` (-1 = none)."""
+    import numpy as np
+
+    hit = np.nonzero(np.asarray(p_native) < thr)[0]
+    return int(hit[0]) if hit.size else -1
+
+
+def rotate_half(x: Any) -> Any:
+    import torch
+
+    a, b = x.chunk(2, dim=-1)
+    return torch.cat((-b, a), dim=-1)
+
+
+def queries(attn: Any, h: Any, cos: Any, sin: Any) -> Any:
+    """Post-RoPE queries [n, Hq, d] (float) of a Qwen3 attention module from its (normed) input rows h [n, D]."""
+    n, hd = h.shape[0], attn.head_dim
+    q = attn.q_norm(attn.q_proj(h).view(n, -1, hd))
+    q = q * cos[:, None, :] + rotate_half(q) * sin[:, None, :]
+    return q.float()
+
+
+def attend(q: Any, K: Any, V: Any, qpos: Any) -> tuple[Any, Any]:
+    """Causal GQA attention of queries q [n, Hq, d] at absolute positions qpos [n] over keys/values [Hk, T, d]:
+    (probabilities [n, Hq, T] float, output [n, Hq*d] float). Query head h uses KV head h // (Hq / Hk) (repeat_kv)."""
+    import torch
+
+    n, hq, d = q.shape
+    hk, t = K.shape[0], K.shape[1]
+    g = hq // hk
+    s = torch.einsum("nkgd,ktd->nkgt", q.view(n, hk, g, d), K.float()) * d ** -0.5
+    mask = torch.arange(t, device=q.device)[None, :] > qpos[:, None]
+    s = s.masked_fill(mask[:, None, None, :], float("-inf"))
+    p = torch.softmax(s, dim=-1)
+    o = torch.einsum("nkgt,ktd->nkgd", p, V.float()).reshape(n, hq * d)
+    return p.reshape(n, hq, t), o
+
+
+def compare_attn(pn: Any, on: Any, pm: Any, om: Any, split: int) -> dict[str, Any]:
+    """Per query row (mean over heads): context mass (native, mapped), JS of the context-restricted (renormalised)
+    distributions [nats], top-8 attended context positions overlap, attention-output relative error."""
+    import torch
+
+    cn, cm = pn[..., :split], pm[..., :split]
+    mn, mm = cn.sum(-1), cm.sum(-1)
+    cn = cn / mn.clamp_min(1e-30)[..., None]
+    cm = cm / mm.clamp_min(1e-30)[..., None]
+    mid = 0.5 * (cn + cm)
+    xl = torch.special.xlogy
+    js = 0.5 * ((xl(cn, cn) - xl(cn, mid)).sum(-1) + (xl(cm, cm) - xl(cm, mid)).sum(-1))
+    k = min(8, split)
+    tn, tm = cn.topk(k, dim=-1).indices, cm.topk(k, dim=-1).indices
+    ov = (tn[..., :, None] == tm[..., None, :]).any(-1).float().sum(-1) / k
+    err = (om - on).norm(dim=-1) / on.norm(dim=-1).clamp_min(1e-30)
+    return {"mass_n": mn.mean(-1), "mass_m": mm.mean(-1), "js": js.mean(-1), "top8": ov.mean(-1), "out_err": err}
+
+
+def logit_error(q: Any, dK: Any, pn: Any, split: int) -> dict[str, Any]:
+    """Attention-logit error of queries q [n, Hq, d] for a context key error dK [Hk, split, d]: per row (mean over
+    heads) the native-attention-weighted RMS and the plain RMS of q.dk / sqrt(d) over the context positions."""
+    import torch
+
+    n, hq, d = q.shape
+    hk = dK.shape[0]
+    dl = torch.einsum("nkgd,ktd->nkgt", q.view(n, hk, hq // hk, d), dK.float()).reshape(n, hq, -1) * d ** -0.5
+    cn = pn[..., :split]
+    cn = cn / cn.sum(-1, keepdim=True).clamp_min(1e-30)
+    return {"dlogit_wrms": (cn * dl.square()).sum(-1).sqrt().mean(-1), "dlogit_rms": dl.square().mean(-1).sqrt().mean(-1)}
+
+
+def token_metrics(t_logp: Any, s_logits: Any, tokens: Any) -> dict[str, Any]:
+    """Per row: KL(teacher || student) (full vocab, as kvt.distill.full_forward_kl), top-1 agreement, student p(token).
+    ``t_logp`` = teacher log-softmax rows (float), ``s_logits`` student logits rows, ``tokens`` the realised tokens."""
+    import torch
+
+    sp = torch.log_softmax(s_logits.float(), dim=-1)
+    kl = (t_logp.exp() * (t_logp - sp)).sum(-1)
+    top1 = t_logp.argmax(-1) == sp.argmax(-1)
+    p_tok = sp.gather(-1, tokens[:, None])[:, 0].exp()
+    return {"kl": kl, "top1": top1, "p_tok": p_tok}
+
+
+# ============================================================================================ map / file resolution
+def resolve_map(rc_name: str, store: str) -> dict[str, Any]:
+    """The canonically selected mapper of ``rc_name`` in ``store``: run config from <store>/runconfigs, mapper from
+    <store>/mappers (kvt.store.find with its MAPPER_ROOT pointed at that store for the call)."""
+    from kvt import store as kstore
+    from kvt.evaluate_benchmark import _LAMBDA, _STANDARDIZE
+    from kvt.runconfig import RunConfig
+
+    root = STORES[store]
+    rec_json = json.loads((root / "runconfigs" / f"{rc_name}.json").read_text())
+    rc = RunConfig.from_dict(rec_json)
+    if rc._preset:
+        raise ValueError(f"{rc_name}: preset-backed run configs are not expected here")
+    spec = rc.calibration_spec()
+    old = kstore.MAPPER_ROOT
+    kstore.MAPPER_ROOT = root / "mappers"
+    try:
+        rec = kstore.find(PREFILL, DECODE, lam=_LAMBDA, stride=spec.capture_stride, standardize=_STANDARDIZE,
+                          calib_key=spec.key(), method=rc.method, k=None)
+    finally:
+        kstore.MAPPER_ROOT = old
+    if rec is None:
+        raise FileNotFoundError(f"{rc_name}: no selected mapper under {root / 'mappers'}")
+    return {"rc": rc_name, "store": store, "slug": rc.slug(), "method": rc.method, "src": rec.path,
+            "digest": rec.digest, "sha256": rec.sha256}
+
+
+def _header(path: Path) -> dict:
+    with path.open() as f:
+        return json.loads(f.readline() or "{}")
+
+
+def stage(args: argparse.Namespace) -> None:
+    """Copy maps to MAP_DIR and the needed eval result files to OUT/results (serial; few big reads)."""
+    from kvt.mapper import load_mapper_artifact
+
+    MAP_DIR.mkdir(parents=True, exist_ok=True)
+    (OUT / "results").mkdir(parents=True, exist_ok=True)
+    maps_json = OUT / "maps.json"
+    maps = json.loads(maps_json.read_text()) if maps_json.exists() else {}
+    for rc, st in all_rcs().items():
+        if rc in maps and Path(maps[rc]["local"]).exists():
+            continue
+        info = resolve_map(rc, st)
+        dst = MAP_DIR / f"{rc}.safetensors"
+        t0 = time.time()
+        shutil.copyfile(info["src"], dst)
+        art = load_mapper_artifact(str(dst), device="cpu")
+        if art.digest() != info["digest"]:
+            raise ValueError(f"{rc}: staged digest {art.digest()} != store {info['digest']}")
+        info["local"] = str(dst)
+        maps[rc] = info
+        print(f"[stage] {rc} ({st}) {info['slug']}\n        <- {info['src']} ({dst.stat().st_size / 1e9:.2f} GB, "
+              f"{time.time() - t0:.0f}s)", flush=True)
+        maps_json.write_text(json.dumps(maps, indent=1))
+    # eval result files: 8B native (both stores have the shared native set; take the shared store's) + mapped arms
+    index = {}
+    for bench in ONPOLICY_BENCHES:
+        want = {"B": None, **{rc: maps[rc]["digest"] for rc in maps_for(bench).values()}}
+        for label, digest in want.items():
+            found = []
+            for st, root in STORES.items():
+                if label == "B":
+                    if st != "shared":
+                        continue
+                    d = root / "reason" / bench / "native" / DECODE
+                    cands = sorted(d.glob("full-*.jsonl")) if d.exists() else []
+                else:
+                    d = root / "reason" / bench / f"{PREFILL}-to-{DECODE}"
+                    cands = sorted(d.glob(f"A-_B@{label}-*.jsonl")) if d.exists() else []
+                for p in cands:
+                    if p.name.endswith(".scores.jsonl"):
+                        continue
+                    s = _header(p).get("settings", {})
+                    if s.get("seed") != 0 or (digest is not None and s.get("mapper_digest") != digest):
+                        print(f"[stage] skip {p} (seed {s.get('seed')}, digest {s.get('mapper_digest')})")
+                        continue
+                    found.append((st, p, s))
+            firsts = [f for f in found if "retry_of_max_new" not in f[2]]
+            retries = [f for f in found if "retry_of_max_new" in f[2]]
+            if len(firsts) != 1 or len(retries) > 1:
+                raise ValueError(f"{bench} {label}: expected 1 first-pass (+<=1 retry) file, got "
+                                 f"{[str(f[1]) for f in found]}")
+            entry = {}
+            for kind, (st, p, s) in [("first", firsts[0])] + ([("retry", retries[0])] if retries else []):
+                dst = OUT / "results" / bench / f"{label}.{kind}.jsonl"
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(p, dst)
+                sc = p.with_name(p.name[:-len(".jsonl")] + ".scores.jsonl")
+                if sc.exists():
+                    shutil.copyfile(sc, dst.with_name(dst.name[:-len(".jsonl")] + ".scores.jsonl"))
+                entry[kind] = {"src": str(p), "store": st, "settings": s}
+            index.setdefault(bench, {})[label] = entry
+            print(f"[stage] {bench} {label}: {[(k, v['src']) for k, v in entry.items()]}", flush=True)
+    (OUT / "results" / "index.json").write_text(json.dumps(index, indent=1))
+
+
+def load_maps(device: str, rcs: list[str]) -> dict[str, Any]:
+    from kvt.mapper import load_mapper_artifact
+
+    maps = json.loads((OUT / "maps.json").read_text())
+    out = {}
+    for rc in rcs:
+        art = load_mapper_artifact(maps[rc]["local"], device=device)
+        if art.digest() != maps[rc]["digest"]:
+            raise ValueError(f"{rc}: digest mismatch")
+        out[rc] = art
+    return out
+
+
+def eval_rows(bench: str, label: str, items_by_id: dict[str, Any]) -> dict[str, dict]:
+    """The eval's merged rows (first pass + budget retry) of arm ``label`` with re-extracted outcomes; DevEval pass@1
+    joined from the score files (by id + text sha256) when present."""
+    from kvt import reason as R
+
+    b = R.REASON_BENCHES[bench]
+    d = OUT / "results" / bench
+    first = R.read_results(d / f"{label}.first.jsonl", b, items_by_id)
+    retry_p = d / f"{label}.retry.jsonl"
+    rows = R.merge_retry(first, R.read_results(retry_p, b, items_by_id)) if retry_p.exists() else first
+    for kind in ("first", "retry"):
+        sc = d / f"{label}.{kind}.scores.jsonl"
+        if sc.exists():
+            for line in sc.read_text().splitlines():
+                r = json.loads(line)
+                row = rows.get(r.get("id"))
+                if row is not None and "pass" in r and \
+                        r.get("text_sha256") == hashlib.sha256(row["text"].encode()).hexdigest():
+                    row["pass"] = bool(r["pass"])
+    return rows
+
+
+# ============================================================================================ models + forwards
+class Models:
+    def __init__(self, device: str) -> None:
+        import torch
+
+        from kvt.modeling import QwenRotaryAdapter
+        from kvt.registry import load_model
+
+        self.device = device
+        b = load_model(DECODE, device=device, dtype="bfloat16")
+        a = load_model(PREFILL, device=device, dtype="bfloat16")
+        self.B, self.tok, self.A = b.model.eval(), b.tokenizer, a.model.eval()
+        self.trope, self.srope = QwenRotaryAdapter(self.B), QwenRotaryAdapter(self.A)
+        if self.B.config.vocab_size != self.A.config.vocab_size:
+            raise ValueError("vocab sizes differ")
+        self.stop = {self.tok.convert_tokens_to_ids("<|im_end|>"), self.tok.convert_tokens_to_ids("<|endoftext|>")}
+        torch.set_grad_enabled(False)
+
+
+class Capture:
+    """Forward hooks on the sampled layers: the attention module's (normed) input rows + RoPE cos/sin and the o_proj
+    input at absolute positions ``qpos`` (the forward's first input token sits at absolute position ``offset``)."""
+
+    def __init__(self, model: Any, layers: tuple[int, ...], qpos: Any, offset: int) -> None:
+        self.model, self.layers, self.rel = model, layers, qpos - offset
+        self.data: dict[int, dict[str, Any]] = {l: {} for l in layers}
+        self.handles: list[Any] = []
+
+    def __enter__(self) -> dict[int, dict[str, Any]]:
+        for l in self.layers:
+            attn = self.model.model.layers[l].self_attn
+
+            def pre(_m: Any, args: tuple, kwargs: dict, *, l: int = l) -> None:
+                hs = kwargs["hidden_states"] if "hidden_states" in kwargs else args[0]
+                cos, sin = kwargs["position_embeddings"]
+                self.data[l]["h"] = hs[0, self.rel].detach().clone()
+                self.data[l]["cos"] = cos[0, self.rel].detach().clone()
+                self.data[l]["sin"] = sin[0, self.rel].detach().clone()
+
+            def opre(_m: Any, args: tuple, *, l: int = l) -> None:
+                self.data[l]["o"] = args[0][0, self.rel].detach().float()
+
+            self.handles.append(attn.register_forward_pre_hook(pre, with_kwargs=True))
+            self.handles.append(attn.o_proj.register_forward_pre_hook(opre))
+        return self.data
+
+    def __exit__(self, *_: object) -> None:
+        for h in self.handles:
+            h.remove()
+
+
+def _legacy(cache: Any) -> list[tuple[Any, Any]]:
+    from kvt.cache_adapter import to_legacy_cache
+
+    return [(k, v) for k, v in to_legacy_cache(cache)]
+
+
+def run_full(model: Any, ids: list[int], keep: int, *, cap: tuple | None = None) -> tuple[Any, list, Any]:
+    """Model over the whole ``ids``: (logits of the last ``keep`` positions, legacy cache, captured)."""
+    import torch
+
+    from kvt.decode import model_device
+
+    x = torch.tensor([ids], device=model_device(model), dtype=torch.long)
+    if cap is not None:
+        with Capture(model, *cap) as data:
+            out = model(input_ids=x, use_cache=True, logits_to_keep=keep)
+    else:
+        data = None
+        out = model(input_ids=x, use_cache=True, logits_to_keep=keep)
+    return out.logits[0], _legacy(out.past_key_values), data
+
+
+def run_tail(model: Any, tail: list[int], prefix: list, *, cap: tuple | None = None) -> tuple[Any, list, Any]:
+    """Model decodes ``tail`` on a prefix legacy cache (kvt.decode.decode_boundary, the eval path; the prefix tensors are
+    not modified): (logits of every tail position, legacy cache of prefix + tail, captured)."""
+    import torch
+
+    from kvt.decode import decode_boundary, model_device
+
+    x = torch.tensor([tail], device=model_device(model), dtype=torch.long)
+    if cap is not None:
+        with Capture(model, *cap) as data:
+            out = decode_boundary(model, x, list(prefix))
+    else:
+        data = None
+        out = decode_boundary(model, x, list(prefix))
+    return out.logits[0], _legacy(out.past_key_values), data
+
+
+def bridged(m: Models, art: Any, ctx_ids: list[int]) -> list:
+    """A prefills the context, its cache is mapped into B (kvt.arm.bridge_cache, as kvt.task_stage2.student_rows)."""
+    import torch
+
+    from kvt.arm import bridge_cache
+    from kvt.decode import model_device
+
+    with torch.inference_mode():
+        c = m.A(input_ids=torch.tensor([ctx_ids], device=model_device(m.A), dtype=torch.long), use_cache=True,
+                logits_to_keep=1).past_key_values
+        out = list(bridge_cache(m.A, m.B, art, c, bridge="mapped", source_rope=m.srope, target_rope=m.trope))
+    del c
+    return out
+
+
+def native_prefix(m: Models, ctx_ids: list[int]) -> list:
+    from kvt.arm import native_prefix_cache
+    import torch
+
+    return list(native_prefix_cache(m.B, torch.tensor([ctx_ids], dtype=torch.long)))
+
+
+# ============================================================================================ items
+def bench_items(bench: str, n: int) -> list[Any]:
+    from kvt import reason as R
+    from kvt import reason_benches  # noqa: F401
+
+    src = "quality_d50q10_think" if bench == "quality_short" else bench
+    return R.REASON_BENCHES[src].load()[:n]
+
+
+def tf_items(m: Models, bench: str, n: int) -> tuple[list[Any], dict]:
+    """TraceItems (kvt.task_stage2) of the first ``n`` eval items with 8B's native response (merged eval rows)."""
+    from kvt import reason as R
+    from kvt.task_stage2 import TraceItem, build_trace_items
+
+    items = bench_items(bench, n)
+    if bench == "quality_short":
+        from kvt.benchmarks import get_specs, load_benchmark_rows
+        from kvt.benchmarks.spec import with_letter_options
+        from kvt.evaluate_benchmark import _split_tokens
+
+        spec = with_letter_options(get_specs(["quality_d50q10"])[0])
+        rows = {r.exact_id: r for r in load_benchmark_rows(spec, examples=500)}
+        out = []
+        for it in items:
+            row = rows[it.id]
+            ctx, tail = _split_tokens(m.tok, row)
+            letters = [m.tok.encode(c, add_special_tokens=False) for c in row.choices]
+            assert all(len(x) == 1 for x in letters), row.choices
+            # the response token (8B's letter) is set after the native forward (row q_len-1 does not depend on it)
+            out.append((TraceItem(id=it.id, doc_id=row.context[:64], ids=tuple(ctx + tail + [letters[0][0]]),
+                                  split=len(ctx), q_len=len(tail), t_len=1), [x[0] for x in letters], it))
+        return out, {"items": len(items), "used": len(out)}
+    b = R.REASON_BENCHES[bench]
+    rows = eval_rows(bench, "B", {it.id: it for it in items})
+    tis, info = build_trace_items(m.tok, items, rows, TRACE_TOKENS, thinking=b.thinking)
+    by_id = {it.id: it for it in items}
+    return [(ti, None, by_id[ti.id]) for ti in tis], {k: v for k, v in info.items() if k != "out_of_budget"} | \
+        {"out_of_budget": len(info["out_of_budget"])}
+
+
+# ============================================================================================ tf mode
+def sample_continuation(m: Models, prefix: list, last_tok: int, start_pos: int, item_id: str, n_tok: int
+                        ) -> list[int]:
+    """Sample ``n_tok`` tokens after ``prefix`` (legacy cache of positions [0, start_pos)) + ``last_tok`` at start_pos:
+    8B's plain-text continuation of the context, Qwen3 non-thinking sampling, special tokens banned, per-item stream."""
+    import torch
+
+    from kvt import reason as R
+    from kvt.cache_adapter import create_dynamic_cache
+
+    dev = m.device
+    cache = create_dynamic_cache(tuple((k.to(dev), v.to(dev)) for k, v in prefix))
+    u = R._uniforms(R.item_seed(0, item_id, "webcont"), n_tok)
+    special = int(min(m.stop))
+    out: list[int] = []
+    feed, pos = last_tok, start_pos
+    for i in range(n_tok):
+        p = torch.tensor([pos], device=dev)
+        o = m.B(input_ids=torch.tensor([[feed]], device=dev), past_key_values=cache, cache_position=p,
+                position_ids=p[None], use_cache=True)
+        cache = o.past_key_values
+        lg = o.logits[0, -1].float().clone()
+        lg[special:] = float("-inf")
+        feed = int(R._pick(lg[None], torch.tensor([u[i]], device=dev), R.SAMPLING_NOTHINK)[0, 0])
+        out.append(feed)
+        pos += 1
+    return out
+
+
+def tf_item(m: Models, arts: dict[str, Any], labels: dict[str, str], ti: Any, letters: list[int] | None, it: Any,
+            bench: str, doc_cache: dict) -> dict[str, Any]:
+    import numpy as np
+    import torch
+
+    from kvt import reason as R
+
+    t0 = time.time()
+    dev = m.device
+    ids = list(ti.ids)
+    split, q_len, t_len = ti.split, ti.q_len, ti.t_len
+    cont = len(ids) - split
+    rows = slice(q_len - 1, q_len - 1 + t_len)
+    qpos = torch.arange(split + q_len - 1, split + q_len - 1 + t_len, device=dev)
+    L = SAMPLED_LAYERS
+    rec: dict[str, Any] = {"id": ti.id, "doc_id": ti.doc_id, "split": split, "q_len": q_len, "t_len": t_len}
+    arr: dict[str, Any] = {}
+
+    # ---- native (teacher) over the whole item
+    logits, ncache, ncap = run_full(m.B, ids, cont, cap=(L, qpos, 0))
+    t_rows = logits[rows].float()
+    if letters is not None:  # quality_short: the response token = 8B's letter
+        best = letters[int(t_rows[0, letters].argmax())]
+        ids[-1] = best
+    toks = torch.tensor(ids[split + q_len: split + q_len + t_len], device=dev)
+    t_logp = torch.log_softmax(t_rows, dim=-1)
+    del logits, t_rows
+    ent = -(t_logp.exp() * t_logp).sum(-1)
+    arr["native_entropy"] = ent
+    arr["native_top1p"] = t_logp.max(-1).values.exp()
+    arr["native_p_tok"] = t_logp.gather(-1, toks[:, None])[:, 0].exp()
+    nat_top = t_logp.argmax(-1)
+    fl = copy_flags(ids, split, split + q_len, alt=nat_top.tolist())
+    for k, v in fl.items():
+        arr[f"flag_{k}"] = np.asarray(v[:t_len], dtype=bool)
+    if letters is not None:
+        arr["letter_set"] = np.asarray(letters)
+    qn = {l: queries(m.B.model.layers[l].self_attn, ncap[l]["h"], ncap[l]["cos"], ncap[l]["sin"]) for l in L}
+    on_cap = {l: ncap[l]["o"] for l in L}
+    del ncap
+    nK = {l: ncache[l][0][0] for l in range(len(ncache))}  # [Hk, T, d]
+    nV = {l: ncache[l][1][0] for l in range(len(ncache))}
+
+    # sanity (recorded): recomputed native attention output vs the captured o_proj input, first layer, first 64 rows
+    l0 = L[0]
+    _, o_chk = attend(qn[l0][:64], nK[l0], nV[l0], qpos[:64])
+    rec["recompute_err"] = float(((o_chk - on_cap[l0][:64]).norm(dim=-1) / on_cap[l0][:64].norm(dim=-1)).mean())
+
+    # ---- H3 "web" queries: 8B's plain-text continuation of the same context prefix (once per document)
+    web = doc_cache.get(("web", ti.doc_id, split))
+    if web is None and bench != "quality_short":
+        pre = [(k[:, :, :split - 1], v[:, :, :split - 1]) for k, v in ncache]
+        wtoks = sample_continuation(m, pre, ids[split - 1], split - 1, ti.id, WEB_TOKENS)
+        ctxpre = [(k[:, :, :split], v[:, :, :split]) for k, v in ncache]
+        wpos = torch.arange(split, split + len(wtoks), device=dev)  # each cont token's query predicts the next one
+        _, wcache, wcap = run_tail(m.B, wtoks, ctxpre, cap=(L, wpos, split))
+        web = {"toks": wtoks, "pos": wpos,
+               "q": {l: queries(m.B.model.layers[l].self_attn, wcap[l]["h"], wcap[l]["cos"], wcap[l]["sin"]) for l in L},
+               "K": {l: wcache[l][0][0] for l in L}, "V": {l: wcache[l][1][0] for l in L}}
+        del wcache, wcap, pre, ctxpre
+        for k in [k for k in doc_cache if k[0] == "web"]:
+            del doc_cache[k]
+        doc_cache[("web", ti.doc_id, split)] = web
+
+    # ---- arms on the split path: native_split (numerics floor) + every map
+    arm_specs = [("native_split", None)] + [(lab, rc) for lab, rc in labels.items()]
+    for lab, rc in arm_specs:
+        key = (lab, ti.doc_id, split, tuple(ids[:split][-16:]))
+        pref = doc_cache.get(key)
+        if pref is None:
+            for k in [k for k in doc_cache if k[0] == lab]:
+                del doc_cache[k]
+            pref = native_prefix(m, ids[:split]) if rc is None else bridged(m, arts[rc], ids[:split])
+            doc_cache[key] = pref
+        slog, mcache, mcap = run_tail(m.B, ids[split:], pref, cap=(L, qpos, split))
+        tm = token_metrics(t_logp, slog[rows], toks)
+        del slog
+        for k, v in tm.items():
+            arr[f"{lab}.{k}"] = v
+        # query-independent context K/V error, every layer
+        ke, kc, ve, vc = [], [], [], []
+        for l in range(len(pref)):
+            kn, km = nK[l][:, :split].float(), pref[l][0][0].float()
+            vn, vm = nV[l][:, :split].float(), pref[l][1][0].float()
+            ke.append(float((km - kn).norm() / kn.norm()))
+            kc.append(float(torch.nn.functional.cosine_similarity(km, kn, dim=-1).mean()))
+            ve.append(float((vm - vn).norm() / vn.norm()))
+            vc.append(float(torch.nn.functional.cosine_similarity(vm, vn, dim=-1).mean()))
+        rec[f"{lab}.kv"] = {"k_rel": ke, "k_cos": kc, "v_rel": ve, "v_cos": vc}
+        # attention metrics on the sampled layers
+        for li, l in enumerate(L):
+            attn = m.B.model.layers[l].self_attn
+            qm = queries(attn, mcap[l]["h"], mcap[l]["cos"], mcap[l]["sin"])
+            mK, mV = mcache[l][0][0], mcache[l][1][0]
+            iK = torch.cat([pref[l][0][0], nK[l][:, split:]], dim=1)
+            iV = torch.cat([pref[l][1][0], nV[l][:, split:]], dim=1)
+            dK = pref[l][0][0] - nK[l][:, :split]
+            acc: dict[str, list] = {}
+            for s in range(0, t_len, 128):
+                e = min(t_len, s + 128)
+                pn, on = attend(qn[l][s:e], nK[l], nV[l], qpos[s:e])
+                pm, om = attend(qm[s:e], mK, mV, qpos[s:e])
+                for k, v in compare_attn(pn, on, pm, om, split).items():
+                    acc.setdefault(f"sys_{k}", []).append(v)
+                del pm, om
+                pi, oi = attend(qn[l][s:e], iK, iV, qpos[s:e])
+                for k, v in compare_attn(pn, on, pi, oi, split).items():
+                    if k != "mass_n":
+                        acc.setdefault(f"iso_{k}", []).append(v)
+                for k, v in logit_error(qn[l][s:e], dK, pn, split).items():
+                    acc.setdefault(f"iso_{k}", []).append(v)
+                del pn, on, pi, oi
+            for k, v in acc.items():
+                arr.setdefault(f"{lab}.{k}", torch.zeros(len(L), t_len, device=dev))[li] = torch.cat(v)
+            if lab == "native_split" and li == 0:  # sanity: recomputed mapped-run output vs its captured o_proj input
+                _, o2 = attend(qm[:64], mK, mV, qpos[:64])
+                rec["recompute_err_split"] = float(((o2 - mcap[l]["o"][:64]).norm(dim=-1)
+                                                    / mcap[l]["o"][:64].norm(dim=-1)).mean())
+            # H3 web queries (iso only): native web queries on [mapped ctx ; native web tail] vs native
+            if web is not None:
+                wK, wV = web["K"][l], web["V"][l]
+                wiK = torch.cat([pref[l][0][0], wK[:, split:]], dim=1)
+                wiV = torch.cat([pref[l][1][0], wV[:, split:]], dim=1)
+                pn, on = attend(web["q"][l], wK, wV, web["pos"])
+                pi, oi = attend(web["q"][l], wiK, wiV, web["pos"])
+                res = compare_attn(pn, on, pi, oi, split)
+                res.update(logit_error(web["q"][l], dK, pn, split))
+                for k, v in res.items():
+                    arr.setdefault(f"{lab}.web_{k}", torch.zeros(len(L), len(web["toks"]), device=dev))[li] = v
+                del pn, on, pi, oi
+        for k in ("sys_mass_n", "web_mass_n"):  # native's own context mass: keep once (from native_split's pass)
+            if f"{lab}.{k}" in arr:
+                v = arr.pop(f"{lab}.{k}")
+                if lab == "native_split":
+                    arr[f"native.{k}"] = v
+        del mcache, mcap
+    del ncache, nK, nV
+
+    # ---- 1.7B natively over the whole item; 8B with the context absent
+    alog, _, _ = run_full(m.A, ids, cont)
+    for k, v in token_metrics(t_logp, alog[rows], toks).items():
+        arr[f"A.{k}"] = v
+    del alog
+    if bench == "quality_short":
+        q_ids = ids[split:split + q_len]  # the letters tail alone (context absent)
+        qsplit = 0
+    else:
+        q_ids, qsplit = R.build_ids(m.tok, it, with_context=False, thinking=R.REASON_BENCHES[bench].thinking)
+    qfull = list(q_ids) + ids[split + q_len:]
+    qlog, _, _ = run_full(m.B, qfull, t_len + 1)
+    for k, v in token_metrics(t_logp, qlog[:t_len], toks).items():
+        arr[f"Bq.{k}"] = v
+    del qlog
+    rec["web_tokens"] = len(web["toks"]) if web is not None else 0
+    rec["seconds"] = round(time.time() - t0, 1)
+    out = {k: (v.detach().float().cpu().numpy() if hasattr(v, "detach") else v) for k, v in arr.items()}
+    for k in list(out):
+        if out[k].dtype == np.float64:
+            out[k] = out[k].astype(np.float32)
+    return {"rec": rec, "arr": out}
+
+
+def tf(args: argparse.Namespace) -> None:
+    import numpy as np
+    import torch
+
+    m = Models(args.device)
+    labels = maps_for(args.bench)
+    arts = load_maps(args.device, sorted(set(labels.values())))
+    items, info = tf_items(m, args.bench, args.n)
+    od = OUT / "tf" / args.bench
+    od.mkdir(parents=True, exist_ok=True)
+    (od / "info.json").write_text(json.dumps({"info": info, "labels": labels, "layers": SAMPLED_LAYERS}, indent=1))
+    doc_cache: dict = {}
+    todo = items[:args.smoke] if args.smoke else items
+    for j, (ti, letters, it) in enumerate(todo):
+        path = od / f"{j:03d}.npz"
+        if path.exists() and not args.smoke:
+            continue
+        res = tf_item(m, arts, labels, ti, letters, it, args.bench, doc_cache)
+        if args.check_tracekl:
+            from kvt.task_stage2 import TraceKL
+
+            tk = TraceKL(m.A, m.B, [ti])
+            for lab, rc in labels.items():
+                ref = tk.item_kl(arts[rc], 0)
+                mine = float(np.mean(res["arr"][f"{lab}.kl"]))
+                res["rec"][f"tracekl.{lab}"] = [ref, mine]
+                print(f"  TraceKL check {lab}: TraceKL {ref:.6f} mine {mine:.6f}", flush=True)
+        np.savez_compressed(path, **res["arr"])
+        (od / f"{j:03d}.json").write_text(json.dumps(res["rec"]))
+        a = res["arr"]
+        print(f"[tf] {args.bench} {j} {ti.id[:40]} split {ti.split} t {ti.t_len}: " + " ".join(
+            f"{lab} {a[f'{lab}.kl'].mean():.3f}" for lab in ["native_split", *labels, "A", "Bq"]) +
+            f" | recompute {res['rec']['recompute_err']:.4f} {res['rec'].get('recompute_err_split', -1):.4f} "
+            f"| {res['rec']['seconds']}s, peak {torch.cuda.max_memory_allocated() / 1e9:.0f} GB", flush=True)
+        torch.cuda.empty_cache()
+
+
+# ============================================================================================ on-policy mode
+def onpolicy_traj(m: Models, art: Any | None, ids: list[int], split: int, q_len: int, doc_cache: dict, label: str
+                  ) -> dict[str, Any]:
+    """Teacher-force one trajectory (ids = prompt + trajectory) through native 8B (prefix cache + tail, as the native
+    eval arm) and, for a mapped arm, through its mapped cache. Per trajectory token."""
+    import numpy as np
+    import torch
+
+    dev = m.device
+    n = len(ids) - split - q_len
+    rows = slice(q_len - 1, q_len - 1 + n)
+    toks = torch.tensor(ids[split + q_len:], device=dev)
+    out: dict[str, Any] = {}
+    for kind in (("native", None),) + ((("mapped", art),) if art is not None else ()):
+        key = (kind[0], label, tuple(ids[:split][-16:]), split)
+        pref = doc_cache.get(key)
+        if pref is None:
+            for k in [k for k in doc_cache if k[0] == kind[0]]:
+                del doc_cache[k]
+            pref = native_prefix(m, ids[:split]) if kind[1] is None else bridged(m, kind[1], ids[:split])
+            doc_cache[key] = pref
+        lg, _, _ = run_tail(m.B, ids[split:], pref)
+        out[kind[0]] = lg[rows]
+        del lg
+    res: dict[str, list] = {}
+    for s in range(0, n, 1024):
+        e = min(n, s + 1024)
+        tl = torch.log_softmax(out["native"][s:e].float(), dim=-1)
+        res.setdefault("nat_logp", []).append(tl.gather(-1, toks[s:e, None])[:, 0])
+        res.setdefault("nat_entropy", []).append(-(tl.exp() * tl).sum(-1))
+        res.setdefault("nat_top", []).append(tl.argmax(-1))
+        if "mapped" in out:
+            sl = torch.log_softmax(out["mapped"][s:e].float(), dim=-1)
+            res.setdefault("map_logp", []).append(sl.gather(-1, toks[s:e, None])[:, 0])
+            res.setdefault("kl", []).append((tl.exp() * (tl - sl)).sum(-1))
+            del sl
+        del tl
+    arr = {k: torch.cat(v).cpu().numpy() for k, v in res.items()}
+    fl = copy_flags(ids, split, split + q_len, alt=arr["nat_top"].tolist())
+    for k, v in fl.items():
+        arr[f"flag_{k}"] = np.asarray(v[:n], dtype=bool)
+    return arr
+
+
+def onpolicy(args: argparse.Namespace) -> None:
+    import numpy as np
+    import torch
+
+    from kvt import reason as R
+    from kvt.task_stage2 import response_text
+
+    m = Models(args.device)
+    b = R.REASON_BENCHES[args.bench]
+    items = R.REASON_BENCHES[args.bench].load()
+    by_id = {it.id: it for it in items}
+    labels = {"B": None, **maps_for(args.bench)}
+    if args.labels:
+        labels = {k: v for k, v in labels.items() if k in args.labels}
+    arts = load_maps(args.device, sorted({rc for rc in labels.values() if rc}))
+    for lab, rc in labels.items():
+        od = OUT / "onpolicy" / args.bench / lab
+        od.mkdir(parents=True, exist_ok=True)
+        rows = eval_rows(args.bench, "B" if rc is None else rc, by_id)
+        order = [it for it in items if it.id in rows][:args.n] if args.n else [it for it in items if it.id in rows]
+        if args.smoke:
+            order = order[:args.smoke]
+        meta_path = od / "meta.jsonl"
+        done = set()
+        if meta_path.exists() and not args.smoke:
+            done = {json.loads(x)["id"] for x in meta_path.read_text().splitlines()}
+        doc_cache: dict = {}
+        t0 = time.time()
+        for j, it in enumerate(order):
+            if it.id in done:
+                continue
+            row = rows[it.id]
+            text = row["text"] if b.thinking else response_text(row["text"])
+            traj = m.tok.encode(text, add_special_tokens=False)
+            if args.max_tokens:
+                traj = traj[:args.max_tokens]
+            ids, split = R.build_ids(m.tok, it, thinking=b.thinking)
+            q_len = len(ids) - split
+            if not traj:
+                continue
+            arr = onpolicy_traj(m, arts[rc] if rc else None, ids + traj, split, q_len, doc_cache, lab)
+            np.savez_compressed(od / f"{hashlib.sha1(it.id.encode()).hexdigest()[:16]}.npz", **arr)
+            meta = {"id": it.id, "doc": it.meta.get("doc_id", it.context[:64]), "split": split, "q_len": q_len,
+                    "n": len(traj), "outcome": row.get("outcome"), "correct": row.get("correct"),
+                    "pass": row.get("pass"), "looped": row.get("looped"), "finished": row.get("finished"),
+                    "retried": row.get("retried"), "gen_tokens": row.get("gen_tokens"),
+                    "file": hashlib.sha1(it.id.encode()).hexdigest()[:16]}
+            if not args.smoke:
+                with meta_path.open("a") as f:
+                    f.write(json.dumps(meta) + "\n")
+            if j % 10 == 0 or args.smoke:
+                p = np.exp(arr["nat_logp"])
+                print(f"[onpolicy] {args.bench} {lab} {j}/{len(order)} n {len(traj)} onset.01 {onset(p, .01)} "
+                      f"kl {arr['kl'].mean() if 'kl' in arr else float('nan'):.3f} outcome {row.get('outcome')} "
+                      f"({time.time() - t0:.0f}s, peak {torch.cuda.max_memory_allocated() / 1e9:.0f} GB)", flush=True)
+        torch.cuda.empty_cache()
+
+
+# ============================================================================================ re-anchor mode
+def reanchor(args: argparse.Namespace) -> None:
+    import numpy as np
+    import torch
+
+    from kvt import arm as arm_mod
+    from kvt import reason as R
+
+    bench = args.bench
+    b = R.REASON_BENCHES[bench]
+    items = b.load()
+    by_id = {it.id: it for it in items}
+    m = Models(args.device)
+    labels = {k: v for k, v in maps_for(bench).items() if k in args.labels}
+    arts = load_maps(args.device, sorted(set(labels.values())))
+    od = OUT / "reanchor" / bench
+    od.mkdir(parents=True, exist_ok=True)
+    for lab, rc in labels.items():
+        meta = [json.loads(x) for x in (OUT / "onpolicy" / bench / lab / "meta.jsonl").read_text().splitlines()]
+        sel = []
+        for mt in meta:
+            if mt["outcome"] == "correct":
+                continue
+            arr = np.load(OUT / "onpolicy" / bench / lab / f"{mt['file']}.npz")
+            o = onset(np.exp(arr["nat_logp"]), args.thr)
+            if o >= 0:
+                sel.append((mt, o))
+        sel = sel[:args.per_map]
+        print(f"[reanchor] {bench} {lab}: {len(sel)} failed trajectories with an onset (thr {args.thr})", flush=True)
+        path = od / f"{lab}.jsonl"
+        have = {(r["id"], r["cache"]) for r in map(json.loads, path.read_text().splitlines())} if path.exists() else set()
+        rows = eval_rows(bench, rc, by_id)
+        for cache_kind in ("native", "mapped"):
+            todo = [(mt, o) for mt, o in sel if (mt["id"], cache_kind) not in have]
+            if not todo:
+                continue
+            prepared = []
+            for mt, o in todo:
+                it = by_id[mt["id"]]
+                traj = m.tok.encode(rows[it.id]["text"], add_special_tokens=False)
+                ids, split = R.build_ids(m.tok, it, thinking=b.thinking)
+                prefix = traj[:o]
+                budget = min(8192, R.CONTEXT_CAP - len(ids)) - len(prefix)
+                prepared.append((it, ids, split, prefix, o, budget))
+
+            def start(ids: list[int], split: int, prefix: list[int], kind: str = cache_kind) -> tuple[Any, Any]:
+                t = torch.tensor([ids[:split]], dtype=torch.long)
+                if kind == "native":
+                    c = arm_mod.native_prefix_cache(m.B, t)
+                else:
+                    c = arm_mod.bridged_prefix_cache(m.A, m.B, arts[rc], t, bridge="mapped", source_rope=m.srope,
+                                                     target_rope=m.trope)
+                res = arm_mod.run_on_prefix(m.B, torch.tensor([ids[split:] + prefix], dtype=torch.long), c)
+                return res.logits[0], res.cache
+
+            out_rows = []
+
+            def done(job: Any, g: list[int], fin: bool) -> None:
+                it, ids, split, prefix, o, budget = job.key
+                full = prefix + g
+                text = m.tok.decode(full, skip_special_tokens=False)
+                pred = b.extract(R.final_part(text)) if fin else None
+                r = {"id": it.id, "map": lab, "cache": cache_kind, "onset": o, "prefix_tokens": len(prefix),
+                     "gen_tokens": len(g), "finished": fin, "pred": pred, "gold": it.answer,
+                     "looped": (not fin) and R.is_looping(g)}
+                r["outcome"] = R.outcome({**r, "correct": bool(fin and b.check(pred, it))})
+                r["correct"] = r["outcome"] == "correct"
+                r["orig_outcome"] = rows[it.id]["outcome"]
+                out_rows.append(r)
+                with path.open("a") as f:
+                    f.write(json.dumps(r) + "\n")
+
+            jobs = (R.GenJob(key=p, seed=R.item_seed(0, p[0].id, "reanchor"), length=len(p[1]) + len(p[3]),
+                             budget=p[5], start=lambda p=p: start(p[1], p[2], p[3])) for p in prepared)
+            mx = max(len(p[1]) + len(p[3]) + p[5] for p in prepared)
+            st = R.generate(m.B, jobs, slots=min(args.slots, len(prepared)), cache_len=R.cache_len(mx, 0),
+                            stop_ids=m.stop, on_done=done, compiled=False,
+                            sampling=None if b.thinking else R.SAMPLING_NOTHINK, label=f"reanchor {lab} {cache_kind}")
+            acc = np.mean([r["correct"] for r in out_rows]) if out_rows else float("nan")
+            print(f"[reanchor] {lab} {cache_kind}: {len(out_rows)} items, solved {acc:.3f} ({st['wall_s']:.0f}s)",
+                  flush=True)
+            torch.cuda.empty_cache()
+
+
+# ============================================================================================ CLI
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="mode", required=True)
+    sub.add_parser("stage")
+    p = sub.add_parser("tf")
+    p.add_argument("--bench", required=True, choices=TF_BENCHES)
+    p.add_argument("--n", type=int, default=50)
+    p.add_argument("--smoke", type=int, default=0)
+    p.add_argument("--check-tracekl", action="store_true")
+    p.add_argument("--device", default="cuda:0")
+    p = sub.add_parser("onpolicy")
+    p.add_argument("--bench", required=True, choices=ONPOLICY_BENCHES)
+    p.add_argument("--n", type=int, default=0, help="first N eval items (0 = every item with a row)")
+    p.add_argument("--labels", nargs="*", default=None)
+    p.add_argument("--max-tokens", type=int, default=0)
+    p.add_argument("--smoke", type=int, default=0)
+    p.add_argument("--device", default="cuda:0")
+    p = sub.add_parser("reanchor")
+    p.add_argument("--bench", default="zebralogic")
+    p.add_argument("--labels", nargs="*", default=["kvlingo_old", "reason_nat4k", "fineweb1k"])
+    p.add_argument("--per-map", type=int, default=40)
+    p.add_argument("--thr", type=float, default=0.01)
+    p.add_argument("--slots", type=int, default=32)
+    p.add_argument("--device", default="cuda:0")
+    p = sub.add_parser("summarize")
+    p.add_argument("--plots", default="plots")
+    args = ap.parse_args(argv)
+    if args.mode == "stage":
+        stage(args)
+    elif args.mode == "tf":
+        tf(args)
+    elif args.mode == "onpolicy":
+        onpolicy(args)
+    elif args.mode == "reanchor":
+        reanchor(args)
+    else:
+        from why_long_summary import summarize  # tools/why_long_summary.py
+
+        summarize(args)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
