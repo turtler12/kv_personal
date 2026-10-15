@@ -117,9 +117,21 @@ class DistillConfig:
     # trace_tokens trace tokens, early stopping by the val-item trace KL)
     data: str = "corpus"
     trace_tokens: int = 0
+    # Mixed mapped-prefix lengths (corpus mode): () = every doc's prefix is distill_seq_len - continuation_len (the
+    # historical single length). (P1, P2, ...) = doc i (train and held-out, each in its own order) is truncated to
+    # P[i % len(P)] + continuation_len tokens: the same drawn docs, a balanced deterministic mix of prefix lengths, the
+    # same supervised span after every prefix. distill_seq_len must be >= max(P) + continuation_len.
+    prefix_mix: tuple[int, ...] = ()
 
     def __post_init__(self) -> None:
         from .calibration import DOC_OVERLAP
+
+        if self.prefix_mix:
+            if any(int(p) < 1 for p in self.prefix_mix):
+                raise ValueError(f"DistillConfig: prefix_mix lengths must be >= 1, got {self.prefix_mix}")
+            if max(self.prefix_mix) + self.continuation_len > self.distill_seq_len:
+                raise ValueError(f"DistillConfig: max(prefix_mix) + continuation_len = "
+                                 f"{max(self.prefix_mix) + self.continuation_len} > distill_seq_len {self.distill_seq_len}")
         from .early_stop import validate
 
         if self.doc_overlap not in DOC_OVERLAP:
@@ -915,10 +927,14 @@ def distill_artifact(
         dataset=stream, draw_length=cfg.distill_draw_len, heldout_first=True, overlap=cfg.doc_overlap)
     if cfg.max_train_docs is not None:
         train_docs = train_docs[: cfg.max_train_docs]
+    if cfg.prefix_mix:  # doc i -> prefix_mix[i % n] + continuation tokens (train and held-out each in their own order)
+        mix = [int(p) for p in cfg.prefix_mix]
+        train_docs = [d[: mix[i % len(mix)] + cont_len] for i, d in enumerate(train_docs)]
+        heldout_docs = [d[: mix[i % len(mix)] + cont_len] for i, d in enumerate(heldout_docs)]
     n_train = len(train_docs)
     if n_train == 0:
         raise ValueError("no distill training docs after the disjoint split; raise distill_docs")
-    seq = len(train_docs[0])
+    seq = min(len(d) for d in train_docs)
     if cont_len >= seq:
         raise ValueError(f"continuation_len {cont_len} must be < doc length {seq}")
 
@@ -980,10 +996,12 @@ def distill_artifact(
             if eval_batch <= 1:
                 kls = [_doc_kl(all_docs[n_train + j], n_train + j, pure_kl=True) for j in range(len(heldout_docs))]
             else:  # KVT_DISTILL_EVAL_BATCH held-out docs per forward
-                kls = []
-                for c0 in range(0, len(heldout_docs), eval_batch):
-                    ids = list(range(n_train + c0, n_train + min(len(heldout_docs), c0 + eval_batch)))
-                    kls += objective.loss_many([all_docs[i] for i in ids], ids, pure_kl=True)
+                order = sorted(range(n_train, len(all_docs)), key=lambda i: len(all_docs[i]))  # equal-length chunks
+                got = {}
+                for c0 in range(0, len(order), eval_batch):
+                    ids = order[c0:c0 + eval_batch]
+                    got.update(zip(ids, objective.loss_many([all_docs[i] for i in ids], ids, pure_kl=True)))
+                kls = [got[i] for i in range(n_train, len(all_docs))]  # held-out order (float sum order unchanged)
             vals = torch.stack([v.reshape(()) for v in kls]).tolist()
         if "layer" in terms_log:
             terms_log["layer"] /= len(heldout_docs)
@@ -1076,6 +1094,7 @@ def distill_artifact(
                 loss.backward()
         else:  # KVT_DISTILL_BATCH docs per forward (float-tolerance equal to the per-doc path)
             idx = [(step * cfg.eff_batch + j) % n_train for j in range(cfg.eff_batch)]
+            idx.sort(key=lambda i: len(train_docs[i]))  # equal-length chunks (mixed prefixes); the sum is order-free
             for c0 in range(0, len(idx), train_batch):
                 chunk = idx[c0:c0 + train_batch]
                 losses = objective.loss_many([train_docs[i] for i in chunk], chunk)
