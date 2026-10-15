@@ -22,7 +22,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import re
 import subprocess
 import sys
 import time
@@ -71,12 +70,15 @@ def main(argv: list[str] | None = None) -> int:
                 print(proc.stdout[-4000:], proc.stderr[-4000:], sep="\n", flush=True)
                 print(f"[anchor] FAIL {bench} m={m} after {minutes:.1f} min", flush=True)
                 return 1
-            run_dir = re.search(r"wrote (\S+)/result\.json", proc.stdout)
-            if not run_dir:
+            payload = None
+            for line in reversed(proc.stdout.strip().splitlines()):
+                if line.startswith("{"):  # --json prints the report as the last JSON line
+                    payload = json.loads(line)
+                    break
+            if payload is None:
                 print(proc.stdout[-4000:], flush=True)
-                print(f"[anchor] FAIL {bench} m={m}: no result.json path in output", flush=True)
+                print(f"[anchor] FAIL {bench} m={m}: no JSON report in output", flush=True)
                 return 1
-            payload = json.loads((Path(run_dir.group(1)) / "result.json").read_text())
             payload["anchor_tail"] = m
             payload["wall_minutes"] = round(minutes, 2)
             dest.write_text(json.dumps(payload, sort_keys=True))
