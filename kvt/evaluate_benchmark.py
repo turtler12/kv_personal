@@ -305,7 +305,8 @@ def _native_result(
     return _score(model, tokenizer, row, logits, cache)
 
 
-def split_ctx_window(ctx_ids: list[int], tail_ids: list[int], *, window: int, sink: int) -> tuple[int, list[int], list[int]]:
+def split_ctx_window(ctx_ids: list[int], tail_ids: list[int], *, window: int, sink: int,
+                     window_frac: float = 0.0) -> tuple[int, list[int], list[int]]:
     """ctx-split hand-off with a native recent window (the anchor/refresh-tail recompute arm).
 
     ``window=m``: A prefills only context[: L-m]; B natively recomputes the LAST m context tokens
@@ -314,8 +315,16 @@ def split_ctx_window(ctx_ids: list[int], tail_ids: list[int], *, window: int, si
     splice needs its [0, sink) positions to come from the mapped prefix). Returns
     (effective_window, A's prefix ids, B's tokens = recomputed context tail + question).
     ``window=0`` is the plain ctx split: (0, ctx_ids, tail_ids).
+
+    ``window_frac=f`` (exclusive with ``window``): per-document window ``m = int(L * f)`` where
+    L = len(ctx_ids), then the same clamp. ``f=0.5`` recomputes half the context; ``f=1.0`` asks
+    for L and clamps to L-1 = recompute everything B can (A keeps one bridged token).
     """
 
+    if window_frac:
+        if window:
+            raise ValueError("window and window_frac are mutually exclusive")
+        window = int(len(ctx_ids) * window_frac)
     w = min(window, len(ctx_ids) - max(sink, 1)) if window else 0
     if w <= 0:
         return 0, ctx_ids, tail_ids
@@ -325,7 +334,7 @@ def split_ctx_window(ctx_ids: list[int], tail_ids: list[int], *, window: int, si
 def _transfer_split_result(
     pmodel: Any, dmodel: Any, dtok: Any, artifact: Any, row: BenchmarkRow, prefixes: _PrefixCache,
     *, split: str, bridge: str, srope: Any, trope: Any, sink: int = 0, window: int = 0,
-    key_renorm: bool = False, head_norm_stats: Any | None = None,
+    window_frac: float = 0.0, key_renorm: bool = False, head_norm_stats: Any | None = None,
     lat: dict[str, float] | None = None,
 ) -> dict[str, Any]:
     """A->B on a split row with the context prefill amortized across the document's questions.
@@ -355,7 +364,8 @@ def _transfer_split_result(
                                     head_norm_stats=head_norm_stats)
 
     if split == "ctx":
-        w, pre_ids, b_ids = split_ctx_window(ctx_ids, tail_ids, window=window, sink=sink)
+        w, pre_ids, b_ids = split_ctx_window(ctx_ids, tail_ids, window=window, sink=sink,
+                                             window_frac=window_frac)
         a_pre = prefixes.get(row.context, f"A:-{w}" if w else "A", lambda: _prefill(pmodel, pre_ids), lat)
 
         def _anchored() -> tuple:
@@ -393,6 +403,7 @@ def evaluate_benchmark(
     option_format: str = "text",
     native_sink: int = 0,
     native_window: int = 0,
+    native_window_frac: float = 0.0,
     calibration: str,
     key_renorm: bool = False,
     head_norm_stats: str | None = None,
@@ -431,7 +442,10 @@ def evaluate_benchmark(
         at = f"@file:{mapper_file}"
     if k is not None:  # a specific cached k instead of the NRMSE-selected one: own arm labels
         at += f"@k{k}"
+    if native_window and native_window_frac:
+        raise ValueError("--native-window and --native-window-frac are mutually exclusive")
     anchors = ([f"sink{native_sink}"] * bool(native_sink) + [f"win{native_window}"] * bool(native_window)
+               + [f"winf{native_window_frac:g}"] * bool(native_window_frac)
                + ["kn"] * bool(key_renorm))
     hnm_stats = None
     if head_norm_stats:  # per-head RMS matching stats (tools/capture_headnorm.py JSON); the arm label
@@ -639,6 +653,7 @@ def evaluate_benchmark(
                                 split=split, bridge=bridge, srope=srope, trope=trope,
                                 sink=native_sink if split == "ctx" else 0,
                                 window=native_window if split == "ctx" else 0,
+                                window_frac=native_window_frac if split == "ctx" else 0.0,
                                 key_renorm=key_renorm,
                                 head_norm_stats=hnm_stats if split == "ctx" else None, lat=lat,
                             )

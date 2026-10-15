@@ -37,8 +37,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--decode", required=True)
     ap.add_argument("--run-config", required=True, help="typed RunConfig JSON (e.g. sweeps/1015v_nu4.json)")
     ap.add_argument("--benchmarks", nargs="+", required=True)
-    ap.add_argument("--anchor-tails", type=int, nargs="+", required=True,
+    ap.add_argument("--anchor-tails", type=int, nargs="+", default=[],
                     help="m values; m=0 = plain ctx baseline (gate)")
+    ap.add_argument("--anchor-fracs", type=float, nargs="*", default=[],
+                    help="fractional arms: per-document m=int(L*frac), clamped to L-1 "
+                         "(0.5 = half the context, 1.0 = recompute everything = native-equivalent sanity)")
     ap.add_argument("--examples", type=int, default=150)
     ap.add_argument("--option-format", default="letters")
     ap.add_argument("--device", default="cuda:3")
@@ -50,9 +53,14 @@ def main(argv: list[str] | None = None) -> int:
     out_dir = Path(a.out_dir).expanduser()
     out_dir.mkdir(parents=True, exist_ok=True)
     summary: list[dict] = []
+    arms: list[tuple[str, list[str]]] = (
+        [(f"m{m}", ["--native-window", str(m)] if m else []) for m in a.anchor_tails]
+        + [(f"f{f:g}", ["--native-window-frac", str(f)]) for f in a.anchor_fracs])
+    if not arms:
+        ap.error("need --anchor-tails and/or --anchor-fracs")
     for bench in a.benchmarks:
-        for m in a.anchor_tails:
-            dest = out_dir / f"anchor-{a.prefill}-{a.decode}-{bench}-m{m}.json"
+        for tag, win_flags in arms:
+            dest = out_dir / f"anchor-{a.prefill}-{a.decode}-{bench}-{tag}.json"
             if dest.exists():
                 print(f"[anchor] SKIP (exists) {dest}", flush=True)
                 summary.append(json.loads(dest.read_text()))
@@ -61,14 +69,14 @@ def main(argv: list[str] | None = None) -> int:
                    "--prefill", a.prefill, "--decode", a.decode, "--benchmarks", bench,
                    "--run-config", a.run_config, "--option-format", a.option_format,
                    "--transfer-split", "ctx", "--examples", str(a.examples), "--gpus", "1",
-                   *(["--native-window", str(m)] if m else []), *a.extra]
-            print(f"[anchor] RUN {bench} m={m}: {' '.join(cmd)}", flush=True)
+                   *win_flags, *a.extra]
+            print(f"[anchor] RUN {bench} {tag}: {' '.join(cmd)}", flush=True)
             t0 = time.time()
             proc = subprocess.run(cmd, cwd=str(REPO), capture_output=True, text=True)
             minutes = (time.time() - t0) / 60
             if proc.returncode != 0:
                 print(proc.stdout[-4000:], proc.stderr[-4000:], sep="\n", flush=True)
-                print(f"[anchor] FAIL {bench} m={m} after {minutes:.1f} min", flush=True)
+                print(f"[anchor] FAIL {bench} {tag} after {minutes:.1f} min", flush=True)
                 return 1
             payload = None
             for line in reversed(proc.stdout.strip().splitlines()):
@@ -77,12 +85,12 @@ def main(argv: list[str] | None = None) -> int:
                     break
             if payload is None:
                 print(proc.stdout[-4000:], flush=True)
-                print(f"[anchor] FAIL {bench} m={m}: no JSON report in output", flush=True)
+                print(f"[anchor] FAIL {bench} {tag}: no JSON report in output", flush=True)
                 return 1
-            payload["anchor_tail"] = m
+            payload["anchor_tail"] = tag
             payload["wall_minutes"] = round(minutes, 2)
             dest.write_text(json.dumps(payload, sort_keys=True))
-            print(f"[anchor] OK {bench} m={m} ({minutes:.1f} min) -> {dest}", flush=True)
+            print(f"[anchor] OK {bench} {tag} ({minutes:.1f} min) -> {dest}", flush=True)
             summary.append(payload)
 
     for payload in summary:

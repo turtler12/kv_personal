@@ -119,6 +119,9 @@ def build_parser() -> argparse.ArgumentParser:
                          help="ctx mode: B computes the first S context tokens natively (attention sink)")
     p_bench.add_argument("--native-window", type=int, default=0,
                          help="ctx mode: B natively processes the last W context tokens (earlier hand-off)")
+    p_bench.add_argument("--native-window-frac", type=float, default=0.0,
+                         help="ctx mode: per-document native window m=int(L*frac) of the L context tokens "
+                              "(clamped to L-1); 1.0 = recompute (almost) everything; arms get '+winf<frac>'")
     p_bench.add_argument("--calibration", default=None,
                          help="mapper calibration preset; non-default arms are labelled A->B...@<name>")
     p_bench.add_argument("--k", type=int, default=None,
@@ -485,6 +488,7 @@ def main(argv: list[str] | None = None) -> int:
             transfer_splits=("ctx", "full") if args.transfer_split == "both" else (args.transfer_split,),
             option_format=args.option_format,
             native_sink=args.native_sink, native_window=args.native_window,
+            native_window_frac=args.native_window_frac,
             calibration=args.calibration, key_renorm=args.key_renorm, head_norm_stats=args.head_norm_stats,
             k=args.k, latency=args.latency,
             map_method=args.map_method, fit_missing=args.fit_missing, mapper_file=args.mapper_file,

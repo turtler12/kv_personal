@@ -92,6 +92,21 @@ class TestSplitCtxWindow:
         assert len(pre) == 16
         assert pre + b == self.CTX + self.TAIL
 
+    def test_window_frac_half(self) -> None:
+        w, pre, b = split_ctx_window(self.CTX, self.TAIL, window=0, sink=0, window_frac=0.5)
+        assert w == len(self.CTX) // 2 == 25
+        assert pre + b == self.CTX + self.TAIL
+
+    def test_window_frac_one_clamps_to_l_minus_1(self) -> None:
+        w, pre, b = split_ctx_window(self.CTX, self.TAIL, window=0, sink=0, window_frac=1.0)
+        assert w == len(self.CTX) - 1
+        assert len(pre) == 1
+        assert pre + b == self.CTX + self.TAIL
+
+    def test_window_frac_exclusive_with_window(self) -> None:
+        with pytest.raises(ValueError):
+            split_ctx_window(self.CTX, self.TAIL, window=16, sink=0, window_frac=0.5)
+
 
 class TestHeadNormMatching:
     def test_stats_shape_and_value(self) -> None:
