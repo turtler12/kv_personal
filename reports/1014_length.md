@@ -79,7 +79,7 @@ Everything else = the common recipe. Same rows in every amR arm.
 | **amR_nat_sup1k** | 035ed1efe860 | first 1,024 tokens of 235B's response | 160/149 | .365 | 122 | .625 | .63 |
 | **amR_nat_natural4k** | 3ba4e6d11ff0 | 235B's whole response, cap 4,096 (reaches `</think>` + answer) | 160/154 | **.395** | 114 | **.70** | .61 |
 | **amR_nat_sup1k_policy** | 456e77983fa1 | first 1,024 tokens of **8B's own** thinking response (sampled after prompt + TAIL) | 160/159 | .36 | 125 | .64 | .65 |
-| amR_nat_natural4k_policy | 0e5719c23993 | 8B's own whole response (stops at `<|im_end|>`), cap 4,096 | — | queued | | | |
+| amR_nat_natural4k_policy | 0e5719c23993 | 8B's own whole response (stops at `<|im_end|>`), cap 4,096 (643 / 1,380 stopped, 737 hit the cap) | 160/134 | .33 | 126 | (running) | (running) |
 
 Paired contrasts (95% cluster CI; `*` excludes 0):
 
@@ -104,8 +104,36 @@ Read:
   failure mode (≈ 57% of puzzles run out of the 8,192-token budget; wrong answers are rare).
 - Long-context QA: reasoning chat does not hurt QuALITY (.70 at natural4k, tie with 1.7B) despite never seeing long
   prefixes; LongHealth stays ≈ .61–.65 (below 1.7B .74 for every generic map).
-- Remaining test under the user's rule: amR_natural4k_policy (8B's own whole response). If it also stays below 1.7B on
-  ZebraLogic, the generic investigation pauses (general chat `amC` not run: parked).
+- **Decision (user's rule): paused.** The last arm, amR_natural4k_policy (8B's own whole response), scored ZebraLogic
+  .33 (126/200 out of budget) — no better than the other reasoning-chat arms and far below 1.7B (.595). Neither
+  on-policy traces nor longer supervision makes generic reasoning data approach the task map (.79), so the generic
+  reasoning / chat investigation is paused; general chat (`amC`) was not run (the user expects chat to be further from
+  ZebraLogic than reasoning). The open generic question moves to **capacity** (§ Round 5).
+
+### Round 5: capacity (rank 16 → 256) — running
+
+The deployed map is linear per token: for each of 36 B layers and K / V, a dense 2,048 × 1,024 matrix
+W = W0 (closed-form ridge, full rank) + U V (U 2,048×r, V r×1,024, trained by KL; folded at the end). Mixtures of
+prefix lengths landed at the average of their components, which is what a capacity- or data-limited fit predicts.
+Design (reviewed): r 256 with the lr scaled to keep the update size (3e-4·√(16/256) = 7.5e-5) for 1k / 8k / the 1:1 mix,
+plus a data-matched r16 mix (2,560 docs × 320 steps, 1,280 per length = the specialists' count); ZebraLogic 200 +
+QuALITY-think 200 each. Read-out: the interaction (mix − mean of components) at r256 vs r16, and the 2×-data mix vs
+the r16 mix. Configs: `kvlingo_{mix1k8k,pre1k,pre8k}_sup1k_r256lr75` (rc-6bcf1c948367 / e6249f97cc0f / da53f62ceca0),
+`kvlingo_mix1k8k_sup1k_docs2x` (rc-3733e8dc5ee3).
+
+### Generation benchmarks with the new generic maps (QMSum key-fact recall, 274 queries / 34 meetings)
+
+| arm | recall | − 1.7B (paired, meeting-clustered 95% CI) |
+|---|---|---|
+| 1.7B / 8B / 8B without context | .322 / .395 / .110 | 8B − 1.7B **+.073 [+.044, +.101] \*** |
+| old generic KVLingo / HeteroFold / ridge | .272 / .260 / .165 | KVLingo **−.050 [−.080, −.019] \*** |
+| new generic: reasoning chat natural4k | .280 | **−.041 [−.065, −.016] \*** |
+| new generic: FineWeb mix 1k×3+8k | .294 | **−.028 [−.055, −.002] \*** |
+| task KVLingo (QMSum train items, 8B responses) | .344 | +.022 [−.007, +.050] (tie) |
+
+task − reasoning chat **+.064 [+.031, +.096] \***; FineWeb mix − old generic +.022 [−.001, +.045]. Every generic map is
+below 1.7B on summarization; the task map ties 1.7B. DevEval (pass@1, 500 items / 76 repos): 1.7B .274, 8B .380,
+8B without context .156, old generic KVLingo .218; task and new generic maps being scored.
 
 | other arms | status |
 |---|---|
