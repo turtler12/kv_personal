@@ -654,7 +654,8 @@ class DocObjective:
         _prefix, _cont, split = split_prefix_continuation(doc, cont_len)
         src_layers = self.source_layers(doc[:split])
         mapped = self.map_cache(src_layers, torch.arange(split, device=train_dev))
-        cache = prefix_cache([(k.to(tgt_dev), v.to(tgt_dev)) for k, v in mapped])
+        layer_devs = [next(l.parameters()).device for l in self.target_model.model.layers]
+        cache = prefix_cache([(k.to(layer_devs[i]), v.to(layer_devs[i])) for i, (k, v) in enumerate(mapped)])
         del mapped, src_layers  # still referenced by the cache / the map's checkpoints as needed
         cont_tokens = torch.tensor([doc[split:split + cont_len]], device=tgt_dev, dtype=torch.long)
         cont_positions = torch.arange(split, split + cont_len, device=tgt_dev)
