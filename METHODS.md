@@ -273,6 +273,15 @@ are unchanged (`:213-226`). It is never selected on eval benchmarks.
   `W0` frozen, `A ∈ R^{2048×16}` initialised `N(0, 0.02²)` and `B ∈ R^{16×1024}` initialised **0**. The scale is 1
   (`distill_alpha=None`) and the means stay frozen at 0 (`train_means=False`). That is 36 × 2 × 16 × (2048 + 1024)
   = **3,538,944** parameters, and all 72 adapters train **jointly**, because the loss runs through B's full forward.
+* **Non-linear option** (`adapter="mlp"`, DistillStage/DistillConfig field, default `"linear"`, hashed only when set;
+  slug `adapter:mlp`): the residual is `gelu(x U + b1) V` (exact erf GELU) instead of `x A B`, hidden width = `rank`,
+  `U ~ N(0, 0.02²)` (the same draw as `A`), `b1 = 0`, `V = 0` → training starts exactly at the ridge base. It cannot be
+  folded into `W`, so the artifact keeps `W0` in the head maps and carries `U, b1, V` per layer and kind
+  (`kvt.mapper.MlpResidual`, `TargetLayerMap.key_mlp / value_mlp`; safetensors `layer.<t>.<kind>.mlp.{up,bias,down}`);
+  `map_source_cache_to_target_cache` (every eval / reason / timing / select_k path) adds it, in the cache dtype. The
+  fit logs the pre-activation `z = x U + b1` on the held-out docs (std, fraction |z| > 1; metadata
+  `distill_mlp_z_init` / `distill_mlp_z_best`) — |z| ≪ 1 means GELU ≈ z/2, i.e. the residual is effectively linear.
+  First-step lr matching vs linear adapters: `tools/adapter_step_scale.py`.
 * **Per document** (`DocObjective.loss`, `kvt/distill.py:644-707`):
   1. Split the doc into prefix and continuation: `split = L − continuation` (`kvt/calibration.py:309-328`).
   2. A prefills `doc[:split]` with no grad. The keys are RoPE-stripped, and K/V are kept in bf16 (`:624-642`).

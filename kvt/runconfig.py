@@ -192,6 +192,9 @@ class DistillStage:
     # cache, no teacher; early stopping on the val CE)
     trace_target: str = "model"
     trace_loss: str = "kl"
+    # DistillConfig.adapter: "linear" (low-rank x A B, folded into W) | "mlp" (non-linear gelu(x U + b1) V residual,
+    # hidden width = rank, carried in the artifact; kvt.mapper.MlpResidual)
+    adapter: str = "linear"
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "prefix_mix", tuple(int(p) for p in self.prefix_mix))  # JSON lists -> tuple
@@ -199,6 +202,9 @@ class DistillStage:
                 (self.trace_target, self.trace_loss) != ("model", "kl") and self.data != "traces"):
             raise ValueError(f"DistillStage: trace_target {self.trace_target!r} / trace_loss {self.trace_loss!r} "
                              "(model|gold|8b_filt / kl|ce; data='traces' only)")
+        if self.adapter not in ("linear", "mlp") or (self.adapter == "mlp" and self.rank < 1):
+            raise ValueError(f"DistillStage: adapter must be 'linear' or 'mlp' (mlp: rank >= 1 = hidden width), got "
+                             f"{self.adapter!r} rank {self.rank}")
         if self.continuation_mode not in ("fixed", "natural") or self.chat_layout not in ("prompt", "transcript"):
             raise ValueError(f"DistillStage: continuation_mode {self.continuation_mode!r} / chat_layout "
                              f"{self.chat_layout!r} unknown")
@@ -237,8 +243,8 @@ class DistillStage:
         if self.data == "traces":
             s = (f"distill traces n{self.n_train}+{self.n_heldout}val T{self.trace_tokens} steps{self.steps}x"
                  f"{self.eff_batch} ({self.steps * self.eff_batch / max(1, self.n_train):.2f} passes/item) "
-                 f"rank{self.rank} loss:kl{self.loss_kl:g}" + (f" lr:{self.lr_schedule}" if self.lr_schedule != "cosine"
-                                                               else ""))
+                 f"rank{self.rank}" + (f" adapter:{self.adapter}" if self.adapter != "linear" else "")
+                 + f" loss:kl{self.loss_kl:g}" + (f" lr:{self.lr_schedule}" if self.lr_schedule != "cosine" else ""))
             if self.trace_target != "model":
                 s += f" targets:{self.trace_target}"
             if self.trace_loss != "kl":
@@ -247,7 +253,8 @@ class DistillStage:
         s = (f"distill n{self.n_train}+{self.n_heldout} L{self.context_len}"
              + (f" draw{self.draw_len}" if self.draw_len else "")
              + (f" prefixes{'+'.join(str(p) for p in self.prefix_mix)}" if self.prefix_mix else "")
-             + f" steps{self.steps} ({self.passes_per_doc:.1f} passes/doc) rank{self.rank} cont{self.continuation}"
+             + f" steps{self.steps} ({self.passes_per_doc:.1f} passes/doc) rank{self.rank}"
+             + (f" adapter:{self.adapter}" if self.adapter != "linear" else "") + f" cont{self.continuation}"
              + (f":{self.continuation_source}" if self.continuation_source != "next" else "")
              + (":natural" if self.continuation_mode != "fixed" else ""))
         if self.chat_data:  # e.g. "data:am-qwen3/chat" (prompt layout) / "data:am-qwen3/chat:transcript"
@@ -269,7 +276,8 @@ class DistillStage:
 # default, so a config with every one at its default hashes exactly as before they existed (like RunConfig.seed).
 _HASH_IF_SET = ("lr_schedule", "stopping", "es_patience", "es_min_delta", "es_eval_every", "es_continuation",
                 "doc_overlap", "warmup_frac", "data", "trace_tokens", "item_views",
-                "draw_len", "prefix_mix", "continuation_source", "chat_layout", "continuation_mode", "min_response", "trace_target", "trace_loss")  # warmup_frac, draw_len: CalibStage only (DistillStage's: no default, kept)
+                "draw_len", "prefix_mix", "continuation_source", "chat_layout", "continuation_mode", "min_response", "trace_target", "trace_loss",
+                "adapter")  # warmup_frac, draw_len: CalibStage only (DistillStage's: no default, kept)
 
 
 def _base_dict(base: BaseFit) -> dict[str, Any]:
@@ -482,7 +490,8 @@ class RunConfig:
                                   trace_tokens=d.trace_tokens, prefix_mix=tuple(d.prefix_mix),
                                   continuation_source=d.continuation_source, chat_layout=d.chat_layout,
                                   continuation_mode=d.continuation_mode, min_response=d.min_response,
-                                  trace_target=d.trace_target, trace_loss=d.trace_loss)
+                                  trace_target=d.trace_target, trace_loss=d.trace_loss,
+                                  adapter=d.adapter)
             else:
                 distill = base
         return attn, distill

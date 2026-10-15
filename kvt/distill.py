@@ -58,6 +58,12 @@ class DistillConfig:
     # LoRA-style scaling of the low-rank residual: W = W0 + (alpha / r) * A @ B (None = no scaling, the historical
     # behaviour). With alpha = r_ref the residual's effective step size stays that of rank r_ref as the rank grows.
     distill_alpha: float | None = None
+    # Adapter form. "linear" (historical): the low-rank residual x @ A @ B above, folded into W at save time.
+    # "mlp": a NON-linear per-token residual y = x @ W0 + gelu(x @ U + b1) @ V (exact erf GELU; hidden width =
+    # distill_rank; U ~ N(0, distill_init_std^2), b1 = 0, V = 0 -> training starts exactly at the ridge base). It cannot
+    # be folded, so the artifact carries U, b1, V per layer and kind (kvt.mapper.MlpResidual) and every apply path adds
+    # it. Needs distill_rank > 0 and no distill_alpha.
+    adapter: str = "linear"
     # Stage-2 (self-distillation) knobs. Scaled to MATCH the repo's frugal ridge/heterofold regime
     # (heterofold calibrates on 50 train + 25 held-out FineWeb docs, tail 64) -- NOT the paper's
     # 2000-doc / 5000-step chat-SFT regime. The loss, schedule, and no-bias map stay paper-faithful;
@@ -163,6 +169,11 @@ class DistillConfig:
     def __post_init__(self) -> None:
         from .calibration import DOC_OVERLAP
 
+        if self.adapter not in ("linear", "mlp"):
+            raise ValueError(f"DistillConfig: adapter must be 'linear' or 'mlp', got {self.adapter!r}")
+        if self.adapter == "mlp" and (int(self.distill_rank) < 1 or self.distill_alpha is not None):
+            raise ValueError("DistillConfig: adapter='mlp' needs distill_rank >= 1 (the hidden width) and no "
+                             "distill_alpha")
         if self.continuation_mode not in ("fixed", "natural"):
             raise ValueError(f"DistillConfig: continuation_mode must be 'fixed' or 'natural', got {self.continuation_mode!r}")
         if self.chat_layout not in ("prompt", "transcript"):
@@ -506,7 +517,8 @@ class PerLayerCapture:
 def init_trainable(base: TransferMapArtifact, cfg: DistillConfig, train_dev: Any) -> tuple[list, dict, dict, dict]:
     """Trainable state initialised from the ridge ``base``: ``(params, coefs, lora, means)``, keyed by
     ``(layer index, kind)``. Means are frozen unless ``cfg.train_means``. rank==0 trains the full coef;
-    rank>0 freezes W0 (``coefs``) and trains only the low-rank residual A@B (B init 0 => starts at the base)."""
+    rank>0 freezes W0 (``coefs``) and trains only the low-rank residual A@B (B init 0 => starts at the base).
+    ``cfg.adapter == "mlp"``: ``lora[key] = (U, b1, V)`` (the non-linear residual gelu(x U + b1) V, V init 0)."""
 
     import torch
 
@@ -528,14 +540,77 @@ def init_trainable(base: TransferMapArtifact, cfg: DistillConfig, train_dev: Any
                 in_f, out_f = int(coef.shape[0]), int(coef.shape[1])
                 a = (torch.randn(in_f, rank, device=train_dev) * cfg.distill_init_std).requires_grad_(True)
                 b = torch.zeros(rank, out_f, device=train_dev).requires_grad_(True)
-                lora[(li, kind)] = (a, b)
-                params += [a, b]
+                if getattr(cfg, "adapter", "linear") == "mlp":  # (U, b1, V): same U init draw as the linear A
+                    b1 = torch.zeros(rank, device=train_dev).requires_grad_(True)
+                    lora[(li, kind)] = (a, b1, b)
+                    params += [a, b1, b]
+                else:
+                    lora[(li, kind)] = (a, b)
+                    params += [a, b]
             else:
                 coef = coef.clone().requires_grad_(True)
                 params.append(coef)
             coefs[(li, kind)] = coef
             means[(li, kind)] = (x_mean, y_mean)
     return params, coefs, lora, means
+
+
+def adapter_maps(head_maps: tuple[LinearHeadMap, ...], coef: Any, y_mean: Any, entry: Any, *, rank: int,
+                 cfg: DistillConfig, head_dim: int) -> tuple[tuple[LinearHeadMap, ...], Any]:
+    """One layer + kind of a trained state as ``(head maps, MlpResidual | None)``: linear adapters fold into the head
+    weights (W0 + scale * A @ B; rank 0: ``entry`` is the full coef); the mlp adapter keeps W0 in the head maps and
+    returns its (U, b1, V) as a :class:`kvt.mapper.MlpResidual` (detached, on the CPU)."""
+    from .mapper import MlpResidual
+
+    if rank > 0 and getattr(cfg, "adapter", "linear") == "mlp":
+        u, b1, v = entry
+        mlp = MlpResidual(up=u.detach().cpu().contiguous(), bias=b1.detach().cpu().contiguous(),
+                          down=v.detach().cpu().contiguous())
+        return reslice_layer_affine(head_maps, coef.detach(), y_mean.detach(), head_dim), mlp
+    if rank > 0:
+        a, b = entry
+        scale = 1.0 if cfg.distill_alpha is None else cfg.distill_alpha / rank
+        eff = coef.detach() + scale * (a.detach() @ b.detach())
+    else:
+        eff = entry.detach()
+    return reslice_layer_affine(head_maps, eff, y_mean.detach(), head_dim), None
+
+
+def clone_state(state: dict) -> dict:
+    """Detached copy of a ``{key: tensor | tuple of tensors}`` trainable state (checkpoint snapshots)."""
+    return {k: (tuple(t.detach().clone() for t in v) if isinstance(v, tuple) else v.detach().clone())
+            for k, v in state.items()}
+
+
+class ZStats:
+    """Non-linearity diagnostic of the mlp adapter: the pre-activation z = x_c @ U + b1 over the mapped positions,
+    per (layer, kind): std and the fraction of |z| > 1 (GELU is ~linear, z/2, for |z| << 1). Accumulated while the
+    held-out KL is computed; ``summary()`` = per kind, averaged over layers."""
+
+    def __init__(self) -> None:
+        self.acc: dict[tuple[int, str], Any] = {}  # [sum z, sum z^2, count |z| > 1, count] (float64, on device)
+
+    def add(self, layer: int, kind: str, z: Any) -> None:
+        import torch
+
+        z = z.detach().double()
+        row = torch.stack([z.sum(), z.pow(2).sum(), (z.abs() > 1).sum().double(),
+                           torch.tensor(float(z.numel()), dtype=torch.float64, device=z.device)])
+        key = (layer, kind)
+        self.acc[key] = row if key not in self.acc else self.acc[key] + row
+
+    def summary(self) -> dict[str, dict[str, float]]:
+        out: dict[str, dict[str, float]] = {}
+        acc = {key: row.tolist() for key, row in self.acc.items()}  # (one host copy per layer and kind)
+        for kind in ("key", "value"):
+            rows = [a for (_l, k), a in acc.items() if k == kind and a[3] > 0]
+            if not rows:
+                continue
+            stds = [math.sqrt(max(0.0, a[1] / a[3] - (a[0] / a[3]) ** 2)) for a in rows]
+            fracs = [a[2] / a[3] for a in rows]
+            out[kind] = {"z_std": round(sum(stds) / len(stds), 6), "frac_abs_gt1": round(sum(fracs) / len(fracs), 6),
+                         "layers": len(rows)}
+        return out
 
 
 def teacher_topk(target_model: Any, doc: list[int], cont_len: int, k: int) -> tuple[Any, Any]:
@@ -640,6 +715,8 @@ class DocObjective:
         self.source_model, self.target_model, self.cfg = source_model, target_model, cfg
         self.coefs, self.lora, self.means, self.teacher, self.plc = coefs, lora, means, teacher, plc
         self.rank = int(cfg.distill_rank)
+        self.mlp = self.rank > 0 and getattr(cfg, "adapter", "linear") == "mlp"
+        self.z_stats: ZStats | None = None  # set while held-out checks run (mlp adapter: non-linearity diagnostic)
         self.cont_len = cfg.continuation_len
         self.train_dev, self.rt_dtype = train_dev, rt_dtype
         self.src_dev, self.tgt_dev = model_device(source_model), model_device(target_model)
@@ -723,7 +800,13 @@ class DocObjective:
             x_mean, y_mean = self.means[(layer, kind)]
             centered = feats.to(self.train_dev, torch.float32) - x_mean
             flat = centered @ self.coefs[(layer, kind)] + y_mean  # W0 (frozen if rank>0)
-            if rank > 0:  # + low-rank residual A@B (differentiable), optionally scaled alpha / r
+            if self.mlp:  # + non-linear residual gelu(x U + b1) V (differentiable)
+                u, b1, v = self.lora[(layer, kind)]
+                z = centered @ u + b1
+                if self.z_stats is not None:
+                    self.z_stats.add(layer, kind, z)
+                flat = flat + torch.nn.functional.gelu(z) @ v
+            elif rank > 0:  # + low-rank residual A@B (differentiable), optionally scaled alpha / r
                 a, b = self.lora[(layer, kind)]
                 scale = 1.0 if self.cfg.distill_alpha is None else self.cfg.distill_alpha / rank
                 flat = flat + scale * ((centered @ a) @ b)
@@ -1124,10 +1207,22 @@ def distill_artifact(
                                                                         conts[n_train + j])[0]):
                     break
 
+    z_last: dict[str, Any] = {}  # mlp adapter: z statistics of the latest held-out check
+
     def _heldout_kl() -> float:
         if len(heldout_docs) == 0:
             return float("nan")
         terms_log.clear()
+        if objective.mlp:
+            objective.z_stats = ZStats()
+        try:
+            return _heldout_kl_inner()
+        finally:
+            if objective.z_stats is not None:
+                z_last["z"] = objective.z_stats.summary()
+                objective.z_stats = None
+
+    def _heldout_kl_inner() -> float:
         with torch.no_grad():  # one host sync per check (.tolist() == float() of each element)
             if eval_batch <= 1:
                 kls = [_doc_kl(all_docs[n_train + j], n_train + j, pure_kl=True) for j in range(len(heldout_docs))]
@@ -1145,30 +1240,24 @@ def distill_artifact(
         return sum(vals) / len(vals)
 
     def _snapshot() -> dict[tuple[int, str], Any]:
-        if rank > 0:
-            return {k: (a.detach().clone(), b.detach().clone()) for k, (a, b) in lora.items()}
-        return {key: coef.detach().clone() for key, coef in coefs.items()}
-
-    def _eff_coef(key: tuple[int, str], state: dict | None = None) -> Any:
-        """Effective coef [in, out] from a checkpoint (default: the best): W0 + A@B (low-rank) or the full coef."""
-        state = best["state"] if state is None else state
-        if rank > 0:
-            a, b = state[key]
-            scale = 1.0 if cfg.distill_alpha is None else cfg.distill_alpha / rank
-            return coefs[key] + scale * (a @ b)
-        return state[key]
+        return clone_state(lora if rank > 0 else coefs)
 
     def _layer_maps(state: dict | None = None) -> list[TargetLayerMap]:
+        """The map of a checkpoint (default: the best): linear adapters folded into W (W0 + A@B, or the full coef);
+        the mlp adapter as W0 + its MlpResidual."""
+        state = best["state"] if state is None else state
         out = []
         for lm in base.layer_maps:
             layer = lm.target_layer
-            _xk, yk = means[(layer, "key")]
-            _xv, yv = means[(layer, "value")]
+            kinds = {}
+            for kind, head_maps in (("key", lm.key_maps), ("value", lm.value_maps)):
+                kinds[kind] = adapter_maps(head_maps, coefs[(layer, kind)], means[(layer, kind)][1],
+                                           state[(layer, kind)], rank=rank, cfg=cfg, head_dim=head_dim)
             out.append(TargetLayerMap(
                 target_layer=layer,
                 source_layers=lm.source_layers,
-                key_maps=reslice_layer_affine(lm.key_maps, _eff_coef((layer, "key"), state), yk, head_dim),
-                value_maps=reslice_layer_affine(lm.value_maps, _eff_coef((layer, "value"), state), yv, head_dim),
+                key_maps=kinds["key"][0], value_maps=kinds["value"][0],
+                key_mlp=kinds["key"][1], value_mlp=kinds["value"][1],
             ))
         return out
 
@@ -1186,7 +1275,8 @@ def distill_artifact(
         snapshot(step, hl, _artifact(_layer_maps(_snapshot()),
                                      {**base.metadata, "fit": "ridge_distill", "stage": f"trajectory-step{step}"}))
 
-    best = {"loss": float("inf"), "state": _snapshot(), "step": -1}
+    # z / z_init: the mlp adapter's non-linearity statistics at the best check / the step-0 check (resumed with the rest)
+    best = {"loss": float("inf"), "state": _snapshot(), "step": -1, "z": None, "z_init": None}
     # early_stop: the patience rule over the same held-out checks (kvt/early_stop.py), keyed by optimizer steps done
     early = cfg.stopping == "early_stop"
     if early and len(heldout_docs) == 0:
@@ -1198,9 +1288,9 @@ def distill_artifact(
         last_hl[step + 1] = hl
         if early:  # new best iff hl < best * (1 - es_min_delta) (== the fixed_best rule at es_min_delta = 0)
             if tracker.update(step + 1, hl):
-                best.update(loss=hl, step=step, state=_snapshot())
+                best.update(loss=hl, step=step, state=_snapshot(), z=z_last.get("z"))
         elif hl == hl and hl < best["loss"]:  # hl==hl filters NaN (no held-out docs)
-            best.update(loss=hl, step=step, state=_snapshot())
+            best.update(loss=hl, step=step, state=_snapshot(), z=z_last.get("z"))
 
     rs = (distill_resume_state(prefill, decode, base, cfg=cfg, docs=all_docs, n_train=n_train, dtype=dtype,
                                device=device)
@@ -1211,10 +1301,17 @@ def distill_artifact(
               f"(best heldout KL={best['loss']:.4f} @ step {best['step']})", flush=True)
     else:
         _maybe_checkpoint(-1)  # step -1 = the pure ridge base (no training) is a valid candidate
+        if objective.mlp:  # z statistics of the step-0 check (the ridge base + U's init)
+            best["z_init"] = z_last.get("z")
         if snapshot is not None and snapshot_every > 0:
             _snap(0)
         print(f"distill {prefill}->{decode}: base (step -1) heldout KL={best['loss']:.4f} "
-              f"(rank={rank}, docs={n_train}, cont={cont_len}, steps={cfg.steps})", flush=True)
+              f"(rank={rank}, docs={n_train}, cont={cont_len}, steps={cfg.steps}"
+              f"{', adapter=mlp' if objective.mlp else ''})", flush=True)
+    z_init = best["z_init"]
+    if objective.mlp:
+        print(f"distill {prefill}->{decode}: mlp adapter hidden {rank}: init z = x U + b1 on the held-out docs "
+              f"{_zfmt(z_init)}", flush=True)
     stop_step = cfg.steps  # optimizer steps actually run (early_stop may end before the cap)
     if start and early and tracker.exhausted:  # crashed after the stopping check, before the save
         stop_step = start
@@ -1245,6 +1342,8 @@ def distill_artifact(
                 save_distill_resume(rs, step + 1, params, opt, best, tracker)
                 crash_point(f"distill:step{step + 1}")
             extra = f" heldout layer-term={terms_log['layer']:.4f}" if "layer" in terms_log else ""
+            if objective.mlp:
+                extra += f" mlp z {_zfmt(z_last.get('z'))}"
             if train_dev.type == "cuda":  # peak GPU memory so far (allocated = live tensors; reserved = allocator)
                 extra += (f" gpu_peak alloc={torch.cuda.max_memory_allocated(train_dev) / 2**30:.1f}GiB "
                           f"reserved={torch.cuda.max_memory_reserved(train_dev) / 2**30:.1f}GiB")
@@ -1289,6 +1388,15 @@ def distill_artifact(
                      "distill_continuation_mode": cfg.continuation_mode, "distill_min_response": str(cfg.min_response),
                      "distill_continuation_source": cfg.continuation_source,
                      "distill_kl_norm": "per-doc mean over its supervised tokens, then mean over docs"})
+    if objective.mlp:  # (linear metadata is unchanged: the artifact digest covers it)
+        import json
+
+        meta.update({"distill_adapter": "mlp", "distill_mlp_hidden": str(rank), "distill_mlp_activation": "gelu",
+                     "distill_mlp_z_init": json.dumps(z_init, sort_keys=True),
+                     "distill_mlp_z_best": json.dumps(best["z"] if improved else z_init, sort_keys=True),
+                     "distill_best_heldout_kl": repr(float(best["loss"]))})
+        print(f"distill {prefill}->{decode}: mlp adapter: best-step z {_zfmt(best['z'] if improved else z_init)} "
+              f"(init {_zfmt(z_init)})", flush=True)
     if policy_stats is not None:  # (only the chat policy + natural mode)
         import json
 
@@ -1309,6 +1417,13 @@ def distill_artifact(
         else:
             rs.clear()
     return _artifact(new_layer_maps, meta)
+
+
+def _zfmt(z: dict | None) -> str:
+    """'key std 0.123 |z|>1 4.5% · value ...' (mlp adapter diagnostic) or 'n/a'."""
+    if not z:
+        return "n/a"
+    return " · ".join(f"{k} std {v['z_std']:.4f} |z|>1 {100 * v['frac_abs_gt1']:.2f}%" for k, v in sorted(z.items()))
 
 
 def repeat_continuation(doc: list[int], cont_len: int, index: int) -> list[int]:
@@ -1458,7 +1573,8 @@ def distill_resume_state(prefill: str, decode: str, base: TransferMapArtifact, *
     from .resume import ResumeState, device_identity, tokens_sha
 
     cd = dataclasses.asdict(cfg)
-    for k, default in (("chat_layout", "prompt"), ("continuation_mode", "fixed"), ("min_response", 0), ("trace_target", "model"), ("trace_loss", "kl")):  # added 10-15
+    for k, default in (("chat_layout", "prompt"), ("continuation_mode", "fixed"), ("min_response", 0), ("trace_target", "model"), ("trace_loss", "kl"),  # added 10-15
+                       ("adapter", "linear")):
         if cd[k] == default:
             del cd[k]
     fields = {"kind": "kvlingo-distill", "base_digest": base.digest(), "cfg": cd,
@@ -1490,8 +1606,11 @@ def save_distill_resume(rs: Any, done: int, params: list, opt: Any, best: dict, 
     tensors.update(_state_tensors("best", best["state"]))
     trk = None if tracker is None else {"best": hexf(tracker.best), "best_step": tracker.best_step, "bad": tracker.bad,
                                         "curve": {str(k): hexf(v) for k, v in tracker.curve.items()}}
+    z = {}  # mlp adapter diagnostics (absent for linear adapters)
+    if best.get("z") is not None or best.get("z_init") is not None:
+        z = {"z": {"best": best.get("z"), "init": best.get("z_init")}}
     rs.save_tensors("distill_state", tensors, done=int(done), best_loss=hexf(best["loss"]), best_step=int(best["step"]),
-                    tracker=trk)
+                    tracker=trk, **z)
 
 
 def load_distill_resume(rs: Any, params: list, opt: Any, best: dict, tracker: Any) -> int:
@@ -1525,6 +1644,8 @@ def load_distill_resume(rs: Any, params: list, opt: Any, best: dict, tracker: An
                  for j, x in enumerate(v if isinstance(v, tuple) else (v,))]
         restored[(layer, role)] = tuple(parts) if isinstance(v, tuple) else parts[0]
     best.update(loss=unhexf(entry["best_loss"]), step=int(entry["best_step"]), state=restored)
+    if entry.get("z"):
+        best.update(z=entry["z"]["best"], z_init=entry["z"]["init"])
     if tracker is not None and entry.get("tracker"):
         trk = entry["tracker"]
         tracker.best, tracker.best_step, tracker.bad = unhexf(trk["best"]), trk["best_step"], int(trk["bad"])

@@ -35,7 +35,7 @@ from typing import Any
 
 from dataclasses import replace
 
-from .distill import DistillConfig, DocObjective, _cosine_lr, init_trainable, reslice_layer_affine
+from .distill import DistillConfig, DocObjective, _cosine_lr, clone_state, init_trainable, reslice_layer_affine
 
 
 class SplitObjective(DocObjective):
@@ -132,28 +132,26 @@ class TraceCEObjective(TraceObjective):
 
 
 def fold_lora(base: Any, coefs: dict, lora: dict, means: dict, state: dict | None, *, rank: int,
-              alpha: float | None) -> Any:
+              alpha: float | None, adapter: str = "linear") -> Any:
     """The map W0 + scale * A @ B (rank > 0; ``state`` = {(layer, kind): (A, B)}, None = the current params) or the
-    full coef (rank 0) as a TransferMapArtifact (the base's metadata)."""
+    full coef (rank 0) as a TransferMapArtifact (the base's metadata). ``adapter="mlp"`` (``state`` entries (U, b1, V)):
+    W0 + the non-linear residual, carried as the layer maps' MlpResidual (kvt.distill.adapter_maps; cannot be folded)."""
     from dataclasses import replace
 
+    from .distill import adapter_maps
     from .mapper import TargetLayerMap
 
-    def eff(key: tuple) -> Any:
-        if rank > 0:
-            a, b = (state or lora)[key]
-            return coefs[key].detach() + (1.0 if alpha is None else alpha / rank) * (a.detach() @ b.detach())
-        return (state or coefs)[key].detach()
-
+    cfg = DistillConfig(distill_rank=max(rank, 1) if adapter == "mlp" else rank, distill_alpha=alpha, adapter=adapter)
     layer_maps = []
     for li, lm in enumerate(base.layer_maps):
-        _xk, yk = means[(li, "key")]
-        _xv, yv = means[(li, "value")]
+        kinds = {}
+        for kind, head_maps in (("key", lm.key_maps), ("value", lm.value_maps)):
+            entry = (state or (lora if rank > 0 else coefs))[(li, kind)]
+            kinds[kind] = adapter_maps(head_maps, coefs[(li, kind)], means[(li, kind)][1], entry, rank=rank, cfg=cfg,
+                                       head_dim=base.head_dim)
         layer_maps.append(TargetLayerMap(target_layer=lm.target_layer, source_layers=lm.source_layers,
-                                         key_maps=reslice_layer_affine(lm.key_maps, eff((li, "key")), yk.detach(),
-                                                                       base.head_dim),
-                                         value_maps=reslice_layer_affine(lm.value_maps, eff((li, "value")),
-                                                                         yv.detach(), base.head_dim)))
+                                         key_maps=kinds["key"][0], value_maps=kinds["value"][0],
+                                         key_mlp=kinds["key"][1], value_mlp=kinds["value"][1]))
     return replace(base, layer_maps=tuple(layer_maps))
 
 
@@ -206,9 +204,7 @@ def distill_traces(prefill: str, decode: str, base: Any, *, spec: Any, cfg: Dist
     tracker = PatienceTracker(cfg.es_patience, cfg.es_min_delta)
 
     def snapshot() -> dict:
-        if rank > 0:
-            return {k: (a.detach().clone(), b.detach().clone()) for k, (a, b) in lora.items()}
-        return {k: c.detach().clone() for k, c in coefs.items()}
+        return clone_state(lora if rank > 0 else coefs)
 
     def check(step: int, art: Any) -> bool:
         kl = scorer(art)
@@ -238,7 +234,8 @@ def distill_traces(prefill: str, decode: str, base: Any, *, spec: Any, cfg: Dist
         opt.step()
         if (step + 1) % cfg.eval_every == 0 or step == cfg.steps - 1:
             state = snapshot()
-            if check(step + 1, fold_lora(base, coefs, lora, means, state, rank=rank, alpha=cfg.distill_alpha)):
+            if check(step + 1, fold_lora(base, coefs, lora, means, state, rank=rank, alpha=cfg.distill_alpha,
+                                         adapter=cfg.adapter)):
                 best_state = state
             print(f"distill(traces): step {step + 1}/{cfg.steps} lr={_cosine_lr(step, cfg):.2e} train KL {tot:.4f}",
                   flush=True)
@@ -248,7 +245,7 @@ def distill_traces(prefill: str, decode: str, base: Any, *, spec: Any, cfg: Dist
                       flush=True)
                 break
     art = base if best_state is None else fold_lora(base, coefs, lora, means, best_state, rank=rank,
-                                                    alpha=cfg.distill_alpha)
+                                                    alpha=cfg.distill_alpha, adapter=cfg.adapter)
     del src, tgt, scorer, obj
     empty_cuda()
     improved = tracker.best_step != 0

@@ -67,13 +67,43 @@ class LinearHeadMap:
 
 
 @dataclass(frozen=True, slots=True)
+class MlpResidual:
+    """Non-linear per-token residual of one target layer + kind (KVLingo ``adapter="mlp"``, kvt/distill.py):
+    ``gelu(x_c @ up + bias) @ down`` (exact erf GELU), ``x_c`` = the source features minus the head maps' shared
+    ``x_mean`` (zeros for the uncentered KVLingo base). ``up`` [in, hidden], ``bias`` [hidden], ``down`` [hidden,
+    n_kv * head_dim] with head-major columns (head h = columns [h * head_dim, (h + 1) * head_dim)). It cannot be folded
+    into the linear weights, so the artifact carries it and every apply path adds it."""
+
+    up: Any
+    bias: Any
+    down: Any
+
+    @property
+    def hidden(self) -> int:
+        return int(self.up.shape[-1])
+
+    def apply(self, centered: Any) -> Any:
+        """``[..., in]`` centered features -> ``[..., n_kv * head_dim]`` residual (torch, in the features' dtype)."""
+        if not _is_torch_tensor(centered):
+            raise TypeError("MlpResidual.apply needs torch tensors")
+        import torch
+
+        up = torch.as_tensor(self.up, dtype=centered.dtype, device=centered.device)
+        bias = torch.as_tensor(self.bias, dtype=centered.dtype, device=centered.device)
+        down = torch.as_tensor(self.down, dtype=centered.dtype, device=centered.device)
+        return torch.nn.functional.gelu(centered @ up + bias) @ down
+
+
+@dataclass(frozen=True, slots=True)
 class TargetLayerMap:
-    """All K and V head maps for one target layer."""
+    """All K and V head maps for one target layer (+ optional non-linear residuals, None = the linear map)."""
 
     target_layer: int
     source_layers: tuple[int, ...]
     key_maps: tuple[LinearHeadMap, ...]
     value_maps: tuple[LinearHeadMap, ...]
+    key_mlp: MlpResidual | None = None
+    value_mlp: MlpResidual | None = None
 
     def __post_init__(self) -> None:
         if not self.source_layers:
@@ -129,7 +159,16 @@ class TransferMapArtifact:
                 _update_tensor_hash(h, head_map.weights)
                 _update_tensor_hash(h, head_map.x_mean)
                 _update_tensor_hash(h, head_map.y_mean)
+        for layer_map in self.layer_maps:  # non-linear residuals (none for a linear map: its digest is unchanged)
+            for mlp in (layer_map.key_mlp, layer_map.value_mlp):
+                if mlp is not None:
+                    for tensor in (mlp.up, mlp.bias, mlp.down):
+                        _update_tensor_hash(h, tensor)
         return h.hexdigest()
+
+    @property
+    def has_mlp(self) -> bool:
+        return any(lm.key_mlp is not None or lm.value_mlp is not None for lm in self.layer_maps)
 
 
 @dataclass(frozen=True, slots=True)
@@ -262,6 +301,10 @@ def map_source_cache_to_target_cache(
         )
         keys = _apply_head_maps(features, layer_map.key_maps)
         values = _apply_head_maps(value_features, layer_map.value_maps)
+        if layer_map.key_mlp is not None:
+            keys = keys + _apply_mlp_residual(features, layer_map.key_maps, layer_map.key_mlp)
+        if layer_map.value_mlp is not None:
+            values = values + _apply_mlp_residual(value_features, layer_map.value_maps, layer_map.value_mlp)
         if target_rope is not None:
             keys = _call_rope(
                 target_rope, "apply", keys, positions, layer_map.target_layer
@@ -293,6 +336,9 @@ def pack_linear_mapper(
 
     if not artifact.layer_maps:
         raise ValueError("artifact must contain at least one target layer")
+    if artifact.has_mlp:
+        raise ValueError("pack_linear_mapper: the artifact has non-linear (mlp) residuals; use "
+                         "map_source_cache_to_target_cache")
     target_device = torch.device(device)
     packed_layers: list[PackedTargetLayerMap] = []
     with torch.inference_mode():
@@ -501,6 +547,12 @@ def save_mapper_artifact(artifact: TransferMapArtifact, path: str | Path) -> Non
                 tensors[f"{base}.weights"] = _to_torch_tensor(head_map.weights)
                 tensors[f"{base}.x_mean"] = _to_torch_tensor(head_map.x_mean)
                 tensors[f"{base}.y_mean"] = _to_torch_tensor(head_map.y_mean)
+        for prefix, mlp in (("key", layer_map.key_mlp), ("value", layer_map.value_mlp)):
+            if mlp is not None:
+                base = f"layer.{layer_map.target_layer}.{prefix}.mlp"
+                tensors[f"{base}.up"] = _to_torch_tensor(mlp.up)
+                tensors[f"{base}.bias"] = _to_torch_tensor(mlp.bias)
+                tensors[f"{base}.down"] = _to_torch_tensor(mlp.down)
     destination = Path(path)
     destination.parent.mkdir(parents=True, exist_ok=True)
     # Keep exactly one safetensors metadata entry. ``_artifact_json`` already
@@ -932,12 +984,27 @@ def load_mapper_artifact(
                     )
                 )
             maps_by_kind[kind] = tuple(head_maps)
+        mlps: dict[str, MlpResidual | None] = {}
+        for kind in ("key", "value"):
+            mlps[kind] = None
+            if f"{kind}_mlp" in layer_description:  # non-linear residual (absent for linear maps)
+                base = f"layer.{target_layer}.{kind}.mlp"
+                up, bias, down = (tensors[f"{base}.{n}"] for n in ("up", "bias", "down"))
+                if dtype is not None:
+                    up, bias, down = up.to(dtype=dtype), bias.to(dtype=dtype), down.to(dtype=dtype)
+                mlps[kind] = MlpResidual(up=up, bias=bias, down=down)
+                desc = layer_description[f"{kind}_mlp"]
+                if mlps[kind].hidden != int(desc["hidden"]) or desc.get("activation") != "gelu":
+                    raise ValueError(f"mapper artifact: layer {target_layer} {kind} mlp {desc} does not match its "
+                                     f"tensors / is not the gelu residual this loader applies")
         layer_maps.append(
             TargetLayerMap(
                 target_layer=target_layer,
                 source_layers=source_layers,
                 key_maps=maps_by_kind["key"],
                 value_maps=maps_by_kind["value"],
+                key_mlp=mlps["key"],
+                value_mlp=mlps["value"],
             )
         )
     if not isinstance(tensors[next(iter(tensors))], torch.Tensor):
@@ -1229,6 +1296,20 @@ def _apply_head_maps(features: Any, maps: Sequence[LinearHeadMap]) -> Any:
     return _stack_heads([head_map.apply(features) for head_map in maps])
 
 
+def _apply_mlp_residual(features: Any, maps: Sequence[LinearHeadMap], mlp: MlpResidual) -> Any:
+    """The non-linear residual of one target layer + kind as [batch, n_kv, seq, head_dim] (added to the linear head
+    outputs). Its input is centered by the head maps' shared x_mean (as in training, kvt/distill.py map_layer)."""
+    if not _is_torch_tensor(features):
+        raise TypeError("mlp residual maps need torch cache tensors")
+    import torch
+
+    x_mean = torch.as_tensor(maps[0].x_mean, device=features.device, dtype=features.dtype)
+    flat = mlp.apply(features - x_mean)  # [batch, seq, n_kv * head_dim]
+    batch, seq = int(flat.shape[0]), int(flat.shape[1])
+    head_dim = int(flat.shape[-1]) // len(maps)
+    return flat.view(batch, seq, len(maps), head_dim).permute(0, 2, 1, 3)
+
+
 def _pack_head_maps(
     maps: Sequence[LinearHeadMap], *, device: Any, dtype: Any | None
 ) -> tuple[Any, Any, Any, Any, Any]:
@@ -1411,6 +1492,18 @@ def _artifact_json(artifact: TransferMapArtifact) -> dict[str, Any]:
             "ridge_lambda": head_map.ridge_lambda,
         }
 
+    def layer_json(layer_map: TargetLayerMap) -> dict[str, Any]:
+        out = {
+            "target_layer": layer_map.target_layer,
+            "source_layers": list(layer_map.source_layers),
+            "key_heads": [head_metadata(head_map) for head_map in layer_map.key_maps],
+            "value_heads": [head_metadata(head_map) for head_map in layer_map.value_maps],
+        }
+        for kind, mlp in (("key", layer_map.key_mlp), ("value", layer_map.value_mlp)):
+            if mlp is not None:  # only when present: a linear map's JSON (and digest) is unchanged
+                out[f"{kind}_mlp"] = {"hidden": mlp.hidden, "activation": "gelu"}
+        return out
+
     return {
         "format_version": artifact.format_version,
         "source_model_id": artifact.source_model_id,
@@ -1420,19 +1513,7 @@ def _artifact_json(artifact: TransferMapArtifact) -> dict[str, Any]:
         "source_kv_heads": artifact.source_kv_heads,
         "head_dim": artifact.head_dim,
         "metadata": artifact.metadata,
-        "layer_maps": [
-            {
-                "target_layer": layer_map.target_layer,
-                "source_layers": list(layer_map.source_layers),
-                "key_heads": [
-                    head_metadata(head_map) for head_map in layer_map.key_maps
-                ],
-                "value_heads": [
-                    head_metadata(head_map) for head_map in layer_map.value_maps
-                ],
-            }
-            for layer_map in artifact.layer_maps
-        ],
+        "layer_maps": [layer_json(layer_map) for layer_map in artifact.layer_maps],
     }
 
 
