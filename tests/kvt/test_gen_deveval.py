@@ -131,3 +131,43 @@ def test_stage1_longest_per_file():
     docs = G.stage1_docs([a, b, c])
     assert {d["from_item"] for d in docs} == {"b", "c"}
     assert [d["doc_id"] for d in docs] == sorted(d["doc_id"] for d in docs)
+
+
+def test_score_files_without_harness_and_merge(tmp_path, monkeypatch):
+    """Rows that need no harness run (out_of_budget / looped / unparseable / empty) are scored and keyed by id + text
+    sha + arm key; arm_scores merges first pass + retry (the retry row's score is used for a retried item)."""
+    import json
+    import sys
+    from pathlib import Path
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
+    import deveval_score
+
+    monkeypatch.setattr(G, "_data_rows", lambda: [{"namespace": f"m.f{i}", "project_path": "T/r"} for i in range(4)])
+    d = tmp_path / "deveval" / "native" / "8B"
+    d.mkdir(parents=True)
+    hdr = {"settings": {"native": "full", "model": "8B", "max_new": 1024}}
+    rows = [{"id": "m.f0", "text": "x" * 10, "finished": False, "looped": False},
+            {"id": "m.f1", "text": "```python\ndef f1(:\n```<|im_end|>", "finished": True, "looped": False},
+            {"id": "m.f2", "text": "```python\ndef f2():\n    pass\n```<|im_end|>", "finished": True, "looped": False},
+            {"id": "m.f3", "text": "ab" * 50, "finished": False, "looped": True}]
+    rows = [{**r, "pred": r["text"] if r["finished"] else None, "correct": r["finished"]} for r in rows]
+    first = d / "full-aaa.jsonl"
+    first.write_text("\n".join(json.dumps(r) for r in [hdr] + rows) + "\n")
+    retry = d / "full-bbb.jsonl"
+    retry.write_text("\n".join(json.dumps(r) for r in [{"settings": {**hdr["settings"], "retry_of_max_new": 1024}},
+                                                      {"id": "m.f0", "text": "y" * 20, "finished": False,
+                                                       "looped": True, "pred": None, "correct": False}]) + "\n")
+    G.score_files([first, retry])
+    G.score_files([first, retry])  # idempotent: nothing new
+    assert len(G.scores_path(first).read_text().splitlines()) == 4
+    m = G.arm_scores(first, retry)
+    assert {i: r["kind"] for i, r in m.items()} == {"m.f0": "looped", "m.f1": "unparseable", "m.f2": "empty_body",
+                                                     "m.f3": "looped"}
+    assert m["m.f0"]["retried"] and not any(r["pass"] for r in m.values())
+    c = G.arm_counts(m)
+    assert c["n"] == 4 and c["looped"] == 2 and c["unparseable"] == 1 and c["empty_body"] == 1 and c["tested"] == 0
+    assert G.arm_key(first) == "native:8B:full"
+    from kvt.reason import read_results
+    ls = deveval_score.load_scores(first, read_results(first))
+    assert set(ls) == {"m.f0", "m.f1", "m.f2", "m.f3"} and ls["m.f2"]["unusable"] and ls["m.f2"]["score"] == 0.0
