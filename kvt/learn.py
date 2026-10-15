@@ -79,9 +79,11 @@ def _train_captures(prefill: str, decode: str, train_tokens: Any, *, stride: int
 
     src_k, src_v = cached_capture(prefill, train_tokens, stride=stride, dtype=dtype, device=device)
     tgt_k, tgt_v = cached_capture(decode, train_tokens, stride=stride, dtype=dtype, device=device)
-    if src_k.shape[1:4] != tgt_k.shape[1:4]:
+    if src_k.shape[1] != tgt_k.shape[1] or src_k.shape[3] != tgt_k.shape[3]:
+        # KV-head counts may differ (q25-1.5B/3B: 2, 7B: 4, target 72B: 8); the mapper
+        # flattens all source heads, so only batch and token axes must agree.
         raise ValueError(
-            f"prefill/decode caches disagree on (batch, kv-heads, seq) "
+            f"prefill/decode caches disagree on (batch, seq) "
             f"{tuple(src_k.shape[1:4])} vs {tuple(tgt_k.shape[1:4])}"
         )
     return src_k, src_v, tgt_k, tgt_v
@@ -264,9 +266,11 @@ def learn(
     src_sel_k, src_sel_v = src_sel_k.to(dev), src_sel_v.to(dev)
     tgt_sel_k, tgt_sel_v = tgt_sel_k.to(dev), tgt_sel_v.to(dev)
 
-    if src_train_k.shape[1:4] != tgt_train_k.shape[1:4]:
+    if (src_train_k.shape[1] != tgt_train_k.shape[1]
+            or src_train_k.shape[3] != tgt_train_k.shape[3]):
+        # KV-head counts may differ (see _train_captures); batch and token axes must agree.
         raise ValueError(
-            f"prefill/decode caches disagree on (batch, kv-heads, seq) "
+            f"prefill/decode caches disagree on (batch, seq) "
             f"{tuple(src_train_k.shape[1:4])} vs {tuple(tgt_train_k.shape[1:4])}"
         )
 

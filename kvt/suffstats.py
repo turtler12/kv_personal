@@ -57,13 +57,15 @@ class MomentAccumulator:
     ``[target layers, kv heads, rows, head_dim]`` (any float dtype; moved to the accumulator's device)."""
 
     def __init__(self, *, source_layers: int, target_layers: int, kv_heads: int, source_dim: int, target_dim: int,
-                 device: Any) -> None:
+                 device: Any, target_kv_heads: int | None = None) -> None:
         import torch
 
         self.source_layers, self.target_layers = int(source_layers), int(target_layers)
         self.kv_heads, self.source_dim, self.target_dim = int(kv_heads), int(source_dim), int(target_dim)
+        # Source and target KV-head counts may differ (q25-1.5B/3B: 2, 7B: 4 -> 72B: 8).
+        self.target_kv_heads = int(target_kv_heads) if target_kv_heads is not None else self.kv_heads
         self.src_block = self.kv_heads * self.source_dim  # features per source layer
-        self.tgt_block = self.kv_heads * self.target_dim  # features per target layer
+        self.tgt_block = self.target_kv_heads * self.target_dim  # features per target layer
         self.p = self.source_layers * self.src_block
         self.q = self.target_layers * self.tgt_block
         self.device = torch.device(device)
@@ -82,10 +84,11 @@ class MomentAccumulator:
         """Accumulator for captures shaped ``[layers, batch, kv heads, seq, head_dim]``."""
         if source.ndim != 5 or target.ndim != 5:
             raise ValueError("captures must be [layers, batch, kv heads, seq, head_dim]")
-        if source.shape[1:4] != target.shape[1:4]:
-            raise ValueError("source and target batch, KV-head, and sequence axes must match")
+        if source.shape[1] != target.shape[1] or source.shape[3] != target.shape[3]:
+            raise ValueError("source and target batch and sequence axes must match")
         return cls(source_layers=source.shape[0], target_layers=target.shape[0], kv_heads=source.shape[2],
-                   source_dim=source.shape[4], target_dim=target.shape[4], device=device)
+                   source_dim=source.shape[4], target_dim=target.shape[4], device=device,
+                   target_kv_heads=target.shape[2])
 
     @staticmethod
     def bytes_for(*, source_layers: int, target_layers: int, kv_heads: int, source_dim: int,
@@ -106,7 +109,7 @@ class MomentAccumulator:
         if (tuple(src_chunk.shape[:2]), int(src_chunk.shape[3])) != ((self.source_layers, self.kv_heads),
                                                                       self.source_dim):
             raise ValueError(f"source chunk shape {tuple(src_chunk.shape)} does not match the accumulator")
-        if (tuple(tgt_chunk.shape[:2]), int(tgt_chunk.shape[3])) != ((self.target_layers, self.kv_heads),
+        if (tuple(tgt_chunk.shape[:2]), int(tgt_chunk.shape[3])) != ((self.target_layers, self.target_kv_heads),
                                                                       self.target_dim):
             raise ValueError(f"target chunk shape {tuple(tgt_chunk.shape)} does not match the accumulator")
         src = src_chunk.to(device=self.device)
@@ -179,6 +182,9 @@ class MomentAccumulator:
         import torch
 
         self._check()
+        if self.target_kv_heads != self.kv_heads:
+            raise ValueError("same-head layer scoring requires equal source/target KV-head counts "
+                             f"({self.kv_heads} vs {self.target_kv_heads}); use relative-depth selection instead")
         ls, lt, h, d, dt = self.source_layers, self.target_layers, self.kv_heads, self.source_dim, self.target_dim
         n = float(self.n)
         sx = self.sum_x.view(ls, h, d)

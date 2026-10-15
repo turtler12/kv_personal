@@ -777,7 +777,8 @@ def _ridge_layer_maps_from_moments(
             m = acc.blocks(selected, target_layer, center=center)
             fitted = ridge_from_moments(m.xx, m.xy, m.x_mean, m.y_mean, m.n, regularization=ridge_lambda,
                                         solve_dtype=solve_dtype, standardize=standardize, center=center)
-            maps[kind] = _head_maps_from_ridge(fitted, target_heads=acc.kv_heads, target_dim=acc.target_dim,
+            maps[kind] = _head_maps_from_ridge(fitted, target_heads=getattr(acc, "target_kv_heads", acc.kv_heads),
+                                               target_dim=acc.target_dim,
                                                selected_layers=selected, target_layer=target_layer,
                                                kind=cast(CacheKind, kind), ridge_lambda=ridge_lambda)
             del m, fitted
@@ -866,7 +867,8 @@ def fit_heterofold_map_from_moments(
                 raise ValueError(f"source feature dim {m.xx.shape[0]} must be >= target feature dim {m.yy.shape[0]}")
             fitted = recolor_from_moments(m.x_mean.to(work), m.y_mean.to(work), (m.xx / n).to(work),
                                           (m.yy / n).to(work), (m.xy / n).to(work), jitter=jitter)
-            maps[kind] = _head_maps_from_ridge(fitted, target_heads=acc.kv_heads, target_dim=acc.target_dim,
+            maps[kind] = _head_maps_from_ridge(fitted, target_heads=getattr(acc, "target_kv_heads", acc.kv_heads),
+                                               target_dim=acc.target_dim,
                                                selected_layers=selected, target_layer=target_layer,
                                                kind=cast(CacheKind, kind), ridge_lambda=jitter)
             del m, fitted
