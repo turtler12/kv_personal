@@ -305,10 +305,28 @@ def _native_result(
     return _score(model, tokenizer, row, logits, cache)
 
 
+def split_ctx_window(ctx_ids: list[int], tail_ids: list[int], *, window: int, sink: int) -> tuple[int, list[int], list[int]]:
+    """ctx-split hand-off with a native recent window (the anchor/refresh-tail recompute arm).
+
+    ``window=m``: A prefills only context[: L-m]; B natively recomputes the LAST m context tokens
+    (positions [L-m, L)) on top of the mapped prefix before running the question. ``m`` is clamped
+    so A always keeps at least max(sink, 1) tokens (the bridge needs a non-empty prefix, and a sink
+    splice needs its [0, sink) positions to come from the mapped prefix). Returns
+    (effective_window, A's prefix ids, B's tokens = recomputed context tail + question).
+    ``window=0`` is the plain ctx split: (0, ctx_ids, tail_ids).
+    """
+
+    w = min(window, len(ctx_ids) - max(sink, 1)) if window else 0
+    if w <= 0:
+        return 0, ctx_ids, tail_ids
+    return w, ctx_ids[:-w], ctx_ids[-w:] + tail_ids
+
+
 def _transfer_split_result(
     pmodel: Any, dmodel: Any, dtok: Any, artifact: Any, row: BenchmarkRow, prefixes: _PrefixCache,
     *, split: str, bridge: str, srope: Any, trope: Any, sink: int = 0, window: int = 0,
-    key_renorm: bool = False, lat: dict[str, float] | None = None,
+    key_renorm: bool = False, head_norm_stats: Any | None = None,
+    lat: dict[str, float] | None = None,
 ) -> dict[str, Any]:
     """A->B on a split row with the context prefill amortized across the document's questions.
 
@@ -333,11 +351,11 @@ def _transfer_split_result(
 
     def _bridge(source: tuple) -> tuple:
         return arm_mod.bridge_cache(pmodel, dmodel, artifact, source, bridge=bridge,
-                                    source_rope=srope, target_rope=trope, key_renorm=key_renorm)
+                                    source_rope=srope, target_rope=trope, key_renorm=key_renorm,
+                                    head_norm_stats=head_norm_stats)
 
     if split == "ctx":
-        w = min(window, len(ctx_ids) - max(sink, 1)) if window else 0
-        pre_ids, b_ids = (ctx_ids[:-w], ctx_ids[-w:] + tail_ids) if w else (ctx_ids, tail_ids)
+        w, pre_ids, b_ids = split_ctx_window(ctx_ids, tail_ids, window=window, sink=sink)
         a_pre = prefixes.get(row.context, f"A:-{w}" if w else "A", lambda: _prefill(pmodel, pre_ids), lat)
 
         def _anchored() -> tuple:
@@ -345,13 +363,13 @@ def _transfer_split_result(
             if not sink:
                 return bridged
             native = prefixes.get(row.context, f"Bsink:{sink}", lambda: _prefill(dmodel, ctx_ids[:sink]))
-            torch = _torch()
-            return tuple((torch.cat([nk.to(bk.device), bk[:, :, sink:]], dim=2),
-                          torch.cat([nv.to(bv.device), bv[:, :, sink:]], dim=2))
-                         for (nk, nv), (bk, bv) in zip(native, bridged))
+            return arm_mod.splice_native_sink(native, bridged, sink)
 
         # (the sink prefill inside _anchored is timed as part of this bridged prefix)
-        bridged = prefixes.get(row.context, f"bridged:{bridge}:s{sink}:w{w}:kn{int(key_renorm)}", _anchored, lat)
+        bridged = prefixes.get(
+            row.context,
+            f"bridged:{bridge}:s{sink}:w{w}:kn{int(key_renorm)}:hnm{int(head_norm_stats is not None)}",
+            _anchored, lat)
         logits, cache = _timed(clock, lat, "tail", lambda: _decode_tail(dmodel, b_ids, bridged))
     else:
         a_ctx = prefixes.get(row.context, "A", lambda: _prefill(pmodel, ctx_ids), lat)
@@ -377,6 +395,7 @@ def evaluate_benchmark(
     native_window: int = 0,
     calibration: str,
     key_renorm: bool = False,
+    head_norm_stats: str | None = None,
     k: int | None = None,
     device: str = "cuda:0",
     dtype: str = "bfloat16",
@@ -414,6 +433,16 @@ def evaluate_benchmark(
         at += f"@k{k}"
     anchors = ([f"sink{native_sink}"] * bool(native_sink) + [f"win{native_window}"] * bool(native_window)
                + ["kn"] * bool(key_renorm))
+    hnm_stats = None
+    if head_norm_stats:  # per-head RMS matching stats (tools/capture_headnorm.py JSON); the arm label
+        # carries the file's content digest so different stats never share cache entries.
+        import hashlib as _hashlib
+        import json as _json
+
+        raw = open(head_norm_stats, "rb").read()
+        payload = _json.loads(raw)
+        hnm_stats = payload["stats"] if "stats" in payload else payload
+        anchors.append(f"hnm{_hashlib.sha256(raw).hexdigest()[:8]}")
     ctx_arm = (f"A->B(ctx+{'+'.join(anchors)})" if anchors else "A->B(ctx)") + at
     full_arm = ("A->B(full+kn)" if key_renorm else "A->B") + at
     if option_format == "letters":  # same rows, options listed A-D, cached as <name>_abcd
@@ -610,7 +639,8 @@ def evaluate_benchmark(
                                 split=split, bridge=bridge, srope=srope, trope=trope,
                                 sink=native_sink if split == "ctx" else 0,
                                 window=native_window if split == "ctx" else 0,
-                                key_renorm=key_renorm, lat=lat,
+                                key_renorm=key_renorm,
+                                head_norm_stats=hnm_stats if split == "ctx" else None, lat=lat,
                             )
                         else:
                             ids = _encode(dtok, row.prompt)

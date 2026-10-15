@@ -88,6 +88,7 @@ def bridge_cache(
     source_rope: Any,
     target_rope: Any,
     key_renorm: bool = False,
+    head_norm_stats: Any | None = None,
 ) -> tuple:
     """Bridge a prefill-model (A) cache covering positions [0, L) into a decode-model (B)
     legacy cache on B's device. Split out of `run_bridged` so a context prefix can be
@@ -121,6 +122,8 @@ def bridge_cache(
             out = renorm_keys(decode_model, [(l.keys, l.values) for l in mapped], positions, target_rope)
         else:
             out = tuple((layer.keys, layer.values) for layer in mapped)
+        if head_norm_stats is not None:  # per-head RMS matching toward B's native manifold
+            out = match_head_norms(out, head_norm_stats)
         return _per_layer_devices(decode_model, tuple((k.to(out_dtype), v.to(out_dtype)) for k, v in out))
     if bridge == "direct":
         copied = nearest_layer_copy(source, decode_model.config.num_hidden_layers)
@@ -173,6 +176,64 @@ def renorm_keys(decode_model: Any, layers: list, positions: Any, target_rope: An
         u = u * torch.rsqrt(u.pow(2).mean(-1, keepdim=True) + norm.variance_epsilon)
         normed = (u * g).to(keys.dtype)
         out.append((_call_rope(target_rope, "apply", normed, positions, index), values))
+    return tuple(out)
+
+
+def splice_native_sink(native: tuple, bridged: tuple, sink: int) -> tuple:
+    """Replace mapped positions [0, sink) of ``bridged`` with the decode model's NATIVE cache of the
+    same first ``sink`` tokens (exact for those positions by causality). ``native`` is a legacy cache
+    covering at least ``sink`` positions; layers are concatenated along the sequence dim, so the
+    result covers exactly the positions of ``bridged``. ``sink=0`` returns ``bridged`` unchanged."""
+
+    if not sink:
+        return tuple(bridged)
+    torch = _torch()
+    if native[0][0].shape[2] < sink or bridged[0][0].shape[2] < sink:
+        raise ValueError(
+            f"sink={sink} exceeds cache length (native {native[0][0].shape[2]}, bridged {bridged[0][0].shape[2]})")
+    return tuple(
+        (torch.cat([nk[:, :, :sink].to(device=bk.device, dtype=bk.dtype), bk[:, :, sink:]], dim=2),
+         torch.cat([nv[:, :, :sink].to(device=bv.device, dtype=bv.dtype), bv[:, :, sink:]], dim=2))
+        for (nk, nv), (bk, bv) in zip(native, bridged)
+    )
+
+
+def head_log_rms_stats(cache: tuple, *, eps: float = 1e-8) -> dict[str, list[list[float]]]:
+    """Per (layer, head, kind) MEAN LOG-RMS over every position of a legacy cache [1, H, S, D].
+
+    The statistic a geometric mean matches on: mean over positions of log sqrt(mean_d x^2).
+    Returned as plain floats ({"key": [layer][head], "value": [layer][head]}) so it can be
+    JSON-saved by the capture tool and consumed by `match_head_norms`.
+    """
+
+    stats: dict[str, list[list[float]]] = {"key": [], "value": []}
+    for keys, values in cache:
+        for kind, tensor in (("key", keys), ("value", values)):
+            x = tensor.float()
+            rms = x.pow(2).mean(-1).clamp_min(eps * eps).sqrt()  # [1, H, S]
+            stats[kind].append(rms.log().mean(dim=(0, 2)).cpu().tolist())
+    return stats
+
+
+def match_head_norms(layers: tuple, stats: dict[str, Any], *, eps: float = 1e-8) -> tuple:
+    """Rescale each mapped head's K/V so the GEOMETRIC MEAN of its per-position RMS matches the
+    native per-(layer, head, kind) mean log-RMS in ``stats`` (from `head_log_rms_stats` on B's own
+    prefills). One scalar per (layer, head, kind): position structure within a head is preserved,
+    only the overall head scale is corrected (ridge/distill maps shrink toward the mean).
+    Idempotent on a cache that already matches the stats."""
+
+    torch = _torch()
+    out = []
+    for index, (keys, values) in enumerate(layers):
+        scaled = []
+        for kind, tensor in (("key", keys), ("value", values)):
+            x = tensor.float()
+            rms = x.pow(2).mean(-1).clamp_min(eps * eps).sqrt()          # [1, H, S]
+            mean_log = rms.log().mean(dim=(0, 2))                        # [H]
+            target = torch.as_tensor(stats[kind][index], device=tensor.device, dtype=torch.float32)
+            scale = (target - mean_log).exp().view(1, -1, 1, 1)
+            scaled.append((x * scale).to(tensor.dtype))
+        out.append((scaled[0], scaled[1]))
     return tuple(out)
 
 

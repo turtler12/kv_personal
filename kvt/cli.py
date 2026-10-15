@@ -137,6 +137,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_bench.add_argument("--key-renorm", action="store_true",
                          help="re-apply the decode model's per-head key RMSNorm (k_norm) to mapped keys "
                               "before its RoPE (undoes ridge shrinkage of key norms); arms get '+kn'")
+    p_bench.add_argument("--head-norm-stats", default=None,
+                         help="ctx mode: JSON of B's native per-(layer, head, K/V) mean log-RMS "
+                              "(tools/capture_headnorm.py); mapped heads are rescaled so their RMS "
+                              "geometric mean matches it; arms get '+hnm<digest>'")
     p_bench.add_argument("--with-timing", action="store_true",
                          help="after scoring, also run `kvt timing` (end-to-end TTFT) for the same pair(s) "
                               "and benchmarks; skipped for CPU-offloaded models (timings would be meaningless)")
@@ -481,7 +485,8 @@ def main(argv: list[str] | None = None) -> int:
             transfer_splits=("ctx", "full") if args.transfer_split == "both" else (args.transfer_split,),
             option_format=args.option_format,
             native_sink=args.native_sink, native_window=args.native_window,
-            calibration=args.calibration, key_renorm=args.key_renorm, k=args.k, latency=args.latency,
+            calibration=args.calibration, key_renorm=args.key_renorm, head_norm_stats=args.head_norm_stats,
+            k=args.k, latency=args.latency,
             map_method=args.map_method, fit_missing=args.fit_missing, mapper_file=args.mapper_file,
         )
         if args.shard:  # worker: compute + cache this shard's rows, report nothing
