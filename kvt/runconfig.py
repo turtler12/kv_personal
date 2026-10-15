@@ -39,6 +39,13 @@ def _k(n: int) -> str:
     return f"{n // 1024}k" if n % 1024 == 0 else str(n)
 
 
+def _canon_override(override: Any) -> dict[str, list[int]]:
+    """Canonical JSON form of a stage-1 layer override: {"<target>": [source layers]} with string keys in
+    numeric order (hash- and serialisation-stable regardless of the input's key type / order)."""
+    items = sorted(((int(t), [int(s) for s in layers]) for t, layers in dict(override).items()), key=lambda x: x[0])
+    return {str(t): layers for t, layers in items}
+
+
 # ----------------------------------------------------------------------------------------------- documents
 @dataclass(frozen=True)
 class BaseFit:
@@ -175,6 +182,15 @@ class DistillStage:
     # the base task corpus' bench, n_train / n_heldout = train / val ITEMS, KL over the first trace_tokens trace tokens.
     data: str = "corpus"
     trace_tokens: int = 0
+    # 1016 manifold arms (kvt/distill.py DistillConfig; hashed/serialised only when set away from the default,
+    # so every existing record keeps its run_hash / calib_key / store tag):
+    onpolicy_frac: float = 0.0        # P(doc trains on student-sampled continuation rows)
+    onpolicy_temperature: float = 0.6
+    onpolicy_top_p: float = 0.95
+    onpolicy_top_k: int = 20
+    moment_weight: float = 0.0        # lambda of the mapped-vs-native prefix (mu, diag-var) penalty
+    base_fit: str = "ridge"           # "ridge" | "recolor" (stage-1 base family)
+    optimizer: str = "adamw"          # "adamw" | "muon" (stage-2 adapter optimizer)
 
     def stop_slug(self) -> str:
         """'' for fixed_best; e.g. 'stop:early(p3,every10)' for early_stop."""
@@ -202,6 +218,14 @@ class DistillStage:
         losses = [f"{n}{v:g}" for n, v in (("kl", self.loss_kl), ("attn_out", self.loss_attn_out),
                                            ("attn_map", self.loss_attn_map), ("hidden", self.loss_hidden)) if v]
         s += " loss:" + "+".join(losses or ["none"])
+        if self.onpolicy_frac:
+            s += f" onpolicy{self.onpolicy_frac:g}(T{self.onpolicy_temperature:g},p{self.onpolicy_top_p:g},k{self.onpolicy_top_k})"
+        if self.moment_weight:
+            s += f" moment{self.moment_weight:g}"
+        if self.base_fit != "ridge":
+            s += f" base:{self.base_fit}"
+        if self.optimizer != "adamw":
+            s += f" opt:{self.optimizer}"
         if self.loss_every != 1 and (self.loss_attn_out or self.loss_attn_map or self.loss_hidden):
             s += f" every{self.loss_every}"
         if self.lr_schedule != "cosine":
@@ -214,7 +238,10 @@ class DistillStage:
 # Learned-stage fields added after records existed: they enter hashes / records only when set away from their
 # default, so a config with every one at its default hashes exactly as before they existed (like RunConfig.seed).
 _HASH_IF_SET = ("lr_schedule", "stopping", "es_patience", "es_min_delta", "es_eval_every", "es_continuation",
-                "doc_overlap", "warmup_frac", "data", "trace_tokens", "item_views")  # warmup_frac: CalibStage only (DistillStage's has no default: always kept)
+                "doc_overlap", "warmup_frac", "data", "trace_tokens", "item_views",
+                # 1016 manifold knobs (DistillStage only)
+                "onpolicy_frac", "onpolicy_temperature", "onpolicy_top_p", "onpolicy_top_k",
+                "moment_weight", "base_fit", "optimizer")  # warmup_frac: CalibStage only (DistillStage's has no default: always kept)
 
 
 def _base_dict(base: BaseFit) -> dict[str, Any]:
@@ -246,6 +273,10 @@ class RunConfig:
     k_candidates: tuple[int, ...] = (1, 2, 4)   # ridge family only (heterofold uses its fixed neighbourhood)
     kv_nu: int | None = None          # ridge_distill: relative-depth band (source layers per target layer)
     kv_center_ridge: bool | None = None
+    # ridge_distill stage-1 source-layer override (1016 warped-window arm): {target_layer: [source layers]}
+    # (string keys fine) replacing the relative-depth band; each target layer uses its first kv_nu listed
+    # layers. None = relative depth. Enters run_hash / canonical_tag ONLY when set (existing runs unchanged).
+    kv_layer_override: Any = None
     store_tag: str | None = None      # None -> canonical_tag(); legacy runs carry their historical text
     legacy_id: str = ""               # the campaign id this was parsed from (provenance only)
     legacy_v1_doc_order: bool = False  # see LEGACY_V1_NOTE
@@ -280,6 +311,8 @@ class RunConfig:
         """Store tag for NEW runs: readable summary + hash of the full learned-stage config."""
         body = {"method": self.method, "learned": _learned_dict(self.learned) if self.learned else None,
                 "kv_nu": self.kv_nu, "kv_center_ridge": self.kv_center_ridge}
+        if self.kv_layer_override is not None:
+            body["kv_layer_override"] = _canon_override(self.kv_layer_override)
         if self.seed is not None:  # seed variants are different runs -> different store slots
             body["seed"] = self.seed
         if self.learned is None and self.method in ("ridge", "rwridge"):
@@ -332,6 +365,8 @@ class RunConfig:
                 "learned": _learned_dict(self.learned) if self.learned else None,
                 "ridge_lambda": self.ridge_lambda, "k_candidates": list(self.k_candidates),
                 "kv_nu": self.kv_nu, "kv_center_ridge": self.kv_center_ridge}
+        if self.kv_layer_override is not None:  # only when set: existing run hashes unchanged
+            core["kv_layer_override"] = _canon_override(self.kv_layer_override)
         if self.legacy_v1_doc_order:  # different documents than a current fit -> a different run
             core["legacy_v1_doc_order"] = True
         if self.seed is not None:  # only when set: legacy (unseeded) run hashes are unchanged
@@ -350,7 +385,8 @@ class RunConfig:
         if self.method in ("ridge", "rwridge"):
             parts.append(f"lambda{self.ridge_lambda:g} k{','.join(map(str, self.k_candidates))}")
         if self.method == "ridge_distill":
-            parts.append(f"base nu{self.kv_nu} {'centered' if self.kv_center_ridge else 'uncentered'}")
+            parts.append(f"base nu{self.kv_nu} {'centered' if self.kv_center_ridge else 'uncentered'}"
+                         + (" layers:override" if self.kv_layer_override is not None else ""))
         if self.learned is not None:
             parts.append(self.learned.slug() + (f" on {self.learned_corpus}" if self.learned_corpus != self.base.corpus
                                                 else ""))
@@ -382,6 +418,7 @@ class RunConfig:
         rc = RunConfig(method=d["method"], base=BaseFit(**d["base"]), learned=learned,
                        ridge_lambda=d["ridge_lambda"], k_candidates=tuple(d["k_candidates"]),
                        kv_nu=d["kv_nu"], kv_center_ridge=d["kv_center_ridge"], store_tag=d["store_tag"],
+                       kv_layer_override=d.get("kv_layer_override"),
                        legacy_id=d.get("legacy_id", ""), legacy_v1_doc_order=d.get("legacy_v1_doc_order", False),
                        seed=d.get("seed"))
         for k, got in (("calib_key", rc.calib_key()), ("run_hash", rc.run_hash())):
@@ -409,7 +446,9 @@ class RunConfig:
                                    trace_tokens=c.trace_tokens, item_views=c.item_views)
         if self.method == "ridge_distill":
             d = self.learned
-            base = DistillConfig(nu=self.kv_nu, center_ridge=self.kv_center_ridge)
+            base = DistillConfig(nu=self.kv_nu, center_ridge=self.kv_center_ridge,
+                                 layer_override=_canon_override(self.kv_layer_override)
+                                 if self.kv_layer_override is not None else None)
             if d is not None:
                 distill = replace(base, distill_rank=d.rank, distill_init_std=d.init_std, steps=d.steps, lr=d.lr,
                                   weight_decay=d.weight_decay, warmup_frac=d.warmup_frac, grad_clip=d.grad_clip,
@@ -423,7 +462,10 @@ class RunConfig:
                                   loss_hidden=d.loss_hidden, loss_every=d.loss_every,
                                   lr_schedule=d.lr_schedule, stopping=d.stopping, es_patience=d.es_patience,
                                   es_min_delta=d.es_min_delta, doc_overlap=d.doc_overlap, data=d.data,
-                                  trace_tokens=d.trace_tokens)
+                                  trace_tokens=d.trace_tokens,
+                                  onpolicy_frac=d.onpolicy_frac, onpolicy_temperature=d.onpolicy_temperature,
+                                  onpolicy_top_p=d.onpolicy_top_p, onpolicy_top_k=d.onpolicy_top_k,
+                                  moment_weight=d.moment_weight, base_fit=d.base_fit, optimizer=d.optimizer)
             else:
                 distill = base
         return attn, distill
@@ -500,7 +542,10 @@ def _distill_stage(d: Any) -> DistillStage:
                         loss_attn_map=d.loss_attn_map, loss_hidden=d.loss_hidden, loss_every=d.loss_every,
                         max_train_docs=d.max_train_docs, lr_schedule=d.lr_schedule, stopping=d.stopping,
                         es_patience=d.es_patience, es_min_delta=d.es_min_delta, doc_overlap=d.doc_overlap,
-                        data=d.data, trace_tokens=d.trace_tokens)
+                        data=d.data, trace_tokens=d.trace_tokens,
+                        onpolicy_frac=d.onpolicy_frac, onpolicy_temperature=d.onpolicy_temperature,
+                        onpolicy_top_p=d.onpolicy_top_p, onpolicy_top_k=d.onpolicy_top_k,
+                        moment_weight=d.moment_weight, base_fit=d.base_fit, optimizer=d.optimizer)
 
 
 def from_learn_args(map_method: str, calibration: str, flags: list[str] | tuple[str, ...] = (),

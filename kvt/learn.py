@@ -439,6 +439,11 @@ def _learn_ridge_distill(
 
     cfg = DistillConfig.resolve(distill_config)
     nu = cfg.nu
+    from .distill import resolve_layer_override
+
+    layer_override = resolve_layer_override(cfg)  # 1016_warp: explicit per-target-layer source layers
+    if layer_override is not None and cfg.base_fit != "ridge":
+        raise ValueError("layer_override applies to the relative-depth ridge base only (base_fit='ridge')")
     find_kw = dict(lam=ridge_lambda, stride=spec.capture_stride, standardize=standardize,
                    calib_key=spec.key(), method="ridge_distill")
     sel_path = store.selection_path(prefill, decode, **find_kw)
@@ -473,7 +478,10 @@ def _learn_ridge_distill(
                                        standardize=standardize, dtype=dtype,
                                        fit_device_type=fit_dev.type,
                                        tokens_sha=basecache.tokens_digest(train_tokens, selection_tokens),
-                                       nu=nu, center_ridge=cfg.center_ridge, **_stats_knob(use_moments))
+                                       nu=nu, center_ridge=cfg.center_ridge, **_stats_knob(use_moments),
+                                       # hashed only when set away from the default: existing keys unchanged
+                                       **({"base_fit": cfg.base_fit} if cfg.base_fit != "ridge" else {}),
+                                       **_override_knob(layer_override))
     cached = basecache.load("ridge_distill_base", prefill, decode, bkey)
     if cached is not None:
         base, bmeta = cached
@@ -481,11 +489,21 @@ def _learn_ridge_distill(
         print(f"learn {prefill}->{decode}: ridge_distill base from cache {bkey} (held-out NRMSE={nrmse:.4f})")
     else:
         rs = _base_resume("ridge_distill_base", prefill, decode, bkey, bfields, use_moments)
-        base, nrmse = _fit_relative_depth_stage(prefill, decode, spec=spec, cfg=cfg, nu=nu, ridge_lambda=ridge_lambda,
-                                                standardize=standardize, device=device, dtype=dtype,
-                                                fit_device=fit_device, source_pin=source_pin, target_pin=target_pin,
-                                                train_tokens=train_tokens, selection_tokens=selection_tokens,
-                                                use_moments=use_moments, resume=rs)
+        if cfg.base_fit == "recolor":  # 1016_recolor_base: HeteroFold Recolor moment-matching stage 1
+            base, nrmse = _fit_recolor_distill_stage(prefill, decode, spec=spec, device=device, dtype=dtype,
+                                                     fit_device=fit_device, source_pin=source_pin,
+                                                     target_pin=target_pin, train_tokens=train_tokens,
+                                                     selection_tokens=selection_tokens, use_moments=use_moments,
+                                                     resume=rs)
+        else:
+            base, nrmse = _fit_relative_depth_stage(prefill, decode, spec=spec, cfg=cfg, nu=nu,
+                                                    ridge_lambda=ridge_lambda,
+                                                    standardize=standardize, device=device, dtype=dtype,
+                                                    fit_device=fit_device, source_pin=source_pin,
+                                                    target_pin=target_pin,
+                                                    train_tokens=train_tokens, selection_tokens=selection_tokens,
+                                                    use_moments=use_moments, resume=rs,
+                                                    layer_override=layer_override)
         basecache.save("ridge_distill_base", prefill, decode, bkey, base, bfields, heldout_nrmse=nrmse)
         if rs is not None:
             rs.clear()
@@ -527,18 +545,42 @@ def _learn_ridge_distill(
 
 
 
+def _override_knob(layer_override: dict[int, tuple[int, ...]] | None) -> dict[str, str]:
+    """Base-cache / resume key knob for the 1016 warped-window arm: hashed only when an override is active, so
+    every existing (relative-depth) base key is unchanged. The digest pins the EXACT per-layer assignment."""
+    if layer_override is None:
+        return {}
+    import hashlib as _hashlib
+    import json as _json
+
+    canon = {str(t): list(layer_override[t]) for t in sorted(layer_override)}
+    return {"layer_override": _hashlib.sha256(_json.dumps(canon, sort_keys=True).encode()).hexdigest()[:16]}
+
+
+def _stage1_scores(n_src: int, n_tgt: int, nu: int, layer_override: dict[int, tuple[int, ...]] | None) -> Any:
+    """Stage-1 layer scores: the explicit override (first nu listed layers per target) when given, else the
+    paper's relative-depth band."""
+    from .layer_selection import override_layer_scores, relative_depth_scores
+
+    if layer_override is not None:
+        return override_layer_scores(layer_override, n_src, n_tgt, k=nu)
+    return relative_depth_scores(n_src, n_tgt)
+
+
 def _fit_relative_depth_stage(prefill: str, decode: str, *, spec: CalibrationSpec, cfg: Any, nu: int,
                               ridge_lambda: float, standardize: bool, device: str, dtype: str,
                               fit_device: str | None, source_pin: Any, target_pin: Any, train_tokens: Any,
                               selection_tokens: Any, use_moments: bool = False,
-                              resume: Any = None) -> tuple[Any, float]:
+                              resume: Any = None,
+                              layer_override: dict[int, tuple[int, ...]] | None = None) -> tuple[Any, float]:
     """KVLingo stage 1: capture both models on the (already selected) base docs and fit the relative-depth ridge
-    base. Returns (base artifact, held-out NRMSE). Frees every capture before returning.
+    base (or, with ``layer_override``, the 1016 warped-window base: each target layer's nu source layers come from
+    the explicit per-target-layer assignment instead of the proportional-depth band). Returns (base artifact,
+    held-out NRMSE). Frees every capture before returning.
 
     ``use_moments`` (accelerator fit device): the base is read off streamed float64 sufficient statistics on the fit
     device and the held-out NRMSE is computed one selection doc at a time (float tolerance vs the full-tensor fit)."""
     from .distill import fit_relative_depth_base
-    from .layer_selection import relative_depth_scores
 
     torch = _torch()
     if use_moments:
@@ -553,13 +595,15 @@ def _fit_relative_depth_stage(prefill: str, decode: str, *, spec: CalibrationSpe
             if not 1 <= nu <= n_src:
                 raise ValueError(f"DistillConfig.nu must satisfy 1 <= nu <= {n_src} (source layers), got {nu}")
             base = fit_relative_depth_base(
-                None, None, None, None, layer_scores=relative_depth_scores(n_src, n_tgt), k=nu,
+                None, None, None, None, layer_scores=_stage1_scores(n_src, n_tgt, nu, layer_override), k=nu,
                 ridge_lambda=ridge_lambda, standardize=standardize, center=cfg.center_ridge,
                 source_model_id=source_pin.model_id, source_revision=source_pin.revision,
                 target_model_id=target_pin.model_id, target_revision=target_pin.revision, moments=(acc_k, acc_v),
             )
-            base = dataclasses.replace(base, metadata={**base.metadata, "layer_scheme": "relative-depth",
-                                                       "nu": str(nu), "center_ridge": str(cfg.center_ridge)})
+            base = dataclasses.replace(base, metadata={
+                **base.metadata,
+                "layer_scheme": "override" if layer_override is not None else "relative-depth",
+                "nu": str(nu), "center_ridge": str(cfg.center_ridge), **_override_knob(layer_override)})
             del acc_k, acc_v
             empty_cuda()
             if resume is not None:
@@ -586,21 +630,83 @@ def _fit_relative_depth_stage(prefill: str, decode: str, *, spec: CalibrationSpe
     n_src, n_tgt = int(src_train_k.shape[0]), int(tgt_train_k.shape[0])
     if not 1 <= nu <= n_src:
         raise ValueError(f"DistillConfig.nu must satisfy 1 <= nu <= {n_src} (source layers), got {nu}")
-    scores = relative_depth_scores(n_src, n_tgt)
+    scores = _stage1_scores(n_src, n_tgt, nu, layer_override)
     base = fit_relative_depth_base(
         src_train_k, src_train_v, tgt_train_k, tgt_train_v, layer_scores=scores, k=nu,
         ridge_lambda=ridge_lambda, standardize=standardize, center=cfg.center_ridge,
         source_model_id=source_pin.model_id, source_revision=source_pin.revision,
         target_model_id=target_pin.model_id, target_revision=target_pin.revision,
     )
-    base = dataclasses.replace(base, metadata={**base.metadata, "layer_scheme": "relative-depth",
-                                               "nu": str(nu), "center_ridge": str(cfg.center_ridge)})
+    base = dataclasses.replace(base, metadata={
+        **base.metadata,
+        "layer_scheme": "override" if layer_override is not None else "relative-depth",
+        "nu": str(nu), "center_ridge": str(cfg.center_ridge), **_override_knob(layer_override)})
     nrmse = _heldout_nrmse(base, src_sel_k, src_sel_v, tgt_sel_k, tgt_sel_v)
     # Stage 1 is done with its captures: free them (on --fit-device, default the GPU) before Stage 2 loads
     # both models -- at a 16k/32k base they are tens of GB (selection docs are captured at stride 1).
     del src_train_k, src_train_v, tgt_train_k, tgt_train_v, src_sel_k, src_sel_v, tgt_sel_k, tgt_sel_v
     empty_cuda()
     return base, nrmse
+
+def _fit_recolor_distill_stage(prefill: str, decode: str, *, spec: CalibrationSpec, device: str, dtype: str,
+                               fit_device: str | None, source_pin: Any, target_pin: Any, train_tokens: Any,
+                               selection_tokens: Any, use_moments: bool = False,
+                               resume: Any = None) -> tuple[Any, float]:
+    """KVLingo stage 1 variant (DistillConfig.base_fit='recolor'): the HeteroFold Recolor moment-matching base
+    (kvt.mapper.fit_heterofold_map[_from_moments], fixed 3-layer alignment neighbourhood) in place of the
+    relative-depth ridge. The artifact is the same TransferMapArtifact format (per-layer LinearHeadMaps with
+    x_mean/coef/y_mean), so distill_artifact's reconstruct_layer_affine consumes it unchanged. Metadata is
+    retagged as a ridge_distill stage-1 base for provenance."""
+    from .mapper import fit_heterofold_map
+
+    torch = _torch()
+    if use_moments:
+        from .mapper import fit_heterofold_map_from_moments
+
+        artifact = resume.load_artifact("base") if resume is not None else None
+        if artifact is not None:
+            print(f"learn {prefill}->{decode}: ridge_distill Recolor base already fitted by an interrupted run "
+                  "-> reused", flush=True)
+        else:
+            acc_k, acc_v = _stage1_moments(prefill, decode, train_tokens, stride=spec.capture_stride, device=device,
+                                           dtype=dtype, stats_device=torch.device(fit_device or device))
+            artifact = fit_heterofold_map_from_moments(
+                acc_k, acc_v, radius=4, solve_dtype="float32",
+                source_model_id=source_pin.model_id, source_revision=source_pin.revision,
+                target_model_id=target_pin.model_id, target_revision=target_pin.revision,
+            )
+            artifact = dataclasses.replace(artifact, metadata={**artifact.metadata, "fit": "ridge_distill",
+                                                               "stage": "base", "base_fit": "recolor"})
+            del acc_k, acc_v
+            empty_cuda()
+            if resume is not None:
+                resume.save_artifact("base", artifact)
+        return artifact, _base_heldout_nrmse(prefill, decode, artifact, selection_tokens, device=device, dtype=dtype,
+                                             resume=resume)
+    src_train_k, src_train_v, tgt_train_k, tgt_train_v = _train_captures(
+        prefill, decode, train_tokens, stride=spec.capture_stride, device=device, dtype=dtype)
+    source = load_model(prefill, device=device, dtype=dtype)
+    src_sel_k, src_sel_v = capture_content_cache(source.model, selection_tokens, stride=1, dtype=dtype)
+    del source
+    empty_cuda()
+    target = load_model(decode, device=device, dtype=dtype)
+    tgt_sel_k, tgt_sel_v = capture_content_cache(target.model, selection_tokens, stride=1, dtype=dtype)
+    del target
+    empty_cuda()
+    artifact = fit_heterofold_map(
+        src_train_k, src_train_v, tgt_train_k, tgt_train_v, radius=4, solve_dtype="float32",
+        stats_device=None,
+        source_model_id=source_pin.model_id, source_revision=source_pin.revision,
+        target_model_id=target_pin.model_id, target_revision=target_pin.revision,
+    )
+    artifact = dataclasses.replace(artifact, metadata={**artifact.metadata, "fit": "ridge_distill",
+                                                       "stage": "base", "base_fit": "recolor"})
+    del src_train_k, src_train_v, tgt_train_k, tgt_train_v
+    nrmse = _heldout_nrmse(artifact, src_sel_k, src_sel_v, tgt_sel_k, tgt_sel_v)
+    del src_sel_k, src_sel_v, tgt_sel_k, tgt_sel_v
+    empty_cuda()
+    return artifact, nrmse
+
 
 def _base_heldout_nrmse(prefill: str, decode: str, base: Any, selection_tokens: Any, *, device: str, dtype: str,
                         resume: Any) -> float:

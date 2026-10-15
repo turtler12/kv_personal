@@ -114,6 +114,36 @@ class DistillConfig:
     # trace_tokens trace tokens, early stopping by the val-item trace KL)
     data: str = "corpus"
     trace_tokens: int = 0
+    # Stage-1 source-layer OVERRIDE (the 1016 warped-window arm): an explicit per-target-layer source-layer
+    # assignment replacing the relative-depth band. Either an inline mapping {target_layer: [source layers]}
+    # (JSON string keys fine, as a plain dict or a JSON string) or a path to a JSON file holding one. Each
+    # target layer uses its FIRST nu listed layers (same capacity as the band). None (default) = the paper's
+    # relative-depth band. The env var KVT_LAYER_OVERRIDE (a JSON path) is a fallback applied when this field
+    # is None. The override flows into TargetLayerMap.source_layers, which the distill stage and every
+    # artifact consumer (_concat_source_features, save/load) already carry through per layer.
+    layer_override: Any = None
+    # ---- 1016 manifold arms (all default-off; every one is a single knob on the recipe above) ----
+    # ON-POLICY ROLLOUT DISTILLATION: per training doc, with probability onpolicy_frac, the continuation
+    # tokens are NOT the gold doc tokens but sampled BY THE STUDENT (target model + mapped cache + current
+    # adapter) under no_grad, seeded with the gold first continuation token; the teacher logits are then
+    # computed on those SAME sampled tokens over B's native cache of the doc prefix, and the loss is the
+    # usual full-vocab forward KL over the sampled rows. Held-out checkpointing stays pure teacher-forced
+    # KL (pure_kl path), so early stopping is comparable across arms. Sampling params match the eval decode.
+    onpolicy_frac: float = 0.0
+    onpolicy_temperature: float = 0.6
+    onpolicy_top_p: float = 0.95
+    onpolicy_top_k: int = 20
+    # MOMENT (manifold) PENALTY: loss += moment_weight * sum over target layers and kinds of
+    #   ||mu_mapped - mu_native||^2 / d  +  ||diagvar_mapped - diagvar_native||^2 / d
+    # over the mapped prefix positions of the current doc; the native per-layer mu/var come from B's native
+    # cache of the same prefix (one no-grad prefill with use_cache=True, memoised per doc like the teacher).
+    moment_weight: float = 0.0
+    # Stage-1 base: "ridge" (relative-depth ridge, historical) | "recolor" (HeteroFold Recolor
+    # moment-matching base over the fixed 3-layer alignment neighbourhood; kvt/moment_match.py solve).
+    base_fit: str = "ridge"
+    # Optimizer for the stage-2 adapter params: "adamw" (historical) | "muon" (Newton-Schulz
+    # orthogonalised momentum for the 2-D A/B factors; Adam fallback for any 1-D params).
+    optimizer: str = "adamw"
 
     def __post_init__(self) -> None:
         from .calibration import DOC_OVERLAP
@@ -121,6 +151,17 @@ class DistillConfig:
 
         if self.doc_overlap not in DOC_OVERLAP:
             raise ValueError(f"DistillConfig: doc_overlap must be one of {DOC_OVERLAP}, got {self.doc_overlap!r}")
+        if not 0.0 <= self.onpolicy_frac <= 1.0:
+            raise ValueError(f"DistillConfig: onpolicy_frac must be in [0, 1], got {self.onpolicy_frac}")
+        if self.onpolicy_frac > 0 and (self.onpolicy_temperature <= 0 or not 0 < self.onpolicy_top_p <= 1
+                                       or self.onpolicy_top_k < 0):
+            raise ValueError("DistillConfig: onpolicy sampling needs temperature > 0, 0 < top_p <= 1, top_k >= 0")
+        if self.moment_weight < 0:
+            raise ValueError(f"DistillConfig: moment_weight must be >= 0, got {self.moment_weight}")
+        if self.base_fit not in ("ridge", "recolor"):
+            raise ValueError(f"DistillConfig: base_fit must be 'ridge' or 'recolor', got {self.base_fit!r}")
+        if self.optimizer not in ("adamw", "muon"):
+            raise ValueError(f"DistillConfig: optimizer must be 'adamw' or 'muon', got {self.optimizer!r}")
 
         es = ("es_patience", "es_min_delta")
         validate("DistillConfig", self.stopping, self.es_patience, self.es_min_delta,
@@ -156,6 +197,39 @@ DISTILL_CONFIGS: dict[str, DistillConfig] = {
         eff_batch=2, eval_every=10, teacher_topk=64, distill_rank=4,
     ),
 }
+
+
+def resolve_layer_override(cfg: "DistillConfig | None" = None) -> dict[int, tuple[int, ...]] | None:
+    """The stage-1 source-layer override as ``{target_layer: (source layers...)}``, or None (relative depth).
+
+    Resolution order: ``cfg.layer_override`` (an inline mapping, a JSON string, or a path to a JSON file),
+    else the env var ``KVT_LAYER_OVERRIDE`` (a JSON path). The JSON may be the bare mapping or an object with
+    a ``"layers"`` key (the documented export format, which also carries provenance fields)."""
+
+    import json as _json
+    import os
+    from pathlib import Path
+
+    raw: Any = cfg.layer_override if cfg is not None and cfg.layer_override is not None else None
+    if raw is None:
+        env = os.environ.get("KVT_LAYER_OVERRIDE", "").strip()
+        if not env:
+            return None
+        raw = env
+    if isinstance(raw, str):
+        p = Path(raw)
+        if p.exists():
+            raw = _json.loads(p.read_text())
+        else:
+            try:
+                raw = _json.loads(raw)
+            except _json.JSONDecodeError:
+                raise ValueError(f"layer_override {raw!r} is neither an existing JSON file nor inline JSON") from None
+    if isinstance(raw, dict) and "layers" in raw:
+        raw = raw["layers"]
+    if not isinstance(raw, dict):
+        raise TypeError(f"layer_override must resolve to a mapping target_layer -> [source layers], got {type(raw)}")
+    return {int(t): tuple(int(s) for s in layers) for t, layers in raw.items()}
 
 
 # --------------------------------------------------------------------------------------------
@@ -341,6 +415,99 @@ def _cosine_lr(step: int, cfg: DistillConfig) -> float:
         raise ValueError(f"unknown lr_schedule {cfg.lr_schedule!r}")
     progress = (step - warmup) / max(1, cfg.steps - warmup)
     return cfg.lr * 0.5 * (1.0 + math.cos(math.pi * min(1.0, progress)))
+
+
+def sample_next_token(logits: Any, *, temperature: float, top_p: float, top_k: int, generator: Any = None) -> int:
+    """One token sampled from ``logits`` [vocab] with temperature / top-k / top-p (nucleus) filtering --
+    the HF convention: top-k keeps the k highest logits; top-p keeps the smallest prefix of the
+    descending-probability order whose cumulative mass reaches ``top_p`` (the crossing token included)."""
+
+    import torch
+
+    logits = logits.float() / max(float(temperature), 1e-6)
+    if top_k and 0 < top_k < logits.shape[-1]:
+        kth = torch.topk(logits, top_k).values[..., -1, None]
+        logits = logits.masked_fill(logits < kth, float("-inf"))
+    probs = torch.softmax(logits, dim=-1)
+    if top_p < 1.0:
+        sp, si = torch.sort(probs, descending=True)
+        keep = (sp.cumsum(-1) - sp) < top_p  # cumulative mass BEFORE each token; crossing token kept
+        sp = sp * keep
+        probs = torch.zeros_like(probs).scatter(-1, si, sp)
+        probs = probs / probs.sum(-1, keepdim=True)
+    return int(torch.multinomial(probs, 1, generator=generator).item())
+
+
+def newton_schulz_orthogonalize(g: Any, steps: int = 5, eps: float = 1e-7) -> Any:
+    """Approximate UV^T of the SVD of the 2-D matrix ``g`` via the quintic Newton-Schulz iteration
+    (Muon's zeropower; Jordan et al. coefficients). float32, same device as ``g``."""
+
+    import torch
+
+    if g.ndim != 2:
+        raise ValueError(f"newton_schulz_orthogonalize needs a 2-D matrix, got shape {tuple(g.shape)}")
+    a, b, c = 3.4445, -4.7750, 2.0315
+    x = g.float()
+    transposed = x.shape[0] > x.shape[1]
+    if transposed:
+        x = x.T
+    x = x / (x.norm() + eps)
+    for _ in range(steps):
+        gram = x @ x.T
+        x = a * x + (b * gram + c * (gram @ gram)) @ x
+    return x.T.to(g.dtype) if transposed else x.to(g.dtype)
+
+
+def make_optimizer(params: list, cfg: DistillConfig) -> Any:
+    """The stage-2 optimizer. "adamw" (historical) = one AdamW over all params. "muon" = Muon
+    (Newton-Schulz orthogonalised momentum, lr scaled by sqrt(max(1, rows/cols))) for the 2-D
+    adapter factors + AdamW for any 1-D params (e.g. trained means); one wrapper exposing the
+    merged ``param_groups`` so the training loop's lr schedule applies to every group."""
+
+    import torch
+
+    if cfg.optimizer == "adamw":
+        return torch.optim.AdamW(params, lr=cfg.lr, weight_decay=cfg.weight_decay)
+
+    class Muon(torch.optim.Optimizer):
+        def __init__(self, ps: list, lr: float, momentum: float = 0.95, nesterov: bool = True,
+                     ns_steps: int = 5) -> None:
+            super().__init__(ps, dict(lr=lr, momentum=momentum, nesterov=nesterov, ns_steps=ns_steps))
+
+        @torch.no_grad()
+        def step(self, closure: Any = None) -> None:
+            for group in self.param_groups:
+                for p in group["params"]:
+                    if p.grad is None:
+                        continue
+                    buf = self.state[p].setdefault("momentum_buffer", torch.zeros_like(p.grad))
+                    buf.mul_(group["momentum"]).add_(p.grad)
+                    upd = p.grad.add(buf, alpha=group["momentum"]) if group["nesterov"] else buf
+                    upd = newton_schulz_orthogonalize(upd, group["ns_steps"])
+                    scale = max(1.0, p.shape[0] / p.shape[1]) ** 0.5
+                    p.add_(upd, alpha=-group["lr"] * scale)
+
+    two_d = [p for p in params if p.ndim == 2]
+    other = [p for p in params if p.ndim != 2]
+    muon = Muon(two_d, lr=cfg.lr)
+    if not other:
+        return muon
+    adam = torch.optim.AdamW(other, lr=cfg.lr, weight_decay=cfg.weight_decay)
+
+    class _Both:
+        param_groups = muon.param_groups + adam.param_groups
+
+        @staticmethod
+        def zero_grad() -> None:
+            muon.zero_grad()
+            adam.zero_grad()
+
+        @staticmethod
+        def step() -> None:
+            muon.step()
+            adam.step()
+
+    return _Both()
 
 
 # --------------------------------------------------------------------------------------------
@@ -581,6 +748,56 @@ class DocObjective:
         self.teacher_memo_budget = float(os.environ.get("KVT_TEACHER_MEMO_GB", "24")) * 2**30
         self.teacher_memo_bytes = 0
         self.teacher_memo_hits = 0
+        # On-policy rollouts (cfg.onpolicy_frac > 0): dedicated RNGs so the doc coin and the token sampling
+        # are reproducible and independent of other global RNG draws. Moment penalty (cfg.moment_weight > 0):
+        # per-doc native prefix moments memo (CPU float32; ~2.6 MB/doc for 72B) like the teacher memo.
+        import random as _random
+
+        self.op_coin = _random.Random(12345)
+        self.op_gen = torch.Generator().manual_seed(12345)
+        self.onpolicy_docs = 0
+        self.moment_memo: dict[int, list] = {}
+
+    # ---- moment (manifold) penalty -----------------------------------------------------------------
+
+    def _mapped_stats(self, mapped: list[tuple[Any, Any]]) -> list[tuple[Any, ...]]:
+        """Per target layer ``(mu_k, var_k, mu_v, var_v)`` of the mapped prefix, feature dim = tgt_kv * head_dim,
+        population variance over positions. Differentiable w.r.t. the adapter; float32 on each layer's device."""
+
+        out = []
+        for key, value in mapped:
+            stats = []
+            for t in (key, value):
+                feats = t[0].permute(1, 0, 2).reshape(t.shape[2], -1).float()  # [s, kv*d]
+                stats += [feats.mean(0), feats.var(0, unbiased=False)]
+            out.append(tuple(stats))
+        return out
+
+    def _native_stats(self, native_cache: Any, split: int) -> list[tuple[Any, ...]]:
+        """The same per-layer stats from B's NATIVE cache of the doc prefix (positions [0, split)), no grad, CPU."""
+
+        from .cache_adapter import to_legacy_cache
+
+        out = []
+        with self.torch.no_grad():
+            for key, value in to_legacy_cache(native_cache):
+                stats = []
+                for t in (key[:, :, :split], value[:, :, :split]):
+                    feats = t[0].permute(1, 0, 2).reshape(split, -1).float()
+                    stats += [feats.mean(0).cpu(), feats.var(0, unbiased=False).cpu()]
+                out.append(tuple(stats))
+        return out
+
+    def _moment_penalty(self, mapped_stats: list, native_stats: list) -> Any:
+        """Sum over target layers and kinds of ||mu_m - mu_n||^2 / d + ||var_m - var_n||^2 / d (d = feature dim)."""
+
+        torch = self.torch
+        total = torch.zeros((), device=self.train_dev, dtype=torch.float32)
+        for (mk, vk, mv, vv), (nmk, nvk, nmv, nvv) in zip(mapped_stats, native_stats, strict=True):
+            for m_, n_ in ((mk, nmk), (vk, nvk), (mv, nmv), (vv, nvv)):
+                d = m_.shape[0]
+                total = total + ((m_ - n_.to(m_.device)) ** 2).sum().to(self.train_dev) / d
+        return total
 
     def map_layer(self, lm: TargetLayerMap, src_layers: list[CacheLayer], positions: Any) -> tuple[Any, Any]:
         """One target layer's mapped (key, value) [1, n_kv, s, d] from the source content cache (keys get
@@ -643,9 +860,56 @@ class DocObjective:
             for key, value in legacy
         ]
 
+    def _native_moment_stats(self, doc: list[int], di: int, split: int) -> list[tuple[Any, ...]]:
+        """Per-layer native (mu, var) of B's OWN cache of the doc prefix, memoised per doc (CPU float32)."""
+
+        if di in self.moment_memo:
+            return self.moment_memo[di]
+        torch = self.torch
+        prefix_ids = torch.tensor([doc[:split]], device=self.tgt_dev, dtype=torch.long)
+        with torch.no_grad():
+            out = self.target_model(input_ids=prefix_ids, use_cache=True, logits_to_keep=1)
+        stats = self._native_stats(out.past_key_values, split)
+        del out
+        self.moment_memo[di] = stats
+        return stats
+
+    def _rollout(self, cache_pairs: list[tuple[Any, Any]], first_token: int, split: int, n: int) -> list[int]:
+        """The student's sampled continuation INPUT tokens over the mapped prefix (no grad): the gold first
+        continuation token, then ``n - 1`` tokens sampled one by one from the student's own logits
+        (temperature / top-p / top-k from the config, dedicated generator). Length ``n``."""
+
+        from .cache_adapter import create_dynamic_cache
+
+        torch, cfg = self.torch, self.cfg
+        cache = create_dynamic_cache(cache_pairs)
+        tokens, tok = [first_token], first_token
+        with torch.no_grad():
+            for i in range(n - 1):
+                ids = torch.tensor([[tok]], device=self.tgt_dev, dtype=torch.long)
+                pos = torch.arange(split + i, split + i + 1, device=self.tgt_dev)
+                out = self.target_model(input_ids=ids, past_key_values=cache, cache_position=pos,
+                                        position_ids=pos.unsqueeze(0), use_cache=True)
+                cache = out.past_key_values
+                tok = sample_next_token(out.logits[0, -1].float().cpu(), temperature=cfg.onpolicy_temperature,
+                                        top_p=cfg.onpolicy_top_p, top_k=cfg.onpolicy_top_k, generator=self.op_gen)
+                tokens.append(tok)
+        del cache
+        return tokens
+
     def loss(self, doc: list[int], di: int, pure_kl: bool = False) -> Any:
         """Training loss for one doc. pure_kl=True returns the plain final-logit KL instead (checkpoint
-        selection uses it for EVERY objective, so runs differ only in what they train on)."""
+        selection uses it for EVERY objective, so runs differ only in what they train on).
+
+        Training-only extensions (never on the pure_kl held-out checks, so checkpoint selection stays the
+        pure teacher-forced KL for every arm):
+        * cfg.onpolicy_frac > 0: with that probability the continuation rows are the student's OWN sampled
+          tokens (:meth:`_rollout`, no grad); the teacher logits are recomputed on those SAME tokens over
+          B's native cache of the prefix (no memo: the tokens differ per visit) and the loss is the usual
+          full-vocab forward KL over the sampled rows. Gradients flow only through the student scoring pass.
+        * cfg.moment_weight > 0: + moment_weight * sum over layers/kinds of the (mu, diag-var) mismatch of
+          the mapped prefix vs B's native prefix cache (:meth:`_moment_penalty`; native stats memoised).
+        """
 
         from .calibration import split_prefix_continuation
 
@@ -653,11 +917,25 @@ class DocObjective:
         train_dev, tgt_dev, teacher = self.train_dev, self.tgt_dev, self.teacher
         _prefix, _cont, split = split_prefix_continuation(doc, cont_len)
         src_layers = self.source_layers(doc[:split])
-        mapped = self.map_cache(src_layers, torch.arange(split, device=train_dev))
         layer_devs = [next(l.parameters()).device for l in self.target_model.model.layers]
+        training = torch.is_grad_enabled() and not pure_kl
+        onpolicy = (training and cfg.onpolicy_frac > 0 and not per_layer
+                    and self.op_coin.random() < cfg.onpolicy_frac)
+        moment = training and cfg.moment_weight > 0
+        cont_input = doc[split:split + cont_len]
+        if onpolicy:  # sample the continuation from the CURRENT adapter's mapped cache (no grad)
+            with torch.no_grad():
+                samp = self.map_cache(src_layers, torch.arange(split, device=train_dev))
+                cont_input = self._rollout(
+                    [(k.to(layer_devs[i]), v.to(layer_devs[i])) for i, (k, v) in enumerate(samp)],
+                    doc[split], split, cont_len)
+            del samp
+            self.onpolicy_docs += 1
+        mapped = self.map_cache(src_layers, torch.arange(split, device=train_dev))
+        mapped_stats = self._mapped_stats(mapped) if moment else None
         cache = prefix_cache([(k.to(layer_devs[i]), v.to(layer_devs[i])) for i, (k, v) in enumerate(mapped)])
         del mapped, src_layers  # still referenced by the cache / the map's checkpoints as needed
-        cont_tokens = torch.tensor([doc[split:split + cont_len]], device=tgt_dev, dtype=torch.long)
+        cont_tokens = torch.tensor([cont_input], device=tgt_dev, dtype=torch.long)
         cont_positions = torch.arange(split, split + cont_len, device=tgt_dev)
         if per_layer:
             plc.start(slice(0, cont_len))
@@ -671,11 +949,27 @@ class DocObjective:
             s_capt = plc.stop() if per_layer else None
         student_logits = student.logits[0].to(train_dev)  # [m, vocab]
         del student, cache
+
+        def _with_extras(loss: Any) -> Any:
+            if moment:
+                mp = self._moment_penalty(mapped_stats, self._native_moment_stats(doc, di, split))
+                self.terms_log["moment"] = self.terms_log.get("moment", 0.0) + float(mp)
+                loss = loss + cfg.moment_weight * mp
+            return loss
+
+        if onpolicy:  # teacher on the SAME sampled tokens over B's native prefix cache (never memoised)
+            full_doc = torch.tensor([doc[:split] + cont_input], device=tgt_dev, dtype=torch.long)
+            with torch.no_grad():
+                t_out = self.target_model(input_ids=full_doc, use_cache=False, logits_to_keep=cont_len)
+            kl = full_forward_kl(t_out.logits[0, -cont_len:, :].to(train_dev), student_logits)
+            del t_out
+            return _with_extras(cfg.loss_kl * kl if cfg.loss_kl > 0 else torch.zeros((), device=train_dev))
         if teacher is None and not per_layer and di in self.teacher_memo:  # exact KL from the memoised teacher
             self.teacher_memo_hits += 1
             kl = full_forward_kl(self.teacher_memo[di].to(train_dev), student_logits,
                                  None if pure_kl else getattr(self, "pos_weight", None))
-            return kl if pure_kl else (cfg.loss_kl * kl if cfg.loss_kl > 0 else torch.zeros((), device=train_dev))
+            return kl if pure_kl else _with_extras(
+                cfg.loss_kl * kl if cfg.loss_kl > 0 else torch.zeros((), device=train_dev))
         if teacher is None or per_layer:  # teacher pass on the fly (exact KL and/or per-layer targets)
             full_doc = torch.tensor([doc], device=tgt_dev, dtype=torch.long)
             if per_layer:
@@ -705,9 +999,10 @@ class DocObjective:
             loss = cfg.loss_kl * kl if cfg.loss_kl > 0 else torch.zeros((), device=train_dev)
             if per_layer:
                 loss = loss + plc.loss(t_capt, s_capt)
-            return loss
+            return _with_extras(loss)
         top_i, top_p = teacher[di]
-        return topk_forward_kl(top_i.to(train_dev), top_p.to(train_dev), student_logits)
+        kl = topk_forward_kl(top_i.to(train_dev), top_p.to(train_dev), student_logits)
+        return kl if pure_kl else _with_extras(kl)
 
 
 def distill_artifact(
@@ -796,7 +1091,7 @@ def distill_artifact(
     # ---- trainable params init from ridge; means frozen by default (see init_trainable) ----
     rank = int(cfg.distill_rank)
     params, coefs, lora, means = init_trainable(base, cfg, train_dev)
-    opt = torch.optim.AdamW(params, lr=cfg.lr, weight_decay=cfg.weight_decay)
+    opt = make_optimizer(params, cfg)
 
     per_layer = (cfg.loss_attn_out > 0) or (cfg.loss_attn_map > 0) or (cfg.loss_hidden > 0)
     plc = PerLayerCapture(target.model, cfg, train_dev) if per_layer else None
@@ -945,6 +1240,17 @@ def distill_artifact(
                          f"hidden={cfg.loss_hidden},every={every}"),
         "distill_selection": "held-out final-logit KL (all objectives)",
     })
+    if cfg.onpolicy_frac > 0:
+        meta.update({"distill_onpolicy_frac": str(cfg.onpolicy_frac),
+                     "distill_onpolicy_sampling": (f"temp={cfg.onpolicy_temperature},top_p={cfg.onpolicy_top_p},"
+                                                   f"top_k={cfg.onpolicy_top_k}"),
+                     "distill_onpolicy_docs": str(objective.onpolicy_docs)})
+    if cfg.moment_weight > 0:
+        meta["distill_moment_weight"] = str(cfg.moment_weight)
+    if cfg.optimizer != "adamw":
+        meta["distill_optimizer"] = cfg.optimizer
+    if cfg.base_fit != "ridge":
+        meta["distill_base_fit"] = cfg.base_fit
     if early:  # (fixed_best metadata is unchanged: the artifact digest covers it)
         meta.update({
             "distill_stopping": "early_stop", "distill_lr_schedule": cfg.lr_schedule,

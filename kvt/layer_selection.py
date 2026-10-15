@@ -338,6 +338,44 @@ def relative_depth_scores(source_layers: int, target_layers: int) -> tuple[Layer
     return tuple(scores)
 
 
+def override_layer_scores(
+    mapping: Any, source_layers: int, target_layers: int, *, k: int
+) -> tuple[LayerPairScore, ...]:
+    """Synthetic layer-pair scores encoding an EXPLICIT per-target-layer source-layer assignment
+    (the warped-window arm: e.g. greedy top-k layers from an empirical CKA/R² probe instead of the
+    relative-depth band). ``mapping`` is ``{target_layer: [source layers]}`` (keys may be strings:
+    the natural JSON form). Every target layer in ``[0, target_layers)`` must list at least ``k``
+    distinct, in-range source layers; ranking by descending score (as
+    :func:`select_top_k_source_layers` does) returns the FIRST ``k`` listed layers in listed order,
+    so ``select_top_k_source_layers(scores, target_layer=t, k=k) == tuple(mapping[t][:k])``.
+    Unlisted source layers get a large negative (finite) score and are never selected."""
+
+    norm: dict[int, tuple[int, ...]] = {}
+    for key, layers in dict(mapping).items():
+        t = int(key)
+        chosen = tuple(int(s) for s in layers)
+        if len(set(chosen)) != len(chosen):
+            raise ValueError(f"layer override target {t}: duplicate source layers {chosen}")
+        if any(not 0 <= s < source_layers for s in chosen):
+            raise ValueError(f"layer override target {t}: source layers {chosen} out of range "
+                             f"[0, {source_layers})")
+        norm[t] = chosen
+    missing = [t for t in range(target_layers) if t not in norm or len(norm[t]) < k]
+    if missing:
+        raise ValueError(f"layer override must list >= k={k} source layers for every target layer in "
+                         f"[0, {target_layers}); missing/short: {missing[:8]}{'...' if len(missing) > 8 else ''}")
+    scores: list[LayerPairScore] = []
+    for target_layer in range(target_layers):
+        rank = {s: i for i, s in enumerate(norm[target_layer])}
+        for source_layer in range(source_layers):
+            score = float(-rank[source_layer]) if source_layer in rank else -1e9
+            scores.append(LayerPairScore(
+                source_layer=source_layer, target_layer=target_layer,
+                key_r2=score, value_r2=score, mean_r2=score,
+            ))
+    return tuple(scores)
+
+
 def select_top_k_source_layers(
     scores: Sequence[LayerPairScore], *, target_layer: int, k: int
 ) -> tuple[int, ...]:
