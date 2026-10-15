@@ -582,6 +582,45 @@ class DocObjective:
         self.teacher_memo_budget = float(os.environ.get("KVT_TEACHER_MEMO_GB", "24")) * 2**30
         self.teacher_memo_bytes = 0
         self.teacher_memo_hits = 0
+        # Speed knobs (every one exact: the same tensors / floats as the default path; tests/kvt/test_distill_speed.py):
+        # * KVT_TEACHER_MEMO_GPU_GB (default 0): memoised teachers live on the train device up to this budget (no
+        #   host->device copy per held-out check); the rest stay in host RAM under KVT_TEACHER_MEMO_GB.
+        # * KVT_HELDOUT_SRC_CACHE_GB (default 0): the frozen source model's content cache of each held-out doc is
+        #   computed once and kept on the train device up to this budget (every check reuses it).
+        # * KVT_DISTILL_RECOMPUTE=0 (default 1): no activation recompute in backward (student layers, map) -- more
+        #   GPU memory, ~1 fewer student forward per training doc.
+        # * memo_ids (set by distill_artifact): only docs that are evaluated again are memoised (a 1-pass run never
+        #   revisits a training doc, so copying its teacher to the host is pure overhead).
+        # * doc_rows (set by distill_artifact): every doc's token ids uploaded to the device once (equal lengths).
+        self.teacher_memo_gpu_budget = float(os.environ.get("KVT_TEACHER_MEMO_GPU_GB", "0")) * 2**30
+        self.teacher_memo_gpu_bytes = 0
+        self.src_cache_budget = float(os.environ.get("KVT_HELDOUT_SRC_CACHE_GB", "0")) * 2**30
+        self.src_cache: dict[int, list[CacheLayer]] = {}
+        self.src_cache_bytes = 0
+        self.src_cache_ids: set[int] = set()
+        self.recompute = os.environ.get("KVT_DISTILL_RECOMPUTE", "1") != "0"
+        self.memo_ids: set[int] | None = None
+        self.doc_rows: Any = None
+
+    def memo_put(self, di: int, t_logits: Any) -> bool:
+        """Memoise one doc's teacher logits: on the train device while KVT_TEACHER_MEMO_GPU_GB allows, else on the
+        host while KVT_TEACHER_MEMO_GB allows. False = not memoised (budgets full)."""
+        nbytes = t_logits.numel() * t_logits.element_size()
+        if self.teacher_memo_gpu_bytes + nbytes <= self.teacher_memo_gpu_budget:
+            self.teacher_memo[di] = t_logits.detach().to(self.train_dev, copy=True)
+            self.teacher_memo_gpu_bytes += nbytes
+            return True
+        if self.teacher_memo_bytes + nbytes <= self.teacher_memo_budget:
+            self.teacher_memo[di] = t_logits.detach().to("cpu", copy=True)
+            self.teacher_memo_bytes += nbytes
+            return True
+        return False
+
+    def _ids(self, doc: list[int], di: int | None, lo: int, hi: int, device: Any) -> Any:
+        """Token ids doc[lo:hi] as a [1, hi-lo] long tensor on ``device`` (from the uploaded rows when present)."""
+        if self.doc_rows is not None and di is not None:
+            return self.doc_rows[di, lo:hi].unsqueeze(0).to(device)
+        return self.torch.tensor([doc[lo:hi]], device=device, dtype=self.torch.long)
 
     def map_layer(self, lm: TargetLayerMap, src_layers: list[CacheLayer], positions: Any) -> tuple[Any, Any]:
         """One target layer's mapped (key, value) [1, n_kv, s, d] from the source content cache (keys get
@@ -619,18 +658,31 @@ class DocObjective:
 
         from torch.utils.checkpoint import checkpoint
 
-        if not self.torch.is_grad_enabled():
+        if not self.torch.is_grad_enabled() or not self.recompute:
             return [self.map_layer(lm, src_layers, positions) for lm in self.ordered]
         return [tuple(checkpoint(self.map_layer, lm, src_layers, positions, use_reentrant=False))
                 for lm in self.ordered]
 
-    def source_layers(self, prefix: list[int]) -> list[CacheLayer]:
-        """The source model's RoPE-free content cache of ``prefix`` on the train device (no grad)."""
+    def source_layers(self, prefix: list[int], di: int | None = None) -> list[CacheLayer]:
+        """The source model's RoPE-free content cache of ``prefix`` on the train device (no grad). Held-out docs
+        (``src_cache_ids``) are computed once and reused while KVT_HELDOUT_SRC_CACHE_GB allows (the source model is
+        frozen and its forward is deterministic, so the cached tensors are the recomputed ones)."""
 
+        if di is not None and di in self.src_cache:
+            return self.src_cache[di]
+        layers = self._source_layers(prefix, di)
+        if di is not None and di in self.src_cache_ids and self.src_cache_budget > 0:
+            nbytes = sum(t.numel() * t.element_size() for cl in layers for t in (cl.keys, cl.values))
+            if self.src_cache_bytes + nbytes <= self.src_cache_budget:
+                self.src_cache[di] = layers
+                self.src_cache_bytes += nbytes
+        return layers
+
+    def _source_layers(self, prefix: list[int], di: int | None) -> list[CacheLayer]:
         from .cache_adapter import to_legacy_cache
 
         torch = self.torch
-        prefix_ids = torch.tensor([prefix], device=self.src_dev, dtype=torch.long)
+        prefix_ids = self._ids(prefix, di, 0, len(prefix), self.src_dev)
         with torch.no_grad():
             src_out = self.source_model(input_ids=prefix_ids, use_cache=True, logits_to_keep=1)
         legacy = to_legacy_cache(src_out.past_key_values)
@@ -653,16 +705,17 @@ class DocObjective:
         torch, cfg, cont_len, plc, per_layer = self.torch, self.cfg, self.cont_len, self.plc, self.per_layer
         train_dev, tgt_dev, teacher = self.train_dev, self.tgt_dev, self.teacher
         _prefix, _cont, split = split_prefix_continuation(doc, cont_len)
-        src_layers = self.source_layers(doc[:split])
+        src_layers = self.source_layers(doc[:split], di)
         mapped = self.map_cache(src_layers, torch.arange(split, device=train_dev))
         cache = prefix_cache([(k.to(tgt_dev), v.to(tgt_dev)) for k, v in mapped])
         del mapped, src_layers  # still referenced by the cache / the map's checkpoints as needed
-        cont_tokens = torch.tensor([doc[split:split + cont_len]], device=tgt_dev, dtype=torch.long)
+        cont_tokens = self._ids(doc, di, split, split + cont_len, tgt_dev)
         cont_positions = torch.arange(split, split + cont_len, device=tgt_dev)
         if per_layer:
             plc.start(slice(0, cont_len))
         try:
-            with recompute_layers_in_backward(self.target_model, enabled=torch.is_grad_enabled() and not per_layer):
+            with recompute_layers_in_backward(self.target_model,
+                                              enabled=torch.is_grad_enabled() and not per_layer and self.recompute):
                 student = self.target_model(
                     input_ids=cont_tokens, past_key_values=cache,
                     cache_position=cont_positions, position_ids=cont_positions.unsqueeze(0), use_cache=True,
@@ -677,7 +730,7 @@ class DocObjective:
                                  None if pure_kl else getattr(self, "pos_weight", None))
             return kl if pure_kl else (cfg.loss_kl * kl if cfg.loss_kl > 0 else torch.zeros((), device=train_dev))
         if teacher is None or per_layer:  # teacher pass on the fly (exact KL and/or per-layer targets)
-            full_doc = torch.tensor([doc], device=tgt_dev, dtype=torch.long)
+            full_doc = self._ids(doc, di, 0, len(doc), tgt_dev)
             if per_layer:
                 plc.start(slice(split, split + cont_len))
             try:
@@ -687,11 +740,8 @@ class DocObjective:
                 t_capt = plc.stop() if per_layer else None
             if teacher is None:  # logits of positions [split, split + cont_len) = the last cont_len
                 t_logits = t_out.logits[0, -cont_len:, :]
-                if not per_layer and self.teacher_memo_budget > 0:
-                    nbytes = t_logits.numel() * t_logits.element_size()
-                    if self.teacher_memo_bytes + nbytes <= self.teacher_memo_budget:
-                        self.teacher_memo[di] = t_logits.detach().to("cpu", copy=True)
-                        self.teacher_memo_bytes += nbytes
+                if not per_layer and (self.memo_ids is None or di in self.memo_ids):
+                    self.memo_put(di, t_logits)
                 kl = full_forward_kl(t_logits.to(train_dev), student_logits,
                                      None if pure_kl else getattr(self, "pos_weight", None))
             else:
@@ -816,24 +866,27 @@ def distill_artifact(
                              teacher=teacher, plc=plc, train_dev=train_dev, rt_dtype=rt_dtype)
     terms_log = objective.terms_log
     _doc_kl = objective.loss
+    objective.src_cache_ids = set(range(n_train, len(all_docs)))  # held-out docs (KVT_HELDOUT_SRC_CACHE_GB)
+    if teacher is None and not per_layer and cfg.steps * cfg.eff_batch <= n_train:
+        objective.memo_ids = set(range(n_train, len(all_docs)))  # one pass: a training doc is never revisited
+    if len({len(d) for d in all_docs}) == 1:  # equal-length docs: token ids uploaded once (no per-doc copy)
+        objective.doc_rows = torch.tensor(all_docs, dtype=torch.long, device=objective.tgt_dev)
     if teacher is None and not per_layer and objective.teacher_memo_budget > 0 and len(heldout_docs) > 0:
         # held-out teachers from the shared store (kvt/teachercache.py; the identical forward HeteroFold's early
         # stopping uses, so the pair's two methods compute it once): pre-fills the in-run memo, exact
         from .teachercache import teachers as _shared_teachers
 
         for j, t_logits in enumerate(_shared_teachers(target.model, decode, list(heldout_docs), cont_len)):
-            nbytes = t_logits.numel() * t_logits.element_size()
-            if objective.teacher_memo_bytes + nbytes > objective.teacher_memo_budget:
+            if not objective.memo_put(n_train + j, t_logits):
                 break
-            objective.teacher_memo[n_train + j] = t_logits
-            objective.teacher_memo_bytes += nbytes
 
     def _heldout_kl() -> float:
         if len(heldout_docs) == 0:
             return float("nan")
         terms_log.clear()
-        with torch.no_grad():
-            vals = [float(_doc_kl(all_docs[n_train + j], n_train + j, pure_kl=True)) for j in range(len(heldout_docs))]
+        with torch.no_grad():  # one host sync per check (.tolist() == float() of each element)
+            vals = torch.stack([_doc_kl(all_docs[n_train + j], n_train + j, pure_kl=True).reshape(())
+                                for j in range(len(heldout_docs))]).tolist()
         if "layer" in terms_log:
             terms_log["layer"] /= len(heldout_docs)
         return sum(vals) / len(vals)
