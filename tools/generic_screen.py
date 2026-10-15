@@ -84,6 +84,7 @@ SUPER = (  # the plot's supergroups (tools/plot_1013_p1.py) + the 1014 generatio
 SCREEN_N = {"off": 50, "on": 50, "gen": 50}  # user spec 2026-10-15 (was 200 / 100 / 100)
 OFF_POOL = 500  # the 1013 thinking-off runs: --examples 500 (the canonical order these screens are a prefix of)
 MIN_N = 10  # fewer paired items -> no statistic ("pending")
+FEW_CLUSTERS = 10  # fewer bootstrap clusters in the screen prefix -> CIs flagged as unreliable
 FIRST_MAX_NEW = 4096
 
 
@@ -427,9 +428,54 @@ def default_gen_loader(bench: str, arms: list[Arm], ctx: dict) -> dict[str, dict
     return out
 
 
+def _module_arm_scores(fn: Callable, first: Path, retry: Path | None, order: list[str]) -> dict[str, float]:
+    """``kvt.gen_<bench>.arm_scores(first, retry, ids)`` (raises when an item is unscored) -> {id: score} over the
+    longest scored prefix of ``order`` (binary search on the prefix length). Score = ``score`` / ``recall`` / ``pass``."""
+    def get(k: int) -> dict | None:
+        try:
+            return fn(first, retry, ids=order[:k])
+        except KeyError:
+            return None
+
+    lo, hi = 0, len(order)
+    if get(hi) is None:
+        while lo < hi:
+            mid = (lo + hi + 1) // 2
+            lo, hi = (mid, hi) if get(mid) is not None else (lo, mid - 1)
+        hi = lo
+    rows = get(hi) or {}
+    val = lambda r: next(float(r[k]) for k in ("score", "recall", "pass") if r.get(k) is not None)  # noqa: E731
+    return {i: val(r) for i, r in rows.items()}
+
+
+def module_gen_loader(bench: str, arms: list[Arm], ctx: dict) -> dict[str, dict[str, float]]:
+    """The bench's own analyzer API when it exists (``kvt.gen_deveval.arm_scores``: first pass + retry merged, each
+    item's score looked up by id + text sha + arm), else :func:`default_gen_loader`."""
+    try:
+        fn = getattr(importlib.import_module(f"kvt.gen_{bench}"), "arm_scores")
+    except (ImportError, AttributeError):
+        return default_gen_loader(bench, arms, ctx)
+    first_new = GEN_BUDGET[bench][0]
+    order = [it.id for it in RC.load_bench(bench).load()][:ctx.get("gen_n", SCREEN_N["gen"])]
+    out: dict[str, dict[str, float]] = {}
+    for arm in arms:
+        for store in ([arm.store] if arm.store else [ctx["shared"], ctx["new_store"]]):
+            k = (str(store), bench, first_new)
+            if k not in _FOUND:
+                with reason_root(store):
+                    _FOUND[k] = RC.discover(bench, PAIR, first_max_new=first_new, seed=0)
+            f = _FOUND[k].get(arm.reason_arm)
+            if f is None:
+                continue
+            s = _module_arm_scores(fn, f.first, f.retry, order)
+            if len(s) > len(out.get(arm.key, {})):
+                out[arm.key] = s
+    return out
+
+
 # bench -> loader(bench, arms, ctx) -> {arm key: {item id: score in [0, 1]}}; override: --gen-loader bench=mod:func
 GEN_LOADERS: dict[str, Callable[[str, list[Arm], dict], dict[str, dict[str, float]]]] = {
-    b: default_gen_loader for b in GEN_BENCHES}
+    b: module_gen_loader for b in GEN_BENCHES}
 
 
 def collect_bench(bench: str, regime: str, arms: list[Arm], ctx: dict, n: int) -> BenchData:
@@ -520,8 +566,10 @@ def render_bench(bd: BenchData, arms: list[Arm], n_boot: int) -> list[str]:
         return [head, "", f"_{bd.status}_", ""]
     G = len(set(bd.clusters[i] for i in bd.order[:bd.N]))
     on = bd.regime == "on"
+    warn = (f" **Only {G} clusters: the document-clustered CIs are unreliable (too few documents in this prefix).**"
+            if G < FEW_CLUSTERS else "")
     lines = [head, "", f"screen n={bd.N}, {G} {RC.cluster_noun(bd.bench)}; Δ paired on the common prefix of the two "
-             "arms ((n=k) when shorter than the screen); * = 95% CI excludes 0", ""]
+             "arms ((n=k) when shorter than the screen); * = 95% CI excludes 0." + warn, ""]
     refs = [("A", "Δ vs A"), ("B", "Δ vs B"), ("old", "Δ vs old generic"), ("task", "Δ vs task")]
     hdr = "| arm | n | acc [95% CI] | " + " | ".join(r[1] for r in refs) + " |" + (" looped / out of budget |" if on else "")
     lines += [hdr, "|" + "---|" * (hdr.count("|") - 1)]
@@ -555,7 +603,8 @@ def render_bench(bd: BenchData, arms: list[Arm], n_boot: int) -> list[str]:
 def summary(bds: dict[str, BenchData], arms_of: dict[str, list[Arm]], new: list[Arm], n_boot: int) -> list[str]:
     a, b = RC.split_pair(PAIR)
     cols = [("A", a), ("B", b), ("old", "old generic"), ("task", "task KVLingo")] + [(x.key, short_name(x.key)) for x in new]
-    lines = ["## Summary: accuracy per benchmark (screen prefix; † = partial, own n)", "",
+    lines = ["## Summary: accuracy per benchmark (screen prefix; † = partial, own n; ⚠ = fewer than "
+             f"{FEW_CLUSTERS} bootstrap clusters in the prefix, CIs unreliable)", "",
              "| benchmark | n | " + " | ".join(c[1] for c in cols) + " |", "|" + "---|" * (len(cols) + 2)]
     for sname, regime, benches in SUPER:
         lines.append(f"| **{sname}** |" + " |" * (len(cols) + 1))
@@ -576,7 +625,9 @@ def summary(bds: dict[str, BenchData], arms_of: dict[str, list[Arm]], new: list[
                 else:
                     v = bd.vec(k, c).mean()
                     cells.append(f"{v:.3f}" + ("" if c >= bd.N else f" †{c}"))
-            lines.append(f"| {bench} | {bd.N} | " + " | ".join(cells) + " |")
+            G = len(set(bd.clusters[i] for i in bd.order[:bd.N]))
+            nc = f"{bd.N} ({G} {RC.cluster_noun(bench)}{' ⚠' if G < FEW_CLUSTERS else ''})"
+            lines.append(f"| {bench} | {nc} | " + " | ".join(cells) + " |")
     lines += ["", "## Supergroups: complete benchmarks only (stratified bootstrap; gap closed = Σ(map − A) / Σ(B − A) "
               "of the per-benchmark means)", "",
               "| supergroup | arm | benchmarks | macro acc | macro Δ vs A [95% CI] | gap closed [95% CI] | "
@@ -741,7 +792,7 @@ def main(argv: list[str] | None = None) -> int:
         print("\n".join(verify_prefix(a.off_n, a.on_n)))
         return 0
     ctx = {"shared": a.shared, "new_store": a.new_store, "cfg_dir": a.cfg_dir, "cfgs_file": a.cfgs_1013,
-           "gen_loaders": _gen_loaders(getattr(a, "gen_loader", []))}
+           "gen_loaders": _gen_loaders(getattr(a, "gen_loader", [])), "gen_n": a.gen_n}
     if a.cmd == "jobs":
         lines = job_lines(a.cfg, off_n=a.off_n, on_n=a.on_n, gen_n=a.gen_n, regimes=tuple(a.regimes.split(",")),
                           with_fit=a.with_fit, after=a.after, gen_live=a.gen)

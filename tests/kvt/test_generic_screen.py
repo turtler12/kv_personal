@@ -127,6 +127,19 @@ def test_read_scores_merges_and_skips_missing(tmp_path):
     assert GS._scores_file(tmp_path / "x.jsonl") == p
 
 
+def test_module_arm_scores_longest_scored_prefix():
+    order = [f"i{k}" for k in range(20)]
+    scored = set(order[:13]) | {"i15"}  # i13 unscored -> the scored prefix is 13
+
+    def arm_scores(first, retry, ids=None):
+        if any(i not in scored for i in ids):
+            raise KeyError("not scored")
+        return {i: {"pass": int(i[1:]) % 2 == 0} for i in ids}
+
+    got = GS._module_arm_scores(arm_scores, Path("f"), None, order)
+    assert sorted(got, key=lambda i: int(i[1:])) == order[:13] and got["i2"] == 1.0 and got["i3"] == 0.0
+
+
 def test_render_marks_partial_and_pending():
     bd = _bd()
     arms = [GS.Arm("A", "1.7B (A)", "native"), GS.Arm("B", "8B (B)", "native"),
