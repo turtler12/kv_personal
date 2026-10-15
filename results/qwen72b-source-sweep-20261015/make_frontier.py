@@ -21,24 +21,30 @@ ARMS = {
     "1.5B native":   (497.0,  (0.553 + 0.467) / 2, "native"),
     "7B native":     (1453.0, (0.707 + 0.507) / 2, "native"),
     "14B native":    (3267.0, (0.807 + 0.680) / 2, "native"),
+    "32B native":    (5805.0, (0.880 + 0.720) / 2, "native"),
     "72B native":    (12180.0, (0.880 + 0.767) / 2, "target"),
     "1.5B→72B":      (900.0,  (0.473 + 0.627) / 2, "transfer"),
-    "7B→72B":        (1975.0, (0.520 + 0.533) / 2, "transfer"),
+    "7B→72B v0":     (1975.0, (0.520 + 0.533) / 2, "transfer"),
+    "7B→72B nu4":    (1975.0, (0.680 + 0.687) / 2, "transfer2"),
     "14B→72B":       (4003.0, (0.633 + 0.507) / 2, "transfer"),
+    "32B→72B":       (6571.0, (0.580 + 0.667) / 2, "transfer"),
 }
 QONLY_FLOOR = (0.456 + 0.468) / 2  # 72B without the document
 
 PER_BENCH = {
     "QuALITY": {"B": 0.880, "floor": 0.456,
-                "1.5B": (0.553, 0.473), "7B": (0.707, 0.520), "14B": (0.807, 0.633)},
+                "1.5B": (0.553, 0.473), "7B": (0.707, 0.520), "7B nu4": (0.707, 0.680),
+                "14B": (0.807, 0.633), "32B": (0.880, 0.580)},
     "ContractNLI": {"B": 0.767, "floor": 0.468,
-                    "1.5B": (0.467, 0.627), "7B": (0.507, 0.533), "14B": (0.680, 0.507)},
+                    "1.5B": (0.467, 0.627), "7B": (0.507, 0.533), "7B nu4": (0.507, 0.687),
+                    "14B": (0.680, 0.507), "32B": (0.720, 0.667)},
     "ARC-C (full-prompt)": {"B": 0.960, "floor": None,
-                            "1.5B": (0.767, 0.240), "7B": (0.887, 0.673), "14B": (0.947, 0.900)},
+                            "1.5B": (0.767, 0.240), "7B": (0.887, 0.673),
+                            "14B": (0.947, 0.900), "32B": (0.967, 0.933)},
 }
 
 STYLE = {"native": dict(marker="o", color="#555555"), "transfer": dict(marker="D", color="#d62728"),
-         "target": dict(marker="*", color="#000000", s=360)}
+         "transfer2": dict(marker="D", color="#9467bd"), "target": dict(marker="*", color="#000000", s=360)}
 
 fig, axes = plt.subplots(1, 2, figsize=(14.5, 6), gridspec_kw={"width_ratios": [1.25, 1]})
 
@@ -47,14 +53,12 @@ for label, (ms, acc, kind) in ARMS.items():
     speed = NATIVE_72B_32K_MS / ms
     kw = dict(STYLE[kind]); s = kw.pop("s", 130)
     ax.scatter(speed, acc, s=s, zorder=3, label=None, **kw)
-    dx = {"1.5B native": (1.12, -0.004), "7B native": (1.1, -0.01), "14B native": (1.1, 0.0),
-          "72B native": (1.06, 0.006), "1.5B→72B": (1.1, 0.008), "7B→72B": (1.1, 0.008),
-          "14B→72B": (1.08, 0.008)}[label]
+    dx = (1.07, 0.006)
     ax.annotate(label, (speed * dx[0], acc + dx[1]), fontsize=10,
                 color=STYLE[kind]["color"], fontweight="bold" if kind != "native" else "normal")
 # connect each source's native -> transfer
-for src in ("1.5B", "7B", "14B"):
-    n_ms, n_acc, _ = ARMS[f"{src} native"]; t_ms, t_acc, _ = ARMS[f"{src}→72B"]
+for src, tname in (("1.5B", "1.5B→72B"), ("7B", "7B→72B nu4"), ("14B", "14B→72B"), ("32B", "32B→72B")):
+    n_ms, n_acc, _ = ARMS[f"{src} native"]; t_ms, t_acc, _ = ARMS[tname]
     ax.annotate("", xy=(NATIVE_72B_32K_MS / t_ms, t_acc), xytext=(NATIVE_72B_32K_MS / n_ms, n_acc),
                 arrowprops=dict(arrowstyle="->", color="#bbbbbb", lw=1.2))
 ax.axhline(ARMS["72B native"][1], color="k", ls=":", lw=1, alpha=0.6)
@@ -71,18 +75,21 @@ ax.grid(alpha=0.25, which="both")
 from matplotlib.lines import Line2D
 ax.legend(handles=[
     Line2D([], [], marker="o", ls="", color="#555555", label="native small model"),
-    Line2D([], [], marker="D", ls="", color="#d62728", label="KVLingo transfer →72B"),
+    Line2D([], [], marker="D", ls="", color="#d62728", label="KVLingo transfer →72B (1013 recipe)"),
+    Line2D([], [], marker="D", ls="", color="#9467bd", label="iterated transfer (nu4)"),
     Line2D([], [], marker="*", ls="", color="k", markersize=14, label="native 72B"),
 ], loc="lower left", fontsize=9)
 
 ax2 = axes[1]
 x = range(3); width = 0.35
-srcs = ("1.5B", "7B", "14B")
-colors = {"1.5B": "#1f77b4", "7B": "#ff7f0e", "14B": "#2ca02c"}
+srcs = ("1.5B", "7B", "7B nu4", "14B", "32B")
+colors = {"1.5B": "#1f77b4", "7B": "#ff7f0e", "7B nu4": "#9467bd", "14B": "#2ca02c", "32B": "#8c564b"}
 for bi, (bench, d) in enumerate(PER_BENCH.items()):
     for si, src in enumerate(srcs):
+        if src not in d:
+            continue
         a, ab = d[src]
-        xpos = bi + (si - 1) * 0.27
+        xpos = bi + (si - 2) * 0.16
         ax2.plot([xpos, xpos], [a, ab], color=colors[src], lw=1.4, alpha=0.8)
         ax2.scatter([xpos], [a], marker="o", color=colors[src], s=46)
         ax2.scatter([xpos], [ab], marker="D", color=colors[src], s=52)
@@ -97,7 +104,7 @@ ax2.grid(axis="y", alpha=0.25)
 ax2.legend(handles=[Line2D([], [], marker="s", ls="", color=colors[s], label=s) for s in srcs],
            loc="lower left", fontsize=9)
 
-fig.suptitle("Qwen2.5 source ladder → 72B KV-cache transfer (generic KVLingo, 2026-10-15)", fontsize=13)
+fig.suptitle("Qwen2.5 source ladder → 72B KV-cache transfer (KVLingo generic + iterations, 2026-10-15)", fontsize=13)
 fig.tight_layout(rect=(0, 0, 1, 0.95))
 fig.savefig("frontier-quality-vs-speedup.png", dpi=180)
 print("wrote frontier-quality-vs-speedup.png")

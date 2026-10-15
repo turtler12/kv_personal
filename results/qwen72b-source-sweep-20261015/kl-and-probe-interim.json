@@ -184,6 +184,49 @@
      "B": 0.767
     },
     "note": "distill context 1024->4096; base KL harder (4.41) but transfers FAR better: quality +.12, contractnli +.04 over the 1013 recipe"
+   },
+   "1015v_nu4": {
+    "quality": {
+     "A": 0.707,
+     "A_to_B": 0.68,
+     "B": 0.88
+    },
+    "contractnli": {
+     "A": 0.507,
+     "A_to_B": 0.687,
+     "B": 0.767
+    },
+    "distill_kl": 0.202,
+    "note": "nu 2->4: BEST single knob. ContractNLI beats 7B native by +.18; quality ~ native. Transfer point now dominates 7B native on the frontier."
+   },
+   "1015v_rank64": {
+    "quality": {
+     "A_to_B": 0.627
+    },
+    "contractnli": {
+     "A_to_B": 0.72
+    },
+    "note": "rank 16->64: best contractnli so far (.720!) but quality regresses vs nu4"
+   },
+   "1015w_len4096_nu4": {
+    "quality": {
+     "A_to_B": 0.627
+    },
+    "contractnli": {
+     "A_to_B": 0.607
+    },
+    "note": "COMPOSITION FAILURE: len4096+nu4 worse than either alone - levers do not stack"
+   }
+  },
+  "q25-14B": {
+   "1015v_len4096": {
+    "quality": {
+     "A_to_B": 0.647
+    },
+    "contractnli": {
+     "A_to_B": 0.533
+    },
+    "note": "14B len4096: quality +.014 vs v0, contractnli +.026; smaller effect than on 7B"
    }
   }
  }
