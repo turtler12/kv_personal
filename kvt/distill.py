@@ -114,7 +114,9 @@ class DistillConfig:
     # identity) | "allow" (the first docs of the stream in key order, base docs included; 1013 sweep).
     doc_overlap: str = "exclude"
     # "corpus" | "traces" (task stage 2 on B's thinking traces: kvt/reason_distill.py distill_traces; KL over the first
-    # trace_tokens trace tokens, early stopping by the val-item trace KL)
+    # trace_tokens trace tokens, early stopping by the val-item trace KL) | "reasoning:<corpus>[/<domain>]" (a generic
+    # CHAT corpus, kvt/reasoning_corpus.py, instead of FineWeb: train + held-out docs from its rows, held-out = the first
+    # heldout_docs rows; everything else -- ridge base, KL objective, stopping, batching -- as for FineWeb)
     data: str = "corpus"
     trace_tokens: int = 0
     # Mixed mapped-prefix lengths (corpus mode): () = every doc's prefix is distill_seq_len - continuation_len (the
@@ -131,9 +133,53 @@ class DistillConfig:
     # each doc its own seeded stream, no stop token) -- the teacher then scores B's own text, as in task trace mode.
     # Sampled spans are stored on disk (KVT_POLICY_STORE, default <mappers>/../policy_cont) so a resumed fit reuses them.
     continuation_source: str = "next"
+    # Chat corpora only (data="reasoning:..."). chat_layout "prompt": mapped prefix = the whole user prompt (prompts
+    # longer than distill_seq_len - continuation_len are skipped), supervised = the assistant response; "transcript":
+    # doc = the whole rendered conversation treated EXACTLY like a FineWeb doc (rows whose transcript reaches
+    # max(distill_draw_len, distill_seq_len) tokens, truncated to distill_seq_len, mapped prefix = all but the last
+    # continuation_len tokens; prefix_mix / continuation_source as for FineWeb).
+    # continuation_mode "fixed": every doc supervises continuation_len tokens (prompt layout: the first continuation_len
+    # response tokens; shorter responses skipped); "natural" (prompt layout only): each doc supervises its WHOLE response
+    # capped at continuation_len -- its own split. KL normalisation (both modes, and FineWeb): each doc's KL is the mean
+    # over ITS supervised positions, the loss / held-out KL the mean over docs (= the task-trace recipe "per-item mean
+    # over rows, then mean over items"), so a short response weighs as much as a capped one.
+    chat_layout: str = "prompt"
+    continuation_mode: str = "fixed"
+    # Prompt layout: rows are kept when their response reaches min_response tokens (0 = the mode's default: fixed ->
+    # continuation_len, natural -> 1). Arms that must see the SAME rows (fixed vs natural) set the same min_response and
+    # the same prompt cap distill_seq_len - continuation_len. continuation_source="policy" in the prompt layout = B's OWN
+    # thinking-mode response: sampled after prompt + the chat TAIL ('<|im_end|>\n<|im_start|>assistant\n'; Qwen3
+    # thinking sampling t 0.6 / top-p 0.95 / top-k 20), supervised span = TAIL + the sample (continuation_len tokens).
+    min_response: int = 0
 
     def __post_init__(self) -> None:
         from .calibration import DOC_OVERLAP
+
+        if self.continuation_mode not in ("fixed", "natural"):
+            raise ValueError(f"DistillConfig: continuation_mode must be 'fixed' or 'natural', got {self.continuation_mode!r}")
+        if self.chat_layout not in ("prompt", "transcript"):
+            raise ValueError(f"DistillConfig: chat_layout must be 'prompt' or 'transcript', got {self.chat_layout!r}")
+        if self.data.startswith("reasoning:"):
+            from .reasoning_corpus import parse_data
+
+            parse_data(self.data)
+            if self.chat_layout == "prompt":
+                if (self.prefix_mix or self.distill_draw_len or self.continuation_source not in ("next", "policy")
+                        or (self.continuation_source == "policy" and self.continuation_mode != "fixed")):
+                    raise ValueError("DistillConfig: a chat corpus in the 'prompt' layout (mapped prefix = the prompt) "
+                                     "takes no prefix_mix / distill_draw_len and continuation_source 'next' (or "
+                                     "'policy' with continuation_mode='fixed')")
+                if self.continuation_mode == "fixed" and 0 < self.min_response < self.continuation_len:
+                    raise ValueError("DistillConfig: fixed continuation needs min_response 0 or >= continuation_len")
+            elif self.continuation_mode != "fixed" or self.min_response:
+                raise ValueError("DistillConfig: chat_layout='transcript' takes continuation_mode='fixed', no "
+                                 "min_response")
+        elif self.data not in ("corpus", "traces"):
+            raise ValueError(f"DistillConfig: data must be 'corpus', 'traces' or 'reasoning:<corpus>[/<domain>]', "
+                             f"got {self.data!r}")
+        elif self.continuation_mode != "fixed" or self.chat_layout != "prompt" or self.min_response:
+            raise ValueError("DistillConfig: continuation_mode / chat_layout / min_response need "
+                             "data='reasoning:<corpus>'")
 
         if self.continuation_source not in ("next", "repeat", "policy"):
             raise ValueError("DistillConfig: continuation_source must be 'next', 'repeat' or 'policy', "
@@ -626,6 +672,15 @@ class DocObjective:
         self.recompute = os.environ.get("KVT_DISTILL_RECOMPUTE", "1") != "0"
         self.memo_ids: set[int] | None = None
         self.doc_rows: Any = None
+        # doc_conts (set by distill_artifact for continuation_mode="natural"): doc index -> its supervised length (the
+        # doc's last doc_conts[di] tokens); None = every doc supervises cont_len (the historical path, unchanged).
+        self.doc_conts: list[int] | None = None
+
+    def cont_of(self, di: int | None) -> int:
+        """Supervised length (the doc's last N tokens) of doc ``di``."""
+        if self.doc_conts is None or di is None:
+            return self.cont_len
+        return self.doc_conts[di]
 
     def memo_put(self, di: int, t_logits: Any) -> bool:
         """Memoise one doc's teacher logits: on the train device while KVT_TEACHER_MEMO_GPU_GB allows, else on the
@@ -741,11 +796,12 @@ class DocObjective:
         equal up to float tolerance (batched kernels). Falls back to the per-doc loss for per-layer objectives, top-k
         teachers, unequal lengths or a single doc."""
         torch = self.torch
-        if (len(docs) == 1 or self.per_layer or self.teacher is not None or len({len(d) for d in docs}) > 1):
+        if (len(docs) == 1 or self.per_layer or self.teacher is not None or len({len(d) for d in docs}) > 1
+                or len({self.cont_of(di) for di in dis}) > 1):
             return [self.loss(d, di, pure_kl) for d, di in zip(docs, dis)]
         from .calibration import split_prefix_continuation
 
-        cfg, cont_len, train_dev, tgt_dev = self.cfg, self.cont_len, self.train_dev, self.tgt_dev
+        cfg, cont_len, train_dev, tgt_dev = self.cfg, self.cont_of(dis[0]), self.train_dev, self.tgt_dev
         _p, _c, split = split_prefix_continuation(docs[0], cont_len)
         bsz = len(docs)
         # ---- source content caches: cached held-out docs reused, the rest prefilled as ONE batch ----
@@ -815,7 +871,7 @@ class DocObjective:
 
         from .calibration import split_prefix_continuation
 
-        torch, cfg, cont_len, plc, per_layer = self.torch, self.cfg, self.cont_len, self.plc, self.per_layer
+        torch, cfg, cont_len, plc, per_layer = self.torch, self.cfg, self.cont_of(di), self.plc, self.per_layer
         train_dev, tgt_dev, teacher = self.train_dev, self.tgt_dev, self.teacher
         _prefix, _cont, split = split_prefix_continuation(doc, cont_len)
         src_layers = self.source_layers(doc[:split], di)
@@ -934,12 +990,29 @@ def distill_artifact(
     from .evalmatched import is_evalmatched
 
     tok = load_model(prefill, device=device, dtype=dtype)  # the source model: its tokenizer draws the docs, then it stays
-    stream = spec.dataset if is_evalmatched(spec.dataset) else FINEWEB
-    train_docs, heldout_docs = disjoint_docs(
-        spec, tok.tokenizer, length=cfg.distill_seq_len, n_train=cfg.distill_docs, n_heldout=cfg.heldout_docs,
-        dataset=stream, draw_length=cfg.distill_draw_len, heldout_first=True, overlap=cfg.doc_overlap)
-    if cfg.max_train_docs is not None:
-        train_docs = train_docs[: cfg.max_train_docs]
+    conts: list[int] | None = None  # per-doc supervised lengths (continuation_mode="natural"); None = cont_len each
+    if cfg.data.startswith("reasoning:"):  # a generic chat corpus instead of FineWeb (kvt/reasoning_corpus.py)
+        from .reasoning_corpus import distill_docs as chat_docs
+
+        train_docs, heldout_docs, train_conts, heldout_conts = chat_docs(
+            cfg.data, tok.tokenizer, n_train=cfg.distill_docs, n_heldout=cfg.heldout_docs, cont_len=cont_len,
+            max_len=cfg.distill_seq_len, mode=cfg.continuation_mode, layout=cfg.chat_layout,
+            draw_len=cfg.distill_draw_len, min_response=cfg.min_response)
+        if cfg.max_train_docs is not None:
+            train_docs, train_conts = train_docs[: cfg.max_train_docs], train_conts[: cfg.max_train_docs]
+        if cfg.continuation_mode == "natural":
+            conts = [*train_conts, *heldout_conts]
+        print(f"distill {prefill}->{decode}: data {cfg.data} layout {cfg.chat_layout} continuation "
+              f"{cfg.continuation_mode} {cont_len}: {len(train_docs)}+{len(heldout_docs)} docs, tokens "
+              f"{min(map(len, train_docs + heldout_docs))}-{max(map(len, train_docs + heldout_docs))}, supervised "
+              f"{sum(train_conts + heldout_conts)} tokens", flush=True)
+    else:
+        stream = spec.dataset if is_evalmatched(spec.dataset) else FINEWEB
+        train_docs, heldout_docs = disjoint_docs(
+            spec, tok.tokenizer, length=cfg.distill_seq_len, n_train=cfg.distill_docs, n_heldout=cfg.heldout_docs,
+            dataset=stream, draw_length=cfg.distill_draw_len, heldout_first=True, overlap=cfg.doc_overlap)
+        if cfg.max_train_docs is not None:
+            train_docs = train_docs[: cfg.max_train_docs]
     if cfg.prefix_mix:  # doc i -> prefix_mix[i % n] + continuation tokens (train and held-out each in their own order)
         mix = [int(p) for p in cfg.prefix_mix]
         train_docs = [d[: mix[i % len(mix)] + cont_len] for i, d in enumerate(train_docs)]
@@ -950,15 +1023,29 @@ def distill_artifact(
     n_train = len(train_docs)
     if n_train == 0:
         raise ValueError("no distill training docs after the disjoint split; raise distill_docs")
+    if conts is not None:
+        bad = [i for i, d in enumerate([*train_docs, *heldout_docs]) if not 1 <= conts[i] < len(d)]
+        if bad:
+            raise ValueError(f"natural continuation: doc {bad[0]} has no prefix before its supervised span")
     seq = min(len(d) for d in train_docs)
-    if cont_len >= seq:
+    if conts is None and cont_len >= seq:
         raise ValueError(f"continuation_len {cont_len} must be < doc length {seq}")
 
     source = tok  # keep the already-loaded source resident
     head_dim = base.head_dim
 
     target = load_model(decode, device=device, dtype=dtype)
-    if cfg.continuation_source == "policy":  # supervised span = B's own sampled continuation of each prefix
+    if cfg.continuation_source == "policy" and cfg.data.startswith("reasoning:") and cfg.chat_layout == "prompt":
+        # chat prompt layout: supervised span = the chat TAIL + B's own THINKING-mode response sampled after it
+        from .reason import SAMPLING as THINKING
+        from .reasoning_corpus import TAIL
+
+        tail = tok.tokenizer.encode(TAIL, add_special_tokens=False)
+        pol = policy_continuations(target.model, decode, [d[:-cont_len] + tail for d in [*train_docs, *heldout_docs]],
+                                   cont_len - len(tail), seed=0, sampling=THINKING)
+        train_docs = [d[:-cont_len] + tail + c for d, c in zip(train_docs, pol[:n_train])]
+        heldout_docs = [d[:-cont_len] + tail + c for d, c in zip(heldout_docs, pol[n_train:])]
+    elif cfg.continuation_source == "policy":  # supervised span = B's own sampled continuation of each prefix
         pol = policy_continuations(target.model, decode, [d[:-cont_len] for d in [*train_docs, *heldout_docs]],
                                    cont_len, seed=0)
         train_docs = [d[:-cont_len] + c for d, c in zip(train_docs, pol[:n_train])]
@@ -975,7 +1062,8 @@ def distill_artifact(
     # config precomputes a compact top-k teacher once (frozen) to trade exactness for speed/RAM.
     teacher: list[tuple[Any, Any]] | None = None
     if cfg.teacher_topk is not None:
-        teacher = [teacher_topk(target.model, doc, cont_len, cfg.teacher_topk) for doc in all_docs]
+        teacher = [teacher_topk(target.model, doc, cont_len if conts is None else conts[i], cfg.teacher_topk)
+                   for i, doc in enumerate(all_docs)]
 
     # ---- trainable params init from ridge; means frozen by default (see init_trainable) ----
     rank = int(cfg.distill_rank)
@@ -989,6 +1077,7 @@ def distill_artifact(
 
     objective = DocObjective(source.model, target.model, base, cfg, coefs=coefs, lora=lora, means=means,
                              teacher=teacher, plc=plc, train_dev=train_dev, rt_dtype=rt_dtype)
+    objective.doc_conts = conts
     terms_log = objective.terms_log
     _doc_kl = objective.loss
     objective.src_cache_ids = set(range(n_train, len(all_docs)))  # held-out docs (KVT_HELDOUT_SRC_CACHE_GB)
@@ -1005,9 +1094,15 @@ def distill_artifact(
         # stopping uses, so the pair's two methods compute it once): pre-fills the in-run memo, exact
         from .teachercache import teachers as _shared_teachers
 
-        for j, t_logits in enumerate(_shared_teachers(target.model, decode, list(heldout_docs), cont_len)):
-            if not objective.memo_put(n_train + j, t_logits):
-                break
+        if conts is None:
+            for j, t_logits in enumerate(_shared_teachers(target.model, decode, list(heldout_docs), cont_len)):
+                if not objective.memo_put(n_train + j, t_logits):
+                    break
+        else:  # natural: each held-out doc its own supervised length (stored per doc), until the memo is full
+            for j, d in enumerate(heldout_docs):
+                if not objective.memo_put(n_train + j, _shared_teachers(target.model, decode, [d],
+                                                                        conts[n_train + j])[0]):
+                    break
 
     def _heldout_kl() -> float:
         if len(heldout_docs) == 0:
@@ -1017,7 +1112,8 @@ def distill_artifact(
             if eval_batch <= 1:
                 kls = [_doc_kl(all_docs[n_train + j], n_train + j, pure_kl=True) for j in range(len(heldout_docs))]
             else:  # KVT_DISTILL_EVAL_BATCH held-out docs per forward
-                order = sorted(range(n_train, len(all_docs)), key=lambda i: len(all_docs[i]))  # equal-length chunks
+                order = sorted(range(n_train, len(all_docs)),  # equal-length (and equal-split) chunks
+                               key=lambda i: (len(all_docs[i]), objective.cont_of(i)))
                 got = {}
                 for c0 in range(0, len(order), eval_batch):
                     ids = order[c0:c0 + eval_batch]
@@ -1115,7 +1211,7 @@ def distill_artifact(
                 loss.backward()
         else:  # KVT_DISTILL_BATCH docs per forward (float-tolerance equal to the per-doc path)
             idx = [(step * cfg.eff_batch + j) % n_train for j in range(cfg.eff_batch)]
-            idx.sort(key=lambda i: len(train_docs[i]))  # equal-length chunks (mixed prefixes); the sum is order-free
+            idx.sort(key=lambda i: (len(train_docs[i]), objective.cont_of(i)))  # equal-length/split chunks; sum order-free
             for c0 in range(0, len(idx), train_batch):
                 chunk = idx[c0:c0 + train_batch]
                 losses = objective.loss_many([train_docs[i] for i in chunk], chunk)
@@ -1168,6 +1264,11 @@ def distill_artifact(
                          f"hidden={cfg.loss_hidden},every={every}"),
         "distill_selection": "held-out final-logit KL (all objectives)",
     })
+    if cfg.data.startswith("reasoning:"):  # (FineWeb metadata is unchanged: the artifact digest covers it)
+        meta.update({"distill_data": cfg.data, "distill_chat_layout": cfg.chat_layout,
+                     "distill_continuation_mode": cfg.continuation_mode, "distill_min_response": str(cfg.min_response),
+                     "distill_continuation_source": cfg.continuation_source,
+                     "distill_kl_norm": "per-doc mean over its supervised tokens, then mean over docs"})
     if early:  # (fixed_best metadata is unchanged: the artifact digest covers it)
         meta.update({
             "distill_stopping": "early_stop", "distill_lr_schedule": cfg.lr_schedule,
@@ -1205,11 +1306,13 @@ def repeat_continuation(doc: list[int], cont_len: int, index: int) -> list[int]:
 POLICY_SAMPLING = {"temperature": 0.7, "top_p": 0.8, "top_k": 20}  # Qwen3 non-thinking (= kvt.qa_onpolicy)
 
 
-def policy_continuations(model: Any, decode: str, prefixes: list[list[int]], cont_len: int, *, seed: int) -> list[list[int]]:
+def policy_continuations(model: Any, decode: str, prefixes: list[list[int]], cont_len: int, *, seed: int,
+                         sampling: dict | None = None) -> list[list[int]]:
     """``cont_len`` tokens SAMPLED from ``model`` (B native) after each prefix (no stop token: fixed length); prefix i
     draws from its own stream (kvt.reason.item_seed(seed, str(i))), so the result does not depend on the batch; a
     looping continuation is kept (B's own text) rather than cut at the loop.
-    Stored on disk keyed by (decode model, prefixes, cont_len, sampling, seed) and reused when present."""
+    Stored on disk keyed by (decode model, prefixes, cont_len, sampling, seed) and reused when present. ``sampling``
+    defaults to POLICY_SAMPLING (Qwen3 non-thinking); chat prompts pass the thinking settings (kvt.reason.SAMPLING)."""
     import hashlib
     import json
     import os
@@ -1218,8 +1321,9 @@ def policy_continuations(model: Any, decode: str, prefixes: list[list[int]], con
     from .resume import tokens_sha
     from .store import MAPPER_ROOT
 
+    sampling = POLICY_SAMPLING if sampling is None else dict(sampling)
     key = hashlib.sha256(json.dumps({"decode": decode, "prefixes": tokens_sha(prefixes), "cont": cont_len,
-                                     "sampling": POLICY_SAMPLING, "seed": seed}, sort_keys=True).encode()).hexdigest()[:16]
+                                     "sampling": sampling, "seed": seed}, sort_keys=True).encode()).hexdigest()[:16]
     root = Path(os.environ.get("KVT_POLICY_STORE", str(MAPPER_ROOT.parent / "policy_cont")))
     path = root / f"{decode}-c{cont_len}-n{len(prefixes)}-{key}.json"
     if path.exists():
@@ -1250,7 +1354,7 @@ def policy_continuations(model: Any, decode: str, prefixes: list[list[int]], con
           f"({slots} slots)", flush=True)
     with torch.no_grad():
         generate(model, jobs, slots=slots, cache_len=cache_len(max(map(len, prefixes)), cont_len), stop_ids=set(),
-                 on_done=done, sampling=POLICY_SAMPLING, label="distill-policy", stop_loops=False)
+                 on_done=done, sampling=sampling, label="distill-policy", stop_loops=False)
     torch.cuda.empty_cache()
     bad = [i for i, c in enumerate(out) if len(c) != cont_len]
     if bad:
@@ -1260,7 +1364,7 @@ def policy_continuations(model: Any, decode: str, prefixes: list[list[int]], con
     print(f"[kvt] distill policy continuations: {sum(map(is_looping, out))}/{len(out)} loop (kept: on-policy)", flush=True)
     root.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".tmp")
-    tmp.write_text(json.dumps({"decode": decode, "cont_len": cont_len, "seed": seed, "sampling": POLICY_SAMPLING,
+    tmp.write_text(json.dumps({"decode": decode, "cont_len": cont_len, "seed": seed, "sampling": sampling,
                                "continuations": out}))
     tmp.replace(path)
     return out
@@ -1279,7 +1383,11 @@ def distill_resume_state(prefill: str, decode: str, base: TransferMapArtifact, *
 
     from .resume import ResumeState, device_identity, tokens_sha
 
-    fields = {"kind": "kvlingo-distill", "base_digest": base.digest(), "cfg": dataclasses.asdict(cfg),
+    cd = dataclasses.asdict(cfg)
+    for k, default in (("chat_layout", "prompt"), ("continuation_mode", "fixed"), ("min_response", 0)):  # added 10-15
+        if cd[k] == default:
+            del cd[k]
+    fields = {"kind": "kvlingo-distill", "base_digest": base.digest(), "cfg": cd,
               "data_sha": f"{n_train}:{tokens_sha(docs)}", "dtype": dtype, "gpu": device_identity(device),
               "torch": torch.__version__.split("+")[0]}
     name = "kv-distill-" + hashlib.sha256(json.dumps(fields, sort_keys=True, default=str).encode()).hexdigest()[:16]

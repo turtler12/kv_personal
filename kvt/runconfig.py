@@ -179,9 +179,36 @@ class DistillStage:
     trace_tokens: int = 0
     prefix_mix: tuple[int, ...] = ()  # DistillConfig.prefix_mix: mixed mapped-prefix lengths (() = single length)
     continuation_source: str = "next"  # DistillConfig.continuation_source: "next" | "repeat" (restatement) | "policy" (B samples)
+    # Generic CHAT corpus (data="reasoning:<corpus>[/<domain>]", kvt/reasoning_corpus.py; DistillConfig.chat_layout /
+    # continuation_mode): "prompt" layout = mapped prefix is the prompt, supervised = the response ("fixed": its first
+    # `continuation` tokens; "natural": the whole response capped at `continuation`); "transcript" = the whole
+    # conversation as a FineWeb-style doc (draw_len / context_len / continuation / prefix_mix as for FineWeb).
+    chat_layout: str = "prompt"
+    continuation_mode: str = "fixed"
+    min_response: int = 0             # chat prompt layout: keep rows with responses >= N tokens (0 = mode default)
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "prefix_mix", tuple(int(p) for p in self.prefix_mix))  # JSON lists -> tuple
+        if self.continuation_mode not in ("fixed", "natural") or self.chat_layout not in ("prompt", "transcript"):
+            raise ValueError(f"DistillStage: continuation_mode {self.continuation_mode!r} / chat_layout "
+                             f"{self.chat_layout!r} unknown")
+        if self.data.startswith("reasoning:"):
+            from .reasoning_corpus import parse_data
+
+            parse_data(self.data)
+            if self.chat_layout == "prompt" and (self.prefix_mix or self.draw_len
+                                                 or self.continuation_source not in ("next", "policy")):
+                raise ValueError("DistillStage: a chat corpus in the 'prompt' layout takes no prefix_mix / draw_len "
+                                 "and continuation_source 'next' or 'policy'")
+            if self.chat_layout == "transcript" and (self.continuation_mode != "fixed" or self.min_response):
+                raise ValueError("DistillStage: chat_layout='transcript' takes continuation_mode='fixed', no min_response")
+        elif self.continuation_mode != "fixed" or self.chat_layout != "prompt" or self.min_response:
+            raise ValueError("DistillStage: continuation_mode / chat_layout need data='reasoning:<corpus>'")
+
+    @property
+    def chat_data(self) -> str | None:
+        """'am-qwen3/chat' for data='reasoning:am-qwen3/chat'; None for FineWeb / traces."""
+        return self.data.split(":", 1)[1] if self.data.startswith("reasoning:") else None
 
     def stop_slug(self) -> str:
         """'' for fixed_best; e.g. 'stop:early(p3,every10)' for early_stop."""
@@ -207,7 +234,11 @@ class DistillStage:
              + (f" draw{self.draw_len}" if self.draw_len else "")
              + (f" prefixes{'+'.join(str(p) for p in self.prefix_mix)}" if self.prefix_mix else "")
              + f" steps{self.steps} ({self.passes_per_doc:.1f} passes/doc) rank{self.rank} cont{self.continuation}"
-             + (f":{self.continuation_source}" if self.continuation_source != "next" else ""))
+             + (f":{self.continuation_source}" if self.continuation_source != "next" else "")
+             + (":natural" if self.continuation_mode != "fixed" else ""))
+        if self.chat_data:  # e.g. "data:am-qwen3/chat" (prompt layout) / "data:am-qwen3/chat:transcript"
+            s += (f" data:{self.chat_data}" + (f":{self.chat_layout}" if self.chat_layout != "prompt" else "")
+                  + (f" resp>={self.min_response}" if self.min_response else ""))
         losses = [f"{n}{v:g}" for n, v in (("kl", self.loss_kl), ("attn_out", self.loss_attn_out),
                                            ("attn_map", self.loss_attn_map), ("hidden", self.loss_hidden)) if v]
         s += " loss:" + "+".join(losses or ["none"])
@@ -224,7 +255,7 @@ class DistillStage:
 # default, so a config with every one at its default hashes exactly as before they existed (like RunConfig.seed).
 _HASH_IF_SET = ("lr_schedule", "stopping", "es_patience", "es_min_delta", "es_eval_every", "es_continuation",
                 "doc_overlap", "warmup_frac", "data", "trace_tokens", "item_views",
-                "draw_len", "prefix_mix", "continuation_source")  # warmup_frac, draw_len: CalibStage only (DistillStage's: no default, kept)
+                "draw_len", "prefix_mix", "continuation_source", "chat_layout", "continuation_mode", "min_response")  # warmup_frac, draw_len: CalibStage only (DistillStage's: no default, kept)
 
 
 def _base_dict(base: BaseFit) -> dict[str, Any]:
@@ -362,8 +393,9 @@ class RunConfig:
         if self.method == "ridge_distill":
             parts.append(f"base nu{self.kv_nu} {'centered' if self.kv_center_ridge else 'uncentered'}")
         if self.learned is not None:
-            parts.append(self.learned.slug() + (f" on {self.learned_corpus}" if self.learned_corpus != self.base.corpus
-                                                else ""))
+            on = (self.learned_corpus != self.base.corpus
+                  and not (isinstance(self.learned, DistillStage) and self.learned.chat_data))  # data: in the slug
+            parts.append(self.learned.slug() + (f" on {self.learned_corpus}" if on else ""))
         elif self.method in ("heterofold", "ridge_distill"):
             parts.append("no learned stage")
         if self.learned is not None and self.learned.stop_slug():
@@ -434,7 +466,8 @@ class RunConfig:
                                   lr_schedule=d.lr_schedule, stopping=d.stopping, es_patience=d.es_patience,
                                   es_min_delta=d.es_min_delta, doc_overlap=d.doc_overlap, data=d.data,
                                   trace_tokens=d.trace_tokens, prefix_mix=tuple(d.prefix_mix),
-                                  continuation_source=d.continuation_source)
+                                  continuation_source=d.continuation_source, chat_layout=d.chat_layout,
+                                  continuation_mode=d.continuation_mode, min_response=d.min_response)
             else:
                 distill = base
         return attn, distill
@@ -446,6 +479,8 @@ class RunConfig:
         otherwise (kvt/distill.py)."""
         if self.learned is None:
             return None
+        if isinstance(self.learned, DistillStage) and self.learned.chat_data:  # generic chat corpus (data=reasoning:)
+            return self.learned.data
         if self.method == "heterofold" or not self.base.corpus.startswith("fineweb"):
             return self.base.corpus
         return "fineweb"
@@ -512,7 +547,8 @@ def _distill_stage(d: Any) -> DistillStage:
                         max_train_docs=d.max_train_docs, lr_schedule=d.lr_schedule, stopping=d.stopping,
                         es_patience=d.es_patience, es_min_delta=d.es_min_delta, doc_overlap=d.doc_overlap,
                         data=d.data, trace_tokens=d.trace_tokens, prefix_mix=tuple(d.prefix_mix),
-                        continuation_source=d.continuation_source)
+                        continuation_source=d.continuation_source, chat_layout=d.chat_layout,
+                        continuation_mode=d.continuation_mode, min_response=d.min_response)
 
 
 def from_learn_args(map_method: str, calibration: str, flags: list[str] | tuple[str, ...] = (),
