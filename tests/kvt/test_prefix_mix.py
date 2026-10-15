@@ -101,3 +101,34 @@ class PrefixMixFitTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RepeatContinuationTest(unittest.TestCase):
+    def test_repeat_span(self):
+        from kvt.distill import repeat_continuation
+
+        doc = list(range(100))
+        out = repeat_continuation(doc, 10, 3)
+        self.assertEqual(len(out), 100)
+        self.assertEqual(out[:90], doc[:90])
+        r = (3 * 2654435761) % (90 - 10 + 1)
+        self.assertEqual(out[90:], doc[r:r + 10])
+        short = repeat_continuation(list(range(14)), 10, 0)  # prefix 4 <= span 10: cyclic
+        self.assertEqual(short[4:], [0, 1, 2, 3, 0, 1, 2, 3, 0, 1])
+
+    def test_config_hash_and_fit(self):
+        from kvt.runconfig import RunConfig
+        from kvt.sweeps import vary
+
+        rc = RunConfig.from_dict(json.loads((ROOT / "sweeps/1013_generic_kvlingo.json").read_text()))
+        self.assertEqual(rc.run_hash(), "a11b3dc31fd7")
+        rep = vary(rc, "learned.continuation_source", "repeat")
+        self.assertNotEqual(rep.run_hash(), rc.run_hash())
+        self.assertIn("cont128:repeat", rep.slug())
+        self.assertEqual(RunConfig.from_dict(json.loads(json.dumps(rep.to_dict()))).run_hash(), rep.run_hash())
+        self.assertEqual(rep.stage_configs()[1].continuation_source, "repeat")
+
+    def test_fit_uses_repeated_docs(self):
+        t = PrefixMixFitTest()
+        _art, seen = t._run({}, continuation_source="repeat")
+        self.assertEqual(set(seen), {24, 48})

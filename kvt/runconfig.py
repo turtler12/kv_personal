@@ -178,6 +178,7 @@ class DistillStage:
     data: str = "corpus"
     trace_tokens: int = 0
     prefix_mix: tuple[int, ...] = ()  # DistillConfig.prefix_mix: mixed mapped-prefix lengths (() = single length)
+    continuation_source: str = "next"  # DistillConfig.continuation_source: "next" | "repeat" (restatement objective)
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "prefix_mix", tuple(int(p) for p in self.prefix_mix))  # JSON lists -> tuple
@@ -205,7 +206,8 @@ class DistillStage:
         s = (f"distill n{self.n_train}+{self.n_heldout} L{self.context_len}"
              + (f" draw{self.draw_len}" if self.draw_len else "")
              + (f" prefixes{'+'.join(str(p) for p in self.prefix_mix)}" if self.prefix_mix else "")
-             + f" steps{self.steps} ({self.passes_per_doc:.1f} passes/doc) rank{self.rank} cont{self.continuation}")
+             + f" steps{self.steps} ({self.passes_per_doc:.1f} passes/doc) rank{self.rank} cont{self.continuation}"
+             + (f":{self.continuation_source}" if self.continuation_source != "next" else ""))
         losses = [f"{n}{v:g}" for n, v in (("kl", self.loss_kl), ("attn_out", self.loss_attn_out),
                                            ("attn_map", self.loss_attn_map), ("hidden", self.loss_hidden)) if v]
         s += " loss:" + "+".join(losses or ["none"])
@@ -222,7 +224,7 @@ class DistillStage:
 # default, so a config with every one at its default hashes exactly as before they existed (like RunConfig.seed).
 _HASH_IF_SET = ("lr_schedule", "stopping", "es_patience", "es_min_delta", "es_eval_every", "es_continuation",
                 "doc_overlap", "warmup_frac", "data", "trace_tokens", "item_views",
-                "draw_len", "prefix_mix")  # warmup_frac, draw_len: CalibStage only (DistillStage's: no default, kept)
+                "draw_len", "prefix_mix", "continuation_source")  # warmup_frac, draw_len: CalibStage only (DistillStage's: no default, kept)
 
 
 def _base_dict(base: BaseFit) -> dict[str, Any]:
@@ -431,7 +433,8 @@ class RunConfig:
                                   loss_hidden=d.loss_hidden, loss_every=d.loss_every,
                                   lr_schedule=d.lr_schedule, stopping=d.stopping, es_patience=d.es_patience,
                                   es_min_delta=d.es_min_delta, doc_overlap=d.doc_overlap, data=d.data,
-                                  trace_tokens=d.trace_tokens, prefix_mix=tuple(d.prefix_mix))
+                                  trace_tokens=d.trace_tokens, prefix_mix=tuple(d.prefix_mix),
+                                  continuation_source=d.continuation_source)
             else:
                 distill = base
         return attn, distill
@@ -508,7 +511,8 @@ def _distill_stage(d: Any) -> DistillStage:
                         loss_attn_map=d.loss_attn_map, loss_hidden=d.loss_hidden, loss_every=d.loss_every,
                         max_train_docs=d.max_train_docs, lr_schedule=d.lr_schedule, stopping=d.stopping,
                         es_patience=d.es_patience, es_min_delta=d.es_min_delta, doc_overlap=d.doc_overlap,
-                        data=d.data, trace_tokens=d.trace_tokens, prefix_mix=tuple(d.prefix_mix))
+                        data=d.data, trace_tokens=d.trace_tokens, prefix_mix=tuple(d.prefix_mix),
+                        continuation_source=d.continuation_source)
 
 
 def from_learn_args(map_method: str, calibration: str, flags: list[str] | tuple[str, ...] = (),

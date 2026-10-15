@@ -122,9 +122,18 @@ class DistillConfig:
     # P[i % len(P)] + continuation_len tokens: the same drawn docs, a balanced deterministic mix of prefix lengths, the
     # same supervised span after every prefix. distill_seq_len must be >= max(P) + continuation_len.
     prefix_mix: tuple[int, ...] = ()
+    # What the supervised span is (corpus mode): "next" = the document's own next continuation_len tokens (historical);
+    # "repeat" = a VERBATIM repeat of a span of the mapped prefix (restatement / copy objective: the native teacher copies
+    # it, so the KL directly penalises recall errors through the mapped cache). Doc lengths are unchanged; the repeated
+    # span starts at a deterministic offset per doc (0 when the prefix is no longer than the span; a shorter prefix
+    # is repeated cyclically).
+    continuation_source: str = "next"
 
     def __post_init__(self) -> None:
         from .calibration import DOC_OVERLAP
+
+        if self.continuation_source not in ("next", "repeat"):
+            raise ValueError(f"DistillConfig: continuation_source must be 'next' or 'repeat', got {self.continuation_source!r}")
 
         if self.prefix_mix:
             if any(int(p) < 1 for p in self.prefix_mix):
@@ -931,6 +940,9 @@ def distill_artifact(
         mix = [int(p) for p in cfg.prefix_mix]
         train_docs = [d[: mix[i % len(mix)] + cont_len] for i, d in enumerate(train_docs)]
         heldout_docs = [d[: mix[i % len(mix)] + cont_len] for i, d in enumerate(heldout_docs)]
+    if cfg.continuation_source == "repeat":  # supervised span = a verbatim repeat of a span of the prefix
+        train_docs = [repeat_continuation(d, cont_len, i) for i, d in enumerate(train_docs)]
+        heldout_docs = [repeat_continuation(d, cont_len, i) for i, d in enumerate(heldout_docs)]
     n_train = len(train_docs)
     if n_train == 0:
         raise ValueError("no distill training docs after the disjoint split; raise distill_docs")
@@ -1163,6 +1175,22 @@ def distill_artifact(
         else:
             rs.clear()
     return _artifact(new_layer_maps, meta)
+
+
+def repeat_continuation(doc: list[int], cont_len: int, index: int) -> list[int]:
+    """``doc`` with its last ``cont_len`` tokens replaced by a verbatim repeat of a span of its prefix (same length):
+    the span starts at a deterministic offset (Knuth hash of ``index``) when the prefix is longer than the span, else at
+    0, repeating a shorter prefix cyclically."""
+    p = len(doc) - cont_len
+    if p < 1:
+        raise ValueError(f"doc of {len(doc)} tokens has no prefix before a {cont_len}-token continuation")
+    prefix = doc[:p]
+    if p > cont_len:
+        r = (index * 2654435761) % (p - cont_len + 1)
+        span = prefix[r:r + cont_len]
+    else:
+        span = [prefix[j % p] for j in range(cont_len)]
+    return prefix + span
 
 
 # ---- crash-resume of the distillation (kvt/resume.py) ------------------------------------------------------------
