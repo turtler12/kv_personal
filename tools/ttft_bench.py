@@ -1,0 +1,117 @@
+#!/usr/bin/env python3
+"""TTFT timing for the 72B source sweep (1015 plan, tier 3).
+
+Measures, per context length, CUDA-synced wall time of:
+  native : B prefills the full prompt and emits 1 token's logits.
+  transfer: A prefills -> RoPE strip -> map -> B RoPE apply -> B decodes 1 token.
+            Source prefill is INCLUDED (CLAUDE.md rule 6: end-to-end vs the bigger model).
+Also reports the mapping phase alone. Equal B hardware for both arms (same loaded instance).
+
+    python tools/ttft_bench.py --prefill q25-1.5B --decode q25-72B \
+        --run-config sweeps/1015_generic_kvlingo.json --lengths 4096 32768 \
+        --reps 10 --warmup 3 --device cuda:3 --out ~/results/ttft-1.5b.json
+
+Prompts: the longest held-out FineWeb docs (identical token sequences for both arms and
+all sources at a given length).
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import statistics as st
+import sys
+import time
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+
+def _sync_all() -> None:
+    import torch
+
+    for i in range(torch.cuda.device_count()):
+        torch.cuda.synchronize(i)
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--prefill", required=True)
+    ap.add_argument("--decode", required=True)
+    ap.add_argument("--run-config", required=True)
+    ap.add_argument("--lengths", nargs="+", type=int, default=[4096, 32768])
+    ap.add_argument("--reps", type=int, default=10)
+    ap.add_argument("--warmup", type=int, default=3)
+    ap.add_argument("--device", default="cuda:0")
+    ap.add_argument("--out", required=True)
+    args = ap.parse_args()
+
+    import torch
+
+    from kvt import store
+    from kvt.arm import bridged_prefix_cache, run_on_prefix, run_native
+    from kvt.artifacts import load_mapper_artifact
+    from kvt.calibration import disjoint_docs
+    from kvt.modeling import QwenRotaryAdapter
+    from kvt.registry import load_model, load_tokenizer
+    from kvt.runconfig import RunConfig
+
+    rc = RunConfig.from_dict(json.loads(open(args.run_config).read()))
+    spec = rc.calibration_spec()
+    sel = store.selection_path(args.prefill, args.decode, lam=rc.ridge_lambda,
+                               stride=spec.capture_stride, standardize=False,
+                               calib_key=spec.key(), method=rc.method)
+    k = json.loads(sel.read_text())["selected_k"]
+    mapper = store.mapper_path(args.prefill, args.decode, k=k, lam=rc.ridge_lambda,
+                               stride=spec.capture_stride, standardize=False,
+                               calib_key=spec.key(), method=rc.method)
+    artifact = load_mapper_artifact(mapper, device=args.device)
+
+    tok = load_tokenizer(args.prefill)
+    A = load_model(args.prefill, device=args.device, dtype="bfloat16")
+    B = load_model(args.decode, device=args.device, dtype="bfloat16")  # KVT_SHARD reroutes
+    rope_a, rope_b = QwenRotaryAdapter(A.model), QwenRotaryAdapter(B.model)
+    one = torch.tensor([[tok.encode("?")[0]]])
+
+    out = {"prefill": args.prefill, "decode": args.decode, "method": rc.method, "k": k,
+           "run_hash": rc.run_hash(), "reps": args.reps, "lengths": {}}
+    for length in args.lengths:
+        docs = disjoint_docs(spec, tok, n_train=0, n_heldout=3, length=length + 8,
+                             draw_length=0, overlap="allow", heldout_first=True)[1]
+        prompt = torch.tensor([docs[0][:length]])
+        natives, transfers, maps = [], [], []
+        for rep in range(args.warmup + args.reps):
+            _sync_all(); t0 = time.perf_counter()
+            run_native(B.model, prompt)
+            _sync_all(); t1 = time.perf_counter()
+            if rep >= args.warmup:
+                natives.append((t1 - t0) * 1e3)
+        for rep in range(args.warmup + args.reps):
+            _sync_all(); t0 = time.perf_counter()
+            cache = bridged_prefix_cache(A.model, B.model, artifact, prompt, bridge="mapped",
+                                         source_rope=rope_a, target_rope=rope_b)
+            _sync_all(); t_mapped = time.perf_counter()
+            run_on_prefix(B.model, one, cache)
+            _sync_all(); t2 = time.perf_counter()
+            if rep >= args.warmup:
+                transfers.append((t2 - t0) * 1e3)
+                maps.append((t_mapped - t0) * 1e3)
+            del cache
+        entry = {
+            "native_ms_p50": st.median(natives), "native_ms_all": natives,
+            "transfer_ms_p50": st.median(transfers), "transfer_ms_all": transfers,
+            "prefill_plus_map_ms_p50": st.median(maps),
+            "speedup_p50": st.median(natives) / st.median(transfers),
+        }
+        out["lengths"][str(length)] = entry
+        print(f"[ttft] {args.prefill}->{args.decode} L={length}: native {entry['native_ms_p50']:.0f} ms, "
+              f"transfer {entry['transfer_ms_p50']:.0f} ms, speedup x{entry['speedup_p50']:.2f}", flush=True)
+
+    Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+    Path(args.out).write_text(json.dumps(out, indent=1))
+    print(f"[ttft] wrote {args.out}", flush=True)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
