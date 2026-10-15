@@ -9,8 +9,9 @@ long context reasoning off | long context reasoning on | generation reasoning of
 recall; per-item scores of tools/gen_analyze.py, same clustered bootstrap; the 8B without context (Bq) as a dashed
 dark-grey line; groups without scored results are skipped). Bars per group, left to right: A native (white),
 ridge / HeteroFold / KVLingo generic (blue / orange / green), the same three task-specific maps where they exist
-(same hue, lighter), then on thinking-on groups whose cfg JSON has them the matched A + LoRA (task) arms (A fine-tuned
-on the same traces, generating alone; LoRA r3 purple, r32 light purple), B native (black). All bars outlined. A light grey line across each group = pure-guessing
+(same hue, lighter), then on thinking-on and generation groups whose cfg JSON has them the matched A + LoRA (task) arms
+(A fine-tuned on the same traces / responses, generating alone; LoRA r3 pink, r32 purple), B native (black). Arms
+named in the cfg JSON without scored results show "pending". All bars outlined. A light grey line across each group = pure-guessing
 accuracy computed from the eval items themselves (tools/chance_levels.py). Each group's label carries n (questions scored, the
 common prefix so far for thinking-on) and, for task-specific maps, the training data used.
 
@@ -55,7 +56,7 @@ LORA_FALLBACK = "#ddd0ea"
 
 
 def lora_methods(e: dict) -> list[str]:
-    """'LoRA r<k>' arms present in a thinking-on result (scored rows or pending entries), by rank."""
+    """'LoRA r<k>' arms present in a thinking-on / generation result (scored rows or pending entries), by rank."""
     import re
 
     found = {r["method"] for r in e.get("rows", []) if r.get("kind") == "lora"}
@@ -186,7 +187,7 @@ def main(argv: list[str] | None = None) -> int:
             bars += [("generic", m, f"{m} generic", c, 1.0) for m, c in METHODS]
             if task:
                 bars += [("task", m, f"{m} task", c, TASK_ALPHA) for m, c in METHODS]
-            if regime == "on":
+            if regime in ("on", "gen"):  # A + LoRA (task) arms of this benchmark in the cfg JSON (scored or pending)
                 lm = lora_methods(e)
                 bars += [("lora", m, f"A + {m} (task)", lora_color(m), 1.0) for m in lm]
                 lora_seen.update(lm)

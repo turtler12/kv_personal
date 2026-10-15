@@ -26,6 +26,14 @@ default 24; val: ``task_stage2.TraceKL``'s memo, ``KVT_TRACE_TEACHER_GB``) -- th
 holds. Only ``--rank`` is chosen (alpha = rank, scale 1). Refuses to overwrite ``<out>.lora.safetensors`` / ``.json``;
 if early stopping selects step 0 the json says ``"selected_step_0": "A"`` and no safetensors is written.
 
+THINKING-OFF generation tasks (``GEN_TASK_KEYS``: qmsum, deveval; 1014 generation benches): the same code with
+"trace" = B's thinking-off RESPONSE -- ``load_trace_items`` already builds those items (``kvt.task_stage2``: the
+eval's thinking-off prompt ``build_ids(thinking=False)``, the response file keyed by the bench's first-pass max_new,
+stop token stripped, T = the config's trace_tokens = QMSum 512 / DevEval 1,024), so items, rows, loss, schedule and
+stopping are again the KVLingo task map's (sweeps/1013_task_{qmsum,deveval}_kvlingo.json). The record adds
+``"thinking": false``; the eval is ``kvt.task_configs.gen_eval_cmd`` with ``--arms A@lora:<name>`` (all rows,
+first pass + out-of-budget retry; ``python -m kvt.task_configs lora-gen-jobs``).
+
     python -m kvt.reason_sft --task zebralogic --task-config sweeps/1013_task_zebralogic_kvlingo.json --rank 3 \\
         --out lora_r3_task_zebralogic
 """
@@ -130,6 +138,7 @@ def use_causal_sdpa(model: Any, backend: str | None = None) -> None:
 
 
 TASK_KEYS = ("zebralogic", "quality", "contractnli", "longhealth", "bamboo", "longbench2")  # the P1 task maps
+GEN_TASK_KEYS = ("qmsum", "deveval")  # thinking-off generation task maps (B's responses; kvt.taskdata.nothink_budget)
 TINY_TASK = ("longhealth", "bamboo", "longbench2")  # 2-4 val documents: early stopping is weak (sweep §3.2 flags)
 
 
@@ -158,8 +167,8 @@ def task_settings(a: argparse.Namespace) -> tuple[Any, Any, dict]:
 
     if not (a.task and a.task_config):
         raise SystemExit("task mode needs both --task <key> and --task-config sweeps/1013_task_<key>_kvlingo.json")
-    if a.task not in TASK_KEYS:
-        raise SystemExit(f"--task {a.task!r}: one of {TASK_KEYS}")
+    if a.task not in TASK_KEYS + GEN_TASK_KEYS:
+        raise SystemExit(f"--task {a.task!r}: one of {TASK_KEYS + GEN_TASK_KEYS}")
     rc = RunConfig.from_dict(json.loads(Path(a.task_config).read_text()))
     d = rc.learned
     if rc.method != "ridge_distill" or not isinstance(d, DistillStage) or d.data != "traces":
@@ -208,10 +217,13 @@ def fit_task(a: argparse.Namespace) -> int:
     from .early_stop import PatienceTracker
     from .registry import load_model
     from .task_stage2 import TraceKL, load_trace_items, teacher_rows, trace_meta
-    from .taskdata import EVAL_BENCH, task_digest
+    from .taskdata import EVAL_BENCH, nothink_budget, task_digest
 
     rc, cfg, hp = task_settings(a)
     key = a.task
+    thinking = nothink_budget(key) is None  # False: targets = B's thinking-off responses (load_trace_items)
+    if thinking == (key in GEN_TASK_KEYS):
+        raise SystemExit(f"--task {key}: thinking {'on' if thinking else 'off'} does not match its key list")
     refuse_overwrite(a.out)  # before any model load
     out, rec_path = lora_paths(a.out)
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -373,6 +385,7 @@ def fit_task(a: argparse.Namespace) -> int:
         "trace_files": {"train": tinfo["path"], "val": vinfo["path"]},
         "trace_sha256": {"train": tinfo["sha256"], "val": vinfo["sha256"]},
         "tiny_data": key in TINY_TASK,
+        **({} if thinking else {"thinking": False}),  # thinking-on records keep their 1013 fields exactly
         "teacher_memo": {"train_gib": memo_stats["bytes"] / 2**30, "train_items": len(memo), "hits": memo_stats["hits"],
                          "computed": memo_stats["computed"], "val_gib": scorer.used / 2**30},
         "attention": f"{CAUSAL_SDPA}:{sdpa}", "act_budget_gb": float(os.environ.get("KVT_LORA_ACT_GB", "60")),
@@ -414,7 +427,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--docs-jsonl", default=None, nargs="+",
                     help="pre-built (ids, split) docs (kvt.qa_onpolicy): the same docs a --docs-jsonl map is trained on")
     ap.add_argument("--task", default=None, help="TASK MODE: a 1013 task key (zebralogic, quality, contractnli, "
-                                                 "longhealth, bamboo, longbench2); needs --task-config")
+                                                 "longhealth, bamboo, longbench2; thinking off: qmsum, deveval); "
+                                                 "needs --task-config")
     ap.add_argument("--task-config", default=None, help="the KVLingo task run config sweeps/1013_task_<key>_kvlingo.json")
     ap.add_argument("--smoke-items", type=int, default=None, help="DEV SMOKE ONLY (task mode): cap train and val to the "
                                                                   "first N items (recorded; never for a real fit)")

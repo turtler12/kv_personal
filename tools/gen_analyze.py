@@ -62,7 +62,7 @@ def scorer(bench: str) -> Any:
 def arm_scores(bench: str, pair: str, *, seed: int = 0, ids: list[str] | None = None
                ) -> dict[str, dict[str, dict] | str]:
     """{arm: {item id: merged row with "score"}} for every arm of the pair found (reason_ci.discover labels: A / B / Bq
-    natives, ``A->B@<cfg>`` transfer arms); an arm whose items are not all scored maps to the KeyError message."""
+    natives, ``A->B@<cfg>`` transfer arms, ``A@lora:<name>`` A + LoRA (task) arms); an arm whose items are not all scored maps to the KeyError message."""
     fn = scorer(bench)
     out: dict[str, Any] = {}
     for arm, f in RC.discover(bench, pair, first_max_new=first_max_new(bench), seed=seed).items():
@@ -108,10 +108,15 @@ def analyze_gen(bench: str, pair: str, maps: list[RC.MapSpec] | None = None, *, 
     wanted = [(k, k, None) for k in natives] + [(m.label, m.arm, m) for m in maps]
     per: dict[str, dict[str, dict]] = {}
     first_only: dict[str, dict[str, float] | None] = {}
-    for label, arm, _m in wanted:
+    for label, arm, m in wanted:
         f = found.get(arm)
         if f is None:
-            out["pending"].append({"label": label, "arm": arm, "have": 0, "status": "pending"})
+            status = "pending"
+            if m is not None and m.kind == "lora":  # A + LoRA (task) whose fit selected step 0 = A: never evaluated
+                rec = RC.lora_record(m.cfg[len("lora:"):])
+                if rec is not None and rec.get("selected_step_0") == "A":
+                    status = "selected step 0 = A (not evaluated)"
+            out["pending"].append({"label": label, "arm": arm, "have": 0, "status": status})
             continue
         try:
             rows = fn(f.first, f.retry, ids=ids)

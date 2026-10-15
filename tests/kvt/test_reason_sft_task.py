@@ -10,7 +10,7 @@ import pytest
 from kvt import reason_sft as S
 
 ROOT = Path(__file__).resolve().parents[2]
-CFG = {k: str(ROOT / "sweeps" / f"1013_task_{k}_kvlingo.json") for k in S.TASK_KEYS}
+CFG = {k: str(ROOT / "sweeps" / f"1013_task_{k}_kvlingo.json") for k in S.TASK_KEYS + S.GEN_TASK_KEYS}
 
 
 def _ns(*argv):
@@ -32,11 +32,21 @@ def _ns(*argv):
     return captured["a"]
 
 
-@pytest.mark.parametrize("key", S.TASK_KEYS)
+def _settings(a):
+    """task_settings; a thinking-off task's config digest needs its raw data (on the pod) -> skip without it."""
+    try:
+        return S.task_settings(a)
+    except FileNotFoundError as e:
+        if a.task in S.GEN_TASK_KEYS:
+            pytest.skip(f"{a.task} raw data not here (run on the pod): {e}")
+        raise
+
+
+@pytest.mark.parametrize("key", S.TASK_KEYS + S.GEN_TASK_KEYS)
 def test_settings_from_config(key):
     raw = json.loads(Path(CFG[key]).read_text())
     a = _ns("--task", key, "--task-config", CFG[key], "--rank", "3", "--out", f"lora_r3_task_{key}")
-    rc, cfg, hp = S.task_settings(a)
+    rc, cfg, hp = _settings(a)
     lr = raw["learned"]
     assert rc.run_hash() == raw["run_hash"]
     for f in ("steps", "eff_batch", "lr", "weight_decay", "grad_clip", "warmup_frac", "init_std", "trace_tokens",
@@ -72,3 +82,40 @@ def test_refuse_overwrite(monkeypatch, tmp_path):
     rec.write_text("{}")  # a record alone (e.g. selected step 0 = A) also blocks the name
     with pytest.raises(SystemExit, match="REFUSED"):
         S.refuse_overwrite("lora_r3_task_bamboo")
+
+
+def test_gen_task_settings_match_kvlingo_task_maps():
+    """Thinking-off generation tasks: T = the response budget, items / hash = the KVLingo task configs."""
+    want = {"qmsum": ("4b3e9ddea946", 512, 1280, 100), "deveval": ("90962817986b", 1024, 454, 66)}
+    for key, (h, t, n_tr, n_va) in want.items():
+        rc, _cfg, hp = _settings(_ns("--task", key, "--task-config", CFG[key], "--rank", "32", "--out", "x"))
+        assert (rc.run_hash(), hp["trace_tokens"], hp["n_train"], hp["n_heldout"]) == (h, t, n_tr, n_va)
+    with pytest.raises(SystemExit, match="config of task 'qmsum'"):
+        S.task_settings(_ns("--task", "deveval", "--task-config", CFG["qmsum"], "--rank", "3", "--out", "x"))
+
+
+def test_lora_gen_jobs(monkeypatch):
+    from kvt import reason as R
+    from kvt import reason_benches  # noqa: F401
+    from kvt import task_configs as T
+
+    n = {"qmsum": 274, "deveval": 500}
+    from dataclasses import replace
+
+    for b in n:  # the eval-set size only (no dataset load)
+        monkeypatch.setitem(R.REASON_BENCHES, b, replace(R.REASON_BENCHES[b], load=lambda b=b: [None] * n[b]))
+    lines = T.lora_gen_jobs(["qmsum", "deveval"])
+    ids = [ln.split("\t")[0] for ln in lines]
+    assert ids == [f"lora_r{r}_task_{b}__{k}__1.7B-8B" for r in (3, 32) for b in ("qmsum", "deveval")
+                   for k in ("fit", f"gen_{b}")]
+    fit, ev = lines[0].split("\t"), lines[1].split("\t")
+    assert "-m kvt.reason_sft --task qmsum --task-config sweeps/1013_task_qmsum_kvlingo.json --rank 3 " \
+           "--out lora_r3_task_qmsum" in fit[2]
+    assert fit[3] == "after=trace__qmsum__train__P1,trace__qmsum__val__P1 mem=80"
+    assert ev[2].endswith("-m kvt.reason --bench qmsum --prefill 1.7B --decode 8B --arms A@lora:lora_r3_task_qmsum "
+                          "--examples 274 --batch auto --seed 0 --retry-oob-from 512 --max-new 1024")
+    assert ev[3] == "after=lora_r3_task_qmsum__fit__1.7B-8B"
+    assert lines[3].split("\t")[2].endswith("--arms A@lora:lora_r3_task_deveval --examples 500 --batch auto "
+                                             "--seed 0 --retry-oob-from 1024 --max-new 4096")
+    with pytest.raises(ValueError, match="not a thinking-off"):
+        T.lora_gen_jobs(["zebralogic"])

@@ -14,7 +14,8 @@ Generic (pair-independent; the pair is given at ``kvt learn --prefill A --decode
 Thinking-OFF task benches (instructions/1014_code_summ.md §3: QMSum, DevEval; ``kvt.taskdata.nothink_budget``): the
 same recipe with "trace" = B's RESPONSE, T = trace_tokens = the bench's first-pass budget (QMSum 512, DevEval 1,024);
 every other field identical. Their jobs (:func:`task_jobs`, :func:`gen_eval_jobs`) use the per-bench budgets
-(first pass + out-of-budget retry, :data:`NOTHINK_RETRY_MAX_NEW`) and ALL eval rows.
+(first pass + out-of-budget retry, :data:`NOTHINK_RETRY_MAX_NEW`) and ALL eval rows; the matched A + LoRA (task)
+arm on them: :func:`lora_gen_jobs` (``python -m kvt.task_configs lora-gen-jobs qmsum deveval``).
 """
 
 from __future__ import annotations
@@ -276,6 +277,38 @@ def gen_eval_jobs(benches: list[str], pairs: list[str], *, generic: tuple[str, .
     return out
 
 
+LORA_RANKS = (3, 32)  # instructions/1013_sweep_lora.md: rank 3 (parameter-matched) first, then rank 32 (generous)
+
+
+def lora_gen_jobs(benches: list[str], *, ranks: tuple[int, ...] = LORA_RANKS, timeout_fit: int = 21600,
+                  timeout_eval: int = 21600) -> list[str]:
+    """tools/qmulti.py lines of the matched A + LoRA (task) arm on the THINKING-OFF generation benches (P1): per rank
+    (all rank-3 lines first), per bench the fit (kvt.reason_sft task mode on the bench's KVLingo task config: the same
+    response items / rows / KL / budget / stopping) and the eval of the 1.7B + LoRA ALONE on every eval row with the
+    bench's generation settings (:func:`gen_eval_cmd`: first pass + out-of-budget retry, seed 0), after the fit. The
+    LoRA's B responses are the task map's (trace__<bench>__{train,val}__P1). If early stopping selects step 0 (= A)
+    no LoRA is written and the eval fails: report "selected step 0 = A" instead."""
+    from .taskdata import EVAL_BENCH, nothink_budget
+
+    a, b = TASK_PAIR
+    pair = f"{a}-{b}"
+    out = []
+    for r in ranks:
+        for bench in benches:
+            if nothink_budget(bench) is None:
+                raise ValueError(f"{bench}: not a thinking-off task bench (the 1013 LoRA arms: instructions/"
+                                 "1013_sweep_lora.md jobs)")
+            name = f"lora_r{r}_task_{bench}"
+            fit = f"{name}__fit__{pair}"
+            out.append(f"{fit}\t{timeout_fit}\t{PRE} -m kvt.reason_sft --task {bench} --task-config "
+                       f"sweeps/1013_task_{bench}_kvlingo.json --rank {r} --out {name}"
+                       f"\tafter=trace__{bench}__train__P1,trace__{bench}__val__P1 mem=80")
+            ev = EVAL_BENCH[bench]
+            out.append(f"{name}__gen_{ev}__{pair}\t{timeout_eval}\t"
+                       f"{gen_eval_cmd(ev, a, b, f'--arms A@lora:{name}')}\tafter={fit}")
+    return out
+
+
 def main(argv: list[str]) -> int:
     import argparse
 
@@ -297,7 +330,13 @@ def main(argv: list[str]) -> int:
     gj = sub.add_parser("gen-jobs", help="print tools/qmulti.py lines for the 1014 generation evals (A, B, Bq, generic)")
     gj.add_argument("benches", nargs="+")
     gj.add_argument("--pairs", nargs="+", required=True)
+    lj = sub.add_parser("lora-gen-jobs", help="print tools/qmulti.py lines for the A + LoRA (task) arm on the "
+                                              "thinking-off generation benches (fit + eval per rank)")
+    lj.add_argument("benches", nargs="+")
+    lj.add_argument("--ranks", nargs="+", type=int, default=list(LORA_RANKS))
     a = ap.parse_args(argv)
+    if a.cmd == "lora-gen-jobs":
+        print("\n".join(lora_gen_jobs(a.benches, ranks=tuple(a.ranks))))
     if a.cmd == "task":
         for bench in a.benches:
             counts = task_counts(bench)
