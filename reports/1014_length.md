@@ -132,8 +132,21 @@ the r16 mix. Configs: `kvlingo_{mix1k8k,pre1k,pre8k}_sup1k_r256lr75` (rc-6bcf1c9
 | task KVLingo (QMSum train items, 8B responses) | .344 | +.022 [−.007, +.050] (tie) |
 
 task − reasoning chat **+.064 [+.031, +.096] \***; FineWeb mix − old generic +.022 [−.001, +.045]. Every generic map is
-below 1.7B on summarization; the task map ties 1.7B. DevEval (pass@1, 500 items / 76 repos): 1.7B .274, 8B .380,
-8B without context .156, old generic KVLingo .218; task and new generic maps being scored.
+below 1.7B on summarization; the task map ties 1.7B.
+
+DevEval (pass@1, 500 items / 76 repos, repo-clustered 95% CI):
+
+| arm | pass@1 | − 1.7B |
+|---|---|---|
+| 1.7B / 8B / 8B without context | .274 / .380 / .156 | 8B − 1.7B **+.106 [+.064, +.146] \*** |
+| old generic KVLingo / HeteroFold / ridge | .218 / .192 / .176 | KVLingo **−.056 [−.099, −.014] \*** |
+| new generic: reasoning chat natural4k | .224 | **−.050 [−.097, −.006] \*** |
+| new generic: FineWeb mix 1k×3+8k | .208 | **−.066 [−.109, −.024] \*** |
+| task KVLingo (DevEval train repos, 8B responses) | .306 | +.032 [−.006, +.070] (tie) |
+
+task − reasoning chat **+.082 [+.042, +.123] \***; reasoning chat − old generic +.006 (tie). On both generation
+benchmarks every generic map (old or new) is significantly below running 1.7B alone; the task maps return to 1.7B level
+(≈ 30% of the 8B − 1.7B gap, n.s.).
 
 | other arms | status |
 |---|---|
