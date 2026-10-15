@@ -160,3 +160,24 @@ Paired differences on identical items, 95% cluster bootstrap (DevEval: repos; QM
 - Latency depends on implementation (static cache, batch); measure all arms with the same code path and hardware.
 - The 1013 references (natives, maps) were evaluated on H100; all new arms and latency on H200 — re-run 1.7B / 8B /
   T on H200 for the final comparison table if the GPU-type difference matters.
+
+## 11. Design-review amendments (2026-10-15, supersede the sections above where they conflict)
+
+1. **Qwen3-4B native is a reference arm** (DevEval .356, QMSum .380): on the Pareto plot with measured latency
+   (same engine); 4B fine-tuned with the winning recipe if cheap. The verdict must face 4B and state transfer's niche
+   (e.g. the 8B is already deployed / the 1.7B cache is reused).
+2. **F-KD is a main arm:** 1.7B full FT (or LoRA r64), CE + KL to 8B logits on the 8B answers, same lr × epoch sweep.
+   T vs F-KD is the headline contrast (same teacher, loss family and items; only where the parameters live differs).
+3. **Pairing:** F1/F2 (CE on gold) ↔ **T-ce (now main)**; T vs T-gold = the data contrast only; F3 (rejection-filtered
+   8B answers) ↔ **T refit on the same filtered set** (else label F3 − T "data + method"); F-KD ↔ T.
+4. **Selection symmetry:** T gets an lr sweep {1e-4, 3e-4, 1e-3} selected by val KL and 3 seeds (like FT). DevEval
+   lr × epoch chosen by **repo-grouped 4-fold CV** over the train+val pool, then refit on train (val = early stop only);
+   k = 4 samples per val item. QMSum selection on **val key-fact recall** (key facts extracted for the 100 val
+   references with the frozen judge prompt); report mean words and judge precision per arm.
+5. **Power:** k = 4 samples per test item for every final arm (score = per-item mean); pre-registered non-inferiority
+   margin **±.03** ("FT within the margin and faster → FT wins").
+6. **Latency:** one compiled static-cache / CUDA-graph decode path for every arm (or vLLM with a matched-engine note);
+   report decode tok/s per model vs the parameter-bandwidth ratio; batch-16 throughput per GPU and memory; retries
+   counted consistently; map application + cache move inside TTFT.
+7. **Hygiene:** A, B and T re-run under the k = 4 protocol on H200; gold DevEval targets checked with the extractor on
+   all 454 items; forgetting check reported, not headline.
