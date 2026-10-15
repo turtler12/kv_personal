@@ -144,6 +144,36 @@ Every generic map is below 1.7B on both (closest: FineWeb 1k/1k on QMSum .312 vs
 DevEval the task maps (.306) are above the matched LoRA (≈ .26), on QMSum LoRA ties the task KVLingo map. Plot:
 `plots/1013_p1_accuracy.png` (generation group).
 
+### All-eval screen of the generic candidates (2026-10-15 ~23:40 UTC; full tables: `reports/1015_generic_screen_final.md`)
+
+Macro over each supergroup's benchmarks, paired vs 1.7B (A), stratified bootstrap 95% CI; gap closed = Σ(map − A) /
+Σ(B − A). Reasoning off: short QA 50 items each, long QA 500 rows (= whole eval sets for BAMBOO / LongHealth / LongBench v2).
+
+| supergroup | arm | Δ vs 1.7B | gap closed | W / T / L vs A |
+|---|---|---|---|---|
+| short context · reasoning off (HellaSwag, PIQA, ARC-C) | old generic | +.093 [+.027, +.160] \* | .45 | 1 / 2 / 0 |
+| | FineWeb 1k/1k · 8k/1k · mix 3:1 | +.093 · +.087 · +.087 (all \*) | .45 · .42 · .42 | 1 / 2 / 0 each |
+| | **reasoning chat natural4k** | **+.113 [+.053, +.180] \*** | **.55** | 2 / 1 / 0 |
+| long context · reasoning off (QuALITY, ContractNLI, BAMBOO, LongHealth, LongBench v2) | old generic | +.046 [+.013, +.080] \* | .26 | 1 / 3 / 1 |
+| | FineWeb 8k/1k | +.084 [+.049, +.119] \* | .47 | 3 / 2 / 0 |
+| | **FineWeb mix 3:1** | **+.095 [+.063, +.129] \*** | **.53** | 4 / 0 / 1 |
+| | reasoning chat natural4k | +.072 [+.036, +.108] \* | .40 | 2 / 2 / 1 |
+| | FineWeb 1k/1k (4/5 benches) | +.065 [+.034, +.097] \* | .37 | 3 / 0 / 1 |
+| long context · reasoning on (same 5, 50 items; QuALITY / LongHealth more above) | best generic (FineWeb 1k/1k) | +.028 [−.036, +.095] | — | 1 / 4 / 0 |
+| | task KVLingo | +.052 [−.011, +.116] | — | 0 / 5 / 0 |
+| short context · reasoning on (ZebraLogic, 50) | every generic | −.22 to −.40 \* | — | 0 / 0 / 1 |
+
+### Overall answer (revised 2026-10-15 ~23:40 UTC)
+
+- **Short-output QA (reasoning off): YES, a generic map beats 1.7B.** Every new generic map is significantly above 1.7B
+  on both reasoning-off supergroups; the FineWeb 3:1 mix closes 53% of the 1.7B → 8B gap on long-context reading QA
+  (old generic map: 26%), reasoning chat closes 55% on short QA. This is the prefill-dominated setting where transfer
+  saves the most time.
+- **Long-output tasks (reasoning on, code, summaries): NO.** Every generic map ties (long-context QA thinking on) or
+  loses to 1.7B (ZebraLogic, DevEval, QMSum); only task-trained maps (or a task LoRA on 1.7B) reach / pass 1.7B there.
+- The earlier "Overall answer" below was written before the reasoning-off screen finished; it understated the
+  short-output result.
+
 ### Overall answer (as of 2026-10-15 ~20:45 UTC)
 
 **No: within this map family (a linear, per-token, position-independent K/V map, ridge base + distilled low-rank
