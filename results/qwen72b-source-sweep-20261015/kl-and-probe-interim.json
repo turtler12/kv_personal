@@ -6,27 +6,78 @@
   "distill": "1013 generic KVLingo recipe (nu=2 uncentered base + rank-16, 160 steps x 8, early stop p4)"
  },
  "distill_curves": {
-  "q25-1.5B": {"base_kl": 2.3792, "final_kl": 0.3576, "best_step": 159, "stopped_early": false},
-  "q25-7B": {"base_kl": 3.6699, "final_kl": 0.2662, "best_step": 159, "stopped_early": false}
+  "q25-1.5B": {
+   "base_kl": 2.3792,
+   "final_kl": 0.3576,
+   "best_step": 159,
+   "stopped_early": false
+  },
+  "q25-7B": {
+   "base_kl": 3.6699,
+   "final_kl": 0.2662,
+   "best_step": 159,
+   "stopped_early": false
+  }
  },
  "kl_ladder_median": {
-  "q25-1.5B": {"896": 0.3015, "4096": 0.3797, "8192": 0.3988},
-  "q25-7B": {"896": 0.1593, "4096": 0.2938, "8192": 0.3568}
+  "q25-1.5B": {
+   "896": 0.3015,
+   "4096": 0.3797,
+   "8192": 0.3988
+  },
+  "q25-7B": {
+   "896": 0.1593,
+   "4096": 0.2938,
+   "8192": 0.3568
+  }
  },
  "probe_letters_n150": {
   "quality_d50q10": {
-   "q25-1.5B": {"A": 0.553, "A_to_B": 0.473, "B": 0.880, "retention_ctx": 0.354},
-   "q25-7B": {"A": 0.707, "A_to_B": 0.520, "B": 0.880}
+   "q25-1.5B": {
+    "A": 0.553,
+    "A_to_B": 0.473,
+    "B": 0.88,
+    "retention_ctx": 0.354
+   },
+   "q25-7B": {
+    "A": 0.707,
+    "A_to_B": 0.52,
+    "B": 0.88,
+    "retention_ctx": null
+   }
   },
   "contractnli_d50q10": {
-   "q25-1.5B": {"A": 0.467, "A_to_B": 0.627, "B": 0.767, "retention_ctx": 0.677},
-   "q25-7B": {"A": 0.507, "A_to_B": 0.533, "B": 0.767}
+   "q25-1.5B": {
+    "A": 0.467,
+    "A_to_B": 0.627,
+    "B": 0.767,
+    "retention_ctx": 0.677
+   },
+   "q25-7B": {
+    "A": 0.507,
+    "A_to_B": 0.533,
+    "B": 0.767
+   }
+  },
+  "arc_challenge": {
+   "note": "short bench has no ctx split; transfer = A prefills the WHOLE prompt (A->B full)",
+   "q25-1.5B": {
+    "A": 0.767,
+    "A_to_B_full": 0.24,
+    "B": 0.96
+   },
+   "q25-7B": {
+    "A": 0.887,
+    "A_to_B_full": 0.673,
+    "B": 0.96
+   }
   }
  },
  "interim_read": [
-  "KL ordering favors 7B at every length, but the PROBE disagrees with raw KL on quality: 1.5B A->B .473 vs 7B A->B .520 -- both far below B (.88) and below/at the 72B qonly floor (.456).",
-  "contractnli: 1.5B A->B .627 clearly beats A (.467), beats the qonly floor (.468), 82% retention of B; 7B A->B .533 is WORSE than 1.5B's transfer despite the better KL. KL rank != eval rank (CLAUDE.md warning confirmed).",
-  "quality transfers are so far failing the usefulness gate (A->B < A for 7B; A->B ~ floor for 1.5B); contractnli transfers pass it.",
-  "arc + 14B pending."
+  "contractnli (long NLI, ctx transfer): 1.5B A->B .627 -- beats A (.467), beats 72B qonly floor (.468), 82% retention of B (.767). 7B A->B .533 WORSE than 1.5B despite better KL. Transfer WORKS here and smaller source wins.",
+  "quality (long QA, ctx transfer): 1.5B .473 ~ floor (.456); 7B .520 < A (.707). Transfer currently fails the usefulness gate on quality.",
+  "arc (short, FULL-prompt transfer): 1.5B .240 (chance .25!) vs 7B .673 -- full-prompt mapped-cache decoding collapses for the 2-KV-head 1.5B source; 7B keeps 70%.",
+  "KL ordering (7B < 1.5B at all lengths) does NOT predict eval ordering on contractnli. Confirms the probe tier was necessary.",
+  "Pattern: transfer helps where the doc is long and B's qonly floor is low (contractnli), struggles where A alone is already strong (quality for 7B) or the whole prompt must survive the map (arc)."
  ]
 }
