@@ -26,7 +26,8 @@ ARMS = {
     "1.5B→72B":      (900.0,  (0.473 + 0.627) / 2, "transfer"),
     "7B→72B v0":     (1975.0, (0.520 + 0.533) / 2, "transfer"),
     "7B→72B nu4":    (1975.0, (0.680 + 0.687) / 2, "transfer2"),
-    "14B→72B":       (4003.0, (0.633 + 0.507) / 2, "transfer"),
+    "14B→72B v0":    (4003.0, (0.633 + 0.507) / 2, "transfer"),
+    "14B→72B r64":   (4003.0, (0.720 + 0.660) / 2, "transfer2"),
     "32B→72B":       (6571.0, (0.580 + 0.667) / 2, "transfer"),
 }
 QONLY_FLOOR = (0.456 + 0.468) / 2  # 72B without the document
@@ -34,10 +35,10 @@ QONLY_FLOOR = (0.456 + 0.468) / 2  # 72B without the document
 PER_BENCH = {
     "QuALITY": {"B": 0.880, "floor": 0.456,
                 "1.5B": (0.553, 0.473), "7B": (0.707, 0.520), "7B nu4": (0.707, 0.680),
-                "14B": (0.807, 0.633), "32B": (0.880, 0.580)},
+                "14B": (0.807, 0.633), "14B r64": (0.807, 0.720), "32B": (0.880, 0.580)},
     "ContractNLI": {"B": 0.767, "floor": 0.468,
                     "1.5B": (0.467, 0.627), "7B": (0.507, 0.533), "7B nu4": (0.507, 0.687),
-                    "14B": (0.680, 0.507), "32B": (0.720, 0.667)},
+                    "14B": (0.680, 0.507), "14B r64": (0.680, 0.660), "32B": (0.720, 0.667)},
     "ARC-C (full-prompt)": {"B": 0.960, "floor": None,
                             "1.5B": (0.767, 0.240), "7B": (0.887, 0.673),
                             "14B": (0.947, 0.900), "32B": (0.967, 0.933)},
@@ -57,7 +58,7 @@ for label, (ms, acc, kind) in ARMS.items():
     ax.annotate(label, (speed * dx[0], acc + dx[1]), fontsize=10,
                 color=STYLE[kind]["color"], fontweight="bold" if kind != "native" else "normal")
 # connect each source's native -> transfer
-for src, tname in (("1.5B", "1.5B→72B"), ("7B", "7B→72B nu4"), ("14B", "14B→72B"), ("32B", "32B→72B")):
+for src, tname in (("1.5B", "1.5B→72B"), ("7B", "7B→72B nu4"), ("14B", "14B→72B r64"), ("32B", "32B→72B")):
     n_ms, n_acc, _ = ARMS[f"{src} native"]; t_ms, t_acc, _ = ARMS[tname]
     ax.annotate("", xy=(NATIVE_72B_32K_MS / t_ms, t_acc), xytext=(NATIVE_72B_32K_MS / n_ms, n_acc),
                 arrowprops=dict(arrowstyle="->", color="#bbbbbb", lw=1.2))
@@ -76,20 +77,20 @@ from matplotlib.lines import Line2D
 ax.legend(handles=[
     Line2D([], [], marker="o", ls="", color="#555555", label="native small model"),
     Line2D([], [], marker="D", ls="", color="#d62728", label="KVLingo transfer →72B (1013 recipe)"),
-    Line2D([], [], marker="D", ls="", color="#9467bd", label="iterated transfer (nu4)"),
+    Line2D([], [], marker="D", ls="", color="#9467bd", label="iterated transfer (best knob)"),
     Line2D([], [], marker="*", ls="", color="k", markersize=14, label="native 72B"),
 ], loc="lower left", fontsize=9)
 
 ax2 = axes[1]
 x = range(3); width = 0.35
-srcs = ("1.5B", "7B", "7B nu4", "14B", "32B")
-colors = {"1.5B": "#1f77b4", "7B": "#ff7f0e", "7B nu4": "#9467bd", "14B": "#2ca02c", "32B": "#8c564b"}
+srcs = ("1.5B", "7B", "7B nu4", "14B", "14B r64", "32B")
+colors = {"1.5B": "#1f77b4", "7B": "#ff7f0e", "7B nu4": "#9467bd", "14B": "#2ca02c", "14B r64": "#17becf", "32B": "#8c564b"}
 for bi, (bench, d) in enumerate(PER_BENCH.items()):
     for si, src in enumerate(srcs):
         if src not in d:
             continue
         a, ab = d[src]
-        xpos = bi + (si - 2) * 0.16
+        xpos = bi + (si - 2.5) * 0.14
         ax2.plot([xpos, xpos], [a, ab], color=colors[src], lw=1.4, alpha=0.8)
         ax2.scatter([xpos], [a], marker="o", color=colors[src], s=46)
         ax2.scatter([xpos], [ab], marker="D", color=colors[src], s=52)

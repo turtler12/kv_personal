@@ -235,6 +235,24 @@
      "A_to_B": 0.547
     },
     "note": "SECOND COMPOSITION FAILURE: nu4+r64 at L1024 (.573/.547) far below nu4 (.680/.687) or rank64 (.627/.720) alone. 4x design + 4x adapter at 160 steps = underfit. Single levers only at this budget."
+   },
+   "1015x_nu8": {
+    "quality": {
+     "A_to_B": 0.64
+    },
+    "contractnli": {
+     "A_to_B": 0.533
+    },
+    "note": "nu8: worse than nu4 on both - band width has an optimum at ~4 for a 28-layer source"
+   },
+   "1015z_7b_final": {
+    "quality": {
+     "A_to_B": 0.593
+    },
+    "contractnli": {
+     "A_to_B": 0.567
+    },
+    "note": "nu4+r64+steps640 (4 passes): budget does NOT rescue the composition. nu4 alone stays champion."
    }
   },
   "q25-14B": {
