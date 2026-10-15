@@ -50,7 +50,7 @@ def main() -> int:
 
     from kvt import store
     from kvt.arm import bridged_prefix_cache, run_on_prefix, run_native
-    from kvt.artifacts import load_mapper_artifact
+    from kvt.mapper import load_mapper_artifact
     from kvt.calibration import disjoint_docs
     from kvt.modeling import QwenRotaryAdapter
     from kvt.registry import load_model, load_tokenizer
