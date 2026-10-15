@@ -36,7 +36,7 @@ on val KL). Its val KL to 8B fell 0.48 → 0.18 on DevEval but pass@1 did not mo
 | B | 8B native | — | — | 8B | ceiling |
 | F1 | **1.7B full fine-tune, gold** | gold answers, SFT cross-entropy | all 1.7B weights | 1.7B | strongest "just fine-tune" |
 | F2 | **1.7B LoRA (r 64), gold** | gold, SFT | LoRA on all linear layers | 1.7B | what most customers / hosted services run |
-| F3 | 1.7B full fine-tune (or F1/F2 winner's recipe), 8B answers | 8B's responses, SFT | as winner | 1.7B | separates "better targets" from "better training" |
+| F3 | 1.7B full fine-tune (F1/F2 winner's recipe), 8B answers | full-length 8B responses, k = 4 samples per train item; DevEval: keep the shortest one that PASSES its tests (rejection sampling; fall back to the shortest finished if none passes); QMSum: one sample (no checkable correctness) | as winner | 1.7B | same teacher as the map (fairest "fine-tune small" arm); separates "better targets" from "better training" |
 | L | existing matched LoRA r3 / r32 | 8B responses, KL | 3.3M / 35M | 1.7B | (already have) |
 | T | existing task KVLingo map | 8B responses, KL to 8B | 3.5M (rank-16 correction on ridge) | 8B | (already have) |
 | **T-gold** | **task KVLingo map on gold text (variant a)** | context + GOLD answer through native 8B = teacher; map trained so 8B on the mapped context matches native 8B's next-token distributions on the gold tokens (KL) | as T | 8B | matched to F1/F2's data: same gold text, transfer side |
@@ -62,21 +62,28 @@ behaviour through the cache, a different claim).
 
 ## 4. Fine-tuning recipe (F1–F3) — standard SFT, run locally (equivalent to hosted Qwen fine-tuning services)
 
-| knob | full fine-tune (F1, F3) | LoRA (F2) |
-|---|---|---|
-| objective | next-token cross-entropy on the target tokens only (prompt masked) | same |
-| trainable | all parameters | rank 64, alpha 128, dropout 0.05, all attention + MLP linear layers |
-| lr | sweep {1e-5, 3e-5} | sweep {1e-4, 3e-4} |
-| schedule | linear warmup 3% → cosine to 10% | same |
-| epochs | up to 3; checkpoint each epoch | up to 4; checkpoint each epoch |
-| batch | 16 sequences effective (grad accumulation; 1–2 per device) | same |
-| optimizer | AdamW (β 0.9/0.95), weight decay 0.01, grad clip 1.0 | AdamW, wd 0 |
-| precision / memory | bf16, gradient checkpointing, flash/SDPA attention; sequences up to 28k tokens (QMSum) — one sequence per step on an H200, no packing | same |
-| selection | best val TASK METRIC over (lr × epoch): DevEval val pass@1 (harness on 66 items); QMSum val ROUGE-L (key facts exist only for eval references; optional: extract key facts for the 100 val references with the frozen judge prompt and select on val recall) | same |
-| seeds | 1 seed for the sweep; the selected config re-run with a 2nd seed (fit noise) | same |
+Refined by `scratchpads/1015_canonical_finetune_baseline.md` (research report: TRL SFTTrainer defaults, "LoRA Without
+Regret", "LoRA Learns Less and Forgets Less", Qwen3 / Megatron-Bridge recipes).
 
-Sweep size: 2 lr × (3–4 epoch checkpoints) per arm → 2 training runs per arm per bench (epochs are checkpoints of
-the same run). Final: refined by `scratchpads/1015_canonical_finetune_baseline.md` (research report in progress).
+| knob | full fine-tune (F1, F3) — main | LoRA (F2) |
+|---|---|---|
+| objective | next-token cross-entropy on the answer tokens only (prompt masked; "completion-only") | same |
+| trainable | all parameters | rank 64, alpha 128, dropout 0.05, ALL linear layers (attention + MLP) |
+| lr | sweep {5e-6, 1e-5, 2e-5} | sweep {1e-4, 3e-4} (LoRA's best lr ≈ 10× full FT's) |
+| schedule | cosine, 5% warmup | same |
+| epochs | 3; checkpoint each epoch | 3; checkpoint each epoch |
+| batch | 8–16 sequences effective (grad accumulation) | same |
+| optimizer | AdamW, weight decay 0.01, grad clip 1.0 | AdamW, wd 0 |
+| precision / memory | bf16, gradient checkpointing, flash/SDPA attention; full untruncated items (QMSum up to 28k tokens); logits computed only on answer rows (full-vocab fp32 logits over 28k positions would be ~17 GB); one sequence per micro-batch, no packing | same |
+| selection | best val TASK METRIC over (lr × epoch) ≈ 15 selectable points per bench: DevEval val pass@1 (harness on the 66 val items); QMSum val ROUGE-L (key facts exist only for eval references; optional: extract key facts for the 100 val references with the frozen judge prompt and select on val recall) | same |
+| seeds | selected config re-run with 3 seeds on the full eval set (report mean and spread) | same |
+| oracle | also report the config that is best ON EVAL, labelled "oracle upper bound" (never used for the headline) | same |
+
+Secondary (only if time): CE + KL-to-8B logits (the Qwen3 small-model recipe); full task pool instead of the
+1,280 scan cap where a bench has more items (not DevEval: 454 is the whole pool). Forgetting check of the selected
+models on HellaSwag / PIQA / ARC-C (500 each). Hosted services are weaker by default (Together: LoRA, 1 epoch,
+lr 1e-5; Fireworks: LoRA rank ≤ 32, 1 epoch, 32k truncation), so this local recipe is at least as strong as what a
+customer would get there.
 
 Eval of every fine-tuned arm: the 1.7B ALONE generates with the identical eval protocol (thinking-off sampling
 t 0.7 / top-p 0.8 / top-k 20, seed 0, `--batch auto`; DevEval `--retry-oob-from 1024 --max-new 4096`, 500 items;
