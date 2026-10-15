@@ -1,8 +1,8 @@
 # 1014: Can a generic map work? Data × mapped-prefix length × supervised length (1.7B → 8B, KVLingo)
 
-Status 2026-10-15 ~06:30 UTC. The pod's `/workspace` mount stalled at about 06:15. Everything below comes from queue logs
-on the pod's local disk plus the overnight / length-grid reports. Paired CIs for arms that finished after the overnight
-report are marked **CI pending (/workspace stalled)**.
+Status 2026-10-15 ~18:00 UTC. Sections 3–9 below were consolidated at ~06:30 UTC (the pod's `/workspace` then stalled
+for ~9.5 h; the study moved to a fresh 4×H200 pod at ~16:30). **Rounds 2–3 (generic reasoning chat) ran 16:29–17:45 —
+results in "Rounds 2–3" below**; arms that finished before the stall and still say "CI pending" were not recomputed.
 
 ## 1. Question
 
@@ -62,17 +62,57 @@ lists only the part that differs. "ES" = early-stop step / best step.
 | pre8k_sup1k_policy | f31ed0cfc8b7 | cont1024:policy | 437 / 1380 (32%) | **85 / 65** | done (Z200 Q200 LH100) |
 | mix3to1_sup1k_policy | 5d29e079d3b4 | cont1024:policy | 415 / 1380 (30%) | 160 / 149 | done (Z200 Q200 LH100) |
 
-### Rounds 2–4: chat data, natural lengths (not run; blocked by the stall)
+### Rounds 2–3: generic reasoning chat (run 16:29–17:45 UTC on the 4×H200 pod; H200)
 
-| arm | rc | what | status |
-|---|---|---|---|
-| amR_nat_sup1k | 035ed1efe860 | `data:am-qwen3/reasoning`, prompt layout (mapped = the prompt as is, cap 8,192), supervised = first 1,024 response tokens, L9216 | **blocked**: fit started 06:15, then the stall hit. 14 evals queued (Z200 Q200 LH100 + full screen) |
-| FineWeb short-prefix control | — | FineWeb, prefix_mix = amR prompt-length quantiles (or P 128 / 256), sup1k | **not queued** (required partner of amR_nat_sup1k, §7) |
-| amR natural4k | — | as amR_nat_sup1k, supervised = the whole response capped 4,096 (same rows / prompt cap) | not queued |
-| amC sup1k / natural4k | — | `am-qwen3/chat`, same prompt cap | not queued |
-| amR / mathcode transcript P1k / P8k S1k | — | whole conversation treated like a FineWeb doc | not queued |
-| amR prompt-layout on-policy | — | 8B samples its own thinking response to the generic prompts | not queued (code path exists: prompt layout accepts `policy`) |
-| LongAlign (long-prompt chat) | — | — | **dropped** (answers ≈ 180–190 tokens, Claude-written, non-thinking) |
+Data: AM-Qwen3-Distilled (Qwen3-235B thinking-mode responses to 1.89M generic prompts; pinned rev 49844817),
+`am-qwen3/reasoning` = math 818 / code 439 / science 123 rows (1,280 train + 100 held-out), prompt ≤ 8,192 tokens
+(p50 80, p90 316), response ≥ 1,024 tokens (p50 3.5k), 13-gram decontaminated against every eval. Prompt layout:
+1.7B prefills `<|im_start|>user\n<prompt>` (mapped), 8B is supervised on `<|im_end|>\n<|im_start|>assistant\n<think>…`.
+Everything else = the common recipe. Same rows in every amR arm.
+
+| arm | rc | supervised span | ES | ZebraLogic 200 | (OOB) | QuALITY-think 200 | LongHealth-think 100 |
+|---|---|---|---|---|---|---|---|
+| 1.7B / 8B (H100 refs) | — | — | — | .595 / .79 | 75 / 41 | .665 / .865 | .74 / .85 |
+| task KVLingo (H100) | — | — | — | .79 | 39 | .72 | .79 |
+| FineWeb 1k/1k (Round 0) | ba298e701117 | next 1,024 web tokens | 160/154 | .35 | 117 | .65 | .64 |
+| FineWeb, prefix_mix = amR prompt-length quantiles (28…429) | 87dd787336c4 | next 1,024 web tokens | 160/159 | .26 | 130 | .63 | .57 |
+| **amR_nat_sup1k** | 035ed1efe860 | first 1,024 tokens of 235B's response | 160/149 | .365 | 122 | .625 | .63 |
+| **amR_nat_natural4k** | 3ba4e6d11ff0 | 235B's whole response, cap 4,096 (reaches `</think>` + answer) | 160/154 | **.395** | 114 | **.70** | .61 |
+| **amR_nat_sup1k_policy** | 456e77983fa1 | first 1,024 tokens of **8B's own** thinking response (sampled after prompt + TAIL) | 160/159 | .36 | 125 | .64 | .65 |
+| amR_nat_natural4k_policy | 0e5719c23993 | 8B's own whole response (stops at `<|im_end|>`), cap 4,096 | — | queued | | | |
+
+Paired contrasts (95% cluster CI; `*` excludes 0):
+
+| contrast | ZebraLogic 200 | QuALITY-think 200 |
+|---|---|---|
+| amR_sup1k − FineWeb at the same short prefix lengths (data effect) | **+.105 [+.035, +.175] \*** | — |
+| FineWeb short prefixes − FineWeb 1k/1k (prefix effect) | **−.09 [−.16, −.02] \*** | — |
+| amR_sup1k − FineWeb 1k/1k | +.015 [−.055, +.085] | — |
+| amR_natural4k − amR_sup1k (supervised length) | +.03 [−.035, +.095] | +.075 [.000, +.15] (borderline) |
+| amR_sup1k_policy − amR_sup1k (whose traces) | −.005 [−.08, +.07] | +.015 [−.05, +.08] |
+| amR_natural4k − FineWeb 1k/1k | +.045 [−.015, +.105] | +.05 [−.01, +.11] |
+| amR_natural4k − 1.7B | **−.20 [−.28, −.125] \*** | +.035 [−.02, +.095] |
+| amR_sup1k − 1.7B | **−.23 [−.305, −.155] \*** | — |
+
+Read:
+- **At matched (short) prefix lengths, reasoning traces beat web text on ZebraLogic (+.105 \*)** — the first clean data
+  effect. But very short prefixes hurt (−.09 \* for FineWeb), so the reasoning-chat map only gets back to the FineWeb
+  1k level.
+- **The task-map recipe on generic prompts does not transfer the task map's ZebraLogic gain**: on-policy 8B traces on
+  generic math/code/science prompts = .36 (task map .79). Supervising longer (the whole response) is the best generic
+  map so far (Z .395, Q .70) but every amR contrast is a tie, and ZebraLogic stays −.20 \* below 1.7B with the same
+  failure mode (≈ 57% of puzzles run out of the 8,192-token budget; wrong answers are rare).
+- Long-context QA: reasoning chat does not hurt QuALITY (.70 at natural4k, tie with 1.7B) despite never seeing long
+  prefixes; LongHealth stays ≈ .61–.65 (below 1.7B .74 for every generic map).
+- Remaining test under the user's rule: amR_natural4k_policy (8B's own whole response). If it also stays below 1.7B on
+  ZebraLogic, the generic investigation pauses (general chat `amC` not run: parked).
+
+| other arms | status |
+|---|---|
+| amC_nat_sup1k (`am-qwen3/chat`: other 1,116 / multiturn 212 / IF 52) | parked (user: chat is further from ZebraLogic than reasoning; run only if reasoning chat works) |
+| amR / mathcode transcript P1k / P8k S1k | not run |
+| LongAlign (long-prompt chat) | **dropped** (answers ≈ 180–190 tokens, non-thinking) |
+| 3× docs for an amR arm | only if its best checkpoint is at the step cap (user rule): sup1k best @149 → no; natural4k @154 → no; sup1k_policy @159 → qualifies (queued only if the investigation continues) |
 
 ### Controls and references
 
