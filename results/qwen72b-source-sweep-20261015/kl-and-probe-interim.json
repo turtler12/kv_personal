@@ -149,6 +149,18 @@
     "transfer": 6571,
     "speedup": 1.85
    }
+  },
+  "q25-7B-nu4": {
+   "4096": {
+    "native": 1019,
+    "transfer": 388,
+    "speedup": 2.63
+   },
+   "32768": {
+    "native": 12080,
+    "transfer": 2214,
+    "speedup": 5.46
+   }
   }
  },
  "native_source_ttft_p50_ms": {
@@ -282,6 +294,16 @@
      "A_to_B": 0.66
     },
     "note": "14B BEST: rank 16->64 lifts quality .633->.720 (82% of 72B) and contractnli .507->.660. Capacity was 14B's binding constraint (cf. nu4 which hurt). Still below 14B native quality (.807) but contractnli nearly matches (.680)."
+   },
+   "1015z_14b_final": {
+    "quality": {
+     "A_to_B": 0.64
+    },
+    "contractnli": {
+     "A_to_B": 0.5
+    },
+    "distill_kl": 0.2233,
+    "note": "r64+steps480: KL improves (.2375->.2233) but BOTH probes regress vs r64@160 (.720->.640, .660->.500). Overfitting the FineWeb KL objective away from eval quality. r64@160 stays champion."
    }
   }
  }
