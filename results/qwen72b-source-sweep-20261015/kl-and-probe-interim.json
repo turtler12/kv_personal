@@ -226,6 +226,15 @@
     },
     "distill_kl": 0.2874,
     "note": "kitchen sink w/ 3x budget: recovers some of the len4096+nu4 composition loss but still < nu4 alone. Length-mixing is the interference, not budget."
+   },
+   "1015x_nu4_r64": {
+    "quality": {
+     "A_to_B": 0.573
+    },
+    "contractnli": {
+     "A_to_B": 0.547
+    },
+    "note": "SECOND COMPOSITION FAILURE: nu4+r64 at L1024 (.573/.547) far below nu4 (.680/.687) or rank64 (.627/.720) alone. 4x design + 4x adapter at 160 steps = underfit. Single levers only at this budget."
    }
   },
   "q25-14B": {
@@ -246,6 +255,15 @@
      "A_to_B": 0.5
     },
     "note": "nu4 HURTS 14B (quality .633->.547): opposite sign vs 7B. 48-layer source already depth-aligned at nu2; widening adds noise. Lever effects are source-geometry dependent."
+   },
+   "1015v_rank64": {
+    "quality": {
+     "A_to_B": 0.72
+    },
+    "contractnli": {
+     "A_to_B": 0.66
+    },
+    "note": "14B BEST: rank 16->64 lifts quality .633->.720 (82% of 72B) and contractnli .507->.660. Capacity was 14B's binding constraint (cf. nu4 which hurt). Still below 14B native quality (.807) but contractnli nearly matches (.680)."
    }
   }
  }
