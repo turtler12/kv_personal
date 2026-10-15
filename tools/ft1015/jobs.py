@@ -33,10 +33,17 @@ def train_cmd(bench: str, target: str, mode: str, lr: str, out: str, extra: str 
             + (f" {extra}" if extra else ""))
 
 
-def eval_cmd(bench: str, arms: str, n: int, prefill: str = "1.7B") -> str:
+def eval_cmd(bench: str, arms: str, n: int, prefill: str = "1.7B", jid: str = "") -> str:
+    """kvt.reason k=4 eval + a line for the scorer loop (tools/ft1015/scorer_loop.sh; DevEval benches)."""
     b = bench.split("_")[0]
-    return (f"{P} -m kvt.reason --bench {bench} --prefill {prefill} --decode 8B {arms} --examples {n} --batch auto "
-            f"--seeds {SEEDS} {GEN[b]} --device cuda:0")
+    labels = " ".join(x if not x.startswith("--") else "" for x in arms.split()).split()
+    if arms.startswith("--cfg"):
+        labels = [f"A->B@{x}" for x in arms.split()[1:]]
+    cmd = (f"{P} -m kvt.reason --bench {bench} --prefill {prefill} --decode 8B {arms} --examples {n} --batch auto "
+           f"--seeds {SEEDS} {GEN[b]} --device cuda:0")
+    if b == "deveval":
+        cmd += f" && echo '{jid}|{bench}|{prefill}-8B|{' '.join(labels)}' >> /root/ft1015/q/toscore.txt"
+    return cmd
 
 
 def cv_deveval(families: list[str]) -> list[str]:
@@ -48,7 +55,7 @@ def cv_deveval(families: list[str]) -> list[str]:
                 name = f"dv_{fam}_lr{lr}_f{f}"
                 arms = "--arms " + " ".join(f"A@sft:{name}-ep{e}" for e in (1, 2, 3))
                 cmd = (train_cmd("deveval", target, mode, lr, name, extra, fold=f) + " && "
-                       + eval_cmd(f"deveval_cv{f}", arms, 130)
+                       + eval_cmd(f"deveval_cv{f}", arms, 130, jid=name)
                        + f" && rm -f /dev/shm/ft1015/{name}-ep*/model.safetensors")
                 out.append(f"{name}\t{cmd}")
     return out
@@ -61,7 +68,7 @@ def refit(bench: str, family: str, target: str, mode: str, lr: str, epochs: list
         name = f"{family}_lr{lr}_s{s}"
         arms = "--arms " + " ".join(f"A@sft:{name}-ep{e}" for e in epochs)
         cmd = train_cmd(bench, target, mode, lr, name, extra, seed=s, base=base) + " && " + eval_cmd(
-            bench, arms, N_EVAL[bench], prefill=base)
+            bench, arms, N_EVAL[bench], prefill=base, jid=name)
         if not keep:
             cmd += f" && rm -f /dev/shm/ft1015/{name}-ep*/model.safetensors"
         out.append(f"{name}\t{cmd}")
@@ -91,7 +98,8 @@ def t_configs(bench: str, variants: list[dict], outdir: str) -> list[str]:
         p.write_text(json.dumps(rc.to_dict(), indent=1, sort_keys=True) + "\n")
         print(f"# {v['name']}: {rid} {rc.slug()}", file=sys.stderr)
         fit = f"{P} -m kvt --device cuda:0 learn --prefill 1.7B --decode 8B --run-config {REPO}/{p} --fit-device cuda:0"
-        out.append(f"t_{bench}_{v['name']}\t{fit} && {eval_cmd(bench, '--cfg ' + rid, N_EVAL[bench])}")
+        out.append(f"t_{bench}_{v['name']}\t{fit} && "
+                   f"{eval_cmd(bench, '--cfg ' + rid, N_EVAL[bench], jid='t_' + bench + '_' + v['name'])}")
     return out
 
 
