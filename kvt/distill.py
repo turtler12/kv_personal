@@ -310,8 +310,8 @@ def fit_relative_depth_base(
             target_model_id=target_model_id, target_revision=target_revision,
         )
     n_tgt = int(target_keys.shape[0])
-    n_kv = int(target_keys.shape[2])
-    head_dim = int(target_keys.shape[4])
+    n_kv = int(source_keys.shape[2])  # artifact.source_kv_heads describes the SOURCE cache
+    head_dim = int(source_keys.shape[4])
     layer_maps: list[TargetLayerMap] = []
     for target_layer in range(n_tgt):
         selected = select_top_k_source_layers(layer_scores, target_layer=target_layer, k=k)
@@ -565,6 +565,8 @@ class DocObjective:
         self.src_rotary, self.tgt_rotary = QwenRotaryAdapter(source_model), QwenRotaryAdapter(target_model)
         self.ordered = sorted(base.layer_maps, key=lambda m: m.target_layer)
         self.n_kv, self.head_dim = base.source_kv_heads, base.head_dim
+        # Output heads = the TARGET model's KV heads (differ from source for e.g. q25-1.5B->72B).
+        self.tgt_kv = int(target_model.config.num_key_value_heads)
         self.per_layer = plc is not None
         self.terms_log: dict[str, float] = {}
         # Teacher memo: the teacher pass (target over the whole doc, no grad) is the same every time a doc is
@@ -599,7 +601,7 @@ class DocObjective:
                 scale = 1.0 if self.cfg.distill_alpha is None else self.cfg.distill_alpha / rank
                 flat = flat + scale * ((centered @ a) @ b)
             s = flat.shape[1]
-            heads = flat.view(1, s, self.n_kv, self.head_dim).permute(0, 2, 1, 3)  # [1, n_kv, s, d]
+            heads = flat.view(1, s, self.tgt_kv, self.head_dim).permute(0, 2, 1, 3)  # [1, tgt_kv, s, d]
             if kind == "key" and self.cfg.key_renorm:  # same math as kvt.arm.renorm_keys (before B's RoPE)
                 norm = self.target_model.model.layers[layer].self_attn.k_norm
                 g = norm.weight.to(heads.device, torch.float32)
