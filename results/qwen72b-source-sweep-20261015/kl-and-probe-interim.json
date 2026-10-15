@@ -227,6 +227,15 @@
      "A_to_B": 0.533
     },
     "note": "14B len4096: quality +.014 vs v0, contractnli +.026; smaller effect than on 7B"
+   },
+   "1015v_nu4": {
+    "quality": {
+     "A_to_B": 0.547
+    },
+    "contractnli": {
+     "A_to_B": 0.5
+    },
+    "note": "nu4 HURTS 14B (quality .633->.547): opposite sign vs 7B. 48-layer source already depth-aligned at nu2; widening adds noise. Lever effects are source-geometry dependent."
    }
   }
  }
