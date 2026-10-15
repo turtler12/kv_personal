@@ -543,8 +543,11 @@ def tf_item(m: Models, arts: dict[str, Any], labels: dict[str, str], ti: Any, le
     rec: dict[str, Any] = {"id": ti.id, "doc_id": ti.doc_id, "split": split, "q_len": q_len, "t_len": t_len}
     arr: dict[str, Any] = {}
 
-    # ---- native (teacher) over the whole item
+    # ---- native (teacher) over the whole item. Logits: use_cache=False, exactly kvt.task_stage2.teacher_rows (the
+    # cached forward picks other bf16 kernels: KL ~1e-3 between the two teachers); K/V + captures: the cached forward
     logits, ncache, ncap = run_full(m.B, ids, cont, cap=(L, qpos, 0))
+    del logits
+    logits = m.B(input_ids=torch.tensor([ids], device=dev), use_cache=False, logits_to_keep=cont).logits[0]
     t_rows = logits[rows].float()
     if letters is not None:  # quality_short: the response token = 8B's letter
         best = letters[int(t_rows[0, letters].argmax())]
@@ -790,6 +793,8 @@ def onpolicy(args: argparse.Namespace) -> None:
     from kvt import reason as R
     from kvt.task_stage2 import response_text
 
+    from kvt import reason_benches  # noqa: F401  (registers the benches)
+
     m = Models(args.device)
     b = R.REASON_BENCHES[args.bench]
     items = R.REASON_BENCHES[args.bench].load()
@@ -848,6 +853,7 @@ def reanchor(args: argparse.Namespace) -> None:
 
     from kvt import arm as arm_mod
     from kvt import reason as R
+    from kvt import reason_benches  # noqa: F401
 
     bench = args.bench
     b = R.REASON_BENCHES[bench]
