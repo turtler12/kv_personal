@@ -59,6 +59,14 @@ Cross-model **KV-cache transfer** inside the Qwen3 family: model **A** prefills 
 * **geesefs limits:** no chmod/chown/utime/hardlinks (rsync with `-rl --no-perms --no-owner --no-group
   --omit-dir-times --inplace`; `shutil.copyfile`, not `copy2`); renames of big files are copies; listing is slow.
   fcntl locks only on LOCAL disk (`KVT_SHARED_LOCK=$KVT_QUEUE_DIR/shared.lock`).
+* **Limit `/workspace` traffic — NO heavy concurrent reads/writes.** geesefs (host-side, can't be restarted from the
+  pod) wedges under load: at most 2–4 processes doing big reads/writes on `/workspace` at once (8 parallel readers →
+  ENOMEM + hung reads even with 440 GB RAM free). Hot I/O (checkpoints, `_resume` state, logs, per-job scratch,
+  pip/HF/uv caches, constraint files read by many workers) goes to local disk or capped `/dev/shm`; sync to
+  `/workspace` with ONE serialized writer (whole-file copies), not every job writing there. Copy shared inputs to
+  local once — never `/workspace`→`/workspace` copies, never per-job re-copies. Stagger launches. Don't poll
+  `/workspace` from many loops (each hung poll leaves an unkillable D-state process); probe it with
+  `timeout 10 stat`/`head` and alert on failure. More pod RAM does not fix this.
 * **Git is the single source of truth; branch `lily`.** Edit locally → commit → `git push
   ssh://git@ssh.github.com:443/TrustAI-Inc/kv_cache.git lily` → on the pod (agent forwarding with the GitHub key:
   `ssh-add ~/.ssh/id_ed25519_github; ssh -A ...`) `git pull`. Never sync code machine↔machine. Artifacts never in git.
@@ -243,6 +251,10 @@ baseline (.555), 8B .649 (question-only .565).
   forward IS deterministic (the teacher memo relies on that).
 * Per-prompt cache flushes on network storage under one global lock starved 4 GPUs; HF Hub rate limits (429) killed
   evals; 4 parallel CPU-heavy fits oversubscribed 224 cores. Now: throttled flushes, offline datasets, thread caps.
+* `/workspace` geesefs died (10-14 21:32 UTC, "Transport endpoint is not connected") and then hung (10-15 06:16 UTC:
+  `ls` OK, every read/write blocked forever, 6×H200 idle ~9.5 h) under ~10 concurrent writers (609 MB
+  `/workspace`→`/workspace` copies, mapper saves, corpus build, judge, 16-worker gold check) after "all writes to
+  `/workspace`". cgroup memory was fine (oom_kill 0). Now: limited `/workspace` traffic (§2), local-first writes.
 
 ## Other docs
 * `METHODS.md` — exact current implementation of ridge / HeteroFold / KVLingo (generic + task) and the A+LoRA arm,
