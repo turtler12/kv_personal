@@ -18,6 +18,14 @@ if [ ! -d "$H/Source_Code" ]; then
   tar -xzf "${SRC_TGZ:-$HFD/Source_Code.tar.gz}" -C "$H"
 fi
 mkdir -p "$H/nltk_data"
+# NLTK data (DevEval README: NLTK_DATA=<DevEval>/nltk_data; sumy's tests need punkt): nltk_data gh-pages @ pinned commit
+NLTK_COMMIT=${NLTK_COMMIT:-5db857e6f7df11eabb5e5665836db9ec8df07e28}
+if [ ! -d "$H/nltk_data/tokenizers/punkt" ]; then
+  mkdir -p "$H/nltk_data/tokenizers" "$RAW/nltk"
+  [ -s "$RAW/nltk/punkt.zip" ] || curl -sSfL --retry 5 -o "$RAW/nltk/punkt.zip" \
+    "https://raw.githubusercontent.com/nltk/nltk_data/$NLTK_COMMIT/packages/tokenizers/punkt.zip"
+  python3 -c "import zipfile,sys; zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])" "$RAW/nltk/punkt.zip" "$H/nltk_data/tokenizers"
+fi
 # dependency time pin (kvt.gen_deveval DEP_CUTOFF): unpinned packages at their newest release before the Source_Code
 # upload; the same file constrains every egg fetch of the test runs (kvt.gen_deveval._env sets PIP_CONSTRAINT)
 C=$RAW/constraints-2024-06-20.txt

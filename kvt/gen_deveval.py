@@ -341,9 +341,9 @@ def build_constraints(names: list[str]) -> Path:
     have = {}
     if p.exists():
         for line in p.read_text().splitlines():
-            if "==" in line and not line.startswith("#"):
-                n, v = line.split("==", 1)
-                have[_norm(n)] = v
+            m = re.match(r"^([A-Za-z0-9_.-]+)(==|<=)(\S+)$", line.strip())
+            if m and m.group(2) == "<=":
+                have[_norm(m.group(1))] = m.group(3)
     want = sorted({_norm(n) for n in names} - set(have) - set(pins))
     with ThreadPoolExecutor(8) as ex:
         for n, v in zip(want, ex.map(newest_before, want)):
@@ -351,10 +351,13 @@ def build_constraints(names: list[str]) -> Path:
                 print(f"[deveval] constraints: no release of {n} before {DEP_CUTOFF} (left unconstrained)", flush=True)
             else:
                 have[n] = v
-    have.update(pins)
+    lines = {n: f"{n}<={v}" for n, v in have.items()}  # an UPPER bound: a repository's own range still resolves
+    lines.update({n: f"{n}=={v}" for n, v in pins.items()})
     p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_text(f"# DevEval harness: newest release before {DEP_CUTOFF} (kvt.gen_deveval build_constraints); "
-                 "exact harness pins kept\n" + "".join(f"{n}=={v}\n" for n, v in sorted(have.items())))
+    p.write_text(f"# DevEval harness: every unpinned package at most its newest release before {DEP_CUTOFF} "
+                 "(kvt.gen_deveval build_constraints); exact harness pins kept\n"
+                 + "".join(lines[n] + "\n" for n in sorted(lines)))
+    have = lines
     man = _read_manifest()
     man["constraints"] = {"file": p.name, "sha256": _sha_file(p), "cutoff": DEP_CUTOFF, "n": len(have)}
     _write_manifest(man)
