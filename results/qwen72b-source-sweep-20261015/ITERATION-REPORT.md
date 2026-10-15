@@ -88,3 +88,13 @@ was already resolved; 3 nipun attempts of #4 failed silently — root cause: hos
 4. Early-stop stage 2 on a small *probe* metric instead of FineWeb KL (directly attacks finding 3).
 5. QuALITY-style evals remain the weak spot for every map — eval-matched corpus fitting (repo-sanctioned)
    is the targeted fix.
+
+## Post-hoc verification (2026-10-15 19:41 UTC)
+
+Every ledger number was independently recomputed from the repo's own eval cache
+(`$KVT_CACHE_ROOT/transfer/<pair>/<bench>.json`, per-question records keyed by arm + mapper digest +
+pinned revisions) on the host that ran it — all match exactly (e.g. nu4: 102/150, 103/150; 14B r64:
+108/150, 99/150). The champion mapper was additionally loaded via the public API path
+(RunConfig → store → load_mapper_artifact → bridged_prefix_cache → decode) on live GPUs:
+file `mapper-k4-…-8570ac5a27d7-ridge_distill.safetensors`, sha256 `4f406f00a692d8b5…`, 80 layers,
+4 source KV heads — decodes correctly.
