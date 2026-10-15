@@ -1,0 +1,1 @@
+{"m0_s": 0.5380217939964496, "m256_s": 0.5783236499992199, "docs": 3, "reps": 3, "note": "median CUDA-synced wall time of A-prefill+bridge+B-tail (quality_d50q10 letters docs)"}
