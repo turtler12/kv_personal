@@ -112,5 +112,20 @@
    }
   },
   "protocol": "tools/ttft_bench.py: end-to-end (A prefill + map + B 1-token decode) vs B native prefill+1tok, same 3xH100 B instance, p50 of 10 reps after 3 warmups"
+ },
+ "native_source_ttft_p50_ms": {
+  "q25-1.5B": {
+   "4096": 36,
+   "32768": 497
+  },
+  "q25-7B": {
+   "4096": 117,
+   "32768": 1453
+  },
+  "q25-14B": {
+   "4096": 244,
+   "32768": 3267
+  },
+  "protocol": "same docs/protocol as ttft_bench, single H100, prefill+1tok, p50 of 10 after 3 warmups"
  }
 }

@@ -87,3 +87,31 @@ evals; QuALITY transfer fails usefulness for every source; 1.5B ridge anchor imp
 (same-head scorer needs equal KV heads — explicit error now); all numbers from one seed; 14B
 stage-1 moments needed a CPU fit (104 GB fp64). Raw JSONs in `raw/`; native table in
 `native-letters.json`; distill/probe details in `kl-and-probe-interim.json`.
+
+## Frontier: every arm, quality vs TTFT speedup @32k (`frontier-quality-vs-speedup.png`)
+
+Native-source TTFT @32k: 1.5B 0.50 s (×24 vs 72B), 7B 1.45 s (×8.4), 14B 3.27 s (×3.7).
+Quality = mean of the two long probes (QuALITY + ContractNLI).
+
+| arm | speedup | quality |
+|---|---|---|
+| 1.5B native | ×24.5 | .510 |
+| **1.5B→72B** | ×13.5 | **.550** |
+| 7B native | ×8.4 | .607 |
+| 7B→72B | ×6.2 | .527 |
+| 14B native | ×3.7 | .744 |
+| 14B→72B | ×3.0 | .570 |
+| 72B native | ×1 | .824 |
+
+**Pareto frontier: 1.5B native → 1.5B→72B → 7B native → 14B native → 72B native.**
+- **1.5B→72B is ON the frontier**: at ×13.5 nothing beats its .550 (it adds +.04 quality over 1.5B
+  native while staying 1.6× faster than 7B native). It is the only transfer arm that survives.
+- **7B→72B and 14B→72B are strictly dominated by native smaller/equal models**: 7B→72B (.527 @×6.2)
+  loses to 7B native (.607 @×8.4) on both axes; 14B→72B (.570 @×3.0) loses to 14B native (.744 @×3.7).
+- Direct answer to "smallest→72B vs native medium": **1.5B→72B beats 7B native on speed (×13.5 vs
+  ×8.4) but loses .06 quality; it beats 14B native by 4.5× on speed but loses .19 quality.** With
+  generic maps, transfer buys speed at these exchange rates — it does not yet buy quality over the
+  equal-latency native model, except at the very fast end of the curve.
+- Regime caveat: the per-bench panel shows the aggregate hides sign flips (ContractNLI: 1.5B transfer
+  is a quality WIN; QuALITY: a loss; ARC full-prompt: 1.5B collapses). Task-shaped deployment or
+  task-specific maps can move individual points a lot.
