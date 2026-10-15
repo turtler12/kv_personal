@@ -49,6 +49,7 @@ TASK_OF = {"zebralogic": "zebralogic", "quality_d50q10_think": "quality", "contr
            "bamboo_paperqa_16k_think": "bamboo", "longhealth_test_think": "longhealth",
            "longbench2_28k_think": "longbench2", "deveval": "deveval", "qmsum": "qmsum"}
 BQ_COLOR = "#404040"  # generation groups: the decode model without context (Bq), dashed
+SHORT_OUT_BG, LONG_OUT_BG = "#e8f5e9", "#fdecea"  # background: short output (reasoning off) / long (reasoning on, gen)
 METHODS = (("ridge", "#1f77b4"), ("HeteroFold", "#ff7f0e"), ("KVLingo", "#2ca02c"))
 TASK_ALPHA = 0.38
 LORA_COLORS = {3: "#e377c2", 32: "#9467bd"}  # A + LoRA (task): r3 pink, r32 purple
@@ -251,11 +252,16 @@ def main(argv: list[str] | None = None) -> int:
             continue
         if super_spans:
             seps.append(s0 - gap / 2 - 0.5)
-        super_spans.append((s0 - 0.6, x - gap + 0.4, sname))
+        super_spans.append((s0 - 0.6, x - gap + 0.4, sname, regime))
 
+    # background by output length: long generated output (reasoning on, code / summary) red, short (letters / options)
+    # green; each band runs from separator to separator
+    edges = [-1.0] + seps + [x - gap + 0.5]
+    for (_s0, _s1, _sname, regime), lo, hi in zip(super_spans, edges[:-1], edges[1:]):
+        ax.axvspan(lo, hi, color=LONG_OUT_BG if regime in ("on", "gen") else SHORT_OUT_BG, zorder=0, linewidth=0)
     for sx in seps:
         ax.axvline(sx, color="#444444", linewidth=1.2, linestyle="--", zorder=1)
-    for s0, s1, sname in super_spans:
+    for s0, s1, sname, _regime in super_spans:
         ax.text((s0 + s1) / 2, 1.035, sname, ha="center", va="bottom", fontsize=11, fontweight="bold",
                 transform=ax.get_xaxis_transform())
     ax.set_xticks(ticks)
@@ -291,6 +297,8 @@ def main(argv: list[str] | None = None) -> int:
     handles += [Line2D([0], [0], color="#b0b0b0", linewidth=2.0, label="chance (uniform guess over each question's options)")]
     if bq_drawn:
         handles += [Line2D([0], [0], color=BQ_COLOR, linestyle="--", linewidth=1.8, label=f"{B} without context")]
+    handles += [Patch(facecolor=SHORT_OUT_BG, edgecolor="none", label="short output (reasoning off)"),
+                Patch(facecolor=LONG_OUT_BG, edgecolor="none", label="long output (reasoning on, code, summary)")]
     fig.legend(handles=handles, ncol=min(len(handles), 11), loc="upper center", bbox_to_anchor=(0.5, 0.94), frameon=False, fontsize=9.5)
     fig.subplots_adjust(left=0.035, right=0.995, top=0.84, bottom=0.30)
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
